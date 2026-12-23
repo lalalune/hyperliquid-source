@@ -175,6 +175,20 @@ fn mirror_evm_rpc_server(engine: &NodeEngine) -> EvmRpcServer {
     EvmRpcServer::new(backend, ExpensiveCallLimiter::new(8, 8, 5.0, 5.0))
 }
 
+/// Whether `whole` has every value of `part`.
+fn contains_fields(whole: &serde_json::Value, part: &serde_json::Value) -> bool {
+    use serde_json::Value::{Array, Object};
+    match (whole, part) {
+        (Object(whole), Object(part)) => {
+            part.iter().all(|(key, value)| whole.get(key).is_some_and(|found| contains_fields(found, value)))
+        }
+        (Array(whole), Array(part)) => {
+            whole.len() == part.len() && whole.iter().zip(part).all(|(a, b)| contains_fields(a, b))
+        }
+        _ => whole == part,
+    }
+}
+
 #[test]
 fn all_29_evm_rpc_methods_match_target_on_synchronized_restarted_follower() {
     let leader_dir = TempDir::new("sync29-leader");
@@ -287,6 +301,7 @@ fn all_29_evm_rpc_methods_match_target_on_synchronized_restarted_follower() {
                 input: Vec::new(),
                 dynamic_fee: None,
                 tx_type: 0,
+                signing: Default::default(),
             }],
         )
         .unwrap();
@@ -330,6 +345,7 @@ fn all_29_evm_rpc_methods_match_target_on_synchronized_restarted_follower() {
             max_priority_fee_per_gas: U256::from_u64(tip_fee),
             access_list: Vec::new(),
             hash: [h as u8; 32],
+            envelope: None,
         };
         nonce += 1;
         if is_big {
@@ -436,6 +452,13 @@ fn all_29_evm_rpc_methods_match_target_on_synchronized_restarted_follower() {
         let hl_resp = http_post(addr, "/evm", req).expect("POST /evm");
         let (ref_status, ref_body) = reference.handle_http_body(req.as_bytes());
         assert_eq!(hl_resp.status_code, ref_status, "status mismatch on {method}: {req}");
+        // The in-memory server shows fewer fields of blocks and transactions; evm_block_seal.rs
+        // compares the whole objects with #115.
+        if ["eth_getBlockBy", "eth_getTransactionBy", "eth_getSystemTxs"].iter().any(|m| method.starts_with(m)) {
+            let (whole, part) = (serde_json::from_str(&hl_resp.body).unwrap(), serde_json::from_str(&ref_body).unwrap());
+            assert!(contains_fields(&whole, &part), "{req}: {} against {ref_body}", hl_resp.body);
+            continue;
+        }
         assert_eq!(hl_resp.body, ref_body, "JSON mismatch on {method}: {req}");
     }
 
