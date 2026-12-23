@@ -19,6 +19,7 @@ from aggregate_sum_getter_115 import (  # noqa: E402
     aggregate_sum_getter,
     forwarding_stub,
 )
+import aggregate_sum_getter_115 as tool  # noqa: E402
 
 PACKET_DIR = Path(__file__).resolve().parents[1] / \
     "research" / "work-items" / "RE-001-aggregate-sum-getter-115"
@@ -211,6 +212,28 @@ def test_exact_documented_key_sets():
             raise AssertionError("extra key accepted")
     assert aggregate_sum({"count": 0}) == 0
 
+
+
+
+def test_pinned_mask64_refused_2345():
+    # MASK64=255 truncated a 256 total to 0 and MASK64=0
+    # zeroed every total, instead of wrapping at 64 bits.
+    saved = tool.MASK64
+    try:
+        for bad in (255, 0):
+            tool.MASK64 = bad
+            try:
+                aggregate_sum({"count": 1, "groups": [[256]]})
+            except ValueError as exc:
+                assert "not the pinned value" in str(exc)
+            else:
+                raise AssertionError(
+                    "tampered MASK64 %r accepted" % (bad,))
+    finally:
+        tool.MASK64 = saved
+    assert aggregate_sum({"count": 1, "groups": [[256]]}) == 256
+    assert aggregate_sum(
+        {"count": 1, "groups": [[(1 << 64) - 1, 2]]}) == 1
 
 
 def main():
