@@ -1,0 +1,24 @@
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.3, cargo 1.95.0 (f2d3ce0bd 2026-03-21). Static analysis; the node was read as data and never run.
+
+$ python3 research/work-items/RE-002-i11389-log-noplogger/extract.py $TMPDIR/nopx
+extracted 3 functions (5 B) and 3 data sections (64 B)
+
+$ python3 research/work-items/RE-002-i11389-log-noplogger/match.py --register-data
+vtable 0x6494520 48 B raw_equal True (drop null, size 0, align 1, 3 pointer slots)
+  slot 0x6494538 -> 0x4735af0 7enabled17he
+  slot 0x6494540 -> 0x4735ad0 3log17h61a8d
+  slot 0x6494548 -> 0x4735ae0 5flush17h3c5
+function 0x4735af0 3 B fde_end 0x4735af3 raw_equal True _ZN43_$LT$log..NopLogger$u20$as$u20$log..Log$GT$7enabled17hea368c157cab9722E.llvm.18325451314032356985
+function 0x4735ad0 1 B fde_end 0x4735ad1 raw_equal True _ZN43_$LT$log..NopLogger$u20$as$u20$log..Log$GT$3log17h61a8ddbfb6e95bddE.llvm.18325451314032356985
+function 0x4735ae0 1 B fde_end 0x4735ae1 raw_equal True _ZN43_$LT$log..NopLogger$u20$as$u20$log..Log$GT$5flush17h3c5f25e4cd82bacfE.llvm.18325451314032356985
+LOGGER 0x64fdbd0 16 B raw_equal True; .1 slot 0x64fdbd8 -> 0x6494520 (vtable)
+  rip-relative loads of 0x64fdbd0: 1 (first 0x4735a03)
+  rip-relative loads of 0x64fdbd8: 1 (first 0x4735a0a)
+3 windows, 5 bytes, 5 raw-equal bytes; data 64 B
+
+$ python3 tools/register_census_delta.py research/work-items/RE-002-i11389-log-noplogger
+registered 3 windows from research/work-items/RE-002-i11389-log-noplogger
+
+$ overlaps.py
+149364 windows 0 overlaps

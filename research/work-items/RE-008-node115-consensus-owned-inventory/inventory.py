@@ -113,6 +113,29 @@ def proved_elsewhere():
                 if r["class"] == "proved" and r["owner"] != "component:consensus"}
 
 
+def linked(g, registered, path=None):
+    """Rows of linked.tsv: an undecided start called at an absolute site inside a registered consensus window, where
+    that window's packet links a symbol of another crate there (its offline.log has the line verbatim, with the site or
+    the caller and offset, and the target). Checked against the call bytes of node 115, the log, and a <crate>/src/
+    path in the image; the owner is the crate's registry owner, stated in linked.tsv."""
+    base, off, _ = g.sec[".text"]
+    out = {}
+    with (path or HERE / "linked.tsv").open() as handle:
+        for r in csv.DictReader(handle, delimiter="\t"):
+            start, site = int(r["start"], 16), int(r["site"], 16)
+            rel = int.from_bytes(g.raw[off + site - base:off + site - base + 4], "little", signed=True)
+            caller = g.starts[bisect.bisect_right(g.starts, site) - 1]
+            words = r["line"].split()
+            here = words[0] == hex(site) or (words[0] == hex(caller) and words[1] == hex(site - caller))
+            log = (ROOT / "research/work-items" / r["packet"] / "offline.log").read_text(errors="replace").splitlines()
+            if (site + 4 + rel != start or caller not in registered or site >= g.fde[caller] or not here
+                    or r["start"] not in words or r["line"] not in log or r["crate"] + ".." not in r["line"]
+                    or (r["crate"] + "/src/").encode() not in g.raw):
+                raise SystemExit(f"linked.tsv row {r['start']} does not hold")
+            out[start] = r["owner"]
+    return out
+
+
 def pool_literals(g, rows):
     """Undecided rows with a .rodata literal no other function takes, whose nearest literals on both sides (skipping
     the row's own) are taken only by backed consensus rows: the literal sits inside a consensus string pool."""
@@ -140,7 +163,7 @@ def pool_literals(g, rows):
     return out
 
 
-def classify(g, registered, frontier, leads, types=None, generics=None, proved=None, entries=None, pools=True):
+def classify(g, registered, frontier, leads, types=None, generics=None, proved=None, entries=None, pools=True, links=None):
     """registered: consensus windows. frontier: other registered starts. leads: extra rows to place."""
     users = sorted({s for t in g.data_users if t in g.rel for s in g.data_users[t]})
     source = {s for s in users if any(p.startswith(OWN) for p in paths(g, s)[0])}
@@ -186,6 +209,9 @@ def classify(g, registered, frontier, leads, types=None, generics=None, proved=N
     proved = proved_elsewhere() if proved is None else proved
     for s in [s for s, c in rows.items() if c in ("caller-only", "lead") and s in proved]:
         rows[s] = "owner-table"
+    links = linked(g, registered) if links is None else links
+    for s in [s for s, c in rows.items() if c in ("caller-only", "lead") and s in links]:
+        rows[s] = "linked-elsewhere"
     for s in pool_literals(g, rows) if pools else ():
         rows[s] = "pool-literal"
     return rows
@@ -239,6 +265,7 @@ def controls(g, registered, frontier, leads, rows):
     yield "lead caller unregistered", classify(g, registered, frontier - {min(g.callers_of[lead])}, leads).get(lead) != rows[lead]
     yield "owner table withheld", classify(g, registered, frontier, leads, proved={}) != rows
     yield "emulation list withheld", classify(g, registered, frontier, leads, entries={}) != rows
+    yield "linked table withheld", classify(g, registered, frontier, leads, links={}) != rows
     yield "pool literals withheld", classify(g, registered, frontier, leads, pools=False) != rows
 
 

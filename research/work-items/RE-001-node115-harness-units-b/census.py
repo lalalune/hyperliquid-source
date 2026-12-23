@@ -214,7 +214,7 @@ class Check:
         masks, refs, names = [], [], defaultdict(set)
         dest = lambda body, i: a + i + 4 + struct.unpack_from("<i", body, i)[0]
         for i, (kind, idx, add) in sorted(rels.items()):
-            require(kind in (2, 4, 9, 19, 22, 41, 42), ("relocation kind", kind))
+            require(kind in (2, 4, 9, 19, 22, 23, 41, 42), ("relocation kind", kind))
             mask = dict(offset=i, width=4, kind=kind, addend=add)
             for form in unwind.RELAXATIONS_BY_KIND.get(kind, ()):
                 if relaxation_bytes(code, raw, i, kind, form):
@@ -227,6 +227,11 @@ class Check:
                 offsets = struct.unpack_from("<i", raw, at)[0]
                 require(offsets < 0, "thread pointer offset")
                 ref.update(kind="thread-local", target=offsets)
+                del ref["destination"]
+            elif kind == 23:
+                offsets = struct.unpack_from("<i", raw, i)[0]
+                require(offsets - add < 0, "thread pointer offset")
+                ref.update(kind="thread-local", target=offsets - add)
                 del ref["destination"]
             elif kind == 2:
                 ref.update(self.data(index, o, idx, add, to, sc, base, a, cuts))

@@ -1,0 +1,162 @@
+$ git rev-parse --short HEAD
+e66749bc19
+$ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/inventory.py --write
+{
+ "by_rule": {
+  "A registered": {
+   "functions": 685,
+   "bytes": 684292,
+   "compared": 680,
+   "raw_equal": 34,
+   "compared_bytes": 680250
+  },
+  "C private-callee": {
+   "functions": 31,
+   "bytes": 33048,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "M owner-inventory": {
+   "functions": 44,
+   "bytes": 106501,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "library only-action-dispatch-callers": {
+   "functions": 2,
+   "bytes": 1544,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "open only-action-dispatch-callers": {
+   "functions": 17,
+   "bytes": 33954,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "open router-caller-elsewhere": {
+   "functions": 2,
+   "bytes": 32654,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  }
+ },
+ "total_function_windows": {
+  "functions": 760,
+  "bytes": 823841,
+  "compared": 680,
+  "raw_equal": 34,
+  "normalized_only": 646,
+  "differs_outside_relocations": 0,
+  "compared_bytes": 680250
+ }
+}
+$ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/verify.py
+{
+ "rows": 781,
+ "counted": {
+  "functions": 760,
+  "bytes": 823841
+ },
+ "failures": [],
+ "failure_count": 0,
+ "negative_controls": {
+  "drop_one_seed_breaks_C": true,
+  "shift_C_start_rejected": true
+ }
+}
+$ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/checks.py
+issue 3924 items
+  0x2484830 M owner-inventory | unregistered
+  0x59daa80 M owner-inventory | unregistered
+  0x59daf10 M owner-inventory | unregistered
+  0x2cf0c40 A registered | registered action-dispatch
+  0x532f3a0 A registered | registered action-dispatch
+  0x532ef40 A registered | registered action-dispatch
+  0x2c33240 M owner-inventory | unregistered
+  0x5576c90 M owner-inventory | unregistered
+  0x5576840 M owner-inventory | unregistered
+  0x285c300 A registered | registered action-dispatch
+  0x50a4f80 A registered | registered action-dispatch
+  0x50a53b0 A registered | registered action-dispatch
+  0x283cc50 A registered | registered action-dispatch
+  0x5869820 A registered | registered action-dispatch
+  0x5869b50 A registered | registered action-dispatch
+  0x2a1dd50 M owner-inventory | unregistered
+  0x4fb8990 M owner-inventory | unregistered
+  0x4fb7b60 M owner-inventory | unregistered
+  0x2830710 M owner-inventory | unregistered
+  0x5434da0 M owner-inventory | unregistered
+  0x54358a0 M owner-inventory | unregistered
+  0x2ceb570 M owner-inventory | unregistered
+  0x59da050 A registered | registered action-dispatch
+  0x59d9db0 A registered | registered action-dispatch
+  0x283c2d0 A registered | registered action-dispatch
+  0x4fe9d90 A registered | registered action-dispatch
+  0x4fea170 A registered | registered action-dispatch
+  0x2c697a0 M owner-inventory | unregistered
+  0x55f52d0 M owner-inventory | unregistered
+  0x55f56a0 M owner-inventory | unregistered
+  0x2bfb830 M owner-inventory | unregistered
+  0x54e2920 M owner-inventory | unregistered
+  0x54e3030 M owner-inventory | unregistered
+  0x273f660 M owner-inventory | unregistered
+  0x534a630 M owner-inventory | unregistered
+  0x5349ff0 M owner-inventory | unregistered
+  0x262aa00 M owner-inventory | unregistered
+  0x523e710 M owner-inventory | unregistered
+  0x523d6b0 M owner-inventory | unregistered
+  0x285d440 M owner-inventory | unregistered
+  0x514a080 M owner-inventory | unregistered
+  0x514ac50 M owner-inventory | unregistered
+  0x2bed270 M owner-inventory | unregistered
+  0x54c7b10 M owner-inventory | unregistered
+  0x54c6f10 M owner-inventory | unregistered
+  0x2948700 M owner-inventory | unregistered
+  0x5439d70 M owner-inventory | unregistered
+  0x5439240 M owner-inventory | unregistered
+  0x2c33880 M owner-inventory | unregistered
+  0x5577ed0 M owner-inventory | unregistered
+  0x55774c0 M owner-inventory | unregistered
+  0x285c7e0 M owner-inventory | unregistered
+  0x5342e30 M owner-inventory | unregistered
+  0x5343700 M owner-inventory | unregistered
+  0x29467e0 M owner-inventory | unregistered
+  0x23992e0 A registered | registered action-dispatch
+  0x58c1900 A registered | registered action-dispatch
+  0x58c1ac0 A registered | registered action-dispatch
+  0x2bdb920 A registered | registered action-dispatch
+  0x4d90ba0 A registered | registered action-dispatch
+  0x4d90d40 A registered | registered action-dispatch
+  0x55b2720 not in inventory | unregistered
+  0x5605ee0 open router-caller-elsewhere | unregistered
+  0x2c71eb0 not in inventory | unregistered
+  0x2962aa0 not in inventory | unregistered
+  0x296e2b0 not in inventory | unregistered
+  0x2a2ffe0 not in inventory | unregistered
+A windows whose owners.tsv owner is not action-dispatch 42 23327
+  14 5292 ('lead', 'component:abci')
+  10 6321 ('lead', 'component:exchange')
+  5 3371 ('unknown', '')
+  3 1848 ('lead', 'crate:indexmap')
+  2 589 ('lead', 'component:assets')
+  2 3072 ('lead', 'crate:serde_core')
+  2 686 ('lead', 'component:orderbook')
+  1 314 ('lead', 'component:dex-registry')
+  1 249 ('lead', 'component:node-runtime')
+  1 130 ('lead', 'component:action-wire')
+  1 1455 ('proved', 'sysroot:alloc')
+router-entry functions registered under another owner 23 21148
+  9 8727 action-wire
+  5 8069 exchange
+  4 2154 foundation:rust-alloc
+  1 377 staking
+  1 363 action-dispatch:rust-std
+  1 290 foundation:vendored-crates
+  1 691 dex-registry
+  1 477 action-wire:rust-alloc

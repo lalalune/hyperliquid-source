@@ -1,0 +1,62 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-001-node115-p06-address-map-remove/build.sh $TMPDIR/amr
+    Finished `release` profile [optimized] target(s) in 23.68s
+142
+$ python3 -B research/work-items/RE-001-node115-p06-address-map-remove/tools/packet.py research/work-items/RE-001-node115-p06-address-map-remove --rebuild --objects $TMPDIR/amr/objects
+rebuild: all 1 distinct compiled bodies reproduced
+$ python3 -B research/work-items/RE-001-node115-p06-address-map-remove/tools/packet.py research/work-items/RE-001-node115-p06-address-map-remove --check
+    1 functions   1165 bytes  exchange: remove a state::Address from an L1Map<Address, (BTreeMap<Address, ()>, u64)>, Err(Error tag 0x127) when absent, else drop the removed value and return the Ok niche 0x1a2; called through GOT slot 0x64e7930 from exchange handlers
+check: 1 functions, 1165 bytes, 1128 raw-equal, 0 differences outside 10 relocation fields
+operands: {'equal': 8, 'registered': 2} ; controls: 66 one-bit changes and 1 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields
+$ python3 research/work-items/RE-001-node115-p06-address-map-remove/tools/cmpsym.py $TMPDIR/amr/objects 0x3bf12b0 1165 18address_map_remove17h
+compiled 1165 bytes; #115 1165 bytes; first difference at +0x54; 37 of 1165 aligned bytes differ
+
+The one change to the copied L1Map model:
+$ diff research/work-items/RE-001-node115-alt-l1map-insert/src/l1_map.rs research/work-items/RE-001-node115-p06-address-map-remove/src/l1_map.rs
+110a111,112
+>     // RE-001-node115-p06-address-map-remove: the only change to the copied file. #115 0x3bf12b0 has this body inlined.
+>     #[inline]
+
+Negative control 1: L1Map::remove without the added #[inline] (the model file unchanged) (packet copied to $TMPDIR/neg1, its ../../../src symlinked to the repository src/)
+$ diff research/work-items/RE-001-node115-p06-address-map-remove/src/l1_map.rs src/l1_map.rs
+112d111
+<     #[inline]
+$ bash build.sh $TMPDIR/neg1/out
+143
+$ python3 research/work-items/RE-001-node115-p06-address-map-remove/tools/cmpsym.py $TMPDIR/neg1/out/objects 0x3bf12b0 1165 18address_map_remove17h
+compiled 186 bytes; #115 1165 bytes; first difference at +0x0; 182 of 186 aligned bytes differ
+
+Negative control 2: without the two second consumers outer_rows and inner_rows (packet copied to $TMPDIR/neg2, its ../../../src symlinked to the repository src/)
+$ diff research/work-items/RE-001-node115-p06-address-map-remove/src/lib.rs src/lib.rs
+34d33
+< pub fn outer_rows(t: BTreeMap<Address, Value>) -> Vec<(Address, Value)> { t.into_iter().collect() }
+36d34
+< pub fn inner_rows(t: InnerTree) -> Vec<(Address, ())> { t.into_iter().collect() }
+40c38
+< pub fn keep() -> [*const (); 3] { [address_map_remove as *const (), outer_rows as *const (), inner_rows as *const ()] }
+---
+> pub fn keep() -> [*const (); 3] { [address_map_remove as *const (), address_map_remove as *const (), address_map_remove as *const ()] }
+$ bash build.sh $TMPDIR/neg2/out
+142
+$ python3 research/work-items/RE-001-node115-p06-address-map-remove/tools/cmpsym.py $TMPDIR/neg2/out/objects 0x3bf12b0 1165 18address_map_remove17h
+compiled 994 bytes; #115 1165 bytes; first difference at +0xd; 907 of 994 aligned bytes differ
+
+Negative control 3: match m.remove(k) { Some(_) => Ok(()), None => Err(Error::E295) } (packet copied to $TMPDIR/neg3, its ../../../src symlinked to the repository src/)
+$ diff research/work-items/RE-001-node115-p06-address-map-remove/src/lib.rs src/lib.rs
+28,29c28
+<     if m.remove(k).is_none() { return Err(Error::E295) }
+<     Ok(())
+---
+>     match m.remove(k) { Some(_) => Ok(()), None => Err(Error::E295) }
+$ bash build.sh $TMPDIR/neg3/out
+142
+$ python3 research/work-items/RE-001-node115-p06-address-map-remove/tools/cmpsym.py $TMPDIR/neg3/out/objects 0x3bf12b0 1165 18address_map_remove17h
+compiled 1157 bytes; #115 1165 bytes; first difference at +0x32; 873 of 1157 aligned bytes differ
+
+Callers (static read of artifacts/node/115/hl-node):
+$ python3 research/work-items/RE-001-node115-p06-address-map-remove/tools/xrefs.py
+R_X86_64_RELATIVE slots with addend 0x3bf12b0: ['0x64e7930']
+call [rip+disp32] sites through those slots: ['0x2be57ad', '0x2c77dff', '0x54b0042', '0x54bc722', '0x561074f', '0x56111df']
+direct call/jmp rel32 sites to 0x3bf12b0: []

@@ -13,7 +13,8 @@ Second mode, for windows outside RE-008 (their compiled body hash is not recorde
   jumptables.py --window=START:OBJECT_DIR ...   e.g. --window=0x40fb430:work/b/ejsr
 Every function of every *.o below OBJECT_DIR whose length equals the registered window and whose bytes equal the node
 bytes outside its relocation fields (4 bytes each, plus the 3 bytes before a GOT or TLS field the linker may relax)
-is the compiled body. Exactly one distinct body must qualify.
+is the compiled body. Exactly one distinct body must qualify. With --json the run merges into tables-windows.json:
+tables of windows not named in the run are kept.
 """
 import glob
 import hashlib
@@ -157,6 +158,13 @@ def main(argv):
             continue
         path, name = found[0]
         result.extend(compare(node, w['start'], w['build'], path, name))
+    merged = HERE / 'tables-windows.json'
+    if specs and '--json' in flags and merged.exists():
+        # Window mode adds to the committed file: tables of windows not named in this run are kept as they are.
+        now = {r['window'] for r in result}
+        kept = [t for t in json.loads(merged.read_text())['tables'] if t['window'] not in now]
+        print('kept from tables-windows.json', len(kept), 'tables of', len({t['window'] for t in kept}), 'windows')
+        result = kept + result
     covered = set()
     for r in result:
         if r.get('verdict') == 'equal':

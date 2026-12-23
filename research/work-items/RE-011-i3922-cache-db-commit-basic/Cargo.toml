@@ -1,0 +1,24 @@
+[package]
+name = "evm_rpc_api"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace]
+
+[features]
+commit = []
+
+[dependencies]
+evmdb = { path = "evmdb" }
+revm-database = "=41.0.0"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.evm_rpc_api]
+codegen-units = 3

@@ -1,0 +1,17 @@
+$ python3 research/work-items/RE-002-i11389-p12-anyhow-http-error/verify.py --build
+0x2a02530 162 B, non-relocation 138/138, 6 relocations: anyhow (1.0.86) anyhow::Error::construct::<http::Error> (ErrorVTable 0x6444c78, Backtrace captured by the caller) (0x2a02530)
+    +0xa data '000000000000000000000000000000000000000000000000', 48 B, 6 pointer fields not compared, at 0x6444c78: equal
+    +0x3e got _rjem_malloc -> slot 0x64df480 RELATIVE 0x6355830 (194 B)
+    +0x83 got _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error -> slot 0x64df490 RELATIVE 0x141e251 (19 B)
+    +0x90 code _ZN4core3ptr74drop_in_place$LT$core..option..Option$LT$std..backtrace..Backtrace$GT$$GT$17h87bd36115f48d0d3E.llvm.5942563028956352770 -> 0x29f19b0 (100 B)
+    +0x98 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0x9e got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+0x2a02740 45 B, non-relocation 37/37, 2 relocations: anyhow (1.0.86) <anyhow::Error as From<http::Error>>::from (0x2a02740)
+    +0x14 got _RNvMs2_NtCsjrHSEGnQ3l9_3std9backtraceNtB5_9Backtrace7capture -> slot 0x64e00b8 RELATIVE 0x5c8afb0 (412 B)
+    +0x20 code _ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$9construct17hc8b92a21cc0a196bE.llvm.5942563028956352770 -> 0x2a02530 (162 B)
+PASS 2 windows, 207 B, 2 distinct bodies, 175 non-relocation bytes equal, every relocation destination decoded; harness rebuilt
+
+$ python3 research/work-items/RE-002-i11389-p12-anyhow-http-error/verify.py --controls
+committed harness: 2/2 windows match
+control: probe crate at 256 codegen units: 1/2 windows still match; lost: 0x2a02530
+control: company: no io::Error conversion: 1/2 windows still match; lost: 0x2a02530

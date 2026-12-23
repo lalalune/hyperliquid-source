@@ -23,8 +23,8 @@ class RevmRuint120Tests(unittest.TestCase):
         return self.blob[m["offset"]:m["offset"] + m["length"]]
 
     def test_population(self):
-        self.assertEqual(census.check(self.image, self.blob, self.doc), (3, 2586, 2423, 15, 3))
-        self.assertEqual(len(self.doc["models"]), 2)
+        self.assertEqual(census.check(self.image, self.blob, self.doc), (13, 11143, 10588, 24, 4))
+        self.assertEqual(len(self.doc["models"]), 8)
         shard = json.loads((ROOT / census.SHARD).read_text())
         self.assertEqual(shard, census.windows(self.doc))
 

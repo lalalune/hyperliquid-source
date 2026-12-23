@@ -120,15 +120,20 @@ def string_assign(dst, cstr):
     """0x5d4ab80: assign a std::string from a NUL-terminated C string.
 
     Raises LogicError (the binary's 'basic_string: construction from
-    null is not valid') when cstr is None. SSO (len <= 15) copies
-    inline; longer strings allocate. Returns dst.
+    null is not valid') when cstr is None. Uses strlen (0x5d4abb3),
+    so bytes at or after the first NUL byte are not copied. SSO
+    (len <= 15) copies inline; longer strings allocate. Returns dst.
     """
     if cstr is None:
         raise LogicError(
             "basic_string: construction from null is not valid")
     if isinstance(cstr, str):
         cstr = cstr.encode("utf-8")
-    dst._value = bytes(cstr)
+    data = bytes(cstr)
+    nul = data.find(b"\x00")
+    if nul != -1:
+        data = data[:nul]
+    dst._value = data
     return dst
 
 
@@ -232,19 +237,24 @@ class LoggerSink:
 def log_dispatch(level, sink, fmt, file_name, *varargs):
     """0x5fcf060: level-gated log dispatch.
 
-    When the sink is null, nothing happens. When level exceeds the
-    sink's level (slot +0x40), nothing is logged. Level 5 goes to
-    slot +0x18; every other admitted level goes to slot +0x28 with
-    the constructed va_list whose varargs are (file_name, *varargs).
+    When the sink is null, nothing happens. Reads the sink's
+    threshold byte from slot +0x40 and compares it against the low
+    byte of level (0x5fcf106 cmp %bl,%al; 0x5fcf108 ja 0x5fcf122):
+    when sink_level > level (unsigned 8-bit), nothing is logged.
+    Level 5 (0x5fcf10e cmp $0x5,%bl) goes to slot +0x18; every other
+    admitted level goes to slot +0x28 with zero-extended byte level
+    (0x5fcf116 movzbl %bl,%esi) and varargs (file_name, *varargs).
     """
     if sink is None:
         return None
-    if level > sink.get_level():
+    lvl = level & 0xFF
+    sink_lvl = sink.get_level() & 0xFF
+    if sink_lvl > lvl:
         return None
-    if level == 5:
+    if lvl == 5:
         sink.log_level5(fmt, (file_name,) + tuple(varargs))
     else:
-        sink.log_general(level, fmt, (file_name,) + tuple(varargs))
+        sink.log_general(lvl, fmt, (file_name,) + tuple(varargs))
     return None
 
 

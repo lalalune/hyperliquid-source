@@ -1,0 +1,46 @@
+RE-012-node115-i11358-pair-b | bash research/work-items/RE-012-node115-i11358-pair-b/check.sh
+Linux x86_64
+e66749bc19166b3e5412517ffb857d91c98f686a
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+16.2.1
+Python 3.14.10
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Capstone 5.0.7
+FDE + registry + source pins 14, prior raw equal 12
+TARGET_FIELDS=0,0,0,0,0,0,4,0
+rejected 0x3d4c745 +0 jne 0x3d4c775
+rejected 0x5d34436 +3 mov rax, qword ptr [rax + 0xe1]
+rejected 0x5d34d74 +2 mov dword ptr [rax], 1
+rejected 0x5d34d7e +3 mov dword ptr [rax + 8], 5
+rejected 0x5d344fe +2 mov rbx, r9
+rejected 0x5e94113 +1 call 0x5e91ed1
+rejected 0x5e9209e +1 je 0x5e92480
+rejected RELA 0x64e6f70 addend +1
+rejected RELA 0x64e6f78 addend +1
+rejected RELA 0x64c9448 addend +1
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.15s
+2755091c6fe38a4886ee7245a077b1b580c4a1bbcb4f6582e5480ae29bc8ee8a  work/i11358-pair-b/repair.rs
+44eea60540e4799f0d26a1399748f553a0b4e946c8db6586c1da32b8f8ba5c73  work/i11358-pair-b/options.inc
+536278e8541ca9ce7eac776d647543f05ad06f458263a09ad756eb64f6e2f1ef  work/i11358-pair-b/bindings.rs
+8c153544afc70d35979674c15f06ece173f995a588ab45aecbf948e3e2620797  work/i11358-pair-b/raw.txt
+794e01e1fb799cca3d6b077e69935ec011fe472ab385698cb87fe37beffcd2c1  src/node115-db/Cargo.lock
+4bb831f78f40f6b427da8b1a9218dee13698e98d3cb4412831d105a53ddbac3d  src/node115-db/rocksdb-checkpoint/Cargo.lock
+b97bb8883b66a2c66666d999c165159ecd52c4931cdfbe36a522c9c40c4355f1  src/node115-db/rocksdb-checkpoint/kv.rs
+57960f02327e171cac428fd55bca320d4a4dcae0f7ed09b547c0735a4f3bbca7  src/node115-db/vendor/rocksdb-0.21.0/src/db.rs
+c9c7a8bc0f81b2b06519e3ede4d13e7c229f6ec82fc23bfcdd6f874e2c9d549d  src/node115-db/vendor/rocksdb-0.21.0/src/db_options.rs
+46e644ef75b167300945e04f6e575c3ab26e9f20b8aa31c30152400948b22507  src/node115-db/vendor/rocksdb-0.21.0/src/write_batch.rs
+62cd05d70bee55526ef5fbcede625f3e3c70a7573ca0b17c24d07e2532f157a5  src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/include/rocksdb/options.h
+0f43f9a01f84731dde3e6b51cae44cf0dbf8633ab380bc63f621b4821fabd3cb  src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/include/rocksdb/env.h
+5f5f09f10e57b2340ffdda7b40b6829c99c82c8037979aa633b7e3984ec5db2d  src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/db/db_impl/db_impl_write.cc
+
+running 3 tests
+test adapter_to_write ... delete fields [0, 0, 0, 0, 0, 0, 4, 0], invalid family preflight, error propagated, empty batch submitted
+ok
+test engine_repair ... engine no-op 0 writes, one stale key 1 delete, injected error reached EngineError::Io
+ok
+test nondefault_controls ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+{"selected_fdes":14,"prior_raw_equal":12,"prior_raw_unequal":2,"static_mutations_rejected":10,"static_mutations_total":10,"rust_tests_passed":3,"rust_tests_total":3,"new_windows":0}

@@ -1,0 +1,28 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+RE-010 #3914 nested-l1-shared-023 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 1244670 [3c48b40,3c49212) decoded=357 branches=61
+FDE 121e96c [38d2ce0,38d2ee5) decoded=105 branches=7
+FDE 12966c0 [41d4b30,41d4c61) decoded=80 branches=8
+FDE e53c54 [3c453f0,3c45544) decoded=92 branches=14
+FDE fe55a4 [5cda910,5cdad3a) decoded=269 branches=44
+FDE fe55f0 [5cdad40,5cdb03d) decoded=171 branches=22
+FDE fe5558 [5cda380,5cda902) decoded=354 branches=1
+3c48c63 -> 7bc19b szDecimals too large
+3c48c88 -> 7bc170 weiDecimals must be at least szDecimals + 5
+3c48d07 -> 7bc0ef unexpected second token
+38d2dcb -> RELATIVE 64e0148 -> 5cda910
+38d2df7 -> RELATIVE 64e0150 -> 5cdad40
+5cda937 -> RELATIVE 64ecb70 -> 5cda380
+5cda9d3 -> RELATIVE 64ecb70 -> 5cda380
+5cdae14 -> RELATIVE 64ecb70 -> 5cda380
+5cdae79 -> RELATIVE 64ecb70 -> 5cda380
+rejected 3c48cf6 cmp dword ptr [rax], 0x53525550 expected cmp dword ptr [rax], 0x52525550
+rejected 3c48c81 jae 0x3c48c9f expected jae 0x3c48ca0
+decimal pairs 1491 lengths [(38, 723), (39, 768)]
+(0, 5) (38, 'c1fb593aeffbeb02f85e0308e9956a90')
+(5, 127) (38, 'dcfcb78506722794846ba7b7cabeab80')
+(5, 128) (39, 'c9527ae654f762f107f585a91ca25bf7')
+(5, 255) (39, 'f9a526f6c5bec0f4e484f0bc8233a36a')
+Rust rows sha256 60f638596407e231e9cb962238481a9f51c874f1004bc5ddd74e90e741eafe05
+38 bytes: 32+4+2, delimiter lane 4 shift 48, final bit lane 16, permutation at 5cdae14
+39 bytes: 32+4+3, delimiter lane 4 shift 56, final bit lane 16, permutation at 5cdae14

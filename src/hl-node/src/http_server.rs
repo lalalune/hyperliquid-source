@@ -11,6 +11,7 @@ mod fee_history_rpc_tests;
 mod perp_dex_limits_tests;
 #[cfg(test)]
 mod perp_dexs_tests;
+mod refused_writers;
 mod rpc_params;
 
 use std::io::{self, Read, Write};
@@ -670,6 +671,14 @@ fn handle_info_request(
             total_net_deposit: crate::spot_state::decimal(trading.total_net_deposit()),
         };
         return (200, "OK", status.to_json());
+    }
+
+    // The error join `0x29754f8` of the service gives status 500 and `null` (`0x2e4a270`).
+    if refused_writers::refused(request, eng.chain(), eng.perps()) {
+        return (HTTP_STATUS_INTERNAL_ERROR, "Internal Server Error", "null".to_string());
+    }
+    if let Some(json) = refused_writers::json(request) {
+        return (200, "OK", json);
     }
 
     let wire_name = kind.as_wire_name();

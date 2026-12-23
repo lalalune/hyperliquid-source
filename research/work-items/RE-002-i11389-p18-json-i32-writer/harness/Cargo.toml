@@ -1,0 +1,15 @@
+[package]
+name = "hl_i11389_json_i32"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+serde_json = { version = "=1.0.154", features = ["preserve_order", "raw_value", "unbounded_depth"] }
+itoa = "=1.0.11"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

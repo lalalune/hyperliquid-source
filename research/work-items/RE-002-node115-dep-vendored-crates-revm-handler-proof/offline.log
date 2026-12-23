@@ -1,0 +1,36 @@
+RE-002 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+src/frame.rs 0x43491a 18 [(214, 48), (385, 34), (404, 29), (478, 21), (494, 74), (518, 17)]
+src/post_execution.rs 0x4348d1 9 [(90, 24), (130, 34), (185, 13)]
+src/pre_execution.rs 0x44319c 12 [(151, 10), (223, 9), (296, 13), (300, 13)]
+wave2 0x2b93030 401 different 28 reloc bytes 28 outside []
+wave2 0x443c5e0 401 different 28 reloc bytes 28 outside []
+wave2 0x4676380 196 different 32 reloc bytes 32 outside []
+wave2 0x57c0d00 196 different 25 reloc bytes 32 outside []
+0x2962aa0 0x296754d 0x2965e0f 0x6441d50 r14, rsi / r14, rax both jb 0x2966e1a slot 0x64df520
+0x29a1290 0x29a5fca 0x29a4955 0x6441d50 r14, rsi / r14, rax both jb 0x29a57c2 slot 0x64df520
+0x433e7a0 0x434403c 0x4342308 0x6485da0 r15, rcx / r15, rax both jb 0x4343628 slot 0x64df520
+0x4345480 0x434ab9a 0x4349325 0x6485da0 r13, rcx / r13, rax both jb 0x434a2be slot 0x64df520
+0x54647c0 0x5468e73 0x5467505 0x64a9b00 r12, rsi / r12, rax both jb 0x54687a7 slot 0x64df520
+rejected second JB -> JAE 0x546751d carry edges
+0x1681da0 0x46eadd attempt to add with overflow next 0x1680e80
+20.0.3 3ce1d66037ca1394128313bb995fa9f50d834927a389386bb34f8f0ef914648f bf2ce7197ad072a6f5f7416be07813ac99510b93
+41.0.0 f5e043ebfc0899c435e44475796285898e4f822e637bd67856da79cc170bd9df 6effb301cd836dcaf4848b7ebdb71093c6067bef
+src/frame.rs 3e3257c7d4344be5b19a9a3041944e997ad223e95689154e4ba148a88b577d4b
+214 48 [checkpoint.log_i..].
+385 34 unreachable!(),
+404 29 self.depth + 1;
+478 21 panic!("Fatal externa
+494 74 [..target_len]);
+518 17 assert_ne!(
+src/post_execution.rs e404b30d7cc0fe4f22b4be84f2b56655923388be6d34d072499411c39a257812
+90 24 gas.remaining() + gas
+130 34 coinbase_gas_price *
+185 13 panic!(
+src/pre_execution.rs 9f8065bca5f9a76d912e05bf140ad05a75d44ba1debdc9abb8bdf3152ab998e7
+151 10 expect("effective bal
+223 9 init_and_floor_gas.st
+296 13 refunded_accounts +=
+300 13 refunded_bytecodes +=
+overflow-checks=yes 50488b4708480307720848034710720259c3488d3d00000000ff1500000000 push mov add jb add jb pop ret lea call
+object (90, 24) _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+overflow-checks=no 488b470848030748034710c3 mov add add ret

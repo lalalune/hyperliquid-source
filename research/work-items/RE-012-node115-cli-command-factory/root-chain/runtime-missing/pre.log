@@ -1,0 +1,57 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+70b614a9afb6c95c90f7c95f3f70d9096218b84b1b46c2604b8ee3b7a76ba41c  src/node-runtime/Cargo.lock
+e249049f8983917efa621988d2658db64bc7442f25a0b3f7a6f24934e1f31c0f  src/node-runtime/src/cli.rs
+28b5a8849662d62bb3fcce8ba6d6b390e465a601616d50cda67b312e82af9c0a  src/node-runtime/tests/missing_root_chain.rs
+     Running tests/child_scope.rs (work/runtime/debug/deps/child_scope-bab91ae6fa38eced)
+
+running 2 tests
+test action_dispatch_receives_only_the_action_record ... ok
+test snapshot_switches_are_local_and_counted_by_name ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/missing_root_chain.rs (work/runtime/debug/deps/missing_root_chain-7d07f0ea2a03ddbd)
+
+running 2 tests
+test child_failures_escape_before_the_required_root_check ... ["run-validator", "--unknown"] expected=Found argument actual=failed to parse hl-node args: The chain is required
+["--chain=bad", "run-validator", "--unknown"] expected=Found argument actual=failed to parse hl-node args: Found argument '--unknown' which wasn't expected, or isn't valid in this context
+["--chain=Local", "run-validator", "--unknown"] expected=Found argument actual=failed to parse hl-node args: Found argument '--unknown' which wasn't expected, or isn't valid in this context
+["run-non-validator", "--write-trades", "--write-trades"] expected=more than once actual=failed to parse hl-node args: The chain is required
+["--chain=bad", "run-non-validator", "--write-trades", "--write-trades"] expected=more than once actual=failed to parse hl-node args: The argument '--write-trades' was provided more than once, but cannot be used multiple times
+["--chain=Local", "run-non-validator", "--write-trades", "--write-trades"] expected=more than once actual=failed to parse hl-node args: The argument '--write-trades' was provided more than once, but cannot be used multiple times
+["run-validator", "--replica-cmds-style=BAD"] expected=Matching variant actual=failed to parse hl-node args: The chain is required
+["--chain=bad", "run-validator", "--replica-cmds-style=BAD"] expected=Matching variant actual=failed to parse hl-node args: Matching variant not found for --replica-cmds-style: "BAD"
+["--chain=Local", "run-validator", "--replica-cmds-style=BAD"] expected=Matching variant actual=failed to parse hl-node args: Matching variant not found for --replica-cmds-style: "BAD"
+["run-non-validator", "--replica-cmds-style"] expected=missing value actual=failed to parse hl-node args: The chain is required
+["--chain=bad", "run-non-validator", "--replica-cmds-style"] expected=missing value actual=failed to parse hl-node args: missing value for --replica-cmds-style
+["--chain=Local", "run-non-validator", "--replica-cmds-style"] expected=missing value actual=failed to parse hl-node args: missing value for --replica-cmds-style
+["translate-abci-state", "input"] expected=missing required argument actual=failed to parse hl-node args: The chain is required
+["--chain=bad", "translate-abci-state", "input"] expected=missing required argument actual=failed to parse hl-node args: missing required argument <out-fln>
+["--chain=Local", "translate-abci-state", "input"] expected=missing required argument actual=failed to parse hl-node args: missing required argument <out-fln>
+["staking-deposit", "18446744073709551616"] expected=invalid u64 actual=failed to parse hl-node args: The chain is required
+["--chain=bad", "staking-deposit", "18446744073709551616"] expected=invalid u64 actual=failed to parse hl-node args: invalid u64 for --wei: 18446744073709551616
+["--chain=Local", "staking-deposit", "18446744073709551616"] expected=invalid u64 actual=failed to parse hl-node args: invalid u64 for --wei: 18446744073709551616
+["change-validator-profile", "state", "--node-ip=bad"] expected=NodeIpParseError actual=failed to parse hl-node args: The chain is required
+["--chain=bad", "change-validator-profile", "state", "--node-ip=bad"] expected=NodeIpParseError actual=failed to parse hl-node args: NodeIpParseError
+["--chain=Local", "change-validator-profile", "state", "--node-ip=bad"] expected=NodeIpParseError actual=failed to parse hl-node args: NodeIpParseError
+["change-validator-profile", "state", "--commission-bps=x", "--commission-bps=2"] expected=invalid u64 actual=failed to parse hl-node args: The chain is required
+["--chain=bad", "change-validator-profile", "state", "--commission-bps=x", "--commission-bps=2"] expected=invalid u64 actual=failed to parse hl-node args: invalid u64 for --commission-bps: x
+["--chain=Local", "change-validator-profile", "state", "--commission-bps=x", "--commission-bps=2"] expected=invalid u64 actual=failed to parse hl-node args: invalid u64 for --commission-bps: x
+
+thread 'child_failures_escape_before_the_required_root_check' (123862) panicked at tests/missing_root_chain.rs:46:5:
+assertion `left == right` failed
+  left: 8
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test successful_children_still_require_the_chain ... ok
+
+failures:
+
+failures:
+    child_failures_escape_before_the_required_root_check
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test missing_root_chain`

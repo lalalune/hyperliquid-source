@@ -70,3 +70,14 @@ $ python3 research/work-items/RE-007-i3916-risk-expected-strs/strs.py --verify
 30 of 30 records raw-equal, 480 B
 $ python3 research/work-items/RE-007-i3916-risk-expected-strs/strs.py --register
 registered 30 data windows 480 B
+
+$ python3 strs.py --register   (2026-12-23 correction: skip extents held by other shards)
+0x641f210 skipped: already registered by node115-vaults-relro-641f210
+0x641f710 skipped: already registered by node115-vaults-relro-641f710
+0x64222a8 skipped: already registered by node115-vaults-relro-64222a8
+0x64227b8 skipped: already registered by node115-vaults-relro-64227b8
+0x64647f0 skipped: already registered by node115-vaults-relro-64647f0
+0x6464ce0 skipped: already registered by node115-vaults-relro-6464ce0
+0x6499c18 skipped: already registered by node115-vaults-relro-6499c18
+0x649a108 skipped: already registered by node115-vaults-relro-649a108
+registered 22 data windows 352 B

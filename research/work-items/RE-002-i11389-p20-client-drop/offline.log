@@ -1,0 +1,47 @@
+$ sh research/work-items/RE-002-i11389-p20-client-drop/build.sh A
+$ sh research/work-items/RE-002-i11389-p20-client-drop/build.sh B
+$ python3 research/work-items/RE-002-i11389-p20-client-drop/census.py --survey A
+5954270 253 bytes: qualified True, raw-equal 200, closest body length 253
+$ python3 research/work-items/RE-002-i11389-p20-client-drop/census.py --generate A B
+  5954270+16 pc _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$G -> 4ee5320 node115-rust-vendor-w6-vendored-crates-4ee5320
+  5954270+30 got close -> 64dfe78 
+  5954270+38 pc _ZN4core3ptr67drop_in_place$LT$tokio..runtime..io..registration..Registration$GT$17h4f412e -> 5955940 node115-tokio-runtime-drops-5955940
+  5954270+47 pc _ZN4core3ptr58drop_in_place$LT$net_utils..tcp..asynchronous..Traffic$GT$17h931f7405caa0c39 -> 5956560 node115-tokio-optional-stream-5956560
+  5954270+56 pc _ZN4core3ptr58drop_in_place$LT$net_utils..tcp..asynchronous..Traffic$GT$17h931f7405caa0c39 -> 5956560 node115-tokio-optional-stream-5956560
+  5954270+65 pc _ZN4core3ptr62drop_in_place$LT$net_utils..tcp..asynchronous..Compression$GT$17h99ea939e6ce -> 5953da0 node115-tokio-optional-stream-5953da0
+  5954270+74 pc _ZN4core3ptr62drop_in_place$LT$net_utils..tcp..asynchronous..Compression$GT$17h99ea939e6ce -> 5953da0 node115-tokio-optional-stream-5953da0
+  5954270+108 got _rjem_sdallocx -> 64df4a0 (slot holds 635de30) node115-native-w3-tls-0320
+  5954270+158 got close -> 64dfe78 
+  5954270+166 pc _ZN4core3ptr67drop_in_place$LT$tokio..runtime..io..registration..Registration$GT$17h4f412e -> 5955940 node115-tokio-runtime-drops-5955940
+  5954270+175 pc _ZN4core3ptr58drop_in_place$LT$net_utils..tcp..asynchronous..Traffic$GT$17h931f7405caa0c39 -> 5956560 node115-tokio-optional-stream-5956560
+  5954270+184 pc _ZN4core3ptr58drop_in_place$LT$net_utils..tcp..asynchronous..Traffic$GT$17h931f7405caa0c39 -> 5956560 node115-tokio-optional-stream-5956560
+  5954270+193 pc _ZN4core3ptr62drop_in_place$LT$net_utils..tcp..asynchronous..Compression$GT$17h99ea939e6ce -> 5953da0 node115-tokio-optional-stream-5953da0
+  5954270+202 pc _ZN4core3ptr62drop_in_place$LT$net_utils..tcp..asynchronous..Compression$GT$17h99ea939e6ce -> 5953da0 node115-tokio-optional-stream-5953da0
+  5954270+229 got _rjem_sdallocx -> 64df4a0 (slot holds 635de30) node115-native-w3-tls-0320
+  5954270+237 pc _Unwind_Resume -> 63f0a50 
+  5954270+243 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 64df4c0 (slot holds 1680cab) node115-std-1680cab
+  5954270+249 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 64df4c0 (slot holds 1680cab) node115-std-1680cab
+1 records, 253 bytes, 200 raw-equal, 1 compiled bodies, 8 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+1 new windows, 253 bytes, 200 raw-equal; already registered elsewhere: none
+$ sh research/work-items/RE-002-i11389-p20-client-drop/build.sh C; python3 research/work-items/RE-002-i11389-p20-client-drop/census.py --rebuild C
+  5954270+16 pc _ZN87_$LT$tokio..io..poll_evented..PollEvented$LT$E$GT$$u20$as$u20$core..ops..drop..Drop$G -> 4ee5320 node115-rust-vendor-w6-vendored-crates-4ee5320
+  5954270+30 got close -> 64dfe78 
+  5954270+38 pc _ZN4core3ptr67drop_in_place$LT$tokio..runtime..io..registration..Registration$GT$17h4f412e -> 5955940 node115-tokio-runtime-drops-5955940
+  5954270+47 pc _ZN4core3ptr58drop_in_place$LT$net_utils..tcp..asynchronous..Traffic$GT$17h931f7405caa0c39 -> 5956560 node115-tokio-optional-stream-5956560
+  5954270+56 pc _ZN4core3ptr58drop_in_place$LT$net_utils..tcp..asynchronous..Traffic$GT$17h931f7405caa0c39 -> 5956560 node115-tokio-optional-stream-5956560
+  5954270+65 pc _ZN4core3ptr62drop_in_place$LT$net_utils..tcp..asynchronous..Compression$GT$17h99ea939e6ce -> 5953da0 node115-tokio-optional-stream-5953da0
+  5954270+74 pc _ZN4core3ptr62drop_in_place$LT$net_utils..tcp..asynchronous..Compression$GT$17h99ea939e6ce -> 5953da0 node115-tokio-optional-stream-5953da0
+  5954270+108 got _rjem_sdallocx -> 64df4a0 (slot holds 635de30) node115-native-w3-tls-0320
+  5954270+158 got close -> 64dfe78 
+  5954270+166 pc _ZN4core3ptr67drop_in_place$LT$tokio..runtime..io..registration..Registration$GT$17h4f412e -> 5955940 node115-tokio-runtime-drops-5955940
+  5954270+175 pc _ZN4core3ptr58drop_in_place$LT$net_utils..tcp..asynchronous..Traffic$GT$17h931f7405caa0c39 -> 5956560 node115-tokio-optional-stream-5956560
+  5954270+184 pc _ZN4core3ptr58drop_in_place$LT$net_utils..tcp..asynchronous..Traffic$GT$17h931f7405caa0c39 -> 5956560 node115-tokio-optional-stream-5956560
+  5954270+193 pc _ZN4core3ptr62drop_in_place$LT$net_utils..tcp..asynchronous..Compression$GT$17h99ea939e6ce -> 5953da0 node115-tokio-optional-stream-5953da0
+  5954270+202 pc _ZN4core3ptr62drop_in_place$LT$net_utils..tcp..asynchronous..Compression$GT$17h99ea939e6ce -> 5953da0 node115-tokio-optional-stream-5953da0
+  5954270+229 got _rjem_sdallocx -> 64df4a0 (slot holds 635de30) node115-native-w3-tls-0320
+  5954270+237 pc _Unwind_Resume -> 63f0a50 
+  5954270+243 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 64df4c0 (slot holds 1680cab) node115-std-1680cab
+  5954270+249 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 64df4c0 (slot holds 1680cab) node115-std-1680cab
+fresh build contains all 1 bodies
+1 records, 253 bytes, 200 raw-equal, 1 compiled bodies, 8 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+1 new windows, 253 bytes, 200 raw-equal; already registered elsewhere: none

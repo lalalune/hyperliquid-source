@@ -1,0 +1,63 @@
+RE-008-node115-i3926-pair-b | #3926 | consensus mempool unwind | offline static comparison
++ git rev-parse HEAD
+7e3a3e2f96ee21726add273531791fe1555c8eb8
++ uname -ms
+Linux x86_64
++ python3 -V
+Python 3.14.10
++ objdump --version
++ head -1
+GNU objdump (GNU Binutils) 2.47
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ sha256sum research/work-items/RE-008-node115-i3926-pair-b/build.sh research/work-items/RE-008-node115-i3926-pair-b/verify.py research/work-items/RE-008-node115-mempool-prune/probe.rs research/work-items/RE-008-node115-mempool-admission/admit.rs research/work-items/RE-008-node115-mempool-admission/storage.rs src/node115-base/src/l1_map.rs
+a06ad85f95ad56962263de64e83f9503e4628bafb5880f38f0859e4d2717ec60  research/work-items/RE-008-node115-i3926-pair-b/build.sh
+578962b018c2e865900b9ba28a37637e62094fb87677af433d9e73715fad10a5  research/work-items/RE-008-node115-i3926-pair-b/verify.py
+f5b91c5d4e76c6adf3649e7561b94d4cd458524ecb8e9750dec9077f9e342155  research/work-items/RE-008-node115-mempool-prune/probe.rs
+0b767e2c56781a5f887bb00544589de2ca4306d54ff7abd041bbcbbc7d3a1371  research/work-items/RE-008-node115-mempool-admission/admit.rs
+cdaf5880f1c2857e649a32a21948ee6e7d58320c2c9c12c4dbaaf630b71c5116  research/work-items/RE-008-node115-mempool-admission/storage.rs
+92e1b4a9fc789ac6f75a1f50d034b079959c85fdbf2395e54ac895dcf24ac1e2  src/node115-base/src/l1_map.rs
++ sha256sum tools/unwind_compare_115.py tools/fde_extents.py tools/elf_index.py tools/byte_progress.py
+3a15a9ddb3065cd96e8b01392ad2c00b6390b2575d788ecac8a098e21c4d06ba  tools/unwind_compare_115.py
+26cf8a1f90cab39a6d309a53acdd31a275736ce0e860af8064175e2f647e5b73  tools/fde_extents.py
+41b74445445eb2ad4fda5f7699042ac06dae9cfa1a6262ef96b15fda7d8c4777  tools/elf_index.py
+a29e766ea5a54284e84f0ce173593f92564bb27319b6037d627f9d174b18570f  tools/byte_progress.py
++ sha256sum research/work-items/RE-008-node115-mempool-prune/census.json research/work-items/RE-008-node115-mempool-prune/bodies.bin research/work-items/RE-008-node115-mempool-admission/census.json research/work-items/RE-008-node115-mempool-admission/bodies.bin
+069342a00ff90730d3a81b66e54b98cb5046b5a7165a5ae863ebeab17ff6e45b  research/work-items/RE-008-node115-mempool-prune/census.json
+ee550070e46a09b7af57b3c97451770ab7ca57ec50faa41c0cde5bed73da7771  research/work-items/RE-008-node115-mempool-prune/bodies.bin
+67091edf26fb8030d1931ec57823f7c9626383ed54f888c83245a06ad7db7f47  research/work-items/RE-008-node115-mempool-admission/census.json
+bc4eaa59353a17cdda069bae642218e7b9b1e0eada058c5da5a6f5af07e5c8a9  research/work-items/RE-008-node115-mempool-admission/bodies.bin
++ bash research/work-items/RE-008-node115-i3926-pair-b/build.sh
++ bash research/work-items/RE-008-node115-i3926-pair-b/build.sh
++ cmp work/i3926-pair-b/first.json work/i3926-pair-b/second.json
++ sha256sum work/i3926-pair-b/first.json work/i3926-pair-b/second.json
+c3e9e398fe8e72ad58c632eb6ca5ce5c3a0b98d366d710de2f55d69955cb28f7  work/i3926-pair-b/first.json
+c3e9e398fe8e72ad58c632eb6ca5ce5c3a0b98d366d710de2f55d69955cb28f7  work/i3926-pair-b/second.json
++ python3 -B - work/i3926-pair-b/first.json
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+six incoming xrefs
+0x2e210f0 CGUs 16 raw text 1222 placed 1270 FDE bytes 88 nops 6 LSDA section 64
+0x2e210f0 CGUs 12 raw text 1222 placed 1270 FDE bytes 84 nops 2 LSDA section 64
+0x2e215f0 CGUs 1 raw text 558 placed 589 FDE bytes 84 nops 2 LSDA section 48
+0x2e210f0 calls 12 sites 9 object controls rejected ['LSDA_PC32_addend', 'DW_ref_kind', 'CIE_CFA', 'final_nop', 'landing_pad', 'LSDA_padding']
+0x2e215f0 calls 8 sites 6 object controls rejected ['LSDA_PC32_addend', 'DW_ref_kind', 'CIE_CFA', 'final_nop', 'landing_pad', 'LSDA_padding']
+header 0x2e210f0 0xbeff44 8 placed equal True
+FDE 0x2e210f0 0x11b2548 84 placed equal True
+LSDA 0x2e210f0 0x288880 64 placed equal True
+header 0x2e215f0 0xbeff4c 8 placed equal True
+FDE 0x2e215f0 0x11b259c 84 placed equal True
+LSDA 0x2e215f0 0x2888c0 48 placed equal True
+CIE 0x103d604 32 placed equal True
+DW.ref 0x64efa28 8 placed equal True
+RELATIVE 0x15f798 24 placed equal True
+{'exact_fdes': 2, 'fde_bytes': 168, 'shared_cie_bytes': 32, 'exception_bytes': 112, 'header_bytes': 16, 'slot_bytes': 8, 'rela_bytes': 24, 'object_rejections': 12, 'bit_zero_rejections': 360}
++ git rev-parse HEAD
+7e3a3e2f96ee21726add273531791fe1555c8eb8
++ echo 'PASS: two clean reports identical, original pruning FDE rejected, new pair exact'
+PASS: two clean reports identical, original pruning FDE rejected, new pair exact

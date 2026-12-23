@@ -137,5 +137,43 @@ check('the loader result has its own slot at rsp+0x88 (0x90 bytes, copied whole 
 check('the unwind path drops the default through 0x57e2bd0 at rsp+0x30',
       at[0x57d25a1].op_str == 'rdi, [rsp + 0x30]' and target(at[0x57d25a6]) == 0x57e2bd0)
 
+# Round 7: the EvmRpcConfig instance 0x16e5710, its reader 0x1740070 and its reload 0x16e5ba0.
+for start, end in [(0x16e5710, 0x16e5b93), (0x1740070, 0x17403c9), (0x16e5ba0, 0x16e5e20)]:
+    check(f'FDE {start:#x}..{end:#x} ({end - start} B)', image.ends.get(start) == end)
+check('0x16e5710 has one direct caller, 0x175cf4b (in 0x175ceb0)', callers(0x16e5710) == [0x175cf4b])
+pre = {x.address: x for x in md.disasm(image.at(0x175cf31, 0x1f), 0x175cf31)}
+check('0x175cf31 stores create = 0 at spec+0x18 (spec at rsp+0x140 = rsi)', pre[0x175cf31].op_str == 'byte ptr [rsp + 0x158], 0')
+check('0x175cf39 passes Location 0x640f7d0 in rdx', pre[0x175cf39].op_str.startswith('rdx') and target(pre[0x175cf39]) == 0x640f7d0)
+check('Location 0x640f7d0 = evm_rpc/src/expensive_call_limiter.rs:46:98', location(0x640f7d0) == 'evm_rpc/src/expensive_call_limiter.rs:46:98')
+evm = insns(0x16e5710)
+at = {x.address: x for x in evm}
+ops = [x.mnemonic + ' ' + x.op_str for x in evm]
+check('0x16e5710 frame is sub rsp, 0x98; rdx (Location) kept in rbp', at[0x16e571a].op_str == 'rsp, 0x98' and at[0x16e5721].op_str == 'rbp, rdx')
+default = [x.op_str for x in evm if 0x16e5779 <= x.address < 0x16e57a9]
+check('not-file default at rsp+0x20 in declaration order: 16, 0.15, 16, 5.0',
+      default == ['qword ptr [rsp + 0x20], 0x10', 'rax, 0x3fc3333333333333', 'qword ptr [rsp + 0x28], rax',
+                  'qword ptr [rsp + 0x30], 0x10', 'rax, 0x4014000000000000', 'qword ptr [rsp + 0x38], rax'])
+check('0x4536e0 holds {5.0, 5.0}: get_logs_time_limit and the interval stored together at +0x30 on the error route',
+      image.at(0x4536e0, 16) == struct.pack('<dd', 5.0, 5.0) and at[0x16e59cd].op_str == 'xmm0, xmmword ptr [rip - 0x12922f4]'
+      and at[0x16e59d4].op_str == 'xmmword ptr [rbx + 0x30], xmm0')
+direct = sorted({target(x) for x in evm if x.mnemonic == 'call' and '[' not in x.op_str})
+check('direct calls: writer 0x1740650, reader 0x1740070 and _Unwind_Resume only (the loader is inlined)',
+      direct == [0x1740070, 0x1740650, 0x63f0a50])
+got = {target(x): image.slots.get(target(x)) for x in evm if x.mnemonic == 'call' and 'rip' in x.op_str}
+check('GOT calls: is_file 0x1500d20, modified_time 0x15027d0, report 0x150b310, unwrap_failed 0x1680c30, Once::call 0x5c87d50',
+      {got.get(0x64e0950), got.get(0x64e0a10), got.get(0x64e0b18), got.get(0x64df6a0), got.get(0x64df9f0)}
+      == {0x1500d20, 0x15027d0, 0x150b310, 0x1680c30, 0x5c87d50})
+check('report Location 0x640b478 = base/src/file_mod_time_tracker.rs:119:17 with template 0x43dc01',
+      target(at[0x16e5974]) == 0x640b478 and location(0x640b478) == 'base/src/file_mod_time_tracker.rs:119:17'
+      and target(at[0x16e5942]) == 0x43dc01)
+check('epoch stamp 0xf6401a on the two fallback routes', sum('0xf6401a' in o for o in ops) == 2)
+check('the reload 0x16e5ba0 calls the same reader 0x1740070 (at 0x16e5c67)', callers(0x1740070) == [0x16e58a0, 0x16e5c67])
+visitor = image.at(0x480dfc, 19)
+fields = image.at(0x480e73, 117)
+check('0x480dfc is "struct EvmRpcConfig"; 0x480e73 lists max_concurrent_expensive_calls, expensive_call_time_limit, '
+      'max_concurrent_get_logs_calls, get_logs_time_limit, evm_rpc_config',
+      visitor == b'struct EvmRpcConfig' and fields == b'max_concurrent_expensive_callsexpensive_call_time_limit'
+      b'max_concurrent_get_logs_callsget_logs_time_limitevm_rpc_config')
+
 print('failures:', len(failures))
 sys.exit(1 if failures else 0)

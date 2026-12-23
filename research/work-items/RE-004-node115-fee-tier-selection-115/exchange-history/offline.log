@@ -1,0 +1,40 @@
+    Blocking waiting for file lock on artifact directory
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 36.96s
+     Running tests/exchange_history.rs (work/fee/build/debug/deps/exchange_history-314b4052cc88df34)
+
+running 1 test
+test daily_exchange_driver_matches_interpreted_windows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/packed_year_rollover.rs (work/fee/build/debug/deps/packed_year_rollover-eeecd50408c80219)
+
+running 2 tests
+test december_keys_agree_with_node_year_table ... ok
+test january_window_reads_december_and_ignores_zero_weekday_decoy ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tier_selection.rs (work/fee/build/debug/deps/tier_selection-0a3b7b7018313a19)
+
+running 18 tests
+test min_blend_follows_the_native_nan_and_zero_order ... ok
+test accounts_double_spot_then_add_perps_and_sub_accounts ... ok
+test scans_follow_the_interpreted_selection ... ok
+test mm_threshold_truncates_rounded_products_and_reaches_the_rebate ... ok
+test special_users_use_zero_state_and_zero_rates ... ok
+test lifecycle_reader_returns_the_active_record_as_stored ... ok
+test indexed_users_get_no_records_before_selection ... ok
+test stake_discount_scales_positive_rates_only ... ok
+test standard_quote_edges ... ok
+test tier_perps_change_both_vip_total_and_maker_denominator ... ok
+test tier_perps_filter_full_width_words_before_window_reads ... ok
+test trial_states_are_refused_and_nan_always_differs ... ok
+test trial_gate_matches_the_interpreted_0x3c18390_cases ... ok
+test trials_are_stored_in_the_record_with_the_original_factor ... ok
+test vip_floor_division_reaches_the_taker_and_maker_debits ... ok
+test volume_lanes_follow_the_interpreted_fill_writers ... ok
+test window_excludes_today_and_stops_after_day_fourteen ... ok
+test standard_perp_quotes_match_the_interpreted_netting_records ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s

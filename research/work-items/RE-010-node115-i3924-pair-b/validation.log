@@ -1,0 +1,39 @@
++ git rev-parse HEAD
+7e3a3e2f96ee21726add273531791fe1555c8eb8
++ uname -sm
+Linux x86_64
++ python3 -V
+Python 3.14.10
++ python3 -B -c 'import capstone; print("Capstone", capstone.__version__)'
+Capstone 5.0.7
++ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ sha256sum research/work-items/RE-010-node115-dispatch-switches-aligned/roots.rs research/work-items/RE-010-node115-dispatch-switches-aligned/slots.rs research/work-items/RE-010-node115-dispatch-switches-aligned/dispatch_aligned.rs research/work-items/RE-010-node115-router-mode-guard/modify.rs research/work-items/RE-010-node115-dispatch-switches/unwind/elapsed.rs
+84a95d1e7487dafd674b36ecfac5f3bab3584525cbc69a1da6bdae354e292488  research/work-items/RE-010-node115-dispatch-switches-aligned/roots.rs
+2c841acffcfa2522dbefa4dffb6e1595f53d8745fbf48e1e099d9cd898769158  research/work-items/RE-010-node115-dispatch-switches-aligned/slots.rs
+5b5f76b2e1bc0a13d67096f3151f07fb1ac43178300912818827718ba3985243  research/work-items/RE-010-node115-dispatch-switches-aligned/dispatch_aligned.rs
+7b20fc6ed1559388ba408940810a794e98423896fd7f51a9b429b99519502b2a  research/work-items/RE-010-node115-router-mode-guard/modify.rs
+bc42f618a3f6074a46893e4e38dc31a9420e0e5a9da5fb541280eae64ba294dd  research/work-items/RE-010-node115-dispatch-switches/unwind/elapsed.rs
++ grep -E '^0x(2c76380|54a2f90|54a3a00|55faa80)' research/work-items/RE-010-node115-action-dispatch-unwind-ledger/ledger.tsv
+0x2c76380	0x2c766dc	860	node115-i3924-display-core-2c76380	equal	collect.py:RE-010-node115-m-action-dispatch-a	-
+0x54a2f90	0x54a39f8	2664	node115-fp-action-dispatch-recording-outer-54a2f90	cfa-and-table	collect.py:RE-010-node115-timed-recording-routers-and-admission	-
+0x54a3a00	0x54a4468	2664	node115-fp-action-dispatch-timed-outer-54a3a00	cfa-and-table	collect.py:RE-010-node115-timed-recording-routers-and-admission	-
+0x55faa80	0x55fbb49	4297	node115-fp-action-dispatch-timed-second-55faa80	call-site-ranges	collect.py:RE-010-node115-timed-router-second-instance	-
++ python3 -B research/work-items/RE-010-node115-i3924-pair-b/verify.py
+RE-010-node115-i3924-pair-b a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x54a2f90 0x54a39f8 FDE 0x1353710 LSDA 0x3ab6c0 pad 0x54a39df
+0x54a3a00 0x54a4468 FDE 0x1353764 LSDA 0x3ab6e4 pad 0x54a444f
+0x55faa80 0x55fbb49 FDE 0x135ef9c LSDA 0x3b65e4 pad 0x55fbb2e
+PASS 359/396 raw, 396/396 placed (3 FDEs, 112 exception bytes, 1 CIE), 2 identical final objects
+Rejected 3 stub tables, 2 padded frames, 2 swapped pointers and 396 bit flips
++ sha256sum research/work-items/RE-010-node115-i3924-pair-b/records.json
+329ccf895016fa74aa5b348713d52e4eed0a16d9d1eecaf9f1a692b73779f36d  research/work-items/RE-010-node115-i3924-pair-b/records.json
++ set +x

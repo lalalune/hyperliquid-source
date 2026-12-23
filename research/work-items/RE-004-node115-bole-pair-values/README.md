@@ -117,3 +117,12 @@ One relocation-qualified assets window, `node115-re004-bole-pair-values-4215360`
 requested. The callee bodies, the error type beyond codes 2 and 3, the
 caller and every name remain open. Next question: does the caller
 0x36931e0 match with this function kept out of line?
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads the panic Location `l1/src/spot_meta.rs:119:33` in 0x4215360; the harness had that code in `probe.rs (inline mod spot_meta)`.
+It is now `SpotMeta::token` in `l1/src/spot_meta.rs` (a `[path]` module, placed on that line and column) and
+`replay.sh` passes `--remap-path-prefix PACKET/=` so rustc writes the file name as node 115 does.
+The module moved out of line unchanged except that the parameter is named i, which puts unwrap at column 33 without padding (rustfmt --check still passes); the filler lines are comments. The mutation pass copies l1/ next to its edited probe.rs. bodies.bin is byte-identical; census.json was rewritten with replay.sh --write and differs only in the ThinLTO .llvm.<n> suffix of one anonymous constant. offline.log also shows pyelftools 0.33 on this box (0.32 before).
+After the change `tools/panic_locations_115.py` reports 0 first-party Locations without harness code.

@@ -1,0 +1,21 @@
+{
+ "prefix": "node115-revm-wave7-probe-",
+ "bin": "w7_evm_alloy_revm_crypto",
+ "objects": "*.rcgu.o*",
+ "crate": null,
+ "cargo_args": [
+  "--features",
+  "alloy-primitives/rand,revm/optional_balance_check,revm/optional_block_gas_limit,revm/optional_no_base_fee"
+ ],
+ "windows": [
+  {
+   "start": "0x4355f50",
+   "symbol": [
+    "drop_in_place$LT$revm_context..context..Context$GT$"
+   ],
+   "component": "foundation",
+   "label": "core (rustc 1.95.0) drop_in_place for revm-context 41.0.0 Context (wave7 probe instance)",
+   "dependency": "rust-core"
+  }
+ ]
+}

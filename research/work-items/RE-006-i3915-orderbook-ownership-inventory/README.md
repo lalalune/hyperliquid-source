@@ -15,29 +15,39 @@ The identity gate needs a fixed list of orderbook functions. Can one be recorded
 [inventory.tsv](inventory.tsv) has one row for each function in any of five sources: the registered orderbook
 windows, functions with an `l1/src/book/` or `l1/src/slab/` `Location`, functions with a `books.rs` `Location`, the
 old inventory, and the current work list for this component. Numbers are from the registry at the time of the last
-`--write` (see [offline.log](offline.log)): 2026-12-22 (orderbook-lead run 10, registry of main at 66a1c3c363), with the work list
+`--write` (see [offline.log](offline.log)): 2026-12-23 (orderbook-lead run 12, registry of main at a863ef7f09), with the work list
 `/home/user/parts/orderbook-lead.tsv` (537 functions; an allocation by address, input only). Since the 2026-12-19 write the
-universe grew from 1,844 functions (3,010,102 B) to 1,892 (3,056,800 B), mostly windows the part workers registered.
+universe grew from 1,844 functions (3,010,102 B) to 1,948 (3,192,828 B), mostly windows the part workers registered.
 
 | Class | Functions | Bytes | Meaning |
 | --- | ---: | ---: | --- |
-| reviewed, first-party, orderbook | 1,403 | 1,672,929 | registered windows whose extent is a complete FDE |
+| reviewed, first-party, orderbook | 1,467 | 1,813,384 | registered windows whose extent is a complete FDE |
 | core file | 20 | 177,045 | not compared; names a file in `l1/src/book/` |
 | calls core | 22 | 104,610 | not compared; calls a core-file function directly, so a lead for orderbook |
 | other file, exchange `impl_*` | 39 | 304,039 | not compared; names an `l1/src/exchange/impl_*` file, so a lead for exchange |
 | other file, other component | 28 | 230,350 | not compared; names a first-party file of another component (owner column), so not orderbook |
 | dispatch callee | 19 | 68,045 | not compared; every caller is a reviewed action-dispatch window, so not orderbook (owner open) |
-| caller component | 15 | 34,906 | not compared; every caller is a reviewed first-party window of one other component, so not orderbook (owner open) |
-| caller file | 27 | 108,745 | not compared; every caller names first-party files of one other component only, so not orderbook (owner open) |
+| caller component | 14 | 34,158 | not compared; every caller is a reviewed first-party window of one other component, so not orderbook (owner open) |
+| caller file | 26 | 108,191 | not compared; every caller names first-party files of one other component only, so not orderbook (owner open) |
 | read text | 3 | 17,762 | not compared; loads texts of another component's code (`read.tsv`, checked by the replay), so not orderbook |
-| accessor file | 71 | 147,033 | not compared; names only files whose code is inlined everywhere |
-| no file | 79 | 111,448 | not compared; names no first-party file |
-| reviewed, other owner or library | 166 | 79,888 | in a source list, but not orderbook code |
+| accessor file | 67 | 141,747 | not compared; names only files whose code is inlined everywhere |
+| no file | 65 | 97,364 | not compared; names no first-party file |
+| reviewed, other owner or library | 178 | 96,133 | in a source list, but not orderbook code |
 
-The accessor-file and no-file rows are open: 150 functions, 258,481 bytes. Until each has an owner, a total would be a guess.
-The first three rows, 1,445 functions (1,954,584 bytes), can be named today; the 67 other-file rows (534,389 bytes) are
-leads for other components and the 61 dispatch-callee, caller-component and caller-file rows (211,696 bytes) and the 3 read-text rows (17,762 bytes) are not orderbook; all
+The accessor-file and no-file rows are open: 132 functions, 239,111 bytes. Until each has an owner, a total would be a guess.
+The first three rows, 1,509 functions (2,095,039 bytes), can be named today; the 67 other-file rows (534,389 bytes) are
+leads for other components and the 59 dispatch-callee, caller-component and caller-file rows (210,394 bytes) and the 3 read-text rows (17,762 bytes) are not orderbook; all
 of these stay out of any orderbook total.
+
+**Owner move, run 11 (2026-12-22).** Seven windows of the open order tracker value types moved from `risk` to `orderbook`
+in `research/byte-windows/fp-risk.json`: the six 25-byte `Visitor::expecting` bodies of `struct UserData` (0x2d4a650,
+0x44dc490, 0x51ad7e0) and `struct PerpData` (0x2d4a140, 0x44dc030, 0x51adb50), and the derived `PerpData` visit_seq over a
+byte slice 0x184f600 (979 B; its `vendored-crates` tag is dropped, as for its orderbook siblings 0x2fd6340 / 0x4826f50).
+Basis (observation): every other registered decoder and writer of the two types is orderbook (20 windows, among them
+the parent any_inner reader 0x18e0910 that calls 0x184f600 at 0x18e1bb5, per RE-007-risk-perp-data-byte-visitor), the
+`UserData` writers are the value of `OpenOrderTracker` (type owner orderbook), and the risk labels came from the
+address-neighbour debug wave. The RE-001 `type-owners.tsv` rows (`UserData` reviewed risk, `PerpData` split) are pinned to
+its own commit and are not regenerated here.
 
 ## Why these rules and no others
 
@@ -88,8 +98,8 @@ of these stay out of any orderbook total.
   which `components.json` gives deployment. The lead is not a registered owner.
 - **Callees help, on a small sample.** All 20 reviewed functions that call a core-file function directly, and name no
   core file themselves, are orderbook. These rows are still leads: order modification may belong to exchange.
-- **Callers do not help.** Of 1,740 reviewed functions that only orderbook functions call, 433 are orderbook, 101 belong
-  to other components and 1,206 are library code. Caller counts are recorded but decide nothing.
+- **Callers do not help.** Of 1,759 reviewed functions that only orderbook functions call, 443 are orderbook, 101 belong
+  to other components and 1,215 are library code. Caller counts are recorded but decide nothing.
 
 ## The old inventory is out of date
 

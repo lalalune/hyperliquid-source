@@ -13,5 +13,5 @@ class TrailingByteGuard(unittest.TestCase):
         self.assertEqual(log, (packet / "offline.log").read_bytes())
         self.assertEqual(log.splitlines(), [
             b'0x1c59de0 1 0x28286e0 0x24716c0 0x24716c0 0x63f0a50 0x64df4c0',
-            b'registered 1 80 63 60',
+            b'compared 1 registered 0 80 63 60',
         ])

@@ -36,3 +36,17 @@ The build commands after provisioning use `--offline --locked`. Toolchain: rustc
 ## Limits and next question
 
 The `Sink` is a layout stand-in, not a reconstruction of BLAKE3 internals. The linked candidate bytes are retained only as an unequal-extent candidate; no relocation-qualified claim is made. The target's exact historical build invocation remains unknown. Superseded: the root-leaf-drop packet already shows the boundary that keeps the target's non-tail error-destructor call (ThinLTO, 2 CGUs, error-drop address taken through a generic accessor). The narrower open question is why 16 CGUs with a rebuilt `std` diverge from it. Full state-root field order, authenticated root fixtures, and the other uncompared `abci` functions remain outside this packet.
+
+## RE-009 #3923 and #17906 · Error destructor replay
+
+On 9ba6c1e4e05248ce874b84ffe4964b2d78688f4c the retained audit stopped
+at the first extent check. The shared `require` helper validates the
+message even on success. The packet supplied the integer 348. Its
+diagnostics now use strings and preserve all 26 conditions.
+
+The [offline recheck](extent-replay.log) at ec39f910469308f6145e1a5f5747680c676f1b2c
+reproduced the native call at ELF VA 0x41d456e and the alternate jump
+at linked VA 0x1c8ff. New controls swap just the opcodes while retaining
+each displacement. Both substitutions fail, as do truncating the native
+body and removing the candidate destructor symbol. This replays the
+archived Rust comparison. It adds no build or identity claim.

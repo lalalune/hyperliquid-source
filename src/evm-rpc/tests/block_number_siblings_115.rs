@@ -151,3 +151,82 @@ fn named_number_rejections() {
         }
     }
 }
+
+const HASH_METHODS: [&str; 4] = [
+    "eth_getBlockTransactionCountByHash",
+    "eth_getSystemTxsByBlockHash",
+    "eth_getTransactionByHash",
+    "eth_getTransactionReceipt",
+];
+
+#[test]
+fn named_hash_visitors() {
+    let state = backend(&[HEAD]);
+    for method in HASH_METHODS {
+        for octet in ["85", "10", "ff"] {
+            let hash = format!("0x{}", octet.repeat(32));
+            let positional = call(&state, method, &format!(r#"["{hash}"]"#));
+            assert!(positional.contains(r#""result":"#), "{positional}");
+            let named = format!(r#"{{"extra":[{{"hash":false}}],"ha\u0073h":"{hash}","tail":0}}"#);
+            assert_eq!(call(&state, method, &named), positional, "{method} {hash}");
+        }
+    }
+}
+
+#[test]
+fn named_hash_rejections() {
+    let state = backend(&[HEAD]);
+    let hash = "85".repeat(32);
+    for method in HASH_METHODS {
+        for params in [
+            format!(r#"{{"Hash":"{hash}"}}"#),
+            format!(r#"{{"blockHash":"{hash}"}}"#),
+            format!(r#"{{"hash":"{hash}","ha\u0073h":"{hash}"}}"#),
+            format!(r#"{{"hash":"{hash}00"}}"#),
+            r#"{"hash":null}"#.into(),
+            r#"{"hash":"0x01"}"#.into(),
+            "{}".into(),
+        ] {
+            assert!(call(&state, method, &params).contains(r#""code":-32602"#), "{method} {params}");
+        }
+    }
+}
+
+#[test]
+fn hash_array_order_and_width() {
+    let mut state = backend(&[HEAD]);
+    let ordered = std::array::from_fn(|i| (i * 255 / 31) as u8);
+    state.hash_to_number.insert(ordered, HEAD);
+    for method in HASH_METHODS {
+        for bytes in [ordered, TX, [0x85; 32], [0xff; 32]] {
+            let hex = bytes.iter().map(|b| format!("{b:02x}")).collect::<String>();
+            let expected = call(&state, method, &format!(r#"["0x{hex}"]"#));
+            if method == HASH_METHODS[0] && bytes == ordered {
+                assert_eq!(expected, r#"{"jsonrpc":"2.0","id":1,"result":"0x1"}"#);
+            }
+            for params in [format!("[{bytes:?}]"), format!(r#"{{"hash":{bytes:?}}}"#)] {
+                assert_eq!(call(&state, method, &params), expected, "{method} {params}");
+            }
+        }
+    }
+}
+
+#[test]
+fn hash_array_rejections() {
+    let state = backend(&[HEAD]);
+    let mut cases = vec![vec![], vec!["0"; 31], vec!["0"; 33]];
+    for (index, value) in [(0, "-1"), (31, "256"), (7, "-0"), (8, "1.0"), (9, "1e0"),
+                           (10, "null"), (11, "false"), (12, r#""1""#), (13, "[]")] {
+        let mut bytes = vec!["0"; 32];
+        bytes[index] = value;
+        cases.push(bytes);
+    }
+    for bytes in cases {
+        let array = format!("[{}]", bytes.join(","));
+        for method in HASH_METHODS {
+            for params in [format!("[{array}]"), format!(r#"{{"hash":{array}}}"#)] {
+                assert!(call(&state, method, &params).contains(r#""code":-32602"#), "{method} {params}");
+            }
+        }
+    }
+}

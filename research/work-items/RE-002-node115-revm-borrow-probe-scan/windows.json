@@ -1,0 +1,332 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-002-node115-revm-borrow-probe-scan",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "f5f523bf148bee4448cbcd2cda2eb360915436f9f077c41bb4c3235c38039d8b",
+ "windows": [
+  {
+   "id": "node115-revm-borrow-probe-4f00a90",
+   "label": "REVM 41.0.0 revm-context Context::with_db (borrowed-database probe instance) (0x4f00a90)",
+   "component": "assets",
+   "target": "node115",
+   "start": 82840208,
+   "end": 82840623,
+   "target_body_sha256": "172509e077db348e920d0989ec80070db8bf93fd9f03a9fb90a9055e57fd5544",
+   "source": {
+    "path": "research/work-items/RE-002-node115-revm-borrow-probe-scan/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "bdc298669996adc05b45484c53d11a2cfaff1028470a8d8993a8ad7b57a23150"
+   },
+   "source_kind": "independent Rust rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+   "evidence": "research/work-items/RE-002-node115-revm-borrow-probe-scan/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-revm-borrow-probe-scan/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-revm-borrow-probe-4f00f10",
+   "label": "REVM 41.0.0 revm-handler MainBuilder::build_mainnet for Context (borrowed-database probe instance) (0x4f00f10)",
+   "component": "assets",
+   "target": "node115",
+   "start": 82841360,
+   "end": 82842351,
+   "target_body_sha256": "3e9b5079a62a4e8d496b6584c241bcddd289e5ff80222cdbe9b988c945b94166",
+   "source": {
+    "path": "research/work-items/RE-002-node115-revm-borrow-probe-scan/bodies.bin",
+    "encoding": "binary",
+    "offset": 415,
+    "body_sha256": "ab1e0044cb36d6258899803cf917377aa573749d47a8ea74c9a3ac598f9be979"
+   },
+   "source_kind": "independent Rust rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+   "evidence": "research/work-items/RE-002-node115-revm-borrow-probe-scan/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-revm-borrow-probe-scan/windows.json",
+    "pointer": [
+     "relocations",
+     1
+    ]
+   },
+   "dependency": "vendored-crates"
+  }
+ ],
+ "relocations": [
+  [
+   {
+    "offset": 29,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN12revm_context7journal5inner25JournalInner$LT$ENTRY$GT$3new17h5965753b7d9861ebE"
+   },
+   {
+    "offset": 97,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "memcpy"
+   },
+   {
+    "offset": 293,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4core3ptr131drop_in_place$LT$revm_context..journal..inner..JournalInner$LT$revm_context_interface..journaled_state..entry..JournalEntry$GT$$GT$17he26c8792d9e462e2E.llvm.8479921827381386333"
+   },
+   {
+    "offset": 325,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 378,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 386,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_Unwind_Resume"
+   },
+   {
+    "offset": 397,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4core3ptr51drop_in_place$LT$revm_context..context..Context$GT$17hd4ad15c603a57193E.llvm.8479921827381386333"
+   },
+   {
+    "offset": 405,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_Unwind_Resume"
+   },
+   {
+    "offset": 411,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   }
+  ],
+  [
+   {
+    "offset": 46,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "memcpy"
+   },
+   {
+    "offset": 213,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.7ccbd151ac68b4f1e9f52312597f4d11.10.llvm.8479921827381386333"
+   },
+   {
+    "offset": 229,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "memcpy"
+   },
+   {
+    "offset": 236,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.7ccbd151ac68b4f1e9f52312597f4d11.14.llvm.8479921827381386333"
+   },
+   {
+    "offset": 251,
+    "kind": 2,
+    "addend": 12,
+    "width": 4,
+    "symbol": "anon.7ccbd151ac68b4f1e9f52312597f4d11.14.llvm.8479921827381386333"
+   },
+   {
+    "offset": 266,
+    "kind": 2,
+    "addend": 28,
+    "width": 4,
+    "symbol": "anon.7ccbd151ac68b4f1e9f52312597f4d11.14.llvm.8479921827381386333"
+   },
+   {
+    "offset": 281,
+    "kind": 2,
+    "addend": 44,
+    "width": 4,
+    "symbol": "anon.7ccbd151ac68b4f1e9f52312597f4d11.14.llvm.8479921827381386333"
+   },
+   {
+    "offset": 296,
+    "kind": 2,
+    "addend": 60,
+    "width": 4,
+    "symbol": "anon.7ccbd151ac68b4f1e9f52312597f4d11.14.llvm.8479921827381386333"
+   },
+   {
+    "offset": 311,
+    "kind": 2,
+    "addend": 76,
+    "width": 4,
+    "symbol": "anon.7ccbd151ac68b4f1e9f52312597f4d11.14.llvm.8479921827381386333"
+   },
+   {
+    "offset": 340,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_malloc"
+   },
+   {
+    "offset": 369,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "memcpy"
+   },
+   {
+    "offset": 399,
+    "kind": 2,
+    "addend": 96,
+    "width": 4,
+    "symbol": "anon.7ccbd151ac68b4f1e9f52312597f4d11.14.llvm.8479921827381386333"
+   },
+   {
+    "offset": 481,
+    "kind": 2,
+    "addend": 124,
+    "width": 4,
+    "symbol": "anon.7ccbd151ac68b4f1e9f52312597f4d11.14.llvm.8479921827381386333"
+   },
+   {
+    "offset": 496,
+    "kind": 2,
+    "addend": 140,
+    "width": 4,
+    "symbol": "anon.7ccbd151ac68b4f1e9f52312597f4d11.14.llvm.8479921827381386333"
+   },
+   {
+    "offset": 534,
+    "kind": 2,
+    "addend": 166,
+    "width": 4,
+    "symbol": "anon.7ccbd151ac68b4f1e9f52312597f4d11.14.llvm.8479921827381386333"
+   },
+   {
+    "offset": 637,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".rodata..Lswitch.table._ZN140_$LT$revm_context..context..Context$LT$BLOCK$C$TX$C$CFG$C$DB$C$JOURNAL$C$CHAIN$GT$$u20$as$u20$revm_handler..mainnet_builder..MainBuilder$GT$28build_mainnet_with_inspector17h5d2a044768694540E"
+   },
+   {
+    "offset": 661,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN15revm_precompile11Precompiles3new9INSTANCES17hb6a6a65c6fdb7c84E.llvm.10262014685896405324"
+   },
+   {
+    "offset": 688,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_malloc"
+   },
+   {
+    "offset": 740,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$11resize_with17hd9675f484f4391b8E"
+   },
+   {
+    "offset": 777,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "memcpy"
+   },
+   {
+    "offset": 877,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+   },
+   {
+    "offset": 892,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17hb5763726696c3869E"
+   },
+   {
+    "offset": 913,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+   },
+   {
+    "offset": 928,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4core3ptr73drop_in_place$LT$alloc..vec..Vec$LT$revm_handler..frame..EthFrame$GT$$GT$17h62dea8095384bfeaE.llvm.6214562335401148562"
+   },
+   {
+    "offset": 936,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   },
+   {
+    "offset": 955,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 973,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4core3ptr181drop_in_place$LT$revm_context..context..Context$LT$revm_context..block..BlockEnv$C$revm_context..tx..TxEnv$C$revm_context..cfg..CfgEnv$C$$RF$mut$u20$hl_i3929_ra_lib..DummyDb$GT$$GT$17h7f502b6dd8cd772fE.llvm.8479921827381386333"
+   },
+   {
+    "offset": 981,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_Unwind_Resume"
+   },
+   {
+    "offset": 987,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   }
+  ]
+ ]
+}

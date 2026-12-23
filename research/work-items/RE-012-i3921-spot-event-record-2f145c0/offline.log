@@ -1,0 +1,87 @@
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
++ python3 research/work-items/RE-012-i3921-spot-event-record-2f145c0/verify.py --rebuild --self-test
+   Compiling shlex v2.0.1 ($TMPDIR/rt/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.18 ($TMPDIR/rt/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling libc v0.2.191 ($TMPDIR/rt/src/net-utils/vendor/libc-0.2.191)
+   Compiling autocfg v1.5.1 ($TMPDIR/rt/src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling cc v1.14.0 ($TMPDIR/rt/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling num-traits v0.2.19 ($TMPDIR/rt/src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling chrono v0.4.38 ($TMPDIR/rt/src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> $TMPDIR/rt/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 ($TMPDIR/rt/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+warning: `chrono` (lib) generated 1 warning
+   Compiling tikv-jemallocator v0.6.0 ($TMPDIR/rt/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> $TMPDIR/rt/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> $TMPDIR/rt/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling spot-event-deps v0.1.0 ($TMPDIR/rt/research/work-items/RE-012-i3921-spot-event-record-2f145c0/harness)
+    Finished `release` profile [optimized] target(s) in 16.81s
+warning: direct cast of function item into an integer
+ --> research/work-items/RE-012-i3921-spot-event-record-2f145c0/harness/top.rs:8:44
+  |
+8 |     std::hint::black_box(state::spot_event as usize)
+  |                                            ^^^^^^^^
+  |
+  = note: `#[warn(function_casts_as_integer)]` on by default
+help: first cast to a pointer `as *const ()`
+  |
+8 |     std::hint::black_box(state::spot_event as *const () as usize)
+  |                                            ++++++++++++
+
+warning: 1 warning emitted
+
+rebuild: identical bodies and records
+rejected: target digest (target identity)
+rejected: flipped body byte (bytes differ outside relocations)
+rejected: dropped relocation (bytes differ outside relocations)
+rejected: moved relocation (bytes differ outside relocations)
+rejected: shorter extent (FDE bounds)
+rejected: changed source (source digests)
+rejected: missing record (claimed FDEs)
+rejected: callee renamed (one address per symbol, constants and anchors)
+rejected: changed constant (one address per symbol, constants and anchors)
+9 negative controls rejected
+0x2f145c0..0x2f14856 662 B, 618 raw-equal, 44 relocation bytes, spot_event
+symbol 0x2f145c0 spot_event
+symbol 0x63f0a50 _Unwind_Resume
+symbol 0x64df4a0 _rjem_sdallocx
+symbol 0x64df620 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+symbol 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+symbol 0x64e8bc8 pair_name
+symbol 0x64e8bd0 kind_name
+constants compared: 5
+PASS: 1 FDEs, 662 B compared, 618 raw-equal, 44 relocation bytes, 0 other differences

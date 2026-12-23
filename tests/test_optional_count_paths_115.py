@@ -15,5 +15,5 @@ class OptionalCountPaths(unittest.TestCase):
             b'0x4f34aa0 2 0x64e4f98 0x64e4fa0 0x64e4cb8',
             b'0x57e44e0 3 0x64e4f98 0x64e4fa0 0x64e4cb8',
             b'0x5956b80 6 0x64e4f98 0x64e4fa0 0x64e4cb8',
-            b'registered 3 444 384 372',
+            b'compared 3 registered 0 444 384 372',
         ])

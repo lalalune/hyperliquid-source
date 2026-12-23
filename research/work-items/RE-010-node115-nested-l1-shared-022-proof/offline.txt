@@ -1,0 +1,105 @@
+RE-010 #3914 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+3.12.3 capstone 5.0.7 pyelftools 0.32 rustc 1.95.0 (59807616e 2026-04-14)
+FDE 0x1244670 [0x3c48b40,0x3c49212) 1746 bytes
+FDE 0xe8af7c [0x421b150,0x421b192) 66 bytes
+FDE 0xe5959c [0x3d2a6b0,0x3d2a72a) 122 bytes
+0x64df480 -> 0x6355830
+0x64df498 -> 0x141e264
+0x64df4a0 -> 0x635de30
+0x64e9668 -> 0x421b150
+0x64df9f8 -> bcmp
+standard probe 77 534889fbff1500000000bf04000000be01000000ff15000000004885c0741ec7005553444348c703040000004889430848c74310040000004889d85bc3bf01000000be04000000ff1500000000
+allocate_bytes GOTPCREL +11 slot=0x64df480 A=-4
+allocation_failed GOTPCREL +62 slot=0x64df498 A=-4
+target 534889fbbf04000000ff1521432c024885c0741ec7005553444348c703040000004889430848c74310040000004889d85bc3bf01000000be04000000ff1506432c02
+raw    534889fbbf04000000ff15000000004885c0741ec7005553444348c703040000004889430848c74310040000004889d85bc3bf01000000be04000000ff1500000000
+placed 534889fbbf04000000ff1521432c024885c0741ec7005553444348c703040000004889430848c74310040000004889d85bc3bf01000000be04000000ff1506432c02
+raw equal 58 placed equal 66
+3c48b68 movdqu xmm2, xmmword ptr [rdx + 0x28]
+3c48b6d movdqu xmm0, xmmword ptr [rdx]
+3c48b71 movdqu xmm1, xmmword ptr [rdx + 0x10]
+3c48b76 movdqa xmmword ptr [rsp + 0x20], xmm1
+3c48b7c movdqa xmmword ptr [rsp + 0x10], xmm0
+3c48be8 mov r14, rsi
+3c48c4c mov rsi, qword ptr [r14 + 0x28]
+3c48c50 test rsi, rsi
+3c48c53 je 0x3c48ca0
+3c48c55 movzx eax, byte ptr [rsp + 0x28]
+3c48c5a cmp al, 5
+3c48c5c jbe 0x3c48c7b
+3c48c7b add al, 5
+3c48c7d cmp byte ptr [rsp + 0x29], al
+3c48c81 jae 0x3c48ca0
+3c48ca0 mov rax, qword ptr [rsp + 0x18]
+3c48ca5 mov rdx, qword ptr [rsp + 0x20]
+3c48caa cmp rdx, 4
+3c48cae jne 0x3c48cdb
+3c48cb0 cmp dword ptr [rax], 0x45505948
+3c48cb6 sete cl
+3c48cb9 test cl, bpl
+3c48cbc je 0x3c48cdd
+3c48cdb xor ecx, ecx
+3c48cdd add r12, 0x5d
+3c48ce1 test rsi, rsi
+3c48ce4 je 0x3c48d1f
+3c48ce6 cmp rsi, 1
+3c48cea jne 0x3c48db1
+3c48cf0 cmp rdx, 4
+3c48cf4 jne 0x3c48d02
+3c48cf6 cmp dword ptr [rax], 0x52525550
+3c48cfc je 0x3c48ec1
+3c48d1f lea rdi, [rsp + 0xa0]
+3c48d27 call 0x64e9668
+3c48d2d mov rsi, qword ptr [rsp + 0xa0]
+3c48d35 mov rax, qword ptr [rsp + 0xa8]
+3c48d3d cmp byte ptr [rsp + 0x28], 8
+3c48d42 jne 0x3c48d84
+3c48d44 cmp byte ptr [rsp + 0x29], 8
+3c48d49 jne 0x3c48d84
+3c48d4b mov rdx, qword ptr [rsp + 0xb0]
+3c48d53 cmp qword ptr [rsp + 0x20], rdx
+3c48d58 jne 0x3c48d84
+3c48d5a mov rdi, qword ptr [rsp + 0x18]
+3c48d5f mov qword ptr [rsp + 8], rsi
+3c48d64 mov rsi, rax
+3c48d67 mov qword ptr [rsp + 0x30], rax
+3c48d6c call 0x64df9f8
+3c48d72 mov rsi, qword ptr [rsp + 8]
+3c48d77 test eax, eax
+3c48d79 mov rax, qword ptr [rsp + 0x30]
+3c48d7e je 0x3c48eb1
+3c48d84 test rsi, rsi
+3c48d87 je 0x3c48d94
+3c48d89 mov rdi, rax
+3c48d8c xor edx, edx
+3c48d8e call 0x64df4a0
+3c48eb1 test rsi, rsi
+3c48eb4 je 0x3c48ec1
+3c48eb6 mov rdi, rax
+3c48eb9 xor edx, edx
+3c48ebb call 0x64df4a0
+3c48d94 mov word ptr [rbx], 0xee
+3c48d99 lea rax, 0x7bc0d9
+3c48da0 mov qword ptr [rbx + 8], rax
+3c48da4 mov qword ptr [rbx + 0x10], 0x16
+3c48dac jmp 0x3c48f44
+3c48d02 mov word ptr [rbx], 0xee
+3c48d07 lea rax, 0x7bc0ef
+3c48d0e mov qword ptr [rbx + 8], rax
+3c48d12 mov qword ptr [rbx + 0x10], 0x17
+3c48d1a jmp 0x3c48f44
+3c48ec1 mov rdx, qword ptr [r14 + 0x28]
+3c48ec5 cmp byte ptr [r14 + 0x358], 0
+3c48ecd jne 0x3c48f23
+3c48ecf mov rax, qword ptr [r14 + 0x20]
+3c48ed3 imul rcx, rdx, 0x158
+3c48eda add rcx, rax
+3c48edd mov qword ptr [rsp + 0xa0], rax
+3c48ee5 mov qword ptr [rsp + 0xa8], rcx
+3c48eed mov rsi, qword ptr [rsp + 0x18]
+3c48ef2 mov qword ptr [rsp + 8], rdx
+3c48ef7 mov rdx, qword ptr [rsp + 0x20]
+3c48efc lea rdi, [rsp + 0xa0]
+3c48f04 call 0x3d2a6b0
+rejected changed name at 0x421b166
+rejected changed je at 0x3c48d7e: 0x3c48d7e expected je 0x3c48eb1, got je 0x3c48d84

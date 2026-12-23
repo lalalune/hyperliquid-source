@@ -1,0 +1,26 @@
+$ python3 research/work-items/RE-011-i3917-bridge-expected-vtables/vtables.py
+text matches skipped because the slot function is not an untagged bridge window: 0 
+vtables already registered by another data window, not registered here: 38 0x6424fb0=node115-vaults-relro-6424fb0 0x6425150=node115-vaults-relro-6425150 0x6425630=node115-vaults-relro-6425630 0x6426790=node115-vaults-relro-6426790 0x6426f90=node115-vaults-relro-6426f90 0x642ebf8=node115-vaults-relro-642ebf8 0x6432550=node115-vaults-relro-6432550 0x64398f8=node115-vaults-relro-64398f8 0x6439bb8=node115-vaults-relro-6439bb8 0x643c138=node115-vaults-relro-643c138 0x643c1f8=node115-vaults-relro-643c1f8 0x643c698=node115-vaults-relro-643c698 0x643c8f8=node115-vaults-relro-643c8f8 0x643c9d8=node115-vaults-relro-643c9d8 0x643ca98=node115-vaults-relro-643ca98 0x643ddf8=node115-vaults-relro-643ddf8 0x6465e60=node115-vaults-relro-6465e60 0x64666a0=node115-vaults-relro-64666a0 0x6488820=node115-vaults-relro-6488820 0x6488c00=node115-vaults-relro-6488c00 0x6488d40=node115-vaults-relro-6488d40 0x6489340=node115-vaults-relro-6489340 0x6489b40=node115-vaults-relro-6489b40 0x6489de0=node115-vaults-relro-6489de0 0x6489ea0=node115-vaults-relro-6489ea0 0x6489f40=node115-vaults-relro-6489f40 0x648a040=node115-vaults-relro-648a040 0x64a5fe0=node115-vaults-relro-64a5fe0 0x64b2a90=node115-vaults-relro-64b2a90 0x64b4650=node115-vaults-relro-64b4650 0x64b5230=node115-vaults-relro-64b5230 0x64bb6c8=node115-vaults-relro-64bb6c8 0x64bb728=node115-vaults-relro-64bb728 0x64bb7e8=node115-vaults-relro-64bb7e8 0x64bb968=node115-vaults-relro-64bb968 0x64bb9a8=node115-vaults-relro-64bb9a8 0x64bbb28=node115-vaults-relro-64bbb28 0x64bc2c8=node115-vaults-relro-64bc2c8
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ours.elf 66bc2f0f65a7fb47063d70393430f69f0de966705c7b6b370ea207bab30b0878 rebuilt vtables 13
+0x6424b10 0x292c7b0 Expected Bridge2            words [0, 0, 1] dyn {'24': '0x292c7b0'} fmt 25 masked [14, 15, 16, 17] texts ['struct Bridge2']
+0x64257f0 0x292d990 Expected DepositVoteStats   words [0, 0, 1] dyn {'24': '0x292d990'} fmt 25 masked [14, 15, 16, 17] texts ['struct DepositVoteStats']
+0x6425910 0x292d4d0 Expected UserAndUsd         words [0, 0, 1] dyn {'24': '0x292d4d0'} fmt 25 masked [14, 15, 16, 17] texts ['struct UserAndUsd']
+0x6428488 0x2420a20 Expected BridgeValidatorSet words [0, 0, 1] dyn {'24': '0x2420a20'} fmt 25 masked [14, 15, 16, 17] texts ['struct BridgeValidatorSet']
+0x6428708 0x292d810 Expected EthEventId         words [0, 0, 1] dyn {'24': '0x292d810'} fmt 25 masked [14, 15, 16, 17] texts ['struct EthEventId']
+0x6432630 0x25eb4d0 Expected BridgeValidator    words [0, 0, 1] dyn {'24': '0x25eb4d0'} fmt 25 masked [14, 15, 16, 17] texts ['tuple struct BridgeValidator']
+0x6470718 0x44dc890 Expected EthEventId         words [0, 0, 1] dyn {'24': '0x44dc890'} fmt 25 masked [14, 15, 16, 17] texts ['struct EthEventId']
+0x6470958 0x36cd0d0 Expected BridgeValidatorSet words [0, 0, 1] dyn {'24': '0x36cd0d0'} fmt 25 masked [14, 15, 16, 17] texts ['struct BridgeValidatorSet']
+0x647f980 0x44dcad0 Expected FinishedDeposit    words [0, 0, 1] dyn {'24': '0x44dcad0'} fmt 25 masked [14, 15, 16, 17] texts ['struct FinishedDeposit']
+0x6480440 0x44dca70 Expected DepositVoteStats   words [0, 0, 1] dyn {'24': '0x44dca70'} fmt 25 masked [14, 15, 16, 17] texts ['struct DepositVoteStats']
+0x6480540 0x44dc2b0 Expected DestinationAndUsd  words [0, 0, 1] dyn {'24': '0x44dc2b0'} fmt 25 masked [14, 15, 16, 17] texts ['struct DestinationAndUsd']
+0x6480740 0x36cd230 Expected PendingWithdrawals words [0, 0, 1] dyn {'24': '0x36cd230'} fmt 25 masked [14, 15, 16, 17] texts ['struct PendingWithdrawals']
+0x64807e0 0x44dc2d0 Expected UserAndUsd         words [0, 0, 1] dyn {'24': '0x44dc2d0'} fmt 25 masked [14, 15, 16, 17] texts ['struct UserAndUsd']
+0x6480ec0 0x36cd0b0 Expected TotalWithdrawal    words [0, 0, 1] dyn {'24': '0x36cd0b0'} fmt 25 masked [14, 15, 16, 17] texts ['struct TotalWithdrawal']
+0x6481320 0x44dc450 Expected Bridge2            words [0, 0, 1] dyn {'24': '0x44dc450'} fmt 25 masked [14, 15, 16, 17] texts ['struct Bridge2']
+0x6481b20 0x44dc890 Expected EthEventId         words [0, 0, 1] dyn {'24': '0x44dc890'} fmt 25 masked [14, 15, 16, 17] texts ['struct EthEventId']
+0x6489fc0 0x44dc930 Expected BridgeValidator    words [0, 0, 1] dyn {'24': '0x44dc930'} fmt 25 masked [14, 15, 16, 17] texts ['tuple struct BridgeValidator']
+0x64a5de0 0x53d5890 Expected BridgeValidator    words [0, 0, 1] dyn {'24': '0x53d5890'} fmt 25 masked [14, 15, 16, 17] texts ['tuple struct BridgeValidator']
+0x64acaf0 0x5b09750 Expected EthEventId         words [0, 0, 1] dyn {'24': '0x5b09750'} fmt 25 masked [14, 15, 16, 17] texts ['struct EthEventId']
+0x64aced0 0x51adc90 Expected BridgeValidatorSet words [0, 0, 1] dyn {'24': '0x51adc90'} fmt 25 masked [14, 15, 16, 17] texts ['struct BridgeValidatorSet']
+vtables 20 equal with matching slot 20 bytes 640

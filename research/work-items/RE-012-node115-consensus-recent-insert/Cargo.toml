@@ -1,0 +1,29 @@
+[workspace]
+
+[package]
+name = "consensus-recent-insert"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "hashes"
+path = "src/bin/hashes.rs"
+
+[[bin]]
+name = "small"
+path = "src/bin/small.rs"
+
+[[bin]]
+name = "addrs"
+path = "src/bin/addrs.rs"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+up = { path = "up" }
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 16

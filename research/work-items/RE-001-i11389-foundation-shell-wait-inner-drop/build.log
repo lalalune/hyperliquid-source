@@ -1,0 +1,9 @@
+Rust: rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-001-foundation-shell-wait-2c7fa40/build.sh $TMPDIR/sw2
+   Compiling foundation_spawn_wrapper v0.0.0 (/home/user/w/vendored-crates-lead/work/iter22/wait-W9iBe9Ka/crate)
+    Finished `release` profile [optimized] target(s) in 27.37s
+$ python3 research/work-items/RE-001-i11389-foundation-shell-wait-inner-drop/extract.py $TMPDIR/sw2
+foundation_spawn_wrapper.3e3bca4deba9e76b-cgu.01.rcgu.o _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNCNvCs5lgBfSiB2Vr_24foundation_spawn_wrapper10wait_inner0EBK_ 69 B relocations [(36, 9, '_rjem_sdallocx', -4)]
+bodies.bin 807f580375370fb6475083f803741985c0752a488b77084885f67421488b7f1031d2ff2500000000488b7f48b984000000b8cc000000f0480fb10f7501c3488b4710ff6020
+$ nm -S <linked model binary> | grep drop_in_place.*wait_inner
+0000000000031cd0 0000000000000045 t _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNCNvCs5lgBfSiB2Vr_24foundation_spawn_wrapper10wait_inner0EBK_

@@ -1,0 +1,60 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "start": 83058928,
+   "end": 83059499,
+   "source_offset": 0,
+   "target_body_sha256": "e9f35c86e570c12bf3ab9711afb8701dcc835b82ab9c3268e8d6ac4d368fa21f",
+   "source_body_sha256": "06478f72a54e9bd3698a5d7778abdf2e37ebc73718b332f56b45187b9a2ae0c1",
+   "bytes": 571,
+   "relocation_bytes": 16,
+   "non_relocation_bytes": 555,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 155,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 188,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 421,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 454,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x15511c0",
+    "0x15511c0",
+    "0x15511c0",
+    "0x15511c0"
+   ],
+   "component": "assets",
+   "dependency": "rust-core",
+   "owner_evidence": "only callers 0x5600254 (in 0x55ffc90) and 0x56010c4 (in 0x5600b00), two 3,689-byte functions that cite panic Locations in l1/src/qtys/mod.rs (line 835) and l1/src/qtys/impl_wei.rs; l1/src/qtys is assets code in the registry (17 assets windows cite it). The body is a core array map instance, hence the rust-core dependency tag",
+   "role": "[U256; 2]::map with a saturating multiply by 100: per element, U256::from(100) times the element through the out-of-line overflowing multiply 0x15511c0, retried once, all ones on a second overflow",
+   "rust_type": "core::array::<impl [ruint::Uint<256, 4>; 2]>::try_map, closure |x| 100 * x saturating (rustc 1.95.0 core, ruint 1.21.1 Uint)",
+   "codegen_units": 16,
+   "operand_pairs": {
+    "0x15511c0": "_ZN1m15overflowing_mul"
+   },
+   "lsda_call_sites": null,
+   "lsda_equal": true
+  }
+ ]
+}

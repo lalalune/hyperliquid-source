@@ -1,0 +1,56 @@
+RE-009-i11359-perp-dex-map-trees
+Base 8dbbfa347b205cc12e6c6fde22508721e849b9a7 plus changes below
+Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+525edca51943acaf45058d391999fb99f3862345b8514c2acd83cd5467d13a62  research/work-items/RE-009-i11359-compact-book-records/verify.py
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+cfb0da0a1239d1c871ceffe5899721a6fbc3327af48a5a8bf82c04d9901c8516  src/hl-node/Cargo.lock
+d2c25e54079f7d0ed2bc9a69d9262a13112ca132013c449d2d051720b7554826  src/hl-node/src/checkpoint_root/perp_dexs.rs
+b667fa218b70e78bf20b08f4254f50751526d204184c2463fa7f39fb88a85cf0  src/hl-node/src/checkpoint_root/signature_trackers/columns.rs
+2413006ff280b4f14c4cd07e7690ca6c3217b08088eb6cb735ad3ab73df30461  src/hl-node/tests/checkpoint_perp_dex_maps.rs
+Base with new fixture and test only
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test checkpoint_perp_dex_maps
+     Running tests/checkpoint_perp_dex_maps.rs (src/hl-node/target/debug/deps/checkpoint_perp_dex_maps-fdd876aaf9555662)
+
+running 1 test
+test dex_tree_maps_match_slot_one_and_reject_inconsistent_nodes ... FAILED
+
+failures:
+
+---- dex_tree_maps_match_slot_one_and_reject_inconsistent_nodes stdout ----
+
+thread 'dex_tree_maps_match_slot_one_and_reject_inconsistent_nodes' (324433) panicked at tests/checkpoint_perp_dex_maps.rs:76:38:
+tree-backed DEX maps
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    dex_tree_maps_match_slot_one_and_reject_inconsistent_nodes
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test checkpoint_perp_dex_maps`
+Same test with both reader changes
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test checkpoint_perp_dex_maps
+     Running tests/checkpoint_perp_dex_maps.rs (src/hl-node/target/debug/deps/checkpoint_perp_dex_maps-fdd876aaf9555662)
+
+running 1 test
+test dex_tree_maps_match_slot_one_and_reject_inconsistent_nodes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test checkpoint_root --test checkpoint_book_records --test checkpoint_spot_books_orders --test checkpoint_compact_roots --test checkpoint_perp_dex_maps
+     Running tests/checkpoint_book_records.rs (src/hl-node/target/debug/deps/checkpoint_book_records-2957a695056213db)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
+     Running tests/checkpoint_compact_roots.rs (src/hl-node/target/debug/deps/checkpoint_compact_roots-956053c40f910710)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/checkpoint_perp_dex_maps.rs (src/hl-node/target/debug/deps/checkpoint_perp_dex_maps-fdd876aaf9555662)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+     Running tests/checkpoint_root.rs (src/hl-node/target/debug/deps/checkpoint_root-28ec122631afaccb)
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.77s
+     Running tests/checkpoint_spot_books_orders.rs (src/hl-node/target/debug/deps/checkpoint_spot_books_orders-4f309f705d4ffe8f)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s

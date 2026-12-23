@@ -631,10 +631,13 @@ impl EvmRpcServer {
                 None | Some(JsonVal::Null) => &[],
                 Some(JsonVal::Array(arr)) => arr.as_slice(),
                 Some(JsonVal::Object(fields)) => {
-                    // #115 map visitors 0x1f92200 and 0x1e94260 retain one decoded
-                    // number and skip unrelated values. Reuse the typed positional read.
+                    // #115 single-field map visitors retain one decoded
+                    // value and skip unrelated values. Reuse the typed positional read.
                     let key = match canonical_method {
                         "eth_getBlockTransactionCountByNumber" | "eth_getSystemTxsByBlockNumber" => "number",
+                        // 0x1ec4460, 0x1e6e3c0, 0x1e74760 and 0x1f16510
+                        "eth_getBlockTransactionCountByHash" | "eth_getSystemTxsByBlockHash"
+                        | "eth_getTransactionByHash" | "eth_getTransactionReceipt" => "hash",
                         _ => return error_envelope(&id_json, JSONRPC_INVALID_PARAMS, MSG_INVALID_PARAMS),
                     };
                     let mut values = fields.iter().filter(|(name, _)| name == key);
@@ -864,14 +867,14 @@ impl EvmRpcServer {
                 })
             }
             "eth_getBlockTransactionCountByHash" => {
-                let hash = parse_hash32_param(params.first())?;
+                let hash = parse_single_hash_param(params.first())?;
                 Ok(match self.backend.block_by_hash_115(&hash)? {
                     Some(b) => format!(r#""{:#x}""#, b.tx_hashes.len()),
                     None => "null".to_string(),
                 })
             }
             "eth_getTransactionByHash" => {
-                let hash = parse_hash32_param(params.first())?;
+                let hash = parse_single_hash_param(params.first())?;
                 Ok(match self.backend.transactions.get(&hash) {
                     Some(tx) => format_tx_json(tx),
                     None => "null".to_string(),
@@ -914,7 +917,7 @@ impl EvmRpcServer {
                 })
             }
             "eth_getTransactionReceipt" => {
-                let hash = parse_hash32_param(params.first())?;
+                let hash = parse_single_hash_param(params.first())?;
                 Ok(match self.backend.receipts.get(&hash) {
                     Some(r) => self.backend.receipt_reply(r)?.unwrap_or_else(|| "null".to_string()),
                     None => "null".to_string(),
@@ -979,7 +982,7 @@ impl EvmRpcServer {
                 Ok(self.backend.format_block_system_txs(blk))
             }
             "eth_getSystemTxsByBlockHash" => {
-                let hash = parse_hash32_param(params.first())?;
+                let hash = parse_single_hash_param(params.first())?;
                 let Some(blk) = self.backend.block_by_hash_115(&hash)? else {
                     return Ok("null".to_string());
                 };
@@ -2013,6 +2016,32 @@ fn parse_hash32_param(val: Option<&JsonVal>) -> Result<[u8; 32], RpcError> {
         .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))
 }
 
+// These four single-hash methods reach #115 0x298e150 via both the
+// named visitor and 0x2d0fc60 -> 0x1d6b6b0 for positional requests.
+fn parse_single_hash_param(val: Option<&JsonVal>) -> Result<[u8; 32], RpcError> {
+    match val {
+        Some(JsonVal::Array(items)) => parse_fixed_bytes(items),
+        _ => parse_hash32_param(val),
+    }
+}
+
+// 0x26944d0 reads 32 ordered bytes. The scalar reader at 0x1df1480
+// accepts integer payloads below 256, excluding floating values like -0.
+fn parse_fixed_bytes(items: &[JsonVal]) -> Result<[u8; 32], RpcError> {
+    let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+    let mut bytes = [0; 32];
+    if items.len() != bytes.len() {
+        return Err(invalid());
+    }
+    for (byte, item) in bytes.iter_mut().zip(items) {
+        let JsonVal::Number(text) = item else { return Err(invalid()); };
+        *byte = json_unsigned_integer(text)
+            .and_then(|value| u8::try_from(value).ok())
+            .ok_or_else(invalid)?;
+    }
+    Ok(bytes)
+}
+
 // #115 Content U64 (tag 4) succeeds in the numeric arm at 0x21cfe6e.
 // The fixed arm also accepts exactly 32 integer bytes through 0x26935b0.
 // JSON decimals/exponents (including -0) produce floating content and fail both.
@@ -2022,28 +2051,19 @@ fn parse_slot_param(val: Option<&JsonVal>) -> Result<[u8; 32], RpcError> {
         Some(JsonVal::Str(text)) => storage_slot_text::decode_storage_slot_text(text)
             .map_err(|_| invalid()),
         Some(JsonVal::Number(text)) => {
-            let number = storage_slot_unsigned(text).ok_or_else(invalid)?;
+            let number = json_unsigned_integer(text).ok_or_else(invalid)?;
             let mut slot = [0; 32];
             slot[24..].copy_from_slice(&number.to_be_bytes());
             Ok(slot)
         }
-        Some(JsonVal::Array(items)) if items.len() == 32 => {
-            let mut slot = [0; 32];
-            for (byte, item) in slot.iter_mut().zip(items) {
-                let JsonVal::Number(text) = item else { return Err(invalid()); };
-                *byte = storage_slot_unsigned(text)
-                    .and_then(|value| u8::try_from(value).ok())
-                    .ok_or_else(invalid)?;
-            }
-            Ok(slot)
-        }
+        Some(JsonVal::Array(items)) => parse_fixed_bytes(items),
         _ => Err(invalid()),
     }
 }
 
 // Preserve JSON number classification despite JsonVal retaining number text.
 // Strings deliberately use the separate, wider U256 grammar above.
-fn storage_slot_unsigned(text: &str) -> Option<u64> {
+fn json_unsigned_integer(text: &str) -> Option<u64> {
     if text.is_empty() || (text.len() > 1 && text.starts_with('0'))
         || !text.bytes().all(|byte| byte.is_ascii_digit())
     {

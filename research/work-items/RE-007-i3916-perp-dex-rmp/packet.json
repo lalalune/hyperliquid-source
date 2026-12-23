@@ -1,0 +1,42 @@
+{
+ "task": "RE-007",
+ "component": "exchange",
+ "crate": "src/node115-exchange-perp-dex-rmp",
+ "locked": {
+  "serde": "1.0.229",
+  "serde_core": "1.0.229",
+  "rmp": "0.8.14",
+  "rmp-serde": "1.3.0",
+  "indexmap": "2.10.0",
+  "tikv-jemallocator": "0.6.0"
+ },
+ "windows": [
+  {
+   "id": "node115-exchange-perp-dex-rmp-4200e90",
+   "function": "<PerpDex as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+   "symbol": "_RINvXNvCs_5recons5_1__NtB5_7PerpDexNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_9rmp_serde6encode10SerializerQNtB1D_14FallibleWriterEEB5_",
+   "start": "0x4200e90",
+   "component": "exchange",
+   "role": "PerpDex MessagePack writer (books, funding_tracker, twap_tracker, perp_to_annotation skipped when empty), FallibleWriter sink",
+   "attribution": "Keys this body writes: books (newtype struct Books), funding_tracker (call to FundingTracker::serialize 0x44da080), twap_tracker, perp_to_annotation (map length at +0x1f8 decides the field count 3 or 4); same type as the exchange JSON writer 0x42013b0."
+  },
+  {
+   "id": "node115-exchange-perp-dex-rmp-2895f10",
+   "function": "<PerpDex as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+   "symbol": "_RINvXNvCs_5recons5_1__NtB5_7PerpDexNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_9rmp_serde6encode10SerializerQNtB1D_14FallibleWriterEEB5_",
+   "start": "0x2895f10",
+   "component": "exchange",
+   "role": "PerpDex MessagePack writer (books, funding_tracker, twap_tracker, perp_to_annotation skipped when empty), FallibleWriter sink, another compile context of the same source (callees differ from 0x4200e90)",
+   "attribution": "Same keys as 0x4200e90 (books, Books, funding_tracker, twap_tracker, perp_to_annotation) from its own .rodata copies; its FundingTracker writer call goes to 0x276b430."
+  },
+  {
+   "id": "node115-exchange-perp-dex-rmp-535ef10",
+   "function": "<PerpDex as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+   "symbol": "_RINvXNvCs_5recons5_1__NtB5_7PerpDexNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_9rmp_serde6encode10SerializerQNtB1D_14FallibleWriterEEB5_",
+   "start": "0x535ef10",
+   "component": "exchange",
+   "role": "PerpDex MessagePack writer (books, funding_tracker, twap_tracker, perp_to_annotation skipped when empty), FallibleWriter sink, another compile context of the same source (callees differ from 0x4200e90)",
+   "attribution": "Same keys as 0x4200e90 (books, Books, funding_tracker, twap_tracker, perp_to_annotation) from its own .rodata copies; its FundingTracker writer call goes to 0x5b00700."
+  }
+ ]
+}

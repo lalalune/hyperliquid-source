@@ -103,9 +103,69 @@ impl StakeHistory<super::membership::StakeRow> {
 
 impl<V> StakeHistory<V> {
     pub fn latest_round(&self) -> Option<u64> {
-        match &self.rows {
+        self.rows.latest_round()
+    }
+}
+
+impl<V> HistoryRows<V> {
+    fn latest_round(&self) -> Option<u64> {
+        match self {
             HistoryRows::Ring(rows) => rows.back().map(|row| row.0),
             HistoryRows::Tree(rows) => rows.last_key_value().map(|(&key, _)| key),
         }
+    }
+}
+
+/// History portion of end_block (0x3c3fb1f onwards). The jail tracker
+/// has its own interval and retention. No lookup meaning is assumed for
+/// the jail anchor at staking +0x170.
+pub struct StakingHistories {
+    pub jailed: HistoryRows<std::collections::BTreeSet<crate::Address>>,
+    pub jail_policy: super::membership::HistoryPolicy,
+    pub stakes: StakeHistory<super::membership::StakeRow>,
+    pub stake_policy: super::membership::HistoryPolicy,
+}
+
+impl StakingHistories {
+    pub fn tick(
+        &mut self,
+        state: &mut crate::ValidatorLifecycleState,
+        round: u64,
+        clock: u64,
+        limit: Option<usize>,
+        live: &crate::DelegationState,
+    ) {
+        // 0x420bcdb..0x420bcfa. An early return from the jail tracker
+        // skips even eviction, but the stake tracker still runs.
+        let last = self.jailed.latest_round();
+        if last.is_none_or(|key| round >= key.saturating_add(self.jail_policy.interval)) {
+            self.jailed.upsert(round, state.jailed_signers.clone());
+            self.jailed.retain_latest(self.jail_policy.capacity);
+        }
+        self.stakes
+            .tick_retirements(state, self.stake_policy, round, clock, limit, live);
+    }
+}
+
+impl StakingHistories {
+    /// Staking projection of successful hard-fork load (0x3c12910..0x3c1294b).
+    /// The caller holds the jail anchor at staking +0x170 separately.
+    /// Both captures bypass the normal periods. Running the end-block tick
+    /// here would also expire retired signers before the next block.
+    pub fn restore_at_fork(
+        &mut self,
+        state: &mut crate::ValidatorLifecycleState,
+        jail_anchor: &mut u64,
+        round: u64,
+        limit: Option<usize>,
+        live: &crate::DelegationState,
+    ) {
+        self.stakes.anchor = round;
+        self.stakes
+            .capture(round, limit, live, self.stake_policy.capacity);
+        state.restore_jailed_signers();
+        *jail_anchor = round;
+        self.jailed.upsert(round, state.jailed_signers.clone());
+        self.jailed.retain_latest(self.jail_policy.capacity);
     }
 }

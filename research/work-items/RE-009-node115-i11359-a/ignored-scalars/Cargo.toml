@@ -1,0 +1,24 @@
+[workspace]
+
+[package]
+name = "restart-skip"
+version = "0.1.0"
+license = "MIT"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "restart-skip"
+path = "probe.rs"
+
+[dependencies]
+rmp = "=0.8.14"
+rmp-serde = "=1.3.0"
+serde = "=1.0.229"
+
+[profile.release]
+overflow-checks = true
+lto = "thin"
+
+[lib]
+path = "reader.rs"

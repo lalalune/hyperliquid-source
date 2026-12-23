@@ -1,5 +1,5 @@
-//! DelayedAction JSON sequence branch at node #115 VA 0x1f5b362.
-//! The caller supplies the six child readers and handles recursion limits.
+//! DelayedAction JSON framing at node #115 VA 0x1f5ab90.
+//! The caller supplies key and child readers.
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Field {
@@ -20,15 +20,24 @@ const ORDER: [Field; 6] = [
     Field::Broadcaster,
 ];
 
-/// Error discriminants passed to 0x1d75420 by the two delimiter helpers.
+/// Error discriminants passed to the JSON syntax error constructors.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u8)]
 pub enum Syntax {
     EofInList = 2,
+    EofInObject = 3,
     EofInValue = 5,
+    ExpectedColon = 6,
     ExpectedComma = 7,
+    ExpectedObjectComma = 8,
+    ExpectedIdent = 9,
+    ExpectedValue = 10,
+    InvalidNumber = 13,
+    NumberOutOfRange = 14,
+    KeyMustBeString = 0x11,
     TrailingComma = 0x15,
     TrailingCharacters = 0x16,
+    RecursionLimit = 0x18,
 }
 
 #[derive(Debug, Eq, PartialEq)]
@@ -252,4 +261,513 @@ mod tests {
             );
         }
     }
+}
+
+#[derive(Debug, Eq, PartialEq)]
+pub enum ObjectError<E> {
+    Syntax(Syntax),
+    Key(E),
+    Duplicate(Field),
+    Value(Option<Field>, E),
+    Missing(Field),
+    InvalidKeyWidth,
+    InvalidValueWidth(Option<Field>),
+}
+
+/// Start after '{'. Decode a complete quoted key (including both quotes
+/// in its width). The value reader receives everything immediately after
+/// the colon, including whitespace, and must skip one value for None.
+/// Return the unread suffix after '}'. Stop at the first visitor error.
+pub fn read_map<'a, E>(
+    mut input: &'a [u8],
+    mut key: impl FnMut(&'a [u8]) -> Result<(std::borrow::Cow<'a, [u8]>, usize), E>,
+    mut value: impl FnMut(Option<Field>, &'a [u8]) -> Result<usize, E>,
+) -> Result<&'a [u8], ObjectError<E>> {
+    use ObjectError::{InvalidKeyWidth, InvalidValueWidth, Syntax as Bad};
+    let mut fields = MapFields::default();
+    let mut first = true;
+    loop {
+        input = skip_space(input);
+        match input {
+            [] => return Err(Bad(Syntax::EofInObject)),
+            [b'}', tail @ ..] => {
+                fields.finish().map_err(ObjectError::Missing)?;
+                return Ok(tail);
+            }
+            _ if first => first = false,
+            [b',', tail @ ..] => {
+                input = skip_space(tail);
+                match input.first() {
+                    None => return Err(Bad(Syntax::EofInValue)),
+                    Some(b'}') => return Err(Bad(Syntax::TrailingComma)),
+                    _ => {}
+                }
+            }
+            _ => return Err(Bad(Syntax::ExpectedObjectComma)),
+        }
+        if !input.starts_with(b"\"") {
+            return Err(Bad(Syntax::KeyMustBeString));
+        }
+        let (name, width) = key(input).map_err(ObjectError::Key)?;
+        if width < 2 || input.get(width - 1) != Some(&b'"') {
+            return Err(InvalidKeyWidth);
+        }
+        input = &input[width..];
+        fields
+            .visit(&name, |field| {
+                let rest = match skip_space(input) {
+                    [b':', tail @ ..] => tail,
+                    [] => return Err(Bad(Syntax::EofInObject)),
+                    _ => return Err(Bad(Syntax::ExpectedColon)),
+                };
+                let width = value(field, rest).map_err(|e| ObjectError::Value(field, e))?;
+                if width == 0 || width > rest.len() {
+                    return Err(InvalidValueWidth(field));
+                }
+                input = &rest[width..];
+                Ok(())
+            })
+            .map_err(|err| match err {
+                MapError::Duplicate(field) => ObjectError::Duplicate(field),
+                MapError::Reader(err) => err,
+            })?;
+    }
+}
+
+#[cfg(test)]
+mod object_tests {
+    use super::*;
+    use std::borrow::Cow;
+
+    #[test]
+    fn escaped_duplicate_precedes_missing_colon() {
+        let mut count = 0;
+        let result = read_map(
+            br#""id": 1,"\u0069d"}"#,
+            |s| {
+                let width = if s[1] == b'i' { 4 } else { 9 };
+                Ok::<_, ()>((Cow::Owned(b"id".to_vec()), width))
+            },
+            |field, s| {
+                count += 1;
+                assert_eq!(field, Some(Field::Id));
+                assert!(s.starts_with(b" 1"));
+                Ok(2)
+            },
+        );
+        assert_eq!(result, Err(ObjectError::Duplicate(Field::Id)));
+        assert_eq!(count, 1);
+    }
+
+    #[test]
+    fn invalid_adapter_widths_stop() {
+        for width in [0, 1, 2, usize::MAX] {
+            assert_eq!(
+                read_map(
+                    br#""x":0}"#,
+                    |_| Ok::<_, ()>((Cow::Borrowed(b"x"), width)),
+                    |_, _| panic!()
+                ),
+                Err(ObjectError::InvalidKeyWidth)
+            );
+        }
+        for width in [0, 3, usize::MAX] {
+            assert_eq!(
+                read_map(
+                    br#""x":0}"#,
+                    |_| Ok::<_, ()>((Cow::Borrowed(b"x"), 3)),
+                    |_, _| Ok(width)
+                ),
+                Err(ObjectError::InvalidValueWidth(None))
+            );
+        }
+    }
+}
+
+/// None disables depth checks. A zero counter at entry is outside the
+/// normal reader contract (checked subtraction failure in the target).
+pub type Depth = Option<std::num::NonZeroU8>;
+
+#[derive(Debug, Eq, PartialEq)]
+pub enum EnvelopeError<E, U = u8> {
+    Syntax(Syntax),
+    /// Native invalid-type handling is delegated at 0x1f5be96.
+    UnexpectedInput(U),
+    Sequence(Error<E>),
+    Object(ObjectError<E>),
+}
+
+/// Read one DelayedAction container. Pass the reduced budget by value so
+/// siblings share the same allowance. Values in arrays start at the first
+/// non-space byte, while map values start immediately after the colon.
+/// The caller decodes quoted keys and consumes or skips one value per call.
+pub fn read_envelope<'a, E>(
+    input: &'a [u8],
+    depth: Depth,
+    key: impl FnMut(&'a [u8]) -> Result<(std::borrow::Cow<'a, [u8]>, usize), E>,
+    mut value: impl FnMut(Option<Field>, &'a [u8], Depth) -> Result<usize, E>,
+) -> Result<&'a [u8], EnvelopeError<E>> {
+    use EnvelopeError::{Syntax as Bad, UnexpectedInput};
+    let (opener, rest) = skip_space(input)
+        .split_first()
+        .ok_or(Bad(Syntax::EofInValue))?;
+    if !matches!(opener, b'[' | b'{') {
+        return Err(UnexpectedInput(*opener));
+    }
+    let nested = match depth {
+        None => None,
+        Some(n) => Some(std::num::NonZeroU8::new(n.get() - 1).ok_or(Bad(Syntax::RecursionLimit))?),
+    };
+    if *opener == b'[' {
+        read_sequence(rest, |field, s| value(Some(field), s, nested))
+            .map_err(EnvelopeError::Sequence)
+    } else {
+        read_map(rest, key, |field, s| value(field, s, nested)).map_err(EnvelopeError::Object)
+    }
+}
+
+#[cfg(test)]
+mod envelope_tests {
+    use super::*;
+    use std::{borrow::Cow, num::NonZeroU8};
+
+    #[test]
+    fn siblings_keep_the_same_budget_and_return_suffix() {
+        for s in [
+            &b" \t[0,0,0,0,0,0]!"[..],
+            &br#"{"user":0,"action":0,"id":0,"is_frontend":0,"expires_after":0,"broadcaster":0}!"#
+                [..],
+        ] {
+            let mut seen = Vec::new();
+            let tail = read_envelope(
+                s,
+                NonZeroU8::new(2),
+                |s| {
+                    let end = 1 + s[1..].iter().position(|b| *b == b'"').unwrap();
+                    Ok::<_, ()>((Cow::Borrowed(&s[1..end]), end + 1))
+                },
+                |field, rest, depth| {
+                    assert_eq!(depth, NonZeroU8::new(1));
+                    assert_eq!(rest[0], b'0');
+                    seen.push(field.unwrap());
+                    Ok(1)
+                },
+            );
+            assert_eq!(tail, Ok(&b"!"[..]));
+            assert_eq!(seen, ORDER);
+        }
+    }
+
+    #[test]
+    fn nested_limit_reaches_parent_as_child_error() {
+        let result = read_envelope(
+            b"[[]]",
+            NonZeroU8::new(2),
+            |_| panic!(),
+            |_, s, depth| {
+                read_envelope::<()>(s, depth, |_| panic!(), |_, _, _| panic!())
+                    .map(|tail| s.len() - tail.len())
+            },
+        );
+        assert_eq!(
+            result,
+            Err(EnvelopeError::Sequence(Error::Child(
+                Field::User,
+                EnvelopeError::Syntax(Syntax::RecursionLimit)
+            )))
+        );
+    }
+}
+
+/// Complete wrong-type literals or a handoff to a deeper scalar reader.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Unexpected {
+    Bool(bool),
+    Null,
+    StringReader,
+    NumberReader,
+}
+
+/// Like read_envelope, with the literal and fallback branches of 0x1d76fd0.
+/// A complete literal fails immediately, without checking a following separator.
+pub fn read_detailed<'a, E>(
+    input: &'a [u8],
+    depth: Depth,
+    key: impl FnMut(&'a [u8]) -> Result<(std::borrow::Cow<'a, [u8]>, usize), E>,
+    value: impl FnMut(Option<Field>, &'a [u8], Depth) -> Result<usize, E>,
+) -> Result<&'a [u8], EnvelopeError<E, Unexpected>> {
+    use EnvelopeError::{Object, Sequence, Syntax as Bad, UnexpectedInput as Wrong};
+    use Unexpected::*;
+    read_envelope(input, depth, key, value).map_err(|err| {
+        let first = match err {
+            Object(e) => return Object(e),
+            Sequence(e) => return Sequence(e),
+            Bad(e) => return Bad(e),
+            Wrong(b) => b,
+        };
+        let (word, kind): (&[u8], _) = match first {
+            b'f' => (b"false", Bool(false)),
+            b't' => (b"true", Bool(true)),
+            b'n' => (b"null", Null),
+            b'"' => return Wrong(StringReader),
+            b'-' | b'0'..=b'9' => return Wrong(NumberReader),
+            _ => return Bad(Syntax::ExpectedValue),
+        };
+        let token = skip_space(input);
+        if token.starts_with(word) {
+            Wrong(kind)
+        } else if word.starts_with(token) {
+            Bad(Syntax::EofInValue)
+        } else {
+            Bad(Syntax::ExpectedIdent)
+        }
+    })
+}
+
+#[test]
+fn literal_error_precedes_depth_or_suffix() {
+    use EnvelopeError::{Syntax as Bad, UnexpectedInput as Wrong};
+    let parse = |s: &'static [u8]| {
+        read_detailed::<()>(
+            s,
+            std::num::NonZeroU8::new(1),
+            |_| panic!(),
+            |_, _, _| panic!(),
+        )
+    };
+    assert_eq!(parse(b" \tfalseX"), Err(Wrong(Unexpected::Bool(false))));
+    assert_eq!(parse(b"null]"), Err(Wrong(Unexpected::Null)));
+    assert_eq!(parse(b"tru"), Err(Bad(Syntax::EofInValue)));
+    assert_eq!(parse(b"trX"), Err(Bad(Syntax::ExpectedIdent)));
+    assert_eq!(parse(b"True"), Err(Bad(Syntax::ExpectedValue)));
+    assert_eq!(parse(b"["), Err(Bad(Syntax::RecursionLimit)));
+}
+
+/// Numeric wrong-type payloads and unresolved continuations at 0x1d76380.
+/// FloatBits retains negative zero. Continuation offsets are relative to
+/// the token and point at the first byte the next stage must process.
+#[derive(Debug, Eq, PartialEq)]
+pub enum UnexpectedNumber {
+    Unsigned(u64),
+    Signed(i64),
+    FloatBits(u64),
+    Fraction(usize),
+    Exponent(usize),
+    LongInteger(usize),
+}
+
+/// Continue Unexpected::NumberReader on the same input, including whitespace.
+/// Like the native wrong-type path this stops before unrelated trailing bytes.
+pub fn read_unexpected_number(input: &[u8]) -> Result<UnexpectedNumber, Syntax> {
+    number_prefix(input, Stage::Integer)
+}
+
+#[derive(Clone, Copy)]
+enum Stage {
+    Integer,
+    Decimal,
+    Exponent,
+}
+
+fn number_prefix(input: &[u8], stage: Stage) -> Result<UnexpectedNumber, Syntax> {
+    use UnexpectedNumber::*;
+    let token = skip_space(input);
+    let negative = token.starts_with(b"-");
+    let start = usize::from(negative);
+    let first = *token.get(start).ok_or(Syntax::EofInValue)?;
+    if !first.is_ascii_digit() {
+        return Err(Syntax::InvalidNumber);
+    }
+    let mut magnitude = u64::from(first - b'0');
+    for (index, &byte) in token.iter().enumerate().skip(start + 1) {
+        match byte {
+            b'.' if matches!(stage, Stage::Integer) => return Ok(Fraction(index)),
+            b'.' => return fraction(token, index, magnitude, stage),
+            b'e' | b'E' if matches!(stage, Stage::Exponent) => {
+                return exponent(token, index, magnitude, 0)
+            }
+            b'e' | b'E' => return Ok(Exponent(index)),
+            b'0'..=b'9' => {
+                if first == b'0' {
+                    return Err(Syntax::InvalidNumber);
+                }
+                let Some(next) = magnitude
+                    .checked_mul(10)
+                    .and_then(|n| n.checked_add(u64::from(byte - b'0')))
+                else {
+                    return Ok(LongInteger(index));
+                };
+                magnitude = next;
+            }
+            _ => break,
+        }
+    }
+    Ok(if !negative {
+        Unsigned(magnitude)
+    } else if (1..=1 << 63).contains(&magnitude) {
+        Signed(magnitude.wrapping_neg() as i64)
+    } else {
+        FloatBits((-(magnitude as f64)).to_bits())
+    })
+}
+
+#[test]
+fn unexpected_number_boundaries() {
+    use UnexpectedNumber::*;
+    let parse = read_unexpected_number;
+    assert_eq!(parse(b"-"), Err(Syntax::EofInValue));
+    assert_eq!(parse(b"- 1"), Err(Syntax::InvalidNumber));
+    assert_eq!(parse(b"00"), Err(Syntax::InvalidNumber));
+    assert_eq!(parse(b" -0]"), Ok(FloatBits(1 << 63)));
+    assert_eq!(parse(b"-9223372036854775808"), Ok(Signed(i64::MIN)));
+    assert_eq!(
+        parse(b"-9223372036854775809"),
+        Ok(FloatBits(0xc3e0000000000000))
+    );
+    assert_eq!(parse(b"18446744073709551615"), Ok(Unsigned(u64::MAX)));
+    assert_eq!(parse(b"18446744073709551616"), Ok(LongInteger(19)));
+    assert_eq!(parse(b" -20."), Ok(Fraction(3)));
+    assert_eq!(parse(b"0E"), Ok(Exponent(1)));
+}
+
+/// Resolve fractional payloads after NumberReader, stopping at exponents
+/// and long integer continuations. Offsets exclude leading whitespace.
+pub fn read_decimal_payload(input: &[u8]) -> Result<UnexpectedNumber, Syntax> {
+    number_prefix(input, Stage::Decimal)
+}
+
+/// Resolve NumberReader through exponent scaling. LongInteger indicates
+/// overflow before a decimal point or exponent and remains a handoff.
+pub fn read_number_payload(input: &[u8]) -> Result<UnexpectedNumber, Syntax> {
+    number_prefix(input, Stage::Exponent)
+}
+
+fn fraction(
+    token: &[u8],
+    dot: usize,
+    mut magnitude: u64,
+    stage: Stage,
+) -> Result<UnexpectedNumber, Syntax> {
+    let mut end = dot + 1;
+    if !token.get(end).ok_or(Syntax::EofInValue)?.is_ascii_digit() {
+        return Err(Syntax::InvalidNumber);
+    }
+    let mut scale = 0i32;
+    while let Some(&digit) = token.get(end).filter(|b| b.is_ascii_digit()) {
+        let Some(next) = magnitude
+            .checked_mul(10)
+            .and_then(|n| n.checked_add(u64::from(digit - b'0')))
+        else {
+            // 0x5c52460 skips the entire tail without rounding or rescaling.
+            end += token[end..]
+                .iter()
+                .take_while(|b| b.is_ascii_digit())
+                .count();
+            break;
+        };
+        magnitude = next;
+        scale = scale.checked_sub(1).expect("fraction scale overflow");
+        end += 1;
+    }
+    if matches!(token.get(end), Some(b'e' | b'E')) {
+        if matches!(stage, Stage::Exponent) {
+            return exponent(token, end, magnitude, scale);
+        }
+        return Ok(UnexpectedNumber::Exponent(end));
+    }
+    scaled_decimal(magnitude, scale, token[0] == b'-')
+}
+
+fn exponent(
+    token: &[u8],
+    marker: usize,
+    magnitude: u64,
+    scale: i32,
+) -> Result<UnexpectedNumber, Syntax> {
+    let mut digits = &token[marker + 1..];
+    let subtract = digits.starts_with(b"-");
+    if subtract || digits.starts_with(b"+") {
+        digits = &digits[1..];
+    }
+    if !digits.first().ok_or(Syntax::EofInValue)?.is_ascii_digit() {
+        return Err(Syntax::InvalidNumber);
+    }
+    let negative = token[0] == b'-';
+    let mut power = 0i32;
+    for &digit in digits.iter().take_while(|b| b.is_ascii_digit()) {
+        let Some(next) = power
+            .checked_mul(10)
+            .and_then(|p| p.checked_add(i32::from(digit - b'0')))
+        else {
+            // 0x5c525c0 distinguishes zero significands even for positive overflow.
+            return if subtract || magnitude == 0 {
+                scaled_decimal(0, 0, negative)
+            } else {
+                Err(Syntax::NumberOutOfRange)
+            };
+        };
+        power = next;
+    }
+    let combined = scale.saturating_add(if subtract { -power } else { power });
+    scaled_decimal(magnitude, combined, negative)
+}
+
+fn scaled_decimal(
+    magnitude: u64,
+    mut scale: i32,
+    negative: bool,
+) -> Result<UnexpectedNumber, Syntax> {
+    let mut value = magnitude as f64;
+    while scale < -308 && value != 0.0 {
+        value /= 1e308;
+        scale += 308;
+    }
+    if value != 0.0 {
+        if scale > 308 {
+            return Err(Syntax::NumberOutOfRange);
+        }
+        // Round the power separately, as in the table at 0x945558.
+        let factor = format!("1e{}", scale.abs()).parse::<f64>().unwrap();
+        if scale < 0 {
+            value /= factor;
+        } else {
+            value *= factor;
+            if value.is_infinite() {
+                return Err(Syntax::NumberOutOfRange);
+            }
+        }
+    }
+    Ok(UnexpectedNumber::FloatBits(
+        (if negative { -value } else { value }).to_bits(),
+    ))
+}
+
+#[test]
+fn fractional_digits_and_scale() {
+    use UnexpectedNumber::*;
+    let parse = read_decimal_payload;
+    assert_eq!(parse(b"-0."), Err(Syntax::EofInValue));
+    assert_eq!(parse(b"1.e1"), Err(Syntax::InvalidNumber));
+    assert_eq!(parse(b" -1.25]"), Ok(FloatBits((-1.25f64).to_bits())));
+    assert_eq!(parse(b"18446744073709551615.999E"), Ok(Exponent(24)));
+    assert_eq!(parse(b"-0.00"), Ok(FloatBits(1 << 63)));
+    assert_eq!(
+        parse(format!("0.{}5", "0".repeat(323)).as_bytes()),
+        Ok(FloatBits(1))
+    );
+}
+
+#[test]
+fn exponent_errors_and_signed_underflow() {
+    use UnexpectedNumber::FloatBits;
+    let parse = read_number_payload;
+    assert_eq!(parse(b"1E+"), Err(Syntax::EofInValue));
+    assert_eq!(parse(b"0.1e-]"), Err(Syntax::InvalidNumber));
+    assert_eq!(parse(b" 1.25E+2,"), Ok(FloatBits(125f64.to_bits())));
+    assert_eq!(parse(b"1e308"), Ok(FloatBits(1e308f64.to_bits())));
+    assert_eq!(parse(b"2e308"), Err(Syntax::NumberOutOfRange));
+    assert_eq!(parse(b"1e2147483648"), Err(Syntax::NumberOutOfRange));
+    assert_eq!(parse(b"-0e2147483648"), Ok(FloatBits(1 << 63)));
+    assert_eq!(parse(b"-1.23e-2147483647"), Ok(FloatBits(1 << 63)));
+    assert_eq!(parse(b"-1e-2147483648"), Ok(FloatBits(1 << 63)));
 }

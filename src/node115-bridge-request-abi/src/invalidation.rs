@@ -52,3 +52,121 @@ pub fn encode<'a>(
     out[192..].copy_from_slice(messages);
     Ok(size)
 }
+
+/// Detached allocation events for the post-clone conversion at 0x3da7c40.
+/// Addresses are opaque. Implementations record initialized bytes only.
+pub trait TokenStorage {
+    fn reserve(&mut self, bytes: u64) -> Option<u64>;
+    fn write(&mut self, address: u64, bytes: &[u8]);
+    fn release(&mut self, address: u64, bytes: u64);
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum TokenError {
+    CapacityOverflow,
+    Allocation { alignment: u64, bytes: u64 },
+    MissingMessages,
+}
+
+/// Convert a detached (capacity, address, length) vector of 32-byte messages
+/// into the array token used by tag seven. The caller supplies the initialized
+/// message bytes separately. Stops at allocation error entry, before unwinding.
+/// Use a fresh snapshot per attempt as partial writes can survive failure.
+pub fn array_token(
+    source: &[u8; 24],
+    messages: &[[u8; 32]],
+    storage: &mut impl TokenStorage,
+    output: &mut [u8; 40],
+) -> Result<(), TokenError> {
+    convert(source, messages, storage, output, |_, _| {})
+}
+
+/// Access to the initialized portion of a detached token allocation.
+/// The storage must return the pointer last written at the supplied address.
+pub trait CleanupStorage: TokenStorage {
+    fn publish_length(&mut self, initialized: u64);
+    fn read_pointer(&self, address: u64) -> u64;
+}
+
+/// Like array_token, with an injected unwind at allocation error entry.
+/// Models the cleanup pads only when the handler unwinds. The returned
+/// error represents the exception leaving the conversion. Snapshot errors
+/// still stop immediately and never enter a native landing pad.
+pub fn array_token_with_unwind(
+    source: &[u8; 24],
+    messages: &[[u8; 32]],
+    storage: &mut impl CleanupStorage,
+    output: &mut [u8; 40],
+) -> Result<(), TokenError> {
+    let word = |at| u64::from_le_bytes(source[at..at + 8].try_into().unwrap());
+    convert(source, messages, storage, output, |arena, partial| {
+        if let Some((_, initialized)) = partial {
+            arena.publish_length(initialized);
+        }
+        if word(0) != 0 {
+            arena.release(word(8), word(0) << 5);
+        }
+        if let Some((base, initialized)) = partial {
+            for index in 0..initialized {
+                let pointer = arena.read_pointer(base.wrapping_add(index * 40 + 16));
+                arena.release(pointer, 32);
+            }
+            arena.release(base, word(16) * 40);
+        }
+    })
+}
+
+fn convert<S: TokenStorage>(
+    source: &[u8; 24],
+    messages: &[[u8; 32]],
+    storage: &mut S,
+    output: &mut [u8; 40],
+    on_error: impl FnOnce(&mut S, Option<(u64, u64)>),
+) -> Result<(), TokenError> {
+    let word = |at| u64::from_le_bytes(source[at..at + 8].try_into().unwrap());
+    let count = word(16);
+    if count > i64::MAX as u64 / 40 {
+        on_error(storage, None);
+        return Err(TokenError::CapacityOverflow);
+    }
+    let base = if count == 0 {
+        8
+    } else {
+        match storage.reserve(40 * count) {
+            Some(base) => base,
+            None => {
+                on_error(storage, None);
+                return Err(TokenError::Allocation {
+                    alignment: 8,
+                    bytes: 40 * count,
+                });
+            }
+        }
+    };
+    let inputs = messages
+        .get(..count as usize)
+        .ok_or(TokenError::MissingMessages)?;
+    for (index, message) in inputs.iter().enumerate() {
+        let Some(ptr) = storage.reserve(32) else {
+            on_error(storage, Some((base, index as u64)));
+            return Err(TokenError::Allocation {
+                alignment: 1,
+                bytes: 32,
+            });
+        };
+        storage.write(ptr, message);
+        let slot = base.wrapping_add(index as u64 * 40);
+        storage.write(slot, &[1]);
+        storage.write(slot.wrapping_add(8), &32u64.to_le_bytes());
+        storage.write(slot.wrapping_add(16), &ptr.to_le_bytes());
+        storage.write(slot.wrapping_add(24), &32u64.to_le_bytes());
+    }
+    if word(0) != 0 {
+        storage.release(word(8), word(0) << 5);
+    }
+    output[0] = 8;
+    output[8..16].copy_from_slice(&count.to_le_bytes());
+    output[16..24].copy_from_slice(&base.to_le_bytes());
+    output[24..32].copy_from_slice(&count.to_le_bytes());
+    Ok(())
+}

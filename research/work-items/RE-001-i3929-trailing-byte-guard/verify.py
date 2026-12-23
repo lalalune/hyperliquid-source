@@ -71,14 +71,19 @@ def branches(body):
 
 windows = [w for w in load_registry(".")["windows"] if w["target"] == "node115"]
 records, selected = [], []
+# Compared here, registered by RE-001-foundation-bulk-cleanups.
+owners = {0x1c59de0: "node115-bulk-cleanups-1c59de0"}
 archive_data = bytearray()
 
 
 def register(s, name, key, expected, context):
     body, rel = funcs[name]
     dst = data(s)
-    ident = f"node115-trailing-byte-guard-{s:x}"
-    check(not any(w["start"] < ends[s] and s < w["end"] and w["id"] != ident for w in windows), hex(s))
+    ident = owners.get(s, f"node115-trailing-byte-guard-{s:x}")
+    overlap = [w for w in windows if w["start"] < ends[s] and s < w["end"]]
+    check(all(w["id"] == ident for w in overlap), hex(s))
+    if s in owners:
+        check([(w["start"], w["end"], w["target_body_sha256"]) for w in overlap] == [(s, ends[s], sha(dst))], ident)
     check(all(r["width"] == 4 and r["addend"] == -4 and body[r["offset"]:r["offset"]+4] == bytes(4)
               for r in rel), rel)
     check(slots(dst, s, rel) == expected, key)
@@ -95,6 +100,8 @@ def register(s, name, key, expected, context):
     records.append(dict(start=s, end=ends[s], source_offset=offset, symbol=name, relocations=rel,
                         key=key, comparison=result, edges=expected, context=context, branches=branches(dst),
                         source_body_sha256=sha(body), target_body_sha256=sha(dst)))
+    if s in owners:
+        return
     selected.append(dict(id=ident, target="node115", component="foundation", dependency="rust-core",
                          label=f"Trailing byte: {key}",
                          source_kind="rustc 1.95.0 ThinLTO unplaced compiler section",
@@ -145,7 +152,7 @@ for s,expected,callers in rows:
     check(dec[32].op_str==dec[61].op_str==hex(expected[1]),"cleanup")
     print(hex(s),len(callers),*[hex(t) for t in expected])
     register(s,name,f"entry {s:#x}",expected,dict(callers=callers))
-print("registered", len(records), len(archive_data),
+print("compared", len(records), "registered", len(selected), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
       sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),

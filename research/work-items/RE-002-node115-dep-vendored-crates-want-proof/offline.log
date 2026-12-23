@@ -1,0 +1,67 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+poll_want=5d0df80 GOT=64e05e8 malloc=6355830
+32 9 -4 _ZN4want5Giver9poll_want17h291b005c19fdfc83E
+57 9 -4 _rjem_malloc
+95 4 -4 _ZN4core3ptr120drop_in_place$LT$hyper..client..pool..Pooled$LT$hyper..client..client..PoolClient$LT$hyper..body..body..Body$GT$$GT$$GT$17hde49dc90bd4f7a23E.llvm.1441700516094252028
+107 4 -4 _ZN4core3ptr79drop_in_place$LT$core..result..Result$LT$$LP$$RP$$C$hyper..error..Error$GT$$GT$17h047f4d37cc8dd367E.llvm.10826913829482359347
+122 2 -4 anon.7efc06bb4a893e5c22dc9368f8a30875.3.llvm.12223632796774367505
+129 2 -4 anon.7efc06bb4a893e5c22dc9368f8a30875.4.llvm.12223632796774367505
+140 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
+147 2 -4 anon.be2bce28006487a9d313f5d40873bc8d.31.llvm.9786887207471666481
+154 2 -4 anon.be2bce28006487a9d313f5d40873bc8d.33.llvm.9786887207471666481
+165 9 -4 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed
+181 9 -4 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error
+188 2 -4 anon.7efc06bb4a893e5c22dc9368f8a30875.0.llvm.12223632796774367505
+195 2 -4 anon.7efc06bb4a893e5c22dc9368f8a30875.2.llvm.12223632796774367505
+206 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
+223 4 -4 _ZN4core3ptr79drop_in_place$LT$core..result..Result$LT$$LP$$RP$$C$hyper..error..Error$GT$$GT$17h047f4d37cc8dd367E.llvm.12223632796774367505
+236 4 -4 _ZN4core3ptr79drop_in_place$LT$core..result..Result$LT$$LP$$RP$$C$hyper..error..Error$GT$$GT$17h047f4d37cc8dd367E.llvm.12223632796774367505
+244 4 -4 _Unwind_Resume
+250 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+compiler 08109fb674289adf6eeae1e3086b5208334e5e011ab32381f2e89e1b3f384d95 4157415653807f6802746c4889fb807f5902747c807b40027438488d7b30ff150000000084c0742a0fb6c8b00183f902743fbf18000000ff15000000004885c074674989c648c70000000000c6401005eb034531f6807b6802745e4889dfe800000000c64368024c89f7e80000000031c05b415e415fc3488d3d00000000488d1500000000be36000000ff1500000000488d3d00000000488d1500000000be0b000000ff1500000000bf08000000be18000000ff1500000000488d3d00000000488d1500000000be28000000ff15000000000f0b4989c7c64368024c89f7e800000000eb0b4989c74c89f7e8000000004c89ffe800000000ff1500000000
+peer=15d0530 pooled=15b9940 callback=15c2860 normal=15bfae0 unwind=15dfd60
+prior differences [32, 33, 34, 35, 95, 96, 97, 98, 107, 108, 109, 110, 122, 123, 124, 125, 129, 130, 131, 132, 147, 148, 149, 150, 154, 155, 156, 157, 188, 189, 190, 191, 195, 196, 197, 198, 223, 224, 225, 236, 237, 238]
+LSDA=181df4 spans=[(0, 91, 0, 0), (91, 8, 212, 0), (99, 86, 0, 0), (185, 25, 229, 0), (219, 21, 248, 1), (240, 14, 0, 0)]
+ + 32 type=9 S/G=64e05e8 field=740af104
+ + 57 type=9 S/G=64df480 field=f3f8f004
+ + 95 type=4 S/G=15b9940 field=8d9dfeff
+ +107 type=4 S/G=15bfae0 field=21fffeff
+ +122 type=2 S/G=469aac field=de9ee9fe
+ +129 type=2 S/G=6400f38 field=6313e304
+ +140 type=9 S/G=64df730 field=50fbf004
+ +147 type=2 S/G=4650c8 field=e154e9fe
+ +154 type=2 S/G=63fad80 field=92b1e204
+ +165 type=9 S/G=64df770 field=77fbf004
+ +181 type=9 S/G=64df490 field=87f8f004
+ +188 type=2 S/G=469a84 field=749ee9fe
+ +195 type=2 S/G=6400f20 field=0913e304
+ +206 type=9 S/G=64df730 field=0efbf004
+ +223 type=4 S/G=15dfd60 field=2d010100
+ +236 type=4 S/G=15dfd60 field=20010100
+ +244 type=4 S/G=63f0a50 field=080ee204
+ +250 type=9 S/G=64df4c0 field=72f8f004
+15cfb50 compiler_diff=70 registry_diff=42 predicted_diff=0/254 SHA256=49454b4c685b819255142d9e8aff888f897578e43991651adb446f8090d39967
+rejected: normal/unwind substitution, wrong GOT, corrupt pending branch
+peer=16d7740 pooled=16cbb60 callback=17350c0 normal=1733d70 unwind=16dfc30
+prior differences [32, 33, 34, 35, 95, 96, 97, 98, 107, 108, 109, 122, 123, 124, 125, 129, 130, 131, 132, 147, 148, 149, 150, 154, 155, 156, 157, 188, 189, 190, 191, 195, 196, 197, 198, 223, 224, 237]
+LSDA=192d38 spans=[(0, 91, 0, 0), (91, 8, 212, 0), (99, 86, 0, 0), (185, 25, 229, 0), (219, 21, 248, 1), (240, 14, 0, 0)]
+ + 32 type=9 S/G=64e05e8 field=848fe004
+ + 57 type=9 S/G=64df480 field=037ee004
+ + 95 type=4 S/G=16cbb60 field=bd44ffff
+ +107 type=4 S/G=1733d70 field=c1c60500
+ +122 type=2 S/G=47cffc field=3e59dafe
+ +129 type=2 S/G=640a608 field=432fd304
+ +140 type=9 S/G=64df730 field=6080e004
+ +147 type=2 S/G=480846 field=6f91dafe
+ +154 type=2 S/G=640ece0 field=0276d304
+ +165 type=9 S/G=64df770 field=8780e004
+ +181 type=9 S/G=64df490 field=977de004
+ +188 type=2 S/G=47cfd4 field=d458dafe
+ +195 type=2 S/G=640a5f0 field=e92ed304
+ +206 type=9 S/G=64df730 field=1e80e004
+ +223 type=4 S/G=16dfc30 field=0d850000
+ +236 type=4 S/G=16dfc30 field=00850000
+ +244 type=4 S/G=63f0a50 field=1893d104
+ +250 type=9 S/G=64df4c0 field=827de004
+16d7640 compiler_diff=66 registry_diff=38 predicted_diff=0/254 SHA256=8f2b48aef0521518db670699b89f1e927742b2158b53a3827e989c59ffe812f1
+rejected: normal/unwind substitution, wrong GOT, corrupt pending branch

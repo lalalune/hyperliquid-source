@@ -98,3 +98,12 @@ The verifier rejects 2,432 one-byte flips and 31 destination shifts.
 Initial generation used `bash "$p/replay.sh" --generate`. Registration
 uses `python3 -B "$p/census.py"` and `make catalogue`.
 Next resolve the remaining quote extent difference at 0x3c16680.
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads the panic Location `l1/src/spot_meta.rs:590:25` in 0x3c11de0; the harness had that code in `spot.rs`.
+It is now `Meta::spot (called from Meta::factor)` in `l1/src/spot_meta.rs` (a `[path]` module, placed on that line and column) and
+`replay.sh` passes `--remap-path-prefix PACKET/=` so rustc writes the file name as node 115 does.
+bodies.bin is byte-identical. census.json was regenerated with replay.sh --generate: one anonymous rodata symbol index changed (the Location constant). The new offline.log is stdout only (no cargo status line).
+After the change `tools/panic_locations_115.py` reports 0 first-party Locations without harness code.

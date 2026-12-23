@@ -1,0 +1,30 @@
+target artifacts/node/115/hl-node sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+
+$ python3 -B research/work-items/RE-008-node115-l1map-range-k20-v56-next/verify.py 2>&1 | grep -v -E "^ *(Compiling|Finished|warning|help|-->|\||[0-9]+ \||= (note|help))|^$"
+RE-008-node115-l1map-range-k20-v56-next a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+two fresh offline builds agree; source 0x3ad70 _ZN105_$LT$l1map_range_k20_v56..mymap..Range$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17he486764ba0ab43acE
+0x4e18aa0 {'raw_difference_offsets': [405, 406, 407, 408, 411, 412, 413, 414, 420, 421, 422, 423, 426, 427, 428, 429], 'non_relocation_bytes': 416, 'equal_non_relocation_bytes': 416, 'raw_equal_bytes': 416} rejected 864
+  target fields {405: '0x64a3760', 411: '0x64df830', 420: '0x64a3748', 426: '0x64df830'}
+0x262dae0 {'raw_difference_offsets': [405, 406, 407, 408, 411, 412, 413, 414, 420, 421, 422, 423, 426, 427, 428, 429], 'non_relocation_bytes': 416, 'equal_non_relocation_bytes': 416, 'raw_equal_bytes': 416} rejected 864
+  target fields {405: '0x642fc08', 411: '0x64df830', 420: '0x642fbf0', 426: '0x64df830'}
+field 405 R_X86_64_PC32 location/79/47 anon.0014c87fa69cbcff03976f3270b74f49.7.llvm.770709677078141
+field 411 R_X86_64_GOTPCREL unwrap _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+field 420 R_X86_64_PC32 location/78/53 anon.0014c87fa69cbcff03976f3270b74f49.6.llvm.770709677078141
+field 426 R_X86_64_GOTPCREL unwrap _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+records.json and bodies.bin reproduce
+[exit 0]
+
+$ python3 -B -m unittest -v tests/test_l1map_range_k20_v56_next_115.py
+test_both_copies_and_all_mutations (tests.test_l1map_range_k20_v56_next_115.L1MapRangeK20V56Next.test_both_copies_and_all_mutations) ... ok
+test_target_panic_locations_are_exact (tests.test_l1map_range_k20_v56_next_115.L1MapRangeK20V56Next.test_target_panic_locations_are_exact) ... ok
+test_wrong_kind_or_destination (tests.test_l1map_range_k20_v56_next_115.L1MapRangeK20V56Next.test_wrong_kind_or_destination) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.706s
+
+OK
+[exit 0]
+

@@ -62,6 +62,15 @@ pub fn short_decimal(text: &str) -> Option<f64> {
     if text.is_empty() || text.len() > 17 {
         return None;
     }
+    rate_decimal(text)
+}
+
+/// Exact decimal subset admitted by the fee converter. A missing value
+/// leaves the native floating fallback or an untraced form unresolved.
+pub fn rate_decimal(text: &str) -> Option<f64> {
+    if text.is_empty() || text.len() > 100 {
+        return None;
+    }
     let bytes = text.as_bytes();
     let (negative, start) = match bytes[0] {
         b'-' => (true, 1),
@@ -71,11 +80,16 @@ pub fn short_decimal(text: &str) -> Option<f64> {
     if start == bytes.len() {
         return None;
     }
-    let mut n = 0u64;
+    let mut n = 0u128;
     let mut scale = 0u32;
     let mut dot = false;
     let mut digits = 0;
     for &c in &bytes[start..] {
+        // Both long folds check for remaining input immediately after
+        // digit 28, before classifying even a trailing separator.
+        if scale == 28 {
+            return None;
+        }
         if c == b'_' && digits > 0 {
             continue;
         }
@@ -86,7 +100,12 @@ pub fn short_decimal(text: &str) -> Option<f64> {
         if !c.is_ascii_digit() {
             return None;
         }
-        n = n * 10 + u64::from(c - b'0');
+        // The native wide fold rejects a nonzero fourth 32-bit limb.
+        // The prior coefficient is at most 96 bits, so this fits u128.
+        n = n * 10 + u128::from(c - b'0');
+        if n >> 96 != 0 {
+            return None;
+        }
         digits += 1;
         if dot {
             scale += 1;
@@ -96,23 +115,31 @@ pub fn short_decimal(text: &str) -> Option<f64> {
         return None;
     }
     let magnitude = if scale == 0 {
-        n as f64
+        (n as i128) as f64
     } else {
-        let denominator = 10u64.pow(scale);
-        let fraction = (n % denominator) as f64 / denominator as f64;
-        let integer = (n / denominator) as f64;
-        if fraction == 0.0 {
+        let denominator = 10u128.pow(scale);
+        let whole = n / denominator;
+        let remainder = n - whole * denominator;
+        let integer = (whole as i128) as f64;
+        if remainder == 0 {
             integer
         } else {
-            // Native scales <=16 have exact binary64 powers of ten.
+            // For scale <= 28 all intermediate powers before the last
+            // multiply in 63f0080 are exact (at most 10^16).
             let power = denominator as f64;
+            let fraction = (remainder as i128) as f64 / power;
             let scaled = (integer + fraction) * power;
-            let truncated = scaled as u64;
-            let rounded = truncated + u64::from(scaled - truncated as f64 >= 0.5);
-            rounded as f64 / power
+            // 63efe40 adds the predecessor of 0.5 then truncates.
+            // At 2^52 and above binary64 values are already integral.
+            let rounded = if scaled < 4503599627370496.0 {
+                (scaled + f64::from_bits(0x3fdf_ffff_ffff_ffff)) as u64 as f64
+            } else {
+                scaled
+            };
+            rounded / power
         }
     };
-    // Short native parsing normalizes all zero coefficients to positive zero.
+    // Native parsing normalizes all zero coefficients to positive zero.
     Some(if negative && n != 0 {
         -magnitude
     } else {
@@ -154,8 +181,13 @@ pub fn start(
         if text.len() > 100 {
             return Outcome::Status(0x158);
         }
-        let Some(value) = short_decimal(text) else {
-            return Outcome::UnsupportedString { field };
+        let Some(value) = rate_decimal(text) else {
+            // 43099f0 retries the original bytes as binary64. Only a finite
+            // result reaches the unresolved binary-to-decimal conversion.
+            return match text.parse::<f64>() {
+                Ok(x) if x.is_finite() => Outcome::UnsupportedString { field },
+                _ => Outcome::Status(0xb0),
+            };
         };
         requested[field] = value;
     }

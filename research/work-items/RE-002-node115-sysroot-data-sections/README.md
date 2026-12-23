@@ -8,14 +8,14 @@ Read as data, never executed.
 The published Rust 1.95.0 `libstd`, `libcore` and `liballoc` rlibs and the eight crates precompiled into the std
 distribution (`addr2line`, `gimli`, `hashbrown`, `memchr`, `miniz_oxide`, `object`, `rustc-demangle`, `std_detect`)
 hold 688 `.data.rel.ro` input sections. 1,051 target addresses hold a byte-equal copy of one of them with every pointer
-accepted. 21 of those are ambiguous (two rlib sections that name different symbols fit) and get no credit. 808 are
+accepted. 21 of those are ambiguous (two rlib sections that name different symbols fit) and get no credit. 809 are
 already registered, all with the same extent, which independently confirms those windows (703
 `node115-lib-deplocation-*`, 63 `node115-core-dyn-debug-vtable-*`, 20 storage relro, 19 foundation locations,
-3 others). One remaining object (0x64c3cb8, 24 B) consists only of
+4 others, among them the hashbrown Location at 0x641cc98 registered by evm-rpc, see the rerun note). One remaining object (0x64c3cb8, 24 B) consists only of
 pointer slots, so no byte lies outside relocation fields; it is logged as `all-pointer` and not registered.
-The remaining 221 objects, 6,104 B, are registered as data windows in
-`research/data-windows/dep-sysroot-data-sections.json`: 211 `rust-std` (libstd 119, rustc-demangle 50, miniz_oxide 36,
-gimli 3, addr2line 2, hashbrown 1; crates built into the std distribution carry the `rust-std` tag, as their registered
+The remaining 220 objects, 6,080 B, are registered as data windows in
+`research/data-windows/dep-sysroot-data-sections.json`: 210 `rust-std` (libstd 119, rustc-demangle 50, miniz_oxide 36,
+gimli 3, addr2line 2; crates built into the std distribution carry the `rust-std` tag, as their registered
 code windows do) and 10 `rust-core`.
 
 What they are (libstd and libcore part): 66 are 24-byte objects with one pointer into `.rodata`, std `io::const_error!` `SimpleMessage`s
@@ -23,9 +23,14 @@ What they are (libstd and libcore part): 66 are 24-byte objects with one pointer
 `gimli-0.32.3`); 47 are 32-byte one-method vtables (`bool`, `io::ErrorKind`, `TryFromIntError`, `c_void`, `&T` Debug
 and Display); the rest are `Adapter<T>` fmt::Write vtables for `Cursor<&mut [u8]>`, `Vec<u8>`, `StdoutLock`,
 `StderrLock` and the raw stderr, core `DisplayBuffer` fmt::Write vtables, `Once` closure vtables and panic payload vtables.
-The other 92 come from the precompiled std dependencies: 81 `Location`s naming `/rust/deps/rustc-demangle-0.1.27`
-(39), `miniz_oxide-0.8.9` (36), `gimli-0.32.3` (3), `addr2line-0.25.1` (2) and `hashbrown-0.16.1` (1), and 11 one-method
+The other 91 come from the precompiled std dependencies: 80 `Location`s naming `/rust/deps/rustc-demangle-0.1.27`
+(39), `miniz_oxide-0.8.9` (36), `gimli-0.32.3` (3) and `addr2line-0.25.1` (2), and 11 one-method
 vtables in rustc-demangle (`ParseIntError` and `IntErrorKind` Debug, `&u8` Debug).
+
+Rerun note (2026-12-23): the first landed version also registered 0x641cc98 (24 B, a `hashbrown-0.16.1` Location),
+which `dep-evm-rpc-harness-data.json` registered at the same time, so that extent was counted twice. This version
+skips it as already registered. Rows in the `*vaults-relro*` shards are ignored by that check (`WITHDRAWN` in the
+script), because their owner is withdrawing every vaults-relro row that doubles a library window.
 
 ## Method
 

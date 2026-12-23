@@ -1,0 +1,10 @@
+[package]
+name="tf"
+version="0.1.0"
+edition="2021"
+[dependencies]
+tokio={version="=1.53.1", features=["fs", "rt-multi-thread", "macros"]}
+tikv-jemallocator = "=0.6.0"
+[profile.release]
+lto="thin"
+codegen-units=16

@@ -33,16 +33,18 @@ owners-table verdict, and [summary.json](summary.json) holds the totals.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 158 | 180,416 | 158 (10 raw-equal) |
+| A registered | 161 | 182,588 | 161 (10 raw-equal) |
 | B own-location | 15 | 82,642 | 0 |
 | B closure-body | 2 | 15,472 | 0 |
-| C private callee | 15 | 13,594 | 0 |
-| **Counted** | **190** | **292,124** | **158** |
-| library, only evm-rpc callers | 31 | 80,819 | not counted |
-| open | 4 | 5,776 | not counted |
+| C private callee | 14 | 13,146 | 0 |
+| **Counted** | **192** | **293,848** | **161** |
+| library, only evm-rpc callers | 27 | 76,926 | not counted |
+| open | 3 | 4,321 | not counted |
 
-`total_function_windows` for evm-rpc is 190. 158 are compared (180,416 B): 10 raw-equal and 148 equal
-outside relocation fields. 32 functions (111,708 B) are not compared. The 15 B rows are the uncompared
+`total_function_windows` for evm-rpc is 192. 161 are compared (182,588 B): 10 raw-equal and 151 equal
+outside relocation fields. 31 functions (111,260 B) are not compared. Registered windows with a
+`dependency` tag are not counted (on 2026-12-23 the alloy/ruint readers 0x1e5e8e0, 0x29a0530, 0x29aec70
+and 0x29fee40 got the tag `vendored-crates`). The 15 B rows are the uncompared
 functions with an `evm_rpc/src` Location: the eth_sendRawTransaction forwarder 0x17480e0, evm_store
 0x232dff0, the handlers 0x2a1fd20 0x2a225c0 0x2a238e0 0x2a26d40 0x2a2a0e0 0x2a2cb70, the evm_rpc.rs:466
 closures 0x2b215d0 0x2b29f80, the request polls 0x2d062f0 0x2d06f90 and the router functions

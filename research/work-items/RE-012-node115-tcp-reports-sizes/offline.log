@@ -1,0 +1,38 @@
+$ git rev-parse --short HEAD
+fbb82ea784
+$ python3 research/work-items/RE-012-node115-tcp-reports-sizes/run.py $TMPDIR/trs
+== frame-read tcp-reports=off build exit 0
+   5072 net_utils::tcp::asynchronous::FrameRead<S>::read_bytes::{{closure}} record=0 now=4 sub_timespec=2 timeout()=0
+== frame-read tcp-reports=on build exit 0
+   5259 net_utils::tcp::asynchronous::FrameRead<S>::read_bytes::{{closure}} record=1 now=6 sub_timespec=3 timeout()=1
+== chunk-write tcp-reports=off build exit 0
+   3430 net_utils::tcp::asynchronous::Stream<S>::write_timed::{{closure}} record=0 now=2 sub_timespec=1 timeout()=1
+   3629 net_utils::tcp::asynchronous::Stream<S>::write_body::{{closure}} record=0 now=3 sub_timespec=1 timeout()=0
+   1899 net_utils::tcp::client::Client::write::{{closure}} record=0 now=2 sub_timespec=1 timeout()=0
+== chunk-write tcp-reports=on build exit 0
+   3615 net_utils::tcp::asynchronous::Stream<S>::write_timed::{{closure}} record=1 now=4 sub_timespec=2 timeout()=0
+   3732 net_utils::tcp::asynchronous::Stream<S>::write_body::{{closure}} record=1 now=5 sub_timespec=2 timeout()=0
+   1899 net_utils::tcp::client::Client::write::{{closure}} record=0 now=2 sub_timespec=1 timeout()=1
+== greeting-write tcp-reports=off build exit 0
+   3430 net_utils::tcp::asynchronous::Stream<S>::write_timed::{{closure}} record=0 now=2 sub_timespec=1 timeout()=1
+== greeting-write tcp-reports=on build exit 0
+   3615 net_utils::tcp::asynchronous::Stream<S>::write_timed::{{closure}} record=1 now=4 sub_timespec=2 timeout()=1
+== node 115 (Timespec::now 0x5c842e0, sub_timespec 0x5c84210, observer slot 0x64e7798)
+   6077 0x5ab4390 RPC frame read poll record=1 now=8 sub_timespec=3
+   5454 0x2b788e0 listener frame read poll record=1 now=8 sub_timespec=3
+   4348 0x5ab5be0 client frame write poll record=1 now=5 sub_timespec=2
+   4755 0x2b7a290 listener write poll record=1 now=5 sub_timespec=2
+   3053 0x5ab2e60 client write poll record=0 now=3 sub_timespec=1
+exit 0
+$ python3 -B research/work-items/RE-012-node115-rpc-frame-read-poll-partial/controls.py $TMPDIR/rpct landed
+landed | 6077 6078 False 1109 1112 1061 1087
+$ python3 research/work-items/RE-012-node115-tcp-reports-sizes/run.py --count $TMPDIR/rpct/release/frames
+   6078 net_utils::tcp::asynchronous::TcpRead<S>::read_bytes::{{closure}} record=1 now=8 sub_timespec=3 timeout()=0
+exit 0
+$ (cd research/work-items/RE-012-node115-client-write-poll-partial && sh build.sh $TMPDIR/cw2 --features write,wframe,wconnect) | tail -1
+    Finished `release` profile [optimized] target(s) in 1m 01s
+$ python3 research/work-items/RE-012-node115-tcp-reports-sizes/run.py --count $TMPDIR/cw2/release/frames
+    267 net_utils::tcp::asynchronous::Stream<S>::write_timed::{{closure}} record=0 now=0 sub_timespec=0 timeout()=0
+   4295 net_utils::tcp::asynchronous::Stream<S>::write_body::{{closure}} record=1 now=5 sub_timespec=2 timeout()=0
+   3021 net_utils::tcp::client::Client::write::{{closure}} record=0 now=3 sub_timespec=1 timeout()=0
+exit 0

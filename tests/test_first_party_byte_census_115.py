@@ -245,6 +245,23 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         # comparisons. Check their full residuals independently of the risk
         # candidates above. An unlisted failure still fails the census.
         other_partials = {
+            # The three orderbook links share five fixed-byte differences.
+            **{a: ('assets', 1132, raw, 52, 5,
+                   'c79f61ba9052c32d5c2c22ba3fb6cc3bff73d7fff0e183574bcac83d2d24a6c1')
+               for a, raw in ((0x2c51ab0, 1080), (0x55c1110, 1082), (0x55c1580, 1082))},
+            **{a: ('exchange', 655, 605, 48, 11,
+                   '62241c2b5004f0f28f05bdd2aca2ea8208eabdb58bb99328233d8f20e7ab87db')
+               for a in (0x55a22c0, 0x55a2550)},
+            0x38cca40: ('dex-registry', 477, 408, 43, 29,
+                        '3019579e4d38d7847d84632cb5f7f93616895d0e7491f0d8dd36b755304db00f'),
+            # Four 775-byte sweep specializations have the same 51 residuals.
+            **{a: ('orderbook', 775, 676, 56, 51,
+                   '47a7f7864cbacf412f6ef14a3fcb02c145818514c82d30ab6a51512f8293866e')
+               for a in (0x58f9f90, 0x58fa2a0, 0x58fa5b0, 0x58fa8c0)},
+            0x5aed4a0: ('orderbook', 554, 546, 8, 2,
+                        '79e29ad18361a7ea51a94d57f7d7049b0733abbe8738337006570f9e5ba2c24d'),
+            0x4487fa0: ('risk', 525, 468, 52, 7,
+                        'bfb9fa8a4f1bade2811894bed2e29dde3a30bd7dd3b16446af879a75d95375e7'),
             # The asset price lookup differs at the equivalent unsigned
             # comparisons > 9999 and >= 10000 (offsets 103 and 107).
             0x366c160: ('assets', 571, 508, 64, 2,

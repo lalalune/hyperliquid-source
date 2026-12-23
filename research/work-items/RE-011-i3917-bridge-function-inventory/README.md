@@ -38,23 +38,24 @@ verdict, and [summary.json](summary.json) holds the totals.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 321 | 304,052 | 321 (131 raw-equal) |
+| A registered | 324 | 349,323 | 324 (128 raw-equal) |
 | B own-location | 2 | 5,018 | 0 |
-| M owner-inventory | 3 | 40,298 | 0 |
 | E dispatch-entry | 3 | 4,332 | 0 |
 | C private callee | 2 | 3,672 | 0 |
-| **Counted** | **331** | **357,372** | **321** |
-| library, only bridge callers | 17 | 23,109 | not counted |
+| **Counted** | **331** | **362,345** | **324** |
+| library, only bridge callers | 15 | 17,338 | not counted |
 | open | 3 | 2,601 | not counted |
 
-`total_function_windows` for bridge is 331 in `research/progress.json`; `raw_equal_bodies` 131 and
-`normalized_only_bodies` 190 are the compared A rows. 10 functions (53,320 B) are not compared:
+`total_function_windows` for bridge is 331 in `research/progress.json`; `raw_equal_bodies` 128 and
+`normalized_only_bodies` 196 are the compared A rows. 7 functions (13,022 B) are not compared:
 
 - B: the statistics pair `0x5afedf0`, `0x5aff7c0` (2,509 B each).
-- M: the rmp Bridge2 `any_inner` reader `0x30f5f90` (19,433 B), the Bridge2 `visit_seq` copy `0x2f84690` (4,053 B)
-  and the second JSON Bridge2 reader `0x40b5b20` (16,812 B).
 - E: `0x44d6400` (636 B), `0x44d69f0` (2,080 B), `0x44d7210` (1,616 B).
 - C: `0x368a570` (1,884 B, called by `0x44d7f10`) and `0x53758a0` (1,788 B, called by the statistics pair).
+
+Changes in this rerun besides those two: `0x29209a0` (687 B) joins A after its owner move from action-wire
+(RE-001 function owners, `bridge_moves.py`), the three `VoteEthDepositAction` expecting bodies leave A for action-wire,
+`0x3d3a240` (287 B) joins A, and `0x2867660` (199 B) left for vaults.
 
 The compared counts read `research/catalogue/byte-coverage.json` after a local `make catalogue` on the commit in
 [offline.log](offline.log); the committed catalogue is regenerated on main by the central job.
@@ -69,8 +70,8 @@ the seed a C row is called from, and moving a C start by 4 bytes, are both rejec
 [checks.py](checks.py) uses the registry and earlier packets:
 
 - Every caller of the three E rows is a registered action-dispatch window.
-- The 365 rows of [RE-011 bridge mapped inventory](../RE-011-node115-bridge-mapped-inventory/README.md): 232 are A
-  here; 61 are registered under bridge with a dependency tag; 37 are registered under other components; 13 (21,500 B)
+- The 365 rows of [RE-011 bridge mapped inventory](../RE-011-node115-bridge-mapped-inventory/README.md): 209 are A
+  here; 61 are registered under bridge with a dependency tag; 59 are registered under other components; 13 (21,500 B)
   are bridge leads in owners.tsv that no rule here admits; the others are proved or led elsewhere (for example the
   tracker inserts `0x368c5b0` and `0x368d380`, proved `l1-shared` by the Location `l1/src/raw_signature_tracker.rs:231`).
 - Every open function of issue #3917, and where it is now.
@@ -97,6 +98,12 @@ struct and field visitors of the bridge action payloads (`ValidatorSignWithdrawa
 and their copies, 492/478/233/210 B shapes at `0x288ddf0..0x288eb39`, `0x4465b00..0x4466882`, `0x535d140..0x535d402`,
 `0x58dc000..0x58dc2c2`). Action payload formats belong to #3912, so this inventory accepts the move: A drops from 341 to
 321 (all 20 were raw-equal), the count from 351 to 331.
+
+Rerun on main after `dd3abecebb`: three windows registered by other sessions join A, all relocation-qualified
+(not raw-equal) and owned by bridge: the second JSON Bridge2 reader `0x40b5b20` (16,812 B, M row before,
+RE-010-i3917-bridge2-json-reader), the `bridge_events::Event` JSON writer `0x51cbc40` (3,870 B, new row,
+RE-010-i3917-bridge-event-writer) and the `FinishedDeposit` MessagePack writer `0x5afdf40` (403 B, new row, f8b026d776;
+serde_derive code for a bridge type). Count 329 -> 331, compared 321 -> 324; no M rows remain.
 
 ## Limits
 

@@ -1,0 +1,56 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+46f3a0b453e2e1c3cfffc28d50585cb8a8a05bae8252c4e56529fe02e68291c3  trial155/harness/Cargo.lock
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10 pyelftools 0.33
+llvm-dis
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+opt
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+llc
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+First build
+future 80 rustc and no-op 679 early-cse and gvn 678
+future 120 rustc and no-op 673 early-cse and gvn 663
+future 152 rustc and no-op 522 early-cse and gvn 537
+future 192 rustc and no-op 522 early-cse and gvn 537
+future 232 rustc and no-op 522 early-cse and gvn 537
+future 648 rustc and no-op 522 early-cse and gvn 537
+0x15c96a0 152 bytes in future, 417 -> 436 of 537 direct, 434 literals
+0x15c98c0 192 bytes in future, 415 -> 436 of 537 direct, 434 literals
+0x15ca0b0 648 bytes in future, 398 -> 436 of 537 direct, 434 literals
+0x15ca2d0 120 bytes in future, 528 -> 570 of 663 direct, 568 literals
+0x15ca570 232 bytes in future, 408 -> 437 of 537 direct, 434 literals
+0x15cac30 120 bytes in future, 528 -> 570 of 663 direct, 568 literals
+0x15caed0 648 bytes in future, 398 -> 436 of 537 direct, 434 literals
+Rejected 3306 literal flips, 171 field omissions, 21 TLS instruction flips and 15 payload swaps
+0x15c94a0 remains 678 vs 511
+ec830716595e20d85a99a61926d2180b61e781e4e13cdbe2c926f58217bfe1bd bodies.bin
+7bbe94e3c25212fd3d16dab2543da857340f25e5c247bd16e3892472247a579a records.json
+Separate directory replay
+future 80 rustc and no-op 679 early-cse and gvn 678
+future 120 rustc and no-op 673 early-cse and gvn 663
+future 152 rustc and no-op 522 early-cse and gvn 537
+future 192 rustc and no-op 522 early-cse and gvn 537
+future 232 rustc and no-op 522 early-cse and gvn 537
+future 648 rustc and no-op 522 early-cse and gvn 537
+0x15c96a0 152 bytes in future, 417 -> 436 of 537 direct, 434 literals
+0x15c98c0 192 bytes in future, 415 -> 436 of 537 direct, 434 literals
+0x15ca0b0 648 bytes in future, 398 -> 436 of 537 direct, 434 literals
+0x15ca2d0 120 bytes in future, 528 -> 570 of 663 direct, 568 literals
+0x15ca570 232 bytes in future, 408 -> 437 of 537 direct, 434 literals
+0x15cac30 120 bytes in future, 528 -> 570 of 663 direct, 568 literals
+0x15caed0 648 bytes in future, 398 -> 436 of 537 direct, 434 literals
+Rejected 3306 literal flips, 171 field omissions, 21 TLS instruction flips and 15 payload swaps
+0x15c94a0 remains 678 vs 511
+ec830716595e20d85a99a61926d2180b61e781e4e13cdbe2c926f58217bfe1bd bodies.bin
+7bbe94e3c25212fd3d16dab2543da857340f25e5c247bd16e3892472247a579a records.json

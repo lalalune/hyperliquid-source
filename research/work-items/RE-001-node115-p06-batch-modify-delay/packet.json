@@ -1,0 +1,15 @@
+{
+ "id_prefix": "node115-p06-batch-modify-delay-",
+ "shard": "research/byte-windows/p06-batch-modify-delay.json",
+ "source_kind": "Rust 1.95.0 ThinLTO build of the BatchModifyAction delay check behind the RE-005 Error model",
+ "min_bytes": 10,
+ "symbol": "batch_modify_delay",
+ "any_registered_callee": true,
+ "label": "%(instance)s (%(start)s)",
+ "targets": {
+  "0x3bf0630": {
+   "instance": "BatchModifyAction::delay_secs inner check tail-called from 0x37b9bbc: scans the 56-byte modifies (kind 2 continues, 3 stops, side 0/1 flags, asset ids >= 100_000_000 with (id-1e8)%10<2 rejected), then Result<f64, Error> interpolated between config +0x20 and +0x28 by 1 - min(n/1e8, cap)/cap; errors are Error tags 0xb6/0xb7/0xb9/0xba, Ok niche tag 0x1a2",
+   "component": "action-wire"
+  }
+ }
+}

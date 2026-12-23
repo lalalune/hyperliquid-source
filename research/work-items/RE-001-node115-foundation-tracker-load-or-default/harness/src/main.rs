@@ -54,6 +54,25 @@ impl Serialize for IpOverrides {
     }
 }
 
+/// Round 7: the node visitor is "struct EvmRpcConfig" (0x480dfc) with the four field names at 0x480e73, in this
+/// order. 0x16e5710 builds the default 16, 0.15, 16, 5.0 in that order; the time limits are f64 (0x3fc3333333333333).
+#[derive(Deserialize, Serialize)]
+pub struct EvmRpcConfig {
+    pub max_concurrent_expensive_calls: usize,
+    pub expensive_call_time_limit: f64,
+    pub max_concurrent_get_logs_calls: usize,
+    pub get_logs_time_limit: f64,
+}
+
+/// The caller 0x175ceb0 (evm_rpc/src/expensive_call_limiter.rs:46:98) passes the path record with create = false
+/// and no capture.
+#[inline(never)]
+pub fn evm_rpc_config(file: TrackedPath) -> FileModTimeTracker<EvmRpcConfig> {
+    FileModTimeTracker::load_or_default(file, || EvmRpcConfig {
+        max_concurrent_expensive_calls: 16, expensive_call_time_limit: 0.15,
+        max_concurrent_get_logs_calls: 16, get_logs_time_limit: 5.0 })
+}
+
 /// The caller 0x5a71ee0 (heartbeat_tracker.rs:59:39) passes create = true and the default 0.15 / true.
 #[inline(never)]
 pub fn heartbeat_jailing(dir: &str) -> FileModTimeTracker<LatencyJail> {
@@ -88,6 +107,7 @@ fn main() {
     black_box(gossip_override as fn(String, &Chain) -> _);
     black_box(heartbeat_jailing as fn(&str) -> _);
     black_box(ip_overrides as fn(TrackedPath) -> _);
+    black_box(evm_rpc_config as fn(TrackedPath) -> _);
     black_box(base::u::ext_a::is as fn(&str) -> bool);
     black_box(base::u::ext_b::is as fn(&str) -> bool);
     black_box(FileModTimeTracker::<Multiplier>::reload_if_changed as fn(&mut _) -> _);
@@ -95,4 +115,5 @@ fn main() {
     black_box(FileModTimeTracker::<ValidatorConfig>::reload_if_changed as fn(&mut _) -> _);
     black_box(FileModTimeTracker::<GossipConfig>::reload_if_changed as fn(&mut _) -> _);
     black_box(FileModTimeTracker::<IpOverrides>::reload_if_changed as fn(&mut _) -> _);
+    black_box(FileModTimeTracker::<EvmRpcConfig>::reload_if_changed as fn(&mut _) -> _);
 }

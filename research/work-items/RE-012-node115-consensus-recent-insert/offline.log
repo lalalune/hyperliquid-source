@@ -1,0 +1,64 @@
+$ python3 -B research/work-items/RE-012-node115-consensus-recent-insert/verify.py   (repository root)
+hashes: functions 1 of 1 bytes 630
+hashes: relocations 9 {'differs': 3, 'equal': 6}
+hashes: control: one code byte changed -> functions lost 1
+hashes: control: call to an equal compiled callee repointed at a data object -> functions lost 1
+small: functions 1 of 1 bytes 627
+small: relocations 9 {'differs': 3, 'equal': 6}
+small: control: one code byte changed -> functions lost 1
+small: control: call to an equal compiled callee repointed at a data object -> functions lost 1
+addrs: functions 1 of 1 bytes 766
+addrs: relocations 9 {'differs': 3, 'equal': 6}
+addrs: control: one code byte changed -> functions lost 1
+addrs: control: call to an equal compiled callee repointed at a data object -> functions lost 1
+functions 3 of 3 bytes 2023
+ok
+
+$ python3 -B research/work-items/RE-012-node115-consensus-recent-insert/callers.py 2cacdb0 2cad590 2cad030
+0x2cacdb0 called from 0x2e20035, rcx = Location 0x6451c70 = node/src/consensus/mempool.rs:826:44
+0x2cad590 called from 0x2e1023a, rcx = Location 0x6451b40 = node/src/consensus/state.rs:682:39
+0x2cad030 called from 0x2e17a00, rcx = Location 0x6451bd0 = node/src/consensus/mempool.rs:517:47
+
+$ rustc +1.95.0 -V; cargo +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ sh build.sh B1; sh build.sh B2   (two fresh directories); extract.py per bin crate on each (O1, O2); sha256 (O1 = the committed files)
+c20ceb92bf5c3ff008162dc6792b38639aa50c5fc293fc2b9a0b9997b07555d2  O1/addrs/objects.bin
+465e12e3a4c6007b3aadaa49a71e11fb015fc685dd3963d438834cf46920bc44  O1/addrs/objects.json
+4d3892b01392f548ec1c02999ce17a4e424226df967bc55d41c3a52e463921d1  O1/hashes/objects.bin
+3d338f292417936fb1c050cbeb27dea63658f34677350942f6a2edc390f08a25  O1/hashes/objects.json
+32ddbdbbb997c32110a3fd7d4dcd1b6f83b2355b317d2c7b29abe48f664043b0  O1/small/objects.bin
+ab68d77b08eab486478e509125eafb5aec3f4b00f56c75cec5ec8bbdba9d6adf  O1/small/objects.json
+c20ceb92bf5c3ff008162dc6792b38639aa50c5fc293fc2b9a0b9997b07555d2  O2/addrs/objects.bin
+465e12e3a4c6007b3aadaa49a71e11fb015fc685dd3963d438834cf46920bc44  O2/addrs/objects.json
+4d3892b01392f548ec1c02999ce17a4e424226df967bc55d41c3a52e463921d1  O2/hashes/objects.bin
+3d338f292417936fb1c050cbeb27dea63658f34677350942f6a2edc390f08a25  O2/hashes/objects.json
+32ddbdbbb997c32110a3fd7d4dcd1b6f83b2355b317d2c7b29abe48f664043b0  O2/small/objects.bin
+ab68d77b08eab486478e509125eafb5aec3f4b00f56c75cec5ec8bbdba9d6adf  O2/small/objects.json
+
+$ python3 -B research/work-items/RE-012-node115-consensus-recent-insert/controls.py C   (fresh directory)
+objects 49 nodes 541 code 207 bytes 74320
+control put-helper: hashes Recent::insert size [630], target 630 B at 0x2cacdb0, lands: True
+objects 49 nodes 538 code 204 bytes 73111
+control put-helper: small Recent::insert size [627], target 627 B at 0x2cad590, lands: True
+objects 49 nodes 0 code 0 bytes 0
+control put-helper: addrs Recent::insert size [782], target 766 B at 0x2cad030, lands: False
+objects 49 nodes 541 code 207 bytes 74320
+control remove-without-block: hashes Recent::insert size [630], target 630 B at 0x2cacdb0, lands: True
+objects 49 nodes 538 code 204 bytes 73111
+control remove-without-block: small Recent::insert size [627], target 627 B at 0x2cad590, lands: True
+objects 49 nodes 0 code 0 bytes 0
+control remove-without-block: addrs Recent::insert size [740], target 766 B at 0x2cad030, lands: False
+objects 49 nodes 0 code 0 bytes 0
+control inline-hint-on-insert_entry: hashes Recent::insert size [614], target 630 B at 0x2cacdb0, lands: False
+objects 49 nodes 0 code 0 bytes 0
+control inline-hint-on-insert_entry: small Recent::insert size [611], target 627 B at 0x2cad590, lands: False
+objects 49 nodes 0 code 0 bytes 0
+control inline-hint-on-insert_entry: addrs Recent::insert size [750], target 766 B at 0x2cad030, lands: False
+objects 47 nodes 0 code 0 bytes 0
+control no-upstream-push: hashes Recent::insert size [630], target 630 B at 0x2cacdb0, lands: False
+objects 47 nodes 0 code 0 bytes 0
+control no-upstream-push: small Recent::insert size [611], target 627 B at 0x2cad590, lands: False
+objects 47 nodes 0 code 0 bytes 0
+control no-upstream-push: addrs Recent::insert size [766], target 766 B at 0x2cad030, lands: False

@@ -1,0 +1,84 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10 Capstone 5.0.7 pyelftools 0.33
+GNU assembler (GNU Binutils) 2.47
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+Independent check A
+trie_builder_141fdb0 308 -> 340 / 340 fields 9
+trie_leaf_14253c0 459 -> 508 / 508 fields 13
+trie_clone_1425750 26 -> 30 / 30 fields 1
+trie_debug_1425780 307 -> 322 / 322 fields 4
+trie_ref_1435800 305 -> 319 / 319 fields 4
+trie_double_1435940 308 -> 322 / 322 fields 4
+trie_builder_1441a60 311 -> 340 / 340 fields 9
+trie_leaf_1447070 460 -> 508 / 508 fields 13
+trie_clone_1447400 26 -> 30 / 30 fields 1
+trie_debug_1447430 308 -> 322 / 322 fields 4
+trie_ref_144d140 305 -> 319 / 319 fields 4
+trie_double_144d280 308 -> 322 / 322 fields 4
+trie_ref_14550d0 305 -> 319 / 319 fields 4
+trie_double_1455210 308 -> 322 / 322 fields 4
+trie_leaf_4313ef0 458 -> 508 / 508 fields 13
+trie_debug_43c5a00 306 -> 322 / 322 fields 4
+trie_builder_5bc6ba0 311 -> 340 / 340 fields 9
+trie_leaf_5bcc1b0 465 -> 508 / 508 fields 13
+trie_clone_5bcc540 27 -> 30 / 30 fields 1
+trie_debug_5bcc570 309 -> 322 / 322 fields 4
+trie_ref_5bd6b90 304 -> 319 / 319 fields 4
+trie_double_5bd6cd0 307 -> 322 / 322 fields 4
+Original 6531 linked 6994 / 6994 no exclusions
+RELA types [(2, 81), (4, 25), (9, 24)] same candidates under 00 and ff
+Rejected 6994 byte flips, 44 shifted starts, 130 shifted fields, 24 rotated literals
+ea277abc389fddd675bfaf68b4bfe3530841969279233dc57fe5aa96334b9e9d input.bin
+22aa98ad4b6d528fa11354fd04330bd1f7c24ac784abce2fc7e593e39cee9c48 linked.bin
+a4ec91a69b274bda53344628b2cca2d3cdfbbfa6a71501c19462b325f141986f links.json
+4c6d67799c0bff120a7a4c044c4eace33abf9d5aa1be44704db8824014e911ac  link/normal
+00b74b59b699e9c4ede88d599dbfdd1e08c3571981cc292afd0640c14599a629  link/shift
+4cedd110bd097f6548481fb4987f0ca26d22d5ceb41e4be5de61f001abb8f11f  rotated/normal
+206a731405dcafce91eafdd81579d4d5b06a737af551bff89c11fd619d5557ed  raw-symbols.json
+.llvm.7216379026827494327
+Independent check B
+trie_builder_141fdb0 308 -> 340 / 340 fields 9
+trie_leaf_14253c0 459 -> 508 / 508 fields 13
+trie_clone_1425750 26 -> 30 / 30 fields 1
+trie_debug_1425780 307 -> 322 / 322 fields 4
+trie_ref_1435800 305 -> 319 / 319 fields 4
+trie_double_1435940 308 -> 322 / 322 fields 4
+trie_builder_1441a60 311 -> 340 / 340 fields 9
+trie_leaf_1447070 460 -> 508 / 508 fields 13
+trie_clone_1447400 26 -> 30 / 30 fields 1
+trie_debug_1447430 308 -> 322 / 322 fields 4
+trie_ref_144d140 305 -> 319 / 319 fields 4
+trie_double_144d280 308 -> 322 / 322 fields 4
+trie_ref_14550d0 305 -> 319 / 319 fields 4
+trie_double_1455210 308 -> 322 / 322 fields 4
+trie_leaf_4313ef0 458 -> 508 / 508 fields 13
+trie_debug_43c5a00 306 -> 322 / 322 fields 4
+trie_builder_5bc6ba0 311 -> 340 / 340 fields 9
+trie_leaf_5bcc1b0 465 -> 508 / 508 fields 13
+trie_clone_5bcc540 27 -> 30 / 30 fields 1
+trie_debug_5bcc570 309 -> 322 / 322 fields 4
+trie_ref_5bd6b90 304 -> 319 / 319 fields 4
+trie_double_5bd6cd0 307 -> 322 / 322 fields 4
+Original 6531 linked 6994 / 6994 no exclusions
+RELA types [(2, 81), (4, 25), (9, 24)] same candidates under 00 and ff
+Rejected 6994 byte flips, 44 shifted starts, 130 shifted fields, 24 rotated literals
+ea277abc389fddd675bfaf68b4bfe3530841969279233dc57fe5aa96334b9e9d input.bin
+22aa98ad4b6d528fa11354fd04330bd1f7c24ac784abce2fc7e593e39cee9c48 linked.bin
+a4ec91a69b274bda53344628b2cca2d3cdfbbfa6a71501c19462b325f141986f links.json
+4c6d67799c0bff120a7a4c044c4eace33abf9d5aa1be44704db8824014e911ac  link/normal
+00b74b59b699e9c4ede88d599dbfdd1e08c3571981cc292afd0640c14599a629  link/shift
+4cedd110bd097f6548481fb4987f0ca26d22d5ceb41e4be5de61f001abb8f11f  rotated/normal
+f869e869b47f87158c620d4748e21686450eadc8934f66ada33e3795229dddc7  raw-symbols.json
+.llvm.369586912260225088
+Isolated byte_progress.load_coverage and census_evidence._placement_sources for these rows and all three link packets
+format {'bytes': 6994, 'raw_equal_bytes': 6994, 'relocation_bytes': 0, 'non_relocation_bytes': 6994, 'equal_non_relocation_bytes': 6994, 'windows': 22, 'raw_equal_windows': 22, 'relocation_qualified_windows': 22}
+Archive chains [2, 4, 2, 2, 2, 2, 3, 4, 2, 2, 2, 2, 2, 2, 4, 2, 3, 4, 2, 2, 2, 2]
+all {'bytes': 20160, 'raw_equal_bytes': 20160, 'relocation_bytes': 0, 'non_relocation_bytes': 20160, 'equal_non_relocation_bytes': 20160, 'windows': 50, 'raw_equal_windows': 50, 'relocation_qualified_windows': 50}
+Archive chains [2, 4, 2, 2, 2, 2, 3, 4, 2, 2, 2, 2, 2, 2, 4, 2, 3, 4, 2, 2, 2, 2, 2, 3, 2, 2, 2, 3, 2, 3, 2, 2, 2, 2, 3, 2, 2, 2, 3, 3, 2, 2, 2, 3, 2, 3, 2, 2, 2, 2]

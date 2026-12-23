@@ -1,0 +1,69 @@
+   Compiling node115-frame-stream v0.1.0 (src/node115-frame-stream)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.24s
+     Running unittests src/lib.rs (src/node115-frame-stream/target/debug/deps/node115_frame_stream-a0020147ca8435dd)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/accounting.rs (src/node115-frame-stream/target/debug/deps/accounting-521967cc8638e15d)
+
+running 2 tests
+test every_split_counts_actual_output_once_and_only_after_success ... ok
+test empty_success_is_an_operation_but_plain_and_failed_reads_are_not ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/compressed_order.rs (src/node115-frame-stream/target/debug/deps/compressed_order-a93f68a32f2de325)
+
+running 1 test
+test short_tail_reports_before_transform_even_on_error ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/deadline.rs (src/node115-frame-stream/target/debug/deps/deadline-09498d5d279318e2)
+
+running 3 tests
+test same_body_deadline_after_progress ... ok
+test optional_header_and_ready_precedence ... ok
+test fresh_timer_for_single_byte_tail ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/progress.rs (src/node115-frame-stream/target/debug/deps/progress-fd4c4b63fbda0780)
+
+running 1 test
+test both_native_readers_report_after_completed_body_reads ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
+
+     Running tests/requests.rs (src/node115-frame-stream/target/debug/deps/requests-9ed9e4b97bf5f721)
+
+running 2 tests
+test failure_keeps_only_started_requests ... ok
+test exact_read_survives_fragmentation ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/stream.rs (src/node115-frame-stream/target/debug/deps/stream-9d72e04fb926c2d9)
+
+running 11 tests
+test all_two_fragment_splits_and_empty_mid_body ... ok
+test compressed_capacity_limit_is_inclusive ... ok
+test compressed_frame_joins_the_actual_decoder ... ok
+test coalesced_frames_leave_the_next_frame_unconsumed ... ok
+test compressed_output_can_be_shorter_than_capacity ... ok
+test explicit_eof_fails_partial_header_and_body_without_reuse ... ok
+test empty_frame_respects_the_transform_flag ... ok
+test fragmented_header_and_payload_at_exact_limit ... ok
+test failed_decode_leaves_next_frame_unconsumed ... ok
+test over_limit_and_decoder_errors_are_terminal ... ok
+test body_crosses_native_chunk_boundary ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+   Doc-tests node115_frame_stream
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

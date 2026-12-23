@@ -1,0 +1,118 @@
+{
+ "schema_version": 1,
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "windows": [
+  {
+   "id": "node115-dex-book-ctor-38cca40",
+   "component": "dex-registry",
+   "target": "node115",
+   "label": "unmatched same-extent candidate: PerpDex push_book entry constructor, FxIndexMap index and RandomState map, two argument registers and one store pair differ (0x38cca40)",
+   "start": 59558464,
+   "end": 59558941,
+   "target_body_sha256": "2f82c0d99b0832ab35984b74939c077c415f0155246d76e062e92f7006adc794",
+   "source": {
+    "path": "research/work-items/RE-007-node115-dex-book-ctor-same-extent/body.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 477,
+    "body_sha256": "39829a9292111ded0d842e0f5e2944d6e082cfeecdb32a26197436dac6444277"
+   },
+   "boundary_basis": "Complete #115 FDE and Rust STT_FUNC of equal length (477 B)",
+   "source_kind": "Rust 1.95.0 cargo release, codegen-units 16, ThinLTO, overflow-checks, indexmap 2.7.1, hashbrown 0.15.2, rustc-hash 2.1.0; constructor projection with stand-in element types",
+   "evidence": "research/work-items/RE-007-node115-dex-book-ctor-same-extent/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-dex-book-ctor-same-extent/windows.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ],
+ "records": [
+  {
+   "start": 59558464,
+   "end": 59558941,
+   "source_offset": 0,
+   "source_body_sha256": "39829a9292111ded0d842e0f5e2944d6e082cfeecdb32a26197436dac6444277",
+   "target_body_sha256": "2f82c0d99b0832ab35984b74939c077c415f0155246d76e062e92f7006adc794",
+   "relocations": [
+    {
+     "offset": 98,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anon.<harness>.1 (empty hashbrown group, 32 B)"
+    },
+    {
+     "offset": 110,
+     "type": 2,
+     "width": 4,
+     "addend": 12,
+     "symbol": "anon.<harness>.1 (empty hashbrown group, 32 B)"
+    },
+    {
+     "offset": 122,
+     "type": 22,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNCNKNvNvMNtNtCsjrHSEGnQ3l9_3std4hash6randomNtBa_11RandomState3new4KEYS0s_023___RUST_STD_INTERNAL_VAL",
+     "relaxation": "gottpoff-ie-le"
+    },
+    {
+     "offset": 272,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anon.<harness>.1 (empty hashbrown group, 32 B)"
+    },
+    {
+     "offset": 283,
+     "type": 2,
+     "width": 4,
+     "addend": 12,
+     "symbol": "anon.<harness>.1 (empty hashbrown group, 32 B)"
+    },
+    {
+     "offset": 433,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN3std3sys12thread_local6native4lazy20Storage$LT$T$C$D$GT$16get_or_init_slow"
+    },
+    {
+     "offset": 451,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr31drop_in_place$LT$bkc..Index$GT$"
+    },
+    {
+     "offset": 459,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr97drop_in_place$LT$$u5b$alloc..collections..vec_deque..VecDeque$LT$bkc..Row$GT$$u3b$$u20$2$u5d$$GT$"
+    },
+    {
+     "offset": 467,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 473,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  }
+ ]
+}

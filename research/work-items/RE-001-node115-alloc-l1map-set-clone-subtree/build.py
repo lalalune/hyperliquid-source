@@ -31,17 +31,68 @@ PROBES = [
                "V zero-sized [layout-equivalent stand-in K = P2 {L1Map<u64, u64>, L1Map<u64, [u64; 3]>}, V = (); the four #115 copies "
                "are byte-identical outside relocations and call different K clone / K drop copies, so K is not identified]",
          anchor_note="copies 0x521f930, 0x52273c0, 0x522d510, 0x5236aa0; callers are sysroot generics (owners.tsv.gz lead sysroot:alloc)"),
-    dict(key="clone_subtree_v40", tokens=("13clone_subtree", "3V40NtNt"), anchor=0x521E020,
+    dict(key="clone_subtree_v40", tokens=("13clone_subtreeyNtCs", "3V40NtNt"), anchor=0x521E020,
          label="alloc (rustc 1.95.0) BTreeMap<u64, V>::clone::clone_subtree, V = 40 bytes {flag byte, L1Map<K, ()>} with K as in the "
                "P2 key-only map [layout-equivalent stand-in V = V40 {b: bool, a: L1Map<P2, ()>}; the inner VecDeque clone, BTreeMap "
                "clone_subtree and drops are calls]",
          anchor_note="copies 0x521e020 (inner clone_subtree 0x522d510) and 0x521e620 (inner 0x521f930)"),
-    dict(key="clone_subtree_v72", tokens=("13clone_subtree", "3V72NtNt"), anchor=0x5230E20,
+    dict(key="clone_subtree_v72", tokens=("13clone_subtreeyNtCs", "3V72NtNt"), anchor=0x5230E20,
          label="alloc (rustc 1.95.0) BTreeMap<u64, V>::clone::clone_subtree, V = 72 bytes {two-variant Result-like enum with a 32-byte "
                "payload in variant 0 (std Result clone shape), L1Map<K2, V2> with 96-byte entries} [layout-equivalent stand-in V = V72 "
                "{o: Result<[u8; 32], ()>, a: L1Map<P2, [u64; 4]>}; the inner VecDeque clone, BTreeMap clone_subtree and drops are calls]",
          anchor_note="copies 0x5210640 and 0x5230e20; both call the inner clone_subtree 0x522afe0 (registered), their VecDeque clones differ "
                      "(0x5856880, 0x584e2e0)"),
+    dict(key="clone_subtree_vb", tokens=("13clone_subtree", "2VBNtNt"), anchor=0x5227DB0,
+         label="alloc (rustc 1.95.0) BTreeMap<[u8; 20], V>::clone::clone_subtree, V = 40 bytes {L1Map<[u8; 20], [u64; 3]> at +0, u64 at "
+               "+0x20, the u64 declared first} [layout-equivalent stand-in V = VB {n: u64, m: L1Map<[u8; 20], [u64; 3]>}; the inner VecDeque "
+               "clone, BTreeMap clone_subtree and drops are calls]",
+         anchor_note="inner clone_subtree 0x523b5b0 and VecDeque clone 0x58328b0 (both registered); declaring the map first gives 1690 B"),
+    dict(key="clone_subtree_a20_v40", tokens=("13clone_subtreeAhj14_", "3V40NtNt"), anchor=0x5213F40,
+         label="alloc (rustc 1.95.0) BTreeMap<[u8; 20], V>::clone::clone_subtree, V = 40 bytes {flag byte, L1Map<K, ()>} with K as in the "
+               "P2 key-only map [layout-equivalent stand-in K = [u8; 20], V = V40 {b: bool, a: L1Map<P2, ()>}; the inner VecDeque clone, "
+               "BTreeMap clone_subtree and drops are calls]",
+         anchor_note="inner clone_subtree 0x52273c0 (registered, this packet) and VecDeque clone 0x584eee0 (registered)"),
+    dict(key="clone_subtree_a32_v72", tokens=("13clone_subtreeAhj20_", "3V72NtNt"), anchor=0x521BDC0,
+         label="alloc (rustc 1.95.0) BTreeMap<[u8; 32], V>::clone::clone_subtree, V = 72 bytes {L1Map<K2, V2> with 96-byte entries at +0, "
+               "two-variant Result-like enum with a 32-byte payload at +0x20} [layout-equivalent stand-in K = [u8; 32], V = V72 "
+               "{o: Result<[u8; 32], ()>, a: L1Map<P2, [u64; 4]>}; inner clones and drops are calls]",
+         anchor_note="inner clone_subtree 0x521a4f0 and VecDeque clone 0x58396d0 (both registered)"),
+    dict(key="clone_subtree_a32_w8", tokens=("13clone_subtreeAhj20_", "2W8NtNt"), anchor=0x5220460,
+         label="alloc (rustc 1.95.0) BTreeMap<[u8; 32], V>::clone::clone_subtree, V = 72 bytes {Result-like enum, tag byte at +0 and "
+               "8-aligned 32-byte payload at +8, L1Map<K2, V2> with 96-byte entries at +0x28} [layout-equivalent stand-in K = [u8; 32], "
+               "V = W8 {o: Result<[u64; 4], ()>, a: L1Map<[u64; 4], P2>}; inner clones and drops are calls]",
+         anchor_note="inner clone_subtree 0x5226870 and VecDeque clone 0x5849e20 (both registered)"),
+    dict(key="clone_subtree_a64_w8b", tokens=("13clone_subtreeAhj40_", "3W8bNtNt"), anchor=0x5223AE0,
+         label="alloc (rustc 1.95.0) BTreeMap<[u8; 64], V>::clone::clone_subtree, V = 72 bytes {Result-like enum, tag byte at +0 and "
+               "8-aligned 32-byte payload at +8, L1Map<K2, V2> with 96-byte entries at +0x28} [layout-equivalent stand-in K = [u8; 64], "
+               "V = W8b {o: Result<[u64; 4], ()>, a: L1Map<[u32; 8], P2>}; inner clones and drops are calls]",
+         anchor_note="inner clone_subtree 0x5225e10 and VecDeque clone 0x5848700 (both registered)"),
+    dict(key="clone_subtree_epoch", tokens=("13clone_subtree", "2BENtB", "2ESNtNt"), anchor=0x52346E0,
+         label="alloc (rustc 1.95.0) BTreeMap<BridgeEpoch, EpochState>::clone::clone_subtree layout: u64 keys, 48-byte values {L1Map<[u8; 32], "
+               "V2> at +0, 12-byte time (i32, u32, u32) at +0x20} [layout-equivalent stand-in K = BE(u64), V = ES {v: L1Map<[u8; 32], VS>, "
+               "t: Tm {d: i32, s: u32, f: u32}} after the EpochState of RE-001-node115-p06-epochstate-collect; inner clones and drops are calls]",
+         anchor_note="drop callees carry the registered alt_state_decode EpochState / BTreeMap<BridgeEpoch, EpochState> labels (0x51c1a00, "
+                     "0x51b2b80); inner clone_subtree 0x523c910 and VecDeque clone 0x5842a30 (both registered)"),
+    dict(key="clone_subtree_a20_r1", tokens=("13clone_subtreeAhj14_", "2R1NtNt"), anchor=0x5228440,
+         label="alloc (rustc 1.95.0) BTreeMap<[u8; 20], V>::clone::clone_subtree, V = 32 bytes {BTreeSet<[u8; 20]> at +0, u64 at +0x18} "
+               "[layout-equivalent stand-in V = R1 {s: BTreeSet<[u8; 20]>, n: u64}; the inner set clone_subtree and drops are calls]",
+         anchor_note="inner key-only clone_subtree 0x521b4d0 (registered); a (BTreeSet, u64) tuple gives 1,349 B"),
+    dict(key="clone_subtree_a32_pw", tokens=("13clone_subtreeAhj20_", "2PWNtNt"), anchor=0x5235990,
+         label="alloc (rustc 1.95.0) BTreeMap<[u8; 32], V>::clone::clone_subtree, V = 128 bytes cloned and dropped out of line, whose drop "
+               "frees two byte buffers (+0, +0x18) and a ring-or-tree map of 40-byte rows (+0x30) [layout-equivalent stand-in V = PW {a: Vec<u8>, "
+               "b: Vec<u8>, c: L1Map<u64, [u64; 4]>, d: [u64; 6]} with a never-inlined Clone and compiler drop glue]",
+         anchor_note="V clone 0x51f9480 (not registered), V drops 0x51c41a0 / 0x4c32ee0, BTreeMap drop 0x51b3990 (registered label: alt_state_decode "
+                     "BTreeMap<User, Proposal>)"),
+    dict(key="clone_subtree_a20_vt", tokens=("13clone_subtreeAhj14_", "2VTNtNt"), anchor=0x5232E10,
+         label="alloc (rustc 1.95.0) BTreeMap<[u8; 20], V>::clone::clone_subtree, V = 184 bytes cloned and dropped out of line, whose drop "
+               "frees an enum with a set variant (+0), two byte buffers and a ring-or-tree map of 72-byte rows (+0x50) [layout-equivalent stand-in "
+               "V = VT {rel: Rel, name: String, desc: String, us: L1Map<[u8; 20], [u64; 6]>, tail: [u64; 9]} with a never-inlined Clone]",
+         anchor_note="V clone 0x51d10d0 (not registered); its drops 0x4c30c00 / 0x51c1320 carry registered alt_state_decode trackers::Vault labels"),
+    dict(key="clone_subtree_k12_vecw4", tokens=("13clone_subtree", "3K12", "2W4E"), anchor=0x5220C10,
+         label="alloc (rustc 1.95.0) BTreeMap<K, Vec<E>>::clone::clone_subtree, K = 12 bytes align 4 copied, E = 32 bytes align 8 cloned "
+               "element by element (Clone, not Copy) [layout-equivalent stand-in K = K12([u32; 3]) Copy, E = W4([u64; 4]) derived Clone; "
+               "the leaf stores the 24-byte values at +8 and the keys at +0x110 because rustc orders the LeafNode arrays by alignment]",
+         anchor_note="unwind drop 0x5248880 (registered BTreeMap drop); key and value types not identified"),
 ]
 
 

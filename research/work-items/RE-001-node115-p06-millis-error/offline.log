@@ -1,0 +1,37 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-001-node115-p06-millis-error/build.sh $TMPDIR/pm
+    Finished `release` profile [optimized] target(s) in 26.26s
+194
+$ python3 -B research/work-items/RE-001-node115-p06-millis-error/tools/packet.py research/work-items/RE-001-node115-p06-millis-error --rebuild --objects $TMPDIR/pm/objects
+rebuild: all 1 distinct compiled bodies reproduced
+$ python3 -B research/work-items/RE-001-node115-p06-millis-error/tools/packet.py research/work-items/RE-001-node115-p06-millis-error --check
+    1 functions    239 bytes  unix milliseconds to NaiveDateTime for the ApproveAgent valid_until parser: Ok(base::time::from_unix_millis(ms)?) into Result<NaiveDateTime, Error>, the anyhow error of invalid_millis becoming Error variant 137 (tag 0x89); Ok is the niche tag 0x1a2
+check: 1 functions, 239 bytes, 231 raw-equal, 0 differences outside 2 relocation fields
+operands: {'equal': 2} ; controls: 13 one-bit changes and 1 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields
+
+Negative control: the same packet with the body replaced by node115_base::time::from_unix_millis(ms).map_err(Error::E137)
+$ grep -n map_err src/lib.rs
+26:// The ? form. map_err(Error::E137) gives 243 bytes with the 12-byte Ok copy split 8+4 (README).
+29:    node115_base::time::from_unix_millis(ms).map_err(Error::E137)
+$ bash build.sh $TMPDIR/neg/out
+194
+$ nm -S objects | grep millis_time  (size in hex; #115 0x3d4f490 is 239 = 0xef bytes)
+0000000000000000 00000000000000f3 t _ZN24node115_p06_millis_error11millis_time17h3f6e8107e6f87f55E
+
+Call sites (static read of artifacts/node/115/hl-node):
+$ python3 research/work-items/RE-001-node115-p06-millis-error/tools/xrefs.py
+R_X86_64_RELATIVE slots with addend 0x3d4f490: ['0x64e96c0']
+call [rip+disp32] sites through those slots: ['0x44b748f']
+direct call/jmp rel32 sites to 0x3d4f490: []
+
+$ objdump -d -M intel --no-show-raw-insn --disassemble=<negative millis_time> | grep -E "rbx\+0x(4|8|c)\]|rbx\],"
+  af:	mov    DWORD PTR [rbx+0xc],eax
+  b7:	mov    QWORD PTR [rbx+0x4],rax
+  bf:	mov    WORD PTR [rbx],ax
+  e9:	mov    QWORD PTR [rbx+0x8],rax
+$ python3 (capstone over artifacts/node/115/hl-node 0x3d4f544..0x3d4f57d, stores through rbx)
+0x3d4f544 mov dword ptr [rbx + 4], ecx
+0x3d4f54b mov qword ptr [rbx + 8], rax
+0x3d4f54f mov word ptr [rbx], cx

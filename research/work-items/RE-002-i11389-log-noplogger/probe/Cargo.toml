@@ -1,0 +1,11 @@
+[package]
+name = "probe"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+log = "=0.4.28"
+[profile.release]
+lto = "thin"
+codegen-units = 16
+overflow-checks = true
+[workspace]

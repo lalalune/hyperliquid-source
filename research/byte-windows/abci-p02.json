@@ -29,6 +29,33 @@
       }
     },
     {
+      "id": "node115-i3923-indexmap-u64-insert-2a8d340",
+      "label": "indexmap 2.7.1 IndexMap<u64, 8-byte value, FxBuildHasher>::insert: rustc-hash 2.1.0 hash inline, IndexMapCore::insert_full call, returns the Option of the old value (0x2a8d340)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 44618560,
+      "end": 44618614,
+      "target_body_sha256": "6f38b0564af3c92bdf0784399bdaf0878f3b6fb2b48d1e5d6cd5a2f76a0b641f",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-indexmap-u64-insert-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "6970260793a55b08168bbdb792177eb0292b542ec65b6aee658bd03817ee4ad1"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+      "evidence": "research/work-items/RE-009-i3923-indexmap-u64-insert-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-indexmap-u64-insert-115/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
       "id": "abci-p02-json-writer-2bb39d0",
       "label": "serde_json pretty JSON record writer, keys o, t (0x2bb39d0)",
       "component": "exchange",
@@ -189,6 +216,32 @@
         ]
       },
       "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-i3923-hyperliquidity-ensure-orders-2d1d600",
+      "label": "Hyperliquidity::ensure_orders gate: spot user state of the all-0xff user via IndexMap get 0x4716cc0 with a LazyLock default, its token-0 balance lookup, direct work when forced, else BucketGuard decide on unix millis named hyperliquidity_ensure_orders with 0.03 and 0.05 and the timed run; callees are stand-ins (0x2d1d600)",
+      "component": "abci",
+      "target": "node115",
+      "start": 47306240,
+      "end": 47306870,
+      "target_body_sha256": "2edb63a7fc2a0cfafeecef48d8942031722ccf1799b211d5e4521abe532a1baa",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-hyperliquidity-ensure-orders-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "0a95bcad4d5b153ccc4d13b833e6010015a0819fa722ffe596e26a1e5c33436b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+      "evidence": "research/work-items/RE-009-i3923-hyperliquidity-ensure-orders-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-hyperliquidity-ensure-orders-115/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     },
     {
       "id": "abci-p02-json-writer-2d20c50",
@@ -938,6 +991,32 @@
           "models",
           4,
           "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3923-abci-state-box-upgrade-3c13610",
+      "label": "abci boxed state upgrade: Box::new(convert(&old, x, y)) from a boxed 0x27a8-byte value to a boxed 0x42c8-byte value, then frees the old box; convert 0x3c2e860 called through the GOT (layout stand-ins) (0x3c13610)",
+      "component": "abci",
+      "target": "node115",
+      "start": 62993936,
+      "end": 62994157,
+      "target_body_sha256": "fac1211531d54f213ee4e57a98e4c2c2f42f642489732c5de9cad4c10d92e6da",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-state-box-upgrade-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "bd9c6cd4c333563104800e5d73c7a39917420c7267e9c649372ee7eaa9103186"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body (layout stand-ins)",
+      "evidence": "research/work-items/RE-009-i3923-abci-state-box-upgrade-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-abci-state-box-upgrade-115/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
         ]
       }
     },
@@ -2715,6 +2794,58 @@
         "pointer": [
           "records",
           1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3923-hyperliquidity-ensure-orders-5185200",
+      "label": "Hyperliquidity::ensure_orders gate: spot user state of the all-0xff user via IndexMap get 0x4716cc0 with a LazyLock default, its token-0 balance lookup, direct work when forced, else BucketGuard decide on unix millis named hyperliquidity_ensure_orders with 0.03 and 0.05 and the timed run; callees are stand-ins (0x5185200)",
+      "component": "abci",
+      "target": "node115",
+      "start": 85479936,
+      "end": 85480566,
+      "target_body_sha256": "6c03bc32f2c8a4c28b89e6d9d8e3f34b1b69522ac5316a7f484dd01cb69bac75",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-hyperliquidity-ensure-orders-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "0a95bcad4d5b153ccc4d13b833e6010015a0819fa722ffe596e26a1e5c33436b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+      "evidence": "research/work-items/RE-009-i3923-hyperliquidity-ensure-orders-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-hyperliquidity-ensure-orders-115/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3923-hyperliquidity-ensure-orders-5185480",
+      "label": "Hyperliquidity::ensure_orders gate: spot user state of the all-0xff user via IndexMap get 0x4716cc0 with a LazyLock default, its token-0 balance lookup, direct work when forced, else BucketGuard decide on unix millis named hyperliquidity_ensure_orders with 0.03 and 0.05 and the timed run; callees are stand-ins (0x5185480)",
+      "component": "abci",
+      "target": "node115",
+      "start": 85480576,
+      "end": 85481206,
+      "target_body_sha256": "f7d9f22a1d2b9005ee2a6d5f3498eb8660dc8a711601b5a95267ef7d7c741713",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-hyperliquidity-ensure-orders-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "0a95bcad4d5b153ccc4d13b833e6010015a0819fa722ffe596e26a1e5c33436b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+      "evidence": "research/work-items/RE-009-i3923-hyperliquidity-ensure-orders-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-hyperliquidity-ensure-orders-115/records.json",
+        "pointer": [
+          "records",
+          2,
           "relocations"
         ]
       }

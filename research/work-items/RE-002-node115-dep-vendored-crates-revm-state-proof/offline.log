@@ -1,0 +1,26 @@
+RE-002 #3929 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+path=0x44abe5 vendor=0x44ac02 version_in_path=null /home/ubuntu/hl/code_Mainnet/z_vendor/revm-state/src/lib.rs
+prior 0x295f490 raw=495/499 mask=4 outside=0
+  GOT 0x64dfa78 -> 0x64ffe90
+prior 0x43156c0 raw=495/499 mask=4 outside=0
+  GOT 0x64dfa78 -> 0x64ffe90
+prior 0x5c3c370 raw=706/768 mask=80 outside=0
+GOT 0x64df6b8 -> 0x1680e80 -> GOT 0x64e1f30 -> 0x5c826c0
+nonmax-0.5.5 610a5acd306ec67f907abe5567859a3c693fb9886eb1f012ab8f2a47bef3db51
+revm-state-41.0.0 73ef2fffc28acc41e8ef7525f2b1d16288a10f80579a1b33e7e62abc9892314a
+advance.o text 8b07ffc874038907c350488d3d00000000488d1500000000be2f000000ff1500000000
+probe _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt probe.rs:60:21
+0x2970360+1004 0x29705cf [r13 + 0x120] je@0x29705d8 -> 0x29706f1 msg=0x6016f1 loc=0x6440eb0 call=0x2970704 488d3df90fc9fd488d15b107ad03be2f000000ff15aeefb603
+  object raw differences [3, 4, 5, 6, 10, 11, 12, 13, 21, 22, 23, 24] after binding 0/25
+0x2973130+772 0x2973371 [rbx + 0x120] je@0x2973379 -> 0x29733ee msg=0x6016f1 loc=0x6440eb0 call=0x2973401 488d3dfce2c8fd488d15b4daac03be2f000000ff15b1c2b603
+  object raw differences [3, 4, 5, 6, 10, 11, 12, 13, 21, 22, 23, 24] after binding 0/25
+0x4322450+1036 0x43226cf [r13 + 0x120] je@0x43226d8 -> 0x43227f1 msg=0x7ca508 loc=0x6485870 call=0x4322804 488d3d107d4afc488d1571301602be2f000000ff15aece1b02
+  object raw differences [3, 4, 5, 6, 10, 11, 12, 13, 21, 22, 23, 24] after binding 0/25
+0x4324d60+772 0x4324fa1 [rbx + 0x120] je@0x4324fa9 -> 0x432501e msg=0x7ca508 loc=0x6485870 call=0x4325031 488d3de3544afc488d1544081602be2f000000ff1581a61b02
+  object raw differences [3, 4, 5, 6, 10, 11, 12, 13, 21, 22, 23, 24] after binding 0/25
+0x54647c0+18099 0x546826f [rbx + 0x390] je@0x5468277 -> 0x5468681 msg=0x928cea loc=0x64a88e0 call=0x5468694 488d3d62064cfb488d1551020401be2f000000ff151e700701
+  object raw differences [3, 4, 5, 6, 10, 11, 12, 13, 21, 22, 23, 24] after binding 0/25
+0x547e630+5034 0x547ee53 [rsp + 0xa00] je@0x547ee5c -> 0x547f783 msg=0x928cea loc=0x64a88e0 call=0x547f796 488d3d60954afb488d154f910201be2f000000ff151cff0501
+  object raw differences [3, 4, 5, 6, 10, 11, 12, 13, 21, 22, 23, 24] after binding 0/25
+rejected zero edge
+rejected panic target

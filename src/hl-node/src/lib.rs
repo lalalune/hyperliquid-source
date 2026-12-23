@@ -31,6 +31,7 @@ pub mod leverage;
 pub mod loopback_sync;
 pub mod multi_sig_users;
 mod modify;
+pub mod nv_state;
 #[cfg(unix)]
 pub mod offline;
 pub mod open_orders;
@@ -41,6 +42,7 @@ pub mod register_asset_fee;
 mod schedule_cancel;
 pub mod send_signed;
 mod signers;
+pub mod spot_deploy;
 pub mod spot_pairs;
 mod spot_send;
 pub mod spot_state;
