@@ -1,0 +1,18 @@
+$ python3 -B research/work-items/RE-010-i3917-bridge2-third-reader/census.py --write work/t-third/units5/deps     (first clean build)
+('bridge', '') 2 23486
+windows 2 bytes 23486 {'already registered': 34152}
+$ python3 -B research/work-items/RE-010-i3917-bridge2-third-reader/census.py --verify --rebuild work/t-third/units5/deps     (second clean build)
+verified 2 windows 23486 bytes 22062 raw-equal
+$ sizes of the two functions by map walks and codegen units (scratch builds)
+walks in bridge::run                                          units  visit_seq  any_inner
+CValidator (RE-008-alt-bridge-records)                            5       3942      19727
+CValidator (RE-008-alt-bridge-records)                           16       3886      19645
+CValidator (RE-008-alt-bridge-records)                           32       4005      19645
+CValidator + EthEventId                                           5       4102      19635
+EthEventId                                                        5       4053      19708
+EthEventId                                                       16       3993      19645
+EthEventId                                                       32       4102      19645
+EthEventId + UserNonce                                            5       4053      19433
+EthEventId + UserNonce                                            4       4053      19433
+EthEventId + UserNonce                                        16, 8  3993,4102      19645
+#115                                                                      4053      19433
