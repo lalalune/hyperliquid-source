@@ -40,7 +40,10 @@ def unqualified(root, registry, rows, evidence=None):
     with tempfile.NamedTemporaryFile("w", suffix=".json", dir=stage, encoding="utf-8") as f:
         json.dump(scoped, f)
         f.flush()
-        found = bp.load_coverage(root, str(Path(f.name).relative_to(root)), components)["windows"]
+        coverage = bp.load_coverage(root, str(Path(f.name).relative_to(root)), components)
+        # load_coverage reports extent-mismatch rows separately from windows,
+        # each with relocation_qualified False; they are still requested rows.
+        found = coverage["windows"] + coverage.get("extent_mismatches", [])
     if {w["id"] for w in found} != {w["id"] for w in rows}:
         raise AssertionError("coverage does not list the requested rows")
     return sorted(w["id"] for w in found if not w["relocation_qualified"])
