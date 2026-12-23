@@ -1,0 +1,455 @@
+$ research/work-items/RE-001-node115-foundation-start-grace/build.sh BUILD/sg16 16
+warning: unexpected `cfg` condition value: `bench`
+   --> /home/user/w/foundation-p01/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/foundation-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:405:18
+    |
+405 |     pub fn chain(&self) -> Chain {
+    |                  ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+405 |     pub fn chain(&self) -> Chain<'_> {
+    |                                 ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/foundation-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:731:20
+    |
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+    |                    ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                    |
+    |                    the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+    |                        +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/foundation-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:856:35
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+    |                                   ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                                   |
+    |                                   the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+    |                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/foundation-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:894:14
+    |
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+    |              ^^^^^     ^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |              |
+    |              the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+    |                            +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/foundation-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:903:38
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                      ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                      |
+    |                                      the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/foundation-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:910:42
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/foundation-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:926:42
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /home/user/w/foundation-p01/src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:48:19
+   |
+48 |     pub fn by_ref(&self) -> Ref<T> {
+   |                   ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+   |                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /home/user/w/foundation-p01/src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:55:19
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+   |                   ^^^^^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+   |                                     +++
+
+$ research/work-items/RE-001-node115-foundation-start-grace/build.sh BUILD/sg1 1
+warning: unexpected `cfg` condition value: `bench`
+   --> /home/user/w/foundation-p01/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/foundation-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:405:18
+    |
+405 |     pub fn chain(&self) -> Chain {
+    |                  ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+405 |     pub fn chain(&self) -> Chain<'_> {
+    |                                 ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/foundation-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:731:20
+    |
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+    |                    ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                    |
+    |                    the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+    |                        +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/foundation-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:856:35
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+    |                                   ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                                   |
+    |                                   the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+    |                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/foundation-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:894:14
+    |
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+    |              ^^^^^     ^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |              |
+    |              the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+    |                            +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/foundation-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:903:38
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                      ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                      |
+    |                                      the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/foundation-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:910:42
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/foundation-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:926:42
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /home/user/w/foundation-p01/src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:48:19
+   |
+48 |     pub fn by_ref(&self) -> Ref<T> {
+   |                   ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+   |                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /home/user/w/foundation-p01/src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:55:19
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+   |                   ^^^^^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+   |                                     +++
+
+$ research/work-items/RE-001-node115-foundation-start-grace/build.sh BUILD/sgc 16 --features ord
+warning: unexpected `cfg` condition value: `bench`
+   --> /home/user/w/foundation-p01/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/foundation-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:405:18
+    |
+405 |     pub fn chain(&self) -> Chain {
+    |                  ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+405 |     pub fn chain(&self) -> Chain<'_> {
+    |                                 ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/foundation-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:731:20
+    |
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+    |                    ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                    |
+    |                    the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+    |                        +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/foundation-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:856:35
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+    |                                   ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                                   |
+    |                                   the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+    |                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/foundation-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:894:14
+    |
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+    |              ^^^^^     ^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |              |
+    |              the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+    |                            +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/foundation-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:903:38
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                      ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                      |
+    |                                      the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/foundation-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:910:42
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/foundation-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:926:42
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /home/user/w/foundation-p01/src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:48:19
+   |
+48 |     pub fn by_ref(&self) -> Ref<T> {
+   |                   ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+   |                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /home/user/w/foundation-p01/src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:55:19
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+   |                   ^^^^^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+   |                                     +++
+
+$ python3 research/work-items/RE-001-node115-foundation-start-grace/replay.py --write BUILD/sg16
+sg16 length 433 matches
+RE-001-node115-foundation-start-grace a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 1
+window 0x1547310 0x15474c1 bytes 433 outside relocations 369 raw equal 369 relocation fields 16
+referenced functions 7 defined by the build 7 with the body of the compiled function 0
+  0x154d1c0 False <<Once>::call_once_force<<LazyLock<NaiveDateTime>>::force::{closure#0}>::{closure#0} as FnOnce<(&OnceState,)>>::call_once::{shim:vtable#0}
+  0x16290d0 False <NaiveDate>::add_days
+  0x162a9a0 False <NaiveTime>::overflowing_add_signed
+  0x5c87d50 False <Once>::call
+  0x1543fb0 False <Once>::call_once_force::<<LazyLock<NaiveDateTime>>::force::{closure#0}>::{closure#0}
+  0x1629690 False <Utc>::now
+  0x15ed960 False duration_from_seconds
+$ python3 research/work-items/RE-001-node115-foundation-start-grace/replay.py BUILD/sg16
+sg16 length 433 matches
+RE-001-node115-foundation-start-grace a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 1
+window 0x1547310 0x15474c1 bytes 433 outside relocations 369 raw equal 369 relocation fields 16
+referenced functions 7 defined by the build 7 with the body of the compiled function 0
+  0x154d1c0 False <<Once>::call_once_force<<LazyLock<NaiveDateTime>>::force::{closure#0}>::{closure#0} as FnOnce<(&OnceState,)>>::call_once::{shim:vtable#0}
+  0x16290d0 False <NaiveDate>::add_days
+  0x162a9a0 False <NaiveTime>::overflowing_add_signed
+  0x5c87d50 False <Once>::call
+  0x1543fb0 False <Once>::call_once_force::<<LazyLock<NaiveDateTime>>::force::{closure#0}>::{closure#0}
+  0x1629690 False <Utc>::now
+  0x15ed960 False duration_from_seconds
+$ python3 research/work-items/RE-001-node115-foundation-start-grace/replay.py --control BUILD/sg1 BUILD/sgc
+control sg1 length 369 bytes differing outside relocations 297 first at 0x2
+control sgc length 445 bytes differing outside relocations 354 first at 0x2
+$ python3 research/work-items/RE-001-node115-foundation-start-grace/replay.py
+RE-001-node115-foundation-start-grace a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 0
+window 0x1547310 0x15474c1 bytes 433 outside relocations 369 raw equal 369 relocation fields 16
+referenced functions 7 defined by the build 7 with the body of the compiled function 0
+  0x154d1c0 False <<Once>::call_once_force<<LazyLock<NaiveDateTime>>::force::{closure#0}>::{closure#0} as FnOnce<(&OnceState,)>>::call_once::{shim:vtable#0}
+  0x16290d0 False <NaiveDate>::add_days
+  0x162a9a0 False <NaiveTime>::overflowing_add_signed
+  0x5c87d50 False <Once>::call
+  0x1543fb0 False <Once>::call_once_force::<<LazyLock<NaiveDateTime>>::force::{closure#0}>::{closure#0}
+  0x1629690 False <Utc>::now
+  0x15ed960 False duration_from_seconds

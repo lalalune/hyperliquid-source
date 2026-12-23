@@ -1,0 +1,18 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit 0
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+$ python3 research/work-items/RE-008-node115-l1map-oracle-dedup/verify.py
+dedup_by_oracle_key_row56: 0x3d9b0c0..0x3d9b27a 442 bytes, 442 raw equal, 442/442 outside 0 relocations
+controls rejected: 442 byte changes, 0 destinations, 2 source edits
+exit 0
+$ python3 research/work-items/RE-008-node115-l1map-oracle-dedup/verify.py --static
+dedup_by_oracle_key_row56: 0x3d9b0c0..0x3d9b27a 442 bytes, 442 raw equal, 442/442 outside 0 relocations
+controls rejected: 442 byte changes, 0 destinations
+exit 0
+$ python3 research/work-items/RE-008-node115-l1map-oracle-dedup/callers.py
+0x3d9b0c0 direct callers ['0x3bcb70b']
+    0x3bcb70b in 0x3bcb6c0 326 B: lead component:staking inventory | only this inventory lists it
+exit 0

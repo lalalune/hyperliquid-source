@@ -204,3 +204,13 @@ test try_vote_matches_emulated_target ... ok
 test unix_conversion_matches_target_dates ... ok
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 research/work-items/RE-008-node115-consensus-identity-batch-21/verify.py   (2026-12-23: rust-src installed; verify.py now passes --remap-path-prefix)
+0x2e1b5a0 whether this node proposes the round 269 bytes, 257 raw, 3 edges
+0x2e11140 whether this node has stake in a round 427 bytes, 407 raw, 5 edges
+0x2e19800 what the timer observes of the state 288 bytes, 264 raw, 6 edges
+0x2e08a00 encode and queue actions 400 bytes, 356 raw, 11 edges
+0x2e153d0 clone a quorum certificate 260 bytes, 244 raw, 4 edges
+0x2e30040 clone a quorum certificate, second copy 260 bytes, 244 raw, 4 edges
+0x2e30150 clone a timeout certificate 592 bytes, 548 raw, 11 edges
+PASS #115 consensus state and certificate functions, 7 FDEs, 2496 bytes, 2496 corruption controls, two builds, two-unit control differs in 4

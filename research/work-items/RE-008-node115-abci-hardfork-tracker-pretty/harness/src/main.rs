@@ -166,10 +166,39 @@ pub struct Delegations { pub user_to_delegations: HM<[u64; 5]>, pub validator_to
 pub struct ValidatorState { pub total_delegated: u64, pub delegator_to_epoch_delegation: HM<[u64; 4]> }
 #[derive(Serialize)]
 pub struct HardforkHashTracker { pub q: bool, pub l: Option<H256> }
+pub struct Dur(pub f64);
+impl Serialize for Dur {
+    #[inline(never)]
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> { s.serialize_f64(self.0) }
+}
+pub struct VoteTrackerInner { pub name: String, pub rest: [u64; 6] }
+pub enum Store { Small(std::collections::VecDeque<(u64, [u64; 2])>), Large(BTreeMap<u64, [u64; 2]>) }
+pub struct L1Map { pub store: Store }
+pub enum L1Iter<'a> { Large(std::collections::btree_map::Iter<'a, u64, [u64; 2]>), Small(std::collections::vec_deque::Iter<'a, (u64, [u64; 2])>) }
+impl<'a> Iterator for L1Iter<'a> {
+    type Item = (&'a u64, &'a [u64; 2]);
+    fn next(&mut self) -> Option<Self::Item> { match self { L1Iter::Large(i) => i.next(), L1Iter::Small(i) => i.next().map(|(k, v)| (k, v)) } }
+}
+impl L1Map {
+    pub fn iter(&self) -> L1Iter<'_> { match &self.store { Store::Small(v) => L1Iter::Small(v.iter()), Store::Large(m) => L1Iter::Large(m.iter()) } }
+}
+impl Serialize for L1Map {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> { s.collect_seq(self.iter()) }
+}
+
+impl Serialize for VoteTrackerInner {
+    #[inline(never)]
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> { if std::hint::black_box(self.name.is_empty()) { return Err(serde::ser::Error::custom("empty tracker")); } s.serialize_u64(self.rest[3]) }
+}
+#[derive(Serialize)]
+pub struct OtherMaps { pub a: L1Map, pub b: Dur, pub c: u64 }
+#[derive(Serialize)]
+pub struct HashSignatureTracker { pub tracker: VoteTrackerInner, pub qrs: Vec<(u64, [u64; 5])>, pub highest_quorum_height: u64,
+    pub htm: L1Map, pub adu: Dur, pub h: HardforkHashTracker }
 #[derive(Serialize)]
 pub enum Ev { A(u64), B { x: u64, y: u64 } }
 #[derive(Serialize)]
-pub struct All { pub ev: Vec<Ev>, pub hf: Vec<HardforkHashTracker>, pub dg: Vec<Delegations>, pub tt: Vec<ValidatorState>, pub n: Vec<L1ToEvmNative>, pub e: Vec<L1ToEvmErc20>, pub f0: Vec<F0>, pub f1: Vec<F1>, pub f2: Vec<F2>, pub f3: Vec<F3>, pub f4: Vec<F4>, pub f5: Vec<F5>, pub f6: Vec<F6>, pub f7: Vec<F7>, pub f8: Vec<F8>, pub f9: Vec<F9>, pub f10: Vec<F10>, pub f11: Vec<F11>, pub f12: Vec<F12>, pub f13: Vec<F13>, pub f14: Vec<F14>, pub f15: Vec<F15>, pub f16: Vec<F16>, pub f17: Vec<F17>, pub f18: Vec<F18>, pub f19: Vec<F19>, pub f20: Vec<F20>, pub f21: Vec<F21>, pub f22: Vec<F22>, pub f23: Vec<F23>, pub f24: Vec<F24>, pub f25: Vec<F25>, pub f26: Vec<F26>, pub f27: Vec<F27>, pub f28: Vec<F28>, pub f29: Vec<F29>, pub f30: Vec<F30>, pub f31: Vec<F31>, pub f32: Vec<F32>, pub f33: Vec<F33>, pub f34: Vec<F34>, pub f35: Vec<F35>, pub f36: Vec<F36>, pub f37: Vec<F37>, pub f38: Vec<F38>, pub f39: Vec<F39>, pub f40: Vec<F40>, pub f41: Vec<F41>, pub f42: Vec<F42>, pub f43: Vec<F43>, pub f44: Vec<F44>, pub f45: Vec<F45>, pub f46: Vec<F46>, pub f47: Vec<F47>, pub f48: Vec<F48>, pub f49: Vec<F49>, pub f50: Vec<F50>, pub f51: Vec<F51>, pub f52: Vec<F52>, pub f53: Vec<F53>, pub f54: Vec<F54>, pub f55: Vec<F55>, pub f56: Vec<F56>, pub f57: Vec<F57>, pub f58: Vec<F58>, pub f59: Vec<F59> }
+pub struct All { pub ev: Vec<Ev>, pub hf: Vec<HardforkHashTracker>, pub hst: Vec<HashSignatureTracker>, pub om: Vec<OtherMaps>, pub dg: Vec<Delegations>, pub tt: Vec<ValidatorState>, pub n: Vec<L1ToEvmNative>, pub e: Vec<L1ToEvmErc20>, pub f0: Vec<F0>, pub f1: Vec<F1>, pub f2: Vec<F2>, pub f3: Vec<F3>, pub f4: Vec<F4>, pub f5: Vec<F5>, pub f6: Vec<F6>, pub f7: Vec<F7>, pub f8: Vec<F8>, pub f9: Vec<F9>, pub f10: Vec<F10>, pub f11: Vec<F11>, pub f12: Vec<F12>, pub f13: Vec<F13>, pub f14: Vec<F14>, pub f15: Vec<F15>, pub f16: Vec<F16>, pub f17: Vec<F17>, pub f18: Vec<F18>, pub f19: Vec<F19>, pub f20: Vec<F20>, pub f21: Vec<F21>, pub f22: Vec<F22>, pub f23: Vec<F23>, pub f24: Vec<F24>, pub f25: Vec<F25>, pub f26: Vec<F26>, pub f27: Vec<F27>, pub f28: Vec<F28>, pub f29: Vec<F29>, pub f30: Vec<F30>, pub f31: Vec<F31>, pub f32: Vec<F32>, pub f33: Vec<F33>, pub f34: Vec<F34>, pub f35: Vec<F35>, pub f36: Vec<F36>, pub f37: Vec<F37>, pub f38: Vec<F38>, pub f39: Vec<F39>, pub f40: Vec<F40>, pub f41: Vec<F41>, pub f42: Vec<F42>, pub f43: Vec<F43>, pub f44: Vec<F44>, pub f45: Vec<F45>, pub f46: Vec<F46>, pub f47: Vec<F47>, pub f48: Vec<F48>, pub f49: Vec<F49>, pub f50: Vec<F50>, pub f51: Vec<F51>, pub f52: Vec<F52>, pub f53: Vec<F53>, pub f54: Vec<F54>, pub f55: Vec<F55>, pub f56: Vec<F56>, pub f57: Vec<F57>, pub f58: Vec<F58>, pub f59: Vec<F59> }
 
 #[inline(never)]
 pub fn dump(m: &BTreeMap<String, All>) -> Vec<u8> {

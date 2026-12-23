@@ -1,0 +1,20 @@
+$ bash build.sh $TMPDIR/f88   (units 5 and 8, companion none)
+rustc 1.95.0 (59807616e 2026-04-14)
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+    Finished `release` profile [optimized] target(s) in 3.84s
+    Finished `release` profile [optimized] target(s) in 4.42s
+$ python3 census.py record $TMPDIR/f88/u5-none
+objects 32 functions 532; free FDEs 5419; hits 8 / 9400 B ; no contradicted reference 8 / 9400 B ; every reference equal 8 / 9400 B
+recorded {'windows': 8, 'bytes': 9400, 'equal_bytes_before_relocation': 9228, 'relocations': 43}
+$ python3 census.py rebuild $TMPDIR/f88/u8-none
+rebuilt 8 of 8 recorded bodies with the same relocations, all references equal
+$ python3 census.py self-test
+self-test passed: 5 corrupted records rejected
+$ negative control: first harness version (float rows only) with an ascending key (sort_by_key(|r| r.value)), 5 units, matched against the part list
+objects 27 functions 519; free FDEs 474; hits 0 / 0 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
+$ callers (direct e8/e9, and R_X86_64_RELATIVE addend = start then ff 15/ff 25 through the GOT slot)
+0x2eeeee0 direct [] got ['0x2f10a63']
+0x2ef1b80 direct [] got ['0x2ed2fb3', '0x2ed33c3', '0x2ed3425', '0x2ed3686', '0x2ef1fc4']
+0x2e9dcf0 direct [] got ['0x2ea743e', '0x2ea7cce']
+0x2e9e490 direct [] got ['0x2e9df5a', '0x2e9e11e', '0x2e9e168', '0x2e9e477', '0x2e9e7d1']

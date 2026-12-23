@@ -3,7 +3,7 @@
 - **Target binary:** `artifacts/node/115/hl-node`
 - **Target SHA-256:** `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
 - **Component:** `info-api` (`info_server/*`, Issue #3921)
-- **Claim status:** Direct static observation for all `.eh_frame` FDE extents, `.data.rel.ro` `Location` structs, `InfoRequest` wire variants, `.rodata` literals, instruction anchors, `.rodata` jump tables, and static `E8` call edges. Supports the `info-api` `mapped` gate and records `total_function_windows_for_identity` = **733** FDEs (owned set plus callee-only and reviewed vtable-slot FDEs, see below). The denominator is a dated static count, not an identity claim.
+- **Claim status:** Direct static observation for all `.eh_frame` FDE extents, `.data.rel.ro` `Location` structs, `InfoRequest` wire variants, `.rodata` literals, instruction anchors, `.rodata` jump tables, and static `E8` call edges. Supports the `info-api` `mapped` gate and records `total_function_windows_for_identity` = **735** FDEs (owned set plus callee-only and reviewed vtable-slot FDEs, see below). The denominator is a dated static count, not an identity claim.
 
 ## Purpose (Closes Dec 11 `review.json` `mapped` Gap)
 
@@ -23,20 +23,20 @@ This packet unifies all binary-backed `info-api` inventories directly against ra
 | Metric | Count |
 | --- | ---: |
 | Legacy closure Location FDEs (`RE-015-node115-info-api-closure`), less 2 moved by owner decision | 129 |
-| Live registered `info-api` byte-windows (`0` extent mismatches) | 622 (`314,466 B`) |
+| Live registered `info-api` byte-windows (`0` extent mismatches) | 627 (`328,554 B`) |
 | Dispatcher-map FDEs (`0x29738e0`, `0x29ebca0`, 53 vtables) | 79 |
 | Query-chain FDEs (outer/inner polls, locked wrappers, timed closures) | 184 |
 | State-pointer reader FDEs | 21 |
 | `InfoResponse::serialize` wrapper / inner serializer FDEs (`0x2f00c30`, 55 jt entries) | 53 / 53 |
 | `src/`-cited FDEs across 7 crate paths, reached by a direct or GOT call from the info-api set | 136 (5 more cited but unreached, excluded) |
 | Strictly `info-api`-bracketed residual `.eh_frame` FDEs, reached by a direct call from the info-api set | 13 (10 more bracketed but unreached, excluded) |
-| **Unified `info-api`-owned `.eh_frame` FDEs** | **704 (`483,706 B`)** |
-| Owned non-panicking FDEs (outside the closure panic-Location FDEs) | 575 |
+| **Unified `info-api`-owned `.eh_frame` FDEs** | **706 (`489,252 B`)** |
+| Owned non-panicking FDEs (outside the closure panic-Location FDEs) | 577 |
 | Sibling-owned FDEs cleanly excluded (`registered_elsewhere`) | 86 (`123,522 B`) |
 | Callee-only FDEs (unregistered, every direct/GOT caller in the owned set) | 25 (`24,376 B`; one foundation pass-through hop allowed, see below) |
 | Vtable-slot FDEs (unregistered, reviewed `VTABLE_SLOTS` table, see Vtable check) | 4 (`2,296 B`) |
-| **Identity scope `total_function_windows_for_identity`** | **733 (`510,378 B`)** |
-| Total inventory rows (`inventory.tsv`) | 815 |
+| **Identity scope `total_function_windows_for_identity`** | **735 (`515,924 B`)** |
+| Total inventory rows (`inventory.tsv`) | 821 |
 | Verified `.data.rel.ro` Locations / `InfoRequest` variants | 43/43 / 55/55 |
 | Verified `.rodata` literals / `.text` instruction anchors | 14/14 / 4/4 |
 | Verified `.rodata` jump tables (`0x5f45d0`, `0x5fff80`, `0x600060`, `0x600a70`, `0x642598`) | 5/5 (277 entries) |
@@ -119,6 +119,15 @@ vtable `0x6452f58` and calls `0x2e04bc0` on its unwind path. Slot `+0x28` (`0x2e
 because two vtables point at it. The registered evm-rpc window `0x2e4c690` corroborates the reading: it is the matching call slot of the evm-rpc route. It loads the future vtable `0x6452f78` and calls that vtable's drop slot `0x2dfcbc0` (evm-rpc), just as `0x2e4c860` calls `0x2e04bc0` (offline.log). The callee-only walk starts from the owned set plus these four FDEs. Their direct callees are all registered already (foundation drop glue, plus info-api `0x2dfc630` and `0x2de0fd0`), so the walk adds no row.
 Scope: 704 owned + 25 callee-only + 4 vtable-slot = **733 FDEs (510,378 B)**. After the table, `vtables.py` reports
 1 unregistered out-of-scope slot target: `0x2e4c680`.
+
+## Refresh at 979e2fa219 (2026-12-23)
+
+`--generate` folds in five windows that vendored-crates-p14 registered under info-api with the vendored-crates tag
+(serde `collect_seq` over info-api L1Map views): `0x2ead7e0`, `0x2eaefc0`, `0x2eb8dd0` (already owned, now registered),
+and `0x2eafcb0`, `0x2eb29b0` (new owned FDEs). Owner walk (offline.log): `0x2eafcb0` <- foundation `0x2ebfaf0` <-
+foundation `0x2f16080` <- dex-registry `0x2f151b0` <- info-api `0x2eb4e10` <- info-api `0x2ef5530`. `0x2eb29b0` <- info-api
+`0x2ebe9d0` <- foundation `0x2f15e00` <- info-api `0x2f13180`. Both chains reach info-api, so the owner stays.
+Result: 706 owned (489,252 B) + 25 callee-only + 4 vtable-slot = **735 FDEs (515,924 B)**, 627 registered windows.
 
 ## Reproduce & Verify
 
