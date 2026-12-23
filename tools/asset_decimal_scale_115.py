@@ -486,6 +486,8 @@ def first_failure(harness, cases):
 
 def wrong_rule_controls(harness, cases):
     """Each wrong rule list must disagree with the bytes on at least one case."""
+    if type(cases) not in (list, tuple) or not cases or any(type(case) is not dict for case in cases):
+        raise ValueError('wrong_rule_controls requires a non-empty exact list of case dicts')
     results = []
 
     def wrong(name, patch):
@@ -619,6 +621,9 @@ def wrong_rule_controls(harness, cases):
 
 def corrupted_inputs(harness):
     """Out of range inputs and a damaged image are refused or disagree."""
+    _image = getattr(harness, 'image', None)
+    if type(getattr(_image, 'blob', None)) not in (bytes, bytearray) or not callable(getattr(_image, 'offset', None)) or not callable(getattr(_image, 'exact_fde', None)):
+        raise ValueError('corrupted_inputs requires a harness over an exact bytes image')
     results = []
     for name, case in (
         ("function pointer outside every FDE", mkcase(POW, "x", lo=1, hi=2)),
@@ -642,6 +647,8 @@ def corrupted_inputs(harness):
 
 
 def run_mutants(image, tables, seen, cases):
+    if type(tables) is not dict or any(type(tables.get(target)) not in (list, tuple) for target in TARGETS) or type(seen) not in (set, frozenset) or type(cases) not in (list, tuple) or not cases or any(type(case) is not dict for case in cases):
+        raise ValueError('run_mutants requires exact target tables, seen set and non-empty case dicts')
     results = []
     survivors = []
     control = Harness(image)
