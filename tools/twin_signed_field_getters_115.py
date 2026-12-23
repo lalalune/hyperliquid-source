@@ -64,7 +64,7 @@ def _signed32(value, name):
     # The field is read exactly: bool and non-integer spellings
     # refuse instead of aliasing a dword value.
     if type(value) is not int:
-        raise ValueError("%s is not an exact integer: %r" % (name, value))
+        raise ValueError("%s is not an exact integer" % name)
     value &= 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
 
