@@ -1,0 +1,31 @@
+target artifacts/node/115/hl-node sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ python3 -B research/work-items/RE-011-node115-evm-transaction-signed-u8/verify.py --build
+0x22ebb50 155 B, non-relocation 135/135, 5 relocations: <TransactionSigned as Deserialize>::deserialize::<U8Deserializer<rmp_serde::decode::Error>> (from TransactionSignedWire; invalid-type error path) (0x22ebb50)
+    +0x2b data '000000000000000000000000000000000100000000000000', 32 B, 1 pointer fields not compared, at 0x642c698: equal
+    +0x41 got _ZN65_$LT$serde_core..de..Unexpected$u20$as$u20$core..fmt..Display$GT$3fmt17haba9275042940a8bE -> slot 0x64dfed0 RELATIVE 0x5c4f380 (705 B)
+    +0x57 code _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h558c7b294d141b78E -> 0x2d49fb0 (16 B)
+    +0x63 data '0e696e76616c696420747970653a20c00b2c206578706563', 30 B, 0 pointer fields not compared, at 0x44f07a: equal
+    +0x6d code _ZN66_$LT$rmp_serde..decode..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h85e8da138d02bda7E.llvm.14901190016654043980 -> 0x18be120 (154 B)
+PASS 1 windows, 155 B, 1 distinct bodies, 135 non-relocation bytes equal, every relocation destination decoded; harness rebuilt
+
+$ python3 -B research/work-items/RE-011-node115-evm-transaction-signed-u8/sweep.py 1 2 3 4 5 16
+codegen-units=1: TransactionSigned::deserialize over U8Deserializer: [110] bytes
+codegen-units=2: TransactionSigned::deserialize over U8Deserializer: [155] bytes
+codegen-units=3: TransactionSigned::deserialize over U8Deserializer: [112] bytes
+codegen-units=4: TransactionSigned::deserialize over U8Deserializer: [112] bytes
+codegen-units=5: TransactionSigned::deserialize over U8Deserializer: none bytes
+codegen-units=16: TransactionSigned::deserialize over U8Deserializer: [112] bytes
+
+$ readelf -rW artifacts/node/115/hl-node | grep ^000000000642c6b0   (fmt slot of the vtable at 0x642c698)
+000000000642c6b0  0000000000000008 R_X86_64_RELATIVE                         22f5be0
+
+$ python3 -c "d=open('artifacts/node/115/hl-node','rb').read(); print(d[0x4814d0:0x4814d0+0x1c])"   (string written by 0x22f5be0, length 0x1c)
+b'struct TransactionSignedWire'
