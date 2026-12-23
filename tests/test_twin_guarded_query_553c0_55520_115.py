@@ -237,6 +237,42 @@ def test_exact_holder_out_inner_and_temp_shapes_refuse():
         assert holder.ops == ["acquire", "inner", "release"]
 
 
+def test_refused_code_and_tag_messages_are_static():
+    # A non-int code/tag from the inner query must refuse with the
+    # intended ValueError even when the refused value's __repr__
+    # explodes: the message must not render the caller-supplied
+    # value. No repr call, no move, temp untouched, mutex released.
+    class Exploding:
+        def __init__(self):
+            self.repr_calls = 0
+
+        def __repr__(self):
+            self.repr_calls += 1
+            raise RuntimeError("repr must not be called")
+
+    for field, message in (("code", "code is not an int32"),
+                           ("tag", "tag is not a uint16")):
+        bad = Exploding()
+        temp = Triple(code=11, tag=5, ptr="new-ptr")
+        setattr(temp, field, bad)
+        holder = Holder(flag="f")
+        out = Triple(code=7, tag=3, ptr="stale")
+        try:
+            guarded_query(holder, out, lambda *a: temp,
+                          "ks", "ca", "k16", "p16")
+        except ValueError as exc:
+            assert str(exc) == message
+        else:
+            raise AssertionError("expected ValueError")
+        assert bad.repr_calls == 0
+        assert (out.code, out.tag, out.ptr) == (0, 0, None)
+        assert getattr(temp, field) is bad
+        assert temp.ptr == "new-ptr"
+        assert holder.ops == ["acquire", "inner", "release"]
+        assert holder.locked is False
+        assert holder.freed == []
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:

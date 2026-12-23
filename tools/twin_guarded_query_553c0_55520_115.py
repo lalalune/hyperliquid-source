@@ -61,14 +61,14 @@ def _code(value):
     # Exact int only: an int subclass can lie through __and__
     # about the int32 that moves into the output.
     if type(value) is not int:
-        raise ValueError("code is not an int32: %r" % (value,))
+        raise ValueError("code is not an int32")
     value &= (1 << 32) - 1
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
 def _tag(value):
     if type(value) is not int:
-        raise ValueError("tag is not a uint16: %r" % (value,))
+        raise ValueError("tag is not a uint16")
     return value & ((1 << 16) - 1)
 
 
