@@ -56,7 +56,10 @@
    each with the Box probe inside `mod consensus::client_block` (FDE 7 of 9 and 8 of 10), and `0x2cdc130`
    (header-inline-address: its node.rs is generated, so the variant is a copy of `replay.py` whose `concrete()`
    adds the u64 probe inside `impl BlockHeader` and a reference from `roots()`, FDE 5 of 6). Probes that did
-   not help (other files, an appended pub fn, other probe shapes or instances) are not kept.
+   not help (other files, an appended pub fn, other probe shapes or instances) are not kept. The last three:
+   `0x232bd60` (vec-u8-decode-232bd60, a second instance `decode_vec_with::<u16, Dec>` in main, FDE 0 of 2) and
+   `0x26e5710` and `0x5aaa460` (codec-wave4, one compiled decoder for both: a second tuple instance
+   `<(NodeIp, u64) as Decode>::decode` in peer_entry.rs joins the decoder's codegen unit, FDE 0 of 2).
 
 All output is in [offline.log](offline.log).
 
@@ -64,17 +67,17 @@ All output is in [offline.log](offline.log).
 
 | Result | Codecs | Code bytes |
 | --- | ---: | ---: |
-| **equal** | **178** | **93,325** |
-| equal except end-of-object padding | 3 | 1,207 |
+| **equal** | **181** | **94,532** |
+| equal except end-of-object padding | 0 | 0 |
 | call-site ranges differ (same landing pads) | 11 | 6,897 |
 | total | 192 | 101,429 |
 
 Every codec has at least one compiled candidate with its code.
 
-- 148 of the 192 had no RE-002 result; here 139 of them are equal, 1 differs only by padding and 8 in
+- 148 of the 192 had no RE-002 result; here 140 of them are equal, none differs only by padding, and 8 differ in
   call-site ranges.
-- Of the 44 with an RE-002 result, 41 agree. The other three differ only between `equal` and `padding`
-  (`0x2cd7ca0`, `0x2cd9710` and `0x5821430` equal here, padding in RE-002): which FDE is last in its object
+- Of the 44 with an RE-002 result, 39 agree. The other five differ only between `equal` and `padding`
+  (`0x26e5710`, `0x2cd7ca0`, `0x2cd9710`, `0x5821430` and `0x5aaa460` equal here, padding in RE-002): which FDE is last in its object
   depends on the harness, not on the record.
 - No codec differs in the call frame program, CIE or personality beyond padding.
 - `call-site-ranges`: `0x232be90 0x232c140 0x232c3c0 0x232c5f0 0x232c8a0 0x232cb60 0x232cd90 0x232cfe0
@@ -84,25 +87,19 @@ Every codec has at least one compiled candidate with its code.
   `0x232c5f0`, `0x232d270`) are among RE-002's 13. RE-002 traces this kind to the codegen-unit split (whether
   a callee is known not to unwind), so a candidate needs a different unit layout, not different source.
 - The two header readers come from header-pair `split.py` (`0x59d5ea0`, equal) and header-inline-address
-  `replay.py` (`0x2cdc130`, padding); `0x58235d0` (equal) comes from the `build.sh` of its proof packet.
+  `replay.py` (`0x2cdc130`, padding there, equal with its variant); `0x58235d0` (equal) comes from the `build.sh` of its proof packet.
 
 ## Open for the gate
 
-- 3 padding rows (22 before the variants): `0x232bd60`, `0x26e5710`, `0x5aaa460`,: equal records in the wrong position in their
-  object. [padding.py](padding.py) (table in [padding.tsv](padding.tsv)) shows the direction for all 3: the compiled program is the #115 program plus four
-  `DW_CFA_nop` bytes and every other field is equal, so each codec was the last FDE of its harness object. In
-  node #115 none of the 3 is last in its object: between 1,519 and 13,970 FDEs of the same object follow it (counted
-  up to the next #115 FDE that has the end-of-object padding). Observation: the padding is a property of where
-  the harness object ends, not of the record. [lastfde.py](lastfde.py) is a toolchain control for that mechanism:
-  with the installed rustc 1.95.0 one function compiled alone and compiled followed by a second function has equal
-  code and equal unwind fields except the program, which is exactly four `DW_CFA_nop` bytes longer when its FDE is
-  last; in both objects every FDE but the last ends 4-aligned in `.eh_frame` and the last ends 8-aligned. The
-  control shows the rule. [position.py](position.py) shows it holds in the 3 harness rows: in the 2 objects that
-  collect.py rebuilt (same SHA-256 prefixes as results.tsv), the FDE of each padding codec is the last FDE of its
-  object and the only padded one ([positions.tsv](positions.tsv)). For these 3, a variant harness with a later
-  function in the same object, which would show the records equal directly (as variant.py does for 19), was
-  not found: in codec-wave4 the tuple decoder is alone in its codegen unit and neither a probe in any source file
-  nor a second tuple instance joined it; vec-u8-decode-232bd60 did not respond to probes in its two files. Whether such rows count as equal stays a gate decision.
+- Padding rows: none left. Before the variants 22 codecs differed from #115 only by four extra `DW_CFA_nop`
+  bytes on the compiled side. [lastfde.py](lastfde.py) is a toolchain control for the mechanism: with rustc 1.95.0
+  every FDE but the last of an object ends 4-aligned in `.eh_frame` and the last ends 8-aligned, so a function
+  whose FDE is last can get four more nop bytes. [position.py](position.py) showed that each of the 22 compiled FDEs
+  was the last and only padded FDE of its harness object, while #115 has later FDEs in the same object for all 22
+  ([padding.py](padding.py)). [variant.py](variant.py) rebuilt 19 harness variants with one more function in the
+  codec's object; all 22 records are then equal to #115 field for field (range, program, CIE, personality, LSDA,
+  call sites). The variants change only harness code around the codecs, never the codec source; padding.tsv and
+  positions.tsv are now empty and padding.py / position.py remain as checks.
 - 11 call-site-range rows.
 
 Reproduce: `python3 -B research/work-items/RE-005-node115-serialization-unwind-records/unwind.py --check`

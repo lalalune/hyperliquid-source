@@ -670,3 +670,34 @@ equal: 178 codecs, 93325 B of code
 padding: 0x232bd60 0x26e5710 0x5aaa460
 call-site-ranges: 0x232be90 0x232c140 0x232c3c0 0x232c5f0 0x232c8a0 0x232cb60 0x232cd90 0x232cfe0 0x232d270 0x232d520 0x58253f0
 no-candidate: 
+
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/variant.py --write --only=vec-u8-decode-232bd60,codec-wave4 OUTDIR
+vec-u8-decode-232bd60 0x232bd60 9b97c4124d92c102 _RINvNtCskXugAcv34E5_12bincode_fork6vecmod15decode_vec_withhINtB4_11DecoderImplNtB4_11SliceReaderNtB4_13ConfigurationEECskE4R78MFThr_3app fde 0 of 2: equal
+vec-u8-decode-232bd60 0x232bd60: equal (was padding)
+codec-wave4 0x26e5710 6ecd4097ad3c02a0 _RINvXs8_Cs4j20JkY2wRI_12bincode_forkTNtNtCsjWwcjhVAHE5_10peer_entry13gossip_config6NodeIpNtNtBD_10gossip_rpc20PeerConnectionStatusENtB6_6Decode6decodeINtB6_11DecoderImplNtB6_11SliceReaderNtB6_13ConfigurationEEBD_ fde 0 of 2: equal
+codec-wave4 0x26e5710: equal (was padding)
+codec-wave4 0x5aaa460 6ecd4097ad3c02a0 _RINvXs8_Cs4j20JkY2wRI_12bincode_forkTNtNtCsjWwcjhVAHE5_10peer_entry13gossip_config6NodeIpNtNtBD_10gossip_rpc20PeerConnectionStatusENtB6_6Decode6decodeINtB6_11DecoderImplNtB6_11SliceReaderNtB6_13ConfigurationEEBD_ fde 0 of 2: equal
+codec-wave4 0x5aaa460: equal (was padding)
+rows set equal: 3
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/unwind.py --check
+check: 192 codecs, 192 records, 0 disagreements; call-site-ranges=11 equal=181
+control: one-bit change to the #115 call frame program of 0x16087a0 is detected
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/padding.py
+padding rows: 0; compiled side padded with all other fields equal: 0; #115 FDE not last in its object: 0 (FDEs after it in the object: min -, max -)
+control: the #115 program of 0x16087a0 with four DW_CFA_nop bytes appended is judged padded
+padding.tsv: agrees
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/position.py --check
+padding rows: 0; compiled FDE last in its object: 0; objects with exactly one padded FDE: 0; distinct objects: 0
+positions.tsv against results.tsv: agrees
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/bulk.py
+codecs with a bulk RE-002 result: 44, same result: 39
+  differs 0x26e5710 bulk padding here equal
+  differs 0x2cd7ca0 bulk padding here equal
+  differs 0x2cd9710 bulk padding here equal
+  differs 0x5821430 bulk padding here equal
+  differs 0x5aaa460 bulk padding here equal
+codecs without a bulk result: 148: call-site-ranges=8 equal=140
+equal: 181 codecs, 94532 B of code
+padding: 
+call-site-ranges: 0x232be90 0x232c140 0x232c3c0 0x232c5f0 0x232c8a0 0x232cb60 0x232cd90 0x232cfe0 0x232d270 0x232d520 0x58253f0
+no-candidate: 

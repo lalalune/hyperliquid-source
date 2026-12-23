@@ -78,6 +78,12 @@ VARIANTS = [
     dict(name='header-inline-address', mode='inplace', packet='RE-005-node115-serialization-header-inline-address',
          script='replay.py', replace='replay.py', source='variants/header-inline-address-replay.py',
          starts=['0x2cdc130']),
+    dict(name='vec-u8-decode-232bd60', mode='hook', packet='RE-005-node115-serialization-vec-u8-decode-232bd60',
+         script='rebuild.py', replace='harness/app/src/main.rs', source='variants/vec-u8-decode-232bd60-main.rs',
+         starts=['0x232bd60']),
+    dict(name='codec-wave4', mode='hook', packet='RE-005-node115-serialization-codec-wave4',
+         script='rebuild.py', replace='harness/peer_entry.rs', source='variants/codec-wave4-peer_entry.rs',
+         starts=['0x26e5710', '0x5aaa460']),
 ]
 
 
