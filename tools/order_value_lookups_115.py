@@ -725,6 +725,12 @@ def _cases(body, count):
 
 
 def label_of(body, case, outcome):
+    if type(body) is not str or body not in START or type(outcome) is not str:
+        raise ValueError('label_of requires exact body name and outcome text')
+    try:
+        outcome.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('label_of requires exact body name and outcome text')
     if body in LOOKUP_BODIES:
         n = len(case.rows)
         return (f"rows={n if n < 3 else '3+'} key={case.kind if n else 'none'} probe={case.mode if n > 1 else '-'} "
@@ -738,6 +744,8 @@ def label_of(body, case, outcome):
 
 def evaluate(image, body, case, consts, flaw=None):
     """Run the real bytes once; return (matches the rule, label, host-call signature, machine)."""
+    if type(body) is not str or body not in START or type(consts) is not dict or (flaw is not None and flaw not in FLAWS[body]):
+        raise ValueError('evaluate requires exact body name, dict consts and a known flaw or None')
     start = START[body]
     if body in LOOKUP_BODIES:
         how, value, log, m = lookup_actual(image, case, body, start)
@@ -757,6 +765,8 @@ def evaluate(image, body, case, consts, flaw=None):
 
 def attempt(image, body, case, consts, flaw=None):
     """evaluate() that treats an evaluator refusal as a detection (the run left the modelled domain)."""
+    if type(body) is not str or body not in START or type(consts) is not dict or (flaw is not None and flaw not in FLAWS[body]):
+        raise ValueError('attempt requires exact body name, dict consts and a known flaw or None')
     try:
         return evaluate(image, body, case, consts, flaw)[0]
     except (ToolError, cpu.ToolError, cpu.Done, KeyError, TypeError, ValueError, OverflowError):
