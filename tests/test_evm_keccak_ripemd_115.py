@@ -222,5 +222,22 @@ class ImageOffsetGuard(unittest.TestCase):
                 img.offset(va)
 
 
+class Rol32NativeWidthTests(unittest.TestCase):
+    def test_rol32_requires_exact_u32_value_and_count(self):
+        self.assertEqual(t.rol32(0x80000000, 1), 1)
+        self.assertEqual(t.rol32(1, 31), 0x80000000)
+        self.assertEqual(t.rol32(0xFFFFFFFF, 0), 0xFFFFFFFF)
+        self.assertEqual(t.rol32(0x12345678, 8), 0x34567812)
+
+        class LyingInt(int):
+            pass
+
+        for value, count in ((-1, 0), (1 << 32, 0), (True, 1), (1.0, 1),
+                             (LyingInt(1), 1), (1, -1), (1, 32),
+                             (1, True), (1, 1.0), (1, LyingInt(1))):
+            with self.assertRaises(ValueError):
+                t.rol32(value, count)
+
+
 if __name__ == "__main__":
     unittest.main()
