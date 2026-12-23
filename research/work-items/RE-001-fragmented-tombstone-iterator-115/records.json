@@ -1735,7 +1735,7 @@
   },
   "dtor_d1": {
    "address": "0x5f32a10",
-   "algorithm": "reset the vtable to 0x64ccae0+0x10; free the cached-key string's heap buffer when its data pointer is not the inline buffer (operator delete(ptr, capacity+1)); release the cache shared_ptr (ctrl at +0x60) via _M_release (packed 0x100000001 fast dispose, else the 0x64ed290-selector decrement, dispose via 0x5d35070 when the count reaches 0); release the second shared_ptr (ctrl at +0x50) the same way; reset the vtable to the base 0x64ca800+0x10 and tail-jump to Cleanable::DoCleanup (0x61bd0e0)",
+   "algorithm": "reset the vtable to 0x64ccae0+0x10; free the cached-key string's heap buffer when its data pointer is not the inline buffer (operator delete(ptr, capacity+1)); release the cache shared_ptr (ctrl at +0x60) via _M_release (packed 0x100000001 fast dispose, else the 0x64ed290-selector decrement, dispose via 0x5d35070 when the count reaches 0); release the second shared_ptr (ctrl at +0x50) the same way; reset the vtable to the base 0x64ca800+0x10 and tail-jump to Cleanable::DoCleanup (0x61bd0e0) (zeroes both 32-bit use/weak on 0x100000001 fast path and calls _M_dispose + _M_destroy; cold path decrements 32-bit use_count and calls _M_destroy only when 32-bit weak_count drops from 1 to 0).",
    "name": "rocksdb::FragmentedRangeTombstoneIterator::~FragmentedRangeTombstoneIterator (D1)"
   },
   "key": {
