@@ -389,3 +389,34 @@ fn vote_inputs_reject_unavailable_buffers_and_reserved_arms() {
         reject(&raw);
     }
 }
+
+const THREE_WAY: &str =
+    include_str!("../../../research/work-items/RE-009-node115-vtg-three-way/oracle.json");
+
+#[test]
+fn three_way_payload_and_following_address_match_the_collector() {
+    compare(THREE_WAY, 38);
+}
+
+#[test]
+fn three_way_alt_rejects_missing_and_invalid_nested_fields() {
+    let doc: Value = serde_json::from_str(THREE_WAY).unwrap();
+    for index in [1, 33] {
+        for i in 0..2 {
+            let mut bad = doc["samples"][index].clone();
+            bad[1].as_array_mut().unwrap().remove(i);
+            invalid_sample(&bad);
+        }
+    }
+    let mut raw = [0; 240];
+    put(&mut raw, 0, 0x14 + 0x27);
+    put(&mut raw, 8, (1 << 63) + 2);
+    reject(&raw);
+    for pos in [80, 86] {
+        let mut bad = doc["samples"][33].clone();
+        let mut b = bytes(bad[0].as_str().unwrap());
+        b[pos] = 2;
+        bad[0] = hex_bytes(&b);
+        invalid_sample(&bad);
+    }
+}

@@ -181,6 +181,7 @@ fn variant_table_matches_the_derived_arms() {
             // later VTG replays bind previously unknown
             // descriptors to their visit and create methods.
             let kind = match (parts[1], kind) {
+                ("0x6493e70", PFieldKind::Unmapped) => PFieldKind::ThreeWay,
                 ("0x648f8d8", PFieldKind::Unmapped) => PFieldKind::InnerVote,
                 ("0x64940f0", PFieldKind::Unmapped) => PFieldKind::OptionalVote,
 

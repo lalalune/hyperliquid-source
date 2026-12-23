@@ -132,6 +132,13 @@ pub enum PFieldKind {
     /// 0x459d000, reached through the option at 0x4513a70.
     OuterVote,
     OptionalVote,
+    /// 0x44f51a0 tests the first string capacity against two sentinels.
+    ThreeWay,
+    /// 0x459cb40 takes six fields in its first case.
+    Group88,
+    /// 0x45139f0 and 0x4514370 test a byte before the payload.
+    OptionTagged4,
+    OptionAddress,
     /// A descriptor whose visitor is not mapped.
     Unmapped,
 }
@@ -147,6 +154,23 @@ impl PFieldKind {
     pub fn alternative(self, tag: u8) -> Option<PAlternative> {
         use PFieldKind::*;
         match self {
+            ThreeWay => Some(PAlternative {
+                discriminant: 10,
+                fields: match tag {
+                    0 => &[(0, 0, Group88), (1, 96, U8), (2, 88, U64)],
+                    1 => &[
+                        (3, 72, OptionTagged4),
+                        (4, 24, OptionBytes),
+                        (5, 48, OptionBytes),
+                        (6, 77, U8),
+                        (7, 99, OptionU8),
+                        (8, 8, OptionU64),
+                        (9, 78, OptionAddress),
+                    ],
+                    2 => &[],
+                    _ => return None,
+                },
+            }),
             OptionalVote => Some(PAlternative {
                 discriminant: 1,
                 fields: match tag {
@@ -234,6 +258,10 @@ impl PFieldKind {
             | Self::InnerVote
             | Self::OuterVote
             | Self::OptionalVote
+            | Self::ThreeWay
+            | Self::Group88
+            | Self::OptionTagged4
+            | Self::OptionAddress
             | Self::Unmapped => None,
         }
     }
@@ -277,6 +305,10 @@ impl PFieldKind {
             | Self::MapTagGroup
             | Self::MapU64U8 => Some(0x20),
             Self::InnerVote | Self::OuterVote | Self::OptionalVote => Some(176),
+            Self::ThreeWay => Some(104),
+            Self::Group88 => Some(88),
+            Self::OptionTagged4 => Some(5),
+            Self::OptionAddress => Some(21),
             Self::Unmapped => None,
         }
     }
@@ -284,6 +316,8 @@ impl PFieldKind {
     /// Kind of the payload of an option kind; `None` for the other kinds.
     pub const fn payload(self) -> Option<PFieldKind> {
         match self {
+            Self::OptionTagged4 => Some(Self::Tagged4),
+            Self::OptionAddress => Some(Self::Address),
             Self::OptionU8 => Some(Self::U8),
             Self::OptionTag2 => Some(Self::Tag2),
             Self::OptionTag3 => Some(Self::Tag3),
@@ -324,6 +358,14 @@ impl PFieldKind {
                 (103, OptionTag2),
             ],
             Group56 => &[(0, Bytes), (53, U8), (24, Bytes), (48, Raw4), (52, Tag3)],
+            Group88 => &[
+                (56, Tagged4),
+                (0, Bytes),
+                (24, Bytes),
+                (80, U8),
+                (48, U64),
+                (60, Address),
+            ],
             Group48 => &[
                 (42, OptionTag3),
                 (0, OptionU64),
@@ -422,7 +464,7 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x2b, &[U64, Addresses, Addresses]),
     (0x2e, &[A, U8]),
     (0x30, &[OR8, OR8]),
-    (0x32, &[X, A]),
+    (0x32, &[PFieldKind::ThreeWay, A]),
     (0x34, &[]),
     (0x34, &[OU64]),
     (0x35, &[U64, S, S]),
