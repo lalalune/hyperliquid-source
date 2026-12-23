@@ -1,6 +1,7 @@
 # RE-002: L1Map rmp-serde encoders, part vendored-crates-p19 (node 115, partial)
 
-- Component: `foundation` (research allocation). Every window is tagged `vendored-crates`, with no first-party credit.
+- Component: `foundation` (research allocation), and `consensus` for the four vote-tracker maps of shard `g9`. Every window
+  is tagged `vendored-crates`, with no first-party credit.
 - Target: Linux x86-64 node 115, `artifacts/node/115/hl-node`,
   SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 - Status: partial. The functions in `records.json` match outside their relocation fields. The part list still has most of its functions open.
@@ -13,7 +14,7 @@ value types? RE-005-node115-wave20-rmp-serde-c-census lists the 1,321 and 1,337 
 
 ## Result
 
-Counts from `census.py --verify` (see `offline.log`): 20 windows, 37,059 bytes, 35,376 raw-equal bytes, 1,924 bytes of relocation fields, 16 distinct compiled bodies, and no other differing byte. Callee roles against registered labels: 125 same, 1 unregistered.
+Counts from `census.py --verify` (see `offline.log`): 24 windows, 42,744 bytes, 40,765 raw-equal bytes, 2,260 bytes of relocation fields, 19 distinct compiled bodies, and no other differing byte. Callee roles against registered labels: 141 same, 1 unregistered.
 
 ## Method
 
@@ -43,6 +44,18 @@ Counts from `census.py --verify` (see `offline.log`): 20 windows, 37,059 bytes, 
   written through the same GOT slot as the 20-byte address key. The GOT target is a relocation field, so the code fixes
   only the key size: 32-byte and 64-byte hex keys with a nine-word value reproduce the bodies.
 
+- Shard `g9` compiles `L1Map<(), V>` and `L1Map<Hash, V>` where `V` copies the vote-tracker value types of
+  RE-008-node115-consensus-identity-batch-31: `ValueState { vks, hvs }` (two maps of 32 bytes each) and
+  `UniqueKeyState { qst, vts }` with `QuorumStatus<()>`. Four of its encoders match: `0x2207030` and `0x224c300`
+  (key `()`, 64-byte value, calling the registered `ValueState` writers `0x289c9f0` and `0x289dea0`), `0x220afb0`
+  (key `()`, 40-byte value, calling the registered `UniqueKeyState` writer `0x28a5430`) and `0x222e1f0` (key `Hash`).
+  The element sizes and the callee are what the code fixes; the key and value names inside the stand-in maps are ours.
+- The second copies of these encoders, `0x5298980` (1,572 B), `0x529b7a0` and `0x5291bd0` (1,556 B) and `0x529a5d0`
+  (1,631 B), are not reproduced. Unlike the `g9` bodies they inline the byte-buffer flush of
+  `Tuple::serialize_element` for the value. A lead only, from a scratch build that is not logged here: the batch-31 harness
+  with rmp 0.8.15 gave a body for `0x5298980` that differed in the order of the config loads around the buffer
+  allocation of the unknown-length path.
+
 ## Inferences and unknowns
 
 - Key and value names in the harness are stand-ins. The code fixes sizes, offsets, strings and how values are passed, not the names.
@@ -66,5 +79,6 @@ Counts from `census.py --verify` (see `offline.log`): 20 windows, 37,059 bytes, 
 
 ## Next
 
-Slices of enums (`0x5298230`), nested maps (`0x52866d0`) and the 638-byte sequence writer `0x52af290`, which
+The four second copies named above: build the `g9` types with rmp 0.8.15 in a harness whose encoders are not
+compiled next to the allocator shim, and compare the config-load order. Slices of enums (`0x5298230`), nested maps (`0x52866d0`) and the 638-byte sequence writer `0x52af290`, which
 differs from the closest harness body only in register allocation around a packed config load.
