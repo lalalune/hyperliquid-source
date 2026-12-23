@@ -65,7 +65,7 @@ def location(obj, section):
     (pos, kind, _, index, start, add), = objects.relocations(obj, section)
     assert (pos, kind) == (0, 1)
     path = obj.data[obj.sections[index]["name"]][start+add:start+add+length].decode()
-    assert path == "research/work-items/RE-004-spot-scale-115/scale.rs"
+    assert path == "l1/src/spot_meta.rs"
     return [path, line, col]
 
 
@@ -94,8 +94,10 @@ def extract(directory, f):
                 elif addr in (LOC_U, LOC_B):
                     assert k == 2 and off == 0
                     src = location(obj, obj.sections[index]["name"])
-                    assert ("unwrap()" if addr == LOC_U else "pairs[base]") in Path(src[0]).read_text().splitlines()[src[1]-1]
-                    data[hex(addr)] = dict(source_location=src, target_location_equal=False)
+                    text = (Path(__file__).parent / src[0]).read_text().splitlines()[src[1]-1]
+                    assert (".unwrap()" if addr == LOC_U else "pairs     [i]") in text
+                    want = ["l1/src/spot_meta.rs", 119, 33] if addr == LOC_U else ["l1/src/spot_meta.rs", 590, 25]
+                    data[hex(addr)] = dict(source_location=src, target_location_equal=src == want)
                 elif addr == DROP:
                     assert k == 4 and off == 0 and label == obj.sections[index]["name"]
                     data["cleanup"] = label
