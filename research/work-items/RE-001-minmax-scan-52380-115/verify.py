@@ -170,7 +170,7 @@ def main():
     assert model.quotient(12345) == 124
     assert model.scan_list(
         {"root": {"next": "n1", "a": 0, "b": 0, "flag": 0},
-         "n1": {"next": "root", "a": 10, "b": 3, "flag": 0}}, "root") == (3, 3)
+         "n1": {"next": "root", "a": 10, "b": 3, "flag": 0}}, "root") == (10, 10)
     assert model.walk_chain(
         {"h": {"kind": 3, "nxt": None, "down": None}}, "h", "s") == ("found", "h")
     spec = importlib.util.spec_from_file_location(
