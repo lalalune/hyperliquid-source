@@ -18,12 +18,17 @@ class L1MapRecordDrops(unittest.TestCase):
     def test_saved_windows_and_one_bit_controls(self):
         self.assertIn("verified 6 windows 1980 bytes 1830 raw-equal", self.run_script(PACKET / "packet.py", "--verify"))
 
-    def test_registered_windows_are_the_packet_windows(self):
-        shard = json.loads((ROOT / "research/byte-windows/dep-rust-core-p03.json").read_text())
+    def test_extents_are_registered_once_elsewhere(self):
+        "Main dropped these windows as duplicates (merge 855a03e3e8); other compiled packets register the same extents."
         doc = json.loads((PACKET / "census.json").read_text())
-        mine = [w for w in shard["windows"] if w["evidence"].startswith(PACKET.relative_to(ROOT).as_posix() + "/")]
-        self.assertEqual(sorted((w["start"], w["end"], w["component"]) for w in mine),
-                         sorted((w["start"], w["end"], w["component"]) for w in doc["windows"]))
+        rows = []
+        for p in sorted((ROOT / "research/byte-windows").glob("*.json")):
+            rows += [w for w in json.loads(p.read_text()).get("windows", []) if w.get("target") == "node115"]
+        mine = PACKET.relative_to(ROOT).as_posix() + "/"
+        self.assertFalse([w for w in rows if w["evidence"].startswith(mine)])
+        for w in doc["windows"]:
+            same = [r for r in rows if (r["start"], r["end"]) == (w["start"], w["end"])]
+            self.assertEqual(len(same), 1, hex(w["start"]))
 
 
 if __name__ == "__main__":

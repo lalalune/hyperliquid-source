@@ -1,0 +1,35 @@
+$ python3 -B research/work-items/RE-001-i11390-p03-l1map-tx-set-drop/packet.py --packet research/work-items/RE-001-i11390-p03-l1map-tx-set-drop --write FIRST_BUILD/release/deps
+0x24ac510 376 raw 332 split 1 {'function differs': 5, 'got function not in build': 2, 'got function equal': 2, 'function equal': 1, 'plt': 1}
+    0x21 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop 0x24758e0 function differs (252 bytes here, 270 in target)
+    0x72 _ZN4core3ptr75drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$hl_tx..Tx$RP$$u5d$$GT$ 0x24abbb0 function differs (154 bytes here, 154 in target)
+    0x7d _ZN4core3ptr75drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$hl_tx..Tx$RP$$u5d$$GT$ 0x24abbb0 function differs (154 bytes here, 154 in target)
+    0x9c _rjem_sdallocx 0x635de30 got function not in build
+    0x107 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x2447f90 function differs (938 bytes here, 938 in target)
+    0x130 _ZN4core3ptr75drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$hl_tx..Tx$RP$$u5d$$GT$ 0x24abbb0 function differs (154 bytes here, 154 in target)
+    0x14f _rjem_sdallocx 0x635de30 got function not in build
+windows 1 bytes 376 raw-equal 332
+$ sh research/work-items/RE-001-i11390-p03-l1map-tx-set-drop/rebuild.sh NEW_DIRECTORY
+rustc 1.95.0 (59807616e 2026-04-14)
+0
+    Finished `release` profile [optimized] target(s) in 47.63s
+verified 1 windows 376 bytes 332 raw-equal; 332 one-bit changes rejected
+rebuild gives the same 1 bodies
+$ python3 -B research/work-items/RE-001-i11390-p03-l1map-tx-set-drop/packet.py --packet research/work-items/RE-001-i11390-p03-l1map-tx-set-drop --verify
+verified 1 windows 376 bytes 332 raw-equal; 332 one-bit changes rejected
+$ (control) CARGO_PROFILE_RELEASE_CODEGEN_UNITS=2, size of the rebuilt record drop
+    Finished `release` profile [optimized] target(s) in 45.39s
+686 _ZN4core3ptr29drop_in_place$LT$hl_tx..S$GT$
+$ rel32 call/jmp sites
+24ac510 ['0x2504559'] 1
+24758e0 ['0x24ac530', '0x2a9e9df', '0x2c8b7bf'] 3
+2cdacc0 ['0x2434c13', '0x2475994', '0x24ab1be', '0x24abbdc'] 4
+$ B-tree node sizes freed by dying_next 0x2447f90 (set at +0x28)
+244806c: mov r12d, 0xe8
+244808a: mov esi, 0x148
+24480a5: mov eax, 0xe8
+24480aa: mov esi, 0x148
+$ registered windows of callees
+0x24abbb0 [(38452144, 38452298, 'node115-foundation-drop-layouts-24abbb0', 'drop_in_place of [A87] (slice of 40-byte rows with a guarded Arc) (0x24abbb0)', 'foundation-p03.json')]
+0x24758e0 NONE
+0x2447f90 [(38043536, 38044474, 'node115-w20-sysroot-mono-2447f90', 'rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next', 'dep-rust-alloc-02.json')]
+0x2cdacc0 NONE
