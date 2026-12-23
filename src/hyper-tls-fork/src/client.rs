@@ -150,7 +150,7 @@ mod tests {
                 assert_eq!(plan.addrs, vec![v4(8443)]);
                 assert_eq!(
                     plan.override_notice.as_deref(),
-                    Some("hyper-fork only trying https://api.hyperliquid.xyz/info on 10.0.0.1:8443\n")
+                    Some("hyper-fork only trying 10.0.0.1:8443 on https://api.hyperliquid.xyz/info\n")
                 );
             }
             ConnectionRoute::PlainHttp { .. } => panic!("expected TLS route"),

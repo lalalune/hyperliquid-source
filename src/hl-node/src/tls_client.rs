@@ -44,9 +44,25 @@ impl From<std::io::Error> for TlsClientError {
 
 /// Parse an `https://` URL for an outgoing HTTP/1.1-over-TLS request.
 pub fn parse_https_url(url: &str) -> Result<ParsedHttpsUrl, TlsClientError> {
-    let rest = url
-        .strip_prefix("https://")
-        .ok_or_else(|| TlsClientError::InvalidUrl("scheme must be https://".to_string()))?;
+    match parse_url(url)? {
+        (true, parsed) => Ok(parsed),
+        (false, _) => Err(TlsClientError::InvalidUrl(
+            "scheme must be https://".to_string(),
+        )),
+    }
+}
+
+/// Parse an `https://` (true) or `http://` (false) URL; the default ports are 443 and 80.
+pub(crate) fn parse_url(url: &str) -> Result<(bool, ParsedHttpsUrl), TlsClientError> {
+    let (https, rest, default_port) = if let Some(rest) = url.strip_prefix("https://") {
+        (true, rest, 443)
+    } else if let Some(rest) = url.strip_prefix("http://") {
+        (false, rest, 80)
+    } else {
+        return Err(TlsClientError::InvalidUrl(
+            "scheme must be https:// or http://".to_string(),
+        ));
+    };
     if rest.is_empty() || rest.bytes().any(|b| b == b'\r' || b == b'\n' || b == b' ') {
         return Err(TlsClientError::InvalidUrl(
             "empty authority or illegal whitespace".to_string(),
@@ -70,7 +86,7 @@ pub fn parse_https_url(url: &str) -> Result<ParsedHttpsUrl, TlsClientError> {
         let host = &after_open[..close];
         let tail = &after_open[close + 1..];
         let port = if tail.is_empty() {
-            443
+            default_port
         } else if let Some(port_str) = tail.strip_prefix(':') {
             port_str
                 .parse::<u16>()
@@ -88,21 +104,26 @@ pub fn parse_https_url(url: &str) -> Result<ParsedHttpsUrl, TlsClientError> {
             .map_err(|_| TlsClientError::InvalidUrl("invalid port".to_string()))?;
         (host, port)
     } else {
-        (authority, 443)
+        (authority, default_port)
     };
 
     if host.is_empty() {
         return Err(TlsClientError::InvalidUrl("empty host".to_string()));
     }
     if port == 0 {
-        return Err(TlsClientError::InvalidUrl("port must be non-zero".to_string()));
+        return Err(TlsClientError::InvalidUrl(
+            "port must be non-zero".to_string(),
+        ));
     }
 
-    Ok(ParsedHttpsUrl {
-        host: host.to_string(),
-        port,
-        path_and_query: path_and_query.to_string(),
-    })
+    Ok((
+        https,
+        ParsedHttpsUrl {
+            host: host.to_string(),
+            port,
+            path_and_query: path_and_query.to_string(),
+        },
+    ))
 }
 
 /// Configuration for an outgoing OpenSSL-backed TLS connector.
@@ -142,7 +163,7 @@ mod linux_imp {
 
         pub fn from_config(config: &HttpsConnectorConfig) -> Result<Self, TlsClientError> {
             let mut builder = native_tls::TlsConnector::builder();
-            builder.min_protocol_version(Some(native_tls::Protocol::Tlsv12));
+            // #115 keeps the native-tls version range: TLS 1.0 and up (RE-012-i11360-https-client).
             builder.danger_accept_invalid_certs(config.danger_accept_invalid_certs);
             for pem in &config.extra_root_certs_pem {
                 let cert = native_tls::Certificate::from_pem(pem)
