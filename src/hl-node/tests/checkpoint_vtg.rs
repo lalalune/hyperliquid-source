@@ -1060,3 +1060,150 @@ fn delayed_votes_reject_incomplete_storage_and_invalid_choices() {
         );
     }
 }
+const DELAYED_68: &str =
+    include_str!("../../../research/work-items/RE-009-node115-delayed-action-68/oracle.json");
+
+#[test]
+fn action_68_routes_every_arm_and_its_two_deeper_tables() {
+    assert_eq!(compare_action(DELAYED_68, false), 129);
+}
+
+#[test]
+fn action_68_rejects_invalid_selectors_and_truncated_buffers() {
+    let doc: Value = serde_json::from_str(DELAYED_68).unwrap();
+    let mut count = 0;
+    for sample in doc["samples"].as_array().unwrap() {
+        for i in 0..sample[1].as_array().unwrap().len() {
+            let mut short = sample.clone();
+            let data = short[1][i][1].as_str().unwrap();
+            short[1][i][1] = Value::String(data[..data.len() - 2].to_owned());
+            assert!(
+                action_report(&[short])
+                    .slots()
+                    .nth(41)
+                    .unwrap()
+                    .capture
+                    .is_none()
+            );
+            count += 1;
+        }
+    }
+    assert_eq!(count, 306);
+    for (i, at, bad) in [
+        (0, 8, 18),
+        (4, 8 + 64 + 52, 3),
+        (64, 8 + 56 + 32, 2),
+        (68, 16, 8),
+        (88, 16, 5),
+    ] {
+        let mut changed = doc["samples"][i as usize].clone();
+        let mut data = changed[0].as_str().unwrap().to_owned();
+        if i == 88 {
+            data.replace_range(2 * at..2 * at + 16, "0500000000000080");
+        } else {
+            data.replace_range(2 * at..2 * at + 2, &format!("{bad:02x}"));
+        }
+        changed[0] = Value::String(data);
+        assert!(
+            action_report(&[changed])
+                .slots()
+                .nth(41)
+                .unwrap()
+                .capture
+                .is_none()
+        );
+    }
+    let mut changed = doc["samples"][47].clone();
+    let mut data = changed[1][1][1].as_str().unwrap().to_owned();
+    data.replace_range(2..4, "17");
+    changed[1][1][1] = Value::String(data);
+    assert!(
+        action_report(&[changed])
+            .slots()
+            .nth(41)
+            .unwrap()
+            .capture
+            .is_none()
+    );
+}
+const ALL_DELAYED: &str =
+    include_str!("../../../research/work-items/RE-009-node115-delayed-all-actions/oracle.json");
+
+#[test]
+fn all_92_logical_actions_share_one_collector_in_both_orders() {
+    assert_eq!(compare_action(ALL_DELAYED, false), 11);
+}
+
+#[test]
+fn full_delayed_slot_matches_the_target_across_all_eight_storage_combinations() {
+    let doc: Value = serde_json::from_str(ALL_DELAYED).unwrap();
+    let mut parts = BTreeMap::new();
+    let samples = doc["samples"].as_array().unwrap();
+    assert_eq!(samples.len(), 92);
+    for sample in samples {
+        for entry in sample[1].as_array().unwrap() {
+            let id = entry[0].as_u64().unwrap();
+            assert!(
+                parts
+                    .insert(id, bytes(entry[1].as_str().unwrap()))
+                    .is_none()
+            );
+        }
+    }
+    let address = doc["queue_base"].as_u64().unwrap();
+    let split = 39 * 328;
+    assert_eq!(doc["fields"].as_array().unwrap().len(), 8);
+    assert_ne!(doc["roots"][0][1], doc["roots"][1][1]);
+    for order in 0..2 {
+        let queue = bytes(doc["queues"][order].as_str().unwrap());
+        assert_eq!(queue.len(), 92 * 328);
+        let expected = &doc["roots"][order];
+        for (mask, field) in doc["fields"].as_array().unwrap().iter().enumerate() {
+            let mut image = vec![0; 0x42c8];
+            put(&mut image, 0x28, 41);
+            put(&mut image, 0x4270, 37);
+            image[0x40c0..0x4138].copy_from_slice(&bytes(field[0].as_str().unwrap()));
+            let mut buffers = parts.clone();
+            for entry in field[1].as_array().unwrap() {
+                let id = entry[0].as_u64().unwrap();
+                assert!(
+                    buffers
+                        .insert(id, bytes(entry[1].as_str().unwrap()))
+                        .is_none()
+                );
+            }
+            let mut refs: BTreeMap<_, _> =
+                buffers.iter().map(|(&k, v)| (k, v.as_slice())).collect();
+            let second = address + split as u64;
+            assert!(refs.insert(address, &queue[..split]).is_none());
+            assert!(refs.insert(second, &queue[split..]).is_none());
+            let report =
+                Node115RootReport::from_compact_exchange_with_allocations(&image, 41, &refs)
+                    .unwrap();
+            let Some(CaptureSlot::Value(slot)) = report.slots().nth(41).unwrap().capture else {
+                panic!("missing slot 41 for order {order} mask {mask}");
+            };
+            assert_eq!(
+                encode_reduction_node(slot).unwrap(),
+                bytes(expected[0].as_str().unwrap()),
+                "order {order} mask {mask}"
+            );
+            assert_eq!(
+                compute_reduction_node_root(slot).unwrap().as_slice(),
+                bytes(expected[1].as_str().unwrap()),
+                "order {order} mask {mask}"
+            );
+            for (id, short) in [
+                (address, &queue[..split - 1]),
+                (second, &queue[split..queue.len() - 1]),
+            ] {
+                let old = refs.insert(id, short).unwrap();
+                let bad =
+                    Node115RootReport::from_compact_exchange_with_allocations(&image, 41, &refs)
+                        .unwrap();
+                assert!(bad.slots().nth(41).unwrap().capture.is_none());
+                refs.insert(id, old);
+            }
+        }
+    }
+}
