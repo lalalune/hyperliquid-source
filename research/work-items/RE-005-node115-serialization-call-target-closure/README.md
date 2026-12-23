@@ -39,20 +39,20 @@ GOT slot) are each detected. Every number below is in [offline.log](offline.log)
   closes the 44 `.got` destinations left open by the
   [data-references inventory](../RE-005-node115-serialization-data-references/README.md): they are code
   pointers and imports, not data objects.
-- Compare state: 271 targets raw-equal, **62 relocation-only** (19,504 B), none differing or uncompared.
+- Compare state (rerun 2026-12-23): 277 targets raw-equal, **56 relocation-only** (16,249 B), none differing or
+  uncompared. The first run (2026-12-22) had 271 and 62; six targets became raw-equal through other packets since.
 
-The 62 relocation-only targets by window owner:
+The 56 relocation-only targets by window owner:
 
 | Window component / dependency | Targets | Bytes |
 | --- | ---: | ---: |
 | consensus | 19 | 6,241 |
 | foundation/rust-core | 17 | 4,241 |
 | foundation/rust-alloc | 9 | 3,091 |
-| node-runtime | 5 | 2,496 |
-| foundation/vendored-crates | 3 | 1,213 |
 | consensus/rust-alloc | 3 | 543 |
 | abci | 2 | 594 |
-| serialization/vendored-crates | 1 | 536 |
+| foundation/vendored-crates | 2 | 533 |
+| node-runtime | 1 | 457 |
 | consensus/vendored-crates | 1 | 340 |
 | transport/rust-core | 1 | 166 |
 | foundation | 1 | 43 |
@@ -63,8 +63,8 @@ Their addresses are `not_raw_equal` in [summary.json](summary.json).
 
 - Observation: every function the serialization codecs reach has a window, and every window in the counted set
   is raw-equal. The call fields of the 192 codecs therefore point only at compared code.
-- Open: 62 targets are equal only outside relocation fields. Only `0x24e8860` (536 B) is registered under
-  `serialization` (with a `vendored-crates` dependency tag); the rest belong to other components' windows.
+- Open: 56 targets are equal only outside relocation fields. None is registered under `serialization` any more
+  (`0x24e8860`, 536 B, is raw-equal now); all belong to other components' windows.
 - Vtable and callback slots: [vtables.py](vtables.py) reads the 16 registered data objects that hold the 27
   `.data.rel.ro` destinations. They have 18 `R_X86_64_RELATIVE` slots that point at function starts (17
   distinct targets: 3 counted codecs and 14 other registered windows, all raw-equal) and 25 that point into
