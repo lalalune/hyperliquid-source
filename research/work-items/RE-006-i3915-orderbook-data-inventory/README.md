@@ -7,49 +7,50 @@
 
 ## Question
 
-Which data must be reproduced along with the 1,456 functions that the
+Which data must be reproduced along with the 1,487 functions that the
 [ownership inventory](../RE-006-i3915-orderbook-ownership-inventory/README.md) names as orderbook?
 
 ## Result
 
-The functions refer to 2,312 distinct data addresses. [data.tsv](data.tsv) has one row for each, with the number of
-functions that use it. The input is the 1,436 reviewed orderbook windows and 20 core-file functions of the ownership
+The functions refer to 2,393 distinct data addresses. [data.tsv](data.tsv) has one row for each, with the number of
+functions that use it. The input is the 1,467 reviewed orderbook windows and 20 core-file functions of the ownership
 inventory, so this packet is regenerated (`data.py --write`) whenever that inventory is. (Regenerated 2026-12-22: the
 2026-12-19 inventory refreshes had grown the input from 1,228 to 1,376 functions without a regeneration, which left
 the replay red. Regenerated again in run 10 of the orderbook lead, 2026-12-22, from the refreshed inventory at
 66a1c3c363 and after the jump-table owner moves of
 [RE-006-i3915-orderbook-table-owners](../RE-006-i3915-orderbook-table-owners/README.md). Regenerated in run 11,
-2026-12-22, from the inventory at df9ae0852a plus the seven UserData/PerpData windows moved from risk to orderbook.)
+2026-12-22, from the inventory at df9ae0852a plus the seven UserData/PerpData windows moved from risk to orderbook. Regenerated in run 12, 2026-12-23, from the inventory
+refreshed at a863ef7f09 after 31 more windows of the part workers.)
 
 | Section | Kind | Addresses |
 | --- | --- | ---: |
-| `.rodata` | constant or text | 1,604 |
-| `.data.rel.ro` | vtable | 328 |
-| `.data.rel.ro` | panic `Location` | 170 |
-| `.data.rel.ro` | pointer table, for example format pieces | 206 |
+| `.rodata` | constant or text | 1,671 |
+| `.data.rel.ro` | vtable | 336 |
+| `.data.rel.ro` | panic `Location` | 172 |
+| `.data.rel.ro` | pointer table, for example format pieces | 210 |
 | `.data` | other | 4 |
 
-The vtables point to 244 distinct methods and 37 distinct drop functions. 95 of the methods are among the 1,456 input
+The vtables point to 248 distinct methods and 37 distinct drop functions. 99 of the methods are among the 1,487 input
 functions.
 
 ## Who owns the slot targets
 
-[slots.tsv](slots.tsv) has one row per vtable slot (378 slots, 281 distinct targets) with the registry owner of its
+[slots.tsv](slots.tsv) has one row per vtable slot (386 slots, 285 distinct targets) with the registry owner of its
 target when the table was written (`slots.py --write`). The replay checks the slot and target columns against
 `data.tsv`; the owner column is a snapshot and later registry changes are only counted on stderr.
 Output: [slots.log](slots.log).
 
 | Owner of the slot target (snapshot) | Distinct targets |
 | --- | ---: |
-| registered library code (`dependency`; foundation 138, storage 4, action-wire 1) | 143 |
-| registered orderbook | 95 |
+| registered library code (`dependency`; foundation 140, storage 4, orderbook 3, action-wire 1) | 148 |
+| registered orderbook | 99 |
 | registered other first-party (assets 12, foundation 10, risk 3, action-wire 2, node-runtime 2, l1-shared 1, bridge 1, consensus 1) | 32 |
-| no registered window | 11 |
+| no registered window | 6 |
 
-314 of the 328 vtables have every slot on a registered window. That compares the code the slots point to, not the
-vtable words themselves; no vtable is compared with a rebuilt one here. The 11 open targets (2026-12-22, run 11; unchanged since run 10): 0x22f4740,
-0x23206f0, 0x23209b0, 0x2453a40, 0x24e9ec0, 0x24e9fc0, 0x25fe560, 0x25fe820, 0x2e30500, 0x51f7420, 0x582bdf0
-(0x2b47620 and 0x4ecf2c0 have windows since the earlier snapshot). None is in the orderbook work list. The list membership is a one-off join with the part lists, not part of the replay.
+327 of the 336 vtables have every slot on a registered window. That compares the code the slots point to, not the
+vtable words themselves; no vtable is compared with a rebuilt one here. The 6 open targets (2026-12-23, run 12): 0x22f4740,
+0x23206f0, 0x23209b0, 0x2453a40, 0x25fe560, 0x2e30500 (0x24e9ec0, 0x24e9fc0, 0x25fe820, 0x51f7420 and 0x582bdf0 have
+windows since run 11; 0x2b47620 and 0x4ecf2c0 since an earlier snapshot). None is in the orderbook work list. The list membership is a one-off join with the part lists, not part of the replay.
 
 ## Which data is already compared
 
@@ -59,13 +60,16 @@ is a snapshot and later registry changes are counted on stderr only. Output: [co
 
 | Section and kind | Covered by a data window | Addresses |
 | --- | ---: | ---: |
-| `.rodata` constant or text | 611 | 1,604 |
-| `.data.rel.ro` vtable | 135 | 328 |
-| `.data.rel.ro` pointer table | 124 | 206 |
-| `.data.rel.ro` panic `Location` | 95 | 170 |
+| `.rodata` constant or text | 611 | 1,671 |
+| `.data.rel.ro` vtable | 203 | 336 |
+| `.data.rel.ro` pointer table | 153 | 210 |
+| `.data.rel.ro` panic `Location` | 135 | 172 |
 | `.data` other | 0 | 4 |
 
-Snapshot of 2026-12-22 (run 11). The covering windows belong to orderbook (855), library code under foundation (72),
+Snapshot of 2026-12-23 (run 12): covering window components as printed in [coverage.log](coverage.log)
+(orderbook 862, library code under foundation 175, library code under orderbook 24, action-wire 13, library code under
+serialization 8, library code under storage 6, foundation 5, action-wire library 2, fees 2, risk 2, serialization 2,
+vaults library 1). The breakdown below is the run 11 snapshot. In run 11 the covering windows belong to orderbook (855), library code under foundation (72),
 action-wire (9), library code under serialization (8), library code under storage (6), library code under orderbook (7),
 foundation (3), risk (2), serialization (2) and fees (1). Since run 10, 54 library `Location` records (window ids
 `node115-foundation-deplocation-*`) and 9 `dyn Debug` vtables (`node115-core-dyn-debug-vtable-*`) registered by other
