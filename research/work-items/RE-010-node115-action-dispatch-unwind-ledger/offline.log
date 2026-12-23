@@ -838,3 +838,23 @@ open no-record 7 bytes 5764
 open not-built 16 bytes 5962
 registry drift since ledger: added 0 removed 0
 ledger.py: OK
+
+== 2026-12-22 collect.py: shell-script packets and windows registered later (new lines only)
+RE-010-node115-action-dispatch-hash32-parse-44daf80 verify exit 1 objects 0
+RE-010-i3912-agent-name-trim verify exit 0 objects 240
+RE-001-i3925-p01-delayed-owned-data verify exit 0 objects 169
+RE-010-node115-action-dispatch-hash32-parse-44daf80 functions 0 bound 0 new_windows 0 new_equal 0
+RE-010-i3912-agent-name-trim functions 7656 bound 3109 new_windows 13 new_equal 13
+RE-001-i3925-p01-delayed-owned-data functions 10214 bound 698 new_windows 1 new_equal 1
+exported 546 action-dispatch windows
+RE-001-i3917-action-dispatch-error-vec verify exit 0 objects 56
+RE-002-node115-l1map-keys-collect verify exit 0 objects 428
+RE-001-i3917-action-dispatch-error-vec functions 988 bound 900 new_windows 0 new_equal 0
+RE-002-node115-l1map-keys-collect functions 7842 bound 5934 new_windows 15 new_equal 16
+exported 549 action-dispatch windows
+(hash32-parse first failed: const-hex 1.14.0 not in the cargo cache; after cargo fetch --locked it built)
+$ python3 research/work-items/RE-010-node115-action-dispatch-unwind-ledger/ledger.py --refresh
+open no-record 5 bytes 4649
+open not-built 16 bytes 5962
+registry drift since ledger: added 0 removed 0
+ledger.py: OK
