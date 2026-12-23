@@ -38,7 +38,8 @@
   "7sampler6finish": "call counter 0x4770c90 (GOT 0x64eb1a8)",
   "drop_in_placeINtNtB4_6option6Opt": "drop of Option<Out> 0x4f35b00",
   "drop_in_placeNCNvNtCsXavaX3qgv3_": "drop of the Job closure 0x4f34390",
-  "l1map10large_next": "out-of-line btree Iter::next instance 0x5135060 (L1Map crate)"
+  "l1map10large_next": "out-of-line btree Iter::next instance 0x5135060 (L1Map crate)",
+  "l1reads6gather": "out-of-line Vec::from_iter instances 0x5acc1a0 (filtered keys) and 0x5accc80 (pairs)"
  },
  "cases": [
   {
@@ -56,6 +57,26 @@
    "label": "profiled RwLock read: L1Map<[u8; 20]-sized key, u32> value search (iter().any) in a scope closure",
    "bindings": {
     "l1map10large_next": "0x5135060"
+   }
+  },
+  {
+   "address": "0x4fc62e0",
+   "end": "0x4fc6ac1",
+   "symbol": "^_RNvNtCs[A-Za-z0-9]+_14profiled_locks7l1reads9r_4fc62e0$",
+   "component": "node-runtime",
+   "label": "profiled RwLock read: L1Map filtered key collection into Vec<20-byte key> (adapter captures the guarded value)",
+   "bindings": {
+    "l1reads6gather": "0x5acc1a0"
+   }
+  },
+  {
+   "address": "0x4fc6ad0",
+   "end": "0x4fc7291",
+   "symbol": "^_RNvNtCs[A-Za-z0-9]+_14profiled_locks7l1reads9r_4fc6ad0$",
+   "component": "node-runtime",
+   "label": "profiled RwLock read: L1Map pair collection into Vec<24-byte pair>",
+   "bindings": {
+    "l1reads6gather": "0x5accc80"
    }
   }
  ]

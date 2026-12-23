@@ -23,6 +23,31 @@ pub fn r_4fc4e60(id: &Id, l: &Lock<Holders>, value: &u32, site: &Site) -> bool {
     })
 }
 
+/// Stand-in for the out-of-line Vec::from_iter instances 0x5acc1a0 and 0x5accc80 (iterator passed by pointer).
+#[inline(never)]
+pub fn gather<I: Iterator>(it: I) -> Vec<I::Item> {
+    it.collect()
+}
+
+#[inline(never)]
+fn r_4fc62e0(l: &Lock<Holders>, site: Site) -> Vec<[u32; 5]> {
+    l.compute_read(|g| gather(g.map.iter().filter(move |(_, v)| **v as u64 == g.opaque[0]).map(|(k, _)| *k)), site)
+}
+#[inline(never)]
+fn r_4fc6ad0(l: &Lock<Holders>, site: Site) -> Vec<([u32; 5], u32)> {
+    l.compute_read(|g| gather(g.map.iter().map(|(k, v)| (*k, *v))), site)
+}
+/// Outer callers keep the readers out of line, as w_4fc5780 does for r_4fc5780.
+#[inline(never)]
+pub fn w_4fc62e0(l: &Lock<Holders>, site: &Site) -> Vec<[u32; 5]> {
+    r_4fc62e0(l, *site)
+}
+#[inline(never)]
+pub fn w_4fc6ad0(l: &Lock<Holders>, site: &Site) -> Vec<([u32; 5], u32)> {
+    r_4fc6ad0(l, *site)
+}
+
 pub fn keep() {
     black_box(r_4fc4e60 as *const ());
+    black_box((w_4fc62e0 as *const (), w_4fc6ad0 as *const ()));
 }
