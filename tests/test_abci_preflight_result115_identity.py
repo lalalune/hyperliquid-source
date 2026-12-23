@@ -148,11 +148,12 @@ class SectionIdentity(unittest.TestCase):
         for executable in (1, 0, 'yes', None):
             with self.subTest(executable=executable), self.assertRaises(ValueError):
                 subject.file_offset(b'abcd', [good], 0x100, 2, executable)
-        for data in ('abcd', memoryview(b'abcd'), [97, 98, 99, 100]):
+        for data in ('abcd', [97, 98, 99, 100]):
             with self.subTest(data=type(data)), self.assertRaises(ValueError):
                 subject.read_va(data, [good], 0x100, 2)
-        # bytearray image bytes stay readable (existing synthetic fixtures).
-        self.assertEqual(subject.read_va(bytearray(b'abcd'), [good], 0x100, 2), b'ab')
+        # Buffer views of the same image bytes stay readable (207e2e5d77).
+        for data in (bytearray(b'abcd'), memoryview(b'abcd')):
+            self.assertEqual(subject.read_va(data, [good], 0x100, 2), b'ab')
         with self.assertRaises(ValueError):
             subject.section_once([good], 7)
         with self.assertRaises(ValueError):
@@ -212,8 +213,11 @@ class SpecIdentity(unittest.TestCase):
         self.assertEqual(subject.decode_transfer(0x1000, b'\xe8\x00\x00\x00\x00'),
                          ('call', 0x1005))
         self.assertEqual(subject.decode_transfer(0x1000, b'\xeb\xfe'), ('jmp', 0x1000))
-        for raw in (bytearray(b'\xe8\x00\x00\x00\x00'), [0xe8, 0, 0, 0, 0],
-                    '\xe8\x00\x00\x00\x00', b'', memoryview(b'\xeb\xfe')):
+        # Buffer views decode as their bytes (207e2e5d77).
+        self.assertEqual(subject.decode_transfer(0x1000, bytearray(b'\xe8\x00\x00\x00\x00')),
+                         ('call', 0x1005))
+        self.assertEqual(subject.decode_transfer(0x1000, memoryview(b'\xeb\xfe')), ('jmp', 0x1000))
+        for raw in ([0xe8, 0, 0, 0, 0], '\xe8\x00\x00\x00\x00', b'', bytearray(), memoryview(b'')):
             with self.subTest(raw=type(raw)), self.assertRaises(ValueError):
                 subject.decode_transfer(0x1000, raw)
 
