@@ -465,3 +465,41 @@ $ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --writ
 $ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py
   }
 }
+$ git rev-parse HEAD
+84713400c475dab6b2e33897c020be3cde93d0c6
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/derive_refs.py --write
+{
+ "l1_shared_types": 18,
+ "derive_strings": 48,
+ "targets": 100,
+ "raw_hits": 454,
+ "functions": 155,
+ "dropped_not_an_operand": 4,
+ "outside_l1_shared": 9,
+ "unregistered": 16
+}
+0x184f030	132	lead	component:l1-shared	type-unsettled	node115-w20-serde-core-184f030	foundation	vendored-crates	ValidatorHardPolicy
+0x1995520	5027	proved	crate:rmp_serde	registered-symbol	node115-alt-decode3-1995520	foundation	vendored-crates	ValidatorHardPolicy
+0x1a5d780	6325	proved	component:l1-shared	own-type				Hyperliquidity
+0x1e68620	4309	proved	component:l1-shared	own-type				RawSignatureTracker
+0x1ed1180	11662	proved	component:l1-shared	own-type				AgentTracker
+0x1eeb790	5369	proved	component:l1-shared	own-type				Hyperliquidity
+0x1efc350	1828	lead	component:l1-shared	type-unsettled	node115-fp-elf-json-struct-reader-1efc350	consensus		ValidatorHardPolicy
+0x1f48870	3973	proved	component:l1-shared	own-type				RawSignatureTracker
+0x1f89dd0	4309	proved	component:l1-shared	own-type				RawSignatureTracker
+0x2fb79c0	1149	lead	component:l1-shared	type-unsettled				MultiSigVecData
+0x2fd5d00	132	lead	component:l1-shared	type-unsettled	node115-w20-serde-core-2fd5d00	foundation	vendored-crates	ValidatorHardPolicy
+0x3090750	6325	proved	component:l1-shared	own-type				Hyperliquidity
+0x31fe860	10349	lead	component:l1-shared	type-unsettled	alt-state-type-31fe860	action-wire		MultiSigVecData
+0x327f3a0	5027	proved	crate:rmp_serde	registered-symbol	node115-alt-decode3-327f3a0	foundation	vendored-crates	ValidatorHardPolicy
+0x3f80c30	4352	proved	component:l1-shared	own-type				RawSignatureTracker
+0x3f82010	3993	proved	component:l1-shared	own-type				RawSignatureTracker
+0x3f83c50	4192	proved	component:l1-shared	own-type				RawSignatureTracker
+0x3f84de0	4207	proved	component:l1-shared	own-type				RawSignatureTracker
+0x3f86a60	4347	proved	component:l1-shared	own-type				RawSignatureTracker
+0x402f2f0	5401	proved	component:l1-shared	own-type				Hyperliquidity
+0x4049cb0	1969	lead	component:l1-shared	type-unsettled	node115-fp-elf-json-struct-reader-4049cb0	consensus		ValidatorHardPolicy
+0x40b9cd0	11895	proved	component:l1-shared	own-type				AgentTracker
+0x4826980	132	lead	component:l1-shared	type-unsettled	node115-w20-serde-core-4826980	foundation	vendored-crates	ValidatorHardPolicy
+0x4912500	5027	proved	crate:rmp_serde	registered-symbol	node115-alt-decode3-4912500	foundation	vendored-crates	ValidatorHardPolicy
+0x4a22f10	6325	proved	component:l1-shared	own-type				Hyperliquidity
