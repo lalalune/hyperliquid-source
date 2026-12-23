@@ -254,6 +254,27 @@ def main():
     check("sum-ticker-key-u32", ticker_sum([{(1 << 32) + 5: 9}], 0, 5), 9)
     check("sum-ticker-neg-u32", ticker_sum([{0xFFFFFFFF: 11}], 0, -1), 11)
 
+    # Multibyte UTF-8 names count bytes, not Python chars, against 0xc7 (199).
+    mb_ticker = "a" + "\u00e9" * 100  # 101 chars, 201 UTF-8 bytes
+    got_mb_tline = ticker_line(mb_ticker, 7)
+    check("ticker-line-utf8-bytes-199",
+          (len(got_mb_tline.encode("utf-8")), got_mb_tline),
+          (199, "a" + "\u00e9" * 99))
+    mb_split = "\u00e9" * 150  # 150 chars, 300 UTF-8 bytes (splits at byte 199)
+    got_mb_split = ticker_line(mb_split, 7)
+    check("ticker-line-utf8-split-199",
+          got_mb_split.encode("utf-8", errors="surrogateescape"),
+          (mb_split + " COUNT : 7\n").encode("utf-8")[:199])
+    # Histogram line with multibyte name (<199 chars) crossing 199/200 UTF-8 bytes.
+    rem = 199 - suffix_len
+    mb_h199 = ("a" if rem % 2 else "") + "\u00e9" * (rem // 2)
+    mb_h200 = mb_h199 + "b"
+    check("hist-line-utf8-keep-199",
+          len(histogram_line(mb_h199, hdata).encode("utf-8")), 199)
+    check("hist-line-utf8-omit-200", histogram_line(mb_h200, hdata), "")
+    # 0x607046e..0x6070471: shl %cl,%rax masks shard_bits mod 64 (0x3f).
+    check("sum-shard-bits-mod64", ticker_sum([{5: 13}], 64, 5), 13)
+
     print("%d checks, %d failed" % (CHECKS, FAILED))
     return 1 if FAILED else 0
 
