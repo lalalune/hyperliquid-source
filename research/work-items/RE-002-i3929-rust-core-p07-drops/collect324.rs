@@ -61,6 +61,28 @@ pub mod t50f9f80 {
     pub fn run() { super::black_box((select as *const (), select_vec as *const ())); }
 }
 
+/// 0x561f440 (289 B, callers 0x4fd0f46 and 0x4fd0f86 in the fold 0x4fd0ee0): the for_each closure of
+/// VecDeque::clone (write_iter through Cloned<vec_deque::Iter>) for 40-byte rows. Observed in #115: the row is a u64
+/// key, then a value whose first word is a Vec capacity with niche 0x8000000000000000 (None); the Some payload is a Vec
+/// of 24-byte elements cloned element by element (not memcpy, so the element is Clone but not Copy) and one more u64
+/// that is read before the Vec is cloned although it lies after it. Stand-in: (u64, Option<S>), S { n: u64, v: Vec<W> }
+/// (rustc puts v first for its niche), W(u64, Option<u64>). A [u64; 3] element gives an indexed copy loop instead of the
+/// #115 pointer bump, and Option<(Vec<W>, u64)> reads the u64 after the copy (both 288-289 B, not equal).
+pub mod t561f440 {
+    use std::collections::VecDeque;
+    #[derive(Clone)]
+    pub struct W(pub u64, pub Option<u64>);
+    #[derive(Clone)]
+    pub struct S { pub n: u64, pub v: Vec<W> }
+    pub type Row = (u64, Option<S>);
+    #[inline(never)]
+    pub fn copy(d: &VecDeque<Row>) -> VecDeque<Row> { d.clone() }
+    #[inline(never)]
+    pub fn copy_into(d: &VecDeque<Row>, e: &mut VecDeque<Row>) { e.clone_from(d) }
+    pub fn run() { super::black_box((copy as *const (), copy_into as *const ())); }
+}
+
 fn main() {
     t50f9f80::run();
+    t561f440::run();
 }
