@@ -51,11 +51,17 @@ impl<V> HistoryRows<V> {
 
     // 0x3cdba10 checks the size before insertion. A hit never promotes.
     fn upsert(&mut self, round: u64, value: V) {
+        self.insert_round(round, value, true);
+    }
+
+    fn insert_round(&mut self, round: u64, value: V, replace: bool) {
         self.compact();
         if let Self::Ring(rows) = self {
             match rows.binary_search_by_key(&round, |entry| entry.0) {
                 Ok(i) => {
-                    rows[i].1 = value;
+                    if replace {
+                        rows[i].1 = value;
+                    }
                     return;
                 }
                 Err(i) if rows.len() < 64 => {
@@ -66,7 +72,11 @@ impl<V> HistoryRows<V> {
             }
         }
         if let Self::Tree(tree) = self {
-            tree.insert(round, value);
+            if replace {
+                tree.insert(round, value);
+            } else {
+                tree.entry(round).or_insert(value);
+            }
         }
     }
 
@@ -278,5 +288,30 @@ impl StakeHistory<super::membership::ExecutionStakeRow> {
             jailed,
             stakes: self.execution_updates(after.map(|(_, round)| round), state, live),
         }
+    }
+}
+
+/// History fields at validator-set offsets 0 and 0x28. Anchors are
+/// supplied by the caller and stay independent of received rounds.
+pub struct ValidatorHistories {
+    pub stakes: StakeHistory<super::membership::ExecutionSigners>,
+    pub jailed: StakeHistory<std::collections::BTreeSet<crate::Address>>,
+}
+
+impl ValidatorHistories {
+    /// 0x2cbff8b and 0x2cbffa5. Occupied rounds retain the original
+    /// payload. Trim each history once after processing its entire vector.
+    pub fn receive(&mut self, batch: ExecutionBatch) {
+        self.jailed.rows.receive(batch.jailed);
+        self.stakes.rows.receive(batch.stakes);
+    }
+}
+
+impl<V> HistoryRows<V> {
+    fn receive(&mut self, updates: Vec<(u64, V)>) {
+        for (round, value) in updates {
+            self.insert_round(round, value, false);
+        }
+        self.retain_latest(30);
     }
 }
