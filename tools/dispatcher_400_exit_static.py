@@ -214,7 +214,25 @@ def sections(data):
 
 def va_to_offset(secs, va, length=1):
     """File offset of a VA through its section (never a fixed delta)."""
+    # Native ELF64 fields are qwords (section type a dword): a
+    # bool/float/int-subclass VA or length, a non-positive length
+    # (which let a VA past the section end map to an offset), or a
+    # malformed section row must not be recorded as evidence.
+    if type(secs) is not list:
+        raise ValueError('va_to_offset requires exact list secs')
+    if type(va) is not int or not 0 <= va < 1 << 64:
+        raise ValueError('va_to_offset requires exact qword va')
+    if type(length) is not int or not 1 <= length <= (1 << 64) - va:
+        raise ValueError('va_to_offset requires exact positive qword length')
     for sec in secs:
+        if type(sec) is not dict:
+            raise ValueError('va_to_offset requires exact dict section')
+        for field, bits in (("type", 32), ("address", 64),
+                            ("offset", 64), ("size", 64)):
+            value = sec.get(field)
+            if type(value) is not int or not 0 <= value < 1 << bits:
+                raise ValueError(
+                    'va_to_offset requires exact %s section field' % field)
         if sec["type"] == 8 or sec["size"] == 0:
             continue
         if sec["address"] <= va and va + length <= sec["address"] + sec["size"]:
