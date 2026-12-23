@@ -2,9 +2,10 @@
 
 Models only the established semantics from
 research/work-items/RE-001-rebuild-replace-56120-115/:
-destination pair rebuild, fresh 0x58-byte object construction, lazy
-singleton link, install of the (view, owner) pair, and release of the
-previous owner. Refcount increments follow the guard-byte rule only as
+destination pair rebuild, 16-byte zero-store of dest+0x20..+0x2f
+(clearing both view and owner), fresh 0x58-byte object construction,
+lazy singleton link, install of the (view, owner) pair, and reload of
+dest+0x28 for conditional tail-release. Refcount increments follow the guard-byte rule only as
 event counts (plain vs locked increment is not observable in the model).
 The 0x6099ce0 subobject call is recorded as an event; its inner effect
 is unknown and is not modelled.
@@ -192,20 +193,25 @@ def apply(dest, src_a, src_b, singleton, emit):
     singleton._validate()
     if not callable(emit):
         raise TypeError("emit must be callable")
-    old_owner = dest.owner
-    _validate_optional_ref(old_owner, allow_new_object=True)
+    _validate_optional_ref(dest.owner, allow_new_object=True)
     events = []
     dest.a0, dest.a1 = a0, a1
     incref(a1, events)
     dest.b0, dest.b1 = b0, b1
     incref(b1, events)
+    # 0x5d5617a..0x5d56183: pxor %xmm0,%xmm0; movups %xmm0,0x20(%rbx) zeroes
+    # all 16 bytes across dest+0x20 (view) AND dest+0x28 (owner).
     dest.view = None
+    dest.owner = None
     new = NewObject()
     init_subobject(new.sub, dest, events)
     new.sub.table = DERIVED_TABLE
     new.b0, new.b1 = b0, b1
     incref(b1, events)
     new.singleton_link = singleton.get(events)["first_slot"]
+    # 0x5d561f1..0x5d56204: reload 0x28(%rbx) AFTER the earlier movups zero-store
+    # and install (new+0x10, new); pre-existing dest.owner is already NULL.
+    old_owner = dest.owner
     dest.view = new.sub
     dest.owner = new
     if old_owner is not None:
