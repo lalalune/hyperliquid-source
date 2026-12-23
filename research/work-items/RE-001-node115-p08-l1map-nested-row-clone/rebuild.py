@@ -23,12 +23,15 @@ spec.loader.exec_module(ops)
 rows = ops.rows
 OPS_STARTS = {r['start'] for r in json.loads((SOURCE.parent/'records.json').read_text())['records']}
 _discover = rows.discover
+# Functions the probes also reproduce that another packet registers: BTreeMap<u64, Inner>::clone_subtree belongs to
+# the rust-alloc clone_subtree work of rust-alloc-p05 (an EpochState row there).
+LEFT_TO_OTHERS = {0x52346e0}
 
 
 def discover(target, built):
     """The search of the rows packet, without FDEs that the alt-l1map-ops packet records."""
     found, rejected = _discover(target, built)
-    return {s: n for s, n in found.items() if s not in OPS_STARTS}, rejected
+    return {s: n for s, n in found.items() if s not in OPS_STARTS and s not in LEFT_TO_OTHERS}, rejected
 
 
 ops.HERE = rows.HERE = HERE

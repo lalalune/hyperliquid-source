@@ -20,7 +20,7 @@ class L1MapNestedRowClone(unittest.TestCase):
 
     def test_stored_bodies_still_equal_the_node(self):
         totals = json.loads(self.run_script('rebuild.py').strip().splitlines()[-1])
-        self.assertEqual((totals['windows'], totals['bytes']), (2, 512))
+        self.assertEqual((totals['windows'], totals['bytes']), (3, 766))
 
     def test_shard_matches_records(self):
         self.run_script('register.py')
@@ -29,7 +29,7 @@ class L1MapNestedRowClone(unittest.TestCase):
         mine = {r['start'] for r in json.loads((ITEM/'records.json').read_text())['records']}
         ops = {r['start'] for r in json.loads((OPS/'records.json').read_text())['records']}
         rings = {r['start'] for r in json.loads((RINGS/'records.json').read_text())['records']}
-        self.assertEqual(mine, {0x561c3e0, 0x561e560})
+        self.assertEqual(mine, {0x561c3e0, 0x561e560, 0x561f000})
         self.assertFalse(mine & (ops | rings))
 
     def test_manifest(self):
