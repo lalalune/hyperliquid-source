@@ -70,6 +70,98 @@ VALUE_FIXED = {
 }
 
 
+def _pinned(name, expected):
+    # RELATIVE/TARGET/PACKET/SHA256 pin the captured
+    # node #115 image and evidence packet, the
+    # user_states/entry/value serializer addresses
+    # 0x446b620/0x4663f30/0x3beac00 and CALLER the
+    # lea rdi,[rbx+0x60] call site, and USER_STATES/
+    # HELPER_FIELDS/ENTRY_FIXED/ENTRY_CALLS/
+    # VALUE_FIELDS/VALUE_FIXED the six struct fields,
+    # 0x98 entry stride/key layout and six per-user
+    # value fields bind() checks: rebound or emptied,
+    # bind() skipped field/entry/value checks or
+    # spelled another layout as this one.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('RELATIVE', 'artifacts/node/115/hl-node')
+    _pinned('TARGET', ROOT / 'artifacts/node/115/hl-node')
+    _pinned('PACKET', ROOT / 'research/work-items/RE-008-clearinghouse-user-states-115')
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('US_SERIALIZER', 0x446b620)
+    _pinned('ENTRY_SERIALIZER', 0x4663f30)
+    _pinned('VALUE_SERIALIZER', 0x3beac00)
+    _pinned('CALLER', (71836228, '488d7b60', 71836281))
+    _pinned('USER_STATES', (('user_to_state',
+  71743089,
+  13,
+  71743104,
+  '4889d9',
+  0,
+  71743107,
+  73809712),
+ ('users_with_positions',
+  71743131,
+  20,
+  71743161,
+  '488db3b0000000',
+  176,
+  71743217,
+  73485568),
+ ('check_all_users_for_liquidatables',
+  71743253,
+  33,
+  71743246,
+  '488d8be0000000',
+  224,
+  71743268,
+  73701440),
+ ('asset_to_oi_szi',
+  71743291,
+  15,
+  71743284,
+  '488d8b90000000',
+  144,
+  71743306,
+  73812032)))
+    _pinned('HELPER_FIELDS', (('open_order_tracker',
+  72304144,
+  72304164,
+  18,
+  71743316,
+  '488d7348',
+  72,
+  71743323),
+ ('ar',
+  72305360,
+  72305380,
+  2,
+  71743333,
+  '4881c3c8000000',
+  200,
+  71743346)))
+    _pinned('ENTRY_FIXED', {73809873: '4869c398000000',
+ 73810194: '480580000000',
+ 73810322: 'be2a000000',
+ 73810327: 'b914000000'})
+    _pinned('ENTRY_CALLS', {73810350: 65959312, 73810525: 62827520})
+    _pinned('VALUE_FIELDS', (('u', 62827908, 62827540, '488b4748', 72, 62827999, 69030784),
+ ('p', 62828069, 62828152, '4c89ef', 0, 62828158, 69232912),
+ ('D', 62828224, 62827611, '498d7d28', 40, 62828244, 73715856),
+ ('l', 62828293, 62828326, '498d5d68', 104, 62828399, 72953520),
+ ('S', 62828435, 62828468, '498d7d50', 80, 62828521, 57103024),
+ ('r', 62828563, 62828559, '4983c560', 96, 62828583, 73791872)))
+    _pinned('VALUE_FIXED', {62827896: '4c8b6c2460',
+ 62827901: '4c8b742468',
+ 62827994: '488b742448',
+ 62828241: '4c89f1',
+ 62828580: '4c89e9'})
+
+
+
 def fixed(data, va, expect):
     if type(data) is not bytes or type(va) is not int or type(expect) is not str:
         raise ValueError('fixed requires exact bytes data, int va and str expect')
@@ -99,6 +191,7 @@ def name_at(data, lea_va, length):
 
 
 def bind(data, fdes=None):
+    _pinned_constants()
     if type(data) is not bytes or (fdes is not None and type(fdes) is not list):
         raise ValueError('bind requires exact bytes data and list fdes')
     fixed(data, CALLER[0], CALLER[1])
@@ -196,6 +289,7 @@ def render(result):
 
 
 def generate(binary=TARGET, output=PACKET):
+    _pinned_constants()
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:
@@ -207,6 +301,7 @@ def generate(binary=TARGET, output=PACKET):
 
 
 def main(argv=None):
+    _pinned_constants()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, default=PACKET)
     parser.add_argument('--check', action='store_true')
