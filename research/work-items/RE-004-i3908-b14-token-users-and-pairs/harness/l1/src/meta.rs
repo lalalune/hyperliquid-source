@@ -32,7 +32,7 @@ impl SpotMeta {
     }
 
     pub fn token_mut(&mut self, token: usize) -> &mut TokenInfo {
-        self.token_infos.get_mut(token).unwrap()
+        crate::spot_meta::token_mut(&mut self.token_infos, token)
     }
 
     #[inline]
