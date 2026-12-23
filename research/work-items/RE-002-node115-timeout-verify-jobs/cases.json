@@ -1,0 +1,167 @@
+{
+ "builds": {
+  "main-u6": {
+   "manifest": "harness/Cargo.toml",
+   "units": 6
+  },
+  "main-u4": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4
+  }
+ },
+ "auto_readme": {
+  "title": "Rayon jobs of three parallel checks that stop at the first error",
+  "issues": "#11389, #3929",
+  "notes": "Three parallel checks that stop at the first error, as `par_iter().try_for_each(check)` over a table: a ring buffer (two slices of\n104-byte entries, a 24-byte key and an 80-byte value) or a tree, whose entries rayon first collects into a vector of reference pairs.\n\nObserved in node #115:\n\n- 0x5b37b70 (1,444 bytes) and 0x5b3bd10 (1,299 bytes) are the bridge helpers of the 104-byte slice items and of the drained 16-byte\n  reference pairs. They call the `TryReduceFolder` loops 0x564c120 and 0x564c4b0, which call the closure 0x5942cc0 once per entry\n  (RE-008-node115-consensus-timeout-sig-closure: the signature check of a timeout certificate).\n- The `join_context` closures exist twice: 0x544b280 (1,594), 0x54517c0 (1,577) and 0x54532c0 (1,415) next to the jobs, 0x59defb0 (1,472),\n  0x59e4d50 (1,396) and 0x59e6a90 (1,396) next to the registry. 0x544b280 and 0x59defb0 join the two halves of the ring buffer.\n- 0x5447ff0 (440), 0x54468a0 (416) and 0x54456c0 (408) are `StackJob::run_inline` of the three jobs.\n- The result is a 72-byte enum with a one-byte tag: 0..=0x2d are 46 error variants, 0x2e is `Ok(())`, 0x2f and 0x31 are the `None` and\n  `Panic` states of the job result. Only the variants 0x10 (two buffers at +8 and +0x20), 0x13 and 0x20 (one buffer at +8) own memory.\n\nEqual but not registered here: the same builds also emit `StackJob::execute` 0x5663bf0 (864), 0x5664ce0 (908) and 0x5660fb0 (816) of\nthese jobs, equal outside the relocation fields. The thread-local field check of `tools/byte_progress.py` accepts only `mov r12, rdx`\nbetween the two panic-count instructions; these bodies store both registers to the stack there, so they stay open.\n\nInferred: the element types, the names of the error variants and the four steps of the closure. The steps are opaque stand-ins.\n\nBuild devices: the unit count; filler functions that make the units of `rayon_core::job`, `rayon_core::registry`,\n`rayon::iter::try_reduce`, `alloc::raw_vec` and the crate root large, so that rustc keeps them apart as in the node; a second user of the\ndrop glue of the error enum among the jobs; `#[inline(never)]` stand-ins for the called first-party functions."
+ },
+ "bindings": {
+  "^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_3vec13DrainProducerTRAyj3_RAyja_EEINtNtB6_3map11MapConsumerINtNtB6_10try_reduce17TryReduceConsumerINvNvNtB6_16ParallelIterator12try_for_each2okINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultEENvYuNtNtB3J_7default7Default7defaultENCNvB4j_6verify0EEB4j_(\\.llvm\\.\\d+)?$": "0x5b3bd10",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_4cell10UnsafeCellINtNtCs[0-9A-Za-z]+_10rayon_core3job9JobResultINtNtB4_6option6OptionNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultEEEEB2c_(\\.llvm\\.\\d+)?$": "0x5629950",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice12IterProducerTAyj3_Ayja_EEINtNtB6_3map11MapConsumerIB1T_INtNtB6_10try_reduce17TryReduceConsumerINvNvNtB6_16ParallelIterator12try_for_each2okINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultEENvYuNtNtB3N_7default7Default7defaultENCNvB4n_6verify0ENCB5P_s_0EEB4n_(\\.llvm\\.\\d+)?$": "0x5b37b70",
+  "^_ZN4core3ops8function6FnOnce9call_once17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bbd780",
+  "^_ZN10rayon_core8registry15global_registry17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bbc210",
+  "^_RNvMs4_NtCs[0-9A-Za-z]+_15crossbeam_deque5dequeINtB5_6WorkerNtNtCs[0-9A-Za-z]+_10rayon_core3job6JobRefE6resizeCs[0-9A-Za-z]+_27node115_timeout_verify_jobs(\\.llvm\\.\\d+)?$": "0x4e2cdf0",
+  "^_RNvXs2_NtCs[0-9A-Za-z]+_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvNvNtB7_4join12join_context6call_bINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultENCINvNvB1k_4join4callB1P_NCINvXs_NtNtCs[0-9A-Za-z]+_5rayon4iter5chainINtB3P_5ChainINtNtB3T_5slice4IterTAyj3_Ayja_EEB4B_ENtB3R_16ParallelIterator15drive_unindexedINtNtB3R_3map11MapConsumerIB5T_INtNtB3R_10try_reduce17TryReduceConsumerINvNvB5d_12try_for_each2okB1P_ENvYuNtNtB1U_7default7Default7defaultENCNvB2u_6verify0ENCB89_s_0EEs_0E0E0B1P_ENtB5_3Job7executeB2u_(\\.llvm\\.\\d+)?$": "0x5663bf0",
+  "^_RNvMs4_NtCs[0-9A-Za-z]+_15crossbeam_deque5dequeINtB5_6WorkerNtNtCs[0-9A-Za-z]+_10rayon_core3job6JobRefE3popCs[0-9A-Za-z]+_27node115_timeout_verify_jobs(\\.llvm\\.\\d+)?$": "0x4e2cc90",
+  "^_RNvMs8_NtCs[0-9A-Za-z]+_15crossbeam_deque5dequeINtB5_7StealerNtNtCs[0-9A-Za-z]+_10rayon_core3job6JobRefE5stealCs[0-9A-Za-z]+_27node115_timeout_verify_jobs(\\.llvm\\.\\d+)?$": "0x4e2d200",
+  "^_ZN10rayon_core6unwind16resume_unwinding17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bbebc0",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RNvMs1_NtCs[0-9A-Za-z]+_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvNvNtB7_4join12join_context6call_bINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultENCINvNvB1k_4join4callB1P_NCINvXs_NtNtCs[0-9A-Za-z]+_5rayon4iter5chainINtB3P_5ChainINtNtB3T_5slice4IterTAyj3_Ayja_EEB4B_ENtB3R_16ParallelIterator15drive_unindexedINtNtB3R_3map11MapConsumerIB5T_INtNtB3R_10try_reduce17TryReduceConsumerINvNvB5d_12try_for_each2okB1P_ENvYuNtNtB1U_7default7Default7defaultENCNvB2u_6verify0ENCB89_s_0EEs_0E0E0B1P_E10run_inlineB2u_(\\.llvm\\.\\d+)?$": "0x5447ff0",
+  "^_ZN10rayon_core5sleep5Sleep16wake_any_threads17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bc0d90",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking5panic(\\.llvm\\.\\d+)?$": "0x1680e60",
+  "^_ZN10rayon_core8registry12WorkerThread15wait_until_cold17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bbbb60",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_mul_overflow(\\.llvm\\.\\d+)?$": "0x1681dc0",
+  "^_RNvCs[0-9A-Za-z]+_7___rustc20___rust_panic_cleanup(\\.llvm\\.\\d+)?$": "0x5bb19f0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_3std9panicking11panic_count18GLOBAL_PANIC_COUNT(\\.llvm\\.\\d+)?$": "0x6500090",
+  "^_RNvNCNKNvNtNtCs[0-9A-Za-z]+_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL_VAL(\\.llvm\\.\\d+)?$": "tls:-1120",
+  "^_ZN10rayon_core4join23join_recover_from_panic17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bc0aa0",
+  "^_RNvXs2_NtCs[0-9A-Za-z]+_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvNvNtB7_4join12join_context6call_bINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultENCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3t_5slice12IterProducerTAyj3_Ayja_EEINtNtB3r_3map11MapConsumerIB5f_INtNtB3r_10try_reduce17TryReduceConsumerINvNvNtB3r_16ParallelIterator12try_for_each2okB1P_ENvYuNtNtB1U_7default7Default7defaultENCNvB2u_6verify0ENCB7P_s_0EEs_0E0B1P_ENtB5_3Job7executeB2u_(\\.llvm\\.\\d+)?$": "0x5664ce0",
+  "^_RNvMs1_NtCs[0-9A-Za-z]+_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvNvNtB7_4join12join_context6call_bINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultENCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3t_5slice12IterProducerTAyj3_Ayja_EEINtNtB3r_3map11MapConsumerIB5f_INtNtB3r_10try_reduce17TryReduceConsumerINvNvNtB3r_16ParallelIterator12try_for_each2okB1P_ENvYuNtNtB1U_7default7Default7defaultENCNvB2u_6verify0ENCB7P_s_0EEs_0E0B1P_E10run_inlineB2u_(\\.llvm\\.\\d+)?$": "0x54468a0",
+  "^_RNvXs2_NtCs[0-9A-Za-z]+_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvNvNtB7_4join12join_context6call_bINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultENCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3t_3vec13DrainProducerTRAyj3_RAyja_EEINtNtB3r_3map11MapConsumerINtNtB3r_10try_reduce17TryReduceConsumerINvNvNtB3r_16ParallelIterator12try_for_each2okB1P_ENvYuNtNtB1U_7default7Default7defaultENCNvB2u_6verify0EEs_0E0B1P_ENtB5_3Job7executeB2u_(\\.llvm\\.\\d+)?$": "0x5660fb0",
+  "^_RNvMs1_NtCs[0-9A-Za-z]+_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvNvNtB7_4join12join_context6call_bINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultENCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3t_3vec13DrainProducerTRAyj3_RAyja_EEINtNtB3r_3map11MapConsumerINtNtB3r_10try_reduce17TryReduceConsumerINvNvNtB3r_16ParallelIterator12try_for_each2okB1P_ENvYuNtNtB1U_7default7Default7defaultENCNvB2u_6verify0EEs_0E0B1P_E10run_inlineB2u_(\\.llvm\\.\\d+)?$": "0x54456c0",
+  "^_RINvYINtNtNtCs[0-9A-Za-z]+_5rayon4iter10try_reduce15TryReduceFolderINvNvNtB8_16ParallelIterator12try_for_each2okINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultEEB1L_EINtNtB8_8plumbing6FolderB1L_E12consume_iterINtNtNtNtB1Q_4iter8adapters3map3MapIB42_INtNtNtB1Q_5slice4iter4IterTAyj3_Ayja_EERNCNvB2q_6verifys_0ERNCB5m_0EEB2q_(\\.llvm\\.\\d+)?$": "0x564c120",
+  "^_RINvNtCs[0-9A-Za-z]+_10rayon_core8registry9in_workerNCINvNtB4_4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1r_5slice12IterProducerTAyj3_Ayja_EEINtNtB1p_3map11MapConsumerIB3d_INtNtB1p_10try_reduce17TryReduceConsumerINvNvNtB1p_16ParallelIterator12try_for_each2okINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultEENvYuNtNtB5a_7default7Default7defaultENCNvB5K_6verify0ENCB7c_s_0EE0NCB1i_s_0B55_B55_E0TB55_B55_EEB5K_(\\.llvm\\.\\d+)?$": "0x59ee480",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking9panic_fmt(\\.llvm\\.\\d+)?$": "0x1680e80",
+  "^_RINvYINtNtNtCs[0-9A-Za-z]+_5rayon4iter10try_reduce15TryReduceFolderINvNvNtB8_16ParallelIterator12try_for_each2okINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultEEB1L_EINtNtB8_8plumbing6FolderB1L_E12consume_iterINtNtNtNtB1Q_4iter8adapters3map3MapINtNtBa_3vec10SliceDrainTRAyj3_RAyja_EERNCNvB2q_6verify0EEB2q_(\\.llvm\\.\\d+)?$": "0x564c4b0",
+  "^_RINvNtCs[0-9A-Za-z]+_10rayon_core8registry9in_workerNCINvNtB4_4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1r_3vec13DrainProducerTRAyj3_RAyja_EEINtNtB1p_3map11MapConsumerINtNtB1p_10try_reduce17TryReduceConsumerINvNvNtB1p_16ParallelIterator12try_for_each2okINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultEENvYuNtNtB56_7default7Default7defaultENCNvB5G_6verify0EE0NCB1i_s_0B51_B51_E0TB51_B51_EEB5G_(\\.llvm\\.\\d+)?$": "0x59eedf0"
+ },
+ "cases": [
+  {
+   "address": "0x54456c0",
+   "build": "main-u6",
+   "symbol": "^_RNvMs1_NtCs[0-9A-Za-z]+_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvNvNtB7_4join12join_context6call_bINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultENCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3t_3vec13DrainProducerTRAyj3_RAyja_EEINtNtB3r_3map11MapConsumerINtNtB3r_10try_reduce17TryReduceConsumerINvNvNtB3r_16ParallelIterator12try_for_each2okB1P_ENvYuNtNtB1U_7default7Default7defaultENCNvB2u_6verify0EEs_0E0B1P_E10run_inlineB2u_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<rayon_core::job::StackJob<rayon_core::latch::SpinLatch, rayon_core::join::join_context::call_b<core::result::Result<(), node115_timeout_verify_jobs::Fault>, rayon::iter: [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x54468a0",
+   "build": "main-u6",
+   "symbol": "^_RNvMs1_NtCs[0-9A-Za-z]+_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvNvNtB7_4join12join_context6call_bINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultENCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3t_5slice12IterProducerTAyj3_Ayja_EEINtNtB3r_3map11MapConsumerIB5f_INtNtB3r_10try_reduce17TryReduceConsumerINvNvNtB3r_16ParallelIterator12try_for_each2okB1P_ENvYuNtNtB1U_7default7Default7defaultENCNvB2u_6verify0ENCB7P_s_0EEs_0E0B1P_E10run_inlineB2u_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<rayon_core::job::StackJob<rayon_core::latch::SpinLatch, rayon_core::join::join_context::call_b<core::result::Result<(), node115_timeout_verify_jobs::Fault>, rayon::iter: [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x5447ff0",
+   "build": "main-u6",
+   "symbol": "^_RNvMs1_NtCs[0-9A-Za-z]+_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvNvNtB7_4join12join_context6call_bINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultENCINvNvB1k_4join4callB1P_NCINvXs_NtNtCs[0-9A-Za-z]+_5rayon4iter5chainINtB3P_5ChainINtNtB3T_5slice4IterTAyj3_Ayja_EEB4B_ENtB3R_16ParallelIterator15drive_unindexedINtNtB3R_3map11MapConsumerIB5T_INtNtB3R_10try_reduce17TryReduceConsumerINvNvB5d_12try_for_each2okB1P_ENvYuNtNtB1U_7default7Default7defaultENCNvB2u_6verify0ENCB89_s_0EEs_0E0E0B1P_E10run_inlineB2u_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<rayon_core::job::StackJob<rayon_core::latch::SpinLatch, rayon_core::join::join_context::call_b<core::result::Result<(), node115_timeout_verify_jobs::Fault>, rayon_core:: [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x544b280",
+   "build": "main-u6",
+   "symbol": "^_RNCINvNtCs[0-9A-Za-z]+_10rayon_core4join12join_contextNCINvNvB4_4join4callINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultENCINvXs_NtNtCs[0-9A-Za-z]+_5rayon4iter5chainINtB2K_5ChainINtNtB2O_5slice4IterTAyj3_Ayja_EEB3w_ENtB2M_16ParallelIterator15drive_unindexedINtNtB2M_3map11MapConsumerIB4O_INtNtB2M_10try_reduce17TryReduceConsumerINvNvB48_12try_for_each2okB19_ENvYuNtNtB1e_7default7Default7defaultENCNvB1O_6verify0ENCB74_s_0EE0E0NCIBS_B19_NCB2E_s_0E0B19_B19_E0B1O_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rayon_core::join::join_context::<rayon_core::join::join::call<core::result::Result<(), node115_timeout_verify_jobs::Fault>, <rayon::iter::chain::Chain<rayon::slice::Iter< [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultEBI_(\\.llvm\\.\\d+)?$": "0x56365d0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10rayon_core3job8StackJobNtNtBL_5latch9SpinLatchNCINvNvNtBL_4join12join_context6call_bINtNtB4_6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultENCINvNvB1S_4join4callB2n_NCINvXs_NtNtCs[0-9A-Za-z]+_5rayon4iter5chainINtB47_5ChainINtNtB4b_5slice4IterTAyj3_Ayja_EEB4T_ENtB49_16ParallelIterator15drive_unindexedINtNtB49_3map11MapConsumerIB6b_INtNtB49_10try_reduce17TryReduceConsumerINvNvB5v_12try_for_each2okB2n_ENvYuNtNtB4_7default7Default7defaultENCNvB2M_6verify0ENCB8q_s_0EEs_0E0E0B2n_EEB2M_(\\.llvm\\.\\d+)?$": "0x56277c0"
+   }
+  },
+  {
+   "address": "0x54517c0",
+   "build": "main-u6",
+   "symbol": "^_RNCINvNtCs[0-9A-Za-z]+_10rayon_core4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB10_5slice12IterProducerTAyj3_Ayja_EEINtNtBY_3map11MapConsumerIB2M_INtNtBY_10try_reduce17TryReduceConsumerINvNvNtBY_16ParallelIterator12try_for_each2okINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultEENvYuNtNtB4G_7default7Default7defaultENCNvB5g_6verify0ENCB6I_s_0EE0NCBR_s_0B4B_B4B_E0B5g_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer::helper<rayon::slice::IterProducer<([u64; 3], [u64; 10])>, rayon::iter::map::MapConsumer< [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultEBI_(\\.llvm\\.\\d+)?$": "0x56365d0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10rayon_core3job8StackJobNtNtBL_5latch9SpinLatchNCINvNvNtBL_4join12join_context6call_bINtNtB4_6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultENCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3L_5slice12IterProducerTAyj3_Ayja_EEINtNtB3J_3map11MapConsumerIB5x_INtNtB3J_10try_reduce17TryReduceConsumerINvNvNtB3J_16ParallelIterator12try_for_each2okB2n_ENvYuNtNtB4_7default7Default7defaultENCNvB2M_6verify0ENCB86_s_0EEs_0E0B2n_EEB2M_(\\.llvm\\.\\d+)?$": "0x5621b30"
+   }
+  },
+  {
+   "address": "0x54532c0",
+   "build": "main-u6",
+   "symbol": "^_RNCINvNtCs[0-9A-Za-z]+_10rayon_core4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB10_3vec13DrainProducerTRAyj3_RAyja_EEINtNtBY_3map11MapConsumerINtNtBY_10try_reduce17TryReduceConsumerINvNvNtBY_16ParallelIterator12try_for_each2okINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultEENvYuNtNtB4C_7default7Default7defaultENCNvB5c_6verify0EE0NCBR_s_0B4x_B4x_E0B5c_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer::helper<rayon::vec::DrainProducer<(&[u64; 3], &[u64; 10])>, rayon::iter::map::MapConsumer [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultEBI_(\\.llvm\\.\\d+)?$": "0x56365d0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10rayon_core3job8StackJobNtNtBL_5latch9SpinLatchNCINvNvNtBL_4join12join_context6call_bINtNtB4_6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultENCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3L_3vec13DrainProducerTRAyj3_RAyja_EEINtNtB3J_3map11MapConsumerINtNtB3J_10try_reduce17TryReduceConsumerINvNvNtB3J_16ParallelIterator12try_for_each2okB2n_ENvYuNtNtB4_7default7Default7defaultENCNvB2M_6verify0EEs_0E0B2n_EEB2M_(\\.llvm\\.\\d+)?$": "0x5641640"
+   }
+  },
+  {
+   "address": "0x59defb0",
+   "build": "main-u4",
+   "symbol": "^_RNCINvNtCs[0-9A-Za-z]+_10rayon_core4join12join_contextNCINvNvB4_4join4callINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultENCINvXs_NtNtCs[0-9A-Za-z]+_5rayon4iter5chainINtB2K_5ChainINtNtB2O_5slice4IterTAyj3_Ayja_EEB3w_ENtB2M_16ParallelIterator15drive_unindexedINtNtB2M_3map11MapConsumerIB4O_INtNtB2M_10try_reduce17TryReduceConsumerINvNvB48_12try_for_each2okB19_ENvYuNtNtB1e_7default7Default7defaultENCNvB1O_6verify0ENCB74_s_0EE0E0NCIBS_B19_NCB2E_s_0E0B19_B19_E0B1O_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rayon_core::join::join_context::<rayon_core::join::join::call<core::result::Result<(), node115_timeout_verify_jobs::Fault>, <rayon::iter::chain::Chain<rayon::slice::Iter< [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultEBI_(\\.llvm\\.\\d+)?$": "0x5a4da30",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10rayon_core3job8StackJobNtNtBL_5latch9SpinLatchNCINvNvNtBL_4join12join_context6call_bINtNtB4_6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultENCINvNvB1S_4join4callB2n_NCINvXs_NtNtCs[0-9A-Za-z]+_5rayon4iter5chainINtB47_5ChainINtNtB4b_5slice4IterTAyj3_Ayja_EEB4T_ENtB49_16ParallelIterator15drive_unindexedINtNtB49_3map11MapConsumerIB6b_INtNtB49_10try_reduce17TryReduceConsumerINvNvB5v_12try_for_each2okB2n_ENvYuNtNtB4_7default7Default7defaultENCNvB2M_6verify0ENCB8q_s_0EEs_0E0E0B2n_EEB2M_(\\.llvm\\.\\d+)?$": "0x5a42400"
+   }
+  },
+  {
+   "address": "0x59e4d50",
+   "build": "main-u4",
+   "symbol": "^_RNCINvNtCs[0-9A-Za-z]+_10rayon_core4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB10_5slice12IterProducerTAyj3_Ayja_EEINtNtBY_3map11MapConsumerIB2M_INtNtBY_10try_reduce17TryReduceConsumerINvNvNtBY_16ParallelIterator12try_for_each2okINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultEENvYuNtNtB4G_7default7Default7defaultENCNvB5g_6verify0ENCB6I_s_0EE0NCBR_s_0B4B_B4B_E0B5g_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer::helper<rayon::slice::IterProducer<([u64; 3], [u64; 10])>, rayon::iter::map::MapConsumer< [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultEBI_(\\.llvm\\.\\d+)?$": "0x5a4da30",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10rayon_core3job8StackJobNtNtBL_5latch9SpinLatchNCINvNvNtBL_4join12join_context6call_bINtNtB4_6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultENCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3L_5slice12IterProducerTAyj3_Ayja_EEINtNtB3J_3map11MapConsumerIB5x_INtNtB3J_10try_reduce17TryReduceConsumerINvNvNtB3J_16ParallelIterator12try_for_each2okB2n_ENvYuNtNtB4_7default7Default7defaultENCNvB2M_6verify0ENCB86_s_0EEs_0E0B2n_EEB2M_(\\.llvm\\.\\d+)?$": "0x5a3c610"
+   }
+  },
+  {
+   "address": "0x59e6a90",
+   "build": "main-u4",
+   "symbol": "^_RNCINvNtCs[0-9A-Za-z]+_10rayon_core4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB10_3vec13DrainProducerTRAyj3_RAyja_EEINtNtBY_3map11MapConsumerINtNtBY_10try_reduce17TryReduceConsumerINvNvNtBY_16ParallelIterator12try_for_each2okINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultEENvYuNtNtB4C_7default7Default7defaultENCNvB5c_6verify0EE0NCBR_s_0B4x_B4x_E0B5c_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer::helper<rayon::vec::DrainProducer<(&[u64; 3], &[u64; 10])>, rayon::iter::map::MapConsumer [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultEBI_(\\.llvm\\.\\d+)?$": "0x5a4da30",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10rayon_core3job8StackJobNtNtBL_5latch9SpinLatchNCINvNvNtBL_4join12join_context6call_bINtNtB4_6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultENCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB3L_3vec13DrainProducerTRAyj3_RAyja_EEINtNtB3J_3map11MapConsumerINtNtB3J_10try_reduce17TryReduceConsumerINvNvNtB3J_16ParallelIterator12try_for_each2okB2n_ENvYuNtNtB4_7default7Default7defaultENCNvB2M_6verify0EEs_0E0B2n_EEB2M_(\\.llvm\\.\\d+)?$": "0x5a59330"
+   }
+  },
+  {
+   "address": "0x5b37b70",
+   "build": "main-u4",
+   "symbol": "^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice12IterProducerTAyj3_Ayja_EEINtNtB6_3map11MapConsumerIB1T_INtNtB6_10try_reduce17TryReduceConsumerINvNvNtB6_16ParallelIterator12try_for_each2okINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultEENvYuNtNtB3N_7default7Default7defaultENCNvB4n_6verify0ENCB5P_s_0EEB4n_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProducer<([u64; 3], [u64; 10])>, rayon::iter::map::MapConsumer<rayon::iter::map::MapConsumer<r [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x5b3bd10",
+   "build": "main-u4",
+   "symbol": "^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_3vec13DrainProducerTRAyj3_RAyja_EEINtNtB6_3map11MapConsumerINtNtB6_10try_reduce17TryReduceConsumerINvNvNtB6_16ParallelIterator12try_for_each2okINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_27node115_timeout_verify_jobs5FaultEENvYuNtNtB3J_7default7Default7defaultENCNvB4j_6verify0EEB4j_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::vec::DrainProducer<(&[u64; 3], &[u64; 10])>, rayon::iter::map::MapConsumer<rayon::iter::try_reduce::TryRe [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  }
+ ]
+}
