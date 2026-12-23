@@ -197,6 +197,22 @@ def main():
         make_record([False] * 10, [7] * 10))) == 10,
         "exact record still disposes ten heap strings")
 
+
+    # A lone-surrogate heap pointer token refuses with ValueError
+    # instead of being recorded as a freed buffer in unencodable
+    # text; an inline pointer stays unread, exact pointers free.
+    _surr = make_record([False] * 10, [7] * 10)
+    _surr.fields[FIELD_OFFSETS[-1]].pointer = "\ud800"
+    expect_raises(ValueError, lambda: dispose_record_strings(_surr),
+                  "surrogate heap pointer refused 1815")
+    _unread = make_record([True] * 10, [7] * 10)
+    _unread.fields[FIELD_OFFSETS[0]].pointer = "\ud800"
+    check(dispose_record_strings(_unread) == [],
+          "surrogate inline pointer stays unread")
+    check(len(dispose_record_strings(
+        make_record([False] * 10, [7] * 10))) == 10,
+        "exact pointers still dispose")
+
     print("%d checks pass" % CHECKS[0])
 
 
