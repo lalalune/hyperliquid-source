@@ -1017,6 +1017,87 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-fp-orderbook-p03-twap-validate-57caa40",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 92056128,
+   "end": 92057386,
+   "label": "TWAP order validation: enabled flag, 5..10080 minutes, size from wire, spot user check, price x size overflow, selection check, per-user open-TWAP limit over all dexes (class-exempt), notional bounds 1e10..5e14, activation (mx_l::validate; state layout ExL; caller 0x556d0b0); all non-relocation bytes equal (0x57caa40)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "95a9746c04214a825cf8803b1aa72dfe470b33dda075406ed7e1947993da04dc",
+   "boundary_basis": "Full node #115 .text FDE body and whole rustc 1.95.0 STT_FUNC from an rlib (16 codegen units) linked with ThinLTO",
+   "evidence": "research/work-items/RE-006-node115-orderbook-p03-twap-validate-57caa40/compiled.json",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-twap-validate-57caa40/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1258,
+    "body_sha256": "6ee295573085a23ebb7d2a02bb8c4e02063cfc7b405155607d59464ac92b4db4"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-twap-validate-57caa40/compiled.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-orderbook-p03-twap-validate-57ca550",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 92054864,
+   "end": 92056122,
+   "label": "TWAP order validation: enabled flag, 5..10080 minutes, size from wire, spot user check, price x size overflow, selection check, per-user open-TWAP limit over all dexes (class-exempt), notional bounds 1e10..5e14, activation (mx_m::validate; state layout ExM; caller 0x556caa0); all non-relocation bytes equal (0x57ca550)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "d60f4465dca7362ad36dcbe6da75cb4cb8f3cfca9ca5c335d9a4b2a1befdf7b1",
+   "boundary_basis": "Full node #115 .text FDE body and whole rustc 1.95.0 STT_FUNC from an rlib (16 codegen units) linked with ThinLTO",
+   "evidence": "research/work-items/RE-006-node115-orderbook-p03-twap-validate-57caa40/compiled.json",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-twap-validate-57caa40/bodies.bin",
+    "encoding": "binary",
+    "offset": 1258,
+    "length": 1258,
+    "body_sha256": "9256887184744a9403741e3e3c384112a33491bff0a010bf6df32a4cfe1bcf05"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-twap-validate-57caa40/compiled.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-orderbook-p03-twap-validate-22e5c90",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 36592784,
+   "end": 36594042,
+   "label": "TWAP order validation: enabled flag, 5..10080 minutes, size from wire, spot user check, price x size overflow, selection check, per-user open-TWAP limit over all dexes (class-exempt), notional bounds 1e10..5e14, activation (mx_m::validate; state layout ExM, the copy in the compact-state code whose callees are that copy's own helpers (sz_from_wire 0x29aea00, row lookup 0x2a8a770, activation 0x2c6f290); caller 0x2c2e230; same compiled body as 0x57ca550); all non-relocation bytes equal (0x22e5c90)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "048c1f70fcf08991f2621b3c04464bab2fa4a6426bb09bb2c4ac4142386a1142",
+   "boundary_basis": "Full node #115 .text FDE body and whole rustc 1.95.0 STT_FUNC from an rlib (16 codegen units) linked with ThinLTO",
+   "evidence": "research/work-items/RE-006-node115-orderbook-p03-twap-validate-57caa40/compiled.json",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-twap-validate-57caa40/bodies.bin",
+    "encoding": "binary",
+    "offset": 1258,
+    "length": 1258,
+    "body_sha256": "9256887184744a9403741e3e3c384112a33491bff0a010bf6df32a4cfe1bcf05"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-twap-validate-57caa40/compiled.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   }
   }
  ]
 }
