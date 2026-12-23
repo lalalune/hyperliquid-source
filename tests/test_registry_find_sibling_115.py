@@ -61,13 +61,42 @@ eq(m.ends_with("abcid", "id"), 1, "ends_with id")
 eq(m.ends_with("abc", "abcd"), 0, "ends_with suffix too long")
 
 # --- str_compare (0x61d13e0) -----------------------------------------
-eq(m.str_compare("abc", "abc"), 0, "str_compare equal")
-check(m.str_compare("a", "b") < 0, "str_compare less")
-check(m.str_compare("b", "a") > 0, "str_compare greater")
-check(m.str_compare("ab", "abc") < 0, "str_compare prefix short")
-check(m.str_compare("abc", "ab") > 0, "str_compare prefix long")
-eq(m.str_compare("", ""), 0, "str_compare empty")
-check(m.str_compare("", "a") < 0, "str_compare empty vs a")
+# An equality predicate: 0x61d140e zeroes eax on a memcmp mismatch and
+# 0x61d142d sete %al reports equal lengths.
+eq(m.str_compare("abc", "abc"), 1, "str_compare equal")
+eq(m.str_compare("a", "b"), 0, "str_compare less")
+eq(m.str_compare("b", "a"), 0, "str_compare greater")
+eq(m.str_compare("ab", "abc"), 0, "str_compare prefix short")
+eq(m.str_compare("abc", "ab"), 0, "str_compare prefix long")
+eq(m.str_compare("", ""), 1, "str_compare empty")
+eq(m.str_compare("", "a"), 0, "str_compare empty vs a")
+
+# --- shared release (0x609aafb inline, 0x5d35070) ---------------------
+ctl = m.SharedControl("obj")
+ctl.release()
+eq((ctl.use_count, ctl.weak_count, ctl.disposed, ctl.destroyed),
+   (0, 0, True, True), "release (1, 1) zeroes both counts")
+ctl = m.SharedControl("obj")
+ctl.weak_count = 2
+ctl.release()
+eq((ctl.use_count, ctl.weak_count, ctl.disposed, ctl.destroyed),
+   (0, 1, True, False), "release keeps a weakly held control")
+ctl = m.SharedControl("obj")
+ctl.use_count = (1 << 32) + 2
+ctl.release()
+eq((ctl.use_count, ctl.disposed), (1, False),
+   "release decrements at dword width")
+
+# --- parser status operands (0x60c16ea..0x60c1703) --------------------
+for bad_text, message in (("a", m.MSG_MISMATCHED_PAIR),
+                          ("a;b=1", m.MSG_UNEXPECTED_CHAR),
+                          ("=1", m.MSG_EMPTY_KEY),
+                          ("a={x", m.MSG_MISMATCHED_BRACES),
+                          ("a={x}y", m.MSG_UNEXPECTED_AFTER_NESTED)):
+    eq(m.parse_options(bad_text, m.OptionsMap()).msg, message,
+       "parser message is the first operand")
+# 0x609a148 test %al,%al reads the code byte only.
+eq(m.Status(0x100).is_ok(), True, "status code tested at byte width")
 
 # --- move_assign (0x60b79e0) ------------------------------------------
 holder = [""]
@@ -347,7 +376,7 @@ st = m.entry(m.Status.ok(), v, delegate,
              m.Desc(offset=0, flags=0), "nm", "other", "a7",
              None, {})
 eq(st.code, 4, "entry null node + arg7 code")
-eq(st.msg, "Option not changeable: : nm",
+eq(st.msg, "Option not changeable: nm",
    "entry null node + arg7 msg")
 # Same, arg7 empty -> success.
 v, _ = make_value(has_value=1)
@@ -419,7 +448,7 @@ st = m.entry(m.Status.ok(), v, delegate,
              m.Desc(offset=0, flags=0), "thing.id", "zzz", "nope",
              0x1000, mem)
 eq(st.code, 4, "entry variant2 name mismatch code")
-eq(st.msg, "Option not changeable: : thing.id",
+eq(st.msg, "Option not changeable: thing.id",
    "entry variant2 name mismatch msg")
 # Variant 2: name5 == key6 -> find_norm path. arg7 "id=foo":
 # find_norm returns "foo"; node name "foo" matches; map
@@ -439,7 +468,7 @@ st = m.entry(m.Status.ok(), v, delegate,
              m.Desc(offset=0, flags=0), "same", "same", "id=foo",
              0x1000, mem)
 eq(st.code, 4, "entry variant2 find_norm mismatch code")
-eq(st.msg, "Option not changeable: : same",
+eq(st.msg, "Option not changeable: same",
    "entry variant2 find_norm mismatch msg")
 # Variant 2: name5 == key6 but arg7 has no '=': find_norm
 # returns the name itself; node name equal -> ok.
