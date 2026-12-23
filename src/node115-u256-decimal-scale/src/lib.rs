@@ -72,3 +72,25 @@ pub fn scale_row(
         None
     }
 }
+
+impl ScaledRow {
+    /// Credit the adjusted quantity after row publication. A zero flag
+    /// skips entry resolution entirely. The overflow hook models the call
+    /// through 0x64e4ea8 before the saturated write, even for an already
+    /// full slot. Returns whether the caller enters post-credit processing.
+    pub fn credit<'a>(
+        self,
+        resolve: impl FnOnce() -> &'a mut u64,
+        on_overflow: impl FnOnce(),
+    ) -> bool {
+        if self.flag == 0 {
+            return false;
+        }
+        let slot = resolve();
+        *slot = slot.checked_add(self.adjusted).unwrap_or_else(|| {
+            on_overflow();
+            u64::MAX
+        });
+        true
+    }
+}
