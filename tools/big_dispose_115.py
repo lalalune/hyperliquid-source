@@ -674,9 +674,10 @@ def cleanable_drain(mem, addr, fns, trace):
         node_fn = mem.read_qword(node)
         arg1 = mem.read_qword(node + 0x08)
         arg2 = mem.read_qword(node + 0x10)
-        nxt = mem.read_qword(node + 0x18)
         _fn(fns, node_fn)(arg1, arg2)
         trace["cleanable_calls"].append((node_fn, arg1, arg2))
+        # 0x61bd115: mov 0x18(%rbx),%rbx reads next AFTER call *(%rbx).
+        nxt = mem.read_qword(node + 0x18)
         mem.free(node, CLEANABLE_NODE_SIZE)
         trace["freed"].append((node, CLEANABLE_NODE_SIZE))
         node = nxt
@@ -802,8 +803,10 @@ def _clear_embedded(mem, state, fns, trace):
             fn = mem.read_qword(slot + 0x08)
             _fn(fns, fn)(arg)
             trace["disposer_calls"].append((arg, fn))
-    # Reset: the array end is set back to begin.
-    mem.write_qword(state + STATE_PAIRS_END, begin)
+    # 0x5f063ef..0x5f06401: reload begin from +0xc0 after disposers and reset +0xc8.
+    begin = mem.read_qword(state + STATE_PAIRS_BEGIN)
+    if mem.read_qword(state + STATE_PAIRS_END) != begin:
+        mem.write_qword(state + STATE_PAIRS_END, begin)
     # Virtual phase: head call, then the chain walk -- but a
     # null head abandons the chain entirely.
     head_fn = mem.read_qword(state + STATE_CLEANABLE)
@@ -821,18 +824,24 @@ def _clear_embedded(mem, state, fns, trace):
             node_fn = mem.read_qword(node)
             narg1 = mem.read_qword(node + 0x08)
             narg2 = mem.read_qword(node + 0x10)
-            nxt = mem.read_qword(node + 0x18)
             _fn(fns, node_fn)(narg1, narg2)
             trace["cleanable_calls"].append((node_fn, narg1, narg2))
+            # 0x5f06445: mov 0x18(%rbx),%rbx reads next AFTER call *(%rbx).
+            nxt = mem.read_qword(node + 0x18)
             mem.free(node, CLEANABLE_NODE_SIZE)
             trace["freed"].append((node, CLEANABLE_NODE_SIZE))
             node = nxt
+        # 0x5f06458: reload begin from +0xc0 after the virtual phase.
+        begin = mem.read_qword(state + STATE_PAIRS_BEGIN)
     else:
         trace["chain_abandoned"] = mem.read_qword(state + STATE_CLEANABLE_NEXT) != 0
     mem.write_qword(state + STATE_CLEANABLE, 0)
     mem.write_qword(state + STATE_CLEANABLE_NEXT, 0)
-    # The pair-array buffer is freed (begin may be null).
+    # 0x5f061e7..0x5f061f5: free reloaded begin using reloaded cap (+0xd0).
     if begin != 0:
+        cap = mem.read_qword(state + STATE_PAIRS_CAP)
+        if cap < begin:
+            raise ValueError("pair array cap below begin")
         mem.free(begin, cap - begin)
         trace["freed"].append((begin, cap - begin))
     # The later 0x61bd0e0 call finds the zeroed head: no-op.
