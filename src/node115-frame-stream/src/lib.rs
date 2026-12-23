@@ -39,6 +39,22 @@ pub struct DecodeCounts {
     pub operations: u64,
 }
 
+/// Ordered call arguments from the reader. Timing and native formatting are omitted.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ReadEvent {
+    Progress {
+        completed: u64,
+        total: u64,
+    },
+    /// Includes attempts that fail inside the LZ4 adapter.
+    DecodeStart {
+        encoded_bytes: u64,
+        maximum: u64,
+    },
+    /// The successful input reporter receives the actual decoded length.
+    Decoded(DecodeCounts),
+}
+
 enum State {
     Header { bytes: [u8; 5], used: usize },
     Body { plan: Plan, bytes: Vec<u8> },
@@ -91,6 +107,19 @@ impl FrameReader {
         &mut self,
         input: &[u8],
         mut report: impl FnMut(u64, u64),
+    ) -> Outcome {
+        self.feed_with_events(input, |event| {
+            if let ReadEvent::Progress { completed, total } = event {
+                report(completed, total);
+            }
+        })
+    }
+
+    /// Like feed, with synchronous observations in reader call order.
+    pub fn feed_with_events(
+        &mut self,
+        input: &[u8],
+        mut observe: impl FnMut(ReadEvent),
     ) -> Outcome {
         let mut consumed = 0;
         loop {
@@ -157,10 +186,17 @@ impl FrameReader {
                         // cumulative count, including a short final read.
                         let completed = bytes.len() as u64;
                         if completed >= CHUNK_BYTES {
-                            report(completed, plan.payload_len.into());
+                            observe(ReadEvent::Progress {
+                                completed,
+                                total: plan.payload_len.into(),
+                            });
                         }
                     } else {
                         let transformed = if plan.decompress_after_read {
+                            observe(ReadEvent::DecodeStart {
+                                encoded_bytes: bytes.len() as u64,
+                                maximum: self.maximum,
+                            });
                             decode(bytes, self.maximum)
                                 .inspect(|decoded| {
                                     self.counts = DecodeCounts {
@@ -168,6 +204,7 @@ impl FrameReader {
                                         encoded_bytes: bytes.len() as u64,
                                         operations: 1,
                                     };
+                                    observe(ReadEvent::Decoded(self.counts));
                                 })
                                 .map_err(FrameError::Decode)
                         } else {
