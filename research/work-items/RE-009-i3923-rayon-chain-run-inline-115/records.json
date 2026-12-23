@@ -1,0 +1,220 @@
+{
+ "target": "artifacts/node/115/hl-node",
+ "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "source": "bodies.bin",
+ "records": [
+  {
+   "start": 56380672,
+   "end": 56381095,
+   "va": "0x35c4d00",
+   "symbol": "_ZN10rayon_core3job25StackJob$LT$L$C$F$C$R$GT$10run_inline17hc942361d5ca9f75eE",
+   "source_offset": 0,
+   "source_body_sha256": "95137b927b21a8921c16ed14bbb3d5970e4f59786ed3e7151c11334c41144256",
+   "target_body_sha256": "8ec9ab82295a87696e96b69ec09596e209c91e5ed6881c99292bc6e85866080b",
+   "relocations": [
+    {
+     "offset": 44,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 66,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 123,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 165,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 304,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 329,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 335,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 382,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 390,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 405,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 413,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 419,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 44,
+     "type": "R_X86_64_PLT32",
+     "target": "0x5bbd780",
+     "symbol": "core::ops::function::FnOnce::call_once::h26d3f96d22b0b99c"
+    },
+    {
+     "offset": 66,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64e4e70",
+     "symbol": "rayon_core::registry::global_registry::h0a9b9ebff3abb0bd"
+    },
+    {
+     "offset": 123,
+     "type": "R_X86_64_PLT32",
+     "target": "0x3ebf010",
+     "symbol": "rayon::iter::plumbing::bridge_producer_consumer::helper::hd2195da7fea90e78"
+    },
+    {
+     "offset": 165,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64df4a0",
+     "symbol": "_rjem_je_sdallocx"
+    },
+    {
+     "offset": 304,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64df4a0",
+     "symbol": "_rjem_je_sdallocx"
+    },
+    {
+     "offset": 329,
+     "type": "R_X86_64_PC32",
+     "target": "0x6465560",
+     "symbol": "anon.dbafa09768f7780f6ee923c8751ca63c.3.llvm.677877764934990365"
+    },
+    {
+     "offset": 335,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64df830",
+     "symbol": "core[c1f1a4ba060b9bfa]::option::unwrap_failed"
+    },
+    {
+     "offset": 382,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64df4a0",
+     "symbol": "_rjem_je_sdallocx"
+    },
+    {
+     "offset": 390,
+     "type": "R_X86_64_PLT32",
+     "target": "0x63f0a50",
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 405,
+     "type": "R_X86_64_PLT32",
+     "target": "0x36d9ff0",
+     "symbol": "core::ptr::drop_in_place<core::cell::UnsafeCell<rayon_core::job::JobResult<alloc::collections::linked_list::LinkedList<a"
+    },
+    {
+     "offset": 413,
+     "type": "R_X86_64_PLT32",
+     "target": "0x63f0a50",
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 419,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64df4c0",
+     "symbol": "core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup"
+    }
+   ],
+   "bytes": 423,
+   "raw_equal_bytes": 377,
+   "relocation_bytes": 48,
+   "non_relocation_bytes": 375,
+   "equal_non_relocation_bytes": 375,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "raw_difference_offsets": [
+    44,
+    45,
+    46,
+    47,
+    66,
+    67,
+    68,
+    69,
+    123,
+    124,
+    125,
+    165,
+    166,
+    167,
+    168,
+    304,
+    305,
+    306,
+    307,
+    329,
+    330,
+    331,
+    332,
+    335,
+    336,
+    337,
+    338,
+    382,
+    383,
+    384,
+    385,
+    390,
+    391,
+    392,
+    393,
+    405,
+    406,
+    407,
+    413,
+    414,
+    415,
+    416,
+    419,
+    420,
+    421,
+    422
+   ],
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}
