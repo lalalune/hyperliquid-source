@@ -293,5 +293,37 @@ class ExactStoredFieldControls(unittest.TestCase):
         self.assertEqual(len(tool.order_for(tool.Case())), tool.ORDER_SIZE)
         self.assertEqual(tool.spec_next(tool.NextCase("zero"))["rax"], 0)
 
+
+class PinnedConstants2145Tests(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2145(self):
+        # ORDER_SIZE=0/ELEMENT_SIZE=0 modelled empty order
+        # and ring-element bytes; OWNERS=() analysed no twin
+        # beside the insert claim; a rebound SHA256 spelled
+        # another binary as node #115. Pins are checked
+        # before the image is touched.
+        saved = (tool.ORDER_SIZE, tool.ELEMENT_SIZE,
+                 tool.OWNERS, tool.SHA256)
+        fields = ('ORDER_SIZE', 'ELEMENT_SIZE', 'OWNERS',
+                  'SHA256')
+        try:
+            for field, bad, call in (
+                    ('ORDER_SIZE', 0, lambda: tool.order_bytes(1)),
+                    ('ELEMENT_SIZE', 0, lambda: tool.ring_slot(1)),
+                    ('OWNERS', (), lambda: tool.analyse(None, 0, 1)),
+                    ('SHA256', '0' * 64,
+                     lambda: tool.analyse(None, 0, 1))):
+                setattr(tool, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        call()
+                finally:
+                    setattr(tool, field, saved[fields.index(field)])
+        finally:
+            (tool.ORDER_SIZE, tool.ELEMENT_SIZE, tool.OWNERS,
+             tool.SHA256) = saved
+        self.assertEqual(len(tool.order_bytes(1)), 0x110)
+        self.assertEqual(len(tool.ring_slot(1)), 0x20)
+
 if __name__ == "__main__":
     unittest.main()
