@@ -1,5 +1,6 @@
 //! Slot 41. Only complete action layouts are accepted. The tag stream
 //! uses logical variant indices. Low words select a shared VTG payload.
+mod action68;
 mod collections;
 mod optional;
 mod records;
@@ -446,6 +447,7 @@ fn payload(reader: &mut Reader<'_>, variant: u64, rows: &[&[u8]]) -> Option<Redu
             [(0, PFieldKind::Bytes), (24, PFieldKind::InnerVote)],
         )?,
         27 => return sparse::sixteen(reader, rows),
+        68 => return action68::payload(reader, rows),
         _ => return buffers(reader, rows, variant),
     };
     Some(value)
