@@ -210,5 +210,37 @@ class SpotScaleSelect1310Tests(unittest.TestCase):
             subject.check_helper_body(self.hbody[:-1])
 
 
+
+class Surrogate1645Test(unittest.TestCase):
+    def test_refuses_malformed_input_1645(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "produce"):
+            subject.produce('\ud800')
+        with self.assertRaisesRegex(ValueError, "produce"):
+            subject.produce(bytearray(b'x'))
+        with self.assertRaisesRegex(ValueError, "check_body"):
+            subject.check_body('\ud800')
+        with self.assertRaisesRegex(ValueError, "check_helper_body"):
+            subject.check_helper_body('\ud800')
+        with self.assertRaisesRegex(ValueError, "check_window"):
+            subject.check_window('\ud800', 0, 0)
+        with self.assertRaisesRegex(ValueError, "canonical_export"):
+            subject.canonical_export('\ud800')
+        with self.assertRaisesRegex(ValueError, "canonical_export"):
+            subject.canonical_export('a\n')
+        self.assertEqual(subject.canonical_export(b'a  \n'), b'a\n')
+        with self.assertRaisesRegex(ValueError, "main"):
+            subject.main(['\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            subject.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            subject.main([''])
+        with self.assertRaisesRegex(ValueError, "main"):
+            subject.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            subject.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
 if __name__ == '__main__':
     unittest.main()
