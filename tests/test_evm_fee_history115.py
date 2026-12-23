@@ -130,16 +130,18 @@ class TargetEvidenceTests(unittest.TestCase):
     def setUpClass(cls):
         cls.data = bytearray(evidence.BINARY.read_bytes())
         cls.image = evidence.Image(bytes(cls.data))
-        # Keep subsequent mutations visible after validating the original ELF.
-        cls.image.data = cls.data
 
     @contextmanager
     def patch_offset(self, offset, replacement):
         saved = self.data[offset:offset + len(replacement)]
         self.data[offset:offset + len(replacement)] = replacement
+        # Each decode sees an immutable snapshot with this mutation applied.
+        original = self.image.data
+        self.image.data = bytes(self.data)
         try:
             yield
         finally:
+            self.image.data = original
             self.data[offset:offset + len(replacement)] = saved
 
     def test_digest_and_indexed_fde_bounds(self):

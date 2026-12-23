@@ -245,6 +245,14 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         # comparisons. Check their full residuals independently of the risk
         # candidates above. An unlisted failure still fails the census.
         other_partials = {
+            # The asset price lookup differs at the equivalent unsigned
+            # comparisons > 9999 and >= 10000 (offsets 103 and 107).
+            0x366c160: ('assets', 571, 508, 64, 2,
+                        '93e3254b7aa42d9dc1c6bd2b68e52fe402dc996abd38dcdf58c517d648ac34ee'),
+            # The foundation wait-spec probe has a different order for
+            # four stores. Keep all fourteen byte differences visible.
+            0x154a8a0: ('foundation', 343, 283, 48, 14,
+                        '94c03b7f99285c6363c987bc6beab81395205da5dfd12b5b3081048366bba7d2'),
             0x46d4190: ('action-wire', 2667, 1534, 0, 1133,
                         '1a99a7fdf50b278b67a8cbf4139a662d142c2ecf09044bc7f7a0df7a9158eb54'),
             0x2bf2a60: ('dex-registry', 525, 434, 32, 59,
