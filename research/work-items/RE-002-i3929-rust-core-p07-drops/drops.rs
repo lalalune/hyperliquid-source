@@ -58,8 +58,27 @@ pub mod t4f2fa10 {
     pub fn run() { super::keep(core::ptr::drop_in_place::<Vec<Row>> as unsafe fn(*mut Vec<Row>)); }
 }
 
+/// 0x4df7d90 0x4f33ea0 (465 B): drop_in_place of a struct (callers in consensus, node-runtime and a profiled
+/// rw-lock closure): an L1Map-shaped enum { VecDeque<24-byte rows>, BTreeMap } at 0x0 (drop-free rows: only the ring buffer is freed), two BTreeMaps of one drop-free
+/// entry type at 0x20 and 0x38 (inline dying_next loops), and a BTreeMap at 0x50 whose drop is out of line.
+/// Build device (as in RE-001-i3929-rust-core-p06-userstates-drop): IntoIter::next of both drop-free entry types is
+/// address-taken, so dying_next stays shared and BTreeMap::drop is inlined.
+pub mod t4df7d90 {
+    use std::collections::BTreeMap;
+    pub enum Map { Small(std::collections::VecDeque<([u8; 20], u32)>), Large(BTreeMap<[u8; 20], u32>) }
+    pub type C = BTreeMap<String, Vec<String>>;
+    #[repr(C)] pub struct S { pub m: Map, pub a: std::collections::BTreeSet<[u8; 20]>, pub b: std::collections::BTreeSet<[u8; 20]>, pub c: C }
+    pub fn run() {
+        super::keep(core::ptr::drop_in_place::<S> as unsafe fn(*mut S));
+        super::keep(core::ptr::drop_in_place::<C> as unsafe fn(*mut C));
+        std::hint::black_box(<std::collections::btree_map::IntoIter<[u8; 20], u32> as Iterator>::next as *const ());
+        std::hint::black_box(<std::collections::btree_set::IntoIter<[u8; 20]> as Iterator>::next as *const ());
+    }
+}
+
 fn main() {
     t4f31440::run();
     t4f2e3b0::run();
     t4f2fa10::run();
+    t4df7d90::run();
 }

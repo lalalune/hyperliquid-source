@@ -14,6 +14,7 @@ Result
 | 0x4f2e3b0, 0x51b4b00, 0x5b0fee0 | 3 x 225 = 675 | 602 | `drop_in_place::<Vec<Row>>`, 0xf8-byte stand-in Row | 7 per window: 5 equal, 1 unverified (`panic_in_cleanup`, undefined in the object), 1 declared stand-in callee |
 | 0x4f2fa10, 0x51b7f50, 0x5b13e50 | 3 x 226 = 678 | 605 | `drop_in_place::<Vec<Row>>`, 0x198-byte stand-in Row | 7 per window: 5 equal, 1 unverified (`panic_in_cleanup`), 1 declared stand-in callee |
 | 0x452c1b0, 0x452c260 | 2 x 176 = 352 | 286 | `drop_in_place::<S>`, stand-in L1Map row (built at codegen-units 4) | 9 per window: 5 equal, 1 unverified (`panic_in_cleanup`), 3 declared stand-in callees (field, VecDeque and BTreeMap drops) |
+| 0x4df7d90, 0x4f33ea0 | 2 x 465 = 930 | 864 | `drop_in_place::<S>`, stand-in struct of an L1Map and three BTree maps/sets | 10 per window: 4 equal, 1 unverified (`panic_in_cleanup`), 5 declared stand-in callees (`dying_next`, BTreeMap drop) |
 
 Each window equals one rustc 1.95.0 body outside its 4-byte relocation fields. For the JobResult drops
 `tools/relmatch.py` resolves all 7 fields equal (GOT loads of `_rjem_sdallocx` and the `_Unwind_Resume` call).
@@ -45,6 +46,12 @@ Observations
   first call has a landing pad (free the Vec, call the L1Map drop 0x452e0f0 or 0x452e140, resume). They differ only in
   that cleanup callee. Callers are L1Map row drops (0x458e360, 0x4591100) and two registered differing-callee copies.
 
+- 0x4df7d90 and 0x4f33ea0 test the word at +0x0 for the niche 0x8000000000000000: if set they walk a BTreeMap at
+  +0x8 with `dying_next` 0x51ded00 (938 B), otherwise they free a ring buffer of 24-byte rows. They then walk BTree
+  maps at +0x20 and +0x38 with `dying_next` 0x51dc470 and tail-call a BTreeMap drop (0x5247710, 845 B) for +0x50; the
+  cleanup path calls 0x5242510 for the two maps. Callers: 0x4df7d90 from node-runtime (0x4d56d10) and consensus
+  (0x4dfe6d0) functions, 0x4f33ea0 from a foundation lock scope (0x4f1cfb0) and `profiled_rw_lock::compute_write` closures (0x4fca680).
+
 Inference
 ---------
 
@@ -72,6 +79,8 @@ Method
    VecDeque. The other nine variants are company code and controls: the codegen-unit split of the whole file
    decides the landing pads, and the k_bt variant alone (controls/kbt_only.rs, controls/run.sh) gives 141 or 209 B
    at codegen-units 1 to 8, never 176 B.
+   For 0x4df7d90 the `btree_map::IntoIter::next` of both drop-free entry types is address-taken (the device of
+   RE-001-i3929-rust-core-p06-userstates-drop), so the map drops are inlined around a shared `dying_next`.
 3. pack.py runs tools/relmatch.py (copied from RE-002-i3929-rust-core-drop-layouts/tools, the rust-core lane
    matcher) and keeps each start in select.json whose best body is the selected type with no contradicted
    relocation. It writes bodies.bin, bodies.json, windows.json and the shard
