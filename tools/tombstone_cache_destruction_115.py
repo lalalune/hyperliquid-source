@@ -319,17 +319,29 @@ class SharedPtrChain:
                       _field(self, "weak_count", "chain"))
         if use == 0 and weak == 0:
             return "already_released"
-        if use == 1 and weak == 1:
-            # Read the cache flag before zeroing the counts: a
-            # deleted flag_set used to crash after both counts
-            # were already cleared.
+        if use == 1:
+            # Read the cache flag before mutating counts so a
+            # deleted flag_set refuses cleanly with counts untouched.
             cache = _field(self, "cache", "chain")
             flag_set = _field(cache, "flag_set", "cache")
+            if weak == 1:
+                self.use_count = 0
+                self.weak_count = 0
+                trace = dispose(cache, flag_set=flag_set)
+                self.destroyed = True
+                return ["cache_dispose"] + trace + ["cache_destroy"]
+            # 0x5f0a2ca: cmp $0x1,%eax; je 0x5f0a310 -> jmp 0x5d35070:
+            # decrement use_count to 0, invoke _M_dispose, then reload
+            # and decrement weak_count (+0x0c); destroy iff old weak == 1.
             self.use_count = 0
-            self.weak_count = 0
+            self.weak_count = weak
             trace = dispose(cache, flag_set=flag_set)
-            self.destroyed = True
-            return ["cache_dispose"] + trace + ["cache_destroy"]
+            post_weak = _dword("weak_count", _field(self, "weak_count", "chain"))
+            self.weak_count = (post_weak - 1) & 0xFFFFFFFF
+            if post_weak == 1:
+                self.destroyed = True
+                return ["cache_dispose"] + trace + ["cache_destroy"]
+            return ["cache_dispose"] + trace
         self.use_count = (use - 1) & 0xFFFFFFFF
         self.weak_count = weak
         return "decremented"
