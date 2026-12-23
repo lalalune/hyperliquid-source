@@ -1,7 +1,7 @@
-"""Serializers of the agent tracker's two nested sequences in node #115.
+"""Serializers of nested map sequences (agent tracker, epoch tracker) in node #115.
 
 census.py                        recheck the stored records against the captured node
-census.py --scan OUT UNITS       compare the objects of `build.sh OUT UNITS` with every uncompared function, write OUT.pkl
+census.py --scan OUT UNITS [FEATURE]   compare the objects of `build.sh OUT UNITS [FEATURE]` with every uncompared function, write OUT.pkl
 census.py --select PKL...        choose the records from scan results
 census.py --register             write the registry shard
 """
@@ -24,6 +24,8 @@ OWNERS = {
     0x22304B0: ("exchange", "AgentTracker user_to_extra_agents, sequence of (account, [ExtraAgent])"),
     0x415C1D0: ("abci", "second copy of the user_to_extra_agents sequence writer"),
     0x2202890: ("exchange", "AgentTracker user_to_pending_agent_removals, sequence of (account, {(agent, time)})"),
+    0x4147640: ("abci", "second copy of the user_to_pending_agent_removals sequence writer"),
+    0x2236E50: ("staking", "EpochTracker, sequence of (number, {account})"),
     0x2286C80: ("exchange", "(agent, time) pair of user_to_pending_agent_removals, buffered MessagePack writer"),
     0x41B97D0: ("abci", "second copy of the buffered (agent, time) pair writer"),
     0x252E4F0: ("exchange", "AgentTracker user_to_pending_agent_removals, pretty JSON sequence"),
@@ -31,11 +33,11 @@ OWNERS = {
 }
 
 
-def scan(out, units):
+def scan(out, units, feature=""):
     prior = [w for w in T.registry()[0] if not w["id"].startswith(WINDOW_PREFIX)]
     build, votes = match.Build(sorted((Path(out) / "objects").glob("*.o"))), {}
     hits, _ = build.run(T.free(prior), votes, [])
-    row = dict(harness=HERE.name + "/harness", units=units, functions=build.emitted, distinct=len(build.funcs))
+    row = dict(harness=HERE.name + "/harness", units=(units + " " + feature).strip(), functions=build.emitted, distinct=len(build.funcs))
     Path(str(out).rstrip("/") + ".pkl").write_bytes(pickle.dumps(dict(row=row, hits=hits, votes=votes)))
     print(json.dumps(row))
     for a in sorted(hits):
