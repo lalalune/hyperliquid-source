@@ -46,6 +46,16 @@ pub(in crate::checkpoint_root) enum Collection {
     DexPositionsLeft,
     DexPositionsRight,
     DexDescriptions,
+    StakeHistory,
+    StakeValidators,
+    StakeMembers,
+    SpotOwners,
+    SpotFirst,
+    SpotSecond,
+    LiquidityRanges,
+    ReserveAccumulators,
+    MscTags,
+    MscOwners,
 }
 
 impl Collection {
@@ -64,21 +74,23 @@ impl Collection {
             // Slot 41. Its second map shares the Balances layout.
             Self::Schedule => (40, 16, 12, (0, 0x110, 8, 24, 0x196, 0x198)), // 0x37cdde0
             Self::AddressTimes => (32, 20, 20, (0, 8, 0xe4, 12, 0x16a, 0x170)), // 0x37c6000
-            Self::Balances => (32, 24, 20, (0, 0x60, 8, 8, 0x13e, 0x140)),   // 0x37c4430
-            Self::Addresses => (20, 20, 20, (0, 8, 0xe8, 0, 0xe6, 0xe8)),    // 0x37c5980
-            Self::ActionAddresses => (0, 0, 20, (0, 8, 0, 0, 0xe6, 0xe8)),   // 0x450ffc0
+            Self::StakeMembers | Self::Balances => (32, 24, 20, (0, 0x60, 8, 8, 0x13e, 0x140)), // 0x37c4430
+            Self::Addresses => (20, 20, 20, (0, 8, 0xe8, 0, 0xe6, 0xe8)), // 0x37c5980
+            Self::ActionAddresses => (0, 0, 20, (0, 8, 0, 0, 0xe6, 0xe8)), // 0x450ffc0
             Self::AddressDwords => (48, 24, 20, (0, 0x110, 8, 24, 0x1ee, 0x1f0)), // 0x37c3960
             Self::ActionRecords => (0, 0, 48, (0x210, 0, 0, 0, 0x21a, 0x220)), // 0x450eda0
-            Self::Dwords => (0, 0, 4, (0, 8, 0, 0, 0x36, 0x38)),             // 0x45070f0
-            Self::Members => (0, 0, 152, (0, 8, 0, 0, 0x692, 0x698)),        // 0x4507490
-            Self::Names => (48, 24, 24, (0, 8, 0x110, 24, 0x21a, 0x220)),    // 0x37c3fe0
-            Self::Tags => (32, 24, 24, (0, 8, 0x114, 1, 0x112, 0x120)),      // 0x37c50e0
+            Self::Dwords => (0, 0, 4, (0, 8, 0, 0, 0x36, 0x38)),          // 0x45070f0
+            Self::Members => (0, 0, 152, (0, 8, 0, 0, 0x692, 0x698)),     // 0x4507490
+            Self::Names => (48, 24, 24, (0, 8, 0x110, 24, 0x21a, 0x220)), // 0x37c3fe0
+            Self::Tags => (32, 24, 24, (0, 8, 0x114, 1, 0x112, 0x120)),   // 0x37c50e0
             // RE-009-node115-tracker-map-traversal, slots 56 and 57.
-            Self::Heights => (80, 8, 8, (0, 8, 0x60, 72, 0x37a, 0x380)), // 0x51362c0
+            Self::ReserveAccumulators | Self::Heights => (80, 8, 8, (0, 8, 0x60, 72, 0x37a, 0x380)), // 0x51362c0
             Self::Digests => (96, 32, 32, (0x420, 0x2c0, 0, 64, 0x42a, 0x430)), // 0x513cef0
-            Self::Keyed => (104, 32, 32, (0x160, 0, 0x168, 72, 0x482, 0x488)), // 0x51373b0
-            Self::Signers => (96, 24, 20, (0, 0x320, 8, 72, 0x3fe, 0x400)), // 0x513b200
-            Self::Times => (24, 8, 8, (0, 8, 0x60, 12, 0xe6, 0xe8)),     // 0x5136b10
+            Self::StakeValidators | Self::Keyed => {
+                (104, 32, 32, (0x160, 0, 0x168, 72, 0x482, 0x488))
+            } // 0x51373b0
+            Self::Signers => (96, 24, 20, (0, 0x320, 8, 72, 0x3fe, 0x400)),     // 0x513b200
+            Self::Times => (24, 8, 8, (0, 8, 0x60, 12, 0xe6, 0xe8)),            // 0x5136b10
             // Slot 32. Hashes and addresses have zero-width values.
             Self::VtgRecords => (272, 0, 0, (0xbb0, 0xbbc, 0, 272, 0xbba, 0xbc0)), // 0x5137e70
             Self::VtgEntries => (304, 240, 240, (0xd10, 0x2c0, 0, 64, 0xd1a, 0xd20)), // 0x513ab90
@@ -96,11 +108,27 @@ impl Collection {
             Self::Hashes => (32, 32, 32, (0x160, 0, 0x16c, 0, 0x16a, 0x170)),   // 0x513ba50
             // Non-book perpetual DEX maps, slot 1. The two outer address
             // maps share a layout but have distinct inner record widths.
+            // Slot 18 iterators 0x51356d0, 0x5137810 and 0x5139a50
+            // agree on these column locations and strides.
             Self::DexSeries => (32, 8, 8, (0, 8, 0x60, 24, 0x16a, 0x170)), // 0x37c4880
-            Self::DexPositions => (56, 24, 20, (0x160, 0x168, 0, 32, 0x246, 0x248)), // 0x37c3db0
-            Self::DexPositionsLeft => (112, 8, 8, (0, 8, 0x60, 104, 0x4da, 0x4e0)), // 0x37c78d0
-            Self::DexPositionsRight => (96, 8, 8, (0, 8, 0x60, 88, 0x42a, 0x430)), // 0x37c9e40
+            Self::SpotOwners | Self::DexPositions => {
+                (56, 24, 20, (0x160, 0x168, 0, 32, 0x246, 0x248))
+            } // 0x37c3db0
+            Self::SpotFirst | Self::DexPositionsLeft => {
+                (112, 8, 8, (0, 8, 0x60, 104, 0x4da, 0x4e0))
+            } // 0x37c78d0
+            Self::SpotSecond | Self::DexPositionsRight => {
+                (96, 8, 8, (0, 8, 0x60, 88, 0x42a, 0x430))
+            } // 0x37c9e40
             Self::DexDescriptions => (120, 8, 8, (0x4d0, 0x4d8, 0, 112, 0x532, 0x538)), // 0x37c76a0
+            // Slot 9 0x37c6220. The other two maps share the column
+            // offsets of Keyed (0x37c5530) and Balances (0x37c4430).
+            Self::StakeHistory => (56, 8, 8, (0x210, 0x218, 0, 48, 0x272, 0x278)),
+            // Slot 22 0x37c9030. Slot 36 0x37c5760 shares Heights above.
+            Self::LiquidityRanges => (40, 8, 8, (0x160, 0x168, 0, 32, 0x1c2, 0x1c8)),
+            // Slot 58, outer Exchange msc. The second value has alignment 4.
+            Self::MscTags => (40, 24, 20, (0xb0, 0xb8, 0, 16, 0x196, 0x198)), // 0x37c2ef0
+            Self::MscOwners => (56, 20, 20, (0, 8, 0xe4, 36, 0x272, 0x278)),  // 0x37cc0c0
             // Order books, slot 2 iterator then slot 1 iterator.
             Self::Levels => (136, 8, 8, (0x580, 0x588, 0, 128, 0x5e2, 0x5e8)), // 0x5138500, 0x37c5dd0
             Self::LevelPairs => (24, 16, 16, (0xb0, 0, 0xb8, 8, 0x112, 0x118)), // 0x513e5d0, 0x37c4eb0

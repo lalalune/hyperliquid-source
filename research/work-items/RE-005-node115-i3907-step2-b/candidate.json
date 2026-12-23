@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "boundary_basis": "Complete #115 FDE and rustc 1.95.0 ThinLTO function. Seven PLT32 calls to one RawVec reserve symbol. Same object bytes as the vendored census.",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "end": 43213016,
+      "evidence": "research/work-items/RE-005-node115-i3907-step2-b/records.json",
+      "id": "node115-w2-thinlto-2935e30",
+      "label": "bincode (2.0.1) _ZN7bincode6varint15encode_unsigned17varint_encode_u6417hf9c100ff8f4df222E",
+      "prior_candidate": {
+        "boundary_basis": "complete .eh_frame FDE extent matched to a post-ThinLTO rustc 1.95.0 -C overflow-checks=yes -C lto=thin tikv-jemallocator dependency monomorphization; only masked hit",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "end": 43213016,
+        "evidence": "research/work-items/RE-002-node115-thinlto-wave2-census/census.json",
+        "id": "node115-w2-thinlto-2935e30",
+        "label": "bincode (2.0.1) _ZN7bincode6varint15encode_unsigned17varint_encode_u6417hf9c100ff8f4df222E",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-thinlto-wave2-census/census.json",
+          "pointer": [
+            "records",
+            343,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "893fc02424077cabae72f726c6c9fd796a5dd890007aea0ad8c8d97a74352bf4",
+          "encoding": "binary",
+          "offset": 187163,
+          "path": "research/work-items/RE-002-node115-thinlto-wave2-census/bodies.bin"
+        },
+        "source_kind": "published-crate rebuild",
+        "start": 43212336,
+        "target": "node115",
+        "target_body_sha256": "84d27502a1091c599719d2bb6c168d4447f8d6dc3a5d4c3040dc7c5f0573ba1e"
+      },
+      "relocations": null,
+      "source": {
+        "body_sha256": "84d27502a1091c599719d2bb6c168d4447f8d6dc3a5d4c3040dc7c5f0573ba1e",
+        "encoding": "binary",
+        "length": 680,
+        "offset": 0,
+        "path": "research/work-items/RE-005-node115-i3907-step2-b/scalar.bin"
+      },
+      "source_kind": "Independently compiled ordered u64 writer, conditional LLD placement",
+      "start": 43212336,
+      "target": "node115",
+      "target_body_sha256": "84d27502a1091c599719d2bb6c168d4447f8d6dc3a5d4c3040dc7c5f0573ba1e"
+    }
+  ]
+}

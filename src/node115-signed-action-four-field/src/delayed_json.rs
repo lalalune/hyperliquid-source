@@ -1,5 +1,5 @@
 //! DelayedAction JSON framing at node #115 VA 0x1f5ab90.
-//! The caller supplies key and child readers.
+//! read_delayed decodes keys internally. The caller supplies child readers.
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Field {
@@ -957,4 +957,148 @@ fn string_surrogate_and_truncation_order() {
     ] {
         assert_eq!(read_string_payload(s.as_bytes()), Err(err));
     }
+}
+
+/// Decode DelayedAction keys with the slice reader shared by the wrong-type
+/// string branch. Dispatch on decoded bytes, advance by the encoded width.
+/// The caller still reads child values and skips unknown values (None).
+pub fn read_delayed<'a, E: From<Syntax>>(
+    input: &'a [u8],
+    depth: Depth,
+    value: impl FnMut(Option<Field>, &'a [u8], Depth) -> Result<usize, E>,
+) -> Result<&'a [u8], EnvelopeError<E, Unexpected>> {
+    read_detailed(
+        input,
+        depth,
+        |s| read_string_payload(s).map_err(E::from),
+        value,
+    )
+}
+
+#[test]
+fn decoded_key_error_order() {
+    let parse = |s| {
+        read_delayed(s, None, |field, _, _| {
+            assert_eq!(field, Some(Field::Id));
+            Ok::<_, Syntax>(1)
+        })
+    };
+    assert_eq!(
+        parse(br#"{"\u0069d":0,"i\u0064"}"#),
+        Err(EnvelopeError::Object(ObjectError::Duplicate(Field::Id)))
+    );
+    assert_eq!(
+        parse(br#"{"id":0,"id\uDC00"}"#),
+        Err(EnvelopeError::Object(ObjectError::Key(
+            Syntax::UnpairedSurrogate
+        )))
+    );
+}
+
+#[test]
+fn decoded_width_and_unknown_keys() {
+    let mut fields = Vec::new();
+    let rest = read_delayed(
+        br#"{"\uD800\uDC00":0,"i\u0064":0,"user":0,"action":0,"is_frontend":0,"broadcaster":0}tail"#,
+        None,
+        |field, bytes, _| {
+            fields.push(field);
+            assert_eq!(bytes[0], b'0');
+            Ok::<_, Syntax>(1)
+        },
+    );
+    assert_eq!(rest, Ok(&b"tail"[..]));
+    assert_eq!(
+        fields,
+        [
+            None,
+            Some(Field::Id),
+            Some(Field::User),
+            Some(Field::Action),
+            Some(Field::IsFrontend),
+            Some(Field::Broadcaster)
+        ]
+    );
+}
+
+/// Numeric branch of the ignored-value reader at 0x1d75819. Return None
+/// for other token kinds. Width includes leading whitespace, leaving the
+/// delimiter to the enclosing object or list. No numeric conversion occurs.
+pub fn skip_ignored_number(input: &[u8]) -> Option<Result<usize, Syntax>> {
+    let token = skip_space(input);
+    let mut i = match token.first()? {
+        b'-' => 1,
+        b'0'..=b'9' => 0,
+        _ => return None,
+    };
+    let digit = |i: usize| token.get(i).is_some_and(u8::is_ascii_digit);
+    let invalid = Some(Err(Syntax::InvalidNumber));
+    if token.get(i) == Some(&b'0') {
+        i += 1;
+        if digit(i) {
+            return invalid;
+        }
+    } else if digit(i) {
+        while digit(i) {
+            i += 1;
+        }
+    } else {
+        return invalid;
+    }
+    if token.get(i) == Some(&b'.') {
+        i += 1;
+        if !digit(i) {
+            return invalid;
+        }
+        while digit(i) {
+            i += 1;
+        }
+    }
+    if matches!(token.get(i), Some(b'e' | b'E')) {
+        i += 1;
+        if matches!(token.get(i), Some(b'+' | b'-')) {
+            i += 1;
+        }
+        if !digit(i) {
+            return invalid;
+        }
+        while digit(i) {
+            i += 1;
+        }
+    }
+    Some(Ok(input.len() - token.len() + i))
+}
+
+#[test]
+fn ignored_number_boundaries() {
+    for s in ["-", "-01", "1.", "1.e3", "1e", "0.0E+", "1e-!"] {
+        assert_eq!(
+            skip_ignored_number(s.as_bytes()),
+            Some(Err(Syntax::InvalidNumber))
+        );
+    }
+    assert_eq!(skip_ignored_number(b" +1"), None);
+    assert_eq!(skip_ignored_number(b" \t-0.4E+51]"), Some(Ok(10)));
+    assert_eq!(
+        read_number_payload(b"1e9999"),
+        Err(Syntax::NumberOutOfRange)
+    );
+    assert_eq!(skip_ignored_number(b"1e9999,"), Some(Ok(6)));
+}
+
+#[test]
+fn ignored_number_returns_to_key_dispatch() {
+    let result = read_delayed(
+        br#"{"id":0,"x": -1.25e9999,"i\u0064"}"#,
+        None,
+        |field, s, _| match field {
+            Some(Field::Id) => Ok(1),
+            None => skip_ignored_number(s).unwrap(),
+            _ => unreachable!(),
+        },
+    );
+    assert_eq!(
+        result,
+        Err(EnvelopeError::Object(ObjectError::Duplicate(Field::Id)))
+    );
 }

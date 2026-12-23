@@ -41,13 +41,14 @@ DIGIT_TABLE = b"".join(("%02d" % i).encode("ascii") for i in range(100))
 # 0x432082 "Invalid").
 PRIORITY_NAMES = ("Bottom", "Low", "High", "User")
 
-# 192-byte level struct: i64 paddq lanes, a u64 scalar, an i32 scalar,
-# then i32 paddd lanes.  Bytes 0xbc..0xbf are not touched by the
+# 192-byte level struct: i64 paddq/psubq lanes (+0x00..+0x3f, +0x50..+0x5f),
+# i32 paddd/psubd lanes (+0x40..+0x4f and +0x6c..+0xbb), a u64 scalar (+0x60),
+# and an i32 scalar (+0x68).  Bytes 0xbc..0xbf are not touched by the
 # accumulation (the last paddd lane ends at 0xbc).
-I64_LANES = (0x00, 0x10, 0x20, 0x30, 0x40, 0x50)
+I64_LANES = (0x00, 0x10, 0x20, 0x30, 0x50)
 U64_SCALAR = 0x60
 I32_SCALAR = 0x68
-I32_LANES = (0x6C, 0x7C, 0x8C, 0x9C, 0xAC)
+I32_LANES = (0x40, 0x6C, 0x7C, 0x8C, 0x9C, 0xAC)
 STRUCT_SIZE = 192
 
 
@@ -262,9 +263,10 @@ def struct_i64(buf, off):
 
 
 def sum_s(elements):
-    """The filler's S_i: sum over the non-null elements of a level's
-    vector of *(element + 0x10) as i64.  elements is a list of
-    (is_null, value_at_plus_0x10)."""
+    """The filler's S_i (0x5f6c300 -> 0x5da4de0): sum of *(element + 0x10)
+    as i64 over the leading run of non-null elements, stopping immediately
+    at the first null pointer (sum_vec.txt 0x5da4e0d..0x5da4e19).
+    elements is a list of (is_null, value_at_plus_0x10)."""
     # elements is an exact list of exact (bool, i64) tuples: a
     # string element unpacked as (is_null, value), a bool value
     # summed as 1, and truthy spellings dropped live elements.
@@ -277,8 +279,9 @@ def sum_s(elements):
                 or type(entry[1]) is not int:
             raise ValueError("element is not an exact (bool, int) tuple")
         is_null, value = entry
-        if not is_null:
-            total = (total + value) & MASK64
+        if is_null:
+            break
+        total = (total + value) & MASK64
     return i64(total)
 
 

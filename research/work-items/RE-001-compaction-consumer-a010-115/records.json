@@ -231,7 +231,7 @@
   "correction": "Metric 17's else branch is 0.0 (outer_insert.txt 0x5ef19ee: xmm0 is zeroed before the L+0x68 test, and the zero branch jumps straight to the store). An earlier trace draft had recorded it as (double)L+0x00 / 1e6; the verbatim excerpt corrects that."
  },
  "ratio": {
-  "per_level": "0.0 for level 0, or when (L+0x20 + L+0x10) == 0; else (double)(L+0x30 + L+0x28) / (double)(L+0x20 + L+0x10) (filler.txt 0x5ef22e2..0x5ef2329)",
+  "per_level": "for level 0, denominator is (owner+0x90 + owner+0x98) (0x5ef20c0..0x5ef20d0, 0x5ef22c4, 0x5ef22e2..0x5ef22ee skips only the L+0x20+L+0x10 reload); for level != 0, denominator is (L+0x20 + L+0x10). Returns 0.0 when denominator == 0, else (double)(L+0x30 + L+0x28) / (double)denominator (filler.txt 0x5ef22e2..0x5ef2329)",
   "sum": "0.0 when (owner+0x90 + owner+0x98) == 0; else (double)(snap+0x30 + snap+0x28) / (double)(owner+0x90 + owner+0x98) (filler.txt 0x5ef251a..0x5ef2565)"
  },
  "sum_node": {

@@ -1,0 +1,29 @@
+RE-006 #3915 node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Linux x86_64 Python 3.12.3 capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+rustc +1.95.0 --edition=2021 -Copt-level=3 -Crelocation-model=pic -Coverflow-checks=yes -Cembed-bitcode=yes --crate-type=rlib -Ccodegen-units=1 event.rs
+rustc +1.95.0 --edition=2021 -Copt-level=3 -Crelocation-model=pic -Coverflow-checks=yes -Cembed-bitcode=yes --crate-type=staticlib -Ccodegen-units=16 -Csave-temps -Clto=thin probe.rs --extern event=libevent.rlib
+Direct call sites 10 RELATIVE references 0
+Two clean builds agree on both symbols, RELAs, placements, CIEs, FDEs, LSDA and nested comparisons
+0x58e2a80 0x58e36c0 target 3136 ae7e16c8b741bb8b3bb7931c82d271e359164e42fd9a40c0c96bbe7f56875954 Rust 3072 0a9ab75a068c050c801802da16f6c114fa0db295dbc8c47f47861623e16c6a6f
+  calls 56 56 data 9 9 LSDA rows 28 28 extent mismatch
+0x58e36c0 0x58e4300 target 3136 1fbc74ef092d6469a9dc7985286fb9c62e682b6c8ceca081fdf2f3181c738e73 Rust 3072 8fc8a3a8dfee442f04571a4d126b4bee6b74b7a51ac801db4bea04e1d436361d
+  calls 56 56 data 9 9 LSDA rows 28 28 extent mismatch
+Nested search raw and clone placed match. Row-local recursion differs in 8 bytes.
+Row recursive binding 0x5b1e430 reproduces 0x5953470 and 0x5b1e430.
+Rejected alternative per body 3136 bytes, 601 instructions, 57 calls, stack 0x6c8
+Replay per program {"cases": 255, "outcomes": {"0": 5, "1": 154, "abort": 11, "propagate": 24, "resume": 61}, "rust": {"leaf_instructions": 106, "leaf_searches": 89, "seen_arms": 66, "seen_calls": 56, "seen_instructions": 585, "unseen_arms": [["0x402", true], ["0x60c", false], ["0x63c", true], ["0xa38", true]], "unseen_instructions": ["0x3cb", "0xaa0", "0xad4", "0xb12"]}, "target": {"leaf_instructions": 106, "leaf_searches": 89, "seen_arms": 64, "seen_calls": 56, "seen_instructions": 597, "unseen_arms": [["0x40b", true], ["0x609", false], ["0x633", true], ["0xa82", true]], "unseen_instructions": ["0x3bf", "0xae2", "0xb16", "0xb54"]}}
+Controls detected per program [7, 7, 7, 7]
+records.json 117677 cbda8c251838b64796b00799cac916f45daa87cd7a5717605d488b589e9771b1
+traces.tsv 137930 3f65013fa063758ed0ad6cb409087a46768127873ae54c789893f634c506973f
+unplaced.bin 6144 17ef5d1906f8e7ee38fdf974c5bdf11c289322624efeadff9cc4d5c9f740ef2f
+synthetic.bin 6144 7db9dd08028559dbaf0c6acff8b78aee6c117fc49ae2bff529431b333ef130bd
+rejected.bin 6272 6c0a555b8670a4399fe15f015b27618729daa0854f0997492096678101c6d376
+ob-levelperp.json 1828 d51ee0c1d50d8233ef2cae01a625bf83fe86dd91a11f4f7921780d31059f1b89
+No wrapper byte identity, helper closure, component gate or ELF claim.

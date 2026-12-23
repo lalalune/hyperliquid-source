@@ -936,6 +936,7 @@ pub(super) fn format_system_transactions_json(block: &StoredEvmBlock) -> String 
     out
 }
 
+/// #115 rejects nonempty ommers at 0x41d5f1b and emits the empty list at 0x299e332.
 /// Format an executed EVM block matching `evm_rpc::handlers::EvmRpcServer::format_block_json`
 /// byte-for-byte.
 pub(super) fn format_block_json(block: &StoredEvmBlock, full_txs: bool) -> String {
@@ -963,7 +964,7 @@ pub(super) fn format_block_json(block: &StoredEvmBlock, full_txs: bool) -> Strin
         s
     };
     format!(
-        r#"{{"number":"{:#x}","hash":"{}","parentHash":"{}","timestamp":"{:#x}","gasLimit":"{:#x}","gasUsed":"{:#x}","baseFeePerGas":"{:#x}","transactions":{}}}"#,
+        r#"{{"number":"{:#x}","hash":"{}","parentHash":"{}","timestamp":"{:#x}","gasLimit":"{:#x}","gasUsed":"{:#x}","baseFeePerGas":"{:#x}","uncles":[],"transactions":{}}}"#,
         block.number,
         format_hex_32(&block.hash),
         format_hex_32(&block.parent_hash),
@@ -1154,4 +1155,31 @@ pub(super) fn compute_fee_history(
         res.base_fee_per_blob_gas.push(next.base_fee_per_blob_gas);
     }
     Ok(res)
+}
+
+#[test]
+fn restored_block_has_empty_uncles_in_both_transaction_views() {
+    use crate::evm_blocks::EvmBlockStore;
+    use evm_rpc::{EvmRpcServer, ExpensiveCallLimiter};
+
+    let store = EvmBlockStore::decode_canonical(&EvmBlockStore::sample().encode()).unwrap();
+    let block = store.block_by_number(1).unwrap();
+    let mut rpc = EvmRpcServer::new(
+        block.to_single_block_backend(ChainName::Testnet),
+        ExpensiveCallLimiter::new(4, 4, 5.0, 5.0),
+    );
+    for full in [false, true] {
+        let view = format_block_json(block, full);
+        let request = format!(
+            r#"{{"jsonrpc":"2.0","id":1,"method":"eth_getBlockByNumber","params":["0x1",{full}]}}"#
+        );
+        let (status, reply) = rpc.handle_http_body(request.as_bytes());
+        assert_eq!(status, 200);
+        let parsed = evm_rpc::parse_json(&reply).unwrap();
+        let result = parsed.get_field("result").unwrap();
+        assert_eq!(result, &evm_rpc::parse_json(&view).unwrap());
+        // #115 checks the ommer count at 0x41d5f1b and writes the array at 0x299e332.
+        assert_eq!(result.get_field("uncles"), Some(&JsonVal::Array(vec![])));
+        assert!(view.contains(r#""uncles":[],"transactions":"#));
+    }
 }

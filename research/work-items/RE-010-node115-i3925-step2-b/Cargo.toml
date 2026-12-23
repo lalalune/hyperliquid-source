@@ -1,0 +1,26 @@
+[package]
+name = "forward"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[[bin]]
+name = "forward"
+path = "main.rs"
+
+[dependencies]
+indexmap = { path = "../../../src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0" }
+
+[patch.crates-io]
+hashbrown = { path = "../../../src/node115-risk-spot-hold-release/vendor/hashbrown-0.15.4" }
+equivalent = { path = "../../../src/node115-risk-spot-hold-release/vendor/equivalent-1.0.2" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 2
+
+[profile.release.package.forward]
+codegen-units = 16

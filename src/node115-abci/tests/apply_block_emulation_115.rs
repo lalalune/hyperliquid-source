@@ -1590,3 +1590,38 @@ fn history_suffix_repair() {
     assert!(leaves.is_empty());
     assert_eq!(out.btree_drain_steps, 167);
 }
+
+#[test]
+fn history_tree_write() {
+    for slot in 0..=11 {
+        let mut leaves = vec![11; 12];
+        let mut tree = history_tree(0, 144, 1);
+        let key = 132 + slot;
+        if let HistoryMapRepr::BTree { entries, .. } = &mut tree {
+            entries.remove(&key);
+        }
+        assert_eq!(tree.write_tree_row(key, [key as u8; 32], &mut leaves), Some(None));
+        assert_eq!(tree, history_tree(0, 144, 2));
+        let expected = match slot {
+            0..=4 | 6 => [5, 6],
+            _ => [6, 5],
+        };
+        assert_eq!(leaves[11..], expected);
+        let shape = leaves.clone();
+        assert_eq!(tree.write_tree_row(11, [42; 32], &mut leaves), Some(Some([11; 32])));
+        assert_eq!(leaves, shape);
+    }
+    for n in [77, 78] {
+        let mut leaves = vec![11; n];
+        let end = n as u64 * 12 - 1;
+        let mut tree = history_tree(0, end, 2);
+        if n == 78 {
+            assert_eq!(tree.write_tree_row(end, [0; 32], &mut leaves), None);
+            assert_eq!(tree, history_tree(0, end, 2));
+            assert_eq!(leaves, vec![11; n]);
+        } else {
+            assert_eq!(tree.write_tree_row(end, [0; 32], &mut leaves), Some(None));
+            assert_eq!(leaves[n - 1..], [6, 5]);
+        }
+    }
+}

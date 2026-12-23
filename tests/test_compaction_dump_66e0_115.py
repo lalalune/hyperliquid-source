@@ -145,21 +145,40 @@ def test_accumulate_and_diff_wrap_at_packed_lane_widths():
     original = bytearray(make_struct({0: (1 << 63) - 1, 8: -(1 << 63),
                                       0x60: (1 << 63) - 1, 0x68: (1 << 31) - 1}))
     delta = bytearray(make_struct({0: 1, 8: -1, 0x60: 1, 0x68: 1}))
+    struct.pack_into("<i", original, 0x40, (1 << 31) - 1)
+    struct.pack_into("<i", delta, 0x40, 1)
+    struct.pack_into("<i", original, 0x48, (1 << 31) - 1)
+    struct.pack_into("<i", delta, 0x48, 1)
     struct.pack_into("<i", original, 0x6C, (1 << 31) - 1)
     struct.pack_into("<i", delta, 0x6C, 1)
     result = m.accumulate_192(bytearray(original), delta)
     assert m.struct_i64(result, 0) == -(1 << 63)
     assert m.struct_i64(result, 8) == (1 << 63) - 1
+    # +0x40..+0x4f uses paddd/psubd (filler.txt 0x5ef2210, main.txt 0x5ef6ec9):
+    # four independent 32-bit lanes, so wrap at +0x40/+0x48 must not carry into +0x44/+0x4c.
+    assert struct.unpack_from("<iiii", result, 0x40) == (-(1 << 31), 0, -(1 << 31), 0)
     assert m.struct_i64(result, 0x60) == -(1 << 63)
     assert struct.unpack_from("<i", result, 0x68)[0] == -(1 << 31)
     assert struct.unpack_from("<i", result, 0x6C)[0] == -(1 << 31)
     assert m.diff_192(result, delta) == original
+    # psubd borrow at +0x40 wraps in 32 bits without borrowing from +0x44.
+    zero_buf = bytes(192)
+    one_at_40 = bytearray(192)
+    struct.pack_into("<i", one_at_40, 0x40, 1)
+    diff_40 = m.diff_192(zero_buf, bytes(one_at_40))
+    assert struct.unpack_from("<iiii", diff_40, 0x40) == (-1, 0, 0, 0)
 
 
 def test_sum_s():
     check("sum_s empty", m.sum_s([]), 0)
     check("sum_s all null", m.sum_s([(True, 5), (True, 7)]), 0)
-    check("sum_s mixed", m.sum_s([(False, 10), (True, 99), (False, -3)]), 7)
+    # 0x5da4e0d..0x5da4e19: stops immediately on the first null pointer.
+    check("sum_s stops at first null",
+          m.sum_s([(False, 10), (True, 99), (False, -3)]), 10)
+    check("sum_s leading null stops",
+          m.sum_s([(True, 99), (False, 10)]), 0)
+    check("sum_s prefix before null",
+          m.sum_s([(False, 10), (False, -3), (True, 99)]), 7)
     check("sum_s negative wrap",
           m.sum_s([(False, -(2 ** 62)), (False, -(2 ** 62))]), -(2 ** 63))
 
@@ -381,6 +400,7 @@ def main():
     test_labels()
     test_filler_skip()
     test_accumulate_and_diff()
+    test_accumulate_and_diff_wrap_at_packed_lane_widths()
     test_sum_s()
     test_ratios()
     test_blob_line()

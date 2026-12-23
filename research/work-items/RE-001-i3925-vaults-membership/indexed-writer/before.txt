@@ -1,0 +1,15 @@
+error[E0599]: no method named `apply_indexed_occupied` found for enum `Movement` in the current scope
+  --> research/work-items/RE-001-i3925-vaults-membership/indexed-writer/probe.rs:29:31
+   |
+29 |         let result = movement.apply_indexed_occupied(
+   |                      ---------^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: there is a method `apply_occupied` with a similar name
+   |
+29 -         let result = movement.apply_indexed_occupied(
+29 +         let result = movement.apply_occupied(
+   |
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0599`.

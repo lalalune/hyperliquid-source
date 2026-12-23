@@ -62,9 +62,10 @@ for addr in (0x5f08854, 0x5f08887, 0x5f0888b):
 
 base = "a33e619260223998f60792fea7a1eae54d9ad70a7e7f9c87d44828411aaca5ba"
 patch = "d72f81b975fe2f8e7026e19e5d826f81e97d4546c3ece89466a6253e52587886"
+current = "851776cd801465e374f7a397f4f3aa42445e3bf4e7141965295d9904780f7edf"
 for path in sys.argv[1:] or ["tools/memtable_iterator_step_fill_115.py"]:
     digest = hashlib.sha256(Path(path).read_bytes()).hexdigest()
-    assert digest in (base, patch)
+    assert digest in (base, patch, current)
     model = runpy.run_path(path)["StepFill"]
     print("model", digest)
     for data in (bad, bytes.fromhex("8080808000"), bytes.fromhex("8880808010")+bytes(8)):
@@ -86,7 +87,7 @@ for path in sys.argv[1:] or ["tools/memtable_iterator_step_fill_115.py"]:
         else:
             assert data != bad and result == expected
         events = ["inner_advance", "inner_valid"]
-        if digest == patch:
+        if digest in (patch, current):
             events.append("default_buffer")
         assert entries == [events] and m.events == events and not m.reported
         print(data.hex(), "static", expected, "model", result, "at entry", entries)

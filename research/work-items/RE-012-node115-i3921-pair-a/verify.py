@@ -159,7 +159,8 @@ assert read(".dynstr")[name:].split(b"\0")[0] == b"_Unwind_Resume"
 # bytes, including the four published placements of the projection.
 registry = json.loads(Path("research/byte-windows.json").read_bytes())
 assert registry["targets"]["node115"]["sha256"] == SHA
-assert str(OLD / "candidate.json") in registry["shards"]
+replacement = P.parent / "RE-001-node115-i3929-pair-a/candidate.json"
+assert sum(registry["shards"].count(str(path)) for path in (OLD / "candidate.json", replacement)) == 1
 prior, = json.loads((OLD / "candidate.json").read_bytes())["windows"]
 assert prior["start"] == VA and prior["end"] == END and prior["comparison_mode"] == "extent-mismatch"
 assert prior["target_body_sha256"] == digest(target)
@@ -202,6 +203,12 @@ stats = compare(raw, target, relas)
 assert stats["raw_equal_bytes"] == 234 and stats["relocation_qualified"]
 placed = place(raw, relas, VA)
 assert placed == target
+if str(replacement) in registry["shards"]:
+    live, = json.loads(replacement.read_bytes())["windows"]
+    assert live["prior_candidate"] == prior and live["id"] == prior["id"]
+    assert (live["start"], live["end"], live["target_body_sha256"]) == (VA, END, digest(placed))
+    assert live["source"]["path"] == str(replacement.parent / "placed.bin")
+    assert Path(live["source"]["path"]).read_bytes() == placed
 ins = decode(target, VA)
 calls = [i for i in ins if i.mnemonic == "call"]
 for i, r in zip(calls, relas, strict=True):

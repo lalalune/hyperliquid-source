@@ -188,3 +188,56 @@ impl StakingHistories {
         self.jailed.retain_latest(self.jail_policy.capacity);
     }
 }
+
+impl StakeHistory<super::membership::ExecutionStakeRow> {
+    /// 0x420b9c0 captures the member set at +0x30 together with the active
+    /// stakes. The caller supplies that set separately from live profiles.
+    pub fn capture_execution(
+        &mut self,
+        round: u64,
+        limit: Option<usize>,
+        live: &crate::DelegationState,
+        members: &std::collections::BTreeSet<crate::Address>,
+        capacity: usize,
+    ) {
+        let row = super::membership::ExecutionStakeRow {
+            stake: super::membership::StakeRow {
+                limit,
+                active: live.active_stakes.clone(),
+            },
+            members: members.clone(),
+        };
+        self.rows.upsert(round, row);
+        self.rows.retain_latest(capacity);
+    }
+
+    /// Second history at 0x2af69d8. The optional bound is exclusive and
+    /// unrelated to the lagged lookup clock. Preserve newest-first order.
+    pub fn execution_updates(
+        &self,
+        after: Option<u64>,
+        state: &crate::ValidatorLifecycleState,
+        live: &crate::DelegationState,
+    ) -> Vec<(u64, super::membership::ExecutionSigners)> {
+        let mut updates = Vec::new();
+        let mut visit = |round, row: &super::membership::ExecutionStakeRow| {
+            if after.is_some_and(|bound| round <= bound) {
+                return false;
+            }
+            // Test the source count before ranking, capping or adding bonuses.
+            if !row.stake.active.is_empty() {
+                updates.push((round, row.project(state, live)));
+            }
+            true
+        };
+        match &self.rows {
+            HistoryRows::Ring(rows) => {
+                rows.iter().rev().all(|(key, row)| visit(*key, row));
+            }
+            HistoryRows::Tree(rows) => {
+                rows.iter().rev().all(|(key, row)| visit(*key, row));
+            }
+        }
+        updates
+    }
+}

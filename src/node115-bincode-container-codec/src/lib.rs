@@ -917,3 +917,48 @@ pub fn decode_msg_prefix(
     }
     Ok(MsgPrefix { address, tag })
 }
+
+/// A partial dispatch result. Other arms still need their entire payload.
+#[derive(Debug, PartialEq, Eq)]
+#[allow(clippy::large_enum_variant)] // Keep the decoded fields inline as in 0x2b6aea0.
+pub enum MsgStep {
+    Pending(MsgPrefix),
+    TagTwo {
+        address: [u8; 20],
+        tail: CertificateTail,
+        header: Header2cdc130,
+    },
+}
+
+/// Follow the third entry of the table at 0x604ba4 through the common return.
+#[inline(never)]
+pub fn decode_msg_step(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<MsgStep, DecodeError> {
+    let prefix = decode_msg_prefix(decoder)?;
+    if prefix.tag != 2 {
+        return Ok(MsgStep::Pending(prefix));
+    }
+    let tail = decode_row_tail(decoder)?;
+    let header = decode_header_2cdc130(decoder)?;
+    Ok(MsgStep::TagTwo { address: prefix.address, tail, header })
+}
+
+/// Payload following the outer tail in Msg arm 4 (0x2e41ae0).
+#[derive(Debug, PartialEq, Eq)]
+pub struct MsgFourBody {
+    pub address: [u8; 20],
+    pub words: [u64; 3],
+    pub qc: Qc,
+}
+
+#[inline(never)]
+pub fn decode_msg_four_body(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<MsgFourBody, DecodeError> {
+    let address = decode_row_address(decoder)?;
+    // Each call claims a word separately, unlike a four-limb group.
+    let words = [u64::decode(decoder)?, u64::decode(decoder)?, u64::decode(decoder)?];
+    let qc = decode_qc(decoder)?;
+    Ok(MsgFourBody { address, words, qc })
+}

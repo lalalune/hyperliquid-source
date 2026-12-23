@@ -8,6 +8,7 @@ from routes import BUFFER, OTHER, READER, SHA, check, load, routes, trace
 
 BASE = "a33e619260223998f60792fea7a1eae54d9ad70a7e7f9c87d44828411aaca5ba"
 PATCH = "d72f81b975fe2f8e7026e19e5d826f81e97d4546c3ece89466a6253e52587886"
+CURRENT = "851776cd801465e374f7a397f4f3aa42445e3bf4e7141965295d9904780f7edf"
 NAMES = {0x5f087f5: "inner_advance", 0x5f087ff: "inner_valid",
          0x5f0890b: "predicate", 0x5f0896f: "reader", 0x5f089ed: "report",
          BUFFER: "default_buffer", OTHER: "provider",
@@ -26,7 +27,7 @@ def reader_path(code, error, default):
 
 def compare(code, path):
     digest = hashlib.sha256(Path(path).read_bytes()).hexdigest()
-    assert digest in (BASE, PATCH)
+    assert digest in (BASE, PATCH, CURRENT)
     model = runpy.run_path(path)["StepFill"]
     print("RE-001 #18083 node115", SHA, "model", digest)
     mismatches = 0
@@ -79,7 +80,7 @@ def compare(code, path):
             m.run()
         except ValueError as exc:
             assert str(exc) == ("empty buffer" if bad == b"" else "default_buffer callee is required")
-            extra = ["default_buffer"] if bad == b"" and digest == PATCH else []
+            extra = ["default_buffer"] if bad == b"" and digest in (PATCH, CURRENT) else []
             assert m.events == ["inner_advance", "inner_valid"] + extra
             print("model-only refusal", repr(bad), str(exc), m.events)
         else:

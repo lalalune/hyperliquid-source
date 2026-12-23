@@ -127,3 +127,13 @@ validated against a running node. No full build, compiled byte comparison,
 new registered windows, transitive helper closure or gate credit. Next trace
 which archive header fields the synchronized store must retain to supply the
 missing roots and bloom without inventing defaults.
+
+
+## Historical baseline replay
+
+The original missing-key comparison uses source slices from the base revision
+above. Its verifier checks each historical file against the original offline
+log and still checks the live build dependency lock. Later ledger and block
+formatter changes do not replace the six archived negative cases. The
+[empty-array comparison](../RE-012-node115-i11361-uncles/README.md) tests
+the subsequent change to the executed-block reply.

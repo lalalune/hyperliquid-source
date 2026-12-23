@@ -63,8 +63,11 @@ first entry > 0 — the builtin short-circuit leaves consumed = 0).
   **SeekForPrevToCoveringTombstone** (`0x5f31980`, 765 B): the same,
   but phase 1 compares (key, frag START key) for the first fragment
   with start > key, then steps back one (the last fragment with
-  start <= key); empty list -> (frag_end, seq_end); no covering
-  fragment -> (frag_end, seq_base).
+  start <= key); both the empty-list path (`0x5f31b60..0x5f31b79`)
+  and the no-covering-fragment path (`0x5f31b20..0x5f31b3a`:
+  `movdqu 0x18(%rdi),%xmm0; movlpd 0x8(%rdi),%xmm0`) store
+  `(frag_end, seq_end)` into both `+0x88/+0x90` and the `+0x98/+0xa0`
+  shadow.
 - **ScanForward** (`0x5f31c80`, 557 B) / **ScanBackward**
   (`0x5f320f0`, 539 B): loop — frag == end -> return; seq_ptr ==
   range end -> advance to the next/previous fragment (re-search
@@ -81,8 +84,10 @@ first entry > 0 — the builtin short-circuit leaves consumed = 0).
   the seq pointer as-is; else seq search over the new fragment's
   range (read via the old frag's +0x50/+0x58) + clamp + tail-jump
   ScanForward. **TopPrev** (`0x5f32720`): at the first fragment ->
-  (frag_end, seq_base) — differs from Prev's (frag_end, seq_end);
-  else frag -= 0x30 + seq search + clamp + tail-jump ScanBackward.
+  `(frag_end, seq_end)` with shadow updated (`0x5f327e8..0x5f32800`:
+  `movdqu 0x18(%rdi),%xmm0; movlpd 0x8(%rdi),%xmm0; movups %xmm0,0x88(%rbx);
+  movups %xmm0,0x98(%rbx)`); else frag -= 0x30 + seq search + clamp +
+  tail-jump ScanBackward.
 - **Valid** (`0x5f2e8f0`, 30 B): `(list != null) &&
   (*(list+0x8) != +0x88)`. **SeekToFirst** (`0x5f2e8d0`, 25 B):
   frag = first, seq = seq base. **SeekToLast** (`0x5f2ee70`,
@@ -108,10 +113,16 @@ first entry > 0 — the builtin short-circuit leaves consumed = 0).
   The seek/scan/top normal paths and Next/Prev do NOT update it
   (plain qword stores to +0x88/+0x90), so key() rebuilds after any
   of them moves the iterator.
-- **Two end variants**: (frag_end, seq_end) vs (frag_end, seq_base);
-  both invalid, but key() and MaxCoveringTombstoneSeqnum read the
-  seq pointer. TopNext at the last fragment leaves the seq pointer
-  as-is.
+- **End position & shadow**: both constructors (`0x5f31444..0x5f31459`,
+  `0x5f3167e..0x5f31699`), `SeekForPrevToCoveringTombstone`, `TopPrev`,
+  `ScanForward`, `ScanBackward`, `SeekToTopFirst`, `SeekToTopLast`,
+  `Seek`, `SeekForPrev`, and `Prev` all store `(frag_end, seq_end)`
+  into both `+0x88/+0x90` and the `+0x98/+0xa0` shadow via paired
+  `movups` writes (`movdqu 0x18(list),%xmm0` loads `[seq_base, seq_end]`
+  and `movlpd 0x8(list),%xmm0` replaces only the low qword with
+  `frag_end`, keeping `seq_end` in the high qword). `SeekToCoveringTombstone`
+  (`0x5f31858`) writes `(frag_end, seq_end)` without updating the shadow;
+  `TopNext` at the last fragment leaves the seq pointer and shadow as-is.
 - **MaxCoveringTombstoneSeqnum** (`0x5f32900`, 266 B): call
   SeekToCoveringTombstone; Valid check (devirtualized: vtable slot
   0x10 == 0x5f2e8f0); return 0 if invalid, if seq_ptr == fragment

@@ -131,3 +131,24 @@ impl RefreshInputs {
         Ok(groups)
     }
 }
+
+impl RefreshGroup {
+    /// Reduce the flattened worker output on the small-sort path at 0x4dbfd70.
+    /// Larger inputs take a separate sort and are returned untouched.
+    pub fn reduce_small(mut groups: Vec<Self>) -> Result<Vec<Self>, Vec<Self>> {
+        if groups.len() > 20 {
+            return Err(groups);
+        }
+        groups.sort_by_key(|group| group.owner);
+        // At 0x5b2e1d1 and 0x5b2e2be the newer vector replaces the
+        // previous one, even when their first record addresses differ.
+        groups.dedup_by(|later, earlier| {
+            if later.owner != earlier.owner {
+                return false;
+            }
+            std::mem::swap(later, earlier);
+            true
+        });
+        Ok(groups)
+    }
+}

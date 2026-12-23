@@ -1,0 +1,30 @@
+RE-005-node115-i3907-step2-b #3907 base 847db11145576bce72a6d590773ac9ff9b2f2e98
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Csymbol-mangling-version=v0 -Cllvm-args=-threads=1 --crate-name=size_model --crate-type=rlib -Cembed-bitcode=yes -Ccodegen-units=1 lib.rs
+rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Csymbol-mangling-version=v0 -Cllvm-args=-threads=1 --crate-name=app -Clink-arg=-Wl,--threads=1 -Csave-temps -Clto=thin -Ccodegen-units=8 --extern size_model=libsize_model.rlib --out-dir . app.rs
+serial ThinLTO, Linux x86-64, one CPU
+stub length 291, output 669bb0d865b3b94e6cdf05042345b8d4d1863a581b4e73c20fda285f2a008e0c
+complete build 1 57fb3046f06df357bfd352557354d9b9ecc64f3a4873e61ecab3033e1a5307b6
+complete build 2 57fb3046f06df357bfd352557354d9b9ecc64f3a4873e61ecab3033e1a5307b6 identical measured records
+outer 0x2cd6de0 length 1305 raw 1213 nonfield 1213 RELA 23 placed 1305
+fixed 0x2a01300 length 597 raw 549 nonfield 549 RELA 12 placed 597
+scalar 0x2935e30 length 680 raw 652 nonfield 652 RELA 7 placed 680
+tag 0x2935c50 length 476 raw 456 nonfield 456 RELA 5 placed 476
+array 0x2788120 length 120 raw 116 nonfield 116 RELA 1 placed 120
+reserve 0x231e050 length 142 raw 130 nonfield 130 RELA 3 placed 142
+switch 0x60be64 length 24 raw 0 nonfield 0 RELA 6 placed 24
+RELA types incl switch [(2, 7), (4, 44), (9, 6)] rejected 28/28 reserve displacement mutations
+exact wire and capacity 568 stub differences {'u64': 110, 'pair': 232, 'fixed': 58} changed load differences {'pair': 290}
+records.json b3f739999701fc9ad0653676ea4177b7ce201954e03b43568b49294ddeebb91a
+vectors.tsv 976073461d6feaaab71d76355faeb11cba5baf9dcf32d59724503467b6047e6b
+scalar.bin 84d27502a1091c599719d2bb6c168d4447f8d6dc3a5d4c3040dc7c5f0573ba1e
+candidate.json 58d62fb2126916ba4b9de510788080a436ab191bbf1a140bc0c8dc5566820024
+PASS. One replacement candidate, no registration.

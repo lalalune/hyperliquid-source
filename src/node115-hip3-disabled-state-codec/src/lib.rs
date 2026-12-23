@@ -507,3 +507,70 @@ impl DisabledState {
         }
     }
 }
+
+/// Result of continuing past the unit reader's OtherType handoff.
+/// Container delimiters stay unread. Numbers stop at the magnitude parser.
+#[derive(Debug, PartialEq, Eq)]
+pub enum UnitDiagnostic {
+    Boolean(bool),
+    Sequence,
+    Map,
+    ExpectedValue,
+    NumberStart { negative: bool },
+    StringStart,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum DiagnosticError {
+    Reader(JsonError),
+    Payload(UnitDiagnostic),
+}
+
+impl DisabledState {
+    /// As read_json, continuing into the unexpected-value diagnostic.
+    /// The depth budget is already restored on return, including on errors.
+    pub fn read_json_diagnostic(
+        input: &str,
+        cursor: &mut usize,
+        depth: &mut Option<u8>,
+    ) -> Result<Self, DiagnosticError> {
+        use UnitDiagnostic::*;
+        match Self::read_json(input, cursor, depth) {
+            Err(JsonError::Unit(UnitError::OtherType)) => {}
+            result => return result.map_err(DiagnosticError::Reader),
+        }
+        let bytes = input.as_bytes();
+        let diagnostic = match bytes[*cursor] {
+            b'[' => Sequence,
+            b'{' => Map,
+            b'"' => {
+                *cursor += 1;
+                StringStart
+            }
+            b'-' => {
+                *cursor += 1;
+                NumberStart { negative: true }
+            }
+            b'0'..=b'9' => NumberStart { negative: false },
+            first @ (b't' | b'f') => {
+                let value = first == b't';
+                *cursor += 1;
+                let suffix: &[u8] = if value { b"rue" } else { b"alse" };
+                for expected in suffix {
+                    let Some(actual) = bytes.get(*cursor) else {
+                        return Err(DiagnosticError::Reader(JsonError::Unit(UnitError::Eof)));
+                    };
+                    *cursor += 1;
+                    if actual != expected {
+                        return Err(DiagnosticError::Reader(JsonError::Unit(
+                            UnitError::InvalidLiteral,
+                        )));
+                    }
+                }
+                Boolean(value)
+            }
+            _ => ExpectedValue,
+        };
+        Err(DiagnosticError::Payload(diagnostic))
+    }
+}

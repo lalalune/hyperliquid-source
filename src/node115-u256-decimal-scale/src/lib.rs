@@ -35,6 +35,7 @@ pub fn scale_amount(input: &mut [u64; 4], exponent: i8) -> Option<u64> {
 /// Active fields of the record passed at 0x2c738a0, 0x54882d5 and 0x548b415.
 /// The intervening word is forwarded bitwise, independent of the multiplier.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(C)]
 pub struct ScaledRow {
     pub amount: u64,
     pub forwarded: u64,
@@ -366,5 +367,59 @@ impl CreditPass {
         state
             .queue
             .drain(asset, self.mode, &mut state.pending, on_overflow)
+    }
+}
+
+/// Ring element at 0x2dc5623. The signed key precedes the four-word value.
+#[repr(C)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DatedRow {
+    pub date: i32,
+    pub row: ScaledRow,
+}
+
+/// Per-asset publication map at +0x20. Both variants require unique
+/// dates in signed order. Independent of the credit queue at +0.
+#[derive(Debug)]
+pub enum Publications {
+    Ring(std::collections::VecDeque<DatedRow>),
+    Tree(std::collections::BTreeMap<i32, ScaledRow>),
+}
+
+impl Publications {
+    /// At 0x2dc53e0 and 0x4dd2240 a hit returns the displaced row.
+    /// None models the scratch flag 2 on a miss. The native caller
+    /// discards this result before testing the new row's flag.
+    pub fn publish(&mut self, date: u32, row: ScaledRow) -> Option<ScaledRow> {
+        let key = date as i32;
+        if let Self::Tree(tree) = self {
+            if tree.len() >= 32 {
+                return tree.insert(key, row);
+            }
+            let rows = std::mem::take(tree)
+                .into_iter()
+                .map(|(date, row)| DatedRow { date, row })
+                .collect();
+            *self = Self::Ring(rows);
+        }
+        let Self::Ring(ring) = self else {
+            unreachable!()
+        };
+        match ring.binary_search_by(|entry| entry.date.cmp(&key)) {
+            Ok(i) => Some(std::mem::replace(&mut ring[i].row, row)),
+            Err(i) if ring.len() < 64 => {
+                ring.insert(i, DatedRow { date: key, row });
+                None
+            }
+            Err(_) => {
+                let mut tree: std::collections::BTreeMap<_, _> = ring
+                    .drain(..)
+                    .map(|entry| (entry.date, entry.row))
+                    .collect();
+                let old = tree.insert(key, row);
+                *self = Self::Tree(tree);
+                old
+            }
+        }
     }
 }
