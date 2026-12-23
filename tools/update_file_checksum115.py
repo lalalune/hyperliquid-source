@@ -104,8 +104,10 @@ CASES = PACKET / "cases.tsv"
 def _u64(v):
     # A size_t/qword read exactly: bool/float spellings and int
     # subclasses (whose __and__ can alias the mask) never spell it.
+    # The refusal must not repr the refused value: an exploding
+    # __repr__ would replace the ValueError with its own error.
     if type(v) is not int:
-        raise ValueError("value must be an exact integer: %r" % (v,))
+        raise ValueError("value must be an exact integer")
     return v & 0xFFFFFFFFFFFFFFFF
 
 
