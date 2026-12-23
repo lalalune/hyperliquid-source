@@ -18,6 +18,7 @@ from destructor_chain_519d0_115 import (
     DELETE_CALLEE, DESTROY_CALLEE, DESTRUCTOR_CALLEE,
     ELEMENT_DELETE_SIZE, FIRST_CHUNK_LIMIT, TEARDOWN_CALLEE,
     CompositeObject, destroy_chain)
+import destructor_chain_519d0_115 as _mod0645
 
 CHECKS = []
 
@@ -381,6 +382,67 @@ def test_respelled_stored_field_keys_refused():
           destroy_chain(CompositeObject())
           == [("destructor_call",), ("tail",)])
 
+
+def test_pinned_constants_refused_0645():
+    # FIRST_CHUNK_LIMIT rebound moved the index-8
+    # chunk switch (skipping first-chunk elements or
+    # walking the second chunk early), a narrowed
+    # MASK64 wrapped the +0x218 count so elements
+    # were never destroyed, ELEMENT_DELETE_SIZE
+    # rebound sized each element delete another way,
+    # and the callee constants rebound spelled other
+    # routines than the pinned chain. A refused
+    # chain emits no events and mutates nothing.
+    names = ('DESTRUCTOR_CALLEE', 'DESTROY_CALLEE',
+             'ELEMENT_DELETE_SIZE', 'TEARDOWN_CALLEE',
+             'DELETE_CALLEE', 'FIRST_CHUNK_LIMIT', 'MASK64')
+    saved = {name: getattr(_mod0645, name) for name in names}
+    try:
+        for field in names:
+            obj = CompositeObject(first_chunk=["a"], first_count=1,
+                                  second_begin="buf",
+                                  second_end="other",
+                                  second_cap_size=0x40)
+            setattr(_mod0645, field, object())
+            try:
+                destroy_chain(obj)
+            except ValueError as exc:
+                assert "not the pinned value" in str(exc), field
+                check("tampered %s refused" % field, True)
+            else:
+                check("tampered %s refused" % field, False)
+            finally:
+                setattr(_mod0645, field, saved[field])
+            check("tampered %s side-effect free" % field,
+                  obj.first_count == 1
+                  and obj.second_end == "other")
+        del _mod0645.FIRST_CHUNK_LIMIT
+        try:
+            destroy_chain(CompositeObject())
+        except ValueError as exc:
+            assert "not the pinned value" in str(exc)
+            check("deleted FIRST_CHUNK_LIMIT refused", True)
+        else:
+            check("deleted FIRST_CHUNK_LIMIT refused", False)
+        finally:
+            _mod0645.FIRST_CHUNK_LIMIT = saved['FIRST_CHUNK_LIMIT']
+    finally:
+        for name, value in saved.items():
+            setattr(_mod0645, name, value)
+    obj = CompositeObject(
+        first_chunk=["f%d" % i for i in range(8)], first_count=8,
+        second_chunk=["s0"], second_begin="buf", second_end="buf",
+        second_cap_size=0x40)
+    events = destroy_chain(obj)
+    check("intact constants keep index-8 switch",
+          events[0] == ("destructor_call",)
+          and ("destroy", "f7") in events
+          and ("delete", "s0", 0xD20) in events
+          and events[-2:] == [("delete", "second_buffer", 0x40),
+                              ("tail",)]
+          and obj.first_count == 0)
+
+
 def main():
     test_constants()
     test_empty_object()
@@ -400,6 +462,7 @@ def main():
     test_exact_shapes_and_validate_before_mutate()
     test_deleted_fields_refused_before_mutation()
     test_respelled_stored_field_keys_refused()
+    test_pinned_constants_refused_0645()
     print("%d checks pass" % len(CHECKS))
 
 
