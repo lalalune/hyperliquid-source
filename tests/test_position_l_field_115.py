@@ -136,6 +136,38 @@ class ExactTypeControls(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     packet.lea_census(*args)
 
+    def test_tampered_pinned_constants_refused_2115(self):
+        # FIXED={}/REFERENCES=() returned the full layout
+        # report with that evidence dropped; NAME_LISTS={}
+        # reported empty name_lists beside the layout claim;
+        # KEY_STRINGS without 'u' crashed raw with KeyError.
+        saved = (packet.FIXED, packet.REFERENCES,
+                 packet.NAME_LISTS, packet.KEY_STRINGS,
+                 packet.JSON_WRITER)
+        fields = ('FIXED', 'REFERENCES', 'NAME_LISTS',
+                  'KEY_STRINGS', 'JSON_WRITER')
+        try:
+            for field, bad in (('FIXED', {}), ('REFERENCES', ()),
+                               ('NAME_LISTS', {}),
+                               ('KEY_STRINGS', {'I': 0x7c84d3}),
+                               ('JSON_WRITER', 0)):
+                setattr(packet, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        packet.bind(b'not the pinned artifact', [])
+                finally:
+                    setattr(packet, field,
+                            saved[fields.index(field)])
+        finally:
+            (packet.FIXED, packet.REFERENCES, packet.NAME_LISTS,
+             packet.KEY_STRINGS, packet.JSON_WRITER) = saved
+        # Intact constants keep the original outcome.
+        result = packet.bind(self.data, self.fdes)
+        self.assertEqual(result['name_lists'],
+                         self.result['name_lists'])
+        self.assertEqual(result['callers'], self.result['callers'])
+
     def test_name_list_exact_operands(self):
         from unittest import mock
 
