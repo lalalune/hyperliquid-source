@@ -345,10 +345,13 @@ class Cleanable:
         self.chain = []  # list of (fn, arg1, arg2), in link order
 
     def do_cleanup(self, trace):
-        """DoCleanup: run the head fn, then each chain node's fn."""
-        if self.fn is not None:
-            trace.append(("head", self.fn, self.arg1, self.arg2))
-            self.fn(self.arg1, self.arg2)
+        """DoCleanup (0x61bd0e0): if head fn (+0x0) is null, return
+        immediately without walking the +0x18 chain; otherwise run head
+        then each chain node."""
+        if self.fn is None:
+            return
+        trace.append(("head", self.fn, self.arg1, self.arg2))
+        self.fn(self.arg1, self.arg2)
         for fn, arg1, arg2 in self.chain:
             trace.append(("chain", fn, arg1, arg2))
             fn(arg1, arg2)
@@ -396,6 +399,8 @@ class TombstoneCache:
         """
         _require_fields('_flag_byte', 'dedup_sorted', 'release_tree', 'sort_index')
         if _flag_byte(self.ready, "ready flag byte") != 0:
+            # 0x5f0a6a8: movb $0x0,0xb8(%r12) clears the ready byte up front.
+            self.ready = 0
             trace.append("ready_sort")
             self.index = dedup_sorted(sort_index(self.index))
             trace.append("ready_dedup")
@@ -403,17 +408,19 @@ class TombstoneCache:
                 fn = fn_registry[fn_id]
                 trace.append(("entry_dtor", arg, fn_id))
                 fn(arg)
-            # Head cleanup, then the +0xb0 chain, then zero both.
+            # 0x5f0a799: mov %rbp,0xc8(%r12) resets index end = begin.
+            self.index = []
+            # 0x5f0a7a1..0x5f0a80b: if head fn (+0x98) is null, skip the
+            # +0xb0 chain and jump directly to zeroing +0x98 and +0xb0
+            # (leaving +0xa0/+0xa8 untouched).
             if self.cleanable.fn is not None:
                 trace.append(("head", self.cleanable.fn,
                               self.cleanable.arg1, self.cleanable.arg2))
                 self.cleanable.fn(self.cleanable.arg1, self.cleanable.arg2)
-            for fn, arg1, arg2 in self.cleanable.chain:
-                trace.append(("chain", fn, arg1, arg2))
-                fn(arg1, arg2)
+                for fn, arg1, arg2 in self.cleanable.chain:
+                    trace.append(("chain", fn, arg1, arg2))
+                    fn(arg1, arg2)
             self.cleanable.fn = None
-            self.cleanable.arg1 = None
-            self.cleanable.arg2 = None
             self.cleanable.chain = []
             trace.append("zero_98_b0")
         # Common tail.
@@ -450,7 +457,9 @@ def build_iterator(owner, rep_iterator):
         "+0x50": rep_iterator,
         "+0x58": 0,
         "+0x5a": _byte(owner["+0x31"], "owner +0x31 byte") ^ 1,
-        "+0x60": owner["+0x6c"],
+        # 0x5f0a4c4..0x5f0a4c7: mov 0x6c(%rbx),%eax; mov %rax,0x60(%rbp)
+        "+0x60": (owner["+0x6c"] & 0xFFFFFFFF
+                  if type(owner["+0x6c"]) is int else owner["+0x6c"]),
         "+0x68": 0,
         "+0x6c": 0,
         "+0x70": 0,
