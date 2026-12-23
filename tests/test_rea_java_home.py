@@ -84,6 +84,17 @@ class JavaHomeDiscoveryTests(unittest.TestCase):
         with patch.dict(os.environ, {'JAVA_HOME': '/chosen/jdk', 'GHIDRA_INSTALL_DIR': '/chosen/ghidra'}), patch.object(rea, 'find_java_home', side_effect=AssertionError('explicit home wins')):
             self.assertEqual(rea.environment(Path('/chosen/node/bin/node'))['JAVA_HOME'], '/chosen/jdk')
 
+    def test_jre_only_java_does_not_mask_later_jdk_on_path(self):
+        jre = Path(self.temp.name).resolve() / 'jre-only'
+        (jre / 'bin').mkdir(parents=True)
+        (jre / 'bin/java').touch()
+        (jre / 'bin/java').chmod(0o755)
+        (self.home / 'bin/java').chmod(0o755)
+        path = os.pathsep.join([str(jre / 'bin'), str(self.home / 'bin')])
+        with patch.dict(os.environ, {'JAVA_HOME': '', 'PATH': path, 'GHIDRA_INSTALL_DIR': '/chosen/ghidra'}):
+            env = rea.environment(Path('/chosen/node/bin/node'))
+        self.assertEqual(Path(env['JAVA_HOME']), self.home)
+
     def test_no_java_leaves_home_unset(self):
         with patch.dict(os.environ, {'JAVA_HOME': '', 'GHIDRA_INSTALL_DIR': '/chosen/ghidra'}), patch.object(rea.shutil, 'which', return_value=None):
             self.assertFalse(rea.environment(Path('/chosen/node/bin/node')).get('JAVA_HOME'))
