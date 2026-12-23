@@ -29,7 +29,7 @@ class ExactOperandTests(unittest.TestCase):
         class SubBytes(bytes):
             pass
 
-        bad = [(bytearray(data), 0x1000, 4), (SubBytes(data), 0x1000, 4),
+        bad = [(data.hex(), 0x1000, 4), (SubBytes(data), 0x1000, 4),
                (memoryview(data), 0x1000, 4),
                (data, True, 4), (data, 0x1000, True), (data, 0x1000, -1),
                (data, 0x1000, 0), (data, 4096.0, 4), (data, 0x1000, 4.0)]
@@ -37,7 +37,8 @@ class ExactOperandTests(unittest.TestCase):
             with self.subTest(args=args):
                 with self.assertRaisesRegex(ValueError, 'exact'):
                     read(*args)
-        self.assertEqual(read(data, 0x1000, 4), (0, bytes([0, 1, 2, 3])))
+        for accepted in (data, bytearray(data)):
+            self.assertEqual(read(accepted, 0x1000, 4), (0, bytes([0, 1, 2, 3])))
 
 
 if __name__ == '__main__':

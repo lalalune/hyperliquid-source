@@ -325,13 +325,11 @@ class ExactStoredFieldControls(unittest.TestCase):
         got = tool.Spec().run(tool.Case(tool.WEEK, b"Mon"))
         self.assertEqual(got[0], "out")
         self.assertEqual(got[1][0x10], 0)
-        case = tool.Case(tool.WEEK, b"Mon")
-        case.__class__ = Shadow
+        case = Shadow(tool.WEEK, b"Mon")
         del case.kind
         with self.assertRaises(ValueError):
             tool.Spec().run(case)
-        case = tool.Case(tool.WEEK, b"Mon")
-        case.__class__ = DictCase
+        case = DictCase(tool.WEEK, b"Mon")
         del case.kind
         case.__dict__["kind"] = tool.WEEK
         with self.assertRaises(ValueError):

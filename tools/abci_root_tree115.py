@@ -409,7 +409,7 @@ def _va_text(value, what):
 
 
 def _data(data):
-    if type(data) is not bytes:
+    if type(data) not in (bytes, bytearray):
         raise ValueError('image data must be exact bytes')
     return data
 

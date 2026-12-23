@@ -426,7 +426,7 @@ def _load_require():
 class RequireExactTests(_ut.TestCase):
     def test_require_exact(self):
         ns = _load_require()
-        for args in [(bytearray(b'ab'), [], 0x1000, '61'), (b'ab', [], True, '61'), (b'ab', [], 0x1000, 'AB'), (b'ab', [], 0x1000, 'zz'), (b'ab', [], 0x1000, 'abc'), (b'ab', [], 0x1000, ''), (b'ab', [], 0x1000, b'61'), (b'ab', [], 0x1000, '61', 1)]:
+        for args in [(memoryview(b'ab'), [], 0x1000, '61'), (b'ab', [], True, '61'), (b'ab', [], 0x1000, 'AB'), (b'ab', [], 0x1000, 'zz'), (b'ab', [], 0x1000, 'abc'), (b'ab', [], 0x1000, ''), (b'ab', [], 0x1000, b'61'), (b'ab', [], 0x1000, '61', 1)]:
             with self.assertRaisesRegex(ValueError, "exact"):
                 ns["require"](*args)
         self.assertEqual(ns['require'](b'ab', [], 0x1000, '61'), b'a')

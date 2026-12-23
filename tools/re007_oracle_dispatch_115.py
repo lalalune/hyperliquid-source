@@ -1991,7 +1991,8 @@ def handler_for_tag(tag, tables):
 
 
 def dyn_box(fx, r14, r15, mut=()):
-    _check_mut("dyn_box", mut, {"dyn_align"})
+    # model_enum_drop passes its whole flag tuple through; only dyn_align acts here.
+    _check_mut("dyn_box", mut, {"scale16", "free_pos", "k_range", "node_size", "dyn_align"})
     out = []
     drop = fx.gq(r15)
     if drop and drop != DROPFN:

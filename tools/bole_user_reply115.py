@@ -1163,8 +1163,12 @@ def pick_form(stream, keys):
 
 
 def vector_cases(count, seed=0x5EED0811):
-    """Cases drawn from one stream."""
+    """Cases drawn from one stream; module fields are checked before the generator is returned."""
     _require_fields('BASE_GAS', 'Case', 'E14', 'GAS_PER_BYTE', 'REPLY_SIZE', 'TOP', 'draw', 'lcg', 'pick_form')
+    return _vector_cases(count, seed)
+
+
+def _vector_cases(count, seed):
     stream = lcg(seed)
     prefixes = [bytes((next(stream) >> (8 * k)) & 0xFF for k in range(5)) * 4 for _ in range(3)]
     for number in range(count):

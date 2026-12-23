@@ -9,6 +9,9 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "tests"))
+import pinned_tree
+
 PACKET = REPO_ROOT / "research/work-items/RE-010-node115-reply-dispatcher-boundary"
 VERIFY_PATH = PACKET / "verify_packet.py"
 
@@ -25,14 +28,35 @@ def refresh_manifest(packet_dir: Path) -> None:
     (packet_dir / "MANIFEST.sha256").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def registry_overlaps(repo_root: Path) -> tuple[int, list]:
+    """Count registered windows and list those overlapping the dispatcher FDE."""
+    count, overlaps = 0, []
+    shards = sorted((repo_root / "research/byte-windows").glob("*.json"))
+    for path in [repo_root / "research/byte-windows.json", *shards]:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for window in data["windows"] if isinstance(data, dict) else data:
+            count += 1
+            if window["start"] < verify.FDE_END and verify.FDE_START < window["end"]:
+                overlaps.append((path.name, window["start"], window["end"]))
+    return count, overlaps
+
+
 class Re010ReplyDispatcherPacketTest(unittest.TestCase):
     def copy_packet(self, tmp: str) -> Path:
         destination = Path(tmp) / "packet"
         shutil.copytree(PACKET, destination)
         return destination
 
-    def test_current_repo_packet_verifies(self) -> None:
-        result = verify.verify_packet(PACKET, REPO_ROOT)
+    def test_packet_verifies_at_its_census_commit(self) -> None:
+        # The census counts files of this commit; later commits change those counts.
+        census = json.loads((PACKET / "census.json").read_text(encoding="utf-8"))
+        commit = census["generated_from_commit"]
+        if not pinned_tree.commit_available(commit):
+            self.skipTest(f"census commit {commit} is not in this shallow clone")
+        with tempfile.TemporaryDirectory() as tmp:
+            pinned_tree.extract(
+                commit, [*verify.EXPECTED_EVIDENCE_PATHS, "research/byte-windows/", verify.TARGET_REL], tmp)
+            result = verify.verify_packet(PACKET, Path(tmp))
         self.assertTrue(result["ok"])
         self.assertEqual(result["manifest_entries"], 7)
         self.assertEqual(result["fixtures"], 12)
@@ -112,6 +136,40 @@ class Re010ReplyDispatcherPacketTest(unittest.TestCase):
             with self.subTest(offset=hex(offset)), self.assertRaisesRegex(verify.VerificationError, message):
                 verify.verify_target_bytes(data)
             data[offset] ^= 1
+
+    def test_current_tree_has_no_dispatcher_window_or_progress_row(self) -> None:
+        windows, overlaps = registry_overlaps(REPO_ROOT)
+        self.assertGreater(windows, 0)
+        self.assertEqual(overlaps, [])
+        progress = (REPO_ROOT / "docs/PROGRESS.md").read_text(encoding="utf-8").splitlines()
+        rows = [line for line in progress if line.startswith("|")]
+        self.assertTrue(any("RE-010" in line for line in rows))
+        self.assertEqual([line for line in rows if "36aec00" in line.lower()], [])
+
+    def test_registry_overlap_control(self) -> None:
+        start, end = verify.FDE_START, verify.FDE_END
+        with tempfile.TemporaryDirectory() as tmp:
+            shards = Path(tmp) / "research/byte-windows"
+            shards.mkdir(parents=True)
+            main = [{"start": start - 16, "end": start}, {"start": start - 16, "end": start + 1}]
+            shard = [{"start": end, "end": end + 16}, {"start": end - 1, "end": end + 16}]
+            (shards.parent / "byte-windows.json").write_text(json.dumps({"windows": main}), encoding="utf-8")
+            (shards / "shard.json").write_text(json.dumps({"windows": shard}), encoding="utf-8")
+            self.assertEqual(registry_overlaps(Path(tmp)), (4, [
+                ("byte-windows.json", start - 16, start + 1), ("shard.json", end - 1, end + 16)]))
+
+    def test_current_tree_evidence_rows_reconcile(self) -> None:
+        verify.verify_evidence_rows(REPO_ROOT)
+
+    def test_current_artifact_is_the_pinned_target(self) -> None:
+        artifact = REPO_ROOT / verify.TARGET_REL
+        observed = verify.inspect_artifact(artifact)
+        self.assertIn(observed["kind"], ("elf", "git_lfs_pointer"))
+        if observed["kind"] == "elf":
+            with artifact.open("rb") as handle:
+                handle.seek(verify.FDE_FILE_OFFSET)
+                body = handle.read(verify.FDE_SIZE)
+            self.assertEqual(hashlib.sha256(body).hexdigest(), verify.FDE_BODY_SHA256)
 
     def test_standalone_copy_verifies(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

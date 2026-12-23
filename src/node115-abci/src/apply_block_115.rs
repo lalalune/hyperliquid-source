@@ -151,6 +151,41 @@ impl HistoryMapRepr {
         cutoff: u64,
         leaves: &[u8],
     ) -> Option<SplitOffHookOutput> {
+        let (before, _) = self.leaf_cut(cutoff, leaves)?;
+        Some(self.split_at_separator(cutoff, before, leaves.len()))
+    }
+
+    /// As for split_with_leaf_counts, but carry the retained history's
+    /// occupancy forward for the next prune. Clear it below height two,
+    /// where split_known_shape is sufficient. Leave both inputs on error.
+    pub fn split_tracking_suffix(
+        &mut self,
+        cutoff: u64,
+        leaves: &mut Vec<u8>,
+    ) -> Option<SplitOffHookOutput> {
+        let (before, removed) = self.leaf_cut(cutoff, leaves)?;
+        let split = self.split_at_separator(cutoff, before, leaves.len());
+        if matches!(split.kept, Self::BTree { height: 2, .. }) {
+            leaves.drain(..before);
+            leaves[0] -= removed;
+            // 0x4ca412a: combine with the next leaf and its separator
+            // if they fit. Otherwise a short edge borrows up to six.
+            let combined = leaves[0] + 1 + leaves[1];
+            if combined < 12 {
+                leaves.remove(0);
+                leaves[0] = combined;
+            } else if leaves[0] < 6 {
+                leaves[1] -= 6 - leaves[0];
+                leaves[0] = 6;
+            }
+        } else {
+            leaves.clear();
+        }
+        Some(split)
+    }
+
+    // Number of earlier separators and keys removed inside the cut leaf.
+    fn leaf_cut(&self, cutoff: u64, leaves: &[u8]) -> Option<(usize, u8)> {
         let Self::BTree {
             has_root: true,
             height: 2,
@@ -165,6 +200,7 @@ impl HistoryMapRepr {
         let left = entries.range(..cutoff).count();
         let mut rank = 0;
         let mut before = 0;
+        let mut edge = 0;
         for (index, &count) in leaves.iter().enumerate() {
             if !(5..=11).contains(&count) {
                 return None;
@@ -172,18 +208,30 @@ impl HistoryMapRepr {
             rank += usize::from(count);
             if index + 1 < leaves.len() {
                 // Equality follows the left edge at 0x4ca3dad.
-                before += usize::from(rank < left);
+                if rank < left {
+                    before += 1;
+                    edge = rank + 1;
+                }
                 rank += 1;
             }
         }
         if rank != entries.len() {
             return None;
         }
+        Some((before, (left - edge) as u8))
+    }
+
+    fn split_at_separator(
+        &mut self,
+        cutoff: u64,
+        before: usize,
+        count: usize,
+    ) -> SplitOffHookOutput {
         // With two children the border merge consumes the sole root
         // separator iff the combined key count fits (0x4ca3fef/412a).
         // Three children already have at least 6 + 6 + 1 leaf slots.
         let levels = |separators| if separators >= 12 { 2 } else { 1 };
-        Some(self.split_tree(cutoff, [levels(before), levels(leaves.len() - 1 - before)]))
+        self.split_tree(cutoff, [levels(before), levels(count - 1 - before)])
     }
 
     fn split_tree(&mut self, cutoff: u64, [prefix, suffix]: [u64; 2]) -> SplitOffHookOutput {

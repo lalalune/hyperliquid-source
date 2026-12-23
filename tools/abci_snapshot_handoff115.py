@@ -301,7 +301,7 @@ def file_range(secs, va, size):
 
 
 def read(data, secs, va, size):
-    if type(data) is not bytes:
+    if type(data) not in (bytes, bytearray):
         raise ValueError('read requires exact bytes data')
     off = file_range(secs, va, size)
     if off + size > len(data):

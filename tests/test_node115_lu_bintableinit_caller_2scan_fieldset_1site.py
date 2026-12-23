@@ -104,10 +104,11 @@ def test_check_rejects_non_exact_arguments():
     import ast as _ast
     with open(os.path.join(ROOT, VERIFIER_REL)) as _f:
         _tree = _ast.parse(_f.read())
-    _fn = [n for n in _tree.body
-           if isinstance(n, _ast.FunctionDef) and n.name == "check"][0]
+    _fns = [n for n in _tree.body
+            if isinstance(n, _ast.FunctionDef)
+            and n.name in ("_text", "_label", "check")]
     _ns = {"FAILURES": [], "PASS": 0, "FAIL": 0, "checks": []}
-    exec(compile(_ast.Module(body=[_fn], type_ignores=[]), "<check>", "exec"),
+    exec(compile(_ast.Module(body=_fns, type_ignores=[]), "<check>", "exec"),
          _ns)
     _check = _ns["check"]
 
@@ -229,6 +230,11 @@ def main():
     print("TESTS PASS count: %d, FAIL count: %d" % (PASS, FAIL))
     print("verifier checks in clean run: %d" % verifier_checks)
     return 1 if FAIL else 0
+
+
+def test_packet_checks():
+    # The test above routes this file to pytest, which never runs main().
+    assert main() == 0
 
 
 if __name__ == "__main__":

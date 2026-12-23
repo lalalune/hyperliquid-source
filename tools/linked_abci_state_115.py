@@ -281,7 +281,7 @@ def render(result):
                 raise ValueError('render requires exact evidence values')
             for key, item in value.items():
                 if type(key) is not str:
-                    raise ValueError('render requires exact evidence values')
+                    raise ValueError('render requires an exact dict result with exact str keys')
                 check(item, active + (id(value),))
             return
         raise ValueError('render requires exact evidence values')

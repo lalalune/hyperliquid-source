@@ -136,14 +136,14 @@ class BinaryControls(unittest.TestCase):
                 evidence.mapping(self.sections, va, size)
 
     def test_nobits_and_ambiguous_mapping_rejected(self):
-        base = {'name': 'x', 'type': 1, 'flags': 4, 'address': 100, 'offset': 0, 'size': 8}
+        base = {'name': 'x', 'type': 1, 'flags': 6, 'address': 100, 'offset': 0, 'size': 8}
         nobits = dict(base, type=8)
         with self.assertRaises(ValueError):
             evidence.mapping([nobits], 100, 1)
         with self.assertRaises(ValueError):
             evidence.mapping([base, dict(base, name='overlap')], 100, 1)
         with self.assertRaises(ValueError):
-            evidence.mapping([dict(base, flags=0)], 100, 1, executable=True)
+            evidence.mapping([dict(base, flags=2)], 100, 1, executable=True)
         self.assertEqual(evidence.mapping([base, nobits], 100, 1)[1], 0)
 
     def test_each_body_digest_and_every_single_byte_corruption_at_boundary(self):
@@ -157,7 +157,7 @@ class BinaryControls(unittest.TestCase):
                     evidence.checked_body(changed, digest)
 
     def test_changed_context_is_rejected(self):
-        section = {'name': '.text', 'type': 1, 'flags': 4, 'address': 0x1000,
+        section = {'name': '.text', 'type': 1, 'flags': 6, 'address': 0x1000,
                    'offset': 0, 'size': 4}
         spec = (('test', 0x1000, '01020304'),)
         self.assertEqual(len(evidence.check_context(bytes.fromhex('01020304'), [section], spec)), 1)

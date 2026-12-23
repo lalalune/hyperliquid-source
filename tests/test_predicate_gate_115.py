@@ -179,8 +179,9 @@ def test_gate_single_link_load_and_tail_reload():
     # dict subclass answering a different value on the tail
     # reload is refused (see test_inexact_record_refuses).
     assert gate({"link_value": 4, "value": 5}) == 1
+    # A nonzero flag with a positive value returns the flag byte.
     assert gate({"link_value": 5, "value": 5, "flag": 2,
-                 "threshold": 0}) == 0
+                 "threshold": 0}) == 2
     assert gate({"link_value": -1, "value": -1, "flag": 2,
                  "threshold": 0}) == 0
 

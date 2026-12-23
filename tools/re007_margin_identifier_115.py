@@ -599,7 +599,8 @@ class Recorder:
 
     def __init__(self, form, pools):
         _check_form(form)
-        _check_int(pools, 'pools')
+        if pools is not None:  # the borrow/lend recorder has no variant pool
+            _check_int(pools, 'pools')
         self.form = form
         self.pools = pools
         self.events = []

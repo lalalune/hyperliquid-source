@@ -30,11 +30,13 @@ class ExactBytesTests(unittest.TestCase):
         class SubBytes(bytes):
             pass
 
-        for image in (bytearray(data), SubBytes(data), memoryview(data)):
+        for image in (SubBytes(data), memoryview(data)):
             with self.subTest(image=type(image).__name__):
                 with self.assertRaisesRegex(ValueError, 'exact bytes'):
                     read(image, secs, 0x1000, 4)
-        self.assertEqual(read(data, secs, 0x1000, 4), bytes([0, 1, 2, 3]))
+        # Corruption controls pass a mutable bytearray image.
+        for image in (data, bytearray(data)):
+            self.assertEqual(read(image, secs, 0x1000, 4), bytes([0, 1, 2, 3]))
 
 
 if __name__ == '__main__':
