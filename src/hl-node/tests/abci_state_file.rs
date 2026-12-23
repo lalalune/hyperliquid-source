@@ -5,7 +5,8 @@
 //! (`RE-012-i11358-state-file-guards`) and its gas auctions
 //! (`RE-012-i11358-state-file-gas-auctions`) and seven more records and
 //! addresses (`RE-012-i11358-state-file-small-records`) and five
-//! address-keyed maps (`RE-012-i11358-state-file-address-maps`).
+//! address-keyed maps (`RE-012-i11358-state-file-address-maps`) and four
+//! trackers (`RE-012-i11358-state-file-trackers`).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -369,6 +370,35 @@ fn address_keyed_maps_are_read_as_115_does() {
     let (_, stdout, _) = check(&dir.0, "twice.rmp", &state(&twice));
     assert!(
         stdout.contains(" maps=refused:user_to_display_name:custom:duplicate key"),
+        "{stdout}"
+    );
+}
+
+#[test]
+fn trackers_are_read_as_115_does() {
+    let dir = Dir::new("trackers");
+    let state = |signers: &[u8]| {
+        encode_named_checkpoint(|field, out| {
+            match field {
+                CheckpointField::Exchange { slot: 22, .. } => out.extend_from_slice(&[0x91, 0x80]),
+                CheckpointField::Exchange { slot: 35, .. } => out.extend_from_slice(signers),
+                CheckpointField::Exchange { slot: 36, .. } => out.push(0x80),
+                CheckpointField::Exchange { slot: 52, .. } => out.push(0x90),
+                _ => out.push(0xc0),
+            }
+            Ok::<(), ()>(())
+        })
+        .unwrap()
+    };
+    let (code, stdout, _) = check(&dir.0, "ok.rmp", &state(&[0x91, 0x80]));
+    assert_eq!(code, Some(4));
+    assert!(stdout.contains(" trackers=4/4"), "{stdout}");
+    // user_to_multi_sig_signers has no default
+    let (_, stdout, _) = check(&dir.0, "bare.rmp", &state(&[0x80]));
+    assert!(
+        stdout.contains(
+            " trackers=refused:multi_sig_tracker:missing_field:user_to_multi_sig_signers"
+        ),
         "{stdout}"
     );
 }

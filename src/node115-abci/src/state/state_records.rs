@@ -253,11 +253,12 @@ impl Value for Address {
 
 impl<T: Value> Value for Option<T> {
     fn read(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<Self, GuardError> {
-        if byte.is_none() && cursor.bytes.get(cursor.at) == Some(&0xc0) {
+        refuse_byte::<Self>(byte)?;
+        if cursor.bytes.get(cursor.at) == Some(&0xc0) {
             cursor.at += 1;
             return Ok(None);
         }
-        T::read(cursor, byte).map(Some)
+        T::read(cursor, None).map(Some)
     }
 }
 
@@ -287,7 +288,7 @@ pub struct ParentVaultState {
     pub ptc: u64,
 }
 
-fn read_ntl(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<u64, GuardError> {
+pub(super) fn read_ntl(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<u64, GuardError> {
     refuse_byte::<u64>(byte)?;
     let (marker, token) = cursor.token()?;
     if matches!(token, Token::Str | Token::Bin | Token::Map | Token::Ext) {
