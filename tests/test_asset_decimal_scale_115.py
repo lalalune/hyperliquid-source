@@ -254,5 +254,29 @@ class ExactStoredFieldControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             tool.rule_run(respell(dict(idx=0, x=7, m=3, target=tool.MULFLOOR), "x"))
 
+
+class Surrogate0715Test(unittest.TestCase):
+    def test_refuses_malformed_input_0715(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        class _Harness:
+            def run(self, case):
+                return None, tool.rule_run(case)
+        with self.assertRaisesRegex(ValueError, "wrong_rule_controls"):
+            tool.wrong_rule_controls(_Harness(), '\ud800')
+        with self.assertRaisesRegex(ValueError, "wrong_rule_controls"):
+            tool.wrong_rule_controls(_Harness(), [])
+        with self.assertRaisesRegex(ValueError, "corrupted_inputs"):
+            tool.corrupted_inputs('\ud800')
+        with self.assertRaisesRegex(ValueError, "run_mutants"):
+            tool.run_mutants(None, '\ud800', set(), [{}])
+        with self.assertRaisesRegex(ValueError, "run_mutants"):
+            tool.run_mutants(None, {t: [] for t in tool.TARGETS}, '\ud800', [{}])
+        with self.assertRaisesRegex(ValueError, "run_mutants"):
+            tool.run_mutants(None, {t: [] for t in tool.TARGETS}, set(), [])
+        _results = tool.wrong_rule_controls(_Harness(), tool.named_cases()[:1])
+        self.assertTrue(_results)
+        self.assertIn(('power off by one', 'detected', 'pow-5_5'), _results)
 if __name__ == "__main__":
     unittest.main()
