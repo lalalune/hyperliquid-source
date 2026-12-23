@@ -181,6 +181,9 @@ fn variant_table_matches_the_derived_arms() {
             // later VTG replays bind previously unknown
             // descriptors to their visit and create methods.
             let kind = match (parts[1], kind) {
+                ("0x648f8d8", PFieldKind::Unmapped) => PFieldKind::InnerVote,
+                ("0x64940f0", PFieldKind::Unmapped) => PFieldKind::OptionalVote,
+
                 ("0x6493f60", PFieldKind::Unmapped) => PFieldKind::BalanceChoice,
                 ("0x6494050", PFieldKind::Unmapped) => PFieldKind::Group48,
                 ("0x6494078", PFieldKind::Unmapped) => PFieldKind::MapBytesGroup,
@@ -623,4 +626,24 @@ fn choice_fields_have_disjoint_shapes() {
         )
         .is_err()
     );
+}
+
+#[test]
+fn inner_votes_require_checked_vote_streams() {
+    use node115_abci::abci_hash::{validator_vote_key::VoteKey, vtg_tracker::VoteProjection};
+    let vote = PField::Vote(VoteProjection::new(&VoteKey::V4(42, "a")).unwrap());
+    assert!(VtgP::new(0x54, vec![vote.clone()]).is_ok());
+    assert!(VtgP::new(0x5e, vec![vote.clone()]).is_err());
+    assert!(VtgP::new(0x54, vec![PField::Value(vec![0; 176])]).is_err());
+    assert!(
+        VtgP::new(
+            0x5e,
+            vec![PField::Alternative(
+                1,
+                vec![PField::Alternative(5, vec![vote])]
+            )]
+        )
+        .is_ok()
+    );
+    assert!(VtgP::new(0x5e, vec![PField::Alternative(1, vec![])]).is_err());
 }
