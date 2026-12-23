@@ -49,7 +49,7 @@ The last two columns measure direct equality within each module’s registered c
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 55 of 102 | **54%** |
-| Node code matched | 21.1 of 25.6 MB | **83%** |
+| Node code matched | 21.2 of 25.6 MB | **83%** |
 | All code matched, including libraries | 71.3 of 83.7 MB | 85% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
@@ -67,17 +67,17 @@ masking linked addresses. Another 7.9 MB is not yet assigned to a module or a ma
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 45 of 45 | 37 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **89%** | 6,268 of 6,610 | 5,375 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **89%** | 4,502 of 4,703 | 4,865 KB |
-| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **88%** | 899 of 940 | 976 KB |
+| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **88%** | 901 of 942 | 977 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **84%** | 402 of 427 | 463 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **84%** | 674 of 700 | 1,118 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **84%** | 214 of 237 | 366 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **83%** | 591 of 638 | 1,261 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **83%** | 552 of 586 | 930 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **83%** | 125 of 145 | 115 KB |
-| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **82%** | 674 of 725 | 819 KB |
+| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **82%** | 677 of 728 | 821 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **82%** | 323 of 357 | 401 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **77%** | 236 of 253 | 158 KB |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | **74%** | 1,424 of 1,556 | 2,261 KB |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | **74%** | 1,424 of 1,555 | 2,261 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **74%** | 2,334 of 2,442 | 1,207 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **72%** | 857 of 953 | 748 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **71%** | 565 of 672 | 923 KB |
