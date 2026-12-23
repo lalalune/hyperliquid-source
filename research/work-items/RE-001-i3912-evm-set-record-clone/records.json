@@ -1,0 +1,132 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 65815184,
+      "end": 65815503,
+      "fde": 15129116,
+      "source_offset": 0,
+      "symbol": "_ZN16i3912_set_record12clone_record17hcc197665a9ab0f1dE",
+      "target_body_sha256": "e91a3adba0bba2669700bb15974b0c804c9469bae3e7851f01b32b38318b09de",
+      "source_body_sha256": "e6f0d2260b7eebc01af07e1a578d0cdaff39c4d98bdc69f3809c9b9a0d8c3dfb",
+      "comparison": {
+        "bytes": 319,
+        "raw_equal_bytes": 287,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 287,
+        "equal_non_relocation_bytes": 287,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          89,
+          90,
+          91,
+          92,
+          96,
+          97,
+          98,
+          99,
+          107,
+          108,
+          109,
+          110,
+          117,
+          118,
+          119,
+          120,
+          158,
+          159,
+          160,
+          161,
+          178,
+          179,
+          180,
+          181,
+          210,
+          211,
+          212,
+          213,
+          315,
+          316,
+          317,
+          318
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 89,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "string Hash table capacity overflow",
+          "destination": 4832640
+        },
+        {
+          "offset": 96,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "Location /rust/deps/hashbrown-0.16.1/src/raw/mod.rs:37:40",
+          "destination": 104975512
+        },
+        {
+          "offset": 107,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+          "destination": 105772728
+        },
+        {
+          "offset": 117,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "16-byte EMPTY control group",
+          "destination": 4522320
+        },
+        {
+          "offset": 158,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc",
+          "destination": 105772160
+        },
+        {
+          "offset": 178,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_mallocx",
+          "destination": 105772432
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy",
+          "destination": 105772296
+        },
+        {
+          "offset": 315,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+          "destination": 105772176
+        }
+      ]
+    }
+  ],
+  "source_sha256": {
+    "harness/Cargo.toml": "ffecf266b6b8fa46c5d973a816429eb1963dd43c13e89debddfebc1ab186d845",
+    "harness/Cargo.lock": "fe28e25c8cc09b1893cd4ccc8e1deb5961e371c5dea571f3cf87d482b987c6fb",
+    "harness/l/Cargo.toml": "d81fc0fdfd44b7dcb2fb1907d3d7cbe5301f041373388c614ac4ad3a060296cb",
+    "harness/l/src/lib.rs": "bfae817306b16745a117a83405573a19b0be7eec3e9aef7cb2f23458d323be28",
+    "harness/b/Cargo.toml": "1bc8d77e2ec1c4f40e14939ea2505a321d43df88f3f7de5a309930164eb059f3",
+    "harness/b/src/main.rs": "170178232dd7a17c4ebc12b484be14fee864f53f869b5c3b14c56e590f62bf4f"
+  }
+}
