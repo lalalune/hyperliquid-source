@@ -1605,6 +1605,8 @@ def mutation_targets_for(image, rows):
 
 
 def analyse(image, full=True):
+    if type(full) is not bool or not all(callable(getattr(image, name, None)) for name in ("relocations", "offset")) or type(getattr(image, "blob", None)) is not bytes:
+        raise ValueError("analyse requires an exact image and bool full")
     harness = Harness(image)
     machine = harness.machine
     machine.step_limit = STEP_LIMIT
@@ -1662,6 +1664,8 @@ def analyse(image, full=True):
 
 
 def run_mutants(image, harness, reached):
+    if not callable(getattr(image, "exact_fde", None)) or type(reached) is not dict or any(type(va) is not int or va < 0 or type(indices) not in (list, tuple) or any(type(index) is not int or index < 0 for index in indices) for va, indices in reached.items()) or type(getattr(getattr(harness, "machine", None), "patches", None)) is not dict or type(getattr(getattr(harness, "machine", None), "cache", None)) is not dict:
+        raise ValueError("run_mutants requires an exact image, harness and reached map")
     machine = harness.machine
     machine.step_limit = MUTANT_STEP_LIMIT
     wanted = set()
@@ -1712,6 +1716,8 @@ FIELDS = {
 
 def slot_loads(image, slot):
     """Every `mov reg, [rip+disp]` in .text (REX.W 8B, rip-relative) that reads one data slot."""
+    if type(slot) is not int or slot < 0 or not callable(getattr(image, "text_bytes", None)):
+        raise ValueError("slot_loads requires an exact image and non-negative int slot")
     base, text = image.text_bytes()
     rows = []
     for match in re.finditer(rb"[\x48\x4c]\x8b[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]", text, re.S):
@@ -1726,6 +1732,8 @@ STEP_NAME = b"cancel_aggressive_orders_at_oi_cap"
 
 def step_name_sites(image):
     """Every copy of the step name text in file-backed data and every rip-relative lea of it in .text, with the owning FDE."""
+    if not callable(getattr(image, "text_bytes", None)) or type(getattr(image, "mapped", None)) not in (list, tuple) or type(getattr(image, "blob", None)) is not bytes:
+        raise ValueError("step_name_sites requires an exact image")
     base, text = image.text_bytes()
     rows = []
     for section in image.mapped:
@@ -1742,6 +1750,8 @@ def step_name_sites(image):
 
 
 def read_double(image, va):
+    if type(va) is not int or va < 0 or not callable(getattr(image, "offset", None)) or type(getattr(image, "blob", None)) is not bytes:
+        raise ValueError("read_double requires an exact image and non-negative int va")
     return struct.unpack_from("<d", image.blob, image.offset(va))[0]
 
 
