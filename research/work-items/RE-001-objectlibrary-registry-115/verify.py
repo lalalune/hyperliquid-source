@@ -658,9 +658,9 @@ def check_model_tests():
         [sys.executable, "-m", "pytest",
          "tests/test_objectlibrary_registry_115.py", "-q"],
         capture_output=True, text=True, cwd=ROOT)
-    if out.returncode != 0 or "23 passed" not in out.stdout:
+    if out.returncode != 0 or "27 passed" not in out.stdout:
         fail("model tests failed:\n%s\n%s" % (out.stdout, out.stderr))
-    print("model tests ok (23 tests)")
+    print("model tests ok (27 tests)")
 
 
 def main():

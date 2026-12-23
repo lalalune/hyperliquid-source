@@ -231,19 +231,23 @@ class UnorderedMap:
 
     def destroy(self):
         """0x5ff7820: walk before_begin, per node destroy each
-        value-vector element through its vtable slot 1 (D0), free
-        the vector buffer, destroy the key string, delete the
-        0x48-byte node; free the bucket array unless single."""
+        value-vector element through its vtable slot 1 (D0, null
+        elements skipped), free the vector buffer, destroy the key
+        string, delete the 0x48-byte node; then zero the bucket
+        array in place and reset element_count / before_begin.
+        bucket_count and next_resize are kept; freeing the array is
+        the dispose's job (0x5ff7935..0x5ff7947)."""
         for head in list(_field(self, "buckets")):
             node = head
             while node is not None:
                 nxt = node.next
                 for entry in node.values:
-                    entry.destroy()  # node vtable slot 1 (D0)
+                    if entry is not None:  # 0x5ff785b
+                        entry.destroy()  # node vtable slot 1 (D0)
                 node.values = []
                 node = nxt
-        self.buckets = [None]
-        self.bucket_count = 1
+        # memset(buckets, 0, bucket_count * 8) at 0x5ff78e1.
+        self.buckets = [None] * _field(self, "bucket_count")
         self.element_count = 0
         self.destroyed = True
 
@@ -431,9 +435,10 @@ class FactoryEntry:
     def destroy(self):
         """Node D2 (0x5fcc700 / 0x5fcc6b0): destroy the
         std::function (manager op 3), then tail-jump to the
-        entry's D0. D0 (0x5fcd840 / 0x5fcd7f0) also deletes the
+        entry's D0 unless the entry pointer is null (0x5fcc731). D0 (0x5fcd840 / 0x5fcd7f0) also deletes the
         0x30-byte node."""
-        self.entry.destroy()
+        if self.entry is not None:
+            self.entry.destroy()
         self.destroyed = True
 
 
