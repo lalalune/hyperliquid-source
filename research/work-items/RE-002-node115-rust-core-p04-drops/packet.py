@@ -42,6 +42,14 @@ def build():
     return out
 
 
+# Closure bodies whose legacy symbol drops the generic arguments: admitted only at the address named here, with the
+# instance written out (harness/src/bin/deq.rs builds it; the row type is a layout-equivalent stand-in).
+GENERIC = "core::ops::function::impls::<impl core::ops::function::FnMut<A> for &mut F>::call_mut"
+NAMES = {0x29dff80: "<&mut cloned::clone_try_fold<Row, (), ControlFlow<NeverShortCircuit<()>>, <Take<ByRefSized<Cloned<"
+         "vec_deque::Iter<Row>>>>>::try_fold::check<..>>::{closure#0} as FnMut>::call_mut, the take path of "
+         "<VecDeque<Row> as Clone>::clone (0x24eca10), Row of 0x38 bytes"}
+
+
 def label(d):
     for b in BINS: d = d.replace(b + "::common::", "").replace(b + "::", "")
     return d
@@ -51,6 +59,7 @@ def owner(d):
     if d.startswith("core::ptr::drop_in_place<serde_json") or d.startswith("core::ptr::drop_in_place<std::"): return None
     if d.startswith("core::ptr::drop_in_place<"): return "rust-core"
     if d.startswith(("<alloc::", "alloc::")): return "rust-alloc"
+    if d == GENERIC: return "rust-core"
 
 
 def classify(h):
@@ -111,6 +120,7 @@ def match(paths):
             if (nm, bytes(m)) in seen: continue
             seen.add((nm, bytes(m)))
             for va in by[len(body)]:
+                if lab == GENERIC and va not in NAMES: continue
                 rows, why = lk.fields(body, rels, va)
                 if rows is None: continue
                 lk.ctx = {(id(ob), ob.sym[k][2]): va - ob.sym[k][3]}
@@ -118,7 +128,7 @@ def match(paths):
                 for r, s, t, slot in rows:
                     oc, dt = lk.resolve(ob, s, t, slot, 0, r["addend"])
                     res.append({"offset": r["offset"], "outcome": oc, "detail": label(dt), "symbol": strip(ob.sym[s][0]), "field_target": t})
-                h = {"label": lab, "dependency": own, "binary": ob.name.split("-")[0], "relocations": [r for r, *_ in rows], "resolution": res}
+                h = {"label": NAMES.get(va, lab), "dependency": own, "binary": ob.name.split("-")[0], "relocations": [r for r, *_ in rows], "resolution": res}
                 h["references"] = classify(h)
                 if not h["references"]: contradicted.add(va); continue
                 if h["references"] == "open" and va not in PART: unresolved.add(va); continue

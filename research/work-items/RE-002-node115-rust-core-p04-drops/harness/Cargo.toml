@@ -6,6 +6,11 @@ license = "MIT"
 
 [workspace]
 
+[[bin]]
+name = "deq"
+path = "src/bin/deq.rs"
+edition = "2024"
+
 [profile.release]
 opt-level = 3
 overflow-checks = true

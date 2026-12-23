@@ -1,8 +1,9 @@
-# RE-002: drop glue on the rust-core-p04 list, rebuilt from layout-equivalent Rust types
+# RE-002: drop glue and an iterator closure on the rust-core-p04 list, rebuilt from layout-equivalent Rust types
 
 - Component: `foundation` (allocation only), dependency `rust-core` (issue #11390)
 - Target: Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
-- Claim status: 2 complete compiler functions equal outside their relocation fields; in each, one callee is not reproduced.
+- Claim status: 3 complete compiler functions equal outside their relocation fields. In 0x29dff80 every relocation
+  resolves to an equal body or datum; in each of the other two, one callee is not reproduced.
   Not linked. Addresses are ELF VAs. The captured binary is read, never executed.
 
 ## Result
@@ -11,7 +12,8 @@
 |---|---:|---:|---|
 | 0x2c9d810 | 77 | 71 | the tail call to 0x2ca6e30 (drop of the boxed 0x42c8-byte state) is not reproduced |
 | 0x29e5e80 | 88 | 78 | the tail call to 0x29ec3c0 (drop of the error) is not reproduced |
-| **2** | **165** | **149** | |
+| 0x29dff80 | 134 | 126 | every reference equal (a core enumerate add-overflow location, `panic_const_add_overflow`) |
+| **3** | **299** | **275** | |
 
 `--verify` rejects a corrupted copy of each body.
 
@@ -30,6 +32,12 @@
   0x1a2 frees a byte vector (capacity +0x18, pointer +0x20) and a vector of 16-byte elements (+0x30, +0x38).
   Its four direct callers are unwind paths in 0x2a51d10 (stack locals at rsp+0x40 and rsp+0xd0).
 
+- 0x29dff80 is called twice from 0x24eca10, a `<VecDeque<T> as Clone>::clone` registered by
+  RE-001-node115-alt-l1map-ops (1,292 bytes). It reads its captures through one pointer: the Take counter (decremented;
+  the result is counter == 0), the deque buffer, the write offset, the written count (incremented) and the enumerate
+  index (incremented with an add-overflow panic at a core location). It copies one 0x38-byte row: 32 bytes, a u64 at
+  +0x20, an f64 at +0x28, a u16 at +0x30 and a byte at +0x32.
+
 ## Method
 
 - `harness/src/bin/small.rs` declares `enum E { A(Box<Big>), B(Box<Big>), C(Vec<u32>), D }` and two
@@ -40,6 +48,14 @@
   `Error`: a `repr(u16)` enum of 418 variants (two carry vectors, one a `u128`, the rest none). The inner result
   uses the first free tag value 0x1a2 for its `Ok`. Because the error is 16-byte aligned, rustc widens the outer tag
   to 16 bytes (0 = `Ok`), which is the 16-byte zero test in #115. The same unwind-only holders keep the drop out of line.
+- `harness/src/bin/deq.rs` (edition 2024, set on its `[[bin]]` entry) reuses the L1Map probe sources of
+  RE-001-node115-alt-l1map-ops (`l1_map.rs` and `layouts.rs` by repo-relative path) with that packet's bytes20 company
+  rows, the `Option<(u64, u64, u64)>` row replaced by `((u64, u64, u64, u64), (bool, u64, f64, u16, ()))`. The zero-sized
+  last field puts the bool after the u16 (as RE-002-node115-sysroot-residual-census found for the sibling closure
+  0x29dff00). `VecDeque::clone` extends through `write_iter_wrapping`, whose wrapped half runs
+  `ByRefSized(&mut iter).take(head_room)`; with this company the clone is 1,292 bytes and both fold closures stay out of
+  line. The legacy symbol of the closure (`<&mut F as FnMut<A>>::call_mut`) carries no type arguments, so `packet.py`
+  admits it only at the address named in its `NAMES` table and writes the instance out in the label.
 - `packet.py` (from RE-002-node115-rust-core-p02-state-drops, renamed outputs) builds the harness with rustc 1.95.0
   (release, overflow checks, ThinLTO, jemalloc; 16, 1, 4 and 64 codegen units), compares every core/alloc function of
   the post-ThinLTO objects with every complete `.text` FDE that no other registered window covers, resolves every
@@ -51,6 +67,8 @@
 - Type names are stand-ins; the source types are not identified. Layout facts that the build reproduces: the variant
   tests, offsets, element sizes and the 418-value error tag with 16-byte alignment. The 0x2c9d810 callers are async-state
   cleanup code (owner table: unknown); 0x29e5e80 is an info-api lead in the owner table.
+- The row type is a stand-in; only its layout (offsets, the f64 field, the u16 before the byte) is reproduced. The
+  closure is core code (the Take, Cloned and Enumerate adapters) instantiated for a first-party row; tagged `rust-core`.
 - Compiler-generated drop glue tagged `rust-core`; no first-party credit and no gate change. Unwind is not compared here.
 
 ## Reproduce
