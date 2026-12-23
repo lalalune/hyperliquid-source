@@ -20,6 +20,7 @@ from collections import Counter, defaultdict
 import importlib.util
 import json
 import os
+import re
 from pathlib import Path
 import sys
 
@@ -48,6 +49,28 @@ def committed_prior(target):
     mine = str(HERE.relative_to(ROOT))
     return {va: rec['result'] for va, rec in unwind_registry.import_ledgers(target, ROOT).items()
             if not rec.get('evidence', '').startswith(mine)}
+
+
+def upstream_owners(owners):
+    """Point re-placed and copied storage windows at the packet that compiled their body.
+
+    Relocation wave 4 re-placed windows from other packets; its inputs.json pins each window's upstream
+    source. Exact-copy windows name their source window in the label; they take that window's packet.
+    """
+    out = dict(owners)
+    wave4 = ROOT / 'research/work-items/RE-009-i3910-storage-relocations-wave4/inputs.json'
+    for t in json.loads(wave4.read_text())['targets']:
+        path = t.get('source_path', '')
+        if path.startswith('research/work-items/'):
+            out[t['start']] = path.split('/')[2]
+    copy = re.compile(r'(?:copy of|body as) node115-[A-Za-z0-9_-]+? [(]0x([0-9a-f]+)[)]')
+    for w in byte_progress.load_registry(ROOT)['windows']:
+        if w.get('component') != 'storage' or 'exact-copy-registration' not in w.get('source', {}).get('path', ''):
+            continue
+        m = copy.search(w.get('label', ''))
+        if m and int(m[1], 16) in out:
+            out[w['start']] = out[int(m[1], 16)]
+    return out
 
 
 def install_filter(storage):
@@ -182,7 +205,7 @@ def main():
     if args.rustc_open or args.cargo_open or args.report or args.open:
         storage = storage_starts()
         prior = committed_prior(target)
-        owners = base.window_owners()
+        owners = upstream_owners(base.window_owners())
         ledger = base.make_filtered_ledger(target, prior)
         install_filter(storage)
         if args.open:
