@@ -88,6 +88,13 @@ def _reference(root):
 
 def paths(root, pattern="*/records.json"):
     """Return authenticated record paths, or their packet dirs for dir globs."""
+    # Callers build the record glob with os.path.join('*', 'records.json')
+    # (the lu-miss threewalk/twowalk/ctypescan verifiers), which spells it
+    # '*\\records.json' on Windows, while every candidate below is matched
+    # in its POSIX 'slug/records.json' spelling -- so the Windows pattern
+    # matched nothing and the prior census came back empty. The pattern
+    # is a path glob, so read either separator as the one separator.
+    pattern = pattern.replace("\\", "/")
     local_root = Path(root).resolve()
     reference_root, found = _reference(root)
     base = reference_root / "research/work-items"
