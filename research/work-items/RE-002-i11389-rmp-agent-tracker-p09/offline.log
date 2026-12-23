@@ -1,0 +1,20 @@
+$ python3 research/work-items/RE-002-i11389-rmp-agent-tracker-p09/rebuild.py --build $TMPDIR/rb2   (fresh build, rustc 1.95.0)
+targets refused by the operand check: []
+reasons: {}
+rebuild equals the stored record
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 3 bytes 7432 distinct bodies 3 raw-equal bytes 7087
+operands {'got': 36, 'location': 5, 'bytes': 2, 'callee': 43, 'stand-in': 8, 'plt': 3}
+compared callees with equal code 25 with other code 18
+controls {'flipped bits refused': 6, 'shifted starts refused': 6, 'omitted relocations refused': 97}
+
+$ python3 research/work-items/RE-002-i11389-rmp-agent-tracker-p09/rebuild.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 3 bytes 7432 distinct bodies 3 raw-equal bytes 7087
+operands {'got': 36, 'location': 5, 'bytes': 2, 'callee': 43, 'stand-in': 8, 'plt': 3}
+compared callees with equal code 25 with other code 18
+controls {'flipped bits refused': 6, 'shifted starts refused': 6, 'omitted relocations refused': 97}
+
+$ python3 research/work-items/RE-002-i11389-rmp-agent-tracker-p09/control.py $TMPDIR/ctl   (fresh builds)
+control noflat: targets reached by an equal body 0 of 3
+control rmp814: targets reached by an equal body 0 of 3

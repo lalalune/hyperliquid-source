@@ -1,13 +1,13 @@
 $ git rev-parse HEAD
-d901485bf680c605e160a7f784897afa8590f051
+f171c96cbfa8a357fad2fb58a2482b30a7c922ff
 $ python3 research/work-items/RE-012-node115-node-runtime-call-target-closure/calltargets.py
-{"counted_functions": 877, "distinct_targets": 2282, "by_class": {"counted": {"targets": 449, "bytes": 481551}, "registered": {"targets": 1666, "bytes": 709020}, "unregistered": {"targets": 167, "bytes": 209345}}, "unregistered_by_inventory_set": {"library": {"targets": 17, "bytes": 15430}, "not listed": {"targets": 125, "bytes": 129656}, "open": {"targets": 25, "bytes": 64259}}, "unregistered_called_from_a_compared_window": {"targets": 40, "bytes": 37615}}
+{"counted_functions": 851, "distinct_targets": 2269, "by_class": {"counted": {"targets": 420, "bytes": 472405}, "registered": {"targets": 1718, "bytes": 712939}, "unregistered": {"targets": 131, "bytes": 193216}}, "unregistered_by_inventory_set": {"library": {"targets": 12, "bytes": 12071}, "not listed": {"targets": 95, "bytes": 117203}, "open": {"targets": 24, "bytes": 63942}}, "unregistered_called_from_a_compared_window": {"targets": 31, "bytes": 33361}}
 $ python3 research/work-items/RE-012-node115-node-runtime-call-target-closure/verify.py
-functions decoded 877, call/jump/lea sites 7642, targets 2282, disagreements 0, class drift since written 0
+functions decoded 851, call/jump/lea sites 7545, targets 2269, disagreements 0, class drift since written 0
 control drop caller of 0x14994f0: detected
 control move 0x141c980 by 1: detected
 $ python3 -c "import csv; r=[x for x in csv.DictReader(open('research/work-items/RE-012-node115-node-runtime-call-target-closure/targets.tsv'),delimiter='\t') if x['class']=='unregistered' and int(x['compared_callers'])>0]; r.sort(key=lambda x:-int(x['size'])); print(len(r), sum(int(x['size']) for x in r)); [print(x['target_va'],x['size'],x['how'],x['inventory_set'] or '-',x['owners_owner'] or '-',x['owners_class'] or '-',x['counted_callers']) for x in r[:30]]"
-40 37615
+31 33361
 0x5b1d0f0 4460 call - - unknown 8
 0x2309b80 4242 call - - unknown 3
 0x5642360 3451 call - - unknown 3
@@ -17,7 +17,6 @@ $ python3 -c "import csv; r=[x for x in csv.DictReader(open('research/work-items
 0x57d27d0 1207 call open sysroot:std lead 1
 0x2aa59f0 1206 call,jmp - - unknown 3
 0x2aa7750 1206 call,jmp - - unknown 3
-0x5078c20 1183 call library crate:serde_json lead 1
 0x5631080 1150 call,jmp library crate:hashbrown lead 1
 0x2aa1640 1113 call,jmp - - unknown 2
 0x2aa3920 1113 call,jmp - - unknown 2
@@ -25,16 +24,17 @@ $ python3 -c "import csv; r=[x for x in csv.DictReader(open('research/work-items
 0x5639d80 861 call library crate:hashbrown lead 1
 0x2aa96b0 850 jmp - component:transport lead 1
 0x5b1bb70 795 call,jmp library crate:hashbrown lead 1
-0x50785c0 758 call library crate:serde_json lead 1
 0x2c8a330 711 call,jmp - - unknown 8
 0x2aac510 698 jmp - component:transport lead 1
 0x5b21c50 608 call - crate:hashbrown lead 1
 0x5a3ae50 596 call,jmp - - unknown 2
 0x2cdb600 581 call - crate:tokio proved 1
-0x5a5ae00 531 call,jmp - - unknown 4
+0x5a5ae00 531 call,jmp - - unknown 3
 0x15ae7f0 522 call - - unknown 4
-0x2ac0500 515 call,jmp - - unknown 4
 0x2ca4090 493 call - - unknown 2
-0x4f33ea0 465 call - - unknown 1
-0x2a9d0a0 455 call,jmp - - unknown 11
-0x5a41000 455 call,jmp - - unknown 9
+0x2a9d0a0 455 call,jmp - - unknown 10
+0x5a59630 451 jmp - - unknown 1
+0x4d9a8d0 328 call open sysroot:core lead 1
+0x2aa1c40 316 call,jmp - - unknown 5
+0x22a76c0 5 call - - unknown 1
+0x4514e70 5 call - - unknown 1
