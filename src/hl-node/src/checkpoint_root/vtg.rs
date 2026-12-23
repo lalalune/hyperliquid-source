@@ -138,7 +138,7 @@ fn field(reader: &mut Reader<'_>, kind: PFieldKind, b: &[u8]) -> Option<PField> 
 // Jump table at 0x7d972c. Descriptor order, not physical field order,
 // determines the nested children. Words below 0x14 select a second
 // dispatch over the same storage, including the leading word.
-fn p_value(reader: &mut Reader<'_>, b: &[u8]) -> Option<VtgP> {
+pub(super) fn p_value(reader: &mut Reader<'_>, b: &[u8]) -> Option<VtgP> {
     let raw = qword(b);
     let variant = if raw < 0x14 {
         P_DATAFUL_VARIANT
