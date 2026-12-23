@@ -1,13 +1,40 @@
 {
  "prefix": "node115-fp-i3908-p02v-",
  "windows": [
-  {"start": "0x55cee20", "end": "0x55cf132", "build": "owner", "component": "assets",
-   "label": "unmatched extent-mismatch candidate: spot-deploy action owner check (token deployer must equal the signer; errors 0xef/0x154/0xee/0x66), first of two exact twins (0x55cee20)"},
-  {"start": "0x55cf140", "end": "0x55cf452", "build": "owner", "component": "assets",
-   "label": "unmatched extent-mismatch candidate: spot-deploy action owner check, second exact twin of 0x55cee20 (same rebuilt body) (0x55cf140)"},
-  {"start": "0x5a22c10", "end": "0x5a22ef0", "build": "summarize", "component": "assets",
-   "label": "unmatched extent-mismatch candidate: perp fill summary (aggregate fills, PerpMeta asset szDecimals, Ok{coin,sz,px,x}/Fail{coin,x}; l1/src/perp_meta.rs:163/287) (0x5a22c10)"},
-  {"start": "0x46dfe20", "end": "0x46dff23", "build": "ptoken", "component": "assets",
-   "label": "unmatched extent-mismatch candidate: spot pair base/quote token check against an IndexMap and a BTreeSet (errors 0x1b/0x1c); owner inferred, owners.tsv has none (0x46dfe20)"}
+  {
+   "start": "0x55cee20",
+   "end": "0x55cf132",
+   "build": "owner",
+   "component": "assets",
+   "label": "unmatched extent-mismatch candidate: spot-deploy action owner check (token deployer must equal the signer; errors 0xef/0x154/0xee/0x66), first of two exact twins (0x55cee20)"
+  },
+  {
+   "start": "0x55cf140",
+   "end": "0x55cf452",
+   "build": "owner",
+   "component": "assets",
+   "label": "unmatched extent-mismatch candidate: spot-deploy action owner check, second exact twin of 0x55cee20 (same rebuilt body) (0x55cf140)"
+  },
+  {
+   "start": "0x5a22c10",
+   "end": "0x5a22ef0",
+   "build": "summarize",
+   "component": "assets",
+   "label": "unmatched extent-mismatch candidate: perp fill summary (aggregate fills, PerpMeta asset szDecimals, Ok{coin,sz,px,x}/Fail{coin,x}; l1/src/perp_meta.rs:163/287) (0x5a22c10)"
+  },
+  {
+   "start": "0x5a22910",
+   "end": "0x5a22c0b",
+   "build": "spot",
+   "component": "assets",
+   "label": "unmatched extent-mismatch candidate: spot fill summary (aggregate fills, SpotMeta pair tokens, px decimals = quote +0x49 - base +0x48 szDecimals; l1/src/spot_meta.rs:590/119/1055), spot twin of 0x5a22c10 (0x5a22910)"
+  },
+  {
+   "start": "0x46dfe20",
+   "end": "0x46dff23",
+   "build": "ptoken",
+   "component": "assets",
+   "label": "unmatched extent-mismatch candidate: spot pair base/quote token check against an IndexMap and a BTreeSet (errors 0x1b/0x1c); owner inferred, owners.tsv has none (0x46dfe20)"
+  }
  ]
 }

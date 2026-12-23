@@ -29,13 +29,13 @@ class P02vExtentMismatch(unittest.TestCase):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             self.assertEqual(load().verify(), 0)
-        self.assertIn('functions 4, all extent-mismatch: True', buf.getvalue())
+        self.assertIn('functions 5, all extent-mismatch: True', buf.getvalue())
 
     def test_registry_matches_records(self):
         records = json.loads((PACKET / 'records.json').read_text())['records']
         shard = json.loads((ROOT / 'research/byte-windows/assets-p02.json').read_text())['windows']
         mine = dict((w['start'], w) for w in shard if w['id'].startswith('node115-fp-i3908-p02v-'))
-        self.assertEqual(len(mine), 4)
+        self.assertEqual(len(mine), 5)
         pins = json.loads((ROOT / 'research/byte-windows.json').read_text())['evidence_sha256']
         for n in ('records.json', 'bodies.bin'):
             self.assertEqual(pins[REL + '/' + n], hashlib.sha256((PACKET / n).read_bytes()).hexdigest())

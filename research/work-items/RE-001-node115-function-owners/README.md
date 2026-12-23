@@ -383,6 +383,14 @@ begin with the new one.
   Serialize for RegisterValidatorAction windows (action-wire; type-owners basis payload), the two smaller only from vendored
   serialize_entry. The type's file is unknown; if it turns out to be consensus BLS code, they move again. l1_shared_moves.py
   (check_callers) re-reads the direct calls; rows in moved-windows.tsv; no dependency tag.
+- abci-lead review (issue 3923, 2026-12-23) moved 20 field writers (3,593 B) out of abci. Each is a serialize_field or
+  L1Map::serialize body with its key literal inlined, and its only reference in #115 is one call from a struct serializer of
+  another component: 13 from the assets 21-field limits record writers 0x275b820 and 0x4d7bfa0 (to assets), 5 from the Bridge2
+  state serializers 0x291e600 and 0x5afb950 (to bridge), 2 from the FeeTracker serializer 0x28b7cf0 (to fees). Owner from callers
+  only; ids, extents, sources and evidence are unchanged, and labels that began with 'abci ' now name the new owner (old label in
+  moved-windows.tsv). abci_moves.py re-scans calls, jumps, rip-relative loads and RELATIVE addends for every start; output in
+  abci-lead-moves.log. Not moved: 0x293c640 (copy-registration shard; its caller 0x2927020 is an assets copy) and 0x4daa060
+  (called only from fees 0x56795d0, but RE-009-abci-map-value-writers pins it as abci).
 - node-runtime-lead review (issue 3927, 2026-12-18) applied the drop-glue convention to node-runtime: 123 windows (49,294 B) that
   this table proves to be drop glue (31 `drop-slot`, 92 `copy` of a drop slot or a `rust-core` drop window) keep component
   node-runtime and gain `dependency: rust-core`. Rows of `moved-windows.tsv`; see
