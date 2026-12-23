@@ -544,6 +544,32 @@ check("exact registry still creates",
       create_by_name(_registry(), "BasicStatistics",
                      SharedPtrSlot()).is_ok(), True)
 
+
+# --- TDD checks: Status.is_ok byte width (0x60779b4/0x6076c2e) and CountedPtr.release 0x100000001/u32/weak reload ---
+from registry_create_115 import CountedPtr as _Ctrl9, StatisticsImpl as _Stats9
+check("Status.is_ok masks code at byte width (0x60779b4)",
+      Status(code=0x100).is_ok(), True)
+check("Status.is_ok nonzero low byte is False (0x60779b4)",
+      Status(code=0x104).is_ok(), False)
+_seen9 = []
+_cb9 = _Ctrl9(_Stats9(4), 0x64D0000)
+_cb9.on_dispose = lambda c: _seen9.append((c.use_count, c.weak_count))
+_cb9.release()
+check("CountedPtr.release (1,1) fast path zeroes before dispose (0x6077bbb)",
+      _seen9 == [(0, 0)] and _cb9.disposed and _cb9.destroyed, True)
+_cb9_wrap = _Ctrl9(_Stats9(4), 0x64D0000)
+_cb9_wrap.use_count = (1 << 32) + 2
+_cb9_wrap.release()
+check("CountedPtr.release wraps use_count at 32-bit dword (0x6071ca5)",
+      _cb9_wrap.use_count == 1 and not _cb9_wrap.disposed, True)
+_cb9_rel = _Ctrl9(_Stats9(4), 0x64D0000)
+_cb9_rel.use_count = 1
+_cb9_rel.weak_count = 2
+_cb9_rel.on_dispose = lambda c: setattr(c, "weak_count", c.weak_count - 1)
+_cb9_rel.release()
+check("CountedPtr.release reloads weak_count post-dispose (0x6071ca5)",
+      (_cb9_rel.use_count, _cb9_rel.weak_count) == (0, 0) and _cb9_rel.destroyed, True)
+
 print("%d checks, %d failed" % (CHECKS, len(FAILED)))
 for line in FAILED:
     print("FAIL: " + line)

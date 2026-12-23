@@ -172,7 +172,8 @@ class Status:
         return cls(code, subcode, msg, severity)
 
     def is_ok(self):
-        return self.code == 0
+        # host.txt 0x60779b4 / translator.txt 0x6076c2e: cmpb $0x0,0x30(%rsp) / 0x40(%rsp)
+        return (self.code & 0xFF) == 0
 
     def __eq__(self, other):
         return (isinstance(other, Status)
@@ -422,10 +423,28 @@ class CountedPtr:
         self.destroyed = False
 
     def release(self):
-        self.use_count = _field(self, "use_count") - 1
-        if _field(self, "use_count") == 0:
+        use = _field(self, "use_count") & 0xFFFFFFFF
+        weak = _field(self, "weak_count") & 0xFFFFFFFF
+        # 0x6077bbb / 0x6071c2b: packed (1, 1) == 0x100000001 fast-path zeroing before dispose.
+        if ((weak << 32) | use) == 0x100000001:
+            self.use_count = 0
+            self.weak_count = 0
+            on_dispose = getattr(self, "on_dispose", None)
+            if on_dispose is not None:
+                on_dispose(self)
             self.dispose()
-            self.destroy()
+            self.destroyed = True
+            return
+        self.use_count = (use - 1) & 0xFFFFFFFF
+        if use == 1:
+            on_dispose = getattr(self, "on_dispose", None)
+            if on_dispose is not None:
+                on_dispose(self)
+            self.dispose()
+            post_weak = _field(self, "weak_count") & 0xFFFFFFFF
+            self.weak_count = (post_weak - 1) & 0xFFFFFFFF
+            if post_weak == 1:
+                self.destroyed = True
 
     def dispose(self):
         if _field(self, "obj") is not None \
