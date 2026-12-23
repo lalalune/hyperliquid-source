@@ -46,6 +46,28 @@ MASK64 = (1 << 64) - 1
 #: 0x64ed2d0, whose RELATIVE addend is 0x5d89610.
 DEFAULT_SLOT = "default-0x5d89610"
 
+def _pinned(name, expected):
+    # DEFAULT_SLOT is the sentinel spelling the
+    # default implementation 0x5d89610 the getter
+    # 0x5eeb7a0 compares the vtable slot against
+    # (the .got slot 0x64ed2d0 RELATIVE addend),
+    # and MASK64 the qword mask the override
+    # argument [member + 0x30] + 0x40 wraps at:
+    # rebound, another slot spelling took the
+    # default arm (storing 0 without the override
+    # call) or the real default was called as an
+    # override, and the argument wrapped at
+    # another width.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('MASK64', (1 << 64) - 1)
+    _pinned('DEFAULT_SLOT', "default-0x5d89610")
+
+
+
 
 def _exact_int(value, name):
     if type(value) is not int:
@@ -77,6 +99,7 @@ def _field(record, name):
 
 def default_predicate(obj, arg):
     """Default implementation 0x5d89610: returns 0, ignores args."""
+    _pinned_constants()
     return 0
 
 
@@ -87,6 +110,7 @@ def predicate_getter(outer, out):
     Override arm: *out = movzbl(override(obj, [member + 0x30] + 0x40)).
     Always returns 1.
     """
+    _pinned_constants()
     # The state shapes are plain dicts: a dict subclass can lie
     # through __getitem__ about the member/obj/slot loaded here.
     for value, name in ((outer, "outer"),):
