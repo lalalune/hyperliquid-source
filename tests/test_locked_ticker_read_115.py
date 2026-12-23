@@ -16,7 +16,8 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
-from locked_ticker_read_115 import (  # noqa: E402
+from locked_ticker_read_115 import (
+    LengthError,  # noqa: E402
     BOUNDARIES, BUCKET_COUNT, BUCKET_FORMAT, CEILING, COUNT_FORMAT,
     DASHES, DISPATCH_SITES, FOLLOWING_VTABLES, HISTOGRAM_BASE,
     HISTOGRAM_SIZE, LOCKED_HISTOGRAM_TEXT, LOCKED_PERCENTILES,
@@ -466,6 +467,37 @@ check("ticker_getter respects shard_bits count",
       _sb_stats.ticker_getter(0), 3)
 check("build_histogram respects shard_bits count",
       _sb_stats.build_histogram(0).count, 3)
+
+# 0x606b110 / 0x606b540 / 0x606b5d0 / 0x606b6f0: u64 width wrapping on count,
+# buckets, min/max, and LengthError guard on oversized render hash bar.
+_hw = Histogram()
+_hw.count = 1 << 64
+check("Histogram.is_empty masks count to u64", _hw.is_empty(), True)
+check("Histogram.average masks count to u64 (no ZeroDivisionError)", _hw.average(), 0.0)
+check("Histogram.stddev masks count to u64 (no ZeroDivisionError)", _hw.stddev(), 0.0)
+check("Histogram.percentile_struct masks count to u64", _hw.percentile_struct()["count"], 0)
+check("Histogram.render handles wrapped count==0 without ZeroDivisionError",
+      "Count: 0 " in _hw.render(), True)
+
+_hb = Histogram()
+_hb.count = 1
+_hb.min = 1
+_hb.max = 1
+_hb.sum = 1
+_hb.sum_sq = 1
+_hb.buckets[0] = 1 << 58  # bar_f = 5 * 2**60 > 0x3fffffffffffffff -> LengthError
+try:
+    _hb.render()
+    check("locked_ticker_read Histogram.render oversized bar raises LengthError", False, True)
+except LengthError:
+    check("locked_ticker_read Histogram.render oversized bar raises LengthError", True, True)
+_hb.buckets[0] = (1 << 64) - 1  # bar_f >= 2**64 -> cvttsd2si+btc == 0 '#'
+check("locked_ticker_read Histogram.render bar_f >= 2**64 emits 0 '#'",
+      _hb.render().splitlines()[-1].endswith(" "), True)
+
+_sb_wrap = Statistics(shard_bits=0)
+_sb_wrap.shard_bits = 64
+check("Statistics.shard_count masks shard_bits to low 6 bits", _sb_wrap.shard_count, 1)
 
 
 class ModuleChecks(unittest.TestCase):

@@ -265,7 +265,10 @@ class Histogram:
 
     def is_empty(self):
         """0x606b110 (vtable slot 0x18, via thunk 0x606b120)."""
-        return _field(self, "count", "histogram") == 0
+        count = _field(self, "count", "histogram")
+        if type(count) is not int:
+            raise ValueError("histogram count must be exact int")
+        return (count & MASK64) == 0
 
     def add(self, value):
         if type(value) is not int:
@@ -278,11 +281,24 @@ class Histogram:
         buckets = _field(self, "buckets", "histogram")
         if type(buckets) is not list or len(buckets) != BUCKET_COUNT:
             raise ValueError("histogram buckets must be exact")
+        for b in buckets:
+            if type(b) is not int:
+                raise ValueError("histogram bucket must be exact int")
         old_min = _field(self, "min", "histogram")
         old_max = _field(self, "max", "histogram")
         old_count = _field(self, "count", "histogram")
         old_sum = _field(self, "sum", "histogram")
         old_sum_sq = _field(self, "sum_sq", "histogram")
+        for label, field_val in (("min", old_min), ("max", old_max),
+                                 ("count", old_count), ("sum", old_sum),
+                                 ("sum_sq", old_sum_sq)):
+            if type(field_val) is not int:
+                raise ValueError("histogram %s must be exact int" % label)
+        old_min &= MASK64
+        old_max &= MASK64
+        old_count &= MASK64
+        old_sum &= MASK64
+        old_sum_sq &= MASK64
         buckets[index] = (buckets[index] + 1) & MASK64
         if value < old_min:
             self.min = value
@@ -297,21 +313,26 @@ class Histogram:
             raise ValueError('percentile requires exact float operand')
         """0x606b260 (vtable slot 0x60, via thunk 0x606b530)."""
         buckets = _field(self, "buckets", "histogram")
+        if type(buckets) is not list or len(buckets) != BUCKET_COUNT:
+            raise ValueError("histogram buckets must be exact")
         threshold = u64_to_f64(
             _field(self, "count", "histogram")) * (pct / PCT_DIVISOR)
         cumulative = 0
         previous = 0
         for index in range(BUCKET_COUNT):
-            cumulative = (cumulative + buckets[index]) & MASK64
+            bval = buckets[index]
+            if type(bval) is not int:
+                raise ValueError("histogram bucket must be exact int")
+            bval &= MASK64
+            cumulative = (cumulative + bval) & MASK64
             if u64_to_f64(cumulative) >= threshold:
                 lower = 0 if index == 0 else BOUNDARIES[index - 1]
                 upper = BOUNDARIES[index]
-                bucket_count = buckets[index]
-                if bucket_count == 0:
-                    value = float(lower)
+                if bval == 0:
+                    value = u64_to_f64(lower)
                 else:
-                    frac = (threshold - u64_to_f64(previous)) / u64_to_f64(bucket_count)
-                    value = float(lower) + frac * float(upper - lower)
+                    frac = (threshold - u64_to_f64(previous)) / u64_to_f64(bval)
+                    value = u64_to_f64(lower) + frac * u64_to_f64((upper - lower) & MASK64)
                 return min(
                     max(value,
                         u64_to_f64(_field(self, "min", "histogram"))),
@@ -326,6 +347,9 @@ class Histogram:
     def average(self):
         """0x606b540 (vtable slot 0x68, via thunk 0x606b5c0)."""
         count = _field(self, "count", "histogram")
+        if type(count) is not int:
+            raise ValueError("histogram count must be exact int")
+        count &= MASK64
         if count == 0:
             return 0.0
         return (u64_to_f64(_field(self, "sum", "histogram"))
@@ -334,6 +358,9 @@ class Histogram:
     def stddev(self):
         """0x606b5d0 (vtable slot 0x70, via thunk 0x606b6b0)."""
         count = _field(self, "count", "histogram")
+        if type(count) is not int:
+            raise ValueError("histogram count must be exact int")
+        count &= MASK64
         if count == 0:
             return 0.0
         count_f = u64_to_f64(count)
@@ -348,6 +375,10 @@ class Histogram:
 
     def percentile_struct(self):
         """0x606bce0 (vtable slot 0x78, via thunk 0x606bdd0)."""
+        count = _field(self, "count", "histogram")
+        total = _field(self, "sum", "histogram")
+        if type(count) is not int or type(total) is not int:
+            raise ValueError("histogram count/sum must be exact int")
         return {
             "p50": self.median(),
             "p95": self.percentile(P95_CONST),
@@ -355,8 +386,8 @@ class Histogram:
             "average": self.average(),
             "stddev": self.stddev(),
             "p100": u64_to_f64(_field(self, "max", "histogram")),
-            "count": _field(self, "count", "histogram"),
-            "sum": _field(self, "sum", "histogram"),
+            "count": count & MASK64,
+            "sum": total & MASK64,
             "min": u64_to_f64(_field(self, "min", "histogram")),
         }
 
@@ -404,15 +435,25 @@ class Histogram:
     def render(self):
         """0x606b6f0 (vtable slot 0x30, via entry 0x606bc90)."""
         count = _field(self, "count", "histogram")
+        if type(count) is not int:
+            raise ValueError("histogram count must be exact int")
+        count &= MASK64
         buckets = _field(self, "buckets", "histogram")
+        if type(buckets) is not list or len(buckets) != BUCKET_COUNT:
+            raise ValueError("histogram buckets must be exact")
+        for b in buckets:
+            if type(b) is not int:
+                raise ValueError("histogram bucket must be exact int")
         out = ""
         line = COUNT_FORMAT % (count, self.average(), self.stddev())
         self._check_append_room(len(out), len(line))
         out += line
         if count != 0:
-            line = MIN_MAX_FORMAT % (
-                _field(self, "min", "histogram"), self.median(),
-                _field(self, "max", "histogram"))
+            mn = _field(self, "min", "histogram")
+            mx = _field(self, "max", "histogram")
+            if type(mn) is not int or type(mx) is not int:
+                raise ValueError("histogram min/max must be exact int")
+            line = MIN_MAX_FORMAT % (mn & MASK64, self.median(), mx & MASK64)
         else:
             line = MIN_MAX_FORMAT % (0, self.median(), 0)
         self._check_append_room(len(out), len(line))
@@ -430,7 +471,7 @@ class Histogram:
         per_unit = PCT_DIVISOR / u64_to_f64(count)
         cumulative = 0
         for index in range(BUCKET_COUNT):
-            bucket = buckets[index]
+            bucket = buckets[index] & MASK64
             if bucket == 0:
                 continue
             cumulative = (cumulative + bucket) & MASK64
@@ -443,8 +484,16 @@ class Histogram:
                                     bucket_pct, cum_pct)
             self._check_append_room(len(out), len(line))
             out += line
-            bar = int(bucket_pct / HASH_BAR_DIVISOR + HASH_BAR_HALF)
+            bar_f = bucket_pct / HASH_BAR_DIVISOR + HASH_BAR_HALF
+            if bar_f >= float(TWO64):
+                bar = 0
+            elif bar_f >= float(TWO63):
+                bar = (int(bar_f - float(TWO63)) ^ TWO63) & MASK64
+            else:
+                bar = int(bar_f) & MASK64
+            self._check_append_room(len(out), bar)
             out += "#" * bar
+            self._check_append_room(len(out), 1)
             out += "\n"
         return out
 
@@ -475,7 +524,10 @@ class Statistics:
 
     @property
     def shard_count(self):
-        return 1 << _field(self, "shard_bits", "statistics")
+        bits = _field(self, "shard_bits", "statistics")
+        if type(bits) is not int:
+            raise ValueError("shard_bits must be an exact int")
+        return 1 << (bits & 63)
 
     def set_ticker(self, shard, index, value):
         if type(shard) is not int or type(index) is not int or type(value) is not int:
