@@ -428,4 +428,31 @@ exact_capped.record(1)
 check(exact_capped.render() == full_out,
       "render() succeeds when cap matches exact full output length")
 
+
+# --- TDD checks: _pick_shard shl %cl,%edx (& 31), _set_core shard_bits==0 early exit, Status.ok byte width ---
+_s_sh = m.StatisticsImpl(shard_bits=2)
+_s_sh.shard_bits = 32
+check(_s_sh._pick_shard((1, 5 << 24), None) == 0,
+      "_pick_shard masks shard_bits mod 32 (0x606fbd7)")
+_s_sh.shard_bits = 33
+check(_s_sh._pick_shard((1, 5 << 24), None) == 1,
+      "_pick_shard shard_bits=33 masks low 1 bit (0x606fbd7)")
+
+_s_z = m.StatisticsImpl(shard_bits=2)
+_s_z.shards[1].tickers[0] = 77
+_s_z.shard_bits = 0
+_s_z._set_core(0, 42)
+check(_s_z.shards[0].tickers[0] == 42 and _s_z.shards[1].tickers[0] == 77,
+      "_set_core exits early when shard_bits==0 (0x6070ad5..0x6070ada)")
+
+_s_z2 = m.StatisticsImpl(shard_bits=2)
+_s_z2.shards[1].tickers[0] = 88
+_s_z2.shard_bits = 1 << 32
+_s_z2._set_core(0, 11)
+check(_s_z2.shards[0].tickers[0] == 11 and _s_z2.shards[1].tickers[0] == 88,
+      "_set_core reads shard_bits at 32-bit width (0x6070ad5)")
+
+check(m.Status(0x100).ok() is True, "Status.ok masks code to byte width")
+check(m.Status(0x101).ok() is False, "Status.ok nonzero low byte is False")
+
 print("%d checks passed" % CHECKS)
