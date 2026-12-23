@@ -33,3 +33,23 @@ $ python3 research/work-items/RE-002-node115-deps-wave-codec/census.py --write .
 verified {"fdes": 420, "bytes": 67134, "raw_equal_bytes": 59851, "shapes": 74}
 $ python3 research/work-items/RE-002-node115-deps-wave-codec/census.py
 verified {"fdes": 420, "bytes": 67134, "raw_equal_bytes": 59851, "shapes": 74}
+
+$ # 2026-12-23, #11364: decode.rs gains the Peer probe. One build, box with 5 jobs.
+$ bash research/work-items/RE-002-node115-deps-wave-codec/build.sh work/pc
+rustc 1.95.0 (59807616e 2026-04-14)
+LLVM version: 22.1.2
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.33s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 10m 32s
+    Finished `release` profile [optimized] target(s) in 39m 04s
+$ # census.select(work/pc) against the registry of 2026-12-23, compared with census.json
+old {'fdes': 420, 'bytes': 67134, 'raw_equal_bytes': 59851, 'shapes': 74} new {'fdes': 401, 'bytes': 65472, 'raw_equal_bytes': 58467, 'shapes': 72}
+19 records not selected: their windows are now also registered by fp-evm-rpc (9), fp-abci (7) and dep-vendored-crates-06 (3)
+3 records changed, symbol only: 0x3f1b650, 0x3f219a0, 0x3f25bd0 -> Result<(String, String, Option<String>, Vec<String>, u64, u64), serde_json::Error>
+0 records new, 0 other fields changed
+$ # unwind records (tools/unwind_compare_115.py rules) of drop_in_place::<(String, String, Option<String>, Vec<String>, u64, u64)>
+cgu16: 189 B, code equal to 0x3f3b450, unwind record equal (4 copies)
+cgu1: 189 B, code differs from 0x3f3b450
+$ # unwind records of the bodies equal to 0x3f1b650, 0x3f219a0, 0x3f25bd0
+cgu1: the Peer instance and the committed VecDeque<String> instance: equal (FDE and no call-site row before +0x44)
+cgu16: the Peer instance: equal

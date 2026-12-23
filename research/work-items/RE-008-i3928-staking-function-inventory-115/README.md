@@ -37,17 +37,33 @@ Locations of other crates and would otherwise not be counted at all.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 679 | 1,005,446 | 674 (252 raw-equal), 935,979 B |
+| A registered | 690 | 1,070,017 | 683 (252 raw-equal), 955,402 B |
 | B own-location | 1 | 3,409 | 0 |
 | M mapped-closure | 5 | 19,794 | 0 |
-| T derive-twin | 2 | 45,148 | 0 |
-| C private callee | 9 | 11,105 | 0 |
+| C private callee | 3 | 3,205 | 0 |
 | P api | 1 | 3,480 | 0 |
-| **Counted** | **697** | **1,088,382** | **674** |
-| library, only staking callers | 5 | 9,429 | not counted |
+| **Counted** | **700** | **1,099,905** | **683** |
+| library, only staking callers | 3 | 3,926 | not counted |
 | open | 2 | 2,483 | not counted |
 
-`total_function_windows` for staking is 697. Rerun of 2026-12-23 on main df9ae0852a plus a local `make catalogue`:
+`total_function_windows` for staking is 700. Rerun of 2026-12-23 on main 7d0fbefb80 (`inventory.py --write`,
+`owner_review.py`, log in `offline.log`): 17 rows added, 16 removed (some are the same start moving set). Joined A because others registered them as staking:
+the two T derive-twins `0x3ef45b0` and `0x48045b0` (now registered CStaking visitor callees; set T is empty, so verify.py reports its wrong-twin control as not applicable), the EpochValues
+serializers `0x274c9c0` and `0x274cc00` (moved from consensus by 6c70d752dd), the former C row `0x4351520`, three 361-B
+`0x1837850`/`0x2fbd7e0`/`0x480fc60` and the serde instances `0x4222950`, `0x5363ff0`, `0x25d9d70`,
+`0x46a0bf0`, `0x3352840`, `0x5278fd0`, `0x5293d60`, `0x4050b60`, plus the former library row `0x2236e50`. The library row `0x4146330` left the inventory: not investigated in this rerun. Left A because their
+windows were withdrawn from the registry (no node115 window holds the extent now): the copies `0x4d54d50` and
+`0x4d55220` (346 B each; their only callers `0x58c2529`/`0x58c26d9` are the book-user converters of
+RE-010-i3924-book-user-state-from, not staking), `0x275c4f0`, `0x275c7a0`, `0x3690580` and `0x5637af0`; and the C
+rows whose callers were those copies (`0x5b7ece0`, `0x5b931c0`, `0x3db33f0`, `0x3dbedf0`, `0x3dda220`). Owner review:
+124 rows, 122 keep, 2 open. Open, still counted because they are registered as staking: `0x274cc00` (its only
+caller `0x2754910` is the foundation `EpochValuesRing` serializer, while its twin `0x274c9c0` is reached from the
+staking `EpochTracker<CValidatorStakes>` writer `0x2753f90`) and `0x4050b60` (`ActionTracker` JSON reader; callers
+`0x3f49d00`, `0x3f64390` are serde_json access glue under the foundation `ValidatorL1VoteAction` row readers
+`0x3727290`, `0x37716b0`). Neither caller graph proves a staking owner; both are listed as open, not moved.
+Raw-equal stays 252; normalized-only grows from 422 to 431.
+
+Earlier: `total_function_windows` for staking was 697. Rerun of 2026-12-23 on main df9ae0852a plus a local `make catalogue`:
 82 A rows left the inventory because b7c336cb98 (action-wire lead, #3912) moved 172 action payload field visitors,
 among them the staking action payload visitors (`GovVoteAction`, `CDeposit` and others in `fp-staking.json`), to
 action-wire. That owner fix is accepted here: they are serde impls of action types, not staking state. All 82 were

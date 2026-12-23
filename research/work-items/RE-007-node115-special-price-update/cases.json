@@ -1,0 +1,62 @@
+{
+ "builds": {
+  "main-u1": {
+   "manifest": "harness/Cargo.toml",
+   "units": 1
+  }
+ },
+ "auto_readme": {
+  "title": "Two special prices of the exchange state set from action text: all three copies",
+  "issues": "#3920",
+  "notes": "**What the function does.** `fn(out, state: &mut State, native: bool, text: Option<&String>) -> Result<(), L1Error>`. 0x2767d10 and 0x5381550 work on\nthe exchange state with the clearinghouse `Vec` at +0x7c0, 0x53811a0 on the one with the `Vec` at +0x1330. Each has one caller that calls it\ntwice (0x2830710, 0x5434da0, 0x54358a0; the latter two run action 25, `set_global`): first with flag 1 and the optional text at +0x50 of the\naction, then with flag 0 and the text at +0x38.\n\n1. No text (null pointer): success, nothing changes.\n2. More than 100 bytes: error 0x158.\n3. The text is parsed as an exact decimal (0x43099f0, its error is passed on) and converted with rust_decimal's `to_f64` (0x5c44b40). No value:\n   error 0xaf. That error is built before the test, so it is also dropped on success (0x42320d0).\n4. NaN, infinite, zero and negative prices: error 0x7b.\n5. Clearinghouse 0 must exist, otherwise `unwrap` panics with error 0x156 at `l1/src/dex_registry/clearinghouses.rs:17:33`.\n6. 0x366f900 (RE-007-risk-duration-115) decides with the reference oracle of clearinghouse 0 (+0x160), the block time (state +0x60), the chain\n   byte (+0xb9a or +0x170a), the flag, the new and the old price and the clearinghouse itself. If it returns true, the price stays as it was\n   and the function still reports success. Otherwise the new price is stored at +0x7a8 (flag 1) or +0x7a0 (flag 0).\n\nThis agrees with the caller part of RE-001-node115-reference-oracle-persistence (a nonzero result suppresses the store). That packet\ncovers 0x53811a0 as a selected caller; the complete functions are new here.\n\n**Observed**: offsets, constants, call targets, panic location, order of the calls in the callers. **Inferred**: `native_px` for +0x7a8 and\n`usdt_usdc_px` for +0x7a0 (names from RE-010-node115-oracle-refresh; the action has the fields `usdtUsdcPx` and `nativePx`, two values of the\nsame type stay in declaration order in memory, and the second one goes with flag 1); \"chain byte\"; \"holds\" for the result of 0x366f900.\n\n**What the source shape shows.**\n- The function does not return its out pointer in rax, although it returns a 0x70-byte result by pointer. LLVM leaves that out only if the\n  function is private to its codegen unit and is only called directly. So it is a private helper of the caller's module.\n- With error 0x158 the pointer to the text is stored in the unused payload of the error (+8). The length check returns the reference again\n  (`Result<&String, L1Error>`) and was inlined by LLVM, not by rustc: a check that rustc inlines leaves no such store. Here it is a generic\n  function with a closure.\n- A held price leaves the function with an early `return Ok(())` in each arm. `if !holds { store }` gives one more instruction.\n\n**Build devices**: `#[inline(never)]` on the function and on its caller; the crates `number`, `oracle` and `lookup` with stand-in bodies for the\ncalled functions, two of which own a copy of the error drop glue; `l1err` with a 0x70-byte error whose payloads force a drop glue with a\npossible write; constant parameters give the two state layouts one source. Any number of codegen units works (16 are used)."
+ },
+ "bindings": {
+  "^_ZN6number13parse_decimal17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43099f0",
+  "^_ZN6number7Decimal6to_f6417h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c44b40",
+  "^_ZN6oracle5holds17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x366f900",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x2767d10",
+   "build": "main-u1",
+   "symbol": "^_RNvMNtCs[0-9A-Za-z]+_28node115_special_price_update13special_priceINtNtB4_5state5StateKj2_Kj3c2_E17set_special_priceB4_(\\.llvm\\.\\d+)?$",
+   "component": "dex-registry",
+   "label": "<node115_special_price_update::state::State<2, 962>>::set_special_price [probe names]",
+   "bindings": {
+    "^_ZN4core3ptr35drop_in_place\\$LT\\$l1err\\.\\.L1Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x42320d0",
+     "0x44e0810"
+    ]
+   }
+  },
+  {
+   "address": "0x53811a0",
+   "build": "main-u1",
+   "symbol": "^_RNvMNtCs[0-9A-Za-z]+_28node115_special_price_update13special_priceINtNtB4_5state5StateKj170_Kj3c2_E17set_special_priceB4_(\\.llvm\\.\\d+)?$",
+   "component": "dex-registry",
+   "label": "<node115_special_price_update::state::State<368, 962>>::set_special_price [probe names]",
+   "bindings": {
+    "^_ZN4core3ptr35drop_in_place\\$LT\\$l1err\\.\\.L1Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x42320d0",
+     "0x44e0810"
+    ]
+   }
+  },
+  {
+   "address": "0x5381550",
+   "build": "main-u1",
+   "symbol": "^_RNvMNtCs[0-9A-Za-z]+_28node115_special_price_update13special_priceINtNtB4_5state5StateKj2_Kj3c2_E17set_special_priceB4_(\\.llvm\\.\\d+)?$",
+   "component": "dex-registry",
+   "label": "<node115_special_price_update::state::State<2, 962>>::set_special_price [probe names]",
+   "bindings": {
+    "^_ZN4core3ptr35drop_in_place\\$LT\\$l1err\\.\\.L1Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x42320d0",
+     "0x44e0810"
+    ]
+   }
+  }
+ ]
+}

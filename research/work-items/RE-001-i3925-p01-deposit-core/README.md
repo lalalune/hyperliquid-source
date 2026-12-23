@@ -1,5 +1,7 @@
 # RE-001 #3925 p01: vault deposit core 0x44ae810 (EXTENT MISMATCH, not a match)
 
+Superseded (2026-12-23): the extent-mismatch window of this packet is withdrawn ([withdrawn.json](withdrawn.json)). The extent is now registered as a compiled match by [RE-001-i3925-vaults-deposit-core-match](../RE-001-i3925-vaults-deposit-core-match/README.md), built from this harness through [RE-001-i3925-vaults-deposit-core-narrow](../RE-001-i3925-vaults-deposit-core-narrow/README.md). The comparison below is unchanged.
+
 Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses. MIT.
 rustc 1.95.0 (59807616e 2026-04-14), opt-level 3, overflow checks, ThinLTO, 5 codegen units for the gate crate.

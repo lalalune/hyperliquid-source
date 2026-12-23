@@ -26,8 +26,8 @@ class L1SharedUnwindObjects115(unittest.TestCase):
 
     def test_counts(self):
         rows = json.loads((PACKET / "records.json").read_text())["records"]
-        self.assertEqual(len(rows), 202)
-        self.assertEqual(len({r["window"] for r in rows}), 202)
+        self.assertEqual(len(rows), 320)
+        self.assertEqual(len({r["window"] for r in rows}), 320)
         self.assertTrue(all(all(r["equal"].values()) and not r["object"] for r in rows))
         self.assertTrue(all(r["body_bytes_differing_outside_relocations"] == ue.KNOWN.get(r["start"], 0) for r in rows))
 

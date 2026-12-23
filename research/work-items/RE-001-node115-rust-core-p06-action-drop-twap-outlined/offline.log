@@ -1,0 +1,24 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ research/work-items/RE-001-node115-rust-core-p06-action-drop-twap-outlined/build.sh $TMPDIR/atw
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+    Finished `release` profile [optimized] target(s) in 2m 19s
+$ python3 research/work-items/RE-001-node115-rust-core-p06-action-drop-twap-outlined/census.py --write $TMPDIR/atw/act
+('action-wire', '') 1 1592
+windows 1 bytes 1592 {'already registered': 1129}
+$ python3 research/work-items/RE-001-node115-rust-core-p06-action-drop-twap-outlined/census.py --register
+registered research/byte-windows/rust-core-p06-action-drop-twap-outlined.json 1 windows
+$ python3 research/work-items/RE-001-node115-rust-core-p06-action-drop-twap-outlined/census.py --verify --rebuild $TMPDIR/atw/act
+verified 1 windows 1592 bytes 1453 raw-equal
+
+Control: RE-005-i3912-action-drop/build.sh unchanged (no retained TwapDetailsWire drop), same dependency directory:
+$ bash research/work-items/RE-005-i3912-action-drop/build.sh $TMPDIR/atw/base $TMPDIR/atw/deps full   (errors: 0)
+$ nm -S --defined-only <dir>/*.node115_alt_trading_action_deserialize.*.rcgu.o.rcgu.o | grep drop_in_place<Action>  (size in bytes)
+base 1624
+act 1592

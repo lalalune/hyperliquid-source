@@ -1,4 +1,4 @@
-RE-004 (#3908) assets-p02: seven near-miss rebuilds registered as extent-mismatch comparisons
+RE-004 (#3908) assets-p02: nine near-miss rebuilds registered as extent-mismatch comparisons
 
 Status: partial. None of these windows is byte-equal; each is registered in `comparison_mode: extent-mismatch`, which
 records both complete extents and no aligned-byte credit (tools/byte_progress.py).
@@ -12,6 +12,8 @@ records both complete extents and no aligned-byte credit (tools/byte_progress.py
 | 0x46dfe20..0x46dff23 | 259 | 207 | 45 | ptoken |
 | 0x46aa760..0x46aab78 | 1048 | 1029 | 14 | aname (component foundation) |
 | 0x46afc60..0x46b0339 | 1753 | 1751 | 44 | rareq (component action-wire) |
+| 0x54ef2c0..0x54ef7ac | 1260 | 1258 | 5 | close |
+| 0x54ef7b0..0x54efc9c | 1260 | 1258 (own body) | 5 | close |
 
 Numbers come from `python3 census.py` (capstone; branch targets, rip displacements and large constants masked); the
 committed run is offline.log.
@@ -49,6 +51,17 @@ Observations (from #115 disassembly):
   the name tables at 0x6494428 / 0x7de710). Registered as action-wire like the RE-010 payload serializers. The rebuild of the
   two callees 0x45a2dd0 (241 B) and 0x45a8050 (536 B) has 0 differing normalized lines (both already registered elsewhere).
 
+- 0x54ef2c0 and 0x54ef7b0 (owners.tsv: lead component:assets, inlined-location) are twins that differ only in the books
+  (state +0x3ad8 / +0x4648) and rows map (IndexMap at +0x968 / +0x14d8) they use; both remove from the same L1Map at +0x5d0.
+  Observed: remove(user) through 0x4ddf7e0 (56-byte rows: 20-byte address and an L1Map value); on Some, force the LazyLock
+  0x64f01c0 (Once 0x64f01d8; build_mode::cached_arguments in src/node115-base), then iterate the removed L1Map by value
+  (VecDeque arm: 16-byte rows; BTreeMap arm: dying_next 0x51db960; iterator drop 0x56211d0, value drop 0x5643fa0). Per row:
+  0x3bf61d0(state+0x80, token, books), 0x3bfa910(state+0x80, &user copy, token, 0, amount, that price pointer), then the
+  same valuation as the RE-004-i3908-b6 sent/transfer functions (token 0: amount/100; else price again, 0x434f790, cap 1e16
+  unless token 1 or HYPE; spot_meta.rs:119:33 bounds, qtys/mod.rs:847:1 unwrap) and row +0x10 += value/10,000 through
+  IndexMap hash 0x4ef4560 / find 0x4eff000 / or_default 0x582c250, overflow alert 0x4524e40 at impl_ntl.rs:683:1.
+  The harness extends the b6 harness (same State layout, stand-in call boundaries; their bodies are not claimed).
+
 Known residuals (inferences from the diffs, not proved):
 - owner: #115 calls exchange_malloc (0x543bf40) out of line in the pair arm; the rebuild inlines it, which renames r14/r15.
 - summarize, spot: #115 merges the tag store and the +0x18 store into one exit block, so its two u64->f64 conversions stay
@@ -63,6 +76,12 @@ Known residuals (inferences from the diffs, not proved):
   choice in the marginMode push and in the error-path cleanup loop. #115 reloads the field Vec pointer there and calls a far
   drop_in_place::<Content> copy (0x3d90d10; landing pads use 0x46ecd10), so the drop in that loop probably comes from another
   codegen unit; the rebuild keeps the pointer in a register. Builds with 2 to 16 units in the binary crate give 1,091 B.
+- close: build devices, not source claims: the removed Option lives through the loop (if let, not let-else), which gives the
+  stack slots of node #115; the 20-byte key hashes with one 20-byte write and an inline Hash impl (0x4ef4560 has no length
+  prefix), which lets the param pointer go straight to IndexMap::hash; the alert stand-in can unwind (as 0x4524e40 can),
+  otherwise the overflow call is nounwind and the call-site table and register choice change. Residual (5 lines): the
+  BTreeMap into_iter length select uses rsi then r8 in the node, r8 directly here; the node gives the from_unsigned unwrap its
+  own landing-pad trampoline (one more jmp), here it shares the bounds-check pad.
 
 Reproduce: `python3 census.py --rebuild` (cargo +1.95.0, offline; vendored jemalloc/libc/cc from src/*/vendor through
 relative [patch] paths). `python3 census.py` verifies the committed bodies only.

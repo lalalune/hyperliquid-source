@@ -43,5 +43,30 @@
   "objdir": "trading",
   "packet": "RE-010-alt-trading-state-json-decoders",
   "build": "cd research/work-items/RE-010-alt-trading-state-json-decoders/harness; CARGO_TARGET_DIR=TARGET RUSTFLAGS=\"-C save-temps -C symbol-mangling-version=v0\" cargo +1.95.0 build --release --offline --locked -p alt_trading_json_decode_bin; mkdir -p OBJDIR/trading; cp TARGET/release/deps/*alt_trading_json_decode.*-cgu.00.rcgu.o.rcgu.o OBJDIR/trading/"
+ },
+ {
+  "objdir": "batch31",
+  "packet": "RE-008-node115-consensus-identity-batch-31",
+  "build": "cd research/work-items/RE-008-node115-consensus-identity-batch-31; CARGO_TARGET_DIR=TARGET RUSTFLAGS=-Csave-temps cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu --manifest-path harness/Cargo.toml; mkdir -p OBJDIR/batch31; cp TARGET/x86_64-unknown-linux-gnu/release/deps/consensus_rmp_batch31-*.rcgu.o OBJDIR/batch31/"
+ },
+ {
+  "objdir": "abi",
+  "packet": "RE-010-node115-l1-shared-abi-decode",
+  "build": "cd research/work-items/RE-010-node115-l1-shared-abi-decode; CARGO_TARGET_DIR=TARGET RUSTFLAGS=\"-C save-temps\" cargo +1.95.0 build --release --offline --locked --manifest-path harness/Cargo.toml; mkdir -p OBJDIR/abi; cp TARGET/release/deps/core_writer_decoders-*.o OBJDIR/abi/"
+ },
+ {
+  "objdir": "rmpact",
+  "packet": "RE-002-node115-elf-rmp-action-readers",
+  "build": "bash research/work-items/RE-002-node115-elf-rmp-action-readers/build.sh OUT; mkdir -p OBJDIR/rmpact; cp OUT/objects/*.o OBJDIR/rmpact/"
+ },
+ {
+  "objdir": "jsonstr",
+  "packet": "RE-002-node115-elf-json-struct-readers",
+  "build": "bash research/work-items/RE-002-node115-elf-json-struct-readers/build.sh OUT; for k in first second; do mkdir -p OBJDIR/jsonstr/$k; cp OUT/$k/objects/*.o OBJDIR/jsonstr/$k/; done"
+ },
+ {
+  "objdir": "vts",
+  "packet": "RE-008-node115-vote-tracker-rmp-serialize",
+  "build": "cd research/work-items/RE-008-node115-vote-tracker-rmp-serialize/harness; CARGO_TARGET_DIR=TARGET RUSTFLAGS=-Csave-temps cargo +1.95.0 build --release --offline --locked -q --target x86_64-unknown-linux-gnu; mkdir -p OBJDIR/vts; cp TARGET/x86_64-unknown-linux-gnu/release/deps/vote_tracker_rmp-*.rcgu.o OBJDIR/vts/"
  }
 ]

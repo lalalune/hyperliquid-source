@@ -17,7 +17,8 @@ PATH = re.compile(rb'[A-Za-z0-9_./-]+[.]rs')
 ALL = [w for w in byte_progress.load_registry('.')['windows'] if w['target'] == 'node115']
 REG = {w['start']: w for w in ALL}
 PAIRS = [(0x2925e40, 0x3c43780), (0x2d3b6c0, 0x44a5da0), (0x2d3b6c0, 0x537f8a0), (0x2923f90, 0x5a268c0),
-         (0x2925e40, 0x5a27f30), (0x22f0280, 0x5afb3b0)]
+         (0x2925e40, 0x5a27f30), (0x22f0280, 0x5afb3b0),
+         (0x3d34b50, 0x5b68120), (0x3d37710, 0x5b683d0)]
 
 def owner(a):
     h = [w for w in ALL if w['start'] <= a < w['end']]
@@ -53,5 +54,12 @@ for a, b in PAIRS:
     good = sa == sb and la == lb and len(ca) == len(cb)
     ok &= good
     print('  PASS strings and locations equal' if good else '  FAIL')
+CALLERS = {0x5b68120: 0x5aefeb0, 0x5b683d0: 0x5aefeb0}
+for copy, writer in CALLERS.items():
+    body = T.at(writer, REG[writer]['end'] - writer)
+    sites = [writer + i for i in range(len(body) - 4) if body[i] == 0xe8
+             and writer + i + 5 + struct.unpack_from('<i', body, i + 1)[0] == copy]
+    print('caller %#x (%s) calls copy %#x at %s' % (writer, REG[writer]['label'][:60], copy, [hex(x) for x in sites]))
+    ok &= bool(sites)
 print('ALL PASS' if ok else 'SOME FAIL')
 sys.exit(0 if ok else 1)

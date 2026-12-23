@@ -14,6 +14,8 @@ corrects the labels of windows that are already registered.
 | 0x537f8a0 | 0x2d3b6c0 | `l1::perp_meta::PerpAssetInfo` | same | 10 of 10 calls |
 | 0x5a268c0 | 0x2923f90 | `l1::perp_meta::PerpMeta` | universe, pdi, marginTableIdToMarginTable, collateralToken, collateralTokenName | 11 of 11 calls |
 | 0x5afb3b0 | 0x22f0280 | quantity sum (exact copy) | none; Locations l1/src/qtys/mod.rs:831:1 and 833:1, as in the source | none |
+| 0x5b68120 | 0x3d34b50 | `SpotClearinghouse` field `evm_transfer_escrows` (CGU3) | evm_transfer_escrows | 2 of 2 calls |
+| 0x5b683d0 | 0x3d37710 | `SpotClearinghouse` field `token_to_pending_evm_contract` (CGU3) | token_to_pending_evm_contract | 2 of 2 calls |
 
 Some differing call targets carry the same symbol hash as the source's, so they are duplicated
 instances of one function. `offline.log` lists each pair of targets with its registry label.
@@ -37,6 +39,16 @@ instances of one function. `offline.log` lists each pair of targets with its reg
   The writer type `W` of each instance is not established.
 - The exact-copy label of 0x5afb3b0 is correct. The issue remark that its panic table names `bridge2.rs` comes from
   that neighbouring Location.
+
+## Names that survive the hourly copy rerun (2026-12-23)
+
+The hourly rerun of RE-001-node115-exact-copy-registration rewrites every dcopy label from `label()` in its
+`search.py`, which had replaced this packet's first label fix. The seven names are now entries of `NAMED` in that
+`search.py`, so `label()` emits them and `search.py --check differing` accepts the shard (1749 records).
+0x5b68120 and 0x5b683d0 (the two copies issue #3908 lists with the rule-h review) are the CGU3 instances of the
+wave-4 `SpotClearinghouse` field serializers 0x3d34b50 and 0x3d37710: same key string, callees are other instances
+of rmp `write_str` and the rmp-serde map writer, and both are called from the `SpotClearinghouse` writer 0x5aefeb0
+(E8 calls at 0x5af01e4 and 0x5af0234). They stay `risk`.
 
 ## Unknowns
 

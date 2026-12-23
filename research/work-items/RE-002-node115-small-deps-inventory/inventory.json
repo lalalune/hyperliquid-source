@@ -7672,5 +7672,182 @@
    "dependency": "native-libraries",
    "start": "0x62e5080"
   }
+ },
+ "native_block": {
+  "block": [
+   "0x5d0ed60",
+   "0x63efd60"
+  ],
+  "fde_starts": 12328,
+  "fde_starts_without_window_start": [],
+  "windows": 12341,
+  "bytes": 7134497,
+  "fde_less_windows": [
+   {
+    "id": "node115-zstd-A",
+    "start": "0x62e4700",
+    "bytes": 1149
+   },
+   {
+    "id": "node115-zstd-B",
+    "start": "0x62e4b7d",
+    "bytes": 1269
+   },
+   {
+    "id": "node115-native-w2-1085",
+    "start": "0x633a680",
+    "bytes": 10816
+   },
+   {
+    "id": "node115-native-w2-1086",
+    "start": "0x633d0c0",
+    "bytes": 512
+   },
+   {
+    "id": "node115-native-w2-1087",
+    "start": "0x633d2c0",
+    "bytes": 536
+   },
+   {
+    "id": "node115-native-w2-1088",
+    "start": "0x633d500",
+    "bytes": 9664
+   },
+   {
+    "id": "node115-native-w2-1089",
+    "start": "0x633fac0",
+    "bytes": 448
+   },
+   {
+    "id": "node115-native-w2-1090",
+    "start": "0x633fc80",
+    "bytes": 477
+   },
+   {
+    "id": "node115-native-w2-1091",
+    "start": "0x633fe80",
+    "bytes": 9612
+   },
+   {
+    "id": "node115-native-w2-1092",
+    "start": "0x6342440",
+    "bytes": 14208
+   },
+   {
+    "id": "node115-native-w2-1093",
+    "start": "0x6345bc0",
+    "bytes": 384
+   },
+   {
+    "id": "node115-native-w2-1094",
+    "start": "0x6345d40",
+    "bytes": 448
+   },
+   {
+    "id": "node115-native-w2-1095",
+    "start": "0x6345f00",
+    "bytes": 13402
+   }
+  ],
+  "dependencies": {
+   "native-libraries": 12341
+  },
+  "components": {
+   "foundation": 12341
+  },
+  "label_crates": {
+   "librocksdb-sys": {
+    "windows": 10221,
+    "bytes": 5053719
+   },
+   "zstd-sys": {
+    "windows": 487,
+    "bytes": 877557
+   },
+   "tikv-jemalloc-sys": {
+    "windows": 1165,
+    "bytes": 675903
+   },
+   "blst": {
+    "windows": 268,
+    "bytes": 118859
+   },
+   "secp256k1-sys": {
+    "windows": 103,
+    "bytes": 118532
+   },
+   "lz4-sys": {
+    "windows": 26,
+    "bytes": 113330
+   },
+   "bzip2-sys": {
+    "windows": 21,
+    "bytes": 67663
+   },
+   "blake3": {
+    "windows": 11,
+    "bytes": 60507
+   },
+   "libz-sys": {
+    "windows": 35,
+    "bytes": 47230
+   },
+   "sha3-asm": {
+    "windows": 4,
+    "bytes": 1197
+   }
+  },
+  "padding_gaps": 10443,
+  "padding_bytes": 78118,
+  "non_padding_gaps": [
+   {
+    "start": "0x633a4d2",
+    "end": "0x633a680",
+    "bytes": 430,
+    "explained_by": "RE-002-node115-keccak-native-link linked-text.bin 0x633a4d2..0x633a64d"
+   }
+  ],
+  "native_windows_outside_block": [
+   {
+    "id": "node115-crt-1419300",
+    "start": "0x1419300",
+    "bytes": 38
+   },
+   {
+    "id": "node115-crt-1419330",
+    "start": "0x1419330",
+    "bytes": 41
+   },
+   {
+    "id": "node115-crt-1419360",
+    "start": "0x1419360",
+    "bytes": 57
+   },
+   {
+    "id": "node115-crt-14193a0",
+    "start": "0x14193a0",
+    "bytes": 57
+   },
+   {
+    "id": "node115-crt-14193e0",
+    "start": "0x14193e0",
+    "bytes": 9
+   },
+   {
+    "id": "node115-bzip2-internal-error",
+    "start": "0x161dcf0",
+    "bytes": 55
+   },
+   {
+    "id": "node115-crt-63f09d0",
+    "start": "0x63f09d0",
+    "bytes": 18
+   },
+   {
+    "id": "node115-crt-63f09f0",
+    "start": "0x63f09f0",
+    "bytes": 16
+   }
+  ]
  }
 }

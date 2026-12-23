@@ -201,3 +201,9 @@ Next isolate how the inline right-hand call obtains its own landing
 pad while keeping the list destructor outlined. The linked helper
 bodies, TLS ownership, allocation internals, possible panics and actual
 worker interleavings remain outside the proved comparison.
+
+Records note (2026-12-23): linked addresses, linked hex and hashed symbol names in
+[records.json](records.json) depend on the checkout path, because Cargo hashes path
+dependencies by absolute path and the link order follows the symbol names. verify.py
+therefore checks records.json without the linked_* and symbol fields; every other field,
+bodies.bin and candidates.json must reproduce byte for byte.

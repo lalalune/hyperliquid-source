@@ -1,0 +1,35 @@
+[package]
+name = "egp"
+version = "0.0.0"
+edition = "2021"
+
+[workspace]
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+tokio = { version = "=1.53.1", features = ["rt-multi-thread", "sync", "time"] }
+async-trait = "=0.1.92"
+serde_json = { version = "=1.0.152", features = ["raw_value", "unbounded_depth"] }
+anyhow = "=1.0.86"
+jsonrpsee-types = "=0.26.1"
+alloy-primitives = { version = "=1.6.1", features = ["serde"] }
+alloy-eips = { version = "=2.1.1", features = ["serde"] }
+alloy-rpc-types-eth = { version = "=2.1.1", features = ["serde"] }
+
+[features]
+no_early_exit = []
+one_acquire_user = []
+consume_overrides = []
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "egp"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16

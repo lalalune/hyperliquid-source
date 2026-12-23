@@ -2,7 +2,8 @@
 """Compare the data that link-packet bodies point at with what the build says it is.
 
 The three link packets (RE-007-alt-serde-visitor-links, RE-010-i3919-exchange-decoder-links,
-RE-010-i3919-exchange-reader-links) and describe/ here (the RE-008 pair-contexts and walked-map harnesses) record in symbols.json, for every relocation field of a
+RE-010-i3919-exchange-reader-links) describe/ here (the RE-008 pair-contexts and walked-map harnesses) and describe2/
+(the RE-009 owned-tree-map-readers harness) record in symbols.json, for every relocation field of a
 rebuilt body, what the compiled object says the field refers to: jump-table arms, literal
 bytes, 16-byte constants, string-slice tables, panic Locations and vtables with the bodies of
 the functions they name. This script reads the destination of each data field from the node
@@ -26,7 +27,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 NODE = ROOT / 'artifacts/node/115/hl-node'
 PACKETS = ('RE-007-alt-serde-visitor-links', 'RE-010-i3919-exchange-decoder-links',
-           'RE-010-i3919-exchange-reader-links', 'RE-010-i3919-exchange-data-inventory/describe')
+           'RE-010-i3919-exchange-reader-links', 'RE-010-i3919-exchange-data-inventory/describe',
+           'RE-010-i3919-exchange-data-inventory/describe2')
 
 
 class Elf:
