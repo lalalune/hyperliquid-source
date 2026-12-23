@@ -13,5 +13,5 @@ class BoxedSliceOffset(unittest.TestCase):
         self.assertEqual(log, (packet / "offline.log").read_bytes())
         self.assertEqual(log.splitlines(), [
             b'0x594de60 2 0x5956b80 0x64df4a0 0x64df4a0 0x63f0a50 0x5956b80 0x64df4c0',
-            b'registered 1 225 209 201',
+            b'compared 1 registered 0 225 209 201',
         ])

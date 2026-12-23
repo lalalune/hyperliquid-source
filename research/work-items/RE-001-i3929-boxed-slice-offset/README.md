@@ -20,3 +20,9 @@ from the root with Rust 1.95.0 for Linux x86-64. ThinLTO uses 16 units,
 inline threshold 450 and loop rotation header limit two.
 [Records](records.json) show 209/225 raw, 201/201 fixed, 6 placements
 and 225 mutations. No captured code runs.
+
+The window at 0x594de60 belongs to
+[the broadcast receive packet](../RE-010-i3924-broadcast-recv/),
+which reads the 48 byte element as a tokio broadcast slot. The check
+requires that window to have the same extent and target digest, and
+registers nothing itself.
