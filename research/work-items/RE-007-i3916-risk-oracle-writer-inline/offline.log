@@ -1,0 +1,83 @@
+$ python3 research/work-items/RE-007-i3916-risk-oracle-writer-inline/verify.py
+RE-007-i3916-risk-oracle-writer-inline: 2/2 complete FDEs relocation-qualified (0 raw-equal), 2778 target bytes, 2538 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 17 data fields equal, 6 negative controls rejected
+
+$ python3 research/work-items/RE-007-i3916-risk-oracle-writer-inline/verify.py --rebuild
+RE-007-i3916-risk-oracle-writer-inline: 2/2 complete FDEs relocation-qualified (0 raw-equal), 2778 target bytes, 2538 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 17 data fields equal, 6 negative controls rejected, rebuild identical
+
+$ python3 research/work-items/RE-007-i3916-risk-oracle-writer-inline/verify.py --report
+node115-risk-oracle-writer-inline-2d18590 0x2d18590..0x2d18b8f status=relocation-qualified built=1535 target=1535
+  reloc +0x0097 kind=4  addend=-4  built=00000000 target=654f50ff -> 0x221d590 _RINvXsi_NtCseznN829SG2G_9rmp_serde6encodeQINtB6_10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEENtNtCsXcyjzRgc5D_10serde_core3ser10Serializer11collec
+  reloc +0x010e kind=4  addend=-4  built=00000000 target=fe690300 -> 0x2d4f0a0 _RINvXNvCskmeIRPljbD3_5recons_1__NtB5_11ErrDurGuardNtNtCsXcyjzRgc5D_10serde_core3ser9Serialize9serializeQINtNtCseznN829SG2G_9rmp_serde6encode10Seriali
+  reloc +0x0170 kind=4  addend=-4  built=00000000 target=6cd78bff -> 0x25d5e70 .text._RINvXCskmeIRPljbD3_5reconNtB3_3RorNtNtCsXcyjzRgc5D_10serde_core3ser9Serialize9serializeQINtNtCseznN829SG2G_9rmp_serde6encode10SerializerINtNtCs
+  reloc +0x0189 kind=2  addend=-4  built=00000000 target=8f1a74fd -> 0x45a1ac .Lanon.92b77f82c2b54d6e8a30129e701b7b71.28 = 'msoe'
+  reloc +0x0196 kind=4  addend=-4  built=00000000 target=c6048dff -> 0x25e8bf0 _RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strINtNtCslNYArtu3iFV_5alloc3vec3VechEECskmeIRPljbD3_5recon
+  reloc +0x01a7 kind=2  addend=-4  built=00000000 target=1de38ffd -> 0x616a58 .rodata..Lanon.92b77f82c2b54d6e8a30129e701b7b71.34 = 'MidToSpotOracleEmaTracker'
+  reloc +0x01bf kind=4  addend=-4  built=00000000 target=bd2355ff -> 0x226ab10 _RINvNtCskmeIRPljbD3_5recon6nested5beginQINtNtCseznN829SG2G_9rmp_serde6encode10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEEEB4_
+  reloc +0x01dd kind=2  addend=-4  built=00000000 target=5ae18ffd -> 0x6168cb .rodata..Lanon.92b77f82c2b54d6e8a30129e701b7b71.35 = 'e'
+  reloc +0x01ea kind=4  addend=-4  built=00000000 target=72048dff -> 0x25e8bf0 _RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strINtNtCslNYArtu3iFV_5alloc3vec3VechEECskmeIRPljbD3_5recon
+  reloc +0x0254 kind=4  addend=-4  built=00000000 target=78527bff -> 0x24cda60 _RNvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB5_8VecDequeTyNtCskmeIRPljbD3_5recon3EmaEE4iterB19_
+  reloc +0x02b1 kind=4  addend=-4  built=00000000 target=8b1c54ff -> 0x225a4d0 _RINvXsi_NtCseznN829SG2G_9rmp_serde6encodeQINtB6_10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEENtNtCsXcyjzRgc5D_10serde_core3ser10Serializer11collec
+  reloc +0x02ce kind=2  addend=-4  built=00000000 target=0fe28ffd -> 0x616a71 .rodata..Lanon.92b77f82c2b54d6e8a30129e701b7b71.36 = 'g'
+  reloc +0x02db kind=4  addend=-4  built=00000000 target=81038dff -> 0x25e8bf0 _RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strINtNtCslNYArtu3iFV_5alloc3vec3VechEECskmeIRPljbD3_5recon
+  reloc +0x02f9 kind=4  addend=-4  built=00000000 target=13680300 -> 0x2d4f0a0 _RINvXNvCskmeIRPljbD3_5recons_1__NtB5_11ErrDurGuardNtNtCsXcyjzRgc5D_10serde_core3ser9Serialize9serializeQINtNtCseznN829SG2G_9rmp_serde6encode10Seriali
+  reloc +0x0311 kind=2  addend=-4  built=00000000 target=671874fd -> 0x45a10c .Lanon.92b77f82c2b54d6e8a30129e701b7b71.29 = 'lmpe'
+  reloc +0x031e kind=4  addend=-4  built=00000000 target=3e038dff -> 0x25e8bf0 _RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strINtNtCslNYArtu3iFV_5alloc3vec3VechEECskmeIRPljbD3_5recon
+  reloc +0x03a3 kind=4  addend=-4  built=00000000 target=89527bff -> 0x24cdbc0 _RNvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB5_8VecDequeTyNtCskmeIRPljbD3_5recon12PxEmaTrackerEE4iterB19_
+  reloc +0x0400 kind=4  addend=-4  built=00000000 target=5ccb51ff -> 0x22354f0 _RINvXsi_NtCseznN829SG2G_9rmp_serde6encodeQINtB6_10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEENtNtCsXcyjzRgc5D_10serde_core3ser10Serializer11collec
+  reloc +0x041f kind=4  addend=-4  built=00000000 target=0de71200 -> 0x2e470c0 .text._RINvCskmeIRPljbD3_5recon5fieldINtNtCseznN829SG2G_9rmp_serde6encode8CompoundINtNtCslNYArtu3iFV_5alloc3vec3VechENtNtBx_6config13DefaultConfigEINt
+  reloc +0x0434 kind=2  addend=-4  built=00000000 target=381674fd -> 0x45a000 .Lanon.92b77f82c2b54d6e8a30129e701b7b71.31 = 'pmpo'
+  reloc +0x0441 kind=4  addend=-4  built=00000000 target=2bee1200 -> 0x2e47800 .text._RINvCskmeIRPljbD3_5recon5fieldINtNtCseznN829SG2G_9rmp_serde6encode8CompoundINtNtCslNYArtu3iFV_5alloc3vec3VechENtNtBx_6config13DefaultConfigEINt
+  reloc +0x0456 kind=2  addend=-4  built=00000000 target=661674fd -> 0x45a050 .Lanon.92b77f82c2b54d6e8a30129e701b7b71.32 = 'pmep'
+  reloc +0x0463 kind=4  addend=-4  built=00000000 target=09ee1200 -> 0x2e47800 .text._RINvCskmeIRPljbD3_5recon5fieldINtNtCseznN829SG2G_9rmp_serde6encode8CompoundINtNtCslNYArtu3iFV_5alloc3vec3VechENtNtBx_6config13DefaultConfigEINt
+  reloc +0x0481 kind=4  addend=-4  built=00000000 target=fb081300 -> 0x2e49310 .text._RINvCskmeIRPljbD3_5recon5fieldINtNtCseznN829SG2G_9rmp_serde6encode8CompoundINtNtCslNYArtu3iFV_5alloc3vec3VechENtNtBx_6config13DefaultConfigEINt
+  reloc +0x04f3 kind=4  addend=-4  built=00000000 target=c95560ff -> 0x231e050 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECskmeIRPljbD3_5recon
+  reloc +0x0514 kind=4  addend=-4  built=00000000 target=a85560ff -> 0x231e050 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECskmeIRPljbD3_5recon
+  reloc +0x0538 kind=4  addend=-4  built=00000000 target=845560ff -> 0x231e050 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECskmeIRPljbD3_5recon
+  reloc +0x0563 kind=4  addend=-4  built=00000000 target=595560ff -> 0x231e050 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECskmeIRPljbD3_5recon
+  reloc +0x0590 kind=4  addend=-4  built=00000000 target=2c5560ff -> 0x231e050 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECskmeIRPljbD3_5recon
+  reloc +0x05be kind=4  addend=-4  built=00000000 target=fe5460ff -> 0x231e050 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECskmeIRPljbD3_5recon
+  reloc +0x05eb kind=4  addend=-4  built=00000000 target=d15460ff -> 0x231e050 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECskmeIRPljbD3_5recon
+  bytes=1535 raw_equal=1417 relocation_field=124 non_relocation_differences=[]
+node115-risk-oracle-writer-inline-2d18e80 0x2d18e80..0x2d1935b status=relocation-qualified built=1243 target=1243
+  reloc +0x0035 kind=4  addend=-4  built=00000000 target=b7e78cff -> 0x25e7670 _RINvNtCsakEHJsMdYjw_3rmp6encode13write_map_lenQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECskmeIRPljbD3_5recon
+  reloc +0x006b kind=4  addend=-4  built=00000000 target=51ea8cff -> 0x25e7940 _RINvNtCsakEHJsMdYjw_3rmp6encode15write_array_lenQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECskmeIRPljbD3_5recon
+  reloc +0x0084 kind=2  addend=-4  built=00000000 target=b01074fd -> 0x459fb8 .Lanon.92b77f82c2b54d6e8a30129e701b7b71.25 = 'pxs2'
+  reloc +0x0091 kind=4  addend=-4  built=00000000 target=3bf88cff -> 0x25e8750 _RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECskmeIRPljbD3_5recon
+  reloc +0x00ab kind=4  addend=-4  built=00000000 target=c14250ff -> 0x221d1f0 _RINvXsi_NtCseznN829SG2G_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCsXcyjzRgc5D_10serde_core3ser10Serializer11collect_seqRINtNtCs
+  reloc +0x00c4 kind=2  addend=-4  built=00000000 target=4eda8ffd -> 0x616996 .rodata..Lanon.92b77f82c2b54d6e8a30129e701b7b71.26 = 'err_dur_guard'
+  reloc +0x00d1 kind=4  addend=-4  built=00000000 target=fbf78cff -> 0x25e8750 _RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECskmeIRPljbD3_5recon
+  reloc +0x00ef kind=4  addend=-4  built=00000000 target=6d5e0300 -> 0x2d4ede0 _RINvXNvCskmeIRPljbD3_5recons_1__NtB5_11ErrDurGuardNtNtCsXcyjzRgc5D_10serde_core3ser9Serialize9serializeQINtNtCseznN829SG2G_9rmp_serde6encode10Seriali
+  reloc +0x0108 kind=2  addend=-4  built=00000000 target=17da8ffd -> 0x6169a3 .rodata..Lanon.92b77f82c2b54d6e8a30129e701b7b71.27 = 'ror'
+  reloc +0x0115 kind=4  addend=-4  built=00000000 target=b7f78cff -> 0x25e8750 _RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECskmeIRPljbD3_5recon
+  reloc +0x0130 kind=4  addend=-4  built=00000000 target=0cd48bff -> 0x25d63c0 .text._RINvXCskmeIRPljbD3_5reconNtB3_3RorNtNtCsXcyjzRgc5D_10serde_core3ser9Serialize9serializeQINtNtCseznN829SG2G_9rmp_serde6encode10SerializerQNtB1r_
+  reloc +0x0149 kind=2  addend=-4  built=00000000 target=df1174fd -> 0x45a1ac .Lanon.92b77f82c2b54d6e8a30129e701b7b71.28 = 'msoe'
+  reloc +0x0156 kind=4  addend=-4  built=00000000 target=76f78cff -> 0x25e8750 _RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECskmeIRPljbD3_5recon
+  reloc +0x0167 kind=2  addend=-4  built=00000000 target=6dda8ffd -> 0x616a58 .rodata..Lanon.92b77f82c2b54d6e8a30129e701b7b71.34 = 'MidToSpotOracleEmaTracker'
+  reloc +0x017f kind=4  addend=-4  built=00000000 target=8d1b55ff -> 0x226ab90 _RINvNtCskmeIRPljbD3_5recon6nested5beginQINtNtCseznN829SG2G_9rmp_serde6encode10SerializerQNtBF_14FallibleWriterEEB4_
+  reloc +0x01a1 kind=2  addend=-4  built=00000000 target=a6d88ffd -> 0x6168cb .rodata..Lanon.92b77f82c2b54d6e8a30129e701b7b71.35 = 'e'
+  reloc +0x01ae kind=4  addend=-4  built=00000000 target=1ef78cff -> 0x25e8750 _RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECskmeIRPljbD3_5recon
+  reloc +0x025b kind=4  addend=-4  built=00000000 target=81497bff -> 0x24cda60 _RNvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB5_8VecDequeTyNtCskmeIRPljbD3_5recon3EmaEE4iterB19_
+  reloc +0x02b8 kind=4  addend=-4  built=00000000 target=e43d54ff -> 0x225cf20 _RINvXsi_NtCseznN829SG2G_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCsXcyjzRgc5D_10serde_core3ser10Serializer11collect_seqINtNtCsk
+  reloc +0x02d5 kind=2  addend=-4  built=00000000 target=18d98ffd -> 0x616a71 .rodata..Lanon.92b77f82c2b54d6e8a30129e701b7b71.36 = 'g'
+  reloc +0x02e2 kind=4  addend=-4  built=00000000 target=eaf58cff -> 0x25e8750 _RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECskmeIRPljbD3_5recon
+  reloc +0x0300 kind=4  addend=-4  built=00000000 target=5c5c0300 -> 0x2d4ede0 _RINvXNvCskmeIRPljbD3_5recons_1__NtB5_11ErrDurGuardNtNtCsXcyjzRgc5D_10serde_core3ser9Serialize9serializeQINtNtCseznN829SG2G_9rmp_serde6encode10Seriali
+  reloc +0x0318 kind=2  addend=-4  built=00000000 target=700f74fd -> 0x45a10c .Lanon.92b77f82c2b54d6e8a30129e701b7b71.29 = 'lmpe'
+  reloc +0x0325 kind=4  addend=-4  built=00000000 target=a7f58cff -> 0x25e8750 _RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECskmeIRPljbD3_5recon
+  reloc +0x03aa kind=4  addend=-4  built=00000000 target=92497bff -> 0x24cdbc0 _RNvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB5_8VecDequeTyNtCskmeIRPljbD3_5recon12PxEmaTrackerEE4iterB19_
+  reloc +0x0407 kind=4  addend=-4  built=00000000 target=45ad52ff -> 0x2243fd0 _RINvXsi_NtCseznN829SG2G_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCsXcyjzRgc5D_10serde_core3ser10Serializer11collect_seqINtNtCsk
+  reloc +0x0426 kind=4  addend=-4  built=00000000 target=36e41200 -> 0x2e476e0 .text._RINvCskmeIRPljbD3_5recon5fieldINtNtCseznN829SG2G_9rmp_serde6encode8CompoundQNtBv_14FallibleWriterNtNtBx_6config13DefaultConfigEINtNtB2_2l15L1Ma
+  reloc +0x043b kind=2  addend=-4  built=00000000 target=410d74fd -> 0x45a000 .Lanon.92b77f82c2b54d6e8a30129e701b7b71.31 = 'pmpo'
+  reloc +0x0448 kind=4  addend=-4  built=00000000 target=d4e61200 -> 0x2e479a0 .text._RINvCskmeIRPljbD3_5recon5fieldINtNtCseznN829SG2G_9rmp_serde6encode8CompoundQNtBv_14FallibleWriterNtNtBx_6config13DefaultConfigEINtNtB2_2l15L1Ma
+  reloc +0x045d kind=2  addend=-4  built=00000000 target=6f0d74fd -> 0x45a050 .Lanon.92b77f82c2b54d6e8a30129e701b7b71.32 = 'pmep'
+  reloc +0x046a kind=4  addend=-4  built=00000000 target=b2e61200 -> 0x2e479a0 .text._RINvCskmeIRPljbD3_5recon5fieldINtNtCseznN829SG2G_9rmp_serde6encode8CompoundQNtBv_14FallibleWriterNtNtBx_6config13DefaultConfigEINtNtB2_2l15L1Ma
+  reloc +0x0488 kind=4  addend=-4  built=00000000 target=24f81200 -> 0x2e48b30 .text._RINvCskmeIRPljbD3_5recon5fieldINtNtCseznN829SG2G_9rmp_serde6encode8CompoundQNtBv_14FallibleWriterNtNtBx_6config13DefaultConfigEINtNtB2_2l15L1Ma
+  bytes=1243 raw_equal=1121 relocation_field=128 non_relocation_differences=[]
+RE-007-i3916-risk-oracle-writer-inline: 2/2 complete FDEs relocation-qualified (0 raw-equal), 2778 target bytes, 2538 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 17 data fields equal, 6 negative controls rejected
+
+Negative source trial (scratch build, not reproduced by the tests): the same main.rs with L1Map::serialize not marked inline and the map written by collect_map, as in research/work-items/RE-001-node115-oracle-writers/replies.rs. Function sizes of <Oracle as Serialize>::serialize and instruction-sequence similarity (difflib ratio over capstone text with displacements removed) against each target extent:
+$ bash owb.sh a   (replies.rs + its map.rs, rustc 1.95.0 -O -Ccodegen-units=16 -Clto=thin)
+1200 2d18e80:0.210 2d18590:0.679 5180a30:0.402 5180290:0.976
+894 2d18e80:0.600 2d18590:0.379 5180a30:0.951 5180290:0.389
+$ bash owb.sh e   (this crate: L1Map::serialize inline, collect_seq)
+1535 2d18e80:0.645 2d18590:0.980 5180a30:0.393 5180290:0.691
+1243 2d18e80:0.965 2d18590:0.648 5180a30:0.600 5180290:0.185
