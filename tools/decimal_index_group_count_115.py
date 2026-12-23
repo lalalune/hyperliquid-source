@@ -25,6 +25,25 @@ U64_MAX = (1 << 64) - 1
 # (2**64 - 1) // 10, the overflow threshold the parser compares against.
 OVERFLOW_THRESHOLD = 0x1999999999999999
 
+def _pinned(name, expected):
+    # U64_MAX is the qword mask the group begin/end
+    # addresses wrap at before the (end-begin)>>3
+    # element count, and OVERFLOW_THRESHOLD the
+    # (2**64-1)//10 parser threshold 0x61d0df0
+    # compares the decimal index against: rebound,
+    # an overflowing index parsed and truncated
+    # onto a real group, or the span was masked
+    # at another width and another count spelled.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('U64_MAX', (1 << 64) - 1)
+    _pinned('OVERFLOW_THRESHOLD', 0x1999999999999999)
+
+
+
 def _exact(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
@@ -53,6 +72,7 @@ def parse_decimal_u64(text):
     - Leading zeros are accepted; no sign, whitespace, or other prefix
       is accepted.
     """
+    _pinned_constants()
     # Exact buffer types only: a bytes subclass can substitute
     # different digits through __bytes__, and a memoryview over
     # wider elements reinterprets its storage as digit bytes;
@@ -95,6 +115,7 @@ def decimal_index_group_count(bound, groups, text):
     (the binary would then index before the group array) or if the
     index names no group (the binary would read past the array).
     """
+    _pinned_constants()
     ok, value, rest = parse_decimal_u64(text)
     if not ok:
         return False, None
