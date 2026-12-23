@@ -21,6 +21,7 @@ from async_value_transition_2f550_115 import (
     GUARD_MESSAGE_PANICKING, GUARD_PANICKING, HELPER, JUMP_TABLE,
     RELEASE, ROUTINE, SLOT_OFFSET, STATE_OFFSET, TABLE_TARGETS,
     TAG_OFFSET, VALUE_OFFSET, CleanupPanic, Env, transition)
+import async_value_transition_2f550_115 as tool
 
 CHECKS = []
 
@@ -315,6 +316,70 @@ def test_env_and_events_must_be_exact():
           and env.copy == 0.0 and len(events) == 2)
 
 
+
+def test_pinned_constants_refused_0045():
+    # HELPER/CLEANUP_SLOT/ARC_DTOR_FLAG_*/RELEASE=0 spelled
+    # that effect callee 0; GLOBAL_CELL/GUARD_*=0 spelled
+    # the guard call at cell/callee 0; an empty guard
+    # message unwound with no text.
+    def boom(env, arg, events):
+        raise RuntimeError("helper boom")
+
+    saved = {name: getattr(tool, name) for name in (
+        'HELPER', 'CLEANUP_SLOT', 'ARC_DTOR_FLAG_SET',
+        'ARC_DTOR_FLAG_CLEAR', 'RELEASE', 'GLOBAL_CELL',
+        'GUARD_COMPLETION', 'GUARD_PANICKING',
+        'GUARD_MESSAGE_COMPLETION', 'GUARD_MESSAGE_PANICKING')}
+    try:
+        for field, bad, call in (
+                ('HELPER', 0, lambda: run(
+                    Env(state=3, tag=0), helper_true)),
+                ('CLEANUP_SLOT', 0, lambda: run(
+                    Env(state=3, tag=0), boom)),
+                ('ARC_DTOR_FLAG_SET', 0, lambda: run(
+                    Env(state=3, tag=3, flag=1, arc_count=1),
+                    helper_false)),
+                ('ARC_DTOR_FLAG_CLEAR', 0, lambda: run(
+                    Env(state=3, tag=3, flag=0, arc_count=1),
+                    helper_false)),
+                ('RELEASE', 0, lambda: run(
+                    Env(state=3, tag=3, flag=0, arc_count=1),
+                    helper_false)),
+                ('GLOBAL_CELL', 0, lambda: run(
+                    Env(state=1), helper_true)),
+                ('GUARD_COMPLETION', 0, lambda: run(
+                    Env(state=1), helper_true)),
+                ('GUARD_MESSAGE_COMPLETION', '', lambda: run(
+                    Env(state=1), helper_true)),
+                ('GUARD_PANICKING', 0, lambda: run(
+                    Env(state=2), helper_true)),
+                ('GUARD_MESSAGE_PANICKING', '', lambda: run(
+                    Env(state=2), helper_true))):
+            setattr(tool, field, bad)
+            try:
+                try:
+                    call()
+                except ValueError as exc:
+                    check("tampered %s refused 0045" % field,
+                          "not the pinned value" in str(exc))
+                else:
+                    check("tampered %s refused 0045" % field, False)
+            finally:
+                setattr(tool, field, saved[field])
+    finally:
+        for name, value in saved.items():
+            setattr(tool, name, value)
+    outcome, events = run(Env(state=1), helper_true)
+    check("intact completion guard 0045",
+          outcome == ("unwind", GUARD_MESSAGE_COMPLETION)
+          and any("%#x" % GUARD_COMPLETION in e for e in events))
+    outcome, events = run(
+        Env(state=3, tag=3, flag=1, arc_count=1), helper_false)
+    check("intact destructor/release 0045",
+          outcome == ("returned", 0)
+          and any("%#x" % ARC_DTOR_FLAG_SET in e for e in events)
+          and any("%#x" % RELEASE in e for e in events))
+
 def main():
     check("routine address", ROUTINE == 0x5A2F550)
     check("jump table", JUMP_TABLE == 0x938F54)
@@ -499,6 +564,7 @@ def main():
 
     test_read_fields_must_be_exact_ints()
     test_env_and_events_must_be_exact()
+    test_pinned_constants_refused_0045()
 
     print("async_value_transition_2f550_115: %d checks pass"
           % len(CHECKS))
