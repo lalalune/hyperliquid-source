@@ -509,6 +509,10 @@ begin with the new one.
   action-wire reader with that body is `0x28e6930`, called from `0x2943460`. The RE-010 Bridge2 model names the field type
   `BridgeReserve` (`U | D { i, a }`); the binary does not name it. The band-2 copy `0x44d4250` was already bridge.
   [bridge_moves.py](bridge_moves.py) checks the callers (direct call/jmp rel32 only); output in `bridge-lead-moves.log`.
+- bridge-lead review (issue 3917, 2026-12-23): the three `expecting` bodies of `VoteEthDepositAction` (`0x292dd50`,
+  `0x4692c80`, `0x5942670`, 25 B each, label unchanged) move from bridge to action-wire. Each loads the text
+  `struct VoteEthDepositAction`, and `type-owners.tsv` gives that type to action-wire (payload part), as for every other
+  `VoteEthDepositAction` window. `bridge_moves.py` checks text and type owner (`TYPE_MOVES`).
 
 Three label-only `Chain` candidates were checked through their specialized `variant_seed` callees and relocated variant-name tables (issue #11362). Only `0x268fe60` is `Chain` and moves to constants. `0x23c1930` is `GovCategory` and stays in action-wire; `0x2690710` is `BoleOperation` and moves to exchange. The two mislabels are corrected. The shared 643-byte outer body is only a shape match and is not used as type evidence. See [RE-001-node115-chain-decoder-owners](../RE-001-node115-chain-decoder-owners/README.md).
 

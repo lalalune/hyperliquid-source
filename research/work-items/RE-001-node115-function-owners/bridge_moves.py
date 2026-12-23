@@ -5,8 +5,11 @@ Static analysis only; artifacts/node/115/hl-node is read as data. For each moved
 call/jmp rel32 to the window start in .text and the complete FDE that holds it. The move holds when every such FDE is
 a registered window of the new component, or a function whose own direct callers all lie in such windows
 (a serde SeqAccess::next_element wrapper, for example). It also prints the serde name arrays the window loads.
+TYPE_MOVES are expecting bodies: each must load the text of one type (lea of .rodata, length in edx), and
+type-owners.tsv must give that type to the new component.
 """
 import bisect
+import capstone
 import csv
 import gzip
 import io
@@ -20,6 +23,7 @@ from elftools.elf.elffile import ELFFile
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 MOVES = [0x29209a0]
+TYPE_MOVES = dict([(0x292dd50, "VoteEthDepositAction"), (0x4692c80, "VoteEthDepositAction"), (0x5942670, "VoteEthDepositAction")])
 CALL = re.compile(rb"[\xe8\xe9]", re.S)
 IDENT = re.compile(rb"[A-Za-z_][A-Za-z0-9_]*")
 
@@ -116,6 +120,28 @@ def main():
                 if names:
                     print("%#x: lea at %#x of %#x, identifier pairs from there: %s" % (start, start + i, va, names))
         print("%#x %s->%s: callers support the move: %s" % (start, row["old_component"], new, ok))
+        assert ok
+
+    with (HERE / "type-owners.tsv").open() as fh:
+        types = dict((r["type"], r) for r in csv.DictReader(fh, delimiter="\t"))
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    md.detail = True
+    for start, typ in sorted(TYPE_MOVES.items()):
+        row = moved[start]
+        new = row["new_component"]
+        w = windows[start]
+        assert w["component"] == new and w.get("dependency", "") == row["new_dependency"], hex(start)
+        target, length = None, None
+        for i in md.disasm(read(start, w["end"] - start), start):
+            if i.mnemonic == "lea" and "rip" in i.op_str:
+                target = i.address + i.size + i.disp
+            if i.mnemonic == "mov" and re.fullmatch(r"edx, (0x[0-9a-f]+|[0-9]+)", i.op_str):
+                length = int(i.op_str.split(", ")[1], 0)
+        text = read(target, length).decode() if target and length else None
+        owner = types[typ]["owner"]
+        ok = text is not None and text.split()[-1] == typ and owner == "component:" + new
+        print("%#x %s->%s: expecting text %r; type-owners %s %s (%s): %s" % (
+            start, row["old_component"], new, text, typ, owner, types[typ]["basis"], ok))
         assert ok
 
 
