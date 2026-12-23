@@ -450,6 +450,14 @@ def model(tag, flag, nows, ptrs, params=REAL):
         raise ValueError('ptrs must hold four exact ints')
     if type(nows) not in (list, tuple):
         raise ValueError('nows must be an exact sequence')
+    # A real now's nanoseconds lie in [0, 1e9): 1e9 itself is the
+    # untimed sentinel the epilogue compares against, so accepting
+    # it (or a negative/over-range value accepts() rejects) would
+    # fabricate a trace no real now can produce.  The bound is the
+    # native one, not params['sentinel'] (a mutant knob).
+    for pair in nows:
+        if not 0 <= _exact_now(pair)[1] < 1000000000:
+            raise ValueError('now nanoseconds outside [0, 1000000000)')
     if type(params['handlers']) not in (list, tuple):
         raise ValueError('handlers must be an exact sequence')
     if type(params['no_extra']) not in (list, tuple, set, frozenset) or \
