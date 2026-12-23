@@ -1,106 +1,113 @@
 {
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "dependency": "rust-alloc",
- "projection_sha256": "85c485f529722657763f5f261138399ed62588919f48c666e8b40b5056d7f085",
- "windows": 10696,
- "window_bytes": 6930175,
- "targets": 8417,
+ "projection_sha256": "9294957639d84cb79d54ccfd20b77fa129d257516b769cb7dc3932357631bedb",
+ "windows": 11068,
+ "window_bytes": 7333440,
+ "targets": 8899,
  "targets_by_kind": {
   "plt": 1,
-  "registered-start": 8071,
-  "unregistered-fde": 345
+  "registered-start": 8786,
+  "unregistered-fde": 112
  },
  "registered_targets_by_owner": {
-  "abci": 6,
-  "action-dispatch": 2,
+  "abci": 7,
+  "action-dispatch": 3,
   "action-wire": 34,
-  "assets": 6,
+  "assets": 8,
   "bridge": 33,
-  "consensus": 10,
+  "consensus": 17,
   "evm": 7,
-  "exchange": 6,
+  "exchange": 9,
   "fees": 1,
-  "foundation": 58,
+  "foundation": 68,
   "info-api": 8,
   "l1-shared": 3,
-  "node-runtime": 8,
-  "orderbook": 18,
-  "risk": 8,
-  "rust-alloc": 4266,
-  "rust-core": 3415,
+  "node-runtime": 12,
+  "orderbook": 19,
+  "risk": 9,
+  "rust-alloc": 4590,
+  "rust-core": 3759,
   "rust-std": 13,
-  "staking": 3,
+  "staking": 2,
   "storage": 11,
-  "transport": 1,
-  "vaults": 2,
-  "vendored-crates": 152
+  "transport": 2,
+  "vendored-crates": 171
  },
- "unregistered_fde_targets": 345,
- "unregistered_fde_bytes": 417898,
+ "unregistered_fde_targets": 112,
+ "unregistered_fde_bytes": 194573,
  "unregistered_by_owner": {
   "component:abci": {
    "functions": 1,
    "bytes": 521
   },
+  "component:action-dispatch": {
+   "functions": 1,
+   "bytes": 1574
+  },
   "component:assets": {
-   "functions": 3,
-   "bytes": 18402
+   "functions": 12,
+   "bytes": 33231
   },
   "component:bridge": {
-   "functions": 2,
-   "bytes": 1763
+   "functions": 3,
+   "bytes": 2449
   },
   "component:consensus": {
-   "functions": 2,
-   "bytes": 435
+   "functions": 3,
+   "bytes": 1958
   },
   "component:dex-registry": {
-   "functions": 3,
-   "bytes": 1365
+   "functions": 4,
+   "bytes": 10600
   },
   "component:evm": {
-   "functions": 1,
-   "bytes": 1317
+   "functions": 2,
+   "bytes": 1723
   },
   "component:exchange": {
-   "functions": 3,
-   "bytes": 8161
+   "functions": 1,
+   "bytes": 7431
   },
   "component:foundation": {
    "functions": 7,
-   "bytes": 7487
+   "bytes": 7947
   },
   "component:info-api": {
-   "functions": 2,
-   "bytes": 1808
+   "functions": 1,
+   "bytes": 488
   },
   "component:node-runtime": {
-   "functions": 4,
-   "bytes": 9997
+   "functions": 5,
+   "bytes": 11115
   },
   "component:orderbook": {
    "functions": 2,
-   "bytes": 1948
+   "bytes": 1942
   },
-  "crate:hashbrown": {
+  "component:risk": {
    "functions": 1,
-   "bytes": 441
+   "bytes": 743
+  },
+  "crate:rayon": {
+   "functions": 1,
+   "bytes": 1182
   },
   "sysroot:alloc": {
-   "functions": 187,
-   "bytes": 263549
+   "functions": 32,
+   "bytes": 61978
   },
   "sysroot:core": {
-   "functions": 61,
-   "bytes": 33990
+   "functions": 16,
+   "bytes": 12061
   },
   "sysroot:std": {
    "functions": 2,
    "bytes": 5166
   },
   "unknown": {
-   "functions": 64,
-   "bytes": 61548
+   "functions": 18,
+   "bytes": 32464
   }
  }
 }

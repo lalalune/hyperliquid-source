@@ -1,0 +1,141 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "1.95.0",
+ "flags": [
+  "--edition=2024",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Ccodegen-units=16"
+ ],
+ "records": [
+  {
+   "start": 81525680,
+   "end": 81526119,
+   "symbol": "_ZN1p10v_u64_bool17h03f98ec2aa629b89E",
+   "source_offset": 0,
+   "source_body_sha256": "6e8442ff7171a260cfc921767438dbf7440da12dabfa388a817162af44ea1ec9",
+   "target_body_sha256": "b1e1463c40faefa871b4ab070ea14c1715c3bc5773bc17d379dc5d13679afd09",
+   "relocations": [
+    {
+     "offset": 76,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9shrink_to17h1098072f8788324cE",
+     "destination": "0x5803310",
+     "callee_equal": false
+    },
+    {
+     "offset": 136,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h0af53ee663530441E",
+     "destination": "0x53e85c0",
+     "callee_equal": true
+    },
+    {
+     "offset": 333,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17h23b43d3eed718394E",
+     "destination": "0x5153880",
+     "callee_equal": true
+    },
+    {
+     "offset": 376,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4core5slice4sort6stable14driftsort_main17he50c8ad8ae3b23daE",
+     "destination": "0x64e8068",
+     "slot_value": "0x4f42ad0",
+     "callee_equal": true
+    },
+    {
+     "offset": 427,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "slot_value": "0x635de30"
+    },
+    {
+     "offset": 435,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50"
+    }
+   ]
+  },
+  {
+   "start": 47907264,
+   "end": 47907708,
+   "symbol": "_ZN1p9v_u64_f6417ha356091cde4f118bE",
+   "source_offset": 439,
+   "source_body_sha256": "0b3d4d44e8890f8911942fc5fc4455c599e2a154f65752327cb84fe5bca3991d",
+   "target_body_sha256": "a6fd5375bf79fa2d9248cb1dd5b7cf6c155f1466034dcbd655623ab4cbb649f0",
+   "relocations": [
+    {
+     "offset": 76,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9shrink_to17hcc273e3a09e6b965E",
+     "destination": "0x24d2f20",
+     "callee_equal": false
+    },
+    {
+     "offset": 136,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h16efd580f5c13f02E",
+     "destination": "0x26c9cd0",
+     "callee_equal": true
+    },
+    {
+     "offset": 338,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17h8bdde026e77209b7E",
+     "destination": "0x23abc60",
+     "callee_equal": true
+    },
+    {
+     "offset": 381,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4core5slice4sort6stable14driftsort_main17he987cf4576a6c387E",
+     "destination": "0x64e8660",
+     "slot_value": "0x4f413e0",
+     "callee_equal": true
+    },
+    {
+     "offset": 432,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "slot_value": "0x635de30"
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50"
+    }
+   ]
+  }
+ ]
+}

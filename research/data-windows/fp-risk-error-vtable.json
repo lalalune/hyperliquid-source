@@ -1,0 +1,34 @@
+{
+ "schema_version": 1,
+ "windows": [],
+ "data_windows": [
+  {
+   "id": "node115-risk-error-unwrap-debug-6479d10",
+   "target": "node115",
+   "component": "risk",
+   "label": "<Error as core::fmt::Debug> vtable of the shared 112-byte error, Result::unwrap in the spot pool helper 0x3d4e560 (0x6479d10)",
+   "section": ".data.rel.ro",
+   "address": 105356560,
+   "size": 32,
+   "target_body_sha256": "969d941f2f2e55342ee8811eea00a31c54a0e3c0df759d9c21eccdbfe736a2d6",
+   "source": {
+    "path": "research/work-items/RE-007-i3916-risk-error-vtable/vtable.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 32,
+    "body_sha256": "969d941f2f2e55342ee8811eea00a31c54a0e3c0df759d9c21eccdbfe736a2d6"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable (crate in research/work-items/RE-007-i3916-risk-error-vtable/crate)",
+   "boundary_basis": "Complete rebuilt vtable: drop_in_place::<Error>, size 112, align 16 and one Debug::fmt slot; both slot bodies equal #115 outside relocation fields",
+   "evidence": "research/work-items/RE-007-i3916-risk-error-vtable/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-007-i3916-risk-error-vtable/records.json",
+    "pointer": [
+     "vtables",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

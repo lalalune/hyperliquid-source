@@ -1,4 +1,4 @@
-"""RE-012 packet: node #115 profiled RwLock users 0x4fcac10, 0x4fc4e60, 0x4fc62e0, 0x4fc6ad0."""
+"""RE-012 packet: node #115 profiled RwLock users 0x4fcac10, 0x4fc4e60, 0x4fc62e0, 0x4fc6ad0, 0x4fc3dc0."""
 import hashlib
 import importlib.util
 import json
@@ -51,6 +51,11 @@ class NodeRuntimeProfiledLocksWave34(unittest.TestCase):
         self.assertEqual((r["target_bytes"], r["model_bytes"], r["equal_insns"], r["target_insns"]), (1985, 1985, 427, 428))
         self.assertEqual((r["relocation_fields"], r["bound_fields_agree"], r["masked_differing_bytes"]), (47, 47, 12))
         self.assertTrue(r["cfi_equal"] and r["lsda_equal"])
+        r = self.stored[4]
+        self.assertEqual((r["target_bytes"], r["model_bytes"], r["equal_insns"], r["target_insns"]), (2470, 2470, 494, 494))
+        self.assertEqual((r["relocation_fields"], r["bound_fields_agree"], r["masked_differing_bytes"]), (50, 50, 0))
+        self.assertTrue(r["cfi_equal"] and r["lsda_equal"] and r["augmentation_equal"])
+        self.assertEqual(r["insn_blocks"], [])
 
     def test_changed_model_rejected(self):
         for m, c, want in zip(self.models, COMPARE.CASES["cases"], self.stored):
@@ -59,7 +64,9 @@ class NodeRuntimeProfiledLocksWave34(unittest.TestCase):
 
     def test_registered_as_candidate(self):
         shard = json.loads((ROOT / "research/byte-windows/node-runtime-profiled-locks-wave34.json").read_text())
-        w, v, x, y = shard["windows"]
+        w, v, x, y, z = shard["windows"]
+        self.assertNotIn("unmatched", z["label"])
+        self.assertEqual((z["start"], z["end"], z["source"]["offset"]), (0x4fc3dc0, 0x4fc4766, 1283 + 2335 + 2017 + 1985))
         self.assertNotIn("unmatched", x["label"])
         self.assertIn("unmatched same-extent candidate", y["label"])
         self.assertEqual([(z["start"], z["source"]["offset"]) for z in (x, y)], [(0x4fc62e0, 1283 + 2335), (0x4fc6ad0, 1283 + 2335 + 2017)])

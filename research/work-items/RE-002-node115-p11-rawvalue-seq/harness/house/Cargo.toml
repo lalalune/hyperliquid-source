@@ -1,0 +1,9 @@
+[package]
+name = "p11-rawvalue-push"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+serde_json = { version = "=1.0.154", features = ["raw_value", "unbounded_depth"] }

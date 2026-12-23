@@ -1,0 +1,91 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ python3 -c "import rebuild as r; f=r.load_fde_map(); print([(hex(s), hex(f[s]), f[s]-s) for s in (0x55d6390, 0x55d6720)])"
+[('0x55d6390', '0x55d6713', 899), ('0x55d6720', '0x55d6aa3', 899)]
+
+$ python3 rebuild.py --write --self-test --source-negatives --write-delta $TMPDIR/tbt-delta.json 2>/dev/null   (live run 2026-12-23; compiler warnings dropped)
+neg_format_stmt negative node115-fp-exchange-token-bootstrap-55d6390: compiled lengths [890] vs target 899, qualified=0
+neg_format_stmt negative node115-fp-exchange-token-bootstrap-55d6720: compiled lengths [890] vs target 899, qualified=0
+neg_late_be negative node115-fp-exchange-token-bootstrap-55d6390: compiled lengths [899] vs target 899, qualified=0
+neg_late_be negative node115-fp-exchange-token-bootstrap-55d6720: compiled lengths [899] vs target 899, qualified=0
+neg_addr_first negative node115-fp-exchange-token-bootstrap-55d6390: compiled lengths [899] vs target 899, qualified=0
+neg_addr_first negative node115-fp-exchange-token-bootstrap-55d6720: compiled lengths [899] vs target 899, qualified=0
+PASS: 2/2 exchange token-bootstrap FDEs verified (1798 B first-party; raw_equal=1678/1798 B, reloc=144 B, negative_controls=6/6)
+
+$ python3 rebuild.py --verify-only --self-test
+PASS: 2/2 exchange token-bootstrap FDEs verified (1798 B first-party; raw_equal=1678/1798 B, reloc=144 B, negative_controls=6/6)
+
+$ (cd probe; for c in 1 2 3 4 5 6 7 8 16; do CARGO_PROFILE_RELEASE_CODEGEN_UNITS=$c CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --locked --offline -q; nm -S <bin> | grep add_token; nm <bin> | grep -c 3map25BTreeMap.*6insert; done)   (probe-only diagnostic: 0x383 = 899 B; 0x40f = BTreeMap::insert inlined)
+codegen-units=1 add_token sizes: 0000000000000383 BTreeMap-insert-symbols: 1
+codegen-units=2 add_token sizes: 000000000000040f BTreeMap-insert-symbols: 0
+codegen-units=3 add_token sizes: 000000000000040f BTreeMap-insert-symbols: 0
+codegen-units=4 add_token sizes: 000000000000040f BTreeMap-insert-symbols: 0
+codegen-units=5 add_token sizes: 0000000000000383 BTreeMap-insert-symbols: 1
+codegen-units=6 add_token sizes: 000000000000040f BTreeMap-insert-symbols: 0
+codegen-units=7 add_token sizes: 0000000000000383 BTreeMap-insert-symbols: 1
+codegen-units=8 add_token sizes: 000000000000040f BTreeMap-insert-symbols: 0
+codegen-units=16 add_token sizes: 000000000000040f BTreeMap-insert-symbols: 0
+
+$ objdump -d -M intel --start-address=0x55d6390 --stop-address=0x55d6713 ../../../artifacts/node/115/hl-node | grep -E "call|0xb8\]|0x290|0x170a|0x186a0|0x1a2|bswap|0x32$|0x35313631|0x14$"
+ 55d63bc:	48 8b 86 b8 00 00 00 	mov    rax,QWORD PTR [rsi+0xb8]
+ 55d63c3:	48 89 84 24 b8 00 00 	mov    QWORD PTR [rsp+0xb8],rax
+ 55d63cb:	48 8d 84 24 b8 00 00 	lea    rax,[rsp+0xb8]
+ 55d63fe:	ff 15 e4 92 f0 00    	call   QWORD PTR [rip+0xf092e4]        # 64df6e8 <__register_atfork@plt+0xedb58>
+ 55d6425:	41 b8 a0 86 01 00    	mov    r8d,0x186a0
+ 55d6434:	e8 07 12 ff ff       	call   55c7640 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x780df0>
+ 55d643e:	3d a2 01 00 00       	cmp    eax,0x1a2
+ 55d644e:	49 8d bf 90 02 00 00 	lea    rdi,[r15+0x290]
+ 55d6458:	e8 23 e6 bf ff       	call   51d4a80 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xb739b0>
+ 55d645d:	bf 14 00 00 00       	mov    edi,0x14
+ 55d6462:	ff 15 18 90 f0 00    	call   QWORD PTR [rip+0xf09018]        # 64df480 <__register_atfork@plt+0xed8f0>
+ 55d647e:	c7 40 10 31 36 31 35 	mov    DWORD PTR [rax+0x10],0x35313631
+ 55d6495:	bf 14 00 00 00       	mov    edi,0x14
+ 55d649a:	ff 15 e0 8f f0 00    	call   QWORD PTR [rip+0xf08fe0]        # 64df480 <__register_atfork@plt+0xed8f0>
+ 55d64af:	48 0f c8             	bswap  rax
+ 55d64da:	c6 84 24 c0 00 00 00 	mov    BYTE PTR [rsp+0xc0],0x32
+ 55d64ea:	48 c7 84 24 d8 00 00 	mov    QWORD PTR [rsp+0xd8],0x14
+ 55d64fe:	48 c7 84 24 e8 00 00 	mov    QWORD PTR [rsp+0xe8],0x14
+ 55d6538:	e8 93 38 ff ff       	call   55c9dd0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x77e660>
+ 55d653d:	66 81 7c 24 40 a2 01 	cmp    WORD PTR [rsp+0x40],0x1a2
+ 55d654a:	be 14 00 00 00       	mov    esi,0x14
+ 55d6554:	ff 15 46 8f f0 00    	call   QWORD PTR [rip+0xf08f46]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 55d655a:	41 0f b6 97 0a 17 00 	movzx  edx,BYTE PTR [r15+0x170a]
+ 55d656e:	41 b9 14 00 00 00    	mov    r9d,0x14
+ 55d657d:	e8 2e c8 fe ff       	call   55c2db0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x785680>
+ 55d6582:	66 81 7c 24 40 a2 01 	cmp    WORD PTR [rsp+0x40],0x1a2
+ 55d6593:	66 c7 03 a2 01       	mov    WORD PTR [rbx],0x1a2
+ 55d6644:	be 14 00 00 00       	mov    esi,0x14
+ 55d664e:	ff 15 4c 8e f0 00    	call   QWORD PTR [rip+0xf08e4c]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 55d669d:	be 14 00 00 00       	mov    esi,0x14
+ 55d66a7:	ff 15 f3 8d f0 00    	call   QWORD PTR [rip+0xf08df3]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 55d66c6:	be 14 00 00 00       	mov    esi,0x14
+ 55d66cb:	ff 15 c7 8d f0 00    	call   QWORD PTR [rip+0xf08dc7]        # 64df498 <__register_atfork@plt+0xed908>
+ 55d66d6:	be 14 00 00 00       	mov    esi,0x14
+ 55d66db:	ff 15 b7 8d f0 00    	call   QWORD PTR [rip+0xf08db7]        # 64df498 <__register_atfork@plt+0xed908>
+ 55d66e6:	be 14 00 00 00       	mov    esi,0x14
+ 55d66f0:	ff 15 aa 8d f0 00    	call   QWORD PTR [rip+0xf08daa]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 55d66fb:	be 14 00 00 00       	mov    esi,0x14
+ 55d6705:	ff 15 95 8d f0 00    	call   QWORD PTR [rip+0xf08d95]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 55d670e:	e8 3d a3 e1 00       	call   63f0a50 <_Unwind_Resume@plt>
+
+$ objdump -d -M intel --start-address=0x55d6720 --stop-address=0x55d6aa3 ../../../artifacts/node/115/hl-node | grep -E "call|0xb9a"
+ 55d678e:	ff 15 54 8f f0 00    	call   QWORD PTR [rip+0xf08f54]        # 64df6e8 <__register_atfork@plt+0xedb58>
+ 55d67c4:	e8 d7 10 ff ff       	call   55c78a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x780b90>
+ 55d67e8:	e8 93 e2 bf ff       	call   51d4a80 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xb739b0>
+ 55d67f2:	ff 15 88 8c f0 00    	call   QWORD PTR [rip+0xf08c88]        # 64df480 <__register_atfork@plt+0xed8f0>
+ 55d682a:	ff 15 50 8c f0 00    	call   QWORD PTR [rip+0xf08c50]        # 64df480 <__register_atfork@plt+0xed8f0>
+ 55d68c8:	e8 13 27 ff ff       	call   55c8fe0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x77f450>
+ 55d68e4:	ff 15 b6 8b f0 00    	call   QWORD PTR [rip+0xf08bb6]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 55d68ea:	41 0f b6 97 9a 0b 00 	movzx  edx,BYTE PTR [r15+0xb9a]
+ 55d690d:	e8 fe bb fe ff       	call   55c2510 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x785f20>
+ 55d69de:	ff 15 bc 8a f0 00    	call   QWORD PTR [rip+0xf08abc]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 55d6a37:	ff 15 63 8a f0 00    	call   QWORD PTR [rip+0xf08a63]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 55d6a5b:	ff 15 37 8a f0 00    	call   QWORD PTR [rip+0xf08a37]        # 64df498 <__register_atfork@plt+0xed908>
+ 55d6a6b:	ff 15 27 8a f0 00    	call   QWORD PTR [rip+0xf08a27]        # 64df498 <__register_atfork@plt+0xed908>
+ 55d6a80:	ff 15 1a 8a f0 00    	call   QWORD PTR [rip+0xf08a1a]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 55d6a95:	ff 15 05 8a f0 00    	call   QWORD PTR [rip+0xf08a05]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 55d6a9e:	e8 ad 9f e1 00       	call   63f0a50 <_Unwind_Resume@plt>
