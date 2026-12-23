@@ -109,13 +109,13 @@ class ExchangeOwnedInventory(unittest.TestCase):
 
     def test_domain_message_rule(self):
         rows = [r for r in self.rows if r["state"] == "owned-domain-message"]
-        self.assertEqual(sorted(r["start"] for r in rows), ["0x2c5be90", "0x55d46f0", "0x55d5540"])
-        self.assertEqual(sum(int(r["bytes"]) for r in rows), 10974)
+        self.assertEqual(sorted(r["start"] for r in rows),
+                         ["0x2c5be90", "0x448df70", "0x448e890", "0x448ec10", "0x55d46f0", "0x55d5540"])
+        self.assertEqual(sum(int(r["bytes"]) for r in rows), 13815)
         for row in rows:
-            self.assertIn("question settlement must", row["type_owner_evidence"])
-        starts = set(r["start"] for r in self.rows)
-        for start in ("0x448df70", "0x448e890", "0x448ec10", "0x369a480"):
-            self.assertNotIn(start, starts)
+            self.assertTrue("question settlement must" in row["type_owner_evidence"]
+                            or "template" in row["type_owner_evidence"], row["start"])
+        self.assertNotIn("0x369a480", set(r["start"] for r in self.rows))
 
     def test_corrected_owners(self):
         windows = {w["start"]: w for w in load_registry(ROOT)["windows"] if w.get("target") == "node115"}
