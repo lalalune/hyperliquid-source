@@ -233,6 +233,9 @@ def va_to_offset(secs, va, length=1):
             if type(value) is not int or not 0 <= value < 1 << bits:
                 raise ValueError(
                     'va_to_offset requires exact %s section field' % field)
+        if sec["address"] + sec["size"] > 1 << 64:
+            raise ValueError(
+                "va_to_offset requires exact non-wrapping section extent")
         if sec["type"] == 8 or sec["size"] == 0:
             continue
         if sec["address"] <= va and va + length <= sec["address"] + sec["size"]:
