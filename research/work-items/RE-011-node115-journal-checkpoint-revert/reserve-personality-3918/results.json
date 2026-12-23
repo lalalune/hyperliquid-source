@@ -1,0 +1,87 @@
+{
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "builds": 2,
+  "results": {
+    "target": {
+      "fdes": [
+        [
+          "0x13c8e3c",
+          "3cb83800"
+        ],
+        [
+          "0x13c8e8c",
+          "8cb83800"
+        ],
+        [
+          "0x13c8ee0",
+          "e0b83800"
+        ]
+      ],
+      "chain": [
+        "0x103d604",
+        "0x64efa28",
+        "0x5cad7b0"
+      ],
+      "cie": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+      "cell": "0000000000000000",
+      "rela": "28fa4e06000000000800000000000000b0d7ca0500000000",
+      "rejected": [
+        "FAIL: CIE convergence",
+        "FAIL: CIE convergence",
+        "FAIL: CIE convergence",
+        "FAIL: relative writer",
+        "FAIL: relative writer",
+        [
+          "0x103d604",
+          "0x64efa28",
+          "0x5cad7b1"
+        ]
+      ]
+    },
+    "linked": {
+      "fdes": [
+        [
+          "0x244a4",
+          "74040000"
+        ],
+        [
+          "0x244f4",
+          "c4040000"
+        ],
+        [
+          "0x24548",
+          "18050000"
+        ]
+      ],
+      "chain": [
+        "0x24034",
+        "0xbc868",
+        "0x65990"
+      ],
+      "cie": "1c00000000000000017a504c5200017810079b218809001b1b0c070890010000",
+      "cell": "0000000000000000",
+      "rela": "68c80b000000000008000000000000009059060000000000",
+      "rejected": [
+        "FAIL: CIE convergence",
+        "FAIL: CIE convergence",
+        "FAIL: CIE convergence",
+        "FAIL: relative writer",
+        "FAIL: relative writer",
+        [
+          "0x24034",
+          "0xbc868",
+          "0x65991"
+        ]
+      ]
+    },
+    "differences": [
+      19,
+      20,
+      21,
+      22
+    ],
+    "raw_equal": 28,
+    "bound_equal": 32,
+    "target_body_sha256": "fc2600274388c9ee5a7c1aec72fae9aebbb6dffb18ee91059e8b3679ec92d677"
+  }
+}
