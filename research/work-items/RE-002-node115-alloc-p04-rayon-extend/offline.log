@@ -1,0 +1,25 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit 0
+
+$ python3 -B research/work-items/RE-002-node115-alloc-p04-rayon-extend/rebuild.py --build DIR/probe
+{"functions": 3, "windows": 3, "bytes": 36, "relocation_fields": 3, "par_extend": {"windows": 3, "bytes": 36}}
+exit 0
+
+$ python3 -B research/work-items/RE-002-node115-alloc-p04-rayon-extend/rebuild.py
+{"functions": 3, "windows": 3, "bytes": 36, "relocation_fields": 3, "par_extend": {"windows": 3, "bytes": 36}}
+exit 0
+
+$ python3 -B -m unittest tests.test_node115_alloc_p04_rayon_extend
+----------------------------------------------------------------------
+Ran 6 tests in 9.662s
+OK
+exit 0
+
+== codegen-unit sweep: lengths of the three collect_with_consumer bodies (node 432, 418, 452 bytes at 0x4301b30, 0x4301ce0, 0x4301e90)
+codegen-units 1 all inlined
+codegen-units 4 E40=432 E112=418 H112=437
+codegen-units 8 all inlined
+codegen-units 10 E40=432 E112=418 H112=452
+codegen-units 16 E40=398 E112=384 H112=418
+codegen-units 20 E40=432 E112=418 H112=452

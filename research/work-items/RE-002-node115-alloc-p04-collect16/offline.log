@@ -1,0 +1,22 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit 0
+
+$ python3 -B research/work-items/RE-002-node115-alloc-p04-collect16/rebuild.py --build DIR/probe
+{"functions": 5, "windows": 5, "bytes": 1841, "relocation_fields": 32, "complete": {"windows": 1, "bytes": 289}, "from_iter": {"windows": 3, "bytes": 933}, "other": {"windows": 1, "bytes": 619}}
+exit 0
+
+$ python3 -B research/work-items/RE-002-node115-alloc-p04-collect16/rebuild.py
+{"functions": 5, "windows": 5, "bytes": 1841, "relocation_fields": 32, "complete": {"windows": 1, "bytes": 289}, "from_iter": {"windows": 3, "bytes": 933}, "other": {"windows": 1, "bytes": 619}}
+exit 0
+
+$ python3 -B -m unittest tests.test_node115_alloc_p04_collect16
+----------------------------------------------------------------------
+Ran 6 tests in 25.810s
+OK
+exit 0
+
+== codegen-unit sweep: lengths of the six collection bodies (node: LinkedList drop 214 at 0x4592030, range from_iter 252 at 0x3d73330, IntoIter from_iter 264 at 0x3d72990, SplitN from_iter 345 at 0x3d715e0, Filter from_iter 444 at 0x3d71420, Chain from_iter 417 at 0x3d6f370)
+codegen-units 1 LinkedList drop=192 range from_iter=inlined IntoIter from_iter=inlined SplitN from_iter=inlined Filter from_iter=inlined Chain from_iter=inlined
+codegen-units 10 LinkedList drop=185/219 range from_iter=252 IntoIter from_iter=264 SplitN from_iter=345 Filter from_iter=444 Chain from_iter=417
+codegen-units 16 LinkedList drop=180/214 range from_iter=252 IntoIter from_iter=264 SplitN from_iter=345 Filter from_iter=444 Chain from_iter=417
