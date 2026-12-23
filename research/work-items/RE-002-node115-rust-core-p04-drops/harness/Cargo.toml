@@ -16,6 +16,11 @@ name = "ring48"
 path = "src/bin/ring48.rs"
 edition = "2024"
 
+[[bin]]
+name = "kv"
+path = "src/bin/kv.rs"
+edition = "2024"
+
 [profile.release]
 opt-level = 3
 overflow-checks = true
