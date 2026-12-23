@@ -40,6 +40,9 @@ would fault on a dangling pointer; a missing field raises
 KeyError, mirroring that fault.
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 MASK64 = (1 << 64) - 1
 MASK32 = (1 << 32) - 1
 DEFAULT_SLOT = "default-0x5f04d50"
@@ -60,6 +63,15 @@ def _is_null_qword(value):
     wrapping to it) is the same null the binary tests, not only
     ``None``; opaque non-integer tokens stay live.
     """
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque token: False, 0.0 and Decimal(0)
+    # hash/compare as the null qword yet read as live, so the
+    # lazy-init callback ran on a null [inner] slot. Refuse them
+    # like the sibling lazy-init models.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
