@@ -1,0 +1,12 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-008-p15-exchange-counters-seed/check.py --out $TMPDIR/ecs
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ 176 B   4 relocations _RINvXsQ_NtNtCs6NOPQq75aev_10serde_core2de5valueINtB6_15SeqDeserializerINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters6copied6CopiedINtNtNtB1f_5slice4iter4IterhEENtNtCs76BJMXX3996_9rmp_serde6decode5ErrorENtB8_9SeqAccess17next_element_seedINtNtB1f_6marker11PhantomDataNtNtCs7SyQzl6X3oE_12fam_a_decode4exch16ExchangeCountersEEB4f_
+       census ['0x3b6c150']
+       0x3b6c150 serde_core 1.0.229 <SeqDeserializer<Copied<slice::Iter<u8>>, rmp_serde::decode::Error> as SeqAccess>::next_element_seed::<PhantomData<ExchangeCounters>> (0x100-byte value), element 10 (ctr) of the Locus byte-string sequence reader 0x2fc21d0 (its only caller); calls ExchangeCounters::deserialize::<U8Deserializer> 0x3c31040: 160 of 160 bytes outside relocation fields equal, 161 raw-equal of 176
+bodies.bin 60aeede33fa859180f1210da52094d104e19658bff21f8110e7ac7d511151be7
+records.json 2d778a7d9f825edf791da7b1aac31a1112e273fea1dc5c225916ea7583ec8c06
+exit 0
+$ overlaps.py
+(no output)
