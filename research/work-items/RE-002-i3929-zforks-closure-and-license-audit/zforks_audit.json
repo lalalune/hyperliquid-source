@@ -7,7 +7,7 @@
   },
   "registry_basis": {
     "loader": "tools/byte_progress.load_registry (index inline windows + listed shards)",
-    "windows_loaded": 131314,
+    "windows_loaded": 131429,
     "match_rule": "every byte of the Location-referencing FDE [fde_start, fde_end) is covered by node115 registry windows"
   },
   "provenance_zforks": [
@@ -24,14 +24,9 @@
     "total_zforks": 8,
     "permissive_upstream_licenses": 8,
     "non_permissive_upstream_licenses": 0,
-    "reconstructed_forks_count": 4,
-    "open_forks_count": 4,
-    "open_forks": [
-      "hyper-fork",
-      "hyper-tls-fork",
-      "reth-rpc-eth-types",
-      "revm-precompile"
-    ],
+    "reconstructed_forks_count": 8,
+    "open_forks_count": 0,
+    "open_forks": [],
     "location_fdes_total": 382,
     "location_fdes_matched": 368,
     "location_fdes_raw_equal": 107,
@@ -82,9 +77,14 @@
       "upstream_version_basis": "0.14.16",
       "upstream_spdx": "MIT",
       "permissive_license": true,
-      "source_reconstructed": false,
-      "local_crate": null,
-      "rr02_state": "bounded_open",
+      "source_reconstructed": true,
+      "local_crate": {
+        "path": "src/hyper-fork",
+        "license": "MIT",
+        "has_cargo_lock": true,
+        "external_lock_sources": []
+      },
+      "rr02_state": "reconstructed_fdes_open",
       "distinct_source_files": [
         "src/body/body.rs",
         "src/body/length.rs",
@@ -285,9 +285,14 @@
       "upstream_version_basis": "0.5.0",
       "upstream_spdx": "MIT OR Apache-2.0",
       "permissive_license": true,
-      "source_reconstructed": false,
-      "local_crate": null,
-      "rr02_state": "bounded_open",
+      "source_reconstructed": true,
+      "local_crate": {
+        "path": "src/hyper-tls-fork",
+        "license": "MIT OR Apache-2.0",
+        "has_cargo_lock": true,
+        "external_lock_sources": []
+      },
+      "rr02_state": "reconstructed_and_verified",
       "distinct_source_files": [
         "src/client.rs"
       ],
@@ -373,9 +378,14 @@
       "upstream_version_basis": "reth v2.3.0 / v2.4.1",
       "upstream_spdx": "MIT OR Apache-2.0",
       "permissive_license": true,
-      "source_reconstructed": false,
-      "local_crate": null,
-      "rr02_state": "bounded_open",
+      "source_reconstructed": true,
+      "local_crate": {
+        "path": "src/reth-rpc-eth-types",
+        "license": "MIT OR Apache-2.0",
+        "has_cargo_lock": true,
+        "external_lock_sources": []
+      },
+      "rr02_state": "reconstructed_fdes_open",
       "distinct_source_files": [
         "src/fee_history.rs",
         "src/utils.rs"
@@ -442,9 +452,14 @@
       "upstream_version_basis": "36.0.0 / 36.0.1 (revm 40.0.3 era)",
       "upstream_spdx": "MIT",
       "permissive_license": true,
-      "source_reconstructed": false,
-      "local_crate": null,
-      "rr02_state": "bounded_open",
+      "source_reconstructed": true,
+      "local_crate": {
+        "path": "src/revm-precompile",
+        "license": "MIT",
+        "has_cargo_lock": true,
+        "external_lock_sources": []
+      },
+      "rr02_state": "reconstructed_and_verified",
       "distinct_source_files": [
         "src/bls12_381/blst.rs",
         "src/bls12_381/g1_msm.rs",

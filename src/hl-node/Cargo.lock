@@ -342,6 +342,8 @@ dependencies = [
  "evm-rpc",
  "exchange",
  "global-constants",
+ "hyper-fork",
+ "hyper-tls-fork",
  "impl-serde",
  "info-api",
  "l1-shared",
@@ -456,7 +458,9 @@ dependencies = [
  "probe",
  "reth-chainspec",
  "reth-ethereum-forks",
+ "reth-rpc-eth-types",
  "reth-rpc-server-types",
+ "revm-precompile",
  "secp256k1",
  "serde",
  "serde_json",
@@ -464,6 +468,17 @@ dependencies = [
  "tokio",
  "tokio-native-tls",
  "vaults",
+]
+
+[[package]]
+name = "hyper-fork"
+version = "0.1.0"
+
+[[package]]
+name = "hyper-tls-fork"
+version = "0.1.0"
+dependencies = [
+ "hyper-fork",
 ]
 
 [[package]]
@@ -2504,7 +2519,18 @@ name = "reth-ethereum-forks"
 version = "0.1.0"
 
 [[package]]
+name = "reth-rpc-eth-types"
+version = "0.1.0"
+dependencies = [
+ "node115-fee-history-reward",
+]
+
+[[package]]
 name = "reth-rpc-server-types"
+version = "0.1.0"
+
+[[package]]
+name = "revm-precompile"
 version = "0.1.0"
 
 [[package]]
