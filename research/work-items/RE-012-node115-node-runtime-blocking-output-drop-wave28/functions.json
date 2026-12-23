@@ -1,0 +1,17 @@
+[
+ {
+  "role": "argument-promoted drop glue of the blocking task output Poll<Result<Vec<[u8; 20]>, anyhow::Error>>: Err calls the anyhow vtable drop, Pending does nothing, Ok frees cap*20 bytes",
+  "rust_type": "core::ptr::drop_in_place::<Poll<Result<Vec<[u8; 20]>, anyhow::Error>>> (tokio 1.44.2 spawn_blocking output; anyhow 1.0.86), with its (capacity-or-niche, pointer) words passed by value",
+  "codegen_units": 1,
+  "symbol": "drop_in_place.*Poll.*Vec.*u8.*20.*anyhow",
+  "bytes": 59,
+  "addresses": [
+   {
+    "start": "0x5a44190",
+    "component": "consensus",
+    "dependency": "rust-core",
+    "owner_evidence": "only caller: cleanup pad 0x5a96612 in tokio 1.44.2 Harness::poll 0x5a96140 (task vtable 0x64ba480), whose blocking closure calls base read_from_file 0x50dc740 with a 20-byte element layout and frees a captured String; the vtable is referenced only from 0x5a79730, which uses the override_consensus_rpc_c_signers.json literal (0x43bf3f) and the consensus RPC literals rpc_clone_main_validators / rpc_client_get_peers"
+   }
+  ]
+ }
+]
