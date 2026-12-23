@@ -148,6 +148,18 @@ class Image:
         return path, line, column
 
 
+
+def _pinned(name, expected):
+    # OWNERS are the two twin owner/key/lookup/insert
+    # bodies and SHA256 the node #115 digest: dropped,
+    # analyse reported no twins beside the insert claim;
+    # ORDER_SIZE/ELEMENT_SIZE are the order/ring element
+    # widths: zeroed, the modelled bytes vanished.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 def load_image(path=BINARY, expected=SHA256):
     blob = pathlib.Path(path).read_bytes()
     digest = hashlib.sha256(blob).hexdigest()
@@ -888,12 +900,14 @@ def lcg(variant):
 
 
 def order_bytes(seed):
+    _pinned('ORDER_SIZE', 0x110)
     if type(seed) is not int:
         raise ValueError('order bytes require an exact int seed')
     return bytes((seed * 31 + at * 7 + 5) & 0xFF for at in range(ORDER_SIZE))
 
 
 def ring_slot(slot):
+    _pinned('ELEMENT_SIZE', 0x20)
     if type(slot) is not int:
         raise ValueError('ring slot requires an exact int slot')
     return bytes((slot * 29 + at * 7 + 3) & 0xFF for at in range(ELEMENT_SIZE))
@@ -1260,6 +1274,9 @@ def check(harness, case, variant=""):
 
 
 def analyse(image, per_twin, rows_every):
+    _pinned('OWNERS', ({'owner': 0x5911890, 'key': 0x4dc42f0, 'lookup': 0x4da5f90, 'insert': 0x58df360},
+                       {'owner': 0x5911b30, 'key': 0x4dc52b0, 'lookup': 0x4da7010, 'insert': 0x58df790}))
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
     harness = Harness(image)
     counts, outcomes, mismatches, rows = {}, {}, [], []
     for twin in range(len(OWNERS)):
