@@ -1,0 +1,60 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit 0
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+$ python3 research/work-items/RE-008-i3928-l1map-dedup-by-115/verify.py
+dedup_by_k16_btreeset: 0x3d98e30..0x3d98ff5 453 bytes, 437 raw equal, 437/437 outside 4 relocations
+dedup_by_addr_pair: 0x3d9b280..0x3d9b3e5 357 bytes, 357 raw equal, 357/357 outside 0 relocations
+dedup_by_addr_set: 0x3d99ff0..0x3d9a112 290 bytes, 290 raw equal, 290/290 outside 0 relocations
+dedup_by_addr_vec72: 0x3d992b0..0x3d995b6 774 bytes, 766 raw equal, 766/766 outside 2 relocations
+controls rejected: 1850 byte changes, 6 destinations, 4 source edits
+exit 0
+$ python3 research/work-items/RE-008-i3928-l1map-dedup-by-115/verify.py --static
+dedup_by_k16_btreeset: 0x3d98e30..0x3d98ff5 453 bytes, 437 raw equal, 437/437 outside 4 relocations
+dedup_by_addr_pair: 0x3d9b280..0x3d9b3e5 357 bytes, 357 raw equal, 357/357 outside 0 relocations
+dedup_by_addr_set: 0x3d99ff0..0x3d9a112 290 bytes, 290 raw equal, 290/290 outside 0 relocations
+dedup_by_addr_vec72: 0x3d992b0..0x3d995b6 774 bytes, 766 raw equal, 766/766 outside 2 relocations
+controls rejected: 1850 byte changes, 6 destinations
+exit 0
+$ python3 research/work-items/RE-008-i3928-l1map-dedup-by-115/callers.py
+0x3d98e30 direct callers ['0x3c6d69e']
+    0x3c6d69e in 0x3c6d620 389 B: lead component:risk callers-first-party | all 1 callers
+0x3d9b280 direct callers ['0x3c6d500']
+    0x3c6d500 in 0x3c6d480 412 B: lead component:exchange callers-first-party | all 1 callers
+0x3d99ff0 direct callers ['0x3c6d827']
+    0x3c6d827 in 0x3c6d7b0 394 B: lead component:risk callers-first-party | all 1 callers
+0x3d992b0 direct callers ['0x3c6d9b5']
+    0x3c6d9b5 in 0x3c6d940 379 B: lead component:assets callers-first-party | all 1 callers
+exit 0
+$ python3 research/work-items/RE-008-i3928-l1map-dedup-by-115/negatives.py
+variant: unchanged probe.rs
+    dedup_by_k16_btreeset 0x3d98e30 size 453 target 453 equal
+    dedup_by_addr_pair 0x3d9b280 size 357 target 357 equal
+    dedup_by_addr_set 0x3d99ff0 size 290 target 290 equal
+    dedup_by_addr_vec72 0x3d992b0 size 774 target 774 equal
+variant: key K2(u64, Kind) with a 3-variant enum Kind
+    dedup_by_k16_btreeset 0x3d98e30 size 453 target 453 equal
+    dedup_by_addr_pair 0x3d9b280 size 357 target 357 equal
+    dedup_by_addr_set 0x3d99ff0 size 290 target 290 equal
+    dedup_by_addr_vec72 0x3d992b0 size 774 target 774 equal
+variant: row (u64, DropN<4>), the stand-in of the extend packet
+    dedup_by_k16_btreeset 0x3d98e30 size 396 target 453 DIFFERENT
+    dedup_by_addr_pair 0x3d9b280 size 357 target 357 equal
+    dedup_by_addr_set 0x3d99ff0 size 290 target 290 equal
+    dedup_by_addr_vec72 0x3d992b0 size 774 target 774 equal
+variant: row (u64, (Vec<[u64; 9]>, [u64; 9])), the trigger_d stand-in of the extend packet
+    dedup_by_k16_btreeset 0x3d98e30 size 453 target 453 equal
+    dedup_by_addr_pair 0x3d9b280 size 357 target 357 equal
+    dedup_by_addr_set 0x3d99ff0 size 290 target 290 equal
+    dedup_by_addr_vec72 0x3d992b0 size 748 target 774 DIFFERENT
+caller L1Map::from_iter 0x3c6d620 with unchanged probe.rs | size 389 target 389 equal
+caller L1Map::from_iter 0x3c6d620 with key K2(u64, Kind) with a 3-variant enum Kind | size 389 target 389 equal
+caller L1Map::from_iter 0x3c6d620 with row (u64, DropN<4>), the stand-in of the extend packet | size 389 target 389 equal
+caller L1Map::from_iter 0x3c6d620 with row (u64, (Vec<[u64; 9]>, [u64; 9])), the trigger_d stand-in of the extend packet | size 389 target 389 equal
+caller L1Map::from_iter 0x3c6d940 with unchanged probe.rs | size 379 target 379 equal
+caller L1Map::from_iter 0x3c6d940 with key K2(u64, Kind) with a 3-variant enum Kind | size 379 target 379 equal
+caller L1Map::from_iter 0x3c6d940 with row (u64, DropN<4>), the stand-in of the extend packet | size 379 target 379 equal
+caller L1Map::from_iter 0x3c6d940 with row (u64, (Vec<[u64; 9]>, [u64; 9])), the trigger_d stand-in of the extend packet | size 379 target 379 equal
+exit 0

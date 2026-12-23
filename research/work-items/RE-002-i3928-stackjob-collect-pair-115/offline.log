@@ -1,0 +1,24 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-002-i3928-stackjob-collect-pair-115/build.sh BUILD1 && bash research/work-items/RE-002-i3928-stackjob-collect-pair-115/build.sh BUILD2   (cargo: 4 + 4 release builds, codegen units 16 1 2 3)
+      8     Finished `release` profile [optimized] target(s)
+$ python3 research/work-items/RE-002-i3928-stackjob-collect-pair-115/census.py --write BUILD1 BUILD2
+2 identical builds; excluded {'probe or sysroot symbol': 8}
+verified {"fdes": 2, "bytes": 754, "raw_equal_bytes": 658, "shapes": 2}
+0x3d05af0 377 329 16 _ZN4core3ptr472drop_in_place$LT$rayon_core..job..StackJob$LT$rayon_core..latch..SpinLatch$C$rayon_core..registry..Registry..in_worker_cross$LT$rayon_c
+0x3f36520 377 329 16 _ZN4core3ptr535drop_in_place$LT$rayon_core..job..StackJob$LT$rayon_core..latch..LatchRef$LT$rayon_core..latch..LockLatch$GT$$C$rayon_core..registry..R
+$ python3 research/work-items/RE-002-i3928-stackjob-collect-pair-115/census.py
+verified {"fdes": 2, "bytes": 754, "raw_equal_bytes": 658, "shapes": 2}
+0x3d05af0 377 329 16 _ZN4core3ptr472drop_in_place$LT$rayon_core..job..StackJob$LT$rayon_core..latch..SpinLatch$C$rayon_core..registry..Registry..in_worker_cross$LT$rayon_c
+0x3f36520 377 329 16 _ZN4core3ptr535drop_in_place$LT$rayon_core..job..StackJob$LT$rayon_core..latch..LatchRef$LT$rayon_core..latch..LockLatch$GT$$C$rayon_core..registry..R
+$ python3 research/work-items/RE-002-i3928-stackjob-collect-pair-115/callers.py 3d05af0 3f36520
+0x3d05af0 ['0x3b90151']
+0x3f36520 ['0x3f13a9a']
+$ python3 research/work-items/RE-002-i3928-stackjob-collect-pair-115/lab.py 3b90151 3f13a9a 3d05af0 3f36520
+0x3b90151 ('foundation', 'rayon-core (1.12.1) _ZN10rayon_core8registry8Registry15in_worker_cross17hb3bc1887496cf743E', 'dep-vendored-crates-01.json') 
+0x3f13a9a ('foundation', 'std rustc 1.95.0 _ZN3std6thread5local17LocalKey$LT$T$GT$4with17h00b38ef925dd4708E', 'deps-wave-3929.json') 
+0x3d05af0 ('foundation', 'rayon_core 1.12.1 core::ptr::drop_in_place<rayon_core::job::StackJob<L, F, R>> (L, F and R', 'deps-stackjob-collect-pair.json') ['lead', 'crate:rayon_core', 'callers-dependen
+0x3f36520 ('foundation', 'rayon_core 1.12.1 core::ptr::drop_in_place<rayon_core::job::StackJob<L, F, R>> (L, F and R', 'deps-stackjob-collect-pair.json') ['lead', 'sysroot:std', 'callers-dependency']
+$ overlaps.py (overlapping node115 windows; empty = none)
+$ python3 tools/run_tests.py --only tests/test_stackjob_collect_pair_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.
