@@ -8,9 +8,11 @@ and the breakage only surfaced in the full suite on main. The same held
 for a test that loads the changed module through another tool or helper
 (test_foundation_millis loads elf_index through foundation_millis, and
 test_decimal96 loads elf_index and fde_extents through decimal96), and
-for a change to the workflow or the Makefile itself, and for a data file
+for a change to the workflow or the Makefile itself, for a data file
 a tool loads (config/rea.json, the catalogue inputs, the artifacts
-manifest), which matched no rule at all.
+manifest), and for a change under src/<crate>/, whose source tests
+read by path (ROOT / "src" / "info-api" / ...), which matched no
+rule at all either.
 """
 import unittest
 from pathlib import Path
@@ -66,6 +68,27 @@ class VerifyWorkflowSelection(unittest.TestCase):
                 f"git diff --name-only HEAD^1 HEAD -- {data}", workflow
             )
             self.assertIn(tool, workflow)
+
+    def test_src_crate_changes_select_tests_naming_the_crate(self):
+        workflow = (ROOT / ".github/workflows/verify.yml").read_text()
+        # Each changed crate under src/ selects the tests that name it
+        # under src/ (a "src/<crate>/..." path or ROOT / "src" /
+        # "<crate>"), and helpers naming it seed the importer queue.
+        self.assertIn(
+            "for crate in $(git diff --name-only --no-renames "
+            "HEAD^1 HEAD -- 'src/*/*' | cut -d/ -f2 | sort -u); do",
+            workflow,
+        )
+        self.assertIn(
+            'grep -lE "src/$crate/|[\\"\']src[\\"\'] */ *[\\"\']$crate[\\"\']" '
+            "tests/test*.py >> changed.txt",
+            workflow,
+        )
+        self.assertIn(
+            'helpers=$(grep -lE "src/$crate/|[\\"\']src[\\"\'] */ '
+            '*[\\"\']$crate[\\"\']" tests/*.py',
+            workflow,
+        )
 
     def test_helpers_exist_to_be_selected(self):
         helpers = [
