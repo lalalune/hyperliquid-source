@@ -1,10 +1,10 @@
 # RE-002: drop glue and an iterator closure on the rust-core-p04 list, rebuilt from layout-equivalent Rust types
 
-- Component: `foundation` (allocation only), dependency `rust-core` (issue #11390); 0x2ac4d80 is registered under
-  `node-runtime` without a dependency tag (owner table: node-runtime lead, its only caller is first-party)
+- Component: `foundation` (allocation only), dependency `rust-core` (issue #11390); 0x2ac4d80, 0x2ac4e20 and 0x2ca8240
+  are registered under `node-runtime` without a dependency tag (owner table: node-runtime leads, first-party callers)
 - Target: Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
-- Claim status: 4 complete compiler functions equal outside their relocation fields. In 0x29dff80 every relocation
-  resolves to an equal body or datum; in 0x2c9d810 and 0x29e5e80 one callee is not reproduced, in 0x2ac4d80 three.
+- Claim status: 6 complete compiler functions equal outside their relocation fields. In 0x29dff80 every relocation
+  resolves to an equal body or datum; in 0x2c9d810 and 0x29e5e80 one callee is not reproduced, in 0x2ac4d80 and in each of 0x2ac4e20 / 0x2ca8240 three.
   Not linked. Addresses are ELF VAs. The captured binary is read, never executed.
 
 ## Result
@@ -15,7 +15,9 @@
 | 0x29e5e80 | 88 | 78 | the tail call to 0x29ec3c0 (drop of the error) is not reproduced |
 | 0x29dff80 | 134 | 126 | every reference equal (a core enumerate add-overflow location, `panic_const_add_overflow`) |
 | 0x2ac4d80 | 145 | 123 | the calls to 0x2ac6e40, 0x2ac0500 (twice) and 0x2a991a0 (drops of stand-in futures and values) are not reproduced |
-| **4** | **444** | **398** | |
+| 0x2ac4e20 | 455 | 387 | the awaitee glue 0x2aab8c0, the RouterInner glue 0x2ab04c0 and Arc<store>::drop_slow 0x1697b60 (GOT 0x64e20f0) are not reproduced; db_router::Table glue 0x2ac5080, Arc<()>::drop_slow and sdallocx are equal |
+| 0x2ca8240 | 455 | 387 | the same with 0x2c939d0 and 0x2c96a50 in place of the first two |
+| **6** | **1,354** | **1,172** | |
 
 `--verify` rejects a corrupted copy of each body.
 
@@ -46,6 +48,12 @@
   tail-calls 0x2ac0500 on +0x520, state 3 calls 0x2a991a0 on +0xa20 and clears the flag +0xf91 (also on its unwind
   path). Outer state 0 drops nothing (Copy upvars). One direct caller: 0x2adcda1.
 
+- 0x2ac4e20 and its copy 0x2ca8240 drop an async fn future. State 0 (tag +0xfd2) owns an Option of three db_router::Table
+  values (+0x0, +0x28, +0x50; None = capacity i64::MIN in the first prefix vector, which skips everything); its unwind
+  pads drop the remaining tables through 0x2ac5080. State 3 drops, in order: the awaitee (+0x1b8), an Arc<()> (+0x1b0,
+  GOT call) and clears its flag (+0xfd4), a Vec of 16-byte elements (+0x198), a u32-tagged value at +0xf8 (tag 3 = no
+  drop, otherwise drop_in_place::<axum::routing::RouterInner<()>> 0x2ab04c0), then clears three flags (+0xfd5..+0xfd7).
+
 ## Method
 
 - `harness/src/bin/small.rs` declares `enum E { A(Box<Big>), B(Box<Big>), C(Vec<u32>), D }` and two
@@ -71,6 +79,13 @@
   the second await; the inner future owns X and `[u64; 3]`, drops X, then awaits Y let-bound before a call that may
   unwind with 9 saved bytes (`[u8; 9]`). A 0x570-byte Y (16-aligned size) makes rustc put Y before X, so Y is 0x568.
   Y's glue needs a second user (a kept `drop_in_place` pointer) to stay out of line, as at 0x2a991a0.
+- `harness/src/bin/tables.rs` builds the 0x2ac4e20 future (holder): `let Some(t) = t else { return }`, then
+  `let Tables3 { a, b, c } = t` and a call that takes the three tables with a may-unwind argument evaluated between
+  them (this gives the three per-binding drop flags), then the Option<RI> (repr(C) stand-in, u32 tag first, 0xa0 bytes),
+  the Vec, the Arc<()> (moved after the await, so it has a flag), a `[u8; 2]` and a `u8` saved across the await (the
+  2-byte value sorts before the tag, the byte after it) and a 0xe18-byte opaque awaitee. `harness/up` (from
+  RE-008-node115-three-table-drop, plus Arc<()>) instantiates both drop_slow functions upstream so the calls go through
+  the GOT as in #115. `-Zprint-type-sizes` (RUSTC_BOOTSTRAP=1) shows the coroutine layout and was used to fit it.
 - Since 2026-12-23 the shared 1.95.0 toolchain has rust-src installed, which makes rustc embed std panic paths as
   local rust-src paths. `packet.py` passes `--remap-path-prefix=<sysroot>/lib/rustlib/src/rust=/rustc/<commit>` so
   the std locations stay as shipped (0x29dff80 depends on one).
@@ -87,6 +102,9 @@
   cleanup code (owner table: unknown); 0x29e5e80 is an info-api lead in the owner table.
 - The row type is a stand-in; only its layout (offsets, the f64 field, the u16 before the byte) is reproduced. The
   closure is core code (the Take, Cloned and Enumerate adapters) instantiated for a first-party row; tagged `rust-core`.
+- 0x2ac4e20 / 0x2ca8240: Table follows the db_router::Table stand-in of RE-008-node115-three-table-drop; the future,
+  its awaitee and the RouterInner holder are layout stand-ins. The RouterInner identification comes from the label of the
+  registered window 0x2ab04c0 only.
 - 0x2ac4d80: the real future types and the async fns are not identified; only state numbering, offsets, flags and
   the call structure are reproduced. The window counts for node-runtime with its callees open.
 - Compiler-generated drop glue tagged `rust-core`; no first-party credit and no gate change. Unwind is not compared here.

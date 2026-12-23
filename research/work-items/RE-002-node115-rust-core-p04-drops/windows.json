@@ -7,19 +7,20 @@
   "deq",
   "fut",
   "result",
-  "small"
+  "small",
+  "tables"
  ],
  "summary": {
-  "windows": 4,
-  "bytes": 444,
-  "raw_equal_bytes": 398,
+  "windows": 6,
+  "bytes": 1354,
+  "raw_equal_bytes": 1172,
   "every_reference_equal": {
    "windows": 1,
    "bytes": 134
   },
   "some_callee_not_reproduced": {
-   "windows": 3,
-   "bytes": 310
+   "windows": 5,
+   "bytes": 1220
   },
   "rejected_addresses": {
    "every_candidate_contradicted": 0,
@@ -57,7 +58,7 @@
      "offset": 124,
      "outcome": "equal",
      "detail": "data 24 bytes with 1 pointers",
-     "symbol": "anon.2e5d080536b20a758d21ecb078639d29.1",
+     "symbol": "anon.477b9513b166e594c777c0ae6042d181.1",
      "field_target": 105124264
     },
     {
@@ -222,10 +223,261 @@
    "references": "open"
   },
   {
+   "id": "node115-p04-drop-2ac4e20",
+   "start": 44846624,
+   "end": 44847079,
+   "source_offset": 367,
+   "source_body_sha256": "f7277ede2ac23b519a9803a303e310c82e4c673e09525e22344c0658650e4292",
+   "target_body_sha256": "e3bc44198bebd7c6d44e9796bb32134f6fb9c505bd56d2626270d7bd06e6483d",
+   "raw_equal_bytes": 387,
+   "label": "drop_in_place of an async fn future owning Option<[db_router::Table; 3]>, an Option<axum RouterInner>, a Vec<[u8; 16]> and an Arc<()> (harness/src/bin/tables.rs)",
+   "dependency": null,
+   "binary": "tables",
+   "relocations": [
+    {
+     "offset": 35,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 99,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 120,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 166,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 186,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 207,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 227,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 248,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 278,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 303,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 315,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 323,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 362,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 400,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 421,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 445,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 451,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 35,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Leaf<3_usize,449_usize>>: length 192 vs 293",
+     "symbol": "",
+     "field_target": 44742848
+    },
+    {
+     "offset": 61,
+     "outcome": "equal",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h2528f6dd063fe234E",
+     "field_target": 105804528
+    },
+    {
+     "offset": 99,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 120,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<RI>: length 193 vs 297",
+     "symbol": "",
+     "field_target": 44762304
+    },
+    {
+     "offset": 166,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 186,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 409 vs 44",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h6d728ab420e7f387E",
+     "field_target": 105783536
+    },
+    {
+     "offset": 207,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 227,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 409 vs 44",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h6d728ab420e7f387E",
+     "field_target": 105783536
+    },
+    {
+     "offset": 248,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 278,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 409 vs 44",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h6d728ab420e7f387E",
+     "field_target": 105783536
+    },
+    {
+     "offset": 303,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<Table>",
+     "symbol": "",
+     "field_target": 44847232
+    },
+    {
+     "offset": 315,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<Table>",
+     "symbol": "",
+     "field_target": 44847232
+    },
+    {
+     "offset": 323,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 362,
+     "outcome": "equal",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h2528f6dd063fe234E",
+     "field_target": 105804528
+    },
+    {
+     "offset": 400,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 421,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<RI>: length 193 vs 297",
+     "symbol": "",
+     "field_target": 44762304
+    },
+    {
+     "offset": 445,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 451,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ],
+   "references": "open"
+  },
+  {
    "id": "node115-p04-drop-2c9d810",
    "start": 46782480,
    "end": 46782557,
-   "source_offset": 367,
+   "source_offset": 822,
    "source_body_sha256": "76403fa70169b5dbdadf491c80e3aff6dafef231b5e8e31c24dd92d64394bfc0",
    "target_body_sha256": "fbbadfe80e0e5a5d0320a639fd82f5efa8fe6d97262900b4191bff75f5398acd",
    "raw_equal_bytes": 71,
@@ -260,6 +512,257 @@
      "detail": "callee core::ptr::drop_in_place<alloc::boxed::Box<Big>>: length 3464 vs 317",
      "symbol": "",
      "field_target": 46820912
+    }
+   ],
+   "references": "open"
+  },
+  {
+   "id": "node115-p04-drop-2ca8240",
+   "start": 46826048,
+   "end": 46826503,
+   "source_offset": 367,
+   "source_body_sha256": "f7277ede2ac23b519a9803a303e310c82e4c673e09525e22344c0658650e4292",
+   "target_body_sha256": "de848156fb4bcaf0a617bff93edf2550fc9a61801792722c164cff5336347671",
+   "raw_equal_bytes": 387,
+   "label": "drop_in_place of an async fn future owning Option<[db_router::Table; 3]>, an Option<axum RouterInner>, a Vec<[u8; 16]> and an Arc<()> (harness/src/bin/tables.rs)",
+   "dependency": null,
+   "binary": "tables",
+   "relocations": [
+    {
+     "offset": 35,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 99,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 120,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 166,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 186,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 207,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 227,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 248,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 278,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 303,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 315,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 323,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 362,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 400,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 421,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 445,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 451,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 35,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Leaf<3_usize,449_usize>>: length 192 vs 293",
+     "symbol": "",
+     "field_target": 46741968
+    },
+    {
+     "offset": 61,
+     "outcome": "equal",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h2528f6dd063fe234E",
+     "field_target": 105804528
+    },
+    {
+     "offset": 99,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 120,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<RI>: length 193 vs 297",
+     "symbol": "",
+     "field_target": 46754384
+    },
+    {
+     "offset": 166,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 186,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 409 vs 44",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h6d728ab420e7f387E",
+     "field_target": 105783536
+    },
+    {
+     "offset": 207,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 227,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 409 vs 44",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h6d728ab420e7f387E",
+     "field_target": 105783536
+    },
+    {
+     "offset": 248,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 278,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 409 vs 44",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h6d728ab420e7f387E",
+     "field_target": 105783536
+    },
+    {
+     "offset": 303,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<Table>",
+     "symbol": "",
+     "field_target": 46826656
+    },
+    {
+     "offset": 315,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<Table>",
+     "symbol": "",
+     "field_target": 46826656
+    },
+    {
+     "offset": 323,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 362,
+     "outcome": "equal",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h2528f6dd063fe234E",
+     "field_target": 105804528
+    },
+    {
+     "offset": 400,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 421,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<RI>: length 193 vs 297",
+     "symbol": "",
+     "field_target": 46754384
+    },
+    {
+     "offset": 445,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 451,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
     }
    ],
    "references": "open"

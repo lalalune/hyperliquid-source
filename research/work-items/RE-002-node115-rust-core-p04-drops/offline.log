@@ -1,5 +1,5 @@
 RE-002 node 115 rust-core-p04 drop glue: raw log (the captured binary is read, never executed)
-2026-12-23T06:47:24Z
+2026-12-23T07:17:38Z
 
 $ rustc +1.95.0 -vV
 rustc 1.95.0 (59807616e 2026-04-14)
@@ -15,28 +15,28 @@ a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node
 
 $ python3 research/work-items/RE-002-node115-rust-core-p04-drops/packet.py --build --match --verify
    Compiling p04_drops v0.0.0 (./research/work-items/RE-002-node115-rust-core-p04-drops/harness)
-    Finished `release` profile [optimized] target(s) in 12.69s
+    Finished `release` profile [optimized] target(s) in 7.56s
    Compiling p04_drops v0.0.0 (./research/work-items/RE-002-node115-rust-core-p04-drops/harness)
-    Finished `cgu1` profile [optimized] target(s) in 12.12s
+    Finished `cgu1` profile [optimized] target(s) in 7.44s
    Compiling p04_drops v0.0.0 (./research/work-items/RE-002-node115-rust-core-p04-drops/harness)
-    Finished `cgu4` profile [optimized] target(s) in 14.83s
+    Finished `cgu4` profile [optimized] target(s) in 6.63s
    Compiling p04_drops v0.0.0 (./research/work-items/RE-002-node115-rust-core-p04-drops/harness)
-    Finished `cgu64` profile [optimized] target(s) in 15.87s
+    Finished `cgu64` profile [optimized] target(s) in 10.45s
 {
- "windows": 4,
- "bytes": 444,
- "raw_equal_bytes": 398,
+ "windows": 6,
+ "bytes": 1354,
+ "raw_equal_bytes": 1172,
  "every_reference_equal": {
   "windows": 1,
   "bytes": 134
  "some_callee_not_reproduced": {
-  "windows": 3,
-  "bytes": 310
+  "windows": 5,
+  "bytes": 1220
  "rejected_addresses": {
   "every_candidate_contradicted": 0,
   "callee_not_reproduced_outside_allocation": 0
 }
-windows 4 bytes 444 raw-equal 398 corrupted copies rejected 4
+windows 6 bytes 1354 raw-equal 1172 corrupted copies rejected 6
 
 $ python3 research/work-items/RE-002-node115-rust-core-p04-drops/packet.py --trim
 {
@@ -50,5 +50,13 @@ $ python3 research/work-items/RE-002-node115-rust-core-p04-drops/packet.py --lis
     0x2a991a0 callee core::ptr::drop_in_place<await_y::{{closure}}>: length 124 vs 393 
     0x2ac0500 callee core::ptr::drop_in_place<Unw<1_usize,155_usize>>: length 515 vs 293 
     0x2ac6e40 callee core::ptr::drop_in_place<Leaf<3_usize,4_usize>>: length 280 vs 293
+0x2ac4e20 455 387 open tables drop_in_place of an async fn future owning Option<[db_router::Table; 3]>, an Option<axum RouterInner>, a Vec<[u8; 16]> and an Arc<()> (harness/src/bin/tables.rs 
+    0x2aab8c0 callee core::ptr::drop_in_place<Leaf<3_usize,449_usize>>: length 192 vs 293 
+    0x2ab04c0 callee core::ptr::drop_in_place<RI>: length 193 vs 297 
+    0x64e20f0 callee alloc::sync::Arc<T,A>::drop_slow: length 409 vs 44
 0x2c9d810 77 71 open small core::ptr::drop_in_place<E> 
     0x2ca6e30 callee core::ptr::drop_in_place<alloc::boxed::Box<Big>>: length 3464 vs 317
+0x2ca8240 455 387 open tables drop_in_place of an async fn future owning Option<[db_router::Table; 3]>, an Option<axum RouterInner>, a Vec<[u8; 16]> and an Arc<()> (harness/src/bin/tables.rs 
+    0x2c939d0 callee core::ptr::drop_in_place<Leaf<3_usize,449_usize>>: length 192 vs 293 
+    0x2c96a50 callee core::ptr::drop_in_place<RI>: length 193 vs 297 
+    0x64e20f0 callee alloc::sync::Arc<T,A>::drop_slow: length 409 vs 44

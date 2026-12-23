@@ -51,8 +51,10 @@ GENERIC = "core::ops::function::impls::<impl core::ops::function::FnMut<A> for &
 NAMES = {0x29dff80: "<&mut cloned::clone_try_fold<Row, (), ControlFlow<NeverShortCircuit<()>>, <Take<ByRefSized<Cloned<"
          "vec_deque::Iter<Row>>>>>::try_fold::check<..>>::{closure#0} as FnMut>::call_mut, the take path of "
          "<VecDeque<Row> as Clone>::clone (0x24eca10), Row of 0x38 bytes",
-         0x2ac4d80: "drop_in_place of a three-level nested async fn future (one caller, 0x2adcda1; harness/src/bin/fut.rs)"}
-FIRST_PARTY = {0x2ac4d80: "node-runtime"}  # first-party future glue: owning component, no dependency tag
+         0x2ac4d80: "drop_in_place of a three-level nested async fn future (one caller, 0x2adcda1; harness/src/bin/fut.rs)",
+         0x2ac4e20: "drop_in_place of an async fn future owning Option<[db_router::Table; 3]>, an Option<axum RouterInner>, a Vec<[u8; 16]> and an Arc<()> (harness/src/bin/tables.rs)",
+         0x2ca8240: "drop_in_place of an async fn future owning Option<[db_router::Table; 3]>, an Option<axum RouterInner>, a Vec<[u8; 16]> and an Arc<()> (harness/src/bin/tables.rs)"}
+FIRST_PARTY = {0x2ac4d80: "node-runtime", 0x2ac4e20: "node-runtime", 0x2ca8240: "node-runtime"}  # first-party future glue: owning component, no dependency tag
 
 
 def label(d):
