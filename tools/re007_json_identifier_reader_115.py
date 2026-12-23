@@ -80,6 +80,12 @@ def _check_int(value, what, lo=0, hi=MASK):
 
 
 def _check_kind(kind):
+    if type(kind) is not str:
+        raise ValueError('reader kind must be exact str')
+    try:
+        kind.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('reader kind must be UTF-8 text') from None
     if kind not in ('value', 'key'):
         raise ValueError('reader kind %r is not modelled' % (kind,))
 
