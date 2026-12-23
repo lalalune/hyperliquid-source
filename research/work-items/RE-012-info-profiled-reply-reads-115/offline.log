@@ -1,0 +1,21 @@
+r_2a46780 0x2a46780..0x2a46de7: 1639 B, 1445 raw equal, 49 fields, 24 bindings, 0 non-relocation diffs
+r_2a5b250 0x2a5b250..0x2a5b8b7: 1639 B, 1445 raw equal, 49 fields, 24 bindings, 0 non-relocation diffs
+r_2a3f080 0x2a3f080..0x2a3f6e7: 1639 B, 1445 raw equal, 49 fields, 24 bindings, 0 non-relocation diffs
+r_2a38440 0x2a38440..0x2a389ef: 1455 B, 1281 raw equal, 44 fields, 21 bindings, 0 non-relocation diffs
+r_2a59830 0x2a59830..0x2a59e8d: 1629 B, 1433 raw equal, 49 fields, 24 bindings, 0 non-relocation diffs
+r_2a36bc0 0x2a36bc0..0x2a37264: 1700 B, 1504 raw equal, 49 fields, 24 bindings, 0 non-relocation diffs
+rejected corruption: opcode: difference outside relocations
+rejected corruption: missing relocation: difference outside relocations
+rejected corruption: split binding: direct binding
+rejected corruption: LSDA: LSDA
+rejected corruption: pool: pool
+rejected corruption: swapped cleanup: direct binding
+rejected variant: inclusive threshold, compiled sizes [1639, 1639, 1639]
+rejected variant: atomic writer stamp, compiled sizes [1633, 1633, 1633]
+rejected variant: named measurement, compiled sizes [1642, 1642, 1642]
+PASS committed evidence a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+test tests::both_paths_return_the_reader_result ... ok
+test tests::overlap_needs_a_waiting_writer ... ok
+test tests::scope_runs_once_in_both_modes ... ok
+test tests::guard_is_released_when_the_reader_panics ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
