@@ -8,6 +8,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from deep_tree_teardown_55d50_115 import Node, Ref, dispose_node, teardown as run_teardown
+import deep_tree_teardown_55d50_115 as _mod0545
 
 
 def _names(events):
@@ -317,3 +318,53 @@ def test_subclass_key_field_alias_refused():
         events = []
         _assert_value_error(lambda n=node, e=events: run_teardown(n, e))
         assert events == [] and not node.disposed
+
+
+def test_pinned_constants_refused_0545():
+    # NODE_SIZE rebound deleted each node at another
+    # size, and a narrowed MASK64 freed the heap
+    # string buffer at a truncated capacity+1. A
+    # refused teardown disposes nothing and releases
+    # no ref; the null root stays a no-op.
+    names = ('NODE_SIZE', 'MASK64')
+    saved = {name: getattr(_mod0545, name) for name in names}
+    try:
+        for field in names:
+            ref = Ref("P", owners=1)
+            node = Node("R", ref=ref, heap_string=True,
+                        capacity=15)
+            events = []
+            setattr(_mod0545, field, 0)
+            try:
+                run_teardown(node, events)
+            except ValueError as exc:
+                assert "not the pinned value" in str(exc), field
+            else:
+                raise AssertionError(
+                    "tampered %s accepted" % field)
+            finally:
+                setattr(_mod0545, field, saved[field])
+            assert events == [] and not node.disposed
+            assert ref.owners == 1 and not ref.destroyed
+        del _mod0545.NODE_SIZE
+        node = Node("R")
+        try:
+            dispose_node(node, [])
+        except ValueError as exc:
+            assert "not the pinned value" in str(exc)
+        else:
+            raise AssertionError("deleted NODE_SIZE accepted")
+        assert not node.disposed
+    finally:
+        for name, value in saved.items():
+            setattr(_mod0545, name, value)
+    events = []
+    run_teardown(None, events)
+    assert events == []
+    ref = Ref("P", owners=1)
+    node = Node("R", ref=ref, heap_string=True, capacity=15)
+    events = []
+    run_teardown(node, events)
+    assert events == [("release", "P"), ("destroy", "P"),
+                      ("delete_string", 16),
+                      ("delete_node", "R", 0x50)]
