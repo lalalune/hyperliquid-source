@@ -1,0 +1,23 @@
+$ cd harness; CARGO_INCREMENTAL=0 cargo +1.95.0 rustc --release --offline --locked --lib -q -- -Csave-temps -Csymbol-mangling-version=v0
+0x24516c0 756 B  tNtNtB1Q_4iter6traits8iterator8Iterator4next0NtNtBc_5alloc6GlobalEB3Y_@1  non-relocation diffs 0  raw-equal 745/756  relocations 3
+0x24516c0: 2 distinct targets are FDE starts
+0x24516c0 relocations: 3 fields, 3 distinct symbols, each reaching one node address: 0x1d5e9a0, 0x24c6070, 0x64dfb50
+0x24516c0 called from 0x2317070 at 0x231716e
+0x51ea850 756 B  tNtNtB1Q_4iter6traits8iterator8Iterator4next0NtNtBc_5alloc6GlobalEB3Y_@1  non-relocation diffs 0  raw-equal 745/756  relocations 3
+0x51ea850: 2 distinct targets are FDE starts
+0x51ea850 relocations: 3 fields, 3 distinct symbols, each reaching one node address: 0x4d30700, 0x57f7ec0, 0x64dfb50
+0x51ea850 called from 0x5428e40 at 0x5428f3e
+0x51eacf0 756 B  tNtNtB1Q_4iter6traits8iterator8Iterator4next0NtNtBc_5alloc6GlobalEB3Y_@1  non-relocation diffs 0  raw-equal 745/756  relocations 3
+0x51eacf0: 2 distinct targets are FDE starts
+0x51eacf0 relocations: 3 fields, 3 distinct symbols, each reaching one node address: 0x4d30700, 0x57f7ec0, 0x64dfb50
+0x51eacf0 called from 0x5428d10 at 0x5428e0e
+support 0x2317070 296 B  6_8BTreeSetAhj14_E6retainNCNvCslWDcoB0M1RV_2us5known0EB1q_@3  non-relocation diffs 0  raw-equal 293/296 (already registered, not claimed here)
+support 0x5428e40 296 B  6_8BTreeSetAhj14_E6retainNCNvCslWDcoB0M1RV_2us5known0EB1q_@3  non-relocation diffs 0  raw-equal 292/296 (already registered, not claimed here)
+support 0x5428d10 296 B  6_8BTreeSetAhj14_E6retainNCNvCslWDcoB0M1RV_2us5known0EB1q_@3  non-relocation diffs 0  raw-equal 292/296 (already registered, not claimed here)
+support 0x24c6070 455 B  0M1RV_2us6l1_mapINtB1K_5L1MapB17_B1d_E12contains_key0EB1M_@2  non-relocation diffs 0  raw-equal 435/455 (already registered, not claimed here)
+support 0x57f7ec0 455 B  0M1RV_2us6l1_mapINtB1K_5L1MapB17_B1d_E12contains_key0EB1M_@2  non-relocation diffs 0  raw-equal 440/455 (already registered, not claimed here)
+support 0x1d5e9a0 651 B  its8iterator8Iterator4next0NtNtB9_5alloc6GlobalE0B7j_EB66_@0  non-relocation diffs 0  raw-equal 643/651 (already registered, not claimed here)
+support 0x1d5e9a0 651 B  B1J_B1P_E9remove_kv0NtNtB9_5alloc6GlobalECslWDcoB0M1RV_2us@0  non-relocation diffs 0  raw-equal 643/651 (already registered, not claimed here)
+support 0x4d30700 651 B  its8iterator8Iterator4next0NtNtB9_5alloc6GlobalE0B7j_EB66_@0  non-relocation diffs 0  raw-equal 643/651 (already registered, not claimed here)
+support 0x4d30700 651 B  B1J_B1P_E9remove_kv0NtNtB9_5alloc6GlobalECslWDcoB0M1RV_2us@0  non-relocation diffs 0  raw-equal 643/651 (already registered, not claimed here)
+functions 3, bytes 2268, raw-equal 2235, non-relocation diffs 0
