@@ -417,5 +417,18 @@ class BindingsTest(unittest.TestCase):
         self.assertEqual(a["result_sha256"], b["result_sha256"])
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('hashlib', lambda: m._state_id('x')), ('CODE', lambda: m.Status.error('kOk', '')), ('struct', lambda: m.Status.ok().image()), ('CODE_NAME', lambda: m.Status.ok().as_dict()), ('Status', lambda: m.status_ctor(0, '', '')), ('COMPRESSION_NAMES', lambda: m.check_compression_supported(m.default_cf_options())), ('K_DEFAULT_TTL', lambda: m._failing_check(m.default_db_options(), m.default_cf_options())), ('default_db_options', lambda: m._opts({})), ('CASES', lambda: m.write_cases()), ('json', lambda: m.verify_cases()), ('subprocess', lambda: m._sections(b'')), ('Path', lambda: m._bin_path()), ('START', lambda: m._disasm(b'', [], 0, 0)), ('PACKET', lambda: m._caller_scan())]
+        for field, call in cases:
+            saved = getattr(m, field)
+            delattr(m, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(m, field, saved)
+
 if __name__ == "__main__":
     unittest.main()
