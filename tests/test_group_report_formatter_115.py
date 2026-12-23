@@ -367,7 +367,16 @@ def test_snprintf_1000_byte_cap_and_group_loop_break():
     assert len(out2) == 999
     assert out2 == "files[" + "10000 " * 160 + "10000] max score 1.50 (5 files ne"
 
-    # When need != 0 and ebp + len(max_score_line) >= 1000, the native
+    # Exact boundary: ebp (971 after strip) + score_len (29) == 1000 ->
+    # remaining size 0 is a legal no-write __snprintf_chk(buf + 1000, 0, ...)
+    # call, leaving the 999-byte truncated buffer intact instead of raising.
+    exact_out = format_group_report(
+        _obj(count=161, max_score=12345678901234.5, b38=5), groups161
+    )
+    assert len(exact_out) == 999
+    assert exact_out == "files[" + "10000 " * 160 + "10000] max score 12345678901234.5"
+
+    # When need != 0 and ebp + len(max_score_line) > 1000, the native
     # sub %rdi,%rbx at 0x5f6c474 underflows size_t -> refused with ValueError.
     try:
         format_group_report(_obj(count=200, max_score=1.5, b38=5), groups200)

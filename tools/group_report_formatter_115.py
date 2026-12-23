@@ -111,12 +111,17 @@ def _fmt_double_2(value):
 def _snprintf(buf, offset, text):
     """Simulate snprintf(buf + offset, 1000 - offset, "%s", text).
 
-    Returns (updated_buf_text, full_untruncated_length). Raises ValueError
-    when offset >= BUFFER_SIZE (native `1000 - offset` size_t underflow).
+    Returns (updated_buf_text, full_untruncated_length). When offset ==
+    BUFFER_SIZE (rem == 0), glibc __snprintf_chk(buf + 1000, 0, ...) is a
+    legal no-write call that leaves the 999-byte buffer intact and returns
+    the would-be length. Only offset > BUFFER_SIZE (rem < 0) underflows
+    size_t and raises ValueError.
     """
     rem = BUFFER_SIZE - offset
-    if rem <= 0:
+    if rem < 0:
         raise ValueError("snprintf remaining size underflow at offset %d" % offset)
+    if rem == 0:
+        return buf[:BUFFER_SIZE - 1], len(text)
     return buf[:offset] + text[:rem - 1], len(text)
 
 
