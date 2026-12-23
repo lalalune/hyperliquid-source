@@ -148,9 +148,10 @@ trk2 = m.AllocTracker(manager=wbm, amount=10)
 eq(trk2.free_mem(), "freed", "free_mem first call")
 check(trk2.done, "free_mem calls done_allocating first")
 check(trk2.freed, "free_mem sets freed")
-eq(wbm.first, 90, "free_mem subtracts from first counter")
+eq(wbm.first, 100, "free_mem preserves +0x00 gate")
+eq(wbm.memory_used, 90, "free_mem subtracts from +0x10 counter")
 eq(trk2.free_mem(), "already_freed", "free_mem idempotent")
-eq(wbm.first, 90, "free_mem second call changes nothing")
+eq(wbm.memory_used, 90, "free_mem second call changes nothing")
 
 trk3 = m.AllocTracker(manager=None, amount=5)
 eq(trk3.done_allocating(), "no_manager", "done_allocating no manager")
@@ -164,7 +165,8 @@ check(not trk4.done, "tracker starts not done")
 eq(trk4.free_mem(), "freed", "free_mem with lazy done")
 check(trk4.done, "free_mem set done lazily")
 eq(wbm2.second, 25, "lazy done subtracted from second counter")
-eq(wbm2.first, 25, "free_mem subtracted from first counter")
+eq(wbm2.first, 40, "free_mem preserved +0x00 gate")
+eq(wbm2.memory_used, 25, "free_mem subtracted from +0x10 counter")
 
 # --- WriteBufferManager --------------------------------------------------
 wbm3 = m.WriteBufferManager(first=80, second=80, has_cache=True)
@@ -311,7 +313,8 @@ def test_native_width_counters_flags_and_counts():
        "wide-zero first: amount unread")
     wbm = m.WriteBufferManager(first=5, second=3)
     eq(wbm.free_mem(5), "atomic_sub_first", "free_mem arm")
-    eq(wbm.first, 0, "counter sub wraps at qword width")
+    eq(wbm.first, 5, "free_mem preserves +0x00 gate")
+    eq(wbm.memory_used, 0, "counter sub wraps at qword width")
     wbm = m.WriteBufferManager(first=0, has_cache=1 << 64)
     eq(wbm.free_mem(True), "atomic_sub_first",
        "wide-zero gate is no cache; amount unread at zero first")
@@ -527,3 +530,25 @@ def test_respelled_fields_refused_before_mutation():
 
 
 test_respelled_fields_refused_before_mutation()
+
+
+def test_wbm_freemem_checks_0x00_subtracts_0x10():
+    # wbm-freemem-606a890.objdump.txt:
+    #   606a8b0: mov (%rdi),%rax          # check +0x00 (first / buffer_size gate)
+    #   606a8b3: test %rax,%rax
+    #   606a8b6: je 606a8a4
+    #   606a8b8: lock sub %rsi,0x10(%rdi) # subtract from +0x10 (memory_used), NOT +0x00!
+    wbm = m.WriteBufferManager(first=10, second=50, has_cache=False, memory_used=10)
+    eq(wbm.free_mem(10), "atomic_sub_first", "free_mem runs when +0x00 != 0")
+    eq(wbm.first, 10, "free_mem leaves +0x00 gate untouched (0x606a8b8)")
+    eq(wbm.memory_used, 0, "free_mem subtracts from +0x10 memory_used (0x606a8b8)")
+    eq(wbm.done_allocating_amount(5), "atomic_sub_second",
+       "subsequent done_allocating_amount still active after +0x10 drains to 0")
+    eq(wbm.second, 45, "second counter (+0x18) decremented")
+    eq(wbm.free_mem(1), "atomic_sub_first",
+       "second free_mem still executes lock sub on +0x10")
+    eq(wbm.memory_used, (1 << 64) - 1, "+0x10 subtraction wraps at 64-bit width")
+    print("wbm +0x00 gate / +0x10 lock-sub checks pass")
+
+
+test_wbm_freemem_checks_0x00_subtracts_0x10()
