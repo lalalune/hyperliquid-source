@@ -1,0 +1,97 @@
+RE-012 #3911 python3 -B research/work-items/RE-012-node115-part-transport-01-proof/verify.py
+capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 1185f50 2b788e0..2b79e2e insns=1001 internal jumps=114
+FDE 12c8354 477f8c0..4780322 insns=603 internal jumps=118
+FDE f00bc0 477e5c0..477e6d4 insns=74 internal jumps=14
+FDE efe17c 4753c10..4753ce0 insns=48 internal jumps=0
+FDE efe15c 4753b10..4753c09 insns=65 internal jumps=5
+FDE f00c24 477e770..477e7b2 insns=18 internal jumps=1
+2b79ace ff15bcdc9603 call qword ptr [rip + 0x396dcbc]
+RELATIVE 64e7790 -> 477f8c0
+47800c7 488b0522afd601 mov rax, qword ptr [rip + 0x1d6af22]
+RELATIVE 64eaff0 -> 4753c10
+477fc64 0f8718040000 ja 0x4780082
+477fc79 0f870b040000 ja 0x478008a
+477fd60 0f8704030000 ja 0x478006a
+4780074 eb20 jmp 0x4780096
+4780099 7410 je 0x47800ab
+47800de e88de6ffff call 0x477e770
+477f8ee 448b2e mov r13d, dword ptr [rsi]
+477f945 4c896c2448 mov qword ptr [rsp + 0x48], r13
+477f994 4c89eb mov rbx, r13
+477fc00 48896c2450 mov qword ptr [rsp + 0x50], rbp
+477fc05 41c1ef04 shr r15d, 4
+477fc46 4983c70f add r15, 0xf
+477fc61 4939c7 cmp r15, rax
+477fc6a 4889d8 mov rax, rbx
+477fc6d 4829e8 sub rax, rbp
+477fc76 4939c7 cmp r15, rax
+477fc8e e82de9ffff call 0x477e5c0
+477e67c 4801cb add rbx, rcx
+477fce8 0f846a030000 je 0x4780058
+477fcee 4983c604 add r14, 4
+477fd32 4983c613 add r14, 0x13
+477fd41 488b7c2450 mov rdi, qword ptr [rsp + 0x50]
+477fd46 4889fd mov rbp, rdi
+477fd49 4c01f5 add rbp, r14
+477fd58 488b5c2448 mov rbx, qword ptr [rsp + 0x48]
+477fd5d 4839dd cmp rbp, rbx
+477fd76 0f82d3010000 jb 0x477ff4f
+478006a 4989ef mov r15, rbp
+478006d 4531f6 xor r14d, r14d
+478008a 4901ef add r15, rbp
+4780093 4531f6 xor r14d, r14d
+47800ab 4c89742440 mov qword ptr [rsp + 0x40], r14
+47800b0 4c897c2448 mov qword ptr [rsp + 0x48], r15
+47800b5 48895c2450 mov qword ptr [rsp + 0x50], rbx
+47800ba 488d442440 lea rax, [rsp + 0x40]
+47800bf 4889842488000000 mov qword ptr [rsp + 0x88], rax
+47800ce 4889842490000000 mov qword ptr [rsp + 0x90], rax
+47800d6 488dbc2488000000 lea rdi, [rsp + 0x88]
+4753c10 488b07 mov rax, qword ptr [rdi]
+4753c1a 48630481 movsxd rax, dword ptr [rcx + rax*4]
+4753c1e 4801c8 add rax, rcx
+4753c21 ffe0 jmp rax
+4753c27 488d4708 lea rax, [rdi + 8]
+4753c2b 4889442408 mov qword ptr [rsp + 8], rax
+4753c30 4883c710 add rdi, 0x10
+4753c34 48897c2410 mov qword ptr [rsp + 0x10], rdi
+4753c39 488d442410 lea rax, [rsp + 0x10]
+4753c3e 4889442418 mov qword ptr [rsp + 0x18], rax
+4753c4a 4889442420 mov qword ptr [rsp + 0x20], rax
+4753c4f 488d4c2408 lea rcx, [rsp + 8]
+4753c54 48894c2428 mov qword ptr [rsp + 0x28], rcx
+4753c59 4889442430 mov qword ptr [rsp + 0x30], rax
+4753c6c 488d4c2418 lea rcx, [rsp + 0x18]
+4753c71 ff1579bad801 call qword ptr [rip + 0x1d8ba79]
+4753b15 488b07 mov rax, qword ptr [rdi]
+4753b18 4c8b00 mov r8, qword ptr [rax]
+477e770 4889fa mov rdx, rdi
+477e78c ff15560fd601 call qword ptr [rip + 0x1d60f56]
+4753c13 488d0dbabf08fc lea rcx, [rip - 0x3f74046]
+4753c43 488d05c6feffff lea rax, [rip - 0x13a]
+4753b20 488d3debaed1fb lea rdi, [rip - 0x42e5115]
+477e77d 488d358e02cdfb lea rsi, [rip - 0x432fd72]
+template 44ea12 b'\x18decompress_lz4 failure: \xc0\x00'
+4753c65 488d152b30cefb lea rdx, [rip - 0x431cfd5]
+template 436c97 b'?provided output is too small for the decompressed data, actual \xc0\x0b, expected \xc0\x00'
+lib.rs f3379249fba63a057e52655cb4e7165b2969bbe1b336577a7b406da2557f7c69
+empty-cap 0 1 decompress_lz4 failure: provided output is too small for the decompressed data, actual 0, expected 1
+literal-after-match 6 7 decompress_lz4 failure: provided output is too small for the decompressed data, actual 6, expected 7
+literal-exact ok 7
+truncated-literal Literal
+first-failure 1 2 decompress_lz4 failure: provided output is too small for the decompressed data, actual 1, expected 2
+match-after-literal 5 6 decompress_lz4 failure: provided output is too small for the decompressed data, actual 5, expected 6
+match-exact ok 6
+match-before-history 3 4 decompress_lz4 failure: provided output is too small for the decompressed data, actual 3, expected 4
+history History
+zero-offset ZeroOffset
+truncated-extension Input
+long-literal 274 275 decompress_lz4 failure: provided output is too small for the decompressed data, actual 274, expected 275
+long-match 10000 10224 decompress_lz4 failure: provided output is too small for the decompressed data, actual 10000, expected 10224
+limit Limit
+rejected run-only literals ['literal-after-match', 'long-literal']
+rejected run-only length ['match-after-literal', 'long-match']
+PASS 14 cases, 2 compiled mutants

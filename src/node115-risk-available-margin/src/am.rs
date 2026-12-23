@@ -317,6 +317,29 @@ mod tests {
     }
 
     #[test]
+    fn deficits_propagate_isolated_bounds_failure_before_and_after_first_push() {
+        // Row 3 is just outside the oracle. The cross pass must skip it.
+        for balance in [0, -3] {
+            let state = UserState {
+                positions: L1Map::Small(VecDeque::from([(3, pos(1, -500, 8))])),
+                other: [0; 5],
+                balance,
+            };
+            let collect = |o: &Oracle| {
+                state.margin_deficits(&[7; 20], MarginRequirement::Initial, cap(), o, &store())
+            };
+            let mut o = oracle();
+            assert_eq!(state.available_margin(None, MarginRequirement::Initial, cap(), &o, &store()), balance);
+            assert!(std::panic::catch_unwind(|| collect(&o)).is_err());
+            o.rows.push(Row { w: [0; 4], px: 40, z: [0; 7] });
+            let rows = collect(&o);
+            assert_eq!(rows.len(), if balance < 0 { 2 } else { 1 });
+            let last = rows.last().unwrap();
+            assert_eq!((last.asset, last.value), (Some(3), -260));
+        }
+    }
+
+    #[test]
     fn shortfall_counts_cross_and_underwater_isolated() {
         let o = oracle();
         let empty = UserState { positions: L1Map::Small(VecDeque::new()), other: [0; 5], balance: -9 };

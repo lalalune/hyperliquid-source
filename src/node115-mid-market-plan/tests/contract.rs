@@ -189,3 +189,31 @@ fn independent_calendar_fixtures() {
     }
     assert_eq!(cases, 2500);
 }
+
+#[test]
+fn wide_quantity_before_builder() {
+    use node115_mid_market_plan::WideOrder;
+
+    let order = WideOrder::from_quantity(-4, Some((2_500_000_000, 2))).unwrap();
+    assert!(order.scaled);
+    let result = order
+        .plan(0, market(&[6]), (100, 100), USER, EPOCH)
+        .unwrap()
+        .unwrap();
+    assert_eq!((result.side, result.size, result.limit), (1, 0, 81));
+    let full = WideOrder::from_quantity(-4, Some((2_500_000_000, 3))).unwrap();
+    assert!(!full.scaled);
+    let result = full
+        .plan(0, market(&[6]), (100, 100), USER, EPOCH)
+        .unwrap()
+        .unwrap();
+    assert_eq!((result.side, result.size, result.limit), (0, 4, 120));
+    assert_eq!(
+        WideOrder::from_quantity(i64::MIN, None).unwrap().size,
+        1 << 63
+    );
+    assert!(WideOrder::from_quantity(i64::MAX, Some((1, 2))).is_none());
+    assert!(WideOrder::from_quantity(i64::MIN, Some((2, 2))).is_none());
+    let large = WideOrder::from_quantity(i64::MAX - 1, Some((1, 0))).unwrap();
+    assert_eq!(large.size, 1_844_674_407_370_955_264);
+}
