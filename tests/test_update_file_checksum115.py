@@ -111,3 +111,26 @@ def test_live_check():
         capture_output=True, text=True, check=False)
     assert out.returncode == 0, out.stdout + out.stderr
     assert "FAIL" not in out.stdout
+
+def test_len_refusal_never_reprs_refused_value():
+    # _u64 refuses non-exact-int lens; formatting the refused value
+    # with %r let an exploding __repr__ replace the ValueError.
+    class ExplodingReprInt(int):
+        def __repr__(self):
+            raise RuntimeError("boom-repr")
+
+    class ExplodingRepr:
+        def __repr__(self):
+            raise RuntimeError("boom-obj")
+
+    for bad in (ExplodingReprInt(5), ExplodingRepr(), True, 1.0, "7"):
+        try:
+            tool.update(GEN_WRITER, {"ptr": "buf", "len": bad})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("len %s accepted" % type(bad).__name__)
+    # Control: an exact int len still forwards verbatim.
+    r = tool.update(GEN_WRITER, {"ptr": "buf", "len": 7})
+    assert r["update_call"]["n"] == 7
+
