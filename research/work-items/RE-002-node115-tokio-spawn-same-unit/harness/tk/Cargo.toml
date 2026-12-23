@@ -1,0 +1,8 @@
+[package]
+name = "tk"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+[dependencies]
+tokio = { version = "=1.53.1", features = ["fs", "io-util", "net", "process", "rt", "rt-multi-thread", "signal", "sync", "time"] }
