@@ -13,5 +13,5 @@ class WeakAfterDynamic(unittest.TestCase):
         self.assertEqual(log, (packet / "offline.log").read_bytes())
         self.assertEqual(log.splitlines(), [
             b'0x5a8f070 0 0x565c0c0 0x64e1588 0x64df4a0 0x64df4a0 0x64df4a0 0x64e1588 0x5a3eac0 0x64df4a0 0x63f0a50 0x64df4c0',
-            b'registered 1 306 274 266',
+            b'compared 1 registered 0 306 274 266',
         ])
