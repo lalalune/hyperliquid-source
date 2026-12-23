@@ -485,9 +485,11 @@ class Statistics:
             index & MASK64] = value & MASK64
 
     def set_histogram(self, shard, hist_id, histogram):
+        if type(shard) is not int or type(hist_id) is not int:
+            raise ValueError('set_histogram requires exact int shard/hist_id')
         """Seed a shard histogram record (test/setup helper)."""
         _field(self, "shards", "statistics")[shard]["histograms"][
-            hist_id] = histogram
+            hist_id & 0xFFFFFFFF] = histogram
 
     def _lock(self, routine):
         # Snapshot the event log first: a deleted lock_events
@@ -509,14 +511,21 @@ class Statistics:
     def ticker_getter(self, index):
         if type(index) is not int:
             raise ValueError('ticker_getter requires exact int index')
-        """0x6070430: sum over 2**shard_bits shards of the u64 at
+        """0x6070430: sum over 2**(shard_bits & 63) shards of the u64 at
         shard_base + shard*0xce40 + index*8 (index zero-extended
-        from u32). Unlocked; the three locked reads and the two
-        internal callers are the only users."""
+        from u32 via mov %esi,%esi at 0x6070434; loop bound from
+        mov 0x68(%rdi),%ecx; shl %cl,%rax at 0x607046e..0x6070471).
+        Unlocked; the three locked reads and the two internal
+        callers are the only users."""
         index &= 0xFFFFFFFF
+        shards = _field(self, "shards", "statistics")
+        shard_bits = _field(self, "shard_bits", "statistics")
+        if type(shard_bits) is not int:
+            raise ValueError('shard_bits must be an exact int')
+        count = 1 << (shard_bits & 63)
         total = 0
-        for shard in _field(self, "shards", "statistics"):
-            total = (total + shard["counters"].get(index, 0)) & MASK64
+        for i in range(count):
+            total = (total + shards[i]["counters"].get(index, 0)) & MASK64
         return total
 
     def locked_ticker_read(self, index):
@@ -539,12 +548,20 @@ class Statistics:
             raise ValueError('build_histogram requires exact int hist_id')
         """0x6070500: allocate a fresh 0x3c8-byte HistogramImpl,
         initialise it, and merge each shard's record for hist_id
-        (at shard + 0x598 + hist_id*0x3c8) via 0x606bdf0. The
-        merge step has no throwing operation in the binary, so a
-        build failure means no temp was published."""
+        (zero-extended from u32 via mov %edx,%r13d at 0x6070512,
+        at shard + 0x598 + hist_id*0x3c8) across 2**(shard_bits & 63)
+        shards (0x607059a..0x60705a6) via 0x606bdf0. The merge step
+        has no throwing operation in the binary, so a build failure
+        means no temp was published."""
+        hist_id &= 0xFFFFFFFF
+        shards = _field(self, "shards", "statistics")
+        shard_bits = _field(self, "shard_bits", "statistics")
+        if type(shard_bits) is not int:
+            raise ValueError('shard_bits must be an exact int')
+        count = 1 << (shard_bits & 63)
         temp = Histogram()
-        for shard in _field(self, "shards", "statistics"):
-            record = shard["histograms"].get(hist_id)
+        for i in range(count):
+            record = shards[i]["histograms"].get(hist_id)
             if record is not None:
                 temp.merge(record)
         return temp

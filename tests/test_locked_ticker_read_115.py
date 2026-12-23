@@ -450,6 +450,23 @@ _stats = Statistics()
 check("exact statistics still reads locked ticker",
       _stats.locked_ticker_read(7), 0)
 
+# --- u32 hist_id truncation (0x6070512 mov %edx,%r13d) and
+#     shard_bits loop count (0x607046e / 0x607059a mov 0x68,%ecx; shl %cl) ---
+_u32_stats = make_stats()
+check("build_histogram u32 hist_id mask",
+      _u32_stats.build_histogram(0x100000000 + 0).count, 5)
+check("locked_percentiles u32 hist_id mask",
+      _u32_stats.locked_percentiles(0x100000000 + 0)["sum"], 15)
+check("locked_histogram_text u32 hist_id mask",
+      _u32_stats.locked_histogram_text(0x100000000 + 0),
+      _u32_stats.locked_histogram_text(0))
+_sb_stats = make_stats()
+_sb_stats.shard_bits = 0  # 1 << 0 = 1 shard read even if backing store holds 2
+check("ticker_getter respects shard_bits count",
+      _sb_stats.ticker_getter(0), 3)
+check("build_histogram respects shard_bits count",
+      _sb_stats.build_histogram(0).count, 3)
+
 
 class ModuleChecks(unittest.TestCase):
     # ExactTypeControls makes tools/run_tests.py import this file through
