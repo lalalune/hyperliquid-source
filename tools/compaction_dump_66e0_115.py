@@ -395,42 +395,62 @@ def compaction_lines(write_total, read_total, secs_total, uptime_total,
     return cumulative, interval
 
 
+_PARSE_U64_SUFFIX_SHIFTS = {
+    "K": 10, "k": 10,
+    "M": 20, "m": 20,
+    "G": 30, "g": 30,
+    "T": 40, "t": 40,
+}
+
+
 def parse_u64(text):
-    """The decimal-string -> u64 parser 0x61d1540 (strtoull base 10
-    semantics on the well-formed path): leading whitespace and an
-    optional sign are skipped, digits are consumed, no digits yields 0,
-    overflow clamps to 2^64-1."""
-    # strtoull reads a C string of ASCII digits: a list/str
-    # subclass spelling is not that string, and str.isdigit()
-    # also accepts non-ASCII digits (Arabic-Indic, fullwidth)
-    # whose ord() offset then invents a value strtoull never
-    # parses (parse_u64("\u0665") returned 1589, not 0).
+    """The decimal-string -> u64 parser 0x61d1540 (strlen + __isoc23_strtoull
+    base 10 + K/M/G/T suffix shift table at 0x61d1630..0x61d1714).
+
+    Raises ValueError on no digits (0x61d15f4..0x61d15f7 -> 0x61d1756
+    __throw_invalid_argument) and OverflowError on u64 overflow / ERANGE
+    (0x61d15fd..0x61d1602 -> 0x61d1719 __throw_out_of_range), matching
+    the binary instead of returning 0 or clamping."""
     if type(text) is not str:
         raise ValueError("parse_u64 text must be an exact string")
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("parse_u64 text is not valid UTF-8")
+    # 0x61d1588: strlen stops the strtoull copy at the first embedded NUL.
+    cstr = text.split("\x00", 1)[0]
     i = 0
-    n = len(text)
-    while i < n and text[i] in " \t\n\v\f\r":
+    n = len(cstr)
+    while i < n and cstr[i] in " \t\n\v\f\r":
         i += 1
     sign = 1
-    if i < n and text[i] in "+-":
-        if text[i] == "-":
+    if i < n and cstr[i] in "+-":
+        if cstr[i] == "-":
             sign = -1
         i += 1
     value = 0
     any_digit = False
-    while i < n and "0" <= text[i] <= "9":
+    overflow = False
+    while i < n and "0" <= cstr[i] <= "9":
         any_digit = True
-        value = value * 10 + (ord(text[i]) - ord("0"))
-        if value > MASK64:
-            value = MASK64
-            while i < n and "0" <= text[i] <= "9":
-                i += 1
-            break
+        digit = ord(cstr[i]) - ord("0")
+        if not overflow:
+            if value > (MASK64 - digit) // 10:
+                overflow = True
+            else:
+                value = value * 10 + digit
         i += 1
     if not any_digit:
-        return 0
+        raise ValueError("stoull: invalid_argument (no digits converted)")
+    if overflow:
+        raise OverflowError("stoull: out_of_range (ERANGE)")
     if sign < 0:
-        return (-value) & MASK64
+        value = (-value) & MASK64
+    # 0x61d1630..0x61d1714: single suffix char at orig_str[consumed].
+    if i < len(text):
+        shift = _PARSE_U64_SUFFIX_SHIFTS.get(text[i])
+        if shift is not None:
+            value = (value << shift) & MASK64
     return value
 
 
