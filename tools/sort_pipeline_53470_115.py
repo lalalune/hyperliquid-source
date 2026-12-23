@@ -177,8 +177,13 @@ def adjust_heap(container, first, hole, length, value, key, tiebreak):
     # from higher nodes assume the subtree below them is a heap.
     while hole > top:
         parent = (hole - 1) // 2
-        if less_than(value, container.slot(first + parent),
-                     key, tiebreak):
+        # __push_heap moves a parent down only when it is strictly
+        # less than the value: an equal parent (same key, tiebreak
+        # bit clear both ways) stays above the value. Testing
+        # "not value < parent" instead also moved equal parents
+        # down, lifting the value past elements it merely ties.
+        if not less_than(container.slot(first + parent), value,
+                         key, tiebreak):
             break
         container.store(first + hole,
                         container.slot(first + parent))
