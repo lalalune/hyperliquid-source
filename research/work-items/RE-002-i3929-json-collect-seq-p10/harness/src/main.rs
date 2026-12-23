@@ -1,5 +1,5 @@
 //! Monomorphisations of serde_json 1.0.154 sequence writers over L1Map-shaped containers.
-use json_seq_ext::{I1, I2, U1, U2, X1, X2, Z1, Z2};
+use json_seq_ext::{S1, S2, I1, I2, U1, U2, X1, X2, Z1, Z2};
 use serde::{Serialize, Serializer};
 use std::collections::{btree_map, BTreeMap, BTreeSet, VecDeque};
 use std::hint::black_box;
@@ -390,4 +390,6 @@ fn sets() {
     emit(BTreeSet::<u32>::new());
     both::<H160, Bn<21>>();
     both::<H160, BTreeSet<u64>>();
+    both::<String, S1>();
+    both::<String, S2>();
 }
