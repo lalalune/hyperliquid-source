@@ -95,6 +95,7 @@ MASK64 = (1 << 64) - 1
 
 
 def _s32(value):
+    _pinned('MASK32', 4294967295)
     value &= MASK32
     return value - (1 << 32) if value >= (1 << 31) else value
 
@@ -108,6 +109,18 @@ def _exact_int(value, label):
 STRING_MAX = 0x3FFFFFFFFFFFFFFF
 HASH_MULT = 0xC6A4A793
 HASH_SEED = 0x18D
+
+def _pinned(name, expected):
+    # MASK32/MASK64 are the dword/qword widths,
+    # STRING_MAX the append guard maximum and
+    # HASH_MULT/HASH_SEED the rocksdb::Hash
+    # multiplier and annex seed: rebound, lengths,
+    # estimates, hashes or append room spelled
+    # another width, digest or maximum.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 
 
 class LengthError(Exception):
@@ -124,6 +137,7 @@ def encode_varint32(value):
     # Exact int only, like trailer_word: bool aliases 1 and an
     # int subclass masks through its own __and__, so neither
     # spelling is the dword the body encodes.
+    _pinned('MASK32', 4294967295)
     value = _exact_int(value, "varint32 value") & MASK32
     out = bytearray()
     while value > 0x7F:
@@ -135,6 +149,7 @@ def encode_varint32(value):
 
 def varint32_len(value):
     """Number of bytes encode_varint32 emits."""
+    _pinned('MASK32', 4294967295)
     value = _exact_int(value, "varint32 value") & MASK32
     count = 1
     while value > 0x7F:
@@ -172,6 +187,8 @@ def hash32(data, seed):
     # subclass can lie through __len__/__getitem__, and a bool
     # or int-subclass seed is not the dword in edx.
     data = _exact_bytes(data, "data")
+    _pinned('MASK32', 4294967295)
+    _pinned('HASH_MULT', 0xC6A4A793)
     seed = _exact_int(seed, "hash seed") & MASK32
     n = len(data)
     h = (seed ^ ((n & MASK32) * HASH_MULT)) & MASK32
@@ -224,6 +241,7 @@ def trailer_word(num_restarts, flag):
     # crashed in the mask instead of refusing.
     num_restarts = _exact_int(num_restarts, "num_restarts")
     flag = _exact_int(flag, "flag")
+    _pinned('MASK32', 4294967295)
     word = num_restarts & MASK32
     if (flag & 0xFF) == 1:
         word |= 0x80000000
@@ -237,6 +255,7 @@ class _GuardedBuffer:
         self.data = bytearray()
 
     def append(self, piece):
+        _pinned('STRING_MAX', 0x3FFFFFFFFFFFFFFF)
         if STRING_MAX - len(self.data) < len(piece):
             raise LengthError()
         self.data += piece
@@ -263,10 +282,12 @@ class HashIndexAnnex:
         # negative spellings (e.g. -1 == 0xffffffffffffffff) exceed 0xfd and
         # disable the annex instead of storing reserved bucket sentinels
         # 0xff (empty) or 0xfe (collision).
+        _pinned('MASK64', 18446744073709551615)
         restart_index = _exact_int(restart_index, "restart_index") & MASK64
         if restart_index > 0xFD:
             self.enabled = 0
             return
+        _pinned('HASH_SEED', 0x18D)
         digest = hash32(user_key, HASH_SEED)
         self.entries.append((digest, restart_index & 0xFF))
         self.accumulator += self.increment
@@ -374,8 +395,10 @@ class BlockBuilder:
             raise ValueError("hash annex requires an 8-byte internal-key "
                              "trailer")
         if restart:
+            _pinned('MASK32', 4294967295)
             self.restarts.append(size_at_entry & MASK32)
             # 0x612a451: addq $0x4,0x40(%r13) wraps estimate mod 2**64.
+            _pinned('MASK64', 18446744073709551615)
             self.estimate = (self.estimate + 4) & MASK64
             self.counter = 0
         non_shared = len(key) - shared
@@ -397,6 +420,7 @@ class BlockBuilder:
             self.annex.add(user_key, len(self.restarts) - 1)
         self.counter = _s32(self.counter + 1)
         # 0x612a325..0x612a33a: add 0x10(%r13),%rax; sub %rcx,%rax wraps u64.
+        _pinned('MASK64', 18446744073709551615)
         self.estimate = (self.estimate + len(self.buffer) - size_at_entry) & MASK64
         if self.use_delta:
             self.last_key = bytearray(key)
@@ -405,11 +429,13 @@ class BlockBuilder:
 
     def finish(self):
         for restart in self.restarts:
+            _pinned('MASK32', 4294967295)
             self.buffer.append((restart & MASK32).to_bytes(4, "little"))
         flag = 0
         if self.annex.live():
             count = num_buckets(self.annex.accumulator)
             # 0x6129d1e..0x6129d2a: lea 0x2(%rcx,%rdx,1),%rdx; cmp $0x10000,%rdx; ja
+            _pinned('MASK64', 18446744073709551615)
             if ((self.estimate + count + 2) & MASK64) <= 0x10000:
                 self.annex.finish(self.buffer)
                 flag = 1
@@ -437,6 +463,7 @@ class BlockBuilder:
 
     def estimate_after_kv(self, key_size, value_size):
         # Slice sizes are qwords.
+        _pinned('MASK64', 18446744073709551615)
         key_size = _exact_int(key_size, "key_size") & MASK64
         value_size = _exact_int(value_size, "value_size") & MASK64
         total = self.estimate + key_size
