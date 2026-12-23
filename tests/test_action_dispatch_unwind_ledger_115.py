@@ -28,6 +28,11 @@ class ActionDispatchUnwindLedgerTest(unittest.TestCase):
         self.assertEqual(s['by_status'], {'equal': [732, 703975], 'open': [1, 1329], 'padding': [42, 29703]})
         self.assertEqual(s['open_by_reason'], {'no-record': [1, 1329]})
 
+    def test_padding_is_compiled_side(self):
+        out = subprocess.run([sys.executable, str(PACKET / 'padding.py')], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        self.assertIn('padding windows 42 bytes 29703 node-padded 0 compiled-padded 42', out.stdout)
+
     def test_router_counterexamples_and_new_measurements(self):
         with (PACKET / 'ledger.tsv').open() as fh:
             current = {r['start']: r for r in csv.DictReader(fh, delimiter='\t')}
