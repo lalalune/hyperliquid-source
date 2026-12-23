@@ -30,28 +30,38 @@ holding the function.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 685 | 684,292 | 680: 34 raw-equal, 646 equal outside relocations |
+| A registered | 691 | 692,417 | 690: 35 raw-equal, 655 equal outside relocations |
 | B own-location | 0 | 0 | 0 |
-| M owner-inventory | 44 | 106,501 | 0 |
+| M owner-inventory | 40 | 102,561 | 0 |
 | C private callee | 31 | 33,048 | 0 |
-| **Counted** | **760** | **823,841** | **680** |
+| **Counted** | **762** | **828,026** | **690** |
 | library, only action-dispatch callers | 2 | 1,544 | not counted |
-| open, sysroot Locations only | 17 | 33,954 | not counted |
+| open, sysroot Locations only | 16 | 33,041 | not counted |
 | open, router caller elsewhere | 2 | 32,654 | not counted |
 
-`total_function_windows` for action-dispatch is 760: 34 raw-equal, 646 equal only outside relocations, 0 differing
-outside relocations, 80 not compared in the committed catalogue (44 M, 31 C, and 5 A windows registered after the
-catalogue was last generated: `0x2c32660`, `0x5575080`, `0x5575380` (768 B each) and `0x55fbc70`, `0x55fbfe0`
-(869 B each)). `research/progress.json` stores 34 and 646, the compared A counts of this table.
+`total_function_windows` for action-dispatch is 762: 35 raw-equal, 655 equal only outside relocations, 0 differing
+outside relocations, 72 not compared in the committed catalogue (40 M, 31 C, and 1 A window registered after the
+catalogue was last generated). `research/progress.json` stores 35 and 655, the compared A counts of this table.
 
-Refresh of 2026-12-23 (offline.log): since the first run (761 functions), 8 M and C functions were registered as
+Third refresh of 2026-12-23, on main `e0d932db31` (offline.log): total unchanged at 762. Four M router-entry handlers
+were registered as action-dispatch by other sessions and moved to A: spot_user `0x2ceb570` (901 B) and the cwithdraw
+entry triplet `0x2c697a0` / `0x55f52d0` / `0x55f56a0` (970 / 970 / 1,099 B). Compared A grew from 679 to 690.
+
+Second refresh of 2026-12-23, on main `0a2fc38cce` (offline.log): 760 + 3 - 1 = 762. Joined A (registered as
+action-dispatch by other sessions): `0x277eab0` (4,160 B, differing-callee copy), `0x3d4f490` (239 B, ApproveAgent
+valid_until millis parser) and `0x41d5c40` (100 B, order-batch weight). Left A: `0x2d55d30` (314 B), whose
+differing-callee copy window is now registered under dex-registry. The sysroot-only open row `0x231eb90` (913 B) was
+registered elsewhere and left the open set. One already-compared A window is no longer in the catalogue compared
+set (680 to 679 compared, 646 to 645 normalized).
+
+Earlier refresh of 2026-12-23 (offline.log): since the first run (761 functions), 8 M and C functions were registered as
 action-dispatch (validator_l1_vote `0x285c300` / `0x50a4f80` / `0x50a53b0`, the cdeposit rate gates `0x55fbc70` /
 `0x55fbfe0` and the three 768 B steps above), `0x4200d90` (249 B, registered as action-dispatch, not a row before)
 joined A, and the two 507 B C rows `0x1d73960` and `0x5258e50` were registered as
 `serde_json from_trait::<Option<MultiSigSigners>>` with dependency `vendored-crates`, so they left the counted set
 (761 + 1 - 2 = 760).
 
-- All 44 M rows are `router-entry` handlers and wrappers, among them the handler triplets that issue 3924 lists
+- All 40 M rows are `router-entry` handlers and wrappers, among them the handler triplets that issue 3924 lists
   (gov_propose, agent_send_asset, validator_l1_vote, evm_raw_tx, set_global, spot_user, cwithdraw, claim_rewards,
   net_child_vault_positions, liquidate, trailing_stop_order, reassess_fees, spot_deploy, send_to_evm_with_data,
   create_sub_account, hip3_deploy). checks.py prints where each issue start sits.
