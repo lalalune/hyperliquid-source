@@ -122,12 +122,15 @@ def format_human_size(value):
 
 def elapsed_ns(last_value, prev_value):
     """The 0x5eee580 helper (elapsed.txt): last - prev when prev < last,
-    else last.  Unsigned 64-bit arithmetic."""
+    else 0.  Unsigned 64-bit arithmetic.  The sibling consumer model
+    (tools/snapshot_consumer_8360_115.py) pins the same helper:
+    `mov $0x0,%edx; cmovae %rdx,%rax` with rdx just zeroed, so the
+    prev >= last arm returns 0, not last."""
     last_value = _qword("last_value", last_value)
     prev_value = _qword("prev_value", prev_value)
     if prev_value < last_value:
         return (last_value - prev_value) & MASK64
-    return last_value
+    return 0
 
 
 def divide_by_1e6(value):
