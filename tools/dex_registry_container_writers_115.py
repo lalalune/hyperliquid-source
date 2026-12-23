@@ -44,6 +44,17 @@ def _require_fields(*names):
         if name not in globals():
             raise ValueError("state is missing field %r" % name)
 
+
+def _pinned(name, expected):
+    # MASK is the u64 mask, NICHE the pending-prefix
+    # sentinel, OK_WORD the success result word,
+    # MAP_ELEM/SEQ_ELEM the container element strides and
+    # HEAP_BASE/STACK_TOP/CLOBBER the machine layout:
+    # rebound, another count/end/result/state was read.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 TARGET = eng.TARGET
 SHA115 = eng.SHA115
 MASK = (1 << 64) - 1
@@ -324,6 +335,8 @@ class Machine:
 
     def __init__(self, image, real, stubs, slots, cover):
         _require_fields('HEAP_BASE', 'STACK_TOP')
+        _pinned('HEAP_BASE', 805306368)
+        _pinned('STACK_TOP', 2130706432)
         self.image, self.real, self.stubs, self.slots, self.cover = image, real, stubs, slots, cover
         self.regs = [0] * 16
         self.xmm = [0] * 16
@@ -461,6 +474,7 @@ class Machine:
 
     def call_stub(self, fn):
         _require_fields('CLOBBER')
+        _pinned('CLOBBER', 6655295901103053916)
         args = tuple(self.regs[r] for r in (7, 6, 2, 1, 8, 9))
         for r in (0, 1, 2, 6, 7, 8, 9, 10, 11):
             self.regs[r] = CLOBBER
@@ -647,10 +661,12 @@ class PatchedImage(Image):
 class Rng:
     def __init__(self, seed):
         _require_fields('MASK')
+        _pinned('MASK', 18446744073709551615)
         self.s = (seed * 0x9E3779B97F4A7C15 + 1) & MASK
 
     def next(self):
         _require_fields('MASK')
+        _pinned('MASK', 18446744073709551615)
         x = self.s
         x ^= (x << 13) & MASK
         x ^= x >> 7
@@ -721,6 +737,7 @@ def m_header(vec, n, log, bad=None):
 
 def state_tuple(cfg, target):
     _require_fields('NICHE')
+    _pinned('NICHE', 9223372036854775808)
     return (0 if cfg[2] == 2 else NICHE, 1, 0, target, 2, cfg)
 
 
@@ -757,6 +774,10 @@ def m_elem(cfg, target, item, plan, counters, log, bad=None):
 def m_loop(kind, words, vec, cfg, items, plan, alloc_fail, bad=None):
     """Whole-loop reconstruction.  Returns (out words, log, panic)."""
     _require_fields('MAP_ELEM', 'MASK', 'OK_WORD', 'SEQ_ELEM', 'Vec', 'm_elem', 'm_entry', 'm_finish_tail', 'm_header')
+    _pinned('MASK', 18446744073709551615)
+    _pinned('OK_WORD', 9223372036854775812)
+    _pinned('MAP_ELEM', 16)
+    _pinned('SEQ_ELEM', 32)
     log = []
     elem = MAP_ELEM if kind == 'map' else SEQ_ELEM
     allocs = [0]
@@ -811,6 +832,8 @@ def m_loop(kind, words, vec, cfg, items, plan, alloc_fail, bad=None):
 def m_wrapper(repr_words):
     """The seq wrapper: container words (cap, ptr, head, len) -> nine iterator words."""
     _require_fields('NICHE', 'SEQ_ELEM')
+    _pinned('NICHE', 9223372036854775808)
+    _pinned('SEQ_ELEM', 32)
     cap, ptr, head, ln = repr_words
     if cap == NICHE:
         root, height, ln2 = ptr, head, ln
