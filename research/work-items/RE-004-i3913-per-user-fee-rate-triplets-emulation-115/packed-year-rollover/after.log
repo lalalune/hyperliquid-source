@@ -1,0 +1,17 @@
+   Compiling node115-fees v0.1.0 (repo/src/node115-fees)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.35s
+     Running tests/fee_rate_triplets_emulation_115.rs (work/fee/build/debug/deps/fee_rate_triplets_emulation_115-220cd1cc98b84cba)
+
+running 2 tests
+test packed_naive_date_matches_115_leap_and_year_boundaries ... ok
+test emulated_115_fee_rate_triplets_vectors_match_rust_bit_for_bit ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/packed_year_rollover.rs (work/fee/build/debug/deps/packed_year_rollover-eeecd50408c80219)
+
+running 2 tests
+test december_keys_agree_with_node_year_table ... ok
+test january_window_reads_december_and_ignores_zero_weekday_decoy ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
