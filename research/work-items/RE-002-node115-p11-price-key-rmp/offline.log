@@ -1,0 +1,14 @@
+$ rustc +1.95.0 -V; cargo +1.95.0 -V; sha256sum artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-002-node115-p11-price-key-rmp/rebuild.py --build $TMPDIR/pk4 --write   (clean build)
+compiled functions 569 matched FDEs 3
+{"functions": 3, "bytes": 1977, "raw_equal": 1878, "checked_literals": 0, "callee_extent_equal": 27, "callee_extent_differs": 3, "negative_controls_failed_as_expected": 6, "distinct_bodies": 1}
+registered functions, bytes: 3 1977
+$ python3 research/work-items/RE-002-node115-p11-price-key-rmp/rebuild.py --build $TMPDIR/pk5   (second clean build, must reproduce the stored result)
+compiled functions 569 matched FDEs 3
+build reproduces the stored result
+{"functions": 3, "bytes": 1977, "raw_equal": 1878, "checked_literals": 0, "callee_extent_equal": 27, "callee_extent_differs": 3, "negative_controls_failed_as_expected": 6, "distinct_bodies": 1}
+$ python3 research/work-items/RE-002-node115-p11-price-key-rmp/rebuild.py   (replay from committed files)
+{"functions": 3, "bytes": 1977, "raw_equal": 1878, "checked_literals": 0, "callee_extent_equal": 27, "callee_extent_differs": 3, "negative_controls_failed_as_expected": 6, "distinct_bodies": 1}
