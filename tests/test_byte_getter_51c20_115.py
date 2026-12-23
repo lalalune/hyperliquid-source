@@ -258,6 +258,26 @@ def main():
             setattr(subject, _field_name, _saved)
     check(byte_getter(_src) == 0x41, "intact module still returns first vector byte")
 
+    # A bytearray assigned after construction aliases an
+    # external buffer (construction itself stores a bytes
+    # copy): clearing it flipped the getter to the default
+    # arm without the modelled vector changing.
+    src = ByteSource(0, 0, b"\x41", 0x99)
+    _alias = bytearray(b"\x41")
+    src.vector = _alias
+    expect_raises(lambda: byte_getter(src),
+                  "aliased bytearray vector raises")
+    _alias.clear()
+    expect_raises(lambda: byte_getter(src),
+                  "cleared aliased vector still raises")
+    src = ByteSource(1, 0, b"\x41", 0x99)
+    src.vector = bytearray(b"\x42")
+    check(byte_getter(src) == 0,
+          "aliased vector unread on non-negative selector")
+    src = ByteSource(0, 0, bytearray(b"\x41"), 0x99)
+    check(byte_getter(src) == 0x41,
+          "bytearray at construction still copies and reads")
+
     print("%d checks pass" % CHECKS[0])
 
 
