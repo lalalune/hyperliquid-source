@@ -25,12 +25,12 @@ places it is possible, not that one was done.
 
 | Scope | Objects | Bytes | Equal to a build | Open | Open, every user compared | Open, some user uncompared |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| exclusive | 1,800 | 83,669 | 38,105 | 45,564 | 15,794 | 29,770 |
-| shared | 529 | 11,830 | 4,982 | 6,848 | 993 | 5,855 |
+| exclusive | 1,800 | 83,669 | 38,105 | 45,564 | 16,030 | 29,534 |
+| shared | 528 | 11,829 | 4,981 | 6,848 | 1,009 | 5,839 |
 
 Open exclusive bytes by kind (largest first): text, referenced 12,928; panic location 10,800; jump table 10,172; binary data, referenced 5,825; Rust vtable 3,568; constant loaded by code 1,008. Against the 857 inventory open jump tables were 6,368 B: the 12 functions added to the inventory carry their own tables.
 
-Open exclusive text objects: 358 (6,233 B) occur verbatim in `src/`; 208 (6,762 B) do not.
+Open exclusive text objects: 359 (6,259 B) occur verbatim in `src/`; 207 (6,736 B) do not.
 
 ## Observations, inferences, unknowns
 

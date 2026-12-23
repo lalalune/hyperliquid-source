@@ -1,5 +1,5 @@
 $ git rev-parse HEAD
-ec3f47d4a50892e90c47d3df6628cfa2d7a10e7e
+e11f7bf5e5984086403f63f7649c0477b31252e8
 $ ls -l work/RE-002-node115-data-objects/refs.pickle (rebuilt by RE-002 scan.py 4 on 2026-12-23)
 -rw-rw-r-- 1 user user 40230938 Dec 23 12:25 work/RE-002-node115-data-objects/refs.pickle
 $ python3 research/work-items/RE-012-node115-node-runtime-data-inventory/data_inventory.py
@@ -28,24 +28,24 @@ $ python3 research/work-items/RE-012-node115-node-runtime-data-inventory/data_in
    "zero words, referenced": 32
   },
   "open_bytes": 45564,
-  "open_bytes_all_users_compared": 15794,
-  "open_bytes_some_user_uncompared": 29770,
+  "open_bytes_all_users_compared": 16030,
+  "open_bytes_some_user_uncompared": 29534,
   "open_text_in_source": {
-   "bytes": 6233,
-   "objects": 358
+   "bytes": 6259,
+   "objects": 359
   },
   "open_text_not_in_source": {
-   "bytes": 6762,
-   "objects": 208
+   "bytes": 6736,
+   "objects": 207
   }
  },
  "shared": {
-  "bytes": 11830,
+  "bytes": 11829,
   "differs_by_link_packets_bytes": 0,
   "equal_by_link_packets_bytes": 55,
-  "equal_bytes": 4982,
-  "equal_objects": 238,
-  "objects": 529,
+  "equal_bytes": 4981,
+  "equal_objects": 237,
+  "objects": 528,
   "open_by_kind": {
    "Rust vtable": 1560,
    "binary data, referenced": 612,
@@ -62,8 +62,8 @@ $ python3 research/work-items/RE-012-node115-node-runtime-data-inventory/data_in
    "zero words, referenced": 24
   },
   "open_bytes": 6848,
-  "open_bytes_all_users_compared": 993,
-  "open_bytes_some_user_uncompared": 5855,
+  "open_bytes_all_users_compared": 1009,
+  "open_bytes_some_user_uncompared": 5839,
   "open_text_in_source": {
    "bytes": 1203,
    "objects": 71
@@ -74,5 +74,6 @@ $ python3 research/work-items/RE-012-node115-node-runtime-data-inventory/data_in
   }
  }
 }
+
 $ python3 research/work-items/RE-012-node115-node-runtime-data-inventory/data_inventory.py --check
 check equal
