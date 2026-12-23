@@ -130,7 +130,6 @@ codegen-units=16
 autocfg={path="../../src/node-runtime/vendor/autocfg-1.5.1"}
 byteorder={path="../../src/node-runtime/vendor/byteorder-1.5.0"}
 num-traits={path="../../src/node-runtime/vendor/num-traits-0.2.19"}
-paste={path="../../src/node115-l1-block-number-precompile/vendor/paste-1.0.15"}
 proc-macro2={path="../../src/node-runtime/vendor/proc-macro2-1.0.107"}
 quote={path="../../src/node-runtime/vendor/quote-1.0.47"}
 rmp={path="rmp"}
@@ -152,7 +151,7 @@ with tempfile.TemporaryDirectory(dir="work") as folder:
     app.write_text(app.read_text().split("[dependencies.tikv")[0] +
                    '[dependencies.p19_g2]\npath="../g2"\n')
     (p / "app/src/main.rs").write_bytes((here / "probe.rs").read_bytes())
-    shutil.copytree("src/node115-db/vendor/rmp-0.8.14", p / "rmp")
+    shutil.copytree("src/node-runtime/vendor/rmp-0.8.15", p / "rmp")
     shutil.copytree("src/node-runtime/vendor/rmp-serde-1.3.0", p / "codec")
     group = p / "g2/src/lib.rs"
     group.write_text(group.read_text().replace("pub fn run() {", "pub fn run() { keep_model();") + """
