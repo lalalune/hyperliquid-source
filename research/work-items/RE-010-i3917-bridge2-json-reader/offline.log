@@ -1,0 +1,17 @@
+$ sh research/work-items/RE-010-i3917-bridge2-json-reader/build.sh work/bj1 && python3 -B .../census.py --write work/bj1/units12     (first clean build)
+('bridge', '') 1 16812
+windows 1 bytes 16812 {'already registered': 9736}
+$ sh .../build.sh work/bj2 && python3 -B .../census.py --verify --rebuild work/bj2/units12     (second clean build)
+verified 1 windows 16812 bytes 15682 raw-equal
+$ bodies equal to the target per unit count (first build)
+units12 0x3655f00 0x3f80c30 0x40b5b20
+units16 0x3655f00 0x3f80c30 0x3f83c50 0x3f84de0
+$ sizes by harness variant (scratch builds)
+VoteTracker reader                 units  Bridge2 reader  deposit / withdrawal / validator set tracker reader
+derived                                5           16812  4355 / 4195 / 4210   two stack slots exchanged, result pointer in RAX
+derived                               16           17240  4355 / 4195 / 4210
+deserialize marked #[inline]           5           17240  4254 / 4100 / 4115
+deserialize marked #[inline]       8, 16           17240  4352 / 4192 / 4207
+deserialize marked #[inline]          11           17240  4237 / 4079 / 4090
+deserialize marked #[inline]          12           16812  4352 / 4079 / 4090
+#115                                               16812  4352 / 4192 / 4207
