@@ -88,6 +88,18 @@ INLINED = {
 SPEC = dict(enum='Action', tag='type', niche_base=0x86, dataful='VoteGlobal')
 
 
+
+def _pinned(name, expected):
+    # SPEC/VARIANTS/SUFFIX_ACTION/RENAMES/UNIT/
+    # PAYLOAD_AT_ZERO/INLINED are the reconstructed
+    # Action serializer spec and U64 the tag-word
+    # width: rebound, default_spec spelled another
+    # enum/order/wire-name set or a tag word was
+    # refused at a narrower width.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 def wire_name(spec, rust):
     if type(spec) is not dict or type(rust) is not str:
         raise ValueError('wire name requires exact dict spec and str rust')
@@ -99,6 +111,13 @@ def wire_name(spec, rust):
 
 
 def default_spec():
+    _pinned('SPEC', {'enum': 'Action', 'tag': 'type', 'niche_base': 134, 'dataful': 'VoteGlobal'})
+    _pinned('VARIANTS', ('Noop', 'ApproveAgent3', 'BatchModify', 'Cancel', 'CancelByCloid', 'ClaimRewards', 'CreateSubAccount', 'CreateVault', 'EvmRawTx', 'ForceIncreaseEpoch', 'Liquidate', 'LinkStakingUser', 'Modify', 'NetChildVaultPositions', 'Order', 'RegisterReferrer', 'RegisterValidator', 'CValidator', 'ScheduleCancel', 'SetDisplayName', 'VoteGlobal', 'ValidatorL1Vote', 'ValidatorL1Stream', 'ValidatorL1Status', 'ValidatorL1UpdateReferenceOracle', 'SetGlobal', 'SetReferrer', 'SpotDeploy', 'SpotUser', 'SpotSend', 'SignValidatorSetUpdate', 'SubAccountModify', 'SubAccountTransfer', 'SubAccountSpotTransfer', 'TokenDelegate', 'TwapCancel', 'TwapOrder', 'UpdateIsolatedMargin', 'TopUpStrictIsolatedMargin', 'UpdateUserLeverage', 'UsdSend', 'ValidatorSignWithdrawal', 'VaultDistribute', 'VaultModify', 'VaultTransfer', 'VoteEthDeposit', 'VoteEthFinalizedValidatorSetUpdate', 'VoteEthFinalizedWithdrawal', 'Withdraw3', 'GovPropose', 'GovVote', 'UsdClassTransfer', 'MultiSig', 'ConvertToMultiSigUser', 'ApproveBuilderFee', 'StartFeeTrial', 'SystemBole', 'SystemSpotSend', 'DeployerSendToEvmForFrozenUser', 'SystemUsdClassTransfer', 'CSigner', 'CWithdraw', 'CDeposit', 'CUserModify', 'ReassessFees', 'EvmUserModify', 'ReserveRequestWeight', 'FinalizeEvmContract', 'Hip3Deploy', 'SendAsset', 'SystemApproveBuilderFee', 'SystemSendAsset', 'AgentEnableDexAbstraction', 'UserDexAbstraction', 'Bole', 'SendToEvmWithData', 'UserPortfolioMargin', 'UserSetAbstraction', 'AgentSetAbstraction', 'UserOutcome', 'GossipPriorityBid', 'AgentSendAsset', 'Hip3LiquidatorTransfer', 'L1ValidatorVoteBridgeDeposit', 'AuthorizeAqav2Role', 'StakingLinkDisableTradingUser', 'VoteL1Hash', 'VoteAbciDigest', 'ActivateOutcomeDeployer', 'TrailingStopOrder', 'OutcomeDeploy', 'CDeposit2'))
+    _pinned('SUFFIX_ACTION', frozenset(['CSigner', 'CValidator', 'ForceIncreaseEpoch', 'NetChildVaultPositions', 'RegisterValidator', 'SetGlobal', 'SignValidatorSetUpdate', 'SystemApproveBuilderFee', 'SystemBole', 'SystemSendAsset', 'SystemSpotSend', 'SystemUsdClassTransfer', 'ValidatorSignWithdrawal', 'VoteEthDeposit', 'VoteEthFinalizedValidatorSetUpdate', 'VoteEthFinalizedWithdrawal', 'VoteGlobal']))
+    _pinned('RENAMES', {'ApproveAgent3': 'approveAgent', 'TopUpStrictIsolatedMargin': 'topUpIsolatedOnlyMargin', 'UpdateUserLeverage': 'updateLeverage', 'Hip3Deploy': 'perpDeploy', 'Bole': 'borrowLend', 'TrailingStopOrder': 'trailingStop'})
+    _pinned('UNIT', frozenset(['AgentEnableDexAbstraction', 'ClaimRewards', 'Noop']))
+    _pinned('PAYLOAD_AT_ZERO', frozenset(['ReassessFees', 'VoteGlobal']))
+    _pinned('INLINED', {(45933936, 'SpotUser'): 'load-u32@self+8', (57360256, 'ValidatorL1Stream'): 'load-u64@self+16,load-u64@self+24'})
     return dict(SPEC, variants=list(VARIANTS), suffix_action=set(SUFFIX_ACTION), renames=dict(RENAMES),
                 unit=set(UNIT), payload_at_zero=set(PAYLOAD_AT_ZERO), inlined=dict(INLINED))
 
@@ -109,6 +128,7 @@ def spec_serialize(spec, tag, copy=None):
     # negative or wider int is no first word at all, yet spelled
     # the dataful arm or outside-table (2**64 + 0x86 truncates
     # to the Noop word in the native register).
+    _pinned('U64', 18446744073709551615)
     if type(spec) is not dict or type(tag) is not int or not 0 <= tag <= U64 \
             or (copy is not None and type(copy) is not int):
         raise ValueError('spec serialize requires exact dict spec, u64 int tag and int copy')
