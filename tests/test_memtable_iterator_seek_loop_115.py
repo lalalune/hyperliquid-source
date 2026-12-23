@@ -285,6 +285,45 @@ def test_packet_checks():
           and "instructions" not in records)
 
 
+
+def test_tampered_pinned_constants_2015():
+    # MASK64=0 zeroed ror12; MASK32=0 zeroed the probe base; a
+    # rebound MASK_CONST moved every probe position; a deleted
+    # MASK64 crashed raw. The short length-prefix arm reads no
+    # mask and stays unread.
+    import memtable_iterator_seek_loop_115 as subject
+    saved = (subject.MASK64, subject.MASK32, subject.MASK_CONST)
+
+    def refused(call, label):
+        try:
+            call()
+        except ValueError:
+            return
+        raise AssertionError(label)
+
+    try:
+        subject.MASK64 = 0
+        refused(lambda: ror12(1), "tampered MASK64 accepted")
+        subject.MASK64 = saved[0]
+        subject.MASK32 = 0
+        refused(lambda: probe_base(0xFFFFFFFF, 0xFFFFFFFF),
+                "tampered MASK32 accepted")
+        check("short prefix unread mask",
+              parse_length_prefix(bytes([3, 1, 2, 3])) == (3, 1))
+        subject.MASK32 = saved[1]
+        subject.MASK_CONST = 1
+        refused(lambda: probe_passes([~0], 8, 1, 1),
+                "tampered MASK_CONST accepted")
+        subject.MASK_CONST = saved[2]
+        del subject.MASK64
+        refused(lambda: mask_bits(1), "deleted MASK64 accepted")
+    finally:
+        subject.MASK64, subject.MASK32, subject.MASK_CONST = saved
+    check("ror12 intact", ror12(1) == (1 << 52))
+    check("probe_base intact",
+          probe_base(0xFFFFFFFF, 0xFFFFFFFF) == 0xFFFFFFFE)
+
+
 def main():
     test_probe_math()
     test_length_prefix()
@@ -298,6 +337,7 @@ def main():
     test_unknown_predicate_polarity()
     test_perf_events()
     test_packet_checks()
+    test_tampered_pinned_constants_2015()
     print("ALL MODEL TESTS PASSED")
     return 0
 

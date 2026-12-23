@@ -333,3 +333,52 @@ if __name__ == "__main__":
     main()
     test_deleted_module_fields_refused()
 
+def test_tampered_pinned_constants_2015():
+    # MASK64=0 zeroed the custom secret; PRIME32_1=1 left the
+    # scramble unmultiplied; PRIME64_1=1 spelled the merge start
+    # as the bare length. The seed-0 delegate arm reads none of
+    # them and stays unread.
+    saved = (m.MASK64, m.PRIME32_1, m.PRIME64_1)
+
+    class _Env:
+        def delegate(self, data, length):
+            return (data, length)
+
+    try:
+        m.MASK64 = 0
+        try:
+            custom_secret(1)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("tampered MASK64 accepted")
+        m.MASK64 = saved[0]
+        m.PRIME32_1 = 1
+        acc = [1] + [0] * 7
+        try:
+            scramble_acc(acc, [0] * 24)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("tampered PRIME32_1 accepted")
+        assert acc == [1] + [0] * 7
+        m.PRIME32_1 = saved[1]
+        m.PRIME64_1 = 1
+        assert hash_long_seed(bytearray(0), 7, 9, 0, _Env()) == (7, 9)
+        try:
+            hash_long_seed(bytearray(0), 0, 0, 1, _Env())
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("tampered PRIME64_1 accepted")
+    finally:
+        m.MASK64, m.PRIME32_1, m.PRIME64_1 = saved
+    assert custom_secret(0) == list(DEFAULT_SECRET)
+    acc = [1] + [0] * 7
+    scramble_acc(acc, [0] * 24)
+    assert acc[0] == 0x9E3779B1
+    check(True, "tampered pinned constants refused")
+
+
+if __name__ == "__main__":
+    test_tampered_pinned_constants_2015()

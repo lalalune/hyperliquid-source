@@ -41,6 +41,12 @@ def _count(value):
     # inputs are still refused.
     if type(value) is not int:
         raise ValueError("count must be an unsigned 32-bit integer")
+    # UINT32_MAX is the addl's dword width: rebound, the count
+    # incremented at the wrong width (UINT32_MAX=0 returned 0
+    # for every count); deleted, it crashed raw.
+    if type(globals().get("UINT32_MAX")) is not int or \
+            globals().get("UINT32_MAX") != (1 << 32) - 1:
+        raise ValueError("UINT32_MAX constant is not the dword mask")
     return value & UINT32_MAX
 
 

@@ -16,13 +16,26 @@ SECOND_CALLEE = 0x5F6C300
 MASK64 = (1 << 64) - 1
 MASK32 = (1 << 32) - 1
 
+def _pinned(name, expected):
+    # MASK32/MASK64 are the native dword/qword widths and
+    # ENTRY_CALL the recorded entry callee: rebound, counts and
+    # spans read at the wrong width and the event log names a
+    # callee the binary never calls; deleted, they crashed raw.
+    # Checked only where each is read.
+    if type(globals().get(name)) is not int or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 
 def _signed64(value):
+    _pinned("MASK64", (1 << 64) - 1)
     value &= MASK64
     return value - (1 << 64) if value >= (1 << 63) else value
 
 
 def _signed32(value):
+    _pinned("MASK32", (1 << 32) - 1)
     value &= MASK32
     return value - (1 << 32) if value >= (1 << 31) else value
 
@@ -80,6 +93,7 @@ def last_slot_scan(count, entries, first, second):
         ("first", index, result) and ("second", count, result).
     """
     count = _signed32(_exact_int(count, "count"))
+    _pinned("ENTRY_CALL", 0x60D5390)
     events = [("entry_call", ENTRY_CALL)]
     # 0x5d52bc2 computes the difference in r14d before the signed guard.
     idx = _signed32(count - 1)

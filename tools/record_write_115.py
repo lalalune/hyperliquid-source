@@ -74,6 +74,18 @@ RWLOCK_OK = (0, 0x10, 0x6E)
 STATS_ARM1 = 0x27
 STATS_ARM2 = 0x25
 
+def _pinned(name, expected):
+    # MASK32/MASK64 are the native dword/qword widths,
+    # TRAILER_TYPE the built key's type byte and INLINE_LIMIT
+    # the heap-allocation threshold: rebound, lengths encode at
+    # the wrong width, trailers/inline verdicts lie and folds
+    # truncate; deleted, they crashed raw. Checked only where
+    # each is read.
+    if type(globals().get(name)) is not int or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 # The seven ProtectionInfo validation messages (merged ground,
 # #2108: addresses and lengths pinned there).
 VALIDATE_MESSAGES = {
@@ -93,6 +105,7 @@ def varint_len(value):
     The encoder 0x61bd410 takes the value in esi, so it is
     read at dword width before measuring.
     """
+    _pinned("MASK32", (1 << 32) - 1)
     value &= MASK32
     n = 1
     while value >= 0x80:
@@ -108,6 +121,7 @@ def encode_varint32(value):
     window is 32-bit, so it is read at dword width (at most
     5 bytes out).
     """
+    _pinned("MASK32", (1 << 32) - 1)
     value &= MASK32
     out = bytearray()
     while True:
@@ -143,6 +157,7 @@ def decode_varint32(buf, pos, limit=None):
         byte = buf[i]
         i += 1
         if byte < 0x80:
+            _pinned("MASK32", (1 << 32) - 1)
             return ((result | (byte << shift)) & MASK32, i - pos)
         result |= (byte & 0x7F) << shift
         shift += 7
@@ -198,6 +213,9 @@ def build_internal_key(key, tag, second=b""):
     """
     _refuse_strided(key, "key")
     _refuse_strided(second, "second")
+    _pinned("TRAILER_TYPE", 0x16)
+    _pinned("INLINE_LIMIT", 0xC8)
+    _pinned("MASK64", (1 << 64) - 1)
     prefix = encode_varint32(len(key) + 8)
     trailer = ((tag << 8) | TRAILER_TYPE) & MASK64
     buf = prefix + bytes(key) + bytes(second) + trailer.to_bytes(8, "little")
@@ -274,6 +292,7 @@ def resolve_value(direct, first_slice, second_slice, byte_in,
     `width` (1/2/4/8 bytes) at out_slot, a bytearray slice
     position; width 0 or outside {1, 2, 4, 8} stores nothing.
     Returns (resolved, stored_bytes)."""
+    _pinned("MASK64", (1 << 64) - 1)
     if direct is not None:
         resolved = direct & MASK64
     else:
@@ -315,6 +334,7 @@ def validate_record(buffer, key_capacity, protection_qword, hash64):
         return (False, VALIDATE_MESSAGES["value_too_long"][1])
     key_payload = buffer[key_start:key_start + key_len - 8]
     value_payload = buffer[value_start:value_start + value_len]
+    _pinned("MASK64", (1 << 64) - 1)
     shifted = (trailer >> 8).to_bytes(8, "little")
     tag = bytes([trailer & 0xFF])
     fold = (
@@ -538,6 +558,7 @@ def record_write(out, owner, key, tag, options, direct, virt,
             events.append("once")
             value_end = value_at + reported_len
             if direct is not None:
+                _pinned("MASK64", (1 << 64) - 1)
                 fold = direct
                 for data, seed in (
                         ((tag & MASK64).to_bytes(8, "little"), SEED_SHIFTED_TRAILER),
@@ -576,6 +597,7 @@ def record_write(out, owner, key, tag, options, direct, virt,
 
         # code == 2: insert through 0x5f0e890.
         if direct is not None:
+            _pinned("MASK64", (1 << 64) - 1)
             fold2 = direct
             for data, seed in ((bytes(options), SEED_VALUE),
                                (bytes(out_string), SEED_VALUE)):
