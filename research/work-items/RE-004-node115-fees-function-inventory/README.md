@@ -33,13 +33,18 @@ type names, not fees source paths, and would otherwise not be counted.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 416 | 426,365 | 407 (77 raw-equal), 405,674 B |
+| A registered | 415 | 426,078 | 406 (77 raw-equal), 405,387 B |
 | B own-location | 3 | 20,040 | 0 |
 | M owner-inventory | 0 | 0 | 0 |
-| **Counted** | **419** | **446,405** | **407** |
+| **Counted** | **418** | **446,118** | **406** |
 | library, only fees callers | 2 | 3,148 | not counted |
 
-`total_function_windows` for fees is 419 (77 raw-equal, 330 equal only outside relocations, 12 not compared). Change from 416 (run of
+`total_function_windows` for fees is 418 (77 raw-equal, 329 equal only outside relocations, 12 not compared). Change from 419
+(run of 2026-12-23 ~12:30Z): -1 A row, 0x4d77470 (287 B, node115-dcopy-4d77470), which 7e19153046 (RE-001 copy rerun) re-owned to
+risk from its own callers: 0x4d705e0 (risk, perp clearinghouse user record MessagePack writer), 0x4d78c10 and 0x52c1530
+(foundation vendored rmp-serde collect_seq). Its twin 0x548e850 (fees skip-zero pair) has the single caller 0x52fc590. Accepted.
+
+Previous change, 416 -> 419 (run of
 2026-12-23 ~11:45Z): +4 A rows registered under fees by a74bcca5b6 (RE-002-node115-state-sequence-writers, issue 3929): 0x220f5b0,
 0x5279c20, and 0x224f760, 0x52c45b0, which were library rows with only fees callers before. They carry rmp_serde Locations and no
 dependency tag, like the 39 serde leads in A below. -1 M row: 0x4816260 is not a fees record. Its only caller 0x4a426f0 is the risk
