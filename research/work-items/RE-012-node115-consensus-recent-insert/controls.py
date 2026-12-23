@@ -11,45 +11,57 @@ import extract
 from link import Linker, load, place
 from target import Target
 
-PUT = """    #[track_caller]
-    pub fn insert(&mut self, k: K, v: V) {
-        if self.put(k.clone(), v) {
-            self.keys.push_back(k);
-            self.trim();
-        } else {
-            self.trim();
-        }
-    }"""
-DIRECT = """    #[track_caller]
-    pub fn insert(&mut self, k: K, v: V) {
-        match self.map.entry(k.clone()) {
+FRESH = """        let fresh = match self.map.entry(k.clone()) {
             Entry::Occupied(e) => {
                 *e.into_mut() = v;
-                self.trim();
+                false
             }
             Entry::Vacant(e) => {
                 e.insert(v);
-                self.keys.push_back(k);
-                self.trim();
+                true
+            }
+        };
+        if fresh {"""
+HELPER = """        if self.put(k.clone(), v) {"""
+PUT = """    fn put(&mut self, k: K, v: V) -> bool {
+        match self.map.entry(k) {
+            Entry::Occupied(e) => {
+                *e.into_mut() = v;
+                false
+            }
+            Entry::Vacant(e) => {
+                e.insert(v);
+                true
             }
         }
-    }"""
+    }
+
+    fn trim(&mut self) {"""
+UPSTREAM_PUSH = """use std::collections::VecDeque;
+
+pub fn push(q: &mut VecDeque<u64>, k: u64) {
+    q.push_back(k)
+}
+
+pub fn push2(q: &mut VecDeque<([u8; 20], u64)>, k: ([u8; 20], u64)) {
+    q.push_back(k)
+}
+
+"""
+BINS = ('hashes', 'small', 'addrs')
 EDITS = {
-    'entry-match-in-insert': ('src/common.rs', PUT, DIRECT),
-    'inline-hint-on-insert_entry': ('src/l1_map.rs', '    pub fn insert_entry(', '    #[inline]\n    pub fn insert_entry('),
-    'no-upstream-grow': ('src/bin/hashes.rs', '    black_box(up::push as fn(&mut VecDeque<u64>, u64));\n', ''),
+    'put-helper': [('src/common.rs', FRESH, HELPER), ('src/common.rs', '    fn trim(&mut self) {', PUT)],
+    'remove-without-block': [('src/common.rs', 'self.map.remove(&{ k });', 'self.map.remove(&k);')],
+    'inline-hint-on-insert_entry': [('up/src/l1_map.rs', '    pub fn insert_entry(', '    #[inline]\n    pub fn insert_entry(')],
+    'no-upstream-push': [('up/src/lib.rs', UPSTREAM_PUSH, '')],
 }
 
 
 def patch(name):
-    path, old, new = EDITS[name]
-    s = open(path).read()
-    assert s.count(old) == 1, (name, path)
-    open(path, 'w').write(s.replace(old, new))
-    if name == 'no-upstream-grow':
-        p = 'src/bin/small.rs'
-        s = open(p).read()
-        open(p, 'w').write(s.replace(old, new))
+    for path, old, new in EDITS[name]:
+        s = open(path).read()
+        assert s.count(old) == 1, (name, path)
+        open(path, 'w').write(s.replace(old, new))
 
 
 def main(out):
@@ -59,7 +71,7 @@ def main(out):
         d = os.path.join(out, name)
         env = dict(os.environ, PATCH='%s %s patch %s' % (sys.executable, os.path.join(HERE, 'controls.py'), name))
         subprocess.run(['sh', os.path.join(HERE, 'build.sh'), d], env=env, check=True, stdout=subprocess.DEVNULL)
-        for b in ('hashes', 'small'):
+        for b in BINS:
             a = int(open(os.path.join(HERE, b, 'addresses.txt')).read().split()[0], 16)
             sizes = subprocess.run(['nm', '-S', os.path.join(d, 'target/release', b)], capture_output=True,
                                    text=True, check=True).stdout.split('\n')
