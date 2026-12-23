@@ -6,7 +6,7 @@ PYTHON ?= python3
 # clone unless setup installs them too.
 setup:
 	./scripts/setup.sh
-	$(PYTHON) -m pip install --user --break-system-packages capstone==5.0.7 pytest==8.4.1 numpy==2.3.5
+	$(PYTHON) -m pip install --user --break-system-packages capstone==5.0.7 pyelftools==0.33 pytest==8.4.1 numpy==2.3.5
 pull:
 	git lfs install --local
 	git submodule update --init --recursive
