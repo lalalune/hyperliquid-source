@@ -71,6 +71,28 @@ pub(crate) fn publish(checkpoint: &Path, files: &[(&str, &[u8])]) -> io::Result<
     recover(parent)
 }
 
+/// The newest complete checkpoint an interrupted `publish` left under its
+/// `.replaced-<height>` name, for readers that must not mutate the directory
+/// (`recover` would rename it back). A live directory at the same height is
+/// the newer checkpoint, so callers only use this above the live height.
+pub(crate) fn interrupted_replacement(parent: &Path) -> Option<(u64, PathBuf)> {
+    fs::read_dir(parent)
+        .ok()?
+        .filter_map(|entry| entry.ok())
+        .filter_map(|entry| {
+            let name = entry.file_name();
+            let height: u64 = name.to_str()?.strip_prefix(REPLACED)?.parse().ok()?;
+            if name.to_str()? != format!("{REPLACED}{height}") {
+                return None;
+            }
+            let path = entry.path();
+            (path.join("CHECKPOINT_COMPLETE").is_file()
+                && path.join("checkpoint.bin").is_file())
+            .then_some((height, path))
+        })
+        .max_by_key(|(height, _)| *height)
+}
+
 /// Finish or undo whatever an interrupted `publish` left in `parent`.
 pub(crate) fn recover(parent: &Path) -> io::Result<()> {
     let names: Vec<PathBuf> = fs::read_dir(parent)?
@@ -169,6 +191,27 @@ mod tests {
             fs::read(parent.join("9/checkpoint.bin")).unwrap(),
             b"complete-old"
         );
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn interrupted_replacement_finds_newest_complete_replaced_dir() {
+        let dir = std::env::temp_dir().join(format!(
+            "hl-cpdir-interrupted-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&dir);
+        for (name, complete) in [(".replaced-2", true), (".replaced-5", true), (".replaced-9", false)] {
+            let cp = dir.join(name);
+            fs::create_dir_all(&cp).unwrap();
+            fs::write(cp.join("checkpoint.bin"), b"payload").unwrap();
+            if complete {
+                fs::write(cp.join("CHECKPOINT_COMPLETE"), b"").unwrap();
+            }
+        }
+        let (height, path) = interrupted_replacement(&dir).unwrap();
+        assert_eq!(height, 5);
+        assert_eq!(path, dir.join(".replaced-5"));
         let _ = fs::remove_dir_all(&dir);
     }
 }
