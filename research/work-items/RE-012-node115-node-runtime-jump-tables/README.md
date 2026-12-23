@@ -2,8 +2,8 @@
 
 - Component: node-runtime. Target: Linux x86-64 `artifacts/node/115/hl-node` #115, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. The captured node is read, never run.
-- Status: **partial**. 37 data objects (6,620 B of `.rodata` jump tables) that only node-runtime code uses now
-  compare equal to a build: 11 (5,704 B) of three RE-008 decoders and 26 (916 B) of twenty windows of nine other
+- Status: **partial**. 39 data objects (6,676 B of `.rodata` jump tables) that only node-runtime code uses now
+  compare equal to a build: 11 (5,704 B) of three RE-008 decoders and 28 (972 B) of twenty-two windows of ten other
   packets (window mode, 2026-12-22 and 2026-12-23). No window is registered and no gate is changed.
 
 ## Method
@@ -39,7 +39,7 @@ All 11 objects are exclusive to node-runtime and were open (0 B equal) in the da
   the union, not a sum.
 - Unknown: why the unset build partitions like 2 codegen units on this host (cargo's release default is 16).
 
-## Window mode: twenty windows of nine other packets (tables-windows.json)
+## Window mode: twenty-two windows of ten other packets (tables-windows.json)
 
 Their compiled body hash is not in one census, so `--window=START:OBJECT_DIR` takes every function of every `*.o`
 below the build directory whose length equals the registered window and whose bytes equal the node bytes outside its
@@ -68,6 +68,8 @@ may relax). Exactly one distinct body must qualify; the table check above then r
 | 0x57c3d80 | RE-002-node115-harness-rematch-05 (RE-008 artifacts harness) | 1 | 0x9351b0 | 20 |
 | 0x57d1bd0 | RE-002-node115-harness-rematch-05 (RE-008 artifacts harness) | 1 | 0x935234 | 16 |
 | 0x2abfa20 | RE-012-node115-node-runtime-p01-probes | 1 | 0x603d64 | 24 |
+| 0x5aaa810 | RE-005-node115-m-serialization-a (wire.rs, replay.py flags) | 1 | 0x939ef0 | 28 |
+| 0x5aaac40 | RE-005-node115-m-serialization-a (wire.rs, replay.py flags) | 1 | 0x939f0c | 28 |
 
 Builds of 2026-12-23: each packet's own `build.sh` (serde-family-b, artifact-map, indexed-artifact, RE-008 `artifacts`
 for the rematch-05 windows, whose census names that harness); p01-probes and wave12 are built as their verify.py
@@ -77,6 +79,8 @@ No cell differs. Running the RE-008 mode again after the refactor gives a byte-i
 
 Negative results (offline.log):
 - `0x5654bf0` (RE-012-node115-cli-structopt-derive build): no compiled body qualifies; not followed further.
+- `0x2e464f0`, `0x5a2d540`, `0x5aaa0c0`, `0x564a710`, `0x564ad60`, `0x5a8a880`: no body in the wire.rs object; these
+  windows come from placed-operand relocation waves that keep no build.
 - `0x5a645e0` (RE-012-node115-node-runtime-rejection-poll): no body qualifies, and that packet's own
   `rebuild.py --objects OUT --check` fails ("Fresh compiler functions differ") with today's tree. Its probe builds
   `src/net-utils` and `src/bincode-fork` from the live tree, which changed after the packet (96 files since
@@ -113,6 +117,9 @@ Negative results (offline.log):
       --window=0x157af30:work/b/am/$R --window=0x15001f0:work/b/iat/$R --window=0x1543bc0:work/b/ata/$R \
       --window=0x1549760:work/b/ata/$R --window=0x57c3800:work/b/ata/$R --window=0x57c3d80:work/b/ata/$R \
       --window=0x57d1bd0:work/b/ata/$R --window=0x2abfa20:work/b/p01
+    mkdir -p work/b/msa && rustc +1.95.0 --edition=2021 -O -Coverflow-checks=yes -Crelocation-model=pie -Clto=off \
+      -Ccodegen-units=1 $W/RE-005-node115-m-serialization-a/wire.rs --crate-type=rlib --emit=obj -o work/b/msa/wire.o
+    python3 $W/RE-012-node115-node-runtime-jump-tables/jumptables.py --json --window=0x5aaa810:work/b/msa --window=0x5aaac40:work/b/msa
 
 Note (observation, 2026-12-23): `RE-002-node115-serde-family-b/build.sh` sets the x86_64 target linker to `true`; with
 host = target that linker is also used for build scripts and proc-macros, so the build stops at `quote`'s build script

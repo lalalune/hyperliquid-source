@@ -1,6 +1,6 @@
 $ git rev-parse HEAD
-981f0da7faf64ab7bfbd3b445866d39444783620
-(working tree: jump-table window mode adds nine windows of five packet builds in the same commit, 2026-12-23)
+74ea34c8a64b8b1d25e10b033a99e176afc37d11
+(working tree: jump-table window mode adds two RE-005 m-serialization-a windows in the same commit, 2026-12-23)
 $ ls -l work/RE-002-node115-data-objects/refs.pickle (rebuilt by RE-002 scan.py 4 on 2026-12-23)
 40230938
 $ python3 research/work-items/RE-012-node115-node-runtime-data-inventory/data_inventory.py
@@ -9,15 +9,15 @@ $ python3 research/work-items/RE-012-node115-node-runtime-data-inventory/data_in
   "bytes": 79157,
   "differs_by_link_packets_bytes": 0,
   "equal_by_link_packets_bytes": 0,
-  "equal_bytes": 38049,
-  "equal_objects": 142,
+  "equal_bytes": 38105,
+  "equal_objects": 144,
   "objects": 1757,
   "open_by_kind": {
    "Rust vtable": 3536,
    "binary data, referenced": 5565,
    "constant loaded by code": 976,
    "function pointer table": 16,
-   "jump table": 6424,
+   "jump table": 6368,
    "panic location": 10776,
    "plain words, type undecided": 8,
    "relative string table": 44,
@@ -28,8 +28,8 @@ $ python3 research/work-items/RE-012-node115-node-runtime-data-inventory/data_in
    "zero bytes, referenced": 24,
    "zero words, referenced": 32
   },
-  "open_bytes": 41108,
-  "open_bytes_all_users_compared": 10994,
+  "open_bytes": 41052,
+  "open_bytes_all_users_compared": 10938,
   "open_bytes_some_user_uncompared": 30114,
   "open_text_in_source": {
    "bytes": 6071,
