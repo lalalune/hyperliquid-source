@@ -531,5 +531,28 @@ class Surrogate0645Test(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "attempt"):
             T.attempt(None, 'ring_search', _ring, {}, flaw='\ud800')
         self.assertEqual(T.label_of('ring_search', _ring, 'found'), 'rows=1 wrap=0 -> found')
+
+
+class Surrogate0715Test(unittest.TestCase):
+    def test_refuses_malformed_input_0715(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        class _Img:
+            slots = {T.SLOT_DEFAULT: 0x73000000}
+        with self.assertRaisesRegex(ValueError, "region"):
+            T.region('\ud800', _Img())
+        with self.assertRaisesRegex(ValueError, "region"):
+            T.region(-1, _Img())
+        with self.assertRaisesRegex(ValueError, "run_battery"):
+            T.run_battery(None, '\ud800')
+        with self.assertRaisesRegex(ValueError, "run_battery"):
+            T.run_battery(None, [])
+        with self.assertRaisesRegex(ValueError, "mutation_sites"):
+            T.mutation_sites(None, '\ud800')
+        with self.assertRaisesRegex(ValueError, "mutation_sites"):
+            T.mutation_sites(None, 'bogus_body')
+        self.assertEqual(T.region(T.STATE + 5, _Img()), ('state', 5))
+        self.assertIsNone(T.region(0, _Img()))
 if __name__ == "__main__":
     unittest.main()

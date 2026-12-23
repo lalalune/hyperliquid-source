@@ -785,6 +785,8 @@ FLAWS = {
 
 
 def region(addr, image):
+    if type(addr) is not int or addr < 0:
+        raise ValueError('region requires an exact non-negative int address')
     d = default_record(image)
     for name, base, size in (("state", STATE, 0x10000), ("row", ROWS, 0x1000), ("key", KEY, 0x40), ("bucket", BUCKET, 0x20),
                              ("set", TOTAL, 0x100), ("ring1", RING1, 0x1000), ("ring2", RING2, 0x1000), ("ring", RING, 0x1000),
@@ -806,6 +808,8 @@ def region(addr, image):
 
 def run_battery(image, entries):
     """Main battery: every case runs the real bytes and is compared with the rule."""
+    if type(entries) is not dict:
+        raise ValueError('run_battery requires an exact dict entries sink')
     summary = {"cases": 0, "mismatches": 0}
     labels, sigs, reads = collections.Counter(), collections.Counter(), collections.Counter()
     for body, _ in BODIES:
@@ -838,6 +842,8 @@ def patch(image, va, new):
 
 def mutation_sites(image, body):
     """(address of the patched byte, kind, new byte): every conditional branch flipped, every imm8 of imul/shift/ALU nudged."""
+    if type(body) is not str or body not in START:
+        raise ValueError('mutation_sites requires an exact body name')
     lo, hi = body_extent(image, START[body])
     data, out = image.data, []
     for insn in sweep(image, lo, hi):
