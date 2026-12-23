@@ -59,10 +59,35 @@ class PcSerializeTests(unittest.TestCase):
         replay["main"]([])
         registry = json.loads((ROOT / "research/byte-windows.json").read_bytes())
         self.assertNotIn(replay["PREVIOUS"], registry["shards"])
-        self.assertIn(replay["REL"] + "/windows.json", registry["shards"])
+        self.assertNotIn(replay["REL"] + "/windows.json", registry["shards"])
         for name in ("bodies.bin", "census.json"):
             path = replay["REL"] + "/" + name
             self.assertEqual(registry["evidence_sha256"][path], self.m["digest"]((ROOT / path).read_bytes()))
+
+        # The replacement supplies only the four ABCI writer placements.
+        placed = PACKET.parent / "RE-009-node115-i3923-pair-a"
+        prefix = placed.relative_to(ROOT).as_posix()
+        self.assertEqual(registry["shards"].count(prefix + "/windows.json"), 1)
+        for name in ("linked-code.bin", "records.json"):
+            path = prefix + "/" + name
+            self.assertEqual(registry["evidence_sha256"][path], self.m["digest"]((ROOT / path).read_bytes()))
+        before = json.loads((packet / "windows.json").read_bytes())["windows"]
+        after = json.loads((placed / "windows.json").read_bytes())["windows"]
+        self.assertEqual(after[4:], before[4:])
+        self.assertEqual([w["prior_candidate"] for w in after[:4]], before[:4])
+        blob = (placed / "linked-code.bin").read_bytes()
+        offset = 0
+        for row, prior in zip(after[:4], before[:4]):
+            for key in ("id", "target", "component", "start", "end", "target_body_sha256"):
+                self.assertEqual(row[key], prior[key])
+            self.assertNotIn("relocations", row)
+            self.assertEqual(row["evidence"], prefix + "/records.json")
+            length = prior["end"] - prior["start"]
+            self.assertEqual(row["source"], dict(path=prefix + "/linked-code.bin", encoding="binary",
+                                                   offset=offset, length=length, body_sha256=prior["target_body_sha256"]))
+            self.assertEqual(self.m["digest"](blob[offset:offset+length]), prior["target_body_sha256"])
+            offset += length
+        self.assertEqual((offset, len(blob)), (2166, 2166))
 
     def test_census_accepts_only_the_rust_disambiguator(self):
         packet = PACKET.parent / "RE-002-node115-pc-field-writers"
