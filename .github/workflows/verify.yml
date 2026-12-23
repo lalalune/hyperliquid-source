@@ -105,17 +105,16 @@ jobs:
           SHARD: ${{ matrix.shard }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            git diff --name-only --diff-filter=d HEAD^1 HEAD -- 'tests/test*.py' > changed.txt
             # A tool change that breaks its callers used to pass here and fail on main.
-            # Test helpers (tests/*.py that are not test files) are loaded the same
-            # way, so a helper-only change must select its importers too.
-            for tool in $(git diff --name-only --no-renames HEAD^1 HEAD -- 'tools/*.py' 'tests/*.py'); do
-              case "$tool" in tests/test*.py) continue ;; esac
-              name=$(basename "$tool" .py)
-              grep -lE "\b(import|from)\b.*\b$name\b|\b$name\.py\b" tests/test*.py >> changed.txt || true
-            done
-            sort -u -o changed.txt changed.txt; wc -l changed.txt
-            python3 tools/run_tests.py tests --only $(cat changed.txt)
+            # Loading is transitive -- a test importing a helper or tool that
+            # imports the changed module loads it too -- so selection is the
+            # import closure over tools/*.py and tests/*.py, not a direct grep
+            # of the test files. Deleted modules still seed the closure, so
+            # their remaining importers run (and fail) on the pull request.
+            git diff --name-only --no-renames HEAD^1 HEAD -- 'tools/*.py' 'tests/*.py' > changed.txt
+            python3 tools/select_pr_tests.py $(cat changed.txt) > selected.txt
+            wc -l selected.txt; cat selected.txt
+            python3 tools/run_tests.py tests --only $(cat selected.txt)
           else
             python3 tools/run_tests.py tests --shard "$SHARD/16"
           fi
