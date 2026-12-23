@@ -137,5 +137,18 @@ class JoinInitialStateAwaitRenderCycleTest(unittest.TestCase):
             packet.render({'a': loop})
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('struct', lambda: packet.location(b'', {}, 0)), ('re', lambda: packet.call_census(b'', (1,))), ('FIXED', lambda: packet.bind(b'', [])), ('json', lambda: packet.render({}))]
+        for field, call in cases:
+            saved = getattr(packet, field)
+            delattr(packet, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(packet, field, saved)
+
 if __name__ == '__main__':
     unittest.main()

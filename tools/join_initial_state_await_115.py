@@ -42,6 +42,12 @@ from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import read_va, fixed, rip_target, relative_relocations, text, frame
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-join-initial-state-await-115'
@@ -113,6 +119,7 @@ LOCATIONS = MappingProxyType({
 
 
 def location(data, rel, va):
+    _require_fields('read_va', 'struct')
     if type(data) is not bytes:
         raise ValueError('location requires exact bytes data')
     if type(va) is not int or not 0 <= va <= (1 << 64) - 24:
@@ -131,6 +138,7 @@ def location(data, rel, va):
 
 def call_census(data, targets):
     """Direct rel32 calls to each target, from one pass over .text."""
+    _require_fields('re', 'struct', 'text')
     if type(data) is not bytes:
         raise ValueError('call census requires exact bytes data')
     if type(targets) not in (list, tuple) or not targets:
@@ -152,6 +160,7 @@ def call_census(data, targets):
 
 
 def bind(data, fdes):
+    _require_fields('AWAIT_FN', 'FIXED', 'JOIN_POLL', 'LOCATIONS', 'NONVALIDATOR', 'REFERENCES', 'RELATIVE', 'SHA256', 'SPAWN', 'STRINGS', 'call_census', 'fixed', 'frame', 'location', 'read_va', 'relative_relocations', 'rip_target')
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
@@ -225,6 +234,7 @@ def bind(data, fdes):
 
 
 def render(result):
+    _require_fields('json')
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
 
@@ -258,6 +268,7 @@ def render(result):
 
 
 def generate(binary=TARGET, output=PACKET):
+    _require_fields('RELATIVE', 'ROOT', 'SHA256', 'bind', 'check', 'fde_extents', 'manifest_item', 'render')
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:
