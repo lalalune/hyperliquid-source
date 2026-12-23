@@ -1,6 +1,7 @@
 """RE-001 alloc: Vec<(Oid, UntriggeredOrder<M>)>::from_iter, node #115 0x5b7ece0 and 0x5b931c0 (1,643 B each).
 
-CALLER maps each target to its only node caller: the L1Map from_iter called by the registered From impl (0x58c2440 / 0x58c25f0).
+CALLER maps each target to its node callers: the L1Map from_iter copies (0x4d55220 / 0x4d54d50 under the registered From impl
+0x58c2440 / 0x58c25f0; 0x2cfcad0 and 0x2cfd920 for the dedup). The dedup comes from a build with 3 codegen units.
 
     verify.py            replay: compare rebuilt.hex with the target at every record (relocation fields masked)
     verify.py --build    rebuild harness/ (cargo, offline, locked) and check that the compiled bodies equal rebuilt.hex
@@ -24,14 +25,17 @@ import x86_115 as X  # noqa: E402
 LBL = ("alloc (rustc 1.95.0) Vec<(Oid, UntriggeredOrder<%s>)>::from_iter over Map<L1Map IntoIter<Oid, TriggerOrder>, wrap in "
        "UntriggeredOrder::Trigger>, called by the L1Map from_iter of the BookUserState From impl [type names from the book model; "
        "market instance paired by address order only]")
+DEDUP = ("alloc (rustc 1.95.0) Vec<(Oid, UntriggeredOrder<M>)>::dedup_by keep-last closure of L1Map::from_iter, shared by the "
+         "two L1Map from_iter copies 0x2cfcad0 and 0x2cfd920 [type names from the book model; 3-unit build]")
 TARGETS = [
-    (0x5b7ece0, 1643, "14spec_from_iter", "10PerpMarket", "orderbook", "rust-alloc", LBL % "PerpMarket"),
-    (0x5b931c0, 1643, "14spec_from_iter", "10SpotMarket", "orderbook", "rust-alloc", LBL % "SpotMarket"),
+    (0x5b7ece0, 1643, "14spec_from_iter", "10PerpMarket", "orderbook", "rust-alloc", LBL % "PerpMarket", None),
+    (0x5b931c0, 1643, "14spec_from_iter", "10SpotMarket", "orderbook", "rust-alloc", LBL % "SpotMarket", None),
+    (0x2319400, 1164, "8dedup_by", "", "orderbook", "rust-alloc", DEDUP, 3),
 ]
 EXPECT = [
     ("_Unwind_Resume", 0x63f0a50),
 ]
-CALLER = {0x5b7ece0: 0x4d55220, 0x5b931c0: 0x4d54d50}
+CALLER = {0x5b7ece0: [0x4d55220], 0x5b931c0: [0x4d54d50], 0x2319400: [0x2cfcad0, 0x2cfd920]}
 FROM_ITER = {}
 FIXED = {}
 
@@ -39,14 +43,16 @@ def sha(b):
     return hashlib.sha256(b).hexdigest()
 
 
-def build(log):
+def build(log, cgu=None):
     from elftools.elf.elffile import ELFFile
     with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as tmp:
         env = dict(os.environ, CARGO_TARGET_DIR=tmp, CARGO_INCREMENTAL="0")
         env.pop("RUSTFLAGS", None)
+        if cgu:
+            env["CARGO_PROFILE_RELEASE_CODEGEN_UNITS"] = str(cgu)
         cmd = ["cargo", "+1.95.0", "rustc", "--release", "--offline", "--locked", "--lib", "-q", "--", "-Csave-temps", "-Csymbol-mangling-version=v0"]
         subprocess.run(cmd, cwd=HERE / "harness", env=env, check=True, stderr=subprocess.DEVNULL)
-        log.append("$ cd harness; CARGO_INCREMENTAL=0 " + " ".join(cmd))
+        log.append("$ cd harness; CARGO_INCREMENTAL=0 " + ("CARGO_PROFILE_RELEASE_CODEGEN_UNITS=%d " % cgu if cgu else "") + " ".join(cmd))
         funcs = {}
         deps = Path(tmp, "release", "deps")
         for p in sorted(deps.glob("us.*.rcgu.o")):
@@ -90,10 +96,12 @@ def compare(img, start, body, rel):
 
 
 def records_from_build(img, log):
-    funcs = build(log)
+    builds = {}
     blob, recs = b"", []
-    for start, size, kind, key, comp, dep, what in TARGETS:
-        name, (body, rel) = pick(funcs, kind, key, size)
+    for start, size, kind, key, comp, dep, what, cgu in TARGETS:
+        if cgu not in builds:
+            builds[cgu] = build(log, cgu)
+        name, (body, rel) = pick(builds[cgu], kind, key, size)
         s, e = img.fde(start)
         if (s, e - s) != (start, size) or len(body) != size:
             raise SystemExit("size mismatch at 0x%x" % start)
@@ -108,7 +116,8 @@ def records_from_build(img, log):
             rec["dependency"] = dep
         rec.update({"source_kind": "sysroot-crate rebuild (rustc 1.95.0)", "start": start, "end": start + size,
                     "target_body_sha256": sha(t), "source_body_sha256": sha(body), "source_offset": len(blob), "source_length": size,
-                    "raw_equal_bytes": raw, "non_relocation_diffs": 0, "harness_symbol": name, "relocations": rel})
+                    "raw_equal_bytes": raw, "non_relocation_diffs": 0, "harness_symbol": name,
+                    "codegen_units": cgu or 16, "relocations": rel})
         recs.append(rec)
         blob += body
     return blob, recs
@@ -159,16 +168,18 @@ def bind_calls(img, start, rel, log):
 
 
 def check_caller(img, start, log):
-    """The expected parent FDE contains a rel32 call to start."""
-    p = CALLER[start]
-    ps, pe = img.fde(p)
-    code = bytes(img.blob[img.offset(ps):img.offset(pe)])
-    sites = [ps + i for i in range(len(code) - 4) if code[i] == 0xE8
-             and ps + i + 5 + int.from_bytes(code[i + 1:i + 5], "little", signed=True) == start]
-    if not sites:
-        raise SystemExit("0x%x does not call 0x%x" % (p, start))
-    log.append("0x%x called from 0x%x at %s" % (start, p, ", ".join("0x%x" % x for x in sites)))
-    return sites
+    """Each expected parent FDE contains a rel32 call to start."""
+    out = []
+    for p in CALLER[start]:
+        ps, pe = img.fde(p)
+        code = bytes(img.blob[img.offset(ps):img.offset(pe)])
+        sites = [ps + i for i in range(len(code) - 4) if code[i] == 0xE8
+                 and ps + i + 5 + int.from_bytes(code[i + 1:i + 5], "little", signed=True) == start]
+        if not sites:
+            raise SystemExit("0x%x does not call 0x%x" % (p, start))
+        log.append("0x%x called from 0x%x at %s" % (start, p, ", ".join("0x%x" % x for x in sites)))
+        out += sites
+    return out
 
 
 def replay(img, blob, recs):

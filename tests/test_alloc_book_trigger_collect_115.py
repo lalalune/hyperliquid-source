@@ -31,12 +31,14 @@ class BookTriggerCollectTest(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
     def test_replay(self):
-        self.assertEqual([r["start"] for r in self.recs], [0x5B7ECE0, 0x5B931C0])
+        self.assertEqual([r["start"] for r in self.recs], [0x5B7ECE0, 0x5B931C0, 0x2319400])
         for rec in self.recs:
             self.assertEqual(self.mod.node_call_targets(self.img, rec["start"], rec["relocations"]), [r["node_target"] for r in rec["relocations"]])
             self.assertTrue(self.mod.check_caller(self.img, rec["start"], []))
         self.assertIn(0x5B1C180, [r["node_target"] for r in self.recs[0]["relocations"]])
         self.assertIn(0x5B1C290, [r["node_target"] for r in self.recs[1]["relocations"]])
+        self.assertEqual([r["codegen_units"] for r in self.recs], [16, 16, 3])
+        self.assertEqual(len(self.mod.check_caller(self.img, 0x2319400, [])), 2)
         self.assertEqual(self.body(self.recs[0]), self.body(self.recs[1]))
         self.assertEqual(self.mod.replay(self.img, self.blob, self.recs), 0)
         for rec in self.recs:

@@ -1,10 +1,13 @@
-RE-001 alloc: Vec<(Oid, UntriggeredOrder<M>)>::from_iter of the BookUserState conversion (0x5b7ece0, 0x5b931c0)
-==================================================================================================================
+RE-001 alloc: Vec<(Oid, UntriggeredOrder<M>)>::from_iter and dedup_by of the BookUserState conversion (0x5b7ece0, 0x5b931c0, 0x2319400)
+=========================================================================================================================
 
 - Target: Linux x86-64 node #115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 - Claim: two complete .eh_frame FDEs, 0x5b7ece0..0x5b7f34b and 0x5b931c0..0x5b9382b (1,643 B each), match a rustc 1.95.0
   rebuild in every byte outside their 36 relocation fields (raw-equal 1,520 and 1,519 bytes; see offline.log). Both windows
-  are newly registered (main had no window on either extent). Component orderbook, dependency rust-alloc: the code is the
+  are newly registered (main had no window on either extent).
+- Claim: the complete FDE 0x2319400..0x231988c (1,164 B), Vec<(Oid, UntriggeredOrder<M>)>::dedup_by as called by L1Map
+  from_iter, matches the same harness built with 3 codegen units in every byte outside its 5 relocation fields (raw-equal
+  1,144). Newly registered. Component orderbook, dependency rust-alloc: the code is the
   alloc Vec SpecFromIter body instantiated for the book types.
 - Static ELF reads and an offline build only; the node was not executed.
 
@@ -35,6 +38,12 @@ two changes:
 Build: cargo +1.95.0 rustc --release --offline --locked --lib -- -Csave-temps -Csymbol-mangling-version=v0, thin LTO,
 overflow checks, CARGO_INCREMENTAL=0 (verify.py --build).
 
+The dedup 0x2319400 is shared by the L1Map from_iter copies 0x2cfcad0 (call at 0x2cfcb36) and 0x2cfd920 (call at 0x2cfd986),
+which serve the other two From copies 0x2399cf0 and 0x2399bb0. It comes from the build with
+CARGO_PROFILE_RELEASE_CODEGEN_UNITS=3 (verify.py builds both profiles). Its 5 relocation fields are GOT slots (0x64df4a0,
+0x64df508). The 16-unit build emits the 1,239-byte form registered at 0x5b2c380. The unit count is a build device. The
+node's own unit split for this crate is not established.
+
 Bounded local probes (scratch builds, not logged here, so stated without numbers): the unchanged RE-010 harness and the
 harness with only the size_hint change both give a shorter from_iter that copies rows with memcpy. The node moves the first
 row field by field. That happens only with the real field types. The full vendored crate (alt_state_decode with an owning
@@ -58,7 +67,8 @@ Unknowns
   niche and the owned buffers.
 - Related, not claimed here: 0x23562a0 and 0x236a780 (2,646 B each) are the same collect in the other book conversion
   copies (callers 0x2cfcad0 / 0x2cfd920, under the From-like functions 0x2399cf0 / 0x2399bb0). In those the iterator drop
-  is inlined on the normal paths. This harness gives the 1,643-byte form, so they stay open.
+  is inlined on the normal paths. The 16-unit build gives the 1,643-byte form. The 3-unit build inlines the drop but is not
+  equal (it shares cleanup pads that the node keeps separate). They stay open.
 - The registered window 0x5b2c380 (labelled as a staking 224-byte row dedup) is called by 0x4d55220. This harness
   compiles the same bytes outside relocations as Vec<(Oid, UntriggeredOrder<PerpMarket>)>::dedup_by, so its component label
   is probably wrong. That window is not changed here.

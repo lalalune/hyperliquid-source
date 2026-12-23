@@ -15,6 +15,7 @@
    "raw_equal_bytes": 1520,
    "non_relocation_diffs": 0,
    "harness_symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTNtCsgocd1sjXXCG_2us3OidINtBX_16UntriggeredOrderNtBX_10PerpMarketEEEINtB2_12SpecFromIterBU_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtCsc1phLptK7Gn_2l18IntoIterBV_INtBX_12TriggerOrderB1G_EENCNCNvXBX_INtBX_13BookUserStateB1G_EINtNtB2w_7convert4FromINtBX_14UserStateSerdeB1G_EE4from00EE9from_iterBX_@6",
+   "codegen_units": 16,
    "relocations": [
     {
      "offset": 131,
@@ -285,6 +286,7 @@
    "raw_equal_bytes": 1519,
    "non_relocation_diffs": 0,
    "harness_symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTNtCsgocd1sjXXCG_2us3OidINtBX_16UntriggeredOrderNtBX_10SpotMarketEEEINtB2_12SpecFromIterBU_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtCsc1phLptK7Gn_2l18IntoIterBV_INtBX_12TriggerOrderB1G_EENCNCNvXBX_INtBX_13BookUserStateB1G_EINtNtB2w_7convert4FromINtBX_14UserStateSerdeB1G_EE4from00EE9from_iterBX_@6",
+   "codegen_units": 16,
    "relocations": [
     {
      "offset": 131,
@@ -537,6 +539,60 @@
      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
      "addend": -4,
      "node_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-alloc-book-trigger-collect-2319400",
+   "label": "alloc (rustc 1.95.0) Vec<(Oid, UntriggeredOrder<M>)>::dedup_by keep-last closure of L1Map::from_iter, shared by the two L1Map from_iter copies 0x2cfcad0 and 0x2cfd920 [type names from the book model; 3-unit build] (0x2319400)",
+   "component": "orderbook",
+   "dependency": "rust-alloc",
+   "source_kind": "sysroot-crate rebuild (rustc 1.95.0)",
+   "start": 36803584,
+   "end": 36804748,
+   "target_body_sha256": "3d2c4296950e4f0b364b109fa04f0dc3a8f0947f5c479dbddd96f90084baf7dd",
+   "source_body_sha256": "3f7c1a685f361a3e15ebc7841b00b85bd8b43debda8414aed0d37fa0046b0e12",
+   "source_offset": 3286,
+   "source_length": 1164,
+   "raw_equal_bytes": 1144,
+   "non_relocation_diffs": 0,
+   "harness_symbol": "_RINvMs_NtCslNYArtu3iFV_5alloc3vecINtB5_3VecTNtCs3M2d5OLEtQJ_2us3OidINtBI_16UntriggeredOrderNtBI_10PerpMarketEEE8dedup_byNCINvXs0_Cs5hBVRP0agIF_2l1INtB23_5L1MapBG_B13_EINtNtNtNtCsgEmfK2I1SDS_4core4iter6traits7collect12FromIteratorBF_E9from_iterINtNtNtB2M_8adapters3map3MapINtB23_8IntoIterBG_INtBI_12TriggerOrderB1r_EENCNCNvXBI_INtBI_13BookUserStateB1r_EINtNtB2O_7convert4FromINtBI_14UserStateSerdeB1r_EE4from00EEs_0EBI_@0",
+   "codegen_units": 3,
+   "relocations": [
+    {
+     "offset": 541,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 588,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 622,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 645,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 666,
+     "kind": 9,
+     "symbol": "memcpy",
+     "addend": -4,
+     "node_target": 105772296
     }
    ]
   }

@@ -24,7 +24,7 @@ def rows():
                         length=rec["source_length"], body_sha256=rec["source_body_sha256"]),
             relocations=dict(path=PACKET + "/records.json", pointer=["records", n, "relocations"]),
             boundary_basis="Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); "
-                           "all 36 relocation fields bound to one node address each; only node caller checked"))
+                           "every relocation field bound to one node address; node callers checked"))
     return out
 
 
