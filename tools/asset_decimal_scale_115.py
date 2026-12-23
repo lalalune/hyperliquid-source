@@ -710,6 +710,8 @@ EQUIVALENT = {
 
 
 def constant_rows(image, tables):
+    if type(tables) is not dict or any(type(tables.get(target)) not in (list, tuple) for target in TARGETS):
+        raise ValueError('constant_rows requires exact target tables')
     rows = []
     for target in TARGETS:
         for row in tables[target]:
@@ -726,6 +728,8 @@ def constant_rows(image, tables):
 
 
 def location_rows(image):
+    if not callable(getattr(image, 'relative', None)) or not callable(getattr(image, 'location', None)):
+        raise ValueError('location_rows requires an exact image')
     relative = image.relative()
     rows = []
     for slot in (LOC_LADDER, LOC_INDEX, LOC_SLICE):
@@ -789,6 +793,12 @@ def sha(path):
 
 
 def generate(out, case_count=24000):
+    if type(out) not in (str, pathlib.Path) or not str(out) or type(case_count) is not int or case_count < 0:
+        raise ValueError('generate requires an exact out path and non-negative int case_count')
+    try:
+        str(out).encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('generate requires an exact out path and non-negative int case_count')
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
     image = load_image()

@@ -371,5 +371,33 @@ class Surrogate0715Test(unittest.TestCase):
         self.assertTrue(_results)
         self.assertIn(('power off by one', 'detected', 'pow-5_5'), _results)
 
+
+class Surrogate0745Test(unittest.TestCase):
+    def test_refuses_malformed_input_0745(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        class _Img:
+            def relative(self):
+                return 0
+            def location(self, slot, relative):
+                return ('src.rs', 1, 2)
+        with self.assertRaisesRegex(ValueError, "constant_rows"):
+            tool.constant_rows(None, '\ud800')
+        with self.assertRaisesRegex(ValueError, "constant_rows"):
+            tool.constant_rows(None, {})
+        with self.assertRaisesRegex(ValueError, "location_rows"):
+            tool.location_rows('\ud800')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            tool.generate('\ud800')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            tool.generate('')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            tool.generate('out', '\ud800')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            tool.generate('out', -1)
+        self.assertEqual(tool.constant_rows(None, {t: [] for t in tool.TARGETS}), [])
+        self.assertEqual(len(tool.location_rows(_Img())), 3)
+
 if __name__ == "__main__":
     unittest.main()
