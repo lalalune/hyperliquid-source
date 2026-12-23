@@ -27,8 +27,9 @@ credited.
 
 `fn(book: &Book, asset: u64, n: u64, meta: &Meta) -> u64`:
 
-1. hybrid book lookup by `asset`: cap niche i64::MIN marks Large (BTreeMap<u64, Val 48 B>: keys +0x220, vals at
-   +0 stride 0x30, len +0x272, edges +0x278, search inlined); Small is VecDeque<(u64, Val)> (stride 0x38) searched
+1. hybrid book lookup by `asset`: cap niche i64::MIN marks Large (BTreeMap<u64, Val 48 B>: keys +0x218, vals at
+   +0 stride 0x30, len +0x272, edges +0x278, search inlined; the search at 0x38b70c8 reads
+   `[node + i*8 + 0x220]` with i starting at -1); Small is VecDeque<(u64, Val)> (stride 0x38) searched
    by the out-of-line binary_search_by 0x455cc40;
 2. on a hit: the u64 at Val+0x18 is converted to f64 first and compared with the f64 at Val+0x10 (greater -> 0.0);
    the f64s at Val+0 (a) and Val+8 (b) must be finite (integer abs-mask tests against 0x7fefffffffffffff) and
