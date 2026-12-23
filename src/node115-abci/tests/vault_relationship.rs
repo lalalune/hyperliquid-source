@@ -6,7 +6,11 @@ fn cases() -> impl Iterator<Item = (&'static str, Vec<u8>, &'static str)> {
     let rows = include_str!(
         "../../../research/work-items/RE-010-node115-vault-withdrawal/vault-relationship/values.tsv"
     );
-    rows.lines().skip(1).map(|line| {
+    let payloads = include_str!(
+        "../../../research/work-items/RE-010-node115-vault-withdrawal/relationship-buffer/values.tsv"
+    );
+    let rows = rows.lines().skip(1).chain(payloads.lines().skip(1));
+    rows.map(|line| {
         let mut parts = line.split('\t');
         let label = parts.next().unwrap();
         let data = parts.next().unwrap();
@@ -30,6 +34,9 @@ fn error_code(s: &str) -> String {
             "invalid type: sequence" => "invalid_type:seq",
             "invalid type: unit value" => "invalid_type:unit",
             "invalid type: byte array" => "invalid_type:bytes",
+            "invalid type: newtype struct" => "invalid_type:newtype_struct",
+            p if p.starts_with("invalid type: string ") => "invalid_type:str",
+            "invalid value: integer `-1`" => "invalid_value:signed:-1",
             "invalid type: integer `0`" => "invalid_type:unsigned:0",
             "invalid value: integer `3`" => "invalid_value:unsigned:3",
             p if p.starts_with("unknown variant ") => "unknown_variant",
@@ -54,7 +61,7 @@ fn reject_invalid_tags_contents_and_address_lists() {
         assert_eq!(actual, error_code(result), "{label}");
         count += 1;
     }
-    assert_eq!(count, 68);
+    assert_eq!(count, 68 + 76);
 }
 
 #[test]
@@ -91,5 +98,5 @@ fn relationship_and_children_survive_both_vault_forms() {
         };
         assert_eq!(actual, expected, "{label}");
     }
-    assert_eq!(count, [6, 10, 18]);
+    assert_eq!(count, [6, 10, 18 + 12]);
 }

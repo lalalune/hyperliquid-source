@@ -143,6 +143,17 @@ fn strip_0x(text: &[u8]) -> &[u8] {
 impl Value for User {
     fn read(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<Self, GuardError> {
         refuse_byte::<Self>(byte)?;
+        Self::read_address(cursor, false)
+    }
+}
+
+impl User {
+    /// A buffered Vault child (0x2125310) receives text or bytes after
+    /// UTF-8 classification. A direct read can still return the UTF-8 error.
+    pub(super) fn read_address(
+        cursor: &mut Cursor<'_>,
+        buffered: bool,
+    ) -> Result<Self, GuardError> {
         let raw = |b: &[u8]| {
             <[u8; 20]>::try_from(b)
                 .map(User)
@@ -154,7 +165,7 @@ impl Value for User {
                 let data = body(cursor, marker)?;
                 // a str that is not UTF-8 is tried as raw bytes first
                 if let Err(e) = utf8(data) {
-                    return raw(data).map_err(|_| e);
+                    return raw(data).map_err(|length| if buffered { length } else { e });
                 }
                 let text = strip_0x(data);
                 if text.len() != 40 {
@@ -165,6 +176,8 @@ impl Value for User {
                     .map_err(|(c, i)| GuardError::UserHexChar(c, i + data.len() - text.len()))
             }
             Token::Bin => raw(body(cursor, marker)?),
+            // The buffered reader unwraps an extension to its [type, bytes] sequence.
+            Token::Array | Token::Ext if buffered => invalid_type(Unexpected::Seq),
             Token::Array => {
                 // every element is read before the count is tested
                 let n = cursor.array_len(marker)?;

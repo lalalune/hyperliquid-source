@@ -1,0 +1,263 @@
+7cef5c6c7ebc5cd46dd972d2108a1fe535ef5a50
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+Capstone 5.0.7
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+632f7df6be8af5afebb710140f53ad9b8fdc8a500e0ea47b488158580f27aa62  research/work-items/RE-010-node115-vault-withdrawal/vault-relationship/relationship.py
+7914d92b477b3893a92034ca7d8962e61a87bbd2dca47f54c1f71c887e873dd4  src/node115-abci/Cargo.lock
+3d9548a40f5c8bc955458855a420a0eedd9b88cbed1371c31f42922e8daacd35  src/node115-abci/src/state/state_vaults.rs
+c50beb2c5bb5d289263580ac6ff9e956b8d3db7fd4979df49dcbdaee9219b59c  src/node115-abci/src/state/state_records.rs
+e5e4fcb47e0316e96deccbd7cb1db0e865c744ffc9f220ea0d66b42bc9a9753d  src/node115-abci/tests/vault_relationship.rs
+Capstone x86-64 Intel, unmasked ELF VAs
+1fca0ad e83e250200 call 0x1fec5f0
+2862962 e82989f9fe call 0x17fb290
+2862c59 e8b2de33ff call 0x1ba0b10
+2862e56 e8d56d76ff call 0x1fc9c30
+1feed11 0fb606 movzx eax, byte ptr [rsi]
+1feed14 83c0f4 add eax, -0xc
+1feed17 83f803 cmp eax, 3
+1feee02 e879b37000 call 0x26fa180
+1feee3d 4c3b7c2410 cmp r15, qword ptr [rsp + 0x10]
+1feee42 754f jne 0x1feee93
+1feeea3 e898cc80ff call 0x17fbb40
+1feeeb7 e8e4011f00 call 0x21df0a0
+17fb800 ff15a244ce04 call qword ptr [rip + 0x4ce44a2]
+17fb806 0fb64c2408 movzx ecx, byte ptr [rsp + 8]
+17fb80b 8d0409 lea eax, [rcx + rcx]
+17fb80e 0c0d or al, 0xd
+17fb821 41884708 mov byte ptr [r15 + 8], al
+212531d 803e13 cmp byte ptr [rsi], 0x13
+2125320 0f85ae000000 jne 0x21253d4
+212537b e88099ecff call 0x1feed00
+21253f7 48c784248000000014000000 mov qword ptr [rsp + 0x80], 0x14
+212540d e8ee98ecff call 0x1feed00
+1a04515 ff158db7ad04 call qword ptr [rip + 0x4adb78d]
+1a04544 e8b755cf00 call 0x26f9b00
+1a04549 803c2409 cmp byte ptr [rsp], 9
+1a0454d 0f851f010000 jne 0x1a04672
+1a0467f 41c60707 mov byte ptr [r15], 7
+1fec75b e8b08b1300 call 0x2125310
+before
+test reject_invalid_tags_contents_and_address_lists ... FAILED
+test relationship_and_children_survive_both_vault_forms ... ok
+assertion `left == right` failed: address/bad/buffered
+  left: "utf8:0:1"
+ right: "invalid_length:1"
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+error: test failed, to rerun pass `--test vault_relationship`
+extension
+test reject_invalid_tags_contents_and_address_lists ... FAILED
+test relationship_and_children_survive_both_vault_forms ... ok
+assertion `left == right` failed: address/fixext/buffered
+  left: "invalid_type:bytes"
+ right: "invalid_type:seq"
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+error: test failed, to rerun pass `--test vault_relationship`
+direct
+test reject_invalid_tags_contents_and_address_lists ... FAILED
+test relationship_and_children_survive_both_vault_forms ... ok
+assertion `left == right` failed: normal/bad/direct
+  left: "invalid_type:bytes"
+ right: "utf8:0:1"
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+error: test failed, to rerun pass `--test vault_relationship`
+buffer
+test reject_invalid_tags_contents_and_address_lists ... FAILED
+test relationship_and_children_survive_both_vault_forms ... ok
+assertion `left == right` failed: set/bad/buffered
+  left: "utf8:0:1"
+ right: "invalid_type:bytes"
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+error: test failed, to rerun pass `--test vault_relationship`
+Restored dev
+     Running tests/follower_balances.rs
+test invalid_balances_propagate_to_vault ... ok
+test preserved_fraction_basis_and_signed_change ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/locus_vaults.rs
+test manually_supplied_state_must_bound_the_field ... ok
+test both_collection_encodings_preserve_keys_clocks_and_error_order ... ok
+test checkpoint_value_matches_both_vlt_field_writers ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/named_checkpoint.rs
+test both_layouts_have_the_same_named_envelope ... ok
+test compact_bad_tags_and_earlier_child_errors ... ok
+test stops_at_the_first_failing_child_even_after_partial_output ... ok
+test compact_values_are_independent_across_packed_bytes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/state_file.rs
+test absent_field_tables_match_the_115_site_counts ... ok
+test aliases_unknown_keys_and_defaulted_fields ... ok
+test array_records_and_their_lengths ... ok
+test root_errors_come_from_the_root_visitor ... ok
+test reader_names_match_writer_order ... ok
+test fixture_splits_into_every_child_and_ignores_aux ... ok
+test depth_budget_is_the_decoder_budget ... ok
+test duplicates_are_rejected_including_through_an_alias ... ok
+test each_absent_locus_field_is_rejected_or_defaulted ... ok
+test chain_and_values_of_any_shape_are_framed ... ok
+test each_absent_exchange_field_is_rejected_or_defaulted ... ok
+test the_first_rejected_field_in_field_order_is_reported ... ok
+test truncation_and_corruption_never_pass ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/state_file_forms.rs
+test bin_records_are_byte_sequences ... ok
+test mutated_rows_are_refused ... ok
+test values_that_are_not_records_fail_as_in_115 ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_guards.rs
+test a_whole_state_file_yields_its_guards ... ok
+test bucket_millis_is_non_zero_and_extra_bin_bytes_are_ignored ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/state_maps.rs
+test earlier_fields_share_the_corrected_refusals ... ok
+test a_whole_state_file_yields_its_maps ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/state_multi_sig_tracker.rs
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/state_records.rs
+test a_refused_or_partly_read_value_names_its_field ... ok
+test a_str_that_is_not_utf8_is_refused_as_such_by_the_earlier_records_too ... ok
+test a_whole_state_file_yields_its_records ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/state_scalars.rs
+test every_record_matches_the_interpreted_reader ... ok
+test a_whole_state_file_yields_its_scalars ... ok
+test a_changed_record_is_caught ... ok
+test codecs_differ_where_the_records_say ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/state_trackers.rs
+test a_whole_state_file_yields_its_trackers ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test a_changed_record_is_caught ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/state_vaults.rs
+test writer_preserves_bits_before_reader_validation ... ok
+test field_matches_map_and_sequence_readers ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vault_lockups.rs
+test invalid_duration_is_not_an_absent_field ... ok
+test lockup_inputs_survive_the_enclosing_record ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vault_policy.rs
+test policy_errors_propagate_to_vault ... ok
+test policy_bytes_and_text_survive_readback ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/vault_relationship.rs
+test relationship_and_children_survive_both_vault_forms ... ok
+test reject_invalid_tags_contents_and_address_lists ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/vault_writer.rs
+test local_invalid_calendar_is_not_serialized ... ok
+test longest_str16_and_first_str32 ... ok
+test named_records_round_trip_and_positional_relationships_fail ... ok
+test both_serializers_agree_on_all_bytes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test state::state_vaults::write::tests::array_header_matches_57ceba0 ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+Restored release
+     Running tests/follower_balances.rs
+test invalid_balances_propagate_to_vault ... ok
+test preserved_fraction_basis_and_signed_change ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/locus_vaults.rs
+test manually_supplied_state_must_bound_the_field ... ok
+test both_collection_encodings_preserve_keys_clocks_and_error_order ... ok
+test checkpoint_value_matches_both_vlt_field_writers ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/named_checkpoint.rs
+test both_layouts_have_the_same_named_envelope ... ok
+test compact_bad_tags_and_earlier_child_errors ... ok
+test stops_at_the_first_failing_child_even_after_partial_output ... ok
+test compact_values_are_independent_across_packed_bytes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_file.rs
+test absent_field_tables_match_the_115_site_counts ... ok
+test aliases_unknown_keys_and_defaulted_fields ... ok
+test chain_and_values_of_any_shape_are_framed ... ok
+test array_records_and_their_lengths ... ok
+test duplicates_are_rejected_including_through_an_alias ... ok
+test fixture_splits_into_every_child_and_ignores_aux ... ok
+test reader_names_match_writer_order ... ok
+test root_errors_come_from_the_root_visitor ... ok
+test depth_budget_is_the_decoder_budget ... ok
+test the_first_rejected_field_in_field_order_is_reported ... ok
+test each_absent_locus_field_is_rejected_or_defaulted ... ok
+test each_absent_exchange_field_is_rejected_or_defaulted ... ok
+test truncation_and_corruption_never_pass ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_file_forms.rs
+test bin_records_are_byte_sequences ... ok
+test mutated_rows_are_refused ... ok
+test values_that_are_not_records_fail_as_in_115 ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_guards.rs
+test a_whole_state_file_yields_its_guards ... ok
+test bucket_millis_is_non_zero_and_extra_bin_bytes_are_ignored ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_maps.rs
+test a_whole_state_file_yields_its_maps ... ok
+test earlier_fields_share_the_corrected_refusals ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/state_multi_sig_tracker.rs
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_records.rs
+test a_str_that_is_not_utf8_is_refused_as_such_by_the_earlier_records_too ... ok
+test a_refused_or_partly_read_value_names_its_field ... ok
+test a_whole_state_file_yields_its_records ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_scalars.rs
+test codecs_differ_where_the_records_say ... ok
+test a_whole_state_file_yields_its_scalars ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_trackers.rs
+test a_whole_state_file_yields_its_trackers ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/state_vaults.rs
+test writer_preserves_bits_before_reader_validation ... ok
+test field_matches_map_and_sequence_readers ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vault_lockups.rs
+test invalid_duration_is_not_an_absent_field ... ok
+test lockup_inputs_survive_the_enclosing_record ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vault_policy.rs
+test policy_errors_propagate_to_vault ... ok
+test policy_bytes_and_text_survive_readback ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vault_relationship.rs
+test relationship_and_children_survive_both_vault_forms ... ok
+test reject_invalid_tags_contents_and_address_lists ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vault_writer.rs
+test local_invalid_calendar_is_not_serialized ... ok
+test longest_str16_and_first_str32 ... ok
+test named_records_round_trip_and_positional_relationships_fail ... ok
+test both_serializers_agree_on_all_bytes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test state::state_vaults::write::tests::array_header_matches_57ceba0 ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+warning: `node115-abci` (lib) generated 10 warnings (run `cargo clippy --fix --lib -p node115-abci -- --no-deps` to apply 5 suggestions)

@@ -122,6 +122,25 @@ fn field_index(cursor: &mut Cursor<'_>, names: &[&[u8]]) -> Result<Option<usize>
     }
 }
 
+/// Buffered strings with invalid UTF-8 were already classified as bytes
+/// by 0x17fb80e. See RE-010-node115-vault-withdrawal/relationship-buffer.
+fn refuse_payload<T>(
+    cursor: &mut Cursor<'_>,
+    marker: u8,
+    token: Token,
+    buffered: bool,
+) -> Result<T, GuardError> {
+    if buffered && matches!(token, Token::Str) {
+        let kind = if std::str::from_utf8(body(cursor, marker)?).is_ok() {
+            Unexpected::Str
+        } else {
+            Unexpected::Bytes
+        };
+        return Err(ScalarError::InvalidType(kind).into());
+    }
+    super::state_records::refuse(cursor, marker, token)
+}
+
 /// With data before type, 0x1fc9c30 reads a buffered sequence of
 /// addresses. A bin cannot stand for the list, or an array for an address.
 fn children(cursor: &mut Cursor<'_>, buffered: bool) -> Result<BTreeSet<User>, GuardError> {
@@ -130,15 +149,10 @@ fn children(cursor: &mut Cursor<'_>, buffered: bool) -> Result<BTreeSet<User>, G
     }
     let (marker, token) = cursor.token()?;
     if !matches!(token, Token::Array) {
-        return super::state_records::refuse(cursor, marker, token);
+        return refuse_payload(cursor, marker, token, buffered);
     }
     (0..cursor.array_len(marker)?)
-        .map(|_| {
-            if matches!(cursor.bytes.get(cursor.at), Some(0x90..=0x9f | 0xdc | 0xdd)) {
-                return Err(ScalarError::InvalidType(Unexpected::Seq).into());
-            }
-            User::read(cursor, None)
-        })
+        .map(|_| User::read_address(cursor, true))
         .collect()
 }
 
@@ -159,7 +173,7 @@ impl VaultRelationship {
             return Self::without_data(tag);
         }
         if tag != 2 || !matches!(token, Token::Map) {
-            return super::state_records::refuse(cursor, marker, token);
+            return refuse_payload(cursor, marker, token, buffered);
         }
         let mut addresses = None;
         for _ in 0..cursor.map_len(marker)? {
