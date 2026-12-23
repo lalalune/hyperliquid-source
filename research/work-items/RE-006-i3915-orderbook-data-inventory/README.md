@@ -59,12 +59,12 @@ is a snapshot and later registry changes are counted on stderr only. Output: [co
 | Section and kind | Covered by a data window | Addresses |
 | --- | ---: | ---: |
 | `.rodata` constant or text | 605 | 1,585 |
-| `.data.rel.ro` vtable | 91 | 317 |
+| `.data.rel.ro` vtable | 123 | 317 |
 | `.data.rel.ro` pointer table | 124 | 206 |
 | `.data.rel.ro` panic `Location` | 41 | 170 |
 | `.data` other | 0 | 4 |
 
-Snapshot of 2026-12-22 (run 10). The covering windows belong to orderbook (814), action-wire (11), library code under
+Snapshot of 2026-12-22 (run 10). The covering windows belong to orderbook (848), action-wire (9), library code under
 foundation (16), library code under serialization (8), library code under storage (6), foundation (3), serialization (2)
 and fees (1). 47 jump tables of orderbook decoders moved from library code under foundation to orderbook
 ([table-owners](../RE-006-i3915-orderbook-table-owners/README.md)). Of the 124 covered
@@ -78,11 +78,11 @@ serde `FIELDS`/`VARIANTS` name arrays (for example `["Alo", "Ioc", "Gtc"]` at 0x
 walked-switch 15), 1 storage literal (RE-009-i3910-storage-literals) and 8 serialization diagnostic objects (RE-005-i3907-serialization-diagnostic-objects, which also
 covers 1 vtable and 1 `Location`); 3 `Location` records are from RE-001-node115-foundation-base-src-locations; RE-009-i3910-storage-relro covers 2
 vtables and 2 `Location` records.
-The other `.data.rel.ro` windows are 88 vtables of
+The other `.data.rel.ro` windows are 120 vtables of
 [RE-006-i3915-orderbook-expected-vtables](../RE-006-i3915-orderbook-expected-vtables/README.md) (size and alignment
 words raw, drop and method words compared as relative relocations to matched slot functions) and the 35 `l1/src/book*` and
 `l1/src/slab*` `Location` records of [RE-006-i3915-orderbook-book-locations](../RE-006-i3915-orderbook-book-locations/README.md). The
-other 129 `Location` records name files outside the orderbook patterns, and the other 226 vtables are not covered. Only the first byte of each address is looked up; the size of a
+other 129 `Location` records name files outside the orderbook patterns, and the other 194 vtables are not covered. Only the first byte of each address is looked up; the size of a
 `.rodata` item is not known, so a covered start does not prove the whole item is covered.
 
 ## How a vtable is recognised
