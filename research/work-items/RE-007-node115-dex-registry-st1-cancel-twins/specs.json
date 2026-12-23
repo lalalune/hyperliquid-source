@@ -1,0 +1,119 @@
+{
+ "windows": [
+  {
+   "id": "node115-fp-dexreg-st1-cancel-assets-55ac2e0",
+   "start": "0x55ac2e0",
+   "end": "0x55ac671",
+   "probe": "probe",
+   "symbol": "cancel_assets"
+  },
+  {
+   "id": "node115-fp-dexreg-st1-cancel-assets-2c472c0",
+   "start": "0x2c472c0",
+   "end": "0x2c47651",
+   "probe": "probe",
+   "symbol": "cancel_assets"
+  },
+  {
+   "id": "node115-fp-dexreg-st1-cancel-user-orders-54dcfe0",
+   "start": "0x54dcfe0",
+   "end": "0x54dd4ea",
+   "probe": "probe",
+   "symbol": "cancel_user_orders"
+  },
+  {
+   "id": "node115-fp-dexreg-st1-cancel-user-orders-2bf9910",
+   "start": "0x2bf9910",
+   "end": "0x2bf9e1a",
+   "probe": "probe",
+   "symbol": "cancel_user_orders"
+  },
+  {
+   "id": "node115-fp-dexreg-st1-tracker-apply-5aedc50",
+   "start": "0x5aedc50",
+   "end": "0x5aedf84",
+   "probe": "probe",
+   "symbol": "ex_apply"
+  },
+  {
+   "id": "node115-fp-dexreg-st1-tracker-apply-2753b90",
+   "start": "0x2753b90",
+   "end": "0x2753ec4",
+   "probe": "probe",
+   "symbol": "ex_apply"
+  },
+  {
+   "id": "node115-fp-core-try-process-btreeset-u64-50f9920",
+   "start": "0x50f9920",
+   "end": "0x50f9a8a",
+   "probe": "probe",
+   "symbol": "try_process"
+  },
+  {
+   "id": "node115-fp-core-try-process-btreeset-u64-50fb0e0",
+   "start": "0x50fb0e0",
+   "end": "0x50fb24a",
+   "probe": "probe",
+   "symbol": "try_process"
+  },
+  {
+   "id": "node115-fp-core-try-process-btreeset-u64-2784e50",
+   "start": "0x2784e50",
+   "end": "0x2784fba",
+   "probe": "probe",
+   "symbol": "try_process"
+  },
+  {
+   "id": "node115-fp-alloc-in-place-collect-vec-u64-5b302c0",
+   "start": "0x5b302c0",
+   "end": "0x5b304c3",
+   "probe": "probe",
+   "symbol": "in_place_collect"
+  },
+  {
+   "id": "node115-fp-alloc-in-place-collect-vec-u64-5b30620",
+   "start": "0x5b30620",
+   "end": "0x5b30823",
+   "probe": "probe",
+   "symbol": "in_place_collect"
+  }
+ ],
+ "negatives": [
+  [
+   "probe",
+   "--cfg st_a",
+   [
+    "node115-fp-dexreg-st1-cancel-assets-55ac2e0",
+    "node115-fp-dexreg-st1-cancel-assets-2c472c0",
+    "node115-fp-dexreg-st1-cancel-user-orders-54dcfe0",
+    "node115-fp-dexreg-st1-cancel-user-orders-2bf9910",
+    "node115-fp-dexreg-st1-tracker-apply-5aedc50",
+    "node115-fp-dexreg-st1-tracker-apply-2753b90"
+   ]
+  ],
+  [
+   "probe",
+   "--cfg cancel_nounwind",
+   [
+    "node115-fp-dexreg-st1-cancel-assets-55ac2e0",
+    "node115-fp-dexreg-st1-cancel-assets-2c472c0"
+   ]
+  ],
+  [
+   "probe",
+   "--cfg plain_target",
+   [
+    "node115-fp-dexreg-st1-cancel-user-orders-54dcfe0",
+    "node115-fp-dexreg-st1-cancel-user-orders-2bf9910"
+   ]
+  ],
+  [
+   "probe",
+   "--cfg fill_plain",
+   [
+    "node115-fp-dexreg-st1-tracker-apply-5aedc50",
+    "node115-fp-dexreg-st1-tracker-apply-2753b90"
+   ]
+  ]
+ ]
+}
