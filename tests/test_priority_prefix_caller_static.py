@@ -91,24 +91,24 @@ class PriorityPrefixCallerTests(unittest.TestCase):
         for va in [start+subject.OFF['call']+1,start+subject.OFF['error_block']+6,start+0xe6a]:
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError,'caller trace'):
-                    subject.analyze(self.mutate(va))
+                    subject.analyze(bytes(self.mutate(va)))
 
     def test_jump_table_counterfactual(self):
         table=subject.CALLERS['caller_a']['table']
         with self.assertRaisesRegex(ValueError,'jump table'):
-            subject.analyze(self.mutate(table+4*0xc5))
+            subject.analyze(bytes(self.mutate(table+4*0xc5)))
 
     def test_parent_counterfactual(self):
         site=subject.PARENTS['parent_a']['sites'][0]
         with self.assertRaisesRegex(ValueError,'parent'):
-            subject.analyze(self.mutate(site-1))
+            subject.analyze(bytes(self.mutate(site-1)))
 
     def test_body_and_fde_controls(self):
         with self.assertRaisesRegex(ValueError,'body changed'):
-            subject.analyze(self.mutate(subject.ENTRIES['entry_a'][0]+0x100))
+            subject.analyze(bytes(self.mutate(subject.ENTRIES['entry_a'][0]+0x100)))
         fde=int(self.report['owners'][3]['frames']['fde']['va'],16)
         with self.assertRaisesRegex(ValueError,'FDE'):
-            subject.analyze(self.mutate(fde+12))
+            subject.analyze(bytes(self.mutate(fde+12)))
 
     def test_public_identity_rejection_precedes_output(self):
         with tempfile.TemporaryDirectory() as directory:

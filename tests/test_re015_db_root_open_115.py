@@ -373,6 +373,17 @@ class NeedExactTests(_ut.TestCase):
         ns['need'](True, 'checked fact')
 
 
+
+class Surrogate2345Test(unittest.TestCase):
+    def test_refuses_surrogate_text_2345(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the text itself.
+        import re015_db_root_open_115 as _mod2345
+        for ok in (True, False):
+            with self.assertRaises(ValueError):
+                _mod2345.need(ok, '\ud800')
+        _mod2345.need(True, 'checked fact')
 if __name__ == '__main__':
     unittest.main()
 

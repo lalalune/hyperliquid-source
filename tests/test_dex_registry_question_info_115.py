@@ -20,15 +20,15 @@ class QuestionInfo(unittest.TestCase):
         run = subprocess.run([sys.executable, "-B", str(PACKET / "build.py"), "--verify"], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertIn("2 windows 958 bytes 858 raw-equal", run.stdout)
-        self.assertIn("0x2f17210 409 dex-registry 361", run.stdout)
-        self.assertIn("0x2f173b0 549 dex-registry 497", run.stdout)
+        self.assertIn("0x2f17210 409 info-api 361", run.stdout)
+        self.assertIn("0x2f173b0 549 info-api 497", run.stdout)
 
     def test_registered_once(self):
         plan = json.loads((PACKET / "plan.json").read_text())
         rows = json.loads((ROOT / "research/byte-windows" / plan["shard"]).read_text())["windows"]
         stored = json.loads((PACKET / "census.json").read_text())["windows"]
         self.assertEqual([(w["start"], w["end"]) for w in rows], [(w["start"], w["end"]) for w in stored])
-        self.assertEqual({w["component"] for w in rows}, {"dex-registry"})
+        self.assertEqual({w["component"] for w in rows}, {"info-api"})
 
 
 if __name__ == "__main__":

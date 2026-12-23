@@ -234,5 +234,62 @@ class Packaging(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'duplicate'): self.v.manifest(self.p, self.p, {'a'})
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = c.Image.__new__(c.Image)
+        img.data = b"12345678"
+        img.sections = [{"name": ".text", "type": 1, "address": 0x1000,
+                         "size": 8, "offset": 0}]
+        img.by_name = {".text": img.sections[0]}
+        img.cies, img.fdes = {}, [{"start": 0x1000, "end": 0x1008}]
+        img.starts = [0x1000]
+        img.relocations = {}
+        img.md = None
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().offset(0x1000, 8), 0)
+        self.assertEqual(self._image().read(0x1000, 8), b"12345678")
+        self.assertEqual(self._image().owner(0x1000), {"start": 0x1000, "end": 0x1008})
+        self.assertIsNone(self._image().binding(0x1000))
+        for field, call in (("sections", lambda i: i.offset(0x1000, 8)),
+                            ("data", lambda i: i.read(0x1000, 8)),
+                            ("starts", lambda i: i.owner(0x1000)),
+                            ("fdes", lambda i: i.owner(0x1000)),
+                            ("md", lambda i: i.decode(0x1000, 0x1008)),
+                            ("relocations", lambda i: i.binding(0x1000)),
+                            ("by_name", lambda i: i.binding(0x1000))):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
+
+
+class DeletedFieldControls_pr15922(unittest.TestCase):
+    def _image(self):
+        img = c.Image.__new__(c.Image)
+        img.data = bytes(0x100)
+        img.sections = [{"name": ".text", "type": 1, "flags": 6,
+                         "address": 0x1000, "offset": 0, "size": 0x100}]
+        img.by_name = {".text": img.sections[0]}
+        img.cies = {}
+        img.fdes = [{"start": 0x1000, "end": 0x1010}]
+        img.starts = [0x1000]
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().offset(0x1000, 4), 0)
+        self.assertEqual(self._image().read(0x1000, 4), bytes(4))
+        self.assertEqual(self._image().owner(0x1000)["end"], 0x1010)
+        for field, call in (("sections", lambda i: i.offset(0x1000, 4)),
+                            ("data", lambda i: i.read(0x1000, 4)),
+                            ("sections", lambda i: i.read(0x1000, 4)),
+                            ("starts", lambda i: i.owner(0x1000)),
+                            ("fdes", lambda i: i.owner(0x1000))):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
 if __name__ == '__main__':
     unittest.main()

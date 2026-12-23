@@ -195,6 +195,39 @@ class TestExactShapes(unittest.TestCase):
             trim_history(history, 0)
         self.assertEqual(len(history.slices), 2)
 
+    def test_trim_refuses_malformed_later_entry_before_erasing(self):
+        # The container check alone let trim erase the oldest
+        # slice and only then raise on the malformed entry field
+        # of the slice that became oldest.
+        def mutate_sso(entry):
+            entry.sso = "false"
+
+        def mutate_capacity(entry):
+            entry.capacity = True
+
+        def delete_sso(entry):
+            del entry.sso
+
+        def delete_capacity(entry):
+            del entry.capacity
+
+        for mutate in (mutate_sso, mutate_capacity,
+                       delete_sso, delete_capacity):
+            bad = Entry(False, 100)
+            mutate(bad)
+            history = hist([Entry(True)], [bad])
+            with self.assertRaises(ValueError):
+                trim_history(history, 0)
+            self.assertEqual(len(history.slices), 2)
+        # Controls: a valid later slice still trims fully, and an
+        # SSO entry's capacity stays unread even in a later slice.
+        sso = Entry(True)
+        sso.capacity = True
+        history = hist([Entry(True)], [sso])
+        lines = trim_history(history, 0)
+        self.assertEqual(len(history.slices), 0)
+        self.assertIn("slice count: 0", lines[1])
+
 
 if __name__ == "__main__":
     unittest.main()

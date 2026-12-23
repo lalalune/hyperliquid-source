@@ -581,5 +581,31 @@ class AbciFreezeSnapshotExactStoredFieldsTest(unittest.TestCase):
                 packet.mapping([respell(good, field)], 103, 3)
 
 
+class RequireExactTests(unittest.TestCase):
+    def test_require_exact_bool_and_str(self):
+        import abci_freeze_snapshot115 as mod
+        for condition in (1, 0, 'false', '', None, [1]):
+            with self.assertRaisesRegex(ValueError, 'exact bool'):
+                mod.require(condition, 'checked fact')
+        for message in (123, None, b'x'):
+            with self.assertRaisesRegex(ValueError, 'exact str'):
+                mod.require(True, message)
+        mod.require(True, 'checked fact')
+        with self.assertRaisesRegex(ValueError, 'checked fact'):
+            mod.require(False, 'checked fact')
+
+
+
+class AbciFreezeSnapshotSurrogateJsonTest(unittest.TestCase):
+    def test_json_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        self.assertEqual(packet.json_text({'a': 'x'}), '{\n  "a": "x"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': ['\udfff']}):
+            with self.assertRaises(ValueError):
+                packet.json_text(bad)
+
+
 if __name__ == '__main__':
     unittest.main()

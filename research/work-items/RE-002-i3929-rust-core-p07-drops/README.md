@@ -1,0 +1,129 @@
+RE-002 / issue 11390 · node 115 · compiler drop glue matched with layout-equivalent stand-in types (rust-core-p07)
+==================================================================================================================
+
+Target: Linux x86-64 hl-node 115, sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
+Static analysis only: the captured binary is read and never executed. [offline.log](offline.log) holds the raw
+commands and outputs behind every number here. Worker: rust-core-p07 (part list rust-core-p07).
+
+Result
+------
+
+| #115 FDEs | Bytes | Raw-equal | Compiled body | Relocations |
+| --- | ---: | ---: | --- | --- |
+| 0x4f31440, 0x562c570, 0x5a47a80 | 3 x 366 = 1,098 | 1,028 | `drop_in_place::<JobResult<(Option<E>, Option<E>)>>` (stand-in E) | 7 per window, all resolve equal |
+| 0x4f2e3b0, 0x51b4b00, 0x5b0fee0 | 3 x 225 = 675 | 602 | `drop_in_place::<Vec<Row>>`, 0xf8-byte stand-in Row | 7 per window: 5 equal, 1 unverified (`panic_in_cleanup`, undefined in the object), 1 declared stand-in callee |
+| 0x4f2fa10, 0x51b7f50, 0x5b13e50 | 3 x 226 = 678 | 605 | `drop_in_place::<Vec<Row>>`, 0x198-byte stand-in Row | 7 per window: 5 equal, 1 unverified (`panic_in_cleanup`), 1 declared stand-in callee |
+| 0x452c1b0, 0x452c260 | 2 x 176 = 352 | 286 | `drop_in_place::<S>`, stand-in L1Map row (built at codegen-units 4) | 9 per window: 5 equal, 1 unverified (`panic_in_cleanup`), 3 declared stand-in callees (field, VecDeque and BTreeMap drops) |
+| 0x4df7d90, 0x4f33ea0 | 2 x 465 = 930 | 864 | `drop_in_place::<S>`, stand-in struct of an L1Map and three BTree maps/sets | 10 per window: 4 equal, 1 unverified (`panic_in_cleanup`), 5 declared stand-in callees (`dying_next`, BTreeMap drop) |
+| 0x46dc8b0 | 199 | 165 | `<&UsdcNtli as Debug>::fmt`, first-party (component assets) | 9: 6 equal, 3 unverified |
+| 0x43565a0 | 34 | 32 | `drop_in_place::<E>`, stand-in enum { variant dropped out of line, Bytes-layout value } | 1: the declared stand-in callee |
+| 0x44df440 | 81 | 69 | `drop_in_place::<Option<S>>`, stand-in S with two out-of-line field drops | 5: 1 equal, 1 unverified, 3 to declared stand-in callees |
+| 0x45339a0 | 180 | 160 | drop of the `DropGuard` of `LinkedList<Vec<X>>::drop`, X = `([u8; 20], Map<u64, u64>)` (dependency rust-alloc) | 5: 4 equal, 1 to the declared stand-in callee |
+
+Each window equals one rustc 1.95.0 body outside its 4-byte relocation fields. For the JobResult drops
+`tools/relmatch.py` resolves all 7 fields equal (GOT loads of `_rjem_sdallocx` and the `_Unwind_Resume` call).
+For the Vec drops, the call to the 0xb0-byte field drop goes to a declared stand-in (select.json
+`stand_in_callees`): its compiled body is 14 B against 360 B at the #115 destination 0x5b1f1c0, so the callee is
+checked only to start a complete FDE. That destination is registered elsewhere as a copy of the node-runtime
+rolling record Writer drop (node115-fp-rejection-task-5b1f1c0).
+
+Observations
+------------
+
+- Each #115 copy reads a tag byte at 0x0. Tag 0x2f returns, tags 0x31 and above drop a boxed trait object at
+  0x8/0x10 through its vtable (drop slot null-checked, then `_rjem_sdallocx` with the vtable size and alignment
+  flags), and the dataful case drops two 0x48-byte fields at 0x0 and 0x48. Each field is skipped on tag 0x2e; tag
+  0x10 frees byte buffers at +0x8 and +0x20, tags 0x13 and 0x20 free one at +0x8.
+- Direct callers (`callers.py`, in offline.log): 0x4f31440 is called from three `std::thread::LocalKey::with`
+  instances, 0x562c570 from six rayon_core `StackJob::execute` instances, 0x5a47a80 from three
+  `Registry::in_worker_cross` instances (labels of their registered windows).
+
+- The three Vec drops have the same callees: 0x5b1f1c0 for the field at +0x20 and 0x5b0b5c0 (41 B,
+  registered as an FDE twin) for the element drop on the unwind path. Their callers are a `driftsort_main` (0x4f37900)
+  and Vec `from_iter` functions, one of them registered as `from_iter` over a VecDeque IntoIter of 248-byte L1Map rows.
+
+- 0x4f2fa10 and its copies drop a buffer of 32-byte elements at +0x20 and call 0x5b1fc50 (registered as an exact
+  copy of a 443 B drop) for the field at +0x38; the unwind path calls 0x5b102a0 for the remaining elements.
+- 0x452c1b0 and 0x452c260 first call a BTreeMap drop (0x392f8e0) for the field at +0x58, free a Vec<u64> at +0x18,
+  then test the word at +0x38 for the niche value 0x8000000000000000: if set they tail-call a BTreeMap drop
+  (0x39337c0) for +0x40, otherwise they call `VecDeque::drop` (0x458bc60) and free its 0xe0-byte-row buffer. Only the
+  first call has a landing pad (free the Vec, call the L1Map drop 0x452e0f0 or 0x452e140, resume). They differ only in
+  that cleanup callee. Callers are L1Map row drops (0x458e360, 0x4591100) and two registered differing-callee copies.
+
+- 0x4df7d90 and 0x4f33ea0 test the word at +0x0 for the niche 0x8000000000000000: if set they walk a BTreeMap at
+  +0x8 with `dying_next` 0x51ded00 (938 B), otherwise they free a ring buffer of 24-byte rows. They then walk BTree
+  maps at +0x20 and +0x38 with `dying_next` 0x51dc470 and tail-call a BTreeMap drop (0x5247710, 845 B) for +0x50; the
+  cleanup path calls 0x5242510 for the two maps. Callers: 0x4df7d90 from node-runtime (0x4d56d10) and consensus
+  (0x4dfe6d0) functions, 0x4f33ea0 from a foundation lock scope (0x4f1cfb0) and `profiled_rw_lock::compute_write` closures (0x4fca680).
+
+- 0x46dc8b0 writes `"UsdcNtli"` (0x4590a8, 8 bytes) and the i64 (`core::fmt::write` with the i64 `Display` at 0x1689590),
+  then `", "` and the static `&str` at 0x6493628 (`"Perp"`), then `")"`. It has no direct caller (reached through a vtable).
+  0x46dcc40 (`"Ntli"`, i64) and 0x46dcd10 (`"Ntl"`, u64 `Display` at 0x1689420) have the same operations and size but a
+  different instruction schedule. The same module compiles them (199 B each); they do not match and are not registered.
+
+- 0x43565a0 tests word 0 for the niche 0x8000000000000000: if set it calls the function at slot +0x20 of the vtable
+  at +0x8 with (+0x20, +0x10, +0x18), the drop slot of a `bytes` vtable; otherwise it tail-calls 0x4357a90. It has
+  11 direct call sites in three unregistered functions (0x4326360, 0x433e7a0, 0x4345480).
+- 0x44df440 returns when word 0 is the niche, otherwise calls 0x44e0cd0 for +0x0 and tail-calls 0x44e3970 for +0xe0
+  (the cleanup path calls 0x44e3970 too). Its only caller is 0x447edf0 (owner table: risk).
+
+- 0x45339a0 pops 0x28-byte list nodes from the list at +0x0 (head, tail, len), calls 0x3da66a0 for the `Vec` in each
+  node, frees its buffer (0x38-byte elements) and the node. 0x3da66a0 is registered (RE-001-node115-foundation-nested-
+  row-cleanup) as `<Vec<([u8; 20], Map<u64, u64>)> as Drop>::drop`. Its one caller is 0x4592030.
+
+Inference
+---------
+
+- The outer enum is `rayon_core::job::JobResult<T>` (`None`, `Ok(T)`, `Panic(Box<dyn Any + Send>)`): it has that
+  layout and drop, and its callers are rayon job paths that own a `JobResult` (the `LocalKey::with` callers fit
+  the rayon cold path, `LOCK_LATCH.with`). The value type T is a pair of `Option<E>`, which is what a `join` of two
+  closures returning `Option<E>` stores. This is not proved further.
+- E is not identified. The stand-in is a 46-variant enum with the drop-relevant layout only. The variants with
+  small payloads (`u8`, `u32`) are needed for the byte-wide tag load; they are a build device.
+- Build device: `drop_in_place::<E>` must have its own address taken (variant `keep_e`). Without it (variant
+  `only`, negative control in the same build) the compiled outer drop is 352 B and does not test tag 0x2e before
+  the inner switch; it matches nothing.
+
+Method
+------
+
+1. drops.rs: stand-in types and a tikv-jemallocator-style global allocator calling `_rjem_sdallocx` (header from
+   RE-002-i3929-rust-core-drop-layouts).
+2. build.sh (copied from that packet): rustc 1.95.0, edition 2021, opt-level 3, overflow checks, ThinLTO,
+   codegen-units 16; keeps the codegen-unit objects. Nothing is linked.
+   drops_cgu4.rs is built the same way with codegen-units 4 into `cgu4/`. It holds ten variants of the 0x452c1b0
+   row; variant `k_bt` reproduces #115. Build devices, each visible in offline.log: the stand-in value frees only
+   plain buffers (so the `VecDeque::drop` call is known not to unwind, as in #115), a repr(C) part keeps the #115
+   offsets with the #115 drop order, `BTreeMap` drop glue is address-taken and two more functions drop the
+   VecDeque. The other nine variants are company code and controls: the codegen-unit split of the whole file
+   decides the landing pads, and the k_bt variant alone (controls/kbt_only.rs, controls/run.sh) gives 141 or 209 B
+   at codegen-units 1 to 8, never 176 B.
+   For 0x4df7d90 the `btree_map::IntoIter::next` of both drop-free entry types is address-taken (the device of
+   RE-001-i3929-rust-core-p06-userstates-drop), so the map drops are inlined around a shared `dying_next`.
+3. pack.py runs tools/relmatch.py (copied from RE-002-i3929-rust-core-drop-layouts/tools, the rust-core lane
+   matcher) and keeps each start in select.json whose best body is the selected type with no contradicted
+   relocation. It writes bodies.bin, bodies.json, windows.json and the shard
+   research/byte-windows/dep-rust-core-p07-drops.json, and pins the evidence digests.
+
+Limits
+------
+
+- Credit is layout-equivalent only: offsets, tags, buffer element sizes, drop order and the relocation targets are
+  pinned; E, T and Row are not identified. For 0x452c1b0 the codegen-unit device is a build artefact, not a claim
+  about how #115 was partitioned. The Row field at +0x20 is called with the #115 Writer-drop copy, but its
+  type is not claimed here.
+- 0x46dc8b0 is first-party code (the typed-number `Debug` of the assets lane) and is registered as component
+  `assets` without a dependency tag; its source is a reconstruction, as in RE-004-i3908-p02a-small-readers.
+- Component `foundation`, dependency `rust-core` (compiler drop glue for a rayon_core type over an unidentified
+  payload); no first-party credit and no gate change.
+
+Reproduce
+---------
+
+```sh
+sh research/work-items/RE-002-i3929-rust-core-p07-drops/build.sh "$TMPDIR/p07drops"
+sh research/work-items/RE-002-i3929-rust-core-p07-drops/controls/run.sh "$TMPDIR/ctl"
+python3 research/work-items/RE-002-i3929-rust-core-p07-drops/pack.py "$TMPDIR/p07drops"
+python3 research/work-items/RE-002-i3929-rust-core-p07-drops/callers.py
+python3 tools/run_tests.py --only tests/test_rust_core_p07_drops_115.py
+```

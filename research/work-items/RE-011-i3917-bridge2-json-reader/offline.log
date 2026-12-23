@@ -1,0 +1,22 @@
+$ cargo +1.95.0 build --profile units12 --offline --locked -p alt_trading_json_decode_bin (harness/, CARGO_INCREMENTAL=0, RUSTFLAGS=-C save-temps -C symbol-mangling-version=v0)
+    Finished `units12` profile [optimized] target(s) in 1m 06s
+$ python3 research/work-items/RE-010-alt-trading-state-json-decoders/census.py --packet research/work-items/RE-011-i3917-bridge2-json-reader --verify --rebuild work/objs-b2json
+verified 1 windows 16844 bytes 15731 raw-equal
+exit 0
+$ python3 research/work-items/RE-011-i3917-bridge2-json-reader/sizes.py   (default units 1 2 3 4 8 12 16 32, both bands)
+codegen-units 1 first: Bridge2 reader sizes field visitor inlined
+codegen-units 1 second: Bridge2 reader sizes field visitor inlined
+codegen-units 2 first: Bridge2 reader sizes field visitor inlined
+codegen-units 2 second: Bridge2 reader sizes field visitor inlined
+codegen-units 3 first: Bridge2 reader sizes [16377]
+codegen-units 3 second: Bridge2 reader sizes [16423]
+codegen-units 4 first: Bridge2 reader sizes [16997]
+codegen-units 4 second: Bridge2 reader sizes [17043]
+codegen-units 8 first: Bridge2 reader sizes [16997]
+codegen-units 8 second: Bridge2 reader sizes [17043]
+codegen-units 12 first: Bridge2 reader sizes [16844]
+codegen-units 12 second: Bridge2 reader sizes [16941]
+codegen-units 16 first: Bridge2 reader sizes [16997]
+codegen-units 16 second: Bridge2 reader sizes [17043]
+codegen-units 32 first: Bridge2 reader sizes [16997]
+codegen-units 32 second: Bridge2 reader sizes [17043]

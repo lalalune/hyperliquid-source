@@ -1,0 +1,28 @@
+{
+ "prefix": "node115-vc13-spawnblk-",
+ "shard": "research/byte-windows/dep-vendored-crates-p13.json",
+ "package": "p13n",
+ "binary": "p13app",
+ "harness": [
+  "p13n",
+  "p13app"
+ ],
+ "codegen_units": [
+  16
+ ],
+ "only": [
+  45337792
+ ],
+ "versions": {
+  "tokio": "1.53.1",
+  "std": "rustc 1.95.0",
+  "core": "rustc 1.95.0",
+  "alloc": "rustc 1.95.0"
+ },
+ "attribute": {
+  "node115-vc13-spawnblk-2b3ccc0": {
+   "dependency": "vendored-crates",
+   "label": "tokio 1.53.1 runtime::blocking::pool::spawn_blocking<F> for a 24-byte first-party closure (Arc, Option<Box<[u8]>>) returning Result<[u64; 8], String>"
+  }
+ }
+}

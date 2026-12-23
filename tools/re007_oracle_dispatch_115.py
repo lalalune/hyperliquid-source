@@ -194,6 +194,10 @@ def fdiv(left, right):
 def sse_arith(op, left_bits, right_bits):
     if type(op) is not str or type(left_bits) is not int or type(right_bits) is not int:
         raise ValueError('sse_arith requires exact str op and int bits')
+    try:
+        op.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('sse_arith op must be UTF-8 text') from None
     if op not in ("add", "sub", "mul", "div"):
         raise ValueError('sse_arith requires op in add/sub/mul/div, got %r' % (op,))
     _exact_int("sse_arith left_bits", left_bits, 0, _U64_MAX)

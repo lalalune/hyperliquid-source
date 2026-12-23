@@ -168,5 +168,30 @@ class RequireExactTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'checked fact'):
             mod.require(False,'checked fact')
 
+class HxExactGuardTests(unittest.TestCase):
+    def test_hx_rejects_non_exact_int(self):
+        import book_ring_append_static as mod
+        class SubInt(int):
+            pass
+        for value in (True, False, SubInt(0x1234), -1, -0x1234, 1 << 64):
+            with self.assertRaisesRegex(ValueError, 'exact int'):
+                mod.hx(value)
+        self.assertEqual(mod.hx(0x1234), '0x1234')
+        self.assertEqual(mod.hx(0), '0x0')
+        self.assertEqual(mod.hx((1 << 64) - 1), '0xffffffffffffffff')
+
+
+class RequireSurrogate2215Test(unittest.TestCase):
+    def test_require_refuses_surrogate_message_2215(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the message.
+        import book_ring_append_static as _mod2215
+        for ok in (True, False):
+            with self.assertRaises(ValueError):
+                _mod2215.require(ok, '\ud800')
+        _mod2215.require(True, 'checked fact')
+
+
 if __name__ == '__main__':
     unittest.main()

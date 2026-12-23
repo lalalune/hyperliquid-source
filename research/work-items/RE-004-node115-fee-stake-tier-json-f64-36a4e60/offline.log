@@ -1,0 +1,9 @@
+$ python3 research/work-items/RE-004-node115-fee-stake-tier-json-f64-36a4e60/verify.py --build
+built ore..ser..Serialize$u20$for$u20$hl_node115_stake_rmp..vip..StakeDiscountTier$GT$9serialize17hc81a01e85fd440d2E 661 bytes
+negative control (serde_json without the raw_value feature) serialize sizes: {'StakeDiscountTier': [3, 261, 594, 771]}
+node115-fees-stake-discount-tier-json-pretty-f64-36a4e60 0x36a4e60 {'bytes': 661, 'raw_equal_bytes': 591, 'relocation_qualified': True} 19 relocations bound, 661 one-bit corruptions rejected
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 1 window(s), 661 bytes relocation-qualified
+$ python3 research/work-items/RE-004-node115-fee-stake-tier-json-f64-36a4e60/verify.py
+node115-fees-stake-discount-tier-json-pretty-f64-36a4e60 0x36a4e60 {'bytes': 661, 'raw_equal_bytes': 591, 'relocation_qualified': True} 19 relocations bound, 661 one-bit corruptions rejected
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 1 window(s), 661 bytes relocation-qualified
+$ python3 tools/byte_window_overlaps.py

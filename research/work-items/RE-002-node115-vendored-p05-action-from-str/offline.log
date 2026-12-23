@@ -1,0 +1,52 @@
+$ git rev-parse origin/main
+bc8665919199a9ce1de47cb503b01e5a7ecd7c4e
+$ bash build.sh $TMPDIR/af1; bash build.sh $TMPDIR/af2   (rustc -Vv lines and last line of each)
+rustc 1.95.0 (59807616e 2026-04-14)
+release: 1.95.0
+LLVM version: 22.1.2
+0000000000000335 t _ZN10serde_json2de8from_str17h6794ba1e9b94047eE
+rustc 1.95.0 (59807616e 2026-04-14)
+release: 1.95.0
+LLVM version: 22.1.2
+0000000000000335 t _ZN10serde_json2de8from_str17h6794ba1e9b94047eE
+$ python3 census.py --write $TMPDIR/af1 $TMPDIR/af2
+2 identical builds; excluded {'probe or sysroot symbol': 3}
+verified {"fdes": 1, "bytes": 335, "raw_equal_bytes": 302, "shapes": 1}
+$ records (start end bytes raw_equal crate symbol)
+0x1d77ef0 0x1d7803f 335 302 serde_json _ZN10serde_json2de8from_str17h6794ba1e9b94047eE
+$ overlaps.py
+147847 windows 0 overlaps
+$ python3 tools/run_tests.py --only tests/test_vendored_p05_action_from_str_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.
+
+Trial builds before this packet (scratch script: RE-005 build.sh into $TMPDIR/w5/a, then the upper-mode rustc line on
+an edited main.rs; nm -S --radix=d -C output, size then name, filtered to from_str/from_trait/harness callers)
+$ RE-005 upper mode unchanged (caller fn s)
+0000000000000335 t serde_json::de::from_trait
+0000000000000052 t alt_action_harness::s
+$ python3 dcmp.py 1d77ef0 335 upper/alt_action_harness from_trait   (capstone mnemonic diff)
+target 335 source 335
+ratio 0.9189 74 74
+replace [mov qword ptr [rsp + 0x20], rsi, ...] | [movups xmm0, xmmword ptr [rsi], ...]   (reader copied from a pointer)
+$ two inline(never) callers s1, s2 added, 16 codegen units
+0000000000000335 t serde_json::de::from_trait
+0000000000000052 t alt_action_harness::s
+0000000000000155 t alt_action_harness::s1
+0000000000000149 t alt_action_harness::s2
+$ the same, one codegen unit
+0000000000012768 t serde_json::de::from_trait
+0000000000000052 t alt_action_harness::s
+0000000000000241 t alt_action_harness::s1
+0000000000000248 t alt_action_harness::s2
+$ the same callers, 16 codegen units, RUSTC_BOOTSTRAP=1 -Zinline-mir=no
+0000000000000335 t serde_json::de::from_str::<node115_alt_trading_action_deserialize::Action>
+$ python3 dcmp.py 1d77ef0 335 exp6/alt_action_harness from_str...Action
+target 335 source 335
+ratio 1.0 74 74
+$ two async fn callers polled from main, fn s no longer referenced (the probe.rs of this packet)
+0000000000000335 t serde_json::de::from_str
+$ python3 dcmp.py 1d77ef0 335 exp8/alt_action_harness _ZN10serde_json2de8from_str17h6794
+target 335 source 335
+ratio 1.0 74 74
+$ objdump -d exp8/alt_action_harness | grep -c "call.*2de8from_str17h6794"
+2

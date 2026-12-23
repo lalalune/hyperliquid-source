@@ -5,6 +5,8 @@ and calling every test_* function; verify.py does exactly that.
 """
 import os
 import sys
+from decimal import Decimal
+from fractions import Fraction
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from lazy_cache_adapter_548a0_115 import (  # noqa: E402
@@ -504,3 +506,33 @@ def test_out_writes_truncate_to_native_width():
             pass
         else:
             raise AssertionError("non-exact writes container accepted")
+
+
+def test_inexact_numeric_record_spellings_refuse():
+    # Slot +0x60 is a pointer qword: bool/int-subclass and
+    # float/complex/Decimal/Fraction spellings of 0/1 hash and
+    # compare as the null qword / qword 1, so they must refuse
+    # instead of taking the cached arm (status 11, no build) for
+    # a slot holding no record. Exact-int wide-zero nulls and
+    # opaque tokens keep their arms (covered above).
+    class IntSub(int):
+        pass
+
+    for spelling in (False, True, IntSub(0), IntSub(1), 0.0, 1.0,
+                     0j, Decimal(0), Decimal(1), Fraction(0),
+                     Fraction(1)):
+        holder = _fresh_holder()
+        holder.cache.record = spelling
+        out = Out("o")
+        events = []
+        try:
+            adapter(out, holder, _x(), [7], None, events)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for %r"
+                                 % (spelling,))
+        assert out.writes == {}
+        assert holder.cache.record is spelling
+        assert holder.cache.present == 0
+        assert holder.cache.key == bytearray(25)

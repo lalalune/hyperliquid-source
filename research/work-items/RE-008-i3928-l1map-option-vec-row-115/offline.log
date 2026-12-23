@@ -1,0 +1,39 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit 0
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+$ python3 research/work-items/RE-008-i3928-l1map-option-vec-row-115/verify.py
+from_iter_addr_option_vec: 0x3c6dac0..0x3c6dc3b 379 bytes, 334 raw equal, 327/327 outside 13 relocations
+dedup_by_addr_option_vec: 0x3d99c40..0x3d99e7c 572 bytes, 564 raw equal, 564/564 outside 2 relocations
+controls rejected: 891 byte changes, 15 destinations, 2 source edits
+exit 0
+$ python3 research/work-items/RE-008-i3928-l1map-option-vec-row-115/verify.py --static
+from_iter_addr_option_vec: 0x3c6dac0..0x3c6dc3b 379 bytes, 334 raw equal, 327/327 outside 13 relocations
+dedup_by_addr_option_vec: 0x3d99c40..0x3d99e7c 572 bytes, 564 raw equal, 564/564 outside 2 relocations
+controls rejected: 891 byte changes, 15 destinations
+exit 0
+$ python3 research/work-items/RE-008-i3928-l1map-option-vec-row-115/callers.py
+0x3c6dac0 direct callers ['0x3bf2f7b']
+    0x3bf2f7b in 0x3bf2be0 6222 B: proved component:risk own-location | l1/src/spot_clearinghouse/impl_outcome.rs:555
+0x3d99c40 direct callers ['0x3c6db35']
+    0x3c6db35 in 0x3c6dac0 379 B: lead component:risk callers-first-party | all 1 callers
+exit 0
+$ python3 research/work-items/RE-008-i3928-l1map-option-vec-row-115/negatives.py
+variant: unchanged probe.rs
+    from_iter_addr_option_vec 0x3c6dac0 size 379 target 379 equal
+    dedup_by_addr_option_vec 0x3d99c40 size 572 target 572 equal
+variant: value (Vec<[u64; 2]>, [u64; 2]) without the Option
+    from_iter_addr_option_vec 0x3c6dac0 size 379 target 379 DIFFERENT
+    dedup_by_addr_option_vec 0x3d99c40 size 547 target 572 DIFFERENT
+variant: value (VecDeque<[u64; 2]>, u64)
+    from_iter_addr_option_vec 0x3c6dac0 size 379 target 379 DIFFERENT
+    dedup_by_addr_option_vec 0x3d99c40 size 547 target 572 DIFFERENT
+variant: value (Vec<[u64; 2]>, u64, u64)
+    from_iter_addr_option_vec 0x3c6dac0 size 379 target 379 DIFFERENT
+    dedup_by_addr_option_vec 0x3d99c40 size 547 target 572 DIFFERENT
+variant: key u64 instead of Address
+    from_iter_addr_option_vec 0x3c6dac0 size 383 target 379 DIFFERENT
+    dedup_by_addr_option_vec 0x3d99c40 size 417 target 572 DIFFERENT
+exit 0

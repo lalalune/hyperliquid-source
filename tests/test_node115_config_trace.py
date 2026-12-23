@@ -320,5 +320,16 @@ class RequireExactTests(unittest.TestCase):
             mod.require(False, 'checked fact')
 
 
+
+class RequireSurrogate2145Test(unittest.TestCase):
+    def test_require_refuses_surrogate_message_2145(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the message.
+        for ok in (True, False):
+            with self.assertRaises(ValueError):
+                trace.require(ok, '\ud800')
+        trace.require(True, 'checked fact')
+
 if __name__ == '__main__':
     unittest.main()

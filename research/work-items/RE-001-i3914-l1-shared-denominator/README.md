@@ -27,6 +27,11 @@ has tied it to l1-shared. build.py now reads three such packets and records the 
 - RE-001-i3914-l1-shared-residual-ownership/verdicts.tsv, owner l1-shared with grade own-location, field-names,
   named-string, value-constants, sole-caller-in-file, same-code-copy or prior-packet (file-bracket and tracker-run
   are address-proximity grades and are not used).
+- the same verdicts with grade sole-caller-owned (anchor O: the function has exactly one referrer in .text and
+  no relocated pointer to it). build.py accepts such a row only when that referrer is itself owner-table proved
+  l1-shared, has evidence from one of the packets above, or is an automatic copy of a window that does; it
+  repeats this until nothing changes, so a chain of helpers resolves. 29 functions (14,237 B) gain evidence this way
+  (lower bound 460 -> 489 functions, open leads 138 -> 109).
 
 An automatic copy (node115-xcopy-*, node115-dcopy-*) inherits the evidence of the window its label names as source.
 A row whose owner-table class is not proved (a lead for l1-shared or for another owner) and that has such evidence
@@ -35,28 +40,45 @@ always wins. A lead that the residual-ownership verdicts give to another owner (
 state reviewed-owned-elsewhere and leaves the bounds. A registered-claim lead whose window a later review moved to another component (moved-windows.tsv) gets state
 registered-claim-moved-out and leaves the first-party bounds.
 
-## Result (2026-12-19)
+## Result (2026-12-22)
 
 | State | Functions | Bytes |
 | --- | ---: | ---: |
-| proved-compared: owner proved l1-shared, window registered | 222 | 521,261 |
-| proved-uncompared: owner proved l1-shared, no window | 35 | 197,740 |
-| packet-proved-compared: not proved by the owner table, an ownership packet ties it here, window registered | 202 | 140,557 |
-| packet-proved-uncompared: same, no window | 1 | 1,811 |
-| lead-compared: owner is a lead, window registered | 96 | 61,295 |
-| lead-uncompared: owner is a lead, no window | 33 | 19,648 |
-| owned-here-registered-elsewhere | 9 | 16,059 |
+| proved-compared: owner proved l1-shared, window registered | 229 | 557,506 |
+| proved-uncompared: owner proved l1-shared, no window | 29 | 165,690 |
+| packet-proved-compared: not proved by the owner table, an ownership packet ties it here, window registered | 217 | 145,656 |
+| packet-proved-uncompared: same, no window | 20 | 12,068 |
+| lead-compared: owner is a lead, window registered | 77 | 54,739 |
+| lead-uncompared: owner is a lead, no window | 9 | 7,739 |
+| owned-here-registered-elsewhere | 10 | 16,439 |
 | registered-claim-moved-out (not counted) | 25 | 13,467 |
-| reviewed-owned-elsewhere: residual-ownership verdict names another owner (not counted) | 10 | 7,820 |
-| registered-here-owned-elsewhere (not counted) | 39 | 19,258 |
-| registered-with-dependency-tag (not first-party credit) | 45 | 28,812 |
+| reviewed-owned-elsewhere: residual-ownership verdict names another owner (not counted) | 16 | 9,472 |
+| registered-here-owned-elsewhere (not counted) | 23 | 11,194 |
+| registered-with-dependency-tag (not first-party credit) | 69 | 34,852 |
 
-First-party bounds: lower 460 functions (861,369 B: owner proved, or packet-proved);
-upper 598 functions (958,371 B: plus open leads); open leads 138 functions (97,002 B).
+First-party bounds: lower 495 functions (880,920 B: owner proved, or packet-proved);
+upper 591 functions (959,837 B: plus open leads); open leads 96 functions (78,917 B).
 
-Packet evidence used: RE-008 type family UniqueKeyState 62 (48,255 B), RE-008 type family ValueState 53 (36,592 B), RawSignatureTracker writer 58 (35,073 B), residual-ownership prior-packet 7 (6,460 B), copies of RE-008 type family UniqueKeyState 5 (5,278 B), copies of RE-008 type family ValueState 4 (2,855 B), RE-008 type family HardQuorumPolicy 3 (2,262 B), residual-ownership own-location 1 (1,811 B), RE-008 type family VoteTrackerItem 3 (1,719 B), RE-008 type family ConsensusTxHash 5 (1,471 B), residual-ownership named-string 1 (380 B), residual-ownership sole-caller-in-file 1 (212 B).
+Packet evidence used: RE-008 type family UniqueKeyState 62 (48,255 B), RE-008 type family ValueState 53 (36,592 B), RawSignatureTracker writer 58 (35,073 B), residual-ownership sole-caller-owned 28 (13,972 B), residual-ownership prior-packet 7 (6,460 B), copies of RE-008 type family UniqueKeyState 5 (5,278 B), copies of RE-008 type family ValueState 4 (2,855 B), RE-008 type family HardQuorumPolicy 3 (2,262 B), residual-ownership named-string 6 (1,854 B), residual-ownership own-location 1 (1,811 B), RE-008 type family VoteTrackerItem 3 (1,719 B), RE-008 type family ConsensusTxHash 5 (1,471 B), residual-ownership sole-caller-in-file 1 (212 B).
 
-Open leads: 138 functions (97,002 B).
+Open leads: 96 functions (78,917 B).
+
+On 2026-12-22 the residual-ownership fifth pass graded the 11 compared Debug formatters of
+RE-007-node115-stream-e2-debug-byte-matches by the type name each loads: 5 (Decibps, Nonce; 1,474 B) are now
+packet-proved-compared, and 6 (PriorityRate, OrderBuilderInfo, SubBuilder; 1,652 B) were moved in the registry to
+node-runtime, orderbook and fees and are reviewed-owned-elsewhere. Other sessions changed five rows on main since
+the last refresh: 0x47e7620 (3,026 B) is now registered (xcopy, proved-compared); 0x30051b0, 0x451de70, 0x5348cf0
+and 0x5349140 are registered with a dependency tag. The 2026-12-19 numbers (489 lower, 598 upper, 109 open leads)
+are in offline.log.
+
+Refresh of 2026-12-22 (later run): the registry gained windows since the last refresh. Three rmp-serde decoders and
+two serde_json decoders of RawSignatureTracker (0x17f5f80, 0x2f7b110, 0x47cbfd0, 0x3fe4f20, 0x40f88e0; 30,560 B),
+proved l1-shared own-type, had been registered under foundation with the vendored-crates tag. They were moved to
+l1-shared under the owners packet's dependency-tag rule (RE-001-node115-function-owners README and
+l1-shared-lead-moves.log) and now count as proved-compared. Other changes from main: 0x3fe72a0 (MultiSigTracker
+JSON decoder, 2,659 B) is registered here; 0x5b2f290 and 0x5b30f30 (285 B each) are registered under foundation
+with rust-alloc; 0x3bcc840 (380 B) is registered under foundation; 0x421a680 and 0x535eac0 are new packet-proved
+windows. The previous numbers (493 lower, 590 upper, 97 open leads) are in offline.log.
 
 Also on 2026-12-19: the three Hyperliquidity visit_seq readers 0x1826cd0, 0x2fab5b0 and 0x47fea80 (proved
 l1-shared own-type) had been put back under exchange by a family-b shard rewrite; they are registered l1-shared again
@@ -64,6 +86,33 @@ l1-shared own-type) had been put back under exchange by a family-b shard rewrite
 decoders 0x180fd00 and 0x1a59020 were registered by another session (node115-agent-seq84-*).
 
 The 2026-12-18 numbers (257 proved, 629 upper, 372 open leads) are in offline.log.
+
+A window with a dependency tag (rust-core, rust-alloc, vendored-crates and so on) now gets state
+registered-with-dependency-tag before the owner comparison runs; earlier 19 such rows (8,139 B) were listed as
+registered-here-owned-elsewhere. Neither state is counted, so the bounds did not change.
+
+## Derive-string cross-check (2026-12-23)
+
+derive_refs.py asks the reverse question: which functions load the serde derive expecting string
+(struct T, tuple struct T, enum T and so on) of a type that type-owners.tsv gives to l1-shared? It finds the
+48 such strings in the image, the .rela.dyn slots pointing at them, every rel32 field in .text that addresses one,
+and keeps a hit only when an instruction of the containing function (owner-table extent, linear disassembly)
+carries that rip-relative operand. 4 of 159 candidate functions are dropped by that check (coincidental byte
+patterns, for example 0x1b7b65e inside a jmp in the RegisterTemplateArgs decoder 0x1b7b360). derive_refs.tsv lists
+the 155 functions that remain; offline.log has the run.
+
+- 130 are registered under l1-shared.
+- 16 are unregistered. 15 are owner-table proved l1-shared and already in the proved-uncompared state above
+  (AgentTracker 0x1ed1180 0x40b9cd0; Hyperliquidity 0x1a5d780 0x1eeb790 0x3090750 0x402f2f0 0x4a22f10;
+  RawSignatureTracker 0x1e68620 0x1f48870 0x1f89dd0 0x3f80c30 0x3f82010 0x3f83c50 0x3f84de0 0x3f86a60).
+  The RawSignatureTracker eight are allocated by address to other components' work lists; whoever registers them
+  should tag them l1-shared. The sixteenth, 0x2fb79c0, loads MultiSigVecData, whose owner is split.
+- 9 are registered under another component, all for the two types whose owner is not settled: ValidatorHardPolicy
+  (basis layer: consensus 0x1efc350 0x4049cb0; foundation/vendored-crates 0x184f030 0x2fd5d00 0x4826980, and the
+  rmp any_inner instances 0x1995520 0x327f3a0 0x4912500) and MultiSigVecData 0x31fe860 (basis split).
+
+So no window of a settled l1-shared type is registered under another component. The check reads only derive
+strings: it says nothing about functions of l1-shared types that load no such string (serializers, helpers).
 
 ## What this does not show
 
@@ -74,5 +123,6 @@ The 2026-12-18 numbers (257 proved, 629 upper, 372 open leads) are in offline.lo
 
 ```sh
 python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --write
+python3 research/work-items/RE-001-i3914-l1-shared-denominator/derive_refs.py --write
 python3 tools/run_tests.py --only tests/test_l1_shared_i3914_denominator_115.py
 ```

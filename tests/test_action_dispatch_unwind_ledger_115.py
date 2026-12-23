@@ -23,10 +23,10 @@ class ActionDispatchUnwindLedgerTest(unittest.TestCase):
 
     def test_summary(self):
         s = json.loads((PACKET / 'summary.json').read_text())
-        self.assertEqual((s['windows'], s['bytes']), (733, 696755))
-        self.assertEqual(s['by_status']['equal'], [564, 602416])
-        self.assertEqual(s['by_status']['padding'], [31, 21881])
-        self.assertEqual(s['by_status']['open'], [135, 62833])
+        self.assertEqual((s['windows'], s['bytes']), (744, 705986))
+        self.assertEqual(s['by_status']['equal'], [687, 663139])
+        self.assertEqual(s['by_status']['padding'], [33, 22611])
+        self.assertEqual(s['by_status']['open'], [21, 10611])
         self.assertEqual(s['by_status']['call-site-ranges'][0] + s['by_status']['cfa-and-table'][0], 3)
 
 

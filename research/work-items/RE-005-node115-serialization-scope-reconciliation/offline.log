@@ -1,0 +1,9 @@
+$ python3 -B research/work-items/RE-005-node115-serialization-scope-reconciliation/reconcile.py
+ 142   63992 B  both
+  50   37437 B  closure only: coder-argument edge, not an FDE of the mapped inventory
+  14    4532 B  mapped only: closure owner is library code (rust-core)
+  27   16793 B  mapped only: closure owner is library code (vendored-crates)
+  26    1219 B  mapped only: not a fork codec (no coder-argument edge)
+rows 259; mapped serialization 209; closure serialization 192
+reconcile.tsv: agrees
+registry: first-party serialization windows outside the 192: 0

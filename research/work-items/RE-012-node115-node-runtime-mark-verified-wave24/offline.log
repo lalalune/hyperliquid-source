@@ -1,0 +1,17 @@
+$ rustc +1.95.0 -vV | head -1
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B verify.py --build BUILD_DIR --check   (cargo lines go to stderr, dropped)
+0x4fac470 553 bytes, 44 in relocation fields, 0 other differences, 9 destinations paired, LSDA equal | child stream verification: logs marking node_ip as verified under the writer mutex, then sets the row flag under the peer table write lock | node-runtime first-party
+PASS 1 FDEs, 553 bytes, 509 outside relocation fields, 509 changed-byte controls rejected, build: fresh, units [16]
+$ python3 -B verify.py --check
+0x4fac470 553 bytes, 44 in relocation fields, 0 other differences, 9 destinations paired, LSDA equal | child stream verification: logs marking node_ip as verified under the writer mutex, then sets the row flag under the peer table write lock | node-runtime first-party
+PASS 1 FDEs, 553 bytes, 509 outside relocation fields, 509 changed-byte controls rejected, build: not run
+$ python3 -B verify.py --build BUILD_DIR --survey   (cargo lines go to stderr, dropped)
+units  1 DIFFERS child stream verification: logs marking node_ip as verified under the writer mutex, then sets the row flag under the peer table write lock | target 553 | model sizes [927]
+units  2 DIFFERS child stream verification: logs marking node_ip as verified under the writer mutex, then sets the row flag under the peer table write lock | target 553 | model sizes [529]
+units  3 DIFFERS child stream verification: logs marking node_ip as verified under the writer mutex, then sets the row flag under the peer table write lock | target 553 | model sizes [304]
+units  4 DIFFERS child stream verification: logs marking node_ip as verified under the writer mutex, then sets the row flag under the peer table write lock | target 553 | model sizes [553]
+units  5 DIFFERS child stream verification: logs marking node_ip as verified under the writer mutex, then sets the row flag under the peer table write lock | target 553 | model sizes [304]
+units  6 equal  child stream verification: logs marking node_ip as verified under the writer mutex, then sets the row flag under the peer table write lock | target 553 | model sizes [553]
+units  8 equal  child stream verification: logs marking node_ip as verified under the writer mutex, then sets the row flag under the peer table write lock | target 553 | model sizes [553]
+units 16 equal  child stream verification: logs marking node_ip as verified under the writer mutex, then sets the row flag under the peer table write lock | target 553 | model sizes [553]

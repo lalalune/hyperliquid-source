@@ -29,8 +29,9 @@ from byte_progress import compare, digest, load_registry, require
 CRATE = 'trading_state_encoders'
 SHARD = 'research/byte-windows/trading-state-encoders.json'
 FIXED = Path('/tmp/node115-re002-trading-state-encoders')
-BUILDS = (('', 16), ('', 10), ('', 24), ('inline-maps', 16), ('probes', 16), ('counters-module', 16), ('bin', 16), ('bin', 8), ('bin', 24))
+BUILDS = (('', 16), ('', 10), ('', 24), ('inline-maps', 16), ('probes', 16), ('counters-module', 16), ('bin', 16), ('bin', 8), ('bin', 24), ('bin-position-module', 24))
 CODE_BYTES = 64
+FIRST_PARTY_CODE_BYTES = 256
 SLUG = 'trading-state-encode'
 LABEL = 'trading state'
 STYLE = dict(separators=(',', ':'))
@@ -50,7 +51,7 @@ def build(target, features, units):
                        CARGO_PROFILE_RELEASE_CODEGEN_UNITS=str(units))
     subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '--target', base.TRIPLE,
                     '--manifest-path', str(FIXED / REL / 'harness/Cargo.toml'),
-                    *(['-p', CRATE, '--bin', CRATE + '_one'] if features == 'bin' else ['--features', features and f'{CRATE}_bin/{features}'])],
+                    *(['-p', CRATE, '--bin', CRATE + '_one', *(['--features', features[4:]] if features[4:] else [])] if features.startswith('bin') else ['--features', features and f'{CRATE}_bin/{features}'])],
                    check=True, env=environment)
     functions, shared = {}, {}
     for path in sorted(target.glob(base.TRIPLE + '/release/deps/*.o')):
@@ -76,6 +77,9 @@ def build_all(directory):
 def evidence(symbol, size, fields):
     basis = base.evidence(symbol, size, fields)
     if basis is None and CRATE not in symbol and size - 4 * len(fields) >= CODE_BYTES:
+        return 'code'
+    # A first-party encoder without string literals writes its keys as immediates, which are compared bytes.
+    if basis is None and CRATE in symbol and size - 4 * len(fields) >= FIRST_PARTY_CODE_BYTES:
         return 'code'
     return basis
 

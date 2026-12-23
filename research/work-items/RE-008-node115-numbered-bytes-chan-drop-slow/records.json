@@ -1,0 +1,197 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "vendor": "src/net-utils/vendor",
+ "manifest": "[workspace]\n[package]\nname = \"tk\"\nversion = \"0.1.0\"\nedition = \"2021\"\n[dependencies]\ntokio = { version = \"=1.53.1\", features = [\"sync\", \"rt\", \"parking_lot\"] }\n[profile.release]\noverflow-checks = true\nlto = \"thin\"\n[patch.crates-io]\n",
+ "builds": {
+  "ends": [
+   [
+    "rustc",
+    "+1.95.0",
+    "--target=x86_64-unknown-linux-gnu",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Clto=thin",
+    "-Ldependency=DEPS",
+    "--extern=tokio=TOKIO",
+    "-Ccodegen-units=2",
+    "--crate-type=rlib",
+    "--crate-name=messages",
+    "messages.rs"
+   ],
+   [
+    "rustc",
+    "+1.95.0",
+    "--target=x86_64-unknown-linux-gnu",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Clto=thin",
+    "-Ldependency=DEPS",
+    "--extern=tokio=TOKIO",
+    "-Ccodegen-units=2",
+    "--crate-type=cdylib",
+    "--crate-name=channels",
+    "-Csave-temps",
+    "--extern=messages=libmessages.rlib",
+    "-Clink-arg=-Wl,--unresolved-symbols=ignore-all",
+    "--out-dir=ends",
+    "channels.rs"
+   ]
+  ]
+ },
+ "source_sha256": {
+  "channels.rs": "3d5332a8b68595a8ca816e6ce491a8da5cd3f7e515ba8ffea859f4f6834a2230",
+  "messages.rs": "0281f7c60b62c90881c9d819daa86458faee570c66b83bf40c1cdafa113051b6"
+ },
+ "got": {
+  "0x64df4a0": "0x635de30",
+  "0x64df4c0": "0x1680cab",
+  "0x64e4cb8": "0x5a8e7c0"
+ },
+ "block_bytes": {
+  "0x5a8b950": 800
+ },
+ "got_users": [
+  "0x2dde540",
+  "0x2dde4b0",
+  "0x2a95480",
+  "0x24b4d50",
+  "0x2781e60",
+  "0x230eae0"
+ ],
+ "records": [
+  {
+   "start": 94943568,
+   "end": 94943896,
+   "role": "Arc<Chan<Numbered<Bytes>>>::drop_slow",
+   "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+   "source_body_sha256": "0b047eea78f5057272b81bf33e7e9da286fd25b0bce017b133c078612ab0aa9f",
+   "target_body_sha256": "aee069a7d1fa441c88e10f2e0cfdd7e6124665f1c0f9f46f645c8a77f47fd033",
+   "prediction_sha256": "aee069a7d1fa441c88e10f2e0cfdd7e6124665f1c0f9f46f645c8a77f47fd033",
+   "comparison": {
+    "bytes": 328,
+    "raw_equal_bytes": 303,
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 296,
+    "equal_non_relocation_bytes": 296,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     44,
+     45,
+     46,
+     58,
+     59,
+     60,
+     61,
+     124,
+     125,
+     126,
+     138,
+     139,
+     140,
+     233,
+     234,
+     235,
+     310,
+     311,
+     312,
+     318,
+     319,
+     320,
+     324,
+     325,
+     326
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 44,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 58,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 124,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 138,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 233,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 310,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 318,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 324,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "Arc$LT$T$C$A$GT$9drop_slow",
+     "destination": 105794744
+    },
+    {
+     "role": "Rx$LT$T$GT$3pop",
+     "destination": 92379936
+    },
+    {
+     "role": "Arc$LT$T$C$A$GT$9drop_slow",
+     "destination": 105794744
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    }
+   ],
+   "source_offset": 0,
+   "build": "ends"
+  }
+ ]
+}

@@ -1,0 +1,205 @@
+//! Compare candidate and map-key projections with #115 collector images.
+//! A sample is a P prefix (remaining bytes zero) and its synthetic buffers.
+use hl_node::checkpoint_root::Node115RootReport;
+use node115_abci::abci_hash::{
+    CaptureSlot, ReductionNode, compute_reduction_node_root, encode_reduction_node,
+};
+use serde_json::Value;
+use std::collections::BTreeMap;
+
+const VTG: usize = 0x3d40;
+const SMALL: &str =
+    include_str!("../../../research/work-items/RE-009-node115-vtg-small-fields/oracle.json");
+
+fn bytes(hex: &str) -> Vec<u8> {
+    assert_eq!(hex.len() % 2, 0);
+    (0..hex.len())
+        .step_by(2)
+        .map(|p| u8::from_str_radix(&hex[p..p + 2], 16).unwrap())
+        .collect()
+}
+
+fn put(b: &mut [u8], at: usize, word: u64) {
+    b[at..at + 8].copy_from_slice(&word.to_le_bytes());
+}
+fn ring(b: &mut [u8], offset: usize, id: u64, len: u64) {
+    put(b, offset, len);
+    put(b, offset + 8, id);
+    put(b, offset + 24, len);
+}
+
+fn report(samples: &[Value], keys: bool) -> Node115RootReport {
+    let mut image = vec![0; 0x42c8];
+    put(&mut image, 0x28, 41);
+    put(&mut image, 0x4270, 37);
+    let n = samples.len() as u64;
+    let mut buffers = BTreeMap::new();
+    let stride = if keys { 0x130 } else { 0x110 };
+    let mut rows = vec![0; stride * samples.len()];
+    for (raw, sample) in rows.chunks_exact_mut(stride).zip(samples) {
+        let data = bytes(sample[0].as_str().unwrap());
+        assert!(data.len() <= 240);
+        raw[..data.len()].copy_from_slice(&data);
+        for entry in sample[1].as_array().unwrap() {
+            let id = entry[0].as_u64().unwrap();
+            assert!(id > 2);
+            assert!(
+                buffers
+                    .insert(id, bytes(entry[1].as_str().unwrap()))
+                    .is_none()
+            );
+        }
+    }
+    if keys {
+        ring(&mut image, VTG + 24, 1, 1);
+        let mut record = vec![0; 0x110];
+        put(&mut record, 0, 0x86);
+        ring(&mut record, 0xf0, 2, n);
+        buffers.insert(1, record);
+        buffers.insert(2, rows);
+    } else {
+        ring(&mut image, VTG + 24, 1, n);
+        buffers.insert(1, rows);
+    }
+    let data = buffers.iter().map(|(k, v)| (*k, v.as_slice())).collect();
+    Node115RootReport::from_compact_exchange_with_allocations(&image, 41, &data).unwrap()
+}
+
+fn subtree(report: &Node115RootReport, keys: bool) -> &ReductionNode {
+    let Some(CaptureSlot::Value(top)) = report.slots().nth(32).unwrap().capture else {
+        panic!("missing slot 32")
+    };
+    let mut node = top;
+    for index in [2, 1, u64::from(keys), 0] {
+        let ReductionNode::Nested(children) = node else {
+            panic!("expected branch")
+        };
+        node = &children
+            .iter()
+            .find(|row| row.index == index)
+            .unwrap()
+            .value;
+    }
+    node
+}
+
+fn compare(oracle: &str, cases: usize) {
+    let doc: Value = serde_json::from_str(oracle).unwrap();
+    let all = doc["cases"].as_object().unwrap();
+    assert_eq!(all.len(), cases);
+    for (indices, expected) in all {
+        let input: Vec<_> = indices
+            .split(',')
+            .map(|i| doc["samples"][i.parse::<usize>().unwrap()].clone())
+            .collect();
+        for keys in [false, true] {
+            let capture = report(&input, keys);
+            let node = subtree(&capture, keys);
+            assert_eq!(
+                encode_reduction_node(node).unwrap(),
+                bytes(expected[0].as_str().unwrap()),
+                "sample {indices}, keys={keys}"
+            );
+            assert_eq!(
+                compute_reduction_node_root(node).unwrap().as_slice(),
+                bytes(expected[1].as_str().unwrap()),
+                "sample {indices}, keys={keys}"
+            );
+            assert!(capture.compute_state_root().is_ok());
+        }
+    }
+}
+
+#[test]
+fn fixed_tags_and_word_pairs_match_the_interpreted_collector() {
+    compare(SMALL, 39);
+}
+
+fn reject(raw: &[u8]) {
+    let hex = raw.iter().map(|b| format!("{b:02x}")).collect::<String>();
+    let input = [serde_json::json!([hex, []])];
+    for keys in [false, true] {
+        let report = report(&input, keys);
+        assert!(report.slots().nth(32).unwrap().capture.is_none());
+        assert!(report.compute_state_root().is_err());
+    }
+}
+
+#[test]
+fn invalid_inner_discriminants_leave_the_tracker_unavailable() {
+    for (variant, offset, bad) in [
+        (0x50, 72, 4),
+        (0x52, 8, 3),
+        (0x5d, 56, 4),
+        (0x63, 8, 2),
+        (0x68, 8, 4),
+        (0x6a, 8, 4),
+    ] {
+        for invalid in [bad, u64::MAX] {
+            let mut b = [0; 240];
+            put(&mut b, 0, 0x14 + variant);
+            put(&mut b, offset, invalid);
+            reject(&b);
+        }
+    }
+}
+
+const MAPS: &str =
+    include_str!("../../../research/work-items/RE-009-node115-vtg-map-inputs/oracle.json");
+
+#[test]
+fn ten_map_arms_match_the_collector_for_ring_and_tree_inputs() {
+    compare(MAPS, 73);
+}
+
+fn invalid_sample(sample: &Value) {
+    for keys in [false, true] {
+        let failed = report(std::slice::from_ref(sample), keys);
+        assert!(failed.slots().nth(32).unwrap().capture.is_none());
+        assert!(failed.compute_state_root().is_err());
+    }
+}
+
+fn hex_bytes(b: &[u8]) -> Value {
+    Value::String(b.iter().map(|v| format!("{v:02x}")).collect())
+}
+
+#[test]
+fn malformed_map_fields_invalidate_the_tracker() {
+    let doc: Value = serde_json::from_str(MAPS).unwrap();
+    let samples = doc["samples"].as_array().unwrap();
+    assert_eq!(samples.len(), 60);
+    for group in samples.chunks_exact(6) {
+        // Eleven ordered pairs with a wrapping head. The backing allocation
+        // follows the key buffers. Drop a byte, then repeat the first key.
+        let mut short = group[4].clone();
+        let fill = short[1].as_array_mut().unwrap();
+        let ring = fill.last_mut().unwrap();
+        let mut raw = bytes(ring[1].as_str().unwrap());
+        let stride = raw.len() / 12;
+        let key = match stride {
+            16 => 8,
+            21 => 20,
+            32 => 24,
+            33 => 32,
+            _ => panic!(),
+        };
+        ring[1] = hex_bytes(&raw[..raw.len() - 1]);
+        invalid_sample(&short);
+        // The first string is empty. Copying its header does not alias
+        // storage, so this also checks equality of the decoded keys.
+        raw.copy_within(11 * stride..11 * stride + key, 0);
+        let mut duplicate = group[4].clone();
+        duplicate[1].as_array_mut().unwrap().last_mut().unwrap()[1] = hex_bytes(&raw);
+        invalid_sample(&duplicate);
+        let mut missing = group[5].clone();
+        missing[1].as_array_mut().unwrap().pop();
+        invalid_sample(&missing);
+        let mut count = group[5].clone();
+        let mut head = bytes(count[0].as_str().unwrap());
+        assert_eq!(head[32], 11);
+        head[32] = 10;
+        count[0] = hex_bytes(&head);
+        invalid_sample(&count);
+    }
+}

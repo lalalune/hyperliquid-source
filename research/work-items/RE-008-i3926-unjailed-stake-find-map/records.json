@@ -1,0 +1,67 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "find_not_in_set",
+      "component": "consensus",
+      "start": 88337536,
+      "end": 88337991,
+      "symbol": "<node115_consensus_unjailed_stake::SmallMapIter<[u8; 20], u64> as core::iter::traits::iterator::Iterator>::find_map::<([u8; 20], u64), ",
+      "source_sha256": "1b58736fa8ed6af5f7372ec6ef4377c104d66cb75258386fe6dc7dabd0693765",
+      "target_body_sha256": "718e7f20f5c7fefdccbd293aaf0ca077d020bad88b1328c16daa05e1bba7083d",
+      "raw_equal": 447,
+      "non_relocation_equal": 447,
+      "differing_offsets": [
+        164,
+        165,
+        166,
+        167,
+        293,
+        294,
+        295,
+        296
+      ],
+      "callers": [
+        95943872,
+        95944114
+      ],
+      "caller_fdes": [
+        [
+          95943840,
+          95944318
+        ],
+        [
+          95943840,
+          95944318
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 293,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 164,
+          "source": "<node115_consensus_unjailed_stake::SmallMapIter<[u8; 20], u64>>::next_slow",
+          "target": "direct call to FDE 5133940..5133b54"
+        },
+        {
+          "offset": 293,
+          "source": "memcmp",
+          "target": "GOT 64dfb50 -> GLOB_DAT memcmp"
+        }
+      ],
+      "data_hex": {}
+    }
+  ]
+}

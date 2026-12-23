@@ -81,6 +81,8 @@ class Image:
         self.starts = sorted(ends)
 
     def offset(self, va):
+        if type(va) is not int:
+            raise ValueError('Image.offset requires exact int va')
         for section in self.mapped:
             if section["address"] <= va < section["address"] + section["size"]:
                 return va - section["address"] + section["offset"]
@@ -1044,6 +1046,8 @@ class Case:
 
 
 def signed(value):
+    if type(value) is not int:
+        raise ValueError('signed requires exact int value')
     value &= TOP
     return value - (1 << 64) if value >> 63 else value
 
@@ -1058,6 +1062,8 @@ def entry_bytes(item):
 
 
 def sat(value):
+    if type(value) is not int:
+        raise ValueError('sat requires exact int value')
     return max(MIN64, min(MAX64, value))
 
 

@@ -80,6 +80,12 @@ def _check_int(value, what, lo=0, hi=MASK):
 
 
 def _check_kind(kind):
+    if type(kind) is not str:
+        raise ValueError('reader kind must be exact str')
+    try:
+        kind.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('reader kind must be UTF-8 text') from None
     if kind not in ('value', 'key'):
         raise ValueError('reader kind %r is not modelled' % (kind,))
 
@@ -865,7 +871,28 @@ def build(data, step=4):
                 range=range_rows, scan=scan_rows, summary=summary)
 
 
+def _refuse_surrogate_text(value, active=()):
+    # A lone surrogate is an exact str but not UTF-8 text:
+    # json.dumps would emit it as an invalid JSON escape
+    # and TSV cells could not be written as UTF-8.
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('render requires UTF-8 text') from None
+    elif type(value) in (dict, list, tuple):
+        if id(value) in active:
+            raise ValueError('render requires acyclic values')
+        active = active + (id(value),)
+        items = value.items() if type(value) is dict else enumerate(value)
+        for key, item in items:
+            if type(value) is dict:
+                _refuse_surrogate_text(key, active)
+            _refuse_surrogate_text(item, active)
+
+
 def render(result):
+    _refuse_surrogate_text(result)
     f = result['functions']
     keys = list(f[0].keys())
     s = result['summary']

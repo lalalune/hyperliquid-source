@@ -35,11 +35,22 @@ dependencies = [
  "alt_state_decode",
  "alt_state_decode_b",
  "alt_state_decode_c",
+ "alt_state_decode_d",
  "rmp-serde",
 ]
 
 [[package]]
 name = "alt_state_decode_c"
+version = "0.0.0"
+dependencies = [
+ "alt_state_decode",
+ "rmp-serde",
+ "serde",
+ "state_map_b",
+]
+
+[[package]]
+name = "alt_state_decode_d"
 version = "0.0.0"
 dependencies = [
  "alt_state_decode",

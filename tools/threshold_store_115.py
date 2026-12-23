@@ -99,11 +99,16 @@ def _exact_obj(obj):
     # __getitem__/__setitem__, and a non-dict crashes raw.
     if type(obj) is not dict:
         raise ThresholdStoreError("obj must be an exact dict")
-    if any(type(key) is not str for key in obj) or not (
-            set(obj) <= {"f28", "f30", "coll_size", "coll_inline",
-                         "coll_heap", "coll_heap_capacity",
-                         "scan_inline", "scan_heap", "scan_extra"}):
-        raise ThresholdStoreError("obj carries undocumented keys")
+    if any(type(key) is not str for key in obj) or set(obj) != {
+            "f28", "f30", "coll_size", "coll_inline",
+            "coll_heap", "coll_heap_capacity",
+            "scan_inline", "scan_heap", "scan_extra"}:
+        # The documented layout carries every field: a dropped
+        # field crashed collection/set_threshold/recompute with
+        # a raw KeyError (sometimes after the threshold store),
+        # and an extra field is a slot nobody reads.
+        raise ThresholdStoreError(
+            "obj must carry exactly the documented fields")
     return obj
 
 

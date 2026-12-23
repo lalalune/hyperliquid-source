@@ -55,3 +55,7 @@ tikv-jemallocator =0.6.0 (global allocator). Harness l1 source is `forbid(unsafe
 
 The landing commit 9e8c24c156 says "byte-for-byte". The evidence is a relocation-qualified match:
 370/398 bytes raw-equal, the 28 differing bytes all inside the 36 relocation-field bytes.
+
+## Operand content (2026-12-22)
+
+The windows are byte-equal outside relocation fields. The operand-content audit (tools/operand_audit_115.py) compares the constants, strings, statics and panic locations behind each relocation with what node 115 loads. Before this change the harness named invented panic files (ti.rs). It now reports the locations node 115 has: l1/src/spot_meta.rs:590:25 (token index; found by tools/panic_locations_115.py, which reads every Location #115 loads). They sit in harness files named after the node files, whose other lines are not recovered; lines and columns are set by padding. The bodies are unchanged (census rebuild: Verified 1 complete first-party assets FDE(s) (398 B, raw_equal=370 B / 92.96%)). offline.log holds the build, the audit and the census rebuild.

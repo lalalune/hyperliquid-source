@@ -10,6 +10,8 @@
 
 #[cfg(feature = "channels")]
 pub mod channel;
+#[path = "rw_lock/drain.rs"]
+mod delay_drain;
 pub mod gossip;
 pub mod ip_semaphore;
 pub mod lz4;
@@ -17,6 +19,7 @@ pub mod primitives;
 pub mod rate_config;
 pub mod rate_limiter;
 pub mod rw_lock;
+pub use delay_drain::DelayDrain;
 #[cfg(feature = "tcp-reports")]
 #[path = "rw_lock/report.rs"]
 mod delay_report;
@@ -50,7 +53,9 @@ pub use ip_semaphore::{
     IP_SEMAPHORE_STATS_INTERVAL_SECS, IP_SEMAPHORE_WARN_UTILIZATION, IpSemaphore,
     IpSemaphorePermit, SemaphoreError,
 };
-pub use lz4::{Lz4Error, compress_prepend_size, decompress_size_prepended, should_compress_for_port};
+pub use lz4::{
+    Lz4Error, compress_prepend_size, decompress_size_prepended, should_compress_for_port,
+};
 pub use primitives::{
     BoundedChannel, CRITICAL_WRITE_THRESHOLD_MS, ChannelError, ProfiledRwLock, RetryExhausted,
     RetryPolicy, SLOW_WRITE_THRESHOLD_MS, sleep_retry,

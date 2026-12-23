@@ -1,0 +1,7 @@
+$ python3 verify.py --build
+two builds equal
+0x2ddeb60 65 B raw equal 45 relocation fields 5, 45 single-byte controls rejected outside them; callees +0xd:0x15516f0(GOT 0x64e1088):external +0x20:0x2dd79c0:external +0x2f:0x2dd79c0:external +0x37:0x63f0a50:external +0x3d:0x1680cab(GOT 0x64df4c0):external
+windows 1 bytes 65 raw equal 45
+$ python3 verify.py
+0x2ddeb60 65 B raw equal 45 relocation fields 5, 45 single-byte controls rejected outside them; callees +0xd:0x15516f0(GOT 0x64e1088):external +0x20:0x2dd79c0:external +0x2f:0x2dd79c0:external +0x37:0x63f0a50:external +0x3d:0x1680cab(GOT 0x64df4c0):external
+windows 1 bytes 65 raw equal 45

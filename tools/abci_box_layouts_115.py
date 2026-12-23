@@ -69,6 +69,8 @@ def classify(data, a0, b0, length, starts):
         raise ValueError('classify inputs must be exact bytes, int addresses/length and set')
     if length < 0 or any(type(s) is not int for s in starts):
         raise ValueError('classify length and FDE starts must be exact non-negative ints')
+    if type(data) is not bytes or type(a0) is not int or type(b0) is not int or type(length) is not int or type(starts) is not set:
+        raise ValueError('classify inputs must be exact bytes, int addresses/length and set')
     A = read_va(data, a0, length)
     B = read_va(data, b0, length)
     if len(A) != length or len(B) != length:
@@ -251,22 +253,34 @@ def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
 
-    def check(value):
+    def check(value, active=()):
+        # The recursive check had no cycle guard, so a cyclic exact
+        # dict/list recursed until RecursionError instead of
+        # refusing with ValueError. Track only the containers on
+        # the current path; a shared acyclic sub-record (and the
+        # tuple pairs bind produces) still renders in each place
+        # it appears.
         if type(value) in (str, int, bool, type(None)):
             return
         if type(value) is list or type(value) is tuple:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
             for item in value:
-                check(item)
+                check(item, active + (id(value),))
             return
         if type(value) is dict:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires exact text keys')
-                check(item)
+                check(item, active + (id(value),))
             return
         raise ValueError('render requires exact evidence values')
 
     check(result)
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

@@ -12,7 +12,7 @@ path = "main.rs"
 [workspace]
 
 [dependencies]
-node115-risk-margin-table-serde = { path = "../../../src/node115-risk-margin-table-serde" }
+node115-risk-margin-table-serde = { default-features = false, path = "../../../src/node115-risk-margin-table-serde" }
 serde = { version = "=1.0.229", features = ["derive"] }
 rmp-serde = "=1.3.0"
 rmp = "=0.8.14"

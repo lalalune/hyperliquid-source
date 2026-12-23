@@ -93,6 +93,8 @@ def parse_sections(data):
     allocated address range inside 64 bits; anything else is rejected rather
     than silently dropped, truncated or first-match aliased.
     """
+    if type(data) is not bytes:
+        raise ValueError('parse_sections requires exact bytes data')
     if len(data) < 64 or data[:4] != b'\x7fELF' or data[4] != 2 or data[5] != 1:
         raise AssertionError('target is not a little-endian ELF64 file')
     if data[6] != 1:

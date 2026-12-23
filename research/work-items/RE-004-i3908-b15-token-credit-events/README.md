@@ -52,3 +52,5 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v tests.test_assets_i3908_b15_tok
 The rebuild compiles the vendored jemalloc C source, so it needs `make` and a C compiler.
 
 Negative controls in the test module: a flipped non-relocation byte in each window, a shifted FDE bound and a foreign dependency tag must each fail verification. Output: [offline.log](offline.log).
+
+Follow-up (2026-12-22): tools/panic_locations_115.py reads every Location that #115 loads in the windows; the operand audit had not reached the token lookup at l1/src/spot_meta.rs:119:33 (0x54f2dd0, 0x54f3000). The lookup now sits on that line in harness l1/src/spot_meta.rs (other lines not recovered). Census rebuild unchanged, all first-party locations covered (offline.log).

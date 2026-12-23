@@ -98,5 +98,18 @@ class CheckedRead32Callers(unittest.TestCase):
         self.assertEqual(json.dumps(self.result, indent=2) + '\n', expected)
 
 
+
+class Surrogate0145Test(unittest.TestCase):
+    def test_refuses_surrogate_text_0145(self):
+        # Malformed text/input passed unchecked, so the outcome
+        # carried text that cannot be written as UTF-8 (or died
+        # raw) instead of refusing the input itself.
+        import re001_checked_read32_callers_115 as _mod0145
+        with self.assertRaisesRegex(ValueError, "UTF-8"):
+            _mod0145.checked_window(b'', {}, (0, 10), 0, '\ud800')
+        self.assertEqual(
+            _mod0145.checked_window(b'\x90', {'offset': 0, 'address': 0},
+                                    (0, 10), 0, '90'),
+            {'va': 0, 'file_offset': 0, 'bytes': '90'})
 if __name__ == '__main__':
     unittest.main()

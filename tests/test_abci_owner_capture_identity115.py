@@ -96,6 +96,19 @@ class ExactFileBytesBoundsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.analyze(bytearray(data))
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('SIZE', lambda: subject.analyze(b'')), ('SHA', lambda: subject.analyze(b'')), ('hashlib', lambda: subject.analyze(b'')), ('PARENT', lambda: subject.analyze(b'')), ('TARGET', lambda: subject.generate('/tmp')), ('json', lambda: subject.generate('/tmp'))]
+        for field, call in cases:
+            saved = getattr(subject, field)
+            delattr(subject, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(subject, field, saved)
+
 if __name__ == '__main__':
     unittest.main()
 

@@ -24,17 +24,6 @@ pub struct PerpMeta {
     pub pdi: usize, // +0x50
 }
 
-impl PerpMeta {
-    fn info(&self, asset: usize) -> &PerpInfo {
-        let (pdi, index) = (asset / 10_000, asset % 10_000);
-        (if pdi == self.pdi { self.infos.get(index) } else { None }).unwrap()
-    }
-
-    fn px_decimals(&self, asset: usize) -> u8 {
-        6 - self.info(asset).sz_decimals
-    }
-}
-
 #[derive(Clone, Copy)]
 #[repr(u8)]
 pub enum Tif {

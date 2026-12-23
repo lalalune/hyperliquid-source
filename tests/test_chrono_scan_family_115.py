@@ -165,5 +165,18 @@ class ChronoScanFamilyTest(unittest.TestCase):
             self.assertNotIn(word + "(", source)
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('FILL', lambda: tool.Spec.pack()), ('STR', lambda: tool.Spec().ok(0, 0)), ('MONTHS', lambda: tool.Spec().month(tool.Case(tool.MONTH, b'Sep'))), ('WEEKDAYS', lambda: tool.Spec().weekday(tool.Case(tool.WEEKDAY, b'sun'))), ('LONG_MONTHS', lambda: tool.Spec().long_month(tool.Case(tool.LONG_MONTH, b'September'))), ('WHITESPACE', lambda: tool.Spec().trim_count(b' x')), ('hashlib', lambda: tool.digest(('out', b''))), ('NAMES', lambda: tool.Case(tool.MONTH, b'Sep').label())]
+        for field, call in cases:
+            saved = getattr(tool, field)
+            delattr(tool, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(tool, field, saved)
+
 if __name__ == "__main__":
     unittest.main()

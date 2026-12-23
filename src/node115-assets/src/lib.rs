@@ -18,6 +18,7 @@ pub mod perp_grid;
 pub mod perp_notional;
 pub mod qtys;
 mod scaled_product;
+pub mod spot_transfer_credit;
 pub mod wire_qty;
 
 /// Verified node #115 target binary SHA-256.
@@ -49,6 +50,18 @@ pub use qtys::{
     MAX_PERP_SZ_DECIMALS, MAX_SPOT_SZ_DECIMALS, Ntl, Ntli, NoopOverflowSink, OverflowKind,
     OverflowSink, POW10_F64, Px, RecordingOverflowSink, Sz, Szi, Usdc, UsdcSigned, Wei,
     scale_nonneg_i64_by_f64_clamped,
+};
+pub use spot_transfer_credit::{
+    BURN_ADDRESS, CONVERSION_SLIPPAGE, EVENT_TAG_ACCOUNT_ACTIVATION_GAS,
+    EVENT_TAG_SPOT_TRANSFER_SURPLUS, FIXED_TICK_OVERRIDE, MAX_ACTIVATION_FEE_USDC_NTL, MAX_NTL_RAW,
+    NON_PURR_HYPE_NOTIONAL_CAP, NoopSpotConversionBook, NoopSpotCreditOverflowSink, PURR_TOKEN_ID,
+    PendingRateLimiter, RECORD_ACCRUAL_DIVISOR, RawTime, RecordingSpotCreditOverflowSink,
+    SYSTEM_CONVERSION_USER, SpotAddress, SpotBalanceRow, SpotConversionBook, SpotCreditError,
+    SpotCreditOverflowSink, SpotCreditOverflowSite, SpotPairConfig, SpotTokenConfig,
+    SpotTransferCreditOutcome, SpotTransferCreditRequest, SpotTransferCreditState,
+    SpotTransferLedgerEvent, SystemIocSellCall, UserRecordRow, execute_spot_transfer_credit,
+    quote_token_unit_px, spot_px_tick_size, spot_slippage_limit_px, synthetic_tx_hash,
+    usdc_ntl_x100_to_wei, wei_times_px_div_scale, wei_to_sz_lots, wei_to_usdc_ntl,
 };
 
 /// Experimental native-layout PDI collector; code identity remains unverified.

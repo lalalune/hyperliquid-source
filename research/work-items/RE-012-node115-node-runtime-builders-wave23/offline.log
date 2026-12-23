@@ -1,0 +1,47 @@
+$ rustc +1.95.0 -vV | head -1
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B verify.py --build BUILD_DIR --check   (cargo lines go to stderr, dropped)
+0x5a70c20 149 bytes, 8 in relocation fields, 0 other differences, 2 destinations paired, LSDA equal | builder: fresh nonce, record with variant tag 0xc4 and one flag byte, handed by value to the signer | node-runtime first-party
+0x5a70cc0 149 bytes, 8 in relocation fields, 0 other differences, 2 destinations paired, LSDA equal | builder: fresh nonce, record with variant tag 0xc3 and one flag byte, handed by value to the signer | node-runtime first-party
+0x5a70d60 188 bytes, 8 in relocation fields, 0 other differences, 2 destinations paired, LSDA equal | builder: fresh nonce, record with variant tag 0xa8, a 20-byte value and two flag bytes, handed by value to the signer | node-runtime first-party
+0x5a70f30 265 bytes, 40 in relocation fields, 0 other differences, 8 destinations paired, LSDA equal | log writer: formats node_logs{}/{} from an empty String and a name, opens it through 0x1546700 and wraps the result through 0x1546000 | node-runtime first-party
+PASS 4 FDEs, 751 bytes, 687 outside relocation fields, 687 changed-byte controls rejected, build: fresh, units [16]
+$ python3 -B verify.py --check
+0x5a70c20 149 bytes, 8 in relocation fields, 0 other differences, 2 destinations paired, LSDA equal | builder: fresh nonce, record with variant tag 0xc4 and one flag byte, handed by value to the signer | node-runtime first-party
+0x5a70cc0 149 bytes, 8 in relocation fields, 0 other differences, 2 destinations paired, LSDA equal | builder: fresh nonce, record with variant tag 0xc3 and one flag byte, handed by value to the signer | node-runtime first-party
+0x5a70d60 188 bytes, 8 in relocation fields, 0 other differences, 2 destinations paired, LSDA equal | builder: fresh nonce, record with variant tag 0xa8, a 20-byte value and two flag bytes, handed by value to the signer | node-runtime first-party
+0x5a70f30 265 bytes, 40 in relocation fields, 0 other differences, 8 destinations paired, LSDA equal | log writer: formats node_logs{}/{} from an empty String and a name, opens it through 0x1546700 and wraps the result through 0x1546000 | node-runtime first-party
+PASS 4 FDEs, 751 bytes, 687 outside relocation fields, 687 changed-byte controls rejected, build: not run
+$ python3 -B verify.py --build BUILD_DIR --survey   (cargo lines go to stderr, dropped)
+units  1 equal  builder: fresh nonce, record with variant tag 0xc4 and one flag byte, handed by value to the signer | target 149 | model sizes [149]
+units  1 equal  builder: fresh nonce, record with variant tag 0xc3 and one flag byte, handed by value to the signer | target 149 | model sizes [149]
+units  1 equal  builder: fresh nonce, record with variant tag 0xa8, a 20-byte value and two flag bytes, handed by value to the signer | target 188 | model sizes [188]
+units  1 equal  log writer: formats node_logs{}/{} from an empty String and a name, opens it through 0x1546700 and wraps the result through 0x1546000 | target 265 | model sizes [265]
+units  2 equal  builder: fresh nonce, record with variant tag 0xc4 and one flag byte, handed by value to the signer | target 149 | model sizes [149]
+units  2 equal  builder: fresh nonce, record with variant tag 0xc3 and one flag byte, handed by value to the signer | target 149 | model sizes [149]
+units  2 equal  builder: fresh nonce, record with variant tag 0xa8, a 20-byte value and two flag bytes, handed by value to the signer | target 188 | model sizes [188]
+units  2 equal  log writer: formats node_logs{}/{} from an empty String and a name, opens it through 0x1546700 and wraps the result through 0x1546000 | target 265 | model sizes [265]
+units  3 equal  builder: fresh nonce, record with variant tag 0xc4 and one flag byte, handed by value to the signer | target 149 | model sizes [149]
+units  3 equal  builder: fresh nonce, record with variant tag 0xc3 and one flag byte, handed by value to the signer | target 149 | model sizes [149]
+units  3 equal  builder: fresh nonce, record with variant tag 0xa8, a 20-byte value and two flag bytes, handed by value to the signer | target 188 | model sizes [188]
+units  3 equal  log writer: formats node_logs{}/{} from an empty String and a name, opens it through 0x1546700 and wraps the result through 0x1546000 | target 265 | model sizes [265]
+units  4 equal  builder: fresh nonce, record with variant tag 0xc4 and one flag byte, handed by value to the signer | target 149 | model sizes [149]
+units  4 equal  builder: fresh nonce, record with variant tag 0xc3 and one flag byte, handed by value to the signer | target 149 | model sizes [149]
+units  4 equal  builder: fresh nonce, record with variant tag 0xa8, a 20-byte value and two flag bytes, handed by value to the signer | target 188 | model sizes [188]
+units  4 equal  log writer: formats node_logs{}/{} from an empty String and a name, opens it through 0x1546700 and wraps the result through 0x1546000 | target 265 | model sizes [265]
+units  5 equal  builder: fresh nonce, record with variant tag 0xc4 and one flag byte, handed by value to the signer | target 149 | model sizes [149]
+units  5 equal  builder: fresh nonce, record with variant tag 0xc3 and one flag byte, handed by value to the signer | target 149 | model sizes [149]
+units  5 equal  builder: fresh nonce, record with variant tag 0xa8, a 20-byte value and two flag bytes, handed by value to the signer | target 188 | model sizes [188]
+units  5 equal  log writer: formats node_logs{}/{} from an empty String and a name, opens it through 0x1546700 and wraps the result through 0x1546000 | target 265 | model sizes [265]
+units  6 equal  builder: fresh nonce, record with variant tag 0xc4 and one flag byte, handed by value to the signer | target 149 | model sizes [149]
+units  6 equal  builder: fresh nonce, record with variant tag 0xc3 and one flag byte, handed by value to the signer | target 149 | model sizes [149]
+units  6 equal  builder: fresh nonce, record with variant tag 0xa8, a 20-byte value and two flag bytes, handed by value to the signer | target 188 | model sizes [188]
+units  6 equal  log writer: formats node_logs{}/{} from an empty String and a name, opens it through 0x1546700 and wraps the result through 0x1546000 | target 265 | model sizes [265]
+units  8 equal  builder: fresh nonce, record with variant tag 0xc4 and one flag byte, handed by value to the signer | target 149 | model sizes [149]
+units  8 equal  builder: fresh nonce, record with variant tag 0xc3 and one flag byte, handed by value to the signer | target 149 | model sizes [149]
+units  8 equal  builder: fresh nonce, record with variant tag 0xa8, a 20-byte value and two flag bytes, handed by value to the signer | target 188 | model sizes [188]
+units  8 equal  log writer: formats node_logs{}/{} from an empty String and a name, opens it through 0x1546700 and wraps the result through 0x1546000 | target 265 | model sizes [265]
+units 16 equal  builder: fresh nonce, record with variant tag 0xc4 and one flag byte, handed by value to the signer | target 149 | model sizes [149]
+units 16 equal  builder: fresh nonce, record with variant tag 0xc3 and one flag byte, handed by value to the signer | target 149 | model sizes [149]
+units 16 equal  builder: fresh nonce, record with variant tag 0xa8, a 20-byte value and two flag bytes, handed by value to the signer | target 188 | model sizes [188]
+units 16 equal  log writer: formats node_logs{}/{} from an empty String and a name, opens it through 0x1546700 and wraps the result through 0x1546000 | target 265 | model sizes [265]

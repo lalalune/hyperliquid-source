@@ -86,7 +86,7 @@ class TargetEvidence(unittest.TestCase):
         changed[off + 12] ^= 1  # first byte of sdata4 PC range
         with mock.patch.object(vote, 'verify_digest', lambda data: None):
             with self.assertRaisesRegex(ValueError, 'FDE range mismatch'):
-                vote.build(changed)
+                vote.build(bytes(changed))
 
     def test_corrupted_field_literal_rejected_after_digest_gate(self):
         # The production digest rejects this first; bypass it to test the
@@ -96,7 +96,7 @@ class TargetEvidence(unittest.TestCase):
         changed[offset] ^= 1
         with mock.patch.object(vote, 'verify_digest', lambda data: None):
             with self.assertRaisesRegex(ValueError, 'unexpected field descriptor'):
-                vote.build(changed)
+                vote.build(bytes(changed))
 
     def test_file_backed_rejects_bss(self):
         bss = next(s for s in self.image.sections if s['name'] == '.bss')
@@ -404,6 +404,45 @@ class ExpectExactTests(_ut.TestCase):
             with self.assertRaisesRegex(ValueError, "exact int va, bytes pattern and bool executable"):
                 TOOL_MOD.Image.expect(stub, va, pattern, executable)
         self.assertEqual(TOOL_MOD.Image.expect(stub, 0x1000, b"\x90"), b"\x90")
+
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = vote.Image.__new__(vote.Image)
+        img.data = b"12345678"
+        img.sections = [{"name": ".text", "type": 1, "flags": 4,
+                         "address": 0x1000, "size": 8, "offset": 0}]
+        img.relocs = {0x2000: (8, 0x3000, 0)}
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().read(0x1000, 8), b"12345678")
+        self.assertEqual(self._image().relative(0x2000), (0x3000, 0))
+        for field in ("data", "sections"):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                img.read(0x1000, 8)
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                img.symbol(0)
+        img = self._image()
+        del img.relocs
+        with self.assertRaises(ValueError):
+            img.relative(0x2000)
+
+
+class RequireSurrogate2245Test(unittest.TestCase):
+    def test_require_refuses_surrogate_message_2245(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the message.
+        import re010_gov_vote_115 as _mod2245
+        for ok in (True, False):
+            with self.assertRaises(ValueError):
+                _mod2245.require(ok, '\ud800')
+        _mod2245.require(True, 'checked fact')
+
 
 if __name__ == "__main__":
     _ut.main()

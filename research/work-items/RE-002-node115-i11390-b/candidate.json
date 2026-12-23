@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i11390-box-dispatch-155fa60",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 22411872,
+      "end": 22411987,
+      "label": "Box dyn FnOnce dispatch with jemalloc cleanup in std thread path",
+      "target_body_sha256": "0245fd4c45f38064e928d93112e16c78d8569c85c89d67a99dfe5c4aa983cac1",
+      "evidence": "research/work-items/RE-002-node115-i11390-b/record.json",
+      "source": {
+        "path": "research/work-items/RE-002-node115-i11390-b/dispatch.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 115,
+        "body_sha256": "362459393dddf1b4b896e41a9d7754b56477d84d6a79118f448df486dd456baa"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO probe.rs dispatch",
+      "boundary_basis": "Complete #115 FDE and post-LTO STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-i11390-b/record.json",
+        "pointer": [
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

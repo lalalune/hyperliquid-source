@@ -29,7 +29,7 @@ class OutcomeSpecBinVisitor(unittest.TestCase):
         rows = json.loads((ROOT / "research/byte-windows" / plan["shard"]).read_text())["windows"]
         stored = json.loads((PACKET / "census.json").read_text())["windows"]
         self.assertEqual([(w["start"], w["end"]) for w in rows], [(w["start"], w["end"]) for w in stored])
-        self.assertEqual({w["component"] for w in rows}, {"dex-registry", "orderbook"})
+        self.assertEqual({w["component"] for w in rows}, {"exchange", "orderbook"})  # 0x1864ff0 moved by RE-007-node115-dex-registry-outcome-owners
 
 
 if __name__ == "__main__":

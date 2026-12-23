@@ -1,0 +1,10 @@
+#!/bin/bash
+# Offline ThinLTO build at ten codegen units; crates come from the vendored sources in this repository by path.
+set -euo pipefail
+p=$(realpath "$(dirname "$0")"); root=$(realpath "$p/../../.."); out=$(realpath -m "${1:-$root/work/rayon-collect}")
+rustc +1.95.0 -Vv
+for n in 10; do
+    rm -rf "$out/u$n"
+    RUSTFLAGS="-C save-temps --remap-path-prefix=$root=/src" CARGO_PROFILE_RELEASE_CODEGEN_UNITS=$n \
+        CARGO_TARGET_DIR=$out/u$n cargo +1.95.0 build --release --offline --locked --manifest-path "$p/Cargo.toml"
+done

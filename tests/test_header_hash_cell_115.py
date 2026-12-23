@@ -20,7 +20,7 @@ class HeaderHashCellTests(unittest.TestCase):
         cls.blob = (PACKET / "bodies.bin").read_bytes()
 
     def test_records(self):
-        self.assertEqual(self.m.verify(self.doc, self.blob), dict(fdes=1, bytes=177, raw_equal_bytes=153))
+        self.assertEqual(self.m.verify(self.doc, self.blob), dict(fdes=2, bytes=357, raw_equal_bytes=309))
 
     def test_changed_code_symbol_extent_or_mask_is_rejected(self):
         for index, row in enumerate(self.doc["records"]):
@@ -41,15 +41,20 @@ class HeaderHashCellTests(unittest.TestCase):
                 self.m.verify(doc, self.blob)
 
     def test_masked_calls_must_reach_the_recorded_targets(self):
-        keep = self.m.TARGETS[0x2A92A50]
-        for index, want in keep[-1]:
-            other = tuple((i, (w + 1 if isinstance(w, int) else "other") if i == index else w) for i, w in keep[-1])
-            self.m.TARGETS[0x2A92A50] = keep[:-1] + (other,)
-            try:
-                with self.assertRaisesRegex(ValueError, "referent"):
-                    self.m.verify(self.doc, self.blob)
-            finally:
-                self.m.TARGETS[0x2A92A50] = keep
+        for start in (0x2A92A50, 0x2B7B580):
+            keep = self.m.TARGETS[start]
+            for index, want in keep[-1]:
+                other = tuple((i, (w + 1 if isinstance(w, int) else "other") if i == index else w) for i, w in keep[-1])
+                self.m.TARGETS[start] = keep[:-1] + (other,)
+                try:
+                    with self.assertRaisesRegex(ValueError, "referent"):
+                        self.m.verify(self.doc, self.blob)
+                finally:
+                    self.m.TARGETS[start] = keep
+
+    def test_closure_body_is_registered(self):
+        live = dict((w["id"], w) for w in self.m.join.load_registry(ROOT)["windows"])
+        self.assertIn("node115-header-hash-cell-2b7b580", live)
 
     def test_registry_rows(self):
         live = dict((w["id"], w) for w in self.m.join.load_registry(ROOT)["windows"])

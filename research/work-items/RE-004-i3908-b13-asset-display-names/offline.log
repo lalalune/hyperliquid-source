@@ -32,3 +32,13 @@ warning: unexpected `cfg` condition value: `powerpc64le`
 warning: `tikv-jemallocator` (lib) generated 2 warnings
    Compiling hl_i3908_b13_bin v0.0.0 (research/work-items/RE-004-i3908-b13-asset-display-names/harness/bin)
     Finished `release` profile [optimized] target(s) in 40.82s
+
+== 2026-12-19 operand-content audit (spot_meta.rs:590:25 and dex_registry/clearinghouses.rs:11:29)
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-i3908-b13-asset-display-names/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-i3908-b13-asset-display-names $T/x86_64-unknown-linux-gnu/release/deps
+0x2c6eed0 467 node115-fp-i3908-b13-assets-2c6eed0 ok _ZN15hl_i3908_b13_l15names18asset_name_2c6eed017h1d0fea2a20b7eecbE 15
+0x2c6f0b0 467 node115-fp-i3908-b13-assets-2c6f0b0 ok _ZN15hl_i3908_b13_l15names18asset_name_2c6f0b017h7d5c57ed9c3eb091E 15
+windows 2 checked 2 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-i3908-b13-asset-display-names/census.py --verify --rebuild
+Verified 2 complete FDEs, 2 first-party (934 B, raw_equal=814 B / 87.15%)

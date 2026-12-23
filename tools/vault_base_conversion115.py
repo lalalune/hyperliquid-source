@@ -81,6 +81,8 @@ class Image:
         self.starts = sorted(ends)
 
     def offset(self, va):
+        if type(va) is not int:
+            raise ValueError('Image.offset requires exact int va')
         for section in self.mapped:
             if section["address"] <= va < section["address"] + section["size"]:
                 return va - section["address"] + section["offset"]
@@ -1039,6 +1041,12 @@ def row_value(tag=0, div=1, off=0, mult=1, prec=0):
 # --- the independent rule list ----------------------------------------------------------------------------------------------------
 
 def sat_signed(total, delta, loc, log, wrap=False):
+    if type(total) is not int or type(delta) is not int or type(loc) is not str or type(log) is not list or type(wrap) is not bool:
+        raise ValueError('sat_signed requires exact int total/delta, str loc, list log and bool wrap')
+    try:
+        loc.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('sat_signed requires exact int total/delta, str loc, list log and bool wrap')
     result = total + delta
     if INT_MIN <= result <= INT_MAX:
         return result
@@ -1049,6 +1057,12 @@ def sat_signed(total, delta, loc, log, wrap=False):
 
 
 def sat_unsigned(total, delta, loc, log, wrap=False):
+    if type(total) is not int or type(delta) is not int or type(loc) is not str or type(log) is not list or type(wrap) is not bool:
+        raise ValueError('sat_unsigned requires exact int total/delta, str loc, list log and bool wrap')
+    try:
+        loc.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('sat_unsigned requires exact int total/delta, str loc, list log and bool wrap')
     result = total + delta
     if result <= U64:
         return result
@@ -1057,6 +1071,8 @@ def sat_unsigned(total, delta, loc, log, wrap=False):
 
 
 def stub_quotient(mode, magnitude, ctx, prec):
+    if type(mode) is not int or mode not in (2, 3) or type(magnitude) is not int or not 0 <= magnitude <= U64 or type(ctx) is not int or not 0 <= ctx <= U64 or type(prec) is not int or not 0 <= prec <= MASK[4]:
+        raise ValueError('stub_quotient requires mode 2/3, exact int u64 magnitude/ctx and u32 prec')
     scaled = magnitude * (prec + 1) + ctx
     return (scaled // 3 if mode == 2 else (scaled + 2) // 3) & U64
 
@@ -1415,6 +1431,8 @@ def signed_view(outcome):
 
 
 def signed(word):
+    if type(word) is not int or not 0 <= word <= MASK[8]:
+        raise ValueError('signed requires exact int qword word')
     return word - (1 << 64) if word >> 63 else word
 
 

@@ -52,6 +52,10 @@ def require(condition, message):
         raise ValueError('requirement condition must be exact bool')
     if type(message) is not str:
         raise ValueError('requirement message must be exact str')
+    try:
+        message.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('requirement message must be UTF-8 text') from None
     if not condition:
         raise ValueError(message)
 
@@ -222,17 +226,31 @@ VECTORS = (
 )
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data):
         self.data = data
-        self.sections = sections(data)
+        self.sections = sections(data[:] if type(data) is mmap.mmap else data)
         require(len({s['name'] for s in self.sections}) == len(self.sections), 'Duplicate section')
         self.cies, self.fdes = eh_frame_records(data, self.sections)
 
     def section(self, name):
+        _require_fields(self, "sections")
         return next(s for s in self.sections if s['name'] == name)
 
     def offset(self, va, size):
+        _require_fields(self, "sections")
         matches = [s for s in self.sections if s['type'] != 8 and
                    s['address'] <= va and va + size <= s['address'] + s['size']]
         require(len(matches) == 1, 'Ambiguous or missing ELF mapping')
@@ -240,10 +258,12 @@ class Image:
         return s['offset'] + va - s['address']
 
     def read(self, va, size):
+        _require_fields(self, "data", "sections")
         o = self.offset(va, size)
         return self.data[o:o + size]
 
     def frame_record(self, va):
+        _require_fields(self, "data", "sections")
         s = self.section('.eh_frame')
         require(s['address'] <= va < s['address'] + s['size'], 'Frame outside .eh_frame')
         n = struct.unpack('<I', self.read(va, 4))[0] + 4
@@ -251,6 +271,7 @@ class Image:
         return {'address': va, 'file_offset': self.offset(va, n), 'bytes': self.read(va, n).hex()}
 
     def frame(self, start, end=None):
+        _require_fields(self, "data", "sections", "cies", "fdes")
         hits = [r for r in self.fdes if r['start'] == start]
         require(len(hits) == 1, 'Missing or ambiguous FDE start')
         f = hits[0]

@@ -1,0 +1,71 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+(tm-8 and tm-9 are the two builds recorded in the tokio-archive-stage packet: census.py --build OUT on the identical harness; each printed: built codegen-units 16 objects 276)
+$ diff -r research/work-items/RE-002-node115-part-vendored-crates-13-tokio-archive-stage/harness research/work-items/RE-002-node115-part-vendored-crates-13-hyper-conn-map/harness
+(no differences)
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-hyper-conn-map/census.py --write ../../tmp/vendored-crates-p13/b/tm-8 ../../tmp/vendored-crates-p13/b/tm-9
+2 identical builds; excluded {}
+verified {"fdes": 1, "bytes": 137, "raw_equal_bytes": 103, "shapes": 1, "by_crate": {"futures_util": [1, 137]}}
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-hyper-conn-map/census.py
+verified {"fdes": 1, "bytes": 137, "raw_equal_bytes": 103, "shapes": 1, "by_crate": {"futures_util": [1, 137]}}
+$ objdump -dr ../../tmp/vendored-crates-p13/b/tm-8/cgu16/p13app-42b9b657681fba21.p13app.11c115d17f2eff72-cgu.12.rcgu.o, relocation targets of _ZN102_$LT$futures_util..future..future..map..Map$LT$Fut$C$F$GT$$u20$as$u20$core..future..future..Future$GT$4poll17hceb2cc859204b297E
+R_X86_64_PLT32 _ZN102_$LT$futures_util..future..future..map..Map$LT$Fut$C$F$GT$$u20$as$u20$core..future..future..Future$GT$4poll17he279b10a14706fd5E-0x4
+R_X86_64_PC32 anon.ffd342acbe7d0be1a55a902b17e60dfb.7.llvm.17485941911977845441-0x4
+R_X86_64_PC32 anon.ffd342acbe7d0be1a55a902b17e60dfb.9.llvm.17485941911977845441-0x4
+R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking5panic-0x4
+R_X86_64_PLT32 _ZN4core3ptr164drop_in_place$LT$hyper..client..conn..ProtoClient$LT$hyper_tls..stream..MaybeHttpsStream$LT$tokio..net..tcp..stream..TcpStream$GT$$C$hyper..body..body..Body$GT$$GT$17h006c52eef37784faE.llvm.17485941911977845441-0x4
+R_X86_64_PC32 anon.ffd342acbe7d0be1a55a902b17e60dfb.10.llvm.17485941911977845441-0x4
+R_X86_64_PC32 anon.ffd342acbe7d0be1a55a902b17e60dfb.11.llvm.17485941911977845441-0x4
+R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking5panic-0x4
+R_X86_64_PLT32 _Unwind_Resume-0x4
+$ objdump -d -M intel --start-address=0x2b73060 --stop-address=0x2b730e9 artifacts/node/115/hl-node
+0000000002b73060 :
+ 2b73060:	push   rbp
+ 2b73061:	push   rbx
+ 2b73062:	push   rax
+ 2b73063:	cmp    DWORD PTR [rdi],0x5
+ 2b73066:	je     2b730c1 
+ 2b73068:	mov    rbx,rdi
+ 2b7306b:	call   2b73c20 
+ 2b73070:	mov    ebp,eax
+ 2b73072:	cmp    al,0x2
+ 2b73074:	je     2b730b3 
+ 2b73076:	mov    rax,QWORD PTR [rbx]
+ 2b73079:	cmp    rax,0x2
+ 2b7307d:	jbe    2b730a4 
+ 2b7307f:	mov    QWORD PTR [rbx],0x5
+ 2b73086:	cmp    eax,0x5
+ 2b73089:	jne    2b730b3 
+ 2b7308b:	lea    rdi,[rip+0xfffffffffda91d4c]        # 604dde 
+ 2b73092:	lea    rdx,[rip+0x38d2c7f]        # 6445d18 <__register_atfork@plt+0x54188>
+ 2b73099:	mov    esi,0x28
+ 2b7309e:	call   QWORD PTR [rip+0x396c68c]        # 64df730 <__register_atfork@plt+0xedba0>
+ 2b730a4:	mov    rdi,rbx
+ 2b730a7:	call   2aa35a0 
+ 2b730ac:	mov    QWORD PTR [rbx],0x5
+ 2b730b3:	cmp    bpl,0x2
+ 2b730b7:	sete   al
+ 2b730ba:	add    rsp,0x8
+ 2b730be:	pop    rbx
+ 2b730bf:	pop    rbp
+ 2b730c0:	ret
+ 2b730c1:	lea    rdi,[rip+0xfffffffffda91d3e]        # 604e06 
+ 2b730c8:	lea    rdx,[rip+0x38d2c61]        # 6445d30 <__register_atfork@plt+0x541a0>
+ 2b730cf:	mov    esi,0x36
+ 2b730d4:	call   QWORD PTR [rip+0x396c656]        # 64df730 <__register_atfork@plt+0xedba0>
+ 2b730da:	mov    QWORD PTR [rbx],0x5
+ 2b730e1:	mov    rdi,rax
+ 2b730e4:	call   63f0a50 <_Unwind_Resume@plt>
+$ objdump -d -M intel --start-address=0x2aa35a0 --stop-address=0x2aa35b8 artifacts/node/115/hl-node   (callee: tag 2 test at entry)
+0000000002aa35a0 :
+ 2aa35a0:	push   rbp
+ 2aa35a1:	push   r15
+ 2aa35a3:	push   r14
+ 2aa35a5:	push   r12
+ 2aa35a7:	push   rbx
+ 2aa35a8:	mov    rbx,rdi
+ 2aa35ab:	cmp    DWORD PTR [rdi],0x2
+ 2aa35ae:	jne    2aa3682 
+ 2aa35b4:	lea    r14,[rbx+0x8]
+$ overlaps.py
+147813 windows 0 overlaps

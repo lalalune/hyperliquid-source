@@ -235,6 +235,41 @@ def main():
     n += check("cpu path seed unread", pick_index(10, None, 3) == 2)
     n += check("teardown None still empty", teardown(None, None) == [])
 
+    # --- deleted fields refuse with ValueError, before mutation.
+    t = build_table(4)
+    del t.entries[0].obj
+    try:
+        claim(t, 0, None, lambda: object())
+    except ValueError:
+        n += check("deleted entry.obj refused", True)
+    else:
+        raise AssertionError("deleted entry.obj accepted")
+    n += check("claim word unmoved", t.entries[0].claim is t.entries[0])
+    t = build_table(4)
+    del t.alive
+    try:
+        teardown(t, lambda o: None)
+    except ValueError:
+        n += check("deleted table.alive refused", True)
+    else:
+        raise AssertionError("deleted table.alive accepted")
+    seed = SeedState(1)
+    del seed.seed
+    try:
+        seed.advance()
+    except ValueError:
+        n += check("deleted seed refused", True)
+    else:
+        raise AssertionError("deleted seed accepted")
+    cache = Cache()
+    del cache.built
+    try:
+        cache.get(4)
+    except ValueError:
+        n += check("deleted cache.built refused", True)
+    else:
+        raise AssertionError("deleted cache.built accepted")
+
     print("all %d tests passed" % n)
     return 0
 

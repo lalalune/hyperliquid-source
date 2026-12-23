@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-p01axroute-2dd6b50",
+   "label": "axum 0.8.4 BoxedIntoRoute::from_handler into_route closure (|handler, state| Route::new(Handler::with_state(handler, state))), core::ops::function::FnOnce::call_once, for a 40-byte node handler closure (0x2dd6b50); compiled from axum source, handler capture types are stand-ins, so the handler drop glue callee and the route vtable reference differ",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 48065360,
+   "end": 48065487,
+   "target_body_sha256": "c30216bccd4462e7c64c9f02e88578dae62f0aedf15b00170581b8cf3f777a2e",
+   "source": {
+    "path": "research/work-items/RE-002-i3929-p01-axum-into-route/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 127,
+    "body_sha256": "8a1068cd8414e2254467dff8cd9d9650bdf8176793dae1b9a5290a07124d5984"
+   },
+   "source_kind": "rustc 1.95.0 compiler object (cargo ThinLTO build of axum 0.8.4 with a modeled handler closure)",
+   "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with a compiled body; 4 of 6 relocation fields resolve equal, 2 differ (handler drop glue and route vtable of the stand-in handler type)",
+   "evidence": "research/work-items/RE-002-i3929-p01-axum-into-route/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i3929-p01-axum-into-route/windows.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

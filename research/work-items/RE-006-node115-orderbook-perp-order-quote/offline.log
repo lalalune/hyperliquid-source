@@ -1,0 +1,43 @@
+RE-006 perp-book order quote: commands and outputs (2026-12-23). $TMPDIR/oq/h is a fresh copy of harness/.
+
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ env PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-perp-order-quote/census.py --rebuild
+PASS: 2 complete-FDE windows, 756 B (718 raw-equal), 0 non-relocation differences, rebuild=True
+
+Control: the new windows, the four spot quote windows of RE-006-node115-orderbook-ws-thinlto and the two already-registered dex-registry lookups, from one build of the harness copy.
+$ (cd $TMPDIR/oq/h && RUSTFLAGS="-C save-temps" CARGO_TARGET_DIR=$TMPDIR/oq/t cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked)
+    Finished `release` profile [optimized] target(s) in 37.04s
+
+$ python3 research/work-items/RE-006-node115-orderbook-perp-order-quote/compare.py $TMPDIR/oq/t/x86_64-unknown-linux-gnu/release/deps t556c460:556c460:556c5da t556c920:556c920:556ca9a t556c5e0:556c5e0:556c774 t556c780:556c780:556c914 book_l:5b03a10:5b03ad6 book_m:5b03ae0:5b03ba6
+0x556c460 ob_l111order_quote20order_quote_t556c46017h8afd128165db2224E 378 378 QUAL 359
+0x556c920 ob_l111order_quote20order_quote_t556c92017hc8edc11afc18fa35E 378 378 QUAL 359
+0x556c5e0 ob_l111order_quote20order_quote_t556c5e017h4dd8a2f9a63ebe8aE 404 404 QUAL 382
+0x556c780 ob_l111order_quote20order_quote_t556c78017hf3491b3a19c56effE 404 404 QUAL 382
+0x5b03a10 _ZN14hl_re006_ob_l19perp_book6book_l17h848438d48a1715b2E 198 198 QUAL 165
+0x5b03ae0 _ZN14hl_re006_ob_l19perp_book6book_m17hed582ea19adad0f1E 198 198 QUAL 165
+
+Negative control: perp_book helpers declared pub instead of pub(crate).
+$ sed -i s/pub(crate) fn $n(asset/pub fn $n(asset/ $TMPDIR/oq/h/l1/src/perp_book.rs
+
+$ grep -n fn $n $TMPDIR/oq/h/l1/src/perp_book.rs
+7:        pub fn $n(asset: usize, ex: &crate::ex::$x) -> &Book {
+
+$ (cd $TMPDIR/oq/h && RUSTFLAGS="-C save-temps" CARGO_TARGET_DIR=$TMPDIR/oq/t cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked)
+    Finished `release` profile [optimized] target(s) in 3.99s
+
+$ python3 research/work-items/RE-006-node115-orderbook-perp-order-quote/compare.py $TMPDIR/oq/t/x86_64-unknown-linux-gnu/release/deps t556c460:556c460:556c5da t556c920:556c920:556ca9a
+0x556c460 ob_l111order_quote20order_quote_t556c46017h8afd128165db2224E 379 378 no None
+0x556c920 ob_l111order_quote20order_quote_t556c92017hc8edc11afc18fa35E 379 378 no None
+
+$ env PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_orderbook_perp_order_quote_115
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 15.750s
+
+OK
+

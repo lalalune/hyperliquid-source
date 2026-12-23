@@ -520,6 +520,16 @@ class ExactTypeControls(unittest.TestCase):
         self.assertEqual(fcd.truncate_to_i64(3.7), 3)
         self.assertEqual(fcd.double_to_u64(5.0), 5)
         self.assertEqual(fcd.sample([1, 2, 3, 4], 2), [1, 3])
+        self.assertEqual(fcd.signed(0x7f, 8), 127)
+        self.assertEqual(fcd.signed(1, 1), -1)
+        self.assertEqual(fcd.signed(fcd.U64, 64), -1)
+        self.assertEqual(fcd.u64_to_double(0), 0.0)
+        self.assertEqual(fcd.u64_to_double(fcd.U64), float(fcd.U64))
+        for fn, args in ((fcd.signed, (0x100, 8)), (fcd.signed, (-1, 8)),
+                         (fcd.signed, (1, 0)), (fcd.signed, (1, 65)),
+                         (fcd.u64_to_double, (-1,)), (fcd.u64_to_double, (1 << 64,))):
+            with self.assertRaisesRegex(ValueError, 'width'):
+                fn(*args)
         for fn, args, kw in ((fcd.uleb, (Blob(b'\x01'), 0), {}),
                          (fcd.uleb, (b'\x01', Va(0)), {}),
                          (fcd.signed, (Va(0xff), 8), {}),
@@ -542,6 +552,29 @@ class ExactTypeControls(unittest.TestCase):
                          (fcd.sample, ([1, 2], 2), {'offset': True})):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args, **kw)
+
+class SectionsExactGuardTests(unittest.TestCase):
+    def test_sections_rejects_non_exact_bytes(self):
+        import struct
+        import fees_credit_distribution_115 as mod
+        class SubBytes(bytes):
+            pass
+        shstr = b'\0.shstrtab\0'
+        hdr = bytearray(64)
+        hdr[:6] = b'\x7fELF\x02\x01'
+        hdr[6] = 1
+        struct.pack_into('<Q', hdr, 0x28, 64 + len(shstr))
+        struct.pack_into('<HHH', hdr, 0x3a, 64, 2, 1)
+        data = (bytes(hdr) + shstr + bytes(64)
+                + struct.pack('<IIQQQQIIQQ', 1, 3, 0, 0, 64, len(shstr), 0, 0, 1, 0))
+        for image in (bytearray(data), SubBytes(data)):
+            with self.assertRaisesRegex(mod.EvidenceError, 'exact bytes'):
+                mod.sections(image)
+        try:
+            mod.sections(data)
+        except Exception as exc:  # valid exact bytes may lack required sections
+            self.assertNotIn('exact bytes', str(exc))
+
 
 if __name__ == '__main__':
     unittest.main()

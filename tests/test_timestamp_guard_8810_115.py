@@ -286,6 +286,7 @@ def test_view_and_slot_shapes_refused():
     else:
         raise AssertionError("expected ValueError for describe")
     assert events == []
+    test_decimal_fraction_complex_pointer_spellings_refuse()
 
 
 def test_status_msg_exact_text_or_none():
@@ -302,6 +303,44 @@ def test_status_msg_exact_text_or_none():
             raise AssertionError("bad msg accepted: %r" % (bad,))
     assert Status(CODE_OK, 0, None).msg is None
     assert Status(CODE_INVALID_ARGUMENT, 0, "x").msg == "x"
+
+
+def test_decimal_fraction_complex_pointer_spellings_refuse():
+    # Decimal/Fraction/complex spellings compare equal to the
+    # integer pointer they alias exactly as floats do, and a
+    # zero spelling is not the null qword: Decimal(0) obj used
+    # to pass as a live object (describe called on it) and a
+    # Decimal(0) field_0x28 took the non-null error arm instead
+    # of refusing like 0.0.
+    from decimal import Decimal
+    from fractions import Fraction
+
+    for bad in (Decimal(0), Fraction(0), complex(0),
+                Decimal(1), Fraction(1), 1 + 0j):
+        events = []
+        try:
+            timestamp_guard(None, bad, obj_with(None, []),
+                            name_fn("x", []), events)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "numeric obj spelling accepted: %r" % (bad,))
+        assert events == []
+        # The same spelling at the +0x28 gate refuses too.
+        events = []
+        try:
+            timestamp_guard(None, "obj", obj_with(bad, []),
+                            name_fn("x", []), events)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "numeric gate spelling accepted: %r" % (bad,))
+    # Exact int/str/None controls are unchanged.
+    result, events = run(None, "obj", obj_with(0, []),
+                         name_fn("x", []))
+    assert result == Status(CODE_OK, 0, None)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """RE-004 i3908 Batch 4: node #115 `assets` order, position and per-user total FDE byte matches.
 
-Targets 4 first-party FDEs (1,182 B) and 1 sysroot generic (337 B), built from
+Targets 5 first-party FDEs (1,399 B) and 1 sysroot generic (337 B), built from
 `#![forbid(unsafe_code)]` independently authored Rust with `rustc 1.95.0` ThinLTO and the
 vendored indexmap 2.10.0 sources already in this repository.
 
@@ -66,6 +66,9 @@ TARGET_SPECS = [
     (0x433d6f0, 'add_total_433d6f0',
      'volume::add_total (RE-004 i3908-b4 reconstruction; lead l1/src/qtys/mod.rs)',
      'l1/src/qtys/mod.rs:833:1', None),
+    (0x433d850, '9sub_total17h',
+     'volume::sub_total: take an amount from a user total, swap_remove at zero, no change on underflow (RE-004 i3908-b4 reconstruction)',
+     'no Location; sibling of 0x433d6f0', None),
 ]
 
 sys.path.insert(0, str(ROOT / 'tools'))

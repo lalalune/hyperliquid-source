@@ -329,8 +329,71 @@ class DeletedFieldControls(unittest.TestCase):
         self.assertEqual(len(tool.FinCase("x").body()), tool.BODY)
 
 
+class ImageOffsetGuard(unittest.TestCase):
+    def test_offset_requires_exact_int_va(self):
+        img = object.__new__(tool.Image)
+        img.blob = bytes(32)
+        img.mapped = [{"address": 0x1000, "offset": 0, "size": 16, "type": 1}]
+        self.assertEqual(img.offset(0x1000), 0)
+        self.assertEqual(img.offset(0x100F), 15)
+        for va in (float(0x1000), True, "4096"):
+            with self.assertRaises(ValueError):
+                img.offset(va)
+
+
+class Surrogate0345Test(unittest.TestCase):
+    def test_refuses_malformed_input_0345(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "exact int qword"):
+            tool.signed64('\ud800')
+        with self.assertRaisesRegex(ValueError, "exact int qword"):
+            tool.signed64(True)
+        with self.assertRaisesRegex(ValueError, "exact int qword"):
+            tool.signed64(-1)
+        self.assertEqual(tool.signed64(1 << 63), -(1 << 63))
+        self.assertEqual(tool.signed64(5), 5)
+
+
+class Surrogate0415Test(unittest.TestCase):
+    def test_refuses_malformed_input_0415(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "exact str name"):
+            tool.builder_output('\ud800', b'record', 3)
+        with self.assertRaisesRegex(ValueError, "exact str name"):
+            tool.builder_output('5182b60', '\ud800', 3)
+        with self.assertRaisesRegex(ValueError, "exact str name"):
+            tool.builder_output('5182b60', b'record', True)
+        self.assertEqual(len(tool.builder_output('5182b60', b'record', 3)), 0x78)
+        self.assertNotEqual(tool.builder_output('5182b60', b'record', 3), tool.builder_output('5182b60', b'record', 4))
+
+
+class Surrogate0445Test(unittest.TestCase):
+    def test_refuses_malformed_input_0445(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "byte seed"):
+            tool.user_id('\ud800')
+        with self.assertRaisesRegex(ValueError, "byte seed"):
+            tool.user_id(256)
+        with self.assertRaisesRegex(ValueError, "ring tuple"):
+            tool.phys((5, 4, 3, '\ud800'))
+        with self.assertRaisesRegex(ValueError, "ring tuple"):
+            tool.phys((0, 0, 0, 0))
+        with self.assertRaisesRegex(ValueError, "exact int salt"):
+            tool.pattern('\ud800', 3)
+        with self.assertRaisesRegex(ValueError, "exact int salt"):
+            tool.pattern(0, -1)
+        self.assertEqual(len(tool.user_id(0)), 20)
+        self.assertEqual(tool.user_id(0)[0], 5)
+        self.assertEqual(tool.phys((5, 4, 3, 2)), 1)
+        self.assertEqual(tool.pattern(0, 3), bytes((7, 20, 33)))
+
+
 if __name__ == "__main__":
     unittest.main(argv=[sys.argv[0]])
 
-if __name__ == "__main__":
-    unittest.main()

@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
 from amount_wrappers_115 import Error, half_up, range_controls, scaler_model
+import amount_wrappers_115 as subject
 
 
 def test_scaler_in_width_words():
@@ -126,6 +127,31 @@ def test_model_pair_table_bytes_refuse_wider_than_u8():
             pass
         else:
             raise AssertionError("table byte wider than u8 accepted: %r" % (bad,))
+
+
+
+def test_deleted_module_fields_refused():
+    cases = [('BOUND', lambda: subject.scaler_model(0, 5, 0, 0, 2, 0)),
+             ('Error', lambda: subject.scaler_model(0, 5, 0, 0, 2, 0)),
+             ('_exact_word', lambda: subject.scaler_model(0, 5, 0, 0, 2, 0)),
+             ('cpu', lambda: next(subject.lcg(1))),
+             ('OK', lambda: subject.wrap_model(('ok', 1), False)),
+             ('ARRAY_LEN', lambda: subject.model('const6', {'dec': (0, 5, 0, 0)})),
+             ('hashlib', lambda: subject.run('/tmp')),
+             ('json', lambda: subject.run('/tmp')),
+             ('WRAPPERS', lambda: subject.byte_mutants(b''))]
+    for field, call in cases:
+        saved = getattr(subject, field)
+        delattr(subject, field)
+        try:
+            try:
+                call()
+            except ValueError as exc:
+                assert 'missing field' in str(exc)
+            else:
+                raise AssertionError('deleted %s accepted' % field)
+        finally:
+            setattr(subject, field, saved)
 
 
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]

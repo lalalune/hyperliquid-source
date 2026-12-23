@@ -261,9 +261,17 @@ def caller_out_copy(twin_out):
     twin's out record into their own out: the u32 at +0x00 and
     the u16 at +0x04."""
     # Exact dict only: a subclass can spell the u32/u16 fields
-    # through __getitem__ instead of holding them.
+    # through __getitem__ instead of holding them. A
+    # str-subclass key hash/eq-matches "u32"/"u16" too, so each
+    # field is read only from an exact str key; a missing or
+    # respelled field keeps its KeyError, and the qword field
+    # the callers never copy stays unread.
     if type(twin_out) is not dict:
         raise ValueError("twin_out must be an exact dict")
+    for name in ("u32", "u16"):
+        if not any(type(key) is str and key == name
+                   for key in twin_out):
+            raise KeyError(name)
     return (_exact(twin_out["u32"], "out u32", 0xFFFFFFFF),
             _exact(twin_out["u16"], "out u16", 0xFFFF))
 

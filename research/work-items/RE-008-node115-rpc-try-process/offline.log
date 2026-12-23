@@ -1,0 +1,98 @@
+RE-008 #3926 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x64ab058 RELATIVE 0x432e8e
+0x649f9a8 RELATIVE 0x432e8e
+0x649f9c0 RELATIVE 0x432e8e
+0x63fe278 RELATIVE 0x44e31f
+0x64f01c0 RELATIVE 0x1568de0
+0x63fe268 RELATIVE 0x1568980
+0x63fe270 RELATIVE 0x155fd80
+0x64ebb90 RELATIVE 0x4faef80
+0x64df508 GLOB_DAT memcpy
+0x64df568 GLOB_DAT memmove
+caller 0x5a77f19 ff15713ca700 0x4faef80
+caller 0x5a79853 ff153723a700 0x4faef80
+0x64df4a0 RELATIVE 0x635de30
+0x64e4cb8 RELATIVE 0x5a8e7c0
+0x64df4c0 RELATIVE 0x1680cab
+0x64df480 RELATIVE 0x6355830
+0x64df498 RELATIVE 0x141e264
+0x64ebb98 RELATIVE 0x59633b0
+0x64df9f0 RELATIVE 0x5c87d50
+0x63f0a50 ff2522d70f00 0x64ee178 _Unwind_Resume
+caller 0x4faef80 0x4faf12b e8c0a41400 0x50f95f0
+short_key outer unchanged, collector 567 020a299d76af5bc51f75d4ffc54c6c5a8c5156a2f04cf7cce48697b9e9a83ab6
+wrong_flag outer unchanged, collector 570 76abc85581db3c67b8452f05754dd1d33a1f87094509e8561fe4f9280eedbb60
+wrong_count builder 1493 e8db124b2cd93335eb701cd1bd57bba1dc34042418b8b89b98cc6da7ecaec0f1 [674]
+wrong_limit builder 1493 3ce742a72652fee02aad257489f1516b601619fc183a2fa00daba1f37a37177b [603, 604]
+wrong_flag builder 1493 d0be204b41a3e71924bf72cd1a1f3f72a61551f53206c495ec375881ffc01231 []
+simple_add builder 1483 fd90d01d2f23306c20d2e124cf58257aaaec378c2e42da8e573173ec7413c992 None
+0x50f95f0 0x50f9720 _ZN4core4iter8adapters11try_process17hc9969837def66db4E 46c95471e5a7ed5a89fa95828288a6c26e8729ba7f3cba4832ca7383c9bf253d 7bc6c5f903154186863f3a8a0b0a31361496ba2be6789457706baecdba8985b7 {'bytes': 304, 'raw_equal_bytes': 281, 'relocation_bytes': 24, 'non_relocation_bytes': 280, 'equal_non_relocation_bytes': 280, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [57, 58, 59, 108, 109, 110, 111, 200, 201, 202, 203, 250, 251, 252, 253, 258, 259, 260, 261, 300, 301, 302, 303], 'non_relocation_difference_offsets': []}
+0x50f9629 4 _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17hf156bc0edafbdeccE 0x5b9cab0
+0x50f965c 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17ha355dfc349e1cba3E 0x64e4cb8
+0x50f96b8 9 _rjem_sdallocx 0x64df4a0
+0x50f96ea 9 _rjem_sdallocx 0x64df4a0
+0x50f96f2 4 _Unwind_Resume 0x63f0a50
+0x50f971c 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0
+placed 7bc6c5f903154186863f3a8a0b0a31361496ba2be6789457706baecdba8985b7 FDE 0x131d924 CFI 420e10420e18420e20410e28440e7083058c048e038f0202c80e28410e20420e18420e10420e08410e700000000000 LSDA ff9b1d01170096010000960106db01009c0186010000a20206aa02017f00000000000000
+0x5b9cab0 0x5b9cce7 _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17hf156bc0edafbdeccE 7392b1370cca118382cbe904cc3a5a4dc93ec180ec8af284507af45bcf0c5c13 5b1606f562f6fadf992cabd298b215380d4b697fa9d43c67710bae4cb77a92ba {'bytes': 567, 'raw_equal_bytes': 516, 'relocation_bytes': 60, 'non_relocation_bytes': 507, 'equal_non_relocation_bytes': 507, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [58, 59, 60, 61, 110, 111, 112, 120, 121, 122, 123, 157, 158, 159, 259, 260, 261, 262, 316, 317, 318, 321, 322, 323, 324, 369, 370, 371, 372, 487, 488, 489, 507, 508, 509, 528, 529, 530, 536, 537, 538, 549, 550, 551, 552, 557, 558, 559, 563, 564, 565], 'non_relocation_difference_offsets': []}
+0x5b9caea 2 anon.420deddf037a11652e279cdf48ee8fa4.0.llvm.6134251270709221948 0x432e8e
+0x5b9cb1e 2 anon.420deddf037a11652e279cdf48ee8fa4.2.llvm.6134251270709221948 0x64ab058
+0x5b9cb28 4 _ZN5batch4find17ha6d691adebe0fdb3E 0x4f13fd0
+0x5b9cb4d 9 _rjem_malloc 0x64df480
+0x5b9cbb3 2 anon.420deddf037a11652e279cdf48ee8fa4.0.llvm.6134251270709221948 0x432e8e
+0x5b9cbec 2 anon.420deddf037a11652e279cdf48ee8fa4.2.llvm.6134251270709221948 0x64ab058
+0x5b9cbf1 4 _ZN5batch4find17ha6d691adebe0fdb3E 0x4f13fd0
+0x5b9cc21 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hb9269228ea9e5215E 0x5963a10
+0x5b9cc97 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 0x64df498
+0x5b9ccab 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17ha355dfc349e1cba3E 0x64e4cb8
+0x5b9ccc0 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17ha355dfc349e1cba3E 0x64e4cb8
+0x5b9ccc8 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0
+0x5b9ccd5 4 _ZN4core3ptr93drop_in_place$LT$alloc..vec..Vec$LT$alloc..sync..Arc$LT$alloc..vec..Vec$LT$u8$GT$$GT$$GT$$GT$17h117b6385b4727c69E.llvm.13982720809045342427 0x5b231b0
+0x5b9ccdd 4 _Unwind_Resume 0x63f0a50
+0x5b9cce3 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0
+placed 5b1606f562f6fadf992cabd298b215380d4b697fa9d43c67710bae4cb77a92ba FDE 0x13c4528 CFI 410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f03860203c2010e38410e30420e28420e20420e18420e10410e08410e90010000 LSDA ff9b35012e00b4020000b402119c0400d8021d810400db0310ed0300f60309b104018b04099604019f040ab10401a9040e00007f0000000000000000
+0x4faef80 0x4faf555 batch d0be204b41a3e71924bf72cd1a1f3f72a61551f53206c495ec375881ffc01231 c6d397c93cb19a3b34a1c83822e02daaadace9d7e28d45d42349da1079982ebe {'bytes': 1493, 'raw_equal_bytes': 1331, 'relocation_bytes': 168, 'non_relocation_bytes': 1325, 'equal_non_relocation_bytes': 1325, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [82, 83, 84, 85, 169, 170, 171, 172, 199, 200, 201, 202, 253, 254, 255, 256, 428, 429, 430, 564, 565, 566, 567, 572, 573, 574, 632, 633, 634, 635, 658, 659, 660, 661, 687, 688, 689, 690, 775, 776, 777, 778, 780, 781, 782, 783, 821, 822, 823, 824, 845, 846, 847, 875, 876, 877, 878, 910, 911, 912, 913, 931, 932, 933, 934, 947, 948, 949, 950, 967, 968, 969, 970, 992, 993, 994, 995, 999, 1000, 1001, 1002, 1006, 1007, 1008, 1009, 1025, 1026, 1027, 1028, 1083, 1084, 1085, 1113, 1115, 1116, 1172, 1174, 1175, 1185, 1186, 1187, 1188, 1241, 1242, 1243, 1244, 1266, 1267, 1268, 1269, 1273, 1274, 1275, 1276, 1280, 1281, 1282, 1283, 1299, 1300, 1301, 1302, 1345, 1346, 1347, 1348, 1353, 1354, 1355, 1356, 1388, 1389, 1390, 1391, 1406, 1407, 1408, 1409, 1414, 1415, 1416, 1417, 1437, 1438, 1439, 1440, 1457, 1458, 1459, 1460, 1475, 1476, 1477, 1478, 1483, 1484, 1485, 1486, 1489, 1490, 1491, 1492], 'non_relocation_difference_offsets': []}
+0x4faefd2 2 .rodata..Lanon.26b9a13d1d4c2271eaf802b65f683377.6 0x432e8e
+0x4faf029 2 .data.rel.ro..Lanon.26b9a13d1d4c2271eaf802b65f683377.7 0x649f9a8
+0x4faf047 4 _ZN5batch4read17h8d9c82092fe06265E 0x4f21110
+0x4faf07d 9 memcpy 0x64df508
+0x4faf12c 4 _ZN4core4iter8adapters11try_process17hc9969837def66db4E 0x50f95f0
+0x4faf1b4 9 memcpy 0x64df508
+0x4faf1bc 4 .text._ZN5batch4cost17h2e6404ca9271b7f3E 0x5861e30
+0x4faf1f8 9 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17hdeedbed1f4b673bbE 0x64ebb98
+0x4faf212 9 memmove 0x64df568
+0x4faf22f 2 .rodata..Lanon.26b9a13d1d4c2271eaf802b65f683377.6 0x432e8e
+0x4faf287 2 .data.rel.ro..Lanon.26b9a13d1d4c2271eaf802b65f683377.8 0x649f9c0
+0x4faf28c 4 _ZN5batch4read17heca60457264060c8E 0x4f11940
+0x4faf2b5 9 memcpy 0x64df508
+0x4faf2cd 4 _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc489e12543af93afE 0x5b50990
+0x4faf2eb 9 _rjem_sdallocx 0x64df4a0
+0x4faf30e 2 .data._ZN5batch5TRACE17h1ac3794ae53348d3E 0x64f01d8
+0x4faf323 4 .text._ZN4core3ptr31drop_in_place$LT$model..Row$GT$17hdf4d46a1b5c278b8E 0x4f306e0
+0x4faf333 2 .data._ZN5batch5TRACE17h1ac3794ae53348d3E 0x64f01d8
+0x4faf347 2 .data._ZN5batch5TRACE17h1ac3794ae53348d3E 0x64f01c0
+0x4faf360 2 .data._ZN5batch5TRACE17h1ac3794ae53348d3E 0x64f01d8
+0x4faf367 2 .data.rel.ro..Lanon.26b9a13d1d4c2271eaf802b65f683377.0 0x63fe250
+0x4faf36e 2 .data.rel.ro..Lanon.26b9a13d1d4c2271eaf802b65f683377.2 0x63fe278
+0x4faf381 9 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call 0x64df9f0
+0x4faf3bb 4 _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc489e12543af93afE 0x5b50990
+0x4faf3d9 9 _rjem_sdallocx 0x64df4a0
+0x4faf414 9 _rjem_sdallocx 0x64df4a0
+0x4faf421 4 .text._ZN4core3ptr34drop_in_place$LT$model..Parent$GT$17h485a3a2d646219dcE 0x4f34080
+0x4faf459 2 .data._ZN5batch5TRACE17h1ac3794ae53348d3E 0x64f01c0
+0x4faf472 2 .data._ZN5batch5TRACE17h1ac3794ae53348d3E 0x64f01d8
+0x4faf479 2 .data.rel.ro..Lanon.26b9a13d1d4c2271eaf802b65f683377.0 0x63fe250
+0x4faf480 2 .data.rel.ro..Lanon.26b9a13d1d4c2271eaf802b65f683377.2 0x63fe278
+0x4faf493 9 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call 0x64df9f0
+0x4faf4c1 9 _rjem_sdallocx 0x64df4a0
+0x4faf4c9 4 _Unwind_Resume 0x63f0a50
+0x4faf4ec 9 _rjem_sdallocx 0x64df4a0
+0x4faf4fe 4 .text._ZN4core3ptr31drop_in_place$LT$model..Row$GT$17hdf4d46a1b5c278b8E 0x4f306e0
+0x4faf506 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0
+0x4faf51d 4 .text._ZN4core3ptr31drop_in_place$LT$model..Row$GT$17hdf4d46a1b5c278b8E 0x4f306e0
+0x4faf531 4 .text._ZN4core3ptr54drop_in_place$LT$alloc..vec..Vec$LT$model..Row$GT$$GT$17hbe2263f50c010ba7E 0x4f30e10
+0x4faf543 4 .text._ZN4core3ptr34drop_in_place$LT$model..Header$GT$17h2c146d11d6d7cfb3E 0x4f35b70
+0x4faf54b 4 _Unwind_Resume 0x63f0a50
+0x4faf551 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0
+placed c6d397c93cb19a3b34a1c83822e02daaadace9d7e28d45d42349da1079982ebe FDE 0x13131f8 CFI 410e10420e18420e20420e28420e30410e38470e900b83078c068d058e048f03860203ba040e38410e30420e28420e20420e18420e10410e08410e900b000000000000 LSDA ff9b6d0167009e0300009e0312a50b00b00388010000b80408910b00f1040bf20a00fc04740000f005208a0b009006370000c7060acf0a009a070dcd0a00dd07289c0a00b5080aa00a00bf08b0010000ef09289e0a00970a5e0000f50a0d840b01940b33cf0b01c70b0e00007f00000000000000
+PASS 2364 single-byte mutations and six extent controls

@@ -1,0 +1,37 @@
+$ cd research/work-items/RE-002-node115-h2-vendor-hyper-single-io/harness/server && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=<tmp>/vh-s5 RUSTFLAGS='-C save-temps' cargo +1.95.0 build --release --offline --locked
+    Finished `release` profile [optimized] target(s) in 49.52s
+$ cd research/work-items/RE-002-node115-h2-vendor-hyper-single-io/harness/server && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=<tmp>/vh-s16 RUSTFLAGS='-C save-temps' cargo +1.95.0 build --release --offline --locked --config profile.release.package.hl_h2_probe.codegen-units=16
+    Finished `release` profile [optimized] target(s) in 1m 07s
+$ cd research/work-items/RE-002-node115-h2-vendor-hyper-single-io/harness/https-client && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=<tmp>/vh-tls RUSTFLAGS='-C save-temps' cargo +1.95.0 build --release --offline --locked
+    Finished `release` profile [optimized] target(s) in 59.15s
+$ cd research/work-items/RE-002-node115-h2-vendor-hyper-single-io && python3 census.py --generate server-cgu5=<tmp>/vh-s5/release/deps server-cgu16=<tmp>/vh-s16/release/deps https-client=<tmp>/vh-tls/release/deps
+Generated 3 pure-vendor FDEs (16,300 B, 14,925 raw-equal, 0 raw-equal FDEs, 0 TLS-relaxed, 3 Location-proven, rejected_1p=0)
+  h2                  :    3 FDEs,   16,300 B
+$ cd research/work-items/RE-002-node115-h2-vendor-hyper-single-io && python3 census.py --verify
+VERIFIED: 3 FDEs, 16,300 B (14,925 raw-equal), 0 overlaps, 0 first-party leaks.
+
+$ python3 controls.py server-cgu5=<tmp>/vh-s5/release/deps server-cgu16=<tmp>/vh-s16/release/deps https-client=<tmp>/vh-tls/release/deps
+server-cgu5                  poll_complete   11148 dword ptr [r9 + 0x138], 4
+server-cgu16                 poll_complete   10660 dword ptr [r9 + 0x138], 4
+https-client                 poll_complete   10707 dword ptr [r9 + 0x120], 4
+Target #115: 0x2a73f60 11148 [r9+0x138]; 0x2a76af0 11153 [r9+0x120]
+
+Codegen-unit sweep (scratch): harness/server (vS) and harness/https-client (vT) rebuilt with [profile.release.package.hl_h2_probe] codegen-units = N; sizes of every Prioritize::poll_complete in the build ([] = inlined into its caller):
+vS 2 [10677, 11274]
+vS 3 [12724]
+vS 4 [13167]
+vS 5 [11148]
+vS 6 [10660]
+vS 8 [10660]
+vS 12 [10677]
+vS 24 [10660]
+vS 32 [10660]
+vT 2 [12748]
+vT 3 [10690]
+vT 4 [13228]
+vT 5 []
+vT 6 [12732]
+vT 8 [10690]
+vT 12 [10782]
+vT 24 [10690]
+vT 32 [10690]

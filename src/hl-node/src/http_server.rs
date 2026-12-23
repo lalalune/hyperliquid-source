@@ -56,8 +56,10 @@ use crate::info_request::{self, FileSnapshot, InfoRequest, Rejection, User};
 use rpc_params::RpcError;
 
 pub const MAX_HTTP_BODY_BYTES: usize = EVM_RPC_MAX_BODY_BYTES;
-/// Connections served at once. Later ones get a 503 until capacity returns.
-pub const MAX_CONNECTIONS: usize = 64;
+/// Connections served at once. Matches `#115`'s HTTP `TcpListener` backlog (`0x5ca48cf`:
+/// `listen(fd, 0x80)` = 128 under `node_evm_request_handler` `0x2ae1360` -> `0x2a1d950`).
+/// Later connections get a 503 until capacity returns.
+pub const MAX_CONNECTIONS: usize = 128;
 const JSON: &str = "application/json";
 const TEXT: &str = "text/plain; charset=utf-8";
 const MAX_HTTP_HEAD_BYTES: usize = 32 * 1024;
@@ -915,8 +917,7 @@ fn evm_result(
             format!(r#""0x{quote:x}""#)
         }
         "eth_usingBigBlocks" => {
-            let user = rpc_params::nth_string(params, 0)?.ok_or(RpcError::MissingParams)?;
-            let user = parse_address20(&user).map_err(|_| RpcError::InvalidParams)?;
+            let user = evm_rpc_views::parse_single_address(params)?;
             eng.user_has_big_blocks(&user).to_string()
         }
         "eth_maxPriorityFeePerGas" => "\"0x0\"".to_string(),
@@ -1109,10 +1110,29 @@ fn evm_result(
                 evm_call::execute_eth_estimate_gas(&parsed, &eng, chain_id)?
             }
         }
+        "eth_getSystemTxsByBlockNumber" => {
+            let selector = evm_rpc_views::parse_single_block_number(params)?;
+            // #115 `0x2a288e0` -> `0x2a0b970` -> `0x2a0bf50`: `pending` returns `null`,
+            // missing height returns `-32603 invalid block height: <h>`, existing block projects
+            // its system transactions via `0x232dff0` -> `0x255bc60`.
+            let Some(height) = evm_rpc_views::resolve_number_selector_height(selector, eng.latest_height()) else {
+                return Ok("null".to_string());
+            };
+            match eng.evm_block_at(height) {
+                Some(block) => evm_rpc_views::format_system_transactions_json(block),
+                None => return Err(RpcError::Log(evm_rpc::invalid_block_height(height))),
+            }
+        }
+        "eth_getSystemTxsByBlockHash" => {
+            let hash = evm_rpc_views::parse_single_hash(params)?;
+            match eng.evm_block_by_hash(&hash) {
+                Some(block) => evm_rpc_views::format_system_transactions_json(block),
+                None => "null".to_string(),
+            }
+        }
         "eth_sendRawTransaction" => {
             return Err(rpc_params::send_raw_transaction(params, selector));
         }
-        // System-transaction synthesis (`0x232dff0`) is not backed locally yet.
         _ => return Err(RpcError::Unavailable(method)),
     })
 }
@@ -1741,6 +1761,40 @@ mod tests {
             )
             .unwrap();
 
+        // Attach system transactions to block 1 (leaving block 2 empty) so both populated and
+        // empty `eth_getSystemTxsByBlock{Number,Hash}` responses are verified byte-for-byte.
+        engine
+            .record_evm_system_transactions(
+                1,
+                vec![
+                    crate::evm_blocks::StoredEvmTx {
+                        hash: [0xd1; 32],
+                        from: [0x22; 20],
+                        to: Some(bob),
+                        value: 1_000_000,
+                        gas: 21_000,
+                        gas_price: 0,
+                        nonce: 0,
+                        input: Vec::new(),
+                        dynamic_fee: None,
+                        tx_type: 0,
+                    },
+                    crate::evm_blocks::StoredEvmTx {
+                        hash: [0xd2; 32],
+                        from: [0x22; 20],
+                        to: Some(alice),
+                        value: 2_500_000,
+                        gas: 21_000,
+                        gas_price: 0,
+                        nonce: 1,
+                        input: vec![0xab, 0xcd],
+                        dynamic_fee: None,
+                        tx_type: 0,
+                    },
+                ],
+            )
+            .unwrap();
+
         // Mirror the exact persisted blocks/txs/receipts/state into `evm_rpc::EvmRpcServer`.
         let mut backend = InMemoryEvmRpcBackend::new(ChainName::Testnet);
         backend.state = engine.evm_state().clone();
@@ -1766,6 +1820,7 @@ mod tests {
         for &m in &EVM_RPC_EXTRA_METHODS {
             let _ = router.register(m, m);
         }
+        let _ = router.register(EVM_RPC_WRITE_FORWARD_METHOD, EVM_RPC_WRITE_FORWARD_METHOD);
         let state = ServerState {
             engine: Arc::new(RwLock::new(engine)),
             evm_router: router,
@@ -1835,6 +1890,28 @@ mod tests {
             format!(r#"{{"jsonrpc":"2.0","id":53,"method":"eth_getStorageAt","params":["{}",[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,256],"latest"]}}"#, format_hex_20(&emitter)),
             format!(r#"{{"jsonrpc":"2.0","id":54,"method":"eth_getBalance","params":["{}",{{"blockNumber":"0x2","blockHash":null}}]}}"#, format_hex_20(&bob)),
             format!(r#"{{"jsonrpc":"2.0","id":55,"method":"eth_getBalance","params":["{}",{{"blockHash":"{b2_hash}","blockNumber":null}}]}}"#, format_hex_20(&bob)),
+            // Remaining methods completing all 29/29 #115 EVM JSON-RPC endpoints.
+            r#"{"jsonrpc":"2.0","id":56,"method":"eth_chainId","params":[]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":57,"method":"net_version","params":[]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":58,"method":"web3_clientVersion","params":[]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":59,"method":"eth_blockNumber","params":[]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":60,"method":"eth_syncing","params":[]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":61,"method":"eth_maxPriorityFeePerGas","params":[]}"#.to_string(),
+            format!(r#"{{"jsonrpc":"2.0","id":62,"method":"eth_usingBigBlocks","params":["{}"]}}"#, format_hex_20(&alice)),
+            format!(r#"{{"jsonrpc":"2.0","id":63,"method":"eth_getCode","params":["{}","latest"]}}"#, format_hex_20(&emitter)),
+            r#"{"jsonrpc":"2.0","id":64,"method":"eth_getSystemTxsByBlockNumber","params":["0x1"]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":65,"method":"eth_getSystemTxsByBlockNumber","params":["0x2"]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":66,"method":"eth_getSystemTxsByBlockNumber","params":["pending"]}"#.to_string(),
+            r#"{"jsonrpc":"2.0","id":67,"method":"eth_getSystemTxsByBlockNumber","params":["0x99"]}"#.to_string(),
+            format!(r#"{{"jsonrpc":"2.0","id":68,"method":"eth_getSystemTxsByBlockHash","params":["{b1_hash}"]}}"#),
+            format!(r#"{{"jsonrpc":"2.0","id":69,"method":"eth_getSystemTxsByBlockHash","params":["{b2_hash}"]}}"#),
+            format!(r#"{{"jsonrpc":"2.0","id":70,"method":"eth_getSystemTxsByBlockHash","params":["{unknown_hash}"]}}"#),
+            // eth_feeHistory missing block 0 in range 0..=2 -> -32602 "invalid block range".
+            r#"{"jsonrpc":"2.0","id":71,"method":"eth_feeHistory","params":[3,"latest",[]]}"#.to_string(),
+            // eth_call / eth_estimateGas on EOA transfer + eth_sendRawTransaction offline refusal.
+            format!(r#"{{"jsonrpc":"2.0","id":72,"method":"eth_call","params":[{{"to":"{}"}},"latest"]}}"#, format_hex_20(&bob)),
+            format!(r#"{{"jsonrpc":"2.0","id":73,"method":"eth_estimateGas","params":[{{"to":"{}"}}]}}"#, format_hex_20(&bob)),
+            r#"{"jsonrpc":"2.0","id":74,"method":"eth_sendRawTransaction","params":["0xdeadbeef"]}"#.to_string(),
         ];
 
         for req in requests {

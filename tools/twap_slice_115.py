@@ -145,6 +145,8 @@ class Image:
         self.starts = sorted(ends)
 
     def offset(self, va):
+        if type(va) is not int:
+            raise ValueError('Image.offset requires exact int va')
         for section in self.mapped:
             if section["address"] <= va < section["address"] + section["size"]:
                 return va - section["address"] + section["offset"]
@@ -991,6 +993,8 @@ def fused(left, right, extra):
 
 
 def five_figures(size):
+    if type(size) is not int or size < 0:
+        raise ValueError('five_figures requires exact nonnegative int size')
     unit = 1
     while size >= unit * 10 ** SIG_FIGS:
         unit *= 10

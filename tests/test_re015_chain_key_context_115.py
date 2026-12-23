@@ -34,5 +34,16 @@ class TestChainKeyContexts(unittest.TestCase):
             module.extract(b'not the pinned artifact')
 
 
+
+class Surrogate0145Test(unittest.TestCase):
+    def test_refuses_surrogate_text_0145(self):
+        # Malformed text/input passed unchecked, so the outcome
+        # carried text that cannot be written as UTF-8 (or died
+        # raw) instead of refusing the input itself.
+        from tools import re015_chain_key_context_115 as _mod0145
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            _mod0145.extract('\ud800')
+        with self.assertRaisesRegex(ValueError, "digest mismatch"):
+            _mod0145.extract(b'')
 if __name__ == '__main__':
     unittest.main()

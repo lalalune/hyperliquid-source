@@ -19,7 +19,7 @@ proximity, and the inventory includes cited and bracketed functions, so neither 
 
 | Owner | Functions | Bytes | Grades |
 | --- | ---: | ---: | --- |
-| l1-shared | 54 | 115,937 | field-names 1, file-bracket 15, named-string 2, own-location 10, prior-packet 10, same-code-copy 5, sole-caller-in-file 1, tracker-run 9, value-constants 1 |
+| l1-shared | 88 | 131,648 | field-names 1, file-bracket 15, named-string 7, own-location 10, prior-packet 10, same-code-copy 5, sole-caller-in-file 1, sole-caller-owned 29, tracker-run 9, value-constants 1 |
 | exchange | 4 | 82,986 | inlined-callees 1, own-location 3 |
 | assets | 12 | 11,549 | named-string 6, own-location 6 |
 | staking | 4 | 1,871 | field-names 4 |
@@ -27,8 +27,10 @@ proximity, and the inventory includes cited and bracketed functions, so neither 
 | evm | 3 | 48 | prior-packet 3 |
 | risk | 1 | 1,276 | own-location 1 |
 | abci | 1 | 2,239 | own-location 1 |
-| node-runtime | 1 | 1,045 | named-string 1 |
+| node-runtime | 5 | 2,223 | named-string 5 |
 | dependency | 25 | 25,557 | library-callees 3, library-location 21, library-strings 1 |
+| fees | 1 | 221 | named-string 1 |
+| orderbook | 1 | 253 | named-string 1 |
 | unresolved | 46 | 84,059 | caller-only 1, field-names 5, inlined-location 8, none 32 |
 
 `none` means this packet found nothing to go on. It does not mean the function belongs elsewhere.
@@ -125,13 +127,43 @@ Line numbers do not rise along a run, so position says nothing about order withi
 - Rejected: `0x5b08a40` looked like `DebugMap::finish`, but its read-only references are the one-byte strings
   `[` and `]` that happen to sit before that message. It stays unresolved.
 
+### Fourth pass (29 verdicts added, grade sole-caller-owned)
+
+A new anchor `O:addr` says that `addr` is the only function referencing this one. verify.py reads every
+four bytes of the unwind-covered code as a displacement that ends right after them (the form of call, jmp,
+jcc, lea and rip-relative mov) and also checks every relocated pointer. Reading all byte positions over-reports
+referrers, so the anchor can fail on a false hit but cannot pass on a missed one. A vtable slot is a relocated
+pointer and is caught.
+
+Grade `sole-caller-owned`: the only referrer of the function is a function already tied to l1-shared (owner
+table proved, or an ownership packet, or an automatic copy of such a window). 29 leads meet it (14,237 bytes);
+most are helpers called from one `ValueState` rmp serializer of the RE-008 consensus families, the rest are
+called from `utils` `rmp_keccak256`, the raw signature tracker `add`, `begin_block` or Hyperliquidity readers.
+The denominator packet accepts the grade only after it has checked the caller itself. Two new negative controls
+(a wrong caller; `0x412c4c0`, which has three referrers) are rejected.
+
+Not used: about 50 other leads also have one referrer, but it is a generic serde, serde_json or rmp-serde
+driver, another component, or a lead, so the caller says nothing about the owner.
+
+### Fifth pass (11 verdicts added, compared Debug formatters)
+
+These 11 are compared windows, not uncompared functions: the derived Debug formatters of
+RE-007-node115-stream-e2-debug-byte-matches, which the denominator listed as registered-claim leads (the only
+evidence was their registration). Each body loads its type name with lea rsi and its length with mov edx, then
+calls the core Formatter debug helper. The anchor is `S:<type name>`; type-owners.tsv of
+RE-001-node115-function-owners gives the owner (all reviewed): Decibps (4) and Nonce (1) to l1-shared,
+PriorityRate (4) to node-runtime, OrderBuilderInfo (1) to orderbook, SubBuilder (1) to fees. The six
+formatters of other owners were moved in the registry in the same commit (that packet, l1_shared_moves.py, which
+also checks the length immediates). `0x51f5840` was labelled PriorityRateLimit; it loads 12 bytes, PriorityRate.
+Float `0x44db400` and Unverified `0x5b08b00` have no type-owners row and get no verdict.
+
 ## Limits
 
 - 46 functions are unresolved (32 without any anchor), so this does not close the denominator. The table is a
   snapshot: functions may gain windows later, and `0x3d97a90` already has.
 - `prior-packet` rows rest on the packets cited in #3914. Their anchors only check position, a call chain or a
   callee.
-- The callers checked are direct calls, jumps and address uses. Virtual calls are not resolved.
+- The callers checked (except by the O anchor) are direct calls, jumps and address uses. Virtual calls are not resolved.
 
 ## Reproduce
 

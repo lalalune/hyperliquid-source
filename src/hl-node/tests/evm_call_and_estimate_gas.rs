@@ -1103,7 +1103,7 @@ fn hl_node_osaka_p256verify_0x0100_active_and_prague_inactive() {
 }
 
 #[test]
-fn eth_call_prague_bls12_381_precompiles_and_unimplemented_pairing() {
+fn eth_call_prague_bls12_381_and_cancun_kzg_precompiles() {
     let dir = TempDir::new("bls12-381-rpc");
     let eng = NodeEngine::open_or_restore(ChainName::Testnet, &dir.0).unwrap();
     let root_before = eng.abci_state_root();
@@ -1205,15 +1205,62 @@ fn eth_call_prague_bls12_381_precompiles_and_unimplemented_pairing() {
         assert_eq!(resp["result"], *expected, "eth_call {to} failed: {resp}");
     }
 
-    // 0x0f (BLS12_PAIRING_CHECK) remains honestly unimplemented -> explicit RPC error.
+    // 0x0f (BLS12_PAIRING_CHECK): e(G1, G2) * e(-G1, G2) == 1 -> returns 32-byte 1 over live RPC!
+    let neg_g1_gen = format!(
+        "{}{}",
+        pad64_hex(
+            "17f1d3a73197d7942695638c4fa9ac0fc3688c4f9774b905a14e3a3f171bac586c55e83ff97a1aeffb3af00adb22c6bb"
+        ),
+        pad64_hex(
+            "114d1d6855d545a8aa7d76c8cf2e21f267816aef1db507c96655b9d5caac42364e6f38ba0ecb751bad54dcd6b939c2ca"
+        ),
+    );
     let pair_resp = post_rpc(
         addr,
         &format!(
-            r#"{{"jsonrpc":"2.0","id":99,"method":"eth_call","params":[{{"to":"0x000000000000000000000000000000000000000f","data":"0x{}"}}]}}"#,
-            "00".repeat(384),
+            r#"{{"jsonrpc":"2.0","id":7,"method":"eth_call","params":[{{"to":"0x000000000000000000000000000000000000000f","data":"0x{g1_gen}{g2_gen}{neg_g1_gen}{g2_gen}"}}]}}"#,
         ),
     );
-    assert!(pair_resp.get("error").is_some(), "0x0f must fail honestly: {pair_resp}");
+    assert_eq!(
+        pair_resp["result"],
+        format!("0x{}01", "00".repeat(31)),
+        "eth_call 0x0f pairing failed: {pair_resp}"
+    );
+
+    // 0x0a (KZG_POINT_EVALUATION): real Mainnet degree-2 polynomial p(X) = 3X^2 + 5X + 7 at z = 11, y = 425!
+    let kzg_c = "aef231b6b456fa731c3b7cb58fa8ea8318668eabb2f89fd9310a0d4dd64419ae85b79ea1994b30f2a32a45bbbcb7bdd2";
+    let kzg_q = "a709792ef53378212880593eba4f2e987577fe11f2fb9914b798c6c17b31487662f5b0ae133b0163bd17f2d2ac9c9737";
+    let kzg_c_bytes: Vec<u8> = (0..kzg_c.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&kzg_c[i..i + 2], 16).unwrap())
+        .collect();
+    let mut kzg_vh = hl_node::evm::sha256::sha256(&kzg_c_bytes);
+    kzg_vh[0] = hl_node::evm::bls12_381::KZG_VERSIONED_HASH_VERSION;
+    let kzg_z = format!("{}0b", "00".repeat(31)); // 11
+    let kzg_y = format!("{}01a9", "00".repeat(30)); // 425
+    let kzg_data = format!("{}{kzg_z}{kzg_y}{kzg_c}{kzg_q}", hex_bytes(&kzg_vh));
+    let kzg_resp = post_rpc(
+        addr,
+        &format!(
+            r#"{{"jsonrpc":"2.0","id":8,"method":"eth_call","params":[{{"to":"0x000000000000000000000000000000000000000a","data":"{kzg_data}"}}]}}"#,
+        ),
+    );
+    assert_eq!(
+        kzg_resp["result"],
+        hex_bytes(&hl_node::evm::bls12_381::KZG_POINT_EVALUATION_OUTPUT),
+        "eth_call 0x0a KZG failed: {kzg_resp}"
+    );
+
+    // Invalid KZG proof (wrong y = 426) returns an explicit RPC error without mutating state.
+    let kzg_bad_y = format!("{}01aa", "00".repeat(30)); // 426
+    let kzg_bad_data = format!("{}{kzg_z}{kzg_bad_y}{kzg_c}{kzg_q}", hex_bytes(&kzg_vh));
+    let kzg_bad_resp = post_rpc(
+        addr,
+        &format!(
+            r#"{{"jsonrpc":"2.0","id":9,"method":"eth_call","params":[{{"to":"0x000000000000000000000000000000000000000a","data":"{kzg_bad_data}"}}]}}"#,
+        ),
+    );
+    assert!(kzg_bad_resp.get("error").is_some(), "invalid 0x0a proof must error: {kzg_bad_resp}");
 
     let eng_guard = shared.read().unwrap();
     assert_eq!(eng_guard.abci_state_root(), root_before);

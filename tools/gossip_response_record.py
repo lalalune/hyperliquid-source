@@ -20,6 +20,10 @@ ANCHORS={0x5aabd39:'e81255d7ff',0x5aabd58:'e8f354d7ff',0x5aabd78:'e8d354d7ff',0x
 0x5821251:'833e01',0x582125a:'4883f8f7',0x582125e:'7711',0x5821264:'4883c008',0x582127d:'4883f808',0x582128a:'4881fafb000000',0x58212f8:'31d2',0x58225d9:'4c890e',
 0x5822700:'4889f8c6070340887701885702c3',0x5aac7fb:'83f802',0x5aac877:'83ff01',0x5aac886:'e895f4ffff'}
 def need(ok,msg):
+ # A non-bool condition (1, 'false') passed unchecked, and a
+ # non-str message was accepted as the failure text.
+ if type(ok) is not bool or type(msg) is not str:
+     raise ValueError('need requires exact bool condition and str message')
  if not ok:raise ValueError(msg)
 def sha(raw):return hashlib.sha256(raw).hexdigest()
 def read(data,secs,va,n):

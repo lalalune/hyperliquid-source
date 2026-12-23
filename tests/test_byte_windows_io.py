@@ -68,6 +68,52 @@ class ReplaceWindowsTests(unittest.TestCase):
                 replace_windows(root, {"a": {"id": "renamed", "v": 9}})
             self.assertEqual((shard.read_bytes(), index.read_bytes()), before)
 
+    def test_unserializable_replacement_writes_nothing(self):
+        # Serialization used to happen per file during the writes, so a
+        # value JSON cannot spell in the second shard left the first
+        # shard already rewritten.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "research").mkdir()
+            shards = []
+            for name, wid in (("shard1.json", "a"), ("shard2.json", "b")):
+                shard = root / "research" / name
+                shard.write_text(
+                    json.dumps({"windows": [{"id": wid, "v": 1}]}) + "\n",
+                    encoding="utf-8",
+                )
+                shards.append(shard)
+            index = root / "research" / "byte-windows.json"
+            index.write_text(
+                json.dumps(
+                    {
+                        "shards": ["research/shard1.json", "research/shard2.json"],
+                        "windows": [],
+                    }
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            before = tuple(p.read_bytes() for p in (*shards, index))
+            with self.assertRaises(TypeError):
+                replace_windows(
+                    root,
+                    {"a": {"id": "a", "v": 9}, "b": {"id": "b", "v": {1, 2}}},
+                )
+            self.assertEqual(tuple(p.read_bytes() for p in (*shards, index)), before)
+
+    def test_non_finite_replacement_writes_nothing(self):
+        # json.dumps spells NaN/Infinity as bare tokens that are not
+        # valid JSON; the writer must refuse them, not record them.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shard, index = self._registry(root)
+            before = (shard.read_bytes(), index.read_bytes())
+            for value in (float("nan"), float("inf"), float("-inf")):
+                with self.assertRaises(ValueError):
+                    replace_windows(root, {"a": {"id": "a", "v": value}})
+                self.assertEqual((shard.read_bytes(), index.read_bytes()), before)
+
     def test_known_ids_replace_in_shard_and_index(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

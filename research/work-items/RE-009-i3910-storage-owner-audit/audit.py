@@ -98,6 +98,13 @@ def check_segment(graph):
     return len(inside)
 
 
+# Base-segment windows that a reviewed owner packet moved out of foundation by type name and call edges
+# (13d4fcee0a, node_artifacts types to node-runtime). The address range alone does not decide them.
+REVIEWED = ROOT / "research/work-items/RE-001-node115-foundation-node-artifacts-owner/moved.tsv"
+with REVIEWED.open() as _fh:
+    REVIEWED_MOVES = {int(r["start_va"], 16): r["component"] for r in csv.DictReader(_fh, delimiter="\t")}
+
+
 def decide(graph, start, components):
     files = graph.files.get(start, [])
     outside = [f for f in files if not f.startswith("base/")]
@@ -106,6 +113,8 @@ def decide(graph, start, components):
         if len(owners) == 1:
             return owners[0], "location", " ".join(files)
         return "", "none", "Locations of several components: " + " ".join(files)
+    if start in REVIEWED_MOVES:
+        return REVIEWED_MOVES[start], "reviewed-move", "type names and call edges in " + REVIEWED.parent.name
     if start in range(LOW, HIGH + 1):
         if files:
             return "foundation", "base-segment", "own Locations " + " ".join(files)

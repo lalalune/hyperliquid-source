@@ -1,0 +1,34 @@
+$ python3 -B research/work-items/RE-012-i3921-evm-arc-pair-drop-29eed20/verify.py --rebuild --self-test
+rebuild: identical bodies and records
+rejected: target digest (target identity)
+rejected: flipped body byte (bytes differ outside relocations)
+rejected: dropped relocation (bytes differ outside relocations)
+rejected: moved relocation (bytes differ outside relocations)
+rejected: shorter extent (FDE bounds)
+rejected: changed source (source digests)
+rejected: missing record (claimed FDEs)
+rejected: callee renamed (one address per symbol, constants and anchors)
+8 negative controls rejected
+0x29eed20..0x29eed61 65 B, 57 raw-equal, 8 relocation bytes, _ZN5state11drop_holder17h075db1ec63679622E
+symbol 0x29eed20 _ZN5state11drop_holder17h075db1ec63679622E
+symbol 0x64e6cd8 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h7c9fea6797cc1b00E
+symbol 0x64e6e78 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h2d275858079ea40fE
+constants compared: 0
+PASS: 1 FDEs, 65 B compared, 57 raw-equal, 8 relocation bytes, 0 other differences
+exit 0
+
+$ readelf -rW artifacts/node/115/hl-node | grep -E "^0*(64e6cd8|64e6e78) "   (GOT slots bound above -> drop_slow bodies)
+00000000064e6cd8  0000000000000008 R_X86_64_RELATIVE                         5be3ec0
+00000000064e6e78  0000000000000008 R_X86_64_RELATIVE                         5bd46e0
+
+$ objdump -d -M intel --start-address=0x29a9e36 --stop-address=0x29a9e43 artifacts/node/115/hl-node   (only direct caller, a cleanup pad of 0x29a6b90)
+ 29a9e36:	lea    rdi,[rsp+0x1420]
+ 29a9e3e:	call   29eed20 
+
+# Scratch sweep (not part of verify.py): same two-crate model, rlib codegen units varied; cmpo.py = normalized
+# instruction-text ratio of drop_holder against node 0x29eed20..0x29eed61.
+rlib codegen-units=1: 1.000 mine 17 insns, target 17
+rlib codegen-units=2: 0.449 mine 32 insns, target 17
+rlib codegen-units=4: 0.449 mine 32 insns, target 17
+rlib codegen-units=8: 0.449 mine 32 insns, target 17
+rlib codegen-units=16: 0.449 mine 32 insns, target 17

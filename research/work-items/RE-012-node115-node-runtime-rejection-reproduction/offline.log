@@ -1,0 +1,47 @@
+== 2026-12-22 node-runtime-lead. check.sh archived HEAD = 3b1b0c598d. Builds under work/ (scratch); rustc 1.95.0; CARGO_BUILD_JOBS=3; CARGO_PROFILE_RELEASE_CODEGEN_UNITS unset (both build.sh set node units themselves).
+
+== 1. Three lz4.rs variants on this commit src/ (check.sh)
+$ bash research/work-items/RE-012-node115-node-runtime-rejection-reproduction/check.sh main work/rr
+74e7e1e2f05b7152
+rejection-task: StopIteration
+rejection-poll: ValueError: Fresh compiler functions differ
+
+$ bash research/work-items/RE-012-node115-node-runtime-rejection-reproduction/check.sh lz4-before work/rr
+09f2e78a0f82ce69
+rejection-task: {"windows": 7, "bytes": 2089, "compared_code_bytes": 1805, "raw_equal_bytes": 1858, "operands": 71, "first_party_windows": 2, "first_party_bytes": 994, "node_runtime_first_party_bytes": 0, "changed_code_bytes_rejected": 1805, "copies": 26, "copy_bytes": 8968, "all_windows": 33, "all_bytes": 11057, "all_first_party_bytes": 6496}
+rejection-poll: {"windows": 2, "bytes": 1606, "first_party_bytes": 1202, "compared_code_bytes": 1367, "operands": 59, "jump_table_entries": 8}
+
+$ bash research/work-items/RE-012-node115-node-runtime-rejection-reproduction/check.sh no-inline work/rr
+db8761d4bdc4ccc9
+rejection-task: {"windows": 7, "bytes": 2089, "compared_code_bytes": 1805, "raw_equal_bytes": 1858, "operands": 71, "first_party_windows": 2, "first_party_bytes": 994, "node_runtime_first_party_bytes": 0, "changed_code_bytes_rejected": 1805, "copies": 26, "copy_bytes": 8968, "all_windows": 33, "all_bytes": 11057, "all_first_party_bytes": 6496}
+rejection-poll: {"windows": 2, "bytes": 1606, "first_party_bytes": 1202, "compared_code_bytes": 1367, "operands": 59, "jump_table_entries": 8}
+
+== 2. Bisection over the 150 commits 3e2f23bec8..origin/main touching src/net-utils or src/bincode-fork (git rev-list --reverse).
+Each step: git archive COMMIT src + the two packets into a scratch tree, rejection-poll build.sh, then this commit rejection-poll rebuild.py --objects OUT --check; PASS = exit 0. Columns: index, commit, result.
+149 043376195cf1f1febadc2d31c799f39a4e18619d FAIL
+74 18f8b6a7f776d91497df2df36fecd62125d2b3ba FAIL
+36 ac531010a453f24549cd75233786a77a162c1299 FAIL
+17 339f6288e684a5fca718a538faaa0f892c0e696e FAIL
+8 2dcc7dace5ca09559b1d15144bb80aa317727ff6 PASS
+12 508345cd813473240e38995d5fb883bcbc538a53 FAIL
+10 c162a4ab1ecaa092dd566348d236dfde4fc0c585 PASS
+11 7b56eb22394aebca03c9651c4c6216119fa96d0e PASS
+FIRST-BAD 12 508345cd813473240e38995d5fb883bcbc538a53
+
+$ git show --stat --format=%h%n%s 508345cd81 -- src/net-utils
+
+ src/net-utils/src/lz4.rs | 54 ++++++++++++++++++++++++++++++++----------------
+ 1 file changed, 36 insertions(+), 18 deletions(-)
+$ git diff --stat 508345cd81 origin/main -- src/net-utils/src/lz4.rs   (empty: unchanged since)
+$ sha256sum research/work-items/RE-012-node115-node-runtime-rejection-reproduction/lz4-before-508345cd81.rs; git show 7b56eb22394:src/net-utils/src/lz4.rs | sha256sum
+09f2e78a0f82ce6962264ec2a7d4f9a4132dc70c93a198dc08b4896896416834  research/work-items/RE-012-node115-node-runtime-rejection-reproduction/lz4-before-508345cd81.rs
+09f2e78a0f82ce6962264ec2a7d4f9a4132dc70c93a198dc08b4896896416834  -
+
+== 3. The transport packet that introduced the change, on this commit
+$ bash research/work-items/RE-012-i3911-b-lz4-dictionary/rebuild.sh   (last 6 lines)
+error: failed to select a version for the requirement `serde_json = "=1.0.152"`
+candidate versions found which didn't match: 1.0.154
+location searched: crates.io index
+required by package `net-utils v0.1.0 (src/net-utils)`
+    ... which satisfies path dependency `net-utils` (locked to 0.1.0) of package `heap-poll v0.1.0 (research/work-items/RE-012-i3911-b-lz4-dictionary)`
+As a reminder, you're using offline mode (--offline) which can sometimes cause surprising resolution failures, if this error is too confusing you may wish to retry without `--offline`.

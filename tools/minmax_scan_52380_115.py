@@ -7,6 +7,8 @@ the tail build choice. Lock/unlock, emit, builders and assign are
 call-shape only in the binary, so the model reports them as events
 rather than executing their internals.
 """
+import numbers
+
 MAGIC = 0x28F5C28F5C28F5C3
 MASK64 = (1 << 64) - 1
 
@@ -32,9 +34,10 @@ def _token(value, name="node id"):
     # integer id it aliases (True and 1.0 both find node 1), and
     # a str subclass can spell return-to-root through __eq__, so
     # those spellings never name a node.
-    if isinstance(value, bool) or isinstance(value, float):
-        raise ValueError("%s is not a node id: %r" % (name, value))
-    if isinstance(value, int) and type(value) is not int:
+    if isinstance(value, numbers.Number) and type(value) is not int:
+        # Bool/float/int-subclass already refused here; complex,
+        # Decimal and Fraction spellings hash/compare equal to the
+        # integer id they alias yet passed as opaque node ids.
         raise ValueError("%s is not a node id: %r" % (name, value))
     if type(value) is int:
         return value & MASK64
@@ -83,7 +86,13 @@ def _node(nodes, node_id):
 
 
 def _field(node, name):
-    if name not in node:
+    # A str-subclass key hash/eq-matches the documented field
+    # name, so membership plus subscript would read next/flag/
+    # a/b/kind/nxt/down from a key that is not the field name.
+    # Only an exact str key spells the field; a missing or
+    # respelled one keeps the missing-field ValueError, and
+    # fields on unread arms stay unread.
+    if not any(type(key) is str and key == name for key in node):
         raise ValueError("node is missing field %r" % name)
     return node[name]
 

@@ -226,6 +226,9 @@ class Recorder(Machine):
 
 
 def put(m, at, value, n=8):
+    if type(at) is not int or type(value) is not int \
+            or type(n) is not int:
+        raise ValueError('put requires exact int at, value and n')
     m.wr(at, value.to_bytes(n, "little"))
 
 

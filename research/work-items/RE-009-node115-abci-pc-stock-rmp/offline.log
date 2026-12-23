@@ -1,0 +1,36 @@
+$ git rev-parse HEAD
+e2d6621f9133c1cc03c491c58ed00af1ce162688
+$ research/work-items/RE-009-node115-abci-pc-stock-rmp/build.sh $TMPDIR/pcb1
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+./src/node-runtime/vendor/rmp-serde-1.3.0/src/encode.rs: OK
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 11.15s
+$ python3 research/work-items/RE-009-node115-abci-pc-stock-rmp/check.py --write $TMPDIR/pcb1
+verified 0x2bbb0b0 403 359 0 True
+verified 0x2bbb250 680 636 0 True
+$ research/work-items/RE-009-node115-abci-pc-stock-rmp/build.sh $TMPDIR/pcb2   (second clean build)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 16.09s
+$ python3 research/work-items/RE-009-node115-abci-pc-stock-rmp/check.py --write $TMPDIR/pcb2
+verified 0x2bbb0b0 403 359 0 True
+verified 0x2bbb250 680 636 0 True
+$ cmp (result.json of build 1) research/work-items/RE-009-node115-abci-pc-stock-rmp/result.json
+identical
+$ research/work-items/RE-009-node115-abci-pc-stock-rmp/control.sh $TMPDIR/pcctl
+is_none 0x2bbb0b0 403 raw_equal 351 non-relocation differences 8
+is_none 0x2bbb250 680 raw_equal 628 non-relocation differences 8
+same-crate 0x2bbb0b0 403 raw_equal 353 non-relocation differences 6
+same-crate 0x2bbb250 680 raw_equal 630 non-relocation differences 6
+$ python3 research/work-items/RE-009-node115-abci-pc-stock-rmp/check.py
+verified 0x2bbb0b0 403 359 0 True
+verified 0x2bbb250 680 636 0 True

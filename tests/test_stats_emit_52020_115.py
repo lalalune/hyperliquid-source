@@ -289,6 +289,40 @@ def main():
     check("wide temp pointer masked for emit",
           calls[0][-1] == 5
           and events[-1] == "delete temp pointer size 8")
+    # Decimal/Fraction spellings compare equal to pointer
+    # qwords (Decimal(0)/Fraction(0) to null, Decimal(1)/
+    # Fraction(1) to 1): like bool/float they must refuse as
+    # the +0x548 field and as the temp pointer, with no calls.
+    from decimal import Decimal
+    from fractions import Fraction
+    for bad in (Decimal(0), Decimal(1), Fraction(0, 1),
+                Fraction(1, 1)):
+        calls.clear()
+        events = []
+        try:
+            stats_emit({"ptr_0x548": bad, "field_0x360": "sink"},
+                       produce, emit, events)
+            check("Decimal/Fraction +0x548 pointer accepted: %r"
+                  % (bad,), False)
+        except ValueError:
+            check("Decimal/Fraction +0x548 pointer refused: %r"
+                  % (bad,), True)
+        check("Decimal/Fraction +0x548 pointer makes no calls: %r"
+              % (bad,), calls == [] and events == [])
+        calls.clear()
+        events = []
+        try:
+            stats_emit(good_obj,
+                       lambda slot, field, p=bad:
+                       TempString(p, 7, False),
+                       emit, events)
+            check("Decimal/Fraction temp pointer accepted: %r"
+                  % (bad,), False)
+        except ValueError:
+            check("Decimal/Fraction temp pointer refused: %r"
+                  % (bad,), True)
+        check("Decimal/Fraction temp pointer refuses before emit: %r"
+              % (bad,), calls == [] and events == [])
     print("%d checks pass" % len(CHECKS))
 
 

@@ -362,5 +362,84 @@ class Committed(unittest.TestCase):
             self.assertGreaterEqual(measure["cases"], 10000)
 
 
+class ModelDomains(unittest.TestCase):
+    """Model inputs the BTreeSet<[u8; 20]> rule list cannot spell are refused."""
+
+    def test_out_of_domain_inputs_are_refused(self):
+        tree = tool.MTree()
+        tree.insert(tool.key_of(2))
+        leaf = tree.nodes[tree.root]
+        calls = [
+            lambda: tool.Stream(1 + (1 << 64)),
+            lambda: tool.Stream(-1),
+            lambda: tool.Stream(True),
+            lambda: tool.Stream(1).next(0),
+            lambda: tool.Stream(1).next(-1),
+            lambda: tool.key_of(65536),
+            lambda: tool.key_of(-1),
+            lambda: tool.key_of(True),
+            lambda: tool.MTree().insert(bytes(19)),
+            lambda: tool.MTree().insert(bytes(21)),
+            lambda: tool.MTree().insert(bytearray(tool.key_of(2))),
+            lambda: tool.MTree().search(b"short"),
+            lambda: tool.MTree(("bogus_flaw",)),
+            lambda: tool.MTree("reverse_order"),
+            lambda: tool.MNode(-1, False),
+            lambda: tool.MNode(0, 1),
+            lambda: tree.slot_insert(leaf, -1, tool.key_of(4)),
+            lambda: tree.slot_insert(leaf, 99, tool.key_of(4)),
+            lambda: tree.insert_vacant(leaf, -1, tool.key_of(4)),
+            lambda: tool.MTree().insert_vacant(None, 3, tool.key_of(2)),
+            lambda: tree.split_point(-1),
+            lambda: tree.split_point(12),
+            lambda: tree.split(leaf, -1),
+            lambda: tool.model_tree(-1, "asc", 0),
+            lambda: tool.model_tree(3, "bogus", 0),
+            lambda: tool.model_tree(3, "DESC", 0),
+            lambda: tool.model_tree(40000, "asc", 0),
+            lambda: tool.gap_list(-5, 0),
+            lambda: tool.gap_list(3.0, 0),
+            lambda: tool.grow_values("asc", 1, -1),
+            lambda: tool.grow_values("bogus", 1, 3),
+            lambda: tool.grow_values("asc", 1, 70000),
+            lambda: tool.builder_model([b"short"]),
+            lambda: tool.builder_model("abc"),
+            lambda: tool.builder_model([], ("last_key_dropped",)),
+            lambda: tool.r16(-16),
+            lambda: tool.r16(True),
+            lambda: tool.free_expectation(tool.model_tree(3, "asc", 0), ("bogus_flaw",)),
+        ]
+        for call in calls:
+            with self.assertRaises(ValueError):
+                call()
+
+    def test_honest_model_worlds_are_unchanged(self):
+        self.assertEqual(len(tool.key_of(0)), 20)
+        self.assertEqual(len(tool.key_of(65535)), 20)
+        self.assertEqual(tool.Stream(7).next(1), 0)
+        tree = tool.MTree()
+        self.assertIsNotNone(tree.insert(tool.key_of(2)))
+        self.assertIsNone(tree.insert(tool.key_of(2)))
+        self.assertEqual(tree.length, 1)
+        self.assertEqual([tree.split_point(i)[0] for i in range(12)],
+                         [4, 4, 4, 4, 4, 5, 5, 6, 6, 6, 6, 6])
+        for count in tool.SHAPES:
+            for oi, order in enumerate(tool.ORDERS):
+                grown = tool.model_tree(count, order, count + oi)
+                self.assertEqual(grown.length, count)
+                self.assertEqual(grown.in_order(), sorted(grown.in_order()))
+                self.assertEqual(tool.gap_list(count, oi), sorted(tool.gap_list(count, oi)))
+        for order in tool.ORDERS:
+            self.assertEqual(tool.grow_values(order, 1, 150), tool.grow_values(order, 1, 150))
+        for flaw, _kinds in tool.MODEL_FLAWS:
+            self.assertEqual(tool.MTree((flaw,)).flaws, frozenset((flaw,)))
+        honest = tool.model_tree(36, "asc", 0)
+        for flaw in ("preorder_free", "skip_internal_free", "internal_freed_as_leaf"):
+            self.assertIsInstance(tool.free_expectation(honest, (flaw,)), tuple)
+        self.assertEqual(tool.builder_model([tool.ALPHA[3]] * 3).length, 1)
+        self.assertEqual(tool.r16(tool.LEAF), 240)
+        self.assertEqual(tool.r16(tool.INTERNAL), 336)
+
+
 if __name__ == "__main__":
     unittest.main()

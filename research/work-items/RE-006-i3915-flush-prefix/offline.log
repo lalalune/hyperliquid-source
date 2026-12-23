@@ -1,0 +1,84 @@
+node dynamic references [('0x64df4a0', (8, '', 104193584)), ('0x64df508', (6, 'memcpy', 0))]
+target route replay 4543925cbcb36e4b2c74c8d7a8408c202fef3fcf2d21225f46829717cd7d1d9b
+RE-006 #3915 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+perp explicit 1 CGU, two matching builds and host tests
+0x5945b10 140 vs 140 raw 128 RELA 4
+placed 140 bytes 4 target-assisted fields
+CIE 24 FDE 32 LSDA 0 placed
+0x594c310 194 vs 194 raw 174 RELA 6
+placed 194 bytes 6 target-assisted fields
+CIE 32 FDE 84 LSDA 28 placed
+0x5b10200 105 vs 153 raw 10 RELA 1
+0x593a7a0 2515 vs 2883 raw 192 RELA 41
+0x593b2f0 2515 vs 2883 raw 194 RELA 41
+perp explicit 16 CGU, two matching builds and host tests
+0x5945b10 185 vs 140 raw 11 RELA 4
+0x594c310 194 vs 194 raw 174 RELA 6
+placed 194 bytes 6 target-assisted fields
+iterator frame gap 88 vs 84; length and four trailing CFI nops
+0x5b10200 153 vs 153 raw 150 RELA 1
+placed 153 bytes 1 target-assisted fields
+CIE 24 FDE 60 LSDA 0 placed
+0x593a7a0 2497 vs 2883 raw 197 RELA 42
+0x593b2f0 2497 vs 2883 raw 200 RELA 42
+perp map 16 CGU, two matching builds and host tests
+0x5945b10 185 vs 140 raw 11 RELA 4
+0x594c310 194 vs 194 raw 174 RELA 6
+placed 194 bytes 6 target-assisted fields
+iterator frame gap 88 vs 84; length and four trailing CFI nops
+0x5b10200 153 vs 153 raw 150 RELA 1
+placed 153 bytes 1 target-assisted fields
+CIE 24 FDE 60 LSDA 0 placed
+0x593a7a0 2653 vs 2883 raw 206 RELA 42
+0x593a7a0 copy slots [[3248, 4104, 2960, 3536, 240], [3248, 4104, 2960, 3536, 528]] [[3472, 3184, 2896, 3760, 176], [3472, 3184, 2896, 3760, 464]]
+0x593b2f0 2653 vs 2883 raw 207 RELA 42
+0x593b2f0 copy slots [[3248, 4104, 2960, 3536, 240], [3248, 4104, 2960, 3536, 528]] [[3472, 3184, 2896, 3760, 176], [3472, 3184, 2896, 3760, 464]]
+perp from_fn 16 CGU, two matching builds and host tests
+0x5945b10 185 vs 140 raw 11 RELA 4
+0x594c310 194 vs 194 raw 174 RELA 6
+placed 194 bytes 6 target-assisted fields
+iterator frame gap 88 vs 84; length and four trailing CFI nops
+0x5b10200 140 vs 153 raw 4 RELA 2
+0x593a7a0 2728 vs 2883 raw 205 RELA 41
+0x593b2f0 2728 vs 2883 raw 205 RELA 41
+spot explicit 1 CGU, two matching builds and host tests
+0x5947070 140 vs 140 raw 128 RELA 4
+placed 140 bytes 4 target-assisted fields
+CIE 24 FDE 32 LSDA 0 placed
+0x594d4d0 194 vs 194 raw 174 RELA 6
+placed 194 bytes 6 target-assisted fields
+CIE 32 FDE 84 LSDA 28 placed
+0x5b12af0 105 vs 153 raw 10 RELA 1
+0x593be40 1829 vs 3206 raw 145 RELA 20
+0x593cad0 1829 vs 3206 raw 144 RELA 20
+spot explicit 16 CGU, two matching builds and host tests
+0x5947070 185 vs 140 raw 11 RELA 4
+0x594d4d0 194 vs 194 raw 174 RELA 6
+placed 194 bytes 6 target-assisted fields
+iterator frame gap 88 vs 84; length and four trailing CFI nops
+0x5b12af0 153 vs 153 raw 150 RELA 1
+placed 153 bytes 1 target-assisted fields
+CIE 24 FDE 60 LSDA 0 placed
+0x593be40 1877 vs 3206 raw 152 RELA 20
+0x593cad0 1877 vs 3206 raw 152 RELA 20
+spot map 16 CGU, two matching builds and host tests
+0x5947070 185 vs 140 raw 11 RELA 4
+0x594d4d0 194 vs 194 raw 174 RELA 6
+placed 194 bytes 6 target-assisted fields
+iterator frame gap 88 vs 84; length and four trailing CFI nops
+0x5b12af0 153 vs 153 raw 150 RELA 1
+placed 153 bytes 1 target-assisted fields
+CIE 24 FDE 60 LSDA 0 placed
+0x593be40 2078 vs 3206 raw 170 RELA 32
+0x593be40 copy slots [[2032, 304, 3584, 2336, 608], [2032, 304, 3584, 2336, 904]] [[3520, 3224, 2344, 2640, 304], [3520, 3224, 2344, 2640, 600]]
+0x593cad0 2078 vs 3206 raw 170 RELA 32
+0x593cad0 copy slots [[2032, 304, 3584, 2336, 608], [2032, 304, 3584, 2336, 904]] [[3520, 3224, 2344, 2640, 304], [3520, 3224, 2344, 2640, 600]]
+spot from_fn 16 CGU, two matching builds and host tests
+0x5947070 185 vs 140 raw 11 RELA 4
+0x594d4d0 194 vs 194 raw 174 RELA 6
+placed 194 bytes 6 target-assisted fields
+iterator frame gap 88 vs 84; length and four trailing CFI nops
+0x5b12af0 140 vs 153 raw 4 RELA 2
+0x593be40 2005 vs 3206 raw 166 RELA 21
+0x593cad0 2005 vs 3206 raw 166 RELA 21
+40 comparisons 40408 Rust bytes 152 route, prefix and copy controls

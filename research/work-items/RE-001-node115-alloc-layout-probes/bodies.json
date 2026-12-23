@@ -1,0 +1,29 @@
+{
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "recipe": "cargo rustc --release --locked (staticlib, thin LTO, overflow-checks, opt-level 3, codegen-units 256), RUSTFLAGS -Csymbol-mangling-version=v0 -Csave-temps -Crelocation-model=pie; post-ThinLTO objects",
+ "bodies": [
+  {
+   "key": "row62_shrink_guard",
+   "symbol": "_RNvXNvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB8_8VecDequeppE9shrink_toINtB2_5GuardNtCslVQoa0CwAU7_6probes5Row62NtNtBc_5alloc6GlobalENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB1z_.llvm.2393779901605731844",
+   "offset": 0,
+   "length": 171,
+   "body_sha256": "a9ac4ea07f90ea782b582732d6b3ce271491b701b95cc05d303b2b1cd10b9e58",
+   "relocations": [
+    {
+     "offset": 111,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memmove"
+    },
+    {
+     "offset": 167,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    }
+   ]
+  }
+ ]
+}

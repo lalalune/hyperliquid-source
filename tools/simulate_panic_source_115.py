@@ -127,11 +127,18 @@ def bind(data, fdes):
     }
 
 
-def _exact_evidence(value):
+def _exact_evidence(value, _active=()):
     # Evidence is the plain JSON shape bind returns: exact dicts with
     # exact text keys, exact lists, and exact str/int/bool/None leaves.
     # Anything else (tuple, int key, float/NaN, bytes, subclass) would
     # be silently rewritten by json.dumps or emitted as invalid JSON.
+    # No cycle tracking: a cyclic exact dict/list recursed until
+    # RecursionError instead of refusing like every other
+    # malformed spelling. Track containers on the current path
+    # only, so a shared acyclic sub-record still renders in
+    # each place it appears.
+    if type(value) in (dict, list) and id(value) in _active:
+        raise ValueError('render requires acyclic evidence')
     if type(value) is dict:
         for key, item in value.items():
             if type(key) is not str:
@@ -140,10 +147,10 @@ def _exact_evidence(value):
                 key.encode('utf-8')
             except UnicodeEncodeError:
                 raise ValueError('render requires UTF-8 text keys')
-            _exact_evidence(item)
+            _exact_evidence(item, _active + (id(value),))
     elif type(value) is list:
         for item in value:
-            _exact_evidence(item)
+            _exact_evidence(item, _active + (id(value),))
     elif type(value) is str:
         try:
             value.encode('utf-8')

@@ -108,6 +108,220 @@ def check_loads():
         assert hits and owners[t]['owner'] == 'component:' + row['new_component']
 
 
+CALLER_MOVES = [
+    (0x2bb0220, 'OutcomeEntry'),
+    (0x2bb0660, 'OutcomeEntry'),
+    (0x2bb1880, 'OutcomeSpec'),
+    (0x2bb1ad0, 'OutcomeSpec'),
+    (0x3bde060, 'OutcomeTracker'),
+    (0x3bde300, 'OutcomeTracker'),
+    (0x3c02f50, 'OutcomeEntry'),
+    (0x3c03250, 'OutcomeEntry'),
+    (0x3c03730, 'QuestionSpec'),
+    (0x3c03900, 'QuestionSpec'),
+    (0x3c03c10, 'QuestionSpec'),
+    (0x3c04aa0, 'OutcomeSpec'),
+    (0x3c04e50, 'OutcomeSpec'),
+    (0x3c050b0, 'OutcomeSpec'),
+    (0x3c05360, 'TaggedName'),
+    (0x3c055a0, 'TaggedName'),
+    (0x3c057a0, 'TaggedName'),
+    (0x3c0bfe0, 'Question'),
+    (0x3c0c1e0, 'Question'),
+    (0x3c0c360, 'Question'),
+    (0x4491020, '-'),
+    (0x4648350, '-'),
+    (0x4649b80, 'QuestionSpec'),
+    (0x464fb00, 'OutcomeSpec'),
+    (0x4658ca0, 'SettledOutcomeHistory'),
+    (0x465a9e0, 'SettledOutcomeHistory'),
+    (0x465cac0, 'SettledOutcomeSpec'),
+    (0x465e1c0, 'SettledOutcomeHistory'),
+    (0x466e1a0, 'Question'),
+    (0x4d797f0, 'OutcomeEntry'),
+    (0x4d79da0, 'OutcomeEntry'),
+    (0x4d7aa20, 'OutcomeSpec'),
+    (0x4d7adf0, 'OutcomeSpec')
+]
+"""Moves whose evidence is the call graph: (start, type the window serializes or decodes). Every caller chain of these bodies,
+followed through dependency windows, through copy windows (xcopy/dcopy ids, whose owner the
+copy registration derives) and through the moved set itself, ends in a first-party window that is not risk."""
+
+
+def registry_windows():
+    idx = json.loads((ROOT / "research/byte-windows.json").read_text())
+    out = [w for w in idx.get("windows", []) if w.get("target") == "node115"]
+    for rel in idx.get("shards", []):
+        out += [w for w in json.loads((ROOT / rel).read_text())["windows"] if w.get("target") == "node115"]
+    return out
+
+
+def caller_index():
+    """Every e8/e9 rel32 destination in .text, and every RELATIVE relocation addend: destination -> call or slot sites."""
+    import numpy as np
+    from elftools.elf.elffile import ELFFile
+    from elftools.elf.relocation import RelocationSection
+    path = ROOT / "artifacts/node/115/hl-node"
+    with path.open("rb") as fh:
+        elf = ELFFile(fh)
+        text = elf.get_section_by_name(".text")
+        base, off, size = text["sh_addr"], text["sh_offset"], text["sh_size"]
+        slots = []
+        for s in elf.iter_sections():
+            if isinstance(s, RelocationSection):
+                slots += [(r["r_addend"], r["r_offset"]) for r in s.iter_relocations() if r["r_info_type"] == 8]
+    raw = np.frombuffer(path.read_bytes()[off:off + size], dtype=np.uint8)
+    pos = np.nonzero((raw[:-4] == 0xE8) | (raw[:-4] == 0xE9))[0]
+    rel = (raw[pos + 1].astype(np.int64) | raw[pos + 2].astype(np.int64) << 8 | raw[pos + 3].astype(np.int64) << 16
+           | raw[pos + 4].astype(np.int64) << 24)
+    rel = np.where(rel >= 1 << 31, rel - (1 << 32), rel)
+    dest = base + pos + 5 + rel
+    order = np.argsort(dest, kind="stable")
+    return base + pos[order], dest[order], slots
+
+
+def check_callers():
+    import bisect
+    import numpy as np
+    with (HERE / "type-owners.tsv").open() as fh:
+        owners = dict((r["type"], r) for r in csv.DictReader(fh, delimiter="\t"))
+    with (HERE / "moved-windows.tsv").open() as fh:
+        moved = dict((int(r["start_va"], 16), r) for r in csv.DictReader(fh, delimiter="\t"))
+    wins = sorted(registry_windows(), key=lambda w: w["start"])
+    starts = [w["start"] for w in wins]
+    moving = set(s for s, _ in CALLER_MOVES)
+
+    def window(va):
+        i = bisect.bisect_right(starts, va) - 1
+        return wins[i] if i >= 0 and wins[i]["end"] > va else None
+
+    sites, dest, slots = caller_index()
+    slot_of = dict()
+    for addend, where in slots:
+        slot_of.setdefault(addend, []).append(where)
+
+    def callers(t):
+        lo, hi = np.searchsorted(dest, t), np.searchsorted(dest, t, side="right")
+        return [int(v) for v in sites[lo:hi]], slot_of.get(t, [])
+
+    for start, t in CALLER_MOVES:
+        row = moved[start]
+        w = window(start)
+        assert w and w["start"] == start and w["component"] == row["new_component"], hex(start)
+        ends, unreg, seen, todo = set(), set(), set(), [(start, 0)]
+        nslots = 0
+        while todo:
+            a, depth = todo.pop()
+            calls, sl = callers(a)
+            nslots += len(sl)
+            for site in calls:
+                c = window(site)
+                if c is None:
+                    unreg.add(site)
+                    continue
+                if c["start"] in seen:
+                    continue
+                seen.add(c["start"])
+                copy = c["id"].startswith(("node115-xcopy-", "node115-dcopy-"))
+                passes = c.get("dependency") or c["start"] in moving or copy
+                if passes and depth < 8:
+                    todo.append((c["start"], depth + 1))
+                elif passes:
+                    ends.add("deep")
+                else:
+                    ends.add(c["component"])
+        typ = owners.get(t, dict(owner="not in type-owners"))
+        print("%#x %s->%s %s (%s): caller chains end in %s; unregistered call sites %s; relocation slots %d" % (
+            start, row["old_component"], row["new_component"], t, typ["owner"], sorted(ends) or "-",
+            sorted(hex(s) for s in unreg) or "-", nslots))
+        assert "risk" not in ends and nslots == 0, hex(start)
+
+
+SLOT_CHAIN_MOVES = [
+    (0x4491460, 'exchange', 'l1/src/exchange/impl_outcome_deploy.rs'),
+    (0x4491be0, 'exchange', 'l1/src/exchange/impl_outcome_deploy.rs'),
+]
+
+
+def check_slot_chains():
+    """Walk every caller of each moved window up to functions that own a Location: direct e8/e9 calls, and code that
+    loads a RELATIVE slot holding the function address (call [rip+slot], mov/lea of the slot).
+    The walk must end only in owned FDEs of the new component (owners.tsv.gz rule own-location)."""
+    import bisect
+    import gzip
+    import sys
+    import capstone
+    import numpy as np
+    sys.path.insert(0, str(ROOT / 'tools'))
+    import fde_extents as fx
+    data = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
+    fdes = sorted((f['start'], f['end']) for f in fx.fde_extents(data)[1])
+    fstarts = [s for s, _ in fdes]
+
+    def fde(va):
+        i = bisect.bisect_right(fstarts, va) - 1
+        return fdes[i] if i >= 0 and fdes[i][1] > va else None
+
+    with gzip.open(HERE / 'owners.tsv.gz', 'rt') as fh:
+        own = dict((int(r['start_va'], 16), r) for r in csv.DictReader(fh, delimiter='\t'))
+    sites, dest, slots = caller_index()
+    slot_of = dict()
+    for addend, where in slots:
+        slot_of.setdefault(addend, []).append(where)
+    from elftools.elf.elffile import ELFFile
+    import io
+    elf = ELFFile(io.BytesIO(data))
+    text = elf.get_section_by_name('.text')
+    tb, to, ts = text['sh_addr'], text['sh_offset'], text['sh_size']
+    raw = np.frombuffer(data[to:to + ts], dtype=np.uint8)
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    md.detail = True
+
+    def slot_users(where):
+        found = set()
+        for c0 in range(0, ts - 4, 1 << 24):
+            c1 = min(ts - 4, c0 + (1 << 24))
+            p = np.arange(c0, c1, dtype=np.int64)
+            disp = (raw[c0:c1].astype(np.int64) | raw[c0 + 1:c1 + 1].astype(np.int64) << 8
+                    | raw[c0 + 2:c1 + 2].astype(np.int64) << 16 | raw[c0 + 3:c1 + 3].astype(np.int64) << 24)
+            disp = np.where(disp >= 1 << 31, disp - (1 << 32), disp)
+            for q in p[tb + p + 4 + disp == where]:
+                f = fde(tb + int(q))
+                if f is None:
+                    continue
+                for i in md.disasm(data[to + f[0] - tb:to + f[1] - tb], f[0]):
+                    if i.address <= tb + q < i.address + i.size and 'rip' in i.op_str:
+                        if i.address + i.size + i.disp == where:
+                            found.add((f[0], i.address, i.mnemonic))
+        return found
+
+    for start, comp, src in SLOT_CHAIN_MOVES:
+        ends, seen, todo, edges = set(), set([start]), [start], 0
+        while todo:
+            a = todo.pop()
+            lo, hi = np.searchsorted(dest, a), np.searchsorted(dest, a, side='right')
+            users = [(fde(int(s)), int(s), 'call') for s in sites[lo:hi]]
+            for where in slot_of.get(a, []):
+                users += [((u, None), site, 'slot %#x %s' % (where, m)) for u, site, m in slot_users(where)]
+            for f, site, kind in users:
+                if f is None:
+                    ends.add('no-fde')
+                    continue
+                c = f[0]
+                edges += 1
+                r = own.get(c, dict())
+                if r.get('rule') == 'own-location':
+                    ends.add('%s %s' % (r['owner'], r['evidence'].split(':')[0]))
+                elif c not in seen:
+                    seen.add(c)
+                    todo.append(c)
+        print('%#x -> %s: %d caller edges through %d unowned functions; chains end in %s' % (
+            start, comp, edges, len(seen) - 1, sorted(ends)))
+        assert ends == set(['component:%s %s' % (comp, src)]), hex(start)
+
+
 if __name__ == '__main__':
     main()
     check_loads()
+    check_callers()
+    check_slot_chains()

@@ -1,0 +1,68 @@
+Linux x86_64. Base b22f3d2ff9807dd07018455b53f870bec11f78d0 with the six slot 39 source changes from e5a3f58616669aa367c73ac7267bb6d87eb6207b.
+Candidate inputs
+e53721241b5814c7481a87b0659ac01ad51b7999536a5536c1e14350a38efdc1  src/hl-node/src/checkpoint_root/ring_maps.rs
+0a6957c08810a1a5403d5c44b8e4b253b0d489da5ea5ff12d5e594c5d6b6e9f0  src/hl-node/src/checkpoint_root/ring_maps/trees.rs
+80d4076d8b284f49cea07e13ccf174113f083e9196e499907df49a7323236dd5  src/hl-node/src/checkpoint_root/signature_trackers.rs
+5cbcd569ef1051b44ddd5e9227943e2dd0d45df2e181cdf2bcf8f3aaeff454f7  src/hl-node/src/checkpoint_root/signature_trackers/columns.rs
+c712dc5f32b559546299ef3743551019a4c2a1cfde4ee95c93bd6e14d8bbd720  src/hl-node/src/checkpoint_root/validator_votes.rs
+a8d236176e6da6e0d783d750aa090bfd8fce7b74f3b7a2240ddb65087078f66e  src/hl-node/src/checkpoint_root/validator_votes/nested.rs
+bec3957854d0c8ee3e81d334a8f096c44030dd4764f9b8449250e05bbf872301  src/hl-node/tests/checkpoint_vote_keys.rs
+
+Before, only tests added.
+prev63.tar.gz: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+ec03b69f3a9fa861f2c3bc5167998262f25faf9cd33d68df111de1baa4484b48  src/hl-node/Cargo.lock
+test every_tree_allocation_must_be_present_distinct_and_complete ... FAILED
+test all_five_tree_layouts_mix_with_ring_arms ... FAILED
+missing slot 39
+test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+After, both checkpoint suites.
+votes63.tar.gz: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+ec03b69f3a9fa861f2c3bc5167998262f25faf9cd33d68df111de1baa4484b48  src/hl-node/Cargo.lock
+running 53 tests
+test validator_vote_tracker_keeps_sparse_keys_and_traverses_both_member_columns ... ok
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.87s
+     Running tests/checkpoint_vote_keys.rs (work/hl-node-target/debug/deps/checkpoint_vote_keys-225fa62233ac0629)
+running 8 tests
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+Offline visitor replay, then hl-node --no-fail-fast. Total passed, failed, ignored.
+full64.tar.gz: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+ec03b69f3a9fa861f2c3bc5167998262f25faf9cd33d68df111de1baa4484b48  src/hl-node/Cargo.lock
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3c54dc0 0x37cb3c0 ring=660 tree=15 negative=3
+0x3c5dc70 0x37cc960 ring=660 tree=15 negative=3
+0x3c54280 0x37c7030 ring=660 tree=15 negative=3
+0x3c51d00 0x37c4430 ring=660 tree=15 negative=3
+0x3c5f6b0 0x37c5980 ring=660 tree=15 negative=3
+18 indexed FDEs, 8 descriptors
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+13 nested arms, 3 choice tags, 5 member tags, 7 map tags, 10 record layouts, 1 fixed array
+20 vector images, 660 ring images, 15 nonempty trees, 18 leaf appends
+40 indexed FDEs, 44 descriptors, 6 changed-instruction controls
+test all_five_map_iterators_visit_left_separator_right_in_the_same_order_as_ring_rows ... ok
+test every_tree_allocation_must_be_present_distinct_and_complete ... ok
+test all_five_tree_layouts_mix_with_ring_arms ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+TOTAL 655 0 0

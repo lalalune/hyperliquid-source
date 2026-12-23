@@ -1,0 +1,19 @@
+[package]
+name = "axroute"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace]
+
+[[bin]]
+name = "axroute"
+path = "main.rs"
+
+[dependencies]
+axum = { version = "=0.8.4", default-features = false }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+overflow-checks = true
+lto = "thin"

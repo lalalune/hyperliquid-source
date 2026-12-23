@@ -20,3 +20,16 @@ from_iter body 506 B (target 501 B)
 $ python3 research/work-items/RE-004-node115-token-pair-filter-collect/census.py --verify --rebuild 2>&1 | tail -2
     Finished `release` profile [optimized] target(s) in 39.21s
 Verified 1 complete first-party assets FDE(s) (501 B, raw_equal=473 B / 94.41%)
+
+== 2026-12-22 operand-content audit (l1/src/spot_meta.rs:590:25 (token index; found by tools/panic_locations_115.py, which reads every Location #115 loads))
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-token-pair-filter-collect/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-node115-token-pair-filter-collect $T/x86_64-unknown-linux-gnu/release/deps
+0x5b85800 501 node115-re004-tokpair-assets-5b85800 ok _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hf7502d83dd05d37dE 9
+windows 1 checked 1 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-node115-token-pair-filter-collect/census.py --verify --rebuild
+   Compiling hl_tf_bin v0.0.0 (research/work-items/RE-004-node115-token-pair-filter-collect/harness/bin)
+    Finished `release` profile [optimized] target(s) in 23.75s
+Verified 1 complete first-party assets FDE(s) (501 B, raw_equal=473 B / 94.41%)
+$ python3 tools/panic_locations_115.py research/work-items/RE-004-node115-token-pair-filter-collect
+RE-004-node115-token-pair-filter-collect first-party locations 1 without harness code 0

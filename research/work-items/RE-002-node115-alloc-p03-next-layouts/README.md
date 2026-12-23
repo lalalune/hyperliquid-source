@@ -3,8 +3,9 @@
 Issue #11390, part `rust-alloc-p03`. Node #115 only, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-**Result.** One probe library, compiled with Rust 1.95.0 (ThinLTO, jemalloc) in three builds that differ only in the
-codegen-unit count (16, 4 and 8; rebuild.py BUILDS), emits functions that equal complete `.eh_frame` FDEs of the node
+**Result.** One probe library, compiled with Rust 1.95.0 (ThinLTO, jemalloc) in seven builds (rebuild.py BUILDS): three that
+differ only in the codegen-unit count (16, 4 and 8), two with the cargo feature `kv` (16 and 4 units) and two with the
+cargo feature `rows` (4 and 16 units), emits functions that equal complete `.eh_frame` FDEs of the node
 with no registered window at discovery. Every byte outside the relocation fields and every exception table is equal.
 [records.json](records.json) has each comparison; [offline.log](offline.log) has the commands and their output. Every
 function name in the records starts with the build that emitted it, for example `full-4:`.
@@ -12,15 +13,18 @@ function name in the records starts with the build that emitted it, for example 
 <!-- table -->
 | Attribution | Function | Bodies | Windows | Bytes | Bytes outside relocation fields |
 | --- | --- | ---: | ---: | ---: | ---: |
-| rust-alloc | `vec::IntoIter::drop` | 2 | 3 | 1,279 | 1,195 |
+| rust-alloc | `DedupSortedIter::next` | 5 | 9 | 6,427 | 6,287 |
+| rust-alloc | `BTreeMap::bulk_push` | 1 | 1 | 2,446 | 2,314 |
+| rust-alloc | `vec::IntoIter::drop` | 3 | 4 | 1,781 | 1,649 |
 | rust-core | `drop_in_place of DedupSortedIter` | 1 | 3 | 684 | 612 |
-| Total | | 3 | 6 | 1,963 | 1,807 |
+| Total | | 10 | 17 | 11,338 | 10,862 |
 <!-- /table -->
 
-All windows are dependency code (`rust-alloc`, `rust-core`) and no first-party credit. Two windows (0x28279e0,
-0x3d62af0) are on the `rust-alloc-p03` part list. The others are drop glue for the same row type that the same
-build reproduces; they were allocated to other parts (rust-core-p02, rust-alloc-p05) by
-address and had no window at discovery.
+All windows are dependency code (`rust-alloc`, `rust-core`) and no first-party credit. Twelve windows are on the `rust-alloc-p03` part list: 0x28279e0,
+0x3d62af0, the `next` windows 0x2673a20, 0x3652650, 0x4d5d130, 0x26725c0, 0x364f620, 0x4d5d4b0, 0x364ee50, 0x3651920 and
+0x3655cf0, and the `bulk_push` 0x35493b0. The others are drop glue for the same row types that the same
+builds reproduce (0x59d37b0 is the `vec::IntoIter::drop` of the second row); they were allocated to other parts
+(rust-core-p02, rust-alloc-p05, rust-alloc-lead) by address and had no window at discovery.
 
 ## How the row was found
 
@@ -37,18 +41,67 @@ Observed in the node function 0x26725c0 (`DedupSortedIter::next`, 773 bytes, als
 
 Stand-in: `BTreeMap<[u8; 20], Pair<L1Map<[u8; 20], [u64; 2]>, [u64; 3]>>` built from a `Vec` of rows.
 
-## Negative result
+## A second row: a map of Bytes-released keys and values (feature `kv`)
 
-`DedupSortedIter::next` itself (0x26725c0 and its two copies) is not matched. In every build the probe inlines
-`IntoIter::dying_next` into `next` (1,440 to 1,573 bytes, or `next` is inlined into its caller with 2 or 3
-codegen units), while the node calls it (0x2444fa0, 938 bytes). A separate 938-byte `dying_next` for this layout is
-emitted once the tree is also dropped and iterated elsewhere, but `next` still inlines its own copy. Adding
-`L1Map` drops and `next_back` users did not change that and lost three of the drop windows, so they are not in
-the probe.
+Observed in the node function 0x3652650 (`DedupSortedIter::next`, 882 bytes, also at 0x2673a20 and 0x4d5d130). Each is
+called once, from the `bulk_push` windows 0x353e480, 0x1ce80a0 and 0x4cdc1d0 of RE-001-node115-alt-l1map-rows
+(20-byte key, `L1Map` value).
+
+* When a duplicate key is skipped, its `L1Map` value is dropped inline. The tree arm builds a `btree_map::IntoIter` and
+  calls 0x3938810, the tree-iterator destructor that
+  [RE-002-node115-l1map-nested-drops](../RE-002-node115-l1map-nested-drops/README.md) reproduces for its 40-byte `Key`
+  and 48-byte `Value` stand-ins. The ring arm calls 0x452d3a0, that packet uses for the slice destructor of the same rows.
+* So the value is `L1Map<Key, Value>` with those stand-ins, copied here unchanged.
+
+Negative results (scratch builds of this run, not kept as builds of the packet): `L1Map<u64, L1Map<u64, u64>>` (the
+stand-in of the rows packet for the caller) gives 796 bytes, and `L1Map<Key, Value>` alone gives 785 bytes. In both,
+`BTreeMap::drop` stays out of line with the iterator destructor inlined into it. The node form (882 bytes, equal outside
+the relocation fields at all three addresses) appears once the tree iterator destructor has another real user:
+`first_match` (a `for` loop with an early return) and a `drop_in_place` pointer. That code is behind the feature `kv`,
+because adding it to the full builds changed their codegen and lost two of the `vec::IntoIter::drop` windows.
+The `kv-4` build also emits the `vec::IntoIter::drop` of these rows (0x59d37b0, 502 bytes).
+
+## More rows and the out-of-line tree iterator (feature `rows`)
+
+Observed in the node functions 0x364ee50 and 0x3651920 (`DedupSortedIter::next`, 467 bytes each, called once from the
+`bulk_push` windows 0x3548080 and 0x3587ff0):
+
+* Rows are 40 bytes: a `u64` key compared as one word, and an `L1Map` value of four words.
+* A duplicate value is dropped inline. The ring arm frees `cap * 0x58` (0x364ee50) or `cap * 32` (0x3651920) bytes with no
+  element drop. The tree arm builds a `btree_map::IntoIter` and calls `IntoIter::dying_next` in a loop (0x3911880 and
+  0x3905690, 938 bytes each, registered by RE-002-node115-wave20-mono-link). Those use tree leaves of 0x3a8 and 0x140 bytes
+  with `len` at 0x3a6 and 0x13e: eleven 84-byte and eleven 28-byte rows, so a `u64` key with a 76-byte and a 20-byte
+  value of 4-byte alignment.
+* Stand-ins: `u64 => L1Map<u64, [u32; 19]>` and `u64 => L1Map<u64, [u32; 5]>`.
+
+Observed in 0x3655cf0 (`next`, 528 bytes): 64-byte rows, a 20-byte key compared with one 16-byte and one 4-byte
+`pcmpeqb`, and a value whose first word is a `Vec` capacity (0x8000000000000000 is a `None` that frees nothing,
+0x8000000000000001 the `None` of the peeked row) freed as `cap * 16` bytes, followed by two plain words. Stand-in:
+`[u8; 20] => Pair<Option<Vec<[u64; 2]>>, [u64; 2]>`. The `rows-16` build also emits its `bulk_push` (0x35493b0, 2,446 bytes).
+
+The node keeps `dying_next` out of line while `BTreeMap::drop` and the `IntoIter` destructor are inlined into `next`.
+The probe gets that split only when the inner tree iterator has two more users (`call::tree_rows` and `call::tree_pop`
+for the inner key and value) and the unit split fits: 2 units with that row alone, 4 units with all rows of the feature.
+Scratch builds of this run, not kept as builds of the packet, gave (raw sizes in [scratch-sizes.log](scratch-sizes.log)):
+
+| Extra users of the inner tree (`u64 => L1Map<u64, [u32; 19]>`) | 1 unit | 2 units | 4 units | 16 units |
+| --- | ---: | ---: | ---: | ---: |
+| none | | | 358 | 358 |
+| `for` loop with early return only | | | 358 | 358 |
+| `for` loop with early return and a `drop_in_place` pointer of the iterator | | | 405 | 1,156 |
+| `L1Map` and `BTreeMap` drops | | | 358 | 358 |
+| `tree_rows` and `tree_pop` | inlined | 467 | 1,228 | 1,156 |
+| all of the above | inlined | 467 | 1,228 | 1,156 |
+
+At 358 bytes `BTreeMap::drop` stays a call; at 405 bytes the iterator destructor stays a call; at 1,156 and more ThinLTO
+imports `dying_next` into `next`. The same `rows-4` build also reproduces the first row's `next` (0x26725c0, 0x364f620,
+0x4d5d4b0, 773 bytes), which the earlier builds of this packet did not: there, `dying_next` was inlined (1,440 to 1,573
+bytes) or `next` was inlined into its caller. The inner tree leaf behind 0x364f620 (0x1c8 bytes) does not fit the
+20 + 16-byte inner rows of that stand-in; the match does not depend on it, because `dying_next` is a call there.
 
 ## Unknowns
 
-- The key and value types are layout stand-ins. Which first-party map holds these rows is not shown.
+- The key and value types are layout stand-ins (all rows). Which first-party map holds these rows is not shown.
 - Callee bodies are not compared.
 
 This packet closes no gate.

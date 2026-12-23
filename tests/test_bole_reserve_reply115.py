@@ -234,5 +234,17 @@ class ExpectExactTests(_ut.TestCase):
         with self.assertRaisesRegex(Exception, "checked fact"):
             expect(None, False, "checked fact")
 
+
+class ExpectSurrogate2045Test(_ut.TestCase):
+    def test_expect_refuses_surrogate_text_2045(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the Halt refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the text itself.
+        expect = TOOL_MOD.Harness.expect
+        for ok in (True, False):
+            with self.assertRaises(ValueError):
+                expect(None, ok, '\ud800')
+        self.assertIsNone(expect(None, True, 'checked fact'))
+
 if __name__ == "__main__":
     unittest.main()

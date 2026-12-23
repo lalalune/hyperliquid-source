@@ -1,0 +1,29 @@
+[package]
+name = "rust_decimal"
+version = "1.36.0"
+edition = "2021"
+rust-version = "1.60"
+license = "MIT"
+build = "build.rs"
+autobins = false
+autoexamples = false
+autotests = false
+autobenches = false
+description = "Manifest shim: compiles the unmodified rust_decimal 1.36.0 sources vendored at src/hl-node/vendor, without the optional dependencies (absent offline)."
+
+[lib]
+name = "rust_decimal"
+path = "../../../../../src/hl-node/vendor/rust_decimal-1.36.0/src/lib.rs"
+
+[dependencies.arrayvec]
+version = "0.7"
+default-features = false
+
+[dependencies.num-traits]
+version = "0.2"
+features = ["i128"]
+default-features = false
+
+[features]
+default = ["std"]
+std = ["arrayvec/std"]

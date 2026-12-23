@@ -45,32 +45,32 @@ class StateEncoderLayoutControls(unittest.TestCase):
         off = layout.file_offset(self.mapping, call - 5, 5)
         self.assertEqual(self.data[off:off + 5], b"\xba\x3b\0\0\0")
         with self.assertRaisesRegex(ValueError, "header order/count"):
-            layout.analyze(self.patch(call - 4, b"\x3a"))
+            layout.analyze(bytes(self.patch(call - 4, b"\x3a")))
 
     def test_native_field_displacement_change_is_reported(self):
         row = self.report["fields"][3]["sourceInstructions"][0]
         va = int(row["va"], 16)
         self.assertEqual(row["operands"], "rdx, [r15 + 0x7d8]")
-        changed = layout.analyze(self.patch(va + 3, struct.pack("<i", 0x7e0)))
+        changed = layout.analyze(bytes(self.patch(va + 3, struct.pack("<i", 0x7e0))))
         self.assertNotEqual(changed["fields"][3], self.report["fields"][3])
         self.assertIn("0x7e0", changed["fields"][3]["sourceInstructions"][0]["operands"])
 
     def test_exact_key_bytes_change_is_reported(self):
         row = self.report["fields"][3]["key"]
-        changed = layout.analyze(self.patch(int(row["va"], 16), b"g"))
+        changed = layout.analyze(bytes(self.patch(int(row["va"], 16), b"g")))
         self.assertEqual(changed["fields"][3]["key"]["text"], "gtr")
         self.assertNotEqual(changed, self.report)
 
     def test_non_ascii_key_rejected(self):
         va = int(self.report["fields"][3]["key"]["va"], 16)
         with self.assertRaisesRegex(ValueError, "printable ASCII"):
-            layout.analyze(self.patch(va, b"\0"))
+            layout.analyze(bytes(self.patch(va, b"\0")))
 
     def test_wrong_success_comparison_rejected(self):
         row = self.report["fields"][0]["resultGuard"][1]
         self.assertEqual(row["bytes"], "4c39e0")
         with self.assertRaisesRegex(ValueError, "success/error guard"):
-            layout.analyze(self.patch(int(row["va"], 16), bytes.fromhex("4c39e8")))
+            layout.analyze(bytes(self.patch(int(row["va"], 16), bytes.fromhex("4c39e8"))))
 
     def test_wrong_error_branch_destination_rejected(self):
         row = self.report["fields"][0]["resultGuard"][2]
@@ -78,26 +78,26 @@ class StateEncoderLayoutControls(unittest.TestCase):
         self.assertTrue(row["bytes"].startswith("0f85"))
         changed = self.patch(va + 2, struct.pack("<i", 0x5481675 - (va + 6)))
         with self.assertRaisesRegex(ValueError, "success/error guard"):
-            layout.analyze(changed)
+            layout.analyze(bytes(changed))
 
     def test_valid_but_different_callee_is_not_silently_accepted_as_same_evidence(self):
         va = int(self.report["fields"][0]["call"], 16)
         changed = self.patch(va + 1, struct.pack("<i", 0x4d6fce0 - (va + 5)))
-        report = layout.analyze(changed)
+        report = layout.analyze(bytes(changed))
         self.assertEqual(report["fields"][0]["helper"], "0x4d6fce0")
         self.assertNotEqual(report, self.report)
 
     def test_deleted_value_dispatch_rejected(self):
         va = int(self.report["fields"][-1]["call"], 16)
         with self.assertRaisesRegex(ValueError, "75 value dispatches"):
-            layout.analyze(self.patch(va, b"\x90" * 5))
+            layout.analyze(bytes(self.patch(va, b"\x90" * 5)))
 
     def test_fde_end_change_rejected(self):
         va = int(self.report["outer"]["fde"], 16)
         off = layout.file_offset(self.mapping, va, 16)
         self.assertEqual(struct.unpack_from("<i", self.data, off + 12)[0], 3388)
         with self.assertRaisesRegex(ValueError, "Outer FDE end"):
-            layout.analyze(self.patch(va + 12, struct.pack("<i", 3389)))
+            layout.analyze(bytes(self.patch(va + 12, struct.pack("<i", 3389))))
 
     def test_ambiguous_and_unbacked_coordinates_rejected(self):
         va = layout.START

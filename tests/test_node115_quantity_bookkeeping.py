@@ -30,7 +30,7 @@ class StaticPacketTests(unittest.TestCase):
                 offset, _ = collector.read(self.data, int(address, 16), len(bytes.fromhex(raw)))
                 mutated[offset] ^= 1
                 with self.assertRaisesRegex(ValueError, 'changed arithmetic anchor'):
-                    collector.anchors(mutated)
+                    collector.anchors(bytes(mutated))
                 mutated[offset] ^= 1
 
     def test_actual_counter_saturation_store_and_clear_controls(self):
@@ -48,7 +48,7 @@ class StaticPacketTests(unittest.TestCase):
             changed[offset] = replacement
             with self.subTest(address=hex(address)):
                 with self.assertRaisesRegex(ValueError, 'changed arithmetic anchor'):
-                    collector.anchors(changed)
+                    collector.anchors(bytes(changed))
 
     def test_wrong_identity_fails_before_native_tools_and_output(self):
         mutated = bytearray(self.data)

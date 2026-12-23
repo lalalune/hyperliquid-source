@@ -176,5 +176,45 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = t.Image.__new__(t.Image)
+        img.data = b"12345678"
+        img.secs = [{"name": ".text", "type": 1, "flags": 4,
+                     "address": 0x1000, "size": 8, "offset": 0}]
+        img.by_name = {".text": img.secs[0]}
+        img.relative = {}
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().read(0x1000, 8), b"12345678")
+        self.assertEqual(self._image().off(0x1000, 8), 0)
+        for field in ("data", "secs"):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                img.read(0x1000, 8)
+        img = self._image()
+        del img.secs
+        with self.assertRaises(ValueError):
+            img.off(0x1000, 8)
+        img = self._image()
+        del img.by_name
+        with self.assertRaises(ValueError):
+            img.plt_symbol(0x1000)
+
+
+class Surrogate0115Test(unittest.TestCase):
+    def test_refuses_surrogate_text_0115(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the outcome carried text that cannot be
+        # written as UTF-8 instead of refusing the text itself.
+        import re010_variant_payload_dispatch_115 as _mod0115
+        with self.assertRaisesRegex(ValueError, "UTF-8"):
+            _mod0115.pattern('\ud800', 0, 'ident', 4)
+        with self.assertRaisesRegex(ValueError, "UTF-8"):
+            _mod0115.pattern('seed', 0, '\ud800', 4)
+        self.assertEqual(len(_mod0115.pattern('seed', 0, 'ident', 4)), 4)
+
 if __name__ == '__main__':
     unittest.main()

@@ -359,6 +359,10 @@ def need(ok, message):
     # non-str message was accepted as the failure text.
     if type(ok) is not bool or type(message) is not str:
         raise ValueError('need requires exact bool condition and str message')
+    try:
+        message.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('need message must be UTF-8 text') from None
     if not ok:
         raise EvidenceError(message)
 

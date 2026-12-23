@@ -1,0 +1,17 @@
+$ cd harness; CARGO_INCREMENTAL=0 cargo +1.95.0 rustc --release --offline --locked --bin bc -q -- -Csave-temps -Csymbol-mangling-version=v0
+0x59d6520 312 B  7nmp2ss0_2bc2EvENtNtNtCsgEmfK2I1SDS_4core6future6future6Future4pollBV_@1  non-relocation diffs 0  raw-equal 288/312  relocations 7
+0x59d6520: 2 distinct targets are FDE starts
+0x59d6520 relocations: 7 fields, 6 distinct symbols, each reaching one node address: 0x937a10, 0x5956b80, 0x59640e0, 0x63f0a50, 0x64df4c0, 0x64e0f38
+0x5969290 463 B  NtCs3pS7nmp2ss0_2bc2EvENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropBZ_@1  non-relocation diffs 0  raw-equal 409/463  relocations 17
+0x5969290: 2 distinct targets are FDE starts
+0x5969290 relocations: 17 fields, 12 distinct symbols, each reaching one node address: 0x9385ad, 0x5956b80, 0x59640e0, 0x63f0a50, 0x64b6e70, 0x64b6e88, 0x64df4c0, 0x64df6b8, 0x64df848, 0x64e01e8, 0x64e01f8, 0x64e0f38
+0x5963aa0 462 B  FaS4_5tokio4sync9broadcastINtB5_6SenderNtCs3pS7nmp2ss0_2bc2EvE4sendBX_@1  non-relocation diffs 0  raw-equal 422/462  relocations 13
+0x5963aa0: 2 distinct targets are FDE starts
+0x5963aa0 relocations: 13 fields, 8 distinct symbols, each reaching one node address: 0x5956b80, 0x5963c70, 0x63f0a50, 0x64b68f8, 0x64df4c0, 0x64df620, 0x64e01f8, 0x64e0f38
+0x594de60 225 B  broadcast4SlotNtCs3pS7nmp2ss0_2bc2EvEEEEB2I_.llvm.15077543932195931754@1  non-relocation diffs 0  raw-equal 209/225  relocations 6
+0x594de60: 1 distinct targets are FDE starts
+0x594de60 relocations: 6 fields, 4 distinct symbols, each reaching one node address: 0x5956b80, 0x63f0a50, 0x64df4a0, 0x64df4c0
+0x5956b80 148 B  ptr13drop_in_placeNtCs3pS7nmp2ss0_2bc2EvEBI_.llvm.15077543932195931754@1  non-relocation diffs 0  raw-equal 130/148  relocations 6
+0x5956b80: 0 distinct targets are FDE starts
+0x5956b80 relocations: 6 fields, 5 distinct symbols, each reaching one node address: 0x63f0a50, 0x64df4c0, 0x64e4cb8, 0x64e4f98, 0x64e4fa0
+functions 5, bytes 1610, raw-equal 1458, non-relocation diffs 0

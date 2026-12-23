@@ -100,3 +100,34 @@ $ python3 research/work-items/RE-005-i3912-action-clone/clones.py --register
 registered 5 in research/byte-windows/action-wire-i3912-action-clone.json
 $ overlaps.py (all node115 windows)
 exit 0
+== follow-up 2026-12-19: VoteGlobalAction::clone 0x5b5a120 and two UnvalidatedVec clones ==
+$ <per-arm census of 0x5b5a120 against the previous harness: tag stores per arm>
+target-only arms: 0x15 0x18 0x1f 0x21 0x23 0x33 0x42 0x46 0x47 0x4e 0x80 (8- and 1-byte payload copied, constant tag)
+harness-only arms: 0x45 (aa_) 0x4c (hh_); differing arms: 0x2a (x_: Vec::clone call against slice copy call), 0x3a (n), 0x3d (q)
+$ <edits: vote_global.rs as in README; plan.json first_party += VoteGlobalAction, UnvalidatedVec; clones.py attribution regex accepts a <T> suffix>
+$ (cd research/work-items/RE-005-i3912-action-clone/harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=<scratch1> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked)
+    Finished `release` profile [optimized] target(s) in 48.22s
+$ (cd /tmp/node115-re005-i3912-action-clone/research/work-items/RE-005-i3912-action-clone/harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=<scratch2> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked)
+    Finished `release` profile [optimized] target(s) in 1m 06s
+$ python3 <scan of every unregistered match of <scratch1>, any symbol; own prefix not excluded>
+0x5b3ea20 4898 1 <node115_action_traits::Action as core::clone::Clone>::clone::h139a27730fbd5ec6
+0x5b50b60 188 1 <node115_action_traits::payloads::cancel::CancelAction as core::clone::Clone>::clone::ha5d038874f8cd95b
+0x5b5a120 4664 1 <node115_action_traits::vote_global::VoteGlobalAction as core::clone::Clone>::clone::h62263ca56fdc347b
+0x5b6ced0 301 1 <node115_action_traits::unvalidated::UnvalidatedVec<T> as core::clone::Clone>::clone::h5e1b7438cd82e5cd
+0x5b6d000 162 1 <node115_action_traits::unvalidated::UnvalidatedVec<T> as core::clone::Clone>::clone::h2248b72a1b0afb5b
+$ <rebased onto main after 17ceff7659 (SpotDeployAction::clone, User Copy): plan.json keeps both first_party sets; clean rebuilds>
+$ (cd research/work-items/RE-005-i3912-action-clone/harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=<scratch1> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked)
+    Finished `release` profile [optimized] target(s) in 43.78s
+$ (cd /tmp/node115-re005-i3912-action-clone/research/work-items/RE-005-i3912-action-clone/harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=<scratch2> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked)
+    Finished `release` profile [optimized] target(s) in 38.52s
+$ python3 research/work-items/RE-005-i3912-action-clone/clones.py --write <scratch1>/release/deps --build cgu16
+8 windows 15997 bytes 15121 raw-equal 6 bodies {'cgu16': {'registered': 172, 'operand': 0, 'not clone code': 2300, 'stored by an earlier build': 5}}
+  action-wire first-party cgu16 8 windows 15997 bytes
+$ python3 research/work-items/RE-005-i3912-action-clone/clones.py --verify --rebuild <scratch2>/release/deps --build cgu16
+rebuild cgu16 reproduces 8 windows
+8 windows 15997 bytes 15121 raw-equal 6 bodies {'cgu16': {'registered': 172, 'operand': 0, 'not clone code': 2300, 'stored by an earlier build': 5}}
+  action-wire first-party cgu16 8 windows 15997 bytes
+$ python3 research/work-items/RE-005-i3912-action-clone/clones.py --register
+registered 8 in research/byte-windows/action-wire-i3912-action-clone.json
+$ python3 tools/byte_window_overlaps.py
+exit 0

@@ -33,7 +33,9 @@ impl Layout {
             184 => (0x790, 0x798, 0, 176, 0x7f2, 0x7f8),
             _ => return None,
         };
-        Some(Self::from_slots((parent, keys, values, width, count, edges)))
+        Some(Self::from_slots((
+            parent, keys, values, width, count, edges,
+        )))
     }
 
     fn from_slots((parent, keys, values, width, count, edges): Slots) -> Self {
@@ -51,18 +53,18 @@ impl Layout {
 /// Node offsets read by one tree iterator: parent, keys, values, value
 /// width, length and edges. Used where the ring stride does not identify
 /// the layout (Locus `ftr`).
-pub(super) type Slots = (usize, usize, usize, usize, usize, usize);
+pub(in crate::checkpoint_root) type Slots = (usize, usize, usize, usize, usize, usize);
 
-struct Walk<'a, F> {
+struct Walk<'a, 's, F> {
     layout: Layout,
     key: usize,
     nodes: &'a BTreeMap<u64, &'a [u8]>,
-    seen: BTreeSet<u64>,
+    seen: &'s mut BTreeSet<u64>,
     remaining: usize,
     append: F,
 }
 
-impl<'a, F: FnMut(&'a [u8], &'a [u8]) -> Option<()>> Walk<'a, F> {
+impl<'a, F: FnMut(&'a [u8], &'a [u8]) -> Option<()>> Walk<'a, '_, F> {
     fn visit(&mut self, id: u64, height: u64, parent: u64, edge: usize) -> Option<()> {
         if id == 0 || !self.seen.insert(id) {
             return None;
@@ -106,7 +108,14 @@ pub(super) fn visit<'a>(
     nodes: &'a BTreeMap<u64, &'a [u8]>,
     append: impl FnMut(&'a [u8], &'a [u8]) -> Option<()>,
 ) -> Option<()> {
-    visit_layout(field, Layout::for_stride(stride)?, key, nodes, append)
+    visit_layout(
+        &field[8..],
+        Layout::for_stride(stride)?,
+        key,
+        nodes,
+        &mut BTreeSet::new(),
+        append,
+    )
 }
 
 pub(super) fn visit_slots<'a>(
@@ -116,7 +125,20 @@ pub(super) fn visit_slots<'a>(
     nodes: &'a BTreeMap<u64, &'a [u8]>,
     append: impl FnMut(&'a [u8], &'a [u8]) -> Option<()>,
 ) -> Option<()> {
-    visit_layout(field, Layout::from_slots(slots), key, nodes, append)
+    owned(&field[8..], slots, key, nodes, &mut BTreeSet::new(), append)
+}
+
+// Tracker trees share ownership with the surrounding ring and string
+// allocations. The three header words start at the root pointer.
+pub(in crate::checkpoint_root) fn owned<'a>(
+    header: &[u8],
+    slots: Slots,
+    key: usize,
+    nodes: &'a BTreeMap<u64, &'a [u8]>,
+    seen: &mut BTreeSet<u64>,
+    append: impl FnMut(&'a [u8], &'a [u8]) -> Option<()>,
+) -> Option<()> {
+    visit_layout(header, Layout::from_slots(slots), key, nodes, seen, append)
 }
 
 fn visit_layout<'a>(
@@ -124,10 +146,11 @@ fn visit_layout<'a>(
     layout: Layout,
     key: usize,
     nodes: &'a BTreeMap<u64, &'a [u8]>,
+    seen: &mut BTreeSet<u64>,
     append: impl FnMut(&'a [u8], &'a [u8]) -> Option<()>,
 ) -> Option<()> {
-    let count = usize::try_from(word(field, 24)).ok()?;
-    let height = word(field, 16);
+    let count = usize::try_from(word(field, 16)).ok()?;
+    let height = word(field, 8);
     // Recursion is limited by the minimum size of an accepted
     // complete tree. Skip impossible counts before visiting any node.
     if count == 0 || count > nodes.len().saturating_mul(11) || height > u64::from(count.ilog2()) {
@@ -137,10 +160,10 @@ fn visit_layout<'a>(
         layout,
         key,
         nodes,
-        seen: BTreeSet::new(),
+        seen,
         remaining: count,
         append,
     };
-    walk.visit(word(field, 8), height, 0, 0)?;
+    walk.visit(word(field, 0), height, 0, 0)?;
     (walk.remaining == 0).then_some(())
 }

@@ -57,15 +57,23 @@ WR_SITES = {"seed_load": 0x2c, "grow_a": 0x13b, "grow_b": 0x178, "slow_call": 0x
 LOCK_AT = 0x1c4  # `lock` prefix of the reference decrement inside the write body: replaced by a nop (single thread)
 
 
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
+
 # ---------------------------------------------------------------- static decode of the call-site roles
 def rip_slot(image, base, off, opc_len):
     """Slot VA referenced by the rip-relative instruction at base+off whose displacement follows opc_len bytes."""
+    _require_fields('M64')
     code = image.code(base + off, opc_len + 4)
     disp = struct.unpack_from("<i", code, opc_len)[0]
     return (base + off + opc_len + 4 + disp) & M64
 
 
 def revert_slots(image, base):
+    _require_fields('REV_SITES')
     a = image.code(base + REV_SITES["applier_load"], 3)
     d = image.code(base + REV_SITES["dealloc_load"], 3)
     if a != bytes.fromhex("488b1d") or d != bytes.fromhex("4c8b2d"):
@@ -74,6 +82,7 @@ def revert_slots(image, base):
 
 
 def write_slots(image, base):
+    _require_fields('WR_SITES')
     code = image.code
     if code(base + WR_SITES["seed_load"], 3) != bytes.fromhex("488b05"):
         fail(f"write seed load changed at {base:#x}")
@@ -100,6 +109,7 @@ def log_view(c):
 
 def model_revert(c, mut=frozenset()):
     """Return (events, final js dict).  Events are in call order."""
+    _require_fields('J_MAP', 'J_MAP2', 'M64')
     ev = []
     depth = c["depth"]
     if "depth_wrap" in mut:
@@ -296,6 +306,7 @@ def eval_revert(image, base, cases, override=None, mut=frozenset(), machine=None
 
 # ---------------------------------------------------------------- reconstruction: slot journal write
 def layout(nb, entries, tombs, decoys):
+    _require_fields('BUCKET')
     if type(nb) is not int or type(entries) not in (list, tuple) or type(tombs) not in (list, tuple) or type(decoys) not in (list, tuple):
         raise ValueError('layout requires exact int nb and exact list/tuple entries/tombs/decoys')
     """hashbrown layout with 0xa8-byte buckets.
@@ -340,6 +351,7 @@ def layout(nb, entries, tombs, decoys):
 
 
 def bucket_at(mem, coff, i):
+    _require_fields('BUCKET')
     if type(mem) not in (bytes, bytearray) or type(coff) is not int or type(i) is not int:
         raise ValueError('bucket_at requires exact bytes/bytearray mem and exact int coff/i')
     return mem[coff - (i + 1) * BUCKET:coff - i * BUCKET]
@@ -591,6 +603,7 @@ def sweep_locked(image, lo, hi):
 
 
 def static_evidence(image):
+    _require_fields('REVERT', 'WRITE', 'SHA256', 'CHECKED', 'BUCKET', 'ENTRY', 'LOGENT', 'LOCK_AT')
     starts = list(REVERT) + list(WRITE)
     rows = fde_rows(image, starts)
     decoded, funcs = {}, {}
@@ -774,6 +787,7 @@ def wtag(x):
 
 
 def generate(out):
+    _require_fields('BINARY', 'REVERT', 'WRITE', 'REV_CASES', 'WRITE_CASES', 'SHA256', 'LOCK_AT')
     image = Image(BINARY.read_bytes())
     out.mkdir(parents=True, exist_ok=True)
     consts, decoded = static_evidence(image)

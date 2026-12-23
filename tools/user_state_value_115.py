@@ -140,7 +140,7 @@ def read_va(data, va, size):
     size = _bounded(size, "read size")
     if size == 0:
         raise ValueError("read size must be positive")
-    hits = [s for s in sections(data)
+    hits = [s for s in sections(bytes(data))
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
@@ -209,18 +209,27 @@ def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
 
-    def check(value):
+    def check(value, active=()):
+        # The recursive check had no cycle guard, so a cyclic exact
+        # dict/list recursed until RecursionError instead of
+        # refusing with ValueError. Track only the containers on
+        # the current path; a shared acyclic sub-record still
+        # renders in each place it appears.
         if type(value) in (str, int, bool, type(None)):
             return
         if type(value) is list:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
             for item in value:
-                check(item)
+                check(item, active + (id(value),))
             return
         if type(value) is dict:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires exact text keys')
-                check(item)
+                check(item, active + (id(value),))
             return
         raise ValueError('render requires exact evidence values')
 

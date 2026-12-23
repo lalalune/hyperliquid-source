@@ -23,10 +23,10 @@ class AdjacentKeyLastTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.handle = bind.TARGET.open('rb')
-        # One private mmap, changed/restored in place by controls; no full copies.
+        # Controls mutate and restore the private mapping between snapshots.
         cls.data = mmap.mmap(cls.handle.fileno(), 0, access=mmap.ACCESS_COPY)
         cls.record = bind.analyze(cls.data)
-        cls.secs = bind.sections(cls.data)
+        cls.secs = bind.sections(cls.data[:])
         cls.body = bytes.fromhex(cls.record['function']['body_hex'])
 
     @classmethod
@@ -284,6 +284,20 @@ class AdjacentKeyLastTests(unittest.TestCase):
             (out / 'MANIFEST.sha256').write_text(bind.manifest_text(payloads))
             with self.assertRaisesRegex(ValueError, 'Regeneration mismatch'):
                 bind.verify_packet(out)
+
+
+class RequireExactTests(unittest.TestCase):
+    def test_require_exact_bool_and_str(self):
+        import node115_adjacent_key_last as mod
+        for condition in (1, 0, 'false', '', None, [1]):
+            with self.assertRaisesRegex(ValueError, 'exact bool'):
+                mod.require(condition, 'checked fact')
+        for message in (123, None, b'x'):
+            with self.assertRaisesRegex(ValueError, 'exact str'):
+                mod.require(True, message)
+        mod.require(True, 'checked fact')
+        with self.assertRaisesRegex(ValueError, 'checked fact'):
+            mod.require(False, 'checked fact')
 
 
 if __name__ == '__main__':

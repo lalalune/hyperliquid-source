@@ -13,8 +13,8 @@ start	end	component	dependency	id
 0x14cca10	0x14cca2f	storage	vendored-crates	node115-vendored-crates-storage-restore-copy-14cca10
 0x14ceaa0	0x14ceabb	storage		node115-storage-a-tracker-name-14ceaa0
 0x14ceac0	0x14cead3	storage		node115-storage-a-tracker-name-14ceac0
-0x1500470	0x1500595	foundation		node115-fp-w3-enum-indexed-artifact-content-json-1500470
-0x1500a40	0x1500a59	foundation		node115-fp-w3-exp-067-struct-indexedartifactserde-1500a40
+0x1500470	0x1500595	node-runtime		node115-fp-w3-enum-indexed-artifact-content-json-1500470
+0x1500a40	0x1500a59	node-runtime		node115-fp-w3-exp-067-struct-indexedartifactserde-1500a40
 0x1500a60	0x1500b83	foundation		node115-fp-storage-hub-1500a60
 0x1500d20	0x1500e43	foundation		node115-fp-storage-checkpoint-1500d20
 0x1500e50	0x150128b	foundation		node115-i3927-startup-count-1500e50
@@ -34,7 +34,7 @@ start	end	component	dependency	id
 0x15612a0	0x156152e	foundation		node115-fp-storage-retries-15612a0
 0x1561530	0x1561968	foundation		node115-fp-storage-retries-1561530
 0x1563fc0	0x1564116	foundation		node115-storage-name-gated-cleanup-gate-1563fc0
-0x15a0290	0x15a02a9	foundation		node115-fp-w3-exp-084-struct-nodeartifact-15a0290
+0x15a0290	0x15a02a9	node-runtime		node115-fp-w3-exp-084-struct-nodeartifact-15a0290
 0x15b58c0	0x15b59d2	storage	rust-alloc	node115-rust-alloc-storage-listing-15b58c0
 0x15b59e0	0x15b5af2	storage	rust-alloc	node115-rust-alloc-storage-listing-15b59e0
 0x15b5b00	0x15b5bf2	storage	rust-alloc	node115-rust-alloc-storage-listing-15b5b00
@@ -72,7 +72,7 @@ start	end	component	dependency	id
 0x1696b90	0x1696d23	storage		node115-fp-storage-shard-1696b90
 0x1696d50	0x1696d67	storage	rust-core	node115-sysroot-storage-shard-1696d50
 0x1696d70	0x1696d83	storage	rust-core	node115-sysroot-storage-shard-1696d70
-0x1696d90	0x1696da5	storage	rust-alloc	node115-sysroot-storage-shard-1696d90
+0x1696d90	0x1696da5	storage	rust-core	node115-sysroot-storage-shard-1696d90
 0x1696db0	0x1696dfe	storage		node115-fp-w5-exchange-1696db0
 0x1696e00	0x1697060	storage	vendored-crates	node115-rocksdb-storage-props-1696e00
 0x16971b0	0x16973a6	storage	vendored-crates	node115-rocksdb-storage-props-16971b0
@@ -112,6 +112,7 @@ start	end	component	dependency	id
 0x18035b0	0x18037b9	evm		node115-fp-storage-archive-fields-18035b0
 0x180c7c0	0x180c859	evm		node115-fp-storage-archive-fields-180c7c0
 0x18282d0	0x18283f4	storage	vendored-crates	node115-alloy-storage-archive-fields-18282d0
+0x183e710	0x183eecf	storage		node115-storage-archive-bin-183e710
 0x1843ad0	0x1843d78	storage		node115-fp-storage-archive-fields-1843ad0
 0x188f050	0x188f20e	storage	rust-core	node115-xcopy-188f050
 0x1968f20	0x196beff	storage		alt-state-type-1968f20
@@ -391,6 +392,7 @@ start	end	component	dependency	id
 0x3d9da90	0x3d9dd91	storage	vendored-crates	node115-storage-checkpoint-rayon-3d9da90
 0x3d9e820	0x3d9e9b6	storage	rust-alloc	node115-sysroot-storage-checkpoint-hash-3d9e820
 0x3da4c20	0x3da4cc4	storage	rust-alloc	node115-storage-slot-vector-release-3da4c20
+0x3da4d20	0x3da4ecf	storage	rust-alloc	node115-xcopy-3da4d20
 0x3ebe630	0x3ebe946	storage	vendored-crates	node115-storage-checkpoint-rayon-3ebe630
 0x3ebe950	0x3ebec66	storage	vendored-crates	node115-storage-checkpoint-rayon-3ebe950
 0x3ec15a0	0x3ec18b6	storage	vendored-crates	node115-storage-checkpoint-rayon-3ec15a0
@@ -401,7 +403,7 @@ start	end	component	dependency	id
 0x3f2e610	0x3f2e7bd	storage	rust-core	node115-xcopy-3f2e610
 0x3f3beb0	0x3f3bf00	storage	rust-core	node115-xcopy-3f3beb0
 0x41c6d50	0x41c6f99	storage	rust-core	node115-rust-core-storage-set-debug-41c6d50
-0x422ebf0	0x422ecb5	storage		node115-dcopy-422ebf0
+0x422ebf0	0x422ecb5	evm		node115-dcopy-422ebf0
 0x422f030	0x422f314	storage		node115-fp-storage-savep-422f030
 0x422f320	0x422f662	storage		node115-fp-storage-savep-422f320
 0x422f670	0x422f735	storage		node115-fp-storage-savep-422f670
@@ -439,7 +441,7 @@ start	end	component	dependency	id
 0x44dbb60	0x44dbb77	storage	rust-core	node115-sysroot-storage-checkpoint-list-44dbb60
 0x44dbed0	0x44dbf0d	storage		node115-fp-storage-checkpoint-44dbed0
 0x44e0800	0x44e0808	storage	rust-core	node115-rust-core-storage-restore-dispatch-44e0800
-0x44e1160	0x44e1175	storage	rust-alloc	node115-sysroot-storage-shard-44e1160
+0x44e1160	0x44e1175	storage	rust-core	node115-sysroot-storage-shard-44e1160
 0x44e4920	0x44e4948	storage	rust-core	node115-rust-core-storage-restore-dispatch-44e4920
 0x44e56d0	0x44e58c1	storage	rust-core	node115-sysroot-storage-scan-44e56d0
 0x44e5d80	0x44e5dac	storage		node115-fp-storage-shard-44e5d80
@@ -492,7 +494,7 @@ start	end	component	dependency	id
 0x4df6040	0x4df6090	storage	rust-core	node115-dcopy-4df6040
 0x4df8be0	0x4df8c2f	storage	rust-core	node115-upper-twin-4df8be0
 0x4e33ef0	0x4e342a5	storage		node115-fp-storage-core-hub-4e33ef0
-0x4e342b0	0x4e34318	storage		node115-fp-i3910-storage-missing-field-err-4e342b0
+0x4e342b0	0x4e34318	foundation	vendored-crates	node115-fp-i3910-storage-missing-field-err-4e342b0
 0x4e34320	0x4e34cdb	abci		node115-fp-i3910-storage-exchange-abci-hash-live-4e34320
 0x4e34ce0	0x4e3569b	abci		node115-fp-i3910-storage-exchange-abci-hash-4e34ce0
 0x4e4df70	0x4e4dfd7	storage	rust-core	node115-upper-twin-4e4df70
@@ -513,7 +515,7 @@ start	end	component	dependency	id
 0x4f2cdb0	0x4f2cdc3	storage	rust-core	node115-sysroot-storage-shard-4f2cdb0
 0x4f2d5f0	0x4f2d657	storage	rust-core	node115-upper-twin-4f2d5f0
 0x4f30850	0x4f30c70	storage	rust-core	node115-xcopy-4f30850
-0x4f32a80	0x4f32a95	storage	rust-alloc	node115-sysroot-storage-shard-4f32a80
+0x4f32a80	0x4f32a95	storage	rust-core	node115-sysroot-storage-shard-4f32a80
 0x4f34480	0x4f344cf	storage	rust-core	node115-upper-twin-4f34480
 0x50d93e0	0x50d93f9	evm		node115-fp-w3-exp-003-enum-evmdbserde-50d93e0
 0x50d95e0	0x50d95f9	evm		node115-fp-w3-exp-172-struct-variant-evmdbserde-noevmdb-50d95e0
@@ -534,6 +536,7 @@ start	end	component	dependency	id
 0x51c0000	0x51c019b	storage	rust-core	node115-xcopy-51c0000
 0x51c3190	0x51c3230	storage	rust-core	node115-upper-twin-51c3190
 0x51c4520	0x51c456f	storage	rust-core	node115-upper-twin-51c4520
+0x51c4ee0	0x51c514c	storage	rust-core	node115-dcopy-51c4ee0
 0x524a820	0x524a8f6	storage	rust-alloc	node115-upper-twin-524a820
 0x524daa0	0x524db76	storage	rust-alloc	node115-sysroot-storage-hub-524daa0
 0x524ea80	0x524eb56	storage	rust-alloc	node115-sysroot-storage-hub-524ea80
@@ -541,16 +544,17 @@ start	end	component	dependency	id
 0x53e8c00	0x53e8e2d	storage	rust-core	node115-upper-twin-53e8c00
 0x5431b10	0x5431bc5	storage	rust-alloc	node115-fp-i3910-storage-btreeset-string-debug-5431b10
 0x5431bd0	0x5431c85	storage	rust-alloc	node115-dcopy-5431bd0
-0x543e5b0	0x543e773	storage	rust-alloc	node115-sysroot-storage-hub-543e5b0
+0x543e5b0	0x543e773	storage	rust-core	node115-sysroot-storage-hub-543e5b0
 0x56161a0	0x56161a9	storage	rust-core	node115-i3910-resid-56161a0
-0x5616b50	0x5616b69	foundation		node115-fp-w3-exp-084-struct-nodeartifact-5616b50
+0x5616b50	0x5616b69	node-runtime		node115-fp-w3-exp-084-struct-nodeartifact-5616b50
 0x5622490	0x56224f7	storage	rust-core	node115-upper-twin-5622490
 0x5626f50	0x5627370	storage	rust-core	node115-xcopy-5626f50
 0x562b310	0x562b4ce	storage	rust-core	node115-dcopy-562b310
 0x5638da0	0x5638def	storage	rust-core	node115-upper-twin-5638da0
 0x563bed0	0x563c02f	storage	rust-core	node115-rust-core-storage-native-hub-563bed0
 0x57c3b30	0x57c3bb9	storage	vendored-crates	node115-storage-b-root-dispatch-57c3b30
-0x57c41a0	0x57c42c5	foundation		node115-fp-w3-enum-indexed-artifact-content-json-57c41a0
+0x57c41a0	0x57c42c5	node-runtime		node115-fp-w3-enum-indexed-artifact-content-json-57c41a0
+0x57c42d0	0x57c4412	storage		node115-storage-evm-hub-owners-57c42d0
 0x57c4420	0x57c461c	storage		node115-storage-db-hub-dir-57c4420
 0x57c4620	0x57c4710	storage		node115-fp-storage-prefix-key-57c4620
 0x57c4710	0x57c4869	storage		node115-storage-table-b256-key-57c4710
@@ -561,7 +565,7 @@ start	end	component	dependency	id
 0x57c6110	0x57c6530	storage		node115-fp-storage-route-57c6110
 0x57c6530	0x57c70b4	storage		node115-fp-storage-owned-open-57c6530
 0x57d0ec0	0x57d1006	storage		node115-fp-w4-57d0ec0
-0x57d19b0	0x57d19c9	foundation		node115-fp-w3-exp-067-struct-indexedartifactserde-57d19b0
+0x57d19b0	0x57d19c9	node-runtime		node115-fp-w3-exp-067-struct-indexedartifactserde-57d19b0
 0x57d6b90	0x57d6baf	storage	rust-core	node115-sysroot-storage-native-57d6b90
 0x57d73b0	0x57d7417	storage	rust-core	node115-upper-twin-57d73b0
 0x57d79d0	0x57d7a02	storage	rust-core	node115-sysroot-storage-router-57d79d0
@@ -570,6 +574,7 @@ start	end	component	dependency	id
 0x57e2b20	0x57e2b6f	storage	rust-core	node115-upper-twin-57e2b20
 0x57e2c00	0x57e2c2c	storage	rust-core	node115-sysroot-storage-native-57e2c00
 0x57e2fe0	0x57e3081	storage	rust-core	node115-sysroot-storage-native-57e2fe0
+0x57e3180	0x57e33ec	storage	rust-core	node115-storage-archive-row-release-57e3180
 0x57e55a0	0x57e567d	storage	rust-core	node115-upper-twin-57e55a0
 0x57e9350	0x57e937c	storage		node115-fp-storage-shard-57e9350
 0x581fea0	0x581feb3	storage	rust-core	node115-upper-twin-581fea0
@@ -593,7 +598,7 @@ start	end	component	dependency	id
 0x5a3e6f0	0x5a3e80d	storage	vendored-crates	node115-i3910-rocks-5a3e6f0
 0x5a42a90	0x5a42b4e	storage	rust-core	node115-tabledrop3-5a42a90
 0x5a44fa0	0x5a4515e	storage	rust-core	node115-dcopy-5a44fa0
-0x5a4b8d0	0x5a4b8e5	storage	rust-alloc	node115-sysroot-storage-shard-5a4b8d0
+0x5a4b8d0	0x5a4b8e5	storage	rust-core	node115-sysroot-storage-shard-5a4b8d0
 0x5a507c0	0x5a5080f	storage	rust-core	node115-upper-twin-5a507c0
 0x5a59450	0x5a59482	storage	rust-core	node115-upper-twin-5a59450
 0x5a72a20	0x5a72c0e	node-runtime		node115-runtime-config-rmp-5a72a20
@@ -618,9 +623,11 @@ start	end	component	dependency	id
 0x5b23500	0x5b2352c	storage	rust-core	node115-upper-twin-5b23500
 0x5b269c0	0x5b26afc	storage	rust-core	node115-dcopy-5b269c0
 0x5b27940	0x5b279d9	storage		node115-fp-storage-route-release-5b27940
+0x5b4df60	0x5b4e10f	storage	rust-alloc	node115-storage-archive-system-drop-5b4df60
 0x5b57740	0x5b57852	storage		node115-storage-archive-lookup-writer-5b57740
 0x5b57860	0x5b579f6	storage		node115-storage-archive-forward-5b57860
 0x5b57a00	0x5b57b46	storage		node115-fp-storage-rpc-tables-5b57a00
+0x5b722c0	0x5b723e0	storage	rust-alloc	node115-storage-evm-hub-owners-5b722c0
 0x5b77f30	0x5b7801d	storage	rust-alloc	node115-sysroot-storage-hub-5b77f30
 0x5b80150	0x5b802e0	storage	rust-alloc	node115-storage-b-hub-owners-5b80150
 0x5b9ae60	0x5b9b0e3	storage	rust-alloc	node115-rust-alloc-storage-core-open-helpers-5b9ae60

@@ -41,7 +41,7 @@ vtables name the stand-ins' `fmt`. The node's vtables give the real field types 
 ## Result
 
 [harness/main.rs](harness/main.rs) is the census source with only these types changed. `build_compare.py` builds it with the census
-flags (rustc 1.95.0, opt-level 3, overflow checks, ThinLTO, save-temps) and runs RE-002's unchanged `compare.py` over all objects of
+flags (rustc 1.95.0, opt-level 3, overflow checks, ThinLTO, save-temps) plus an explicit `-C codegen-units=16` and runs RE-002's unchanged `compare.py` over all objects of
 the build, then does the same for the unmodified census source as a control. [results.json](results.json):
 
 | Object | Corrected types | Census source (control) |
@@ -50,20 +50,22 @@ the build, then does the same for the unmodified census source as a control. [re
 | 0x646a1c0 | equal | callee differs |
 | 0x646a1e0 | equal | callee differs |
 | 0x6407988 (shared by 8 owners) | equal | equal |
-| 0x64690b0 | callee differs | callee differs |
+| 0x64690b0 | equal | callee differs |
 
-- Three fees-only vtables (96 bytes) now equal a build. The code pairing of 0x36ccc20 is unchanged (518 raw-equal bytes).
-- 0x64690b0 stays open: in this build `<&Vec<f64> as Debug>::fmt` inlines `DebugList::entry` and the float formatting (1,052 B);
-  the node's 0x3d81880 (205 B) calls `entry` through the GOT. Unknown: which build condition keeps `entry` out of line there.
+- Four fees-only vtables (128 bytes) now equal a build, and 0x36ccc20 now pairs as `equal` (518 raw-equal bytes, all its data equal).
+- 0x64690b0 needs the explicit `-C codegen-units=16` (what cargo always passes). Without it (the first version of this packet)
+  rustc 1.95.0 inlines `DebugList::entry` and the float formatting into `<&Vec<f64> as Debug>::fmt` (1,052 B); with it the
+  function is 205 B and calls `entry` through the GOT, as the node's 0x3d81880 does. Control commands and sizes are in
+  [offline.log](offline.log). Why the implicit default (also 16 units) differs is not established.
 - Panic locations 0x6468b98 (`l1/src/fees/fees.rs:259:57`), 0x6483fe0 (`l1/src/raw_vlm.rs:17:21`) and 0x64aa3c8
   (`l1/src/qtys/impl_ntl.rs:682:1`), and the shared 0x6492e68, 0x6493948 and 0x6493b30, equal a build in the sub-packet
   [locations](locations/README.md).
 - Not compared: 0x6493610 (`l1/src/fees/compute.rs:45:42`) and 0x929d7c (literal
   address constant of the 0xfe..fe account). The four vtables of 0x2d48450 and 0x2d48b00 are in the sub-packet
-  [builders](builders/README.md): 0x64503a0, 0x6452ba8 and 0x64526c0 equal a two-crate build, and 0x6452bc8 stays open.
+  [builders](builders/README.md): 0x64503a0, 0x6452ba8 and 0x64526c0 equal a two-crate build, and with the same explicit unit count 0x6452bc8 equals too.
 - All 87 fees-exclusive objects without equal bytes in RE-002 (1,825 B) are checked against the builds of the compared fees
   windows in the sub-packet [census](census/README.md): 83 (1,715 B) equal a build, including 0x929d7c (daily-fee-sweep crate);
-  open are 0x6493610 and its path text, 0x6452bc8 and 0x64690b0.
+  open there were 0x6493610 and its path text, 0x6452bc8 and 0x64690b0; the last two now equal (above).
 - RE-002's own tables are not regenerated here; its next run picks this up only if this harness is added to its harnesses.txt.
 
 ## Reproduce

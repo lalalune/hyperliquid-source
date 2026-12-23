@@ -120,6 +120,18 @@ def release_array(holder, single_threaded=True):
     # subclass could spell elements that are not in the range.
     if type(holder) is not dict:
         raise ValueError("holder must be an exact dict")
+    # Exact holder/elements only: a dict subclass lying through
+    # __getitem__ could spell the elements/buffer the holder
+    # does not hold (or flip the buffer on reload), and a list
+    # subclass could spell elements that are not in the range.
+    if type(holder) is not dict:
+        raise ValueError("holder must be an exact dict")
+    # Documented shape only: an undocumented extra key hides
+    # beside the pinned {elements, buffer} holder, even on
+    # the null-buffer arm below.
+    if any(type(key) is not str or key not in
+           {"elements", "buffer"} for key in holder):
+        raise ValueError("holder carries undocumented keys")
     elements = holder["elements"]
     if type(elements) is not list:
         raise ValueError("elements must be an exact list")
@@ -137,6 +149,14 @@ def release_array(holder, single_threaded=True):
         # cannot leave earlier controls already released.
         if type(element) is not dict:
             raise ValueError("element must be an exact dict")
+        # Exact element/Control/string shapes, all checked in
+        # this pre-validation pass so a lying later element
+        # cannot leave earlier controls already released.
+        if type(element) is not dict:
+            raise ValueError("element must be an exact dict")
+        if any(type(key) is not str or key not in
+               {"control", "string"} for key in element):
+            raise ValueError("element carries undocumented keys")
         ctrl = element["control"]
         if ctrl is not None:
             if type(ctrl) is not Control:

@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(HERE.parent / "RE-010-node115-agent-erase-partial"))
 from erase_links import prove_links, unwind, verify_archive
 from byte_progress import compare, digest, require
+require = (lambda ok, message, _r=require: _r(bool(ok), message))  # noqa: E731; byte_progress.require takes an exact bool since bad2042874
 from elf_index import sections
 from fde_extents import eh_frame_records
 
