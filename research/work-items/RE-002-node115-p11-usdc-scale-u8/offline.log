@@ -1,0 +1,24 @@
+$ rustc +1.95.0 -V; cargo +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+(clean build with --write; compiler warnings omitted)
+$ CARGO_INCREMENTAL=0 python3 research/work-items/RE-002-node115-p11-usdc-scale-u8/rebuild.py --build $TMPDIR/us3 --write
+compiled functions 95 matched FDEs 3
+{"functions": 3, "bytes": 498, "raw_equal": 440, "checked_literals": 0, "callee_extent_equal": 3, "callee_extent_differs": 0, "negative_controls_failed_as_expected": 6, "distinct_bodies": 1}
+registered functions, bytes: 3 498
+(second clean build, must reproduce the stored result)
+$ CARGO_INCREMENTAL=0 python3 research/work-items/RE-002-node115-p11-usdc-scale-u8/rebuild.py --build $TMPDIR/us4
+compiled functions 95 matched FDEs 3
+build reproduces the stored result
+{"functions": 3, "bytes": 498, "raw_equal": 440, "checked_literals": 0, "callee_extent_equal": 3, "callee_extent_differs": 0, "negative_controls_failed_as_expected": 6, "distinct_bodies": 1}
+(replay from committed files; adds two negative controls per window: one flipped byte outside relocations, and the target start shifted by one)
+$ python3 research/work-items/RE-002-node115-p11-usdc-scale-u8/rebuild.py
+{"functions": 3, "bytes": 498, "raw_equal": 440, "checked_literals": 0, "callee_extent_equal": 3, "callee_extent_differs": 0, "negative_controls_failed_as_expected": 6, "distinct_bodies": 1}
+(referents: direct callee = registered rmp_serde Error::custom copy; Expected vtable fmt = registered UsdcNtlScaleSerde expecting; format pieces)
+$ python3 research/work-items/RE-002-node115-p11-usdc-scale-u8/refs.py
+0x25df300 call 0x18be120 node115-ser-w14-18be120 vtable 0x6431fb0 fmt 0x25ebcc0 node115-fp-w3-exp-253-tuple-struct-usdcntlscaleserde-25ebcc0 'tuple struct UsdcNtlScaleSerde' pieces 0x44f07a b'\x0einvalid type:'
+0x46a79a0 call 0x3046740 node115-ser-w14-3046740 vtable 0x6490610 fmt 0x46de1d0 node115-fp-w3-exp-253-tuple-struct-usdcntlscaleserde-46de1d0 'tuple struct UsdcNtlScaleSerde' pieces 0x44f07a b'\x0einvalid type:'
+0x50bee80 call 0x4892290 node115-ser-w14-4892290 vtable 0x64a0180 fmt 0x50d9400 node115-fp-w3-exp-253-tuple-struct-usdcntlscaleserde-50d9400 'tuple struct UsdcNtlScaleSerde' pieces 0x44f07a b'\x0einvalid type:'
+$ python3 tools/overlaps.py 2>/dev/null || overlaps.py
