@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-node-runtime-profiled-locks-wave34-4fcac10",
+   "label": "unmatched same-extent candidate: profiled RwLock compute_write with call counter 0x4770c90 and rayon in_worker job, result written to an out-slot (0x4fcac10; 1283 = 1283 bytes, 268/269 instructions equal; one terminate pad placed before instead of after the cleanup pads)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 83667984,
+   "end": 83669267,
+   "target_body_sha256": "5f794c7e5e2998d0507ec980d575107e9becd79ec8c465aaeb9dcdede5975aac",
+   "source": {
+    "path": "research/work-items/RE-012-node115-node-runtime-profiled-locks-wave34/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1283,
+    "body_sha256": "154fb2ea99f9b36aa7947d90d5f10eb2e97072d5c254a8253d7cea2bf21ec24d"
+   },
+   "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+   "boundary_basis": "Complete #115 .eh_frame FDE and model STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-012-node115-node-runtime-profiled-locks-wave34/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-node-runtime-profiled-locks-wave34/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

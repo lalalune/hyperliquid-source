@@ -1,5 +1,15 @@
 $ bash research/work-items/RE-012-node115-window-buckets-ctor/build.sh SCRATCH/build
-    Finished `release` profile [optimized] target(s) in 48.26s
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling libc v0.2.192
+   Compiling cc v1.15.0
+   Compiling autocfg v1.5.2
+   Compiling num-traits v0.2.19
+   Compiling chrono v0.4.38
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling window_buckets v0.1.0 (/home/user/w/transport-p01/research/work-items/RE-012-node115-window-buckets-ctor)
+    Finished `release` profile [optimized] target(s) in 59.77s
 rebuilt 695 bytes 169 instructions; target 681 bytes 167 instructions
 equal instructions after masking: 119
 +mov ax,0x154
@@ -100,7 +110,6 @@ equal instructions after masking: 119
 -mov WORD PTR [rdi],0x1a2
 +mov ax,0x1a2
 +mov WORD PTR [rdi],ax
-
 $ python3 -B research/work-items/RE-012-node115-window-buckets-ctor/variants.py SCRATCH/variants
 == final: rebuilt 695 bytes 169 instructions; target 681 bytes 167 instructions | equal instructions after masking: 119
 == window-branch: rebuilt 695 bytes 172 instructions; target 681 bytes 167 instructions | equal instructions after masking: 132
@@ -108,10 +117,12 @@ $ python3 -B research/work-items/RE-012-node115-window-buckets-ctor/variants.py 
 == vec-from-elem: rebuilt 721 bytes 176 instructions; target 681 bytes 167 instructions | equal instructions after masking: 70
 == bucket-72-bytes: rebuilt 688 bytes 167 instructions; target 681 bytes 167 instructions | equal instructions after masking: 94
 == no-overflow-checks: rebuilt 695 bytes 169 instructions; target 681 bytes 167 instructions | equal instructions after masking: 119
-
-$ sha256sum artifacts/node/115/hl-node
-a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
-
+== gas-auction-question-mark: rebuilt 695 bytes 169 instructions; target 681 bytes 167 instructions | equal instructions after masking: 119
+== gas-auction-flat-enum: rebuilt 702 bytes 171 instructions; target 681 bytes 167 instructions | equal instructions after masking: 122
+== gas-auction-flat-enum-below-reordered: rebuilt 702 bytes 171 instructions; target 681 bytes 167 instructions | equal instructions after masking: 122
+== gas-auction-flat-enum-repr-u16: rebuilt 702 bytes 171 instructions; target 681 bytes 167 instructions | equal instructions after masking: 122
+== gas-auction-flat-enum-struct-variant: rebuilt 681 bytes 169 instructions; target 681 bytes 167 instructions | equal instructions after masking: 119
+== gas-auction-flat-enum-repeat-take: rebuilt 702 bytes 171 instructions; target 681 bytes 167 instructions | equal instructions after masking: 121
 $ python3 -B research/work-items/RE-012-node115-window-buckets-ctor/xrefs.py
 R_X86_64_RELATIVE slot 0x64e6b58 -> 0x420fe10
 call [rip] at 0x28d1fa5 via slot 0x64e6b58
