@@ -1,14 +1,14 @@
 $ git rev-parse origin/main  (working tree: origin/main plus this commit)
-f00aaa6bfb03b4c52d03ea4b3193ee0ce6fe956c
+8cbc0aa9bd328bd6095168e6e7e604b3910be59d
 $ python3 inventory.py --write
 {
  "by_rule": {
   "A registered": {
    "functions": 167,
    "bytes": 190211,
-   "compared": 161,
+   "compared": 167,
    "raw_equal": 10,
-   "compared_bytes": 182588
+   "compared_bytes": 190211
   },
   "B closure-body": {
    "functions": 2,
@@ -49,10 +49,10 @@ $ python3 inventory.py --write
  "total_function_windows": {
   "functions": 196,
   "bytes": 300548,
-  "compared": 161,
+  "compared": 167,
   "raw_equal": 10,
-  "normalized_only": 151,
-  "compared_bytes": 182588
+  "normalized_only": 157,
+  "compared_bytes": 190211
  }
 }
 $ python3 verify.py
