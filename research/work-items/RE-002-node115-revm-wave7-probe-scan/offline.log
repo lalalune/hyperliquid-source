@@ -1,0 +1,52 @@
+$ cargo +1.95.0 fetch --locked --target x86_64-unknown-linux-gnu --manifest-path harness/Cargo.toml
+$ python3 census.py --verify --rebuild
+warning: unused `PairingOutput` in tuple element 0 that must be used
+  --> src/main.rs:19:5
+   |
+19 |     black_box((pair, fq));
+   |     ^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_must_use)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused `std::result::Result` in tuple element 0 that must be used
+  --> src/main.rs:55:5
+   |
+55 |     black_box((d1, d2));
+   |     ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this `Result` may be an `Err` variant, which should be handled
+
+warning: unused `std::result::Result` in tuple element 1 that must be used
+  --> src/main.rs:55:5
+   |
+55 |     black_box((d1, d2));
+   |     ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this `Result` may be an `Err` variant, which should be handled
+
+warning: unused `std::result::Result` in tuple element 1 that must be used
+   --> src/main.rs:102:5
+    |
+102 |     black_box((enc, dec));
+    |     ^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this `Result` may be an `Err` variant, which should be handled
+
+0x4355f50   287 B raw-equal   238 relocations  13 foundation [rust-core]: core (rustc 1.95.0) drop_in_place for revm-context 41.0.0 Context (wave7 probe instance)
+functions 1, bytes 287, raw-equal 238, differences outside relocation fields 0
+clean rebuild gives all 1 bodies
+$ python3 census.py --operands
+0x4355f50
+  +0xf _ZN4core3ptr44drop_in_place$LT$revm_context..tx..TxEnv$GT$17h57a2a03c1e024ab0E.llvm.370760 | 0x43559d0 function of 329 B
+  +0x29 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hb5a5be6018279ee7E | 0x64e6cd8 .got -> 0x5be3ec0
+  +0x35 _ZN4core3ptr131drop_in_place$LT$revm_context..journal..inner..JournalInner$LT$revm_context | 0x43549d0 function of 744 B
+  +0x4e _ZN5alloc2rc15Rc$LT$T$C$A$GT$9drop_slow17hfb77e447997c4805E | 0x64e4fb0 .got -> 0x5be8f70
+  +0x69 _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0x8b _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0xb1 _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0xda _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hb5a5be6018279ee7E | 0x64e6cd8 .got -> 0x5be3ec0
+  +0xe6 _ZN4core3ptr131drop_in_place$LT$revm_context..journal..inner..JournalInner$LT$revm_context | 0x43549d0 function of 744 B
+  +0xf2 _ZN4core3ptr54drop_in_place$LT$revm_context..local..LocalContext$GT$17h3deb25891a6fcaf7E.l | 0x43560d0 function of 92 B
+  +0x10d _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0x115 _Unwind_Resume | 0x63f0a50 .plt b'\xff%"\xd7\x0f\x00h\x01\x00\x00\x00\xe9\xd0\xff\xff\xff\xff%\x1a\xd7\x0f\x00h\x02'
+  +0x11b _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup | 0x64df4c0 .got -> 0x1680cab

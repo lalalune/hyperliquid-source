@@ -1,0 +1,171 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0",
+ "note": "bodies.bin holds harness bodies with every relocation field zeroed; no #115 bytes are copied into it",
+ "records": [
+  {
+   "start": 44049712,
+   "end": 44049874,
+   "start_va": "0x2a02530",
+   "label": "anyhow (1.0.86) anyhow::Error::construct::<http::Error> (ErrorVTable 0x6444c78, Backtrace captured by the caller) (0x2a02530)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "context": "only caller From<http::Error> 0x2a02740 (call at 0x2a0275f); the vtable object_ref returns the dyn Error vtable 0x6444728 whose Debug/Display are http::Error 0x2e50480/0x2e505e0",
+   "call_sites": [
+    "0x2a0275f"
+   ],
+   "source_symbol": "_ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$9construct17hc8b92a21cc0a196bE.llvm.5942563028956352770",
+   "source_offset": 0,
+   "source_body_sha256": "0edb2619efd20afdd4bbb3d0f72bd22930ba895e734d2b81556f4d7943aac52c",
+   "target_body_sha256": "37535744b5d93ac75870d3f132828d74ee21563975d84991316b812641014808",
+   "comparison": {
+    "bytes": 162,
+    "raw_equal_bytes": 138,
+    "relocation_bytes": 24,
+    "non_relocation_bytes": 138,
+    "equal_non_relocation_bytes": 138,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0xa data '000000000000000000000000000000000000000000000000', 48 B, 6 pointer fields not compared, at 0x6444c78: equal",
+    "+0x3e got _rjem_malloc -> slot 0x64df480 RELATIVE 0x6355830 (194 B)",
+    "+0x83 got _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error -> slot 0x64df490 RELATIVE 0x141e251 (19 B)",
+    "+0x90 code _ZN4core3ptr74drop_in_place$LT$core..option..Option$LT$std..backtrace..Backtrace$GT$$GT$17h87bd36115f48d0d3E.llvm.5942563028956352770 -> 0x29f19b0 (100 B)",
+    "+0x98 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol",
+    "+0x9e got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)"
+   ],
+   "relocations": [
+    {
+     "offset": 10,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.df2c58b1954ab15fecae15a5e7d6d002.73.llvm.5942563028956352770",
+      "addend": -4,
+      "bytes": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "pointers": [
+       0,
+       8,
+       16,
+       24,
+       32,
+       40
+      ]
+     }
+    },
+    {
+     "offset": 62,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_malloc",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 131,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 144,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr74drop_in_place$LT$core..option..Option$LT$std..backtrace..Backtrace$GT$$GT$17h87bd36115f48d0d3E.llvm.5942563028956352770",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 152,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 158,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 44050240,
+   "end": 44050285,
+   "start_va": "0x2a02740",
+   "label": "anyhow (1.0.86) <anyhow::Error as From<http::Error>>::from (0x2a02740)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "context": "call sites 0x2ae9120 and 0x2cb4938 (unregistered callers); replaces FDE twin node115-fde-deptwin-2a02740 that was labelled as the secp256k1::Error conversion",
+   "call_sites": [
+    "0x2ae9120",
+    "0x2cb4938"
+   ],
+   "source_symbol": "_ZN6anyhow5error72_$LT$impl$u20$core..convert..From$LT$E$GT$$u20$for$u20$anyhow..Error$GT$4from17h730bd764a6ce4053E",
+   "source_offset": 162,
+   "source_body_sha256": "0d0d4ef2ae42e8d66c6639bda9aaadda81ba3a30e13c225dc4556a34c1cae2c8",
+   "target_body_sha256": "33c93627d2cf2b4a734313c7bcc71f3514a701bbd4f049d857d446394ac7f8e6",
+   "comparison": {
+    "bytes": 45,
+    "raw_equal_bytes": 37,
+    "relocation_bytes": 8,
+    "non_relocation_bytes": 37,
+    "equal_non_relocation_bytes": 37,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x14 got _RNvMs2_NtCsjrHSEGnQ3l9_3std9backtraceNtB5_9Backtrace7capture -> slot 0x64e00b8 RELATIVE 0x5c8afb0 (412 B)",
+    "+0x20 code _ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$9construct17hc8b92a21cc0a196bE.llvm.5942563028956352770 -> 0x2a02530 (162 B)"
+   ],
+   "relocations": [
+    {
+     "offset": 20,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvMs2_NtCsjrHSEGnQ3l9_3std9backtraceNtB5_9Backtrace7capture",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 32,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$9construct17hc8b92a21cc0a196bE.llvm.5942563028956352770",
+      "addend": -4
+     }
+    }
+   ]
+  }
+ ]
+}
