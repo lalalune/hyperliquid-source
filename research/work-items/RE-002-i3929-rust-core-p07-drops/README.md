@@ -19,6 +19,7 @@ Result
 | 0x43565a0 | 34 | 32 | `drop_in_place::<E>`, stand-in enum { variant dropped out of line, Bytes-layout value } | 1: the declared stand-in callee |
 | 0x44df440 | 81 | 69 | `drop_in_place::<Option<S>>`, stand-in S with two out-of-line field drops | 5: 1 equal, 1 unverified, 3 to declared stand-in callees |
 | 0x45339a0 | 180 | 160 | drop of the `DropGuard` of `LinkedList<Vec<X>>::drop`, X = `([u8; 20], Map<u64, u64>)` (dependency rust-alloc) | 5: 4 equal, 1 to the declared stand-in callee |
+| 0x43756c0 | 189 | 189 | `insertion_sort_shift_left` for 32-byte `([u64; 2], Option<u64>)` elements keyed by `unwrap_or(0)` (component assets, dependency rust-core) | none |
 
 Each window equals one rustc 1.95.0 body outside its 4-byte relocation fields. For the JobResult drops
 `tools/relmatch.py` resolves all 7 fields equal (GOT loads of `_rjem_sdallocx` and the `_Unwind_Resume` call).
@@ -70,6 +71,10 @@ Observations
 - 0x45339a0 pops 0x28-byte list nodes from the list at +0x0 (head, tail, len), calls 0x3da66a0 for the `Vec` in each
   node, frees its buffer (0x38-byte elements) and the node. 0x3da66a0 is registered (RE-001-node115-foundation-nested-
   row-cleanup) as `<Vec<([u8; 20], Map<u64, u64>)> as Drop>::drop`. Its one caller is 0x4592030.
+
+- 0x43756c0 (no relocations) is the std insertion sort of a `sort_by_key`: it aborts (ud2) unless 1 <= offset <= len,
+  moves 32-byte elements (16 bytes copied whole, then an Option<u64> at +0x10) and orders them by the Option value with None
+  read as 0. Its one direct call site, 0x3698622, lies in 0x36961e0 (owner table: assets).
 
 Inference
 ---------

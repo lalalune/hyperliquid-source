@@ -156,6 +156,15 @@ pub mod t45339a0 {
     }
 }
 
+
+/// 0x43756c0 (189 B): core::slice::sort::shared::smallsort::insertion_sort_shift_left for 32-byte elements, a 16-byte
+/// value copied whole and an Option<u64> at 0x10, ordered by the Option value with None as 0 (sort_by_key with
+/// unwrap_or(0)). The one direct caller (0x3698622) is first-party assets code. The element type is a layout stand-in.
+pub mod t43756c0 {
+    pub type E = ([u64; 2], Option<u64>);
+    #[inline(never)] pub fn sort(v: &mut [E]) { v.sort_by_key(|e| e.1.unwrap_or(0)) }
+    pub fn run() { let mut v: Vec<E> = std::hint::black_box(Vec::new()); sort(&mut v); }
+}
 fn main() {
     t4f31440::run();
     t4f2e3b0::run();
@@ -165,4 +174,5 @@ fn main() {
     t43565a0::run();
     t44df440::run();
     t45339a0::run();
+    t43756c0::run();
 }
