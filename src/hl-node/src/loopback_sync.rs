@@ -1,9 +1,13 @@
 //! Block synchronization between offline nodes in separate processes.
 //!
 //! Only loopback addresses are accepted. The ports, framing and messages are
-//! those of #115 (`GossipRpc` on 4002, `AbciStream` on 3999), but the blocks
-//! and the greeting contents are this engine's own. It does not speak to a
-//! #115 node.
+//! those of #115 (`Gossip` on 4001, `GossipRpc` on 4002, `AbciStream` on 3999).
+//! The contents of the 3999 greeting are this engine's own.
+//!
+//! A state with stakes ([`nv_state`]) exchanges #115 `Client` records, checks
+//! their certificates against those stakes, and serves live streams on 4001. A
+//! state without them can check no certificate. It exchanges this engine's own
+//! blocks, which no #115 node understands, and does not open 4001.
 //!
 //! A peer first states its height and state root. Its blocks are kept only if
 //! replaying them gives that root. The replay runs beside the engine in use,
@@ -12,20 +16,31 @@
 use std::collections::BTreeMap;
 use std::fmt;
 use std::io::ErrorKind;
+use std::future::poll_fn;
 use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4, TcpListener, TcpStream};
+use std::pin::pin;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
+use std::task::{Context, Poll, Waker};
 use std::thread::{self, JoinHandle};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use bincode_fork::{ByteVec, encode_to_vec, standard};
 use net_utils::{
     AbciStreamGreeting, ClientBlocksError, FramedTcpStream, GossipRpcRequest, GossipRpcResponse,
-    GossipStatus, GreetingHash, Hardfork, IpSemaphore,
+    GossipStatus, GreetingHash, Hardfork, IpSemaphore, IpSemaphorePermit,
 };
-use node_runtime::gossip_rpc::{GossipLimits, REQUEST_LIMIT};
+use node_runtime::connections::{
+    ConnectionRegistry, GossipListener, GossipNext, GossipPeerPolicy, GossipSnapshot,
+    ReplayConnections, ReplaySchedule,
+};
+use node_runtime::gossip_rpc::wire::ReplayPayload;
+use node_runtime::gossip_rpc::{GossipLimits, GossipRpc, REQUEST_LIMIT, verify_peer};
 use node_runtime::node_port::NodePort;
-use node_runtime::peer_sync::{BlockSink, ConsensusHook, NvExecution, NvProposers};
+use node_runtime::peer_sync::{
+    BlockSink, ConsensusHook, NvExecution, NvExecutionPublisher, NvProposers,
+};
+use node115_base::time::utc_now;
 use node115_client_block_success::Client;
 
 use crate::client_block_sync::{
@@ -34,6 +49,7 @@ use crate::client_block_sync::{
     verify_client_batch_with_link,
 };
 use crate::engine::{MAX_CHECKPOINT_BYTES, NodeEngine, StrictConsensusHook, format_hex_32};
+use crate::nv_state;
 use crate::peer_loopback::block_ranges;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(2);
@@ -42,6 +58,8 @@ const READ_TIMEOUT: Duration = Duration::from_secs(5);
 const MAX_CONNECTIONS: usize = 16;
 /// Requests and greetings are fixed records far below this size.
 const SMALL_MESSAGE: u64 = 4096;
+/// How often a live stream looks for newly verified blocks.
+const STREAM_POLL: Duration = Duration::from_millis(100);
 /// Maximum consecutive empty `ClientBlocks` chunks tolerated across a timeout skip
 /// before refusing a hostile peer advertising an inflated `target_round`.
 const MAX_CONSECUTIVE_EMPTY_CHUNKS: usize = 1;
@@ -147,17 +165,147 @@ fn answer_greeting(mut stream: FramedTcpStream, engine: &SharedEngine) -> Result
     stream.send_bincode(reply).map_err(|e| e.to_string())
 }
 
+/// Poll a future whose steps block or are timers. Its peers are on loopback.
+fn block_on<T>(future: impl Future<Output = T>) -> T {
+    let mut future = pin!(future);
+    let mut context = Context::from_waker(Waker::noop());
+    loop {
+        match future.as_mut().poll(&mut context) {
+            Poll::Ready(value) => return value,
+            Poll::Pending => thread::sleep(Duration::from_millis(10)),
+        }
+    }
+}
+
+/// Dial the peer back on 4002 and 4001, as the #115 listener does before it
+/// admits a stream (`0x2ae0920`).
+fn dial_back(ip: Ipv4Addr) -> bool {
+    let sleep = |duration| {
+        let end = Instant::now() + duration;
+        poll_fn(move |_| if Instant::now() < end { Poll::Pending } else { Poll::Ready(()) })
+    };
+    let checked = block_on(verify_peer(
+        ip,
+        async |addr| dial_addr(addr, SMALL_MESSAGE),
+        async |stream: &mut FramedTcpStream, body, _| {
+            stream.send_bytes(body, None, None).map_err(|e| e.to_string())
+        },
+        // The dialed stream has `SMALL_MESSAGE` as its limit, below the #115 one.
+        async |stream: &mut FramedTcpStream, _, _, _| {
+            stream.recv_bytes(None, None).map_err(|e| e.to_string())
+        },
+        sleep,
+    ));
+    checked.is_ok()
+}
+
+/// Serve one connection to 4001. The greeting replies and limits are those of
+/// #115. An admitted stream gets each block that this node verifies from then
+/// on, in the bytes of the #115 relay (`0x5a63100`).
+fn serve_gossip(
+    stream: TcpStream,
+    ip: Ipv4Addr,
+    connections: &Mutex<ConnectionRegistry>,
+    engine: &SharedEngine,
+    handshake: IpSemaphorePermit,
+) -> Result<(), String> {
+    let error = |e: &dyn fmt::Display| e.to_string();
+    let started = Instant::now();
+    let watch = stream.try_clone().map_err(|e| error(&e))?;
+    let mut stream = framed(stream, REQUEST_LIMIT).map_err(|e| error(&e))?;
+    let locked = || connections.lock().unwrap_or_else(|e| e.into_inner());
+    // A local rule: the first verified block shows that there is a quorum.
+    // The stream starts here and not after the reply, or it would miss a block
+    // that arrives in between.
+    let (verified, mut sent) = {
+        let engine = engine.read().unwrap();
+        (!engine.verified_clients().is_empty(), engine.latest_round())
+    };
+    locked().set_quorum(verified);
+    let mut listener =
+        GossipListener::WithSharedRegistry { connections, policy: GossipPeerPolicy::Any };
+    let lifetime = listener.handle_timeout();
+    let session = listener
+        .serve_gossip_greeting(
+            &mut stream,
+            dial_back,
+            // No state is offered to peers. #115 answers the same without one.
+            || GossipSnapshot::from_client_block(None),
+            || unreachable!("this listener has a registry"),
+            started,
+        )
+        .map_err(|e| error(&e))?;
+    drop(handshake);
+    let Ok(session) = session else { return Ok(()) };
+    if session.next != GossipNext::Stream {
+        return Ok(());
+    }
+    // One table per stream: this stream has only itself to take turns with.
+    let mut relay = ReplayConnections::default();
+    relay.register(0, ip, session.request.broadcast_group, 0);
+    let mut result = Ok(());
+    while result.is_ok() && started.elapsed() < lifetime && still_open(&watch) {
+        let clients: Vec<Client> = {
+            let engine = engine.read().unwrap();
+            engine.verified_client_range(sent.saturating_add(1), u64::MAX).into_iter().cloned().collect()
+        };
+        for Client { block, attachments } in clients {
+            sent = client_block_round(&block.header.parent);
+            let payload =
+                ReplayPayload::Block { block: Box::new(block), attachments: Some(attachments) };
+            let mut failed = None;
+            let relayed = relay.relay(&payload, utc_now, ReplaySchedule::default, || 0, |_, (_, bytes)| {
+                failed = stream.send_bytes(bytes.as_bytes(), None, None).err();
+                failed.is_none()
+            });
+            result = match failed {
+                Some(e) => Err(error(&e)),
+                None => relayed.map_err(|e| format!("{e:?}")),
+            };
+            if result.is_err() {
+                break;
+            }
+        }
+        thread::sleep(STREAM_POLL);
+    }
+    locked().disconnect_stream(ip, started);
+    result
+}
+
+/// A live peer sends nothing after its greeting, so only the end is looked for.
+fn still_open(stream: &TcpStream) -> bool {
+    if stream.set_nonblocking(true).is_err() {
+        return false;
+    }
+    let read = stream.peek(&mut [0]);
+    stream.set_nonblocking(false).is_ok()
+        && match read {
+            Ok(count) => count != 0,
+            Err(error) => error.kind() == ErrorKind::WouldBlock,
+        }
+}
+
 /// Serve this node's blocks and state root on the #115 ports of `ip`.
 pub fn serve(ip: Ipv4Addr, engine: &SharedEngine) -> Result<(), String> {
     if !ip.is_loopback() {
         return Err(format!("{ip} is not an IPv4 loopback address"));
     }
-    for port in [NodePort::GossipRpc, NodePort::AbciStream] {
+    let has_stakes = nv_state::has_stakes(&engine.read().unwrap());
+    let connections = ConnectionRegistry::for_gossip(false);
+    // The peers of 4001 are the ones that 4002 lists and knows.
+    let peers = Arc::new(connections.gossip_rpc());
+    let connections = Arc::new(Mutex::new(connections));
+    let mut ports = vec![NodePort::GossipRpc, NodePort::AbciStream];
+    if has_stakes {
+        ports.push(NodePort::Gossip);
+    }
+    for port in ports {
         let addr = SocketAddrV4::new(ip, port.port());
         let listener =
             TcpListener::bind(addr).map_err(|e| format!("cannot listen on {addr}: {e}"))?;
         let engine = Arc::clone(engine);
         let rpc = (port == NodePort::GossipRpc).then(|| Arc::new(GossipLimits::default()));
+        let (peers, connections) = (Arc::clone(&peers), Arc::clone(&connections));
         let slots = IpSemaphore::new("loopback_sync", MAX_CONNECTIONS, MAX_CONNECTIONS);
         thread::spawn(move || {
             loop {
@@ -176,12 +324,20 @@ pub fn serve(ip: Ipv4Addr, engine: &SharedEngine) -> Result<(), String> {
                 let Some(permit) = permit else { continue };
                 let engine = Arc::clone(&engine);
                 let rpc = rpc.clone();
+                let (peers, connections) = (Arc::clone(&peers), Arc::clone(&connections));
                 let _ = thread::Builder::new().spawn(move || {
+                    if port == NodePort::Gossip {
+                        return serve_gossip(stream, peer, &connections, &engine, permit);
+                    }
                     let _permit = permit;
                     if let Some(limits) = rpc {
-                        framed(stream, REQUEST_LIMIT)
-                            .map_err(|e| e.to_string())
-                            .and_then(|s| answer_rpc(s, &engine, &limits, peer))
+                        framed(stream, REQUEST_LIMIT).map_err(|e| e.to_string()).and_then(|s| {
+                            if has_stakes {
+                                answer_client_blocks_rpc(s, &engine, &limits, &peers, peer)
+                            } else {
+                                answer_rpc(s, &engine, &limits, peer)
+                            }
+                        })
                     } else {
                         framed(stream, SMALL_MESSAGE)
                             .map_err(|e| e.to_string())
@@ -275,19 +431,32 @@ pub struct Follower {
     reported: BTreeMap<Ipv4Addr, String>,
     /// Last claim refused for each peer. Its blocks are not fetched again.
     refused: BTreeMap<Ipv4Addr, (Claim, String)>,
+    /// Follows `Client` records instead, when the state has stakes.
+    quorum: Option<QcFollower>,
 }
 
 impl Follower {
     /// `engine` must be at its last checkpoint, and only this may change it.
     pub fn new(engine: SharedEngine, peers: Vec<Ipv4Addr>) -> Self {
-        Self { engine, peers, reported: BTreeMap::new(), refused: BTreeMap::new() }
+        let peer_ports = peers.iter().copied().map(ClientBlocksPeer::standard).collect();
+        let quorum = QcFollower::from_state(&engine, peer_ports);
+        Self { engine, peers, reported: BTreeMap::new(), refused: BTreeMap::new(), quorum }
     }
 
     /// Ask every peer once. Failures are reported and retried on the next call.
     /// An error means that the live store could not follow a stored checkpoint.
     pub fn poll(&mut self) -> Result<(), String> {
         for ip in self.peers.clone() {
-            let state = self.sync_from(ip)?;
+            let state = match &mut self.quorum {
+                None => self.sync_from(ip)?,
+                Some(quorum) => {
+                    let state = quorum.sync_from(ClientBlocksPeer::standard(ip))?;
+                    if let Some((height, root)) = quorum.synced.take() {
+                        println!("synced to height={height} abci_root={} from {ip}", format_hex_32(&root));
+                    }
+                    state
+                }
+            };
             if self.reported.get(&ip) != Some(&state) {
                 println!("loopback peer {ip}: {state}");
                 self.reported.insert(ip, state);
@@ -436,7 +605,10 @@ impl ClientBlocksServer {
                                 if let Some(limits) = rpc {
                                     framed(stream, REQUEST_LIMIT)
                                         .map_err(|e| e.to_string())
-                                        .and_then(|s| answer_client_blocks_rpc(s, &engine, &limits, peer))
+                                        .and_then(|s| {
+                                            let peers = GossipRpc::default();
+                                            answer_client_blocks_rpc(s, &engine, &limits, &peers, peer)
+                                        })
                                 } else {
                                     framed(stream, SMALL_MESSAGE)
                                         .map_err(|e| e.to_string())
@@ -489,6 +661,7 @@ fn answer_client_blocks_rpc(
     mut stream: FramedTcpStream,
     engine: &SharedEngine,
     limits: &GossipLimits,
+    peers: &GossipRpc,
     ip: Ipv4Addr,
 ) -> Result<(), String> {
     let request: GossipRpcRequest = stream
@@ -497,10 +670,7 @@ fn answer_client_blocks_rpc(
     let body = {
         let engine = engine.read().unwrap();
         match request {
-            GossipRpcRequest::Peers => {
-                encode_to_vec(GossipRpcResponse::Peers(Vec::new()), standard())
-                    .map_err(|e| e.to_string())?
-            }
+            GossipRpcRequest::Peers => peers.respond(ip, &request).map_err(|e| e.to_string())?,
             GossipRpcRequest::Status => encode_to_vec(
                 GossipRpcResponse::GossipStatus(Some(GossipStatus {
                     hardfork_height: 0,
@@ -518,7 +688,8 @@ fn answer_client_blocks_rpc(
                 start_height,
                 end_height,
             } => {
-                match limits.range(ip, false, start_height, end_height, || {
+                let known = peers.child_peers().get(ip).is_some();
+                match limits.range(ip, known, start_height, end_height, || {
                     engine.verified_client_bounds()
                 }) {
                     Ok(range) => {
@@ -740,6 +911,10 @@ pub struct QcFollower {
     peers: Vec<ClientBlocksPeer>,
     reported: BTreeMap<ClientBlocksPeer, String>,
     refused: BTreeMap<ClientBlocksPeer, (QcClaim, String)>,
+    /// Publishes each new state to `consensus`, when that was read from it.
+    publisher: Option<NvExecutionPublisher>,
+    /// Height and state root last switched to, until they are reported.
+    synced: Option<Claim>,
 }
 
 impl QcFollower {
@@ -754,7 +929,18 @@ impl QcFollower {
             peers,
             reported: BTreeMap::new(),
             refused: BTreeMap::new(),
+            publisher: None,
+            synced: None,
         }
+    }
+
+    /// Check certificates against the stakes in the state of `engine`, and keep
+    /// up with them. `None` when the state has none.
+    pub fn from_state(engine: &SharedEngine, peers: Vec<ClientBlocksPeer>) -> Option<Self> {
+        let (execution, publisher) = nv_state::from_checkpoint(&engine.read().unwrap())?;
+        let mut follower = Self::new(Arc::clone(engine), Arc::new(Mutex::new(execution)), peers);
+        follower.publisher = Some(publisher);
+        Some(follower)
     }
 
     /// Last observed status string per peer.
@@ -885,11 +1071,14 @@ impl QcFollower {
 
         match replayed {
             Ok(next) => {
-                self.engine
-                    .write()
-                    .unwrap()
-                    .adopt(next)
-                    .map_err(|e| format!("cannot update the live store: {e}"))?;
+                let mut engine = self.engine.write().unwrap();
+                engine.adopt(next).map_err(|e| format!("cannot update the live store: {e}"))?;
+                if let Some(publisher) = &mut self.publisher {
+                    let mut execution =
+                        self.consensus.lock().unwrap_or_else(|poison| poison.into_inner());
+                    nv_state::publish(&engine, publisher, &mut execution);
+                }
+                self.synced = Some((target_height, target_root));
                 Ok("in sync".into())
             }
             Err(Refusal::Blocks(error)) => {
