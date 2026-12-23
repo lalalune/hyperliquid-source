@@ -175,7 +175,7 @@ def type_name(sym):
     m = re.search(r'19ob_expected_vtables(?:NtB[0-9a-zA-Z]*_)?(\d+)', sym)
     name = sym[m.end():m.end() + int(m[1])]
     head = sym[:m.start()]
-    for marker, generic in (('3Vec', 'Vec'), ('6option6Option', 'Option'), ('6Option', 'Option')):
+    for marker, generic in (('8VecDeque', 'VecDeque'), ('3Vec', 'Vec'), ('6option6Option', 'Option'), ('6Option', 'Option')):
         if marker in head:
             name = '%s<%s>' % (generic, name)
             break
