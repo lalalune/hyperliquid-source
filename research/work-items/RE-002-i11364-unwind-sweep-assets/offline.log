@@ -141,3 +141,73 @@ control: prior already equal: rejected
 control: one equal window dropped: rejected
 control: duplicate window row: rejected
 control: differing window claimed equal: rejected
+
+$ (registry at 89aece05f3) UNWIND_SWEEP_WORK=$TMPDIR/uws python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --rustc-thinlto-open
+thinlto-open: 152 standalone .rs files
+  research/work-items/RE-001-node115-market-quantity-debug/qty.rs [thinlto cgu16]: bound 13, new 22, new equal 22
+  research/work-items/RE-004-i3908-assets-token-info-serializers-wave1/token_info_serializers.rs [thinlto cgu16]: bound 8, new 6, new equal 6
+  research/work-items/RE-001-node115-trailing-retracement-debug/i17price.rs [thinlto cgu16]: bound 17, new 12, new equal 12
+  research/work-items/RE-004-i3908-perp-quantity-fmt/probe.rs [thinlto cgu16]: bound 8, new 3, new equal 3
+  research/work-items/RE-002-node115-core-debug-partials/probe/main.rs [thinlto cgu16]: bound 9, new 1, new equal 1
+  research/work-items/RE-004-node115-spot-iterator-compiled/probe.rs [thinlto cgu16]: bound 6, new 1, new equal 1
+$ UNWIND_SWEEP_WORK=$TMPDIR/uws python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --report
+REPORT: {
+ "open.call-site-ranges": {
+  "windows": 2,
+  "fde_bytes": 152,
+  "lsda_bytes": 76,
+  "under_8_literal_bytes": 0
+ },
+ "open.cfa-and-table": {
+  "windows": 1,
+  "fde_bytes": 76,
+  "lsda_bytes": 38,
+  "under_8_literal_bytes": 0
+ },
+ "open.equal": {
+  "windows": 164,
+  "fde_bytes": 11112,
+  "lsda_bytes": 3045,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 17,
+  "fde_bytes": 1288,
+  "lsda_bytes": 365,
+  "under_8_literal_bytes": 0
+ }
+}
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py
+184 windows rechecked against #115 (0 no longer registered assets)
+{
+ "open.call-site-ranges": {
+  "windows": 2,
+  "fde_bytes": 152,
+  "lsda_bytes": 76,
+  "under_8_literal_bytes": 0
+ },
+ "open.cfa-and-table": {
+  "windows": 1,
+  "fde_bytes": 76,
+  "lsda_bytes": 38,
+  "under_8_literal_bytes": 0
+ },
+ "open.equal": {
+  "windows": 164,
+  "fde_bytes": 11112,
+  "lsda_bytes": 3045,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 17,
+  "fde_bytes": 1288,
+  "lsda_bytes": 365,
+  "under_8_literal_bytes": 0
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior already equal: rejected
+control: one equal window dropped: rejected
+control: duplicate window row: rejected
+control: differing window claimed equal: rejected

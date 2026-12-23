@@ -20,6 +20,9 @@ NODE = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 REL = HERE.relative_to(ROOT).as_posix()
 PREFIX = "node115-deps-wave-codec-"
 MIN_LITERAL = 36
+# #11364: these three Result drops tail-call 0x3f3b450, the drop of the Peer tuple in decode.rs. Among the
+# instances with their body, the Peer instance also has their unwind record, so it names them.
+PEER = ({0x3f1b650, 0x3f219a0, 0x3f25bd0}, "$LP$alloc..string..String$C$alloc..string..String$C$core..option..Option")
 helper = runpy.run_path(str(HERE.parent / "RE-002-i3929-serde-content-visitor-census/census.py"))
 OWNERS = {"serde": "1.0.229", "serde_core": "1.0.229", "serde_json": "1.0.154", "rmp_serde": "1.3.0"}
 
@@ -105,7 +108,8 @@ def select(build, registry):
                 stats["second relocation shape"] += 1
                 if old[3]["raw_equal_bytes"] >= res["raw_equal_bytes"]:
                     continue
-            hits[a] = body, rels, owned[0], res
+            pick = [n for n in owned if a in PEER[0] and PEER[1] in n[0]]
+            hits[a] = body, rels, (pick or owned)[0], res
     blob, offsets, records = bytearray(), {}, []
     for a, (body, rels, (symbol, units), res) in sorted(hits.items()):
         offset = offsets.setdefault(body, len(blob))

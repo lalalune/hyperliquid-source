@@ -94,11 +94,14 @@ def main():
     c = next(r for r in rows if r['set'] == 'C')
     shifted = [dict(r, start_va=hex(int(r['start_va'], 16) + 4)) if r is c else r for r in rows]
     controls['shift_C_start_rejected'] = bool(check(shifted, F, callers))
-    t = next(r for r in rows if r['set'] == 'T')
-    other = next(r['start_va'] for r in rows if r['set'] == 'A' and len(TOK(int(r['start_va'], 16))) >= TWIN_MIN
-                 and not TOK(int(r['start_va'], 16)) <= TOK(int(t['start_va'], 16)))
-    retwinned = [dict(r, note=other) if r is t else r for r in rows]
-    controls['wrong_T_twin_rejected'] = any(k[0].startswith('T') for k in check(retwinned, F, callers))
+    t = next((r for r in rows if r['set'] == 'T'), None)
+    if t is None:  # every derive twin is now registered (set A); the control has nothing to perturb
+        controls['wrong_T_twin_rejected'] = 'not applicable: no T rows'
+    else:
+        other = next(r['start_va'] for r in rows if r['set'] == 'A' and len(TOK(int(r['start_va'], 16))) >= TWIN_MIN
+                     and not TOK(int(r['start_va'], 16)) <= TOK(int(t['start_va'], 16)))
+        retwinned = [dict(r, note=other) if r is t else r for r in rows]
+        controls['wrong_T_twin_rejected'] = any(k[0].startswith('T') for k in check(retwinned, F, callers))
     p = next(r for r in rows if r['set'] == 'P')
     check(rows, F, callers)
     gone = CALLEES[int(p['start_va'], 16)]

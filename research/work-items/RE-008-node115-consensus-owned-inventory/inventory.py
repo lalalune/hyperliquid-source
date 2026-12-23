@@ -24,8 +24,9 @@ SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 OWN = "node/src/consensus/"
 SHARED = ("base/src/", "net_utils/src/", "global_constants/src/", "bincode_fork/src/", "db/src/")
 FIRST = re.compile(r"(?:^|/)((?:l1|node|base|net_utils|info_server|evm_rpc|db|bincode_fork|global_constants)/src/.+\.rs)$")
-BACKED = ("registered", "source-path", "type-strings", "emulated-entry", "pool-literal")  # inventory.tsv; tools/catalogue.py counts it as module scope
+BACKED = ("registered", "source-path", "type-strings", "emulated-entry", "pool-literal", "std-inlined")  # inventory.tsv; tools/catalogue.py counts it as module scope
 UNDECIDED = ("caller-only", "lead", "library-instance", "lead-library")
+STD_CALLEES = 3  # distinct registered first-party consensus callees a std-inlined row must call
 COVER = 0.9  # share of a consensus type's variant names, or of its field names, a function must reference
 COLUMNS = ["start", "end", "size", "class", "sources", "consensus_callers", "other_callers"]
 
@@ -47,6 +48,18 @@ def paths(g, start, cache={}):
                 library = True
         cache[start] = (frozenset(first), library)
     return cache[start]
+
+
+def sysroot_only(g, start):
+    """True when every non-first-party panic Location of the function is a Rust sysroot path (/rustc/<commit>/library/)."""
+    texts = []
+    for t in g.refs(start)[1]:
+        blob = g.read(t, 24) if t in g.rel and t + 8 not in g.rel else b""
+        n = int.from_bytes(blob[8:16], "little")
+        text = g.read(g.rel[t], n).decode("latin1") if len(blob) == 24 and 4 < n < 200 else ""
+        if text.endswith(".rs") and not (FIRST.search(text) and "z_vendor" not in text and "z_forks" not in text):
+            texts.append(text)
+    return bool(texts) and all(t.startswith("/rustc/") and "/library/" in t for t in texts)
 
 
 def locations(g, start):
@@ -216,6 +229,9 @@ def classify(g, registered, frontier, leads, types=None, generics=None, proved=N
             break
         rows.update(new)
         grown |= set(new)
+    for s in [s for s, c in rows.items() if c == "library-instance"]:
+        if len(g.calls.get(s, set()) & registered) >= STD_CALLEES and sysroot_only(g, s):
+            rows[s] = "std-inlined"
     for s in leads - set(rows) - frontier:
         first, library = paths(g, s)
         other = [p for p in first if not p.startswith((OWN,) + SHARED)]
@@ -299,6 +315,11 @@ def controls(g, registered, frontier, leads, rows):
     linked_in = copy(g)
     linked_in.callers_of = {**g.callers_of, far: g.callers_of.get(far, set()) | {min(registered)}}
     yield "consensus ancestor of a far lead", classify(linked_in, registered, frontier, leads).get(far) != rows[far]
+    std = next(s for s in sorted(rows) if rows[s] == "std-inlined")
+    fewer = copy(g)
+    keep = sorted(g.calls[std] & registered)[:STD_CALLEES - 1]
+    fewer.calls = {**g.calls, std: (g.calls[std] - registered) | set(keep)}
+    yield "std-inlined row with fewer consensus callees", classify(fewer, registered, frontier, leads).get(std) != "std-inlined"
     yield "owner table withheld", classify(g, registered, frontier, leads, proved={}) != rows
     yield "emulation list withheld", classify(g, registered, frontier, leads, entries={}) != rows
     yield "linked table withheld", classify(g, registered, frontier, leads, links={}) != rows
@@ -330,6 +351,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--std-rows", action="store_true", help="print the std-inlined evidence of every library-instance and std-inlined row")
     args = ap.parse_args()
     raw = (ROOT / "artifacts/node/115/hl-node").read_bytes()
     if hashlib.sha256(raw).hexdigest() != SHA:
@@ -368,6 +390,11 @@ def main():
     open_rows = {s for s in rows if s not in registered}
     print("registered since the snapshot: consensus", len(open_rows & own), "elsewhere", len(open_rows & other))
     print("consensus windows no longer registered to consensus:", len(registered - own))
+    if args.std_rows:
+        for s in sorted(x for x, c in rows.items() if c in ("library-instance", "std-inlined")):
+            cc = sorted(g.calls.get(s, set()) & registered)
+            print(hex(s), hex(g.fde[s]), rows[s], "consensus_callees", len(cc), "sysroot_only", sysroot_only(g, s),
+                  "callers", ",".join(sorted(hex(c) for c in g.callers_of.get(s, ()))), "callees", ",".join(hex(c) for c in cc))
     if args.self_test:
         types = type_names()
         for (s, name), hit in sorted(coverage(g, types).items()):

@@ -1,6 +1,6 @@
 # RE-002-node115-small-deps-inventory
 
-Function inventory (denominator input) for three small dependencies of node 115, issue 11390.
+Function inventory (denominator input) for the small dependencies and the native-library block of node 115, issue 11390.
 Observation only: no window is added or changed by this packet; it counts what the registry already holds.
 
 Command: `python3 research/work-items/RE-002-node115-small-deps-inventory/inventory.py verify` (output in offline.log).
@@ -35,4 +35,23 @@ Command: `python3 research/work-items/RE-002-node115-small-deps-inventory/invent
   (`rocksdb::ZSTDStreaming*`, near `0x5f014f0` and `0x61c1a20`) are rocksdb code and are not counted here; the Rust `zstd`/`zstd-safe`
   crates are vendored-crates. Data objects (zstd tables in .rodata) are not inventoried here (open).
 
-Not covered here: rust-std (routed in RE-001-node115-rust-std-lead-routing), other native libraries.
+## Native-library block (all C/C++/asm libraries linked before compiler-builtins)
+- Block `0x5d0ed60..0x63efd60` of .text: 12,328 unwind-table starts and 12,341 windows (7,134,497 B), all tagged `native-libraries`
+  (component `foundation`, already registered). Every unwind-table start is the start of a window; the other 13 windows are FDE-less
+  assembly bodies (the two zstd HUF bodies and 11 blake3 SIMD bodies from `0x633a680`). No two windows overlap.
+- By the crate named in each window label: librocksdb-sys 10,221 windows 5,053,719 B; zstd-sys 487 / 877,557; tikv-jemalloc-sys 1,165 / 675,903;
+  blst 268 / 118,859; secp256k1-sys 103 / 118,532; lz4-sys 26 / 113,330; bzip2-sys 21 / 67,663; blake3 11 / 60,507; libz-sys 35 / 47,230;
+  sha3-asm 4 / 1,197 (labels `BLST`, `libbzip2`, `Zstandard` are counted under blst, bzip2-sys, zstd-sys).
+- The 10,444 gaps between windows: 10,443 (78,118 B) are alignment padding. The only other gap, `0x633a4d2..0x633a680` (430 B), holds the
+  sha3-asm data that follows `KECCAK_ASM_SHA3_squeeze` in .text (eight zero quadwords, the 24 `iotas` round constants at `0x633a540`, the
+  CRYPTOGAMS identification string). Its bytes equal `RE-002-node115-keccak-native-link/linked-text.bin` at `0x633a4d2..0x633a64d`, padding after.
+- native-libraries windows outside the block: the CRT objects (`0x1419300` x5, `0x63f09d0`, `0x63f09f0`) and bzip2-sys `bz_internal_error` at `0x161dcf0`.
+- Retag in the same commit: the six secp256k1-sys Rust-side windows at `0x5c4e3a0..0x5c4e5d8` (RE-002-node115-secp-rust-callbacks) carried
+  `native-libraries`. The four `rustsecp256k1_v0_1{0_0,1}_default_{error,illegal}_callback_fn` bodies are Rust code of the published
+  secp256k1-sys crate and now carry `vendored-crates`; the two 19-byte `<&T as core::fmt::Display>::fmt` instances now carry `rust-core`,
+  as the other seven 19-byte instances of that function do. Components (evm) and comparisons are unchanged.
+- Inference: every out-of-line function the native libraries contribute that has an unwind record, plus the 13 known FDE-less bodies,
+  has a window, and nothing else in the block is unaccounted. This counts windows; it does not re-check their comparisons. An FDE-less
+  native function inside a window would not be seen here (none known). Native .rodata/.data objects are not inventoried (open).
+
+Not covered here: rust-std (routed in RE-001-node115-rust-std-lead-routing).

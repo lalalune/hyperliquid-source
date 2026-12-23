@@ -1,12 +1,12 @@
-# RE-006 #3915: 102 serde invalid-length &str constants of orderbook readers as data windows
+# RE-006 #3915: 103 serde invalid-length &str constants of orderbook readers as data windows
 
 - Component: `orderbook`. Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`, read as data, never executed. Addresses are ELF
   virtual addresses.
-- Claim: 102 16-byte `&str` objects in `.data.rel.ro` hold a serde length message (`struct OrderCore with 9
+- Claim: 103 16-byte `&str` objects in `.data.rel.ro` hold a serde length message (`struct OrderCore with 9
   elements` and 24 more texts) and are referenced only by functions that are registered `orderbook` code windows. A
-  rustc 1.95.0 probe emits one 16-byte constant for each of the 25 distinct texts, and all 102 #115 objects are
-  raw-equal to the probe constant with the same text. They are registered as 102 data windows (1,632 B, 102 relocation
+  rustc 1.95.0 probe emits one 16-byte constant for each of the 25 distinct texts, and all 103 #115 objects are
+  raw-equal to the probe constant with the same text. They are registered as 103 data windows (1,648 B, 103 relocation
   words) in [fp-orderbook-expected-strs.json](../../data-windows/fp-orderbook-expected-strs.json).
 - No code window and no gate changes.
 
@@ -14,7 +14,7 @@
 
 The `visit_seq` of a derived `Deserialize` calls `Error::invalid_length(i, &"struct T with N elements")`. The
 second argument is a `&dyn Expected` whose data pointer addresses a promoted `&str`: a 16-byte object with a
-pointer to the text and its length. Observation: each of the 102 is one `R_X86_64_RELATIVE` word (zero in the file)
+pointer to the text and its length. Observation: each of the 103 is one `R_X86_64_RELATIVE` word (zero in the file)
 whose `.rela.dyn` addend is the text in `.rodata`, then the length; no other dynamic relocation falls inside it.
 The probe ([probe-src/src/lib.rs](probe-src/src/lib.rs)) returns `&"text"` from one function per text; rustc emits
 each constant as its own 16-byte `.data.rel.ro` input section with one `R_X86_64_64` to the text.
@@ -25,8 +25,8 @@ each constant as its own 16-byte `.data.rel.ro` input section with one `R_X86_64
   `.data.rel.ro` that some function refers to (the reference graph of RE-001-node115-fde-component-ownership), keeps
   the ones whose text matches `struct|tuple struct|struct variant|tuple variant <T> with <N> element(s)`, and keeps
   only those whose referencing functions are all registered code windows of `orderbook` (`functions` and
-  `function_windows` in [target.json](target.json); 15 objects have one such function, 47 two, 40 four). None of
-  the referencing windows carries a `dependency` tag. Binary-wide the scan finds 2,098 such objects; those with any
+  `function_windows` in [target.json](target.json); 15 objects have one such function, 48 two, 40 four). Apart from
+  the two moved objects below, none of the referencing windows carries a `dependency` tag. Binary-wide the scan finds 2,098 such objects; those with any
   referencing function that is unregistered or registered to another component are left out.
 - The type names (`PerpData`, `OrderBuilderInfo`, `TwapTracker`, ...) come from the texts. The windows follow the
   owner of the referencing code windows; if those windows move to another component, these should move with them.
@@ -34,6 +34,15 @@ each constant as its own 16-byte `.data.rel.ro` input section with one `R_X86_64
   `PerpData` objects are referenced only by `orderbook` windows; they follow the code windows here.
 - History: the first version (2026-12-19) registered 60 objects; the 2026-12-22 rescan against the registry of that
   day adds 42 whose referencing windows were registered or moved to `orderbook` since.
+- Rescan of 2026-12-23 (orderbook-lead run 17): 10 more objects qualify; 9 of them are already registered by the
+  pointer packet (`node115-ob-ptr-*` in `research/data-windows/ob-pointers.json`) and are listed in
+  [withdrawn.json](withdrawn.json), not registered again; 0x647d120 (`struct OrderCore with 9 elements`) is new.
+  Two earlier objects, 0x6421da8 (`struct Half with 1 element`) and 0x6422148 (`struct TwapTracker with 3 elements`),
+  are now referenced only by code windows registered `foundation` / `vendored-crates` (the serde_json
+  `deserialize_struct` readers 0x1e53e00, 0x1f47e20, 0x1f14f70, 0x1f7ae10 of RE-001 part 5); the scan keeps an earlier
+  object whose referencing windows all share one other owner and registers it under that owner, so these two
+  windows follow the code windows. Whether those readers are library or orderbook code is the code windows' question
+  (their orderbook siblings, such as the Book readers 0x1827e00, are registered `orderbook`).
 - Limit: the texts and their addresses were read from #115 and the relocation addends are #115 `.rela.dyn` values.
   Equality confirms the object layout (pointer word, length) and the text; the texts themselves sit in merged
   `.rodata` and are not registered here.

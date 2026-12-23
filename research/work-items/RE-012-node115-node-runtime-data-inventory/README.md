@@ -25,12 +25,12 @@ places it is possible, not that one was done.
 
 | Scope | Objects | Bytes | Equal to a build | Open | Open, every user compared | Open, some user uncompared |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| exclusive | 1,800 | 83,669 | 38,105 | 45,564 | 16,030 | 29,534 |
-| shared | 528 | 11,829 | 4,981 | 6,848 | 1,009 | 5,839 |
+| exclusive | 1,834 | 84,118 | 38,105 | 46,013 | 16,479 | 29,534 |
+| shared | 535 | 11,733 | 5,095 | 6,638 | 1,157 | 5,481 |
 
-Open exclusive bytes by kind (largest first): text, referenced 12,928; panic location 10,800; jump table 10,172; binary data, referenced 5,825; Rust vtable 3,568; constant loaded by code 1,008. Against the 857 inventory open jump tables were 6,368 B: the 12 functions added to the inventory carry their own tables.
+Open exclusive bytes by kind (largest first): text, referenced 13,025; panic location 10,800; jump table 10,268; binary data, referenced 5,825; Rust vtable 3,568; string slices 1,232; constant loaded by code 1,040. Against the 857 inventory open jump tables were 6,368 B: the 12 functions added to the inventory carry their own tables.
 
-Open exclusive text objects: 359 (6,259 B) occur verbatim in `src/`; 207 (6,736 B) do not.
+Open exclusive text objects: 382 (6,336 B) occur verbatim in `src/`; 209 (6,756 B) do not. This refresh follows the 891-function inventory (34 more exclusive objects, 449 B, than the 873 refresh).
 
 ## Observations, inferences, unknowns
 
