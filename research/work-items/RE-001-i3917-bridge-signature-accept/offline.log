@@ -52,3 +52,8 @@ is_some_module codegen-units=16: target insns 114 probe 22 equal 11
 is_some_module codegen-units=64: target insns 114 probe 106 equal 77
 match_module codegen-units=16: target insns 114 probe 22 equal 11
 match_module codegen-units=64: target insns 114 probe 115 equal 111
+
+$ python3 research/work-items/RE-001-i3917-bridge-signature-accept/verify.py   (bridge-lead 2026-12-23: component bridge -> l1-shared, label prefix; bodies unchanged)
+0x3f0e460 520 bytes, 488 equal outside 8 operands, raw differences at [47, 48, 49, 50, 224, 225, 226, 227, 279, 280, 281, 282, 397, 398, 399, 400, 455, 456, 457, 458, 502, 503, 510, 511, 512, 513, 516, 517, 518, 519]: l1-shared RawSignatureTracker vote accept (owner from callee and caller, see README Owner): signature vote accept wrapper: match add(t, signers, weights, set) { Some(_votes) => true, None => false } around the two-kind signature tracker add 0x368eeb0, dropping both vote maps inline; called by 0x3691520
+{'byte_flips_rejected': 520, 'omitted_operands_rejected': 8}
+exit 0
