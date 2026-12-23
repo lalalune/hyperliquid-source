@@ -10,8 +10,10 @@ Independent zero-peeking relocation placement (Wave 3) for **109 registered
 - **Upgraded windows:** `109` registered `storage` windows (`26,238 B`) across
   `RE-001-node115-upper-twins` (`58`), `RE-001-node115-foundation-fde-twins`
   (`41`), and `RE-001-node115-upper-twins-2` (`10`).
-- **Relocations placed zero-peeking:** **`382 / 496`** (`+1,528` newly raw-equal
-  relocation bytes, **`0` mismatches**, `100.00%` precision).
+- **Relocations placed zero-peeking:** **`384 / 496`** (`+1,536` newly raw-equal
+  relocation bytes, **`0` mismatches**, `100.00%` precision). Refreshed 2026-12-22: the
+  `.got` RELATIVE targets come from the live registry, and a newly registered `foundation`
+  window let 2 more fields of `0x51c3190` be placed (was 382 / 1,528 B); no other record changed.
 - **Newly 100.00% raw-equal `storage` windows:** **`58 / 109` (`+17,078 B`)**.
 - **Strict zero-peeking & disjointness:** Every target window is predicted solely
   from its strictly disjoint held-out root witness (`33` unique root witnesses,
