@@ -363,5 +363,53 @@ class ExactKeySetsTest(unittest.TestCase):
         self.assertEqual(out, {"freed_bytes": None, "tail": True})
 
 
+
+class StaticExactMapRefusalTest(unittest.TestCase):
+    def test_refusal_never_renders_refused_value(self):
+        # The exact-map refusal must not render the refused object/
+        # tracker (or its keys) with %r: a raising __repr__ would
+        # replace the ValueError and run repr side effects on refusal.
+        class Evil:
+            calls = 0
+
+            def __repr__(self):
+                type(self).calls += 1
+                raise RuntimeError("repr boom")
+
+        class EvilStr(str):
+            calls = 0
+
+            def __repr__(self):
+                type(self).calls += 1
+                raise RuntimeError("repr boom")
+
+        def refuses(fn):
+            Evil.calls = 0
+            EvilStr.calls = 0
+            with self.assertRaises(ValueError):
+                fn()
+            self.assertEqual(Evil.calls, 0)
+            self.assertEqual(EvilStr.calls, 0)
+
+        # Object arm: non-dict object, and non-plain-str key.
+        refuses(lambda: clear_container(Evil(), new_tracker()))
+        bad = obj(pairs=[(1, 10)])
+        bad[EvilStr("extra")] = 1
+        tracker = new_tracker()
+        refuses(lambda: clear_container(bad, tracker))
+        self.assertEqual(tracker["disposed"], [])
+
+        # Tracker arm: refused before disposal/mutation.
+        good = obj(pairs=[(1, 10)])
+        refuses(lambda: clear_container(good, Evil()))
+        self.assertTrue(good["flag"])
+        self.assertEqual(good["pairs"], [(1, 10)])
+
+        # Well-formed input is unchanged.
+        tracker = new_tracker()
+        out = clear_container(obj(pairs=[(1, 10)]), tracker)
+        self.assertEqual(tracker["disposed"], [(1, 10)])
+        self.assertEqual(out, {"freed_bytes": 64, "tail": True})
+
 if __name__ == "__main__":
     unittest.main()
