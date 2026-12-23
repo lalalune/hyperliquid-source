@@ -21,22 +21,32 @@ PC32, PLT, GOT = 2, 4, 9
 
 
 def build():
-    """Compile the three probe programs; pick each collect through its probe function and the sort through the collect."""
+    """Compile the probe programs; pick each collect through its probe function and the sort through the collect."""
     every = {}
     with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as out:
         env = {**os.environ, "RUSTC_BOOTSTRAP": "1", "RUSTC_WRAPPER": str(HERE / "share-generics.sh"),
                "RUSTFLAGS": "-C link-arg=-Wl,--unresolved-symbols=ignore-all"}
         for crate, extra in (("sets", ["-Ccodegen-units=5"]), ("addrs", []), ("refs", ["-Ccodegen-units=5"]),
                              ("quads", ["-Ccodegen-units=5"]), ("nrefs", ["-Ccodegen-units=5"]),
-                             ("oids", ["-Ccodegen-units=5"]), ("addrs2", ["-Ccodegen-units=3"])):
+                             ("oids", ["-Ccodegen-units=5"]), ("addrs2", ["-Ccodegen-units=3"]),
+                             ("pairb", []), ("acopy", ["-Ccodegen-units=5"])):
             subprocess.run(["cargo", "+1.95.0", "rustc", "--quiet", "--release", "--offline", "--locked",
                             "--manifest-path", HERE / "probe/Cargo.toml", "-p", crate, "--bin", crate,
                             "--target-dir", out, "--", "-Csave-temps", *extra],
                            check=True, cwd=ROOT, stderr=subprocess.DEVNULL, env=env)
             every[crate] = {}
-            for path in sorted(Path(out, "release/deps").glob(f"{crate}-*.{crate}.*.rcgu.o")):
-                for name, body, rows in functions_in(path.read_bytes(), {}):
+            # pairb links the pairl library; ThinLTO writes the optimized pairl units under the program name.
+            paths = [*Path(out, "release/deps").glob(f"{crate}-*.{crate}.*.rcgu.o"),
+                     *Path(out, "release/deps").glob(f"{crate}-*.pairl-*.rcgu.o.rcgu.o")]
+            shared = {}
+            for path in sorted(paths):
+                for name, body, rows in functions_in(path.read_bytes(), shared):
                     every[crate].setdefault(name, (body, rows))
+            # A constant that ThinLTO kept in another unit of the program is found by its name.
+            for body, rows in every[crate].values():
+                for r in rows:
+                    if r["kind"] == PC32 and r["data"] is None and r["table"] is None and r["symbol"] in shared:
+                        r["data"] = shared[r["symbol"]]
 
     def callee(crate, name, mark):
         found = {r["symbol"] for r in every[crate][name][1] if mark in r["symbol"] and r["kind"] == PLT}
@@ -57,7 +67,10 @@ def build():
             address, address, refs, refs, quads, quads, nrefs,
             *(every["oids"][callee("oids", probe("oids", mark), "8BTreeSet")]
               for mark in ("4sets5oid_a", "4sets5big_a", "4sets9row_ids_a")),
-            every["addrs2"][callee("addrs2", probe("addrs2", "4sets5adr_a"), "8BTreeSet")]]
+            every["addrs2"][callee("addrs2", probe("addrs2", "4sets5adr_a"), "8BTreeSet")],
+            *(every["pairb"][callee("pairb", probe("pairb", mark), "8BTreeSet")]
+              for mark in ("5pairl4pr_a", "5pairl5big_a", "5pairl8addr_map")),
+            every["acopy"][callee("acopy", probe("acopy", "4sets8copy_set"), "8BTreeSet")]]
 
 
 def clean(row):
@@ -69,6 +82,11 @@ def clean(row):
         require(all(s.split(".llvm.")[0].endswith(name.removeprefix(".rodata")) for *_, s in row["table"]),
                 "jump table entries point into their own function")
         out["size"] = len(row["data"][0])
+    elif row["kind"] == PC32:
+        # A panic location: 24 bytes whose first word is the address of the source path.
+        data, path = row["data"]
+        require(len(data) == 24 and path is not None, "location operand")
+        out["location"] = dict(tail=data[8:].hex(), path=path.decode())
     return out
 
 
@@ -99,8 +117,15 @@ def check_operand(image, start, row, dest, slots, calls):
     if kind == PLT:
         require(dest in one(calls, name), "callee")
         return hex(dest)
-    require(kind == PC32 and "table" in row, "operand kind")
+    require(kind == PC32 and ("table" in row or "location" in row), "operand kind")
     base = dest - (row["addend"] + 4)
+    if "location" in row:
+        tail, path = bytes.fromhex(row["location"]["tail"]), row["location"]["path"].encode()
+        require(image.read(base + 8, 16) == tail, "location length, line and column")
+        where = image.dynamic.get(base)
+        require(isinstance(where, int) and image.read(where, len(path)) == path, "location path")
+        line, column = struct.unpack("<II", tail[8:])
+        return f"panic location at {base:#x}: {path.decode()}:{line}:{column}"
     require(len(row["table"]) * 4 == row["size"], "whole table section relocated")
     for entry in row["table"]:
         require(entry["kind"] == PC32, "table entry kind")
