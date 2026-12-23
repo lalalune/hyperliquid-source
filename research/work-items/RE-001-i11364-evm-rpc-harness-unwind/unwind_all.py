@@ -14,7 +14,15 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.dont_write_bytecode = True
 U = runpy.run_path(str(HERE.parent / "RE-001-i11364-evm-rpc-batch4-unwind/unwind.py"), run_name="unwind")
-CAPTURES = [("RE-011-i3922-evm-rpc-server-macro", "target/release/deps/evm_rpc_api-*.rcgu.o")]
+CAPTURES = [("RE-011-i3922-evm-rpc-server-macro", "target/release/deps/evm_rpc_api-*.rcgu.o"),
+            ("RE-011-i3922-evm-rpc-register-error-debug", "target/release/deps/evm_rpc_rmd-*.rcgu.o"),
+            ("RE-011-i3922-evm-rpc-log-bloom-filters", "target/release/deps/evm_rpc_api-*.rcgu.o"),
+            ("RE-011-i3922-evm-rpc-json-from-str", "target/release/deps/evm_rpc_json-*.rcgu.o"),
+            ("RE-011-i3922-evm-rpc-method-map-insert", "target/release/deps/evm_rpc_mi-*.rcgu.o"),
+            ("RE-011-i3922-evm-rpc-tokio-timeouts", "target/release/deps/evm_rpc_tk-*.rcgu.o"),
+            ("RE-011-i3922-evm-rpc-url-query-drop", "target/release/deps/evm_rpc_url-*.rcgu.o"),
+            ("RE-011-i3922-evm-rpc-tcp-connect-drop", "target/release/deps/evm_rpc_tc-*.rcgu.o"),
+            ("RE-011-i3922-evm-rpc-fxhash-str", "target/release/deps/evm_rpc_rh-*.rcgu.o")]
 
 
 def objects(build, pattern):
