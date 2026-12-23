@@ -33,6 +33,26 @@ pub struct PreparedFamilies<E, C, N> {
     pub descriptors: Vec<FamilyDescriptor<E, C, N>>,
 }
 
+// Both failed default creation and name conversion reach 0x3d602c9.
+// Keep retained copies alive throughout the forward descriptor walk.
+struct Pending<'a, E, C, N, F: FnMut(N)> {
+    prepared: &'a mut PreparedFamilies<E, C, N>,
+    release: Option<F>,
+}
+
+impl<E, C, N, F: FnMut(N)> Drop for Pending<'_, E, C, N, F> {
+    fn drop(&mut self) {
+        let Some(release) = &mut self.release else {
+            return;
+        };
+        for descriptor in core::mem::take(&mut self.prepared.descriptors) {
+            drop(descriptor.name);
+            release(descriptor.native);
+            drop(descriptor.retained);
+        }
+    }
+}
+
 impl<E, C, N> PreparedFamilies<E, C, N> {
     /// Collect owned, terminated names after default insertion. Open
     /// panics at the first interior NUL, dropping the completed prefix.
@@ -47,14 +67,33 @@ impl<E, C, N> PreparedFamilies<E, C, N> {
     /// handle is fatal before either vector is handed to native open.
     pub fn prepare(
         base: &RetainedOptions<E, C>,
-        mut descriptors: Vec<FamilyDescriptor<E, C, N>>,
+        descriptors: Vec<FamilyDescriptor<E, C, N>>,
         create_options: impl FnOnce() -> Option<N>,
+    ) -> Self {
+        Self::prepare_with_cleanup(base, descriptors, create_options, drop)
+    }
+
+    /// For opaque option words supply their non-unwinding destructor here.
+    /// On success ownership transfers to the returned descriptors.
+    pub fn prepare_with_cleanup(
+        base: &RetainedOptions<E, C>,
+        descriptors: Vec<FamilyDescriptor<E, C, N>>,
+        create_options: impl FnOnce() -> Option<N>,
+        release: impl FnMut(N),
     ) -> Self {
         let retained = base.clone().into_family_records(&descriptors).collect();
         if !descriptors.is_empty() && !descriptors.iter().any(|d| d.name == "default") {
+            let mut prepared = Self {
+                retained,
+                descriptors,
+            };
+            let mut pending = Pending {
+                prepared: &mut prepared,
+                release: Some(release),
+            };
             let name = String::from("default");
             let native = create_options().expect("Could not create RocksDB options");
-            descriptors.push(FamilyDescriptor {
+            pending.prepared.descriptors.push(FamilyDescriptor {
                 retained: RetainedOptions {
                     environment: None,
                     primary_cache: None,
@@ -63,6 +102,9 @@ impl<E, C, N> PreparedFamilies<E, C, N> {
                 native,
                 name,
             });
+            pending.release = None;
+            drop(pending);
+            return prepared;
         }
         Self {
             retained,
@@ -176,25 +218,10 @@ impl<E, C> PreparedFamilies<E, C, usize> {
     ) -> Result<OpenedDatabase<E, C, H>, OpenFailure<T>> {
         // #115 0x3d5fff7 reaches the same forward descriptor cleanup
         // when the name collector unwinds, before retained copies drop.
-        struct Pending<'a, E, C, F: FnMut(usize)> {
-            prepared: &'a mut PreparedFamilies<E, C, usize>,
-            release: &'a mut F,
-        }
-
-        impl<E, C, F: FnMut(usize)> Drop for Pending<'_, E, C, F> {
-            fn drop(&mut self) {
-                for descriptor in core::mem::take(&mut self.prepared.descriptors) {
-                    drop(descriptor.name);
-                    (self.release)(descriptor.native);
-                    drop(descriptor.retained);
-                }
-            }
-        }
-
         let outcome = {
             let pending = Pending {
                 prepared: &mut self,
-                release: &mut release_options,
+                release: Some(&mut release_options),
             };
             pending.prepared.map_families(named)
         };
