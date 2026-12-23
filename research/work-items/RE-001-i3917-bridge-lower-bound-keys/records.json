@@ -12,7 +12,7 @@
      "offset": 13,
      "kind": 2,
      "addend": -4,
-     "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11lower_bound17hf17afdc1a330da87E",
+     "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11lower_bound17h6af5e9cf006b05eeE",
      "table": [
       {
        "offset": 0,
@@ -49,7 +49,7 @@
      "offset": 21,
      "kind": 2,
      "addend": -4,
-     "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11lower_bound17h7f8fbc4e6e4a1e05E",
+     "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11lower_bound17ha108dea683d6a375E",
      "table": [
       {
        "offset": 0,
@@ -86,7 +86,7 @@
      "offset": 19,
      "kind": 2,
      "addend": -4,
-     "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11lower_bound17hfc3f919fb65fa643E",
+     "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11lower_bound17hd5bab12fe30f6419E",
      "table": [
       {
        "offset": 0,
@@ -107,6 +107,43 @@
        "offset": 12,
        "kind": 2,
        "addend": 371
+      }
+     ],
+     "size": 16
+    }
+   ]
+  },
+  {
+   "name": "retain_ip",
+   "offset": 1421,
+   "length": 350,
+   "body_sha256": "53245cc87e74c44b2917eb016e9466a242005ae10b8772f89d40d5a1bcd01650",
+   "operands": [
+    {
+     "offset": 15,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11lower_bound17he4198bde9706b868E",
+     "table": [
+      {
+       "offset": 0,
+       "kind": 2,
+       "addend": 29
+      },
+      {
+       "offset": 4,
+       "kind": 2,
+       "addend": 166
+      },
+      {
+       "offset": 8,
+       "kind": 2,
+       "addend": 312
+      },
+      {
+       "offset": 12,
+       "kind": 2,
+       "addend": 297
       }
      ],
      "size": 16
@@ -183,10 +220,33 @@
      "role": "jump table at 0x797c5c"
     }
    ]
+  },
+  {
+   "start": 80973424,
+   "end": 80973774,
+   "component": "node-runtime",
+   "dependency": "rust-alloc",
+   "name": "retain_ip",
+   "label": "btree NodeRef::lower_bound, BTreeSet of 4-byte address references (&Ipv4Addr) [stand-in types]",
+   "source_offset": 1421,
+   "source_body_sha256": "53245cc87e74c44b2917eb016e9466a242005ae10b8772f89d40d5a1bcd01650",
+   "target_body_sha256": "ebaab933fa4a8b083cfd967368f7fac83cb48ea4fd35e422f0f74bb4fcad934c",
+   "bytes": 350,
+   "equal_outside_operands": 346,
+   "relocations": [
+    {
+     "offset": 15,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x912fc4",
+     "role": "jump table at 0x912fc4"
+    }
+   ]
   }
  ],
  "controls": {
-  "byte_flips_rejected": 1421,
-  "omitted_operands_rejected": 3
+  "byte_flips_rejected": 1771,
+  "omitted_operands_rejected": 4
  }
 }
