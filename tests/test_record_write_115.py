@@ -64,7 +64,6 @@ for _kw in ({"key": memoryview(b"abcd").cast("H")},
 ck("byte view key still builds",
    m.build_internal_key(memoryview(b"ab"), 5)["total"] == 11)
 assert ok == n, f"{ok}/{n} checks pass"
-print(f"{ok} checks pass")
 
 # Tampered pinned constants: MASK32=0 encoded 300 as b"\x00";
 # TRAILER_TYPE=0 built a trailer with type byte 0; a deleted
@@ -143,3 +142,4 @@ _s = arm1_slices(None, 3, value=b"q" * 200)
 ck("arm-1 resolve follows the moved value",
    _s["hash"][1] == (b"qqq", m.SEED_VALUE))
 assert ok == n, f"{ok}/{n} checks pass"
+print(f"{ok} checks pass")

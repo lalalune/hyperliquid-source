@@ -227,3 +227,22 @@ directly; no pytest on this VM). The 64-bit hash callee
 - `record_write()` used varint prefix + user key in all of these
   places. The `-0x150` descriptions in `records.json` carry the same
   error and are superseded by this section.
+
+## RE-001 follow-up under #17906, #115 storage
+
+The original census recorded 118 checks. On 917356dfdf5a the current
+epilogue suite succeeded but the packet replay failed because it still
+expected the displaced branch tests. Preserve that original count in
+`records.json`. Replay both suites and check their final counts separately.
+
+- Restore the 137 branch checks from c32d6f8aadf5ed1614fdd808de18bca845c47df1
+  in `tests/test_record_write_branches_115.py`, with the two arm-1 cases
+  corrected to use the stored value. The direct fixture consumes `abc`.
+  The moved fixture consumes three zero bytes after the varint narrows.
+- Keep the 35 epilogue and slice checks in `tests/test_record_write_115.py`.
+  They include a nonzero moved payload. Emit the total only at the end.
+- Check the key pointer store at 0x5eab118, length and pointer stores at
+  0x5f0fd08 and 0x5f0fd16 and resolve argument at 0x5f0fdcf against both
+  the exported disassembly and the pinned file. Replay with
+  `python3 -B research/work-items/RE-001-record-write-115/verify.py`.
+  The tests still inject the callee and do not establish its implementation.

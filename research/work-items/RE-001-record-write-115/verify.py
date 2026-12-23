@@ -90,6 +90,12 @@ EXPECTED_RELATIVE = {}
 
 # Entry byte of each window, plus the three seeded gate spots.
 SPOT_BYTES = {
+    # Key pointer after its varint, then arm 1's replacement of both
+    # slice words before the fold and the resolve call.
+    0x5EAB118: "48894508",
+    0x5F0FD08: "488985b8feffff",
+    0x5F0FD16: "4889b5b0feffff",
+    0x5F0FDCF: "4c89f1",
     0x5F0F930: "f30f1efa",
     0x5EAB0C0: "f30f1efa",
     0x5F06F40: "f30f1efa",
@@ -380,6 +386,7 @@ def check_records(segments, data, records):
         fail("records relocation total != 2")
     if records["census"]["callers_tsv_rows"] != 530:
         fail("records callers.tsv row count != 530")
+    # This is the count at the original capture, before the test split.
     if records["census"]["test_checks"] != 118:
         fail("records test_checks != 118")
 
@@ -522,12 +529,16 @@ def check_records(segments, data, records):
 
 
 def check_model_tests():
-    out = subprocess.run(
-        [sys.executable, "tests/test_record_write_115.py"],
-        capture_output=True, text=True, cwd=ROOT)
-    if out.returncode != 0 or "ALL 118 CHECKS PASSED" not in out.stdout:
-        fail("model tests failed:\n%s\n%s" % (out.stdout, out.stderr))
-    print("model tests ok (118 checks)")
+    for filename, expected in (
+        ("test_record_write_branches_115.py", "ALL 137 CHECKS PASSED"),
+        ("test_record_write_115.py", "35 checks pass"),
+    ):
+        out = subprocess.run(
+            [sys.executable, "-B", "tests/" + filename],
+            capture_output=True, text=True, cwd=ROOT)
+        if out.returncode != 0 or out.stdout.splitlines()[-1:] != [expected]:
+            fail(f"{filename} failed:\n{out.stdout}\n{out.stderr}")
+        print(f"{filename}: {expected}")
 
 
 def main():
