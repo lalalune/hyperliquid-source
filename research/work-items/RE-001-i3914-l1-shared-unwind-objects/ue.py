@@ -173,6 +173,8 @@ def compare(objdir, spec):
     node, by_size, rows, seen = Node(), windows(), [], set()
     for group in spec:
         for path in sorted((objdir / group["objdir"]).rglob("*.o")):
+            if path.read_bytes()[:4] != b"ELF":
+                continue
             obj = Obj(path)
             for s, body, fields in obj.functions():
                 cands = [w for w in by_size.get(len(body), []) if w["id"] not in seen]

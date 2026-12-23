@@ -1,5 +1,5 @@
 RE-002 rust-core drop glue (rust-core-p07): raw log (static only; the captured binary is never executed)
-2026-12-23T13:37Z
+2026-12-23T16:03Z
 
 $ rustc +1.95.0 -V
 rustc 1.95.0 (59807616e 2026-04-14)
@@ -24,7 +24,7 @@ c996f05bc09181639e409c57bdbcb37f93b736d07e633f29aa9853207c19c2b6  research/work-
 9504485c66fa85d15213cef054e1022791d1a02aa61723ecb40a4f15dc70b23a  research/work-items/RE-002-i3929-rust-core-p07-drops/controls/kbt_only.rs
 c8963c81708004b5d9101b0fc5ca6d1a43c6792c83ae62d8003a797e62a8014a  research/work-items/RE-002-i3929-rust-core-p07-drops/controls/run.sh
 6306bed98fd53cd584082dd2619e379e5286cc49d2c30b8e11400ccf06f10fc2  research/work-items/RE-002-i3929-rust-core-p07-drops/build.sh
-db0f68edfb7573cacec907137caf0370901adc2c100d4c72b4e6c4ed6807f1f6  research/work-items/RE-002-i3929-rust-core-p07-drops/select.json
+ea6dd0ad092ba1c9aa75858783f5fde1ea92939a285cf4e856ca542df7c7b130  research/work-items/RE-002-i3929-rust-core-p07-drops/select.json
 4e685a5d590c3a1058b6dbaa8df8ac1ad28b01e92072e33088a362f2b9bffca3  research/work-items/RE-002-i3929-rust-core-p07-drops/pack.py
 
 $ sh research/work-items/RE-002-i3929-rust-core-p07-drops/build.sh TMPDIR/p07drops
@@ -267,7 +267,7 @@ objects 72 functions 631; free FDEs 232; hits 28 / 11098 B ; no contradicted ref
       differs: callee <drops::t43565a0::A as core::ops::drop::Drop>::drop: length 256 vs 14
 
 $ (cd research/work-items/RE-002-i3929-rust-core-p07-drops/tools && python3 relmatch.py --min 64 TMPDIR/p07drops/*.rcgu.o)   (unregistered #115 FDEs of 64 B or more: further free copies)
-objects 72 functions 631; free FDEs 3242; hits 0 / 0 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
+objects 72 functions 631; free FDEs 2830; hits 0 / 0 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
 
 $ (cd research/work-items/RE-002-i3929-rust-core-p07-drops/tools && python3 relmatch.py --all --part rust-core-p07.tsv TMPDIR/p07drops/*.rcgu.o | grep 0x4f38ef0)   (control: codegen-units 16 objects only)
 0x4f38ef0: no relocation-qualified body in the codegen-units 16 objects

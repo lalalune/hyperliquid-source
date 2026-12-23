@@ -1,0 +1,255 @@
+RE-011 #3917 bridge unwind objects, offline log (bridge-lead, 2026-12-23T16:37Z, checkout e120b1a513)
+rustc 1.95.0 (59807616e 2026-04-14)
+pyelftools 0.33
+
+Objects built by the recipes in objects.json (W = a scratch target dir, OBJDIR = $TMPDIR/uw/objs).
+objdir  files  sha256 of the sorted per-object sha256sum listing
+alt-bridge 33 aab6b90132cf6cf2ac15700def1911f97bfe31a94261d73cb9693e5f2de86939
+third 57 bde634b20b7622a7c6c34dbca79686e943e1da04bee36c6100cfd975bf1fe9af
+json-u12 113 111456e9d1c7a6523e49211c821958cafeae39042c2ec72929e8f24095fbd7bb
+json-second 113 ef58b17f334de2afd88967f08c7cd5d15b15344007aa71ceaef6c07688e9c076
+drain 221 97109705bcc6b17c2a2ae04a01faf1feef7e58c5d5eec71fc48eaa8b483f0276
+writer 85 91b718591d406cc43a59ef91fa2903d0e72be6c516eb5e0dbaaf167607bf6a0e
+seq-exchange-3 66 d45942059acf6eed628ad947b8cceb55ae1e789c6fd7cc6333c1a821998e0954
+seq-exchange-10 73 0eb69d10d74e5ff5e9fafd2cfd1e32f1cfd8c5aa05abd8da8eb1c34bb3cf2b09
+seq-state-6 69 e385b52b37ae03c55b05727fb762f93a03cdca1a4da4de5a5d609f07b40f2a82
+cid 62 3ea4f21ad8e6033c2ed9aee132f82084f55c5fff94590f70fea3cd6a9fa621bc
+overlay-reader 53 5e1ea7813ebb285b1128c082a01d829309f68527309aa376cd60dc5790b174b5
+overlay-json 53 bd12dd437fa56878ab89e971e62b0b7ae05985ef9cc51fb8ae79daf1ae33574e
+json-structs-first 87 2bcae4f7769f7e134f48fb47ecb1f9598a8e6ee6b05291b07337c3deb77e4216
+json-structs-second 87 7aeb525c043e4a08c875c03a8dd0b43068a446109d3cc5db48a50332caf06ad8
+
+Fresh rerun of the writer recipe:
+writer(rerun) 85 91b718591d406cc43a59ef91fa2903d0e72be6c516eb5e0dbaaf167607bf6a0e
+
+$ python3 research/work-items/RE-011-i3917-bridge-unwind-objects/ue.py OBJDIR
+0x148a450    246 cid             cie=True fde_instructions=True lsda=True sites=4 node115-p01-cid-registry-dedup-iter-drop-148a450
+0x149c130   2295 cid             cie=True fde_instructions=True lsda=True sites=14 node115-p01-cid-registry-bulk-push-149c130
+0x14b0e20   2814 overlay-reader  cie=True fde_instructions=True lsda=True sites=11 node115-address-overlay-reader-14b0e20
+0x14ff980   1052 cid             cie=True fde_instructions=True lsda=True sites=4 node115-p01-cid-registry-dedup-sorted-iter-next-14ff980
+0x1533700    760 cid             cie=True fde_instructions=True lsda=True sites=12 node115-i3917-bridge-cid-registry-chain-collect-1533700
+0x1533a00    817 cid             cie=True fde_instructions=True lsda=True sites=10 node115-i3917-bridge-cid-registry-row-collect-1533a00
+0x155c8d0    386 cid             cie=True fde_instructions=True lsda=True sites=4 node115-i3917-bridge-cid-registry-chain-fold-155c8d0
+0x155cd10    439 cid             cie=True fde_instructions=True lsda=True sites=6 node115-i3917-bridge-cid-registry-row-fold-155cd10
+0x1593130   1605 overlay-json    cie=True fde_instructions=True lsda=True sites=17 node115-address-overlay-json-1593130
+0x1603620    253 cid             cie=True fde_instructions=True lsda=True sites=0 node115-i3917-bridge-evm-chain-display-1603620
+0x1800330   3942 alt-bridge      cie=True fde_instructions=True lsda=True sites=34 node115-alt-decode6-1800330
+0x1802cc0    359 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-wst-w1-bridge-1802cc0
+0x1808530    540 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 elf-rmp-message-readers-1808530
+0x1808750    504 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-elf-rmp-struct-reader-1808750
+0x18099e0    359 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-wst-w1-bridge-18099e0
+0x19af540   7874 alt-bridge      cie=True fde_instructions=True lsda=True sites=10 node115-fp-elf-rmp-struct-reader-19af540
+0x19c7de0  19727 alt-bridge      cie=True fde_instructions=True lsda=True sites=90 node115-alt-decode6-19c7de0
+0x1b18ec0   7037 alt-bridge      cie=True fde_instructions=True lsda=True sites=10 node115-alt-decode7-1b18ec0
+0x1e75780  16844 json-u12        cie=True fde_instructions=True lsda=True sites=103 node115-i3917-json-u12-1e75780
+0x1ea8d00   2806 json-u12        cie=True fde_instructions=True lsda=True sites=13 node115-fp-elf-json-struct-reader-1ea8d00
+0x1ee94c0   2297 json-structs-first cie=True fde_instructions=True lsda=True sites=14 node115-fp-elf-json-struct-reader-1ee94c0
+0x1f56230   1955 json-u12        cie=True fde_instructions=True lsda=True sites=14 node115-fp-elf-json-struct-reader-1f56230
+0x1f92800   2345 json-u12        cie=True fde_instructions=True lsda=True sites=14 node115-fp-elf-json-struct-reader-1f92800
+0x227d090   1314 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=9 node115-dcopy-227d090
+0x227d9f0   1314 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=9 node115-dcopy-227d9f0
+0x2420a20     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-029-struct-bridgevalidatorset-2420a20
+0x2420a60     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-bridge-2420a60
+0x25d5db0     17 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-xcopy-25d5db0
+0x25eb4b0     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-228-tuple-struct-bridgeepoch-25eb4b0
+0x25eb4d0     25 json-u12        cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-229-tuple-struct-bridgevalidator-25eb4d0
+0x2773350     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-094-struct-pendingwithdrawals-2773350
+0x2773ad0     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-128-struct-totalwithdrawal-2773ad0
+0x2860910    789 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-alt-decode7-2860910
+0x28618e0   2307 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-w4-28618e0
+0x28621f0    670 json-u12        cie=True fde_instructions=True lsda=True sites=0 node115-fp-w4-28621f0
+0x2862490    670 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-w4-2862490
+0x28657c0    251 json-u12        cie=True fde_instructions=True lsda=True sites=0 node115-fp-w4-28657c0
+0x28658c0    251 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-w4-28658c0
+0x28a05e0    630 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-dcopy-28a05e0
+0x291f360    749 json-u12        cie=True fde_instructions=True lsda=True sites=4 node115-i3917-bridge-event-json-291f360
+0x29209a0    687 json-u12        cie=True fde_instructions=True lsda=True sites=4 node115-alt-action-deserialize-29209a0
+0x2921bb0    437 seq-exchange-10 cie=True fde_instructions=True lsda=True sites=0 node115-i3917-bridge-deposit-records-2921bb0
+0x292c7b0     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-028-struct-bridge2-292c7b0
+0x292c850     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-bridge-292c850
+0x292c950     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-bridge-292c950
+0x292cd30     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-bridge-292cd30
+0x292d4d0     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-bridge-292d4d0
+0x292d810     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-041-struct-etheventid-292d810
+0x292d990     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-bridge-292d990
+0x293d430     92 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-i3917-bridge-tracker-field-293d430
+0x293dae0    407 seq-exchange-10 cie=True fde_instructions=True lsda=True sites=0 node115-fp-i3923-abci-w8-293dae0
+0x293e600     92 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-i3917-bridge-tracker-field-293e600
+0x293e660     92 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-i3917-bridge-tracker-field-293e660
+0x293ece0    298 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-i3917-bridge-finished-field-293ece0
+0x2940b60    339 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-fp-i3923-abci-w8-2940b60
+0x2940ff0     92 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-i3917-bridge-tracker-field-2940ff0
+0x2d571d0    219 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-fp-i3923-abci-l1map-w2-2d571d0
+0x2f84690   4053 third           cie=True fde_instructions=True lsda=True sites=34 node115-bridge2-third-2f84690
+0x2f87190    359 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-wst-w1-bridge-2f87190
+0x2f8cea0    540 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 elf-rmp-message-readers-2f8cea0
+0x2f8d0c0    504 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-elf-rmp-struct-reader-2f8d0c0
+0x2f8e3b0    359 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-wst-w1-bridge-2f8e3b0
+0x3017a40    204 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-dcopy-3017a40
+0x301b320    202 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-dcopy-301b320
+0x301b5a0    204 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-fde-comptwin-301b5a0
+0x301cac0    204 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-fde-comptwin-301cac0
+0x301df60    202 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-xcopy-301df60
+0x301f8b0    204 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-fde-comptwin-301f8b0
+0x30f5f90  19433 third           cie=True fde_instructions=True lsda=True sites=88 node115-bridge2-third-30f5f90
+0x31e8440   7037 alt-bridge      cie=True fde_instructions=True lsda=True sites=10 node115-alt-decode7-31e8440
+0x3362cd0   7874 alt-bridge      cie=True fde_instructions=True lsda=True sites=10 node115-fp-elf-rmp-struct-reader-3362cd0
+0x34a6100    204 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-dcopy-34a6100
+0x34a66c0    202 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-dcopy-34a66c0
+0x34a6790    204 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-fde-comptwin-34a6790
+0x34a6ad0    204 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-i3917-bridge-map-removal-34a6ad0
+0x34a72c0    202 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-xcopy-34a72c0
+0x34a76d0    204 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-i3917-bridge-map-removal-34a76d0
+0x34a8530    227 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-seven-cleanup-34a8530
+0x34a8de0    214 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-seven-cleanup-34a8de0
+0x34abab0    261 json-second     cie=True fde_instructions=True lsda=True sites=5 node115-seven-cleanup-34abab0
+0x34ac730    248 json-second     cie=True fde_instructions=True lsda=True sites=5 node115-seven-cleanup-34ac730
+0x3566190   3475 json-second     cie=True fde_instructions=True lsda=True sites=13 node115-bridge-digest-rows-3566190
+0x3653a80    852 json-second     cie=True fde_instructions=True lsda=True sites=3 node115-seven-cleanup-3653a80
+0x367d400   1162 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-i3917-bridge-vote-key-state-buf-ser-367d400
+0x367d890    630 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-dcopy-367d890
+0x367e9f0   1162 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-dcopy-367e9f0
+0x367ee80    630 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-i3917-bridge-vote-key-state-ser-367ee80
+0x367f3a0   1162 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-i3917-bridge-vote-key-state-buf-ser-367f3a0
+0x3680340   1014 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-i3917-bridge-vote-key-state-buf-ser-3680340
+0x3680740    710 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-i3917-bridge-vote-key-state-ser-3680740
+0x3680a10    630 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-dcopy-3680a10
+0x36811f0    630 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-i3917-bridge-vote-key-state-ser-36811f0
+0x3681470   1162 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-dcopy-3681470
+0x3681900   1014 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-i3917-bridge-vote-key-state-buf-ser-3681900
+0x3682ea0    710 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-i3917-bridge-vote-key-state-ser-3682ea0
+0x36cd0b0     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-128-struct-totalwithdrawal-36cd0b0
+0x36cd0d0     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-029-struct-bridgevalidatorset-36cd0d0
+0x36cd230     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-094-struct-pendingwithdrawals-36cd230
+0x36d42f0    202 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-i3917-bridge-release-vote-entry-36d42f0
+0x36d4a60    204 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-dcopy-36d4a60
+0x36d58f0    202 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-dcopy-36d58f0
+0x36d5a80    204 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-i3917-bridge-release-signature-entry-36d5a80
+0x36d6610    204 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-i3917-bridge-map-removal-36d6610
+0x36d7220    202 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-xcopy-36d7220
+0x36d85a0    204 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-i3917-bridge-map-removal-36d85a0
+0x38f5970    309 json-second     cie=True fde_instructions=True lsda=True sites=3 node115-dcopy-38f5970
+0x38f5cc0    323 json-second     cie=True fde_instructions=True lsda=True sites=3 node115-i3917-bridge-map-removal-38f5cc0
+0x38f6030    309 json-second     cie=True fde_instructions=True lsda=True sites=3 node115-i3917-bridge-w7-38f6030
+0x38f61e0    320 json-second     cie=True fde_instructions=True lsda=True sites=3 node115-i3917-bridge-map-removal-38f61e0
+0x393ed40    342 json-second     cie=True fde_instructions=True lsda=True sites=7 node115-i3917-bridge-map-removal-393ed40
+0x393f5f0    328 json-second     cie=True fde_instructions=True lsda=True sites=7 node115-dcopy-393f5f0
+0x393f900    328 json-second     cie=True fde_instructions=True lsda=True sites=7 node115-i3917-bridge-w7-393f900
+0x3c6f090    219 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-dcopy-3c6f090
+0x3cfb7c0    202 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-upper-twin-3cfb7c0
+0x3cfff90    204 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-upper-twin-3cfff90
+0x3d56560    202 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-dcopy-3d56560
+0x3d56900    204 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-upper-twin-3d56900
+0x3d56e10    202 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-xcopy-3d56e10
+0x3d57190    204 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-upper-twin-3d57190
+0x3d60780    364 json-second     cie=True fde_instructions=True lsda=True sites=5 node115-seven-cleanup-3d60780
+0x3d64a10    406 json-second     cie=True fde_instructions=True lsda=True sites=5 node115-seven-cleanup-3d64a10
+0x3d89f40    202 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-dcopy-3d89f40
+0x3d8a730    204 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-i3917-bridge-map-entry-3d8a730
+0x3d8aeb0    202 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-xcopy-3d8aeb0
+0x3d8bc80    204 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-i3917-bridge-map-entry-3d8bc80
+0x3da3970    308 json-second     cie=True fde_instructions=True lsda=True sites=5 node115-i3917-bridge-map-entry-3da3970
+0x3da77d0    292 json-second     cie=True fde_instructions=True lsda=True sites=5 node115-i3917-bridge-map-entry-3da77d0
+0x3f312a0    202 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-upper-twin-3f312a0
+0x3ff0460   2883 json-second     cie=True fde_instructions=True lsda=True sites=14 node115-fp-elf-json-struct-reader-3ff0460
+0x403eab0   2402 json-second     cie=True fde_instructions=True lsda=True sites=14 node115-fp-elf-json-struct-reader-403eab0
+0x4053540   2354 json-structs-second cie=True fde_instructions=True lsda=True sites=14 node115-fp-elf-json-struct-reader-4053540
+0x408a3d0   2030 json-second     cie=True fde_instructions=True lsda=True sites=14 node115-fp-elf-json-struct-reader-408a3d0
+0x40b5b20  16812 json-second     cie=True fde_instructions=True lsda=True sites=100 node115-i3917-bridge2-json-40b5b20
+0x413b390   1445 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=9 node115-state-sequence-writers-413b390
+0x41abee0   1314 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=9 node115-i3917-bridge-dvp-element-41abee0
+0x41ac6a0   1314 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=9 node115-dcopy-41ac6a0
+0x443f030    789 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-alt-decode7-443f030
+0x4442e00   2307 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-w4-4442e00
+0x4443710    670 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-w4-4443710
+0x44439b0    670 json-u12        cie=True fde_instructions=True lsda=True sites=0 node115-fp-w4-44439b0
+0x4446940    251 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-w4-4446940
+0x4446a40    251 json-u12        cie=True fde_instructions=True lsda=True sites=0 node115-fp-w4-4446a40
+0x4469d40     17 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-xcopy-4469d40
+0x44d2d90    749 json-u12        cie=True fde_instructions=True lsda=True sites=4 node115-dcopy-44d2d90
+0x44d4250    687 json-u12        cie=True fde_instructions=True lsda=True sites=4 node115-dcopy-44d4250
+0x44dbfd0     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-bridge-44dbfd0
+0x44dc070     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-bridge-44dc070
+0x44dc2b0     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-bridge-44dc2b0
+0x44dc2d0     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-bridge-44dc2d0
+0x44dc450     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-028-struct-bridge2-44dc450
+0x44dc890     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-041-struct-etheventid-44dc890
+0x44dc930     25 json-u12        cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-229-tuple-struct-bridgevalidator-44dc930
+0x44dca10     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-228-tuple-struct-bridgeepoch-44dca10
+0x44dca70     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-bridge-44dca70
+0x44dcad0     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-bridge-44dcad0
+0x44f78f0     92 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-i3917-bridge-tracker-field-44f78f0
+0x44f7b50     92 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-i3917-bridge-tracker-field-44f7b50
+0x44f7d10    298 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-i3917-bridge-finished-field-44f7d10
+0x44f85b0     92 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-i3917-bridge-tracker-field-44f85b0
+0x44f9bd0    407 seq-exchange-10 cie=True fde_instructions=True lsda=True sites=0 node115-dcopy-44f9bd0
+0x44fb690     92 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-i3917-bridge-tracker-field-44fb690
+0x45303d0    202 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-dcopy-45303d0
+0x4530f10    204 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-i3917-bridge-map-entry-4530f10
+0x4530fe0    276 json-second     cie=True fde_instructions=True lsda=True sites=5 node115-dcopy-4530fe0
+0x4531830    202 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-i3917-bridge-w7-4531830
+0x4531b70    292 json-second     cie=True fde_instructions=True lsda=True sites=5 node115-i3917-bridge-map-entry-4531b70
+0x4532250    276 json-second     cie=True fde_instructions=True lsda=True sites=5 node115-i3917-bridge-w7-4532250
+0x4532890    204 json-second     cie=True fde_instructions=True lsda=True sites=2 node115-i3917-bridge-map-entry-4532890
+0x4532de0    308 json-second     cie=True fde_instructions=True lsda=True sites=5 node115-i3917-bridge-map-entry-4532de0
+0x47d7580   3942 alt-bridge      cie=True fde_instructions=True lsda=True sites=34 node115-alt-decode6-47d7580
+0x47d9fd0    359 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-wst-w1-bridge-47d9fd0
+0x47dfbe0    540 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 elf-rmp-message-readers-47dfbe0
+0x47dfe00    504 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-elf-rmp-struct-reader-47dfe00
+0x47e10f0    359 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-wst-w1-bridge-47e10f0
+0x48fc5f0   7037 alt-bridge      cie=True fde_instructions=True lsda=True sites=10 node115-alt-decode7-48fc5f0
+0x4b14c60   7874 alt-bridge      cie=True fde_instructions=True lsda=True sites=10 node115-fp-elf-rmp-struct-reader-4b14c60
+0x4c1a1e0  19727 alt-bridge      cie=True fde_instructions=True lsda=True sites=90 node115-alt-decode6-4c1a1e0
+0x4c2cf60    115 alt-bridge      cie=True fde_instructions=True lsda=True sites=3 node115-i3917-bridge-w8-4c2cf60
+0x51adc90     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-029-struct-bridgevalidatorset-51adc90
+0x51b4620    242 drain           cie=True fde_instructions=True lsda=True sites=4 node115-xcopy-51b4620
+0x51cbc40   3870 writer          cie=True fde_instructions=True lsda=True sites=0 node115-i3917-bridge-event-writer-51cbc40
+0x51fd0d0   6301 drain           cie=True fde_instructions=True lsda=True sites=46 node115-i3917-block-event-drain-51fd0d0
+0x5255360    126 third           cie=True fde_instructions=True lsda=True sites=5 node115-i3917-bridge-w2-5255360
+0x529b7a0   1556 seq-exchange-10 cie=True fde_instructions=True lsda=True sites=9 node115-state-sequence-writers-529b7a0
+0x5305ca0   1470 seq-exchange-10 cie=True fde_instructions=True lsda=True sites=8 node115-state-sequence-writers-5305ca0
+0x53067a0   1470 seq-exchange-10 cie=True fde_instructions=True lsda=True sites=8 node115-state-sequence-writers-53067a0
+0x535eb60     17 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-re008-newtype-deserialize-bridgeepoch-535eb60
+0x536a1f0    630 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-dcopy-536a1f0
+0x536a470    710 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-dcopy-536a470
+0x536a740   1014 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-dcopy-536a740
+0x53d5890     25 json-u12        cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-229-tuple-struct-bridgevalidator-53d5890
+0x53d6350     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-228-tuple-struct-bridgeepoch-53d6350
+0x53d9300    115 alt-bridge      cie=True fde_instructions=True lsda=True sites=3 node115-i3917-bridge-w2-53d9300
+0x5941db0     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-128-struct-totalwithdrawal-5941db0
+0x59420d0     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-bridge-59420d0
+0x59425b0     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-094-struct-pendingwithdrawals-59425b0
+0x5ae1a80    789 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-alt-decode7-5ae1a80
+0x5ae3260   2307 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-w4-5ae3260
+0x5ae3b70    670 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-w4-5ae3b70
+0x5ae4780    251 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-w4-5ae4780
+0x5afe160    437 seq-exchange-10 cie=True fde_instructions=True lsda=True sites=0 node115-p12-state-encode-5afe160
+0x5b09230     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-bridge-5b09230
+0x5b09250     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-bridge-5b09250
+0x5b092d0     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-bridge-5b092d0
+0x5b09450     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-bridge-5b09450
+0x5b094b0     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-028-struct-bridge2-5b094b0
+0x5b09590     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-bridge-5b09590
+0x5b09750     25 alt-bridge      cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-041-struct-etheventid-5b09750
+0x5b1be90    296 drain           cie=True fde_instructions=True lsda=True sites=0 node115-p08-event-enum-drop-5b1be90
+0x5b684f0    298 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-i3917-bridge-finished-field-5b684f0
+0x5b68680    339 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-fp-i3923-abci-w8-5b68680
+0x5b68d80     92 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-i3917-bridge-tracker-field-5b68d80
+0x5b68ec0     92 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-i3917-bridge-tracker-field-5b68ec0
+0x5b69340     92 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-i3917-bridge-tracker-field-5b69340
+0x5b6aa70    407 seq-exchange-10 cie=True fde_instructions=True lsda=True sites=0 node115-fp-i3923-abci-w8-5b6aa70
+0x5b6b190     92 seq-exchange-3  cie=True fde_instructions=True lsda=True sites=0 node115-i3917-bridge-tracker-field-5b6b190
+216/216 records equal in CIE, CFA instructions and exception call sites
+49/49 records equal among windows the RE-002 bulk comparison does not report (155294 bytes)
+rc=0
+
+$ python3 research/work-items/RE-011-i3917-bridge-unwind-objects/ue.py   (no objects: #115 side only)
+216/216 records equal in CIE, CFA instructions and exception call sites
+49/49 records equal among windows the RE-002 bulk comparison does not report (155294 bytes)
+rc=0
+
+$ python3 research/work-items/RE-011-i3917-bridge-unwind-objects/control.py OBJDIR
+flipped CFA byte: {'cie': True, 'fde_instructions': False, 'lsda': True}
+first call-site action + 1: {'cie': True, 'fde_instructions': True, 'lsda': False}
+control passes
+rc=0
