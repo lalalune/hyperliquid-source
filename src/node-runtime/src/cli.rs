@@ -207,6 +207,19 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
     let mut i = 0;
     while i < args.len() {
         let tok = args[i].as_ref();
+        // 0x1631235 sets trailing mode even with a pending option.
+        // The next token bypasses command lookup at 0x1631252. There
+        // are no root positionals. At EOF retain the pending check.
+        let pending = matches!(tok, "--chain" | "--key");
+        let marker = i + usize::from(pending);
+        if args.get(marker).is_some_and(|arg| arg.as_ref() == "--") {
+            if let Some(arg) = args.get(marker + 1) {
+                return Err(unexpected_positional(arg.as_ref()));
+            }
+            if !pending {
+                break;
+            }
+        }
         // At 0x1631290 an option token bypasses value consumption.
         // Send long lookup misses back to the root scanner, preserving
         // the terminator and local key handling. This
@@ -228,7 +241,7 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
             continue;
         }
         if tok == "--chain" {
-            let Some(val) = args.get(i + 1) else {
+            let Some(val) = args.get(i + 1).filter(|arg| arg.as_ref() != "--") else {
                 if interrupted_chain {
                     return Err(NodeError::Cli("missing subcommand".into()));
                 }
@@ -424,6 +437,12 @@ pub fn unknown_short_reason(first: char) -> String {
     format!("Found argument '-{first}' which wasn't expected, or isn't valid in this context")
 }
 
+fn unexpected_positional(token: &str) -> NodeError {
+    NodeError::Cli(format!(
+        "Found argument '{token}' which wasn't expected, or isn't valid in this context"
+    ))
+}
+
 type ParsedFlags<'a> = (BTreeSet<&'a str>, BTreeMap<&'a str, &'a str>);
 
 fn parse_flags<'a>(rest: &[&'a str], subcmd: &str) -> Result<ParsedFlags<'a>, NodeError> {
@@ -469,9 +488,7 @@ fn parse_flags<'a>(rest: &[&'a str], subcmd: &str) -> Result<ParsedFlags<'a>, No
         }
         if trailing || !tok.starts_with('-') || tok == "-" {
             let Some(&name) = positional.iter().find(|name| !values.contains_key(*name)) else {
-                return Err(NodeError::Cli(format!(
-                    "Found argument '{tok}' which wasn't expected, or isn't valid in this context"
-                )));
+                return Err(unexpected_positional(tok));
             };
             values.insert(name, tok);
             i += 1;
