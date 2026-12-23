@@ -1,0 +1,12 @@
+$ python3 research/work-items/RE-002-node115-abci-tokio-poll-read-thunks/census.py --build
+source thunk _ZN5tokio7runtime4task3raw4poll17h03f6e334b2699186E -> _ZN5tokio7runtime4task7harness20Harness$LT$T$C$S$GT$4poll17h2bd18179415bd7f6E offset 0
+source thunk _ZN5tokio7runtime4task3raw15try_read_output17h0095ba38203a727fE -> _ZN5tokio7runtime4task7harness20Harness$LT$T$C$S$GT$15try_read_output17h77a087fdb5f449d7E offset 0
+0x15e2680 -> 0x1474e50 node115-i3929-p01tc-1474e50 vtable 0x6402500 raw_equal_bytes 1 relocation_qualified True
+0x15e2790 -> 0x1474e50 node115-i3929-p01tc-1474e50 vtable 0x64022d0 raw_equal_bytes 1 relocation_qualified True
+0x15e33a0 -> 0x147ef70 node115-i3929-p01tc-147ef70 vtable 0x6402500 raw_equal_bytes 1 relocation_qualified True
+0x15e34b0 -> 0x147fb70 node115-i3929-p01tc-147fb70 vtable 0x64022d0 raw_equal_bytes 1 relocation_qualified True
+{"schema_version": 1, "target": "artifacts/node/115/hl-node", "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)", "source_build": {"label": "hh", "harness": "research/work-items/RE-002-i3929-http-h2-hyper-tls-census/harness", "tokio_versions": ["1.53.1"]}, "window_prefix": "node115-abci-trt3-", "window_count": 4, "relocation_qualified_windows": 4, "total_bytes": 20, "raw_equal_bytes": 4, "stats": {"unregistered_5b_jmp": 21, "rejected_destination_not_harness_poll_or_try_read_output": 16, "accepted_try_read_output": 2, "accepted_poll": 2, "rejected_destination_unregistered": 1}}
+$ python3 research/work-items/RE-002-node115-abci-tokio-poll-read-thunks/census.py
+VERIFIED: 4 tokio raw::poll/try_read_output thunk windows, 20 B, 4 raw-equal B
+$ (cd research/work-items/RE-002-node115-abci-tokio-poll-read-thunks && python3 register.py)
+4 windows 20 bytes
