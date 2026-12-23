@@ -118,7 +118,7 @@ def build():
 
 def summarize(out):
     cov = json.loads((ROOT / 'research/catalogue/byte-coverage.json').read_text())
-    cmp = {w['start']: w for w in cov['windows'] if w['component'] == ME}
+    cmp = {w['start']: w for w in cov['windows'] if w['component'] == ME and (w['relocation_qualified'] or w['raw_equal'])}
     s = collections.defaultdict(lambda: [0, 0, 0, 0, 0])
     for va, end, set_, rule, *_ in out:
         k = s[set_ + ' ' + rule.split(';')[0]]

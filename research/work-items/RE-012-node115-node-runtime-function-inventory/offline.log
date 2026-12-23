@@ -1,14 +1,14 @@
 $ git rev-parse HEAD   (base: main; make catalogue run locally first so byte-coverage.json includes the latest registrations; refreshes inventory.tsv, summary.json, README counts and progress.json)
-c49615c0fd58f5f182b4979b5db09e1dc675518c
+a928db34582b4af944a7e7fb60ec2a0ef412988e
 $ python3 inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 746,
-   "bytes": 467630,
-   "compared": 744,
+   "functions": 764,
+   "bytes": 504072,
+   "compared": 760,
    "raw_equal": 195,
-   "compared_bytes": 462181
+   "compared_bytes": 495355
   },
   "B own-location": {
    "functions": 40,
@@ -40,33 +40,33 @@ $ python3 inventory.py --write
   },
   "C private-callee": {
    "functions": 61,
-   "bytes": 46238,
+   "bytes": 46178,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "library only-node-runtime-callers": {
-   "functions": 5,
-   "bytes": 3912,
+   "functions": 4,
+   "bytes": 3379,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "open only-node-runtime-callers": {
-   "functions": 21,
-   "bytes": 63050,
+   "functions": 20,
+   "bytes": 61904,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   }
  },
  "total_function_windows": {
-  "functions": 873,
-  "bytes": 991263,
-  "compared": 744,
+  "functions": 891,
+  "bytes": 1027645,
+  "compared": 760,
   "raw_equal": 195,
-  "normalized_only": 549,
-  "compared_bytes": 462181
+  "normalized_only": 565,
+  "compared_bytes": 495355
  }
 }
 $ python3 checks.py
@@ -77,10 +77,10 @@ A windows whose owners.tsv proved owner is not node-runtime 15 842
   2 270 ('sysroot:core', 'copy')
 $ python3 verify.py
 {
- "rows": 899,
+ "rows": 915,
  "counted": {
-  "functions": 873,
-  "bytes": 991263
+  "functions": 891,
+  "bytes": 1027645
  },
  "failures": [],
  "failure_count": 0,
