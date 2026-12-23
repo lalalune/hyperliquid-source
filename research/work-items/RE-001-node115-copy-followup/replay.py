@@ -118,7 +118,7 @@ def main():
             windows.append(window)
             out.extend(body)
     rejected = [reject(site) for site in SITE['rejected']]
-    assert len(windows) == 6 and len(out) == 3294 and len(rejected) == 11
+    assert len(windows) == 5 and len(out) == 2522 and len(rejected) == 11
     print('totals', len(out), 'raw', sum(r['raw_equal_bytes'] for r in records),
           'qualified', sum(r['relocation_qualified'] for r in records))
     payloads = {'linked.bin': bytes(out), 'records.json': dict(target_sha256=s.SHA, records=records,
