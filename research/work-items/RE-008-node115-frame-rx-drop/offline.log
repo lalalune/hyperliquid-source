@@ -1,0 +1,13 @@
+target artifacts/node/115/hl-node sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ python3 -B research/work-items/RE-008-node115-frame-rx-drop/verify.py
+0x5aab4c0 <Rx<Frame> as Drop>::drop 628 bytes, 570 raw, 18 edges
+0x5a47d60 drop the Rx<Frame> drop guard 219 bytes, 193 raw, 8 edges
+PASS #115 consensus Frame receiver drop, 2 FDEs, 847 bytes, 847 corruption controls, two builds
+exit 0
