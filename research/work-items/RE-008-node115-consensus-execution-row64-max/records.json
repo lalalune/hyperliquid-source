@@ -1,0 +1,77 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "caller": 81782480,
+  "call_site": 81785942,
+  "records": [
+    {
+      "start": 87915504,
+      "end": 87915764,
+      "source_offset": 0,
+      "source_va": 192448,
+      "source_symbol": "_RNvCs4K1nxlg4gu_19execution_row64_max14compare_rows64",
+      "source_body_sha256": "010ce98c17ca97a68b575f4bfc218e1690ecb166ef3ed18f5b1e9c90d8d0db0f",
+      "source_dest": {
+        "map_cmp": 193968,
+        "set_cmp": 177680
+      },
+      "relocations": [
+        {
+          "offset": 44,
+          "width": 4,
+          "kind": 4,
+          "type": "R_X86_64_PLT32",
+          "name": "map_cmp",
+          "symbol": ".text",
+          "addend": 38460,
+          "callee_symbol": "_RNvXs4_NtCs4K1nxlg4gu_19execution_row64_max5l1mapINtB5_5L1MaphNtB7_3S32ENtNtCsgEmfK2I1SDS_4core3cmp3Ord3cmpB7_"
+        },
+        {
+          "offset": 245,
+          "width": 4,
+          "kind": 4,
+          "type": "R_X86_64_PLT32",
+          "name": "set_cmp",
+          "symbol": "_RINvYINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map4IterAhj14_NtNtB8_7set_val9SetValZSTENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator6cmp_byB3_NCINvYB3_B1u_3cmpB3_E0ECs4K1nxlg4gu_19execution_row64_max",
+          "addend": -4,
+          "callee_symbol": "_RINvYINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map4IterAhj14_NtNtB8_7set_val9SetValZSTENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator6cmp_byB3_NCINvYB3_B1u_3cmpB3_E0ECs4K1nxlg4gu_19execution_row64_max"
+        }
+      ],
+      "target_dest": {
+        "map_cmp": 81802480,
+        "set_cmp": 85756064
+      },
+      "target_hex": "4156534881ec980000004c8b36488b1a498b0e488b134839d10f97c01c004839d17511498d7e08488d7308e8d0b8a2ff84c0740b4881c4980000005b415ec3498b4e284885c97435498b5630498b463848c74424100000000048894c2418488954242048c74424300000000048894c24384889542440b901000000eb0431c931c048894c240848894c24284889442448488b4b284885c9743b488b5330488b433848c74424580000000048894c2460488954246848c74424780000000048898c24800000004889942488000000b901000000eb0431c931c048894c245048894c24704889842490000000488d7c2408488d742450e8b70bdfff4881c4980000005b415ec3",
+      "target_body_sha256": "c9d7c8f9ca7f73f048cacf5190d2d3efec09395f2b378596dee578161da9fb8d",
+      "target_callee_windows": {
+        "set_cmp": {
+          "id": "node115-rsc-51c88a0",
+          "label": "alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::btree::map::Iter<..> as core",
+          "start": 85756064,
+          "end": 85757491
+        },
+        "map_cmp": {
+          "id": "node115-i3914-l1map-cmp-4e034f0",
+          "label": "foundation L1Map<32B entry> Ord::cmp at 0x4e034f0",
+          "start": 81802480,
+          "end": 81802890
+        }
+      },
+      "comparison": {
+        "raw_difference_offsets": [
+          44,
+          45,
+          46,
+          47,
+          245,
+          246,
+          247
+        ],
+        "equal_non_relocation_bytes": 252,
+        "non_relocation_bytes": 252,
+        "raw_equal_bytes": 253
+      },
+      "mutations_rejected": 520
+    }
+  ]
+}
