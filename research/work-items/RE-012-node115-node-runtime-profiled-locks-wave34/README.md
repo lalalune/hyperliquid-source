@@ -1,10 +1,12 @@
-RE-012 node #115: two profiled RwLock users, 0x4fcac10 (partial) and 0x4fc4e60 (relocation-qualified)
-=====================================================================================================
+RE-012 node #115: four profiled RwLock users (two relocation-qualified, two unmatched same-extent candidates)
+============================================================================================================
 
 | Window | Bytes | Instructions equal | Outside relocation fields | CFI | LSDA | Registered as |
 | --- | ---: | ---: | --- | --- | --- | --- |
 | 0x4fcac10..0x4fcb113 | 1283 = 1283 | 268 / 269 | 60 bytes differ | equal | 21/100 bytes differ | unmatched same-extent candidate |
 | 0x4fc4e60..0x4fc577f | 2335 = 2335 | 527 / 527 | equal (0 bytes differ) | equal | equal | relocation-qualified window |
+| 0x4fc62e0..0x4fc6ac1 | 2017 = 2017 | 432 / 432 | equal (0 bytes differ) | equal | equal | relocation-qualified window |
+| 0x4fc6ad0..0x4fc7291 | 1985 = 1985 | 427 / 428 | 12 bytes differ | equal | equal | unmatched same-extent candidate |
 
 All numbers come from result.json, written and replayed by compare.py (offline.log).
 
@@ -24,6 +26,21 @@ All numbers come from result.json, written and replayed by compare.py (offline.l
 - All 44 relocation fields resolve to the bound #115 targets (parking_lot shared-lock slow paths, Timespec now and
   sub_timespec, sampler sample_one_in / record / MODE, the REPORT lazy value and its Once::call, panic_in_cleanup,
   _Unwind_Resume, 0x5135060), and the .LCPI constants equal #115 data by content.
+
+0x4fc62e0 and 0x4fc6ad0: L1Map collections under the read lock
+---------------------------------------------------------------
+- Same lock and value type as 0x4fc4e60, in the form of the matched profiled-locks-02 reader r_4fc5780
+  (compute_read(f, site) with the result in rdi, the lock in rsi, the site by pointer in rdx, kept out of line by
+  an outer caller w_4fc62e0 / w_4fc6ad0).
+- Both build the L1Map iterator on the stack and pass it by pointer to an out-of-line Vec::from_iter instance:
+  0x5acc1a0 for 0x4fc62e0 (iterator 0x50 bytes: the L1Map iterator plus a pointer to the guarded value, captured by a
+  filter predicate; elements of 20 bytes, from the dealloc size cap*20 in the cleanup) and 0x5accc80 for 0x4fc6ad0
+  (iterator 0x48 bytes, no capture; elements of 24 bytes). The collection is modeled by an inline(never) stand-in
+  l1reads::gather. The predicate and map closures are inside that out-of-line call, so their contents are not
+  observed here. The filter on 0x4fc62e0 is a placeholder with the observed capture.
+- 0x4fc6ad0: the only difference is that #115 copies the Vec pointer into rdi at the top of one cleanup pad
+  (4fc71fc), while the model copies it after the capacity test. Element types [u32; 5] pairs and [u64; 3], and two
+  closure spellings, give the same result. Those variant runs are not committed.
 
 0x4fcac10: profiled RwLock writer with call counter
 ---------------------------------------------------
@@ -74,8 +91,8 @@ block order of the inlined with_guard / flush cleanups). Candidates: the order o
 to the result move, or a different guard scope. The codegen-unit simulator (RE-012-node115-tcp-write-polls) does not
 apply: everything is in one function.
 
-Shared harness: the two cases build from one harness; adding l1map.rs and l1reads.rs left the 0x4fcac10 model bytes
-unchanged (compare.py --rebuild requires model.json to be reproduced exactly).
+Shared harness: the cases build from one harness; adding l1map.rs and l1reads.rs left the 0x4fcac10 model bytes
+unchanged, and adding the two collection readers left the 0x4fc4e60 model bytes unchanged (compare.py --rebuild requires model.json to be reproduced exactly).
 
 Reproduce: python3 compare.py (replay against artifacts/node/115/hl-node), python3 compare.py --rebuild (needs rustc
 1.95.0 and the vendored crates; PROFILED_TARGET chooses the target directory). No captured code runs.
