@@ -28,7 +28,8 @@ RE-001 owner table and against the symbols that compiled consensus callers link 
 | `generic-instance` | 0 | 0 | as `caller-only` or `lead`, but calls a generic helper of another component listed in [generics.tsv](generics.tsv) |
 | `library-instance` | 25 | 38,825 | as above, but names a library or vendored source file |
 | `base-instance` | 7 | 7,049 | as above, but names a `base/src` file |
-| `lead` | 43 | 29,883 | listed by address only; other callers or none |
+| `lead` | 10 | 9,006 | listed by address only; other callers or none |
+| `ancestors-elsewhere` | 33 | 20,877 | a `lead` whose callers, walked up to 5 levels through unregistered functions without panic paths, all end at windows registered to other components or at functions naming only non-consensus first-party files (for example `node/src/gossip_rpc.rs`, `evm_rpc/src/method_router.rs`, `l1/src/spot_meta.rs`); no branch reaches a consensus row or a `node/src/consensus/` path, and no branch is cut by the depth limit |
 | `callers-elsewhere` | 14 | 9,806 | a `lead` with at least one caller, no caller in the set, and every caller a window registered to another component or a dependency |
 | `lead-library` | 20 | 32,085 | same, names a library source file |
 | `other-source` | 15 | 93,327 | names a source file of another component |
@@ -102,7 +103,9 @@ RE-001 owner table and against the symbols that compiled consensus callers link 
   dependency tag). Five other rows of linked.tsv (all `net_utils` drops) were registered by other workers after the scan: one to transport,
   two as `rust-alloc` and two as `rust-core` drop glue; either way not consensus. The probes' callee bodies are the same size but not byte-equal
   (RE-008-i3926-rpc-request-5958ef0 README), so the symbol is the probe's name for the body, not a matched identity.
-- **Undecided:** `caller-only` and `lead`, 96 functions, 76,052 bytes (46 of the `caller-only` rows are counted, section "Total"). [Component ownership](../RE-001-node115-fde-component-ownership/README.md)
+- **ancestors-elsewhere** (inference): the caller graph above these rows reaches only other components' code, so they are
+  not counted for consensus. It is not a proved owner either; each row keeps its own address in leads.tsv and is not registered.
+- **Undecided:** `caller-only` and `lead`, 63 functions, 55,175 bytes (46 of the `caller-only` rows are counted, section "Total"). [Component ownership](../RE-001-node115-fde-component-ownership/README.md)
   found one calling component right in only 168 of 1,677 cases. A `caller-only` row is therefore an inference, not a
   proved owner: total.py counts only those whose callers are all counted rows, and that part of the total (46 rows, 39,738 B)
   stays provisional until each body is compared or given its dependency tag.
@@ -131,7 +134,7 @@ python3 -B tools/run_tests.py --only test_consensus_owned_inventory_115.py
 
 Needs numpy. Every altered input in `controls()` changes the result: a dropped window, a window registered elsewhere, an
 added outside caller, a withheld generic helper, a withheld variant-name list, a consensus caller of an inlined row, an
-unregistered lead caller, a withheld owner table, a withheld emulation list, a withheld linked-symbol table and withheld pool literals. Output: [offline.log](offline.log).
+unregistered lead caller, a consensus caller added to an `ancestors-elsewhere` row, a withheld owner table, a withheld emulation list, a withheld linked-symbol table and withheld pool literals. Output: [offline.log](offline.log).
 
 ## Total
 
@@ -148,19 +151,19 @@ Compared means a relocation-qualified window of the same extent in `research/cat
 | `type-strings`, `emulated-entry`, `pool-literal` | 4 | 19,935 | 0 | 0 |
 | `private-callee` (caller-only, all callers counted) | 46 | 39,738 | 0 | 0 |
 | **Counted** | **795** | **548,375** | **715** | **180** |
-| not counted: `lead`, `lead-library`, `callers-elsewhere`, `other-source`, `inlined-into-other`, library/base instances, `owner-table`, `linked-elsewhere`, 7 `caller-only` | 137 | 254,241 | | |
+| not counted: `lead`, `lead-library`, `ancestors-elsewhere`, `callers-elsewhere`, `other-source`, `inlined-into-other`, library/base instances, `owner-table`, `linked-elsewhere`, 7 `caller-only` | 137 | 254,241 | | |
 
 Previous snapshots: ~11:00 UTC 803 counted, 716 compared; ~12:10 UTC 801 counted, 719 compared (180 raw-equal). Since
 then 6 windows left consensus by owner corrections (RetiredSigner x3 and EpochValues x2 to staking, UserUsd to l1-shared,
 [owner corrections](../RE-008-node115-consensus-owner-corrections/README.md)), and other lanes registered or moved rows of the
 set. The 715 compared windows: 180 raw-equal, 535 equal outside relocation fields. Two registered windows have no
 comparison of the same extent. [summary.json](summary.json) holds the per-class figures. The count is a floor for
-consensus. Each `lead` (43 rows, 29,883 B) and `lead-library` row (20, 32,085 B) that turns out to be consensus code
+consensus. Each `lead` (10 rows, 9,006 B) and `lead-library` row (20, 32,085 B) that turns out to be consensus code
 raises it, and `total.py --write` then records the new count. `total.py` exits non-zero when the function or byte counts differ from
 summary.json. Its control adds a caller from outside the set to one private callee, and the rule must then drop that row.
 
 ## Next
 
-Decide the 79 `lead` and `lead-library` rows and the 11 uncounted `caller-only` rows from type evidence (field names, layouts, matched bodies). Add each recovered
+Decide the 30 `lead` and `lead-library` rows and the 11 uncounted `caller-only` rows from type evidence (field names, layouts, matched bodies). Add each recovered
 consensus type to [types.tsv](types.tsv) with its definition file. Rerun `inventory.py --write` and then
 `total.py --write` after each decision, and copy the totals into `research/progress.json`.

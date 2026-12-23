@@ -163,6 +163,34 @@ def pool_literals(g, rows):
     return out
 
 
+DEPTH = 5  # caller levels walked above a lead
+
+
+def ancestry(g, start, consensus, frontier, depth=DEPTH):
+    """Walk callers of a lead through unregistered, unsourced functions. Stops at consensus rows or consensus panic
+    paths ("consensus"), at other registered windows or other first-party panic paths ("elsewhere"). Returns
+    "elsewhere" only when every branch stopped outside consensus within the depth limit; else None or "consensus"."""
+    seen, level, hits = {start}, [start], set()
+    for _ in range(depth):
+        nxt = []
+        for f in level:
+            for c in sorted(g.callers_of.get(f, ())):
+                if c in seen:
+                    continue
+                seen.add(c)
+                first = paths(g, c)[0]
+                if c in consensus or any(p.startswith(OWN) for p in first):
+                    return "consensus"
+                if c in frontier or any(not p.startswith(SHARED) for p in first):
+                    hits.add(c)
+                else:
+                    nxt.append(c)
+        level = nxt
+        if not level:
+            break
+    return "elsewhere" if hits and not level else None
+
+
 def classify(g, registered, frontier, leads, types=None, generics=None, proved=None, entries=None, pools=True, links=None):
     """registered: consensus windows. frontier: other registered starts. leads: extra rows to place."""
     users = sorted({s for t in g.data_users if t in g.rel for s in g.data_users[t]})
@@ -214,11 +242,15 @@ def classify(g, registered, frontier, leads, types=None, generics=None, proved=N
         rows[s] = "linked-elsewhere"
     for s in pool_literals(g, rows) if pools else ():
         rows[s] = "pool-literal"
+    consensus = {s for s, c in rows.items() if not c.startswith(("lead", "other", "inlined", "callers-elsewhere"))}
+    for s in [s for s, c in rows.items() if c == "lead"]:
+        if ancestry(g, s, consensus, frontier) == "elsewhere":
+            rows[s] = "ancestors-elsewhere"
     return rows
 
 
 def table(g, rows):
-    grown = {s for s, c in rows.items() if not c.startswith(("lead", "other", "inlined"))}
+    grown = {s for s, c in rows.items() if not c.startswith(("lead", "other", "inlined", "ancestors"))}
     out = []
     for s in sorted(rows):
         callers = g.callers_of.get(s, set())
@@ -263,6 +295,10 @@ def controls(g, registered, frontier, leads, rows):
     yield "consensus caller of inlined row", classify(called, registered, frontier, leads).get(mixed) != rows[mixed]
     lead = next(s for s in sorted(rows) if rows[s] == "callers-elsewhere")
     yield "lead caller unregistered", classify(g, registered, frontier - {min(g.callers_of[lead])}, leads).get(lead) != rows[lead]
+    far = next(s for s in sorted(rows) if rows[s] == "ancestors-elsewhere")
+    linked_in = copy(g)
+    linked_in.callers_of = {**g.callers_of, far: g.callers_of.get(far, set()) | {min(registered)}}
+    yield "consensus ancestor of a far lead", classify(linked_in, registered, frontier, leads).get(far) != rows[far]
     yield "owner table withheld", classify(g, registered, frontier, leads, proved={}) != rows
     yield "emulation list withheld", classify(g, registered, frontier, leads, entries={}) != rows
     yield "linked table withheld", classify(g, registered, frontier, leads, links={}) != rows
@@ -305,7 +341,10 @@ def main():
         rows = classify(g, own & set(g.fde), other, leads)
         near = {c for s in rows for c in g.calls.get(s, ())} | leads
         near |= {s for s in other if s in g.fde and any(p.startswith(OWN) for p in paths(g, s)[0])}
-        near |= {c for s in leads for c in g.callers_of.get(s, ())}
+        level = set(leads)
+        for _ in range(DEPTH):
+            level = {c for s in level for c in g.callers_of.get(s, ())} - near
+            near |= level
         put("registered.tsv", ["start"], [{"start": hex(s)} for s in sorted(own & set(g.fde))])
         put("frontier.tsv", ["start"], [{"start": hex(s)} for s in sorted(near & other)])
     registered, frontier = column("registered.tsv"), column("frontier.tsv")
