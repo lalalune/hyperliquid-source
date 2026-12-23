@@ -34,11 +34,25 @@ _PAIR_TABLE = "".join("%02d" % i for i in range(100))
 _UINT64_MAX = (1 << 64) - 1
 
 
+def _require_constants(pair_table=False):
+    # The mask and digit-pair table are the routine's own: a
+    # rebound or deleted module field is not them -- a lying
+    # pair table spelled digits the conversion never writes,
+    # and a deleted constant crashed raw with NameError.
+    if type(globals().get("_UINT64_MAX")) is not int or \
+            globals().get("_UINT64_MAX") != (1 << 64) - 1:
+        raise ValueError("uint64 mask is not the native qword mask")
+    if pair_table and globals().get("_PAIR_TABLE") != \
+            "".join("%02d" % i for i in range(100)):
+        raise ValueError("digit-pair table is not the routine's table")
+
+
 def _digit_count(value):
     # The count is over the masked rsi qword format_uint passes in:
     # a bool/float/str or int subclass, a negative, or a value past
     # 2**64-1 is not that qword -- before, True counted as 1 digit,
     # -1 as 1, and 2**64 as 20 digits the routine never sizes.
+    _require_constants()
     if type(value) is not int or not 0 <= value <= _UINT64_MAX:
         raise TypeError("value must be an exact unsigned 64-bit int")
     if value <= 9:
@@ -69,6 +83,7 @@ def _digit_count(value):
 
 def format_uint(value):
     """Return the decimal string for unsigned 64-bit ``value``."""
+    _require_constants(pair_table=True)
     if type(value) is not int:
         raise TypeError("value must be an int")
     value &= _UINT64_MAX
