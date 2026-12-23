@@ -36,6 +36,129 @@ PASSTHROUGH = 6
 MASK96 = (1 << 96) - 1
 SCALE_MAX = 28
 
+def _pinned(name, expected):
+    # SHA pins the captured node #115 image,
+    # KERNEL/OUTER the converter 0x5c43c60 and its
+    # f64 caller 0x43099f0, OK_TAG/ERR_TAG/
+    # PASSTHROUGH the result and passthrough tags,
+    # MASK96 the 96-bit mantissa mask, SCALE_MAX
+    # the 28-digit scale clamp, SITE_* the caller
+    # stub sites, STR_PTR/ZERO_CONST the string
+    # pointer and zero-constant addresses, and
+    # KERNEL_MUTANTS/CALLER_MUTANTS/PATCHES/
+    # EDGE_BITS the mutant, byte-patch and edge
+    # tables; U64/IN/OUT/SP/MARK/RSP0 must stay
+    # the shared evaluator's cpu.* layout values
+    # they were derived from: rebound or deleted,
+    # another image/body/tag/clamp was spelled,
+    # the mantissa wrapped at another width, a
+    # stub intercepted another call, buffers/stack
+    # moved, or the controls/cases covered other
+    # mutants, patches or edge values.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('SHA', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('KERNEL', 96746592)
+    _pinned('OUTER', 70294000)
+    _pinned('OK_TAG', 418)
+    _pinned('ERR_TAG', 176)
+    _pinned('PASSTHROUGH', 6)
+    _pinned('SITE_READ', 70294031)
+    _pinned('SITE_PARSE', 70294088)
+    _pinned('SITE_KERNEL', 70294276)
+    _pinned('SITE_DROP', 70294374)
+    _pinned('SITE_FREE', 70294432)
+    _pinned('SITE_FREE_PAD', 70294488)
+    _pinned('STR_PTR', 1929379840)
+    _pinned('ZERO_CONST', (4543428, 4543436))
+    _pinned('KERNEL_MUTANTS', ('no_div5',
+ 'odd_always_half',
+ 'floor_trim',
+ 'round_gt5',
+ 'round_up_any',
+ 'limit_53',
+ 'ignore_sign',
+ 'no_overflow_refusal',
+ 'scale_29',
+ 'scale_27',
+ 'tiny_100',
+ 'no_strip',
+ 'no_tiny_exit',
+ 'f32_limit_52',
+ 'top_bit_94',
+ 'flags_shift_15',
+ 'no_clamp',
+ 'sign_inverted'))
+    _pinned('CALLER_MUTANTS', ('denormal_bias_1075',
+ 'no_implicit_bit',
+ 'zero_sign_dropped',
+ 'nonfinite_accepted',
+ 'free_tags_5',
+ 'free_ignore_null',
+ 'passthrough_tag7',
+ 'kernel_is64_0',
+ 'kernel_round_0',
+ 'wrong_flag_sign'))
+    _pinned('PATCHES', ((96747426, 5, 16, 32, 'f64 trim limit 2^52 -> 2^53'),
+ (96747102, 3, 28, 29, 'scale clamp 28 -> 29'),
+ (96746957, 0, 126, 124, 'jle -> jl after the exponent-ten loops'),
+ (96747057, 3, 227, 226, 'clamp threshold -29 -> -30'),
+ (96747528, 3, 4, 5, 'round-half-up threshold 4 -> 5 in the f64 trim'),
+ (96746840, 0, 126, 127, 'halving loop condition jle -> jg'),
+ (96747646, 6, 1, 2, 'f32 trim limit 2^24 -> 2^25'),
+ (96747921, 0, 119, 114, 'zero-strip ja -> jb'),
+ (96747234, 0, 114, 115, 'tiny-value exit jb -> jae'),
+ (96746842, 2, 1, 2, 'odd test bit 1 -> bit 2'),
+ (96747339, 1, 132, 133, 'rounding flag test inverted'),
+ (96747348, 1, 132, 133, 'is64 flag test inverted'),
+ (96747357, 1, 137, 136, 'negative-exponent test inverted'),
+ (70294148, 1, 141, 140, 'non-finite test inverted'),
+ (70294208, 2, 205, 204, 'exponent bias 1075 -> 1076'),
+ (70294241, 1, 206, 207, 'denormal exponent -1074 -> -1073'),
+ (70294264, 2, 1, 0, 'is64 argument 1 -> 0'),
+ (70294270, 2, 1, 0, 'rounding argument 1 -> 0'),
+ (70294041, 2, 6, 5, 'passthrough tag 6 -> 5'),
+ (70294292, 2, 1, 2, 'converter success tag 1 -> 2'),
+ (70294411, 1, 146, 147, 'free condition tag range inverted')))
+    _pinned('EDGE_BITS', (0,
+ 9223372036854775808,
+ 1,
+ 9223372036854775809,
+ 4503599627370495,
+ 4503599627370496,
+ 4607182418800017408,
+ 13830554455654793216,
+ 4591870180066957722,
+ 4621819117588971520,
+ 9218868437227405311,
+ 18442240474082181119,
+ 9218868437227405312,
+ 18442240474082181120,
+ 9221120237041090560,
+ 9218868437227405313,
+ 4503599627370496,
+ 4503599627370495,
+ 4368491638549381119,
+ 4845873199050653696,
+ 4890909195324358656,
+ 4950912855330343670,
+ 4487126258331716666,
+ 6908521828386340864,
+ 2305843009213693952))
+    _pinned('MASK96', (1 << 96) - 1)
+    _pinned('SCALE_MAX', 28)
+    _pinned('U64', cpu.U64)
+    _pinned('IN', cpu.INPUT)
+    _pinned('OUT', cpu.INPUT + 0x1000)
+    _pinned('SP', cpu.STACK + 0x10000)
+    _pinned('MARK', cpu.RETURN_MARK)
+    _pinned('RSP0', cpu.STACK + 0x10000 - 0xf8)
+
+
+
 
 class Machine(cpu.Machine):
     """Shared evaluator plus ror by an immediate (used by the divisibility test)."""
@@ -95,6 +218,7 @@ def finish(m, limit=2_000_000):
 
 def run_kernel(image, lo, mid, hi, e2, positive, is64, rounding):
     """Execute 0x5c43c60 on one input; returns (tag, flags, hi, lo_mid, steps, pcs)."""
+    _pinned_constants()
     check_kernel_args(lo, mid, hi, e2, positive, is64, rounding)
     m = Machine(image)
     wr(m, IN, struct.pack("<III", lo, mid, hi))
@@ -130,6 +254,7 @@ def div10_round(x, mut=()):
 
 def spec_kernel(lo, mid, hi, e2, positive, is64, rounding, mut=()):
     """Return None for the refusal, else (flags, hi, lo_mid) of the produced decimal."""
+    _pinned_constants()
     check_kernel_args(lo, mid, hi, e2, positive, is64, rounding)
     m = lo | (mid << 32) | (hi << 64)
     e10 = e2
@@ -206,6 +331,7 @@ def check_kernel_args(lo, mid, hi, e2, positive, is64, rounding):
 def load_image(data):
     if type(data) is not bytes:
         raise cpu.ToolError("load_image requires exact bytes data")
+    _pinned_constants()
     if hashlib.sha256(data).hexdigest() != SHA:
         raise cpu.ToolError("input binary digest differs from node #115")
     return cpu.Image(data)
@@ -250,6 +376,7 @@ class Caller(Machine):
 
 
 def run_caller(image, case):
+    _pinned_constants()
     m = Caller(image)
     m.case, m.trace, m.kernel_args = case, [], None
     wr(m, OUT, bytes(0x20))
@@ -266,6 +393,7 @@ def run_caller(image, case):
 
 
 def zero_bytes(image):
+    _pinned_constants()
     out = b""
     for va, n in zip(ZERO_CONST, (8, 4)):
         off = image.file_offset(va)
@@ -275,6 +403,7 @@ def zero_bytes(image):
 
 def spec_caller(image, case, mut=()):
     """Return (tag, payload, trace, kernel_args) the caller must produce for the stub answers in `case`."""
+    _pinned_constants()
     t = [("read", 0x30, STR_PTR + case["ptr"], case["len"])]
     tag = case["tag"]
     blob = case["blob"]
@@ -408,6 +537,7 @@ EDGE_BITS = (0, 1 << 63, 1, (1 << 63) | 1, (1 << 52) - 1, 1 << 52, 0x3ff00000000
 
 
 def caller_case(rng, index):
+    _pinned_constants()
     tag = rng.choice((6, 6, 6, 0, 1, 2, 3, 4, 5, 7, 8, 9)) if index % 3 else 6
     blob = bytes(rng.getrandbits(8) for _ in range(28))
     if rng.getrandbits(2) == 0:
@@ -433,11 +563,13 @@ def caller_case(rng, index):
 
 
 def tag_name(t):
+    _pinned_constants()
     return {OK_TAG: "ok", ERR_TAG: "err"}.get(t, "tag%#x" % t)
 
 
 def program_extents(image, data):
     """Instruction boundaries of the two bodies, from the FDE extents of the binary."""
+    _pinned_constants()
     import fde_extents as fe
     ends = {row["start"]: row["end"] for row in fe.fde_extents(data)[1]}
     out = {}
@@ -483,6 +615,7 @@ def patched(image, va, at, old, new):
 
 def battery(image, rng_seed=77):
     """Small fixed mix of converter and caller inputs with their real outputs, used by the controls."""
+    _pinned_constants()
     rng = random.Random(rng_seed)
     kernel, caller = [], []
     for kind, n in (("tiny", 8), ("f64_small", 14), ("f64_mid", 16), ("f64_wide", 3), ("f32", 14), ("wide_mantissa", 30),
@@ -508,6 +641,7 @@ def caller_matches(image, case, real, mut=()):
 
 def control_results(image, data):
     """Yield (name, kind, detected) for every negative control."""
+    _pinned_constants()
     kb, cb = battery(image)
 
     def kernel_catch(mut):
@@ -564,6 +698,7 @@ def write_evidence(out, image, data):
         str(out).encode("utf-8")
     except UnicodeEncodeError:
         raise cpu.ToolError("write_evidence requires an exact out path")
+    _pinned_constants()
     out.mkdir(parents=True, exist_ok=True)
     summary = {"kernel_cases": 0, "kernel_mismatch": 0, "kernel_refused": 0, "caller_cases": 0, "caller_mismatch": 0}
     seen = set()
