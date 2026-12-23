@@ -5,6 +5,7 @@ use std::fs;
 use std::net::{Ipv4Addr, SocketAddr};
 use std::sync::{Arc, RwLock};
 
+use clearinghouse::spot_clearinghouse::SpotTokenSpec;
 use evm_rpc::gas_price::{ParentGas, gas_price_quote};
 use global_constants::ChainName;
 use hl_node::block_actions::encode_payload;
@@ -39,6 +40,7 @@ fn probe_code() -> Vec<u8> {
 struct Node {
     dir: std::path::PathBuf,
     server: Option<LocalHttpServer>,
+    engine: Arc<RwLock<NodeEngine>>,
 }
 
 impl Node {
@@ -77,8 +79,9 @@ impl Node {
         state.sstore(PROBE, [0; 32], [7; 32]);
         state.set_account(USER, EvmAccountRecord { nonce: 5, balance: 99, code_hash: [0; 32] });
         drop(state);
+        let engine = Arc::new(RwLock::new(eng));
         let server = LocalHttpServer::start(
-            Arc::new(RwLock::new(eng)),
+            Arc::clone(&engine),
             HttpServerConfig {
                 bind_addr: SocketAddr::from((Ipv4Addr::LOCALHOST, 0)),
                 serve_info: false,
@@ -86,7 +89,7 @@ impl Node {
             },
         )
         .unwrap();
-        Self { dir, server: Some(server) }
+        Self { dir, server: Some(server), engine }
     }
 
     fn rpc(&self, method: &str, params: &str) -> Value {
@@ -322,4 +325,45 @@ fn state_overrides_change_only_the_simulation() {
     assert_eq!(latest("eth_getStorageAt", r#","0x0""#), format!("0x{}", "07".repeat(32)));
     let code: String = probe_code().iter().map(|byte| format!("{byte:02x}")).collect();
     assert_eq!(latest("eth_getCode", ""), format!("0x{code}"));
+}
+
+/// The read precompiles look at the state of the node, directly or from a contract.
+/// `research/work-items/RE-012-i11361-simulation-reads`.
+#[test]
+fn simulations_read_the_core_state() {
+    let node = Node::start("reads", None);
+    {
+        let mut engine = node.engine.write().unwrap();
+        engine.perps_mut().balances.insert(USER, 77);
+        engine.register_spot_token(SpotTokenSpec { name: "USDC".into(), sz_decimals: 8, wei_decimals: 8 });
+        engine.credit_spot_user_balance(USER, 0, 55).unwrap();
+        engine.credit_staking_balance(USER, 33);
+    }
+    let of_user = format!("{}{}", "0".repeat(24), &format_hex_20(&USER)[2..]);
+    let call = |to: &str, data: &str| node.rpc("eth_call", &format!(r#"[{{"to":"{to}","data":"0x{data}"}}]"#));
+    let read = |suffix: &str| format!("0x{}{suffix}", "0".repeat(36));
+    for (suffix, data, want) in [
+        ("0801", format!("{of_user}{}", word(0)), vec![55, 0, 0]),
+        ("0803", of_user.clone(), vec![77]),
+        ("0805", of_user.clone(), vec![0, 33, 0, 0]),
+        ("0809", String::new(), vec![3]),
+    ] {
+        let want = want.into_iter().map(word).collect::<String>();
+        assert_eq!(call(&read(suffix), &data)["result"], format!("0x{want}"), "{suffix}");
+        // A contract that hands its calldata to the precompile and returns the reply.
+        let code = format!("0x3660006000376000600036600061{suffix}5afa503d6000803e3d6000f3");
+        let to = format_hex_20(&PROBE);
+        let reply = node.rpc(
+            "eth_call",
+            &format!(r#"[{{"to":"{to}","data":"0x{data}"}},"latest",{{"{to}":{{"code":"{code}"}}}}]"#),
+        );
+        assert_eq!(reply["result"], format!("0x{want}"), "{suffix} from a contract");
+    }
+    let bad_token = call(&read("0801"), &format!("{of_user}{}", word(9_999)));
+    assert_eq!(bad_token["error"]["code"], -32003, "{bad_token}");
+    // `0x0810` reads the users table, which this node does not keep.
+    for method in ["eth_call", "eth_estimateGas"] {
+        let reply = node.rpc(method, &format!(r#"[{{"to":"{}","data":"0x{of_user}"}}]"#, read("0810")));
+        assert_eq!(reply["error"]["code"], -32000, "{method} {reply}");
+    }
 }

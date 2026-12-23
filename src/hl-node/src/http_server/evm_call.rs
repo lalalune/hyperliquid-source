@@ -16,9 +16,9 @@
 //!   `RE-012-i11361-state-overrides`).
 //! - Mode-13 intrinsic gas and EIP-7623 calldata floor (`evm::gas::{compute_mode13_gas,
 //!   admit_mode13_gas}`).
-//! - Standard + HyperEVM read precompiles (`evm::HyperEvmPrecompiles`): supports
-//!   `0x02` (SHA-256), `0x04` (Identity), and `0x0809` (`L1BlockNumber`); any other
-//!   unimplemented precompile fails explicitly instead of silently returning `0x`.
+//! - The HyperEVM read precompiles read the state of the node (`engine::read_precompiles`,
+//!   `RE-012-i11361-simulation-reads`). A simulation that needs one without an answer here ends
+//!   with an error instead of a wrong result.
 //! - Execution runs against an ephemeral `evm::journal::Journal` over `&NodeEngine`
 //!   and is never committed back to persistent state.
 
@@ -37,10 +37,9 @@ use evm::interpreter::{
 };
 use evm::journal::Journal;
 use evm::result_hex::format_result_bytes;
-use evm::system::{BIG_BLOCK_GAS_LIMIT, IntegerReadInput};
+use evm::system::BIG_BLOCK_GAS_LIMIT;
 use evm::{
-    AccessListItem, Address, B256, HyperEvmPrecompiles, ReadPrecompileProvider,
-    TxKind, U256, keccak256,
+    AccessListItem, Address, B256, HyperEvmPrecompiles, TxKind, U256, keccak256,
 };
 use evm_rpc::gas_price::gas_price_quote;
 use evm_rpc::parse_block_id_text;
@@ -48,6 +47,7 @@ use node115_base::address_text::parse_address20;
 use serde::de::{self, Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
 use serde::Deserialize;
 
+use crate::engine::read_precompiles::ReadPrecompiles;
 use crate::engine::{NodeEngine, format_hex_20, parse_hex_32};
 
 use super::block_overrides::BlockOverrides;
@@ -159,28 +159,6 @@ impl EvmDatabase for EngineEvmDb<'_> {
             recorded
         } else {
             self.engine.block_digest_at_height(number).unwrap_or([0u8; 32])
-        }
-    }
-}
-
-/// Read-precompile provider answering `0x0809` (`L1BlockNumber`) from `NodeEngine`.
-struct EngineReadProvider {
-    l1_block: u64,
-}
-
-impl ReadPrecompileProvider for EngineReadProvider {
-    fn query_read_precompile(
-        &self,
-        suffix: u16,
-        _raw_input: &[u8],
-        _decoded_integer: Option<IntegerReadInput>,
-    ) -> Result<Vec<u8>, String> {
-        if suffix == 0x0809 {
-            let mut out = vec![0u8; 32];
-            out[24..32].copy_from_slice(&self.l1_block.to_be_bytes());
-            Ok(out)
-        } else {
-            Err(format!("read precompile 0x{suffix:04x} is not available"))
         }
     }
 }
@@ -533,7 +511,7 @@ fn hex_nibble(byte: u8) -> Option<u8> {
 
 struct PreparedExecution<'a> {
     db: EngineEvmDb<'a>,
-    read_provider: EngineReadProvider,
+    read_provider: ReadPrecompiles<'a>,
     ctx: ExecContext,
     breakdown: evm::Mode13GasBreakdown,
     gas_cap: u64,
@@ -645,7 +623,7 @@ impl ParsedSimulation {
 
         Ok(PreparedExecution {
             db,
-            read_provider: EngineReadProvider { l1_block: engine.latest_height() },
+            read_provider: ReadPrecompiles::new(engine),
             ctx,
             breakdown,
             gas_cap,
@@ -733,6 +711,10 @@ impl ParsedSimulation {
                 )));
             }
         };
+
+        if prep.read_provider.missing() {
+            return Err(RpcError::Unavailable(self.method));
+        }
 
         // As the block executor accounts it: EIP-3529 refund cap and EIP-7623 floor.
         let spent = gas_limit - outcome.gas_left;
