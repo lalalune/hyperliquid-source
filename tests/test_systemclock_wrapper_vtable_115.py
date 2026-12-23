@@ -220,10 +220,59 @@ def test_emulated_offsets_and_counters():
     assert emu.call_slot(21) == 1000
     assert emu.call_slot(22) == 1_000_000
     assert emu.cpu_count == 2
+    # Both +0x48 (frozen) and +0x49 (sleep_advances) clear: 0x6025b40
+    # increments +0x38 and forwards without modifying +0x40.
+    emu.call_slot(23, 7)
+    assert emu.sleep_count == 1
+    assert emu.emulated_offset == 40
+    assert leaf.slept_micros == 7
+
+
+def test_emulated_sleep_flag_matrix_and_get_current_time():
+    # 0x6025b40: (+0x48=True, +0x49=False) accumulates +0x40 AND forwards.
+    leaf = m.PosixClock(now_micros=1000)
+    emu = m.EmulatedSystemClock(target=leaf)
+    emu.frozen = True
+    emu.sleep_advances = False
+    emu.emulated_offset = 40
     emu.call_slot(23, 7)
     assert emu.sleep_count == 1
     assert emu.emulated_offset == 47
     assert leaf.slept_micros == 7
+
+    # 0x6025b40: (+0x49=True, +0x48=False) accumulates +0x40 and returns
+    # WITHOUT forwarding to wrapped slot 23 (0x6025b78: cmpb $0,+0x49 -> ret).
+    leaf2 = m.PosixClock(now_micros=1000)
+    emu2 = m.EmulatedSystemClock(target=leaf2)
+    emu2.frozen = False
+    emu2.sleep_advances = True
+    emu2.emulated_offset = 100
+    emu2.call_slot(23, 250)
+    assert emu2.sleep_count == 1
+    assert emu2.emulated_offset == 350
+    assert leaf2.slept_micros == 0
+
+    # 0x6025b70: movslq %esi,%rax sign-extends 32-bit micros; 0x6025b44/a34
+    # lock addl wraps 32-bit sleep_count and cpu_count.
+    emu2.sleep_count = 0xFFFFFFFF
+    emu2.cpu_count = 0xFFFFFFFF
+    emu2.call_slot(23, 0xFFFFFFFF)  # -1 as signed 32-bit int
+    assert emu2.sleep_count == 0
+    assert emu2.emulated_offset == 349
+    emu2.call_slot(21)
+    assert emu2.cpu_count == 0
+
+    # 0x6025eb0: GetCurrentTime reads +0x30 when frozen (+0x48 set), or
+    # wrapped slot 24 when unfrozen, then adds trunc(emulated_offset / 1e6).
+    leaf3 = m.PosixClock(now_micros=1_700_000_000)
+    emu3 = m.EmulatedSystemClock(target=leaf3, base_epoch_seconds=1_600_000_000)
+    emu3.emulated_offset = 2_999_999
+    assert emu3.call_slot(24) == 1_700_000_002
+    emu3.frozen = True
+    assert emu3.call_slot(24) == 1_600_000_002
+    # Negative offset truncates toward zero (0x6025fa3 sar $0x3f; sub %rcx,%rdx).
+    emu3.emulated_offset = -2_999_999
+    assert emu3.call_slot(24) == 1_599_999_998
 
 
 def test_time_to_string_forwards():
