@@ -1,7 +1,7 @@
 //! Monomorphisations of serde_json 1.0.154 sequence writers over L1Map-shaped containers.
 use json_seq_ext::{I1, I2, U1, U2, X1, X2, Z1, Z2};
 use serde::{Serialize, Serializer};
-use std::collections::{btree_map, BTreeMap, VecDeque};
+use std::collections::{btree_map, BTreeMap, BTreeSet, VecDeque};
 use std::hint::black_box;
 use std::marker::PhantomData;
 
@@ -352,6 +352,7 @@ fn wrapped() {
     scalars!(String; U1 U2);
 }
 fn main() {
+    sets();
     wrapped();
     newtypes();
     pairs();
@@ -370,4 +371,22 @@ fn main() {
         W<3>,
         W<4>
     );
+}
+/// Out-of-line payload of N bytes with byte alignment.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Bn<const N: usize>(pub [u8; N]);
+impl<const N: usize> Serialize for Bn<N> {
+    #[inline(never)]
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_str(if self.0[0] as usize == N { "a" } else { "b" })
+    }
+}
+/// Sets of u32 as pair values, whose sequence writer other users keep out of line, and byte-aligned values.
+#[inline(never)]
+fn sets() {
+    both::<H160, BTreeSet<u32>>();
+    both::<u64, BTreeSet<u32>>();
+    emit(Vec::<BTreeSet<u32>>::new());
+    emit(BTreeSet::<u32>::new());
+    both::<H160, Bn<21>>();
 }
