@@ -147,27 +147,36 @@ def make_element(flag, value):
 
 
 def collection(obj):
-    """The rebuilt collection in scan order."""
+    """The rebuilt collection in scan order.
+
+    +0xdd8 (`coll_size`) is the inline stack count (0..8, incremented
+    only on the inline arm 0x5f6c0dd..0x5f6c0fd); records past the 8
+    inline slots live in the heap vector (`coll_heap`, +0xe68/+0xe70),
+    matching rocksdb::autovector<T, 8>.
+    """
     _exact_obj(obj)
     size = _u64(obj["coll_size"])
     head = _exact_array(obj["coll_inline"], "coll_inline")[:min(size, 8)]
-    tail = (_exact_array(obj["coll_heap"], "coll_heap")[:max(size - 8, 0)]
-            if size > 8 else [])
-    return head + tail
+    tail = (_exact_array(obj["coll_heap"], "coll_heap")
+            if size >= 8 else [])
+    return head + list(tail)
 
 
 def _append_record(obj, record):
-    size = obj["coll_size"]
+    size = _u64(obj["coll_size"])
     if size <= 7:
-        # Inline arm: first qword is zeroed, then only its low dword
-        # is copied from the scan record.
+        # Inline arm (0x5f6c0dd..0x5f6c113): zero record, increment
+        # +0xdd8 inline count (up to 8), then copy low dword + element.
         record = (_exact(record[0], 32, "record first dword"), record[1])
         inline = obj["coll_inline"]
         if len(inline) <= size:
             inline.append(record)
         else:
             inline[size] = record
+        obj["coll_size"] = (size + 1) & MASK64
     else:
+        # Heap arm (0x5f6c118..0x5f6c258): pushes onto +0xe68/+0xe70
+        # vector without modifying +0xdd8 (`coll_size` stays at 8).
         heap = obj["coll_heap"]
         if len(heap) >= obj["coll_heap_capacity"]:
             if len(heap) == MAX_ELEMENTS:
@@ -179,7 +188,6 @@ def _append_record(obj, record):
         # Heap arm copies the full 16-byte record (movdqu): the first
         # qword is preserved whole, at qword width.
         heap.append((_exact(record[0], 64, 'record first qword'), record[1]))
-    obj["coll_size"] = size + 1
 
 
 def recompute(obj):
