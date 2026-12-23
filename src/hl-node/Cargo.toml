@@ -31,7 +31,7 @@ info-api = { path = "../info-api" }
 l1-shared = { path = "../l1-shared" }
 node115-agent-erase-state = { path = "../node115-agent-erase-state", features = ["tracker"] }
 node115-nonce-key-decode = { path = "../node115-nonce-key-decode" }
-net-utils = { path = "../net-utils", features = ["async-tcp", "channels", "peer-stream"] }
+net-utils = { path = "../net-utils", features = ["async-tcp", "channels", "peer-stream", "tcp-client", "tcp-reports", "profiled-lock"] }
 node-runtime = { path = "../node-runtime" }
 node115-abci = { path = "../node115-abci" }
 node115-abci-checkpoint-replay-fixture = { path = "../node115-abci-checkpoint-replay-fixture" }
@@ -222,6 +222,11 @@ pin-project-lite = { path = "../net-utils/vendor/pin-project-lite-0.2.19" }
 pin-utils = { path = "../net-utils/vendor/pin-utils-0.1.1" }
 socket2 = { path = "../net-utils/vendor/socket2-0.6.5" }
 tokio = { path = "../net-utils/vendor/tokio-1.53.1" }
+getrandom = { path = "../net-utils/vendor/getrandom-0.2.17" }
+ppv-lite86 = { path = "../net-utils/vendor/ppv-lite86-0.2.21" }
+rand = { path = "../net-utils/vendor/rand-0.8.5" }
+rand_chacha = { path = "../net-utils/vendor/rand_chacha-0.3.1" }
+rand_core = { path = "../net-utils/vendor/rand_core-0.6.4" }
 tokio-macros = { path = "../net-utils/vendor/tokio-macros-2.7.2" }
 zerocopy = { path = "../net-utils/vendor/zerocopy-0.8.66" }
 

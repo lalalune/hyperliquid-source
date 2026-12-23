@@ -51,3 +51,14 @@ for the rest of the function to match.
 - `census.py`: `--verify` checks the committed window against the node; the differing offsets must equal the
   recorded list, and the label must say `unmatched same-extent candidate`.
 - `bodies.bin`, `windows.json`: the compiled body, the window, relocations and the recorded differences.
+
+## Panic locations (2026-12-23 follow-up)
+
+The lookup (`Meta::get`, `Meta::price_decimals`) now lives in [l1/src/perp_meta.rs](l1/src/perp_meta.rs), a
+path module of perp.rs compiled with `--remap-path-prefix PACKET/l1=l1`, with the unwrap on line 163 column 38 and
+`MAX_DECIMALS - a.decimals` on line 287 column 28. The rebuild now loads Location records for
+`l1/src/perp_meta.rs` 163:38 and 287:28, the two the node loads (operand listing in offline.log, relocations at
++0x407 and +0x414). The body is unchanged (same bodies.bin digest); windows.json changed only in symbol hashes
+(the committed windows.json no longer reproduced on main before this change: rust_decimal and units hashes).
+`python3 tools/panic_locations_115.py research/work-items/RE-004-i3908-p02p-perp-price-candidate` reports
+2 first-party locations, 0 without harness code. The 84-byte store-order difference is unchanged.

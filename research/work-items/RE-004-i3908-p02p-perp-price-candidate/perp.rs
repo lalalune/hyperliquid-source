@@ -17,20 +17,10 @@ pub struct Meta {
     pad: [u64; 7],
     dex: u64,
 }
-impl Meta {
-    #[inline]
-    fn get(&self, asset: u64) -> Option<&Asset> {
-        if asset / 10_000 == self.dex {
-            self.assets.get((asset % 10_000) as usize)
-        } else {
-            None
-        }
-    }
-    fn price_decimals(&self, asset: u64) -> u8 {
-        let a = self.get(asset).unwrap();
-        MAX_DECIMALS - a.decimals
-    }
-}
+// The node's panic locations name l1/src/perp_meta.rs (163:38 row unwrap, 287:28 6 - decimals):
+// the lookup lives in that file, compiled with --remap-path-prefix PACKET/l1=l1.
+#[path = "l1/src/perp_meta.rs"]
+mod perp_meta;
 #[repr(C)]
 pub struct Quote {
     num: f64,
