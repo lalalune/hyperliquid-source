@@ -165,7 +165,10 @@ def test_status_move():
     check("move moves state", dst.state == "new")
     check("move zeroes src subcode", src.subcode == 0)
     check("move nulls src state", src.state is None)
-    check("move keeps src code byte", src.code == 3)
+    # 0x5fcdf86 movb $0x0,(%rsi) clears the source code byte too.
+    check("move zeroes src code byte", src.code == 0)
+    wide = m.status_move(m.Status(), m.Status(code=0x103))
+    check("move copies the code at byte width", wide.code == 3)
     # Self-move is a no-op.
     self_status = m.Status(code=5, subcode=6, state="keep")
     m.status_move(self_status, self_status)
@@ -617,7 +620,46 @@ def test_host_control_lifetime():
               and cur.control.use == 1)
 
 
+def test_native_widths():
+    # 0x5fd49ba addl / _M_release: use and weak are dwords.
+    cb = m.CountedBase(use=1 << 32, weak=1)
+    cb.release(True, lambda c: None)
+    check("release wraps use at dword width", cb.use == 0xFFFFFFFF)
+    cb = m.CountedBase(use=(1 << 32) + 1, weak=(1 << 32) + 1)
+    check("packed counts read as dwords", cb.packed() == m.PACKED_LAST)
+
+    def host(status, name=b"", factory=None, second=None, cfg=None):
+        clock = m.Clock(name_70=b"SystemClock", slot_90_is_default=True)
+        current = m.SharedPtr(clock, m.CountedBase(use=1, weak=1))
+        out = m.Status(code=9)
+        m.create_host(out, cfg or {}, b"other", m.SharedPtr(), current,
+                      lambda c, n: (status, name, None), factory,
+                      second or (lambda s, c, d, cur: m.Status()))
+        return out
+
+    # 0x5fd489f cmpb $0x0,0x20(%rsp).
+    check("translator code tested at byte width",
+          host(m.Status(code=0x100, state="t")).state is None)
+    # 0x5fd4ace movzbl / 0x5fd4ad9 cmp $0x3,%al, 0x5fd4ac9 cmpb.
+    unsupported = lambda f, n, s: m.Status(code=3, state="f")
+    check("config byte 1 tested at byte width",
+          host(m.Status(), b"x", unsupported,
+               cfg={"byte_1": 0x100}).code == 3)
+    check("config byte 1 set drops NotSupported",
+          host(m.Status(), b"x", unsupported,
+               cfg={"byte_1": 1}).code == 0)
+    # 0x5fd4990 test %al,%al on the predicate result.
+    clock = m.Clock(name_70=b"SystemClock", slot_90_is_default=True,
+                    predicate_80=lambda n: 0x100)
+    dest = m.SharedPtr()
+    m.create_host(m.Status(), {}, b"other", dest,
+                  m.SharedPtr(clock, m.CountedBase()),
+                  lambda c, n: (m.Status(), b"", None), None, None)
+    check("predicate result tested at byte width", dest.obj is None)
+
+
 def main():
+    test_native_widths()
     test_builder_layout()
     test_builder_temp_cleanup_noop()
     test_manager_ops()

@@ -100,8 +100,8 @@ hooks resolve that option by name?
   from 0x61f8b60. The registry structure and the helper contracts
   are open.
 - **Status move** (`0x5fcdf70`, 111 bytes): Status move-assignment.
-  Copies bytes 0..5, zeroes src bytes 1..5 (src byte 0, the code,
-  is kept), moves the state pointer at +0x08 (freeing dst's old
+  Copies bytes 0..5, zeroes src bytes 0..5 (the code byte
+  included), moves the state pointer at +0x08 (freeing dst's old
   state), returns dst. The create host uses it four times.
 - **Installer**: the builder's sole direct caller is 0x5fd1a14 in
   the static initializer FDE 0x5fd19a0..0x5fd1c56 (not pinned),
@@ -187,3 +187,16 @@ config_options+1 byte's meaning; whether the "id" fast path means
 "reset to default" or "release and return empty" in the caller's
 terms; the "target" string's role in the installer; the host's
 landing-pad stubs and LSDA call-site tables.
+
+## Correction: Status move and field widths
+
+- `status-move-5fcdf70.objdump.txt`: `5fcdf86: c6 06 00 movb $0x0,(%rsi)`
+  clears the source code byte along with bytes 1..5
+  (`5fcdf90`..`5fcdfbc`). The "left intact" wording in `records.json`
+  `status_move` is superseded by this note.
+- `host-5fd46c0.objdump.txt`: byte tests at `5fd489f` (`cmpb`, translator
+  code), `5fd4990` (`test %al,%al`, predicate), `5fd4ac9` (`cmpb`, config
+  byte 1) and `5fd4ace`/`5fd4ad9` (`movzbl`, `cmp $0x3,%al`); dword use-count
+  bumps at `5fd4715` and `5fd49ba` (`addl $0x1,0x8(%rbp)`).
+- `status_move()`, `CountedBase` and the create host in
+  `tools/optiontypeinfo_systemclock_115.py` now follow these widths.
