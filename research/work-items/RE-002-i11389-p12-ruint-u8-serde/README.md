@@ -20,6 +20,10 @@ and every relocation destination decodes to the same callee, GOT symbol or data 
 3 windows, 3,621 B, 3,281/3,281 non-relocation bytes equal, 85 relocations. Raw output:
 [offline.log](offline.log).
 
+`0x29fe120` (641 B) was registered meanwhile from another rebuild (`node115-i3922-sgsweep-29fe120`,
+RE-011-i3922-server-glue-unit-sweep); it is compared here but not registered or credited again.
+New windows here: `0x29fee40` and `0x2a00130`, 2,980 B.
+
 ## Observations
 
 - `0x29fe120` was listed with nearest label `ruint 1.21.1 FromStr` and `0x29fee40` with
