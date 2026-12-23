@@ -488,15 +488,9 @@ fn fallback_status_precedence() {
     let cases = [
         (["", &long[..], "1", "0"], Outcome::Status(0xb0)),
         ([&long, "", "1", "0"], Outcome::Status(0x158)),
-        (
-            ["1", "1e2", "NaN", ""],
-            Outcome::UnsupportedString { field: 1 },
-        ),
+        (["1", "1e2", "NaN", ""], Outcome::Status(0xb0)),
         (["1", "2", "-inf", "1e2"], Outcome::Status(0xb0)),
-        (
-            ["1", "2", "3", "1e-500"],
-            Outcome::UnsupportedString { field: 3 },
-        ),
+        (["1", "2", "3", "1e-500"], Outcome::Status(0x14a)),
     ];
     for (fees, expected) in cases {
         assert_eq!(start(&mut s, key(1), now, fees, &[]), expected);
@@ -507,4 +501,76 @@ fn fallback_status_precedence() {
         Outcome::Status(0x14d)
     );
     assert!(s.users.is_empty());
+}
+
+#[test]
+fn integral_fallback_limits() {
+    let now = Date::from_ce_days(719163).unwrap();
+    let long = "0".repeat(101);
+    for field in 0..4 {
+        for bad in [
+            "79228162514264355185729994752",
+            "-79228162514264355185729994752",
+            "1e29",
+            "-1e308",
+            "1.7976931348623157e308",
+        ] {
+            let mut s = state();
+            let mut fees = ["0"; 4];
+            fees[field] = bad;
+            if field < 3 {
+                fees[field + 1] = &long;
+            }
+            assert_eq!(
+                start(&mut s, key(1), now, fees, &[]),
+                Outcome::Status(0xb0),
+                "{bad} {field}"
+            );
+            assert!(s.users.is_empty());
+        }
+    }
+    let mut s = state();
+    let prior = f64::from_bits(0x45ef_ffff_ffff_ffff);
+    s.templates = vec![[prior, -prior, 100., 0.]];
+    let fees = [
+        "7.922816251426433e28",
+        "-7.922816251426433e28",
+        "1e2",
+        "-1e-500",
+    ];
+    assert_eq!(
+        start(&mut s, key(1), now, fees, &[]),
+        Outcome::Status(0x1a2)
+    );
+    assert_eq!(
+        s.users[&key(1)]
+            .custom
+            .as_ref()
+            .unwrap()
+            .requested
+            .map(f64::to_bits),
+        s.templates[0].map(f64::to_bits)
+    );
+}
+
+#[test]
+fn integral_fallback_truncation() {
+    let now = Date::from_ce_days(719163).unwrap();
+    let mut s = state();
+    let limit = f64::from_bits(0x45f0_0000_0000_0000);
+    s.templates = vec![[limit, -limit, limit, -limit]];
+    let fees = [
+        "79228162514264337593543950336",
+        "-79228162514264337593543950336",
+        "7.922816251426434e28",
+        "-7.922816251426434e28",
+    ];
+    assert_eq!(
+        start(&mut s, key(1), now, fees, &[]),
+        Outcome::Status(0x1a2)
+    );
+    assert_eq!(
+        s.users[&key(1)].custom.as_ref().unwrap().requested,
+        s.templates[0]
+    );
 }
