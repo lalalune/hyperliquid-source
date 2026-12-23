@@ -1,0 +1,10 @@
+# Command: python3 research/work-items/RE-002-i11363-cpp-vtables-typeinfo/verify.py
+VERIFIED C++ RTTI+vtables: 361 registered vtables (49,968 B) + 33 kind1 vtables (7,592 B) + 720 type_info (15,208 B) = 72,768 B; 6146 virtual method slots all on FDE starts
+  control-1 flipped offset-to-top byte: rejected (vtable compare_data failed)
+  control-2 dropped vtable relocation: rejected (Data window must record every dynamic relocation in its extent)
+  control-3 wrong relocation addend: rejected (Data relocation differs from the authenticated .rela.dyn entry)
+  control-4 corrupted type_info symbol: rejected (type_info _ZTS binding mismatch)
+# Toolchains:
+rustc 1.95.0 (59807616e 2026-04-14)
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Python 3.12.3
