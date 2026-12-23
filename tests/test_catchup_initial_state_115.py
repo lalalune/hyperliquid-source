@@ -112,5 +112,39 @@ class CatchupInitialStateSurrogateRender1845Test(unittest.TestCase):
             with self.assertRaises(ValueError):
                 packet.render(bad)
 
+
+class PinnedConstants0215Tests(unittest.TestCase):
+    def test_pinned_constants_refused_0215(self):
+        # BUILDER=0 / POLL=0 / INIT=0 / SHA256 rewritten
+        # still spelled the bind report from the new
+        # addresses; VTABLE=0 crashed raw with KeyError;
+        # STEP_A=0 falsely refused the genuine shim; an
+        # emptied FIXED table skipped its byte checks.
+        names = ('RELATIVE', 'SHA256', 'SHIM', 'SHIM_LEN',
+                 'TWIN', 'STEP_C', 'STEP_A', 'INIT_SLOT',
+                 'INIT', 'SINGLETON_SLOT', 'SINGLETON',
+                 'POLL', 'BUILDER', 'SPAWN', 'VTABLE', 'DROP',
+                 'STRINGS', 'FIXED', 'REFERENCES', 'RELOCS')
+        saved = {name: getattr(packet, name) for name in names}
+        try:
+            for field in names:
+                setattr(packet, field,
+                        () if field == 'REFERENCES' else
+                        {} if field in ('STRINGS', 'FIXED',
+                                        'RELOCS') else 0)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned'):
+                        packet.bind(b'')
+                finally:
+                    setattr(packet, field, saved[field])
+        finally:
+            for name, value in saved.items():
+                setattr(packet, name, value)
+        self.assertEqual(packet.disp_sites(b'\xe8\x00\x00\x00\x00'),
+                         {1: 5})
+        self.assertEqual(packet.render({'a': 'x'}),
+                         b'{\n  "a": "x"\n}\n')
+
 if __name__ == '__main__':
     unittest.main()
