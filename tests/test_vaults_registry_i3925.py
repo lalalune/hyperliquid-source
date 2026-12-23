@@ -130,6 +130,47 @@ def test_unknown_argument_is_not_a_clean_overlap_report():
         assert vreg.main(["--overlaps"]) == 1
 
 
+
+def test_refusals_do_not_render_refused_values():
+    class Boom:
+        calls = 0
+
+        def __repr__(self):
+            Boom.calls += 1
+            raise RuntimeError("repr exploded")
+
+        def __hash__(self):
+            return 1
+
+    boom = Boom()
+    cases = [
+        lambda: vreg.replace_windows([boom]),
+        lambda: vreg.replace_windows([{"id": boom}]),
+        lambda: vreg.replace_windows([{"id": "a", boom: 1}]),
+        lambda: vreg.replace_windows([{"id": "a", "v": boom}]),
+        lambda: vreg.replace_windows([{"id": "a"}], evidence={boom: "0" * 64}),
+        lambda: vreg.replace_windows([{"id": "a"}], evidence={"p": boom}),
+        lambda: vreg._contained(boom, "shard"),
+    ]
+    for refuse in cases:
+        try:
+            refuse()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("refusal did not raise ValueError")
+    assert Boom.calls == 0
+    # Ordinary refused values still refuse the same way.
+    for refuse in (lambda: vreg.replace_windows([42]),
+                   lambda: vreg.replace_windows([{"id": " a "}])):
+        try:
+            refuse()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("refusal did not raise ValueError")
+
+
 def main():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_")]

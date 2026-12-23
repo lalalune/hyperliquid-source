@@ -97,10 +97,10 @@ def _check_json_value(value, label):
     if type(value) is dict:
         for key, item in value.items():
             if type(key) is not str:
-                raise ValueError(f"{label}: non-string key {key!r}")
+                raise ValueError(f"{label}: non-string key")
             _check_json_value(item, label)
         return
-    raise ValueError(f"{label}: not a JSON value: {value!r}")
+    raise ValueError(f"{label}: not a JSON value")
 
 
 def _validate_windows(windows, label):
@@ -108,10 +108,10 @@ def _validate_windows(windows, label):
         raise ValueError(f"{label}: windows must be a list")
     for window in windows:
         if type(window) is not dict:
-            raise ValueError(f"{label}: window record must be an object: {window!r}")
+            raise ValueError(f"{label}: window record must be an object")
         wid = window.get("id")
         if type(wid) is not str or not wid or wid != wid.strip():
-            raise ValueError(f"{label}: window id must be a non-empty string: {wid!r}")
+            raise ValueError(f"{label}: window id must be a non-empty string")
     return windows
 
 
@@ -126,9 +126,9 @@ def _validate_evidence(evidence, label):
         raise ValueError(f"{label}: evidence_sha256 must be an object")
     for path, digest in evidence.items():
         if type(path) is not str or not path:
-            raise ValueError(f"{label}: evidence path must be a non-empty string: {path!r}")
+            raise ValueError(f"{label}: evidence path must be a non-empty string")
         if type(digest) is not str or not _SHA256.fullmatch(digest):
-            raise ValueError(f"{label}: evidence digest for {path!r} is not a sha256: {digest!r}")
+            raise ValueError(f"{label}: evidence digest is not a sha256")
     return evidence
 
 
@@ -140,7 +140,7 @@ def _contained(relative, label):
     been rewritten wherever it pointed.
     """
     if type(relative) is not str or not relative or Path(relative).is_absolute():
-        raise ValueError(f"{label}: path must be repository-relative: {relative!r}")
+        raise ValueError(f"{label}: path must be repository-relative")
     candidate = (ROOT / relative).resolve()
     if candidate == ROOT or not candidate.is_relative_to(ROOT):
         raise ValueError(f"{label}: path escapes the repository: {relative!r}")
@@ -201,10 +201,10 @@ def _by_id(new_windows):
     todo = {}
     for w in new_windows:
         if type(w) is not dict:
-            raise ValueError(f"window record must be an object: {w!r}")
+            raise ValueError("window record must be an object")
         wid = w.get("id")
         if type(wid) is not str or not wid or wid != wid.strip():
-            raise ValueError(f"window id must be a non-empty string: {wid!r}")
+            raise ValueError("window id must be a non-empty string")
         _check_json_value(w, f"window {wid!r}")
         if wid in todo:
             raise ValueError(f"duplicate window id in input: {wid}")
@@ -297,7 +297,7 @@ def overlaps(index=None):
     ws = []
     for w in load(index)["windows"]:
         if type(w) is not dict:
-            raise ValueError(f"window record must be an object: {w!r}")
+            raise ValueError("window record must be an object")
         if w.get("target") != "node115":
             continue
         if type(w.get("id")) is not str or not w["id"]:
