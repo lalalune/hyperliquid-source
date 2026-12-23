@@ -275,3 +275,50 @@ def test_numeric_payload_spellings_refuse_before_emit():
     node = Node(payload=0x5000)
     assert _run(node) == [("release", 0x5000),
                           ("free", node, NODE_SIZE)]
+
+
+def test_refusals_are_static_for_exploding_repr():
+    # Refusals must not render the refused value: formatting it with
+    # %r invokes its __repr__, letting a raising repr replace the
+    # documented ValueError (and running repr side effects).
+    class Evil:
+        calls = 0
+
+        def __repr__(self):
+            type(self).calls += 1
+            raise RuntimeError("repr boom")
+
+    class EvilInt(int):
+        calls = 0
+
+        def __repr__(self):
+            type(self).calls += 1
+            raise RuntimeError("repr boom")
+
+    def refuses(root):
+        Evil.calls = 0
+        EvilInt.calls = 0
+        events = []
+        try:
+            destroy(root, events.append)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed value was not refused")
+        assert events == [], events
+        assert Evil.calls == 0 and EvilInt.calls == 0
+
+    refuses(Evil())                       # non-exact root
+    refuses(Node(down=Evil()))            # non-exact down link
+    refuses(Node(payload=EvilInt(1)))     # numeric payload spelling
+    extra = Node(payload="p")
+    extra.bonus = 1
+    refuses(extra)                        # extra slots
+    cyclic = Node()
+    cyclic.down = cyclic
+    refuses(cyclic)                       # revisited node
+
+    # Well-formed input is unchanged.
+    node = Node(payload="p")
+    assert _run(node) == [("release", "p"),
+                          ("free", node, NODE_SIZE)]
