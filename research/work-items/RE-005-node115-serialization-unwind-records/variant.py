@@ -15,7 +15,10 @@ not matter. Mode 'inplace' is for a packet whose script checks registry evidence
 mirror: it replaces the file in this checkout (refusing when the file has local changes), runs the script under
 hook.py and restores the file, checked by SHA-256. The 'hook' and 'inplace' variants add one function,
 tail_probe (taking Box<u64> or u64), before fn main or inside the codec's module, or one more instance of the
-codec's generic function, and keep it alive from main, so the object gets one more FDE. Every compiled function of the same size whose code equals the #115 body outside
+codec's generic function, and keep it alive from main, so the object gets one more FDE. Three 'templates' variants
+(vec-decode-varint, drop-and-vec-decode-wave1-varint, vec-decode-elem-unwind) are for call-site-range rows instead:
+they replace a stand-in callee that LLVM proved nounwind (u64::decode, an element decoder) with one that may unwind,
+as the #115 callee is treated, and leave the codec source unchanged. Every compiled function of the same size whose code equals the #115 body outside
 relocation fields is a candidate, as in unwind.py; a row becomes 'equal' only when a candidate's whole record
 (range, program, CIE, personality, LSDA, call sites) is equal.
 Only the installed rustc and cargo are run; node #115 is parsed, never executed.
@@ -39,6 +42,15 @@ import unwind_compare_115 as uc  # noqa: E402
 import unwind  # noqa: E402
 
 VARIANTS = [
+    dict(name='vec-decode-elem-unwind', mode='templates', packet='RE-005-i3929-serialization-vec-decode',
+         replace='types_crate.rs', source='variants/vec-decode-types_crate.rs', starts=['0x58253f0']),
+    dict(name='drop-and-vec-decode-wave1-varint', mode='templates',
+         packet='RE-005-i3907-serialization-drop-and-vec-decode-wave1', replace='bincode_fork.rs',
+         source='variants/drop-and-vec-decode-wave1-bincode_fork.rs', starts=['0x232c140']),
+    dict(name='vec-decode-varint', mode='templates', packet='RE-005-i3929-serialization-vec-decode',
+         replace='bincode_fork.rs', source='variants/vec-decode-bincode_fork.rs',
+         starts=['0x232be90', '0x232c3c0', '0x232c5f0', '0x232c8a0', '0x232cb60', '0x232cd90', '0x232cfe0',
+                 '0x232d270', '0x232d520']),
     dict(name='encode-to-vec-val', mode='templates', packet='RE-005-i3929-serialization-encode-to-vec-and-u8x20',
          replace='app.rs', source='variants/encode-to-vec-val-app.rs',
          starts=['0x232bc10', '0x5822f70', '0x58230c0', '0x5823480', '0x58241f0']),
@@ -154,7 +166,7 @@ def build_templates(v, out):
     shutil.copy(PACKET / v['source'], work / v['replace'])
     target = out / (v['name'] + '-target')
     runpy.run_path(str(work / 'rebuild.py'))['compile_templates'](target_dir=target)
-    objs = sorted((target / 'release/deps').glob('app-*.o'))
+    objs = sorted(p for p in target.glob('*/deps/app*.o'))
     shutil.rmtree(work)
     return [(hashlib.sha256(p.read_bytes()).hexdigest()[:16], uc.Object(p.read_bytes())) for p in objs]
 
