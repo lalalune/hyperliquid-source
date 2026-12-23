@@ -1,33 +1,33 @@
-main: 124a8de286
+main: a928db3458
 $ python3 research/work-items/RE-010-node115-action-wire-function-inventory/drop_glue_moves.py --apply (inventory.tsv of main before the move; the twin table it printed)
 windows 0 bytes 0 failed 0
 $ python3 research/work-items/RE-010-node115-action-wire-function-inventory/inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 4559,
-   "bytes": 4606133,
-   "compared": 4553,
-   "raw_equal": 998,
-   "compared_bytes": 4600717
+   "functions": 4577,
+   "bytes": 4632571,
+   "compared": 4576,
+   "raw_equal": 999,
+   "compared_bytes": 4630818
   },
   "C private-callee": {
-   "functions": 10,
-   "bytes": 19677,
+   "functions": 9,
+   "bytes": 14976,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "M owner-inventory": {
-   "functions": 9,
-   "bytes": 30659,
+   "functions": 7,
+   "bytes": 25472,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "library only-action-wire-callers": {
    "functions": 23,
-   "bytes": 31650,
+   "bytes": 32129,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -48,22 +48,22 @@ $ python3 research/work-items/RE-010-node115-action-wire-function-inventory/inve
   }
  },
  "total_function_windows": {
-  "functions": 4578,
-  "bytes": 4656469,
-  "compared": 4553,
-  "raw_equal": 998,
-  "normalized_only": 3554,
-  "differs_outside_relocations": 1,
-  "compared_bytes": 4600717
+  "functions": 4593,
+  "bytes": 4673019,
+  "compared": 4576,
+  "raw_equal": 999,
+  "normalized_only": 3575,
+  "differs_outside_relocations": 2,
+  "compared_bytes": 4630818
  }
 }
 exit 0
 $ python3 research/work-items/RE-010-node115-action-wire-function-inventory/verify.py
 {
- "rows": 4606,
+ "rows": 4621,
  "counted": {
-  "functions": 4578,
-  "bytes": 4656469
+  "functions": 4593,
+  "bytes": 4673019
  },
  "failures": [],
  "failure_count": 0,
@@ -122,21 +122,21 @@ issue 3912 items
   0x184b270 not in inventory | registered risk
   0x2fd1aa0 not in inventory | registered risk
   0x4822800 not in inventory | registered risk
-A windows whose owners.tsv owner is not action-wire 589 683275
-  85 126442 ('unknown', '')
+A windows whose owners.tsv owner is not action-wire 600 698979
+  92 138346 ('unknown', '')
   82 36678 ('lead', 'component:staking')
   62 59809 ('lead', 'component:dex-registry')
   57 31165 ('lead', 'component:vaults')
-  36 76389 ('lead', 'crate:serde_json')
+  38 77771 ('lead', 'crate:serde_json')
   29 68884 ('lead', 'component:exchange')
   27 15536 ('lead', 'crate:rmp_serde')
-  24 28528 ('lead', 'crate:serde')
+  25 30281 ('lead', 'crate:serde')
   21 28979 ('lead', 'component:risk')
   20 9775 ('lead', 'component:fees')
   20 7056 ('lead', 'component:bridge')
   15 93906 ('lead', 'component:node-runtime')
+  15 27068 ('lead', 'sysroot:alloc')
   14 11571 ('lead', 'component:l1-shared')
-  14 26403 ('lead', 'sysroot:alloc')
   14 9031 ('lead', 'component:consensus')
   10 3139 ('lead', 'component:foundation')
   10 17329 ('lead', 'sysroot:core')
