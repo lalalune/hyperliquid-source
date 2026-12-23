@@ -1,0 +1,331 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "user_states_pretty",
+      "component": "risk",
+      "start": 71743008,
+      "end": 71743537,
+      "symbol": "<book::clearinghouse::UserStates as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+      "source_sha256": "4fa23933664f4fd48a5fae40d3e5da6b8eb0e9c327ca9c179f593986b8d96890",
+      "target_body_sha256": "1ccf9be9d6abf759c84d294dc6a9defd554d7ac66bf732afeeecc9e14a9603d0",
+      "raw_equal": 458,
+      "non_relocation_equal": 449,
+      "differing_offsets": [
+        84,
+        85,
+        86,
+        87,
+        100,
+        101,
+        102,
+        126,
+        127,
+        128,
+        129,
+        139,
+        140,
+        141,
+        210,
+        211,
+        212,
+        248,
+        249,
+        250,
+        251,
+        261,
+        262,
+        263,
+        286,
+        287,
+        288,
+        289,
+        299,
+        300,
+        301,
+        316,
+        317,
+        318,
+        339,
+        340,
+        341,
+        363,
+        364,
+        365,
+        391,
+        392,
+        393,
+        394,
+        433,
+        434,
+        435,
+        436,
+        452,
+        454,
+        455,
+        459,
+        460,
+        461,
+        462,
+        470,
+        471,
+        472,
+        473,
+        500,
+        501,
+        502,
+        503,
+        519,
+        520,
+        521,
+        522,
+        525,
+        526,
+        527,
+        528
+      ],
+      "callers": [
+        71836281
+      ],
+      "caller_fdes": [
+        [
+          71836016,
+          71837359
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 126,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 139,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 261,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 286,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 299,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 316,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 339,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 363,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 391,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 433,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 452,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 459,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 470,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 500,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 519,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 525,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 84,
+          "source": "data:.rodata",
+          "target": "data:.rodata bytes 'user_to_state' at 7d1614 equal"
+        },
+        {
+          "offset": 100,
+          "source": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, seqmap::SeqMap<[u8; 20], book::clearinghouse::PerpUserState>>",
+          "target": "direct call to FDE 4663f30..46645e7"
+        },
+        {
+          "offset": 126,
+          "source": "data:.rodata",
+          "target": "data:.rodata bytes 'users_with_positions' at 7d1621 equal"
+        },
+        {
+          "offset": 139,
+          "source": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_key::<str>",
+          "target": "direct call to FDE 4713ba0..4713da8"
+        },
+        {
+          "offset": 210,
+          "source": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<&alloc::collections::btree::set::BTreeSet<[u8; 20]>>",
+          "target": "direct call to FDE 4614d00..461513d"
+        },
+        {
+          "offset": 248,
+          "source": "data:.rodata",
+          "target": "data:.rodata bytes 'check_all_users_for_liquidatables' at 7d1635 equal"
+        },
+        {
+          "offset": 261,
+          "source": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, bool>",
+          "target": "direct call to FDE 4649840..4649963"
+        },
+        {
+          "offset": 286,
+          "source": "data:.rodata",
+          "target": "data:.rodata bytes 'asset_to_oi_szi' at 7d1656 equal"
+        },
+        {
+          "offset": 299,
+          "source": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, seqmap::l1_map::L1Map<u32, i64>>",
+          "target": "direct call to FDE 4664840..4664998"
+        },
+        {
+          "offset": 316,
+          "source": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeStruct>::serialize_field::<book::open_orders::OpenOrderTracker>",
+          "target": "direct call to FDE 44f4610..44f46d9"
+        },
+        {
+          "offset": 339,
+          "source": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeStruct>::serialize_field::<book::clearinghouse::AbstractionReturns>",
+          "target": "direct call to FDE 44f4ad0..44f4b99"
+        },
+        {
+          "offset": 363,
+          "source": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeStruct>::end",
+          "target": "direct call to FDE 44f4f10..44f505a"
+        },
+        {
+          "offset": 391,
+          "source": "<serde_json::error::Error>::syntax",
+          "target": "GOT 64e0b08 -> RELATIVE 5c54800 (FDE start)"
+        },
+        {
+          "offset": 433,
+          "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "target": "direct call to FDE 43bd910..43bd99e"
+        },
+        {
+          "offset": 452,
+          "source": "data:.rodata",
+          "target": "data:.rodata bytes 'internal error: entered unreachable code' at 7db8e6 equal"
+        },
+        {
+          "offset": 459,
+          "source": "loc:/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs",
+          "target": "Location 6493ad0: /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:664:42"
+        },
+        {
+          "offset": 470,
+          "source": "core::panicking::panic",
+          "target": "GOT 64df730 -> RELATIVE 1680e60 (FDE start)"
+        },
+        {
+          "offset": 500,
+          "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "target": "direct call to FDE 43bd910..43bd99e"
+        },
+        {
+          "offset": 519,
+          "source": "loc:/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs",
+          "target": "Location 648cff8: /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9"
+        },
+        {
+          "offset": 525,
+          "source": "core::panicking::panic_const::panic_const_add_overflow",
+          "target": "GOT 64df520 -> RELATIVE 1681da0 (FDE start)"
+        }
+      ],
+      "data_hex": {
+        "84": "757365725f746f5f7374617465",
+        "126": "75736572735f776974685f706f736974696f6e73",
+        "248": "636865636b5f616c6c5f75736572735f666f725f6c6971756964617461626c6573",
+        "286": "61737365745f746f5f6f695f737a69",
+        "452": "696e7465726e616c206572726f723a20656e746572656420756e726561636861626c6520636f6465",
+        "459": "3b00000000000000980200002a000000",
+        "519": "3b00000000000000e607000009000000"
+      }
+    }
+  ]
+}
