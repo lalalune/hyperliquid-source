@@ -196,6 +196,23 @@ def verify(rustc, output):
     parameters = record['parameters']
     output = Path(output)
     source = (CRATE / 'src/lib.rs').read_text(encoding='utf8')
+    # Validate every mutation binding before creating the output
+    # directory: mkdir is exist_ok=False and the count check ran inside
+    # the mutant loop after the first builds, so a drifted binding
+    # stranded a partial output and every retry failed with
+    # FileExistsError even after the source was fixed.
+    mutations = [
+        ('capacity_limit', 'capacity >> 61', 'capacity >> 62', 'init', 1 << 61, None),
+        ('capacity_word', 'Some(capacity * 2)', 'Some(capacity * 4)', 'init', 1, None),
+        ('flag_gate', 'observed & 1 != 0', 'observed & 2 != 0', 'step', 1, ()),
+        ('empty_gate', 'observed < 2', 'observed < 4', 'step', 2, ()),
+        ('decrement', 'observed - 2', 'observed - 1', 'step', 4, ()),
+        ('retry', 'Err(actual) => observed = actual',
+         'Err(_) => return WordStep::Decremented', 'step', 4, (6,)),
+    ]
+    for _label, _before, _after, _probe, _word, _schedule in mutations:
+        if source.count(_before) != 1:
+            raise ValueError('Mutation anchor changed')
     output.mkdir(parents=True, exist_ok=False)
     flags = [
         '--crate-name', 'node115_packed_word_step', '--edition=2024', '--crate-type=lib',
@@ -237,15 +254,6 @@ def verify(rustc, output):
             actual = evaluate(step, word, schedule)
             compare('step', word, schedule, actual, expected_step(parameters, word, schedule))
             failures += sum(not attempt[3] for attempt in actual[2])
-    mutations = [
-        ('capacity_limit', 'capacity >> 61', 'capacity >> 62', 'init', 1 << 61, None),
-        ('capacity_word', 'Some(capacity * 2)', 'Some(capacity * 4)', 'init', 1, None),
-        ('flag_gate', 'observed & 1 != 0', 'observed & 2 != 0', 'step', 1, ()),
-        ('empty_gate', 'observed < 2', 'observed < 4', 'step', 2, ()),
-        ('decrement', 'observed - 2', 'observed - 1', 'step', 4, ()),
-        ('retry', 'Err(actual) => observed = actual',
-         'Err(_) => return WordStep::Decremented', 'step', 4, (6,)),
-    ]
     compiled = []
     for label, before, after, probe, word, schedule in mutations:
         if source.count(before) != 1:
