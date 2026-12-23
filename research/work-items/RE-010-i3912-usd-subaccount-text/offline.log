@@ -1,0 +1,23 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ CARGO_HOME=$(mktemp -d) bash research/work-items/RE-010-i3912-usd-subaccount-text/rebuild.sh $TMPDIR/sat3
+rustc 1.95.0 (59807616e 2026-04-14)
+0
+    Finished `release` profile [optimized] target(s) in 30.22s
+verified 2 windows 1052 bytes 984 raw-equal; 980 one-bit changes rejected
+rebuild gives the same 2 bodies
+$ python3 -B research/work-items/RE-010-i3912-usd-subaccount-text/packet.py --packet research/work-items/RE-010-i3912-usd-subaccount-text --write $TMPDIR/sat3/release/deps (re-run after a fresh build; identical output)
+0x44c83f0 707 raw 668 split 0 {'data equal': 1, 'got function equal': 1, 'function equal': 2, 'got function differs': 3, 'got function not in build': 2, 'plt': 1}
+    0xae _ZN13aw_subaccount13parse_address 0x150d640 got function differs (117 bytes here, 769 in target)
+    0x12d _ZN13aw_subaccount15text_to_decimal 0x43099f0 got function differs (31 bytes here, 502 in target)
+    0x160 _ZN13aw_subaccount20scale_decimal_to_u64 0x421e9d0 got function differs (35 bytes here, 740 in target)
+    0x22a _rjem_sdallocx 0x635de30 got function not in build
+    0x2b7 _rjem_sdallocx 0x635de30 got function not in build
+0x3d715e0 345 raw 316 split 0 {'function equal': 3, 'got function not in build': 2, 'got external memcpy': 1, 'got function equal': 1, 'plt': 1}
+    0x3a _rjem_malloc 0x6355830 got function not in build
+    0x14d _rjem_sdallocx 0x635de30 got function not in build
+windows 2 bytes 1052 raw-equal 984
+$ control: harness/l/src/lib.rs with match parts.len() { 1 => parts[0], 2 => parts[0].trim_end(), parts[1] } instead of the slice pattern
+    Finished `release` profile [optimized] target(s) in 28.83s
+$ python3 -B research/work-items/RE-010-i3912-usd-subaccount-text/packet.py --packet research/work-items/RE-010-i3912-usd-subaccount-text --sizes $TMPDIR/sac/release/deps usd_and_subaccount
+734 _ZN13aw_subaccount18usd_and_subaccount
