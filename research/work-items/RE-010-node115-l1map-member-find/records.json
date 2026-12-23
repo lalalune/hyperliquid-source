@@ -1,0 +1,53 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "fde361a900db84a3877129018a471cffe5439972ec238d0686b18c77c3abe42f",
+ "records": [
+  {
+   "id": "node115-re010-l1map-member-find-294d600",
+   "label": "L1Map member filter Map::try_fold step behind Filter::next: first key of one L1Map<[u8;20], 248-byte row> that a second L1Map<[u8;20], u64> contains (VecDeque binary search or B-tree search) (0x294d600)",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "start": 43308544,
+   "end": 43308835,
+   "symbol": "_ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_fold17h84a47924c0dae224E",
+   "source_offset": 0,
+   "source_body_sha256": "fde361a900db84a3877129018a471cffe5439972ec238d0686b18c77c3abe42f",
+   "raw_equal_bytes": 279,
+   "relocations": [
+    {
+     "offset": 55,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h1597c34e8830c316E",
+     "destination": 92230880,
+     "section": ".text",
+     "callee_bytes": 459,
+     "callee_equal": true
+    },
+    {
+     "offset": 148,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17hbdf92435b11f2c62E",
+     "destination": 37283920,
+     "section": ".text",
+     "callee_bytes": 555,
+     "callee_equal": false
+    },
+    {
+     "offset": 220,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17hb71db7b727521696E",
+     "destination": 80969376,
+     "section": ".text",
+     "callee_bytes": 243,
+     "callee_equal": true
+    }
+   ]
+  }
+ ]
+}
