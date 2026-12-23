@@ -47,3 +47,41 @@ that a memory fault unwinds, or that other helpers cannot affect state.
 No Rust implementation, relocation or whole-body comparison, registry
 credit or gate requested. Next isolate the consumer's own exception
 table for calls before the first DCtx use.
+
+## Consumer propagation before indexed cleanup
+
+Base 23bd1b1fdba1144bea249e9130889e073965a583. Same setup as above.
+
+```bash
+for script in trace return_path; do
+  PYTHONPATH=$P python3 -B "$P/consumer/$script.py" | diff -u "$P/consumer/$script.log" -
+done
+PYTHONPATH=$P python3 -B "$P/unwind/consumer.py" | diff -u "$P/unwind/consumer.log" -
+```
+
+Previously only the outer handler was known. consumer.log binds two FDEs
+and all 28 cleanup-only or no-pad rows at 0x427802 to the six selected
+call instructions from the sibling consumer packet. The encoded table
+length occupies two bytes. A zero pad and an absent row are distinct.
+
+* The slow length decoder, indirect allocator at 0x616c17a and array
+  new at 0x616cd21 have explicit zero pads. In particular, the six-byte
+  indirect call ends exactly at the first exclusive upper bound. If
+  allocation throws a propagating C++ exception after a null DCtx return,
+  no local cleanup is selected before the outer D2 path. This can precede
+  the first context read even for a successfully decoded length.
+* At 0x616c39b status creation has a pad leading to string disposal
+  and resume at 0x616befa. The earlier 0x616c34c call is in a gap.
+  This evidence does **not** establish propagation from that call.
+* The Zstd call has a separate pad testing the saved output at RBP-0xf8.
+  Both modeled arms resume at 0x616bf94, one via 0x6167cb4. No direct
+  holder destruction occurs in these walks. This describes exceptional
+  dispatch only, without converting a null access to an exception.
+
+Three PLT entries resolved via RIP-relative GOT addresses and ELF
+JUMP_SLOT symbols. Seven one-bit controls rejected. Same assumptions as
+above, including ordinary unwinder behavior and no intervening termination.
+No proof any selected call throws, no indirect target identity, dynamic
+symbol binding, new registration or full gate. Next ask the controller
+how to represent a factory exception separately from a returned holder
+and a later consumer exception.
