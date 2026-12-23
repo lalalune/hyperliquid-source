@@ -111,5 +111,32 @@ class DeletedImageFieldTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 call(img)
 
+
+class Surrogate0945Test(unittest.TestCase):
+    def test_refuses_malformed_input_0945(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(packet.EvidenceError, "load_image"):
+            packet.load_image(Path('\ud800'))
+        with self.assertRaisesRegex(packet.EvidenceError, "load_image"):
+            packet.load_image('')
+        with self.assertRaisesRegex(packet.EvidenceError, "read_variants"):
+            packet.read_variants(Path('\ud800'))
+        with self.assertRaisesRegex(packet.EvidenceError, "read_variants"):
+            packet.read_variants('')
+        with self.assertRaisesRegex(packet.EvidenceError, "malformed"):
+            packet.check_image(None, [{'rust_variant': '\ud800'}])
+        with self.assertRaisesRegex(packet.EvidenceError, "write_packet"):
+            packet.write_packet(Path('\ud800'))
+        with self.assertRaisesRegex(packet.EvidenceError, "write_packet"):
+            packet.write_packet('')
+        with self.assertRaisesRegex(packet.EvidenceError, "main"):
+            packet.main(['\ud800'])
+        with self.assertRaisesRegex(packet.EvidenceError, "main"):
+            packet.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            packet.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
 if __name__ == "__main__":
     unittest.main()
