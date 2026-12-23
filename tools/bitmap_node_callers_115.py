@@ -88,10 +88,19 @@ def shift_for_count(count):
 
 
 def bitmap_words(adjusted_size, shift):
-    """Number of u32 bitmap words: ((size - 1) >> shift) / 32 + 1."""
+    """Number of u32 bitmap words: ((size - 1) >> shift) / 32 + 1.
+
+    The ctor zero-extends the u32 adjusted size into r13
+    (``mov 0x30(%rbx),%r13d`` at 0x60f4b12) and computes
+    ``lea -1(%r13),%rax; shr %cl,%rax; div %rcx`` at
+    0x60f4b73..0x60f4b7f, so the subtraction wraps at 64 bits:
+    an adjusted size of 0 (reachable when size == 4*mag + 4 on
+    the kind-0 path) gives the huge unsigned word count below,
+    not the empty bitmap a signed Python ``-1 >> shift`` yields.
+    """
     adjusted_size = _dword(adjusted_size, "adjusted size")
     shift = _byte(shift, "shift")
-    return ((adjusted_size - 1) >> shift) // DESCRIPTOR_HIGH + 1
+    return (((adjusted_size - 1) & MASK64) >> shift) // DESCRIPTOR_HIGH + 1
 
 
 def magnitude(trailing_u32, size):
