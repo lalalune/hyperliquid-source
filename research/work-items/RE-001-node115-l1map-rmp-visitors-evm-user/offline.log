@@ -1,0 +1,26 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ diff -r research/work-items/RE-008-alt-evm-user-state-rows/harness research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/harness
+diff -r research/work-items/RE-008-alt-evm-user-state-rows/harness/l/src/lib.rs research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/harness/l/src/lib.rs
+3a4
+> mod prealloc;
+168c169
+<                 let mut rows = Vec::with_capacity(cautious::<(K, V)>(a.size_hint()));
+---
+>                 let mut rows = prealloc::rows_with_hint::<(K, V)>(a.size_hint());
+173c174
+<                 let mut rows = Vec::with_capacity(cautious::<(K, V)>(a.size_hint()));
+---
+>                 let mut rows = prealloc::rows_with_hint::<(K, V)>(a.size_hint());
+Only in research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/harness/l/src: prealloc.rs
+$ (cd research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/harness && CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 cargo +1.95.0 build --release --offline --target x86_64-unknown-linux-gnu)   (final link fails on _rjem_* as in RE-008; objects are written before it)
+$ python3 research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/visitors.py --write DEPS   (run before registration; output copied from that run)
+5 windows 4886 bytes 4606 raw-equal 3 bodies 3 with all callee sizes equal {'registered': 204, 'operand': 0, 'no duplicate-key text': 0}
+$ python3 research/work-items/RE-001-node115-l1map-rmp-visitors-evm-user/visitors.py --verify --rebuild DEPS
+rebuild reproduces 5 windows; 34312 compiled functions
+5 windows 4886 bytes 4606 raw-equal 3 bodies 3 with all callee sizes equal {'registered': 204, 'operand': 0, 'no duplicate-key text': 0}
+0x59948c0 1050 990 [6, 0, 2] <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::User, alt_state_decode::book::BookUserState<alt_state_decode::book::PerpMarket>> as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp
+0x599a5d0 1025 962 [5, 1, 2] <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::Px, alt_state_decode::book::Level<alt_state_decode::book::PerpMarket>> as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::de
+0x59a6610 1025 962 [5, 1, 2] <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::Px, alt_state_decode::book::Level<alt_state_decode::book::PerpMarket>> as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::de
+0x59b85c0 736 702 [2, 0, 1] <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::User, alt_state_decode::book::EvmUserState> as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, 
+0x59beb30 1050 990 [6, 0, 2] <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::User, alt_state_decode::book::BookUserState<alt_state_decode::book::PerpMarket>> as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp
