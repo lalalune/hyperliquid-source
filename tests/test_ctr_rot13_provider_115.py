@@ -327,5 +327,20 @@ class TestExactSpecText(unittest.TestCase):
         self.assertFalse(ends_with_test("CTR"))
 
 
+    def test_group_entries_deep_copied_and_out_slot_validated(self):
+        slot = [None]
+        p = create_provider_1_test(slot)
+        p.groups[0]["entries"]["cipher"]["type"] = 999
+        p.rot13_group["entries"]["block_size"]["type"] = 888
+        self.assertEqual(MAP_ENTRIES[CIPHER_GROUP_MAP]["cipher"]["type"], 22)
+        self.assertEqual(MAP_ENTRIES[ROT13_GROUP_MAP]["block_size"]["type"], 22)
+        class EvilList(list):
+            pass
+        with self.assertRaises(ValueError):
+            create_provider_1_test(EvilList([None]))
+        with self.assertRaises(ValueError):
+            create_provider_1_test([])
+
+
 if __name__ == "__main__":
     unittest.main()
