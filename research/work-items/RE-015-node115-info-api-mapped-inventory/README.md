@@ -22,18 +22,18 @@ This packet unifies all binary-backed `info-api` inventories directly against ra
 
 | Metric | Count |
 | --- | ---: |
-| Legacy closure Location FDEs (`RE-015-node115-info-api-closure`) | 131 |
+| Legacy closure Location FDEs (`RE-015-node115-info-api-closure`), less 2 moved by owner decision | 129 |
 | Live registered `info-api` byte-windows (`0` extent mismatches) | 594 (`291,647 B`) |
 | Dispatcher-map FDEs (`0x29738e0`, `0x29ebca0`, 53 vtables) | 79 |
 | Query-chain FDEs (outer/inner polls, locked wrappers, timed closures) | 184 |
 | State-pointer reader FDEs | 21 |
 | `InfoResponse::serialize` wrapper / inner serializer FDEs (`0x2f00c30`, 55 jt entries) | 53 / 53 |
-| `src/`-cited FDEs across 7 crate paths, reached by a direct or GOT call from the info-api set | 132 (5 more cited but unreached, excluded) |
+| `src/`-cited FDEs across 7 crate paths, reached by a direct or GOT call from the info-api set | 129 (6 more cited but unreached, excluded) |
 | Strictly `info-api`-bracketed residual `.eh_frame` FDEs, reached by a direct call from the info-api set | 12 (10 more bracketed but unreached, excluded) |
-| **Unified `info-api`-owned `.eh_frame` FDEs** | **684 (`514,660 B`)** |
-| Owned non-panicking FDEs (outside 131 panic-Location FDEs) | 553 |
+| **Unified `info-api`-owned `.eh_frame` FDEs** | **681 (`468,703 B`)** |
+| Owned non-panicking FDEs (outside the closure panic-Location FDEs) | 552 |
 | Sibling-owned FDEs cleanly excluded (`registered_elsewhere`) | 89 (`124,565 B`) |
-| Total inventory rows (`inventory.tsv`) | 773 |
+| Total inventory rows (`inventory.tsv`) | 770 |
 | Verified `.data.rel.ro` Locations / `InfoRequest` variants | 43/43 / 55/55 |
 | Verified `.rodata` literals / `.text` instruction anchors | 14/14 / 4/4 |
 | Verified `.rodata` jump tables (`0x5f45d0`, `0x5fff80`, `0x600060`, `0x600a70`, `0x642598`) | 5/5 (277 entries) |
@@ -155,4 +155,16 @@ in its unregistered twin 0x2c7fd80. src/info-api/src/position.rs and src/node115
 info_server f_types/position.rs liquidation-price candidate scan. An earlier line here called it a Leverage
 serializer; that was wrong. owners.tsv lists it as an assets lead from inlined Locations only. No bracketed FDE
 comes back under the GOT rule. Refresh: 684 owned FDEs (514,660 B, 553 non-panicking), 594 registered, 773 rows.
+
+## Owner decisions applied (2026-12-22, later)
+
+RE-015-node115-info-api-core-owners decided that 0x2aeaef0 (22,372 B) and 0x2cb6500 (22,239 B) are node start-up
+code (component node-runtime). Their info_server Locations are inlined from abci_state_info_handler.rs. It also
+decided that 0x29837a0 is revm inspector code (component evm). The inventory still owned the first two through the
+legacy closure list and src citations. verify.py now has an OWNER_MOVED table naming those decisions. No
+source may make those FDEs owned, and they are not used as callers for the reach rules. records.json lists them
+under source_counts.owner_moved. 0x29837a0 was not owned before; it is listed so that no future source adds it.
+One more FDE drops as a result: 0x2504af0 (1,346 B, the constructor cited in src/info-api/src/response/vault_summaries.rs).
+Its only callers are 0x2aeaef0 and 0x2cb6500 (offline.log, caller_walk.py), so it is now src_cited_unreached.
+Refresh: 681 owned FDEs (468,703 B, 552 non-panicking), 594 registered, 770 rows.
 
