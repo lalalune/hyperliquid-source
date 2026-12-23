@@ -4,8 +4,8 @@ Issue 11390 (rust-core part p08). Node 115 only, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Static only: the probe is compiled, never run, and
 the node is read as bytes.
 
-**Result.** Three probe programs compiled with Rust 1.95.0 at six codegen units emit five functions that equal six
-complete .eh_frame FDEs of node 115 that had no registered window: 2,334 bytes. Every byte outside the relocation
+**Result.** Four probe programs compiled with Rust 1.95.0 at six codegen units emit six functions that equal eight
+complete .eh_frame FDEs of node 115 that had no registered window: 3,900 bytes. Every byte outside the relocation
 fields and the exception tables is equal, and the comparison resolves every operand. The windows are registered in
 `research/byte-windows/dep-rust-core-l1map-vec-try-folds.json`.
 
@@ -17,13 +17,18 @@ fields and the exception tables is equal, and the comparison resolves every oper
 | `0x4fcf190` | 356 | `Cloned::fold` in `VecDeque::write_iter_wrapping` | as above | `l1map_copies_f64_row_folds.rs` |
 | `0x4fdfc90` | 352 | `Cloned::try_fold` | `() => (Words<2>, f64, Bytes<12>, Bytes<12>)` (0x30 Copy rows) | `l1map_copies_two_b12_row_folds.rs` |
 | `0x4fd5f00` | 381 | `Cloned::fold` | as above | `l1map_copies_two_b12_row_folds.rs` |
+| `0x4fe18f0` | 783 | `Cloned::try_fold` | `u64 => Inner(u8, L1Map<u64, u64>)` (0x30 rows; inner clones `0x521f930`, `0x582d7b0`) | `l1map_copies_nested_row.rs` |
+| `0x4fdce00` | 783 | the same compiled body | as above, inner clones `0x522d510`, `0x584a2e0` | `l1map_copies_nested_row.rs` |
 
 The callers of the first two, `0x584bc80` and `0x5850900`, are registered `VecDeque::clone` / L1Map row clones;
 each also calls the `Cloned::fold` windows `0x4fd08d0` / `0x4fd3220` of
 [RE-001-node115-p08-l1map-ring-folds](../RE-001-node115-p08-l1map-ring-folds/README.md). `0x4fdf070` reuses one
 compiled body for a copy with a different callee; its call fields were resolved from the node. Each Copy-row pair is
 called from one function: `0x4fde630` and `0x4fcf190` from the function at `0x583cd00`, `0x4fdfc90` and
-`0x4fd5f00` from the function that contains `0x5852edf`. Who owns those rows is not established. The windows are
+`0x4fd5f00` from the function that contains `0x5852edf`. Who owns those rows is not established. The nested-row pair is called from the registered
+`VecDeque::clone` copies `0x584c010` (`0x4fe18f0`) and `0x584cdf0` (`0x4fdce00`), which also call the row-clone closures of
+[RE-001-node115-p08-l1map-nested-row-clone](../RE-001-node115-p08-l1map-nested-row-clone/README.md); `0x4fdce00` reuses
+one compiled body and its call fields were resolved from the node. The windows are
 tagged `component: foundation`, `dependency: rust-core`: library code from core. Not first-party credit.
 
 ## Reading a Copy row from the code
@@ -49,7 +54,9 @@ builds that are not kept as evidence. The six-unit build gives the node form; it
 bodies of the ring-folds packet. We do not know how many units node 115 used; we only know that this setting
 reproduces these bodies. The two Copy-row programs are less sensitive: at one unit they already give both `Cloned::fold` bodies
 (`0x4fcf190`, `0x4fd5f00`) and at two units all four Copy-row functions; the `Vec`-row `try_fold` bodies come
-only from the six-unit build (`offline.log`, controls of 2026-12-23). A copy of the packet built under a different directory gave a byte-identical binary
+only from the six-unit build (`offline.log`, controls of 2026-12-23). The nested-row probe was added after those
+controls; its own controls are in the nested-row-clone packet (at one unit no function matches; at eight units the
+call_mut closures match instead). A copy of the packet built under a different directory gave a byte-identical binary
 (`offline.log`).
 
 ## Method

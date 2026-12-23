@@ -42,3 +42,13 @@ l1map_copies_two_b12_row_folds identical f9ecb6005e916ce6e4eb5c9510820049320ac9d
 l1map_copies_vec_try_folds identical f4beba227913cbc9f97fa994668242258240b5e1dc1532614553a795dde2c728
 $ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/register.py --write
 windows 6 shard ok
+
+=== 2026-12-23: probe l1map_copies_nested_row.rs added (same file as the nested-row-clone packet)
+$ git rev-parse HEAD
+e694fc45fc6609144c7c003c947183ece7b3e80c
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/rebuild.py --build $TMPDIR/vtf --write --discover
+{"functions": 6, "windows": 8, "bytes": 3900, "relocation_fields": 32, "fold": {"windows": 2, "bytes": 737}, "try_fold": {"windows": 6, "bytes": 3163}}
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/rebuild.py   (stored bodies compared with the node again)
+{"functions": 6, "windows": 8, "bytes": 3900, "relocation_fields": 32, "fold": {"windows": 2, "bytes": 737}, "try_fold": {"windows": 6, "bytes": 3163}}
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/register.py --write
+windows 8 shard ok
