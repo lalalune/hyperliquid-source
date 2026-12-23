@@ -2,7 +2,7 @@
  "schema_version": 1,
  "issue": 3914,
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "anchors": 294,
+ "anchors": 296,
  "functions": 196,
  "verdicts": {
   "abci": {
@@ -50,8 +50,12 @@
    "bytes": 48
   },
   "exchange": {
-   "functions": 4,
-   "bytes": 82986
+   "functions": 6,
+   "bytes": 83900
+  },
+  "exchange/field-names": {
+   "functions": 2,
+   "bytes": 914
   },
   "exchange/inlined-callees": {
    "functions": 1,
@@ -154,16 +158,16 @@
    "bytes": 1871
   },
   "unresolved": {
-   "functions": 46,
-   "bytes": 84059
+   "functions": 44,
+   "bytes": 83145
   },
   "unresolved/caller-only": {
    "functions": 1,
    "bytes": 572
   },
   "unresolved/field-names": {
-   "functions": 5,
-   "bytes": 3545
+   "functions": 3,
+   "bytes": 2631
   },
   "unresolved/inlined-location": {
    "functions": 8,

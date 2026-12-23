@@ -47,7 +47,7 @@ start_va	end_va	owner	grade	reason	anchors
 0x2c7c7e0	0x2c7c908	l1-shared	named-string	compared Debug formatter (node115-fp-w5-l1-shared-2c7c7e0); passes the type name Decibps (7 bytes) to the Formatter debug helper; type-owners.tsv gives Decibps to l1-shared (reviewed)	S:Decibps
 0x2c7c910	0x2c7ca38	l1-shared	named-string	compared Debug formatter (node115-fp-w5-l1-shared-2c7c910); passes the type name Nonce (5 bytes) to the Formatter debug helper; type-owners.tsv gives Nonce to l1-shared (reviewed)	S:Nonce
 0x2d1fb90	0x2d1fe35	l1-shared	field-names	Hyperliquidity struct serializer (sixth pass): loads the field keys spot_to_range and ensure_order_bucket_guard, the two fields of struct Hyperliquidity with 2 elements, as 0x38bd690 does	S:spot_to_range S:ensure_order_bucket_guard
-0x2d22840	0x2d22a09	unresolved	field-names	four-field record slab, order_ntl, max_px, ema; defining type not established	S:order_ntl S:max_px S:ema
+0x2d22840	0x2d22a09	exchange	field-names	ReserveAccumulator struct serializer (sixth pass): loads the keys spot, order_ntl, max_px, ema, the four fields of ReserveAccumulator, which type-owners.tsv gives to exchange (reviewed)	S:spot S:order_ntl S:max_px S:ema
 0x2d22a10	0x2d22d7d	unresolved	field-names	array form of a record ending in ema; same body shape in three code units	S:ema
 0x2e21fb0	0x2e220d5	l1-shared	named-string	compared Debug formatter (node115-fp-w5-l1-shared-2e21fb0); passes the type name Decibps (7 bytes) to the Formatter debug helper; type-owners.tsv gives Decibps to l1-shared (reviewed)	S:Decibps
 0x2f88180	0x2f8874d	assets	named-string	PerpMeta sequence visitor; its caller owns the PerpMeta field and expectation texts	SC:0x30e94a0:struct_PerpMeta_with_5_elements
@@ -178,7 +178,7 @@ start_va	end_va	owner	grade	reason	anchors
 0x57c70c0	0x57c71e9	l1-shared	prior-packet	decimal scaling wrapper around the core 0x421e9d0	T:0x421e9d0
 0x57d5580	0x57d63f0	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
 0x57fa7e0	0x57fa991	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
-0x58de5a0	0x58de769	unresolved	field-names	four-field record slab, order_ntl, max_px, ema; defining type not established	S:order_ntl S:max_px S:ema
+0x58de5a0	0x58de769	exchange	field-names	ReserveAccumulator struct serializer (sixth pass): loads the keys spot, order_ntl, max_px, ema, the four fields of ReserveAccumulator, which type-owners.tsv gives to exchange (reviewed)	S:spot S:order_ntl S:max_px S:ema
 0x58de950	0x58decbd	unresolved	field-names	array form of a record ending in ema; same body shape in three code units	S:ema
 0x5940be0	0x5940cdd	orderbook	named-string	compared Debug formatter (node115-fp-w5-l1-shared-5940be0); passes the type name OrderBuilderInfo (16 bytes) to the Formatter debug helper; type-owners.tsv gives OrderBuilderInfo to orderbook (reviewed)	S:OrderBuilderInfo
 0x5941770	0x594184d	fees	named-string	compared Debug formatter (node115-fp-w5-l1-shared-5941770); passes the type name SubBuilder (10 bytes) to the Formatter debug helper; type-owners.tsv gives SubBuilder to fees (reviewed)	S:SubBuilder

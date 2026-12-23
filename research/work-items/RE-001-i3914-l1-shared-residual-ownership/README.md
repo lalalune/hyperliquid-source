@@ -20,7 +20,7 @@ proximity, and the inventory includes cited and bracketed functions, so neither 
 | Owner | Functions | Bytes | Grades |
 | --- | ---: | ---: | --- |
 | l1-shared | 91 | 133,679 | field-names 4, file-bracket 15, named-string 7, own-location 10, prior-packet 10, same-code-copy 5, sole-caller-in-file 1, sole-caller-owned 29, tracker-run 9, value-constants 1 |
-| exchange | 4 | 82,986 | inlined-callees 1, own-location 3 |
+| exchange | 6 | 83,900 | field-names 2, inlined-callees 1, own-location 3 |
 | assets | 12 | 11,549 | named-string 6, own-location 6 |
 | staking | 4 | 1,871 | field-names 4 |
 | foundation | 2 | 1,411 | own-location 2 |
@@ -31,7 +31,7 @@ proximity, and the inventory includes cited and bracketed functions, so neither 
 | dependency | 25 | 25,557 | library-callees 3, library-location 21, library-strings 1 |
 | fees | 1 | 221 | named-string 1 |
 | orderbook | 1 | 253 | named-string 1 |
-| unresolved | 46 | 84,059 | caller-only 1, field-names 5, inlined-location 8, none 32 |
+| unresolved | 44 | 83,145 | caller-only 1, field-names 3, inlined-location 8, none 32 |
 
 `none` means this packet found nothing to go on. It does not mean the function belongs elsewhere.
 
@@ -157,7 +157,7 @@ formatters of other owners were moved in the registry in the same commit (that p
 also checks the length immediates). `0x51f5840` was labelled PriorityRateLimit; it loads 12 bytes, PriorityRate.
 Float `0x44db400` and Unverified `0x5b08b00` have no type-owners row and get no verdict.
 
-### Sixth pass (3 verdicts added, text check tightened)
+### Sixth pass (3 verdicts added, 2 re-graded, text check tightened)
 
 The S anchor now accepts only text that the function loads: a rip-relative reference into .rodata, or into
 a relocated `&str` slot whose target is in .rodata, must start with the text. The earlier check also took
@@ -174,12 +174,16 @@ windows that the denominator listed as registered-claim leads, labelled Hyperliq
 keys spot_to_range and ensure_order_bucket_guard, the two fields of `struct Hyperliquidity with 2 elements`
 (hyperliquidity.rs, in the scope of #3914), with the same anchors as the accepted `0x38bd690`. Grade
 field-names, owner l1-shared. The two SpotHyperliquidityRange serializers (`0x2d22660`, `0x58de770`) load
-order_ntl, max_px and ema, whose defining type is still not established (see the unresolved field-names rows),
-and get no verdict.
+spot, order_ntl, max_px and ema: the four fields of ReserveAccumulator (exchange in type-owners.tsv, reviewed); they
+were mislabelled and move to exchange in the registry in the same commit (RE-001-node115-function-owners,
+l1_shared_moves.py check_fields). For the same reason the unresolved field-names rows `0x2d22840` and `0x58de5a0`
+(they load the same four keys; the earlier reason read the bytes after spot as a key slab) now name exchange;
+exchange registers both as ReserveAccumulator MessagePack writers. The three array-form rows that load only ema
+stay unresolved.
 
 ## Limits
 
-- 46 functions are unresolved (32 without any anchor), so this does not close the denominator. The table is a
+- 44 functions are unresolved (32 without any anchor), so this does not close the denominator. The table is a
   snapshot: functions may gain windows later, and `0x3d97a90` already has.
 - `prior-packet` rows rest on the packets cited in #3914. Their anchors only check position, a call chain or a
   callee.
