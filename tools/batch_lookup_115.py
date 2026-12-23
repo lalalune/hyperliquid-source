@@ -11,6 +11,16 @@ MASK64 = (1 << 64) - 1
 MASK_CONST = 0x9E3779B97F4A7C13
 SEED = 0xBC9F1D34
 
+def _pinned(name, expected):
+    # MASK32/MASK64 are the dword/qword widths and
+    # MASK_CONST the probe multiplier: rebound,
+    # counts/hashes/products truncated at a byte
+    # mask or the probe mask spelled the zero
+    # product's single bit.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 def _exact(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
@@ -20,6 +30,7 @@ def _exact(value, name):
 
 def ror12(x):
     """64-bit rotate right by 12, as the probe loop applies per round."""
+    _pinned('MASK64', 18446744073709551615)
     x = _exact(x, "product") & MASK64
     return ((x >> 12) | ((x & 0xFFF) << 52)) & MASK64
 
@@ -28,6 +39,7 @@ def probe_base(count, hash32):
     """High dword of the product of two zero-extended dwords."""
     # 0x5f0da78..0x5f0da9a copies eax to edx, loads eax from
     # [rbx], multiplies in 64 bits and shifts right by 32.
+    _pinned('MASK32', 4294967295)
     return ((_exact(count, "count") & MASK32)
             * (_exact(hash32, "hash32") & MASK32)) >> 32
 
@@ -35,6 +47,7 @@ def probe_base(count, hash32):
 def probe_mask(prod):
     """Two-bit mask of the 64-bit product: bits (prod & 63) and
     ((prod >> 6) & 63)."""
+    _pinned('MASK64', 18446744073709551615)
     prod = _exact(prod, "product") & MASK64
     return (1 << (prod & 63)) | (1 << ((prod >> 6) & 63))
 
@@ -46,6 +59,9 @@ def probe_passes(hash32, count, words, rounds):
     ror'd k times. The descriptor counts take non-negative integer
     inputs. Only their low dwords participate. Round 0 always runs.
     """
+    _pinned('MASK32', 4294967295)
+    _pinned('MASK64', 18446744073709551615)
+    _pinned('MASK_CONST', 11400714819323198483)
     if type(hash32) is not int:
         raise ValueError("hash32 must be an integer")
     hash32 &= MASK32  # the hash is a dword read
