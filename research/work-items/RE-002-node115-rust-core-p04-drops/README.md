@@ -18,7 +18,10 @@
 | 0x2ca8240 | 455 | 387 | the same with 0x2c939d0 and 0x2c96a50 in place of the first two |
 | 0x2a97d80 | 693 | 596 | five stand-in field glues (0x2a93d90, 0x2a93f30, 0x2a96b10, 0x2abb930, 0x2ac6260), BTreeMap IntoIter::dying_next 0x2447f90, BTreeMap::drop 0x24726c0 and Arc::drop_slow (GOT 0x64e6f20) are not reproduced; every other reference is equal (packet.py --list in offline.log) |
 | 0x2c86020 | 693 | 594 | the same with the copies 0x2c82910, 0x2c82ab0, 0x2c84ac0, 0x2c9f120, 0x2ca8ca0 of the five field glues |
-| **7** | **2,606** | **2,236** | |
+| 0x29deff0 | 259 | 235 | the call to BTreeMap clone_subtree 0x24668a0 (20-byte key stand-in, 1,145 vs 1,137 bytes) is not reproduced; the VecDeque clone 0x24ee360 is equal |
+| 0x29df330 | 273 | 250 | the same call to 0x24668a0 is not reproduced |
+| 0x561f860 | 259 | 240 | the same with clone_subtree 0x52133e0 |
+| **10** | **3,397** | **2,961** | |
 
 0x29dff80 (134 bytes) is no longer registered here: RE-001-i3929-row-budget-counter registered the same extent from its own
 compiled source first, so `--trim` dropped it (raw log in offline.log). `harness/src/bin/deq.rs` still builds it.
@@ -45,6 +48,14 @@ compiled source first, so `--trim` dropped it (raw log in offline.log). `harness
   the result is counter == 0), the deque buffer, the write offset, the written count (incremented) and the enumerate
   index (incremented with an add-overflow panic at a core location). It copies one 0x38-byte row: 32 bytes, a u64 at
   +0x20, an f64 at +0x28, a u16 at +0x30 and a byte at +0x32.
+
+- 0x29deff0, its copy 0x561f860 and 0x29df330 are the two clone_try_fold closures of one VecDeque<Row> Clone::clone
+  for a 0x48-byte row: 16 bytes copied, at +0x10 a 32-byte enum whose ring variant is a VecDeque (its capacity holds the
+  niche; cloned by 0x24ee360) and whose other variant (tag 2^63) is a BTreeMap (root +0x18, height +0x20, length +0x28;
+  cloned by clone_subtree 0x24668a0, root unwrap panic when the length is non-zero), then 16 bytes and a u64 loaded
+  separately (+0x30, +0x40). harness/src/bin/ring48.rs rebuilds them with a repr(C) stand-in
+  (fields [u64; 2], RingOrTree, [u64; 2], u64 ); a [u64; 3] tail moves the +0x40 load and a tuple nesting adds an aggregate
+  copy (both tried, not kept). Only the 4 and 64 codegen-unit builds keep the closures out of line. The row owner is unknown.
 
 - 0x2ac4d80 is the drop glue of a future three async fn levels deep. Outer: state byte +0x1d; state 4 drops the
   future at +0x28 (0x2ac6e40) and clears the two drop flags +0x1b/+0x1c with one word store; state 3 tests the middle

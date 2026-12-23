@@ -204,3 +204,76 @@ $ python3 research/work-items/RE-002-node115-rust-core-p04-drops/packet.py --lis
     0x2c939d0 callee core::ptr::drop_in_place<Leaf<3_usize,449_usize>>: length 192 vs 293 
     0x2c96a50 callee core::ptr::drop_in_place<RI>: length 193 vs 297 
     0x64e20f0 callee alloc::sync::Arc<T,A>::drop_slow: length 409 vs 44
+
+$ python3 research/work-items/RE-002-node115-rust-core-p04-drops/packet.py --build --match --verify   (2026-12-23, adds harness/src/bin/ring48.rs: 0x29deff0, 0x29df330 and copy 0x561f860)
+    Finished `release` profile [optimized] target(s) in 23.71s
+    Finished `cgu1` profile [optimized] target(s) in 25.23s
+    Finished `cgu4` profile [optimized] target(s) in 21.12s
+    Finished `cgu64` profile [optimized] target(s) in 22.04s
+{
+ "windows": 10,
+ "bytes": 3397,
+ "raw_equal_bytes": 2961,
+ "every_reference_equal": {
+  "windows": 0,
+  "bytes": 0
+ },
+ "some_callee_not_reproduced": {
+  "windows": 10,
+  "bytes": 3397
+ },
+ "rejected_addresses": {
+  "every_candidate_contradicted": 0,
+  "callee_not_reproduced_outside_allocation": 0
+ }
+}
+windows 10 bytes 3397 raw-equal 2961 corrupted copies rejected 10
+
+$ python3 research/work-items/RE-002-node115-rust-core-p04-drops/packet.py --verify
+windows 10 bytes 3397 raw-equal 2961 corrupted copies rejected 10
+
+$ python3 research/work-items/RE-002-node115-rust-core-p04-drops/packet.py --list
+0x29deff0 259 235 open ring48 <&mut clone_try_fold closure as FnMut>::call_mut, the take path of <VecDeque<Row> as Clone>::clone for a 0x48-byte row (16 bytes, an enum of VecDeque or BTreeMa 
+    0x24668a0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subt: length 1145 vs 1137
+0x29df330 273 250 open ring48 <&mut F as FnMut>::call_mut, the second clone_try_fold closure of the same <VecDeque<Row> as Clone>::clone, 0x48-byte row (layout stand-in in harness/src/bin/ri 
+    0x24668a0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subt: length 1145 vs 1137
+0x29e5e80 88 78 open result core::ptr::drop_in_place<core::Result<core::Result<(alloc::vec::Vec<u8>,alloc::vec::Vec<[u8; 16]>),Error>,Error>> 
+    0x29ec3c0 callee core::ptr::drop_in_place<Error>: length 488 vs 565
+0x2a97d80 693 596 open cons drop_in_place of a 0x2b0-byte state struct (layout stand-ins): a k256 SigningKey, three BTreeSets of 20-byte keys, three Arcs and five out-of-line fields (harne 
+    0x2447f90 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 855 
+    0x24726c0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 845 vs 753 
+    0x2a93d90 callee core::ptr::drop_in_place<Out<3_usize,1_usize>>: length 137 vs 297 
+    0x2a93f30 callee core::ptr::drop_in_place<Out<2_usize,7_usize>>: length 158 vs 297 
+    0x2a96b10 callee core::ptr::drop_in_place<Out<5_usize,1_usize>>: length 137 vs 297 
+    0x2abb930 callee core::ptr::drop_in_place<Big<1_usize,16_usize>>: length 354 vs 296 
+    0x2ac6260 callee core::ptr::drop_in_place<Out<4_usize,1_usize>>: length 137 vs 297 
+    0x64e6f20 callee alloc::sync::Arc<T,A>::drop_slow: length 847 vs 46 
+    0x64e7220 callee alloc::sync::Arc<T,A>::drop_slow: length 381 vs 46 
+    0x64e7250 callee alloc::sync::Arc<T,A>::drop_slow: length 395 vs 46
+0x2ac4d80 145 123 open fut drop_in_place of a three-level nested async fn future (one caller, 0x2adcda1; harness/src/bin/fut.rs) 
+    0x2a991a0 callee core::ptr::drop_in_place<await_y::{{closure}}>: length 124 vs 393 
+    0x2ac0500 callee core::ptr::drop_in_place<Unw<1_usize,155_usize>>: length 515 vs 293 
+    0x2ac6e40 callee core::ptr::drop_in_place<Leaf<3_usize,4_usize>>: length 280 vs 293
+0x2ac4e20 455 387 open tables drop_in_place of an async fn future owning Option<[db_router::Table; 3]>, an Option<axum RouterInner>, a Vec<[u8; 16]> and an Arc<()> (harness/src/bin/tables.rs 
+    0x2aab8c0 callee core::ptr::drop_in_place<Leaf<3_usize,449_usize>>: length 192 vs 293 
+    0x2ab04c0 callee core::ptr::drop_in_place<RI>: length 193 vs 297 
+    0x64e20f0 callee alloc::sync::Arc<T,A>::drop_slow: length 409 vs 44
+0x2c86020 693 594 open cons drop_in_place of a 0x2b0-byte state struct (layout stand-ins): a k256 SigningKey, three BTreeSets of 20-byte keys, three Arcs and five out-of-line fields (harne 
+    0x2447f90 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 855 
+    0x24726c0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 845 vs 753 
+    0x2c82910 callee core::ptr::drop_in_place<Out<3_usize,1_usize>>: length 137 vs 297 
+    0x2c82ab0 callee core::ptr::drop_in_place<Out<2_usize,7_usize>>: length 158 vs 297 
+    0x2c84ac0 callee core::ptr::drop_in_place<Out<5_usize,1_usize>>: length 137 vs 297 
+    0x2c9f120 callee core::ptr::drop_in_place<Big<1_usize,16_usize>>: length 354 vs 296 
+    0x2ca8ca0 callee core::ptr::drop_in_place<Out<4_usize,1_usize>>: length 137 vs 297 
+    0x64e6f20 callee alloc::sync::Arc<T,A>::drop_slow: length 847 vs 46 
+    0x64e7220 callee alloc::sync::Arc<T,A>::drop_slow: length 381 vs 46 
+    0x64e7250 callee alloc::sync::Arc<T,A>::drop_slow: length 395 vs 46
+0x2c9d810 77 71 open small core::ptr::drop_in_place<E> 
+    0x2ca6e30 callee core::ptr::drop_in_place<alloc::boxed::Box<Big>>: length 3464 vs 317
+0x2ca8240 455 387 open tables drop_in_place of an async fn future owning Option<[db_router::Table; 3]>, an Option<axum RouterInner>, a Vec<[u8; 16]> and an Arc<()> (harness/src/bin/tables.rs 
+    0x2c939d0 callee core::ptr::drop_in_place<Leaf<3_usize,449_usize>>: length 192 vs 293 
+    0x2c96a50 callee core::ptr::drop_in_place<RI>: length 193 vs 297 
+    0x64e20f0 callee alloc::sync::Arc<T,A>::drop_slow: length 409 vs 44
+0x561f860 259 240 open ring48 <&mut clone_try_fold closure as FnMut>::call_mut, the take path of <VecDeque<Row> as Clone>::clone for a 0x48-byte row (16 bytes, an enum of VecDeque or BTreeMa 
+    0x52133e0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subt: length 1145 vs 1137
