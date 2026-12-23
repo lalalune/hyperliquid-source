@@ -202,15 +202,7 @@ impl DbHome {
             return Ok(None);
         }
 
-        let mut source = selected.path.as_os_str().to_os_string();
-        source.push("/EvmState");
-        if !metadata_probe::is_dir(Path::new(&source), initialize) {
-            return Err(io::Error::new(
-                io::ErrorKind::NotADirectory,
-                restore::LimitedDisplay(format_args!("copy_dir_with_options {}", Path::new(&source).display()))
-                    .to_string(),
-            ));
-        }
+        let source = Self::checked_evm_source(selected)?;
         let destination = checkpoint.join(EVM_STATE_SUBDIR);
         match fs::symlink_metadata(&destination) {
             Ok(_) => {
@@ -226,10 +218,31 @@ impl DbHome {
             Err(error) => return Err(error),
         }
 
-        node115_restore_copy::ensure_parent(&destination, initialize)?;
+        Self::evm_copy_command(&source, &destination).map(Some)
+    }
+
+    fn checked_evm_source(selected: &CheckpointCandidate) -> io::Result<PathBuf> {
+        let initialize = crate::owned_db_home::OwnedDbDir::initialize_build_mode;
+        let mut source = selected.path.as_os_str().to_os_string();
+        source.push("/EvmState");
+        if !metadata_probe::is_dir(Path::new(&source), initialize) {
+            return Err(io::Error::new(
+                io::ErrorKind::NotADirectory,
+                restore::LimitedDisplay(format_args!("copy_dir_with_options {}", Path::new(&source).display()))
+                    .to_string(),
+            ));
+        }
+        Ok(source.into())
+    }
+
+    fn evm_copy_command(source: &Path, destination: &Path) -> io::Result<Command> {
+        node115_restore_copy::ensure_parent(
+            destination,
+            crate::owned_db_home::OwnedDbDir::initialize_build_mode,
+        )?;
         let mut command = Command::new("cp");
         command.arg("-al").arg(source).arg(destination);
-        Ok(Some(command))
+        Ok(command)
     }
 
     /// Complete result of the marker scan at 0x4468e30, before selection.
