@@ -124,13 +124,14 @@ class HyperH1SingleIo115Tests(_PacketTests, unittest.TestCase):
     __test__ = True
     REL = "research/work-items/RE-002-node115-hyper-h1-single-io"
     PREFIX = "node115-hh1-"
-    HARNESS_DIRS = ("harness/server", "harness/https-client")
+    HARNESS_DIRS = ("harness/server", "harness/https-client", "harness/http-client")
     LOCATION_KEYS = ("/z_vendor/hyper/", "/z_vendor/h2/", "/z_vendor/bytes/", "/z_vendor/http-0.2.12/", "z_forks/hyper-fork/", "/rustc/")
     EXPECT = {
         0x2b000d0: (2184, "4role13parse_headers"),
         0x2e5cab0: (9338, "Http1Transaction$GT$5parse"),
         0x17550f0: (559, "either..Either"),
         0x2cec670: (559, "either..Either"),
+        0x156bca0: (1567, "Entry$LT$T$GT$14or_insert_with"),
     }
 
     def test_fork_locations_are_labelled(self):
@@ -138,7 +139,7 @@ class HyperH1SingleIo115Tests(_PacketTests, unittest.TestCase):
         for w, r in zip(delta["windows"], self.doc["records"]):
             fork = any("z_forks/hyper-fork/" in loc for loc in r["locations"])
             self.assertEqual(fork, "hyper-fork" in w["label"], w["id"])
-            self.assertEqual(fork, r["start"] in (0x17550f0, 0x2cec670))
+            self.assertEqual(fork, r["start"] in (0x17550f0, 0x2cec670, 0x156bca0))
 
 
 if __name__ == "__main__":
