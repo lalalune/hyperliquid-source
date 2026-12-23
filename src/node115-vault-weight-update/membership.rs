@@ -278,3 +278,70 @@ fn invalid_occupied_inputs_do_not_create_membership() {
         assert_eq!((ledger, rows, nodes.clone()), before);
     }
 }
+
+impl Movement {
+    /// Probe the packed #115 ledger index at +0x78 (0x3ee6740).
+    /// Supply the hash returned by the writer's hash helper and the allocation
+    /// starting with the reverse u64 indices, followed by the control bytes
+    /// including their 16-byte extension. Rows start at the detached +0x68 base.
+    /// Some(Some((slot, row))) identifies an occupied bucket, Some(None) a miss.
+    /// None rejects incomplete storage, an invalid candidate or a probe cycle.
+    pub fn lookup_bucket(
+        self,
+        ledger: &[u8],
+        rows: &[u8],
+        table: &[u8],
+        hash: u64,
+    ) -> Option<Option<(usize, usize)>> {
+        let (Self::Credit(key, _) | Self::Debit(key, _)) = self;
+        ledger.get(..0x88)?;
+        let mask = pointer(ledger, 0x80) as usize;
+        let size = mask.checked_add(1)?;
+        if !size.is_power_of_two() {
+            return None;
+        }
+        let base = size.checked_mul(8)?;
+        let controls = table.get(base..)?.get(..size + 16)?;
+        let tag = (hash >> 57) as u8;
+        let mut start = hash as usize & mask;
+        // Triangular group offsets permute a power-of-two group count.
+        for step in 1..=size.div_ceil(16) {
+            let group = &controls[start..start + 16];
+            for (lane, &byte) in group.iter().enumerate() {
+                if byte != tag {
+                    continue;
+                }
+                let slot = (start + lane) & mask;
+                let index = pointer(table, base - (slot + 1) * 8);
+                if index >= pointer(ledger, 0x70) {
+                    return None;
+                }
+                let offset = (index as usize).checked_mul(152)?;
+                if rows.get(offset..)?.get(128..148)? == key {
+                    return Some(Some((slot, index as usize)));
+                }
+            }
+            if group.contains(&0xff) {
+                return Some(None);
+            }
+            start = (start + 16 * step) & mask;
+        }
+        None
+    }
+}
+
+#[test]
+fn reject_incomplete_or_nonterminating_index() {
+    let mut ledger = [0; 136];
+    let movement = Movement::Debit([0; 20], 0);
+    let table = [0x80; 160];
+    for (mask, len) in [(15, 160), (15, 159), (14, 160), (255, 160)] {
+        ledger[128] = mask;
+        assert_eq!(movement.lookup_bucket(&ledger, &[], &table[..len], 0), None);
+    }
+    ledger[128] = 15;
+    assert_eq!(
+        movement.lookup_bucket(&ledger, &[], &[0xff; 160], 0),
+        Some(None)
+    );
+}
