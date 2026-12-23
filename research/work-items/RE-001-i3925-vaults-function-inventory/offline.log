@@ -1,25 +1,29 @@
 $ python3 research/work-items/RE-001-i3925-vaults-function-inventory/inventory.py
-universe 288 functions; vaults 222 functions 340964 B
+universe 293 functions; vaults 224 functions 342148 B
   raw-equal: 185 functions 266991 B
-  relocation-only: 29 functions 39513 B
-  uncompared: 8 functions 34460 B
-  by rule: {'ledger': 207, 'registered': 10, 'decision': 5}
-elsewhere: {'action-wire': 60, 'sysroot:core': 3, 'orderbook': 2, 'dex-registry': 1}
+  relocation-only: 35 functions 59951 B
+  differs: 0 functions 0 B
+  extent-mismatch: 1 functions 2769 B
+  uncompared: 3 functions 12437 B
+  by rule: {'ledger': 207, 'registered': 12, 'decision': 5}
+elsewhere: {'action-wire': 60, 'dependency': 3, 'sysroot:core': 3, 'orderbook': 2, 'dex-registry': 1}
 check ok
 rc=0
 $ python3 research/work-items/RE-001-i3925-vaults-function-inventory/inventory.py --moves
 move 0x4515ea0 node115-dcopy-4515ea0 action-wire -> vaults
 registered windows whose component differs from the decided owner: 1
-universe 288 functions; vaults 222 functions 340964 B
+universe 293 functions; vaults 224 functions 342148 B
   raw-equal: 185 functions 266991 B
-  relocation-only: 29 functions 39513 B
-  uncompared: 8 functions 34460 B
-  by rule: {'ledger': 207, 'registered': 10, 'decision': 5}
-elsewhere: {'action-wire': 60, 'sysroot:core': 3, 'orderbook': 2, 'dex-registry': 1}
+  relocation-only: 35 functions 59951 B
+  differs: 0 functions 0 B
+  extent-mismatch: 1 functions 2769 B
+  uncompared: 3 functions 12437 B
+  by rule: {'ledger': 207, 'registered': 12, 'decision': 5}
+elsewhere: {'action-wire': 60, 'dependency': 3, 'sysroot:core': 3, 'orderbook': 2, 'dex-registry': 1}
 check ok
 rc=0
 $ python3 research/work-items/RE-001-i3925-vaults-function-inventory/closure.py
-vaults functions 222; distinct outside call targets 762; without an owner in owners.tsv.gz 9
+vaults functions 224; distinct outside call targets 763; without an owner in owners.tsv.gz 9
 0x2630fd0 260 shared callers 166 outside vaults 164
 0x3002060 203 shared callers 2 outside vaults 1
 0x3d50670 2216 shared callers 16 outside vaults 15
@@ -31,9 +35,3 @@ vaults functions 222; distinct outside call targets 762; without an owner in own
 0x4e386d0 2193 shared callers 17 outside vaults 16
 targets reached only from vaults functions: 0
 rc=0
-$ moved-windows.tsv rows added with this packet (source -> target component)
-      1 bridge	vaults
-     11 foundation	vaults
-     53 vaults	action-wire
-      1 vaults	dex-registry
-      6 vaults	foundation
