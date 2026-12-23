@@ -166,7 +166,7 @@ class CTREncryptionProvider:
             "name": CIPHER_GROUP_NAME,
             "base_offset": 0x20,
             "map": CIPHER_GROUP_MAP,
-            "entries": dict(MAP_ENTRIES[CIPHER_GROUP_MAP]),
+            "entries": {k: dict(v) for k, v in MAP_ENTRIES[CIPHER_GROUP_MAP].items()},
         })
         self.cipher = cipher_ptr
         # Deleting destructor (vtable slot 1); the base one is 0x5ff30b0.
@@ -183,7 +183,7 @@ def build_rot13_wrapper(block_size=DEFAULT_BLOCK_SIZE):
         "name": ROT13_GROUP_NAME,
         "base_offset": 0x30,
         "map": ROT13_GROUP_MAP,
-        "entries": dict(MAP_ENTRIES[ROT13_GROUP_MAP]),
+        "entries": {k: dict(v) for k, v in MAP_ENTRIES[ROT13_GROUP_MAP].items()},
     }
     return wrapper, group
 
@@ -252,12 +252,15 @@ def destroy_provider(provider):
 
 
 def _replace(out_slot, provider):
-    """Mirror the out-slot swap: store the new provider, destroy the old."""
+    """Mirror the out-slot swap: store the new provider, destroy the old,
+    and reload *out_slot afterwards (0x5ff6be9: mov 0x0(%rbp),%rbx)."""
+    if type(out_slot) is not list or not out_slot:
+        raise ValueError("out_slot must be a non-empty exact list")
     old = out_slot[0]
     out_slot[0] = provider
     if old is not None:
         destroy_provider(old)
-    return provider
+    return out_slot[0]
 
 
 def create_provider_1_test(out_slot):
