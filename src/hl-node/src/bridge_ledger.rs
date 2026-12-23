@@ -5,9 +5,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use bridge::deposit_votes::{DepositEntry, DepositVoters};
+use bridge::dvs::DvsValue;
 use bridge::{
     Bridge2State, BridgeRequest, BridgeRequestKey, BridgeTime, DepositVotePayload, EpochVotes,
-    EthEventKey, FinishedDeposit, Node115BridgeEvent, PendingWithdrawal, SignatureRound,
+    EthEventId, EthEventKey, FinishedDeposit, Node115BridgeEvent, PendingWithdrawal, SignatureRound,
     ValidatorKey, canonical_bridge2_address,
 };
 use global_constants::ChainName;
@@ -26,6 +27,10 @@ type Members = Vec<Address>;
 type FinalizedRow = (Key, Vec<([u8; 32], ValidatorVoters)>);
 /// Event, the decided report if any, and the validators and members per report.
 type EntryRow = (EventRow, (Vec<Key>, Vec<(Key, (ValidatorVoters, Members))>));
+/// A time and the finished deposit that waits since then for its statistics.
+type QueueRow = (Time, EventRow);
+/// A member with its `nv` and `ne`, then its `ms`.
+type StatsRow = (Address, ((u64, u64), Option<Time>));
 
 pub(crate) fn empty(chain: ChainName) -> Bridge2State {
     Bridge2State::new(chain, canonical_bridge2_address(chain).unwrap_or([0; 20]))
@@ -215,4 +220,33 @@ pub(crate) fn decode(chain: ChainName, input: &mut &[u8]) -> Result<Bridge2State
     (state.bal, state.last_pruned_deposit_block_number) = take(input)?;
     state.oaw = take::<u32>(input)? != 0;
     Ok(state)
+}
+
+/// The members of `Bridge2` for the statistics of deposit votes: `dvp`, `dvpd`, `hsc.i`, `dvs`
+/// and `lfd`. All zero bytes when none is set.
+pub(crate) fn encode_statistics(state: &Bridge2State) -> Vec<u8> {
+    let mut out = Vec::new();
+    let queue = state.dvp.iter().map(|(at, event)| (time(at), event_row(&EthEventKey::from(event))));
+    put(&mut out, queue.collect::<Vec<QueueRow>>());
+    put(&mut out, (state.dvpd.to_bits(), state.eth_id_to_deposit_votes.hsc_i.to_bits()));
+    let stats = state.dvs.iter().map(|(user, v)| (*user, ((v.nv, v.ne), v.ms.as_ref().map(time))));
+    put(&mut out, stats.collect::<Vec<StatsRow>>());
+    put(&mut out, state.lfd.as_ref().map(time));
+    out
+}
+
+pub(crate) fn decode_statistics(state: &mut Bridge2State, input: &mut &[u8]) -> Result<(), String> {
+    for (at, event) in take::<Vec<QueueRow>>(input)? {
+        let EthEventKey { block_number, t, log_index, tx_hash, .. } = deposit_event(event)?;
+        let event_type = Node115BridgeEvent::Deposit;
+        state.dvp.push_back((bridge_time(at), EthEventId { block_number, t, event_type, log_index, tx_hash }));
+    }
+    let (dvpd, hsc_i): (u64, u64) = take(input)?;
+    state.dvpd = f64::from_bits(dvpd);
+    state.eth_id_to_deposit_votes.hsc_i = f64::from_bits(hsc_i);
+    for (user, ((nv, ne), ms)) in take::<Vec<StatsRow>>(input)? {
+        state.dvs.insert(user, DvsValue { nv, ne, ms: ms.map(bridge_time) });
+    }
+    state.lfd = take::<Option<Time>>(input)?.map(bridge_time);
+    Ok(())
 }

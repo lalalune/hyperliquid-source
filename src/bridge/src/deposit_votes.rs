@@ -149,6 +149,14 @@ impl DepositTracker {
         true
     }
 
+    /// `0x53758a0`: forget the votes on an event, and return the members that made the report it
+    /// was decided for. `None` if nobody voted on the event or it was not decided.
+    pub fn take_member_voters(&mut self, event: &EthEventKey) -> Option<BTreeSet<Address>> {
+        let mut entry = self.entries.remove(event)?;
+        let decided = entry.decided?;
+        entry.votes.remove(&decided).map(|voters| voters.members)
+    }
+
     /// `0x36879a0`, which the threshold dispatchers (`0x54cae80`, `0x2beecd0`)
     /// run for selector 0 right after the setter stores a new fraction: every
     /// open deposit, in key order, is decided for its first report, in report

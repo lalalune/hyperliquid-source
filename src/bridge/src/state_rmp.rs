@@ -363,9 +363,8 @@ pub fn encode_withdrawal_signature_map(
 /// The `withdrawal_signatures` rows of `state`, in key order. Each signature map of the crate is
 /// one #115 row: `qst` is `Q` with the vote of the pending withdrawal once it is `signed` (the
 /// quorum store `0x368b49d` writes tag 0 and the 32-byte vote at +8), `N` before; `vts` holds that
-/// one vote with the crate's signatures, sorted by key, or nothing while there are none (the crate
-/// refuses signatures for any other destination or amount). `None` when a row has no pending
-/// withdrawal. That #115 keeps exactly these rows after the same actions is not checked here.
+/// one vote with the crate's signatures, sorted by key. The request `0x44d83f0` already writes the
+/// vote, without signatures. `None` when a row has no pending withdrawal.
 pub fn withdrawal_signature_rows(state: &Bridge2State) -> Option<Vec<(BridgeRequestKey, WithdrawalSignatureState)>> {
     state
         .withdrawal_signatures
@@ -378,7 +377,7 @@ pub fn withdrawal_signature_rows(state: &Bridge2State) -> Option<Vec<(BridgeRequ
                 request.clone(),
                 WithdrawalSignatureState {
                     qst: pending.signed.then_some(vote),
-                    vts: if vks.is_empty() { Vec::new() } else { vec![(vote, vks)] },
+                    vts: vec![(vote, vks)],
                 },
             ))
         })
@@ -388,8 +387,7 @@ pub fn withdrawal_signature_rows(state: &Bridge2State) -> Option<Vec<(BridgeRequ
 /// The `withdrawal_finalized_votes` rows of `state`, in key order: per request, the reported
 /// transaction hashes with their voters, both sorted, and `qst` always `N`. The crate keeps no
 /// quorum status here: the vote that completes a quorum removes the request
-/// ([`Bridge2State::vote_withdrawal_finalized`]). That #115 keeps exactly these rows after the
-/// same actions is not checked here.
+/// ([`Bridge2State::vote_withdrawal_finalized`]).
 pub fn withdrawal_finalized_vote_rows(state: &Bridge2State) -> Vec<(BridgeRequestKey, FinalizedVoteState)> {
     state
         .withdrawal_finalized_votes
@@ -403,17 +401,14 @@ pub fn withdrawal_finalized_vote_rows(state: &Bridge2State) -> Vec<(BridgeReques
 
 /// The `validator_set_signatures` rows of `state`, in epoch order: per round, `qst` is `Q` once the
 /// round is `decided` and `N` before, and `vts` holds the one unit vote with the crate's signatures,
-/// sorted by key, or nothing while there are none (a round opened by `0x3688f90`). That #115 keeps
-/// exactly these rows after the same actions, and that its quorum sets the tag the crate's
-/// `decided` stands for, is not checked here.
+/// sorted by key. A round opened by `0x3688f90` already has the vote, without signatures.
 pub fn validator_set_signature_rows(state: &Bridge2State) -> Vec<(u64, ValidatorSetSignatureState)> {
     state
         .validator_set_signatures
         .iter()
         .map(|(epoch, round)| {
             let vks: Vec<_> = round.signatures.iter().map(|(k, s)| (*k, *s)).collect();
-            let vts = if vks.is_empty() { Vec::new() } else { vec![((), vks)] };
-            (*epoch, ValidatorSetSignatureState { qst: round.decided.then_some(()), vts })
+            (*epoch, ValidatorSetSignatureState { qst: round.decided.then_some(()), vts: vec![((), vks)] })
         })
         .collect()
 }
@@ -426,8 +421,7 @@ pub fn validator_set_finalized_vote_rows(state: &Bridge2State) -> Vec<(u64, Vali
         .iter()
         .map(|(epoch, votes)| {
             let vks: Vec<_> = votes.voters.iter().map(|k| (*k, ())).collect();
-            let vts = if vks.is_empty() { Vec::new() } else { vec![((), vks)] };
-            (*epoch, ValidatorSetVoteState { qst: votes.decided.then_some(()), vts })
+            (*epoch, ValidatorSetVoteState { qst: votes.decided.then_some(()), vts: vec![((), vks)] })
         })
         .collect()
 }
