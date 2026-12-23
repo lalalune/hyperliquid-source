@@ -1,5 +1,6 @@
 """abci-lead owner moves (issue 3923, 2026-12-23): field writers registered under abci whose only caller is a struct serializer
 of another component's type.
+Run 14 adds the three HeightTxIndex struct serializers: each is called once, by the DelayedAction JSON writer whose id field it is.
 
 serde derive inlines each field's key literal into these serialize_field / L1Map::serialize bodies, so each body belongs to the
 struct that names the field, and that struct's owner owns the body. Check mode (default) scans .text of
@@ -27,12 +28,14 @@ import byte_progress as bp  # noqa: E402
 LIMITS_A, LIMITS_B = 0x275b820, 0x4d7bfa0                         # assets 21-field limits record writers
 BRIDGE_A, BRIDGE_B = 0x291e600, 0x5afb950                         # Bridge2 15-field state serializers
 FEES = 0x28b7cf0                                                    # FeeTracker rmp_serde SerializeStruct
+DELAYED = (0x2755630, 0x3beee80, 0x4d75560)                         # action-wire DelayedAction PrettyFormatter JSON writers
 MOVES = {   # window start: (new component, the only caller window)
     **{s: ('assets', LIMITS_A) for s in (0x282e3a0, 0x282e480, 0x282e670, 0x282ee90, 0x282f3f0, 0x282fbd0, 0x28304e0)},
     **{s: ('assets', LIMITS_B) for s in (0x4e0c3a0, 0x4e0d980, 0x4e0d9e0, 0x4e0df60, 0x4e0ecf0, 0x4e0f910)},
     **{s: ('bridge', BRIDGE_A) for s in (0x293dae0, 0x2940b60, 0x2d571d0)},
     **{s: ('bridge', BRIDGE_B) for s in (0x5b68680, 0x5b6aa70)},
     **{s: ('fees', FEES) for s in (0x2d55e70, 0x2d56750)},
+    **{s: ('action-wire', c) for s, c in zip((0x2756230, 0x3bef260, 0x4d76070), DELAYED)},   # HeightTxIndex (DelayedAction.id)
 }
 
 
