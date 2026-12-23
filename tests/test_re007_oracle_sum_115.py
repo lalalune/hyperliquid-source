@@ -403,3 +403,17 @@ class SpecDomainTests(unittest.TestCase):
         self.assertEqual(subject.inner_fixture("ring", 7).kind, "ring")
         state = bytearray(0x210)
         self.assertEqual(subject.terminal_after_call(state), bytes(state))
+
+
+class Surrogate0045Test(unittest.TestCase):
+    def test_refuses_surrogate_text_0045(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the text itself.
+        import re007_oracle_sum_115 as _mod0045
+        one = _mod0045.to_bits(1.0)
+        two = _mod0045.to_bits(2.0)
+        with self.assertRaisesRegex(ValueError, "UTF-8"):
+            _mod0045.sse_arith('\ud800', one, two)
+        self.assertEqual(_mod0045.sse_arith('add', one, two),
+                         _mod0045.to_bits(3.0))
