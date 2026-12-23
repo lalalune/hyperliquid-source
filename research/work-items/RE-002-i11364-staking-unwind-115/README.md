@@ -59,9 +59,9 @@ record (FDE, CIE, personality) and exception table equal to a compiled function,
 661 of 767 rows (895,853 of 1,116,963 code bytes) have an equal unwind record; 20 more differ only by
 end-of-object padding. New in this packet: 176 equal, 16 padding and one real difference: 0x3c35fe0
 (RE-008-node115-staking-identity-batch-21, compiled symbol expire...) has the same code but different
-call-site ranges in its exception table. 99 of the new equal rows come from crate and probe builds (largest:
+call-site ranges in its exception table. 115 of the new equal rows come from crate and probe builds (largest:
 RE-008-i3928-stake-writers-115 36, RE-002-node115-trading-state-encoders harness 33,
-RE-008-node115-staking-record-writers harness 20) and 77 from the captured packet builds. Each new equal row
+RE-008-node115-staking-record-writers harness 20) and 61 from the captured packet builds. Each new equal row
 stores the compiled record digest, which equals the node record digest (results.tsv columns node_record,
 compiled_record, harness, symbol).
 
