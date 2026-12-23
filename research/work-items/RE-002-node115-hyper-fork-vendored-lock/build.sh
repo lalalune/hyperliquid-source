@@ -1,7 +1,8 @@
 #!/bin/sh
-# build.sh WORKDIR LABEL [...]   LABEL is tls-N, all-N or p01-N; N is the probe's codegen-units value.
+# build.sh WORKDIR LABEL [...]   LABEL is tls-N, all-N, p01-N or inl-N; N is the probe's codegen-units value.
 # tls: only the HTTPS client drives hyper. all: HTTPS client, HTTP client and HTTP/2 server.
 # p01: driver of tls with the lockfile of RE-002-i3929-p01-hyper-fork-client.
+# inl: driver of tls, with an inline hint on proto::h1::role::parse_headers (build device, see README).
 # Post-LTO objects of every build are left in WORKDIR/LABEL.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
@@ -24,6 +25,8 @@ for label in "$@"; do
     done
     (cd "$src/hyper-fork" && patch -s -p1 < "$items/RE-002-i3929-p01-hyper-fork-client/harness/hyper-fork.patch" \
       && patch -s -p1 < "$items/RE-002-i3929-p01-hyper-fork-near/field-order.patch")
+    [ "$kind" != inl ] || (cd "$src/hyper-fork" && sed -i 's/^pub(super) fn parse_headers</#[inline]\n&/' src/proto/h1/role.rs \
+      && [ "$(grep -A1 '^#\[inline\]$' src/proto/h1/role.rs | grep -c 'fn parse_headers<')" = 1 ])
   fi
   rm -rf "$work/target-$kind/release/deps"/hl_hf_probe-* "$work/$label"
   (cd "$src" && RUSTFLAGS="-C save-temps" CARGO_INCREMENTAL=0 cargo +1.95.0 rustc --release --locked --bin hl_hf_probe \
