@@ -27,6 +27,7 @@ from arena_grow_115 import (
     LengthError,
     NotifyTracker,
 )
+import arena_grow_115 as tool
 
 MAP_ADDR = 0x80000
 REGION = 0x40000000
@@ -1193,6 +1194,76 @@ def test_aux_finish_at_last_materialized_slot_leaks_no_chunk():
     test_length_error_at_deque_max_size()
     test_map_growth_size_check_bad_alloc()
     test_map_growth_size_check_bad_array_new_length()
+
+
+def test_pinned_constants_refused_0015():
+    # U64=255 refused a 0x2000 size as past the qword width;
+    # DESCRIPTOR_BYTES=8 / NODE_BYTES=256 spelled the node
+    # geometry another shape; MMAP_PROT/FLAGS=0 called mmap
+    # with no protection/flags; MAP_FAILED=0 left the -1
+    # failure result unrecognised; DEQUE_MAX_SIZE=0 skipped
+    # the length guard at the true max and
+    # LENGTH_ERROR_MESSAGE='' emptied its message.
+    saved = {name: getattr(tool, name) for name in (
+        'U64', 'DESCRIPTOR_BYTES', 'NODE_BYTES', 'MMAP_PROT',
+        'MMAP_FLAGS', 'MAP_FAILED', 'DEQUE_MAX_SIZE',
+        'LENGTH_ERROR_MESSAGE')}
+
+    def max_arena():
+        hooks, _calls = make_hooks()
+        chunk = 0x100000
+        span = (1 << 54) * 8
+        return ArenaGrow(
+            hooks, map_address=MAP_ADDR, map_slots=[chunk],
+            start_node_addr=MAP_ADDR, start_cur=chunk + NODE_BYTES,
+            start_first=chunk, start_last=chunk + NODE_BYTES,
+            finish_node_addr=MAP_ADDR + span,
+            finish_cur=chunk + 31 * 16, finish_first=chunk,
+            finish_last=chunk + NODE_BYTES)
+
+    try:
+        cases = []
+        for field, bad in (('U64', 255), ('DESCRIPTOR_BYTES', 8),
+                           ('NODE_BYTES', 256), ('MMAP_PROT', 0),
+                           ('MMAP_FLAGS', 0)):
+            hooks, _calls = make_hooks()
+            arena = make_arena(hooks, [3], used=100)
+            cases.append((field, bad,
+                          (lambda arena=arena: arena.grow(0x2000))))
+        hooks, _calls = make_hooks(fail_mmap=True)
+        arena = make_arena(hooks, [3], used=7)
+        cases.append(('MAP_FAILED', 0,
+                      (lambda arena=arena: arena.grow(0x2000))))
+        for field, bad in (('DEQUE_MAX_SIZE', 0),
+                           ('LENGTH_ERROR_MESSAGE', '')):
+            arena = max_arena()
+            cases.append((field, bad,
+                          (lambda arena=arena: arena.grow(0x800))))
+        for field, bad, call in cases:
+            setattr(tool, field, bad)
+            try:
+                try:
+                    call()
+                except ValueError as exc:
+                    assert "not the pinned value" in str(exc), exc
+                else:
+                    raise AssertionError(
+                        "tampered %s accepted" % field)
+            finally:
+                setattr(tool, field, saved[field])
+    finally:
+        for name, value in saved.items():
+            setattr(tool, name, value)
+    hooks, calls = make_hooks()
+    arena = make_arena(hooks, [3], used=100)
+    assert arena.grow(0x2000) == REGION
+    assert ("mmap", 0x2000, MMAP_PROT, MMAP_FLAGS) in calls
+    try:
+        max_arena().grow(0x800)
+    except LengthError as exc:
+        assert str(exc) == LENGTH_ERROR_MESSAGE
+    else:
+        raise AssertionError("expected LengthError")
 
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
