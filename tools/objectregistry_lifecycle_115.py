@@ -34,6 +34,8 @@ MAKE_SHARED_TAG = "St19_Sp_make_shared_tag"
 PATTERN_ENTRY_TYPEINFO = "N7rocksdb13ObjectLibrary12PatternEntryE"
 LIBRARY_CB_VTABLE = 0x64D00F0
 FRESH_COUNTS = 0x100000001
+MASK32 = (1 << 32) - 1
+MAX_VECTOR_CAPACITY = 0x7FFFFFFFFFFFFFF
 BLOCK_SIZE = 0xD0
 OBJECT_SIZE = 0xC0
 LIBRARY_BLOCK_SIZE = 0x90
@@ -73,8 +75,8 @@ class ControlBlock:
         if type(vtable) is not int or type(use) is not int or type(weak) is not int:
             raise ValueError('ControlBlock requires exact int vtable/use/weak')
         self.vtable = vtable
-        self.use = use
-        self.weak = weak
+        self.use = use & MASK32
+        self.weak = weak & MASK32
         self.disposed = False
         self.destroyed = False
         self.events = []
@@ -82,14 +84,16 @@ class ControlBlock:
     def _update(self, delta):
         if type(delta) is not int:
             raise ValueError('_update requires exact int delta')
-        # The binary gates every count update on the selector byte.
-        self.events.append("lock xadd" if selector == 0 else "plain addl")
-        self.use += delta
+        # 0x61f8a44 / 0x61f8f37 / 0x61f8f93: cmpb $0x0,(%rax) tests only low byte.
+        self.events.append("lock xadd" if (selector & 0xFF) == 0 else "plain addl")
+        self.use = (self.use + delta) & MASK32
 
     def release_use(self, owner):
         """_M_release on the use count. Returns True when this
         release is the last use, so _M_dispose + _M_destroy run."""
-        if self.use == 1 and self.weak == 1:
+        use = self.use & MASK32
+        weak = self.weak & MASK32
+        if ((weak << 32) | use) == FRESH_COUNTS:
             # Fast path (1, 1): 0x61f8a97 movq $0x0, 0x8(%rbp) zeroes both
             # use and weak counts before calling _M_dispose and _M_destroy.
             self.use = 0
@@ -98,15 +102,16 @@ class ControlBlock:
             self._destroy()
             return True
         self._update(-1)
-        if self.use == 0:
+        if use == 1:
             self._dispose(owner)
             self.release_weak()
             return True
         return False
 
     def release_weak(self):
-        self.weak -= 1
-        if self.weak == 0:
+        old_weak = self.weak & MASK32
+        self.weak = (old_weak - 1) & MASK32
+        if old_weak == 1:
             self._destroy()
 
     def _dispose(self, owner):
@@ -273,7 +278,7 @@ class SharedPtrVector:
 
     def append(self, shared):
         if len(self.items) == self.capacity:
-            new_capacity = max(1, self.capacity * 2)
+            new_capacity = min(max(1, self.capacity * 2), MAX_VECTOR_CAPACITY)
             self.capacity = new_capacity
             self.events.append("grow to %d" % new_capacity)
         # _M_realloc_insert copies the 16-byte element from *rdx
@@ -360,8 +365,13 @@ class ObjectRegistry:
         self.lock()
         self.libraries.append(temp)
         self.unlock()
-        creator(library, name)
+        result = creator(library, name)
         temp.release()
+        # 0x61f8f68 -> 0x61f8fd0 (saved/restored across temp.release at
+        # 0x61f9083/0x61f909e and 0x61f90b3/0x61f90bc): return creator's %eax.
+        if type(result) is int:
+            r32 = result & MASK32
+            return r32 - (1 << 32) if r32 >= (1 << 31) else r32
         return 0
 
     def dispose(self):
