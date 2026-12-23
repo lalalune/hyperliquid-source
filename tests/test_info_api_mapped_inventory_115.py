@@ -35,7 +35,10 @@ class InfoApiMappedInventory115Test(unittest.TestCase):
         self.assertIn("PASS: owned=", proc.stdout)
         self.assertIn("controls=7/7 rejected", proc.stdout)
         rec = json.loads((PKT / "records.json").read_text())
-        self.assertIsNone(rec["total_function_windows_for_identity"])
+        sc0 = rec["source_counts"]
+        self.assertEqual(rec["total_function_windows_for_identity"], sc0["unified_owned_fdes"] + sc0["callee_only_fdes"])
+        self.assertEqual(rec["total_function_windows_for_identity"], sc0["identity_scope_fdes"])
+        self.assertIn("total_function_windows_for_identity=", proc.stdout)
         sc = rec["source_counts"]
         # 131 legacy closure FDEs, less the two that RE-015-node115-info-api-core-owners moved to node-runtime.
         self.assertEqual(sc["closure_location_fdes"], 129)

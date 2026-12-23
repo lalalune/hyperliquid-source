@@ -114,3 +114,35 @@ exit=0
 $ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/caller_walk.py 0x2504af0
 0x2504af0 - callers: [('0x2aeaef0', 'call', '-'), ('0x2cb6500', 'call', '-')] ptrs: []
 exit=0
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --generate --self-test   (2026-12-22, callee-only identity scope: unregistered FDEs called only from the owned set; total_function_windows_for_identity recorded)
+PASS: owned=694 FDEs (475947 B, nonpanic=565), elsewhere=86 FDEs (123522 B), registered=605, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected callee_only=26 (20668 B) total_function_windows_for_identity=720 registered_after_snapshot=0
+exit=0
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/caller_walk.py <the 26 info_api_callee_only rows>
+0x23180c0 - callers: [('0x2daff70', 'call', '-')] ptrs: []
+0x23477a0 - callers: [('0x2b7c4b0', 'call', 'info-api')] ptrs: []
+0x235ed60 - callers: [('0x2a3b6a0', 'call', '-')] ptrs: []
+0x2360db0 - callers: [('0x2666fe0', 'call', '-')] ptrs: []
+0x236be20 - callers: [('0x2a35de0', 'call', '-')] ptrs: []
+0x236e390 - callers: [('0x2b91db0', 'call', '-')] ptrs: []
+0x2371da0 - callers: [('0x2b91db0', 'call', '-')] ptrs: []
+0x237b7f0 - callers: [('0x2a36bc0', 'call', '-')] ptrs: []
+0x2380f50 - callers: [('0x2a391b0', 'call', '-')] ptrs: []
+0x23b5a10 - callers: [('0x2daff70', 'call', '-')] ptrs: []
+0x26994a0 - callers: [('0x2360db0', 'call', '-')] ptrs: []
+0x26eb830 - callers: [('0x273bf30', 'call', 'info-api')] ptrs: []
+0x26ebe80 - callers: [('0x273bf30', 'call', 'info-api')] ptrs: []
+0x26ec100 - callers: [('0x273bf30', 'call', 'info-api'), ('0x273f3b0', 'call', 'info-api')] ptrs: []
+0x29e5e80 - callers: [('0x2a51d10', 'call', '-')] ptrs: []
+0x29f09e0 - callers: [('0x2a389f0', 'call', '-')] ptrs: []
+0x2b7cdb0 - callers: [('0x2a55500', 'call', '-')] ptrs: []
+0x2b91db0 - callers: [('0x2a389f0', 'call', '-')] ptrs: []
+0x2c6fa00 - callers: [('0x22b6490', 'call', 'info-api'), ('0x22b7510', 'call', 'info-api')] ptrs: []
+0x2c6fdb0 - callers: [('0x22b6cd0', 'call', 'info-api'), ('0x22b7d50', 'call', 'info-api')] ptrs: []
+0x2c80a40 - callers: [('0x2371da0', 'call', '-')] ptrs: []
+0x2ddfa00 - callers: [('0x2e3ed10', 'call', 'info-api')] ptrs: []
+0x2e49700 - callers: [('0x2b92590', 'call', 'info-api')] ptrs: []
+0x2ed6590 - callers: [] ptrs: ['0x14af40']
+0x2eea240 - callers: [('0x2eed5f0', 'call', 'info-api')] ptrs: []
+0x420db30 - callers: [] ptrs: ['0x14b7c8']
+exit=0
