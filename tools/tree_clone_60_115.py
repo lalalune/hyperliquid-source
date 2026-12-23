@@ -32,7 +32,7 @@ def _dword(name, value):
     # Exact int only: an int subclass masks through its own
     # __and__, so its face value is not the tag dword.
     if type(value) is not int:
-        raise ValueError("%s is not a dword: %r" % (name, value))
+        raise ValueError("%s is not a dword" % name)
     return value & MASK32
 
 

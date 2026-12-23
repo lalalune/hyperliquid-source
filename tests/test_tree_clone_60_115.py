@@ -239,6 +239,31 @@ def main():
     respell(src, "link")
     check(clone_tree(src).tag == 7, "respelled unread link stays unread")
 
+    # A refused non-integer tag is not rendered in the refusal:
+    # formatting it would invoke its __repr__, letting an
+    # exploding __repr__ replace the ValueError (and running
+    # repr side effects on the refusal path).
+    class ExplodingRepr:
+        def __init__(self):
+            self.calls = 0
+
+        def __repr__(self):
+            self.calls += 1
+            raise RuntimeError("repr must not run on refusal")
+
+    for refuse in (lambda bad: clone_tree(TreeNode(bad)),
+                   lambda bad: preorder_tags(TreeNode(bad))):
+        bad = ExplodingRepr()
+        try:
+            refuse(bad)
+        except ValueError:
+            check(True, "exploding-repr tag refused with ValueError")
+        else:
+            check(False, "exploding-repr tag refused with ValueError")
+        check(bad.calls == 0, "refused tag repr never invoked")
+    check(clone_tree(TreeNode(7)).tag == 7,
+          "exact int tag still clones after refusal checks")
+
     print("%d checks pass" % CHECKS[0])
 
 
