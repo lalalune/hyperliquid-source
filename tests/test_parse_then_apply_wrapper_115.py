@@ -282,3 +282,25 @@ def test_status_ok_byte_width_0x60c1c33():
 
 
 test_status_ok_byte_width_0x60c1c33()
+
+
+def test_parse_kv_and_verification_native_widths():
+    import parse_then_apply_wrapper_115 as mod
+    # OptionTypeInfo::verification_ (+0xd4) is a 32-bit dword: (1<<32)|4 skips.
+    st, applied, _ov = apply_loop(
+        {"opt": "val"},
+        {"opt": {"verification": (1 << 32) | 4}},
+        0, None, None,
+    )
+    assert st.ok and applied == {}
+    # parse_kv_text must check low Status byte (cmpb $0x0,(%rsp) at 0x60c1c33).
+    orig_parse = mod.parse
+    try:
+        mod.parse = lambda _t: (0x100, "", {"k": "v"})
+        st2, entries2 = mod.parse_kv_text("k=v")
+        assert st2.ok and entries2 == {"k": "v"}
+    finally:
+        mod.parse = orig_parse
+
+
+test_parse_kv_and_verification_native_widths()

@@ -97,7 +97,8 @@ def parse_kv_text(text):
     entries are reported then.
     """
     code, message, entries = parse(text)
-    return Status(code, message), {} if code else entries
+    # 0x60c1c33 (cmpb $0x0,(%rsp)): only the low Status::code_ byte determines failure.
+    return Status(code, message), {} if _byte(code, "status code") != OK else entries
 
 
 def _not_found(prefix, key):
@@ -139,7 +140,8 @@ def apply_loop(parsed, type_info, options_base_first_byte, arg5, overflow):
             verification = record.get("verification", 0)
             if type(verification) is not int:
                 raise ValueError("verification must be an exact integer")
-            if verification == VERIFICATION_SKIP:
+            # OptionTypeInfo::verification_ (+0xd4) is a 32-bit dword.
+            if (verification & 0xFFFFFFFF) == VERIFICATION_SKIP:
                 continue
             if _is_null_pointer(arg5):
                 return _not_found(NOT_FOUND_OPTION, key), applied, overflow
