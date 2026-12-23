@@ -339,5 +339,21 @@ class ExactStoredFieldControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             tool.Spec().run(object())
 
+
+class WordWidthControls(unittest.TestCase):
+    def test_out_of_width_flag_or_value_refuses_instead_of_wrapping(self):
+        # word() masked both dwords, so flag 1 + 2**32 aliased
+        # the present flag and value 5 + 2**32 aliased 5.
+        self.assertEqual(tool.word(1, 2), struct.pack('<II', 1, 2))
+        self.assertEqual(tool.word(0xFFFFFFFF, 0), struct.pack('<II', 0xFFFFFFFF, 0))
+        self.assertEqual(tool.word(1, -3600), struct.pack('<Ii', 1, -3600))
+        self.assertEqual(tool.word(1, 0x7FFFFFFF), struct.pack('<Ii', 1, 0x7FFFFFFF))
+        self.assertEqual(tool.word(1, -0x80000000), struct.pack('<Ii', 1, -0x80000000))
+        for flag, value in ((1 + (1 << 32), 2), (-1, 2), (1, 5 + (1 << 32)),
+                            (1, -1 - (1 << 32)), (1, 1 << 31), (1, -(1 << 31) - 1)):
+            with self.assertRaisesRegex(ValueError, 'u32 flag and i32 value'):
+                tool.word(flag, value)
+
+
 if __name__ == "__main__":
     unittest.main()
