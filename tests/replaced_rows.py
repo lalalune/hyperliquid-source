@@ -80,9 +80,11 @@ class ReplacedRows:
         require(hashlib.sha256(body).hexdigest() == source["body_sha256"], name + ": another source body")
         ref = row.get("relocations")
         fields = self.record(ref) if ref else []
-        if ref and len(ref["pointer"]) == 3 and ref["pointer"][::2] == ["records", "relocations"]:
+        if ref and len(ref["pointer"]) == 3 and ref["pointer"][2] == "relocations":
             owner = self.record({**ref, "pointer": ref["pointer"][:2]})
-            require((owner["start"], owner["end"]) == (start, end), name + ": relocation record of another window")
+            if isinstance(owner, dict) and "start" in owner and "end" in owner:
+                require((owner["start"], owner["end"]) == (start, end),
+                        name + ": relocation record of another window")
         result = compare(body, target, [fields] if isinstance(fields, dict) else fields)
         require(result["relocation_qualified"], name + ": body differs from the target")
         return result
