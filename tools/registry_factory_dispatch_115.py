@@ -20,6 +20,11 @@ control block at +0x48), built by the default init 0x60bb890 through
 0x61f9400 (fresh 0xd0-byte registry from the getter 0x61f92b0, PR #4015).
 """
 
+if __package__:
+    from .registry_create_115 import PatternEntry
+else:
+    from registry_create_115 import PatternEntry
+
 # Status codes (rocksdb Status::Code), as observed at the 0x61cf670 calls.
 K_OK = 0
 K_NOT_FOUND = 1
@@ -304,36 +309,23 @@ class SharedSlot:
 
 
 def pattern_matches(pattern, elements, name):
-    """The FactoryEntry Matches rule (pinned by PR #3983).
+    """The FactoryEntry Matches rule: helper 0x61f8430 for one name.
 
-    The query must start with the pattern. With no elements the match is
-    exact. Otherwise each element matches in sequence at the current
-    position (an element may be absent, ending the match there); the tail
-    after the last matched element is decided by that element's mode:
-    mode 2 (``://test``) requires an empty tail, mode 3 (``:``) requires
-    an all-digit non-empty tail.
+    With no elements the match is exact (0x61f8580). Otherwise a name
+    equal to the pattern matches (0x61f8550; these entries are
+    registered with the +0x48 flag set), and a longer one must start
+    with the pattern and then hold every element in turn: the first
+    right after the pattern (mode 2 at 0x61f84d6), each later one
+    where the previous element's mode puts it (0x61f84f6, matcher
+    0x61f8280). The last element's mode decides the tail
+    (0x61f8598..0x61f8669): 0 any, 1 non-empty, 2 empty, 3 an integer
+    and 4 a decimal, both with an optional leading '-'.
     """
-    if not name.startswith(pattern):
-        return False
-    rest = name[len(pattern):]
-    if not elements:
-        return rest == ""
-    pos = 0
-    last_mode = None
-    for elem, mode in elements:
-        if rest[pos:].startswith(elem):
-            pos += len(elem)
-            last_mode = mode
-        else:
-            break
-    tail = rest[pos:]
-    if last_mode is None:
-        return tail == ""
-    if last_mode == 2:
-        return tail == ""
-    if last_mode == 3:
-        return tail != "" and tail.isascii() and tail.isdigit()
-    return False
+    # The same helper is modelled for the Statistics registry.
+    return PatternEntry(
+        pattern,
+        sub_patterns=[(mode, text) for text, mode in elements],
+    ).matches(name)
 
 
 class FactoryEntry:

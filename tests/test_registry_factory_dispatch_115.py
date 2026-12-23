@@ -99,6 +99,39 @@ class TestPatternMatches(unittest.TestCase):
         self.assertFalse(pattern_matches("ROT13", [(":", 3)], "ROT13:"))
         self.assertFalse(pattern_matches("ROT13", [(":", 3)], "ROT13X"))
 
+    def test_rot13_optional_minus(self):
+        # 0x61f85cc cmpb $0x2d,(%rcx,%rbx,1): one leading '-' is
+        # skipped; 0x61f8619/0x61f861b then need at least one digit.
+        rot13 = ("ROT13", [(":", 3)])
+        self.assertTrue(pattern_matches(*rot13, "ROT13:-5"))
+        self.assertFalse(pattern_matches(*rot13, "ROT13:-"))
+        self.assertFalse(pattern_matches(*rot13, "ROT13:--5"))
+        self.assertEqual(
+            lookup(registry_with_encryption(), "ROT13:-5").invoker, 0x5FF7120)
+
+    def test_every_element_is_required(self):
+        # 0x61f852e/0x61f8534: one failed element fails the match.
+        elements = [("a", 2), ("b", 2)]
+        self.assertTrue(pattern_matches("X", elements, "X"))
+        self.assertTrue(pattern_matches("X", elements, "Xab"))
+        self.assertFalse(pattern_matches("X", elements, "Xa"))
+        # 0x61f84f6: a mode-3 element validates the digits up to the
+        # next separator, found from one past the start (0x61f82af).
+        elements = [(":", 3), (":", 3)]
+        self.assertTrue(pattern_matches("X", elements, "X:1:-2"))
+        self.assertFalse(pattern_matches("X", elements, "X:1"))
+        self.assertFalse(pattern_matches("X", elements, "X::2"))
+
+    def test_other_tail_modes(self):
+        # 0x61f8598..0x61f85be (modes 0 and 1), 0x61f8623 (mode 4).
+        for mode, tail, want in (
+                (0, "", True), (0, "zz", True), (1, "", False),
+                (1, "z", True), (4, "-1.5", True), (4, "1.5.2", False),
+                (4, ".", False)):
+            self.assertIs(
+                pattern_matches("X", [(":", mode)], "X:" + tail), want,
+                (mode, tail))
+
 
 class TestLookup(unittest.TestCase):
     def test_hit_rot13(self):
