@@ -215,13 +215,9 @@ def _hash_bytes(data, seed):
         i += 8
     tail = n - i
     if tail:
-        k = 0
-        for j in range(tail):
-            k ^= data[i + j] << (8 * j)
-        k = (k * m) & mask
-        k ^= k >> r
-        k = (k * m) & mask
+        k = int.from_bytes(data[i:], "little")
         h ^= k
+        h = (h * m) & mask
     h ^= h >> r
     h = (h * m) & mask
     h ^= h >> r
@@ -249,15 +245,17 @@ class ThreadSeed:
         return cls(state)
 
     def next_state(self):
-        """One Park-Miller step, with the binary's exact reduction.
+        """One Park-Miller step, with the binary's exact cmovs reduction
+        (0x606fc31..0x606fc50 / 0x606ffa3..0x606ffc2).
 
-        x = state * 16807; r = (x & m) + (x >> 31); if r >= m:
-        r -= m. For x < 2**62 this equals x % m.
+        x = state * 16807; r = ((x & m) + (x >> 31)) & 0xffffffff;
+        cmovs subtracts 0x7fffffff only when the 32-bit add sets SF
+        (bit 31 set, i.e. r > 0x7fffffff), leaving 0x7fffffff unchanged.
         """
-        x = self.state * PARK_MILLER_MULT
-        r = (x & PARK_MILLER_MOD) + (x >> 31)
-        if r >= PARK_MILLER_MOD:
-            r -= PARK_MILLER_MOD
+        x = (self.state & 0xFFFFFFFF) * PARK_MILLER_MULT
+        r = ((x & PARK_MILLER_MOD) + (x >> 31)) & 0xFFFFFFFF
+        if r & 0x80000000:
+            r = (r - PARK_MILLER_MOD) & 0xFFFFFFFF
         self.state = r
         return r
 
@@ -309,12 +307,13 @@ class HistogramRecord:
     def record(self, value):
         """Slot 0x20 (0x606b130): bucket++, min/max, count/sum."""
         value &= MASK64
-        self.buckets[bucket_index(value)] += 1
+        idx = bucket_index(value)
+        self.buckets[idx] = (self.buckets[idx] + 1) & MASK64
         if value < self.minimum:
             self.minimum = value
         if value > self.maximum:
             self.maximum = value
-        self.count += 1
+        self.count = (self.count + 1) & MASK64
         self.total = (self.total + value) & MASK64
         self.total_sq = (self.total_sq + value * value) & MASK64
 
@@ -360,8 +359,8 @@ class StatisticsImpl:
 
     @staticmethod
     def hist_id_valid(hist_id):
-        """Slot 0xf8 (0x606fa40): hist_id <= 0x33."""
-        return hist_id <= 0x33
+        """Slot 0xf8 (0x606fa40): unsigned 32-bit hist_id <= 0x33."""
+        return (hist_id & 0xFFFFFFFF) <= 0x33
 
     # -- shard selection -------------------------------------------
     def _pick_shard(self, cpu, seed):
@@ -386,14 +385,15 @@ class StatisticsImpl:
     # -- slot 0xb0: lock-free record tick ---------------------------
     def record_tick(self, ticker_id, value, cpu=None, seed=None):
         """Slot 0xb0 (0x606fba0): gate, pick, lock-add, forward."""
-        if not self.enabled or ticker_id > 0xB1:
+        tid = ticker_id & 0xFFFFFFFF
+        if (self.enabled & 0xFF) == 0 or tid > 0xB1:
             return
         shard = self._pick_shard(cpu, seed)
-        self.shards[shard].tickers[ticker_id] = (
-            self.shards[shard].tickers[ticker_id] + (value & MASK64)
+        self.shards[shard].tickers[tid] = (
+            self.shards[shard].tickers[tid] + (value & MASK64)
         ) & MASK64
         if self.delegate is not None:
-            self.delegate.record_tick(ticker_id, value, cpu, seed)
+            self.delegate.record_tick(tid, value, cpu, seed)
 
     # -- unlocked set core 0x6070ac0 ---------------------------------
     def _set_core(self, ticker_id, value):
@@ -411,7 +411,7 @@ class StatisticsImpl:
             self._set_core(ticker_id, value)
         finally:
             self._unlock()
-        if self.delegate is not None and ticker_id <= 0xB1:
+        if self.delegate is not None and (ticker_id & 0xFFFFFFFF) <= 0xB1:
             self.delegate.set_ticker(ticker_id, value)
 
     # -- slot 0xc0: get-and-reset ticker ----------------------------
@@ -425,7 +425,7 @@ class StatisticsImpl:
                 shard.tickers[ticker_id] = 0
         finally:
             self._unlock()
-        if self.delegate is not None and ticker_id <= 0xB1:
+        if self.delegate is not None and (ticker_id & 0xFFFFFFFF) <= 0xB1:
             self.delegate.set_ticker(ticker_id, 0)
         return total
 
@@ -433,11 +433,11 @@ class StatisticsImpl:
     def record_histogram(self, hist_id, value, cpu=None, seed=None):
         """Slot 0xd8 (0x606fef0); 0xd0 inlines this same body when
         the object's own slot 0xd8 is the local routine."""
-        if self.enabled <= 1:
+        if (self.enabled & 0xFF) <= 1:
             return
         shard = self._pick_shard(cpu, seed)
         self.shards[shard].histograms[hist_id].record(value)
-        if hist_id <= 0x33 and self.delegate is not None:
+        if (hist_id & 0xFFFFFFFF) <= 0x33 and self.delegate is not None:
             self.delegate.record_histogram(hist_id, value, cpu, seed)
 
     # -- slot 0xe0: reset -------------------------------------------
