@@ -1,4 +1,4 @@
-"""RE-007 #3916: eight risk jump tables equal the cells computed from compiled case offsets; altered bytes are refused."""
+"""RE-007 #3916: ten risk jump tables equal the cells computed from compiled case offsets; altered bytes are refused."""
 import hashlib
 import json
 import struct
@@ -27,9 +27,9 @@ class RiskJumpTables115(unittest.TestCase):
     def test_shard(self):
         rows = json.loads((PACKET / "records.json").read_text())["tables"]
         shard = json.loads((ROOT / jt.SHARD).read_text())["data_windows"]
-        self.assertEqual(len(shard), 8)
+        self.assertEqual(len(shard), 10)
         self.assertEqual({w["component"] for w in shard}, {"risk"})
-        self.assertEqual(sum(w["size"] for w in shard), 9256)
+        self.assertEqual(sum(w["size"] for w in shard), 9336)
         self.assertTrue(all(r["equal"] and r["consumer_bytes_differing_outside_relocations"] == 0 for r in rows))
         reg = json.loads((ROOT / "research/data-windows.json").read_text())
         self.assertIn(jt.SHARD, reg["shards"])
