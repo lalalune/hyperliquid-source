@@ -292,6 +292,40 @@ def test_native_width_exactness_2300():
             raise AssertionError("mismatch with deleted field "
                                  "did not panic")
 
+    # Panic record shape: exact non-empty UTF-8 message/file and
+    # exact dword line/col; bool/float/str spellings, subclasses,
+    # empty strings, and lone surrogates refuse, wide values wrap.
+    class LyingStr(str):
+        pass
+
+    class LyingInt(int):
+        pass
+
+    for bad_panic in (
+            (True, "f.rs", 1, 1), (123, "f.rs", 1, 1),
+            (LyingStr("m"), "f.rs", 1, 1), ("m", None, 1, 1),
+            ("m", LyingStr("f.rs"), 1, 1), ("", "f.rs", 1, 1),
+            ("m", "", 1, 1), ("m\ud800", "f.rs", 1, 1),
+            ("m", "f\ud800.rs", 1, 1), ("m", "f.rs", True, 1),
+            ("m", "f.rs", 1.0, 1), ("m", "f.rs", "163", 1),
+            ("m", "f.rs", LyingInt(163), 1),
+            ("m", "f.rs", 163, False), ("m", "f.rs", 163, 38.0),
+            ("m", "f.rs", 163, None)):
+        try:
+            Panic(*bad_panic)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"accepted panic {bad_panic!r}")
+    panic = Panic(UNWRAP_MESSAGE, "l1/src/perp_meta.rs", 163, 38)
+    check("panic control", (panic.message, panic.file, panic.line,
+                            panic.col) == (UNWRAP_MESSAGE,
+                                           "l1/src/perp_meta.rs",
+                                           163, 38))
+    wrapped = Panic("m", "f.rs", 2 ** 32 + 163, -1)
+    check("panic dword wrap", (wrapped.line, wrapped.col)
+          == (163, 0xFFFFFFFF))
+
 
 if __name__ == "__main__":
     main()
