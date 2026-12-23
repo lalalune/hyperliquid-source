@@ -340,6 +340,28 @@ fn payload(reader: &mut Reader<'_>, variant: u64, rows: &[&[u8]]) -> Option<Redu
             let [word, raw] = columns(rows, [(32, 8), (0, 32)]);
             group([word, raw, Some(signatures(rows, 40))])
         }
+        // 0x44f51a0 also handles the first field of VTG P index 0x27.
+        17 => optional::column(reader, rows, 0, PFieldKind::ThreeWay)??,
+        75 => {
+            use PFieldKind::*;
+            lists(
+                reader,
+                rows,
+                [
+                    (128, Raw32),
+                    (181, U8),
+                    (0, Bytes),
+                    (24, Bytes),
+                    (48, Bytes),
+                    (72, Bytes),
+                    (180, Tag2),
+                    (176, Raw4),
+                    (160, U64),
+                    (96, Bytes),
+                    (168, Raw8),
+                ],
+            )?
+        }
         20 => {
             let values = rows
                 .iter()
