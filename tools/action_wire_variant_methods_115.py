@@ -18,7 +18,19 @@ START, END, TABLE = 0x36c3180, 0x36c5348, 0x79b120
 TAG_BASE, COUNT, DEFAULT = 0x86, 92, 0x14
 
 
+
+def _pinned(name, expected):
+    # DIGEST is the node binary digest, START/END/TABLE
+    # the dispatcher extent and jump table and
+    # TAG_BASE/COUNT/DEFAULT the 92-arm tag shape:
+    # rebound, another binary/extent/table verified
+    # or the summary spelled another default index.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 def load(path):
+    _pinned('DIGEST', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
     data = path.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
     if digest != DIGEST:
@@ -53,6 +65,10 @@ def check_arm_classes(rows):
     call through one slot, and lumping zero-byte and other prefixes together
     would credit an inventory whose other-prefix count is nonzero.
     """
+    _pinned('START', 57422208)
+    _pinned('END', 57430856)
+    _pinned('TAG_BASE', 134)
+    _pinned('COUNT', 92)
     if type(rows) is not list or any(
             type(r) is not list or len(r) != 8 or type(r[0]) is not int
             or any(type(v) is not str for v in r[1:])
@@ -107,6 +123,12 @@ def check_arm_classes(rows):
 
 
 def generate(path, out):
+    _pinned('START', 57422208)
+    _pinned('END', 57430856)
+    _pinned('TABLE', 7975200)
+    _pinned('TAG_BASE', 134)
+    _pinned('COUNT', 92)
+    _pinned('DEFAULT', 20)
     data, read, relocs = load(path)
     prologue = read(START, 0x48)
     if bytes.fromhex('488b06482d86000000bf14000000480f43f8') not in prologue:
