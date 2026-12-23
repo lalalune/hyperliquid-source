@@ -1,0 +1,30 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ PYTHONDONTWRITEBYTECODE=1 python3 census.py --verify --rebuild
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling hl_re007_settle_bin v0.0.0 (/home/user/w/assets-p01/research/work-items/RE-007-node115-iter-settle-pass/harness/bin)
+    Finished `release` profile [optimized] target(s) in 22.59s
+Verified 1 complete FDEs, 1 first-party (356 B, raw_equal=348 B / 97.75%)
+
+$ nm -S <post-LTO object> | grep -E "pass_4205de0|4next"
+0000000000000000 0000000000000164 T _ZN18hl_re007_settle_l15iterm12pass_4205de017h5fc465f032658cb3E
+
+$ normalized disassembly diff, node 0x4205de0..0x4205f44 vs compiled (objdump -M intel, branch/call targets and rip displacements masked; the only line is the compiled-symbol header)
+0a1
+> 0000000000000000
+lines t=105 m=106
+
+== Variants (scratch copy of this harness with the sign.rs module of RE-004-node115-signed-side-collect beside it, same profile; count = differing normalized disassembly lines incl. the 1 header line) ==
+w0  default-layout Ctx {user, b}, settle with one caller (flag const-folded)        -> 46 (pointer placed at ctx+0, no edx=0, b spilled)
+w1  repr(C) Ctx, second caller settle_all passing true, key read as *k at the call -> 3 (key load placed at loop head)
+w2  as w1 with let k = *k first inside the tag branch                             -> 1 (header only: equal)
+w3  as w1 with for (&k, v) (COMMITTED, harness/l1/src/iterm.rs)                   -> 1 (header only: equal)
