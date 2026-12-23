@@ -1,4 +1,4 @@
-"""Compare Which sentinel values return locally before the first child load? on normal and unwind paths."""
+"""Compare the sentinel tests that return before a tail transfer to the child."""
 import csv
 import os
 import re
@@ -71,6 +71,9 @@ def branches(body):
 
 windows = [w for w in load_registry(".")["windows"] if w["target"] == "node115"]
 records, selected = [], []
+# These entries are compared here but registered by another shard.
+covered = {0x3d115f0}
+covering = json.loads(Path("research/byte-windows/dep-rust-core-02.json").read_bytes())["windows"]
 archive_data = bytearray()
 
 
@@ -78,7 +81,10 @@ def register(s, name, key, expected, context):
     body, rel = funcs[name]
     dst = data(s)
     ident = f"node115-external-sentinel-edges-{s:x}"
-    check(not any(w["start"] < ends[s] and s < w["end"] and w["id"] != ident for w in windows), hex(s))
+    if s in covered:
+        check(any(w["start"] == s and w["end"] == ends[s] for w in covering), hex(s))
+    else:
+        check(not any(w["start"] < ends[s] and s < w["end"] and w["id"] != ident for w in windows), hex(s))
     check(all(r["width"] == 4 and r["addend"] == -4 and body[r["offset"]:r["offset"]+4] == bytes(4)
               for r in rel), rel)
     check(slots(dst, s, rel) == expected, key)
@@ -90,6 +96,8 @@ def register(s, name, key, expected, context):
         masked = any(r["offset"] <= pos < r["offset"]+4 for r in rel)
         check(compare(body, bad, rel)["relocation_qualified"] == masked, pos)
         check(not masked or slots(bad, s, rel) != expected, pos)
+    if s in covered:
+        return
     offset = len(archive_data)
     archive_data.extend(body)
     records.append(dict(start=s, end=ends[s], source_offset=offset, symbol=name, relocations=rel,
@@ -99,7 +107,7 @@ def register(s, name, key, expected, context):
                          label=f"Tail transfer: {key}",
                          source_kind="rustc 1.95.0 ThinLTO unplaced compiler section",
                          start=s, end=ends[s], target_body_sha256=sha(dst), evidence=str(evidence),
-                         boundary_basis="Complete FDE and compiler function, checked child and nested release",
+                         boundary_basis="Complete FDE and compiler function, checked child",
                          source=dict(path=str(archive), encoding="binary", offset=offset,
                                      length=len(body), body_sha256=sha(body)),
                          relocations=dict(path=str(evidence), pointer=["records", len(records)-1, "relocations"])))

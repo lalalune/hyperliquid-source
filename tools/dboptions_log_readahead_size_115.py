@@ -350,7 +350,9 @@ def build_db_options(immutable, mutable):
     out = DBOptions()
     out.log_readahead_size = _qword(immutable.log_readahead_size,
                                     "log_readahead_size")
-    out.max_open_files = mutable.max_open_files
+    # int field: mov 0x40(%r12),%eax; mov %eax,0x44(%rbx) at 0x60c2f0b.
+    out.max_open_files = _signed_dword(mutable.max_open_files,
+                                       "max_open_files")
     return out
 
 

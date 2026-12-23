@@ -15,8 +15,13 @@ that target and the continuation change. The probe supplies
 the observed strings and models the continuation as opaque.
 It makes no claim about later field encoding.
 
+This packet registers only 0x44f6e80.
+0x245b4b0 is already registered by
+research/byte-windows/dep-vendored-crates-06.json.
+It stays here as a checked comparison without a record.
+
 Run python3 research/work-items/RE-001-i3929-paired-data-key-growth/verify.py
 from the root with Rust 1.95.0 for Linux x86-64. ThinLTO uses 16 units,
 inline threshold 450 and loop rotation header limit two.
-[Records](records.json) show 348/380 raw, 348/348 fixed, 8 placements
-and 380 mutations. No captured code runs.
+[Records](records.json) show 174/190 raw, 174/174 fixed, 4 placements
+and 190 mutations. No captured code runs.

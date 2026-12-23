@@ -107,26 +107,34 @@ path, return codes as decoded):
 
 TLS helper `0x63ef640` (FDE `0x63ef640..0x63ef808`, core
 `0x63ef640..0x63ef7b6`): mode = 2nd argument (esi), state = ctx+0x330.
-State > 2: store mode; mode > 2 -> call `0x63eec10`, then tail-call
-`0x63eec10`; mode <= 2 -> call `0x63ef410`, then tail-call
-`0x63eec10`. State <= 2, mode > 2: global mutex `0x67288e0` trylock
+For state > 2, `0x63ef798` stores the low mode byte. With mode > 2,
+`77 e3` at `0x63ef7a3` goes to `0x63ef788`, bypassing the call at
+`0x63ef783`. Only the tail jump at `0x63ef78f` invokes `0x63eec10`.
+Mode ≤ 2 calls `0x63ef410`, then jumps to `0x63eec10` at `0x63ef7b1`.
+State <= 2, mode > 2: global mutex `0x67288e0` trylock
 (contention -> wait helper `0x63bf680`, record mutex - 0x40, byte
-`0x6728908` = 1, retry); counters `0x67288d8` +1, ctx change ->
+`0x6728908` = 1, jump from `0x63ef7d1` to `0x63ef684`); counters `0x67288d8` +1, ctx change ->
 `0x67288c8` +1 and last `0x67288d0`; ctx spliced out of the
 doubly-linked list (0xc8/0xd0 links, `0x6728910` slot); contended
 byte cleared, unlock; store mode; tail-call `0x63eec10`.
-State <= 2, mode <= 2: spin/wait loop; exits to the xchg path when
-state > 2, gate neighbour `0x64ffab0` != 0, ctx+0 != 0, or ctx+1 > 0;
-the xchg path atomically exchanges global `0x6728880` != 0 into the
-new state; if the pre-exchange state was not 2, call `0x63eec10`
-and tail-call it to exit; if it was 2, loop again. Packet #258's
-calling modes map: 5 and 3 take the mutex path (when state <= 2),
-0 takes the spin path (when state <= 2). The contention path
+
+When state and mode are both ≤ 2, the loop reloads state at `0x63ef749`.
+If the reloaded byte exceeds 2, `77 e9` jumps directly to `0x63ef740`
+with that byte as candidate. Otherwise `0x63ef75e` loads candidate 1.
+The branches `75 d7`, `74 d2` and `7f cc` retain 1 for a nonzero
+`0x64ffab0`, **zero** ctx[0], or a positive signed ctx[1], respectively.
+Only `eb ba` at `0x63ef774` reaches `0x63ef730` to compute
+`u32[0x6728880] != 0`. All paths exchange the candidate into ctx+0x330.
+Old byte 2 falls through to the reload. Any other byte branches at
+`0x63ef747` to `0x63ef780`, invoking `0x63eec10` twice via call and
+tail jump. See [static recheck](../RE-001-node115-lu-leaf-write-class/recheck.log).
+With state ≤ 2, modes 5 and 3 from packet #258 take the mutex path.
+Mode 0 takes the exchange loop. The contention path
 (`0x63ef7b6..0x63ef7e0`) and unlink path (`0x63ef7e0..0x63ef808`)
 are characterized, not exhibited.
 
 `0x63eec10` (full FDE, 97B): state == 0 on entry -> clamp ctx+0x10
-and ctx+0x20 to 0 when >= -4095 (0xfffffffffffff001), store to
+and ctx+0x20 to 0 when ≥ `0xfffffffffffff001` (unsigned), store to
 ctx+0x340/+0x350, `lock orq $0,(%rsp)` barrier, re-check state:
 0 -> return, else zero 0x340/0x350 and return. State != 0 on entry
 -> zero 0x340/0x350 immediately and return.

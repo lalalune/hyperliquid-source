@@ -15,8 +15,13 @@ Each displacement is checked against the linked child
 entry separately from the local unplaced edge. The
 fallthrough return and both condition opcodes stay fixed.
 
+This packet registers only 0x2ab3ea0.
+0x3d115f0 is already registered by
+research/byte-windows/dep-rust-core-02.json.
+It stays here as a checked comparison without a record.
+
 Run python3 research/work-items/RE-001-i3929-external-sentinel-edges/verify.py
 from the root with Rust 1.95.0 for Linux x86-64. ThinLTO uses 16 units,
 inline threshold 450 and loop rotation header limit two.
-[Records](records.json) show 15/23 raw, 15/15 fixed, 2 placements
-and 23 mutations. No captured code runs.
+[Records](records.json) show 7/11 raw, 7/7 fixed, 1 placement
+and 11 mutations. No captured code runs.
