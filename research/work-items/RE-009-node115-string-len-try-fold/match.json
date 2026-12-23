@@ -1,0 +1,57 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "name": "<IntoIter<String> as Iterator>::try_fold for map(validate) into Result<Vec<String>, Error>",
+   "section": ".text._ZN103_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_fold",
+   "start": 64204288,
+   "end": 64204619,
+   "bytes": 331,
+   "source_offset": 0,
+   "source_body_sha256": "c5eec265a5a3f673fe9e2f62dc25b044fccb6060b4c57e5484ff41569d92b6d6",
+   "target_body_sha256": "ec8991a975ce7d5deaf81b4ea2ccd66257ca1d395cf325b525a8822f19f61c2e",
+   "raw_equal_bytes": 317,
+   "masked_bytes": 16,
+   "unmasked_equal": true,
+   "relocations_bound": 4,
+   "relocations": [
+    {
+     "offset": 84,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 122,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr47drop_in_place$LT$string_len_try_fold..Error$GT$17h4fd78a07d3cc780eE.llvm.59851031476131126",
+     "destination": "0x3d57b80",
+     "bound": true,
+     "resolution": "registered window node115-xcopy-3d57b80"
+    },
+    {
+     "offset": 319,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr88drop_in_place$LT$alloc..vec..in_place_drop..InPlaceDrop$LT$alloc..string..String$GT$$GT$17h4d28dc5531bf20b0E.llvm.59851031476131126",
+     "destination": "0x3d5bad0",
+     "bound": true,
+     "resolution": "registered window node115-w2-thinlto-3d5bad0"
+    },
+    {
+     "offset": 327,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "bound": true,
+     "resolution": ".plt stub of JUMP_SLOT _Unwind_Resume"
+    }
+   ]
+  }
+ ]
+}
