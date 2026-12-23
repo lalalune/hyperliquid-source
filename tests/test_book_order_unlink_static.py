@@ -252,5 +252,31 @@ class HxExactGuardTests(unittest.TestCase):
         self.assertEqual(mod.hx(0), '0x0')
         self.assertEqual(mod.hx((1 << 64) - 1), '0xffffffffffffffff')
 
+class SaturatingExactU64Tests(unittest.TestCase):
+    def test_saturating_helpers_reject_non_qword_operands(self):
+        import book_order_unlink_static as mod
+
+        class SubInt(int):
+            pass
+
+        for value in (True, False, SubInt(3), 2.5, -1, 1 << 64, '3', None):
+            with self.assertRaisesRegex(ValueError, 'exact int'):
+                mod.saturating_dec(value)
+            with self.assertRaisesRegex(ValueError, 'exact int'):
+                mod.saturating_sub(value, 1)
+            with self.assertRaisesRegex(ValueError, 'exact int'):
+                mod.saturating_sub(5, value)
+        # A negative amount must not increase the value.
+        with self.assertRaisesRegex(ValueError, 'exact int'):
+            mod.saturating_sub(5, -3)
+        self.assertEqual(mod.saturating_dec(0), 0)
+        self.assertEqual(mod.saturating_dec(1), 0)
+        self.assertEqual(mod.saturating_dec((1 << 64) - 1), (1 << 64) - 2)
+        self.assertEqual(mod.saturating_sub(3, 5), 0)
+        self.assertEqual(mod.saturating_sub(5, 3), 2)
+        self.assertEqual(
+            mod.saturating_sub((1 << 64) - 1, (1 << 64) - 1), 0)
+
+
 if __name__ == '__main__':
     unittest.main()
