@@ -1,12 +1,39 @@
-RE-012 node #115: profiled RwLock writer with call counter, 0x4fcac10 (partial, unmatched same-extent candidate)
-================================================================================================================
+RE-012 node #115: two profiled RwLock users, 0x4fcac10 (partial) and 0x4fc4e60 (relocation-qualified)
+=====================================================================================================
+
+| Window | Bytes | Instructions equal | Outside relocation fields | CFI | LSDA | Registered as |
+| --- | ---: | ---: | --- | --- | --- | --- |
+| 0x4fcac10..0x4fcb113 | 1283 = 1283 | 268 / 269 | 60 bytes differ | equal | 21/100 bytes differ | unmatched same-extent candidate |
+| 0x4fc4e60..0x4fc577f | 2335 = 2335 | 527 / 527 | equal (0 bytes differ) | equal | equal | relocation-qualified window |
+
+All numbers come from result.json, written and replayed by compare.py (offline.log).
+
+0x4fc4e60: L1Map value search under the read lock
+-------------------------------------------------
+- Same lock type and scope-closure form as the matched RE-012-node115-profiled-locks-02 reader r_4fbebe0 (closure
+  environment {&lock, &u32, &site}, enabled flag at +0x718, so the protected value is 0x68 bytes). The value starts
+  with an L1Map (harness/src/l1map.rs, after RE-009-node115-abci-locus-msc-field/probe/base_l1map): Large(BTreeMap)
+  stored behind the VecDeque capacity niche (isize::MIN at +0x6b0), Small(VecDeque of 24-byte pairs).
+- The closure is lock.timed(allow, &site, |g| g.map.iter().any(|(_, v)| *v == value)) (harness/src/l1reads.rs). The
+  pair is 24 bytes with the u32 value at +0x14. The out-of-line btree Iter::next instance in #115 (0x5135060, its
+  registered label names the L1Map crate as instantiating crate, with layout-equivalent type arguments [u32; 5] and
+  [u32; 1]) is modeled by an inline(never) stand-in l1map::large_next. The key type is modeled as [u32; 5] (20 bytes,
+  four-aligned); its real type is not established.
+- Observed: declaring the iterator enum with Small before Large is required. With Large first the model is 2399 bytes
+  (LLVM duplicates the 3-instruction test block into both iterator arms). That variant run is not committed.
+- All 44 relocation fields resolve to the bound #115 targets (parking_lot shared-lock slow paths, Timespec now and
+  sub_timespec, sampler sample_one_in / record / MODE, the REPORT lazy value and its Once::call, panic_in_cleanup,
+  _Unwind_Resume, 0x5135060), and the .LCPI constants equal #115 data by content.
+
+0x4fcac10: profiled RwLock writer with call counter
+---------------------------------------------------
 
 Target: node #115 (sha256 a6e2897c...5301), function 0x4fcac10..0x4fcb113 (1283 bytes, complete .eh_frame FDE).
 Component: node-runtime (its neighbours 0x4fca1c0, 0x4fca680, 0x4fcb120, 0x4fcbe60 and the counted reader 0x4fc2330
 are registered as node-runtime profiled-lock code). Only caller: one function with call sites 0x4f1532c and 0x4f15ae2,
 behind a lazy thread-local with destructor, which passes its own result slot in rdi.
 
-Status: **partial**. The model is the same length and the same instruction sequence except for one cold block. It is
+Status of 0x4fcac10: **partial**. The model is the same length and the same instruction sequence except for one cold block. It is
 registered as an "unmatched same-extent candidate", not as a match.
 
 What python3 compare.py shows (numbers from result.json and offline.log)
@@ -46,6 +73,9 @@ Unknown / next step: which source arrangement makes rustc create the terminate b
 block order of the inlined with_guard / flush cleanups). Candidates: the order of flush and the counter call relative
 to the result move, or a different guard scope. The codegen-unit simulator (RE-012-node115-tcp-write-polls) does not
 apply: everything is in one function.
+
+Shared harness: the two cases build from one harness; adding l1map.rs and l1reads.rs left the 0x4fcac10 model bytes
+unchanged (compare.py --rebuild requires model.json to be reproduced exactly).
 
 Reproduce: python3 compare.py (replay against artifacts/node/115/hl-node), python3 compare.py --rebuild (needs rustc
 1.95.0 and the vendored crates; PROFILED_TARGET chooses the target directory). No captured code runs.

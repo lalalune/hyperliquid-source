@@ -3,6 +3,8 @@
 #[global_allocator]
 static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 pub mod counted;
+pub mod l1map;
+pub mod l1reads;
 pub mod lock;
 pub mod model;
 pub mod reads;
@@ -14,4 +16,5 @@ fn main() {
     reads::keep();
     writes::keep();
     counted::keep();
+    l1reads::keep();
 }

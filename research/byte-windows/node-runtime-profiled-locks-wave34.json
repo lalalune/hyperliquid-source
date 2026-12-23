@@ -27,6 +27,33 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-node-runtime-profiled-locks-wave34-4fc4e60",
+   "label": "profiled RwLock read in a scope closure: L1Map (BTreeMap or VecDeque of 24-byte pairs) value search iter().any(|(_, v)| *v == x), result bool (0x4fc4e60)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 83644000,
+   "end": 83646335,
+   "target_body_sha256": "db9af95d90ae5ff0245a2bf3baadb82fdd8f5883dfa7f0fccdee4ef8abe8d812",
+   "source": {
+    "path": "research/work-items/RE-012-node115-node-runtime-profiled-locks-wave34/bodies.bin",
+    "encoding": "binary",
+    "offset": 1283,
+    "length": 2335,
+    "body_sha256": "bdcea2b91387bad01cedd3566bc7aa4c02020aea1e44befedf32d75685d80bcd"
+   },
+   "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+   "boundary_basis": "Complete #115 .eh_frame FDE and model STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-012-node115-node-runtime-profiled-locks-wave34/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-node-runtime-profiled-locks-wave34/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
   }
  ]
 }
