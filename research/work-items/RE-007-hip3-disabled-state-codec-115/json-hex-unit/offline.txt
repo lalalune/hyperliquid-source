@@ -1,0 +1,63 @@
+RE-010 #3920 Linux x86-64 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+lib.rs 8ad925d8250d8988a47ec2f110eebe294c4e175a7e9be014d63ba8932cfc92f0
+FDE 0x5c571d0 0x5c572a5
+0x5c571d0 4883ec18 sub rsp, 0x18
+0x5c571d4 488b5608 mov rdx, qword ptr [rsi + 8]
+0x5c571d8 488b4610 mov rax, qword ptr [rsi + 0x10]
+0x5c571dc 4889d1 mov rcx, rdx
+0x5c571df 4829c1 sub rcx, rax
+0x5c571e2 0f829d000000 jb 0x5c57285
+0x5c571e8 4883f903 cmp rcx, 3
+0x5c571ec 7669 jbe 0x5c57257
+0x5c571ee 4883f8fb cmp rax, -5
+0x5c571f2 0f87a0000000 ja 0x5c57298
+0x5c571f8 488d4804 lea rcx, [rax + 4]
+0x5c571fc 488b16 mov rdx, qword ptr [rsi]
+0x5c571ff 440fb6440203 movzx r8d, byte ptr [rdx + rax + 3]
+0x5c57205 440fb64c0202 movzx r9d, byte ptr [rdx + rax + 2]
+0x5c5720b 440fb6540201 movzx r10d, byte ptr [rdx + rax + 1]
+0x5c57211 0fb60402 movzx eax, byte ptr [rdx + rax]
+0x5c57215 48894e10 mov qword ptr [rsi + 0x10], rcx
+0x5c57219 488b0dd8528900 mov rcx, qword ptr [rip + 0x8952d8]
+0x5c57220 488b15d9528900 mov rdx, qword ptr [rip + 0x8952d9]
+0x5c57227 460fb71452 movzx r10d, word ptr [rdx + r10*2]
+0x5c5722c 460fbf0c49 movsx r9d, word ptr [rcx + r9*2]
+0x5c57231 420fbf1442 movsx edx, word ptr [rdx + r8*2]
+0x5c57236 66440b1441 or r10w, word ptr [rcx + rax*2]
+0x5c5723b 410fbfc2 movsx eax, r10w
+0x5c5723f c1e008 shl eax, 8
+0x5c57242 4409c8 or eax, r9d
+0x5c57245 09d0 or eax, edx
+0x5c57247 7827 js 0x5c57270
+0x5c57249 66894702 mov word ptr [rdi + 2], ax
+0x5c5724d 66c7070000 mov word ptr [rdi], 0
+0x5c57252 4883c418 add rsp, 0x18
+0x5c57256 c3 ret
+0x5c57257 48895610 mov qword ptr [rsi + 0x10], rdx
+0x5c5725b 48c7042404000000 mov qword ptr [rsp], 4
+0x5c57263 4889e2 mov rdx, rsp
+0x5c57266 e8f5f4ffff call 0x5c56760
+0x5c5726b 4883c418 add rsp, 0x18
+0x5c5726f c3 ret
+0x5c57270 48c704240c000000 mov qword ptr [rsp], 0xc
+0x5c57278 4889e2 mov rdx, rsp
+0x5c5727b e8e0f4ffff call 0x5c56760
+0x5c57280 4883c418 add rsp, 0x18
+0x5c57284 c3 ret
+0x5c57285 488d0d84b28600 lea rcx, [rip + 0x86b284]
+0x5c5728c 4889c7 mov rdi, rax
+0x5c5728f 4889d6 mov rsi, rdx
+0x5c57292 ff15d8828800 call qword ptr [rip + 0x8882d8]
+0x5c57298 488d3d59b28600 lea rdi, [rip + 0x86b259]
+0x5c5729f ff157b828800 call qword ptr [rip + 0x88827b]
+edge 0x5c56130 0x5c571d0 e89b100000
+edge 0x5c56229 0x5c571d0 e8a20f0000
+edge 0x5c57266 0x5c56760 e8f5f4ffff
+edge 0x5c5727b 0x5c56760 e8e0f4ffff
+slot 0x64ec4f8 table 0x9466d0 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0000100020003000400050006000700080009000ffffffffffffffffffffffffffffa000b000c000d000e000f000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffa000b000c000d000e000f000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+slot 0x64ec500 table 0x9464d0 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0000010002000300040005000600070008000900ffffffffffffffffffffffffffff0a000b000c000d000e000f00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0a000b000c000d000e000f00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+opt 0 matched 66568
+opt 3 matched 66568
+mutated ['lo'] mismatches 7938
+mutated ['shift'] mismatches 65368
