@@ -1,6 +1,7 @@
 //! Key and value layouts read from node 115 DedupSortedIter::next code (the tree constructor from sorted rows),
 //! built under several codegen-unit counts (rebuild.py BUILDS). The types are layout stand-ins.
 #![allow(dead_code)]
+#[cfg(not(feature = "evr"))]
 #[global_allocator]
 static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 
@@ -104,6 +105,27 @@ pub mod search {
     }
 }
 
+/// The per-value context of RE-002-node115-sysroot-residual-census harness rsc6_enumvec_rv1 (crate hl_evr1_a, 3 units):
+/// one generic fn keeping the outer from_iter, the inner map drop, next and IntoIter drop, the value drop and remove,
+/// over V = Result<VecDeque<(A, B)>, BTreeMap<A, B>> (the L1Map layout). With the feature evr the rest of keep() is left
+/// out and the allocator is declared in the binary, as in that harness.
+#[cfg(feature = "evr")]
+pub mod evr {
+    use std::collections::{btree_map, BTreeMap, VecDeque};
+    use std::hint::black_box;
+    pub type R<A, B> = Result<VecDeque<(A, B)>, BTreeMap<A, B>>;
+    pub type K20 = [u8; 20];
+    #[inline(never)]
+    pub fn g<A: Ord + 'static, B: 'static>() {
+        black_box(<BTreeMap<K20, R<A, B>> as FromIterator<(K20, R<A, B>)>>::from_iter::<Vec<(K20, R<A, B>)>> as fn(Vec<(K20, R<A, B>)>) -> BTreeMap<K20, R<A, B>>);
+        black_box(core::ptr::drop_in_place::<BTreeMap<A, B>> as unsafe fn(*mut BTreeMap<A, B>));
+        black_box(<btree_map::IntoIter<A, B> as Iterator>::next as fn(&mut btree_map::IntoIter<A, B>) -> Option<(A, B)>);
+        black_box(core::ptr::drop_in_place::<btree_map::IntoIter<A, B>> as unsafe fn(*mut btree_map::IntoIter<A, B>));
+        black_box(core::ptr::drop_in_place::<R<A, B>> as unsafe fn(*mut R<A, B>));
+        black_box(BTreeMap::<K20, R<A, B>>::remove::<K20> as fn(&mut BTreeMap<K20, R<A, B>>, &K20) -> Option<R<A, B>>);
+    }
+}
+
 pub mod call {
     use super::*;
     pub fn tree_insert<K: Ord, V>(tree: &mut BTreeMap<K, V>, key: K, value: V) -> Option<V> { tree.insert(key, value) }
@@ -124,9 +146,22 @@ macro_rules! trees { ($($k:ty => $v:ty),*) => { $(
 )* } }
 
 pub fn keep() {
+    #[cfg(feature = "evr")]
+    {
+        // The harness instantiations plus the 48-byte inner row of node 0x36537b0 ((u64,), [u64; 5]).
+        evr::g::<(u64,), u64>();
+        evr::g::<(u64,), [u64; 13]>();
+        evr::g::<(u64,), [u64; 5]>();
+        evr::g::<((evr::K20,),), [u64; 9]>();
+        evr::g::<(evr::K20,), u64>();
+    }
+    #[cfg(not(feature = "evr"))]
     black_box(call::tree_rows::<[u8; 20], [u64; 2]> as *const ());
+    #[cfg(not(feature = "evr"))]
     black_box(call::tree_drop::<[u8; 20], [u64; 2]> as *const ());
+    #[cfg(not(feature = "evr"))]
     black_box(call::tree_drop_again::<[u8; 20], [u64; 2]> as *const ());
+    #[cfg(not(feature = "evr"))]
     black_box(call::tree_rows_again::<[u8; 20], [u64; 2]> as *const ());
     #[cfg(feature = "kv")]
     {
@@ -134,6 +169,7 @@ pub fn keep() {
         black_box(std::ptr::drop_in_place::<std::collections::btree_map::IntoIter<Key, Value>> as *const ());
         trees!([u8; 20] => L1Map<Key, Value>);
     }
+    #[cfg(not(feature = "evr"))]
     trees!([u8; 20] => Pair<L1Map<[u8; 20], [u64; 2]>, [u64; 3]>);
     #[cfg(feature = "rows")]
     {

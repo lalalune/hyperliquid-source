@@ -31,7 +31,8 @@ BUILDS = [("full-16", "", 16), ("full-4", "", 4), ("full-8", "", 8), ("kv-16", "
           ("rows-4", "rows", 4), ("rows-16", "rows", 16),
           ("rows2-2", "rows2", 2),
           ("tables-16", "tables", 16),
-          ("search-16", "search", 16)]
+          ("search-16", "search", 16),
+          ("evr-3", "evr", 3)]
 
 
 def compile_probe(directory):

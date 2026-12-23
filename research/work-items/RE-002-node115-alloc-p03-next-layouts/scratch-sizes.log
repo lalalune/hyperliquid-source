@@ -28,3 +28,8 @@ feature search scratch build (16 units), 48-byte key variants for node 0x35bf190
   tuple ([u8; 20], Option<u64>, i64): 553
   Key48 = {addr: [u8; 20], x: Option<u64>, y: i64} derived Ord; KeyB = x: enum Opt { No, Yes(u64) } (the packet AddrKey);
   KeyC = Key48 with Ord via partial_cmp().unwrap(); tuple = ([u8; 20], Option<u64>, i64). KeyB: mnemonics equal to the node, only the GOT slot differs.
+feature evr scratch builds, DedupSortedIter::next for [u8; 20] => R<(u64,), [u64; 5]> (node 0x36537b0, 711 bytes):
+  only g::<(u64,), [u64; 5]> beside the default keep(): 1432 (3 units), 1379 (16 units)
+  plus the four harness instantiations: 1327 (3 and 4 units), 1379 (16 units)
+  default keep() content cfg-ed out, allocator still in the library: 679 (3 units)
+  allocator in the binary: 711 (3 units), mnemonics equal to the node

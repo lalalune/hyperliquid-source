@@ -3,10 +3,10 @@
 Issue #11390, part `rust-alloc-p03`. Node #115 only, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-**Result.** One probe library, compiled with Rust 1.95.0 (ThinLTO, jemalloc) in ten builds (rebuild.py BUILDS): three that
+**Result.** One probe library, compiled with Rust 1.95.0 (ThinLTO, jemalloc) in eleven builds (rebuild.py BUILDS): three that
 differ only in the codegen-unit count (16, 4 and 8), two with the cargo feature `kv` (16 and 4 units) and two with the
 cargo feature `rows` (4 and 16 units) one with the feature `rows2` (2 units) and one with the feature
-`tables` (16 units) and one with the feature `search` (16 units), emits functions that equal complete `.eh_frame` FDEs of the node
+`tables` (16 units) one with the feature `search` (16 units) and one with the feature `evr` (3 units), emits functions that equal complete `.eh_frame` FDEs of the node
 with no registered window at discovery. Every byte outside the relocation fields and every exception table is equal.
 [records.json](records.json) has each comparison; [offline.log](offline.log) has the commands and their output. Every
 function name in the records starts with the build that emitted it, for example `full-4:`.
@@ -14,13 +14,13 @@ function name in the records starts with the build that emitted it, for example 
 <!-- table -->
 | Attribution | Function | Bodies | Windows | Bytes | Bytes outside relocation fields |
 | --- | --- | ---: | ---: | ---: | ---: |
-| rust-alloc | `DedupSortedIter::next` | 7 | 11 | 7,877 | 7,721 |
+| rust-alloc | `DedupSortedIter::next` | 8 | 12 | 8,588 | 8,424 |
 | rust-alloc | `BTreeMap::bulk_push` | 1 | 1 | 2,446 | 2,314 |
 | rust-alloc | `vec::IntoIter::drop` | 3 | 4 | 1,781 | 1,649 |
 | rust-alloc | `BTreeMap::search_tree` | 2 | 2 | 1,120 | 1,104 |
 | rust-alloc | `Vec::dedup_by` | 1 | 1 | 554 | 542 |
 | rust-core | `drop_in_place of DedupSortedIter` | 1 | 3 | 684 | 612 |
-| Total | | 15 | 22 | 14,462 | 13,942 |
+| Total | | 16 | 23 | 15,173 | 14,645 |
 <!-- /table -->
 
 All windows are dependency code (`rust-alloc`, `rust-core`) and no first-party credit. The `dedup_by` window 0x2eea240
@@ -147,6 +147,19 @@ outside their relocation fields (one GOT field each, the memcmp slot).
   only direct call is from the insert 0x3900c50, registered by RE-002-node115-alloc-p03-drop-layouts with a layout
   stand-in key. Negative result: with `Option<u64>` in place of the two-variant enum the search is 565 bytes, because
   the tag is then tested as a bool (`test al,1`) where the node tests the whole word. The owner is not shown.
+
+## A 48-byte inner row (feature `evr`)
+
+0x36537b0 (711 bytes) is `DedupSortedIter::next` for a 20-byte key whose value is
+`Result<VecDeque<(A, B)>, BTreeMap<A, B>>` (the L1Map layout) with 48-byte inner rows. Node 0x4d59cb0 is the same function for
+112-byte rows, compiled by crate hl_evr1_a (3 units) of the harness `rsc6_enumvec_rv1` of
+[RE-002-node115-sysroot-residual-census](../RE-002-node115-sysroot-residual-census/README.md). Their instruction streams differ
+only in the row-size multiply. The feature `evr` copies the generic `g<A, B>()` of that crate and its four instantiations
+into the probe and adds `g::<(u64,), [u64; 5]>()`; the rest of `keep()` is left out by `cfg` and the global allocator
+is declared in the binary instead of the library, as in the harness. The `evr-3` build then emits the function equal outside
+its relocation fields. Its only direct caller is the bulk_push 0x355d070, already registered from RE-002-node115-deps-wave-copies.
+The split of the 48 bytes into inner key and value is not shown by this code (only the row size and the map drop call are).
+Scratch sizes before the final form are in [scratch-sizes.log](scratch-sizes.log).
 
 ## Unknowns
 
