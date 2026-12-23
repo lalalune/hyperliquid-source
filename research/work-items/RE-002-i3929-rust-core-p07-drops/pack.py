@@ -1,7 +1,8 @@
 """Match the build.sh objects against node 115 and write bodies.bin, bodies.json, windows.json and the shard.
 pack.py OBJDIR   (run from the repository root). select.json names, for each #115 start to register, the compiled
 body that must match it (a substring of the demangled symbol), the window label and, optionally, stand_in_callees:
-callees whose compiled body is a declared stand-in. A relocation to such a callee may differ from the #115 callee
+callees whose compiled body is a declared stand-in, and optionally component and dependency (null: first-party, no
+dependency tag; default foundation and rust-core or rust-alloc). A relocation to such a callee may differ from the #115 callee
 body (relmatch outcome "differs") only if its #115 destination starts a complete FDE; every other relocation must
 resolve equal or unverified."""
 import collections, glob, hashlib, json, sys
@@ -48,7 +49,9 @@ def main(objdir):
         b = bodies[x["symbol"]]
         dests = [{"offset": r["offset"], "symbol": r["symbol"], "field_target": hex(r["field_target"]), "fde_start": r["field_target"] in node.fde,
                   "relmatch": r["outcome"], "detail": r["detail"][:200]} for r in x["resolution"]]
-        recs.append({"stand_in_callees": stand, "id": PREFIX + "%x" % va, "start": va, "end": va + len(body), "body": x["symbol"], "demangled": x["demangled"], "label": sel[va]["label"],
+        comp = sel[va].get("component", "foundation")
+        dep = sel[va].get("dependency", "rust-alloc" if x["demangled"].startswith("<alloc::") else "rust-core")
+        recs.append({"component": comp, "dependency": dep, "stand_in_callees": stand, "id": PREFIX + "%x" % va, "start": va, "end": va + len(body), "body": x["symbol"], "demangled": x["demangled"], "label": sel[va]["label"],
                      "source_offset": b["offset"], "source_body_sha256": b["body_sha256"], "target_body_sha256": sha(tgt),
                      "comparison": res, "relocations": x["relocations"], "relocation_destinations": dests})
     return blob, list(bodies.values()), recs, rejected
@@ -64,12 +67,15 @@ if __name__ == "__main__":
     (HERE / "windows.json").write_text(json.dumps(doc, indent=1) + "\n")
     win = []
     for i, r in enumerate(recs):
-        win.append({"id": r["id"], "label": r["label"] + " (0x%x)" % r["start"], "component": "foundation", "dependency": "rust-alloc" if r["demangled"].startswith("<alloc::") else "rust-core", "target": "node115",
+        w = {"id": r["id"], "label": r["label"] + " (0x%x)" % r["start"], "component": r["component"]}
+        if r["dependency"]: w["dependency"] = r["dependency"]
+        win.append({**w, "target": "node115",
                     "start": r["start"], "end": r["end"], "target_body_sha256": r["target_body_sha256"],
                     "source": {"path": REL + "/bodies.bin", "encoding": "binary", "offset": r["source_offset"], "length": r["end"] - r["start"], "body_sha256": r["source_body_sha256"]},
                     "source_kind": "rustc 1.95.0 compiler object (layout-equivalent stand-in types)",
                     "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with a compiled body",
                     "evidence": REL + "/windows.json", "relocations": {"path": REL + "/windows.json", "pointer": ["records", i, "relocations"]}})
+        if not r["dependency"]: win[-1]["source_kind"] = "first-party clean-room rebuild, rustc 1.95.0 compiler object"
     (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": win}, separators=(",", ":")) + "\n")
     print("windows", len(recs), "bytes", doc["summary"]["bytes"], "raw-equal", doc["summary"]["raw_equal_bytes"], "bodies", len(bodies), "rejected", len(rejected))
     for x in rejected: print("rejected", x["start"], x["why"])

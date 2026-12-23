@@ -15,6 +15,7 @@ Result
 | 0x4f2fa10, 0x51b7f50, 0x5b13e50 | 3 x 226 = 678 | 605 | `drop_in_place::<Vec<Row>>`, 0x198-byte stand-in Row | 7 per window: 5 equal, 1 unverified (`panic_in_cleanup`), 1 declared stand-in callee |
 | 0x452c1b0, 0x452c260 | 2 x 176 = 352 | 286 | `drop_in_place::<S>`, stand-in L1Map row (built at codegen-units 4) | 9 per window: 5 equal, 1 unverified (`panic_in_cleanup`), 3 declared stand-in callees (field, VecDeque and BTreeMap drops) |
 | 0x4df7d90, 0x4f33ea0 | 2 x 465 = 930 | 864 | `drop_in_place::<S>`, stand-in struct of an L1Map and three BTree maps/sets | 10 per window: 4 equal, 1 unverified (`panic_in_cleanup`), 5 declared stand-in callees (`dying_next`, BTreeMap drop) |
+| 0x46dc8b0 | 199 | RAWE` | `<&UsdcNtli as Debug>::fmt`, first-party (component assets) | 9: 6 equal, 3 unverified |
 
 Each window equals one rustc 1.95.0 body outside its 4-byte relocation fields. For the JobResult drops
 `tools/relmatch.py` resolves all 7 fields equal (GOT loads of `_rjem_sdallocx` and the `_Unwind_Resume` call).
@@ -51,6 +52,11 @@ Observations
   maps at +0x20 and +0x38 with `dying_next` 0x51dc470 and tail-call a BTreeMap drop (0x5247710, 845 B) for +0x50; the
   cleanup path calls 0x5242510 for the two maps. Callers: 0x4df7d90 from node-runtime (0x4d56d10) and consensus
   (0x4dfe6d0) functions, 0x4f33ea0 from a foundation lock scope (0x4f1cfb0) and `profiled_rw_lock::compute_write` closures (0x4fca680).
+
+- 0x46dc8b0 writes `"UsdcNtli"` (0x4590a8, 8 bytes) and the i64 (`core::fmt::write` with the i64 `Display` at 0x1689590),
+  then `", "` and the static `&str` at 0x6493628 (`"Perp"`), then `")"`. It has no direct caller (reached through a vtable).
+  0x46dcc40 (`"Ntli"`, i64) and 0x46dcd10 (`"Ntl"`, u64 `Display` at 0x1689420) have the same operations and size but a
+  different instruction schedule. The same module compiles them (199 B each); they do not match and are not registered.
 
 Inference
 ---------
@@ -93,6 +99,8 @@ Limits
   pinned; E, T and Row are not identified. For 0x452c1b0 the codegen-unit device is a build artefact, not a claim
   about how #115 was partitioned. The Row field at +0x20 is called with the #115 Writer-drop copy, but its
   type is not claimed here.
+- 0x46dc8b0 is first-party code (the typed-number `Debug` of the assets lane) and is registered as component
+  `assets` without a dependency tag; its source is a reconstruction, as in RE-004-i3908-p02a-small-readers.
 - Component `foundation`, dependency `rust-core` (compiler drop glue for a rayon_core type over an unidentified
   payload); no first-party credit and no gate change.
 
