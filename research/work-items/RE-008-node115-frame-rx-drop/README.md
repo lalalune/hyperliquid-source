@@ -3,7 +3,7 @@
 Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-#H Result
+## Result
 
 Two whole #115 FDEs, 847 B, are equal outside their relocation fields and equal in full after
 S + A - P with each field linked to the #115 destination of its role. Newly registered: no window
@@ -25,7 +25,7 @@ BODY (0x64e4f98 -> 0x5a8d7c0) and ROWS (0x64e4fa0 -> 0x5a8b3e0) slots. The other
 The destinations are read from #115 (the role table in [verify.py](verify.py)); the bytes outside the
 fields come from the compiler.
 
-#H Owner
+## Owner
 
 Component consensus (the payload is the consensus `Frame` of batch 15), dependency vendored-crates:
 the code is tokio 1.53.1 `Rx::drop`, so it is not first-party credit. The only direct caller of
@@ -33,7 +33,7 @@ the code is tokio 1.53.1 `Rx::drop`, so it is not first-party credit. The only d
 checks both caller edges. Another copy of `Rx<Frame>::drop`, 0x2cd9a10, is registered as
 foundation/vendored-crates from another packet; these two are separate FDEs.
 
-#H Evidence
+## Evidence
 
 - [verify.py](verify.py): builds twice, picks the one symbol of each name whose bytes match, links its fields,
   flips every target byte as a corruption control, and checks [records.json](records.json) and
