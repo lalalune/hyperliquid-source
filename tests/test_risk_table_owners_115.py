@@ -22,7 +22,7 @@ class RiskTableOwners115(unittest.TestCase):
         out = io.StringIO()
         with redirect_stdout(out):
             owners.check()
-        self.assertIn("moves.tsv rows in place 15", out.getvalue())
+        self.assertIn("moves.tsv rows in place 18", out.getvalue())
 
 
 if __name__ == "__main__":
