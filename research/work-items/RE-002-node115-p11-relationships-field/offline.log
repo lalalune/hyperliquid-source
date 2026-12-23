@@ -84,3 +84,8 @@ build reproduces the stored result
 $ python3 rebuild.py   (replay, no build)
 {"functions": 3, "bytes": 1386, "raw_equal": 1239, "checked_literals": 12, "callee_extent_equal": 8, "callee_extent_differs": 19, "negative_controls_failed_as_expected": 6, "distinct_bodies": 1}
 
+$ python3 rebuild.py --build $TMPDIR/rf7   (after freezing harness/ inside this packet)
+    Finished `release` profile [optimized] target(s) in 2m 28s
+compiled functions 27918 matched FDEs 3
+build reproduces the stored result
+{"functions": 3, "bytes": 1386, "raw_equal": 1239, "checked_literals": 12, "callee_extent_equal": 8, "callee_extent_differs": 19, "negative_controls_failed_as_expected": 6, "distinct_bodies": 1}
