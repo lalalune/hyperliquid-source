@@ -108,6 +108,14 @@ def test_invoker_id_fast_path():
     check("id path empties status", out.is_empty())
     check("id path zeroes slot", slot.obj is None and slot.control is None)
     check("id path disposed control", cb.disposed and cb.destroyed)
+    # Reset zeroes the slot even when the control block is already
+    # null: a stale obj pointer must not survive the fast path.
+    slot_nc = m.SharedPtr(obj="StatisticsImpl", control=None)
+    out_nc = m.Status(code=9, subcode=9, state="x")
+    m.invoker(out_nc, None, b"id", b"", [slot_nc], host)
+    check("id path zeroes slot without control",
+          slot_nc.obj is None and slot_nc.control is None
+          and slot_nc.is_null() and out_nc.is_empty() and calls == [])
     # Non-empty name with id-string "id": forwards, no release.
     slot2 = m.SharedPtr(obj="StatisticsImpl", control=m.CountedBase())
     dest2 = [slot2]
