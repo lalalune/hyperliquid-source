@@ -77,6 +77,23 @@ no longer in A; `--self-test` rechecks the stored table. All 37 twin checks pass
 - `0x5b6ee00`, named in the issue, is registered `abci:rust-alloc`; `0x433e7a0`, `0x14cfa80`, `0x30a0690` are
   not reached from the action-wire set at all.
 
+## QuorumStatus derive windows moved to abci (2026-12-23)
+
+Three windows of [RE-010-alt-action-deserializers](../RE-010-alt-action-deserializers/README.md) were registered as
+`foundation` with `dependency: vendored-crates` and the default label "caller not established":
+`0x288a160` and `0x535af40` (351 B each, the rmp_serde `__Visitor::visit_enum` of the `QuorumStatus<V>` derive) and
+`0x289be20` (931 B, serde_json `QuorumStatus<V>::deserialize`). Their compiled source symbols name the QuorumStatus
+derive, RE-001 `type-owners.tsv` gives `QuorumStatus` to `abci` (reviewed), and the RE-001 rule "Dependency tag on
+derived code" gives derived code to the type owner without a tag. Both visit_enum copies pass the literal
+`VoteGlobalAction` (`lea rdx` at `0x288a1ff` and `0x535afdf`) to the inlined `V::deserialize`, so V is
+`VoteGlobalAction` there; for `0x289be20` V is not read from the body. [quorum_moves.py](quorum_moves.py) checks this,
+and `--apply` set component `abci`, removed the tag, set the labels and appended the rows to RE-001
+`moved-windows.tsv` ([quorum-moves.log](quorum-moves.log)). Ids, extents, sources and evidence are unchanged. None of the
+three was in the action-wire inventory, so the counts above do not change.
+
+Not changed (open for the abci and foundation leads): about 30 other `QuorumStatus<V>` derive windows (for example
+`0x2889930`-`0x288a010`, `0x535ace0`-`0x535b520`, `0x289aae0`-`0x289bb10`) are registered `foundation` without a tag.
+
 ## Checks
 
 [verify.py](verify.py) checks the table against the binary only: every row is a complete FDE, every B row fits its
