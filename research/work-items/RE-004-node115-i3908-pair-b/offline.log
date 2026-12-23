@@ -1,0 +1,95 @@
+RE-004-node115-i3908-pair-b / assets / Linux x86-64 #115 / static
+66408e33056a5a0d3bcf8d41857043857d9302e2
+Linux 7.2.15-1-omarchy x86_64
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU ar (GNU Binutils) 2.47
+GNU objdump (GNU Binutils) 2.47
+GNU readelf (GNU Binutils) 2.47
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+5a1abe1bfc4b517b1f491b71af97073bb8e1509cfb81d5f11034096c6a6330c2  research/byte-windows/assets-a-perp-amounts.json
+a5d93b74b0721be8f8df1da34ed36aa9d34fabbe33f02fe445f5e8c801f0d4cf  research/work-items/RE-004-i3908-a-perp-amounts/harness/Cargo.lock
+4bcad1858ad95b5b92a3210b3282dd2ea40fe2cbe3332e2799da65a13e40ceb9  research/work-items/RE-004-i3908-a-perp-amounts/harness/l1/src/lib.rs
+43dea88399f81610b131a707f3665a67d806ebbee6902313616313b9b525f546  research/work-items/RE-004-i3908-a-perp-amounts/harness/bin/src/main.rs
+4c6f8e7c104391518f3ba0123237d2e5ed56ecb83934c0bfe6dbefb3bfd269df  research/work-items/RE-004-i3908-a-perp-amounts/records.json
+f7fcce411fd00ca62ee55f3c1756441115b87840f876bb6f68dcfa1a450ee1af  research/work-items/RE-004-i3908-a-perp-amounts/bodies.bin
+71f666a682b860f6b3f14c9de17b4341e14b15caa4c60e0084eab102ccc47cb0  src/node115-assets/src/perp_amounts.rs
+678add5474d30518769013cd83fd092e65b0ab121aa3e60afc41bfa87e43f2da  src/node115-assets/src/pdi.rs
+4c0a5d8d1d1dd2a4f1a6ebea4f14dc248c9d866588a8053b30f9852d178b3805  src/node115-assets/src/qtys.rs
+3a15a9ddb3065cd96e8b01392ad2c00b6390b2575d788ecac8a098e21c4d06ba  tools/unwind_compare_115.py
+26cf8a1f90cab39a6d309a53acdd31a275736ce0e860af8064175e2f647e5b73  tools/fde_extents.py
+41b74445445eb2ad4fda5f7699042ac06dae9cfa1a6262ef96b15fda7d8c4777  tools/elf_index.py
+$ grep RE-004-i3908-a-perp-amounts research/work-items/RE-002-node115-unwind-comparison/open.tsv
+RE-004-i3908-a-perp-amounts	not-built	2	144	46	37bf640 3d6edd0
+Inputs from two separate "bash $P/build.sh" invocations, one CPU each
+Build 1
+696bffa497ac60097f9717b8d3e139eb6c392f875c13ad3faa086c3181dcf714  -
+$ python3 -B "$P/verify.py" "$archive" > "$W/replay$run.json"
+$ cmp "$P/records.json" "$W/replay$run.json"
+PASS
+e6bd6a0ca1975f2da15421056c77f166bf466226c8409d809d927f4a7ad505fb  work/i3908-pair-b/replay1.json
+node115-assets-a-perp-amounts-37bf640 padding LSDA 26 rejected 992
+node115-assets-a-perp-amounts-3d6edd0 equal LSDA 20 rejected 768
+{'windows': 2, 'fde_target_bytes': 144, 'equal_lsda_bytes': 46, 'rejected': 1760}
+Build 2
+696bffa497ac60097f9717b8d3e139eb6c392f875c13ad3faa086c3181dcf714  -
+$ python3 -B "$P/verify.py" "$archive" > "$W/replay$run.json"
+$ cmp "$P/records.json" "$W/replay$run.json"
+PASS
+e6bd6a0ca1975f2da15421056c77f166bf466226c8409d809d927f4a7ad505fb  work/i3908-pair-b/replay2.json
+node115-assets-a-perp-amounts-37bf640 padding LSDA 26 rejected 992
+node115-assets-a-perp-amounts-3d6edd0 equal LSDA 20 rejected 768
+{'windows': 2, 'fde_target_bytes': 144, 'equal_lsda_bytes': 46, 'rejected': 1760}
+PASS identical archives
+$ readelf -rW "$N" | grep -E "064efa28|064df830|064df498|064ee178"
+00000000064df498  0000000000000008 R_X86_64_RELATIVE                         141e264
+00000000064df830  0000000000000008 R_X86_64_RELATIVE                         1680c10
+00000000064efa28  0000000000000008 R_X86_64_RELATIVE                         5cad7b0
+00000000064ee178  0000000600000007 R_X86_64_JUMP_SLOT     0000000000000000 _Unwind_Resume@GCC_3.0 + 0
+$ objdump -d -Mintel --start-address=... --stop-address=... "$N"
+0x42018eb-0x42018fa
+ 42018eb:	48 8d 7c 24 20       	lea    rdi,[rsp+0x20]
+ 42018f0:	48 8d 74 24 08       	lea    rsi,[rsp+0x8]
+ 42018f5:	e8 d6 d4 b6 ff       	call   3d6edd0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1fd9660>
+0x37bf7f2-0x37bf82b
+ 37bf7f2:	48 8d 3d af 70 cb 02 	lea    rdi,[rip+0x2cb70af]        # 64768a8 <__register_atfork@plt+0x84d18>
+ 37bf7f9:	ff 15 31 00 d2 02    	call   QWORD PTR [rip+0x2d20031]        # 64df830 <__register_atfork@plt+0xedca0>
+ 37bf7ff:	eb 0e                	jmp    37bf80f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2588c21>
+ 37bf801:	bf 01 00 00 00       	mov    edi,0x1
+ 37bf806:	4c 89 f6             	mov    rsi,r14
+ 37bf809:	ff 15 89 fc d1 02    	call   QWORD PTR [rip+0x2d1fc89]        # 64df498 <__register_atfork@plt+0xed908>
+ 37bf80f:	0f 0b                	ud2
+ 37bf811:	eb 00                	jmp    37bf813 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2588c1d>
+ 37bf813:	48 8b 54 24 08       	mov    rdx,QWORD PTR [rsp+0x8]
+ 37bf818:	48 29 ea             	sub    rdx,rbp
+ 37bf81b:	48 8b 4c 24 10       	mov    rcx,QWORD PTR [rsp+0x10]
+ 37bf820:	48 89 11             	mov    QWORD PTR [rcx],rdx
+ 37bf823:	48 89 c7             	mov    rdi,rax
+ 37bf826:	e8 25 12 c3 02       	call   63f0a50 <_Unwind_Resume@plt>
+0x3d6ee5d-0x3d6ee8e
+ 3d6ee5d:	48 8d 4c 24 18       	lea    rcx,[rsp+0x18]
+ 3d6ee62:	48 c7 44 24 18 00 00 	mov    QWORD PTR [rsp+0x18],0x0
+ 3d6ee69:	00 00 
+ 3d6ee6b:	48 89 44 24 30       	mov    QWORD PTR [rsp+0x30],rax
+ 3d6ee70:	48 89 4c 24 20       	mov    QWORD PTR [rsp+0x20],rcx
+ 3d6ee75:	48 c7 44 24 28 00 00 	mov    QWORD PTR [rsp+0x28],0x0
+ 3d6ee7c:	00 00 
+ 3d6ee7e:	48 8d 44 24 20       	lea    rax,[rsp+0x20]
+ 3d6ee83:	48 89 f7             	mov    rdi,rsi
+ 3d6ee86:	48 89 c6             	mov    rsi,rax
+ 3d6ee89:	e8 b2 07 a5 ff       	call   37bf640 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2588df0>
+0x3d6eebc-0x3d6eed1
+ 3d6eebc:	48 89 c3             	mov    rbx,rax
+ 3d6eebf:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 3d6eec4:	e8 e7 74 02 00       	call   3d963b0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1fb2080>
+ 3d6eec9:	48 89 df             	mov    rdi,rbx
+ 3d6eecc:	e8 7f 1b 68 02       	call   63f0a50 <_Unwind_Resume@plt>
+0x63f0a50-0x63f0a56
+ 63f0a50:	ff 25 22 d7 0f 00    	jmp    QWORD PTR [rip+0xfd722]        # 64ee178 <__register_atfork@plt+0xfc5e8>

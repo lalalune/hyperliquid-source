@@ -149,7 +149,8 @@ TYPEINFO_NAMES = {
 }
 
 # Decimal suffix shifts of the 0x61D1540 parser (pinned in #3237/#3251).
-SUFFIX_SHIFTS = {"K": 10, "M": 20, "G": 30, "T": 40}
+SUFFIX_SHIFTS = {"K": 10, "k": 10, "M": 20, "m": 20, "G": 30, "g": 30, "T": 40, "t": 40}
+_WHITESPACE = " \t\n\v\f\r"
 
 
 def _exact(value, name, mask=(1 << 64) - 1):
@@ -374,34 +375,49 @@ def replacement_gate_passes(name):
 # --- Decimal parse (0x61D1540, via stub 0x61D1EF0) --------------------------
 
 def parse_decimal(text):
-    """Parse a decimal integer with an optional K/M/G/T suffix.
+    """Parse a u64 decimal with optional K/k/M/m/G/g/T/t suffix via 0x61D1540.
 
-    Mirrors the 0x61D1540 behaviour pinned in #3237/#3251: leading
-    digits, one optional suffix character shifting the value,
-    throw on no digits or overflow. Returns the integer value.
+    Matches stub 0x61D1EF0 -> 0x61D1540 (std::stoull base 10 + optional
+    case-insensitive K/M/G/T shift modulo 2**64):
+    - strtoull scans the C string prefix up to the first NUL byte, skipping
+      leading ASCII whitespace and accepting an optional '+'/'-' sign (a
+      leading '-' negates modulo 2**64).
+    - No digits raises ValueError (std::invalid_argument); u64 magnitude
+      overflow raises OverflowError (std::out_of_range / ERANGE).
+    - If the byte at the consumed index in the original string is one of
+      K/k/M/m/G/g/T/t, the value is shifted left modulo 2**64 (wrapping, no
+      overflow throw); any other trailing bytes are ignored.
     """
     text = _text(text, "decimal text")
-    # ASCII digits only: str.isdigit/int() would also accept
-    # unicode decimal digits the native parser never sees.
-    if not text or not ("0" <= text[0] <= "9"):
-        raise ValueError("no digits in %r" % text)
+    cstr = text.split("\x00", 1)[0]
     i = 0
+    while i < len(cstr) and cstr[i] in _WHITESPACE:
+        i += 1
+    negative = False
+    if i < len(cstr) and cstr[i] in "+-":
+        negative = cstr[i] == "-"
+        i += 1
+    digits_start = i
     value = 0
-    while i < len(text) and "0" <= text[i] <= "9":
-        value = value * 10 + int(text[i])
-        if value > 0xFFFFFFFFFFFFFFFF:
-            raise ValueError("overflow in %r" % text)
+    overflow = False
+    while i < len(cstr) and "0" <= cstr[i] <= "9":
+        digit = ord(cstr[i]) - ord("0")
+        if not overflow:
+            if value > (MASK64 - digit) // 10:
+                overflow = True
+            else:
+                value = value * 10 + digit
         i += 1
+    if i == digits_start:
+        raise ValueError("stoull: invalid_argument (no digits in %r)" % text)
+    if overflow:
+        raise OverflowError("stoull: out_of_range (ERANGE in %r)" % text)
+    if negative:
+        value = (-value) & MASK64
     if i < len(text):
-        suffix = text[i]
-        if suffix not in SUFFIX_SHIFTS:
-            raise ValueError("bad suffix %r in %r" % (suffix, text))
-        value <<= SUFFIX_SHIFTS[suffix]
-        if value > 0xFFFFFFFFFFFFFFFF:
-            raise ValueError("overflow in %r" % text)
-        i += 1
-    if i != len(text):
-        raise ValueError("trailing characters in %r" % text)
+        shift = SUFFIX_SHIFTS.get(text[i])
+        if shift is not None:
+            value = (value << shift) & MASK64
     return value
 
 

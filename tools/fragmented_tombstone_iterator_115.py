@@ -133,27 +133,44 @@ class FragmentList:
 
 
 class SharedPtr:
-    """A minimal shared_ptr (ptr + control block with a use count)
-    for the destructor model."""
+    """A minimal shared_ptr (ptr + _Sp_counted_base control block with
+    32-bit use_count at +0x08 and 32-bit weak_count at +0x0c) for the
+    destructor model (0x5f32a57..0x5f32b7a, 0x5f32bc7..0x5f32cf8)."""
 
-    def __init__(self, obj):
+    def __init__(self, obj, use=1, weak=1):
         self.obj = obj
-        self.use = 1
+        self.use = use & 0xFFFFFFFF
+        self.weak = weak & 0xFFFFFFFF
         self.disposed = False
+        self.control_destroyed = False
 
     def release(self, trace):
-        """_M_release: the packed (use=1, weak=1) fast path disposes
-        at once; otherwise the count decrements and dispose runs when
-        it reaches 0."""
-        if self.use == 1:
+        """_M_release: the packed (use=1, weak=1) qword 0x100000001 fast
+        path zeroes both dwords (movq $0x0, 0x8(%rbp)) and invokes both
+        _M_dispose (vtable+0x10) and _M_destroy (vtable+0x18). Otherwise
+        32-bit use_count decrements; when old use == 1, cold 0x5d35070
+        invokes _M_dispose, then decrements 32-bit weak_count and invokes
+        _M_destroy only when old weak == 1."""
+        use = self.use & 0xFFFFFFFF
+        weak = self.weak & 0xFFFFFFFF
+        if ((weak << 32) | use) == 0x100000001:
             self.use = 0
+            self.weak = 0
             self.disposed = True
+            self.control_destroyed = True
             trace.append("dispose(%r)" % (self.obj,))
+            trace.append("destroy_control(%r)" % (self.obj,))
             return True
-        self.use -= 1
-        if self.use == 0:
+        old_use = use
+        self.use = (old_use - 1) & 0xFFFFFFFF
+        if old_use == 1:
             self.disposed = True
             trace.append("dispose(%r)" % (self.obj,))
+            old_weak = weak
+            self.weak = (old_weak - 1) & 0xFFFFFFFF
+            if old_weak == 1:
+                self.control_destroyed = True
+                trace.append("destroy_control(%r)" % (self.obj,))
             return True
         trace.append("decrement(%r -> %d)" % (self.obj, self.use))
         return False
