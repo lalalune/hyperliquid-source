@@ -147,6 +147,9 @@ def emulated_slot24(chain, node_id, out, value, invoked):
     triple into out, then runs the scaled add when the
     merged bool (code field) is 0.
     """
+    _pinned('EMULATED_VTABLE', 0x64D1650)
+    _pinned('EMULATED_SLOT24', 0x6025EB0)
+    _pinned('EMULATED_TYPEINFO', 0x64D1240)
     invoked.append(node_id)
     node = chain[node_id]
     out["code"] = 0
@@ -211,6 +214,9 @@ def walk_dispatch(chain, head, site, out=None, value=None):
     is 'mismatch' or 'terminal'."""
     _pinned('SITE_DEPTHS', {"A": (11, 12), "B": (9, 10),
                             "C": (11, 12), "D": (11, 12)})
+    _pinned('CANONICAL', 0x5D4B100)
+    _pinned('SLOT24', 0xC0)
+    _pinned('CHAIN_LINK', 0x20)
     compared, _terminal = SITE_DEPTHS[site]
     if out is None:
         out = fresh_out()
@@ -316,6 +322,10 @@ def install_wrapper_vtable(obj):
     vtable header 0x64cdd78, add 0x10, store the result as
     the object's vptr."""
     _pinned('WRAPPER_VTABLE', 0x64CDD88)
+    _pinned('WRAPPER_VTABLE_HEADER', 0x64CDD78)
+    _pinned('WRAPPER_SLOT24_ADDR', 0x64CDE48)
+    _pinned('WRAPPER_TYPEINFO', 0x64CD960)
+    _pinned('GOT_CANONICAL_SLOT', 0x64ED3E8)
     obj["vptr"] = WRAPPER_VTABLE
     return obj
 
@@ -326,7 +336,13 @@ def entry_install(mode, obj, src_ptr, vtable):
     vtable (0x64cd9d0, 0x64cd9e0 or 0x64cd9f0), mode 1
     stores the given pointer, any other mode leaves the
     object alone. Returns 0 in every path."""
+    _pinned('ENTRY_VTABLES', [0x64CD9D0, 0x64CD9E0, 0x64CD9F0])
     if mode == 0:
+        # Mode 0 installs the thunk's own entry vtable:
+        # any other word is not one of the three thunks'
+        # vtables and must not be installed as slot 0.
+        if type(vtable) is not int or vtable not in ENTRY_VTABLES:
+            raise ValueError("mode 0 vtable is not an entry vtable")
         obj["slot0"] = vtable
     elif mode == 1:
         obj["slot0"] = src_ptr
@@ -338,4 +354,5 @@ def resolver_fast_path(owner):
     other than -1 returns at once without walking. The
     compare at 0x5f074fe is a qword compare, so -1 and
     0xffffffffffffffff are the same sentinel."""
+    _pinned('RESOLVER', 0x5F074E0)
     return owner["cb8"] & 0xFFFFFFFFFFFFFFFF != 0xFFFFFFFFFFFFFFFF
