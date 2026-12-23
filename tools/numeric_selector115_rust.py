@@ -152,6 +152,14 @@ def verify(rustc,output):
     stream=('\n'.join(json.dumps(dict(input_hex=b.hex(),expected=native.numeric_projection(b,p,table)),sort_keys=True) for b in cases)+'\n').encode()
     require(hashlib.sha256(stream).hexdigest()==FROZEN_EXPECTED_SHA256,'Frozen expectations changed')
     source=(CRATE/'src/lib.rs').read_text(encoding='utf8')
+    # Validate every mutation binding before creating the output
+    # directory: mkdir is exist_ok=False and the count check ran inside
+    # the mutant loop after the first builds, so a drifted binding
+    # stranded a partial output and every retry failed with
+    # FileExistsError even after the source was fixed.
+    changes=[('builtin',"input[8] == b'C'","input[8] == b'D'"),('leading_zero','digits.len() > 1','digits.len() > 2'),('at_zero','n == 0 || n >= 100_000_000','n >= 100_000_000'),('at_bound','n >= 100_000_000','n > 100_000_000'),('saturation','n.saturating_add(100_000_000)','n.wrapping_add(100_000_000)'),('checked_parse','n.checked_mul(10).and_then(|v| v.checked_add(digit as u64))','Some(n.wrapping_mul(10).wrapping_add(digit as u64))'),('fallback_payload','Selector::CopySource(input);','Selector::CopySource(if input.is_empty() { input } else { &input[1..] });')]
+    for _name,_before,_after in changes:
+        require(source.count(_before)==1,'Source mutation anchor changed')
     output.mkdir(parents=True,exist_ok=False)
     flags=['--crate-name','node115_numeric_selector','--edition=2024','--crate-type=lib','--emit=obj','--target=x86_64-unknown-linux-gnu','-C','opt-level=3','-C','panic=abort','-C','codegen-units=1','-C','debuginfo=0','-C','lto=off','-C','no-vectorize-loops','-C','no-vectorize-slp']
     def build(name,text):
@@ -163,7 +171,6 @@ def verify(rustc,output):
         for offset in range(8):
             require(evaluate(machine,b,offset)==expected(b,p,table,offset),'Own selector mismatch');evaluations+=1
     source_controls=[]
-    changes=[('builtin',"input[8] == b'C'","input[8] == b'D'"),('leading_zero','digits.len() > 1','digits.len() > 2'),('at_zero','n == 0 || n >= 100_000_000','n >= 100_000_000'),('at_bound','n >= 100_000_000','n > 100_000_000'),('saturation','n.saturating_add(100_000_000)','n.wrapping_add(100_000_000)'),('checked_parse','n.checked_mul(10).and_then(|v| v.checked_add(digit as u64))','Some(n.wrapping_mul(10).wrapping_add(digit as u64))'),('fallback_payload','Selector::CopySource(input);','Selector::CopySource(if input.is_empty() { input } else { &input[1..] });')]
     for name,before,after in changes:
         require(source.count(before)==1,'Source mutation anchor changed');obj=build(name,source.replace(before,after));m,code,_=own_machine(obj);witness=None
         for b in cases[:15]:
