@@ -1,0 +1,72 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "MessagePack readers of two L1Map values that own an optional buffer, second copies",
+  "issues": "#3906",
+  "notes": "Observed: the four functions are `visit_map` (0x597ae30, 0x5985e20) and `visit_seq` (0x59a79c0, 0x59bc1b0) of two maps in the address range 0x5970000..0x59d0000, where each map reader of an earlier range occurs again. The rows have 56 and 40 bytes (0x4924 and 0x6666 rows in the first allocation, 1 MiB divided by the row size). The first map reads its key as the enum `ReferenceOracleScalar` (string at the call, two variants, first name `usdtUsdcPx`) and its value through 0x499a690, the known decoder of `UnvalidatedReferenceOracleConfigChange`. The second one reads its key as a newtype with the name `Spot` and its value, after a nil test, through the struct reader 0x4bef5b0. The rows then go to `from_unique_rows` (0x4db9b00, 0x4db2f80); its `None` gives the error \"duplicate key\".\nThey differ from the matched earlier copies 0x374f7b0, 0x3754800, 0x37ab1a0 and 0x37ad8b0 in two places. The first is the start: the length hint stays in a register, and that register is stored where the earlier copies store the constant 0. The second is the landing pad of `grow_one`, which frees the buffer of the row that could not be added: here the capacity is tested once with a signed compare (`test rbx, rbx; jle`), in the earlier copies as `lea rax, [rbx*2]; test rax, rax; je`. Both tests skip the capacity 0 and the niche value 0x8000000000000000 of the empty option.\nInferred: the type names. `ReferenceOracleScalar`, `UnvalidatedReferenceOracleConfigChange` and `Spot` come from strings that the node passes to serde. `Range` (an order size and a list of points) is the name in the record crate.\nHarness: the records are those of the crate `l` of RE-005-i3912-l1map-rmp-visitors-2, the map is crate `m2` of RE-001-node115-foundation-l1-map-serde-visitors; both are used unchanged. In `m2` the helper that turns the length hint into an empty vector sits in another module than the visitor.\nBuild devices: 3 codegen units, and two more maps in `main` that are not compared (`MarginTableId -> MarginTableSerde`, `Px -> Level<SpotMarket>`). They only decide which code shares a codegen unit. In the equal build the map code, `alloc::vec` and the stable sort of `core` are in one unit and the rmp-serde decoder in another. With the two maps alone none of the counts 1, 2, 3, 4, 5, 6, 8, 12 and 16 gave equal bodies; with all four maps only 3 did, out of 1, 2, 3, 4, 5, 6, 8, 12, 16, 24, 48 and 64. Neither the unit count nor the two extra maps say anything about the build of the node.\nNot claimed: the target of a call or data reference beyond the recorded bindings, and the callers.\n"
+ },
+ "bindings": {
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^anon\\.[0-9a-f]+\\.20(\\.llvm\\.\\d+)?$": "0x649c418",
+  "^_RINvXsj_NtCs[0-9A-Za-z]+_9rmp_serde6decodeQINtB6_12DeserializerINtB6_13ReadRefReaderShEENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer16deserialize_enumNtNvXNvNtCs[0-9A-Za-z]+_8family_b5votessm_1__NtB2w_21ReferenceOracleScalarNtB1o_11Deserialize11deserialize9___VisitorECs[0-9A-Za-z]+_19l1map_optional_rows(\\.llvm\\.\\d+)?$": "0x478ce20",
+  "^_RINvMsi_NtCs[0-9A-Za-z]+_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerNtNvXNvNtCs[0-9A-Za-z]+_8family_b5votessl_1__NtB1C_38UnvalidatedReferenceOracleConfigChangeNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserialize9___VisitorECs[0-9A-Za-z]+_19l1map_optional_rows(\\.llvm\\.\\d+)?$": "0x499a690",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_11state_map_b3mapINtB4_5L1MapNtNtCs[0-9A-Za-z]+_8family_b5votes21ReferenceOracleScalarNtBP_38UnvalidatedReferenceOracleConfigChangeE16from_unique_rowsCs[0-9A-Za-z]+_19l1map_optional_rows(\\.llvm\\.\\d+)?$": "0x4db9b00",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvXs_NtCs[0-9A-Za-z]+_9rmp_serde6decodeNtB5_5ErrorNtNtCs[0-9A-Za-z]+_10serde_core2de5Error6customReECs[0-9A-Za-z]+_19l1map_optional_rows(\\.llvm\\.\\d+)?$": "0x4891b10",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTNtNtCs[0-9A-Za-z]+_8family_b5votes21ReferenceOracleScalarNtB1g_38UnvalidatedReferenceOracleConfigChangeEEECs[0-9A-Za-z]+_19l1map_optional_rows(\\.llvm\\.\\d+)?$": "0x594e300",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RINvXsj_NtCs[0-9A-Za-z]+_9rmp_serde6decodeQINtB6_12DeserializerINtB6_13ReadRefReaderShEENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer26deserialize_newtype_structNtNvXNvNtCs[0-9A-Za-z]+_8family_b4exchs3_1__NtB2G_4SpotNtB1o_11Deserialize11deserialize9___VisitorECs[0-9A-Za-z]+_19l1map_optional_rows(\\.llvm\\.\\d+)?$": "0x479b790",
+  "^_RINvMsi_NtCs[0-9A-Za-z]+_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerNtNvXNvNtCs[0-9A-Za-z]+_8family_b4miscs2_1__NtB1C_5RangeNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserialize9___VisitorECs[0-9A-Za-z]+_19l1map_optional_rows(\\.llvm\\.\\d+)?$": "0x4bef5b0",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_11state_map_b3mapINtB4_5L1MapNtNtCs[0-9A-Za-z]+_8family_b4exch4SpotINtNtCs[0-9A-Za-z]+_4core6option6OptionNtNtBR_4misc5RangeEE16from_unique_rowsCs[0-9A-Za-z]+_19l1map_optional_rows(\\.llvm\\.\\d+)?$": "0x4db2f80",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTNtNtCs[0-9A-Za-z]+_8family_b4exch4SpotINtNtB4_6option6OptionNtNtB1i_4misc5RangeEEEECs[0-9A-Za-z]+_19l1map_optional_rows(\\.llvm\\.\\d+)?$": "0x5949200",
+  "^_RINvMsi_NtCs[0-9A-Za-z]+_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerINtNvXs2Y_NtNtCs[0-9A-Za-z]+_10serde_core2de5implsTppENtB1H_11Deserialize11deserialize12TupleVisitorNtNtCs[0-9A-Za-z]+_8family_b5votes21ReferenceOracleScalarNtB38_38UnvalidatedReferenceOracleConfigChangeEECs[0-9A-Za-z]+_19l1map_optional_rows(\\.llvm\\.\\d+)?$": "0x49b8d20",
+  "^_RINvMsi_NtCs[0-9A-Za-z]+_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerINtNvXs2Y_NtNtCs[0-9A-Za-z]+_10serde_core2de5implsTppENtB1H_11Deserialize11deserialize12TupleVisitorNtNtCs[0-9A-Za-z]+_8family_b4exch4SpotINtNtCs[0-9A-Za-z]+_4core6option6OptionNtNtB3a_4misc5RangeEEECs[0-9A-Za-z]+_19l1map_optional_rows(\\.llvm\\.\\d+)?$": "0x4b93fc0"
+ },
+ "cases": [
+  {
+   "address": "0x597ae30",
+   "build": "main",
+   "symbol": "^_RINvXNvXNtCs[0-9A-Za-z]+_11state_map_b4readINtNtB8_3map5L1MapppENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeINtB3_4RowsNtNtCs[0-9A-Za-z]+_8family_b5votes21ReferenceOracleScalarNtB29_38UnvalidatedReferenceOracleConfigChangeENtB11_7Visitor9visit_mapQINtNtCs[0-9A-Za-z]+_9rmp_serde6decode9MapAccessINtB4e_13ReadRefReaderShENtNtB4g_6config13DefaultConfigEECs[0-9A-Za-z]+_19l1map_optional_rows(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<<state_map_b::map::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<family_b::votes::ReferenceOracleScalar, family_b::votes::UnvalidatedReferenceOracleConf [probe names]",
+   "bindings": {
+    "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43bbe90"
+   }
+  },
+  {
+   "address": "0x5985e20",
+   "build": "main",
+   "symbol": "^_RINvXNvXNtCs[0-9A-Za-z]+_11state_map_b4readINtNtB8_3map5L1MapppENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeINtB3_4RowsNtNtCs[0-9A-Za-z]+_8family_b4exch4SpotINtNtCs[0-9A-Za-z]+_4core6option6OptionNtNtB2b_4misc5RangeEENtB11_7Visitor9visit_mapQINtNtCs[0-9A-Za-z]+_9rmp_serde6decode9MapAccessINtB47_13ReadRefReaderShENtNtB49_6config13DefaultConfigEECs[0-9A-Za-z]+_19l1map_optional_rows(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<<state_map_b::map::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<family_b::exch::Spot, core::option::Option<family_b::misc::Range>> as serde_core::de::V [probe names]",
+   "bindings": {
+    "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43bbc60"
+   }
+  },
+  {
+   "address": "0x59a79c0",
+   "build": "main",
+   "symbol": "^_RINvXNvXNtCs[0-9A-Za-z]+_11state_map_b4readINtNtB8_3map5L1MapppENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeINtB3_4RowsNtNtCs[0-9A-Za-z]+_8family_b5votes21ReferenceOracleScalarNtB29_38UnvalidatedReferenceOracleConfigChangeENtB11_7Visitor9visit_seqQINtNtCs[0-9A-Za-z]+_9rmp_serde6decode9SeqAccessINtB4e_13ReadRefReaderShENtNtB4g_6config13DefaultConfigEECs[0-9A-Za-z]+_19l1map_optional_rows(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<<state_map_b::map::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<family_b::votes::ReferenceOracleScalar, family_b::votes::UnvalidatedReferenceOracleConf [probe names]",
+   "bindings": {
+    "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43bbe90"
+   }
+  },
+  {
+   "address": "0x59bc1b0",
+   "build": "main",
+   "symbol": "^_RINvXNvXNtCs[0-9A-Za-z]+_11state_map_b4readINtNtB8_3map5L1MapppENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeINtB3_4RowsNtNtCs[0-9A-Za-z]+_8family_b4exch4SpotINtNtCs[0-9A-Za-z]+_4core6option6OptionNtNtB2b_4misc5RangeEENtB11_7Visitor9visit_seqQINtNtCs[0-9A-Za-z]+_9rmp_serde6decode9SeqAccessINtB47_13ReadRefReaderShENtNtB49_6config13DefaultConfigEECs[0-9A-Za-z]+_19l1map_optional_rows(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<<state_map_b::map::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<family_b::exch::Spot, core::option::Option<family_b::misc::Range>> as serde_core::de::V [probe names]",
+   "bindings": {
+    "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43bbc60"
+   }
+  }
+ ]
+}
