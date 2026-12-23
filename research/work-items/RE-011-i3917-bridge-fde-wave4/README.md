@@ -36,7 +36,7 @@ The code of both vote wrappers matched, but their `.gcc_except_table` records di
 In #115 each table starts with a row without landing pad for `0..0x90` (`0..0xe0`), which covers the call to the
 inner vote function at `+0x32`. The first build compiled the placeholder inner functions in the wrappers' codegen
 unit, so LLVM saw that they cannot unwind and left the row out. They now sit in a module of their own, `inner`, and
-so in another unit, in both `w4_a` and `w4_b`: the records of `w4_a` equal #115 (16 units, Linux,
+so in another unit, in both `w4_a` and `w4_b`: the records of both bins equal #115 (16 units, Linux,
 `tools/unwind_compare_115.py`). The code of the four windows is unchanged.
 
 ## Verification & Negative Controls
