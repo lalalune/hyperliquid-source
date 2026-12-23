@@ -629,3 +629,88 @@ pub fn decode_parent_prefix(
     let certificate_bytes = decode_u8_array(decoder)?;
     Ok(ParentPrefix { header, timeout_word, certificate_words, certificate_bytes })
 }
+
+/// One wire row before sorting and duplicate removal. The vector reserves
+/// the padded 96-byte size, then charges the individual fields (85 bytes).
+#[repr(C)]
+#[derive(Debug, PartialEq, Eq)]
+pub struct CertificateRow {
+    pub address: [u8; 20],
+    pub tail: CertificateTail,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct CertificateTail {
+    pub first: [u64; 4],
+    pub second: [u64; 4],
+    pub trailing: u8,
+}
+
+const _: () = assert!(core::mem::size_of::<CertificateRow>() == 96);
+
+#[inline(never)]
+fn decode_limb_group(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<[u64; 4], DecodeError> {
+    // 0x2cd7d90 reserves all four words even on a first-marker error.
+    decoder.claim_bytes_read(32)?;
+    let mut words = [0; 4];
+    for word in &mut words {
+        decoder.unclaim_bytes_read(8);
+        *word = u64::decode(decoder)?;
+    }
+    Ok(words)
+}
+
+#[inline(never)]
+pub fn decode_row_tail(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<CertificateTail, DecodeError> {
+    Ok(CertificateTail {
+        first: decode_limb_group(decoder)?,
+        second: decode_limb_group(decoder)?,
+        trailing: decode_trailing_byte(decoder)?,
+    })
+}
+
+#[inline(always)]
+fn decode_trailing_byte(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<u8, DecodeError> {
+    decoder.claim_bytes_read(1)?;
+    if let Some((&byte, rest)) = decoder.reader.slice.split_first() {
+        decoder.reader.slice = rest;
+        Ok(byte)
+    } else {
+        Err(DecodeError::UnexpectedEnd { additional: 1 })
+    }
+}
+
+/// The row address has no length prefix. A short read leaves the input intact.
+#[inline(never)]
+pub fn decode_row_address(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<[u8; 20], DecodeError> {
+    decoder.claim_bytes_read(20)?;
+    let mut address = [0; 20];
+    decoder.reader.read(&mut address)?;
+    Ok(address)
+}
+
+fn decode_certificate_row(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<CertificateRow, DecodeError> {
+    let address = decode_row_address(decoder)?;
+    let tail = decode_row_tail(decoder)?;
+    Ok(CertificateRow { address, tail })
+}
+
+/// Stop at the return from 0x232d270. Preserve duplicates and wire order
+/// for the subsequent normalization stage in 0x2e3c2e0.
+pub fn decode_parent_rows(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<(ParentPrefix, Vec<CertificateRow>), DecodeError> {
+    let prefix = decode_parent_prefix(decoder)?;
+    let rows = decode_vec_with(decoder, decode_certificate_row)?;
+    Ok((prefix, rows))
+}
