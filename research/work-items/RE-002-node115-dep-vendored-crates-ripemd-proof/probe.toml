@@ -1,0 +1,11 @@
+[package]
+name="rip_probe"
+version="0.0.0"
+edition="2021"
+[lib]
+path="probe.rs"
+[profile.release]
+overflow-checks=true
+codegen-units=1
+[dependencies]
+ripemd={path="ripemd-0.2.0"}

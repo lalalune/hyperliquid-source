@@ -1,0 +1,49 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x64bcde0 src/imp_std.rs 161 54
+0x64bcdf8 src/imp_std.rs 155 9
+0x64622c0 src/lib.rs 1321 25
+0x6495728 src/lib.rs 1321 25
+0x64c4bb8 src/lib.rs 1321 25
+wait +0x20 dispatch, success state 2, normal and cleanup guard 0x5baaef0
+0x16bffa0 call@0x16c050a -> 0x172dfc0 table=0x640dbb0 +24=0x1725ff0 +32=0x172e010
+0x1725ff0 62 ddae664c963c5bcf397e06778fefd074c430999ce044bd656b08c71072e7dd23 -> 0x1426dc0
+0x172e010 65 dab96a8024e564b8975dca289bd47969c9a25e6a34f0c1d65e5c1d9c57a4089d -> 0x1426dc0
+0x176b890 call@0x176b9ec -> 0x176eca0 table=0x6410878 +24=0x176d460 +32=0x176ecf0
+0x176d460 62 c4d1dee7205b50e1f04a000ac711cb6f1c77259b2520b0ab85024754803b7313 -> 0x1426dc0
+0x176ecf0 65 28567f62f762da0ea15993f84930124910af0c9891272adfc0f59863832deffb -> 0x1426dc0
+0x4305850 call@0x43058d7 -> 0x43ccd70 table=0x6487df8 +24=0x4354360 +32=0x43ccdc0
+0x4354360 62 2c64326dffed066a8365a34f3223b7d9a753e71ef5d43f625e989747eadb5f8c -> 0x1426dc0
+0x43ccdc0 65 9c6ef7cd8ef5f7ec0fcb71359a1037c012e59f3d9b94a2b8217455d74ea76e83 -> 0x1426dc0
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+1.19.0 3fdb12b2476b595f9358c5161aa467c2438859caa136dec86c26fdd2efe17b92
+imp_std both agree, sync poison 1311 matches target: False
+0x172dfc0 raw_diff=[51, 52, 53, 54, 62, 63, 64, 65] linked=71/71
+0x1725ff0 raw_diff=[27, 28, 29, 30] linked=62/62
+0x172e010 raw_diff=[26, 27, 28, 29] linked=65/65
+0x176eca0 raw_diff=[51, 52, 53, 54, 62, 63, 64, 65] linked=71/71
+0x176d460 raw_diff=[27, 28, 29, 30] linked=62/62
+0x176ecf0 raw_diff=[26, 27, 28, 29] linked=65/65
+0x43ccd70 raw_diff=[51, 52, 53, 54, 62, 63, 64, 65] linked=71/71
+0x4354360 raw_diff=[27, 28, 29, 30] linked=62/62
+0x43ccdc0 raw_diff=[26, 27, 28, 29] linked=65/65
+rejected flipped byte 0x43ccdda
+rejected flipped byte 0x43ccde4
+1.21.4 9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50
+imp_std both agree, sync poison 1321 matches target: True
+0x172dfc0 raw_diff=[51, 52, 53, 54, 62, 63, 64, 65] linked=71/71
+0x1725ff0 raw_diff=[27, 28, 29, 30] linked=62/62
+0x172e010 raw_diff=[26, 27, 28, 29] linked=65/65
+0x176eca0 raw_diff=[51, 52, 53, 54, 62, 63, 64, 65] linked=71/71
+0x176d460 raw_diff=[27, 28, 29, 30] linked=62/62
+0x176ecf0 raw_diff=[26, 27, 28, 29] linked=65/65
+0x43ccd70 raw_diff=[51, 52, 53, 54, 62, 63, 64, 65] linked=71/71
+0x4354360 raw_diff=[27, 28, 29, 30] linked=62/62
+0x43ccdc0 raw_diff=[26, 27, 28, 29] linked=65/65
+rejected flipped byte 0x43ccdda
+rejected flipped byte 0x43ccde4

@@ -1,0 +1,28 @@
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7 pyelftools 0.32
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+RELATIVE 0x64bff88 0x5bed950
+RELATIVE 0x64c00e8 0x4460d5
+RELATIVE 0x64df870 0x1681dc0
+RELATIVE 0x64ec328 0x5c3ce60
+Location /home/ubuntu/hl/code_Mainnet/z_vendor/ripemd/src/lib.rs 160 1
+FDE 0xfdad88 0x5bed950 631 432546a6f0892265b41f01b2fd94b0b626969f0b2793e0b2db43af2a6c0b7297
+FDE 0xfdd4d4 0x5c3ce60 5771 0ab235340aa7d68f18886a4b117e294aa0cc78113efec3959e8a12daa6ebf21f
+0x5bed9e7 mov r15, qword ptr [rip + 0x8fe93a] -> 0x64ec328
+0x5bedb0f mov r13, qword ptr [rip + 0x8fe812] -> 0x64ec328
+0x5bedb6f call qword ptr [rip + 0x8fe7b3] -> 0x64ec328
+0x5bedbba lea rdi, [rip + 0x8d2527] -> 0x64c00e8
+0x5bedbc1 call qword ptr [rip + 0x8f1ca9] -> 0x64df870
+0x5bed9f7 call r15
+0x5bedb1f call r13
+0x5bedb5c call r13
+0x5beda9e shr rdx, 0x3a
+0x5bedaa2 jne 0x5bedbba
+0x5bedaab shr rdx, 0x37
+0x5bedaaf jne 0x5bedbba
+ripemd-0.1.0.crate src/lib.rs 157 1 probe 562 084985f63c61f16c5a3cbdf5e0fb2ddd33ee5a7446c54eae706f70f36b4ee388 core 5771 0ab235340aa7d68f18886a4b117e294aa0cc78113efec3959e8a12daa6ebf21f raw_equal True location_equal False
+ripemd-0.1.1.crate src/lib.rs 157 1 probe 562 084985f63c61f16c5a3cbdf5e0fb2ddd33ee5a7446c54eae706f70f36b4ee388 core 5771 0ab235340aa7d68f18886a4b117e294aa0cc78113efec3959e8a12daa6ebf21f raw_equal True location_equal False
+ripemd-0.1.2.crate src/lib.rs 158 1 probe 562 084985f63c61f16c5a3cbdf5e0fb2ddd33ee5a7446c54eae706f70f36b4ee388 core 5771 0ab235340aa7d68f18886a4b117e294aa0cc78113efec3959e8a12daa6ebf21f raw_equal True location_equal False
+ripemd-0.1.3.crate src/lib.rs 160 1 probe 562 084985f63c61f16c5a3cbdf5e0fb2ddd33ee5a7446c54eae706f70f36b4ee388 core 5771 0ab235340aa7d68f18886a4b117e294aa0cc78113efec3959e8a12daa6ebf21f raw_equal True location_equal True
+ripemd-0.2.0.crate src/block_api.rs 146 1 probe 548 dd93eb34f327ae50783e9f145fb5c914c089cefdec465f6c48b17ec058032877 core 5771 0ab235340aa7d68f18886a4b117e294aa0cc78113efec3959e8a12daa6ebf21f raw_equal True location_equal False
+core bit flip +200 rejected
+Location line 160 -> 158 ['ripemd-0.1.2.crate']
