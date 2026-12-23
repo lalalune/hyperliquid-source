@@ -125,11 +125,9 @@ impl Agents {
         name: Option<&str>,
     ) -> Result<Result<(), u16>, String> {
         let kind = match chain {
-            // #115 panics for a named agent: only the extra-agent writer
-            // reads the chain's privileged set, for its allowance. The
-            // primary and removal writers never do (action-dispatch
-            // `prepare_agent` checks the chain only for an extra agent),
-            // so they also work on the local chain.
+            // `0x2c75c6c` reads the chain only for a named agent with a key,
+            // and `0x46f3fc0` panics if it is local. Without a name
+            // (`0x2c75b37`) or a key (`0x2c75c56`) no chain is read.
             ChainName::Local => None,
             ChainName::Sandbox => Some(ChainKind::Sandbox),
             ChainName::Testnet => Some(ChainKind::Testnet),
