@@ -28,7 +28,7 @@ def main(argv):
     doc = json.loads(json.dumps(O.census(b, names)))
     rec = json.loads((HERE / "objects.json").read_text())
     require(doc == rec, "objects.json differs from the binary")
-    w = {x["window"]: x for x in doc["windows"]}
+    w = {x["window"]: x for x in doc["crate_ranges"]}
     require(all(v == 16 for v in w["base"]["passes"].values()), "base: 16 passes at every penalty")
     for k in ("node-bin", "l1", "node"):
         require(all(16 <= v <= 20 for v in w[k]["passes"].values()), k + " passes")

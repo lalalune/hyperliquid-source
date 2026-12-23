@@ -171,7 +171,8 @@ def census(b, names):
     _, ta, to, _ = s[".text"]
     marks = [int(r["start"], 16) for r in csv.DictReader(
         open(HERE.parent / "RE-002-i11364-fde-object-boundaries/boundaries.tsv"), delimiter="\t")]
-    doc = {"target_sha256": C.SHA, "lams": list(LAMS), "windows": []}
+    # Not "windows": the dependency censuses read rows of that key in any packet as claimed comparison windows.
+    doc = {"target_sha256": C.SHA, "lams": list(LAMS), "crate_ranges": []}
     for name, lo, hi in WINDOWS:
         w = [(a, z) for a, z in fns if lo <= a < hi]
         assert w[0][0] == lo
@@ -192,7 +193,7 @@ def census(b, names):
                          "drop_glue": sum(cand[x] == ["_ZN4core3ptr"] for x in range(i, j)),
                          "first": ks[0][3:40] if ks else "", "last": ks[-1][3:40] if ks else ""})
         inside = [m for m in marks if lo <= m < hi]
-        doc["windows"].append({
+        doc["crate_ranges"].append({
             "window": name, "start": hex(lo), "end": hex(hi), "functions": len(w),
             "named": sum(1 for c in cand if c), "passes": {str(x): len(v[0]) for x, v in by_lam.items()},
             "misfits": {str(x): len(v[1]) for x, v in by_lam.items()},
@@ -212,7 +213,7 @@ def main(argv):
     doc = census(b, {int(a, 16): raw["keys"][i] for a, i in raw["functions"].items()})
     if "--write" in argv:
         (HERE / "objects.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
-    for w in doc["windows"]:
+    for w in doc["crate_ranges"]:
         print(f"{w['window']:9s} {w['start']}..{w['end']} functions {w['functions']} named {w['named']} passes {w['passes']} "
               f"misfits@16 {w['misfits']['16']}; object ends near a start {w['padding']['near']} of "
               f"{len(w['padding']['object_ends'])} (chance {w['padding']['chance']})")
