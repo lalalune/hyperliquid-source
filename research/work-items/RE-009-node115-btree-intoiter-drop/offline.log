@@ -1,0 +1,94 @@
+== rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+
+== bash research/work-items/RE-009-node115-btree-intoiter-drop/build.sh $OUT_ROOT/bto
+16 | pub struct Sd<const P: usize, const Q: usize, const R: usize> { v: At<0, PV, R>, o: Hd<P, Q> }
+19 | pub struct Row(A, [u64; 7]);
+$OUT_ROOT/bto
+
+== python3 research/work-items/RE-009-node115-btree-intoiter-drop/match.py --generate $OUT_ROOT/bto
+btree IntoIter<u64, Vec<Row>> Drop::drop 0x24842d0..0x248444b: 379 B (target 379), raw equal 365, masked 12, equal outside relocations False, relocations bound 3/3
+  differs +0xe4: target 7e rebuilt 74
+  differs +0x121: target 8e rebuilt 84
+target sha256 ok: True
+match.json reproduces: True
+bytes differing outside relocations: 2
+
+== python3 research/work-items/RE-009-node115-btree-intoiter-drop/match.py --object $OUT_ROOT/bto
+object: 379 B, equals rebuilt.bin and named relocations: True
+btree IntoIter<u64, Vec<Row>> Drop::drop 0x24842d0..0x248444b: 379 B (target 379), raw equal 365, masked 12, equal outside relocations False, relocations bound 3/3
+  differs +0xe4: target 7e rebuilt 74
+  differs +0x121: target 8e rebuilt 84
+target sha256 ok: True
+match.json reproduces: True
+bytes differing outside relocations: 2
+
+== python3 research/work-items/RE-009-node115-btree-intoiter-drop/match.py --verify
+btree IntoIter<u64, Vec<Row>> Drop::drop 0x24842d0..0x248444b: 379 B (target 379), raw equal 365, masked 12, equal outside relocations False, relocations bound 3/3
+  differs +0xe4: target 7e rebuilt 74
+  differs +0x121: target 8e rebuilt 84
+target sha256 ok: True
+match.json reproduces: True
+bytes differing outside relocations: 2
+
+== variant v5: nm -S defined IntoIter Drop::drop size (hex)
+000000000000019b
+
+== variant v16: nm -S defined IntoIter Drop::drop size (hex)
+000000000000017b
+
+== variant v23: nm -S defined IntoIter Drop::drop size (hex)
+000000000000018b
+
+== objdump -d node 115 0x24843a9..0x2484400 (differences at +0xe4 = 0x24843b4 and +0x121 = 0x24843f1)
+ 24843a9:	1c 48                	sbb    $0x48,%al
+ 24843ab:	8b b3 78 fe ff ff    	mov    -0x188(%rbx),%esi
+ 24843b1:	48 85 f6             	test   %rsi,%rsi
+ 24843b4:	7e 10                	jle    24843c6 
+ 24843b6:	48 8b bb 80 fe ff ff 	mov    -0x180(%rbx),%rdi
+ 24843bd:	48 c1 e6 05          	shl    $0x5,%rsi
+ 24843c1:	31 d2                	xor    %edx,%edx
+ 24843c3:	41 ff d4             	call   *%r12
+ 24843c6:	48 8b 73 f8          	mov    -0x8(%rbx),%rsi
+ 24843ca:	4c 39 fe             	cmp    %r15,%rsi
+ 24843cd:	74 11                	je     24843e0 
+ 24843cf:	48 85 f6             	test   %rsi,%rsi
+ 24843d2:	74 0c                	je     24843e0 
+ 24843d4:	48 8b 3b             	mov    (%rbx),%rdi
+ 24843d7:	48 c1 e6 05          	shl    $0x5,%rsi
+ 24843db:	31 d2                	xor    %edx,%edx
+ 24843dd:	41 ff d4             	call   *%r12
+ 24843e0:	83 bb 70 ff ff ff 02 	cmpl   $0x2,-0x90(%rbx)
+ 24843e7:	74 87                	je     2484370 
+ 24843e9:	48 8b 73 98          	mov    -0x68(%rbx),%rsi
+ 24843ed:	48 85 f6             	test   %rsi,%rsi
+ 24843f0:	0f 8e 7a ff ff ff    	jle    2484370 
+ 24843f6:	48 8b 7b a0          	mov    -0x60(%rbx),%rdi
+ 24843fa:	48 c1 e6 05          	shl    $0x5,%rsi
+ 24843fe:	31 d2                	xor    %edx,%edx
+== objdump -d rebuilt object, same range (+0xd9..+0x130)
+  d9:	1c 48                	sbb    $0x48,%al
+  db:	8b b3 78 fe ff ff    	mov    -0x188(%rbx),%esi
+  e1:	48 85 f6             	test   %rsi,%rsi
+  e4:	74 10                	je     f6 
+  e6:	48 8b bb 80 fe ff ff 	mov    -0x180(%rbx),%rdi
+  ed:	48 c1 e6 05          	shl    $0x5,%rsi
+  f1:	31 d2                	xor    %edx,%edx
+  f3:	41 ff d4             	call   *%r12
+  f6:	48 8b 73 f8          	mov    -0x8(%rbx),%rsi
+  fa:	4c 39 fe             	cmp    %r15,%rsi
+  fd:	74 11                	je     110 
+  ff:	48 85 f6             	test   %rsi,%rsi
+ 102:	74 0c                	je     110 
+ 104:	48 8b 3b             	mov    (%rbx),%rdi
+ 107:	48 c1 e6 05          	shl    $0x5,%rsi
+ 10b:	31 d2                	xor    %edx,%edx
+ 10d:	41 ff d4             	call   *%r12
+ 110:	83 bb 70 ff ff ff 02 	cmpl   $0x2,-0x90(%rbx)
+ 117:	74 87                	je     a0 
+ 119:	48 8b 73 98          	mov    -0x68(%rbx),%rsi
+ 11d:	48 85 f6             	test   %rsi,%rsi
+ 120:	0f 84 7a ff ff ff    	je     a0 
+ 126:	48 8b 7b a0          	mov    -0x60(%rbx),%rdi
+ 12a:	48 c1 e6 05          	shl    $0x5,%rsi
+ 12e:	31 d2                	xor    %edx,%edx
