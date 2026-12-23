@@ -131,6 +131,28 @@ class TestLookup(unittest.TestCase):
         self.assertIsNot(rec, entry.record)
         self.assertEqual(rec, entry.record)
 
+    def test_null_manager_match_steps_to_next_library(self):
+        # 0x5ff9db3..0x5ff9dba: a null manager skips the clone, so
+        # 0x5ff9de1 sees an empty record and 0x5ff9def moves to the
+        # next library; later candidates of this one are not tried.
+        for null in (None, 0, 1 << 64):
+            library = ObjectLibrary("empty")
+            library.entries[TYPE_BLOCK_CIPHER] = [
+                FactoryEntry("ROT13", [], 0x1111, null),
+                FactoryEntry("ROT13", [], 0x2222, 0x5FEFAB0),
+            ]
+            reg = ObjectRegistry()
+            reg.add_library(library)
+            self.assertIsNone(lookup(reg, "ROT13"))
+            status, _ = dispatch(reg, "ROT13", SharedSlot(), {})
+            self.assertEqual(status.code, K_NOT_SUPPORTED)
+            child = ObjectRegistry(parent=registry_with_encryption())
+            child.add_library(library)
+            self.assertEqual(lookup(child, "ROT13").invoker, 0x5FF7120)
+            reg = registry_with_encryption()
+            reg.add_library(library)  # walked before "encryption"
+            self.assertEqual(lookup(reg, "ROT13").invoker, 0x5FF7120)
+
     def test_first_match_wins_in_registration_order(self):
         # "CTR://test" matches the CTR entry first; the 1://test entry
         # is only reached for its exact name.
