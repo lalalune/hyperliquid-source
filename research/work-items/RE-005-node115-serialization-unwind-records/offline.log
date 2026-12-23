@@ -323,3 +323,26 @@ keep unwind fields that differ: cfa
 keep program: last-FDE build 16 B, followed build 12 B, difference 4 B, trimmed equal: True
 last-FDE program tail: 00000000
 control: the four extra DW_CFA_nop bytes follow from being last in the object
+
+$ python3 -B collect.py OUTDIR (the 16 harness lines of the padding rows; objects not committed)
+RE-005-node115-bincode-fork-vec-encode-reloc-placements rc=1 81s objects=29
+RE-005-node115-serialization-block-record-writers rc=0 7s objects=24
+RE-005-node115-serialization-client-owners rc=0 1s objects=11
+RE-005-node115-serialization-client-specialization rc=0 1s objects=12
+RE-005-node115-serialization-codec-wave4 rc=0 13s objects=39
+RE-005-node115-serialization-codec-wave5 rc=0 11s objects=53
+RE-005-node115-serialization-evmkvs-decode-from-slice rc=0 36s objects=37
+RE-005-node115-serialization-greeting-hash rc=0 1s objects=24
+RE-005-node115-serialization-header-inline-address@replay.py rc=0 17s objects=68
+RE-005-node115-serialization-proof-block rc=0 1s objects=5
+RE-005-node115-serialization-qc-inline-votes rc=0 1s objects=16
+RE-005-node115-serialization-shared-blob rc=0 1s objects=3
+RE-005-node115-serialization-signed-bundle rc=0 1s objects=16
+RE-005-node115-serialization-u8x2048-inline-usize-pair-decode rc=0 38s objects=37
+RE-005-node115-serialization-vec-u8-decode-232bd60 rc=0 34s objects=41
+RE-005-node115-serialization-vec-writer-twins rc=0 20s objects=40
+$ python3 -B position.py --write OUTDIR/*
+padding rows: 22; compiled FDE last in its object: 22; objects with exactly one padded FDE: 22; distinct objects: 17
+$ python3 -B position.py --check
+padding rows: 22; compiled FDE last in its object: 22; objects with exactly one padded FDE: 22; distinct objects: 17
+positions.tsv against results.tsv: agrees
