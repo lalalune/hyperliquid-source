@@ -963,3 +963,47 @@ fn inline_delayed_actions_reject_unknown_tags_and_missing_text() {
         );
     }
 }
+const DELAYED_SIXTEEN: &str =
+    include_str!("../../../research/work-items/RE-009-node115-delayed-sixteen-arms/oracle.json");
+
+#[test]
+fn delayed_sparse_records_keep_each_payload_column_and_order() {
+    assert_eq!(compare_action(DELAYED_SIXTEEN, false), 83);
+}
+
+#[test]
+fn delayed_sparse_records_require_valid_tags_and_complete_allocations() {
+    let doc: Value = serde_json::from_str(DELAYED_SIXTEEN).unwrap();
+    let mut count = 0;
+    for sample in doc["samples"].as_array().unwrap() {
+        for i in 0..sample[1].as_array().unwrap().len() {
+            let mut short = sample.clone();
+            let data = short[1][i][1].as_str().unwrap();
+            short[1][i][1] = Value::String(data[..data.len() - 2].to_owned());
+            assert!(
+                action_report(&[short])
+                    .slots()
+                    .nth(41)
+                    .unwrap()
+                    .capture
+                    .is_none()
+            );
+            count += 1;
+        }
+    }
+    assert_eq!(count, 49);
+    for tag in [(1u64 << 63) + 8, (1u64 << 63) + 16, u64::MAX] {
+        let mut changed = doc["samples"][32].clone();
+        let mut data = changed[0].as_str().unwrap().to_owned();
+        data.replace_range(16..32, &format!("{:016x}", tag.swap_bytes()));
+        changed[0] = Value::String(data);
+        assert!(
+            action_report(&[changed])
+                .slots()
+                .nth(41)
+                .unwrap()
+                .capture
+                .is_none()
+        );
+    }
+}
