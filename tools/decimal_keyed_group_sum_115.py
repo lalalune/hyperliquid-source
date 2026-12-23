@@ -29,6 +29,24 @@ U64_MAX = (1 << 64) - 1
 # (2**64 - 1) // 10, the overflow threshold the parser compares against.
 OVERFLOW_THRESHOLD = 0x1999999999999999
 
+def _pinned(name, expected):
+    # U64_MAX is the 64-bit wrap mask for the keyed
+    # +0x10 sum 0x5eee310 accumulates, and
+    # OVERFLOW_THRESHOLD the (2**64-1)//10 parser
+    # threshold 0x61d0df0 compares the decimal key
+    # against: rebound, an overflowing key parsed
+    # as a byte-matching key, or the sum wrapped
+    # at another width than the qword total.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('U64_MAX', (1 << 64) - 1)
+    _pinned('OVERFLOW_THRESHOLD', 0x1999999999999999)
+
+
+
 
 def _exact_int(value, name):
     # Stored fields are exact integers: bool is an int subclass, so
@@ -62,6 +80,7 @@ def parse_decimal_u64(text):
     - Leading zeros are accepted; no sign, whitespace, or other prefix
       is accepted.
     """
+    _pinned_constants()
     # The binary parses a byte view (ptr, len): read any exact
     # bytes-like input at byte width (a memoryview over wider
     # elements spells its bytes, not its element values), and
@@ -110,6 +129,7 @@ def keyed_group_sum(key_text, count, groups):
     Raises ValueError when ``count`` names more groups than the
     model supplies, instead of silently summing only the prefix.
     """
+    _pinned_constants()
     ok, key, rest = parse_decimal_u64(key_text)
     if not ok or rest:
         # Parse failure returns False before the binary reads the
@@ -163,6 +183,7 @@ def format_result(key_text, count, groups):
     formatter plus 0x5eebb20 assign would leave it in the output
     string.
     """
+    _pinned_constants()
     ok, total = keyed_group_sum(key_text, count, groups)
     if not ok:
         return None
