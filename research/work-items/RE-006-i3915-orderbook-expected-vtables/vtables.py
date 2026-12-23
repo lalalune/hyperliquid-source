@@ -109,6 +109,19 @@ def ref_texts(body, va, read, relative, lengths):
     return out
 
 
+def str_refs(body, va, read, relative):
+    """Texts of the &str objects (a RELATIVE word to the text, then a length below 64) that rip-relative leas address."""
+    out = []
+    for i in CS.disasm(body, va):
+        if i.mnemonic == 'lea' and i.disp_offset and 'rip' in i.op_str:
+            t = i.address + i.size + i.disp
+            text = relative(t)
+            n = struct.unpack('<Q', read(t + 8, 8))[0] if text is not None else 0
+            if text is not None and 0 < n < 64:
+                out.append(read(text, n))
+    return out
+
+
 def ours():
     """Every single-method vtable of ours.elf whose slot is an Expected::fmt or Debug::fmt of the crate."""
     data = (HERE / 'ours.elf').read_bytes()
@@ -149,7 +162,8 @@ def ours():
                 crate = slot and slot[0] == R_RELATIVE and slot[1] in funcs and '19ob_expected_vtables' in funcs[slot[1]].name
                 lengths.append(funcs[slot[1]]['st_size'] if crate else None)  # only slots that are crate functions
         refs = ref_texts(body, fn, read, lambda p: dyn[p][1] if p in dyn and dyn[p][0] == R_RELATIVE else None, lengths)
-        out.append(dict(vtable=read(va, 32), vtable_va=va, ref_lengths=lengths, refs=refs, fmt=name, trait=trait[1], body=body, mask=mask, texts=texts,
+        strs = str_refs(body, fn, read, lambda p: dyn[p][1] if p in dyn and dyn[p][0] == R_RELATIVE else None)
+        out.append(dict(vtable=read(va, 32), vtable_va=va, strs=strs, ref_lengths=lengths, refs=refs, fmt=name, trait=trait[1], body=body, mask=mask, texts=texts,
                         callees=callees, callee_names=[funcs[c].name for c in calls], callee_texts=callee_texts,
                         drop=drop_body, drop_name=funcs[drop_fn].name if drop else None,
                         drop_mask=masked(drop_body, drop_fn)[0] if drop else None))
@@ -183,6 +197,10 @@ def type_name(sym):
     """The crate type a Debug::fmt symbol implements, with & for the core impl of &T."""
     m = re.search(r'19ob_expected_vtables(?:NtB[0-9a-zA-Z]*_)?(\d+)', sym)
     name = sym[m.end():m.end() + int(m[1])]
+    if name == 'mkt':  # mkt::Px<M> / mkt::Sz<M>: the type, then its market argument
+        rest = sym[m.end() + 3:]
+        n = re.match(r'(?:INtB[0-9a-zA-Z]*_)?(\d+)', rest)
+        name = '%s<%s>' % (rest[n.end():n.end() + int(n[1])], re.search(r'Perp|Spot', rest[n.end():])[0])
     head = sym[:m.start()]
     for marker, generic in (('8VecDeque', 'VecDeque'), ('3Vec', 'Vec'), ('6option6Option', 'Option'), ('6Option', 'Option')):
         if marker in head:
@@ -255,6 +273,13 @@ def build():
             hits = [h for h in hits if refs_equal[h]]
         if not hits:
             continue
+        strs_equal = None
+        if len({mine[h]['fmt'] for h in hits}) > 1:  # market types (Px<Perp>/Px<Spot>): equal code, the &str they load decides
+            node_strs = str_refs(r['read'](r['fn'], len(mine[hits[0]]['body'])), r['fn'], r['read'], img.relative.get)
+            hits = [h for h in hits if mine[h]['strs'] == node_strs]
+            strs_equal = [t.decode() for t in node_strs]
+        if not hits:
+            continue
         if len({mine[h]['fmt'] for h in hits}) > 1:
             raise ValueError('%#x pairs with more than one rebuilt type' % r['va'])
         k = hits[0]  # the same type rebuilt in two codegen units gives identical vtables: take the first
@@ -271,7 +296,7 @@ def build():
                          drop_masked_offsets=sorted(o['drop_mask']), drop_equal_outside_relocation=True,
                          drop_window=dslot[0] if dslot else None, drop_window_component=dslot[1] if dslot else None)
         rows.append(dict(
-            address=hex(r['va']), trait=o['trait'], type=name, texts=[t.decode() for t in o['texts']],
+            address=hex(r['va']), trait=o['trait'], type=name, texts=[t.decode(errors='backslashreplace') for t in o['texts']],
             slot_target=hex(r['fn']), ours_fmt=o['fmt'], ours_vtable=hex(o['vtable_va']),
             node_words=list(struct.unpack('<4Q', node)), ours_words=list(struct.unpack('<4Q', o['vtable'])),
             node_dynamic_relocations={str(k): hex(v) for k, v in dyn.items()},
@@ -279,6 +304,7 @@ def build():
             fmt_equal_outside_relocation=True, fmt_callees=callees, source_offset=32 * k,
             slot_window=slot[0] if slot else None, component=slot[1] if slot else None,
             referenced_vtables_texts_equal=refs_equal[k], relocations=relocs,
+            **({'referenced_str_texts_equal': strs_equal} if strs_equal is not None else {}),
             **({'slot_dependency': slot[2]} if slot and slot[2] else {}), **extra))
     return rows, blob, [o['fmt'] for o in mine]
 
