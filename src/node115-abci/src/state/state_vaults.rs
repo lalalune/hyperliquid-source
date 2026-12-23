@@ -1,6 +1,9 @@
 //! Native MessagePack fields of a #115 Vault. See
 //! RE-010-node115-vault-withdrawal/lockup-wire for the paired read/write probes.
 
+mod write;
+pub use write::{VaultWriteError, encode_vault};
+
 use super::state_guards::{GuardError, read_duration};
 use super::state_scalars::{Cursor, ScalarError, Token, Unexpected, refuse};
 
