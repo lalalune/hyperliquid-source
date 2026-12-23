@@ -124,19 +124,53 @@ check("extra pattern", extra.matches("Two"), True)
 check("extra own name", extra.matches("One"), True)
 check("extra neither", extra.matches("Three"), False)
 
-# submatch unit cases.
-check("submatch literal ok", submatch(2, "Bar", "FooBar", 3), 6)
+# Multi-segment patterns (0x61f8430): sub_patterns[0]'s separator is
+# matched literally (0x61f84d6: mov $2,%edx), then each subsequent
+# entry's separator is matched with the previous entry's mode
+# (0x61f84f6: mov 0x20(%r12),%edx), and the last entry's mode validates
+# the trailing suffix query[pos:] (0x61f8598..0x61f866e).
+p_multi = PatternEntry("Foo", flag=0, offset=0,
+                       sub_patterns=[(3, ":"), (2, ".txt")])
+check("multi int+suffix match", p_multi.matches("Foo:42.txt"), True)
+check("multi int+suffix neg", p_multi.matches("Foo:-7.txt"), True)
+check("multi int+suffix non-digit", p_multi.matches("Foo:4x.txt"), False)
+check("multi int+suffix empty token", p_multi.matches("Foo:.txt"), False)
+check("multi int+suffix wrong tail", p_multi.matches("Foo:42.bin"), False)
+check("multi int+suffix extra tail", p_multi.matches("Foo:42.txt!"), False)
+p_float_sep = PatternEntry("P", flag=0, offset=0,
+                           sub_patterns=[(4, "="), (3, ":")])
+check("multi float+int match", p_float_sep.matches("P=1.5:99"), True)
+check("multi float+int bad float", p_float_sep.matches("P=1.2.3:99"), False)
+check("multi float+int bad int", p_float_sep.matches("P=1.5:9x"), False)
+p_str_tail = PatternEntry("S", flag=0, offset=0,
+                          sub_patterns=[(1, ":"), (1, "/")])
+check("multi wildcard match", p_str_tail.matches("S:abc/def"), True)
+check("multi wildcard empty first", p_str_tail.matches("S:/def"), False)
+check("multi wildcard empty tail", p_str_tail.matches("S:abc/"), False)
+p_opt_tail = PatternEntry("O", flag=0, offset=0, sub_patterns=[(0, ":")])
+check("optional tail empty ok", p_opt_tail.matches("O:"), True)
+check("optional tail non-empty ok", p_opt_tail.matches("O:anything"), True)
+
+# submatch unit cases (0x61f8280).
+check("submatch literal eof ok", submatch(2, "Bar", "FooBar", 3), 6)
+check("submatch literal non-eof ok", submatch(2, ":", "Foo:42", 3), 4)
 check("submatch literal no", submatch(2, "Bar", "FooBaz", 3), -1)
-check("submatch int", submatch(3, "", "12x", 0), 2)
-check("submatch int neg", submatch(3, "", "-12", 0), 3)
-check("submatch int none", submatch(3, "", "x", 0), -1)
-check("submatch float", submatch(4, "", "1.5x", 0), 3)
-check("submatch float dot", submatch(4, "", ".5", 0), 2)
-check("submatch float none", submatch(4, "", ".", 0), -1)
-check("submatch other mode", submatch(9, "ab", "xxab12", 0), 6)
+check("submatch int before sep", submatch(3, ".txt", "12.txt", 0), 6)
+check("submatch int neg before sep", submatch(3, ":", "-12:rest", 0), 4)
+check("submatch int rejects sep at pos", submatch(3, ":", ":rest", 0), -1)
+check("submatch int rejects junk before sep", submatch(3, ":", "12x:rest", 0), -1)
+check("submatch int none", submatch(3, ":", "x:", 0), -1)
+check("submatch float before sep", submatch(4, ":", "1.5:rest", 0), 4)
+check("submatch float dot before sep", submatch(4, ":", ".5:rest", 0), 3)
+check("submatch float double dot", submatch(4, ":", "1.2.3:rest", 0), -1)
+check("submatch float none", submatch(4, ":", ".:rest", 0), -1)
+check("submatch wildcard mode consumes sep", submatch(1, "ab", "xxab12", 0), 4)
+check("submatch wildcard rejects sep at pos", submatch(1, "ab", "ab12", 0), -1)
 # ASCII digits only: str.isdigit() also accepts non-ASCII digits.
-check("submatch int non-ascii", submatch(3, "", "\uff14\uff12", 0), -1)
-check("submatch float non-ascii", submatch(4, "", "\uff14\uff12.5", 0), -1)
+check("submatch int non-ascii", submatch(3, ":", "\uff14\uff12:", 0), -1)
+check("submatch float non-ascii", submatch(4, ":", "\uff14\uff12.5:", 0), -1)
+check("pattern int non-ascii", pint.matches("N\uff14\uff12"), False)
+check("pattern float non-ascii", pfloat.matches("F\uff14\uff12.5"), False)
 
 # --- Manager 0x606fa50 -----------------------------------------------
 dest = [None]
