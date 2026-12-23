@@ -2,6 +2,8 @@
 (tools/buffer_grow_963a10_115.py, routine 0x5963a10, RE-001)."""
 import unittest
 
+import tools.buffer_grow_963a10_115 as tool0145  # noqa: E402
+
 from tools.buffer_grow_963a10_115 import (
     AllocFailure,
     Buffer,
@@ -410,6 +412,27 @@ class TestSuccessNullDataPointer(unittest.TestCase):
             grow(Buffer(4, 0x1000, 4), 4, 1, 8, 1,
                  lambda *a: (1, 0, 0xBBBB))
 
+
+
+class PinnedConstants0145Tests(unittest.TestCase):
+    def test_pinned_constants_refused_0145(self):
+        # MASK64=255 refused length+additional=300 as a
+        # 64-bit overflow and wrapped doubled capacity
+        # 200 to 144 instead of 400.
+        saved = tool0145.MASK64
+        try:
+            tool0145.MASK64 = 255
+            for call in (lambda: new_capacity(0, 200, 100, 1),
+                         lambda: new_capacity(200, 0, 0, 1),
+                         lambda: min_capacity(1)):
+                with self.assertRaisesRegex(
+                        ValueError, 'not the pinned value'):
+                    call()
+        finally:
+            tool0145.MASK64 = saved
+        self.assertEqual(new_capacity(0, 200, 100, 1), 300)
+        self.assertEqual(new_capacity(200, 0, 0, 1), 400)
+        self.assertEqual(min_capacity(1), 8)
 
 if __name__ == "__main__":
     unittest.main()
