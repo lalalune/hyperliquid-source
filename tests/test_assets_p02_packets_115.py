@@ -14,6 +14,7 @@ PACKETS = {
     "RE-004-i3908-p02f-proposer-observer": (1, 111, 97),
     "RE-004-i3908-p02g-order-core-pretty": (65, 49395, 45484),
     "RE-004-i3908-p02i-perp-scale": (1, 854, 806),
+    "RE-004-i3908-p02k-balance-event": (1, 640, 608),
 }
 
 
@@ -57,7 +58,9 @@ class AssetsP02Packets(unittest.TestCase):
                 self.assertEqual(hashlib.sha256((packet_dir(packet) / name).read_bytes()).hexdigest(), digest, name)
 
     def test_registered_windows_are_the_packet_windows(self):
-        shard = json.loads((ROOT / "research/byte-windows/assets-p02.json").read_text())["windows"]
+        # prior_candidate is registry metadata (archived copies the compiled window replaced), not packet output.
+        shard = [{k: v for k, v in w.items() if k != "prior_candidate"}
+                 for w in json.loads((ROOT / "research/byte-windows/assets-p02.json").read_text())["windows"]]
         expected = [w for packet in PACKETS for w in json.loads((packet_dir(packet) / "windows.json").read_text())["windows"]]
         self.assertEqual(shard, sorted(expected, key=lambda w: w["start"]))
 
