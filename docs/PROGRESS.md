@@ -18,8 +18,8 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 4,329,629 | 4,503 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 674,416 | 674 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 1,414,355 | 1,004 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,687,117 | 1,429 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 545,409 | 863 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,688,246 | 1,436 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 545,259 | 857 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 859,945 | 900 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 390,446 | 402 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 306,536 | 214 |
@@ -51,11 +51,11 @@ These inventory counts describe available work, not completed components.
 | Target .text bytes compared | 71,365,075/83,719,936 | 85.24263% |
 | Target .text bytes raw-equal | 68,367,448/83,719,936 | 81.66209% |
 | Target .text bytes relocation-qualified | 71,289,071/83,719,936 | 85.15185% |
-| Non-.text file-backed bytes compared | 6,805,477/22,176,096 | 30.68835% |
-| Non-.text file-backed bytes raw-equal | 6,805,477/22,176,096 | 30.68835% |
-| Whole-ELF bytes compared | 78,170,552/105,896,032 | 73.81821% |
-| Whole-ELF bytes raw-equal | 75,172,925/105,896,032 | 70.98748% |
-| First-party .text bytes compared | 21,166,112/83,719,936 | 25.28205% |
+| Non-.text file-backed bytes compared | 6,805,573/22,176,096 | 30.68878% |
+| Non-.text file-backed bytes raw-equal | 6,805,573/22,176,096 | 30.68878% |
+| Whole-ELF bytes compared | 78,170,648/105,896,032 | 73.81830% |
+| Whole-ELF bytes raw-equal | 75,173,021/105,896,032 | 70.98757% |
+| First-party .text bytes compared | 21,167,091/83,719,936 | 25.28321% |
 | Indexed unwind starts with a comparison window at the same address | 129,793/135,313 | 95.92057% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 390/390 | 100.00% |
@@ -85,7 +85,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 7,302,435/7,520,033 (97.11%) | 9,965/20,483 (48.65%) | 20,479/20,483 (99.98%) |
 | node115 | rust-std | 503,068/523,040 (96.18%) | 567/1,247 (45.47%) | 1,245/1,247 (99.84%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 26,543,281/27,945,591 (94.98%) | 36,600/60,772 (60.23%) | 60,692/60,772 (99.87%) |
+| node115 | vendored-crates | 26,542,377/27,944,612 (94.98%) | 36,600/60,771 (60.23%) | 60,691/60,771 (99.87%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -156,7 +156,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 Compared .text: 71,365,075/83,719,936 bytes (85.24263%). Raw-equal positions: 68,367,448/83,719,936 (81.66209%). Whole ELF reproduced: no.
 
-Compared non-.text file-backed data: 6,805,477/22,176,096 bytes (30.68835%). Raw-equal positions: 6,805,477/22,176,096 (30.68835%).
+Compared non-.text file-backed data: 6,805,573/22,176,096 bytes (30.68878%). Raw-equal positions: 6,805,573/22,176,096 (30.68878%).
 
 Of 135,313 node #115 unwind-index entries, 129,793 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -118765,14 +118765,14 @@ Of 135,313 node #115 unwind-index entries, 129,793 start at the address of a com
 | [risk Visitor::expecting(struct BackstopLiquidatorTokenParams) (0x2c7ce70)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x2c7ce70..0x2c7ce89` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct BackstopLiquidator) (0x2c7d230)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x2c7d230..0x2c7d249` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(enum Hip3BackstopLiquidatorMode) (0x2c7d590)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x2c7d590..0x2c7d5a9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [risk Visitor::expecting(struct PerpData) (0x2d4a140)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x2d4a140..0x2d4a159` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [Visitor::expecting(struct PerpData) (0x2d4a140); owner orderbook: the open order tracker value types (OpenOrderTracker user_to_data), moved from risk](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x2d4a140..0x2d4a159` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(tuple struct MarginTableId) (0x2d4a200)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x2d4a200..0x2d4a219` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(tuple struct PxEmaTracker) (0x2d4a380)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x2d4a380..0x2d4a399` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct Position) (0x2d4a420)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x2d4a420..0x2d4a439` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct OraclePx) (0x2d4a530)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x2d4a530..0x2d4a549` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct MidToSpotOracleEmaTracker) (0x2d4a570)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x2d4a570..0x2d4a589` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct OracleSnapshot) (0x2d4a5b0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x2d4a5b0..0x2d4a5c9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [risk Visitor::expecting(struct UserData) (0x2d4a650)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x2d4a650..0x2d4a669` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [Visitor::expecting(struct UserData) (0x2d4a650); owner orderbook: the open order tracker value types (OpenOrderTracker user_to_data), moved from risk](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x2d4a650..0x2d4a669` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct CumFunding) (0x2d4a7f0)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x2d4a7f0..0x2d4a809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct Oracle) (0x2d4a850)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x2d4a850..0x2d4a869` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct ReferenceOracle) (0x36cceb0)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x36cceb0..0x36ccec9` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -118801,10 +118801,10 @@ Of 135,313 node #115 unwind-index entries, 129,793 start at the address of a com
 | [risk Visitor::expecting(struct ReferenceOracleConfig) (0x42294c0)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x42294c0..0x42294d9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [risk Visitor::expecting(enum ReferenceOracleScalar) (0x42298b0)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x42298b0..0x42298c9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk <&&Position as Debug>::fmt (0x44dbc30)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x44dbc30..0x44dbcef` | first-party clean-room rebuild | 144/191 (75.39%) |
-| [risk Visitor::expecting(struct PerpData) (0x44dc030)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x44dc030..0x44dc049` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [Visitor::expecting(struct PerpData) (0x44dc030); owner orderbook: the open order tracker value types (OpenOrderTracker user_to_data), moved from risk](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x44dc030..0x44dc049` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(enum Hip3CrossMarginTradingMode) (0x44dc1f0)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x44dc1f0..0x44dc209` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [dex-registry Visitor::expecting(tuple struct Clearinghouses) (0x44dc210)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x44dc210..0x44dc229` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [risk Visitor::expecting(struct UserData) (0x44dc490)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x44dc490..0x44dc4a9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [Visitor::expecting(struct UserData) (0x44dc490); owner orderbook: the open order tracker value types (OpenOrderTracker user_to_data), moved from risk](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x44dc490..0x44dc4a9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct FundingTracker) (0x44dc650)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x44dc650..0x44dc669` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct Position) (0x44dc730)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x44dc730..0x44dc749` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(enum Hip3BackstopLiquidatorMode) (0x44dc750)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x44dc750..0x44dc769` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -118835,9 +118835,9 @@ Of 135,313 node #115 unwind-index entries, 129,793 start at the address of a com
 | [action-wire Visitor::expecting(struct UpdateUserLeverageAction) (0x51ad510)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x51ad510..0x51ad529` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct OracleSnapshot) (0x51ad720)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x51ad720..0x51ad739` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct Oracle) (0x51ad7a0)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x51ad7a0..0x51ad7b9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [risk Visitor::expecting(struct UserData) (0x51ad7e0)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x51ad7e0..0x51ad7f9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [Visitor::expecting(struct UserData) (0x51ad7e0); owner orderbook: the open order tracker value types (OpenOrderTracker user_to_data), moved from risk](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x51ad7e0..0x51ad7f9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire Visitor::expecting(struct LiquidateAction) (0x51ad9e0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x51ad9e0..0x51ad9f9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [risk Visitor::expecting(struct PerpData) (0x51adb50)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x51adb50..0x51adb69` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [Visitor::expecting(struct PerpData) (0x51adb50); owner orderbook: the open order tracker value types (OpenOrderTracker user_to_data), moved from risk](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x51adb50..0x51adb69` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct OraclePx) (0x51adc10)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x51adc10..0x51adc29` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [risk Visitor::expecting(struct BackstopLiquidatorTokenParams) (0x53d5d90)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x53d5d90..0x53d5da9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire Visitor::expecting(struct ValidatorL1UpdateReferenceOracleAction) (0x53d6030)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x53d6030..0x53d6049` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -118991,7 +118991,7 @@ Of 135,313 node #115 unwind-index entries, 129,793 start at the address of a com
 | [rmp-serde Clearinghouse sequence reader, 304-byte enum layout (0x30413e0)](../research/work-items/RE-007-risk-clearinghouse-seq-read/records.json) | `0x30413e0..0x304147d` | rmp-serde 1.3.0 SeqAccess::next_element_seed layout probe | 149/157 (94.90%) |
 | [rmp-serde any_inner UsdcNtlScaleSerde (0x1932410)](../research/work-items/RE-007-risk-usdc-scale-decoder/records.json) | `0x1932410..0x1932d5a` | rmp-serde 1.3.0 any_inner tuple visitor | 2,220/2,378 (93.36%) |
 | [rmp-serde any_inner UsdcNtlScaleSerde (0x30546c0)](../research/work-items/RE-007-risk-usdc-scale-decoder/records.json) | `0x30546c0..0x305500a` | rmp-serde 1.3.0 any_inner tuple visitor | 2,215/2,378 (93.15%) |
-| [PerpData visit_seq on a byte slice (0x184f600)](../research/work-items/RE-007-risk-perp-data-byte-visitor/records.json) | `0x184f600..0x184f9d3` | serde 1.0.229 derived visit_seq with rmp-serde error | 904/979 (92.34%) |
+| [PerpData visit_seq on a byte slice (0x184f600); serde-derived visitor of the open order tracker PerpData, first-party orderbook like its parent 0x18e0910, moved from risk/vendored-crates](../research/work-items/RE-007-risk-perp-data-byte-visitor/records.json) | `0x184f600..0x184f9d3` | serde 1.0.229 derived visit_seq with rmp-serde error | 904/979 (92.34%) |
 | [core drop_in_place Result<MarginTableSerde, rmp_serde::decode::Error> (0x3008c40)](../research/work-items/RE-007-risk-margin-result-drop/records.json) | `0x3008c40..0x3008cbd` | Rust 1.95.0 core drop glue with risk MarginTableSerde and rmp-serde 1.3.0 | 106/125 (84.80%) |
 | [serde_json Clearinghouse field 14 reader (0x1d6e660)](../research/work-items/RE-007-risk-usdc-scale-json-field/records.json) | `0x1d6e660..0x1d6e6d4` | serde_json 1.0.154 with UsdcNtlScaleSerde projection probe | 111/116 (95.69%) |
 | [serde_json OracleSnapshot StrRead reader (0x1f41c00)](../research/work-items/RE-007-risk-oracle-snapshot-json/records.json) | `0x1f41c00..0x1f42351` | serde_json 1.0.154 with derived OracleSnapshot | 1,676/1,873 (89.48%) |
@@ -146396,6 +146396,7 @@ Of 135,313 node #115 unwind-index entries, 129,793 start at the address of a com
 | [<HalfVisitor as serde_core::de::Expected> vtable (0x6424690)](../research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json) | `.data.rel.ro` | `0x6424690..0x64246b0` | rustc 1.95.0 compiled vtable (crate in research/work-items/RE-006-i3915-orderbook-expected-vtables/crate) | 32/32 (100.00%) | 8 |
 | [<TriggerVisitor as serde_core::de::Expected> vtable (0x6424750)](../research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json) | `.data.rel.ro` | `0x6424750..0x6424770` | rustc 1.95.0 compiled vtable (crate in research/work-items/RE-006-i3915-orderbook-expected-vtables/crate) | 32/32 (100.00%) | 8 |
 | [<OrderBuilderInfoVisitor as serde_core::de::Expected> vtable (0x6424c90)](../research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json) | `.data.rel.ro` | `0x6424c90..0x6424cb0` | rustc 1.95.0 compiled vtable (crate in research/work-items/RE-006-i3915-orderbook-expected-vtables/crate) | 32/32 (100.00%) | 8 |
+| [<UserDataVisitor as serde_core::de::Expected> vtable (0x6424e50)](../research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json) | `.data.rel.ro` | `0x6424e50..0x6424e70` | rustc 1.95.0 compiled vtable (crate in research/work-items/RE-006-i3915-orderbook-expected-vtables/crate) | 32/32 (100.00%) | 8 |
 | [<TwapTriggerVisitor as serde_core::de::Expected> vtable (0x6424e70)](../research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json) | `.data.rel.ro` | `0x6424e70..0x6424e90` | rustc 1.95.0 compiled vtable (crate in research/work-items/RE-006-i3915-orderbook-expected-vtables/crate) | 32/32 (100.00%) | 8 |
 | [<TwapScheduleVisitor as serde_core::de::Expected> vtable (0x64253f0)](../research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json) | `.data.rel.ro` | `0x64253f0..0x6425410` | rustc 1.95.0 compiled vtable (crate in research/work-items/RE-006-i3915-orderbook-expected-vtables/crate) | 32/32 (100.00%) | 8 |
 | [<BookOrderVisitor as serde_core::de::Expected> vtable (0x6425470)](../research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json) | `.data.rel.ro` | `0x6425470..0x6425490` | rustc 1.95.0 compiled vtable (crate in research/work-items/RE-006-i3915-orderbook-expected-vtables/crate) | 32/32 (100.00%) | 8 |
@@ -146415,6 +146416,7 @@ Of 135,313 node #115 unwind-index entries, 129,793 start at the address of a com
 | [<TriggerOrderVisitor as serde_core::de::Expected> vtable (0x6426bf0)](../research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json) | `.data.rel.ro` | `0x6426bf0..0x6426c10` | rustc 1.95.0 compiled vtable (crate in research/work-items/RE-006-i3915-orderbook-expected-vtables/crate) | 32/32 (100.00%) | 8 |
 | [<TwapTrackerVisitor as serde_core::de::Expected> vtable (0x6426cf0)](../research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json) | `.data.rel.ro` | `0x6426cf0..0x6426d10` | rustc 1.95.0 compiled vtable (crate in research/work-items/RE-006-i3915-orderbook-expected-vtables/crate) | 32/32 (100.00%) | 8 |
 | [<BookOrderVisitor as serde_core::de::Expected> vtable (0x6426d90)](../research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json) | `.data.rel.ro` | `0x6426d90..0x6426db0` | rustc 1.95.0 compiled vtable (crate in research/work-items/RE-006-i3915-orderbook-expected-vtables/crate) | 32/32 (100.00%) | 8 |
+| [<PerpDataVisitor as serde_core::de::Expected> vtable (0x6426fb0)](../research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json) | `.data.rel.ro` | `0x6426fb0..0x6426fd0` | rustc 1.95.0 compiled vtable (crate in research/work-items/RE-006-i3915-orderbook-expected-vtables/crate) | 32/32 (100.00%) | 8 |
 | [<CancelVisitor as serde_core::de::Expected> vtable (0x64279e8)](../research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json) | `.data.rel.ro` | `0x64279e8..0x6427a08` | rustc 1.95.0 compiled vtable (crate in research/work-items/RE-006-i3915-orderbook-expected-vtables/crate) | 32/32 (100.00%) | 8 |
 | [<TwapWireSerdeVisitor as serde_core::de::Expected> vtable (0x6427e08)](../research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json) | `.data.rel.ro` | `0x6427e08..0x6427e28` | rustc 1.95.0 compiled vtable (crate in research/work-items/RE-006-i3915-orderbook-expected-vtables/crate) | 32/32 (100.00%) | 8 |
 | [<OrderWireSerdeVisitor as serde_core::de::Expected> vtable (0x64280c8)](../research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json) | `.data.rel.ro` | `0x64280c8..0x64280e8` | rustc 1.95.0 compiled vtable (crate in research/work-items/RE-006-i3915-orderbook-expected-vtables/crate) | 32/32 (100.00%) | 8 |
@@ -146485,6 +146487,7 @@ Of 135,313 node #115 unwind-index entries, 129,793 start at the address of a com
 | [<TriggerOrderVisitor as serde_core::de::Expected> vtable (0x6481a20)](../research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json) | `.data.rel.ro` | `0x6481a20..0x6481a40` | rustc 1.95.0 compiled vtable (crate in research/work-items/RE-006-i3915-orderbook-expected-vtables/crate) | 32/32 (100.00%) | 8 |
 | [<HalfVisitor as serde_core::de::Expected> vtable (0x6481ec0)](../research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json) | `.data.rel.ro` | `0x6481ec0..0x6481ee0` | rustc 1.95.0 compiled vtable (crate in research/work-items/RE-006-i3915-orderbook-expected-vtables/crate) | 32/32 (100.00%) | 8 |
 | [<OrderBuilderInfoVisitor as serde_core::de::Expected> vtable (0x6481f00)](../research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json) | `.data.rel.ro` | `0x6481f00..0x6481f20` | rustc 1.95.0 compiled vtable (crate in research/work-items/RE-006-i3915-orderbook-expected-vtables/crate) | 32/32 (100.00%) | 8 |
+| [<PerpDataVisitor as serde_core::de::Expected> vtable (0x6481fc0)](../research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json) | `.data.rel.ro` | `0x6481fc0..0x6481fe0` | rustc 1.95.0 compiled vtable (crate in research/work-items/RE-006-i3915-orderbook-expected-vtables/crate) | 32/32 (100.00%) | 8 |
 | [<CloidTrackerVisitor as serde_core::de::Expected> vtable (0x649ad38)](../research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json) | `.data.rel.ro` | `0x649ad38..0x649ad58` | rustc 1.95.0 compiled vtable (crate in research/work-items/RE-006-i3915-orderbook-expected-vtables/crate) | 32/32 (100.00%) | 8 |
 | [<&Oid as core::fmt::Debug> vtable (0x64a17b0)](../research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json) | `.data.rel.ro` | `0x64a17b0..0x64a17d0` | rustc 1.95.0 compiled vtable (crate in research/work-items/RE-006-i3915-orderbook-expected-vtables/crate) | 32/32 (100.00%) | 8 |
 | [<OrderCore as core::fmt::Debug> vtable (0x64a1bf8)](../research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json) | `.data.rel.ro` | `0x64a1bf8..0x64a1c18` | rustc 1.95.0 compiled vtable (crate in research/work-items/RE-006-i3915-orderbook-expected-vtables/crate) | 32/32 (100.00%) | 16 |
