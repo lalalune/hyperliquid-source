@@ -1,0 +1,20 @@
+Recorded on the rebased tree over origin/main f325643cd5, box Linux x86-64, rustc from src/hl-node toolchain, offline.
+$ python3 -B research/work-items/RE-012-i11361-refused-writer-replies/verify.py | diff -u research/work-items/RE-012-i11361-refused-writer-replies/observations.txt -
+no difference
+$ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --no-fail-fast 2>&1 | cat
+test a_custom_margin_table_is_not_reported_as_absent ... ok
+test every_writer_of_the_unserved_stores_is_refused ... ok
+test replies_match_the_node_115_records_of_untouched_state ... ok
+test perp_annotation_refuses_the_coins_that_node_115_refuses ... ok
+test unknown_dexs_and_absent_margin_tables_take_the_error_reply ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+test binaries ok: 102
+tests passed: 747
+test binaries failed: 0
+exit 0
+$ bash research/work-items/RE-012-i11361-refused-writer-replies/controls.sh   (before the rebase; same sources)
+control account class 1 instead of 0: rejected
+control userDexAbstraction false instead of null: rejected
+control DEX refusal inverted: rejected
+control unlisted coin accepted: rejected
+exit 0
