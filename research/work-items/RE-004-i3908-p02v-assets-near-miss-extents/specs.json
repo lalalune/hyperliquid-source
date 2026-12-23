@@ -49,6 +49,20 @@
    "build": "rareq",
    "component": "action-wire",
    "label": "unmatched extent-mismatch candidate: <RegisterAssetRequest2 as Serialize>::serialize::<serde ContentSerializer<rmp_serde::encode::Error>> (coin UnvalidatedString, szDecimals u8, oraclePx Unvalidated<DecimalString>, marginTableId via serialize_field 0x45a8050, marginMode unit variant; called from serialize_field::<RegisterAssetRequest2> 0x4678940 under Serialize for Hip3DeployAction) (0x46afc60) [owners.tsv: lead crate:serde by callers-dependency; serde-derive output for a first-party payload type, filed as action-wire like RE-010]"
+  },
+  {
+   "start": "0x54ef2c0",
+   "end": "0x54ef7ac",
+   "build": "close-a",
+   "component": "assets",
+   "label": "unmatched extent-mismatch candidate: spot balances close-out, removes the user's L1Map<token, amount> from the balances L1Map at state +0x5d0 (remove 0x4ddf7e0), forces the build_mode LazyLock 0x64f01c0, then for each (token, amount): token price 0x3bf61d0, ledger record 0x3bfa910 (kind 0, price pointer), token value (token 0: amount/100; else 0x434f790, capped at 1e16 unless token 1 or HYPE; spot_meta.rs:119:33, qtys/mod.rs:847:1), IndexMap entry or_default 0x582c250 row +0x10 += value/10000 (impl_ntl.rs:683:1 alert 0x4524e40); books state +0x3ad8, rows IndexMap state +0x968 (0x54ef2c0) [owners.tsv: lead component:assets]"
+  },
+  {
+   "start": "0x54ef7b0",
+   "end": "0x54efc9c",
+   "build": "close-b",
+   "component": "assets",
+   "label": "unmatched extent-mismatch candidate: spot balances close-out, removes the user's L1Map<token, amount> from the balances L1Map at state +0x5d0 (remove 0x4ddf7e0), forces the build_mode LazyLock 0x64f01c0, then for each (token, amount): token price 0x3bf61d0, ledger record 0x3bfa910 (kind 0, price pointer), token value (token 0: amount/100; else 0x434f790, capped at 1e16 unless token 1 or HYPE; spot_meta.rs:119:33, qtys/mod.rs:847:1), IndexMap entry or_default 0x582c250 row +0x10 += value/10000 (impl_ntl.rs:683:1 alert 0x4524e40); books state +0x4648, rows IndexMap state +0x14d8 (0x54ef7b0) [owners.tsv: lead component:assets]"
   }
  ]
 }
