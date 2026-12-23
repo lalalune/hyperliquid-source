@@ -178,7 +178,7 @@ class OptionsVector:
         # raw on len(name), and a list/bytes name cannot alias a
         # heap string record.
         if type(name) is not str:
-            raise ValueError("record name must be an exact str: %r" % (name,))
+            raise ValueError("record name must be an exact str")
         if len(self.records) == self.capacity:
             self.grow()
         heap = len(name) > self.SSO_LIMIT
@@ -377,7 +377,7 @@ def manager_dispatch(thunk, dest, src, op):
     # clones) and an out-of-range op fell through to the destroy
     # arm's return 0, aliasing an honest op. Refuse both.
     if type(op) is not int or op not in (0, 1, 2, 3):
-        raise ValueError("manager op must be an exact int in 0..3: %r" % (op,))
+        raise ValueError("manager op must be an exact int in 0..3")
     if op == 0:
         dest.storage = src  # install the vtable at (%rdi)
         return 0
@@ -448,7 +448,7 @@ class Registry:
         # leave the registry locked forever, and a bool/int/float
         # name cannot alias a distinct string entry.
         if type(name) is not str:
-            raise ValueError("registry name must be an exact str: %r" % (name,))
+            raise ValueError("registry name must be an exact str")
         cloned = function.clone()
         entry = RegistryEntry(name, cloned)
         node = RegistryNode(entry, cloned)
