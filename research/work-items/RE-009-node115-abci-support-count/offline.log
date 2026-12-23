@@ -1,0 +1,23 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7
+
+running 3 tests
+test tests::multilevel_trees ... ok
+test tests::signed_zero_and_unordered ... ok
+test tests::strict_threshold_and_final_byte ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+bodies.bin db13d2cea19b330a2c48ef421a51298085dd24a6a18cf60c3c31e4f638c19041
+iterator.json d3a4d815848cc1ed3391c7af109f1a29ee73def7c3ea8f42f0e21e8833fa7a46
+census.json 12146aa411b96bfd70e2df36e140088798d72aaf3d81a4673ba78b95ce441ab3
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 same-length FDEs 56
+0x2738c80 raw 487 fixed 487/487, six fields, unwind equal, iterator 502 vs 534
+joined 0x2738c80 unchanged, 0x2387b20 raw 518 fixed 518/518, four fields, two LSDA sites, four redirects rejected
+PASS two builds, each 487 fixed mutations, six redirects and two size controls
