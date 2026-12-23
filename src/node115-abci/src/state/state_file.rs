@@ -335,8 +335,9 @@ impl<'a> StateFile<'a> {
             return None;
         }
         // #115 Context reader 0x30d1c60, dispatch table 0x68ac4c.
-        // Restrict this projection to complete writer records (map or sequence).
-        // Missing-field defaults for older Context layouts are out of scope.
+        // Map completion guards at 0x30d2f54..0x30d317d require fields
+        // 0, 2, 5, 6, 7 and 8. A sequence may end after next_lid, since
+        // the four remaining slots have exhaustion defaults (0x30d3992..0x30d3c68).
         let mut reader = Reader::new(self.locus.fields[0]?);
         let ctx = reader
             .record(
@@ -360,7 +361,7 @@ impl<'a> StateFile<'a> {
                     "use_system_nonce",
                     "mac",
                 ],
-                &[R; 13],
+                &[R, D, R, D, D, R, R, R, R, D, D, D, D],
                 &[("initial_height", 0), ("consensus_round", 4)],
                 |reader, _| reader.value(),
             )

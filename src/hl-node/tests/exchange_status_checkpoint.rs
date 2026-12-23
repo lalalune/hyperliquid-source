@@ -23,10 +23,14 @@ fn text(value: &str) -> Vec<u8> {
 }
 
 fn context(sequence: bool, now: &[u8]) -> Vec<u8> {
+    context_fields(sequence, now, (1 << 13) - 1)
+}
+
+fn context_fields(sequence: bool, now: &[u8], present: u16) -> Vec<u8> {
     let mut height = vec![0xcf];
     height.extend_from_slice(&HEIGHT.to_be_bytes());
-    let mut ctx = vec![if sequence { 0x9d } else { 0x8d }];
-    for (key, value) in [
+    let mut ctx = vec![if sequence { 0x90 } else { 0x80 }];
+    for (index, (key, value)) in [
         ("hardfork_height", vec![1]),
         ("hardfork", vec![0x92, 1, 2]),
         ("height", height),
@@ -40,7 +44,14 @@ fn context(sequence: bool, now: &[u8]) -> Vec<u8> {
         ("system_nonce", vec![5]),
         ("use_system_nonce", vec![0xc2]),
         ("mac", vec![6]),
-    ] {
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        if present & (1 << index) == 0 {
+            continue;
+        }
+        ctx[0] += 1;
         if !sequence {
             ctx.extend(text(key));
         }
@@ -151,5 +162,46 @@ fn missing_duplicate_and_negative_context_inputs_are_rejected() {
         let bytes = checkpoint(&bad, &text(UNTIL));
         assert!(read_state_file(&bytes).is_ok());
         assert!(apply_exchange_status(&bytes, &mut state).is_none());
+    }
+}
+
+// The six missing-field exits of #115 Context reader 0x30d1c60.
+// Check all subsets, including cases with the two status clocks but a
+// missing mandatory Context field such as prev_time or next_lid.
+#[test]
+fn map_omissions_follow_the_context_completion_guards() {
+    let required = [0, 2, 5, 6, 7, 8];
+    let mut accepted = 0;
+    for present in 0u16..(1 << 13) {
+        let mut state = InfoStateSnapshot::new(ChainName::Mainnet, HEIGHT, 55);
+        let ctx = context_fields(false, &text(NOW), present);
+        let bytes = checkpoint(&ctx, &text(UNTIL));
+        let expected = required.iter().all(|i| present & (1 << i) != 0);
+        let applied = apply_exchange_status(&bytes, &mut state).is_some();
+        assert_eq!(applied, expected, "Context map {present:#x}");
+        if applied {
+            accepted += 1;
+            assert_eq!(reply(&state), ACTIVE);
+        }
+    }
+    assert_eq!(accepted, 128);
+}
+
+#[test]
+fn sequence_may_end_after_next_lid_without_losing_the_deadline() {
+    for count in 0..=13 {
+        let ctx = context_fields(true, &text(NOW), (1 << count) - 1);
+        let mut state = InfoStateSnapshot::new(ChainName::Mainnet, HEIGHT, 55);
+        let before = reply(&state);
+        let bytes = checkpoint(&ctx, &text(UNTIL));
+        let applied = apply_exchange_status(&bytes, &mut state).is_some();
+        assert_eq!(applied, count >= 9, "Context array length {count}");
+        if applied {
+            assert_eq!(reply(&state), ACTIVE);
+            apply_exchange_status(&checkpoint(&ctx, &text(NOW)), &mut state).unwrap();
+            assert_eq!(reply(&state), CLEAR);
+        } else {
+            assert_eq!(reply(&state), before);
+        }
     }
 }
