@@ -28,7 +28,7 @@ record (FDE, CIE, personality) and exception table equal to a compiled function,
    a window when its code equals the node outside its relocation fields over one complete FDE; records are
    compared by tools/unwind_compare_115.py (pointers resolved by what they name).
    RE-002-i3929-p12-trading-state-rematch has its harness in RE-002-node115-trading-state-encoders; that crate
-   is built instead.
+   is built instead, also at codegen units 4, 12 and 32 (capture/builds.json), the layouts that packet names.
 3. The packets whose code comes from multi-file builds (build.sh, census.py, verify.py --rebuild with their
    own rustc flags: thin LTO, other codegen-unit counts, cdylib, --extern crates) are built by their own
    commands, listed in capture/builds.json. capture/capture.py runs them at the root of a scratch git worktree
@@ -49,32 +49,31 @@ record (FDE, CIE, personality) and exception table equal to a compiled function,
 | bulk ledger | equal | 454 |
 | bulk ledger | padding (end-of-object DW_CFA_nop only) | 4 |
 | build-variants supplement | equal | 31 |
-| **this packet (new)** | **equal** | **191** |
+| **this packet (new)** | **equal** | **195** |
 | this packet (new) | padding | 16 |
-| bulk open.tsv, no new binding | not-built | 42 |
-| no compiled binding | - | 7 |
+| bulk open.tsv, no new binding | not-built | 40 |
+| no compiled binding | - | 5 |
 | not a compared window over one complete FDE | - | 22 |
 
-676 of 767 rows (908,057 of 1,116,963 code bytes) have an equal unwind record; 20 more differ only by
-end-of-object padding; no row differs otherwise. New in this packet: 191 equal and 16 padding. One row needed a build variant: 0x3c35fe0 (expire,
+680 of 767 rows (911,079 of 1,116,963 code bytes) have an equal unwind record; 20 more differ only by
+end-of-object padding; no row differs otherwise. New in this packet: 195 equal and 16 padding. One row needed a build variant: 0x3c35fe0 (expire,
 RE-008-node115-staking-identity-batch-21) has equal code but its first call-site range starts at +434 in #115
 and at +466 in the probe build, because the probe stub for its callee 0x3689390 (Tracker::take, called at +453)
 only calls black_box and LLVM marks it nounwind. capture/variant_b21.py gives the stub a panic path that never
 runs; the code still compares 2893/2893 and the record is then equal (inference: 0x3689390 may unwind in #115). 115 of the new equal rows come from crate and probe builds (largest:
 RE-008-i3928-stake-writers-115 36, RE-002-node115-trading-state-encoders harness 33,
-RE-008-node115-staking-record-writers harness 20) and 76 from the captured packet builds. Each new equal row
+RE-008-node115-staking-record-writers harness 20) and 80 from the captured packet builds. Each new equal row
 stores the compiled record digest, which equals the node record digest (results.tsv columns node_record,
 compiled_record, harness, symbol).
 
-Open (observation; 49 rows besides the 22 below):
+Open (observation; 45 rows besides the 22 below):
 
 - 24 rows of RE-009-i3928-staking-relocations-wave2-115 and 6 exact copies of
   RE-001-node115-exact-copy-registration: placed bodies, no compiled harness in their packets.
-- 7 rows of packets whose own check stops before compiling on input drift (staking-proposal 1, staking-rmp-low 2,
-  staking-rows-rmp 1, staking-user-times 1, staking-validator-rmp 2) plus 0x4225b80, registered by no packet; their crates were
+- 6 rows of packets whose own check stops before compiling on input drift (staking-proposal 1, staking-rmp-low 2,
+  staking-rows-rmp 1, staking-user-times 1, staking-validator-rmp 1) plus 0x4225b80, registered by no packet; their crates were
   built in step 2 and bind none of these rows.
-- 3 rows of RE-002-i3929-p12-trading-state-rematch (found there at codegen units 4, 12 or 32, not built here),
-  5 of RE-008-alt-serializer-abi/-reserve and 1 of RE-002-node115-vendored-p16-json-readers (replay.py
+- 5 of RE-008-alt-serializer-abi/-reserve and 1 of RE-002-node115-vendored-p16-json-readers (replay.py
   compiles nothing or refuses: 'every function is built'), 1 each of RE-008-staking-byte-sequences and
   RE-008-staking-json-state.
 - 22 rows have no compared window over one complete FDE: 18 uncompared inventory functions and 4 registered
@@ -83,7 +82,7 @@ Open (observation; 49 rows besides the 22 below):
 ## Reproduce
 
     p=research/work-items/RE-002-i11364-staking-unwind-115
-    python3 $p/run.py --check            (no compiler: rows, node digests, bulk verdicts, 382 mutated-record controls)
+    python3 $p/run.py --check            (no compiler: rows, node digests, bulk verdicts, 390 mutated-record controls)
     python3 $p/run.py --plan             (crates and probes it builds)
     python3 $p/run.py --build
     git worktree add --detach "$TMPDIR/wt" HEAD && (cd "$TMPDIR/wt" && make fde-index) && python3 $p/capture/capture.py "$TMPDIR/wt"

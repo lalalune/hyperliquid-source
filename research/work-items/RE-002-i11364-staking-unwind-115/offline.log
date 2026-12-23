@@ -382,3 +382,24 @@ $ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --report
 
 $ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
 check ok 767 rows; 382 mutated-record controls rejected; {"-:no-compiled-binding": 7, "-:not-a-compared-complete-fde-window": 22, "bulk:equal": 454, "bulk:padding": 4, "bulk-open:not-built": 42, "this-packet:equal": 191, "this-packet:padding": 16, "variants:equal": 31}
+
+=== sixth pass 2026-12-23T02:41:01Z: trading-state-encoders harness at codegen units 4, 12, 32 (the layouts RE-002-i3929-p12-trading-state-rematch names)
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/capture/capture.py $TMPDIR/wt "RE-002-i3929-p12-trading-state-rematch codegen-units 4" "... 12" "... 32"
+{"name": "capture:RE-002-i3929-p12-trading-state-rematch codegen-units 4", "functions": 24077, "bound": 7293, "new_windows": 109, "new_equal": 109, "seconds": 213, "note": "exit 0; 339 objects"}
+{"name": "capture:RE-002-i3929-p12-trading-state-rematch codegen-units 12", "functions": 27033, "bound": 10420, "new_windows": 118, "new_equal": 118, "seconds": 156, "note": "exit 0; 447 objects"}
+{"name": "capture:RE-002-i3929-p12-trading-state-rematch codegen-units 32", "functions": 27341, "bound": 10670, "new_windows": 30, "new_equal": 35, "seconds": 144, "note": "exit 0; 569 objects"}
+
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --report
+{
+ "-:no-compiled-binding": 5,
+ "-:not-a-compared-complete-fde-window": 22,
+ "bulk:equal": 454,
+ "bulk:padding": 4,
+ "bulk-open:not-built": 40,
+ "this-packet:equal": 195,
+ "this-packet:padding": 16,
+ "variants:equal": 31
+}
+
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
+check ok 767 rows; 390 mutated-record controls rejected; {"-:no-compiled-binding": 5, "-:not-a-compared-complete-fde-window": 22, "bulk:equal": 454, "bulk:padding": 4, "bulk-open:not-built": 40, "this-packet:equal": 195, "this-packet:padding": 16, "variants:equal": 31}
