@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Rebuild and compare node #115 0x4ef4860 and 0x4ef46d0 (indexmap 2.7.1 IndexMap::entry, 64- and 232-byte
-buckets) from probe/. The captured binary is only read."""
+buckets) and 0x4ef4150 (IndexMap::get_index_of, 56-byte buckets) from probe/, one build per value type. The captured binary is only read."""
 import argparse
 import hashlib
 import io
@@ -33,6 +33,9 @@ WINDOWS = (
     ("entry232", 0x4ef46d0, 0x4ef485a, ("IndexMap$LT$K$C$V$C$S$GT$5entry17h",), "foundation", "vendored-crates",
      "indexmap (2.7.1) IndexMap<20-byte key, 200-byte V, RandomState>::entry (IndexMap::hash out of line, "
      "RawTable::find inlined; 232-byte buckets) (0x4ef46d0)"),
+    ("index56", 0x4ef4150, 0x4ef42ed, ("IndexMap$LT$K$C$V$C$S$GT$12get_index_of17h",), "foundation", "vendored-crates",
+     "indexmap (2.7.1) IndexMap<20-byte key, 24-byte V, RandomState>::get_index_of (single-entry fast path, "
+     "IndexMap::hash out of line, RawTable::find inlined; 56-byte buckets) (0x4ef4150)"),
 )
 
 
@@ -106,7 +109,19 @@ def collect(paths):
                                 begin = text["st_value"] + q["r_addend"]
                                 length = struct.unpack_from("<Q", home.data(), at + 8)[0]
                                 row["location_file"] = where.data()[begin:begin + length].hex()
-                    if home is not None and not home["sh_flags"] & 4 and ref["st_info"]["type"] == "STT_SECTION":
+                    if (home is not None and not home["sh_flags"] & 4 and ref["st_info"]["type"] == "STT_SECTION"
+                            and home["sh_size"] == 24 and r["r_addend"] == -4):
+                        # a panic Location referenced through its section symbol (one Location per section)
+                        row["data"] = home.data().hex()
+                        inner = elf.get_section_by_name(".rela" + home.name)
+                        for q in inner.iter_relocations() if inner else ():
+                            if q["r_offset"] == 0:
+                                text = symbols[q["r_info_sym"]]
+                                where = elf.get_section(text["st_shndx"])
+                                begin = text["st_value"] + q["r_addend"]
+                                length = struct.unpack_from("<Q", home.data(), 8)[0]
+                                row["location_file"] = where.data()[begin:begin + length].hex()
+                    elif home is not None and not home["sh_flags"] & 4 and ref["st_info"]["type"] == "STT_SECTION":
                         row["section_data"] = home.data().hex() if home["sh_type"] != "SHT_NOBITS" else ""
                         inner = elf.get_section_by_name(".rela" + home.name)
                         row["section_relocs"] = [[q["r_offset"], symbols[q["r_info_sym"]].name or
@@ -223,6 +238,7 @@ def check_anon(image, name, dest):
 
 def token(symbol):
     """Last path segment of a legacy or v0 mangled name, without the hash."""
+    symbol = re.sub(r"^\.text\.", "", symbol)  # a local callee referenced through its section symbol
     m = re.match(r"_ZN(.*)E$", re.sub(r"\.llvm\.\d+$", "", symbol))
     if m:
         body, parts = m.group(1), []
@@ -376,6 +392,7 @@ def main():
         found = collect(build(Path(tmp) / "small"))
         large = collect(build(Path(tmp) / "large", ("large",)))
         found["entry232"] = large["entry232"]
+        found["index56"] = collect(build(Path(tmp) / "mid", ("mid",)))["index56"]
     missing = [w[0] for w in WINDOWS if w[0] not in found]
     if missing:
         raise SystemExit("not built: %s" % missing)

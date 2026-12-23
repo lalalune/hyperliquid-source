@@ -16,6 +16,8 @@ fn slot(tag: u32, reduce_only: u8, id: u64) -> Slot {
 #[test]
 fn offsets_and_strides() {
     assert_eq!(size_of::<Orders>(), 88);
+    assert_eq!(size_of::<Option<Orders>>(), 88);
+    assert_eq!(offset_of!(Orders, first), 0);
     assert_eq!(offset_of!(Orders, additional), 32);
     assert_eq!(offset_of!(Orders, indices), 64);
     assert_eq!(size_of::<Slot>(), 272);
@@ -34,7 +36,7 @@ fn stale_vacant_and_mode_sensitive_slots() {
         slot(0, 2, 0),
     ];
     let orders = Orders {
-        opaque: [0; 4],
+        first: Default::default(),
         indices: [0, 1, 2, 3, 4, 5, usize::MAX].into(),
         additional: Additional::Tree(
             [
@@ -67,7 +69,7 @@ fn two_spans_empty_and_full() {
             assert_eq!(ring.as_slices().1.len(), 4)
         }
         let orders = Orders {
-            opaque: [0; 4],
+            first: Default::default(),
             indices: Default::default(),
             additional: Additional::Deque(ring),
         };

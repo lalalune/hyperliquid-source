@@ -1,0 +1,23 @@
+RE-007 #3916 risk literal sections: commands and outputs, Linux x86-64, rustc/cargo 1.95.0, 2026-12-23. OBJDIR holds the consumer objects built by the commands in ../RE-007-i3916-risk-jump-tables/offline.log (same consumers.json).
+$ python3 research/work-items/RE-007-i3916-risk-literals/lit.py OBJDIR
+sections 36 equal 36 covered 0 shared or unread 2 registered 34 registered bytes 676
+not risk-only 0x7c1986 11 [None, 'dependency', 'risk', 'vaults']
+not risk-only 0x7c3e82 34 [None, 'risk']
+exit 0
+$ python3 research/work-items/RE-007-i3916-risk-literals/lit.py
+registered sections 34 bytes 676 equal to #115
+exit 0
+
+2026-12-23 rerun: consumers.json adds the 12 windows of RE-007-i3916-risk-margin-table-serde-wave2 (objects from
+its crate src/node115-risk-margin-table-serde, build command in consumers.json), and lit.py also follows PC32 fields
+against symbols defined inside a section (minus the symbol offset), not only section symbols.
+$ python3 research/work-items/RE-007-i3916-risk-literals/lit.py OBJDIR --write
+(same output as the check below)
+$ python3 research/work-items/RE-007-i3916-risk-literals/lit.py OBJDIR
+sections 49 equal 49 covered 10 shared or unread 2 registered 37 registered bytes 711
+not risk-only 0x7c1986 11 [None, 'dependency', 'risk', 'vaults']
+not risk-only 0x7c3e82 34 [None, 'risk']
+exit 0
+$ python3 research/work-items/RE-007-i3916-risk-literals/lit.py
+registered sections 37 bytes 711 equal to #115
+exit 0

@@ -328,6 +328,16 @@ of them is a window. Raw output is kept in `lane-a/`.
   which the `is_default` build reproduces and the `is_none` build does not. The
   callees are the rmp 0.8.14 functions in both builds. The cause of the flip is
   not known.
+  Four more variants ([`variants.sh`](lane-a/variants.sh), log
+  [`tsw-v2-v5.log`](lane-a/tsw-v2-v5.log)) do not remove it:
+  - `codegen-units = 1` inlines differently and rebuilds the writer at 1,081 B;
+  - `lto = "fat"` and dropping the `to_vec` instances print nothing, because
+    `writers.py --near` no longer finds all of its rebuilt functions;
+  - a hand-written `Serialize` for `TrailingStopOrder`
+    ([`v5.edit`](lane-a/v5.edit)), which skips with `if let Some`, gives the
+    same 1,231 B and the same two flipped tests.
+
+  So the flip does not come from the derive.
 
 ## Replay
 
@@ -339,10 +349,11 @@ python3 "$p/state-fields/fields.py" | diff - "$p/state-fields/fields.tsv"
 (cd "$p/state" && cargo +1.95.0 check --offline --target x86_64-unknown-linux-gnu --features sizes)
 python3 -m unittest tests/test_fam_a_order_decoders_115.py -v
 python3 "$p/state-fields/runtime.py" | diff - "$p/state-fields/runtime.txt"
-# lane-A near misses (deps folder of `build.sh state`; RE-004-node115-order-record-writers must be checked out for tsw.sh)
+# lane-A near misses (deps folder of `build.sh state`; RE-004-node115-order-record-writers and RE-001-node115-alt-indexmap-dupkey-visitors must be checked out for tsw.sh)
 python3 "$p/lane-a/near.py" "$s"
 "$p/lane-a/tsw.sh" v0 pass
 "$p/lane-a/tsw.sh" v1 "$(cat "$p/lane-a/v1.edit")"
+"$p/lane-a/variants.sh"
 ```
 
 Builds are offline and use crates vendored in this repository. On a host without

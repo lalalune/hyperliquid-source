@@ -1,0 +1,20 @@
+RE-010 #3924 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2c1c547 -> 0x2a1dd50 guard call 0x2a1e92c
+0x5550057 -> 0x4fb8990 guard call 0x4fb956c
+0x54fa717 -> 0x4fb7b60 guard call 0x4fb873c
+Two identical pending objects df50324a834903925bfd999b9c6050f70d37125e445606025a5ce3464f439468
+Eager fee control 1291 target 1329 deferred 1330
+Guard raw equal False placed equal False extent mismatch
+Text fixups 15 table fixups 5
+Rejected 15 changed operands and three wrong extents
+Rust vs static paths 614 x 3, per-copy results {0: 428, 38: 59, 42: 127}
+Placed Rust guard in central path 614 matches
+Distinct target guard instruction starts traversed 312
+Status-changing decoder mutations 6
+Unvisited guard instructions [('0x421105b', 'nop'), ('0x4211135', 'nop'), ('0x4211196', 'mov'), ('0x421119e', 'mov'), ('0x421126a', 'nop'), ('0x42112b1', 'nop')]
+records.json fef1e258309128dfc871a40b7cc93aa054880f7d8cfeee6e5900dfb218238058
+guard.hex 4ab924add2a38ae759009df58c5d1097a88a5157cc6144718d4b8694397b6de0
+candidate.json e5d7399d94870068bb8e08c8f5ddd3b37c82f6b1d9adf35b9f3ed78e9a1b0e1b
+paths.tsv b51d671c79089334c86e326f1bd2910a491dc4d66c15fb5301dec8e778766328
+instructions.tsv 843188451dff5debc40b24ee814bebc1caf7c38ef9c7185820d84ae7fc0be90b
+PASS. One unequal-extent candidate. Zero identity credit.

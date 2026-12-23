@@ -16,7 +16,8 @@
   "exclusive_bytes": 15206,
   "unequal_bytes_all_code_users_registered": 8951,
   "unequal_bytes_without_code_user": 2546,
-  "unequal_bytes_equal_in_info_packet": 572
+  "unequal_bytes_equal_in_info_packet": 572,
+  "unequal_bytes_source_implied": 1320
  },
  "jump_tables_checked_against_packets": [
   {
@@ -49,6 +50,33 @@
    "equal": true
   }
  ],
+ "tables_implied_by_harness_source": {
+  "packet": "research/work-items/RE-015-node115-info-api-identity-batch-9",
+  "source": "harness/myinner/src/request.rs",
+  "lengths": "0x641928",
+  "weights": "0x618238",
+  "names": "0x6460d58",
+  "entries": 55,
+  "lengths_equal": true,
+  "weights_equal": true,
+  "name_pointers_relocated": true,
+  "names_equal": true,
+  "pointer_words_zero": true
+ },
+ "vtable_slots": {
+  "vtables": 160,
+  "bytes": 5128,
+  "pointer_slots": 278,
+  "pointer_slots_at_registered_window_start": 276,
+  "pointer_slots_at_unmatched_candidate": 1,
+  "plain_words": 363,
+  "unregistered_targets": [
+   [
+    "0x2cfe100",
+    "0x6450450"
+   ]
+  ]
+ },
  "by_kind": {
   "Rust vtable": {
    "objects": 160,
@@ -339,11 +367,6 @@
    "unequal_object_bytes": 48
   },
   {
-   "fde": "0x3c42660",
-   "size": 542,
-   "unequal_object_bytes": 48
-  },
-  {
    "fde": "0x446c200",
    "size": 24065,
    "unequal_object_bytes": 48
@@ -369,11 +392,6 @@
    "unequal_object_bytes": 48
   },
   {
-   "fde": "0x4525b70",
-   "size": 1054,
-   "unequal_object_bytes": 48
-  },
-  {
    "fde": "0x4527830",
    "size": 962,
    "unequal_object_bytes": 48
@@ -387,11 +405,6 @@
    "fde": "0x518e370",
    "size": 798,
    "unequal_object_bytes": 48
-  },
-  {
-   "fde": "0x44ab4a0",
-   "size": 2831,
-   "unequal_object_bytes": 40
   },
   {
    "fde": "0x44af2f0",
@@ -549,11 +562,6 @@
    "unequal_object_bytes": 24
   },
   {
-   "fde": "0x50e9eb0",
-   "size": 854,
-   "unequal_object_bytes": 24
-  },
-  {
    "fde": "0x514a080",
    "size": 3015,
    "unequal_object_bytes": 24
@@ -589,11 +597,6 @@
    "unequal_object_bytes": 24
   },
   {
-   "fde": "0x57caf30",
-   "size": 1518,
-   "unequal_object_bytes": 24
-  },
-  {
    "fde": "0x5b389b0",
    "size": 2694,
    "unequal_object_bytes": 24
@@ -619,18 +622,8 @@
    "unequal_object_bytes": 24
   },
   {
-   "fde": "0x3db8470",
-   "size": 1299,
-   "unequal_object_bytes": 24
-  },
-  {
    "fde": "0x4473d10",
    "size": 13269,
-   "unequal_object_bytes": 24
-  },
-  {
-   "fde": "0x447c3b0",
-   "size": 610,
    "unequal_object_bytes": 24
   },
   {
@@ -651,11 +644,6 @@
   {
    "fde": "0x44ad9e0",
    "size": 2367,
-   "unequal_object_bytes": 24
-  },
-  {
-   "fde": "0x44ae810",
-   "size": 2769,
    "unequal_object_bytes": 24
   },
   {
@@ -699,11 +687,6 @@
    "unequal_object_bytes": 16
   },
   {
-   "fde": "0x4201850",
-   "size": 343,
-   "unequal_object_bytes": 16
-  },
-  {
    "fde": "0x4d53a50",
    "size": 1522,
    "unequal_object_bytes": 16
@@ -716,31 +699,6 @@
   {
    "fde": "0x54e21b0",
    "size": 1890,
-   "unequal_object_bytes": 16
-  },
-  {
-   "fde": "0x143f8f0",
-   "size": 854,
-   "unequal_object_bytes": 16
-  },
-  {
-   "fde": "0x143fc50",
-   "size": 1106,
-   "unequal_object_bytes": 16
-  },
-  {
-   "fde": "0x14400b0",
-   "size": 1052,
-   "unequal_object_bytes": 16
-  },
-  {
-   "fde": "0x14404d0",
-   "size": 1423,
-   "unequal_object_bytes": 16
-  },
-  {
-   "fde": "0x1440a60",
-   "size": 1493,
    "unequal_object_bytes": 16
   },
   {
@@ -839,44 +797,9 @@
    "unequal_object_bytes": 16
   },
   {
-   "fde": "0x1a83670",
-   "size": 14543,
-   "unequal_object_bytes": 12
-  },
-  {
-   "fde": "0x2926800",
-   "size": 855,
-   "unequal_object_bytes": 12
-  },
-  {
-   "fde": "0x3176ce0",
-   "size": 14543,
-   "unequal_object_bytes": 12
-  },
-  {
    "fde": "0x3c43f00",
    "size": 899,
    "unequal_object_bytes": 12
-  },
-  {
-   "fde": "0x3c44290",
-   "size": 1076,
-   "unequal_object_bytes": 12
-  },
-  {
-   "fde": "0x4b11390",
-   "size": 14543,
-   "unequal_object_bytes": 12
-  },
-  {
-   "fde": "0x1c3a7f0",
-   "size": 10745,
-   "unequal_object_bytes": 8
-  },
-  {
-   "fde": "0x30e94a0",
-   "size": 10845,
-   "unequal_object_bytes": 8
   },
   {
    "fde": "0x3c40400",
@@ -886,11 +809,6 @@
   {
    "fde": "0x4021c60",
    "size": 7638,
-   "unequal_object_bytes": 8
-  },
-  {
-   "fde": "0x4be2cc0",
-   "size": 10845,
    "unequal_object_bytes": 8
   },
   {
@@ -1097,12 +1015,12 @@
     {
      "fde": "0x4201850",
      "size": 343,
-     "window": null
+     "window": "dex-registry"
     },
     {
      "fde": "0x44ab4a0",
      "size": 2831,
-     "window": null
+     "window": "vaults"
     },
     {
      "fde": "0x44af2f0",
@@ -1301,27 +1219,27 @@
     {
      "fde": "0x143f8f0",
      "size": 854,
-     "window": null
+     "window": "foundation"
     },
     {
      "fde": "0x143fc50",
      "size": 1106,
-     "window": null
+     "window": "foundation"
     },
     {
      "fde": "0x14400b0",
      "size": 1052,
-     "window": null
+     "window": "foundation"
     },
     {
      "fde": "0x14404d0",
      "size": 1423,
-     "window": null
+     "window": "foundation"
     },
     {
      "fde": "0x1440a60",
      "size": 1493,
-     "window": null
+     "window": "foundation"
     },
     {
      "fde": "0x1d6c480",
@@ -2994,7 +2912,7 @@
     {
      "fde": "0x1a83670",
      "size": 14543,
-     "window": null
+     "window": "assets"
     },
     {
      "fde": "0x1af49d0",
@@ -3014,7 +2932,7 @@
     {
      "fde": "0x2926800",
      "size": 855,
-     "window": null
+     "window": "assets"
     },
     {
      "fde": "0x2927020",
@@ -3049,7 +2967,7 @@
     {
      "fde": "0x3176ce0",
      "size": 14543,
-     "window": null
+     "window": "assets"
     },
     {
      "fde": "0x339a0a0",
@@ -3064,7 +2982,7 @@
     {
      "fde": "0x3c44290",
      "size": 1076,
-     "window": null
+     "window": "assets"
     },
     {
      "fde": "0x3ffbbf0",
@@ -3094,7 +3012,7 @@
     {
      "fde": "0x4b11390",
      "size": 14543,
-     "window": null
+     "window": "assets"
     },
     {
      "fde": "0x549c9a0",
@@ -3260,7 +3178,7 @@
     {
      "fde": "0x3aca080",
      "size": 7460,
-     "window": null
+     "window": "foundation"
     },
     {
      "fde": "0x3ae3120",
@@ -3315,7 +3233,7 @@
     {
      "fde": "0x5762a60",
      "size": 7460,
-     "window": null
+     "window": "foundation"
     }
    ]
   },
@@ -3405,7 +3323,7 @@
     {
      "fde": "0x1c3a7f0",
      "size": 10745,
-     "window": null
+     "window": "assets"
     },
     {
      "fde": "0x1effb60",
@@ -3435,7 +3353,7 @@
     {
      "fde": "0x30e94a0",
      "size": 10845,
-     "window": null
+     "window": "assets"
     },
     {
      "fde": "0x3c40400",
@@ -3455,7 +3373,7 @@
     {
      "fde": "0x4be2cc0",
      "size": 10845,
-     "window": null
+     "window": "assets"
     },
     {
      "fde": "0x5a26740",
@@ -3539,7 +3457,7 @@
     {
      "fde": "0x173e530",
      "size": 323,
-     "window": null
+     "window": "foundation"
     },
     {
      "fde": "0x2454f10",
@@ -3574,7 +3492,7 @@
     {
      "fde": "0x25a0a10",
      "size": 570,
-     "window": null
+     "window": "foundation"
     },
     {
      "fde": "0x25a4460",
@@ -3619,37 +3537,37 @@
     {
      "fde": "0x260a740",
      "size": 577,
-     "window": null
+     "window": "foundation"
     },
     {
      "fde": "0x260aba0",
      "size": 526,
-     "window": null
+     "window": "foundation"
     },
     {
      "fde": "0x260afa0",
      "size": 546,
-     "window": null
+     "window": "foundation"
     },
     {
      "fde": "0x260b560",
      "size": 734,
-     "window": null
+     "window": "foundation"
     },
     {
      "fde": "0x260b840",
      "size": 687,
-     "window": null
+     "window": "foundation"
     },
     {
      "fde": "0x260bf60",
      "size": 566,
-     "window": null
+     "window": "foundation"
     },
     {
      "fde": "0x2666ed0",
      "size": 267,
-     "window": null
+     "window": "foundation"
     },
     {
      "fde": "0x2967920",
@@ -3659,7 +3577,7 @@
     {
      "fde": "0x29a0440",
      "size": 234,
-     "window": null
+     "window": "evm-rpc"
     },
     {
      "fde": "0x2d11010",
@@ -3877,7 +3795,7 @@
     {
      "fde": "0x1a83670",
      "size": 14543,
-     "window": null
+     "window": "assets"
     },
     {
      "fde": "0x1ead490",
@@ -3917,7 +3835,7 @@
     {
      "fde": "0x2926800",
      "size": 855,
-     "window": null
+     "window": "assets"
     },
     {
      "fde": "0x2927020",
@@ -3937,7 +3855,7 @@
     {
      "fde": "0x3176ce0",
      "size": 14543,
-     "window": null
+     "window": "assets"
     },
     {
      "fde": "0x3b2db30",
@@ -3972,7 +3890,7 @@
     {
      "fde": "0x3c44290",
      "size": 1076,
-     "window": null
+     "window": "assets"
     },
     {
      "fde": "0x4109400",
@@ -3982,7 +3900,7 @@
     {
      "fde": "0x4b11390",
      "size": 14543,
-     "window": null
+     "window": "assets"
     },
     {
      "fde": "0x53855a0",
@@ -5952,7 +5870,8 @@
      "size": 10179,
      "window": "info-api"
     }
-   ]
+   ],
+   "source_implied_in_packet": "research/work-items/RE-015-node115-info-api-identity-batch-9"
   },
   {
    "va": "0x640b9c",
@@ -6986,7 +6905,8 @@
      "size": 46,
      "window": "info-api"
     }
-   ]
+   ],
+   "source_implied_in_packet": "research/work-items/RE-015-node115-info-api-identity-batch-9"
   },
   {
    "va": "0x641c81",
@@ -7265,7 +7185,7 @@
     {
      "fde": "0x2ee2640",
      "size": 362,
-     "window": "dex-registry"
+     "window": "info-api"
     },
     {
      "fde": "0x2ee27b0",
@@ -7772,12 +7692,12 @@
     {
      "fde": "0x2f10ab0",
      "size": 365,
-     "window": "dex-registry"
+     "window": "action-wire"
     },
     {
      "fde": "0x2f10c20",
      "size": 335,
-     "window": "dex-registry"
+     "window": "action-wire"
     },
     {
      "fde": "0x2f10d70",
@@ -8339,7 +8259,7 @@
     {
      "fde": "0x2f164a0",
      "size": 408,
-     "window": "dex-registry"
+     "window": "info-api"
     },
     {
      "fde": "0x2f16720",
@@ -8349,22 +8269,22 @@
     {
      "fde": "0x2f16880",
      "size": 381,
-     "window": "dex-registry"
+     "window": "info-api"
     },
     {
      "fde": "0x2f16a00",
      "size": 378,
-     "window": "dex-registry"
+     "window": "info-api"
     },
     {
      "fde": "0x2f16b80",
      "size": 514,
-     "window": "dex-registry"
+     "window": "info-api"
     },
     {
      "fde": "0x2f16d90",
      "size": 514,
-     "window": "dex-registry"
+     "window": "info-api"
     },
     {
      "fde": "0x2f186b0",
@@ -8403,12 +8323,12 @@
     {
      "fde": "0x2f16b80",
      "size": 514,
-     "window": "dex-registry"
+     "window": "info-api"
     },
     {
      "fde": "0x2f16d90",
      "size": 514,
-     "window": "dex-registry"
+     "window": "info-api"
     }
    ]
   },
@@ -8988,7 +8908,7 @@
     {
      "fde": "0x14db310",
      "size": 679,
-     "window": null
+     "window": "foundation"
     },
     {
      "fde": "0x14f5290",
@@ -9033,7 +8953,7 @@
     {
      "fde": "0x16fbea0",
      "size": 1655,
-     "window": null
+     "window": "evm-rpc"
     },
     {
      "fde": "0x17480e0",
@@ -9143,7 +9063,7 @@
     {
      "fde": "0x2977710",
      "size": 501,
-     "window": null
+     "window": "evm"
     },
     {
      "fde": "0x29837a0",
@@ -9153,7 +9073,7 @@
     {
      "fde": "0x2acbe70",
      "size": 845,
-     "window": null
+     "window": "foundation"
     },
     {
      "fde": "0x2acc1c0",
@@ -9183,7 +9103,7 @@
     {
      "fde": "0x2b69280",
      "size": 1643,
-     "window": null
+     "window": "node-runtime"
     },
     {
      "fde": "0x2cb37d0",
@@ -9223,12 +9143,12 @@
     {
      "fde": "0x2e5cab0",
      "size": 9338,
-     "window": null
+     "window": "foundation"
     },
     {
      "fde": "0x2e77b10",
      "size": 11572,
-     "window": null
+     "window": "foundation"
     },
     {
      "fde": "0x2e8fd30",
@@ -9578,7 +9498,7 @@
     {
      "fde": "0x430d990",
      "size": 25942,
-     "window": null
+     "window": "foundation"
     },
     {
      "fde": "0x4320530",
@@ -9588,7 +9508,7 @@
     {
      "fde": "0x4325e80",
      "size": 501,
-     "window": null
+     "window": "evm"
     },
     {
      "fde": "0x4326360",
@@ -9633,7 +9553,7 @@
     {
      "fde": "0x5469110",
      "size": 501,
-     "window": null
+     "window": "evm"
     },
     {
      "fde": "0x568ed50",
@@ -9732,7 +9652,7 @@
     {
      "fde": "0x16fbea0",
      "size": 1655,
-     "window": null
+     "window": "evm-rpc"
     },
     {
      "fde": "0x17480e0",
@@ -9807,12 +9727,12 @@
     {
      "fde": "0x2977710",
      "size": 501,
-     "window": null
+     "window": "evm"
     },
     {
      "fde": "0x2acbe70",
      "size": 845,
-     "window": null
+     "window": "foundation"
     },
     {
      "fde": "0x2ae7fd0",
@@ -9827,7 +9747,7 @@
     {
      "fde": "0x2b69280",
      "size": 1643,
-     "window": null
+     "window": "node-runtime"
     },
     {
      "fde": "0x2cb37d0",
@@ -9862,17 +9782,17 @@
     {
      "fde": "0x2e5cab0",
      "size": 9338,
-     "window": null
+     "window": "foundation"
     },
     {
      "fde": "0x2e77b10",
      "size": 11572,
-     "window": null
+     "window": "foundation"
     },
     {
      "fde": "0x2e96770",
      "size": 1462,
-     "window": null
+     "window": "foundation"
     },
     {
      "fde": "0x2ef3930",
@@ -10212,7 +10132,7 @@
     {
      "fde": "0x4325e80",
      "size": 501,
-     "window": null
+     "window": "evm"
     },
     {
      "fde": "0x4344040",
@@ -10242,7 +10162,7 @@
     {
      "fde": "0x5469110",
      "size": 501,
-     "window": null
+     "window": "evm"
     },
     {
      "fde": "0x568ed50",
@@ -10538,7 +10458,7 @@
     {
      "fde": "0x4fcf190",
      "size": 356,
-     "window": null
+     "window": "foundation"
     },
     {
      "fde": "0x53f6c70",
@@ -14473,7 +14393,8 @@
      "size": 46,
      "window": "info-api"
     }
-   ]
+   ],
+   "source_implied_in_packet": "research/work-items/RE-015-node115-info-api-identity-batch-9"
   },
   {
    "va": "0x6460f28",
@@ -15540,17 +15461,17 @@
     {
      "fde": "0x23db9b0",
      "size": 1237,
-     "window": "info-api"
+     "window": "orderbook"
     },
     {
      "fde": "0x23ddd90",
      "size": 1483,
-     "window": "info-api"
+     "window": "orderbook"
     },
     {
      "fde": "0x23de9f0",
      "size": 1401,
-     "window": "info-api"
+     "window": "orderbook"
     },
     {
      "fde": "0x25da0b0",
@@ -15700,7 +15621,7 @@
     {
      "fde": "0x3c42660",
      "size": 542,
-     "window": null
+     "window": "assets"
     },
     {
      "fde": "0x3d19800",
@@ -15865,7 +15786,7 @@
     {
      "fde": "0x4525b70",
      "size": 1054,
-     "window": null
+     "window": "assets"
     },
     {
      "fde": "0x4525f90",
@@ -15900,7 +15821,7 @@
     {
      "fde": "0x50e9eb0",
      "size": 854,
-     "window": null
+     "window": "assets"
     },
     {
      "fde": "0x514a080",
@@ -16010,7 +15931,7 @@
     {
      "fde": "0x57caf30",
      "size": 1518,
-     "window": null
+     "window": "orderbook"
     },
     {
      "fde": "0x57d68c0",
@@ -16104,17 +16025,17 @@
     {
      "fde": "0x23db9b0",
      "size": 1237,
-     "window": "info-api"
+     "window": "orderbook"
     },
     {
      "fde": "0x23ddd90",
      "size": 1483,
-     "window": "info-api"
+     "window": "orderbook"
     },
     {
      "fde": "0x23de9f0",
      "size": 1401,
-     "window": "info-api"
+     "window": "orderbook"
     },
     {
      "fde": "0x25da0b0",
@@ -16219,7 +16140,7 @@
     {
      "fde": "0x3c42660",
      "size": 542,
-     "window": null
+     "window": "assets"
     },
     {
      "fde": "0x3d19800",
@@ -16239,7 +16160,7 @@
     {
      "fde": "0x4525b70",
      "size": 1054,
-     "window": null
+     "window": "assets"
     },
     {
      "fde": "0x4525f90",
@@ -16418,7 +16339,7 @@
     {
      "fde": "0x3db8470",
      "size": 1299,
-     "window": null
+     "window": "risk"
     },
     {
      "fde": "0x446b840",
@@ -16443,7 +16364,7 @@
     {
      "fde": "0x447c3b0",
      "size": 610,
-     "window": null
+     "window": "risk"
     },
     {
      "fde": "0x447db40",
@@ -16493,7 +16414,7 @@
     {
      "fde": "0x44ab4a0",
      "size": 2831,
-     "window": null
+     "window": "vaults"
     },
     {
      "fde": "0x44abfb0",
@@ -16513,7 +16434,7 @@
     {
      "fde": "0x44ae810",
      "size": 2769,
-     "window": null
+     "window": "vaults"
     },
     {
      "fde": "0x44af2f0",

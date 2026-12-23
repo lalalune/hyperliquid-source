@@ -2,6 +2,14 @@
 static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 
 fn main() {
+    let dp = std::hint::black_box(0usize) as *const book::L1Map<book::User, book::deployer::DeployerState>;
+    if !dp.is_null() {
+        println!("{}", book::write_deployers(unsafe { &*dp }));
+    }
+    let o = std::hint::black_box(0usize) as *const book::L1Map<u64, book::outcome::OutcomeSpec>;
+    if !o.is_null() {
+        println!("{}", book::write_outcomes(unsafe { &*o }));
+    }
     let u = std::hint::black_box(0usize) as *const book::VlmCompanionA;
     if !u.is_null() {
         println!("{}", book::write_vca_compact(unsafe { &*u }));

@@ -19,8 +19,9 @@ from byte_progress import compare, digest, require  # noqa: E402
 from functions import SHA  # noqa: E402
 
 START = 0x3F0E380
-COMPONENT = "bridge"
-LABEL = ("l1_vote_tracker state constructor: { name: String (from &str), two f64, L1Map::default() }, map built first "
+COMPONENT = "l1-shared"
+LABEL = ("l1-shared RawSignatureTracker constructor (owner from layout and caller, see README Owner): "
+         "l1_vote_tracker state constructor: { name: String (from &str), two f64, L1Map::default() }, map built first "
          "and dropped on unwind; called once by 0x3691520 with the name l1_vote_tracker")
 NAME = "7Tracker3new"
 PLT, GOT = 4, 9

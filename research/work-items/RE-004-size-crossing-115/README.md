@@ -88,3 +88,16 @@ credit is taken. The overflow reporter's signature is provisional.
 No claim covers the linked binary, caller types or full assets denominator.
 Next compare the map specialization with the existing 547-byte sysroot
 model and check the address lifetime across the two callers.
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads `l1/src/qtys/impl_sz.rs:39:1` (signed-size add alert) and `l1/src/qtys/mod.rs:848:1` (checked u64 -> i64
+size conversion) in 0x50ebc20; both are macro invocation sites. The harness had both inline in `sign.rs`. Now
+`signed_from_unsigned!(Sz)` sits at `mod.rs:848:1` and `checked_signed_add!(SignedSz)` at `impl_sz.rs:39:1` (`[path]` modules;
+type, macro and method names are provisional), and `replay.sh` passes `--remap-path-prefix PACKET/l1=l1`.
+Negative result: a first version that moved the whole checked add into a macro method (`SignedSz::plus`) built a
+538-byte `convert` with a different register assignment; the kept version moves only the alert call
+(`SignedSz::add_overflow`, no track_caller, so the caller Location is the invocation) and builds the 530-byte body.
+`verify.py` now records `target_location_equal: true` for both (compared with the #115 values it asserts above).
+bodies.bin is unchanged; records.json changed only in these two Location records.

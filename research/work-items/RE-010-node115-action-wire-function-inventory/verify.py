@@ -18,7 +18,7 @@ def load():
     return [r for r in csv.DictReader(open(PACKET / 'inventory.tsv'), delimiter='\t')]
 
 
-SEEDS = {va for va, _ in mapped_seeds()}
+SEEDS = set()
 
 
 def check(rows, F, callers):
@@ -48,6 +48,7 @@ def check(rows, F, callers):
 
 def main():
     F, callers = F_and_callers()
+    SEEDS.update(va for va, _ in mapped_seeds(F))
     rows = load()
     bad = check(rows, F, callers)
     counted = [r for r in rows if r['set'] in ('A', 'B', 'M', 'C')]
@@ -57,7 +58,9 @@ def main():
         bad.append(('summary differs', recount))
     controls = {}
     c_callers = set().union(*(callers[int(r['start_va'], 16)] for r in rows if r['set'] == 'C'))
-    seed = next(r for r in rows if r['set'] in ('B', 'M') and int(r['start_va'], 16) in c_callers)
+    seed = next((r for sets in (('B', 'M'), ('A',)) for r in rows
+                 if r['set'] in sets and int(r['start_va'], 16) in c_callers), None)
+    controls['seed_set'] = seed['set'] if seed else None
     dropped = [r for r in rows if r is not seed]
     controls['drop_one_seed_breaks_C'] = any(k[0].startswith('C') for k in check(dropped, F, callers))
     c = next(r for r in rows if r['set'] == 'C')

@@ -1,6 +1,11 @@
 //! RE-004 #3908. Perpetual and spot tick projections for static comparison.
 use std::num::NonZeroU64;
 
+#[path = "l1/src/perp_meta.rs"]
+mod perp_meta;
+#[path = "l1/src/spot_meta.rs"]
+mod spot_meta;
+
 #[repr(C)]
 #[derive(Clone)]
 pub struct Row {
@@ -20,18 +25,8 @@ pub struct Perp {
 #[inline(never)]
 pub fn perp_divisor(meta: &Perp, asset: usize, px: u64) -> NonZeroU64 {
     let scale = scale(px);
-    let row = if asset / 10_000 == meta.pdi {
-        meta.rows.get(asset % 10_000)
-    } else {
-        None
-    };
-    let size = row.unwrap().decimals;
-    // The fast path proves the subtraction safe. Overflow checks trap invalid precision.
-    let digits = if size < 7 {
-        6u8.wrapping_sub(size)
-    } else {
-        6 - size
-    };
+    let size = meta.row(asset).decimals;
+    let digits = perp_meta::digits(size);
     let step = 10u64
         .checked_pow(digits as u32)
         .map_or(scale, |cap| scale.min(cap));
@@ -55,12 +50,7 @@ pub unsafe fn spot_divisor(meta: &Spot, pair: usize, px: u64) -> u64 {
         return fixed;
     }
     let scale = scale(px);
-    let pairs = &meta.pairs;
-    let entry = &pairs[pair];
-    let tokens = &meta.tokens[..];
-    let indices = *entry;
-    let token = |id: u64| tokens.get(id as usize).unwrap();
-    let digits = token(indices[1])[73] - token(indices[0])[72];
+    let digits = meta.digits(meta.pair(pair));
     if let Some(cap) = 10u64.checked_pow(digits.into()) {
         scale.min(cap)
     } else {

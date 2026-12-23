@@ -17,6 +17,7 @@ from node115_lu_completion_callers import (  # noqa: E402
     CELLRES_START,
     parse_objdump,
     verify,
+    _check_fde_extents,
 )
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -92,6 +93,27 @@ class CompletionCallersTests(unittest.TestCase):
             self.assertEqual(min(a for a, _, _ in instrs), start)
             self.assertLess(max(a for a, _, _ in instrs), end)
             self.assertGreater(max(a for a, _, _ in instrs), start)
+
+    def test_frame_ends_and_post_frame_padding(self):
+        frames = {0x4FAC710: 0x4FAC7DB, 0x4FAC7E0: 0x4FAC94A,
+                  0x4DA6C80: 0x4DA6D6C, 0x4DA6D70: 0x4DA6EBC}
+        exhibits = {}
+        for name in ("acquire", "cellres"):
+            with open(os.path.join(PACKET_DIR, name + ".hex")) as source:
+                exhibits[name] = bytes.fromhex(source.read())
+        _check_fde_extents(frames, exhibits)
+        for name, start, stop in (("acquire", 0x4FAC710, 0x4FAC7E0),
+                                  ("cellres", 0x4DA6C80, 0x4DA6D70)):
+            with self.subTest(name=name):
+                with self.assertRaisesRegex(AssertionError, "FDE bounds"):
+                    _check_fde_extents({**frames, start: stop}, exhibits)
+                with self.assertRaisesRegex(AssertionError, "next FDE"):
+                    _check_fde_extents({**frames, stop - 1: stop}, exhibits)
+                for at in range(frames[start] - start, stop - start):
+                    bad = bytearray(exhibits[name])
+                    bad[at] = 0x90
+                    with self.assertRaisesRegex(AssertionError, "padding"):
+                        _check_fde_extents(frames, {**exhibits, name: bytes(bad)})
 
     def test_manifest_agreement(self):
         import hashlib

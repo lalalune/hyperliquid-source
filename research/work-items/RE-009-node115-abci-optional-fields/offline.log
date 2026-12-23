@@ -1,0 +1,18 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+python 3.12.3 capstone 5.0.7
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x226a6d0 bytes 701 raw 661 fixed 653 bound 12 placed 701 unwind equal LSDA 36 peers 65 ['0x226a6d0', '0x4199910']
+parent 0x2ce82ab i direct helpers source/target ['0x25e7940 713/713', '0x2297b60 316/316', '0x25e9c70 1966/658', '0x25eab50 78/78', '0x22997f0 504/489', '0x231dc90 233/233', '0x231e050 142/142']
+0x4199910 bytes 701 raw 657 fixed 653 bound 12 placed 701 unwind equal LSDA 36 peers 65 ['0x226a6d0', '0x4199910']
+parent 0x3d2fe4b i direct helpers source/target ['0x3d50270 713/713', '0x41d2670 316/316', '0x3d517e0 1966/626', '0x3d52310 78/78', '0x41d3f60 504/489', '0x43bd550 233/233', '0x43bd910 142/142']
+i control 170 a0c81a97e5f554728d048207aa0ad3ac51def572ba671bfdce1dbd394cf37ba0 different extent
+0x4215940 bytes 644 raw 566 fixed 564 bound 20 placed 644 unwind padding LSDA 19 peers 76 ['0x2763760', '0x4215940', '0x518e0e0']
+parent 0x4497c88 trigger direct helpers source/target ['0x41c57f0 915/915', '0x3d4f6d0 713/713', '0x3d50270 713/713', '0x41c6110 1270/1270', '0x3d52310 78/78', '0x43bd550 233/233', '0x43bd910 142/142']
+trigger control 644 704d09466e74540bcb40882a9e07028edfdf3e1c3a5e506975bf3bcbf77eb3f9 [282, 283]
+PASS two fresh builds per writer, three Rust tests, two controls, 2046 single-byte mutations

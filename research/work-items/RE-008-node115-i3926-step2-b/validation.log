@@ -1,0 +1,83 @@
+Offline proof RE-008-node115-i3926-step2-b, issue #3926
+Original base 08e782023b18634e8586235b0457bd5b641c9e5c
+Linux x86_64
+Python 3.14.10 Capstone 5.0.7 pyelftools 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+41b74445445eb2ad4fda5f7699042ac06dae9cfa1a6262ef96b15fda7d8c4777  tools/elf_index.py
+26cf8a1f90cab39a6d309a53acdd31a275736ce0e860af8064175e2f647e5b73  tools/fde_extents.py
+Live overlap audit 81c2cd1ca70fb5a73e6bc1c83bfb6599384b1445
+1125 registry files
+dep-rust-alloc-01.json windows 0x246fa80 0x246fa80 849 node115-rust-vendor-w5-rust-alloc-246fa80 offset-aligned
+dep-rust-alloc-01.json windows 0x1c89780 0x1c89780 2499 node115-coll-w12-1c89780 offset-aligned
+fde-twins-foundation.json windows 0x24c5ba0 0x24c5ba0 477 node115-fde-twin-24c5ba0 offset-aligned
+byte-coverage.json windows 0x246fa80 0x246fa80 849 node115-rust-vendor-w5-rust-alloc-246fa80 offset-aligned
+byte-coverage.json windows 0x1c89780 0x1c89780 2499 node115-coll-w12-1c89780 offset-aligned
+byte-coverage.json windows 0x24c5ba0 0x24c5ba0 477 node115-fde-twin-24c5ba0 offset-aligned
+Audit end 81c2cd1ca70fb5a73e6bc1c83bfb6599384b1445
+python3 -u -B research/work-items/RE-008-node115-i3926-step2-b/verify.py
+RE-008-node115-i3926-step2-b #3926 08e782023b18634e8586235b0457bd5b641c9e5c a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+object rustc --edition=2024 -O -Coverflow-checks=yes -Crelocation-model=pie --emit=obj --crate-type=cdylib -Clto=thin --crate-name=walk -Ccodegen-units=16 walk.rs
+native rustc --edition=2024 -O -Coverflow-checks=yes -Crelocation-model=pie --cfg replay -Ccodegen-units=1 walk.rs -o replay
+two clean serial builds identical: 14 objects
+0x2e20b00 unmatched-extent 1517 1519 16 None None
+0x24c5ba0 relocation-qualified 477 477 5 457 477
+0x1c89780 relocation-qualified 2499 2499 40 2339 2499
+0x246fa80 unmatched 849 849 6 811 835
+four-unit walk 1005 bytes, unmatched
+target / placed objects / native Rust: 332 cases 212 expected rejections
+26 conditional sites reached, 24 both ways
+separate forced edges: ring Ok(len), first set allocation returns null
+control (0, 0, 0, 5) 0x2e20d98 target and Rust mutations rejected
+control (1, 2, 11, 0) 0x2e20ff6 target and Rust mutations rejected
+control (0, 1, 96, 1) 0x2e21038 target and Rust mutations rejected
+control (1, 0, 11, 2) 0x2e21012 target and Rust mutations rejected
+49f0ff695b75022232fea145baa29154e4e9cab69303ad15bdaf9053e8199534 records.json
+1fec952f7afc74801a13c55e5b3416e61b6867310e66ced120713ab34aa43c2a walk.hex
+33827bbc3c9a9dc1bb81f1e8668405ca53583426b27c74da8673be5683fdf776 cases.jsonl
+4b8cd9fcde178f72ebaf3337051355ad1acb225a32bf8715b3333f7856a0964e candidate.json
+python3 -O -B research/work-items/RE-008-node115-i3926-step2-b/verify.py --compare
+RE-008-node115-i3926-step2-b #3926 08e782023b18634e8586235b0457bd5b641c9e5c a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+object rustc --edition=2024 -O -Coverflow-checks=yes -Crelocation-model=pie --emit=obj --crate-type=cdylib -Clto=thin --crate-name=walk -Ccodegen-units=16 walk.rs
+native rustc --edition=2024 -O -Coverflow-checks=yes -Crelocation-model=pie --cfg replay -Ccodegen-units=1 walk.rs -o replay
+two clean serial builds identical: 14 objects
+0x2e20b00 unmatched-extent 1517 1519 16 None None
+0x24c5ba0 relocation-qualified 477 477 5 457 477
+0x1c89780 relocation-qualified 2499 2499 40 2339 2499
+0x246fa80 unmatched 849 849 6 811 835
+four-unit walk 1005 bytes, unmatched
+target / placed objects / native Rust: 332 cases 212 expected rejections
+26 conditional sites reached, 24 both ways
+separate forced edges: ring Ok(len), first set allocation returns null
+control (0, 0, 0, 5) 0x2e20d98 target and Rust mutations rejected
+control (1, 2, 11, 0) 0x2e20ff6 target and Rust mutations rejected
+control (0, 1, 96, 1) 0x2e21038 target and Rust mutations rejected
+control (1, 0, 11, 2) 0x2e21012 target and Rust mutations rejected
+49f0ff695b75022232fea145baa29154e4e9cab69303ad15bdaf9053e8199534 records.json
+1fec952f7afc74801a13c55e5b3416e61b6867310e66ced120713ab34aa43c2a walk.hex
+33827bbc3c9a9dc1bb81f1e8668405ca53583426b27c74da8673be5683fdf776 cases.jsonl
+4b8cd9fcde178f72ebaf3337051355ad1acb225a32bf8715b3333f7856a0964e candidate.json
+all retained outputs agree
+Live overlap audit 2cc1c88305376be1866d2e250582178a9de8736b
+1132 registry files
+dep-rust-alloc-01.json windows 0x246fa80 0x246fa80 849 node115-rust-vendor-w5-rust-alloc-246fa80 offset-aligned
+dep-rust-alloc-01.json windows 0x1c89780 0x1c89780 2499 node115-coll-w12-1c89780 offset-aligned
+fde-twins-foundation.json windows 0x24c5ba0 0x24c5ba0 477 node115-fde-twin-24c5ba0 offset-aligned
+byte-coverage.json windows 0x246fa80 0x246fa80 849 node115-rust-vendor-w5-rust-alloc-246fa80 offset-aligned
+byte-coverage.json windows 0x1c89780 0x1c89780 2499 node115-coll-w12-1c89780 offset-aligned
+byte-coverage.json windows 0x24c5ba0 0x24c5ba0 477 node115-fde-twin-24c5ba0 offset-aligned
+Audit end 2cc1c88305376be1866d2e250582178a9de8736b

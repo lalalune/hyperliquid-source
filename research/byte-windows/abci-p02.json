@@ -3224,6 +3224,247 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-i3923-delayed-action-broadcaster-field-3d31750",
+      "label": "action-wire: rmp_serde Compound::serialize_field for DelayedAction.broadcaster (key broadcaster), an externally tagged enum {Evm(FixedBytes<32>) via 0x3d3fa20, Broadcaster(H160) via impl-serde to_hex_raw}, rmp-serde 1.3 serializer over a one-pointer Vec<u8> writer (built here with to_vec / to_vec_named), runtime struct-map flag (0x3d31750)",
+      "component": "action-wire",
+      "target": "node115",
+      "start": 64165712,
+      "end": 64166095,
+      "target_body_sha256": "09ce1d6276fa4bdf2c2a0ac489214e9ed1ae1976e185b36c4c89468061f5fe3b",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-delayed-action-broadcaster-field-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "16430b975d96832a0c2421e6165c8a89a774b544a2f63887e8b517a11819d2f9"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+      "evidence": "research/work-items/RE-009-i3923-delayed-action-broadcaster-field-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-delayed-action-broadcaster-field-115/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3923-delayed-action-broadcaster-field-3d37290",
+      "label": "action-wire: rmp_serde Compound::serialize_field for DelayedAction.broadcaster (key broadcaster), same enum {Evm(FixedBytes<32>) via 0x3d40650, Broadcaster(H160) via impl-serde to_hex_raw}, &mut rmp_serde::Serializer<Vec<u8>> (marker and key writes inline) (0x3d37290)",
+      "component": "action-wire",
+      "target": "node115",
+      "start": 64189072,
+      "end": 64189845,
+      "target_body_sha256": "f2f7a2f408a0119529115925b259a6d05f3513d2cfa2070ca1395d7fee8f17f7",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-delayed-action-broadcaster-field-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 383,
+        "body_sha256": "2d00e10c3797667ee9c1c4d0cf76f7e3c6b152eee9c11cf66a386e817a4f03a4"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+      "evidence": "research/work-items/RE-009-i3923-delayed-action-broadcaster-field-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-delayed-action-broadcaster-field-115/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3923-rayon-collect-reduce-vec-3657f90",
+      "label": "rayon 1.10.0 <CollectReducer as Reducer<CollectResult<T>>>::reduce, T = Vec of a 0x70-byte Option-wrapped enum (u16 tag, None niche 0x1a2; element type is a layout-equivalent stand-in) (0x3657f90)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 56983440,
+      "end": 56983928,
+      "target_body_sha256": "33b724cc43d8dc3410686ca2fc00b1af76e408bd4a00bd5eedac18cee14fef5e",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-rayon-collect-reduce-vec-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "f54609e731fca538226218f5ddf99022ff22065d496015f984e18c90aa98cc71"
+      },
+      "source_kind": "vendored rayon 1.10.0 build (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 16 codegen units) of a stand-in crate",
+      "boundary_basis": "Complete #115 .text FDE, equal rustc symbol size, CFI rows and LSDA bytes equal; relocation-qualified, every relocation destination listed",
+      "evidence": "research/work-items/RE-009-i3923-rayon-collect-reduce-vec-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-rayon-collect-reduce-vec-115/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-i3923-vec-option-e70-drop-36cf2f0",
+      "label": "core::ptr::drop_in_place::<Vec<Option<E>>>, 0x70-byte element, E drop 0x3d8d370 out of line (stand-in type) (0x36cf2f0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 57471728,
+      "end": 57471954,
+      "target_body_sha256": "e99f2be5b601448675a738cf405c55639ca53735b9797e68c7761344f7248c42",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-rayon-collect-reduce-vec-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 808,
+        "body_sha256": "dffdd75754932d0229e6ff52c0d113417d52ece09a80d880f8dbcb5b16deba0b"
+      },
+      "source_kind": "vendored rayon 1.10.0 build (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 16 codegen units) of a stand-in crate",
+      "boundary_basis": "Complete #115 .text FDE, equal rustc symbol size, CFI rows and LSDA bytes equal; relocation-qualified, every relocation destination listed",
+      "evidence": "research/work-items/RE-009-i3923-rayon-collect-reduce-vec-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-rayon-collect-reduce-vec-115/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-core"
+    },
+    {
+      "id": "node115-i3923-rayon-chain-run-inline-35c4d00",
+      "label": "rayon_core 1.12.1 StackJob::run_inline for the b side of a Chain::drive_unindexed join: fresh LengthSplitter, bridge helper 0x3ebf010, JobResult<LinkedList<Vec<22-byte row>>> drop (type arguments are layout stand-ins) (0x35c4d00)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 56380672,
+      "end": 56381095,
+      "target_body_sha256": "8ec9ab82295a87696e96b69ec09596e209c91e5ed6881c99292bc6e85866080b",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-rayon-chain-run-inline-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "95137b927b21a8921c16ed14bbb3d5970e4f59786ed3e7151c11334c41144256"
+      },
+      "source_kind": "vendored rayon 1.10.0 / rayon-core 1.12.1 build (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 16 codegen units) of a stand-in crate",
+      "boundary_basis": "Complete #115 .text FDE, equal rustc symbol size, CFI rows and LSDA bytes equal; relocation-qualified, every relocation destination listed",
+      "evidence": "research/work-items/RE-009-i3923-rayon-chain-run-inline-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-rayon-chain-run-inline-115/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-i3923-rayon-chain-join-context-35cf520",
+      "label": "rayon_core 1.12.1 join_context::{{closure}} for the Chain::drive_unindexed join of the same chain collect: job b on the local deque (crossbeam-deque 0.8.5 resize 0x432be90), job a via bridge helper 0x3ebf010 (type arguments are layout stand-ins) (0x35cf520)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 56423712,
+      "end": 56424965,
+      "target_body_sha256": "0caad7ac07c69d3b209507fe4b2f91f525c3bbd59118cad760ff2462192e66b3",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-rayon-chain-run-inline-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 423,
+        "body_sha256": "92f7f68aa3e61d80a8644c14c5cdea5a4746592478fddb90bd0b00a4d7200a19"
+      },
+      "source_kind": "vendored rayon 1.10.0 / rayon-core 1.12.1 build (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 16 codegen units) of a stand-in crate",
+      "boundary_basis": "Complete #115 .text FDE, equal rustc symbol size, CFI rows and LSDA bytes equal; relocation-qualified, every relocation destination listed",
+      "evidence": "research/work-items/RE-009-i3923-rayon-chain-run-inline-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-rayon-chain-run-inline-115/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-i3923-rayon-chain-stackjob-execute-3718110",
+      "label": "rayon_core 1.12.1 <StackJob<SpinLatch, F, LinkedList<Vec<22-byte row>>> as Job>::execute for the same chain collect job b (type arguments are layout stand-ins) (0x3718110)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 57770256,
+      "end": 57771037,
+      "target_body_sha256": "f411faa96082417410cf46daccf6f9b5022bcc99eac265e379376061d046e379",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-rayon-chain-run-inline-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 1676,
+        "body_sha256": "ee8fd45604f3b23d0d6266f6a0b2983a9ae7b3ed4832a2a7961fc151cc96c985"
+      },
+      "source_kind": "vendored rayon 1.10.0 / rayon-core 1.12.1 build (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 16 codegen units) of a stand-in crate",
+      "boundary_basis": "Complete #115 .text FDE, equal rustc symbol size, CFI rows and LSDA bytes equal; relocation-qualified, every relocation destination listed",
+      "evidence": "research/work-items/RE-009-i3923-rayon-chain-run-inline-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-rayon-chain-run-inline-115/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-i3923-rayon-chain-drive-unindexed-44ec310",
+      "label": "rayon 1.10.0 <Chain<A, B> as ParallelIterator>::drive_unindexed: two slice iterators, consumer split at a.len(), join through in_worker 0x3b91740, list reduce (type arguments are layout stand-ins) (0x44ec310)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 72270608,
+      "end": 72270850,
+      "target_body_sha256": "21acd3d185c569891c55dc0474c9d6a9549e0b4df25a7435f16999190964abde",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-rayon-chain-run-inline-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 2457,
+        "body_sha256": "0e51c67e3ec6b9c82f3f588b1d75d7dcfd2dd2d73b3be2018c2e897ae9a8ae46"
+      },
+      "source_kind": "vendored rayon 1.10.0 / rayon-core 1.12.1 build (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 16 codegen units) of a stand-in crate",
+      "boundary_basis": "Complete #115 .text FDE, equal rustc symbol size, CFI rows and LSDA bytes equal; relocation-qualified, every relocation destination listed",
+      "evidence": "research/work-items/RE-009-i3923-rayon-chain-run-inline-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-rayon-chain-run-inline-115/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-i3923-error-row-describe-fold-3d3a360",
+      "label": "alloc <vec::IntoIter<Option<Error>> as Iterator>::fold for the Vec<Option<String>> collect of 0x3d72990: None rows (tag 0x1a2) give None, other rows go through the reply converter 0x46de430 with a captured byte, then the shared Error drop (row type is a 16-aligned 0x70-byte layout stand-in) (0x3d3a360)",
+      "component": "action-wire",
+      "target": "node115",
+      "start": 64201568,
+      "end": 64201972,
+      "target_body_sha256": "090840398eb614c4155778f48caae57a91697271f385766c0864c03606c88473",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-error-row-describe-fold-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "78f9cb151f3b20d8cd22a96c797a8474960531e483b2ccc0b25bbdad775e712e"
+      },
+      "source_kind": "rustc 1.95.0 sysroot alloc instance built in a stand-in crate (ThinLTO, opt-level 3, overflow checks, 16 codegen units)",
+      "boundary_basis": "Complete #115 .text FDE, equal rustc symbol size, CFI rows and LSDA bytes equal; relocation-qualified, every relocation destination listed",
+      "evidence": "research/work-items/RE-009-i3923-error-row-describe-fold-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-error-row-describe-fold-115/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-alloc"
     }
   ]
 }

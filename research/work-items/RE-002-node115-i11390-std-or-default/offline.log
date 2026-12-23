@@ -1,0 +1,15 @@
+$ bash research/work-items/RE-002-node115-i11390-std-or-default/build.sh $TMPDIR/cdb && bash research/work-items/RE-002-node115-i11390-std-or-default/build.sh $TMPDIR/cdb2   (rustc 1.95.0; cargo output: Finished release)
+$ python3 research/work-items/RE-002-node115-i11390-std-or-default/check.py $TMPDIR/cdb $TMPDIR/cdb2 --register   (registry at 73eb63e2fd)
+objects 120 nodes 644 code 230 bytes 77099
+objects 120 nodes 644 code 230 bytes 77099
+RE-002 #11390 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x22f3160 0x22f3377 535 raw equal 474 outside fields 471 fields 16 {'equal': 14, 'open': 2} LSDA rows 6 data objects 6
+  <std::sync::once::Once>::call_once_force::<<std::sync::once_lock::OnceLock<revm_bytecode::bytecode::Bytecode>>::initialize<<std::sync::once_lock::OnceLock<revm_bytecode::bytecode::Bytecode>>::get_or_init<<revm_bytecode::bytecode::Bytecode>::default_ref::{closure#0}>::{closure#0}, !>::{closure#0}>::{closure#0}
+0x29aef60 0x29af25e 766 raw equal 706 outside fields 706 fields 15 {'equal': 11, 'open': 4} LSDA rows 4 data objects 4
+  <std::collections::hash::map::Entry<alloy_primitives::bits::address::Address, revm_database::in_memory_db::DbAccount>>::or_default
+two builds equal; code, data, frame and omitted-field controls rejected
+registered 2 windows in research/byte-windows.json
+$ python3 research/work-items/RE-002-node115-i11390-std-or-default/check.py $TMPDIR/cdb $TMPDIR/cdb2   (check mode)
+two builds equal; code, data, frame and omitted-field controls rejected
+$ overlaps.py | wc -l
+0

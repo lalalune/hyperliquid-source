@@ -12,9 +12,18 @@ LABELS = {
 }
 
 
+WITHDRAWN = {
+    0x25EBD70: "extent already registered by RE-001-i3929-shared-copy-vtable (node115-shared-copy-vtable-25ebd70, "
+               "merged 3cef1f8dfb at 2026-12-23T08:13Z) before this packet landed (1f0bc1d972, 09:52Z); "
+               "comparison kept, not registered",
+}
+
+
 def rows(proof, rel):
     for i, r in enumerate(proof["records"]):
         start = r["start"]
+        if start in WITHDRAWN:
+            continue
         yield dict(
             id=f"node115-http-anyclone-clone-box-{start:x}", label=LABELS[start], component=OWNER,
             target="node115", start=start, end=r["end"], target_body_sha256=r["target_body_sha256"],
@@ -32,10 +41,17 @@ def main():
     rel = HERE.relative_to(ROOT).as_posix()
     proof = json.loads((HERE / "records.json").read_text())
     windows = list(rows(proof, rel))
-    (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=windows), separators=(",", ":")) + "\n")
+    withdrawn = [dict(start=hex(r["start"]), end=hex(r["end"]), reason=WITHDRAWN[r["start"]])
+                 for r in proof["records"] if r["start"] in WITHDRAWN]
+    (HERE / "withdrawn.json").write_text(json.dumps(dict(withdrawn=withdrawn), indent=1) + "\n")
     path = ROOT / "research/byte-windows.json"
     index = json.loads(path.read_text())
-    index["shards"] = sorted({*index["shards"], SHARD})
+    if windows:
+        (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=windows), separators=(",", ":")) + "\n")
+        index["shards"] = sorted({*index["shards"], SHARD})
+    else:
+        (ROOT / SHARD).unlink(missing_ok=True)
+        index["shards"] = sorted(set(index["shards"]) - {SHARD})
     for name in ("bodies.bin", "records.json"):
         index["evidence_sha256"][f"{rel}/{name}"] = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
     path.write_text(json.dumps(index, separators=(",", ":")) + "\n")

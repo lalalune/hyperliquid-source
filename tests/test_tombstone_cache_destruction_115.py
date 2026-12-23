@@ -198,6 +198,18 @@ eq(chain2.inner_dispose(), "decremented", "inner dispose decrement path")
 eq(chain2.use_count, 2, "inner dispose decrements the use count")
 check(not chain2.destroyed, "inner dispose decrement does not destroy")
 
+# Cold last-use path (0x5f0a2ca..0x5f0a314 -> jmp 0x5d35070): use=1 with weak=2
+# must still dispose the cache, decrement weak_count (2 -> 1), and leave the
+# control block undestroyed while the remaining weak observer is live.
+chain_cold = m.SharedPtrChain(m.Cache(entries=[("a", 1)]), use_count=1, weak_count=2)
+res_cold = chain_cold.inner_dispose()
+check(isinstance(res_cold, list) and res_cold[0] == "cache_dispose",
+      "inner dispose cold path disposes cache when use=1, weak=2")
+check("cache_destroy" not in res_cold and not chain_cold.destroyed,
+      "inner dispose cold path does not destroy control block while weak>0")
+eq((chain_cold.use_count, chain_cold.weak_count), (0, 1),
+   "inner dispose cold path leaves use=0, weak=1")
+
 # --- RB-erase --------------------------------------------------------------
 def node(i, left=None, right=None):
     return {"id": i, "left": left, "right": right}

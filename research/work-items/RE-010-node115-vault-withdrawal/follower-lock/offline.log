@@ -1,0 +1,163 @@
+Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+c73653ebc5173064f2811df28c9b10a81fbd464658e45b729a2f7633fcda4cd4  tools/vault_withdraw_gate_115.py
+fb6d4b9c4e93e5d41bd1a61475a2f9180e22b4037ce8ce2eda7805f6e01f0b4c  research/work-items/RE-001-node115-vaults-behavior-followers/verify.py
+c09d3eafd58ff34ac2a685bd555a195e1b36f1dd17334323b11fef75c3c9fd02  src/vaults/Cargo.lock
+d116f262cd94c3617dfd4f912d3223ea2f723994b1484ff99ffa147ecfd6b70d  src/vaults/src/lib.rs
+6c290cd2b42892434d15d5cc895917eb53dfb56350877a0cbdd30e9220f51fc3  src/vaults/src/withdraw.rs
+a8b278e646e48f7a8f81e500321a868ceb2dbc61547f4d01c4e6c1b6cd727e26  src/vaults/src/followers.rs
+b8cdcd7b20c8c94f15ad4406403f336457ad074ffa7f2825e1381f8c9416c150  src/vaults/tests/relationship_equity_helper_115.rs
+67bc8ebbe9ca44360f7c7dfe337fa1b6bf06d82991374687b7dbcd9f39246a03  src/vaults/tests/relationship_equity_helper_115.tsv
+fac9a05886be6c0f53b6c74516000a7d1e35a1c89f30592502e8454af1265787  src/vaults/tests/relationship_equity_duration_115.tsv
+Caller +0x24, +0x2c, and +0x78
+ 44acf02:	8b 43 2c             	mov    eax,DWORD PTR [rbx+0x2c]
+ 44acf05:	89 44 24 28          	mov    DWORD PTR [rsp+0x28],eax
+ 44acf09:	48 8b 43 24          	mov    rax,QWORD PTR [rbx+0x24]
+ 44acf0d:	48 89 44 24 20       	mov    QWORD PTR [rsp+0x20],rax
+ 44acf12:	f2 41 0f 10 46 78    	movsd  xmm0,QWORD PTR [r14+0x78]
+ 44acf18:	ff 15 52 40 03 02    	call   QWORD PTR [rip+0x2034052]        # 64e0f70
+ 44acf1e:	89 d6                	mov    esi,edx
+ 44acf20:	b9 00 ca 9a 3b       	mov    ecx,0x3b9aca00
+ 44acf25:	48 f7 e1             	mul    rcx
+ 44acf28:	48 89 c1             	mov    rcx,rax
+ 44acf2b:	89 f0                	mov    eax,esi
+ 44acf2d:	48 01 c1             	add    rcx,rax
+ 44acf30:	48 83 d2 00          	adc    rdx,0x0
+ 44acf34:	48 b8 ff ff ff ff ff ff ff 7f 	movabs rax,0x7fffffffffffffff
+ 44acf3e:	48 39 c1             	cmp    rcx,rax
+ 44acf41:	48 0f 43 c8          	cmovae rcx,rax
+ 44acf45:	48 85 d2             	test   rdx,rdx
+ 44acf48:	48 0f 45 c8          	cmovne rcx,rax
+00000000064e0aa0  0000000000000008 R_X86_64_RELATIVE                         16290d0
+00000000064e0f70  0000000000000008 R_X86_64_RELATIVE                         15ed960
+00000000064e0f78  0000000000000008 R_X86_64_RELATIVE                         162a9a0
+00000000064e1890  0000000000000008 R_X86_64_RELATIVE                         63efe40
+Regression on base a36dd65e75a1e806415596d785c67d3a2c53ac6b
+error[E0599]: no method named `lockup_until` found for enum `FollowerMap<V>` in the current scope
+   --> tests/relationship_equity_helper_115.rs:129:23
+    |
+129 |             followers.lockup_until(&user, f64::from_bits(lockup_secs_bits)),
+    |                       ^^^^^^^^^^^^ method not found in `FollowerMap<FollowerLockup>`
+Control using only whole seconds
+running 2 tests
+test lockup_converts_seconds_before_the_signed_nanosecond_cap ... FAILED
+test relationship_equity_helper_matches_interpreted_binary_rows ... FAILED
+
+failures:
+
+---- lockup_converts_seconds_before_the_signed_nanosecond_cap stdout ----
+
+thread 'lockup_converts_seconds_before_the_signed_nanosecond_cap' (572504) panicked at tests/relationship_equity_helper_115.rs:163:13:
+assertion `left == right` failed: 0.0009765625
+  left: NaiveTimestamp { date_raw: 16138266, secs: 0, nanos: 0 }
+ right: NaiveTimestamp { date_raw: 16138266, secs: 0, nanos: 976562 }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- relationship_equity_helper_matches_interpreted_binary_rows stdout ----
+
+thread 'relationship_equity_helper_matches_interpreted_binary_rows' (572505) panicked at tests/relationship_equity_helper_115.rs:128:9:
+assertion `left == right` failed: deque:2:0	7	7:0x00f6401a:0:0	0x3e112e0be826d695	0	1	0x00f6401a	0	1	1
+  left: NaiveTimestamp { date_raw: 16138266, secs: 0, nanos: 0 }
+ right: NaiveTimestamp { date_raw: 16138266, secs: 0, nanos: 1 }
+
+
+failures:
+    lockup_converts_seconds_before_the_signed_nanosecond_cap
+    relationship_equity_helper_matches_interpreted_binary_rows
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test relationship_equity_helper_115`
+Both implementations tested after restoring the duration conversion
+profile dev
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test lock_duration_rounding_and_both_saturation_steps ... ok
+test accepted_top_up_relocks_the_whole_position_but_a_rejection_does_not ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test follower_lockup_until_preserves_and_exits_leap_seconds_without_extra_second ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test lockup_converts_seconds_before_the_signed_nanosecond_cap ... ok
+test relationship_equity_helper_matches_interpreted_binary_rows ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+79 passed 0 failed
+profile release
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test lock_duration_rounding_and_both_saturation_steps ... ok
+test accepted_top_up_relocks_the_whole_position_but_a_rejection_does_not ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test follower_lockup_until_preserves_and_exits_leap_seconds_without_extra_second ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test lockup_converts_seconds_before_the_signed_nanosecond_cap ... ok
+test relationship_equity_helper_matches_interpreted_binary_rows ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+79 passed 0 failed
+test_manifest_sha256 (tests.test_vaults_behavior_followers_115.VaultsBehaviorFollowers115Test.test_manifest_sha256) ... ok
+test_rows_rederive_and_controls_bite (tests.test_vaults_behavior_followers_115.VaultsBehaviorFollowers115Test.test_rows_rederive_and_controls_bite) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 10.145s
+
+OK
+warning: this function has too many arguments (8/7)
+   --> src/amount.rs:382:1

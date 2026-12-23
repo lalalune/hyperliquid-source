@@ -1,0 +1,409 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "lock_sha256": "c57aedb24ca3d714857084b6ce7842c97042ab0c1a4ae429dbd9e1d1fc784ea3",
+  "probe_sha256": "920cb21a18741a85fb4b34c7ee5a41804e4cc5f6a0b3b6996b739cd06ebd6ecc",
+  "helper_sha256": {
+    "_rjem_je_sdallocx": [
+      104193584,
+      "714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61"
+    ],
+    "panic_fmt": [
+      23596672,
+      "28fc3434a04bb9e49d5a0164306a5c31abf6bce26425d99d27031ac1c9beb2e3"
+    ],
+    "panic_in_cleanup": [
+      23596203,
+      "7604c0d4f26a7d70e59c5dcb8a39928bfd7207a5d4439d91d8fb1e50be9846e7"
+    ]
+  },
+  "placement": {
+    "plans": {
+      "TxEip7702": {
+        "binds": {
+          "_rjem_je_sdallocx": 105772192,
+          "panic_fmt": 105772728,
+          "panic_in_cleanup": 105772224,
+          "_Unwind_Resume": 104794704,
+          "inner": 24560032,
+          "literal": 4714181,
+          "location": 104911080
+        },
+        "before": {
+          "frame": 24215840,
+          "pc": 24216048,
+          "literal": 4714181,
+          "location": 104911080
+        },
+        "after": {
+          "frame": 24218464,
+          "pc": 24218593,
+          "literal": 4714181,
+          "location": 104911080
+        }
+      },
+      "TxEip4844": {
+        "binds": {
+          "_rjem_je_sdallocx": 105772192,
+          "panic_fmt": 105772728,
+          "panic_in_cleanup": 105772224,
+          "_Unwind_Resume": 104794704,
+          "inner": 24560032,
+          "literal": 4723978,
+          "location": 104924808
+        },
+        "before": {
+          "frame": 24558560,
+          "pc": 24558768,
+          "literal": 4723978,
+          "location": 104924808
+        },
+        "after": {
+          "frame": 24558944,
+          "pc": 24558973,
+          "literal": 4723978,
+          "location": 104924808
+        }
+      }
+    },
+    "matching_children": [
+      24068592,
+      24227344,
+      24560032,
+      25814256,
+      31112016,
+      36765184,
+      43976800,
+      50487872,
+      64566928,
+      66293152,
+      69417456,
+      70610768,
+      75966032,
+      94707216,
+      95567008
+    ],
+    "peer_count": 281,
+    "literal": "internal error: entered unreachable code: invalid Once state",
+    "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sys/sync/once/futex.rs",
+    "locations": [
+      104849464,
+      104893544,
+      104905584,
+      104909632,
+      104911080,
+      104924264,
+      104924808,
+      104925840,
+      104986952,
+      104999448,
+      105045640,
+      105084984,
+      105101032,
+      105140408,
+      105197184,
+      105271032,
+      105311680,
+      105356664,
+      105359312,
+      105372960,
+      105400584,
+      105413536,
+      105468592,
+      105475240,
+      105489216,
+      105512720,
+      105559576,
+      105582456,
+      105606424,
+      105630656,
+      105640112,
+      105642440,
+      105642712,
+      105643040,
+      105647656,
+      105672664
+    ],
+    "source_coordinates": [
+      91,
+      18
+    ]
+  },
+  "records": [
+    {
+      "start": 24216096,
+      "end": 24216375,
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCs1eyqcYdwlbh_15alloy_consensus6signed6SignedNtNtNtBL_11transaction7eip77029TxEip7702EECskhoYrSjoBle_14signed_cleanup",
+      "source_offset": 0,
+      "source_body_sha256": "30196b2d99a3e1edbbb3fabca43758421d7385af530bf6ed35ccdd15697239cc",
+      "target_body_sha256": "30196b2d99a3e1edbbb3fabca43758421d7385af530bf6ed35ccdd15697239cc",
+      "compiler_sha256": "f786643261136c834a09e851902b246d3f6afcd5d3fde586d80adcad54322bbd",
+      "compiler_fields": [
+        {
+          "offset": 38,
+          "kind": 9,
+          "addend": -4,
+          "role": "_rjem_je_sdallocx",
+          "width": 4
+        },
+        {
+          "offset": 106,
+          "kind": 9,
+          "addend": -4,
+          "role": "_rjem_je_sdallocx",
+          "width": 4
+        },
+        {
+          "offset": 144,
+          "kind": 9,
+          "addend": -4,
+          "role": "_rjem_je_sdallocx",
+          "width": 4
+        },
+        {
+          "offset": 198,
+          "kind": 2,
+          "addend": -4,
+          "role": "literal",
+          "width": 4
+        },
+        {
+          "offset": 205,
+          "kind": 2,
+          "addend": -4,
+          "role": "location",
+          "width": 4
+        },
+        {
+          "offset": 216,
+          "kind": 9,
+          "addend": -4,
+          "role": "panic_fmt",
+          "width": 4
+        },
+        {
+          "offset": 242,
+          "kind": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume",
+          "width": 4
+        },
+        {
+          "offset": 249,
+          "kind": 2,
+          "addend": -4,
+          "role": "literal",
+          "width": 4
+        },
+        {
+          "offset": 256,
+          "kind": 2,
+          "addend": -4,
+          "role": "location",
+          "width": 4
+        },
+        {
+          "offset": 267,
+          "kind": 9,
+          "addend": -4,
+          "role": "panic_fmt",
+          "width": 4
+        },
+        {
+          "offset": 275,
+          "kind": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "width": 4
+        }
+      ],
+      "unlinked": {
+        "bytes": 279,
+        "raw_equal_bytes": 235,
+        "relocation_bytes": 44,
+        "non_relocation_bytes": 235,
+        "equal_non_relocation_bytes": 235,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          38,
+          39,
+          40,
+          41,
+          106,
+          107,
+          108,
+          109,
+          144,
+          145,
+          146,
+          147,
+          198,
+          199,
+          200,
+          201,
+          205,
+          206,
+          207,
+          208,
+          216,
+          217,
+          218,
+          219,
+          242,
+          243,
+          244,
+          245,
+          249,
+          250,
+          251,
+          252,
+          256,
+          257,
+          258,
+          259,
+          267,
+          268,
+          269,
+          270,
+          275,
+          276,
+          277,
+          278
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "literal_flips_rejected": 235,
+      "matching_fdes": [
+        24216096
+      ],
+      "shifted_fields_rejected": 11,
+      "other_cluster_rejected": 2
+    },
+    {
+      "start": 24558816,
+      "end": 24558929,
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCs1eyqcYdwlbh_15alloy_consensus6signed6SignedNtNtNtBL_11transaction7eip48449TxEip4844EECskhoYrSjoBle_14signed_cleanup",
+      "source_offset": 279,
+      "source_body_sha256": "6a8faf48f910e0d78fdb321f094ef122b63e2f235f57b92153df895c04fdd867",
+      "target_body_sha256": "6a8faf48f910e0d78fdb321f094ef122b63e2f235f57b92153df895c04fdd867",
+      "compiler_sha256": "06d1ef2ba02fe9ca466e732090b839fcc179ed5fd6c22d85308d2d84bece57b2",
+      "compiler_fields": [
+        {
+          "offset": 5,
+          "kind": 4,
+          "addend": -4,
+          "role": "inner",
+          "width": 4
+        },
+        {
+          "offset": 32,
+          "kind": 2,
+          "addend": -4,
+          "role": "literal",
+          "width": 4
+        },
+        {
+          "offset": 39,
+          "kind": 2,
+          "addend": -4,
+          "role": "location",
+          "width": 4
+        },
+        {
+          "offset": 50,
+          "kind": 9,
+          "addend": -4,
+          "role": "panic_fmt",
+          "width": 4
+        },
+        {
+          "offset": 76,
+          "kind": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume",
+          "width": 4
+        },
+        {
+          "offset": 83,
+          "kind": 2,
+          "addend": -4,
+          "role": "literal",
+          "width": 4
+        },
+        {
+          "offset": 90,
+          "kind": 2,
+          "addend": -4,
+          "role": "location",
+          "width": 4
+        },
+        {
+          "offset": 101,
+          "kind": 9,
+          "addend": -4,
+          "role": "panic_fmt",
+          "width": 4
+        },
+        {
+          "offset": 109,
+          "kind": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "width": 4
+        }
+      ],
+      "unlinked": {
+        "bytes": 113,
+        "raw_equal_bytes": 79,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 77,
+        "equal_non_relocation_bytes": 77,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          5,
+          6,
+          32,
+          33,
+          34,
+          35,
+          39,
+          40,
+          41,
+          42,
+          50,
+          51,
+          52,
+          53,
+          76,
+          77,
+          78,
+          79,
+          83,
+          84,
+          85,
+          86,
+          90,
+          91,
+          92,
+          93,
+          101,
+          102,
+          103,
+          104,
+          109,
+          110,
+          111,
+          112
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "literal_flips_rejected": 77,
+      "matching_fdes": [
+        24558816
+      ],
+      "shifted_fields_rejected": 9,
+      "other_cluster_rejected": 2
+    }
+  ]
+}

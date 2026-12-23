@@ -31,7 +31,6 @@ start_va	end_va	size	inventories	state	owner	rule	evidence
 0x22e7ad0	0x22e7f7e	1198	risk exchange	settled	component:risk	own-location	l1/src/spot_clearinghouse/cl_trait.rs:626
 0x22ec540	0x22ec62a	234	abci action-wire	open	crate:rmp_serde	callers-dependency	all 1 callers
 0x22ec9b0	0x22ed1ec	2108	abci exchange	settled	component:abci	own-location	l1/src/abci/state.rs:460
-0x232d8b0	0x232d9db	299	serialization node-runtime	lead	component:node-runtime	registered-claim	component of the window; its label names no type or path that agrees
 0x235a050	0x235a26e	542	staking exchange	settled	component:exchange	registered-component	label
 0x23cdb30	0x23cdf69	1081	orderbook exchange	open	crate:indexmap	library-location	Locations of crate:indexmap
 0x23cdf70	0x23ce3d6	1126	orderbook exchange	open	crate:indexmap	library-location	Locations of crate:indexmap
@@ -100,11 +99,6 @@ start_va	end_va	size	inventories	state	owner	rule	evidence
 0x26a5890	0x26a5f68	1752	abci storage info-api	lead	component:info-api	registered-claim	component of the window; its label names no type or path that agrees
 0x26a5f70	0x26a6648	1752	abci storage info-api	lead	component:info-api	registered-claim	component of the window; its label names no type or path that agrees
 0x26a6650	0x26a6aed	1181	abci storage info-api	lead	component:info-api	registered-claim	component of the window; its label names no type or path that agrees
-0x26fe940	0x26ff205	2245	serialization transport	lead	component:transport	registered-claim	component of the window; its label names no type or path that agrees
-0x26ff210	0x26ff830	1568	serialization transport	lead	component:transport	registered-claim	component of the window; its label names no type or path that agrees
-0x26ff830	0x270000c	2012	serialization transport	lead	component:transport	registered-claim	component of the window; its label names no type or path that agrees
-0x2700010	0x27005d1	1473	serialization transport	lead	component:transport	registered-claim	component of the window; its label names no type or path that agrees
-0x27005e0	0x2700cb6	1750	serialization transport	lead	component:transport	registered-claim	component of the window; its label names no type or path that agrees
 0x273ebc0	0x273f3ad	2029	node-runtime info-api	open	crate:axum	callers-dependency	all 1 callers
 0x274b760	0x274b889	297	action-wire l1-shared	open	component:action-dispatch	callers-first-party	all 1 callers
 0x276d0f0	0x276d1cf	223	assets exchange	lead	component:assets	callers-first-party	all 1 callers
@@ -462,14 +456,6 @@ start_va	end_va	size	inventories	state	owner	rule	evidence
 0x4dffb70	0x4dffc35	197	consensus node-runtime	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
 0x4dffc40	0x4e00154	1300	consensus node-runtime	lead	component:consensus	callers-first-party	all 1 callers
 0x4e00160	0x4e00690	1328	consensus node-runtime	lead	component:consensus	callers-first-party	all 1 callers
-0x4e05490	0x4e05550	192	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
-0x4e05550	0x4e055cf	127	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
-0x4e05940	0x4e059c3	131	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
-0x4e059d0	0x4e05ac2	242	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
-0x4e465a0	0x4e46b47	1447	serialization transport	lead	component:transport	registered-claim	component of the window; its label names no type or path that agrees
-0x4e48760	0x4e48cb4	1364	serialization transport	lead	component:transport	registered-claim	component of the window; its label names no type or path that agrees
-0x4e49490	0x4e49960	1232	serialization transport	lead	component:transport	registered-claim	component of the window; its label names no type or path that agrees
-0x4e4a1e0	0x4e4a738	1368	serialization transport	lead	component:transport	registered-claim	component of the window; its label names no type or path that agrees
 0x4fac470	0x4fac699	553	node-runtime transport	open		none	listed by several inventories: node-runtime, transport
 0x4fadcc0	0x4fae0fb	1083	consensus node-runtime	lead	component:consensus	callers-first-party	all 1 callers
 0x4fae100	0x4fae2e6	486	consensus node-runtime	open	sysroot:std	library-location	Locations of sysroot:std
@@ -506,7 +492,6 @@ start_va	end_va	size	inventories	state	owner	rule	evidence
 0x51ca4e0	0x51ca7c4	740	vaults bridge	open		none	listed by several inventories: vaults, bridge
 0x51cf360	0x51d0f70	7184	bridge node-runtime	settled	component:node-runtime	own-location	node/src/aux.rs:262
 0x51fb310	0x51fb49a	394	vaults bridge	open	component:assets	registered-claim	component of the window; its label names no type or path that agrees
-0x5200e60	0x5201147	743	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
 0x5261d90	0x52633b6	5670	foundation node-runtime	settled	component:node-runtime	own-type	GossipConfigInner (file)
 0x532f980	0x532fa38	184	action-dispatch action-wire	settled	component:action-wire	registered-component	label
 0x532fa40	0x532faf8	184	action-dispatch action-wire	settled	component:action-wire	registered-component	label
@@ -527,7 +512,6 @@ start_va	end_va	size	inventories	state	owner	rule	evidence
 0x53d2ff0	0x53d486c	6268	vaults bridge	open	crate:serde_core	callers-dependency	all 1 callers
 0x542c500	0x542c7cf	719	serialization consensus	settled	component:serialization	registered-symbol	label
 0x542cfc0	0x542d2ba	762	serialization consensus	lead	component:serialization	registered-claim	component of the window; its label names no type or path that agrees
-0x542d860	0x542db04	676	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
 0x543ef80	0x543f08b	267	staking exchange	settled	component:exchange	registered-component	label
 0x543ffc0	0x54400cb	267	staking exchange	settled	component:exchange	registered-component	label
 0x5443930	0x5444cb0	4992	exchange node-runtime	settled	component:node-runtime	own-location	node/src/node.rs:659
@@ -576,16 +560,6 @@ start_va	end_va	size	inventories	state	owner	rule	evidence
 0x57d27d0	0x57d2c87	1207	foundation node-runtime	open	sysroot:std	library-location	Locations of sysroot:std
 0x57d2c90	0x57d2f7c	748	foundation node-runtime	lead	component:node-runtime	registered-claim	component of the window; its label names no type or path that agrees
 0x57f8ff0	0x57f91cd	477	action-dispatch action-wire	settled, none of the claimants	sysroot:alloc	registered-symbol	registry
-0x5824840	0x5824b5b	795	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
-0x5824c60	0x5824f18	696	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
-0x58267a0	0x5826989	489	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
-0x5826b20	0x5826c6f	335	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
-0x5826c70	0x5826dbf	335	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
-0x5826f50	0x5827110	448	serialization node-runtime	settled	component:serialization	registered-symbol	label
-0x5827400	0x58275a6	422	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
-0x58275b0	0x5827755	421	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
-0x5827c90	0x5827e70	480	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
-0x5828000	0x5828154	340	serialization consensus	settled	component:serialization	registered-symbol	label
 0x58f9900	0x58f9f88	1672	orderbook node-runtime	open	crate:indexmap	library-location	Locations of crate:indexmap
 0x5921480	0x5921e12	2450	abci action-wire	lead	component:abci	callers-first-party	all 1 callers
 0x5921e20	0x59227b2	2450	abci action-wire	lead	component:abci	callers-first-party	all 1 callers
@@ -600,9 +574,6 @@ start_va	end_va	size	inventories	state	owner	rule	evidence
 0x595b1a0	0x595b512	882	abci node-runtime	settled	component:node-runtime	own-location	node/src/startup.rs:364
 0x595c600	0x595cb29	1321	consensus node-runtime	open		none	listed by several inventories: consensus, node-runtime
 0x595ec00	0x595f2d7	1751	foundation consensus	lead	component:foundation	inlined-location	most Locations; they can be inlined
-0x5966e40	0x5967054	532	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
-0x5967f70	0x596809e	302	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
-0x59680a0	0x59681cb	299	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
 0x59da3e0	0x59da498	184	action-dispatch action-wire	settled	component:action-wire	own-location	l1/src/action/withdraw3.rs:17
 0x59da4a0	0x59da558	184	action-dispatch action-wire	settled	component:action-wire	own-location	l1/src/action/withdraw3.rs:17
 0x59ec200	0x59ed8e5	5861	exchange node-runtime	settled	component:node-runtime	own-location	node/src/node.rs:659
@@ -622,8 +593,6 @@ start_va	end_va	size	inventories	state	owner	rule	evidence
 0x5a7d380	0x5a7dcdb	2395	foundation consensus	settled	component:consensus	own-location	node/src/consensus/server.rs:167
 0x5a7dce0	0x5a7e357	1655	foundation consensus	settled	component:consensus	own-location	node/src/consensus/server.rs:193
 0x5a7e360	0x5a7e539	473	foundation consensus	lead	component:foundation	inlined-location	most Locations; they can be inlined
-0x5aa9710	0x5aa9848	312	serialization node-runtime	settled	component:node-runtime	registered-component	label
-0x5aaac40	0x5aaaf54	788	serialization node-runtime	settled	component:node-runtime	registered-component	label
 0x5aabd20	0x5aabf7a	602	serialization node-runtime transport	lead	component:serialization	registered-claim	component of the window; its label names no type or path that agrees
 0x5aac7c0	0x5aacc22	1122	serialization transport	lead	component:serialization	registered-claim	component of the window; its label names no type or path that agrees
 0x5ab6df0	0x5ab72b5	1221	node-runtime transport	settled	component:transport	own-location	net_utils/src/channel.rs:117
@@ -634,7 +603,5 @@ start_va	end_va	size	inventories	state	owner	rule	evidence
 0x5af1060	0x5af14d1	1137	orderbook risk	settled	component:risk	own-location	l1/src/spot_clearinghouse/cl_trait.rs:626
 0x5af14e0	0x5af1951	1137	orderbook risk	settled	component:risk	own-location	l1/src/spot_clearinghouse/cl_trait.rs:626
 0x5b00f70	0x5b0104f	223	assets orderbook	lead	component:assets	callers-first-party	all 2 callers
-0x5b56070	0x5b561db	363	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
-0x5b5c1c0	0x5b5c2c3	259	serialization consensus	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees
 0x5b7a610	0x5b7a82e	542	staking exchange	settled	component:exchange	registered-component	label
 0x5b9c890	0x5b9caae	542	staking exchange	settled	component:exchange	registered-component	label

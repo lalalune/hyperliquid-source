@@ -38,16 +38,16 @@ verdict, and [summary.json](summary.json) holds the totals.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 324 | 349,323 | 324 (128 raw-equal) |
+| A registered | 333 | 363,997 | 333 (129 raw-equal) |
 | B own-location | 2 | 5,018 | 0 |
 | E dispatch-entry | 3 | 4,332 | 0 |
 | C private callee | 2 | 3,672 | 0 |
-| **Counted** | **331** | **362,345** | **324** |
-| library, only bridge callers | 15 | 17,338 | not counted |
-| open | 3 | 2,601 | not counted |
+| **Counted** | **340** | **377,019** | **333** |
+| library, only bridge callers | 3 | 4,250 | not counted |
+| open | 0 | 0 | not counted |
 
-`total_function_windows` for bridge is 331 in `research/progress.json`; `raw_equal_bodies` 128 and
-`normalized_only_bodies` 196 are the compared A rows. 7 functions (13,022 B) are not compared:
+`total_function_windows` for bridge is 340 in `research/progress.json`; `raw_equal_bodies` 129 and
+`normalized_only_bodies` 204 are the compared A rows. 7 functions (13,022 B) are not compared:
 
 - B: the statistics pair `0x5afedf0`, `0x5aff7c0` (2,509 B each).
 - E: `0x44d6400` (636 B), `0x44d69f0` (2,080 B), `0x44d7210` (1,616 B).
@@ -104,6 +104,17 @@ Rerun on main after `dd3abecebb`: three windows registered by other sessions joi
 RE-010-i3917-bridge2-json-reader), the `bridge_events::Event` JSON writer `0x51cbc40` (3,870 B, new row,
 RE-010-i3917-bridge-event-writer) and the `FinishedDeposit` MessagePack writer `0x5afdf40` (403 B, new row, f8b026d776;
 serde_derive code for a bridge type). Count 329 -> 331, compared 321 -> 324; no M rows remain.
+
+Rerun on main after `b70aa888e7` (bridge-lead): nine windows registered by other sessions join A and none of the 7 uncompared
+rows changes. Count 331 -> 340, compared 324 -> 333 (raw-equal 128 -> 129). New A rows: `0x154ad50` (589 B, cached address lookup)
+and `0x3675e90` (1,273 B, ValidatorSet::to_update), both open rows before (agy-bridge-batch1); `0x51fd0d0` (6,301 B,
+Recorders::finish_block, RE-010-i3917-block-event-drain); copies `0x517feb0` (328 B, dcopy) and `0x51b4620` (242 B, xcopy);
+and four MessagePack sequence writers of RE-002-node115-state-sequence-writers (#3929): `0x413b390` (1,445 B), `0x529b7a0`
+(1,556 B, a library row before), `0x5305ca0` and `0x53067a0` (1,470 B each). That packet gives each writer the component
+of its sibling writers and no dependency tag, while the element writer `0x41abee0` of this lane carries `vendored-crates`;
+the four are counted as the registry states, and the tag question is open (reviewer note, not changed here).
+`0x51d53b0` (739 B) left the open set: it is now registered `bridge` with dependency `rust-alloc` (std BTreeMap removal).
+The constructor `0x3f0e380` and wrapper `0x3f0e460` (moved to l1-shared in `b70aa888e7`) were never counted here.
 
 ## Limits
 

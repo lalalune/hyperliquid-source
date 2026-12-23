@@ -923,6 +923,11 @@ pub fn decode_msg_prefix(
 #[allow(clippy::large_enum_variant)] // Keep the decoded fields inline as in 0x2b6aea0.
 pub enum MsgStep {
     Pending(MsgPrefix),
+    TagFour {
+        address: [u8; 20],
+        tail: CertificateTail,
+        body: MsgFourBody,
+    },
     TagTwo {
         address: [u8; 20],
         tail: CertificateTail,
@@ -930,16 +935,20 @@ pub enum MsgStep {
     },
 }
 
-/// Follow the third entry of the table at 0x604ba4 through the common return.
+/// Follow entries 2 and 4 of the table at 0x604ba4 through the common return.
 #[inline(never)]
 pub fn decode_msg_step(
     decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
 ) -> Result<MsgStep, DecodeError> {
     let prefix = decode_msg_prefix(decoder)?;
-    if prefix.tag != 2 {
+    if !matches!(prefix.tag, 2 | 4) {
         return Ok(MsgStep::Pending(prefix));
     }
     let tail = decode_row_tail(decoder)?;
+    if prefix.tag == 4 {
+        let body = decode_msg_four_body(decoder)?;
+        return Ok(MsgStep::TagFour { address: prefix.address, tail, body });
+    }
     let header = decode_header_2cdc130(decoder)?;
     Ok(MsgStep::TagTwo { address: prefix.address, tail, header })
 }
@@ -961,4 +970,23 @@ pub fn decode_msg_four_body(
     let words = [u64::decode(decoder)?, u64::decode(decoder)?, u64::decode(decoder)?];
     let qc = decode_qc(decoder)?;
     Ok(MsgFourBody { address, words, qc })
+}
+
+/// Msg arm 3 after the shared tail (0x2e41660). No row count follows the bytes.
+#[derive(Debug, PartialEq, Eq)]
+pub struct MsgThreeBody {
+    pub bytes: [u8; 32],
+    pub words: [u64; 5],
+    pub address: [u8; 20],
+}
+
+#[inline(never)]
+pub fn decode_msg_three_body(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<MsgThreeBody, DecodeError> {
+    let address = decode_row_address(decoder)?;
+    let pair = (u64::decode(decoder)?, u64::decode(decoder)?);
+    let words = [pair.0, pair.1, u64::decode(decoder)?, u64::decode(decoder)?, u64::decode(decoder)?];
+    let bytes = decode_u8_array(decoder)?;
+    Ok(MsgThreeBody { bytes, words, address })
 }

@@ -9,7 +9,7 @@
   provisional (see "Limits").
 - Method: the rules and code of [RE-004 fees function inventory](../RE-004-node115-fees-function-inventory/README.md)
   (itself from the staking and node-runtime inventories), with `ME = "action-wire"` and the action-wire seed set M.
-  Built on main a4347e77d7; the compared counts read `research/catalogue/byte-coverage.json` as committed there.
+  Built on main da792a156e; the compared counts read `research/catalogue/byte-coverage.json` as committed there.
   Every number below is in [offline.log](offline.log).
 
 ## Rules
@@ -22,7 +22,7 @@ holding the function.
 | --- | --- |
 | A | Registered window with component `action-wire` and no `dependency` tag. |
 | B `own-location` | Not registered. Its only non-travelling first-party panic Locations are action-wire files (`l1/src/action/`). |
-| M `owner-inventory` | Not registered and not proved elsewhere, and either (1) a `type-strings` or `source-path` row of [RE-010 owned inventory](../RE-010-node115-action-wire-owned-inventory/README.md) (loads the serde `FIELDS`/`VARIANTS` slice or the inline wire names of an action-wire type), or (2) a row that RE-001 `owners.tsv.gz` marks `proved` for `component:action-wire` by a binary rule (in practice `own-type`: a serde derive of an action-wire type, which the RE-001 derived-code rule gives to the type owner). Rule `registered-component` is left out: it repeats an old registry label (two such rows, 0x21d8d70 and 0x3b627f0, are no longer registered). |
+| M `owner-inventory` | Not registered and not proved elsewhere, and either (1) a `type-strings` or `source-path` row of [RE-010 owned inventory](../RE-010-node115-action-wire-owned-inventory/README.md) (loads the serde `FIELDS`/`VARIANTS` slice or the inline wire names of an action-wire type), or (2) a row that RE-001 `owners.tsv.gz` marks `proved` for `component:action-wire` by a binary rule (in practice `own-type`: a serde derive of an action-wire type, which the RE-001 derived-code rule gives to the type owner), or (3) `type-fields`: it loads at least 2 of the serde field names of one struct variant of an action-wire enum, read from the source definition (`TYPE_FIELDS` in [inventory.py](inventory.py): `ValidatorL1VoteAction::E`, names `technicalStaker`, `treasuryStaker`, `treasuryEvmAddress`, `evmRebalanceContract`). Rule `registered-component` is left out: it repeats an old registry label (two such rows, 0x21d8d70 and 0x3b627f0, are no longer registered). |
 | C | Not registered, no panic Location, and every caller is in A, B, M or C (repeated until nothing is added). |
 | library, open (not counted) | As C, but with a vendored-crate Location (library), or with only `/rustc/` Locations or a proved other owner (open); also B candidates whose Locations are mostly other components (open `location-minority`). |
 
@@ -30,30 +30,43 @@ holding the function.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 4,378 | 4,185,399 | 4,378: 950 raw-equal, 3,427 equal outside relocations, 1 differs |
-| B own-location | 2 | 2,130 | 0 |
-| M owner-inventory | 43 | 276,711 | 0 |
-| C private callee | 48 | 80,528 | 0 |
-| **Counted** | **4,471** | **4,544,768** | **4,378** |
-| library, only action-wire callers | 49 | 71,582 | not counted |
+| A registered | 4,546 | 4,483,152 | 4,546: 1,000 raw-equal, 3,545 equal outside relocations, 1 differs |
+| B own-location | 0 | 0 | 0 |
+| M owner-inventory | 13 | 148,225 | 0 |
+| C private callee | 17 | 24,582 | 0 |
+| **Counted** | **4,576** | **4,655,959** | **4,546** |
+| library, only action-wire callers | 23 | 31,650 | not counted |
 | open, location minority | 3 | 135,006 | not counted |
-| open, sysroot Locations only | 3 | 8,551 | not counted |
+| open, sysroot Locations only | 2 | 12,442 | not counted |
 
-`total_function_windows` for action-wire is 4,471 (950 raw-equal, 3,427 equal only outside relocations, 1 differing,
-93 not compared). `research/progress.json` stores 950 and 3,427 by the rule of 450df4700d (catalogue windows without
+`total_function_windows` for action-wire is 4,576 (1,000 raw-equal, 3,545 equal only outside relocations, 1 differing,
+30 not compared). `research/progress.json` stores 1,000 and 3,545 by the rule of 450df4700d (catalogue windows without
 a dependency tag: raw-equal, and relocation-qualified but not raw-equal).
 
-- B: `0x36aa9a0`, `0x3c267e0` (`l1/src/action/rmp_signable.rs`).
-- M (1): 6 type-string rows, 5,087 B. M (2): 37 own-type rows, 271,624 B, among them the nested `SpotDeployAction`
-  decoders `0x3b3a5a0` (62,386 B) and `0x3b2db30` (51,810 B) and the vote ContentDeserializer bodies.
-- C includes the VoteGlobalAction serializers `0x46bae40`, `0x46c3d40`, `0x46bd4e0` and the ValidatorL1VoteAction
-  serializers `0x50cd9b0`, `0x50d0cc0`, `0x46d0470`, `0x46cde00`.
+- B is empty: the two earlier B rows `0x36aa9a0`, `0x3c267e0` (`l1/src/action/rmp_signable.rs`) are registered now (A).
+- M (1): 2 type-string rows, 3,370 B (`0x28c0b10`, `0x28c1180`). M (2): 7 own-type rows, 126,473 B, among them the
+  nested `SpotDeployAction` decoders `0x3b3a5a0` (62,386 B) and `0x3b2db30` (51,810 B). M (3): 4 type-fields rows,
+  18,382 B, `ValidatorL1VoteAction` serializer bodies not yet registered: `0x46d1dd0` (issue list), `0x290e590`,
+  `0x290fc40`, `0x46cf1e0`.
+- C includes the VoteGlobalAction serializer `0x46bd4e0`.
+- No B or M row is a direct caller of a C row on this main; verify.py's drop-one-seed control therefore drops an A
+  caller of a C row (`seed_set` in [offline.log](offline.log)).
+
+## Drop glue tagged rust-core (2026-12-23)
+
+The first run (01a4380684) found 37 A windows (16,639 B) that RE-001 `owners.tsv.gz` proves to be drop glue,
+`sysroot:core` by rule `drop-slot` (5: `drop_in_place` of `Action`, `Hip3DeployAction`, `VoteGlobalAction` and two
+action error drops) or `copy` (32: the same code and destinations as a registered `foundation`/`rust-core` drop of
+`UnvalidatedMap`, `PricedTemplateInstance` or an `L1Map`-shaped enum, or as the `SetUsdcEvmContract` drop). The RE-001
+convention files drop glue under sysroot:core, and node-runtime applied it by keeping the component and adding
+`dependency: rust-core`. [drop_glue_moves.py](drop_glue_moves.py) does the same here: it re-reads every `copy` twin from
+the image (normalized instructions equal; every outside destination the same address or two windows with the same
+label), writes [drop-glue-moves.tsv](drop-glue-moves.tsv), tags the 37 windows and appends them to RE-001
+`moved-windows.tsv`. Ids, extents, labels, sources and evidence are unchanged. They are no longer first-party credit and
+no longer in A; `--self-test` rechecks the stored table. All 37 twin checks pass ([offline.log](offline.log)).
 
 ## Limits
 
-- The ValidatorL1VoteAction serializers `0x46d1dd0`, `0x50cee10`, `0x50d20a0` (16,078 B) are `library`, not
-  counted: they inline serde_json Locations, and the owner table does not prove them. Their siblings are in C. If they
-  are shown to be the derive of the action-wire type, the count rises by 3.
 - The vote_global execution bodies `0x28cd7a0`, `0x538cd30`, `0x5397b50` (135,006 B) name vote_global.rs once and
   assets and dex-registry files three times each; the owner table leads them to dex-registry. Not counted.
 - `0x5b58140` (Hip3DeployAction clone, 6,219 B) has only sysroot `alloc` Locations; not counted.

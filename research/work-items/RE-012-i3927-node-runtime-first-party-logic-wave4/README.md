@@ -32,6 +32,16 @@ Every placed destination VA is derived before reading a single byte of target `n
 4. Unique `.data.rel.ro` `core::panic::Location` records pointing to unique `.rodata` `"node/src/hl_node.rs"` at lines `493:21`, `493:62`, `494:10`.
 5. Internal sibling FDE `0x2c9dc80` called by `0x2c91250`.
 
+## Exception table of `0x564a410` (#11364)
+
+The code of `load_wallet` matched, but its `.gcc_except_table` record did not
+([RE-002-node115-unwind-comparison](../RE-002-node115-unwind-comparison/README.md), result `call-site-ranges`).
+#115 gives the call to the key parser at `+0x68` the landing pad `+0x248` of the call at `+0x30`, in one row
+`0x28+0x45`. The first build compiled the placeholder `sk_from_slice` in the caller's codegen unit, so LLVM saw
+that it cannot unwind and left the call out (row `0x28+0x0e`). The placeholder now sits in a module of its own,
+`m_sk`, and so in another unit: the caller only sees a declaration, and the record equals #115 (compiled with the
+packet's profile, 16 units, on Linux; `tools/unwind_compare_115.py`). The code of all seven windows is unchanged.
+
 ## Verification Commands
 
 ```bash

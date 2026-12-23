@@ -1,0 +1,307 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+
+$ sha256sum artifacts/node/115/hl-node | cut -c1-64
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+[exit 0]
+
+$ (cd research/work-items/RE-012-node115-node-runtime-revm-evm-drop-layout/model && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/rvp cargo +1.95.0 build --release --locked 2>&1 | tail -1)
+    Finished `release` profile [optimized] target(s) in 0.38s
+[exit 0]
+
+$ python3 research/work-items/RE-012-node115-node-runtime-revm-evm-drop-layout/compare.py --model $TMPDIR/rvp/release/rv40
+target 0x563a360 bytes 454 instructions 107
+target rbx offsets [rbx + 0x250] [rbx + 0x270] [rbx + 0x3a0] [rbx + 0x3a8] [rbx + 0x3b8] [rbx + 0x3c0] [rbx + 0x3c8] [rbx + 0x3e0] [rbx + 0x410] [rbx + 0x418]
+target LocalContext drop 0x5637990 bytes 109 unmerged check True
+model LocalContext drop 0x2c3090 bytes 97 unmerged check False
+model LocalContext drop 0x2f6430 bytes 97 unmerged check False
+model LocalContext drop 0x3129d0 bytes 109 unmerged check True
+model PadDb<1> 0x2c23e0 bytes 449 instructions 105
+rbx offset sequence equal no
+normalized differing lines 16
+   -movabs r15, 
+   +movabs r14, 
+   -cmp rsi, r15
+   -je 
+   -test rsi, rsi
+   -je 
+   +mov rax, rsi
+   +neg rax
+   +jo 
+   +jae 
+   -cmp rsi, r15
+   +cmp rsi, r14
+   -cmp rsi, r15
+   -je 
+   -je 
+   +jle 
+model PadDb<2> 0x2c25b0 bytes 449 instructions 105
+rbx offset sequence equal no
+normalized differing lines 16
+   -movabs r15, 
+   +movabs r14, 
+   -cmp rsi, r15
+   -je 
+   -test rsi, rsi
+   -je 
+   +mov rax, rsi
+   +neg rax
+   +jo 
+   +jae 
+   -cmp rsi, r15
+   +cmp rsi, r14
+   -cmp rsi, r15
+   -je 
+   -je 
+   +jle 
+model PadDb<3> 0x2c2780 bytes 449 instructions 105
+rbx offset sequence equal True
+normalized differing lines 16
+   -movabs r15, 
+   +movabs r14, 
+   -cmp rsi, r15
+   -je 
+   -test rsi, rsi
+   -je 
+   +mov rax, rsi
+   +neg rax
+   +jo 
+   +jae 
+   -cmp rsi, r15
+   +cmp rsi, r14
+   -cmp rsi, r15
+   -je 
+   -je 
+   +jle 
+model PadDb<4> 0x2c2950 bytes 449 instructions 105
+rbx offset sequence equal no
+normalized differing lines 16
+   -movabs r15, 
+   +movabs r14, 
+   -cmp rsi, r15
+   -je 
+   -test rsi, rsi
+   -je 
+   +mov rax, rsi
+   +neg rax
+   +jo 
+   +jae 
+   -cmp rsi, r15
+   +cmp rsi, r14
+   -cmp rsi, r15
+   -je 
+   -je 
+   +jle 
+model PadDb<5> 0x2c2b20 bytes 449 instructions 105
+rbx offset sequence equal no
+normalized differing lines 16
+   -movabs r15, 
+   +movabs r14, 
+   -cmp rsi, r15
+   -je 
+   -test rsi, rsi
+   -je 
+   +mov rax, rsi
+   +neg rax
+   +jo 
+   +jae 
+   -cmp rsi, r15
+   +cmp rsi, r14
+   -cmp rsi, r15
+   -je 
+   -je 
+   +jle 
+model PadDb<6> 0x2c2cf0 bytes 449 instructions 105
+rbx offset sequence equal no
+normalized differing lines 16
+   -movabs r15, 
+   +movabs r14, 
+   -cmp rsi, r15
+   -je 
+   -test rsi, rsi
+   -je 
+   +mov rax, rsi
+   +neg rax
+   +jo 
+   +jae 
+   -cmp rsi, r15
+   +cmp rsi, r14
+   -cmp rsi, r15
+   -je 
+   -je 
+   +jle 
+model PadDb<8> 0x2c2ec0 bytes 449 instructions 105
+rbx offset sequence equal no
+normalized differing lines 16
+   -movabs r15, 
+   +movabs r14, 
+   -cmp rsi, r15
+   -je 
+   -test rsi, rsi
+   -je 
+   +mov rax, rsi
+   +neg rax
+   +jo 
+   +jae 
+   -cmp rsi, r15
+   +cmp rsi, r14
+   -cmp rsi, r15
+   -je 
+   -je 
+   +jle 
+[exit 0]
+
+control: same model with revm-context features = [] in both manifests
+$ python3 research/work-items/RE-012-node115-node-runtime-revm-evm-drop-layout/compare.py --model $TMPDIR/rvc/t/release/rv40
+target 0x563a360 bytes 454 instructions 107
+target rbx offsets [rbx + 0x250] [rbx + 0x270] [rbx + 0x3a0] [rbx + 0x3a8] [rbx + 0x3b8] [rbx + 0x3c0] [rbx + 0x3c8] [rbx + 0x3e0] [rbx + 0x410] [rbx + 0x418]
+target LocalContext drop 0x5637990 bytes 109 unmerged check True
+model LocalContext drop 0x2c4350 bytes 97 unmerged check False
+model LocalContext drop 0x2f9b80 bytes 97 unmerged check False
+model LocalContext drop 0x316210 bytes 109 unmerged check True
+model PadDb<1> 0x2c36a0 bytes 449 instructions 105
+rbx offset sequence equal no
+normalized differing lines 16
+   -movabs r15, 
+   +movabs r14, 
+   -cmp rsi, r15
+   -je 
+   -test rsi, rsi
+   -je 
+   +mov rax, rsi
+   +neg rax
+   +jo 
+   +jae 
+   -cmp rsi, r15
+   +cmp rsi, r14
+   -cmp rsi, r15
+   -je 
+   -je 
+   +jle 
+model PadDb<2> 0x2c3870 bytes 449 instructions 105
+rbx offset sequence equal no
+normalized differing lines 16
+   -movabs r15, 
+   +movabs r14, 
+   -cmp rsi, r15
+   -je 
+   -test rsi, rsi
+   -je 
+   +mov rax, rsi
+   +neg rax
+   +jo 
+   +jae 
+   -cmp rsi, r15
+   +cmp rsi, r14
+   -cmp rsi, r15
+   -je 
+   -je 
+   +jle 
+model PadDb<3> 0x2c3a40 bytes 449 instructions 105
+rbx offset sequence equal no
+normalized differing lines 16
+   -movabs r15, 
+   +movabs r14, 
+   -cmp rsi, r15
+   -je 
+   -test rsi, rsi
+   -je 
+   +mov rax, rsi
+   +neg rax
+   +jo 
+   +jae 
+   -cmp rsi, r15
+   +cmp rsi, r14
+   -cmp rsi, r15
+   -je 
+   -je 
+   +jle 
+model PadDb<4> 0x2c3c10 bytes 449 instructions 105
+rbx offset sequence equal no
+normalized differing lines 16
+   -movabs r15, 
+   +movabs r14, 
+   -cmp rsi, r15
+   -je 
+   -test rsi, rsi
+   -je 
+   +mov rax, rsi
+   +neg rax
+   +jo 
+   +jae 
+   -cmp rsi, r15
+   +cmp rsi, r14
+   -cmp rsi, r15
+   -je 
+   -je 
+   +jle 
+model PadDb<5> 0x2c3de0 bytes 449 instructions 105
+rbx offset sequence equal no
+normalized differing lines 16
+   -movabs r15, 
+   +movabs r14, 
+   -cmp rsi, r15
+   -je 
+   -test rsi, rsi
+   -je 
+   +mov rax, rsi
+   +neg rax
+   +jo 
+   +jae 
+   -cmp rsi, r15
+   +cmp rsi, r14
+   -cmp rsi, r15
+   -je 
+   -je 
+   +jle 
+model PadDb<6> 0x2c3fb0 bytes 449 instructions 105
+rbx offset sequence equal no
+normalized differing lines 16
+   -movabs r15, 
+   +movabs r14, 
+   -cmp rsi, r15
+   -je 
+   -test rsi, rsi
+   -je 
+   +mov rax, rsi
+   +neg rax
+   +jo 
+   +jae 
+   -cmp rsi, r15
+   +cmp rsi, r14
+   -cmp rsi, r15
+   -je 
+   -je 
+   +jle 
+model PadDb<8> 0x2c4180 bytes 449 instructions 105
+rbx offset sequence equal no
+normalized differing lines 16
+   -movabs r15, 
+   +movabs r14, 
+   -cmp rsi, r15
+   -je 
+   -test rsi, rsi
+   -je 
+   +mov rax, rsi
+   +neg rax
+   +jo 
+   +jae 
+   -cmp rsi, r15
+   +cmp rsi, r14
+   -cmp rsi, r15
+   -je 
+   -je 
+   +jle 
+[exit 0]
+
+control: codegen-units 1 (Context drop stays out of line)
+$ (cd research/work-items/RE-012-node115-node-runtime-revm-evm-drop-layout/model && CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/rvp1 cargo +1.95.0 build --release --locked 2>&1 | tail -1)
+    Finished `release` profile [optimized] target(s) in 1m 25s
+[exit 0]
+
+$ python3 research/work-items/RE-012-node115-node-runtime-revm-evm-drop-layout/compare.py --model $TMPDIR/rvp1/release/rv40 | grep -E "^model PadDb<3>|^target 0x"
+target 0x563a360 bytes 454 instructions 107
+model PadDb<3> 0x302cd0 bytes 106 instructions 26
+[exit 0]
+

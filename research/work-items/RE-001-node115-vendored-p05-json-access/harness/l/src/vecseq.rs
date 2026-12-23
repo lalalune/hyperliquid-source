@@ -35,10 +35,17 @@ struct VecHolder { c: Vec<Wide> }
 #[derive(De)]
 struct VecHolder2 { a: u64, c: Vec<Wide> }
 
+#[derive(De)]
+struct DelayHolder { d: L1Map<Time, Vec<Lead<Tail1>>> }
+#[derive(De)]
+struct DelayHolder2 { a: u64, d: L1Map<Time, Vec<Lead<Tail1>>> }
+
 /// Each `Vec<Lead<_>>` is read both as a tuple element and as a map value.
 #[inline(never)]
 pub fn run(b: &[u8]) {
     let s = std::str::from_utf8(b).unwrap_or("");
+    let _ = std::hint::black_box(serde_json::from_str::<DelayHolder>(s).map(std::mem::forget));
+    let _ = std::hint::black_box(serde_json::from_str::<DelayHolder2>(s).map(std::mem::forget));
     let _ = std::hint::black_box(serde_json::from_str::<VecHolder>(s).map(std::mem::forget));
     let _ = std::hint::black_box(serde_json::from_str::<VecHolder2>(s).map(std::mem::forget));
     let _ = std::hint::black_box(serde_json::from_str::<Vec<(u64, Vec<Lead<Tail1>>)>>(s).map(std::mem::forget));

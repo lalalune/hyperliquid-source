@@ -1521,7 +1521,7 @@ def spec_variant(key, flavor):
     if key.kind in (STRING, STR):
         name = key.value
     elif key.kind in (BYTES, BYTEBUF):
-        name = bytes(key.value).decode()
+        name = bytes(key.value).decode('utf-8', 'replace')
     elif key.kind in (U8, U64):
         if key.value >= len(EVENTS):
             raise Bad("invalid value: integer `%d`, expected variant index 0 <= i < 6" % key.value)
@@ -1550,7 +1550,7 @@ def spec_event(value, flavor):
 def field_index(key, names, deny, flavor):
     """The position of a map key, or None when the key is ignored."""
     if key.kind in (STRING, STR, BYTES, BYTEBUF):
-        name = key.value if key.kind in (STRING, STR) else bytes(key.value).decode()
+        name = key.value if key.kind in (STRING, STR) else bytes(key.value).decode('utf-8', 'replace')
         if name in names:
             return names.index(name)
         if deny:

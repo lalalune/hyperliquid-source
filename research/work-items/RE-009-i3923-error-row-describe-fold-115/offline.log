@@ -1,0 +1,38 @@
+$ python3 -B research/work-items/RE-009-i3923-error-row-describe-fold-115/check.py --write > research/work-items/RE-009-i3923-error-row-describe-fold-115/check.log   (exit 0)
+$ python3 -B research/work-items/RE-009-i3923-error-row-describe-fold-115/check.py | diff - research/work-items/RE-009-i3923-error-row-describe-fold-115/check.log
+exit 0
+$ cat research/work-items/RE-009-i3923-error-row-describe-fold-115/check.log
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+
+=== candidate crate/
+
+== 0x3d3a360..0x3d3a4f4 IntoIter$LT$T$C$A$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4fold
+IntoIter$LT$T$C$A$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4fold instances [404]
+text bytes 377/404 raw-equal; outside 8 relocation fields 372/372 equal
+  0x0f8 R_X86_64_PLT32    -> 0x46de430  node115_collector_rayon::describe::hece8063538314e31   target FDE 586 bytes, candidate symbol 6 bytes (size differs; callee not claimed)
+  0x115 R_X86_64_PLT32    -> 0x3d57b80  node115_collector_rayon::drop_e::h81cd4c54830ec929   target FDE 842 bytes, candidate symbol 6 bytes (size differs; callee not claimed)
+  0x144 R_X86_64_PLT32    -> 0x3d62d60  <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop::ha8b9cbdb99e1c2d0   target FDE 225 bytes, candidate symbol 225 bytes
+  0x163 R_X86_64_PLT32    -> 0x3d57b80  node115_collector_rayon::drop_e::h81cd4c54830ec929   target FDE 842 bytes, candidate symbol 6 bytes (size differs; callee not claimed)
+  0x16b R_X86_64_GOTPCREL -> 0x64df4c0  core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup  GOT slot -> 0x1680cab target FDE 20 bytes, candidate symbol 20 bytes
+  0x182 R_X86_64_PLT32    -> 0x3d62d60  <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop::ha8b9cbdb99e1c2d0   target FDE 225 bytes, candidate symbol 225 bytes
+  0x18a R_X86_64_PLT32    -> 0x63f0a50  _Unwind_Resume   target FDE None bytes, candidate symbol None bytes
+  0x190 R_X86_64_GOTPCREL -> 0x64df4c0  core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup  GOT slot -> 0x1680cab target FDE 20 bytes, candidate symbol 20 bytes
+CFI rows target 16 candidate 16; equal after rebasing pc: True
+LSDA at 0x304964: 6 call sites, header and call-site table bytes equal: True; actions [0, 1]
+  ttype encoding 0x9b; whole LSDA 48 bytes raw-equal: True (ff9b290122ef010dda02008e020bef02009902440000dd020ae90201fc020a8e030186030e00007f0000000000000000)
+   0 rsp+8 u u u u u u c-8
+   1 rsp+16 u u u u u u c-8
+   3 rsp+24 u u u u u u c-8
+   5 rsp+32 u u u u u u c-8
+   7 rsp+40 u u u u u u c-8
+   9 rsp+48 u u u u u u c-8
+   a rsp+56 u u u u u u c-8
+   11 rsp+256 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   14f rsp+56 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   150 rsp+48 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   152 rsp+40 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   154 rsp+32 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   156 rsp+24 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   158 rsp+16 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   159 rsp+8 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   15a rsp+256 c-56 c-16 c-48 c-40 c-32 c-24 c-8

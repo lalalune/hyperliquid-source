@@ -178,8 +178,8 @@ def chain_walk(dest, source, sentinel, setup1, setup2, virtual, events):
     def dispose_temp():
         if not temp.inline:
             events.append("delete temp pointer size %d"
-                          % ((_exact(temp.capacity, "capacity")
-                              & MASK64) + 1))
+                          % (((_exact(temp.capacity, "capacity")
+                               & MASK64) + 1) & MASK64))
         else:
             events.append("temp inline: no free")
 

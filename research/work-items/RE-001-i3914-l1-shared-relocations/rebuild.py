@@ -401,7 +401,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         r = w.get("relocations")
         if not r:
             return []
-        if isinstance(r, list):  # exact-copy registrations carry their relocations inline
+        if isinstance(r, list):
             return r
         v = load_json_ev(r["path"])
         for k in r["pointer"]:
@@ -437,7 +437,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         if not rels:
             continue
         s, e = raw_w["start"], raw_w["end"]
-        ev_name = w["evidence"].split("/")[-2]
+        _ev_parts = w.get("evidence", "").split("/"); ev_name = _ev_parts[-2] if len(_ev_parts) >= 2 else ""
         sig = (
             w["source"]["body_sha256"],
             tuple((r["offset"], r.get("kind", r.get("type")), r["addend"]) for r in rels),
@@ -591,7 +591,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         so = w["source"].get("offset", 0)
         src = src_b[so : so + (e - s)]
         lbl = w["label"]
-        ev_name = w["evidence"].split("/")[-2]
+        _ev_parts = w.get("evidence", "").split("/"); ev_name = _ev_parts[-2] if len(_ev_parts) >= 2 else ""
         b4 = band4(s)
         r3 = region3(s)
         preds: dict[int, tuple[int, str]] = {}

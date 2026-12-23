@@ -244,13 +244,8 @@ fn withdrawable(ledger: &PerpLedger, user: &Address, cash: i64, rows: &[Row]) ->
     quantity_source::quantity(&context, *user).map_err(|e| format!("{e:?}"))
 }
 
-/// An account that does not exist is answered like an empty one (`0x2b91fba`).
-/// Values that #115 would stop at, and state that is not stored, are an error.
-pub fn json(ledger: &PerpLedger, user: &Address, dex: &str, time_ms: u64) -> Result<String, String> {
-    // The first DEX has no name. No other one exists here.
-    if !dex.is_empty() {
-        return Err("unknown dex".into());
-    }
+/// The balance and the positions of `user`.
+fn holdings<'a>(ledger: &'a PerpLedger, user: &Address) -> Result<(i64, Vec<Row<'a>>), String> {
     let cash = ledger.balances.get(user).copied().unwrap_or(0);
     let held = ledger.trading.iter().flat_map(|trading| trading.positions_of(user));
     let rows = held
@@ -260,6 +255,23 @@ pub fn json(ledger: &PerpLedger, user: &Address, dex: &str, time_ms: u64) -> Res
             Ok(Row { asset, market, held, choice })
         })
         .collect::<Result<Vec<_>, String>>()?;
+    Ok((cash, rows))
+}
+
+/// `0x446bdd0` for one account of the first DEX.
+pub(crate) fn withdrawable_of(ledger: &PerpLedger, user: &Address) -> Result<u64, String> {
+    let (cash, rows) = holdings(ledger, user)?;
+    withdrawable(ledger, user, cash, &rows)
+}
+
+/// An account that does not exist is answered like an empty one (`0x2b91fba`).
+/// Values that #115 would stop at, and state that is not stored, are an error.
+pub fn json(ledger: &PerpLedger, user: &Address, dex: &str, time_ms: u64) -> Result<String, String> {
+    // The first DEX has no name. No other one exists here.
+    if !dex.is_empty() {
+        return Err("unknown dex".into());
+    }
+    let (cash, rows) = holdings(ledger, user)?;
 
     let mut tables = MarginTableStore::new();
     for (&id, tiers) in &ledger.margin_tables {

@@ -1,0 +1,25 @@
+# 2026-12-23T12:19:23Z Linux x86_64, Python 3.12.3, at c89bd7b835, node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 research/work-items/RE-002-node115-unwind-data-windows/register.py --check
+74998 records recomputed from the committed files; shards and pins reproduce
+$ python3 -m unittest tests.test_unwind_data_windows_115 -v
+test_committed_files_reproduce (tests.test_unwind_data_windows_115.UnwindDataWindows.test_committed_files_reproduce) ... ok
+test_filled_fields_depend_on_the_addresses (tests.test_unwind_data_windows_115.UnwindDataWindows.test_filled_fields_depend_on_the_addresses) ... ok
+test_only_fdes_are_registered (tests.test_unwind_data_windows_115.UnwindDataWindows.test_only_fdes_are_registered) ... ok
+test_only_identifying_equal_records (tests.test_unwind_data_windows_115.UnwindDataWindows.test_only_identifying_equal_records) ... ok
+test_summary_counts_filled_bytes (tests.test_unwind_data_windows_115.UnwindDataWindows.test_summary_counts_filled_bytes) ... ok
+test_type_entries_depend_on_the_slot (tests.test_unwind_data_windows_115.UnwindDataWindows.test_type_entries_depend_on_the_slot) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 12.611s
+
+OK
+$ (cd research/work-items/RE-002-node115-unwind-data-windows && sha256sum -c MANIFEST.sha256)
+README.md: OK
+extract.py: OK
+fde.bin: OK
+lsda.bin: OK
+records.tsv: OK
+register.py: OK
+summary.json: OK
+$ load_coverage on a root with only research/data-windows/unwind-eh-frame.json
+15427 data windows, 2,831,264 bytes, raw-equal 15427, 82.4 s

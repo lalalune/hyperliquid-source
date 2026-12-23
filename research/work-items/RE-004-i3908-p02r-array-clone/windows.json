@@ -1,0 +1,115 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-004-i3908-p02r-array-clone",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "6aaa5f850575b566243e4888e79de016f241447b846ebe4e437e7f3a79335b9a",
+ "windows": [
+  {
+   "id": "node115-fp-i3908-p02r-5644710",
+   "label": "core::array::try_from_trusted_iterator instance for the clone of a [Vec<16-byte Clone entry>; 3] state field (callers 0x54b1049, 0x54bd68c, 0x54cfe30, 0x54d5b5a, 0x55f1c3e) (0x5644710)",
+   "component": "exchange",
+   "target": "node115",
+   "start": 90457872,
+   "end": 90458488,
+   "target_body_sha256": "2f371cb71f11e024116f6fba80049793d83855db34f47d727632c20482fd4cdc",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-p02r-array-clone/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "6aaa5f850575b566243e4888e79de016f241447b846ebe4e437e7f3a79335b9a"
+   },
+   "source_kind": "independent Rust rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+   "evidence": "research/work-items/RE-004-i3908-p02r-array-clone/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-p02r-array-clone/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   },
+   "dependency": "rust-core"
+  }
+ ],
+ "relocations": [
+  [
+   {
+    "offset": 80,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+   },
+   {
+    "offset": 106,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_malloc"
+   },
+   {
+    "offset": 238,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+   },
+   {
+    "offset": 261,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_malloc"
+   },
+   {
+    "offset": 383,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+   },
+   {
+    "offset": 403,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_malloc"
+   },
+   {
+    "offset": 542,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".rodata..Lanon.d8b36413a96c2574497094a8602f3c0e.0"
+   },
+   {
+    "offset": 549,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon.d8b36413a96c2574497094a8602f3c0e.2"
+   },
+   {
+    "offset": 560,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+   },
+   {
+    "offset": 604,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN4core3ptr99drop_in_place$LT$core..array..Guard$LT$alloc..vec..Vec$LT$hl_i3908_p02r_bin..arr..Entry$GT$$GT$$GT$17h6add8f6378a688e0E"
+   },
+   {
+    "offset": 612,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_Unwind_Resume"
+   }
+  ]
+ ]
+}

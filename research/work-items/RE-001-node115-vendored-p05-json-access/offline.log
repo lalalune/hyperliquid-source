@@ -92,3 +92,13 @@ $ matched functions: start bytes raw-equal operands
 0x3ef2f50 435 389 {'function': 5, 'got-function': 3, 'plt-or-data': 2, 'relocated-data': 2}
 $ overlaps.py
 no overlap with these windows
+
+$ (2026-12-23, harness with DelayHolder/DelayHolder2) bash build.sh DIR
+built
+$ census.py --verify --rebuild DIR/release/deps
+verified 85 windows 53769 bytes 48668 raw-equal
+$ census.py --write DIR/release/deps (selection against the registry of the working tree, main 2c8072f821 plus 8b6592bfd9)
+('foundation', 'vendored-crates') 85 53769
+windows 85 bytes 53769 {'already registered': 12127}
+$ objdump -d --start-address=0x1d00000 --stop-address=0x5800000 artifacts/node/115/hl-node | grep -E "call +1de2800 "
+ 2806e6e:	call   1de2800 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3f65c30>

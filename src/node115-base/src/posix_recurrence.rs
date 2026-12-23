@@ -540,9 +540,14 @@ impl<'a> TzifBlock<'a> {
     /// Reject histories that would require leap conversion or extrapolation
     /// by a nonempty footer, so callers never silently lose either rule.
     pub fn explicit_table(&self) -> Option<TzifTable<'a>> {
-        if !self.leaps.is_empty()
-            || self.extra_rule().ok()?.is_some()
-            || !matches!(self.time_width, 4 | 8)
+        if !self.leaps.is_empty() || self.extra_rule().ok()?.is_some() {
+            return None;
+        }
+        self.history()
+    }
+
+    fn history(&self) -> Option<TzifTable<'a>> {
+        if !matches!(self.time_width, 4 | 8)
             || self.indices.len().checked_mul(self.time_width)? != self.times.len()
         {
             return None;
@@ -572,5 +577,65 @@ impl<'a> TzifTable<'a> {
         let end = self.changes.partition_point(|&(time, _)| time <= seconds);
         let kind = self.changes[..end].last().map_or(0, |&(_, kind)| kind);
         self.types[kind]
+    }
+}
+
+/// Explicit transitions with checked Unix-to-leap conversion.
+#[derive(Debug)]
+pub struct TzifHistory<'a> {
+    table: TzifTable<'a>,
+    leaps: Vec<(i64, i32)>,
+}
+
+impl<'a> TzifBlock<'a> {
+    /// Accept both timestamp widths. Nonempty footer rules need a separate
+    /// consistency check against the final transition.
+    pub fn leap_history(&self) -> Option<TzifHistory<'a>> {
+        if self.extra_rule().ok()?.is_some() {
+            return None;
+        }
+        let table = self.history()?;
+        let mut records = self.leaps.chunks_exact(self.time_width + 4);
+        if !records.remainder().is_empty() {
+            return None;
+        }
+        let mut leaps = Vec::with_capacity(records.len());
+        for record in &mut records {
+            let (word, value) = record.split_at(self.time_width);
+            let stamp = match self.time_width {
+                4 => i64::from(i32::from_be_bytes(word.try_into().ok()?)),
+                _ => i64::from_be_bytes(word.try_into().ok()?),
+            };
+            let correction = i32::from_be_bytes(value.try_into().ok()?);
+            let valid = match leaps.last() {
+                None => stamp >= 0 && correction.unsigned_abs() == 1,
+                Some(&(previous, total)) => {
+                    stamp.saturating_sub(previous) >= 28 * 86400 - 1
+                        && correction.abs_diff(total) == 1
+                }
+            };
+            if !valid {
+                return None;
+            }
+            leaps.push((stamp, correction));
+        }
+        Some(TzifHistory { table, leaps })
+    }
+}
+
+impl<'a> TzifHistory<'a> {
+    /// Each correction replaces the previous total. Even an intermediate
+    /// overflow fails the query. An empty transition table skips conversion.
+    pub fn at_unix(&self, unix: i64) -> Option<TzifType<'a>> {
+        let mut adjusted = unix;
+        if !self.table.changes.is_empty() {
+            for &(stamp, correction) in &self.leaps {
+                if adjusted < stamp {
+                    break;
+                }
+                adjusted = unix.checked_add(i64::from(correction))?;
+            }
+        }
+        Some(self.table.at_utc(adjusted))
     }
 }

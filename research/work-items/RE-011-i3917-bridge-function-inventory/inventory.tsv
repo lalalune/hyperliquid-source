@@ -1,5 +1,5 @@
 start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
-0x154ad50	0x154af9d	589	open	only-bridge-callers;got	sysroot Locations only: generic library code or inlined; component:bridge	component:bridge	lead	inventory
+0x154ad50	0x154af9d	589	A	registered	node115-agy-bridge-b1-cache-lookup-154ad50	component:bridge	lead	inventory
 0x154d390	0x154e96a	5594	A	registered	node115-i3917-bridge-arbitrum-contract-registry-154d390	component:bridge	proved	registered-component
 0x155c8d0	0x155ca52	386	A	registered	node115-i3917-bridge-cid-registry-chain-fold-155c8d0	component:bridge	lead	registered-claim
 0x155cd10	0x155cec7	439	A	registered	node115-i3917-bridge-cid-registry-row-fold-155cd10	component:bridge	lead	registered-claim
@@ -30,7 +30,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x24c26d0	0x24c2ae9	1049	A	registered	node115-i3917-bridge-retain-24c26d0	component:bridge	lead	registered-claim
 0x24c4190	0x24c43a6	534	A	registered	node115-xcopy-24c4190	component:bridge	lead	registered-claim
 0x24c8690	0x24c87c7	311	A	registered	node115-xcopy-24c8690	sysroot:alloc	proved	copy
-0x25b05c0	0x25b0937	887	library	only-bridge-callers;call	serde_json	crate:serde_json	lead	library-location
 0x25d5db0	0x25d5dc1	17	A	registered	node115-xcopy-25d5db0	component:serialization	lead	registered-claim
 0x25d5dd0	0x25d5de1	17	A	registered	node115-p11-newtype-shim-25d5dd0	component:bridge	lead	callers-first-party
 0x25eb4b0	0x25eb4c9	25	A	registered	node115-fp-w3-exp-228-tuple-struct-bridgeepoch-25eb4b0	component:bridge	proved	own-type
@@ -113,7 +112,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x34affe0	0x34afff3	19	A	registered	node115-i3917-bridge-quorum-check-34affe0	component:bridge	lead	registered-claim
 0x35be450	0x35be560	272	A	registered	node115-i3917-bridge-key-tree-lookup-35be450	component:bridge	lead	registered-claim
 0x364cc80	0x364cee6	614	A	registered	node115-i3917-bridge-b24-364cc80	component:bridge	lead	registered-claim
-0x3675e90	0x3676389	1273	open	only-bridge-callers;got	sysroot Locations only: generic library code or inlined; sysroot:alloc	sysroot:alloc	lead	library-location
+0x3675e90	0x3676389	1273	A	registered	node115-agy-bridge-b1-validator-set-update-3675e90	sysroot:alloc	lead	library-location
 0x3676390	0x3676427	151	A	registered	node115-i3917-bridge-adapter-3676390	component:bridge	lead	registered-claim
 0x367d400	0x367d88a	1162	A	registered	node115-i3917-bridge-vote-key-state-buf-ser-367d400	component:bridge	lead	registered-claim
 0x367d890	0x367db06	630	A	registered	node115-dcopy-367d890	component:bridge	lead	registered-claim
@@ -189,18 +188,9 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x4053540	0x4053e72	2354	A	registered	node115-fp-elf-json-struct-reader-4053540	component:bridge	proved	own-type
 0x408a3d0	0x408abbe	2030	A	registered	node115-fp-elf-json-struct-reader-408a3d0	component:bridge	proved	own-type
 0x40b5b20	0x40b9ccc	16812	A	registered	node115-i3917-bridge2-json-40b5b20	component:bridge	proved	own-type
-0x41359c0	0x4135f13	1363	library	only-bridge-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x4142310	0x4142863	1363	library	only-bridge-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x4147310	0x414763f	815	library	only-bridge-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
+0x413b390	0x413b935	1445	A	registered	node115-state-sequence-writers-413b390	crate:rmp_serde	lead	library-location
 0x414b670	0x414bbf4	1412	library	only-bridge-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x414da30	0x414df44	1300	library	only-bridge-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
 0x4156260	0x41567eb	1419	library	only-bridge-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x416d870	0x416dcdb	1131	library	only-bridge-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x4170970	0x4170ddb	1131	library	only-bridge-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x4173a70	0x4173eb9	1097	library	only-bridge-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x417e6e0	0x417ea0f	815	library	only-bridge-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x4182200	0x418252f	815	library	only-bridge-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
-0x4184c30	0x4184f5f	815	library	only-bridge-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
 0x418e8c0	0x418ee4b	1419	library	only-bridge-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
 0x41f7c40	0x41f8034	1012	A	registered	node115-i3917-bridge-member-quorum-41f7c40	component:bridge	lead	registered-claim
 0x41febd0	0x41fedf2	546	A	registered	node115-fp-serde3-bridge-41febd0	component:bridge	lead	registered-claim
@@ -298,10 +288,14 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x513cba0	0x513ccdc	316	A	registered	node115-dcopy-513cba0	component:bridge	lead	registered-claim
 0x514e940	0x514ec38	760	A	registered	node115-fp-i3917-bridge-extract-if-next-514e940	component:bridge	lead	registered-claim
 0x514ec40	0x514ef38	760	A	registered	node115-fp-i3917-bridge-extract-if-next-514ec40	component:bridge	lead	registered-claim
+0x517feb0	0x517fff8	328	A	registered	node115-dcopy-517feb0	crate:rmp_serde	lead	callers-dependency
 0x51adc90	0x51adca9	25	A	registered	node115-fp-w3-exp-029-struct-bridgevalidatorset-51adc90	component:bridge	proved	own-type
+0x51b4620	0x51b4712	242	A	registered	node115-xcopy-51b4620	component:node-runtime	lead	registered-claim
 0x51cbc40	0x51ccb5e	3870	A	registered	node115-i3917-bridge-event-writer-51cbc40	component:bridge	lead	inventory
-0x51d53b0	0x51d5693	739	open	only-bridge-callers;call	sysroot Locations only: generic library code or inlined; sysroot:alloc	sysroot:alloc	lead	library-location
-0x529b7a0	0x529bdb4	1556	library	only-bridge-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
+0x51fd0d0	0x51fe96d	6301	A	registered	node115-i3917-block-event-drain-51fd0d0	component:bridge	lead	inventory
+0x529b7a0	0x529bdb4	1556	A	registered	node115-state-sequence-writers-529b7a0	crate:rmp_serde	lead	library-location
+0x5305ca0	0x530625e	1470	A	registered	node115-state-sequence-writers-5305ca0	crate:rmp_serde	lead	library-location
+0x53067a0	0x5306d5e	1470	A	registered	node115-state-sequence-writers-53067a0	crate:rmp_serde	lead	library-location
 0x535bf50	0x535c180	560	A	registered	node115-fp-serde2-bridge-535bf50	component:bridge	lead	registered-claim
 0x535eb60	0x535eb71	17	A	registered	node115-re008-newtype-deserialize-bridgeepoch-535eb60	component:bridge	proved	registered-component
 0x536a1f0	0x536a466	630	A	registered	node115-dcopy-536a1f0	component:bridge	lead	registered-claim

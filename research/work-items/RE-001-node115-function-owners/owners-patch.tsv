@@ -280,6 +280,7 @@ start_va	end_va	size	compared	class	owner	rule	evidence	registered_as	inventorie
 0x2329920	0x2329979	89	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
 0x2329a40	0x2329b84	324	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
 0x2329b90	0x2329c44	180	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
+0x232d8b0	0x232d9db	299	1	lead	component:node-runtime	registered-claim	component of the window; its label names no type or path that agrees	node-runtime	node-runtime
 0x2337a10	0x2337bf2	482	1	proved	sysroot:std	registered-symbol	symbol	rust-std	
 0x23702c0	0x23703d1	273	0	lead	sysroot:alloc	callers-dependency	all 1 callers		
 0x23856c0	0x23858e8	552	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
@@ -810,6 +811,11 @@ start_va	end_va	size	compared	class	owner	rule	evidence	registered_as	inventorie
 0x26dd5f0	0x26dd75e	366	0	proved	sysroot:alloc	crate-location	only collections/btree/node.rs		
 0x26dd870	0x26dda21	433	0	proved	sysroot:alloc	crate-location	only collections/btree/node.rs		
 0x26e1d50	0x26e1de6	150	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
+0x26fe940	0x26ff205	2245	1	lead	component:transport	registered-claim	component of the window; its label names no type or path that agrees	transport	transport
+0x26ff210	0x26ff830	1568	1	lead	component:transport	registered-claim	component of the window; its label names no type or path that agrees	transport	transport
+0x26ff830	0x270000c	2012	1	lead	component:transport	registered-claim	component of the window; its label names no type or path that agrees	transport	transport
+0x2700010	0x27005d1	1473	1	lead	component:transport	registered-claim	component of the window; its label names no type or path that agrees	transport	transport
+0x27005e0	0x2700cb6	1750	1	lead	component:transport	registered-claim	component of the window; its label names no type or path that agrees	transport	transport
 0x2780b20	0x2780be0	192	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
 0x2782fd0	0x278307d	173	0	lead	sysroot:alloc	callers-dependency	all 2 callers		
 0x2783ba0	0x2783c9c	252	0	lead	sysroot:alloc	callers-dependency	all 1 callers		
@@ -873,6 +879,7 @@ start_va	end_va	size	compared	class	owner	rule	evidence	registered_as	inventorie
 0x282b120	0x282b1c1	161	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
 0x282b630	0x282b70c	220	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
 0x282b7e0	0x282b8a0	192	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
+0x29360e0	0x293617b	155	1	proved	component:serialization	registered-symbol	symbol	vendored-crates	
 0x296d920	0x296dd02	994	0	lead	sysroot:std	callers-dependency	all 2 callers		
 0x29e1c30	0x29e1c8e	94	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	evm
 0x2a916a0	0x2a916b3	19	1	proved	sysroot:core	registered-symbol	symbol	rust-alloc	
@@ -1732,6 +1739,14 @@ start_va	end_va	size	compared	class	owner	rule	evidence	registered_as	inventorie
 0x4d5c510	0x4d5c728	536	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
 0x4d5e790	0x4d5e9cf	575	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
 0x4d5f690	0x4d5f91b	651	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
+0x4e05490	0x4e05550	192	1	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees	consensus	consensus
+0x4e05550	0x4e055cf	127	1	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees	consensus	consensus
+0x4e05940	0x4e059c3	131	1	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees	consensus	consensus
+0x4e059d0	0x4e05ac2	242	1	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees	consensus	consensus
+0x4e465a0	0x4e46b47	1447	1	lead	component:transport	registered-claim	component of the window; its label names no type or path that agrees	transport	transport
+0x4e48760	0x4e48cb4	1364	1	lead	component:transport	registered-claim	component of the window; its label names no type or path that agrees	transport	transport
+0x4e49490	0x4e49960	1232	1	lead	component:transport	registered-claim	component of the window; its label names no type or path that agrees	transport	transport
+0x4e4a1e0	0x4e4a738	1368	1	lead	component:transport	registered-claim	component of the window; its label names no type or path that agrees	transport	transport
 0x50b5fc0	0x50b5fd0	16	1	lead	sysroot:core	vtable-sibling	other methods of its vtables	vendored-crates	
 0x50ed1c0	0x50ed1d3	19	1	proved	sysroot:core	registered-symbol	symbol	rust-alloc	
 0x50ed200	0x50ed213	19	1	proved	sysroot:core	registered-symbol	symbol	rust-alloc	
@@ -1992,6 +2007,7 @@ start_va	end_va	size	compared	class	owner	rule	evidence	registered_as	inventorie
 0x51f1d30	0x51f1ebb	395	0	proved	sysroot:alloc	crate-location	only collections/btree/node.rs		
 0x51f5200	0x51f5401	513	0	unknown		none	no evidence of its own; its callers have different owners		
 0x51f6cc0	0x51f6e99	473	0	lead	sysroot:alloc	callers-dependency	all 1 callers		
+0x5200e60	0x5201147	743	1	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees	consensus	consensus
 0x5205190	0x520573a	1450	0	lead	sysroot:alloc	callers-dependency	all 2 callers		
 0x520d920	0x520d989	105	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
 0x520d990	0x520dff3	1635	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
@@ -2162,6 +2178,7 @@ start_va	end_va	size	compared	class	owner	rule	evidence	registered_as	inventorie
 0x5255e20	0x5255ea5	133	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
 0x5256250	0x52562d9	137	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
 0x5346610	0x5346788	376	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
+0x542d860	0x542db04	676	1	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees	consensus	consensus
 0x5640600	0x564068b	139	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
 0x567a4a0	0x567a541	161	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
 0x567a550	0x567a5f1	161	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
@@ -2290,6 +2307,16 @@ start_va	end_va	size	compared	class	owner	rule	evidence	registered_as	inventorie
 0x57d68a0	0x57d68b3	19	1	proved	sysroot:core	registered-symbol	symbol	rust-alloc	
 0x57da350	0x57da378	40	0	lead	sysroot:alloc	callers-dependency	all 1 callers		
 0x5820920	0x582097e	94	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	evm
+0x5824840	0x5824b5b	795	1	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees	consensus	consensus
+0x5824c60	0x5824f18	696	1	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees	consensus	consensus
+0x58267a0	0x5826989	489	1	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees	consensus	consensus
+0x5826b20	0x5826c6f	335	1	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees	consensus	consensus
+0x5826c70	0x5826dbf	335	1	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees	consensus	consensus
+0x5826f50	0x5827110	448	1	proved	component:serialization	registered-symbol	label	vendored-crates	node-runtime
+0x5827400	0x58275a6	422	1	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees	consensus	consensus
+0x58275b0	0x5827755	421	1	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees	consensus	consensus
+0x5827c90	0x5827e70	480	1	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees	consensus	consensus
+0x5828000	0x5828154	340	1	proved	component:serialization	registered-symbol	label	vendored-crates	consensus
 0x5829420	0x58294e9	201	1	proved	sysroot:std	registered-symbol	symbol	rust-std	
 0x582c410	0x582c5ca	442	1	proved	sysroot:std	registered-symbol	symbol	rust-std	
 0x5830090	0x5830419	905	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
@@ -2346,6 +2373,9 @@ start_va	end_va	size	compared	class	owner	rule	evidence	registered_as	inventorie
 0x594ae30	0x594aed1	161	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
 0x594f460	0x594f4ef	143	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
 0x5957bc0	0x5957c4f	143	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
+0x5966e40	0x5967054	532	1	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees	consensus	consensus
+0x5967f70	0x596809e	302	1	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees	consensus	consensus
+0x59680a0	0x59681cb	299	1	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees	consensus	consensus
 0x59ce040	0x59ce0bb	123	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
 0x59ced00	0x59ced8f	143	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
 0x59ced90	0x59cee1b	139	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
@@ -2387,6 +2417,8 @@ start_va	end_va	size	compared	class	owner	rule	evidence	registered_as	inventorie
 0x59d5610	0x59d56a7	151	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
 0x59d56b0	0x59d577c	204	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
 0x59d5a00	0x59d5b1b	283	1	proved	sysroot:alloc	registered-symbol	symbol	rust-core	
+0x5aa9710	0x5aa9848	312	1	proved	component:node-runtime	registered-component	label	node-runtime	node-runtime
+0x5aaac40	0x5aaaf54	788	1	proved	component:node-runtime	registered-component	label	node-runtime	node-runtime
 0x5b3e470	0x5b3e53d	205	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
 0x5b3e540	0x5b3e60d	205	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
 0x5b3e610	0x5b3e6dd	205	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
@@ -2484,6 +2516,8 @@ start_va	end_va	size	compared	class	owner	rule	evidence	registered_as	inventorie
 0x5b50930	0x5b50988	88	1	proved	sysroot:alloc	copy	same code and destinations as 0x2327c80	vendored-crates	
 0x5b50b10	0x5b50b52	66	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
 0x5b55060	0x5b550ac	76	1	proved	sysroot:std	registered-symbol	symbol	rust-std	evm
+0x5b56070	0x5b561db	363	1	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees	consensus	consensus
+0x5b5c1c0	0x5b5c2c3	259	1	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees	consensus	consensus
 0x5baa990	0x5baaa8b	251	1	proved	sysroot:std	registered-symbol	symbol	rust-std	
 0x5bbbb50	0x5bbbb60	16	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	
 0x5bbf570	0x5bbf65b	235	1	proved	sysroot:alloc	registered-symbol	symbol	rust-alloc	evm

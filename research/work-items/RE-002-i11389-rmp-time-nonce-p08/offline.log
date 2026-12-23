@@ -1,0 +1,19 @@
+$ python3 research/work-items/RE-002-i11389-rmp-time-nonce-p08/rebuild.py --build $TMPDIR/rb2   (fresh build, rustc 1.95.0)
+targets refused by the operand check: []
+reasons: {}
+rebuild equals the stored record
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 4 bytes 1718 distinct bodies 2 raw-equal bytes 1596
+operands {'bytes': 8, 'callee': 24, 'stand-in': 4}
+compared callees with equal code 8 with other code 16
+controls {'flipped bits refused': 12, 'shifted starts refused': 8, 'omitted relocations refused': 36}
+
+$ python3 research/work-items/RE-002-i11389-rmp-time-nonce-p08/rebuild.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 4 bytes 1718 distinct bodies 2 raw-equal bytes 1596
+operands {'bytes': 8, 'callee': 24, 'stand-in': 4}
+compared callees with equal code 8 with other code 16
+controls {'flipped bits refused': 12, 'shifted starts refused': 8, 'omitted relocations refused': 36}
+
+$ python3 research/work-items/RE-002-i11389-rmp-time-nonce-p08/control.py $TMPDIR/ctl   (fresh build)
+control onename: targets reached by an equal body 2 of 4 ['0x2415800', '0x3c294b0']

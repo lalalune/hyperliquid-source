@@ -36,3 +36,7 @@ python3 -B research/work-items/RE-001-i3928-http-anyclone-clone-box/verify.py "$
 python3 -B research/work-items/RE-001-i3928-http-anyclone-clone-box/verify.py
 python3 tools/run_tests.py --only tests/test_http_anyclone_clone_box_115.py
 ```
+
+## Withdrawn (2026-12-23)
+
+The window 0x25ebd70..0x25ebdaa is no longer registered from this packet: RE-001-i3929-shared-copy-vtable registered the same extent (merge 3cef1f8dfb, 08:13Z) before this packet landed (1f0bc1d972, 09:52Z). The comparison in records.json and offline.log stays as evidence; withdrawn.json records the reason. Observation for that packet owner: its window carries dependency rust-alloc, but the function is the http crate AnyClone::clone_box (vtable 0x6433038 slots), i.e. vendored-crates.

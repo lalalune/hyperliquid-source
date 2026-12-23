@@ -373,6 +373,14 @@ pub struct FollowerLockup {
     pub lockup_start: NaiveTimestamp,
 }
 
+impl FollowerMap<FollowerLockup> {
+    /// Follower expiry at 0x44acdc0. Only a hit converts vault +0x78
+    /// through the same duration helper as the withdrawal gate.
+    pub fn lockup_until(&self, user: &Address, lockup_secs: f64) -> NaiveTimestamp {
+        follower_lockup_until(self, user, lockup_secs, crate::lockup_duration)
+    }
+}
+
 /// Reconstructs `Vault::relationship_equity_helper` (`0x44acdc0..0x44ad02c`, follower lockup expiry).
 ///
 /// - Looks up `user` in the two-form `followers` map (`VecDeque` or `BTreeMap`).

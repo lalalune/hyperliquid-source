@@ -237,15 +237,54 @@ class SharedSlot:
         return old
 
 
+def _numeric_part(data, mode):
+    """The byte loops for modes 3 and 4 allow a single leading minus."""
+    if data.startswith(b"-"):
+        data = data[1:]
+    if mode == 4:
+        data = data.replace(b".", b"", 1)
+    # bytes.isdigit() requires a nonempty run of ASCII digits. A second
+    # decimal point (or any other non-digit) therefore fails.
+    return data.isdigit()
+
+
+def _elem_match(pos, name, mode, elem):
+    """Match one element at/after ``pos``; return the new pos or -1.
+
+    This is the per-element rule the sibling ObjectLibrary model pins
+    for 0x61f8280: the governing mode is the previous element's mode
+    (mode 2 for the first element). Mode 2 requires the element at
+    ``pos``; modes 0/1 find it anywhere from ``pos + 1``; mode 3
+    additionally requires the gap (after an optional '-') to be all
+    digits; mode 4 allows at most one '.' in that digit gap.
+    """
+    if pos + len(elem) > len(name):
+        return -1
+    if mode == 2:
+        if name[pos:pos + len(elem)] != elem:
+            return -1
+        return pos + len(elem)
+    found = pos + 1 if not elem else name.find(elem, pos + 1)
+    if found == -1:
+        return -1
+    if mode in (3, 4) and not _numeric_part(name[pos:found], mode):
+        return -1
+    return found + len(elem)
+
+
 def pattern_matches(pattern, elements, name):
     """The FactoryEntry Matches rule (pinned by PR #3983).
 
     The query must start with the pattern. With no elements the match is
-    exact. Otherwise each element matches in sequence at the current
-    position (an element may be absent, ending the match there); the tail
-    after the last matched element is decided by that element's mode:
-    mode 2 (``://test``) requires an empty tail, mode 3 (``:``) requires
-    an all-digit non-empty tail.
+    exact, and a query equal to the pattern matches when elements are
+    present. Otherwise every element must match in sequence, each
+    governed by the previous element's mode (see ``_elem_match``), and
+    the tail after the last element is decided by that element's mode:
+    mode 2 requires an empty tail, mode 3 an optionally-signed digit
+    tail, mode 4 an optionally-signed dotted-digit tail, mode 1 any
+    non-empty tail, and mode 0 any tail. This is
+    the string-matcher rule the sibling ObjectLibrary model pins for
+    0x61f8430, with the entry flag set as in this fixture.
     """
     _exact_text(pattern, "pattern")
     _exact_text(name, "name")
@@ -254,27 +293,31 @@ def pattern_matches(pattern, elements, name):
             or type(elem[0]) is not str or type(elem[1]) is not int
             for elem in elements):
         raise ValueError("elements must be exact (text, mode) pairs")
+    if not elements:
+        return name == pattern
+    if len(name) == len(pattern):
+        return name == pattern
     if not name.startswith(pattern):
         return False
-    rest = name[len(pattern):]
-    if not elements:
-        return rest == ""
-    pos = 0
-    last_mode = None
-    for elem, mode in elements:
-        if rest[pos:].startswith(elem):
-            pos += len(elem)
-            last_mode = mode
-        else:
-            break
-    tail = rest[pos:]
-    if last_mode is None:
-        return tail == ""
-    if last_mode == 2:
-        return tail == ""
-    if last_mode == 3:
-        return tail != "" and tail.isascii() and tail.isdigit()
-    return False
+    # The native std::string offsets are byte counts. This text model
+    # represents strings as UTF-8, including when an empty element
+    # advances one byte (0x61f82af..0x61f82bf).
+    name = name.encode("utf-8")
+    pos = len(pattern.encode("utf-8"))
+    mode = 2
+    for elem, elem_mode in elements:
+        pos = _elem_match(pos, name, mode, elem.encode("utf-8"))
+        if pos == -1:
+            return False
+        mode = elem_mode
+    if mode == 2:
+        return pos == len(name)
+    # 0x61f85a3..0x61f85b2 refuses overshoot even for mode 0.
+    if pos > len(name) or (mode != 0 and pos == len(name)):
+        return False
+    if mode in (3, 4):
+        return _numeric_part(name[pos:], mode)
+    return True
 
 
 class FactoryEntry:
@@ -393,14 +436,15 @@ def dispatch(registry, name, out_slot, invokers,
                        status_message("Could not load " + type_name, name)),
                 out_slot)
     raw_slot = [None]
-    message_slot = [None]
+    message_slot = [""]
     raw = invokers[record.invoker](record, name, raw_slot, message_slot)
     if raw is None:
-        # 0x6136e50: the factory's string arg decides the message. Empty
-        # (0x88(%rsp) == 0) -> "Could not load FilterPolicy: <name>";
-        # filled -> "<factory message>: <name>". Both are built into the
-        # 0x30(%rsp) temp and copied into *out by the shared tail.
-        if message_slot[0] is None:
+        # 0x6136e50..0x6136e7b: the factory's string arg size (0x88(%rsp))
+        # decides the message. Empty (None or "") -> "Could not load
+        # FilterPolicy: <name>"; non-empty -> "<factory message>: <name>".
+        # Both are built into the 0x30(%rsp) temp and copied into *out by
+        # the shared tail.
+        if message_slot[0] is None or message_slot[0] == "":
             message = status_message("Could not load " + type_name, name)
         else:
             message = status_message(message_slot[0], name)

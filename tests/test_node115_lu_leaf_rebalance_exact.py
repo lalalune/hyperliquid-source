@@ -1,50 +1,39 @@
-"""Exact-shape controls for address reads in tools/node115_lu_leaf_rebalance.py.
-
-The verifier slices the image at _mapped_offset(), which replaced its nested
-va_bytes().  It runs its checks only under __main__, so the test imports it.
-"""
-import importlib.util
+"""Exact address and length checks on the live leaf_rebalance verifier."""
+import sys
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import node115_lu_leaf_rebalance as verifier  # noqa: E402
+
 DATA = bytes(range(256)) * 64
 
-
-def load_tool():
-    spec = importlib.util.spec_from_file_location(
-        'node115_lu_leaf_rebalance',
-        ROOT / 'tools' / 'node115_lu_leaf_rebalance.py')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+# Same ELF section tuple and address delta used for the leaf FDE.
+SECTIONS = {".text": (".text", 1, 0x1000, 0, len(DATA), 0)}
 
 
-class VaBytesExactTests(unittest.TestCase):
-    def test_va_bytes_exact_int_va_and_n(self):
-        tool = load_tool()
-        # One section over the whole scratch image at the .text mapping.
-        sections = {'.text': (0, 1, 0x1000, 0, len(DATA), 0)}
+class MappedOffsetTests(unittest.TestCase):
+    def offset(self, va, size, delta=0x1000):
+        return verifier._mapped_offset(SECTIONS, va, size, delta, "leaf FDE")
 
-        def va_bytes(va, n):
-            offset = tool._mapped_offset(sections, va, n, 0x1000, 'scratch')
-            return DATA[offset:offset + n]
+    def test_exact_address_and_size(self):
+        for va, size in [(True, 4), (float(0x1010), 4), ("0x1010", 4),
+                         (0x1010, True), (0x1010, 4.0), (0x1010, None),
+                         (0x1010, -4), (0x1010, 0)]:
+            with self.subTest(va=va, size=size):
+                with self.assertRaisesRegex(ValueError, "exact int"):
+                    self.offset(va, size)
 
-        # Bool/below-base va wrapped to the file tail before the fix;
-        # negative n and past-EOF ranges returned wrong/truncated bytes.
-        for va, n in [(True, 4), (float(0x1010), 4), ('0x1010', 4),
-                      (0x1010, True), (0x1010, 4.0), (0x1010, None),
-                      (0x1010, -4), (0x1010, 0)]:
-            with self.subTest(va=va, n=n):
-                with self.assertRaisesRegex(ValueError, 'exact int'):
-                    va_bytes(va, n)
-        for va, n in [(0x500, 4), (0x1000 + len(DATA) - 2, 16)]:
-            with self.subTest(va=va, n=n):
-                with self.assertRaisesRegex(ValueError, 'in no section'):
-                    va_bytes(va, n)
-        self.assertEqual(va_bytes(0x1000, 4), DATA[:4])
-        self.assertEqual(va_bytes(0x1010, 4), DATA[0x10:0x14])
+    def test_section_boundaries_and_delta(self):
+        end = 0x1000 + len(DATA)
+        for va, size, delta in [(0x500, 4, 0x1000), (end - 2, 16, 0x1000),
+                                (end, 1, 0x1000), (0x1010, 4, 0x2000)]:
+            with self.subTest(va=va, size=size, delta=delta):
+                with self.assertRaisesRegex(ValueError, "no section"):
+                    self.offset(va, size, delta)
+        for va, offset in [(0x1000, 0), (0x1010, 16), (end - 4, len(DATA) - 4)]:
+            self.assertEqual(self.offset(va, 4), offset)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

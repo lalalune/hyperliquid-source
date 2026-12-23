@@ -59,12 +59,10 @@ def lcg(seed):
     _require_fields('cpu')
     if type(seed) is not int or seed < 0:
         raise Error('lcg requires exact non-negative int seed')
-    return _lcg_stream(seed & cpu.U64)
+    return _lcg_values(seed & cpu.U64)
 
 
-def _lcg_stream(state):
-    # Separate generator, so lcg() itself refuses a malformed seed instead of
-    # leaving the check to the first next().
+def _lcg_values(state):
     while True:
         state = (state * 6364136223846793005 + 1442695040888963407) & cpu.U64
         yield state >> 17
@@ -516,7 +514,7 @@ def byte_mutants(image):
 
 def run(out_dir):
     _require_fields('Error', 'MODEL_MUTANTS', 'OK', 'Path', 'SHA', 'SLOT', 'TARGET', 'WRAPPERS', 'battery', 'byte_mutants', 'cases', 'cpu', 'execute', 'execute_counted', 'hashlib', 'json', 'model', 'patch_bytes', 'range_controls', 'sample_row')
-    if not (type(out_dir) is str or isinstance(out_dir, Path)) or not str(out_dir):
+    if type(out_dir) not in (str, Path) or not str(out_dir):
         raise Error('run requires an exact non-empty out_dir path')
     try:
         str(out_dir).encode('utf-8')
@@ -678,15 +676,17 @@ def patch_bytes(data, image, edits):
     text_off = getattr(image, 'text_off', None)
     if type(data) is not bytes or type(edits) is not list or type(text_va) is not int or type(text_off) is not int:
         raise Error('patch_bytes requires exact bytes data, list edits and int image text_va/text_off')
+    text_size = getattr(image, 'text_size', len(data) - text_off)
+    if text_va < 0 or text_off < 0 or type(text_size) is not int or not 0 <= text_size <= len(data) - text_off:
+        raise Error('invalid .text extent')
     buf = bytearray(data)
     for edit in edits:
         if type(edit) is not tuple or len(edit) != 3 or any(type(v) is not int for v in edit) or not 0 <= edit[1] <= 255 or not 0 <= edit[2] <= 255:
             raise Error('patch_bytes requires exact (va, old byte, new byte) edit tuples')
         va, old, new = edit
-        off = va - text_va + text_off
-        # An address below .text maps to file bytes that are not code.
-        if va < text_va or not 0 <= off < len(buf):
-            raise Error('patch offset outside image at %#x' % va)
+        if not text_va <= va < text_va + text_size:
+            raise Error('patch outside .text at %#x' % va)
+        off = text_offset(image, va)
         if buf[off] != old:
             raise Error('patch precondition failed at %#x' % va)
         buf[off] = new

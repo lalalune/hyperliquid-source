@@ -1,0 +1,50 @@
+RE-007 #3916 risk jump tables: commands and outputs, Linux x86-64, rustc/cargo 1.95.0, 2026-12-23. OBJDIR is a scratch directory; the builds ran detached and only their log tails are kept here.
+$ RUNS=first PROGRAMS=state12 bash research/work-items/RE-002-node115-config-median-user-state-readers/build.sh OBJDIR/cfg-b; mkdir -p OBJDIR/config-median; find OBJDIR/cfg-b -name *.o -exec cp -n -t OBJDIR/config-median {} +
+(tail of the build log; objects were present afterwards)
+$ bash research/work-items/RE-009-node115-owned-tree-map-readers/build.sh OBJDIR/otm
+(tail of the build log; objects were present afterwards)
+OBJDIR/otm/rmp
+OBJDIR/otm/second
+$ rustc +1.95.0 --crate-type=lib --edition=2021 -C opt-level=3 -C overflow-checks=on --emit=obj research/work-items/RE-007-node115-position-summary/probe.rs -o OBJDIR/position-summary/probe.o
+(tail of the build log; objects were present afterwards)
+$ bash research/work-items/RE-007-risk-spot-clearinghouse-json/build.sh OBJDIR/spot-b; mkdir -p OBJDIR/spot-clearinghouse-json; cp OBJDIR/spot-b/target/release/deps/*.o OBJDIR/spot-clearinghouse-json/
+(tail of the build log; objects were present afterwards)
+    Finished `release` profile [optimized] target(s) in 1m 18s
+$ bash research/work-items/RE-001-i3925-p01-unit-enum-json/rebuild.sh OBJDIR/unit-enum-json
+(tail of the build log; objects were present afterwards)
+verified 4 windows 2688 bytes 2408 raw-equal; 2400 one-bit changes rejected
+rebuild gives the same 4 bodies
+$ bash research/work-items/RE-007-node115-user-state-json/build.sh OBJDIR/usj-b; mkdir -p OBJDIR/user-state-json; mv OBJDIR/usj-b/objects/* OBJDIR/user-state-json/
+(tail of the build log; objects were present afterwards)
+    Finished `units12` profile [optimized] target(s) in 48.29s
+DONE
+$ CARGO_INCREMENTAL=0 CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0 -C linker=true" cargo +1.95.0 build --release --offline --locked --quiet --target x86_64-unknown-linux-gnu --manifest-path research/work-items/RE-004-node115-funding-tracker-json-reader/harness/Cargo.toml --target-dir OBJDIR/ft-b; mkdir -p OBJDIR/funding-tracker; cp OBJDIR/ft-b/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-*.o OBJDIR/funding-tracker/
+(quiet cargo build; objects were present afterwards)
+$ CARGO_INCREMENTAL=0 CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0 -C linker=true" cargo +1.95.0 build --release --offline --locked --quiet --target x86_64-unknown-linux-gnu --manifest-path research/work-items/RE-004-node115-funding-tracker-json-reader/harness-second/Cargo.toml --features second --target-dir OBJDIR/ft2-b; mkdir -p OBJDIR/funding-tracker-second; cp OBJDIR/ft2-b/x86_64-unknown-linux-gnu/release/deps/p05_json_bin-*.o OBJDIR/funding-tracker-second/
+(quiet cargo build; objects were present afterwards)
+$ python3 research/work-items/RE-007-i3916-risk-jump-tables/jt.py OBJDIR
+0x448b800 _ZN5probe16position_summary7summary17h497b4a320535c07bE lea 55 table 0x7cf4cc cells 5 equal True consumer non-reloc diffs 0
+0x22e3b60 _ZN2en1_72_$LT$impl$u20$serde_core..de..Deserialize$u20$for$ lea 128 table 0x5e9ca8 cells 8 equal True consumer non-reloc diffs 0
+0x1e5b990 _RINvXs5_NtCs89BxRalLhxZ_10serde_json2deQINtB6_12Deserialize lea 440 table 0x5cffe8 cells 50 equal True consumer non-reloc diffs 0
+0x406a900 _RINvXs5_NtCscoh7dkQN8hc_10serde_json2deQINtB6_12Deserialize lea 587 table 0x7c0820 cells 15 equal True consumer non-reloc diffs 0
+0x1a212f0 _RINvMsi_NtCsjCKUIhMkFfX_9rmp_serde6decodeINtB6_12Deserializ lea 158 table 0x521df0 cells 643 equal True consumer non-reloc diffs 0
+0x4a426f0 _RINvMsi_NtCsjCKUIhMkFfX_9rmp_serde6decodeINtB6_12Deserializ lea 158 table 0x87cccc cells 643 equal True consumer non-reloc diffs 0
+0x1929ae0 _RINvMsi_NtCs3tDXZgU7TsU_9rmp_serde6decodeINtB6_12Deserializ lea 158 table 0x4d6fa8 cells 475 equal True consumer non-reloc diffs 0
+0x4b21510 _RINvMsi_NtCs3tDXZgU7TsU_9rmp_serde6decodeINtB6_12Deserializ lea 158 table 0x8be06c cells 475 equal True consumer non-reloc diffs 0
+0x1f228c0 _RINvXs5_NtCslc14N4NmPO4_10serde_json2deQINtB6_12Deserialize lea 539 table 0x5d16f4 cells 10 equal True consumer non-reloc diffs 0
+0x40d5a00 _RINvXs5_NtCslc14N4NmPO4_10serde_json2deQINtB6_12Deserialize lea 539 table 0x7c1198 cells 10 equal True consumer non-reloc diffs 0
+tables 10 equal 10 bytes 9336
+exit 0
+$ python3 research/work-items/RE-007-i3916-risk-jump-tables/jt.py
+0x7cf4cc cells 5 placed from case offsets equals #115 True
+0x5e9ca8 cells 8 placed from case offsets equals #115 True
+0x5cffe8 cells 50 placed from case offsets equals #115 True
+0x7c0820 cells 15 placed from case offsets equals #115 True
+0x521df0 cells 643 placed from case offsets equals #115 True
+0x87cccc cells 643 placed from case offsets equals #115 True
+0x4d6fa8 cells 475 placed from case offsets equals #115 True
+0x8be06c cells 475 placed from case offsets equals #115 True
+0x5d16f4 cells 10 placed from case offsets equals #115 True
+0x7c1198 cells 10 placed from case offsets equals #115 True
+tables 10 bytes 9336
+exit 0

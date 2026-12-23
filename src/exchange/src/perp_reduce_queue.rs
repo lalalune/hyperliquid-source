@@ -38,6 +38,7 @@ impl PerpMatchProgress {
         sink: &mut impl OverflowSink,
     ) -> Result<Self, OrderError> {
         let mut pass = Self::default();
+        book.note_owner(user); // #115 0x5904899..0x59048a1 includes fill-only owners.
         let mut queue = book.take_reduce_only_orders(&user);
         let cancel = |oid| MakerOutcome {
             user,

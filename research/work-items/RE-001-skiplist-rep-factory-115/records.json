@@ -87,7 +87,7 @@
   "init": {
    "address": "0x605e010",
    "block_size": "rsi/8, capped at 0x20000 when rsi >= 0x100000",
-   "shard_bits": "3 when hardware_concurrency <= 8, else smallest ecx >= 4 with 2**ecx >= hw",
+   "shard_bits": "3 when s32(hw) <= 8, else smallest ecx >= 4 with s32(1 << (ecx & 31)) >= s32(hw). For s32(hw) > 2**30 the loop never exits and the model raises ValueError.",
    "shard_array": "0x40 bytes per shard at +0x48; each shard zeroed at +0x28 (byte), +0x30, +0x38 (qwords)",
    "subinit_call": "0x605dd90(arena+0x60, rsi, &owner+0x80, *(r14+0x28))",
    "stat_shadow": "+0x930 -> +0x958, +0x940 -> +0x960, +0x918 -> +0x968; +0x950 lock byte = 0",
@@ -102,12 +102,12 @@
    "pair_a": {
     "small": "0x40 bytes at +0x818",
     "big": "0x200 bytes",
-    "link": "*(small+24) = big; slots +0x828/+0x830 = {big, big}, +0x838/+0x840 = {small+24, big+0x200}, +0x848/+0x850 = {big, big}, +0x858/+0x860 = {small+24, big+0x200}"
+    "link": "*(small+24) = big; slots +0x828/+0x830 = {big, big}, +0x838/+0x840 = {big+0x200, small+24}, +0x848/+0x850 = {big, big}, +0x858/+0x860 = {big+0x200, small+24}"
    },
    "pair_b": {
     "small": "0x40 bytes at +0x868",
     "big": "0x200 bytes",
-    "link": "*(small+24) = big; slots +0x878/+0x880 = {big, big}, +0x888/+0x890 = {small+24, big+0x200}, +0x898/+0x8a0 = {big, big}, +0x8a8/+0x8b0 = {small+24, big+0x200}"
+    "link": "*(small+24) = big; slots +0x878/+0x880 = {big, big}, +0x888/+0x890 = {big+0x200, small+24}, +0x898/+0x8a0 = {big, big}, +0x8a8/+0x8b0 = {big+0x200, small+24}"
    },
    "stats": {
     "+0x918": 0,
@@ -130,7 +130,7 @@
   },
   "huge_align": {
    "address": "0x605cfa0",
-   "rule": "0x1000 when value <= 0x1000 or value >= 0x1000 + 0x7ffff000, else value rounded up to a 16-byte boundary",
+   "rule": "0x1000 when value <= 0x1000, 0x80000000 when value >= 0x80000000, else value rounded up to a 16-byte boundary",
    "shared_value": "owner+0x78 and arena+0x870 both hold huge_align(*(owner+0x18))"
   },
   "stat_getter": {

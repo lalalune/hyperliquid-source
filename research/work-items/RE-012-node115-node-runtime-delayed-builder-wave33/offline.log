@@ -1,0 +1,23 @@
+$ python3 -B verify.py --build $TMPDIR/b33f --check
+    Finished `release` profile [optimized] target(s) in 29.29s
+0x2e06e40 882 bytes, 80 in relocation fields, 0 other differences, 18 destinations paired, LSDA equal | delayed channel builder, two-pointer item (enum of two Arcs or one): two 5000-limit metered channels, optional task name "{label}_forwarder", worker future (0x118 B) boxed with a clone of the output sender and spawned; returns ((input sender, output sender), output receiver) | node-runtime first-party
+0x2e06ac0 882 bytes, 80 in relocation fields, 0 other differences, 18 destinations paired, LSDA equal | delayed channel builder, one-pointer item (Arc): same source, worker future 0x108 B | node-runtime first-party
+PASS 2 FDEs, 1764 bytes, 1604 outside relocation fields, 1604 changed-byte controls rejected, build: fresh, units [4]
+
+$ python3 -B verify.py --build $TMPDIR/b33s --survey   (node crate codegen units varied with --config)
+units  1 DIFFERS delayed channel builder, two-pointer item (enum of two Arcs or one): two 5000-limit metered channels, optional task name "{label}_forwarder", worker future (0x118 B) boxed with a clone of the output sender and spawned; returns ((input sender, output sender), output receiver) | target 882 | model sizes [1770, 1773]
+units  1 DIFFERS delayed channel builder, one-pointer item (Arc): same source, worker future 0x108 B | target 882 | model sizes [1770, 1773]
+units  2 DIFFERS delayed channel builder, two-pointer item (enum of two Arcs or one): two 5000-limit metered channels, optional task name "{label}_forwarder", worker future (0x118 B) boxed with a clone of the output sender and spawned; returns ((input sender, output sender), output receiver) | target 882 | model sizes [879]
+units  2 DIFFERS delayed channel builder, one-pointer item (Arc): same source, worker future 0x108 B | target 882 | model sizes [879]
+units  3 DIFFERS delayed channel builder, two-pointer item (enum of two Arcs or one): two 5000-limit metered channels, optional task name "{label}_forwarder", worker future (0x118 B) boxed with a clone of the output sender and spawned; returns ((input sender, output sender), output receiver) | target 882 | model sizes [1138]
+units  3 DIFFERS delayed channel builder, one-pointer item (Arc): same source, worker future 0x108 B | target 882 | model sizes [1138]
+units  4 equal  delayed channel builder, two-pointer item (enum of two Arcs or one): two 5000-limit metered channels, optional task name "{label}_forwarder", worker future (0x118 B) boxed with a clone of the output sender and spawned; returns ((input sender, output sender), output receiver) | target 882 | model sizes [882]
+units  4 equal  delayed channel builder, one-pointer item (Arc): same source, worker future 0x108 B | target 882 | model sizes [882]
+units  5 equal  delayed channel builder, two-pointer item (enum of two Arcs or one): two 5000-limit metered channels, optional task name "{label}_forwarder", worker future (0x118 B) boxed with a clone of the output sender and spawned; returns ((input sender, output sender), output receiver) | target 882 | model sizes [882]
+units  5 equal  delayed channel builder, one-pointer item (Arc): same source, worker future 0x108 B | target 882 | model sizes [882]
+units  6 equal  delayed channel builder, two-pointer item (enum of two Arcs or one): two 5000-limit metered channels, optional task name "{label}_forwarder", worker future (0x118 B) boxed with a clone of the output sender and spawned; returns ((input sender, output sender), output receiver) | target 882 | model sizes [882]
+units  6 equal  delayed channel builder, one-pointer item (Arc): same source, worker future 0x108 B | target 882 | model sizes [882]
+units  8 DIFFERS delayed channel builder, two-pointer item (enum of two Arcs or one): two 5000-limit metered channels, optional task name "{label}_forwarder", worker future (0x118 B) boxed with a clone of the output sender and spawned; returns ((input sender, output sender), output receiver) | target 882 | model sizes [1138]
+units  8 DIFFERS delayed channel builder, one-pointer item (Arc): same source, worker future 0x108 B | target 882 | model sizes [1138]
+units 16 DIFFERS delayed channel builder, two-pointer item (enum of two Arcs or one): two 5000-limit metered channels, optional task name "{label}_forwarder", worker future (0x118 B) boxed with a clone of the output sender and spawned; returns ((input sender, output sender), output receiver) | target 882 | model sizes [1138]
+units 16 DIFFERS delayed channel builder, one-pointer item (Arc): same source, worker future 0x108 B | target 882 | model sizes [1138]

@@ -47,16 +47,12 @@ class Re010ReplyDispatcherPacketTest(unittest.TestCase):
         shutil.copytree(PACKET, destination)
         return destination
 
-    def test_packet_verifies_at_its_census_commit(self) -> None:
-        # The census counts files of this commit; later commits change those counts.
+    def test_packet_verifies_live_evidence_and_census_snapshots(self) -> None:
+        # Only the three snapshot pins use history. The verifier needs the live
+        # checkout for the other 11 files, today's registry and the target ELF.
         census = json.loads((PACKET / "census.json").read_text(encoding="utf-8"))
-        commit = census["generated_from_commit"]
-        if not pinned_tree.commit_available(commit):
-            self.skipTest(f"census commit {commit} is not in this shallow clone")
-        with tempfile.TemporaryDirectory() as tmp:
-            pinned_tree.extract(
-                commit, [*verify.EXPECTED_EVIDENCE_PATHS, "research/byte-windows/", verify.TARGET_REL], tmp)
-            result = verify.verify_packet(PACKET, Path(tmp))
+        has_snapshot = pinned_tree.commit_available(census["generated_from_commit"])
+        result = verify.verify_packet(PACKET, REPO_ROOT)
         self.assertTrue(result["ok"])
         self.assertEqual(result["manifest_entries"], 7)
         self.assertEqual(result["fixtures"], 12)
@@ -64,7 +60,7 @@ class Re010ReplyDispatcherPacketTest(unittest.TestCase):
         self.assertFalse(result["execution_authorized"])
         self.assertEqual(result["evidence_files_checked"], 11)
         self.assertEqual(result["snapshot_evidence_files"], 3)
-        self.assertIn(result["snapshot_evidence_verified"], (0, 3))
+        self.assertEqual(result["snapshot_evidence_verified"], 3 if has_snapshot else 0)
         self.assertEqual(result["byte_window_files_checked"],
                          1 + len(list((REPO_ROOT / "research/byte-windows").glob("*.json"))))
         # An LFS pointer where LFS was not fetched; the authenticated target ELF where it was (CI).

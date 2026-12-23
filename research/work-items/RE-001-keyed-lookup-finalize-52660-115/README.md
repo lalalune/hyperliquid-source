@@ -161,3 +161,7 @@ half of the slot replace pair: it builds far more
 than a flag byte, including a formatted string and a
 call to 0x606eb60. Mapping it the same way would
 close the slot replace story on both flag paths.
+
+## Model update
+
+- `lookup_52660()` in `tools/keyed_lookup_finalize_52660_115.py` matches `0x5d526b8..0x5d526bd` (`lookup.txt`): `key.root` (`0xcb0(%r13)`) is reloaded inside `try:` after `aux_lookup` (`0x606ca40`) returns rather than walking a pre-call snapshot.

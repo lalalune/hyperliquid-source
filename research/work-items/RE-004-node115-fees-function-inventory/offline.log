@@ -193,3 +193,156 @@ rows changed against the 429 version (git diff inventory.tsv):
 -0x226b810 C private-callee (384 B): now registered by 92c225cb9e (RE-004-node115-fee-rate-map-newtype-rmp), dependency vendored-crates, so not first-party
 $ python3 research/work-items/RE-004-node115-fees-function-inventory/verify.py
 {"counted": {"functions": 428, "bytes": 485720}, "failure_count": 0, "negative_controls": {"drop_one_seed_breaks_C": true, "shift_C_start_rejected": true}}
+
+## 2026-12-23 refresh on main 483727e0c8
+$ python3 research/work-items/RE-004-node115-fees-function-inventory/inventory.py --write
+{"functions": 416, "bytes": 439769, "compared": 407, "raw_equal": 77, "normalized_only": 330, "compared_bytes": 405674}
+rows changed against the 428 version: see README (Result); 20 rows removed, 2 added, 6 moved into A
+$ python3 research/work-items/RE-004-node115-fees-function-inventory/verify.py
+{"counted": {"functions": 416, "bytes": 439769}, "failure_count": 0, "negative_controls": {"shift_seed_start_rejected": true, "non_seed_as_M_rejected": true}}
+
+main: 8cbc0aa9bd
+$ python3 research/work-items/RE-004-node115-fees-function-inventory/inventory.py --write
+{
+ "by_rule": {
+  "A registered": {
+   "functions": 416,
+   "bytes": 426365,
+   "compared": 407,
+   "raw_equal": 77,
+   "compared_bytes": 405674
+  },
+  "B own-location": {
+   "functions": 3,
+   "bytes": 20040,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "library only-fees-callers": {
+   "functions": 2,
+   "bytes": 3148,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  }
+ },
+ "total_function_windows": {
+  "functions": 419,
+  "bytes": 446405,
+  "compared": 407,
+  "raw_equal": 77,
+  "normalized_only": 330,
+  "compared_bytes": 405674
+ }
+}
+exit 0
+$ python3 research/work-items/RE-004-node115-fees-function-inventory/verify.py
+{
+ "rows": 421,
+ "counted": {
+  "functions": 419,
+  "bytes": 446405
+ },
+ "failures": [],
+ "failure_count": 0,
+ "negative_controls": {
+  "shift_seed_start_rejected": true,
+  "non_seed_as_M_rejected": true
+ }
+}
+exit 0
+$ python3 research/work-items/RE-004-node115-fees-function-inventory/checks.py
+owner-inventory rows by class and place now
+  fees-core A 4
+  fees-direct A 1
+  fees-direct B 3
+  fees-direct absent 1
+  fees-direct registered:fees:vendored-crates 12
+  fees-direct registered:foundation:vendored-crates 9
+  fees-exclusive A 55
+  fees-exclusive absent 9
+  fees-exclusive library 2
+  fees-exclusive registered:abci 1
+  fees-exclusive registered:assets 1
+  fees-exclusive registered:fees:rust-alloc 5
+  fees-exclusive registered:fees:rust-core 11
+  fees-exclusive registered:fees:vendored-crates 37
+  fees-exclusive registered:foundation 25
+  fees-exclusive registered:foundation:rust-alloc 11
+  fees-exclusive registered:foundation:rust-core 15
+  fees-exclusive registered:foundation:vendored-crates 31
+  fees-field-root A 1
+  fees-field-root registered:fees:vendored-crates 4
+  fees-struct-writer A 1
+  open A 6
+  open absent 14
+  open registered:abci 1
+  open registered:action-dispatch:rust-core 2
+  open registered:foundation:rust-core 15
+  open registered:info-api 2
+  open registered:node-runtime:rust-core 1
+  other absent 6
+issue 3913 items
+  0x2beafb0 B own-location | unregistered
+  0x54c2af0 B own-location | unregistered
+  0x54c4510 B own-location | unregistered
+  0x549fe10 not in inventory | registered orderbook
+  0x2f932a0 A registered | registered fees
+  0x3c1dc70 A registered | registered fees
+  0x3c1ae50 A registered | registered fees
+  0x3c15ba0 A registered | registered fees
+  0x3c16680 A registered | registered fees
+  0x3c193d0 A registered | registered fees
+  0x5499f70 A registered | registered fees
+  0x549ac10 A registered | registered fees
+  0x180e2c0 A registered | registered fees
+  0x47e5be0 A registered | registered fees
+  0x2f8e920 A registered | registered fees
+A windows whose owners.tsv owner is not fees 91 75577
+  19 25526 ('lead', 'crate:rmp_serde')
+  18 15971 ('lead', 'crate:serde_json')
+  12 11015 ('lead', 'crate:serde_core')
+  6 1944 ('lead', 'component:foundation')
+  5 1821 ('unknown', '')
+  4 68 ('lead', 'component:serialization')
+  4 4740 ('lead', 'crate:hashbrown')
+  4 1824 ('lead', 'sysroot:alloc')
+  4 3580 ('proved', 'sysroot:core')
+  3 51 ('lead', 'component:risk')
+  3 450 ('lead', 'component:exchange')
+  3 75 ('lead', 'component:action-wire')
+  2 6117 ('lead', 'component:assets')
+  2 1922 ('lead', 'component:abci')
+  1 252 ('lead', 'crate:indexmap')
+  1 221 ('lead', 'component:l1-shared')
+exit 0
+$ python3 research/work-items/RE-004-node115-fees-function-inventory/excluded.py
+0x549fe10 locations: ['/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs']
+  caller 0x5001c10 - dex-registry:vendored-crates
+seeds counted under another component: 0x4816260 risk
+0x4816260 caller 0x4a426f0 risk <Deserializer<ReadRefReader<[u8]>>>::any_inner of the perp clearinghouse's UserState
+  twin of caller 0x1a212f0 risk same extent length True
+  call slot 14 of 46 -> 0x183e180 risk visit_seq of the perp clearinghouse's UserState over a byte sequence
+exit 0
+
+=== run 18 (2026-12-23) main: 0a51eee16e
+$ python3 research/work-items/RE-004-node115-fees-function-inventory/inventory.py --write
+   "compared_bytes": 0
+  }
+ },
+ "total_function_windows": {
+  "functions": 418,
+  "bytes": 446118,
+  "compared": 406,
+  "raw_equal": 77,
+  "normalized_only": 329,
+  "compared_bytes": 405387
+ }
+}
+$ verify.py
+ "negative_controls": {
+  "shift_seed_start_rejected": true,
+  "non_seed_as_M_rejected": true
+ }
+}

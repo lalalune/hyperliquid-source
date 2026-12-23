@@ -1,0 +1,25 @@
+RE-001 Vec clone of a 0x160-byte element: raw log (2026-12-23)
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-001-node115-alloc-vec-clone-e160/build.py --build --register
+    Finished `release` profile [optimized] target(s) in 47.13s
+bodies 1 bytes 303 lengths {'vec_clone_e160': 303}
+{
+ "windows": 1,
+ "bytes": 303,
+ "raw_equal_bytes": 277,
+ "by_probe": {
+  "vec_clone_e160": 1
+ },
+ "already_registered_controls": 0
+}
+$ python3 research/work-items/RE-001-node115-alloc-vec-clone-e160/build.py --units-control
+    Finished `release` profile [optimized] target(s) in 47.20s
+codegen-units 1 bodies {'vec_clone_e160': 267}
+$ python3 research/work-items/RE-001-node115-alloc-vec-clone-e160/build.py --drop-control
+    Finished `release` profile [optimized] target(s) in 45.67s
+drop control 0x5b0b690 length 194 relocation_qualified False non-relocation differences at [22, 23, 24, 25, 26, 27, 28, 29, 30]
+$ python3 tools/overlaps.py
+164195 windows 0 overlaps

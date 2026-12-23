@@ -1,0 +1,48 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "bindings": {
+    "4core3fmtReNt.*7Display3fmt": "0x24a7c50",
+    "5alloc3fmt6format12format_inner": "0x141e3a0",
+    "^_rjem_malloc$": "0x6355830",
+    "^memcpy$": "memcpy",
+    "4base15launch_optional$": "0x15d6ef0",
+    "^_rjem_sdallocx$": "0x635de30",
+    "5alloc5alloc18handle_alloc_error$": "0x141e251",
+    "^_Unwind_Resume$": "0x63f0a50",
+    "4core9panicking16panic_in_cleanup$": "0x1680cab"
+  },
+  "cases": [
+    {
+      "address": "0x2e06ac0",
+      "label": "node::channel::delayed (Arc<X> item)",
+      "symbol": "^_RINvNt[^_]+_4node7channel7delayedINtNt.*5alloc4sync3ArcNtNt.*5users1XEE[^_]+_$",
+      "component": "node-runtime",
+      "bindings": {
+        "9net_utils7channel7channelTNtNtNt.*13NaiveDateTimeINtNt.*3ArcNtNt.*1XEEE": "0x2cef2c0",
+        "9net_utils7channel7channelINtNt.*3ArcNtNt.*1XEE": "0x2cef0b0",
+        "^\\.data\\.rel\\.ro\\.\\.Lanon\\.": "0x6451ab8",
+        "drop_in_placeNCINvNt.*4node7channel13delayed_extra.*3ArcNtNt.*1XEE": "0x2de04b0",
+        "drop_in_placeINtNt.*9net_utils7channel8ReceiverINtNt.*3ArcNtNt.*1XEEE": "0x2dd8990",
+        "drop_in_placeINtNt.*9net_utils7channel6SenderINtNt.*3ArcNtNt.*1XEEE": "0x2dd8a20",
+        "drop_in_placeINtNt.*9net_utils7channel8ReceiverTNtNtNt.*13NaiveDateTimeINtNt.*3ArcNtNt.*1XEEEE": "0x2dde4b0",
+        "drop_in_placeINtNt.*9net_utils7channel6SenderTNtNtNt.*13NaiveDateTimeINtNt.*3ArcNtNt.*1XEEEE": "0x2dde540"
+      }
+    },
+    {
+      "address": "0x2e06e40",
+      "label": "node::channel::delayed (Pair enum item)",
+      "symbol": "^_RINvNt[^_]+_4node7channel7delayedNtNt.*5users4PairE[^_]+_$",
+      "component": "node-runtime",
+      "bindings": {
+        "9net_utils7channel7channelTNtNtNt.*13NaiveDateTimeNtNt.*5users4PairEE": "0x2cef4d0",
+        "9net_utils7channel7channelNtNt.*5users4PairE": "0x2cef6e0",
+        "^\\.data\\.rel\\.ro\\.\\.Lanon\\.": "0x6451ad8",
+        "drop_in_placeNCINvNt.*4node7channel13delayed_extraNtNt.*5users4PairE": "0x2ddfd00",
+        "drop_in_placeINtNt.*9net_utils7channel8ReceiverNtNt.*5users4PairEE": "0x2dd7a90",
+        "drop_in_placeINtNt.*9net_utils7channel6SenderNtNt.*5users4PairEE": "0x2dd7b20",
+        "drop_in_placeINtNt.*9net_utils7channel8ReceiverTNtNtNt.*13NaiveDateTimeNtNt.*5users4PairEEE": "0x2dddbb0",
+        "drop_in_placeINtNt.*9net_utils7channel6SenderTNtNtNt.*13NaiveDateTimeNtNt.*5users4PairEEE": "0x2dddc40"
+      }
+    }
+  ]
+}

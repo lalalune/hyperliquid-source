@@ -1,0 +1,216 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+
+=== candidate probe/
+
+== 0x35c4d00..0x35c4ea7 run_inline
+run_inline instances [16, 32, 32, 32, 32, 32, 41, 144, 153, 305, 305, 305, 305, 305, 383, 423, 449, 449, 449, 1842]
+text bytes 377/423 raw-equal; outside 12 relocation fields 375/375 equal
+  0x02c R_X86_64_PLT32    -> 0x5bbd780  core::ops::function::FnOnce::call_once::h26d3f96d22b0b99c   target FDE 17 bytes, candidate symbol None bytes
+  0x042 R_X86_64_GOTPCREL -> 0x64e4e70  rayon_core::registry::global_registry::h0a9b9ebff3abb0bd  GOT slot -> 0x5bbc210 target FDE 242 bytes, candidate symbol None bytes
+  0x07b R_X86_64_PLT32    -> 0x3ebf010  rayon::iter::plumbing::bridge_producer_consumer::helper::hd2195da7fea90e78   target FDE 689 bytes, candidate symbol 794 bytes (size differs; callee not claimed)
+  0x0a5 R_X86_64_GOTPCREL -> 0x64df4a0  _rjem_je_sdallocx  GOT slot -> 0x635de30 target FDE 165 bytes, candidate symbol None bytes
+  0x130 R_X86_64_GOTPCREL -> 0x64df4a0  _rjem_je_sdallocx  GOT slot -> 0x635de30 target FDE 165 bytes, candidate symbol None bytes
+  0x149 R_X86_64_PC32     -> 0x6465560  anon.dbafa09768f7780f6ee923c8751ca63c.3.llvm.677877764934990365  Location rayon-core/src/job.rs:102:32 (target /home/ubuntu/hl/code_Mainnet/z_vendor/rayon-core/src/job.rs; path pointer and length masked)
+  0x14f R_X86_64_GOTPCREL -> 0x64df830  core[c1f1a4ba060b9bfa]::option::unwrap_failed  GOT slot -> 0x1680c10 target FDE 25 bytes, candidate symbol None bytes
+  0x17e R_X86_64_GOTPCREL -> 0x64df4a0  _rjem_je_sdallocx  GOT slot -> 0x635de30 target FDE 165 bytes, candidate symbol None bytes
+  0x186 R_X86_64_PLT32    -> 0x63f0a50  _Unwind_Resume   target FDE None bytes, candidate symbol None bytes
+  0x195 R_X86_64_PLT32    -> 0x36d9ff0  core::ptr::drop_in_place<core::cell::UnsafeCell<rayon_core::job::JobResult<alloc::collecti   target FDE 305 bytes, candidate symbol 305 bytes
+  0x19d R_X86_64_PLT32    -> 0x63f0a50  _Unwind_Resume   target FDE None bytes, candidate symbol None bytes
+  0x1a3 R_X86_64_GOTPCREL -> 0x64df4c0  core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup  GOT slot -> 0x1680cab target FDE 20 bytes, candidate symbol None bytes
+CFI rows target 33 candidate 33; equal after rebasing pc: True
+LSDA at 0x2b7930: 7 call sites, header and call-site table bytes equal: True; actions [0, 1]
+  ttype encoding 0x9b; whole LSDA 52 bytes raw-equal: True (ff9b2d012740438a0300830182010000850205d50200c6020d8a0300d3023e0000910308a1030199030e00007f00000000000000)
+   0 rsp+8 u u u u u u c-8
+   1 rsp+16 u u u u u u c-8
+   3 rsp+24 u u u u u u c-8
+   5 rsp+32 u u u u u u c-8
+   7 rsp+40 u u u u u u c-8
+   9 rsp+48 u u u u u u c-8
+   a rsp+56 u u u u u u c-8
+   b rsp+64 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   29 rsp+64 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   40 rsp+64 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   60 rsp+64 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   64 rsp+72 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   77 rsp+80 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   78 rsp+88 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   7a rsp+96 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   83 rsp+64 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   b0 rsp+64 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   ee rsp+64 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   105 rsp+64 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   12b rsp+64 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   13b rsp+56 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   13c rsp+48 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   13e rsp+40 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   140 rsp+32 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   142 rsp+24 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   144 rsp+16 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   145 rsp+8 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   146 rsp+64 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   179 rsp+64 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   182 rsp+64 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   191 rsp+64 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   199 rsp+64 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   1a1 rsp+64 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+
+== 0x35cf520..0x35cfa05 join_context28_$u7b$$u7b$closure
+join_context28_$u7b$$u7b$closure instances [1193, 1222, 1253, 1285]
+text bytes 1137/1253 raw-equal; outside 31 relocation fields 1129/1129 equal
+  0x0ab R_X86_64_PLT32    -> 0x432be90  crossbeam_deque::deque::Worker<T>::resize::hf002ec91d1bc201a   target FDE 547 bytes, candidate symbol 644 bytes (size differs; callee not claimed)
+  0x0e0 R_X86_64_PC32     -> 0x3718110  <rayon_core::job::StackJob<L,F,R> as rayon_core::job::Job>::execute::ha50dce646cec83f9  function address (lea) target FDE 781 bytes, candidate symbol 781 bytes
+  0x17e R_X86_64_PLT32    -> 0x5bbd780  core::ops::function::FnOnce::call_once::h26d3f96d22b0b99c   target FDE 17 bytes, candidate symbol None bytes
+  0x194 R_X86_64_GOTPCREL -> 0x64e4e70  rayon_core::registry::global_registry::h0a9b9ebff3abb0bd  GOT slot -> 0x5bbc210 target FDE 242 bytes, candidate symbol None bytes
+  0x1d1 R_X86_64_PLT32    -> 0x3ebf010  rayon::iter::plumbing::bridge_producer_consumer::helper::hd2195da7fea90e78   target FDE 689 bytes, candidate symbol 794 bytes (size differs; callee not claimed)
+  0x227 R_X86_64_PLT32    -> 0x432bd30  crossbeam_deque::deque::Worker<T>::pop::h2c812c6183392db5   target FDE 343 bytes, candidate symbol 343 bytes
+  0x237 R_X86_64_PLT32    -> 0x432c0c0  crossbeam_deque::deque::Stealer<T>::steal::hdf6914981d0d8976   target FDE 482 bytes, candidate symbol 482 bytes
+  0x265 R_X86_64_PC32     -> 0x3718110  <rayon_core::job::StackJob<L,F,R> as rayon_core::job::Job>::execute::ha50dce646cec83f9  function address (lea) target FDE 781 bytes, candidate symbol 781 bytes
+  0x2ca R_X86_64_GOTPCREL -> 0x64e6ca0  rayon_core::unwind::resume_unwinding::h3e07eca2d80e7838  GOT slot -> 0x5bbebc0 target FDE 7 bytes, candidate symbol None bytes
+  0x35d R_X86_64_PLT32    -> 0x35c4d00  rayon_core::job::StackJob<L,F,R>::run_inline::hc942361d5ca9f75e   target FDE 423 bytes, candidate symbol 423 bytes
+  0x3a7 R_X86_64_GOTPCREL -> 0x64e6ca8  rayon_core::sleep::Sleep::wake_any_threads::h54d1d27ed60c801f  GOT slot -> 0x5bc0d90 target FDE 71 bytes, candidate symbol None bytes
+  0x3b3 R_X86_64_PC32     -> 0x79c43f  anon.dbafa09768f7780f6ee923c8751ca63c.0.llvm.677877764934990365  data 40 bytes equal b'internal error: entered unreachable code'
+  0x3ba R_X86_64_PC32     -> 0x6465548  anon.dbafa09768f7780f6ee923c8751ca63c.2.llvm.677877764934990365  Location rayon-core/src/job.rs:230:32 (target /home/ubuntu/hl/code_Mainnet/z_vendor/rayon-core/src/job.rs; path pointer and length masked)
+  0x3c5 R_X86_64_GOTPCREL -> 0x64df730  core[c1f1a4ba060b9bfa]::panicking::panic  GOT slot -> 0x1680e60 target FDE 18 bytes, candidate symbol None bytes
+  0x3d5 R_X86_64_GOTPCREL -> 0x64e6cb0  rayon_core::registry::WorkerThread::wait_until_cold::hc30bf58690b0bf2e  GOT slot -> 0x5bbbb60 target FDE 985 bytes, candidate symbol None bytes
+  0x3e1 R_X86_64_PC32     -> 0x6486948  anon.5b38d96c7288f7a37c1fd88bcfd8505c.1.llvm.6542419602957078750  Location crossbeam-deque/src/deque.rs:64:33 (target /home/ubuntu/hl/code_Mainnet/z_vendor/crossbeam-deque/src/deque.rs; path pointer and length masked)
+  0x3e7 R_X86_64_GOTPCREL -> 0x64df848  core[c1f1a4ba060b9bfa]::panicking::panic_const::panic_const_sub_overflow  GOT slot -> 0x1681e40 target FDE 25 bytes, candidate symbol None bytes
+  0x3f0 R_X86_64_PC32     -> 0x6465578  .data.rel.ro..Lanon.dbafa09768f7780f6ee923c8751ca63c.5  Location rayon-core/src/sleep/counters.rs:258:9 (target /home/ubuntu/hl/code_Mainnet/z_vendor/rayon-core/src/sleep/counters.rs; path pointer and length masked)
+  0x3f6 R_X86_64_GOTPCREL -> 0x64df848  core[c1f1a4ba060b9bfa]::panicking::panic_const::panic_const_sub_overflow  GOT slot -> 0x1681e40 target FDE 25 bytes, candidate symbol None bytes
+  0x3ff R_X86_64_PC32     -> 0x6486960  anon.5b38d96c7288f7a37c1fd88bcfd8505c.2.llvm.6542419602957078750  Location crossbeam-deque/src/deque.rs:407:29 (target /home/ubuntu/hl/code_Mainnet/z_vendor/crossbeam-deque/src/deque.rs; path pointer and length masked)
+  0x405 R_X86_64_GOTPCREL -> 0x64df870  core[c1f1a4ba060b9bfa]::panicking::panic_const::panic_const_mul_overflow  GOT slot -> 0x1681dc0 target FDE 25 bytes, candidate symbol None bytes
+  0x415 R_X86_64_GOTPCREL -> 0x64dfe88  __rustc[b7974e8690430dd9]::__rust_panic_cleanup  GOT slot -> 0x5bb19f0 target FDE 79 bytes, candidate symbol None bytes
+  0x41f R_X86_64_GOTPCREL -> 0x64dfe90  std[e28293b1aa0f68bd]::panicking::panic_count::GLOBAL_PANIC_COUNT  GOT slot -> 0x6500090 target FDE None bytes, candidate symbol None bytes
+  0x42c R_X86_64_TPOFF32  -> fs:-1120  _RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_ST  (thread-local offset; not compared)
+  0x434 R_X86_64_TPOFF32  -> fs:-1112  _RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_ST  (thread-local offset; not compared)
+  0x446 R_X86_64_GOTPCREL -> 0x64e6cb8  rayon_core::join::join_recover_from_panic::hb25a89c11ebc5161  GOT slot -> 0x5bc0aa0 target FDE 159 bytes, candidate symbol None bytes
+  0x45f R_X86_64_PLT32    -> 0x4591ce0  <alloc::collections::linked_list::LinkedList<T,A> as core::ops::drop::Drop>::drop::h3bcf8f   target FDE 164 bytes, candidate symbol 164 bytes
+  0x46e R_X86_64_PLT32    -> 0x36d1e10  .text._ZN4core3ptr1048drop_in_place$LT$rayon_core..job..StackJob$LT$rayon_core..latch..Spi   target FDE 305 bytes, candidate symbol None bytes
+  0x476 R_X86_64_GOTPCREL -> 0x64df4c0  core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup  GOT slot -> 0x1680cab target FDE 20 bytes, candidate symbol None bytes
+  0x486 R_X86_64_PLT32    -> 0x63f0a50  _Unwind_Resume   target FDE None bytes, candidate symbol None bytes
+  0x48d R_X86_64_GOTPCREL -> 0x64df4a0  _rjem_je_sdallocx  GOT slot -> 0x635de30 target FDE 165 bytes, candidate symbol None bytes
+CFI rows target 43 candidate 43; equal after rebasing pc: True
+LSDA at 0x2b89a8: 13 call sites, header and call-site table bytes equal: True; actions [0, 1, 3]
+  ttype encoding 0x9b; whole LSDA 96 bytes raw-equal: True (ff9b59014da3010ccc08009203479008039f040cd10800b0040bd30800f50405d10800c80506fa0800cc06158b0800a0070bcc0800b00719fa0800cb070e8b0800de076ccc0800d90819f40801f2087300007f00010000000000000000000000)
+   0 rsp+8 u u u u u u c-8
+   1 rsp+16 u u u u u u c-8
+   3 rsp+24 u u u u u u c-8
+   5 rsp+32 u u u u u u c-8
+   7 rsp+40 u u u u u u c-8
+   9 rsp+48 u u u u u u c-8
+   a rsp+56 u u u u u u c-8
+   11 rsp+304 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   a3 rsp+304 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   17b rsp+304 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   192 rsp+304 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   1b2 rsp+304 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   1b6 rsp+312 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   1cd rsp+320 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   1ce rsp+328 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   1d0 rsp+336 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   1d9 rsp+304 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   21f rsp+304 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   230 rsp+304 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   275 rsp+304 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   2c8 rsp+304 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   34c rsp+304 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   395 rsp+56 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   396 rsp+48 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   398 rsp+40 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   39a rsp+32 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   39c rsp+24 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   39e rsp+16 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   39f rsp+8 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   3a0 rsp+304 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   3b0 rsp+304 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   3cb rsp+304 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   3de rsp+304 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   3ed rsp+304 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   3fc rsp+304 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   410 rsp+304 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   439 rsp+304 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   459 rsp+304 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   468 rsp+304 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   474 rsp+304 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   482 rsp+304 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   4a0 rsp+304 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   4de rsp+304 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+
+== 0x3718110..0x371841d rayon_core..job..Job$GT$7execute
+rayon_core..job..Job$GT$7execute instances [390, 440, 520, 571, 764, 781]
+text bytes 710/781 raw-equal; outside 18 relocation fields 709/709 equal
+  0x033 R_X86_64_PLT32    -> 0x5bbd780  core::ops::function::FnOnce::call_once::h26d3f96d22b0b99c   target FDE 17 bytes, candidate symbol None bytes
+  0x049 R_X86_64_GOTPCREL -> 0x64e4e70  rayon_core::registry::global_registry::h0a9b9ebff3abb0bd  GOT slot -> 0x5bbc210 target FDE 242 bytes, candidate symbol None bytes
+  0x084 R_X86_64_PLT32    -> 0x3ebf010  rayon::iter::plumbing::bridge_producer_consumer::helper::hd2195da7fea90e78   target FDE 689 bytes, candidate symbol 794 bytes (size differs; callee not claimed)
+  0x0dc R_X86_64_GOTPCREL -> 0x64df4a0  _rjem_je_sdallocx  GOT slot -> 0x635de30 target FDE 165 bytes, candidate symbol None bytes
+  0x1a7 R_X86_64_GOTPCREL -> 0x64df4a0  _rjem_je_sdallocx  GOT slot -> 0x635de30 target FDE 165 bytes, candidate symbol None bytes
+  0x205 R_X86_64_PLT32    -> 0x5bc0de0  rayon_core::sleep::Sleep::wake_specific_thread::hf5e7a192b5cad55b   target FDE 377 bytes, candidate symbol None bytes
+  0x220 R_X86_64_GOTPCREL -> 0x64e0be0  alloc::sync::Arc<T,A>::drop_slow::h8a7998ed284dbc2f  GOT slot -> 0x5bc2520 target FDE 1178 bytes, candidate symbol None bytes
+  0x236 R_X86_64_PC32     -> 0x646a318  .data.rel.ro..Lanon.dbafa09768f7780f6ee923c8751ca63c.17  Location rayon-core/src/job.rs:119:46 (target /home/ubuntu/hl/code_Mainnet/z_vendor/rayon-core/src/job.rs; path pointer and length masked)
+  0x23c R_X86_64_GOTPCREL -> 0x64df830  core[c1f1a4ba060b9bfa]::option::unwrap_failed  GOT slot -> 0x1680c10 target FDE 25 bytes, candidate symbol None bytes
+  0x26b R_X86_64_GOTPCREL -> 0x64df4a0  _rjem_je_sdallocx  GOT slot -> 0x635de30 target FDE 165 bytes, candidate symbol None bytes
+  0x2a7 R_X86_64_GOTPCREL -> 0x64e0be0  alloc::sync::Arc<T,A>::drop_slow::h8a7998ed284dbc2f  GOT slot -> 0x5bc2520 target FDE 1178 bytes, candidate symbol None bytes
+  0x2af R_X86_64_GOTPCREL -> 0x64df4c0  core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup  GOT slot -> 0x1680cab target FDE 20 bytes, candidate symbol None bytes
+  0x2b8 R_X86_64_GOTPCREL -> 0x64dfe88  __rustc[b7974e8690430dd9]::__rust_panic_cleanup  GOT slot -> 0x5bb19f0 target FDE 79 bytes, candidate symbol None bytes
+  0x2bf R_X86_64_GOTPCREL -> 0x64dfe90  std[e28293b1aa0f68bd]::panicking::panic_count::GLOBAL_PANIC_COUNT  GOT slot -> 0x6500090 target FDE None bytes, candidate symbol None bytes
+  0x2cc R_X86_64_TPOFF32  -> fs:-1120  _RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_ST  (thread-local offset; not compared)
+  0x2de R_X86_64_TPOFF32  -> fs:-1112  _RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_ST  (thread-local offset; not compared)
+  0x301 R_X86_64_GOTPCREL -> 0x64e6fb8  <rayon_core::unwind::AbortIfPanic as core::ops::drop::Drop>::drop::hcd0c90da6b0d6e1a  GOT slot -> 0x5bbf660 target FDE 25 bytes, candidate symbol None bytes
+  0x309 R_X86_64_GOTPCREL -> 0x64df4c0  core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup  GOT slot -> 0x1680cab target FDE 20 bytes, candidate symbol None bytes
+CFI rows target 36 candidate 36; equal after rebasing pc: True
+LSDA at 0x2c11d4: 7 call sites, header and call-site table bytes equal: True; actions [0, 1, 3]
+  ttype encoding 0x9b; whole LSDA 60 bytes raw-equal: True (ff9b3501294745b305038c01f0010000fc0205c50400840405900500990427fa0500a0050bad0501fa050b8706017f00010000000000000000000000)
+   0 rsp+8 u u u u u u c-8
+   1 rsp+16 u u u u u u c-8
+   3 rsp+24 u u u u u u c-8
+   5 rsp+32 u u u u u u c-8
+   7 rsp+40 u u u u u u c-8
+   9 rsp+48 u u u u u u c-8
+   a rsp+56 u u u u u u c-8
+   e rsp+128 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   30 rsp+128 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   47 rsp+128 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   67 rsp+128 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   6b rsp+136 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   7f rsp+144 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   81 rsp+152 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   83 rsp+160 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   8c rsp+128 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   f0 rsp+128 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   165 rsp+128 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   17c rsp+128 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   1a2 rsp+128 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   204 rsp+128 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   219 rsp+128 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   228 rsp+56 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   229 rsp+48 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   22b rsp+40 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   22d rsp+32 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   22f rsp+24 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   231 rsp+16 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   232 rsp+8 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   233 rsp+128 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   266 rsp+128 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   2a0 rsp+128 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   2ad rsp+128 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   2b3 rsp+128 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   2fa rsp+128 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   307 rsp+128 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+
+== 0x44ec310..0x44ec402 rayon..iter..chain..Chain$LT$A$C$B$GT$$u20$as$u20$rayon..iter..ParallelIterator$GT$15drive_unindexed
+rayon..iter..chain..Chain$LT$A$C$B$GT$$u20$as$u20$rayon..iter..ParallelIterator$GT$15drive_unindexed instances [242]
+text bytes 234/242 raw-equal; outside 2 relocation fields 234/234 equal
+  0x03e R_X86_64_PLT32    -> 0x3b91740  rayon_core::registry::in_worker::h33620c8f2d84ccb8   target FDE 170 bytes, candidate symbol 170 bytes
+  0x08a R_X86_64_GOTPCREL -> 0x64df4a0  _rjem_je_sdallocx  GOT slot -> 0x635de30 target FDE 165 bytes, candidate symbol None bytes
+CFI rows target 11 candidate 11; equal after rebasing pc: True
+LSDA: target none; candidate section present: False
+   0 rsp+8 u u u u c-8
+   2 rsp+16 u u u u c-8
+   4 rsp+24 u u u u c-8
+   6 rsp+32 u u u u c-8
+   7 rsp+40 u u u u c-8
+   b rsp+160 c-40 c-32 c-24 c-16 c-8
+   ea rsp+40 c-40 c-32 c-24 c-16 c-8
+   eb rsp+32 c-40 c-32 c-24 c-16 c-8
+   ed rsp+24 c-40 c-32 c-24 c-16 c-8
+   ef rsp+16 c-40 c-32 c-24 c-16 c-8
+   f1 rsp+8 c-40 c-32 c-24 c-16 c-8

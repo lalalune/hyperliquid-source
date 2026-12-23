@@ -2,6 +2,7 @@
 //! Projection of the two clocks consumed together at #115 VA 0x2b7c760.
 use crate::handler::InfoStateSnapshot;
 use node115_checkpoint_clock_text::time_producer::from_ce_day;
+use node115_checkpoint_clock_text::ClockWords;
 use node115_date_time_display::{render, Date, Time};
 
 struct Clock {
@@ -12,10 +13,10 @@ struct Clock {
 }
 
 impl Clock {
-    fn read(bytes: &[u8]) -> Option<Self> {
-        let packed = i32::from_le_bytes(bytes[..4].try_into().ok()?);
-        let seconds = u32::from_le_bytes(bytes[4..8].try_into().ok()?);
-        let nanos = u32::from_le_bytes(bytes[8..12].try_into().ok()?);
+    fn from_words(words: ClockWords) -> Option<Self> {
+        let packed = words.date_word as i32;
+        let seconds = words.seconds;
+        let nanos = words.nanos;
         let year = packed >> 13;
         let ordinal = ((packed >> 4) & 511) as u16;
         let date = Date::new(year, ordinal)?;
@@ -48,11 +49,32 @@ impl InfoStateSnapshot {
             0x4e38 => 0x4e04,
             _ => return None,
         };
-        if image[0x28..0x30] != self.height.to_le_bytes() {
+        let read = |offset: usize| -> Option<ClockWords> {
+            let bytes = &image[offset..offset + 12];
+            Some(ClockWords {
+                date_word: u32::from_le_bytes(bytes[..4].try_into().ok()?),
+                seconds: u32::from_le_bytes(bytes[4..8].try_into().ok()?),
+                nanos: u32::from_le_bytes(bytes[8..12].try_into().ok()?),
+            })
+        };
+        let height = u64::from_le_bytes(image[0x28..0x30].try_into().ok()?);
+        self.apply_exchange_status_clocks(height, read(0x60)?, read(deadline)?)
+    }
+
+    /// Apply the decoded current and post-only clocks from one checkpoint.
+    /// The caller checks the chain. A stale height or either invalid clock
+    /// leaves both response fields unchanged.
+    pub fn apply_exchange_status_clocks(
+        &mut self,
+        height: u64,
+        time: ClockWords,
+        post_only_until_time: ClockWords,
+    ) -> Option<()> {
+        if self.height != height {
             return None;
         }
-        let now = Clock::read(&image[0x60..0x6c])?;
-        let until = Clock::read(&image[deadline..deadline + 12])?;
+        let now = Clock::from_words(time)?;
+        let until = Clock::from_words(post_only_until_time)?;
         // Only the response time is truncated. Even a one-nanosecond lead counts.
         let statuses = (now.key < until.key).then(|| {
             vec![format!(

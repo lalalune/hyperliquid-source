@@ -13,7 +13,7 @@ platform, environment requirements, and any declared execution/side effects.
 
 Worktree base `8fd8db6`, verified unmoved by `git fetch` + `git rev-parse
 origin/main` before analysis. Binary SHA-256 verified before every byte read.
-`objdump` (GNU binutils, `-d -M intel`) over the two FDE ranges only; the
+`objdump` (GNU binutils, `-d -M intel`) over the two stored exhibits; the
 census scans read bytes with Python `struct`/`bytes.find` and `readelf -S/-r`.
 No execution, no side effects: the node binary was never run.
 
@@ -35,13 +35,27 @@ State whether analysis was complete, timed out or limited to a range.
 
 Coordinate system: `.text` file offset = VA − 0x1000;
 `.data.rel.ro`/`.got` file offset = VA − 0x2000; `.rodata` file offset = VA.
-FDE boundaries come from the `.eh_frame_hdr` table (135,313 starts, sorted,
-all inside `.text`): acquire `0x4fac710..0x4fac7e0`, cell resolver
-`0x4da6c80..0x4da6d70`. Instruction counts are strict mnemonic-line counts
-(address + byte field + tab + mnemonic); the one byte-continuation line at
-`0x4da6d02` (`00 00`, tail of the `mov QWORD PTR [rsp+0x8],0x0` at
-`0x4da6cfb`) is excluded — a loose regex gives 72 for the cell resolver,
-the strict count is 71.
+### Unwind extents and alignment, #17906
+
+The initial replay failed with `acquire FDE bounds in .eh_frame mismatch`.
+The previous ranges used consecutive starts from `.eh_frame_hdr`. GNU
+`readelf -wf artifacts/node/115/hl-node` (binutils 2.42) reports 135,313 FDEs.
+The following record offsets are relative to `.eh_frame`. Ends are exclusive.
+
+| Record | Start | End | Next start | Bytes in FDE | Instructions in FDE | Following bytes |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| `0x66c0e0` | `0x4fac710` | `0x4fac7db` | `0x4fac7e0` | 203 | 62 | `cc cc cc cc cc` |
+| `0x27acd0` | `0x4da6c80` | `0x4da6d6c` | `0x4da6d70` | 236 | 67 | `cc cc cc cc` |
+
+The SHA-256 values for the FDE-covered code alone, with no masking, are
+`dc2f95b0ccc5a96a31f117effba3ba88fa1271cbcec658f313fb30f1d98f2d43` (acquire)
+and `06989ee4d2bf3be416405a9c9edce6455cf99889fc90b43b5638eaa3b1c6f090`
+(cell resolver). The Intel-syntax objdump commands above regenerate the original
+padded exhibits byte for byte. Their counts include the alignment instructions.
+The line at `0x4da6d02` continues the `mov` at `0x4da6cfb` and contributes no
+additional instruction. The verifier checks each exact FDE end, the following
+start and every padding byte. Tests reject substituting the next start for an
+end, an intervening frame and each changed padding byte.
 
 Census method (complete, whole binary, not a range): linear E8 and E9 scans
 over all of `.text` resolving `rel32` targets; rip-relative LEA scan
@@ -102,7 +116,7 @@ Machine-readable metrics with explicit denominators, what passed/failed, what
 remains unknown, and why any requested progress gate covers its entire scope.
 If requesting no gate, say so. Finish with a concrete next question.
 
-Metrics: acquire 208 bytes / 67 instructions (41 body + 26 tail);
+Exhibit totals including padding are 208 bytes / 67 instructions for acquire (41 body + 26 tail);
 cell resolver 240 bytes / 71 instructions (37 body + 34 tail);
 completion census denominator = all of `.text` (83,719,936 bytes scanned)
 plus all relocation tables and data sections listed above: 1 direct

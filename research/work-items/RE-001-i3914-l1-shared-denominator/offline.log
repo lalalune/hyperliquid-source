@@ -503,3 +503,176 @@ $ python3 research/work-items/RE-001-i3914-l1-shared-denominator/derive_refs.py 
 0x4826980	132	lead	component:l1-shared	type-unsettled	node115-w20-serde-core-4826980	foundation	vendored-crates	ValidatorHardPolicy
 0x4912500	5027	proved	crate:rmp_serde	registered-symbol	node115-alt-decode3-4912500	foundation	vendored-crates	ValidatorHardPolicy
 0x4a22f10	6325	proved	component:l1-shared	own-type				Hyperliquidity
+$ git rev-parse HEAD
+fb8e7c78add4daa04c354ebf8e0c48049aafd4c0
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --write
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 78,
+      "bytes": 55639
+    },
+    "lead-uncompared": {
+      "functions": 8,
+      "bytes": 6839
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 10,
+      "bytes": 16439
+    },
+    "packet-proved-compared": {
+      "functions": 222,
+      "bytes": 147943
+    },
+    "packet-proved-uncompared": {
+      "functions": 19,
+      "bytes": 11685
+    },
+    "proved-compared": {
+      "functions": 229,
+      "bytes": 557506
+    },
+    "proved-uncompared": {
+      "functions": 29,
+      "bytes": 165690
+    },
+    "registered-claim-moved-out": {
+      "functions": 25,
+      "bytes": 13467
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 23,
+      "bytes": 11194
+    },
+    "registered-with-dependency-tag": {
+      "functions": 70,
+      "bytes": 35235
+    },
+    "reviewed-owned-elsewhere": {
+      "functions": 16,
+      "bytes": 9472
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 499,
+    "bytes": 882824
+  },
+  "first_party_upper_bound": {
+    "functions": 595,
+    "bytes": 961741
+  },
+  "open_leads": {
+    "functions": 96,
+    "bytes": 78917
+  }
+}
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/derive_refs.py --write
+{
+ "l1_shared_types": 18,
+ "derive_strings": 48,
+ "targets": 100,
+ "raw_hits": 454,
+ "functions": 155,
+ "dropped_not_an_operand": 4,
+ "outside_l1_shared": 9,
+ "unregistered": 16,
+ "foreign_check": {
+  "typed_derive_strings": 1356,
+  "l1_shared_windows_checked": 534,
+  "windows_loading_foreign_type": 0
+ }
+}
+0x184f030	132	lead	component:l1-shared	type-unsettled	node115-w20-serde-core-184f030	foundation	vendored-crates	ValidatorHardPolicy
+0x1995520	5027	proved	crate:rmp_serde	registered-symbol	node115-alt-decode3-1995520	foundation	vendored-crates	ValidatorHardPolicy
+0x1a5d780	6325	proved	component:l1-shared	own-type				Hyperliquidity
+0x1e68620	4309	proved	component:l1-shared	own-type				RawSignatureTracker
+0x1ed1180	11662	proved	component:l1-shared	own-type				AgentTracker
+0x1eeb790	5369	proved	component:l1-shared	own-type				Hyperliquidity
+0x1efc350	1828	lead	component:l1-shared	type-unsettled	node115-fp-elf-json-struct-reader-1efc350	consensus		ValidatorHardPolicy
+0x1f48870	3973	proved	component:l1-shared	own-type				RawSignatureTracker
+0x1f89dd0	4309	proved	component:l1-shared	own-type				RawSignatureTracker
+0x2fb79c0	1149	lead	component:l1-shared	type-unsettled				MultiSigVecData
+0x2fd5d00	132	lead	component:l1-shared	type-unsettled	node115-w20-serde-core-2fd5d00	foundation	vendored-crates	ValidatorHardPolicy
+0x3090750	6325	proved	component:l1-shared	own-type				Hyperliquidity
+0x31fe860	10349	lead	component:l1-shared	type-unsettled	alt-state-type-31fe860	action-wire		MultiSigVecData
+0x327f3a0	5027	proved	crate:rmp_serde	registered-symbol	node115-alt-decode3-327f3a0	foundation	vendored-crates	ValidatorHardPolicy
+0x3f80c30	4352	proved	component:l1-shared	own-type				RawSignatureTracker
+0x3f82010	3993	proved	component:l1-shared	own-type				RawSignatureTracker
+0x3f83c50	4192	proved	component:l1-shared	own-type				RawSignatureTracker
+0x3f84de0	4207	proved	component:l1-shared	own-type				RawSignatureTracker
+0x3f86a60	4347	proved	component:l1-shared	own-type				RawSignatureTracker
+0x402f2f0	5401	proved	component:l1-shared	own-type				Hyperliquidity
+0x4049cb0	1969	lead	component:l1-shared	type-unsettled	node115-fp-elf-json-struct-reader-4049cb0	consensus		ValidatorHardPolicy
+0x40b9cd0	11895	proved	component:l1-shared	own-type				AgentTracker
+0x4826980	132	lead	component:l1-shared	type-unsettled	node115-w20-serde-core-4826980	foundation	vendored-crates	ValidatorHardPolicy
+0x4912500	5027	proved	crate:rmp_serde	registered-symbol	node115-alt-decode3-4912500	foundation	vendored-crates	ValidatorHardPolicy
+0x4a22f10	6325	proved	component:l1-shared	own-type				Hyperliquidity
+$ git rev-parse HEAD (after BlsRSBytes move to action-wire)
+ddd520c5d29c1fa5582dbb76a6d9b3dfc1bfd8c3
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --write
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 78,
+      "bytes": 55639
+    },
+    "lead-uncompared": {
+      "functions": 8,
+      "bytes": 6839
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 10,
+      "bytes": 16439
+    },
+    "packet-proved-compared": {
+      "functions": 217,
+      "bytes": 145656
+    },
+    "packet-proved-uncompared": {
+      "functions": 19,
+      "bytes": 11685
+    },
+    "proved-compared": {
+      "functions": 229,
+      "bytes": 557506
+    },
+    "proved-uncompared": {
+      "functions": 29,
+      "bytes": 165690
+    },
+    "registered-claim-moved-out": {
+      "functions": 25,
+      "bytes": 13467
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 23,
+      "bytes": 11194
+    },
+    "registered-with-dependency-tag": {
+      "functions": 70,
+      "bytes": 35235
+    },
+    "reviewed-owned-elsewhere": {
+      "functions": 16,
+      "bytes": 9472
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 494,
+    "bytes": 880537
+  },
+  "first_party_upper_bound": {
+    "functions": 590,
+    "bytes": 959454
+  },
+  "open_leads": {
+    "functions": 96,
+    "bytes": 78917
+  }
+}

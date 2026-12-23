@@ -9,8 +9,9 @@ pool readers in both bands of JSON code?
 
 ## Result
 
-Four complete unwind ranges, 35,866 bytes. Every byte outside the recorded relocation fields is equal (33,118 bytes are
-raw-equal; the fields are not filled in).
+Five complete unwind ranges, 36,190 bytes. Every byte outside the recorded relocation fields is equal (33,414 bytes are
+raw-equal; the fields are not filled in). The four readers are 35,866 bytes. The fifth range is library code that the
+same build emits for the index maps of the harness.
 
 | Range | Bytes | Reader | Configuration |
 | --- | ---: | --- | --- |
@@ -18,6 +19,7 @@ raw-equal; the fields are not filled in).
 | 0x407eed0..0x4082702 | 14,386 | `BolePool` struct, 22 fields | `second` |
 | 0x1f955b0..0x1f9636b | 3,515 | `UserState` struct of the pool, 2 fields | `first` |
 | 0x4093ea0..0x4094ccb | 3,627 | `UserState` struct of the pool, 2 fields | `second` |
+| 0x2a34bd0..0x2a34d14 | 324 | hashbrown 0.15.2 `RawTable<usize>::with_capacity_in` (vendored crate) | `first` |
 
 ## Observations in #115
 
@@ -54,6 +56,8 @@ Build: rustc 1.95.0, `cargo build --release --offline --locked`, ThinLTO, 16 cod
 jemalloc. Only post-ThinLTO objects are read. `second` adds two users of the drop of `io::Error`.
 
 ## Controls
+
+All three controls keep 0x2a34bd0, which does not depend on the pool.
 
 * `derived`: `uobc` with the derived default. The pool reader is not reproduced, the user state is.
 * `wide`: the same root is also read from bytes. The drop of the backstop option then has two users, stays a call, and

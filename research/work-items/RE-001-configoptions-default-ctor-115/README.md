@@ -122,3 +122,7 @@ This VM has no cargo/rustc, no git-lfs and no Ghidra/Java, so
 own `verify.py` and the Python model tests above were run instead. The
 node #115 binary is materialized locally and all binds were checked
 against it.
+
+## Model update
+
+- `SharedPtr.release()` in `tools/configoptions_default_ctor_115.py` matches `0x5d350c0` (`dtor-5e33fb0.objdump.txt` `0x5e33fc1` / `write-5e34010.objdump.txt` `0x5e3409b`): the `(1, 1)` fast path zeroes `use_count` and `weak_count` before calling `dispose()`/`destroy()`, and the cold last-use path (`0x5d35070`) reloads `weak_count` after `dispose()` and invokes `destroy()` when post-dispose old `weak_count == 1`.

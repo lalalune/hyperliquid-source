@@ -2179,8 +2179,7 @@ def _regen_rows(binary_path, start, stop):
     _range_pair(start, stop, "objdump range")
     path = _path(binary_path, "binary path")
     out = subprocess.run(
-        ["objdump", "-d", "-M", "intel",
-         "--start-address=%s" % hex(start),
+        ["objdump", "-d", "-Mintel", "--start-address=%s" % hex(start),
          "--stop-address=%s" % hex(stop), path],
         capture_output=True, text=True, check=True).stdout
     lines = []

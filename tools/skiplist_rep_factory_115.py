@@ -38,12 +38,12 @@ The pinned behaviour, end to end:
   * The arena at owner+0xa0 is a rocksdb::ConcurrentArena (vtable
     0x64cc5d8, 0x9b0 bytes per the sized deleting dtor 0x5f10d00):
     init 0x605e010 sets +0x40 = block size (rsi/8, capped at
-    0x20000 when rsi >= 0x100000), +0x50 = shard bits (3 when
-    hardware_concurrency <= 8, else the smallest ecx >= 4 with
-    2**ecx >= hw), a 0x40-byte-per-shard array at +0x48 with each
+    0x20000 when rsi >= 0x100000), +0x50 = shard bits (3 for
+    s32(hw) <= 8, otherwise ceil(log2(s32(hw))) through 2**30.
+    Larger signed counts never exit the 32-bit shift loop), a 0x40-byte-per-shard array at +0x48 with each
     shard's +0x28 byte and +0x30/+0x38 qwords zeroed, then calls
-    the +0x60 sub-init 0x605dd90 and copies the +0x918/+0x930/
-    +0x940 stat triple into the +0x958/+0x960/+0x968 shadow,
+    the +0x60 sub-init 0x605dd90 and copies the +0x930/+0x940/
+    +0x918 stat triple into the +0x958/+0x960/+0x968 shadow,
     clearing the +0x950 lock byte.
   * The +0x60 sub-init installs the rocksdb::Arena vtable
     0x64d1fb8 and builds two block pairs: a 0x40-byte block A whose
@@ -60,9 +60,9 @@ The pinned behaviour, end to end:
     pair 0x5f10180/0x5f10d00 with the member dtor 0x605cc30 is
     merged ground (PR #2133).
   * The +0x80 header (init 0x605e810) is {ptr, 0, u16 0}; the
-    huge-page align helper 0x605cfa0 returns 0x1000 outside
-    (0x1000, 0x1000 + 0x7ffff000) and otherwise rounds its argument
-    up to a 16-byte boundary.
+    huge-page align helper 0x605cfa0 clamps its argument to
+    0x1000..0x80000000 and otherwise rounds it up to a 16-byte
+    boundary.
 """
 
 # --- Constants pinned from the binary -------------------------------------
@@ -113,7 +113,7 @@ ARENA_SUBINIT = 0x605DD90
 ARENA_SHARD_SIZE = 0x40
 ARENA_BLOCK_CAP = 0x20000          # +0x40 when rsi >= 0x100000
 ARENA_BLOCK_CAP_INPUT = 0x100000
-ARENA_STAT_PRIMARY = (0x918, 0x930, 0x940)
+ARENA_STAT_PRIMARY = (0x930, 0x940, 0x918)
 ARENA_STAT_SHADOW = (0x958, 0x960, 0x968)
 ARENA_LOCK_OFF = 0x950
 ARENA_SLOT2 = 0x5F11C40            # merged PR #2170
@@ -301,23 +301,33 @@ class ArenaAllocator:
 # --- Pinned functions -------------------------------------------------------
 
 def huge_align(value):
-    """0x605cfa0: 0x1000 when value <= 0x1000 or value >=
-    0x1000 + 0x7ffff000, else value rounded up to a 16-byte
-    boundary (unchanged when already 16-aligned)."""
-    if value <= 0x1000 or value >= 0x1000 + 0x7FFFF000:
+    """0x605cfa0: value clamped to 0x1000..0x80000000 and
+    rounded up to a 16-byte boundary. The upper bound is
+    0x1000 + 0x7ffff000, added to rax at 0x605cfb8 before
+    the compare and return."""
+    if value <= 0x1000:
         return 0x1000
+    if value >= 0x1000 + 0x7FFFF000:
+        return 0x80000000
     if value % 16 == 0:
         return value
     return (value & ~0xF) + 0x10
 
 
 def shard_bits(hardware_concurrency):
-    """0x605e010: 3 when hw <= 8, else the smallest ecx >= 4 with
-    2**ecx >= hw."""
-    if hardware_concurrency <= 8:
+    """0x605e05e..0x605e081: 32-bit signed comparison on eax (hw):
+    3 when s32(hw) <= 8, else the smallest ecx >= 4 with
+    s32(1 << (ecx & 31)) >= s32(hw). For s32(hw) > (1 << 30), the
+    32-bit shift loop wraps to -2**31 at ecx=31 and diverges."""
+    hw = hardware_concurrency & 0xFFFFFFFF
+    if hw >= 0x80000000:
+        hw -= 0x100000000
+    if hw <= 8:
         return 3
+    if hw > (1 << 30):
+        raise ValueError("hardware_concurrency > 2**30 diverges in 32-bit shift loop")
     bits = 4
-    while (1 << bits) < hardware_concurrency:
+    while (1 << bits) < hw:
         bits += 1
     return bits
 
@@ -380,12 +390,14 @@ def arena_subinit(mem, sub, rsi, rdx, rcx):
     mem.write_qword(sub + 0x820, 8)
     mem.write_qword(sub + 0x828, block_b)
     mem.write_qword(sub + 0x830, block_b)
-    mem.write_qword(sub + 0x838, block_a + 24)
-    mem.write_qword(sub + 0x840, block_b + 0x200)
+    # 0x605de59..0x605de76: punpcklqdq %xmm2,%xmm0 packs
+    # [lo=block_b+0x200 (_M_last), hi=block_a+24 (_M_node)].
+    mem.write_qword(sub + 0x838, block_b + 0x200)
+    mem.write_qword(sub + 0x840, block_a + 24)
     mem.write_qword(sub + 0x848, block_b)
     mem.write_qword(sub + 0x850, block_b)
-    mem.write_qword(sub + 0x858, block_a + 24)
-    mem.write_qword(sub + 0x860, block_b + 0x200)
+    mem.write_qword(sub + 0x858, block_b + 0x200)
+    mem.write_qword(sub + 0x860, block_a + 24)
     # Block pair B: same shape, second pair.
     block_c = mem.alloc(EMBEDDED_BLOCK_SMALL)
     block_d = mem.alloc(EMBEDDED_BLOCK_BIG)
@@ -394,12 +406,12 @@ def arena_subinit(mem, sub, rsi, rdx, rcx):
     mem.write_qword(sub + 0x870, 8)
     mem.write_qword(sub + 0x878, block_d)
     mem.write_qword(sub + 0x880, block_d)
-    mem.write_qword(sub + 0x888, block_c + 24)
-    mem.write_qword(sub + 0x890, block_d + 0x200)
+    mem.write_qword(sub + 0x888, block_d + 0x200)
+    mem.write_qword(sub + 0x890, block_c + 24)
     mem.write_qword(sub + 0x898, block_d)
     mem.write_qword(sub + 0x8A0, block_d)
-    mem.write_qword(sub + 0x8A8, block_c + 24)
-    mem.write_qword(sub + 0x8B0, block_d + 0x200)
+    mem.write_qword(sub + 0x8A8, block_d + 0x200)
+    mem.write_qword(sub + 0x8B0, block_c + 24)
     mem.write_qword(sub + 0x8B8, 0)
     mem.write_qword(sub + 0x8C0, sub + EMBEDDED_ALIGNED_OFF)
     mem.write_qword(sub + 0x8C8, sub + 0x10)

@@ -1,6 +1,6 @@
 #![no_std]
-//! Three independent node115 arithmetic points after row selection.
-//! No lookup, diagnostic callback, caller reachability or whole-risk API.
+//! Selected-row arithmetic points and their returning diagnostic paths.
+//! No lookup, caller reachability or whole-risk API.
 use core::num::NonZeroU8;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -39,6 +39,53 @@ fn second_finish(base: u64, b: NonZeroU8, c: u64) -> Observation {
         return Observation::SubtractionDiagnosticBoundary;
     };
     Observation::Normal(numerator / (6 * u64::from(b.get())))
+}
+
+/// Access to one selected row across a normally returning report.
+/// Reads are stable between reports. Each report may change the row fields.
+/// The arguments are the recorder key and the file and line it retains.
+pub trait SelectedRow {
+    fn leverage(&self) -> NonZeroU8;
+    fn deduction(&self) -> u64;
+    fn report(&mut self, kind: u8, file: &'static str, line: u32);
+}
+
+fn report(row: &mut impl SelectedRow) {
+    row.report(0, "l1/src/qtys/impl_ntl.rs", 26);
+}
+
+/// From 0x38b5592. A borrow returns zero without another row access.
+pub fn maintenance(n: u64, row: &mut impl SelectedRow) -> u64 {
+    match first_selected_row(n, row.leverage(), row.deduction()) {
+        Observation::Normal(value) => value,
+        Observation::SubtractionDiagnosticBoundary => {
+            report(row);
+            0
+        }
+        Observation::DoublingDiagnosticBoundary => unreachable!(),
+    }
+}
+
+/// From 0x38b53e3. Doubling can report before either field is read.
+/// On subtraction borrow only the divisor byte is fetched again.
+pub fn backstop(n: u64, row: &mut impl SelectedRow) -> u64 {
+    let base = match n.checked_mul(2) {
+        Some(value) => value,
+        None => {
+            report(row);
+            u64::MAX
+        }
+    };
+    match second_finish(base, row.leverage(), row.deduction()) {
+        Observation::Normal(value) => value,
+        Observation::SubtractionDiagnosticBoundary => {
+            report(row);
+            // 0x38b5417 reloads leverage even though the dividend is zero.
+            let _ = row.leverage();
+            0
+        }
+        Observation::DoublingDiagnosticBoundary => unreachable!(),
+    }
 }
 
 #[cfg(test)]

@@ -1,0 +1,16 @@
+[package]
+name = "ethers_err_probe"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+wl = { path = "w" }
+ethers-signers = "=2.0.14"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16

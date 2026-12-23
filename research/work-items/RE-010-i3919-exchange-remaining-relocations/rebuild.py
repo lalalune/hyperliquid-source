@@ -453,7 +453,7 @@ def historical_scan(wins: list[dict]) -> tuple[list[dict], list[dict]]:
         cur = unwrap_original_census_window(w)
         if cur.get("evidence", "").startswith(BATCH1_REL):
             continue
-        ev_name = cur.get("evidence", "").split("/")[-2]
+        _ev_parts = cur.get("evidence", "").split("/"); ev_name = _ev_parts[-2] if len(_ev_parts) >= 2 else ""
         if ev_name in ELIGIBLE_CENSUS_NAMES:
             raw_exchange_windows.append(cur)
 
@@ -532,6 +532,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         r = w.get("relocations")
         if not r:
             return []
+        if isinstance(r, list):
+            return r
         v = load_json_ev(r["path"])
         for k in r["pointer"]:
             v = v[k]
@@ -664,7 +666,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         for k in w["relocations"]["pointer"][:-1]:
             owner = owner[k]
         lbl = w["label"]
-        ev_name = w["evidence"].split("/")[-2]
+        _ev_parts = w.get("evidence", "").split("/"); ev_name = _ev_parts[-2] if len(_ev_parts) >= 2 else ""
         ri = region_idx(s)
         preds: dict[int, tuple[int, str]] = {}
 

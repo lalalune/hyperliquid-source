@@ -1,0 +1,919 @@
+{
+ "schema_version": 1,
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 47413888,
+   "end": 47414514,
+   "symbol": "_ZN12fam_a_decode4book1_99_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$fam_a_decode..book..RetraceLimit$LT$M$GT$$GT$11deserialize",
+   "build": "a",
+   "type": "RetraceLimit",
+   "source_offset": 0,
+   "source_body_sha256": "dfc0d78da362214fba6a7c71d461497abe6adb005ff9be37cdc4e2b52d0e04b9",
+   "callee_sizes_equal": 3,
+   "callee_sizes_differ": [
+    {
+     "offset": 107,
+     "symbol": "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error",
+     "compiled": [
+      207
+     ],
+     "target": 102
+    },
+    {
+     "offset": 254,
+     "symbol": "_ZN12fam_a_decode1_74_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$fam_a_decode..Px$GT$11deserialize",
+     "compiled": [
+      1589
+     ],
+     "target": 1598
+    },
+    {
+     "offset": 428,
+     "symbol": "_ZN10serde_json2de21Deserializer$LT$R$GT$5error",
+     "compiled": [
+      207
+     ],
+     "target": 71
+    },
+    {
+     "offset": 608,
+     "symbol": "_ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$",
+     "compiled": [
+      258
+     ],
+     "target": 103
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 107,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 125,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 224,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 254,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 303,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 503,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 557,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 563,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 570,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 576,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 583,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 589,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 608,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 616,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 622,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "refers": [
+    [
+     "symbol",
+     "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error"
+    ],
+    [
+     "symbol",
+     "_ZN89_$LT$serde_json..de..UnitVariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12variant_seed"
+    ],
+    [
+     "symbol",
+     "_ZN85_$LT$serde_json..de..VariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12variant_seed"
+    ],
+    [
+     "symbol",
+     "_ZN12fam_a_decode1_74_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$fam_a_decode..Px$GT$11deserialize"
+    ],
+    [
+     "symbol",
+     "_ZN10serde_json2de21Deserializer$LT$R$GT$18deserialize_number"
+    ],
+    [
+     "symbol",
+     "_ZN10serde_json2de21Deserializer$LT$R$GT$5error"
+    ],
+    [
+     "data",
+     null
+    ],
+    [
+     "data",
+     null
+    ],
+    [
+     "symbol",
+     "_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$12invalid_type"
+    ],
+    [
+     "data",
+     null
+    ],
+    [
+     "symbol",
+     "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    ],
+    [
+     "data",
+     null
+    ],
+    [
+     "symbol",
+     "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow"
+    ],
+    [
+     "data",
+     null
+    ],
+    [
+     "symbol",
+     "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    ],
+    [
+     "symbol",
+     "_ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$"
+    ],
+    [
+     "symbol",
+     "_Unwind_Resume"
+    ],
+    [
+     "symbol",
+     "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    ]
+   ]
+  },
+  {
+   "start": 47414528,
+   "end": 47415154,
+   "symbol": "_ZN12fam_a_decode4book1_99_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$fam_a_decode..book..RetraceLimit$LT$M$GT$$GT$11deserialize",
+   "build": "a",
+   "type": "RetraceLimit",
+   "source_offset": 0,
+   "source_body_sha256": "dfc0d78da362214fba6a7c71d461497abe6adb005ff9be37cdc4e2b52d0e04b9",
+   "callee_sizes_equal": 3,
+   "callee_sizes_differ": [
+    {
+     "offset": 107,
+     "symbol": "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error",
+     "compiled": [
+      207
+     ],
+     "target": 102
+    },
+    {
+     "offset": 254,
+     "symbol": "_ZN12fam_a_decode1_74_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$fam_a_decode..Px$GT$11deserialize",
+     "compiled": [
+      1589
+     ],
+     "target": 1598
+    },
+    {
+     "offset": 428,
+     "symbol": "_ZN10serde_json2de21Deserializer$LT$R$GT$5error",
+     "compiled": [
+      207
+     ],
+     "target": 71
+    },
+    {
+     "offset": 608,
+     "symbol": "_ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$",
+     "compiled": [
+      258
+     ],
+     "target": 103
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 107,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 125,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 224,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 254,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 303,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 503,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 557,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 563,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 570,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 576,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 583,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 589,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 608,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 616,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 622,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "refers": [
+    [
+     "symbol",
+     "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error"
+    ],
+    [
+     "symbol",
+     "_ZN89_$LT$serde_json..de..UnitVariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12variant_seed"
+    ],
+    [
+     "symbol",
+     "_ZN85_$LT$serde_json..de..VariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12variant_seed"
+    ],
+    [
+     "symbol",
+     "_ZN12fam_a_decode1_74_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$fam_a_decode..Px$GT$11deserialize"
+    ],
+    [
+     "symbol",
+     "_ZN10serde_json2de21Deserializer$LT$R$GT$18deserialize_number"
+    ],
+    [
+     "symbol",
+     "_ZN10serde_json2de21Deserializer$LT$R$GT$5error"
+    ],
+    [
+     "data",
+     null
+    ],
+    [
+     "data",
+     null
+    ],
+    [
+     "symbol",
+     "_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$12invalid_type"
+    ],
+    [
+     "data",
+     null
+    ],
+    [
+     "symbol",
+     "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    ],
+    [
+     "data",
+     null
+    ],
+    [
+     "symbol",
+     "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow"
+    ],
+    [
+     "data",
+     null
+    ],
+    [
+     "symbol",
+     "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    ],
+    [
+     "symbol",
+     "_ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$"
+    ],
+    [
+     "symbol",
+     "_Unwind_Resume"
+    ],
+    [
+     "symbol",
+     "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    ]
+   ]
+  },
+  {
+   "start": 59553248,
+   "end": 59553874,
+   "symbol": "_ZN12fam_a_decode4book1_99_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$fam_a_decode..book..RetraceLimit$LT$M$GT$$GT$11deserialize",
+   "build": "a",
+   "type": "RetraceLimit",
+   "source_offset": 0,
+   "source_body_sha256": "dfc0d78da362214fba6a7c71d461497abe6adb005ff9be37cdc4e2b52d0e04b9",
+   "callee_sizes_equal": 3,
+   "callee_sizes_differ": [
+    {
+     "offset": 107,
+     "symbol": "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error",
+     "compiled": [
+      207
+     ],
+     "target": 102
+    },
+    {
+     "offset": 254,
+     "symbol": "_ZN12fam_a_decode1_74_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$fam_a_decode..Px$GT$11deserialize",
+     "compiled": [
+      1589
+     ],
+     "target": 1638
+    },
+    {
+     "offset": 428,
+     "symbol": "_ZN10serde_json2de21Deserializer$LT$R$GT$5error",
+     "compiled": [
+      207
+     ],
+     "target": 71
+    },
+    {
+     "offset": 608,
+     "symbol": "_ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$",
+     "compiled": [
+      258
+     ],
+     "target": 103
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 107,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 125,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 224,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 254,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 303,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 503,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 557,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 563,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 570,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 576,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 583,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 589,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 608,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 616,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 622,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "refers": [
+    [
+     "symbol",
+     "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error"
+    ],
+    [
+     "symbol",
+     "_ZN89_$LT$serde_json..de..UnitVariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12variant_seed"
+    ],
+    [
+     "symbol",
+     "_ZN85_$LT$serde_json..de..VariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12variant_seed"
+    ],
+    [
+     "symbol",
+     "_ZN12fam_a_decode1_74_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$fam_a_decode..Px$GT$11deserialize"
+    ],
+    [
+     "symbol",
+     "_ZN10serde_json2de21Deserializer$LT$R$GT$18deserialize_number"
+    ],
+    [
+     "symbol",
+     "_ZN10serde_json2de21Deserializer$LT$R$GT$5error"
+    ],
+    [
+     "data",
+     null
+    ],
+    [
+     "data",
+     null
+    ],
+    [
+     "symbol",
+     "_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$12invalid_type"
+    ],
+    [
+     "data",
+     null
+    ],
+    [
+     "symbol",
+     "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    ],
+    [
+     "data",
+     null
+    ],
+    [
+     "symbol",
+     "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow"
+    ],
+    [
+     "data",
+     null
+    ],
+    [
+     "symbol",
+     "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    ],
+    [
+     "symbol",
+     "_ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$"
+    ],
+    [
+     "symbol",
+     "_Unwind_Resume"
+    ],
+    [
+     "symbol",
+     "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    ]
+   ]
+  },
+  {
+   "start": 59553888,
+   "end": 59554514,
+   "symbol": "_ZN12fam_a_decode4book1_99_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$fam_a_decode..book..RetraceLimit$LT$M$GT$$GT$11deserialize",
+   "build": "a",
+   "type": "RetraceLimit",
+   "source_offset": 0,
+   "source_body_sha256": "dfc0d78da362214fba6a7c71d461497abe6adb005ff9be37cdc4e2b52d0e04b9",
+   "callee_sizes_equal": 3,
+   "callee_sizes_differ": [
+    {
+     "offset": 107,
+     "symbol": "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error",
+     "compiled": [
+      207
+     ],
+     "target": 102
+    },
+    {
+     "offset": 254,
+     "symbol": "_ZN12fam_a_decode1_74_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$fam_a_decode..Px$GT$11deserialize",
+     "compiled": [
+      1589
+     ],
+     "target": 1638
+    },
+    {
+     "offset": 428,
+     "symbol": "_ZN10serde_json2de21Deserializer$LT$R$GT$5error",
+     "compiled": [
+      207
+     ],
+     "target": 71
+    },
+    {
+     "offset": 608,
+     "symbol": "_ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$",
+     "compiled": [
+      258
+     ],
+     "target": 103
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 107,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 125,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 224,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 254,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 303,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 503,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 557,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 563,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 570,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 576,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 583,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 589,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 608,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 616,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 622,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "refers": [
+    [
+     "symbol",
+     "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error"
+    ],
+    [
+     "symbol",
+     "_ZN89_$LT$serde_json..de..UnitVariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12variant_seed"
+    ],
+    [
+     "symbol",
+     "_ZN85_$LT$serde_json..de..VariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12variant_seed"
+    ],
+    [
+     "symbol",
+     "_ZN12fam_a_decode1_74_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$fam_a_decode..Px$GT$11deserialize"
+    ],
+    [
+     "symbol",
+     "_ZN10serde_json2de21Deserializer$LT$R$GT$18deserialize_number"
+    ],
+    [
+     "symbol",
+     "_ZN10serde_json2de21Deserializer$LT$R$GT$5error"
+    ],
+    [
+     "data",
+     null
+    ],
+    [
+     "data",
+     null
+    ],
+    [
+     "symbol",
+     "_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$12invalid_type"
+    ],
+    [
+     "data",
+     null
+    ],
+    [
+     "symbol",
+     "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    ],
+    [
+     "data",
+     null
+    ],
+    [
+     "symbol",
+     "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow"
+    ],
+    [
+     "data",
+     null
+    ],
+    [
+     "symbol",
+     "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    ],
+    [
+     "symbol",
+     "_ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$"
+    ],
+    [
+     "symbol",
+     "_Unwind_Resume"
+    ],
+    [
+     "symbol",
+     "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    ]
+   ]
+  }
+ ]
+}

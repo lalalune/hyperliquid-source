@@ -1,0 +1,47 @@
+Linux x86_64
+Python 3.12.3
+Capstone 5.0.7
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) --target=x86_64-unknown-linux-gnu --edition=2024 -Coverflow-checks=true -O -Clto=thin -Ccodegen-units=16 -Cllvm-args=-inline-threshold=200
+Rust -O0 four tests passed
+Rust -O3 four tests passed
+0x3b82f10 visit_uar bytes 534 raw 478 outside 474 placed 534 fields 15 unwind ['cfa', 'personality']
+  same length 75 qualified ['0x3b82f10']
+0x3c6aad0 visit_map bytes 933 raw 874 outside 873 placed 933 fields 15 unwind ['personality']
+  same length 27 qualified ['0x3c6aad0']
+0x3b82eb0 empty_uar bytes 89 raw 81 outside 81 placed 89 fields 2 unwind []
+0x3c4d910 empty_map bytes 81 raw 73 outside 73 placed 81 fields 2 unwind []
+0x41aed60 _ZN8visitors4pair bytes 314 raw 304 outside 302 placed 314 fields 3 unwind ['personality']
+0x41adc70 _ZN8visitors5group bytes 529 raw 516 outside 513 placed 529 fields 4 unwind ['personality']
+0x14199b0 _ZN35_$LT$u64$u20$as$u20$root..Visit$GT$5visit bytes 169 raw 141 outside 137 placed 169 fields 8 unwind ['personality']
+0x3916050 perp_visit bytes 6 raw 2 outside 2 placed 6 fields 1 unwind []
+0x3916040 perp_new bytes 6 raw 2 outside 2 placed 6 fields 1 unwind []
+0x457d480 spot_visit bytes 6 raw 2 outside 2 placed 6 fields 1 unwind []
+0x457d470 spot_new bytes 6 raw 2 outside 2 placed 6 fields 1 unwind []
+0x4302e70 token_visit bytes 6 raw 2 outside 2 placed 6 fields 1 unwind []
+0x4302e60 token_new bytes 6 raw 2 outside 2 placed 6 fields 1 unwind []
+0x457d480 pdi_visit bytes 6 raw 2 outside 2 placed 6 fields 1 unwind []
+0x457d470 pdi_new bytes 6 raw 2 outside 2 placed 6 fields 1 unwind []
+0x7b1cac uaR seven-way switch 28 equal, dynamic slots 0
+0x6473fd0 Pdi dyn Visit 40 equal, dynamic slots 2
+0x6473ff8 u64 dyn Visit 40 equal, dynamic slots 2
+0x6474020 Token dyn Visit 40 equal, dynamic slots 2
+0x6474048 Perp dyn Visit 40 equal, dynamic slots 2
+0x6474070 Spot dyn Visit 40 equal, dynamic slots 2
+0x648cf18 moh Perp pair map dyn Visit 40 equal, dynamic slots 3
+0x648e448 uaR item dyn Visit 40 equal, dynamic slots 2
+0x37c3750 helper gap 496 vs 528
+0x41c70d0 helper gap 366 vs 316
+0x44dd2b0 helper gap 39 vs 155
+0x14196d0 helper gap 1399 vs 552
+Token to slot 1 differs outside the relocation fields at [172]
+Two matching builds. Negative controls passed.
+test_code_and_destination_mutations (test_abci_locus_enum_map_115.LocusVisitors.test_code_and_destination_mutations) ... ok
+test_switch_and_methods (test_abci_locus_enum_map_115.LocusVisitors.test_switch_and_methods) ... ok
+test_unique_registrations (test_abci_locus_enum_map_115.LocusVisitors.test_unique_registrations) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.188s
+
+OK
+isolated tools/byte_progress.py {'bytes': 1467, 'raw_equal_bytes': 1352, 'relocation_bytes': 120, 'non_relocation_bytes': 1347, 'equal_non_relocation_bytes': 1347, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2} {'bytes': 308, 'raw_equal_bytes': 308, 'relocation_bytes': 120, 'non_relocation_bytes': 188, 'equal_non_relocation_bytes': 188, 'windows': 8, 'raw_equal_windows': 8, 'relocation_qualified_windows': 8}

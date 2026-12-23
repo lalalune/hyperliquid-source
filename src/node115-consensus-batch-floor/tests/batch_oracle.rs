@@ -141,3 +141,57 @@ fn three_way_projection_and_first_resolved_suffix_keep_original_block_order() {
     assert_eq!(result[1].block, Some(blocks[2].clone()));
     assert_eq!(first_resolved_floor(&result, &known), Some(7));
 }
+
+#[test]
+fn second_hit_discards_certificates_and_skips_verification() {
+    use node115_consensus_batch_floor::collect_with_lookup;
+    // First hit below floor, miss below floor, hit on recheck at equality,
+    // then two misses at equality with and without a certificate sentinel.
+    let items = [(1, 2), (2, 2), (3, 3), (4, 3), (5, 3)].map(|(id, round)| Input {
+        hash: hash(id),
+        block: block(0, round),
+        certificates: (id != 5).then_some(id),
+    });
+    let mut probes = [
+        (1, true),
+        (2, false),
+        (3, false),
+        (3, true),
+        (4, false),
+        (4, false),
+        (5, false),
+        (5, false),
+    ]
+    .into_iter();
+    let mut verified = 0;
+    let result = collect_with_lookup(
+        items,
+        |key| {
+            let (id, hit) = probes.next().unwrap();
+            assert_eq!(*key, hash(id));
+            hit
+        },
+        4,
+        |_| {
+            verified += 1;
+            true
+        },
+    );
+    assert_eq!(probes.next(), None);
+    assert_eq!(verified, 2);
+    assert_eq!(
+        result,
+        [
+            Output {
+                hash: hash(1),
+                block: None,
+                certificates: 1
+            },
+            Output {
+                hash: hash(4),
+                block: Some(block(0, 3)),
+                certificates: 4
+            },
+        ]
+    );
+}

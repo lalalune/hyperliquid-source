@@ -53,13 +53,24 @@ class MarkCollect115Test(unittest.TestCase):
                     (0x2A15D80, 0x2A15FAA, 543, 554), (0x2A17750, 0x2A17900, 690, 432)]
         self.assertEqual([(r["start"], r["end"], r["built_bytes"], r["target_fde_bytes"]) for r in doc["records"]],
                          expected)
-        windows = json.loads((ROOT / "research" / "byte-windows.json").read_text())["windows"]
+        sys.path.insert(0, str(ROOT / "tools"))
+        from byte_progress import load_registry
+        windows = load_registry(ROOT)["windows"]
         for rec in doc["records"]:
             self.assertEqual(rec["status"], "unmatched-extent")
             self.assertIsNone(rec["relocations"])
-            ours = [w for w in windows if w["id"] == rec["id"]]
-            if ours:
-                self.assertEqual(ours[0]["comparison_mode"], "extent-mismatch")
+            if rec["start"] in (0x2A15D80, 0x2A17750):
+                continue  # These two were replaced under other IDs. See the next test.
+            window, = [w for w in windows if w["id"] == rec["id"]]
+            while window["evidence"] != str((PACKET / "records.json").relative_to(ROOT)):
+                previous = window["prior_candidate"]
+                for key in ("id", "target", "start", "end", "target_body_sha256"):
+                    self.assertEqual(previous[key], window[key])
+                window = previous
+            self.assertEqual(window["comparison_mode"], "extent-mismatch")
+            self.assertEqual(window["source"]["body_sha256"], rec["source_body_sha256"])
+            self.assertEqual(window["source"]["length"], rec["built_bytes"])
+            self.assertEqual(window["target_body_sha256"], rec["target_body_sha256"])
 
     def test_stack_jobs_are_registered_as_rayon_core(self):
         sys.path.insert(0, str(ROOT / "tools"))

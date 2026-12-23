@@ -1,0 +1,57 @@
+$ python3 -B research/work-items/RE-001-node115-foundation-l1map-remove-k32/pad.py
+$ sha256sum research/work-items/RE-001-node115-foundation-l1map-remove-k32/src/l1_map_padded.rs
+b1243d6a0896cdbe0bd826b22e78b46b15eead63a7c214879cbe8dbd7b4b5e1f  research/work-items/RE-001-node115-foundation-l1map-remove-k32/src/l1_map_padded.rs
+$ python3 -B research/work-items/RE-001-node115-foundation-l1map-remove-k32/rebuild.py --build $TMPDIR/k32r --write --discover
+{"functions": 1, "windows": 1, "bytes": 385, "relocation_fields": 6, "map_remove": {"windows": 1, "bytes": 385}}
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling libc v0.2.191
+   Compiling cc v1.13.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling l1map-remove-k32-probe v0.1.0 (/home/user/w/foundation-p08/research/work-items/RE-001-node115-foundation-l1map-remove-k32)
+    Finished `release` profile [optimized] target(s) in 26.19s
+$ rm -rf $TMPDIR/k32r
+$ python3 -B research/work-items/RE-001-node115-foundation-l1map-remove-k32/rebuild.py   (replay from bodies.bin)
+{"functions": 1, "windows": 1, "bytes": 385, "relocation_fields": 6, "map_remove": {"windows": 1, "bytes": 385}}
+$ (cd research/work-items/RE-001-node115-foundation-l1map-remove-k32 && CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 CARGO_TARGET_DIR=$TMPDIR/k32c1 cargo build --release --offline -q); nm -S -C ... | grep "L1Map<K,V>::remove$"
+codegen-units=1 L1Map::remove 1418 bytes
+codegen-units=1 L1Map::remove 1248 bytes
+codegen-units=1 L1Map::remove 1418 bytes
+$ (cd research/work-items/RE-001-node115-foundation-l1map-remove-k32 && CARGO_PROFILE_RELEASE_CODEGEN_UNITS=2 CARGO_TARGET_DIR=$TMPDIR/k32c2 cargo build --release --offline -q); nm -S -C ... | grep "L1Map<K,V>::remove$"
+codegen-units=2 L1Map::remove 1051 bytes
+codegen-units=2 L1Map::remove 1051 bytes
+codegen-units=2 L1Map::remove 693 bytes
+$ (cd research/work-items/RE-001-node115-foundation-l1map-remove-k32 && CARGO_PROFILE_RELEASE_CODEGEN_UNITS=3 CARGO_TARGET_DIR=$TMPDIR/k32c3 cargo build --release --offline -q); nm -S -C ... | grep "L1Map<K,V>::remove$"
+codegen-units=3 L1Map::remove 579 bytes
+codegen-units=3 L1Map::remove 385 bytes
+codegen-units=3 L1Map::remove 579 bytes
+$ (cd research/work-items/RE-001-node115-foundation-l1map-remove-k32 && CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4 CARGO_TARGET_DIR=$TMPDIR/k32c4 cargo build --release --offline -q); nm -S -C ... | grep "L1Map<K,V>::remove$"
+codegen-units=4 L1Map::remove 579 bytes
+codegen-units=4 L1Map::remove 579 bytes
+codegen-units=4 L1Map::remove 405 bytes
+$ (cd research/work-items/RE-001-node115-foundation-l1map-remove-k32 && CARGO_PROFILE_RELEASE_CODEGEN_UNITS=8 CARGO_TARGET_DIR=$TMPDIR/k32c8 cargo build --release --offline -q); nm -S -C ... | grep "L1Map<K,V>::remove$"
+codegen-units=8 L1Map::remove 700 bytes
+codegen-units=8 L1Map::remove 385 bytes
+codegen-units=8 L1Map::remove 700 bytes
+$ (cd research/work-items/RE-001-node115-foundation-l1map-remove-k32 && CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 CARGO_TARGET_DIR=$TMPDIR/k32c16 cargo build --release --offline -q); nm -S -C ... | grep "L1Map<K,V>::remove$"
+codegen-units=16 L1Map::remove 658 bytes
+codegen-units=16 L1Map::remove 1051 bytes
+codegen-units=16 L1Map::remove 1051 bytes
+$ readelf --debug-dump=frames artifacts/node/115/hl-node | grep pc=0000000004ddf0e0
+0027bbec 0000000000000048 0027bbf0 FDE cie=00000000 pc=0000000004ddf0e0..0000000004ddf261
+$ python3 -B research/work-items/RE-001-node115-foundation-l1map-remove-k32/register.py
+1 windows 385 bytes
+$ overlaps.py | tail -1
+164796 windows 0 overlaps
+$ python3 tools/run_tests.py --only tests/test_foundation_l1map_remove_k32_115.py
+[1/1] test_foundation_l1map_remove_k32_115.py
+test_one_changed_byte_is_rejected (test_foundation_l1map_remove_k32_115.L1MapRemoveKey32Cgu3.test_one_changed_byte_is_rejected) ... ok
+test_padded_source_is_generated (test_foundation_l1map_remove_k32_115.L1MapRemoveKey32Cgu3.test_padded_source_is_generated) ... ok
+test_registry_rows_use_the_packet (test_foundation_l1map_remove_k32_115.L1MapRemoveKey32Cgu3.test_registry_rows_use_the_packet) ... ok
+test_replay_reproduces_the_packet (test_foundation_l1map_remove_k32_115.L1MapRemoveKey32Cgu3.test_replay_reproduces_the_packet) ... ok
+test_tree_removal_stays_a_call (test_foundation_l1map_remove_k32_115.L1MapRemoveKey32Cgu3.test_tree_removal_stays_a_call) ... ok
+----------------------------------------------------------------------
+Ran 5 tests in 3.552s
+OK
+Isolated unittest discovery: 1 files attempted; 0 failed.

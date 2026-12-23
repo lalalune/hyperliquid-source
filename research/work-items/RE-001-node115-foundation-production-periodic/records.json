@@ -1,0 +1,359 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "build": "cargo +1.95.0 build --release --offline --locked",
+  "records": [
+    {
+      "label": "base/src/production.rs:125:61 periodic monitor future poll (monitor disk and api_secrets, 600s sleep + detached thread spawn)",
+      "symbol": "_ZN30foundation_production_periodic28monitor_disk_and_api_secrets28_$u7b$$u7b$closure$u7d$$u7d$",
+      "start": 22895360,
+      "end": 22895790,
+      "source_offset": 0,
+      "source_body_sha256": "fec0338fdd073a3cf7adf48a3779bcd440406c6d3e8591dfcdcf6ac857565bfd",
+      "target_body_sha256": "e3da8549dab30d424bdd4e00a2ba6c188da8685494618d0cd40af420dbf91c5c",
+      "fde": "003b4158 000000000000003c 0001da30 FDE cie=0039672c pc=00000000015d5b00..00000000015d5cae",
+      "cfi_exact_equal": true,
+      "cfi_ops": 26,
+      "lsda_exact_equal": true,
+      "lsda_call_sites": [
+        [
+          0,
+          65,
+          0,
+          0
+        ],
+        [
+          65,
+          108,
+          412,
+          0
+        ],
+        [
+          193,
+          11,
+          374,
+          0
+        ],
+        [
+          253,
+          23,
+          352,
+          0
+        ],
+        [
+          280,
+          5,
+          372,
+          0
+        ],
+        [
+          315,
+          35,
+          393,
+          0
+        ],
+        [
+          359,
+          5,
+          366,
+          1
+        ],
+        [
+          377,
+          8,
+          387,
+          1
+        ],
+        [
+          396,
+          8,
+          406,
+          1
+        ],
+        [
+          404,
+          26,
+          0,
+          0
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 40,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 46,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 82,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 131,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 169,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 255,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 272,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 281,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 318,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 325,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 332,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 346,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 360,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 368,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 381,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 389,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 400,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 408,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 426,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "fields": [
+        {
+          "offset": 40,
+          "kind": 2,
+          "target": "0x6401270",
+          "target_note": "Location base/src/production.rs:125:61",
+          "ours": "GOT -> (unnamed)"
+        },
+        {
+          "offset": 46,
+          "kind": 9,
+          "target": "0x64e1360",
+          "target_note": "GOT -> 0x1681e80",
+          "ours": "GOT -> _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const34panic_const_async_fn_resumed_panic"
+        },
+        {
+          "offset": 82,
+          "kind": 4,
+          "target": "0x15b7a80",
+          "target_note": "VA 0x15b7a80",
+          "ours": "_ZN3std6thread9lifecycle15spawn_unchecked"
+        },
+        {
+          "offset": 131,
+          "kind": 9,
+          "target": "0x64dfe50",
+          "target_note": "GOT -> pthread_detach@GLIBC_2.34",
+          "ours": "GOT -> pthread_detach@GLIBC_2.34"
+        },
+        {
+          "offset": 149,
+          "kind": 9,
+          "target": "0x64dfe58",
+          "target_note": "GOT -> 0x5c98b40",
+          "ours": "GOT -> _RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcNtNtNtCsjrHSEGnQ3l9_3std6thread6thread5InnerNtNtBM_5alloc6SystemE9drop_slowBM_"
+        },
+        {
+          "offset": 169,
+          "kind": 9,
+          "target": "0x64dfe60",
+          "target_note": "GOT -> 0x5bc2a80",
+          "ours": "GOT -> _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+        },
+        {
+          "offset": 200,
+          "kind": 4,
+          "target": "0x15d5cb0",
+          "target_note": "VA 0x15d5cb0",
+          "ours": "_ZN30foundation_production_periodic9scheduled4wait28_$u7b$$u7b$closure$u7d$$u7d$"
+        },
+        {
+          "offset": 255,
+          "kind": 9,
+          "target": "0x64dfdc8",
+          "target_note": "GOT -> 0x5ce8da0",
+          "ours": "GOT -> _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+        },
+        {
+          "offset": 272,
+          "kind": 9,
+          "target": "0x64dfdb8",
+          "target_note": "GOT -> 0x5ce86d0",
+          "ours": "GOT -> _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+        },
+        {
+          "offset": 281,
+          "kind": 4,
+          "target": "0x15df190",
+          "target_note": "VA 0x15df190",
+          "ours": "_ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio..runtime..Timer$GT$$GT$"
+        },
+        {
+          "offset": 318,
+          "kind": 2,
+          "target": "0x46925d",
+          "target_note": "bytes 'failed to spawn thread'",
+          "ours": "anon.ae4a42a068a63ae7d00865146bbaa66e.0.llvm.17378498441971829943"
+        },
+        {
+          "offset": 325,
+          "kind": 2,
+          "target": "0x64005f0",
+          "target_note": "GOT -> 0x15be1a0",
+          "ours": "GOT -> _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h5d8a1c75932c12f0E.llvm.17378498441971829943"
+        },
+        {
+          "offset": 332,
+          "kind": 2,
+          "target": "0x64004b8",
+          "target_note": "Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/functions.rs:131:29",
+          "ours": "GOT -> anon.ae4a42a068a63ae7d00865146bbaa66e.1.llvm.17378498441971829943"
+        },
+        {
+          "offset": 346,
+          "kind": 9,
+          "target": "0x64df6a0",
+          "target_note": "GOT -> 0x1680c30",
+          "ours": "GOT -> _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed"
+        },
+        {
+          "offset": 360,
+          "kind": 4,
+          "target": "0x15df190",
+          "target_note": "VA 0x15df190",
+          "ours": "_ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio..runtime..Timer$GT$$GT$"
+        },
+        {
+          "offset": 368,
+          "kind": 9,
+          "target": "0x64df4c0",
+          "target_note": "GOT -> 0x1680cab",
+          "ours": "GOT -> _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        },
+        {
+          "offset": 381,
+          "kind": 4,
+          "target": "0x15df2a0",
+          "target_note": "VA 0x15df2a0",
+          "ours": "_ZN4core3ptr158drop_in_place$LT$foundation_production_periodic..scheduled..wait$LT$tokio..time..sleep..Sleep$C$tokio..time..sleep..sleep$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$"
+        },
+        {
+          "offset": 389,
+          "kind": 9,
+          "target": "0x64df4c0",
+          "target_note": "GOT -> 0x1680cab",
+          "ours": "GOT -> _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        },
+        {
+          "offset": 400,
+          "kind": 4,
+          "target": "0x15be1a0",
+          "target_note": "VA 0x15be1a0",
+          "ours": "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h5d8a1c75932c12f0E.llvm.17378498441971829943"
+        },
+        {
+          "offset": 408,
+          "kind": 9,
+          "target": "0x64df4c0",
+          "target_note": "GOT -> 0x1680cab",
+          "ours": "GOT -> _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        },
+        {
+          "offset": 426,
+          "kind": 4,
+          "target": "0x63f0a50",
+          "target_note": "VA 0x63f0a50",
+          "ours": "(unnamed)"
+        }
+      ]
+    }
+  ]
+}

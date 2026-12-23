@@ -20,6 +20,7 @@
 
 use std::path::Path;
 
+use info_api::handler::InfoStateSnapshot;
 use node115_abci::state::restore::CheckpointFormat;
 use node115_abci::state::state_file::{Layout, StateFile, read_state_file};
 use node115_abci::state::state_gas_auctions::read_gas_auctions;
@@ -29,6 +30,17 @@ use node115_abci::state::state_records::read_records;
 use node115_abci::state::state_scalars::read_scalars;
 use node115_abci::state::state_times::read_times;
 use node115_abci::state::state_trackers::read_trackers;
+
+/// Project exchangeStatus from one offline MessagePack checkpoint at the
+/// snapshot's chain and height. This does not restore or advance the engine.
+pub fn apply_exchange_status(bytes: &[u8], snapshot: &mut InfoStateSnapshot) -> Option<()> {
+    let state = read_state_file(bytes).ok()?;
+    if state.chain()? != snapshot.chain {
+        return None;
+    }
+    let clocks = state.exchange_status_clocks()?;
+    snapshot.apply_exchange_status_clocks(clocks.height, clocks.time, clocks.post_only_until_time)
+}
 
 /// What a #115 state file contains, as far as this node can read it.
 pub fn frame(path: &Path) -> Result<String, String> {

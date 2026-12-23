@@ -20,6 +20,8 @@ vtable_va	slot	target	window_id	component	owner_table
 0x63ff590	0	0x1500a00	node115-fp-w4-1500a00	foundation	
 0x63ff5b0	0	0x1533d40	node115-fp-w4-1533d40	foundation	
 0x63ff5f0	0	0x1500a20	node115-fp-w4-1500a20	foundation	
+0x64012e8	drop	0x15e04b0	node115-foundation-production-15e04b0	foundation/rust-core	
+0x64012e8	0	0x15d5b00	node115-foundation-production-periodic-15d5b00	foundation	
 0x64014a8	drop	0x15d9ca0	node115-foundation-scheduled-15d9ca0	foundation/rust-core	
 0x64014a8	0	0x15d6e00	node115-fp-foundation-scheduled-15d6e00	foundation	
 0x64016b0	0	0x1544270	node115-fp-w4-1544270	foundation	
@@ -293,7 +295,6 @@ vtable_va	slot	target	window_id	component	owner_table
 0x6444df8	0	0x29af520	node115-fp-w4-29af520	foundation	
 0x644b730	drop	0x2c9f0c0	node115-foundation-l1map-drop-w1-2c9f0c0	foundation	
 0x644b730	0	0x430a330	node115-abci-root-thunk-430a330	abci	
-0x644b730	1	0x430a2d0	node115-fp-elf-root-ctor-430a2d0	abci	
 0x644b7a8	drop	0x2c9f0f0	node115-foundation-l1map-drop-w1-2c9f0f0	foundation	
 0x644b7a8	0	0x472ea70	node115-fp-elf-root-shape-472ea70	abci	
 0x644b7a8	1	0x472ea20	node115-fp-elf-root-ctor-472ea20	abci	
@@ -514,7 +515,6 @@ vtable_va	slot	target	window_id	component	owner_table
 0x6479a48	0	0x3d52940	node115-fp-w4-3d52940	foundation	
 0x647ad00	drop	0x3f45ea0	node115-foundation-l1map-drop-w2-3f45ea0	foundation	
 0x647ad00	0	0x39178d0	node115-fp-elf-root-shape-39178d0	abci	
-0x647ad00	1	0x3917880	node115-fp-elf-root-ctor-3917880	abci	
 0x647f720	0	0x38dbac0	elf-rmp-message-readers-38dbac0	foundation	
 0x647f920	0	0x36ccf90	node115-fp-dbg-w1-foundation-36ccf90	foundation	
 0x647fb40	0	0x36cd290	node115-fp-dbg-w1-foundation-36cd290	foundation	
@@ -564,7 +564,6 @@ vtable_va	slot	target	window_id	component	owner_table
 0x648d1a0	1	0x3c4d910	node115-fp-elf-root-ctor-3c4d910	abci	
 0x648df88	drop	0x44e4740	node115-fdup-44e4740	foundation	
 0x648df88	0	0x3c60970	node115-fp-elf-root-map-3c60970	abci	
-0x648df88	1	0x3c4d910	node115-fp-elf-root-ctor-3c4d910	abci	
 0x648eee0	0	0x452a0c0	node115-fp-dbg-w1-foundation-452a0c0	foundation	
 0x648ef00	0	0x452a120	node115-fp-dbg-w1-foundation-452a120	foundation	
 0x648ef60	0	0x452a1e0	node115-fp-dbg-w1-foundation-452a1e0	foundation	
@@ -603,7 +602,6 @@ vtable_va	slot	target	window_id	component	owner_table
 0x6493cb8	1	0x451cfe0	node115-fp-elf-root-ctor-451cfe0	abci	
 0x6493f10	drop	0x46eabe0	node115-fdup-46eabe0	foundation	
 0x6493f10	0	0x451d110	node115-abci-root-thunk-451d110	abci	
-0x6493f10	1	0x451cfe0	node115-fp-elf-root-ctor-451cfe0	abci	
 0x6496410	0	0x14cd3b0	node115-fp-foundation-bucket-limited_write_str	foundation	
 0x6496410	1	0x4767320	node115-admission-diagnostics-4767320	foundation/rust-core	
 0x6496410	2	0x4767420	node115-admission-diagnostics-4767420	foundation/rust-core	

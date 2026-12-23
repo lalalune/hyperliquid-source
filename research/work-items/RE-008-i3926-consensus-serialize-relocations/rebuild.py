@@ -395,6 +395,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         r = w.get("relocations")
         if not r:
             return []
+        if isinstance(r, list):
+            return r
         v = load_json_ev(r["path"])
         for k in r["pointer"]:
             v = v[k]
@@ -411,7 +413,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         if raw_w["component"] == "consensus" or raw_w.get("comparison_mode", "offset-aligned") != "offset-aligned":
             continue
         w = load_original_window(raw_w)
-        ev_name = w["evidence"].split("/")[-2]
+        _ev_parts = w.get("evidence", "").split("/"); ev_name = _ev_parts[-2] if len(_ev_parts) >= 2 else ""
         if ev_name not in ELIGIBLE_CENSUSES:
             continue
         rels = get_relocs(w)

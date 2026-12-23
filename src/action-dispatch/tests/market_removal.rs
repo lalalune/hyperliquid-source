@@ -10,7 +10,7 @@ fn row(id: u8) -> ([u8; 20], Orders) {
     (
         [id; 20],
         Orders {
-            opaque: [id as u64; 4],
+            first: [id as u64].into(),
             additional: Additional::Tree(Default::default()),
             indices: Default::default(),
         },
@@ -23,15 +23,12 @@ fn demotion_uses_post_remove_length_even_on_miss() {
         for key in [0, n / 2, n, 255] {
             let mut index = OrderIndex::Tree((0..n).map(row).collect());
             let removed = index.remove(&[key; 20]);
-            assert_eq!(
-                removed.map(|v| v.opaque[0]),
-                (key < n).then_some(key as u64)
-            );
+            assert_eq!(removed.map(|v| v.first[0]), (key < n).then_some(key as u64));
             let keys: Vec<_> = (0..n).filter(|&x| x != key).collect();
             assert_eq!(matches!(index, OrderIndex::Deque(_)), keys.len() < 32);
             for i in 0..n {
                 assert_eq!(
-                    index.get(&[i; 20]).map(|v| v.opaque[0]),
+                    index.get(&[i; 20]).map(|v| v.first[0]),
                     (i != key).then_some(i as u64)
                 );
             }
@@ -67,7 +64,7 @@ fn both_directions_and_ties_on_split_rows() {
             assert_eq!(rows.as_slices().0.len(), rows.len().min(16 - start));
             assert!(rows
                 .iter()
-                .map(|v| v.1.opaque[0])
+                .map(|v| v.1.first[0])
                 .eq((0..15).filter(|&i| i != key as u64)));
         }
     }
@@ -89,7 +86,7 @@ fn initial_miss_skips_but_empty_hit_removes() {
         |_, _| panic!(),
         |d, v| {
             assert_eq!(d, dest);
-            assert_eq!(v.opaque[0], 1);
+            assert_eq!(v.first[0], 1);
             cleaned = true;
         },
     );
@@ -139,7 +136,7 @@ fn handlers_can_remove_or_replace_before_cleanup() {
                         }
                     }
                 },
-                |d, v| cleaned = Some((d, v.opaque[0])),
+                |d, v| cleaned = Some((d, v.first[0])),
             );
             assert_eq!(seen, [2, 9]);
             assert_eq!(cleaned, replace.then_some((dest, 7)));

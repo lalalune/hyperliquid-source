@@ -1,0 +1,61 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-i11390-sort48-quicksort-4279160",
+   "target": "node115",
+   "component": "assets",
+   "dependency": "rust-core",
+   "label": "core (rustc-1.95.0 compiled) core::slice::sort::stable::quicksort::quicksort for 48-byte account selector key (0x4279160)",
+   "source_kind": "rustc 1.95.0 ThinLTO compiled harness",
+   "start": 69701984,
+   "end": 69704385,
+   "target_body_sha256": "b18fa614c695ad404b07fbeb40d65189dfce8215ad38d3e13ec2ad6d991f5d7c",
+   "evidence": "research/work-items/RE-002-i11390-sort48-quicksort-drift/records.json",
+   "boundary_basis": "Complete post-LTO compiled function (own section) and node #115 FDE of equal length; relocation fields from the object relocations",
+   "source": {
+    "path": "research/work-items/RE-002-i11390-sort48-quicksort-drift/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 2401,
+    "body_sha256": "b71faabc316b18b8126c8c48ebee051767fa94f016510142c02789cd6c3f9034"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-002-i11390-sort48-quicksort-drift/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i11390-sort48-drift-3de6820",
+   "target": "node115",
+   "component": "assets",
+   "dependency": "rust-core",
+   "label": "core (rustc-1.95.0 compiled) core::slice::sort::stable::drift::sort for 48-byte account selector key (0x3de6820)",
+   "source_kind": "rustc 1.95.0 ThinLTO compiled harness",
+   "start": 64907296,
+   "end": 64909571,
+   "target_body_sha256": "64a8820de4cdb8ffbb193952cef3d0109e0438796e8b9ddcdfe85041e13e4436",
+   "evidence": "research/work-items/RE-002-i11390-sort48-quicksort-drift/records.json",
+   "boundary_basis": "Complete post-LTO compiled function (own section) and node #115 FDE of equal length; relocation fields from the object relocations",
+   "source": {
+    "path": "research/work-items/RE-002-i11390-sort48-quicksort-drift/bodies.bin",
+    "encoding": "binary",
+    "offset": 2401,
+    "length": 2275,
+    "body_sha256": "83454dc001644148fc994d8e576d7a37c8ed7f037bd8ee512428c944187785b2"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-002-i11390-sort48-quicksort-drift/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

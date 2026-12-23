@@ -1,5 +1,5 @@
 //! Logical batch collection and floor scan over normalized records.
-//! Known-map contents remain stable during each batch; native container geometry,
+//! The snapshot collector assumes stable membership. Native container geometry,
 //! allocation, cleanup and signature verification are outside this model.
 use std::collections::BTreeMap;
 pub type Hash = [u8; 32];
@@ -110,14 +110,28 @@ pub fn collect<C, F>(
     items: impl IntoIterator<Item = Input<C>>,
     known: &Known,
     floor: u64,
-    mut verify: F,
+    verify: F,
 ) -> Vec<Output<C>>
 where
     F: FnMut(&Block) -> bool,
 {
+    collect_with_lookup(items, |hash| known.get(hash).is_some(), floor, verify)
+}
+
+/// Observe membership at each lookup in the #115 batch filter (0x2705af0).
+/// An initial hit keeps eligible certificates without a block. After a miss
+/// and a passing round gate, a hit on the same hash discards the entire item
+/// before verification. This models the two observations without assuming
+/// that the native map can actually change between them.
+pub fn collect_with_lookup<C>(
+    items: impl IntoIterator<Item = Input<C>>,
+    mut contains: impl FnMut(&Hash) -> bool,
+    floor: u64,
+    mut verify: impl FnMut(&Block) -> bool,
+) -> Vec<Output<C>> {
     let mut output = Vec::new();
     for item in items {
-        if known.get(&item.hash).is_some() {
+        if contains(&item.hash) {
             if let Some(certificates) = item.certificates {
                 output.push(Output {
                     hash: item.hash,
@@ -125,7 +139,10 @@ where
                     certificates,
                 });
             }
-        } else if item.block.batch_round().saturating_add(1) >= floor && verify(&item.block) {
+        } else if item.block.batch_round().saturating_add(1) >= floor
+            && !contains(&item.hash)
+            && verify(&item.block)
+        {
             let block = item.block;
             if let Some(certificates) = item.certificates {
                 output.push(Output {

@@ -138,8 +138,6 @@ def predict(obj, plans, archives):
     windows = json.loads(read(old / 'windows.json'))['windows']
     census = json.loads(read(old / 'census.json'))
     saved = read(old / 'bodies.bin')
-    registry = (ROOT / 'research/byte-windows.json').read_bytes()
-    check(str((old / 'windows.json').relative_to(ROOT)).encode() in registry, 'base registry shard')
     check(sha(saved) == census['bodies_sha256'] and census['target_sha256'] == SHA, 'prior evidence')
     writers, helpers = {}, {}
     for va, dest in plans.items():
@@ -178,6 +176,45 @@ def predict(obj, plans, archives):
                                       fresh_rela_offsets=[o for o, *_ in rs], fresh_fixed_diffs=diff)
         writers[va] = (sym, raw, rels, pc.place(va, raw, rels, dest), row['target_body_sha256'])
     return writers, helpers
+
+
+def placed_shard(writers):
+    """Keep both Exchange rows and the full previous ABCI candidates."""
+    folder = ITEMS / 'RE-002-node115-pc-field-writers'
+    doc = json.loads((folder / 'windows.json').read_bytes())
+    rows = doc['windows']
+    check([w['component'] for w in rows] == ['abci']*4 + ['exchange']*2, 'Pc owners')
+    prefix = HERE.relative_to(ROOT).as_posix()
+    for i, (old, writer) in enumerate(zip(rows[:4], writers, strict=True)):
+        check(old['start'] == int(writer['start'], 16) and old['end'] == old['start'] + writer['length']
+              and old['target_body_sha256'] == writer['placed_sha256'], 'Pc writer identity')
+        source = dict(path=prefix+'/linked-code.bin', encoding='binary', offset=writer['offset'],
+                      length=writer['length'], body_sha256=writer['placed_sha256'])
+        row = dict(old, source=source, prior_candidate=old, evidence=prefix+'/records.json',
+                   label=old['label'].replace('qualified after writer inlining', 'all compiler fields placed'),
+                   source_kind='Rust 1.95.0 ThinLTO Pc stand-in, unmodified rmp-serde 1.3.0. '
+                               'Pc call and key addresses inferred from disjoint #115 functions.',
+                   boundary_basis='Complete #115 .text FDE and complete compiler function, '
+                                  'all eleven PC32 and PLT32 fields placed.')
+        del row['relocations']
+        rows[i] = row
+    return (json.dumps(doc, indent=1) + '\n').encode()
+
+
+def check_registry(registry, shard):
+    old = ITEMS / 'RE-002-node115-pc-field-writers'
+    paths = registry['shards']
+    current = (HERE / 'windows.json').relative_to(ROOT).as_posix()
+    original = (old / 'windows.json').relative_to(ROOT).as_posix()
+    check('research/byte-windows/deps-pc-serialize.json' not in paths and
+          paths.count(current) + paths.count(original) == 1, 'Pc registry selection')
+    sources = [old / 'bodies.bin', old / 'census.json']
+    if current in paths:
+        check((HERE / 'windows.json').read_bytes() == shard, 'Pc placement shard')
+        sources += [HERE / 'linked-code.bin', HERE / 'records.json']
+    for path in sources:
+        check(registry['evidence_sha256'][path.relative_to(ROOT).as_posix()] == sha(path.read_bytes()),
+              'Pc registry evidence')
 
 
 def verify():
@@ -246,7 +283,10 @@ if __name__ == '__main__':
     data = json.dumps(result, sort_keys=True, indent=1) + '\n'
     # Only for display across checkouts, after resolving the complete Rust symbols.
     data = re.sub(r'17h[0-9a-f]{16}E', '17h<hash>E', data)
+    shard = placed_shard(result['writers'])
+    check_registry(json.loads((ROOT / 'research/byte-windows.json').read_bytes()), shard)
     if sys.argv[1:] == ['--emit']:
+        (WORK / 'windows.json').write_bytes(shard)
         (WORK / 'records.json').write_text(data)
         (WORK / 'linked-code.bin').write_bytes(blob)
     else:

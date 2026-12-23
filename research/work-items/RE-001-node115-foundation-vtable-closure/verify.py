@@ -3,8 +3,9 @@
 Reads the #115 ELF as data (never runs it). A Rust vtable is [drop_in_place or 0, size, align, method...]. Pointer
 slots are the R_X86_64_RELATIVE places of .rela.dyn; size and align are plain words. A relocated slot followed by two
 plain words whose second is a power of two up to 64 (and first below 1 MiB) starts a vtable; method slots run while
-the next word is relocated, points at an .eh_frame function start, and does not itself start a vtable.
-Exception: a last method followed by a vtable without drop glue is not read as a header of its own (see starts()).
+the next word is relocated, points at an .eh_frame function start, and does not itself start a vtable. A relocated
+word m with headers both 24 bytes before it and 8 bytes after it is the first method of the earlier vtable, not a
+vtable [m, 0, size2] (that reading would leave the next vtable's align word over).
 
 --seed     rebuild vtables.tsv from the registry: every vtable with a slot that points at a first-party
            (no dependency) foundation window.
@@ -44,9 +45,9 @@ def main():
                 and q(s + 16) in ALIGN and q(s + 8) < 1 << 20 and (s in rel or q(s) == 0))
 
     def starts(s):
-        # [method] [0, size, align, method..]: the last method of one vtable followed by a vtable without drop glue also
-        # reads as a header of size 0 whose align is the next size. The next vtable then has a method slot of its own.
-        return header(s) and not (s in rel and q(s + 8) == 0 and header(s + 8) and (s + 32) in rel and rel[s + 32] in fn)
+        # [A, size, align, m][0, size2, align2, ...]: m also reads as a header [m, 0, size2], but then align2 is
+        # left over. When s-24 and s+8 both read as headers, s is the first method of the vtable at s-24.
+        return header(s) and not (s in rel and header(s - 24) and header(s + 8))
 
     def slots(base):
         out = [base]

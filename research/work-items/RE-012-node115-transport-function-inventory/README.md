@@ -28,20 +28,24 @@ counted; they are listed in [excluded.tsv](excluded.tsv) with the registered own
 
 | State | Functions | Bytes |
 | --- | ---: | ---: |
-| Compared, raw-equal | 85 | 48,741 |
-| Compared, equal outside relocation fields | 150 | 72,267 |
+| Compared, raw-equal | 86 | 50,143 |
+| Compared, equal outside relocation fields | 146 | 74,161 |
 | Extent mismatch | 5 | 17,796 |
-| Registered after the committed catalogue (0x4761d30, AlertConfig decoder) | 1 | 4,428 |
 | Uncompared, owner proved | 1 | 2,760 |
 | Uncompared, owner lead | 3 | 1,371 |
-| **Total** | **245** | **147,363** |
+| **Total** | **241** | **146,231** |
 
-61 owner-table rows (80,640 B) are registered under another component or as dependency code and are excluded.
+64 owner-table rows (81,522 B) are registered under another component or as dependency code and are excluded.
 They include the 24 `GossipPriorityGasAuction`
 and `GossipPriorityGasAuctionChange` windows that
 [RE-012-node115-transport-owner-corrections](../RE-012-node115-transport-owner-corrections/README.md) moved to orderbook
 and action-wire. 13 more owner-table rows (24,970 B) were reviewed and reassigned; they are listed in
 [reassigned.tsv](reassigned.tsv) and excluded (see below).
+
+The hourly copy registration (RE-001-node115-exact-copy-registration) re-placed four copy windows that
+earlier refreshes counted here: `node115-xcopy-17404d0` and `node115-xcopy-1740580` (evm-rpc),
+`node115-dcopy-4e40010` (node-runtime) and `node115-dcopy-422fee0` (orderbook), 1,132 B. The registered owner wins,
+so they are no longer counted; the first three are owner-table transport rows and now appear in excluded.tsv.
 
 The exact copies `0x422eac0` and `0x422ecc0` (278 B) are counted above because the registry now places them in
 `transport`, but that placement is wrong: they are node115-base `read_from_file` error closures
@@ -87,7 +91,7 @@ Observations and the inference drawn from them:
 ## Limits
 
 - The owner table assigns only functions with some evidence. A transport function whose owner is `unknown` there is
-  missing from this list, so 245 is not proven to be closed. Generic `net_utils` code instantiated with another
+  missing from this list, so 241 is not proven to be closed. Generic `net_utils` code instantiated with another
   crate's types is counted only when the registry or the owner table puts it here.
 - Direct-call check of that gap ([unknown_callers.py](unknown_callers.py), output in [offline.log](offline.log)): of the
   owner-table functions with owner `unknown` and no window, 2 (3,739 B) now have any direct caller owned by transport, and

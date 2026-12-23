@@ -1,0 +1,88 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# constants
+search stops when (highest - lowest) / highest < 0.015 (constant 0x4596b0)
+# search: needed, spent, refunded, floor, below, request gas, tried limits, result
+21000	21000	0	21000	halt	-	30000000 23669 22334 21666 21332 21165	21165
+21204	21204	0	21000	halt	-	30000000 23877 22540 21871 21537 21370	21370
+26000	26000	0	21000	halt	-	30000000 28749 27374 26686 26342	26342
+43106	43106	0	21000	halt	-	30000000 46126 44615 43860 43482	43482
+47000	47000	0	21000	halt	-	30000000 50082 48540 47769 47384	47384
+53000	53000	0	21000	halt	-	30000000 56177 54588 53793	53793
+100000	100000	0	21000	halt	-	30000000 103923 101961 100980	100980
+999999	999999	0	21000	halt	-	30000000 1018208 1009103	1009103
+5000000	5000000	0	21000	halt	-	30000000 5081701 5040850	5040850
+28000000	28000000	0	21000	halt	-	30000000 28446780 28223389	28223389
+29999999	29999999	0	21000	halt	-	30000000	30000000
+30000000	30000000	0	21000	halt	-	30000000	30000000
+120000	90000	0	21000	revert	-	30000000 93765 281295 187530 140647 117206 128926 123066 120136 118671	120136
+60000	30000	0	21000	revert	-	30000000 32812 98436 65624 49218 57421 61522 59471 60496 59983	60496
+2000000	1000000	0	21000	revert	-	30000000 1018209 3054627 2036418 1527313 1781865 1909141 1972779 2004598 1988688	2004598
+9000000	25000	0	21000	revert	-	30000000 27733 83199 15041599 7562399 11301999 9432199 8497299 8964749 9198474 9081611	9081611
+52300	50000	0	21000	revert	-	30000000 53130 51564 52347	52347
+52301	50000	0	21000	revert	-	30000000 53130 51564 52347	52347
+30000000	21000	0	21000	revert	-	30000000 23669 71007 15035503 22517751 26258875 28129437 29064718 29532359 29766179	30000000
+23560	22024	0	23560	halt	-	30000000 26270 24914 24236 23897	23897
+60000	60000	12000	21000	halt	-	30000000 63288 55643 59465 61376 60420 59942	60420
+60000	60000	4800	58000	halt	-	30000000 61257 59628 60442	60442
+40000	24000	0	40000	halt	-	30000000 42971 41485 40742 40370	40370
+40000	24000	4000	40000	halt	-	30000000 42971 41485 40742 40370	40370
+21000	0	0	0	halt	-	30000000 2336 7008 15003504 7505256 3756132 1881570 944289 475648 241328 124168 65588 36298 21653 14330 17991 19822 20737 21195 20966	21195
+21000	1	5	0	halt	-	30000000 2341 7023 15003511 7505267 3756145 1881584 944303 475663 241343 124183 65603 36313 21668 14345 18006 19837 20752 21210 20981	21210
+45000	40000	0	21000	halt	30000	30000	error 0xf kind 23
+45000	40000	0	21000	halt	45000	45000 42971 43985 44492	45000
+45000	40000	0	21000	halt	100000	100000 42971 71485 57228 50099 46535 44753 45644 45198	45198
+45000	40000	0	21000	halt	30000000	30000000 42971 128913 85942 64456 53713 48342 45656 44313 44984	45656
+45000	40000	0	21000	halt	30000001	30000000 42971 128913 85942 64456 53713 48342 45656 44313 44984	45656
+45000	40000	0	21000	halt	18446744073709551615	30000000 42971 128913 85942 64456 53713 48342 45656 44313 44984	45656
+# executor errors by number: at the first run, the second run and in the loop
+kind 7: first run error 0xf kind 7; with request gas error 0xf kind 7 after 50000; second run error 0xf kind 7; middle of the interval error 0xf kind 7 after 30000000 27733 83199
+kind 8: first run error 0xf kind 6; with request gas error 0xf kind 6 after 50000; second run error 0xf kind 8; middle of the interval 9081611 after 30000000 27733 83199 15041599 7562399 11301999 9432199 8497299 8964749 9198474 9081611
+kind 9: first run error 0xf kind 9; with request gas error 0xf kind 9 after 50000 30000000; second run error 0xf kind 9; middle of the interval 27949 after 30000000 27733 83199 55466 41599 34666 31199 29466 28599 28166 27949
+kind 10: first run error 0xf kind 10; with request gas error 0xf kind 10 after 50000 30000000; second run error 0xf kind 10; middle of the interval 27949 after 30000000 27733 83199 55466 41599 34666 31199 29466 28599 28166 27949
+kind 11: first run error 0xf kind 11; with request gas error 0xf kind 11 after 50000; second run error 0xf kind 11; middle of the interval error 0xf kind 11 after 30000000 27733 83199
+# first run halts or reverts; the executor's result at a higher limit is the second word
+halt, ok, no gas limit and no price: error 0xf kind 23, runs [60000]
+halt, ok, {'gas': 50000}: error 0xf kind 23, runs [50000]
+halt, ok, {'price': True, 'allowance': 60000}: error 0xf kind 23, runs [60000]
+halt, revert, no gas limit and no price: error 0xf kind 23, runs [60000]
+halt, revert, {'gas': 50000}: error 0xf kind 23, runs [50000]
+halt, revert, {'price': True, 'allowance': 60000}: error 0xf kind 23, runs [60000]
+halt, halt, no gas limit and no price: error 0xf kind 23, runs [60000]
+halt, halt, {'gas': 50000}: error 0xf kind 23, runs [50000]
+halt, halt, {'price': True, 'allowance': 60000}: error 0xf kind 23, runs [60000]
+halt, 11, no gas limit and no price: error 0xf kind 23, runs [60000]
+halt, 11, {'gas': 50000}: error 0xf kind 23, runs [50000]
+halt, 11, {'price': True, 'allowance': 60000}: error 0xf kind 23, runs [60000]
+revert, ok, no gas limit and no price: error 0xf kind 22, runs [60000]
+revert, ok, {'gas': 50000}: error 0xf kind 17, runs [50000, 30000000]
+revert, ok, {'price': True, 'allowance': 60000}: error 0xf kind 17, runs [60000, 30000000]
+revert, revert, no gas limit and no price: error 0xf kind 22, runs [60000]
+revert, revert, {'gas': 50000}: error 0xf kind 22, runs [50000, 30000000]
+revert, revert, {'price': True, 'allowance': 60000}: error 0xf kind 22, runs [60000, 30000000]
+revert, halt, no gas limit and no price: error 0xf kind 22, runs [60000]
+revert, halt, {'gas': 50000}: error 0xf kind 23, runs [50000, 30000000]
+revert, halt, {'price': True, 'allowance': 60000}: error 0xf kind 23, runs [60000, 30000000]
+revert, 11, no gas limit and no price: error 0xf kind 22, runs [60000]
+revert, 11, {'gas': 50000}: error 0xf kind 11, runs [50000, 30000000]
+revert, 11, {'price': True, 'allowance': 60000}: error 0xf kind 11, runs [60000, 30000000]
+# plain transfer (no data, a call), 21000 gas tried first
+no account: ([21000], '21000')
+empty account: ([21000], '21000')
+contract: ([30000000, 23669, 22334, 21666, 21332, 21165], '21165')
+empty account, request gas 10000: ([21000], '21000')
+empty account that needs 30000: ([21000, 30000000, 32812, 31405, 30702, 30350], '30350')
+# balance allowance, read only with a nonzero price
+price 1, allowance 25000: first run 25000, result 21666
+price 1, allowance 60000000: first run 30000000, result 21666
+price 0, allowance 25000: first run 30000000, result 21666
+# request fields: JSON member, offset of its presence word
+gasPrice: present at +0x0, value at +0x10
+maxFeePerGas: present at +0x20, value at +0x30
+maxPriorityFeePerGas: present at +0x40, value at +0x50
+gas: present at +0x80, value at +0x88
+# controls
+control halving of the interval shr r15, 1 -> shr r15, 2: rejected (run failed: step limit)
+control stipend 2300 -> 2301: rejected (values differ)
+control three times the gas used -> two: rejected (values differ)
+control success keeps the upper bound cmovns -> cmovs: rejected (run failed: step limit)
+control ratio 0 (exact search): rejected (values differ)

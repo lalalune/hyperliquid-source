@@ -1,0 +1,76 @@
+$ bash research/work-items/RE-007-node115-i3913-step2-b/build.sh
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.14.10 (main, Nov  4 2026, 18:21:50) [GCC 16.2.1 20260810] 5.0.7 0.33
+a before
+247ed82c89fdb5e5dc37e77704fabd76ddcbae0eb2b306f45da1400e3091f919  work/i3913-step2-b/a/before/fees_quote.fees_quote.1830a450313ef290-cgu.0.rcgu.o
+1d4bfa2189e751e63746181921e58429c446e9ebd2deb7340e1a3c9e950b0e01  work/i3913-step2-b/a/before/fees_quote.fees_quote.1830a450313ef290-cgu.1.rcgu.o
+40898a265a9d7220df573472847c56b57ac38cdb267cb2a05f99e39376163433  work/i3913-step2-b/a/before/fees_quote.fees_quote.1830a450313ef290-cgu.2.rcgu.o
+a adapter
+97e1d1c9768eee5959d7dd33da6164cd722b8e7b159611ddce7fd893d9981f03  work/i3913-step2-b/a/adapter/fees_quote.fees_quote.1830a450313ef290-cgu.0.rcgu.o
+c572c2b4af08b9272a950cc8927c14beef22538eb57312272d068b264bccc6f2  work/i3913-step2-b/a/adapter/fees_quote.fees_quote.1830a450313ef290-cgu.1.rcgu.o
+42c2b37485404b253304a2fe01a6c5e171a6125c6a326560a1978756143f9bc2  work/i3913-step2-b/a/adapter/fees_quote.fees_quote.1830a450313ef290-cgu.2.rcgu.o
+a after
+4fe6dfdc6e1f002af713054757d06eb1d3d40a60984b6992aaa121634ff0f7f3  work/i3913-step2-b/a/after/fees_quote.fees_quote.1830a450313ef290-cgu.0.rcgu.o
+c572c2b4af08b9272a950cc8927c14beef22538eb57312272d068b264bccc6f2  work/i3913-step2-b/a/after/fees_quote.fees_quote.1830a450313ef290-cgu.1.rcgu.o
+a364640391872a5ce574e9bdde28521b0bef752db0fbf2375761ba1a3825f900  work/i3913-step2-b/a/after/fees_quote.fees_quote.1830a450313ef290-cgu.2.rcgu.o
+b before
+247ed82c89fdb5e5dc37e77704fabd76ddcbae0eb2b306f45da1400e3091f919  work/i3913-step2-b/b/before/fees_quote.fees_quote.1830a450313ef290-cgu.0.rcgu.o
+1d4bfa2189e751e63746181921e58429c446e9ebd2deb7340e1a3c9e950b0e01  work/i3913-step2-b/b/before/fees_quote.fees_quote.1830a450313ef290-cgu.1.rcgu.o
+40898a265a9d7220df573472847c56b57ac38cdb267cb2a05f99e39376163433  work/i3913-step2-b/b/before/fees_quote.fees_quote.1830a450313ef290-cgu.2.rcgu.o
+b adapter
+97e1d1c9768eee5959d7dd33da6164cd722b8e7b159611ddce7fd893d9981f03  work/i3913-step2-b/b/adapter/fees_quote.fees_quote.1830a450313ef290-cgu.0.rcgu.o
+c572c2b4af08b9272a950cc8927c14beef22538eb57312272d068b264bccc6f2  work/i3913-step2-b/b/adapter/fees_quote.fees_quote.1830a450313ef290-cgu.1.rcgu.o
+42c2b37485404b253304a2fe01a6c5e171a6125c6a326560a1978756143f9bc2  work/i3913-step2-b/b/adapter/fees_quote.fees_quote.1830a450313ef290-cgu.2.rcgu.o
+b after
+4fe6dfdc6e1f002af713054757d06eb1d3d40a60984b6992aaa121634ff0f7f3  work/i3913-step2-b/b/after/fees_quote.fees_quote.1830a450313ef290-cgu.0.rcgu.o
+c572c2b4af08b9272a950cc8927c14beef22538eb57312272d068b264bccc6f2  work/i3913-step2-b/b/after/fees_quote.fees_quote.1830a450313ef290-cgu.1.rcgu.o
+a364640391872a5ce574e9bdde28521b0bef752db0fbf2375761ba1a3825f900  work/i3913-step2-b/b/after/fees_quote.fees_quote.1830a450313ef290-cgu.2.rcgu.o
+All three sets of three objects agree across the two serial builds
+RE-007-node115-i3913-step2-b #3913 ad57256cb8bdb283786f717dc0d89eaaab1ae9a2 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3c15ba0 0x3c16675 2773 b0275edf64f53abdc324ad8c4fba79154245c891fa45fe3e9ea09b06ec48dab7
+0x3c154d0 0x3c15802 818 c9cc27b677740202b19fab5902b0547ce9870cd467ab9f7fc2c6d4eb32bc5037
+0x3c17390 0x3c17590 512 8be743ee86ee3da2fbad319bdb8bdf8c6a13a6243b528887528a0b8d195bd016
+0x3c15810 0x3c15b93 899 789eef1b6f86c1a111bd7604f9e2e307831c45813b772c66ea75c7120ebe91d7
+0x4561f70 0x4561fd6 102 8eee1c8e0290bb58ad98d136ddf7838edc84ba0a8ee6f9ea5d0f34d2f8a5466e
+location 0x6476588 l1/src/qtys/mod.rs 847 1
+location 0x64765d0 l1/src/qtys/mod.rs 833 1
+location 0x64935f8 l1/src/qtys/impl_ntl.rs 70 1
+before 2757 bytes 8b4c41210fe4e57d08702532cd3b0325d264e214c6e3b1630bcaea6073470dcf 67 RELA, object pair equal
+adapter 2735 bytes 2a0ea577432cb451d389e08763085eb7dc4c16c8dc6cbd64487cf0511992627e 68 RELA, object pair equal
+after 2757 bytes 0c50367dfa4536f963ec7a593464a1e90f167a2cb0086fe04e743767d2fe834f 68 RELA, object pair equal
+cleanup 43 raw and 51 placed of 53. Placed offsets, object and target: [[9, 64, 88], [27, 64, 88]]
+Full extents unmatched, no aligned comparison or new window.
+0x3c15f86 unreachable: product <= 1.701412e+33, no xmm0 writer in 0x3c15dfd..0x3c15f56
+56 ordinary pairs (41 published + 15 distinct twins), 19 synthetic cleanups, 1 pre-clone propagation
+579/593 ordinary union + 13 cleanup instructions = 592/593 with synthetic unwind only
+Null allocator and length boundaries: before 3/8, adapter 8/8, after 8/8
+8 semantic code mutations detected
+Rejected 8 relocation corruptions and merged LSDA entries
+
+running 11 tests
+test checks::archived_quotes ... ok
+test checks::builder_priority ... ok
+test checks::layout ... ok
+test checks::limits ... ok
+test checks::owned_quote_replay ... ok
+test referral_volume::tests::both_slices_and_carry_are_observable ... ok
+test referral_volume::tests::both_storage_modes_and_empty_users ... ok
+test referral_volume::tests::selector_offsets ... ok
+test volume_fold::tests::layout ... ok
+test volume_fold::tests::missing_rows_and_independent_carries_in_both_layouts ... ok
+test volume_fold::tests::seeded_paths_ignore_raw_total_but_preserve_its_carry ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+test checks::owned_quote_replay ... FAILED
+assertion `left == right` failed: fixture 13
+Expected rejection of one-share source mutant
+a37b77e5e539e79caf88a9901bfd031a0c255f98ef28e04e70c9206dc28c8852  work/i3913-step2-b/normal.tsv
+e1c862a8c2a9d35ddf754f774d884dc11ef07a37a927c9dcee52ec2068189afa  work/i3913-step2-b/records.json

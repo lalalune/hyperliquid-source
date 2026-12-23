@@ -2,8 +2,10 @@
 //! and `/evm` EVM JSON-RPC (`evm-rpc`).
 
 mod active_asset_data;
+mod block_overrides;
 mod evm_call;
 mod evm_rpc_views;
+mod gas_search;
 mod fee_history;
 #[cfg(test)]
 mod fee_history_rpc_tests;
@@ -13,6 +15,7 @@ mod perp_dex_limits_tests;
 mod perp_dexs_tests;
 mod refused_writers;
 mod rpc_params;
+mod state_overrides;
 
 use std::io::{self, Read, Write};
 use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
@@ -1063,8 +1066,9 @@ fn evm_result(
         }
         "eth_maxPriorityFeePerGas" => "\"0x0\"".to_string(),
         "eth_getBalance" => {
-            let (address, block_id) = evm_rpc_views::parse_address_opt_block(params)?;
-            evm_rpc_views::ensure_tip_block(method, block_id, &eng)?;
+            // #115 decodes the block argument of the four account reads and then ignores it: the
+            // current state answers for every block (RE-012-i11361-simulation-context).
+            let address = evm_rpc_views::parse_address_opt_block(params)?;
             format!("\"0x{:x}\"", eng.evm_balance(&address))
         }
         "eth_getBlockByNumber" => {
@@ -1176,8 +1180,7 @@ fn evm_result(
             }
         }
         "eth_getTransactionCount" | "eth_getCode" => {
-            let (address, block_id) = evm_rpc_views::parse_address_opt_block(params)?;
-            evm_rpc_views::ensure_tip_block(method, block_id, &eng)?;
+            let address = evm_rpc_views::parse_address_opt_block(params)?;
             if method == "eth_getTransactionCount" {
                 let nonce = eng
                     .evm_account_nonce(&address)
@@ -1191,9 +1194,8 @@ fn evm_result(
             }
         }
         "eth_getStorageAt" => {
-            let evm_rpc_views::StorageAtParams { address, slot, block_id } =
+            let evm_rpc_views::StorageAtParams { address, slot } =
                 evm_rpc_views::parse_storage_params(params)?;
-            evm_rpc_views::ensure_tip_block(method, block_id, &eng)?;
             format!("\"{}\"", format_hex_32(&eng.evm_storage_slot(address, slot).unwrap_or_default()))
         }
         "eth_getLogs" => {

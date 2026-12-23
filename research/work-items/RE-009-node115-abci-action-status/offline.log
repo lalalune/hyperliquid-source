@@ -1,0 +1,45 @@
+$ rustfmt +1.95.0 --edition 2021 --check "$p/state.rs"
+$ python3 -B "$p/verify.py" --rebuild
+Python 3.12.3 Capstone 5.0.7
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 0.03s
+Two independent object builds agree
+
+running 4 tests
+test tests::descriptor_singleton_and_many ... ok
+test tests::encoding_failure_drops_error_then_reply ... ok
+test tests::errors_short_circuit_all_three_layouts ... ok
+test tests::strict_expiry_and_unsigned_saturation ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+0x22ec9b0 instructions 437 raw 2017 / 2108 equal outside RELA 2004 fields 26 placed 2108 FDE tail 164 LSDA 60 equal-length FDEs 6 qualified 1
+0x54848e0 instructions 455 raw 2137 / 2239 equal outside RELA 2131 fields 27 placed 2239 FDE tail 168 LSDA 60 equal-length FDEs 9 qualified 1
+0x54851a0 instructions 455 raw 2137 / 2239 equal outside RELA 2131 fields 27 placed 2239 FDE tail 168 LSDA 60 equal-length FDEs 9 qualified 1
+Rejected 6 independent source controls [2239, 2239, 2108, 2239, 2203, 2108]
+bodies.bin 5858cda90fc44f14705f7802f68f57a257152bf3131e43fec53a4dc5692271f7
+controls.bin 2ee3b33a45f19655ced241eda4a3d0390cf34e52367210ebaa76da48be8c3496
+records.json 91239eeebc6422d981a47a60c3bbc1bdd9f0d5ecfa29f3d47f4f3861504c83c5
+abci-action-status.json 7373cc60520235fdd3f6388be17ce0b177b55b383c1f8910c5c344bd26a8571e
+$ python3 -B -m unittest -v tests.test_abci_action_status_115
+test_complete_fdes_and_shard (tests.test_abci_action_status_115.ActionStatus115.test_complete_fdes_and_shard) ... ok
+test_every_byte_and_extent (tests.test_abci_action_status_115.ActionStatus115.test_every_byte_and_extent) ... ok
+test_got_and_negative_objects (tests.test_abci_action_status_115.ActionStatus115.test_got_and_negative_objects) ... ok
+test_relocation_ownership_and_destinations (tests.test_abci_action_status_115.ActionStatus115.test_relocation_ownership_and_destinations) ... ok
+test_unwind_and_local_data (tests.test_abci_action_status_115.ActionStatus115.test_unwind_and_local_data) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.054s
+
+OK
+0x22ec9b0 instructions 437 raw 2017 / 2108 equal outside RELA 2004 fields 26 placed 2108 FDE tail 164 LSDA 60 equal-length FDEs 6 qualified 1
+0x54848e0 instructions 455 raw 2137 / 2239 equal outside RELA 2131 fields 27 placed 2239 FDE tail 168 LSDA 60 equal-length FDEs 9 qualified 1
+0x54851a0 instructions 455 raw 2137 / 2239 equal outside RELA 2131 fields 27 placed 2239 FDE tail 168 LSDA 60 equal-length FDEs 9 qualified 1
+Rejected 6 independent source controls [2239, 2239, 2108, 2239, 2203, 2108]

@@ -38,7 +38,7 @@ pub struct SettledPerpFill {
 impl Exchange {
     /// Drain the two tag-8 fee records after placement (0x2419ee5).
     /// The side's settled pool includes any tier reward. Never requote here.
-    pub(crate) fn credit_perp_fill(
+    pub fn credit_perp_fill(
         &mut self,
         accounts: &mut AccountState,
         fill: &PerpFill,

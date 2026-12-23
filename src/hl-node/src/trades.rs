@@ -16,7 +16,7 @@ use action_wire::Address;
 use chrono::{Datelike, NaiveDate};
 use dex_registry::registry::Pdi;
 use exchange::action_dispatch::accounts::AccountState;
-use exchange::action_dispatch::referral_code;
+use exchange::action_dispatch::{referral_code, set_referrer};
 use exchange::action_dispatch::schedule_cancel::Volume;
 use exchange::action_dispatch::sub_accounts;
 use exchange::action_dispatch::vault::{self, FeeRoutes};
@@ -36,6 +36,10 @@ use node115_fees::credit::compute_fill_fee_triple;
 use node115_staking::EpochSnapshot;
 use node115_staking::jailing::JailingTime;
 use node115_position_transition::{Fill, Origin, Row, select_side};
+
+mod referrals;
+pub use referrals::ReferralTerms;
+pub(crate) use referrals::ReferralLinks;
 
 use crate::fee_tiers::{self, FeeTiers};
 use crate::funding::Funding;
@@ -280,6 +284,10 @@ impl Trading {
 
         live.accounts.sub_accounts.default_rates = self.base_rates();
         live.accounts.sub_accounts.settings = self.fee_tiers.as_ref().map_or_else(BTreeMap::new, FeeTiers::settings);
+        if let Some(tiers) = &self.fee_tiers {
+            live.accounts.fees.referral_discount = tiers.referral_discount;
+            live.accounts.fees.discounts = tiers.stake.iter().map(|row| [row.bps_of_max_supply_staked, row.discount]).collect();
+        }
         let vaults = &mut live.accounts.vaults;
         vaults.price = Some(self.terms.quote_price);
         vaults.fee_routes = Some(FeeRoutes {
@@ -339,6 +347,7 @@ pub(crate) struct Live {
     /// Does the ledger have [`Trading`]?
     trades: bool,
     accounts: AccountState,
+    mode: u8,
     /// Entry values of positions by account and market.
     entries: BTreeMap<(Address, u64), u64>,
     /// The volume of each side of each fill, in order.
@@ -425,6 +434,10 @@ impl Live {
         &mut self.accounts.referrals
     }
 
+    pub fn assign_referrer(&mut self, user: Address, code: &str, now: set_referrer::Moment) -> set_referrer::Status {
+        self.accounts.assign_referrer(user, code, now)
+    }
+
     /// The price, the fees and the sum of the changes of balances, but no vault.
     pub fn vaults(&mut self) -> &mut vault::State {
         &mut self.accounts.vaults
@@ -448,8 +461,7 @@ impl Live {
         }
         let context = PerpExecutionContext {
             accounts: &mut self.accounts,
-            // Only referred users and builders read the mode. Registering a code does not link users.
-            mode: 0,
+            mode: self.mode,
             maker_builders: &BTreeMap::new(),
         };
         let result = ex.execute_perp_limit(request, inputs, context, &mut NoopOverflowSink, |_| {});
@@ -462,8 +474,12 @@ impl Live {
             return Err("a resting order without a size is not implemented".into());
         }
         for (fill, settled) in &execution.sweep.fills {
-            for (side, charge) in settled.applied.fees.charges.iter().enumerate() {
-                self.record(ex, fill, side, charge.is_some())?;
+            // 0x44896f0 updates both volumes and distributes the scaled
+            // referral payment before the next order can quote a fee.
+            ex.credit_perp_fill(&mut self.accounts, fill, settled, &mut NoopOverflowSink)
+                .map_err(|error| format!("perpetual fee credit: {error:?}"))?;
+            for side in 0..2 {
+                self.record(ex, fill, side)?;
             }
         }
         self.closed.extend(&execution.sweep.progress.users.closed_or_flipped);
@@ -471,26 +487,11 @@ impl Live {
     }
 
     /// The calls of `0x2419810` for one side of a fill.
-    fn record(&mut self, ex: &mut Exchange, fill: &PerpFill, side: usize, charged: bool) -> Result<(), String> {
+    fn record(&mut self, ex: &mut Exchange, fill: &PerpFill, side: usize) -> Result<(), String> {
         let user = fill.sides[side].user;
         let price = self.accounts.vaults.price.ok_or("no price of the collateral")?;
         // The main DEX has no third part.
-        let (scaled, raw, _) = compute_fill_fee_triple(fill.notional, price, false, false, None);
-        // 0x4489b34 skips the credit at 0x4489b71 for tag 2. Both paths still
-        // reach 0x4489dbd and count toward the DEX volume below.
-        if charged && fill.price != 0 {
-            let quote = main_dex(ex)?.quote_token.0;
-            let credits = self.accounts.referrals.volume_rows.entry(user).or_default();
-            let amount = credits.entry(quote).or_default();
-            *amount = amount.saturating_add(scaled);
-        }
-        let volumes = &mut ex.open_orders.volumes.perpetual;
-        if volumes.is_empty() {
-            volumes.push(BTreeMap::new());
-        }
-        let volume = volumes[0].entry(user).or_default();
-        volume.scaled = volume.scaled.saturating_add(scaled);
-        volume.raw = volume.raw.saturating_add(raw);
+        let (scaled, _, _) = compute_fill_fee_triple(fill.notional, price, false, false, None);
         let [date, ..] = fill.time.words();
         let date = NaiveDate::from_yo_opt(date as i32 >> 13, date >> 4 & 0x1ff).ok_or("no date of a fill")?;
         let day = date.num_days_from_ce() - JailingTime::EPOCH.major;

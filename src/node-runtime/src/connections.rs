@@ -212,6 +212,21 @@ impl GossipListener<'_> {
         replica_live: impl FnOnce() -> [u64; 3],
         now: Instant,
     ) -> Result<Result<GossipSession, ConnectionRejectReason>, TcpError> {
+        self.serve_gossip_greeting_with(stream, verify_peer, state, replica_live, |_| {}, now)
+    }
+
+    /// As above, with the point where #115 adds the stream to its relay table
+    /// (0x2ad2308): after admission and before the reply at 0x2ad2cb4. The
+    /// caller takes the row out again if this does not return a live session.
+    pub fn serve_gossip_greeting_with(
+        &mut self,
+        stream: &mut FramedTcpStream,
+        verify_peer: impl FnOnce(Ipv4Addr) -> bool,
+        state: impl FnOnce() -> GossipSnapshot,
+        replica_live: impl FnOnce() -> [u64; 3],
+        admitted: impl FnOnce(&TcpGreeting),
+        now: Instant,
+    ) -> Result<Result<GossipSession, ConnectionRejectReason>, TcpError> {
         use ConnectionRejectReason::{NoQuorumYet, PeerLimit};
         use PeerRejectReason::{AbciStateRateLimited, MaxPeersReached, NotValidatorOrSentry};
 
@@ -233,6 +248,7 @@ impl GossipListener<'_> {
             }
         };
 
+        admitted(&request);
         let registered = !matches!(self, Self::WithoutRegistry);
         let reply = if request.send_abci {
             state()

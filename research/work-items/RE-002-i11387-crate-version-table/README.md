@@ -22,9 +22,9 @@
 | --- | ---: | ---: |
 | Total `z_vendor` directories | 131 | 131 |
 | Published crates.io releases scored | **7,269** (131/131 dirs) | 696 (10/131 dirs) |
-| Exact across all published releases | **78** | 101 (included cache-only false exacts) |
-| Range — proven indistinguishable on Linux x86-64 | **17** | — |
-| Range — open code diff | **36** | — |
+| Exact across all published releases | **79** | 101 (included cache-only false exacts) |
+| Range — proven indistinguishable on Linux x86-64 | **18** | — |
+| Range — open code diff | **34** | — |
 | Unknown | **0** | 0 |
 | Directories with binary-evidenced features | **20** | 0 |
 
@@ -56,6 +56,14 @@ Derived conservatively from `#115` `Location` records inside `#[cfg(feature = ".
 All 10 are now exhaustively verified across every published crates.io release:
 `h2` (**exact `0.3.26`**), `hyper` (**exact `0.14.29`**), `ark-ff-0.5.0` (**exact `0.5.0`**), `clap` (**exact `2.34.0`**), `http-0.2.12` (**exact `0.2.12`**), `blst` (**exact `0.3.17`**), `k256` (**`0.13.3`/`0.13.4`**, proven indistinguishable without `schnorr`), `blake3` (**exact `1.7.0`**), `sysinfo` (**exact `0.29.11`**), `log4rs` (**exact `1.3.0`**).
 
+
+### Additional refinements (v2.1)
+
+- **`sec1` pinned to exact `0.7.3`**: `k256` (`0.13.3`/`0.13.4`) unconditionally requires `elliptic-curve ^0.13.8`, whose sole `>=0.13.8` release (`0.13.8`) requires `sec1 ^0.7.1`, excluding `0.3.0-pre.4` and `0.3.0`.
+- **`primitive-types` narrowed to `0.12.1` / `0.12.2`**: `ethabi 18.0.0` (exact) requires `ethereum-types ^0.14.0` (`0.14.0`/`0.14.1` both require `primitive-types ^0.12`), and `primitive-types 0.7.3` only accepts `impl-serde ^0.3.1` (contradicting exact `impl-serde 0.4.0`).
+- **Binary witness #8 — `want` narrowed to `0.3.1` / `0.3.2` (`proven_indistinguishable_on_linux_x86_64`)**: `#115` `0x5d0df80..0x5d0e092` (274 B `want::Giver::poll_want`, raw-equal to `RE-002-node115-utf8-want-link/linked-code.bin[304:578]`) and absence of `want 0.3.0` `log::trace!` literals exclude `0.3.0`; `0.3.1` vs `0.3.2` differ only by adding `#[inline] pub fn unwant(&mut self)`, uncalled by `hyper 0.14.29`.
+- **Binary witness #9 — `k256` feature `precomputed-tables`**: `.data` `0x64f3cd8` (31,704 B `GEN_LOOKUP_TABLE`) with `R_X86_64_RELATIVE` at `0x64fb8a8 -> 0x2f265e0` (`precompute_gen_lookup_table`).
+
 ## Reproduce
 
 From the repository root, offline (Python 3.12, stdlib only plus `RE-002-node115-data-objects` readers):
@@ -68,9 +76,9 @@ python3 -B "$p/check_lock.py" src/hl-node/Cargo.lock
 python3 -m unittest tests.test_i11387_crate_version_table
 ```
 
-`verify.py` re-decodes all 5,101 `Location` descriptors from `#115`, replays every in-tree vendored crate, re-verifies all 7 binary witnesses directly on `#115`, runs 16 fail-closed corruption controls (including in-memory byte flip of `0x2e2f00c` from `ChunkedState::Size` to `Start`), and requires `table.json` byte-identical. Raw output: `offline.log`.
+`verify.py` re-decodes all 5,101 `Location` descriptors from `#115`, replays every in-tree vendored crate, re-verifies all 9 binary witnesses directly on `#115`, runs 20 fail-closed corruption controls (including in-memory byte flip of `0x2e2f00c` from `ChunkedState::Size` to `Start`), and requires `table.json` byte-identical. Raw output: `offline.log`.
 
 ## Limitations and next step
 
-- 36 range rows still have open code diffs between their candidate releases; compiling changed functions with `rustc 1.95.0` against `#115` can narrow those further.
+- 34 range rows still have open code diffs between their candidate releases; compiling changed functions with `rustc 1.95.0` against `#115` can narrow those further.
 - `check_lock.py src/hl-node/Cargo.lock` currently reports 24 match, 8 conflict (`bzip2-sys`, `const-hex`, `smallvec`, plus missing sibling versions of `secp256k1`, `secp256k1-sys`, `socket2`), and 99 missing. Next increment: resolve the conflicting `src/hl-node/Cargo.lock` pins (`bzip2-sys`, `const-hex`, `smallvec`, and `bytes 1.12.2` cleanup) with licensed public vendor sources and verify offline build + `linked_bodies.py` non-regression.

@@ -82,9 +82,9 @@ happens to the table the object held before?
   otherwise the use count is decremented — plainly when the
   __libc_single_threaded byte (GOT slot 0x64ed290) is nonzero,
   with LOCK XADD otherwise — and an old use count of 1 calls the
-  dispose helper 0x5d35070 (dispose virtual, then a weak-count
-  decrement, then the destroy virtual when the old weak count was
-  1). A zero use count wraps to 2**32 - 1 with no dispose. The
+  dispose helper 0x5d35070 (dispose virtual first, then load and
+  decrement the post-dispose weak count at +0x0c, then call the
+  destroy virtual when that post-dispose weak count was 1). A zero use count wraps to 2**32 - 1 with no dispose. The
   freed size for a released table is 16*N_old + 8 bytes at the
   header base (old start minus 8); a null table frees nothing,
   and an empty (N_old == 0) table frees just the 8-byte header.

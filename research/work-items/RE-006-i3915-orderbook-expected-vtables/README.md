@@ -1,11 +1,11 @@
-# RE-006 #3915: 157 single-method vtables of orderbook types (`dyn Expected`, `dyn Debug`), compared with compiled ones
+# RE-006 #3915: 170 single-method vtables of orderbook types (`dyn Expected`, `dyn Debug`), compared with compiled ones
 
-- Component: `orderbook` (124 windows) and `action-wire` (1 window, by the owner of its slot function; two `&Oid` Debug
+- Component: `orderbook` (130 windows), `foundation` (27, library), `assets` (5) and `action-wire` (1 window, by the owner of its slot function; two `&Oid` Debug
   vtables 0x64a17b0 / 0x64a3698 followed their slot 0x5941a80, now registered under orderbook). Target:
   Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are
   ELF virtual addresses.
 - Claim status: observation for every byte, relocation and body compared below. Inference for the type names, which
-  come from the `expecting` strings and the Debug texts. Registers 125 `.data.rel.ro` data windows (4,000 bytes): 43
+  come from the `expecting` strings and the Debug texts. Registers 163 `.data.rel.ro` data windows (5,216 bytes): 43
   landed in 365b54f990, 7 `Side` windows in 5ce1da6ff6, 20 `&T` and `OrderDescription` windows in the previous
   revision, and 17 vtables with a drop slot (`OrderCore` x10, `Relationships` x7) on 2026-12-19, and 1 `OpenOrderTracker` `Expected` vtable (0x6425950,
   slot 0x2d4a7d0) on 2026-12-22, after the data inventory was regenerated from the larger ownership inventory
@@ -15,11 +15,18 @@
   [rebuild.log](rebuild.log)), and 3 `Expected` vtables of `UserData` (0x6424e50) and `PerpData` (0x6426fb0, 0x6481fc0) in
   run 11 (2026-12-22), after their slot windows moved from risk to orderbook (the open order tracker value types; see the
   ownership inventory README), and 2 `Expected` vtables of `struct Level` (0x6425330, 0x6425f90, slot
-  0x2420630) in run 12 (2026-12-23), new in the regenerated data inventory (328 -> 336 vtables in `data.tsv`). 32 more pairs are recorded and not registered: 5 because their slot function is an
-  `assets` window (`SideMap` x4, two of them new pairs in run 11, and `Spot`), and 27 because it belongs to `foundation` (the `&Option<Oid>` slot 0x22f4740 is the inline
-  `research/byte-windows.json` window node115-i3929-hse-22f4740, `rust-core`; since 2026-12-22 the slot lookup reads the
-  registry through `tools/byte_progress.load_registry`, inline windows and every listed shard)
-  (generic `Vec<Oid>`, `Option<Oid>`, `Option<OrderBuilderInfo>`, `&Option<Oid>`, and `&Tpsl`). No code window and
+  0x2420630) in run 12 (2026-12-23), new in the regenerated data inventory (328 -> 336 vtables in `data.tsv`). In run 12 (2026-12-23) the 25 pairs whose slot function belongs to another owner are registered too, each under
+  the owner of its slot window (the rule this packet already used for action-wire) and with that window's `dependency`
+  tag: `assets` 5 (`SideMap` x4, `Spot`; first-party, no tag) and `foundation` 20 (library code: `Vec<Oid>` x6 `rust-alloc`,
+  `Option<Oid>` x6 and `Option<OrderBuilderInfo>` x7 `rust-core`, `&Tpsl` x1 `vendored-crates` as its slot window says).
+  None of them is orderbook first-party credit. 7 pairs stay unregistered because another lane registered the same
+  extents first (`ELSEWHERE` in vtables.py): the 6 `&Option<Oid>` vtables (node115-core-ref-debug-vtable-<address>) and
+  `&Vec<SubBuilder>` 0x64b6c60 (node115-l1-shared-builder-64b6c60). Also in run 12: 6 `Expected` vtables of
+  `struct TwapState` (0x6424eb0, 0x6425550 slot 0x2d4a2a0; 0x647f760, 0x64817a0 slot 0x38dbba0) and `struct OrderCore`
+  (0x6425270, 0x6425ff0, slot 0x25eb740), after 2 more `visitor!` types in the crate (ours.elf rebuilt as
+  2c823da9..., same sha256 twice, [rebuild.log](rebuild.log)). Run 14 (2026-12-23): 7 `<Option<Cloid> as Debug>` vtables
+  (0x642db20, 0x642ffb0, 0x64337c8, 0x6452c68, 0x64a1cd8, 0x64a3ab8, 0x64ba8c8; size 17, align 1), `foundation`, see
+  "Option<Cloid>" below; ours.elf rebuilt as 294b124b..., same sha256 twice. No code window and
   no gate changes.
 - **Correction.** The ours.elf committed with 365b54f990 and 5ce1da6ff6 was built by rustc 1.97.1 (its `.comment`
   says so), although this README said 1.95.0. It is now rebuilt with rustc 1.95.0 (the repository toolchain), and all
@@ -30,7 +37,7 @@
 The [data inventory](../RE-006-i3915-orderbook-data-inventory/README.md) found 336 vtables used by orderbook functions (255 before its 2026-12-22 regeneration)
 and no `.data.rel.ro` item compared. Can a family of them be compared with vtables rustc emits from source?
 
-## Result: 157 vtables equal
+## Result: 170 vtables equal
 
 [vtables.py](vtables.py) reads every single-method vtable of ours.elf whose slot is an `Expected::fmt` or
 `Debug::fmt` of the [crate](crate/src/main.rs), and every vtable of `data.tsv` with a null drop word and one method.
@@ -69,7 +76,7 @@ records.json records this check for every pair. It is false for the `OrderCore`,
 where the node field vtables point to slot bodies that differ from the rebuilt ones; it was not needed to choose
 their type.
 
-For every one of the 157 (see [offline.log](offline.log) and [records.json](records.json)):
+For every one of the 170 (see [offline.log](offline.log) and [records.json](records.json)):
 
 - the 32 node bytes equal the 32 bytes of the rebuilt vtable in [ours.elf](ours.elf);
 - the only dynamic relocation in the node extent is `R_X86_64_RELATIVE` at offset 24, and so is the only one in the
@@ -108,6 +115,23 @@ that `<&T as Debug>::fmt` symbols name their type; it changes symbol names only.
 `Formatter::write_str` out of line (21 bytes instead of 25): observed in the first revision, whose build was rustc
 1.97.1, and not repeated with 1.95.0. A build of the same crate from another
 directory gives a byte-identical ours.elf ([rebuild.log](rebuild.log)).
+
+## Option<Cloid> (run 14)
+
+Observation: the 4 open size-17, align-1 vtables of run 13 and 3 more that pair now have a core `Option<T>::fmt` slot
+(343 bytes) whose two direct calls go to 0x26a0770, the registered `&Cloid::fmt` window. Its field formatter 0x292c5d0
+is `write!(f, "{:#x}", ..)` (one `core::fmt::write` call through the GOT), and `cmp byte [rdi], 1; inc rdi` puts the
+payload at offset 1. Inference: `Cloid` wraps a 16-byte, align-1 hash with a fixed-hash style `Debug`, so the crate now
+has `OrderCore::cloid: Option<Cloid>` with `Cloid(pub H128)` and `H128([u8; 16])` in a separate path crate
+([crate/hash128](crate/hash128/src/lib.rs)). This disagrees with the `Cloid(pub u128)` model of
+RE-006-node115-stream-e1-thinlto-byte-matches (`u128` has align 16, so `Option<Cloid>` would be 32 bytes); that
+model's `&Cloid::fmt` body is the same code either way. Negative result, kept in this revision's history: with `H128` in
+the main crate the slot body is 325 bytes, because LLVM proves that the callee only reads the `Formatter` and
+devirtualizes the PadAdapter `write_str` of the pretty branch; codegen-units 1, 4 and 256 and overflow-checks give the
+same 325 bytes. With `H128` in its own crate the body is 343 bytes and pairs. The 3 slot windows 0x5100700,
+0x51f7830 and 0x5aa8320 are tagged `vendored-crates` by their lane (action-wire-i3912-traits-clone-debug.json),
+although the body is core's `Option<T>::fmt`; these vtables copy that tag (the rule of this packet), the other 4 are
+`rust-core`.
 
 ## Limits
 

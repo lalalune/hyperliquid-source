@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PACKET = ROOT / "research/work-items/RE-008-alt-state-type-decoders"
 SHARD = ROOT / "research/byte-windows/alt-state-type-decoders.json"
 EXTRAS = ROOT / "research/byte-windows/alt-state-type-extras.json"
+CALLEES = ROOT / "research/byte-windows/alt-state-type-callees.json"
 
 
 class StateTypeDecoders(unittest.TestCase):
@@ -48,6 +49,21 @@ class StateTypeDecoders(unittest.TestCase):
         self.assertEqual([(w["start"], w["end"], w["component"], w.get("dependency")) for w in shard["windows"]],
                          [(w["start"], w["end"], w["component"], w["dependency"]) for w in doc["windows"]])
         named = {w["start"] for w in json.loads((PACKET / "census.json").read_text(encoding="utf-8"))["windows"]}
+        self.assertFalse(named & {w["start"] for w in doc["windows"]})
+
+    def test_callees_saved_pairs(self):
+        doc = json.loads((PACKET / "callees.json").read_text(encoding="utf-8"))
+        run = subprocess.run([sys.executable, str(PACKET / "callees.py"), "--verify"],
+                             cwd=ROOT, capture_output=True, text=True, check=False)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertIn(f"verified {doc['windows_total']} windows {doc['bytes_total']} bytes", run.stdout)
+        shard = json.loads(CALLEES.read_text(encoding="utf-8"))
+        self.assertEqual([(w["start"], w["end"], w["component"], w.get("dependency"), w.get("comparison_mode"))
+                          for w in shard["windows"]],
+                         [(w["start"], w["end"], w["component"], w["dependency"],
+                           None if "relocations" in w else "extent-mismatch") for w in doc["windows"]])
+        named = {w["start"] for name in ("census.json", "extras.json")
+                 for w in json.loads((PACKET / name).read_text(encoding="utf-8"))["windows"]}
         self.assertFalse(named & {w["start"] for w in doc["windows"]})
 
     def test_no_registry_dependency(self):

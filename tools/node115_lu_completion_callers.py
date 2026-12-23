@@ -18,10 +18,10 @@ lines its regex missed, read only a handful of headline fields out
 of records.json, parsed readelf text for the section ranges and
 substring-matched the raw relocation text for the GOT census,
 never checked the MANIFEST at all, and let a missing binary die
-with a traceback).  The exhibits are the whole acquire FDE
+with a traceback).  The exhibits include the acquire FDE and its padding
 (0x4fac710..0x4fac7e0, 208 bytes, 67 strict instructions, body
 41 / tail 26, 5 int3, 1 ud2, 7 calls, 9 jumps, the single ret at
-0x4fac78f) and the whole cell-resolver FDE (0x4da6c80..0x4da6d70,
+0x4fac78f) and the cell-resolver FDE plus padding (0x4da6c80..0x4da6d70,
 240 bytes, 71 strict instructions with its one continuation line
 at 0x4da6d02 excluded exactly as recorded, body 37 / tail 34,
 4 int3, 3 calls, 7 jumps, rets at 0x4da6cf7 and 0x4da6d47):
@@ -29,9 +29,8 @@ their stored objdump rows tile the ranges exactly and their byte
 columns match the single-line lowercase hex exhibits.  .rela.dyn
 is read in-process (60723 entries, duplicate slots refused; no
 addend names the completion or cell-resolver entry, and the three
-recorded GOT slots resolve by addend exactly), both windows are
-required to be one .eh_frame range plus their int3 padding
-(0x4fac7db + 5 and 0x4da6d6c + 4 bytes), the direct-E8 caller census for
+recorded GOT slots resolve by addend exactly), both FDE ranges are
+required in .eh_frame exactly, the direct-E8 caller census for
 all six recorded targets keeps the old every-position scan
 semantics bounds-safe with the recorded sites pinned exactly
 (completion 1 caller and 0 E9 tail jumps), and the shared panic
@@ -70,6 +69,8 @@ TEXT_VA, TEXT_OFF, TEXT_LEN = 0x1419300, 0x1418300, 0x4FD7700
 RELA_OFF, RELA_SIZE = 0x6BE8, 0x163CC8
 EXPECT_RELA = 60723
 
+# The historical *_END values and records.json totals describe the
+# complete disassembly exhibits, including INT3 bytes before the next FDE.
 ACQUIRE_START = 83543824
 ACQUIRE_END = 83544032
 ACQUIRE_SHA256 = 'aa5eb35906ab3735f5ee0c3743ede1af848a5b9fcbaf0dc6ec62f02689be0e85'
@@ -1643,7 +1644,7 @@ def _check_packet(packet):
         _require(len(rows) == strict,
                  "%s.objdump.txt row count is not exact" % name)
         _require(min(addrs) == lo and max(addrs) == hi - 1,
-                 "%s.objdump.txt does not span its FDE" % name)
+                 "%s.objdump.txt does not span its exhibit" % name)
         int3s = [row for row in rows if row[2] == "int3"]
         _require(len(int3s) == globals()[int3_key],
                  "%s int3 count is not exact" % name)
@@ -1910,6 +1911,19 @@ def _regen_rows(binary_path, start, stop):
     return lines
 
 
+def _check_fde_extents(fde_map, pinned):
+    """Check .eh_frame extents and the separate gaps to the next starts."""
+    for name, start, end, stop, padding in (
+            ("acquire", ACQUIRE_START, 0x4FAC7DB, ACQUIRE_END, ACQUIRE_INT3),
+            ("cellres", CELLRES_START, 0x4DA6D6C, CELLRES_END, CELLRES_INT3)):
+        if fde_map.get(start) != end:
+            fail(f"{name} FDE bounds in .eh_frame mismatch")
+        if min((va for va in fde_map if va > start), default=None) != stop:
+            fail(f"{name} next FDE start mismatch")
+        if stop - end != padding or pinned[name][end - start:] != b"\xcc" * padding:
+            fail(f"{name} post-FDE padding mismatch")
+
+
 def verify(root, packet_dir, binary_path):
     _validate_tables()
     _path(root, "root path")
@@ -1952,19 +1966,7 @@ def verify(root, packet_dir, binary_path):
             if lo in fde_map:
                 raise ValueError("duplicate FDE start: %#x" % lo)
             fde_map[lo] = hi
-        # Both recorded windows run to the next 16-byte boundary, so
-        # they hold the unwind range and then its int3 padding.
-        for start, end, pad, label in (
-                (ACQUIRE_START, ACQUIRE_END, ACQUIRE_INT3, "acquire"),
-                (CELLRES_START, CELLRES_END, CELLRES_INT3,
-                 "cell-resolver")):
-            if fde_map.get(start) != end - pad:
-                fail(f"{label} FDE bounds in .eh_frame mismatch")
-            off = _mapped_offset(sections, end - pad, pad, 0x1000,
-                                 "FDE padding")
-            if end % 16 or pad >= 16 \
-                    or image[off:off + pad] != b"\xcc" * pad:
-                fail(f"{label} padding after the FDE mismatch")
+        _check_fde_extents(fde_map, pinned)
         # Stored objdumps regenerate exactly from the binary.
         for name, (lo, hi, _nb, _strict) in EXHIBITS.items():
             stored = [(int(a, 16), b.split(),

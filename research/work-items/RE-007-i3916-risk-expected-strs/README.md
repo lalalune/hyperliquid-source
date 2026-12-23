@@ -57,3 +57,11 @@ they landed, so both packets credited the same bytes. `--register` now skips eve
 window in another shard and prints it (see offline.log). This packet registers 22 data windows (352 B). The 30 records
 in records.json still verify raw-equal; only the duplicate registrations are removed (main withdrew them in f188e18675; this script now reproduces that shard byte for byte).
 
+## Addition, 2026-12-23: 2 more objects
+
+A rerun of `--scan` after more readers were registered found two further objects referenced only by risk code windows:
+0x64645c0 (`struct UserStates with 6 elements`, readers 0x2fc7210 and 0x32daf90) and 0x647d6d8 (`struct SpotClearinghouse
+with 14 elements`, reader 0x406a900). They were added to target.json (the scan output omits objects that are already
+registered, including this packet's own, so they were merged into the earlier list rather than replacing it). The probe now
+has 12 constants for 32 records; all 32 verify raw-equal, and `--register` writes 24 data windows (384 B, +2 windows,
++32 B new). The other 8 remain registered by the vaults relro packet. Commands and output are at the end of offline.log.

@@ -1,0 +1,175 @@
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+[exit 0]
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+[exit 0]
++ diff research/work-items/RE-001-node115-rust-core-p02-alloy-serde/crate/Cargo.toml research/work-items/RE-001-node115-rust-core-p02-state-override/crate/Cargo.toml
+23a24,26
+> 
+> [profile.release.package.foldhash]
+> codegen-units = 1
+[exit 1]
++ cmp research/work-items/RE-001-node115-rust-core-p02-alloy-serde/crate/Cargo.lock research/work-items/RE-001-node115-rust-core-p02-state-override/crate/Cargo.lock
+[exit 0]
++ cat research/work-items/RE-001-node115-rust-core-p02-alloy-serde/crate/src/lib.rs research/work-items/RE-001-node115-rust-core-p02-alloy-serde/crate/src/main.rs | grep -v ^use.evm_rpc_api | sed 1s,^//!,//, | cmp - research/work-items/RE-001-node115-rust-core-p02-state-override/crate/src/main.rs
+[exit 0]
++ bash research/work-items/RE-001-node115-rust-core-p02-state-override/build.sh work/p02-so-a
+warning: field `0` is never read
+  --> src/main.rs:65:19
+   |
+65 | pub struct Server(u64);
+   |            ------ ^^^
+   |            |
+   |            field in this struct
+   |
+   = help: consider removing this field
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `evm_rpc_api` (bin "evm_rpc_api") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.79s
+[exit 0]
++ python3 research/work-items/RE-001-node115-rust-core-p02-state-override/census.py --packet research/work-items/RE-001-node115-rust-core-p02-state-override --write work/p02-so-a/release/deps
+('foundation', 'vendored-crates') 2 3083
+windows 2 bytes 3083 {}
+[exit 0]
++ bash research/work-items/RE-001-node115-rust-core-p02-state-override/build.sh work/p02-so-b
+warning: field `0` is never read
+  --> src/main.rs:65:19
+   |
+65 | pub struct Server(u64);
+   |            ------ ^^^
+   |            |
+   |            field in this struct
+   |
+   = help: consider removing this field
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `evm_rpc_api` (bin "evm_rpc_api") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.68s
+[exit 0]
++ python3 research/work-items/RE-001-node115-rust-core-p02-state-override/census.py --packet research/work-items/RE-001-node115-rust-core-p02-state-override --verify --rebuild work/p02-so-b/release/deps
+verified 2 windows 3083 bytes 2801 raw-equal
+[exit 0]
++ python3 research/work-items/RE-001-node115-rust-core-p02-state-override/control.py work/p02-so-a/release/deps 1329 0x1e24a40 deserialize_map
+evm_rpc_api-df2ab5f72d1e73c7 length 1329 relocation fields 34 differing bytes outside them 0 first []
+[exit 0]
++ python3 research/work-items/RE-001-node115-rust-core-p02-state-override/control.py work/p02-so-a/release/deps 1754 0x1e24360 deserialize_map
+evm_rpc_api-df2ab5f72d1e73c7 length 1754 relocation fields 40 differing bytes outside them 0 first []
+[exit 0]
++ bash research/work-items/RE-001-node115-rust-core-p02-state-override/control.sh work/p02-so-ctl
+   Compiling evm_rpc_api v0.0.0 (/home/user/w/rust-core-p02/work/p02-so-ctl/crate)
+warning: field `0` is never read
+  --> src/lib.rs:65:19
+   |
+65 | pub struct Server(u64);
+   |            ------ ^^^
+   |            |
+   |            field in this struct
+   |
+   = help: consider removing this field
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `evm_rpc_api` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 20.47s
+[exit 0]
++ python3 research/work-items/RE-001-node115-rust-core-p02-state-override/control.py work/p02-so-ctl/target/release/deps 1329 0x1e24a40 deserialize_map
+evm_rpc_api-810e1a18eefc54b5 length 1329 relocation fields 34 differing bytes outside them 220 first ['0x11f', '0x120', '0x121', '0x122', '0x124', '0x12b']
+[exit 0]
++ python3 research/work-items/RE-001-node115-rust-core-p02-state-override/control.py work/p02-so-ctl/target/release/deps 1754 0x1e24360 deserialize_map
+evm_rpc_api-810e1a18eefc54b5 length 1754 relocation fields 40 differing bytes outside them 239 first ['0x130', '0x131', '0x132', '0x133', '0x135', '0x13a']
+[exit 0]
++ for d in work/p02-so-a/release/deps work/p02-so-ctl/target/release/deps; do echo $d; for f in $d/evm_rpc_api-*-cgu.*.rcgu.o $d/evm_rpc_api-*.evm_rpc_api-*.rcgu.o.rcgu.o; do [ -f $f ] && nm -S --defined-only $f; done | grep fallible_with_capacity | sort -u | cut -c1-110; done
+work/p02-so-a/release/deps
+0000000000000000 000000000000017d T _RINvMsa_NtCsgvbsrvnw3yD_9hashbrown3rawNtB6_13RawTableInner22fallible_with
+0000000000000000 00000000000001ac t _RINvMsa_NtCsgvbsrvnw3yD_9hashbrown3rawNtB6_13RawTableInner22fallible_with
+work/p02-so-ctl/target/release/deps
+nm: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.00.rcgu.o: no symbols
+nm: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.01.rcgu.o: no symbols
+nm: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.02.rcgu.o: no symbols
+nm: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.03.rcgu.o: no symbols
+nm: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.04.rcgu.o: no symbols
+nm: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.05.rcgu.o: no symbols
+nm: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.06.rcgu.o: no symbols
+nm: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.07.rcgu.o: no symbols
+nm: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.08.rcgu.o: no symbols
+nm: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.09.rcgu.o: no symbols
+nm: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.10.rcgu.o: no symbols
+nm: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.11.rcgu.o: no symbols
+nm: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.12.rcgu.o: no symbols
+nm: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.13.rcgu.o: no symbols
+nm: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.14.rcgu.o: no symbols
+nm: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.15.rcgu.o: no symbols
+0000000000000000 00000000000001ac t _RINvMsa_NtCsgvbsrvnw3yD_9hashbrown3rawNtB6_13RawTableInner22fallible_with
+0000000000000000 00000000000001c9 T _RINvMsa_NtCsgvbsrvnw3yD_9hashbrown3rawNtB6_13RawTableInner22fallible_with
+[exit 0]
++ for d in work/p02-so-a/release/deps work/p02-so-ctl/target/release/deps; do echo $d; for f in $d/evm_rpc_api-*-cgu.*.rcgu.o $d/evm_rpc_api-*.evm_rpc_api-*.rcgu.o.rcgu.o; do [ -f $f ] && objdump -dr --no-show-raw-insn -M intel $f; done | grep -B4 PLT32.*fallible_with_capacity | grep -E "deserialize_map|ecx|PLT32" | cut -c1-90; done
+work/p02-so-a/release/deps
+  65:	movzx  ecx,cl
+			73: R_X86_64_PLT32	.text._RINvMsa_NtCsgvbsrvnw3yD_9hashbrown3rawNtB6_13RawTableInner22f
+  64:	movzx  ecx,cl
+			72: R_X86_64_PLT32	.text._RINvMsa_NtCsgvbsrvnw3yD_9hashbrown3rawNtB6_13RawTableInner22f
+  65:	movzx  ecx,cl
+			73: R_X86_64_PLT32	.text._RINvMsa_NtCsgvbsrvnw3yD_9hashbrown3rawNtB6_13RawTableInner22f
+ 11f:	call   124 <_RINvXs5_NtCs2j0ryB4P3ha_10serde_json2deQINtB6_12DeserializerNtNtB8_4rea
+			120: R_X86_64_PLT32	_RINvMsa_NtCsgvbsrvnw3yD_9hashbrown3rawNtB6_13RawTableInner22fallib
+ 130:	call   135 <_RINvXs5_NtCs2j0ryB4P3ha_10serde_json2deQINtB6_12DeserializerNtNtB8_4rea
+			131: R_X86_64_PLT32	_RINvMsa_NtCsgvbsrvnw3yD_9hashbrown3rawNtB6_13RawTableInner22fallib
+			74: R_X86_64_PLT32	_RINvMsa_NtCsgvbsrvnw3yD_9hashbrown3rawNtB6_13RawTableInner22fallibl
+			1b: R_X86_64_PLT32	_RINvMsa_NtCsgvbsrvnw3yD_9hashbrown3rawNtB6_13RawTableInner22fallibl
+			1b: R_X86_64_PLT32	_RINvMsa_NtCsgvbsrvnw3yD_9hashbrown3rawNtB6_13RawTableInner22fallibl
+work/p02-so-ctl/target/release/deps
+objdump: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.00.rcgu.o: file format not recognized
+objdump: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.01.rcgu.o: file format not recognized
+objdump: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.02.rcgu.o: file format not recognized
+objdump: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.03.rcgu.o: file format not recognized
+objdump: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.04.rcgu.o: file format not recognized
+objdump: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.05.rcgu.o: file format not recognized
+objdump: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.06.rcgu.o: file format not recognized
+objdump: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.07.rcgu.o: file format not recognized
+objdump: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.08.rcgu.o: file format not recognized
+objdump: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.09.rcgu.o: file format not recognized
+objdump: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.10.rcgu.o: file format not recognized
+objdump: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.11.rcgu.o: file format not recognized
+objdump: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.12.rcgu.o: file format not recognized
+objdump: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.13.rcgu.o: file format not recognized
+objdump: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.14.rcgu.o: file format not recognized
+objdump: work/p02-so-ctl/target/release/deps/evm_rpc_api-35e6c298edf33f49.evm_rpc_api.78d05ba3b7a606e0-cgu.15.rcgu.o: file format not recognized
+  65:	movzx  ecx,cl
+			73: R_X86_64_PLT32	.text._RINvMsa_NtCsgvbsrvnw3yD_9hashbrown3rawNtB6_13RawTableInner22f
+  64:	movzx  ecx,cl
+			72: R_X86_64_PLT32	.text._RINvMsa_NtCsgvbsrvnw3yD_9hashbrown3rawNtB6_13RawTableInner22f
+  65:	movzx  ecx,cl
+			73: R_X86_64_PLT32	.text._RINvMsa_NtCsgvbsrvnw3yD_9hashbrown3rawNtB6_13RawTableInner22f
+ 11f:	mov    ecx,0x1
+ 124:	call   129 <_RINvXs5_NtCs2j0ryB4P3ha_10serde_json2deQINtB6_12DeserializerNtNtB8_4rea
+			125: R_X86_64_PLT32	_RINvMsa_NtCsgvbsrvnw3yD_9hashbrown3rawNtB6_13RawTableInner22fallib
+ 130:	mov    ecx,0x1
+ 135:	call   13a <_RINvXs5_NtCs2j0ryB4P3ha_10serde_json2deQINtB6_12DeserializerNtNtB8_4rea
+			136: R_X86_64_PLT32	_RINvMsa_NtCsgvbsrvnw3yD_9hashbrown3rawNtB6_13RawTableInner22fallib
+			71: R_X86_64_PLT32	_RINvMsa_NtCsgvbsrvnw3yD_9hashbrown3rawNtB6_13RawTableInner22fallibl
+  1a:	mov    ecx,0x1
+			20: R_X86_64_PLT32	_RINvMsa_NtCsgvbsrvnw3yD_9hashbrown3rawNtB6_13RawTableInner22fallibl
+  1a:	mov    ecx,0x1
+			20: R_X86_64_PLT32	_RINvMsa_NtCsgvbsrvnw3yD_9hashbrown3rawNtB6_13RawTableInner22fallibl
+ 11f:	mov    ecx,0x1
+ 124:	call   129 <_RINvXs5_NtCs2j0ryB4P3ha_10serde_json2deQINtB6_12DeserializerNtNtB8_4rea
+			125: R_X86_64_PLT32	_RINvMsa_NtCsgvbsrvnw3yD_9hashbrown3rawNtB6_13RawTableInner22fallib
+ 130:	mov    ecx,0x1
+ 135:	call   13a <_RINvXs5_NtCs2j0ryB4P3ha_10serde_json2deQINtB6_12DeserializerNtNtB8_4rea
+			136: R_X86_64_PLT32	_RINvMsa_NtCsgvbsrvnw3yD_9hashbrown3rawNtB6_13RawTableInner22fallib
+			71: R_X86_64_PLT32	_RINvMsa_NtCsgvbsrvnw3yD_9hashbrown3rawNtB6_13RawTableInner22fallibl
+  1a:	mov    ecx,0x1
+			20: R_X86_64_PLT32	_RINvMsa_NtCsgvbsrvnw3yD_9hashbrown3rawNtB6_13RawTableInner22fallibl
+  1a:	mov    ecx,0x1
+			20: R_X86_64_PLT32	_RINvMsa_NtCsgvbsrvnw3yD_9hashbrown3rawNtB6_13RawTableInner22fallibl
+[exit 0]
++ objdump -d -M intel --start-address=0x1e24a40 --stop-address=0x1e24f71 artifacts/node/115/hl-node | grep -c fs:0xfffffffffffffa88
+2
+[exit 0]

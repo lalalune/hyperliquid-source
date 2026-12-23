@@ -1,4 +1,4 @@
-# RE-007 / 3916 · Clearinghouse, UserStates, CumFunding and perp UserState pretty JSON writers (0x4482170, 0x446b620, 0x448b410, 0x3beac00, 0x4d6fee0)
+# RE-007 / 3916 · Clearinghouse, UserStates, CumFunding and perp UserState and outcome spec pretty JSON writers (0x4482170, 0x446b620, 0x448b410, 0x3beac00, 0x4d6fee0, 0x4490790, 0x547c280), and the outcome deployer row pretty JSON writer (0x3c0ab30, 0x275af60, 0x4d7b7d0)
 
 Linux x86-64 node 115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 Addresses are ELF virtual addresses in hex, ends exclusive. Static analysis only. No gate change.
@@ -10,17 +10,28 @@ Addresses are ELF virtual addresses in hex, ends exclusive. Static analysis only
 | 448b410..448b7f8 CumFunding writer | 1000 | 906 | 900/900 equal | relocation-qualified |
 | 3beac00..3beb2fe perp UserState writer | 1790 | see offline.log | all equal | relocation-qualified |
 | 4d6fee0..4d705de perp UserState writer, second instance | 1790 | see offline.log | all equal | relocation-qualified |
+| 4490790..4490953 outcome spec writer (type name inferred) | 451 | see offline.log | all equal | relocation-qualified |
+| 547c280..547c443 outcome spec writer, second instance | 451 | see offline.log | all equal | relocation-qualified |
+| 3c0ab30..3c0ad26 outcome deployer row writer (exchange) | 502 | see offline.log | all equal | relocation-qualified |
+| 275af60..275b156 outcome deployer row writer, second instance (exchange) | 502 | see offline.log | all equal | relocation-qualified |
+| 4d7b7d0..4d7b9c6 outcome deployer row writer, third instance (exchange) | 502 | see offline.log | all equal | relocation-qualified |
+
+The two outcome spec rows are compared here but NOT registered: RE-002-node115-state-sequence-writers
+registered both extents from compiled source first (see [withdrawn.json](withdrawn.json)). This packet
+registers the other eight windows; the three outcome deployer windows are registered under
+exchange, which owns the deployer row (its MessagePack writer 0x3c0ad30 is exchange
+RE-010-i3919-outcome-deployer-serialize).
 
 [verify.py](verify.py) builds [src/node115-risk-user-states-pretty](../../../src/node115-risk-user-states-pretty)
 offline (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 16 codegen units and 256 for the
 book crate, v0 symbols,
 -C save-temps; serde 1.0.229, serde_json 1.0.154 with raw_value and unbounded_depth, indexmap
-2.10.0, itoa 1.0.11, chrono 0.4.38, impl-serde 0.4.0, tikv-jemallocator 0.6.0, all from repository paths), takes the four functions
+2.10.0, itoa 1.0.11, chrono 0.4.38, impl-serde 0.4.0, tikv-jemallocator 0.6.0, all from repository paths), takes the six compiled functions
 from the post-ThinLTO objects and compares them with the complete .eh_frame FDE extents of node 115
-using tools/byte_progress.compare (the PerpUserState body against both 0x3beac00 and 0x4d6fee0).
+using tools/byte_progress.compare (the PerpUserState body against both 0x3beac00 and 0x4d6fee0, the OutcomeSpec body against both 0x4490790 and 0x547c280, the DeployerState body against 0x3c0ab30, 0x275af60 and 0x4d7b7d0).
 Relocation fields are masked and then checked one by one: the key literals and serde_json ser.rs
-Locations hold the same bytes in node 115 (42 data fields over the five windows), each symbol
-selects a single target address, and 15 corrupted inputs are rejected. The raw
+Locations hold the same bytes in node 115 (67 data fields over the ten windows), each symbol
+selects a single target address, and 30 corrupted inputs are rejected. The raw
 output is [offline.log](offline.log); verify.py --rebuild rebuilt the packet identically.
 tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies without building.
 
@@ -67,6 +78,25 @@ tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies withou
   other addresses (L1Map eq 4e05fe0 and 4e076b0, serialize_key 510d230, serialize_i64 51325f0,
   PositionMap writer 517ce20, ScaledAndRawVlm writer 4d77590) and its key literals equal the
   compiled ones. The compiled PerpUserState body matches it outside relocation fields as well.
+* 0x4490790 (451 bytes) writes the keys r, n, d, k in that order: r is the field at +0x50,
+  written as key, ': ' and a call to 4490a70 (an enum writer whose variants write the strings
+  StandaloneOutcome with key side_names, Question, and QuestionOutcome with key parent); n (+0)
+  and d (+0x18) go through the String entry 4663600, k (+0x30, 0x20 bytes) through the entry
+  466a8c0, which walks a deque of 32-byte rows or a B-tree (a tree-or-deque map); the struct ends
+  through 44f4f10. Its only caller is 46002ee in the pretty tree-or-deque collect_seq 45ffef0.
+* 0x547c280 is a second body of the same shape (451 bytes; serialize_key 510d230, enum writer
+  547cd90, String entry 509b8a0, map entry 506dde0, end 5672c70; only caller 50467ae) with the
+  same key literals; the compiled OutcomeSpec body matches it outside relocation fields.
+* 0x3c0ab30 (502 bytes) writes the keys at, ndo, vnm, a and sd in that order: at (+0x40) in place
+  (serialize_key 4713ba0, ': ', then collect_str 4592eb0 with a Display wrapper, the chrono
+  NaiveDateTime Serialize also used by 0x3beac00), ndo (+0x38) through the u64 entry 4648c20,
+  vnm (+0) through the String entry 4663600, a (+0x4c) through the bool entry 4649840, sd (+0x18)
+  through the out-of-line SerializeStruct::serialize_field 3d2d520 (which carries the key sd and
+  calls the map entry 466a130); the struct ends through 3d2dd80. No field is skipped. Its only
+  caller is 461819d. 0x275af60 and 0x4d7b7d0 are two more bodies of the same shape (callees at
+  other addresses, listed in packet.json; only callers 256264d and 505457d) with the same key
+  literals; the compiled DeployerState body matches all three outside relocation fields. A scan of
+  every 502-byte function in RE-001 owners.tsv against the compiled body found only these three.
 
 ## Inferences
 
@@ -85,6 +115,18 @@ tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies withou
   len() == len() && iter().eq(other.iter()) (as in RE-001-i3914-l1-map-eq-and-cmp-wave2).
   User is modelled as an H160 written through impl_serde serialize_raw (the user_to_state entry
   4663f30 calls serialize_raw 3ee7590 with a 42-byte buffer and 20 input bytes).
+* 0x4490790 is the derived Serialize of a struct declared as { r, n, d, k } (the writer order;
+  rustc places r last). The name OutcomeSpec, String for n and d, and the TemplateRole and L1Map
+  element types are inferred stand-ins (the enum variant strings suggest an outcome market
+  template: name, description, a keyed map and a role); only its out-of-line callees depend on
+  them. It is registered as risk with the outcome and question code (RE-007 outcome packets); the
+  enum writer 4490a70 is registered by another packet under exchange.
+* 0x3c0ab30 is the derived Serialize of the outcome deployer row, declared { at, ndo, vnm, a, sd }
+  (the order of both the pretty writer and the MessagePack writer 0x3c0ad30). In the model at is
+  a newtype Time(NaiveDateTime) (the MessagePack writer names the newtype Time), ndo a u64, vnm a
+  String, a a bool and sd an L1Map<OutcomeSubDeployerActionVariant, BTreeSet<User>> (the RE-001
+  readers' DeployerState field set). The type and field names are guesses; only the serde keys are
+  linked. The first build of this model matched; no harness device was added for it.
 * They are registered as risk: Clearinghouse state is l1/src/clearinghouse code. RE-001 owners.tsv
   only gives crate:serde_json as a lead, from the serde_json Locations that the derive inlines.
   0x4482170 was allocated to the assets part lists by address proximity.
@@ -117,5 +159,11 @@ tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies withou
 * The real Leverage writer shape (420a0d0) and why node 115 keeps serialize_key out of line
   although it has derived enum writers.
 * The user_to_state entry 4663f30 is not matched (in scratch builds the outer sequence end is
-  tail-duplicated); not registered.
+  tail-duplicated); not registered. Scratch builds (not archived) narrowed it: everything up to
+  the empty-sequence branch is equal; node 115 reloads the Vec length on the empty path and shares
+  one ']' tail with the non-empty path, the build writes ']' with the length still in a register
+  and keeps two tails (1773 against 1719 bytes). serde_json 1.0.152 (same ser.rs), indexmap 2.7.1,
+  and SeqMap writers through a filter (1792), a manual serialize_seq loop (1874), collect_seq of
+  &IndexMap, of as_slice, an inline(always) writer and a copy of the collect_seq body (all 1773)
+  do not change it. The user_to_data entry 466c4b0 has the same difference.
 * Copies of either body elsewhere in the binary were not searched beyond the part lists.

@@ -8,7 +8,7 @@
 ## Result
 
 192 windows (119,829 bytes) registered under `consensus` move to the component that owns the type. Their bytes,
-sources and relocation records are unchanged. 188 go to `l1-shared`, 4 to `abci`. The last three (`0x28a01e0`, `0x3682aa0`, `0x536b400`,
+sources and relocation records are unchanged. 183 go to `l1-shared`, 4 to `abci`, 5 (`BlsRSBytes`, moved on 2026-12-23, see below) to `action-wire`. The last three (`0x28a01e0`, `0x3682aa0`, `0x536b400`,
 `UniqueKeyState<VoteGlobalAction, ...>::serialize`, registered later by the vote-tracker packet) were added on
 2026-12-17; their only callers are l1-shared windows.
 
@@ -24,7 +24,7 @@ sources and relocation records are unchanged. 188 go to `l1-shared`, 4 to `abci`
 | `Round` Debug and visitor | 10 | l1-shared | type path `l1::node_types::round::Round` |
 | `ConsensusTxHash` Debug | 5 | l1-shared | type path `l1::node_types::abci_block::ConsensusTxHash` |
 | `NRounds` visitor `expecting` and one deserialize copy | 4 | l1-shared | string `tuple struct NRounds` (3) or `NRounds` (the copy `0x535eac0`) in `.rodata`; see below |
-| `BlsRSBytes` {R_bytes, s_bytes} serialize | 5 | l1-shared | both keys in every body; 3 are called only by `Serialize for RegisterValidatorAction` (action-wire), 2 by vendored `serialize_entry`; see below |
+| `BlsRSBytes` {R_bytes, s_bytes} serialize | 5 | action-wire | both keys in every body; 3 are called only by `Serialize for RegisterValidatorAction` (action-wire), 2 by vendored `serialize_entry`; see below |
 | `HashSignatureTracker` | 4 | abci | keys `tracker`, `qrs`, `highest_quorum_height`; source path `l1/src/abci/hash_signature_tracker.rs` |
 
 `research/components.json` gives `node/consensus/*` to consensus, `l1/abci/*` to abci and the rest of `l1/*` to
@@ -51,7 +51,9 @@ every old label.
   `Serialize for RegisterValidatorAction` windows (`0x2d3fb10`, `0x44c69b0`, `0x5928410`, action-wire); `0x23bda20` and
   `0x534c020` (284 B) by vendored `SerializeMap::serialize_entry`. All five reference `R_bytes` and `s_bytes`
   ([nrounds.py](nrounds.py)). Inference: the type is a field of an l1 action, so it is defined in l1 or below, not in
-  `node::consensus`. File unknown; `l1-shared` default.
+  `node::consensus`. File unknown; first registered with the `l1-shared` default (81cebd6367).
+  2026-12-23: moved on to `action-wire` by l1-shared-lead (owner from callers, agreed with consensus-lead and action-wire-lead;
+  see RE-001-node115-function-owners moved-windows.tsv, commit ae9525e864); families.json and windows.tsv now say action-wire.
 - Checked and left: `MakeQuorumState` (8 windows, 3,714 B). Its readers are reached only through `L1Map<Round, _>` readers
   whose labels come from stand-in types, and the node crate can use l1's `L1Map` too, so this does not place the type.
 - Not decided here: `ColdHardVoter`, `MakeQuorumState`, `VoteChoice`, `ProposalCategory` and

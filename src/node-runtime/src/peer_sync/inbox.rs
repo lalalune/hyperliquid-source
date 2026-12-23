@@ -11,6 +11,7 @@ use std::sync::{
     atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed},
     mpsc,
 };
+use std::time::Duration;
 
 #[derive(Default)]
 struct Meter {
@@ -56,6 +57,13 @@ impl ReplayInbox {
         let input = self.rx.recv().ok()?;
         self.meter.pending.fetch_sub(1, Relaxed);
         Some(input)
+    }
+
+    /// The same, for a worker with other work to do between inputs.
+    pub fn recv_timeout(&mut self, timeout: Duration) -> Result<ReplayInput, mpsc::RecvTimeoutError> {
+        let input = self.rx.recv_timeout(timeout)?;
+        self.meter.pending.fetch_sub(1, Relaxed);
+        Ok(input)
     }
 }
 

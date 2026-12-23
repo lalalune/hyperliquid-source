@@ -1,0 +1,143 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "probe_sha256": "67febc073e883f342c878b1135894503037fd5685e928152f779140db582bdc1",
+ "records": [
+  {
+   "address": "0x64fdb30",
+   "name": "SET2",
+   "initializer": "0x46e83c0",
+   "initializer_window": "node115-i3914-l1-shared-address-set-46e83c0",
+   "initializer_component": "l1-shared",
+   "readers": [
+    "0x46e7ec0",
+    "0x46f3fc0"
+   ],
+   "reader_components": [
+    "l1-shared",
+    "l1-shared"
+   ],
+   "target_body_sha256": "58948594ebfa032b759e342c8a2ce3a5676b94dafc9e105cebbbb46637822aaf",
+   "probe_section": ".data.SET2",
+   "probe_align": 8,
+   "probe_relocation": "_ZN22l1_shared_lazy_statics9init_set217h2e91bd60e740e0a6E",
+   "source_offset": 0,
+   "source_body_sha256": "58948594ebfa032b759e342c8a2ce3a5676b94dafc9e105cebbbb46637822aaf",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 74351552
+    }
+   ]
+  },
+  {
+   "address": "0x64fdb50",
+   "name": "SET1",
+   "initializer": "0x46e7ff0",
+   "initializer_window": "node115-i3914-l1-shared-address-set-46e7ff0",
+   "initializer_component": "l1-shared",
+   "readers": [
+    "0x46f3fc0"
+   ],
+   "reader_components": [
+    "l1-shared"
+   ],
+   "target_body_sha256": "58948594ebfa032b759e342c8a2ce3a5676b94dafc9e105cebbbb46637822aaf",
+   "probe_section": ".data.SET1",
+   "probe_align": 8,
+   "probe_relocation": "_ZN22l1_shared_lazy_statics9init_set117h704818fc64ac04a9E",
+   "source_offset": 32,
+   "source_body_sha256": "58948594ebfa032b759e342c8a2ce3a5676b94dafc9e105cebbbb46637822aaf",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 74350576
+    }
+   ]
+  },
+  {
+   "address": "0x64fdb70",
+   "name": "SET3",
+   "initializer": "0x46e87c0",
+   "initializer_window": "node115-i3914-l1-shared-address-set-46e87c0",
+   "initializer_component": "l1-shared",
+   "readers": [
+    "0x46f3fc0"
+   ],
+   "reader_components": [
+    "l1-shared"
+   ],
+   "target_body_sha256": "58948594ebfa032b759e342c8a2ce3a5676b94dafc9e105cebbbb46637822aaf",
+   "probe_section": ".data.SET3",
+   "probe_align": 8,
+   "probe_relocation": "_ZN22l1_shared_lazy_statics9init_set317hf7f8e798fbf2c1a0E",
+   "source_offset": 64,
+   "source_body_sha256": "58948594ebfa032b759e342c8a2ce3a5676b94dafc9e105cebbbb46637822aaf",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 74352576
+    }
+   ]
+  },
+  {
+   "address": "0x64fdb90",
+   "name": "TAG3_EXTENDED",
+   "initializer": "0x46e7ec0",
+   "initializer_window": "node115-i3914-l1-shared-tag3-extended-set-46e7ec0",
+   "initializer_component": "l1-shared",
+   "readers": [
+    "0x3c35a10",
+    "0x3c377b0",
+    "0x46f40b0"
+   ],
+   "reader_components": [
+    "staking",
+    "staking",
+    "staking"
+   ],
+   "target_body_sha256": "58948594ebfa032b759e342c8a2ce3a5676b94dafc9e105cebbbb46637822aaf",
+   "probe_section": ".data.TAG3_EXTENDED",
+   "probe_align": 8,
+   "probe_relocation": "_ZN22l1_shared_lazy_statics18init_tag3_extended17hc11d0c2efa378520E",
+   "source_offset": 96,
+   "source_body_sha256": "58948594ebfa032b759e342c8a2ce3a5676b94dafc9e105cebbbb46637822aaf",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 74350272
+    }
+   ]
+  },
+  {
+   "address": "0x64fdbb0",
+   "name": "GATED_TAG3",
+   "initializer": "0x46e8b90",
+   "initializer_window": "node115-i3914-l1-shared-gated-address-set-46e8b90",
+   "initializer_component": "l1-shared",
+   "readers": [],
+   "reader_components": [],
+   "target_body_sha256": "58948594ebfa032b759e342c8a2ce3a5676b94dafc9e105cebbbb46637822aaf",
+   "probe_section": ".data.GATED_TAG3",
+   "probe_align": 8,
+   "probe_relocation": "_ZN22l1_shared_lazy_statics15init_gated_tag317h912f99a2aa7b1cccE",
+   "source_offset": 128,
+   "source_body_sha256": "58948594ebfa032b759e342c8a2ce3a5676b94dafc9e105cebbbb46637822aaf",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 74353552
+    }
+   ]
+  }
+ ]
+}

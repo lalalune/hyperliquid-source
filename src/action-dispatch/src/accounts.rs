@@ -449,14 +449,23 @@ impl AccountState {
         status(reply.error.unwrap_or(ACTION_SUCCESS_TAG))
     }
 
-    /// Project just the queried referrer into 0x3c17590's state type.
-    /// The core only writes history. Retain all other packed timestamps.
     pub(crate) fn refer<R>(
         &mut self,
         user: Address,
         code: &str,
         now: set_referrer::Moment,
     ) -> Result<HandlerResult<R>, DispatchError> {
+        status(self.assign_referrer(user, code, now) as u16)
+    }
+
+    /// Project the queried owner into 0x3c17590's state. Entry creation can
+    /// precede a refusal. Only a successful write replaces a history timestamp.
+    pub fn assign_referrer(
+        &mut self,
+        user: Address,
+        code: &str,
+        now: set_referrer::Moment,
+    ) -> set_referrer::Status {
         let owner = self.referrals.codes.get(code).copied();
         let mut state = set_referrer::State {
             codes: std::mem::take(&mut self.referrals.codes),
@@ -490,7 +499,7 @@ impl AccountState {
                 stored.history.insert(address, [date, seconds, nanos]);
             }
         }
-        status(result as u16)
+        result
     }
 
     /// The zero path at 0x2c6905a skips the root, lookup and signed gate.

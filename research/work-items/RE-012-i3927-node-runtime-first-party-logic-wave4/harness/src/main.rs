@@ -7,11 +7,18 @@ use wallet_dep::{parse_h256, vk_to_address, EcdsaErr, LocalWallet, SigningKey};
 #[global_allocator]
 static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 
-#[inline(never)]
-pub fn sk_from_slice(b: &[u8; 32]) -> Result<SigningKey, EcdsaErr> {
-    black_box(b);
-    black_box(Err(EcdsaErr(None)))
+// The key parser gets a module, and so a codegen unit, of its own: load_wallet (0x564a410) then calls it
+// without seeing that this stub cannot unwind, and its #115 exception table gives the call at +0x68 the
+// landing pad of the call at +0x30 (#11364).
+mod m_sk {
+    use super::*;
+    #[inline(never)]
+    pub fn sk_from_slice(b: &[u8; 32]) -> Result<SigningKey, EcdsaErr> {
+        black_box(b);
+        black_box(Err(EcdsaErr(None)))
+    }
 }
+pub use m_sk::sk_from_slice;
 
 #[inline(never)]
 pub fn ecdsa_err_into_anyhow(e: EcdsaErr) -> anyhow::Error {

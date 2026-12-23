@@ -1092,13 +1092,37 @@ def mc_time_add(secs, nanos, dsecs, dnanos):
 
 
 def mc_date_add(date, days):
-    """Contract of the chrono date add: packed ordinal arithmetic only."""
-    return (date + (days << 4)) & MASK[4]
+    """Contract of the chrono date add: the packed date `days` calendar days on, flags kept.
+
+    The packed date holds the year above bit 13 and the ordinal in bits 4..12, so a
+    raw packed add leaves ordinal 366 in a common year (or ordinal 0 going back over
+    1 January) instead of rolling into the next year as chrono's date add does.
+    Normalise the ordinal against each year's length, as in mc_time_sub.
+    """
+    packed = signed32(date)
+    year, ordinal = packed >> 13, (packed >> 4) & 0x1FF
+    ordinal += days
+    while True:
+        year_days = 366 if year % 4 == 0 and (year % 100 != 0 or year % 400 == 0) else 365
+        if ordinal > year_days:
+            ordinal -= year_days
+            year += 1
+        elif ordinal < 1:
+            year -= 1
+            ordinal += 366 if year % 4 == 0 and (year % 100 != 0 or year % 400 == 0) else 365
+        else:
+            break
+    return pack_date(year, ordinal, packed & 0xF)
 
 
 def mc_time_sub(now, moment):
-    """now - moment as (secs, nanos) with 0 <= nanos < 1e9; the day count uses the packed ordinal."""
-    span = ((signed32(now[0]) - signed32(moment[0])) >> 4) * DAY_UNIT + (now[1] - moment[1])
+    """now - moment as (secs, nanos) with 0 <= nanos < 1e9; the day count is calendar days.
+
+    The packed date holds the year above bit 13 and the ordinal in bits 4..12, so a
+    raw packed difference counts 512 days per year instead of 365/366. Convert each
+    date with days_from_ce first, as chrono's moment difference does.
+    """
+    span = (days_from_ce(now[0]) - days_from_ce(moment[0])) * DAY_UNIT + (now[1] - moment[1])
     total = span * NANOS + (now[2] - moment[2])
     return total // NANOS, total % NANOS
 

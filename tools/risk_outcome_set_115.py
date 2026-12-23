@@ -1443,7 +1443,15 @@ def reference_bytes(records, flag1b, flag1c, fam):
     the field values, without any of the Vec bookkeeping."""
     def s(b):
         n = len(b)
-        return (bytes([0xa0 | n]) if n < 32 else (b"\xd9" + bytes([n]) if n < 256 else b"\xda" + n.to_bytes(2, "big"))) + bytes(b)
+        if n < 32:
+            head = bytes([0xa0 | n])
+        elif n < 256:
+            head = b"\xd9" + bytes([n])
+        elif n < 0x10000:
+            head = b"\xda" + n.to_bytes(2, "big")
+        else:
+            head = b"\xdb" + n.to_bytes(4, "big")
+        return head + bytes(b)
 
     def u(v):
         if v < 0x80:
@@ -1452,7 +1460,8 @@ def reference_bytes(records, flag1b, flag1c, fam):
             if v < lim:
                 return bytes([tag]) + v.to_bytes(size, "big")
     n = len(records)
-    out = bytearray(bytes([0x90 | n]) if n < 16 else b"\xdc" + n.to_bytes(2, "big"))
+    out = bytearray(bytes([0x90 | n]) if n < 16 else b"\xdc" + n.to_bytes(2, "big") if n < 0x10000
+                    else b"\xdd" + n.to_bytes(4, "big"))
     for r in records:
         out.append((((flag1b ^ 1) << 4) & 0xff) | 0x85)
         k = flag1b == 1

@@ -62,3 +62,27 @@ fn stops_at_failed_write() {
         .is_err()
     );
 }
+
+#[test]
+fn shift_leap_and_day_boundaries() {
+    let time = LedgerTime {
+        seconds: 86399,
+        nanos: 1_900_000_000,
+    };
+    for (s, n, expected) in [
+        (0, 99_999_999, (86399, 1_999_999_999, 0)),
+        (0, 100_000_000, (0, 0, 86400)),
+        (-1, 0, (86399, 900_000_000, 0)),
+        (-1, 1, (86399, 900_000_001, 0)),
+        (86401, 0, (0, 900_000_000, 172800)),
+    ] {
+        let (t, carry) = time.shift(s, n);
+        assert_eq!((t.seconds, t.nanos, carry), expected);
+    }
+    let start = LedgerTime {
+        seconds: 0,
+        nanos: 0,
+    };
+    let (t, carry) = start.shift(-1, 999_999_999);
+    assert_eq!((t.seconds, t.nanos, carry), (86399, 999_999_999, -86400));
+}

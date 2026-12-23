@@ -1,0 +1,62 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ grep -A1 -E 'name = .(tokio|tikv-jemallocator|tikv-jemalloc-sys).$' research/work-items/RE-002-i3929-p01-tokio-dealloc-cleanup/harness/Cargo.lock
+name = "tikv-jemalloc-sys"
+version = "0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7"
+--
+name = "tikv-jemallocator"
+version = "0.6.0"
+--
+name = "tokio"
+version = "1.53.1"
+
+$ tail -2 research/work-items/RE-002-i3929-p01-tokio-dealloc-cleanup/harness/Cargo.toml
+[profile.release.package.probe]
+codegen-units = 4
+
+$ rm -rf $TMPDIR/td-target; CARGO_TARGET_DIR=$TMPDIR/td-target RUSTFLAGS='-C save-temps' CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-002-i3929-p01-tokio-dealloc-cleanup/harness/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 39.78s
+
+$ (cd research/work-items/RE-002-i3929-p01-tokio-dealloc-cleanup && python3 match.py --generate $TMPDIR/td-target/release/deps --packet . | tail -5)
+0x15d9ae0 131 119 tokio 1.53.1 _ZN4core3ptr105drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$probe..job..$u7b$$u7b$closure$u7d$$u7 {"callee-equal": 2, "callee-not-in-build": 1, "data-not-in-build": 1}
+0x15e3f00 339 285 tokio 1.53.1 _ZN5tokio7runtime4task3raw7dealloc17hc5f5bf6dd067c6afE {"callee-equal": 10, "callee-not-in-build": 3, "data-not-in-build": 1}
+0x15e55f0 339 285 tokio 1.53.1 _ZN5tokio7runtime4task3raw7dealloc17ha0328fa85028ea2dE {"callee-equal": 10, "callee-not-in-build": 3, "data-not-in-build": 1}
+0x1600f50 631 583 tokio 1.53.1 _ZN5tokio7runtime9scheduler12multi_thread6handle6Handle13bind_new_task17h189b09482e216beaE {"callee-differs": 2, "callee-equal": 6, "callee-not-in-build": 1, "data-equal": 1, "data-not-in-build": 1, "location-equal-below-crate": 1}
+4 windows, 1440 bytes, 1272 raw-equal bytes, 0 raw-equal windows, 3 distinct bodies, references {"callee-differs": 2, "callee-equal": 28, "callee-not-in-build": 8, "data-equal": 1, "data-not-in-build": 4, "location-equal-below-crate": 1}
+
+$ (cd research/work-items/RE-002-i3929-p01-tokio-dealloc-cleanup && python3 match.py --packet . | tail -1)
+4 windows, 1440 bytes, 1272 raw-equal bytes, 0 raw-equal windows, 3 distinct bodies, references {"callee-differs": 2, "callee-equal": 28, "callee-not-in-build": 8, "data-equal": 1, "data-not-in-build": 4, "location-equal-below-crate": 1}
+
+$ # negative: the probe crate at 3, 5, 6 and 16 codegen units, raw::dealloc sizes in hex; #115 has 0x153 = 339 twice
+$ rm -rf $TMPDIR/tdn; cp -r research/work-items/RE-002-i3929-p01-tokio-dealloc-cleanup/harness $TMPDIR/tdn; sed -i '$s/codegen-units = 4/codegen-units = 3/' $TMPDIR/tdn/Cargo.toml; rm -f $TMPDIR/td-target/release/deps/probe-*; CARGO_TARGET_DIR=$TMPDIR/td-target RUSTFLAGS='-C save-temps' CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --manifest-path $TMPDIR/tdn/Cargo.toml >/dev/null 2>&1; tail -1 $TMPDIR/tdn/Cargo.toml; for f in $TMPDIR/td-target/release/deps/probe-*.probe.*rcgu.o; do nm -S $f | grep ' T .*raw7dealloc' | cut -d' ' -f2; done | sort | uniq -c
+codegen-units = 3
+      2 00000000000000d1
+      2 0000000000000174
+
+$ rm -rf $TMPDIR/tdn; cp -r research/work-items/RE-002-i3929-p01-tokio-dealloc-cleanup/harness $TMPDIR/tdn; sed -i '$s/codegen-units = 4/codegen-units = 5/' $TMPDIR/tdn/Cargo.toml; rm -f $TMPDIR/td-target/release/deps/probe-*; CARGO_TARGET_DIR=$TMPDIR/td-target RUSTFLAGS='-C save-temps' CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --manifest-path $TMPDIR/tdn/Cargo.toml >/dev/null 2>&1; tail -1 $TMPDIR/tdn/Cargo.toml; for f in $TMPDIR/td-target/release/deps/probe-*.probe.*rcgu.o; do nm -S $f | grep ' T .*raw7dealloc' | cut -d' ' -f2; done | sort | uniq -c
+codegen-units = 5
+      2 00000000000000d1
+      2 0000000000000174
+
+$ rm -rf $TMPDIR/tdn; cp -r research/work-items/RE-002-i3929-p01-tokio-dealloc-cleanup/harness $TMPDIR/tdn; sed -i '$s/codegen-units = 4/codegen-units = 6/' $TMPDIR/tdn/Cargo.toml; rm -f $TMPDIR/td-target/release/deps/probe-*; CARGO_TARGET_DIR=$TMPDIR/td-target RUSTFLAGS='-C save-temps' CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --manifest-path $TMPDIR/tdn/Cargo.toml >/dev/null 2>&1; tail -1 $TMPDIR/tdn/Cargo.toml; for f in $TMPDIR/td-target/release/deps/probe-*.probe.*rcgu.o; do nm -S $f | grep ' T .*raw7dealloc' | cut -d' ' -f2; done | sort | uniq -c
+codegen-units = 6
+      2 00000000000000d1
+      2 0000000000000174
+
+$ rm -rf $TMPDIR/tdn; cp -r research/work-items/RE-002-i3929-p01-tokio-dealloc-cleanup/harness $TMPDIR/tdn; sed -i '$s/codegen-units = 4/codegen-units = 16/' $TMPDIR/tdn/Cargo.toml; rm -f $TMPDIR/td-target/release/deps/probe-*; CARGO_TARGET_DIR=$TMPDIR/td-target RUSTFLAGS='-C save-temps' CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --manifest-path $TMPDIR/tdn/Cargo.toml >/dev/null 2>&1; tail -1 $TMPDIR/tdn/Cargo.toml; for f in $TMPDIR/td-target/release/deps/probe-*.probe.*rcgu.o; do nm -S $f | grep ' T .*raw7dealloc' | cut -d' ' -f2; done | sort | uniq -c
+codegen-units = 16
+      2 00000000000000d1
+      2 0000000000000174
+
+$ # negative: harness without the never-inlined panic_payload helper over JoinError, 4 codegen units
+$ rm -rf $TMPDIR/tdn; cp -r research/work-items/RE-002-i3929-p01-tokio-dealloc-cleanup/harness $TMPDIR/tdn; sed -i '/panic_payload/d' $TMPDIR/tdn/src/main.rs; grep -c panic_payload $TMPDIR/tdn/src/main.rs; rm -f $TMPDIR/td-target/release/deps/probe-*; CARGO_TARGET_DIR=$TMPDIR/td-target RUSTFLAGS='-C save-temps' CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --manifest-path $TMPDIR/tdn/Cargo.toml >/dev/null 2>&1; for f in $TMPDIR/td-target/release/deps/probe-*.probe.*rcgu.o; do nm -S $f | grep ' T .*raw7dealloc' | cut -d' ' -f2; done | sort | uniq -c
+0
+      2 00000000000000d1
+      2 0000000000000174
+
+$ rm -rf $TMPDIR/tdn $TMPDIR/td-target
+

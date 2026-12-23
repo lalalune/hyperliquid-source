@@ -226,13 +226,15 @@ class DBOptions:
         self.compaction_service = None
         self.lowest_used_cache_tier = LOWEST_USED_CACHE_TIER_DEFAULT
         self.enforce_single_del_contracts = ENFORCE_SINGLE_DEL_CONTRACTS_DEFAULT
-        # Fields the ImmutableDBOptions pack reads (defaults per header).
+        # Fields the ImmutableDBOptions pack reads (defaults from 0x60b2db0:
+        # movb $0,0x138(%rbx); movb $0,0x1c0(%rbx);
+        # movl $0x1010000,0x1d0(%rbx) -> +0x1d0=0, +0x1d1=0, +0x1d2=1, +0x1d3=1).
         self.persist_stats_to_disk = False  # DBOptions+0x138
         self.enable_thread_tracking = False  # DBOptions+0x1c0
         self.enable_pipelined_write = False  # DBOptions+0x1d0
         self.unordered_write = False  # DBOptions+0x1d1
-        self.allow_concurrent_memtable_write = False  # DBOptions+0x1d2
-        self.enable_write_thread_adaptive_yield = False  # DBOptions+0x1d3
+        self.allow_concurrent_memtable_write = True  # DBOptions+0x1d2
+        self.enable_write_thread_adaptive_yield = True  # DBOptions+0x1d3
 
     def copy(self):
         """DBOptions copy ctor 0x5d38750: mov 0x220(%rbp),%rax then
@@ -344,12 +346,49 @@ class MutableDBOptions:
 
 
 def build_db_options(immutable, mutable):
-    """rocksdb::BuildDBOptions 0x60c2e20 (options_helper.cc L319):
-    options.log_readahead_size = immutable_db_options.log_readahead_size;
-    options.max_open_files = mutable_db_options.max_open_files."""
+    """rocksdb::BuildDBOptions 0x60c2e20 (options_helper.cc):
+    copies modelled ImmutableDBOptions tail/packed fields back to DBOptions
+    and takes max_open_files from MutableDBOptions (L135). Note that the
+    binary does not copy avoid_unnecessary_blocking_io (+0x21a) or
+    compaction_service (+0x278)."""
     out = DBOptions()
+    # Packed bools: +0x197/+0x198/+0x199 -> +0x218/+0x219/+0x138;
+    # +0x158..+0x15c -> +0x1c0, +0x1d0..+0x1d3.
+    out.wal_compression = _byte(immutable.pack_197[0], "wal_compression")
+    out.atomic_flush = _bool_byte(immutable.pack_197[1], "atomic_flush")
+    out.persist_stats_to_disk = _bool_byte(
+        immutable.pack_197[2], "persist_stats_to_disk")
+    out.enable_thread_tracking = _bool_byte(
+        immutable.pack_158[0], "enable_thread_tracking")
+    out.enable_pipelined_write = _bool_byte(
+        immutable.pack_158[1], "enable_pipelined_write")
+    out.unordered_write = _bool_byte(
+        immutable.pack_158[2], "unordered_write")
+    out.allow_concurrent_memtable_write = _bool_byte(
+        immutable.pack_158[3], "allow_concurrent_memtable_write")
+    out.enable_write_thread_adaptive_yield = _bool_byte(
+        immutable.pack_15c, "enable_write_thread_adaptive_yield")
+    # Tail fields: +0x1a0 -> +0x220, +0x1b8 -> +0x238, +0x1bc -> +0x23c,
+    # +0x1c0 -> +0x240, +0x1c8 -> +0x248, +0x1d0 -> +0x250, +0x1f0 -> +0x270,
+    # +0x1f8 -> +0x288, +0x238 -> +0x289.
     out.log_readahead_size = _qword(immutable.log_readahead_size,
                                     "log_readahead_size")
+    out.best_efforts_recovery = _bool_byte(
+        immutable.best_efforts_recovery, "best_efforts_recovery")
+    out.max_bgerror_resume_count = _signed_dword(
+        immutable.max_bgerror_resume_count, "max_bgerror_resume_count")
+    out.bgerror_resume_retry_interval = _qword(
+        immutable.bgerror_resume_retry_interval,
+        "bgerror_resume_retry_interval")
+    out.allow_data_in_errors = _bool_byte(
+        immutable.allow_data_in_errors, "allow_data_in_errors")
+    out.db_host_id = immutable.db_host_id
+    out.checksum_handoff_file_types = immutable.checksum_handoff_file_types
+    out.lowest_used_cache_tier = _byte(
+        immutable.lowest_used_cache_tier, "lowest_used_cache_tier")
+    out.enforce_single_del_contracts = _bool_byte(
+        immutable.enforce_single_del_contracts,
+        "enforce_single_del_contracts")
     # int field: mov 0x40(%r12),%eax; mov %eax,0x44(%rbx) at 0x60c2f0b.
     out.max_open_files = _signed_dword(mutable.max_open_files,
                                        "max_open_files")

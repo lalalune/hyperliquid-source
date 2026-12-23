@@ -94,6 +94,8 @@ visitor!(UserDataVisitor, "struct UserData", expected_23);
 visitor!(PerpDataVisitor, "struct PerpData", expected_24);
 visitor!(SideMapVisitor, "tuple struct SideMap", expected_25);
 visitor!(SpotVisitor, "tuple struct Spot", expected_26);
+visitor!(TwapStateVisitor, "struct TwapState", expected_27);
+visitor!(OrderCoreVisitor, "struct OrderCore", expected_28);
 
 #[derive(Debug)]
 pub enum Side {
@@ -203,11 +205,17 @@ pub struct OrderCore {
     pub reduce_only: bool,
     pub relationships: Relationships,
     pub description: OrderDescription,
-    pub cloid: Option<[u8; 16]>,
+    pub cloid: Option<Cloid>,
     pub builder: Option<OrderBuilderInfo>,
     pub side: Side,
     pub limit_px: Px,
 }
+
+pub use hash128::H128;
+
+/// #115 Option<Cloid> Debug vtables are size 17, align 1 (0x642db20, 0x642ffb0, 0x64337c8, 0x6452c68).
+#[derive(Debug)]
+pub struct Cloid(pub H128);
 
 /// dyn Debug of owned values with drop glue: the vtable carries drop_in_place::<T> (the derived Debug of a
 /// containing struct coerces each non-last field to &dyn Debug this way).
@@ -220,7 +228,7 @@ pub fn debug_owned(k: usize, core: &OrderCore) -> &dyn fmt::Debug {
 }
 
 fn main() {
-    let all: [fn() -> &'static dyn Expected; 27] = [expected_0, expected_1, expected_2, expected_3, expected_4, expected_5, expected_6, expected_7, expected_8, expected_9, expected_10, expected_11, expected_12, expected_13, expected_14, expected_15, expected_16, expected_17, expected_18, expected_19, expected_20, expected_21, expected_22, expected_23, expected_24, expected_25, expected_26];
+    let all: [fn() -> &'static dyn Expected; 29] = [expected_0, expected_1, expected_2, expected_3, expected_4, expected_5, expected_6, expected_7, expected_8, expected_9, expected_10, expected_11, expected_12, expected_13, expected_14, expected_15, expected_16, expected_17, expected_18, expected_19, expected_20, expected_21, expected_22, expected_23, expected_24, expected_25, expected_26, expected_27, expected_28];
     for f in all {
         let e = std::hint::black_box(f)();
         println!("{}", format_args!("{}", Wrap(e)));
@@ -235,7 +243,7 @@ fn main() {
         reduce_only: false,
         relationships: Relationships { children: std::hint::black_box(vec![Oid(3)]), parent: None, sibling: Some(Oid(4)) },
         description: OrderDescription::Limit,
-        cloid: None,
+        cloid: std::hint::black_box(Some(Cloid(H128([9; 16])))),
         builder: std::hint::black_box(Some(OrderBuilderInfo { builder: User([5; 20]), fee_rate: 6, sub_builders: Vec::new() })),
         side: Side::Bid,
         limit_px: Px(core::num::NonZeroU64::MIN),

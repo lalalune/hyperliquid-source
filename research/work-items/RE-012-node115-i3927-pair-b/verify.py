@@ -209,6 +209,48 @@ def compare(m, sections, w, obj, places, blobs, controls):
                 arm_vas=list(map(hex, arms)), xrefs=xrefs)
 
 
+def registrations(blobs):
+    # A historical checkout has no entry. The new shard contains complete
+    # relocation-free input objects only. Pin offsets, labels and attribution.
+    registry = json.loads((ROOT/'research/data-windows.json').read_bytes())
+    path = 'research/data-windows/fp-node-runtime-node-error.json'
+    count = registry.get('shards', []).count(path)
+    if not count:
+        return {}
+    raw = (ROOT/path).read_bytes()
+    need(count == 1 and sha(raw) == 'f6526adee5de84a4f2f02cb60506b54ecae25afdd97ee6193a6ffb0a71a4a0a1',
+         'NodeError shard identity')
+    for name in ('records.json', 'unlinked.bin'):
+        evidence = HERE/name
+        need(registry['evidence_sha256'][evidence.relative_to(ROOT).as_posix()] == sha(evidence.read_bytes()),
+             'NodeError evidence pin')
+    expected = {}
+    for row in json.loads(raw)['data_windows']:
+        a, n = row['address'], row['size']
+        source, placed = blobs[a]
+        need(a not in expected and source == placed and len(source) == n and
+             sha(source) == row['target_body_sha256'] == row['source']['body_sha256'], 'NodeError source')
+        fields = {k: row[k] for k in ('id', 'target', 'component', 'label', 'section', 'target_body_sha256', 'source_kind')}
+        expected[a] = dict(fields, start=a, end=a+n, bytes=n, raw_equal_bytes=n, relocation_bytes=0,
+                           non_relocation_bytes=n, equal_non_relocation_bytes=n, raw_equal=True,
+                           relocation_qualified=True, non_relocation_difference_offsets=[])
+    return expected
+
+
+def check_catalogue(rows, blobs, expected):
+    starts = sorted(blobs)
+    need(rows, 'empty data catalogue')
+    for row in rows:
+        lo, hi = row['start'], row['end']
+        need('target_body_sha256' in row and lo < hi, 'catalogue format')
+        idx = bisect.bisect_left(starts, hi)
+        if idx:
+            a = starts[idx-1]
+            if a+len(blobs[a][1]) > lo:
+                same(json.dumps(row, sort_keys=True), json.dumps(expected.pop(a, None), sort_keys=True))
+    need(not expected, 'missing NodeError registrations')
+
+
 def compare_data(ro, base, blobs, controls):
     held = {}
     with INV.open() as f:
@@ -234,16 +276,8 @@ def compare_data(ro, base, blobs, controls):
         built[i] ^= 1
     controls['data_byte'] = len(raw)
     need(all(a+len(blobs[a][1]) <= b for a, b in zip(starts, starts[1:])), 'overlap')
-    with (ROOT/'research/catalogue/data-coverage.json').open('rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as cat:
-        scanned = 0
-        for m in re.finditer(rb'"start":(\d+),"end":(\d+)', cat):
-            scanned += 1
-            lo, hi = map(int, m.groups())
-            idx = bisect.bisect_left(starts, hi)
-            if idx:
-                a = starts[idx-1]
-                need(a+len(blobs[a][1]) <= lo, f'already registered {a:#x}')
-        need(0 < scanned == sum(1 for _ in re.finditer(b'"target_body_sha256":', cat)), 'catalogue format')
+    rows = json.loads((ROOT/'research/catalogue/data-coverage.json').read_bytes())['data_windows']
+    check_catalogue(rows, blobs, registrations(blobs))
     return objects, unlinked, built, {k: [len(v), sum(v)] for k, v in inventory.items()}
 
 

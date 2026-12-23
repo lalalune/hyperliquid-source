@@ -11,7 +11,9 @@ cargo +1.95.0 build --manifest-path "$deps/Cargo.toml" -p fee_decimal --locked -
 d="$out/deps/release/deps"
 decimal=("$d"/librust_decimal-*.rlib)
 test "${#decimal[@]}" = 1
-opts=(--edition 2021 -C opt-level=3 -C overflow-checks=yes -C codegen-units=16 -C llvm-args=-threads=1
+sysroot=$(rustc +1.95.0 --print sysroot)
+commit=$(rustc +1.95.0 -Vv | sed -n "s/^commit-hash: //p")
+opts=(--remap-path-prefix "$p/l1=l1" --remap-path-prefix "$sysroot/lib/rustlib/src/rust=/rustc/$commit" --edition 2021 -C opt-level=3 -C overflow-checks=yes -C codegen-units=16 -C llvm-args=-threads=1
       -L "dependency=$d" --extern "rust_decimal=${decimal[0]}")
 for build in first second; do
     b="$out/$build"

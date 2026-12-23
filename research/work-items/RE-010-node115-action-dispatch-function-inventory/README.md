@@ -15,8 +15,9 @@
 ## Rules
 
 Functions are the complete `.text` FDEs decoded by [RE-001 function owners](../RE-001-node115-function-owners/README.md).
-A caller is a direct call, a RIP-relative address reference, or a function that references a `.data.rel.ro` vtable
-holding the function.
+A caller is a direct call, a RIP-relative address reference, a function that references a `.data.rel.ro` vtable
+holding the function, or an indirect call or jump through a `.got` slot whose `R_X86_64_RELATIVE` addend is the
+function (rule `got`).
 
 | Set | Rule |
 | --- | --- |
@@ -30,28 +31,57 @@ holding the function.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 685 | 684,292 | 680: 34 raw-equal, 646 equal outside relocations |
+| A registered | 697 | 697,827 | 691: 35 raw-equal, 656 equal outside relocations |
 | B own-location | 0 | 0 | 0 |
-| M owner-inventory | 44 | 106,501 | 0 |
-| C private callee | 31 | 33,048 | 0 |
-| **Counted** | **760** | **823,841** | **680** |
+| M owner-inventory | 37 | 99,255 | 0 |
+| C private callee | 42 | 45,161 | 0 |
+| **Counted** | **776** | **842,243** | **691** |
 | library, only action-dispatch callers | 2 | 1,544 | not counted |
-| open, sysroot Locations only | 17 | 33,954 | not counted |
+| open, sysroot Locations only | 18 | 39,705 | not counted |
 | open, router caller elsewhere | 2 | 32,654 | not counted |
 
-`total_function_windows` for action-dispatch is 760: 34 raw-equal, 646 equal only outside relocations, 0 differing
-outside relocations, 80 not compared in the committed catalogue (44 M, 31 C, and 5 A windows registered after the
-catalogue was last generated: `0x2c32660`, `0x5575080`, `0x5575380` (768 B each) and `0x55fbc70`, `0x55fbfe0`
-(869 B each)). `research/progress.json` stores 34 and 646, the compared A counts of this table.
+`total_function_windows` for action-dispatch is 776: 35 raw-equal, 656 equal only outside relocations, 0 differing
+outside relocations, 85 not compared in the committed catalogue (37 M, 42 C, and 6 A windows registered after the
+catalogue was last generated). `research/progress.json` stores 35 and 656, the compared A counts of this table.
 
-Refresh of 2026-12-23 (offline.log): since the first run (761 functions), 8 M and C functions were registered as
+Fifth refresh of 2026-12-23, on main `9f2b3525a5` (offline.log): 765 + 11 = 776. The caller rule now follows
+`.got` slots: the decoder records `call *[rip+slot]` as a branch to the slot, so callees that #115 calls through the
+GOT had no caller before. Eleven C rows joined (12,113 B), each reached only from counted functions:
+`0x3becda0`, `0x3c09c90`, `0x3ddbe40`, `0x421e240`, `0x44b7020`, `0x44d6400`, `0x469fe90`, `0x3d29510` (got) and
+`0x36c3030`, `0x420e150`, `0x469dfb0` (direct callees of those). Two GOT callees with sysroot Locations only are open,
+not counted: `0x36c93c0` (4,584 B) and `0x44d69f0` (2,080 B). `0x44b7020` is the ApproveAgent name parser, called only
+through GOT slot `0x64e7fa0` by the three approve-agent entry handlers `0x2cf0c40` / `0x532ef40` / `0x532f3a0` (A);
+its only callee `0x44b6f90` (A) is the name trim helper. RE-010 action-wire mapped inventory also lists both as
+`action_wire_bracketed_residual` (address bracket only), so the two denominators overlap there; the caller evidence
+here puts them in action-dispatch. Owner-table leads of the new C rows: `0x36c3030` / `0x44b7020` action-wire,
+`0x3d29510` abci, `0x420e150` exchange, `0x44d6400` bridge (lead rows, not proofs).
+
+Fourth refresh of 2026-12-23, on main `0476249acc` (offline.log): 762 + 3 = 765. Three M router-entry handlers were
+registered as action-dispatch by other sessions and moved to A: the agent_send_asset triplet `0x2c33240` / `0x5576c90` /
+`0x5576840` (1,102 B each). Three windows registered as action-dispatch joined A as new rows: `0x2c506f0` (694 B,
+two-map argument wrapper) and the differing-callee copies `0x55883a0` / `0x5588670` (705 B each, body of
+`0x2a88380`; their only catalogued callers are the action-dispatch cdeposit wrappers `0x55fbc70` / `0x55fbfe0`).
+Compared A grew from 690 to 691.
+
+Third refresh of 2026-12-23, on main `e0d932db31` (offline.log): total unchanged at 762. Four M router-entry handlers
+were registered as action-dispatch by other sessions and moved to A: spot_user `0x2ceb570` (901 B) and the cwithdraw
+entry triplet `0x2c697a0` / `0x55f52d0` / `0x55f56a0` (970 / 970 / 1,099 B). Compared A grew from 679 to 690.
+
+Second refresh of 2026-12-23, on main `0a2fc38cce` (offline.log): 760 + 3 - 1 = 762. Joined A (registered as
+action-dispatch by other sessions): `0x277eab0` (4,160 B, differing-callee copy), `0x3d4f490` (239 B, ApproveAgent
+valid_until millis parser) and `0x41d5c40` (100 B, order-batch weight). Left A: `0x2d55d30` (314 B), whose
+differing-callee copy window is now registered under dex-registry. The sysroot-only open row `0x231eb90` (913 B) was
+registered elsewhere and left the open set. One already-compared A window is no longer in the catalogue compared
+set (680 to 679 compared, 646 to 645 normalized).
+
+Earlier refresh of 2026-12-23 (offline.log): since the first run (761 functions), 8 M and C functions were registered as
 action-dispatch (validator_l1_vote `0x285c300` / `0x50a4f80` / `0x50a53b0`, the cdeposit rate gates `0x55fbc70` /
 `0x55fbfe0` and the three 768 B steps above), `0x4200d90` (249 B, registered as action-dispatch, not a row before)
 joined A, and the two 507 B C rows `0x1d73960` and `0x5258e50` were registered as
 `serde_json from_trait::<Option<MultiSigSigners>>` with dependency `vendored-crates`, so they left the counted set
 (761 + 1 - 2 = 760).
 
-- All 44 M rows are `router-entry` handlers and wrappers, among them the handler triplets that issue 3924 lists
+- All 40 M rows are `router-entry` handlers and wrappers, among them the handler triplets that issue 3924 lists
   (gov_propose, agent_send_asset, validator_l1_vote, evm_raw_tx, set_global, spot_user, cwithdraw, claim_rewards,
   net_child_vault_positions, liquidate, trailing_stop_order, reassess_fees, spot_deploy, send_to_evm_with_data,
   create_sub_account, hip3_deploy). checks.py prints where each issue start sits.
@@ -73,6 +103,12 @@ in A.
 
 - 42 A windows (23,327 B) have another owner or none in `owners.tsv.gz`, almost all `lead` rows (abci 14,
   exchange 10, indexmap 3, serde_core 2, ...). checks.py lists them. These are review items, not proofs.
+- Lead resolved: `0x59227c0` and `0x4d8e0a0` (owner table `lead crate:serde_core`) are first-party value
+  serializers, not serde_core bodies. [leads.py](leads.py) shows each has no direct call and exactly one tail jump,
+  from a `serde_core::SerializeMap::serialize_entry` instance (`0x507ac50`, `0x5086930`, foundation
+  vendored-crates), and each of those has exactly one caller: `0x54834d0` (ActionDispatchResult serialize, A) and
+  `0x59227c0`. `0x59227c0` references `status`/`ok`/`err`/`response`; `0x4d8e0a0` is an adjacently tagged
+  enum (`type`/`data`, jump table). Both stay in A.
 - C rows are counted because every caller is counted and they carry no Location; some are owner-table leads of
   another component. A registration elsewhere moves them out: between the first run and this one, `0x560b9f0`,
   `0x560c770` and `0x5b743c0` (C) and `0x4ef4150` (library) were registered under another owner and dropped out.

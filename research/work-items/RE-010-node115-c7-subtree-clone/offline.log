@@ -1,0 +1,15 @@
+$ python3 -B research/work-items/RE-010-node115-c7-subtree-clone/rebuild.py --build $TMPDIR/c7b
+    Finished `release` profile [optimized] target(s) in 28.06s
+{"functions": 1, "windows": 1, "bytes": 499, "relocation_fields": 13, "clone": {"windows": 1, "bytes": 499}}
+exit 0
+$ python3 -B research/work-items/RE-010-node115-c7-subtree-clone/rebuild.py
+{"functions": 1, "windows": 1, "bytes": 499, "relocation_fields": 13, "clone": {"windows": 1, "bytes": 499}}
+exit 0
+$ python3 -B research/work-items/RE-010-node115-c7-subtree-clone/search_orders.py $TMPDIR/ord
+orders 840 clones found 840
+orders whose clone is 499 bytes: 24
+equal outside relocations: ['normaxb']
+exit 0
+$ objdump -d --start-address=0x5235990 --stop-address=0x5235f5e artifacts/node/115/hl-node | grep "call.*51f9480"
+ 5235aa0:	call   51f9480 
+ 5235d27:	call   51f9480 

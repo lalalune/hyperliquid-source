@@ -24,6 +24,11 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x173ea10	0x173eb1d	269	C	private-callee;call	17023b0	component:evm-rpc	lead	callers-first-party
 0x173edc0	0x173f53f	1919	library	only-evm-rpc-callers;call	itoa	crate:itoa	lead	library-location
 0x173f540	0x173f9a7	1127	library	only-evm-rpc-callers;call	jsonrpsee-types	crate:jsonrpsee_types	lead	library-location
+0x173fb60	0x173fe26	710	A	registered	node115-config-median-state-173fb60	crate:serde_core	lead	library-location
+0x1740070	0x17403c9	857	A	registered	node115-config-median-state-1740070		unknown	none
+0x17404d0	0x1740573	163	A	registered	node115-xcopy-17404d0	component:transport	lead	registered-claim
+0x1740580	0x1740646	198	A	registered	node115-xcopy-1740580	component:transport	lead	registered-claim
+0x17433f0	0x1744966	5494	A	registered	node115-config-median-state-17433f0	crate:rmp_serde	lead	library-location
 0x17480e0	0x174bd5e	15486	B	own-location		component:evm-rpc	proved	own-location
 0x174c6f0	0x174c709	25	A	registered	node115-fp-w3-exp-175-struct-variant-jsonrpcresult-error-174c6f0	component:evm-rpc	proved	own-type
 0x174c710	0x174c729	25	A	registered	node115-fp-w3-exp-068-struct-jsonrpcerror-174c710	component:evm-rpc	proved	own-type
@@ -71,25 +76,8 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x1f91a70	0x1f921fc	1932	library	only-evm-rpc-callers;call	serde_json	crate:jsonrpsee_types	proved	own-type
 0x1f92200	0x1f927f6	1526	A	registered	node115-fp-i3922-named-1f92200	component:evm-rpc	proved	own-type
 0x1f970a0	0x1f97ab5	2581	A	registered	node115-i3922-server-macro-1f970a0	component:evm-rpc	proved	own-type
-0x22b1f80	0x22b2120	416	C	private-callee;call	2a04660	sysroot:alloc	lead	callers-dependency
-0x22cffa0	0x22d0150	432	library	only-evm-rpc-callers;call	jsonrpsee-core	crate:jsonrpsee_core	lead	library-location
-0x22d0150	0x22d02c8	376	library	only-evm-rpc-callers;call	jsonrpsee-core	crate:jsonrpsee_core	lead	library-location
-0x22d02d0	0x22d0c94	2500	library	only-evm-rpc-callers;call	jsonrpsee-core	crate:jsonrpsee_core	lead	library-location
-0x22d0ca0	0x22d16ee	2638	library	only-evm-rpc-callers;call	jsonrpsee-core	crate:jsonrpsee_core	lead	library-location
-0x22d16f0	0x22d20b4	2500	library	only-evm-rpc-callers;call	jsonrpsee-core	crate:jsonrpsee_core	lead	library-location
-0x22d20c0	0x22d2a84	2500	library	only-evm-rpc-callers;call	jsonrpsee-core	crate:jsonrpsee_core	lead	library-location
-0x22d2a90	0x22d3497	2567	library	only-evm-rpc-callers;call	jsonrpsee-core	crate:jsonrpsee_core	lead	library-location
-0x22d34a0	0x22d3e64	2500	library	only-evm-rpc-callers;call	jsonrpsee-core	crate:jsonrpsee_core	lead	library-location
-0x22d3e70	0x22d4834	2500	library	only-evm-rpc-callers;call	jsonrpsee-core	crate:jsonrpsee_core	lead	library-location
-0x22d4840	0x22d5204	2500	library	only-evm-rpc-callers;call	jsonrpsee-core	crate:jsonrpsee_core	lead	library-location
-0x22d5210	0x22d5bd4	2500	library	only-evm-rpc-callers;call	jsonrpsee-core	crate:jsonrpsee_core	lead	library-location
-0x22d5be0	0x22d665d	2685	library	only-evm-rpc-callers;call	jsonrpsee-core	crate:jsonrpsee_core	lead	library-location
-0x22d6660	0x22d7024	2500	library	only-evm-rpc-callers;call	jsonrpsee-core	crate:jsonrpsee_core	lead	library-location
-0x22d7030	0x22d7a68	2616	library	only-evm-rpc-callers;call	jsonrpsee-core	crate:jsonrpsee_core	lead	library-location
 0x22d7a70	0x22d84d4	2660	library	only-evm-rpc-callers;call	jsonrpsee-core	crate:jsonrpsee_core	lead	library-location
-0x22d84e0	0x22d8ea4	2500	library	only-evm-rpc-callers;call	jsonrpsee-core	crate:jsonrpsee_core	lead	library-location
 0x2316480	0x23164ea	106	A	registered	node115-fp-i3922-slicec-optional-receipt-2316480	component:evm-rpc	lead	callers-first-party
-0x232ae70	0x232b06b	507	C	private-callee;call	2a06530	component:evm-rpc	lead	callers-first-party
 0x232df90	0x232dfee	94	A	registered	node115-fp-w6-evm-rpc-232df90	component:evm-rpc	proved	own-location
 0x232dff0	0x232e7c5	2005	B	own-location		component:evm-rpc	proved	own-location
 0x234ae90	0x234aff2	354	C	private-callee;call	2a1fd20	component:evm-rpc	lead	callers-first-party
@@ -212,6 +200,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2d0bee0	0x2d0d282	5026	A	registered	node115-i3922-jsonrpsee-glue-2d0bee0	component:evm-rpc	proved	own-location
 0x2d0d290	0x2d0dfca	3386	A	registered	node115-fp-i3922-evm-rpc-get-block-receipts-poll-2d0d290	component:evm-rpc	proved	own-location
 0x2d0dfd0	0x2d0e8ab	2267	A	registered	node115-i3922-request-poll-2d0dfd0	component:evm-rpc	proved	own-location
+0x2dd79c0	0x2dd7a89	201	A	registered	node115-dcopy-2dd79c0	component:consensus	lead	registered-claim
 0x2ddeb60	0x2ddeba1	65	A	registered	node115-fp-lock-shared-drop-2ddeb60	component:evm-rpc	lead	callers-first-party
 0x2df5910	0x2df5ae0	464	A	registered	node115-i3922-request-2df5910	component:evm-rpc	lead	registered-claim
 0x2df5ae0	0x2df5cbf	479	A	registered	node115-i3922-request-2df5ae0	component:evm-rpc	lead	registered-claim

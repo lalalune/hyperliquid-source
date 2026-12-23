@@ -1,7 +1,7 @@
 $ git rev-parse --short HEAD
-7ec630d2c4
+cc393395d3
 $ python3 -B research/work-items/RE-005-node115-serialization-call-target-closure/calltargets.py
-{"counted_functions": 192, "counted_bytes": 101429, "edges": 1215, "edges_by_kind": {"call": 783, "got": 404, "lea": 26, "jmp": 2}, "distinct_targets": 333, "got_slots": 44, "got_sites": 451, "got_slots_relative_to_function": 42, "got_imports": ["memcmp", "memcpy"], "by_class": {"counted": {"targets": 149, "bytes": 77989}, "registered": {"targets": 184, "bytes": 73174}}, "by_compare_state": {"raw-equal": 271, "relocation-only": 62}}
+{"counted_functions": 192, "counted_bytes": 101429, "edges": 1215, "edges_by_kind": {"call": 783, "got": 404, "lea": 26, "jmp": 2}, "distinct_targets": 333, "got_slots": 44, "got_sites": 451, "got_slots_relative_to_function": 42, "got_imports": ["memcmp", "memcpy"], "by_class": {"counted": {"targets": 149, "bytes": 77989}, "registered": {"targets": 184, "bytes": 73174}}, "by_compare_state": {"raw-equal": 277, "relocation-only": 56}}
 $ python3 -B research/work-items/RE-005-node115-serialization-call-target-closure/verify.py
 functions decoded 192, edges 841, targets 333, got slots 44 (imports memcmp,memcpy), disagreements 0
 control drop caller of 0x1608340: detected
@@ -32,14 +32,12 @@ $ python3: targets that are not raw-equal, by component
   foundation                            1      43
   foundation/rust-alloc                 9    3091
   foundation/rust-core                 17    4241
-  foundation/vendored-crates            3    1213
-  node-runtime                          5    2496
-  serialization/vendored-crates         1     536
+  foundation/vendored-crates            2     533
+  node-runtime                          1     457
   transport/rust-core                   1     166
-  total 62 19504
+  total 56 16249
   states ['relocation-only']
-
-$ python3 -B research/work-items/RE-005-node115-serialization-call-target-closure/vtables.py   (2026-12-22)
+$ python3 -B research/work-items/RE-005-node115-serialization-call-target-closure/vtables.py
 data objects 16, code-pointer slots 18, distinct targets 17, data-pointer slots {'.rodata': 25}
 targets by class {'registered': 14, 'counted': 3}
 targets by compare state {'raw-equal': 17}

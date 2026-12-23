@@ -186,13 +186,19 @@ def census(data):
     base, code = text(data)
     want_calls = {SHIM: [], SPAWN: [], DROP: [], STEP_C: []}
     want_lea = {VTABLE: [], 0x60601e: []}
-    for i in range(len(code) - 7):
+    # Scan every start offset, not only those with a full 7-byte lea
+    # after them: a direct call is 5 bytes, so a call (or a lea) that
+    # ends exactly at the end of .text is still a census hit, as in
+    # freeze_snapshot_115.direct_calls. Each form checks its own
+    # length before unpacking its rel32.
+    for i in range(len(code)):
         c = code[i]
-        if c == 0xe8:
+        if c == 0xe8 and i + 5 <= len(code):
             t = base + i + 5 + struct.unpack_from('<i', code, i + 1)[0]
             if t in want_calls:
                 want_calls[t].append(base + i)
-        elif c in (0x48, 0x4c) and code[i + 1] == 0x8d and code[i + 2] & 0xc7 == 0x05:
+        elif (c in (0x48, 0x4c) and i + 7 <= len(code)
+              and code[i + 1] == 0x8d and code[i + 2] & 0xc7 == 0x05):
             t = base + i + 7 + struct.unpack_from('<i', code, i + 3)[0]
             if t in want_lea:
                 want_lea[t].append(base + i)

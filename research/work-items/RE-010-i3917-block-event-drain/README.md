@@ -1,4 +1,4 @@
-# RE-010 #3917: block event recorders, five `send` instances and the end-of-block drain 0x51fd0d0
+# RE-010 #3917: block event recorders, five `send` instances, the TWAP and order entries, four event record drops and the end-of-block drain 0x51fd0d0
 
 Target: Linux x86-64 node #115 `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Static comparison; neither ELF is executed.
@@ -12,15 +12,17 @@ Target: Linux x86-64 node #115 `artifacts/node/115/hl-node`, SHA-256
 | `0x51ca7d0..0x51cab05` | 821 | 729 | 23 | `Recorder<OrderStatus>::send` |
 | `0x51cab10..0x51cae90` | 896 | 796 | 25 | `Recorder<Fill>::send` |
 | `0x51cae90..0x51cb28f` | 1,023 | 963 | 15 | `Recorder<Trade>::send` |
+| `0x51ce9b0..0x51cee15` | 1,125 | 1,037 | 22 | TWAP change, with `Recorder<Twap>::send` inlined; tail-called at 0x51f9cdb and 0x51fa80b |
+| `0x51cee20..0x51cf35c` | 1,340 | 1,262 | 20 | order change; tail-called at 0x51f9fab and 0x51faa2a |
 | `0x51fd0d0..0x51fe96d` | 6,301 | 5,717 | 148 | drain of all eight recorders, called at 0x5488eab |
 
-Six windows, 10,653 bytes, equal outside relocation fields. They confirm the drain model in `src/bridge/src/finalized_withdrawal.rs`
+Twelve windows, 18,282 bytes, equal outside relocation fields. They confirm the drain model in `src/bridge/src/finalized_withdrawal.rs`
 (`RecordingLedger::end_block`) and the element widths and writers of `RE-012-i3927-block-event-lines`, with these additions.
 
 ## What the functions do
 
 ```rust
-fn send(&mut self, delay: bool, now: &NaiveDateTime, event: T, block: Block) {
+fn send(&mut self, delay: bool, now: NaiveDateTime, event: T, block: Block) {
     match &mut self.mode {                                             // +0xb0 of the recorder
         Mode::EventLine => self.writer.write(now, &event),             // the caller's time
         Mode::ByBlock(events) => events.push(event),
@@ -31,6 +33,16 @@ fn group(writer, events, number, time, delay) {
     let now = Utc::now(), plus 0.1 s if delay;
     writer.write(now, &Group { local_time: now, block_time: time, block_number: number, events });
 }
+twap(change):
+    if the TWAP recorder is set: send(delay, utc_now(), Twap { time, state, status, twap_id }, block)
+order(change):
+    if the order recorder is not set: drop the change and return
+    now = utc_now();
+    match change {
+        Pending { order, user, builder, status, time } => self.pending.push(OrderStatus { hash: None, .. }),   // +0x398
+        Done { order, user, hash, builder, status, time } => send(delay, now, OrderStatus { .. }, block),
+        Flush => for event in take(&mut self.pending) { send(delay, now, event, block) },
+    }
 drain:
     let Block { number, time: Some(time) } = self.block else { return };   // +0xb50, +0xb58
     for each of the 8 recorders that is set, in slot order (+0x3b0, 0xc8 each):
@@ -42,6 +54,13 @@ drain:
 * The clock is read again for every group, so `local_time` differs between streams of one block. `Mode::EventLine` does not read it.
 * An event that arrives in `Streaming` mode before the first block time is dropped without a line.
 * The one-element form is an array `[T; 1]` moved into the same helper that takes the drain's vector.
+* An order change that waits gets no hash; all events of one flush share one clock reading. The clock is read even if the
+  change only waits. A change for a recorder that is not set is dropped, so nothing waits for it.
+* The time goes to `send` and to the line writer by value. With a reference, the order entry keeps the end of the time's
+  lifetime after the empty batch is freed and does not free it with a tail call (1,341 bytes); with only `send` by value it copies the time
+  in the loop (1,358 bytes).
+* The part of an order event at +0xa8 is a type of its own, 56 bytes wide and led by an optional list of 32-byte items: the vtables at
+  0x64a3ad8 and 0x64a3e28 hold its drop glue 0x51c7b90, size 56 and alignment 8.
 * A trade holds a niche wider than its string's near its start (`Option<u64>`, the side's TWAP id fits); with only the string, the
   compiler puts the block number in front of the events and the body differs.
 * A fill event is an address and a body with its own drop glue (0x51c4100). A misc event owns, among others, a B-tree map.
@@ -55,14 +74,32 @@ drain:
 of each function correspond one to one between the harness and the node (`offline.log`). `--verify` rejects a flipped byte.
 Two clean builds agree.
 
+## Event records
+
+| Extent | Bytes | Raw equal | Relocations | Record | Reached from |
+|---|---:|---:|---:|---|---|
+| `0x51affa0..0x51b04b3` | 1,299 | 1,211 | 24 | seven slots, 632-byte matches | 0x51f9c70 +0x4b |
+| `0x51b2500..0x51b2a13` | 1,299 | 1,211 | 24 | seven slots, 648-byte matches | 0x51fa7a0 +0x4b |
+| `0x51b0ea0..0x51b13a3` | 1,283 | 1,195 | 24 | eight slots, 632-byte matches | 0x5192060 |
+| `0x51b3c20..0x51b4123` | 1,283 | 1,197 | 24 | eight slots, 648-byte matches | 0x5192240 |
+
+These are the drop glue of the records a block hands to its recorders: the book journal records of
+[RE-006-i3915-book-event-release](../RE-006-i3915-book-event-release/README.md), compiled in this crate. The layouts, the release order
+and the seven and eight slot forms come from that packet. New here is that its tag 3 payload is the `OrderChange` of the order entry
+(`Pending`, `Done`, `Flush` in declaration order; the glue tests them as 0, 1 and 2) and that this copy has it inlined. The 1,299 and 1,283
+byte pairs differ only in field offsets and the element stride. The jump tables are compared arm by arm. This is compiler output, so it is
+registered as rust-core and adds no first-party credit.
+
 ## Limits
 
-* `harness/base` is the source of `RE-012-node115-abci-latency-record/probe/base`; only `Writer::write` takes the time by reference here.
+* `harness/base/src` is the unchanged source of `RE-012-node115-abci-latency-record/probe/base`.
   Its line writer prints `Debug`, not JSON. The bodies of the callees are not part of these windows.
 * The element types are stand-ins with the right size and owned parts. Plain words stand for fields without drop glue. Names come
   from the stream names and the earlier packets.
-* `Recorder::send` compiled for `OracleUpdate`, `SystemAction` and `Twap` is not matched here. In the node the TWAP instance is inlined in
-  0x51ce9b0, and 0x51cee20 is the order entry with its list of waiting events at +0x398; both are still open.
+* `Recorder::send` compiled for `OracleUpdate` and `SystemAction` is not matched here, and no node address is identified for either.
+* The names `Pending`, `Done` and `Flush`, `builder`, `hash` and `status`, and the declaration order of the fields, are inferred. The target
+  fixes sizes, offsets, owned parts and which fields each arm moves. `Recorders::record` stands for the dispatchers 0x51f9c70 and
+  0x51fa7a0 and `Recorders::builder` for the line writer's use of the builder part; neither is a claim about their bodies.
 * Components follow the only inventory leads (`RE-001-node115-function-owners`; 0x51ca4e0 has none and goes with 0x51ca7d0). The owning
   crate is not proved. No gate changes.
 

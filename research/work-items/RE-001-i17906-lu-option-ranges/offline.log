@@ -1,0 +1,59 @@
+d04616c298ccd4bbb76c9bf75f93bf16caaf504d
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+test_node115_lu_opt_hpa_sec_leaves*.py
+Before (exact tests)
+FAILED (errors=9)
+NameError: name '_text' is not defined. Did you mean: 'next'?
+NameError: name '_U64' is not defined
+After (artifact present)
+test_main_fails_closed_without_binary (test_node115_lu_opt_hpa_sec_leaves_identity.IdentityTests.test_main_fails_closed_without_binary) ... skipped 'binary present'
+Ran 13 tests in 44.778s
+OK (skipped=1)
+ok - tamper hex-flip fails verifier
+ok - tamper strict-count fails verifier
+ok - tamper injected-overlap fails verifier
+ok - tamper injected-overlap cites overlap
+ok - strict recount hpa_sec_nshards
+ok - strict recount hpa_sec_max_alloc
+ok - strict recount hpa_sec_max_bytes
+ok - strict recount hpa_sec_bytes_after_flush
+ok - strict recount hpa_sec_batch_fill_extra
+ok - total bytes 2675
+ok - total strict 735
+21 passed, 0 failed
+Missing artifact (isolated copy)
+Ran 1 test in 0.000s
+OK
+test_node115_lu_opt_leaves_bin_cleanup*.py
+Before (exact tests)
+FAILED (errors=6)
+NameError: name '_text' is not defined. Did you mean: 'next'?
+NameError: name '_U64' is not defined
+After (artifact present)
+test_main_fails_closed_without_binary (test_node115_lu_opt_leaves_bin_cleanup_identity.IdentityTests.test_main_fails_closed_without_binary) ... skipped 'binary present'
+Ran 13 tests in 1.738s
+OK (skipped=1)
+ok - strict opt_abort_conf == 36
+ok - strict opt_cache_oblivious == 36
+ok - strict opt_trust_madvise == 36
+ok - strict opt_confirm_conf == 36
+ok - strict opt_hpa == 36
+ok - strict bin_cleanup == 71
+ok - strict bin_setup_52f60 == 31
+ok - strict bin_setup_52fc0_head == 61
+ok - strict bin_setup_e91c0_head == 66
+ok - strict bin_alloc_65150_fastpath == 50
+ok - total bytes == 1759
+ok - total strict == 459
+ok - tamper-layout clean run passes
+ok - tamper hex-flip fails verifier
+ok - tamper strict-count fails verifier
+ok - tamper altered range fails identity
+ok - adjacent prior range is disjoint
+ok - tamper injected-overlap fails verifier
+ok - tamper injected-overlap cites prior and exact range
+32 passed, 0 failed
+Missing artifact (isolated copy)
+Ran 1 test in 0.000s
+OK

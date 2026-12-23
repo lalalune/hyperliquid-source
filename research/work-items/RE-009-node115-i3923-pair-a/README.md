@@ -16,7 +16,7 @@ The seed catalogue has no inferred seeds. No remote query or submission.
 
 Change types: non-ui
 
-Proof of change: The [registered comparison](../RE-002-node115-pc-field-writers/windows.json)
+Proof of change: The [original comparison](../RE-002-node115-pc-field-writers/windows.json)
 already resolves the issue's four fixed-byte discrepancies. It leaves 11
 relocations per writer. Here two unmodified [Rust probe](../RE-009-node115-abci-pc-stock-rmp/)
 builds give the same two unlinked bodies, each used at two addresses.
@@ -105,6 +105,17 @@ bash "$p/build.sh"
 python3 -B -O "$p/verify.py"
 ```
 
+## Registration
+
+[windows.json](windows.json) replaces the entire six-row
+`RE-002-node115-pc-field-writers/windows.json` shard. The four ABCI
+rows preserve each prior candidate and point to the four complete
+placements in linked-code.bin. Both Exchange rows retain the original
+sources, relocation lists and hashes. The RE-002 comparison and its pins
+remain available for replay. `verify.py --emit` also reconstructs the
+replacement shard under the same scratch directory. The ordinary replay
+checks the active shard and rejects duplicate registration.
+
 ## Results and limitations
 
 All 16 distinct destinations match previously linked [encoder](../RE-002-node115-rmp-encode-link/)
@@ -113,7 +124,6 @@ Eight fresh helper bodies agree outside their own RELAs. Eight have unequal
 extents, listed in the log and marked with null fixed differences. No aligned
 credit for those eight. This establishes four caller placements only.
 Historical source types, a single integrated build, recursive calls, unwind
-identity and full ABCI identity remain open. No registry edit, new ranges or
-gate request. Repository-wide checks belong to the coordinator. Next test
+identity and full ABCI identity remain open. No new ranges or gate changes. Repository-wide checks belong to the coordinator. Next test
 which fixed-width writer calls must stay outlined to reproduce the 658-byte
 and 405-byte borrowed write_uint bodies in this same build.

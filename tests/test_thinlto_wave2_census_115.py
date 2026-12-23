@@ -37,8 +37,20 @@ class ThinLtoWave2Census115Tests(unittest.TestCase):
         cov = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', self.components)
         rows = [r for r in cov['windows'] if r['id'].startswith('node115-w2-thinlto-')]
         self.assertEqual((len(rows), sum(r['bytes'] for r in rows)), (869, 583475))
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 441)
-        bound = {}
+        # The ordered writer can be the original census row or its exact
+        # seven-call placement, including the full original candidate.
+        writer, = [r for r in rows if r['id'] == 'node115-w2-thinlto-2935e30']
+        packet = PACKET.parent / 'RE-005-node115-i3907-step2-b'
+        candidate = (packet / 'candidate.json').read_bytes()
+        self.assertEqual(hashlib.sha256(candidate).hexdigest(),
+                         '58d62fb2126916ba4b9de510788080a436ab191bbf1a140bc0c8dc5566820024')
+        linked, = json.loads(candidate)['windows']
+        ordered = writer['evidence'] == linked['evidence']
+        expected = linked if ordered else linked['prior_candidate']
+        self.assertEqual({k: writer[k] for k in expected}, expected)
+        self.assertEqual(writer['raw_equal_bytes'], 680 if ordered else 652)
+        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 441 + ordered)
+        bound = {linked['id']: linked['target_body_sha256']} if ordered else {}
         for stem, expected in (('hashbrown-thinlto-capacity', 7), ('hashbrown-thinlto-foldhash', 1),
                                ('hashbrown-thinlto-inserts', 6), ('hashbrown-rate-hashes', 1),
                                ('hashbrown-siphash-callers', 1), ('json-slice-lookahead', 1),
@@ -144,7 +156,7 @@ class ThinLtoWave2Census115Tests(unittest.TestCase):
         withdrawn = {r['id'] for r in withdrawn['restored'] + withdrawn['dropped']}
         placed = [r for r in rows if r['id'] in bound and r['id'] not in withdrawn]
         self.assertEqual(len([r for r in rows if r['id'] in bound and r['id'] in withdrawn]), 32)
-        self.assertEqual(len(placed), 410)
+        self.assertEqual(len(placed), 410 + ordered)
         for row in placed:
             self.assertTrue(row['raw_equal'])
             self.assertEqual(row['source']['body_sha256'], bound[row['id']])

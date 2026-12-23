@@ -1,0 +1,17 @@
+d718358ec051fbd51bacefab7a116a1ba0706cd5
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+matched=576876 promotion_declines=26398 invalid_unchanged=5
+cargo test --locked --offline --manifest-path src/node115-abci/Cargo.toml passed=257 failed=0 ignored=1
+growth status=101
+assertion `left == right` failed: n=2 cap=2 head=1 k=0
+shift status=101
+assertion `left == right` failed: n=0 cap=0 head=0 k=0
+promotion status=101
+assertion `left == right` failed
+corrected status=0
+matched=576876 promotion_declines=26398 invalid_unchanged=5

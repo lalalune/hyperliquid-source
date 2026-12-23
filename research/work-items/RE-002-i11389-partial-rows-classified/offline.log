@@ -1,0 +1,84 @@
+$ sha256sum artifacts/node/115/hl-node research/catalogue/byte-coverage.json
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+ba6340b68e4d56bd154366a25aa7cadbeb2cd3c9821c911cdd38fef0ce2560e3  research/catalogue/byte-coverage.json
+$ git rev-parse HEAD
+08e782023b18634e8586235b0457bd5b641c9e5c
+$ python3 -B research/work-items/RE-002-i11389-partial-rows-classified/classify.py --freeze
+imm64-constant	12 rows	27855 B
+instruction	6 rows	3238 B
+operand-constant	7 rows	4366 B
+stale-in-catalogue	3 rows	375 B
+0x14664c0 2200 48 imm64-constant imm64 23363b829578cdb9 x1 in .text | 262cc28c2b3cb740; imm64 004938ca859381c4 x1 in .text | 5648e02838d2b11d; imm64 296ec26b9a3607d2 x2 in .text | 0dc
+0x14da3d0 513 16 imm64-constant imm64 52b285dcc4b367fb x3 in .text | 935d727ff355b335; imm64 de78858330543857 x3 in .text | f0d2eafe407987f2
+0x15d0080 209 10 instruction insn mov/mov; insn mov/None
+0x16d0190 513 16 imm64-constant imm64 52b285dcc4b367fb x3 in .text | 935d727ff355b335; imm64 de78858330543857 x3 in .text | f0d2eafe407987f2
+0x1718220 279 7 instruction operand mov [rax, qword ptr [rbx + 0x20] | rdi, qword ptr [rbx + 0x38]]; operand mov [rsi, qword ptr [rbx + 0x28] | rax, qword ptr [rbx + 0x20]]; insn
+0x176bce0 113 2 operand-constant operand mov [eax, dword ptr [rbx + 0x138] | eax, dword ptr [rbx + 0x128]]; operand mov [ecx, dword ptr [rbx + 0x138] | ecx, dword ptr [rbx + 0x128]]
+0x29624c0 953 32 imm64-constant imm64 7a8e7472c26f427f x3 in .text | 2f456e410106cdb4; imm64 8fc9cf335bb7d1dc x1 in .text | 355cca2a861bf6d1; imm64 7a8e7472c26f427f x3 in .text | 2f4
+0x298d2f0 1719 4 operand-constant operand mov [dword ptr [rsp + 0x3b], ecx | dword ptr [rsp + 0x38], eax]; operand mov [dword ptr [rsp + 0x38], eax | dword ptr [rsp + 0x3b], ecx]
+0x298e150 1710 4 operand-constant operand mov [dword ptr [rsp + 0x33], ecx | dword ptr [rsp + 0x30], eax]; operand mov [dword ptr [rsp + 0x30], eax | dword ptr [rsp + 0x33], ecx]
+0x29951e0 354 17 instruction operand mov [r9, qword ptr [rsi + 0x30] | r10, qword ptr [rsi + 0x30]]; operand mov [r11, r9 | r11, r10]; operand movzx [r10d, r8b | r9d, r8b]; operan
+0x29e3690 744 8 instruction imm add [rdi, -0x90 | rdi, -0xa8]; operand mov [rax, qword ptr [r12 + 0x18] | rdi, qword ptr [r12 + 0x30]]; operand mov [rsi, qword ptr [r12 + 0x20] |
+0x29e9260 173 8 stale-in-catalogue recorded differing offsets are equal in the registered candidate
+0x29e9a40 96 4 stale-in-catalogue recorded differing offsets are equal in the registered candidate
+0x29efc10 176 8 operand-constant operand mov [rdi, qword ptr [rbx + 0x3e0] | rdi, qword ptr [rbx + 0x430]]; operand lea [r15, [rbx + 0x410] | r15, [rbx + 0x460]]; operand mov [rdi, qw
+0x29f6e50 513 16 imm64-constant imm64 52b285dcc4b367fb x3 in .text | 935d727ff355b335; imm64 de78858330543857 x3 in .text | f0d2eafe407987f2
+0x29f7060 535 16 imm64-constant imm64 67c2086887b147e8 x1 in .text | f8dda95a7d345721; imm64 a58a8890a9155bb9 x1 in .text | 1a7e0370efe65d32
+0x2a5f020 918 16 imm64-constant imm64 df41c43e080d495a x1 in .text | 5685d5cd0595827a; imm64 613d8096baff2199 x1 in .text | 7683fc27e9504184
+0x2a8e250 1926 16 imm64-constant imm64 277541aff18618c2 x2 in .text | 10bb7b223ddbcc87; imm64 7034197ead8d34b9 x2 in .text | b3502d521a95d510
+0x2a8e9e0 1659 16 imm64-constant imm64 277541aff18618c2 x2 in .text | 10bb7b223ddbcc87; imm64 7034197ead8d34b9 x2 in .text | b3502d521a95d510
+0x2a93c50 95 8 operand-constant operand lea [rdi, [rbx + 0x6c0] | rdi, [rbx + 0x1d0]]; imm add [rbx, 0x6e0 | rbx, 0x238]; operand lea [rdi, [rbx + 0x6c0] | rdi, [rbx + 0x1d0]]; imm a
+0x2aac2a0 64 8 operand-constant operand movzx [eax, byte ptr [rdi + 0x1eb2] | eax, byte ptr [rdi + 0x178]]; imm add [rdi, 0xf20 | rdi, 0xa8]; operand mov [byte ptr [rbx + 0x1eb1], 0 
+0x2aadfc0 489 11 operand-constant operand mov [r12, qword ptr [rbx + 0x2a8] | r12, qword ptr [rbx + 0x288]]; operand cmp [byte ptr [rbx + 0x2d0], 3 | byte ptr [rbx + 0x2b0], 3]; operan
+0x2cf0080 571 16 imm64-constant imm64 c191b552c2026282 x1 in .text | fa9ff2ed60dea516; imm64 f90d5b4b49473fe6 x1 in .text | 88e5762faa4c991a
+0x2e5ef30 12084 32 imm64-constant imm64 74af90ee247b4769 x1 in .text | 59fe077f3cc93cb6; imm64 58d5c12460846df3 x1 in .text | cf271d0564c57632; imm64 5072ba0960bee397 x1 in .text | bdc
+0x2e7a850 5470 16 imm64-constant imm64 f96d0471a1b0c460 x1 in .text | 72be5c449ccd50bc; imm64 dba8c15c60cfb6a0 x1 in .text | 61a05b731899f9b4
+0x36e0eb0 106 8 stale-in-catalogue recorded differing offsets are equal in the registered candidate
+0x58ca280 826 9 instruction insn add/inc; insn inc/None; insn nop/None
+0x58cd140 826 9 instruction insn add/inc; insn inc/None; insn nop/None
+$ python3 -B research/work-items/RE-002-i11389-partial-rows-classified/classify.py --check
+classes.json reproduces
+imm64-constant	12 rows	27855 B
+instruction	6 rows	3238 B
+operand-constant	7 rows	4366 B
+stale-in-catalogue	3 rows	375 B
+0x14664c0 2200 48 imm64-constant imm64 23363b829578cdb9 x1 in .text | 262cc28c2b3cb740; imm64 004938ca859381c4 x1 in .text | 5648e02838d2b11d; imm64 296ec26b9a3607d2 x2 in .text | 0dc
+0x14da3d0 513 16 imm64-constant imm64 52b285dcc4b367fb x3 in .text | 935d727ff355b335; imm64 de78858330543857 x3 in .text | f0d2eafe407987f2
+0x15d0080 209 10 instruction insn mov/mov; insn mov/None
+0x16d0190 513 16 imm64-constant imm64 52b285dcc4b367fb x3 in .text | 935d727ff355b335; imm64 de78858330543857 x3 in .text | f0d2eafe407987f2
+0x1718220 279 7 instruction operand mov [rax, qword ptr [rbx + 0x20] | rdi, qword ptr [rbx + 0x38]]; operand mov [rsi, qword ptr [rbx + 0x28] | rax, qword ptr [rbx + 0x20]]; insn
+0x176bce0 113 2 operand-constant operand mov [eax, dword ptr [rbx + 0x138] | eax, dword ptr [rbx + 0x128]]; operand mov [ecx, dword ptr [rbx + 0x138] | ecx, dword ptr [rbx + 0x128]]
+0x29624c0 953 32 imm64-constant imm64 7a8e7472c26f427f x3 in .text | 2f456e410106cdb4; imm64 8fc9cf335bb7d1dc x1 in .text | 355cca2a861bf6d1; imm64 7a8e7472c26f427f x3 in .text | 2f4
+0x298d2f0 1719 4 operand-constant operand mov [dword ptr [rsp + 0x3b], ecx | dword ptr [rsp + 0x38], eax]; operand mov [dword ptr [rsp + 0x38], eax | dword ptr [rsp + 0x3b], ecx]
+0x298e150 1710 4 operand-constant operand mov [dword ptr [rsp + 0x33], ecx | dword ptr [rsp + 0x30], eax]; operand mov [dword ptr [rsp + 0x30], eax | dword ptr [rsp + 0x33], ecx]
+0x29951e0 354 17 instruction operand mov [r9, qword ptr [rsi + 0x30] | r10, qword ptr [rsi + 0x30]]; operand mov [r11, r9 | r11, r10]; operand movzx [r10d, r8b | r9d, r8b]; operan
+0x29e3690 744 8 instruction imm add [rdi, -0x90 | rdi, -0xa8]; operand mov [rax, qword ptr [r12 + 0x18] | rdi, qword ptr [r12 + 0x30]]; operand mov [rsi, qword ptr [r12 + 0x20] |
+0x29e9260 173 8 stale-in-catalogue recorded differing offsets are equal in the registered candidate
+0x29e9a40 96 4 stale-in-catalogue recorded differing offsets are equal in the registered candidate
+0x29efc10 176 8 operand-constant operand mov [rdi, qword ptr [rbx + 0x3e0] | rdi, qword ptr [rbx + 0x430]]; operand lea [r15, [rbx + 0x410] | r15, [rbx + 0x460]]; operand mov [rdi, qw
+0x29f6e50 513 16 imm64-constant imm64 52b285dcc4b367fb x3 in .text | 935d727ff355b335; imm64 de78858330543857 x3 in .text | f0d2eafe407987f2
+0x29f7060 535 16 imm64-constant imm64 67c2086887b147e8 x1 in .text | f8dda95a7d345721; imm64 a58a8890a9155bb9 x1 in .text | 1a7e0370efe65d32
+0x2a5f020 918 16 imm64-constant imm64 df41c43e080d495a x1 in .text | 5685d5cd0595827a; imm64 613d8096baff2199 x1 in .text | 7683fc27e9504184
+0x2a8e250 1926 16 imm64-constant imm64 277541aff18618c2 x2 in .text | 10bb7b223ddbcc87; imm64 7034197ead8d34b9 x2 in .text | b3502d521a95d510
+0x2a8e9e0 1659 16 imm64-constant imm64 277541aff18618c2 x2 in .text | 10bb7b223ddbcc87; imm64 7034197ead8d34b9 x2 in .text | b3502d521a95d510
+0x2a93c50 95 8 operand-constant operand lea [rdi, [rbx + 0x6c0] | rdi, [rbx + 0x1d0]]; imm add [rbx, 0x6e0 | rbx, 0x238]; operand lea [rdi, [rbx + 0x6c0] | rdi, [rbx + 0x1d0]]; imm a
+0x2aac2a0 64 8 operand-constant operand movzx [eax, byte ptr [rdi + 0x1eb2] | eax, byte ptr [rdi + 0x178]]; imm add [rdi, 0xf20 | rdi, 0xa8]; operand mov [byte ptr [rbx + 0x1eb1], 0 
+0x2aadfc0 489 11 operand-constant operand mov [r12, qword ptr [rbx + 0x2a8] | r12, qword ptr [rbx + 0x288]]; operand cmp [byte ptr [rbx + 0x2d0], 3 | byte ptr [rbx + 0x2b0], 3]; operan
+0x2cf0080 571 16 imm64-constant imm64 c191b552c2026282 x1 in .text | fa9ff2ed60dea516; imm64 f90d5b4b49473fe6 x1 in .text | 88e5762faa4c991a
+0x2e5ef30 12084 32 imm64-constant imm64 74af90ee247b4769 x1 in .text | 59fe077f3cc93cb6; imm64 58d5c12460846df3 x1 in .text | cf271d0564c57632; imm64 5072ba0960bee397 x1 in .text | bdc
+0x2e7a850 5470 16 imm64-constant imm64 f96d0471a1b0c460 x1 in .text | 72be5c449ccd50bc; imm64 dba8c15c60cfb6a0 x1 in .text | 61a05b731899f9b4
+0x36e0eb0 106 8 stale-in-catalogue recorded differing offsets are equal in the registered candidate
+0x58ca280 826 9 instruction insn add/inc; insn inc/None; insn nop/None
+0x58cd140 826 9 instruction insn add/inc; insn inc/None; insn nop/None
+
+$ python3 research/work-items/RE-002-i11389-partial-rows-classified/store_order.py
+0x298d2f0 insns 404 404 mnemonics_equal True FixedBytes len in r8d call 20
+  +0x242 mov dword ptr [rsp + 0x3b], ecx | mov dword ptr [rsp + 0x38], eax
+  +0x246 mov dword ptr [rsp + 0x38], eax | mov dword ptr [rsp + 0x3b], ecx
+  two adjacent stores swapped: True
+0x298e150 insns 402 402 mnemonics_equal True FixedBytes len in r8d call 32
+  +0x251 mov dword ptr [rsp + 0x33], ecx | mov dword ptr [rsp + 0x30], eax
+  +0x255 mov dword ptr [rsp + 0x30], eax | mov dword ptr [rsp + 0x33], ecx
+  two adjacent stores swapped: True
+RESULT store-order
+exit 0

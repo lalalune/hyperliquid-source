@@ -257,7 +257,7 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x30004f0	621	proved-compared	proved	component:l1-shared	own-type	node115-harness-rematch-01-30004f0	l1-shared		
 0x3000760	653	proved-compared	proved	component:l1-shared	own-type	node115-harness-rematch-01-3000760	l1-shared		
 0x30009f0	653	proved-compared	proved	component:l1-shared	own-type	node115-harness-rematch-01-30009f0	l1-shared		
-0x3003e70	383	packet-proved-uncompared	lead	component:l1-shared	callers-first-party				residual-ownership sole-caller-owned (only referrer 0x3090750)
+0x3003e70	383	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-range-map-cleanup-3003e70	foundation	rust-core	residual-ownership sole-caller-owned (only referrer 0x3090750)
 0x3005060	125	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-residual-collection-3005060	foundation	rust-core	
 0x30051b0	265	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-map-drop-table56-30051b0	foundation	rust-core	residual-ownership sole-caller-owned (only referrer 0x33c1930)
 0x302f6c0	222	registered-with-dependency-tag	proved	sysroot:core	copy	node115-xcopy-302f6c0	l1-shared	rust-core	
@@ -662,7 +662,7 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x5373380	552	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-ser2-consensus-5373380	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
 0x53735b0	600	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-i3923-abci-struct-prim-w3-53735b0	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
 0x5373810	670	lead-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-votes-quorum-5373810	l1-shared		
-0x5373ab0	900	lead-uncompared	lead	component:l1-shared	callers-first-party				
+0x5373ab0	900	lead-compared	lead	component:l1-shared	callers-first-party	node115-votes-quorum-5373ab0	l1-shared		
 0x53779c0	1060	lead-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-get-quorum-53779c0	l1-shared		
 0x5377df0	1060	lead-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-get-quorum-5377df0	l1-shared		
 0x5378220	10297	proved-uncompared	proved	component:l1-shared	own-location				residual-ownership own-location

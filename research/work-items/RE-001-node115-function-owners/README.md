@@ -30,8 +30,8 @@ python3 blind.py --check           # blind.tsv, blind-promoted.tsv
 ```
 
 The first run decodes all functions (about two minutes) into the ignored `work/` folder. `owners.py --commit <commit>` rebuilds the tables for a newer registry.
-`owners.tsv.gz` is in Git LFS and still holds the rows from before the *Sysroot impls* correction; `owners-patch.tsv` holds the 2,576 rows that
-differ. `owners.stored('owners.tsv')` joins them, and `--check` and the other scripts read that. A script that opens the `.gz` alone sees the old rows.
+`owners.tsv.gz` is in Git LFS and still holds the rows from before the *Sysroot impls* correction; `owners-patch.tsv` holds the 2,610 rows that
+differ (2,576 from the *Sysroot impls* correction and 34 out-of-scope rows removed from `serialization` by honoring the inventory `scope` column). `owners.stored('owners.tsv')` joins them, and `--check` and the other scripts read that. A script that opens the `.gz` alone sees the old rows.
 
 | File | Content |
 | --- | --- |
@@ -377,6 +377,12 @@ begin with the new one.
   type-owners.tsv gives RawSignatureTracker to l1-shared (l1/src/raw_signature_tracker.rs). They go to l1-shared without a tag. The serde_json
   labels name the harness record (VoteTrackerInner<...>) that reproduced the layout; the short field-name loads ("h", "s", "c" slices of a
   string pool) are not a VoteTracker type name. l1_shared_moves.py (check_derived) re-reads the string loads; output in l1-shared-lead-moves.log.
+- l1-shared-lead (issue 3914, 2026-12-23), agreed with consensus-lead and action-wire-lead: the five BlsRSBytes {R_bytes, s_bytes}
+  serializers that RE-008-node115-consensus-owner-corrections had given to l1-shared as a default (0x23bd7e0 0x3663f60 0x534c140,
+  573 B; 0x23bda20 0x534c020, 284 B) move to action-wire. Owner from callers only: the three larger bodies are called only from
+  Serialize for RegisterValidatorAction windows (action-wire; type-owners basis payload), the two smaller only from vendored
+  serialize_entry. The type's file is unknown; if it turns out to be consensus BLS code, they move again. l1_shared_moves.py
+  (check_callers) re-reads the direct calls; rows in moved-windows.tsv; no dependency tag.
 - node-runtime-lead review (issue 3927, 2026-12-18) applied the drop-glue convention to node-runtime: 123 windows (49,294 B) that
   this table proves to be drop glue (31 `drop-slot`, 92 `copy` of a drop slot or a `rust-core` drop window) keep component
   node-runtime and gain `dependency: rust-core`. Rows of `moved-windows.tsv`; see
@@ -493,8 +499,14 @@ begin with the new one.
 - info-api-lead review (issue #3921, 2026-12-22) moved 2 windows out of info-api. 0x2a38440 (the eth_usingBigBlocks
   flag read closure under the profiled lock) has two direct call sites, both in evm-rpc 0x2a24be0 (evm_rpc.rs:454
   handler), and moves to evm-rpc. 0x3dd4ec0 (a differing-callee copy of the info builder-keys body) has one direct
-  caller, the l1-shared vote helper 0x451db50, and moves to l1-shared. Labels are unchanged. Only direct call/jmp rel32
+  caller, the l1-shared vote helper 0x451db50, and moves to l1-shared. (2026-12-23: the hourly copy registration placed 0x3dd4ec0 back under info-api by inheritance, since l1-shared is a SHARED caller there; the row is dropped from moved-windows.tsv and the owner is an open doubt.) Labels are unchanged. Only direct call/jmp rel32
   sites were searched. [info_api_moves.py](info_api_moves.py) checks each row; its output is info-api-lead-moves.log.
+- info-api-lead review (issue #3921, 2026-12-23) moved 3 profiled-lock closures out of info-api. They were registered under
+  info-api by RE-012-node115-profiled-reads-01 and -locks-02 because an older info-api inventory listed them. Each is called
+  only from a generic foundation lock wrapper, and every caller of that wrapper is an unregistered function with a proved
+  own-Location owner: 0x2a5ac50 and 0x4fc7980 (via 0x29be600 / 0x4f1a940 from 0x2af7150 / 0x4dfe6d0,
+  node/src/consensus/execution_state.rs:128) move to consensus; 0x4fc1160 (via 0x4f2baf0 from 0x4ec71b0, node/src/artifact.rs:26)
+  moves to node-runtime. Ids, extents, labels and sources are unchanged. HOP_MOVES in info_api_moves.py checks the two hops.
 - risk-lead review (issue 3916, 2026-12-22): the outcome name template expander `0x4491460` (885 B) and the name length check
   `0x4491be0` (363 B) of RE-007-i3916-outcome-name-templates move from risk to exchange (component only; ids, extents, sources and
   relocation evidence unchanged). Neither has a Location or type string of its own. `check_slot_chains()` in `risk_moves.py` walks
@@ -513,6 +525,11 @@ begin with the new one.
   `0x4692c80`, `0x5942670`, 25 B each, label unchanged) move from bridge to action-wire. Each loads the text
   `struct VoteEthDepositAction`, and `type-owners.tsv` gives that type to action-wire (payload part), as for every other
   `VoteEthDepositAction` window. `bridge_moves.py` checks text and type owner (`TYPE_MOVES`).
+- bridge-lead review (issue 3917, 2026-12-23): `0x3f0e380` (224 B, constructor) and `0x3f0e460` (520 B, accept wrapper), both from
+  bridge-p01, move from bridge to l1-shared. Their only direct caller `0x3691520` (unregistered) loads `l1_vote_tracker` and calls
+  both; `0x3f0e460` calls the l1-shared raw signature tracker add `0x368eeb0` (`raw_signature_tracker.rs:231`) with the object
+  `0x3f0e380` built (String at +0, L1Map at +0x18, the RawSignatureTracker serializer layout). No bridge function calls either.
+  `bridge_moves.py` checks caller, text and callee (`TRACKER_MOVES`); the packets' own README sections give the details.
 
 Three label-only `Chain` candidates were checked through their specialized `variant_seed` callees and relocated variant-name tables (issue #11362). Only `0x268fe60` is `Chain` and moves to constants. `0x23c1930` is `GovCategory` and stays in action-wire; `0x2690710` is `BoleOperation` and moves to exchange. The two mislabels are corrected. The shared 643-byte outer body is only a shape match and is not used as type evidence. See [RE-001-node115-chain-decoder-owners](../RE-001-node115-chain-decoder-owners/README.md).
 

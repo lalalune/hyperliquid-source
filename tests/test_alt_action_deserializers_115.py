@@ -32,11 +32,16 @@ REVIEWED_OWNERS = packet.REVIEWED_OWNERS
 
 
 def exchange_lead_restore():
-    """moved.restore limited to the exchange-lead derived-code moves (issue 3919); earlier moves stay in REVIEWED_OWNERS."""
+    """moved.restore limited to the exchange-lead derived-code moves (issue 3919) and the later owner moves of
+    this packet's windows in RE-001 moved-windows.tsv (for example the bridge-lead move of 0x29209a0, issue 3917);
+    earlier moves stay in REVIEWED_OWNERS."""
     import runpy
     owners = ROOT / 'research/work-items/RE-001-node115-function-owners'
     restore = runpy.run_path(str(owners / 'moved.py'))['restore']
     ids = {r['window_id'] for r in runpy.run_path(str(owners / 'exchange_moves.py'))['rows']()}
+    moved = (owners / 'moved-windows.tsv').read_text().splitlines()[1:]
+    ids |= {r[1] for r in (line.split('\t') for line in moved)
+            if r[1].startswith(packet.PREFIX) and int(r[0], 16) not in REVIEWED_OWNERS}
     return lambda windows: [restore([w])[0] if w['id'] in ids else w for w in windows]
 
 class ActionDeserializers(unittest.TestCase):

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3924-pending-guard-4210fa0",
+      "label": "evm_raw_tx pending transaction expiry, duplicate and replacement guard (0x4210fa0, extent mismatch)",
+      "component": "action-dispatch",
+      "target": "node115",
+      "start": 69275552,
+      "end": 69276881,
+      "comparison_mode": "extent-mismatch",
+      "target_body_sha256": "791b03165de065779268ad4a6d9bab7580cb56066965073734a0aa81a158a7e7",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Full #115 FDE and full rustc 1.95.0 ThinLTO STT_FUNC check, unequal extents, three action-8 callers",
+      "source": {
+        "path": "research/work-items/RE-010-node115-i3924-step2-b/guard.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 1330,
+        "body_sha256": "b5fb62e1337dfb27de85dfd0f6386b2c2ef53a0771c09f55bce16f23e3e83474"
+      },
+      "evidence": "research/work-items/RE-010-node115-i3924-step2-b/records.json"
+    }
+  ]
+}

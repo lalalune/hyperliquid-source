@@ -40,24 +40,24 @@ always wins. A lead that the residual-ownership verdicts give to another owner (
 state reviewed-owned-elsewhere and leaves the bounds. A registered-claim lead whose window a later review moved to another component (moved-windows.tsv) gets state
 registered-claim-moved-out and leaves the first-party bounds.
 
-## Result (2026-12-22)
+## Result (2026-12-23)
 
 | State | Functions | Bytes |
 | --- | ---: | ---: |
 | proved-compared: owner proved l1-shared, window registered | 229 | 557,506 |
 | proved-uncompared: owner proved l1-shared, no window | 29 | 165,690 |
 | packet-proved-compared: not proved by the owner table, an ownership packet ties it here, window registered | 217 | 145,656 |
-| packet-proved-uncompared: same, no window | 20 | 12,068 |
-| lead-compared: owner is a lead, window registered | 77 | 54,739 |
-| lead-uncompared: owner is a lead, no window | 9 | 7,739 |
+| packet-proved-uncompared: same, no window | 19 | 11,685 |
+| lead-compared: owner is a lead, window registered | 78 | 55,639 |
+| lead-uncompared: owner is a lead, no window | 8 | 6,839 |
 | owned-here-registered-elsewhere | 10 | 16,439 |
 | registered-claim-moved-out (not counted) | 25 | 13,467 |
 | reviewed-owned-elsewhere: residual-ownership verdict names another owner (not counted) | 16 | 9,472 |
 | registered-here-owned-elsewhere (not counted) | 23 | 11,194 |
-| registered-with-dependency-tag (not first-party credit) | 69 | 34,852 |
+| registered-with-dependency-tag (not first-party credit) | 70 | 35,235 |
 
-First-party bounds: lower 495 functions (880,920 B: owner proved, or packet-proved);
-upper 591 functions (959,837 B: plus open leads); open leads 96 functions (78,917 B).
+First-party bounds: lower 494 functions (880,537 B: owner proved, or packet-proved);
+upper 590 functions (959,454 B: plus open leads); open leads 96 functions (78,917 B).
 
 Packet evidence used: RE-008 type family UniqueKeyState 62 (48,255 B), RE-008 type family ValueState 53 (36,592 B), RawSignatureTracker writer 58 (35,073 B), residual-ownership sole-caller-owned 28 (13,972 B), residual-ownership prior-packet 7 (6,460 B), copies of RE-008 type family UniqueKeyState 5 (5,278 B), copies of RE-008 type family ValueState 4 (2,855 B), RE-008 type family HardQuorumPolicy 3 (2,262 B), residual-ownership named-string 6 (1,854 B), residual-ownership own-location 1 (1,811 B), RE-008 type family VoteTrackerItem 3 (1,719 B), RE-008 type family ConsensusTxHash 5 (1,471 B), residual-ownership sole-caller-in-file 1 (212 B).
 
@@ -111,7 +111,9 @@ the 155 functions that remain; offline.log has the run.
   (basis layer: consensus 0x1efc350 0x4049cb0; foundation/vendored-crates 0x184f030 0x2fd5d00 0x4826980, and the
   rmp any_inner instances 0x1995520 0x327f3a0 0x4912500) and MultiSigVecData 0x31fe860 (basis split).
 
-So no window of a settled l1-shared type is registered under another component. The check reads only derive
+So no window of a settled l1-shared type is registered under another component. The same run checks the
+converse: none of the 534 registered l1-shared windows (no dependency tag) loads one of the 1,356 derive strings of
+a type that type-owners.tsv gives to any owner other than l1-shared (foreign_check in offline.log). The check reads only derive
 strings: it says nothing about functions of l1-shared types that load no such string (serializers, helpers).
 
 ## What this does not show

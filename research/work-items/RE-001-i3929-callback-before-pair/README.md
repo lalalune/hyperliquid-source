@@ -21,7 +21,3 @@ from the root with Rust 1.95.0 for Linux x86-64. ThinLTO uses 16 units,
 inline threshold 450 and loop rotation header limit two. LLVM common-destination branch folding threshold is set to zero to retain the separate tag and length exits. This is a local compiler setting, not a claim about the node build.
 [Records](records.json) show 118/126 raw, 118/118 fixed, 2 placements
 and 126 mutations. No captured code runs.
-
-Registry note (2026-12-23). RE-011-i3922-server-glue-unit-sweep registers 0x22fa120, so this packet's shard is empty.
-verify.py still compares and records the function, requires the registered window to
-have the same extent and target body, and adds no second window.

@@ -1,31 +1,18 @@
-"""Exact-shape controls for _va_bytes() in tools/node115_lu_merge_redistribute.py.
-
-The verifier runs its checks only under __main__, so the test imports it
-and reads a scratch image through _va_bytes().
-"""
-import importlib.util
+"""Exact address and length checks on the live merge_redistribute verifier."""
+import sys
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import node115_lu_merge_redistribute as verifier  # noqa: E402
+
 DATA = bytes(range(256)) * 64
-
-
-def load_tool():
-    spec = importlib.util.spec_from_file_location(
-        'node115_lu_merge_redistribute',
-        ROOT / 'tools' / 'node115_lu_merge_redistribute.py')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
 
 
 class VaBytesExactTests(unittest.TestCase):
     def test_va_bytes_exact_int_va_and_n(self):
-        tool = load_tool()
-
         def va_bytes(va, n):
-            return tool._va_bytes(DATA, va, n)
+            return verifier._va_bytes(DATA, va, n)
 
         # Bool/below-base va wrapped to the file tail before the fix;
         # negative n and past-EOF ranges returned wrong/truncated bytes.
@@ -38,6 +25,9 @@ class VaBytesExactTests(unittest.TestCase):
             va_bytes(0x500, 4)
         with self.assertRaisesRegex(ValueError, 'positive'):
             va_bytes(0x1010, -4)
+        with self.assertRaisesRegex(ValueError, 'positive'):
+            va_bytes(0x1010, 0)
+        self.assertEqual(va_bytes(0x1000 + len(DATA) - 1, 1), DATA[-1:])
         with self.assertRaisesRegex(ValueError, 'past end'):
             va_bytes(0x1000 + len(DATA) - 2, 16)
         self.assertEqual(va_bytes(0x1000, 4), DATA[:4])

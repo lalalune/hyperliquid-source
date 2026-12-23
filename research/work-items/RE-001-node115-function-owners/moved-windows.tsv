@@ -1137,7 +1137,6 @@ start_va	window_id	old_component	old_dependency	new_component	new_dependency	old
 0x50dd6e0	node115-dcopy-50dd6e0	storage		foundation		
 0x50df110	node115-dcopy-50df110	storage		foundation		
 0x2a38440	node115-info-profiled-read-2a38440	info-api		evm-rpc		
-0x3dd4ec0	node115-dcopy-3dd4ec0	info-api		l1-shared		
 0x184f600	node115-risk-perp-data-byte-visitor-184f600	risk	vendored-crates	orderbook		PerpData visit_seq on a byte slice (0x184f600)
 0x2d4a140	node115-fp-dbg-w1-risk-2d4a140	risk		orderbook		risk Visitor::expecting(struct PerpData) (0x2d4a140)
 0x2d4a650	node115-fp-dbg-w1-risk-2d4a650	risk		orderbook		risk Visitor::expecting(struct UserData) (0x2d4a650)
@@ -1150,3 +1149,114 @@ start_va	window_id	old_component	old_dependency	new_component	new_dependency	old
 0x4692c80	node115-fp-w3-exp-166-struct-voteethdepositaction-4692c80	bridge		action-wire		
 0x5942670	node115-fp-w3-exp-166-struct-voteethdepositaction-5942670	bridge		action-wire		
 0x595aff0	node115-abci-startup-version-595aff0	abci		node-runtime		Startup state and expected hardfork version check (0x595aff0)
+0x2a5ac50	node115-profiled-lock-2a5ac50	info-api		consensus		
+0x4fc7980	node115-profiled-read-4fc7980	info-api		consensus		
+0x4fc1160	node115-profiled-read-4fc1160	info-api		node-runtime		
+0x23bd7e0	node115-fp-ser2-consensus-23bd7e0	l1-shared		action-wire		l1 struct serialize BlsRSBytes {R_bytes, s_bytes} (0x23bd7e0)
+0x23bda20	node115-fp-ser2-consensus-23bda20	l1-shared		action-wire		l1 struct serialize BlsRSBytes {R_bytes, s_bytes} (0x23bda20)
+0x3663f60	node115-fp-ser2-consensus-3663f60	l1-shared		action-wire		l1 struct serialize BlsRSBytes {R_bytes, s_bytes} (0x3663f60)
+0x534c020	node115-fp-ser2-consensus-534c020	l1-shared		action-wire		l1 struct serialize BlsRSBytes {R_bytes, s_bytes} (0x534c020)
+0x534c140	node115-fp-ser2-consensus-534c140	l1-shared		action-wire		l1 struct serialize BlsRSBytes {R_bytes, s_bytes} (0x534c140)
+0x1958030	node115-alt-decode5-1958030	foundation		foundation	vendored-crates	
+0x1a7bd70	node115-alt-decode5-1a7bd70	foundation		foundation	vendored-crates	
+0x32a9920	node115-alt-decode5-32a9920	foundation		foundation	vendored-crates	
+0x32fb020	node115-alt-decode5-32fb020	foundation		foundation	vendored-crates	
+0x49eff30	node115-alt-decode5-49eff30	foundation		foundation	vendored-crates	
+0x4bed180	node115-alt-decode5-4bed180	foundation		foundation	vendored-crates	
+0x1905f30	node115-alt-decode3-1905f30	foundation		foundation	vendored-crates	
+0x1908840	node115-alt-decode3-1908840	foundation		foundation	vendored-crates	
+0x1914770	node115-alt-decode3-1914770	foundation		foundation	vendored-crates	
+0x1946f90	node115-alt-decode3-1946f90	foundation		foundation	vendored-crates	
+0x195d870	node115-alt-decode3-195d870	foundation		foundation	vendored-crates	
+0x198fa70	node115-alt-decode3-198fa70	foundation		foundation	vendored-crates	
+0x19edcd0	node115-alt-decode3-19edcd0	foundation		foundation	vendored-crates	
+0x1a16cb0	node115-alt-decode3-1a16cb0	foundation		foundation	vendored-crates	
+0x1ac2c80	node115-alt-decode3-1ac2c80	foundation		foundation	vendored-crates	
+0x1ad2420	node115-alt-decode3-1ad2420	foundation		foundation	vendored-crates	
+0x1b5f110	node115-alt-decode3-1b5f110	foundation		foundation	vendored-crates	
+0x1c2a830	node115-alt-decode3-1c2a830	foundation		foundation	vendored-crates	
+0x313baf0	node115-alt-decode3-313baf0	foundation		foundation	vendored-crates	
+0x3149740	node115-alt-decode3-3149740	foundation		foundation	vendored-crates	
+0x3187480	node115-alt-decode3-3187480	foundation		foundation	vendored-crates	
+0x31bf410	node115-alt-decode3-31bf410	foundation		foundation	vendored-crates	
+0x33bf940	node115-alt-decode3-33bf940	foundation		foundation	vendored-crates	
+0x33c68a0	node115-alt-decode3-33c68a0	foundation		foundation	vendored-crates	
+0x48dcbb0	node115-alt-decode3-48dcbb0	foundation		foundation	vendored-crates	
+0x499c210	node115-alt-decode3-499c210	foundation		foundation	vendored-crates	
+0x49eca20	node115-alt-decode3-49eca20	foundation		foundation	vendored-crates	
+0x49fe300	node115-alt-decode3-49fe300	foundation		foundation	vendored-crates	
+0x4a29960	node115-alt-decode3-4a29960	foundation		foundation	vendored-crates	
+0x4a48270	node115-alt-decode3-4a48270	foundation		foundation	vendored-crates	
+0x4a64490	node115-alt-decode3-4a64490	foundation		foundation	vendored-crates	
+0x4a68bb0	node115-alt-decode3-4a68bb0	foundation		foundation	vendored-crates	
+0x4a8e080	node115-alt-decode3-4a8e080	foundation		foundation	vendored-crates	
+0x4b1d130	node115-alt-decode3-4b1d130	foundation		foundation	vendored-crates	
+0x4b2a3c0	node115-alt-decode3-4b2a3c0	foundation		foundation	vendored-crates	
+0x4b903c0	node115-alt-decode3-4b903c0	foundation		foundation	vendored-crates	
+0x1b22ea0	node115-alt-decode7-1b22ea0	foundation		foundation	vendored-crates	
+0x1b57560	node115-alt-decode7-1b57560	foundation		foundation	vendored-crates	
+0x3124800	node115-alt-decode7-3124800	foundation		foundation	vendored-crates	
+0x3139540	node115-alt-decode7-3139540	foundation		foundation	vendored-crates	
+0x31942c0	node115-alt-decode7-31942c0	foundation		foundation	vendored-crates	
+0x31a2bd0	node115-alt-decode7-31a2bd0	foundation		foundation	vendored-crates	
+0x4a0c190	node115-alt-decode7-4a0c190	foundation		foundation	vendored-crates	
+0x4b00e60	node115-alt-decode7-4b00e60	foundation		foundation	vendored-crates	
+0x1a24370	node115-p02-decode-1a24370	foundation		foundation	vendored-crates	
+0x335d760	node115-p02-decode-335d760	foundation		foundation	vendored-crates	
+0x4a038d0	node115-p02-decode-4a038d0	foundation		foundation	vendored-crates	
+0x1eaa1c0	node115-state-json-readers-1eaa1c0	foundation		foundation	vendored-crates	
+0x1eed360	node115-state-json-readers-1eed360	foundation		foundation	vendored-crates	
+0x1f45980	node115-state-json-readers-1f45980	foundation		foundation	vendored-crates	
+0x1f74a20	node115-state-json-readers-1f74a20	foundation		foundation	vendored-crates	
+0x18f74f0	node115-alt-decode18-18f74f0	foundation		foundation	vendored-crates	
+0x33a2a10	node115-alt-decode18-33a2a10	foundation		foundation	vendored-crates	
+0x499dd30	node115-alt-decode18-499dd30	foundation		foundation	vendored-crates	
+0x1e68620	node115-abci-tracker-json-1e68620	foundation		foundation	vendored-crates	
+0x1f89dd0	node115-abci-tracker-json-1f89dd0	foundation		foundation	vendored-crates	
+0x3ffdde0	node115-foundation-median-stream-json-3ffdde0	foundation		foundation	vendored-crates	
+0x1a13720	serde-family-b-1a13720	foundation		foundation	vendored-crates	
+0x1eda470	serde-family-b-1eda470	foundation		foundation	vendored-crates	
+0x403cd20	serde-family-b-403cd20	foundation		foundation	vendored-crates	
+0x4008df0	node115-p07-json2b-4008df0	foundation		foundation	vendored-crates	
+0x402b240	node115-p07-json2b-402b240	foundation		foundation	vendored-crates	
+0x40da1f0	node115-p07-json2b-40da1f0	foundation		foundation	vendored-crates	
+0x411e5d0	node115-p07-json2b-411e5d0	foundation		foundation	vendored-crates	
+0x3f0e380	node115-i3917-bridge-vote-tracker-new-3f0e380	bridge		l1-shared		l1_vote_tracker state constructor: { name: String (from &str), two f64, L1Map::default() }, map built first and dropped on unwind; called once by 0x3691520 with the name l1_vote_tracker (0x3f0e380)
+0x3f0e460	node115-i3917-bridge-signature-accept-3f0e460	bridge		l1-shared		signature vote accept wrapper: match add(t, signers, weights, set) { Some(_votes) => true, None => false } around the two-kind signature tracker add 0x368eeb0, dropping both vote maps inline; called by 0x3691520 (0x3f0e460)
+0x18952d0	node115-alt-action-deserialize-18952d0	action-wire		action-wire	rust-core	
+0x18a6ff0	node115-alt-action-deserialize-18a6ff0	action-wire		action-wire	rust-core	
+0x1da69d0	node115-alt-action-deserialize-1da69d0	action-wire		action-wire	rust-core	
+0x1db4870	node115-alt-action-deserialize-1db4870	action-wire		action-wire	rust-core	
+0x21d7ec0	node115-alt-action-deserialize-21d7ec0	action-wire		action-wire	rust-core	
+0x21db9b0	node115-alt-action-deserialize-21db9b0	action-wire		action-wire	rust-core	
+0x2305d80	node115-alt-action-deserialize-2305d80	action-wire		action-wire	rust-core	
+0x2783390	node115-alt-action-deserialize-2783390	action-wire		action-wire	rust-core	
+0x2930920	node115-alt-action-deserialize-2930920	action-wire		action-wire	rust-core	
+0x29338e0	node115-alt-action-deserialize-29338e0	action-wire		action-wire	rust-core	
+0x2abeef0	node115-alt-action-deserialize-2abeef0	action-wire		action-wire	rust-core	
+0x2c92300	node115-alt-action-deserialize-2c92300	action-wire		action-wire	rust-core	
+0x2ded540	node115-alt-action-deserialize-2ded540	action-wire		action-wire	rust-core	
+0x2e00280	node115-alt-action-deserialize-2e00280	action-wire		action-wire	rust-core	
+0x3006290	node115-alt-action-deserialize-3006290	action-wire		action-wire	rust-core	
+0x301d390	node115-alt-action-deserialize-301d390	action-wire		action-wire	rust-core	
+0x302d110	node115-alt-action-deserialize-302d110	action-wire		action-wire	rust-core	
+0x34ad190	node115-xcopy-34ad190	action-wire		action-wire	rust-core	
+0x36dd220	node115-aw-hip3-outlined-drop-36dd220	action-wire		action-wire	rust-core	
+0x36ddf40	node115-aw-vote-drop-options-36ddf40	action-wire		action-wire	rust-core	
+0x36de520	node115-xcopy-36de520	action-wire		action-wire	rust-core	
+0x38fb0b0	node115-xcopy-38fb0b0	action-wire		action-wire	rust-core	
+0x3b63d40	node115-alt-action-deserialize-3b63d40	action-wire		action-wire	rust-core	
+0x3d08df0	node115-fp-action-dispatch-error-drop-copy-error_drop-c3d08df0-3d08df0	action-wire		action-wire	rust-core	
+0x3d0ac90	node115-aw-inline-global-vote-drop-3d0ac90	action-wire		action-wire	rust-core	
+0x3d0f9b0	node115-xcopy-3d0f9b0	action-wire		action-wire	rust-core	
+0x3d5a110	node115-xcopy-3d5a110	action-wire		action-wire	rust-core	
+0x3d92be0	node115-xcopy-3d92be0	action-wire		action-wire	rust-core	
+0x3f3fd20	node115-xcopy-3f3fd20	action-wire		action-wire	rust-core	
+0x44e0810	node115-fp-action-dispatch-error-drop-copy-error_drop-c44e0810-44e0810	action-wire		action-wire	rust-core	
+0x4534b90	node115-xcopy-4534b90	action-wire		action-wire	rust-core	
+0x4869930	node115-alt-action-deserialize-4869930	action-wire		action-wire	rust-core	
+0x50efbe0	node115-alt-action-deserialize-50efbe0	action-wire		action-wire	rust-core	
+0x53da290	node115-alt-action-deserialize-53da290	action-wire		action-wire	rust-core	
+0x562cd80	node115-alt-action-deserialize-562cd80	action-wire		action-wire	rust-core	
+0x57a9190	node115-alt-action-deserialize-57a9190	action-wire		action-wire	rust-core	
+0x594f4f0	node115-alt-action-deserialize-594f4f0	action-wire		action-wire	rust-core	

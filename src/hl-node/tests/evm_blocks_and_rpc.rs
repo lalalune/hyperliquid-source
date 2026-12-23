@@ -890,7 +890,7 @@ fn eth_get_logs_filtering_limits_and_oversized_response_budget() {
 }
 
 #[test]
-fn negative_controls_historical_refusal_missing_heights_and_strict_param_validation() {
+fn negative_controls_ignored_block_argument_missing_heights_and_strict_param_validation() {
     let dir = TempDir::new("negative-controls");
     let mut eng = NodeEngine::open_or_restore(ChainName::Testnet, &dir.0).unwrap();
 
@@ -916,7 +916,8 @@ fn negative_controls_historical_refusal_missing_heights_and_strict_param_validat
     let addr_hex = format_hex_20(&[0x11; 20]);
     let unknown_hash = format_hex_32(&[0xab; 32]);
 
-    // 1. Historical heights/hashes on tip-only state queries MUST refuse with -32000.
+    // 1. #115 decodes and then ignores the block argument of the account reads
+    // (RE-012-i11361-simulation-context): each reply is the one for the current state.
     for (method, params) in [
         ("eth_getBalance", format!(r#"["{addr_hex}","0x1"]"#)),
         ("eth_getBalance", format!(r#"["{addr_hex}","earliest"]"#)),
@@ -929,7 +930,13 @@ fn negative_controls_historical_refusal_missing_heights_and_strict_param_validat
             addr,
             &format!(r#"{{"jsonrpc":"2.0","id":1,"method":"{method}","params":{params}}}"#),
         );
-        assert_eq!(resp["error"]["code"], -32000, "{method} {params} -> {resp}");
+        let current = params.rsplit_once(',').unwrap().0;
+        let want = post_rpc(
+            addr,
+            &format!(r#"{{"jsonrpc":"2.0","id":1,"method":"{method}","params":{current}]}}"#),
+        );
+        assert!(want["result"].is_string(), "{method} {current}] -> {want}");
+        assert_eq!(resp, want, "{method} {params}");
     }
 
     // 2. Unexecuted heights (0, 1, 99) on executed-block-only by-number methods MUST fail closed (-32603).

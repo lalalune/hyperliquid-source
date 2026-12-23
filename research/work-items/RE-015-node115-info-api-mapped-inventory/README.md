@@ -129,6 +129,42 @@ foundation `0x2f16080` <- dex-registry `0x2f151b0` <- info-api `0x2eb4e10` <- in
 `0x2ebe9d0` <- foundation `0x2f15e00` <- info-api `0x2f13180`. Both chains reach info-api, so the owner stays.
 Result: 706 owned (489,252 B) + 25 callee-only + 4 vtable-slot = **735 FDEs (515,924 B)**, 627 registered windows.
 
+## Refresh at e66749bc19 (2026-12-23)
+
+Five windows registered under info-api after the last snapshot. `0x2f01c60` and `0x2f01e20` (vendored-crates serde
+`[T; 2]` JSON writers) are reached from info-api through one foundation helper each (`0x2ebe140`, `0x2ec5650`) and are owned.
+The profiled-lock closures `0x2a42560` (foundation `0x29b8740`, called from info-api `0x2969340`, abci_state_info_handler.rs:600)
+and `0x2a49610` (query chain) stay info-api. Three more profiled-lock closures were registered under info-api only because
+this inventory once listed them: `0x2a5ac50` and `0x4fc7980` (callers reach consensus execution_state.rs:128) and `0x4fc1160`
+(reaches node-runtime artifact.rs:26) were moved to those components (RE-001-node115-function-owners `info_api_moves.py`,
+HOP_MOVES) and are not in the scope. The vtable-slot rows `0x2e04bc0`, `0x2e4c860` and `0x2e33360` were registered under
+foundation (rust-core and vendored-crates tags), so they leave the scope; `0x2cfe100` is still a vtable-slot row.
+Result: 708 owned (489,728 B) + 25 callee-only (24,376 B) + 1 vtable-slot (738 B) = **734 FDEs (514,842 B)**, 631 registered
+windows.
+
+After the rebase onto 364d01f246, four more windows came in: `0x2ebdee0` and `0x2ec72d0` (p14 info views, called from info-api
+`0x2f13e00`), `0x2eea240` (was callee-only, now registered; caller info-api `0x2eed5f0`), `0x2f175e0` (registered by dex-registry,
+address-taken only) and the copy `0x2437740`. `0x3dd4ec0` is back under info-api: the hourly copy registration places it by
+inheritance because its one caller is in a shared component. `0x23ddd90` left for orderbook. Owner doubt: the copy `0x2437740`
+(drop glue, owners.tsv lead node-runtime) was placed under info-api from its two registered callers (L4 `0x23dc4e0`/`0x23dcd80`);
+its six unregistered callers are orderbook and dex-registry leads.
+Result: 711 owned (490,516 B) + 24 callee-only (23,822 B) + 1 vtable-slot (738 B) = **736 FDEs (515,076 B)**, 636 registered
+windows.
+
+## Refresh at f99127f233 (2026-12-23)
+
+Twelve more windows are registered under info-api. Most are FDEs that were already owned (query-chain, src-cited and
+bracketed rows such as 0x2a3af70, 0x2a3c600, 0x2a4a560, 0x2a58040, 0x2a588d0). Three callee-only rows are now registered
+(0x237b7f0, 0x2a389f0, 0x2b91db0). Two new owned FDEs are rust-core drop glue registered under info-api with the rust-core
+dependency tag: 0x29e9260 (ArcInner of Vec of 64-byte rows, sole caller info-api 0x2a36bc0) and 0x29e9a40 (ArcInner of Vec of
+224-byte rows, sole caller info-api 0x2a59830). 0x2313e10 (callee-only before) was registered by foundation as rust-core map
+drop glue, so it leaves the scope. 0x2a50930 (2,855 B) is no longer bracketed by info-api windows; its owners.tsv lead is
+sysroot:std (open double claim node-runtime / info-api), so the callee-only rule does not take it either and it leaves the
+scope. 0x2a51d10 changes class from bracketed residual to callee-only (sole caller foundation 0x29b4ca0, called from info-api
+0x297a7d0). Caller walks are in offline.log.
+Result: 714 owned (488,396 B) + 21 callee-only (21,237 B) + 1 vtable-slot (738 B) = **736 FDEs (510,371 B)**, 648 registered
+windows. The count is unchanged, so progress.json keeps total_function_windows 736.
+
 ## Reproduce & Verify
 
 ```sh

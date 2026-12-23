@@ -4,7 +4,8 @@ Target: Linux x86-64 node 115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8
 Issue: 3921 (part list info-api-p01). Static reading only; the captured binary is not executed.
 
 The part list allocated these functions to info-api by address proximity. This packet records who
-references each one. It registers no window, changes no gate and claims no byte match. The check compares only binary-derived fields, so later registrations do not break it.
+references each one. It registers no window, changes no gate and claims no byte match. The check compares only binary-derived fields, so later registrations do not break it:
+`--check` recomputes the callers of every referrer whose callers observations.json lists, also when that referrer is registered by now.
 
 `owners.py` checks the binary digest, finds each target's `.eh_frame` FDE (`tools/fde_extents.py`),
 then lists every `call`/`jmp rel32`, RIP-relative operand and `R_X86_64_RELATIVE` slot that

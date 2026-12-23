@@ -29,6 +29,16 @@ Every placed relocation displacement (`S + A - P`) is computed strictly from non
 - Intra-packet callee: `0x5345700` -> `0x5b9dab0` (`node115-i3917-bridge-w4-5b9dab0`).
 - Honestly remaining masked relocations (`2 / 31`): unregistered inner vote-tracker callees in `0x3f0e920` (`+0x33`) and `0x3f0eb10` (`+0x33`).
 
+## Exception tables of `0x3f0e920` and `0x3f0eb10` (#11364)
+
+The code of both vote wrappers matched, but their `.gcc_except_table` records did not
+([RE-002-node115-unwind-comparison](../RE-002-node115-unwind-comparison/README.md), result `call-site-ranges`).
+In #115 each table starts with a row without landing pad for `0..0x90` (`0..0xe0`), which covers the call to the
+inner vote function at `+0x32`. The first build compiled the placeholder inner functions in the wrappers' codegen
+unit, so LLVM saw that they cannot unwind and left the row out. They now sit in a module of their own, `inner`, and
+so in another unit, in both `w4_a` and `w4_b`: the records of both bins equal #115 (16 units, Linux,
+`tools/unwind_compare_115.py`). The code of the four windows is unchanged.
+
 ## Verification & Negative Controls
 
 ```bash

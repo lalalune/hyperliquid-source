@@ -324,6 +324,98 @@ fn register_referrer_needs_fee_credit_and_preserves_code_ownership_on_restart() 
 }
 
 #[test]
+fn set_referrer_refuses_just_the_missing_code_and_charges_the_nonce() {
+    let dir = Dir::new("missing-referrer");
+    let mut engine = dir.open();
+    let body = L1Action::SetReferrer { code: "absent" }.encode(ContainerMode::Map).unwrap();
+    let user = signer(&signed(&body, NOW));
+    engine.credit_spot_user_balance(user, 0, 0).unwrap();
+    let tx_payload = encode_payload(NOW, &[signed(&body, NOW), signed(&body, NOW)]).unwrap();
+    engine.apply_block(NodeBlock { height: 1, round: 1, proposer_id: 0, tx_payload, evm_kvs_writes: vec![] }).unwrap();
+    assert_eq!(engine.last_action_results(), [ActionResult::Rejected(0xa6), ActionResult::Rejected(0xcd)]);
+}
+
+#[test]
+fn set_referrer_connects_a_new_code_to_the_fee_reader_after_restart() {
+    let dir = Dir::new("assigned-referrer");
+    let mut engine = dir.open();
+    list_market(&mut engine);
+    engine.referral_terms_mut().bucket_millis = 86_400_000;
+    let mut tiers = FeeTiers::default();
+    tiers.referral_discount = 0.25;
+    engine.perps_mut().trading.as_mut().unwrap().fee_tiers = Some(tiers);
+    let registration = L1Action::RegisterReferrer { code: "CODE" }.encode(ContainerMode::Map).unwrap();
+    let assignment = L1Action::SetReferrer { code: "CODE" }.encode(ContainerMode::Map).unwrap();
+    let owner = signer(&signed(&registration, NOW));
+    let user = signer(&signed(&assignment, NOW));
+    let trade = orders(vec![order(true, 10_000, 1_000_000)]);
+    for account in [owner, user, signer(&signed(&trade, NOW))] {
+        engine.perps_mut().balances.insert(account, 1_000_000_000_000);
+    }
+    let ask = InsertOrderRequest {
+        oid: 50,
+        user: owner,
+        side: Side::Ask,
+        limit_px: Px(10_000),
+        sz: Sz(1_000_000),
+        tif: Tif::Gtc,
+        reduce_only: false,
+        timestamp: NOW,
+        cloid: None,
+        builder: None,
+    };
+    engine.books_mut().insert_order(0, ask, &mut UnboundedRiskOracle::default(), &mut NoopOverflowSink).unwrap();
+    let records = [&trade, &registration, &assignment].map(|body| signed(body, NOW));
+    let tx_payload = encode_payload(NOW, &records).unwrap();
+    let block = NodeBlock { height: 1, round: 1, proposer_id: 0, tx_payload, evm_kvs_writes: vec![] };
+    let root = engine.apply_block(block).unwrap();
+    assert_eq!(engine.last_action_results()[1..], [ActionResult::Applied, ActionResult::Applied]);
+    engine.persist_checkpoint().unwrap();
+    drop(engine);
+
+    let mut restored = dir.open();
+    assert_eq!(restored.abci_state_root(), root);
+    let tx_payload = encode_payload(NOW + 1, &[signed(&assignment, NOW)]).unwrap();
+    restored.apply_block(NodeBlock { height: 2, round: 2, proposer_id: 0, tx_payload, evm_kvs_writes: vec![] }).unwrap();
+    assert_eq!(restored.last_action_results(), [ActionResult::Rejected(0xcd)]);
+    let config = HttpServerConfig {
+        bind_addr: SocketAddr::from((Ipv4Addr::LOCALHOST, 0)),
+        serve_info: true,
+        serve_evm_rpc: false,
+    };
+    let server = LocalHttpServer::start(Arc::new(RwLock::new(restored)), config).unwrap();
+    for (who, value) in [(owner, "0.0"), (user, "0.25")] {
+        let address = hl_node::engine::format_hex_20(&who);
+        let body = format!(r#"{{"type":"userFees","user":"{address}"}}"#);
+        let reply = http_post(server.local_addr(), "/info", &body).unwrap();
+        assert_eq!(reply.status_code, 200);
+        assert!(reply.body.contains(&format!(r#""activeReferralDiscount":"{value}""#)), "{}", reply.body);
+    }
+    server.stop();
+}
+
+#[test]
+fn claim_rewards_rejects_an_empty_ledger_and_consumes_the_nonce() {
+    let dir = Dir::new("empty-reward");
+    let mut engine = dir.open();
+    let body = L1Action::ClaimRewards {}.encode(ContainerMode::Map).unwrap();
+    let action = signed(&body, NOW);
+    let user = signer(&action);
+    engine.credit_spot_user_balance(user, 0, 0).unwrap();
+    let tx_payload = encode_payload(NOW, &[action, signed(&body, NOW)]).unwrap();
+    let block = NodeBlock { height: 1, round: 1, proposer_id: 0, tx_payload, evm_kvs_writes: vec![] };
+    let root = engine.apply_block(block).unwrap();
+    assert_eq!(engine.last_action_results(), [ActionResult::Rejected(0xaa), ActionResult::Rejected(0xcd)]);
+    engine.persist_checkpoint().unwrap();
+    drop(engine);
+    let mut restored = dir.open();
+    assert_eq!(restored.abci_state_root(), root);
+    let tx_payload = encode_payload(NOW + 1, &[signed(&body, NOW)]).unwrap();
+    restored.apply_block(NodeBlock { height: 2, round: 2, proposer_id: 0, tx_payload, evm_kvs_writes: vec![] }).unwrap();
+    assert_eq!(restored.last_action_results(), [ActionResult::Rejected(0xcd)]);
+}
+
+#[test]
 fn a_scheduled_cancel_is_the_same_after_a_restart() {
     let schedule = L1Action::ScheduleCancel { time: Some(NOW + 16_000) }.encode(ContainerMode::Map).unwrap();
     let record = signed(&schedule, NOW + 10_000);

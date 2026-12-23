@@ -30,6 +30,12 @@ class P07Drops(unittest.TestCase):
         cls.reg = {w["id"]: w for w in reg["windows"]}
         cls.pinned = reg["evidence_sha256"]
         cls.fdes = {f["start"]: f["end"] for f in fde_extents(cls.data)[1] if f["section"] == ".text"}
+        rela = [s for s in sections(cls.data) if s["name"] == ".rela.dyn"][0]
+        cls.relative = {}
+        for p in range(rela["offset"], rela["offset"] + rela["size"], 24):
+            va, info, addend = struct.unpack_from("<QQq", cls.data, p)
+            if info & 0xffffffff == 8:
+                cls.relative[va] = addend
 
     def rd(self, va, n):
         for s in self.secs:
@@ -81,8 +87,11 @@ class P07Drops(unittest.TestCase):
                 d = by_off[x["offset"]]
                 self.assertEqual(int(d["field_target"], 16), dest)
                 self.assertEqual(d["fde_start"], dest in self.fdes)
+                if "got_target" in d:
+                    self.assertEqual(self.relative.get(dest), int(d["got_target"], 16))
                 if d["relmatch"] == "differs":
-                    self.assertTrue(d["fde_start"] and any(c in d["detail"] for c in r["stand_in_callees"]), (r["id"], x["offset"]))
+                    callee = dest if d["fde_start"] else self.relative.get(dest)
+                    self.assertTrue(callee in self.fdes and any(c in d["detail"] for c in r["stand_in_callees"]), (r["id"], x["offset"]))
                 if x["kind"] == 4:
                     self.assertTrue(d["fde_start"] or (d["symbol"], dest) == ("_Unwind_Resume", 0x63F0A50), (r["id"], x["offset"]))
 

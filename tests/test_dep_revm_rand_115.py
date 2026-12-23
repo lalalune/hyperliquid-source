@@ -26,6 +26,15 @@ class RevmRandTests(unittest.TestCase):
         self.assertEqual(census.check(self.image, self.blob, self.doc), (13, 13089, 12408, 45, 10))
         self.assertEqual(len(self.doc["models"]), 8)
         shard = json.loads((ROOT / census.SHARD).read_text())
+        for i, w in enumerate(shard["windows"]):
+            # A later packet may own a window with a fully linked body. It keeps this row.
+            if "prior_candidate" in w:
+                prior = w["prior_candidate"]
+                self.assertIsNone(w["relocations"])
+                self.assertEqual(w["source"]["body_sha256"], w["target_body_sha256"])
+                for k in ("id", "start", "end", "target_body_sha256"):
+                    self.assertEqual(w[k], prior[k])
+                shard["windows"][i] = prior
         self.assertEqual(shard, census.windows(self.doc))
 
     def test_symbols_name_the_target(self):

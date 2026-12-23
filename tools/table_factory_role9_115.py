@@ -247,8 +247,9 @@ def release(control):
     control.use = use - 1
     if use == 1:
         control._dispose()
-        control.weak = weak - 1
-        if weak == 1:
+        post_weak = _signed(_field(control, "weak"), "weak count")
+        control.weak = _signed(post_weak - 1, "weak count")
+        if post_weak == 1:
             control._delete()
             return "destroyed"
         return "disposed"

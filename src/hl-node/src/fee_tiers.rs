@@ -37,8 +37,7 @@ pub struct FeeTiers {
     pub mm: Vec<MmRow>,
     pub stake: Vec<StakeRow>,
     /// The `referralDiscount` of the schedule (tracker +0x88, read at `0x2ed67f8`).
-    /// Only a user whose record has a referrer gets it (`0x3c17390`), and the
-    /// action that sets one refuses the block here, so no fee reads it.
+    /// Only a linked user below the volume cap gets it (`0x3c17390`).
     pub referral_discount: f64,
     /// Volume as a maker and as a taker by day, in units of 0.01 USD.
     days: BTreeMap<Address, BTreeMap<i32, (u64, u64)>>,
@@ -155,10 +154,8 @@ impl FeeTiers {
     /// - the rates and `activeStakingDiscount.bpsOfMaxSupply` come from the
     ///   state that the fees of a fill read (`0x3c18260`); the discount is that of
     ///   the last stake row at or below it (`0x297b540`).
-    /// - #115 reads a trial, its escrow and the date of the last one, a referrer
-    ///   and a staking link from records that only startFeeTrial, setReferrer and
-    ///   linkStakingUser write; those actions refuse the block here, so the reply
-    ///   has the values of a user without them.
+    /// - The caller fills the active referral discount from the linked user
+    ///   and fee-credit rows. Trials and staking links are absent here.
     pub(crate) fn user_fees(
         &self,
         base: [f64; 4],

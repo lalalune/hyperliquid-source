@@ -1,0 +1,72 @@
+RE-007 #3916 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 0x126bde4 0x3db8470 1299 293 instructions
+FDE 0xec33d4 0x44dcf80 548 138 instructions
+FDE 0x12aa518 0x4524e40 369 83 instructions
+0x3db84b0 41833f02 cmp dword ptr [r15], 2
+0x3db84c3 0f104500 movups xmm0, xmmword ptr [rbp]
+0x3db84c7 410f114500 movups xmmword ptr [r13], xmm0
+0x3db84de 488d4848 lea rcx, [rax + 0x48]
+0x3db84e6 488d4808 lea rcx, [rax + 8]
+0x3db8510 4883791000 cmp qword ptr [rcx + 0x10], 0
+0x3db8515 7499 je 0x3db84b0
+0x3db8517 833900 cmp dword ptr [rcx], 0
+0x3db851a 7594 jne 0x3db84b0
+0x3db851c 488b10 mov rdx, qword ptr [rax]
+0x3db8525 e8564a7200 call 0x44dcf80
+0x3db852a 807c244000 cmp byte ptr [rsp + 0x40], 0
+0x3db852f 0f847bffffff je 0x3db84b0
+0x3db8630 48837c244002 cmp qword ptr [rsp + 0x40], 2
+0x3db864c 660f104210 movupd xmm0, xmmword ptr [rdx + 0x10]
+0x3db8651 660f1102 movupd xmmword ptr [rdx], xmm0
+0x3db866f 488d4848 lea rcx, [rax + 0x48]
+0x3db8678 488d5008 lea rdx, [rax + 8]
+0x3db8691 4c8b6a10 mov r13, qword ptr [rdx + 0x10]
+0x3db8695 4d85ed test r13, r13
+0x3db8698 7496 je 0x3db8630
+0x3db869a 833a00 cmp dword ptr [rdx], 0
+0x3db869d 7591 jne 0x3db8630
+0x3db869f 4c8b20 mov r12, qword ptr [rax]
+0x3db86d2 0f8363020000 jae 0x3db893b
+0x3db86f2 4d0faff5 imul r14, r13
+0x3db870a 0f8420ffffff je 0x3db8630
+0x3db875c f20f5eca divsd xmm1, xmm2
+0x3db8770 f20f59c1 mulsd xmm0, xmm1
+0x3db883e e8cd506000 call 0x43bd910
+0x3db8855 48c1e005 shl rax, 5
+0x3db885e 4c892401 mov qword ptr [rcx + rax], r12
+0x3db8862 4c896c0108 mov qword ptr [rcx + rax + 8], r13
+0x3db886c 4889540110 mov qword ptr [rcx + rax + 0x10], rdx
+0x3db8871 4c89740118 mov qword ptr [rcx + rax + 0x18], r14
+0x3db888d e99efdffff jmp 0x3db8630
+rejected later filter JNE -> JE
+rustc 1.95.0 (59807616e 2026-04-14)
+post-ThinLTO _RNvCsgwArm26uU3l_12ntl_share_l15share 55415741564155415453504889d34c8b2648ba4b598638d6c56d344889d848f7e24d8b042448c1ea0b4869d2102700004889d84829d0498b70104839f00f83d1010000498b5008488d044048c1e0054c8b7402204d85f60f8839010000488b51104c0faff20f802b010000498b442408488b004885c00f84a40000004c89f148f7d9490f48ce66480f6ec1f30f7e0d00000000660f62c1660f281500000000660f5cc2660f28d8660f15d8f20f58d866480f6ec0660f62c1660f5cc2660f28c8660f15c8f20f58c8498b4424180f57c0f2480f2a00f20f5ed9f20f59c366480f7ec048beffffffffffffff7f4821f0660f57c948b9ffffffffffffef7f4839c87f32f20f101500000000660f2ed07714660f2e0500000000770a660f28c8eb1431c0eb5df20f5fd0f20f100d00000000f20f5dcaf2480f2cc1660f2e0d00000000480f47c631ed660f2ec9480f4be84989ed4d29f5704c4d8b6424204d8b3c244c89f84829e8706d4989042448895f08488957104c896f184c897720b8010000004889074889f84883c4085b415c415d415e415f5dc3488d3d00000000ff15000000000f99c00fb6c04801f04989ed4d29f5488d35000000004c0f40e848893c2431ff4989d7ff15000000004c89fa488b3c24eb820f99c00fb6c048b9ffffffffffffff7f4801c84929ef488d35000000004c0f40f848893c2431ff4889d5ff15000000004889ea488b3c244c89f8e954ffffff488d15000000004889c7ff1500000000
++8f type=2 A=-4 .LCPI1_0 peer=3db871f S/slot=451210 disp=-67681795 0000304300003045
++9b type=2 A=-4 .LCPI1_1 peer=3db872b S/slot=450170 disp=-67686063 00000000000030430000000000003045
++106 type=2 A=-4 .LCPI1_2 peer=3db878f S/slot=459808 disp=-67647618 000000000000e0c3
++114 type=2 A=-4 .LCPI1_3 peer=3db879d S/slot=459360 disp=-67648824 000000000000e043
++12c type=2 A=-4 .LCPI1_3 peer=3db87c0 S/slot=459360 disp=-67648848 000000000000e043
++13d type=2 A=-4 .LCPI1_4 peer=3db87d1 S/slot=458e50 disp=-67650161 ffffffffffffdf43
++199 type=2 A=-4 .data.rel.ro.*.2 peer=3db892c S/slot=648bb28 disp=33221131 l1/src/clearinghouse/clearinghouse.rs:179:98
++19f type=9 A=-4 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed peer=3db8933 S/slot=64df830 disp=33564429 RELATIVE->0x1680c10
++1b5 type=2 A=-4 .data.rel.ro.*.6 peer=3db8894 S/slot=648ba50 disp=33220887 l1/src/qtys/impl_ntl.rs:70:1
++1c8 type=9 A=-4 _RNvCsgwArm26uU3l_12ntl_share_l114quantity_alert peer=3db889b S/slot=64e4ea8 disp=33586524 RELATIVE->0x4524e40
++1ee type=2 A=-4 .data.rel.ro.*.6 peer=3db88d1 S/slot=648ba50 disp=33220830 l1/src/qtys/impl_ntl.rs:70:1
++201 type=9 A=-4 _RNvCsgwArm26uU3l_12ntl_share_l114quantity_alert peer=3db88d8 S/slot=64e4ea8 disp=33586467 RELATIVE->0x4524e40
++217 type=2 A=-4 .data.rel.ro.*.1 peer=3db893b S/slot=648ba20 disp=33220741 l1/src/clearinghouse/oracle/oracle.rs:433:18
++220 type=9 A=-4 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check peer=3db8942 S/slot=64df620 disp=33563772 RELATIVE->0x1680cbf
+raw 496 /548; 492 fixed + 14 peer fields verified
+rejected displacement bit flip +8f
+rejected displacement bit flip +9b
+rejected displacement bit flip +106
+rejected displacement bit flip +114
+rejected displacement bit flip +12c
+rejected displacement bit flip +13d
+rejected displacement bit flip +199
+rejected displacement bit flip +19f
+rejected displacement bit flip +1b5
+rejected displacement bit flip +1c8
+rejected displacement bit flip +1ee
+rejected displacement bit flip +201
+rejected displacement bit flip +217
+rejected displacement bit flip +220

@@ -93,3 +93,14 @@ identically by the Rust compiler. The error variants, metadata fields and
 source names beyond the observed accesses remain inferred. No helper,
 vtable, caller or whole-ELF credit. Next resolve the error destructor
 dispatch for the scaler's rejected tag at 0x3d57b80.
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads the panic Locations `l1/src/perp_meta.rs:163:38` (asset lookup unwrap) and `287:28` (6 - sz_decimals)
+in 0x3c42660; the harness had that code in `price.rs` (fn digits). It is now in `l1/src/perp_meta.rs` (a `[path]` module,
+`info` and `digits` placed on those lines and columns by padding) and `replay.sh` passes `--remap-path-prefix PACKET/l1=l1`.
+The Location constants now come from that module codegen unit, so the relocation symbols are global `anon.*` names
+instead of local `.data.rel.ro..Lanon.*` sections; `verify.py` checks for `anon`, which both forms contain.
+bodies.bin is unchanged; census.json changed only in those symbol names. The built object lists both Locations as
+node 115 has them, and `tools/panic_locations_115.py` reports 0 first-party Locations without harness code.

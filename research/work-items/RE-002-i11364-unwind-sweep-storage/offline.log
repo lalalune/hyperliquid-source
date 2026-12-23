@@ -1,0 +1,153 @@
+$ (registry at 9487fe9f33) UNWIND_SWEEP_WORK=$TMPDIR/uws python3 -B research/work-items/RE-002-i11364-unwind-sweep-storage/verify.py --rustc-open --cargo-open --jobs 3   (pass 1, packet owner = window source path)
+rustc-open: 48 standalone .rs files across open packets (jobs=3)
+  rustc progress: 48/48 (compiled=12, new_windows=2, new_equal=0)
+cargo-open: 18 unbuilt Cargo.toml crates (min_open=1, jobs=3)
+  [1/18] (7w RE-009-i3910-a-snapshot-vectors) research/work-items/RE-009-i3910-a-snapshot-vectors: fn=3432 bound=4 +win=43 +eq=35 47s 
+  [2/18] (5w RE-008-node115-three-table-drop) research/work-items/RE-008-node115-three-table-drop/harness: fn=413 bound=6 +win=5 +eq=0 4s 
+  [3/18] (4w RE-009-i3910-a-tracker-name) research/work-items/RE-009-i3910-a-tracker-name: fn=470 bound=5 +win=5 +eq=5 4s 
+  [4/18] (2w RE-009-i3910-archive-row-drop) research/work-items/RE-009-i3910-archive-row-drop: fn=3517 bound=10 +win=14 +eq=13 74s 
+  [5/18] (2w RE-009-i3910-a-root-release) research/work-items/RE-009-i3910-a-root-release: fn=453 bound=5 +win=6 +eq=6 4s 
+  [6/18] (2w RE-009-i3910-b-hub-owners) research/work-items/RE-009-i3910-b-hub-owners: fn=3952 bound=11 +win=14 +eq=11 57s 
+  [7/18] (2w RE-009-i3910-evm-hub-owners) research/work-items/RE-009-i3910-evm-hub-owners: fn=571 bound=12 +win=3 +eq=1 4s 
+  [8/18] (1w RE-009-node115-native-block-reads) research/work-items/RE-009-node115-native-block-reads: fn=25764 bound=11 +win=7 +eq=11 375s 
+  [9/18] (1w RE-009-i3910-storage-residual-rebuilds) research/work-items/RE-009-i3910-storage-residual-rebuilds/harness: fn=4114 bound=16 +win=1 +eq=0 47s 
+  [10/18] (1w RE-015-node115-db-hub-dir) research/work-items/RE-015-node115-db-hub-dir/harness: fn=3468 bound=4 +win=1 +eq=1 45s 
+  [11/18] (1w RE-009-node115-db-prefix-key) research/work-items/RE-009-node115-db-prefix-key: fn=446 bound=4 +win=1 +eq=1 4s 
+  [12/18] (1w RE-015-node115-evm-db-table-helpers) research/work-items/RE-015-node115-evm-db-table-helpers/harness: fn=1239 bound=21 +win=12 +eq=12 22s 
+  [13/18] (1w RE-009-i3910-a-leaf-buffer) research/work-items/RE-009-i3910-a-leaf-buffer: fn=440 bound=5 +win=1 +eq=1 4s 
+  [14/18] (1w RE-009-i3910-a-root-dispatch) research/work-items/RE-009-i3910-a-root-dispatch: fn=812 bound=21 +win=22 +eq=19 9s 
+  [15/18] (1w RE-009-i3910-a-root-scalars) research/work-items/RE-009-i3910-a-root-scalars: fn=461 bound=4 +win=0 +eq=0 4s 
+  [16/18] (1w RE-009-i3910-archive-pair-drop) research/work-items/RE-009-i3910-archive-pair-drop: fn=525 bound=9 +win=1 +eq=1 4s 
+  [17/18] (1w RE-009-i3910-b-root-dispatch) research/work-items/RE-009-i3910-b-root-dispatch: fn=799 bound=21 +win=0 +eq=0 7s 
+  [18/18] (1w RE-009-node115-db-table-delete) research/work-items/RE-009-node115-db-table-delete: fn=615 bound=10 +win=1 +eq=1 13s 
+$ UNWIND_SWEEP_WORK=$TMPDIR/uws python3 -B research/work-items/RE-002-i11364-unwind-sweep-storage/verify.py --rustc-open --cargo-open --jobs 3   (pass 2, upstream_owners added; harnesses built in pass 1 are skipped)
+rustc-open: 0 standalone .rs files across open packets (jobs=3)
+cargo-open: 33 unbuilt Cargo.toml crates (min_open=1, jobs=3)
+  [1/33] (16w RE-009-node115-rocksdb-checkpoint-properties) research/work-items/RE-009-node115-rocksdb-checkpoint-properties: fn=24010 bound=35 +win=27 +eq=23 389s 
+  [2/33] (6w RE-009-node115-storage-shard-router-byte-matches) research/work-items/RE-009-node115-storage-shard-router-byte-matches: fn=3483 bound=7 +win=7 +eq=6 51s 
+  [3/33] (6w RE-009-node115-checkpoint-listing) research/work-items/RE-009-node115-checkpoint-listing: fn=3402 bound=12 +win=11 +eq=11 47s 
+  [4/33] (5w RE-008-node115-three-table-drop) research/work-items/RE-008-node115-three-table-drop/harness/up: fn=2703 bound=0 +win=0 +eq=0 45s 
+  [5/33] (5w RE-009-node115-archive-joins) research/work-items/RE-009-node115-archive-joins: fn=26708 bound=118 +win=44 +eq=43 477s 
+  [6/33] (4w RE-009-node115-checkpoint-savep) research/work-items/RE-009-node115-checkpoint-savep: fn=711 bound=10 +win=18 +eq=17 15s 
+  [7/33] (3w RE-009-node115-restore-directory-copy) research/work-items/RE-009-node115-restore-directory-copy: fn=582 bound=4 +win=3 +eq=3 5s 
+  [8/33] (3w RE-009-node115-native-hub-fold) research/work-items/RE-009-node115-native-hub-fold: fn=816 bound=11 +win=0 +eq=1 6s error[E0432]: unresolved import `crate::owned`
+  [9/33] (3w RE-009-node115-loaded-evm-tables) research/work-items/RE-009-node115-loaded-evm-tables: fn=1495 bound=30 +win=18 +eq=16 23s 
+  [10/33] (3w RE-009-i3910-rocksdb-crate-census) research/work-items/RE-009-i3910-rocksdb-crate-census/harness: fn=820 bound=11 +win=0 +eq=0 5s 
+  [11/33] (2w RE-009-node115-db-hub-ownership) research/work-items/RE-009-node115-db-hub-ownership: fn=848 bound=11 +win=2 +eq=3 5s 
+  [12/33] (2w RE-009-node115-archive-admission) research/work-items/RE-009-node115-archive-admission: fn=3420 bound=39 +win=0 +eq=0 11s 
+  [13/33] (2w RE-009-node115-evm-hub-release) research/work-items/RE-009-node115-evm-hub-release: fn=776 bound=8 +win=0 +eq=0 5s 
+  [14/33] (2w RE-009-node115-stored-archive-errors) research/work-items/RE-009-node115-stored-archive-errors: fn=3049 bound=16 +win=1 +eq=1 17s 
+  [15/33] (2w RE-009-node115-archive-join-error) research/work-items/RE-009-node115-archive-join-error: fn=1376 bound=0 +win=0 +eq=0 6s 
+  [16/33] (2w RE-009-node115-core-open-helpers) research/work-items/RE-009-node115-core-open-helpers: fn=795 bound=6 +win=1 +eq=1 6s 
+  [17/33] (1w RE-009-node115-db-shard-guards) research/work-items/RE-009-node115-db-shard-guards: fn=557 bound=4 +win=2 +eq=2 6s 
+  [18/33] (1w RE-009-node115-block-table-keys) research/work-items/RE-009-node115-block-table-keys: fn=523 bound=2 +win=2 +eq=1 6s 
+  [19/33] (1w RE-009-node115-owned-native-open) research/work-items/RE-009-node115-owned-native-open: fn=859 bound=9 +win=0 +eq=0 6s 
+  [20/33] (1w RE-009-node115-checkpoint-hash-cache) research/work-items/RE-009-node115-checkpoint-hash-cache: fn=1605 bound=37 +win=0 +eq=0 12s 
+  [21/33] (1w RE-009-node115-open-family-cleanup) research/work-items/RE-009-node115-open-family-cleanup: fn=697 bound=2 +win=1 +eq=0 7s 
+  [22/33] (1w RE-009-node115-db-router-callers) research/work-items/RE-009-node115-db-router-callers: fn=774 bound=4 +win=1 +eq=1 22s 
+  [23/33] (1w RE-009-node115-checkpoint-scan-errors) research/work-items/RE-009-node115-checkpoint-scan-errors: fn=882 bound=4 +win=1 +eq=1 12s 
+  [24/33] (1w RE-009-node115-restore-mode-dispatch) research/work-items/RE-009-node115-restore-mode-dispatch: fn=908 bound=9 +win=1 +eq=0 11s 
+  [25/33] (1w RE-009-node115-archive-index-clone) research/work-items/RE-009-node115-archive-index-clone: fn=953 bound=17 +win=2 +eq=7 36s 
+  [26/33] (1w RE-009-i3910-b-hub-owners) research/work-items/RE-009-i3910-b-hub-owners/owner: fn=0 bound=0 +win=0 +eq=0 5s 
+  [27/33] (1w RE-009-i3910-b-hub-owners) research/work-items/RE-009-i3910-b-hub-owners/registry: fn=0 bound=0 +win=0 +eq=0 0s 
+  [28/33] (1w RE-009-i3910-evm-hub-owners) research/work-items/RE-009-i3910-evm-hub-owners/owner: fn=0 bound=0 +win=0 +eq=0 1s 
+  [29/33] (1w RE-009-i3910-evm-hub-owners) research/work-items/RE-009-i3910-evm-hub-owners/registry: fn=0 bound=0 +win=0 +eq=0 0s 
+  [30/33] (1w RE-009-i3910-storage-residual-rebuilds) research/work-items/RE-009-i3910-storage-residual-rebuilds/harness/btmap: fn=0 bound=0 +win=0 +eq=0 2s 
+  [31/33] (1w RE-009-node115-evm-open) research/work-items/RE-009-node115-evm-open: fn=19884 bound=6 +win=0 +eq=0 625s 
+  [32/33] (1w RE-009-node115-core-hub) research/work-items/RE-009-node115-core-hub: fn=937 bound=12 +win=0 +eq=0 11s 
+  [33/33] (1w RE-009-node115-evm-hub) research/work-items/RE-009-node115-evm-hub: fn=1863 bound=21 +win=2 +eq=2 15s 
+$ UNWIND_SWEEP_WORK=$TMPDIR/uws python3 -B research/work-items/RE-002-i11364-unwind-sweep-storage/verify.py --report
+REPORT: {
+ "open.equal": {
+  "windows": 134,
+  "fde_bytes": 9352,
+  "lsda_bytes": 4961,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 7,
+  "fde_bytes": 540,
+  "lsda_bytes": 722,
+  "under_8_literal_bytes": 0
+ }
+}
+$ UNWIND_SWEEP_WORK=$TMPDIR/uws python3 -B research/work-items/RE-002-i11364-unwind-sweep-storage/verify.py --open   (after both passes)
+126 open storage windows
+12 RE-009-i3910-storage-snapshot-drops-wave2
+9 RE-009-i3910-archive-cleanup
+8 RE-009-i3910-a-snapshot-vectors
+7 RE-009-node115-checkpoint-set-debug
+7 RE-009-i3910-storage-relocations-wave2
+6 RE-009-i3910-checkpoint-rayon
+5 RE-009-i3910-storage-key-builders-wave1
+3 RE-009-node115-rocksdb-checkpoint-properties
+3 RE-009-i3910-home-scan
+3 RE-009-i3910-checkpoint-scans
+3 RE-009-i3910-checkpoint-folds
+3 RE-009-i3910-checkpoint-consumers
+3 RE-009-node115-checkpoint-listing
+2 RE-009-node115-restore-directory-copy
+2 RE-009-i3910-archive-row-release
+2 RE-009-i3910-archive-system-drop
+2 RE-009-node115-archive-join-error
+2 RE-001-node115-first-party-wave9-consolidation
+2 RE-009-i3910-account-batch
+2 RE-009-i3910-checkpoint-paths
+2 RE-009-i3910-slot-vector-release
+2 RE-009-i3910-contract-decoder
+2 RE-009-i3910-journal-frames
+2 RE-009-i3910-archive-forward
+1 RE-009-node115-native-hub-fold
+1 RE-009-node115-evm-hub-release
+1 RE-009-node115-open-family-cleanup
+1 RE-001-node115-first-party-wave5-consolidation
+1 RE-009-node115-restore-mode-dispatch
+1 RE-009-node115-point-reader-shape
+1 RE-009-i3910-archive-tx-placement
+1 RE-009-i3910-upper-root-drops
+1 RE-009-i3910-archive-number
+1 RE-005-node115-storage-snapshot-fold
+1 RE-009-i3910-point-task
+1 RE-009-i3910-upper-writer
+1 RE-009-i3910-point-output
+1 RE-009-i3910-owned-open
+1 RE-009-i3910-pinned-account-read
+1 RE-009-i3910-slot-release
+1 RE-009-i3910-checkpoint-prune
+1 RE-009-i3910-slot-scan-match
+1 RE-009-i3910-checkpoint-grow
+1 RE-009-i3923-abci-slot-batch
+1 RE-009-i3910-account-visitor
+1 RE-009-i3910-slot-tree
+1 RE-009-i3910-contract-encoder
+1 RE-009-i3910-account-journal
+1 RE-009-i3910-archive-lookup-writer
+1 RE-009-i3910-archive-bin
+1 RE-009-i3910-evm-hub-owners
+1 RE-009-i3910-storage-residual-rebuilds
+1 RE-009-node115-checkpoint-savep
+1 RE-009-node115-evm-open
+1 RE-009-node115-core-hub
+1 RE-009-node115-core-open-helpers
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-storage/verify.py
+141 windows rechecked against #115 (0 no longer registered storage)
+{
+ "open.equal": {
+  "windows": 134,
+  "fde_bytes": 9352,
+  "lsda_bytes": 4961,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 7,
+  "fde_bytes": 540,
+  "lsda_bytes": 722,
+  "under_8_literal_bytes": 0
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior already equal: rejected
+control: one equal window dropped: rejected
+control: duplicate window row: rejected
+control: differing window claimed equal: rejected

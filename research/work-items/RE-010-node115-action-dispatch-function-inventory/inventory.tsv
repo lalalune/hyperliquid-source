@@ -4,7 +4,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x231aec0	0x231b028	360	C	private-callee;call	2c2f7d0	component:action-dispatch	lead	callers-first-party
 0x231cae0	0x231cc28	328	C	private-callee;call	2cf02c0	component:action-dispatch	lead	callers-first-party
 0x231d1c0	0x231d2df	287	C	private-callee;call	2c2c470 2c2f7d0	component:action-dispatch	lead	callers-first-party
-0x231eb90	0x231ef21	913	open	only-action-dispatch-callers;call	sysroot Locations only: generic library code or inlined; component:storage	component:storage	lead	inventory
 0x231f240	0x231f5d1	913	open	only-action-dispatch-callers;call	sysroot Locations only: generic library code or inlined; sysroot:core	sysroot:core	lead	library-location
 0x2321f50	0x23220b1	353	open	only-action-dispatch-callers;call	sysroot Locations only: generic library code or inlined; sysroot:core	sysroot:core	lead	symbol-order
 0x23853b0	0x2385465	181	A	registered	node115-fp-set-referrer-inner-23853b0	component:action-dispatch	lead	registered-claim
@@ -61,6 +60,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x273f660	0x273fd18	1720	M	owner-inventory	router-entry	component:dex-registry	lead	inlined-location
 0x273fd20	0x273fda9	137	A	registered	node115-i3924-adm-key-273fd20	component:action-dispatch	lead	registered-claim
 0x273fdb0	0x273fe80	208	A	registered	node115-fp-action-dispatch-validator_l1_update_reference_oracle-273fdb0	component:action-dispatch	lead	registered-claim
+0x277eab0	0x277faf0	4160	A	registered	node115-dcopy-277eab0		unknown	none
 0x2830710	0x2831201	2801	M	owner-inventory	router-entry	component:dex-registry	lead	inlined-location
 0x283ad10	0x283af1e	526	A	registered	node115-fp-action-dispatch-l1vote-283ad10	component:action-dispatch	lead	registered-claim
 0x283b2e0	0x283b485	421	A	registered	node115-fp-action-dispatch-pair_clone_handler-283b2e0	component:action-dispatch	lead	registered-claim
@@ -225,7 +225,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2c2cb40	0x2c2cf4a	1034	C	private-callee;call	283c900 2c06530	component:action-dispatch	lead	callers-first-party
 0x2c2f7d0	0x2c2f927	343	A	registered	node115-fp-ad-cancel-batches-2c2f7d0	component:action-dispatch	lead	callers-first-party
 0x2c32660	0x2c32960	768	A	registered	node115-re006-idxstep-2c32660	component:action-dispatch	lead	callers-first-party
-0x2c33240	0x2c3368e	1102	M	owner-inventory	router-entry	component:action-dispatch	lead	inventory
+0x2c33240	0x2c3368e	1102	A	registered	node115-action-dispatch-agent-send-asset-central-2c33240	component:action-dispatch	lead	inventory
 0x2c33690	0x2c3387b	491	A	registered	node115-fp-action-dispatch-request-wrapper-number_request-direct-2c33690	component:action-dispatch	lead	registered-claim
 0x2c33880	0x2c343a9	2857	M	owner-inventory	router-entry	component:action-dispatch	lead	inventory
 0x2c36330	0x2c36762	1074	C	private-callee;call	246ce50 2c33240 2c33880	component:action-dispatch	lead	callers-first-party
@@ -233,6 +233,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2c4e2c0	0x2c4e548	648	A	registered	node115-fp-ad-deploy-admission-2c4e2c0	component:exchange	lead	inventory
 0x2c4faf0	0x2c4fcc3	467	A	registered	node115-i3924-perp-coin-parser-2c4faf0	component:action-dispatch	lead	registered-claim
 0x2c4fcd0	0x2c4fe22	338	A	registered	node115-i3924-perp-coin-parser-2c4fcd0	component:action-dispatch	lead	registered-claim
+0x2c506f0	0x2c509a6	694	A	registered	node115-i3924-two-map-wrapper-2c506f0		unknown	none
 0x2c56940	0x2c56a74	308	A	registered	node115-dispatch-spot-pair-2c56940	component:exchange	lead	inventory
 0x2c56a80	0x2c56db0	816	C	private-callee;call	2948700	component:exchange	lead	inventory
 0x2c56db0	0x2c57083	723	A	registered	node115-fp-ad-spot-optional-2c56db0	component:exchange	lead	inventory
@@ -247,7 +248,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2c672c0	0x2c6759d	733	A	registered	node115-i3924-map-single-dex-2c672c0	component:action-dispatch	lead	registered-claim
 0x2c675a0	0x2c677c6	550	A	registered	node115-fp-ad-hip3-processors-2c675a0	component:action-dispatch	lead	callers-first-party
 0x2c69220	0x2c69793	1395	A	registered	node115-fp-action-dispatch-wrapped-caller-2c69220	component:action-dispatch	lead	registered-claim
-0x2c697a0	0x2c69b6a	970	M	owner-inventory	router-entry	component:assets	lead	inlined-location
+0x2c697a0	0x2c69b6a	970	A	registered	node115-fp-ad-cwithdraw-entry-2c697a0	component:assets	lead	inlined-location
 0x2c6e7e0	0x2c6eafd	797	C	private-callee;call	262aa00	component:dex-registry	lead	callers-first-party
 0x2c74a70	0x2c74c59	489	A	registered	node115-fp-action-dispatch-request-wrapper-name_request-direct-2c74a70	component:action-dispatch	lead	registered-claim
 0x2c75620	0x2c7637b	3419	C	private-callee;call	2cf0c40	component:action-dispatch	lead	callers-first-party
@@ -256,33 +257,47 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2c78640	0x2c787e9	425	A	registered	node115-fp-ad-stake-member-2c78640	component:action-dispatch	lead	callers-first-party
 0x2c8a790	0x2c8a7ab	27	A	registered	node115-dcopy-2c8a790	component:action-dispatch	lead	registered-claim
 0x2c97170	0x2c972db	363	A	registered	node115-fp-action-dispatch-vote-event-event_drop-direct-2c97170	component:action-dispatch	lead	registered-claim
-0x2ceb570	0x2ceb8f5	901	M	owner-inventory	router-entry	component:action-dispatch	lead	callers-first-party
+0x2ceb570	0x2ceb8f5	901	A	registered	node115-fp-action-dispatch-spot-user-2ceb570	component:action-dispatch	lead	callers-first-party
 0x2cf02c0	0x2cf0432	370	A	registered	node115-fp-action-dispatch-handler-batch-direct-2cf02c0	component:action-dispatch	lead	registered-claim
 0x2cf0440	0x2cf049a	90	A	registered	node115-fp-action-dispatch-batch-2cf0440	component:action-dispatch	lead	registered-claim
 0x2cf0c40	0x2cf1096	1110	A	registered	node115-fp-ad-approve-agent-2cf0c40	component:action-dispatch	lead	inventory
 0x2cf8e00	0x2cf8ee8	232	A	registered	node115-fp-action-dispatch-request-wrapper-link-direct-2cf8e00	component:action-dispatch	lead	registered-claim
 0x2cfe960	0x2cfec20	704	A	registered	node115-l1-direct-link-2cfe960	component:action-dispatch	lead	inventory
 0x2d55bf0	0x2d55d2a	314	A	registered	node115-reassess-central-2d55bf0	component:assets	lead	callers-first-party
-0x2d55d30	0x2d55e6a	314	A	registered	node115-dcopy-2d55d30	component:dex-registry	lead	callers-first-party
 0x2e41890	0x2e41ad9	585	A	registered	node115-fp-action-dispatch-order-batch-and-vote-orders-direct-2e41890	component:action-dispatch	lead	registered-claim
+0x36c3030	0x36c30f0	192	C	private-callee;call	3becda0	component:action-wire	lead	registered-claim
 0x36c30f0	0x36c3175	133	A	registered	node115-fp-action-dispatch-classify-36c30f0	component:action-dispatch	lead	registered-claim
 0x36c8a10	0x36c93b5	2469	M	owner-inventory	router-entry		unknown	none
+0x36c93c0	0x36ca5a8	4584	open	only-action-dispatch-callers;got	sysroot Locations only: generic library code or inlined; component:staking	component:staking	lead	inventory
+0x3becda0	0x3bed895	2805	C	private-callee;got	2c69220 55f4760 55f4d60		unknown	none
+0x3c09c90	0x3c0a17b	1259	C	private-callee;got	283c2d0 4fe9d90 4fea170		unknown	none
 0x3c48920	0x3c48b31	529	A	registered	node115-fp-action-dispatch-freeze-pair-3c48920	component:action-dispatch	lead	registered-claim
+0x3d29510	0x3d29791	641	C	private-callee;got	36c3030	component:abci	lead	inventory
+0x3d4f490	0x3d4f57f	239	A	registered	node115-p06-millis-error-3d4f490		unknown	none
 0x3d9e6a0	0x3d9e818	376	library	only-action-dispatch-callers;call	bs58	crate:bs58	lead	library-location
+0x3ddbe40	0x3ddc57e	1854	C	private-callee;got	262aa00 523d6b0 523e710		unknown	none
 0x3fbb2a0	0x3fbb420	384	A	registered	node115-fp-action-dispatch-vote-event-record-log-3fbb2a0	component:action-dispatch	lead	registered-claim
+0x41d5c40	0x41d5ca4	100	A	registered	node115-i3924-order-batch-weight-41d5c40		unknown	none
 0x41d5cb0	0x41d5d0b	91	A	registered	node115-fp-action-dispatch-batch_reduction_flag-41d5cb0	component:action-dispatch	lead	registered-claim
 0x4200710	0x42009c2	690	A	registered	node115-fp-action-dispatch-special_address-4200710	component:action-dispatch	lead	registered-claim
 0x42009d0	0x4200a4e	126	A	registered	node115-fp-action-dispatch-fixed_range-42009d0	component:action-dispatch	lead	registered-claim
 0x4200a50	0x4200d89	825	A	registered	node115-fp-action-dispatch-special_keys-4200a50	component:action-dispatch	lead	registered-claim
 0x4200d90	0x4200e89	249	A	registered	node115-fp-ad-range-endpoints-4200d90	component:node-runtime	lead	inventory
 0x420cba0	0x420cc39	153	A	registered	node115-i3917-action-dispatch-error-vec-420cba0		unknown	none
+0x420e150	0x420e465	789	C	private-callee;call	3c09c90	component:exchange	lead	inventory
 0x4210fa0	0x42114d1	1329	C	private-callee;call	2a1dd50 4fb7b60 4fb8990	component:action-dispatch	lead	callers-first-party
+0x421e240	0x421e4dd	669	C	private-callee;got	2398cc0 285d440 2948700 2c0b030		unknown	none
 0x44b6f90	0x44b7012	130	A	registered	node115-i3912-agent-name-trim-44b6f90	component:action-wire	lead	inventory
+0x44b7020	0x44b76d8	1720	C	private-callee;got	2cf0c40 532ef40 532f3a0	component:action-wire	lead	inventory
+0x44d6400	0x44d667c	636	C	private-callee;got	283cc50 285eb90 5869820 5869b50	component:bridge	lead	inventory
+0x44d69f0	0x44d7210	2080	open	only-action-dispatch-callers;got	sysroot Locations only: generic library code or inlined; component:bridge	component:bridge	lead	inventory
 0x44d7210	0x44d7860	1616	M	owner-inventory	router-entry		unknown	none
 0x44daf80	0x44db1c4	580	A	registered	node115-action-dispatch-hash32-parse-44daf80		unknown	none
 0x44e4e10	0x44e4e31	33	A	registered	node115-dcopy-44e4e10	component:action-dispatch	lead	registered-claim
 0x44e67b0	0x44e6975	453	C	private-callee;call	36c8a10		unknown	none
+0x469dfb0	0x469e162	434	C	private-callee;call	3c09c90		unknown	none
 0x469fa60	0x469fe8d	1069	A	registered	node115-fp-ad-link-request-469fa60		unknown	none
+0x469fe90	0x46a02ea	1114	C	private-callee;got	2c1d070 2cf8e00 54f56c0 552bfd0		unknown	none
 0x46ea3e0	0x46ea401	33	A	registered	node115-dcopy-46ea3e0	component:action-dispatch	lead	registered-claim
 0x4d52680	0x4d527b2	306	A	registered	node115-fp-action-dispatch-request-wrapper-sub_account_modify-timed-4d52680	component:action-dispatch	lead	registered-claim
 0x4d527c0	0x4d528f2	306	A	registered	node115-fp-action-dispatch-recording-sub_account_modify-recording-4d527c0	component:action-dispatch	lead	registered-claim
@@ -640,8 +655,8 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x556f420	0x556f577	343	A	registered	node115-fp-ad-cancel-batches-556f420	component:orderbook	lead	inventory
 0x5575080	0x5575380	768	A	registered	node115-re006-idxstep-5575080	component:action-dispatch	lead	callers-first-party
 0x5575380	0x5575680	768	A	registered	node115-re006-idxstep-5575380	component:action-dispatch	lead	callers-first-party
-0x5576840	0x5576c8e	1102	M	owner-inventory	router-entry	component:action-dispatch	lead	inventory
-0x5576c90	0x55770de	1102	M	owner-inventory	router-entry	component:action-dispatch	lead	inventory
+0x5576840	0x5576c8e	1102	A	registered	node115-action-dispatch-agent-send-asset-recording-5576840	component:action-dispatch	lead	inventory
+0x5576c90	0x55770de	1102	A	registered	node115-action-dispatch-agent-send-asset-timed-5576c90	component:action-dispatch	lead	inventory
 0x55770e0	0x55772cb	491	A	registered	node115-fp-action-dispatch-request-wrapper-number_request-recording-55770e0	component:action-dispatch	lead	registered-claim
 0x55772d0	0x55774bb	491	A	registered	node115-fp-action-dispatch-request-wrapper-number_request-timed-55772d0	component:action-dispatch	lead	registered-claim
 0x55774c0	0x5577ec8	2568	M	owner-inventory	router-entry	component:action-dispatch	lead	inventory
@@ -650,6 +665,8 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x557d3e0	0x557d812	1074	C	private-callee;call	5576840 55774c0 59da5e0	component:action-dispatch	lead	callers-first-party
 0x557dbc0	0x557dd6f	431	A	registered	node115-fp-ad-recording-endpoints-557dbc0	component:action-dispatch	lead	callers-first-party
 0x557dd70	0x557df1f	431	A	registered	node115-xcopy-557dd70	component:action-dispatch	lead	registered-claim
+0x55883a0	0x5588661	705	A	registered	node115-dcopy-55883a0		unknown	none
+0x5588670	0x5588931	705	A	registered	node115-dcopy-5588670		unknown	none
 0x55ba3c0	0x55ba64c	652	A	registered	node115-fp-ad-deploy-admission-55ba3c0		unknown	none
 0x55bd190	0x55bd363	467	A	registered	node115-i3924-perp-coin-parser-55bd190	component:action-dispatch	lead	registered-claim
 0x55bd370	0x55bd543	467	A	registered	node115-i3924-perp-coin-parser-55bd370	component:action-dispatch	lead	registered-claim
@@ -684,8 +701,8 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x55f3d50	0x55f4020	720	A	registered	node115-xcopy-55f3d50	component:action-dispatch	lead	callers-first-party
 0x55f4760	0x55f4d56	1526	A	registered	node115-fp-action-dispatch-recording-wrapped-caller-55f4760	component:action-dispatch	lead	registered-claim
 0x55f4d60	0x55f52d0	1392	A	registered	node115-fp-action-dispatch-timed-wrapped-caller-55f4d60	component:action-dispatch	lead	registered-claim
-0x55f52d0	0x55f569a	970	M	owner-inventory	router-entry	component:assets	lead	inlined-location
-0x55f56a0	0x55f5aeb	1099	M	owner-inventory	router-entry	component:assets	lead	inlined-location
+0x55f52d0	0x55f569a	970	A	registered	node115-fp-ad-cwithdraw-entry-55f52d0	component:assets	lead	inlined-location
+0x55f56a0	0x55f5aeb	1099	A	registered	node115-fp-ad-cwithdraw-entry-55f56a0	component:assets	lead	inlined-location
 0x55f99b0	0x55faa79	4297	A	registered	node115-fp-action-dispatch-timed-55f99b0	component:action-dispatch	lead	registered-claim
 0x55faa80	0x55fbb49	4297	A	registered	node115-fp-action-dispatch-timed-second-55faa80	component:action-dispatch	lead	registered-claim
 0x55fbc70	0x55fbfd5	869	A	registered	node115-fp-action-dispatch-cdeposit-rate-gate-recording-55fbc70	component:action-dispatch	lead	inventory

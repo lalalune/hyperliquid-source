@@ -46,11 +46,19 @@ is not part of verify.py).
 ## Inference and open items
 
 The readers are serde code of staking state types reached only from staking state readers, so staking owns them
-(the rule the action-wire lead set in RE-008-i3928-staking-owner-corrections-115). The verifier also prints the
-graph nodes that are registered under foundation or not registered: the L1Map ActionTracker map visitors and rmp
-any_inner frames (`0x28023d0`, `0x3746f50`, `0x376b250` without a tag; seven with `vendored-crates`), and four
-unregistered functions (`0x3ef45b0` and `0x48045b0`, the third CStaking visitors; `0x597a430` and `0x59a2590`).
-They are reached only from staking roots too, but are left to the foundation owner review: not moved here.
+(the rule the action-wire lead set in RE-008-i3928-staking-owner-corrections-115). The verifier also reports graph nodes outside staking.
+
+The [L1Map visitor comparison](../RE-001-node115-l1map-rmp-visitors-vote-actions/README.md) registered
+`0x597a430` and `0x59a2590` under foundation after the initial replay. In the #115 caller
+`0x4bff3f0`, the calls at `0x4bff525` and `0x4bff5d3` reach those two FDEs respectively.
+Their sizes remain 1,309 and 1,055 bytes. The compiled visitors match 1,231 and 998 bytes
+before masking, and all 1,217 and 987 bytes outside the recorded relocation fields.
+Each has one measured callee of a different compiled size, so the concrete value types
+remain uncertain. These registrations leave the caller graph and staking ownership unchanged.
+
+Two graph nodes remain unregistered, the CStaking visitors `0x3ef45b0` and `0x48045b0`.
+The foundation registrations, including the L1Map visitors and MessagePack `any_inner` frames,
+remain with foundation for owner review.
 
 ## Reproduce
 

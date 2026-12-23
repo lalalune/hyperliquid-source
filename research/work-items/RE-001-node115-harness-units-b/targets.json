@@ -2,12 +2,28 @@
  "shard": "research/byte-windows/harness-units-b.json",
  "targets": [
   {
+   "start": "0x155a430",
+   "label": "hashbrown::raw::RawTable<T,A>::reserve_rehash",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "alert2/hl_alert_entry_probe-d668a901bb6e163d.hl_alert_entry_probe-98f8d3ff00e7b34f.hl_alert_entry_probe.37cffb18082aee33-cgu.1.rcgu.o.rcgu.o",
+   "symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17hafe2f3c27c869a68E"
+  },
+  {
    "start": "0x21d8d70",
    "label": "core::ptr::drop_in_place<deps_requests::payloads::MultiSigAction>",
    "component": "foundation",
    "dependency": "rust-core",
    "object": "content16/requests-9d2a9657e3a51c4f.deps_requests-7851c6f5bcdb1d09.deps_requests.7e53187518532337-cgu.00.rcgu.o.rcgu.o",
    "symbol": "_ZN4core3ptr60drop_in_place$LT$deps_requests..payloads..MultiSigAction$GT$17h7fdfa125b4f7adfeE"
+  },
+  {
+   "start": "0x260fbd0",
+   "label": "<serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_map",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "bloom4/evm_rpc_api-4db2abe0740e7b28.evm_rpc_api-7c3d302ef4c46ce3.evm_rpc_api.ffb3cbafac08cd51-cgu.3.rcgu.o.rcgu.o",
+   "symbol": "_ZN94_$LT$serde..private..ser..TaggedSerializer$LT$S$GT$$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_map17h5581422a05047111E"
   },
   {
    "start": "0x2611ac0",
@@ -26,12 +42,36 @@
    "symbol": "_ZN94_$LT$serde..private..ser..TaggedSerializer$LT$S$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_struct_variant17h6a8ea0f075d714afE"
   },
   {
+   "start": "0x26728d0",
+   "label": "<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<K,V,I> as core::iter::traits::iterator::Iterator>::next, 408-byte entries",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "object": "driftsort4/p07_l1map616-eccd1f169e5d7a29.p07_l1map616-f2974c7a41c5a29c.p07_l1map616.193c8d8d9fe108d1-cgu.3.rcgu.o.rcgu.o",
+   "symbol": "_ZN137_$LT$alloc..collections..btree..dedup_sorted_iter..DedupSortedIter$LT$K$C$V$C$I$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h48baa2c908e63a49E"
+  },
+  {
+   "start": "0x36dc0e0",
+   "label": "core::ptr::drop_in_place<core::cell::UnsafeCell<rayon_core::job::JobResult<(CollectResult, CollectResult)>>>",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "object": "collect4/bridge_jobs-345ba8955717e34d.bridge_jobs.82a7e195d1f40c47-cgu.3.rcgu.o",
+   "symbol": "_ZN4core3ptr252drop_in_place$LT$core..cell..UnsafeCell$LT$rayon_core..job..JobResult$LT$$LP$rayon..iter..collect..consumer..CollectResult$LT$bridge_jobs..rows..Mapped$GT$$C$rayon..iter..collect..consumer..CollectResult$LT$bridge_jobs..rows..Mapped$GT$$RP$$GT$$GT$$GT$17h133949c9d912a3bfE.llvm.12151953565916555011"
+  },
+  {
    "start": "0x3d17070",
    "label": "tokio::runtime::task::raw::poll",
    "component": "foundation",
    "dependency": "vendored-crates",
    "object": "transport2/evm_decode-fa16a95aab519fd9.evm_decode.94f0a1c77011fe18-cgu.1.rcgu.o",
    "symbol": "_ZN5tokio7runtime4task3raw4poll17h8c337bb61291693bE.llvm.13394204676513166923"
+  },
+  {
+   "start": "0x3da2be0",
+   "label": "<alloc::vec::Vec<T,A> as core::clone::Clone>::clone, 152-byte rows",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "object": "clone16/cv.cv.f76af6570efee238-cgu.10.rcgu.o",
+   "symbol": "_ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h629d875039f0af30E"
   },
   {
    "start": "0x3ddbda0",
@@ -136,6 +176,14 @@
    "dependency": "vendored-crates",
    "object": "pair2/containers2-52dbbdbbb043c3ce.containers2.e9694753729978f2-cgu.0.rcgu.o",
    "symbol": "_ZN97_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeTupleVariant$GT$15serialize_field17hdbf58fd302a8f679E"
+  },
+  {
+   "start": "0x4d5aae0",
+   "label": "<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<K,V,I> as core::iter::traits::iterator::Iterator>::next, 408-byte entries",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "object": "driftsort4/p07_l1map616-eccd1f169e5d7a29.p07_l1map616-f2974c7a41c5a29c.p07_l1map616.193c8d8d9fe108d1-cgu.3.rcgu.o.rcgu.o",
+   "symbol": "_ZN137_$LT$alloc..collections..btree..dedup_sorted_iter..DedupSortedIter$LT$K$C$V$C$I$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h48baa2c908e63a49E"
   },
   {
    "start": "0x4ef4150",

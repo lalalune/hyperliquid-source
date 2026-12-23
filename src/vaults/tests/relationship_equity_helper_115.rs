@@ -52,10 +52,30 @@ fn build_map(spec: &str, entries: &[(Address, FollowerLockup)]) -> FollowerMap<F
 
 #[test]
 fn relationship_equity_helper_matches_interpreted_binary_rows() {
+    // The existing rows deliberately inject a duration to isolate date arithmetic.
+    // Replay the same inputs with the two duration FDEs interpreted, too.
+    let mut changes = BTreeMap::new();
+    for line in include_str!("relationship_equity_duration_115.tsv")
+        .lines()
+        .skip(1)
+    {
+        let fields: Vec<_> = line.split('\t').collect();
+        let index: usize = fields[0].parse().unwrap();
+        let expiry = NaiveTimestamp {
+            date_raw: hex_u32(fields[1]) as i32,
+            secs: fields[2].parse().unwrap(),
+            nanos: fields[3].parse().unwrap(),
+        };
+        assert!(changes.insert(index, expiry).is_none());
+    }
+    assert_eq!(changes.len(), 51);
     let mut checked = 0usize;
     let mut misses = 0usize;
     let mut saturated = 0usize;
-    for row in include_str!("relationship_equity_helper_115.tsv").lines().skip(1) {
+    for row in include_str!("relationship_equity_helper_115.tsv")
+        .lines()
+        .skip(1)
+    {
         let field: Vec<&str> = row.split('\t').collect();
         let map_spec = field[0];
         let user = address(field[1]);
@@ -104,8 +124,93 @@ fn relationship_equity_helper_matches_interpreted_binary_rows() {
             saturated += 1;
         }
         checked += 1;
+        let native = changes.remove(&checked).unwrap_or(expected);
+        assert_eq!(
+            followers.lockup_until(&user, f64::from_bits(lockup_secs_bits)),
+            native,
+            "{row}"
+        );
     }
-    assert!(checked >= 300, "unexpected row count: {checked}");
+    assert_eq!(checked, 327);
+    assert!(changes.is_empty());
     assert!(misses > 15, "too few non-follower misses: {misses}");
-    assert!(saturated > 10, "too few NaiveDateTime::MAX saturations: {saturated}");
+    assert!(
+        saturated > 10,
+        "too few NaiveDateTime::MAX saturations: {saturated}"
+    );
+}
+
+#[test]
+fn lockup_converts_seconds_before_the_signed_nanosecond_cap() {
+    let user = address("7");
+    let start = NaiveTimestamp::UNIX_EPOCH;
+    let entries = [(
+        user,
+        FollowerLockup {
+            lockup_start: start,
+        },
+    )];
+    for whole in [0, 1, 20, 3600] {
+        let followers = build_map(if whole % 2 == 1 { "btree" } else { "deque:2:0" }, &entries);
+        for odd in (1..1024u64).step_by(2) {
+            let seconds = f64::from(whole) + odd as f64 / 1024.0;
+            let lower = (odd * 1_000_000_000 / 1024) as u32;
+            let expected = NaiveTimestamp {
+                secs: whole,
+                nanos: lower + (lower & 1),
+                ..start
+            };
+            assert_eq!(
+                followers.lockup_until(&user, seconds),
+                expected,
+                "{seconds}"
+            );
+        }
+    }
+
+    let followers = build_map("deque:2:0", &entries);
+    for seconds in [-1.0, f64::NEG_INFINITY, f64::NAN, f64::INFINITY, f64::MAX] {
+        assert_eq!(followers.lockup_until(&user, seconds), start);
+    }
+    // 2^64 seconds retries as u64::MAX microseconds, then saturates to i64::MAX ns.
+    let cutoff = 2.0_f64.powi(64);
+    assert_eq!(followers.lockup_until(&address("8"), cutoff), start);
+    assert_eq!(
+        followers.lockup_until(&user, cutoff),
+        NaiveTimestamp {
+            date_raw: 0x011a_c659,
+            secs: 85_636,
+            nanos: 854_775_807,
+        }
+    );
+}
+
+#[test]
+fn lockup_after_native_vault_readback() {
+    // The #115 reader can reject a duration before the time conversion.
+    // For accepted values the evaluator adds one epoch follower at +0x50,
+    // retaining the original decoded binary64 word at +0x78.
+    let user = [0; 20];
+    let follower = FollowerLockup {
+        lockup_start: NaiveTimestamp::UNIX_EPOCH,
+    };
+    let followers = FollowerMap::Small(VecDeque::from([(user, follower)]));
+    let rows = include_str!(
+        "../../../research/work-items/RE-010-node115-vault-withdrawal/lockup-wire/writers.tsv"
+    );
+    let mut accepted = 0;
+    for row in rows.lines().skip(1) {
+        let parts: Vec<_> = row.split('\t').collect();
+        if parts[3] != "-" {
+            let seconds = f64::from_bits(hex_u64(parts[0]));
+            let t = followers.lockup_until(&user, seconds);
+            assert_eq!(
+                format!("{}:{}:{}", t.date_raw, t.secs, t.nanos),
+                parts[3],
+                "{row}"
+            );
+            accepted += 1;
+        }
+    }
+    assert_eq!(accepted, 14);
 }
