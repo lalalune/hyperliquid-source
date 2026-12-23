@@ -1,0 +1,18 @@
+$ python3 -B research/work-items/RE-001-node115-foundation-dupkey-visitors-p02/verify.py --build --write
+rebuild equals census
+0x2b5c070 880 B raw equal 786 relocation fields 23, 742 single-byte controls rejected
+windows 1 bytes 880 raw equal 786
+OK
+
+$ python3 -B research/work-items/RE-001-node115-foundation-dupkey-visitors-p02/verify.py
+0x2b5c070 880 B raw equal 786 relocation fields 23, 742 single-byte controls rejected
+windows 1 bytes 880 raw equal 786
+OK
+
+$ scratch listing of equal-length visit_seq bodies in the same build (TMPDIR/hits.py: build(), byte_progress.compare per body)
+visit_seq bodies 24
+isitor$GT$9visit_seq17h33513adaec7adf90E True 786 1b1fae13af03 ['_RNvNCNKNvNvMNtNtCsjrHSEGnQ3l9_3std4hash6randomNtBa_11R
+isitor$GT$9visit_seq17hf45be13448b2b8cbE True 786 1b1fae13af03 ['_RNvNCNKNvNvMNtNtCsjrHSEGnQ3l9_3std4hash6randomNtBa_11R
+
+$ overlaps.py   (repo root)
+200065 windows 0 overlaps
