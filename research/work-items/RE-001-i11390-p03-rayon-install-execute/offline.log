@@ -1,0 +1,31 @@
+$ bash research/work-items/RE-001-i11390-p03-rayon-install-execute/rebuild.sh $TMPDIR/ie2
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `release` profile [optimized] target(s) in 13.54s
+verified 1 windows 276 bytes 226 raw-equal; 220 one-bit changes rejected
+rebuild gives the same 1 bodies
+276 _ZN83_$LT$rayon_core..job..StackJob$LT$L$C$F$C$R$GT$$u20$as$u20$rayon_core..job..Job$GT$7execute
+407 _ZN83_$LT$rayon_core..job..StackJob$LT$L$C$F$C$R$GT$$u20$as$u20$rayon_core..job..Job$GT$7execute
+
+$ python3 -B research/work-items/RE-001-i11390-p03-rayon-install-execute/packet.py --packet research/work-items/RE-001-i11390-p03-rayon-install-execute --write $TMPDIR/ie2/release/deps
+0x5669040 276 raw 226 split 0 {'tls offset -N of initial-exec load rewritten to an immediate': 1, 'function differs': 1, 'function equal': 1, 'data equal': 1, 'location /home/ubuntu/hl/code_Mainnet/z_vendor/rayon-core/src/registry.rs:N:N': 1, 'got function equal': 5, 'location /home/ubuntu/hl/code_Mainnet/z_vendor/rayon-core/src/job.rs:N:N': 1, 'got plt': 1, 'tls offset -N of local-exec access': 2}
+    0x5a _ZN4core3ptr69drop_in_place$LT$rayon_core..job..JobResult$LT$install_job..R$GT$$GT$ 0x5641e30 function differs (182 bytes here, 352 in target)
+windows 1 bytes 276 raw-equal 226
+
+$ python3 -B research/work-items/RE-001-i11390-p03-rayon-install-execute/packet.py --packet research/work-items/RE-001-i11390-p03-rayon-install-execute --verify
+verified 1 windows 276 bytes 226 raw-equal; 220 one-bit changes rejected
+
+$ census.json references of 0x5669040
+0x2e _ZN10rayon_core8registry19WORKER_THREAD_STATE29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d -1160 tls offset -1160 of initial-exec load rewritten to an immediate
+0x5a _ZN4core3ptr69drop_in_place$LT$rayon_core..job..JobResult$LT$install_job..R$GT$$GT$ 0x5641e30 function differs (182 bytes here, 352 in target)
+0x75 _ZN73_$LT$rayon_core..latch..LockLatch$u20$as$u20$rayon_core..latch..Latch$GT$3set 0x565be80 function equal
+0x98 .rodata..Lanon.3 0x928cb4 data equal (54 bytes)
+0x9f .data.rel.ro..Lanon.5 0x64a88b0 location /home/ubuntu/hl/code_Mainnet/z_vendor/rayon-core/src/registry.rs:521:21
+0xaa _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x1680e60 got function equal
+0xb3 .data.rel.ro..Lanon.30 0x64ab630 location /home/ubuntu/hl/code_Mainnet/z_vendor/rayon-core/src/job.rs:119:46
+0xb9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x1680c10 got function equal
+0xd7 _ZN74_$LT$rayon_core..unwind..AbortIfPanic$u20$as$u20$core..ops..drop..Drop$GT$4drop 0x5bbf660 got function equal
+0xdf _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x1680cab got function equal
+0xe8 _RNvCsfLfy6EI15iL_7___rustc20___rust_panic_cleanup 0x5bb19f0 got function equal
+0xf5 _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count18GLOBAL_PANIC_COUNT 0x6500090 got plt
+0x102 _RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL -1120 tls offset -1120 of local-exec access
+0x10a _RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL -1112 tls offset -1112 of local-exec access
