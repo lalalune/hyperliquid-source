@@ -80,3 +80,5 @@ The windows are byte-equal outside relocation fields. The operand-content audit 
 
 After the change all 8 windows pass the audit, and the rebuild reproduces every committed body (bodies.bin unchanged). The log is at the end of offline.log. Byte counts are unchanged. The lines of the node files between the recovered locations are not recovered.
 
+
+Follow-up (2026-12-22): tools/panic_locations_115.py reads every Location that #115 loads in the windows. Four windows (0x5b72670, 0x5b93f40, 0x5b94100, 0x5b9a9e0) load l1/src/asset/pdi.rs:32:14, which the operand audit did not reach; the asset id now comes from asset::pdi::encode on that line. Census rebuild unchanged, all 10 first-party locations covered (offline.log).
