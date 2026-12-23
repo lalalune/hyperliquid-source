@@ -1,0 +1,15 @@
+[package]
+name = "rv40"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+up = { path = "up" }
+tikv-jemallocator = "=0.6.0"
+revm = { version = "=40.0.3", features = ["std", "blst", "secp256k1"] }
+revm-context = { version = "=18.0.3", features = ["memory_limit"] }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
