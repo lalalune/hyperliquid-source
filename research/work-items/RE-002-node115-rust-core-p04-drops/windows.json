@@ -5,20 +5,21 @@
  "captured_binary_executed": false,
  "binaries": [
   "deq",
+  "fut",
   "result",
   "small"
  ],
  "summary": {
-  "windows": 3,
-  "bytes": 299,
-  "raw_equal_bytes": 275,
+  "windows": 4,
+  "bytes": 444,
+  "raw_equal_bytes": 398,
   "every_reference_equal": {
    "windows": 1,
    "bytes": 134
   },
   "some_callee_not_reproduced": {
-   "windows": 2,
-   "bytes": 165
+   "windows": 3,
+   "bytes": 310
   },
   "rejected_addresses": {
    "every_candidate_contradicted": 0,
@@ -126,10 +127,105 @@
    "references": "open"
   },
   {
+   "id": "node115-p04-drop-2ac4d80",
+   "start": 44846464,
+   "end": 44846609,
+   "source_offset": 222,
+   "source_body_sha256": "0299e489a06176fa28bcd5de70e08ae9e431f904a83d23d98b89e6bc51e738f6",
+   "target_body_sha256": "29f90b1f7a7871a626a1c7e84aa2b6d5100e1eb9858f6267dde7f2e5300b2c0a",
+   "raw_equal_bytes": 123,
+   "label": "drop_in_place of a three-level nested async fn future (one caller, 0x2adcda1; harness/src/bin/fut.rs)",
+   "dependency": null,
+   "binary": "fut",
+   "relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 57,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 86,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 103,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 127,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 141,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 23,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Leaf<3_usize,4_usize>>: length 280 vs 293",
+     "symbol": "",
+     "field_target": 44854848
+    },
+    {
+     "offset": 57,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Unw<1_usize,155_usize>>: length 515 vs 293",
+     "symbol": "",
+     "field_target": 44827904
+    },
+    {
+     "offset": 86,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Unw<1_usize,155_usize>>: length 515 vs 293",
+     "symbol": "",
+     "field_target": 44827904
+    },
+    {
+     "offset": 103,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<await_y::{{closure}}>: length 124 vs 393",
+     "symbol": "",
+     "field_target": 44667296
+    },
+    {
+     "offset": 127,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 141,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    }
+   ],
+   "references": "open"
+  },
+  {
    "id": "node115-p04-drop-2c9d810",
    "start": 46782480,
    "end": 46782557,
-   "source_offset": 222,
+   "source_offset": 367,
    "source_body_sha256": "76403fa70169b5dbdadf491c80e3aff6dafef231b5e8e31c24dd92d64394bfc0",
    "target_body_sha256": "fbbadfe80e0e5a5d0320a639fd82f5efa8fe6d97262900b4191bff75f5398acd",
    "raw_equal_bytes": 71,

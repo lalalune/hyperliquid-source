@@ -32,7 +32,10 @@ digest = lambda b: hashlib.sha256(b).hexdigest()
 
 def build():
     tgt = Path(os.environ.get("P04_TARGET", ROOT / "work/p04-drops-target"))
-    env = dict(os.environ, CARGO_TARGET_DIR=str(tgt), RUSTFLAGS="-C save-temps")
+    sysroot = subprocess.run(["rustc", "+1.95.0", "--print", "sysroot"], capture_output=True, text=True, check=True).stdout.strip()
+    commit = next(l.split()[1] for l in subprocess.run(["rustc", "+1.95.0", "-vV"], capture_output=True, text=True, check=True).stdout.splitlines() if l.startswith("commit-hash"))
+    remap = "--remap-path-prefix=%s/lib/rustlib/src/rust=/rustc/%s" % (sysroot, commit)  # keep std panic paths as shipped when rust-src is installed
+    env = dict(os.environ, CARGO_TARGET_DIR=str(tgt), RUSTFLAGS="-C save-temps " + remap)
     out = []
     for prof in PROFILES:
         for old in (tgt / prof / "deps").glob("*.rcgu.o"): old.unlink()
@@ -47,7 +50,9 @@ def build():
 GENERIC = "core::ops::function::impls::<impl core::ops::function::FnMut<A> for &mut F>::call_mut"
 NAMES = {0x29dff80: "<&mut cloned::clone_try_fold<Row, (), ControlFlow<NeverShortCircuit<()>>, <Take<ByRefSized<Cloned<"
          "vec_deque::Iter<Row>>>>>::try_fold::check<..>>::{closure#0} as FnMut>::call_mut, the take path of "
-         "<VecDeque<Row> as Clone>::clone (0x24eca10), Row of 0x38 bytes"}
+         "<VecDeque<Row> as Clone>::clone (0x24eca10), Row of 0x38 bytes",
+         0x2ac4d80: "drop_in_place of a three-level nested async fn future (one caller, 0x2adcda1; harness/src/bin/fut.rs)"}
+FIRST_PARTY = {0x2ac4d80: "node-runtime"}  # first-party future glue: owning component, no dependency tag
 
 
 def label(d):
@@ -128,7 +133,7 @@ def match(paths):
                 for r, s, t, slot in rows:
                     oc, dt = lk.resolve(ob, s, t, slot, 0, r["addend"])
                     res.append({"offset": r["offset"], "outcome": oc, "detail": label(dt), "symbol": strip(ob.sym[s][0]), "field_target": t})
-                h = {"label": NAMES.get(va, lab), "dependency": own, "binary": ob.name.split("-")[0], "relocations": [r for r, *_ in rows], "resolution": res}
+                h = {"label": NAMES.get(va, lab), "dependency": None if va in FIRST_PARTY else own, "binary": ob.name.split("-")[0], "relocations": [r for r, *_ in rows], "resolution": res}
                 h["references"] = classify(h)
                 if not h["references"]: contradicted.add(va); continue
                 if h["references"] == "open" and va not in PART: unresolved.add(va); continue
@@ -152,8 +157,10 @@ def register():
     doc = json.loads((HERE / "windows.json").read_text()); ws = []
     for i, r in enumerate(doc["records"]):
         note = "every reference resolves to an equal body, import or data" if r["references"] == "equal" else "callee bodies not reproduced: " + ", ".join(sorted({hex(x["field_target"]) for x in r["resolution"] if x["outcome"] != "equal"}))
-        ws.append({"id": r["id"], "label": "%s (rustc 1.95.0) %s [layout-equivalent representative types; %s]" % ({"rust-core": "core", "rust-alloc": "alloc"}.get(r["dependency"], r["dependency"]), r["label"][:300], note),
-            "component": "foundation", "dependency": r["dependency"], "target": "node115", "start": r["start"], "end": r["end"],
+        fp = FIRST_PARTY.get(r["start"])
+        ws.append({"id": r["id"], "label": ("%s, rustc 1.95.0 [layout stand-in types; %s]" % (r["label"][:300], note)) if fp else
+            "%s (rustc 1.95.0) %s [layout-equivalent representative types; %s]" % ({"rust-core": "core", "rust-alloc": "alloc"}.get(r["dependency"], r["dependency"]), r["label"][:300], note),
+            "component": fp or "foundation", **({} if fp else {"dependency": r["dependency"]}), "target": "node115", "start": r["start"], "end": r["end"],
             "target_body_sha256": r["target_body_sha256"],
             "source": {"path": REL + "/bodies.bin", "encoding": "binary", "offset": r["source_offset"], "length": r["end"] - r["start"], "body_sha256": r["source_body_sha256"]},
             "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
