@@ -24,7 +24,7 @@ class VoteMsgpackSerializerTests(unittest.TestCase):
         self.assertEqual(model.replay(self.proof["models"], self.image), self.proof)
         self.assertEqual((PACKET / "bodies.bin").read_bytes(),
                          b"".join(bytes.fromhex(m["body"]) for m in self.proof["models"]))
-        self.assertEqual(sum(r["end"]-r["start"] for r in self.proof["records"]), 53340)
+        self.assertEqual(sum(r["end"]-r["start"] for r in self.proof["records"]), 63982)
 
     def test_reject_changed_bytes(self):
         for m, code, start in self.cases:

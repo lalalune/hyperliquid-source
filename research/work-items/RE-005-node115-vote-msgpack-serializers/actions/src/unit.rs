@@ -92,17 +92,13 @@ pub fn to_hex_raw<'a>(out: &'a mut [u8], bytes: &[u8], skip_leading_zero: bool) 
     std::str::from_utf8(&out[..end]).expect("hexadecimal digits are ASCII")
 }
 
-/// Writes a fixed or variable byte string.
+#[inline(always)]
 pub fn serialize_raw<S: Serializer>(
     text: &mut [u8],
     bytes: &[u8],
     serializer: S,
 ) -> Result<S::Ok, S::Error> {
-    if bytes.is_empty() {
-        serializer.serialize_str("0x")
-    } else {
-        serializer.serialize_str(to_hex_raw(text, bytes, false))
-    }
+    impl_serde::serialize::serialize_raw(text, bytes, serializer)
 }
 
 /// Writes a big-endian integer without leading zeros.
@@ -218,7 +214,6 @@ impl<K, V> L1Map<K, V> {
 }
 
 impl<K: Serialize, V: Serialize> Serialize for L1Map<K, V> {
-    #[cfg_attr(feature = "inline-maps", inline)]
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
         s.collect_seq(self.iter())
     }
@@ -2204,6 +2199,41 @@ pub fn to_json(action: &Action) -> serde_json::Result<Vec<u8>> {
     serde_json::to_vec(action)
 }
 
+// Types of other actions too
+
+#[cfg(feature = "text-in-unit")]
+#[derive(Serialize)]
+pub struct L1VoteText(pub String);
+
+#[derive(Serialize)]
+pub struct MarginTableId(pub u32);
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum MarginMode {
+    Normal,
+    NoCross,
+    StrictIsolated,
+}
+
+#[derive(Serialize)]
+pub enum Hip3BackstopLiquidatorMode {
+    #[serde(rename = "e")]
+    E,
+    #[serde(rename = "x")]
+    X,
+    #[serde(rename = "d")]
+    D,
+}
+
+#[derive(Serialize)]
+pub struct RateCurve {
+    pub min_rate: Text,
+    pub max_rate: Text,
+    pub kink_rate: Text,
+    pub kink_utilization: Text,
+}
+
 #[cfg(feature = "enum-in-unit")]
 type Count = Option<Unvalidated<u64>>;
 #[cfg(feature = "enum-in-unit")]
@@ -2229,6 +2259,3 @@ pub fn fillers<T: Default + Into<u64>>() -> [fn(&mut [u64; 16]); 150] {
           120 121 122 123 124 125 126 127 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142 143 144 145 146 147 148 149)
 }
 
-#[cfg(feature = "text-in-unit")]
-#[derive(Serialize)]
-pub struct L1VoteText(pub String);
