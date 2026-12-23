@@ -66,6 +66,34 @@ INLINE_DELTA = 0x38
 
 MASK64 = (1 << 64) - 1
 
+def _pinned(name, expected):
+    # PLT_DELETE/PLT_MEMSET are the sized-delete and
+    # memset PLT entries the trace stands for,
+    # RECORD_SIZE/CHUNK_SIZE/RECORDS_PER_CHUNK the
+    # 0x40 record stride, 0x200 chunk and its eight
+    # records, NODE_SIZE the 0x18 node delete,
+    # INLINE_DELTA the record+0x38 inline buffer
+    # and MASK64 the qword mask: rebound, records
+    # were stepped at another stride, a valid
+    # eight-record chunk refused (or a short one
+    # accepted), the inline buffer freed, or a
+    # delete/memset spelled another target/size.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('PLT_DELETE', 0x63F0D80)
+    _pinned('PLT_MEMSET', 0x63F0A90)
+    _pinned('RECORD_SIZE', 0x40)
+    _pinned('CHUNK_SIZE', 0x200)
+    _pinned('RECORDS_PER_CHUNK', 8)
+    _pinned('NODE_SIZE', 0x18)
+    _pinned('INLINE_DELTA', 0x38)
+    _pinned('MASK64', (1 << 64) - 1)
+
+
+
 
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
@@ -209,6 +237,7 @@ def destruct(holder):
     The native prologue loads both iterators. Only the bounds used by
     the selected record walk need backing in this model.
     """
+    _pinned_constants()
     if type(holder) is not Holder:
         raise ValueError("holder is not a Holder")
     chunk_begin = _address("chunk_begin", _field(holder, "chunk_begin", "holder"))
