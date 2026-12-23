@@ -110,24 +110,6 @@ pub(super) fn resolve_number_selector_height(sel: NumberSelector, head: u64) -> 
     }
 }
 
-/// Ensure a state-read query targets the current tip height/hash; refuse historical heights
-/// honestly with `-32000` (`RpcError::Unavailable`).
-pub(super) fn ensure_tip_block(
-    method: &'static str,
-    block_id: Option<BlockIdSpec>,
-    engine: &NodeEngine,
-) -> Result<(), RpcError> {
-    match block_id {
-        None | Some(BlockIdSpec::Latest | BlockIdSpec::Pending) => Ok(()),
-        Some(BlockIdSpec::Earliest) if engine.latest_height() == 0 => Ok(()),
-        Some(BlockIdSpec::Number(height)) if height == engine.latest_height() => Ok(()),
-        Some(BlockIdSpec::Hash(hash)) if engine.matches_tip_block_hash(hash) => Ok(()),
-        Some(BlockIdSpec::Earliest | BlockIdSpec::Number(_) | BlockIdSpec::Hash(_)) => {
-            Err(RpcError::Unavailable(method))
-        }
-    }
-}
-
 fn parse_hash32_str(text: &str) -> Result<[u8; 32], RpcError> {
     let bytes = decode_raw_tx_hex(text.as_bytes()).map_err(|_| RpcError::InvalidParams)?;
     bytes.try_into().map_err(|_| RpcError::InvalidParams)
@@ -221,7 +203,7 @@ pub(super) fn parse_single_address(raw: Option<&[u8]>) -> Result<[u8; 20], RpcEr
 /// Parse `(address, optional block_id)` for `eth_getBalance`, `eth_getTransactionCount`, `eth_getCode`.
 pub(super) fn parse_address_opt_block(
     raw: Option<&[u8]>,
-) -> Result<([u8; 20], Option<BlockIdSpec>), RpcError> {
+) -> Result<[u8; 20], RpcError> {
     enum Parsed {
         Missing,
         Present(String, Option<RawBlockId>),
@@ -281,8 +263,8 @@ pub(super) fn parse_address_opt_block(
         Parsed::Missing => Err(RpcError::MissingParams),
         Parsed::Present(addr_text, block_raw) => {
             let address = parse_address20(&addr_text).map_err(|_| RpcError::InvalidParams)?;
-            let block_id = block_raw.map(decode_block_id).transpose()?;
-            Ok((address, block_id))
+            block_raw.map(decode_block_id).transpose()?;
+            Ok(address)
         }
     }
 }
@@ -355,7 +337,6 @@ impl<'de> Deserialize<'de> for RawStorageKey {
 pub(super) struct StorageAtParams {
     pub(super) address: [u8; 20],
     pub(super) slot: [u8; 32],
-    pub(super) block_id: Option<BlockIdSpec>,
 }
 
 /// Parse `(address, slot, optional block_id)` for `eth_getStorageAt`.
@@ -431,8 +412,8 @@ pub(super) fn parse_storage_params(raw: Option<&[u8]>) -> Result<StorageAtParams
         Parsed::Missing => Err(RpcError::MissingParams),
         Parsed::Present(addr_text, slot, block_raw) => {
             let address = parse_address20(&addr_text).map_err(|_| RpcError::InvalidParams)?;
-            let block_id = block_raw.map(decode_block_id).transpose()?;
-            Ok(StorageAtParams { address, slot, block_id })
+            block_raw.map(decode_block_id).transpose()?;
+            Ok(StorageAtParams { address, slot })
         }
     }
 }

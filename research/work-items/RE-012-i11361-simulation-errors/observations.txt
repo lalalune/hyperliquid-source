@@ -1,0 +1,46 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# halts: reason, detail, error kind and first word, code, message
+0	0	17	0xa7f8	-32003	out of gas: gas required exceeds: 43000
+0	1	19	0xa7f8	-32003	out of memory: memory limit exceeded during memory expansion
+0	2	18	0xa7f8	-32003	out of gas: gas exhausted during memory expansion: 43000
+0	3	20	0xa7f8	-32003	out of gas: gas exhausted during precompiled contract execution: 43000
+0	4	21	0xa7f8	-32003	out of gas: invalid operand to an opcode: 43000
+0	5	17	0xa7f8	-32003	out of gas: gas required exceeds: 43000
+1	0	23	0x8000000000000001	-32003	EVM error: OpcodeNotFound
+2	0	23	0x8000000000000002	-32003	EVM error: InvalidFEOpcode
+3	0	23	0x8000000000000003	-32003	EVM error: InvalidJump
+4	0	23	0x8000000000000004	-32003	EVM error: NotActivated
+5	0	23	0x8000000000000005	-32003	EVM error: StackUnderflow
+6	0	23	0x8000000000000006	-32003	EVM error: StackOverflow
+7	0	23	0x8000000000000007	-32003	EVM error: OutOfOffset
+8	0	23	0x8000000000000008	-32003	EVM error: CreateCollision
+9	0	23	0x8000000000000009	-32003	EVM error: PrecompileError
+11	0	2	0xa7f8	-32003	nonce has max value
+12	0	23	0x800000000000000c	-32003	EVM error: CreateContractSizeLimit
+13	0	23	0x800000000000000d	-32003	EVM error: CreateContractStartingWithEF
+14	0	23	0x800000000000000e	-32003	EVM error: CreateInitCodeSizeLimit
+15	0	23	0x800000000000000f	-32003	EVM error: OverflowPayment
+16	0	23	0x8000000000000010	-32003	EVM error: StateChangeDuringStaticCall
+17	0	23	0x8000000000000011	-32003	EVM error: CallNotAllowedInsideStatic
+18	0	23	0x8000000000000012	-32003	EVM error: OutOfFunds
+19	0	23	0x8000000000000013	-32003	EVM error: CallTooDeep
+# gas that eth_call reports for a halt: spent, refunded, floor, figure
+50000	0	0	50000
+50000	7000	0	43000
+50000	7000	48000	48000
+5	7	0	0
+5	7	21000	21000
+21000	0	21000	21000
+# other error kinds: kind, words, code, message
+6	[50000]	-32000	gas required exceeds allowance (50000)
+8	[]	-32000	intrinsic gas too low
+17	[50000]	-32003	out of gas: gas required exceeds: 50000
+5	[30, 0, 0, 0, 20, 0, 0, 0]	-32003	insufficient funds for gas * price + value: have 20 want 30
+5	[5, 9223372036854775808, 0, 1, 0, 0, 0, 0]	-32003	insufficient funds for gas * price + value: have 0 want 6277101735386680764005930606668135647834042748179918618629
+4	[]	-32003	max initcode size exceeded
+24	[]	-32000	invalid chain ID
+# reverts: 34 outputs through both (revert-vectors.tsv), codes [3]
+# controls
+control eth_call halt figure cmovae -> cmovb: rejected
+control out-of-gas table index -> 0: rejected
+control one byte of a revert output: rejected

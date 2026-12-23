@@ -676,8 +676,8 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
         r#"{"jsonrpc":"2.0","id":16,"method":"eth_getBalance","params":["0x0000000000000000000000000000000000000001","0x1"]}"#,
     )
     .expect("eth_getBalance historical");
-    assert!(historical_balance.body.contains("\"error\":{\"code\":-32000"), "{}", historical_balance.body);
-    assert!(!historical_balance.body.contains("\"result\""));
+    // #115 ignores the block argument (RE-012-i11361-simulation-context).
+    assert_eq!(historical_balance.body, r#"{"jsonrpc":"2.0","id":16,"result":"0x0"}"#);
 
     let bad_balance_addr = http_post(
         addr,
