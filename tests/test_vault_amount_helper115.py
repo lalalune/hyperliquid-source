@@ -435,5 +435,32 @@ class ImageOffsetGuard(unittest.TestCase):
                 img.offset(va)
 
 
+
+class Surrogate1415Test(unittest.TestCase):
+    def test_refuses_malformed_input_1415(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(vh.EvidenceError, "analyse"):
+            vh.analyse(count=-1)
+        with self.assertRaisesRegex(vh.EvidenceError, "analyse"):
+            vh.analyse(count=True)
+        with self.assertRaisesRegex(vh.EvidenceError, "analyse"):
+            vh.analyse(count='\ud800')
+        with self.assertRaisesRegex(vh.EvidenceError, "analyse"):
+            vh.analyse(mutant_cases=0)
+        with self.assertRaisesRegex(vh.EvidenceError, "analyse"):
+            vh.analyse(mutate='\ud800')
+        with self.assertRaisesRegex(vh.EvidenceError, "main"):
+            vh.main(['\ud800'])
+        with self.assertRaisesRegex(vh.EvidenceError, "main"):
+            vh.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(vh.EvidenceError, "main"):
+            vh.main(['--out', ''])
+        with self.assertRaisesRegex(vh.EvidenceError, "main"):
+            vh.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            vh.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
 if __name__ == "__main__":
     unittest.main()
