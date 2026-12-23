@@ -399,5 +399,25 @@ class Surrogate0745Test(unittest.TestCase):
         self.assertEqual(tool.constant_rows(None, {t: [] for t in tool.TARGETS}), [])
         self.assertEqual(len(tool.location_rows(_Img())), 3)
 
+
+class Surrogate0815Test(unittest.TestCase):
+    def test_refuses_malformed_input_0815(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "main"):
+            tool.main(['\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            tool.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            tool.main('\ud800')
+        with self.assertRaisesRegex(ValueError, "main"):
+            tool.main('--out')
+        with self.assertRaisesRegex(ValueError, "main"):
+            tool.main([123])
+        with self.assertRaises(SystemExit) as _help:
+            tool.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+
 if __name__ == "__main__":
     unittest.main()
