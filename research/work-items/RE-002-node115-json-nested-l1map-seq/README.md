@@ -9,12 +9,12 @@ Status: partial. No gate is claimed.
 
 | Metric | Value |
 | --- | ---: |
-| Target FDEs examined (`targets.json`) | 16 |
-| Windows registered here | 15 (30,492 bytes) |
-| Equal outside relocation fields | 28,836 of 28,836 bytes |
-| Raw-equal bytes, relocation fields included | 28,981 |
+| Target FDEs examined (`targets.json`) | 18 |
+| Windows registered here | 17 (34,220 bytes) |
+| Equal outside relocation fields | 32,332 of 32,332 bytes |
+| Raw-equal bytes, relocation fields included | 32,513 |
 | Distinct compiled bodies | 8 |
-| Relocation fields, each bound (table below) | 414 |
+| Relocation fields, each bound (table below) | 472 |
 | Rejected | 1 (0x2524320) |
 
 The windows are in `research/byte-windows/dep-json-nested-l1map-seq.json`. All numbers are in `offline.log`.
@@ -26,7 +26,7 @@ Which source gives the 2,110-byte `Serializer::collect_seq` functions of shapes 
 0x500ba90, 0x5055050) and c1fc52804c (0x2524320, 0x50013d0), the 2,825-byte ones of shape 09ed75082e
 (0x25303e0, 0x500af80), and the SeqMap writers of shapes 29ab49d669 (0x2522930, 0x5010cf0; 1,685 bytes) and 7e2175426f
 (0x2541930, 0x503a750; 1,733 bytes), and the 1,864-byte ones of shape fcc0fed60c (0x2533cd0, 0x503d570) and
-its same-sized neighbours 0x2546240 and 0x258c8b0?
+its same-sized neighbours 0x2546240 and 0x258c8b0 (and their 0x50-band copies 0x50495f0 and 0x501b430)?
 
 Observations
 ------------
@@ -76,6 +76,8 @@ Observations
 | 0x503d570 | none; key element writer in the 0x50 band, FDE start only | `Iter<ReferenceOracleKey, ReferenceOracleConfigChange>` | none (not registered before) |
 | 0x2546240 | none; key element writer 0x26095c0, FDE start only | `Iter<ReferenceOracleKey, MedianStreamTracker<Px>>` | none (not registered before) |
 | 0x258c8b0 | none; key element writer 0x26095c0, FDE start only | `Iter<ReferenceOracleKey, ErrDurGuard>` | none (not registered before) |
+| 0x50495f0 | none; key element writer 0x5114130 (0x50 band), FDE start only | `Iter<ReferenceOracleKey, MedianStreamTracker<Px>>` | none (not registered before) |
+| 0x501b430 | none; key element writer 0x5114130 (0x50 band), FDE start only | `Iter<ReferenceOracleKey, ErrDurGuard>` | none (not registered before) |
 
 `TwapState<PerpMarket>` and `TwapState<SpotMarket>` compile to the same bytes; the record lists the second as an
 equivalent body.
@@ -161,3 +163,8 @@ python3 tools/run_tests.py --only tests/test_json_nested_l1map_seq_115.py
 ```
 
 MIT licensed.
+
+2026-12-23 (vendored-crates-p10, #11389): 0x50495f0 and 0x501b430, the 0x50-band copies of 0x2546240 and 0x258c8b0
+(same bytes outside relocation fields; tree step, RawVec grow, key element and value callees are the 0x50-band ones),
+were added to `targets.json` and `ORACLE_STARTS`. `compare.py --match` binds both with the stored bodies; nothing was
+rebuilt. Output in `offline.log`.
