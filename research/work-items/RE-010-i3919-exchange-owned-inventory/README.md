@@ -2,7 +2,7 @@
 
 Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses.
-Partial: 26 functions and 179 candidates are undecided, so `total_function_windows` stays null and
+Partial: 26 functions and 178 candidates are undecided, so `total_function_windows` stays null and
 the identity gate stays false.
 
 ## Result
@@ -12,28 +12,28 @@ Rerun on 2026-12-22 (after rule 11):
 | State | Functions | Bytes | Already compared |
 | --- | ---: | ---: | ---: |
 | owned, own source Location | 35 | 390,091 | 0 |
-| owned, reviewed first-party window | 951 | 1,330,913 | 951 |
+| owned, reviewed first-party window | 952 | 1,331,336 | 952 |
 | owned, type proved by the owner table (rule 6) | 41 | 516,797 | 9 (48,222 B) |
 | owned, derived map visitor of `Exchange` (rule 8) | 5 | 338,954 | 0 |
 | owned, loads an exchange message no other code loads (rule 10) | 9 | 20,251 | 0 |
-| owned, loads its own question, outcome or template message (rule 11) | 6 | 13,815 | 0 |
-| **owned, total** | **1,047** | **2,610,821** | **960 (1,379,135 B)** |
+| owned, loads its own question, outcome or template message (rule 11) | 11 | 18,712 | 0 |
+| **owned, total** | **1,053** | **2,616,141** | **961 (1,379,558 B)** |
 | open, only a source line that is inlined in many functions | 26 | 67,904 | 0 |
 | not exchange: only shared exchange lines, plus specific Locations of one other component (rule 5) | 13 | 127,334 | 0 |
 
-[inventory.tsv](inventory.tsv) lists all 1,086 rows. 1,047 functions is a lower bound for the component.
+[inventory.tsv](inventory.tsv) lists all 1,092 rows. 1,053 functions is a lower bound for the component.
 "Reviewed window" counts every registry window with component exchange and no dependency tag, including
 exact and differing-callee copies (xcopy, dcopy), so it is larger than the catalogue component row. It grew from 747
 because 79 derived decoders of exchange types moved to exchange (75ffd283bf, RE-001-node115-function-owners
-exchange_moves.py) and because new windows landed. Of the 87 uncompared owned functions (1,231,686 B), 32 (468,575 B) are
+exchange_moves.py) and because new windows landed. Of the 92 uncompared owned functions (1,236,583 B), 32 (468,575 B) are
 type-proved, mostly the exchange state decoders.
 Earlier on 2026-12-22: 14 exact-copy windows (xcopy, 5,572 B, for example 0x1885bd0 and 0x18a2200) moved to
 component node-runtime with dependency rust-core, the owner of the bodies they copy, so they left the reviewed-window
 row. Windows registered since then moved functions from the candidates and the uncompared rows into the compared ones.
-[candidates.tsv](candidates.tsv) lists 200 more uncompared functions (459,306 B) whose every direct caller is owned.
+[candidates.tsv](candidates.tsv) lists 199 more uncompared functions (458,606 B) whose every direct caller is owned.
 They are leads, not members. Nine of them (67,566 B) have Locations seen in at most three functions, and those
 name one other component each (risk 2, vaults 2, bridge 2, evm, l1-shared, node-runtime): by rule 5 they are that
-component own functions, not exchange leads. Column specific_location_owners lists them.
+components own functions, not exchange leads. Column specific_location_owners lists them.
 Rule 7 takes out 17 candidates (163,207 B) that the owner table proves for another owner: risk 6, l1-shared 4,
 bridge 2, fees 2, vaults 2, node-runtime 1 (column proved_owner; 8 of them are also among the nine above).
 Rule 9 takes out 3 candidates (405 B; it took out 24, 4,110 B, before most of them got windows) whose body is
@@ -42,8 +42,8 @@ function loads the u32 count of elements left from [rsi+8], returns None at zero
 Deserializer pointer [rsi] on. That is generic rmp_serde code instantiated for an exchange element type, a dependency
 (vendored-crates), not first-party exchange code. Control: all 289 registered windows with this body carry dependency
 vendored-crates (exchange 30, foundation 253, risk 6), after 16e9db683b tagged the last three untagged ones
-(0x18bb8b0, 0x3041e40, 0x488f670, which this packet counted as owned before). Rules 10 and 11 own fifteen functions
-before the candidate list is built; 179 candidates (282,695 B) are left undecided.
+(0x18bb8b0, 0x3041e40, 0x488f670, which this packet counted as owned before). Rules 10 and 11 own twenty functions
+before the candidate list is built; 178 candidates (281,995 B) are left undecided.
 
 Nine type-proved functions have a window under another owner: 0x1864ff0 (dex-registry), and 0x19d6150, 0x1f28d90,
 0x2090cc0, 0x30865f0, 0x3a1b0b0, 0x3feea40, 0x40fa5e0 and 0x493b470 (vendored-crates tag). 0x1f28d90
@@ -102,25 +102,30 @@ packet applied, so their windows are left as registered.
    `struct Reserve`; the 16-byte limit leaves it a candidate.
 
 11. A candidate is owned when it loads a message that names a question, an outcome or a template (the word starts in
-   the first 24 bytes of the target, and the first 16 bytes hold a space), and when no function loads that message
-   except the candidate and functions of its own code shape. Shape: the instruction text with external branch targets
+   the first 24 bytes of the target, and the first 16 bytes hold a space), and when every function that loads that
+   message is owned, a candidate, or of the same code shape as the candidate. The rule repeats until it owns nothing more,
+   since owning a function can make its callees candidates. Shape: the instruction text with external branch targets
    and rip displacements masked. The word list is a reviewed choice: questions, outcomes and templates are exchange
-   types by rule 6 (`OutcomeSpec`, `QuestionSpec`, `Template`, `TemplateRole`, ...). Six functions qualify, all called
-   only by the owned outcome-deploy handlers 0x2c59960, 0x55cfe90 and 0x55d1ff0:
+   types by rule 6 (`OutcomeSpec`, `QuestionSpec`, `Template`, `TemplateRole`, ...). Eleven functions (18,712 B) qualify;
+   column type_owner_evidence lists each message:
    - 0x2c5be90, 0x55d46f0 and 0x55d5540 (3,658 B each, one shape), the question-settlement checks that PR 15687
      emulated. Each loads its own copy of `question settlement must include all remaining outcomes`,
      `question settlement must have a winner`, `question outcomes must be settled to exactly 0 or 1`,
      `invalid question settlement fraction` and `invalid question settlement outcome`.
-   - 0x448df70 (1,077 B, `template already registered`), 0x448e890 (889 B, `template is not a standalone outcome
-     template`) and 0x448ec10 (875 B, `invalid template side name`, `parent template is not a question template`).
-     These exist once although they are called from all three handler copies. That does not argue against exchange:
-     0x448df70 calls the outcome name template expander 0x4491460 and 0x448e890 calls the name length check
-     0x4491be0, both single-copy and both registered to exchange by 6a3351e493 (RE-007-i3916-outcome-name-templates,
-     every caller chain ends in impl_outcome_deploy.rs handlers).
-   Negative results of drafts: allowing the word anywhere in the first 60 bytes also took 0x369a480, whose
-   `native oracle px` only runs into `struct MainAgentSettledQuestions`; it stays a candidate. A plain copy rule
-   (candidate with the shape of an owned function, no non-owned function of that shape) owns nothing: no candidate
-   shares a shape with an owned function.
+   - 0x3c098e0 (`duplicate question`) and 0x3c0a790 (`duplicate standalone outcome`), next to the registered
+     exchange window 0x3c0a360 (outcome duplicate name check).
+   - Template registration: 0x448d7b0, 0x448df70, 0x448e3b0, 0x448e890, 0x448ec10 and 0x4492f10 (`template is not
+     a question template`, `template already registered`, `template is not a standalone outcome template`,
+     `parent template is not a question template`, `unused template keyword`). These exist once although
+     the handlers that call them exist three times. That does not argue against exchange: 0x448df70 calls the outcome
+     name template expander 0x4491460 and 0x448e890 calls the name length check 0x4491be0, both single-copy and both
+     registered to exchange by 6a3351e493 (RE-007-i3916-outcome-name-templates, every caller chain ends in
+     impl_outcome_deploy.rs handlers).
+   0x448e650 loads `named outcome template does not have the question template` too, but its caller 0x37c16f0 is not
+   owned, so it stays a candidate. Negative results of drafts: allowing the word anywhere in the first 60 bytes also
+   took 0x369a480, whose `native oracle px` only runs into `struct MainAgentSettledQuestions`; it stays a
+   candidate. A plain copy rule (candidate with the shape of an owned function, no non-owned function of that shape)
+   owns nothing: no candidate shares a shape with an owned function.
 
 Callers are taken from direct calls, jumps, address loads and GOT slots. Functions that a data pointer reaches are
 left out of the candidates, because their callers are not all visible. Address order is not used.
@@ -184,4 +189,4 @@ Callers come from the same graph as the candidates; owners of callers are from
 ## Next
 
 Decide the 26 shared-line functions from what their bodies do: match one of each family (handlers, trading,
-outcome) and read the type it works on. Then decide the 179 remaining candidates the same way.
+outcome) and read the type it works on. Then decide the 178 remaining candidates the same way.

@@ -218,11 +218,17 @@ def build():
         owned.add(start)
         rows.append([hex(start), hex(ENDS[start]), ENDS[start] - start, "owned-shared-message", "uncompared",
                      "", "", "", evidence])
-    domain = domain_messages([s for s in uncalled if s not in specialized and s not in owned], data)
-    for start, evidence in sorted(domain.items()):
-        owned.add(start)
-        rows.append([hex(start), hex(ENDS[start]), ENDS[start] - start, "owned-domain-message", "uncompared",
-                     "", "", "", evidence])
+    shape = shapes()
+    while True:
+        pool = [s for s in sorted(code) if s not in windows and s not in pointed and s not in owned
+                and s not in specialized and incoming[s] and incoming[s] <= owned]
+        domain = domain_messages(pool, data, owned, shape)
+        if not domain:
+            break
+        for start, evidence in sorted(domain.items()):
+            owned.add(start)
+            rows.append([hex(start), hex(ENDS[start]), ENDS[start] - start, "owned-domain-message", "uncompared",
+                         "", "", "", evidence])
     for start in sorted(code):
         if start in windows or start in pointed or start in owned:
             continue
@@ -391,9 +397,10 @@ def shapes():
     return out
 
 
-def domain_messages(candidates, data):
+def domain_messages(candidates, data, owned, shape):
     """Rule 11: a candidate that loads a message naming a question, outcome or template, which no function loads
-    except the candidate and functions of the same code shape, is owned."""
+    except owned functions, candidates and functions of the same code shape as the candidate, is owned. build()
+    repeats the rule until it owns nothing more, since owning a function can make its callees candidates."""
     low, high, at = section(".rodata")
     rodata = BLOB[at:at + high - low]
     users = collections.defaultdict(set)
@@ -401,7 +408,7 @@ def domain_messages(candidates, data):
         for t in targets:
             if low <= t < high:
                 users[t].add(start)
-    shape = shapes()
+    pool = set(candidates)
 
     def text(t):
         o = e = t - low
@@ -418,7 +425,7 @@ def domain_messages(candidates, data):
             message = text(t)
             head = message[:MESSAGE_MIN]
             if (len(message) >= MESSAGE_MIN and " " in head and shape.get(start)
-                    and all(shape.get(u) == shape[start] for u in users[t])
+                    and all(u in owned or u in pool or shape.get(u) == shape[start] for u in users[t])
                     and any(0 <= message.lower().find(w) < DOMAIN_HEAD for w in DOMAIN_WORDS)):
                 found.append("0x%x %r" % (t, message[:40]))
         if found:
