@@ -1,0 +1,24 @@
+[package]
+name = "evm_rpc_api"
+version = "0.0.0"
+edition = "2021"
+
+[workspace]
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+jsonrpsee = { version = "=0.26.1", features = ["server", "macros"] }
+alloy-primitives = { version = "=1.6.1", features = ["serde", "asm-keccak"] }
+keccak-asm = "=0.1.6"
+alloy-eips = { version = "=2.1.1", features = ["serde"] }
+alloy-rpc-types-eth = { version = "=2.1.1", features = ["serde"] }
+alloy-serde = "=2.6.1"
+tracing = "=0.1.41"
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.152", features = ["raw_value", "unbounded_depth"] }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
