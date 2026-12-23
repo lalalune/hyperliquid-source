@@ -235,11 +235,19 @@ def verify() -> dict:
     }
 
 
-def main() -> None:
+def main(argv=None) -> None:
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+        raise VerificationError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise VerificationError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify", action="store_true",
                         help="explicitly run the approved offline #115 instruction-emulation vectors")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if not args.verify:
         parser.error("pass --verify to run the isolated offline instruction interpreter")
     print(json.dumps(verify(), indent=2, sort_keys=True))
