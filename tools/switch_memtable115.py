@@ -2702,7 +2702,13 @@ def live_engine_check():
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(
+            type(arg) is not str or arg not in ("--write-cases", "--verify-cases", "--live")
+            for arg in argv)):
+        raise ValueError("main requires an exact argv list of known flags")
     argv = list(sys.argv[1:] if argv is None else argv)
+    if any(arg not in ("--write-cases", "--verify-cases", "--live") for arg in argv):
+        raise ValueError("main requires an exact argv list of known flags")
     if "--write-cases" in argv:
         write_cases()
     if "--verify-cases" in argv:
