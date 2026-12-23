@@ -43,9 +43,8 @@ a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301):
   ``XXH3_64bits(data, n-1)`` (``lea -0x1(%rdx),%rsi``), then
   ``(u32) helper ^ (data[n-1] * 0x6b9083d9)`` -- the last input byte
   plays the role the appended byte plays in the WithLastByte arm.
-  The helper is modelled only for inputs of length 0..16 (the short
-  branches reconstructed in PR #5409), so this arm is modelled only
-  for ``n <= 17``.
+  The archived sample covers only n <= 17. Longer blocks enter
+  the paired mixes, the 129..240 helper or the long-input helper.
 
 The Python model below implements each arm twice independently
 (bit-by-bit vs table-driven extend; one-shot vs streaming XXH32/XXH64;
@@ -63,6 +62,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 
+import xxh3_hashlong_64b115 as long64  # noqa: E402
+import xxh3_len_129to240_64b115 as mid64  # noqa: E402
+import xxh3_streaming115 as stream64  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records  # noqa: E402
 
@@ -152,8 +154,8 @@ WINDOWS = (
     ('xxh3_64bits', XXH3_START, XXH3_END),
 )
 
-# The dispatch table as observed in the disassembly. All four hash arms
-# are modelled here (type 4 only for n <= 17, per the XXH3 short range).
+# Preserve the four archived files exactly. The recorded type-4 limit
+# describes the historical sample, not the public dispatcher.
 DISPATCH = (
     (0, 'default_arm', 'returns 0 (kNoChecksum and any other type)'),
     (1, 'crc32c_arm', 'mask(extend(0, data, n))'),
@@ -865,6 +867,25 @@ def xxh3_64_short_reference(data):
 
 # --- Dispatcher model ---
 
+def _type4_payload(payload):
+    """XXH3 at 0x61db650, called with the block minus its last byte."""
+    n = len(payload)
+    if n <= 16:
+        return xxh3_64_short(payload)
+    if n <= 128:
+        # 0x61db73e, 0x61db796 and 0x61db7ee add a front/back pair
+        # after each of 32, 64 and 96 bytes. The pair can overlap.
+        acc = n * P1_64
+        for offset in range(0, n, 32):
+            i = offset // 2
+            acc += mid64._mix16b(payload, i, mid64.KSECRET, offset, 0)
+            acc += mid64._mix16b(payload, n - i - 16, mid64.KSECRET, offset + 16, 0)
+        return _xxh3_avalanche(acc & MASK64)
+    if n <= 240:
+        return mid64.xxh3_len_129to240(payload)
+    return long64.hashlong_64b_default(payload)
+
+
 def compute_checksum(type_, data):
     """The dispatcher at 0x616bca0, via the per-arm models."""
     type_ = _u8(type_, 'checksum type')
@@ -878,7 +899,7 @@ def compute_checksum(type_, data):
     if type_ == 4:
         if len(data) == 0:
             return 0
-        helper = xxh3_64_short(data[:-1])
+        helper = _type4_payload(data[:-1])
         return ((helper & MASK32)
                 ^ ((data[-1] * MULMIX_IMUL) & MASK32)) & MASK32
     return 0
@@ -902,7 +923,8 @@ def compute_checksum_reference(type_, data, table):
     if type_ == 4:
         if len(data) == 0:
             return 0
-        helper = xxh3_64_short_reference(data[:-1])
+        helper = (xxh3_64_short_reference(data[:-1]) if len(data) <= 17
+                  else stream64.ref_oneshot(data[:-1]))
         return ((helper % (1 << 32))
                 ^ ((data[-1] * 0x6B9083D9) % (1 << 32))) % (1 << 32)
     return 0

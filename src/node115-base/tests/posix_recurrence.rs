@@ -120,3 +120,27 @@ fn transition_fields_and_extension_limits() {
         assert!(Transition::parse(text.as_bytes(), true).is_some());
     }
 }
+
+#[test]
+fn parse_and_apply_posix_offset() {
+    use node115_base::posix_recurrence::PosixOffset;
+    let zone = PosixOffset::parse(b"EST5EDT,M3.2.0,M11.1.0", false).unwrap();
+    assert_eq!(zone.offset_at_utc(1_710_053_999), Some(-18000));
+    assert_eq!(zone.offset_at_utc(1_710_054_000), Some(-14400));
+    assert_eq!(zone.offset_at_local(1_710_037_800), Some(LocalOffset::Gap));
+    let fixed = PosixOffset::parse(b"<+0545>-5:45", false).unwrap();
+    assert_eq!(fixed.offset_at_utc(i64::MIN), Some(20700));
+    let wide = PosixOffset::parse(b"ABCDEFG-24:59:59DST,J60,J300", false).unwrap();
+    assert_eq!(wide.offset_at_utc(15_000_000), Some(93599));
+    for bad in [
+        "AB0",
+        "ABCDEFGH0",
+        "<A_B>0",
+        "ABC25",
+        "ABC1DEF",
+        "ABC1DEF,1",
+        "ABC1DEF,1,2,3",
+    ] {
+        assert!(PosixOffset::parse(bad.as_bytes(), true).is_none());
+    }
+}

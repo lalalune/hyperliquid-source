@@ -133,3 +133,51 @@ pub fn drain_credits(
     }
     Ok((total != 0).then_some((asset, total)))
 }
+
+/// Shift a valid packed NaiveDate by whole days (helper at 0x16290d0).
+/// Year occupies the signed high 19 bits, followed by ordinal and flags.
+/// The caller observes only whether the resulting word is nonzero.
+pub fn shift_credit_date(date: u32, offset: i32) -> Option<u32> {
+    // Day zero is January 1 of year zero, a leap year.
+    fn start(y: i32) -> i32 {
+        365 * y + (y + 3) / 4 - (y + 99) / 100 + (y + 399) / 400
+    }
+    let year = (date as i32) >> 13;
+    let ordinal = ((date >> 4) & 511) as i32;
+    let day = start(year.rem_euclid(400)) + ordinal - 1;
+    let shifted = day.checked_add(offset)?;
+    let cycle = year.div_euclid(400) + shifted.div_euclid(146097);
+    let day = shifted.rem_euclid(146097);
+    // Leap days can move the estimate at most one year forward.
+    let mut y = day / 365;
+    if start(y) > day {
+        y -= 1;
+    }
+    let year = cycle * 400 + y;
+    if !(-262143..=262142).contains(&year) {
+        return None;
+    }
+    let ordinal = day - start(y) + 1;
+    let common = start(y + 1) - start(y) == 365;
+    let flags = (start(y) + 3) % 7 + 1 + 8 * i32::from(common);
+    Some(((year << 13) | (ordinal << 4) | flags) as u32)
+}
+
+/// Drain entries with valid packed dates, including the native date guard.
+/// The guard checks the last date even below the drain threshold.
+pub fn drain_dated_credits(
+    asset: u64,
+    mode: u8,
+    pending: &mut u64,
+    entries: &mut std::collections::VecDeque<(u32, u64)>,
+    on_overflow: impl FnMut(),
+) -> Result<Option<(u64, u64)>, DateOverflow> {
+    drain_credits(
+        asset,
+        mode,
+        pending,
+        entries,
+        |date, delta| shift_credit_date(date, delta).is_some(),
+        on_overflow,
+    )
+}

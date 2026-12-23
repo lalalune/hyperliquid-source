@@ -113,3 +113,15 @@ unwind data, runtime behavior and whole-ELF identity remain open. No registry
 edit or gate requested. Repository-wide checks belong to the coordinator.
 Next, compare the slice cleanup called at `0x594d6e0` from `0x59d3350`
 against this same two-map build.
+
+## Recheck after independent registration
+
+The independent BTree far-copy probe registered both previously uncovered
+FDEs. Its binary source replaces the originally proposed hex file in the
+live registry. The replay checks both 3,539-byte objects directly, including
+the record index, both hashes and all 36 field positions, kinds, widths and
+addends per function. The historical zero-overlap check remains in force.
+
+[Offline replay](registered.log) at `78c6921a92e7a019048e91da591d918cfe9e1784`.
+The original raw results and negative controls are retained. No new bytes
+or acceptance credit.
