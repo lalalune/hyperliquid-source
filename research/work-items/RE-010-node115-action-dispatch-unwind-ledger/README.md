@@ -41,15 +41,15 @@ it reports registry windows added or removed since, without failing.
 
 | Status | Windows | Text bytes |
 | --- | ---: | ---: |
-| Unwind record equal | 682 | 660,359 |
+| Unwind record equal | 687 | 663,139 |
 | Equal except end-of-object padding | 33 | 22,611 |
 | Compared, differs (call-site-ranges 1, cfa-and-table 2) | 3 | 9,625 |
-| No compared unwind record | 23 | 11,726 |
-| **All action-dispatch windows** | **741** | **704,321** |
+| No compared unwind record | 21 | 10,611 |
+| **All action-dispatch windows** | **744** | **705,986** |
 
 Equal or padding by source: bulk survey 45 windows (37,652 B), dispatch-unwind 83 (113,559 B), wrapper-unwind 180
-(371,988 B, 5 padding), packet frame pairs 11 (8,270 B, 2 padding), collect.py 396 (151,501 B, 26 padding, from 72
-of the 92 packets).
+(371,988 B, 5 padding), packet frame pairs 11 (8,270 B, 2 padding), collect.py 401 (154,281 B, 26 padding, from 76
+of the 96 packets).
 
 The 3 differing windows are router copies: timed-second 0x55faa80 (call-site-ranges) and the outer routers 0x54a2f90 /
 0x54a3a00 (cfa-and-table). Their only compiled candidate is the roots::dispatch probe of
@@ -68,13 +68,17 @@ since (0x2c76380, 0x4d8e0a0, 0x55f3d50, 0x59227c0), all open.
 
 Later on 2026-12-22: packets.txt gained RE-010-node115-m-action-dispatch-a (replay.py), whose display core now
 matches outside relocation fields; its object gives an equal record for 0x2c76380 and the new copies 0x560d850 and
-0x560d4f0 (3 windows, 2,580 B). The registry also added 0x44b6f90, 0x44daf80 and 0x4e0c590 (open, no record).
+0x560d4f0 (3 windows, 2,580 B). collect.py now also runs a packet shell script (rebuild.sh, build.sh) with bash and a
+build directory inside the kept directory. Added for windows registered later the same day: hash32-parse-44daf80
+(--rebuild), i3912-agent-name-trim and i3925-p01-delayed-owned-data (rebuild.sh), l1map-keys-collect (build.sh). They
+give equal records for 0x44daf80, 0x44b6f90, 0x4e0c590, 0x23810d0 and 0x5b97c30. RE-001-i3917-action-dispatch-error-vec
+(verify.py --build) binds 900 functions but not 0x420cba0, so it is not listed.
 
-Open: 23 windows (11,726 B). 16 not-built (5,962 B): relocations-wave1 and peer-relocations placements whose body was
+Open: 21 windows (10,611 B). 16 not-built (5,962 B): relocations-wave1 and peer-relocations placements whose body was
 compiled elsewhere (0x1506710, 0x5349d90, 0x5349ec0, 0x55e8d30), linked-dispatch referrer inners (0x23853b0,
 0x285c730, 0x532ec80, 0x5342cd0), five dispatch-low-asset-scopes bodies and the group router 0x2bdb920 (their builds
-bind other functions, not these), multisig-layout 0x41d5cb0 and system-spot-send 0x5869130. 7 no-record (5,764 B):
-0x2cfe960 l1-direct-link, 0x4d8e0a0, 0x55f3d50, 0x59227c0, 0x44b6f90, 0x44daf80, 0x4e0c590.
+bind other functions, not these), multisig-layout 0x41d5cb0 and system-spot-send 0x5869130. 5 no-record (4,649 B):
+0x2cfe960 l1-direct-link, 0x4d8e0a0, 0x55f3d50, 0x59227c0, 0x420cba0.
 
 Separate finding from the collect.py runs (the raw log of each verifier goes to work/action-dispatch-unwind/logs; exit
 codes are in offline.log): verifiers that exit non-zero under their rebuild flag on this host include evm-handlers,
