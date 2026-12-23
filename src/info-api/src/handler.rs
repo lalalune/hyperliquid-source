@@ -789,8 +789,20 @@ impl InfoApiServer {
                         PerpClearinghouseSummary::empty(self.snapshot.exchange_time_ms)
                     });
                 // Rows are read only for a stored account, as before.
+                // `dex` selects that DEX's positions, as in
+                // `openOrders`: the empty name is the main DEX and a
+                // registered name keeps only its `dex:COIN` rows.
+                // The arm used to validate `dex` and then list every
+                // position, so a main-DEX request also listed HIP-3
+                // positions and a named-DEX request listed the main
+                // DEX's.
                 let positions = if self.snapshot.clearinghouse_states.contains_key(&user) {
-                    self.snapshot.asset_positions.get(&user).cloned()
+                    self.snapshot.asset_positions.get(&user).map(|rows| {
+                        rows.iter()
+                            .filter(|row| coin_in_dex(&row.coin, &dex))
+                            .cloned()
+                            .collect()
+                    })
                 } else {
                     None
                 };
@@ -1033,10 +1045,22 @@ impl InfoApiServer {
                 if dex_name_refused(&self.snapshot.perp_dexs, &dex) {
                     return InfoHttpResponse::service_error();
                 }
-                let rows = self.snapshot.sub_accounts.get(&user).map(Vec::as_slice);
+                // Same `dex` selection as `clearinghouseState` for
+                // each row's nested clearinghouse positions.
+                let rows = self.snapshot.sub_accounts.get(&user).map(|rows| {
+                    rows.iter()
+                        .map(|row| {
+                            let mut row = row.clone();
+                            row.clearinghouse_state
+                                .asset_positions
+                                .retain(|pos| coin_in_dex(&pos.coin, &dex));
+                            row
+                        })
+                        .collect::<Vec<_>>()
+                });
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
-                    body: sub_accounts_json(rows),
+                    body: sub_accounts_json(rows.as_deref()),
                 }
             }
             InfoRequestKind::SubAccounts2 => {
