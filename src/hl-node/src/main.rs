@@ -148,6 +148,15 @@ fn main() -> ExitCode {
                         }
                         return ExitCode::from(4);
                     }
+                    if !Path::new(path).is_dir() {
+                        // inspect() builds a genesis engine when no checkpoint
+                        // directory exists, so a missing input would otherwise
+                        // report a fabricated height-0 state as reachable.
+                        eprintln!(
+                            "error: check-reachability failed: {path}: no such state file or data directory"
+                        );
+                        return ExitCode::from(4);
+                    }
                     match NodeEngine::inspect(cmd.chain, Path::new(path)) {
                         Ok(eng) => {
                             println!(
@@ -171,6 +180,15 @@ fn main() -> ExitCode {
                 Subcommand::TranslateAbciState => {
                     let in_fln = cmd.values.get("in-fln").expect("required in-fln");
                     let out_fln = cmd.values.get("out-fln").expect("required out-fln");
+                    if !Path::new(in_fln).is_dir() {
+                        // A missing path or a state file is not a local data
+                        // directory; inspect() would silently substitute a
+                        // genesis engine and write its summary instead.
+                        eprintln!(
+                            "error: translate-abci-state failed: {in_fln}: not a local data directory"
+                        );
+                        return ExitCode::from(4);
+                    }
                     match NodeEngine::inspect(cmd.chain, Path::new(in_fln)) {
                         Ok(eng) => {
                             let summary = eng.state_summary_json();
@@ -196,6 +214,14 @@ fn main() -> ExitCode {
                 Subcommand::ComputeL4Snapshots => {
                     let path = cmd.values.get("abci-state-fln").expect("required abci-state-fln");
                     let out = cmd.values.get("out-fln").expect("required out-fln");
+                    if !Path::new(path).is_dir() {
+                        // As above: do not write an empty genesis snapshot
+                        // for a missing input or an unread state file.
+                        eprintln!(
+                            "error: compute-l4-snapshots failed: {path}: not a local data directory"
+                        );
+                        return ExitCode::from(4);
+                    }
                     let options = L4SnapshotOptions {
                         include_users: cmd.flags.contains("include-users"),
                         include_trigger_orders: cmd.flags.contains("include-trigger-orders"),
