@@ -44,24 +44,32 @@ registered-claim-moved-out and leaves the first-party bounds.
 
 | State | Functions | Bytes |
 | --- | ---: | ---: |
-| proved-compared: owner proved l1-shared, window registered | 229 | 557,506 |
-| proved-uncompared: owner proved l1-shared, no window | 29 | 165,690 |
-| packet-proved-compared: not proved by the owner table, an ownership packet ties it here, window registered | 217 | 145,656 |
-| packet-proved-uncompared: same, no window | 19 | 11,685 |
-| lead-compared: owner is a lead, window registered | 78 | 55,639 |
-| lead-uncompared: owner is a lead, no window | 8 | 6,839 |
+| proved-compared: owner proved l1-shared, window registered | 234 | 600,038 |
+| proved-uncompared: owner proved l1-shared, no window | 14 | 78,706 |
+| packet-proved-compared: not proved by the owner table, an ownership packet ties it here, window registered | 220 | 148,775 |
+| packet-proved-uncompared: same, no window | 0 | 0 |
+| lead-compared: owner is a lead, window registered | 79 | 56,260 |
+| lead-uncompared: owner is a lead, no window | 3 | 3,348 |
 | owned-here-registered-elsewhere | 10 | 16,439 |
 | registered-claim-moved-out (not counted) | 25 | 13,467 |
-| reviewed-owned-elsewhere: residual-ownership verdict names another owner (not counted) | 16 | 9,472 |
-| registered-here-owned-elsewhere (not counted) | 23 | 11,194 |
-| registered-with-dependency-tag (not first-party credit) | 70 | 35,235 |
+| reviewed-owned-elsewhere: residual-ownership verdict names another owner (not counted) | 15 | 9,167 |
+| registered-here-owned-elsewhere (not counted) | 38 | 24,541 |
+| registered-with-dependency-tag (not first-party credit) | 102 | 92,059 |
 
-First-party bounds: lower 494 functions (880,537 B: owner proved, or packet-proved);
-upper 590 functions (959,454 B: plus open leads); open leads 96 functions (78,917 B).
+First-party bounds: lower 468 functions (827,519 B: owner proved, or packet-proved);
+upper 560 functions (903,566 B: plus open leads); open leads 92 functions (76,047 B).
 
 Packet evidence used: RE-008 type family UniqueKeyState 62 (48,255 B), RE-008 type family ValueState 53 (36,592 B), RawSignatureTracker writer 58 (35,073 B), residual-ownership sole-caller-owned 28 (13,972 B), residual-ownership prior-packet 7 (6,460 B), copies of RE-008 type family UniqueKeyState 5 (5,278 B), copies of RE-008 type family ValueState 4 (2,855 B), RE-008 type family HardQuorumPolicy 3 (2,262 B), residual-ownership named-string 6 (1,854 B), residual-ownership own-location 1 (1,811 B), RE-008 type family VoteTrackerItem 3 (1,719 B), RE-008 type family ConsensusTxHash 5 (1,471 B), residual-ownership sole-caller-in-file 1 (212 B).
 
-Open leads: 96 functions (78,917 B).
+Open leads: 92 functions (76,047 B).
+
+Refresh of 2026-12-23 (l1-shared-lead): 30 rows that were uncompared (10 proved, 16 packet-proved, 4 lead) are
+now registered by other sessions with a dependency tag (serde_json/rmp_serde/alloc instances of l1-shared types:
+signature-tracker and Hyperliquidity JSON readers, map writers, collect helpers), so they leave first-party credit;
+the 26 proved and packet-proved ones are the drop from 494 to 468. 17 new l1-shared registrations are owner-table leads or proved elsewhere
+(registered-here-owned-elsewhere). Of those, 0x5afa7f0 and 0x5afadd0 (hash signature tracker add, Locations in
+l1/src/abci/hash_signature_tracker.rs) were moved to abci in the same commit (RE-001-node115-function-owners
+l1-shared-lead-moves.log). The 2026-12-22 numbers (494 lower, 590 upper, 96 open leads) are in offline.log.
 
 On 2026-12-22 the residual-ownership fifth pass graded the 11 compared Debug formatters of
 RE-007-node115-stream-e2-debug-byte-matches by the type name each loads: 5 (Decibps, Nonce; 1,474 B) are now

@@ -354,6 +354,10 @@ begin with the new one.
   in one component. Kept as leads: MultiSigVecData (split), ValidatorHardPolicy (layer; consensus holds its expecting functions), and the
   BoleUserState::leg_shares 0x3692f30 (risk), whose only evidence is its label. String loads and owner rows are in
   l1-shared-lead-moves.log; the moves are rows of moved-windows.tsv.
+- l1-shared-lead, 2026-12-23: the hash signature tracker add twins 0x5afa7f0 and 0x5afadd0 (2,982 B) go from l1-shared to abci.
+  Every first-party panic Location they address names l1/src/abci/hash_signature_tracker.rs (lines 107, 123, 174, 184), the
+  owner table already gives them abci (own-location), and the six other functions it ties to that file are abci windows.
+  l1_shared_moves.py (check_locations) re-reads the Locations; output in l1-shared-lead-moves.log.
   Two more the same day: the AgentTracker serializers 0x2897360 and 0x4d6f9c0 go from exchange to l1-shared. Each loads the AgentTracker
   field names user_to_main_agent, user_to_extra_agents and agent_to_user (agent_tracker.rs, l1-shared scope); see l1-shared-lead-moves.log.
   And the spot tick-size helper 0x3be2a50 goes from l1-shared to assets: its own panic Locations are l1/src/spot_meta.rs:590, :119
