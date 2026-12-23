@@ -1,0 +1,243 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "windows_total": 1,
+  "bytes_total": 515,
+  "raw_equal_bytes": 441,
+  "windows": [
+    {
+      "start": 44827904,
+      "end": 44828419,
+      "offset": 0,
+      "component": "foundation",
+      "dependency": "rust-core",
+      "symbol": "Startup exchange core::ptr::drop_in_place::<app::op_x::{closure#0}>",
+      "body_sha256": "649cb24a5975a9ff8ce26de862aa0638eb020b4cd2c5d0b971b02a73957213e4",
+      "target_body_sha256": "684cdcea8205f91abb3f585d724423e19db6227daf5ccd8901fa287c597bcf7d",
+      "relocations": [
+        {
+          "offset": 29,
+          "type": 2,
+          "addend": -4,
+          "symbol": ".rodata._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNCNvCscAEuU5ehQ2G_3app4op_x0EBK_"
+        },
+        {
+          "offset": 73,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<app::Dial as core::ops::drop::Drop>::drop"
+        },
+        {
+          "offset": 123,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<app::ReadHeader as core::ops::drop::Drop>::drop"
+        },
+        {
+          "offset": 193,
+          "type": 9,
+          "addend": -4,
+          "symbol": "<alloc::sync::Arc<dep::Wall>>::drop_slow"
+        },
+        {
+          "offset": 228,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<app::Write as core::ops::drop::Drop>::drop"
+        },
+        {
+          "offset": 255,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 269,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<app::Payload as core::ops::drop::Drop>::drop"
+        },
+        {
+          "offset": 296,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 315,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<app::Open as core::ops::drop::Drop>::drop"
+        },
+        {
+          "offset": 345,
+          "type": 9,
+          "addend": -4,
+          "symbol": "<alloc::sync::Arc<dep::Mono>>::drop_slow"
+        },
+        {
+          "offset": 367,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<app::Timer as core::ops::drop::Drop>::drop"
+        },
+        {
+          "offset": 385,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<app::Timer as core::ops::drop::Drop>::drop"
+        },
+        {
+          "offset": 393,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "offset": 399,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_in_cleanup"
+        },
+        {
+          "offset": 429,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 473,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 485,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<app::Open as core::ops::drop::Drop>::drop"
+        },
+        {
+          "offset": 493,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_in_cleanup"
+        },
+        {
+          "offset": 511,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        }
+      ],
+      "exception_table": "ff9b490142007a00007a05ba0300bf0106f30200e30105bf03008c0205930300ba0205f10300d70206f30200dd02200000fd02088d030185035f0000e40305eb0301e9031a00007f0000000000000000",
+      "destinations": [
+        "0x603d7c",
+        "0x2a9e630",
+        "0x2aaa0e0",
+        "0x64dfdc8",
+        "0x2ac5520",
+        "0x64df4a0",
+        "0x2aa8ca0",
+        "0x64df4a0",
+        "0x2ab9750",
+        "0x64dfdb8",
+        "0x2abc7e0",
+        "0x2abc7e0",
+        "0x63f0a50",
+        "0x64df4c0",
+        "0x64df4a0",
+        "0x64df4a0",
+        "0x2ab9750",
+        "0x64df4c0",
+        "0x63f0a50"
+      ],
+      "bytes": 515,
+      "raw_equal_bytes": 441,
+      "relocation_bytes": 76,
+      "non_relocation_bytes": 439,
+      "equal_non_relocation_bytes": 439,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        29,
+        30,
+        31,
+        32,
+        73,
+        74,
+        75,
+        76,
+        123,
+        124,
+        125,
+        126,
+        193,
+        194,
+        195,
+        196,
+        228,
+        229,
+        255,
+        256,
+        257,
+        258,
+        269,
+        270,
+        271,
+        272,
+        296,
+        297,
+        298,
+        299,
+        315,
+        316,
+        317,
+        318,
+        345,
+        346,
+        347,
+        348,
+        367,
+        368,
+        369,
+        370,
+        385,
+        386,
+        387,
+        388,
+        393,
+        394,
+        395,
+        396,
+        399,
+        400,
+        401,
+        402,
+        429,
+        430,
+        431,
+        432,
+        473,
+        474,
+        475,
+        476,
+        485,
+        486,
+        487,
+        488,
+        493,
+        494,
+        495,
+        496,
+        511,
+        512,
+        513,
+        514
+      ],
+      "non_relocation_difference_offsets": [],
+      "cie": 17028612,
+      "fde": 18325068,
+      "lsda": 2473116
+    }
+  ]
+}

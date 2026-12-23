@@ -1,0 +1,227 @@
+{
+ "packet": "RE-011-i3922-alloy-envelope-length",
+ "component": "evm-rpc",
+ "issue": 3922,
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0, opt-level 3, ThinLTO, overflow checks, codegen-units 16, save-temps",
+ "bodies_sha256": "d6eaf92f32ebb61f7751690d285090486b782677a8d9303d02de9f9ea79745f8",
+ "records": [
+  {
+   "label": "alloy-eips 2.1.1 default method <EthereumTxEnvelope<TxEip4844> as Encodable2718>::network_len, called by alloy_rlp::Encodable::length (0x1756750)",
+   "start": 24471376,
+   "end": 24472461,
+   "codegen_units": 16,
+   "length": 1085,
+   "source_offset": 0,
+   "symbol": "_ZN10alloy_eips7eip271813Encodable271811network_len17h3456d5d2d6ed466fE",
+   "source_body_sha256": "d6eaf92f32ebb61f7751690d285090486b782677a8d9303d02de9f9ea79745f8",
+   "target_body_sha256": "0ab11806d61097cc1dc08f6a82c47f390f0373e4cc8423f178bd24de990e62d9",
+   "raw_equal_bytes": 1014,
+   "raw_difference_offsets": [
+    14,
+    15,
+    16,
+    17,
+    37,
+    38,
+    39,
+    60,
+    61,
+    62,
+    63,
+    334,
+    335,
+    336,
+    337,
+    340,
+    341,
+    342,
+    343,
+    346,
+    347,
+    348,
+    349,
+    620,
+    621,
+    622,
+    623,
+    626,
+    627,
+    628,
+    629,
+    638,
+    639,
+    640,
+    641,
+    662,
+    663,
+    664,
+    665,
+    1036,
+    1037,
+    1038,
+    1039,
+    1042,
+    1043,
+    1044,
+    1045,
+    1049,
+    1050,
+    1051,
+    1052,
+    1055,
+    1056,
+    1057,
+    1058,
+    1062,
+    1063,
+    1064,
+    1065,
+    1068,
+    1069,
+    1070,
+    1071,
+    1075,
+    1076,
+    1077,
+    1078,
+    1081,
+    1082,
+    1083,
+    1084
+   ],
+   "relocations": [
+    {
+     "offset": 14,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 36,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 60,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 334,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 340,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 346,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 620,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 626,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 638,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 662,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1036,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1042,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1049,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1055,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1062,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1068,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1075,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1081,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    }
+   ],
+   "symbols": [
+    "envlen.9abac0fa3b0317e9-cgu.08.rcgu.o:.rodata._ZN10alloy_eips7eip271813Encodable271811network_len17h3456d5d2d6ed466fE",
+    "_ZN121_$LT$alloy_consensus..transaction..legacy..TxLegacy$u20$as$u20$alloy_consensus..transaction..rlp..RlpEcdsaEncodableTx$GT$33rlp_encoded_length_with_signature17hf4e15b4516c770d2E",
+    "_ZN123_$LT$alloy_consensus..transaction..eip7702..TxEip7702$u20$as$u20$alloy_consensus..transaction..rlp..RlpEcdsaEncodableTx$GT$25rlp_encoded_fields_length17h9624e34b92555a2dE",
+    "anon.07085dd458bd4f6d76267166afe73184.2.llvm.13663298171568070577",
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+    "_ZN123_$LT$alloy_consensus..transaction..eip1559..TxEip1559$u20$as$u20$alloy_consensus..transaction..rlp..RlpEcdsaEncodableTx$GT$25rlp_encoded_fields_length17h53c4fce91ac1550dE",
+    "anon.0258044747c7174c7942ac706bcc8145.2.llvm.5643562774144501466",
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+    "_ZN15alloy_consensus11transaction3rlp19RlpEcdsaEncodableTx22eip2718_encoded_length17h39d6f8d93ada59e4E",
+    "_ZN123_$LT$alloy_consensus..transaction..eip2930..TxEip2930$u20$as$u20$alloy_consensus..transaction..rlp..RlpEcdsaEncodableTx$GT$25rlp_encoded_fields_length17h49bbd244326b6d0dE",
+    "anon.311a020e56f5d0d68e2d81d24e294fad.1.llvm.10435069421665049136",
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+    "anon.311a020e56f5d0d68e2d81d24e294fad.5.llvm.10435069421665049136",
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+    "anon.311a020e56f5d0d68e2d81d24e294fad.3.llvm.10435069421665049136",
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+    "anon.77d60c0f70b420dce379f9cfd6840037.2.llvm.7951019646650485723",
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+   ],
+   "call_sites": []
+  }
+ ]
+}

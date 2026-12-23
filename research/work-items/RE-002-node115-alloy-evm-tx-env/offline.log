@@ -1,0 +1,27 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ cd research/work-items/RE-002-node115-alloy-evm-tx-env && python3 rebuild.py --build $TMPDIR/w/aeP --write --discover   (cargo output trimmed to the summary line)
+    Finished `release` profile [optimized] target(s) in 0.30s
+rejected 0x14353b0 1089 recover_signer_unchecked ('0x14353b0', 82, 'rustsecp256k1_v0_10_0_context_no_precomp', '0x64ffaa0')
+{"functions": 7, "windows": 7, "bytes": 8375, "relocation_fields": 114, "fold": {"windows": 1, "bytes": 2276}, "from_recovered_tx": {"windows": 5, "bytes": 5928}, "recover_signer_unchecked": {"windows": 1, "bytes": 171}}
+
+$ cd research/work-items/RE-002-node115-alloy-evm-tx-env && python3 rebuild.py
+{"functions": 7, "windows": 7, "bytes": 8375, "relocation_fields": 114, "fold": {"windows": 1, "bytes": 2276}, "from_recovered_tx": {"windows": 5, "bytes": 5928}, "recover_signer_unchecked": {"windows": 1, "bytes": 171}}
+
+$ python3 tools/run_tests.py --only tests/test_node115_alloy_evm_tx_env.py
+Ran 4 tests in 3.095s
+OK
+
+Control: a copy of this packet with alloy-evm features removed from Cargo.toml (alloy-evm = { version = "=0.37.1" }),
+built with rebuild.py --build CTL; each built function is compared with compare() at the seven starts:
+$ python3 control.py CTL
+built fold 2245
+built recover_signer_unchecked 508
+built recover_signer_unchecked 302
+from_recovered_tx 0x143f8f0 854 equal
+from_recovered_tx 0x14400b0 1052 equal
+from_recovered_tx 0x143fc50 1106 equal
+from_recovered_tx 0x14404d0 1423 equal
+from_recovered_tx 0x1440a60 1493 equal
+(0x143f000 is 2,276 B in the node: no control function of that length; 0x1436380 is 171 B: none either)

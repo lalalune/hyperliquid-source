@@ -1,0 +1,13 @@
+cwd research/work-items/RE-007-node115-dex-registry-cancel-user-orders
+$ python3 verify.py
+0x54dd4f0..0x54dd9fa 1290 B: 1184 raw equal, 128 relocation, 1162 single-byte changes rejected
+PASS 1 windows, 1290 B, 1184 raw equal, 128 relocation
+exit 0
+
+$ python3 verify.py --rebuild
+rebuild reproduces bodies.bin and the relocation lists
+control --cfg plain_target: 0x54dd4f0 lengths [1296] against 1290, not qualified
+control --cfg loop_inline: 0x54dd4f0 lengths [1286] against 1290, not qualified
+0x54dd4f0..0x54dd9fa 1290 B: 1184 raw equal, 128 relocation, 1162 single-byte changes rejected
+PASS 1 windows, 1290 B, 1184 raw equal, 128 relocation
+exit 0

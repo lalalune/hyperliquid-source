@@ -1,0 +1,12 @@
+$ sh ../RE-002-i11389-p12-ruint-wrapping-pow/build.sh $TMPDIR/revm   (after cargo fetch --locked in that harness)
+$ python3 census.py --survey $TMPDIR/revm/x86_64-unknown-linux-gnu/release/deps
+545e1a0 1624 bytes: qualified True, raw-equal 1558, closest body length 1624
+5bd62b0 240 bytes: qualified True, raw-equal 231, closest body length 240
+5c1a260 662 bytes: qualified True, raw-equal 586, closest body length 662
+$ python3 census.py --generate $TMPDIR/revm/x86_64-unknown-linux-gnu/release/deps
+3 windows, 2526 bytes, 2375 raw-equal, 3 compiled bodies, 28 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+$ python3 census.py --rebuild $TMPDIR/revm/x86_64-unknown-linux-gnu/release/deps
+fresh build contains all 3 bodies
+3 windows, 2526 bytes, 2375 raw-equal, 3 compiled bodies, 28 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+$ python3 census.py
+3 windows, 2526 bytes, 2375 raw-equal, 3 compiled bodies, 28 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected

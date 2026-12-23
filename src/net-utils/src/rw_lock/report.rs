@@ -28,7 +28,7 @@ impl Serialize for DelayReport {
             L1Map::Small(rows) => Iter::Small(rows.iter()),
             L1Map::Large(tree) => Iter::Large(tree.iter()),
         };
-        serializer.collect_map(entries.map(|(key, value)| (key.as_str(), value)))
+        serializer.collect_seq(entries.map(|(key, value)| (key.as_str(), value)))
     }
 }
 
@@ -73,7 +73,7 @@ mod tests {
         );
         assert_eq!(
             serde_json::to_string(&report).unwrap(),
-            r#"["2026-03-01T02:03:04",{"a\n\"":{"n":2,"total":1.25,"max":0.75},"z":{"n":0,"total":0.0,"max":0.0}}]"#
+            r#"["2026-03-01T02:03:04",[["a\n\"",{"n":2,"total":1.25,"max":0.75}],["z",{"n":0,"total":0.0,"max":0.0}]]]"#
         );
     }
 

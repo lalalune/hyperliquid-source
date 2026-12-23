@@ -118,5 +118,18 @@ class BridgeCallerSourceFields115Tests(unittest.TestCase):
                              "static decode only; captured executable was not run")
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('require', lambda: T.section_by_name([], 'x')), ('struct', lambda: T.relative_relocations(b'', [])), ('hashlib', lambda: T.write_packet({}, Path('/tmp'))), ('json', lambda: T.write_packet({}, Path('/tmp'))), ('Cs', lambda: T.collect(Path('/nonexistent'))), ('sections', lambda: T.collect(Path('/nonexistent'))), ('TARGET_SIZE', lambda: T.collect(Path('/nonexistent'))), ('CAPSTONE_VERSION', lambda: T.collect(Path('/nonexistent')))]
+        for field, call in cases:
+            saved = getattr(T, field)
+            delattr(T, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(T, field, saved)
+
 if __name__ == "__main__":
     unittest.main()

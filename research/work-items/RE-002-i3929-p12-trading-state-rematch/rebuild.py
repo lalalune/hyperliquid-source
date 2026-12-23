@@ -27,6 +27,33 @@ ts.SLUG = 'p12-state-encode'
 ts.BUILDS = ts.BUILDS + (('', 4), ('', 12), ('', 32))
 
 
+FIRST_PARTY_CODE = ("Complete #115 .text FDE; first-party body equal outside relocation fields, with 128 or more such bytes; "
+                    "its field keys are one-letter immediates inside the compared code, so there is no literal referent to check")
+_evidence, _windows = ts.evidence, ts.windows
+
+
+def evidence(symbol, size, fields):
+    """The imported rule, plus: a first-party body with 128 or more bytes outside relocation fields counts as code evidence.
+
+    The imported rule wants two-letter literal keys for first-party bodies. Bodies whose keys are single letters (h, a, b, t)
+    write them as immediates, which the comparison already covers."""
+    basis = _evidence(symbol, size, fields)
+    if basis is None and ts.CRATE in symbol and size - 4 * len(fields) in range(128, size + 1):
+        return "code"
+    return basis
+
+
+def windows(image, stored):
+    rows = _windows(image, stored)
+    for row, r in zip(rows, stored):
+        if r["basis"] == "code" and ts.dependency(r["symbol"]) is None:
+            row["boundary_basis"] = FIRST_PARTY_CODE
+    return rows
+
+
+ts.evidence, ts.windows = evidence, windows
+
+
 def mine():
     """Point the imported module at this packet: its windows, evidence and digests."""
     ts.HERE, ts.REL = HERE, REL

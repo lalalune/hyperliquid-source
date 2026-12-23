@@ -1,0 +1,15 @@
+set -eu
+HERE=$(cd "$(dirname "$0")" && pwd)
+OUT=$1; rm -rf "$OUT"; mkdir -p "$OUT"; cp "$HERE/drops.rs" "$OUT/drops.rs"
+cd "$OUT"
+rustc +1.95.0 --edition 2021 --crate-type bin --crate-name drops -Copt-level=3 -Coverflow-checks=yes -Clto=thin -Ccodegen-units=16 -Csave-temps -Clinker=/bin/true -Awarnings --out-dir . drops.rs
+find . -maxdepth 1 -type f ! -name "drops.drops.*.rcgu.o" ! -name drops.rs -delete
+find . -maxdepth 1 -mindepth 1 -type d -exec rm -rf {} +
+sha256sum drops.drops.*.rcgu.o
+: drops_cgu4.rs is built with the same flags and codegen-units 4, into OUT/cgu4
+mkdir cgu4; cp "$HERE/drops_cgu4.rs" cgu4/drops_cgu4.rs
+cd cgu4
+rustc +1.95.0 --edition 2021 --crate-type bin --crate-name drops -Copt-level=3 -Coverflow-checks=yes -Clto=thin -Ccodegen-units=4 -Csave-temps -Clinker=/bin/true -Awarnings --out-dir . drops_cgu4.rs
+find . -maxdepth 1 -type f ! -name "drops.drops.*.rcgu.o" ! -name drops_cgu4.rs -delete
+find . -maxdepth 1 -mindepth 1 -type d -exec rm -rf {} +
+sha256sum drops.drops.*.rcgu.o | sed "s#  #  cgu4/#"

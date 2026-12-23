@@ -14,6 +14,8 @@ temporary stack map and then applies the map to an options struct:
 Status codes follow RocksDB: kOk 0, kNotFound 1, kInvalidArgument 4.
 """
 
+import numbers
+
 from options_string_parser_115 import parse
 
 OK = 0
@@ -64,8 +66,8 @@ def _is_null_pointer(value):
     # and applied the entry. Refuse them like the sibling
     # exactness models; this runs only on the value-parse arm,
     # so arms that never read arg5 stay unread.
-    if isinstance(value, bool) or isinstance(value, float) or (
-            isinstance(value, int) and type(value) is not int):
+    # Decimal/Fraction/complex spellings alias the same way.
+    if isinstance(value, numbers.Number) and type(value) is not int:
         raise ValueError("arg5 is not a pointer value: %r" % (value,))
     return value is None or (type(value) is int
                              and value & MASK64 == 0)

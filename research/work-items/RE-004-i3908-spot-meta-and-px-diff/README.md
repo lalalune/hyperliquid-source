@@ -49,3 +49,8 @@ python3 -m unittest -v tests/test_assets_i3908_spot_meta_and_px_diff_115.py
 ```
 
 Raw offline build and verification results are captured in [offline.log](offline.log).
+
+## Operand content (2026-12-19)
+
+The operand-content audit (tools/operand_audit_115.py) checks the constants, strings, statics and panic locations behind each relocation of the 4 registry windows whose evidence is this README. 0x3c4a040 and 0x3d4e450 reported the spot index at harness lines 85 and 118, while node 115 reports l1/src/spot_meta.rs:590:25. Both now index through SpotMeta::spot, which sits on line 590 as in batch 2. The lines between are not recovered. After the change all 4 audited windows pass, and census.py --verify --rebuild still verifies all 8 FDEs with bodies.bin unchanged. The log is at the end of offline.log. Byte counts are unchanged.
+

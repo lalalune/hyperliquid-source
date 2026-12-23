@@ -87,6 +87,15 @@ def need_sum(first, second, base):
     _exact("second", second)
     _exact("base", base)
     diff = _s64(int.__sub__(first, second))
+    # first/second are the begin/end qwords of a 16-byte-entry
+    # range (the >> 4 is its entry count), so a difference that
+    # is not a whole number of entries is a range no entry array
+    # can spell: the arithmetic shift would floor it onto an
+    # honest count (a span of 8 counting as empty, 24 as one
+    # entry, -8 as the -16 count). Refuse it instead.
+    if diff % 16:
+        raise ValueError(
+            "need range span is not a whole number of 16-byte entries")
     return int.__and__(int.__add__(diff >> 4, base), MASK64)
 
 

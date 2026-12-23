@@ -34,3 +34,21 @@ $ python3 tools/operand_audit_115.py research/work-items/RE-004-i3908-b6-user-to
 windows 6 checked 6 mismatches 0 of which panic-location file only 0
 $ python3 research/work-items/RE-004-i3908-b6-user-totals/census.py --verify --rebuild
 Verified 6 complete FDEs, 6 first-party (3220 B, raw_equal=2945 B / 91.46%)
+
+== 2026-12-22 operand-content audit (follow-up: every Location #115 loads)
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-i3908-b6-user-totals/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-i3908-b6-user-totals $T/x86_64-unknown-linux-gnu/release/deps
+0x2a83960 379 node115-fp-i3908-b6-assets-2a83960 ok _ZN14hl_i3908_b6_l16volume13debit_2a8396017hcaaef324b4661302E 10
+0x2a8a8e0 393 node115-fp-i3908-b6-assets-2a8a8e0 ok _ZN14hl_i3908_b6_l16volume14accrue_2a8a8e017hb9c4cb4348cf85e7E 7
+0x54e5f90 703 node115-fp-i3908-b6-assets-54e5f90 ok _ZN14hl_i3908_b6_l16totals16transfer_54e5f9017h73cc900570e67eb1E 18
+0x54e6250 703 node115-fp-i3908-b6-assets-54e6250 ok _ZN14hl_i3908_b6_l16totals16transfer_54e625017hc362e2d5816523d3E 18
+0x54eeea0 521 node115-fp-i3908-b6-assets-54eeea0 ok _ZN14hl_i3908_b6_l16totals12sent_54eeea017haabb8355bb7653faE 14
+0x54ef0b0 521 node115-fp-i3908-b6-assets-54ef0b0 ok _ZN14hl_i3908_b6_l16totals12sent_54ef0b017h70a2a47c7ad608a9E 14
+windows 6 checked 6 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-i3908-b6-user-totals/census.py --verify --rebuild
+   Compiling hl_i3908_b6_bin v0.0.0 (research/work-items/RE-004-i3908-b6-user-totals/harness/bin)
+    Finished `release` profile [optimized] target(s) in 3.78s
+Verified 6 complete FDEs, 6 first-party (3220 B, raw_equal=2945 B / 91.46%)
+$ python3 tools/panic_locations_115.py research/work-items/RE-004-i3908-b6-user-totals
+RE-004-i3908-b6-user-totals first-party locations 15 without harness code 0

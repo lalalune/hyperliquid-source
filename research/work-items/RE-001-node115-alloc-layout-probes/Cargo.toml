@@ -1,0 +1,16 @@
+[package]
+name = "alloc-layout-probes"
+version = "0.1.0"
+license = "MIT"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+name = "probes"
+path = "probes.rs"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 256

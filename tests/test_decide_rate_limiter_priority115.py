@@ -141,3 +141,21 @@ def test_priority_spellings_must_be_exact_ints():
     # Genuine exact ints still read at dword width.
     assert tool.decide(0x1_0000_0005, 4) == 5
     assert tool.decide(2, 4) == 2
+
+def test_deleted_module_fields_refused():
+    cases = [
+        ('IO_TOTAL', lambda: tool.decide(0, 4)),
+        ('PRIORITY_NAMES', lambda: tool.name_of(0)),
+        ('hashlib', lambda: tool._bin_path()),
+        ('Path', lambda: tool._bin_path()),
+        ('json', lambda: tool.write_cases()),
+        ('gen_cases', lambda: tool.verify_cases()),
+    ]
+    for field, call in cases:
+        saved = getattr(tool, field)
+        delattr(tool, field)
+        try:
+            with pytest.raises(ValueError, match='missing field'):
+                call()
+        finally:
+            setattr(tool, field, saved)

@@ -79,6 +79,22 @@ def table_entry(owner, index):
         raise ValueError("owner must be the exact dict of table slots")
     begin = _field(owner, "table_begin_0x988")
     end = _field(owner, "table_end_0x990")
+    # The owner is exactly the two documented slots: a foreign
+    # key hides beside the shape the routine reads, so the
+    # lookup would run over an object that is not the modelled
+    # owner. Checked after _field so a str-subclass spelling of
+    # a slot name keeps its KeyError.
+    if set(owner) != {"table_begin_0x988", "table_end_0x990"}:
+        raise ValueError("owner must hold exactly the two table slots")
+    # Both slots are documented as a list of entry qwords or
+    # None. The empty test below ran before the base check, so
+    # the same str/int/bool object in both slots spelled an
+    # empty table and returned null, and a distinct non-list
+    # end spelled a non-empty table whose entry then loaded.
+    if (begin is not None and type(begin) is not list) or \
+            (end is not None and type(end) is not list):
+        raise ValueError(
+            "table slots must be lists of entry qwords or None")
     if begin is end:
         return None
     if begin is None:

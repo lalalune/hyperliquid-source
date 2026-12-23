@@ -108,7 +108,7 @@ class TestCentralPush(unittest.TestCase):
     def test_manifest_coverage(self):
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as f:
             entries = [ln.split() for ln in f.read().splitlines() if ln.strip()]
-        self.assertEqual(len(entries), 13)
+        self.assertEqual(len(entries), 14)
         names = {rel for _, rel in entries}
         for name, _, _, _ in EXHIBITS:
             self.assertIn(f"{name}.hex", names)

@@ -6,16 +6,38 @@ TARGET=ROOT/'artifacts/node/115/hl-node';SHA='a6e2897cd051213d004802deca416e8eca
 COUNTER=cpu.INPUT;VALUE=COUNTER+0x1000;OUT=COUNTER+0x2000;RECORD=COUNTER+0x3000
 SITES=[(0x29360e0,0x293617b,64,'direct-rcx'),(0x58220e0,0x5822157,32,'inline'),(0x5822160,0x58221d7,32,'indirect'),(0x5822850,0x5822904,64,'direct-rdx'),(0x5822b90,0x5822c44,64,'direct-rdx')]
 class Machine(cpu.Machine):
+ def __init__(self,image):
+  # Exact Image only: a subclass/fake spells the pinned bytes the
+  # evaluator fetches, so its result need not be node #115's.
+  if type(image) is not cpu.Image:raise ValueError('size-state image')
+  self.counter=COUNTER
+  super().__init__(image)
  def bounds(self,a,n,write=False):
+  # Addresses/sizes are native integers and write is a plain flag:
+  # a negative size qualified an address outside every role
+  # (a+n shrinks back inside), a bool size aliased a 1-byte access,
+  # and a truthy/falsy non-bool silently chose the role set.
+  if type(a) is not int or type(n) is not int or n<0 or type(write) is not bool:raise ValueError('outside qualified size-state fields')
   roles=[(self.counter,8),(OUT,8),(cpu.STACK+120,16)]
   if not write:roles +=[(VALUE,8),(RECORD+0x10,8)]
   if not any(lo<=a and a+n<=lo+size for lo,size in roles):raise ValueError('outside qualified size-state fields')
  def load(self,a,n):self.bounds(a,n);return super().load(a,n)
- def reload(self,r,a,n):self.bounds(a,n);return super().reload(r,a,n)
- def store(self,a,n,v):self.bounds(a,n,True);return super().store(a,n,v)
- def spill(self,a,r,n):self.bounds(a,n,True);return super().spill(a,r,n)
+ def reload(self,r,a,n):
+  if type(r) is not int or not 0<=r<16:raise ValueError('size-state register')
+  self.bounds(a,n);return super().reload(r,a,n)
+ def store(self,a,n,v):
+  self.bounds(a,n,True)
+  if v is not None and type(v) is not int:raise ValueError('size-state store value')
+  return super().store(a,n,v)
+ def spill(self,a,r,n):
+  if type(r) is not int or not 0<=r<16:raise ValueError('size-state register')
+  self.bounds(a,n,True);return super().spill(a,r,n)
  def call(self,*args):raise ValueError('all size-state calls forbidden')
 def put(m,a,v,n=8):
+ # Same exact spellings as the domain check: a bool value/width
+ # wrote a qword no exact input named, into whatever object was
+ # passed, and an out-of-width value crashed raw in to_bytes.
+ if type(m) is not Machine or type(a) is not int or type(v) is not int or type(n) is not int or not 1<=n<=8 or not 0<=v<1<<(8*n):raise ValueError('size-state put')
  for j,b in enumerate(v.to_bytes(n,'little')):m.mem[a+j]=b
 def evaluate(image,which,value,count,flag=0):
  # The site selector and the value/count/flag operands are exact

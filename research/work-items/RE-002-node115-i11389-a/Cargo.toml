@@ -1,0 +1,15 @@
+[package]
+name="feeprobe"
+version="0.1.0"
+edition="2021"
+license="MIT"
+[lib]
+crate-type=["cdylib"]
+[dependencies]
+serde="=1.0.229"
+rmp-serde={path="rmp-serde-1.3.0"}
+[patch.crates-io]
+rmp={path="rmp-0.8.15"}
+[profile.release]
+overflow-checks=true
+lto="thin"

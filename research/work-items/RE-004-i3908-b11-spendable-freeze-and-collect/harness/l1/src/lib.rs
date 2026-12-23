@@ -6,6 +6,7 @@ pub mod freeze;
 pub mod ledger;
 pub mod smallmap;
 pub mod spend;
+pub mod spot_meta;
 pub mod weight;
 
 #[inline(never)]

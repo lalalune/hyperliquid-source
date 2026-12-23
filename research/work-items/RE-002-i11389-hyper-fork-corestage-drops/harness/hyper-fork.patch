@@ -1,0 +1,154 @@
+diff -ru a/src/client/client.rs b/src/client/client.rs
+--- a/src/client/client.rs	2026-12-17 22:04:17.007780229 +0000
++++ b/src/client/client.rs	2026-12-17 22:04:17.058913636 +0000
+@@ -21,6 +21,7 @@
+ use crate::common::{exec::BoxSendFuture, sync_wrapper::SyncWrapper, lazy as hyper_lazy, task, Future, Lazy, Pin, Poll};
+ use crate::rt::Executor;
+ 
++
+ /// A Client to make outgoing HTTP requests.
+ ///
+ /// `Client` is cheap to clone and cloning is the recommended way to share a `Client`. The
+diff -ru a/src/client/connect/http.rs b/src/client/connect/http.rs
+--- a/src/client/connect/http.rs	2026-12-17 22:04:17.011780206 +0000
++++ b/src/client/connect/http.rs	2026-12-17 22:04:17.060349050 +0000
+@@ -1,3 +1,4 @@
++use std::collections::BTreeMap;
+ use std::error::Error as StdError;
+ use std::fmt;
+ use std::future::Future;
+@@ -80,6 +81,7 @@
+     reuse_address: bool,
+     send_buffer_size: Option<usize>,
+     recv_buffer_size: Option<usize>,
++    url_to_socket_addr: Option<BTreeMap<String, SocketAddr>>,
+ }
+ 
+ // ===== impl HttpConnector =====
+@@ -120,6 +122,7 @@
+                 reuse_address: false,
+                 send_buffer_size: None,
+                 recv_buffer_size: None,
++                url_to_socket_addr: None,
+             }),
+             resolver,
+         }
+@@ -322,9 +325,17 @@
+ where
+     R: Resolve,
+ {
++
++    /// Connect to a fixed address when the request URL contains the given text.
++    pub fn set_url_to_socket_addr(&mut self, url_to_socket_addr: BTreeMap<String, SocketAddr>) {
++        let config = Arc::make_mut(&mut self.config);
++        config.url_to_socket_addr = Some(url_to_socket_addr);
++    }
++
+     async fn call_async(&mut self, dst: Uri) -> Result<TcpStream, ConnectError> {
+         let config = &self.config;
+ 
++        let dst_url = dst.to_string();
+         let (host, port) = get_host_port(config, &dst)?;
+         let host = host.trim_start_matches('[').trim_end_matches(']');
+ 
+@@ -345,7 +356,7 @@
+             dns::SocketAddrs::new(addrs)
+         };
+ 
+-        let c = ConnectingTcp::new(addrs, config);
++        let c = ConnectingTcp::new(dst_url, addrs, config);
+ 
+         let sock = c.connect().await?;
+ 
+@@ -473,29 +484,42 @@
+ }
+ 
+ impl<'a> ConnectingTcp<'a> {
+-    fn new(remote_addrs: dns::SocketAddrs, config: &'a Config) -> Self {
++    fn new(dst_url: String, remote_addrs: dns::SocketAddrs, config: &'a Config) -> Self {
++        let mut matching_url = None;
++        let mut override_addr = None;
++
++        if let Some(url_to_socket_addr) = &config.url_to_socket_addr {
++            for (url, addr) in url_to_socket_addr {
++                if dst_url.contains(url.as_str()) {
++                    assert!(matching_url.is_none(), "two matching urls {:?} {} {:?}", matching_url, url, config.url_to_socket_addr);
++
++                    matching_url = Some(url);
++                    override_addr = Some(*addr);
++                }
++            }
++        }
+         if let Some(fallback_timeout) = config.happy_eyeballs_timeout {
+             let (preferred_addrs, fallback_addrs) = remote_addrs
+                 .split_by_preference(config.local_address_ipv4, config.local_address_ipv6);
+             if fallback_addrs.is_empty() {
+                 return ConnectingTcp {
+-                    preferred: ConnectingTcpRemote::new(preferred_addrs, config.connect_timeout),
++                    preferred: ConnectingTcpRemote::new(dst_url, preferred_addrs, config.connect_timeout, override_addr),
+                     fallback: None,
+                     config,
+                 };
+             }
+ 
+             ConnectingTcp {
+-                preferred: ConnectingTcpRemote::new(preferred_addrs, config.connect_timeout),
++                preferred: ConnectingTcpRemote::new(dst_url.clone(), preferred_addrs, config.connect_timeout, override_addr),
+                 fallback: Some(ConnectingTcpFallback {
+                     delay: tokio::time::sleep(fallback_timeout),
+-                    remote: ConnectingTcpRemote::new(fallback_addrs, config.connect_timeout),
++                    remote: ConnectingTcpRemote::new(dst_url, fallback_addrs, config.connect_timeout, override_addr),
+                 }),
+                 config,
+             }
+         } else {
+             ConnectingTcp {
+-                preferred: ConnectingTcpRemote::new(remote_addrs, config.connect_timeout),
++                preferred: ConnectingTcpRemote::new(dst_url, remote_addrs, config.connect_timeout, override_addr),
+                 fallback: None,
+                 config,
+             }
+@@ -509,15 +533,21 @@
+ }
+ 
+ struct ConnectingTcpRemote {
++    dst_url: String,
++    override_addr: Option<SocketAddr>,
+     addrs: dns::SocketAddrs,
+     connect_timeout: Option<Duration>,
+ }
+ 
++
++
+ impl ConnectingTcpRemote {
+-    fn new(addrs: dns::SocketAddrs, connect_timeout: Option<Duration>) -> Self {
++    fn new(dst_url: String, addrs: dns::SocketAddrs, connect_timeout: Option<Duration>, override_addr: Option<SocketAddr>) -> Self {
+         let connect_timeout = connect_timeout.map(|t| t / (addrs.len() as u32));
+ 
+         Self {
++            dst_url,
++            override_addr,
+             addrs,
+             connect_timeout,
+         }
+@@ -527,7 +557,19 @@
+ impl ConnectingTcpRemote {
+     async fn connect(&mut self, config: &Config) -> Result<TcpStream, ConnectError> {
+         let mut err = None;
+-        for addr in &mut self.addrs {
++        let addrs = if let Some(addr) = self.override_addr {
++            println!("hyper-fork only trying {} on {}", addr, self.dst_url);
++            vec![addr]
++        } else {
++            let mut addrs = Vec::new();
++            for addr in &mut self.addrs {
++                addrs.push(addr);
++            }
++            addrs
++        };
++
++
++        for addr in addrs {
+             debug!("connecting to {}", addr);
+             match connect(&addr, config, self.connect_timeout)?.await {
+                 Ok(tcp) => {

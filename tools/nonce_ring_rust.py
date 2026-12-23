@@ -136,9 +136,9 @@ def verify(rustc,output,*,live_195=False):
     version=subprocess.run([str(rustc),'-Vv'],check=True,capture_output=True,text=True).stdout
     release = '1.95.0' if live_195 else '1.94.1'
     if not version.startswith(f'rustc {release} '):raise ValueError(f'Direct Rust {release} required')
-    output.mkdir(parents=True,exist_ok=False)
     inputs, scalar = measured_inputs()
     source = scalar.decode('utf8')
+    output.mkdir(parents=True,exist_ok=False)
     flags=['--crate-name','node115_nonce_ring','--edition=2024','--crate-type=lib','--emit=obj',
            '--target=x86_64-unknown-linux-gnu','-C','opt-level=2','-C','panic=abort',
            '-C','codegen-units=1','-C','debuginfo=0','-C','lto=off']

@@ -135,6 +135,11 @@ def call_census(data, targets):
 def frame_of(fdes):
     if type(fdes) is not list:
         raise ValueError('frame_of requires exact list fdes')
+    if type(fdes) is not list:
+        raise ValueError('frame_of requires exact list fdes')
+    if any(type(f) is not dict or type(f.get('start')) is not int
+           or type(f.get('end')) is not int for f in fdes):
+        raise ValueError('frame requires exact dict FDE entries')
     ordered = sorted(fdes, key=lambda f: f['start'])
     starts = [f['start'] for f in ordered]
 

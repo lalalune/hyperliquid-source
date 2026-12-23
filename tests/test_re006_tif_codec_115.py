@@ -305,5 +305,47 @@ class SpecDomainTests(unittest.TestCase):
         with self.assertRaises(codec.Reject):
             codec.linear(IMAGE, 0x1000, 0x1000)
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = codec.Image.__new__(codec.Image)
+        img.data = bytes(0x100)
+        img.secs = [{"name": ".text", "type": 1, "flags": 6,
+                     "address": 0x1000, "offset": 0, "size": 0x100}]
+        img.rela = {"name": ".rela.dyn", "type": 4, "flags": 2,
+                    "address": 0, "offset": 0, "size": 0}
+        img.cache = {}
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().section_of(0x1000)["size"], 0x100)
+        self.assertEqual(self._image().read(0x1000, 4), bytes(4))
+        self.assertEqual(self._image().relative_addends(set()), {})
+        for field, call in (("secs", lambda i: i.section_of(0x1000)),
+                            ("data", lambda i: i.read(0x1000, 4)),
+                            ("secs", lambda i: i.read(0x1000, 4)),
+                            ("rela", lambda i: i.relative_addends(set())),
+                            ("data", lambda i: i.relative_addends(set()))):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
+
+class Re006TifSurrogateRender1515Test(unittest.TestCase):
+    def test_render_refuses_surrogate_text_1515(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 (or an unencodable TSV cell)
+        # instead of refusing.
+        exact = {'functions': [{'a': 'x'}], 'instructions': [], 'callees': [], 'jump_tables': [], 'arms': [], 'literals': [], 'variant_refs': [], 'variant_tables': [], 'serializer': [], 'visitor': [], 'paths': [], 'negatives': [], 'summary': {'a': 'x'}}
+        self.assertEqual(codec.render(exact)['summary.json'],
+                         '{\n  "a": "x"\n}\n')
+        for bad in (dict(exact, summary={'a': '\ud800'}),
+                    dict(exact, summary={'\ud800': 1}),
+                    dict(exact, summary={'a': ['\udfff']}),
+                    dict(exact, paths=[('\ud800',)])):
+            with self.assertRaises(ValueError):
+                codec.render(bad)
+
 if __name__ == '__main__':
     unittest.main()

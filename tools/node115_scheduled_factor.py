@@ -182,6 +182,15 @@ def file_offset(blob, secs, va, size):
     return offset
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, blob, digest, length):
         need(len(blob) == length and hashlib.sha256(blob).hexdigest() == digest,
@@ -206,16 +215,20 @@ class Image:
                 self.rels[slot] = (off, addend)
 
     def offset(self, va, size):
+        _require_fields(self, 'blob', 'secs')
         return file_offset(self.blob, self.secs, va, size)
 
     def read(self, va, size):
+        _require_fields(self, 'blob', 'secs')
         off = self.offset(va, size)
         return self.blob[off:off + size]
 
     def u64(self, va):
+        _require_fields(self, 'blob', 'secs')
         return struct.unpack('<Q', self.read(va, 8))[0]
 
     def rel(self, slot, expected=None):
+        _require_fields(self, 'rels')
         need(slot in self.rels, 'missing RELATIVE relocation')
         off, addend = self.rels[slot]
         if expected is not None:
@@ -223,6 +236,7 @@ class Image:
         return off, addend
 
     def fde(self, start, end):
+        _require_fields(self, 'fdes', 'index', 'blob', 'secs')
         need(start in self.fdes and start in self.index, 'missing FDE or index entry')
         fde, index = self.fdes[start], self.index[start]
         need(fde['end'] == end and fde['fde'] == index['fde'], 'FDE or index mismatch')

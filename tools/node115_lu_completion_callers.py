@@ -127,6 +127,17 @@ def parse_objdump(path):
 def check_fde(blob, packet_dir, hex_name, objdump_name, start, end, sha,
               first16, last16, total, body_n, tail_n, first_ret, int3_n,
               key_sites, label):
+    # A bool/float/str bound was coerced by slicing (below-base bounds
+    # wrap to the file tail), so a malformed range could compare
+    # against the wrong bytes instead of failing.
+    if type(start) is not int or type(end) is not int:
+        raise TypeError('check_fde requires exact int start/end')
+    if start < 0x1000:
+        raise ValueError('check_fde start below .text base 0x1000')
+    if end <= start:
+        raise ValueError('check_fde end must exceed start')
+    if end - 0x1000 > len(blob):
+        raise ValueError('check_fde range past end of binary')
     raw = bytes.fromhex(open(os.path.join(packet_dir, hex_name)).read().strip())
     if len(raw) != end - start:
         fail(f"{label} hex length {len(raw)} != {end - start}")

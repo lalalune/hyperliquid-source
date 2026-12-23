@@ -209,6 +209,10 @@ OPEN_EDGES = [
 
 
 def check(condition, message):
+    # A truthy spelling (1, "false") passed as the checked fact,
+    # and a non-str message rode into the error unchecked.
+    if type(condition) is not bool or type(message) is not str:
+        raise AssertionError('check requires exact bool condition and str message')
     if not condition:
         raise AssertionError(message)
 
@@ -218,6 +222,12 @@ def sha(raw):
 
 
 def sections(data):
+    # A bytearray/bytes-subclass image passed unchecked, so a mutable
+    # or subclassed buffer could be parsed as evidence, while a
+    # memoryview died later with a bare AttributeError. Require the
+    # exact bytes the in-repo callers read.
+    if type(data) is not bytes:
+        raise ValueError('sections requires exact bytes data')
     check(data[:4] == b'\x7fELF', 'not an ELF')
     e_shoff = struct.unpack_from('<Q', data, 0x28)[0]
     e_shentsize = struct.unpack_from('<H', data, 0x3a)[0]

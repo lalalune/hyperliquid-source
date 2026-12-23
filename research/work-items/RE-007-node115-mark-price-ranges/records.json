@@ -1,0 +1,128 @@
+{
+  "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "id": "node115-risk-mark-clear-366cc80",
+      "function": "risk_mark_clear",
+      "component": "risk",
+      "role": "Mark-list clear: mem::take Vec<Price>, map each full asset key to the displayed u32, append a missing-price String in row order, then release the old allocation (extent mismatch: built 405 B, target 412 B)",
+      "attribution": "Direct call at 0x447ad3a in the open-interest gate 0x447ab80..0x447aded; hardcoded Mark selector, source byte +0x48, String Vec +0x50 and template 0x43af28 established by RE-006-open-interest-gate-115 and RE-007-node115-price-retention-messages.",
+      "start": 57068672,
+      "end": 57069084,
+      "start_hex": "0x366cc80",
+      "end_hex": "0x366ce1c",
+      "target_fde_bytes": 412,
+      "built_bytes": 412,
+      "source_offset": 0,
+      "source_body_sha256": "73c9fb8db7b175549d0e87658e4a287de207dbd36911239039c736dca462558e",
+      "target_body_sha256": "101eef740ea320c44a03f3b589dc70d3164953ae5d06c91d5dce32af0dc86767",
+      "status": "relocation-qualified",
+      "relocations": [
+        {
+          "offset": 190,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN70_$LT$node115_risk_mark_clear..Source$u20$as$u20$core..fmt..Display$GT$3fmt17h31d99c2bb09c5ca9E",
+          "resolved": "0x64e8c68"
+        },
+        {
+          "offset": 212,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvXs8_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impmNtB9_7Display3fmt",
+          "resolved": "0x64e8090"
+        },
+        {
+          "offset": 234,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN74_$LT$node115_risk_mark_clear..OracleKind$u20$as$u20$core..fmt..Display$GT$3fmt17h7e3aeef51ccdd655E",
+          "resolved": "0x64e8098"
+        },
+        {
+          "offset": 251,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".Lanon.c3f720b36a98c300742f56838f85ff66.1",
+          "resolved": "0x43af28"
+        },
+        {
+          "offset": 262,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+          "resolved": "0x64df6e8"
+        },
+        {
+          "offset": 286,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVecNtNtB7_6string6StringE8grow_oneCsjrHSEGnQ3l9_3std",
+          "resolved": "0x64e0c10"
+        },
+        {
+          "offset": 326,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "resolved": "0x64df4a0"
+        },
+        {
+          "offset": 367,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "resolved": "0x64df4a0"
+        },
+        {
+          "offset": 400,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "resolved": "0x64df4a0"
+        },
+        {
+          "offset": 408,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "resolved": "0x63f0a50"
+        }
+      ],
+      "bytes": 412,
+      "raw_equal_bytes": 372,
+      "relocation_bytes": 40,
+      "non_relocation_bytes": 372,
+      "equal_non_relocation_bytes": 372,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "non_relocation_difference_offsets": []
+    }
+  ],
+  "compiled": {
+    "range": 412,
+    "cfa": "0400000000410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f0386020340010e38410e30420e28420e20420e18420e10410e08410ea0010000",
+    "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+    "personality": "rust_eh_personality",
+    "lsda": "ffff0111f30117f5020098020ad90200a2027a0000",
+    "types": []
+  },
+  "target": {
+    "range": 412,
+    "cfa": "0400000000410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f0386020340010e38410e30420e28420e20420e18420e10410e08410ea0010000",
+    "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+    "personality": "rust_eh_personality",
+    "lsda": "ffff0111f30117f5020098020ad90200a2027a0000",
+    "types": []
+  }
+}

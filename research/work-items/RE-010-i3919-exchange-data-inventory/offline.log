@@ -147,3 +147,62 @@ $ python3 (list link-data.json fields whose verdict is not equal or prefix)
 6 vtable or object pointers not compared 0x64978f0 1 pointers, 0 differ, 1 not compared, 0 plain bytes differ
 7 vtable or object pointers not compared 0x649a358 1 pointers, 0 differ, 1 not compared, 0 plain bytes differ
 fields 6696 bodies 1061
+
+$ python3 research/work-items/RE-010-i3919-exchange-data-inventory/data_inventory.py   [rerun after owned-inventory rule 8, base 70a3e1e00f]
+{
+ "exclusive": {
+  "bytes": 215071,
+  "differs_by_link_packets_bytes": 0,
+  "equal_by_field_links_bytes": 2212,
+  "equal_by_link_packets_bytes": 37537,
+  "equal_bytes": 166380,
+  "equal_objects": 820,
+  "objects": 1855,
+  "open_by_kind": {
+   "Rust vtable": 1632,
+   "binary data, referenced": 168,
+   "constant loaded by code": 1180,
+   "jump table": 35360,
+   "panic location": 1752,
+   "string pointer table": 32,
+   "string slices": 1152,
+   "text, length from a slice": 48,
+   "text, referenced": 7367
+  },
+  "open_bytes": 48691,
+  "open_bytes_all_users_compared": 9867,
+  "open_bytes_some_user_uncompared": 38824
+ },
+ "field_links_bytes": 2212,
+ "field_links_cells": 553,
+ "field_links_cells_equal": 553,
+ "field_links_tables": 17,
+ "shared": {
+  "bytes": 13941,
+  "differs_by_link_packets_bytes": 24,
+  "equal_by_field_links_bytes": 0,
+  "equal_by_link_packets_bytes": 521,
+  "equal_bytes": 7189,
+  "equal_objects": 490,
+  "objects": 973,
+  "open_by_kind": {
+   "Rust vtable": 720,
+   "binary data, referenced": 36,
+   "constant loaded by code": 300,
+   "function pointer table": 64,
+   "panic location": 1920,
+   "plain words, type undecided": 24,
+   "powers of ten, f64": 400,
+   "string pointer table": 8,
+   "text, length from a slice": 103,
+   "text, referenced": 3161,
+   "zero words, referenced": 16
+  },
+  "open_bytes": 6752,
+  "open_bytes_all_users_compared": 1609,
+  "open_bytes_some_user_uncompared": 5143
+ }
+}
+
+$ python3 research/work-items/RE-010-i3919-exchange-data-inventory/data_inventory.py --check
+check equal

@@ -1,0 +1,22 @@
+$ python3 packet.py --rebuild DIR --plain   (control: the encoder harness without the two edits of plan.json)
+40303 functions compiled, 0 of 4 targets matched, missing: ['0x2d16f00', '0x2d17060', '0x517e3b0', '0x517e510']
+compiled sizes, OpenOrderTracker serializers: [214, 228, 229, 231, 233, 234, 338, 607]
+$ python3 packet.py --rebuild DIR --write
+40303 functions compiled, 4 of 4 targets matched, missing: []
+4 functions, 1900 bytes, 1749 raw-equal, from 2 compiled bodies
+operands: 4 constants and jump tables equal, 36 recorded only
+callee sizes: 20 equal, 2 different
+negative controls rejected: 4/4
+$ python3 packet.py --rebuild DIR
+40303 functions compiled, 4 of 4 targets matched, missing: []
+rebuilt bodies equal the stored ones
+4 functions, 1900 bytes, 1749 raw-equal, from 2 compiled bodies
+operands: 4 constants and jump tables equal, 36 recorded only
+callee sizes: 20 equal, 2 different
+negative controls rejected: 4/4
+$ python3 packet.py
+4 functions, 1900 bytes, 1749 raw-equal, from 2 compiled bodies
+operands: 4 constants and jump tables equal, 36 recorded only
+callee sizes: 20 equal, 2 different
+negative controls rejected: 4/4
+done

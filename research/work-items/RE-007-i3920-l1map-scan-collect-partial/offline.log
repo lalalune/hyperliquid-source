@@ -1,0 +1,112 @@
+target sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 OK
+rustc 1.95.0 (59807616e 2026-04-14)
+flags: --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=6 (rlib p) + bin m -Clto=thin
+== source: scan.rs
+mine: scan_meta size 560 B; target 564 B
+target 130 insns; mine 129 insns; 3 differing normalized lines
+  -setne  r8b
+  +setne  dl
+  -mov    dl,r8b
+unwind record (tools/unwind_compare_115.py):
+  symbol scan_meta
+  code outside relocation fields not checked (linked image)
+  range differs
+    compiled 560
+    target   564
+  cfa differs
+    compiled 0400000000420e10410e18470eb00183038e0203c8010e18410e10420e08410eb001000000000000
+    target   0400000000420e10410e18470eb00183038e0203cc010e18410e10420e08410eb0010000
+  cie equal
+  personality equal
+  lsda differs
+    compiled ff9b250121008803000088030c950400f0030b800400fb031d000098040aaa0401a2040e00007f0000
+    target   ff9b250121008c0300008c030c990400f4030b840400ff031d00009c040aae0401a6040e00007f0000
+  types equal
+  result range
+== source: scan.rs with inline on L1Map::iter and no attribute on Iter::size_hint
+mine: scan_meta size 564 B; target 564 B
+target 130 insns; mine 130 insns; 72 differing normalized lines
+  -lea    rax,[rsi+0x90]
+  -mov    rcx,QWORD PTR [rsi+0x2f8]
+  -mov    rdx,rcx
+  -neg    rdx
+  +mov    rax,QWORD PTR [rsi+0x2f8]
+  +mov    rcx,rax
+  +neg    rcx
+  -mov    rcx,QWORD PTR [rsi+0x300]
+  -xor    edx,edx
+  -mov    rdi,rcx
+  -test   rcx,rcx
+  +mov    rax,QWORD PTR [rsi+0x300]
+  +xor    ecx,ecx
+  +mov    rdi,rax
+  +test   rax,rax
+  -mov    rsi,QWORD PTR [rsi+0x308]
+  -mov    dl,r8b
+  +mov    rdx,QWORD PTR [rsi+0x308]
+  +mov    cl,r8b
+  -mov    r9,rdx
+  +mov    r9,rcx
+  -mov    r8,QWORD PTR [rsi+0x310]
+  -test   r8,r8
+  +mov    rdx,QWORD PTR [rsi+0x310]
+  +test   rdx,rdx
+  -mov    rdx,QWORD PTR [rsi+0x308]
+  +mov    rcx,QWORD PTR [rsi+0x308]
+  -cmp    rdx,rcx
+  -cmovae rdi,rcx
+  -sub    rdx,rdi
+  -mov    r9,rcx
+  -sub    r9,rdx
+  -mov    rdi,r8
+  -sub    rdi,r9
+  +cmp    rcx,rax
+  +cmovae rdi,rax
+  +sub    rcx,rdi
+  +mov    r8,rax
+  +sub    r8,rcx
+  +mov    rdi,rdx
+  +sub    rdi,r8
+  -add    r8,rdx
+  +add    rdx,rcx
+  -mov    rcx,r8
+  +mov    rax,rdx
+  -xor    edx,edx
+  +xor    eax,eax
+  -mov    rsi,QWORD PTR [rsi+0x300]
+  -lea    rdx,[rdx+rdx*2]
+  -lea    r8,[rsi+rdx*8]
+  +mov    rdx,QWORD PTR [rsi+0x300]
+  -lea    rcx,[rsi+rcx*8]
+  -lea    rdx,[rdi+rdi*2]
+  -lea    rdx,[rsi+rdx*8]
+  +lea    r8,[rdx+rcx*8]
+  +lea    rax,[rax+rax*2]
+  +lea    rax,[rdx+rax*8]
+  +lea    rcx,[rdi+rdi*2]
+  +lea    rcx,[rdx+rcx*8]
+  +add    rsi,0x90
+  -mov    QWORD PTR [rsp+0x18],rcx
+  -mov    QWORD PTR [rsp+0x20],rsi
+  -mov    QWORD PTR [rsp+0x28],rdx
+  +mov    QWORD PTR [rsp+0x18],rax
+  +mov    QWORD PTR [rsp+0x20],rdx
+  +mov    QWORD PTR [rsp+0x28],rcx
+  -mov    QWORD PTR [rsp+0x38],rcx
+  -mov    QWORD PTR [rsp+0x40],rsi
+  +mov    QWORD PTR [rsp+0x38],rax
+  +mov    QWORD PTR [rsp+0x40],rdx
+  -mov    QWORD PTR [rsp+0x50],rax
+  +mov    QWORD PTR [rsp+0x50],rsi
+unwind record (tools/unwind_compare_115.py):
+  symbol scan_meta
+  code outside relocation fields not checked (linked image)
+  range equal
+  cfa differs
+    compiled 0400000000420e10410e18470eb00183038e0203cc010e18410e10420e08410eb001000000000000
+    target   0400000000420e10410e18470eb00183038e0203cc010e18410e10420e08410eb0010000
+  cie equal
+  personality equal
+  lsda equal
+  types equal
+  result padding

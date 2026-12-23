@@ -1,0 +1,27 @@
+[package]
+name = "dex_par_collect_probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+rayon = "=1.10.0"
+rayon-core = "=1.12.1"
+outmap = { path = "om" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 4
+
+[patch.crates-io]
+rayon = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/rayon-1.10.0" }
+rayon-core = { path = "../../../../src/net-utils/vendor/rayon-core-1.12.1" }
+crossbeam-deque = { path = "../../../../src/net-utils/vendor/crossbeam-deque-0.8.8" }
+crossbeam-epoch = { path = "../../../../src/net-utils/vendor/crossbeam-epoch-0.9.21" }
+crossbeam-utils = { path = "../../../../src/net-utils/vendor/crossbeam-utils-0.8.23" }
+either = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/either-1.19.0" }
+
+[workspace]

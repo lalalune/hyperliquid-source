@@ -1,0 +1,17 @@
+[package]
+name = "hl_node115_stake_rmp"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+serde = { version = "=1.0.229", features = ["derive"] }
+rmp-serde = "=1.3.0"
+serde_json = { version = "=1.0.145", features = ["raw_value"] }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

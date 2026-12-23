@@ -69,6 +69,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 ARTIFACT_SHA256 = ("a6e2897cd051213d004802deca416e8eca62b7a8278fa39f"
                    "249e98c3867b5301")
 START = 0x5D8BA60
@@ -171,6 +177,7 @@ class StackCheckFailed(Exception):
 
 def _state_id(message):
     """Deterministic heap id for a Status state_ buffer."""
+    _require_fields('hashlib')
     return "state:" + hashlib.sha256(message.encode()).hexdigest()[:16]
 
 
@@ -196,12 +203,14 @@ class Status:
 
     @classmethod
     def error(cls, code_name, message, subcode=0, severity=0):
+        _require_fields('CODE')
         return cls(CODE[code_name], subcode, severity, message)
 
     def is_ok(self):
         return self.code == 0
 
     def state_id(self):
+        _require_fields('_state_id')
         return None if self.state is None else _state_id(self.state)
 
     def state_buffer(self):
@@ -218,6 +227,7 @@ class Status:
         return len(self.state.encode()) + 1
 
     def image(self):
+        _require_fields('struct')
         buf = bytearray(16)
         buf[0] = self.code
         buf[1] = self.subcode
@@ -228,6 +238,7 @@ class Status:
         return bytes(buf)
 
     def as_dict(self):
+        _require_fields('CODE_NAME')
         return {"code": self.code,
                 "code_name": CODE_NAME.get(self.code, "?"),
                 "subcode": self.subcode, "severity": self.severity,
@@ -238,11 +249,13 @@ class Status:
                 "image_hex": self.image().hex()}
 
     def __eq__(self, other):
+        _require_fields('Status')
         return isinstance(other, Status) and \
             (self.code, self.subcode, self.severity, self.state) == \
             (other.code, other.subcode, other.severity, other.state)
 
     def __repr__(self):
+        _require_fields('CODE_NAME')
         return "Status(%s, sub=%d, sev=%d, state=%r)" % (
             CODE_NAME.get(self.code, self.code), self.subcode,
             self.severity, self.state)
@@ -262,6 +275,7 @@ def status_ctor(code, message, msg2="", subcode=0, severity=0,
     with no cleanup. The ctor's trailing delete[] of the old
     state_ is dead: state_ was zeroed before the read, so it
     never fires."""
+    _require_fields('BadAlloc', 'Status')
     out = Status(code, subcode, severity, None)
     if not alloc_ok:
         err = BadAlloc()
@@ -312,6 +326,7 @@ def _throw(site, canary_ok=True):
     """Raise the exception for a throw at `site`. With no LSDA
     there is no pad cleanup and no pad canary check, so the
     exception propagates as-is even with a bad canary."""
+    _require_fields('CalleeThrow', 'THROW_SITES')
     addr, pad, _is_ctor = THROW_SITES[site]
     raise CalleeThrow(addr, pad, [])
 
@@ -345,6 +360,7 @@ def check_concurrent_writes_supported(cf_options, canary_ok=True,
     there is no pad canary check either, so BadAlloc + a bad
     canary still propagates as BadAlloc.
     Returns the resulting Status."""
+    _require_fields('BadAlloc', 'CODE', 'MESSAGES', 'StackCheckFailed', 'Status', 'THROW_SITES', '_throw', 'status_ctor')
     def _check_throw(site):
         if fail_at == site:
             _throw(site, canary_ok=canary_ok)
@@ -391,6 +407,7 @@ def _status_dict(status):
 
 
 def _opts(inputs):
+    _require_fields('default_cf_options')
     cf_opts = default_cf_options()
     cf_opts.update(inputs.get("cf_overrides", {}))
     return cf_opts
@@ -398,6 +415,7 @@ def _opts(inputs):
 
 def run_case(inputs):
     """Run one case and return the expected outputs."""
+    _require_fields('BODY_SHA256', 'BadAlloc', 'CHECKS', 'CODE', 'CalleeThrow', 'MESSAGES', 'RELOCATIONS', 'SOURCE_SHA256', 'StackCheckFailed', 'Status', '_failing_check', '_opts', '_status_dict', 'check_concurrent_writes_supported', 'hashlib', 'status_ctor')
     group = inputs["group"]
     if group == "checks":
         cf_opts = _opts(inputs)
@@ -487,6 +505,7 @@ _CHECK_FAIL_OVERRIDES = [
 ]
 
 def _gen_group(rng, group, n):
+    _require_fields('CALLERS', '_CHECK_FAIL_OVERRIDES', 'run_case')
     rows = []
     if group == "checks":
         modes = ["each", "pair", "boundary", "mixed"]
@@ -620,6 +639,7 @@ def _gen_group(rng, group, n):
 
 
 def write_cases():
+    _require_fields('CASES', '_gen_group', 'json', 'random')
     all_rows = []
     for gi, group in enumerate(["checks", "status", "throw", "bindings"]):
         rng = random.Random(115200 + gi)
@@ -635,6 +655,7 @@ def write_cases():
 
 
 def verify_cases():
+    _require_fields('CASES', 'json', 'run_case')
     rows = []
     with open(CASES) as fh:
         header = fh.readline().rstrip("\n").split("\t")
@@ -659,6 +680,7 @@ def verify_cases():
 # ---------------------------------------------------------------- live
 
 def _bin_path():
+    _require_fields('ARTIFACT_SHA256', 'Path', 'hashlib')
     for path in (Path(__file__).resolve().parents[1] / 'artifacts' / 'node' / '115' / 'hl-node',):
         data = open(path, "rb").read()
         if hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256:
@@ -667,6 +689,7 @@ def _bin_path():
 
 
 def _sections(data):
+    _require_fields('_bin_path', 'subprocess')
     out = subprocess.check_output(
         ["readelf", "-lW", str(_bin_path())]).decode()
     secs = {}
@@ -685,10 +708,12 @@ def _va2off(secs, va):
 
 
 def _read_va(data, secs, va, size):
+    _require_fields('_va2off')
     return data[_va2off(secs, va):_va2off(secs, va) + size]
 
 
 def _fde_hashes(data, secs):
+    _require_fields('BODY_SHA256', 'END', 'MEMBER', 'Path', 'RELOCATIONS', 'SOURCE_SHA256', 'START', 'SYMBOL', '_read_va', 'hashlib', 'json')
     legs = []
     census = json.load(open(
         Path(__file__).resolve().parents[1] / "research" / "work-items" /
@@ -720,6 +745,7 @@ def _fde_hashes(data, secs):
 
 
 def _disasm(data, secs, start, end):
+    _require_fields('_bin_path', 'subprocess')
     out = subprocess.check_output(
         ["objdump", "-d", "--start-address=0x%x" % start,
          "--stop-address=0x%x" % end, str(_bin_path())]).decode()
@@ -727,6 +753,7 @@ def _disasm(data, secs, start, end):
 
 
 def _engine_calls(data, secs):
+    _require_fields('END', 'START', '_disasm')
     legs = []
     dis = _disasm(data, secs, START, END)
     counts = [
@@ -754,6 +781,7 @@ def _engine_calls(data, secs):
 
 
 def _field_cmps(data, secs):
+    _require_fields('END', 'START', '_disasm')
     legs = []
     dis = _disasm(data, secs, START, END)
     checks = [
@@ -782,6 +810,7 @@ def _field_cmps(data, secs):
 
 
 def _messages(data, secs):
+    _require_fields('EMPTY_MSG2_ADDR', 'MESSAGES', '_read_va')
     legs = []
     for key, (msg, addr, ln) in MESSAGES.items():
         raw = _read_va(data, secs, addr, ln)
@@ -797,6 +826,7 @@ def _eh_frame_record(data, target):
     """Walk .eh_frame records; return the FDE record for the
     function starting at `target`: (section offset, length,
     range, aug_len, lsda target)."""
+    _require_fields('_bin_path', 'struct', 'subprocess')
     out = subprocess.check_output(
         ["readelf", "-SW", str(_bin_path())]).decode()
     off = None
@@ -828,6 +858,7 @@ def _eh_frame_record(data, target):
 
 
 def _no_lsda(data, secs):
+    _require_fields('FDE_LENGTH', 'FDE_RANGE', 'FDE_SECTION_OFFSET', 'START', '_eh_frame_record')
     legs = []
     sec_off, rec_len, rec_rng, aug_len, lsda = \
         _eh_frame_record(data, START)
@@ -845,6 +876,7 @@ def _no_lsda(data, secs):
 
 
 def _caller_scan():
+    _require_fields('PACKET', 'START', 'sys')
     sys.path.insert(0, str(PACKET))
     import census as census_mod
     text_va, _off, text = census_mod.load_text()
@@ -862,6 +894,7 @@ def _caller_scan():
 
 
 def live_engine_check():
+    _require_fields('BadAlloc', 'CHECKS', 'CODE', 'CODE_NAME', 'MESSAGES', 'StackCheckFailed', '_CHECK_FAIL_OVERRIDES', '_bin_path', '_caller_scan', '_engine_calls', '_fde_hashes', '_field_cmps', '_messages', '_no_lsda', '_opts', '_sections', 'check_concurrent_writes_supported', 'default_cf_options', 'status_ctor')
     data = open(_bin_path(), "rb").read()
     secs = _sections(data)
     legs = []

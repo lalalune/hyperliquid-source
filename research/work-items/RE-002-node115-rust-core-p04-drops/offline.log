@@ -1,0 +1,49 @@
+RE-002 node 115 rust-core-p04 drop glue: raw log (the captured binary is read, never executed)
+2026-12-23T02:04:44Z
+
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ python3 research/work-items/RE-002-node115-rust-core-p04-drops/packet.py --build --match --verify
+   Compiling p04_drops v0.0.0 (./research/work-items/RE-002-node115-rust-core-p04-drops/harness)
+    Finished `release` profile [optimized] target(s) in 5.14s
+   Compiling p04_drops v0.0.0 (./research/work-items/RE-002-node115-rust-core-p04-drops/harness)
+    Finished `cgu1` profile [optimized] target(s) in 5.09s
+   Compiling p04_drops v0.0.0 (./research/work-items/RE-002-node115-rust-core-p04-drops/harness)
+    Finished `cgu4` profile [optimized] target(s) in 4.34s
+   Compiling p04_drops v0.0.0 (./research/work-items/RE-002-node115-rust-core-p04-drops/harness)
+    Finished `cgu64` profile [optimized] target(s) in 4.58s
+{
+ "windows": 2,
+ "bytes": 165,
+ "raw_equal_bytes": 149,
+ "every_reference_equal": {
+  "windows": 0,
+  "bytes": 0
+ "some_callee_not_reproduced": {
+  "windows": 2,
+  "bytes": 165
+ "rejected_addresses": {
+  "every_candidate_contradicted": 0,
+  "callee_not_reproduced_outside_allocation": 0
+}
+windows 2 bytes 165 raw-equal 149 corrupted copies rejected 2
+
+$ python3 research/work-items/RE-002-node115-rust-core-p04-drops/packet.py --trim
+{
+}
+
+$ python3 research/work-items/RE-002-node115-rust-core-p04-drops/packet.py --list
+0x29e5e80 88 78 open result core::ptr::drop_in_place<core::Result<core::Result<(alloc::vec::Vec<u8>,alloc::vec::Vec<[u8; 16]>),Error>,Error>> 
+    0x29ec3c0 callee core::ptr::drop_in_place<Error>: length 488 vs 565
+0x2c9d810 77 71 open small core::ptr::drop_in_place<E> 
+    0x2ca6e30 callee core::ptr::drop_in_place<alloc::boxed::Box<Big>>: length 3464 vs 317

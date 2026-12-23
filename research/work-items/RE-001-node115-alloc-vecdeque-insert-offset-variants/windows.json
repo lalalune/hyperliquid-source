@@ -1,0 +1,692 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-001",
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "fixed_destinations": {
+  "memcpy": "0x64df508",
+  "message": "index out of bounds",
+  "location": {
+   "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/vec_deque/mod.rs",
+   "line": 2431,
+   "column": 9
+  },
+  "panic_fmt": "0x64df6b8",
+  "_Unwind_Resume": "0x63f0a50",
+  "panic_in_cleanup": "0x64df4c0"
+ },
+ "summary": {
+  "windows": 1,
+  "bytes": 286,
+  "raw_equal_bytes": 254,
+  "layouts": [
+   "0xc8/+0x18"
+  ],
+  "compiled_layouts": 2,
+  "already_registered_controls": 3,
+  "rejected": 0
+ },
+ "records": [
+  {
+   "id": "node115-vdinsert-offset-57ed390",
+   "start": 92197776,
+   "end": 92198062,
+   "element_size": 200,
+   "drop_offset": 24,
+   "body": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h7e260e2de4a0d83eE",
+   "source_offset": 0,
+   "source_body_sha256": "84a9d94f1bb2853cc943123ed8ec4d8aa5c80eb7cc81da67a86c870883c0614d",
+   "target_body_sha256": "88a7ed000b2fabd97b202274dfdb0b3ce9a1ddb4edf4185eb9369eac725887c7",
+   "comparison": {
+    "bytes": 286,
+    "raw_equal_bytes": 254,
+    "relocation_bytes": 40,
+    "non_relocation_bytes": 246,
+    "equal_non_relocation_bytes": 246,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "relocations": [
+    {
+     "offset": 43,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 114,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 167,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 226,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 233,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 240,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 251,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 268,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 276,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 282,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 43,
+     "kind": 9,
+     "role": "grow",
+     "va": "0x57fff90",
+     "got_slot": "0x64ebd58",
+     "fde_start": true,
+     "registered_window_at_destination": "node115-w20-sysroot-mono-57fff90"
+    },
+    {
+     "offset": 114,
+     "kind": 4,
+     "role": "wrap_copy",
+     "va": "0x5817190",
+     "fde_start": true,
+     "registered_window_at_destination": "node115-w20-sysroot-mono-5817190"
+    },
+    {
+     "offset": 167,
+     "kind": 4,
+     "role": "wrap_copy",
+     "va": "0x5817190",
+     "fde_start": true,
+     "registered_window_at_destination": "node115-w20-sysroot-mono-5817190"
+    },
+    {
+     "offset": 226,
+     "kind": 9,
+     "role": "memcpy",
+     "va": null,
+     "got_slot": "0x64df508"
+    },
+    {
+     "offset": 233,
+     "kind": 2,
+     "role": "message",
+     "va": "0x9364bb",
+     "bytes": "index out of bounds"
+    },
+    {
+     "offset": 240,
+     "kind": 2,
+     "role": "location",
+     "va": "0x64b0cf0",
+     "location": {
+      "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/vec_deque/mod.rs",
+      "line": 2431,
+      "column": 9
+     }
+    },
+    {
+     "offset": 251,
+     "kind": 9,
+     "role": "panic_fmt",
+     "va": "0x1680e80",
+     "got_slot": "0x64df6b8"
+    },
+    {
+     "offset": 268,
+     "kind": 4,
+     "role": "element_drop",
+     "va": "0x57e1f80",
+     "fde_start": true,
+     "registered_window_at_destination": "node115-fp-rejection-task-57e1f80"
+    },
+    {
+     "offset": 276,
+     "kind": 4,
+     "role": "_Unwind_Resume",
+     "va": "0x63f0a50"
+    },
+    {
+     "offset": 282,
+     "kind": 9,
+     "role": "panic_in_cleanup",
+     "va": "0x1680cab",
+     "got_slot": "0x64df4c0"
+    }
+   ]
+  }
+ ],
+ "already_registered_controls": [
+  {
+   "id": null,
+   "start": 92183776,
+   "end": 92184062,
+   "element_size": 616,
+   "drop_offset": 8,
+   "body": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h3c32cc0f1f5746e4E",
+   "source_offset": 286,
+   "source_body_sha256": "70324610f32c1b80ad786b640e552afdfcc9debb5ca0cdf623568bea3272dfc0",
+   "target_body_sha256": "12c3a71c17bcddac38301be43c87489b8adc26e11fd9964e6da4e31530eb8c16",
+   "comparison": {
+    "bytes": 286,
+    "raw_equal_bytes": 254,
+    "relocation_bytes": 40,
+    "non_relocation_bytes": 246,
+    "equal_non_relocation_bytes": 246,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "relocations": [
+    {
+     "offset": 43,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 114,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 167,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 226,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 233,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 240,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 251,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 268,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 276,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 282,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 43,
+     "kind": 9,
+     "role": "grow",
+     "va": "0x57ff870",
+     "got_slot": "0x64ebcf8",
+     "fde_start": true,
+     "registered_window_at_destination": "node115-w20-sysroot-mono-57ff870"
+    },
+    {
+     "offset": 114,
+     "kind": 4,
+     "role": "wrap_copy",
+     "va": "0x580d490",
+     "fde_start": true,
+     "registered_window_at_destination": "node115-w20-sysroot-mono-580d490"
+    },
+    {
+     "offset": 167,
+     "kind": 4,
+     "role": "wrap_copy",
+     "va": "0x580d490",
+     "fde_start": true,
+     "registered_window_at_destination": "node115-w20-sysroot-mono-580d490"
+    },
+    {
+     "offset": 226,
+     "kind": 9,
+     "role": "memcpy",
+     "va": null,
+     "got_slot": "0x64df508"
+    },
+    {
+     "offset": 233,
+     "kind": 2,
+     "role": "message",
+     "va": "0x9364bb",
+     "bytes": "index out of bounds"
+    },
+    {
+     "offset": 240,
+     "kind": 2,
+     "role": "location",
+     "va": "0x64b0cf0",
+     "location": {
+      "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/vec_deque/mod.rs",
+      "line": 2431,
+      "column": 9
+     }
+    },
+    {
+     "offset": 251,
+     "kind": 9,
+     "role": "panic_fmt",
+     "va": "0x1680e80",
+     "got_slot": "0x64df6b8"
+    },
+    {
+     "offset": 268,
+     "kind": 4,
+     "role": "element_drop",
+     "va": "0x57e28b0",
+     "fde_start": true,
+     "registered_window_at_destination": "node115-observer-cleanup-57e28b0"
+    },
+    {
+     "offset": 276,
+     "kind": 4,
+     "role": "_Unwind_Resume",
+     "va": "0x63f0a50"
+    },
+    {
+     "offset": 282,
+     "kind": 9,
+     "role": "panic_in_cleanup",
+     "va": "0x1680cab",
+     "got_slot": "0x64df4c0"
+    }
+   ],
+   "registered_by": [
+    "node115-l1map616-driftsort-57e9ce0"
+   ]
+  },
+  {
+   "id": null,
+   "start": 92191744,
+   "end": 92192030,
+   "element_size": 616,
+   "drop_offset": 8,
+   "body": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h3c32cc0f1f5746e4E",
+   "source_offset": 286,
+   "source_body_sha256": "70324610f32c1b80ad786b640e552afdfcc9debb5ca0cdf623568bea3272dfc0",
+   "target_body_sha256": "e80d4b13a0a40dd31dec9b34b7d832397bdd213ff935c4fa9a851738f9503dae",
+   "comparison": {
+    "bytes": 286,
+    "raw_equal_bytes": 255,
+    "relocation_bytes": 40,
+    "non_relocation_bytes": 246,
+    "equal_non_relocation_bytes": 246,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "relocations": [
+    {
+     "offset": 43,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 114,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 167,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 226,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 233,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 240,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 251,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 268,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 276,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 282,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 43,
+     "kind": 9,
+     "role": "grow",
+     "va": "0x57ff6a0",
+     "got_slot": "0x64ebd28",
+     "fde_start": true,
+     "registered_window_at_destination": "node115-w20-sysroot-mono-57ff6a0"
+    },
+    {
+     "offset": 114,
+     "kind": 4,
+     "role": "wrap_copy",
+     "va": "0x5813ad0",
+     "fde_start": true,
+     "registered_window_at_destination": "node115-w20-sysroot-mono-5813ad0"
+    },
+    {
+     "offset": 167,
+     "kind": 4,
+     "role": "wrap_copy",
+     "va": "0x5813ad0",
+     "fde_start": true,
+     "registered_window_at_destination": "node115-w20-sysroot-mono-5813ad0"
+    },
+    {
+     "offset": 226,
+     "kind": 9,
+     "role": "memcpy",
+     "va": null,
+     "got_slot": "0x64df508"
+    },
+    {
+     "offset": 233,
+     "kind": 2,
+     "role": "message",
+     "va": "0x9364bb",
+     "bytes": "index out of bounds"
+    },
+    {
+     "offset": 240,
+     "kind": 2,
+     "role": "location",
+     "va": "0x64b0cf0",
+     "location": {
+      "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/vec_deque/mod.rs",
+      "line": 2431,
+      "column": 9
+     }
+    },
+    {
+     "offset": 251,
+     "kind": 9,
+     "role": "panic_fmt",
+     "va": "0x1680e80",
+     "got_slot": "0x64df6b8"
+    },
+    {
+     "offset": 268,
+     "kind": 4,
+     "role": "element_drop",
+     "va": "0x57e28b0",
+     "fde_start": true,
+     "registered_window_at_destination": "node115-observer-cleanup-57e28b0"
+    },
+    {
+     "offset": 276,
+     "kind": 4,
+     "role": "_Unwind_Resume",
+     "va": "0x63f0a50"
+    },
+    {
+     "offset": 282,
+     "kind": 9,
+     "role": "panic_in_cleanup",
+     "va": "0x1680cab",
+     "got_slot": "0x64df4c0"
+    }
+   ],
+   "registered_by": [
+    "node115-l1map616-driftsort-57ebc00"
+   ]
+  },
+  {
+   "id": null,
+   "start": 92195440,
+   "end": 92195726,
+   "element_size": 616,
+   "drop_offset": 8,
+   "body": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h3c32cc0f1f5746e4E",
+   "source_offset": 286,
+   "source_body_sha256": "70324610f32c1b80ad786b640e552afdfcc9debb5ca0cdf623568bea3272dfc0",
+   "target_body_sha256": "874fe8e338ba644c5108d4696afc65f94dc8139393455a1db0aa53b9fe524fb3",
+   "comparison": {
+    "bytes": 286,
+    "raw_equal_bytes": 254,
+    "relocation_bytes": 40,
+    "non_relocation_bytes": 246,
+    "equal_non_relocation_bytes": 246,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "relocations": [
+    {
+     "offset": 43,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 114,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 167,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 226,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 233,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 240,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 251,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 268,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 276,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 282,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 43,
+     "kind": 9,
+     "role": "grow",
+     "va": "0x57fd660",
+     "got_slot": "0x64ebd48",
+     "fde_start": true,
+     "registered_window_at_destination": "node115-w20-sysroot-mono-57fd660"
+    },
+    {
+     "offset": 114,
+     "kind": 4,
+     "role": "wrap_copy",
+     "va": "0x580d490",
+     "fde_start": true,
+     "registered_window_at_destination": "node115-w20-sysroot-mono-580d490"
+    },
+    {
+     "offset": 167,
+     "kind": 4,
+     "role": "wrap_copy",
+     "va": "0x580d490",
+     "fde_start": true,
+     "registered_window_at_destination": "node115-w20-sysroot-mono-580d490"
+    },
+    {
+     "offset": 226,
+     "kind": 9,
+     "role": "memcpy",
+     "va": null,
+     "got_slot": "0x64df508"
+    },
+    {
+     "offset": 233,
+     "kind": 2,
+     "role": "message",
+     "va": "0x9364bb",
+     "bytes": "index out of bounds"
+    },
+    {
+     "offset": 240,
+     "kind": 2,
+     "role": "location",
+     "va": "0x64b0cf0",
+     "location": {
+      "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/vec_deque/mod.rs",
+      "line": 2431,
+      "column": 9
+     }
+    },
+    {
+     "offset": 251,
+     "kind": 9,
+     "role": "panic_fmt",
+     "va": "0x1680e80",
+     "got_slot": "0x64df6b8"
+    },
+    {
+     "offset": 268,
+     "kind": 4,
+     "role": "element_drop",
+     "va": "0x57e28b0",
+     "fde_start": true,
+     "registered_window_at_destination": "node115-observer-cleanup-57e28b0"
+    },
+    {
+     "offset": 276,
+     "kind": 4,
+     "role": "_Unwind_Resume",
+     "va": "0x63f0a50"
+    },
+    {
+     "offset": 282,
+     "kind": 9,
+     "role": "panic_in_cleanup",
+     "va": "0x1680cab",
+     "got_slot": "0x64df4c0"
+    }
+   ],
+   "registered_by": [
+    "node115-l1map616-driftsort-57eca70"
+   ]
+  }
+ ],
+ "rejected": {},
+ "captured_binary_executed": false
+}

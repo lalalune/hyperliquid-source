@@ -1,0 +1,106 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "visitor": "0x2745310",
+  "end": "0x2745472",
+  "xref": "4c8d058d59cf03b9070000004889f74889d64c89c24889c3e817be5a00",
+  "target_va": "0x643add0",
+  "linked_va": "0x2348",
+  "target_hex": "00000000000000000700000000000000000000000000000005000000000000000000000000000000040000000000000000000000000000000500000000000000000000000000000009000000000000000000000000000000170000000000000000000000000000001700000000000000",
+  "linked_hex": "00000000000000000700000000000000000000000000000005000000000000000000000000000000040000000000000000000000000000000500000000000000000000000000000009000000000000000000000000000000170000000000000000000000000000001700000000000000",
+  "controls": [
+    "reject table 0x643adc0",
+    "reject table 0x643ade0",
+    "reject all seven pointer+1, seven missing RELA, seven length flips",
+    "reject equal-length alias pointer swap with unchanged table bytes"
+  ],
+  "relocations": [
+    {
+      "offset": 0,
+      "width": 8,
+      "kind": 8,
+      "addend": 6252833
+    },
+    {
+      "offset": 16,
+      "width": 8,
+      "kind": 8,
+      "addend": 6252840
+    },
+    {
+      "offset": 32,
+      "width": 8,
+      "kind": 8,
+      "addend": 4562560
+    },
+    {
+      "offset": 48,
+      "width": 8,
+      "kind": 8,
+      "addend": 6252845
+    },
+    {
+      "offset": 64,
+      "width": 8,
+      "kind": 8,
+      "addend": 6252850
+    },
+    {
+      "offset": 80,
+      "width": 8,
+      "kind": 8,
+      "addend": 6252859
+    },
+    {
+      "offset": 96,
+      "width": 8,
+      "kind": 8,
+      "addend": 6252882
+    }
+  ],
+  "linked_rela": [
+    [
+      0,
+      8,
+      760
+    ],
+    [
+      16,
+      8,
+      767
+    ],
+    [
+      32,
+      8,
+      772
+    ],
+    [
+      48,
+      8,
+      776
+    ],
+    [
+      64,
+      8,
+      781
+    ],
+    [
+      80,
+      8,
+      790
+    ],
+    [
+      96,
+      8,
+      813
+    ]
+  ],
+  "strings": [
+    "balance",
+    "nonce",
+    "code",
+    "state",
+    "stateDiff",
+    "MovePrecompileToAddress",
+    "movePrecompileToAddress"
+  ]
+}

@@ -1325,5 +1325,32 @@ def _run_all():
     print("all %d tests passed" % len(fns))
 
 
+
+def test_deleted_map_fields_refuse_before_mutating():
+    # del table.bucket_count crashed clear() with AttributeError
+    # only after every node's strings had already been destroyed.
+    table = OptionsMap()
+    table.index("one").set("1")
+    node = table.first
+    del table.bucket_count
+    try:
+        table.clear()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("clear accepted a deleted field")
+    assert node.key == "one" and node.value == "1"
+    table = OptionsMap()
+    del table.element_count
+    try:
+        table.find("one")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("find accepted a deleted field")
+    table = OptionsMap()
+    table.index("one").set("1")
+    assert table.find("one") == "1"
+
 if __name__ == "__main__":
     _run_all()

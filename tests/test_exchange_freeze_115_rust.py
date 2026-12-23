@@ -1,4 +1,4 @@
-"""Exact-type guard for need() in tools/exchange_freeze_115_rust.py."""
+"""Exact-type guard for need() and compiler-first build() in exchange_freeze_115_rust."""
 
 import importlib.util as _exact_ilu
 import unittest as _exact_unittest
@@ -17,6 +17,21 @@ class NeedExactTests(_exact_unittest.TestCase):
             with self.assertRaisesRegex(TypeError, 'exact bool condition and str message'):
                 TOOL_MOD.need(True, message)
         TOOL_MOD.need(True, 'checked fact')
+
+
+class BuildCompilerFirstTests(_exact_unittest.TestCase):
+    def test_wrong_rustc_refused_before_output_created(self):
+        import tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as folder:
+            output = _ExactPath(folder) / 'out'
+            with mock.patch.object(TOOL_MOD.subprocess, 'run') as run, \
+                    mock.patch.object(TOOL_MOD.subprocess, 'check_output',
+                                      return_value='rustc 1.0.0 (x)'):
+                with self.assertRaisesRegex(ValueError, 'pinned compiler required'):
+                    TOOL_MOD.build(_ExactPath('/bin/rustc'), output)
+            run.assert_not_called()
+            self.assertFalse(output.exists())
 
 
 if __name__ == '__main__':

@@ -274,6 +274,48 @@ def test_double_operand_refuses_numeric_subclasses():
     assert double_to_unsigned_bits(1.5) == 1
 
 
+def test_respelled_field_keys_refuse_and_unread_arms_stay_unread():
+    class Resp(str):
+        pass
+    def respell(record, name):
+        record[Resp(name)] = record.pop(name)
+        return record
+    def refused(fn, what):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(what)
+    for name in ("flag", "groups", "count", "level0", "cache"):
+        obj = respell(_obj([[10, 20]], [0], 2, 1, cache=123), name)
+        refused(lambda obj=obj: run(obj, _arg2()),
+                "respelled %s accepted" % name)
+    obj = respell(_obj([[10, 20], [5]], [100, 3], 4, 0), "index")
+    refused(lambda: run(obj, _arg2()), "respelled index accepted")
+    refused(lambda: helper(respell(_obj([], [], 5, 0), "count")),
+            "respelled helper count accepted")
+    # The flag-set cache store refuses a respelled cache key and
+    # leaves its value untouched; other fields stay unread there.
+    obj = respell(_obj([[5]], [0], 3, 0, cache=123, flag=1), "cache")
+    refused(lambda: run(obj, _arg2()), "respelled cache store accepted")
+    assert obj["cache"] == 123
+    obj = respell(_obj([[5]], [0], 3, 0, cache=123, flag=1), "groups")
+    run(obj, _arg2())
+    assert obj["cache"] == 0
+    # arg2 fields: count70 always read, threshold only on its arm.
+    refused(lambda: run(_obj([[10]], [0], 2, 1),
+                        respell(_arg2(), "count70")),
+            "respelled count70 accepted")
+    refused(lambda: run(_obj([[4]], [0], 2, 1),
+                        respell(_arg2(count70=5, threshold=10),
+                                "threshold")),
+            "respelled threshold accepted")
+    obj = _obj([[10, 20]], [0], 2, 1)
+    run(obj, respell(_arg2(count70=0, threshold=10), "threshold"))
+    assert obj["cache"] == 30
+
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]

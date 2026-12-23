@@ -14,6 +14,9 @@
 //!   stale/duplicate guards (`0x2e1da10`);
 //! - [`error_serialize`]: 46-variant consensus `Error` `serde_json::Value`
 //!   serializer (`0x5a758f0..0x5a77000`, `5,904 B`);
+//! - [`expensive_status`]: validator connectivity monitor, horizon status,
+//!   next-proposer schedule, and `DailyLiner` status writer (`0x2e11b00..0x2e13c3a`,
+//!   `8,506 B`, `node/src/consensus/state.rs:495`);
 //! - [`heartbeat`]: validator heartbeat liveness window (`0x5a71e20` / `0x5a71ee0`,
 //!   180-second lookback `0xb4` and `"validator_latency_ema"` tracking);
 //! - [`override_watch`]: `consensus_override_fraction` watcher (`0x5a794a0`);
@@ -39,6 +42,7 @@ pub mod block_rules;
 pub mod certificate_decode;
 pub mod commit;
 pub mod error_serialize;
+pub mod expensive_status;
 pub mod heartbeat;
 pub mod heartbeat_refresh;
 pub mod liner;
@@ -94,6 +98,14 @@ pub use error_serialize::{
     CONSENSUS_ERROR_VARIANT_COUNT, ConsensusError, ConsensusHardfork, ConsensusNodeIp,
     ErrorJsonValue, format_hex_prefixed, format_ipv4, serialize_consensus_error_json,
     serialize_consensus_error_value,
+};
+pub use expensive_status::{
+    DISCONNECTED_HOME_ALERT_PREFIX, DISCONNECTED_ROUND_GAP, EXECUTION_FINAL_OFFSET,
+    EXPENSIVE_STATUS_METRIC_ID, ExpensiveStatusError, ExpensiveStatusProvider,
+    ExpensiveStatusReport, ExpensiveStatusSnapshot, ExpensiveStatusState, HorizonStatus,
+    NEXT_PROPOSERS_WINDOW, NonLocalChainSite, RotationPlan, StatusLinerState, StatusTimestamp,
+    VALIDATOR_SET_FINAL_OFFSET, compute_final_until, compute_horizon_margin, is_pair_disconnected,
+    monotonic_elapsed_secs, write_expensive_status,
 };
 pub use heartbeat::{
     HEARTBEAT_WINDOW_SECS, HeartbeatClass, HeartbeatError, HeartbeatRows, HeartbeatSample,

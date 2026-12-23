@@ -245,3 +245,261 @@ $ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --writ
     "bytes": 97002
   }
 }
+
+$ git rev-parse HEAD
+eb0c057503c9e4b16f1de33566aff72857a825bd
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --write   (dependency tag checked before owner comparison)
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 96,
+      "bytes": 61295
+    },
+    "lead-uncompared": {
+      "functions": 33,
+      "bytes": 19648
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 9,
+      "bytes": 16059
+    },
+    "packet-proved-compared": {
+      "functions": 202,
+      "bytes": 140557
+    },
+    "packet-proved-uncompared": {
+      "functions": 1,
+      "bytes": 1811
+    },
+    "proved-compared": {
+      "functions": 222,
+      "bytes": 521261
+    },
+    "proved-uncompared": {
+      "functions": 35,
+      "bytes": 197740
+    },
+    "registered-claim-moved-out": {
+      "functions": 25,
+      "bytes": 13467
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 20,
+      "bytes": 11119
+    },
+    "registered-with-dependency-tag": {
+      "functions": 64,
+      "bytes": 36951
+    },
+    "reviewed-owned-elsewhere": {
+      "functions": 10,
+      "bytes": 7820
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 460,
+    "bytes": 861369
+  },
+  "first_party_upper_bound": {
+    "functions": 598,
+    "bytes": 958371
+  },
+  "open_leads": {
+    "functions": 138,
+    "bytes": 97002
+  }
+}
+
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --write   (sole-caller-owned verdicts accepted when the caller is tied here)
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 88,
+      "bytes": 57865
+    },
+    "lead-uncompared": {
+      "functions": 12,
+      "bytes": 8841
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 9,
+      "bytes": 16059
+    },
+    "packet-proved-compared": {
+      "functions": 210,
+      "bytes": 143987
+    },
+    "packet-proved-uncompared": {
+      "functions": 22,
+      "bytes": 12618
+    },
+    "proved-compared": {
+      "functions": 222,
+      "bytes": 521261
+    },
+    "proved-uncompared": {
+      "functions": 35,
+      "bytes": 197740
+    },
+    "registered-claim-moved-out": {
+      "functions": 25,
+      "bytes": 13467
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 20,
+      "bytes": 11119
+    },
+    "registered-with-dependency-tag": {
+      "functions": 64,
+      "bytes": 36951
+    },
+    "reviewed-owned-elsewhere": {
+      "functions": 10,
+      "bytes": 7820
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 489,
+    "bytes": 875606
+  },
+  "first_party_upper_bound": {
+    "functions": 598,
+    "bytes": 958371
+  },
+  "open_leads": {
+    "functions": 109,
+    "bytes": 82765
+  }
+}
+
+$ git rev-parse HEAD   (plus the uncommitted fifth residual-ownership pass and six registry moves in this commit)
+cd91c83a24d1277aabfb786467f0ee2b1d964dc1
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --write
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 77,
+      "bytes": 54739
+    },
+    "lead-uncompared": {
+      "functions": 11,
+      "bytes": 8404
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 9,
+      "bytes": 16059
+    },
+    "packet-proved-compared": {
+      "functions": 215,
+      "bytes": 145461
+    },
+    "packet-proved-uncompared": {
+      "functions": 21,
+      "bytes": 12353
+    },
+    "proved-compared": {
+      "functions": 223,
+      "bytes": 524287
+    },
+    "proved-uncompared": {
+      "functions": 34,
+      "bytes": 194714
+    },
+    "registered-claim-moved-out": {
+      "functions": 25,
+      "bytes": 13467
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 20,
+      "bytes": 11119
+    },
+    "registered-with-dependency-tag": {
+      "functions": 68,
+      "bytes": 38477
+    },
+    "reviewed-owned-elsewhere": {
+      "functions": 16,
+      "bytes": 9472
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 493,
+    "bytes": 876815
+  },
+  "first_party_upper_bound": {
+    "functions": 590,
+    "bytes": 956017
+  },
+  "open_leads": {
+    "functions": 97,
+    "bytes": 79202
+  }
+}
+
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --write   (2026-12-22 later run, after moving five RawSignatureTracker decoders to l1-shared)
+      "bytes": 9472
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 495,
+    "bytes": 880920
+  },
+  "first_party_upper_bound": {
+    "functions": 591,
+    "bytes": 959837
+  },
+  "open_leads": {
+    "functions": 96,
+    "bytes": 78917
+  }
+}
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py
+  }
+}
+$ git rev-parse HEAD
+84713400c475dab6b2e33897c020be3cde93d0c6
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/derive_refs.py --write
+{
+ "l1_shared_types": 18,
+ "derive_strings": 48,
+ "targets": 100,
+ "raw_hits": 454,
+ "functions": 155,
+ "dropped_not_an_operand": 4,
+ "outside_l1_shared": 9,
+ "unregistered": 16
+}
+0x184f030	132	lead	component:l1-shared	type-unsettled	node115-w20-serde-core-184f030	foundation	vendored-crates	ValidatorHardPolicy
+0x1995520	5027	proved	crate:rmp_serde	registered-symbol	node115-alt-decode3-1995520	foundation	vendored-crates	ValidatorHardPolicy
+0x1a5d780	6325	proved	component:l1-shared	own-type				Hyperliquidity
+0x1e68620	4309	proved	component:l1-shared	own-type				RawSignatureTracker
+0x1ed1180	11662	proved	component:l1-shared	own-type				AgentTracker
+0x1eeb790	5369	proved	component:l1-shared	own-type				Hyperliquidity
+0x1efc350	1828	lead	component:l1-shared	type-unsettled	node115-fp-elf-json-struct-reader-1efc350	consensus		ValidatorHardPolicy
+0x1f48870	3973	proved	component:l1-shared	own-type				RawSignatureTracker
+0x1f89dd0	4309	proved	component:l1-shared	own-type				RawSignatureTracker
+0x2fb79c0	1149	lead	component:l1-shared	type-unsettled				MultiSigVecData
+0x2fd5d00	132	lead	component:l1-shared	type-unsettled	node115-w20-serde-core-2fd5d00	foundation	vendored-crates	ValidatorHardPolicy
+0x3090750	6325	proved	component:l1-shared	own-type				Hyperliquidity
+0x31fe860	10349	lead	component:l1-shared	type-unsettled	alt-state-type-31fe860	action-wire		MultiSigVecData
+0x327f3a0	5027	proved	crate:rmp_serde	registered-symbol	node115-alt-decode3-327f3a0	foundation	vendored-crates	ValidatorHardPolicy
+0x3f80c30	4352	proved	component:l1-shared	own-type				RawSignatureTracker
+0x3f82010	3993	proved	component:l1-shared	own-type				RawSignatureTracker
+0x3f83c50	4192	proved	component:l1-shared	own-type				RawSignatureTracker
+0x3f84de0	4207	proved	component:l1-shared	own-type				RawSignatureTracker
+0x3f86a60	4347	proved	component:l1-shared	own-type				RawSignatureTracker
+0x402f2f0	5401	proved	component:l1-shared	own-type				Hyperliquidity
+0x4049cb0	1969	lead	component:l1-shared	type-unsettled	node115-fp-elf-json-struct-reader-4049cb0	consensus		ValidatorHardPolicy
+0x40b9cd0	11895	proved	component:l1-shared	own-type				AgentTracker
+0x4826980	132	lead	component:l1-shared	type-unsettled	node115-w20-serde-core-4826980	foundation	vendored-crates	ValidatorHardPolicy
+0x4912500	5027	proved	crate:rmp_serde	registered-symbol	node115-alt-decode3-4912500	foundation	vendored-crates	ValidatorHardPolicy
+0x4a22f10	6325	proved	component:l1-shared	own-type				Hyperliquidity

@@ -158,6 +158,20 @@ class DeletedFieldControls(unittest.TestCase):
         mem.w64(m.ARENA_BASE, 0x1122334455667788)
         self.assertEqual(mem.u64(m.ARENA_BASE), 0x1122334455667788)
 
+class MemoryGuard(unittest.TestCase):
+    def test_off_and_w64_guards(self):
+        mem = m.Memory()
+        self.assertEqual(mem._off(m.ARENA_BASE, 8), 0)
+        mem.w64(m.ARENA_BASE, m.M64)
+        self.assertEqual(mem.u64(m.ARENA_BASE), m.M64)
+        for va, n in ((float(m.ARENA_BASE), 8), (m.ARENA_BASE, 8.0),
+                      (True, 8), (m.ARENA_BASE, -1)):
+            with self.assertRaises(ValueError):
+                mem._off(va, n)
+        for value in (-1, m.M64 + 1, True, 1.5, "1"):
+            with self.assertRaises(ValueError):
+                mem.w64(m.ARENA_BASE, value)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,0 +1,180 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "source": "research/work-items/RE-008-node115-consensus-identity-batch-15",
+ "build": [
+  "rustc",
+  "+1.95.0",
+  "--target=x86_64-unknown-linux-gnu",
+  "--edition=2021",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Clto=thin",
+  "-Ldependency=DEPS",
+  "--extern=tokio=TOKIO",
+  "-Ccodegen-units=2",
+  "--crate-type=cdylib",
+  "--crate-name=channels",
+  "-Csave-temps",
+  "--extern=messages=libmessages.rlib",
+  "-Clink-arg=-Wl,--unresolved-symbols=ignore-all",
+  "--out-dir=receivers",
+  "channels.rs"
+ ],
+ "source_sha256": {
+  "channels.rs": "d0fd8ccc75647c94fef0057d1301908481982ae648d7831c18de10f7ba9a2c2d",
+  "messages.rs": "ccd0bdc01ef730f77790514dafa065fa61cc78b663845d6e7a3af022456fdd78"
+ },
+ "got": {
+  "0x64df480": "0x6355830",
+  "0x64df490": "0x141e251",
+  "0x64df520": "0x1681da0",
+  "0x64df4c0": "0x1680cab"
+ },
+ "panic_location": {
+  "va": "0x64b68e0",
+  "file_bytes": 66,
+  "line": 361,
+  "column": 36,
+  "source": "tokio-1.53.1/src/sync/mpsc/block.rs"
+ },
+ "direct_calls": [
+  "0x4dff6aa"
+ ],
+ "records": [
+  {
+   "start": 92384944,
+   "end": 92385461,
+   "role": "tokio list::Tx<PeerView>::push",
+   "symbol": "_ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$4push",
+   "source_body_sha256": "7e578a739ba69fd679c237b44cab3c4198056f40c3ad9f041f8fc76a240d521d",
+   "target_body_sha256": "6d68c43145c502422987c1a8b4a813d2fd971a52a3205b366d808cd1d54415c8",
+   "prediction_sha256": "6d68c43145c502422987c1a8b4a813d2fd971a52a3205b366d808cd1d54415c8",
+   "comparison": {
+    "bytes": 517,
+    "raw_equal_bytes": 492,
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 485,
+    "equal_non_relocation_bytes": 485,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     156,
+     157,
+     158,
+     420,
+     421,
+     422,
+     469,
+     470,
+     471,
+     478,
+     479,
+     480,
+     484,
+     485,
+     486,
+     499,
+     500,
+     501,
+     502,
+     507,
+     508,
+     509,
+     513,
+     514,
+     515
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 156,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 420,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 469,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 478,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 484,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 499,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 507,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 513,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "_rjem_malloc",
+     "destination": 105772160
+    },
+    {
+     "role": "memcpy",
+     "destination": 105772392
+    },
+    {
+     "role": "handle_alloc_error",
+     "destination": 105772176
+    },
+    {
+     "role": "anon.",
+     "destination": 105605344
+    },
+    {
+     "role": "panic_const_add_overflow",
+     "destination": 105772320
+    },
+    {
+     "role": "drop_in_place$LT$messages..PeerView$GT$",
+     "destination": 92158896
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    }
+   ],
+   "build": "receivers",
+   "source_offset": 0,
+   "component": "consensus",
+   "dependency": "vendored-crates",
+   "label": "Consensus channels: tokio 1.53.1 list::Tx<PeerView>::push (0x581aeb0)"
+  }
+ ]
+}

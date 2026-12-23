@@ -118,17 +118,24 @@ def main():
     check("pattern short length rejects",
           not tampered.matches("BasicStatistics"))
 
-    # Sub-pattern token modes (0x61f8280).
+    # Sub-pattern token modes (0x61f8280): mode 2 matches the
+    # record text literally; modes 3/4 validate the token
+    # before the record text found at or after pos + 1 (an
+    # empty record text finds at pos + 1) and return the
+    # position just after the record text.
     check("submatch mode2 exact", submatch(2, "v1", "v1", 0) == 2)
     check("submatch mode2 rejects", submatch(2, "v1", "v2", 0) == -1)
-    check("submatch mode3 int", submatch(3, "", "42", 0) == 2)
-    check("submatch mode3 negative", submatch(3, "", "-7", 0) == 2)
+    check("submatch mode2 leaves rest", submatch(2, "v1", "v1x", 0) == 2)
+    check("submatch mode3 int", submatch(3, "", "42", 0) == 1)
+    check("submatch mode3 separator", submatch(3, "-", "5-", 0) == 2)
+    check("submatch mode3 negative token needs separator",
+          submatch(3, "", "-7", 0) == -1)
     check("submatch mode3 rejects", submatch(3, "", "x", 0) == -1)
-    check("submatch mode4 float", submatch(4, "", "1.5", 0) == 3)
-    check("submatch mode4 int ok", submatch(4, "", "12", 0) == 2)
+    check("submatch mode4 float", submatch(4, "", "1.5", 0) == 1)
+    check("submatch mode4 int ok", submatch(4, "", "12", 0) == 1)
     check("submatch mode4 rejects", submatch(4, "", ".", 0) == -1)
     check("submatch mode4 double dot",
-          submatch(4, "", "1.2.3", 0) == 3)
+          submatch(4, "", "1.2.3", 0) == 1)
     # Prefix-plus-token pattern: "node" + integer token. The bare
     # name still matches when the flag is set (0x61f8550: the exact
     # name is accepted without consulting the sub-patterns).
@@ -139,6 +146,25 @@ def main():
           prefixed.matches("node"))
     check("prefix+int rejects trailing",
           not prefixed.matches("node42x"))
+    # Multi-record patterns (0x61f8430 loop): each record is
+    # matched with the previous record's mode (initially 2),
+    # and the final token is validated by the last record's
+    # mode in the tail (0x61f8598).
+    check("multi literal+int tail",
+          PatternEntry("node", sub_patterns=[(2, "v"), (3, "")])
+          .matches("nodev42"))
+    check("multi separator+int tail",
+          PatternEntry("node", sub_patterns=[(3, "-"), (3, "x")])
+          .matches("node-5x9"))
+    check("multi two literals",
+          PatternEntry("node", sub_patterns=[(2, "ab"), (2, "cd")])
+          .matches("nodeabcd"))
+    check("multi int tail needs token",
+          not PatternEntry("node", sub_patterns=[(3, "5")])
+          .matches("node5"))
+    check("multi mode0 tail unchecked",
+          PatternEntry("node", sub_patterns=[(0, "x")])
+          .matches("nodexzz"))
     # Helper 0x61f84b4: pattern_len must equal the pattern length
     # exactly; a prefix_len longer than the pattern never matches,
     # even when the bytes at the prefix position would parse.

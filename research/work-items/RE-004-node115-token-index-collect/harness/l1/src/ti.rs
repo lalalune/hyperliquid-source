@@ -9,8 +9,7 @@ pub struct Tok { pub id: u64, pub key: u64, pub rest: [u64; 2] }
 pub struct Toks { pub toks: Vec<Tok> }
 
 impl Toks {
-    /// Shared bounds-checked accessor (target Location: l1/src/spot_meta.rs:590:25).
-    pub fn tok(&self, i: usize) -> &Tok { &self.toks[i] }
+    // Shared bounds-checked accessor `tok`: in spot_meta.rs (node Location l1/src/spot_meta.rs:590:25).
 
     /// Indices in a..b whose token key equals key, collected into a Vec.
     #[inline(never)]

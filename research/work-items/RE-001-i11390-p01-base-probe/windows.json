@@ -1,0 +1,252 @@
+{
+ "schema_version": 1,
+ "work_item": "research/work-items/RE-001-i11390-p01-base-probe",
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "id": "node115-p01probe-1589080",
+   "start": 22581376,
+   "end": 22581716,
+   "symbol": "_ZN4base3p016drop_r17h83e05032fdf2356aE",
+   "demangled": "base::p01::drop_r",
+   "source_offset": 0,
+   "source_body_sha256": "57a0655a2a136cdba680361301e185a7b7a69814616e017fde90cd0a231f4128",
+   "target_body_sha256": "bbbff4d2dc0fc850d7ac424da987694aafc53dd23fb5548853d6fecbe03ce0ac",
+   "comparison": {
+    "bytes": 340,
+    "raw_equal_bytes": 318,
+    "relocation_bytes": 24,
+    "non_relocation_bytes": 316,
+    "equal_non_relocation_bytes": 316,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     72,
+     73,
+     74,
+     75,
+     114,
+     115,
+     116,
+     117,
+     279,
+     280,
+     309,
+     310,
+     311,
+     312,
+     328,
+     329,
+     330,
+     331,
+     336,
+     337,
+     338,
+     339
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 72,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 114,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 279,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 309,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 328,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 336,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 72,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 114,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 279,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<std::io::error::Error>",
+     "symbol": "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h95df6bd0821ce1c0E",
+     "field_target": 22586352
+    },
+    {
+     "offset": 309,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 328,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 336,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    }
+   ]
+  },
+  {
+   "id": "node115-p01probe-1537f70",
+   "start": 22249328,
+   "end": 22249553,
+   "symbol": "_ZN4core3ptr242drop_in_place$LT$$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..DropGuard$LT$u8$C$alloc..boxed..Box$LT$dyn$u20$core..any..Any$u2b$core..marker..Send$GT$$C$alloc..alloc..Global$GT$$GT$17h114b09d26a087127E",
+   "demangled": "core::ptr::drop_in_place<<alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop::DropGuard<u8,alloc::boxed::Box<dyn core::any::Any+core::marker::Send>,alloc::alloc::Global>>",
+   "source_offset": 340,
+   "source_body_sha256": "b9ed99c3803a6f66f7bb29a97eed04cee53f4e57da2d4c224a52f504e59f350a",
+   "target_body_sha256": "d01645fe60547dee381ca0daa91af5bbea91728299ebf4f4d267cf7f33facfd7",
+   "comparison": {
+    "bytes": 225,
+    "raw_equal_bytes": 209,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 205,
+    "equal_non_relocation_bytes": 205,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     24,
+     25,
+     45,
+     46,
+     47,
+     48,
+     71,
+     72,
+     213,
+     214,
+     215,
+     216,
+     221,
+     222,
+     223,
+     224
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 45,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 71,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 213,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 221,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 24,
+     "outcome": "equal",
+     "detail": "callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hef7adcd2f3266618E",
+     "field_target": 22267312
+    },
+    {
+     "offset": 45,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 71,
+     "outcome": "equal",
+     "detail": "callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hef7adcd2f3266618E",
+     "field_target": 22267312
+    },
+    {
+     "offset": 213,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 221,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    }
+   ]
+  }
+ ],
+ "negative_controls": [
+  {
+   "start": "0x1589080",
+   "build": "build.sh OUT control (no other drop_in_place::<std::io::Error> users)",
+   "matched": false,
+   "compiled_lengths": [
+    480
+   ]
+  }
+ ],
+ "captured_binary_executed": false
+}

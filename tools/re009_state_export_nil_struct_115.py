@@ -185,6 +185,8 @@ class MachineMem:
 
 
 def lower(b):
+    if type(b) is not bytes:
+        raise ValueError('lower requires exact bytes input')
     return bytes(c + 32 if 65 <= c <= 90 else c for c in b)
 
 

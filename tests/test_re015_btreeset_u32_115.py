@@ -429,5 +429,16 @@ class DeletedFieldControls(unittest.TestCase):
         vec.push(b"xy")
         self.assertEqual((vec.cap, vec.ln, bytes(vec.out)), (4, 4, b"xy"))
 
+
+class Surrogate2345Test(unittest.TestCase):
+    def test_refuses_surrogate_text_2345(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the text itself.
+        import re015_btreeset_u32_115 as _mod2345
+        with self.assertRaises(ValueError):
+            _mod2345.fail('\ud800')
+        with self.assertRaises(_mod2345.ToolError):
+            _mod2345.fail('checked fact')
 if __name__ == "__main__":
     unittest.main()

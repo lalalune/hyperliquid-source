@@ -1,0 +1,29 @@
+cwd research/work-items/RE-007-node115-dex-registry-margin-summary
+$ python3 verify.py
+0x4201850..0x42019a7 343 B: 303 raw equal, 40 relocation, 303 single-byte changes rejected
+PASS 1 windows, 343 B, 303 raw equal, 40 relocation
+exit 0
+
+$ python3 verify.py --rebuild
+warning: unused doc comment
+  --> src/summary.rs:41:5
+   |
+41 |       /// Control: selecting the str first gives one allocation and a memcpy.
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+42 |       #[cfg(shared_str)]
+43 | /     let mode = match src.mode {
+44 | |         MarginMode::Isolated => "Isolated",
+45 | |         MarginMode::Cross => "Cross",
+46 | |     }
+47 | |     .to_string();
+   | |_________________- rustdoc does not generate documentation for statements
+   |
+   = help: use `//` for a plain comment
+   = note: `#[warn(unused_doc_comments)]` (part of `#[warn(unused)]`) on by default
+
+rebuild reproduces bodies.bin and the relocation lists
+control --cfg shared_str: 0x4201850 lengths [302] against 343, not qualified
+control --cfg fields_last: 0x4201850 lengths [343] against 343, not qualified
+0x4201850..0x42019a7 343 B: 303 raw equal, 40 relocation, 303 single-byte changes rejected
+PASS 1 windows, 343 B, 303 raw equal, 40 relocation
+exit 0

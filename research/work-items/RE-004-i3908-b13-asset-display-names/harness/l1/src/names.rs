@@ -57,9 +57,6 @@ impl Dexes {
         self.0.get(pdi).ok_or(L1Err::UnknownDex)
     }
 
-    pub fn dex(&self, pdi: usize) -> &Dex {
-        self.get(pdi).unwrap()
-    }
 }
 
 const SPOT: char = '@';
@@ -87,7 +84,7 @@ pub struct Spot {
 
 impl Spot {
     fn name(&self, spot: usize) -> String {
-        let token = self.infos[spot][0];
+        let token = crate::spot_meta::spot(&self.infos, spot)[0];
         let spot = if let Ok(Some((outcome, side))) = outcome_of_token(&self.outcomes, token) {
             add_clamped(add_clamped(outcome.saturating_mul(10), side as u64), 100_000_000)
         } else {

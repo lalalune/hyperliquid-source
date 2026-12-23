@@ -1,0 +1,17 @@
+$ rustc +1.95.0 -vV | head -1
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B verify.py --build BUILD_DIR --check   (cargo lines go to stderr, dropped)
+0x4fba210 222 bytes, 32 in relocation fields, 0 other differences, 7 destinations paired, LSDA equal | re-encodes a two-Arc message with its optional second Arc cleared and returns the bytes as Option<Arc<Vec<u8>>> (None for the one-Arc variant) | node-runtime first-party
+PASS 1 FDEs, 222 bytes, 190 outside relocation fields, 190 changed-byte controls rejected, build: fresh, units [16]
+$ python3 -B verify.py --check
+0x4fba210 222 bytes, 32 in relocation fields, 0 other differences, 7 destinations paired, LSDA equal | re-encodes a two-Arc message with its optional second Arc cleared and returns the bytes as Option<Arc<Vec<u8>>> (None for the one-Arc variant) | node-runtime first-party
+PASS 1 FDEs, 222 bytes, 190 outside relocation fields, 190 changed-byte controls rejected, build: not run
+$ python3 -B verify.py --build BUILD_DIR --survey   (cargo lines go to stderr, dropped)
+units  1 DIFFERS re-encodes a two-Arc message with its optional second Arc cleared and returns the bytes as Option<Arc<Vec<u8>>> (None for the one-Arc variant) | target 222 | model sizes [98]
+units  2 DIFFERS re-encodes a two-Arc message with its optional second Arc cleared and returns the bytes as Option<Arc<Vec<u8>>> (None for the one-Arc variant) | target 222 | model sizes [240]
+units  3 DIFFERS re-encodes a two-Arc message with its optional second Arc cleared and returns the bytes as Option<Arc<Vec<u8>>> (None for the one-Arc variant) | target 222 | model sizes [97]
+units  4 equal  re-encodes a two-Arc message with its optional second Arc cleared and returns the bytes as Option<Arc<Vec<u8>>> (None for the one-Arc variant) | target 222 | model sizes [222]
+units  5 equal  re-encodes a two-Arc message with its optional second Arc cleared and returns the bytes as Option<Arc<Vec<u8>>> (None for the one-Arc variant) | target 222 | model sizes [222]
+units  6 equal  re-encodes a two-Arc message with its optional second Arc cleared and returns the bytes as Option<Arc<Vec<u8>>> (None for the one-Arc variant) | target 222 | model sizes [222]
+units  8 equal  re-encodes a two-Arc message with its optional second Arc cleared and returns the bytes as Option<Arc<Vec<u8>>> (None for the one-Arc variant) | target 222 | model sizes [222]
+units 16 equal  re-encodes a two-Arc message with its optional second Arc cleared and returns the bytes as Option<Arc<Vec<u8>>> (None for the one-Arc variant) | target 222 | model sizes [222]

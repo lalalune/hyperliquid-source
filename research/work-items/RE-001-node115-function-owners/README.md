@@ -298,10 +298,23 @@ begin with the new one.
   and :1055, and research/components.json gives l1/spot_meta.rs to assets. The owner table had it as a registered-claim lead.
   Eight retain predicates of RE-001-i3917-bridge-retain-predicates (drop_listed_rows) go from l1-shared to orderbook: each is
   called only from orderbook Book user map filter bodies (that packet, callers.log).
+  l1-shared-lead review (issue 3914, 2026-12-22) moved six Debug formatters of RE-007-node115-stream-e2-debug-byte-matches out of l1-shared.
+  Each body passes its type-name literal (lea rsi, length in edx) to the core Formatter debug helpers, and type-owners.tsv settles the type
+  (reviewed): PriorityRate `0x241ea90`, `0x2453910`, `0x50d8a20`, `0x51f5840` to node-runtime; OrderBuilderInfo `0x5940be0` to orderbook;
+  SubBuilder `0x5941770` to fees. `0x51f5840` was labelled priority_rate_limit_fmt but loads PriorityRate (12 bytes); the label is corrected.
+  The leading "l1-shared" is dropped from all six labels. Kept in l1-shared: the Decibps and Nonce formatters (type owner l1-shared).
+  Not decided: Float `0x44db400` and Unverified `0x5b08b00` (no type-owners row). [l1_shared_moves.py](l1_shared_moves.py) checks each row;
+  its output is in l1-shared-lead-moves.log. RE-001-i3914-l1-shared-relocations now replays with moved.restore, so its derivation is unchanged.
   Three more of that packet (drop_listed_ids: L1Map retain 0x3ce8df0, retain_mut 0x454f190, ExtractIf::next 0x3877d60) go
   from l1-shared to assets on 2026-12-19: 0x3ce8df0 is called only from 0x2c509b0, 0x55bef10 and 0x55c0010, whose own
   Locations are spot_meta.rs and asset/pdi.rs; the other two are called only from 0x3ce8df0.
 
+- l1-shared-lead review (issue 3914, 2026-12-22) applied the same rule to five decoders registered that day under foundation with the
+  vendored-crates tag: rmp-serde 0x17f5f80, 0x2f7b110, 0x47cbfd0 (7,385 B each) and serde_json 0x3fe4f20 (4,210 B), 0x40f88e0 (4,195 B),
+  30,560 B in all. Each loads the derive string "struct RawSignatureTracker with 3 elements" through a relocated &str (3 or 5 sites);
+  type-owners.tsv gives RawSignatureTracker to l1-shared (l1/src/raw_signature_tracker.rs). They go to l1-shared without a tag. The serde_json
+  labels name the harness record (VoteTrackerInner<...>) that reproduced the layout; the short field-name loads ("h", "s", "c" slices of a
+  string pool) are not a VoteTracker type name. l1_shared_moves.py (check_derived) re-reads the string loads; output in l1-shared-lead-moves.log.
 - node-runtime-lead review (issue 3927, 2026-12-18) applied the drop-glue convention to node-runtime: 123 windows (49,294 B) that
   this table proves to be drop glue (31 `drop-slot`, 92 `copy` of a drop slot or a `rust-core` drop window) keep component
   node-runtime and gain `dependency: rust-core`. Rows of `moved-windows.tsv`; see
@@ -339,6 +352,17 @@ begin with the new one.
   rows of moved-windows.tsv. Ids, extents, labels, sources and evidence are unchanged. That the types are exchange's comes from owners.tsv.gz
   (rule own-type); this review did not test the type owners again.
 
+- orderbook-lead review (issue 3915, 2026-12-19) applied the dependency-tag rule to 71 of the 82 orderbook rows of proposed-moves.tsv
+  with this kind (222,323 B): decoders of Trigger, Half, OrderBuilderInfo, LevelSummary, Level, TwapTriggerWire, TwapDetailsWire,
+  TriggerWireSerde, CancelByCloid, Cancel, TwapTracker and OpenOrderTracker go from foundation (70) and action-wire (1), each with the
+  vendored-crates tag, to orderbook without a tag. [orderbook_moves.py](orderbook_moves.py) is exchange_moves.py with two changes: a row
+  moves only when its own owners.tsv.gz row is `component:orderbook` by rule `own-type`, and a row that fails a check is printed as a
+  kept lead instead of stopping the run. Every moved body has a RIP-relative load that reaches its own type's derive string, through a
+  .data.rel.ro slot filled by an R_X86_64_RELATIVE relocation. Kept as leads (11): PriorityKey x3 and CloidTracker x3 (owners.tsv
+  `type-unsettled`), UserCloidTracker x2 and CloidTracker x2 (owners.tsv `crate:serde_json` by registered symbol), and the 25-byte
+  `Entry` body 0x24202c0, which loads no derive string. Output: orderbook-lead-moves.log; the moves are rows of moved-windows.tsv.
+  Ids, extents, labels, sources and evidence are unchanged; type ownership comes from owners.tsv.gz and was not retested here.
+
 - action-wire-lead review (issue 3912, 2026-12-17) moved 6 windows from foundation (`vendored-crates` tag) to action-wire, appended to
   `moved-windows.tsv`: the `VoteGlobalAction` decoders `0x2871710`, `0x4686df0`, `0x534f7a0` and the `ValidatorL1VoteAction` decoders
   `0x2888ae0`, `0x4694200`, `0x50b9730` (RE-008-alt-global-votes). The census tags derive visitors as serde code unless their `.rodata`
@@ -368,9 +392,49 @@ begin with the new one.
   the `risk risk` prefix) and the newtype deserializers of Outcome `0x3c04a00`, SettledOutcome `0x3c05340` and Question `0x3c0bf40`
   (a lea of the name). check_loads() in risk_moves.py prints each load. The other risk windows labelled Question, QuestionSpec,
   OutcomeSpec, OutcomeTracker or SettledOutcomeHistory load only shared short-key pools or jump tables, so they stay with risk as leads.
+  A caller review the same day (issue #3916) settled 33 of those leads and moved them from risk to exchange: the serializers and
+  visitors of Question, QuestionSpec, OutcomeSpec, OutcomeEntry, OutcomeTracker, TaggedName, SettledOutcomeSpec and
+  SettledOutcomeHistory in RE-007-i3916-risk-relocations-wave1, RE-007-node115-risk-outcome-rmp, RE-007-risk-settled-rmp,
+  RE-007-node115-risk-question-entry and RE-007-i3916-risk-serde-visitors-wave1 (27,657 B). check_callers() in risk_moves.py finds every
+  e8/e9 rel32 call or jump into each body and every RELATIVE relocation slot that holds its address. It follows each caller chain through
+  dependency windows, copy windows and the moved set until it reaches a first-party window. 26 chains end only in exchange, assets or
+  abci state writers, and none ends in risk. No relocation slot holds any of the addresses. The other 7 chains end without a
+  registered owner: 0x3bde300 and the OutcomeEntry/OutcomeSpec copies 0x4d797f0, 0x4d79da0, 0x4d7aa20 and 0x4d7adf0 are reached only from
+  unregistered code, and 0x3c0bfe0 and 0x3c0c360 only through dependency windows that have no direct caller. Those 7 rest on type-owners.tsv
+  (exchange, reviewed) or on their copy group alone. OutcomeEntry and TaggedName are not in type-owners.tsv. They move as fields of
+  OutcomeSpec and Question. 0x4491020 and 0x4648350 name no type and move on their callers alone (exchange). Labels drop the `risk` prefix; old labels are
+  in moved-windows.tsv. Kept with risk: the question lookups 0x3c08e50, 0x3c093d0, 0x3c0a5b0, 0x3c0c7c0, the question clone 0x3d37ae0,
+  the OutcomeDeployer expecting functions (OutcomeDeployer is risk in type-owners.tsv), the OutcomeKind visitors and the market-id admissions.
+  The 21 xcopy/dcopy windows of these bodies keep the owners that the copy registration assigns.
 - abci dependency tags of commit 25590b159b (issue #3923, 2026-12-19) are recorded the same way: eight abci windows that copy rust-core or
   rust-std code (`0x24a7460`, `0x5615af0`, `0x5b16ef0`, `0x2930210`, `0x2930b30`, `0x3d95590`, `0x41c70d0`, `0x41d4490`) keep component abci
   but gained a dependency tag, which removed them from the abci relocation replays.
+- action-wire-lead review (issue 3912, 2026-12-19) moved 172 windows (78,790 B) to action-wire, appended to `moved-windows.tsv`:
+  the field visitors of 19 `payload` types (staking 82, bridge 20, fees 20, vaults 20, exchange 10, orderbook 10, risk 10).
+  Each loads the `FIELDS` slice of its type and is called only by that type's decoder, which this packet already assigns to
+  action-wire by `own-type`. Labels now name the calling decoder's type (old labels are in `moved-windows.tsv`). Ids, extents,
+  sources and evidence are unchanged. Evidence: `payload_moves.py` and `payload-moves.tsv` in
+  [RE-010 action-wire owned inventory](../RE-010-node115-action-wire-owned-inventory/README.md).
+- risk dependency tags (issue 3916, 2026-12-19): the three rayon windows of the per-asset mark collection, the bridge helper
+  `0x29f9d30`, the join_context closure `0x2951bf0` and the Folder::consume_iter fold `0x24e5d00` (RE-007-node115-risk-mark-collect,
+  all three extent mismatches with no byte credit), keep component risk and gain dependency vendored-crates. Their labels name
+  rayon functions, and every other rayon window that risk owns (fold_with 0x3914420 and 0x3914de0, bridge helpers 0x3ebf2d0,
+  0x3ebe180, 0x3ec0260 and 0x3ec0cf0, par_extend 0x3d9bdf0) already carries that tag.
+- storage-lead review (issue #3910, 2026-12-22) moved 4 savep<T> instances out of storage. savep is a generic
+  (error templates 'savep ' at 0x44e417); other lanes register each instance under the component that instantiates it
+  (abci write_value<T> 0x422ed40, transport alert savep 0x4773b90). 0x422f030 (LtHashes, lt_hashes.json) has one direct
+  caller, evm 0x38c2580, and moves to evm. Its differing-callee copies 0x26a4e10, 0x50dd6e0 and 0x50df110 each have one
+  direct caller, a base FileModTimeTracker<T>::load_or_default instance (foundation), and move to foundation. Labels are
+  unchanged. 0x422f320 (restore height) stays storage: its caller 0x44681e0 is storage. Only direct call/jmp rel32 sites
+  were searched; address-taken uses were not. [storage_moves.py](storage_moves.py) checks each row; its output is
+  storage-lead-moves.log.
+- risk-lead review (issue 3916, 2026-12-22): the outcome name template expander `0x4491460` (885 B) and the name length check
+  `0x4491be0` (363 B) of RE-007-i3916-outcome-name-templates move from risk to exchange (component only; ids, extents, sources and
+  relocation evidence unchanged). Neither has a Location or type string of its own. `check_slot_chains()` in `risk_moves.py` walks
+  every caller, direct e8/e9 calls and code that loads a RELATIVE slot holding the function address (each confirmed with capstone),
+  until it reaches an FDE whose owner rule is own-location: all 21 and 4 caller edges end in the three outcome-deploy handlers
+  `0x2c59960`, `0x55cfe90` and `0x55d1ff0` (`l1/src/exchange/impl_outcome_deploy.rs:221`, component exchange). Output in
+  `risk-lead-moves.log`.
 
 Three label-only `Chain` candidates were checked through their specialized `variant_seed` callees and relocated variant-name tables (issue #11362). Only `0x268fe60` is `Chain` and moves to constants. `0x23c1930` is `GovCategory` and stays in action-wire; `0x2690710` is `BoleOperation` and moves to exchange. The two mislabels are corrected. The shared 643-byte outer body is only a shape match and is not used as type evidence. See [RE-001-node115-chain-decoder-owners](../RE-001-node115-chain-decoder-owners/README.md).
 

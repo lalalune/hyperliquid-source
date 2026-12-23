@@ -1,0 +1,154 @@
+Linux x86-64   78211ee59adc2e0d108b9d2dab762925f87d5824
+#115   a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+Prior make verify
+verify_packets: Packet file digest mismatch: tools/node115_guarded_word_equality.py
+
+AssertionError: False is not true
+FAILED (failures=1)
+FAILED FILE: test_first_party_byte_census_115.py
+
+ValueError: instruction decode requires exact qword VA and exact bytes
+AssertionError: "branch condition" does not match "instruction decode requires exact qword VA and exact bytes"
+AssertionError: "outside its FDE" does not match "instruction decode requires exact qword VA and exact bytes"
+AssertionError: "RIP-relative LEA" does not match "instruction decode requires exact qword VA and exact bytes"
+FAILED (failures=3, errors=10)
+FAILED FILE: test_evm_fee_history115.py
+
+After the fixture, census and packet pin changes
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 14646 evidence-packet manifests and 113755 entries (11 grandfathered rows reference no committed file).
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+
+artifacts/node/115/hl-node: OK
+0x154a8a0..0x154a9f7 343 B: raw equal 283, relocation fields 12, relocation-qualified False, non-relocation differences [222, 224, 225, 226, 227, 228, 229, 232, 234, 235, 236, 237, 238, 239], twins []
+near misses 1 windows, 2 non-relocation bytes differ
+verified 1 windows 571 bytes 508 raw-equal; 507 one-bit changes rejected
+Isolated unittest discovery: 2 files attempted; 0 failed.
+Isolated unittest discovery: 3 files attempted; 0 failed.
+Isolated unittest discovery: 3 files attempted; 0 failed.
+Isolated unittest discovery: 3 files attempted; 0 failed.
+Isolated unittest discovery: 3 files attempted; 0 failed.
+Isolated unittest discovery: 3 files attempted; 0 failed.
+Isolated unittest discovery: 3 files attempted; 0 failed.
+Isolated unittest discovery: 2 files attempted; 0 failed.
+Isolated unittest discovery: 2 files attempted; 0 failed.
+Isolated unittest discovery: 2 files attempted; 0 failed.
+
+test_abci_low_root_date_115.py
+Ran 2 tests in 0.487s
+OK
+
+test_abci_low_root_timestamp_115.py
+Ran 5 tests in 0.728s
+OK
+
+test_abci_low_root_writers_115.py
+Ran 4 tests in 0.688s
+OK
+
+test_abci_mapped_inventory_115.py
+Ran 2 tests in 5.853s
+OK
+
+test_abci_step_observer_115.py
+Ran 24 tests in 4.133s
+OK
+
+test_book_ring_append_static.py
+Ran 8 tests in 29.883s
+OK
+
+test_catalogue_inventory_packets.py
+Ran 12 tests in 0.021s
+OK
+
+test_evm_fee_history115.py
+Ran 40 tests in 1.298s
+OK
+
+test_first_party_byte_census_115.py
+Ran 13 tests in 46.775s
+OK
+
+test_foundation_base_s3_mv_115.py
+Ran 5 tests in 1.550s
+OK
+
+test_info_user_ip_future_115.py
+Ran 16 tests in 3.190s
+OK
+
+test_memtable_iterator_seek_loop_115.py
+12 passed in 0.65s
+
+test_node115_guarded_word_equality.py
+Ran 24 tests in 2.563s
+OK
+
+test_node115_leaf_write_next.py
+Ran 10 tests in 8.332s
+OK
+
+test_node115_prof_thread_leaves_bin.py
+Ran 10 tests in 15.819s
+OK
+
+test_node115_slice20_equal.py
+Ran 20 tests in 5.391s
+OK
+
+test_numeric_selector_static.py
+Ran 12 tests in 33.746s
+OK
+
+test_p01_perp_px_check_115.py
+Ran 2 tests in 0.233s
+OK
+
+test_re003_x86_115_check.py
+Ran 65 tests in 2.578s
+OK
+
+test_re004_pdi_range115.py
+Ran 7 tests in 0.319s
+OK
+
+test_re008_heartbeat_classification115.py
+Ran 6 tests in 0.431s
+OK
+
+test_re009_db_hub_lookup115.py
+Ran 14 tests in 0.373s
+OK
+
+test_re010_display_name_decision115.py
+Ran 9 tests in 0.370s
+OK
+
+test_re011_storage_key_suffix115.py
+Ran 10 tests in 0.425s
+OK
+
+test_storage_relro_3910_115.py
+Ran 3 tests in 37.248s
+OK
+
+test_twap_order_signing_preimage_115.py
+Ran 7 tests in 0.001s
+OK

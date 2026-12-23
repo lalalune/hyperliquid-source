@@ -3,3 +3,16 @@ $ census.py --verify --rebuild
    Compiling hl_i3908_b2_bin v0.0.0 (research/work-items/RE-004-i3908-b2-asset-lookups/harness/bin)
     Finished `release` profile [optimized] target(s) in 3.75s
 Verified 5 complete FDEs, 4 first-party (1663 B, raw_equal=1576 B / 94.77%)
+
+== 2026-12-19 operand-content audit (asset/pdi.rs:32:14 encode, spot_meta.rs lines 119/590/1206)
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-i3908-b2-asset-lookups/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-i3908-b2-asset-lookups $T/x86_64-unknown-linux-gnu/release/deps
+0x37c18f0 257 node115-fp-i3908-b2-assets-37c18f0 ok _ZN14hl_i3908_b2_l19spot_meta24next_other_quote_37c18f017ha6642ce2b746e593E 6
+0x3c11a70 278 node115-fp-i3908-b2-assets-3c11a70 ok _ZN14hl_i3908_b2_l19spot_meta24quote_token_flag_3c11a7017hcbfdc8fe5701cb69E 3
+0x421a8b0 284 node115-fp-i3908-b2-assets-421a8b0 ok _ZN14hl_i3908_b2_l19perp_meta21asset_by_name_421a8b017h88b87d99128c6919E 9
+0x434f580 220 node115-fp-i3908-b2-assets-434f580 ok _ZN14hl_i3908_b2_l19spot_meta17wei_to_sz_434f58017hcec96b8c6d827c91E 4
+0x4553d60 624 node115-fp-i3908-b2-assets-4553d60 ok _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h8b17842340d5cbaeE 0
+windows 5 checked 5 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-i3908-b2-asset-lookups/census.py --verify --rebuild
+Verified 5 complete FDEs, 4 first-party (1663 B, raw_equal=1576 B / 94.77%)

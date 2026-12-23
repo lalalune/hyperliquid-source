@@ -9,6 +9,7 @@
 pub mod compact_exchange;
 pub mod qword_ring;
 pub mod signature_tracker;
+pub mod validator_vote_key;
 pub mod vtg_tracker;
 
 pub use node115_abci_blake3::{

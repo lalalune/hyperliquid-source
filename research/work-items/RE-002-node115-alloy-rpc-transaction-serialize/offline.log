@@ -1,0 +1,88 @@
+$ python3 research/work-items/RE-002-node115-alloy-rpc-transaction-serialize/verify.py   (repository root)
+functions 2 of 2 bytes 1429
+relocations 27 {'differs': 7, 'equal': 17, 'open': 3} | functions without any 0
+functions with every reference equal 0 bytes 0
+functions with more than one equal instance 0
+control: one code byte changed -> functions lost 1
+control: call to an equal compiled callee repointed at a data object -> functions lost 1
+ok
+
+$ rustc +1.95.0 -V; cargo +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ sh build.sh B1; sh build.sh B2   (two fresh directories); extract.py on each with addresses.txt; sha256 (B1 = the committed files)
+d1a72ae1e5f3d53ef6f937634f8b97d30329c9f6a611798ed0827a24e9084548  B1/objects.bin
+fa7632555b507561fa62267977dcc553ecdc6db9cb5f713d8e38647b774c7e04  B1/objects.json
+d1a72ae1e5f3d53ef6f937634f8b97d30329c9f6a611798ed0827a24e9084548  B2/objects.bin
+fa7632555b507561fa62267977dcc553ecdc6db9cb5f713d8e38647b774c7e04  B2/objects.json
+
+Exploration, same harness at earlier stages (sizes are st_size from nm of the post-LTO objects, hex).
+Target: Transaction::serialize 0x2bc (700) at 0x22e0590; FeeHistory::serialize 0x2d9 (729) at 0x22e0850;
+TransactionSerdeHelper::serialize 0x167 (359) at 0x299df00; EthereumTxEnvelope::clone 1525 at 0x22b32a0 (callers 0x22d9dbf, 0x22e05d1).
+1) RE-011 harness unchanged (16 CGU): Transaction::serialize 0x1cde; it calls the out-of-line helper (0x167) and has
+   EthereumTxEnvelope::clone inlined (no clone symbol). FeeHistory::serialize 0x1b5.
+2) + clone_inner (second Recovered<TxEnvelope>::clone user), 16 CGU: Transaction::serialize 0x44f, clone 0x186b out of line,
+   helper serialize inlined into Transaction::serialize.
+3) + clone_inner, codegen-units sweep for the harness crate only (raw output; columns: cgu-file, value, size, symbol prefix):
+   rows _RINvXNvNtNtCs84u = helper serialize, _RINvXNvNtCs84ua0 = Transaction::serialize, _RNvCs = clone_inner, _RNvXsb_ = clone.
+cgu=8
+2.rcgu.o.rcgu.o 0000000000000000 0000000000000167 T _RINvXNvNtNtCs84ua
+3.rcgu.o.rcgu.o 0000000000000000 00000000000002b4 T _RINvXNvNtCs84ua0U
+3.rcgu.o.rcgu.o 0000000000000000 000000000000002f T _RNvCs9X4y2MV6dVc_
+3.rcgu.o.rcgu.o 0000000000000000 000000000000186b T _RNvXsb_NtNtCsUF7i
+cgu=12
+08.rcgu.o.rcgu.o 0000000000000000 000000000000043f T _RINvXNvNtCs84ua0
+08.rcgu.o.rcgu.o 0000000000000000 000000000000002f T _RNvCs6ecqLIa3XIY
+08.rcgu.o.rcgu.o 0000000000000000 000000000000141d t _RNvXsb_NtNtCsUF7
+cgu=20
+05.rcgu.o.rcgu.o 0000000000000000 0000000000001cde T _RINvXNvNtCs84ua0
+09.rcgu.o.rcgu.o 0000000000000000 0000000000001ac4 T _RNvCs1iH7PbCs2pT
+12.rcgu.o.rcgu.o 0000000000000000 0000000000000167 T _RINvXNvNtNtCs84u
+cgu=24
+09.rcgu.o.rcgu.o 0000000000000000 0000000000001ac4 T _RNvCsbA1aigaeFi0
+12.rcgu.o.rcgu.o 0000000000000000 00000000000017c5 T _RINvXNvNtCs84ua0
+16.rcgu.o.rcgu.o 0000000000000000 0000000000000167 T _RINvXNvNtNtCs84u
+cgu=32
+10.rcgu.o.rcgu.o 0000000000000000 0000000000001ac4 T _RNvCshi2ccGBRWNc
+24.rcgu.o.rcgu.o 0000000000000000 0000000000001e98 T _RINvXNvNtCs84ua0
+cgu=48
+10.rcgu.o.rcgu.o 0000000000000000 0000000000001ac4 T _RNvCs2UDsokaDaaZ
+33.rcgu.o.rcgu.o 0000000000000000 0000000000001cde T _RINvXNvNtCs84ua0
+43.rcgu.o.rcgu.o 0000000000000000 0000000000000167 T _RINvXNvNtNtCs84u
+cgu=64
+10.rcgu.o.rcgu.o 0000000000000000 0000000000001ac4 T _RNvCs8LdYRsL9o3t
+31.rcgu.o.rcgu.o 0000000000000000 0000000000000167 T _RINvXNvNtNtCs84u
+43.rcgu.o.rcgu.o 0000000000000000 0000000000001cde T _RINvXNvNtCs84ua0
+   cgu=8 gives Transaction::serialize 0x2b4 (692): normalized diff is register allocation only; it calls
+   drop_in_place::<TransactionSerdeHelper> (0x347, envelope drop inlined) where the target calls drop_in_place::<EthereumTxEnvelope> 0x23012b0.
+4) + mod ctx drop users (d_env .. d_leg), cgu=8: Transaction::serialize 0x2bc (700), byte-equal outside relocations.
+5) same source, sweep for both functions (FeeHistory and Transaction serialize; same symbol prefix, sizes 0x1b5/0x2ba = FeeHistory):
+cgu=2
+0.rcgu.o.rcgu.o 0000000000000000 00000000000002bc t _RINvXNvNtCs84ua0U
+cgu=3
+2.rcgu.o.rcgu.o 0000000000000000 00000000000002bc T _RINvXNvNtCs84ua0U
+cgu=4
+2.rcgu.o.rcgu.o 0000000000000000 0000000000000cb6 T _RINvXNvNtCs84ua0U
+cgu=5
+1.rcgu.o.rcgu.o 0000000000000000 00000000000002ba T _RINvXNvNtCs84ua0U
+4.rcgu.o.rcgu.o 0000000000000000 00000000000002bc T _RINvXNvNtCs84ua0U
+cgu=6
+1.rcgu.o.rcgu.o 0000000000000000 00000000000001b5 T _RINvXNvNtCs84ua0U
+2.rcgu.o.rcgu.o 0000000000000000 00000000000002bc T _RINvXNvNtCs84ua0U
+cgu=7
+2.rcgu.o.rcgu.o 0000000000000000 00000000000001b5 T _RINvXNvNtCs84ua0U
+6.rcgu.o.rcgu.o 0000000000000000 00000000000002bc T _RINvXNvNtCs84ua0U
+cgu=9
+1.rcgu.o.rcgu.o 0000000000000000 00000000000001b5 T _RINvXNvNtCs84ua0U
+6.rcgu.o.rcgu.o 0000000000000000 0000000000001cec T _RINvXNvNtCs84ua0U
+cgu=10
+02.rcgu.o.rcgu.o 0000000000000000 000000000000196b T _RINvXNvNtCs84ua0
+02.rcgu.o.rcgu.o 0000000000000000 00000000000001b5 T _RINvXNvNtCs84ua0
+cgu=11
+01.rcgu.o.rcgu.o 0000000000000000 000000000000043f T _RINvXNvNtCs84ua0
+07.rcgu.o.rcgu.o 0000000000000000 00000000000001b5 T _RINvXNvNtCs84ua0
+   cgu=5 FeeHistory 0x2ba (698): BoundedWriter write_all inlined as in the target, but drop_in_place::<io::Error> is CGU-internal
+   (.llvm. suffix) and argument-promoted (error passed by value; the target passes a stack address to the shared 0x2308f50).
+6) + ctx::d_io (address of drop_in_place::<io::Error> taken), cgu=5: FeeHistory 0x2d9 (729), Transaction 0x2bc (700); both
+   byte-equal outside relocation fields (this packet).

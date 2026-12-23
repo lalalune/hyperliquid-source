@@ -1,6 +1,8 @@
 """Model tests for the node #115 0x58-byte tree teardown 0x5d4d250."""
 
 import sys
+from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -163,6 +165,13 @@ def main():
             Node58("a", next=EvilAnd(0x1234)))
     refused("subclass nested pointer refused",
             Node58("a", nested=EvilAnd(1 << 64)))
+    # Float/Decimal/Fraction/complex spellings equal or
+    # hash-equal the null qword yet read as a live nested
+    # tree (nested event emitted), unlike a refused bool.
+    for bad in (0.0, Decimal(0), Fraction(0), 0j, Decimal(0x1234)):
+        refused("numeric nested pointer refused %r" % (bad,),
+                Node58("a", nested=bad))
+        refused("numeric head pointer refused %r" % (bad,), bad)
     refused("node subclass refused", NodeSub("a"))
     refused("duck-typed node refused", Duck())
     refused("duck-typed child after valid prefix refused",

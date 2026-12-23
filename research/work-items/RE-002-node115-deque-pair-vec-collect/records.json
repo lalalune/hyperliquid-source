@@ -1,0 +1,1710 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "captured_binary_executed": false,
+ "records": [
+  {
+   "id": "node115-deque-pair-vec-collect-2344d70",
+   "start": 36982128,
+   "end": 36983261,
+   "instance": "Vec<(K, M)>::from_iter(vec_deque::IntoIter<(K, M)>), 0x38-byte pair whose M at +0x18 is a VecDeque of 0x58-byte (Bytes, (u64, tagged result)) pairs or, by capacity niche, a BTreeMap (layout stand-ins)",
+   "probe_symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBY_6l1_map5L1MapNtBY_5BytesTyNtBY_3OutEEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBY_",
+   "same_code": [
+    "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBY_6l1_map5L1MapNtBY_5BytesTyNtBY_3OutEEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBY_"
+   ],
+   "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBY_6l1_map5L1MapNtBY_5BytesTyNtBY_3OutEEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBY_",
+   "source_offset": 0,
+   "source_body_sha256": "83f65431aa2acde9c30dae24d70fec7b0e430ae632b503e11a792e86e40a4b35",
+   "relocations": [
+    {
+     "offset": 44,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 66,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 810,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 821,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 841,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 903,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 923,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 931,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 939,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 945,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1031,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1042,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1055,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1070,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1078,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1091,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1102,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1117,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1123,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1129,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 44,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "field_target": 105772184
+    },
+    {
+     "offset": 66,
+     "outcome": "equal",
+     "detail": "allocator _rjem_malloc",
+     "symbol": "_rjem_malloc",
+     "field_target": 105772160
+    },
+    {
+     "offset": 810,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24af750 is registered window node115-storage-archive-cleanup-24af750; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: length 388 vs 308",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38467408,
+     "window": "node115-storage-archive-cleanup-24af750"
+    },
+    {
+     "offset": 821,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24af750 is registered window node115-storage-archive-cleanup-24af750; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: length 388 vs 308",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38467408,
+     "window": "node115-storage-archive-cleanup-24af750"
+    },
+    {
+     "offset": 841,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 903,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24af750 is registered window node115-storage-archive-cleanup-24af750; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: length 388 vs 308",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38467408,
+     "window": "node115-storage-archive-cleanup-24af750"
+    },
+    {
+     "offset": 923,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 931,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTINtCs12jkoC; destination 0x23064a0 is registered window node115-fde-twin-23064a0; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTINtCs12jkoC: length 86 vs 92",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTINtCs12jkoC9p3aE_1p1BKj14_EINtNtB1h_6l1_map5L1MapNtB1h_5BytesTyNtB1h_3OutEEEEEB1h_",
+     "field_target": 36725920,
+     "window": "node115-fde-twin-23064a0"
+    },
+    {
+     "offset": 939,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 945,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1031,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24af750 is registered window node115-storage-archive-cleanup-24af750; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: length 388 vs 308",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38467408,
+     "window": "node115-storage-archive-cleanup-24af750"
+    },
+    {
+     "offset": 1042,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24af750 is registered window node115-storage-archive-cleanup-24af750; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: length 388 vs 308",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38467408,
+     "window": "node115-storage-archive-cleanup-24af750"
+    },
+    {
+     "offset": 1055,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 1070,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1078,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 1091,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24af750 is registered window node115-storage-archive-cleanup-24af750; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: length 388 vs 308",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38467408,
+     "window": "node115-storage-archive-cleanup-24af750"
+    },
+    {
+     "offset": 1102,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1117,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1123,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1129,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-deque-pair-vec-collect-2347330",
+   "start": 36991792,
+   "end": 36992925,
+   "instance": "Vec<(K, M)>::from_iter(vec_deque::IntoIter<(K, M)>), the same code for another 0x38-byte pair type of the same shape (layout stand-ins)",
+   "probe_symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBY_6l1_map5L1MapNtBY_5BytesTyNtBY_3OutEEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBY_",
+   "same_code": [
+    "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBY_6l1_map5L1MapNtBY_5BytesTyNtBY_3OutEEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBY_"
+   ],
+   "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBY_6l1_map5L1MapNtBY_5BytesTyNtBY_3OutEEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBY_",
+   "source_offset": 0,
+   "source_body_sha256": "83f65431aa2acde9c30dae24d70fec7b0e430ae632b503e11a792e86e40a4b35",
+   "relocations": [
+    {
+     "offset": 44,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 66,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 810,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 821,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 841,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 903,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 923,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 931,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 939,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 945,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1031,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1042,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1055,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1070,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1078,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1091,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1102,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1117,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1123,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1129,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 44,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "field_target": 105772184
+    },
+    {
+     "offset": 66,
+     "outcome": "equal",
+     "detail": "allocator _rjem_malloc",
+     "symbol": "_rjem_malloc",
+     "field_target": 105772160
+    },
+    {
+     "offset": 810,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24ae4a0 is registered window node115-rsc-24ae4a0; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 236 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38462624,
+     "window": "node115-rsc-24ae4a0"
+    },
+    {
+     "offset": 821,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24ae4a0 is registered window node115-rsc-24ae4a0; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 236 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38462624,
+     "window": "node115-rsc-24ae4a0"
+    },
+    {
+     "offset": 841,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 903,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24ae4a0 is registered window node115-rsc-24ae4a0; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 236 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38462624,
+     "window": "node115-rsc-24ae4a0"
+    },
+    {
+     "offset": 923,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 931,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTINtCs12jkoC; destination 0x2305050 is registered window node115-fde-twin-2305050; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTINtCs12jkoC: length 86 vs 92",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTINtCs12jkoC9p3aE_1p1BKj14_EINtNtB1h_6l1_map5L1MapNtB1h_5BytesTyNtB1h_3OutEEEEEB1h_",
+     "field_target": 36720720,
+     "window": "node115-fde-twin-2305050"
+    },
+    {
+     "offset": 939,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 945,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1031,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24ae4a0 is registered window node115-rsc-24ae4a0; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 236 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38462624,
+     "window": "node115-rsc-24ae4a0"
+    },
+    {
+     "offset": 1042,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24ae4a0 is registered window node115-rsc-24ae4a0; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 236 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38462624,
+     "window": "node115-rsc-24ae4a0"
+    },
+    {
+     "offset": 1055,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 1070,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1078,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 1091,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24ae4a0 is registered window node115-rsc-24ae4a0; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 236 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38462624,
+     "window": "node115-rsc-24ae4a0"
+    },
+    {
+     "offset": 1102,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1117,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1123,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1129,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-deque-pair-vec-collect-234f6c0",
+   "start": 37025472,
+   "end": 37026605,
+   "instance": "Vec<(K, M)>::from_iter(vec_deque::IntoIter<(K, M)>), the same code for another 0x38-byte pair type of the same shape (layout stand-ins)",
+   "probe_symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBY_6l1_map5L1MapNtBY_5BytesTyNtBY_3OutEEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBY_",
+   "same_code": [
+    "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBY_6l1_map5L1MapNtBY_5BytesTyNtBY_3OutEEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBY_"
+   ],
+   "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBY_6l1_map5L1MapNtBY_5BytesTyNtBY_3OutEEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBY_",
+   "source_offset": 0,
+   "source_body_sha256": "83f65431aa2acde9c30dae24d70fec7b0e430ae632b503e11a792e86e40a4b35",
+   "relocations": [
+    {
+     "offset": 44,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 66,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 810,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 821,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 841,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 903,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 923,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 931,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 939,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 945,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1031,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1042,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1055,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1070,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1078,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1091,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1102,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1117,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1123,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1129,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 44,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "field_target": 105772184
+    },
+    {
+     "offset": 66,
+     "outcome": "equal",
+     "detail": "allocator _rjem_malloc",
+     "symbol": "_rjem_malloc",
+     "field_target": 105772160
+    },
+    {
+     "offset": 810,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24b0040 is registered window node115-rsc-24b0040; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 238 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38469696,
+     "window": "node115-rsc-24b0040"
+    },
+    {
+     "offset": 821,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24b0040 is registered window node115-rsc-24b0040; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 238 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38469696,
+     "window": "node115-rsc-24b0040"
+    },
+    {
+     "offset": 841,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 903,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24b0040 is registered window node115-rsc-24b0040; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 238 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38469696,
+     "window": "node115-rsc-24b0040"
+    },
+    {
+     "offset": 923,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 931,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTINtCs12jkoC; destination 0x2306b50 is registered window node115-rsc-2306b50; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTINtCs12jkoC: length 86 vs 92",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTINtCs12jkoC9p3aE_1p1BKj14_EINtNtB1h_6l1_map5L1MapNtB1h_5BytesTyNtB1h_3OutEEEEEB1h_",
+     "field_target": 36727632,
+     "window": "node115-rsc-2306b50"
+    },
+    {
+     "offset": 939,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 945,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1031,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24b0040 is registered window node115-rsc-24b0040; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 238 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38469696,
+     "window": "node115-rsc-24b0040"
+    },
+    {
+     "offset": 1042,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24b0040 is registered window node115-rsc-24b0040; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 238 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38469696,
+     "window": "node115-rsc-24b0040"
+    },
+    {
+     "offset": 1055,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 1070,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1078,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 1091,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24b0040 is registered window node115-rsc-24b0040; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 238 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38469696,
+     "window": "node115-rsc-24b0040"
+    },
+    {
+     "offset": 1102,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1117,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1123,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1129,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-deque-pair-vec-collect-2364270",
+   "start": 37110384,
+   "end": 37111517,
+   "instance": "Vec<(K, M)>::from_iter(vec_deque::IntoIter<(K, M)>), the same code for another 0x38-byte pair type of the same shape (layout stand-ins)",
+   "probe_symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBY_6l1_map5L1MapNtBY_5BytesTyNtBY_3OutEEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBY_",
+   "same_code": [
+    "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBY_6l1_map5L1MapNtBY_5BytesTyNtBY_3OutEEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBY_"
+   ],
+   "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBY_6l1_map5L1MapNtBY_5BytesTyNtBY_3OutEEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBY_",
+   "source_offset": 0,
+   "source_body_sha256": "83f65431aa2acde9c30dae24d70fec7b0e430ae632b503e11a792e86e40a4b35",
+   "relocations": [
+    {
+     "offset": 44,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 66,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 810,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 821,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 841,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 903,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 923,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 931,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 939,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 945,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1031,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1042,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1055,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1070,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1078,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1091,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1102,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1117,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1123,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1129,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 44,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "field_target": 105772184
+    },
+    {
+     "offset": 66,
+     "outcome": "equal",
+     "detail": "allocator _rjem_malloc",
+     "symbol": "_rjem_malloc",
+     "field_target": 105772160
+    },
+    {
+     "offset": 810,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24b16a0 is registered window node115-rsc-24b16a0; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 238 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38475424,
+     "window": "node115-rsc-24b16a0"
+    },
+    {
+     "offset": 821,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24b16a0 is registered window node115-rsc-24b16a0; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 238 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38475424,
+     "window": "node115-rsc-24b16a0"
+    },
+    {
+     "offset": 841,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 903,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24b16a0 is registered window node115-rsc-24b16a0; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 238 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38475424,
+     "window": "node115-rsc-24b16a0"
+    },
+    {
+     "offset": 923,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 931,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTINtCs12jkoC; destination 0x2307630 is registered window node115-rsc-2307630; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTINtCs12jkoC: length 86 vs 92",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTINtCs12jkoC9p3aE_1p1BKj14_EINtNtB1h_6l1_map5L1MapNtB1h_5BytesTyNtB1h_3OutEEEEEB1h_",
+     "field_target": 36730416,
+     "window": "node115-rsc-2307630"
+    },
+    {
+     "offset": 939,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 945,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1031,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24b16a0 is registered window node115-rsc-24b16a0; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 238 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38475424,
+     "window": "node115-rsc-24b16a0"
+    },
+    {
+     "offset": 1042,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24b16a0 is registered window node115-rsc-24b16a0; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 238 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38475424,
+     "window": "node115-rsc-24b16a0"
+    },
+    {
+     "offset": 1055,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 1070,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1078,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 1091,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24b16a0 is registered window node115-rsc-24b16a0; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 238 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38475424,
+     "window": "node115-rsc-24b16a0"
+    },
+    {
+     "offset": 1102,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1117,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1123,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1129,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-deque-pair-vec-collect-2365570",
+   "start": 37115248,
+   "end": 37116381,
+   "instance": "Vec<(K, M)>::from_iter(vec_deque::IntoIter<(K, M)>), the same code for another 0x38-byte pair type of the same shape (layout stand-ins)",
+   "probe_symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBY_6l1_map5L1MapNtBY_5BytesTyNtBY_3OutEEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBY_",
+   "same_code": [
+    "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBY_6l1_map5L1MapNtBY_5BytesTyNtBY_3OutEEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBY_"
+   ],
+   "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBY_6l1_map5L1MapNtBY_5BytesTyNtBY_3OutEEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBY_",
+   "source_offset": 0,
+   "source_body_sha256": "83f65431aa2acde9c30dae24d70fec7b0e430ae632b503e11a792e86e40a4b35",
+   "relocations": [
+    {
+     "offset": 44,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 66,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 810,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 821,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 841,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 903,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 923,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 931,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 939,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 945,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1031,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1042,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1055,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1070,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1078,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1091,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1102,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1117,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1123,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1129,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 44,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "field_target": 105772184
+    },
+    {
+     "offset": 66,
+     "outcome": "equal",
+     "detail": "allocator _rjem_malloc",
+     "symbol": "_rjem_malloc",
+     "field_target": 105772160
+    },
+    {
+     "offset": 810,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24afd60 is registered window node115-rsc-24afd60; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 236 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38468960,
+     "window": "node115-rsc-24afd60"
+    },
+    {
+     "offset": 821,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24afd60 is registered window node115-rsc-24afd60; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 236 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38468960,
+     "window": "node115-rsc-24afd60"
+    },
+    {
+     "offset": 841,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 903,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24afd60 is registered window node115-rsc-24afd60; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 236 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38468960,
+     "window": "node115-rsc-24afd60"
+    },
+    {
+     "offset": 923,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 931,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTINtCs12jkoC; destination 0x2306880 is registered window node115-fde-twin-2306880; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTINtCs12jkoC: length 86 vs 92",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTINtCs12jkoC9p3aE_1p1BKj14_EINtNtB1h_6l1_map5L1MapNtB1h_5BytesTyNtB1h_3OutEEEEEB1h_",
+     "field_target": 36726912,
+     "window": "node115-fde-twin-2306880"
+    },
+    {
+     "offset": 939,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 945,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1031,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24afd60 is registered window node115-rsc-24afd60; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 236 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38468960,
+     "window": "node115-rsc-24afd60"
+    },
+    {
+     "offset": 1042,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24afd60 is registered window node115-rsc-24afd60; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 236 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38468960,
+     "window": "node115-rsc-24afd60"
+    },
+    {
+     "offset": 1055,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 1070,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1078,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 1091,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24afd60 is registered window node115-rsc-24afd60; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 236 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38468960,
+     "window": "node115-rsc-24afd60"
+    },
+    {
+     "offset": 1102,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1117,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1123,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1129,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-deque-pair-vec-collect-2368630",
+   "start": 37127728,
+   "end": 37128861,
+   "instance": "Vec<(K, M)>::from_iter(vec_deque::IntoIter<(K, M)>), the same code for another 0x38-byte pair type of the same shape (layout stand-ins)",
+   "probe_symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBY_6l1_map5L1MapNtBY_5BytesTyNtBY_3OutEEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBY_",
+   "same_code": [
+    "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBY_6l1_map5L1MapNtBY_5BytesTyNtBY_3OutEEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBY_"
+   ],
+   "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBY_6l1_map5L1MapNtBY_5BytesTyNtBY_3OutEEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBY_",
+   "source_offset": 0,
+   "source_body_sha256": "83f65431aa2acde9c30dae24d70fec7b0e430ae632b503e11a792e86e40a4b35",
+   "relocations": [
+    {
+     "offset": 44,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 66,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 810,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 821,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 841,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 903,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 923,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 931,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 939,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 945,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1031,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1042,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1055,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1070,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1078,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1091,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1102,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1117,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1123,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1129,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 44,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "field_target": 105772184
+    },
+    {
+     "offset": 66,
+     "outcome": "equal",
+     "detail": "allocator _rjem_malloc",
+     "symbol": "_rjem_malloc",
+     "field_target": 105772160
+    },
+    {
+     "offset": 810,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24b11f0 is registered window node115-rsc-24b11f0; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 236 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38474224,
+     "window": "node115-rsc-24b11f0"
+    },
+    {
+     "offset": 821,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24b11f0 is registered window node115-rsc-24b11f0; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 236 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38474224,
+     "window": "node115-rsc-24b11f0"
+    },
+    {
+     "offset": 841,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 903,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24b11f0 is registered window node115-rsc-24b11f0; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 236 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38474224,
+     "window": "node115-rsc-24b11f0"
+    },
+    {
+     "offset": 923,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 931,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTINtCs12jkoC; destination 0x2307350 is registered window node115-fde-twin-2307350; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTINtCs12jkoC: length 86 vs 92",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTINtCs12jkoC9p3aE_1p1BKj14_EINtNtB1h_6l1_map5L1MapNtB1h_5BytesTyNtB1h_3OutEEEEEB1h_",
+     "field_target": 36729680,
+     "window": "node115-fde-twin-2307350"
+    },
+    {
+     "offset": 939,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 945,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1031,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24b11f0 is registered window node115-rsc-24b11f0; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 236 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38474224,
+     "window": "node115-rsc-24b11f0"
+    },
+    {
+     "offset": 1042,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24b11f0 is registered window node115-rsc-24b11f0; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 236 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38474224,
+     "window": "node115-rsc-24b11f0"
+    },
+    {
+     "offset": 1055,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 1070,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1078,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 1091,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5; destination 0x24b11f0 is registered window node115-rsc-24b11f0; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5: 236 bytes differ",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTINtCs12jkoC9p3aE_1p1BKj14_EINtNtBL_6l1_map5L1MapNtBL_5BytesTyNtBL_3OutEEEEBL_",
+     "field_target": 38474224,
+     "window": "node115-rsc-24b11f0"
+    },
+    {
+     "offset": 1102,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1117,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1123,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1129,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  }
+ ]
+}

@@ -41,9 +41,10 @@ layouts! {
     u64pair_u64: (u64, u64) => u64;
     u64_u64: u64 => u64;
     u64_u64x22: u64 => [u64; 22];
+    u64_u64x20: u64 => [u64; 20];
     niche_u64x16: NicheKey => [u64; 16];
 }
 
 pub fn all() -> Vec<*const ()> {
-    [h160_u32x3::all(), h160_u64x4::all(), u64pair_u64::all(), u64_u64::all(), u64_u64x22::all(), niche_u64x16::all()].concat()
+    [h160_u32x3::all(), h160_u64x4::all(), u64pair_u64::all(), u64_u64::all(), u64_u64x22::all(), u64_u64x20::all(), niche_u64x16::all()].concat()
 }

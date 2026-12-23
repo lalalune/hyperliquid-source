@@ -333,4 +333,43 @@ check(clock_cell[0] is clock.obj, "cell holds the factory clock")
 eq(clock.control.use, 1, "factory shared_ptr still owned once")
 eq(clock_cell[0].mode, 1, "cell clock is mode 1")
 
+# Malformed spellings refuse before any side effect: an unhashable
+# registry name must not leave the registry locked, a non-string
+# record name must not grow the vector first, and a bool/float/
+# out-of-range manager op must not alias a real op.
+for bad_name in (["MockEnv"], 1, True, 1.0, None):
+    reg_bad = Registry()
+    try:
+        reg_bad.insert(bad_name, ThunkFunction(0x5FCC5D0, 0x5FCD5B0))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("insert accepted name %r" % (bad_name,))
+    check(not reg_bad.locked, "registry unlocked after refused insert")
+    eq(reg_bad.nodes, {}, "refused insert places no node")
+
+vec_bad = OptionsVector()
+for bad_name in (123, ["x"] * 16, b"name", None):
+    try:
+        vec_bad.append(bad_name, 1, 2)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("append accepted name %r" % (bad_name,))
+eq(vec_bad.capacity, 0, "refused append does not grow the vector")
+eq(vec_bad.records, [], "refused append stores no record")
+check(not vec_bad.buffer_freed, "refused append frees no buffer")
+
+dest_bad = ThunkFunction(0x5FCC600, 0x5FCF450)
+src_bad = ThunkFunction(0x5FCC600, 0x5FCF450)
+src_bad.storage = 0x1234
+for bad_op in (True, 2.0, "2", 99, -1, None):
+    try:
+        manager_dispatch(0x5FCC600, dest_bad, src_bad, bad_op)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("manager_dispatch accepted op %r" % (bad_op,))
+eq(dest_bad.storage, 0, "refused manager op stores nothing")
+
 print("ALL CHECKS PASSED (%d checks)" % CHECKS)

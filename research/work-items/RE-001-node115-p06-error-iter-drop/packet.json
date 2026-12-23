@@ -1,0 +1,16 @@
+{
+ "id_prefix": "node115-p06-error-iter-drop-",
+ "shard": "research/byte-windows/p06-error-iter-drop.json",
+ "source_kind": "Rust 1.95.0 alloc::vec::IntoIter Drop over the RE-005 Error model",
+ "min_bytes": 10,
+ "symbol": "",
+ "any_registered_callee": true,
+ "label": "%(instance)s (%(start)s)",
+ "targets": {
+  "0x3d62d60": {
+   "instance": "<alloc::vec::IntoIter<Option<Error>> as Drop>::drop: remaining 0x70-byte elements skip tag 0x1a2 (None niche of the 418-variant shared Error) and call the shared Error drop, then the buffer is freed with cap * 0x70 (Option<Error> and Result<(), Error> compile to the same body)",
+   "component": "foundation",
+   "dependency": "rust-alloc"
+  }
+ }
+}

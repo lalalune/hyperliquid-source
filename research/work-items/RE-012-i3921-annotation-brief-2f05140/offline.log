@@ -1,0 +1,38 @@
+$ python3 -B research/work-items/RE-012-i3921-annotation-brief-2f05140/verify.py --rebuild --self-test   (cargo build noise removed)
+rebuild: identical bodies and records
+rejected: target digest (target identity)
+rejected: flipped body byte (bytes differ outside relocations)
+rejected: dropped relocation (bytes differ outside relocations)
+rejected: moved relocation (bytes differ outside relocations)
+rejected: shorter extent (FDE bounds)
+rejected: changed source (source digests)
+rejected: missing record (claimed FDEs)
+rejected: callee renamed (one address per symbol, constants and anchors)
+8 negative controls rejected
+0x2f05140..0x2f05293 339 B, 299 raw-equal, 40 relocation bytes, _ZN5state10Annotation5brief17h20f1e2b4374930cfE
+symbol 0x2eea710 _ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h795fbf8ca4f43637E
+symbol 0x2f05140 _ZN5state10Annotation5brief17h20f1e2b4374930cfE
+symbol 0x63f0a50 _Unwind_Resume
+symbol 0x64df480 _rjem_malloc
+symbol 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+symbol 0x64df4a0 _rjem_sdallocx
+symbol 0x64df508 memcpy
+constants compared: 0
+PASS: 1 FDEs, 339 B compared, 299 raw-equal, 40 relocation bytes, 0 other differences
+exit 0
+
+$ readelf -rW artifacts/node/115/hl-node | grep -E " 2f05140$"   (GOT slot holding 0x2f05140)
+00000000064e4dd8  0000000000000008 R_X86_64_RELATIVE                         2f05140
+
+$ python3 research/work-items/RE-012-i3921-annotation-brief-2f05140/got_callers.py 64e4dd8   (no direct E8/E9 caller; callers through the GOT slot)
+0x22b5aaa 0x64e4dd8 call
+0x22b5ce8 0x64e4dd8 call
+0x22b5f4b 0x64e4dd8 call
+0x294cbd9 0x64e4dd8 call
+
+# Scratch sweep (not part of verify.py): rlib codegen-units varied, executable cgu 5; normalized instruction-text ratio vs node 0x2f05140..0x2f05293
+rlib codegen-units=1: 0.979 mine 96 insns, target 96
+rlib codegen-units=2: 1.000 mine 96 insns, target 96
+rlib codegen-units=4: 1.000 mine 96 insns, target 96
+rlib codegen-units=8: 1.000 mine 96 insns, target 96
+rlib codegen-units=16: 1.000 mine 96 insns, target 96

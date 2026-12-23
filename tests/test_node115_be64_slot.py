@@ -125,4 +125,25 @@ class BindTests(unittest.TestCase):
         self.assertEqual(bind.model(0, raw)['slot'],
                          'efcdab8967452301' + '00' * 24)
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('FORMS', lambda: bind.decode(b'')),
+                 ('FDE', lambda: bind.check_fde(bytes(20))),
+                 ('CIE', lambda: bind.check_fde(bytes(20))),
+                 ('SHA', lambda: bind.collect(b'')),
+                 ('sections', lambda: bind.collect(b'')),
+                 ('eh_frame_records', lambda: bind.collect(b'')),
+                 ('TEXT_START', lambda: bind.scan(b'', {'offset': 0, 'size': 0})),
+                 ('START', lambda: bind.scan(b'', {'offset': 0, 'size': 0}))]
+        for field, call in cases:
+            saved = getattr(bind, field)
+            delattr(bind, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(bind, field, saved)
+
+
 if __name__ == '__main__': unittest.main()

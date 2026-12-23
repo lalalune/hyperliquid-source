@@ -1,0 +1,48 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+$ grep -A1 -E "^name = .(alloy-primitives|foldhash|revm-context).$" research/work-items/RE-002-i11389-revm-foldhash-journal/harness/Cargo.lock | grep -v -- --
+name = "alloy-primitives"
+version = "1.6.1"
+name = "foldhash"
+version = "0.2.0"
+name = "revm-context"
+version = "41.0.0"
+exit 0
+$ sh research/work-items/RE-002-i11389-p12-revm-journal-finalize/build.sh OUT1
+    Finished `release` profile [optimized] target(s) in 1m 12s
+exit 0
+$ sh research/work-items/RE-002-i11389-p12-revm-journal-finalize/build.sh OUT2
+    Finished `release` profile [optimized] target(s) in 1m 27s
+exit 0
+$ sh research/work-items/RE-002-i11389-revm-optional-cfg/build.sh CTL   (control: alloy-primitives 1.5.2, FxHasher)
+    Finished `release` profile [optimized] target(s) in 1m 29s
+exit 0
+$ python3 research/work-items/RE-002-i11389-p12-revm-journal-finalize/census.py --generate OUT1/x86_64-unknown-linux-gnu/release/deps OUT2/x86_64-unknown-linux-gnu/release/deps
+2 windows, 2568 bytes, 2435 raw-equal, 1 compiled bodies, 12 relocation symbols consistent (3 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+exit 0
+$ python3 research/work-items/RE-002-i11389-p12-revm-journal-finalize/census.py
+2 windows, 2568 bytes, 2435 raw-equal, 1 compiled bodies, 12 relocation symbols consistent (3 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+exit 0
+$ python3 research/work-items/RE-002-i11389-p12-revm-journal-finalize/census.py --rebuild OUT2/x86_64-unknown-linux-gnu/release/deps
+fresh build contains all 1 bodies
+2 windows, 2568 bytes, 2435 raw-equal, 1 compiled bodies, 12 relocation symbols consistent (3 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+exit 0
+$ python3 research/work-items/RE-002-i11389-p12-revm-journal-finalize/census.py --survey OUT1/x86_64-unknown-linux-gnu/release/deps
+2972c20 1284 bytes: qualified True, raw-equal 1218, closest body length 1284
+4324850 1284 bytes: qualified True, raw-equal 1217, closest body length 1284
+exit 0
+$ python3 research/work-items/RE-002-i11389-p12-revm-journal-finalize/census.py --survey CTL/x86_64-unknown-linux-gnu/release/deps
+2972c20 1284 bytes: qualified False, raw-equal -1, closest body length 1156
+4324850 1284 bytes: qualified False, raw-equal -1, closest body length 1156
+exit 0
+$ overlaps.py | tail -1   (the 3 overlaps are pre-existing storage .data.rel.ro rows, not in .text)
+[0x64c0f48,0x64c0f60) ('node115-storage-relro-64c0f48', 'storage', 'vendored-crates', None, 'research/data-windows/storage-relro.json') overlaps [0x64c0f48,0x64c0f60) ('node115-storage-rocks-site-64c0f48', 'storage', 'vendored-crates', None, 'research/work-items/RE-009-node115-m-storage-b/candidates.json')
+147806 windows 3 overlaps
+exit 0

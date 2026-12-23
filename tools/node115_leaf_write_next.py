@@ -50,6 +50,8 @@ def normalize_objdump_label(text):
 
 
 def toff(va):
+    if type(va) is not int:
+        raise TypeError('toff requires exact int va')
     return va - 0x1000
 
 

@@ -175,5 +175,18 @@ class VecWriterSerializers115(unittest.TestCase):
         self.assertEqual((form["op"], form["len"]), (0xfd6, 5))
 
 
+
+class Surrogate0145Test(unittest.TestCase):
+    def test_refuses_surrogate_text_0145(self):
+        # Malformed text/input passed unchecked, so the outcome
+        # carried text that cannot be written as UTF-8 (or died
+        # raw) instead of refusing the input itself.
+        import re009_vec_writer_serializers_115 as _mod0145
+        with self.assertRaisesRegex(ValueError, "UTF-8"):
+            _mod0145.panic_norm('\ud800', 1, 2, 3)
+        self.assertEqual(_mod0145.panic_norm('panic_str', 1, 2, 3),
+                         ('panic_str', 1, 2, 3))
+        self.assertEqual(_mod0145.panic_norm('overflow_a', 1, 2, 3),
+                         ('overflow_a', 1, None, None))
 if __name__ == "__main__":
     unittest.main()

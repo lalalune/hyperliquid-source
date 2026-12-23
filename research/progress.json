@@ -175,8 +175,8 @@
         "research/work-items/RE-005-node115-serialization-relocation-fields/README.md",
         "tests/test_serialization_relocation_fields_115.py"
       ],
-      "raw_equal_bodies": 183,
-      "normalized_only_bodies": 9,
+      "raw_equal_bodies": 192,
+      "normalized_only_bodies": 0,
       "total_function_windows": 192
     },
     "storage": {
@@ -253,9 +253,9 @@
         "tests/test_transport_behavior_emulation_115.py",
         "research/work-items/RE-012-node115-transport-function-inventory/README.md"
       ],
-      "raw_equal_bodies": 92,
-      "normalized_only_bodies": 148,
-      "total_function_windows": 260
+      "raw_equal_bodies": 85,
+      "normalized_only_bodies": 147,
+      "total_function_windows": 241
     },
     "consensus": {
       "gates": {
@@ -326,8 +326,8 @@
         "tests/test_node_runtime_function_inventory_115.py"
       ],
       "raw_equal_bodies": 186,
-      "normalized_only_bodies": 486,
-      "total_function_windows": 891
+      "normalized_only_bodies": 492,
+      "total_function_windows": 877
     },
     "abci": {
       "gates": {
@@ -337,6 +337,8 @@
         "identity": false
       },
       "evidence": [
+        "research/work-items/RE-009-node115-abci-function-inventory/README.md",
+        "research/work-items/RE-009-node115-abci-call-target-closure/README.md",
         "research/work-items/RE-009-node115-abci-crate-map/README.md",
         "research/work-items/RE-009-node115-rocksdb-profiles-and-apply-block-lifecycle/README.md",
         "research/work-items/RE-009-node115-rocksdb-profiles-and-apply-block-lifecycle/records.json",
@@ -363,7 +365,7 @@
       ],
       "raw_equal_bodies": 502,
       "normalized_only_bodies": 1566,
-      "total_function_windows": null
+      "total_function_windows": 2394
     },
     "action-wire": {
       "gates": {
@@ -405,11 +407,13 @@
         "research/work-items/RE-010-node115-action-wire-mapped-inventory/README.md",
         "tests/test_action_wire_mapped_inventory_115.py",
         "research/work-items/RE-010-node115-action-wire-behavior-emulation/README.md",
-        "tests/test_action_wire_behavior_emulation_115.py"
+        "tests/test_action_wire_behavior_emulation_115.py",
+        "research/work-items/RE-010-node115-action-wire-function-inventory/README.md",
+        "tests/test_action_wire_function_inventory_115.py"
       ],
-      "raw_equal_bodies": 601,
-      "normalized_only_bodies": 2804,
-      "total_function_windows": null
+      "raw_equal_bodies": 950,
+      "normalized_only_bodies": 3427,
+      "total_function_windows": 4471
     },
     "action-dispatch": {
       "gates": {
@@ -607,11 +611,13 @@
         "research/work-items/RE-004-node115-fee-tier-selection-115/README.md",
         "research/work-items/RE-010-node115-netting-fees/README.md",
         "research/work-items/fees-credit-distribution-115/README.md",
-        "research/work-items/RE-004-node115-volume-maker-lane-115/README.md"
+        "research/work-items/RE-004-node115-volume-maker-lane-115/README.md",
+        "research/work-items/RE-004-node115-fees-unwind/README.md",
+        "tests/test_fees_unwind_115.py"
       ],
-      "raw_equal_bodies": 76,
-      "normalized_only_bodies": 343,
-      "total_function_windows": 447
+      "raw_equal_bodies": 77,
+      "normalized_only_bodies": 325,
+      "total_function_windows": 428
     },
     "vaults": {
       "gates": {
@@ -647,11 +653,13 @@
         "research/work-items/RE-001-node115-vaults-behavior-subaccount/README.md",
         "tests/test_vaults_behavior_subaccount_115.py",
         "research/work-items/RE-001-i3925-vaults-owner-ledger/README.md",
-        "tests/test_vaults_i3925_owner_ledger_115.py"
+        "tests/test_vaults_i3925_owner_ledger_115.py",
+        "research/work-items/RE-001-i3925-vaults-function-inventory/README.md",
+        "tests/test_vaults_function_inventory_115.py"
       ],
-      "raw_equal_bodies": 149,
-      "normalized_only_bodies": 111,
-      "total_function_windows": null
+      "raw_equal_bodies": 185,
+      "normalized_only_bodies": 28,
+      "total_function_windows": 222
     },
     "bridge": {
       "gates": {
@@ -697,11 +705,13 @@
         "research/work-items/RE-011-node115-bridge-withdrawal-votes/README.md",
         "tests/test_bridge_withdrawal_votes_115.py",
         "research/work-items/RE-011-node115-bridge-validator-set-votes/README.md",
-        "tests/test_bridge_validator_set_votes_115.py"
+        "tests/test_bridge_validator_set_votes_115.py",
+        "research/work-items/RE-011-i3917-bridge-function-inventory/README.md",
+        "tests/test_bridge_function_inventory_115.py"
       ],
-      "raw_equal_bodies": 144,
-      "normalized_only_bodies": 192,
-      "total_function_windows": null
+      "raw_equal_bodies": 131,
+      "normalized_only_bodies": 190,
+      "total_function_windows": 331
     },
     "evm": {
       "gates": {
@@ -729,11 +739,13 @@
         "research/work-items/RE-011-node115-evm-mapped-inventory/README.md",
         "tests/test_evm_mapped_inventory_115.py",
         "research/work-items/RE-011-node115-evm-behavior-emulation/README.md",
-        "tests/test_evm_behavior_emulation_115.py"
+        "tests/test_evm_behavior_emulation_115.py",
+        "research/work-items/RE-011-i3918-evm-function-inventory-115/README.md",
+        "tests/test_evm_function_inventory_115.py"
       ],
       "raw_equal_bodies": 160,
       "normalized_only_bodies": 215,
-      "total_function_windows": null
+      "total_function_windows": 661
     },
     "staking": {
       "gates": {
@@ -767,9 +779,9 @@
         "research/work-items/RE-008-i3928-staking-function-inventory-115/README.md",
         "tests/test_staking_function_inventory_115.py"
       ],
-      "raw_equal_bodies": 330,
-      "normalized_only_bodies": 398,
-      "total_function_windows": 757
+      "raw_equal_bodies": 334,
+      "normalized_only_bodies": 407,
+      "total_function_windows": 767
     },
     "dex-registry": {
       "gates": {
@@ -801,11 +813,19 @@
         "research/work-items/RE-007-node115-dex-registry-scope-closure/README.md",
         "tests/test_dex_registry_scope_closure_115.py",
         "research/work-items/RE-007-node115-dex-registry-scope-split/README.md",
-        "tests/test_dex_registry_scope_split_115.py"
+        "tests/test_dex_registry_scope_split_115.py",
+        "research/work-items/RE-007-node115-dex-registry-function-inventory/README.md",
+        "tests/test_dex_registry_function_inventory_115.py",
+        "research/work-items/RE-007-node115-dex-registry-outcome-owners/README.md",
+        "tests/test_dex_registry_outcome_owners_115.py",
+        "research/work-items/RE-007-node115-dex-registry-deployerstate-owner/README.md",
+        "tests/test_dex_registry_deployerstate_owner_115.py",
+        "research/work-items/RE-007-node115-dex-registry-subdeployer-owners/README.md",
+        "tests/test_dex_registry_subdeployer_owners_115.py"
       ],
-      "raw_equal_bodies": 183,
-      "normalized_only_bodies": 397,
-      "total_function_windows": null
+      "raw_equal_bodies": 143,
+      "normalized_only_bodies": 422,
+      "total_function_windows": 571
     },
     "l1-shared": {
       "gates": {
@@ -868,9 +888,9 @@
         "research/work-items/RE-015-node115-info-api-mapped-inventory/README.md",
         "tests/test_info_api_mapped_inventory_115.py"
       ],
-      "raw_equal_bodies": 99,
-      "normalized_only_bodies": 447,
-      "total_function_windows": null
+      "raw_equal_bodies": 107,
+      "normalized_only_bodies": 460,
+      "total_function_windows": 720
     },
     "evm-rpc": {
       "gates": {
@@ -908,7 +928,7 @@
       ],
       "raw_equal_bodies": 10,
       "normalized_only_bodies": 144,
-      "total_function_windows": 189
+      "total_function_windows": 183
     },
     "constants": {
       "gates": {

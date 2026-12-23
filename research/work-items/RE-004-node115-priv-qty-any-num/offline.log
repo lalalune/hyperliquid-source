@@ -1,0 +1,216 @@
+rustc:
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+RUSTFLAGS=-C save-temps -C symbol-mangling-version=v0 CARGO_INCREMENTAL=0
+
+$ diff research/work-items/RE-004-node115-priv-qty-visitors/harness/l/src/lib.rs research/work-items/RE-004-node115-priv-qty-any-num/harness/l/src/lib.rs
+23c23,24
+<                         u64::try_from(v).map($private).map_err(|_| E::custom(format!("invalid value {} for {} when visiting i64", v, stringify!($private))))
+---
+>                         let v = u64::try_from(v).or_else(|_| Err(E::custom(format!("invalid value {} for {} when visiting i64", v, stringify!($private)))))?;
+>                         Ok($private(v))
+56c57,58
+<                         i64::try_from(v).map($private).map_err(|_| E::custom(format!("invalid value {} for {} when visiting u64", v, stringify!($private))))
+---
+>                         let v = i64::try_from(v).or_else(|_| Err(E::custom(format!("invalid value {} for {} when visiting u64", v, stringify!($private)))))?;
+>                         Ok($private(v))
+88c90,91
+<                         std::num::NonZeroU64::new(v).map($private).ok_or_else(|| E::custom(format!("invalid value {} for {} when visiting u64", v, stringify!($private))))
+---
+>                         let v = std::num::NonZeroU64::new(v).map_or_else(|| Err(E::custom(format!("invalid value {} for {} when visiting u64", v, stringify!($private)))), Ok)?;
+>                         Ok($private(v))
+92c95,96
+<                         std::num::NonZeroU64::new(v).map_or_else(|| Err(E::custom(format!("invalid value {} for {} when visiting i64", v, stringify!($private)))), |v| Ok($private(v)))
+---
+>                         let v = std::num::NonZeroU64::new(v).map_or_else(|| Err(E::custom(format!("invalid value {} for {} when visiting i64", v, stringify!($private)))), Ok)?;
+>                         Ok($private(v))
+140a145,146
+> /// A share amount kept in wei (name from the 5-byte newtype name passed by #115 at 0x269b120).
+> #[derive(De)] pub struct Share(pub first::Wei);
+141a148
+>     use_it::<Share>(b);
+
+$ diff -r -x lib.rs research/work-items/RE-004-node115-priv-qty-visitors/harness research/work-items/RE-004-node115-priv-qty-any-num/harness
+no other difference
+
+== negative control: the unchanged RE-004-node115-priv-qty-visitors harness
+$ cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu   (in research/work-items/RE-004-node115-priv-qty-visitors/harness)
+    Finished `release` profile [optimized]
+$ sizes.py OBJDIR0
+708  <priv_qty::first::big::BigNtlPriv as serde_core::de::Deserialize>::deserialize::V>
+708  <priv_qty::first::ntl::NtlPriv as serde_core::de::Deserialize>::deserialize::V>
+640  <priv_qty::first::ntli::NtliPriv as serde_core::de::Deserialize>::deserialize::V>
+889  <priv_qty::first::px::PxPriv as serde_core::de::Deserialize>::deserialize::V>
+708  <priv_qty::first::sz::SzPriv as serde_core::de::Deserialize>::deserialize::V>
+640  <priv_qty::first::szi::SziPriv as serde_core::de::Deserialize>::deserialize::V>
+708  <priv_qty::first::wei::WeiPriv as serde_core::de::Deserialize>::deserialize::V>
+640  <priv_qty::second::ntli::NtliPriv as serde_core::de::Deserialize>::deserialize::V>
+889  <priv_qty::second::px::PxPriv as serde_core::de::Deserialize>::deserialize::V>
+640  <priv_qty::second::szi::SziPriv as serde_core::de::Deserialize>::deserialize::V>
+640  <priv_qty::third::ntli::NtliPriv as serde_core::de::Deserialize>::deserialize::V>
+889  <priv_qty::third::px::PxPriv as serde_core::de::Deserialize>::deserialize::V>
+640  <priv_qty::third::szi::SziPriv as serde_core::de::Deserialize>::deserialize::V>
+(targets: unsigned 760, signed 703, non-zero 896 bytes)
+
+== this packet harness
+$ cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu   (in research/work-items/RE-004-node115-priv-qty-any-num/harness)
+    Finished `release` profile [optimized]
+object digests:
+b222c1bce452377e6017ffde17c5a93c2fa37b6137c0fb2df3637b0b82b77ecb  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.00.rcgu.o.rcgu.o
+105805ff12bbc4c1519c7346e4f57a40c7704ae6ecbb0f559becb0f1a3e3bdf6  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.01.rcgu.o.rcgu.o
+3738aeb2b9472032b5dbf89b2cd0d36de072d6a619a83ca1930a9cb1bd931e92  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.02.rcgu.o.rcgu.o
+0006ce86d7436e5dd6ac7b8ce48eb72e931f9e6be96f624c2b78016f09f8d6a1  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.03.rcgu.o.rcgu.o
+dc9841e8285f6db16a60bd5ac9cf9a53502449efacc73d67252e8e253ff39053  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.04.rcgu.o.rcgu.o
+f6d6c73e6b187ded4411d5a5cbb6c9d2cdcf59293817d861af8c7fb54645e7b9  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.05.rcgu.o.rcgu.o
+123ca82655f0bd45db20f43bd7ec8ae598423aef12d1ad570a0765323b8dbdf4  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.06.rcgu.o.rcgu.o
+3838f17c5be3b4d0a9dc22c0e519ae8b507ba93dc40d99ce2bdc51f60101f9f3  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.07.rcgu.o.rcgu.o
+c9d34ffb7f8e1040dc4062a430a7b959cae4c6cddf3a5f68ddceac30743056ec  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.08.rcgu.o.rcgu.o
+62c5aceffeffc38b55a66c77d01082d4f37eb85dd6bbf8548780fda3fb26d40f  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.09.rcgu.o.rcgu.o
+18e5237fe4663ea8dba8b0acad24ef06130b8a6ec070a5359e0e147470180dec  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.10.rcgu.o.rcgu.o
+eb5fcc5741b91fa07eef34c0a9ca4eea20460dffa398a81dd1c37dd91d54bf2f  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.11.rcgu.o.rcgu.o
+05c9bd90ea7daaf63ed57bb699e875e9524164539e4454f8e4bea49c10530838  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.12.rcgu.o.rcgu.o
+70944be35c4d3b394deb7c4fc20ba7c8bfcc491dd7f2176a0a06f1a4616f1ed8  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.13.rcgu.o.rcgu.o
+8d2eef609490e3c581e4968daf39c5b6fa37311ba59ac896e22e7600e0e7b24a  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.14.rcgu.o.rcgu.o
+fc0779f44f20f7716d5ba0788309be767981499c5b91982f523c49089db4c52e  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.15.rcgu.o.rcgu.o
+41057bcc93af755964d28a88945580679af449b9ea1e582d3cbf948efba75225  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.16.rcgu.o.rcgu.o
+36378a41209c71d87b153fdef8c03a47a4d0a71332e19ccb2c908b64baf40bb6  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.17.rcgu.o.rcgu.o
+bcf3aceec9765389f56aa9ba9ddd48956350d68aa971c8fca6100b19b0380f8c  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.18.rcgu.o.rcgu.o
+f4bc3a8aa5f0202ef3b5b9e4c2d41e721403b31cb941cda4f753cac77581657c  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.19.rcgu.o.rcgu.o
+352565f7b9e2da9fc4f338a3ee5a3ab2cd7084edb8e4cc022b29507752e0bacb  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.20.rcgu.o.rcgu.o
+d7a24dd827e7b2cb9ef91c5bd1b51a53c2e51370b2c9c76e3ddd4241abee5444  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.21.rcgu.o.rcgu.o
+ef572b251bd5329511e83bc969f435fecb279628f7d2f7af070161124e8f31d8  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.22.rcgu.o.rcgu.o
+e67da6f3fbf3f4fb8c1ceff20a07c4d69c0926bda602d13b45a98d011967bea9  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.23.rcgu.o.rcgu.o
+bd6a7258b9a48bd2321905709f12059a1b4c546c1170711e25f40ead8ab28ae9  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.24.rcgu.o.rcgu.o
+0129c7e2d04c7deee0590eac00dd3f5946ce885f8181b46e7f75934adc2e26a7  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.25.rcgu.o.rcgu.o
+7484b5aef9c4838417cc481bafa8cba5cb836914156c0bb03bc3810eab86683e  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.26.rcgu.o.rcgu.o
+91b931603c9c2494bfc5ac5eb02aae1aefc41acc6133b61866d1ff7ee4cc56d3  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.27.rcgu.o.rcgu.o
+cb5d46801283fa344a059182646aef25be9bf67f8ed17ac2102ba049097b4dbb  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.28.rcgu.o.rcgu.o
+dd179764e412dc7e359d4ef84a4fe5f6ec37be5deb83d346c8cd66c784bbf659  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.29.rcgu.o.rcgu.o
+37d85b339472c7abe074f8fac869c504b0fd569aba3b0941f72a14dc64f67787  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.30.rcgu.o.rcgu.o
+db2588ee93355f1946c4ec6366c304b2d0c653f0728fce1a2866b3d9a9f97bf9  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.31.rcgu.o.rcgu.o
+25393a97ec3aa5bbb10b7ac54b8b70cb6c2349b409fd416c3501bf50e25d57aa  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.32.rcgu.o.rcgu.o
+38721054449700f0694cd450152a79c880398125fcf2c17f4e61d2139ad256d2  priv_qty_bin-2076e754dbaa0cef.priv_qty-21449165cbc36629.priv_qty.bd2008eb98af9074-cgu.33.rcgu.o.rcgu.o
+$ sizes.py OBJDIR
+760  <priv_qty::first::big::BigNtlPriv as serde_core::de::Deserialize>::deserialize::V>
+760  <priv_qty::first::ntl::NtlPriv as serde_core::de::Deserialize>::deserialize::V>
+703  <priv_qty::first::ntli::NtliPriv as serde_core::de::Deserialize>::deserialize::V>
+896  <priv_qty::first::px::PxPriv as serde_core::de::Deserialize>::deserialize::V>
+760  <priv_qty::first::sz::SzPriv as serde_core::de::Deserialize>::deserialize::V>
+703  <priv_qty::first::szi::SziPriv as serde_core::de::Deserialize>::deserialize::V>
+760  <priv_qty::first::wei::WeiPriv as serde_core::de::Deserialize>::deserialize::V>
+703  <priv_qty::second::ntli::NtliPriv as serde_core::de::Deserialize>::deserialize::V>
+896  <priv_qty::second::px::PxPriv as serde_core::de::Deserialize>::deserialize::V>
+703  <priv_qty::second::szi::SziPriv as serde_core::de::Deserialize>::deserialize::V>
+703  <priv_qty::third::ntli::NtliPriv as serde_core::de::Deserialize>::deserialize::V>
+896  <priv_qty::third::px::PxPriv as serde_core::de::Deserialize>::deserialize::V>
+703  <priv_qty::third::szi::SziPriv as serde_core::de::Deserialize>::deserialize::V>
+
+$ census.py --packet research/work-items/RE-004-node115-priv-qty-any-num --write OBJDIR   (run once before relabel.py; then relabel.py, then census.py --register)
+$ relabel.py
+0x17bfc70: no formatter call, label kept: <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserial
+0x17f9250 +0xca calls 0x25cdd50 (WeiPriv visiting i64 rmp error formatter (CGU1, 69 B))
+0x17f9250: visitor of WeiPriv
+0x2f42ab0: no formatter call, label kept: <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserial
+0x2f7db20 +0xca calls 0x41fbc10 (WeiPriv visiting i64 rmp error formatter (CGU2, 69 B))
+0x2f7db20: visitor of WeiPriv
+0x33e97f0 +0x27c calls 0x41fbbc0 (SziPriv visiting u64 rmp error formatter (69 B))
+0x33e97f0: visitor of SziPriv
+0x33ee380 +0x28a calls 0x41fb020 (NtlPriv visiting i64 rmp error formatter (69 B))
+0x33ee380: visitor of NtlPriv
+0x33ef4f0 +0x28a calls 0x41fb020 (NtlPriv visiting i64 rmp error formatter (69 B))
+0x33ef4f0: visitor of NtlPriv
+0x33f75a0 +0x27c calls 0x41fcff0 (NtliPriv visiting u64 rmp error formatter (69 B))
+0x33f75a0: visitor of NtliPriv
+0x340b880 +0x142 calls 0x3bd0030 (PxPriv intermediate u64 visiting i64 rmp error formatter (69 B))
+0x340b880 +0x271 calls 0x3bd0120 (PxPriv visiting i64 rmp error formatter (69 B))
+0x340b880 +0x2e7 calls 0x3bd08a0 (PxPriv visiting u64 rmp error formatter (69 B))
+0x340b880: visitor of PxPriv
+0x341f8b0 +0x142 calls 0x3bd0030 (PxPriv intermediate u64 visiting i64 rmp error formatter (69 B))
+0x341f8b0 +0x271 calls 0x3bd0120 (PxPriv visiting i64 rmp error formatter (69 B))
+0x341f8b0 +0x2e7 calls 0x3bd08a0 (PxPriv visiting u64 rmp error formatter (69 B))
+0x341f8b0: visitor of PxPriv
+0x34287c0 +0x27c calls 0x41fcff0 (NtliPriv visiting u64 rmp error formatter (69 B))
+0x34287c0: visitor of NtliPriv
+0x34295d0 +0x28a calls 0x41fd640 (BigNtlPriv visiting i64 rmp error formatter (69 B))
+0x34295d0: visitor of BigNtlPriv
+0x3430d70 +0x27c calls 0x41fcff0 (NtliPriv visiting u64 rmp error formatter (69 B))
+0x3430d70: visitor of NtliPriv
+0x34513c0 +0x28a calls 0x41fb020 (NtlPriv visiting i64 rmp error formatter (69 B))
+0x34513c0: visitor of NtlPriv
+0x34574a0 +0x28a calls 0x41facb0 (SzPriv visiting i64 rmp error formatter (69 B))
+0x34574a0: visitor of SzPriv
+0x345d990 +0x28a calls 0x41facb0 (SzPriv visiting i64 rmp error formatter (69 B))
+0x345d990: visitor of SzPriv
+0x345df60 +0x142 calls 0x3bd0030 (PxPriv intermediate u64 visiting i64 rmp error formatter (69 B))
+0x345df60 +0x271 calls 0x3bd0120 (PxPriv visiting i64 rmp error formatter (69 B))
+0x345df60 +0x2e7 calls 0x3bd08a0 (PxPriv visiting u64 rmp error formatter (69 B))
+0x345df60: visitor of PxPriv
+0x3485af0 +0x28a calls 0x41fb020 (NtlPriv visiting i64 rmp error formatter (69 B))
+0x3485af0: visitor of NtlPriv
+0x3497d30 +0x28a calls 0x41fbc10 (WeiPriv visiting i64 rmp error formatter (CGU2, 69 B))
+0x3497d30: visitor of WeiPriv
+0x47bb580: no formatter call, label kept: <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserial
+0x47d0320 +0xca calls 0x4d61a00 (WeiPriv visiting i64 rmp error formatter (CGU3, 69 B))
+0x47d0320: visitor of WeiPriv
+
+$ census.py --packet research/work-items/RE-004-node115-priv-qty-any-num --verify --rebuild OBJDIR
+verified 21 windows 14325 bytes 13867 raw-equal
+
+$ census.py --packet research/work-items/RE-004-node115-priv-qty-visitors --verify --rebuild OBJDIR    (earlier packet against the changed source)
+verified 46 windows 12842 bytes 11861 raw-equal
+$ census.py --packet research/work-items/RE-004-node115-priv-qty-visitors --verify --rebuild OBJDIR0   (earlier packet against its own source)
+verified 46 windows 12842 bytes 11861 raw-equal
+
+$ relabel.py --check
+0x17bfc70: no formatter call, label kept: <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserial
+0x17f9250 +0xca calls 0x25cdd50 (WeiPriv visiting i64 rmp error formatter (CGU1, 69 B))
+0x17f9250: visitor of WeiPriv
+0x2f42ab0: no formatter call, label kept: <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserial
+0x2f7db20 +0xca calls 0x41fbc10 (WeiPriv visiting i64 rmp error formatter (CGU2, 69 B))
+0x2f7db20: visitor of WeiPriv
+0x33e97f0 +0x27c calls 0x41fbbc0 (SziPriv visiting u64 rmp error formatter (69 B))
+0x33e97f0: visitor of SziPriv
+0x33ee380 +0x28a calls 0x41fb020 (NtlPriv visiting i64 rmp error formatter (69 B))
+0x33ee380: visitor of NtlPriv
+0x33ef4f0 +0x28a calls 0x41fb020 (NtlPriv visiting i64 rmp error formatter (69 B))
+0x33ef4f0: visitor of NtlPriv
+0x33f75a0 +0x27c calls 0x41fcff0 (NtliPriv visiting u64 rmp error formatter (69 B))
+0x33f75a0: visitor of NtliPriv
+0x340b880 +0x142 calls 0x3bd0030 (PxPriv intermediate u64 visiting i64 rmp error formatter (69 B))
+0x340b880 +0x271 calls 0x3bd0120 (PxPriv visiting i64 rmp error formatter (69 B))
+0x340b880 +0x2e7 calls 0x3bd08a0 (PxPriv visiting u64 rmp error formatter (69 B))
+0x340b880: visitor of PxPriv
+0x341f8b0 +0x142 calls 0x3bd0030 (PxPriv intermediate u64 visiting i64 rmp error formatter (69 B))
+0x341f8b0 +0x271 calls 0x3bd0120 (PxPriv visiting i64 rmp error formatter (69 B))
+0x341f8b0 +0x2e7 calls 0x3bd08a0 (PxPriv visiting u64 rmp error formatter (69 B))
+0x341f8b0: visitor of PxPriv
+0x34287c0 +0x27c calls 0x41fcff0 (NtliPriv visiting u64 rmp error formatter (69 B))
+0x34287c0: visitor of NtliPriv
+0x34295d0 +0x28a calls 0x41fd640 (BigNtlPriv visiting i64 rmp error formatter (69 B))
+0x34295d0: visitor of BigNtlPriv
+0x3430d70 +0x27c calls 0x41fcff0 (NtliPriv visiting u64 rmp error formatter (69 B))
+0x3430d70: visitor of NtliPriv
+0x34513c0 +0x28a calls 0x41fb020 (NtlPriv visiting i64 rmp error formatter (69 B))
+0x34513c0: visitor of NtlPriv
+0x34574a0 +0x28a calls 0x41facb0 (SzPriv visiting i64 rmp error formatter (69 B))
+0x34574a0: visitor of SzPriv
+0x345d990 +0x28a calls 0x41facb0 (SzPriv visiting i64 rmp error formatter (69 B))
+0x345d990: visitor of SzPriv
+0x345df60 +0x142 calls 0x3bd0030 (PxPriv intermediate u64 visiting i64 rmp error formatter (69 B))
+0x345df60 +0x271 calls 0x3bd0120 (PxPriv visiting i64 rmp error formatter (69 B))
+0x345df60 +0x2e7 calls 0x3bd08a0 (PxPriv visiting u64 rmp error formatter (69 B))
+0x345df60: visitor of PxPriv
+0x3485af0 +0x28a calls 0x41fb020 (NtlPriv visiting i64 rmp error formatter (69 B))
+0x3485af0: visitor of NtlPriv
+0x3497d30 +0x28a calls 0x41fbc10 (WeiPriv visiting i64 rmp error formatter (CGU2, 69 B))
+0x3497d30: visitor of WeiPriv
+0x47bb580: no formatter call, label kept: <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserial
+0x47d0320 +0xca calls 0x4d61a00 (WeiPriv visiting i64 rmp error formatter (CGU3, 69 B))
+0x47d0320: visitor of WeiPriv
+symbols consistent

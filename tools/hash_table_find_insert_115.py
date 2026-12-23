@@ -89,7 +89,7 @@ def _qword(name, value):
     # qword the window divides/compares (a hash spelling 1 would
     # bucket and compare as 1 whatever its face value).
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
@@ -113,7 +113,7 @@ class Node(object):
         # mutating it after insert renames the node in place and
         # the original key inserts a duplicate.
         if type(key) is not bytes:
-            raise ValueError("key must be exact bytes: %r" % (key,))
+            raise ValueError("key must be exact bytes")
         self.key = key            # bytes; +0x08 pointer, +0x10 length
         self.hash_code = hash_code  # +0x20
         self.value = 0            # +0x18 mapped-value slot
@@ -253,7 +253,7 @@ def find_or_insert(table, key, hash_code, need_rehash, rehash=None):
     # would insert a second node for the same logical key, and a
     # bytearray would alias the caller's mutable buffer.
     if type(key) is not bytes:
-        raise ValueError("key must be exact bytes: %r" % (key,))
+        raise ValueError("key must be exact bytes")
     # The hash code is compared and divided as a full qword.
     hash_code = _qword("hash_code", hash_code)
     # The container is the modelled table with its bucket list:
@@ -281,8 +281,7 @@ def find_or_insert(table, key, hash_code, need_rehash, rehash=None):
                 # refuses anything else); a mutated str/list key
                 # can never memcmp-hit and would insert a second
                 # node for the same logical key.
-                raise ValueError("node key must be exact bytes: %r"
-                                 % (cur.key,))
+                raise ValueError("node key must be exact bytes")
             elif len(cur.key) != len(key) or cur.key != key:
                 pass  # advance below (length check, then memcmp)
             else:

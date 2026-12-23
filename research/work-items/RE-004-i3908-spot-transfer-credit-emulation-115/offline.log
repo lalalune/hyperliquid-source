@@ -1,0 +1,40 @@
+target: artifacts/node/115/hl-node sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+exact_fdes: 35/35 verified (x86_115 + readelf -wf)
+direct_callers_0x2c01920: 0x2bfe736 (0x2bfd360..0x2c0045a)
+relative_slots: 31/31 verified; locations: 10/10 verified; rodata: 7/7 verified
+vectors: 49 (46 ok, 3 diverge), total_steps=261395, sha256=15f9af752c27fc90762a281081f765f55cbd9f4d3fe0edc4733c8a888ec5c675
+out_poison_independence: 49/49 vectors identical across 0xA5/0x00/0xCC
+coverage_0x2c01920: 1028/1028 reachable (100.0%), 1028/1088 total insns (unwind=22, proven_dead=38)
+elf_mutants: 16/16 KILLED (objdump_verified=16/16, fault_kills=0)
+  elf_mutant mut_route_mode_cmp_2_to_3 (0x2c01961) KILLED semantically by p2_mode2_mark_flag_existing_record (route_mode == 2 check changed to == 3)
+  elf_mutant mut_quote_status_cmp_1_to_0 (0x2c01a95) KILLED semantically by p2_direct_fee_usdc_wrapped_deque (Phase-1 quote_token_to_status != 1 check changed to != 0)
+  elf_mutant mut_fee_scale_100_to_99 (0x2c01b0e) KILLED semantically by p2_direct_fee_usdc_wrapped_deque (Phase-1 fee_ntl * 100 multiplier changed to * 99)
+  elf_mutant mut_fee_vs_amount_ja_to_jae (0x2c01b34) KILLED semantically by p2_direct_fee_usdc_exact_amount_eq_fee (Phase-1 fee_wei > amount_wei changed to >=)
+  elf_mutant mut_mark_flag_store_1_to_0 (0x2c01e03) KILLED semantically by p2_mode2_mark_flag_existing_record (records[dest].mark = 1 store changed to 0)
+  elf_mutant mut_transfer_kind_accrual_2_to_3 (0x2c01e4e) KILLED semantically by p2_mode0_kind3_usdc_credit (Phase-2 transfer_kind > 2 accrual gate changed to > 3)
+  elf_mutant mut_direct_burn_purr_id_1_to_2 (0x2c01fa8) KILLED semantically by p2_direct_fee_native_purr_and_burned_overflow (direct fee burn PURR token == 1 exemption changed to == 2)
+  elf_mutant mut_direct_burn_hype_len_4_to_5 (0x2c0260d) KILLED semantically by p2_direct_fee_native_hype_uncapped (direct fee burn HYPE len == 4 exemption changed to == 5)
+  elf_mutant mut_direct_burn_cap_cmovae_to_cmovb (0x2c02634) KILLED semantically by p2_direct_fee_native_alt_capped_1e16 (direct fee burn 10^16 cap cmovae changed to cmovb)
+  elf_mutant mut_conv_usdc_status_cmp_1_to_0 (0x2c021f9) KILLED semantically by p1_conv_usdc_disabled_no_native_btree_h1 (conversion-path USDC status != 1 changed to != 0)
+  elf_mutant mut_conv_slippage_is_sell_1_to_0 (0x2c02299) KILLED semantically by p1_conv_usdc_enabled_btree_h1_high_usdc_decimals (conversion limit_px is_sell=1 changed to is_sell=0 (buy))
+  elf_mutant mut_conv_order_sz_min_cmovb_to_cmova (0x2c02a45) KILLED semantically by p1_fail_u64_ovf_0x154_on_high_decimals (conversion order_sz = min(sell_sz, max_sz) cmovb changed to cmova)
+  elf_mutant mut_conv_usdc_enough_setae_to_seta (0x2c02b69) KILLED semantically by p1_conv_ioc_exact_fee_no_surplus_event (conversion usdc_after >= fee_usdc_wei setae changed to seta)
+  elf_mutant mut_surplus_kind_cmp_3_to_4 (0x2c0274f) KILLED semantically by p1_conv_ioc_32bit_surplus_kind3_chain1_nonce1_fixed_tick (surplus SpotTransfer event transfer_kind == 3 changed to == 4)
+  elf_mutant mut_surplus_chain_tag_1_to_2 (0x2c027f2) KILLED semantically by p1_conv_ioc_32bit_surplus_kind3_chain1_nonce1_fixed_tick (surplus SpotTransfer tx_hash chain_tag == 1 changed to == 2)
+  elf_mutant mut_spent_token_sat_sub_cmovae_to_cmovb (0x2c029f2) KILLED semantically by p1_conv_ioc_32bit_surplus_kind3_chain1_nonce1_fixed_tick (spent_token_wei saturating_sub cmovae changed to cmovb)
+rust_mutants: 14/14 KILLED (rc=101, test result: FAILED.)
+  rust_mutant route_mode_3 KILLED
+  rust_mutant quote_status_allow_1 KILLED
+  rust_mutant fee_strict_lt_amount KILLED
+  rust_mutant skip_mark_record_flag KILLED
+  rust_mutant transfer_kind_accrual_ge_2 KILLED
+  rust_mutant skip_purr_uncapped KILLED
+  rust_mutant skip_hype_uncapped KILLED
+  rust_mutant cap_halved KILLED
+  rust_mutant slippage_buy_not_sell KILLED
+  rust_mutant sell_sz_floor_not_ceil KILLED
+  rust_mutant usdc_after_strict_gt KILLED
+  rust_mutant surplus_kind_neq_3 KILLED
+  rust_mutant skip_burn_system_ee KILLED
+  rust_mutant record_accrual_div_wrong KILLED
+STATUS: PASS

@@ -1,0 +1,57 @@
+$ sh rebuild.sh <fresh target dir>
+rustc 1.95.0 (59807616e 2026-04-14)
+0
+    Finished `release` profile [optimized] target(s) in 1m 17s
+near misses 1 windows, 2 non-relocation bytes differ
+verified 1 windows 571 bytes 508 raw-equal; 507 one-bit changes rejected
+rebuild gives the same 1 bodies
+
+$ packet.py --write (first build, same objects)
+0x366c160 571 raw 508 split 0 {'data equal': 3, 'function differs': 4, 'function equal': 2, 'got function differs': 1, 'got function equal': 3, 'got function not in build': 2, 'plt': 1}
+    0x50 _ZN3pxh7perp_px 0x3be28a0 function differs (110 bytes here, 423 in target)
+    0x9b _ZN3pxh8describe 0x46de430 function differs (79 bytes here, 586 in target)
+    0xc2 _RNvXs8_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impmNtB9_7Display3fmt 0x46f3b70 got function differs (251 bytes here, 51 in target)
+    0x106 _rjem_sdallocx 0x635de30 got function not in build
+    0x1c4 _ZN4core3ptr31drop_in_place$LT$pxh..L1Err$GT$ 0x36dae30 function differs (245 bytes here, 842 in target)
+    0x20b _rjem_sdallocx 0x635de30 got function not in build
+    0x229 _ZN4core3ptr31drop_in_place$LT$pxh..L1Err$GT$ 0x36dae30 function differs (245 bytes here, 842 in target)
+windows 1 bytes 571 raw-equal 508
+
+$ packet.py --sizes checked_px
+571 _ZN3pxh10checked_px
+
+$ sh variants.sh <dir>   (one wire_asset form per line of variants.txt; size of the rebuilt checked_px)
+variant 1: 577 _ZN3pxh10checked_px | pub fn wire_asset(asset: usize) -> u32 { if (10_000..99_900_000).contains(&asset) { std::hint::cold_path(); asset as u32 + 100_000 } else if asset < 10_000 { asset as u32 } else { u32::MAX } }
+variant 2: 577 _ZN3pxh10checked_px | pub fn wire_asset(asset: usize) -> u32 { if asset >= 10_000 && asset < 99_900_000 { std::hint::cold_path(); asset as u32 + 100_000 } else if asset < 10_000 { asset as u32 } else { u32::MAX } }
+variant 3: 560 _ZN3pxh10checked_px | pub fn wire_asset(asset: usize) -> u32 { if asset >= 10_000 && asset > 99_899_999 { u32::MAX } else if asset >= 10_000 { std::hint::cold_path(); asset as u32 + 100_000 } else { asset as u32 } }
+variant 4: 571 _ZN3pxh10checked_px | pub fn wire_asset(asset: usize) -> u32 { if asset < 10_000 || asset > 99_899_999 { if asset < 10_000 { asset as u32 } else { u32::MAX } } else { std::hint::cold_path(); asset as u32 + 100_000 } }
+variant 5: 589 _ZN3pxh10checked_px | pub fn wire_asset(asset: usize) -> u32 { if asset < 10_000 { asset as u32 } else { let w = asset + 100_000; if w < 100_000_000 { w as u32 } else { u32::MAX } } }
+variant 6: 560 _ZN3pxh10checked_px | pub fn wire_asset(asset: usize) -> u32 { if asset >= 10_000 { if asset > 99_899_999 { u32::MAX } else { std::hint::cold_path(); asset as u32 + 100_000 } } else { asset as u32 } }
+variant 7: 560 _ZN3pxh10checked_px | pub fn wire_asset(asset: usize) -> u32 { if asset > 9_999 && asset < 99_900_000 { std::hint::cold_path(); asset as u32 + 100_000 } else if asset > 9_999 { u32::MAX } else { asset as u32 } }
+variant 8: 588 _ZN3pxh10checked_px | pub fn wire_asset(asset: usize) -> u32 { if asset >= 10_000 { let w = asset + 100_000; if w >= 100_000_000 { return u32::MAX; } std::hint::cold_path(); return w as u32; } asset as u32 }
+variant 9: 577 _ZN3pxh10checked_px | pub fn wire_asset(asset: usize) -> u32 { if asset < 10_000 || asset > 99_899_999 { if asset > 9_999 { u32::MAX } else { asset as u32 } } else { std::hint::cold_path(); asset as u32 + 100_000 } }
+variant 10: 560 _ZN3pxh10checked_px | pub fn wire_asset(asset: usize) -> u32 { match asset > 9_999 { false => asset as u32, true => if asset > 99_899_999 { u32::MAX } else { std::hint::cold_path(); asset as u32 + 100_000 } } }
+variant 11: 577 _ZN3pxh10checked_px | pub fn wire_asset(asset: usize) -> u32 { match asset < 10_000 || asset > 99_899_999 { true => match asset > 9_999 { false => asset as u32, true => u32::MAX }, false => { std::hint::cold_path(); asset as u32 + 100_000 } } }
+variant 12: 560 _ZN3pxh10checked_px | pub fn wire_asset(asset: usize) -> u32 { if asset > 9_999 { if asset > 99_899_999 { u32::MAX } else { asset as u32 + 100_000 } } else { asset as u32 } }
+variant 13: 560 _ZN3pxh10checked_px | pub fn wire_asset(asset: usize) -> u32 { if asset < 10_000 { asset as u32 } else if asset > 99_899_999 { u32::MAX } else { asset as u32 + 100_000 } }
+
+$ objdump -d node 115 0x366c1c0..0x366c1d2 (target compare)
+ 366c1c0:	da 00                	fiaddl (%rax)
+ 366c1c2:	00 00                	add    %al,(%rax)
+ 366c1c4:	49 81 fe 0f 27 00 00 	cmp    $0x270f,%r14
+ 366c1cb:	77 05                	ja     366c1d2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x26dc25e>
+ 366c1cd:	44 89 f0             	mov    %r14d,%eax
+ 366c1d0:	eb 12                	jmp    366c1e4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x26dc24c>
+
+$ objdump -d rebuild checked_px+0x60..+0x72 (rebuild compare)
+da 00                	fiaddl (%rax)
+00 00                	add    %al,(%rax)
+49 81 fe 10 27 00 00 	cmp    $0x2710,%r14
+73 05                	jae    2f212 <_ZN3pxh10checked_px17hf9cca5c86b96b9cbE+0x72>
+44 89 f0             	mov    %r14d,%eax
+eb 12                	jmp    2f224 <_ZN3pxh10checked_px17hf9cca5c86b96b9cbE+0x84>
+
+$ callers of 0x366c160 in node 115 (direct call rel32)
+3
+3
+3

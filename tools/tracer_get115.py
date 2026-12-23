@@ -241,6 +241,14 @@ def set_payload_map(payload_map, payload_type):
     with kGetCFID (2) then kGetKey (3) and discards both return
     values.  Returns (new_payload_map, changed).
     """
+    # Exact ints only: a bool payload_map/payload_type set
+    # bits from 1, an int subclass masked through its own
+    # __and__, and a str operand crashed with a raw TypeError.
+    # The u64 mask and the mod-64 bts index are preserved.
+    if type(payload_map) is not int or type(payload_type) is not int:
+        raise ValueError(
+            "set_payload_map requires exact int payload_map "
+            "and payload_type")
     new = (payload_map & 0xFFFFFFFFFFFFFFFF) | (1 << (payload_type & 63))
     return new & 0xFFFFFFFFFFFFFFFF, new != payload_map
 
@@ -256,6 +264,12 @@ def encode_varint32(value):
     the emitted bytes are identical to this loop.  Returns the
     1..5 encoded bytes.
     """
+    # Exact int only: True encoded as 1, an int subclass
+    # masked through its own __and__ (spelling 5 as 0), and a
+    # str value crashed with a raw TypeError. The u32 mask
+    # (wide/negative values wrap) is preserved.
+    if type(value) is not int:
+        raise ValueError("encode_varint32 requires exact int value")
     value &= 0xFFFFFFFF
     out = bytearray()
     while value >= 0x80:

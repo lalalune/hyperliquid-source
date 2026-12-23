@@ -148,6 +148,12 @@ def hx(value: int) -> str:
 
 
 def read(data: bytes, va: int, size: int) -> bytes:
+    # A negative size passed the range test from outside the section and
+    # returned no bytes; a bool va or size was read as 0 or 1.
+    if type(va) is not int or type(size) is not int:
+        raise TypeError('read requires exact int va and size')
+    if size <= 0:
+        raise ValueError('read requires positive size')
     for sec in sections(data):
         start = sec["address"]
         if start <= va and va + size <= start + sec["size"]:
@@ -207,10 +213,23 @@ def body_bytes(data: bytes, fdes: dict, start: int) -> bytes:
 
 
 def has(blob: bytes, pattern: bytes) -> bool:
+    # Exact bytes only: a str blob/pattern crashed with a raw
+    # TypeError and a bytearray spelling was accepted as the
+    # scanned image bytes.
+    if type(blob) is not bytes or type(pattern) is not bytes:
+        raise ValueError("has requires exact bytes blob and pattern")
     return pattern in blob
 
 
 def call_targets(blob: bytes, start: int) -> list[int]:
+    # A bool/int-subclass start shifted every target (True
+    # scans from VA 1), a str start was silently accepted when
+    # nothing matched, and a str/bytearray blob crashed raw or
+    # was accepted as the image bytes.
+    if type(blob) is not bytes or type(start) is not int or start < 0:
+        raise ValueError(
+            "call_targets requires exact bytes blob and exact "
+            "non-negative int start")
     out = []
     for m in re.finditer(rb"\xe8(....)", blob, re.S):
         out.append(start + m.start() + 5
@@ -222,6 +241,13 @@ def call_targets(blob: bytes, start: int) -> list[int]:
 
 
 def got_calls(blob: bytes, start: int) -> list[int]:
+    # Same operand rule as call_targets: a bool start shifted
+    # every GOT call site and a str start/blob crashed raw or
+    # passed silently on no match.
+    if type(blob) is not bytes or type(start) is not int or start < 0:
+        raise ValueError(
+            "got_calls requires exact bytes blob and exact "
+            "non-negative int start")
     out = []
     for m in re.finditer(rb"\xff[\x15\x25](....)", blob, re.S):
         out.append(start + m.start() + 6

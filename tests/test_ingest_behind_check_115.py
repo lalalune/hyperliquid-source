@@ -242,6 +242,22 @@ class StatusBuilderTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.wrap32(True)
 
+    def test_status_messages_refuse_surrogate_and_nul(self):
+        # The builder stores a fresh NUL-terminated copy of the
+        # joined slices: a lone surrogate cannot encode into
+        # that copy and an embedded NUL ends the stored string
+        # early, so both refuse before out is touched.
+        for msg1, msg2 in (("bad\ud800msg", ""),
+                           ("msg", "bad\udfff"),
+                           ("bad\x00msg", "tail"),
+                           ("msg", "bad\x00tail")):
+            out = {"code": 9, "message": "stale"}
+            with self.assertRaises(ValueError):
+                subject.build_status(out, 4, 0, 0, msg1, msg2)
+            self.assertEqual(out, {"code": 9, "message": "stale"})
+        out = subject.build_status({}, 4, 0, 0, "msg", "tail")
+        self.assertEqual(out["message"], "msg: tail")
+
 
 class ExactShapeTests(unittest.TestCase):
     def test_lying_shapes_refuse_before_stores(self):

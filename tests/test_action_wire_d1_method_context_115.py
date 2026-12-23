@@ -28,7 +28,7 @@ class D1MethodContextTests(unittest.TestCase):
 
     def test_relocation_target_corruption_rejects(self):
         changed = bytearray(self.original)
-        rela = next(s for s in sections(changed) if s['name'] == '.rela.dyn')
+        rela = next(s for s in sections(bytes(changed)) if s['name'] == '.rela.dyn')
         for pos in range(rela['offset'], rela['offset'] + rela['size'], 24):
             slot = struct.unpack_from('<Q', changed, pos)[0]
             if slot == 0x64e8e48:
@@ -58,7 +58,7 @@ class D1MethodContextTests(unittest.TestCase):
     def test_fde_boundary_corruption_rejects(self):
         changed = bytearray(self.original)
         # FDEs are parsed from .eh_frame; corrupt the FDE's initial-location encoding.
-        frame = next(s for s in sections(changed) if s['name'] == '.eh_frame')
+        frame = next(s for s in sections(bytes(changed)) if s['name'] == '.eh_frame')
         changed[frame['offset'] + 8] ^= 1
         with self.assertRaises(ValueError):
             subject.extract(bytes(changed), expected_digest=None)

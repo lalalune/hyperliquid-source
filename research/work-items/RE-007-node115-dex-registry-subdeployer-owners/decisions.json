@@ -1,0 +1,379 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rows": [
+  {
+   "id": "node115-fp-ser-dex-registry-275bd60",
+   "shard": "fp-dex-registry.json",
+   "start": 41270624,
+   "end": 41271104,
+   "label": "dex-registry enum serialize Fam33 (0x275bd60)",
+   "names": [
+    "registerAndAssociateNamedOutcomeFromTemplate",
+    "registerQuestionFromTemplate",
+    "registerStandaloneOutcomeFromTemplate",
+    "settleOutcome",
+    "settleQuestion"
+   ],
+   "method": "E",
+   "evidence": "VARIANTS 0x643ae90,0x6476260,0x649c398 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcome, settleQuestion] -> OutcomeSubDeployerActionVariant (reviewed)",
+   "type": [
+    "OutcomeSubDeployerActionVariant"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-ser-dex-registry-275bf40",
+   "shard": "fp-dex-registry.json",
+   "start": 41271104,
+   "end": 41271307,
+   "label": "dex-registry enum serialize Fam33 (0x275bf40)",
+   "names": [
+    "registerAndAssociateNamedOutcomeFromTemplate",
+    "registerQuestionFromTemplate",
+    "registerStandaloneOutcomeFromTemplate",
+    "settleOutcome",
+    "settleQuestion"
+   ],
+   "method": "E",
+   "evidence": "VARIANTS 0x643ae90,0x6476260,0x649c398 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcome, settleQuestion] -> OutcomeSubDeployerActionVariant (reviewed)",
+   "type": [
+    "OutcomeSubDeployerActionVariant"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-ser-dex-registry-275c010",
+   "shard": "fp-dex-registry.json",
+   "start": 41271312,
+   "end": 41271792,
+   "label": "dex-registry enum serialize Fam33 (0x275c010)",
+   "names": [
+    "registerAndAssociateNamedOutcomeFromTemplate",
+    "registerQuestionFromTemplate",
+    "registerStandaloneOutcomeFromTemplate",
+    "settleOutcome",
+    "settleQuestion"
+   ],
+   "method": "E",
+   "evidence": "VARIANTS 0x643ae90,0x6476260,0x649c398 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcome, settleQuestion] -> OutcomeSubDeployerActionVariant (reviewed)",
+   "type": [
+    "OutcomeSubDeployerActionVariant"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-ser-dex-registry-275c1f0",
+   "shard": "fp-dex-registry.json",
+   "start": 41271792,
+   "end": 41272421,
+   "label": "dex-registry enum serialize Fam33 (0x275c1f0)",
+   "names": [
+    "registerAndAssociateNamedOutcomeFromTemplate",
+    "registerStandaloneOutcomeFromTemplate"
+   ],
+   "method": "E2",
+   "evidence": "VARIANTS 0x643ae90,0x6476260,0x649c398 names in a 5-entry slice, 5-arm jump table [registerAndAssociateNamedOutcomeFromTemplate, registerStandaloneOutcomeFromTemplate] -> OutcomeSubDeployerActionVariant (reviewed)",
+   "type": [
+    "OutcomeSubDeployerActionVariant"
+   ],
+   "owner": "exchange",
+   "decision": "move",
+   "arms": 5
+  },
+  {
+   "id": "node115-fp-ser2-dex-registry-2d1b8c0",
+   "shard": "fp-dex-registry.json",
+   "start": 47298752,
+   "end": 47299075,
+   "label": "dex-registry struct serialize SubDeployerAllow (0x2d1b8c0)",
+   "names": [
+    "allowed",
+    "user",
+    "variant"
+   ],
+   "method": "G",
+   "evidence": "caller walk: level 2 reaches 0x29032d0:action-wire through 1 non-first-party caller(s)",
+   "type": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "twins": [
+    "0x2f15640:dex-registry",
+    "0x5362880:dex-registry"
+   ],
+   "enum_callees": [],
+   "walk": [
+    "0x29032d0:action-wire"
+   ],
+   "twin_label": "outcome SetSubDeployerInput JSON serialize, keys variant user allowed"
+  },
+  {
+   "id": "node115-fp-ser-dex-registry-2eded10",
+   "shard": "fp-dex-registry.json",
+   "start": 49147152,
+   "end": 49147632,
+   "label": "dex-registry enum serialize Fam33 (0x2eded10)",
+   "names": [
+    "registerAndAssociateNamedOutcomeFromTemplate",
+    "registerQuestionFromTemplate",
+    "registerStandaloneOutcomeFromTemplate",
+    "settleOutcome",
+    "settleQuestion"
+   ],
+   "method": "E",
+   "evidence": "VARIANTS 0x643ae90,0x6476260,0x649c398 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcome, settleQuestion] -> OutcomeSubDeployerActionVariant (reviewed)",
+   "type": [
+    "OutcomeSubDeployerActionVariant"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-ser2-dex-registry-2f15640",
+   "shard": "fp-dex-registry.json",
+   "start": 49370688,
+   "end": 49371011,
+   "label": "dex-registry struct serialize SubDeployerAllow (0x2f15640)",
+   "names": [
+    "allowed",
+    "user",
+    "variant"
+   ],
+   "method": "G",
+   "evidence": "caller walk: level 2 reaches 0x2f10d70:action-wire through 1 non-first-party caller(s)",
+   "type": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "twins": [
+    "0x2d1b8c0:dex-registry",
+    "0x5362880:dex-registry"
+   ],
+   "enum_callees": [],
+   "walk": [
+    "0x2f10d70:action-wire"
+   ],
+   "twin_label": "outcome SetSubDeployerInput JSON serialize, keys variant user allowed"
+  },
+  {
+   "id": "node115-fp-ser-dex-registry-3c0b800",
+   "shard": "fp-dex-registry.json",
+   "start": 62961664,
+   "end": 62962144,
+   "label": "dex-registry enum serialize Fam33 (0x3c0b800)",
+   "names": [
+    "registerAndAssociateNamedOutcomeFromTemplate",
+    "registerQuestionFromTemplate",
+    "registerStandaloneOutcomeFromTemplate",
+    "settleOutcome",
+    "settleQuestion"
+   ],
+   "method": "E",
+   "evidence": "VARIANTS 0x643ae90,0x6476260,0x649c398 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcome, settleQuestion] -> OutcomeSubDeployerActionVariant (reviewed)",
+   "type": [
+    "OutcomeSubDeployerActionVariant"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-ser-dex-registry-3c0b9e0",
+   "shard": "fp-dex-registry.json",
+   "start": 62962144,
+   "end": 62962347,
+   "label": "dex-registry enum serialize Fam33 (0x3c0b9e0)",
+   "names": [
+    "registerAndAssociateNamedOutcomeFromTemplate",
+    "registerQuestionFromTemplate",
+    "registerStandaloneOutcomeFromTemplate",
+    "settleOutcome",
+    "settleQuestion"
+   ],
+   "method": "E",
+   "evidence": "VARIANTS 0x643ae90,0x6476260,0x649c398 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcome, settleQuestion] -> OutcomeSubDeployerActionVariant (reviewed)",
+   "type": [
+    "OutcomeSubDeployerActionVariant"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-ser-dex-registry-3c0bab0",
+   "shard": "fp-dex-registry.json",
+   "start": 62962352,
+   "end": 62962981,
+   "label": "dex-registry enum serialize Fam33 (0x3c0bab0)",
+   "names": [
+    "registerAndAssociateNamedOutcomeFromTemplate",
+    "registerStandaloneOutcomeFromTemplate"
+   ],
+   "method": "E2",
+   "evidence": "VARIANTS 0x643ae90,0x6476260,0x649c398 names in a 5-entry slice, 5-arm jump table [registerAndAssociateNamedOutcomeFromTemplate, registerStandaloneOutcomeFromTemplate] -> OutcomeSubDeployerActionVariant (reviewed)",
+   "type": [
+    "OutcomeSubDeployerActionVariant"
+   ],
+   "owner": "exchange",
+   "decision": "move",
+   "arms": 5
+  },
+  {
+   "id": "node115-fp-ser-dex-registry-4d7c850",
+   "shard": "fp-dex-registry.json",
+   "start": 81250384,
+   "end": 81250864,
+   "label": "dex-registry enum serialize Fam33 (0x4d7c850)",
+   "names": [
+    "registerAndAssociateNamedOutcomeFromTemplate",
+    "registerQuestionFromTemplate",
+    "registerStandaloneOutcomeFromTemplate",
+    "settleOutcome",
+    "settleQuestion"
+   ],
+   "method": "E",
+   "evidence": "VARIANTS 0x643ae90,0x6476260,0x649c398 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcome, settleQuestion] -> OutcomeSubDeployerActionVariant (reviewed)",
+   "type": [
+    "OutcomeSubDeployerActionVariant"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-ser-dex-registry-4d7ca30",
+   "shard": "fp-dex-registry.json",
+   "start": 81250864,
+   "end": 81251067,
+   "label": "dex-registry enum serialize Fam33 (0x4d7ca30)",
+   "names": [
+    "registerAndAssociateNamedOutcomeFromTemplate",
+    "registerQuestionFromTemplate",
+    "registerStandaloneOutcomeFromTemplate",
+    "settleOutcome",
+    "settleQuestion"
+   ],
+   "method": "E",
+   "evidence": "VARIANTS 0x643ae90,0x6476260,0x649c398 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcome, settleQuestion] -> OutcomeSubDeployerActionVariant (reviewed)",
+   "type": [
+    "OutcomeSubDeployerActionVariant"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-ser-dex-registry-4d7cb00",
+   "shard": "fp-dex-registry.json",
+   "start": 81251072,
+   "end": 81251701,
+   "label": "dex-registry enum serialize Fam33 (0x4d7cb00)",
+   "names": [
+    "registerAndAssociateNamedOutcomeFromTemplate",
+    "registerStandaloneOutcomeFromTemplate"
+   ],
+   "method": "E2",
+   "evidence": "VARIANTS 0x643ae90,0x6476260,0x649c398 names in a 5-entry slice, 5-arm jump table [registerAndAssociateNamedOutcomeFromTemplate, registerStandaloneOutcomeFromTemplate] -> OutcomeSubDeployerActionVariant (reviewed)",
+   "type": [
+    "OutcomeSubDeployerActionVariant"
+   ],
+   "owner": "exchange",
+   "decision": "move",
+   "arms": 5
+  },
+  {
+   "id": "node115-fp-ser-dex-registry-4d7cd80",
+   "shard": "fp-dex-registry.json",
+   "start": 81251712,
+   "end": 81252192,
+   "label": "dex-registry enum serialize Fam33 (0x4d7cd80)",
+   "names": [
+    "registerAndAssociateNamedOutcomeFromTemplate",
+    "registerQuestionFromTemplate",
+    "registerStandaloneOutcomeFromTemplate",
+    "settleOutcome",
+    "settleQuestion"
+   ],
+   "method": "E",
+   "evidence": "VARIANTS 0x643ae90,0x6476260,0x649c398 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcome, settleQuestion] -> OutcomeSubDeployerActionVariant (reviewed)",
+   "type": [
+    "OutcomeSubDeployerActionVariant"
+   ],
+   "owner": "exchange",
+   "decision": "move"
+  },
+  {
+   "id": "node115-fp-ser2-dex-registry-5362880",
+   "shard": "fp-dex-registry.json",
+   "start": 87435392,
+   "end": 87435715,
+   "label": "dex-registry struct serialize SubDeployerAllow (0x5362880)",
+   "names": [
+    "allowed",
+    "user",
+    "variant"
+   ],
+   "method": "G",
+   "evidence": "caller walk: level 2 reaches 0x50c5a90:action-wire through 1 non-first-party caller(s)",
+   "type": [],
+   "owner": "action-wire",
+   "decision": "move",
+   "twins": [
+    "0x2d1b8c0:dex-registry",
+    "0x2f15640:dex-registry"
+   ],
+   "enum_callees": [],
+   "walk": [
+    "0x50c5a90:action-wire"
+   ],
+   "twin_label": "outcome SetSubDeployerInput JSON serialize, keys variant user allowed"
+  },
+  {
+   "id": "node115-outcome-subdeployer-53629d0",
+   "shard": "fp-dex-registry.json",
+   "start": 87435728,
+   "end": 87436515,
+   "label": "SubDeployerAllow owned MessagePack Serialize (0x53629d0)",
+   "names": [],
+   "method": "S",
+   "evidence": "twins 0x469d9d0:action-wire, 0x2d1c2c0:action-wire; enum callee OutcomeSubDeployerActionVariant; keys []",
+   "type": [
+    "OutcomeSubDeployerActionVariant"
+   ],
+   "owner": "action-wire",
+   "decision": "move",
+   "twins": [
+    "0x469d9d0:action-wire",
+    "0x2d1c2c0:action-wire"
+   ],
+   "enum_callees": [
+    "OutcomeSubDeployerActionVariant"
+   ],
+   "twin_label": "Outcome SetSubDeployerInput MessagePack serialization (owned Vec)"
+  },
+  {
+   "id": "node115-outcome-subdeployer-5363610",
+   "shard": "fp-dex-registry.json",
+   "start": 87438864,
+   "end": 87439442,
+   "label": "SubDeployerAllow fallible MessagePack Serialize (0x5363610)",
+   "names": [
+    "allowed",
+    "user",
+    "variant"
+   ],
+   "method": "S",
+   "evidence": "twins 0x469d780:action-wire, 0x2d1bd20:action-wire; enum callee OutcomeSubDeployerActionVariant; keys [allowed, user, variant]",
+   "type": [
+    "OutcomeSubDeployerActionVariant"
+   ],
+   "owner": "action-wire",
+   "decision": "move",
+   "twins": [
+    "0x469d780:action-wire",
+    "0x2d1bd20:action-wire"
+   ],
+   "enum_callees": [
+    "OutcomeSubDeployerActionVariant"
+   ],
+   "twin_label": "Outcome SetSubDeployerInput MessagePack serialization (borrowed fallible buffer)"
+  }
+ ]
+}

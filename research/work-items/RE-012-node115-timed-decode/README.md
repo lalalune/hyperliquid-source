@@ -2,7 +2,8 @@
 
 - Component: transport, issue 3911. Target: Linux x86-64 node 115, SHA-256
   a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-- 5 complete functions, 1,436 bytes (1,225 raw-equal), newly registered. They match outside the relocation fields of
+- 7 complete functions, 2,070 bytes (1,778 raw-equal). The first five (1,436 bytes) were registered earlier; 0x58606f0 and
+  0x5860830 (634 bytes) are newly registered by issue 3912 (action-wire p05 list, owner transport). They match outside the relocation fields of
   the compiler. They have no literal operands.
 - Static analysis and compilation only. The captured binary is never run.
 
@@ -13,6 +14,8 @@
 | 0x5860bb0 | 282 | 0x4e49490, 16-byte Drop payload | 0x5a806f0 |
 | 0x5860e10 | 282 | 0x4e48760, 24-byte Drop payload | 0x59f73d0 |
 | 0x5860cd0 | 308 | 0x4e483d0, 160-byte enum | 0x5a64aa0 |
+| 0x58606f0 | 317 | 0x4e465a0, 48-byte 5-variant Drop enum | call at 0x5a6b8b5 |
+| 0x5860830 | 317 | 0x4e49110, 40-byte payload | call at 0x5a77b1f |
 
 ## Observations
 
@@ -23,6 +26,10 @@
   returned by maybe_block_in_place is split; without either, the body differs.
 - The body of the four 282-byte wrappers does not depend on the type, so one compiled body (t1232) is equal to all four. Only callees tell
   them apart, and each compiled symbol is one target address in each record.
+- t1447 (timed!(t1447, Enum5Drop)) is the same wrapper around the 48-byte Enum5Drop decode of typed.rs. Its one
+  compiled body is equal to both 317-byte functions outside relocation fields; they differ only in callees: 0x58606f0
+  calls 0x4e465a0 and drops through 0x57d7990, 0x5860830 calls 0x4e49110 and drops through 0x57d82b0. The payload of
+  0x5860830 is not rebuilt here, only a layout of the same size (the result is 48 bytes in both).
 - harness/src/typed.rs is copied from RE-012-i3911-net-utils-maybe-block-in-place-wave3, and harness/src/w2.rs
   (the 160-byte enum and its decode) from the wave2 packet. In w2.rs variant 0 holds T24Drop instead of Vec<u8>:
   same layout, but its drop can unwind. 0x5860cd0 has the landing pad that calls panic_in_cleanup, and only

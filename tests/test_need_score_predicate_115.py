@@ -42,6 +42,38 @@ def test_wrapped_need_summing_to_zero_does_not_trigger():
                          flag=0, count=1, scores=[])) == 0
 
 
+def test_partial_entry_span_is_refused():
+    # first/second bracket a range of 16-byte entries (>> 4 is the
+    # entry count), so a span that is not a whole number of entries
+    # is a range no entry array can spell. The shift alone would
+    # floor it onto an honest count: 8 as empty, 24 as one entry,
+    # -8 as the -16 count.
+    for first, second, base in [(8, 0, 0), (24, 0, 0), (40, 0, 0),
+                                (1, 0, 0), (15, 0, 0), (31, 0, 0),
+                                (0, 8, 1), (0, 24, 2), (16, 8, 0)]:
+        try:
+            need_sum(first, second, base)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "partial span %r accepted" % ((first, second, base),))
+    # The refusal fires through predicate() too, before the scan.
+    try:
+        predicate(obj(needs=[(8, 0, 0)] + [(0, 0, 0)] * 4,
+                      flag=0, count=3, scores=[2.0]))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("partial span accepted by predicate")
+    # Whole-entry spans, including zero and negative multiples,
+    # keep their pinned sums.
+    assert need_sum(0, 0, 0) == 0
+    assert need_sum(16, 0, 0) == 1
+    assert need_sum(0, 16, 1) == 0
+    assert need_sum(0, 32, 2) == 0
+
+
 def test_need_shift_is_arithmetic_not_logical():
     # A negative difference shifts arithmetically: (0 - 32) >> 4 = -2,
     # + 2 = 0.

@@ -26,6 +26,8 @@ Per-node teardown, in order:
   sized delete of the node itself with size 0x38 via _ZdlPvm
 """
 
+import numbers
+
 NODE_SIZE = 0x38
 MASK64 = (1 << 64) - 1
 
@@ -40,7 +42,11 @@ def _payload(value):
     if type(value) is int:
         masked = value & MASK64
         return masked if masked else None
-    if isinstance(value, int):
+    if isinstance(value, numbers.Number):
+        # Bool/int-subclass already refused here; float, complex,
+        # Decimal and Fraction spellings are numeric too: 0.0 and
+        # Decimal(0) compare equal to the null payload yet were
+        # released as a live +0x30 payload instead of refusing.
         raise ValueError("payload is not a pointer value: %r" % (value,))
     return value
 

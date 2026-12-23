@@ -153,5 +153,31 @@ class IndexedArtifactContentTest(unittest.TestCase):
         with self.assertRaises(tool.Reject):
             fde_map([good[0], respell(good[1], 'end')])
 
+
+class DeletedImageFieldTests(unittest.TestCase):
+    def make_image(self):
+        img = object.__new__(tool.Image)
+        img.data = bytes(256)
+        img.secs = [dict(type=1, address=0x1000, size=256, offset=0, name='.text')]
+        img.rela = dict(type=4, address=0x2000, size=0, offset=0, name='.rela.dyn')
+        img.cache = {}
+        return img
+
+    def test_deleted_image_fields_refused(self):
+        img = self.make_image()
+        self.assertEqual(img.section_of(0x1000)['name'], '.text')
+        self.assertEqual(img.read(0x1000, 4), bytes(4))
+        self.assertEqual(img.relative_addends(set()), {})
+        for field, call in (
+                ('secs', lambda i: i.section_of(0x1000)),
+                ('secs', lambda i: i.read(0x1000, 4)),
+                ('data', lambda i: i.read(0x1000, 4)),
+                ('data', lambda i: i.relative_addends(set())),
+                ('rela', lambda i: i.relative_addends(set()))):
+            img = self.make_image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
 if __name__ == '__main__':
     unittest.main()

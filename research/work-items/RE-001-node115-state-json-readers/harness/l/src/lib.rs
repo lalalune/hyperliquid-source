@@ -190,7 +190,7 @@ macro_rules! unsigned_qty {
         pub struct $public(pub $private);
     };
 }
-unsigned_qty!(WeiPriv, Wei);
+pub use exch::{Wei, WeiPriv};
 unsigned_qty!(SzPriv, Sz);
 unsigned_qty!(NtlPriv, Ntl);
 unsigned_qty!(UsdcNtlPriv, UsdcNtl);
@@ -526,6 +526,7 @@ pub fn exercise_all(b: &[u8]) {
     walk_set::<User>(std::hint::black_box(Default::default()));
     walk_set::<CValidator>(std::hint::black_box(Default::default()));
     walk::<User, u64>(std::hint::black_box(Default::default()));
+    walk::<u64, HeightTime>(std::hint::black_box(Default::default()));
     walk::<exch::Date, Wei>(std::hint::black_box(Default::default()));
     walk::<exch::Date, spot_evm::Aqav2DayHistory>(std::hint::black_box(Default::default()));
     walk::<Validator, ()>(std::hint::black_box(Default::default()));

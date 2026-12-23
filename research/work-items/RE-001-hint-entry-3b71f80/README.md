@@ -21,7 +21,7 @@ reach 0x3b52830. After the key result tag check the value call at
 byte at output offsets 8, 16, 24 and 32.
 
 The 1,072-byte enum decoder calls 0x445faa0. Its first operand binds
-variant_seed at 0x394be00, with field visitors at 0x44623c0 and
+variant_seed at 0x394be00, with field visitors at 0x44623c0 and 0x4461d50.
 The four jump tables at 0x7cebf4, 0x7a2ba4, 0x7cef24 and 0x7cef84
 agree in all 53 entries after placement. The target field visitor
 uses 0x648b458 on unknown names.

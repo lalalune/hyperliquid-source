@@ -1,0 +1,350 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 86994672,
+      "end": 86995444,
+      "frame": {
+        "start": 86994672,
+        "end": 86995444,
+        "fde": 16147292,
+        "hdr_index": 103420
+      },
+      "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h12374d38f9e0e8f9E",
+      "target_body_sha256": "1afe6e36558a1bd98eb27cf4069a6fdf4337b9f2602f0036d7fd850cab8a14f2",
+      "source_body_sha256": "afa2f5d2798d3b92e8ca709f2393f25dad099428a33c5453a2f93ae9806fe9e1",
+      "raw_equal_bytes": 737,
+      "xrefs": [
+        {
+          "parent": {
+            "start": 88695280,
+            "end": 88696116,
+            "fde": 16268428,
+            "hdr_index": 106652
+          },
+          "site": 88695568,
+          "source": "r8, rsp",
+          "setup": "488d15e63849fb488d7c24284989e0b90f0000004c89f6e8db0be6ff"
+        },
+        {
+          "parent": {
+            "start": 88701664,
+            "end": 88702633,
+            "fde": 16269320,
+            "hdr_index": 106670
+          },
+          "site": 88702085,
+          "source": "r8, rsp",
+          "setup": "488d15711f49fb488d7c24204989e0b90f0000004c89f6e866f2e5ff"
+        },
+        {
+          "parent": {
+            "start": 88701664,
+            "end": 88702633,
+            "fde": 16269320,
+            "hdr_index": 106670
+          },
+          "site": 88702233,
+          "source": "r8, rsp",
+          "setup": "488d15dd1e49fb488d7c24204989e0b90f0000004c89f6e8d2f1e5ff"
+        },
+        {
+          "parent": {
+            "start": 88709664,
+            "end": 88711017,
+            "fde": 16269644,
+            "hdr_index": 106678
+          },
+          "site": 88710071,
+          "source": "r8, [rsp + 0x10]",
+          "setup": "488d15410049fb488d7c24384c8d442410b90f0000004c89f6e834d3e5ff"
+        }
+      ],
+      "unwind": {
+        "object_fde": "4000000030020000000000000403000000420e10420e18420e20420e28410e30440e6083068c058d048e038f02039c010e30410e28420e20420e18420e10420e08410e60",
+        "target_fde": "4000000088f42b008c0b39040403000000420e10420e18420e20420e28410e30440e6083068c058d048e038f02039c010e30410e28420e20420e18420e10420e08410e60",
+        "cie": "1400000000000000017a5200017810011b0c070890010000"
+      },
+      "relocations": [
+        {
+          "offset": 318,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_f64",
+          "symbol_va": 82018320,
+          "symbol": "_ZN3rmp6encode3dec9write_f6417h4a7ccb85b67a70d0E"
+        },
+        {
+          "offset": 373,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "SerializeTuple$GT$3end",
+          "symbol_va": 87183680,
+          "symbol": "_ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$3end17h03daf0e051aabb4cE"
+        },
+        {
+          "offset": 402,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "InvalidDataModel",
+          "symbol_va": 9569773,
+          "symbol": ".rodata..Lanon.8e626e16de8d44f42ba3faa062ce98ac.1"
+        },
+        {
+          "offset": 458,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h45a4a320ab9de820E"
+        },
+        {
+          "offset": 504,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h45a4a320ab9de820E"
+        },
+        {
+          "offset": 547,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h45a4a320ab9de820E"
+        },
+        {
+          "offset": 589,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h45a4a320ab9de820E"
+        },
+        {
+          "offset": 632,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h45a4a320ab9de820E"
+        },
+        {
+          "offset": 674,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h45a4a320ab9de820E"
+        },
+        {
+          "offset": 717,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h45a4a320ab9de820E"
+        },
+        {
+          "offset": 756,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h45a4a320ab9de820E"
+        }
+      ],
+      "source_offset": 0
+    },
+    {
+      "start": 87001312,
+      "end": 87001988,
+      "frame": {
+        "start": 87001312,
+        "end": 87001988,
+        "fde": 16147516,
+        "hdr_index": 103430
+      },
+      "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h50bc392272e235c8E",
+      "target_body_sha256": "33c4f4a5e0a5af73e08d9033a18632b000b4e46674df97ac351afbb82eaf728f",
+      "source_body_sha256": "5c954ec8923257a70af7fb7810ea5e0ca33f5d9fbcb2fd5d3b78ba8dce8eebb5",
+      "raw_equal_bytes": 638,
+      "xrefs": [
+        {
+          "parent": {
+            "start": 88696688,
+            "end": 88697106,
+            "fde": 16268572,
+            "hdr_index": 106654
+          },
+          "site": 88696943,
+          "source": "r8, rsp",
+          "setup": "488d15873349fb488d7c24204989e0b90f0000004c89f6e86c20e6ff"
+        },
+        {
+          "parent": {
+            "start": 88703472,
+            "end": 88704222,
+            "fde": 16269476,
+            "hdr_index": 106672
+          },
+          "site": 88703883,
+          "source": "r8, [rsp + 0x20]",
+          "setup": "488d156d1849fb488d7c24084c8d442420b90f0000004c89f6e85005e6ff"
+        },
+        {
+          "parent": {
+            "start": 88703472,
+            "end": 88704222,
+            "fde": 16269476,
+            "hdr_index": 106672
+          },
+          "site": 88704018,
+          "source": "r8, [rsp + 0x20]",
+          "setup": "488d15e61749fb488d7c24084c8d442420b90f0000004c89f6e8c904e6ff"
+        },
+        {
+          "parent": {
+            "start": 88712240,
+            "end": 88712979,
+            "fde": 16269804,
+            "hdr_index": 106680
+          },
+          "site": 88712613,
+          "source": "r8, rsp",
+          "setup": "488d1551f648fb488d7c24384989e0b90f0000004c89f6e836e3e5ff"
+        },
+        {
+          "parent": {
+            "start": 90674640,
+            "end": 90676106,
+            "fde": 16309484,
+            "hdr_index": 108545
+          },
+          "site": 90674972,
+          "source": "r8, rsp",
+          "setup": "488d15da042bfb488d7c24284989e0b90f0000004c89f6e8bff1c7ff"
+        }
+      ],
+      "unwind": {
+        "object_fde": "480000007402000000000000a402000000410e10420e18420e20420e28420e30410e38440e7083078c068d058e048f0386020361010e38410e30420e28420e20420e18420e10410e08410e70",
+        "target_fde": "4800000068f52b009c243904a402000000410e10420e18420e20420e28420e30410e38440e7083078c068d058e048f0386020361010e38410e30420e28420e20420e18420e10410e08410e70",
+        "cie": "1400000000000000017a5200017810011b0c070890010000"
+      },
+      "relocations": [
+        {
+          "offset": 132,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_f64",
+          "symbol_va": 82018496,
+          "symbol": "_ZN3rmp6encode3dec9write_f6417h7823a85ae0966898E"
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_f64",
+          "symbol_va": 82018496,
+          "symbol": "_ZN3rmp6encode3dec9write_f6417h7823a85ae0966898E"
+        },
+        {
+          "offset": 220,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_f64",
+          "symbol_va": 82018496,
+          "symbol": "_ZN3rmp6encode3dec9write_f6417h7823a85ae0966898E"
+        },
+        {
+          "offset": 240,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_f64",
+          "symbol_va": 82018496,
+          "symbol": "_ZN3rmp6encode3dec9write_f6417h7823a85ae0966898E"
+        },
+        {
+          "offset": 260,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_f64",
+          "symbol_va": 82018496,
+          "symbol": "_ZN3rmp6encode3dec9write_f6417h7823a85ae0966898E"
+        },
+        {
+          "offset": 315,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "SerializeTuple$GT$3end",
+          "symbol_va": 87183184,
+          "symbol": "_ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$3end17h48039c5cd68d9260E"
+        },
+        {
+          "offset": 344,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "InvalidDataModel",
+          "symbol_va": 9569773,
+          "symbol": ".rodata..Lanon.8e626e16de8d44f42ba3faa062ce98ac.1"
+        },
+        {
+          "offset": 428,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "finish_grow",
+          "symbol_va": 93730384,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h4b851154b31739d3E.llvm.566860757158679709"
+        },
+        {
+          "offset": 506,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h45a4a320ab9de820E"
+        },
+        {
+          "offset": 570,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "finish_grow",
+          "symbol_va": 93730384,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h4b851154b31739d3E.llvm.566860757158679709"
+        },
+        {
+          "offset": 662,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h45a4a320ab9de820E"
+        }
+      ],
+      "source_offset": 772
+    }
+  ]
+}

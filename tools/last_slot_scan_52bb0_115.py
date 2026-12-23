@@ -103,7 +103,18 @@ def last_slot_scan(count, entries, first, second):
         low, high = _exact_pair(entries[idx])
         _exact_int(low, "entry low")
         _exact_int(high, "entry high")
-        span = _signed64(high - low) >> 3
+        diff = _signed64(high - low)
+        # (low, high) bounds a range of 8-byte elements, so only
+        # a whole multiple of 8 spells an element count. The
+        # arithmetic shift below would floor any other span onto
+        # an honest count (12 aliases 8, 4 aliases the empty
+        # range, -10 aliases -16); refuse it instead. Zero and
+        # negative whole multiples keep the fallback arm below,
+        # and only the entry actually read is checked.
+        if diff % 8 != 0:
+            raise ValueError(
+                "entry span is not a whole number of 8-byte elements")
+        span = diff >> 3
         # 0x5d52c43 tests eax after the signed 64-bit shift at 0x5d52c3f.
         if _signed32(span) > 0:
             return _signed32(idx + 1), events

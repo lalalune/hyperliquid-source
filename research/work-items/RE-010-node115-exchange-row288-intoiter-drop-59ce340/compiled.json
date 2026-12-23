@@ -1,0 +1,130 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "role": "row288_into_iter_drop",
+      "symbol": "_ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0e4c3b65c797b40cE",
+      "start": 94167872,
+      "end": 94168138,
+      "target_body_sha256": "f9a1a794d6020e993539fec073a2604752b8456b8bcddd837a0898f5d05efde6",
+      "source_offset": 0,
+      "source_length": 266,
+      "source_body_sha256": "e92e91c218ba8f3e77ab4f43a6bece474667312dd44a36ea7b5aa765adb6aafc",
+      "relocations": [
+        {
+          "offset": 68,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 250,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "links": [
+        {
+          "offset": 68,
+          "kind": 9,
+          "instruction": "0x59ce381",
+          "source_symbol": "sdallocx",
+          "effective_va": "0x64df4a0",
+          "destination": "0x635de30"
+        },
+        {
+          "offset": 250,
+          "kind": 9,
+          "instruction": "0x59ce438",
+          "source_symbol": "sdallocx",
+          "effective_va": "0x64df4a0",
+          "destination": "0x635de30"
+        }
+      ],
+      "comparison": {
+        "bytes": 266,
+        "raw_equal_bytes": 260,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 258,
+        "equal_non_relocation_bytes": 258,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          68,
+          69,
+          70,
+          250,
+          251,
+          252
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "call_sites": [
+        {
+          "function": "0x5551d00",
+          "site": "0x5552736"
+        },
+        {
+          "function": "0x5551d00",
+          "site": "0x5552b80"
+        },
+        {
+          "function": "0x5552cc0",
+          "site": "0x55536f6"
+        },
+        {
+          "function": "0x5552cc0",
+          "site": "0x5553b40"
+        },
+        {
+          "function": "0x5b018a0",
+          "site": "0x5b02185"
+        },
+        {
+          "function": "0x5b018a0",
+          "site": "0x5b0224e"
+        },
+        {
+          "function": "0x5b03040",
+          "site": "0x5b03925"
+        },
+        {
+          "function": "0x5b03040",
+          "site": "0x5b039ee"
+        }
+      ],
+      "census": [
+        "0x59ce340"
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "control": "three codegen units in the lib crate",
+      "body_bytes": [
+        318
+      ],
+      "relocation_qualified": false
+    },
+    {
+      "control": "one codegen unit in the lib crate",
+      "body_bytes": [],
+      "relocation_qualified": false
+    },
+    {
+      "control": "no extra users b and c of the element drop",
+      "body_bytes": [
+        318
+      ],
+      "relocation_qualified": false
+    },
+    {
+      "control": "Option<Vec<[u8; 32]>> niche not hidden by UnsafeCell",
+      "body_bytes": [
+        249
+      ],
+      "relocation_qualified": false
+    }
+  ]
+}

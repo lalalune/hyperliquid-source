@@ -1,11 +1,11 @@
-# RE-002 node #115: B-tree insertion for four key/value layouts, one bulk push, one removal, and two Vec drops
+# RE-002 node #115: B-tree insertion for four key/value layouts, one bulk push, two removals and two Vec drops
 
 Issue #11390 (rust-alloc part p04). Node #115 only, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
 **Result.** The probe crate of [RE-002-node115-btree-owned-values](../RE-002-node115-btree-owned-values/README.md), with four
-more insertion layouts, compiled with Rust 1.95.0, emits 10 functions that equal 12 complete `.eh_frame` FDEs (25,624 bytes).
+more insertion layouts, compiled with Rust 1.95.0, emits 11 functions that equal 13 complete `.eh_frame` FDEs (28,819 bytes).
 Every byte outside a relocation field and every exception table is equal, referenced constants are equal, and each of the
-474 relocation fields resolves consistently (one source symbol, one destination). All twelve are code of Rust `alloc` library
+511 relocation fields resolves consistently (one source symbol, one destination). All 13 are code of Rust `alloc` library
 (`dependency: rust-alloc`). No first-party credit and no gate.
 
 | Window | Bytes | Function |
@@ -18,11 +18,12 @@ Every byte outside a relocation field and every exception table is equal, refere
 | `0x4c3d600` | 3,569 | `Handle::insert_recursing`, 20-byte key, 16-byte value holding a tokio `Sender` |
 | `0x4cc44d0` | 1,482 | `NodeRef::bulk_push` for the same row |
 | `0x4d2ca30` | 3,177 | `Handle::remove_leaf_kv` (the `ExtractIf` closure of `retain`) for the same row |
+| `0x4d2ec40` | 3,195 | `Handle::remove_leaf_kv` (`retain` closure), 8-byte key, 0x30-byte value holding an `L1Map` |
 | `0x5b4cbe0` | 429 | `<Vec<T> as Drop>::drop`, row `Two<Option<u64>, OutOfLine<42>>` |
 | `0x5b4ea10` | 445 | `<Vec<T> as Drop>::drop`, row `Two<Option<u64>, OutOfLine<39>>` |
 
 The two Vec drops come from layouts that the owned-values packet already compiles; that packet only scans insertion and
-bulk-push functions, so they were never compared. Both builds of the probe (`default` and `limit70`) give all twelve; the
+bulk-push functions, so they were never compared. Both builds of the probe (`default` and `limit70`) give all 13; the
 default release profile alone is enough (`--compare-builds` output in `offline.log`).
 
 ## Observations
@@ -66,7 +67,27 @@ drop of a tokio bounded `Sender`. The probe uses the vendored tokio 1.53.1 (`src
 - plain stand-ins (`Two<Ptr, Ptr>`) reach only 78% of mnemonics.
 The removal body `0x4d2ca30` (`remove_leaf_kv`, 3,177 B) pops an emptied root inside its closure, as `BTreeMap::retain`
 (through `ExtractIf`) does; with a `BTreeMap::remove` caller instead it is 3,065 B (`OccupiedEntry::remove_kv` only sets a
-flag). The insertion caller `0x51f0490` and `remove_kv_tracking` `0x4d37710` are already registered by other packets.
+flag).
+
+## The L1Map row removal (`0x4d2ec40`)
+
+The leaf stores 11 values of 0x30 bytes at `+0`, the parent at `+0x210`, 8-byte keys at `+0x218` and the length at
+`+0x272`. Its cleanup path calls the pair destructor `0x4c29830`, which drops an `L1Map` of 32-byte plain rows at value
+offset 0 (ring buffer freed with `cap*32`, or a tree walked with `dying_next` `0x51df460`) and nothing else, so the value is
+stand-in `Two<L1Map<u64, Words<3>>, Words<2>>`. Only a `retain` caller is given (`entries()`): with plain words as the
+value the body is 743 B (no destructor call, merges out of line), and an added `BTreeMap::remove` caller makes
+`merge_tracking_child_edge` a separate function (negative build in `offline.log`). Its caller `remove_kv_tracking`
+`0x4d30990` (746 B) is already registered by another packet; this build's copy has the same length but is not claimed.
+
+## Not solved: `0x4d1c300` (`remove_leaf_kv`, 3,110 B)
+
+Leaf: 32-byte keys (align 8) at `+0`, parent at `+0x160`, 0x178-byte values at `+0x168`, length at `+0x1192`. The
+pair destructor `0x4c2a450` frees a `Vec` of 32-byte rows at value offset 0 and tail-calls `0x4c32f40` (659 B) for the
+remaining 0x160 bytes, an enum with niche-tagged variants holding a `Vec` of 96-byte rows or L1Maps. The stand-in
+`Two<Vec<Words<4>>, OutOfLine<44>>` gives 3,278 B (88% of mnemonics, register allocation differs; negative build in
+`offline.log`), so the window is not registered.
+
+The insertion caller `0x51f0490` and `remove_kv_tracking` `0x4d37710` are already registered by other packets.
 
 ## Unknowns
 
@@ -75,11 +96,11 @@ flag). The insertion caller `0x51f0490` and `remove_kv_tracking` `0x4d37710` are
   `drop_in_place<guardenv::Observer>`; that is not checked here.
 - Equal library code does not identify its caller; the owner of the map is not established.
 
-## Other functions this build equals (not registered here)
+## Windows from other part lists
 
-With `--discover` the build also equals nine free FDEs on other part lists: `0x26d7800` (`insert_entry`, 513 B,
-rust-alloc-p03) and six `<Vec<T> as Drop>::drop` bodies of 426 bytes: `0x2826430`, `0x3d653a0`, `0x59cfcf0`
-(rust-alloc-p03) and `0x2826870`, `0x3d63250`, `0x59d5460` (foundation-p05), and two 194-byte `Vec::drop` bodies `0x59d0070`, `0x59d23e0` (rust-alloc-p05). `records.json` keeps the windows on this part list; the discovery output is in `offline.log`.
+The eight `vec::IntoIter` drops (`0x2826430` ... `0x59d23e0`) that `--discover` also finds in this build are registered
+by other compiled packets (rust-alloc-p03 iter drops, l1map616 driftsort, evm tx-group iter drop). Discovery skips extents
+that another packet registers, so this packet no longer records them (`offline.log` lists what discovery returns).
 
 ## Reproduction
 

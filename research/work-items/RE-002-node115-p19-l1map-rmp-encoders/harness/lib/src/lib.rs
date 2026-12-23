@@ -195,3 +195,20 @@ macro_rules! gl { ($($T:ty)*) => { $(
 macro_rules! glp { ($($T:ty)*) => { $(
     ser_all(&std::hint::black_box(PlainL::<$T> { a: Vec::new(), b: Vec::new() }));
 )* } }
+
+/// Vote-tracker values (layout of RE-008-node115-consensus-identity-batch-31): two maps, or a status and a map of them.
+macro_rules! blob { ($($n:ident $k:literal),*) => { $(
+    #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+    pub struct $n(pub [u8; $k]);
+    impl Serialize for $n {
+        #[inline(never)]
+        fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> { s.serialize_bytes(&self.0) }
+    }
+)* } }
+blob!(Y20 20, Y32 32, Y12 12, Z20 20);
+#[derive(Serialize)]
+pub enum QuorumStatus<V> { Q(V), N }
+#[derive(Serialize)]
+pub struct ValueState<A, B> { pub vks: L1Map<A, ()>, pub hvs: L1Map<B, ()> }
+#[derive(Serialize)]
+pub struct UniqueKeyState<V, A, B> { pub qst: QuorumStatus<V>, pub vts: L1Map<V, ValueState<A, B>> }

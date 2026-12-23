@@ -1,8 +1,14 @@
-//! Slot 2: materialized 288-byte spot book records. See
-//! RE-009-i11359-compact-spot-books for the two excluded record types.
+//! Slot 2: materialized 288-byte spot book records (0x5967d80 -> 0x5aba6e0 ->
+//! 0x5968690), shared by Slot 1 `perp_dexs` books. Covers all eight children,
+//! including 272-byte order records (`0x5aba080` -> `0x59689e0`), 224-byte inner
+//! account map entries (`0x4da1060` -> `0x59d7fe0`), and multi-height
+//! `BTreeSet<u64>` trees (`0x5330270`). See RE-009-i11359-compact-spot-books
+//! and RE-009-i11359-compact-spot-books-orders.
 use super::{Stream, group, signature_trackers::Reader, with_unit, word_leaf};
 use node115_abci::abci_hash::{ReductionNode, ReductionRow};
 use std::collections::{BTreeMap, BTreeSet};
+
+const NICHE_NONE: u64 = 1 << 63;
 
 fn word(b: &[u8], at: usize) -> u64 {
     u64::from_le_bytes(b[at..at + 8].try_into().unwrap())
@@ -38,6 +44,32 @@ impl<'a> Collection<'a> {
         }
         Some(result)
     }
+
+    fn ring_unique(
+        reader: &mut Reader<'a>,
+        rows: &[&[u8]],
+        at: usize,
+        width: usize,
+        key_width: usize,
+    ) -> Option<Self> {
+        let mut result = Self {
+            items: Vec::new(),
+            counts: Stream::new(),
+        };
+        for b in rows {
+            let field = &b[at..at + 32];
+            result.counts.append(&field[24..32]);
+            let mut seen = BTreeSet::new();
+            for row in reader.records(field, width)? {
+                if !seen.insert(&row[..key_width]) {
+                    return None;
+                }
+                result.items.push(row);
+            }
+        }
+        Some(result)
+    }
+
     fn dense(
         reader: &mut Reader<'a>,
         rows: &[&[u8]],
@@ -108,6 +140,286 @@ fn optional_words(rows: &[&[u8]], at: usize) -> Option<ReductionNode> {
     Some(group([words.finish(), tags.finish()]))
 }
 
+fn optional_unit_words(rows: &[&[u8]], at: usize) -> Option<ReductionNode> {
+    let mut words = Stream::new();
+    let mut tags = Stream::new();
+    for b in rows {
+        match u32::from_le_bytes(b[at..at + 4].try_into().ok()?) {
+            0 => tags.word(0),
+            1 => {
+                tags.word(1);
+                words.append(&b[at + 8..at + 16]);
+            }
+            _ => return None,
+        }
+    }
+    Some(group([with_unit(words.finish()), tags.finish()]))
+}
+
+fn niche_optional_unit_words(rows: &[&[u8]], at: usize) -> ReductionNode {
+    let mut words = Stream::new();
+    let mut tags = Stream::new();
+    for b in rows {
+        let v = word(b, at);
+        if v == 0 {
+            tags.word(0);
+        } else {
+            tags.word(1);
+            words.word(v);
+        }
+    }
+    group([with_unit(words.finish()), tags.finish()])
+}
+
+fn optional_dwords(rows: &[&[u8]], at: usize) -> Option<ReductionNode> {
+    let mut dwords = Stream::new();
+    let mut tags = Stream::new();
+    for b in rows {
+        match u32::from_le_bytes(b[at..at + 4].try_into().ok()?) {
+            0 => tags.word(0),
+            1 => {
+                tags.word(1);
+                dwords.append(&b[at + 4..at + 8]);
+            }
+            _ => return None,
+        }
+    }
+    Some(group([dwords.finish(), tags.finish()]))
+}
+
+fn bit_enum(rows: &[&[u8]], at: usize) -> Option<ReductionNode> {
+    let mut tags = Stream::new();
+    for b in rows {
+        if b[at] > 1 {
+            return None;
+        }
+        tags.word(u64::from(b[at]));
+    }
+    Some(group([tags.finish()]))
+}
+
+/// Shared 184-byte order core visitor `0x52071c0` (create `0x5207140`, 9 children).
+fn order_core(reader: &mut Reader<'_>, rows: &[&[u8]]) -> Option<ReductionNode> {
+    // [3] +0x10 (56B, 0x44e9d30): [0] Vec<u64> (+0x30), [1] Option<u64> (+0x10), [2] Option<u64> (+0x20)
+    let mut vec_u64 = Stream::new();
+    let mut vec_u64_counts = Stream::new();
+    for b in rows {
+        let field = &b[0x30..0x48];
+        vec_u64_counts.append(&field[16..24]);
+        for chunk in reader.vector(field, 8)?.chunks_exact(8) {
+            vec_u64.append(chunk);
+        }
+    }
+    let child3 = group([
+        Some(group([vec_u64.finish(), vec_u64_counts.finish()])),
+        Some(optional_words(rows, 0x10)?),
+        Some(optional_words(rows, 0x20)?),
+    ]);
+
+    // [4] +0x48 (16B, 0x44ea980): 11-arm enum (0..=10); arm 9 has qword payload at +0x50.
+    let mut tif_arm9 = Stream::new();
+    let mut tif_tags = Stream::new();
+    for b in rows {
+        let tag = word(b, 0x48);
+        match tag {
+            0..=8 | 10 => tif_tags.word(tag),
+            9 => {
+                tif_arm9.append(&b[0x50..0x58]);
+                tif_tags.word(9);
+            }
+            _ => return None,
+        }
+    }
+    let child4 = group([tif_arm9.finish(), tif_tags.finish()]);
+
+    // [5] +0xa1 (17B, 0x4d3ef30): Option<[u8; 16]> (byte tag 0/1, 16B payload at +0xa2).
+    let mut cloids = Stream::new();
+    let mut cloid_tags = Stream::new();
+    for b in rows {
+        match b[0xa1] {
+            0 => cloid_tags.word(0),
+            1 => {
+                cloids.append(&b[0xa2..0xb2]);
+                cloid_tags.word(1);
+            }
+            _ => return None,
+        }
+    }
+    let child5 = group([cloids.finish(), cloid_tags.finish()]);
+
+    // [6] +0x58 (56B, 0x4d3f6e0): niche Option<0x38B> (word(+0x58) == 1<<63 is None).
+    // Some -> 0x37b9710: [0] +0x20 20B Address, [1] +0x18 8B qword, [2] +0x00 Vec<32B> (0x3d69080 -> 0x37166a0).
+    let mut builder_some = Vec::new();
+    let mut builder_tags = Stream::new();
+    for b in rows {
+        if word(b, 0x58) == NICHE_NONE {
+            builder_tags.word(0);
+        } else {
+            builder_some.push(&b[0x58..0x90]);
+            builder_tags.word(1);
+        }
+    }
+    let builder_payload = if builder_some.is_empty() {
+        None
+    } else {
+        let mut sub_counts = Stream::new();
+        let mut sub_items = Vec::new();
+        for s in &builder_some {
+            let field = &s[0..24];
+            sub_counts.append(&field[16..24]);
+            sub_items.extend(reader.vector(field, 32)?.chunks_exact(32));
+        }
+        let sub_payload = if sub_items.is_empty() {
+            None
+        } else {
+            Some(group([
+                column(&sub_items, 8, 20),
+                column(&sub_items, 0, 8),
+            ]))
+        };
+        Some(group([
+            column(&builder_some, 0x20, 20),
+            column(&builder_some, 0x18, 8),
+            Some(group([sub_payload, sub_counts.finish()])),
+        ]))
+    };
+    let child6 = group([builder_payload, builder_tags.finish()]);
+
+    Some(group([
+        column(rows, 0x98, 8),
+        Some(optional_unit_words(rows, 0x00)?),
+        column(rows, 0xa0, 1),
+        Some(child3),
+        Some(child4),
+        Some(child5),
+        Some(child6),
+        Some(bit_enum(rows, 0xb2)?),
+        with_unit(column(rows, 0x90, 8)),
+    ]))
+}
+
+/// 272-byte vector element visitor `0x59689e0` (`0x5aba080` at book `+128`).
+fn history_entries(reader: &mut Reader<'_>, rows: &[&[u8]]) -> Option<ReductionNode> {
+    let mut tag0_rows = Vec::new();
+    let mut tag1_rows = Vec::new();
+    let mut tags = Stream::new();
+    for &b in rows {
+        match u32::from_le_bytes(b[0..4].try_into().ok()?) {
+            2 => {
+                tag0_rows.push(b);
+                tags.word(0);
+            }
+            0 | 1 => {
+                tag1_rows.push(b);
+                tags.word(1);
+            }
+            _ => return None,
+        }
+    }
+    let child0 = if tag0_rows.is_empty() {
+        None
+    } else {
+        column(&tag0_rows, 8, 8)
+    };
+    let child1 = if tag1_rows.is_empty() {
+        None
+    } else {
+        // 0x5206e20 (10 children)
+        let mut opt_enum5_vals = Stream::new();
+        let mut opt_enum5_tags = Stream::new();
+        for b in &tag1_rows {
+            match b[0x10d] {
+                5 => opt_enum5_tags.word(0),
+                v @ 0..=4 => {
+                    opt_enum5_vals.word(u64::from(v));
+                    opt_enum5_tags.word(1);
+                }
+                _ => return None,
+            }
+        }
+        let child7 = group([
+            opt_enum5_vals.finish().map(|n| group([Some(n)])),
+            opt_enum5_tags.finish(),
+        ]);
+        let cores = tag1_rows.iter().map(|b| &b[0x20..0xd8]).collect::<Vec<_>>();
+        Some(group([
+            Some(optional_words(&tag1_rows, 0x00)?),
+            Some(optional_words(&tag1_rows, 0x10)?),
+            column(&tag1_rows, 0x10c, 1),
+            with_unit(column(&tag1_rows, 0xe0, 8)),
+            with_unit(column(&tag1_rows, 0xe8, 8)),
+            Some(optional_dwords(&tag1_rows, 0xd8)?),
+            column(&tag1_rows, 0xf8, 20),
+            Some(child7),
+            Some(order_core(reader, &cores)?),
+            column(&tag1_rows, 0xf0, 8),
+        ]))
+    };
+    Some(group([child0, child1, tags.finish()]))
+}
+
+/// 216-byte inner account map value visitor `0x59d7fe0` (`0x4da1060`).
+fn inner_account_values(reader: &mut Reader<'_>, rows: &[&[u8]]) -> Option<ReductionNode> {
+    let mut tag0_rows = Vec::new();
+    let mut tag1_rows = Vec::new();
+    let mut tags = Stream::new();
+    for &b in rows {
+        match u32::from_le_bytes(b[0..4].try_into().ok()?) {
+            2 => {
+                tag0_rows.push(&b[8..]);
+                tags.word(0);
+            }
+            0 | 1 => {
+                tag1_rows.push(b);
+                tags.word(1);
+            }
+            _ => return None,
+        }
+    }
+    let child0 = if tag0_rows.is_empty() {
+        None
+    } else {
+        // 0x5aad4c0 (2 children): [0] order_core (+0x00..0xb8), [1] 3-child group (+0xc0, +0xb8, +0xc1)
+        let cores = tag0_rows.iter().map(|b| &b[0..0xb8]).collect::<Vec<_>>();
+        let tail = group([
+            column(&tag0_rows, 0xc0, 1),
+            with_unit(column(&tag0_rows, 0xb8, 8)),
+            Some(bit_enum(&tag0_rows, 0xc1)?),
+        ]);
+        Some(group([Some(order_core(reader, &cores)?), Some(tail)]))
+    };
+    let child1 = if tag1_rows.is_empty() {
+        None
+    } else {
+        // 0x59dcd70 (4 children): [0] +0xc8 niche opt, [1] +0xd0 niche opt, [2] +0x00 order_core, [3] +0xb8 0x5ab10b0
+        let cores = tag1_rows.iter().map(|b| &b[0..0xb8]).collect::<Vec<_>>();
+        let mut arm0 = Stream::new();
+        let mut arm1 = Stream::new();
+        let mut enum_tags = Stream::new();
+        for b in &tag1_rows {
+            match u32::from_le_bytes(b[0xb8..0xbc].try_into().ok()?) {
+                0 => {
+                    arm0.append(&b[0xc0..0xc8]);
+                    enum_tags.word(0);
+                }
+                1 => {
+                    arm1.append(&b[0xc0..0xc8]);
+                    enum_tags.word(1);
+                }
+                _ => return None,
+            }
+        }
+        let child3 = group([arm0.finish(), with_unit(arm1.finish()), enum_tags.finish()]);
+        Some(group([
+            Some(niche_optional_unit_words(&tag1_rows, 0xc8)),
+            Some(niche_optional_unit_words(&tag1_rows, 0xd0)),
+            Some(order_core(reader, &cores)?),
+            Some(child3),
+        ]))
+    };
+    Some(group([child0, child1, tags.finish()]))
+}
+
 fn pair(rows: &[&[u8]]) -> ReductionNode {
     group([column(rows, 8, 4), column(rows, 0, 8)])
 }
@@ -161,33 +473,81 @@ fn dense_tables(reader: &mut Reader<'_>, rows: &[&[u8]]) -> Option<ReductionNode
     Some(group([Some(table)]))
 }
 
-// Only a single leaf is admitted. A positive height requires the full
-// parent and edge traversal before it could contribute to the report.
-fn set_leaves(rows: &[&[u8]], inputs: &BTreeMap<u64, &[u8]>) -> Option<ReductionNode> {
-    let mut seen = BTreeSet::new();
+struct U64SetWalk<'a> {
+    inputs: &'a BTreeMap<u64, &'a [u8]>,
+    visited: &'a mut BTreeSet<u64>,
+    distinct: BTreeSet<u64>,
+    count: usize,
+    members: &'a mut Stream,
+}
+
+impl U64SetWalk<'_> {
+    fn visit(&mut self, id: u64, height: u64, parent: u64, edge: usize) -> Option<()> {
+        if id == 0 || !self.visited.insert(id) {
+            return None;
+        }
+        let node = *self.inputs.get(&id)?;
+        node.get(..0x68)?;
+        let half = |off| u16::from_le_bytes(node[off..off + 2].try_into().unwrap()) as usize;
+        let len = half(0x62);
+        if !(1..=11).contains(&len)
+            || word(node, 0) != parent
+            || (parent != 0 && half(0x60) != edge)
+        {
+            return None;
+        }
+        if height > 0 {
+            node.get(..0x68 + (len + 1) * 8)?;
+        }
+        for i in 0..=len {
+            if height > 0 {
+                let next = word(node, 0x68 + i * 8);
+                self.visit(next, height - 1, id, i)?;
+            }
+            if i < len {
+                let off = 8 + i * 8;
+                let key = word(node, off);
+                if self.distinct.len() == self.count || !self.distinct.insert(key) {
+                    return None;
+                }
+                self.members.append(&node[off..off + 8]);
+            }
+        }
+        Some(())
+    }
+}
+
+/// Multi-height `BTreeSet<u64>` visitor (`0x5330270`) shared by `spot_books`
+/// and `perp_dexs`. Walks height 0 and arbitrary positive heights in order.
+pub(super) fn u64_set_rows(
+    rows: &[&[u8]],
+    at: usize,
+    inputs: &BTreeMap<u64, &[u8]>,
+) -> Option<ReductionNode> {
+    let mut visited = BTreeSet::new();
     let mut members = Stream::new();
     for b in rows {
-        let n = usize::try_from(word(b, 80)).ok()?;
-        if n == 0 {
+        let count = usize::try_from(word(b, at + 16)).ok()?;
+        if count == 0 {
             continue;
         }
-        let id = word(b, 64);
-        if n > 11 || word(b, 72) != 0 || id == 0 || !seen.insert(id) {
+        let height = word(b, at + 8);
+        if height > u64::from(count.ilog2()) || count > inputs.len().saturating_mul(11) {
             return None;
         }
-        let node = inputs.get(&id)?.get(..0x68)?;
-        if word(node, 0) != 0 || node[0x62..0x64] != (n as u16).to_le_bytes() {
+        let mut walk = U64SetWalk {
+            inputs,
+            visited: &mut visited,
+            distinct: BTreeSet::new(),
+            count,
+            members: &mut members,
+        };
+        walk.visit(word(b, at), height, 0, 0)?;
+        if walk.distinct.len() != count {
             return None;
-        }
-        let mut distinct = BTreeSet::new();
-        for key in node[8..8 + n * 8].chunks_exact(8) {
-            if !distinct.insert(key) {
-                return None;
-            }
-            members.append(key);
         }
     }
-    Some(group([members.finish(), column(rows, 80, 8)]))
+    Some(group([members.finish(), column(rows, at + 16, 8)]))
 }
 
 fn accounts(
@@ -197,14 +557,16 @@ fn accounts(
 ) -> Option<ReductionNode> {
     Collection::ring(reader, rows, 232, 112)?.map(|items| {
         let values = items.iter().map(|b| &b[24..]).collect::<Vec<_>>();
-        let set = set_leaves(&values, inputs)?;
+        let set = u64_set_rows(&values, 64, inputs)?;
         let queue =
             Collection::ring(reader, &values, 0, 8)?.list(|entries| column(entries, 0, 8))?;
-        // 0x4da1060 has 224-byte rows with a distinct nested visitor.
-        if values.iter().any(|v| word(v, 56) != 0) {
-            return None;
-        }
-        let inner = group([None, None, column(&values, 56, 8)]);
+        let inner = Collection::ring_unique(reader, &values, 32, 224, 8)?.map(|entries| {
+            let vals = entries.iter().map(|b| &b[8..]).collect::<Vec<_>>();
+            Some((
+                column(entries, 0, 8),
+                Some(inner_account_values(reader, &vals)?),
+            ))
+        })?;
         let payload = group([Some(set), Some(queue), Some(inner)]);
         Some((column(items, 0, 20), Some(payload)))
     })
@@ -215,15 +577,20 @@ pub(super) fn book_values(
     inputs: &BTreeMap<u64, &[u8]>,
     books: &[&[u8]],
 ) -> Option<ReductionNode> {
-    // 0x5aba080 would visit 272-byte records for a nonempty vector.
-    if books.iter().any(|b| word(b, 144) != 0) {
-        return None;
+    let mut history_items = Vec::new();
+    for b in books {
+        history_items.extend(reader.vector(&b[128..152], 272)?.chunks_exact(272));
     }
+    let history_payload = if history_items.is_empty() {
+        None
+    } else {
+        Some(history_entries(reader, &history_items)?)
+    };
     let sides = sides(reader, books)?;
     let pairs = Collection::dense(reader, books, 0, 24, 8, 8)?
         .map(|rows| Some((column(rows, 8, 8), column(rows, 16, 8))))?;
     let tables = dense_tables(reader, books)?;
-    let history = group([None, column(books, 144, 8)]);
+    let history = group([history_payload, column(books, 144, 8)]);
     let counters = group([Some(history), column(books, 152, 8), column(books, 160, 8)]);
     let accounts = accounts(reader, inputs, books)?;
     Some(group([

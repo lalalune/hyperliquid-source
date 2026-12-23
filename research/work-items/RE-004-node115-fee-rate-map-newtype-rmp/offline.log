@@ -1,0 +1,13 @@
+$ python3 research/work-items/RE-004-node115-fee-rate-map-newtype-rmp/verify.py --build
+built Serializer$GT$24serialize_newtype_struct17ha456ebc8306bce25E 384 bytes
+built Serializer$GT$24serialize_newtype_struct17h50b55d9ecae1dcc2E 772 bytes
+negative control (unpatched harness): newtype writers calling write_f64 and Tuple end, sizes []
+node115-fees-rate-map-newtype-rmp-226b810 0x226b810 {'bytes': 384, 'raw_equal_bytes': 356, 'relocation_qualified': True} 9 relocations bound, 384 one-bit corruptions rejected
+node115-fees-rate-map-newtype-rmp-owned-2276490 0x2276490 {'bytes': 772, 'raw_equal_bytes': 738, 'relocation_qualified': True} 11 relocations bound, 772 one-bit corruptions rejected
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 2 windows, 1156 bytes relocation-qualified
+$ python3 research/work-items/RE-004-node115-fee-rate-map-newtype-rmp/verify.py
+node115-fees-rate-map-newtype-rmp-226b810 0x226b810 {'bytes': 384, 'raw_equal_bytes': 356, 'relocation_qualified': True} 9 relocations bound, 384 one-bit corruptions rejected
+node115-fees-rate-map-newtype-rmp-owned-2276490 0x2276490 {'bytes': 772, 'raw_equal_bytes': 738, 'relocation_qualified': True} 11 relocations bound, 772 one-bit corruptions rejected
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 2 windows, 1156 bytes relocation-qualified
+$ python3 /home/user/bin/overlaps.py
+$ python3 tools/byte_window_overlaps.py

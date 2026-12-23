@@ -20,7 +20,7 @@ pub struct Meta {
 /// Target `0x3d1a070` (395 B).
 #[inline(never)]
 pub fn scale_3d1a070(meta: &Meta, spot: usize) -> u64 {
-    let token = meta.spot_infos[spot][0];
+    let token = crate::spot_meta::spot(&meta.spot_infos, spot)[0];
     if meta.listed.contains(&token) {
         return 100_000_000;
     }

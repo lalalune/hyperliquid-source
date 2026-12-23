@@ -1,0 +1,52 @@
+TARGET artifacts/node/115/hl-node sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE apply_block_primary      [0x5a04e40, 0x5a065f8)  6072 B sha256=0b02c1aa99162134
+FDE apply_block_sibling      [0x5a06600, 0x5a07eb6)  6326 B sha256=72ae4b6f83000868
+FDES_VERIFIED count=45/45 (x86_115 + GNU readelf -wf)
+GOT_RELATIVE verified=17/17
+RODATA_LOCATIONS strings=10/10 locations=10/10
+SIBLING_DIFF 0x5a04e40(6072B,1183insns,27calls)~0x5a06600(6326B,1247insns,30calls): shared_calls=22 primary_only=5 sibling_only=8
+COVERAGE primary 0x5a04e40 reachable=1018/1018 (total=1018/1183, excluded=140_unwind+10_pad+10_post_diverge+5_dead_grow)
+EMULATION vectors=76 ok=56 panicked=20 poison_independence=76/76 (0xA5/0x00/0xCC)
+VECTORS_OK count=76 sha256=77033044d9d29e4ad031912e2e52df15a60e92fed08e5a4f92ea3c2c74fcde4a
+ELF_MUTANT M01_guard_freeze_below_unsigned    va=0x5a04edf 82->8c case=a02_guard_freeze_below_unsigned KILLED (semantic)
+ELF_MUTANT M02_guard_state_frozen_eq          va=0x5a04ee5 84->85 case=a03_guard_state_frozen_eq KILLED (semantic)
+ELF_MUTANT M03_guard_round_gt_parent          va=0x5a04eee 86->8e case=a07_guard_round_unsigned_high_passes KILLED (semantic)
+ELF_MUTANT M04_guard_parent_round_eq          va=0x5a04f00 85->84 case=a08_guard_parent_round_mismatch KILLED (semantic)
+ELF_MUTANT M05_guard_parent_time_w0           va=0x5a04f1b 85->84 case=a09_guard_parent_time_w0_mismatch KILLED (semantic)
+ELF_MUTANT M06_guard_parent_time_w1           va=0x5a04f24 85->84 case=a10_guard_parent_time_w1_mismatch KILLED (semantic)
+ELF_MUTANT M07_guard_action_count_eq          va=0x5a04f4d 85->84 case=a11_guard_action_count_mismatch KILLED (semantic)
+ELF_MUTANT M08_guard_features_tag_3           va=0x5a04f58 03->04 case=a14_guard_features_tag4 KILLED (semantic)
+ELF_MUTANT M09_tls_inc_saturating_cmovne      va=0x5a04fad 45->44 case=b13_tls_depth_saturates_u64max KILLED (semantic)
+ELF_MUTANT M10_action_arc_offset_0x10         va=0x5a05248 10->18 case=b02_one_action_arc_wrap KILLED (semantic)
+ELF_MUTANT M11_payload_sentinel_je            va=0x5a051a7 84->85 case=b05_payload_sentinel_at_1_of_3 KILLED (semantic)
+ELF_MUTANT M12_merged_sentinel_je             va=0x5a053d2 84->85 case=b09_merged_sentinel_at_1_of_3 KILLED (semantic)
+ELF_MUTANT M13_replaced_vec_dealloc_gate      va=0x5a0548a 84->85 case=b10_merged_replaced_drops_and_dealloc KILLED (semantic)
+ELF_MUTANT M14_map_c_iter_tag_2               va=0x5a0550d 02->01 case=b01_empty_block_normal KILLED (semantic)
+ELF_MUTANT M15_replay_mode_branch_cmp2        va=0x5a055f6 02->01 case=c01_replay_ok_match KILLED (semantic)
+ELF_MUTANT M16_replay_height_eq_branch        va=0x5a0561e 84->85 case=c04_replay_height_mismatch_panics KILLED (semantic)
+ELF_MUTANT M17_raw_wm_unsigned_setb           va=0x5a0578c 92->9c case=d08_raw_q_unsigned_beats_prev KILLED (semantic)
+ELF_MUTANT M18_dig_wm_unsigned_setb           va=0x5a05bf8 92->9c case=d16_dig_q_unsigned_beats_prev KILLED (semantic)
+ELF_MUTANT M19_sse_digest_eq_mask_0xffff      va=0x5a05d24 ff->fe case=e03_btree_leaf1_hit_and_misses KILLED (semantic)
+ELF_MUTANT M20_vecdeque_wrap_cmovae           va=0x5a05e23 43->42 case=e10_vecdeque_hit_wrap_around KILLED (semantic)
+ELF_MUTANT M21_prune_cutoff_sat_add1          va=0x5a05829 45->44 case=f05_prune_u64max_saturating_cutoff KILLED (semantic)
+ELF_MUTANT M22_freeze_changed_setne           va=0x5a05ffb 95->94 case=f10_freeze_some_to_diff KILLED (semantic)
+ELF_MUTANTS_OK killed=22/22 fault_kills=0 objdump_verified=22/22
+RUST_BASELINE rc=0 test result: ok.
+RUST_MUTANT R01_freeze_below_skips_check       rc=101 test result: FAILED. KILLED
+RUST_MUTANT R02_state_frozen_skips_eq          rc=101 test result: FAILED. KILLED
+RUST_MUTANT R03_round_ge_instead_of_gt         rc=101 test result: FAILED. KILLED
+RUST_MUTANT R04_features_tag_allows_4          rc=101 test result: FAILED. KILLED
+RUST_MUTANT R05_tls_inc_wrapping               rc=101 test result: FAILED. KILLED
+RUST_MUTANT R06_tls_dec_wrapping               rc=101 test result: FAILED. KILLED
+RUST_MUTANT R07_action_arc_offset_wrong        rc=101 test result: FAILED. KILLED
+RUST_MUTANT R08_payload_sentinel_continues     rc=101 test result: FAILED. KILLED
+RUST_MUTANT R09_merged_sentinel_continues      rc=101 test result: FAILED. KILLED
+RUST_MUTANT R10_replay_skips_height_assert     rc=101 test result: FAILED. KILLED
+RUST_MUTANT R11_raw_wm_signed_compare          rc=101 test result: FAILED. KILLED
+RUST_MUTANT R12_digest_mismatch_ignored        rc=101 test result: FAILED. KILLED
+RUST_MUTANT R13_prune_cutoff_wrapping          rc=101 test result: FAILED. KILLED
+RUST_MUTANT R14_freeze_changed_inverted        rc=101 test result: FAILED. KILLED
+RUST_MUTANT R15_raw_history_not_updated        rc=101 test result: FAILED. KILLED
+RUST_MUTANT R16_digest_history_not_updated     rc=101 test result: FAILED. KILLED
+RUST_MUTANTS_OK 16/16 killed
+ALL_OK vectors=76 elf_mutants=22/22 fault_kills=0 objdump_verified=22/22 rust_mutants=16/16

@@ -1,0 +1,62 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "start": 94721792,
+   "end": 94721978,
+   "source_offset": 0,
+   "target_body_sha256": "862d351cb5332fad0045c7c5452ec10b8300f348396e9658f25f71c8f988fd0e",
+   "source_body_sha256": "955ea2f6c61353d122b65b50db86a87a11ccd8c49c23476f5708a4312ffb2fbb",
+   "bytes": 186,
+   "relocation_bytes": 16,
+   "non_relocation_bytes": 170,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 55,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 123,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 174,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 182,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x5a50710",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x63f0a50"
+   ],
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "owner_evidence": "only caller 0x59e8950 in 0x59e8790, registered as rayon_core 1.12.1 Registry::in_worker_cross; the Ok arm tail-calls 0x5a50710, registered (RE-012 wave 7) as drop_in_place::<OptStrVec72>, a node-runtime type whose five unit variants use the String capacity niche (JobResult None/Ok/Panic decoded from word 0 minus 0x8000000000000005)",
+   "role": "drop glue of the rayon StackJob used by Registry::in_worker_cross for a job returning OptStrVec72: only the JobResult field needs drop (Ok: tail call to the OptStrVec72 drop, Panic: Box<dyn Any + Send> drop inlined on both paths)",
+   "rust_type": "core::ptr::drop_in_place::<rayon_core::job::StackJob<SpinLatch, in_worker_cross::<install::<fn() -> R, R>>::{closure}, R>> (rayon-core 1.12.1; R = Leaf72, an opaque stand-in with the niche use of OptStrVec72)",
+   "codegen_units": 16,
+   "operand_pairs": {
+    "0x5a50710": "_ZN1m12n115_5a50710",
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x63f0a50": "_Unwind_Resume"
+   },
+   "lsda_call_sites": 3,
+   "lsda_equal": true
+  }
+ ]
+}

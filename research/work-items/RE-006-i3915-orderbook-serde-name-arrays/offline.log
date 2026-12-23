@@ -1,0 +1,52 @@
+$ python3 research/work-items/RE-006-i3915-orderbook-serde-name-arrays/names.py --scan
+0x642edd0 4 of run 4 ['na', 'normalTpsl', 'positionTpsl', 'p'] referenced by 0x23bc530 0x23bc6d0 0x23bc860 0x23bc920 0x241c0b0 0x241c160
+0x642f9e0 4 of run 4 ['c', 'core', 't', 'trigger'] referenced by 0x23fc1a0 0x23fc6e0
+0x6432908 4 of run 4 ['a', 'asset', 'o', 'oid'] referenced by 0x20104a0 0x20d4fa0 0x25cf8c0 0x25cf9c0
+0x6432c48 2 of run 2 ['asset', 'cloid'] referenced by 0x2087640 0x20890a0 0x25d20e0 0x25d21c0
+0x6432e00 20 of run 20 ['p', 'prev_key', 'n', 'next_key', 'i', 'is_position_tpsl', 'r', 'resting_sz', 'O', 'orig_sz', 'P', 'priority_rate', 'u', 'user', 't', 'tif', 'c', 'core', 'o', 'oid'] referenced by 0x24056c0 0x2405b20
+0x6440458 14 of run 14 ['a', 'asset', 'b', 'isBuy', 'limitPx', 'p', 's', 'sz', 'r', 'reduceOnly', 'orderType', 't', 'c', 'cloid'] referenced by 0x2893c80 0x2893d90
+0x6451160 4 of run 4 ['a', 'b', 'c', 'r'] referenced by 0x23fc1a0 0x23fc6e0
+0x646e858 4 of run 4 ['a', 'b', 'c', 'r'] referenced by 0x38d1e20 0x38d2260
+0x6475e10 4 of run 4 ['a', 'asset', 'o', 'oid'] referenced by 0x39ff170 0x3a50a40 0x3bd0e00 0x3bd0f00
+0x64763a0 14 of run 14 ['a', 'asset', 'b', 'isBuy', 'limitPx', 'p', 's', 'sz', 'r', 'reduceOnly', 'orderType', 't', 'c', 'cloid'] referenced by 0x3be4300 0x3be4410
+0x6483b88 4 of run 4 ['na', 'normalTpsl', 'positionTpsl', 'p'] referenced by 0x41fd920 0x41fdab0 0x41fdc70 0x41fdd10 0x4221100 0x42211b0
+0x648bfd8 4 of run 4 ['c', 'core', 't', 'trigger'] referenced by 0x38d1e20 0x38d2260
+0x6492858 2 of run 2 ['asset', 'cloid'] referenced by 0x39bae10 0x3a6b2d0 0x4691d70 0x4691e60
+0x64a0e50 4 of run 4 ['na', 'normalTpsl', 'positionTpsl', 'p'] referenced by 0x50b6160 0x50b6300 0x50d88f0
+0x64a2ba8 4 of run 4 ['a', 'asset', 'o', 'oid'] referenced by 0x5171bc0 0x5723120
+0x64a2c28 22 of run 22 ['l', 'limit', 'm', 'market', 'T', 'takeProfitMarket', 't', 'takeProfitLimit', 'S', 'stopMarket', 's', 'stopLimit', 'closeForVaultWithdrawal', 'v', 'd', 'spotDustConversion', 'b', 'borrowLendLiquidation', 'twapSlice', 'w', 'trailingStopMarket', 'z'] referenced by 0x5171ee0 0x51725e0
+0x64a3178 2 of run 2 ['asset', 'cloid'] referenced by 0x51759e0 0x56c3eb0
+0x64a33b8 14 of run 14 ['a', 'asset', 'b', 'isBuy', 'limitPx', 'p', 's', 'sz', 'r', 'reduceOnly', 'orderType', 't', 'c', 'cloid'] referenced by 0x5179d50
+0x64b08c8 4 of run 4 ['B', 'Bid', 'A', 'Ask'] referenced by 0x57c1ad0 0x57c1bd0
+0x64b5c10 3 of run 3 ['b', 'f', 's'] referenced by 0x56f9ac0 0x58d6d60 0x58d6e30
+0x64b7e08 2 of run 2 ['Pct', 'Px'] referenced by 0x59ff030 0x59ff100
+21 name arrays referenced only by orderbook code windows; 11 distinct; 2224 B; skipped {'a referencing function is not an untagged orderbook window': 958, 'overlaps a registered data window': 3}
+$ python3 research/work-items/RE-006-i3915-orderbook-serde-name-arrays/names.py --build $PROBE
+rustc 1.95.0 (59807616e 2026-04-14); cargo +1.95.0 build --release --offline, CARGO_INCREMENTAL=0
+$ python3 research/work-items/RE-006-i3915-orderbook-serde-name-arrays/names.py --objects $PROBE
+probe name arrays 11 for 21 #115 records
+$ python3 research/work-items/RE-006-i3915-orderbook-serde-name-arrays/names.py --verify
+0x642edd0 64 B raw_equal True ['na', 'normalTpsl', 'positionTpsl', 'p']
+0x642f9e0 64 B raw_equal True ['c', 'core', 't', 'trigger']
+0x6432908 64 B raw_equal True ['a', 'asset', 'o', 'oid']
+0x6432c48 32 B raw_equal True ['asset', 'cloid']
+0x6432e00 320 B raw_equal True ['p', 'prev_key', 'n', 'next_key', 'i', 'is_position_tpsl', 'r', 'resting_sz', 'O', 'orig_sz', 'P', 'priority_rate', 'u', 'user', 't', 'tif', 'c', 'core', 'o', 'oid']
+0x6440458 224 B raw_equal True ['a', 'asset', 'b', 'isBuy', 'limitPx', 'p', 's', 'sz', 'r', 'reduceOnly', 'orderType', 't', 'c', 'cloid']
+0x6451160 64 B raw_equal True ['a', 'b', 'c', 'r']
+0x646e858 64 B raw_equal True ['a', 'b', 'c', 'r']
+0x6475e10 64 B raw_equal True ['a', 'asset', 'o', 'oid']
+0x64763a0 224 B raw_equal True ['a', 'asset', 'b', 'isBuy', 'limitPx', 'p', 's', 'sz', 'r', 'reduceOnly', 'orderType', 't', 'c', 'cloid']
+0x6483b88 64 B raw_equal True ['na', 'normalTpsl', 'positionTpsl', 'p']
+0x648bfd8 64 B raw_equal True ['c', 'core', 't', 'trigger']
+0x6492858 32 B raw_equal True ['asset', 'cloid']
+0x64a0e50 64 B raw_equal True ['na', 'normalTpsl', 'positionTpsl', 'p']
+0x64a2ba8 64 B raw_equal True ['a', 'asset', 'o', 'oid']
+0x64a2c28 352 B raw_equal True ['l', 'limit', 'm', 'market', 'T', 'takeProfitMarket', 't', 'takeProfitLimit', 'S', 'stopMarket', 's', 'stopLimit', 'closeForVaultWithdrawal', 'v', 'd', 'spotDustConversion', 'b', 'borrowLendLiquidation', 'twapSlice', 'w', 'trailingStopMarket', 'z']
+0x64a3178 32 B raw_equal True ['asset', 'cloid']
+0x64a33b8 224 B raw_equal True ['a', 'asset', 'b', 'isBuy', 'limitPx', 'p', 's', 'sz', 'r', 'reduceOnly', 'orderType', 't', 'c', 'cloid']
+0x64b08c8 64 B raw_equal True ['B', 'Bid', 'A', 'Ask']
+0x64b5c10 48 B raw_equal True ['b', 'f', 's']
+0x64b7e08 32 B raw_equal True ['Pct', 'Px']
+21 of 21 arrays raw-equal, 2224 B
+$ python3 research/work-items/RE-006-i3915-orderbook-serde-name-arrays/names.py --register
+registered 21 data windows 2224 B

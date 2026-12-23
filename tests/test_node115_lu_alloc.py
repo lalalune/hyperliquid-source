@@ -90,7 +90,7 @@ class TestAlloc(unittest.TestCase):
     def test_manifest_coverage(self):
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as f:
             lines = [l.strip() for l in f if l.strip()]
-        self.assertEqual(len(lines), 15)
+        self.assertEqual(len(lines), 16)
         rc = subprocess.run(["sha256sum", "-c", "MANIFEST.sha256"],
                             cwd=PACKET, capture_output=True, text=True)
         self.assertEqual(rc.returncode, 0, rc.stdout + rc.stderr)

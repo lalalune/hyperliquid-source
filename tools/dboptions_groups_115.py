@@ -69,7 +69,11 @@ def _field(obj, name):
         for key in state:
             if type(key) is str and key == name:
                 return state[key]
-    raise ValueError("%s is missing field %s" % (type(obj).__name__, name))
+    # Static refusal: type(obj).__name__ is a metaclass
+    # attribute lookup, so a hostile metaclass __name__ could
+    # raise (or run side effects) while formatting this
+    # refusal and replace the ValueError with its own error.
+    raise ValueError("missing field %s" % name)
 
 
 class OptionGroup:

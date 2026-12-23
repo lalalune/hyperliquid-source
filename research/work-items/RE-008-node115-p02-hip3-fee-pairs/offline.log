@@ -1,0 +1,15 @@
+$ (cd research/work-items/RE-008-node115-p02-hip3-fee-pairs/harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/hf RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked)
+(build output: Finished release profile)
+$ python3 research/work-items/RE-008-node115-p02-hip3-fee-pairs/census.py --write $TMPDIR/hf/release/deps
+('foundation', 'vendored-crates') 3 1005
+windows 3 bytes 1005 {}
+$ python3 research/work-items/RE-008-node115-p02-hip3-fee-pairs/census.py --verify --rebuild $TMPDIR/hf/release/deps
+verified 3 windows 1005 bytes 925 raw-equal
+
+control: the RE-007-node115-dex-registry-identity-batch-9 harness unchanged (key usize), symbol-mangling-version=v0 to read generic arguments
+$ (cd research/work-items/RE-007-node115-dex-registry-identity-batch-9/harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/hc RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" cargo +1.95.0 build --release --offline --locked)
+    Finished `release` profile [optimized] target(s) in 45.45s
+$ nm -S --defined-only $TMPDIR/hc/release/deps/alt_state_decode_bin-*.alt_state_decode-*.rcgu.o.rcgu.o | c++filt | grep TupleVisitor.*Hip3DeployerFeeState.*visit_seq.*SeqDeserializer  (size in decimal)
+318    <<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<usize, alt_state_decode::dex::Hip3DeployerFeeState> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::ite
+376    <<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<alt_state_decode::dex::Hip3DeployerFeeState, alt_state_decode::dex::Hip3DeployerFeeState> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::ada
+target 0x47ed0b0, 0x2f9da40, 0x1821dd0: 335 bytes each (FDE)

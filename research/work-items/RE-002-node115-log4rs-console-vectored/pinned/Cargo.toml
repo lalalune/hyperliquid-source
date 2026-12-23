@@ -1,0 +1,14 @@
+[package]
+license = "MIT"
+name = "log4rs_console_vectored"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+log = "=0.4.35"
+log4rs = { version = "=1.3.0", default-features = false, features = ["console_appender", "rolling_file_appender", "compound_policy", "fixed_window_roller", "size_trigger", "pattern_encoder", "gzip", "file_appender"] }
+tikv-jemallocator = "=0.6.0"
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+

@@ -299,5 +299,19 @@ class SectionsHxExactTests(_ut.TestCase):
         self.assertEqual(ns["shx"](16), "0x10")
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_insn_fields_refused(self):
+        insn = disp400.Insn(0x1000, b"\x90", "nop # 1005")
+        self.assertEqual(insn.end, 0x1001)
+        self.assertEqual(insn.comment_target(), 0x1005)
+        for field, call in (("va", lambda i: i.end),
+                            ("data", lambda i: i.end),
+                            ("comment", lambda i: i.comment_target())):
+            insn = disp400.Insn(0x1000, b"\x90", "nop # 1005")
+            delattr(insn, field)
+            with self.assertRaises(ValueError):
+                call(insn)
+
 if __name__ == "__main__":
     unittest.main()

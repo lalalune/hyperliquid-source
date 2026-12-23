@@ -1,0 +1,30 @@
+# RE-010-i3912-ordertype-rmp offline log
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+[exit 0]
+$ sh research/work-items/RE-010-i3912-ordertype-rmp/rebuild.sh work/ot-a
+rustc 1.95.0 (59807616e 2026-04-14)
+0
+    Finished `release` profile [optimized] target(s) in 37.89s
+verified 1 windows 407 bytes 359 raw-equal; 359 one-bit changes rejected
+rebuild gives the same 1 bodies
+[exit 0]
+$ python3 -B research/work-items/RE-010-i3912-ordertype-rmp/packet.py --packet research/work-items/RE-010-i3912-ordertype-rmp --verify
+verified 1 windows 407 bytes 359 raw-equal; 359 one-bit changes rejected
+[exit 0]
+$ python3 -B research/work-items/RE-010-i3912-ordertype-rmp/scan.py
+0x4497bc0: 84 FDEs of 407 bytes, 0 equal outside 12 fields: none
+[exit 0]
+$ python3 tools/run_tests.py --only tests/test_ordertype_rmp_115.py
+
+[1/1] test_ordertype_rmp_115.py
+test_registered_window_is_the_packet_window (test_ordertype_rmp_115.OrderTypeRmp.test_registered_window_is_the_packet_window) ... ok
+test_saved_window_and_one_bit_controls (test_ordertype_rmp_115.OrderTypeRmp.test_saved_window_and_one_bit_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.404s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+[exit 0]

@@ -30,7 +30,7 @@ class StaticPacketTests(unittest.TestCase):
                 offset, _ = collector.read(self.data, int(address, 16), len(bytes.fromhex(raw)))
                 mutated[offset] ^= 1
                 with self.assertRaisesRegex(ValueError, 'changed native anchor'):
-                    collector.anchors(mutated)
+                    collector.anchors(bytes(mutated))
                 mutated[offset] ^= 1
 
     def test_actual_semantic_sites_reject_counterfactuals(self):
@@ -40,7 +40,7 @@ class StaticPacketTests(unittest.TestCase):
             changed[offset] = value
             with self.subTest(address=hex(address)):
                 with self.assertRaisesRegex(ValueError, 'changed native anchor'):
-                    collector.anchors(changed)
+                    collector.anchors(bytes(changed))
 
     def test_actual_dispatch_table_corruption_rejected(self):
         table = collector.CONFIG['tables'][0]
@@ -48,7 +48,7 @@ class StaticPacketTests(unittest.TestCase):
         changed = bytearray(self.data)
         changed[offset] ^= 1
         with self.assertRaisesRegex(ValueError, 'changed dispatch data'):
-            collector.anchors(changed)
+            collector.anchors(bytes(changed))
 
     def test_wrong_identity_fails_before_native_tools_and_output(self):
         mutated = bytearray(self.data)

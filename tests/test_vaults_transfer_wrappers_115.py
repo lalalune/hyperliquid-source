@@ -425,6 +425,26 @@ class DeletedFieldControls(_ut.TestCase):
         mem.write(TOOL_MOD.HEAP_BASE, 8, 0x1122334455667788)
         self.assertEqual(mem.read(TOOL_MOD.HEAP_BASE, 8), 0x1122334455667788)
 
+class OffsetDrawLcgGuard(unittest.TestCase):
+    def test_guards(self):
+        img = object.__new__(T.Image)
+        img.blob = bytes(32)
+        img.mapped = [{"address": 0x1000, "offset": 0, "size": 16,
+                       "type": 1}]
+        self.assertEqual(img.offset(0x1000), 0)
+        for va in (float(0x1000), True, "4096"):
+            with self.assertRaises(ValueError):
+                img.offset(va)
+        draw = T.Draw(0x5EED5A17)
+        self.assertTrue(0 <= draw.u(10) < 10)
+        for bound in (0, -1, 2.5, True, "10"):
+            with self.assertRaises(ValueError):
+                draw.u(bound)
+        for seed in (-1, T.M64 + 1, True, 1.5):
+            with self.assertRaises(ValueError):
+                next(T.lcg(seed))
+        self.assertIsInstance(next(T.lcg(0)), int)
+
 
 if __name__ == "__main__":
     unittest.main()

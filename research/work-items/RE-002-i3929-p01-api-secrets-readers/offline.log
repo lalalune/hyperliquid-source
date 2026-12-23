@@ -1,0 +1,81 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ grep -A1 -E "name = .(serde|serde_core|serde_derive|serde_json|rmp|rmp-serde|tikv-jemallocator|tikv-jemalloc-sys|indexmap|hashbrown).$" research/work-items/RE-002-i3929-p01-api-secrets-readers/harness/Cargo.lock
+name = "hashbrown"
+version = "0.17.2"
+--
+name = "indexmap"
+version = "2.15.0"
+--
+name = "rmp"
+version = "0.8.14"
+--
+name = "rmp-serde"
+version = "1.3.0"
+--
+name = "serde"
+version = "1.0.229"
+--
+name = "serde_core"
+version = "1.0.229"
+--
+name = "serde_derive"
+version = "1.0.229"
+--
+name = "serde_json"
+version = "1.0.152"
+--
+name = "tikv-jemalloc-sys"
+version = "0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7"
+--
+name = "tikv-jemallocator"
+version = "0.6.0"
+
+$ sed -n 570p src/global-constants/vendor/serde_json-1.0.152/src/read.rs; sed -n 570p ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_json-1.0.154/src/read.rs
+        self.index += 1;
+impl<'a> Read<'a> for SliceRead<'a> {
+
+$ # node read.rs Location 0x63ff260: line 570 col 9 (0x23a, 9); 1.0.152 has self.index += 1 there, 1.0.154 does not
+
+$ rm -rf $TMPDIR/pk-target; CARGO_TARGET_DIR=$TMPDIR/pk-target RUSTFLAGS="-C save-temps" CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-002-i3929-p01-api-secrets-readers/harness/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 21.41s
+
+$ (cd research/work-items/RE-002-i3929-p01-api-secrets-readers && python3 match.py --generate $TMPDIR/pk-target/release/deps --packet . | tail -1)
+20 windows, 82419 bytes, 77896 raw-equal bytes, 0 raw-equal windows, 18 distinct bodies, references {"callee-differs": 71, "callee-equal": 645, "callee-not-in-build": 213, "data-equal": 174, "data-not-in-build": 25, "import-equal": 20, "location-equal-below-crate": 89}
+
+$ (cd research/work-items/RE-002-i3929-p01-api-secrets-readers && python3 match.py --packet . | tail -1)
+20 windows, 82419 bytes, 77896 raw-equal bytes, 0 raw-equal windows, 18 distinct bodies, references {"callee-differs": 71, "callee-equal": 645, "callee-not-in-build": 213, "data-equal": 174, "data-not-in-build": 25, "import-equal": 20, "location-equal-below-crate": 89}
+
+$ # negative control: same types (with repr(u8) keys) without io_company and rows_* (build devices), crate named secrets_probe, objects $TMPDIR/objs/secB-d; the base owner rule cannot apply to those symbols, so compare its vendored windows with the 14 vendored windows above
+$ (cd research/work-items/RE-002-i3929-p01-api-secrets-readers && cp census.json bodies.bin $TMPDIR/ && python3 match.py --generate $TMPDIR/objs/secB-d --packet . | tail -1; cp $TMPDIR/census.json $TMPDIR/bodies.bin .)
+4 windows, 10579 bytes, 9903 raw-equal bytes, 0 raw-equal windows, 4 distinct bodies, references {"callee-differs": 8, "callee-equal": 106, "callee-not-in-build": 11, "data-equal": 18, "data-not-in-build": 4, "import-equal": 7, "location-equal-below-crate": 27}
+
+$ # control: earlier build with #[repr(u8)] on Chain and AwsName (otherwise as harness/, crate named secrets_probe), objects $TMPDIR/objs/secD-d
+$ python3 research/work-items/RE-002-i3929-p01-api-secrets-readers/near.py $TMPDIR/objs/secD-d 0x1593780:1575,0x1595110:1575 | cut -c1-140
+14535 functions
+0x1593780 1575 [(0.991, 1575, '_ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15dese
+0x1595110 1575 [(0.991, 1575, '_ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15dese
+
+$ python3 research/work-items/RE-002-i3929-p01-api-secrets-readers/near.py $TMPDIR/pk-target/release/deps 0x157ef70:23580,0x14a1ed0:24071,0x14bcbe0:710,0x14bceb0:3442,0x1591720:3615 | cut -c1-200
+14546 functions
+0x157ef70 23580 [(1.0, 23580, '_ZN176_$LT$base..api_secrets.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$base..api_secrets..ApiSe', '6ac720a74-cgu.03.rcgu.o.rcgu.o'), (0.381, 24071, '_ZN17
+0x14a1ed0 24071 [(1.0, 24071, '_ZN176_$LT$base..api_secrets.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$base..api_secrets..ApiSe', '6ac720a74-cgu.00.rcgu.o.rcgu.o'), (0.381, 23580, '_ZN17
+0x14bcbe0 710 [(0.856, 684, '_ZN16global_constants1_81_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$global_constants..Chain$GT$11de', '6ac720a74-cgu.02.rcgu.o.rcgu.o'), (0.456, 676, '_ZN98_$LT
+0x14bceb0 3442 [(0.192, 3057, '_ZN3syn3lit5value22parse_lit_c_str_cooked17h3d00edf8bf4ab8a6E', '2943a0b6cd29f553-cgu.08.rcgu.o'), (0.185, 3043, '_ZN12serde_derive2de7struct_28deserialize_field_identif
+0x1591720 3615 [(0.312, 3383, '_ZN2cc15command_helpers18objects_from_files17h63fa91490f358c3fE', 'd401504dc2079952-cgu.05.rcgu.o'), (0.305, 3246, '_ZN3syn8generics7parsing43_$LT$impl$u20$syn..generics
+
+$ # control: same harness without preserve_order (lock without indexmap), main.rs without the rows_* black_box line; objects $TMPDIR/rv-none/t/release/deps
+$ python3 research/work-items/RE-002-i3929-p01-api-secrets-readers/near.py $TMPDIR/rv-none/t/release/deps 0x157ef70:23580,0x14a1ed0:24071 | cut -c1-140
+14525 functions
+0x157ef70 23580 [(0.993, 23657, '_ZN176_$LT$base..api_secrets.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$base..api_secrets..Ap
+0x14a1ed0 24071 [(0.999, 24135, '_ZN176_$LT$base..api_secrets.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$base..api_secrets..Ap
+
+$ python3 tools/register_census_delta.py research/work-items/RE-002-i3929-p01-api-secrets-readers
+registered 20 windows from research/work-items/RE-002-i3929-p01-api-secrets-readers
+
+$ overlaps.py
+

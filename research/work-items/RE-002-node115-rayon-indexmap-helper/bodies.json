@@ -1,0 +1,64 @@
+{
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "recipe": "cargo build --release --offline --locked of the RE-008-node115-indexmap-par-for-each-drive harness (staticlib, jemalloc, thin LTO, overflow-checks, opt-level 3, codegen-units 7, RUSTFLAGS unset); objects of the archive",
+ "bodies": [
+  {
+   "key": "indexmap_for_each_helper",
+   "symbol": "_ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17hcf74ffc5b104a4b4E",
+   "offset": 0,
+   "length": 358,
+   "body_sha256": "87f0df21c61078bc94b18ce273b7e60905bc8bbec6b99a95a3ef8f22707c3883",
+   "relocations": [
+    {
+     "offset": 107,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ops8function5impls71_$LT$impl$u20$core..ops..function..FnMut$LT$A$GT$$u20$for$u20$$RF$F$GT$8call_mut17h5bd67d9502623610E"
+    },
+    {
+     "offset": 139,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ops8function6FnOnce9call_once17h836c21d202a79c2eE.llvm.1897059277242186598"
+    },
+    {
+     "offset": 171,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN10rayon_core8registry15global_registry17hf3cdaa2ec763988bE"
+    },
+    {
+     "offset": 311,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN10rayon_core8registry9in_worker17h3a6ad0edbbbc7a99E"
+    },
+    {
+     "offset": 336,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anon.2ec525ed61c2d1d575a3934fdf91db7c.0.llvm.2842726876068120604"
+    },
+    {
+     "offset": 343,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anon.2ec525ed61c2d1d575a3934fdf91db7c.2.llvm.2842726876068120604"
+    },
+    {
+     "offset": 354,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt"
+    }
+   ]
+  }
+ ]
+}

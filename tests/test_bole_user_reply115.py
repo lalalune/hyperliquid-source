@@ -410,5 +410,18 @@ class ExpectExactTests(_ut.TestCase):
         with self.assertRaisesRegex(Exception, "checked fact"):
             expect(None, False, "checked fact")
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('ADDR', lambda: tool.Case('x')), ('TOP', lambda: tool.other_value(1)), ('E14', lambda: tool.other_value(1)), ('struct', lambda: tool.record_bytes((1, 2))), ('hashlib', lambda: tool.digest_row(None, None)), ('json', lambda: tool.render(None)), ('pathlib', lambda: tool.structural_controls(None, None, [])), ('tempfile', lambda: tool.structural_controls(None, None, [])), ('Machine', lambda: tool.Harness(None)), ('EvidenceError', lambda: tool.spec(None, None)), ('Case', lambda: tool.named_cases()), ('lcg', lambda: tool.vector_cases(0))]
+        for field, call in cases:
+            saved = getattr(tool, field)
+            delattr(tool, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(tool, field, saved)
+
 if __name__ == "__main__":
     unittest.main()

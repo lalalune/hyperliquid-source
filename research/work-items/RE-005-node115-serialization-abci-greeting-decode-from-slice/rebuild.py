@@ -169,7 +169,12 @@ def main():
             bp.write_bytes(body)
             print("WROTE records.json bodies.bin")
         else:
-            check(json.loads(rp.read_text()) == rep and bp.read_bytes() == body, "rebuild differs from committed outputs")
+            # registry ids at relocation destinations grow as other work lands; they are informational
+            info = lambda d: dict(d, records=[dict(r, relocations=[dict((k, v) for k, v in f.items()
+                                                                        if k != "registered_at_destination")
+                                                                   for f in r["relocations"]]) for r in d["records"]])
+            check(info(json.loads(rp.read_text())) == info(rep) and bp.read_bytes() == body,
+                  "rebuild differs from committed outputs")
     r = rep["records"][0]
     for f in r["relocations"]:
         print(f"  reloc +{f['offset']} kind {f['kind']} {f['symbol'] or '(local)'} -> node field points at {f['target_field_destination']}")

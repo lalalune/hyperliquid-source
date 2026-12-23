@@ -1,0 +1,40 @@
+node artifacts/node/115/hl-node R_X86_64_RELATIVE relocations 59534
+== 1. the three expecting windows write struct DeployerState
+ok   0x2773750 [0x2773750,0x2773769) 25 B owners.tsv component:dex-registry writes b'struct DeployerState'
+     .data.rel.ro slots holding 0x2773750: 0x6425668 0x64394f0
+ok   0x3c4d690 [0x3c4d690,0x3c4d6a9) 25 B owners.tsv component:dex-registry writes b'struct DeployerState'
+     .data.rel.ro slots holding 0x3c4d690: 0x64747f0 0x6481bf8
+ok   0x4d9c330 [0x4d9c330,0x4d9c349) 25 B owners.tsv component:dex-registry writes b'struct DeployerState'
+     .data.rel.ro slots holding 0x4d9c330: 0x649abb0
+== 2. code that loads those vtables (rip-relative lea, vtable base = slot - 0x18)
+     vtable 0x6425650 (expecting 0x2773750): 1 lea sites in 1 functions: 0x1ecec00
+     vtable 0x64394d8 (expecting 0x2773750): 4 lea sites in 4 functions: 0x270cc80 0x271be60 0x2732340 0x275b390
+     vtable 0x64747d8 (expecting 0x3c4d690): 16 lea sites in 16 functions: 0x3b930a0 0x3b99980 0x3b9b1a0 0x3ba0a30 0x3ba2670 0x3ba6670 0x3baa2b0 0x3bac970 0x3bb44b0 0x3bb75b0 0x3bba5e0 0x3bc2ae0 0x3bc4790 0x3bc69e0 0x3bc9150 0x3c0b300
+     vtable 0x6481be0 (expecting 0x3c4d690): 1 lea sites in 1 functions: 0x4102fb0
+     vtable 0x649ab98 (expecting 0x4d9c330): 4 lea sites in 4 functions: 0x47ecb50 0x4d471f0 0x4d4b1d0 0x4d50d80
+ok   0x4102fb0 [0x4102fb0,0x41046b0) loads vtable 0x6481be0 whose expecting is 0x3c4d690
+== 3. direct-call chain from the DeployerState visitor to its map key reader
+ok   0x4102fb0 calls 0x3c81ab0 at 0x4103600 0x4103eee
+ok   0x3c81ab0 calls 0x3728550 at 0x3c81ce2
+ok   0x3728550 calls 0x3d39490 at 0x372860c
+ok   0x3d39490 calls 0x3fbade0 at 0x3d3950f
+ok   0x3fbade0 calls 0x3be08f0 at 0x3fbaea9
+== 4. VARIANTS slice of the key enum, loaded by 0x3be08f0
+ok   0x3be08f0 loads VARIANTS 0x6476260 at 0x3be09e8 with length immediates [[5]]
+     variant registerAndAssociateNamedOutcomeFromTemplate
+     variant registerQuestionFromTemplate
+     variant registerStandaloneOutcomeFromTemplate
+     variant settleOutcome
+     variant settleQuestion
+ok   the five variants are the outcome sub-deployer actions
+== 6. field-key strings: the assets-registered decoder 0x1ecec00 reads the same struct
+     0x4102fb0 ['vnm', 'at', 'ndo', 'a', 'a', 'ndo', 'at', 'vnm', 'sd']
+     0x1ecec00 ['vnm', 'at', 'ndo', 'a', 'a', 'ndo', 'at', 'sd', 'vnm']
+ok   0x4102fb0 and 0x1ecec00 compare the same key strings
+== 7. owners.tsv.gz rows (input, not re-derived here)
+     0x4102fb0 size 5888 owner component:dex-registry rule type-unsettled evidence DeployerState (split)
+     0x1ecec00 size 5845 owner component:dex-registry rule type-unsettled evidence DeployerState (split)
+     0x2773750 size 25 owner component:dex-registry rule type-unsettled evidence DeployerState (split)
+     0x3c4d690 size 25 owner component:dex-registry rule type-unsettled evidence DeployerState (split)
+     0x4d9c330 size 25 owner component:dex-registry rule type-unsettled evidence DeployerState (split)
+RESULT PASS

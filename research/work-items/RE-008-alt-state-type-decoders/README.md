@@ -126,6 +126,7 @@ the windows and the bodies.
 
 ```sh
 P=research/work-items/RE-008-alt-state-type-decoders
+export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16   # as offline.log; unset gives other bodies for 0x14aaab0 (RE-012-node115-node-runtime-jump-tables)
 $P/build.sh artifacts work/b/artifacts
 $P/build.sh evm work/b/evm
 $P/build.sh state work/b/rmp-full --features full

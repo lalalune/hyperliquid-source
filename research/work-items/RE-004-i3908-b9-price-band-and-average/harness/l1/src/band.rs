@@ -24,7 +24,7 @@ pub fn reference_px(meta: &SpotMeta, token: usize) -> u64 {
 /// Target `0x3c0fe80` (379 B).
 #[inline(never)]
 pub fn within_band_3c0fe80(ledger: &Ledger, _unused: u64, spot: usize, sell: bool, px: u64) -> bool {
-    let [base, quote] = ledger.meta.spot_infos[spot].tokens;
+    let [base, quote] = ledger.meta.spot(spot).tokens;
     if quote != 0 {
         return true;
     }

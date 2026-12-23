@@ -1212,6 +1212,8 @@ def mask64(x):
 def crc_hash(*parts):
     if any(type(p) not in (bytes, bytearray, int) for p in parts):
         raise ValueError('crc_hash requires exact bytes/bytearray/int parts')
+    if any(type(p) is int and not 0 <= p < (1 << 64) for p in parts):
+        raise ValueError('crc_hash int part out of range for u64')
     data = b"".join(bytes(p) if type(p) in (bytes, bytearray) else p.to_bytes(8, "little") for p in parts)
     return zlib.crc32(data) | zlib.crc32(data, 0x9E37) << 32
 
@@ -1220,6 +1222,8 @@ def siphash13_u64(k0, k1, word):
     """Rust SipHash-1-3 for one u64; independently byte-checked at node #115 0x47172c0."""
     if type(k0) is not int or type(k1) is not int or type(word) is not int:
         raise ValueError('siphash13_u64 requires exact int k0/k1/word')
+    if not (0 <= k0 < (1 << 64) and 0 <= k1 < (1 << 64) and 0 <= word < (1 << 64)):
+        raise ValueError('siphash13_u64 k0/k1/word out of range for u64')
     def rol(v, n):
         return ((v << n) | (v >> (64 - n))) & M64
 

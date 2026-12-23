@@ -137,6 +137,60 @@
       }
     },
     {
+      "id": "node115-i3923-exchange-misc-rmp-2ce9840",
+      "label": "rmp_serde Compound::serialize_field::<ExchangeMisc> (key msc; 12 fields uta..aci), copy 1 (0x2ce9840)",
+      "component": "exchange",
+      "target": "node115",
+      "start": 47093824,
+      "end": 47094975,
+      "target_body_sha256": "9d97f6863142afd19ddb2a53f4c9e901a824278a105a882258b89f4d6ba89933",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-exchange-misc-rmp-field-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1151,
+        "body_sha256": "22e5d9dd1bbb789b3b9199f646906c608d32b6a1effab914baa8206e352188f4"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of a cargo-built rmp_serde field writer (16 codegen units, two identical builds)",
+      "evidence": "research/work-items/RE-009-i3923-exchange-misc-rmp-field-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-exchange-misc-rmp-field-115/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3923-retracement-2cefcf0",
+      "label": "serde_json serialize_newtype_variant, Retracement variant Pct (0x2cefcf0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 47119600,
+      "end": 47120512,
+      "target_body_sha256": "083360ec849b3daed25edb52c443ecfd8f4c001516d73a9f199493a8c2e3c569",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 944,
+        "body_sha256": "647d40d88de9f4c1b4196f77e3e9d91c48ff90028fbd579125dcfc1b1ae8951a"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
+      "evidence": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
       "id": "abci-p02-json-writer-2d20c50",
       "label": "serde_json pretty JSON record writer, keys v, m, b (0x2d20c50)",
       "component": "exchange",
@@ -241,6 +295,32 @@
           "models",
           0,
           "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3923-retracement-2d37650",
+      "label": "Serialize for Retracement<M> {Pct, Px}, pretty JSON (0x2d37650)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 47412816,
+      "end": 47413760,
+      "target_body_sha256": "efa3e2a16345d01cb651ba5beb574a9641b836c8df3e0ba990fdcc9c25721d1e",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "59a4b3a09029b439c923ef7279271b7f8e84ca2fa1610988d34aadb3098b9e24"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
+      "evidence": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
         ]
       }
     },
@@ -461,6 +541,32 @@
       }
     },
     {
+      "id": "node115-i3923-l1map-pair24-2d56d70",
+      "label": "base L1Map<K, V> Serialize, pretty JSON, 24-byte (key, value) pairs (stand-in u64, (u64, u64)) (0x2d56d70)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 47541616,
+      "end": 47541826,
+      "target_body_sha256": "2b690138ff0ecfddbfec0b56a1ce7473c3f6abd30c9e52f286a30a84507012fb",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-foundation-l1map-pair24-json-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "70afe5b4c6e094a0d600825433cbd3c4c2c7ad3a3213a7e834aa66b037e1cae3"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the RE-010 direct-serializers harness with 24-byte L1Map pairs",
+      "evidence": "research/work-items/RE-009-i3923-foundation-l1map-pair24-json-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-foundation-l1map-pair24-json-115/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
       "id": "node115-i3923-risk-mpcg-2e48b30",
       "label": "Clearinghouse oracle field mpcg: rmp_serde Compound::serialize_field for L1Map<u64, 40-byte value> (0x2e48b30)",
       "component": "risk",
@@ -565,6 +671,32 @@
           "models",
           1,
           "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3923-epoch-vote-36908d0",
+      "label": "staking EpochVote<Time> Serialize, rmp_serde to_vec_named (fallible writer), third crate copy (0x36908d0)",
+      "component": "staking",
+      "target": "node115",
+      "start": 57215184,
+      "end": 57215863,
+      "target_body_sha256": "8f8498a3cac7b107ffcaa55dcd367ba086c433368fc880c53463b0572ac66f67",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-staking-epoch-vote-fallible-rmp-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "b81b9e86cfc38230c3c9e81bd8509b9d64a3ba9b26b3c546ce437f22f4bf9e66"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the RE-001 action-tracker recipe",
+      "evidence": "research/work-items/RE-009-i3923-staking-epoch-vote-fallible-rmp-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-staking-epoch-vote-fallible-rmp-115/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
         ]
       }
     },
@@ -677,6 +809,59 @@
       }
     },
     {
+      "id": "node115-i3923-retracement-37be950",
+      "label": "serde_json serialize_newtype_variant, Retracement variant Pct (0x37be950)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 58452304,
+      "end": 58453216,
+      "target_body_sha256": "492876850137bf20a2661ad04d633e990bf9d2a2e42df7c5f8d75a82898ef298",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 944,
+        "body_sha256": "647d40d88de9f4c1b4196f77e3e9d91c48ff90028fbd579125dcfc1b1ae8951a"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
+      "evidence": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/records.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-i3923-retracement-38cb230",
+      "label": "Serialize for Retracement<M> {Pct, Px}, pretty JSON (0x38cb230)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 59552304,
+      "end": 59553248,
+      "target_body_sha256": "8126cdf25bec099e6fc7940e6591bcc4b59b427acad40be3e9aba825b5e8f163",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "59a4b3a09029b439c923ef7279271b7f8e84ca2fa1610988d34aadb3098b9e24"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
+      "evidence": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
       "id": "node115-i3923-risk-mpcg-391ad00",
       "label": "Clearinghouse oracle field mpcg: rmp_serde Compound::serialize_field for L1Map<u64, 40-byte value> (0x391ad00)",
       "component": "risk",
@@ -700,6 +885,32 @@
           "models",
           0,
           "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3923-oracle-update-clone-3bccc80",
+      "label": "action-wire <ValidatorL1UpdateReferenceOracleAction as Clone>::clone (derived; two L1Map<String, String> fields, ring form VecDeque clone, tree form BTreeMap clone_subtree, then ScalarUpdates two Option<DecimalString>) (0x3bccc80)",
+      "component": "action-wire",
+      "target": "node115",
+      "start": 62704768,
+      "end": 62705442,
+      "target_body_sha256": "d7e5077a2a2361400c9fc00553382bc1dbf54f44dcf9106652f22cd16e7a5d6a",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-action-wire-oracle-update-clone-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "6570c3d8bfb5b46b1dc36c5153e4e20960406df507fa94ffab04b9a938420d4b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+      "evidence": "research/work-items/RE-009-i3923-action-wire-oracle-update-clone-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-action-wire-oracle-update-clone-115/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
         ]
       }
     },
@@ -1487,6 +1698,58 @@
       }
     },
     {
+      "id": "node115-i3923-action-clone-direct-3d17fc0",
+      "label": "action-wire <Action as Clone>::clone (derived, 92-variant jump table; instance reached only by direct calls) (0x3d17fc0)",
+      "component": "action-wire",
+      "target": "node115",
+      "start": 64061376,
+      "end": 64066415,
+      "target_body_sha256": "be619a8f5f1183ab86c5c1b5320732c9e2cc1cd28245a572890e94089e8df56f",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-action-wire-multisig-clone-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "81d3223997008f8903385d3a651251194d2b6c638524af55590fc5efe556db01"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+      "evidence": "research/work-items/RE-009-i3923-action-wire-multisig-clone-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-action-wire-multisig-clone-115/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3923-action-clone-direct-3d1d060",
+      "label": "action-wire <MultiSigAction as Clone>::clone (derived; calls Action::clone for the inner action) (0x3d1d060)",
+      "component": "action-wire",
+      "target": "node115",
+      "start": 64082016,
+      "end": 64082436,
+      "target_body_sha256": "580c18b1f0903712d48ddedbb07e2a61460768da78c9befbaddaeb485722f6de",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-action-wire-multisig-clone-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 5039,
+        "body_sha256": "8795dcd0225d13035576e69846709b9edcf967bf02ac0b4151fe5ff0a04db6c7"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+      "evidence": "research/work-items/RE-009-i3923-action-wire-multisig-clone-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-action-wire-multisig-clone-115/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
       "id": "node115-i3923-staking-user-state-default-3d1ea50",
       "label": "staking derived Default of the per-user state {bool, u64, u64, NaiveDateTime 1970-01-01}: init fn of the LazyLock at 0x64fd9f8 that deleg_get_user_state 0x2c68e80 returns for unknown users (0x3d1ea50)",
       "component": "staking",
@@ -1510,6 +1773,32 @@
           "models",
           0,
           "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3923-bridge-token-fold-3d3a240",
+      "label": "bridge IntoIter<[u8; 32]>::fold of map(|h| Token::FixedBytes(Vec::from(h))) extending Vec<Token> (invalidation message array; caller 0x3da7c40) (0x3d3a240)",
+      "component": "bridge",
+      "target": "node115",
+      "start": 64201280,
+      "end": 64201567,
+      "target_body_sha256": "3afba9b2aa755ea79d035dcf3da69e31caa246a78bf46241f10884bc5a66c7a3",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-bridge-message-token-fold-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "27e5165c9229a79927d219f26f5f681cad17baf40fa4aead34a572f2ca17c75c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+      "evidence": "research/work-items/RE-009-i3923-bridge-message-token-fold-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-bridge-message-token-fold-115/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
         ]
       }
     },
@@ -2405,6 +2694,58 @@
       }
     },
     {
+      "id": "node115-i3923-oracle-update-clone-5152900",
+      "label": "action-wire <ValidatorL1UpdateReferenceOracleAction as Clone>::clone (derived; two L1Map<String, String> fields, ring form VecDeque clone, tree form BTreeMap clone_subtree, then ScalarUpdates two Option<DecimalString>) (0x5152900)",
+      "component": "action-wire",
+      "target": "node115",
+      "start": 85272832,
+      "end": 85273506,
+      "target_body_sha256": "8e276e53f0d3d9f2c8c4a9030226b64d91932596947427a44428afe09a2fc4d2",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-action-wire-oracle-update-clone-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "6570c3d8bfb5b46b1dc36c5153e4e20960406df507fa94ffab04b9a938420d4b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+      "evidence": "research/work-items/RE-009-i3923-action-wire-oracle-update-clone-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-action-wire-oracle-update-clone-115/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3923-action-clone-direct-51f9680",
+      "label": "action-wire <MultiSigAction as Clone>::clone (derived; calls Action::clone for the inner action) (0x51f9680)",
+      "component": "action-wire",
+      "target": "node115",
+      "start": 85956224,
+      "end": 85956644,
+      "target_body_sha256": "a3ebe40e5152c97112e103480284daaa379c25d11c75f12a8f0e6e37483af9a4",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-action-wire-multisig-clone-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 5039,
+        "body_sha256": "8795dcd0225d13035576e69846709b9edcf967bf02ac0b4151fe5ff0a04db6c7"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+      "evidence": "research/work-items/RE-009-i3923-action-wire-multisig-clone-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-action-wire-multisig-clone-115/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
       "id": "node115-i3923-risk-mpcg-520d3d0",
       "label": "Clearinghouse oracle field mpcg: rmp_serde Compound::serialize_field for L1Map<u64, 40-byte value> (0x520d3d0)",
       "component": "risk",
@@ -2567,6 +2908,60 @@
       }
     },
     {
+      "id": "node115-i3923-exchange-misc-rmp-5675850",
+      "label": "rmp_serde Compound::serialize_field::<ExchangeMisc> (key msc; 12 fields uta..aci), copy 2 (0x5675850)",
+      "component": "exchange",
+      "target": "node115",
+      "start": 90658896,
+      "end": 90660047,
+      "target_body_sha256": "c69d1ae9c3b5c8c7f468d27835bba286ad535da209ad29a2644b032012dfca00",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-exchange-misc-rmp-field-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 1151,
+        "length": 1151,
+        "body_sha256": "22e5d9dd1bbb789b3b9199f646906c608d32b6a1effab914baa8206e352188f4"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of a cargo-built rmp_serde field writer (16 codegen units, two identical builds)",
+      "evidence": "research/work-items/RE-009-i3923-exchange-misc-rmp-field-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-exchange-misc-rmp-field-115/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3923-retracement-59dc980",
+      "label": "serde_json serialize_newtype_variant, Retracement variant Pct (0x59dc980)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 94226816,
+      "end": 94227728,
+      "target_body_sha256": "7859dc82ae3169dafe924dea6024f363645cbf375f66bd85371c30824eb20bb1",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 944,
+        "body_sha256": "647d40d88de9f4c1b4196f77e3e9d91c48ff90028fbd579125dcfc1b1ae8951a"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
+      "evidence": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/records.json",
+        "pointer": [
+          "records",
+          5,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
       "id": "abci-p02-json-writer-5a03950",
       "label": "serde_json pretty JSON record writer, keys v, m, b (0x5a03950)",
       "component": "exchange",
@@ -2621,6 +3016,32 @@
       }
     },
     {
+      "id": "node115-i3923-retracement-5a1ee60",
+      "label": "Serialize for Retracement<M> {Pct, Px}, pretty JSON (0x5a1ee60)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 94498400,
+      "end": 94499344,
+      "target_body_sha256": "8fdf6b1ce5a14fc91b55224765f91e75de2ae4e8a590bc11cdbc62d02f3eb85c",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "59a4b3a09029b439c923ef7279271b7f8e84ca2fa1610988d34aadb3098b9e24"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
+      "evidence": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
       "id": "node115-i3923-exchange-locus-row-v-5ab06f0",
       "label": "Exchange Locus sub-record row field v: rmp_serde serialize_field for Option<u64> (owned Vec<u8> serializer) (0x5ab06f0)",
       "component": "exchange",
@@ -2644,6 +3065,32 @@
           "models",
           0,
           "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3923-oracle-update-clone-5ad0d90",
+      "label": "action-wire <ValidatorL1UpdateReferenceOracleAction as Clone>::clone (derived; two L1Map<String, String> fields, ring form VecDeque clone, tree form BTreeMap clone_subtree, then ScalarUpdates two Option<DecimalString>) (0x5ad0d90)",
+      "component": "action-wire",
+      "target": "node115",
+      "start": 95227280,
+      "end": 95227954,
+      "target_body_sha256": "066f3d69c86ebae22c6e4ca36503ffcaab41144fc99144e45fc9f93b9fdf9da1",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-action-wire-oracle-update-clone-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "6570c3d8bfb5b46b1dc36c5153e4e20960406df507fa94ffab04b9a938420d4b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+      "evidence": "research/work-items/RE-009-i3923-action-wire-oracle-update-clone-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-action-wire-oracle-update-clone-115/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
         ]
       }
     }
