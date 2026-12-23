@@ -203,13 +203,23 @@ def _exact_json(value, active=()):
     if type(value) is dict:
         if id(value) in active:
             return False
-        return all(type(k) is str and _exact_json(v, active + (id(value),))
+        return all(type(k) is str and _exact_json(k)
+                   and _exact_json(v, active + (id(value),))
                    for k, v in value.items())
     if type(value) is list:
         if id(value) in active:
             return False
         return all(_exact_json(v, active + (id(value),)) for v in value)
-    return value is None or type(value) in (str, int, bool)
+    if type(value) is str:
+        # A lone surrogate is an exact str but not UTF-8 text:
+        # json.dumps would emit it as an invalid JSON escape
+        # instead of refusing like other malformed spellings.
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            return False
+        return True
+    return value is None or type(value) in (int, bool)
 
 
 def render(result):
