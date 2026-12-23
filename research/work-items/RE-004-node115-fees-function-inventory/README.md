@@ -33,13 +33,21 @@ type names, not fees source paths, and would otherwise not be counted.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 417 | 426,530 | 413 (77 raw-equal), 415,386 B |
-| B own-location | 3 | 20,040 | 0 |
+| A registered | 421 | 446,803 | 417 (77 raw-equal), 435,659 B |
+| B own-location | 0 | 0 | 0 |
 | M owner-inventory | 0 | 0 | 0 |
-| **Counted** | **420** | **446,570** | **413** |
-| library, only fees callers | 2 | 3,148 | not counted |
+| **Counted** | **421** | **446,803** | **417** |
+| library, only fees callers | 1 | 1,429 | not counted |
 
-`total_function_windows` for fees is 420 (77 raw-equal, 336 equal only outside relocations, 7 not compared). Run of
+`total_function_windows` for fees is 421 (77 raw-equal, 340 equal only outside relocations, 4 not compared: 0x3c15ba0,
+0x3c16680, 0x3c193d0, 0x3c1ae50). Run 22 (2026-12-23 ~14:50Z, main a928db3458): the three B rows 0x2beafb0, 0x54c2af0 and
+0x54c4510 (per-user fee updates, 6,680 B each) are now A rows, registered and compared by 28ac0c6cc2
+(RE-004-fees-update-triplets). +1 A row 0x4daa060 (233 B, FeeTracker code_to_referrer writer), moved abci->fees by 6158f85f70
+because its only caller is the FeeTracker serializer; accepted. The library row 0x464f440 (serde_json, 1,719 B) left the
+only-fees-callers list: it is now registered as foundation/vendored-crates (node115-node115-json-entry-rows-464f440).
+B is empty, so verify.py's shift control now shifts the first A row.
+
+Previous count 420 (77 raw-equal, 336 equal only outside relocations, 7 not compared). Run of
 2026-12-23 ~14:30Z: +2 A rows, 0x2d55e70 (219 B) and 0x2d56750 (233 B), serialize_field bodies with their key literal inlined
 (node115-fp-i3923-abci-l1map-w2-*). 257b88177c (abci lead) moved them to fees because their only reference is a call from
 0x28b7cf0 (FeeTracker SerializeStruct). They are key-specific, not the generic L1Map body that the foundation rule keeps;
