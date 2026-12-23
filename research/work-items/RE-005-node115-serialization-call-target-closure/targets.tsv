@@ -68,7 +68,7 @@ target_va	size	cls	component	window_id	how	counted_callers	compare_state	owners_
 0x24e82a0	530	registered	serialization/vendored-crates	node115-re005-size-frontier-24e82a0	call	1	raw-equal	component:serialization	proved	registered-symbol
 0x24e84c0	457	registered	serialization/vendored-crates	node115-re005-signed-deque-24e84c0	call	1	raw-equal	component:serialization	proved	registered-symbol
 0x24e8690	457	registered	serialization/vendored-crates	node115-re005-signed-deque-24e8690	call	1	raw-equal	component:serialization	proved	registered-symbol
-0x24e8860	536	registered	serialization/vendored-crates	node115-serialization-a-deque-size-24e8860	call	1	relocation-only	component:serialization	proved	registered-symbol
+0x24e8860	536	registered	serialization/vendored-crates	node115-serialization-a-deque-size-24e8860	call	1	raw-equal	component:serialization	proved	registered-symbol
 0x26c6ef0	257	registered	foundation/rust-core	node115-coll-w12-26c6ef0	call	1	raw-equal	sysroot:core	proved	registered-symbol
 0x26c75f0	407	registered	foundation/rust-core	node115-rust-vendor-w8-rust-core-26c75f0	call	2	raw-equal	sysroot:core	proved	registered-symbol
 0x26ca410	188	registered	foundation/rust-core	node115-sysroot-sort-raw-26ca410	call	1	raw-equal	sysroot:core	proved	registered-symbol
@@ -99,7 +99,7 @@ target_va	size	cls	component	window_id	how	counted_callers	compare_state	owners_
 0x2935960	375	counted	serialization	node115-fp-re005-addr20-sig-2935960	lea	1	raw-equal	component:serialization	lead	registered-claim
 0x2935ae0	357	registered	serialization/vendored-crates	node115-re005-bincode-seq-2935ae0	call	2	raw-equal	component:serialization	proved	registered-symbol
 0x2935c50	476	registered	serialization/vendored-crates	node115-re005-bincode-seq-2935c50	call	1	raw-equal	component:serialization	proved	registered-symbol
-0x2935e30	680	registered	foundation/vendored-crates	node115-w2-thinlto-2935e30	call	3	relocation-only	component:serialization	proved	registered-symbol
+0x2935e30	680	registered	foundation/vendored-crates	node115-w2-thinlto-2935e30	call	3	raw-equal	component:serialization	proved	registered-symbol
 0x29360e0	155	registered	foundation/vendored-crates	node115-w2-thinlto-29360e0	call	5	relocation-only	component:serialization	proved	registered-symbol
 0x2941350	115	counted	serialization	node115-fp-re005-newtype32-2941350	call	1	raw-equal	component:serialization	lead	registered-claim
 0x2a01180	374	counted	serialization	node115-re005-size-frontier-2a01180	call	1	raw-equal	component:serialization	lead	registered-claim
@@ -298,10 +298,10 @@ target_va	size	cls	component	window_id	how	counted_callers	compare_state	owners_
 0x5a8d7c0	160	registered	foundation/rust-alloc	node115-re008-cleanup-5a8d7c0	got	3	relocation-only	sysroot:alloc	proved	registered-symbol
 0x5a8e7c0	57	registered	foundation/rust-alloc	node115-w2-thinlto-5a8e7c0	got	3	raw-equal	sysroot:alloc	proved	registered-symbol
 0x5aaa460	456	counted	serialization	node115-fp-re005-peer-entry-decode-5aaa460	lea	1	raw-equal	component:serialization	lead	registered-claim
-0x5aaa740	200	registered	node-runtime	node115-fp-w9-node-runtime-5aaa740	call	1	relocation-only	component:node-runtime	proved	registered-component
-0x5aaa810	851	registered	node-runtime	node115-fp-w9-node-runtime-5aaa810	call	1	relocation-only	component:node-runtime	proved	registered-component
-0x5aaab70	200	registered	node-runtime	node115-fp-w9-node-runtime-5aaab70	call	1	relocation-only	component:node-runtime	proved	registered-component
-0x5aaac40	788	registered	node-runtime	node115-fp-w9-node-runtime-5aaac40	call	1	relocation-only	component:node-runtime	proved	registered-component
+0x5aaa740	200	registered	node-runtime	node115-fp-w9-node-runtime-5aaa740	call	1	raw-equal	component:node-runtime	proved	registered-component
+0x5aaa810	851	registered	node-runtime	node115-fp-w9-node-runtime-5aaa810	call	1	raw-equal	component:node-runtime	proved	registered-component
+0x5aaab70	200	registered	node-runtime	node115-fp-w9-node-runtime-5aaab70	call	1	raw-equal	component:node-runtime	proved	registered-component
+0x5aaac40	788	registered	node-runtime	node115-fp-w9-node-runtime-5aaac40	call	1	raw-equal	component:node-runtime	proved	registered-component
 0x5aabd20	602	counted	serialization	node115-re005-gossip-status-cgu2-5aabd20	call	1	raw-equal	component:serialization	lead	registered-claim
 0x5ab7ae0	184	counted	serialization	node115-fp-i3907-ser-encode-two-niches-5ab7ae0	call	1	raw-equal	component:serialization	lead	registered-claim
 0x5ab7ba0	188	counted	serialization	node115-fp-re005-composite-enc-5ab7ba0	call	1	raw-equal	component:serialization	lead	registered-claim
