@@ -88,6 +88,11 @@ PROBES = [
                "frees an enum with a set variant (+0), two byte buffers and a ring-or-tree map of 72-byte rows (+0x50) [layout-equivalent stand-in "
                "V = VT {rel: Rel, name: String, desc: String, us: L1Map<[u8; 20], [u64; 6]>, tail: [u64; 9]} with a never-inlined Clone]",
          anchor_note="V clone 0x51d10d0 (not registered); its drops 0x4c30c00 / 0x51c1320 carry registered alt_state_decode trackers::Vault labels"),
+    dict(key="clone_subtree_k12_vecw4", tokens=("13clone_subtree", "3K12", "2W4E"), anchor=0x5220C10,
+         label="alloc (rustc 1.95.0) BTreeMap<K, Vec<E>>::clone::clone_subtree, K = 12 bytes align 4 copied, E = 32 bytes align 8 cloned "
+               "element by element (Clone, not Copy) [layout-equivalent stand-in K = K12([u32; 3]) Copy, E = W4([u64; 4]) derived Clone; "
+               "the leaf stores the 24-byte values at +8 and the keys at +0x110 because rustc orders the LeafNode arrays by alignment]",
+         anchor_note="unwind drop 0x5248880 (registered BTreeMap drop); key and value types not identified"),
 ]
 
 

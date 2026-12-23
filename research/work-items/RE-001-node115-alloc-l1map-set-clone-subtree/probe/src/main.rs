@@ -58,7 +58,13 @@ pub enum Rel { Normal, Child, Parent(BTreeSet<[u8; 20]>) }
 pub struct VT { rel: Rel, name: String, desc: String, us: L1Map<[u8; 20], [u64; 6]>, tail: [u64; 9] }
 impl Clone for VT { #[inline(never)] fn clone(&self) -> Self { VT { rel: self.rel.clone(), name: self.name.clone(), desc: self.desc.clone(), us: self.us.clone(), tail: self.tail } } }
 #[inline(never)] pub fn ovt(m: &BTreeMap<[u8; 20], VT>) -> BTreeMap<[u8; 20], VT> { m.clone() }
+#[derive(Clone, Copy)]
+pub struct K12([u32; 3]);
+#[derive(Clone)]
+pub struct W4([u64; 4]);
+#[inline(never)] pub fn ok12(m: &BTreeMap<K12, Vec<W4>>) -> BTreeMap<K12, Vec<W4>> { m.clone() }
 fn main() {
+    black_box(ok12(black_box(&BTreeMap::new())));
     black_box(or1(black_box(&BTreeMap::new())));
     black_box(opw(black_box(&BTreeMap::new())));
     black_box(ovt(black_box(&BTreeMap::new())));
