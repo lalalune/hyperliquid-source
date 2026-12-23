@@ -1,0 +1,20 @@
+$ python3 research/work-items/RE-001-node115-alloc-erc20-transfer-vec-clone/build.py --build
+bodies 1 bytes 950 lengths {'vec_clone': 950}
+(rebuilt bodies.bin is byte-identical to the previous build: cmp exit 0)
+$ python3 research/work-items/RE-001-node115-alloc-erc20-transfer-vec-clone/build.py --match --register
+{
+ "windows": 1,
+ "bytes": 950,
+ "raw_equal_bytes": 931,
+ "by_probe": {
+  "vec_clone": 1
+ },
+ "already_registered_controls": 0
+}
+$ python3 research/work-items/RE-001-node115-alloc-erc20-transfer-vec-clone/build.py --units-control
+codegen-units 1 bodies {'vec_clone': 895}
+$ python3 research/work-items/RE-001-node115-alloc-erc20-transfer-vec-clone/variants.py
+send_to_evm_data without Option -> length 673 (target 950) 
+user field dropped -> length 845 (target 950) 
+wei as [u8; 32] -> length 950 (target 950) non-relocation differences 0
+committed stand-in -> length 950 (target 950) non-relocation differences 0
