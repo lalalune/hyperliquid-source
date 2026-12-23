@@ -1,6 +1,7 @@
 start	result	record	symbol	packet
 0x15511c0	equal	292403402fcee06d	_ZN4cost15overflowing_mul17h45e7a69e5c7aa28fE	RE-010-node115-evm-action-product
 0x231c580	equal	8cbab74e357c4c49	_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h1876af52e92e26baE	RE-010-node115-cancel-oid-conversion
+0x23810d0	equal	7b7c531b39408a0a	_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h21411f7bf891cc11E	RE-002-node115-l1map-keys-collect
 0x2385470	equal	e194d2885bdd7023	_ZN5probe8delegate17h2d0347ac18fb813cE	RE-010-node115-router-request-wrappers
 0x2385530	equal	89320ef5165e030a	_ZN5probe15start_fee_trial17he7ba63865b882cd2E	RE-010-node115-fee-trial-sub-account
 0x2392180	padding	a3dac679b07217ce	_ZN5roots8transfer17hbd2c68a2cf766c96E	RE-010-node115-selector-limits
@@ -174,6 +175,8 @@ start	result	record	symbol	packet
 0x4200a50	padding	b00e2a8eb99141b5	_ZN4keys7address17haa7c3b1ed49e64baE	RE-010-node115-special-addresses
 0x43632b0	equal	77a43ea978a059d8	_ZN4core5slice4sort6shared9smallsort11insert_tail17hfb08d7d9bf5f213cE.llvm.9546035624318308960	RE-010-node115-selection-collectors
 0x43be790	equal	292403402fcee06d	_ZN4cost15overflowing_mul17h45e7a69e5c7aa28fE	RE-010-node115-evm-action-product
+0x44b6f90	equal	c64a49d8f83779d0	_ZN15agent_name_trim7trimmed17h2795412355061e4dE	RE-010-i3912-agent-name-trim
+0x44daf80	equal	b416c2525c7f62ad	_ZN20hash32_parse_44daf804hash12parse_hash3217h37ac76b87b3790abE	RE-010-node115-action-dispatch-hash32-parse-44daf80
 0x44e4e10	equal	93b2caa3dae1529a	_ZN4core3ptr102drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$u8$GT$$C$spot_release..ActionError$GT$$GT$17h0254edec6cd6a316E	RE-010-node115-dispatch-high-system-spot-send
 0x451e890	padding	63bd424649474735	_ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9from_iter17h374d874f317f7fe2E	RE-010-node115-transfer-handlers
 0x4553090	equal	5757717e12b65a85	_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h56ad97e439e3d7e0E	RE-010-node115-option-and-vote-handlers
@@ -186,6 +189,7 @@ start	result	record	symbol	packet
 0x4dbfd70	equal	9e0a7090300c91e8	_ZN4base3l1x18L1Map$LT$K$C$V$GT$9from_rows17h0a6f20f892294f46E	RE-010-node115-reassess-rows
 0x4e0bee0	equal	20b493d691c33667	_ZN13borrow_fields8proposal17hfedbe056cd91afaeE	RE-001-node115-state-reply-fields
 0x4e0c110	equal	19fb493bca45b082	_ZN13borrow_fields7delayed17ha566bf9e2263bde2E	RE-001-node115-state-reply-fields
+0x4e0c590	equal	3ad2d357b562a2ea	_ZN13borrow_fields13delayed_owned17h2ce36015b4e887d3E	RE-001-i3925-p01-delayed-owned-data
 0x4e0c9c0	equal	79564ccb742058c2	_ZN13borrow_fields5token17h8daa4bf7806085d2E	RE-001-node115-state-reply-fields
 0x4e0d7a0	equal	9f0822b31543ef23	_RINvXsc_NtCsaUITzQ01Dz6_9rmp_serde6encodeINtB6_8CompoundQNtB6_14FallibleWriterNtNtB8_6config13DefaultConfigENtNtCs8I1gVjaYiET_10serde_core3ser15SerializeStruct15serialize_fieldNtCskfvYOhBvDqC_2da2IdEB2Q_	RE-010-i3924-delayed-action-rmp-serialize
 0x4e0db30	equal	cc6f972e0c837b16	_ZN13borrow_fields11broadcaster17hae7c54de3cd41caaE	RE-001-node115-state-reply-fields
@@ -543,3 +547,4 @@ start	result	record	symbol	packet
 0x5b2fa90	equal	a1e56b260c963a48	_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h1876af52e92e26baE	RE-010-node115-cancel-oid-conversion
 0x5b2fbd0	equal	2799662e9af5c830	_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h9273bc18a9c180a8E	RE-010-node115-batch-and-link-handlers
 0x5b30980	equal	2799662e9af5c830	_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h9273bc18a9c180a8E	RE-010-node115-batch-and-link-handlers
+0x5b97c30	equal	7b7c531b39408a0a	_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h21411f7bf891cc11E	RE-002-node115-l1map-keys-collect
