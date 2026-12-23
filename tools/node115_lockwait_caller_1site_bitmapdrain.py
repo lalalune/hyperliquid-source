@@ -95,6 +95,9 @@ def read(path):
 
 
 def toff(va):
+    # A bool/float va silently produced a bool/float offset.
+    if type(va) is not int:
+        raise TypeError('toff requires exact int va')
     return va - 0x1000
 
 
