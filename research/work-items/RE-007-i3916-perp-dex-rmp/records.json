@@ -1,0 +1,608 @@
+{
+ "work_item": "RE-007-i3916-perp-dex-rmp",
+ "task": "RE-007",
+ "component": "exchange",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-exchange-perp-dex-rmp",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "cargo": [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "-q",
+   "--release",
+   "--locked",
+   "--offline",
+   "--bin",
+   "recon"
+  ],
+  "rustc_flags": [
+   "-C",
+   "save-temps",
+   "-C",
+   "symbol-mangling-version=v0",
+   "-A",
+   "warnings"
+  ],
+  "profile": {
+   "opt_level": 3,
+   "overflow_checks": true,
+   "lto": "thin",
+   "codegen_units": 16
+  },
+  "locked": {
+   "serde": "1.0.229",
+   "serde_core": "1.0.229",
+   "rmp": "0.8.14",
+   "rmp-serde": "1.3.0",
+   "indexmap": "2.10.0",
+   "tikv-jemallocator": "0.6.0"
+  }
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 3,
+  "target_bytes": 1338,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 3,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 1170,
+  "relocation_bytes": 180,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-exchange-perp-dex-rmp-4200e90",
+   "function": "<PerpDex as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+   "component": "exchange",
+   "role": "PerpDex MessagePack writer (books, funding_tracker, twap_tracker, perp_to_annotation skipped when empty), FallibleWriter sink",
+   "attribution": "Keys this body writes: books (newtype struct Books), funding_tracker (call to FundingTracker::serialize 0x44da080), twap_tracker, perp_to_annotation (map length at +0x1f8 decides the field count 3 or 4); same type as the exchange JSON writer 0x42013b0.",
+   "dependency": null,
+   "start": 69209744,
+   "end": 69210190,
+   "start_hex": "0x4200e90",
+   "end_hex": "0x420104e",
+   "target_fde_bytes": 446,
+   "built_bytes": 446,
+   "source_offset": 0,
+   "source_body_sha256": "bdba022ccbd7e98cfd383a03efe4f6dc8db026edf788b32ce5a93b3b580367fa",
+   "target_body_sha256": "dfd0d03bb6da37e08432f507c64eb37b8fa4e400a429f586caafd9aefa89e152",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 66,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsakEHJsMdYjw_3rmp6encode13write_map_lenQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon",
+     "data": null,
+     "resolved": "0x3d4f6d0"
+    },
+    {
+     "offset": 108,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsakEHJsMdYjw_3rmp6encode15write_array_lenQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon",
+     "data": null,
+     "resolved": "0x3d50270"
+    },
+    {
+     "offset": 132,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.22",
+     "data": [
+      "626f6f6b73",
+      []
+     ],
+     "resolved": "0x7c89c2",
+     "content": "'books'"
+    },
+    {
+     "offset": 145,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon",
+     "data": null,
+     "resolved": "0x41c6110"
+    },
+    {
+     "offset": 162,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.14",
+     "data": [
+      "426f6f6b73",
+      []
+     ],
+     "resolved": "0x7c61ad",
+     "content": "'Books'"
+    },
+    {
+     "offset": 181,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvXsi_NtCseznN829SG2G_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCsXcyjzRgc5D_10serde_core3ser10Serializer24serialize_newtype_structINtNtCslNYArtu3iFV_5alloc3vec3VecNtCs8jKLUTGgyqS_5recon4BookEEB31_",
+     "data": null,
+     "resolved": "0x419f6f0"
+    },
+    {
+     "offset": 210,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.23",
+     "data": [
+      "66756e64696e675f747261636b6572",
+      []
+     ],
+     "resolved": "0x7c89c7",
+     "content": "'funding_tracker'"
+    },
+    {
+     "offset": 223,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon",
+     "data": null,
+     "resolved": "0x41c6110"
+    },
+    {
+     "offset": 248,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvXNvCs8jKLUTGgyqS_5recons1_1__NtB5_14FundingTrackerNtNtCsXcyjzRgc5D_10serde_core3ser9Serialize9serializeQINtNtCseznN829SG2G_9rmp_serde6encode10SerializerQNtB1L_14FallibleWriterEEB5_",
+     "data": null,
+     "resolved": "0x44da080"
+    },
+    {
+     "offset": 272,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.24",
+     "data": [
+      "747761705f747261636b6572",
+      []
+     ],
+     "resolved": "0x7c89d6",
+     "content": "'twap_tracker'"
+    },
+    {
+     "offset": 285,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon",
+     "data": null,
+     "resolved": "0x41c6110"
+    },
+    {
+     "offset": 309,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvXNvNtCs8jKLUTGgyqS_5recon4book1__NtB5_11TwapTrackerNtNtCsXcyjzRgc5D_10serde_core3ser9Serialize9serializeQINtNtCseznN829SG2G_9rmp_serde6encode10SerializerQNtB1M_14FallibleWriterEEB7_",
+     "data": null,
+     "resolved": "0x38c8540"
+    },
+    {
+     "offset": 334,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.25",
+     "data": [
+      "706572705f746f5f616e6e6f746174696f6e",
+      []
+     ],
+     "resolved": "0x7c89e2",
+     "content": "'perp_to_annotation'"
+    },
+    {
+     "offset": 347,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon",
+     "data": null,
+     "resolved": "0x41c6110"
+    },
+    {
+     "offset": 374,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvXs1_NtCs8jKLUTGgyqS_5recon2l1INtB6_5L1MapNtB8_4PerpNtB8_10AnnotationENtNtCsXcyjzRgc5D_10serde_core3ser9Serialize9serializeQINtNtCseznN829SG2G_9rmp_serde6encode10SerializerQNtB24_14FallibleWriterEEB8_",
+     "data": null,
+     "resolved": "0x3c6edf0"
+    }
+   ],
+   "bytes": 446,
+   "raw_equal_bytes": 388,
+   "relocation_bytes": 60,
+   "non_relocation_bytes": 386,
+   "equal_non_relocation_bytes": 386,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "id": "node115-exchange-perp-dex-rmp-2895f10",
+   "function": "<PerpDex as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+   "component": "exchange",
+   "role": "PerpDex MessagePack writer (books, funding_tracker, twap_tracker, perp_to_annotation skipped when empty), FallibleWriter sink, another compile context of the same source (callees differ from 0x4200e90)",
+   "attribution": "Same keys as 0x4200e90 (books, Books, funding_tracker, twap_tracker, perp_to_annotation) from its own .rodata copies; its FundingTracker writer call goes to 0x276b430.",
+   "dependency": null,
+   "start": 42557200,
+   "end": 42557646,
+   "start_hex": "0x2895f10",
+   "end_hex": "0x28960ce",
+   "target_fde_bytes": 446,
+   "built_bytes": 446,
+   "source_offset": 446,
+   "source_body_sha256": "bdba022ccbd7e98cfd383a03efe4f6dc8db026edf788b32ce5a93b3b580367fa",
+   "target_body_sha256": "3b67a11b95b9d6fe08d0ce9ab7ee3ceda22331d23546fbe1f45e98ccfe1d8b9a",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 66,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsakEHJsMdYjw_3rmp6encode13write_map_lenQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon",
+     "data": null,
+     "resolved": "0x25e7670"
+    },
+    {
+     "offset": 108,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsakEHJsMdYjw_3rmp6encode15write_array_lenQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon",
+     "data": null,
+     "resolved": "0x25e7940"
+    },
+    {
+     "offset": 132,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.22",
+     "data": [
+      "626f6f6b73",
+      []
+     ],
+     "resolved": "0x5ff624",
+     "content": "'books'"
+    },
+    {
+     "offset": 145,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon",
+     "data": null,
+     "resolved": "0x25e8750"
+    },
+    {
+     "offset": 162,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.14",
+     "data": [
+      "426f6f6b73",
+      []
+     ],
+     "resolved": "0x5f4216",
+     "content": "'Books'"
+    },
+    {
+     "offset": 181,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvXsi_NtCseznN829SG2G_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCsXcyjzRgc5D_10serde_core3ser10Serializer24serialize_newtype_structINtNtCslNYArtu3iFV_5alloc3vec3VecNtCs8jKLUTGgyqS_5recon4BookEEB31_",
+     "data": null,
+     "resolved": "0x2273370"
+    },
+    {
+     "offset": 210,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.23",
+     "data": [
+      "66756e64696e675f747261636b6572",
+      []
+     ],
+     "resolved": "0x5ff629",
+     "content": "'funding_tracker'"
+    },
+    {
+     "offset": 223,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon",
+     "data": null,
+     "resolved": "0x25e8750"
+    },
+    {
+     "offset": 248,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvXNvCs8jKLUTGgyqS_5recons1_1__NtB5_14FundingTrackerNtNtCsXcyjzRgc5D_10serde_core3ser9Serialize9serializeQINtNtCseznN829SG2G_9rmp_serde6encode10SerializerQNtB1L_14FallibleWriterEEB5_",
+     "data": null,
+     "resolved": "0x276b430"
+    },
+    {
+     "offset": 272,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.24",
+     "data": [
+      "747761705f747261636b6572",
+      []
+     ],
+     "resolved": "0x5ff638",
+     "content": "'twap_tracker'"
+    },
+    {
+     "offset": 285,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon",
+     "data": null,
+     "resolved": "0x25e8750"
+    },
+    {
+     "offset": 309,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvXNvNtCs8jKLUTGgyqS_5recon4book1__NtB5_11TwapTrackerNtNtCsXcyjzRgc5D_10serde_core3ser9Serialize9serializeQINtNtCseznN829SG2G_9rmp_serde6encode10SerializerQNtB1M_14FallibleWriterEEB7_",
+     "data": null,
+     "resolved": "0x2d28e70"
+    },
+    {
+     "offset": 334,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.25",
+     "data": [
+      "706572705f746f5f616e6e6f746174696f6e",
+      []
+     ],
+     "resolved": "0x5ff644",
+     "content": "'perp_to_annotation'"
+    },
+    {
+     "offset": 347,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon",
+     "data": null,
+     "resolved": "0x25e8750"
+    },
+    {
+     "offset": 374,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvXs1_NtCs8jKLUTGgyqS_5recon2l1INtB6_5L1MapNtB8_4PerpNtB8_10AnnotationENtNtCsXcyjzRgc5D_10serde_core3ser9Serialize9serializeQINtNtCseznN829SG2G_9rmp_serde6encode10SerializerQNtB24_14FallibleWriterEEB8_",
+     "data": null,
+     "resolved": "0x2d572b0"
+    }
+   ],
+   "bytes": 446,
+   "raw_equal_bytes": 388,
+   "relocation_bytes": 60,
+   "non_relocation_bytes": 386,
+   "equal_non_relocation_bytes": 386,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "id": "node115-exchange-perp-dex-rmp-535ef10",
+   "function": "<PerpDex as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+   "component": "exchange",
+   "role": "PerpDex MessagePack writer (books, funding_tracker, twap_tracker, perp_to_annotation skipped when empty), FallibleWriter sink, another compile context of the same source (callees differ from 0x4200e90)",
+   "attribution": "Same keys as 0x4200e90 (books, Books, funding_tracker, twap_tracker, perp_to_annotation) from its own .rodata copies; its FundingTracker writer call goes to 0x5b00700.",
+   "dependency": null,
+   "start": 87420688,
+   "end": 87421134,
+   "start_hex": "0x535ef10",
+   "end_hex": "0x535f0ce",
+   "target_fde_bytes": 446,
+   "built_bytes": 446,
+   "source_offset": 892,
+   "source_body_sha256": "bdba022ccbd7e98cfd383a03efe4f6dc8db026edf788b32ce5a93b3b580367fa",
+   "target_body_sha256": "95913b977093f949e3b541a47dfe83d29331de5974d821353270b4f695ce5bd7",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 66,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsakEHJsMdYjw_3rmp6encode13write_map_lenQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon",
+     "data": null,
+     "resolved": "0x57ce100"
+    },
+    {
+     "offset": 108,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsakEHJsMdYjw_3rmp6encode15write_array_lenQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon",
+     "data": null,
+     "resolved": "0x57ceba0"
+    },
+    {
+     "offset": 132,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.22",
+     "data": [
+      "626f6f6b73",
+      []
+     ],
+     "resolved": "0x924dbf",
+     "content": "'books'"
+    },
+    {
+     "offset": 145,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon",
+     "data": null,
+     "resolved": "0x57cf860"
+    },
+    {
+     "offset": 162,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.14",
+     "data": [
+      "426f6f6b73",
+      []
+     ],
+     "resolved": "0x938045",
+     "content": "'Books'"
+    },
+    {
+     "offset": 181,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvXsi_NtCseznN829SG2G_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCsXcyjzRgc5D_10serde_core3ser10Serializer24serialize_newtype_structINtNtCslNYArtu3iFV_5alloc3vec3VecNtCs8jKLUTGgyqS_5recon4BookEEB31_",
+     "data": null,
+     "resolved": "0x52f6b40"
+    },
+    {
+     "offset": 210,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.23",
+     "data": [
+      "66756e64696e675f747261636b6572",
+      []
+     ],
+     "resolved": "0x924dc4",
+     "content": "'funding_tracker'"
+    },
+    {
+     "offset": 223,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon",
+     "data": null,
+     "resolved": "0x57cf860"
+    },
+    {
+     "offset": 248,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvXNvCs8jKLUTGgyqS_5recons1_1__NtB5_14FundingTrackerNtNtCsXcyjzRgc5D_10serde_core3ser9Serialize9serializeQINtNtCseznN829SG2G_9rmp_serde6encode10SerializerQNtB1L_14FallibleWriterEEB5_",
+     "data": null,
+     "resolved": "0x5b00700"
+    },
+    {
+     "offset": 272,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.24",
+     "data": [
+      "747761705f747261636b6572",
+      []
+     ],
+     "resolved": "0x924dd3",
+     "content": "'twap_tracker'"
+    },
+    {
+     "offset": 285,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon",
+     "data": null,
+     "resolved": "0x57cf860"
+    },
+    {
+     "offset": 309,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvXNvNtCs8jKLUTGgyqS_5recon4book1__NtB5_11TwapTrackerNtNtCsXcyjzRgc5D_10serde_core3ser9Serialize9serializeQINtNtCseznN829SG2G_9rmp_serde6encode10SerializerQNtB1M_14FallibleWriterEEB7_",
+     "data": null,
+     "resolved": "0x5a0d240"
+    },
+    {
+     "offset": 334,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.25",
+     "data": [
+      "706572705f746f5f616e6e6f746174696f6e",
+      []
+     ],
+     "resolved": "0x924ddf",
+     "content": "'perp_to_annotation'"
+    },
+    {
+     "offset": 347,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon",
+     "data": null,
+     "resolved": "0x57cf860"
+    },
+    {
+     "offset": 374,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvXs1_NtCs8jKLUTGgyqS_5recon2l1INtB6_5L1MapNtB8_4PerpNtB8_10AnnotationENtNtCsXcyjzRgc5D_10serde_core3ser9Serialize9serializeQINtNtCseznN829SG2G_9rmp_serde6encode10SerializerQNtB24_14FallibleWriterEEB8_",
+     "data": null,
+     "resolved": "0x4daa240"
+    }
+   ],
+   "bytes": 446,
+   "raw_equal_bytes": 394,
+   "relocation_bytes": 60,
+   "non_relocation_bytes": 386,
+   "equal_non_relocation_bytes": 386,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}
