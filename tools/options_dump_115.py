@@ -390,20 +390,21 @@ def dump_lines(opts):
     out = []
     for line, fmt, _off, kind, key in FIELDS:
         if line == 10:
-            levels = opts.get(key, [])
+            levels = opts.get(key)
             if levels:
                 for i, value in enumerate(levels):
                     out.append(_py_fmt(fmt) % (i, compression_type_name(value)))
             else:
+                comp = opts.get("compression")
                 out.append("Options.compression: %s" %
-                           compression_type_name(opts.get("compression", 0)))
+                           compression_type_name(0 if comp is None else comp))
             continue
         if line == 44:
-            for i, value in enumerate(opts.get(key, [])):
+            for i, value in enumerate(opts.get(key) or ()):
                 out.append(_py_fmt(fmt) % (i, _s32(value, key)))
             continue
         if line == 62:
-            out.append(_py_fmt(fmt) % ", ".join(opts.get(key, [])))
+            out.append(_py_fmt(fmt) % ", ".join(opts.get(key) or ()))
             continue
         if line in (87, 88, 89) and opts.get("blob_cache") is None:
             continue
