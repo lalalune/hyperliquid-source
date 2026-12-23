@@ -351,6 +351,33 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-staking-row-cme-pretty-4222950",
+   "component": "staking",
+   "target": "node115",
+   "start": 69347664,
+   "end": 69348337,
+   "label": "Staking sequence element pretty JSON writer (keys c, m, e; type name not established) (0x4222950)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "486331d21f80b2b6f770c1ecd7a92bbdfab285a0f2222f0962137ff9caef0738",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <StakeRow as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> (type name inferred)",
+   "evidence": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/bodies.bin",
+    "encoding": "binary",
+    "offset": 13046,
+    "length": 673,
+    "body_sha256": "d89d240dbca6e1ae79e0a40940e7cfc07da1510e043495bd095599d6dda2e95f"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+    "pointer": [
+     "records",
+     17,
+     "relocations"
+    ]
+   }
   }
  ]
 }
