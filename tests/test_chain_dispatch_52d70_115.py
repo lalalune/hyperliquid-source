@@ -19,6 +19,7 @@ from chain_dispatch_52d70_115 import (ACQUIRE_CALLEE, ACQUIRE_OFFSET,
                                       HANDLER_OFFSET, HEAD_OFFSET,
                                       LINK_OFFSET, RSI_TARGET, Node,
                                       Owner, chain_dispatch)
+import chain_dispatch_52d70_115 as tool0245  # noqa: E402
 
 CHECKS = []
 
@@ -320,6 +321,43 @@ def main():
     result = chain_dispatch(owner, [])
     check("respelled unread link still dispatches",
           result[1] == 0x6000000 and owner.counter == 1)
+
+    # Tampered layout/global/dispatch constants refused
+    # (0245): RSI_TARGET=0 / DISPATCH_COUNT=99 dispatched
+    # with rsi 0 / rcx 99; GLOBAL_VALUE=0 still compared
+    # against the captured 0x5d4b320 default; MASK64=255
+    # masked handler 0x6000000 to 0 and falsely refused
+    # the jump; ACQUIRE_CALLEE=0 still spelled the stub
+    # call at 0x60d5390 in the trace.
+    _owner0245 = Owner(chain([0x6000000]))
+    _names0245 = ('ACQUIRE_CALLEE', 'ACQUIRE_OFFSET',
+                  'HEAD_OFFSET', 'COUNTER_OFFSET',
+                  'LINK_OFFSET', 'HANDLER_OFFSET',
+                  'GLOBAL_ADDRESS', 'GLOBAL_VALUE',
+                  'RSI_TARGET', 'DISPATCH_COUNT',
+                  'MASK64', 'MASK32')
+    _saved0245 = {name: getattr(tool0245, name)
+                  for name in _names0245}
+    try:
+        for _field0245 in _names0245:
+            setattr(tool0245, _field0245, 0)
+            try:
+                chain_dispatch(_owner0245, [])
+            except ValueError as _exc0245:
+                check("tampered %s refused 0245" % _field0245,
+                      "not the pinned value" in str(_exc0245))
+            else:
+                check("tampered %s refused 0245" % _field0245, False)
+            finally:
+                setattr(tool0245, _field0245, _saved0245[_field0245])
+    finally:
+        for _name0245, _value0245 in _saved0245.items():
+            setattr(tool0245, _name0245, _value0245)
+    _result0245 = chain_dispatch(Owner(chain([0x6000000])), [])
+    check("intact dispatch tuple 0245",
+          _result0245[1] == 0x6000000
+          and _result0245[3][1] == 0x5DD6060
+          and _result0245[3][3] == 2)
 
     print("%d checks pass" % len(CHECKS))
 
