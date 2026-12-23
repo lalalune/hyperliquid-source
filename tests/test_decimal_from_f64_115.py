@@ -195,5 +195,30 @@ class EvidenceTests(unittest.TestCase):
         self.assertIn("0x4309be1", by_function["0x43099f0"][3].split(","))
 
 
+
+class Surrogate1045Test(unittest.TestCase):
+    def test_refuses_malformed_input_1045(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(tool.cpu.ToolError, "load_image"):
+            tool.load_image('\ud800')
+        with self.assertRaisesRegex(tool.cpu.ToolError, "load_image"):
+            tool.load_image(bytearray(b'x'))
+        with self.assertRaisesRegex(tool.cpu.ToolError, "write_evidence"):
+            tool.write_evidence(Path('\ud800'), None, b'')
+        with self.assertRaisesRegex(tool.cpu.ToolError, "write_evidence"):
+            tool.write_evidence('', None, b'')
+        with self.assertRaisesRegex(tool.cpu.ToolError, "main"):
+            tool.main(['\ud800'])
+        with self.assertRaisesRegex(tool.cpu.ToolError, "main"):
+            tool.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(tool.cpu.ToolError, "main"):
+            tool.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            tool.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        with self.assertRaisesRegex(tool.cpu.ToolError, "digest"):
+            tool.load_image(b'x')
 if __name__ == "__main__":
     unittest.main()
