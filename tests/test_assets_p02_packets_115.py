@@ -62,9 +62,11 @@ class AssetsP02Packets(unittest.TestCase):
                 self.assertEqual(hashlib.sha256((packet_dir(packet) / name).read_bytes()).hexdigest(), digest, name)
 
     def test_registered_windows_are_the_packet_windows(self):
+        # The shard also holds windows of packets without a census.py (p02v records.json): compare only these packets.
         # prior_candidate is registry metadata (archived copies the compiled window replaced), not packet output.
         shard = [{k: v for k, v in w.items() if k != "prior_candidate"}
-                 for w in json.loads((ROOT / "research/byte-windows/assets-p02.json").read_text())["windows"]]
+                 for w in json.loads((ROOT / "research/byte-windows/assets-p02.json").read_text())["windows"]
+                 if w["evidence"].split("/")[2] in PACKETS]
         expected = [{k: v for k, v in w.items() if k != "prior_candidate"}
                     for packet in PACKETS for w in json.loads((packet_dir(packet) / "windows.json").read_text())["windows"]]
         self.assertEqual(shard, sorted(expected, key=lambda w: w["start"]))
