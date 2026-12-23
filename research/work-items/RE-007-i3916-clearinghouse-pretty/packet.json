@@ -147,6 +147,24 @@
    "component": "orderbook",
    "role": "Order-book PriorityKey pretty JSON writer (r, o)",
    "attribution": "Writes the keys r (+8, through the out-of-line PriorityRate writer 0x4221260 with the field pointer and the serializer, result checked) and o (+0, in place through the argument-promoted serialize_u64 0x37be790), then ends the object inline; serialize_key 0x4713ba0. Callers 0x4496677 in the PriorityDequeEntry writer 0x4496550 (orderbook, RE-002-node115-trading-state-encoders, whose PriorityKey { r: PriorityRate, o: Oid } this follows) and 0x45f823d in 0x45f7f30."
+  },
+  {
+   "id": "node115-risk-open-order-perp-data-pretty-4484470",
+   "function": "<PerpData as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book11open_orders1__NtB5_8PerpDataNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1Q_15PrettyFormatterEEB7_",
+   "start": "0x4484470",
+   "component": "risk",
+   "role": "Open-order tracker PerpData pretty JSON writer (n, s, P, p, l; n, s and P skipped when zero)",
+   "attribution": "Writes the keys n (+8, 16 bytes, entry 0x4656720), s (+0x18, 16 bytes, entry 0x464b6d0), P (+0x28, i64 in place through serialize_i64 0x41d5380), p (+0, price entry 0x464a3c0) and l (+0x30, u32 entry 0x4648d30); serialize_key 0x4713ba0. Only caller 0x466803d in the user_to_data entry 0x4667d20 of the open-order tracker (UserStates key open_order_tracker)."
+  },
+  {
+   "id": "node115-risk-open-order-perp-data-pretty-517d8b0",
+   "function": "<PerpData as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book11open_orders1__NtB5_8PerpDataNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1Q_15PrettyFormatterEEB7_",
+   "start": "0x517d8b0",
+   "component": "risk",
+   "role": "Open-order tracker PerpData pretty JSON writer, second instance",
+   "attribution": "Second instance of the same writer (same shape, 819 B), calling the same callee kinds at other addresses: serialize_key 0x510d230, serialize_i64 0x51325f0, entries 0x508dce0, 0x5096e90, 0x5079bc0, 0x5086250. Only caller 0x50004ec in 0x50001f0."
   }
  ]
 }

@@ -8,13 +8,14 @@
 //! the fields the compared bodies touch (an i64 written in place for total_net_deposit, a
 //! pointer for usdc_ntl_scale, whose writer emits a one-element sequence of an f64).
 //! Inferred: type names and the types of fields whose writers are out-of-line calls.
-//! Oracle, MainOrHip3, DailyScaledVlms and PerpData are layout stand-ins with the
+//! Oracle, MainOrHip3 and DailyScaledVlms are layout stand-ins with the
 //! observed sizes; they shape callees only, not the compared bodies. PerpMeta (node 115
 //! 0x3c40400) is the decoded key set universe, pdi, marginTableIdToMarginTable, collateralToken,
 //! collateralTokenName with the observed offsets; AssetMeta, MarginTable and MarginTier are
 //! stand-ins whose writers stay out-of-line calls. MetaIdx and MetaCompanion are a harness
 //! companion: a second u64 newtype in the meta unit keeps that unit's copy of serialize_u64
-//! out of line, as the pdi field calls it in node 115. PerpUserState (node 115
+//! out of line, as the pdi field calls it in node 115. PerpData (node 115 0x4484470 and 0x517d8b0) is the
+//! decoded key set n, s, P, p, l of the open-order tracker with the observed offsets and skips. PerpUserState (node 115
 //! 0x3beac00 and 0x4d6fee0) is the decoded field set; VlmCompanionA and write_vca_compact are a
 //! harness companion that keeps the u64 formatter out of line, as in node 115. OutcomeSpec
 //! (node 115 0x4490790) is the decoded key set r, n, d, k with the observed field offsets;
@@ -46,6 +47,8 @@ pub struct Szi(pub i64);
 #[derive(Serialize, Clone, Copy, Default, PartialEq)]
 pub struct Ntl(pub u64);
 #[derive(Serialize, Clone, Copy, Default, PartialEq)]
+pub struct Sz(pub u64);
+#[derive(Serialize, Clone, Copy, Default, PartialEq)]
 #[serde(transparent)]
 pub struct Ntli(pub i64);
 pub type UsdcNtl = Ntl;
@@ -65,11 +68,14 @@ pub mod open_orders {
     #[derive(Serialize)]
     #[allow(non_snake_case)]
     pub struct PerpData {
-        pub n: [u64; 2],
-        pub s: [u64; 2],
-        pub P: i64,
-        pub p: u64,
-        pub l: u64,
+        #[serde(skip_serializing_if = "seqmap::is_default")]
+        pub n: [Ntl; 2],
+        #[serde(skip_serializing_if = "seqmap::is_default")]
+        pub s: [Sz; 2],
+        #[serde(skip_serializing_if = "seqmap::is_default")]
+        pub P: Szi,
+        pub p: seqmap::Px,
+        pub l: u32,
     }
     #[derive(Serialize)]
     pub struct UserData {
