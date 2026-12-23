@@ -61,3 +61,52 @@ Base make catalogue-check failed at tools/byte_progress.py:390 with
 No Rust build, normalization, source byte registration or gate requested.
 Dynamic inner vtable identity and decoder internals remain open. Next check
 the model's event order including paths where the reader also obtains a buffer.
+
+## Cross-module event comparison at 9319e50821b5d8d5b26f1b6c508169f364e4d192
+
+The second replay (events.py and events.log) checks actual Python callback
+order separately from the model's event list. It samples the list **inside**
+default_buffer, before parsing. On #115 the relevant slot is called once
+even when the prefix crosses 127 to 128. The decoder call in the latter case
+is internal to the parse and has no injectable event.
+
+For nonzero width with known predicate, valid inner, zero initial status
+and no previous detail, 0x5f08961 supplies the input to the reader call
+at 0x5f0896f. The model abstracts both as reader. After a successful reader
+0x5f089ca rejoins 0x5f08819. Only the equal provider then calls 0x5f08851.
+The override still uses 0x5f08961 but has zero default_buffer events.
+Reader status 1 instead reaches report at 0x5f089ed and the status guard
+at 0x5f08837 prevents either provider. These are conditional paths under
+the stated inputs and stable receiver assumptions.
+
+The base has 5/9 event trace mismatches, the reviewed diff 0/9. Both
+actually invoke the expected Python callbacks and produce the same nine
+results. The extra three refusal controls per revision are model-only.
+Missing and non-callable inputs refuse before recording. Empty bytes
+refuse after callback entry. No native malformed-buffer semantics inferred.
+
+To replay from a checkout containing both reviewed commits, extract
+the two reviewed files into ignored scratch space. The original review
+used the MCP diff applied to an isolated copy of the unchanged base.
+The replay accepts only the two file SHA-256 values printed in events.log.
+The baseline omissions are asserted as historical observations.
+
+```sh
+p=research/work-items/RE-014-memtable-iterator-step-fill-115/re001-18083-buffer-dispatch
+d=work/i18083
+mkdir -p "$d"
+f=tools/memtable_iterator_step_fill_115.py
+git show 9319e50821b5d8d5b26f1b6c508169f364e4d192:$f > "$d/base.py"
+git show 31ab1c6d9176b4a09e8ff26c748e0609de24cbbe:$f > "$d/review.py"
+python3 -B "$p/events.py" "$d/base.py" "$d/review.py" | diff -u "$p/events.log" -
+```
+
+For one revision, run `python3 -B "$p/events.py"` against its checked-out
+model. In the review VM the two-input command used
+`tools/memtable_iterator_step_fill_115.py` and
+`work/i18083/tools/memtable_iterator_step_fill_115.py` in that order.
+The patch was confined to scratch. With the parent fixture directory
+available, the original test script passed 21/21 on both copies and
+the PR test script passed 2/2 on the patched copy. Integration belongs
+to the coordinator. No new registered window. A remaining question is
+which concrete inner receiver can supply the virtual +0x18 method.
