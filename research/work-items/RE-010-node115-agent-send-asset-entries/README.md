@@ -97,3 +97,7 @@ python3 -B research/work-items/RE-010-node115-action-entry-inventory/inventory.p
 Regeneration uses `replay.py --write` followed by `census.py --write`,
 `python3 -B tools/register_census_delta.py "$p"` and `make catalogue`.
 The remaining expanded handler and caller inventory stays open.
+
+The registry counts these three functions through
+[the dispatch packet](../RE-010-node115-dispatch-agent-send-asset/README.md),
+which has the same compiler bodies. This packet adds no byte credit of its own.
