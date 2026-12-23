@@ -141,10 +141,11 @@ def unique_sections(data):
 
 
 def file_offset(secs, va, size):
-    if type(secs) is not dict or type(va) is not int or type(size) is not int:
-        raise ValueError('file offset requires exact dict secs and int va/size')
-    if size < 0:
-        raise ValueError(f'negative size: {size}')
+    if type(secs) is not dict or type(va) is not int or type(size) is not int or va < 0 or size < 0:
+        raise ValueError('file offset requires exact dict secs and non-negative int va/size')
+    for sec in secs.values():
+        if type(sec) is not dict or any(type(sec.get(k)) is not int or sec[k] < 0 for k in ('address', 'size', 'offset', 'type')):
+            raise ValueError('file offset requires exact section address/size/offset/type')
     for sec in secs.values():
         start, end = sec['address'], sec['address'] + sec['size']
         if start <= va and va + size <= end:
@@ -307,18 +308,16 @@ def fde_extent(data, start):
 
 
 def _imm64(data, secs, va, off):
-    if type(secs) is not dict or type(va) is not int or type(off) is not int:
-        raise ValueError('imm64 requires exact dict secs and int va/off')
-    if off < 0:
-        raise ValueError(f'negative immediate offset: {off}')
+    if type(data) not in (bytes, bytearray) or type(secs) is not dict or type(va) is not int or type(off) is not int or va < 0 or off < 0:
+        raise ValueError('imm64 requires exact bytes data, dict secs and non-negative int va/off')
     """The 8-byte little-endian immediate at va+off."""
     base = file_offset(secs, va, off + 8)
     return struct.unpack_from('<Q', data, base + off)[0]
 
 
 def _transfer_target(data, secs, va):
-    if type(secs) is not dict or type(va) is not int:
-        raise ValueError('transfer target requires exact dict secs and int va')
+    if type(data) not in (bytes, bytearray) or type(secs) is not dict or type(va) is not int or va < 0:
+        raise ValueError('transfer target requires exact bytes data, dict secs and non-negative int va')
     """The E8/E9 relative target at va (5-byte relative transfer)."""
     off = file_offset(secs, va, 5)
     if data[off] not in (0xE8, 0xE9):
