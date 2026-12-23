@@ -160,8 +160,15 @@ impl PerpDexClearinghouse {
             MarginRequirement::Initial,
             &MarginTableStore::new(),
             cash,
+            || reports.push(Report::Accumulator),
         )?;
-        let floor = cash.saturating_sub(value.saturating_sub(required).max(0));
+        // 0x44728f9 reports even when the positive-part clamp at
+        // 0x4472127 will discard the saturated negative difference.
+        let available = value.checked_sub(required).unwrap_or_else(|| {
+            reports.push(Report::Notional);
+            i64::MIN
+        });
+        let floor = cash.saturating_sub(available.max(0));
         let unit = *self
             .oracle_prices
             .get(asset.local_index() as usize)

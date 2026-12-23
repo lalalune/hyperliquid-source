@@ -1,0 +1,34 @@
+shared IndexMap descriptor compiler line/column 697 26
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+delegate 0x2c060b0 FDE 1146 fields 14 unique among disjoint rows
+reserve 0x2c0b5a0 FDE 1181 fields 14 unique among disjoint rows
+nop 0x2c11290 FDE 1042 fields 13 unique among disjoint rows
+spot 0x2c12c10 FDE 1109 fields 14 unique among disjoint rows
+vote FDE 0x3c33f10 2374/2374 unmasked unique prefix, sole GOT RELATIVE 0x64e5bc0
+40 PLT32 -4 0x2a8ab70 .text._ZN4main14alias_override17hffa3ba855f51e22aE
+209 PLT32 -4 0x4717440 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h3dde10792ca25455E.llvm.*
+225 PLT32 -4 0x3ed25b0 _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h38e08c5bd0a7f9d4E
+387 GOTPCREL -4 0x64dfb50 memcmp
+515 GOTPCREL -4 0x64dfb50 memcmp
+663 PLT32 -4 0x2c202b0 .text._ZN4main6check117hf4698fd50d99c0e1E
+718 PLT32 -4 0x2c206b0 .text._ZN4main6check217h4e2068ef7433e287E
+919 PLT32 -4 0x2443a40 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h4123a162d000e0f1E.llvm.*
+1118 GOTPCREL -4 0x64e5bc0 _ZN8boundary4vote17h909ef1b128d72518E
+shared IndexMap descriptor target line/column 762 26
+1241 PC32 -4 0x6493b30 anon.11e70583dd96e5cf91571166a38dabc9.1.llvm.*
+1256 GOTPCREL -4 0x64df620 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+1272 PLT32 -4 0x2474630 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hef619bf5c62ab24bE
+1280 PLT32 -4 0x63f0a50 _Unwind_Resume
+1286 GOTPCREL -4 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+GovVote FDE raw 1282 -> 1290/1290 bab41513a4af8dec464cfe66bf728849de8fcf552b7768a8710fcc0af46f7e71
+0x2c1955c call qword ptr [rip + 0x38cc65e]
+0x2c19562 cmp word ptr [rsp + 0x50], 0x1a2
+0x2c19569 jne 0x2c1956f
+0x2c1956b mov al, 0xe
+0x2c1956d jmp 0x2c195c2
+0x2c1956f movaps xmm0, xmmword ptr [rsp + 0xb0]
+0x2c195c0 mov al, 0xf
+0x2c195c2 mov byte ptr [rbx], al
+0x2c195d6 lea rax, [rip + 0x387a553]
+0x2c195e6 call qword ptr [rip + 0x38c6034]
+rejected 1290 single-bit corruptions plus corrupt GOT addend and reserve location
