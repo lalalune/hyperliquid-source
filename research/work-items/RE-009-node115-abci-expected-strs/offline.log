@@ -20,16 +20,15 @@ $ python3 research/work-items/RE-009-node115-abci-expected-strs/strs.py --scan
 0x6499da8 'struct HardforkHashTracker with 2 elements' referenced by 0x483fb10 0x483fc50 0x4b30570 0x4bb9430
 0x64a4148 'struct ColdQuorumL1Hash with 3 elements' referenced by 0x5265fc0
 0x64aa220 'abci_state' referenced by 0x5485a60 0x5485f80
-0x64b6818 'node_metadata' referenced by 0x595aff0
 0x64b7ea8 '/tmp/abci_state_bad_abci_digest.rmp' referenced by 0x5a04e40 0x5a06600
 0x64b7eb8 '/tmp/evm_db_bad_abci_digest' referenced by 0x5a04e40 0x5a06600
-24 &str constants with a serde length message, referenced only by abci code; 9 distinct texts
+23 &str constants with a serde length message, referenced only by abci code; 8 distinct texts
 $ python3 research/work-items/RE-009-node115-abci-expected-strs/strs.py --build $TMPDIR/es
 rustc 1.95.0 (59807616e 2026-04-14)
    Compiling abci_expected_strs v0.1.0 ($TMPDIR/es)
     Finished `release` profile [optimized] target(s) in 0.06s
 $ python3 research/work-items/RE-009-node115-abci-expected-strs/strs.py --objects $TMPDIR/es
-probe &str constants 9 for 24 #115 records
+probe &str constants 8 for 23 #115 records
 $ python3 research/work-items/RE-009-node115-abci-expected-strs/strs.py --verify
 0x641d210 16 B raw_equal True 'struct AbciStateDe with 1 element'
 0x641f3a0 16 B raw_equal True 'struct HashSignatureTracker with 6 elements'
@@ -52,9 +51,8 @@ $ python3 research/work-items/RE-009-node115-abci-expected-strs/strs.py --verify
 0x6499da8 16 B raw_equal True 'struct HardforkHashTracker with 2 elements'
 0x64a4148 16 B raw_equal True 'struct ColdQuorumL1Hash with 3 elements'
 0x64aa220 16 B raw_equal True 'abci_state'
-0x64b6818 16 B raw_equal True 'node_metadata'
 0x64b7ea8 16 B raw_equal True '/tmp/abci_state_bad_abci_digest.rmp'
 0x64b7eb8 16 B raw_equal True '/tmp/evm_db_bad_abci_digest'
-24 of 24 records raw-equal, 384 B
+23 of 23 records raw-equal, 368 B
 $ python3 research/work-items/RE-009-node115-abci-expected-strs/strs.py --register
-registered 24 data windows 384 B
+registered 23 data windows 368 B

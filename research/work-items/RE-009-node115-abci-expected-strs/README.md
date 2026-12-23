@@ -1,16 +1,16 @@
-# RE-009 #3923: 24 &str constants of abci code (15 serde invalid-length messages, 9 plain texts) as data windows
+# RE-009 #3923: 23 &str constants of abci code (15 serde invalid-length messages, 8 plain texts) as data windows
 
 - Component: `abci`. Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`, read as data, never executed. Addresses are ELF
   virtual addresses.
-- Claim: 24 16-byte `&str` objects in `.data.rel.ro` are referenced only by abci code (rule below). 15 hold a serde
+- Claim: 23 16-byte `&str` objects in `.data.rel.ro` are referenced only by abci code (rule below). 15 hold a serde
   length message for one of 4 abci types (`struct AbciStateDe with 1 element` 5 times,
   `struct HashSignatureTracker with 6 elements` 5, `struct HardforkHashTracker with 2 elements` 3,
-  `struct ColdQuorumL1Hash with 3 elements` 2). 9 hold a plain text: `abci_state` 4 times,
-  `/tmp/abci_state_bad_abci_digest.rmp` 2, `/tmp/evm_db_bad_abci_digest` 2, `TAR_COMPLETE` and `node_metadata` once each
+  `struct ColdQuorumL1Hash with 3 elements` 2). 8 hold a plain text: `abci_state` 4 times,
+  `/tmp/abci_state_bad_abci_digest.rmp` 2, `/tmp/evm_db_bad_abci_digest` 2 and `TAR_COMPLETE` once
   (path pieces and names the state save, restore, archive and apply_block code passes as `&&str`). A rustc 1.95.0 probe emits
-  one 16-byte constant per text, and all 24 #115 objects are raw-equal to the probe constant with the same text. They
-  are registered as 24 data windows (384 B, 24 relocation words) in
+  one 16-byte constant per text, and all 23 #115 objects are raw-equal to the probe constant with the same text. They
+  are registered as 23 data windows (368 B, 23 relocation words) in
   [fp-abci-expected-strs.json](../../data-windows/fp-abci-expected-strs.json).
 - No code window and no gate changes.
 
@@ -27,9 +27,12 @@
 - Texts. The orderbook script takes only serde length messages. Here an object is also taken when its text is printable
   ASCII and does not end in `.rs` (a 16-byte object whose text is a source path is the head of a panic `Location`,
   which is 24 bytes; two such heads, `node/src/hl_node.rs` and a sysroot path, are left out that way).
-- `node_metadata` is referenced only by 0x595aff0, a registered abci window (node115-abci-startup-version-595aff0)
-  whose owners-table lead is `component:foundation`. The data window follows the registered code window; if that window
-  moves to foundation, this one should move with it.
+- `node_metadata` (0x64b6818) is not taken: its only referrer 0x595aff0 moved from abci to node-runtime in the same
+  commit as this version (logged in [moved-windows.tsv](../RE-001-node115-function-owners/moved-windows.tsv)). Observed:
+  0x595aff0 is called only from 0x2af07ba and 0x2cbc535, inside the node-runtime startup functions 0x2ae41e0 and
+  0x2cde430; it uses the foundation Location `base/src/data_cache.rs` (inlined data cache path) and no abci Location.
+  Inferred: its `node_metadata` text object sits next to `replica_cmds` and the `node/src/startup.rs` Location, so it
+  was emitted with node crate code.
 
 The owner column matters: a first scan that accepted every inventory row also took
 `struct Exchange with 59 elements` (referenced by the JSON readers 0x1f2bd40 and 0x40908e0, which the owners table
