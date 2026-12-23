@@ -503,5 +503,52 @@ class ImageRangeOffsetGuard(unittest.TestCase):
                 img.range_offset(va, count)
 
 
+
+class PinnedConstants0145Tests(unittest.TestCase):
+    def test_pinned_constants_refused_0145(self):
+        # KEY_BYTES=8 spelled an 8-byte user key;
+        # NODE_CAPACITY=1 spelled every leaf node width 1;
+        # VACANT=0 read the vacant slab entry as the live
+        # order at 123; BODY_BYTES=0 filled a 0-byte order
+        # body and UNIVERSAL_NICHE=0 wrote cap word 0
+        # instead of the niche in build_world.
+        mod = subject
+        key = b'k' * 20
+        def locate_vacant():
+            world = mod.World()
+            world.probe_overrides = {}
+            world.oid_map = {7: 0}
+            world.index_len = 1
+            world.index_slots = [0]
+            world.slab = [{"tag": 2, "key": key, "order": 123}]
+            return mod.Spec(world).locate(key, 7)
+        saved = {name: getattr(mod, name) for name in (
+            'KEY_BYTES', 'NODE_CAPACITY', 'VACANT',
+            'BODY_BYTES', 'UNIVERSAL_NICHE')}
+        try:
+            for field, bad, call in (
+                    ('KEY_BYTES', 8,
+                     lambda: mod.Rng(7).key20()),
+                    ('NODE_CAPACITY', 1,
+                     lambda: mod.shape(mod.Rng(7), 0)),
+                    ('VACANT', 0, locate_vacant),
+                    ('BODY_BYTES', 0,
+                     lambda: mod.build_world(None, None, None)),
+                    ('UNIVERSAL_NICHE', 0,
+                     lambda: mod.build_world(None, None, None))):
+                setattr(mod, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        call()
+                finally:
+                    setattr(mod, field, saved[field])
+        finally:
+            for name, value in saved.items():
+                setattr(mod, name, value)
+        self.assertEqual(len(mod.Rng(7).key20()), 20)
+        self.assertTrue(1 <= mod.shape(mod.Rng(7), 0) <= 11)
+        self.assertIsNone(locate_vacant())
+
 if __name__ == "__main__":
     unittest.main()
