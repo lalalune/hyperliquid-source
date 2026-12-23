@@ -114,6 +114,12 @@ def check(image, objects, name, start):
             used = used_length(image.body(start), field['offset'])
             if used is not None and used < len(want):
                 want = want[:used]
+            elif used is None:
+                # serde_json's bool writer passes b"true" or b"false" and computes the length (4 or 5) from the
+                # value, so no length immediate follows the lea; compare exactly that word.
+                word = next((w for w in (b'false', b'true') if want.startswith(w)), None)
+                if word is not None:
+                    want = want[:len(word)]
             require(want and image.at(address, len(want)) == want, 'constant')
             row.update(role='bytes', value=want.hex())
         elif kind == 'data':
@@ -128,7 +134,7 @@ def check(image, objects, name, start):
         else:
             require(kind == 'symbol', 'operand ' + kind)
             if address not in image.ends:
-                require(re.search('memcpy|bcmp|_Unwind_Resume', value), 'callee start')
+                require(bool(re.search('memcpy|bcmp|_Unwind_Resume', value)), 'callee start')
                 row.update(role='plt', symbol=value)
             elif STAND_IN.search(clean(value)) or value not in objects.functions:
                 row.update(role='stand-in' if STAND_IN.search(clean(value)) else 'library', symbol=value, bytes=image.ends[address] - address)
@@ -268,6 +274,15 @@ def replay(image, code, report):
 
 
 ELEMENTS = {
+    0x260a260: 'jsonrpsee-types 0.26.1 Response<T>::serialize::<&mut serde_json 1.0.152 Serializer<&mut jsonrpsee-core 0.26.1 BoundedWriter>> (jsonrpc, id and result members inlined; Id::serialize 0x2d11010 and the error member 0x260cb30 out of line) with T = ruint 1.18.0 Uint<256, 4> (alloy U256; value writer inlined)',
+    0x260a4e0: 'jsonrpsee-types 0.26.1 Response<T>::serialize::<&mut serde_json 1.0.152 Serializer<&mut jsonrpsee-core 0.26.1 BoundedWriter>> (jsonrpc, id and result members inlined; Id::serialize 0x2d11010 and the error member 0x260cb30 out of line) with T = alloy-primitives 1.7.3 Bytes (const_hex encode_inner 0x2a315b0)',
+    0x260a740: 'jsonrpsee-types 0.26.1 Response<T>::serialize::<&mut serde_json 1.0.152 Serializer<&mut jsonrpsee-core 0.26.1 BoundedWriter>> (jsonrpc, id and result members inlined; Id::serialize 0x2d11010 and the error member 0x260cb30 out of line) with T = Option<X>, X a 0x240-byte value whose serialize is the out-of-line call 0x299db20 (X not identified; the harness uses a stand-in of that size)',
+    0x260a990: 'jsonrpsee-types 0.26.1 Response<T>::serialize::<&mut serde_json 1.0.152 Serializer<&mut jsonrpsee-core 0.26.1 BoundedWriter>> (jsonrpc, id and result members inlined; Id::serialize 0x2d11010 and the error member 0x260cb30 out of line) with T = bool',
+    0x260adb0: 'jsonrpsee-types 0.26.1 Response<T>::serialize::<&mut serde_json 1.0.152 Serializer<&mut jsonrpsee-core 0.26.1 BoundedWriter>> (jsonrpc, id and result members inlined; Id::serialize 0x2d11010 and the error member 0x260cb30 out of line) with T = String',
+    0x260b560: 'jsonrpsee-types 0.26.1 Response<T>::serialize::<&mut serde_json 1.0.152 Serializer<&mut jsonrpsee-core 0.26.1 BoundedWriter>> (jsonrpc, id and result members inlined; Id::serialize 0x2d11010 and the error member 0x260cb30 out of line) with T = Option<Vec<X>>, X as in 0x260a740 (element serialize 0x299db20; X not identified; stand-in element)',
+    0x260b840: 'jsonrpsee-types 0.26.1 Response<T>::serialize::<&mut serde_json 1.0.152 Serializer<&mut jsonrpsee-core 0.26.1 BoundedWriter>> (jsonrpc, id and result members inlined; Id::serialize 0x2d11010 and the error member 0x260cb30 out of line) with T = Option<ruint 1.18.0 Uint<256, 4>>',
+    0x260baf0: 'jsonrpsee-types 0.26.1 Response<T>::serialize::<&mut serde_json 1.0.152 Serializer<&mut jsonrpsee-core 0.26.1 BoundedWriter>> (jsonrpc, id and result members inlined; Id::serialize 0x2d11010 and the error member 0x260cb30 out of line) with T = ruint 1.18.0 Uint<64, 1> (alloy U64)',
+    0x260bd60: 'jsonrpsee-types 0.26.1 Response<T>::serialize::<&mut serde_json 1.0.152 Serializer<&mut jsonrpsee-core 0.26.1 BoundedWriter>> (jsonrpc, id and result members inlined; Id::serialize 0x2d11010 and the error member 0x260cb30 out of line) with T whose serialize is the out-of-line call 0x25bd2a0 (registered as <Vec<Log> as Serialize>::serialize; the harness compiles T = Vec<String>, which differs only in that callee)',
     0x260cb30: 'serde_json 1.0.152 Compound::serialize_field::<ErrorObject> (serialize_entry::<str, jsonrpsee-types 0.26.1 ErrorObject> inlined) into jsonrpsee-core 0.26.1 BoundedWriter (the error member of a JSON-RPC response; ErrorObject::serialize inlined)',
 }
 
