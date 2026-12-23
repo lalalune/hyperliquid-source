@@ -237,7 +237,91 @@ def check_callers():
         assert "risk" not in ends and nslots == 0, hex(start)
 
 
+SLOT_CHAIN_MOVES = [
+    (0x4491460, 'exchange', 'l1/src/exchange/impl_outcome_deploy.rs'),
+    (0x4491be0, 'exchange', 'l1/src/exchange/impl_outcome_deploy.rs'),
+]
+
+
+def check_slot_chains():
+    """Walk every caller of each moved window up to functions that own a Location: direct e8/e9 calls, and code that
+    loads a RELATIVE slot holding the function address (call [rip+slot], mov/lea of the slot).
+    The walk must end only in owned FDEs of the new component (owners.tsv.gz rule own-location)."""
+    import bisect
+    import gzip
+    import sys
+    import capstone
+    import numpy as np
+    sys.path.insert(0, str(ROOT / 'tools'))
+    import fde_extents as fx
+    data = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
+    fdes = sorted((f['start'], f['end']) for f in fx.fde_extents(data)[1])
+    fstarts = [s for s, _ in fdes]
+
+    def fde(va):
+        i = bisect.bisect_right(fstarts, va) - 1
+        return fdes[i] if i >= 0 and fdes[i][1] > va else None
+
+    with gzip.open(HERE / 'owners.tsv.gz', 'rt') as fh:
+        own = dict((int(r['start_va'], 16), r) for r in csv.DictReader(fh, delimiter='\t'))
+    sites, dest, slots = caller_index()
+    slot_of = dict()
+    for addend, where in slots:
+        slot_of.setdefault(addend, []).append(where)
+    from elftools.elf.elffile import ELFFile
+    import io
+    elf = ELFFile(io.BytesIO(data))
+    text = elf.get_section_by_name('.text')
+    tb, to, ts = text['sh_addr'], text['sh_offset'], text['sh_size']
+    raw = np.frombuffer(data[to:to + ts], dtype=np.uint8)
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    md.detail = True
+
+    def slot_users(where):
+        found = set()
+        for c0 in range(0, ts - 4, 1 << 24):
+            c1 = min(ts - 4, c0 + (1 << 24))
+            p = np.arange(c0, c1, dtype=np.int64)
+            disp = (raw[c0:c1].astype(np.int64) | raw[c0 + 1:c1 + 1].astype(np.int64) << 8
+                    | raw[c0 + 2:c1 + 2].astype(np.int64) << 16 | raw[c0 + 3:c1 + 3].astype(np.int64) << 24)
+            disp = np.where(disp >= 1 << 31, disp - (1 << 32), disp)
+            for q in p[tb + p + 4 + disp == where]:
+                f = fde(tb + int(q))
+                if f is None:
+                    continue
+                for i in md.disasm(data[to + f[0] - tb:to + f[1] - tb], f[0]):
+                    if i.address <= tb + q < i.address + i.size and 'rip' in i.op_str:
+                        if i.address + i.size + i.disp == where:
+                            found.add((f[0], i.address, i.mnemonic))
+        return found
+
+    for start, comp, src in SLOT_CHAIN_MOVES:
+        ends, seen, todo, edges = set(), set([start]), [start], 0
+        while todo:
+            a = todo.pop()
+            lo, hi = np.searchsorted(dest, a), np.searchsorted(dest, a, side='right')
+            users = [(fde(int(s)), int(s), 'call') for s in sites[lo:hi]]
+            for where in slot_of.get(a, []):
+                users += [((u, None), site, 'slot %#x %s' % (where, m)) for u, site, m in slot_users(where)]
+            for f, site, kind in users:
+                if f is None:
+                    ends.add('no-fde')
+                    continue
+                c = f[0]
+                edges += 1
+                r = own.get(c, dict())
+                if r.get('rule') == 'own-location':
+                    ends.add('%s %s' % (r['owner'], r['evidence'].split(':')[0]))
+                elif c not in seen:
+                    seen.add(c)
+                    todo.append(c)
+        print('%#x -> %s: %d caller edges through %d unowned functions; chains end in %s' % (
+            start, comp, edges, len(seen) - 1, sorted(ends)))
+        assert ends == set(['component:%s %s' % (comp, src)]), hex(start)
+
+
 if __name__ == '__main__':
     main()
     check_loads()
     check_callers()
+    check_slot_chains()

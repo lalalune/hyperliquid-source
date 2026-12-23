@@ -32,8 +32,8 @@ type-owners RateCurve: component:exchange (reviewed)
 0x3c03c10 risk->exchange QuestionSpec (component:exchange): caller chains end in ['assets']; unregistered call sites -; relocation slots 0
 0x3c04aa0 risk->exchange OutcomeSpec (component:exchange): caller chains end in ['abci']; unregistered call sites -; relocation slots 0
 0x3c04e50 risk->exchange OutcomeSpec (component:exchange): caller chains end in ['abci']; unregistered call sites -; relocation slots 0
-0x3c050b0 risk->exchange OutcomeSpec (component:exchange): caller chains end in ['assets', 'exchange']; unregistered call sites -; relocation slots 0
-0x3c05360 risk->exchange TaggedName (not in type-owners): caller chains end in ['assets', 'exchange']; unregistered call sites -; relocation slots 0
+0x3c050b0 risk->exchange OutcomeSpec (component:exchange): caller chains end in ['exchange']; unregistered call sites -; relocation slots 0
+0x3c05360 risk->exchange TaggedName (not in type-owners): caller chains end in ['exchange']; unregistered call sites -; relocation slots 0
 0x3c055a0 risk->exchange TaggedName (not in type-owners): caller chains end in ['abci']; unregistered call sites -; relocation slots 0
 0x3c057a0 risk->exchange TaggedName (not in type-owners): caller chains end in ['abci']; unregistered call sites -; relocation slots 0
 0x3c0bfe0 risk->exchange Question (component:exchange): caller chains end in -; unregistered call sites -; relocation slots 0
@@ -52,4 +52,6 @@ type-owners RateCurve: component:exchange (reviewed)
 0x4d79da0 risk->exchange OutcomeEntry (not in type-owners): caller chains end in -; unregistered call sites ['0x5277ab4']; relocation slots 0
 0x4d7aa20 risk->exchange OutcomeSpec (component:exchange): caller chains end in -; unregistered call sites ['0x5276994', '0x5277ab4']; relocation slots 0
 0x4d7adf0 risk->exchange OutcomeSpec (component:exchange): caller chains end in -; unregistered call sites ['0x5276b0d', '0x5277c2d']; relocation slots 0
+0x4491460 -> exchange: 21 caller edges through 7 unowned functions; chains end in ['component:exchange l1/src/exchange/impl_outcome_deploy.rs']
+0x4491be0 -> exchange: 4 caller edges through 1 unowned functions; chains end in ['component:exchange l1/src/exchange/impl_outcome_deploy.rs']
 exit 0

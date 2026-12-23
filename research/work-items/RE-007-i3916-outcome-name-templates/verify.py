@@ -234,7 +234,7 @@ def main():
         print(f["key"], "object", body.hex())
         print(f["key"], "target", captured.hex())
         bodies += body
-        records.append(dict(key=f["key"], component="risk", start=f["start"], end=f["end"], symbol=f["symbol"],
+        records.append(dict(key=f["key"], component="exchange", start=f["start"], end=f["end"], symbol=f["symbol"],
                             source_sha256=sha(body), target_body_sha256=sha(captured),
                             raw_equal=len(body) - len(diffs), non_relocation_equal=len(body) - 4 * len(edges),
                             differing_offsets=diffs, callers=f["callers"], caller_fdes=[list(o) for o in owners],

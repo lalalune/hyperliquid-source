@@ -4,7 +4,8 @@ Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 Static ELF virtual addresses, exclusive ends. The captured program was never run.
 
-- Component: `risk` (#3916), outcome/question code. Both functions were on the risk-p02 part list.
+- Component: `exchange` (moved from risk on 2026-12-22). Both functions were on the risk-p02 part list; their callers reach
+  only the outcome-deploy handlers of `l1/src/exchange/impl_outcome_deploy.rs` (see `check_slot_chains()` in RE-001-node115-function-owners/risk_moves.py).
 - Claim: two complete .eh_frame FDEs compare relocation-qualified with one Rust 1.95.0 build of [src/](src):
   - `0x4491460..0x44917d5` (885 B) matches `outcome::expand`: 817/885 raw, 817/817 outside 17 relocation fields.
   - `0x4491be0..0x4491d4b` (363 B) matches `outcome::validate_names`: 315/363 raw, 315/315 outside 12 relocation fields.
