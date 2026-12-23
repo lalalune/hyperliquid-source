@@ -21,8 +21,8 @@ class L1SharedExpectedStrs115(unittest.TestCase):
     def test_records_against_target(self):
         strs.verify()
         doc = json.loads((PACKET / "records.json").read_text())
-        self.assertEqual(len(doc["records"]), 37)
-        self.assertEqual(doc["probe_records"], 8)
+        self.assertEqual(len(doc["records"]), 42)
+        self.assertEqual(doc["probe_records"], 9)
         self.assertTrue(all(strs.TEXT.match(r["text"]) for r in doc["records"]))
 
     def test_probe_source_has_each_text(self):
@@ -45,8 +45,8 @@ class L1SharedExpectedStrs115(unittest.TestCase):
         components = json.loads((ROOT / "research/components.json").read_text())["components"]
         coverage = byte_progress.load_coverage(ROOT, "research/byte-windows.json", components)
         mine = [r for r in coverage["data_windows"] if r["id"].startswith("node115-l1-shared-expected-str-")]
-        self.assertEqual(len(mine), 37)
-        self.assertEqual(sum(r["bytes"] for r in mine), 592)
+        self.assertEqual(len(mine), 42)
+        self.assertEqual(sum(r["bytes"] for r in mine), 672)
         self.assertTrue(all(r["raw_equal"] and r["relocation_bytes"] == 8 and r["component"] == "l1-shared"
                             and not r.get("dependency") and r["section"] == ".data.rel.ro" for r in mine))
 
