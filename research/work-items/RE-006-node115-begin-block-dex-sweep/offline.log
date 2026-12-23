@@ -1,0 +1,39 @@
+$ python3 research/work-items/RE-006-node115-begin-block-dex-sweep/verify.py --rebuild --self-test
+rebuild: 1 bodies identical
+control rejected: flipped body byte: bytes or extent differ at 0x2becfd0
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x2becfe0
+control rejected: dropped relocation: bytes or extent differ at 0x2becfd0
+control rejected: wrong GOT slot: destination at 0x2bed028
+control rejected: wrong callee: destination at 0x2bed0ff
+control rejected: duplicate window: duplicate window
+exchange: 1 windows, 662 bytes, 606 raw-equal, 0 differences outside relocation fields
+calls: 6, of which 0 reach a callee this build also reproduces
+callees not reproduced here: 0x241a3c0/3287 0x2a82ea0/2741 0x2c8a810/194 0x2c94f00/842 0x2d1d600/630 0x2d21c80/2513
+
+$ (cd research/work-items/RE-006-node115-begin-block-dex-sweep/harness && cargo +1.95.0 build --release --offline --locked --target-dir T)
+$ python3 tools/unwind_compare_115.py T/release/l1 _ZN2l16handle17haad00efb57f66103E 0x2becfd0
+symbol _ZN2l16handle17haad00efb57f66103E
+code outside relocation fields not checked (linked image)
+range equal
+cfa equal
+cie equal
+personality equal
+lsda equal
+types equal
+result equal
+
+Scratch variants built before the committed harness (same toolchain and profile; sources not committed, so
+these lines are a record of what was tried, not reproducible evidence). Columns: linked size of handle in bytes,
+then the number of differing lines of a normalized objdump listing against the target (662 bytes).
+a1  address as a promoted constant, L1Error drop glue inlined (small error enum): 1344
+a3  L1Error with more variants and two more drop users (drop glue out of line), constant address: 628 130
+a4  address built per call by a non-const Address::system(): 686 156
+a5  balance computed before d.id is read: 686 155
+a8  transfer result bound with let before if let (temporaries die before the error copy; frame 0x108): 686 126
+c1  event element holding a BTreeMap (drop may unwind: terminate entry, merged dealloc pad): 661 116
+e1  flag parameter u32: 661 116
+e2  flag parameter u8: 661 116
+e3  flag parameter two-variant enum: 661 116
+e4  flag parameter u64 (committed harness): 662, 0 bytes differ outside relocation fields
+d1-d6 tuple order, Pair struct, iter(), index loop, local ds binding on top of c1: 661, 116-125
