@@ -1,0 +1,14 @@
+$ (cd harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/fra RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" cargo +1.95.0 build --release --offline --locked)
+warning: `exchange` (lib) generated 3 warnings (run `cargo fix --lib -p exchange` to apply 1 suggestion)
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 44.01s
+$ python3 compare.py --build $TMPDIR/fra --write
+verified {"windows": 1, "bytes": 175, "raw_equal_bytes": 129, "equal_outside_relocations": 126, "constants_equal": 0}
+0x369a3d0 add 175 bytes, relocation bytes 20 differing [21, 22, 23, 24, 28, 29, 30, 31, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55] constants equal 0 of 0
+$ python3 compare.py 
+verified {"windows": 1, "bytes": 175, "raw_equal_bytes": 129, "equal_outside_relocations": 126, "constants_equal": 0}
+0x369a3d0 add 175 bytes, relocation bytes 20 differing [21, 22, 23, 24, 28, 29, 30, 31, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55] constants equal 0 of 0
+$ python3 compare.py --register
+verified {"windows": 1, "bytes": 175, "raw_equal_bytes": 129, "equal_outside_relocations": 126, "constants_equal": 0}
+0x369a3d0 add 175 bytes, relocation bytes 20 differing [21, 22, 23, 24, 28, 29, 30, 31, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55] constants equal 0 of 0
+registered 1
