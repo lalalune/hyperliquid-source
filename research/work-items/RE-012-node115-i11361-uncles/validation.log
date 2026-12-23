@@ -1,0 +1,94 @@
+RE-012-node115-i11361-uncles a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+35 complete FDEs, 36 copy sites, 12 relative slots and dynamic memcpy
+REJECT 0x41d5f1b 4883bc242804000000 -> 4883bc242804000001 cmp qword ptr [rsp + 0x428], 1
+REJECT 0x41d5f24 755f -> 745f je 0x41d5f85
+REJECT 0x176cc57 4d8dbe38030000 -> 4d8dbe30030000 lea r15, [r14 + 0x330]
+REJECT 0x19693ee ff15b491b704 -> ff15bc91b704 call qword ptr [rip + 0x4b791bc]
+REJECT 0x1969b95 ff150d8ab704 -> ff15058ab704 call qword ptr [rip + 0x4b78a05]
+REJECT 0x2b3de71 488d3598b69003 -> 488d3590b69003 lea rsi, [rip + 0x390b690]
+REJECT 0x2e4b46d ff5018 -> ff5010 call qword ptr [rax + 0x10]
+REJECT 0x2a0b485 ba70030000 -> ba30030000 mov edx, 0x330
+REJECT 0x17206d7 488b8424d0080000 -> 488b8424d8080000 mov rax, qword ptr [rsp + 0x8d8]
+REJECT 0x41d5ecb 740a -> 750a jne 0x41d5ed7
+REJECT 0x432b954 0f84b5000000 -> 0f85b5000000 jne 0x432ba0f
+producer.txt 8cc60268174daceef42b3f60e344901a655f3fd96cc1b8f7cf2c91efdb8305f2
+FDE 119a580 CIE 103d604 2d02e80..2d02f5d af9c3e917bf19bd3cbc4ab40bcc36606b2a719f412d7ed9b5f54e594a8c9e2f1
+FDE 119a988 CIE 103d604 2d04540..2d04ff8 2a72a979253e3a7ed150eeabe4daff808c4838c670ad03e43c04cd45ccefba83
+FDE 11a68e0 CIE 103d604 2dd6320..2dd640a 9612dc066336db2a26dce1e130f3971e9b00855920d4703e37634be0d837d7ab
+RELA 6445618 8 2a23350
+RELA 6445688 8 2a24880
+RELA 64508c0 8 2dd5580
+RELA 6450980 8 2dd6320
+RELA 6450b60 8 2d04540
+RELA 6450b80 8 2d058b0
+RELA 64e13d8 8 946dcc
+2a060ef 488d152ec3bffd lea rdx, [rip - 0x2403cd2]
+2a060fe b912000000 mov ecx, 0x12
+2a06103 e878cd2f00 call 0x2d02e80
+2d02ee8 488d0579da7403 lea rax, [rip + 0x374da79]
+2dd63ac 488d1595a76703 lea rdx, [rip + 0x367a795]
+2d04924 488d05d50c7403 lea rax, [rip + 0x3740cd5]
+2d0493d ff5018 call qword ptr [rax + 0x18]
+2d04be8 e8b3c05cff call 0x22d0ca0
+2a236b5 e86654c7ff call 0x2698b20
+2a2372a e8017cfeff call 0x2a0b330
+2a06125 488d150ac3bffd lea rdx, [rip - 0x2403cf6]
+2a06134 b914000000 mov ecx, 0x14
+2a06139 e8c2c92f00 call 0x2d02b00
+2d02b68 488d0539dd7403 lea rax, [rip + 0x374dd39]
+2dd560c 488d1555b56703 lea rdx, [rip + 0x367b555]
+2d05c0c 488d055dfa7303 lea rax, [rip + 0x373fa5d]
+2d05c25 ff5018 call qword ptr [rax + 0x18]
+2d05ec0 e8dbad5cff call 0x22d0ca0
+2a24ac8 e86368feff call 0x2a0b330
+2a24af2 bac0030000 mov edx, 0x3c0
+2a24af7 ff150baaab03 call qword ptr [rip + 0x3abaa0b]
+2a24b2c bac0030000 mov edx, 0x3c0
+2a24b34 ff15cea9ab03 call qword ptr [rip + 0x3aba9ce]
+22d0d4b bac0030000 mov edx, 0x3c0
+22d0d50 ff15b2e72004 call qword ptr [rip + 0x420e7b2]
+22d0dde bac0030000 mov edx, 0x3c0
+22d0de6 ff151ce72004 call qword ptr [rip + 0x420e71c]
+22d0e31 e86a9d3300 call 0x260aba0
+260ad46 4883f802 cmp rax, 2
+260ad4a 751b jne 0x260ad67
+260ad4c 488d35f5f1e4fd lea rsi, [rip - 0x21b0e0b]
+260ad53 ba04000000 mov edx, 4
+260ad6d e8de343900 call 0x299e250
+25bf177 488d35ce2203fe lea rsi, [rip - 0x1fcdd32]
+25bf183 e8e83dd3ff call 0x22f2f70
+25bf191 488b2d4022f203 mov rbp, qword ptr [rip + 0x3f22240]
+25bf25a e8113dd3ff call 0x22f2f70
+25bf264 488d35e12103fe lea rsi, [rip - 0x1fcde1f]
+25bf273 e8f83cd3ff call 0x22f2f70
+DATA 602424 6574685f676574426c6f636b427948617368
+DATA 602436 6574685f676574426c6f636b42794e756d626572
+DATA 47ed2c 7d1d2a01871e2a01c51d2a01e91d2a01a11d2a01
+DATA 459f48 6e756c6c
+DATA 601e53 7472616e73616374696f6e73
+DATA 5f144c 22
+DATA 5f144c 22
+DATA 5f1455 3a
+DATA 5f1452 5b
+DATA 5f1456 5d
+PASS hash and number routes, ten reply copies, null bypass and field order
+PASS matched quote, key, colon and bracket bytes for "uncles":[]
+COUNT 0x0 checked-row next=0x41d5f26
+GENERIC 0 projection=0x1721017 array=0x2538444
+COUNT 0x1 checked-row next=0x41d5f85
+GENERIC 1 projection=0x1720fc7 array=0x25383e2
+COUNT 0x2 checked-row next=0x41d5f85
+GENERIC 2 projection=0x1720fc7 array=0x25383e2
+COUNT 0x100000000 checked-row next=0x41d5f85
+COUNT 0xffffffffffffffff checked-row next=0x41d5f85
+REJECT 0x2a060fe b912000000 -> b913000000 mov ecx, 0x13
+REJECT 0x2a2375f bab8030000 -> bab0030000 mov edx, 0x3b0
+REJECT 0x41d5f1b 4883bc242804000000 -> 4083bc242804000000 cmp dword ptr [rsp + 0x428], 0
+REJECT 0x41d6096 e922fdffff -> e923fdffff jmp 0x41d5dbe
+REJECT 0x1720f7a 742e -> 752e jne 0x1720faa
+REJECT 0x1720fa6 751f -> 741f je 0x1720fc7
+REJECT 0x25383dd 4d85e4 -> 4585e4 test r12d, r12d
+REJECT 0x25383e8 e863414500 -> e862414500 call 0x298c54f
+REJECT 0x299e347 7424 -> 7524 jne 0x299e36d
+REJECT 0x25ac101 e9aac2f8ff -> e9abc2f8ff jmp 0x25383b1
+PASS checked-row guard, transaction modes, zero and nonzero array branches, 21 mutations rejected

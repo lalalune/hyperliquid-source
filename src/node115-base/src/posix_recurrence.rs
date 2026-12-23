@@ -528,3 +528,49 @@ impl<'a> TzifBlock<'a> {
             .collect()
     }
 }
+
+/// Explicit transition history without leap corrections or a POSIX override.
+#[derive(Debug)]
+pub struct TzifTable<'a> {
+    types: Vec<TzifType<'a>>,
+    changes: Vec<(i64, usize)>,
+}
+
+impl<'a> TzifBlock<'a> {
+    /// Reject histories that would require leap conversion or extrapolation
+    /// by a nonempty footer, so callers never silently lose either rule.
+    pub fn explicit_table(&self) -> Option<TzifTable<'a>> {
+        if !self.leaps.is_empty()
+            || self.extra_rule().ok()?.is_some()
+            || !matches!(self.time_width, 4 | 8)
+            || self.indices.len().checked_mul(self.time_width)? != self.times.len()
+        {
+            return None;
+        }
+        let types = self.local_types()?;
+        let mut changes = Vec::with_capacity(self.indices.len());
+        for (word, &index) in self.times.chunks_exact(self.time_width).zip(self.indices) {
+            let time = if self.time_width == 4 {
+                i64::from(i32::from_be_bytes(word.try_into().ok()?))
+            } else {
+                i64::from_be_bytes(word.try_into().ok()?)
+            };
+            let kind = usize::from(index);
+            if kind >= types.len() || changes.last().is_some_and(|&(prev, _)| prev >= time) {
+                return None;
+            }
+            changes.push((time, kind));
+        }
+        Some(TzifTable { types, changes })
+    }
+}
+
+impl<'a> TzifTable<'a> {
+    /// A transition applies from its timestamp onward. Before the first
+    /// change, including an empty history, use type zero.
+    pub fn at_utc(&self, seconds: i64) -> TzifType<'a> {
+        let end = self.changes.partition_point(|&(time, _)| time <= seconds);
+        let kind = self.changes[..end].last().map_or(0, |&(_, kind)| kind);
+        self.types[kind]
+    }
+}

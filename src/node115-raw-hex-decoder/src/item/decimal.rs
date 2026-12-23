@@ -4,7 +4,10 @@ use super::{number, Item};
 #[derive(Debug, PartialEq)]
 pub enum Decimal {
     Complete(Item),
+    /// Invalid fractional digit, located through min(cursor + 1, length).
+    /// Also used for a second digit after a leading zero in read_number.
     CurrentError(u8),
+    /// Location uses the consumed prefix only.
     PeekError(u8),
     /// The marker remains unread. Discarded digits select a different helper.
     Exponent {
@@ -153,8 +156,10 @@ pub fn read_number(rest: &mut &[u8], positive: bool) -> Decimal {
     use super::Integer;
     let (magnitude, scale) = match super::integer(rest, positive) {
         Integer::Complete(item) => return Decimal::Complete(item),
-        Integer::CurrentError(code) => return Decimal::CurrentError(code),
-        Integer::PeekError(code) => return Decimal::PeekError(code),
+        // Integer names describe the parser action. Decimal variants
+        // follow the fraction and exponent exits. Match by helper VA.
+        Integer::CurrentError(code) => return Decimal::PeekError(code), // 0x17009c0
+        Integer::PeekError(code) => return Decimal::CurrentError(code), // 0x16ffc80
         Integer::Decimal(n) | Integer::Exponent(n) => (n, 0),
         Integer::Overflow(n) => {
             // The digit that failed accumulation contributes to the scale.
@@ -176,4 +181,50 @@ pub fn read_number(rest: &mut &[u8], positive: bool) -> Decimal {
         Some(b'e' | b'E') => exponent(rest, positive, magnitude, scale),
         _ => scaled(positive, magnitude, scale),
     }
+}
+
+/// Active fields of the 40-byte syntax error constructed at 0x5c54800.
+#[derive(Debug, PartialEq)]
+pub struct NumberError {
+    pub code: u8,
+    pub line: usize,
+    pub column: usize,
+}
+
+impl NumberError {
+    /// The inactive payload words in the supplied slot are unspecified.
+    pub fn write(&self, slot: &mut [u8; 40]) {
+        slot[..8].copy_from_slice(&u64::from(self.code).to_le_bytes());
+        slot[24..32].copy_from_slice(&(self.line as u64).to_le_bytes());
+        slot[32..].copy_from_slice(&(self.column as u64).to_le_bytes());
+    }
+}
+
+/// Resume Step::Number at the absolute byte cursor after any minus.
+/// Report a position in the full input without consuming a peeked byte.
+pub fn read_positioned(
+    input: &[u8],
+    cursor: &mut usize,
+    positive: bool,
+) -> Result<Item, NumberError> {
+    let mut rest = &input[*cursor..];
+    let result = read_number(&mut rest, positive);
+    *cursor = input.len() - rest.len();
+    let (code, end) = match result {
+        Decimal::Complete(item) => return Ok(item),
+        Decimal::CurrentError(code) => (code, (*cursor + 1).min(input.len())),
+        Decimal::PeekError(code) => (code, *cursor),
+        Decimal::Exponent { .. } => unreachable!("read_number finishes exponents"),
+    };
+    let mut line = 1;
+    let mut column = 0;
+    for &byte in &input[..end] {
+        if byte == b'\n' {
+            line += 1;
+            column = 0;
+        } else {
+            column += 1;
+        }
+    }
+    Err(NumberError { code, line, column })
 }

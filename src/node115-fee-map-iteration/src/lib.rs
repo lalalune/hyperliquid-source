@@ -4,6 +4,8 @@
 #![forbid(unsafe_code)]
 extern crate alloc;
 use alloc::vec::Vec;
+mod iteration;
+pub use iteration::FeeIter;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Row {
@@ -69,9 +71,13 @@ pub fn tree_rows(root: &Node) -> Option<Vec<Row>> {
 /// Selected post-gate fold: -0.0 followed by ordered IEEE-754 additions.
 /// Native `ja` rejects sums strictly above one; unordered compares do not reject.
 pub fn post_gate_sum(rows: &[Row]) -> (f64, bool) {
+    fold_values(rows.iter().map(|row| row.value))
+}
+
+fn fold_values(values: impl Iterator<Item = f64>) -> (f64, bool) {
     let mut sum = -0.0f64;
-    for row in rows {
-        sum += row.value;
+    for value in values {
+        sum += value;
     }
     (
         sum,

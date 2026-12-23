@@ -1,0 +1,137 @@
+RE-009 storage #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+FDE 0x3d5ed10 0x3d6032d 0x125d7e8 0x306074 2c68ab9058f7bda8bca6d59c1c419afe879d10754ee3ccb8ca7a58ab2c5873dd
+FDE 0x3901200 0x39013a2 0xe378e4 0x0 6628cdd06d890f5798d1cef60d6e80632ccb7f94b30a84bec389c1e4776d505b
+FDE 0x3d5a8d0 0x3d5a94b 0xe5f454 0x0 1b67de3692e421546427b863ef92224c279500f7870a329308d3dd6c952fa582
+FDE 0x3d5bb40 0x3d5bc1d 0x125d15c 0x305dd4 67ba28572bef1f026bff4143689b67b6ef72fc122529b96fa4be0aa401754899
+FDE 0x3932b60 0x3932c24 0xe396a4 0x0 78c110b767638e1ae6db0828a6414ced8d99c3a984e2bd9c2fa03dfd59dfbac4
+FDE 0x3d5b7d0 0x3d5b87c 0x125d0a8 0x305d94 b4f51a933a817e126429be5150fc673fa6c62609ec6630ba42ae16d4ddb79166
+LSDA 0x3060ce 9c0cc2060000 0x3d5f32c 0x342 0x0 0x0
+LSDA 0x3060d4 de1245cd2a00 0x3d5f66e 0x45 0x3d6025d 0x0
+LSDA 0x3060e0 851512ef2500 0x3d5f795 0x12 0x3d5ffff 0x0
+0x3d5f619 4c8b4c2418 mov r9, qword ptr [rsp + 0x18]
+0x3d5f61e 498b7c2420 mov rdi, qword ptr [r12 + 0x20]
+0x3d5f623 48c784244001000000000000 mov qword ptr [rsp + 0x140], 0
+0x3d5f62f 488d842440010000 lea rax, [rsp + 0x140]
+0x3d5f637 48890424 mov qword ptr [rsp], rax
+0x3d5f63b 488b742408 mov rsi, qword ptr [rsp + 8]
+0x3d5f640 4489fa mov edx, r15d
+0x3d5f643 488b4c2410 mov rcx, qword ptr [rsp + 0x10]
+0x3d5f648 4c8b442440 mov r8, qword ptr [rsp + 0x40]
+0x3d5f64d 4c894c2418 mov qword ptr [rsp + 0x18], r9
+0x3d5f652 ff1578a07802 call qword ptr [rip + 0x278a078]
+0x3d5f658 4c8ba42440010000 mov r12, qword ptr [rsp + 0x140]
+0x3d5f660 4d85e4 test r12, r12
+0x3d5f663 7453 je 0x3d5f6b8
+0x3d5f665 4c89e7 mov rdi, r12
+0x3d5f668 ff152a007802 call qword ptr [rip + 0x278002a]
+0x3d5f66e 488d7c2478 lea rdi, [rsp + 0x78]
+0x3d5f673 4c89e6 mov rsi, r12
+0x3d5f676 4889c2 mov rdx, rax
+0x3d5f679 ff15c1ff7702 call qword ptr [rip + 0x277ffc1]
+0x3d5f795 488dbc2420010000 lea rdi, [rsp + 0x120]
+0x3d5f79d 488d742478 lea rsi, [rsp + 0x78]
+0x3d5f7a2 e8591abaff call 0x3901200
+0x3d5ffff 4989c7 mov r15, rax
+0x3d60002 b301 mov bl, 1
+0x3d60004 48837c244800 cmp qword ptr [rsp + 0x48], 0
+0x3d6000a 7513 jne 0x3d6001f
+0x3d6000c 48c744244800000000 mov qword ptr [rsp + 0x48], 0
+0x3d60015 4c8b6c2438 mov r13, qword ptr [rsp + 0x38]
+0x3d6001a e943020000 jmp 0x3d60262
+0x3d6001f 488b7c2418 mov rdi, qword ptr [rsp + 0x18]
+0x3d60024 488bb424d0000000 mov rsi, qword ptr [rsp + 0xd0]
+0x3d6002c 31d2 xor edx, edx
+0x3d6002e ff156cf47702 call qword ptr [rip + 0x277f46c]
+0x3d60034 4c8b6c2438 mov r13, qword ptr [rsp + 0x38]
+0x3d60039 e924020000 jmp 0x3d60262
+0x3d6025d 4989c7 mov r15, rax
+0x3d60260 31db xor ebx, ebx
+0x3d60262 488b742450 mov rsi, qword ptr [rsp + 0x50]
+0x3d60267 4885f6 test rsi, rsi
+0x3d6026a 4c8b642408 mov r12, qword ptr [rsp + 8]
+0x3d6026f 4c8b742410 mov r14, qword ptr [rsp + 0x10]
+0x3d60274 488b7c2440 mov rdi, qword ptr [rsp + 0x40]
+0x3d60279 740c je 0x3d60287
+0x3d6027b 48c1e603 shl rsi, 3
+0x3d6027f 31d2 xor edx, edx
+0x3d60281 ff1519f27702 call qword ptr [rip + 0x277f219]
+0x3d60287 488b742448 mov rsi, qword ptr [rsp + 0x48]
+0x3d6028c 4885f6 test rsi, rsi
+0x3d6028f 0f94c0 sete al
+0x3d60292 08c3 or bl, al
+0x3d60294 7511 jne 0x3d602a7
+0x3d60296 48c1e603 shl rsi, 3
+0x3d6029a 488b7c2418 mov rdi, qword ptr [rsp + 0x18]
+0x3d6029f 31d2 xor edx, edx
+0x3d602a1 ff15f9f17702 call qword ptr [rip + 0x277f1f9]
+0x3d602a7 4d85ed test r13, r13
+0x3d602aa 7413 je 0x3d602bf
+0x3d602ac 4c89f7 mov rdi, r14
+0x3d602af 488bb424c0000000 mov rsi, qword ptr [rsp + 0xc0]
+0x3d602b7 31d2 xor edx, edx
+0x3d602b9 ff15e1f17702 call qword ptr [rip + 0x277f1e1]
+0x3d602bf 488d7c2460 lea rdi, [rsp + 0x60]
+0x3d602c4 e807a6ffff call 0x3d5a8d0
+0x3d602c9 488d7c2420 lea rdi, [rsp + 0x20]
+0x3d602ce e86db8ffff call 0x3d5bb40
+0x3d602d3 4531ed xor r13d, r13d
+0x3d602d6 488dbc2420010000 lea rdi, [rsp + 0x120]
+0x3d602de e87d28bdff call 0x3932b60
+0x3d602e3 41c6042400 mov byte ptr [r12], 0
+0x3d602e8 488bb424e0000000 mov rsi, qword ptr [rsp + 0xe0]
+0x3d602f0 4885f6 test rsi, rsi
+0x3d602f3 740b je 0x3d60300
+0x3d602f5 4c89e7 mov rdi, r12
+0x3d602f8 31d2 xor edx, edx
+0x3d602fa ff15a0f17702 call qword ptr [rip + 0x277f1a0]
+0x3d60300 488dbc24e8000000 lea rdi, [rsp + 0xe8]
+0x3d60308 e8c3b4ffff call 0x3d5b7d0
+0x3d6030d 4584ed test r13b, r13b
+0x3d60310 740d je 0x3d6031f
+0x3d60312 488dbc2400010000 lea rdi, [rsp + 0x100]
+0x3d6031a e821b8ffff call 0x3d5bb40
+0x3d6031f 4c89ff mov rdi, r15
+0x3d60322 e829076902 call 0x63f0a50
+RELATIVE 0x3d5f652 0x64e96d0 0x5d39590
+RELATIVE 0x3d5f679 0x64df640 0x141ca00
+RELATIVE 0x3d6002e 0x64df4a0 0x635de30
+RELATIVE 0x3d60281 0x64df4a0 0x635de30
+RELATIVE 0x3d602a1 0x64df4a0 0x635de30
+RELATIVE 0x3d602b9 0x64df4a0 0x635de30
+rejected 0x3d5f7a2 e8591abafe
+rejected 0x3d60002 b300
+rejected 0x3d60039 e924020001
+rejected 0x3d60292 08c2
+rejected 0x3d60294 7510
+rejected 0x3d602c4 e807a6fffe
+rejected 0x3d602ce e86db8fffe
+rejected 0x3d602de e87d28bdfe
+rejected 0x3d60308 e8c3b4fffe
+source 57986d4122fe2e15e7b172e114303d478818e0fea565ef7088fd312543f38e15
+opt 0 distinct 1 prefix 0 first (1, 0, 123) last (1, 0, 123)
+distinct 1 prefix 1 first (1, 1, 123) last (2, 1, 123)
+distinct 1 prefix 12 first (1, 1, 123) last (13, 1, 123)
+distinct 1 prefix 64 first (1, 1, 123) last (65, 1, 123)
+distinct 7 prefix 0 first (1, 0, 123) last (1, 0, 123)
+distinct 7 prefix 1 first (1, 1, 123) last (2, 1, 123)
+distinct 7 prefix 12 first (1, 7, 123) last (13, 7, 123)
+distinct 7 prefix 64 first (1, 7, 123) last (65, 7, 123)
+distinct 70 prefix 0 first (1, 0, 123) last (1, 0, 123)
+distinct 70 prefix 1 first (1, 1, 123) last (2, 1, 123)
+distinct 70 prefix 12 first (1, 12, 123) last (13, 12, 123)
+distinct 70 prefix 64 first (1, 64, 123) last (65, 64, 123)
+cases 195 mismatches 0
+opt 3 distinct 1 prefix 0 first (1, 0, 123) last (1, 0, 123)
+distinct 1 prefix 1 first (1, 1, 123) last (2, 1, 123)
+distinct 1 prefix 12 first (1, 1, 123) last (13, 1, 123)
+distinct 1 prefix 64 first (1, 1, 123) last (65, 1, 123)
+distinct 7 prefix 0 first (1, 0, 123) last (1, 0, 123)
+distinct 7 prefix 1 first (1, 1, 123) last (2, 1, 123)
+distinct 7 prefix 12 first (1, 7, 123) last (13, 7, 123)
+distinct 7 prefix 64 first (1, 7, 123) last (65, 7, 123)
+distinct 70 prefix 0 first (1, 0, 123) last (1, 0, 123)
+distinct 70 prefix 1 first (1, 1, 123) last (2, 1, 123)
+distinct 70 prefix 12 first (1, 12, 123) last (13, 12, 123)
+distinct 70 prefix 64 first (1, 64, 123) last (65, 64, 123)
+cases 195 mismatches 0

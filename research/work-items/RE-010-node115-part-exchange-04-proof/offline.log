@@ -1,0 +1,14 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14) 774625647503533be92db2367f6a15bf4313d39fe7dae469ab366a0a06c59bdc
+FDE 0xd87d80 start=0x2c80670 bytes=973 instructions=189
+FDE 0x12a5df8 start=0x449bd50 bytes=470 instructions=121
+FDE 0xe9da5c start=0x434f580 bytes=220 instructions=65
+0x2c809b1 -> 0x64e7f30 -> 0x449bd50
+0x449bd8f -> 0x64e4ef0 -> 0x434f580
+0x449bf09 -> 0x64df620 -> 0x1680cbf
+0x434f641 -> 0x64df830 -> 0x1680c10
+0x434f656 -> 0x64df830 -> 0x1680c10
+rejected 0x434f596 movzx eax, byte ptr [rcx + rdx + 0x48]
+rejected 0x434f629 jno 0x434f63a
+rejected 0x449bd84 shl rcx, 4
+underflow=32640 overflow=27966 valid=4930 comparisons=269112

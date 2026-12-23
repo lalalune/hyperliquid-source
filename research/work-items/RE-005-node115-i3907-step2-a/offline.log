@@ -1,0 +1,25 @@
+RE-005-node115-i3907-step2-a issue #3907 847db11145576bce72a6d590773ac9ff9b2f2e98
+python3 -B research/work-items/RE-005-node115-i3907-step2-a/verify.py
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+wave1 linked header addresses 0x129c0 0x12c20
+build 1 all six objects and linked call bindings checked
+build 2 all six objects and linked call bindings checked
+VA bytes object_equal host_equal fixed_equal placed_equal flipped
+0x4fb64c0 289 269 266 265 289 24
+0x58292c0 167 161 159 159 167 8
+0x5b57470 429 407 409 405 429 24
+0x5b571f0 638 611 613 610 638 28
+0x5823bc0 484 457 454 448 484 36
+0x5963a10 142 132 132 130 142 12
+3 header calls share 0x124f0 placed 0x58292c0
+distinct locations, common path, split call rejected
+external local extents {'0x5822b90': 149, '0x5822910': 644, '0x5963650': 156}
+static comparisons 21 mismatches {'probe': [], 'empty': [1], 'skip': [12, 13, 14, 15, 16, 17, 18, 19, 20]}
+records.json sha256 38e013b001be100c53457774ec5e9443149ee7980f256a4841a75ee442a8bc95

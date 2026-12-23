@@ -142,3 +142,6 @@ mod writer;
 pub use writer::{ImmediateWriter, WriterSlot};
 
 mod ledger;
+
+mod time;
+pub use time::LedgerTime;

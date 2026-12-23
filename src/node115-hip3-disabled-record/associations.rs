@@ -212,6 +212,17 @@ pub fn write_sub_deployer_value<'a>(
     resolve: impl Fn(u64) -> Option<&'a [u8]>,
     mut emit: impl FnMut(&[u8]),
 ) -> Option<()> {
+    emit_value(row, &resolve, &mut |bytes| {
+        emit(bytes);
+        Some(())
+    })
+}
+
+fn emit_value<'a>(
+    row: &[u8; 32],
+    resolve: &impl Fn(u64) -> Option<&'a [u8]>,
+    emit: &mut impl FnMut(&[u8]) -> Option<()>,
+) -> Option<()> {
     let root = word(row, 8)?;
     let mut left = if root == 0 {
         0
@@ -223,21 +234,20 @@ pub fn write_sub_deployer_value<'a>(
         len: 0,
     };
     array(&mut buf, left);
-    emit(buf.as_bytes());
+    emit(buf.as_bytes())?;
     if left != 0 {
         walk(
             root,
             word(row, 16)?,
             (0, 0),
             (0xe4, 0xe8),
-            &resolve,
+            resolve,
             &mut |node, i| {
                 left = left.checked_sub(1)?;
                 let at = 8 + 20 * i;
                 buf.len = 0;
                 super::schema::write_address(&mut buf, node.get(at..at + 20)?.try_into().ok()?);
-                emit(buf.as_bytes());
-                Some(())
+                emit(buf.as_bytes())
             },
         )?;
     }
@@ -255,6 +265,47 @@ pub fn write_sub_deployers<'a>(
     resolve: impl Fn(u64) -> Option<&'a [u8]>,
     mut emit: impl FnMut(&[u8]),
 ) -> Option<()> {
+    emit_field(schema, storage, mode, resolve, |bytes| {
+        emit(bytes);
+        Some(())
+    })
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum SubDeployerError<E> {
+    InvalidInput,
+    Write(E),
+}
+
+/// As write_sub_deployers, stopping at the first rejected wire item.
+/// Both tuple modes write the pair header before its key. Successful
+/// direct tuples need no closing byte. Discard partial output on error.
+/// Each callback covers a logical header or string, including its length.
+pub fn try_write_sub_deployers<'a, E>(
+    schema: &[u8],
+    storage: &[u8],
+    mode: Mode,
+    resolve: impl Fn(u64) -> Option<&'a [u8]>,
+    mut emit: impl FnMut(&[u8]) -> Result<(), E>,
+) -> Result<(), SubDeployerError<E>> {
+    let mut error = SubDeployerError::InvalidInput;
+    emit_field(schema, storage, mode, resolve, |bytes| match emit(bytes) {
+        Ok(()) => Some(()),
+        Err(e) => {
+            error = SubDeployerError::Write(e);
+            None
+        }
+    })
+    .ok_or(error)
+}
+
+fn emit_field<'a>(
+    schema: &[u8],
+    storage: &[u8],
+    mode: Mode,
+    resolve: impl Fn(u64) -> Option<&'a [u8]>,
+    mut emit: impl FnMut(&[u8]) -> Option<()>,
+) -> Option<()> {
     let header = schema.get(0x50..0x70)?;
     let tree = word(header, 0)? == 1 << 63;
     let mut left = if tree && word(header, 8)? == 0 {
@@ -268,15 +319,24 @@ pub fn write_sub_deployers<'a>(
     };
     if mode == Mode::Map {
         buf.string(b"sub_deployers");
+        emit(buf.as_bytes())?;
+        buf.len = 0;
     }
     array(&mut buf, left);
-    emit(buf.as_bytes());
+    emit(buf.as_bytes())?;
     let mut pair = |row: &[u8; 32]| {
         left = left.checked_sub(1)?;
         let key = encode_sub_deployer_key(row)?;
-        emit(&[0x92]);
-        emit(key.as_bytes());
-        write_sub_deployer_value(row, &resolve, &mut emit)
+        emit(&[0x92])?;
+        let mut name = key.as_bytes();
+        if name[0] == 0x81 {
+            // Map header, fixstr hip3Star, then the inner action.
+            emit(&name[..1])?;
+            emit(&name[1..10])?;
+            name = &name[10..];
+        }
+        emit(name)?;
+        emit_value(row, &resolve, &mut emit)
     };
     if tree {
         if word(header, 8)? != 0 && word(header, 24)? != 0 {

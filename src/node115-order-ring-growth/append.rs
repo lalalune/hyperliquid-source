@@ -69,3 +69,65 @@ mod tests {
         }
     }
 }
+
+/// Kind-one continuation after the shared insert returns in RAX.
+/// The map receives the same key as the ring, even on replacement.
+/// Local descriptor errors precede mutation. A later growth failure leaves
+/// the map updated, following the native call order on the successful path.
+pub fn track_and_append(
+    levels: &mut crate::prune::Levels,
+    backing: &mut Vec<Row>,
+    head: &mut usize,
+    length: &mut usize,
+    entry: Entry,
+    result: u64,
+) -> Result<u64, AppendError> {
+    if *length > backing.len() {
+        return Err(AppendError::InvalidLength);
+    }
+    if *head >= backing.len().max(1) {
+        return Err(AppendError::Storage(Error::InvalidHead));
+    }
+    levels.insert(crate::flat::Key(entry.saved_f0, entry.saved_dc), result);
+    append(backing, head, length, entry)?;
+    Ok(result)
+}
+
+#[test]
+fn repeated_key_still_appends_and_expires() {
+    use crate::{
+        consume::Threshold,
+        flat::{Key, Map},
+        prune::Levels,
+    };
+    let mut levels = Levels::Flat(Map::new());
+    let (mut rows, mut head, mut length) = (Vec::new(), 0, 0);
+    let e = Entry {
+        saved_f0: 42,
+        saved_dc: 7,
+        copy_prefix: [1; 4],
+        level_argument: [0; 12],
+    };
+    for value in [1, 0, 99, u64::MAX, 2] {
+        assert_eq!(
+            track_and_append(&mut levels, &mut rows, &mut head, &mut length, e, value),
+            Ok(value)
+        );
+    }
+    assert_eq!(length, 5);
+    assert!(track_and_append(&mut levels, &mut rows, &mut 9, &mut length, e, 3).is_err());
+    assert!(matches!(&levels, Levels::Flat(m) if m == &[(Key(42,7),2)]));
+    levels
+        .drain(
+            &rows,
+            &mut head,
+            &mut length,
+            Threshold {
+                limit: 0,
+                offset: 0,
+            },
+        )
+        .unwrap();
+    assert_eq!(length, 0);
+    assert!(matches!(levels, Levels::Flat(m) if m.is_empty()));
+}

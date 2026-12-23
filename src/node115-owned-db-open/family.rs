@@ -217,12 +217,19 @@ impl<E, C> PreparedFamilies<E, C, usize> {
         &self,
         open: impl FnOnce(i32, &[*const core::ffi::c_char], &[usize], &mut [usize]) -> Result<usize, T>,
     ) -> FamilyCall<T, BTreeMap<String, usize>> {
+        self.map_into(open, &mut BTreeMap::new())
+    }
+
+    fn map_into<T>(
+        &self,
+        open: impl FnOnce(i32, &[*const core::ffi::c_char], &[usize], &mut [usize]) -> Result<usize, T>,
+        tree: &mut BTreeMap<String, usize>,
+    ) -> FamilyCall<T, BTreeMap<String, usize>> {
         self.collect_handles(open, |handles| {
-            let mut tree = BTreeMap::new();
             for (descriptor, handle) in self.descriptors.iter().zip(handles) {
                 tree.insert(descriptor.name.clone(), handle);
             }
-            tree
+            core::mem::take(tree)
         })
     }
 
@@ -295,12 +302,15 @@ impl<E, C> PreparedFamilies<E, C, usize> {
     ) -> Result<OpenedDatabase<E, C, H>, OpenFailure<T>> {
         // #115 0x3d5fff7 reaches the same forward descriptor cleanup
         // when the name collector unwinds, before retained copies drop.
+        // The insertion landing pad at 0x3d5ffff releases descriptors
+        // (0x3d602ce) before the partially populated map (0x3d602de).
+        let mut partial = BTreeMap::new();
         let outcome = {
             let pending = Pending {
                 prepared: &mut self,
                 release: Some(&mut release_options),
             };
-            pending.prepared.map_families(named)
+            pending.prepared.map_into(named, &mut partial)
         };
         let (word, families) = match outcome {
             FamilyCall::Plain => (plain().map_err(OpenFailure::Native)?, BTreeMap::new()),

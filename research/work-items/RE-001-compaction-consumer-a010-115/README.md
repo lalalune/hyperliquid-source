@@ -101,6 +101,11 @@ are the verification that was run; see `verify.py`.
   were omitted.
 - The Sum node is inserted unconditionally after the per-level loop;
   only its ratio is gated on (owner+0x90 + owner+0x98) != 0.
+- Level 0's per-level ratio (`filler.txt` `0x5ef20c0..0x5ef20d0`,
+  `0x5ef22c4..0x5ef2329`) keeps `%rax = owner+0x90 + owner+0x98`
+  when `test %edx,%edx; je 5ef22ee` skips reloading `L+0x20 + L+0x10`;
+  it divides `(double)(L0+0x30 + L0+0x28)` by that sum when nonzero
+  and returns `0.0` only when the denominator is 0.
 
 ## Unknowns
 

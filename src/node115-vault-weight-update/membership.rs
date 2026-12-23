@@ -345,3 +345,27 @@ fn reject_incomplete_or_nonterminating_index() {
         Some(None)
     );
 }
+
+impl Movement {
+    /// Occupied writer from entry, with the index allocation described by
+    /// lookup_bucket. The two index seeds come from the ledger itself.
+    /// None leaves the buffers unchanged, including on a miss (the target's
+    /// vacant-row construction path is outside this adapter).
+    pub fn apply_indexed_occupied(
+        self,
+        ledger: &mut [u8],
+        rows: &mut [u8],
+        table: &[u8],
+        nodes: &mut BTreeMap<u64, Vec<u8>>,
+        spare: &[u64],
+        overflow: impl FnOnce(i64, u64),
+    ) -> Option<bool> {
+        let (Self::Credit(key, units) | Self::Debit(key, units)) = self;
+        i64::try_from(units).ok()?;
+        ledger.get(..0x140)?;
+        let seeds = [pointer(ledger, 0x98), pointer(ledger, 0xa0)];
+        let hash = super::amount::address_hash(seeds, &key);
+        let (_, index) = self.lookup_bucket(ledger, rows, table, hash)??;
+        self.apply_occupied(ledger, rows, index, nodes, spare, overflow)
+    }
+}

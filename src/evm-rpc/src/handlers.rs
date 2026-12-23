@@ -1203,6 +1203,7 @@ impl EvmRpcServer {
         Ok(out)
     }
 
+    // #115 admits only zero ommers (0x41d5f1b), serialized before transactions (0x299e332).
     fn format_block_json(&self, b: &RpcBlock, full_txs: bool) -> String {
         let txs_json = if full_txs {
             let mut s = String::from("[");
@@ -1230,7 +1231,7 @@ impl EvmRpcServer {
             .map(|gas| format!(r#","excessBlobGas":"{gas:#x}""#))
             .unwrap_or_default();
         format!(
-            r#"{{"number":"{:#x}","hash":"{}","parentHash":"{}","timestamp":"{:#x}","gasLimit":"{:#x}","gasUsed":"{:#x}","baseFeePerGas":"{:#x}"{blob_gas}{excess},"transactions":{}}}"#,
+            r#"{{"number":"{:#x}","hash":"{}","parentHash":"{}","timestamp":"{:#x}","gasLimit":"{:#x}","gasUsed":"{:#x}","baseFeePerGas":"{:#x}"{blob_gas}{excess},"uncles":[],"transactions":{}}}"#,
             b.number,
             encode_0x_bytes(&b.hash),
             encode_0x_bytes(&b.parent_hash),

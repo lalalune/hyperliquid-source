@@ -95,3 +95,33 @@ fn missing_first_tx_does_not_emit_leading_comma_in_block_or_receipts_json() {
         1
     );
 }
+
+#[test]
+fn admitted_blocks_have_an_empty_uncle_array_in_both_transaction_views() {
+    let mut server = server_with_missing_first_tx();
+    let hash = format!("0x{}", "b1".repeat(32));
+    for (method, selector) in [
+        ("eth_getBlockByNumber", "0x1"),
+        ("eth_getBlockByHash", hash.as_str()),
+    ] {
+        for full in [false, true] {
+            let request = format!(
+                r#"{{"jsonrpc":"2.0","id":1,"method":"{method}","params":["{selector}",{full}]}}"#
+            );
+            let (status, body) = server.handle_http_body(request.as_bytes());
+            assert_eq!(status, 200);
+            let reply = parse_json(&body).unwrap();
+            let result = reply.get_field("result").unwrap();
+            assert!(
+                result
+                    .get_field("uncles")
+                    .unwrap()
+                    .as_array()
+                    .unwrap()
+                    .is_empty()
+            );
+            assert_eq!(body.matches(r#""uncles":"#).count(), 1);
+            assert!(body.contains(r#""uncles":[],"transactions":"#));
+        }
+    }
+}

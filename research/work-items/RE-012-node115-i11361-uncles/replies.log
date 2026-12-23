@@ -1,0 +1,22 @@
+RE-012 #11361 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 ELF-VA x86-64 Intel text-bias=0x1000
+required fragment "uncles":[]
+same checkpoint 946 4e408ffaebb37b6613291f96c46494067e3cf0c8c72c966ea28bfef76f603042
+(14, False) eth_getBlockByNumber 0x19 only exact array insertion
+(15, False) null unchanged
+(16, False) eth_getBlockByHash 0x18 only exact array insertion
+(17, False) null unchanged
+(18, False) eth_getBlockByNumber 0x19 only exact array insertion
+(19, False) eth_getBlockByNumber 0x17 only exact array insertion
+(14, True) eth_getBlockByNumber 0x19 only exact array insertion
+(15, True) null unchanged
+(16, True) eth_getBlockByHash 0x18 only exact array insertion
+(17, True) null unchanged
+(18, True) eth_getBlockByNumber 0x19 only exact array insertion
+(19, True) eth_getBlockByNumber 0x17 only exact array insertion
+REJECT ''
+REJECT '"uncles":null,'
+REJECT '"uncles":[1],'
+REJECT '"uncles":[], "uncles":[],'
+REJECT '"unclez":[],'
+missing after sha3Uncles miner stateRoot transactionsRoot receiptsRoot logsBloom difficulty extraData mixHash nonce size
+8/8 populated, 4/4 null unchanged, before and after matched fresh-process reloads
