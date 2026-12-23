@@ -136,3 +136,58 @@ fn either_missing_perp_side_advances_without_consuming_depth() {
         assert!(engine.tracker.queue.is_empty());
     }
 }
+
+#[test]
+fn zero_tick_advances_then_finishes_instead_of_stranding() {
+    // Spot book with a present midpoint, so the missing-reference path is
+    // not taken; tick == 0 makes limit_price return None. The TWAP must
+    // still advance on each due slice and finish/remove itself, exactly
+    // like the missing-reference case above.
+    let user = [9; 20];
+    let mut engine = TwapEngine::new();
+    let mut book = Book::new_with_kind(BookKind::Spot);
+    let mut risk = UnboundedRiskOracle::default();
+    let start = Moment::new(739000, 86380, 7).unwrap();
+    let next = Moment::new(739001, 10, 7).unwrap();
+    let last = Moment::new(739001, 40, 7).unwrap();
+    engine.add_twap(
+        ActiveTwap {
+            twap_id: 1,
+            user,
+            side: Side::Bid,
+            reduce_only: false,
+            randomize: false,
+            tick: 0,
+        },
+        Sz(20),
+        60.0,
+        start,
+    );
+    for (i, now) in [start, next, last].into_iter().enumerate() {
+        assert_eq!(engine.drain_due(now), vec![(user, 1)], "slice {i}");
+        assert!(
+            engine
+                .execute_slice(
+                    user,
+                    1,
+                    7,
+                    now,
+                    1700000000000,
+                    Some(Px(100)),
+                    &mut book,
+                    &mut risk,
+                    &mut NoopOverflowSink
+                )
+                .is_none(),
+            "slice {i}"
+        );
+        if i < 2 {
+            assert_eq!(engine.tracker.users[&user][&1].counter, 2 + i as u64);
+            assert_eq!(engine.tracker.queue.len(), 1);
+            assert!(engine.meta.contains_key(&(user, 1)));
+        }
+    }
+    assert!(engine.tracker.queue.is_empty());
+    assert!(engine.tracker.users.is_empty());
+    assert!(engine.meta.is_empty());
+}
