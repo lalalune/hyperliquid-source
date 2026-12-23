@@ -1,4 +1,4 @@
-# RE-010 #3917: block event recorders, five `send` instances, the TWAP and order entries, the dispatcher of the perpetual markets 0x51f9c70, four event record drops and the end-of-block drain 0x51fd0d0
+# RE-010 #3917: block event recorders, five `send` instances, the TWAP and order entries, the dispatchers of the perpetual markets 0x51f9c70 and the spot markets 0x51fa7a0, four event record drops and the end-of-block drain 0x51fd0d0
 
 Target: Linux x86-64 node #115 `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Static comparison; neither ELF is executed.
@@ -15,9 +15,10 @@ Target: Linux x86-64 node #115 `artifacts/node/115/hl-node`, SHA-256
 | `0x51ce9b0..0x51cee15` | 1,125 | 1,037 | 22 | TWAP change, with `Recorder<Twap>::send` inlined; tail-called at 0x51f9cdb and 0x51fa80b |
 | `0x51cee20..0x51cf35c` | 1,340 | 1,262 | 20 | order change; tail-called at 0x51f9fab and 0x51faa2a |
 | `0x51f9c70..0x51fa79a` | 2,858 | 2,612 | 62 | perpetual markets: one book event to the recorders that want it; called by 0x593b2f0 (+0x38c) |
+| `0x51fa7a0..0x51fb303` | 2,915 | 2,644 | 68 | spot markets: the same without the market line; called by 0x5486720 (+0x273c) and 0x593be40 (+0xad4) |
 | `0x51fd0d0..0x51fe96d` | 6,301 | 5,717 | 148 | drain of all eight recorders, called at 0x5488eab |
 
-Thirteen windows, 21,140 bytes, equal outside relocation fields. They confirm the drain model in `src/bridge/src/finalized_withdrawal.rs`
+Fourteen windows, 24,055 bytes, equal outside relocation fields. They confirm the drain model in `src/bridge/src/finalized_withdrawal.rs`
 (`RecordingLedger::end_block`) and the element widths and writers of `RE-012-i3927-block-event-lines`, with these additions.
 
 ## What the functions do
@@ -100,6 +101,18 @@ fn record(&mut self, event: BookEvent<Match>, meta: &Meta, users: &Users, dexes:
 * `matched`, `scale` and `fill` are generic (direct calls to hidden symbols). `name_of`, the order and TWAP entries and `body` are called
   through the GOT.
 
+## The dispatcher 0x51fa7a0
+
+The same `match` for the spot markets, with a 648-byte match (`Event7<Wide>`). Differences:
+
+* No market line and no table of dexes. An asset is a plain index into the pairs at metadata +0x8/+0x10.
+* The name (0x45274c0) asks 0x3c087b0 whether the pair's base token is one half of an outcome. If so the asset becomes
+  `100_000_000 + 10 * outcome + half`. The label (0x46aa470) is `PURR/USDC` for 0, `@n` below 100,000,000 and `#(n - 100,000,000)` above.
+  Both are inlined in the book diff arm. The label stays a call in 0x45274c0 itself because its result is not a local there (cost 260
+  against 250); the harness keeps two more callers of the label, as the node has, or it would be merged into its only caller.
+* The price scale is the quote token's wei decimals (+0x49) minus the base token's size decimals (+0x48).
+* The name is a local that is moved into the record. As a field expression it gives a body of 2,921 bytes with other registers.
+
 ## Checks
 
 `census.py` runs the operand check of `RE-010-alt-trading-state-json-decoders/census.py`. In addition, `--callees` requires that the callees
@@ -134,7 +147,9 @@ registered as rust-core and adds no first-party credit.
   builder part and is not a claim about a body.
 * The bodies of `Market::matched`, `perp::fill` and `perp::body` are placeholders behind the right interface. `perp::scale` and
   `sz_to_f64` differ from the node here; their exact rebuilds are in RE-004-i3908-p02i-perp-scale and RE-004-i3908-assets-relocations.
-* The spot dispatcher 0x51fa7a0 is not matched.
+* The harness form of the spot price conversion 0x50be9e0 has two loads in the other order. Taking the token slice before the pair is
+  destructured gives the exact 0x50be9e0, but then the copy inside 0x51fa7a0 has these loads in the wrong order. Of the ten
+  forms tried, none gave both. 0x50be9e0 is registered from RE-004-i3908-assets-relocations and is not claimed here.
 * Components follow the only inventory leads (`RE-001-node115-function-owners`; 0x51ca4e0 has none and goes with 0x51ca7d0). The owning
   crate is not proved. No gate changes.
 
