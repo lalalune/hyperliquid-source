@@ -1,21 +1,35 @@
 $ git rev-parse HEAD
-f99127f2335c41f4879c8a06b5c75289c1d0cfc0
+bbc50d54a8cf3736401b036511f1724d7bbe64c2
 $ rustc +1.95.0 --version
 rustc 1.95.0 (59807616e 2026-04-14)
-$ bash research/work-items/RE-001-agent-seq-180fd00/build.sh jt1 && bash research/work-items/RE-001-hyperliquidity-1a5d780/build.sh jt1   (run from a tree whose top-level entries link to this checkout; work/jt1 under $TMPDIR)
+Objects: the build recipe of each consumers.json entry; agent-seq and hyperliquidity were built from a tree whose top-level entries link to this checkout (work/ under $TMPDIR).
 BUILD-OK
-$ mkdir -p OBJDIR/agent-seq OBJDIR/hyperliquidity; cp work/jt1/full/seq_bin.libseq.seq.*-cgu.0.rcgu.o.rcgu.o OBJDIR/agent-seq/; cp work/jt1/hyper/hyp_bin.libhyp.hyp.*-cgu.00.rcgu.o.rcgu.o OBJDIR/hyperliquidity/
 2556f24d045caa65a1caf5a5006dae61f6337fd707780c87d6bf6c68a6511bc5  OBJDIR/agent-seq/seq_bin.libseq.seq.9e20c91a94c6815f-cgu.0.rcgu.o.rcgu.o
 b6def29e4b3eb84d86a46aa96f8ee684cd4edd7a7e342c1439b2a0540b2a0731  OBJDIR/hyperliquidity/hyp_bin.libhyp.hyp.50286411bec988a0-cgu.00.rcgu.o.rcgu.o
+be93db0ca59feae54eb6387d9415f9dfb5b15ac68cb2d9939db29866712f3bf2  OBJDIR/std-logic/std_logic.action_logic_std.5e690b67c3c10109-cgu.0.rcgu.o
+b8b87869494dbd7ca72459e122c9fda9a7a1d41015048678d53a194da91ad4f4  OBJDIR/stream-e2/e2.o
+caa5c26f2ce14c32c8257be8c693b88a8bb549699c4ff86b9d8bc6437429e1a3  OBJDIR/vote/search.round.dd4953e604b3bb6c-cgu.1.rcgu.o
 $ python3 research/work-items/RE-001-i3914-l1-shared-jump-table-data/jt.py OBJDIR
 0x1a59020 _RINvMsi_NtCsjbu4i3Z5qfZ_9rmp_serde6decodeINtB6_12Deserializ lea 158 table 0x534534 cells 492 equal True consumer non-reloc diffs 0
 0x1a5d780 _RINvMsi_NtCsjbu4i3Z5qfZ_9rmp_serde6decodeINtB6_12Deserializ lea 158 table 0x53547c cells 468 equal True consumer non-reloc diffs 0
 0x3090750 _RINvMsi_NtCsjbu4i3Z5qfZ_9rmp_serde6decodeINtB6_12Deserializ lea 158 table 0x677764 cells 468 equal True consumer non-reloc diffs 0
 0x4a22f10 _RINvMsi_NtCsjbu4i3Z5qfZ_9rmp_serde6decodeINtB6_12Deserializ lea 158 table 0x872588 cells 468 equal True consumer non-reloc diffs 0
-tables 4 equal 4 bytes 7584
+0x46f3fc0 _ZN16action_logic_std20e2b_chain_ext_config17h268acf73f8783e lea 9 table 0x7d92d4 cells 4 equal True consumer non-reloc diffs 0
+0x1553730 _ZN36node115_stream_e2_logic_byte_matches31l1_shared_node_ro lea 6 table 0x466d40 cells 4 equal True consumer non-reloc diffs 0
+0x1543ce0 _ZN36node115_stream_e2_logic_byte_matches31l1_shared_node_ro lea 17 table 0x466ca8 cells 22 equal True consumer non-reloc diffs 0
+0x57c3c90 _ZN36node115_stream_e2_logic_byte_matches31l1_shared_node_ro lea 17 table 0x935158 cells 22 equal True consumer non-reloc diffs 0
+0x57d5580 _ZN5round6locate28_$u7b$$u7b$closure$u7d$$u7d$17h706feb7015d lea 62 table 0x935244 cells 113 equal True consumer non-reloc diffs 0
+0x24a8b30 _ZN5round6locate28_$u7b$$u7b$closure$u7d$$u7d$17h706feb7015d lea 62 table 0x5ee50c cells 113 equal True consumer non-reloc diffs 0
+tables 10 equal 10 bytes 8696
 $ python3 research/work-items/RE-001-i3914-l1-shared-jump-table-data/jt.py
 0x534534 cells 492 placed from case offsets equals #115 True
 0x53547c cells 468 placed from case offsets equals #115 True
 0x677764 cells 468 placed from case offsets equals #115 True
 0x872588 cells 468 placed from case offsets equals #115 True
-tables 4 bytes 7584
+0x7d92d4 cells 4 placed from case offsets equals #115 True
+0x466d40 cells 4 placed from case offsets equals #115 True
+0x466ca8 cells 22 placed from case offsets equals #115 True
+0x935158 cells 22 placed from case offsets equals #115 True
+0x935244 cells 113 placed from case offsets equals #115 True
+0x5ee50c cells 113 placed from case offsets equals #115 True
+tables 10 bytes 8696
