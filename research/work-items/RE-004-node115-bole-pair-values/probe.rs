@@ -2,28 +2,8 @@
 //! borrow and supply values of one lending position. Names are inferred.
 //! Offsets, constants, control flow and call targets are observed in the target.
 
-mod spot_meta {
-    /// Token row (0x158-byte stride).
-    #[repr(C)]
-    pub struct TokenInfo {
-        pub pad00: [u64; 6],           // +0x00
-        pub name: String,              // +0x30
-        pub pad48: [u8; 0x158 - 0x48], // +0x48
-    }
-
-    #[repr(C)]
-    pub struct SpotMeta {
-        pub spot_infos: Vec<[u64; 4]>,   // +0x00
-        pub token_infos: Vec<TokenInfo>, // +0x18
-    }
-
-    impl SpotMeta {
-        /// #115 reports a missing row at l1/src/spot_meta.rs:119:33.
-        pub fn token(&self, token: usize) -> &TokenInfo {
-            self.token_infos.get(token).unwrap()
-        }
-    }
-}
+#[path = "l1/src/spot_meta.rs"]
+mod spot_meta;
 
 mod names {
     /// Compared through memory (#115 0x459f10), not as an immediate.

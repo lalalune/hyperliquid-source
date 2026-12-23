@@ -5,7 +5,7 @@ out=$(mktemp -d work/spot-recipient.XXXXXXXX)
 rustc +1.95.0 -vV
 python3 -c 'import sys, capstone, elftools; print(sys.version.split()[0], capstone.__version__, elftools.__version__)'
 sha256sum "$p/spot.rs" "$p/controls.rs" src/node115-base/src/l1_map.rs
-flags=(--edition 2024 --crate-name spot -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16)
+flags=(--remap-path-prefix "$p/=" --edition 2024 --crate-name spot -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16)
 for pass in first second; do
     mkdir "$out/$pass"
     rustc +1.95.0 "${flags[@]}" --crate-type lib --emit=obj --out-dir "$out/$pass" "$p/spot.rs"
