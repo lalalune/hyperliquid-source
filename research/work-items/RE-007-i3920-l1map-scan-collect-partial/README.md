@@ -1,4 +1,4 @@
-# 0x2cfa3f0: L1Map collect from a mapped L1Map iterator (partial, 560 of 564 bytes)
+# 0x2cfa3f0: L1Map collect from a mapped L1Map iterator (partial)
 
 - Target: Linux x86-64 node 115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
@@ -32,6 +32,12 @@ thin LTO, and writes `offline.log`:
   the BTreeMap front-handle tag with `setne r8b` and later `mov dl,r8b`; the rebuild uses `setne dl`.
 - The unwind record has the same CIE, personality and LSDA structure (6 call sites, one terminate
   action); the LSDA offsets after the differing instruction are 4 bytes lower.
+- Variant built by the same script: `inline` on `L1Map::iter` and no attribute on `Iter::size_hint`.
+  It is 564 B, 130 instructions, and its LSDA is equal to the node's (CFA program differs only in
+  padding), but 72 normalized lines differ: it reproduces `setne r8b` / `mov cl,r8b`, computes the
+  closure capture as `add rsi,0x90` at the join instead of `lea rax,[rsi+0x90]` at entry, and so
+  allocates the first 60 instructions to other registers. From instruction 60 on it equals the node.
+  Neither build is registered.
 
 What gave the node shape, and what did not (trials in the lab, not logged here):
 
@@ -49,4 +55,5 @@ What gave the node shape, and what did not (trials in the lab, not logged here):
 
 ## Not established
 
-- The owner, the value and key types, and the source of the `setne r8b` register choice.
+- The owner, the value and key types, and the source form that gives both the node register choice and
+  the capture address at entry.
