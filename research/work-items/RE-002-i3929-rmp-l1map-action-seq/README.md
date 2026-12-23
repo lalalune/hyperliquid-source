@@ -7,11 +7,11 @@ All addresses are ELF virtual addresses; extents are complete .text FDEs.
 
 ## Result
 
-67 #115 functions, 27,154 bytes, agree with one build in every byte outside compiler
+68 #115 functions, 28,273 bytes, agree with one of two builds in every byte outside compiler
 relocations, and every checkable referent agrees (`offline.log`, `records.json`).
 
-* **10 windows, 13,742 bytes, are newly covered**: the L1Map pair-sequence writers
-  0x21fb050 (1,321 B), 0x21ffb50 (1,293 B), 0x22132c0 (1,260 B), 0x2220090 (1,124 B),
+* **11 windows, 14,861 bytes, are newly covered**: the L1Map pair-sequence writers
+  0x21fb050 (1,321 B), 0x21ffb50 (1,293 B), 0x22132c0 (1,260 B), 0x2220090 (1,124 B), 0x225ab50 (1,119 B),
   0x224d0d0 (1,320 B), 0x2252d90 and 0x225e910 (1,147 B each), and the serde_core
   `Serializer::collect_seq` default bodies 0x257d860, 0x461eea0 and 0x501bec0 (1,710 B each).
 * **57 windows, 13,412 bytes, were already covered** by automatic exact or differing-callee
@@ -37,6 +37,11 @@ variant index 89 `TT` and field `s`: the key is a one-byte enum written as `usdt
 the key at 0 and a 48-byte value at 8. 0x2229530 (not matched, see below) wraps each value in
 `serialize_newtype_struct` with the name `UnvalidatedCollection` (21 B at 0x5eebc4).
 
+0x225ab50 (32-byte ring element; strings `normal`, `noCross`, `strictIsolated`) is reached through
+0x2285580 (`serialize_entry`) and 0x2616940 (`TaggedSerializer::serialize_newtype_variant`) from
+0x28c5160 with `Hip3DeployAction` and variant `setMarginModes`: in #115 that variant holds an L1Map,
+not a vector of pairs.
+
 ## Build
 
 `harness/` serializes `VoteGlobalAction` and the whole `Action` enum of
@@ -50,17 +55,22 @@ depend on DIR), and makes repository paths absolute. In that copy it
 
 1. replaces the L1Map iterator (`Either` of a mapped VecDeque iterator and the BTreeMap
    iterator) by `iterator.rs`: one enum matched inside `next()`;
-2. applies the two `LAYOUT` corrections: `liquidator_to_assets` values are
-   `UnvalidatedCollection<BTreeSet<Asset>>`, and VoteGlobalAction `TT.s` is keyed by
-   `ScalarKind` (`scalar_kind.rs`: `UsdtUsdcPx`, `NativePx`, camelCase) instead of `Index`.
+2. applies the `LAYOUT` corrections: `liquidator_to_assets` values are
+   `UnvalidatedCollection<BTreeSet<Asset>>`; VoteGlobalAction `TT.s` is keyed by
+   `ScalarKind` (`scalar_kind.rs`: `UsdtUsdcPx`, `NativePx`, camelCase) instead of `Index`;
+   Hip3DeployAction `SetMarginModes` holds `UnvalidatedMap<Coin, MarginMode>`.
+
+Two builds are compiled (`VARIANTS`): build a applies the first two corrections, build b all three.
+The third change moves other functions between codegen units: alone it reproduces 58 of the 67
+records of build a plus 0x225ab50. Each build's relocations are resolved against its own objects.
 
 The shared crate itself is not changed; its owners may want to adopt these corrections.
 
 Inference: the #115 L1Map iterator has this matched-enum shape. Evidence: with the crate's
-unchanged `Either` iterator (`--control either`) 57 of the 67 records are reproduced; the 10
-not reproduced are exactly the 10 newly covered windows. Without the layout corrections
-(`--control no-layout`) 61 of 67 are reproduced; the 6 missing are 0x21ffb50, 0x22132c0 and the
-four 658-B `serialize_newtype_struct` bodies. In the Either build the ring branch
+unchanged `Either` iterator (`--control either`) 57 of the 68 records are reproduced; the 11
+not reproduced are exactly the 11 newly covered windows. Without the layout corrections
+(`--control no-layout`) 61 of 68 are reproduced; the 7 missing are 0x21ffb50, 0x22132c0, 0x225ab50
+and the four 658-B `serialize_newtype_struct` bodies. In the Either build the ring branch
 folds a null test that #115 keeps (`lea; test r13, r13; jne` after the element pointer).
 The same shape matched in RE-002-i3929-rmp-seq-layouts.
 
