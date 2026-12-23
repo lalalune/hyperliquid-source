@@ -1,0 +1,40 @@
+## RE-007 (risk): node #115 position close 0x4201dd0, rebuilt from source
+
+- **Component**: `risk`. Found on the dex-registry part list of issue #3920 (address proximity only). Its only direct caller is at 0x4476ae3 inside 0x4473d10, the caller that RE-007-node115-iter-settle-pass attributes to risk; it is a sibling of the risk netting writeback 0x42040f0 (RE-007-risk-netting-115) and shares all its callees.
+- **Target**: Linux x86-64 `hl-node` #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. The bound is the complete `.eh_frame` FDE `0x4201dd0..0x42020ec` (796 B).
+- **Claim status**: the byte comparison is an observation (`offline.log`). Names, field meanings and the stand-in types are inferences. No gate is flipped.
+
+## Result
+
+The rebuilt `close` is 796 B, the length of the target FDE. 746 bytes are raw-equal; the other 50 lie in the 14 relocation fields (6 calls, 3 GOT panic calls, 5 data references). **0 bytes differ outside relocation fields.** Each field is bound to the destination decoded from the target, and one symbol never maps to two destinations: entry `0x3cd25c0`, `PerpMeta::default_leverage` `0x420adb0`, B-tree `VacantEntry::insert_entry` `0x3708e80`, `VecDeque::insert_mut` `0x4546900`, size update `0x4206f70`, leverage update `0x44831a0`, the strings "Out of bounds access" (`0x7c624d`) and "internal error: entered unreachable code" (`0x7c89f5`), and the `l1/src/perp_meta.rs` unwrap Location `0x64768a8`. Method: masked comparison of an unlinked object; relocation fields are not filled from the target, their destinations are only checked.
+
+| FDE | Bytes | Raw-equal | Reloc fields | Non-reloc diffs | Source |
+| --- | ---: | ---: | ---: | ---: | --- |
+| `0x4201dd0..0x42020ec` | 796 | 746 | 14 | 0 | `close.rs` |
+
+Negative control (in `verify.py`, logged): writing the tag test as one `match` (Isolated arm sets raw_usd, Cross arm is `unreachable`) gives the same length but 3 differing bytes (`cmp dword [rax],1; jne` instead of `cmp byte [rax],0; je`).
+
+## Observed semantics (from the target)
+
+- Arguments: book (rdi; L1Map of 64-byte positions at +0, count at +0x20), asset (rsi), PerpMeta (rdx), optional per-asset totals (rcx), context (r8: 20-byte user, optional notification sink at +0x18).
+- `entry(asset)`: on a hit it keeps the old size (+0x10) and divisor (+4); on a miss it builds the default row (default leverage, `asset / 10000 == pdi`, `asset % 10000 < universe.len()`, margin table id at +0x38), inserts it, and old size and divisor are 0.
+- When the row size is non-zero it stores 0 to the size and 16 zero bytes to the funding pair (+0x20). It panics (unreachable) when the leverage tag is Cross, else sets `raw_usd` (+8) to 0.
+- It calls the size update with `(asset, old size, 0, &book.count, totals, ctx)`, then, if the sink is present and the old divisor is 0 or differs from the current one, the leverage update with a copy of the user, the asset and the divisor.
+
+## Modelling assumptions and limits
+
+- The crate is the generated netting writeback crate (`create()` of RE-007-risk-netting-115, which assembles MIT sources of RE-007-risk-netting-update and the RE-004 qty and perp-meta models). `verify.py` only appends `close.rs`, and copies `l1/src/perp_meta.rs` of RE-004-i3908-perp-and-spot-meta-wave2 into the generated crate when `create()` leaves it out (the generated `assets.rs` refers to it by a relative path).
+- Build flags are those of the netting packet, including `-Cllvm-args=-enable-gvn-hoist -gvn-hoist-max-depth=4`; without them the same source gives 804 B. The original build options are unknown.
+- Only this body is claimed. Callees, the caller 0x4473d10 and the data are not.
+- The sibling 0x4203000 (798 B, set leverage: table id, Cross/Isolated switch from a bool, raw_usd kept when staying isolated) is not matched: 13 source forms give 770 to 799 B and the switch block differs. Not registered.
+- Nothing from the captured binary was executed.
+
+## Replay
+
+```sh
+p=research/work-items/RE-007-node115-risk-position-close
+python3 -B $p/verify.py            # rebuild twice and control; checks bodies.bin and records.json
+python3 -B $p/verify.py --check    # committed body against the target only
+(cd $p && sha256sum -c MANIFEST.sha256)
+python3 tools/run_tests.py --only tests/test_risk_position_close_115.py
+```
