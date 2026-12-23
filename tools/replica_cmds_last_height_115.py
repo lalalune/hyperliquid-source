@@ -109,8 +109,8 @@ EXTENTS = {ENTRY: 0x595b512, MAPPER: 0x595bc3a, NEXT_BACK: 0x515313a, COUNT_FILE
 
 
 def glob_dat_symbol(data, slot):
-    if type(data) is not bytes or type(slot) is not int:
-        raise ValueError('glob dat symbol requires exact bytes data and int slot')
+    if type(data) is not bytes or type(slot) is not int or not 0 <= slot <= 0xFFFFFFFFFFFFFFFF:
+        raise ValueError('glob dat symbol requires exact bytes data and exact qword int slot')
     """Name of the dynamic symbol a GLOB_DAT slot points at, or None."""
     secs = sections(data)
     dynsym = next(s for s in secs if s['name'] == '.dynsym')
@@ -129,8 +129,8 @@ def glob_dat_symbol(data, slot):
 
 def call_census(data, targets, slots):
     """One pass over .text: direct E8 calls to targets, FF15 calls through slots."""
-    if type(data) is not bytes or type(targets) not in (list, tuple) or type(slots) not in (list, tuple) or any(type(t) is not int for t in targets) or any(type(s) is not int for s in slots):
-        raise ValueError('call census requires exact bytes data and list/tuple of exact int targets and slots')
+    if type(data) is not bytes or type(targets) not in (list, tuple) or type(slots) not in (list, tuple) or any(type(t) is not int or not 0 <= t <= 0xFFFFFFFFFFFFFFFF for t in targets) or any(type(s) is not int or not 0 <= s <= 0xFFFFFFFFFFFFFFFF for s in slots):
+        raise ValueError('call census requires exact bytes data and list/tuple of exact qword int targets and slots')
     base, code = text(data)
     direct = {t: [] for t in targets}
     via = {s: [] for s in slots}
@@ -148,8 +148,8 @@ def call_census(data, targets, slots):
 
 
 def location(data, va):
-    if type(data) is not bytes or type(va) is not int:
-        raise ValueError('location requires exact bytes data and int va')
+    if type(data) is not bytes or type(va) is not int or not 0 <= va <= 0xFFFFFFFFFFFFFFFF:
+        raise ValueError('location requires exact bytes data and exact qword int va')
     rel = relative_relocations(data)
     raw = read_va(data, va, 0x18)
     file_va = rel.get(va)
