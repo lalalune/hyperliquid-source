@@ -1,0 +1,409 @@
+{
+ "schema_version": 1,
+ "packet": "RE-002-node115-p19-native-tls-connector",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "records": [
+  {
+   "id": "node115-p19-native-tls-connector-475c2e0",
+   "label": "native-tls (0.2.12) imp::openssl TlsConnector::new (openssl 0.10.73, openssl-sys 0.9.109; log debug! compiled out) (0x475c2e0)",
+   "component": "foundation",
+   "start": 74826464,
+   "end": 74827761,
+   "symbol": "_ZN10native_tls3imp12TlsConnector3new17h3ab2b1a04bf72effE",
+   "target_body_sha256": "544310b144936f89b2647154d5ef9d14e679015a5138f81725b1ea4ecb4c0e44",
+   "source_body_sha256": "01c0ccad94d30f71144679fb5cfa3a25360002303008643e4c07036dba5b3a8b",
+   "comparison": {
+    "bytes": 1297,
+    "raw_equal_bytes": 1134,
+    "relocation_bytes": 164,
+    "equal_non_relocation_bytes": 1133
+   },
+   "relocations": [
+    {
+     "offset": 22,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data._ZN10native_tls3imp10init_trust4ONCE17h6704ad113bd613ccE",
+     "section_data": "03000000",
+     "section_relocs": [],
+     "target": "0x64fdc18"
+    },
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "TLS_method",
+     "target": "0x64eb0c0",
+     "got_symbol": "TLS_method"
+    },
+    {
+     "offset": 58,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN7openssl3ssl9connector12SslConnector7builder17h506552bdb6e13e76E",
+     "target": "0x64eb0c8",
+     "got_target": "0x5babea0"
+    },
+    {
+     "offset": 126,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lswitch.table._ZN10native_tls3imp12TlsConnector3new17h3ab2b1a04bf72effE.51",
+     "section_data": "00030000000000000103000000000000020300000000000003030000000000000000000000000000",
+     "section_relocs": [],
+     "target": "0x7e0448"
+    },
+    {
+     "offset": 146,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "SSL_CTX_ctrl",
+     "target": "0x64eb0d0",
+     "got_symbol": "SSL_CTX_ctrl"
+    },
+    {
+     "offset": 174,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN7openssl5error10ErrorStack3get17h55eefdd535587536E",
+     "target": "0x64e00e8",
+     "got_target": "0x5bad380"
+    },
+    {
+     "offset": 207,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "SSL_CTX_ctrl",
+     "target": "0x64eb0d0",
+     "got_symbol": "SSL_CTX_ctrl"
+    },
+    {
+     "offset": 220,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN7openssl5error10ErrorStack3get17h55eefdd535587536E",
+     "target": "0x64e00e8",
+     "got_target": "0x5bad380"
+    },
+    {
+     "offset": 255,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "_ZN11openssl_sys7openssl4INIT17h7cf7eb812bf0847bE.llvm.1168662140316809708",
+     "target": "0x64fdfb4"
+    },
+    {
+     "offset": 269,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "X509_STORE_new",
+     "target": "0x64eb0d8",
+     "got_symbol": "X509_STORE_new"
+    },
+    {
+     "offset": 283,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN7openssl5error10ErrorStack3get17h55eefdd535587536E",
+     "target": "0x64e00e8",
+     "got_target": "0x5bad380"
+    },
+    {
+     "offset": 313,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "SSL_CTX_set_cert_store",
+     "target": "0x64eb0e0",
+     "got_symbol": "SSL_CTX_set_cert_store"
+    },
+    {
+     "offset": 346,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x64df4a0",
+     "got_target": "0x635de30"
+    },
+    {
+     "offset": 357,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "X509_free",
+     "target": "0x64eb0a8",
+     "got_symbol": "X509_free"
+    },
+    {
+     "offset": 384,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "SSL_CTX_get_cert_store",
+     "target": "0x64eb0e8",
+     "got_symbol": "SSL_CTX_get_cert_store"
+    },
+    {
+     "offset": 399,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "X509_up_ref",
+     "target": "0x64eb0f0",
+     "got_symbol": "X509_up_ref"
+    },
+    {
+     "offset": 411,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "X509_STORE_add_cert",
+     "target": "0x64eb0f8",
+     "got_symbol": "X509_STORE_add_cert"
+    },
+    {
+     "offset": 424,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN7openssl5error10ErrorStack3get17h55eefdd535587536E",
+     "target": "0x64e00e8",
+     "got_target": "0x5bad380"
+    },
+    {
+     "offset": 452,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "X509_free",
+     "target": "0x64eb0a8",
+     "got_symbol": "X509_free"
+    },
+    {
+     "offset": 651,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "SSL_CTX_use_certificate",
+     "target": "0x64eb100",
+     "got_symbol": "SSL_CTX_use_certificate"
+    },
+    {
+     "offset": 679,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN7openssl5error10ErrorStack3get17h55eefdd535587536E",
+     "target": "0x64e00e8",
+     "got_target": "0x5bad380"
+    },
+    {
+     "offset": 702,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "SSL_CTX_use_PrivateKey",
+     "target": "0x64eb0b8",
+     "got_symbol": "SSL_CTX_use_PrivateKey"
+    },
+    {
+     "offset": 715,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN7openssl5error10ErrorStack3get17h55eefdd535587536E",
+     "target": "0x64e00e8",
+     "got_target": "0x5bad380"
+    },
+    {
+     "offset": 795,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "X509_up_ref",
+     "target": "0x64eb0f0",
+     "got_symbol": "X509_up_ref"
+    },
+    {
+     "offset": 814,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "SSL_CTX_ctrl",
+     "target": "0x64eb0d0",
+     "got_symbol": "SSL_CTX_ctrl"
+    },
+    {
+     "offset": 827,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN7openssl5error10ErrorStack3get17h55eefdd535587536E",
+     "target": "0x64e00e8",
+     "got_target": "0x5bad380"
+    },
+    {
+     "offset": 865,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "X509_free",
+     "target": "0x64eb0a8",
+     "got_symbol": "X509_free"
+    },
+    {
+     "offset": 1107,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "SSL_CTX_free",
+     "target": "0x64dfd88",
+     "got_symbol": "SSL_CTX_free"
+    },
+    {
+     "offset": 1146,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data._ZN10native_tls3imp10init_trust4ONCE17h6704ad113bd613ccE",
+     "section_data": "03000000",
+     "section_relocs": [],
+     "target": "0x64fdc18"
+    },
+    {
+     "offset": 1153,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.e1320203bd89d0c20165faa959602d7e.3",
+     "section_data": "00000000000000000800000000000000080000000000000000000000000000000000000000000000",
+     "section_relocs": [
+      [
+       24,
+       ".text._ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17hc9e96d8c957b74beE",
+       0
+      ],
+      [
+       32,
+       ".text._ZN3std4sync4once4Once9call_once28_$u7b$$u7b$closure$u7d$$u7d$17ha79149d4528e8356E",
+       0
+      ]
+     ],
+     "target": "0x64960d0"
+    },
+    {
+     "offset": 1160,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.e1320203bd89d0c20165faa959602d7e.1",
+     "data": "000000000000000043000000000000005a0000000a000000",
+     "location_file": "2f686f6d652f7562756e74752f686c2f636f64655f4d61696e6e65742f7a5f76656e646f722f6e61746976652d746c732f7372632f696d702f6f70656e73736c2e7273",
+     "target": "0x64960b8"
+    },
+    {
+     "offset": 1171,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+     "target": "0x64df9f0",
+     "got_target": "0x5c87d50"
+    },
+    {
+     "offset": 1202,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "_ZN11openssl_sys7openssl4INIT17h7cf7eb812bf0847bE.llvm.1168662140316809708",
+     "target": "0x64fdfb4"
+    },
+    {
+     "offset": 1209,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.4dfb5690fc416a3335a504518ea8ddfa.9.llvm.1168662140316809708",
+     "target": "0x64bd1d0"
+    },
+    {
+     "offset": 1216,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.4dfb5690fc416a3335a504518ea8ddfa.8.llvm.1168662140316809708",
+     "target": "0x64bd1b8"
+    },
+    {
+     "offset": 1227,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+     "target": "0x64df9f0",
+     "got_target": "0x5c87d50"
+    },
+    {
+     "offset": 1246,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "SSL_CTX_free",
+     "target": "0x64dfd88",
+     "got_symbol": "SSL_CTX_free"
+    },
+    {
+     "offset": 1254,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    },
+    {
+     "offset": 1274,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "X509_free",
+     "target": "0x64eb0a8",
+     "got_symbol": "X509_free"
+    },
+    {
+     "offset": 1285,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "SSL_CTX_free",
+     "target": "0x64dfd88",
+     "got_symbol": "SSL_CTX_free"
+    },
+    {
+     "offset": 1293,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    }
+   ],
+   "dependency": "vendored-crates",
+   "source_offset": 0
+  }
+ ]
+}
