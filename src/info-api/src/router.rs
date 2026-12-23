@@ -895,6 +895,17 @@ mod tests {
             InfoApiServer::new(InfoStateSnapshot::new(ChainName::Mainnet, 0, 0)),
             InfoRequestRateLimiter::new(20, 60_000),
         );
+        // The required dex field is decoded before either variant is charged.
+        for body in [
+            &br#"{"type":"perpDexLimits"}"#[..],
+            br#"{"type":"perpDexLimits","dex":null}"#,
+            br#"{"type":"perpDexStatus"}"#,
+            br#"{"type":"perpDexStatus","dex":null}"#,
+        ] {
+            let response = router.route("POST", INFO_HTTP_PATH, peer, body, 1_000, 0.0);
+            assert_eq!(response.status, 422);
+            assert_eq!(router.rate_limiter.used_weight(peer, 1_000), 0);
+        }
         // `meta` weighs 20, the whole budget: if the mistyped-`dex`
         // 422 were charged, the well-formed retry would be a 429.
         let rejected = router.route(
