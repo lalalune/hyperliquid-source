@@ -1,5 +1,5 @@
 $ git rev-parse --short HEAD
-fa97a36c24
+9f2b3525a5
 $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/inventory.py --write
 {
  "by_rule": {
@@ -11,8 +11,8 @@ $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/
    "compared_bytes": 692417
   },
   "C private-callee": {
-   "functions": 31,
-   "bytes": 33048,
+   "functions": 42,
+   "bytes": 45161,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -32,8 +32,8 @@ $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/
    "compared_bytes": 0
   },
   "open only-action-dispatch-callers": {
-   "functions": 16,
-   "bytes": 33041,
+   "functions": 18,
+   "bytes": 39705,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -47,8 +47,8 @@ $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/
   }
  },
  "total_function_windows": {
-  "functions": 765,
-  "bytes": 830130,
+  "functions": 776,
+  "bytes": 842243,
   "compared": 691,
   "raw_equal": 35,
   "normalized_only": 656,
@@ -58,10 +58,10 @@ $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/
 }
 $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/verify.py
 {
- "rows": 785,
+ "rows": 798,
  "counted": {
-  "functions": 765,
-  "bytes": 830130
+  "functions": 776,
+  "bytes": 842243
  },
  "failures": [],
  "failure_count": 0,
@@ -176,3 +176,14 @@ target 0x5086930
 target 0x507ac50
   call 0x5483541 ('0x54834d0', 'action-dispatch', None, 'action-dispatch struct serialize ActionDispatchResult (0x54834d0)')
   lea 0x91c251 b'internal error: ' 1 sites, first 0x507ad0f
+target 0x2d55bf0
+  call 0x2bed5bb unregistered
+target 0x44b6f90
+  call 0x44b74bf unregistered
+target 0x4dbfd70
+  call 0x54c727c unregistered
+  call 0x54c7e7c unregistered
+target 0x556f2c0
+  call 0x51331da ('0x5133120', 'action-dispatch', None, 'Action dispatch cancel_by_cloid request wrapper (recording copy) at 0x')
+target 0x556f420
+  call 0x513303a ('0x5132f80', 'action-dispatch', None, 'Action dispatch cancel_by_cloid request wrapper (timed copy) at 0x5132')

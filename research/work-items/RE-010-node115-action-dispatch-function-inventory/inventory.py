@@ -74,8 +74,10 @@ def owners():
 
 
 def F_and_callers():
-    """Decoded functions and every caller of each: direct calls, address-taken references and vtables that hold it."""
-    F = Features(decode.Image(), decode.load())
+    """Decoded functions and every caller of each: direct calls, address-taken references, vtables that hold it and
+    indirect calls or jumps through a .got slot whose R_X86_64_RELATIVE addend is the function."""
+    img = decode.Image()
+    F = Features(img, decode.load())
     at = {v[0] for v in F.vtables}
     vt_refs = collections.defaultdict(set)
     for f in F.functions:
@@ -86,7 +88,16 @@ def F_and_callers():
     for p, drop, _, _, methods in F.vtables:
         for m in ((drop,) if drop else ()) + methods:
             data_callers[m] |= vt_refs[p]
+    got = {place: addend for place, addend in img.relative.items() if img.inside('.got', place, 8) and addend in F.by}
+    got_callers = collections.defaultdict(set)
+    for f in F.functions:
+        for _, kind, to in f[5]:
+            if kind == 'branch' and to in got:
+                got_callers[got[to]].add(f[0])
+    for m, c in got_callers.items():
+        data_callers[m] |= c
     F.data_callers = data_callers
+    F.got_callers = got_callers
     return F, collections.defaultdict(set, {va: F.callers[va] | data_callers[va] for va in set(F.callers) | set(data_callers)})
 
 
@@ -136,7 +147,8 @@ def build():
             callers = F.callers[va] | data_callers[va]
             if not callers or not callers <= spread or set(comp(va)) - {ME}:
                 continue
-            how = 'vtable' if data_callers[va] - F.callers[va] else 'call'
+            extra = data_callers[va] - F.callers[va]
+            how = ('got' if extra <= F.got_callers[va] else 'vtable') if extra else 'call'
             if crate(va):
                 rows[va] = ['library', 'only-' + ME + '-callers;' + how, ','.join(crate(va))]
             elif F.locations[va]:

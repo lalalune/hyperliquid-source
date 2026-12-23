@@ -9,7 +9,9 @@ from elftools.elf.elffile import ELFFile
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 BIN = ROOT / 'artifacts/node/115/hl-node'
 SHARDS = ROOT / 'research/byte-windows'
-LEADS = {0x4d8e0a0: 0x4d8eac8, 0x59227c0: 0x5922998, 0x5086930: 0x5086ab0, 0x507ac50: 0x507add0}
+LEADS = {0x4d8e0a0: 0x4d8eac8, 0x59227c0: 0x5922998, 0x5086930: 0x5086ab0, 0x507ac50: 0x507add0,
+         0x2d55bf0: 0x2d55bf0 + 314, 0x44b6f90: 0x44b6f90 + 130, 0x4dbfd70: 0x4dbfd70 + 275,
+         0x556f2c0: 0x556f2c0 + 343, 0x556f420: 0x556f420 + 343}
 
 e = ELFFile(open(BIN, 'rb'))
 t = e.get_section_by_name('.text'); b = t['sh_addr']; d = t.data()
