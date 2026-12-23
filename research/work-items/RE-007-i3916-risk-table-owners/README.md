@@ -1,0 +1,40 @@
+# RE-007 #3916: risk jump tables follow the owner of the function that uses them
+
+- Component: `risk` (moves away from it). Target: Linux x86-64 node #115, SHA-256
+  `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+- Claim status: observation (registry state and the consumer each RE-001 `.rodata` packet recorded). No byte, window
+  count or gate change: the 15 data windows stay registered with the same bytes; only their `component` moves.
+
+## Question
+
+The RE-001 `.rodata` packets gave each jump table the component of its one consumer function as the code registry had it
+when they were registered. Since then code windows were moved out of risk after caller and string checks
+(`RE-001-node115-function-owners/risk_moves.py`, `moved-windows.tsv`, and moves by other lanes). Which tables still say
+`risk` although their consumer does not, or the reverse?
+
+## Result
+
+[owners.py](owners.py) is the [orderbook tool](../RE-006-i3915-orderbook-table-owners/README.md) with the filter changed
+from orderbook to risk. It found 15 tables, all moving away from risk ([offline.log](offline.log), [moves.tsv](moves.tsv)):
+
+| Was | Now | Tables | Consumers |
+| --- | --- | ---: | --- |
+| `risk` | `action-wire` | 10 | field-set visitors 0x2744d70 0x2744f70 0x2745170 0x2745230 0x3bd6550 0x3bd6750 0x3bd6950 0x3bd6a10 0x5354620 0x5354820 |
+| `risk` | `exchange` | 5 | outcome-tracker visitors 0x3bde060 0x3bde300 and decoders 0x1910830 0x3098940 0x4b3ae10 |
+
+`--write` moved each row to the shard of the new owner (`fp-<component>-<kind>.json`), set the same owner in that packet's
+`records.json` section and rebound the `research/data-windows.json` evidence pin and the packet `MANIFEST.sha256`.
+No table moves toward risk: no consumer now registered as risk has a table under another owner.
+
+Not checked here: data windows of other kinds (strings, vtables, constant pools) whose readers moved. They carry no
+recorded consumer, so they need a reference scan.
+
+## Replay
+
+```
+python3 research/work-items/RE-007-i3916-risk-table-owners/owners.py
+python3 tools/run_tests.py --only test_risk_table_owners_115.py
+```
+
+Without `--write` the script prints the remaining mismatches (0 after the move) and checks that each `moves.tsv` row sits
+in its new shard with the new owner and that `records.json` agrees.
