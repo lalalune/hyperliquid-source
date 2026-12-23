@@ -168,6 +168,7 @@ fn main() {
                 .insert_order(
                     asset,
                     InsertOrderRequest {
+                        builder: None,
                         user: [21; 20],
                         oid: level as u64,
                         side: s,
@@ -245,6 +246,7 @@ fn main() {
             PerpInsertion::Rejected {
                 error: OrderError::Market { reason, .. },
                 event,
+                ..
             } => {
                 let (phase, value) = match reason ^ (1 << 63) {
                     24 => (0, 0),
