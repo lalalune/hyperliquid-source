@@ -9,6 +9,25 @@ updates exactly reverse three of the accumulation leaf's updates.
 
 MASK64 = (1 << 64) - 1
 
+def _pinned(name, expected):
+    # MASK64 is the qword mask every counter and
+    # element field wraps at in the gated
+    # de-accumulation leaf 0x5f6b620 (fb0 += e88
+    # - e80, fc0 -= 1, fb8 -= e88): narrowed, the
+    # three counter updates wrapped at another
+    # width than the native qwords, spelling
+    # counters no accumulation reversal produces.
+    # Checked only on the taken arm: the zero-flag
+    # arm still reads no counter fields at all.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('MASK64', (1 << 64) - 1)
+
+
+
 
 def _u64(value, name="value"):
     # Counter/element fields are qwords read exactly: bool and
@@ -62,6 +81,7 @@ def deaccumulate(base, element):
     # presence is only required on the taken arm below.
     if _flag(_field(element, "b5", "element")) == 0:
         return False
+    _pinned_constants()
     _exact_dict(base, "base")
     # Validate every qword before the first store, so a malformed
     # field refuses with the counters untouched.
@@ -89,6 +109,7 @@ def deaccumulate_from_obj(obj, element):
     # counter fields either.
     if _flag(_field(element, "b5", "element")) == 0:
         return False
+    _pinned_constants()
     _exact_dict(obj, "obj")
     base = {"fb0": _field(obj, "ff0", "obj"),
             "fb8": _field(obj, "ff8", "obj"),
