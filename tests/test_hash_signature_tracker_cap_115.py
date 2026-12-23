@@ -139,5 +139,18 @@ class HashSignatureTrackerCapRenderExactTest(unittest.TestCase):
             packet.render({'a': loop})
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('re', lambda: packet.call_census(b'', ())), ('FIXED', lambda: packet.bind(b'', ())), ('json', lambda: packet.render({})), ('ROOT', lambda: packet.generate())]
+        for field, call in cases:
+            saved = getattr(packet, field)
+            delattr(packet, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(packet, field, saved)
+
 if __name__ == '__main__':
     unittest.main()
