@@ -1,0 +1,29 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+(sb-5 and sb-6 were built with: python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-tokio-spawn-blocking/census.py --build OUT; each printed: built codegen-units 16 objects 276)
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-tokio-spawn-blocking/census.py --write ../../tmp/vendored-crates-p13/b/sb-4   (negative control: harness before the io::Error->Box<dyn Error> coercion in write_batch_8)
+1 identical builds; excluded {}
+verified {"fdes": 0, "bytes": 0, "raw_equal_bytes": 0, "shapes": 0, "by_crate": {}}
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-tokio-spawn-blocking/census.py --write ../../tmp/vendored-crates-p13/b/sb-5 ../../tmp/vendored-crates-p13/b/sb-6
+2 identical builds; excluded {}
+verified {"fdes": 1, "bytes": 725, "raw_equal_bytes": 641, "shapes": 1, "by_crate": {"tokio": [1, 725]}}
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-tokio-spawn-blocking/census.py
+verified {"fdes": 1, "bytes": 725, "raw_equal_bytes": 641, "shapes": 1, "by_crate": {"tokio": [1, 725]}}
+$ objdump -d --start-address=0x2b3cf37 --stop-address=0x2b3cf44 artifacts/node/115/hl-node   (node: io::Error drop gets a pointer)
+ 2b3cf37:	mov    %rax,%rbx
+ 2b3cf3a:	lea    0x60(%rsp),%rdi
+ 2b3cf3f:	call   2ab0780 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3297cb0>
+$ objdump -dr harness sb-4 _ZN5tokio7runtime8blocking4pool14spawn_blocking17h6ec721290b9de312E, +0x277..+0x284
+$ objdump -dr harness sb-5 _ZN5tokio7runtime8blocking4pool14spawn_blocking17h6ec721290b9de312E, +0x277..+0x284
+ 277:	mov    %rax,%rbx
+ 27a:	lea    0x60(%rsp),%rdi
+ 27f:	call   284 <_ZN5tokio7runtime8blocking4pool14spawn_blocking17h6ec721290b9de312E+0x284>
+$ objdump -dr harness sb-4 (cgu.11): instruction at +0x27a of each of the eight 725-byte tokio::task::blocking::spawn_blocking instances
+_ZN5tokio4task8blocking14spawn_blocking17h16f14c95fc6b1e3fE  27a:	mov    0x60(%rsp),%rdi
+_ZN5tokio4task8blocking14spawn_blocking17h176a2943153c442aE  27a:	mov    0x60(%rsp),%rdi
+_ZN5tokio4task8blocking14spawn_blocking17h4c11c065dd01963eE  27a:	mov    0x60(%rsp),%rdi
+_ZN5tokio4task8blocking14spawn_blocking17h65ddef671b51e115E  27a:	mov    0x60(%rsp),%rdi
+_ZN5tokio4task8blocking14spawn_blocking17h6bb9d05ee5100bd7E  27a:	mov    0x60(%rsp),%rdi
+_ZN5tokio4task8blocking14spawn_blocking17hba9da0c047db6dcbE  27a:	mov    0x60(%rsp),%rdi
+_ZN5tokio4task8blocking14spawn_blocking17hc4eaedf9c030a514E  27a:	mov    0x60(%rsp),%rdi
+_ZN5tokio4task8blocking14spawn_blocking17he319ad4147f518e3E  27a:	mov    0x60(%rsp),%rdi

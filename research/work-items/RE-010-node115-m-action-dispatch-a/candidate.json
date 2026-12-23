@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3924-display-core-2c76380",
+      "component": "action-dispatch",
+      "label": "Display name core, deque/tree duplicate check and ownership (0x2c76380)",
+      "target": "node115",
+      "start": 46621568,
+      "end": 46622428,
+      "target_body_sha256": "c62228768dba0728cc302de45383c29ed52c692c394939651959ca7e905dc677",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .text FDE and rustc 1.95.0 STT_FUNC, unplaced",
+      "source": {
+        "path": "research/work-items/RE-010-node115-m-action-dispatch-a/display.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 860,
+        "body_sha256": "156739697544d3738d851f639fe6d261ce47fd018f2718f0831c39ced4ce3ed7"
+      },
+      "evidence": "research/work-items/RE-010-node115-m-action-dispatch-a/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-010-node115-m-action-dispatch-a/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

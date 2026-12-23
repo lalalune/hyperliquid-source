@@ -1,0 +1,64 @@
+[package]
+name = "deps_requests"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+bytes = "=1.11.1"
+const-hex = { version = "=1.20.0", default-features = false, features = ["std"] }
+alt_u256 = { path = "u" }
+jem_abi = { path = "jem" }
+chrono = { version = "=0.4.38", default-features = false, features = ["serde"] }
+rmp-serde = "=1.3.0"
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_path_to_error = "=0.1.17"
+serde_json = { version = "=1.0.157", features = ["raw_value", "unbounded_depth"] }
+
+[features]
+# Byte-string fields share one newtype, the form found in the second group of decoders.
+shared = []
+
+[workspace]
+members = ["jem", "u"]
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.serde_path_to_error]
+codegen-units = 1
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "requests"
+path = "src/main.rs"
+
+[patch.crates-io]
+bytes = { path = "../../../src/node115-l1-block-number-precompile/vendor/bytes-1.11.1" }
+const-hex = { path = "../../../src/node115-db/vendor/const-hex-1.20.0" }
+cfg-if = { path = "../../../src/net-utils/vendor/cfg-if-1.0.5" }
+cpufeatures = { path = "../../../src/node115-db/vendor/cpufeatures-0.3.1" }
+autocfg = { path = "../../../src/node-runtime/vendor/autocfg-1.5.1" }
+chrono = { path = "../../../src/node115-base/vendor/chrono-0.4.38" }
+byteorder = { path = "../../../src/node115-db/vendor/byteorder-1.5.1" }
+itoa = { path = "../../../src/node-runtime/vendor/itoa-1.0.19" }
+memchr = { path = "../../../src/node115-db/vendor/memchr-2.8.4" }
+num-traits = { path = "../../../src/node-runtime/vendor/num-traits-0.2.19" }
+paste = { path = "../../../src/node115-l1-block-number-precompile/vendor/paste-1.0.15" }
+proc-macro2 = { path = "../../../src/node-runtime/vendor/proc-macro2-1.0.107" }
+quote = { path = "../../../src/node-runtime/vendor/quote-1.0.47" }
+rmp = { path = "../../../src/node115-db/vendor/rmp-0.8.14" }
+rmp-serde = { path = "../../../src/node-runtime/vendor/rmp-serde-1.3.0" }
+serde = { path = "../../../src/node-runtime/vendor/serde-1.0.229" }
+serde_core = { path = "../../../src/node-runtime/vendor/serde_core-1.0.229" }
+serde_derive = { path = "../../../src/node-runtime/vendor/serde_derive-1.0.229" }
+serde_path_to_error = { path = "vendor/serde_path_to_error-0.1.17" }
+serde_json = { path = "../../../src/node115-db/vendor/serde_json-1.0.157" }
+syn-3-0-10 = { package = "syn", path = "../../../src/node-runtime/vendor/syn-3.0.10" }
+unicode-ident = { path = "../../../src/node-runtime/vendor/unicode-ident-1.0.27" }
+zmij = { path = "../../../src/node-runtime/vendor/zmij-1.0.23" }

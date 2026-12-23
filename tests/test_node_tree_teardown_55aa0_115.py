@@ -251,3 +251,27 @@ def test_exact_slot_keys_required():
     node = Node(payload="p")
     assert _run(node) == [("release", "p"),
                           ("free", node, NODE_SIZE)]
+
+
+def test_numeric_payload_spellings_refuse_before_emit():
+    # Float/complex/Decimal/Fraction payloads are numeric, not
+    # pointer spellings: 0.0/Decimal(0) alias the null +0x30
+    # payload yet were released as live instead of refusing
+    # like True, before any event.
+    from decimal import Decimal
+    from fractions import Fraction
+    for bad in (0.0, 1.5, 0j, Decimal(0), Fraction(0),
+                Decimal(0x5000), Fraction(0x5000)):
+        events = []
+        try:
+            destroy(Node(payload="a", down=Node(payload=bad)),
+                    events.append)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "numeric payload accepted: %r" % (bad,))
+        assert events == [], events
+    node = Node(payload=0x5000)
+    assert _run(node) == [("release", 0x5000),
+                          ("free", node, NODE_SIZE)]

@@ -1,0 +1,66 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+2a8fc37afc7a54ebc492c228e002fc3948736889850a3d99796dc181fa8ca7a4  research/work-items/RE-004-spot-recipient-115/spot.rs
+da5da21768d661ef7ee4deda3541216967697a08a7ff70a725ad3a8a1623231d  research/work-items/RE-004-spot-recipient-115/controls.rs
+92e1b4a9fc789ac6f75a1f50d034b079959c85fdbf2395e54ac895dcf24ac1e2  src/node115-base/src/l1_map.rs
+acaddf18eabbb364cb9d28d208dce2dd1b84cbcfd74d69945e7f8a7debf4394f  research/work-items/RE-004-spot-recipient-115/rate.rs
+8f92efadd47a8348dcfe6959a1e923db39e9e65cb8db376faed0c8e5db27193c  research/work-items/RE-004-i3908-assets-json-struct-readers-wave2c/Cargo.lock
+0977fd0112ef6e820e268bdd68bfa19e431a36a4a158b5ecffc3f179331dd132  research/work-items/RE-004-i3908-assets-json-struct-readers-wave2c/Cargo.toml
+698cbdf3bc82b1530f77b543b3440cdfa30389236d60f4f91cf56c7b5691c585  src/node115-assets/Cargo.lock
+b588caaa5c58fdc8cdb9a8839ae933ac644e501ba43c0a6c955c662972700e8a  src/node115-assets/src/meta.rs
+
+running 12 tests
+test controls::absent_address_and_bounds ... ok
+test controls::cap_and_truncation ... ok
+test controls::fee_from_json ... ok
+test controls::float_precision ... ok
+test controls::invalid_fee_from_json ... ok
+test controls::layout ... ok
+test controls::ring_membership ... ok
+test controls::setter_and_recipient_boundaries ... ok
+test controls::tree_membership ... ok
+test map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test map::tests::small_and_large_entry_operations_match ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-004 #3908 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Checked RELATIVE slots {'0x64768d8': '0x432b6f', '0x64df830': '0x1680c10', '0x64e4eb0': '0x3d4e900'}
+0x22e65a4 credit then remainder 15bad1c5716d7fa3e04bfab0c826ea70913bf191e54fc318b81ca5c1a5e192e9
+0x55cec80 setter cap 100000, stride 344, field +0x118 0fa8f480993f4accaf0ad59f471ac093bd8c240153671532dc4abfd036253d49
+0x55ced50 setter cap 100000, stride 344, field +0x118 07ce80449b283717fea37847ef34452f62be84700222d438c3caba9901609169
+0x4109400 map and sequence, 0x3c446d0 writer, row +0x118, number 0x3ef2dc0
+0x451210 00003043000030450000000000000000
+0x450170 00000000000030430000000000003045
+0x459510 00000000006af840
+0x4590b8 295c8fc2f528f03f
+0x459010 000000000000f07f
+0x459090 000000000000f043
+0x459360 000000000000e043
+0x458d58 ffffffffffffef43
+0x3d4e900 543 / 606 raw, 16 placed, CFI checked, 1 matches among 30 FDEs, 606 mutations and 16 shifts rejected
+0x4556d70 289 / 289 raw, 0 placed, CFI checked, 11 matches among 150 FDEs, 289 mutations and 0 shifts rejected
+0x3ef2dc0 342 / 389 raw, 12 placed, CFI checked, 8 matches among 139 FDEs, 389 mutations and 12 shifts rejected
+Adjacent usize visitor 0x3ef3110 matches mask, rejected by diagnostic and call site
+.text._ZN10serde_core2de5impls61_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$u64$GT$11deserialize17h5d15d02bcbae61eaE.llvm.10184978640464371839
+_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17h160106f6a1e0b514E.llvm.10184978640464371839
+.text._ZN10serde_json2de21Deserializer$LT$R$GT$13parse_integer17h0ef3489fb37ca2eeE
+.text._ZN10serde_json2de21Deserializer$LT$R$GT$13parse_integer17h0ef3489fb37ca2eeE
+anon.0f3cd15a02a2e0604c3e66aeae05bbe4.0.llvm.5638368232524541182
+_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$12invalid_type17he7dc7c5d6ff3efe3E
+.data.rel.ro..Lanon.c1cc3bc0c0adda52a5e7e2ad473ed083.8
+.text.unlikely._ZN10serde_json2de21Deserializer$LT$R$GT$17peek_invalid_type17hba0520421d0ed70eE
+_ZN10serde_json5error5Error12fix_position17h0f13248893c80974E
+.data.rel.ro..Lanon.c1cc3bc0c0adda52a5e7e2ad473ed083.8
+_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$13invalid_value17h89f9ccb02f851bb2E
+.data.rel.ro..Lanon.c1cc3bc0c0adda52a5e7e2ad473ed083.14
+_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+bodies.bin c42ba900f852ac5157c704f85245d077dd37f4537d7ecb338c55a4ea2191ad46
+census.json c1a299993790c2f9d72f695ba2123f438a798cb74e511237f018e73dc11ead33

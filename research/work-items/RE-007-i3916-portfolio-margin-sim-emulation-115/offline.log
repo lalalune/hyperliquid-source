@@ -1,0 +1,46 @@
+RE-007-i3916-portfolio-margin-sim-emulation-115 verify
+ok   guards (__debug__=True, require exact bool/str)
+ok   binary sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ok   x86_115 fdes verified (15 exact .eh_frame extents)
+ok   gnu readelf -wf fdes verified (15/15 exact extents)
+ok   got slots verified (15 R_X86_64_RELATIVE + 3 R_X86_64_GLOB_DAT)
+ok   rodata source anchor verified (0x43e0eb = l1/src/exchange/simulate_portfolio_margin.rs)
+ok   locations verified (10 records)
+ok   call edges verified (25 sites)
+ok   0x2c64870 emulated (16 vectors, statuses={'ok': 15, 'panic': 1})
+ok   0x3f10c10 emulated (5 vectors, statuses={'ok': 5})
+ok   instruction coverage 100% (0x2c64870=790/790, 0x3f10c10=170/170, 0x2c619b0=88/88, 0x3f10ac0=76/76, 0x2cfd720=115/115, 0x26c6b90=33/33, 0x3d25c00=10/10, 0x3714110=9/9)
+ok   caller-buffer poison independence (0xA5/0x00/0xCC across all 21/21 vectors)
+ok   vectors.jsonl exact match (21 vectors, sha256=d23b3e005fb25db39078dcd5335bdac1d99095b4b0f8af03edb8be8a4f3f76a4)
+ok   elf_mutant elf_2c64870_seed_mode_branch (0x2c64911 0x74->0x75) semantic kill on sim_direct_residual_split_basics
+ok   elf_mutant elf_2c64870_direct_sat_branch (0x2c64993 0x70->0x71) semantic kill on sim_direct_overflow_and_saturation
+ok   elf_mutant elf_2c64870_tagged_ok_tag (0x2c64ade 0xa2->0xa3) semantic kill on sim_tagged_mode_and_dedup_underflow
+ok   elf_mutant elf_2c64870_tagged_sat_branch (0x2c64b1f 0x70->0x71) semantic kill on sim_tagged_mode_and_dedup_underflow
+ok   elf_mutant elf_2c64870_bole_stage5_gate (0x2c64e93 0x84->0x85) semantic kill on sim_bole_stage5_repay_supply_all_paths
+ok   elf_mutant elf_2c64870_bole_stage6_gate (0x2c650f1 0x84->0x85) semantic kill on sim_bole_stage6_deficit_all_paths
+ok   elf_mutant elf_2c64870_direct_mul_scale (0x2c65706 0x64->0x65) semantic kill on sim_direct_residual_split_basics
+ok   elf_mutant elf_2c64870_direct_mul_ovf_skip (0x2c6570e 0x80->0x81) semantic kill on sim_direct_overflow_and_saturation
+ok   elf_mutant elf_2c64870_direct_have_presence (0x2c6572c 0x44->0x45) semantic kill on sim_direct_residual_split_basics
+ok   elf_mutant elf_2c64870_direct_eq_routing (0x2c65741 0x42->0x46) semantic kill on sim_direct_residual_split_basics
+ok   elf_mutant elf_2c64870_bole_mul_scale (0x2c651bf 0x64->0x65) semantic kill on sim_bole_stage6_deficit_all_paths
+ok   elf_mutant elf_2c64870_bole_withdraw_sat (0x2c653f8 0x82->0x83) semantic kill on sim_bole_stage6_deficit_all_paths
+ok   elf_mutant elf_2c64870_bole_eq_routing (0x2c655c0 0x82->0x86) semantic kill on sim_bole_stage6_deficit_all_paths
+ok   elf_mutant elf_3f10c10_i64min_clamp (0x3f10d45 0x44->0x45) semantic kill on merge_i64_min_clamps_to_i64_max
+ok   elf_mutant elf_3f10c10_pos_scale_100 (0x3f10d10 0x64->0x65) semantic kill on merge_i64_min_clamps_to_i64_max
+ok   elf_mutant elf_2c619b0_repay_underflow (0x2c61a5e 0x73->0x72) semantic kill on sim_bole_stage5_repay_supply_all_paths
+ok   elf_mutant elf_3f10ac0_noop_tag_check (0x3f10ad3 0x02->0x01) semantic kill on sim_bole_stage5_repay_supply_all_paths
+ok   elf_mutant elf_236b1e0_include_hold_first (0x236b26b 0x01->0x00) semantic kill on sim_direct_residual_split_basics
+ok   elf_mutants summary (killed=18/18, objdump_verified=18/18, fault_kills=0)
+ok   rust_clean portfolio_margin_sim_emulation_115 (rc=0, test result: ok.)
+ok   rust_mutant rust_signed_sat_add_wrap detected (rc=101, test result: FAILED.)
+ok   rust_mutant rust_i64_min_neg_no_clamp detected (rc=101, test result: FAILED.)
+ok   rust_mutant rust_direct_eq_goes_shortfall detected (rc=101, test result: FAILED.)
+ok   rust_mutant rust_direct_mul_ovf_removes_spot detected (rc=101, test result: FAILED.)
+ok   rust_mutant rust_bole_error_subtracts_have detected (rc=101, test result: FAILED.)
+ok   rust_mutant rust_bole_eq_skips_repay_zero detected (rc=101, test result: FAILED.)
+ok   rust_mutant rust_repay_zero_still_calls_supply detected (rc=101, test result: FAILED.)
+ok   rust_mutant rust_include_hold_flipped detected (rc=101, test result: FAILED.)
+ok   rust_mutant rust_supply_passes_orig_amount detected (rc=101, test result: FAILED.)
+ok   rust_mutant rust_withdraw_req_bad_token detected (rc=101, test result: FAILED.)
+ok   rust_mutants summary (killed=10/10)
+0 failures

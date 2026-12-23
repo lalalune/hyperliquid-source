@@ -1,0 +1,8 @@
+[package]
+name = "l1"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(no_helper)", "cfg(helper_q)"] }

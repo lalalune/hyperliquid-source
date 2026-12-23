@@ -423,7 +423,12 @@ def body_sha256(data, secs, lo, hi):
 
 
 def parse_range(text):
-    lo, hi = text.split("..")
+    if type(text) is not str:
+        raise ValueError('parse_range requires exact str text')
+    parts = text.split("..")
+    if len(parts) != 2:
+        raise ValueError('parse_range requires a lo..hi range')
+    lo, hi = parts
     return int(lo, 16), int(hi, 16)
 
 

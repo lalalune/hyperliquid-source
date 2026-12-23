@@ -1,0 +1,194 @@
+{
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "recipe": "cargo rustc --release --locked (thin LTO, overflow-checks, opt-level 3), -C codegen-units=16, tikv-jemallocator 0.6.0 global allocator, RUSTFLAGS -Csymbol-mangling-version=v0 -Csave-temps; post-ThinLTO objects",
+ "bodies": [
+  {
+   "symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB6_3VecNtCsfK3AMpvr58u_24from_iter_map_rows_probe1UEINtB4_18SpecFromIterNestedB13_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtB2l_9enumerate9EnumerateINtNtB6_9into_iter8IntoIterNtB15_1TEENCNvB15_5build0EE9from_iterB15_",
+   "layout": "build",
+   "offset": 0,
+   "length": 342,
+   "body_sha256": "16a7773be5605b3bf5f6ecedc74326c89c0a97ac1f8a0c4f10abca63e87fa0e6",
+   "relocations": [
+    {
+     "offset": 47,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+    },
+    {
+     "offset": 84,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_malloc"
+    },
+    {
+     "offset": 227,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RINvXs4_NtNtCslNYArtu3iFV_5alloc3vec9into_iterINtB6_8IntoIterNtCsfK3AMpvr58u_24from_iter_map_rows_probe1TENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4folduNCINvNvXs_NtNtB1M_8adapters9enumerateINtB2R_9EnumeratepEB1G_4fold9enumerateBX_uNCINvNtB2T_3map8map_foldTjBX_ENtBZ_1UuNCNvBZ_5build0NCINvNvB1G_8for_each4callB4s_NCINvMsj_B8_INtB8_3VecB4s_E14extend_trustedINtB43_3MapIB3j_BI_EB4A_EE0E0E0E0EBZ_"
+    },
+    {
+     "offset": 283,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecNtCsfK3AMpvr58u_24from_iter_map_rows_probe1UEEB1f_.llvm.13777714115606374025"
+    },
+    {
+     "offset": 291,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    },
+    {
+     "offset": 311,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 330,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 338,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ]
+  },
+  {
+   "symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB6_3VecNtCsfK3AMpvr58u_24from_iter_map_rows_probe2U2EINtB4_18SpecFromIterNestedB13_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtB6_9into_iter8IntoIterNtB15_2T2ENCNvB15_6build20EE9from_iterB15_",
+   "layout": "build2",
+   "offset": 342,
+   "length": 285,
+   "body_sha256": "c4d00c04ffae12b19b9a11ebb1218676e51daf5a8329dfce522167389166ff70",
+   "relocations": [
+    {
+     "offset": 44,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+    },
+    {
+     "offset": 81,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_malloc"
+    },
+    {
+     "offset": 198,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RINvXs4_NtNtCslNYArtu3iFV_5alloc3vec9into_iterINtB6_8IntoIterNtCsfK3AMpvr58u_24from_iter_map_rows_probe2T2ENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4folduNCINvNtNtB1N_8adapters3map8map_foldBX_NtBZ_2U2uNCNvBZ_6build20NCINvNvB1H_8for_each4callB3k_NCINvMsj_B8_INtB8_3VecB3k_E14extend_trustedINtB2N_3MapBI_B3t_EE0E0E0EBZ_"
+    },
+    {
+     "offset": 254,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecNtCsfK3AMpvr58u_24from_iter_map_rows_probe2U2EEB1f_.llvm.13777714115606374025"
+    },
+    {
+     "offset": 267,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvXse_NtNtCslNYArtu3iFV_5alloc3vec9into_iterINtB5_8IntoIterNtCsfK3AMpvr58u_24from_iter_map_rows_probe2T2ENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropBY_"
+    },
+    {
+     "offset": 275,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 281,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  },
+  {
+   "symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB6_3VecNtCsfK3AMpvr58u_24from_iter_map_rows_probe2U8EINtB4_18SpecFromIterNestedB13_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtB6_9into_iter8IntoIterNtB15_1TENCNvB15_6build80EE9from_iterB15_",
+   "layout": "build8",
+   "offset": 627,
+   "length": 333,
+   "body_sha256": "5e5aadb5c7ad166515388c1059b877645b6ee77a734c6fb6007da9804217d4d2",
+   "relocations": [
+    {
+     "offset": 47,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+    },
+    {
+     "offset": 84,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_malloc"
+    },
+    {
+     "offset": 218,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RINvXs4_NtNtCslNYArtu3iFV_5alloc3vec9into_iterINtB6_8IntoIterNtCsfK3AMpvr58u_24from_iter_map_rows_probe1TENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4folduNCINvNtNtB1M_8adapters3map8map_foldBX_NtBZ_2U8uNCNvBZ_6build80NCINvNvB1G_8for_each4callB3j_NCINvMsj_B8_INtB8_3VecB3j_E14extend_trustedINtB2M_3MapBI_B3s_EE0E0E0EBZ_"
+    },
+    {
+     "offset": 274,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecNtCsfK3AMpvr58u_24from_iter_map_rows_probe2U8EEB1f_.llvm.13777714115606374025"
+    },
+    {
+     "offset": 282,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    },
+    {
+     "offset": 302,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 321,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 329,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ]
+  }
+ ]
+}

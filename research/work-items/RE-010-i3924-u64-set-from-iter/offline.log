@@ -1,0 +1,10 @@
+$ cd research/work-items/RE-010-node115-end-block-caller/harness; cargo +1.95.0 build --quiet --locked --release --offline -p probe
+$ RUSTC_BOOTSTRAP=1 rustc +1.95.0 --crate-type lib --edition 2021 -Copt-level=3 -Coverflow-checks=yes -Zshare-generics=yes --crate-name sorts sorts.rs
+$ rustc +1.95.0 --crate-type bin --edition 2021 --emit=obj -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=4 -Clto=thin -Csave-temps -Csymbol-mangling-version=v0 --crate-name probe --cfg timed -Awarnings --extern sorts --extern tikv_jemallocator sets.rs
+0x53497f0 480 B  INtNtB1j_6result6ResultNtNtB1j_7convert10InfallibleNtB2U_5ErrorEEEB2U_@1  non-relocation diffs 0  raw-equal 457/480  relocations 6
+0x53497f0: 2 distinct targets are FDE starts
+0x53497f0 relocations: 6 fields, 5 distinct symbols, each reaching one node address: 0x51d16e0, 0x5b302c0, 0x63f0a50, 0x64df4a0, 0x64e4de8
+0x5347b00 480 B  INtNtB1j_6result6ResultNtNtB1j_7convert10InfallibleNtB2U_5ErrorEEEB2U_@1  non-relocation diffs 0  raw-equal 457/480  relocations 6
+0x5347b00: 2 distinct targets are FDE starts
+0x5347b00 relocations: 6 fields, 5 distinct symbols, each reaching one node address: 0x51d16e0, 0x5b30620, 0x63f0a50, 0x64df4a0, 0x64e4de8
+functions 2, bytes 960, raw-equal 914, non-relocation diffs 0

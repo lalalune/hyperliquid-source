@@ -114,6 +114,14 @@ def read(path):
 
 
 def toff(va):
+    # A bool/below-base va returned a negative offset, which
+    # slices silently wrap from the end of the image; a float
+    # va returned a float offset. Require an exact int va at
+    # or above the .text base, as hardened siblings do.
+    if type(va) is not int:
+        raise TypeError("toff requires exact int va")
+    if va < 0x1000:
+        raise ValueError("toff va below .text base: %r" % (va,))
     return va - 0x1000
 
 
@@ -144,9 +152,14 @@ def operands_of(line):
 
 
 def parse_int(v):
-    if isinstance(v, str):
+    # int(v) coerced bool to 1 and truncated float bounds, so a
+    # malformed bound entered the range list as a plausible int.
+    # Require an exact int or a hex str instead.
+    if type(v) is str:
         return int(v, 16)
-    return int(v)
+    if type(v) is int:
+        return v
+    raise ValueError("range bound requires exact int or hex str")
 
 
 def parse_range(v):

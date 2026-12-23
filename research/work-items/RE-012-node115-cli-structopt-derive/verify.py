@@ -47,6 +47,7 @@ WINDOWS = [
     (0x165B6D0, "clap32", "^clap::fmt::Colorizer::new$"),
     (0x165F470, "clap32", "^<clap::app::App as core::clone::Clone>::clone$"),
     (0x16729C0, "clap32", "^clap::errors::Error::invalid_value$"),
+    (0x2B7B640, "safe", "^hl::args$"),
 ]
 # Functions identified by symbol name: the windows above, and two jemalloc entry
 # points that earlier native-libraries windows identify.
@@ -341,7 +342,7 @@ def main():
             records.write_text(text)
             binary.write_bytes(blob)
         require(records.read_text() == text and binary.read_bytes() == blob, "records differ from this build")
-        print("records reproduced from the three builds")
+        print("records reproduced from the four builds")
     report, blob = json.loads(records.read_text()), binary.read_bytes()
     check(report, blob, node)
     total = raw = 0

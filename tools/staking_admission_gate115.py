@@ -1153,6 +1153,99 @@ POISON_BYTE = 0xA5
 STACK_MARK_BYTE = 0xA5
 
 
+
+def _check_int(value, label, low, high):
+    if type(value) is not int or not low <= value <= high:
+        raise ValueError("%s must be an exact integer in %d..%d" % (label, low, high))
+    return value
+
+
+def _check_key(value, label="key"):
+    if type(value) is not bytes or len(value) != 20:
+        raise ValueError("%s must be an exact 20-byte key" % label)
+    return value
+
+
+def _check_keys(value, label="keys"):
+    if type(value) not in (list, tuple):
+        raise ValueError("%s must be an exact list or tuple" % label)
+    seen = set()
+    for item in value:
+        _check_key(item, label + " entry")
+        if item in seen:
+            raise ValueError("%s must not repeat a key the modelled set holds once" % label)
+        seen.add(item)
+    return value
+
+
+def _check_key_set(value, label):
+    if type(value) not in (set, frozenset):
+        raise ValueError("%s must be an exact set of keys" % label)
+    for item in value:
+        _check_key(item, label + " entry")
+    return value
+
+
+def _check_table(table):
+    if type(table) not in (list, tuple) or len(table) <= RAW_NICHE_INDEX:
+        raise ValueError("table must be an exact list or tuple covering the niche index")
+    for item in table:
+        _check_int(item, "table entry", 0, 255)
+    return table
+
+
+def _check_row(row, label):
+    if type(row) not in (list, tuple) or len(row) != 3:
+        raise ValueError("%s must be an exact (length, members, key) row" % label)
+    length, members, key = row
+    _check_int(length, label + " length", 0, MASK[8])
+    _check_key_set(members, label + " members")
+    _check_key(key, label + " key")
+    return row
+
+
+def _check_world(world):
+    if type(world) is not dict:
+        raise ValueError("world must be an exact dict")
+    for field in ("tag", "signer", "chain", "validators", "locks", "users", "rows", "second"):
+        if field not in world:
+            raise ValueError("world is missing %s" % field)
+    _check_int(world["tag"], "tag", 0, MASK[8])
+    _check_key(world["signer"], "signer")
+    _check_int(world["chain"], "chain", 0, MASK[8])
+    _check_key_set(world["validators"], "validators")
+    locks = world["locks"]
+    if type(locks) is not dict:
+        raise ValueError("locks must be an exact dict")
+    for name in ("chain3", "other"):
+        if name not in locks:
+            raise ValueError("locks is missing %s" % name)
+        slot = locks[name]
+        if type(slot) not in (list, tuple) or len(slot) != 2:
+            raise ValueError("locks %s must be an exact (state, keys) pair" % name)
+        _check_int(slot[0], "locks %s state" % name, 0, MASK[4])
+        _check_keys(slot[1], "locks %s keys" % name)
+    users = world["users"]
+    if type(users) not in (list, tuple):
+        raise ValueError("users must be an exact list or tuple")
+    seen = set()
+    for pair in users:
+        if type(pair) not in (list, tuple) or len(pair) != 2:
+            raise ValueError("users entries must be exact (key, value) pairs")
+        _check_key(pair[0], "user key")
+        _check_key(pair[1], "user value")
+        if pair[0] in seen:
+            raise ValueError("users must not repeat a key the modelled map holds once")
+        seen.add(pair[0])
+    rows = world["rows"]
+    if type(rows) not in (list, tuple):
+        raise ValueError("rows must be an exact list or tuple")
+    for index, row in enumerate(rows):
+        _check_row(row, "rows %d" % index)
+    _check_row(world["second"], "second")
+    return world
+
+
 class Real:
     """Every code address runs for real, but for the named stub targets."""
 
@@ -1164,10 +1257,12 @@ class Real:
 
 
 def sig(seed):
+    _check_int(seed, "seed", 0, 255)
     return bytes([0x70 + (seed & 15)] * 19) + bytes([seed & 255])
 
 
 def tag4(data):
+    _check_key(data, "tag data")
     return data.hex()[-4:]
 
 
@@ -1411,6 +1506,7 @@ class Gate:
 
 def layout(keys):
     """Nested (items, children) form of the B-tree set the fixture builds for these keys."""
+    _check_keys(keys)
     keys = sorted(keys)
     if len(keys) <= 11:
         return (keys, []), 0
@@ -1430,6 +1526,8 @@ def layout(keys):
 
 def tree_search(keys, key):
     """Found flag and the number of key compares of a node-by-node linear search."""
+    _check_keys(keys)
+    _check_key(key)
     if not keys:
         return None, 0
     node, height = layout(keys)
@@ -1450,11 +1548,20 @@ def tree_search(keys, key):
 
 
 def spec_class(word, table):
+    _check_int(word, "word", 0, MASK[8])
+    _check_table(table)
+    if word >= RAW_BASE and word - RAW_BASE >= len(table):
+        raise ValueError("word is past the class table the getter reads")
     return table[RAW_NICHE_INDEX if word < RAW_BASE else word - RAW_BASE]
 
 
 def spec_gate(entry, world, table):
     """Returns (out bytes, ordered stub log, compares) or ("panic", log, compares)."""
+    _check_int(entry, "entry", 0, MASK[8])
+    if entry not in GATES:
+        raise ValueError("entry must be one of the two gate entries the rule list models")
+    _check_world(world)
+    _check_table(table)
     word, signer = world["tag"], world["signer"]
     out = bytearray([OUT_FILL]) * OUT_SIZE
     log, compares = [], 0
@@ -1523,6 +1630,12 @@ def spec_gate(entry, world, table):
 
 def spec_search(world):
     """Result record of the node by node search: flag (0 found, 1 not found), remaining height, edge index, node length and first key."""
+    if type(world) is not dict or "keys" not in world or "key" not in world:
+        raise ValueError("search world must be an exact dict with keys and key")
+    _check_keys(world["keys"], "search keys")
+    if not world["keys"]:
+        raise ValueError("search keys must be nonempty: the result record names the first key of the node it ends in")
+    _check_key(world["key"], "search key")
     keys, key = sorted(world["keys"]), world["key"]
     node, height = layout(keys)
     compares = 0
@@ -1549,9 +1662,11 @@ class Stream:
     """xorshift64: the same numbers on every Python version."""
 
     def __init__(self, seed):
+        _check_int(seed, "seed", 0, MASK[8])
         self.state = (seed * 0x9E3779B97F4A7C15 + 0x1234567) & MASK[8] or 1
 
     def next(self, bound):
+        _check_int(bound, "bound", 1, MASK[8] + 1)
         x = self.state
         x ^= x << 13 & MASK[8]
         x ^= x >> 7
@@ -1561,14 +1676,23 @@ class Stream:
 
 
 def blank_world(tag, signer, chain=0):
+    _check_int(tag, "tag", 0, MASK[8])
+    _check_key(signer, "signer")
+    _check_int(chain, "chain", 0, MASK[8])
     return dict(tag=tag, signer=signer, chain=chain, validators=frozenset(), locks={"chain3": (0, ()), "other": (0, ())},
                 users=[], bad_index=None, rows=[], second=(0, frozenset(), sig(0xEE)))
 
 
 def lock_keys(mode, signer, base):
+    if mode not in ("empty", "in", "out"):
+        raise ValueError("mode must be one of empty, in or out")
+    _check_key(signer, "signer")
+    _check_keys(base, "base")
     if mode == "empty":
         return ()
     if mode == "in":
+        if signer in base:
+            raise ValueError("signer is already in base: the modelled set holds it once")
         return tuple(base) + (signer,)
     return tuple(base)
 
@@ -1780,6 +1904,8 @@ def mutant_task(job):
 
 def flawed_gate(entry, world, table, flaw):
     """The rule list with one deliberate mistake; it must disagree with the bytes somewhere."""
+    if flaw not in MODEL_FLAWS:
+        raise ValueError("flaw must be one of the named MODEL_FLAWS the mutant controls spell")
     word = world["tag"]
     signer = world["signer"]
     kind = spec_class(word, table)

@@ -51,6 +51,12 @@ def toff(va):
 
 
 def sections(node):
+    # A bytearray/bytes-subclass image passed unchecked, so a mutable
+    # or subclassed buffer could be parsed as evidence, while a
+    # memoryview died later with a bare AttributeError.  Require the
+    # exact bytes read() returns.
+    if type(node) is not bytes:
+        raise ValueError("sections requires exact bytes data")
     e_shoff = struct.unpack_from("<Q", node, 0x28)[0]
     e_shentsize = struct.unpack_from("<H", node, 0x3A)[0]
     e_shnum = struct.unpack_from("<H", node, 0x3C)[0]

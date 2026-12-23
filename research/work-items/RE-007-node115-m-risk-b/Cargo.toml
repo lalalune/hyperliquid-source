@@ -1,0 +1,15 @@
+[package]
+name = "risk_tables"
+license = "MIT"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "risk_tables"
+path = "risk.rs"
+
+[dependencies]
+serde_core = "=1.0.229"
+
+[profile.release]
+lto = "thin"

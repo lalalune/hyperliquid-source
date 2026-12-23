@@ -89,7 +89,7 @@ class CtxFeedTests(unittest.TestCase):
         for name in load_records()["exhibits"]:
             self.assertIn(name + ".hex", paths)
             self.assertIn(name + ".objdump.txt", paths)
-        self.assertEqual(len(entries), 15)
+        self.assertEqual(len(entries), 16)
 
     def test_strict_counts(self):
         rec = load_records()

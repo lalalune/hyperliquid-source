@@ -152,10 +152,12 @@ pub fn builds() {
     }
 }
 
-/// Entry and retain callers for the sender row, so that insertion and removal stay separate functions as in the node.
+/// Entry and retain callers for the sender row, so that insertion and removal stay separate functions as in the node,
+/// and a retain caller for a u64 key with a 0x30-byte value that holds an L1Map.
 pub fn entries() {
     black_box(call::tree_entry::<Bytes<20>, Two<tokio::sync::mpsc::Sender<u64>, [u32; 2]>> as *const ());
     black_box(call::tree_retain::<Bytes<20>, Two<tokio::sync::mpsc::Sender<u64>, [u32; 2]>> as *const ());
+    black_box(call::tree_retain::<u64, Two<L1Map<u64, Words<3>>, Words<2>>> as *const ());
 }
 
 pub fn keep() {

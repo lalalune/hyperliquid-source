@@ -311,5 +311,40 @@ class RestartThresholdEvidence(unittest.TestCase):
                 self.assertEqual((target / name).read_bytes(), (expected / name).read_bytes(), name)
 
 
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        for field in ('TARGET', 'FDE_SPECS', 'WINDOWS', 'TRANSFERS',
+                      'RELOCATIONS', 'RIP_REFERENCES', 'TABLE_SLOTS', 'MAX_U64'):
+            saved = getattr(collector, field)
+            delattr(collector, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    collector.generate(b'', Path('unused'))
+            finally:
+                setattr(collector, field, saved)
+        saved = collector.HISTORICAL_TARGET
+        del collector.HISTORICAL_TARGET
+        try:
+            with self.assertRaisesRegex(ValueError, 'missing field'):
+                collector.compare_historical(b'', b'')
+        finally:
+            collector.HISTORICAL_TARGET = saved
+
+
+
+class Surrogate0215Test(unittest.TestCase):
+    def test_refuses_malformed_input_0215(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw /
+        # recursed) instead of refusing the input itself.
+        from tools import re015_restart_threshold_115 as _mod0215
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            _mod0215.require_digest('\ud800')
+        with self.assertRaisesRegex(ValueError, "UTF-8"):
+            _mod0215.require_digest(b'', '\ud800')
+        with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+            _mod0215.require_digest(b'')
+
+
 if __name__ == '__main__':
     unittest.main()

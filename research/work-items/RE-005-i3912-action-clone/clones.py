@@ -47,7 +47,7 @@ def attribution(symbol):
     for prefix, dep in (("core::", "rust-core"), ("alloc::", "rust-alloc"), ("indexmap::", "vendored-crates")):
         if head.startswith(prefix):
             return "foundation", dep
-    m = re.match(r"node115_action_traits::(?:[a-z_0-9]+::)*([A-Za-z0-9_]+) as core::clone::Clone>::clone(?:::h[0-9a-f]+)?$", head)
+    m = re.match(r"node115_action_traits::(?:[a-z_0-9]+::)*([A-Za-z0-9_]+)(?:<T>)? as core::clone::Clone>::clone(?:::h[0-9a-f]+)?$", head)
     if m and m.group(1) in PLAN["first_party"]:
         return PLAN["first_party"][m.group(1)], None
     return None, None

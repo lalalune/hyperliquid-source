@@ -164,6 +164,18 @@ def _validate_section(data, section, name):
     _exact_bytes(data)
     assert type(section) is dict, name + ' section is not a record'
     assert section.get('name') == name, 'section is not ' + name
+    # ELF64 section-header widths (load_sections '<IIQQQQIIQQ'): sh_type,
+    # sh_link and sh_info are u32; the rest are u64.  Exact ints only, so
+    # bool/float/int-subclass spellings and negative or over-width
+    # addr/offset/size cannot alias a native field.
+    for field, limit in (('type', 0xffffffff), ('link', 0xffffffff),
+                         ('info', 0xffffffff), ('flags', MASK64),
+                         ('addr', MASK64), ('offset', MASK64),
+                         ('size', MASK64), ('addralign', MASK64),
+                         ('entsize', MASK64)):
+        _exact_int(section.get(field), name + ' ' + field)
+        assert 0 <= section[field] <= limit, \
+            name + ' ' + field + ' out of native width'
     want_type, want_flags, want_entsizes, link_rule = _SECTION_IDENTITY[name]
     assert section.get('type') == want_type, \
         name + ' has an unexpected section type'

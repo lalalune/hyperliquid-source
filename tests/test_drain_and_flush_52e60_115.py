@@ -215,6 +215,42 @@ def test_flush_saves_callback_fields_before_unlink_and_disposal():
         else:
             raise AssertionError("invalid callback field accepted")
 
+
+def test_exact_shapes_refuse():
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("expected ValueError")
+
+    class LyingDict(dict):
+        pass
+
+    refuses(lambda: drain([("e1",)], "A", 0x58))
+    refuses(lambda: drain([["e1"]], "A", 0x58, entry_guard=1))
+    refuses(lambda: flush([], [], {"r": _rec(None, 2)}, {2: HEAD},
+                          MOD, "r", 1, 1, build=42))
+    refuses(lambda: flush([], [], {"r": _rec(None, 2)}, {2: HEAD},
+                          MOD, "r", 1, 1, build=lambda text: "xy"))
+    refuses(lambda: flush([], [], {"r": _rec(None, 2)}, {2: HEAD},
+                          MOD, "r", 1, 1,
+                          build=lambda text: (text, "bad")))
+    refuses(lambda: flush([], [], {"r": _rec(None, 2, str_a="ab")},
+                          {2: HEAD}, MOD, "r", 1, 1))
+    # Zero modulus refused as ValueError, not a raw ZeroDivisionError
+    # after the builds.
+    refuses(lambda: flush([], [], {"r": _rec(None, 2)}, {2: HEAD},
+                          0, "r", 1, 1))
+    refuses(lambda: unlink({2: HEAD}, "r", "r", {"r": _rec(None, 2)}, 0))
+    refuses(lambda: flush([], [], {}, {}, MOD, "ghost", 1, 1))
+    refuses(lambda: flush([], [], LyingDict({"r": _rec(None, 2)}),
+                          {2: HEAD}, MOD, "r", 1, 1))
+    record = _rec(None, 2)
+    del record["f58"]
+    refuses(lambda: flush([], [], {"r": record}, {2: HEAD},
+                          MOD, "r", 1, 1))
+
 import unittest
 
 class ExactTypeControls(unittest.TestCase):

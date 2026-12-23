@@ -483,5 +483,18 @@ class AbciResultSortExactStoredFieldsTest(unittest.TestCase):
                 research.mapped_offset(bytes(range(16)), [respell(good, field)], 103, 3)
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('TARGET_SHA256', lambda: research.require_digest(b'')), ('hashlib', lambda: research.require_digest(b'')), ('WINDOWS', lambda: research.check_windows(b'', {})), ('TRANSFERS', lambda: research.check_transfers(b'', {})), ('RELOCATIONS', lambda: research.produce(b'')), ('csv', lambda: research.as_tsv([], [])), ('io', lambda: research.as_tsv([], []))]
+        for field, call in cases:
+            saved = getattr(research, field)
+            delattr(research, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(research, field, saved)
+
 if __name__ == '__main__':
     unittest.main()

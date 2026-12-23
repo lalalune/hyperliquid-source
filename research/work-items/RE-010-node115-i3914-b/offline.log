@@ -1,0 +1,44 @@
+RE-010 #3914 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x54ccef0 0x54cd43f 268 instructions
+0x149e4b0 0x149e5a3 70 instructions
+0x57c8f60 0x57c9147 105 instructions
+0x5378220 0x537aa59 2080 instructions
+0x5373ab0 0x5373e34 233 instructions
+0x37141b0 0x371438a 126 instructions
+0x14cf1d0 0x14cf6e6 305 instructions
+0x64dfff8 RELATIVE 0x64efc80
+0x64e0000 RELATIVE 0x64efcb0
+0x64e0160 RELATIVE 0x14cf1d0
+0x64e6478 RELATIVE 0x36ca5b0
+0x64e6ac0 RELATIVE 0x37141b0
+0x54cd0fe e85dbe2f00 call 0x57c8f60
+0x57c8f77 e8a4f2baff call 0x5378220
+0x5378533 ff1587e51601 call qword ptr [rip + 0x116e587]
+0x37141c7 488b4758 mov rax, qword ptr [rdi + 0x58]
+0x53784a6 ff15a4761601 call qword ptr [rip + 0x11676a4]
+0x53788fe 483d97080000 cmp rax, 0x897
+0x5378a81 e82ab0ffff call 0x5373ab0
+0x5378abd e84ee9a5ff call 0x4dd7410
+0x5378af2 e8d97fa5ff call 0x4dd0ad0
+0x5378b1a e891afffff call 0x5373ab0
+0x5373ac1 4889cd mov rbp, rcx
+0x5373ac7 4989f4 mov r12, rsi
+0x5373c7b 498b742458 mov rsi, qword ptr [r12 + 0x58]
+0x5373c85 4c89e7 mov rdi, r12
+0x5373c88 e8e34235fe call 0x36c7f70
+0x5373d7a 4889ee mov rsi, rbp
+0x5373d80 ff15dac31601 call qword ptr [rip + 0x116c3da]
+0x14cf4de 4c3b5618 cmp r10, qword ptr [rsi + 0x18]
+matched 960 distinct traces 44
+(2, 0, 0, 0, (0, 0), 0) B reject
+(2, 2, 0, 0, (0, 0), 2) B tracker short count20 entry before insert20 skip
+(2, 2, 1, 0, (0, 0), 3) B tracker long short count20 entry insert20 skip
+(2, 2, 1, 1, (0, 0), 1) B tracker long count32 entry before insert32 after promote
+(2, 2, 1, 1, (2200, 2199), 1) B tracker long count32 short count20 entry before insert20 after promote
+(2, 2, 1, 1, (2200, 2199), 2) B tracker long count32 short count20 entry before insert20 skip
+(2, 2, 1, 1, (2200, 2199), 3) B tracker long count32 short count20 entry insert20 skip
+(3, 5, 1, 1, (2200, 2199), 2) A tracker long count32 short count20 entry before insert20 skip
+control 0x537853b 0f841f180000 0f851f180000 jne 0x5379d60 trace differences 480 ABI rejects 0
+control 0x53788fe 483d97080000 483d96080000 cmp rax, 0x896 trace differences 264 ABI rejects 0
+control 0x5378af9 0f8561120000 0f8461120000 je 0x5379d60 trace differences 384 ABI rejects 0
+control 0x5378a79 488b8c2418010000 488b8c2438010000 mov rcx, qword ptr [rsp + 0x138] trace differences 0 ABI rejects 288

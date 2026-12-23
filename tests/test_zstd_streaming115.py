@@ -369,6 +369,37 @@ class UncompressTests(unittest.TestCase):
         self.assertTrue(m.is_error(2 ** 64 - 1))
 
 
+
+class DeletedFieldTests(unittest.TestCase):
+    def test_deleted_slots_refused_before_mutation(self):
+        obj = m.StreamingCompress.create(7, bytes(48), 2, 65536)
+        del obj.max_output_len
+        with self.assertRaises(ValueError):
+            obj.compress(b"abcd", 4, bytearray(65536))
+        # Refusal happens before the input buffer is restocked.
+        self.assertIsNone(obj._in_data)
+        obj.max_output_len = 65536
+        obj.close()
+        obj2 = m.StreamingUncompress.create(7, 2, 65536)
+        del obj2._in_data
+        with self.assertRaises(ValueError):
+            obj2.uncompress(b"abcd", 4, bytearray(65536))
+        with self.assertRaises(ValueError):
+            obj2.in_buffer()
+        obj2._in_data = None
+        del obj2._closed
+        with self.assertRaises(ValueError):
+            obj2.close()
+        obj2._closed = False
+        obj2.close()
+        # A live pair still round-trips as before.
+        comp = m.StreamingCompress.create(7, bytes(48), 2, 65536)
+        out = bytearray(65536)
+        ret, produced = comp.compress(b"abcd", 4, out)
+        comp.close()
+        self.assertGreater(produced, 0)
+
+
 class LedgerTests(unittest.TestCase):
     def test_cases_tsv_matches_regeneration(self):
         packet = Path(__file__).resolve().parents[1] / "research" / \

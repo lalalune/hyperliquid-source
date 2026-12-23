@@ -263,3 +263,32 @@ def test_null_qword_pointers_skip_member_calls():
                        ("member_call", "obj+0xb0", 0x5D35C30),
                        ("dispose_string", "obj+0x38[0]", "short"),
                        ("plain_return",)], ops
+
+
+def test_inexact_numeric_pointer_spellings_refuse():
+    # Bool/int-subclass, float, complex, Decimal and Fraction spellings
+    # of qword 0/1 compare equal to the exact qwords but are not pointer
+    # qwords: +0x1f0, record +0x210 and element +0x38 must refuse them
+    # instead of emitting a member call and sized free for a null.
+    from decimal import Decimal
+    from fractions import Fraction
+
+    class Qword(int):
+        pass
+
+    for bad in (False, True, Qword(0), Qword(1), 0.0, 1.0, 0j, 1 + 0j,
+                Decimal(0), Decimal(1), Fraction(0), Fraction(1)):
+        for place in ("ptr_1f0", "elem_210", "elems_38"):
+            obj = _empty()
+            if place == "ptr_1f0":
+                obj["ptr_1f0"] = bad
+            elif place == "elem_210":
+                obj["records"] = [dict(_record(), elem_210=bad)]
+            else:
+                obj["elems_38"] = [(bad, ("a", None))]
+            try:
+                run_teardown(obj)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError((place, bad))

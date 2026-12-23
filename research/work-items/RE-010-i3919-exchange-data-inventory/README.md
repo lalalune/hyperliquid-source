@@ -77,15 +77,17 @@ directly:
 
 | Scope | Objects | Bytes | Equal | of which field-links | of which link packets | Open | Open, every user compared |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| exclusive | 1,560 | 205,964 | 166,430 | 2,212 | 37,537 | 39,534 | 7,883 |
-| shared | 971 | 13,871 | 7,140 | 0 | 569 | 6,731 | 1,565 |
+| exclusive | 1,855 | 215,071 | 166,380 | 2,212 | 37,537 | 48,691 | 9,867 |
+| shared | 973 | 13,941 | 7,189 | 0 | 521 | 6,752 | 1,609 |
 
-Open exclusive bytes by kind: jump tables 31,244, text 2,342, panic Locations 1,752, Rust vtables 1,632, constants
-1,164, string slices 1,152, other 248. 31,651 open exclusive bytes have at least one uncompared exchange user, so they
-can close only with those functions. 7,883 open exclusive bytes have only compared users; data-inventory.tsv lists
+The table is from a rerun after owned-inventory rule 8, which made the five derived map visitors of Exchange
+(338,954 B, uncompared) exchange users; 297 exclusive objects (9,157 B: text 5,025, jump tables 4,116, one 16-byte constant) were
+added and two text objects (50 B) left with registry changes since e0a3a50611. Open exclusive bytes by kind: jump tables 35,360, text 7,415, panic Locations 1,752, Rust vtables 1,632,
+constants 1,180, string slices 1,152, other 200. 38,824 open exclusive bytes have at least one uncompared exchange
+user, so they can close only with those functions. 9,867 open exclusive bytes have only compared users; data-inventory.tsv lists
 them (`all_users_compared` = yes). Before describe/ was added, the jump tables of the pair-contexts (36 tables,
 12,972 B), walked-map (12 tables, 5,712 B) and serde-field-visitors-2 (25 tables, 1,752 B) windows were the largest
-part of that remainder. The open jump tables left with compared users (3,524 B) are spread over 17 packets whose
+part of that remainder. At e0a3a50611 the open jump tables left with compared users (3,524 B) are spread over 17 packets whose
 harness objects are not described yet; the largest is remaining-relocations (944 B in 12 tables), which has no
 harness of its own.
 

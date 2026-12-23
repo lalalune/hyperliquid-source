@@ -119,5 +119,28 @@ class BudgetedChainTests(unittest.TestCase):
         self.assertEqual(m.frame(self.fde, self.cie), self.record['window']['frame'])
 
 
+class SectionsExactGuardTests(unittest.TestCase):
+    def test_sections_rejects_non_exact_bytes(self):
+        import struct
+        import node115_budgeted_chain as mod
+        class SubBytes(bytes):
+            pass
+        shstr = b'\0.shstrtab\0'
+        hdr = bytearray(64)
+        hdr[:6] = b'\x7fELF\x02\x01'
+        hdr[6] = 1
+        struct.pack_into('<Q', hdr, 0x28, 64 + len(shstr))
+        struct.pack_into('<HHH', hdr, 0x3a, 64, 2, 1)
+        data = (bytes(hdr) + shstr + bytes(64)
+                + struct.pack('<IIQQQQIIQQ', 1, 3, 0, 0, 64, len(shstr), 0, 0, 1, 0))
+        for image in (bytearray(data), SubBytes(data)):
+            with self.assertRaisesRegex(ValueError, 'exact bytes'):
+                mod.sections(image)
+        try:
+            mod.sections(data)
+        except Exception as exc:  # valid exact bytes may lack required sections
+            self.assertNotIn('exact bytes', str(exc))
+
+
 if __name__ == '__main__':
     unittest.main()

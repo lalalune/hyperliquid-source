@@ -9,6 +9,8 @@ each node's +0xc0 slot against the stored qword / previous slot.
 
 import os
 import sys
+from decimal import Decimal
+from fractions import Fraction
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -489,3 +491,40 @@ def test_respelled_field_keys_refuse():
     holder, _tail = _holder(_std_chain())
     assert link_node(holder, 0x00, 1).f08 == "via-108"
     assert holder.count == 1
+
+
+def test_inexact_numeric_pointer_spellings_refuse():
+    # The out-pair second element is a pointer qword freed with
+    # delete[] when non-null: bool/int-subclass and
+    # float/complex/Decimal/Fraction spellings of 0/1
+    # hash/compare as qword 0/1, so they must refuse instead of
+    # being freed as a live pointer. Slot values and the anchor
+    # address are qwords too and refuse the same spellings.
+    class IntSub(int):
+        pass
+
+    for spelling in (False, True, IntSub(0), IntSub(1), 0.0, 1.0,
+                     0j, Decimal(0), Decimal(1), Fraction(0),
+                     Fraction(1)):
+        chain = _chain([(t, _handler(t, freed_ptr=spelling))
+                        for t in "ABCDE"])
+        holder, _tail = _holder(chain)
+        try:
+            link_node(holder, 0x41, 1)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "expected ValueError for %r" % (spelling,))
+        assert holder.freed == []
+        assert holder.count == 0
+    for spelling in (0.0, Decimal(1), Fraction(0)):
+        holder, _tail = _holder(_std_chain())
+        holder.anchor_addr = spelling
+        try:
+            link_node(holder, 0x41, 1)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "expected ValueError for anchor %r" % (spelling,))

@@ -265,5 +265,34 @@ class ExactHashInputs(unittest.TestCase):
                 fn(*args)
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_fields_refuse_before_mutating(self):
+        # del mem.heap crashed reset() with AttributeError only
+        # after the stack had already been refilled.
+        mem = tool.Memory(None)
+        mem.stack[0] = 0
+        del mem.heap
+        with self.assertRaises(ValueError):
+            mem.reset()
+        self.assertEqual(mem.stack[0], 0)
+        mem = tool.Memory(None)
+        del mem.statics
+        with self.assertRaises(ValueError):
+            mem.read(tool.HEAP_BASE, 8)
+        mem = tool.Memory(None)
+        mem.write(tool.HEAP_BASE, 8, 0x1122334455667788)
+        self.assertEqual(mem.read(tool.HEAP_BASE, 8), 0x1122334455667788)
+
+
+class RangeGuardTests(unittest.TestCase):
+    def test_u64_and_hash_of_reject_out_of_range(self):
+        self.assertEqual(tool.u64(b"\x01" + bytes(7), 0), 1)
+        self.assertEqual(len(tool.hash_of((1 << 32) - 1)), 32)
+        for fn, args in ((tool.u64, (bytes(8), 1)), (tool.u64, (bytes(8), -1)),
+                         (tool.hash_of, (-1,)), (tool.hash_of, (1 << 32,))):
+            with self.assertRaisesRegex(ValueError, "range"):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()

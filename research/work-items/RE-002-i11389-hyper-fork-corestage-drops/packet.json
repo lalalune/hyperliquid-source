@@ -1,0 +1,25 @@
+{
+ "component": "foundation",
+ "matcher": "match.py",
+ "owners": [
+  {
+   "first_crate": "tokio",
+   "crate": "tokio 1.53.1",
+   "license": "MIT",
+   "forbid_locations": [
+    "z_vendor/hyper/"
+   ],
+   "dependency": "vendored-crates",
+   "symbol": "^(?!.*Connection\\$LT\\$tokio\\.\\.net\\.\\.tcp)"
+  }
+ ],
+ "window_prefix": "node115-i11389-hfcs-",
+ "only": [
+  "0x15de9c0",
+  "0x15dfe00"
+ ],
+ "labels": {
+  "0x15de9c0": "tokio 1.53.1 core::ptr::drop_in_place::<tokio::runtime::task::core::CoreStage<futures_util Map<PollFn<hyper-fork Client<C>::send_request closure>, closure>>> (connector C not determined: the body does not depend on it in this build)",
+  "0x15dfe00": "tokio 1.53.1 core::ptr::drop_in_place::<tokio::runtime::task::core::CoreStage<futures_util Map<MapErr<hyper-fork client::conn::Connection<hyper_tls MaybeHttpsStream<TcpStream>, Body>, closure>, closure>>> (IO type from the tail-called ProtoClient<MaybeHttpsStream> drop 0x15db000; the TcpStream instance compiles to the same body)"
+ }
+}

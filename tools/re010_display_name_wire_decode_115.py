@@ -64,6 +64,8 @@ def rel32_target(data, secs, call_va):
 
 
 def extract(data):
+    if type(data) is not bytes:
+        raise ValueError('extract requires exact bytes binary')
     digest = hashlib.sha256(data).hexdigest()
     if digest != DIGEST:
         raise ValueError(f'Unexpected node #115 digest: {digest}')

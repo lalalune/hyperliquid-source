@@ -53,6 +53,10 @@ SCAN_TARGETS = (('slot', SLOT), ('caller', CALLER),
 
 
 def hx(value):
+    # A bool/int-subclass value formatted unchecked (True ->
+    # '0x1'), recording a malformed address in the evidence.
+    if type(value) is not int:
+        raise ValueError('hx requires exact int value')
     return '0x%x' % value
 
 

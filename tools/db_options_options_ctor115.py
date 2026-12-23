@@ -295,6 +295,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 REPO = Path(os.environ.get("HL_REPO") or Path(__file__).resolve().parents[1])
 BIN_WORK = REPO / "work" / "hl-node-115.bin"
 BIN_LFS = REPO / "artifacts" / "node" / "115" / "hl-node"
@@ -473,6 +479,7 @@ class BadArrayNewLength(Exception):
 
 
 def _heap_id(role, kind, content):
+    _require_fields('HEAP_BASE', 'hashlib')
     digest = hashlib.sha256(
         b"options-ctor:" + role.encode() + b":" + kind.encode() + b":" +
         content).digest()
@@ -480,14 +487,17 @@ def _heap_id(role, kind, content):
 
 
 def _string_heap_id(role, value):
+    _require_fields('_heap_id')
     return _heap_id(role, "str", value)
 
 
 def _vec_heap_id(role, name, elements_repr):
+    _require_fields('_heap_id')
     return _heap_id(role, "vec:" + name, elements_repr.encode())
 
 
 def _dbpath_elem_heap_id(role, path):
+    _require_fields('_heap_id')
     return _heap_id(role, "dbpath-str", path)
 
 
@@ -496,23 +506,28 @@ def _put(buf, off, data):
 
 
 def _put_u8(buf, off, value):
+    _require_fields('_put', 'struct')
     _put(buf, off, struct.pack("<B", value & 0xFF))
 
 
 def _put_u32(buf, off, value):
+    _require_fields('_put', 'struct')
     _put(buf, off, struct.pack("<I", value & 0xFFFFFFFF))
 
 
 def _put_i32(buf, off, value):
+    _require_fields('_put', 'struct')
     _put(buf, off, struct.pack("<i", value))
 
 
 def _put_u64(buf, off, value):
+    _require_fields('_put', 'struct')
     _put(buf, off, struct.pack("<Q", value & 0xFFFFFFFFFFFFFFFF))
 
 
 def _put_string(buf, off, value, role):
     """libstdc++ SSO string: ptr at +0, size at +8, buffer at +16."""
+    _require_fields('THIS_BASE', '_put', '_put_u64', '_put_u8', '_string_heap_id')
     if len(value) <= 15:
         _put_u64(buf, off, THIS_BASE + off + 16)
         _put_u64(buf, off + 8, len(value))
@@ -525,6 +540,7 @@ def _put_string(buf, off, value, role):
 
 
 def _put_shared_ptr(buf, off, value):
+    _require_fields('_put', '_put_u64')
     if value is None:
         _put(buf, off, b"\0" * 16)
     else:
@@ -533,6 +549,7 @@ def _put_shared_ptr(buf, off, value):
 
 
 def _put_vector(buf, off, name, elements, role):
+    _require_fields('DB_PATH_ELEM_SIZE', 'LISTENER_ELEM_SIZE', '_put', '_put_u64', '_vec_heap_id')
     if not elements:
         _put(buf, off, b"\0" * 24)
         return None
@@ -546,6 +563,7 @@ def _put_vector(buf, off, name, elements, role):
 
 
 def _scalar_bytes(kind, value):
+    _require_fields('struct')
     if kind in ("bool", "u8"):
         return struct.pack("<B", 1 if value is True else
                            0 if value is False else value)
@@ -560,6 +578,7 @@ def _scalar_bytes(kind, value):
 
 def default_fields():
     """The 93 default field values (== the #6337 default ctor)."""
+    _require_fields('FIELDS')
     return {name: default for _off, name, _kind, default in FIELDS}
 
 
@@ -572,6 +591,7 @@ def build_image(fields, role):
     (image_bytes, heap_dict) where heap_dict maps heap ids to the
     bytes stored there (heap strings, vector element buffers).
     """
+    _require_fields('DBOPTIONS_SIZE', 'DB_PATH_ELEM_SIZE', 'FIELDS', 'LISTENER_ELEM_SIZE', '_dbpath_elem_heap_id', '_put', '_put_shared_ptr', '_put_string', '_put_u64', '_put_u8', '_put_vector', '_scalar_bytes', '_string_heap_id')
     image = bytearray(DBOPTIONS_SIZE)
     heap = {}
     for off, name, kind, _default in FIELDS:
@@ -654,6 +674,7 @@ def copy_db_options(src_fields, fail_at=None, fail_index=None):
     allocations (new heap ids); shared_ptrs share their control
     blocks with refcount +1.
     """
+    _require_fields('BadAlloc', 'BadArrayNewLength', 'FIELDS', 'PAD_DESTROYED', '_copy_shared', 'build_image', 'hashlib')
     src_image, _src_heap = build_image(src_fields, "src")
     dst_fields = {}
     # Binary order: scalars + shared ptr words first (the plain mov
@@ -749,6 +770,7 @@ CALLERS = [
 
 
 def _jsonable(value):
+    _require_fields('_jsonable')
     if isinstance(value, bytes):
         return {"bytes_hex": value.hex()}
     if isinstance(value, dict):
@@ -764,6 +786,7 @@ def _shared(obj_id, ctrl_id, refcount=1):
 
 def _variant_value(name, kind, default, i):
     """A deterministic non-default value for field `name` (case i)."""
+    _require_fields('_shared')
     if kind == "bool":
         return not default
     if kind == "u8":
@@ -800,6 +823,7 @@ def _variant_value(name, kind, default, i):
 
 
 def _source_with_overrides(overrides):
+    _require_fields('default_fields')
     fields = default_fields()
     fields.update(overrides)
     return fields
@@ -807,6 +831,7 @@ def _source_with_overrides(overrides):
 
 def run_case(inputs):
     """Run one case: copy (or throw) and return expected outputs."""
+    _require_fields('BadAlloc', 'BadArrayNewLength', 'DEFAULT_HOST_ID', 'FIELD_BY_NAME', '_jsonable', '_source_with_overrides', '_variant_value', 'copy_db_options')
     group = inputs["group"]
     if group == "fields":
         name = inputs["field"]
@@ -887,6 +912,7 @@ _STR_POOL = [
 
 
 def _gen_group(rng, group, n):
+    _require_fields('CALLERS', 'DEFAULT_HOST_ID', 'FIELDS', 'SHARED_PTR_FIELDS', '_LISTENER_POOL', '_PATH_POOL', '_STR_POOL', '_jsonable', '_shared', 'run_case')
     rows = []
     for i in range(n):
         case_id = "%s-%03d" % (group, i)
@@ -969,6 +995,7 @@ def _gen_group(rng, group, n):
 
 
 def write_cases():
+    _require_fields('CASES', '_gen_group', 'json', 'random')
     all_rows = []
     for gi, group in enumerate(
             ["fields", "containers", "throw", "bindings"]):
@@ -985,6 +1012,7 @@ def write_cases():
 
 
 def _unjsonable(value):
+    _require_fields('_unjsonable')
     if isinstance(value, dict) and set(value) == {"bytes_hex"}:
         return bytes.fromhex(value["bytes_hex"])
     if isinstance(value, dict):
@@ -995,6 +1023,7 @@ def _unjsonable(value):
 
 
 def verify_cases():
+    _require_fields('CASES', '_unjsonable', 'json', 'run_case')
     rows = []
     with open(CASES) as fh:
         header = fh.readline().rstrip("\n").split("\t")
@@ -1021,6 +1050,7 @@ def verify_cases():
 # ---------------------------------------------------------------- live
 
 def _bin_path():
+    _require_fields('ARTIFACT_SHA256', 'BIN_LFS', 'BIN_WORK', 'hashlib')
     for path in (BIN_WORK, BIN_LFS):
         if not path.exists():
             continue
@@ -1031,6 +1061,7 @@ def _bin_path():
 
 
 def _sections(data):
+    _require_fields('_bin_path', 're', 'subprocess')
     out = subprocess.check_output(["readelf", "-SW", str(_bin_path())]).decode()
     secs = {}
     for line in out.splitlines():
@@ -1050,11 +1081,13 @@ def _va2off(secs, va):
 
 
 def _read_va(data, secs, va, size):
+    _require_fields('_va2off')
     return data[_va2off(secs, va):_va2off(secs, va) + size]
 
 
 def _fde_hashes(data, secs):
     """Body + source hashes for the main and .cold FDEs, from the binary."""
+    _require_fields('COLD_END', 'COLD_START', 'CTOR_END', 'CTOR_START', 'REPO', 'hashlib', 'json')
     census_path = REPO / "research" / "work-items" / \
         "RE-002-node115-vendor-census" / "census.json"
     census = json.loads(census_path.read_text())
@@ -1081,6 +1114,7 @@ def _fde_hashes(data, secs):
 
 def _caller_scan(data, secs):
     """Whole-.text E8/E9/LEA scan for the Options ctor, Capstone-validated."""
+    _require_fields('CTOR_START', '_bin_path', 're', 'subprocess')
     import bisect
     import capstone
     tva, toff, tsize = secs[".text"]
@@ -1163,6 +1197,7 @@ def _copy_map(data, secs):
     sites, and plain_addl / lock_addl count the inlined shared_ptr
     refcount bumps (plain `addl $0x1,0x8(...)` vs `lock addl`).
     """
+    _require_fields('CTOR_END', 'CTOR_START', '_REG_SIZE', '_bin_path', 're', 'subprocess')
     out = subprocess.check_output(
         ["objdump", "-d", "--start-address=%#x" % CTOR_START,
          "--stop-address=%#x" % CTOR_END, str(_bin_path())]).decode()
@@ -1272,6 +1307,7 @@ def _covered(ranges, off, size):
 
 def live_engine_check():
     """Live check against work/hl-node-115.bin. 13 legs."""
+    _require_fields('ARTIFACT_SHA256', 'CALLERS', 'COLD_BODY_SHA256', 'COLD_LSDA_HEX', 'COLD_LSDA_VA', 'COLD_SOURCE_SHA256', 'CTOR_BODY_SHA256', 'CTOR_SOURCE_SHA256', 'FIELDS', 'LSDA_ACTION_HEX', 'LSDA_HEX', 'LSDA_VA', '_bin_path', '_caller_scan', '_copy_map', '_covered', '_fde_hashes', '_read_va', '_sections', 'build_image', 'copy_db_options', 'default_fields')
     report = {"ok": False, "legs": []}
 
     def leg(name, ok, detail=""):

@@ -1204,6 +1204,8 @@ class Panic(Exception):
 
 
 def rol64(value, count):
+    if type(value) is not int or type(count) is not int or not 0 <= value <= M64 or not 0 <= count <= 63:
+        raise ValueError('rol64 requires exact int value/count with 0 <= value <= 0xFFFFFFFFFFFFFFFF and 0 <= count <= 63')
     return ((value << count) | (value >> (64 - count))) & M64
 
 

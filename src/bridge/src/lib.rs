@@ -20,6 +20,7 @@ pub mod request;
 pub mod state;
 pub mod state_rmp;
 pub mod serialize;
+pub mod sig_trackers_115;
 pub mod small_map;
 pub mod stats;
 pub mod tracker_field;
@@ -62,6 +63,17 @@ pub use node115_token_id::{keccak256, Keccak256};
 pub use request::{
     arb_chain_id_for, bridge2_contract_lookup_key, BridgeAgentPayload, BridgeRequest, BridgeRole,
     ARB_MAINNET_CHAIN_ID, ARB_SEPOLIA_CHAIN_ID, BRIDGE_AGENT_SOURCE,
+};
+pub use sig_trackers_115::{
+    should_sample_post_loop, BridgeSigTracker, EpochSigTracker115, SigTrackerAuthority,
+    SigTrackerEntry, SigTrackerOutcome, SigTrackerStep, SigValidatorKey, SigVotedValue,
+    WithdrawalSigTracker115, SIG_TRACKER_EPOCH_END_VA, SIG_TRACKER_EPOCH_ENTRY_VA,
+    SIG_TRACKER_EPOCH_RESULT_BYTES, SIG_TRACKER_LOCATION_LINE, SIG_TRACKER_MISSING_EPOCH_CODE,
+    SIG_TRACKER_NO_DECISION_SENTINEL, SIG_TRACKER_OUTSTANDING_VOTE_LIMIT,
+    SIG_TRACKER_POST_LOOP_DOUBLE_BOUND, SIG_TRACKER_POST_LOOP_MAX_LEN_NO_SAMPLE,
+    SIG_TRACKER_POST_LOOP_SAMPLE_LIMIT, SIG_TRACKER_QUORUM_WRAPPER_VA,
+    SIG_TRACKER_WITHDRAWAL_END_VA, SIG_TRACKER_WITHDRAWAL_ENTRY_VA,
+    SIG_TRACKER_WITHDRAWAL_RESULT_BYTES,
 };
 pub use state::{
     debit_bridge2_balance, BRIDGE2_ALL_15_FIELD_NAMES, BRIDGE2_DEPOSIT_RING_STRIDE,

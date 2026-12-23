@@ -1,0 +1,21 @@
+$ python3 rebuild.py --build $TMPDIR/asg --write --discover
+{"functions": 3, "windows": 3, "bytes": 983, "relocation_fields": 29, "btreemap_drop": {"windows": 1, "bytes": 322}, "driftsort_main": {"windows": 1, "bytes": 331}, "vec_from_iter": {"windows": 1, "bytes": 330}}
+$ python3 rebuild.py   (replay from bodies.bin)
+{"functions": 3, "windows": 3, "bytes": 983, "relocation_fields": 29, "btreemap_drop": {"windows": 1, "bytes": 322}, "driftsort_main": {"windows": 1, "bytes": 331}, "vec_from_iter": {"windows": 1, "bytes": 330}}
+$ python3 control.py $TMPDIR/asg
+btreeset_from_iter 0x15b54d0 built 273 node 274 rejected 0x15b54d0 differs outside its relocation fields
+btreeset_from_iter 0x15b54d0 built 273 node 274 rejected 0x15b54d0 differs outside its relocation fields
+map_fold 0x155ca60 built 2055 node 686 rejected 0x155ca60 differs outside its relocation fields
+map_fold 0x155ca60 built 213 node 686 rejected 0x155ca60 differs outside its relocation fields
+map_fold 0x155ca60 built 179 node 686 rejected 0x155ca60 differs outside its relocation fields
+map_fold 0x155ca60 built 199 node 686 rejected 0x155ca60 differs outside its relocation fields
+map_fold 0x155ca60 built 176 node 686 rejected 0x155ca60 differs outside its relocation fields
+map_fold 0x155ca60 built 1335 node 686 rejected 0x155ca60 differs outside its relocation fields
+map_fold 0x155ca60 built 1645 node 686 rejected 0x155ca60 differs outside its relocation fields
+map_fold 0x155ca60 built 370 node 686 rejected 0x155ca60 differs outside its relocation fields
+map_fold 0x155ca60 built 1272 node 686 rejected 0x155ca60 differs outside its relocation fields
+map_fold 0x155ca60 built 180 node 686 rejected 0x155ca60 differs outside its relocation fields
+map_fold 0x155ca60 built 686 node 686 rejected 0x155ca60 differs outside its relocation fields
+map_fold 0x155ca60 built 437 node 686 rejected 0x155ca60 differs outside its relocation fields
+map_fold 0x155ca60 built 878 node 686 rejected 0x155ca60 differs outside its relocation fields
+map_fold 0x155ca60 built 374 node 686 rejected 0x155ca60 differs outside its relocation fields

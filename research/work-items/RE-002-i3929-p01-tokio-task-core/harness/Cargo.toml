@@ -1,0 +1,17 @@
+[package]
+name = "probe"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+[dependencies]
+carrier = { path = "carrier" }
+tokio = { version = "=1.53.1", features = ["full"] }
+tikv-jemallocator = "=0.6.0"
+[workspace]
+members = ["carrier"]
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+overflow-checks = true

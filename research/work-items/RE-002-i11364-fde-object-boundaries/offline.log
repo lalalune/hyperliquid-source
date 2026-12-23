@@ -1,0 +1,20 @@
+# Offline verification log for RE-002-i11364-fde-object-boundaries
+# Commit base: 45bdeafe4ff102700e1fd6186ba8396f6b380345
+$ python3 -B research/work-items/RE-002-i11364-fde-object-boundaries/boundaries.py --check-compilers
+Verified 457 padded FDEs and 457 .text spans against #115 (catalogue exact=True)
+Verified LLVM sysroot and GCC/G++ 13.3.0 padding rules: {"rustc": "rustc 1.95.0 (59807616e 2026-04-14)", "llvm_sysroot": {"objects": 326, "fdes": 3595, "padded_last": 215, "padded_elsewhere": 0}, "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0", "gcc_synthetic_c_cpp": {"objects": 16, "fdes": 108, "padded_last": 8, "padded_elsewhere": 0}}
+control: drop one boundary row: rejected
+control: alter trailing_nops to 3: rejected
+control: substitute unpadded FDE as boundary: rejected
+control: corrupt span FDE count: rejected
+control: alter summary padded_fdes: rejected
+control: alter .eh_frame_hdr sha256: rejected
+$ python3 -B -m unittest tests.test_fde_object_boundaries_11364 -v
+test_committed_boundaries_and_spans_match_binary (tests.test_fde_object_boundaries_11364.FdeObjectBoundaries11364.test_committed_boundaries_and_spans_match_binary) ... ok
+test_compiler_rule_record_consistent (tests.test_fde_object_boundaries_11364.FdeObjectBoundaries11364.test_compiler_rule_record_consistent) ... ok
+test_negative_controls_all_rejected (tests.test_fde_object_boundaries_11364.FdeObjectBoundaries11364.test_negative_controls_all_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 11.819s
+
+OK

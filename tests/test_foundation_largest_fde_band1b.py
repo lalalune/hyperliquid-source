@@ -171,6 +171,36 @@ class LargestFdeBand1bTest(unittest.TestCase):
         with self.assertRaises(AssertionError):
             self.tool.check(tampered)
 
+    def test_pointer_field_and_section_addresses_are_exact_qwords(self):
+        import struct
+
+        class IntSubclass(int):
+            pass
+
+        buf = struct.pack("<I", 0x1234)
+        # Absolute DW_EH_PE udata4: field_va is unused arithmetically, so a
+        # non-qword field address must still be refused up front.
+        for bad in (-1, 1 << 64, True, IntSubclass(0x1000), float(0x1000)):
+            with self.assertRaises(AssertionError):
+                self.tool.decode_pointer(buf, 0, 0x03, bad)
+            with self.assertRaises(AssertionError):
+                self.tool.parse_eh_frame(b"", bad)
+        self.assertEqual(self.tool.decode_pointer(buf, 0, 0x03, 0x1000),
+                         (0x1234, 4))
+        # pc-relative control is unchanged.
+        self.assertEqual(self.tool.decode_pointer(buf, 0, 0x13, 0x1000),
+                         (0x2234, 4))
+        self.assertEqual(self.tool.parse_eh_frame(b"", 0xCA6ED8), ({}, []))
+        # Record slicing likewise requires exact bytes / exact offset.
+        record = struct.pack("<I", 4) + bytes(4)
+        for bad_bytes, bad_offset in ((bytearray(record), 0),
+                                      (record, True),
+                                      (record, IntSubclass(0))):
+            with self.assertRaises(AssertionError):
+                self.tool._record_body(bad_bytes, bad_offset, "record")
+        self.assertEqual(self.tool._record_body(record, 0, "record"),
+                         (bytes(4), 4))
+
     def test_missing_target_fails_closed(self):
         original = self.tool.TARGET_REL
         self.tool.TARGET_REL = Path("artifacts") / "node" / "000" / "absent-node"

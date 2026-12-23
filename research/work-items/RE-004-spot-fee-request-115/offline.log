@@ -1,0 +1,42 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+17b4f3e16e7e753aee133486e17af92268277263fe8b271a5ee4b341e64727b5  research/work-items/RE-004-spot-fee-request-115/spot.rs
+5dd15d93d1ea63f6eb50a694c51e5f0a71825b2c1ac1052be3924d819be2a5b8  research/work-items/RE-004-spot-fee-request-115/controls.rs
+92e1b4a9fc789ac6f75a1f50d034b079959c85fdbf2395e54ac895dcf24ac1e2  src/node115-base/src/l1_map.rs
+560f2851736a6f53e0fe60aa25e3599c895cc89f4a2b511d53683454186e29b4  src/node115-risk-spot-hold-reserve/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 0.00s
+
+running 8 tests
+test controls::class_priority ... ok
+test controls::empty_pairs - should panic ... ok
+test controls::layout ... ok
+test controls::missing_and_singletons ... ok
+test controls::two_maps ... ok
+test map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test map::tests::small_and_large_entry_operations_match ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-004 #3908 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x23f0a80 0x23f1a0c calls 0x3c11de0 488dbc24b00c0000488b742448488d9424200f0000e8cf038201
+0x23f0a80 0x23f1af2 calls 0x3c11de0 488dbc24b00c0000488b742448488d9424200f0000e8e9028201
+0x3c0c8b0 0x3c0d1e3 calls 0x3c11de0 4c8b6c24104c89ee488d942430010000e8f84b0000
+0x3c0e500 0x3c0e5e4 calls 0x3c11de0 488dbc24e8010000488d9424b80000004889eee8f7370000
+0x3c0e500 0x3c0e721 calls 0x3c11de0 488dbc24b8000000488d9424e80100004889eee8ba360000
+0x3c11de0 516 / 549 raw, 10 placed, CFI checked, 1 masked FDEs, 549 mutations and 10 shifts rejected
+Unique among 56 equal-size text FDEs, no LSDA
+0x3d4e450 249 / 264 raw, 4 placed, CFI checked, 1 masked FDEs, 264 mutations and 4 shifts rejected
+0x47172c0 367 / 371 raw, 1 placed, CFI checked, 1 masked FDEs, 371 mutations and 1 shifts rejected
+0x3ed2180 212 / 244 raw, 8 placed, CFI checked, 3 masked FDEs, 244 mutations and 8 shifts rejected
+0x3ed2280 212 / 244 raw, 8 placed, CFI checked, 1 masked FDEs, 244 mutations and 8 shifts rejected
+0x4556d70 289 / 289 raw, 0 placed, CFI checked, 11 masked FDEs, 289 mutations and 0 shifts rejected
+0x45927a0 471 / 471 raw, 0 placed, CFI checked, 2 masked FDEs, 471 mutations and 0 shifts rejected
+bodies.bin 47d83d234d023aa1bd5a7b2b92c7821380be2108311fbc540b640eed97daa869
+census.json 145ed2afb75f5b1eb9180d402baacd26501cbd778b803f04f8a2e7e180a7750f

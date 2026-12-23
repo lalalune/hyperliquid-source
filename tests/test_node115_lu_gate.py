@@ -137,11 +137,12 @@ class GateTests(unittest.TestCase):
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as f:
             entries = [line.split() for line in f.read().splitlines()
                        if line.strip()]
-        self.assertEqual(len(entries), 17)
+        self.assertEqual(len(entries), 18)
         names = sorted(path for _digest, path in entries)
         self.assertIn("README.md", names)
         self.assertIn("../../../tools/node115_lu_gate.py", names)
         self.assertIn("../../../tests/test_node115_lu_gate.py", names)
+        self.assertIn("../../../tests/test_node115_lu_gate_identity.py", names)
 
     def test_size_argument_dead(self):
         # The incoming rdx is overwritten before any read: main path
@@ -168,6 +169,18 @@ class FailExactTests(_ut.TestCase):
     def test_fail_exact_str_message(self):
         for message in (123, None, b"x", ["x"]):
             with self.assertRaisesRegex(ValueError, "exact str message"):
+                TOOL_MOD.fail(message)
+        with self.assertRaises(SystemExit):
+            TOOL_MOD.fail("checked fact")
+
+
+class FailSurrogate2015Test(_ut.TestCase):
+    def test_fail_refuses_surrogate_message_2015(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so printing the failure record crashed with
+        # UnicodeEncodeError instead of refusing cleanly.
+        for message in ('\ud800', '\udfff', 'bad \ud800 fact'):
+            with self.assertRaises(ValueError):
                 TOOL_MOD.fail(message)
         with self.assertRaises(SystemExit):
             TOOL_MOD.fail("checked fact")

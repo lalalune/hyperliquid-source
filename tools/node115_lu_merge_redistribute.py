@@ -146,6 +146,14 @@ def verify(root, packet_dir, binary_path):
 
     def va_bytes(va, n):
         # .text VA -> file offset VA - 0x1000
+        if type(va) is not int or type(n) is not int:
+            raise TypeError('va_bytes requires exact int va and n')
+        if va < 0x1000:
+            raise ValueError('va_bytes va below .text base 0x1000')
+        if n <= 0:
+            raise ValueError('va_bytes n must be positive')
+        if va - 0x1000 + n > len(data):
+            raise ValueError('va_bytes range past end of binary')
         return data[va - 0x1000:va - 0x1000 + n]
 
     obj_names = {"merge": "merge.objdump.txt", "redistL": "redistL.objdump.txt",

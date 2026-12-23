@@ -70,7 +70,7 @@ class TaggedSearch(unittest.TestCase):
         damaged = bytearray(self.image)
         struct.pack_into("<i", damaged, offset + 1, other - pc - 5)
         with self.assertRaisesRegex(ValueError, "redirected call"):
-            proof.compare(damaged, self.fdes, self.compiled)
+            proof.compare(bytes(damaged), self.fdes, self.compiled)
 
 
 if __name__ == "__main__":

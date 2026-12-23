@@ -158,17 +158,33 @@ class MemView:
         return int.from_bytes(self.ld(at, 4), "little")
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of the ValueError
+    # every other malformed state gets. Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class MachView(MemView):
     def __init__(self, m):
         self.m = m
 
     def ld(self, at, n):
+        _require_fields(self, "m")
+        if type(at) is not int or type(n) is not int or n < 0:
+            raise ValueError('MachView.ld requires exact int at and exact int n >= 0')
         for lo, hi, buf in self.m.regions:
             if lo <= at and at + n <= hi:
                 return bytes(buf[at - lo:at - lo + n])
         return self.m.image.read(at, n)
 
     def st(self, at, data):
+        _require_fields(self, "m")
         for lo, hi, buf in self.m.regions:
             if lo <= at and at + len(data) <= hi:
                 buf[at - lo:at - lo + len(data)] = data
@@ -181,12 +197,16 @@ class ModelView(MemView):
         self.regions, self.image = regions, image
 
     def ld(self, at, n):
+        _require_fields(self, "regions", "image")
+        if type(at) is not int or type(n) is not int or n < 0:
+            raise ValueError('ModelView.ld requires exact int at and exact int n >= 0')
         for lo, buf in self.regions:
             if lo <= at and at + n <= lo + len(buf):
                 return bytes(buf[at - lo:at - lo + n])
         return self.image.read(at, n)
 
     def st(self, at, data):
+        _require_fields(self, "regions", "image")
         for lo, buf in self.regions:
             if lo <= at and at + len(data) <= lo + len(buf):
                 buf[at - lo:at - lo + len(data)] = data

@@ -107,6 +107,8 @@ class Image:
         self.plt = self._plt_names()
 
     def offset(self, va):
+        if type(va) is not int:
+            raise ValueError('Image.offset requires exact int va')
         _require_fields(self, "secs")
         for s in self.secs:
             if s['address'] and s['address'] <= va < s['address'] + s['size']:

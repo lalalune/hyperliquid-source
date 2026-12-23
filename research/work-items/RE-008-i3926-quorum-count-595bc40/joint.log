@@ -1,0 +1,79 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+RELATIVE 0x64e8780 0x595bc40
+caller 0x2e112f0 0x2e11afb 0x2e118bc ff15be6e6d034189c44180bed0080000017423b903000000488b8424a800000048f7e10f80e30100004c39f876084c89f7e8ee3b00004584e40f8431010000 0x2e11a2c c6032e
+caller 0x595f880 0x595fd17 0x595f903 ff15778eb80084c00f84cc000000 0x595f9dd c60307
+caller 0x5960390 0x59608a8 0x5960714 ff156680b8004d8d7e6884c0747a 0x596079c c60308
+extra CFA nops 4
+FDE 0x1390d68 0x595bc40 0x595c268 67c16fb0cdcd164f379468199ae0df0029cdd0a5111405354378239d77945077
+object and link match rust_eh_personality 1c00000000000000017a504c5200017810079b000000001b1b0c070890010000 0400000000410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f03860203f9030e38410e30420e28420e20420e18420e10410e08410e90010000 0x3dad50 ffff011000fd0b0000fd0b0da60c008a0c1e0000 [(0, 1533, 0, 0), (1533, 13, 1574, 0), (1546, 30, 0, 0)]
+stake callee unmatched 2084 365
+0x1f 9 -4 _ZN7weights5stake17hc849c4e4edb28ea1E 0x60df8 0x64e6a98 RELATIVE 0x4d3e1a0
+0x55 2 -4 .LCPI0_0 0x6e18 0x4592b0 000000000000f03f
+0x78 2 -4 .LCPI0_1 0x6e38 0x459a10 666666666666e63f
+0x325 9 -4 memcmp 0x60d88 0x64dfb50 GLOB_DAT memcmp
+0x3b9 2 -4 .LCPI0_2 0x5e50 0x451210 0000304300003045
+0x3c5 2 -4 .LCPI0_3 0x5df0 0x450170 00000000000030430000000000003045
+0x600 2 -4 anon.0583538acd6451cf38ffb0ede032f434.2.llvm.2982634698273141544 0x5f510 0x64a3718 ('/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 534, 47)
+0x606 9 -4 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x60bb0 0x64df830 RELATIVE 0x1680c10
+0x60f 2 -4 anon.0583538acd6451cf38ffb0ede032f434.1.llvm.2982634698273141544 0x5f4f8 0x64a2068 ('/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 161, 36)
+0x615 9 -4 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x60bb0 0x64df830 RELATIVE 0x1680c10
+0x61c 2 -4 .data.rel.ro..Lanon.5e47a18853e96e5dd55b3b4c3e0b6ced.1 0x5f4e0 0x64b68c8 ('/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/traits/accum.rs', 204, 1)
+0x622 9 -4 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow 0x60c38 0x64df520 RELATIVE 0x1681da0
+object 6c590cc4318afd4ed53e3a2ed96d6e050d42c20f56e1aeda1b23cbfb58fa6122 {'bytes': 1576, 'raw_equal_bytes': 1536, 'relocation_bytes': 48, 'non_relocation_bytes': 1528, 'equal_non_relocation_bytes': 1528, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [31, 32, 33, 85, 86, 87, 88, 120, 121, 122, 123, 805, 806, 807, 953, 954, 955, 956, 965, 966, 967, 968, 1536, 1537, 1538, 1542, 1543, 1544, 1551, 1552, 1553, 1557, 1558, 1559, 1564, 1565, 1566, 1570, 1571, 1572], 'non_relocation_difference_offsets': []}
+link 061b31ff3fc90081a3278964f4cde1b22af4f81221ad981df98d4c7b149e1c2b placed 67c16fb0cdcd164f379468199ae0df0029cdd0a5111405354378239d77945077
+rejected 1576 bit flips and both extent changes
+0x5960390 extra CFA nops 4 0400000000410e10420e18420e20420e28420e30410e38470e900283078c068d058e048f03860203dc040e38410e30420e28420e20420e18420e10410e08410e90020000 [(0, 515, 0, 0), (515, 10, 1272, 0), (816, 8, 1274, 0), (886, 132, 1272, 0), (1018, 259, 0, 0), (1277, 13, 1298, 1), (1290, 14, 0, 0)]
+0x26 9 -4 _ZN5rules10Validators6stakes17h38ecc85f6f0e9f3cE 0x60db0 0x64e64b0
+0x45 4 -4 _ZN4node7timeout7signers17h3f07439ee2f2fe5eE 0x26cb0 0x4dffc40
+0x209 4 -4 _ZN4node3map4step17h409f7f75caa40b74E 0x25070 0x51354a0
+0x334 4 -4 _ZN4node3map4step17h409f7f75caa40b74E 0x25070 0x51354a0
+0x386 9 -4 quorum 0x60db8 0x64e8780
+0x39c 4 -4 _ZN53_$LT$rules..Qc$u20$as$u20$node..timeout..Validate$GT$8validate17ha8b0ee6b2fda0facE 0x253f0 0x595fd20
+0x3c1 4 -4 _ZN4node3map7entries17hd91574dc7048be0aE 0x251b0 0x4da8e80
+0x3f6 4 -4 _ZN4node7timeout91Map$LT$node..map..Entries$LT$$u5b$u8$u3b$$u20$20$u5d$$C$rules..TimeoutSignature$GT$$C$F$GT$3run17h21c752fb084d803fE 0x27160 0x564b510
+0x403 4 -4 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hbd6cb0e1e8876e21E 0x233c0 0x5242510
+0x4d7 4 -4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hb5cf598437c86125E.llvm.738120249168809938 0x22740 0x51dc470
+0x506 4 -4 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hbd6cb0e1e8876e21E 0x233c0 0x5242510
+resume 0x5dbf0 0x61238 _Unwind_Resume
+resume 0x63f0a50 0x64ee178 _Unwind_Resume
+0x50e 4 -4 _Unwind_Resume 0x5dbf0 0x63f0a50
+0x514 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x60bf0 0x64df4c0
+0x5960390 c93687a484925577f67fbdbb6d3713f0c5ca62327141b4365eb91e76f9f774a1 7f5366a30b1e17f1a98aa88d8fd47ce68500c1bd541b1e26a80169a6c3d4276e {'bytes': 1304, 'raw_equal_bytes': 1256, 'relocation_bytes': 52, 'non_relocation_bytes': 1252, 'equal_non_relocation_bytes': 1252, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [38, 39, 40, 69, 70, 71, 72, 521, 522, 523, 524, 820, 821, 822, 823, 902, 903, 904, 924, 925, 926, 927, 961, 962, 963, 964, 1014, 1015, 1016, 1017, 1027, 1028, 1029, 1030, 1239, 1240, 1241, 1242, 1286, 1287, 1288, 1289, 1294, 1295, 1296, 1300, 1301, 1302], 'non_relocation_difference_offsets': []}
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+RELATIVE 0x64e8780 0x595bc40
+caller 0x2e112f0 0x2e11afb 0x2e118bc ff15be6e6d034189c44180bed0080000017423b903000000488b8424a800000048f7e10f80e30100004c39f876084c89f7e8ee3b00004584e40f8431010000 0x2e11a2c c6032e
+caller 0x595f880 0x595fd17 0x595f903 ff15778eb80084c00f84cc000000 0x595f9dd c60307
+caller 0x5960390 0x59608a8 0x5960714 ff156680b8004d8d7e6884c0747a 0x596079c c60308
+extra CFA nops 4
+FDE 0x1390d68 0x595bc40 0x595c268 67c16fb0cdcd164f379468199ae0df0029cdd0a5111405354378239d77945077
+object and link match rust_eh_personality 1c00000000000000017a504c5200017810079b000000001b1b0c070890010000 0400000000410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f03860203f9030e38410e30420e28420e20420e18420e10410e08410e90010000 0x3dad50 ffff011000fd0b0000fd0b0da60c008a0c1e0000 [(0, 1533, 0, 0), (1533, 13, 1574, 0), (1546, 30, 0, 0)]
+stake callee unmatched 2084 365
+0x1f 9 -4 _ZN7weights5stake17hc849c4e4edb28ea1E 0x4cdd8 0x64e6a98 RELATIVE 0x4d3e1a0
+0x55 2 -4 .LCPI0_0 0x5f60 0x4592b0 000000000000f03f
+0x78 2 -4 .LCPI0_1 0x5f78 0x459a10 666666666666e63f
+0x325 9 -4 memcmp 0x4cdd0 0x64dfb50 GLOB_DAT memcmp
+0x3b9 2 -4 .LCPI0_2 0x5000 0x451210 0000304300003045
+0x3c5 2 -4 .LCPI0_3 0x4fa0 0x450170 00000000000030430000000000003045
+0x600 2 -4 anon.0583538acd6451cf38ffb0ede032f434.2.llvm.2982634698273141544 0x4b948 0x64a3718 ('/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 534, 47)
+0x606 9 -4 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x4cb38 0x64df830 RELATIVE 0x1680c10
+0x60f 2 -4 anon.0583538acd6451cf38ffb0ede032f434.1.llvm.2982634698273141544 0x4b930 0x64a2068 ('/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 161, 36)
+0x615 9 -4 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x4cb38 0x64df830 RELATIVE 0x1680c10
+0x61c 2 -4 .data.rel.ro..Lanon.5e47a18853e96e5dd55b3b4c3e0b6ced.1 0x4b918 0x64b68c8 ('/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/traits/accum.rs', 204, 1)
+0x622 9 -4 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow 0x4cc70 0x64df520 RELATIVE 0x1681da0
+object 6c590cc4318afd4ed53e3a2ed96d6e050d42c20f56e1aeda1b23cbfb58fa6122 {'bytes': 1576, 'raw_equal_bytes': 1536, 'relocation_bytes': 48, 'non_relocation_bytes': 1528, 'equal_non_relocation_bytes': 1528, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [31, 32, 33, 85, 86, 87, 88, 120, 121, 122, 123, 805, 806, 807, 953, 954, 955, 956, 965, 966, 967, 968, 1536, 1537, 1538, 1542, 1543, 1544, 1551, 1552, 1553, 1557, 1558, 1559, 1564, 1565, 1566, 1570, 1571, 1572], 'non_relocation_difference_offsets': []}
+link 9a62784f46e0f94ca6c920b18725fcc2d2fbd51c4e65b40e3e911c6b71dc6f6b placed 67c16fb0cdcd164f379468199ae0df0029cdd0a5111405354378239d77945077
+rejected 1576 bit flips and both extent changes
+0x595f880 extra CFA nops 0 0400000000410e10420e18420e20420e28420e30410e38470ed00283078c068d058e048f038602035c040e38410e30420e28420e20420e18420e10410e08410ed0020000 [(0, 120, 0, 0), (120, 17, 1144, 0), (736, 13, 1146, 0), (865, 25, 1148, 0), (890, 261, 0, 0), (1151, 10, 1169, 1), (1161, 14, 0, 0)]
+0x29 9 -4 stakes_for 0x4cb48 0x64e64b0
+0x48 4 -4 _ZN15consensus_types15collect_signers17h4fd36decd20e2ed0E 0x10930 0x4e00160
+0x85 9 -4 quorum 0x4cb50 0x64e8780
+0x2e9 4 -4 _ZN15consensus_types10next_large17h56f7c7cb98ddf3e0E 0x10720 0x513b200
+0x376 9 -4 verify_signature 0x4cb58 0x64e64b8
+0x417 4 -4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hcd5b1f0f2af50d08E 0x11100 0x51dc470
+0x457 4 -4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hcd5b1f0f2af50d08E 0x11100 0x51dc470
+0x485 4 -4 _ZN4core3ptr93drop_in_place$LT$alloc..collections..btree..set..BTreeSet$LT$$u5b$u8$u3b$$u20$20$u5d$$GT$$GT$17h39ad885f94ac5716E 0x10de0 0x5242510
+resume 0x4a1b0 0x4d188 _Unwind_Resume
+resume 0x63f0a50 0x64ee178 _Unwind_Resume
+0x48d 4 -4 _Unwind_Resume 0x4a1b0 0x63f0a50
+0x493 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x4cb60 0x64df4c0
+0x595f880 9a6e6f71a70903499999ca45f33cebab63f696b71c861a7b490fedb7f258db3e addaeb1b8d2a0f3f98ab78d9ad7d14f4d31e45a4a68578d7293133d5b7c8f44c {'bytes': 1175, 'raw_equal_bytes': 1140, 'relocation_bytes': 40, 'non_relocation_bytes': 1135, 'equal_non_relocation_bytes': 1135, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [41, 42, 43, 72, 73, 74, 75, 133, 134, 135, 745, 746, 747, 748, 886, 887, 888, 1047, 1048, 1049, 1050, 1111, 1112, 1113, 1114, 1157, 1158, 1159, 1160, 1165, 1166, 1167, 1171, 1172, 1173], 'non_relocation_difference_offsets': []}

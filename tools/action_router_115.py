@@ -58,6 +58,18 @@ REAL = dict(base=0x86, default=20, mask=0x501d, maxbit=14, sentinel=1000000000,
             tag_pointer=TAG_POINTER)
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data):
         if type(data) is not bytes:
@@ -69,6 +81,7 @@ class Image:
         self.patches = {}
 
     def byte(self, va):
+        _require_fields(self, "parts", "patches")
         if type(va) is not int:
             raise ValueError('image byte requires an exact int va')
         if va in self.patches:
@@ -79,6 +92,7 @@ class Image:
         raise ValueError('unmapped read at %#x' % va)
 
     def read(self, va, n):
+        _require_fields(self, "parts", "patches")
         if type(va) is not int or type(n) is not int:
             raise ValueError('image read requires exact int va and n')
         return bytes(self.byte(va + i) for i in range(n))

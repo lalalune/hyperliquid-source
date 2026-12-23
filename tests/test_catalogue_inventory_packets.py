@@ -110,6 +110,31 @@ class InventoryPacketTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'already inventoried'):
                 self.code(root)
 
+    def test_overlapping_extents_are_refused(self):
+        # Within one packet: distinct starts, overlapping extents.
+        self.refused(tsv=HEADER + ROW + '0x105\t0x10f\t10\tevm_owned\n')
+        # Across mapped/owned packets for the same module.
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.stage(folder, HEADER + ROW)
+            self.stage(folder, HEADER + '0x105\t0x10f\t10\tevm_owned\n',
+                       packet='RE-011-node115-evm-owned-inventory')
+            with self.assertRaisesRegex(ValueError, 'overlaps another inventoried'):
+                self.code(root)
+        # Partially overlapping a registered window (different start).
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.stage(folder, HEADER + '0x208\t0x218\t16\tevm_owned\n')
+            window = {'target': 'node115', 'component': 'evm', 'start': 0x200,
+                      'bytes': 16, 'relocation_qualified': False}
+            with self.assertRaisesRegex(ValueError, 'overlaps a registered window'):
+                self.code(root, windows=[window])
+
+    def test_adjacent_extents_still_count(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.stage(folder, HEADER + ROW
+                              + '0x10a\t0x114\t10\tevm_owned\n')
+            self.assertEqual(self.code(root)['evm'],
+                             {0x100: (10, False), 0x10a: (10, False)})
+
     def test_symlinked_packet_file_is_refused(self):
         with tempfile.TemporaryDirectory() as folder, \
                 tempfile.TemporaryDirectory() as elsewhere:

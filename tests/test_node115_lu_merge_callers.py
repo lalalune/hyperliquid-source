@@ -126,7 +126,7 @@ class TestMergeCallers(unittest.TestCase):
         import hashlib
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as _f:
             lines = [l.split() for l in _f.read().splitlines() if l.strip()]
-        self.assertEqual(len(lines), 15)
+        self.assertEqual(len(lines), 16)
         for h, rel in lines:
             p = os.path.normpath(os.path.join(PACKET, rel))
             self.assertTrue(os.path.exists(p), rel)

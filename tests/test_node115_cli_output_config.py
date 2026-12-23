@@ -21,7 +21,7 @@ class OutputConstructor(unittest.TestCase):
         value = bytearray(self.data)
         pos = self.image.offset(va, len(replacement))
         value[pos:pos+len(replacement)] = replacement
-        return output.Image(value, authenticate=False)
+        return output.Image(bytes(value), authenticate=False)
 
     def test_exact_target_and_complete_extents(self):
         self.assertEqual(output.sha(self.data), output.DIGEST)
@@ -129,7 +129,7 @@ class OutputConstructor(unittest.TestCase):
         data = bytearray(self.data)
         pos = rels[0]['record_offset']+16
         struct.pack_into('<q',data,pos,output.PRIMARY+1)
-        corrupt = output.Image(data,authenticate=False)
+        corrupt = output.Image(bytes(data),authenticate=False)
         changed_rel = next(r for r in corrupt.relocations() if r['slot']==0x64ebcb8)
         self.assertNotEqual(changed_rel['addend'],output.PRIMARY)
 
@@ -147,3 +147,30 @@ class OutputConstructor(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+import ast as _ast
+from pathlib import Path as _Path
+import unittest as _ut
+
+
+def _load_need():
+    # Extract need() by AST: importing the verifier may run it
+    # against the materialised hl-node artifact.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "node115_cli_output_config.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name == "need"]
+    assert len(nodes) == 1
+    ns = {"EvidenceError": type("EvidenceError", (Exception,), {})}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "node115_cli_output_config.py", "exec"), ns)
+    return ns
+
+
+class NeedExactTests(_ut.TestCase):
+    def test_need_exact(self):
+        ns = _load_need()
+        for args in [(1, "x"), ("false", "x"), ([1], "x"), (True, 123), (False, None)]:
+            with self.assertRaisesRegex(ValueError, "exact bool condition and str message"):
+                ns["need"](*args)
+        ns["need"](True, "checked fact")
+

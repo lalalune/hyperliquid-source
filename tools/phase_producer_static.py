@@ -803,6 +803,8 @@ LIMITS = (
 
 
 def read(va, data, size=None):
+    if type(va) is not int or type(data) is not bytes or (size is not None and (type(size) is not int or size <= 0)):
+        raise ValueError('read requires exact int va, exact bytes data and positive exact int size')
     for section in sections(data):
         if section['type'] == 8:
             continue
@@ -823,6 +825,10 @@ def read_string(va, data):
 
 
 def check(condition, message):
+    # A truthy spelling (1, "false") passed as the checked fact,
+    # and a non-str message rode into the error unchecked.
+    if type(condition) is not bool or type(message) is not str:
+        raise ValueError('check requires exact bool condition and str message')
     if not condition:
         raise ValueError(message)
 

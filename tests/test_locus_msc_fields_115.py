@@ -150,5 +150,29 @@ class ExactShapeTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 packet.fixed(b'', va, expect)
 
+
+class LocusMscFieldsRenderCycleTest(unittest.TestCase):
+    def test_render_refuses_cyclic_evidence(self):
+        # Exact shapes were checked recursively with no cycle
+        # tracking, so a cyclic exact dict/list died with
+        # RecursionError, not ValueError.
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        shared = {'x': 1}
+        self.assertEqual(
+            packet.render({'a': shared, 'b': shared}),
+            b'{\n  "a": {\n    "x": 1\n  },\n  "b": {\n    "x": 1\n  }\n}\n')
+        self.assertEqual(packet.render({'a': 0.4}), b'{\n  "a": 0.4\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render({'a': float('nan')})
+        cyclic = {}
+        cyclic['self'] = cyclic
+        with self.assertRaises(ValueError):
+            packet.render(cyclic)
+        loop = []
+        loop.append(loop)
+        with self.assertRaises(ValueError):
+            packet.render({'a': loop})
+
+
 if __name__ == '__main__':
     unittest.main()

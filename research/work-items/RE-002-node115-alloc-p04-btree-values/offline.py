@@ -31,7 +31,7 @@ run("python3", "-B", rel+"/rebuild.py", "--compare-builds", DIR/"probe")
 run("python3", "-B", rel+"/rebuild.py")
 run("python3", "-B", "-m", "unittest", "tests.test_node115_alloc_p04_btree_values")
 
-print("== discovery: every free FDE that a function of both builds equals (records.json keeps the ones on this part list)")
+print("== discovery: every free FDE that a function of both builds equals (records.json keeps every one)")
 spec = importlib.util.spec_from_file_location("packet", HERE/"rebuild.py")
 packet = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(packet)
@@ -70,4 +70,36 @@ for obj in sorted((copy/"t/release/deps").glob("btree_owned_values_probe-*.o")):
             seen.add((int(f[1], 16), f[3][:f[3].index("16insert_recursing")][-140:]))
 for size, name in sorted(seen):
     print(size, "...", name)
+shutil.rmtree(copy)
+
+print()
+print("== removal layouts that do not give the node bodies (remove_leaf_kv; node 3195 bytes for 0x4d2ec40, 3110 for 0x4d1c300)")
+copy = DIR/"negative-removal"
+shutil.rmtree(copy, ignore_errors=True)
+shutil.copytree(HERE, copy, ignore=shutil.ignore_patterns("*.bin", "*.json", "*.log", "__pycache__"))
+lt, gt = chr(60), chr(62)
+lines = (
+    "call::tree_retain::" + lt + "u64, Words" + lt + "6" + gt + gt,
+    "call::tree_remove::" + lt + "u64, Words" + lt + "6" + gt + gt,
+    "call::tree_retain::" + lt + "Words" + lt + "4" + gt + ", Two" + lt + "Vec" + lt + "Words" + lt + "4" + gt + gt + ", OutOfLine" + lt + "44" + gt + gt + gt,
+)
+calls = "".join("    black_box(" + c + " as *const ());\n" for c in lines)
+print(calls, end="")
+remove = "    pub fn tree_remove" + lt + "K: Ord, V" + gt + "(tree: &mut BTreeMap" + lt + "K, V" + gt + ", key: &K) -" + gt + " Option" + lt + "V" + gt + " {\n        tree.remove(key)\n    }\n"
+lib = (copy/"src/lib.rs").read_text()
+lib = lib.replace("pub fn entries() {\n", "pub fn entries() {\n" + calls, 1).replace("    pub fn tree_retain", remove + "    pub fn tree_retain", 1)
+lib = lib.replace("../../RE-001-node115-alt-l1map-rows", str(HERE.parent/"RE-001-node115-alt-l1map-rows"))
+(copy/"src/lib.rs").write_text(lib)
+(copy/"Cargo.toml").write_text((copy/"Cargo.toml").read_text().replace("../../../src", str(ROOT/"src")))
+env = {**packet.os.environ, "CARGO_TARGET_DIR": str(copy/"t"), "RUSTFLAGS": "-Csymbol-mangling-version=v0 -Csave-temps"}
+subprocess.run(["cargo", "+1.95.0", "build", "--release", "--locked", "--bins"], cwd=copy, env=env, check=True, capture_output=True)
+seen = set()
+for obj in sorted((copy/"t/release/deps").glob("btree_owned_values_probe-*.o")):
+    for line in subprocess.run(["nm", "-S", "--defined-only", obj], capture_output=True, text=True).stdout.splitlines():
+        f = line.split()
+        if len(f) == 4 and "14remove_leaf_kv" in f[3]:
+            i = f[3].index("14remove_leaf_kv")
+            seen.add((int(f[1], 16), f[3][max(0, i-90):i], "retain" if "ExtractIf" in f[3] else "remove"))
+for size, name, caller in sorted(seen):
+    print(size, caller, "...", name)
 shutil.rmtree(copy)

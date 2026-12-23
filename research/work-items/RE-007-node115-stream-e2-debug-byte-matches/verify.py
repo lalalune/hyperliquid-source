@@ -178,6 +178,13 @@ def peer_windows(packet):
     return windows.values() if isinstance(windows, dict) else windows
 
 
+def moved_restore(windows):
+    """RE-001-node115-function-owners/moved.py restore: the windows with the owners they had before reviewed moves."""
+    sys.path.insert(0, str(REPO / "research/work-items/RE-001-node115-function-owners"))
+    import moved  # noqa: E402
+    return moved.restore(windows)
+
+
 def same_rate_body(window, built, peer, index, report, raw, owner, registry):
     """The later PriorityRate/Decibps probe recompiled four existing bodies."""
     if peer.parent.name != "RE-001-node115-l1shared-high-rates" or not owner:
@@ -185,7 +192,8 @@ def same_rate_body(window, built, peer, index, report, raw, owner, registry):
     path = str(peer.relative_to(REPO))
     pins = registry["evidence_sha256"]
     key = "node115-fp-w5-l1-shared-" + format(owner["start"], "x")
-    if (owner["id"] != key or owner.get("component") != "l1-shared"
+    # Owner when this packet was built: later reviewed moves are undone by moved.restore.
+    if (owner["id"] != key or moved_restore([owner])[0].get("component") != "l1-shared"
             or owner.get("relocations") != {"path": path, "pointer": ["records", index, "relocations"]}
             or hashlib.sha256(raw).hexdigest() != pins.get(path)
             or report["target_sha256"] != TARGET_SHA256):

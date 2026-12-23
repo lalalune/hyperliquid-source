@@ -1,3 +1,206 @@
+# RE-015-i3921-info-reply-bytes-115  clearinghouseState (arm 8), spotClearinghouseState (arm 9), activeAssetData (arm 13), vaultSummaries (arm 15), subAccounts (arm 19), subAccounts2 (arm 20) and userFees (arm 21)
+# 2026-12-20 UTC  macOS arm64  Python 3.14.6  rustc 1.95.0 (59807616e 2026-04-14)
+# Base 0c92fbccbc3249b3ec854ad328a8f7c95b223d0a. Only the independently built Rust code ran natively.
+$ shasum -a 256 artifacts/node/115/hl-node tools/x86_115.py src/info-api/Cargo.lock
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+2bbd37025312a75fcd5729dd1cf600c4fb1af91fa8cef1a68b62bf461c500bf9  src/info-api/Cargo.lock
+
+# Before. On base 0c92fbccbc:
+# 1) clearinghouse_state_json folds the 0x2c7fd9d flat-position filter (szi == 0.0 skipped), so it drops flat rows that #115 reply writer 0x2ec8ab0 emits verbatim (line 246):
+ch_246    200 {"marginSummary":{"accountValue":"100.0","totalNtlPos":"50.0","totalRawUsd":"50.0","totalMarginUsed":"10.0"},"crossMarginSummary":{"accountValue":"100.0","totalNtlPos":"50.0","totalRawUsd":"50.0","totalMarginUsed":"10.0"},"crossMaintenanceMarginUsed":"5.0","withdrawable":"90.0","assetPositions":[{"type":"oneWay","position":{"coin":"BTC","szi":"1.25","leverage":{"type":"cross","value":20},"entryPx":"90000.5","positionValue":"112500.625","unrealizedPnl":"1250.25","returnOnEquity":"0.2222222222","liquidationPx":"72000.0","marginUsed":"5625.03125","maxLeverage":50,"cumFunding":{"allTime":"-12.5","sinceOpen":"3.25","sinceChange":"-0.125"}}}],"time":1710000000500}
+# 2) SpotStateReply stores tokenToPortfolio* in BTreeMap<u64, String>, re-sorting wrapped VecDeque ring order (line 252):
+spot_252  200 {"portfolioMarginEnabled":true,"balances":[{"coin":"USDC","token":0,"total":"1000.0","hold":"0.0","entryNtl":"0.0"}],"portfolioMarginRatio":"0.5","tokenToPortfolioBorrowRatio":[[2,"0.1"],[4294967301,"0.5"],[18446744073709551615,"0.9"]],"tokenToPortfolioSupplyRatio":[[1,"0.2"],[99,"0.8"]],"tokenToAvailableAfterMaintenance":[[0,"678.9"],[500,"123.45"]]}
+
+# After. Added clearinghouse_state_wire_json (verbatim 0x2f13fb0 -> 0x2ec8ab0) and spot_clearinghouse_state_wire_json (preserving L1Map<u64, f64> ring/tree iteration order); all seven arms match #115 byte-for-byte across all 279 replies.
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test reply_bytes_115 --test active_asset_data_115 --test asset_positions_115 --test clearinghouse_positions --test spot_state --test sub_accounts_115 --test user_fees_115 --test vault_summaries
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+# Compact bodies from the Rust writers and the offline interpreter (lines 246 and 252, no newline)
+before  (line 246)  {"marginSummary":{"accountValue":"100.0","totalNtlPos":"50.0","totalRawUsd":"50.0","totalMarginUsed":"10.0"},"crossMarginSummary":{"accountValue":"100.0","totalNtlPos":"50.0","totalRawUsd":"50.0","totalMarginUsed":"10.0"},"crossMaintenanceMarginUsed":"5.0","withdrawable":"90.0","assetPositions":[{"type":"oneWay","position":{"coin":"BTC","szi":"1.25","leverage":{"type":"cross","value":20},"entryPx":"90000.5","positionValue":"112500.625","unrealizedPnl":"1250.25","returnOnEquity":"0.2222222222","liquidationPx":"72000.0","marginUsed":"5625.03125","maxLeverage":50,"cumFunding":{"allTime":"-12.5","sinceOpen":"3.25","sinceChange":"-0.125"}}}],"time":1710000000500}
+after   (line 246)  {"marginSummary":{"accountValue":"100.0","totalNtlPos":"50.0","totalRawUsd":"50.0","totalMarginUsed":"10.0"},"crossMarginSummary":{"accountValue":"100.0","totalNtlPos":"50.0","totalRawUsd":"50.0","totalMarginUsed":"10.0"},"crossMaintenanceMarginUsed":"5.0","withdrawable":"90.0","assetPositions":[{"type":"oneWay","position":{"coin":"SOL","szi":"0.0","leverage":{"type":"cross","value":5},"entryPx":"150.0","positionValue":"0.0","unrealizedPnl":"0.0","returnOnEquity":"0.0","liquidationPx":null,"marginUsed":"0.0","maxLeverage":20,"cumFunding":{"allTime":"0.0","sinceOpen":"0.0","sinceChange":"0.0"}}},{"type":"oneWay","position":{"coin":"HYPE","szi":"0.0","leverage":{"type":"isolated","value":3,"rawUsd":"-10.0"},"entryPx":null,"positionValue":"0.0","unrealizedPnl":"0.0","returnOnEquity":"0.0","liquidationPx":"1.0","marginUsed":"0.0","maxLeverage":10,"cumFunding":{"allTime":"0.0","sinceOpen":"0.0","sinceChange":"0.0"}}},{"type":"oneWay","position":{"coin":"BTC","szi":"1.25","leverage":{"type":"cross","value":20},"entryPx":"90000.5","positionValue":"112500.625","unrealizedPnl":"1250.25","returnOnEquity":"0.2222222222","liquidationPx":"72000.0","marginUsed":"5625.03125","maxLeverage":50,"cumFunding":{"allTime":"-12.5","sinceOpen":"3.25","sinceChange":"-0.125"}}}],"time":1710000000500}
+target  (line 246)  {"marginSummary":{"accountValue":"100.0","totalNtlPos":"50.0","totalRawUsd":"50.0","totalMarginUsed":"10.0"},"crossMarginSummary":{"accountValue":"100.0","totalNtlPos":"50.0","totalRawUsd":"50.0","totalMarginUsed":"10.0"},"crossMaintenanceMarginUsed":"5.0","withdrawable":"90.0","assetPositions":[{"type":"oneWay","position":{"coin":"SOL","szi":"0.0","leverage":{"type":"cross","value":5},"entryPx":"150.0","positionValue":"0.0","unrealizedPnl":"0.0","returnOnEquity":"0.0","liquidationPx":null,"marginUsed":"0.0","maxLeverage":20,"cumFunding":{"allTime":"0.0","sinceOpen":"0.0","sinceChange":"0.0"}}},{"type":"oneWay","position":{"coin":"HYPE","szi":"0.0","leverage":{"type":"isolated","value":3,"rawUsd":"-10.0"},"entryPx":null,"positionValue":"0.0","unrealizedPnl":"0.0","returnOnEquity":"0.0","liquidationPx":"1.0","marginUsed":"0.0","maxLeverage":10,"cumFunding":{"allTime":"0.0","sinceOpen":"0.0","sinceChange":"0.0"}}},{"type":"oneWay","position":{"coin":"BTC","szi":"1.25","leverage":{"type":"cross","value":20},"entryPx":"90000.5","positionValue":"112500.625","unrealizedPnl":"1250.25","returnOnEquity":"0.2222222222","liquidationPx":"72000.0","marginUsed":"5625.03125","maxLeverage":50,"cumFunding":{"allTime":"-12.5","sinceOpen":"3.25","sinceChange":"-0.125"}}}],"time":1710000000500}
+before sha256        (line 246)  cc4bc7384319af899f77eb33e8235422de27b9ce416bf54dcce1e1b4fa2f5069
+after/target sha256  (line 246)  5d06c61b40836b45de9268936f1a5f3bf26460ddb4b36f2f70f335a3663778de
+before  (line 252)  {"portfolioMarginEnabled":true,"balances":[{"coin":"USDC","token":0,"total":"1000.0","hold":"0.0","entryNtl":"0.0"}],"portfolioMarginRatio":"0.5","tokenToPortfolioBorrowRatio":[[2,"0.1"],[4294967301,"0.5"],[18446744073709551615,"0.9"]],"tokenToPortfolioSupplyRatio":[[1,"0.2"],[99,"0.8"]],"tokenToAvailableAfterMaintenance":[[0,"678.9"],[500,"123.45"]]}
+after   (line 252)  {"portfolioMarginEnabled":true,"balances":[{"coin":"USDC","token":0,"total":"1000.0","hold":"0.0","entryNtl":"0.0"}],"portfolioMarginRatio":"0.5","tokenToPortfolioBorrowRatio":[[18446744073709551615,"0.9"],[2,"0.1"],[4294967301,"0.5"]],"tokenToPortfolioSupplyRatio":[[99,"0.8"],[1,"0.2"]],"tokenToAvailableAfterMaintenance":[[500,"123.45"],[0,"678.9"]]}
+target  (line 252)  {"portfolioMarginEnabled":true,"balances":[{"coin":"USDC","token":0,"total":"1000.0","hold":"0.0","entryNtl":"0.0"}],"portfolioMarginRatio":"0.5","tokenToPortfolioBorrowRatio":[[18446744073709551615,"0.9"],[2,"0.1"],[4294967301,"0.5"]],"tokenToPortfolioSupplyRatio":[[99,"0.8"],[1,"0.2"]],"tokenToAvailableAfterMaintenance":[[500,"123.45"],[0,"678.9"]]}
+before sha256        (line 252)  dd2719bb0fdcfdeb2fda2921c30a0d68e98b61dc8b917262045a8bc7aa01ff7c
+after/target sha256  (line 252)  ec08bcaeec7a76d79add4f438c95bc8ee25ab40da11d5f7da125397172baeece
+
+$ python3 -Bu research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py --check
+OK: 279 replies over 53 selector arms interpreted from #115 (0 failed); replies.tsv sha256 e22c51d46d380983c2a378fa742df0e401fe526dc8d3ced7bd34256e8d805f23
+  control selector discriminant bias subq $2 -> $3   changes 268/279 replies
+  control margin table key length 0xb -> 0xa         changes 12/279 replies
+  control f64 text trims "1" instead of "0"          changes 127/279 replies
+  control serde_json ESCAPE[0x08] b -> u             changes 32/279 replies
+  control coinToOiCap key length 0xb -> 0xa          changes  6/279 replies
+  control coin tree value slot 0x110 -> 0x118        changes  4/279 replies
+  control quorumReached key length 0xd -> 0xc        changes  5/279 replies
+  control action key letter Q -> X (0x6423e2)        changes  1/279 replies
+  control role "data" key d -> x (0x45a158)          changes  4/279 replies
+  control abstraction text portfolioMargin p -> q    changes  2/279 replies
+  control ntl row f64 slot +8 -> +0 (0x2eb1a17)      changes  1/279 replies
+  control shared key keywords k -> x (0x459368)      changes 16/279 replies
+  control reserve key totalBorrowed t -> x (0x643e37) changes  8/279 replies
+  control template id key length 2 -> 1              changes  5/279 replies
+  control questionOutcome parent key p -> x          changes  2/279 replies
+  control template shortString length 11 -> 10       changes  2/279 replies
+  control spots key length 5 -> 4                    changes  4/279 replies
+  control userGenesisBalances key length 19 -> 18    changes  4/279 replies
+  control existingTokenGenesisBalances length 28 -> 27 changes  4/279 replies
+  control blacklistUsers key length 14 -> 13         changes  4/279 replies
+  control spots vector offset 0x30 -> 0x78           changes  3/279 replies
+  control calendar date separator - -> /             changes 15/279 replies
+  control interest rate offset +8 -> +16             changes  5/279 replies
+  control gossipPriority null len 4 -> 3             changes  1/279 replies
+  control gossipPriority slot null n -> x            changes  2/279 replies
+  control ipv4 dot separator . -> :                  changes  2/279 replies
+  control ipv4 octet single-digit bound 9 -> 8       changes  1/279 replies
+  control gossipPriority auctions stride 0x38 -> 0   changes  1/279 replies
+  control settledOutcome null literal n -> x         changes  1/279 replies
+  control settledOutcome settleFraction len 14 -> 13 changes  7/279 replies
+  control settledOutcome question skip tag 2 -> 3    changes  2/279 replies
+  control settledOutcome sideSpecs[1] step 0x18 -> 0 changes 11/279 replies
+  control settledOutcome active key a -> x           changes  3/279 replies
+  control settledOutcome settled key s -> x          changes  2/279 replies
+  control settledQuestion null literal n -> x        changes  1/279 replies
+  control settledQuestion fallbackOutcome len 15->14 changes  6/279 replies
+  control settledQuestion namedOutcomes len 13 -> 12 changes  6/279 replies
+  control settledQuestion btree edge off 0x70 -> 0x68 changes  3/279 replies
+  control borrowLendUserState tokenToState len 12->11 changes  8/279 replies
+  control borrowLendUserState health null n -> x     changes  2/279 replies
+  control borrowLendUserState partialLiq p -> x      changes  1/279 replies
+  control borrowLendUserState amount null n -> x     changes  4/279 replies
+  control borrowLendUserState supply off 0x18 -> 0   changes  6/279 replies
+  control borrowLendUserState value off 0x08 -> 0    changes  6/279 replies
+  control borrowLendUserState btree edge 0x280->0x278 changes  2/279 replies
+  control allBorrowLendReserveStates null n -> x     changes  4/279 replies
+  control allBorrowLendReserveStates ring stride 0x68->0 changes  1/279 replies
+  control allBorrowLendReserveStates btree 0x490->0x488 changes  2/279 replies
+  control openOrders origSz len 6 -> 5               changes  6/279 replies
+  control openOrders reduceOnly off 0x41 -> 0x40     changes  3/279 replies
+  control openOrders cloid tag off 0x42 -> 0x41      changes  3/279 replies
+  control order side A -> X (0x6422f7)               changes 11/279 replies
+  control order cloid len 16 -> 15                   changes 10/279 replies
+  control frontendOpenOrders trigCond len 16 -> 15   changes  7/279 replies
+  control frontendOpenOrders children step 0xa8->0   changes  1/279 replies
+  control frontendOpenOrders tif null n -> x         changes  4/279 replies
+  control frontendOpenOrders LiqMarket L -> X        changes  2/279 replies
+  control frontendOpenOrders cloid null n -> x       changes  6/279 replies
+  control exchangeStatus specialStatuses len 15->14  changes  5/279 replies
+  control exchangeStatus specialStatuses null n->x   changes  1/279 replies
+  control exchangeStatus vec elem ptr +0x20->+0x08   changes 12/279 replies
+  control perpDexs outer null n -> x                 changes  3/279 replies
+  control perpDexs oracleUpdater len 13 -> 12        changes  7/279 replies
+  control perpDexs opt addr null n -> x              changes  6/279 replies
+  control perpDexs assetToFundingClamp len 19 -> 18  changes  7/279 replies
+  control perpDexs subDeployers hip3Star h -> x      changes  4/279 replies
+  control perpDexs subDeployers setFundingClamps s->x changes  2/279 replies
+  control perpDexs subDeployers btree edge 0x120->118 changes  1/279 replies
+  control outcomeMeta outcomes key len 8 -> 7        changes  6/279 replies
+  control outcomeMeta feeScale key len 8 -> 7        changes  4/279 replies
+  control outcomeMeta namedOutcomes len 13 -> 12     changes  5/279 replies
+  control outcomeMeta settledNamedOutcomes len 20->19 changes  5/279 replies
+  control outcomeMeta deactivated key len 11 -> 10   changes  3/279 replies
+  control outcomeMeta settleOutcome s -> x (0x642155) changes  2/279 replies
+  control userStarState dexToState len 10 -> 9       changes  5/279 replies
+  control userStarState null literal n -> x          changes  4/279 replies
+  control userStarState btree edge 0x130 -> 0x128    changes  1/279 replies
+  control leadingVaults address key len 7 -> 6       changes  2/279 replies
+  control extraAgents validUntil key len 10 -> 9     changes  3/279 replies
+  control extraAgents validUntil null n -> x         changes  4/279 replies
+  control meta universe key len 8 -> 7               changes  9/279 replies
+  control meta marginTables key len 12 -> 11         changes  7/279 replies
+  control meta collateralToken key len 15 -> 14      changes  9/279 replies
+  control meta marginMode noCross n -> x             changes  3/279 replies
+  control meta marginMode strictIsolated s -> x      changes  3/279 replies
+  control meta growthMode enabled e -> x             changes  4/279 replies
+  control meta growthMode blocked b -> x             changes  2/279 replies
+  control meta growthMode skip tag 1 -> 0            changes  7/279 replies
+  control meta deployerFeeScale key len 16 -> 15     changes  5/279 replies
+  control datetime T separator T -> _                changes  6/279 replies
+  control meta marginTables btree edge 0x250->0x248  changes  1/279 replies
+  control allPerpMetas stride 0x40 -> 0              changes  1/279 replies
+  control spotMeta market tokens key len 6 -> 5      changes  3/279 replies
+  control spotMeta evm_extra_wei_decimals 22 -> 21   changes  2/279 replies
+  control spotMeta deployerTradingFeeShare 23 -> 22  changes  5/279 replies
+  control spotMeta debugDetails niche 2 -> 3         changes  4/279 replies
+  control spotMeta deployTime key len 10 -> 9        changes  2/279 replies
+  control conciseAnnotation displayName len 11->10   changes  7/279 replies
+  control perpConcise btree edge 0x438 -> 0x430      changes  1/279 replies
+  control tokenConcise btree edge 0x388 -> 0x380     changes  1/279 replies
+  control clearinghouse marginSummary len 13 -> 12   changes 11/279 replies
+  control clearinghouse crossMaintMargin len 26->25  changes 11/279 replies
+  control clearinghouse position szi len 3 -> 2      changes  8/279 replies
+  control clearinghouse cumFunding sinceChange 11->10 changes  8/279 replies
+  control spotState portfolioMarginEnabled len 22->21 changes  7/279 replies
+  control spotState balance spotHold len 8 -> 7      changes  5/279 replies
+  control spotState evmEscrow token len 5 -> 4       changes  6/279 replies
+  control spotState availAfterMaint len 32 -> 31     changes  6/279 replies
+  control spotState u64_f64 btree edge 0xc8 -> 0xc0  changes  1/279 replies
+  control activeAssetData maxTradeSzs len 11 -> 10   changes  5/279 replies
+  control activeAssetData availableToTrade 16 -> 15  changes  5/279 replies
+  control leverage isolated rawUsd len 6 -> 5        changes 11/279 replies
+  control vaultSummaries vaultAddress len 12 -> 11   changes  4/279 replies
+  control vaultSummaries createTimeMillis 16 -> 15   changes  4/279 replies
+  control vaultSummaries parent data len 4 -> 3      changes  2/279 replies
+  control vaultSummaries childAddresses len 14 -> 13 changes  2/279 replies
+  control subAccounts null literal n -> x            changes  1/279 replies
+  control subAccounts subAccountUser len 14 -> 13    changes  3/279 replies
+  control subAccounts clearinghouseState 18 -> 17    changes  3/279 replies
+  control subAccounts2 null literal n -> x           changes  1/279 replies
+  control subAccounts2 dexToClearinghouse 23 -> 22   changes  4/279 replies
+  control subAccounts2 abstraction skip 0 -> 1       changes  2/279 replies
+  control subAccounts2 dex btree edge 0x5f0 -> 0x5e8 changes  1/279 replies
+  control selector userFees niche 0x15 -> 0x14       changes  5/279 replies
+  control userFees dailyUserVlm len 12 -> 11         changes  5/279 replies
+  control userFees nextTrialAvailTs len 27 -> 26     changes  5/279 replies
+  control userFees trial perpCrossBaseRate 17 -> 16  changes  3/279 replies
+  control userFees stakingUser/tradingUser 11 -> 10  changes  4/279 replies
+OK: 128/128 mutation controls rejected
+$ head -n 243 research/work-items/RE-015-i3921-info-reply-bytes-115/replies.tsv | shasum -a 256
+2f47451cf2691d88d3bc72d5768f7f0929de93c66924cebbacd7e37513457528  -
+
+# Controlled changes in separate, otherwise identical scratch builds of the Rust writer.
+# Rows below name the first failing line in replies.tsv. Only the named field or behavior changed.
+$ cargo +1.95.0 test --offline --locked --manifest-path work/mutants/src/info-api/Cargo.toml --test reply_bytes_115 node115_reply_bodies_match_the_writers -- --exact
+unchanged  exit 0
+filter szi==0.0 in clearinghouse_state_wire_json  exit 101  line 246
+swap marginSummary and crossMarginSummary in write_clearinghouse_state_inner  exit 101  line 245
+rename maxLeverage key in asset_positions_json_inner  exit 101  line 245
+emit portfolioMarginEnabled:false in spot_clearinghouse_state_wire_json  exit 101  line 249
+emit empty evmEscrows in spot_clearinghouse_state_wire_json  exit 101  line 249
+sort ring pairs in write_u64_str_pairs  exit 101  line 252
+omit present empty map in spot_clearinghouse_state_wire_json  exit 101  line 251
+omit rawUsd in ActiveLeverage::Isolated  exit 101  line 245
+swap maxTradeSzs[0]/[1] in ActiveAssetDataSnapshot::to_json  exit 101  line 256
+omit data wrapper in VaultRelationship::Parent  exit 101  line 262
+reverse childAddresses in VaultRelationship::Parent  exit 101  line 262
+emit [] for sub_accounts_json(None)  exit 101  line 265
+emit Default abstraction in sub_accounts2_json  exit 101  line 272
+sort dexToClearinghouseState ring in sub_accounts2_json  exit 101  line 273
+omit trial:null in UserFeesSnapshot::to_json  exit 101  line 276
+wrong field name for StakingLinkStatus::StakingUser  exit 101  line 279
+restored  exit 0
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml
+macOS arm64  170 passed, 0 failed
+$ cargo +1.95.0 test --release --offline --locked --manifest-path src/info-api/Cargo.toml --test reply_bytes_115
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 clippy --offline --locked --manifest-path src/info-api/Cargo.toml --all-targets -- -D warnings
+Finished `dev` profile [unoptimized + debuginfo] target(s)
+$ cargo +1.95.0 check --offline --locked --manifest-path src/hl-node/Cargo.toml --tests
+Finished `dev` profile [unoptimized + debuginfo] target(s)
+
+# ---- previous 242-reply run and earlier controls, kept unchanged ----
 # RE-015-i3921-info-reply-bytes-115  meta (arm 3), allPerpMetas (arm 4), spotMeta (arm 5), perpConciseAnnotations (arm 45) and tokenConciseAnnotations (arm 47)
 # 2026-12-20 UTC  macOS arm64  Python 3.14.6  rustc 1.95.0 (59807616e 2026-04-14)
 # Base 894bac0ac4e597c3db623e52230d71c2e98ede13. Only the independently built Rust code ran natively.

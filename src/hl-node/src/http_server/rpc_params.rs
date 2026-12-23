@@ -137,19 +137,6 @@ fn first_param(raw: Option<&[u8]>, name: &'static str) -> Result<Value, RpcError
     }
 }
 
-/// A positional string. Missing and null values count as absent.
-pub(super) fn nth_string(raw: Option<&[u8]>, index: usize) -> Result<Option<String>, RpcError> {
-    let Some(raw) = raw else {
-        return Ok(None);
-    };
-    let items: Vec<Value> = serde_json::from_slice(raw).map_err(|_| RpcError::InvalidParams)?;
-    match items.into_iter().nth(index) {
-        None | Some(Value::Null) => Ok(None),
-        Some(Value::String(text)) => Ok(Some(text)),
-        Some(_) => Err(RpcError::InvalidParams),
-    }
-}
-
 /// The height named by a block tag, or `None` for the latest block.
 pub(super) fn block_number(text: &str) -> Result<Option<u64>, RpcError> {
     parse_number_text(text)

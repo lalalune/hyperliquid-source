@@ -79,6 +79,14 @@ raw-equal bytes is what the unlinked object happens to share with the target.
   (3,044 bytes, orderbook). Packet total: 50 windows, 70,186 bytes, 64,598
   raw-equal (see `offline.log`). The `UserStates` reader 0x1e6eae0 is not
   matched (similarity 0.32).
+* 2026-12-22, fourth change (#3906, foundation-p03): `unsigned_qty!(WeiPriv,
+  Wei)` is declared in `exch.rs` next to `Share` (lib.rs re-exports it);
+  nothing else changes. The new build reproduces every earlier target and the #115
+  JSON reader of `UserTokenLegState` (fields `b`/`basis` and `s`/`share`)
+  0x1f56fa0 (1,857 bytes, 1,684 raw-equal, assets), which deserialize_tuple
+  0x1e409f0 calls twice. Packet total: 51 windows, 72,043 bytes, 66,282
+  raw-equal (see `offline.log`, two clean builds). Why the move changes the
+  reader (codegen-unit split) is an inference, not measured.
 * Near misses (for example `Level` 6,281 against 6,283
   bytes, and `AbstractionCounters` with two stack slots swapped) are not
   registered.

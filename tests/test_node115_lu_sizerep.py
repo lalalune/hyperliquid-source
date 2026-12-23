@@ -93,7 +93,7 @@ class SizeRepTests(unittest.TestCase):
     def test_manifest_coverage(self):
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as f:
             lines = [l for l in f.read().splitlines() if l.strip()]
-        self.assertEqual(len(lines), 15)
+        self.assertEqual(len(lines), 16)
         names = [l.split(None, 1)[1] if len(l.split(None, 1)) > 1 else "" for l in lines]
         for name, (start, end, nbytes, strict) in EXHIBITS.items():
             self.assertIn(name + ".hex", names)

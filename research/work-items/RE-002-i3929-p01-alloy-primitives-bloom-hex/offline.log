@@ -1,0 +1,38 @@
+rustc:
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sh research/work-items/RE-002-i3929-p01-alloy-primitives-bloom-hex/build.sh WORK/b
+    Finished `release` profile [optimized] target(s) in 45.81s
+exit 0
+$ mkdir WORK/out
+exit 0
+$ env PYTHONPATH=research/work-items/RE-002-i3929-p01-alloy-primitives-bloom-hex python3 -B research/work-items/RE-002-i3929-p01-alloy-primitives-bloom-hex/extract.py WORK/b/target/release/deps/evm_rpc_api-*.rcgu.o WORK/out 0x144f630 0x144fb50 0x1450870 0x1450260 0x143e330 0x1453330
+objects 795 nodes 560 code 213 bytes 74200
+exit 0
+$ cmp WORK/out/objects.bin research/work-items/RE-002-i3929-p01-alloy-primitives-bloom-hex/objects.bin
+WORK/out/objects.bin research/work-items/RE-002-i3929-p01-alloy-primitives-bloom-hex/objects.bin differ: byte 1775, line 2
+exit 0
+$ cmp WORK/out/objects.json research/work-items/RE-002-i3929-p01-alloy-primitives-bloom-hex/objects.json
+WORK/out/objects.json research/work-items/RE-002-i3929-p01-alloy-primitives-bloom-hex/objects.json differ: byte 709, line 3
+exit 0
+$ python3 -B research/work-items/RE-002-i3929-p01-alloy-primitives-bloom-hex/verify.py
+functions 6 of 6 bytes 2314
+relocations 39 {'equal': 30, 'open': 9} | functions without any 0
+functions with every reference equal 2 bytes 448
+functions with more than one equal instance 1
+control: one code byte changed in 0x144f630 -> functions lost 1
+control: one code byte changed in 0x144fb50 -> functions lost 1
+control: one code byte changed in 0x1450870 -> functions lost 1
+control: one code byte changed in 0x1450260 -> functions lost 1
+control: one code byte changed in 0x143e330 -> functions lost 1
+control: one code byte changed in 0x1453330 -> functions lost 1
+control: two data references swapped -> functions lost 1
+ok
+exit 0
+--- negative control: the RE-011 harness without the added callers in src/lib.rs
+$ sh research/work-items/RE-011-i3922-evm-rpc-log-bloom-filters/build.sh WORK/n
+    Finished `release` profile [optimized] target(s) in 50.52s
+exit 0
+$ symbols named accrue_raw_log, FixedBytes<20> fmt_hex, Address Debug::fmt, Bytes Debug/LowerHex::fmt or FixedBytes<32> Debug::fmt or Panic Display::fmt in its post-LTO objects
+0
+$ overlaps.py
+exit 0

@@ -1,0 +1,100 @@
+{
+ "work_item": "RE-012-i3921-evm-arc-pair-drop-29eed20",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": [
+  [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "--offline",
+   "--locked",
+   "--release",
+   "-j5",
+   "--manifest-path",
+   "research/work-items/RE-010-i3924-json-struct-variant-fields/harness/Cargo.toml"
+  ],
+  [
+   "rustc",
+   "+1.95.0",
+   "--edition=2021",
+   "-O",
+   "-C",
+   "overflow-checks=yes",
+   "-C",
+   "codegen-units=1",
+   "--crate-type=rlib",
+   "research/work-items/RE-012-i3921-evm-arc-pair-drop-29eed20/harness/state.rs"
+  ],
+  [
+   "rustc",
+   "+1.95.0",
+   "--edition=2021",
+   "-O",
+   "-C",
+   "overflow-checks=yes",
+   "-C",
+   "codegen-units=5",
+   "-C",
+   "lto=thin",
+   "-C",
+   "save-temps",
+   "-C",
+   "link-arg=-Wl,--unresolved-symbols=ignore-all",
+   "--crate-type=bin",
+   "--crate-name=m",
+   "--extern",
+   "tikv_jemallocator",
+   "--extern",
+   "state",
+   "research/work-items/RE-012-i3921-evm-arc-pair-drop-29eed20/harness/top.rs"
+  ]
+ ],
+ "bodies_sha256": "7c93da3f2268659f9d2717f799ec7904b5d7354bbc9fcfbcdd521f83adbde822",
+ "sources": {
+  "research/work-items/RE-012-i3921-evm-arc-pair-drop-29eed20/harness/state.rs": "0971905fefb6ba46dbb9ad16b6063730ef713c93aa73b38c4fc350de44123c0b",
+  "research/work-items/RE-012-i3921-evm-arc-pair-drop-29eed20/harness/top.rs": "d46260bfa4c908503c07fac1ab2046e6ce3903cd7d34e284774ec202e9449d8b"
+ },
+ "records": [
+  {
+   "start": 43969824,
+   "end": 43969889,
+   "symbol": "_ZN5state11drop_holder17h075db1ec63679622E",
+   "source_offset": 0,
+   "target_sha256": "3cc40b811586251cb2b703fa0c92a95b0cf9f818e7f8338b51aa5e0814efb013",
+   "source_body_sha256": "7c93da3f2268659f9d2717f799ec7904b5d7354bbc9fcfbcdd521f83adbde822",
+   "relocations": [
+    {
+     "offset": 29,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h7c9fea6797cc1b00E",
+     "constant": null
+    },
+    {
+     "offset": 59,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h2d275858079ea40fE",
+     "constant": null
+    }
+   ],
+   "destinations": [
+    105802968,
+    105803384
+   ],
+   "comparison": {
+    "bytes": 65,
+    "raw_equal_bytes": 57,
+    "relocation_bytes": 8,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}

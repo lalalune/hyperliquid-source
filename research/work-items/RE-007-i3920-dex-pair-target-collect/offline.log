@@ -1,0 +1,34 @@
+$ cd harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" cargo +1.95.0 build --release --offline --locked   (clean target outside the packet)
+   Compiling dex_pair v0.0.0 (./l)
+   Compiling dex_pair_bin v0.0.0 (./b)
+    Finished `release` profile [optimized] target(s) in 21.72s
+$ python3 build.py --write $T/release/deps
+4 windows 3000 bytes 2763 raw-equal
+0x234d370 975 foundation 945 qualified {'function': 3, 'got-function': 4, 'plt-or-data': 1}
+0x2bf2a60 525 dex-registry 434 differs {'function': 2, 'got-function': 5, 'jump-table': 1}
+0x54cf1b0 525 dex-registry 436 differs {'function': 2, 'got-function': 5, 'jump-table': 1}
+0x5b97860 975 foundation 948 qualified {'function': 3, 'got-function': 4, 'plt-or-data': 1}
+$ python3 build.py --register
+registered 4 in research/byte-windows/dex-registry-pair-setter.json
+$ python3 build.py --verify --rebuild $T/release/deps
+rebuild reproduces 4 windows
+4 windows 3000 bytes 2763 raw-equal
+0x234d370 975 foundation 945 qualified {'function': 3, 'got-function': 4, 'plt-or-data': 1}
+0x2bf2a60 525 dex-registry 434 differs {'function': 2, 'got-function': 5, 'jump-table': 1}
+0x54cf1b0 525 dex-registry 436 differs {'function': 2, 'got-function': 5, 'jump-table': 1}
+0x5b97860 975 foundation 948 qualified {'function': 3, 'got-function': 4, 'plt-or-data': 1}
+$ python3 asmdiff.py
+0x2bf2a60 124 instructions rebuild 124 node 4 differing lines
+@@ -101,2 +100,0 @@
+-mov QWORD PTR [rsp+X],X
+-mov QWORD PTR [rsp+X],rax
+@@ -111,0 +110,2 @@
++mov QWORD PTR [rsp+X],X
++mov QWORD PTR [rsp+X],rax
+0x54cf1b0 124 instructions rebuild 124 node 4 differing lines
+@@ -101,2 +100,0 @@
+-mov QWORD PTR [rsp+X],X
+-mov QWORD PTR [rsp+X],rax
+@@ -111,0 +110,2 @@
++mov QWORD PTR [rsp+X],X
++mov QWORD PTR [rsp+X],rax

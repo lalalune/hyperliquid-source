@@ -20,7 +20,7 @@ def _exact(name, value, bits=64):
     # Exact int only: an int subclass masks through its own
     # __and__, so its face value is not the qword in the object.
     if type(value) is not int:
-        raise ValueError("%s is not an exact integer: %r" % (name, value))
+        raise ValueError("%s is not an exact integer" % name)
     return value & ((1 << bits) - 1)
 
 

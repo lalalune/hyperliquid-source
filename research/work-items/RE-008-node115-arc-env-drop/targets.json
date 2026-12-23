@@ -1,0 +1,66 @@
+{
+ "objects": "arc_env_drop*.rcgu.o",
+ "targets": [
+  {
+   "start": "0x4f34aa0",
+   "component": "foundation",
+   "context": "callers 0x4fba28c and 0x4fba2db in 0x4fba210 (owners.tsv: foundation, inventory)",
+   "call_sites": [
+    "0x4fba28c",
+    "0x4fba2db"
+   ],
+   "size": 148,
+   "symbol": "drop_in_place$LT$arc_env_drop..Env",
+   "dependency": "rust-core",
+   "label": "core (rustc 1.95.0) drop_in_place of a 16-byte enum {A(Arc<_> released by 0x5a8d7c0, Option<Arc<_>> released by 0x5a8b3e0), B(Arc<_> at +8 released by 0x5a8e7c0)}, null first word selects B; every Arc::drop_slow called through the GOT [layout-equivalent representative] (0x4f34aa0)"
+  },
+  {
+   "start": "0x57e44e0",
+   "component": "transport",
+   "context": "callers 0x4e49490 (transport net_utils::tcp::typed decode of a 16-byte Drop payload) and 0x57d8f30",
+   "call_sites": [
+    "0x4e498f7",
+    "0x4e49922",
+    "0x4e49937",
+    "0x57d8f3c"
+   ],
+   "size": 148,
+   "symbol": "drop_in_place$LT$arc_env_drop..Env",
+   "dependency": "rust-core",
+   "label": "core (rustc 1.95.0) drop_in_place of a 16-byte enum {A(Arc<_> released by 0x5a8d7c0, Option<Arc<_>> released by 0x5a8b3e0), B(Arc<_> at +8 released by 0x5a8e7c0)}, null first word selects B; every Arc::drop_slow called through the GOT [layout-equivalent representative] (0x57e44e0)"
+  },
+  {
+   "start": "0x5956b80",
+   "component": "node-runtime",
+   "context": "callers 0x594de60 and 0x59d6520 (node-runtime) and the tokio-located task functions 0x5963aa0, 0x5969290",
+   "call_sites": [
+    "0x594deb1",
+    "0x594df34",
+    "0x5963b3b",
+    "0x5963c4e",
+    "0x596937c",
+    "0x59d65f5"
+   ],
+   "size": 148,
+   "symbol": "drop_in_place$LT$arc_env_drop..Env",
+   "dependency": "rust-core",
+   "label": "core (rustc 1.95.0) drop_in_place of a 16-byte enum {A(Arc<_> released by 0x5a8d7c0, Option<Arc<_>> released by 0x5a8b3e0), B(Arc<_> at +8 released by 0x5a8e7c0)}, null first word selects B; every Arc::drop_slow called through the GOT [layout-equivalent representative] (0x5956b80)"
+  }
+ ],
+ "controls": [
+  {
+   "why": "second field of A as a plain Arc (no null test)",
+   "file": "src/lib.rs",
+   "old": "    A(Arc<P1>, Option<Arc<P2>>),\n",
+   "new": "    A(Arc<P1>, Arc<P2>),\n",
+   "min_lost": 3
+  },
+  {
+   "why": "payload types local to the harness crate (drop_slow called directly, not through the GOT)",
+   "file": "src/lib.rs",
+   "old": "use up::*;\n",
+   "new": "pub struct P1 { pub v: Vec<u64>, pub s: String }\npub struct P2 { pub v: Vec<[u64; 3]> }\npub struct P3 { pub s: String, pub w: Vec<u8> }\n",
+   "min_lost": 3
+  }
+ ]
+}

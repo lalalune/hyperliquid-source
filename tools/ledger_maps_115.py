@@ -86,6 +86,8 @@ class Image:
         self.patches = patches or {}
 
     def off(self, va, size=1):
+        if type(va) is not int or type(size) is not int or size < 0:
+            raise ValueError('Image.off requires exact int va and exact int size >= 0')
         for addr, off, sz, typ in self.sec.values():
             if addr and typ != 8 and addr <= va and va + size <= addr + sz:
                 return off + va - addr

@@ -33,6 +33,21 @@ MULTI_FLAG = 0x80000000
 SOURCE_FILE = "table/plain/plain_table_index.cc"
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with AttributeError -- in several paths only after
+    # earlier state had already moved -- instead of the
+    # ValueError every other malformed state gets. Preflight
+    # before any state moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 def _u64(value):
     return value & MASK64
 
@@ -110,6 +125,22 @@ def hex_encode(data, flag):
     if flag == 0:
         return data
     return "".join("%02X" % b for b in data).encode("ascii")
+
+
+def _u32_field(value, name):
+    # The chunked-store entry fields are u32 values in the
+    # 16-byte entry {u32 hash, u32 arg4, u64 next}: only an
+    # exact int inside the u32 range spells one. An oversize
+    # hash bucketed differently from the field it claims to
+    # be (entry.hash % count on the unmasked value), a
+    # negative or oversize arg4 crashed dump with a raw
+    # OverflowError only after the record state had moved,
+    # True aliased arg4 1, and a float/str spelling died
+    # with a raw AttributeError/TypeError at dump instead of
+    # refusing where the field is written.
+    if type(value) is not int or not 0 <= value <= MASK32:
+        raise ValueError("%s must be a u32 field value" % name)
+    return value
 
 
 def _varint_value(value):
@@ -196,6 +227,7 @@ class Histogram:
         self.buckets = [0] * len(self.boundaries)
 
     def record(self, value):
+        _require_fields(self, "boundaries", "min", "max", "count", "sum", "sum_of_squares", "buckets")
         bucket = bucket_index(value, self.boundaries)
         self.buckets[bucket] += 1
         if value < self.min:
@@ -207,11 +239,13 @@ class Histogram:
         self.sum_of_squares = _u64(self.sum_of_squares + value * value)
 
     def average(self):
+        _require_fields(self, "count", "sum")
         if self.count == 0:
             return 0.0
         return self.sum / self.count
 
     def stddev(self):
+        _require_fields(self, "count", "sum", "sum_of_squares")
         if self.count == 0:
             return 0.0
         count = float(self.count)
@@ -224,6 +258,7 @@ class Histogram:
         """Percentile 0x606b260, clamped to [min, max]; an empty
         bucket returns its lower boundary; past the last bucket
         returns (double)max; an empty histogram returns 0.0."""
+        _require_fields(self, "boundaries", "min", "max", "count", "sum", "sum_of_squares", "buckets")
         threshold = self.count * (pct / 100.0)
         if len(self.buckets) == 0:
             return float(self.max)
@@ -252,6 +287,7 @@ class Histogram:
 
     def to_string(self):
         """Renderer 0x606b6f0: the exact ToString text form."""
+        _require_fields(self, "boundaries", "min", "max", "count", "sum", "sum_of_squares", "buckets")
         lines = []
         lines.append("Count: %d Average: %.4f  StdDev: %.2f\n"
                      % (self.count, self.average(), self.stddev()))
@@ -293,8 +329,8 @@ class Entry:
     __slots__ = ("hash", "arg4", "next")
 
     def __init__(self, hash_value, arg4):
-        self.hash = hash_value
-        self.arg4 = arg4
+        self.hash = _u32_field(hash_value, "hash")
+        self.arg4 = _u32_field(arg4, "arg4")
         self.next = None
 
 
@@ -311,6 +347,7 @@ class ChunkedStore:
         self.used_in_last = 0
 
     def append(self, hash_value, arg4):
+        _require_fields(self, "entries_per_chunk", "chunks", "used_in_last")
         if self.used_in_last != self.entries_per_chunk:
             self.chunks[-1].append(Entry(hash_value, arg4))
             self.used_in_last += 1
@@ -319,12 +356,14 @@ class ChunkedStore:
             self.used_in_last = 1
 
     def entries(self):
+        _require_fields(self, "chunks")
         out = []
         for chunk in self.chunks:
             out.extend(chunk)
         return out
 
     def total(self):
+        _require_fields(self, "chunks")
         return sum(len(chunk) for chunk in self.chunks)
 
 
@@ -358,6 +397,7 @@ class PlainTableIndex:
         self.log_records = []
 
     def _log(self, level, text):
+        _require_fields(self, "log_records")
         self.log_records.append((level, text))
 
     def _counter_path(self):
@@ -380,6 +420,21 @@ class PlainTableIndex:
         record the finished run length into the histogram on a key
         change, and append one (hash, arg4) entry per new (or
         re-sampled) key."""
+        _require_fields(self, "boundaries", "histogram", "store", "last_key", "stored_hash",
+                         "total_keys", "run_length", "flag_758", "flag_759",
+                         "sample_interval", "bucket_gate", "ratio",
+                         "bucket_count", "suffix_size", "allocate", "log_records")
+        _require_fields(self.histogram, "boundaries", "min", "max", "count", "sum", "sum_of_squares", "buckets")
+        _require_fields(self.store, "entries_per_chunk", "chunks", "used_in_last")
+        # arg4 is stored as the entry's u32 field on the
+        # flag_758, new-key and re-sample paths: refuse an
+        # unspellable spelling before total_keys, the
+        # histogram or last_key move. On the same-key
+        # counter path arg4 is never stored and stays
+        # unread, as before.
+        if (self.flag_758 or self.flag_759
+                or hex_encode(key, 0) != self.last_key):
+            _u32_field(arg4, "arg4")
         if self.flag_758:
             self.total_keys += 1
             self._main_body(key, arg4)
@@ -396,6 +451,7 @@ class PlainTableIndex:
 
     def compute_bucket_count(self):
         """Bucket-count computer 0x6198230."""
+        _require_fields(self, "bucket_gate", "ratio", "total_keys")
         if self.bucket_gate == 0 or self.ratio <= 0.0:
             return 1
         return int(self.total_keys * (1.0 / self.ratio)) + 1
@@ -404,6 +460,22 @@ class PlainTableIndex:
         """Dump host 0x6198d40: gather the chains, record the final
         run, render and log the histogram, serialize the index.
         Returns (buffer, size)."""
+        _require_fields(self, "boundaries", "histogram", "store", "last_key", "stored_hash",
+                         "total_keys", "run_length", "flag_758", "flag_759",
+                         "sample_interval", "bucket_gate", "ratio",
+                         "bucket_count", "suffix_size", "allocate", "log_records")
+        _require_fields(self.histogram, "boundaries", "min", "max", "count", "sum", "sum_of_squares", "buckets")
+        _require_fields(self.store, "entries_per_chunk", "chunks", "used_in_last")
+        for entry in self.store.entries():
+            _require_fields(entry, "hash", "arg4", "next")
+        # The gather and serializer read each entry's hash
+        # and arg4 as u32 fields: an entry field respelled
+        # after append (slots stay assignable) must refuse
+        # before bucket_count, the chains, the histogram
+        # or the log move, not crash raw mid-serialize.
+        for entry in self.store.entries():
+            _u32_field(entry.hash, "hash")
+            _u32_field(entry.arg4, "arg4")
         self.bucket_count = self.compute_bucket_count()
         count = self.bucket_count
         heads = [None] * count
@@ -424,6 +496,13 @@ class PlainTableIndex:
     def serialize(self, heads, counts):
         """Serializer 0x6198370: [varint bucket_count][varint
         key_count][bucket_count x u32 slots][suffix area]."""
+        _require_fields(self, "bucket_count", "total_keys",
+                        "suffix_size", "allocate", "log_records")
+        for head in heads:
+            node = head
+            while node is not None:
+                _require_fields(node, "arg4", "next")
+                node = node.next
         count = self.bucket_count
         total = (varint_len(count) + varint_len(self.total_keys)
                  + self.suffix_size + count * 4)

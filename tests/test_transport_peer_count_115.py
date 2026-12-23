@@ -222,6 +222,27 @@ class DeletedFieldControls(unittest.TestCase):
         memory.put(0x1000, 0x1122334455667788, 8)
         self.assertEqual(memory.u(0x1000, 8), 0x1122334455667788)
 
+class ImageOffsetU64Guard(unittest.TestCase):
+    def _image(self):
+        img = object.__new__(tool.Image)
+        img.blob = bytes(range(32))
+        img.mapped = [{"address": 0x1000, "offset": 0, "size": 16,
+                       "type": 1}]
+        return img
+
+    def test_offset_and_u64_guards(self):
+        img = self._image()
+        self.assertEqual(img.offset(0x1000), 0)
+        self.assertEqual(img.u64(0x1008),
+                         int.from_bytes(bytes(range(8, 16)), "little"))
+        for va in (float(0x1000), True, "4096"):
+            with self.assertRaises(ValueError):
+                img.offset(va)
+            with self.assertRaises(ValueError):
+                img.u64(va)
+        with self.assertRaises(tool.EvidenceError):
+            img.u64(0x100C)
+
 
 if __name__ == "__main__":
     unittest.main()

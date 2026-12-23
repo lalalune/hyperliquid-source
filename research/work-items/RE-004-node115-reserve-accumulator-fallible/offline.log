@@ -1,0 +1,24 @@
+$ python3 -B research/work-items/RE-004-node115-reserve-accumulator-fallible/check.py --check OBJ   (OBJ = fresh empty directory; runs build.sh OBJ)
+OBJ/t/release/deps
+Linux AMD64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3d4f6d0 713 713 _RINvNtCsoPhPbVFahX_3rmp6encode13write_map_lenQNtNtCsO7tNIs8Jft_9rmp_serde6encode14Fallibl
+0x3d50270 713 713 _RINvNtCsoPhPbVFahX_3rmp6encode15write_array_lenQNtNtCsO7tNIs8Jft_9rmp_serde6encode14Falli
+0x41c6110 1270 1270 _RINvNtNtCsoPhPbVFahX_3rmp6encode3str9write_strQNtNtCsO7tNIs8Jft_9rmp_serde6encode14Fallib
+0x3d517e0 1966 626 _RINvNtNtCsoPhPbVFahX_3rmp6encode4uint10write_uintQNtNtCsO7tNIs8Jft_9rmp_serde6encode14Fal
+0x4199450 486 486 _RNvXsi_NtCsO7tNIs8Jft_9rmp_serde6encodeQINtB5_10SerializerQNtB5_14FallibleWriterENtNtCsho
+0x3bf0e80 641 548 _RINvXNvCsw8unBMCQin_28reserve_accumulator_fallibles3_1__NtB5_10EmaTrackerNtNtCshooDhcIodB
+0x420ef00 448 fallible 392 raw 392 fixed 14 CFI rows 14 relocations
+449 negatives rejected
+$ sizes in this build (nm -S on OBJ/t/release/deps)
+  448 ReserveAccumulator::serialize, FallibleWriter buffer
+  3 ReserveAccumulator::serialize, OnlyBytes
+  1398 ReserveAccumulator::serialize, owned Vec buffer
+  486 rmp serialize_f64, FallibleWriter buffer
+  205 rmp serialize_f64, owned Vec buffer
+$ CONTROL: build.sh without the write_f64 inline(always) step (unchanged rmp 0.8.14 copy)
+  457 ReserveAccumulator::serialize, FallibleWriter buffer
+  3 ReserveAccumulator::serialize, OnlyBytes
+  1398 ReserveAccumulator::serialize, owned Vec buffer
+  59 rmp serialize_f64, FallibleWriter buffer
+  205 rmp serialize_f64, owned Vec buffer
+target: 0x420ef00 448 B (FDE extent); it calls 0x4199450 (486 B) for max_px

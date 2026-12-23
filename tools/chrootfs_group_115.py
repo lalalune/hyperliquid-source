@@ -56,6 +56,25 @@ def _entries(value):
     return None if value is None else _exact(value, 64, "map_entries")
 
 
+def _field(obj, name):
+    # Only an exact str key in the instance dict is the stored
+    # field: a deleted field crashed raw with AttributeError on
+    # the attribute read, and a str-subclass key hash-equal to
+    # name/groups/capacity/pack spelled a field nobody stored
+    # under that name (heap_backed, size and the growth rule
+    # were read from it). Refuse both like every other
+    # malformed spelling here.
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("missing field %s" % name)
+
+
 class OptionGroup:
     """One 0x30-byte element: name string + options base + map pointer."""
 
@@ -69,17 +88,17 @@ class OptionGroup:
     @property
     def heap_backed(self) -> bool:
         """libstdc++ SSO: names longer than 15 chars live on the heap."""
-        return len(_name(self.name).encode()) > SSO_LIMIT
+        return len(_name(_field(self, "name")).encode()) > SSO_LIMIT
 
     @property
     def element_bytes(self) -> int:
         return ELEMENT_SIZE
 
     def __repr__(self) -> str:  # pragma: no cover - debugging aid
-        return (f"OptionGroup(name={_name(self.name)!r}, "
-                f"base=+{_exact(self.base_offset, 64, 'base_offset'):#x}, "
-                f"map={_exact(self.map_addr, 64, 'map_addr'):#x}, "
-                f"entries={_entries(self.map_entries)})")
+        return (f"OptionGroup(name={_name(_field(self, 'name'))!r}, "
+                f"base=+{_exact(_field(self, 'base_offset'), 64, 'base_offset'):#x}, "
+                f"map={_exact(_field(self, 'map_addr'), 64, 'map_addr'):#x}, "
+                f"entries={_entries(_field(self, 'map_entries'))})")
 
 
 class MapEntry:
@@ -98,12 +117,12 @@ class MapEntry:
     @property
     def option_type(self) -> int:
         """Low dword of the pack is the OptionType."""
-        return _exact(self.pack, 64, 'pack') & 0xFFFFFFFF
+        return _exact(_field(self, 'pack'), 64, 'pack') & 0xFFFFFFFF
 
     @property
     def verification(self) -> int:
         """High dword of the pack is the OptionVerification."""
-        return (_exact(self.pack, 64, 'pack') >> 32) & 0xFFFFFFFF
+        return (_exact(_field(self, 'pack'), 64, 'pack') >> 32) & 0xFFFFFFFF
 
 
 class GroupVector:
@@ -119,11 +138,12 @@ class GroupVector:
         # characters/keys/elements as groups, a generator
         # crashed len(), and a phantom element spelled a size
         # the vector never held.
-        if type(self.groups) is not list or any(
+        groups = _field(self, "groups")
+        if type(groups) is not list or any(
                 type(existing) is not OptionGroup
-                for existing in self.groups):
+                for existing in groups):
             raise ValueError("groups must be a list of OptionGroup")
-        return self.groups
+        return groups
 
     @property
     def size(self) -> int:
@@ -147,7 +167,7 @@ class GroupVector:
         groups = self._check_groups()
         size = len(groups)
         group = OptionGroup(name, base_offset, map_addr, map_entries)
-        capacity = _exact(self.capacity, 64, "capacity")
+        capacity = _exact(_field(self, "capacity"), 64, "capacity")
         if capacity > MAX_SIZE:
             raise ValueError("capacity above MAX_SIZE: vector triple broken")
         if capacity < size:

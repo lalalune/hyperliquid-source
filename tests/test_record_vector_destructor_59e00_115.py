@@ -169,3 +169,36 @@ def test_aliased_record_and_heap_element_refused():
         ("free_outer_buffer", 0x600)]
     inline_el = {"inline": True, "capacity": 15}
     assert string_vector([inline_el, inline_el], None) == []
+
+
+def test_respelled_field_keys_refuse_and_null_outer_unread():
+    class Resp(str):
+        pass
+    def respell(record, name):
+        record[Resp(name)] = record.pop(name)
+        return record
+    def refused(fn, what):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(what)
+    for name in ("inlined", "strings", "helpers", "shared",
+                 "plain", "last"):
+        rec = respell(empty_record(), name)
+        refused(lambda rec=rec: destroy_record(rec),
+                "respelled %s accepted" % name)
+        # A null outer begin never walks the record.
+        assert destroy_vector([rec], None) == []
+    for member, field, value in (("inlined", "0x2f8", 1),
+                                 ("helpers", "0x2c0", 1),
+                                 ("plain", "0xb0", 0x40)):
+        rec = empty_record()
+        rec[member] = respell({field: value}, field)
+        refused(lambda rec=rec: destroy_record(rec),
+                "respelled %s field accepted" % member)
+    for name in ("inline", "capacity"):
+        el = respell({"inline": False, "capacity": 7}, name)
+        refused(lambda el=el: string_vector([el], None),
+                "respelled string %s accepted" % name)

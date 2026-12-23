@@ -1,6 +1,6 @@
 > python3 verify.py --builds OUT_DIR
-destinations moved by 8 bytes: 2170 tried, 0 still accepted, 32 reach a GOT slot with the same address
-records reproduced from the three builds
+destinations moved by 8 bytes: 2192 tried, 0 still accepted, 32 reach a GOT slot with the same address
+records reproduced from the four builds
 0x564d700  2188 B, raw equal  2071, operands resolved 32/36, default, <node::hl_node::Args as structopt::StructOptInternal>::augment_clap
     open +0x32f -> 0x64aac08 unmatched
     open +0x3a7 -> 0x64e1cf0 got-unmatched
@@ -90,9 +90,12 @@ records reproduced from the three builds
     open +0xaa0 -> 0x165e9c0 code-unmatched
     open +0xb9d -> 0x165e9c0 code-unmatched
 0x16729c0  1870 B, raw equal  1689, operands resolved 47/47, clap32, clap::errors::Error::invalid_value
-23 functions, 60910 bytes, 57114 raw equal, all equal outside operands
-{'code-body': 184, 'code-name': 98, 'code-raw': 1, 'code-unmatched': 10, 'constant': 133, 'got-body': 249, 'got-name': 190, 'got-raw': 14, 'got-unmatched': 43, 'import': 138, 'jump-table': 1, 'table': 77, 'unmatched': 13}
-rejected bit flips: 56306
+0x2b7b640   348 B, raw equal   296, operands resolved 11/13, safe, hl::args
+    open +0x109 -> 0x2ab8cc0 code-unmatched
+    open +0x14a -> 0x2ab8cc0 code-unmatched
+24 functions, 61258 bytes, 57410 raw equal, all equal outside operands
+{'code-body': 184, 'code-name': 98, 'code-raw': 1, 'code-unmatched': 12, 'constant': 135, 'got-body': 254, 'got-name': 191, 'got-raw': 15, 'got-unmatched': 43, 'import': 140, 'jump-table': 1, 'table': 77, 'unmatched': 13}
+rejected bit flips: 56602
 > python3 verify.py
 0x564d700  2188 B, raw equal  2071, operands resolved 32/36, default, <node::hl_node::Args as structopt::StructOptInternal>::augment_clap
     open +0x32f -> 0x64aac08 unmatched
@@ -183,6 +186,9 @@ rejected bit flips: 56306
     open +0xaa0 -> 0x165e9c0 code-unmatched
     open +0xb9d -> 0x165e9c0 code-unmatched
 0x16729c0  1870 B, raw equal  1689, operands resolved 47/47, clap32, clap::errors::Error::invalid_value
-23 functions, 60910 bytes, 57114 raw equal, all equal outside operands
-{'code-body': 184, 'code-name': 98, 'code-raw': 1, 'code-unmatched': 10, 'constant': 133, 'got-body': 249, 'got-name': 190, 'got-raw': 14, 'got-unmatched': 43, 'import': 138, 'jump-table': 1, 'table': 77, 'unmatched': 13}
-rejected bit flips: 56306
+0x2b7b640   348 B, raw equal   296, operands resolved 11/13, safe, hl::args
+    open +0x109 -> 0x2ab8cc0 code-unmatched
+    open +0x14a -> 0x2ab8cc0 code-unmatched
+24 functions, 61258 bytes, 57410 raw equal, all equal outside operands
+{'code-body': 184, 'code-name': 98, 'code-raw': 1, 'code-unmatched': 12, 'constant': 135, 'got-body': 254, 'got-name': 191, 'got-raw': 15, 'got-unmatched': 43, 'import': 140, 'jump-table': 1, 'table': 77, 'unmatched': 13}
+rejected bit flips: 56602

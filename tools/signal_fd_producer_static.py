@@ -178,6 +178,9 @@ def _segments(data):
 
 
 def va2off(data, va):
+    # A float va returned a float offset and a bool va was read as 0 or 1.
+    if type(va) is not int:
+        raise TypeError('va2off requires exact int va')
     for vaddr, offset, filesz in _segments(data):
         if vaddr <= va < vaddr + filesz:
             return offset + (va - vaddr)
@@ -188,8 +191,8 @@ def read(data, va, size):
     # A bytearray/bytes-subclass data, va=True (bool address reads
     # at 1) or size=True (bool length reads one byte) passed
     # unchecked, so a malformed operand could pin the wrong bytes.
-    if type(data) is not bytes or type(va) is not int or type(size) is not int:
-        raise ValueError('read requires exact bytes data and int va/size')
+    if type(data) is not bytes or type(va) is not int or type(size) is not int or size <= 0:
+        raise ValueError('read requires exact bytes data, exact int va and positive exact int size')
     off = va2off(data, va)
     return data[off:off + size]
 

@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-fp-w9-node-runtime-5aaa630",
+      "target": "node115",
+      "component": "node-runtime",
+      "label": "node-runtime node/src/gossip_rpc.rs <(NodeIp, PeerInfo) as bincode_fork::Encode>::encode (VecWriter, called by VecDeque::encode 0x58272e0, 0x5aaa630) (RE-005-node115-transport-runtime-logic-wave3-byte-matches)",
+      "start": 95069744,
+      "end": 95070005,
+      "target_body_sha256": "ed85ef354617e983c8b80ea374eb3f3271ff16630b42d85dee6997a7ab6fb447",
+      "source_kind": "first-party clean-room rebuild",
+      "source": {
+        "path": "research/work-items/RE-005-node115-m-serialization-a/linked.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 261,
+        "body_sha256": "ed85ef354617e983c8b80ea374eb3f3271ff16630b42d85dee6997a7ab6fb447"
+      },
+      "evidence": "research/work-items/RE-005-node115-m-serialization-a/offline.log",
+      "boundary_basis": "Complete #115 FDE 0xfc5d18, rustc 1.95.0 wire.rs with 5 placed ELF fields"
+    },
+    {
+      "id": "node115-fp-w9-node-runtime-5aa9850",
+      "target": "node115",
+      "component": "node-runtime",
+      "label": "node-runtime node/src/gossip_rpc.rs <GossipStatus as bincode_fork::Encode>::encode (VecWriter, 0x5aa9850) (RE-005-node115-transport-runtime-logic-wave3-byte-matches)",
+      "start": 95066192,
+      "end": 95066583,
+      "target_body_sha256": "e9807d7852f110cd068f13ae54dcc7aae35a00c841286e4b8d56dcb13aab188e",
+      "source_kind": "first-party clean-room rebuild",
+      "source": {
+        "path": "research/work-items/RE-005-node115-m-serialization-a/linked.bin",
+        "encoding": "binary",
+        "offset": 261,
+        "length": 391,
+        "body_sha256": "e9807d7852f110cd068f13ae54dcc7aae35a00c841286e4b8d56dcb13aab188e"
+      },
+      "evidence": "research/work-items/RE-005-node115-m-serialization-a/offline.log",
+      "boundary_basis": "Complete #115 FDE 0xfc5a8c, rustc 1.95.0 wire.rs with 7 placed ELF fields"
+    },
+    {
+      "id": "node115-fp-w9-node-runtime-5aa9710",
+      "target": "node115",
+      "component": "node-runtime",
+      "label": "node-runtime node/src/gossip_rpc.rs <GossipStatus as bincode_fork::Encode>::encode (SizeWriter, 0x5aa9710) (RE-005-node115-transport-runtime-logic-wave3-byte-matches)",
+      "start": 95065872,
+      "end": 95066184,
+      "target_body_sha256": "5959804f8bd652dc6e94345455e8c24af9aeb6b30ac2a8c44ef390bb0af1696d",
+      "source_kind": "first-party clean-room rebuild",
+      "source": {
+        "path": "research/work-items/RE-005-node115-m-serialization-a/linked.bin",
+        "encoding": "binary",
+        "offset": 652,
+        "length": 312,
+        "body_sha256": "5959804f8bd652dc6e94345455e8c24af9aeb6b30ac2a8c44ef390bb0af1696d"
+      },
+      "evidence": "research/work-items/RE-005-node115-m-serialization-a/offline.log",
+      "boundary_basis": "Complete #115 FDE 0xfc5a58, rustc 1.95.0 wire.rs with 7 placed ELF fields"
+    },
+    {
+      "id": "node115-fp-w9-node-runtime-5aaa740",
+      "target": "node115",
+      "component": "node-runtime",
+      "label": "node-runtime node/src/gossip_rpc.rs <&GossipRpcRequest as bincode_fork::Encode>::encode (SizeWriter, 0x5aaa740) (RE-005-node115-transport-runtime-logic-wave3-byte-matches)",
+      "start": 95070016,
+      "end": 95070216,
+      "target_body_sha256": "c462f8b4b864bfa4bda6638b375e70df658306adb0982f24fdbbd65efc282ec1",
+      "source_kind": "first-party clean-room rebuild",
+      "source": {
+        "path": "research/work-items/RE-005-node115-m-serialization-a/linked.bin",
+        "encoding": "binary",
+        "offset": 964,
+        "length": 200,
+        "body_sha256": "c462f8b4b864bfa4bda6638b375e70df658306adb0982f24fdbbd65efc282ec1"
+      },
+      "evidence": "research/work-items/RE-005-node115-m-serialization-a/offline.log",
+      "boundary_basis": "Complete #115 FDE 0xfc5d5c, rustc 1.95.0 wire.rs with 7 placed ELF fields"
+    },
+    {
+      "id": "node115-fp-w9-node-runtime-5aaab70",
+      "target": "node115",
+      "component": "node-runtime",
+      "label": "node-runtime node/src/gossip_rpc.rs <&GossipRpcRequest as bincode_fork::Encode>::encode (VecWriter, 0x5aaab70) (RE-005-node115-transport-runtime-logic-wave3-byte-matches)",
+      "start": 95071088,
+      "end": 95071288,
+      "target_body_sha256": "ba0bcbd9fefd88a551ae7c3e909b15655863dda5b2065e8b3d36525d761ace4d",
+      "source_kind": "first-party clean-room rebuild",
+      "source": {
+        "path": "research/work-items/RE-005-node115-m-serialization-a/linked.bin",
+        "encoding": "binary",
+        "offset": 1164,
+        "length": 200,
+        "body_sha256": "ba0bcbd9fefd88a551ae7c3e909b15655863dda5b2065e8b3d36525d761ace4d"
+      },
+      "evidence": "research/work-items/RE-005-node115-m-serialization-a/offline.log",
+      "boundary_basis": "Complete #115 FDE 0xfc5dd0, rustc 1.95.0 wire.rs with 7 placed ELF fields"
+    },
+    {
+      "id": "node115-fp-w9-node-runtime-5aaac40",
+      "target": "node115",
+      "component": "node-runtime",
+      "label": "node-runtime node/src/gossip_rpc.rs <&GossipRpcResponse as bincode_fork::Encode>::encode (SizeWriter, 0x5aaac40) (RE-005-node115-transport-runtime-logic-wave3-byte-matches)",
+      "start": 95071296,
+      "end": 95072084,
+      "target_body_sha256": "191fe271fe2bcd6b1ef64d28f14ade5b45047f3a2245a042315b90671fe44cb1",
+      "source_kind": "first-party clean-room rebuild",
+      "source": {
+        "path": "research/work-items/RE-005-node115-m-serialization-a/linked.bin",
+        "encoding": "binary",
+        "offset": 1364,
+        "length": 788,
+        "body_sha256": "191fe271fe2bcd6b1ef64d28f14ade5b45047f3a2245a042315b90671fe44cb1"
+      },
+      "evidence": "research/work-items/RE-005-node115-m-serialization-a/offline.log",
+      "boundary_basis": "Complete #115 FDE 0xfc5e00, rustc 1.95.0 wire.rs with 29 placed ELF fields"
+    },
+    {
+      "id": "node115-fp-w9-node-runtime-5aaa810",
+      "target": "node115",
+      "component": "node-runtime",
+      "label": "node-runtime node/src/gossip_rpc.rs <&GossipRpcResponse as bincode_fork::Encode>::encode (VecWriter, 0x5aaa810) (RE-005-node115-transport-runtime-logic-wave3-byte-matches)",
+      "start": 95070224,
+      "end": 95071075,
+      "target_body_sha256": "633be2bbbf1d5becc33995371c57122cbd53bf145f85a68060ce96a1125a1c55",
+      "source_kind": "first-party clean-room rebuild",
+      "source": {
+        "path": "research/work-items/RE-005-node115-m-serialization-a/linked.bin",
+        "encoding": "binary",
+        "offset": 2152,
+        "length": 851,
+        "body_sha256": "633be2bbbf1d5becc33995371c57122cbd53bf145f85a68060ce96a1125a1c55"
+      },
+      "evidence": "research/work-items/RE-005-node115-m-serialization-a/offline.log",
+      "boundary_basis": "Complete #115 FDE 0xfc5d8c, rustc 1.95.0 wire.rs with 29 placed ELF fields"
+    }
+  ]
+}

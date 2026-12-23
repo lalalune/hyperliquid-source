@@ -1,0 +1,20 @@
+control 0x3d5e160 82->86 mixed paid=6:4,9:1
+control 0x3d5e160 82->83 zero paid=1:1
+running 1 test
+filter empty matched 0 paid rows and 11 balances
+filter mixed matched 4 paid rows and 11 balances
+filter miss matched 0 paid rows and 11 balances
+filter zero matched 3 paid rows and 11 balances
+filter edge matched 3 paid rows and 11 balances
+restored 150s+0ns paid=0 pending_users=3 buckets=2 validators=2
+restored 300s+0ns paid=0 pending_users=3 buckets=2 validators=2
+restored 300s+1ns paid=4 pending_users=1 buckets=1 validators=2
+restored 400s+0ns paid=0 pending_users=1 buckets=1 validators=2
+restored 400s+1ns paid=1 pending_users=0 buckets=0 validators=2
+restored 500s+0ns paid=0 pending_users=0 buckets=0 validators=2
+test engine::i3928::restart ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 241 filtered out; finished in 0.11s
+
+future reservation lost
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 241 filtered out; finished in 0.08s

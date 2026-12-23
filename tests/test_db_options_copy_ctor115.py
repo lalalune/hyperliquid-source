@@ -387,5 +387,18 @@ class TestBindings(unittest.TestCase):
                          "f913228d9666811e62d1b98b250436337dd5175476b594bbd3a6cff6ccf35397")
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('FIELDS', lambda: m.default_fields()), ('DBOPTIONS_SIZE', lambda: m.build_image(m.default_fields(), 'src')), ('hashlib', lambda: m.copy_db_options(m.default_fields())), ('struct', lambda: m._put_u64(bytearray(8), 0, 1)), ('PAD_DESTROYED', lambda: m.copy_db_options(m.default_fields())), ('json', lambda: m._canonical_json('{}', 'case')), ('THIS_BASE', lambda: m.default_fields())]
+        for field, call in cases:
+            saved = getattr(m, field)
+            delattr(m, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(m, field, saved)
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,539 @@
+RE-007-i3916-outcome-name-templates a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean cargo +1.95.0 build --release --offline --locked
+clean cargo +1.95.0 build --release --offline --locked
+rejected expand opcode +0 - difference outside relocation fields
+rejected expand target +100 - difference outside relocation fields
+rejected expand target end - difference outside relocation fields
+rejected expand short - extent
+rejected expand placed - unplaced field at +29
+rejected expand missing relocation - difference outside relocation fields
+rejected expand other callee - PLT stub at +123
+rejected expand other GOT symbol - GOT slot 64df498
+expand object 554157415641554154534883ec784889d34885d2790b31ff4889deff15000000004989f748897c246848894c2470741c4889dfff15000000004885c07513bf010000004889deff1500000000b80100000048895c24084889042448894424104531e4eb49b90100000041b801000000488d7c24084c89e64c89f2e800000000488b442410488904244c8b6424180f1f00488b04244a8d3c204c89ee4c89f2ff15000000004829eb4901ef4d01f44c896424184c897c243848895c244048c74424480000000048895c2450c64424600148b87b0000007b0000004889442458488d7c2420488d742438e800000000807c2420000f844d0100004c8b7424284c8b6c2430488b4424084c29e04939c60f87d70000004d85f67414488b04244a8d3c204c89fe4c89f2ff15000000004c29eb4d01ef4d01f44c896424184c897c243848895c244048c74424480000000048895c2450c64424600148b87d0000007d0000004889442458488d7c2420488d742438e800000000837c2420010f85dd000000488b542428488b6c2430488b7c24704c89fee8000000004885c074344c8b68084c8b7010488b4424084c29e04939c60f87affeffff4d85f60f85d2feffffe9e1feffff666666662e0f1f8400000000004c89e04c39642408743e488b0c24c604017b49ffc4e9c3feffffb90100000041b801000000488d7c24084c89e64c89f2e800000000488b442410488904244c8b642418e900ffffffba01000000b90100000041b801000000488d7c24084c89e6e800000000488b44241048890424488b442418eb95488b4424084c29e04839c3777b4885db744e488b3c24eb394c89e04c396424080f8491000000488b0c24c604017b49ffc44c89642418488b4424084c29e04839c30f87a00000004885db7414488b7c24104c01e74c89fe4889daff15000000004901dc4c89642418488b4424684c8960100f104424080f11004883c4785b415c415d415e415f5dc3488d7c2408b90100000041b8010000004c89e64889dae800000000488b442410488904244c8b642418488b3c24eb9a488d7c2408ba01000000b90100000041b8010000004c89e6e800000000488b44241048890424488b442418e93fffffff488d7c2408b90100000041b8010000004c89e64889dae8000000004c8b642418e940ffffffeb004889c3488b7424084885f6740d488b7c241031d2ff15000000004889dfe800000000
+expand target 554157415641554154534883ec784889d34885d2790b31ff4889deff1517e004024989f748897c246848894c2470741c4889dfff15e7df04024885c07513bf010000004889deff15ecdf0402b80100000048895c24084889042448894424104531e4eb49b90100000041b801000000488d7c24084c89e64c89f2e831c4f2ff488b442410488904244c8b6424180f1f00488b04244a8d3c204c89ee4c89f2ff1504e004024829eb4901ef4d01f44c896424184c897c243848895c244048c74424480000000048895c2450c64424600148b87b0000007b0000004889442458488d7c2420488d742438e843bdf3ff807c2420000f844d0100004c8b7424284c8b6c2430488b4424084c29e04939c60f87d70000004d85f67414488b04244a8d3c204c89fe4c89f2ff157cdf04024c29eb4d01ef4d01f44c896424184c897c243848895c244048c74424480000000048895c2450c64424600148b87d0000007d0000004889442458488d7c2420488d742438e8bbbcf3ff837c2420010f85dd000000488b542428488b6c2430488b7c24704c89fee8e94d83ff4885c074344c8b68084c8b7010488b4424084c29e04939c60f87affeffff4d85f60f85d2feffffe9e1feffff666666662e0f1f8400000000004c89e04c39642408743e488b0c24c604017b49ffc4e9c3feffffb90100000041b801000000488d7c24084c89e64c89f2e8abc2f2ff488b442410488904244c8b642418e900ffffffba01000000b90100000041b801000000488d7c24084c89e6e87bc2f2ff488b44241048890424488b442418eb95488b4424084c29e04839c3777b4885db744e488b3c24eb394c89e04c396424080f8491000000488b0c24c604017b49ffc44c89642418488b4424084c29e04839c30f87a00000004885db7414488b7c24104c01e74c89fe4889daff1503de04024901dc4c89642418488b4424684c8960100f104424080f11004883c4785b415c415d415e415f5dc3488d7c2408b90100000041b8010000004c89e64889dae8c8c1f2ff488b442410488904244c8b642418488b3c24eb9a488d7c2408ba01000000b90100000041b8010000004c89e6e897c1f2ff488b44241048890424488b442418e93fffffff488d7c2408b90100000041b8010000004c89e64889dae869c1f2ff4c8b642418e940ffffffeb004889c3488b7424084885f6740d488b7c241031d2ff15d3dc04024889dfe87bf2f501
+rejected validate_names opcode +0 - difference outside relocation fields
+rejected validate_names target +100 - difference outside relocation fields
+rejected validate_names target end - difference outside relocation fields
+rejected validate_names short - extent
+rejected validate_names placed - unplaced field at +53
+rejected validate_names missing relocation - difference outside relocation fields
+rejected validate_names other callee - PLT stub at +53
+rejected validate_names other GOT symbol - GOT slot 64df4a0
+rejected validate_names other string - data bytes at +109
+validate_names object 41574156534883ec304d89ce4889fb4885f6743341bf460000004883fe01740641bf19000000488d7c24184889ce4c89c24c89f1e8000000004c397c2428772566c703a201eb364989d7488d7c24184889ce4c89c24c89f1e80000000048837c242846764266c7039101488d05000000004889430848c743100d000000488b7424184885f67416488b7c242031d24883c4305b415e415fff25000000004883c4305b415e415fc3498b7708498b57104889e74c89f1e80000000048837c24100a7731488b34244885f6740d488b7c240831d2ff1500000000498b7720498b57284889e74c89f1e80000000048837c24100a763766c7039101488d05000000004889430848c7431012000000488b34244885f60f8465ffffff488b7c240831d2ff1500000000e953ffffff488b34244885f60f8409ffffff488b7c240831d2ff1500000000e9f7feffff4889c3488b7424184885f6740d488b7c242031d2ff15000000004889dfe800000000
+validate_names target 41574156534883ec304d89ce4889fb4885f6743341bf460000004883fe01740641bf19000000488d7c24184889ce4c89c24c89f1e847f8ffff4c397c2428772566c703a201eb364989d7488d7c24184889ce4c89c24c89f1e823f8ffff48837c242846764266c7039101488d05810a34fc4889430848c743100d000000488b7424184885f67416488b7c242031d24883c4305b415e415fff2523d804024883c4305b415e415fc3498b7708498b57104889e74c89f1e8c6f7ffff48837c24100a7731488b34244885f6740d488b7c240831d2ff15e8d70402498b7720498b57284889e74c89f1e895f7ffff48837c24100a763766c7039101488d05e10934fc4889430848c7431012000000488b34244885f60f8465ffffff488b7c240831d2ff159bd70402e953ffffff488b34244885f60f8409ffffff488b7c240831d2ff157cd70402e9f7feffff4889c3488b7424184885f6740d488b7c242031d2ff155dd704024889dfe805edf501
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "expand",
+      "component": "risk",
+      "start": 71898208,
+      "end": 71899093,
+      "symbol": "outcome_names::outcome::expand",
+      "source_sha256": "8db9b0c3a32b5f36d7fab7ad213b29348b6aa1d89892932f4d8fd549b293c157",
+      "target_body_sha256": "454c6977ed9f5264e08a9061ecdf247acd872529085ce9bd359bc93b44abdc5f",
+      "raw_equal": 817,
+      "non_relocation_equal": 817,
+      "differing_offsets": [
+        29,
+        30,
+        31,
+        32,
+        53,
+        54,
+        55,
+        56,
+        72,
+        73,
+        74,
+        75,
+        123,
+        124,
+        125,
+        126,
+        160,
+        161,
+        162,
+        163,
+        233,
+        234,
+        235,
+        236,
+        296,
+        297,
+        298,
+        299,
+        369,
+        370,
+        371,
+        372,
+        403,
+        404,
+        405,
+        406,
+        513,
+        514,
+        515,
+        516,
+        561,
+        562,
+        563,
+        564,
+        673,
+        674,
+        675,
+        676,
+        740,
+        741,
+        742,
+        743,
+        789,
+        790,
+        791,
+        792,
+        835,
+        836,
+        837,
+        838,
+        873,
+        874,
+        875,
+        876,
+        881,
+        882,
+        883,
+        884
+      ],
+      "callers": [
+        71900180,
+        71900216,
+        71900309,
+        71900358
+      ],
+      "caller_fdes": [
+        [
+          71900128,
+          71900491
+        ],
+        [
+          71900128,
+          71900491
+        ],
+        [
+          71900128,
+          71900491
+        ],
+        [
+          71900128,
+          71900491
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 29,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 53,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 72,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 123,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 233,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 296,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 369,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 403,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 513,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 561,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 673,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 740,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 789,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 835,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 873,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 881,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 29,
+          "source": "alloc::raw_vec::handle_error",
+          "target": "GOT 64df498 -> RELATIVE 141e264 (FDE start)"
+        },
+        {
+          "offset": 53,
+          "source": "_rjem_malloc",
+          "target": "GOT 64df480 -> RELATIVE 6355830 (FDE start)"
+        },
+        {
+          "offset": 72,
+          "source": "alloc::raw_vec::handle_error",
+          "target": "GOT 64df498 -> RELATIVE 141e264 (FDE start)"
+        },
+        {
+          "offset": 123,
+          "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "target": "direct call to FDE 43bd910..43bd99e"
+        },
+        {
+          "offset": 160,
+          "source": "memcpy",
+          "target": "GOT 64df508 -> GLOB_DAT memcpy"
+        },
+        {
+          "offset": 233,
+          "source": "<core::str::pattern::CharSearcher as core::str::pattern::Searcher>::next_match",
+          "target": "direct call to FDE 43cd290..43cd582"
+        },
+        {
+          "offset": 296,
+          "source": "memcpy",
+          "target": "GOT 64df508 -> GLOB_DAT memcpy"
+        },
+        {
+          "offset": 369,
+          "source": "<core::str::pattern::CharSearcher as core::str::pattern::Searcher>::next_match",
+          "target": "direct call to FDE 43cd290..43cd582"
+        },
+        {
+          "offset": 403,
+          "source": "<outcome_names::m::Map>::get",
+          "target": "direct call to FDE 3cc63e0..3cc653e"
+        },
+        {
+          "offset": 513,
+          "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "target": "direct call to FDE 43bd910..43bd99e"
+        },
+        {
+          "offset": 561,
+          "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "target": "direct call to FDE 43bd910..43bd99e"
+        },
+        {
+          "offset": 673,
+          "source": "memcpy",
+          "target": "GOT 64df508 -> GLOB_DAT memcpy"
+        },
+        {
+          "offset": 740,
+          "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "target": "direct call to FDE 43bd910..43bd99e"
+        },
+        {
+          "offset": 789,
+          "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "target": "direct call to FDE 43bd910..43bd99e"
+        },
+        {
+          "offset": 835,
+          "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "target": "direct call to FDE 43bd910..43bd99e"
+        },
+        {
+          "offset": 873,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 881,
+          "source": "_Unwind_Resume",
+          "target": "PLT stub 63f0a50 -> GOT 64ee178 JUMP_SLOT _Unwind_Resume"
+        }
+      ],
+      "data_hex": {}
+    },
+    {
+      "key": "validate_names",
+      "component": "risk",
+      "start": 71900128,
+      "end": 71900491,
+      "symbol": "outcome_names::outcome::validate_names",
+      "source_sha256": "03dd418f663e9e39ab0d9883aa4de5eb82fb7f99de46263f0123fcaafeccb7fb",
+      "target_body_sha256": "5e8126804de877b8d33fee5b51981f62183656df5c71682d79c567b8dd152f51",
+      "raw_equal": 315,
+      "non_relocation_equal": 315,
+      "differing_offsets": [
+        53,
+        54,
+        55,
+        56,
+        89,
+        90,
+        91,
+        92,
+        109,
+        110,
+        111,
+        112,
+        153,
+        154,
+        155,
+        156,
+        182,
+        183,
+        184,
+        185,
+        212,
+        213,
+        214,
+        215,
+        231,
+        232,
+        233,
+        234,
+        251,
+        252,
+        253,
+        254,
+        289,
+        290,
+        291,
+        292,
+        320,
+        321,
+        322,
+        323,
+        351,
+        352,
+        353,
+        354,
+        359,
+        360,
+        361,
+        362
+      ],
+      "callers": [
+        71887257
+      ],
+      "caller_fdes": [
+        [
+          71886992,
+          71887881
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 53,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 89,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 109,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 182,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 212,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 251,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 289,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 320,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 351,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 359,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 53,
+          "source": "outcome_names::outcome::expand",
+          "target": "direct call to FDE 4491460..44917d5"
+        },
+        {
+          "offset": 89,
+          "source": "outcome_names::outcome::expand",
+          "target": "direct call to FDE 4491460..44917d5"
+        },
+        {
+          "offset": 109,
+          "source": "data:.rodata",
+          "target": "data:.rodata bytes 'name too long' at 7d26d2 equal"
+        },
+        {
+          "offset": 153,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 182,
+          "source": "outcome_names::outcome::expand",
+          "target": "direct call to FDE 4491460..44917d5"
+        },
+        {
+          "offset": 212,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 231,
+          "source": "outcome_names::outcome::expand",
+          "target": "direct call to FDE 4491460..44917d5"
+        },
+        {
+          "offset": 251,
+          "source": "data:.rodata",
+          "target": "data:.rodata bytes 'side name too long' at 7d26c0 equal"
+        },
+        {
+          "offset": 289,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 320,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 351,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 359,
+          "source": "_Unwind_Resume",
+          "target": "PLT stub 63f0a50 -> GOT 64ee178 JUMP_SLOT _Unwind_Resume"
+        }
+      ],
+      "data_hex": {
+        "109": "6e616d6520746f6f206c6f6e67",
+        "251": "73696465206e616d6520746f6f206c6f6e67"
+      }
+    }
+  ]
+}
+expand: 817/885 raw equal, 817/817 outside 17 relocation fields
+validate_names: 315/363 raw equal, 315/315 outside 12 relocation fields
+rc=0

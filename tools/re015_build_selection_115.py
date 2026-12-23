@@ -286,6 +286,12 @@ WINDOWS = (
 )
 
 
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
+
 def authenticate(data, expected=SHA115):
     actual = hashlib.sha256(data).hexdigest()
     if actual != expected:
@@ -637,6 +643,7 @@ def write_tsv(out, name, columns, rows):
 
 
 def collect(data):
+    _require_fields('SHA115', 'FUNCTIONS', 'TRANSFERS', 'REFS', 'BRANCHES', 'LITERALS', 'WINDOWS')
     authenticate(data)
     secs = sections(data)
     _, indexed = unwind_index(data)
@@ -890,6 +897,7 @@ def emit(result, out):
 
 
 def historical_compare(old, new):
+    _require_fields('SHA94', 'SHA115')
     authenticate(old, SHA94)
     authenticate(new, SHA115)
     old_secs, new_secs = sections(old), sections(new)
@@ -953,6 +961,7 @@ def main():
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--compare-94', type=Path)
     args = parser.parse_args()
+    _require_fields('TARGET')
     data = TARGET.read_bytes()
     result = collect(data)
     if args.compare_94 is not None:

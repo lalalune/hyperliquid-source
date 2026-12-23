@@ -194,6 +194,18 @@ for _alias, _w in (("rax", 64), ("eax", 32), ("ax", 16), ("al", 8), ("ah", 8),
 INSN_LINE = re.compile(r"^ ([0-9a-f]+):\t([0-9a-f ]*?)\s*\t(.*)$")
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Insn:
     __slots__ = ("va", "data", "text", "mnemonic", "operands", "comment")
 
@@ -214,9 +226,11 @@ class Insn:
 
     @property
     def end(self):
+        _require_fields(self, "va", "data")
         return self.va + len(self.data)
 
     def comment_target(self):
+        _require_fields(self, "comment")
         m = re.match(r"^([0-9a-f]+)\b", self.comment)
         return int(m.group(1), 16) if m else None
 
@@ -411,7 +425,12 @@ def body_sha256(data, secs, lo, hi):
 
 
 def parse_range(text):
-    lo, hi = text.split("..")
+    if type(text) is not str:
+        raise ValueError('parse_range requires exact str text')
+    parts = text.split("..")
+    if len(parts) != 2:
+        raise ValueError('parse_range requires a lo..hi range')
+    lo, hi = parts
     return int(lo, 16), int(hi, 16)
 
 

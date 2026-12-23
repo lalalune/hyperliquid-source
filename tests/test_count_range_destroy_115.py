@@ -334,6 +334,32 @@ def main():
         check(False, "str subclass element key must raise")
     except ValueError:
         check(True, "str subclass element key raises")
+
+    # Respelled field keys refuse: a str-subclass key is not
+    # the documented obj/element field name.
+    class Resp(str):
+        pass
+    def respell(record, name):
+        record[Resp(name)] = record.pop(name)
+        return record
+    for name in ("count", "counted_base_present",
+                 "counted_elements", "range_begin_present",
+                 "range_elements"):
+        bad = respell(obj(), name)
+        try:
+            destroy_counted_and_range(bad)
+        except ValueError:
+            check(True, "respelled obj %s refused" % name)
+        else:
+            check(False, "respelled obj %s accepted" % name)
+    for name in ("trees", "strings"):
+        bad = obj(counted=[respell(element(), name)])
+        try:
+            destroy_counted_and_range(bad)
+        except ValueError:
+            check(True, "respelled element %s refused" % name)
+        else:
+            check(False, "respelled element %s accepted" % name)
     print("%d checks pass" % CHECKS[0])
 
 

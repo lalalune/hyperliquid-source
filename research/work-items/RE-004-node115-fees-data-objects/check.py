@@ -24,7 +24,7 @@ LOCATIONS = {
 BLOB = ('0x929d7c', 20, 0xfe)
 # field offsets that <&ValidateCrossSupportAddArgs as Debug>::fmt (0x36ccc20) takes, in name order of fields 2..9
 FIELD_OFFSETS = [0x8, 0x10, 0x18, 0x20, 0x28, 0x30, 0x38, 0x40]
-EXPECT = {'equal': ['0x6407988', '0x6468e00', '0x646a1c0', '0x646a1e0'], 'callee': ['0x64690b0']}
+EXPECT = {'equal': ['0x6407988', '0x6468e00', '0x64690b0', '0x646a1c0', '0x646a1e0'], 'callee': []}
 EXPECT_ORIGINAL = {'equal': ['0x6407988'], 'callee': ['0x6468e00', '0x64690b0', '0x646a1c0', '0x646a1e0']}
 
 
@@ -81,7 +81,7 @@ def validate(results, node, windows):
             got = sorted(a for a, r in objs.items() if r['verdict'] == verdict)
             assert got == sorted(addrs), (key, verdict, got)
     fn = results['corrected']['function_0x36ccc20']
-    assert fn and fn['raw_equal_bytes'] == 518, fn
+    assert fn and fn['raw_equal_bytes'] == 518 and fn['verdict'] == 'equal', fn
     return len(VTABLES), len(LOCATIONS)
 
 
@@ -91,8 +91,8 @@ def main():
     assert h == SHA, h
     results = json.loads((HERE / 'results.json').read_text())
     v, l = validate(results, Node(NODE), registered())
-    print(f'decoded vtables: {v}; panic locations: {l}; newly equal fees-only vtables: 3 (0x6468e00 0x646a1c0 0x646a1e0); '
-          'still callee-differs: 0x64690b0')
+    print(f'decoded vtables: {v}; panic locations: {l}; newly equal fees-only vtables: 4 (0x6468e00 0x64690b0 0x646a1c0 0x646a1e0); '
+          '0x36ccc20 equal')
     print('OK')
 
 

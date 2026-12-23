@@ -570,7 +570,10 @@ impl ParsedSimulation {
         let breakdown = compute_mode13_gas(gas_input)
             .ok_or_else(|| RpcError::Execution("intrinsic gas overflow".to_string()))?;
 
-        let base_fee = U256::from_u64(MIN_BASE_FEE_WEI);
+        let tip_block = engine.evm_block_at(engine.latest_height());
+        let base_fee = U256::from_u64(
+            tip_block.map_or(MIN_BASE_FEE_WEI, |block| block.base_fee_per_gas),
+        );
         let (max_fee, effective_price) = if let Some(price) = self.explicit_gas_price {
             (price, price)
         } else if let Some(max_fee) = self.max_fee_per_gas {
@@ -645,9 +648,11 @@ impl ParsedSimulation {
         let ctx = ExecContext {
             block: BlockContext {
                 number: engine.latest_height(),
-                timestamp: engine.exchange_time_ms() / 1_000,
+                timestamp: tip_block
+                    .map_or_else(|| engine.exchange_time_ms() / 1_000, |block| block.timestamp),
                 coinbase: [0u8; 20],
-                gas_limit: engine.evm_block_gas_limit(),
+                gas_limit: tip_block
+                    .map_or_else(|| engine.evm_block_gas_limit(), |block| block.gas_limit),
                 base_fee,
                 prevrandao: [0u8; 32],
                 chain_id,

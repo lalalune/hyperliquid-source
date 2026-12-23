@@ -77,12 +77,21 @@ def _exact(value, name, mask=MASK64):
 
 def _field(obj, name):
     # A deleted modelled field crashed raw with AttributeError
-    # instead of refusing before the descriptor moves.
+    # instead of refusing before the descriptor moves. Only an
+    # exact str key in the instance dict is the stored field:
+    # getattr also spelled a deleted slot through a class
+    # attribute and found a str-subclass dict key through hash
+    # equality, so grow() sized/stored a descriptor nobody stored.
     try:
-        return getattr(obj, name)
+        state = object.__getattribute__(obj, "__dict__")
     except AttributeError:
-        raise ValueError("%s is missing field %r"
-                         % (type(obj).__name__, name))
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("%s is missing field %r"
+                     % (type(obj).__name__, name))
 
 
 class GrowthFailure(Exception):
@@ -217,6 +226,14 @@ def grow(buf, length, additional, forwarded, elem_size, allocator):
         if word1 == 0:
             raise GrowthFailure("capacity overflow")
         raise AllocFailure(word1, _exact(word2, "result word +0x10"))
+    # The callee publishes success only for a non-null allocator
+    # return (a null return takes tag 1 with the alignment as
+    # word1), and this routine's new capacity is at least the
+    # minimum 1, so a success word1 of 0 is no allocation the
+    # descriptor can hold: storing it would leave capacity over
+    # null storage. Refuse before the descriptor moves.
+    if word1 == 0:
+        raise ValueError("success result word is a null data pointer")
     # The result word is stored to descriptor +0x08 as one qword.
     buf.data_ptr = word1
     buf.capacity = cap

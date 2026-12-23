@@ -429,3 +429,17 @@ class UnsignedModelTagDomainTests(unittest.TestCase):
                 self.assertEqual(
                     m.unsigned_model(value, 251, 65536, 32,
                                      [251, 252, 253]).hex(), expected)
+
+class SectionExactFieldKeysTest(unittest.TestCase):
+    def test_respelled_section_fields_refused(self):
+        class Resp(str):
+            pass
+
+        sec = dict(name='data', type=1, flags=6, address=0x1000,
+                   offset=0, size=32)
+        self.assertEqual(m.mapping([sec], 0x1000, 1)[1], 0)
+        for field in ('name', 'type', 'flags', 'address', 'offset', 'size'):
+            respelled = {Resp(k) if k == field else k: v
+                         for k, v in sec.items()}
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                m.mapping([respelled], 0x1000, 1)

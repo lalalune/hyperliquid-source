@@ -31,7 +31,14 @@ EXPECTED = MappingProxyType({
 })
 
 
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
+
 def extract(data):
+    _require_fields('TARGET_SHA256', 'EXPECTED', 'sections', 'eh_frame_records')
     if type(data) is not bytes:
         raise ValueError('extract requires exact bytes binary')
     actual_hash = hashlib.sha256(data).hexdigest()
@@ -100,6 +107,7 @@ def extract(data):
 
 
 def main():
+    _require_fields('TARGET')
     parser = argparse.ArgumentParser()
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--binary', type=Path, default=TARGET)

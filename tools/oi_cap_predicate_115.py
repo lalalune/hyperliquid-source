@@ -103,6 +103,8 @@ class Image:
         self.starts = sorted(ends)
 
     def offset(self, va):
+        if type(va) is not int:
+            raise ValueError('Image.offset requires exact int va')
         for section in self.mapped:
             if section["address"] <= va < section["address"] + section["size"]:
                 return va - section["address"] + section["offset"]
@@ -1057,6 +1059,8 @@ def threshold(value, bug=None):
 
 
 def lookup(table, key):
+    if type(table) is not dict or type(key) is not int or not 0 <= key <= MASK[8]:
+        raise ValueError('lookup requires exact dict table and exact int qword key')
     return table.get(key)
 
 

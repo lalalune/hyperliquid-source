@@ -307,6 +307,10 @@ def demand(condition, message):
     # non-str message was accepted as the failure text.
     if type(condition) is not bool or type(message) is not str:
         raise ValueError('demand requires exact bool condition and str message')
+    try:
+        message.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('demand message must be UTF-8 text') from None
     if not condition:
         raise ValueError(message)
 

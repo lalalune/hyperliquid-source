@@ -1,5 +1,5 @@
-"""RE-002 vendored-crates p16: rebuild serde_bytes ByteBufVisitor::{visit_bytes, visit_str} for rmp_serde and compare
-them with node #115 FDEs 0x3f47580 and 0x3f47980. Usage: verify.py [--write]. MIT licensed."""
+"""RE-002 vendored-crates p16: rebuild serde_bytes ByteBufVisitor::{visit_bytes, visit_str,
+visit_seq x2} for rmp_serde and compare them with node #115 FDEs 0x3f47580, 0x3f47980, 0x3f475f0 and 0x3f47770. Usage: verify.py [--write]. MIT licensed."""
 import hashlib
 import io
 import json
@@ -21,10 +21,16 @@ from fde_extents import eh_frame_records  # noqa: E402
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 VISITOR = "<serde_bytes::bytebuf::ByteBufVisitor as serde_core::de::Visitor>::"
 FUNCS = [(0x3F47580, 0x3F475EB, VISITOR + "visit_bytes::<rmp_serde::decode::Error>"),
-         (0x3F47980, 0x3F479F0, VISITOR + "visit_str::<rmp_serde::decode::Error>")]
+         (0x3F47980, 0x3F479F0, VISITOR + "visit_str::<rmp_serde::decode::Error>"),
+         (0x3F475F0, 0x3F4776B, VISITOR + "visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::"
+          "Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>"),
+         (0x3F47770, 0x3F47980, VISITOR + "visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, "
+          "rmp_serde::config::DefaultConfig>>")]
 CALLER_FDE = (0x333C8C0, 0x333D08D)
 CALLER_SYMBOL = "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<serde_bytes::bytebuf::ByteBufVisitor>"
 GOTPCRELX = 9
+PC32, PLT32 = 2, 4
+KINDS = (GOTPCRELX, PC32, PLT32)
 
 
 def check(ok, why):
@@ -44,7 +50,7 @@ def demangle(names):
 def build():
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         env = dict(os.environ, CARGO_TARGET_DIR=tmp, CARGO_INCREMENTAL="0",
-                   RUSTFLAGS="-Csymbol-mangling-version=v0 -Csave-temps")
+                   RUSTFLAGS="-Csymbol-mangling-version=v0 -Csave-temps -Cllvm-args=-import-instr-limit=70")
         for k in ("CARGO_ENCODED_RUSTFLAGS", "RUSTC_BOOTSTRAP"):
             env.pop(k, None)
         cmd = ["cargo", "+1.95.0", "build", "--release", "--offline", "--locked", "--quiet"]
@@ -53,7 +59,7 @@ def build():
         check(res.returncode == 0, "build failed: " + res.stderr[-2000:])
         want = {f[2]: None for f in FUNCS}
         callers = 0
-        for obj in sorted(Path(tmp, "release/deps").glob("p16_bytebuf_visitor-*.rcgu.o")):
+        for obj in sorted(Path(tmp, "release/deps").glob("p16b-*.p16l-*.rcgu.o")):
             data = obj.read_bytes()
             if data[:4] != b"\x7fELF":
                 continue
@@ -109,7 +115,9 @@ class Target:
         check(self.fdes.get(start) == end, "FDE extent %#x" % start)
         return self.read(start, end - start)
 
-    def destination(self, start, body, off):
+    def destination(self, start, body, off, kind=GOTPCRELX, addend=-4):
+        if kind != GOTPCRELX:
+            return "direct %#x" % (start + off - addend + struct.unpack_from("<i", body, off)[0])
         slot = start + off + 4 + struct.unpack_from("<i", body, off)[0]
         if slot in self.relative:
             return "GOT %#x -> %#x" % (slot, self.relative[slot])
@@ -132,7 +140,7 @@ def compare(body, edges, captured):
     check(len(body) == len(captured), "extent")
     mask = set()
     for off, kind, addend, _ in edges:
-        check(kind == GOTPCRELX and addend == -4, "relocation kind at +%d" % off)
+        check(kind in KINDS and (kind == PC32 or addend == -4), "relocation kind at +%d" % off)
         check(body[off:off + 4] == bytes(4), "unplaced field")
         mask.update(range(off, off + 4))
     diffs = [i for i in range(len(body)) if body[i] != captured[i]]
@@ -142,12 +150,12 @@ def compare(body, edges, captured):
 
 def controls(built, captured):
     flip = lambda b, i: b[:i] + bytes([b[i] ^ 1]) + b[i + 1:]
-    (b0, e0), (b1, e1) = built
-    t0, t1 = captured
+    (b0, e0), (b1, e1) = built[:2]
+    t0, t1 = captured[:2]
     cases = [("opcode +0", flip(b0, 0), e0, t0), ("target +20", b0, e0, flip(t0, 20)),
              ("target +3", b1, e1, flip(t1, 3)), ("short", b0[:-1], e0, t0),
              ("swapped bodies", b0, e0, t1), ("missing relocations", b0, [], t0),
-             ("PLT32 kind", b1, [(o, 4, a, n) for o, k, a, n in e1], t1)]
+             ("R_X86_64_64 kind", b1, [(o, 1, a, n) for o, k, a, n in e1], t1)]
     for label, b, e, c in cases:
         try:
             compare(b, e, c)
@@ -178,7 +186,7 @@ def main():
         check(start in calls, "no direct call from the any_inner caller to %#x" % start)
         rel = []
         for off, kind, addend, sym in edges:
-            dest = tgt.destination(start, cap, off)
+            dest = tgt.destination(start, cap, off, kind, addend)
             check(bindings.setdefault(sym, dest) == dest, "symbol %s bound to two slots" % sym)
             rel.append(dict(offset=off, type=kind, addend=addend, width=4, source=sym, target=dest))
         records.append(dict(start=start, end=end, symbol=name, offset=len(blob), length=len(body),

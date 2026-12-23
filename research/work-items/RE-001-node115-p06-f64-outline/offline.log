@@ -1,0 +1,16 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-001-node115-p06-f64-outline/build.sh $TMPDIR/f64
+patched rmp-serde serialize_f64 of &mut Serializer at byte 19844
+    Finished `release` profile [optimized] target(s) in 27.65s
+0000000000000000 0000000000000003 T <p06f64::EmaTracker as serde_core::ser::Serialize>::serialize::<rmp_serde::bytes::OnlyBytes>
+0000000000000000 00000000000003be T <p06f64::EmaTracker as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>
+0000000000000000 0000000000000224 T <p06f64::EmaTracker as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>
+0000000000000000 0000000000000342 T <p06f64::VmbFloat as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>
+$ python3 research/work-items/RE-001-node115-p06-f64-outline/census.py --verify --rebuild $TMPDIR/f64/obj
+verified 2 windows 1382 bytes 1278 raw-equal
+$ python3 research/work-items/RE-001-node115-p06-f64-outline/census.py --verify
+verified 2 windows 1382 bytes 1278 raw-equal
+$ python3 (list census.json windows: start, size, raw-equal, component, operands, symbol)
+0x3673480 834 793 abci {'constant': 3, 'function': 10} <p06f64::VmbFloat as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode:
+0x3bf0e80 548 485 exchange {'constant': 6, 'function': 13} <p06f64::EmaTracker as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encod

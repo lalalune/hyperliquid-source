@@ -186,6 +186,10 @@ CALLS = [
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('requirement condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('requirement message must be exact str')
     if not condition:
         raise ValueError(message)
 
@@ -490,6 +494,10 @@ def close_case(result, errno):
 
 
 def template(raw, literal, second_argument=False):
+    if type(raw) is not bytes or type(literal) is not bytes:
+        raise ValueError('template requires exact bytes raw/literal')
+    if type(second_argument) is not bool:
+        raise ValueError('template requires exact bool second_argument')
     tail = b'\xc0\x00' if second_argument else b'\x00'
     expected = b'\xc0' + bytes([len(literal)]) + literal + tail
     require(raw == expected, 'format template bytes changed')
@@ -526,6 +534,9 @@ def time_operands(image):
 
 
 def hour_case(n, top, factor, bits, limit):
+    require(type(n) is int and type(top) is int and type(factor) is int
+            and type(bits) is int and type(limit) is int,
+            'hour_case requires exact int operands')
     require(0 <= n < (1 << 32), 'hour input outside u32')
     if n >= top:
         return 'overflow_diagnostic', '', ''

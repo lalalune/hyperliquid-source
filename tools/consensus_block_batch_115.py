@@ -549,6 +549,20 @@ def decode_range(image, start, end):
     return rows
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError -- in some paths only after
+    # state had already moved -- instead of the ValueError every
+    # other malformed state gets. Preflight before anything moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Memory:
     def __init__(self, image):
         self.image = image
@@ -560,11 +574,13 @@ class Memory:
         self.overlay = None
 
     def reset(self, used=HEAP_SIZE):
+        _require_fields(self, "image", "stack", "heap", "stack_base", "fresh", "statics", "overlay")
         """Refill the stack and the first `used` heap bytes; the rest must still be untouched."""
         self.stack[:] = self.fresh[0]
         self.heap[:used] = memoryview(self.fresh[1])[:used]
 
     def locate(self, addr, count):
+        _require_fields(self, "image", "stack", "heap", "stack_base", "fresh", "statics", "overlay")
         if self.stack_base <= addr and addr + count <= STACK_TOP:
             return self.stack, addr - self.stack_base
         if HEAP_BASE <= addr and addr + count <= HEAP_BASE + HEAP_SIZE:
@@ -574,21 +590,25 @@ class Memory:
         return None, 0
 
     def read(self, addr, count):
+        _require_fields(self, "image", "stack", "heap", "stack_base", "fresh", "statics", "overlay")
         return int.from_bytes(self.bytes_at(addr, count), "little")
 
     def write(self, addr, count, value):
+        _require_fields(self, "image", "stack", "heap", "stack_base", "fresh", "statics", "overlay")
         buffer, at = self.locate(addr, count)
         if buffer is None:
             raise Halt("write outside stack and heap: %#x" % addr)
         buffer[at:at + count] = (value & MASK.get(count, (1 << (8 * count)) - 1)).to_bytes(count, "little")
 
     def put_bytes(self, addr, data):
+        _require_fields(self, "image", "stack", "heap", "stack_base", "fresh", "statics", "overlay")
         buffer, at = self.locate(addr, len(data))
         if buffer is None:
             raise Halt("write outside stack and heap: %#x" % addr)
         buffer[at:at + len(data)] = data
 
     def bytes_at(self, addr, count):
+        _require_fields(self, "image", "stack", "heap", "stack_base", "fresh", "statics", "overlay")
         buffer, at = self.locate(addr, count)
         if buffer is not None:
             return bytes(buffer[at:at + count])
@@ -601,6 +621,7 @@ class Memory:
         return bytes(self.image.blob[offset:offset + count])
 
     def copy(self, dst, src, count):
+        _require_fields(self, "image", "stack", "heap", "stack_base", "fresh", "statics", "overlay")
         self.put_bytes(dst, self.bytes_at(src, count))
 
 class Machine:
@@ -1645,12 +1666,16 @@ GARB = bytes([FILL]) * 0x48
 def u64(data, at):
     if type(data) not in (bytes, bytearray) or type(at) is not int:
         raise ValueError('u64 requires exact bytes/bytearray data and exact int offset')
+    if not 0 <= at <= len(data) - 8:
+        raise ValueError('u64 offset out of range for data')
     return struct.unpack_from("<Q", data, at)[0]
 
 
 def hash_of(value):
     if type(value) is not int:
         raise ValueError('hash_of requires exact int value')
+    if not 0 <= value < (1 << 32):
+        raise ValueError('hash_of value out of range for 4-byte prefix')
     """A 32 byte hash ordered like its integer: 4 big-endian bytes then a sha256 tail."""
     return value.to_bytes(4, "big") + hashlib.sha256(b"h%d" % value).digest()[:K32 - 4]
 

@@ -347,6 +347,28 @@ def rb_erase(nodes, node_size):
     if type(node_size) is not int or node_size not in (0x30, 0x60):
         raise ValueError("node_size is not a modelled node size: %r"
                          % (node_size,))
+    # Validate the whole tree before freeing anything: a dict
+    # subclass can spell children/id through its own get() that
+    # it never held, a missing id crashed raw after the right
+    # subtree was already walked, a non-dict node crashed raw on
+    # .get, and a cycle recursed until RecursionError. Only
+    # exact dicts with an id and exact-dict/None children, seen
+    # once each, are nodes either helper frees.
+    seen = set()
+    stack = [nodes]
+    while stack:
+        node = stack.pop()
+        if node is None:
+            continue
+        if type(node) is not dict or "id" not in node \
+                or not set(node) <= {"id", "left", "right"}:
+            raise ValueError("node is not a modelled RB node: %r"
+                             % (node,))
+        if id(node) in seen:
+            raise ValueError("RB tree node seen twice (cycle/shared)")
+        seen.add(id(node))
+        stack.append(node.get("right"))
+        stack.append(node.get("left"))
     freed = []
 
     def erase(node):
@@ -364,12 +386,35 @@ def destroy_flush_job_info(info):
     """The 0x5ecd650 unique_ptr<FlushJobInfo> destructor: 13 strings,
     two maps at +0x2d0/+0x300 (0x60-byte nodes), one vector at +0x328
     of 0x38-byte elements."""
+    # Validate the whole shape before tracing: a non-dict info
+    # crashed with a raw AttributeError, a str strings/maps was
+    # iterated per character (disposing/erasing names that were
+    # never modelled), a non-str item crashed with a raw
+    # TypeError, and a str-subclass key was read as the
+    # documented field. Missing fields keep their defaults,
+    # extra keys stay unread, and vector_len keeps its qword
+    # masking.
+    if type(info) is not dict:
+        raise ValueError("flush job info must be an exact dict")
+    for field in ("strings", "maps", "vector_len"):
+        if any(key == field and type(key) is not str for key in info):
+            raise ValueError(
+                "flush job info field %r must use an exact str key"
+                % (field,))
+    strings = info.get("strings", [])
+    maps = info.get("maps", [])
+    if type(strings) is not list or type(maps) is not list or any(
+            type(name) is not str for name in strings + maps):
+        raise ValueError(
+            "flush job info strings/maps must be exact lists "
+            "of exact str names")
+    vector_len = _qword("vector_len", info.get("vector_len", 0))
     trace = []
-    for name in info.get("strings", []):
+    for name in strings:
         trace.append("dispose_string:" + name)
-    for name in info.get("maps", []):
+    for name in maps:
         trace.append("erase_map:" + name)
-    for i in range(_qword("vector_len", info.get("vector_len", 0))):
+    for i in range(vector_len):
         trace.append("destroy_vector_element:%d" % i)
     trace.append("delete_0x340")
     return trace
@@ -383,8 +428,19 @@ def memtable_dtor_order():
 def concurrent_arena_d1(arena):
     """ConcurrentArena D1 (0x5f10180): install the Arena vtable, call
     Arena::~Arena(this+0x60), operator delete[] on *(this+0x48)."""
+    # The arena is the documented plain dict holding the blocks
+    # pointer at +0x48: a non-dict crashes raw on .get, a dict
+    # subclass spells the pointer through its own get, a missing
+    # blocks field silently skips the delete[], and a bool/float/
+    # string spelling (False/0/"" included) is not the pointer
+    # operator delete[] receives. None and the null qword skip it.
+    if type(arena) is not dict or any(
+            type(key) is not str for key in arena) or \
+            set(arena) != {"blocks"}:
+        raise ValueError("arena must be an exact dict with a blocks field")
+    blocks = arena["blocks"]
     trace = ["install_arena_vtable", "arena_dtor"]
-    if arena.get("blocks") is not None:
+    if blocks is not None and _qword("blocks", blocks) != 0:
         trace.append("delete_array_blocks")
     return trace
 

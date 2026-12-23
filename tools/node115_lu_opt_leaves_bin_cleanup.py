@@ -45,6 +45,10 @@ def check(cond, msg):
 
 def va_to_off(data, va):
     """Program-header VA -> file offset; None if VA is outside file data."""
+    # A float va in range returned a float offset (and bool va
+    # silently fell through to None); require an exact int va.
+    if type(va) is not int:
+        raise TypeError("va_to_off requires exact int va")
     e_phoff = struct.unpack("<Q", data[0x20:0x28])[0]
     e_phentsize = struct.unpack("<H", data[0x36:0x38])[0]
     e_phnum = struct.unpack("<H", data[0x38:0x3a])[0]
@@ -101,14 +105,16 @@ def collect_ranges(node, out, in_exhibits=False):
                 continue
             collect_ranges(val, out, in_exhibits)
     elif isinstance(node, list):
+        # type(x) is int, not isinstance: bool is an int subclass, so
+        # [True, end] was collected as the plausible range (1, end).
         if in_exhibits and len(node) == 2 and all(
-                isinstance(x, int) for x in node):
+                type(x) is int for x in node):
             out.append((node[0], node[1]))
             return
         for item in node:
             if isinstance(item, dict) and in_exhibits and \
-                    isinstance(item.get("start"), int) and \
-                    isinstance(item.get("end"), int):
+                    type(item.get("start")) is int and \
+                    type(item.get("end")) is int:
                 out.append((item["start"], item["end"]))
                 # Still walk the item for nested range fields, but the
                 # start/end pair itself is already collected.

@@ -244,6 +244,18 @@ class Arena115:
             raise ValueError("cannot install a null block")
         hint = _u64(hint)
         size = _u64(size)
+        # The installed block spans [block, block + hint) and must
+        # hold the size-byte allocation: a hint below the size (the
+        # grow arm installs the gate value as the hint, so a gate
+        # below the request reaches here) wraps remaining to nearly
+        # 2**64 and parks the cursor past the block end, and a
+        # block whose span wraps the address space installs an end
+        # below the block start. Neither spelling is a block any
+        # allocator can hand back; refuse before any field write.
+        if size > hint:
+            raise ValueError("installed block is smaller than the allocation")
+        if block > MASK64 - hint:
+            raise ValueError("installed block span wraps the address space")
         self.remaining = _u64(hint - size)
         if _exact(consume, "consume") & 0xFF:
             self.cursor = _u64(block + size)

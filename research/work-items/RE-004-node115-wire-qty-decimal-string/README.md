@@ -67,3 +67,11 @@ python3 -m unittest tests.test_assets_wire_qty_decimal_string_115 -v
 ```
 
 No captured executable was run. License: MIT for the new code and text.
+
+## Offline rebuild and operand content (2026-12-19)
+
+- Reproducibility: the harness took rust_decimal 1.36.0 and jemalloc from a local crates.io cache, so census.py --rebuild failed on a machine without that cache ("no matching package named rust_decimal"). harness/Cargo.toml now patches every crate to sources vendored in the repository. harness/rust_decimal-shim is a manifest-only package: it compiles the unmodified rust_decimal 1.36.0 sources at src/hl-node/vendor/rust_decimal-1.36.0 with the std feature and without the optional dependencies (borsh, serde, rkyv, ...), which are not vendored. Its build script writes empty crate docs in place of the README conversion. The Cargo.lock is reduced to those path packages. The rebuild reproduces the committed body (bodies.bin unchanged).
+- Operand content: the operand-content audit (tools/operand_audit_115.py) found that the unwrap reported l1/src/lib.rs:19:35, while node 115 reports l1/src/wire_qty.rs:29:48. The function now lives in harness/l1/src/wire_qty.rs with its unwrap on line 29, column 48. The body is unchanged and the audit passes.
+
+The log is at the end of offline.log. Byte counts are unchanged.
+

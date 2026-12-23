@@ -1,0 +1,57 @@
+{
+ "objects": "*.rcgu.o",
+ "targets": [
+  {
+   "start": "0x2ac88f0",
+   "size": 35,
+   "symbol": "net_utils..tcp..incoming..Listener..bind_once",
+   "component": "transport",
+   "dependency": "rust-core",
+   "label": "core (rustc 1.95.0) drop_in_place::<net_utils::tcp::incoming::Listener::bind_once::{{closure}}>: future of the async fn awaiting tokio TcpListener::bind(SocketAddr) with the address live across the await; drops the pending io::Error of the ready to_socket_addrs result (0x2ac88f0)",
+   "context": "only caller node-runtime Listener bind poll 0x2a64130 (net_utils AsyncSleepRetry bind retry)",
+   "call_sites": [
+    "0x2a64614"
+   ]
+  },
+  {
+   "start": "0x2cab610",
+   "size": 35,
+   "symbol": "net_utils..tcp..incoming..Listener..bind_once",
+   "component": "transport",
+   "dependency": "rust-core",
+   "label": "core (rustc 1.95.0) drop_in_place::<net_utils::tcp::incoming::Listener::bind_once::{{closure}}>: future of the async fn awaiting tokio TcpListener::bind(SocketAddr) with the address live across the await; drops the pending io::Error of the ready to_socket_addrs result (0x2cab610)",
+   "context": "only caller 0x2b90a79 (unwind path of a listener bind retry poll, second instance)",
+   "call_sites": [
+    "0x2b90a79"
+   ]
+  },
+  {
+   "start": "0x5a5ba20",
+   "size": 35,
+   "symbol": "net_utils..tcp..incoming..Listener..bind_once",
+   "component": "transport",
+   "dependency": "rust-core",
+   "label": "core (rustc 1.95.0) drop_in_place::<net_utils::tcp::incoming::Listener::bind_once::{{closure}}>: future of the async fn awaiting tokio TcpListener::bind(SocketAddr) with the address live across the await; drops the pending io::Error of the ready to_socket_addrs result (0x5a5ba20)",
+   "context": "only caller 0x5a5f5d6 (unwind path of a listener bind retry poll, third instance)",
+   "call_sites": [
+    "0x5a5f5d6"
+   ]
+  }
+ ],
+ "controls": [
+  {
+   "why": "no never-inlined second user of drop_in_place::<io::Error>",
+   "file": "src/main.rs",
+   "old": "    keep(std::io::Error::last_os_error());\n",
+   "new": "",
+   "min_lost": 3
+  },
+  {
+   "why": "listen future never polled (no bind retry poll instantiated)",
+   "file": "src/main.rs",
+   "old": "    poll1(net_utils::tcp::listener::listen(a));\n",
+   "new": "",
+   "min_lost": 3
+  }
+ ]
+}

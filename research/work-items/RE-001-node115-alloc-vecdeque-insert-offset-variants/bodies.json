@@ -1,0 +1,166 @@
+{
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "recipe": "probe: rlib, pic, embed-bitcode, opt-level 3, overflow-checks, codegen-units 16, save-temps; driver: same flags plus -C lto=thin; bodies from the post-ThinLTO probe object",
+ "bodies": [
+  {
+   "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h7e260e2de4a0d83eE",
+   "element_size": 200,
+   "drop_offset": 24,
+   "offset": 0,
+   "length": 286,
+   "body_sha256": "84a9d94f1bb2853cc943123ed8ec4d8aa5c80eb7cc81da67a86c870883c0614d",
+   "relocations": [
+    {
+     "offset": 43,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4grow17h959a2a699d616f94E"
+    },
+    {
+     "offset": 114,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".text._ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9wrap_copy17h09f999bdbe922eaeE"
+    },
+    {
+     "offset": 167,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".text._ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9wrap_copy17h09f999bdbe922eaeE"
+    },
+    {
+     "offset": 226,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 233,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.02b21ba58e288ae55d08f01f3fdb7f56.0"
+    },
+    {
+     "offset": 240,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.02b21ba58e288ae55d08f01f3fdb7f56.2"
+    },
+    {
+     "offset": 251,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt"
+    },
+    {
+     "offset": 268,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr44drop_in_place$LT$probe..E$LT$0_usize$GT$$GT$17h21ff05959c94256bE.llvm.11487973250942718418"
+    },
+    {
+     "offset": 276,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 282,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  },
+  {
+   "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h3c32cc0f1f5746e4E",
+   "element_size": 616,
+   "drop_offset": 8,
+   "offset": 286,
+   "length": 286,
+   "body_sha256": "70324610f32c1b80ad786b640e552afdfcc9debb5ca0cdf623568bea3272dfc0",
+   "relocations": [
+    {
+     "offset": 43,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4grow17h81fd15fecb3f826aE"
+    },
+    {
+     "offset": 114,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".text._ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9wrap_copy17h1a144c79e64279a2E"
+    },
+    {
+     "offset": 167,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".text._ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9wrap_copy17h1a144c79e64279a2E"
+    },
+    {
+     "offset": 226,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 233,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.02b21ba58e288ae55d08f01f3fdb7f56.0"
+    },
+    {
+     "offset": 240,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.02b21ba58e288ae55d08f01f3fdb7f56.2"
+    },
+    {
+     "offset": 251,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt"
+    },
+    {
+     "offset": 268,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr45drop_in_place$LT$probe..E$LT$54_usize$GT$$GT$17h52016948eb29dc0eE.llvm.11487973250942718418"
+    },
+    {
+     "offset": 276,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 282,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  }
+ ]
+}

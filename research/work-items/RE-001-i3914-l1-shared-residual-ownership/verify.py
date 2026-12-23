@@ -17,6 +17,8 @@ Anchor forms (underscore stands for a space in text):
   M:addr           same code as addr once relative displacements are masked
   B:lo:hi:path     lo and hi reference path, this lies between, at most 20 ranges apart
   N:addr:path:n    addr references path and is at most n ranges away
+  O:addr           addr is the only function that references this one: no other rel32 field anywhere in
+                   the unwind-covered code ends at its start, and no relocated pointer holds it
   R:lo:hi          between lo and hi; hi references the raw signature tracker file
                    and lo is called by a function that does
 """
@@ -40,6 +42,42 @@ class Target:
         self.index = {s: i for i, (s, _) in enumerate(self.fdes)}
         self.located = self.image.locations()
         self.cache = {}
+        self.referrers = {}
+
+    def scan(self, starts):
+        """Every function whose bytes hold a rel32 field ending at one of starts, plus relocated pointers.
+
+        Any four bytes are read as a displacement that ends right after them (call, jmp, jcc, lea and
+        mov forms all end so), so the scan over-reports referrers and the O anchor can only fail safe.
+        """
+        import bisect
+        import numpy as np
+        todo = sorted(set(starts) - set(self.referrers))
+        if not todo:
+            return
+        begins = [s for s, _ in self.fdes]
+        low, high = begins[0], max(self.extent.values())
+        at = self.image.offset(low)
+        blob = np.frombuffer(self.image.data[at:at + high - low], dtype=np.uint8)
+        found = {t: set() for t in todo}
+        want = np.array(todo, dtype=np.int64)
+        step = 1 << 24
+        for chunk in range(0, len(blob) - 4, step):
+            end = min(len(blob) - 4, chunk + step)
+            b = blob[chunk:end + 4].astype(np.int64)
+            disp = b[:-4] | (b[1:-3] << 8) | (b[2:-2] << 16) | (b[3:-1] << 24)
+            disp = np.where(disp >= 1 << 31, disp - (1 << 32), disp)
+            dest = low + chunk + np.arange(end - chunk) + 4 + disp
+            for k in np.nonzero(np.isin(dest, want))[0]:
+                va = low + chunk + int(k)
+                i = bisect.bisect_right(begins, va) - 1
+                owner = begins[i] if i >= 0 and va < self.extent[begins[i]] else None
+                found[int(dest[k])].add(owner)
+        for slot, value in self.image.relative.items():
+            if value in found:
+                found[value].add(('pointer', slot))
+        for t in todo:
+            self.referrers[t] = found[t] - {t}
 
     def row(self, start):
         if start not in self.cache:
@@ -126,6 +164,9 @@ class Target:
         if kind == 'N':
             near = int(part[0], 16)
             return part[1] in self.files(near) and abs(self.index[near] - self.index[start]) <= int(part[2])
+        if kind == 'O':
+            self.scan([start])
+            return self.referrers[start] == {int(rest, 16)}
         if kind == 'R':
             lo, hi = int(part[0], 16), int(part[1], 16)
             users = [u for u in (0x368d380, 0x537aa60) if self.calls(u, lo) and TRACKER in self.files(u)]
@@ -143,6 +184,7 @@ def load(path=PACKET / 'verdicts.tsv'):
 
 def check(target, rows):
     count = 0
+    target.scan([int(r['start_va'], 16) for r in rows if ' O:' in ' ' + (r['anchors'] or '')])
     for row in rows:
         start = int(row['start_va'], 16)
         if target.extent.get(start) != int(row['end_va'], 16):
@@ -211,6 +253,8 @@ def controls(target, rows):
         changed('0x3d96e50', anchors='CC:0x3ed2e10:0x3be7fc0'),
         changed('0x368acd0', end_va='0x368b9c5'),
         changed('0x368acd0', anchors=''),
+        changed('0x2214ca0', anchors='O:0x289efe0'),
+        changed('0x2214ca0', start_va='0x412c4c0', end_va='0x412c6b9', anchors='O:0x367b220'),
     ]
     rejected = 0
     for case in cases:
@@ -246,7 +290,7 @@ def main():
     for row in live.get('file_bracket_holdout', ()):
         print(f"  hold-out, Locations used <= {row['location_used_at_most']}: "
               f"{row['same_file']} same file, {row['other_file']} other")
-    print(f'Negative controls rejected ({controls(target, rows)}/9).')
+    print(f'Negative controls rejected ({controls(target, rows)}/11).')
 
 
 if __name__ == '__main__':

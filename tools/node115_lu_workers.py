@@ -137,6 +137,8 @@ def objdump_body(start, end):
 
 
 def section_headers(data):
+    if type(data) is not bytes:
+        raise ValueError('section_headers requires exact bytes data')
     e_shoff = struct.unpack_from("<Q", data, 0x28)[0]
     e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", data, 0x3A)
     sections = []

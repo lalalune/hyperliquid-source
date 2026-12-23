@@ -170,9 +170,17 @@ def _check_encoding(enc):
     return enc
 
 
+def _exact_va(value, what):
+    need(type(value) is int and 0 <= value < 1 << 64,
+         "%s is not an exact qword address" % (what,))
+    return value
+
+
 def encoded(buf, pos, enc, field_va, section_va):
     _exact_bytes(buf, "encoded buffer")
     _check_encoding(enc)
+    _exact_va(field_va, "encoded field address")
+    _exact_va(section_va, "encoded section address")
     need(type(pos) is int and 0 <= pos <= len(buf),
          "encoded read outside the buffer at %r" % (pos,))
     fmt = enc & 0x0F
@@ -203,10 +211,13 @@ def encoded(buf, pos, enc, field_va, section_va):
         value = i64(buf, pos)
         pos += 8
     if base == 0x00:
+        need(0 <= value < 1 << 64,
+             "absolute encoded address %r is outside the qword range" % (value,))
         return value, pos
-    if base == 0x10:
-        return value + field_va, pos
-    return value + section_va, pos
+    resolved = value + (field_va if base == 0x10 else section_va)
+    need(0 <= resolved < 1 << 64,
+         "encoded address 0x%x is outside the qword range" % resolved)
+    return resolved, pos
 
 
 def read_sections(data):
