@@ -91,6 +91,10 @@ def fail(msg):
     # so the failure record itself was malformed.
     if type(msg) is not str:
         raise ValueError('fail requires exact str message')
+    try:
+        msg.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('fail requires utf-8 encodable str message') from None
     print("FAIL " + msg)
     return False
 
