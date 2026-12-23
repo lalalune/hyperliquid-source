@@ -1,0 +1,15 @@
+[package]
+name = "app"
+version = "0.1.0"
+edition = "2021"
+build = "build.rs"
+license = "MIT"
+
+[[bin]]
+name = "msg"
+path = "src/main.rs"
+
+[dependencies]
+err = { path = "../err" }
+rust_decimal = { path = "../../../../../src/hl-node/vendor/rust_decimal-1.36.0", default-features = false }
+tikv-jemallocator = "=0.6.0"

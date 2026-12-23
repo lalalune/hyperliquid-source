@@ -1,0 +1,48 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash build.sh WORK/a 8
+exit 0
+$ bash build.sh WORK/b 8
+exit 0
+$ bash research/work-items/RE-001-node115-foundation-map-drop-visit-seq/build.sh WORK/orig 8
+exit 0
+$ python3 -B replay.py --write WORK/a WORK/b
+RE-009-node115-abci-hst-visit-seq-map-drop-call a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+candidates 2 windows 2 bytes 3980 distinct bodies 1 outside relocations 3668 raw equal 3689
+functions referred to 28 with the body of the compiled function 24 windows where all agree 0
+named by own text 2 by callers 0
+exit 0
+$ python3 -B replay.py
+RE-009-node115-abci-hst-visit-seq-map-drop-call a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 0
+candidates 2 windows 2 bytes 3980 distinct bodies 1 outside relocations 3668 raw equal 3689
+functions referred to 28 with the body of the compiled function 24 windows where all agree 0
+named by own text 2 by callers 0
+exit 0
+$ python3 -B control.py WORK/orig   (unchanged foundation harness at 8 units: negative control)
+0x2ff1ad0 model <AbciDigest> size 2150 target 1990 match False equal_bytes 681
+0x2ff22a0 model <AbciDigest> size 2150 target 1990 match False equal_bytes 682
+0x2ff1ad0 model <L1Hash> size 2150 target 1990 match False equal_bytes 681
+0x2ff22a0 model <L1Hash> size 2150 target 1990 match False equal_bytes 682
+exit 0
+$ python3 -B control.py WORK/a
+0x2ff1ad0 model <AbciDigest> size 1990 target 1990 match True equal_bytes 1844
+0x2ff22a0 model <AbciDigest> size 1990 target 1990 match True equal_bytes 1845
+0x2ff1ad0 model <L1Hash> size 1990 target 1990 match True equal_bytes 1844
+0x2ff22a0 model <L1Hash> size 1990 target 1990 match True equal_bytes 1845
+exit 0
+$ python3 -B control.py WORK/b
+0x2ff1ad0 model <AbciDigest> size 1990 target 1990 match True equal_bytes 1844
+0x2ff22a0 model <AbciDigest> size 1990 target 1990 match True equal_bytes 1845
+0x2ff1ad0 model <L1Hash> size 1990 target 1990 match True equal_bytes 1844
+0x2ff22a0 model <L1Hash> size 1990 target 1990 match True equal_bytes 1845
+exit 0
+$ python3 -B control.py WORK/c16   (WORK/c16: bash build.sh WORK/c16 16, run before this log, exit 0; negative control)
+0x2ff1ad0 model <AbciDigest> size 2006 target 1990 match False equal_bytes 699
+0x2ff22a0 model <AbciDigest> size 2006 target 1990 match False equal_bytes 702
+0x2ff1ad0 model <L1Hash> size 2006 target 1990 match False equal_bytes 699
+0x2ff22a0 model <L1Hash> size 2006 target 1990 match False equal_bytes 702
+exit 0
+$ python3 -B register.py
+registered 2 in research/byte-windows/abci-hst-visit-seq-map-drop-call.json
+exit 0
+ALLDONE
