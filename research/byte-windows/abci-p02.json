@@ -3276,6 +3276,60 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-i3923-rayon-collect-reduce-vec-3657f90",
+      "label": "rayon 1.10.0 <CollectReducer as Reducer<CollectResult<T>>>::reduce, T = Vec of a 0x70-byte Option-wrapped enum (u16 tag, None niche 0x1a2; element type is a layout-equivalent stand-in) (0x3657f90)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 56983440,
+      "end": 56983928,
+      "target_body_sha256": "33b724cc43d8dc3410686ca2fc00b1af76e408bd4a00bd5eedac18cee14fef5e",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-rayon-collect-reduce-vec-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "f54609e731fca538226218f5ddf99022ff22065d496015f984e18c90aa98cc71"
+      },
+      "source_kind": "vendored rayon 1.10.0 build (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 16 codegen units) of a stand-in crate",
+      "boundary_basis": "Complete #115 .text FDE, equal rustc symbol size, CFI rows and LSDA bytes equal; relocation-qualified, every relocation destination listed",
+      "evidence": "research/work-items/RE-009-i3923-rayon-collect-reduce-vec-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-rayon-collect-reduce-vec-115/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-i3923-vec-option-e70-drop-36cf2f0",
+      "label": "core::ptr::drop_in_place::<Vec<Option<E>>>, 0x70-byte element, E drop 0x3d8d370 out of line (stand-in type) (0x36cf2f0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 57471728,
+      "end": 57471954,
+      "target_body_sha256": "e99f2be5b601448675a738cf405c55639ca53735b9797e68c7761344f7248c42",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-rayon-collect-reduce-vec-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 808,
+        "body_sha256": "dffdd75754932d0229e6ff52c0d113417d52ece09a80d880f8dbcb5b16deba0b"
+      },
+      "source_kind": "vendored rayon 1.10.0 build (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 16 codegen units) of a stand-in crate",
+      "boundary_basis": "Complete #115 .text FDE, equal rustc symbol size, CFI rows and LSDA bytes equal; relocation-qualified, every relocation destination listed",
+      "evidence": "research/work-items/RE-009-i3923-rayon-collect-reduce-vec-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-rayon-collect-reduce-vec-115/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-core"
     }
   ]
 }
