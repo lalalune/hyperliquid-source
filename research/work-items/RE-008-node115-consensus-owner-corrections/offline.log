@@ -40,3 +40,28 @@ command (live registry, 2026-12-23): python3 -B research/work-items/RE-008-node1
 0x2d3fb10 action-wire Serialize for RegisterValidatorAction
 0x44c69b0 action-wire Serialize for RegisterValidatorAction
 0x5928410 action-wire Serialize for RegisterValidatorAction
+
+command (live registry, 2026-12-23, after l1-shared-lead moved BlsRSBytes to action-wire): python3 -B research/work-items/RE-008-node115-consensus-owner-corrections/verify.py --self-test
+ValueState 58 windows -> l1-shared
+UniqueKeyState 62 windows -> l1-shared
+VoteTrackerInner 32 windows -> l1-shared
+VoteTrackerItem 3 windows -> l1-shared
+NoVoter 3 windows -> l1-shared
+RawSignatureTracker 3 windows -> l1-shared
+Round 7 windows -> l1-shared
+RoundVisitor 3 windows -> l1-shared
+ConsensusTxHash 5 windows -> l1-shared
+HashSignatureTracker 4 windows -> abci
+HardQuorumPolicy 3 windows -> l1-shared
+NRoundsVisitor 3 windows -> l1-shared
+NRounds 1 windows -> l1-shared
+BlsRSBytes 5 windows -> action-wire
+windows 192 bytes 119829
+type paths 9 caller chains 5
+errors [] registry mismatches []
+control type path rejected
+control chain edge rejected
+control chain source rejected
+control extent rejected
+control caller rejected
+control key rejected

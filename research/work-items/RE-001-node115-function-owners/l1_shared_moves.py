@@ -62,6 +62,7 @@ def main():
         assert name == t and owner == row['new_component'] == w['component'] and row['old_component'] == 'l1-shared'
     print('all', len(MOVES), 'checked')
     check_derived(blob, segs, rd, owners, md, live)
+    check_callers(blob, live)
 
 
 def check_derived(blob, segs, rd, owners, md, live):
@@ -102,6 +103,50 @@ def check_derived(blob, segs, rd, owners, md, live):
         assert hits and owner == row['new_component'] == w['component'] and not w.get('dependency') \
             and row['old_component'] == 'foundation' and row['old_dependency'] == 'vendored-crates'
     print('derived decoders', len(DERIVED), 'checked')
+
+
+CALLER_MOVES = {0x23bd7e0: 'node115-fp-ser2-consensus-23bd7e0', 0x23bda20: 'node115-fp-ser2-consensus-23bda20',
+                0x3663f60: 'node115-fp-ser2-consensus-3663f60', 0x534c020: 'node115-fp-ser2-consensus-534c020',
+                0x534c140: 'node115-fp-ser2-consensus-534c140'}
+
+
+def check_callers(blob, live):
+    """2026-12-23: BlsRSBytes {R_bytes, s_bytes} serializers l1-shared -> action-wire, agreed with consensus-lead and
+    action-wire-lead. Caller evidence only (type file unknown): every direct call or jump into each body comes from a
+    Serialize for RegisterValidatorAction window (action-wire) or from a dependency-tagged window."""
+    import numpy as np
+    with (ROOT / 'artifacts/node/115/hl-node').open('rb') as fh:
+        tx = ELFFile(fh).get_section_by_name('.text')
+        tva, to, size = tx['sh_addr'], tx['sh_offset'], tx['sh_size']
+    tb = np.frombuffer(blob[to:to + size], dtype=np.uint8).astype(np.int64)
+    n = len(tb) - 5
+    d = tb[1:n + 1] | (tb[2:n + 2] << 8) | (tb[3:n + 3] << 16) | (tb[4:n + 4] << 24)
+    d = np.where(d >= 2 ** 31, d - 2 ** 32, d)
+    dest = tva + np.arange(n, dtype=np.int64) + 5 + d
+    op = tb[:n]
+    windows = sorted((int(str(w['start']), 0), int(str(w['end']), 0), w) for w in live.values() if w.get('target') == 'node115')
+    import bisect
+    starts = [x[0] for x in windows]
+    with (HERE / 'moved-windows.tsv').open() as fh:
+        moved = {r['window_id']: r for r in csv.DictReader(fh, delimiter='\t')}
+    for start, wid in sorted(CALLER_MOVES.items()):
+        sites = [tva + int(i) for i in np.nonzero(((op == 0xe8) | (op == 0xe9)) & (dest == start))[0]]
+        callers = []
+        for va in sites:
+            i = bisect.bisect_right(starts, va) - 1
+            w = windows[i][2] if i >= 0 and windows[i][0] <= va < windows[i][1] else None
+            callers.append((va, w))
+        w = live[wid]
+        row = moved[wid]
+        print(f'{start:#x} {wid}: callers ' + ', '.join(f'{va:#x} in {c["id"] if c else "unregistered"} '
+              f'({c["component"] + "/" + str(c.get("dependency")) if c else "-"})' for va, c in callers)
+              + f'; moved {row["old_component"]} -> {row["new_component"]}; registry now {w["component"]}')
+        assert callers and all(c and (c.get('dependency') or (c['component'] == 'action-wire'
+                                                               and 'RegisterValidatorAction' in c.get('label', '')))
+                               for _, c in callers)
+        assert any(c['component'] == 'action-wire' and not c.get('dependency') for _, c in callers) or start in (0x23bda20, 0x534c020)
+        assert row['old_component'] == 'l1-shared' and row['new_component'] == w['component'] == 'action-wire'
+    print('caller moves', len(CALLER_MOVES), 'checked')
 
 
 if __name__ == '__main__':
