@@ -1,0 +1,30 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-002-i3906-u128-vec-vec-opt/build.sh BUILD   (Finished line only)
+    Finished `release` profile [optimized] target(s) in 1m 06s
+$ python3 research/work-items/RE-002-i3906-u128-vec-vec-opt/census.py --write BUILD/release/deps
+('foundation', 'rust-core') 1 473
+('foundation', 'vendored-crates') 1 267
+windows 2 bytes 740 {'already registered': 397}
+$ python3 research/work-items/RE-002-i3906-u128-vec-vec-opt/census.py --register
+registered research/byte-windows/i3906-u128-vec-vec-opt.json 2 windows
+$ python3 research/work-items/RE-002-i3906-u128-vec-vec-opt/census.py --verify --rebuild BUILD/release/deps
+verified 2 windows 740 bytes 673 raw-equal
+$ python3 research/work-items/RE-002-i3906-u128-vec-vec-opt/callees.py BUILD/release/deps
+0x23523fa 9 0x141e264 alloc[fdfd2bd8633a6659]::raw_vec::handle_error
+0x2352416 9 0x6355830 _rjem_malloc
+0x235243d 9 0x63577f0 _rjem_mallocx
+0x23524c8 9 0x6355830 _rjem_malloc
+0x235257b 9 0x141e264 alloc[fdfd2bd8633a6659]::raw_vec::handle_error
+0x235258b 9 0x141e264 alloc[fdfd2bd8633a6659]::raw_vec::handle_error
+0x235259d 4 0x22fa700 core::ptr::drop_in_place<alloc::vec::Vec<alloc::vec::Vec<ruint::Uint<128_usize,2_usize>>>>::h80efc600bbb61332
+0x23525a5 4 0x63f0a50 _Unwind_Resume
+0x2666eea 2 0x459f48 anon.adff65805723e70d8fe2e2012ccfd1bd.0.llvm.179335676513068024
+0x2666ef7 4 0x22f2f70 std::io::Write::write_all::hfe3a0eb22e7068f6
+0x2666f24 4 0x23523d0 <alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter::h2e27629387fbdee4
+0x2666f2f 4 0x2586680 serde_core::ser::Serializer::collect_seq::h226fde93df126837
+0x2666f4c 9 0x635de30 _rjem_sdallocx
+0x2666f9b 9 0x635de30 _rjem_sdallocx
+0x2666fc2 9 0x5c54780 serde_json::error::Error::io::he6c4a33e1c64cd94
+0x2666fcf 4 0x26a8750 core::ptr::drop_in_place<alloc::vec::Vec<alloc::vec::Vec<ruint::Uint<128_usize,2_usize>>>>::h80efc600bbb61332
+0x2666fd7 4 0x63f0a50 _Unwind_Resume
