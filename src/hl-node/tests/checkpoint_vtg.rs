@@ -203,3 +203,51 @@ fn malformed_map_fields_invalidate_the_tracker() {
         invalid_sample(&count);
     }
 }
+
+const SEQUENCES: &str =
+    include_str!("../../../research/work-items/RE-009-node115-vtg-sequences/oracle.json");
+
+#[test]
+fn name_pairs_vectors_and_native_sets_match_the_collector() {
+    compare(SEQUENCES, 29);
+}
+
+#[test]
+fn sequence_lengths_allocations_and_tree_links_are_checked() {
+    let doc: Value = serde_json::from_str(SEQUENCES).unwrap();
+    let samples = doc["samples"].as_array().unwrap();
+    assert_eq!(samples.len(), 24);
+    for group in samples.chunks_exact(6) {
+        let mut bad = group[4].clone();
+        let fill = bad[1].as_array_mut().unwrap();
+        let largest = fill
+            .iter_mut()
+            .max_by_key(|row| row[1].as_str().unwrap().len())
+            .unwrap();
+        let data = bytes(largest[1].as_str().unwrap());
+        largest[1] = hex_bytes(&data[..data.len() - 1]);
+        invalid_sample(&bad);
+        let mut short = group[5].clone();
+        let mut raw = bytes(short[0].as_str().unwrap());
+        raw.resize(240, 0);
+        let offset = if raw[0] == 0x1a { 48 } else { 24 };
+        put(&mut raw, offset, u64::MAX);
+        short[0] = hex_bytes(&raw);
+        invalid_sample(&short);
+    }
+    let mut tree = samples[11].clone();
+    let mut child = bytes(tree[1][1][1].as_str().unwrap());
+    put(&mut child, 0, 0);
+    tree[1][1][1] = hex_bytes(&child);
+    invalid_sample(&tree);
+    let mut duplicate = samples[10].clone();
+    let mut data = bytes(duplicate[1][0][1].as_str().unwrap());
+    data.copy_within(8..12, 12);
+    duplicate[1][0][1] = hex_bytes(&data);
+    invalid_sample(&duplicate);
+    let mut alias = samples[21].clone();
+    let mut raw = bytes(alias[0].as_str().unwrap());
+    raw.copy_within(16..24, 40);
+    alias[0] = hex_bytes(&raw);
+    invalid_sample(&alias);
+}
