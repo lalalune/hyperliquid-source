@@ -58,5 +58,9 @@ class AddressRecord(Packet, unittest.TestCase):
     name = "RE-001-node115-address-record-bulk-push"
 
 
+class BulkPushLayouts(Packet, unittest.TestCase):
+    name = "RE-001-node115-btree-bulk-push-layouts"
+
+
 if __name__ == "__main__":
     unittest.main()
