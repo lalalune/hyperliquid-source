@@ -306,3 +306,65 @@ impl CreditQueue {
         row.credit(|| self.date_slot(date), on_overflow)
     }
 }
+
+/// Shared setup for the asset loops at 0x2c736e0, 0x5488110 and 0x548b250.
+#[derive(Debug, Clone, Copy)]
+pub struct CreditPass {
+    date: u32,
+    mode: u8,
+    weight: f64,
+}
+
+/// Active fields of one iterator value. The queue starts at +0, the
+/// publication destination at +0x20 is supplied by the caller's hook.
+pub struct AssetCredit {
+    pub queue: CreditQueue,
+    pub pending: u64, // +0x40
+    pub flag: u8,     // +0x98
+}
+
+impl CreditPass {
+    /// Packed date fields +0x60 and +0x6c compare as signed words.
+    /// Only tag 1 supplies a rate. MAXSD selects positive zero on NaN.
+    pub fn new(date: u32, previous: u32, mode: u8, rate: Option<f64>) -> Option<Self> {
+        if previous as i32 >= date as i32 {
+            return None;
+        }
+        let weight = (rate.unwrap_or(0.0) - 0.000085).max(0.0).min(0.1);
+        Some(Self { date, mode, weight })
+    }
+
+    /// Process one iterator pair. The asset indexes the metadata table and
+    /// labels any output. Decode models 0x4345480 on the two address fields.
+    /// Publication and entry changes precede the fallible date check.
+    pub fn process(
+        &self,
+        asset: u64,
+        state: &mut AssetCredit,
+        metadata: &[[u8; 0x158]],
+        decode: impl FnOnce() -> Option<[u64; 4]>,
+        publish: impl FnOnce(u32, ScaledRow),
+        mut on_overflow: impl FnMut(),
+    ) -> Result<Option<(u64, u64)>, DateOverflow> {
+        let row = &metadata[asset as usize];
+        if row[0x12c] != 1 {
+            return Ok(None);
+        }
+        let Some(scaled) = scale_row(
+            row,
+            decode(),
+            self.weight / 365.25,
+            self.weight.to_bits(),
+            state.flag,
+        ) else {
+            return Ok(None);
+        };
+        publish(self.date, scaled);
+        if !state.queue.credit_date(self.date, scaled, &mut on_overflow) {
+            return Ok(None);
+        }
+        state
+            .queue
+            .drain(asset, self.mode, &mut state.pending, on_overflow)
+    }
+}
