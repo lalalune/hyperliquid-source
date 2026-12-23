@@ -109,3 +109,16 @@ impl<K: Serialize, V: Serialize> Serialize for L1Map<K, V> {
     impl<K, V> L1Map<K, V> { pub fn is_empty(&self) -> bool { match self { L1Map::Large(m) => m.is_empty(), L1Map::Small(d) => d.is_empty() } } }
 }
 pub use l1::L1Map;
+
+/// Price newtype of the open-order tracker PerpData (node 115 0x4484470 and 0x517d8b0): a nonzero
+/// u64 (PerpData puts p at offset 0, which needs the niche). Its Serialize is #[inline] and writes
+/// the u64, so the shared p entry (0x464a3c0) inlines it and calls the out-of-line itoa formatter,
+/// as in node 115. The name is a stand-in.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Px(pub std::num::NonZeroU64);
+impl serde::Serialize for Px {
+    #[inline]
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_u64(self.0.get())
+    }
+}
