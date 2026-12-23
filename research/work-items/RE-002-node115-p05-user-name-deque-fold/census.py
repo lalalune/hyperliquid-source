@@ -19,7 +19,10 @@ PREFIX = "node115-p05-unamefold"
 SHARD = ROOT / "research/byte-windows/dep-rust-core-p05-user-name-deque-fold.json"
 TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 WANTED = {
+    0x4fcfc60: ("core (rustc 1.95.0) <core::iter::adapters::cloned::Cloned<alloc::collections::vec_deque::Iter<(User, Vec<u64>)>> as Iterator>::fold, the enumerate/for_each half of VecDeque::write_iter_wrapping (User = 20-byte Address stand-in, u64 = layout stand-in for an 8-byte Copy element; owning map not identified); called by VecDeque::clone 0x5851d00", "foundation", "rust-core"),
+    0x4fd2870: ("core (rustc 1.95.0) <core::iter::adapters::cloned::Cloned<alloc::collections::vec_deque::Iter<(User, String)>> as Iterator>::fold, the enumerate/for_each half of VecDeque::write_iter_wrapping, for the small store of an L1Map<User, String> (User = 20-byte Address; inferred owner Exchange::user_to_display_name); called by VecDeque<(User, String)>::clone 0x5831c90", "foundation", "rust-core"),
     0x4fde0d0: ("core (rustc 1.95.0) <core::iter::adapters::cloned::Cloned<alloc::collections::vec_deque::Iter<(User, String)>> as Iterator>::try_fold, the Take half of VecDeque::write_iter_wrapping, for the small store of an L1Map<User, String> (User = 20-byte Address; inferred owner Exchange::user_to_display_name); called by VecDeque<(User, String)>::clone 0x5831c90", "foundation", "rust-core"),
+    0x4fe05c0: ("core (rustc 1.95.0) <core::iter::adapters::cloned::Cloned<alloc::collections::vec_deque::Iter<(User, Vec<u64>)>> as Iterator>::try_fold, the Take half of VecDeque::write_iter_wrapping (User = 20-byte Address stand-in, u64 = layout stand-in for an 8-byte Copy element; owning map not identified); called by VecDeque::clone 0x5851d00", "foundation", "rust-core"),
 }
 
 def sha(b): return hashlib.sha256(b).hexdigest()

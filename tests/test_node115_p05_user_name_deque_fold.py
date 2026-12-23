@@ -15,11 +15,11 @@ class UserNameDequeFoldTest(unittest.TestCase):
         self.assertEqual(census["verify"](doc, blob)["windows"], len(doc["records"]))
         self.assertEqual(census["self_test"](doc, blob), 5)
 
-    def test_one_window(self):
+    def test_four_windows(self):
         doc = json.loads((PACKET / "census.json").read_text())
-        self.assertEqual([r["start"] for r in doc["records"]], [0x4fde0d0])
-        self.assertEqual(doc["totals"]["bytes"], 598)
-        self.assertEqual(doc["records"][0]["callee_differences"], [])
+        self.assertEqual([r["start"] for r in doc["records"]], [0x4fcfc60, 0x4fd2870, 0x4fde0d0, 0x4fe05c0])
+        self.assertEqual(doc["totals"]["bytes"], 2893)
+        self.assertEqual([r["callee_differences"] for r in doc["records"]], [[]] * 4)
 
     def test_shard_follows_the_census(self):
         doc = json.loads((PACKET / "census.json").read_text())
