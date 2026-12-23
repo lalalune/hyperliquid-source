@@ -190,7 +190,16 @@ def manifest_item(root, relative):
 
 def fetch_one(root, item):
     path = _contained_path(root, item['path'])
-    if path.exists():
+    # A fresh clone without `git lfs pull` leaves an exact LFS pointer at
+    # path, so existence alone does not mean the artifact is present. When
+    # the manifest records an upstream recovery URL for that exact pointer,
+    # fall through and replace it with the checksum-verified download
+    # below. Any other existing file (valid, corrupt, or a pointer with no
+    # recovery URL) keeps the previous behaviour: verify it and stop.
+    recover_pointer = (path.is_file() and item.get('recovery_url')
+                       and 'size' in item and 'sha256' in item
+                       and is_lfs_pointer(path, item))
+    if path.exists() and not recover_pointer:
         check(path, item)
         return
     url = item.get('recovery_url')
