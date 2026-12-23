@@ -197,3 +197,6 @@ vtables holding a scope FDE: 162 function slots: 284 by class: {'registered': 41
 unregistered out-of-scope slot targets: 1
 0x2e4c680 in vtables 0x64513f8
 vtable 0x64513f8 size 40 align 8 0x2df3380=registered:foundation 0x2e4c680=unregistered_out_of_scope 0x2e4c860=scope 0x2e33360=scope
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --generate --self-test   (2026-12-23, callee-only walk also starts from the vtable slots)
+PASS: owned=704 FDEs (483706 B, nonpanic=575), elsewhere=86 FDEs (123522 B), registered=622, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected callee_only=25 (24376 B) vtable_slot=4 (2296 B) total_function_windows_for_identity=733 registered_after_snapshot=0 moved_after_snapshot=0

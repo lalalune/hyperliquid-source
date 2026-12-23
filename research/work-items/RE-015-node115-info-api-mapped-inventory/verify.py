@@ -642,8 +642,8 @@ def _build_inventory():
     va_to_comp = src["va_to_comp"]
     callers = _global_callers(image, fde_map, _read_rela_dyn(image))
     leads = _owner_leads()
-    callee_only = set(_callee_only(owned_set, va_to_comp, callers, leads))
-    vtable_slot = set(_vtable_slots(image, fde_map, owned_set | callee_only, va_to_comp))
+    vtable_slot = set(_vtable_slots(image, fde_map, owned_set, va_to_comp))
+    callee_only = set(_callee_only(owned_set | vtable_slot, va_to_comp, callers, leads)) - vtable_slot
     scope = owned_set | callee_only | vtable_slot
 
     # Check every registered info-api window against .eh_frame exact extent
