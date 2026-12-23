@@ -56,7 +56,7 @@ def _field(obj, name):
         for key in state:
             if type(key) is str and key == name:
                 return state[key]
-    raise ValueError("%s is missing field %r"
+    raise ValueError("%s is missing field %s"
                      % (type(obj).__name__, name))
 
 
@@ -69,7 +69,7 @@ def _is_null_array(value):
     # used to read as a live array and run delete[] on a null
     # spelling instead of refusing like 0.0.
     if type(value) is not int and isinstance(value, numbers.Number):
-        raise ValueError("array is not a pointer value: %r" % (value,))
+        raise ValueError("array is not a pointer value")
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
@@ -113,10 +113,9 @@ def destroy(obj, events, member_destroy):
     member = _field(obj, "member")
     null_array = _is_null_array(array)
     if type(events) is not list:
-        raise ValueError("events is not an exact list: %r" % (events,))
+        raise ValueError("events is not an exact list")
     if not callable(member_destroy):
-        raise ValueError("member_destroy is not callable: %r"
-                         % (member_destroy,))
+        raise ValueError("member_destroy is not callable")
     obj.vptr = VPTR
     events.append(("member_destroy", MEMBER_DESTROY, MEMBER_OFFSET))
     member_destroy(member, events)
