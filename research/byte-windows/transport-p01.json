@@ -2,6 +2,60 @@
  "schema_version": 1,
  "windows": [
   {
+   "id": "node115-i3906-tld-16e5710",
+   "label": "FileModTimeTracker<T>::load_or_default (base file_mod_time_tracker.rs:119:17), value type a layout stand-in (0x16e5710)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 24008464,
+   "end": 24009619,
+   "target_body_sha256": "0959f1afead768700df23d1690171180c588bacac54ccffb8476b54a22c1dcba",
+   "source": {
+    "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1155,
+    "body_sha256": "fa998fa6d45969bd8a5af24e74c1139bb00967c6ce131ef5fe17b3a802b8b6c6"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+   "evidence": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3906-tld-1740070",
+   "label": "node115-base read_from_file::<EvmRpcConfig> (is_file, MessagePack or JSON), field names from the node visitor strings (round 7) (0x1740070)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 24379504,
+   "end": 24380361,
+   "target_body_sha256": "7b008101d6a83db5982323dc48457158e4f9982e76b2b1d78d48149027f71a68",
+   "source": {
+    "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/bodies.bin",
+    "encoding": "binary",
+    "offset": 1155,
+    "length": 857,
+    "body_sha256": "c46c9a48cdc9232572dc5c64126b3e2a7c1c5b94b96f96f8643d0a5e3c11dd85"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+   "evidence": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
    "id": "node115-transport-p01-greeting-232b9b0",
    "label": "bincode-fork encode_sized_value::<&TcpGreeting> two-pass encoder (TcpGreeting typed write) (0x232b9b0)",
    "component": "transport",
@@ -228,7 +282,7 @@
    "source": {
     "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/bodies.bin",
     "encoding": "binary",
-    "offset": 0,
+    "offset": 2012,
     "length": 1276,
     "body_sha256": "b970b3f4dc44d09979d2dccf4bb66d9fa5b0b4222f34e1c09336d4b817f69f31"
    },
@@ -239,7 +293,7 @@
     "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
     "pointer": [
      "records",
-     0,
+     2,
      "relocations"
     ]
    }
@@ -660,7 +714,7 @@
    "source": {
     "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/bodies.bin",
     "encoding": "binary",
-    "offset": 1276,
+    "offset": 3288,
     "length": 1087,
     "body_sha256": "a3bbd149b63eecdf1db613ac8f445462fbc4cf54859b7fc3b30059674dfc27d6"
    },
@@ -671,7 +725,7 @@
     "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
     "pointer": [
      "records",
-     1,
+     3,
      "relocations"
     ]
    }
@@ -687,7 +741,7 @@
    "source": {
     "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/bodies.bin",
     "encoding": "binary",
-    "offset": 2363,
+    "offset": 4375,
     "length": 980,
     "body_sha256": "2d96fabc162ea4724a289a3397424e243640b4af190a9033fc4b3d42f188fbec"
    },
@@ -698,7 +752,7 @@
     "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
     "pointer": [
      "records",
-     2,
+     4,
      "relocations"
     ]
    }
