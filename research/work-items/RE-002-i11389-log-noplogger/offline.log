@@ -4,7 +4,7 @@ Python 3.12.3, cargo 1.95.0 (f2d3ce0bd 2026-03-21). Static analysis; the node wa
 $ python3 research/work-items/RE-002-i11389-log-noplogger/extract.py $TMPDIR/nopx
 extracted 3 functions (5 B) and 3 data sections (64 B)
 
-$ python3 research/work-items/RE-002-i11389-log-noplogger/match.py
+$ python3 research/work-items/RE-002-i11389-log-noplogger/match.py --register-data
 vtable 0x6494520 48 B raw_equal True (drop null, size 0, align 1, 3 pointer slots)
   slot 0x6494538 -> 0x4735af0 7enabled17he
   slot 0x6494540 -> 0x4735ad0 3log17h61a8d
@@ -21,4 +21,4 @@ $ python3 tools/register_census_delta.py research/work-items/RE-002-i11389-log-n
 registered 3 windows from research/work-items/RE-002-i11389-log-noplogger
 
 $ overlaps.py
-148823 windows 0 overlaps
+149364 windows 0 overlaps

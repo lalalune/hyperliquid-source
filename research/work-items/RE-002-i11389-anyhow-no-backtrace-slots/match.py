@@ -77,7 +77,7 @@ def main():
     print("\n".join(lines))
     if not good:
         raise SystemExit("comparison failed")
-    rec = dict(start=START, end=START + 3, body_sha256=digest(body), raw_equal=True, relocations=[], tables=tables)
+    rec = dict(start=START, end=START + 3, source_offset=0, source_body_sha256=digest(body), body_sha256=digest(body), raw_equal=True, relocations=[], tables=tables)
     (HERE / "census.json").write_text(json.dumps(dict(records=[rec]), indent=1) + "\n")
 
 

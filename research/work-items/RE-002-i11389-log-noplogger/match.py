@@ -92,7 +92,7 @@ def main(register_data):
         equal = end == start + f["length"] and tgt == body and not f["relocations"]
         ok &= equal
         lines.append("function 0x%x %d B fde_end %s raw_equal %s %s" % (start, f["length"], hex(end) if end else None, tgt == body, f["symbol"]))
-        records.append(dict(start=start, end=start + f["length"], symbol=f["symbol"], offset=f["offset"],
+        records.append(dict(start=start, end=start + f["length"], source_offset=f["offset"], source_body_sha256=digest(body), symbol=f["symbol"], offset=f["offset"],
                             length=f["length"], body_sha256=digest(body), raw_equal=equal, relocations=[]))
     lg_want = tables[logger0["offset"]:logger1["offset"] + logger1["length"]]
     lg_got = node.read(LOGGER, len(lg_want))
@@ -113,11 +113,14 @@ def main(register_data):
         dict(id="node115-i11389-log-noplogger-vtable-%x" % VTABLE, target="node115", component="foundation",
              dependency="vendored-crates", section=node.section(VTABLE)["name"], address=VTABLE, size=len(want),
              label="log 0.4.28 dyn Log vtable of log::NopLogger (drop null, size 0, align 1, enabled/log/flush), slot addends from #115 .rela.dyn checked against the probe relocations",
-             target_body_sha256=digest(got), table=dict(offset=vt["offset"], length=vt["length"])),
+             target_body_sha256=digest(got), table=dict(offset=vt["offset"], length=vt["length"]),
+             relocations=[dict(offset=r["offset"], width=8, kind=8, addend=node.relative[VTABLE + r["offset"]], symbol=r["symbol"])
+                          for r in vt["relocations"]]),
         dict(id="node115-i11389-log-logger-static-%x" % LOGGER, target="node115", component="foundation",
              dependency="vendored-crates", section=node.section(LOGGER)["name"], address=LOGGER, size=len(lg_want),
              label="log 0.4.28 static mut LOGGER: &dyn Log = &NopLogger, split by LLVM into .0 (ZST data pointer 1) and .1 (vtable pointer, #115 .rela.dyn addend = the NopLogger vtable)",
-             target_body_sha256=digest(lg_got), table=dict(offset=logger0["offset"], length=len(lg_want))),
+             target_body_sha256=digest(lg_got), table=dict(offset=logger0["offset"], length=len(lg_want)),
+             relocations=[dict(offset=8, width=8, kind=8, addend=node.relative[slot], symbol=logger1["relocations"][0]["symbol"])]),
     ]
     (HERE / "data.json").write_text(json.dumps(dict(windows=data), indent=1) + "\n")
     if register_data:
@@ -131,10 +134,11 @@ def write_data(data):
     rows = []
     for k, w in enumerate(data):
         t = w.pop("table")
+        w.pop("relocations")
         w.update(source=dict(path=REL + "/tables.bin", encoding="binary", offset=t["offset"], length=t["length"],
                              body_sha256=digest((HERE / "tables.bin").read_bytes()[t["offset"]:t["offset"] + t["length"]])),
                  source_kind=KIND, boundary_basis="Complete relocatable input sections of the probe (contiguous in #115)",
-                 evidence=REL + "/data.json", relocations=dict(path=REL + "/probe.json", pointer=["data", 0 if k == 0 else 2, "relocations"]))
+                 evidence=REL + "/data.json", relocations=dict(path=REL + "/data.json", pointer=["windows", k, "relocations"]))
         rows.append(w)
     (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=rows), indent=1) + "\n")
     index = ROOT / "research/data-windows.json"

@@ -113,12 +113,12 @@ def main():
             good &= fits
             lines.append('  +%d %s -> %s %s %s' % (r['offset'], via, hex(dest) if dest else None,
                                                   hit[2] if hit else 'unregistered', 'fits' if fits else 'MISMATCH ' + r['symbol'][:60]))
-            rels.append(dict(offset=r['offset'], width=4, kind=r['type'], symbol=r['symbol'], destination=hex(dest) if dest else None,
+            rels.append(dict(offset=r['offset'], width=4, kind=r['type'], addend=r['addend'], symbol=r['symbol'], destination=hex(dest) if dest else None,
                              destination_window=hit[2] if hit else None))
         ok &= good
         existing = owner(start)
         lines.append('  qualifies %s; already registered: %s' % (good, existing[2] if existing else 'no'))
-        records.append(dict(start=start, end=start + n, symbol=f['symbol'], offset=f['offset'], length=n,
+        records.append(dict(start=start, end=start + n, source_offset=f['offset'], source_body_sha256=digest(body), symbol=f['symbol'], offset=f['offset'], length=n,
                             body_sha256=digest(body), target_body_sha256=digest(tgt), raw_equal=body == tgt,
                             qualified=good, already_registered=existing[2] if existing else None, relocations=rels))
     new = [r for r in records if not r['already_registered']]
