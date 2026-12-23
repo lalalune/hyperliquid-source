@@ -1,0 +1,25 @@
+== clean rebuild (cargo +1.95.0 build --release --locked, crate/, codegen-units=2, RUSTFLAGS=-Clink-arg=-Wl,--emit-relocs -Clink-arg=-Wl,--no-relax) and compare with node #115 ==
+$ python3 -B research/work-items/RE-010-i3912-lru-new/verify.py --build
+rebuilt: 1 functions equal the committed bodies
+0x24a5d60..0x24a5e7d   285 B,  11 relocation fields, 3 unproven: equal outside relocations
+    unproven +0x1e tls -> -0x578 (rebuilt: thread-pointer offset -0x38 (R_X86_64_TPOFF32, local exec))
+    unproven +0x32 tls -> -0x578 (rebuilt: thread-pointer offset -0x38 (R_X86_64_TPOFF32, local exec))
+    unproven +0x4c mov -> 0x64dfa78 (rebuilt: GOT data pointer)
+OK: 1 functions, 285 bytes, 11 relocation fields, 3 destinations with unproven content
+exit 0
+
+$ python3 -B research/work-items/RE-010-i3912-lru-new/verify.py
+0x24a5d60..0x24a5e7d   285 B,  11 relocation fields, 3 unproven: equal outside relocations
+    unproven +0x1e tls -> -0x578 (rebuilt: thread-pointer offset -0x38 (R_X86_64_TPOFF32, local exec))
+    unproven +0x32 tls -> -0x578 (rebuilt: thread-pointer offset -0x38 (R_X86_64_TPOFF32, local exec))
+    unproven +0x4c mov -> 0x64dfa78 (rebuilt: GOT data pointer)
+OK: 1 functions, 285 bytes, 11 relocation fields, 3 destinations with unproven content
+exit 0
+
+== control: same crate with 1, 4 and 16 codegen units (size of the rebuilt LruCache::new symbol; #115 is 285 = 0x11d) ==
+$ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 cargo +1.95.0 build --release --locked --quiet --target x86_64-unknown-linux-gnu; nm -S lru_new_probe | grep LruCache.*3new
+000000000002d770 0000000000000229 t _ZN3lru21LruCache$LT$K$C$V$GT$3new17h8500b12662fb6af7E
+$ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4 cargo +1.95.0 build --release --locked --quiet --target x86_64-unknown-linux-gnu; nm -S lru_new_probe | grep LruCache.*3new
+000000000002d900 0000000000000127 t _ZN3lru21LruCache$LT$K$C$V$GT$3new17h7878624e6296c7cfE
+$ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 cargo +1.95.0 build --release --locked --quiet --target x86_64-unknown-linux-gnu; nm -S lru_new_probe | grep LruCache.*3new
+000000000002d900 0000000000000127 t _ZN3lru21LruCache$LT$K$C$V$GT$3new17hc024ab35ae695488E
