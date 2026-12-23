@@ -104,3 +104,5 @@ The component and dependency follow the observed consumer. This
 establishes a reference and full payload, with no new code, exclusive
 ownership, helper, unwind, whole-ELF or gate claim. Next examine
 uncompared merged strings referenced by the same readers.
+
+Owner update 2026-12-23: 1 data window whose only consumer is an EvmContract decoder moved with that consumer from evm to assets (evm ownership pass 6, RE-001 moved-windows.tsv). records.json component fields and the fp-evm / fp-assets shards were updated; bytes are unchanged.
