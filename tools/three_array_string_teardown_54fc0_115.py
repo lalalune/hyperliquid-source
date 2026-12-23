@@ -65,6 +65,16 @@ def teardown(holder):
             if elements:
                 raise ValueError(f"vector {name}: null begin with elements")
             continue
+        # The buffer allocation is capacity-end minus begin for
+        # 32-byte elements: a capacity that is not a whole
+        # number of elements, or smaller than the elements it
+        # held, freed a buffer that could never have held them.
+        capacity_bytes = _qword("capacity_bytes", capacity_bytes)
+        if capacity_bytes % 32 or \
+                capacity_bytes < 32 * len(elements):
+            raise ValueError(
+                "vector %s capacity_bytes does not cover its "
+                "elements" % name)
         for index, element in enumerate(elements):
             if type(element) is not tuple or len(element) != 2:
                 raise ValueError(
@@ -79,6 +89,5 @@ def teardown(holder):
                 # sized delete takes (capacity + 1) modulo 2**64.
                 size = (_qword("capacity", capacity) + 1) & MASK64
                 frees.append(("elem", name, index, size))
-        frees.append(("buffer", name,
-                      _qword("capacity_bytes", capacity_bytes)))
+        frees.append(("buffer", name, capacity_bytes))
     return frees
