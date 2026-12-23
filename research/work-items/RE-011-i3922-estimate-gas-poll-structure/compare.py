@@ -6,7 +6,7 @@ ROOT = HERE.parents[2]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 POLL = (0x2a225c0, 3471)
 SYM = r'EthServer\$GT\$12estimate_gas28_.*closure.*17h'
-VARIANTS = [('model', [], None), ('no_early_exit', ['no_early_exit'], None), ('one_acquire_user', ['one_acquire_user'], None)] + [('model cgu %d' % n, [], n) for n in (1, 4, 8, 12, 24)]
+VARIANTS = [('model', [], None), ('no_early_exit', ['no_early_exit'], None), ('one_acquire_user', ['one_acquire_user'], None), ('consume_overrides', ['consume_overrides'], None)] + [('model cgu %d' % n, [], n) for n in (1, 4, 8, 12, 24)]
 
 
 def dis(binary, start, size):

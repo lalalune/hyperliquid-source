@@ -12,7 +12,7 @@
 ## Reproduce
 
 `CARGO_TARGET_DIR=$TMPDIR/egt python3 compare.py` (rustc 1.95.0, offline registry). The script
-counts direct calls in the #115 `.text`, builds three variants of `harness/` and compares the
+counts direct calls in the #115 `.text`, builds four variants and a codegen-unit sweep of `harness/` and compares the
 normalized instruction stream (branch targets and RIP displacements masked) with #115. The raw
 output is [offline.log](offline.log).
 
@@ -22,6 +22,7 @@ output is [offline.log](offline.log).
 | model | 3,168 | 0x8f8 | 601 |
 | `--features no_early_exit` | 2,873 | 0x6a8 | 734 |
 | `--features one_acquire_user` | 4,464 | 0x9c8 | 1,137 |
+| `--features consume_overrides` | 3,927 | 0x908 | 873 |
 
 ## Observations (from #115, see offline.log)
 
@@ -58,9 +59,17 @@ output is [offline.log](offline.log).
   the AccountOverride drop out of line. That is the size of 0x29e9670, with 35 normalized diff
   lines (register assignment). But the poll then grows to 3,927 B with a 0x908 frame. At 1 and 4
   units the poll changes shape completely. The codegen-unit sweep lines are in offline.log.
-  The 224-byte comparison is the last command in offline.log.
-- So the partition, not the type, decides this inlining. In #115 the unit that holds the table
-  drop loop has several AccountOverride drop callers (0x29e9670, 0x29ea680, 0x29eadd0,
-  0x29eba30, 0x29ebee0). The next step is to add those owners (the eth_call future and input drops
-  are already in the harness) and to search unit placements with the codegen-unit simulator in
-  research/work-items/RE-012-node115-tcp-write-polls/cgusim.py.
+  The 224-byte comparisons are the last two lines of offline.log.
+- So the unit placement decides this inlining, not the type. A mono-item listing of the model
+  (`-Zprint-mono-items`, a diagnostic run that is not part of the recipe and has no committed
+  output, so treat this as an inference) puts the table drop in the hashbrown unit. There the
+  AccountOverride drop's only caller is `drop_elements`. The `consume_overrides` feature
+  applies the overrides by consuming the map (`for (address, account) in overrides`), as
+  override application has to. That adds a `RawIntoIter` user in the same unit, and at the
+  default 16 units the table drop becomes 224 B (37 normalized diff lines against 0x29e9670,
+  last line of offline.log). The poll does not get closer, though (3,927 B, frame 0x908): it now
+  calls the `(Address, AccountOverride)` tuple drop out of line, where #115 calls the
+  AccountOverride drop 0x29ef890 directly.
+- Next step: find the user that keeps the tuple drop inlined while the AccountOverride drop stays
+  out of line. Candidates are the other #115 callers of 0x29ef890 (0x29ea680, 0x29eadd0,
+  0x29eba30, 0x29ebee0). Then fold `consume_overrides` into the model.
