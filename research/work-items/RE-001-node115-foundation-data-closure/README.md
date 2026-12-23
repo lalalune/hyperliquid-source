@@ -7,43 +7,47 @@
   denominator changes. `total_function_windows` stays null. Partial: this measures the open data work, it closes none.
 
 The identity gate needs the component's data, vtables and relocations as well as its functions.
-[verify.py](verify.py) disassembles all 6,015 registered first-party foundation windows (4,511,214 bytes; component
+[verify.py](verify.py) disassembles all 6,225 registered first-party foundation windows (4,767,322 bytes; component
 `foundation`, no dependency tag) and collects every distinct rip-relative operand target that is not a direct call
-or jump: 2,966 targets. Each is looked up in the data-window registry (`research/data-windows.json` and shards, any
+or jump: 3,136 targets. Each is looked up in the data-window registry (`research/data-windows.json` and shards, any
 component), in the [vtable closure](../RE-001-node115-foundation-vtable-closure/README.md), in the code windows and,
-for `.got` slots, through the slot's `R_X86_64_RELATIVE` value.
+for `.got` slots, through the slot's `R_X86_64_RELATIVE` value. Numbers below are for the registry on 2026-12-22
+(first run 2026-12-18: 6,015 windows, 2,966 targets, 1,364 covered; see [offline.log](offline.log)).
 
 ## Result
 
 | Section | Covered | How | Open |
 | --- | ---: | --- | ---: |
-| `.rodata` | 821 | registered data window | 963 |
-| `.data.rel.ro` | 354 | listed foundation vtable | 586 |
+| `.rodata` | 831 | registered data window | 1,090 |
+| `.data.rel.ro` | 669 | registered data window (315) or listed foundation vtable (354) | 300 |
 | `.got` | 86 | slot holds the address of a registered code window | 13 |
-| `.text` | 103 | registered code window | 2 |
+| `.text` | 107 | registered code window | 2 |
 | `.data` | 0 | | 33 |
 | `.bss` | 0 | | 5 |
-| total | 1,364 | | 1,602 |
+| total | 1,693 | | 1,443 |
+
+All panic `Location` targets are now covered: the 247 `base/src` records by
+[RE-001-node115-foundation-base-src-locations](../RE-001-node115-foundation-base-src-locations/README.md) and the 157
+dependency records by [RE-001-node115-foundation-dependency-locations](../RE-001-node115-foundation-dependency-locations/README.md).
 
 Open targets by kind (`open_by_kind` in [summary.json](summary.json)):
 
 | Kind | Targets |
 | --- | ---: |
-| `.rodata` starting with eight printable bytes (log templates, messages, field names) | 623 |
-| `.rodata` other bytes (tables, constants) | 340 |
-| `.data.rel.ro` panic `Location` (pointer to a `*.rs` path, length, line, column) | 247 |
-| `.data.rel.ro` vtable-shaped (zero drop word, relocated word at +24), not in the vtable list | 175 |
-| `.data.rel.ro` array of `&str` | 119 |
-| `.data.rel.ro` other pointer-and-length words | 37 |
-| `.data.rel.ro` other | 8 |
+| `.rodata` starting with eight printable bytes (log templates, messages, field names) | 727 |
+| `.rodata` other bytes (tables, constants) | 363 |
+| `.data.rel.ro` vtable-shaped (zero drop word, relocated word at +24), not in the vtable list | 157 |
+| `.data.rel.ro` array of `&str` | 95 |
+| `.data.rel.ro` other pointer-and-length words | 40 |
+| `.data.rel.ro` other (pointer arrays 3, unrelocated words 5) | 8 |
 | `.got` slot holding unregistered code | 9 |
 | `.got` slot with a dynamic-symbol relocation | 4 |
 | `.data` / `.bss` statics | 33 / 5 |
 | `.text` address of unregistered code | 2 |
 
 Examples: `0x4315c3` and `0x432625` hold `... SingletonSet could not register ...` and
-`... Error updating FileModTimeTracker for ...`; panic Location `0x63f8d58` is used by
-`node115-i3906-liner-new-14c3b30`; `.got` slot `0x64df4a0` is used by 623 foundation windows. Full list:
+`... Error updating FileModTimeTracker for ...`; panic Location `0x63f8d58` (std `sync/once.rs`) is used by
+`node115-i3906-liner-new-14c3b30`; `.got` slot `0x64df4a0` is used by 652 foundation windows. Full list:
 [refs.tsv](refs.tsv) (target, section, status, kind, covering id, number of referring windows, first referrer).
 
 ## What this does not show
@@ -59,8 +63,8 @@ Examples: `0x4315c3` and `0x432625` hold `... SingletonSet could not register ..
 ## Next steps
 
 Register `.rodata` objects through the compiled-object method of
-[RE-001-node115-rust-literal-rodata](../RE-001-node115-rust-literal-rodata/README.md); give panic `Location`s and
-`&str` arrays data windows from the same builds; classify the 175 vtable-shaped objects.
+[RE-001-node115-rust-literal-rodata](../RE-001-node115-rust-literal-rodata/README.md); give the remaining
+`&str` arrays data windows from the same builds; classify the 157 vtable-shaped objects.
 
 ## Reproduce
 
