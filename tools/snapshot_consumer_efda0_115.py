@@ -75,13 +75,13 @@ def _qword(name, value):
     # included), so the snapshot field read would not be the
     # native qword the caller wrote.
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
 def _dword(name, value):
     if type(value) is not int:
-        raise ValueError("%s is not a dword: %r" % (name, value))
+        raise ValueError("%s is not a dword" % name)
     return value & 0xFFFFFFFF
 _DIV_MAGIC = 0x431BDE82D7B634DB  # (x * magic >> 64) >> 18 == x // 1_000_000
 _NEG_QNAN = struct.unpack("<d", struct.pack("<Q", 0xFFF8000000000000))[0]
