@@ -325,6 +325,43 @@ def test_state_fields_read_from_exact_stored_keys():
             check("exact companion shape refusal", False)
 
 
+def test_no_progress_counter_is_a_dword():
+    # snapshot+0x124 sits between the seq dword at +0x120 and
+    # the head qword at +0x128, so it is read and bumped at
+    # dword width like seq: the maximum wraps to zero and a
+    # wide/negative spelling reads by its low dword, on both
+    # arms and in the published copy.
+    for spelled, bumped in ((0xFFFFFFFF, 0), (1 << 32, 1), (-2, 0xFFFFFFFF)):
+        snap = fill_snapshot(5, 0x5EED000, "db", 0x1234, 42, 11, 22)
+        state = fresh_state(lo=100, hi=120, snapshot=snap)
+        state["no_progress"] = spelled
+        result = refresh_step(state, 1, iter([200000]), produce(),
+                              "db", 0x1234, 42)
+        check("no-progress dword bump path",
+              result["path"] == "no-progress")
+        check("no-progress dword bump wraps",
+              state["no_progress"] == bumped
+              and snap["no_progress"] == bumped
+              and state["published"]["no_progress"] == bumped)
+    state = fresh_state(lo=100, hi=120)
+    state["no_progress"] = -5
+    refresh_step(state, 0, iter([150, 160]), produce(),
+                 "db", 0x1234, 42)
+    check("progress copies the dword, not the spelling",
+          state["snapshot"]["no_progress"] == 0xFFFFFFFB
+          and state["published"]["no_progress"] == 0xFFFFFFFB)
+    for bad in (True, 1.5, "1"):
+        state = fresh_state(lo=100, hi=120)
+        state["no_progress"] = bad
+        try:
+            refresh_step(state, 1, iter([200000]), produce(),
+                         "db", 0x1234, 42)
+        except ValueError:
+            check("non-exact no-progress refused", True)
+        else:
+            check("non-exact no-progress refused", False)
+
+
 def main():
     for name, fn in sorted(dict(globals()).items()):
         if name.startswith("test_"):
