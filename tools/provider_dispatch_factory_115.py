@@ -115,7 +115,7 @@ class Status:
         code = _field(self, "code")
         if type(code) is not int:
             raise ValueError("status code must be an exact integer")
-        return code == K_OK
+        return (code & 0xFF) == K_OK
 
 
 class ControlBlock:
@@ -239,7 +239,8 @@ def dispatch(name, block_size, holder):
     if type(name) is not str:
         raise ValueError("name must be an exact string")
     block_size = _qword(block_size, "block_size")
-    if name == "ROT13":
+    # 0x5ffac83: call strcmp@plt against "ROT13" stops at the first NUL byte.
+    if name.split("\x00", 1)[0] == "ROT13":
         cipher = ROT13BlockCipher(block_size)
         cipher.register_group(GROUP_NAME, MAP_BLOCK)
         control = ControlBlock(use_count=1, weak_count=1)
@@ -272,7 +273,10 @@ def string_from_cstr(text):
     # elements that are not the cstr's characters.
     if type(text) is not str:
         raise ValueError("text must be an exact string")
-    return {"text": text, "heap": len(text) > 15}
+    # 0x5ff0333: call strlen@plt stops at the first NUL byte and counts
+    # bytes; 0x5ff033f: cmp $0xf, %rax selects heap above 15 bytes.
+    cstr = text.split("\x00", 1)[0]
+    return {"text": cstr, "heap": len(cstr.encode("utf-8")) > 15}
 
 
 def registry_dispatcher(name, opts, holder, configure):
@@ -327,7 +331,9 @@ def dispatcher_factory_tail(code, opts_byte_01):
     code = _byte(code, "code")
     if opts_byte_01 != 0 and code == 3:
         return "swallow-to-ok"
-    if opts_byte_01 == 0 and code == 0:
+    # 0x5ffa996..0x5ffa9a2: opts_byte_01 != 0 with code != 3 falls through
+    # to 0x5ffa9a0 (test %al, %al; je 0x5ffaa38 -> null-configure 0x609e2d0).
+    if code == 0:
         return "null-configure"
     return "propagate"
 
