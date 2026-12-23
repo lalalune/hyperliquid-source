@@ -1,0 +1,68 @@
+{
+ "auto_readme": {
+  "title": "RE-001 #3929: functions of node #115 from the i3912-outcome-deploy-clone harness at other codegen-unit counts",
+  "issues": "#3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "vote_clones_probe-u2": {
+   "manifest": "../RE-001-i3912-outcome-deploy-clone/probe/Cargo.toml",
+   "package": "vote-clones-probe",
+   "target": "vote_clones_probe",
+   "cargo": [
+    "--bin",
+    "vote_clones_probe"
+   ],
+   "units": 2
+  }
+ },
+ "bindings": {
+  "^_ZN71_\\$LT\\$vote_clones\\.\\.action\\.\\.OutcomeArgs\\$u20\\$as\\$u20\\$core\\.\\.clone\\.\\.Clone\\$GT\\$5clone17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5130b00",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeNtNtCs[0-9A-Za-z]+_11vote_clones6action4TextB28_NtNtBe_5alloc6GlobalECs[0-9A-Za-z]+_17vote_clones_probe(\\.llvm\\.\\d+)?$": "0x5237560",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeNtNtCs[0-9A-Za-z]+_11vote_clones6action17OutcomeSettlementNtNtBa_7set_val9SetValZSTNtNtBe_5alloc6GlobalECs[0-9A-Za-z]+_17vote_clones_probe(\\.llvm\\.\\d+)?$": "0x5231fe0",
+  "^_RNvXsa_NtCs[0-9A-Za-z]+_5alloc3vecINtB5_3VecNtNtCs[0-9A-Za-z]+_11vote_clones6action18NameAndDescriptionENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneCs[0-9A-Za-z]+_17vote_clones_probe(\\.llvm\\.\\d+)?$": "0x5b49870",
+  "^_RNvXsa_NtCs[0-9A-Za-z]+_5alloc3vecINtB5_3VecNtNtCs[0-9A-Za-z]+_11vote_clones6action16TemplateInstanceENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneCs[0-9A-Za-z]+_17vote_clones_probe(\\.llvm\\.\\d+)?$": "0x5b436a0",
+  "^_RNvXsa_NtCs[0-9A-Za-z]+_5alloc3vecINtB5_3VecNtNtCs[0-9A-Za-z]+_11vote_clones6action8TemplateENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneCs[0-9A-Za-z]+_17vote_clones_probe(\\.llvm\\.\\d+)?$": "0x5b43e70",
+  "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB2_8VecDequeTNtNtCs[0-9A-Za-z]+_11vote_clones6action4TextB13_EENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneCs[0-9A-Za-z]+_17vote_clones_probe(\\.llvm\\.\\d+)?$": "0x58520a0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB2_8BTreeMapNtNtCs[0-9A-Za-z]+_11vote_clones6action17OutcomeSettlementNtNtB4_7set_val9SetValZSTENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_17vote_clones_probe(\\.llvm\\.\\d+)?$": "0x5249ad0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_ZN77_\\$LT\\$vote_clones\\.\\.action\\.\\.OutcomeSettlement\\$u20\\$as\\$u20\\$core\\.\\.clone\\.\\.Clone\\$GT\\$5clone17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5205ff0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_11vote_clones6action21UnvalidatedCollectionINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3set8BTreeSetNtBJ_17OutcomeSettlementEEECs[0-9A-Za-z]+_17vote_clones_probe(\\.llvm\\.\\d+)?$": "0x51b4290"
+ },
+ "cases": [
+  {
+   "address": "0x510e650",
+   "build": "vote_clones_probe-u2",
+   "symbol": "^_ZN82_\\$LT\\$vote_clones\\.\\.action\\.\\.OutcomeDeployOperation\\$u20\\$as\\$u20\\$core\\.\\.clone\\.\\.Clone\\$GT\\$5clone17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<vote_clones::action::OutcomeDeployOperation as core::clone::Clone>::clone [probe names]",
+   "bindings": {
+    "^_ZN82_\\$LT\\$vote_clones\\.\\.action\\.\\.PricedTemplateInstance\\$u20\\$as\\$u20\\$core\\.\\.clone\\.\\.Clone\\$GT\\$5clone17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5115b70",
+    "^_ZN68_\\$LT\\$vote_clones\\.\\.action\\.\\.Template\\$u20\\$as\\$u20\\$core\\.\\.clone\\.\\.Clone\\$GT\\$5clone17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x510cde0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_11vote_clones6action18NameAndDescriptionECs[0-9A-Za-z]+_17vote_clones_probe(\\.llvm\\.\\d+)?$": "0x50ee960",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_11vote_clones6action8TemplateECs[0-9A-Za-z]+_17vote_clones_probe(\\.llvm\\.\\d+)?$": "0x50f15b0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_11vote_clones6action22PricedTemplateInstanceECs[0-9A-Za-z]+_17vote_clones_probe(\\.llvm\\.\\d+)?$": "0x50f2100"
+   }
+  },
+  {
+   "address": "0x52076d0",
+   "build": "vote_clones_probe-u2",
+   "symbol": "^_ZN82_\\$LT\\$vote_clones\\.\\.action\\.\\.OutcomeDeployOperation\\$u20\\$as\\$u20\\$core\\.\\.clone\\.\\.Clone\\$GT\\$5clone17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<vote_clones::action::OutcomeDeployOperation as core::clone::Clone>::clone [probe names]",
+   "bindings": {
+    "^_ZN82_\\$LT\\$vote_clones\\.\\.action\\.\\.PricedTemplateInstance\\$u20\\$as\\$u20\\$core\\.\\.clone\\.\\.Clone\\$GT\\$5clone17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x520d500",
+    "^_ZN68_\\$LT\\$vote_clones\\.\\.action\\.\\.Template\\$u20\\$as\\$u20\\$core\\.\\.clone\\.\\.Clone\\$GT\\$5clone17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5206760",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_11vote_clones6action18NameAndDescriptionECs[0-9A-Za-z]+_17vote_clones_probe(\\.llvm\\.\\d+)?$": "0x51b0a10",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_11vote_clones6action8TemplateECs[0-9A-Za-z]+_17vote_clones_probe(\\.llvm\\.\\d+)?$": "0x51c5bc0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_11vote_clones6action22PricedTemplateInstanceECs[0-9A-Za-z]+_17vote_clones_probe(\\.llvm\\.\\d+)?$": "0x51c7250"
+   }
+  }
+ ]
+}
