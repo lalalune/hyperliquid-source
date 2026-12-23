@@ -3,14 +3,14 @@ exit 0
 $ rustc +1.95.0 -V
 rustc 1.95.0 (59807616e 2026-04-14)
 $ sha256sum research/work-items/RE-010-i3924-spot-deploy-partial/harness/main.rs research/work-items/RE-010-i3924-spot-deploy-partial/harness/ext.rs
-39f495b1be1c63ac0632e81d4686d39d84a3d7e7b98c647a24f20cd61da00b85  research/work-items/RE-010-i3924-spot-deploy-partial/harness/main.rs
+1ef9288e7bd4d9ee168e11d7d9f65acb857b719cc849b15186ad9dbbcbb1007d  research/work-items/RE-010-i3924-spot-deploy-partial/harness/main.rs
 ca894230749c0038047b0e53803d5904f5f1c0b2f1dc5a9adcdf9e656bc537af  research/work-items/RE-010-i3924-spot-deploy-partial/harness/ext.rs
 $ nm -S $TMPDIR/sdpk/sd | grep spot_deploy
-0000000000020c40 0000000000000a86 t _ZN2sd11spot_deploy17h7695be0978878bd0E
+0000000000020c40 0000000000000af6 t _ZN2sd11spot_deploy17h7695be0978878bd0E
 $ NS=1 python3 research/work-items/RE-010-i3924-spot-deploy-partial/compare.py $TMPDIR/sdpk/sd spot_deploy 0x5439d70 2864 0 40   (NS=1: rsp displacements normalised)
-mine 2694 target 2864 ratio 0.820 equal-ins 457 of 566
+mine 2806 target 2864 ratio 0.902 equal-ins 507 of 566
 -- replace
-  M 000a sub rsp, 0x1a8
+  M 000a sub rsp, 0x208
   T 000a sub rsp, 0x1e8
 -- replace
   M 00a5 cmp cl, 2
@@ -18,45 +18,18 @@ mine 2694 target 2864 ratio 0.820 equal-ins 457 of 566
   T 00a5 cmp cl, 3
   T 00a8 jae L
 -- replace
-  M 00ff cmp byte ptr [r14 + 0x7b8], 0
-  M 0107 je L
-  T 00ff cmp byte ptr [r14 + 0x7b8], 1
-  T 0107 jne L
--- replace
   M 0155 lea rcx, [rip - 0x19c50]
   T 0155 lea rcx, [rip - 0x4b15a2c]
--- insert
-  T 01b0 movups xmmword ptr [rsp+S], xmm1
-  T 01b8 movups xmmword ptr [rsp+S], xmm0
 -- replace
-  M 01ea cmp word ptr [rsp+S], 0x1a2
-  T 01fd movzx eax, word ptr [rsp+S]
-  T 0205 cmp eax, 0x1a2
--- delete
-  M 01fc mov qword ptr [rbx + 8], rax
-  M 0200 mov al, 8
--- replace
-  M 02c3 add rsp, 0x1a8
+  M 02d9 add rsp, 0x208
   T 02d9 add rsp, 0x1e8
--- delete
-  M 035f mov qword ptr [rbx + 8], rax
--- replace
-  M 0403 jne L
-  T 041b je L
-  T 0421 movaps xmm0, xmmword ptr [rsp+S]
-  T 0429 movaps xmmword ptr [rbx + 0x70], xmm0
-  T 042d movaps xmm0, xmmword ptr [rsp+S]
-  T 0435 movaps xmmword ptr [rbx + 0x60], xmm0
-  T 0439 movaps xmm0, xmmword ptr [rsp+S]
-  T 0441 movaps xmmword ptr [rbx + 0x50], xmm0
-  T 0445 movaps xmm0, xmmword ptr [rsp+S]
 -- insert
   T 046a mov rdx, qword ptr [r12 + 0x50]
 -- delete
-  M 0415 mov rdx, qword ptr [r12 + 0x50]
+  M 0471 mov rdx, qword ptr [r12 + 0x50]
 -- replace
-  M 0457 cmp r9, 0x2711
-  M 045e jae L
+  M 04b3 cmp r9, 0x2711
+  M 04ba jae L
   T 04b3 cmp r9, 0x2710
   T 04ba ja L
 -- insert
@@ -65,53 +38,34 @@ mine 2694 target 2864 ratio 0.820 equal-ins 457 of 566
 -- insert
   T 0534 mov rdx, qword ptr [r12 + 0x20]
 -- delete
-  M 04db mov rdx, qword ptr [r12 + 0x20]
--- replace
-  M 0504 jae L
-  M 050a mov rcx, qword ptr [rsp+S]
-  M 050f mov r8, qword ptr [r12 + 0x10]
-  M 0514 movzx eax, r15b
-  M 0518 mov dword ptr [rsp], eax
-  M 051b movzx edx, bpl
-  M 051f lea rdi, [rsp+S]
-  M 0524 mov rsi, r14
-  T 056a jb L
-  T 0570 add r12, 8
-  T 0574 mov word ptr [rbx + 0x10], 0x158
-  T 057a mov qword ptr [rbx + 0x18], r12
+  M 0537 mov rdx, qword ptr [r12 + 0x20]
 -- delete
-  M 058e jmp L
-  M 0593 mov word ptr [rbx + 0x10], 0xfa
-  M 0599 mov qword ptr [rbx + 0x18], r15
+  M 05c9 jmp L
+  M 05ce mov word ptr [rbx + 0x10], 0xfa
+  M 05d4 mov qword ptr [rbx + 0x18], r15
 -- delete
-  M 0677 lea r8, [r12 + 0x18]
--- delete
-  M 0688 lea r9, [r12 + 0x30]
--- replace
-  M 06a7 cmp dword ptr [r12 + 8], 1
-  M 06ad jne L
+  M 06b2 lea r8, [r12 + 0x18]
+-- insert
+  T 06b7 jae L
+  T 06bd cmp qword ptr [r12 + 0x40], 0x65
+  T 06c3 jae L
+  T 06c9 mov rdx, qword ptr [r12 + 0x50]
+  T 06ce cmp rdx, rax
+  T 06d1 jae L
   T 06d7 cmp qword ptr [r12 + 8], 0
   T 06dd je L
--- insert
+-- replace
+  M 06c3 mov word ptr [rbx + 0x10], 0x158
+  M 06c9 mov qword ptr [rbx + 0x18], r8
   T 06f1 mov word ptr [rbx + 0x16], 0
   T 06f7 mov dword ptr [rbx + 0x12], 0
+  T 06fe mov word ptr [rbx + 0x10], 0x154
 -- insert
   T 0737 mov rdx, qword ptr [r12 + 8]
 -- replace
-  M 072b cmp qword ptr [r12 + 0x18], 0x65
-  M 0731 jae L
-  M 0733 lea rdi, [rsp+S]
-  M 073b call qword ptr [rip]
-  M 0741 mov r12, qword ptr [rsp+S]
-  M 0749 mov rsi, qword ptr [rsp+S]
-  M 0751 mov rdi, r12
-  M 0754 call qword ptr [rip]
-  T 076a cmp qword ptr [r12 + 0x18], 0x64
-  T 0770 jbe L
--- replace
-  M 07ae add r12, 8
-  M 07b2 mov word ptr [rbx + 0x10], 0x158
-  M 07b8 mov qword ptr [rbx + 0x18], r12
+  M 074c mov rax, qword ptr [r12 + 0x60]
+  M 0751 cmp rax, qword ptr [r14 + 0xb8]
+  M 0758 jb L
   T 0785 mov r15, qword ptr [r12 + 0x60]
   T 078a cmp r15, qword ptr [r14 + 0xb8]
   T 0791 jae L
@@ -120,69 +74,70 @@ mine 2694 target 2864 ratio 0.820 equal-ins 457 of 566
   T 079e mov rsi, r12
   T 07a1 call L
   T 07a6 lea rdi, [rsp+S]
--- delete
-  M 0850 mov rdx, qword ptr [r12 + 8]
--- insert
-  T 08b6 lea rdi, [rsp+S]
-  T 08be call qword ptr [rip]
-  T 08c4 mov r12, qword ptr [rsp+S]
-  T 08cc mov rsi, qword ptr [rsp+S]
-  T 08d4 mov rdi, r12
-  T 08d7 call qword ptr [rip]
-  T 08dd movzx eax, al
-  T 08e0 lea rcx, [rip - 0x4b16177]
--- delete
-  M 08b3 movaps xmmword ptr [rbx + 0x60], xmm0
-  M 08b7 movaps xmm0, xmmword ptr [rsp+S]
-  M 08bc movaps xmmword ptr [rbx + 0x50], xmm0
-  M 08c0 movaps xmm0, xmmword ptr [rsp+S]
-  M 08c5 movaps xmm1, xmmword ptr [rsp+S]
-  M 08ca movaps xmm2, xmmword ptr [rsp+S]
-  M 08cf movaps xmm3, xmmword ptr [rsp+S]
-  M 08d4 movaps xmmword ptr [rbx + 0x40], xmm3
 -- replace
-  M 08f8 mov word ptr [rbx + 0x10], 0x158
-  M 08fe mov qword ptr [rbx + 0x18], r8
+  M 0764 mov qword ptr [rbx + 0x18], rax
+  T 07d1 mov qword ptr [rbx + 0x18], r15
+-- delete
+  M 07fc mov rdx, qword ptr [r12 + 8]
+-- replace
+  M 0878 lea rcx, [rip - 0x1a333]
+  T 08e0 lea rcx, [rip - 0x4b16177]
+-- replace
+  M 0888 mov eax, 0x36
+  M 088d lea rcx, [rip - 0x1a2e1]
+  T 08f0 lea rax, [rip - 0x4b15937]
+  T 08f7 mov ecx, 0x36
+  T 08fc jmp L
+  T 0901 mov word ptr [rbx + 0x10], 0x158
+-- replace
+  M 093f lea r9, [r12 + 0x30]
+  M 0944 cmp qword ptr [r12 + 0x40], 0x65
+  M 094a jb L
+  M 0950 mov word ptr [rbx + 0x10], 0x158
+  M 0956 mov qword ptr [rbx + 0x18], r9
   T 09b2 lea rax, [rip - 0x4b1599b]
   T 09b9 mov ecx, 0x31
 -- replace
-  M 0907 mov eax, 0x31
-  M 090c lea rcx, [rip - 0x1a302]
-  M 0913 jmp L
+  M 095f mov eax, 0x31
+  M 0964 lea rcx, [rip - 0x1a35a]
+  M 096b jmp L
   T 09c0 mov rax, qword ptr [rsp+S]
   T 09c8 mov qword ptr [rsp+S], rax
   T 09d0 movups xmm0, xmmword ptr [rsp+S]
   T 09d8 movaps xmmword ptr [rsp+S], xmm0
 -- replace
-  M 093f mov eax, 0x28
-  M 0944 lea rcx, [rip - 0x1a362]
+  M 0997 mov eax, 0x28
+  M 099c lea rcx, [rip - 0x1a3ba]
   T 0a07 lea rax, [rip - 0x4b15a18]
   T 0a0e mov ecx, 0x28
 -- replace
-  M 0951 mov qword ptr [rbx + 0x18], rcx
-  M 0955 mov qword ptr [rbx + 0x20], rax
+  M 09a9 mov qword ptr [rbx + 0x18], rcx
+  M 09ad mov qword ptr [rbx + 0x20], rax
   T 0a19 mov qword ptr [rbx + 0x18], rax
   T 0a1d mov qword ptr [rbx + 0x20], rcx
 -- delete
-  M 097d add r12, 0x20
-  M 0981 jmp L
-  M 0986 mov word ptr [rbx + 0x10], 0x158
-  M 098c mov qword ptr [rbx + 0x18], r9
-  M 0990 jmp L
+  M 09d5 add r12, 0x20
+  M 09d9 jmp L
+  M 09de mov rdx, qword ptr [r12 + 0x50]
+  M 09e3 cmp rdx, rax
+  M 09e6 jae L
+  M 09e8 cmp dword ptr [r12 + 8], 1
+  M 09ee jne L
+  M 09f0 mov rsi, qword ptr [r12 + 0x10]
 -- delete
-  M 0997 mov r8, qword ptr [r12 + 0x10]
-  M 099c mov rsi, qword ptr [r12 + 0x28]
+  M 0a07 mov r8, qword ptr [r12 + 0x10]
+  M 0a0c mov rsi, qword ptr [r12 + 0x28]
 -- insert
   T 0a83 lea r8, [r12 + 0x18]
   T 0a88 add r12, 0x30
 -- insert
   T 0aa0 mov r9, r12
 -- delete
-  M 0a5b mov rdi, r12
-  M 0a5e call L
+  M 0acb mov rdi, r12
+  M 0ace call L
 $ python3 research/work-items/RE-010-i3924-spot-deploy-partial/compare.py $TMPDIR/sdpk/sd spot_deploy 0x5439d70 2864   (raw operands, rip/branch targets normalised)
-mine 2694 target 2864 ratio 0.749 equal-ins 417 of 566
+mine 2806 target 2864 ratio 0.813 equal-ins 457 of 566
 $ python3 research/work-items/RE-010-i3924-spot-deploy-partial/compare.py $TMPDIR/sdpk/sd spot_deploy 0x5439240 2864   (twin, recording state)
-mine 2694 target 2864 ratio 0.740 equal-ins 412 of 566
+mine 2806 target 2864 ratio 0.804 equal-ins 452 of 566
 $ python3 (twin byte diff, tools/x86_115 image) 0x5439d70 vs 0x5439240, 2864 B
 differing bytes 92 offsets ['0x2f', '0x30', '0x4f', '0x50', '0x66', '0x67', '0x73', '0x74', '0x7a', '0x7b', '0xcc', '0xcd', '0xd3', '0xd4', '0xe6', '0xe7', '0x119', '0x11a', '0x151', '0x152', '0x158', '0x159', '0x177', '0x178', '0x192', '0x193', '0x1f9', '0x1fa', '0x30c', '0x30d', '0x330', '0x331', '0x359', '0x35a', '0x3a2', '0x3a3', '0x3e5', '0x3e6', '0x40e', '0x47d']

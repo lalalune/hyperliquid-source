@@ -1,7 +1,7 @@
 # RE-010 #3924: Inner::spot_deploy (0x5439d70) partial rebuild, structural near miss, no window claimed
 
 - Target: Linux x86-64 node #115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
-- Status: **partial**. The rebuild is 2,694 B against the 2,864 B #115 FDE 0x5439d70..0x543a8a0, so no byte window is
+- Status: **partial**. The rebuild is 2,806 B against the 2,864 B #115 FDE 0x5439d70..0x543a8a0, so no byte window is
   registered. This packet keeps the source and the measured distance so the next attempt starts from it.
 - Static ELF reads and an offline rustc 1.95.0 build only; the node was not executed.
 
@@ -16,14 +16,27 @@ are in offline.log.
 
 ## Observations (offline.log)
 
-- Instruction-level ratio 0.820 with rsp displacements normalised (457 of 566 target instructions in equal runs);
-  0.749 without that normalisation (417 of 566).
-- Frame: sub rsp,0x1a8 in the rebuild, sub rsp,0x1e8 in #115.
+- Instruction-level ratio 0.902 with rsp displacements normalised (507 of 566 target instructions in equal runs);
+  0.813 without that normalisation (457 of 566). Earlier version of this packet: 0.820 / 0.749.
+- Frame: sub rsp,0x208 in the rebuild, sub rsp,0x1e8 in #115.
+- The 16 jump-table arms of the rebuild sit in the same address order as in #115, and the first six in address
+  order start at the #115 offsets (offline.log: the first 0x2d9 bytes differ only in the frame size, the class gate
+  and the jump-table displacement).
 - The function at 0x5439240 has the same length (2,864 B); 92 raw bytes differ between the two bodies (offsets in
-  offline.log). Against the rebuild it scores 0.740 (412 of 566) without rsp normalisation.
-- Remaining hunks (first 40 in offline.log): class gate polarity (cmp cl,3 / jae and cmp [r14+0x7b8],1 / jne in #115
-  against cmp cl,2 / ja and cmp ..,0 / je), Err payload staging through movups stack temporaries in #115, the vec length
-  cap cmp r9,0x2710 in #115 against 0x2711, and per-arm Ok tails.
+  offline.log). Against the rebuild it scores 0.804 (452 of 566) without rsp normalisation.
+- Remaining hunks (first 40 in offline.log): class gate cmp cl,3 / jae in #115 against cmp cl,2 / ja; frame size; the
+  first UserGenesis vec cap (cmp 0x2710 / ja in #115, cmp 0x2711 / jae here) and missing Err payload stores for the two
+  UserGenesis vecs in #115; RegisterHyperliquidity n_seeded test (cmp qword [..],0 / je in #115) and its 0x154 error
+  that zeroes bytes +2..+8; placement of the SetDeployerLabel clone/label_check block; Msg error register order.
+
+## Source devices that moved the score (measured with this harness while editing; only the final state is logged)
+
+- Results of the second call in an arm kept as a temporary of the same statement (set_share(ex, t, parse_share(..)?)?
+  and Ok(Success::A8(register_token(ex, &user, check_spec(..)?, ..)?))): #115 keeps those call results in their own
+  0x70-byte stack slot (rsp+0xc0) with an inline Err copy; separate let bindings share the first slot.
+- The 100-byte string cap written as len().min(101) == 101 (cmp 0x65 / jae as in #115); the plain <= and > forms
+  give cmp 0x64 / jbe. The same device on the 10,000-entry vec cap made the score worse (0.858).
+- The +0x7b8 flag modelled as Option<bool> compared with Some(true) (cmp byte [..],1 / jne as in #115).
 
 ## Inferences (not proved by this packet)
 
@@ -38,6 +51,6 @@ are in offline.log.
 
 ## Unknowns and next steps
 
-- The frame size gap (0x40 B) and the Err staging suggest the #115 source routes the check_spec and register_token
-  results through a helper returning the outer result with the question-mark operator; not yet reproduced.
+- The class gate, vec cap and n_seeded residuals did not move with any spelling tried (if/else, match, matches!,
+  min device, Option<bool>, u8 class, 6 or 8 class variants).
 - Owner of the extent: action-dispatch (method of the dispatch state). Twin 0x5439240 is on action-wire part lists.
