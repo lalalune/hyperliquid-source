@@ -1639,6 +1639,47 @@ fn withdrawal_requires_active_stake_before_applying_the_queue_cap() {
 }
 
 #[test]
+fn withdrawal_reports_each_carry_only_after_the_last_product_succeeds() {
+    // #115 0x2c69863..0x2c69922. Local-chain rows at 0x457d00,
+    // 0x457b00, 0x457f00 and 0x457d00. Every pair of maxima carries.
+    thread_local! {
+        static REPORTS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    }
+    let mut gate = Admission {
+        overrides: Overrides::Tree(&BTreeMap::new()),
+        aliases: empty_table(),
+        restricted: &BTreeSet::new(),
+        selector: &SelectorState::default(),
+        state: &mut state(),
+        accounts: &mut Default::default(),
+    };
+    gate.accounts.staking.native_token_exists = true;
+    let mut action = bytes(61);
+    put(&mut action, 40, 1);
+    let mut ctx = HandlerContext {
+        now: action_dispatch::set_referrer::Moment::new(719_165, 1, 99),
+        report_stake_sum_overflow: Some(|| REPORTS.set(REPORTS.get() + 1)),
+        ..Default::default()
+    };
+    let a = u64::MAX / 100_000;
+    let b = u64::MAX / 50_000;
+    let c = u64::MAX / 200_000;
+    for (counts, error, reports) in [
+        ([a, b, c, a + 1], 0xc5, 0),
+        ([a, b, c, a], 0x142, 3),
+        ([a, b, 0, a], 0x142, 2),
+        ([a, b, 0, 0], 0x142, 1),
+        ([a, 0, 0, 0], 0x142, 0),
+    ] {
+        ctx.stake_counts.insert(USER, counts);
+        let result = gate.handle(ActionView::inline(&action), USER, &ctx, unexpected, |_| ());
+        assert_eq!(result, Err(Rejected(error)), "{counts:?}");
+        assert_eq!(REPORTS.replace(0), reports, "{counts:?}");
+        assert!(gate.accounts.withdrawals.is_empty());
+    }
+}
+
+#[test]
 fn both_digest_votes_bind_the_original_sender_before_the_height_guard() {
     use action_dispatch::digest_vote::vote_digest;
     let rows =
