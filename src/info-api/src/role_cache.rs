@@ -136,6 +136,59 @@ pub fn refreshed<R>(role: R, now: CalendarTime, count: u64) -> CachedRole<R> {
     }
 }
 
+/// Defined prefix of a cache value. The remaining seven bytes of the
+/// 48-byte native copy have no established meaning.
+pub type RoleRecord = [u8; 41];
+
+fn peeked(record: RoleRecord) -> Option<CachedRole<[u8; 21]>> {
+    // The miss branch at 0x2969f1a precedes all clock and count reads.
+    if record[20] == 5 {
+        return None;
+    }
+    Some(CachedRole {
+        count: u64::from_le_bytes(record[..8].try_into().unwrap()),
+        time: CalendarTime {
+            date: i32::from_le_bytes(record[8..12].try_into().unwrap()),
+            second_of_day: u32::from_le_bytes(record[12..16].try_into().unwrap()),
+            nanosecond: u32::from_le_bytes(record[16..20].try_into().unwrap()),
+        },
+        role: record[20..].try_into().unwrap(),
+    })
+}
+
+impl CachedRole<[u8; 21]> {
+    /// Fields assembled at 0x2a5d2d1..0x2a5d328 for the cache insert.
+    pub fn record(&self) -> RoleRecord {
+        let mut bytes = [0; 41];
+        bytes[..8].copy_from_slice(&self.count.to_le_bytes());
+        bytes[8..12].copy_from_slice(&self.time.date.to_le_bytes());
+        bytes[12..16].copy_from_slice(&self.time.second_of_day.to_le_bytes());
+        bytes[16..20].copy_from_slice(&self.time.nanosecond.to_le_bytes());
+        bytes[20..].copy_from_slice(&self.role);
+        bytes
+    }
+}
+
+/// User-role request on valid clocks and opaque 21-byte role values.
+/// The lookup represents tag 5 as Poll::Pending, never as a ready role.
+/// The caller supplies the request clock and the cache and state operations.
+pub async fn user_role<F: std::future::Future<Output = [u8; 21]>>(
+    key: [u8; 20],
+    now: CalendarTime,
+    peek: impl FnOnce([u8; 20]) -> RoleRecord,
+    lookup: impl FnOnce([u8; 20]) -> F,
+    update: impl FnOnce([u8; 20], RoleRecord),
+) -> [u8; 21] {
+    match admit_at(peeked(peek(key)), now) {
+        Admission::Reuse(role) => role,
+        Admission::Refresh { count } => {
+            let role = lookup(key).await;
+            update(key, refreshed(role, now, count).record());
+            role
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -261,5 +314,57 @@ mod tests {
         assert_eq!(refreshed("user", now, 0).count, 1);
         assert_eq!(refreshed("user", now, u64::MAX).count, u64::MAX);
         assert_eq!(refreshed("user", now, 0).time, now);
+    }
+    #[test]
+    fn suspended_refresh_writes_once_then_next_request_reuses() {
+        use std::cell::Cell;
+        use std::future::{poll_fn, Future};
+        use std::task::{Context, Poll, Waker};
+
+        let now = at(0x14, 3601, 9);
+        let key = [0x55; 20];
+        let old = CachedRole {
+            time: now,
+            role: [1; 21],
+            count: 60,
+        };
+        let cache = Cell::new(old.record());
+        let first = Cell::new(true);
+        let writes = Cell::new(0);
+        let mut cx = Context::from_waker(Waker::noop());
+        let mut request = std::pin::pin!(user_role(
+            key,
+            now,
+            |_| cache.get(),
+            |k| {
+                assert_eq!(k, key);
+                poll_fn(|_| {
+                    if first.replace(false) {
+                        Poll::Pending
+                    } else {
+                        Poll::Ready([3; 21])
+                    }
+                })
+            },
+            |k, value| {
+                assert_eq!(k, key);
+                writes.set(writes.get() + 1);
+                cache.set(value);
+            },
+        ));
+        assert_eq!(request.as_mut().poll(&mut cx), Poll::Pending);
+        assert_eq!(cache.get(), old.record());
+        assert_eq!(writes.get(), 0);
+        assert_eq!(request.as_mut().poll(&mut cx), Poll::Ready([3; 21]));
+        assert_eq!(writes.get(), 1);
+        assert_eq!(&cache.get()[..8], &61u64.to_le_bytes());
+        let mut hit = std::pin::pin!(user_role(
+            key,
+            now,
+            |_| cache.get(),
+            |_| async { panic!("unexpected query") },
+            |_, _| panic!("unexpected update"),
+        ));
+        assert_eq!(hit.as_mut().poll(&mut cx), Poll::Ready([3; 21]));
     }
 }

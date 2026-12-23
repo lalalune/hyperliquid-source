@@ -11,11 +11,8 @@ pub fn member_count(
     if *q == 0.0 {
         return true;
     }
-    let mut n = 0u64;
     let mut it = selected.keys();
-    while let Some(&key) = it.next() {
-        n += members.contains(&key) as u64;
-    }
+    let n: u64 = std::iter::from_fn(|| it.next().map(|&key| members.contains(&key) as u64)).sum();
     (n as f64) > *q * members.len() as f64
 }
 // Retain the same iterator specialization as a separately callable entry.

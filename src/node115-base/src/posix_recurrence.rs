@@ -231,3 +231,80 @@ impl RecurringOffset {
         })
     }
 }
+
+/// Consume one unsigned decimal field. Leading zeroes do not impose a width limit.
+fn decimal(input: &mut &[u8]) -> Option<u16> {
+    let mut value = 0u16;
+    let mut digits = 0;
+    for &byte in *input {
+        if !byte.is_ascii_digit() {
+            break;
+        }
+        value = value.checked_mul(10)?.checked_add(u16::from(byte - b'0'))?;
+        digits += 1;
+    }
+    *input = &input[digits..];
+    (digits != 0).then_some(value)
+}
+
+fn clock_field(input: &mut &[u8], signed: bool, max_hour: u16) -> Option<i32> {
+    let mut sign = 1;
+    if signed {
+        if let Some(rest) = input.strip_prefix(b"-") {
+            sign = -1;
+            *input = rest;
+        } else if let Some(rest) = input.strip_prefix(b"+") {
+            *input = rest;
+        }
+    }
+    let hours = decimal(input)?;
+    if hours > max_hour {
+        return None;
+    }
+    let mut seconds = i32::from(hours) * 3600;
+    for scale in [60, 1] {
+        let Some(rest) = input.strip_prefix(b":") else {
+            break;
+        };
+        *input = rest;
+        let part = decimal(input)?;
+        if part >= 60 {
+            return None;
+        }
+        seconds += i32::from(part) * scale;
+    }
+    Some(sign * seconds)
+}
+
+impl Transition {
+    /// Parse one complete POSIX transition. Extensions allow signed hours through 167.
+    pub fn parse(mut text: &[u8], extended: bool) -> Option<Self> {
+        let day = match text {
+            [b'J', rest @ ..] => {
+                text = rest;
+                RuleDay::JulianSkippingLeap(decimal(&mut text)?)
+            }
+            [b'M', rest @ ..] => {
+                text = rest;
+                let month = decimal(&mut text)?.try_into().ok()?;
+                text = text.strip_prefix(b".")?;
+                let week = decimal(&mut text)?.try_into().ok()?;
+                text = text.strip_prefix(b".")?;
+                let weekday = decimal(&mut text)?.try_into().ok()?;
+                RuleDay::MonthWeekday {
+                    month,
+                    week,
+                    weekday,
+                }
+            }
+            _ => RuleDay::JulianZeroBased(decimal(&mut text)?),
+        };
+        let seconds = if text.is_empty() {
+            7200
+        } else {
+            text = text.strip_prefix(b"/")?;
+            clock_field(&mut text, extended, if extended { 167 } else { 24 })?
+        };
+        (day.valid() && text.is_empty()).then_some(Self { day, seconds })
+    }
+}

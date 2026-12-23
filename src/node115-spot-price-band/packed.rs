@@ -1,26 +1,26 @@
 //! Spot gate over borrowed Linux #115 entry arrays. The caller supplies the
-//! exclusion set and the two map-specific hashes for the queried keys.
+//! exclusion set and either precomputed hashes or per-map seed pairs.
 use super::{Decision, band, status};
 
 /// Index words in increasing memory order immediately before control byte 0.
 /// Controls include the trailing bytes needed for an unaligned 16-byte group.
-pub struct Probe<'a> {
-    pub hash: u64,
+pub struct Probe<'a, H = u64> {
+    pub hash: H,
     pub indices: &'a [u64],
     pub controls: &'a [u8],
 }
 
-pub struct Entries<'a, const WIDTH: usize> {
+pub struct Entries<'a, const WIDTH: usize, H = u64> {
     pub rows: &'a [[u8; WIDTH]],
     /// Ignored on the native zero and single entry fast paths.
-    pub probe: Option<Probe<'a>>,
+    pub probe: Option<Probe<'a, H>>,
 }
 
-pub struct Metadata<'a> {
+pub struct Metadata<'a, H = u64> {
     pub tokens: &'a [[u8; 32]],
     pub excluded: Exclusions<'a>,
-    pub routes: Entries<'a, 24>,
-    pub available: Entries<'a, 160>,
+    pub routes: Entries<'a, 24, H>,
+    pub available: Entries<'a, 160, H>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -36,8 +36,13 @@ fn word(row: &[u8], offset: usize) -> u64 {
     u64::from_le_bytes(row[offset..offset + 8].try_into().unwrap())
 }
 
-impl<const WIDTH: usize> Entries<'_, WIDTH> {
-    fn find(&self, key: u64, offset: usize) -> Result<Option<&[u8; WIDTH]>, Error> {
+impl<const WIDTH: usize, H> Entries<'_, WIDTH, H> {
+    fn find(
+        &self,
+        key: u64,
+        offset: usize,
+        hash_key: fn(&H, u64) -> u64,
+    ) -> Result<Option<&[u8; WIDTH]>, Error> {
         match self.rows {
             [] => return Ok(None),
             [row] => return Ok((word(row, offset) == key).then_some(row)),
@@ -49,8 +54,9 @@ impl<const WIDTH: usize> Entries<'_, WIDTH> {
             return Err(Error::InvalidTable);
         }
         let mask = count - 1;
-        let tag = (table.hash >> 57) as u8;
-        let mut start = table.hash as usize & mask;
+        let hash = hash_key(&table.hash, key);
+        let tag = (hash >> 57) as u8;
+        let mut start = hash as usize & mask;
         // Triangular increments visit each group once for power-of-two tables.
         for step in 1..=count.div_ceil(16) {
             let group = table
@@ -82,14 +88,44 @@ impl<const WIDTH: usize> Entries<'_, WIDTH> {
 /// Hash inputs correspond to the token key and the resolved route value,
 /// respectively. Rows and controls must describe the same stable snapshot.
 pub fn spot(meta: &Metadata<'_>, index: usize, a: u64, b: u64, p: f64) -> Result<Decision, Error> {
+    evaluate(meta, index, a, b, p, |hash, _| *hash)
+}
+
+/// Both probes carry the two little-endian state words at core+0x38 and +0x40.
+/// The second hash uses the resolved route value, even if it differs from the token.
+#[cfg(feature = "seeded")]
+pub fn spot_seeded(
+    meta: &Metadata<'_, [u64; 2]>,
+    index: usize,
+    a: u64,
+    b: u64,
+    p: f64,
+) -> Result<Decision, Error> {
+    evaluate(meta, index, a, b, p, |&[first, second], key| {
+        node115_u64_key_hash::fresh_hash(first, second, key)
+    })
+}
+
+fn evaluate<H>(
+    meta: &Metadata<'_, H>,
+    index: usize,
+    a: u64,
+    b: u64,
+    p: f64,
+    hash_key: fn(&H, u64) -> u64,
+) -> Result<Decision, Error> {
     let key = word(meta.tokens.get(index).ok_or(Error::TokenIndex)?, 0);
     if meta.excluded.contains(key)? {
         return Ok(status(0x195));
     }
-    let Some(route) = meta.routes.find(key, 8)? else {
+    let Some(route) = meta.routes.find(key, 8, hash_key)? else {
         return Ok(band(a, b, p));
     };
-    if meta.available.find(word(route, 16), 152)?.is_none() {
+    if meta
+        .available
+        .find(word(route, 16), 152, hash_key)?
+        .is_none()
+    {
         return Ok(status(0x195));
     }
     Ok(status(if a <= 99_999_000 { 0x1a2 } else { 0x100 }))

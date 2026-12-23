@@ -87,21 +87,8 @@ impl Machine {
             let Poll::Ready(input) = ports.poll_receive() else {
                 return SlicePoll::Pending;
             };
-            self.counters.at_b0 = if input.elapsed_for_comparison > 600.0 {
-                0
-            } else {
-                self.counters.at_b0.saturating_add(1)
-            };
-            self.counters.at_b8 = self.counters.at_b8.saturating_add(1);
-            self.message_live = true;
             self.message_allocated = input.message_allocated;
-            if self.counters.at_b8 >= input.setting.max(1) {
-                self.message_live = false;
-                if self.message_allocated {
-                    ports.release_message();
-                }
-                self.counters.at_b8 = 0;
-            }
+            self.message_live = self.counters.begin_wait(input, || ports.release_message());
             self.phase = Phase::Wait;
         }
         if self.phase == Phase::Wait {
@@ -115,5 +102,28 @@ impl Machine {
             self.phase = Phase::NextLoop;
         }
         SlicePoll::NextLoop
+    }
+}
+
+impl Counters {
+    /// Apply one ready receive. Returns true if the message remains live
+    /// across the wait, including when its capacity is zero.
+    /// The release callback must not unwind.
+    #[must_use]
+    pub fn begin_wait(&mut self, input: ReadyInputs, release: impl FnOnce()) -> bool {
+        self.at_b0 = if input.elapsed_for_comparison > 600.0 {
+            0
+        } else {
+            self.at_b0.saturating_add(1)
+        };
+        self.at_b8 = self.at_b8.saturating_add(1);
+        if self.at_b8 < input.setting.max(1) {
+            return true;
+        }
+        if input.message_allocated {
+            release();
+        }
+        self.at_b8 = 0;
+        false
     }
 }
