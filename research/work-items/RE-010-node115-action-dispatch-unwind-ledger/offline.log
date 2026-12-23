@@ -1125,3 +1125,49 @@ status padding 42 bytes 29703
 open no-record 1 bytes 1329
 registry drift since ledger: added 0 removed 0
 ledger.py: OK
+
+== 2026-12-23 padding side of the 42 padding windows; main 1dddd99264
+$ python3 research/work-items/RE-010-node115-action-dispatch-unwind-ledger/padding.py
+0x2392180 122 compiled-padded node115-fp-action-dispatch-transfer-2392180
+0x245b670 220 compiled-padded node115-fp-action-dispatch-token-token_keys-direct-245b670
+0x246d020 122 compiled-padded node115-fp-action-dispatch-transfer-246d020
+0x25fa400 130 compiled-padded node115-liquidation-drop-25fa400
+0x2608f40 564 compiled-padded node115-fp-action-dispatch-asset-group-2608f40
+0x283b520 129 compiled-padded node115-fp-action-dispatch-create-vault-scope-283b520
+0x283c0b0 129 compiled-padded node115-fp-action-dispatch-zero_set_handler-283c0b0
+0x283c800 129 compiled-padded node115-fp-action-dispatch-zero_set_handler-283c800
+0x283ca00 495 compiled-padded node115-fp-action-dispatch-gated-transfer-send-direct-283ca00
+0x285e480 319 compiled-padded node115-fp-action-dispatch-request-wrapper-liquidator_keys-direct-285e480
+0x2c33240 1102 compiled-padded node115-action-dispatch-agent-send-asset-central-2c33240
+0x2e41890 585 compiled-padded node115-fp-action-dispatch-order-batch-and-vote-orders-direct-2e41890
+0x3fbb2a0 384 compiled-padded node115-fp-action-dispatch-vote-event-record-log-3fbb2a0
+0x4200a50 825 compiled-padded node115-fp-action-dispatch-special_keys-4200a50
+0x420cba0 153 compiled-padded node115-i3917-action-dispatch-error-vec-420cba0
+0x451e890 287 compiled-padded node115-action-dispatch-transfer-set-451e890
+0x51c5e50 130 compiled-padded node115-liquidation-drop-51c5e50
+0x5434c30 220 compiled-padded node115-fp-action-dispatch-token-token_keys-timed-5434c30
+0x54f2840 713 compiled-padded node115-fp-action-dispatch-log-caller-vote-recording-54f2840
+0x54fc190 2133 compiled-padded node115-fp-action-dispatch-timed-wrapper-43-54fc190
+0x5514d40 2228 compiled-padded node115-fp-action-dispatch-recording-wrapper-91-5514d40
+0x5520ca0 2096 compiled-padded node115-fp-action-dispatch-timed-wrapper-70-5520ca0
+0x553f3d0 2096 compiled-padded node115-fp-action-dispatch-recording-wrapper-70-553f3d0
+0x554ba70 2133 compiled-padded node115-fp-action-dispatch-recording-wrapper-43-554ba70
+0x5551140 1019 compiled-padded node115-fp-action-dispatch-timed-freeze-5551140
+0x5551540 980 compiled-padded node115-fp-action-dispatch-timed-user-class-5551540
+0x5551920 980 compiled-padded node115-fp-action-dispatch-recording-user-class-5551920
+0x5576840 1102 compiled-padded node115-action-dispatch-agent-send-asset-recording-5576840
+0x5576c90 1102 compiled-padded node115-action-dispatch-agent-send-asset-timed-5576c90
+0x55f3d50 720 compiled-padded node115-xcopy-55f3d50
+0x55f4d60 1392 compiled-padded node115-fp-action-dispatch-timed-wrapped-caller-55f4d60
+0x55fbc70 869 compiled-padded node115-fp-action-dispatch-cdeposit-rate-gate-recording-55fbc70
+0x55fbfe0 869 compiled-padded node115-fp-action-dispatch-cdeposit-rate-gate-timed-55fbfe0
+0x5868dc0 122 compiled-padded node115-xcopy-5868dc0
+0x5868e40 122 compiled-padded node115-dcopy-5868e40
+0x5868ec0 611 compiled-padded node115-fp-action-dispatch-system-spot-send-5868ec0
+0x5869130 611 compiled-padded node115-fp-action-dispatch-system-spot-send-5869130
+0x59d6660 648 compiled-padded node115-fp-action-dispatch-order-batch-and-vote-orders-recording-59d6660
+0x59d68f0 648 compiled-padded node115-fp-action-dispatch-order-batch-and-vote-orders-timed-59d68f0
+0x59d9710 220 compiled-padded node115-fp-action-dispatch-token-token_keys-recording-59d9710
+0x59da980 122 compiled-padded node115-xcopy-59da980
+0x59daa00 122 compiled-padded node115-dcopy-59daa00
+padding windows 42 bytes 29703 node-padded 0 compiled-padded 42
