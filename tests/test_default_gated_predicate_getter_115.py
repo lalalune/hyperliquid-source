@@ -19,6 +19,7 @@ from default_gated_predicate_getter_115 import (  # noqa: E402
     default_predicate,
     predicate_getter,
 )
+import default_gated_predicate_getter_115 as _mod0615
 
 PACKET_DIR = Path(__file__).resolve().parents[1] / \
     "research" / "work-items" / "RE-001-default-gated-predicate-getter-115"
@@ -225,6 +226,62 @@ def test_packet_records():
     assert "mnemonics" not in records
     for name in ("function_0x5eeb7a0.txt", "function_0x5d89610.txt"):
         assert (PACKET_DIR / name).exists()
+
+
+
+def test_pinned_constants_refused_0615():
+    # DEFAULT_SLOT rebound sent the real default
+    # slot down the override arm (or another spelling
+    # down the default arm, storing 0 with no call),
+    # and a narrowed MASK64 wrapped the override
+    # argument at another width. A refused getter
+    # stores nothing and calls nothing.
+    names = ('MASK64', 'DEFAULT_SLOT')
+    saved = {name: getattr(_mod0615, name) for name in names}
+    try:
+        for field in names:
+            calls = []
+            def slot(obj, arg):
+                calls.append(arg)
+                return 1
+            out = [None]
+            setattr(_mod0615, field, 0)
+            try:
+                predicate_getter({"field788": member(slot)}, out)
+            except ValueError as exc:
+                assert "not the pinned value" in str(exc), field
+            else:
+                raise AssertionError(
+                    "tampered %s accepted" % field)
+            finally:
+                setattr(_mod0615, field, saved[field])
+            assert out == [None] and calls == []
+        del _mod0615.DEFAULT_SLOT
+        out = [None]
+        try:
+            predicate_getter(
+                {"field788": member(DEFAULT_SLOT)}, out)
+        except ValueError as exc:
+            assert "not the pinned value" in str(exc)
+        else:
+            raise AssertionError("deleted DEFAULT_SLOT accepted")
+        assert out == [None]
+    finally:
+        for name, value in saved.items():
+            setattr(_mod0615, name, value)
+    out = [None]
+    assert predicate_getter(
+        {"field788": member(DEFAULT_SLOT)}, out) == 1
+    assert out == [0]
+    seen = []
+    def override(obj, arg):
+        seen.append(arg)
+        return 0x101
+    out = [None]
+    outer = {"field788": member(override, field30=(1 << 64) - 0x40)}
+    assert predicate_getter(outer, out) == 1
+    assert seen == [0] and out == [1]
+    assert default_predicate(None, 0) == 0
 
 
 def main():
