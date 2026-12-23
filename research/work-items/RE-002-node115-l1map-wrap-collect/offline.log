@@ -1,0 +1,63 @@
+$ research/work-items/RE-002-node115-l1map-wrap-collect/build.sh $TMPDIR/wb
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 1m 03s
+    Finished `release` profile [optimized] target(s) in 1m 12s
+$ python3 research/work-items/RE-002-node115-l1map-wrap-collect/census.py --write $TMPDIR/wb/a $TMPDIR/wb/b
+2 identical builds
+verified {"fdes": 4, "bytes": 6572, "raw_equal_bytes": 6047}
+$ python3 research/work-items/RE-002-node115-l1map-wrap-collect/census.py
+verified {"fdes": 4, "bytes": 6572, "raw_equal_bytes": 6047}
+$ research/work-items/RE-002-node115-l1map-wrap-collect/sweep.sh $TMPDIR/sw 1 2 4 8 16
+codegen-units 1 from_iter sizes [] bodies equal to bodies.bin: 0
+codegen-units 2 from_iter sizes [1587] bodies equal to bodies.bin: 0
+codegen-units 4 from_iter sizes [1643] bodies equal to bodies.bin: 1
+codegen-units 8 from_iter sizes [1643] bodies equal to bodies.bin: 1
+codegen-units 16 from_iter sizes [1643] bodies equal to bodies.bin: 1
+$ python3 research/work-items/RE-002-node115-l1map-wrap-collect/census.py --reached
+0x3db33f0 ['memcpy', 'memcpy', 105772184, 59820064, 'memcpy', 105772160, 72922624, 105772192, 59820064, 105772192, 59820064, 'memcpy', 'memcpy', 59820064, 71031056, 72922624, 105772192, 59820064, 105772192, 59820064, 105772192, 64513296, '_Unwind_Resume', 105772192, '_Unwind_Resume', 64513296, '_Unwind_Resume', 64504208, 64544720, 64513296, '_Unwind_Resume', 105772224, 64504208, 64544720, '_Unwind_Resume', 105772224]
+0x3dbedf0 ['memcpy', 'memcpy', 105772184, 59820064, 'memcpy', 105772160, 72922624, 105772192, 59820064, 105772192, 59820064, 'memcpy', 'memcpy', 59820064, 71031056, 72922624, 105772192, 59820064, 105772192, 59820064, 105772192, 64513296, '_Unwind_Resume', 105772192, '_Unwind_Resume', 64513296, '_Unwind_Resume', 64504208, 64544992, 64513296, '_Unwind_Resume', 105772224, 64504208, 64544992, '_Unwind_Resume', 105772224]
+0x5b7ece0 ['memcpy', 'memcpy', 105772184, 85829456, 'memcpy', 105772160, 92641776, 105772192, 85829456, 105772192, 85829456, 'memcpy', 'memcpy', 85829456, 93731344, 92641776, 105772192, 85829456, 105772192, 85829456, 105772192, 95495088, '_Unwind_Resume', 105772192, '_Unwind_Resume', 95495088, '_Unwind_Resume', 95476864, 95535488, 95495088, '_Unwind_Resume', 105772224, 95476864, 95535488, '_Unwind_Resume', 105772224]
+0x5b931c0 ['memcpy', 'memcpy', 105772184, 85829456, 'memcpy', 105772160, 92641776, 105772192, 85829456, 105772192, 85829456, 'memcpy', 'memcpy', 85829456, 93731344, 92641776, 105772192, 85829456, 105772192, 85829456, 105772192, 95495088, '_Unwind_Resume', 105772192, '_Unwind_Resume', 95495088, '_Unwind_Resume', 95476864, 95535760, 95495088, '_Unwind_Resume', 105772224, 95476864, 95535760, '_Unwind_Resume', 105772224]
+$ objdump -dr (relocation symbols of the compiled from_iter, in field order; hashes and .llvm suffixes cut) $TMPDIR/wb/a/release/deps/app-*.app.*.rcgu.o
+     1	memcpy-0x4
+     2	memcpy-0x4
+     3	_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x4
+     4	_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next-0x4
+     5	memcpy-0x4
+     6	_rjem_malloc-0x4
+     7	_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop-0x4
+     8	_rjem_sdallocx-0x4
+     9	_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next-0x4
+    10	_rjem_sdallocx-0x4
+    11	_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next-0x4
+    12	memcpy-0x4
+    13	memcpy-0x4
+    14	_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next-0x4
+    15	_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle-0x4
+    16	_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop-0x4
+    17	_rjem_sdallocx-0x4
+    18	_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next-0x4
+    19	_rjem_sdallocx-0x4
+    20	_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next-0x4
+    21	_rjem_sdallocx-0x4
+    22	_ZN4core3ptr67drop_in_place$LT$alloc..vec..Vec$LT$$LP$u64$C$app..Wrap$RP$$GT$$GT$-0x4
+    23	_Unwind_Resume-0x4
+    24	_rjem_sdallocx-0x4
+    25	_Unwind_Resume-0x4
+    26	_ZN4core3ptr67drop_in_place$LT$alloc..vec..Vec$LT$$LP$u64$C$app..Wrap$RP$$GT$$GT$-0x4
+    27	_Unwind_Resume-0x4
+    28	_ZN4core3ptr44drop_in_place$LT$$LP$u64$C$app..Wrap$RP$$GT$-0x4
+    29	.text._ZN4core3ptr139drop_in_place$LT$core..iter..adapters..map..Map$LT$ext..IntoIter$LT$u64$C$app..Val$GT$$C$app..wrap_all..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$-0x4
+    30	_ZN4core3ptr67drop_in_place$LT$alloc..vec..Vec$LT$$LP$u64$C$app..Wrap$RP$$GT$$GT$-0x4
+    31	_Unwind_Resume-0x4
+    32	_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x4
+    33	_ZN4core3ptr44drop_in_place$LT$$LP$u64$C$app..Wrap$RP$$GT$-0x4
+    34	.text._ZN4core3ptr139drop_in_place$LT$core..iter..adapters..map..Map$LT$ext..IntoIter$LT$u64$C$app..Val$GT$$C$app..wrap_all..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$-0x4
+    35	_Unwind_Resume-0x4
+    36	_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x4
