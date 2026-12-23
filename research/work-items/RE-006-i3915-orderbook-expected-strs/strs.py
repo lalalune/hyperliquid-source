@@ -40,9 +40,19 @@ def scan():
     code = {}
     for w in byte_progress.load_registry(ROOT)['windows']:
         if w.get('target') == 'node115':
-            code.setdefault(w['start'], (w['id'], w['component']))
+            code.setdefault(w['start'], (w['id'], w['component'], w.get('dependency')))
+    # Objects registered by an earlier scan follow their code windows when those move to one other owner.
+    before = {r['address'] for r in json.loads((HERE / 'target.json').read_text())['records']}
+    taken = {}
+    for path in sorted((ROOT / 'research/data-windows').glob('*.json')):
+        if path.relative_to(ROOT).as_posix() == SHARD:
+            continue
+        for w in json.loads(path.read_text()).get('data_windows', []):
+            if w.get('target') == 'node115':
+                for x in range(w['address'], w['address'] + w['size']):
+                    taken[x] = w['id']
     base, _, size = image.sections['.data.rel.ro']
-    out = []
+    out, withdrawn = [], []
     for a in sorted(refs):
         if not base <= a < base + size or a not in image.relative or a + 8 in image.relative:
             continue
@@ -54,15 +64,28 @@ def scan():
         if not TEXT.match(text):
             continue
         windows = [code.get(f) for f in sorted(refs[a])]
-        if not all(windows) or {w[1] for w in windows} != {'orderbook'}:
+        if not all(windows):
+            continue
+        owners = {(w[1], w[2]) for w in windows}
+        if {w[1] for w in windows} != {'orderbook'} and not (hex(a) in before and len(owners) == 1):
+            continue
+        if any(x in taken for x in range(a, a + 16)):
+            withdrawn.append(dict(address=hex(a), text=text, registered_by=taken.get(a) or taken[next(x for x in range(a, a + 16) if x in taken)]))
             continue
         body = image.data[image.offset(a):image.offset(a) + 16]
-        out.append(dict(address=hex(a), text=text, text_address=hex(t), functions=[hex(f) for f in sorted(refs[a])],
-                        function_windows=[w[0] for w in windows], target_body_sha256=digest(body)))
+        rec = dict(address=hex(a), text=text, text_address=hex(t), functions=[hex(f) for f in sorted(refs[a])],
+                   function_windows=[w[0] for w in windows], target_body_sha256=digest(body))
+        (component, dependency), = owners if len(owners) == 1 else ((('orderbook', None),))
+        if component != 'orderbook':
+            rec.update(component=component, dependency=dependency)
+        out.append(rec)
     (HERE / 'target.json').write_text(json.dumps(dict(target_sha256=SHA, records=out), indent=1) + NL)
+    (HERE / 'withdrawn.json').write_text(json.dumps(dict(note='qualify but another data window already covers the extent; not registered here', records=withdrawn), indent=1) + NL)
+    print(len(withdrawn), 'qualifying objects already covered by another data window (withdrawn.json)')
     for r in out:
         print(r['address'], repr(r['text']), 'referenced by', ' '.join(r['functions']))
-    print(len(out), '&str constants with a serde length message, referenced only by orderbook code windows;',
+    print(sum('component' in r for r in out), 'earlier objects follow their code windows to another owner')
+    print(len(out), '&str constants with a serde length message, referenced only by orderbook code windows or kept;',
           len({r['text'] for r in out}), 'distinct texts')
 
 
@@ -170,7 +193,7 @@ def register():
     for i, r in enumerate(doc['records']):
         va = int(r['address'], 16)
         windows.append(dict(
-            id='node115-ob-expected-str-%x' % va, target='node115', component='orderbook',
+            id='node115-ob-expected-str-%x' % va, target='node115', component=r.get('component', 'orderbook'),
             label='&str %s, serde invalid-length message (%#x)' % (json.dumps(r['text']), va),
             section='.data.rel.ro', address=va, size=16, target_body_sha256=r['target_body_sha256'],
             source=dict(path=REL + '/probe.bin', encoding='binary', offset=r['source_offset'], length=16,
@@ -179,6 +202,8 @@ def register():
             boundary_basis='16-byte &str object (RELATIVE word to the text, length); the probe emits it as a complete input section',
             evidence=REL + '/records.json',
             relocations=dict(path=REL + '/records.json', pointer=['records', i, 'relocations'])))
+        if r.get('dependency'):
+            windows[-1]['dependency'] = r['dependency']
     (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=[], data_windows=windows), separators=(',', ':')) + NL)
     path = ROOT / 'research/data-windows.json'
     reg = json.loads(path.read_text())

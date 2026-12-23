@@ -1,0 +1,8 @@
+$ sha256sum ours.json (after first python3 vt.py --build)
+ac57f27edd27eea8cc173358c4683017814ec10ecee337307a461bfb7373cc80  ours.json
+$ python3 vt.py --build   (second clean build)
+exit 0
+$ sha256sum ours.json
+ac57f27edd27eea8cc173358c4683017814ec10ecee337307a461bfb7373cc80  ours.json
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)

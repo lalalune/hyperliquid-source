@@ -12,6 +12,7 @@ PKT = ROOT / "research/work-items/RE-008-node115-begin-block-distribute-funding"
 BINARY = ROOT / "artifacts/node/115/hl-node"
 VECTORS = ROOT / "src/exchange/tests/data/distribute_funding_115.tsv"
 THROUGH = ROOT / "src/exchange/tests/data/distribute_funding_through_115.tsv"
+TWO = ROOT / "src/exchange/tests/data/distribute_funding_two_115.tsv"
 
 
 class DistributePacket(unittest.TestCase):
@@ -25,6 +26,9 @@ class DistributePacket(unittest.TestCase):
         self.assertIn("control 0x54aa0d5 je key found in the excluded set: 2/9", log)
         self.assertIn("through cases 49 settle calls 49 after calls 49 all lengths zero True", log)
         self.assertIn("through vectors sha256 " + hashlib.sha256(THROUGH.read_bytes()).hexdigest(), log)
+        two = (PKT / "two.log").read_text()
+        self.assertIn("two cases 20 unequal row counts 9 settle calls 34", two)
+        self.assertIn("two vectors sha256 " + hashlib.sha256(TWO.read_bytes()).hexdigest(), two)
 
 
 @unittest.skipUnless(BINARY.is_file() and BINARY.stat().st_size > 1 << 20, "node #115 binary absent")
@@ -51,6 +55,15 @@ class DistributeReplay(unittest.TestCase):
         for i in (0, 2):
             got = self.d.through_line(cases[i], self.d.run(self.image, cases[i], through=True))
             self.assertEqual(got, lines[i])
+
+    def test_two_dex_rerun(self):
+        # Two dexes with two rows, and one dex with two rows (unpaired row kept).
+        import two
+
+        lines = TWO.read_text().splitlines()
+        cases = list(two.cases())
+        for i in (0, 2):
+            self.assertEqual(two.line(cases[i], two.run(self.image, cases[i])), lines[i])
 
     def test_inverted_exclusion_jump(self):
         # Case 3: keys 0..2, samples for key 1 only, key 2 excluded. With

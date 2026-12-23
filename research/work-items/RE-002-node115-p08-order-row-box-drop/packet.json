@@ -1,0 +1,13 @@
+{
+ "id_prefix": "node115-p08-order-row-box-drop-",
+ "shard": "research/byte-windows/orderbook-p08-order-row-box-drop.json",
+ "component": "orderbook",
+ "dependency": "rust-core",
+ "source_kind": "Rust drop glue (core::ptr::drop_in_place) of a layout-equivalent probe type",
+ "min_bytes": 10,
+ "symbol": "drop_in_place",
+ "label": "core (rustc 1.95.0) drop glue for %(instance)s (%(start)s)",
+ "types": {
+  "Outer": "a boxed 0x2a8-byte order-book row value: an optional 632-byte row of two 288-byte halves (each with two optional [u8; 32] buffers) and an optional niche-encoded kind holding a String [layout-equivalent stand-in types; original names unknown]"
+ }
+}

@@ -1,0 +1,18 @@
+[
+ {
+  "name": "row_update_helper",
+  "why": "the follower-row update (lookup, unwrap, deposited, net, time) is an inline helper in the gate crate",
+  "edits": [
+   [
+    "eq/src/lib.rs",
+    "    let row = vault.followers.get_mut(user).unwrap();\n    row.deposited = increase(row.deposited, units);\n    row.net = saturating_add(row.net, amount);\n    row.time = *time;\n",
+    "    record(vault, user, units, amount, time);\n"
+   ],
+   [
+    "eq/src/lib.rs",
+    "#[inline(never)]\npub fn deposit(",
+    "#[inline]\nfn record(vault: &mut Vault, user: &User, units: u64, amount: i64, time: &NaiveDateTime) {\n    let row = vault.followers.get_mut(user).unwrap();\n    row.deposited = increase(row.deposited, units);\n    row.net = saturating_add(row.net, amount);\n    row.time = *time;\n}\n\n#[inline(never)]\npub fn deposit("
+   ]
+  ]
+ }
+]

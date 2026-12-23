@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""Freeze the registry windows whose evidence is RE-009-node115-owned-tree-map-readers.
+
+Run once; writes previous.json, which extract.py then trims to the windows it rebuilt."""
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[3]
+sys.path.insert(0, str(ROOT / 'tools'))
+from byte_progress import load_registry  # noqa: E402
+
+PACKETS = ('RE-009-node115-owned-tree-map-readers',)
+windows = sorted((w for w in load_registry(ROOT)['windows'] if w.get('target') == 'node115'
+                  and str(w.get('evidence', '')).split('/')[2:3] and str(w['evidence']).split('/')[2] in PACKETS),
+                 key=lambda w: w['start'])
+(HERE / 'previous.json').write_text(json.dumps({'schema_version': 1, 'windows': windows},
+                                               separators=(',', ':'), ensure_ascii=False) + '\n')
+print('windows', len(windows))

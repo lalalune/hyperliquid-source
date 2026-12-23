@@ -9,14 +9,16 @@
   provisional (see "Limits").
 - Method: the rules and code of [RE-004 fees function inventory](../RE-004-node115-fees-function-inventory/README.md)
   (itself from the staking and node-runtime inventories), with `ME = "action-wire"` and the action-wire seed set M.
-  Built on main 124a8de286; the compared counts read `research/catalogue/byte-coverage.json` as committed there.
+  Built on main a928db3458; the compared counts read `research/catalogue/byte-coverage.json` as committed there.
   Every number below is in [offline.log](offline.log).
 
 ## Rules
 
 Functions are the complete `.text` FDEs decoded by [RE-001 function owners](../RE-001-node115-function-owners/README.md).
-A caller is a direct call, a RIP-relative address reference, or a function that references a `.data.rel.ro` vtable
-holding the function.
+A caller is a direct call, a RIP-relative address reference, a function that references a `.data.rel.ro` vtable
+holding the function, or (since 2026-12-23) an indirect call or jump through a `.got` slot whose `R_X86_64_RELATIVE`
+addend is the function (rule of [RE-010 action-dispatch inventory](../RE-010-node115-action-dispatch-function-inventory/README.md),
+2ae8ac5918). Rows reached that way carry `;got` in their rule.
 
 | Set | Rule |
 | --- | --- |
@@ -30,27 +32,30 @@ holding the function.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 4,559 | 4,606,133 | 4,553: 998 raw-equal, 3,554 equal outside relocations, 1 differs |
+| A registered | 4,577 | 4,632,571 | 4,576: 999 raw-equal, 3,575 equal outside relocations, 2 differ |
 | B own-location | 0 | 0 | 0 |
-| M owner-inventory | 9 | 30,659 | 0 |
-| C private callee | 10 | 19,677 | 0 |
-| **Counted** | **4,578** | **4,656,469** | **4,553** |
-| library, only action-wire callers | 23 | 31,650 | not counted |
+| M owner-inventory | 7 | 25,472 | 0 |
+| C private callee | 9 | 14,976 | 0 |
+| **Counted** | **4,593** | **4,673,019** | **4,576** |
+| library, only action-wire callers | 23 | 32,129 | not counted |
 | open, location minority | 3 | 135,006 | not counted |
 | open, sysroot Locations only | 2 | 12,442 | not counted |
 
-`total_function_windows` for action-wire is 4,578 (998 raw-equal, 3,554 equal only outside relocations, 1 differing,
-25 not compared). `research/progress.json` stores 998 and 3,554 by the rule of 450df4700d (catalogue windows without
+`total_function_windows` for action-wire is 4,593 (999 raw-equal, 3,575 equal only outside relocations, 2 differing:
+`0x46d4190` and `0x3be5030`, 17 not compared). `research/progress.json` stores 998 and 3,554 by the rule of 450df4700d (catalogue windows without
 a dependency tag: raw-equal, and relocation-qualified but not raw-equal).
 
 - B is empty: the two earlier B rows `0x36aa9a0`, `0x3c267e0` (`l1/src/action/rmp_signable.rs`) are registered now (A).
-- M (1): no type-string rows are left (`0x28c0b10`, `0x28c1180` are registered now). M (2): 5 own-type rows, 12,277 B:
-  `0x20f00b0`, `0x399b640`, `0x3a14ee0` and the `DelayedAction` visit_seq variants `0x18138b0` and `0x47eafa0`
+- M (1): no type-string rows are left (`0x28c0b10`, `0x28c1180` are registered now). M (2): 3 own-type rows, 7,090 B:
+  `0x20f00b0` and the `DelayedAction` visit_seq variants `0x18138b0` and `0x47eafa0`
   (called only by the DelayedAction `any_inner` copies `0x18edd30` and `0x4acfff0`). The nested `SpotDeployAction`
   decoders `0x3b3a5a0` and `0x3b2db30` are registered now (A). M (3): 4 type-fields rows, 18,382 B,
   `ValidatorL1VoteAction` serializer bodies not yet registered: `0x46d1dd0` (issue list), `0x290e590`, `0x290fc40`,
   `0x46cf1e0`.
-- C includes the VoteGlobalAction serializer `0x46bd4e0`.
+- C includes the VoteGlobalAction serializer `0x46bd4e0`. The `.got` rule adds one C row: `0x14ceb60` (1,068 B), reached
+  only through slot `0x64e0128` from the Agent typed digest `0x46e1cb0` (A); it calls the registered "Agent type hash"
+  `0x14cef90` through slot `0x64e0130`. It also adds one library row, `0x3c027e0` (indexmap). `0x399b640` and
+  `0x3a14ee0` (M before) are registered now (A).
 - No B or M row is a direct caller of a C row on this main; verify.py's drop-one-seed control therefore drops an A
   caller of a C row (`seed_set` in [offline.log](offline.log)).
 
@@ -72,8 +77,8 @@ no longer in A; `--self-test` rechecks the stored table. All 37 twin checks pass
 - The vote_global execution bodies `0x28cd7a0`, `0x538cd30`, `0x5397b50` (135,006 B) name vote_global.rs once and
   assets and dex-registry files three times each; the owner table leads them to dex-registry. Not counted.
 - `0x5b58140` (Hip3DeployAction clone, 6,219 B) has only sysroot `alloc` Locations; not counted.
-- 474 A windows (545,465 B) have another owner or none in `owners.tsv.gz` (mostly `lead` rows; listed by checks.py in
-  [offline.log](offline.log)). 37 are `proved sysroot:core` by the `copy` or `drop-slot` rule and 9 are
+- 600 A windows (698,979 B) have another owner or none in `owners.tsv.gz` (mostly `lead` rows; listed by checks.py in
+  [offline.log](offline.log)). The 37 `proved sysroot:core` drop glues are tagged now (below); 9 are
   `proved component:transport` (GossipPriorityGasAuctionChange visitors, moved to action-wire after the table was
   written). These are review items. Each start is in exactly one set, so nothing is counted twice.
 - `0x5b6ee00`, named in the issue, is registered `abci:rust-alloc`; `0x433e7a0`, `0x14cfa80`, `0x30a0690` are

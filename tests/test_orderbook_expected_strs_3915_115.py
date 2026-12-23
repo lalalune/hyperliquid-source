@@ -21,7 +21,7 @@ class OrderbookExpectedStrs115(unittest.TestCase):
     def test_records_against_target(self):
         strs.verify()
         doc = json.loads((PACKET / "records.json").read_text())
-        self.assertEqual(len(doc["records"]), 102)
+        self.assertEqual(len(doc["records"]), 103)
         self.assertEqual(doc["probe_records"], 25)
         self.assertTrue(all(strs.TEXT.match(r["text"]) for r in doc["records"]))
 
@@ -39,16 +39,19 @@ class OrderbookExpectedStrs115(unittest.TestCase):
         for r in json.loads((PACKET / "target.json").read_text())["records"]:
             self.assertEqual(len(r["functions"]), len(r["function_windows"]))
             for w in r["function_windows"]:
-                self.assertEqual(windows.get(w), "orderbook", (r["address"], w))
+                self.assertEqual(windows.get(w), r.get("component", "orderbook"), (r["address"], w))
 
     def test_data_windows(self):
         components = json.loads((ROOT / "research/components.json").read_text())["components"]
         coverage = byte_progress.load_coverage(ROOT, "research/byte-windows.json", components)
         mine = [r for r in coverage["data_windows"] if r["id"].startswith("node115-ob-expected-str-")]
-        self.assertEqual(len(mine), 102)
-        self.assertEqual(sum(r["bytes"] for r in mine), 1632)
-        self.assertTrue(all(r["raw_equal"] and r["relocation_bytes"] == 8 and r["component"] == "orderbook"
-                            and not r.get("dependency") and r["section"] == ".data.rel.ro" for r in mine))
+        self.assertEqual(len(mine), 103)
+        self.assertEqual(sum(r["bytes"] for r in mine), 1648)
+        moved = {"node115-ob-expected-str-6421da8", "node115-ob-expected-str-6422148"}
+        self.assertTrue(all(r["raw_equal"] and r["relocation_bytes"] == 8 and r["section"] == ".data.rel.ro" for r in mine))
+        self.assertTrue(all(r["component"] == "orderbook" and not r.get("dependency") for r in mine if r["id"] not in moved))
+        self.assertEqual({(r["component"], r.get("dependency")) for r in mine if r["id"] in moved},
+                         {("foundation", "vendored-crates")})
 
 
 if __name__ == "__main__":
