@@ -197,6 +197,9 @@ class ResolveExactTests(unittest.TestCase):
         self.assertEqual(mod.resolve_e8(e8, 0x1000, 0x1000), 0x1015)
         self.assertEqual(
             mod.resolve_slot(slot, 0x1000, 0x1000, 6), 0x1026)
+        self.assertEqual(
+            mod.resolve_slot(b'\xff\x25' + struct.pack('<i', 0x20),
+                             0x1000, 0x1000, 6), 0x1026)
         bad_e8 = (
             (bytearray(e8), 0x1000, 0x1000),
             (memoryview(e8), 0x1000, 0x1000),
@@ -236,6 +239,11 @@ class ResolveExactTests(unittest.TestCase):
             (slot + b'\x00' * 6, 0x1000, 0x0FFF, 6),
             (slot, 0x1000, 0x1001, 6),
             (b'\x90' + slot[1:], 0x1000, 0x1000, 6),
+            # ModRM must be RIP-relative disp32 (0x15 call /
+            # 0x25 jmp); FF D0 is call rax with no displacement.
+            (b'\xff\xd0\x00\x00\x00\x00', 0x1000, 0x1000, 6),
+            # Over-long length shifts the disp32 read.
+            (slot + b'\x00', 0x1000, 0x1000, 7),
             (b'\xff\x15' + struct.pack('<i', 1), (1 << 64) - 6,
              (1 << 64) - 6, 6),
             (b'\xff\x15' + struct.pack('<i', -100), 0, 0, 6),
