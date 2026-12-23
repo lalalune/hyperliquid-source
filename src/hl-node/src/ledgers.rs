@@ -9,7 +9,7 @@
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 
-use action_dispatch::builder_approval;
+use action_dispatch::{builder_approval, referral_code};
 use bincode_fork::{Decode, Encode, decode_from_slice, encode_to_vec, standard};
 use bridge::Bridge2State;
 use clearinghouse::spot_clearinghouse::{
@@ -112,6 +112,8 @@ pub(crate) struct Ledgers {
     pub usd_sends: BTreeMap<Address, u64>,
     pub token_ids: TokenIds,
     pub settings: AccountSettings,
+    /// Per-quote fee credits, referrer rows and the independent code index.
+    pub referrals: referral_code::State,
     pub agents: Agents,
     /// Validators, and the stake that users gave them.
     pub delegations: DelegationState,
@@ -145,6 +147,36 @@ pub(crate) fn take<T: Decode>(input: &mut &[u8]) -> Result<T, String> {
 
 fn rows<K: Copy, V: Copy>(map: &BTreeMap<K, V>) -> Vec<(K, V)> {
     map.iter().map(|(key, value)| (*key, *value)).collect()
+}
+
+// Registration checks both maps separately. Rebuilding the code index from
+// the referrer rows on restore would lose aliases and change conflict errors.
+type ReferrerRow = (Address, (String, Vec<(Address, [u32; 3])>, (u64, u64, u64)));
+
+fn encode_referrals(state: &referral_code::State) -> Vec<u8> {
+    let mut out = Vec::new();
+    let volumes = state.volume_rows.iter().map(|(user, amounts)| (*user, rows(amounts)));
+    put(&mut out, volumes.collect::<Vec<_>>());
+    let records = state.referrers.iter().map(|(user, record)| {
+        let quota = (record.remaining, record.bucket, record.configured_quota);
+        (*user, (record.code.clone(), rows(&record.history), quota))
+    });
+    put(&mut out, records.collect::<Vec<ReferrerRow>>());
+    put(&mut out, state.codes.iter().map(|(code, user)| (code.clone(), *user)).collect::<Vec<_>>());
+    out
+}
+
+fn decode_referrals(input: &mut &[u8]) -> Result<referral_code::State, String> {
+    let volumes = take::<Vec<(Address, Vec<(u64, u64)>)>>(input)?;
+    let records = take::<Vec<ReferrerRow>>(input)?;
+    let codes = take::<Vec<(String, Address)>>(input)?;
+    let volume_rows = volumes.into_iter().map(|(user, amounts)| (user, amounts.into_iter().collect())).collect();
+    let mut referrers = BTreeMap::new();
+    for (user, (code, history, (remaining, bucket, configured_quota))) in records {
+        let history = history.into_iter().collect();
+        referrers.insert(user, referral_code::Referrer { code, history, remaining, bucket, configured_quota });
+    }
+    Ok(referral_code::State { volume_rows, referrers, codes: codes.into_iter().collect() })
 }
 
 fn from_time(time: &JailingTime) -> Time {
@@ -405,6 +437,7 @@ impl Ledgers {
             usd_sends: BTreeMap::new(),
             token_ids: TokenIds::new(),
             settings: AccountSettings::default(),
+            referrals: referral_code::State::default(),
             agents: Agents::new(),
             delegations: DelegationState::default(),
             validators: ValidatorLifecycleState::default(),
@@ -539,6 +572,7 @@ impl Ledgers {
             self.multi_sig.encode(),
             quote_tokens,
             bridge_ledger::encode_statistics(&self.bridge),
+            encode_referrals(&self.referrals),
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -711,6 +745,9 @@ impl Ledgers {
         }
         if !input.is_empty() {
             bridge_ledger::decode_statistics(&mut out.bridge, input)?;
+        }
+        if !input.is_empty() {
+            out.referrals = decode_referrals(input)?;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {

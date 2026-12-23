@@ -192,6 +192,8 @@ def audit(path, expected_hash, expected_delta):
 
 
 if __name__ == '__main__':
-    audit(here.parent/'cases.tsv', '4d659d3584034625b2e739de4cd96eb6dc28aa9327ccceb3cf4e532e91f0c573', 20)
+    # Optional archived input first, so the original two-sided audit.log
+    # still replays byte for byte against the integrated case ledger.
     if len(sys.argv) == 2:
-        audit(Path(sys.argv[1]), '342c484ae3def7a698c9e4278cc1938fd9fe6025f91829f453a97db37499d892', 0)
+        audit(Path(sys.argv[1]), '4d659d3584034625b2e739de4cd96eb6dc28aa9327ccceb3cf4e532e91f0c573', 20)
+    audit(here.parent/'cases.tsv', '342c484ae3def7a698c9e4278cc1938fd9fe6025f91829f453a97db37499d892', 0)

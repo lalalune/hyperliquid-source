@@ -4,6 +4,9 @@
 //! digest-bound instruction record in `research/work-items/RE-001-node115-ring-span`.
 //! Field names and higher-level ownership remain unknown.
 
+mod key_batch;
+pub use key_batch::key_addresses;
+
 /// Compute the exact nine qwords written by the observed leaf for four raw
 /// input qwords `(a, b, c, d)`. Address arithmetic wraps modulo 2^64.
 ///

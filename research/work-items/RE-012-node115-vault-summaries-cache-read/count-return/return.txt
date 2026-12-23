@@ -1,0 +1,117 @@
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000029b8740
+ 29b8740:	55                   	push   rbp
+ 29b8741:	41 57                	push   r15
+ 29b8743:	41 56                	push   r14
+ 29b8745:	41 55                	push   r13
+ 29b8747:	41 54                	push   r12
+ 29b8749:	53                   	push   rbx
+ 29b874a:	48 81 ec 98 01 00 00 	sub    rsp,0x198
+ 29b8751:	48 89 bc 24 e0 00 00 	mov    QWORD PTR [rsp+0xe0],rdi
+ 29b8758:	00
+ 29b8759:	80 7f 20 00          	cmp    BYTE PTR [rdi+0x20],0x0
+ 29b875d:	74 56                	je     29b87b5
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002a42649
+ 2a42649:	48 83 e0 f2          	and    rax,0xfffffffffffffff2
+ 2a4264d:	45 31 e4             	xor    r12d,r12d
+ 2a42650:	e9 b4 01 00 00       	jmp    2a42809
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002a42695
+ 2a42695:	f2 0f 11 44 24 58    	movsd  QWORD PTR [rsp+0x58],xmm0
+ 2a4269b:	81 bb 28 01 00 00 00 	cmp    DWORD PTR [rbx+0x128],0x3b9aca00
+ 2a426a2:	ca 9a 3b
+ 2a426a5:	4c 89 7c 24 70       	mov    QWORD PTR [rsp+0x70],r15
+ 2a426aa:	74 86                	je     2a42632
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002a42809
+ 2a42809:	48 83 f8 12          	cmp    rax,0x12
+ 2a4280d:	0f 84 5e 01 00 00    	je     2a42971
+ 2a42813:	bf 01 00 00 00       	mov    edi,0x1
+ 2a42818:	e8 c3 1a 24 03       	call   5c842e0
+ 2a4281d:	48 89 44 24 30       	mov    QWORD PTR [rsp+0x30],rax
+ 2a42822:	89 54 24 38          	mov    DWORD PTR [rsp+0x38],edx
+ 2a42826:	4c 89 6c 24 18       	mov    QWORD PTR [rsp+0x18],r13
+ 2a4282b:	89 6c 24 20          	mov    DWORD PTR [rsp+0x20],ebp
+ 2a4282f:	48 89 e7             	mov    rdi,rsp
+ 2a42832:	48 8d 74 24 30       	lea    rsi,[rsp+0x30]
+ 2a42837:	4c 8d 7c 24 18       	lea    r15,[rsp+0x18]
+ 2a4283c:	4c 89 fa             	mov    rdx,r15
+ 2a4283f:	e8 cc 19 24 03       	call   5c84210
+ 2a42844:	80 3c 24 00          	cmp    BYTE PTR [rsp],0x0
+ 2a42848:	66 0f 57 db          	xorpd  xmm3,xmm3
+ 2a4284c:	66 0f 57 c0          	xorpd  xmm0,xmm0
+ 2a42850:	74 13                	je     2a42865
+ 2a42852:	66 0f 2e 05 b6 67 a1 	ucomisd xmm0,QWORD PTR [rip+0xfffffffffda167b6]        # 459010
+ 2a42859:	fd
+ 2a4285a:	75 49                	jne    2a428a5
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002a428a5
+ 2a428a5:	66 0f 28 d8          	movapd xmm3,xmm0
+ 2a428a9:	80 7c 24 28 00       	cmp    BYTE PTR [rsp+0x28],0x0
+ 2a428ae:	74 20                	je     2a428d0
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002a428d0
+ 2a428d0:	81 bb 28 01 00 00 00 	cmp    DWORD PTR [rbx+0x128],0x3b9aca00
+ 2a428d7:	ca 9a 3b
+ 2a428da:	0f 95 c0             	setne  al
+ 2a428dd:	41 84 c4             	test   r12b,al
+ 2a428e0:	74 37                	je     2a42919
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002a42919
+ 2a42919:	f2 0f 10 44 24 58    	movsd  xmm0,QWORD PTR [rsp+0x58]
+ 2a4291f:	f2 0f 58 c3          	addsd  xmm0,xmm3
+ 2a42923:	66 0f 2e 05 dd 6c a1 	ucomisd xmm0,QWORD PTR [rip+0xfffffffffda16cdd]        # 459608
+ 2a4292a:	fd
+ 2a4292b:	76 32                	jbe    2a4295f
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002a4295f
+ 2a4295f:	4c 89 f0             	mov    rax,r14
+ 2a42962:	48 83 c4 78          	add    rsp,0x78
+ 2a42966:	5b                   	pop    rbx
+ 2a42967:	41 5c                	pop    r12
+ 2a42969:	41 5d                	pop    r13
+ 2a4296b:	41 5e                	pop    r14
+ 2a4296d:	41 5f                	pop    r15
+ 2a4296f:	5d                   	pop    rbp
+ 2a42970:	c3                   	ret

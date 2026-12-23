@@ -60,6 +60,19 @@ fn release_descriptors<E, C, N>(
     }
 }
 
+// Before default insertion the unwind order is reversed from Pending.
+// Declare the retained vector after this guard so it drops first.
+struct EarlyDescriptors<E, C, N, F: FnMut(N)> {
+    input: Vec<FamilyDescriptor<E, C, N>>,
+    release: F,
+}
+
+impl<E, C, N, F: FnMut(N)> Drop for EarlyDescriptors<E, C, N, F> {
+    fn drop(&mut self) {
+        release_descriptors(core::mem::take(&mut self.input), &mut self.release);
+    }
+}
+
 impl<E, C, N> PreparedFamilies<E, C, N> {
     /// Collect owned, terminated names after default insertion. Open
     /// panics at the first interior NUL, dropping the completed prefix.
@@ -96,7 +109,7 @@ impl<E, C, N> PreparedFamilies<E, C, N> {
     /// original Unix path bytes. Pass the returned C string to native open,
     /// and the original path to open_database for the result's path copy.
     /// The directory callback supplies a displayed error on failure.
-    /// Directory and release callbacks must not unwind.
+    /// The release callback must not unwind.
     pub fn prepare_at(
         base: &RetainedOptions<E, C>,
         descriptors: Vec<FamilyDescriptor<E, C, N>>,
@@ -105,28 +118,39 @@ impl<E, C, N> PreparedFamilies<E, C, N> {
         create_options: impl FnOnce() -> Option<N>,
         release: impl FnMut(N),
     ) -> Result<(CString, Self), String> {
-        let retained = base.clone().into_family_records(&descriptors).collect();
-        let converted = CString::new(String::from_utf8_lossy(path).as_bytes())
+        Self::prepare_at_with_error(base, descriptors, path, directory, create_options, release)
+    }
+
+    /// Preserve a typed directory error (including std::io::Error) until
+    /// formatting finishes. Creation, formatting and payload destruction
+    /// can unwind before default insertion. Release must never unwind.
+    pub fn prepare_at_with_error<D: core::fmt::Display>(
+        base: &RetainedOptions<E, C>,
+        descriptors: Vec<FamilyDescriptor<E, C, N>>,
+        path: &[u8],
+        directory: impl FnOnce(&[u8], u32, bool) -> Result<(), D>,
+        create_options: impl FnOnce() -> Option<N>,
+        mut release: impl FnMut(N),
+    ) -> Result<(CString, Self), String> {
+        let mut early = EarlyDescriptors {
+            input: descriptors,
+            release: &mut release,
+        };
+        let retained = base.clone().into_family_records(&early.input).collect();
+        let name = CString::new(String::from_utf8_lossy(path).as_bytes())
             .map_err(|error| alloc::format!("Failed to convert path to CString: {error}"))
             .and_then(|name| {
                 directory(path, 0o777, true).map_err(|error| {
                     alloc::format!("Failed to create RocksDB directory: `{error}`.")
                 })?;
                 Ok(name)
-            });
-        match converted {
-            Ok(name) => Ok((
-                name,
-                Self::finish(retained, descriptors, create_options, release),
-            )),
-            Err(error) => {
-                // Both early returns reach 0x3d5f03f after the saved
-                // records have been released, before default insertion.
-                drop(retained);
-                release_descriptors(descriptors, release);
-                Err(error)
-            }
-        }
+            })?;
+        let descriptors = core::mem::take(&mut early.input);
+        drop(early);
+        Ok((
+            name,
+            Self::finish(retained, descriptors, create_options, release),
+        ))
     }
 
     fn finish(

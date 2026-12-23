@@ -14,6 +14,7 @@ pub enum Error {
     NoUncompressedFile,
     Filename(std::num::ParseIntError),
     NoEndHeights,
+    LineCount(CountError),
 }
 
 impl From<io::Error> for Error {
@@ -68,6 +69,51 @@ fn newline_count(path: &str) -> io::Result<u64> {
 /// replica directory. The start height is the decimal filename. The line
 /// count is the number of LF bytes, including empty lines.
 pub fn directory_end_height(directory: &Path) -> Result<u64, Error> {
+    end_with_count(directory, |path| Ok(newline_count(path)?))
+}
+
+/// Failure stages after the count process has returned. Status is the raw
+/// 32-bit word, with no assumption about the platform's exit code encoding.
+#[derive(Debug)]
+pub enum CountError {
+    Status(u32),
+    Utf8(std::str::Utf8Error),
+    Empty,
+    Number(std::num::ParseIntError),
+}
+
+/// Interpret a completed line-count operation. The entire output must be
+/// UTF-8 even though only its first whitespace-delimited token is numeric.
+pub fn parse_count_output(status: u32, stdout: &[u8]) -> Result<u64, CountError> {
+    if status != 0 {
+        return Err(CountError::Status(status));
+    }
+    std::str::from_utf8(stdout)
+        .map_err(CountError::Utf8)?
+        .split_whitespace()
+        .next()
+        .ok_or(CountError::Empty)?
+        .parse()
+        .map_err(CountError::Number)
+}
+
+/// Replay the native count boundary using supplied output for the selected
+/// full path. Selection and filename errors precede the single callback.
+/// No child process is started by this reader.
+pub fn directory_end_height_with_output<'a>(
+    directory: &Path,
+    output: impl FnOnce(&Path) -> (u32, &'a [u8]),
+) -> Result<u64, Error> {
+    end_with_count(directory, |path| {
+        let (status, stdout) = output(Path::new(path));
+        parse_count_output(status, stdout).map_err(Error::LineCount)
+    })
+}
+
+fn end_with_count(
+    directory: &Path,
+    count: impl FnOnce(&str) -> Result<u64, Error>,
+) -> Result<u64, Error> {
     let date = paths(directory, View::Directories)?
         .pop_last()
         .ok_or(Error::NoDateDirectory)?;
@@ -81,7 +127,7 @@ pub fn directory_end_height(directory: &Path) -> Result<u64, Error> {
         _ => &file,
     };
     let start = parsed.parse::<u64>().map_err(Error::Filename)?;
-    Ok(start.saturating_add(newline_count(&file)?))
+    Ok(start.saturating_add(count(&file)?))
 }
 
 /// Fails if the outer directory cannot be opened or none of its newest five

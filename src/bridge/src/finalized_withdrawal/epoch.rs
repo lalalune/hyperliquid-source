@@ -5,13 +5,19 @@ use crate::state::WithdrawalLookupError;
 use node115_staking::{SnapshotStore, STATUS_MISSING_EPOCH, STATUS_NOT_VALIDATOR};
 use std::collections::BTreeSet;
 
-/// Initialized offline image of 0x36ca5b0. Only the status and (on success)
-/// the key are consumed. The missing-epoch store at +8 is explicitly zero
-/// in the target. Other inactive bytes are unspecified there.
-fn signer_image(history: &SnapshotStore, signer: &[u8; 20]) -> [u8; 112] {
-    let mut image = [0; 112];
+/// Apply 0x36ca5b0 to initialized synthetic scratch storage. On failure
+/// 0x44d7cbd forwards even the untouched bytes. They have no defined
+/// semantic value. Use a zero seed for the logical finalization model.
+pub fn withdrawal_signer_image(
+    history: &SnapshotStore,
+    signer: &[u8; 20],
+    mut image: [u8; 112],
+) -> [u8; 112] {
     let status = match history.snapshot_for_epoch(history.active_epoch) {
-        Err(_) => STATUS_MISSING_EPOCH,
+        Err(_) => {
+            image[8..16].fill(0);
+            STATUS_MISSING_EPOCH
+        }
         Ok(snapshot) => match snapshot.key_for_signer(signer) {
             None => STATUS_NOT_VALIDATOR,
             Some(key) => {
@@ -51,7 +57,7 @@ impl FreshWithdrawalState {
         self.finalize(
             input,
             exchange,
-            || signer_image(history, signer),
+            || withdrawal_signer_image(history, signer, [0; 112]),
             history,
             sink,
         )

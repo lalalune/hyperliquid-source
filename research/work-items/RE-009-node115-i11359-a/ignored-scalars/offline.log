@@ -1,0 +1,469 @@
+RE-009 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x1b44f30 0x1b463a7 5239 .text 0x109fea0 2ebd9c6c7d91b200de21a2c8ff0b656f72e219e7686ff0c979a1ecbdfd9386a8
+1b451e7 e80479e8ff call 0x19ccaf0
+1b451ec 440fb6ac2450280000 movzx r13d, byte ptr [rsp + 0x2850]
+1b451f5 4180fd09 cmp r13b, 9
+1b451f9 0f85070c0000 jne 0x1b45e06
+1b4520c e90cffffff jmp 0x1b4511d
+FDE 0x19ccaf0 0x19cd101 1553 .text 0xce12c0 971bd20cf3731ca143ec390753952b14ab2f982403638004ff33b3ab01fb96b4
+19ccaf0 55 push rbp
+19ccaf1 4157 push r15
+19ccaf3 4156 push r14
+19ccaf5 53 push rbx
+19ccaf6 4883ec48 sub rsp, 0x48
+19ccafa 4889f3 mov rbx, rsi
+19ccafd 0fb64620 movzx eax, byte ptr [rsi + 0x20]
+19ccb01 0fb65621 movzx edx, byte ptr [rsi + 0x21]
+19ccb05 c6462001 mov byte ptr [rsi + 0x20], 1
+19ccb09 3c01 cmp al, 1
+19ccb0b 7567 jne 0x19ccb74
+19ccb0d 488b4b18 mov rcx, qword ptr [rbx + 0x18]
+19ccb11 4885c9 test rcx, rcx
+19ccb14 741d je 0x19ccb33
+19ccb16 488b5310 mov rdx, qword ptr [rbx + 0x10]
+19ccb1a 48ffc9 dec rcx
+19ccb1d 0fb602 movzx eax, byte ptr [rdx]
+19ccb20 48ffc2 inc rdx
+19ccb23 48895310 mov qword ptr [rbx + 0x10], rdx
+19ccb27 48894b18 mov qword ptr [rbx + 0x18], rcx
+19ccb2b 84c0 test al, al
+19ccb2d 7817 js 0x19ccb46
+19ccb2f 31f6 xor esi, esi
+19ccb31 eb59 jmp 0x19ccb8c
+19ccb33 c60700 mov byte ptr [rdi], 0
+19ccb36 488d057301a504 lea rax, [rip + 0x4a50173]
+19ccb3d 48894708 mov qword ptr [rdi + 8], rax
+19ccb41 4889f8 mov rax, rdi
+19ccb44 eb5c jmp 0x19ccba2
+19ccb46 40b6e0 mov sil, 0xe0
+19ccb49 3cdf cmp al, 0xdf
+19ccb4b 773f ja 0x19ccb8c
+19ccb4d 3c90 cmp al, 0x90
+19ccb4f 7309 jae 0x19ccb5a
+19ccb51 240f and al, 0xf
+19ccb53 89c2 mov edx, eax
+19ccb55 e99b000000 jmp 0x19ccbf5
+19ccb5a 3ca0 cmp al, 0xa0
+19ccb5c 7309 jae 0x19ccb67
+19ccb5e 240f and al, 0xf
+19ccb60 89c2 mov edx, eax
+19ccb62 e90f010000 jmp 0x19ccc76
+19ccb67 89c2 mov edx, eax
+19ccb69 80e21f and dl, 0x1f
+19ccb6c 3cc0 cmp al, 0xc0
+19ccb6e 0f8259020000 jb 0x19ccdcd
+19ccb74 0fb6f0 movzx esi, al
+19ccb77 488d0d5e99b3fe lea rcx, [rip - 0x14c66a2]
+19ccb7e 4c6304b1 movsxd r8, dword ptr [rcx + rsi*4]
+19ccb82 4901c8 add r8, rcx
+19ccb85 41ffe0 jmp r8
+19ccb88 89c6 mov esi, eax
+19ccb8a 89d0 mov eax, edx
+19ccb8c 400fb6d6 movzx edx, sil
+19ccb90 0fb6c8 movzx ecx, al
+19ccb93 4989fe mov r14, rdi
+19ccb96 4889de mov rsi, rbx
+19ccb99 ff15c933b104 call qword ptr [rip + 0x4b133c9]
+19ccb9f 4c89f0 mov rax, r14
+19ccba2 4883c448 add rsp, 0x48
+19ccba6 5b pop rbx
+19ccba7 415e pop r14
+19ccba9 415f pop r15
+19ccbab 5d pop rbp
+19ccbac c3 ret
+19ccdbf 66c70702c1 mov word ptr [rdi], 0xc102
+19ccdc4 e978fdffff jmp 0x19ccb41
+FDE 0x14ba530 0x14ba60a 218 .text 0xcacf28 e4a5dbc0d3ff4ac8d84b48edb110d214072a82db417de513d31034b9a26d5c27
+14ba530 4889f8 mov rax, rdi
+14ba533 440fb6c2 movzx r8d, dl
+14ba537 418db840ffffff lea edi, [r8 - 0xc0]
+14ba53e 83ff20 cmp edi, 0x20
+14ba541 0f879c000000 ja 0x14ba5e3
+14ba547 4c8d057291fafe lea r8, [rip - 0x1056e8e]
+14ba54e 49633cb8 movsxd rdi, dword ptr [r8 + rdi*4]
+14ba552 4c01c7 add rdi, r8
+14ba555 ffe7 jmp rdi
+14ba557 c60009 mov byte ptr [rax], 9
+14ba55a c3 ret
+14ba55b 488b4e10 mov rcx, qword ptr [rsi + 0x10]
+14ba55f 488b5618 mov rdx, qword ptr [rsi + 0x18]
+14ba563 4883fa08 cmp rdx, 8
+14ba567 7244 jb 0x14ba5ad
+14ba569 4883c108 add rcx, 8
+14ba56d 4883c2f8 add rdx, -8
+14ba571 48894e10 mov qword ptr [rsi + 0x10], rcx
+14ba575 48895618 mov qword ptr [rsi + 0x18], rdx
+14ba579 c60009 mov byte ptr [rax], 9
+14ba57c c3 ret
+14ba57d 488b4e10 mov rcx, qword ptr [rsi + 0x10]
+14ba581 488b5618 mov rdx, qword ptr [rsi + 0x18]
+14ba585 4883fa04 cmp rdx, 4
+14ba589 7222 jb 0x14ba5ad
+14ba58b 4883c104 add rcx, 4
+14ba58f 4883c2fc add rdx, -4
+14ba593 48894e10 mov qword ptr [rsi + 0x10], rcx
+14ba597 48895618 mov qword ptr [rsi + 0x18], rdx
+14ba59b c60009 mov byte ptr [rax], 9
+14ba59e c3 ret
+14ba59f 488b4e10 mov rcx, qword ptr [rsi + 0x10]
+14ba5a3 488b5618 mov rdx, qword ptr [rsi + 0x18]
+14ba5a7 4883fa02 cmp rdx, 2
+14ba5ab 7349 jae 0x14ba5f6
+14ba5ad 4801d1 add rcx, rdx
+14ba5b0 48894e10 mov qword ptr [rsi + 0x10], rcx
+14ba5b4 48c7461800000000 mov qword ptr [rsi + 0x18], 0
+14ba5bc c60001 mov byte ptr [rax], 1
+14ba5bf 488d0daadef304 lea rcx, [rip + 0x4f3deaa]
+14ba5c6 48894808 mov qword ptr [rax + 8], rcx
+14ba5ca c3 ret
+14ba5cb 488b4e18 mov rcx, qword ptr [rsi + 0x18]
+14ba5cf 4885c9 test rcx, rcx
+14ba5d2 74e8 je 0x14ba5bc
+14ba5d4 48ff4610 inc qword ptr [rsi + 0x10]
+14ba5d8 48ffc9 dec rcx
+14ba5db 48894e18 mov qword ptr [rsi + 0x18], rcx
+14ba5df c60009 mov byte ptr [rax], 9
+14ba5e2 c3 ret
+14ba5e3 4585c0 test r8d, r8d
+14ba5e6 0f846bffffff je 0x14ba557
+14ba5ec c60002 mov byte ptr [rax], 2
+14ba5ef 885001 mov byte ptr [rax + 1], dl
+14ba5f2 884802 mov byte ptr [rax + 2], cl
+14ba5f5 c3 ret
+14ba5f6 4883c102 add rcx, 2
+14ba5fa 4883c2fe add rdx, -2
+14ba5fe 48894e10 mov qword ptr [rsi + 0x10], rcx
+14ba602 48895618 mov qword ptr [rsi + 0x18], rdx
+14ba606 c60009 mov byte ptr [rax], 9
+14ba609 c3 ret
+source ::any_inner 0x23640 1640 167c565d22fcb42610eb26bb02a6f6649d68dd0979b872060e7355a281938b33
+source ::any_num 0x23cb0 218 d14ab52ccab1950ef59d7b9120700fcdb49eebe19c23fb5ad3dd2a9e7794d7d2
+19ccb99 ff15c933b104 call qword ptr [rip + 0x4b133c9]
+RELATIVE 0x64dff68 0x14ba530
+236f6 ff25dcce0300 jmp qword ptr [rip + 0x3cedc]
+RELATIVE 0x605d8 0x23cb0
+23cc7 4c8d051250feff lea r8, [rip - 0x1afee]
+23d3f 488d0d52aa0300 lea rcx, [rip + 0x3aa52]
+helper 218 raw equal 210 differences [26, 27, 28, 29, 146, 147, 148, 149] disp32 [26, 27, 28, 29, 146, 147, 148, 149]
+rejected altered success tag at +0x29
+helper source bytes 4889f8440fb6c2418db840ffffff83ff200f879c0000004c8d051250feff49633cb84c01c7ffe7c60009c3488b4e10488b56184883fa0872444883c1084883c2f848894e1048895618c60009c3488b4e10488b56184883fa0472224883c1044883c2fc48894e1048895618c60009c3488b4e10488b56184883fa0273494801d148894e1048c7461800000000c60001488d0d52aa030048894808c3488b4e184885c974e848ff461048ffc948894e18c60009c34585c00f846bffffffc60002885001884802c34883c1024883c2fe48894e1048895618c60009c3
+table 0x4636c0 976e0501 0x14ba557
+marker 0xc0 f7af0100 0x27 0
+table 0x4636c4 2c6f0501 0x14ba5ec
+marker 0xc1 8cb00100 0xbc None
+table 0x4636c8 976e0501 0x14ba557
+marker 0xc2 f7af0100 0x27 0
+table 0x4636cc 976e0501 0x14ba557
+marker 0xc3 f7af0100 0x27 0
+table 0x4636d0 2c6f0501 0x14ba5ec
+marker 0xc4 8cb00100 0xbc None
+table 0x4636d4 2c6f0501 0x14ba5ec
+marker 0xc5 8cb00100 0xbc None
+table 0x4636d8 2c6f0501 0x14ba5ec
+marker 0xc6 8cb00100 0xbc None
+table 0x4636dc 2c6f0501 0x14ba5ec
+marker 0xc7 8cb00100 0xbc None
+table 0x4636e0 2c6f0501 0x14ba5ec
+marker 0xc8 8cb00100 0xbc None
+table 0x4636e4 2c6f0501 0x14ba5ec
+marker 0xc9 8cb00100 0xbc None
+table 0x4636e8 bd6e0501 0x14ba57d
+marker 0xca 1db00100 0x4d 4
+table 0x4636ec 9b6e0501 0x14ba55b
+marker 0xcb fbaf0100 0x2b 8
+table 0x4636f0 0b6f0501 0x14ba5cb
+marker 0xcc 6bb00100 0x9b 1
+table 0x4636f4 df6e0501 0x14ba59f
+marker 0xcd 3fb00100 0x6f 2
+table 0x4636f8 bd6e0501 0x14ba57d
+marker 0xce 1db00100 0x4d 4
+table 0x4636fc 9b6e0501 0x14ba55b
+marker 0xcf fbaf0100 0x2b 8
+table 0x463700 0b6f0501 0x14ba5cb
+marker 0xd0 6bb00100 0x9b 1
+table 0x463704 df6e0501 0x14ba59f
+marker 0xd1 3fb00100 0x6f 2
+table 0x463708 bd6e0501 0x14ba57d
+marker 0xd2 1db00100 0x4d 4
+table 0x46370c 9b6e0501 0x14ba55b
+marker 0xd3 fbaf0100 0x2b 8
+table 0x463710 2c6f0501 0x14ba5ec
+marker 0xd4 8cb00100 0xbc None
+table 0x463714 2c6f0501 0x14ba5ec
+marker 0xd5 8cb00100 0xbc None
+table 0x463718 2c6f0501 0x14ba5ec
+marker 0xd6 8cb00100 0xbc None
+table 0x46371c 2c6f0501 0x14ba5ec
+marker 0xd7 8cb00100 0xbc None
+table 0x463720 2c6f0501 0x14ba5ec
+marker 0xd8 8cb00100 0xbc None
+table 0x463724 2c6f0501 0x14ba5ec
+marker 0xd9 8cb00100 0xbc None
+table 0x463728 2c6f0501 0x14ba5ec
+marker 0xda 8cb00100 0xbc None
+table 0x46372c 2c6f0501 0x14ba5ec
+marker 0xdb 8cb00100 0xbc None
+table 0x463730 2c6f0501 0x14ba5ec
+marker 0xdc 8cb00100 0xbc None
+table 0x463734 2c6f0501 0x14ba5ec
+marker 0xdd 8cb00100 0xbc None
+table 0x463738 2c6f0501 0x14ba5ec
+marker 0xde 8cb00100 0xbc None
+table 0x46373c 2c6f0501 0x14ba5ec
+marker 0xdf 8cb00100 0xbc None
+table 0x463740 976e0501 0x14ba557
+marker 0xe0 f7af0100 0x27 0
+error 0x63f8470 00000000000000001b000000000000002500000000000000 0x463aa4 b'failed to fill whole buffer'
+error 0x5e798 00000000000000001b000000000000002500000000000000 0x8d64 b'failed to fill whole buffer'
+table 0x4636e8 bd6e0501 0x14ba57d
+table 0x4636ec 9b6e0501 0x14ba55b
+float width swap distinguished
+table 0x5067dc ac664c01 0x19ccb88
+table 0x5067e0 e3684c01 0x19ccdbf
+table 0x5067e4 ac664c01 0x19ccb88
+table 0x5067e8 ac664c01 0x19ccb88
+table 0x5067ec 20694c01 0x19ccdfc
+table 0x5067f0 5e684c01 0x19ccd3a
+table 0x5067f4 3f684c01 0x19ccd1b
+table 0x5067f8 d1664c01 0x19ccbad
+table 0x5067fc d1664c01 0x19ccbad
+table 0x506800 d1664c01 0x19ccbad
+table 0x506804 ac664c01 0x19ccb88
+table 0x506808 ac664c01 0x19ccb88
+table 0x50680c ac664c01 0x19ccb88
+table 0x506810 ac664c01 0x19ccb88
+table 0x506814 ac664c01 0x19ccb88
+table 0x506818 ac664c01 0x19ccb88
+table 0x50681c ac664c01 0x19ccb88
+table 0x506820 ac664c01 0x19ccb88
+table 0x506824 ac664c01 0x19ccb88
+table 0x506828 ac664c01 0x19ccb88
+table 0x50682c d1664c01 0x19ccbad
+table 0x506830 d1664c01 0x19ccbad
+table 0x506834 d1664c01 0x19ccbad
+table 0x506838 d1664c01 0x19ccbad
+table 0x50683c d1664c01 0x19ccbad
+table 0x506840 9d694c01 0x19cce79
+table 0x506844 74694c01 0x19cce50
+table 0x506848 bc694c01 0x19cce98
+table 0x50684c 47694c01 0x19cce23
+table 0x506850 f9684c01 0x19ccdd5
+table 0x506854 87684c01 0x19ccd63
+table 0x506858 b8684c01 0x19ccd94
+002a 9 Some(42) 9 Some(42)
+012a 9 Some(42) 9 Some(42)
+022a 9 Some(42) 9 Some(42)
+032a 9 Some(42) 9 Some(42)
+042a 9 Some(42) 9 Some(42)
+052a 9 Some(42) 9 Some(42)
+062a 9 Some(42) 9 Some(42)
+072a 9 Some(42) 9 Some(42)
+082a 9 Some(42) 9 Some(42)
+092a 9 Some(42) 9 Some(42)
+0a2a 9 Some(42) 9 Some(42)
+0b2a 9 Some(42) 9 Some(42)
+0c2a 9 Some(42) 9 Some(42)
+0d2a 9 Some(42) 9 Some(42)
+0e2a 9 Some(42) 9 Some(42)
+0f2a 9 Some(42) 9 Some(42)
+102a 9 Some(42) 9 Some(42)
+112a 9 Some(42) 9 Some(42)
+122a 9 Some(42) 9 Some(42)
+132a 9 Some(42) 9 Some(42)
+142a 9 Some(42) 9 Some(42)
+152a 9 Some(42) 9 Some(42)
+162a 9 Some(42) 9 Some(42)
+172a 9 Some(42) 9 Some(42)
+182a 9 Some(42) 9 Some(42)
+192a 9 Some(42) 9 Some(42)
+1a2a 9 Some(42) 9 Some(42)
+1b2a 9 Some(42) 9 Some(42)
+1c2a 9 Some(42) 9 Some(42)
+1d2a 9 Some(42) 9 Some(42)
+1e2a 9 Some(42) 9 Some(42)
+1f2a 9 Some(42) 9 Some(42)
+202a 9 Some(42) 9 Some(42)
+212a 9 Some(42) 9 Some(42)
+222a 9 Some(42) 9 Some(42)
+232a 9 Some(42) 9 Some(42)
+242a 9 Some(42) 9 Some(42)
+252a 9 Some(42) 9 Some(42)
+262a 9 Some(42) 9 Some(42)
+272a 9 Some(42) 9 Some(42)
+282a 9 Some(42) 9 Some(42)
+292a 9 Some(42) 9 Some(42)
+2a2a 9 Some(42) 9 Some(42)
+2b2a 9 Some(42) 9 Some(42)
+2c2a 9 Some(42) 9 Some(42)
+2d2a 9 Some(42) 9 Some(42)
+2e2a 9 Some(42) 9 Some(42)
+2f2a 9 Some(42) 9 Some(42)
+302a 9 Some(42) 9 Some(42)
+312a 9 Some(42) 9 Some(42)
+322a 9 Some(42) 9 Some(42)
+332a 9 Some(42) 9 Some(42)
+342a 9 Some(42) 9 Some(42)
+352a 9 Some(42) 9 Some(42)
+362a 9 Some(42) 9 Some(42)
+372a 9 Some(42) 9 Some(42)
+382a 9 Some(42) 9 Some(42)
+392a 9 Some(42) 9 Some(42)
+3a2a 9 Some(42) 9 Some(42)
+3b2a 9 Some(42) 9 Some(42)
+3c2a 9 Some(42) 9 Some(42)
+3d2a 9 Some(42) 9 Some(42)
+3e2a 9 Some(42) 9 Some(42)
+3f2a 9 Some(42) 9 Some(42)
+402a 9 Some(42) 9 Some(42)
+412a 9 Some(42) 9 Some(42)
+422a 9 Some(42) 9 Some(42)
+432a 9 Some(42) 9 Some(42)
+442a 9 Some(42) 9 Some(42)
+452a 9 Some(42) 9 Some(42)
+462a 9 Some(42) 9 Some(42)
+472a 9 Some(42) 9 Some(42)
+482a 9 Some(42) 9 Some(42)
+492a 9 Some(42) 9 Some(42)
+4a2a 9 Some(42) 9 Some(42)
+4b2a 9 Some(42) 9 Some(42)
+4c2a 9 Some(42) 9 Some(42)
+4d2a 9 Some(42) 9 Some(42)
+4e2a 9 Some(42) 9 Some(42)
+4f2a 9 Some(42) 9 Some(42)
+502a 9 Some(42) 9 Some(42)
+512a 9 Some(42) 9 Some(42)
+522a 9 Some(42) 9 Some(42)
+532a 9 Some(42) 9 Some(42)
+542a 9 Some(42) 9 Some(42)
+552a 9 Some(42) 9 Some(42)
+562a 9 Some(42) 9 Some(42)
+572a 9 Some(42) 9 Some(42)
+582a 9 Some(42) 9 Some(42)
+592a 9 Some(42) 9 Some(42)
+5a2a 9 Some(42) 9 Some(42)
+5b2a 9 Some(42) 9 Some(42)
+5c2a 9 Some(42) 9 Some(42)
+5d2a 9 Some(42) 9 Some(42)
+5e2a 9 Some(42) 9 Some(42)
+5f2a 9 Some(42) 9 Some(42)
+602a 9 Some(42) 9 Some(42)
+612a 9 Some(42) 9 Some(42)
+622a 9 Some(42) 9 Some(42)
+632a 9 Some(42) 9 Some(42)
+642a 9 Some(42) 9 Some(42)
+652a 9 Some(42) 9 Some(42)
+662a 9 Some(42) 9 Some(42)
+672a 9 Some(42) 9 Some(42)
+682a 9 Some(42) 9 Some(42)
+692a 9 Some(42) 9 Some(42)
+6a2a 9 Some(42) 9 Some(42)
+6b2a 9 Some(42) 9 Some(42)
+6c2a 9 Some(42) 9 Some(42)
+6d2a 9 Some(42) 9 Some(42)
+6e2a 9 Some(42) 9 Some(42)
+6f2a 9 Some(42) 9 Some(42)
+702a 9 Some(42) 9 Some(42)
+712a 9 Some(42) 9 Some(42)
+722a 9 Some(42) 9 Some(42)
+732a 9 Some(42) 9 Some(42)
+742a 9 Some(42) 9 Some(42)
+752a 9 Some(42) 9 Some(42)
+762a 9 Some(42) 9 Some(42)
+772a 9 Some(42) 9 Some(42)
+782a 9 Some(42) 9 Some(42)
+792a 9 Some(42) 9 Some(42)
+7a2a 9 Some(42) 9 Some(42)
+7b2a 9 Some(42) 9 Some(42)
+7c2a 9 Some(42) 9 Some(42)
+7d2a 9 Some(42) 9 Some(42)
+7e2a 9 Some(42) 9 Some(42)
+7f2a 9 Some(42) 9 Some(42)
+c02a 9 Some(42) 9 Some(42)
+c12a 2 Some(42) 2 Some(42)
+c22a 9 Some(42) 9 Some(42)
+c32a 9 Some(42) 9 Some(42)
+ca 1 None 1 None
+caff 1 None 1 None
+caffff 1 None 1 None
+caffffff 1 None 1 None
+caffffffff2a 9 Some(42) 9 Some(42)
+cb 1 None 1 None
+cbff 1 None 1 None
+cbffff 1 None 1 None
+cbffffff 1 None 1 None
+cbffffffff 1 None 1 None
+cbffffffffff 1 None 1 None
+cbffffffffffff 1 None 1 None
+cbffffffffffffff 1 None 1 None
+cbffffffffffffffff2a 9 Some(42) 9 Some(42)
+cc 1 None 1 None
+ccff2a 9 Some(42) 9 Some(42)
+cd 1 None 1 None
+cdff 1 None 1 None
+cdffff2a 9 Some(42) 9 Some(42)
+ce 1 None 1 None
+ceff 1 None 1 None
+ceffff 1 None 1 None
+ceffffff 1 None 1 None
+ceffffffff2a 9 Some(42) 9 Some(42)
+cf 1 None 1 None
+cfff 1 None 1 None
+cfffff 1 None 1 None
+cfffffff 1 None 1 None
+cfffffffff 1 None 1 None
+cfffffffffff 1 None 1 None
+cfffffffffffff 1 None 1 None
+cfffffffffffffff 1 None 1 None
+cfffffffffffffffff2a 9 Some(42) 9 Some(42)
+d0 1 None 1 None
+d0ff2a 9 Some(42) 9 Some(42)
+d1 1 None 1 None
+d1ff 1 None 1 None
+d1ffff2a 9 Some(42) 9 Some(42)
+d2 1 None 1 None
+d2ff 1 None 1 None
+d2ffff 1 None 1 None
+d2ffffff 1 None 1 None
+d2ffffffff2a 9 Some(42) 9 Some(42)
+d3 1 None 1 None
+d3ff 1 None 1 None
+d3ffff 1 None 1 None
+d3ffffff 1 None 1 None
+d3ffffffff 1 None 1 None
+d3ffffffffff 1 None 1 None
+d3ffffffffffff 1 None 1 None
+d3ffffffffffffff 1 None 1 None
+d3ffffffffffffffff2a 9 Some(42) 9 Some(42)
+e02a 9 Some(42) 9 Some(42)
+e12a 9 Some(42) 9 Some(42)
+e22a 9 Some(42) 9 Some(42)
+e32a 9 Some(42) 9 Some(42)
+e42a 9 Some(42) 9 Some(42)
+e52a 9 Some(42) 9 Some(42)
+e62a 9 Some(42) 9 Some(42)
+e72a 9 Some(42) 9 Some(42)
+e82a 9 Some(42) 9 Some(42)
+e92a 9 Some(42) 9 Some(42)
+ea2a 9 Some(42) 9 Some(42)
+eb2a 9 Some(42) 9 Some(42)
+ec2a 9 Some(42) 9 Some(42)
+ed2a 9 Some(42) 9 Some(42)
+ee2a 9 Some(42) 9 Some(42)
+ef2a 9 Some(42) 9 Some(42)
+f02a 9 Some(42) 9 Some(42)
+f12a 9 Some(42) 9 Some(42)
+f22a 9 Some(42) 9 Some(42)
+f32a 9 Some(42) 9 Some(42)
+f42a 9 Some(42) 9 Some(42)
+f52a 9 Some(42) 9 Some(42)
+f62a 9 Some(42) 9 Some(42)
+f72a 9 Some(42) 9 Some(42)
+f82a 9 Some(42) 9 Some(42)
+f92a 9 Some(42) 9 Some(42)
+fa2a 9 Some(42) 9 Some(42)
+fb2a 9 Some(42) 9 Some(42)
+fc2a 9 Some(42) 9 Some(42)
+fd2a 9 Some(42) 9 Some(42)
+fe2a 9 Some(42) 9 Some(42)
+ff2a 9 Some(42) 9 Some(42)
+passed 216

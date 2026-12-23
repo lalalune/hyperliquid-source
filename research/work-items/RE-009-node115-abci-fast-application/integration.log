@@ -1,0 +1,28 @@
+RE-009 #3923 additional Linux x86-64 integration after 064bf01124
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+The height-one split case uses VectorHooks::new(case) and enables split_locally.
+The pre-merge runs are preserved in offline.log.
+Tools and dependencies as in offline.log. From the repository root
+cargo test --locked --offline --manifest-path src/node115-abci/Cargo.toml
+cargo test --release --locked --offline --manifest-path src/node115-abci/Cargo.toml
+python3 -B research/work-items/RE-009-node115-abci-fast-application/controls.py
+The two Cargo counts sum passing test results across the whole crate in each profile.
+ce55106a7f6721b6372863ca7bed14360b3cafd64dd1b41fa058f73e5687f6ac  src/node115-abci/src/apply_block_115.rs
+a07d9f788bb0400e64c76cfd4e21b66567a447345cfdb2b6f0d2216de850783d  src/node115-abci/tests/apply_block_emulation_115.rs
+7914d92b477b3893a92034ca7d8962e61a87bbd2dca47f54c1f71c887e873dd4  src/node115-abci/Cargo.lock
+../merged.log 252
+../merged--release.log 252
+RUST_BASELINE rc=0 test result: ok.
+RUST_MUTANT R17_clock_id                       rc=101 test result: FAILED. KILLED
+RUST_MUTANT R18_disable_wrong_niche            rc=101 test result: FAILED. KILLED
+RUST_MUTANT R19_skip_begin                     rc=101 test result: FAILED. KILLED
+RUST_MUTANT R20_delivery_tag                   rc=101 test result: FAILED. KILLED
+RUST_MUTANT R21_stale_timer                    rc=101 test result: FAILED. KILLED
+RUST_MUTANT R22_duplicate_end                  rc=101 test result: FAILED. KILLED
+RUST_MUTANT R23_skip_commit                    rc=101 test result: FAILED. KILLED
+RUST_MUTANT R24_leak_on_unwind                 rc=101 test result: FAILED. KILLED
+RUST_MUTANT R25_decrement_on_replay            rc=101 test result: FAILED. KILLED
+RUST_MUTANT R26_already_released               rc=101 test result: FAILED. KILLED
+RUST_MUTANT R27_split_copy                     rc=101 test result: FAILED. KILLED
+RUST_MUTANT R28_split_threshold                rc=101 test result: FAILED. KILLED
+RUST_MUTANTS_OK 12/12 killed

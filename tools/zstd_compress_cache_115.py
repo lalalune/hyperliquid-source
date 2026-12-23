@@ -260,11 +260,18 @@ def range_ok(param, value):
 # The parameter apply worker (0x6211a10).
 # ---------------------------------------------------------------------------
 
+# Params in _APPLY_ARMS whose arm bypasses range_ok when value == 0
+# (test %r8d,%r8d; je <store> in 0x6211a10): 0 resets to default.
+_ZERO_BYPASS_PARAMS = frozenset({
+    101, 102, 103, 104, 105, 107, 161, 162, 163, 164, 1004,
+})
+
 # param -> (field offset in the params struct, kind) where kind is
-# one of: "value" (range-checked dword store), "qword" (range-checked
-# 64-bit store), "bool-ne" ((value != 0) dword store),
-# "bool-eq" ((value == 0) dword store), "checked-bool-ne" (range
-# check first, then a (value != 0) store — param 1012 only).
+# one of: "value" (range-checked dword store; 0 bypasses range_ok for
+# params in _ZERO_BYPASS_PARAMS), "qword" (range-checked 64-bit store),
+# "bool-ne" ((value != 0) dword store), "bool-eq" (stores (value == 0)
+# dword and returns (value != 0)), "checked-bool-ne" (range check first,
+# then a (value != 0) store — param 1012 only).
 # Params 100, 130, 1015 and 10 have special arms handled in apply()
 # directly.
 _APPLY_ARMS = MappingProxyType({
@@ -350,8 +357,9 @@ def apply_param(params, param, value):
         return ERR_PARAM_OUT_OF_BOUND
     offset, kind = arm
     if kind == "value":
-        if not range_ok(param, value):
-            return ERR_RANGE_CHECK
+        if not (value == 0 and param in _ZERO_BYPASS_PARAMS):
+            if not range_ok(param, value):
+                return ERR_RANGE_CHECK
         params[offset] = value
         return value
     if kind == "qword":
@@ -367,9 +375,10 @@ def apply_param(params, param, value):
             return ERR_RANGE_CHECK
         params[offset] = 1 if value != 0 else 0
         return params[offset]
-    # bool-eq
+    # bool-eq (param 202, 0x6211d49..0x6211d5a): stores (value == 0) at
+    # +0x28 via sete, then returns (value != 0) via setne.
     params[offset] = 1 if value == 0 else 0
-    return params[offset]
+    return 1 if value != 0 else 0
 
 
 # ---------------------------------------------------------------------------

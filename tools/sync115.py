@@ -398,7 +398,11 @@ class BadAlloc(Exception):
 
 
 class StackCheckFailed(Exception):
-    """The canary check failed (__stack_chk_fail)."""
+    """Effects at __stack_chk_fail. There is no returned IOStatus."""
+
+    def __init__(self, site, effects):
+        super().__init__(site)
+        self.effects = effects.copy()
 
 
 def _ok_status():
@@ -482,68 +486,55 @@ def sync(writer, use_fsync, flush_result=None, sync_result=None,
     canary at the return check, or in the .cold cleanup instead
     of resuming).
     """
-    seen_error = writer["seen_error"]
-    pending_sync = writer["pending_sync"]
-    if seen_error:
+    # Track completed stores and entered calls on the path to the check.
+    # The virtual call and SyncInternal share a cold check at 0x60527e9.
+    effects = {"seen_error": writer["seen_error"],
+               "pending_sync": writer["pending_sync"],
+               "effective": None, "flush_called": False,
+               "sync_internal_called": False}
+
+    def check(site):
+        if not canary_ok:
+            raise StackCheckFailed(site, effects)
+
+    def finish(status):
+        check("return canary")  # 0x6052883
+        return {"status": status, **effects}
+
+    if effects["seen_error"]:
         if new_throws == "prev_error":
-            if not canary_ok:
-                raise StackCheckFailed("cold canary")
+            check("cold canary")  # 0x60527c2
             raise BadAlloc("prev_error new[]")
-        if not canary_ok:
-            raise StackCheckFailed("return canary")
-        return {"status": _fresh_error(5, PREV_ERROR_MSG),
-                "seen_error": True, "pending_sync": pending_sync,
-                "effective": None, "flush_called": False,
-                "sync_internal_called": False}
+        return finish(_fresh_error(5, PREV_ERROR_MSG))
+
+    effects["flush_called"] = True
     if flush_throws:
-        raise FlushThrew()
-    s = flush_result
-    if s["code"] != 0:
-        if not canary_ok:
-            raise StackCheckFailed("return canary")
-        return {"status": _copy_status(s),
-                "seen_error": True, "pending_sync": pending_sync,
-                "effective": None, "flush_called": True,
-                "sync_internal_called": False}
-    effective, f = resolve_file(writer)
+        raise FlushThrew()  # no cleanup in this frame
+    if flush_result["code"] != 0:
+        effects["seen_error"] = True  # 0x60529a0
+        return finish(_copy_status(flush_result))
+
+    effects["effective"], f = resolve_file(writer)
     if f is None:
         # fs_tracer_ null: [rdi+0x28] faults in the binary; the
         # source's get() returns nullptr and the virtual call
         # faults the same way. Not a reachable writer state.
         raise ValueError("fs_tracer is null (unreachable state)")
     if use_direct_io_throws:
-        if not canary_ok:
-            raise StackCheckFailed("cold canary")
+        check("cold canary")
         raise UseDirectIoThrew()
-    if f["use_direct_io"]:
-        if not canary_ok:
-            raise StackCheckFailed("return canary")
-        return {"status": _ok_status(), "seen_error": False,
-                "pending_sync": False, "effective": effective,
-                "flush_called": True, "sync_internal_called": False}
-    if not pending_sync:
-        if not canary_ok:
-            raise StackCheckFailed("return canary")
-        return {"status": _ok_status(), "seen_error": False,
-                "pending_sync": False, "effective": effective,
-                "flush_called": True, "sync_internal_called": False}
-    if sync_throws:
-        if not canary_ok:
-            raise StackCheckFailed("cold canary")
-        raise SyncInternalThrew()
-    local = _move_status(sync_result)
-    if local["code"] != 0:
-        if not canary_ok:
-            raise StackCheckFailed("return canary")
-        return {"status": _copy_status(local),
-                "seen_error": True, "pending_sync": pending_sync,
-                "effective": effective, "flush_called": True,
-                "sync_internal_called": True}
-    if not canary_ok:
-        raise StackCheckFailed("return canary")
-    return {"status": _ok_status(), "seen_error": False,
-            "pending_sync": False, "effective": effective,
-            "flush_called": True, "sync_internal_called": True}
+    if not f["use_direct_io"] and effects["pending_sync"]:
+        effects["sync_internal_called"] = True  # 0x60528ef
+        if sync_throws:
+            check("cold canary")
+            raise SyncInternalThrew()
+        local = _move_status(sync_result)
+        if local["code"] != 0:
+            effects["seen_error"] = True  # 0x60529a0
+            return finish(_copy_status(local))
+
+    effects["pending_sync"] = False  # 0x605295f, including both skips
+    return finish(_ok_status())
 
 
 def run_case(inputs):
@@ -595,12 +586,8 @@ def run_case(inputs):
                "pending_sync": writer["pending_sync"],
                "effective": None, "flush_called": False,
                "sync_internal_called": False}
-    except StackCheckFailed:
-        out = {"outcome": "stack_check_failed",
-               "seen_error": writer["seen_error"],
-               "pending_sync": writer["pending_sync"],
-               "effective": None, "flush_called": False,
-               "sync_internal_called": False}
+    except StackCheckFailed as failure:
+        out = {"outcome": "stack_check_failed", **failure.effects}
     if "invariant" in inputs:
         out["invariant"] = inputs["invariant"]
         out["invariant_expected"] = invariant_value(inputs["invariant"])

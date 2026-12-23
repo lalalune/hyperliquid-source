@@ -1,9 +1,9 @@
 //! Differential integration tests cross-checking every emulated node #115 vector
 //! of `AbciEngine::apply_block` (`0x5a04e40..0x5a065f8`) in
 //! `research/work-items/RE-009-i3923-apply-block-emulation-115/vectors.jsonl`
-//! directly against `node115_abci::apply_block_115`. Additional differential
-//! traces for 0x5a06600 use the same inputs and shared fields, plus native
-//! sample positions and checkpoint words from the sampled-apply packet.
+//! directly against `node115_abci::apply_block_115`.
+//! Additional traces from `RE-009-node115-abci-fast-application` cover the
+//! monitored sibling at 0x5a06600 and both bodies' cleanup edges.
 #![forbid(unsafe_code)]
 
 use std::collections::BTreeMap;
@@ -18,9 +18,9 @@ use node115_abci::apply_block_115::{
     LINE_ENGINE_NOT_FROZEN, LINE_ENGINE_PARENT_ROUND_EQ, LINE_ENGINE_PARENT_TIME_EQ,
     LINE_ENGINE_REPLAY_HEIGHT_EQ, LINE_ENGINE_ROUND_ADVANCES, LINE_EXCHANGE_FREEZE_INVARIANT,
     MergedActionEntry, PreparedActionInput, QUORUM_TIME_FORMAT, QUORUM_WARN_MESSAGE,
-    QuorumEntry115, REPLAY_CONTEXT_MODE, REQUIRED_CHAIN_TAG, ReplacedActionVec,
-    SampledApplyBlockHooks115, SplitOffHookOutput, StepCheckpoint115, VecDequeSearchResult,
-    apply_block_115, apply_block_sampled_115,
+    QuorumEntry115, REPLAY_CONTEXT_MODE, REQUIRED_CHAIN_TAG, ReplacedActionVec, SplitOffHookOutput,
+    StepCheckpoint115, TimedApplyBlockHooks115, VecDequeSearchResult, apply_block_115,
+    apply_block_timed_115,
 };
 use node115_abci::state::ClockWords;
 
@@ -370,7 +370,7 @@ fn parse_post_history_map(val: &JsonVal) -> HistoryMapRepr {
 
 #[derive(Debug, Eq, PartialEq)]
 enum RecordedHookCall {
-    SampleStep(ApplyBlockStep115, StepCheckpoint115),
+    Step(ApplyBlockStep115, StepCheckpoint115),
     BeginBlock {
         clock_words: ClockWords,
         round: u64,
@@ -420,47 +420,74 @@ enum RecordedHookCall {
 }
 
 struct VectorHooks<'a> {
+    mask: u8,
+    observer_words: [u64; 4],
+    clock_id: Option<u32>,
+    inject: Option<&'a str>,
     split_locally: bool,
     case: &'a JsonVal,
     alloc_idx: u64,
     insert_idx: usize,
     recorded: Vec<RecordedHookCall>,
-    sampler_mask: u64,
-    present_word: u64,
-    clock_read: bool,
 }
 
-impl SampledApplyBlockHooks115 for VectorHooks<'_> {
-    fn entry_clock(&mut self, clock_id: u32) -> StepCheckpoint115 {
-        assert_eq!(clock_id, 1);
-        assert!(!self.clock_read && self.recorded.is_empty());
-        self.clock_read = true;
-        StepCheckpoint115 {
-            seconds: 0x100000013,
-            nanos: 123456789,
+impl<'a> VectorHooks<'a> {
+    fn new(case: &'a JsonVal) -> Self {
+        Self {
+            case,
+            mask: 0,
+            observer_words: [0, 1 << 63, (1 << 63) + 2, 1],
+            clock_id: None,
+            inject: None,
+            split_locally: false,
+            alloc_idx: 0,
+            insert_idx: 0,
+            recorded: Vec::new(),
         }
     }
 
-    fn sampler_word(&self) -> u64 {
-        let bit = match self.recorded.last().unwrap() {
+    fn boundary(&self, name: &str) {
+        if self.inject == Some(name) {
+            std::panic::panic_any("injected hook unwind");
+        }
+    }
+}
+
+const START: StepCheckpoint115 = StepCheckpoint115 {
+    seconds: 0x644332211,
+    nanos: 321_987_654,
+};
+
+impl TimedApplyBlockHooks115 for VectorHooks<'_> {
+    fn start_clock(&mut self, clock_id: u32) -> StepCheckpoint115 {
+        self.boundary("clock");
+        assert!(self.clock_id.replace(clock_id).is_none());
+        assert!(self.recorded.is_empty());
+        START
+    }
+
+    fn observer_word(&self) -> u64 {
+        // Check the actual preceding hook, even when the observer is absent.
+        let index = match self.recorded.last().unwrap() {
             RecordedHookCall::BeginBlock { .. } => 0,
             RecordedHookCall::ApplyActions { .. } => 1,
             RecordedHookCall::EndBlock { .. } => 2,
             RecordedHookCall::PostApplyBlock => 3,
-            other => panic!("unexpected sampler read after {other:?}"),
+            other => panic!("unexpected observer read after {other:?}"),
         };
-        if self.sampler_mask & (1 << bit) != 0 {
-            self.present_word
+        if self.mask & (1 << index) == 0 {
+            (1 << 63) + 1
         } else {
-            0x8000000000000001
+            self.observer_words[index]
         }
     }
 
-    fn sample_step(&mut self, step: ApplyBlockStep115, checkpoint: &mut StepCheckpoint115) {
+    fn record_step(&mut self, step: ApplyBlockStep115, checkpoint: &mut StepCheckpoint115) {
+        self.boundary(["step1", "step2", "step3", "step4"][step as usize - 1]);
         self.recorded
-            .push(RecordedHookCall::SampleStep(step, *checkpoint));
-        checkpoint.seconds = 0x100000013 + step as u64;
-        checkpoint.nanos = 123456789 + step as u32;
+            .push(RecordedHookCall::Step(step, *checkpoint));
+        checkpoint.seconds = START.seconds + step as u64;
+        checkpoint.nanos = START.nanos + 7 * step as u32;
     }
 }
 
@@ -472,6 +499,7 @@ impl ApplyBlockHooks115 for VectorHooks<'_> {
         round: u64,
         is_replay: bool,
     ) -> [u8; 24] {
+        self.boundary("begin");
         self.recorded.push(RecordedHookCall::BeginBlock {
             clock_words,
             round,
@@ -491,6 +519,7 @@ impl ApplyBlockHooks115 for VectorHooks<'_> {
     }
 
     fn apply_actions(&mut self, inputs: &[PreparedActionInput]) -> u64 {
+        self.boundary("actions");
         self.recorded.push(RecordedHookCall::ApplyActions {
             inputs: inputs.to_vec(),
         });
@@ -502,6 +531,7 @@ impl ApplyBlockHooks115 for VectorHooks<'_> {
         indexed_headers: &[IndexedHeaderRow],
         result_len: u64,
     ) -> Vec<Option<MergedActionEntry>> {
+        self.boundary("zip");
         self.recorded.push(RecordedHookCall::ZipActionResults {
             indexed_headers: indexed_headers.to_vec(),
             result_len,
@@ -526,6 +556,7 @@ impl ApplyBlockHooks115 for VectorHooks<'_> {
         key: u64,
         value: &[u8; 56],
     ) -> Option<ReplacedActionVec> {
+        self.boundary("insert");
         self.recorded
             .push(RecordedHookCall::MapInsert { key, value: *value });
         *map_state = parse_action_map_state(self.case.get("map_c_final"));
@@ -543,6 +574,7 @@ impl ApplyBlockHooks115 for VectorHooks<'_> {
     }
 
     fn after_actions(&mut self, map_state: ActionMapState) -> [u8; 24] {
+        self.boundary("after");
         self.recorded
             .push(RecordedHookCall::AfterActions { map_state });
         fixed_bytes::<24>(0x22)
@@ -553,6 +585,7 @@ impl ApplyBlockHooks115 for VectorHooks<'_> {
         engine: &mut ApplyBlockEngine115,
         is_replay: bool,
     ) -> EndBlockHookOutput {
+        self.boundary("end");
         self.recorded.push(RecordedHookCall::EndBlock { is_replay });
         if let Some(h) = self.case.get("end_set_height").as_opt_u64() {
             engine.state_height = h;
@@ -587,6 +620,7 @@ impl ApplyBlockHooks115 for VectorHooks<'_> {
         entries: &[(u64, [u8; 32])],
         height: u64,
     ) -> VecDequeSearchResult {
+        self.boundary("search");
         self.recorded.push(RecordedHookCall::VecDequeSearch {
             entries: entries.to_vec(),
             height,
@@ -606,6 +640,7 @@ impl ApplyBlockHooks115 for VectorHooks<'_> {
     }
 
     fn save_bad_abci_state(&mut self, evm_db_path: &str, state_path: &str, flag: u32) -> u64 {
+        self.boundary("save");
         self.recorded.push(RecordedHookCall::SaveBadAbciState {
             evm_db_path: evm_db_path.to_string(),
             state_path: state_path.to_string(),
@@ -619,6 +654,7 @@ impl ApplyBlockHooks115 for VectorHooks<'_> {
         current: &mut HistoryMapRepr,
         cutoff: u64,
     ) -> SplitOffHookOutput {
+        self.boundary("raw");
         self.recorded.push(RecordedHookCall::SplitOffRawHistory {
             current: current.clone(),
             cutoff,
@@ -637,6 +673,7 @@ impl ApplyBlockHooks115 for VectorHooks<'_> {
         current: &mut HistoryMapRepr,
         cutoff: u64,
     ) -> SplitOffHookOutput {
+        self.boundary("digest");
         self.recorded.push(RecordedHookCall::SplitOffDigestHistory {
             current: current.clone(),
             cutoff,
@@ -651,6 +688,7 @@ impl ApplyBlockHooks115 for VectorHooks<'_> {
     }
 
     fn post_apply_block(&mut self, engine: &mut ApplyBlockEngine115) -> [u8; 128] {
+        self.boundary("post");
         self.recorded.push(RecordedHookCall::PostApplyBlock);
         match self.case.get("post_set_freeze") {
             JsonVal::Null => {}
@@ -670,8 +708,8 @@ fn expected_hook_calls_from_events(
     let mut out = Vec::new();
     for ev in events {
         match ev {
-            ApplyBlockCallEvent115::SampleStep { step, checkpoint } => {
-                out.push(RecordedHookCall::SampleStep(*step, *checkpoint));
+            ApplyBlockCallEvent115::RecordStep { step, checkpoint } => {
+                out.push(RecordedHookCall::Step(*step, *checkpoint))
             }
             ApplyBlockCallEvent115::BeginBlock {
                 clock_words,
@@ -962,18 +1000,178 @@ fn parse_expected_return(val: &JsonVal) -> ApplyBlockReturn115 {
     }
 }
 
+fn fixture(case: &JsonVal) -> (ApplyBlockEngine115, ApplyBlockInput115) {
+    let st_t = case.get("state_time").as_arr();
+    let pt_t = case.get("parent_time").as_arr();
+    let cw = case.get("clock_words").as_arr();
+
+    let engine = ApplyBlockEngine115 {
+        raw_hash_mode: parse_raw_hash_mode(case.get("raw_hash_mode")),
+        digest_watermark: case.get("digest_wm").as_opt_u64(),
+        state_height: case.get("state_height").as_u64(),
+        state_round: case.get("state_round").as_u64(),
+        state_parent_time: (st_t[0].as_u64(), st_t[1].as_u64()),
+        freeze_height: case.get("freeze_height").as_opt_u64(),
+        feature_tag: case.get("feature_tag").as_u64() as u8,
+        replay_counter: case.get("replay_counter").as_u64(),
+        tls_block_depth: case.get("tls_depth").as_u64(),
+        raw_history: parse_history_map(case.get("raw_history")),
+        digest_history: parse_history_map(case.get("digest_history")),
+    };
+
+    let header_rows = case
+        .get("header_rows")
+        .as_arr()
+        .iter()
+        .map(|r| HeaderActionRow {
+            prefix: parse_hex::<32>(r.get("prefix").as_str()),
+            arc_ptr: r.get("arc_ptr").as_u64(),
+        })
+        .collect();
+
+    let payload_rows = case
+        .get("payload_rows")
+        .as_arr()
+        .iter()
+        .map(|r| match r {
+            JsonVal::Null => None,
+            arr => {
+                let a = arr.as_arr();
+                Some([a[0].as_u64(), a[1].as_u64(), a[2].as_u64()])
+            }
+        })
+        .collect();
+
+    let input = ApplyBlockInput115 {
+        round: case.get("round").as_u64(),
+        parent_round: case.get("parent_round").as_u64(),
+        parent_time: (pt_t[0].as_u64(), pt_t[1].as_u64()),
+        clock_words: ClockWords {
+            date_word: cw[0].as_u64() as u32,
+            seconds: cw[1].as_u64() as u32,
+            nanos: cw[2].as_u64() as u32,
+        },
+        header_action_count: case.get("header_action_count").as_u64(),
+        payload_action_count: case.get("payload_action_count").as_u64(),
+        header_rows,
+        payload_rows,
+    };
+
+    (engine, input)
+}
+
+fn traces(name: &str) -> String {
+    std::fs::read_to_string(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../research/work-items/RE-009-node115-abci-fast-application")
+            .join(name),
+    )
+    .expect("read apply traces")
+}
+
 #[test]
 fn apply_block_emulation_115_vectors_match_rust_reconstruction() {
+    check_vectors(None, &BTreeMap::new());
+}
+
+#[test]
+fn monitored_application_matches_all_observer_transitions() {
+    let raw = traces("samples.tsv");
+    let mut records = BTreeMap::new();
+    for row in raw.lines().skip(1) {
+        let mut cols = row.split('\t');
+        let case = cols.next().unwrap();
+        let mask = cols.next().unwrap().parse::<u8>().unwrap();
+        let values = cols.next().unwrap();
+        assert!(cols.next().is_none());
+        assert!(records.insert((case, mask), values).is_none());
+    }
+    assert_eq!(records.len(), 16 * EXPECTED_VECTORS);
+    for mask in 0..16 {
+        check_vectors(Some(mask), &records);
+    }
+}
+
+fn insert_samples(events: &mut Vec<ApplyBlockCallEvent115>, trace: &str) {
+    if trace == "-" {
+        return;
+    }
+    for sample in trace.split(',') {
+        let mut words = sample.split(':');
+        let at = words.next().unwrap().parse().unwrap();
+        let step = match words.next().unwrap() {
+            "1" => ApplyBlockStep115::BeginBlock,
+            "2" => ApplyBlockStep115::DeliverSignedActions,
+            "3" => ApplyBlockStep115::EndBlock,
+            "4" => ApplyBlockStep115::Commit,
+            other => panic!("bad step {other}"),
+        };
+        let checkpoint = StepCheckpoint115 {
+            seconds: words.next().unwrap().parse().unwrap(),
+            nanos: words.next().unwrap().parse().unwrap(),
+        };
+        assert!(words.next().is_none());
+        events.insert(at, ApplyBlockCallEvent115::RecordStep { step, checkpoint });
+    }
+}
+
+#[test]
+fn hook_unwind_releases_only_live_depth_guards() {
+    use std::panic::{AssertUnwindSafe, catch_unwind};
+    let raw = std::fs::read_to_string(vectors_path()).unwrap();
+    let records: Vec<_> = raw.lines().map(parse_json).collect();
+    let cases: BTreeMap<_, _> = records
+        .iter()
+        .map(|r| {
+            let c = r.get("case");
+            (c.get("id").as_str(), c)
+        })
+        .collect();
+    let mut checked = [0, 0];
+    for row in traces("unwind.tsv").lines().skip(1) {
+        let cols: Vec<_> = row.split('\t').collect();
+        let [entry, _site, cid, hook, depth, _cleanup] = cols.as_slice() else {
+            panic!("bad row {row}")
+        };
+        // Native-only drop glue and panic helpers have no Rust hook.
+        if *hook == "-" {
+            continue;
+        }
+        let monitored = match *entry {
+            "5a04e40" => false,
+            "5a06600" => true,
+            _ => panic!("unexpected body {entry}"),
+        };
+        let case = cases[cid];
+        let (mut engine, input) = fixture(case);
+        let mut hooks = VectorHooks::new(case);
+        hooks.inject = Some(hook);
+        hooks.mask = 15;
+        let result = catch_unwind(AssertUnwindSafe(|| {
+            if monitored {
+                apply_block_timed_115(&mut engine, &input, &mut hooks)
+            } else {
+                apply_block_115(&mut engine, &input, &mut hooks)
+            }
+        }));
+        let exception = result.expect_err("missed hook");
+        assert_eq!(
+            exception.downcast_ref::<&str>(),
+            Some(&"injected hook unwind"),
+            "{row}"
+        );
+        assert_eq!(
+            engine.tls_block_depth,
+            depth.parse::<u64>().unwrap(),
+            "{row}"
+        );
+        checked[monitored as usize] += 1;
+    }
+    assert_eq!(checked, [48, 83]);
+}
+
+fn check_vectors(mask: Option<u8>, records: &BTreeMap<(&str, u8), &str>) {
     let raw = std::fs::read_to_string(vectors_path()).expect("read vectors.jsonl");
-    let supplemental = vectors_path()
-        .parent()
-        .unwrap()
-        .parent()
-        .unwrap()
-        .join("RE-009-i3923-pair23-A-sampled-apply/samples.jsonl");
-    let sampled = std::fs::read_to_string(supplemental).expect("read sampled traces");
-    let mut sampled = sampled.lines().map(parse_json);
-    let mut sampled_count = 0;
     let mut checked = 0usize;
     let mut ok_count = 0usize;
     let mut panic_count = 0usize;
@@ -987,63 +1185,8 @@ fn apply_block_emulation_115_vectors_match_rust_reconstruction() {
         let obs = rec.get("observed");
         let cid = case.get("id").as_str();
 
-        let st_t = case.get("state_time").as_arr();
-        let pt_t = case.get("parent_time").as_arr();
-        let cw = case.get("clock_words").as_arr();
-
-        let mut engine = ApplyBlockEngine115 {
-            raw_hash_mode: parse_raw_hash_mode(case.get("raw_hash_mode")),
-            digest_watermark: case.get("digest_wm").as_opt_u64(),
-            state_height: case.get("state_height").as_u64(),
-            state_round: case.get("state_round").as_u64(),
-            state_parent_time: (st_t[0].as_u64(), st_t[1].as_u64()),
-            freeze_height: case.get("freeze_height").as_opt_u64(),
-            feature_tag: case.get("feature_tag").as_u64() as u8,
-            replay_counter: case.get("replay_counter").as_u64(),
-            tls_block_depth: case.get("tls_depth").as_u64(),
-            raw_history: parse_history_map(case.get("raw_history")),
-            digest_history: parse_history_map(case.get("digest_history")),
-        };
-
-        let header_rows = case
-            .get("header_rows")
-            .as_arr()
-            .iter()
-            .map(|r| HeaderActionRow {
-                prefix: parse_hex::<32>(r.get("prefix").as_str()),
-                arc_ptr: r.get("arc_ptr").as_u64(),
-            })
-            .collect();
-
-        let payload_rows = case
-            .get("payload_rows")
-            .as_arr()
-            .iter()
-            .map(|r| match r {
-                JsonVal::Null => None,
-                arr => {
-                    let a = arr.as_arr();
-                    Some([a[0].as_u64(), a[1].as_u64(), a[2].as_u64()])
-                }
-            })
-            .collect();
-
-        let input = ApplyBlockInput115 {
-            round: case.get("round").as_u64(),
-            parent_round: case.get("parent_round").as_u64(),
-            parent_time: (pt_t[0].as_u64(), pt_t[1].as_u64()),
-            clock_words: ClockWords {
-                date_word: cw[0].as_u64() as u32,
-                seconds: cw[1].as_u64() as u32,
-                nanos: cw[2].as_u64() as u32,
-            },
-            header_action_count: case.get("header_action_count").as_u64(),
-            payload_action_count: case.get("payload_action_count").as_u64(),
-            header_rows,
-            payload_rows,
-        };
-
-        if cid == "b01_empty_block_normal" {
+        let (mut engine, input) = fixture(case);
+        if mask.is_none() && cid == "b01_empty_block_normal" {
             check_pruning_after_demotion(case, engine.clone(), &input);
             check_tree_pruning(case, engine.clone(), &input);
         }
@@ -1051,18 +1194,14 @@ fn apply_block_emulation_115_vectors_match_rust_reconstruction() {
         let init_raw_history = engine.raw_history.clone();
         let init_digest_history = engine.digest_history.clone();
 
-        let mut hooks = VectorHooks {
-            split_locally: false,
-            case,
-            alloc_idx: 0,
-            insert_idx: 0,
-            recorded: Vec::new(),
-            sampler_mask: 0,
-            present_word: 0,
-            clock_read: false,
+        let mut hooks = VectorHooks::new(case);
+        let outcome = if let Some(active) = mask {
+            hooks.mask = active;
+            apply_block_timed_115(&mut engine, &input, &mut hooks)
+        } else {
+            apply_block_115(&mut engine, &input, &mut hooks)
         };
-        let before = engine.clone();
-        let outcome = apply_block_115(&mut engine, &input, &mut hooks);
+        assert_eq!(hooks.clock_id, mask.map(|_| 1), "{cid}");
 
         // Verify result or exact panic
         match obs.get("outcome").as_str() {
@@ -1146,12 +1285,15 @@ fn apply_block_emulation_115_vectors_match_rust_reconstruction() {
         );
 
         // Verify every single ordered callee event and all its arguments
-        let expected_events: Vec<ApplyBlockCallEvent115> = obs
+        let mut expected_events: Vec<ApplyBlockCallEvent115> = obs
             .get("events")
             .as_arr()
             .iter()
             .map(parse_expected_event)
             .collect();
+        if let Some(mask) = mask {
+            insert_samples(&mut expected_events, records[&(cid, mask)]);
+        }
         assert_eq!(
             outcome.events, expected_events,
             "event trace mismatch on {cid}"
@@ -1168,66 +1310,22 @@ fn apply_block_emulation_115_vectors_match_rust_reconstruction() {
             "hook callback args mismatch on {cid}"
         );
 
-        // The second FDE has the same non-sampler results in all 76 cases.
-        // Include every per-phase mask on the empty normal block to catch
-        // cached sampler state, skipped refreshes and spurious timer resets.
-        let masks: &[u64] = if cid == "b01_empty_block_normal" {
-            &[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
-        } else {
-            &[0, 15]
-        };
-        for &mask in masks {
-            let trace = sampled.next().expect("missing sampled trace");
-            assert_eq!(trace.get("id").as_str(), cid);
-            assert_eq!(trace.get("mask").as_u64(), mask);
-            let mut sampled_engine = before.clone();
-            let mut sampled_hooks = VectorHooks {
-                split_locally: false,
-                case,
-                alloc_idx: 0,
-                insert_idx: 0,
-                recorded: Vec::new(),
-                sampler_mask: mask,
-                present_word: trace.get("present").as_u64(),
-                clock_read: false,
-            };
-            let got = apply_block_sampled_115(&mut sampled_engine, &input, &mut sampled_hooks);
-            let mut events = expected_events.clone();
-            for sample in trace.get("samples").as_arr() {
-                let row = sample.as_arr();
-                assert_eq!(row.len(), 4);
-                let step = match row[1].as_u64() {
-                    1 => ApplyBlockStep115::BeginBlock,
-                    2 => ApplyBlockStep115::DeliverSignedActions,
-                    3 => ApplyBlockStep115::EndBlock,
-                    4 => ApplyBlockStep115::Commit,
-                    other => panic!("unexpected sampler tag {other}"),
-                };
-                let checkpoint = StepCheckpoint115 {
-                    seconds: row[2].as_u64(),
-                    nanos: u32::try_from(row[3].as_u64()).unwrap(),
-                };
-                events.insert(
-                    row[0].as_u64() as usize,
-                    ApplyBlockCallEvent115::SampleStep { step, checkpoint },
-                );
-            }
-            assert!(sampled_hooks.clock_read, "{cid} mask {mask}");
-            assert_eq!(sampled_engine, engine, "{cid} mask {mask}");
-            assert_eq!(got.result, outcome.result, "{cid} mask {mask}");
-            assert_eq!(got.events, events, "{cid} mask {mask}");
-            assert_eq!(
-                sampled_hooks.recorded,
-                expected_hook_calls_from_events(&events, &init_raw_history, &init_digest_history),
-                "{cid} mask {mask}"
-            );
-            sampled_count += 1;
+        // RE-009-i3923-pair23-A-sampled-apply, b01 mask 15. All ones
+        // enables all four sites, including the two after TLS release.
+        if mask == Some(15) && cid == "b01_empty_block_normal" {
+            let (mut state, input) = fixture(case);
+            let mut maximum = VectorHooks::new(case);
+            maximum.mask = 15;
+            maximum.observer_words = [u64::MAX; 4];
+            let observed = apply_block_timed_115(&mut state, &input, &mut maximum);
+            assert_eq!(observed, outcome);
+            assert_eq!(state, engine);
+            assert_eq!(maximum.recorded, hooks.recorded);
         }
+
         checked += 1;
     }
 
-    assert!(sampled.next().is_none());
-    assert_eq!(sampled_count, 166);
     assert_eq!(checked, EXPECTED_VECTORS, "vector count mismatch");
     assert_eq!(ok_count, EXPECTED_OK, "ok count mismatch");
     assert_eq!(panic_count, EXPECTED_PANICKED, "panicked count mismatch");
@@ -1293,16 +1391,8 @@ fn check_pruning_after_demotion(
     engine.digest_history = tree(50);
     engine.raw_hash_mode = EngineWatermarkMode::Some(30);
     engine.digest_watermark = Some(18);
-    let mut hooks = VectorHooks {
-        split_locally: true,
-        case,
-        alloc_idx: 0,
-        insert_idx: 0,
-        recorded: Vec::new(),
-        sampler_mask: 0,
-        present_word: 0,
-        clock_read: false,
-    };
+    let mut hooks = VectorHooks::new(case);
+    hooks.split_locally = true;
     let out = apply_block_115(&mut engine, input, &mut hooks);
     out.result.unwrap();
     use ApplyBlockCallEvent115::*;
@@ -1378,16 +1468,8 @@ fn check_tree_pruning(case: &JsonVal, mut engine: ApplyBlockEngine115, input: &A
     engine.digest_history = history_tree(0, 63, 1);
     engine.raw_hash_mode = EngineWatermarkMode::Some(31);
     engine.digest_watermark = Some(32);
-    let mut hooks = VectorHooks {
-        split_locally: true,
-        case,
-        alloc_idx: 0,
-        insert_idx: 0,
-        recorded: Vec::new(),
-        sampler_mask: 0,
-        present_word: 0,
-        clock_read: false,
-    };
+    let mut hooks = VectorHooks::new(case);
+    hooks.split_locally = true;
     let out = apply_block_115(&mut engine, input, &mut hooks);
     out.result.unwrap();
     use ApplyBlockCallEvent115::*;
@@ -1464,4 +1546,63 @@ fn height_two_partitions() {
             }
         }
     }
+}
+
+#[test]
+fn history_leaf_occupancy() {
+    // Same 167 rows. A cut at separator 12 (key 83) leaves it on the right.
+    for (cut, a, b) in [(83, 1, 2), (84, 2, 1)] {
+        let mut tree = history_tree(0, 167, 2);
+        assert!(tree.split_known_shape(cut).is_none());
+        let out = tree.split_with_leaf_counts(cut, &[6; 24]).unwrap();
+        assert_eq!(tree, history_tree(0, cut, a));
+        assert_eq!(out.kept, history_tree(cut, 167, b));
+        assert_eq!(out.btree_drain_steps, cut);
+
+        let mut dense = history_tree(0, 167, 2);
+        let out = dense.split_with_leaf_counts(cut, &[11; 14]).unwrap();
+        assert_eq!(dense, history_tree(0, cut, 1));
+        assert_eq!(out.kept, history_tree(cut, 167, 1));
+    }
+    for bad in [&[4; 24][..], &[12; 24], &[6; 23], &[6; 25], &[]] {
+        let mut tree = history_tree(0, 167, 2);
+        assert!(tree.split_with_leaf_counts(83, bad).is_none());
+        assert_eq!(tree, history_tree(0, 167, 2));
+    }
+}
+
+#[test]
+fn history_suffix_repair() {
+    // At cut 2 the first leaf has four keys, so 4+1+6 fits.
+    // At cut 1 it has five and needs one key from the neighbor.
+    for (cut, expected, count) in [
+        (0, [6, 6], 24),
+        (1, [6, 5], 24),
+        (2, [11, 6], 23),
+        (6, [7, 6], 23),
+        (7, [6, 6], 23),
+    ] {
+        let mut leaves = vec![6; 24];
+        let mut tree = history_tree(0, 167, 2);
+        let first = tree.split_tracking_suffix(cut, &mut leaves).unwrap();
+        assert_eq!(first.kept, history_tree(cut, 167, 2));
+        assert_eq!(leaves.len(), count);
+        assert_eq!(leaves[..2], expected);
+        let mut tree = first.kept;
+        let second = tree.split_tracking_suffix(84, &mut leaves).unwrap();
+        assert_eq!(second.kept, history_tree(84, 167, 1));
+        assert!(leaves.is_empty());
+    }
+    let mut tree = history_tree(0, 167, 2);
+    let mut invalid = vec![6; 24];
+    invalid[0] = 4;
+    invalid[1] = 8;
+    let original = invalid.clone();
+    assert!(tree.split_tracking_suffix(83, &mut invalid).is_none());
+    assert_eq!(tree, history_tree(0, 167, 2));
+    assert_eq!(invalid, original);
+    let mut leaves = vec![6; 24];
+    let out = tree.split_tracking_suffix(u64::MAX, &mut leaves).unwrap();
+    assert!(leaves.is_empty());
+    assert_eq!(out.btree_drain_steps, 167);
 }

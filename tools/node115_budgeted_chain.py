@@ -113,7 +113,8 @@ def decode_context(raw):
 def sections(data):
     # A bytearray/bytes-subclass image passed unchecked, so a
     # mutable or subclassed buffer could be parsed as evidence.
-    if type(data) is not bytes:
+    # The target itself is mapped, not read.
+    if type(data) not in (bytes, mmap.mmap):
         raise ValueError('sections requires exact bytes data')
     if data[:16] != bytes.fromhex('7f454c46020101000000000000000000'):
         raise ValueError('unsupported ELF')

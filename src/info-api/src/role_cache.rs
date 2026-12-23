@@ -189,6 +189,133 @@ pub async fn user_role<F: std::future::Future<Output = [u8; 21]>>(
     }
 }
 
+type User = [u8; 20];
+
+struct Entry {
+    value: RoleRecord,
+    newer: Option<User>,
+    older: Option<User>,
+}
+
+#[derive(Default)]
+struct Entries {
+    by_user: std::collections::HashMap<User, Entry>,
+    newest: Option<User>,
+    oldest: Option<User>,
+}
+
+impl Entries {
+    fn detach(&mut self, key: User) -> RoleRecord {
+        let entry = self.by_user.remove(&key).unwrap();
+        if let Some(newer) = entry.newer {
+            self.by_user.get_mut(&newer).unwrap().older = entry.older;
+        } else {
+            self.newest = entry.older;
+        }
+        if let Some(older) = entry.older {
+            self.by_user.get_mut(&older).unwrap().newer = entry.newer;
+        } else {
+            self.oldest = entry.newer;
+        }
+        entry.value
+    }
+}
+
+/// Role cache with recency determined by writes (0x24a61a0 and 0x24a5e80).
+/// Models successful shared reads and exclusive updates, excluding lock
+/// instrumentation, poisoning and native storage layout.
+pub struct RoleCache {
+    capacity: std::num::NonZeroUsize,
+    entries: std::sync::RwLock<Entries>,
+}
+
+/// Both #115 info handler initializers (0x2aed81a and 0x2cb8e3a)
+/// request this many users, independently of the backing table's slack.
+impl Default for RoleCache {
+    fn default() -> Self {
+        let capacity = std::num::NonZeroUsize::new(2_000_000).unwrap();
+        Self {
+            capacity,
+            entries: std::sync::RwLock::new(Entries {
+                by_user: std::collections::HashMap::with_capacity(capacity.get()),
+                ..Entries::default()
+            }),
+        }
+    }
+}
+
+impl RoleCache {
+    pub fn new(capacity: std::num::NonZeroUsize) -> Self {
+        Self {
+            capacity,
+            entries: Default::default(),
+        }
+    }
+
+    /// Even a busy hit leaves the entry in its current eviction position.
+    pub fn peek(&self, key: User) -> Option<RoleRecord> {
+        let entries = self.entries.read().unwrap();
+        entries.by_user.get(&key).map(|entry| entry.value)
+    }
+
+    /// Returns the previous record for this user only. A capacity eviction
+    /// is invisible to the caller. Stored role tags must be in 0..=4.
+    pub fn put(&self, key: User, value: RoleRecord) -> Option<RoleRecord> {
+        let mut entries = self.entries.write().unwrap();
+        let previous = if entries.by_user.contains_key(&key) {
+            Some(entries.detach(key))
+        } else {
+            if entries.by_user.len() == self.capacity.get() {
+                let oldest = entries.oldest.unwrap();
+                entries.detach(oldest);
+            }
+            None
+        };
+        let older = entries.newest;
+        if let Some(head) = older {
+            entries.by_user.get_mut(&head).unwrap().newer = Some(key);
+        } else {
+            entries.oldest = Some(key);
+        }
+        entries.by_user.insert(
+            key,
+            Entry {
+                value,
+                newer: None,
+                older,
+            },
+        );
+        entries.newest = Some(key);
+        previous
+    }
+
+    /// The read guard ends before polling the ledger. A resumed request
+    /// writes the count and time from its own admission, without re-peeking.
+    pub async fn request<F: std::future::Future<Output = [u8; 21]>>(
+        &self,
+        key: User,
+        now: CalendarTime,
+        lookup: impl FnOnce(User) -> F,
+    ) -> [u8; 21] {
+        user_role(
+            key,
+            now,
+            |user| {
+                self.peek(user).unwrap_or_else(|| {
+                    let mut missing = [0; 41];
+                    missing[20] = 5;
+                    missing
+                })
+            },
+            lookup,
+            |user, record| {
+                self.put(user, record);
+            },
+        )
+        .await
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -366,5 +493,69 @@ mod tests {
             |_, _| panic!("unexpected update"),
         ));
         assert_eq!(hit.as_mut().poll(&mut cx), Poll::Ready([3; 21]));
+    }
+
+    #[test]
+    fn suspended_request_uses_original_count_after_concurrent_replacement() {
+        use std::future::{poll_fn, Future};
+        use std::task::{Context, Poll, Waker};
+
+        let cache = RoleCache::new(2.try_into().unwrap());
+        let now = at(0x14, 3600, 0);
+        let key = [1; 20];
+        let record = |count, tag| {
+            CachedRole {
+                time: now,
+                count,
+                role: [tag; 21],
+            }
+            .record()
+        };
+        cache.put(key, record(60, 1));
+        let mut cx = Context::from_waker(Waker::noop());
+        let mut waited = false;
+        let mut request = std::pin::pin!(cache.request(key, now, |_| poll_fn(|_| {
+            if std::mem::replace(&mut waited, true) {
+                Poll::Ready([2; 21])
+            } else {
+                Poll::Pending
+            }
+        })));
+        assert_eq!(request.as_mut().poll(&mut cx), Poll::Pending);
+        assert_eq!(cache.put(key, record(90, 3)), Some(record(60, 1)));
+        cache.put([2; 20], record(61, 0));
+        assert_eq!(request.as_mut().poll(&mut cx), Poll::Ready([2; 21]));
+        assert_eq!(cache.put([3; 20], record(61, 4)), None);
+        assert_eq!(cache.peek([2; 20]), None);
+        assert_eq!(cache.peek(key), Some(record(61, 2)));
+        let mut hit = std::pin::pin!(cache.request(key, now, |_| async { panic!("busy hit") }));
+        assert_eq!(hit.as_mut().poll(&mut cx), Poll::Ready([2; 21]));
+        cache.put([4; 20], record(61, 0));
+        assert_eq!(cache.peek(key), None);
+    }
+
+    #[test]
+    fn cancelled_miss_does_not_evict_or_reserve_capacity() {
+        use std::future::{pending, ready, Future};
+        use std::task::{Context, Poll, Waker};
+
+        let cache = RoleCache::new(1.try_into().unwrap());
+        let now = at(0x14, 3600, 0);
+        let mut cx = Context::from_waker(Waker::noop());
+        let first = refreshed([1; 21], now, 0).record();
+        cache.put([1; 20], first);
+        {
+            let mut miss = std::pin::pin!(cache.request([2; 20], now, |_| pending()));
+            assert_eq!(miss.as_mut().poll(&mut cx), Poll::Pending);
+        }
+        assert_eq!(cache.peek([1; 20]), Some(first));
+        assert_eq!(cache.peek([2; 20]), None);
+        let mut retry = std::pin::pin!(cache.request([2; 20], now, |_| ready([4; 21])));
+        assert_eq!(retry.as_mut().poll(&mut cx), Poll::Ready([4; 21]));
+        assert_eq!(cache.peek([1; 20]), None);
+        assert_eq!(
+            cache.peek([2; 20]),
+            Some(refreshed([4; 21], now, 0).record())
+        );
     }
 }

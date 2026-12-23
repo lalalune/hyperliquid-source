@@ -1,0 +1,63 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running unittests src/lib.rs (src/node115-vote-eligibility/target/debug/deps/node115_vote_eligibility-f9236a08c55e3d3e)
+
+running 5 tests
+test tests::reverse_uses_last_matching_key_in_logical_order ... ok
+test tests::selection_is_current_not_vote_height ... ok
+test tests::geometry_and_empty ... ok
+test tests::wrapped_outer_and_inner_use_full_keys ... ok
+test tests::tree_and_wrapped_ring_agree_for_each_selected_key ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/result_prefix.rs (src/node115-vote-eligibility/target/debug/deps/result_prefix-fe8f221740c7a028)
+
+running 1 test
+test explicit_selection_and_reused_result_storage ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/selection_oracle.rs (src/node115-vote-eligibility/target/debug/deps/selection_oracle-b7ed1eabe45090bc)
+
+running 1 test
+test all_representations_and_rotations_match_a_linear_exact_selection_oracle ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests node115_vote_eligibility
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 0.01s
+     Running unittests src/lib.rs (src/node115-vote-eligibility/target/release/deps/node115_vote_eligibility-a36063cc9c119ddd)
+
+running 5 tests
+test tests::geometry_and_empty ... ok
+test tests::reverse_uses_last_matching_key_in_logical_order ... ok
+test tests::wrapped_outer_and_inner_use_full_keys ... ok
+test tests::selection_is_current_not_vote_height ... ok
+test tests::tree_and_wrapped_ring_agree_for_each_selected_key ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/result_prefix.rs (src/node115-vote-eligibility/target/release/deps/result_prefix-725dfa862002c3b5)
+
+running 1 test
+test explicit_selection_and_reused_result_storage ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/selection_oracle.rs (src/node115-vote-eligibility/target/release/deps/selection_oracle-374c4e02528cde60)
+
+running 1 test
+test all_representations_and_rotations_match_a_linear_exact_selection_oracle ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_vote_eligibility
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

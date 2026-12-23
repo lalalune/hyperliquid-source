@@ -1,0 +1,53 @@
+OS Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+ee95f88c6b063eb0503c80e7ee2d2318df2b7077690e518c3430feb6f8874070  src/node115-abci/src/apply_block_115.rs
+4f2ab9265c9901c11bcff80c359eb6e18969fbf1ca4ed0a87b1ef8ce94bcab9a  src/node115-abci/tests/apply_block_emulation_115.rs
+7914d92b477b3893a92034ca7d8962e61a87bbd2dca47f54c1f71c887e873dd4  src/node115-abci/Cargo.lock
+python3 -B replay.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5a04e40 1183 instructions, 228 ordinary trials, 1018 reached, 90 injected exceptions at 35 sites, 1126 combined
+0x5a06600 1247 instructions, 3648 ordinary trials, 1066 reached, 118 injected exceptions at 39 sites, 1190 combined
+rejected begin-tag 0x5a067e8 01->02 on b01
+rejected actions-tag 0x5a06b25 02->03 on b01
+rejected end-tag 0x5a06e0d 03->04 on b01
+rejected commit-tag 0x5a07848 04->01 on b01
+rejected absent 0x5a067d6 74->75 on b01
+rejected freeze-field 0x5a06691 58->60 on a01
+rejected feature-field 0x5a0671c 0a->0b on b01
+rejected replay-counter 0x5a06e3a 41->49 on c01
+rejected depth-cleanup 0x5a07e8a 74->75 on b15
+sites.json 37913 89e887c78559afc6410294c08cfd621902ed37ef26a44d96dc3f4e4eecef8fc3
+samples.tsv 91143 72632c3964b11f081087d586c188909cdf56ea5af810b5ef40473b6bb8e0271a
+unwind.tsv 18016 5e02f13e50c9e470ac72085f6d1dcd542ea199ff1a4192b3f5d6b262eb42982e
+cargo test --offline --locked --manifest-path src/node115-abci/Cargo.toml --test apply_block_emulation_115
+
+running 5 tests
+test apply_block_115_constants_and_helpers_match_binary_anchors ... ok
+test apply_block_emulation_115_vectors_match_rust_reconstruction ... ok
+test history_split_boundaries ... ok
+test hook_unwind_releases_only_live_depth_guards ... ok
+test monitored_application_matches_all_observer_transitions ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+python3 -B ../RE-009-i3923-apply-block-emulation-115/verify.py --check
+ELF_MUTANTS_OK killed=22/22 fault_kills=0 objdump_verified=22/22
+RUST_MUTANTS_OK 16/16 killed
+python3 -B controls.py
+RUST_BASELINE rc=0 test result: ok.
+RUST_MUTANT R17_clock_id                       rc=101 test result: FAILED. KILLED
+RUST_MUTANT R18_disable_wrong_niche            rc=101 test result: FAILED. KILLED
+RUST_MUTANT R19_skip_begin                     rc=101 test result: FAILED. KILLED
+RUST_MUTANT R20_delivery_tag                   rc=101 test result: FAILED. KILLED
+RUST_MUTANT R21_stale_timer                    rc=101 test result: FAILED. KILLED
+RUST_MUTANT R22_duplicate_end                  rc=101 test result: FAILED. KILLED
+RUST_MUTANT R23_skip_commit                    rc=101 test result: FAILED. KILLED
+RUST_MUTANT R24_leak_on_unwind                 rc=101 test result: FAILED. KILLED
+RUST_MUTANT R25_decrement_on_replay            rc=101 test result: FAILED. KILLED
+RUST_MUTANT R26_already_released               rc=101 test result: FAILED. KILLED
+RUST_MUTANT R27_split_copy                     rc=101 test result: FAILED. KILLED
+RUST_MUTANT R28_split_threshold                rc=101 test result: FAILED. KILLED
+RUST_MUTANTS_OK 12/12 killed

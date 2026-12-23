@@ -56,4 +56,65 @@ order from declaration order. All 15 names hit, all 15 same-length final-byte
 changes miss and four inverted conditional opcodes fail the edge checks.
 No masks, compiler comparison, Rust change, whole-program alias completeness,
 settings propagation proof, external helper implementation, gate or new byte
-registration. Next compare both current source parsers on the exact issue cases.
+registration. The source comparison follows below.
+
+## Pending and repeated values across the two Rust parsers
+
+Second increment based on 0b470c656a1e086c98e5951c6ba289d125298b7c.
+controls.py replays lookup.py and checks the captured comparison cases.
+controls.log starts after the identical lookup.log prefix.
+
+For the two 0x424 declarations, use the ordinary zero classifier local and
+pending tag 1 established in RE-012-startup-output-settings-115/pending-run-values.
+0x162cdfe checks mask 0x1000. For the double dash prefix and length >2,
+0x162ce45 selects 0x162ce4f, returning one. The caller saves EAX in EBP
+at 0x16311e9. The exact two-byte terminator check fails at 0x1631224.
+With setting 0x25 clear, unsigned tag minus one below two at 0x1631265
+skips the call at 0x1631277. The saved BPL bypasses the consume edge at
+0x1631290. Consequently a following local name can fail lookup even when
+a real option is pending. A known switch instead allows missing-value
+validation. See sibling run-unknown and run-values for error precedence.
+
+With successful callbacks, count two fails the below-two branch at
+0x1651a10, and mask 2 is clear at 0x1651a16. The call at 0x1651a70
+selects 0x1674f30, which references the 85-byte format at 0x43386c
+and writes tag 13. Changing the threshold or enabling repeats removes
+that count-two failure. These branches constrain the two captured options.
+
+### Source results and limits
+
+pairs.log contains argv, delivery output (values and flags or error),
+and node-runtime output. The exact issue cases reproduce in both modes.
+For the four local keys, 24 separate next-switch cases consume the switch
+and 32 attached/separate repeat pairs keep the second string. The eight
+attached -x controls retain dry-run. Eight trailing keys report missing.
+The runtime rejects the local name in all 72. Of 32 captured-first cases,
+20 diverge when the next name is local (including dry-run). The other 12
+agree by error category on known switches, unknown controls and repeats.
+These 104 pairs describe existing behavior. Zero mismatches in the log
+means both observations met their respective expectations, including
+the 92 deliberate cross-parser differences. No commands were dispatched.
+
+Use rustc 1.95.0 (59807616e), Cargo 1.95.0 (f2d3ce0bd), debug profile,
+and the commands in replay.sh. The locked offline build started on
+064bf01124a451e757d67906794a225ac110e920 and finished after the first
+coordinator pull. Both CLI sources, pending_run_values.rs and hl-node's
+Cargo.lock were unchanged across that pull. A second locked build on
+0b470c65 refused a lockfile update. In particular node115-restart-delay's
+manifest gained a dependency on node115-restart-threshold absent from
+its lock entry. No shared files were edited to compensate. For a clean
+rebuild use the original source base with this packet present, or replay
+against that initial build as tested here:
+
+    bash "$p/replay.sh" --use-existing-build
+    (cd "$p" && sha256sum -c comparison.sha256)
+
+pending.log records all three existing tests run via rustc --test.
+No clean second Cargo build or target runtime comparison is claimed.
+On the initial base make doctor passed, make verify authenticated the
+target but failed packet verification for src/node115-frame-stream/src/lib.rs.
+make catalogue-check failed at byte_progress.py:390. On the pulled tree
+load_registry found two unpinned references to
+RE-012-node115-small-bodies-03/records.json. Neither check concerns this
+unregistered packet. No full gate requested. The remaining decision is
+whether the local CLI should adopt a separate consistency policy.

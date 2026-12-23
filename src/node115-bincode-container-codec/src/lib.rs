@@ -622,12 +622,19 @@ pub fn decode_parent_prefix(
         1 => Some(u64::decode(decoder)?),
         _ => None,
     };
+    let (certificate_words, certificate_bytes) = decode_qc_fields(decoder)?;
+    Ok(ParentPrefix { header, timeout_word, certificate_words, certificate_bytes })
+}
+
+fn decode_qc_fields(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<([u64; 5], [u8; 32]), DecodeError> {
     let mut certificate_words = [0; 5];
     for word in &mut certificate_words {
         *word = u64::decode(decoder)?;
     }
     let certificate_bytes = decode_u8_array(decoder)?;
-    Ok(ParentPrefix { header, timeout_word, certificate_words, certificate_bytes })
+    Ok((certificate_words, certificate_bytes))
 }
 
 /// One wire row before sorting and duplicate removal. The vector reserves
@@ -742,4 +749,171 @@ pub fn decode_ordered_parent_rows(
     let (prefix, mut rows) = decode_parent_rows(decoder)?;
     normalize_certificate_rows(&mut rows);
     Ok((prefix, rows))
+}
+
+/// Storage selected by the number of distinct addresses, after compaction.
+/// The variant is inferred from the two collection constructors at 0x2e3c4f4
+/// and 0x2e3c5a8. This enum models their contents, not a stable wire tag.
+#[derive(Debug, PartialEq, Eq)]
+pub enum CertificateMap<T> {
+    Small(std::collections::VecDeque<([u8; 20], T)>),
+    Large(std::collections::BTreeMap<[u8; 20], T>),
+}
+
+impl<T> CertificateMap<T> {
+    fn from_ordered(rows: Vec<([u8; 20], T)>) -> Self {
+        if rows.len() <= 64 {
+            let mut queue = std::collections::VecDeque::from(rows);
+            queue.shrink_to_fit();
+            Self::Small(queue)
+        } else {
+            Self::Large(rows.into_iter().collect())
+        }
+    }
+}
+
+/// Complete the shared certificate. Timeout-specific rows remain unread.
+pub fn decode_parent_certificate(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<(ParentPrefix, CertificateMap<CertificateTail>), DecodeError> {
+    let (prefix, rows) = decode_ordered_parent_rows(decoder)?;
+    Ok((prefix, certificate_map(rows)))
+}
+
+fn certificate_map(rows: Vec<CertificateRow>) -> CertificateMap<CertificateTail> {
+    let entries = rows.into_iter().map(|row| (row.address, row.tail)).collect();
+    CertificateMap::from_ordered(entries)
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct TimedTail {
+    pub word: u64,
+    pub tail: CertificateTail,
+}
+
+type TimedRow = ([u8; 20], TimedTail);
+const _: () = assert!(core::mem::size_of::<TimedRow>() == 104);
+
+/// 0x2935960 inserts a compact u64 between the address and the shared tail.
+#[inline(never)]
+fn decode_timed_row(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<TimedRow, DecodeError> {
+    let address = decode_row_address(decoder)?;
+    let word = u64::decode(decoder)?;
+    let tail = decode_row_tail(decoder)?;
+    Ok((address, TimedTail { word, tail }))
+}
+
+#[inline(never)]
+fn compact_timed_rows(rows: &mut Vec<TimedRow>) {
+    rows.dedup_by(|later, earlier| {
+        if later.0 == earlier.0 {
+            core::mem::swap(later, earlier);
+            true
+        } else {
+            false
+        }
+    });
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct DecodedParent {
+    pub prefix: ParentPrefix,
+    pub certificate: CertificateMap<CertificateTail>,
+    /// Absent for direct parents. An empty timeout vector is still present.
+    pub timed: Option<CertificateMap<TimedTail>>,
+}
+
+/// Consume through the parent body without touching the next header field.
+pub fn decode_through_parent(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<DecodedParent, DecodeError> {
+    let (prefix, certificate) = decode_parent_certificate(decoder)?;
+    let timed = if prefix.timeout_word.is_some() {
+        let mut rows = decode_vec_with(decoder, decode_timed_row)?;
+        rows.sort_by(|a, b| a.0.cmp(&b.0));
+        compact_timed_rows(&mut rows);
+        Some(CertificateMap::from_ordered(rows))
+    } else {
+        None
+    };
+    Ok(DecodedParent { prefix, certificate, timed })
+}
+
+/// Standalone certificate body at 0x2e3c2e0, without a parent discriminant.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Qc {
+    pub words: [u64; 5],
+    pub bytes: [u8; 32],
+    pub certificate: CertificateMap<CertificateTail>,
+}
+
+#[inline(never)]
+pub fn decode_qc(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<Qc, DecodeError> {
+    let (words, bytes) = decode_qc_fields(decoder)?;
+    let mut rows = decode_vec_with(decoder, decode_certificate_row)?;
+    normalize_certificate_rows(&mut rows);
+    Ok(Qc { words, bytes, certificate: certificate_map(rows) })
+}
+
+/// 0x232b370 consumes exactly one tag byte, including for 251..=255.
+#[inline(never)]
+pub fn decode_optional_qc(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<Option<Qc>, DecodeError> {
+    match decode_trailing_byte(decoder)? {
+        0 => Ok(None),
+        1 => decode_qc(decoder).map(Some),
+        tag => Err(DecodeError::UnexpectedVariant {
+            type_name: "core::option::Option<node::consensus::types::Qc>",
+            allowed: &AllowedEnumVariants::Range { min: 0, max: 1 },
+            found: u32::from(tag),
+        }),
+    }
+}
+
+/// Wire fields through the return of 0x2cdc130. Only timeout parents
+/// carry a final option tag, even when their timed map is empty.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Header2cdc130 {
+    pub parent: DecodedParent,
+    pub timeout_qc: Option<Qc>,
+}
+
+#[inline(never)]
+pub fn decode_header_2cdc130(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<Header2cdc130, DecodeError> {
+    let parent = decode_through_parent(decoder)?;
+    let timeout_qc = match parent.timed {
+        None => None,
+        Some(_) => decode_optional_qc(decoder)?,
+    };
+    Ok(Header2cdc130 { parent, timeout_qc })
+}
+
+/// Wire prefix at 0x2b6aea0. The tag selects one of seven payload decoders.
+#[derive(Debug, PartialEq, Eq)]
+pub struct MsgPrefix {
+    pub address: [u8; 20],
+    pub tag: u32,
+}
+
+#[inline(never)]
+pub fn decode_msg_prefix(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<MsgPrefix, DecodeError> {
+    let address = decode_row_address(decoder)?;
+    let tag = u32::decode(decoder)?;
+    if tag > 6 {
+        return Err(DecodeError::UnexpectedVariant {
+            type_name: "Msg",
+            allowed: &AllowedEnumVariants::Range { min: 0, max: 6 },
+            found: tag,
+        });
+    }
+    Ok(MsgPrefix { address, tag })
 }

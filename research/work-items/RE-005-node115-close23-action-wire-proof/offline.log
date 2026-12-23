@@ -1,0 +1,28 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+_ZN5probe5child6tagged17h5ee4a260e34932eaE b001c3
+probe 488b07482d86000000b914000000480f43c88d51e4b00183fa407301c34883f91b72f94883ec484883c708488d0500000000488944240848c744241006000000488d0500000000488944241848c74424200a000000488d0500000000488944242848c744243004000000488d0500000000488944243848c74424400a000000488d742408e8000000004883c448c3
+probe tail same-size 215 nonrel 87 hits ['0x36b1570']
+Action serializer same-size 2 nonrel 8773 hits ['0x36b1600', '0x36b3f80']
+array length same-size 44 nonrel 685 hits ['0x25e7940', '0x3d50270']
+table=0x799f5c [27]=0x36b1f95 spot=0x3b58cc0 aligned helper=0x3b5a620 raw=b001c3
+prefix compiled 488b07482d86000000b914000000480f43c88d51e4b00183fa407301c34883f91b72f9 target 488b07482d86000000b914000000480f43c8b0018d51e483fa407301c34883f91b7301c3
+tail raw 88 / 107
+object 0x2e PC32 b'Action' -4
+0x36b1570+0x2f -> 0x79d5a6 predicted=03c00efd actual=03c00efd
+object 0x43 PC32 b'SpotDeploy' -4
+0x36b1570+0x44 -> 0x79d6bf predicted=07c10efd actual=07c10efd
+object 0x58 PC32 b'type' -4
+0x36b1570+0x59 -> 0x45a144 predicted=778bdafc actual=778bdafc
+object 0x6d PC32 b'spotDeploy' -4
+0x36b1570+0x6e -> 0x79c82d predicted=4bb20efd actual=4bb20efd
+object 0x85 PLT32 _ZN5probe5child6tagged17h5ee4a260e34932eaE -4
+0x36b1570+0x86 -> 0x3b5a620 predicted=26904a00 actual=26904a00
+0x41d4870+0x4c -> 0x3d50270 predicted=b0b9b7ff actual=b0b9b7ff
+0x41d4870+0xd3 -> 0x36b1600 predicted=b9cc4dff actual=b9cc4dff
+0x41d4870+0x139 -> 0x36b1570 predicted=c3cb4dff actual=c3cb4dff
+0x41d4870+0x157 -> 0x3d50270 predicted=a5b8b7ff actual=a5b8b7ff
+writer raw differences 51 explained 16 remaining 35 open fields 9
+PASS 36 single-byte corruptions rejected across 9 predictions
+rejected 3 alternate caller bindings
+rejected Rust upper bound 91, unchanged tail, wrong compare 83fa3f vs 83fa40

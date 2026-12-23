@@ -1,0 +1,53 @@
+RE-010 #3924 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 0xd85c78 [0x2c2cb40,0x2c2cf4a) a5e225ba23e16114fb701c7d7faa772f1e6e61d52dd04a0c370f3e15d793b57f
+FDE 0xcb7c70 [0x1567a50,0x1567ac8) 4b8199160c11414316fe829c5e1512b384feb3c4b73b87b0abac132c92e30d99
+2c2cb51 4d89c4 mov r12, r8
+2c2cb79 e8e2e2e5ff call 0x2a8ae60
+2c2cb7e 483d00e1f505 cmp rax, 0x5f5e100
+2c2cb84 731f jae 0x2c2cba5
+2c2cb96 66c7031d01 mov word ptr [rbx], 0x11d
+2c2cba5 41f6c501 test r13b, 1
+2c2cba9 0f847b010000 je 0x2c2cd2a
+2c2cbda 4c89642420 mov qword ptr [rsp + 0x20], r12
+2c2cbdf 48b8ffcbace87cf59202 movabs rax, 0x292f57ce8accbff
+2c2cbe9 4939c4 cmp r12, rax
+2c2cbec 0f8725030000 ja 0x2c2cf17
+2c2cc13 ff15d7338b03 call qword ptr [rip + 0x38b33d7] -> 0x64dfff0
+2c2cc1d 85c0 test eax, eax
+2c2cc1f 0f84f2020000 je 0x2c2cf17
+2c2cf17 488d7c2440 lea rdi, [rsp + 0x40]
+2c2cf1c 488d742420 lea rsi, [rsp + 0x20]
+2c2cf21 e82aab93fe call 0x1567a50
+2c2cf26 807c244000 cmp byte ptr [rsp + 0x40], 0
+2c2cf2b 7410 je 0x2c2cf3d
+2c2cf2d 488b442448 mov rax, qword ptr [rsp + 0x48]
+2c2cf32 66c7038900 mov word ptr [rbx], 0x89
+2c2cf37 48894308 mov qword ptr [rbx + 8], rax
+2c2cf3b ebc5 jmp 0x2c2cf02
+1567a5a 4889742410 mov qword ptr [rsp + 0x10], rsi
+1567a5f 488b053290f704 mov rax, qword ptr [rip + 0x4f79032] -> 0x64e0a98
+1567a6b 488d05d3bcecfe lea rax, [rip - 0x113432d] -> 0x433745
+1567a88 488d05d16cf6ff lea rax, [rip - 0x9932f] -> 0x14ce760
+1567a94 488d35bc3dedfe lea rsi, [rip - 0x112c244] -> 0x43b857
+1567aa8 ff153a7cf704 call qword ptr [rip + 0x4f77c3a] -> 0x64df6e8
+1567ab1 e81a43f6ff call 0x14cbdd0
+1567ab6 48894308 mov qword ptr [rbx + 8], rax
+1567aba c70301000000 mov dword ptr [rbx], 1
+RELATIVE 0x64df6e8 -> 0x141e3a0
+RELATIVE 0x64dfff0 -> 0x1628f50
+RELATIVE 0x64e0a98 -> 0x1689420
+template 2566726f6d5f756e69785f6d696c6c69733a206f75742d6f662d72616e676520696e70757420c000
+rejected corrupt argument rsi, [rsp + 0x28]
+8210266876799999 99999999 0x11d -
+8210266876799999 100000000 0x11c -
+8210266876800000 99999999 0x11d -
+8210266876800000 100000000 0x89 from_unix_millis: out-of-range input 8210266876800000
+185480451503999999 99999999 0x11d -
+185480451503999999 100000000 0x89 from_unix_millis: out-of-range input 185480451503999999
+185480451504000000 99999999 0x11d -
+185480451504000000 100000000 0x89 from_unix_millis: out-of-range input 185480451504000000
+9223372036854775808 99999999 0x11d -
+9223372036854775808 100000000 0x89 from_unix_millis: out-of-range input 9223372036854775808
+18446744073709551615 99999999 0x11d -
+18446744073709551615 100000000 0x89 from_unix_millis: out-of-range input 18446744073709551615
+PASS 12 Rust requests, unchanged tracker, 1 corrupt operand rejected

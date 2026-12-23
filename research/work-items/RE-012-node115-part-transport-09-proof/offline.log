@@ -1,0 +1,132 @@
+RE-012 #3911 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+0x44e70c b'\x12reading bytes for \xc0\x02: \xc0\x01/\xc0\x00'
+0x43460d b'\xc0\n WARN >>> \xc0\x04 @@ \xc0\x02\n\n\x00'
+FDE 0x1185f50 [0x2b788e0,0x2b79e2e)
+2b7982f 4d85f6 test r14, r14
+2b79832 0f85b9020000 jne 0x2b79af1
+2b79838 488b4378 mov rax, qword ptr [rbx + 0x78]
+2b7983c 48038380000000 add rax, qword ptr [rbx + 0x80]
+2b79843 48c7c7ffffffff mov rdi, 0xffffffffffffffff
+2b7984a 480f43f8 cmovae rdi, rax
+2b7984e 480f43f8 cmovae rdi, rax
+2b79852 48897b78 mov qword ptr [rbx + 0x78], rdi
+2b79856 4881ff00093d00 cmp rdi, 0x3d0900
+2b7985d 0f8286010000 jb 0x2b799e9
+2b7986b ff151f719603 call qword ptr [rip + 0x396711f] -> 0x64e0990
+2b79871 4c8d7378 lea r14, [rbx + 0x78]
+2b798ad 488d056fbca8fd lea rax, [rip - 0x2574391] -> 0x605523
+2b798da 8b05c8689703 mov eax, dword ptr [rip + 0x39768c8] -> 0x64f01a8
+2b798e8 660f1005a8689703 movupd xmm0, xmmword ptr [rip + 0x39768a8] -> 0x64f0198
+2b798fa 488d4b58 lea rcx, [rbx + 0x58]
+2b79906 488d0543e392ff lea rax, [rip - 0x6d1cbd] -> 0x24a7c50
+2b7991d 488b15a45d9603 mov rdx, qword ptr [rip + 0x3965da4] -> 0x64df6c8
+2b7993c 488d0dc94d8dfd lea rcx, [rip - 0x272b237] -> 0x44e70c
+2b79968 488d0d41862c00 lea rcx, [rip + 0x2c8641] -> 0x2e41fb0
+2b7999c 488d056d6ca8ff lea rax, [rip - 0x579393] -> 0x2600610
+2b799ab 488d3d5bac8bfd lea rdi, [rip - 0x27453a5] -> 0x43460d
+2b799ba ff1528719603 call qword ptr [rip + 0x3967128] -> 0x64e0ae8
+2b799e0 ff15ba5a9603 call qword ptr [rip + 0x3965aba] -> 0x64df4a0
+2b799e9 488b4358 mov rax, qword ptr [rbx + 0x58]
+2b799ed 4829f8 sub rax, rdi
+2b799f0 0f86ad000000 jbe 0x2b79aa3
+2b799f6 483d00093d00 cmp rax, 0x3d0900
+2b799fc b900093d00 mov ecx, 0x3d0900
+2b79a01 480f42c8 cmovb rcx, rax
+2b79a05 48898b80000000 mov qword ptr [rbx + 0x80], rcx
+2b79a3d 488d05c4d4a8fd lea rax, [rip - 0x2572b3c] -> 0x606f08
+2b79a91 f20f1005d7008efd movsd xmm0, qword ptr [rip - 0x271ff29] -> 0x459b70
+2b79a9e e973f9ffff jmp 0x2b79416
+2b79aa3 807b5000 cmp byte ptr [rbx + 0x50], 0
+2b79ace ff15bcdc9603 call qword ptr [rip + 0x396dcbc] -> 0x64e7790
+0x2b7985d jb -> jbe rejected: unsigned progress bypass
+FDE 0x13ae534 [0x5ab4390,0x5ab5b4d)
+5ab5536 4d85f6 test r14, r14
+5ab5539 0f85bf020000 jne 0x5ab57fe
+5ab553f 488b4378 mov rax, qword ptr [rbx + 0x78]
+5ab5543 48038380000000 add rax, qword ptr [rbx + 0x80]
+5ab554a 48c7c7ffffffff mov rdi, 0xffffffffffffffff
+5ab5551 480f43f8 cmovae rdi, rax
+5ab5555 480f43f8 cmovae rdi, rax
+5ab5559 48897b78 mov qword ptr [rbx + 0x78], rdi
+5ab555d 4881ff00093d00 cmp rdi, 0x3d0900
+5ab5564 0f8283010000 jb 0x5ab56ed
+5ab5572 ff1518b4a200 call qword ptr [rip + 0xa2b418] -> 0x64e0990
+5ab5578 4c8d7378 lea r14, [rbx + 0x78]
+5ab55b7 488d05e550e8fa lea rax, [rip - 0x517af1b] -> 0x93a6a3
+5ab55ea 8b05b8aba300 mov eax, dword ptr [rip + 0xa3abb8] -> 0x64f01a8
+5ab55f8 660f100598aba300 movupd xmm0, xmmword ptr [rip + 0xa3ab98] -> 0x64f0198
+5ab560a 488d4b58 lea rcx, [rbx + 0x58]
+5ab5613 488d05060db6ff lea rax, [rip - 0x49f2fa] -> 0x5616320
+5ab5624 488b159da0a200 mov rdx, qword ptr [rip + 0xa2a09d] -> 0x64df6c8
+5ab563a 488d0dcb9099fa lea rcx, [rip - 0x5666f35] -> 0x44e70c
+5ab5666 488d0d63ff42ff lea rcx, [rip - 0xbd009d] -> 0x4ee55d0
+5ab569a 488d057f4bd7ff lea rax, [rip - 0x28b481] -> 0x582a220
+5ab56a9 488d3d5def97fa lea rdi, [rip - 0x56810a3] -> 0x43460d
+5ab56b8 ff152ab4a200 call qword ptr [rip + 0xa2b42a] -> 0x64e0ae8
+5ab56e4 ff15b69da200 call qword ptr [rip + 0xa29db6] -> 0x64df4a0
+5ab56ed 488b4358 mov rax, qword ptr [rbx + 0x58]
+5ab56f1 4829f8 sub rax, rdi
+5ab56f4 0f86ad000000 jbe 0x5ab57a7
+5ab56fa 483d00093d00 cmp rax, 0x3d0900
+5ab5700 b900093d00 mov ecx, 0x3d0900
+5ab5705 480f42c8 cmovb rcx, rax
+5ab5709 48898b80000000 mov qword ptr [rbx + 0x80], rcx
+5ab5741 488d05966ee8fa lea rax, [rip - 0x517916a] -> 0x93c5de
+5ab5795 f20f1005d3439afa movsd xmm0, qword ptr [rip - 0x565bc2d] -> 0x459b70
+5ab57a2 e9f3f8ffff jmp 0x5ab509a
+5ab57a7 807b5000 cmp byte ptr [rbx + 0x50], 0
+5ab57d5 ff15b51fa300 call qword ptr [rip + 0xa31fb5] -> 0x64e7790
+0x5ab5564 jb -> jbe rejected: unsigned progress bypass
+cargo +1.95.0 test -j2 --locked --offline --manifest-path src/node115-frame-stream/Cargo.toml -- --nocapture --test-threads=1
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test empty_success_is_an_operation_but_plain_and_failed_reads_are_not ... ok
+test every_split_counts_actual_output_once_and_only_after_success ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test eof_in_tail_preserves_only_the_completed_read ... ok
+test partial_reads_do_not_report_and_decode_failure_keeps_wire_progress ... ok
+test reports_completed_wire_reads_including_a_short_tail ... wire=3999999 progress=[]
+wire=4000000 progress=[4000000]
+wire=8000001 progress=[4000000, 8000000, 8000001]
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+running 2 tests
+test exact_read_survives_fragmentation ... ok
+test failure_keeps_only_started_requests ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 11 tests
+test all_two_fragment_splits_and_empty_mid_body ... ok
+test body_crosses_native_chunk_boundary ... ok
+test coalesced_frames_leave_the_next_frame_unconsumed ... ok
+test compressed_capacity_limit_is_inclusive ... ok
+test compressed_frame_joins_the_actual_decoder ... ok
+test compressed_output_can_be_shorter_than_capacity ... ok
+test empty_frame_respects_the_transform_flag ... ok
+test explicit_eof_fails_partial_header_and_body_without_reuse ... ok
+test failed_decode_leaves_next_frame_unconsumed ... ok
+test fragmented_header_and_payload_at_exact_limit ... ok
+test over_limit_and_decoder_errors_are_terminal ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS: 2 reader paths, 2 rejected mutations, 3 matching Rust traces

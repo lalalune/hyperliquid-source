@@ -1,4 +1,5 @@
 """Offline replay of the further #115 Action decoder unit layouts (RE-005, issue 3912)."""
+import csv
 import importlib.util
 import json
 from pathlib import Path
@@ -6,6 +7,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-005-i3912-decoders-unit-layouts"
+MOVED = ROOT / "research/work-items/RE-001-node115-function-owners/moved-windows.tsv"
 spec = importlib.util.spec_from_file_location("i3912_decoder_layouts", PACKET / "rebuild.py")
 packet = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(packet)
@@ -40,7 +42,17 @@ class DecoderLayouts(unittest.TestCase):
             self.assertTrue((ROOT / harness / "Cargo.toml").is_file(), harness)
 
     def test_registered_windows_are_the_records(self):
-        self.assertEqual(self.windows, packet.windows(self.image, self.records))
+        expected = packet.windows(self.image, self.records)
+        # The function-owners packet records windows later moved to another component.
+        moves = {r["window_id"]: r for r in csv.DictReader(MOVED.open(newline=""), delimiter="\t")}
+        for w in expected:
+            move = moves.get(w["id"])
+            if move and (w["component"], w.get("dependency", "")) == (move["old_component"], move["old_dependency"]):
+                w["component"] = move["new_component"]
+                w.pop("dependency", None)
+                if move["new_dependency"]:
+                    w["dependency"] = move["new_dependency"]
+        self.assertEqual(self.windows, expected)
         self.assertFalse(set(base.other_callees(self.records)) & {w["start"] for w in self.windows})
 
     def test_no_window_overlaps_another_packet(self):

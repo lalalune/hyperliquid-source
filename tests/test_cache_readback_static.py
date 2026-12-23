@@ -210,7 +210,9 @@ class NativeWidthGuardTest(unittest.TestCase):
         for operand in ("QWORD PTR [rax+0x100000000]",
                         "QWORD PTR [rax+0xffffffffffffffff]",
                         "QWORD PTR [rax-0x80000001]",
-                        "QWORD PTR [rip+0x80000000]"):
+                        "QWORD PTR [rip+0x80000000]",
+                        "QWORD PTR [rip+0xffffffff7fffffff]",
+                        "QWORD PTR [rip+0x10000000000000000]"):
             with self.assertRaises(ValueError, msg=operand):
                 readback.parse_memory(operand)
         self.assertEqual(
@@ -219,6 +221,11 @@ class NativeWidthGuardTest(unittest.TestCase):
         self.assertEqual(
             readback.parse_memory("QWORD PTR [rax-0x80000000]")["disp"],
             -0x80000000)
+        # objdump prints negative rip displacements as 64-bit hex.
+        for disp in (0xFFFFFFFFFF01B690, 0xFFFFFFFF80000000):
+            self.assertEqual(
+                readback.parse_memory("QWORD PTR [rip+%#x]" % disp)["disp"],
+                disp)
         # Absolute [0x<va>] form keeps the full printed VA.
         self.assertEqual(
             readback.parse_memory("QWORD PTR [0x555555554000]")["disp"],

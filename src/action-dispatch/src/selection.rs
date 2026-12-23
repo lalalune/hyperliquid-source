@@ -733,6 +733,9 @@ pub struct HandlerContext {
     pub event_words: Option<[u64; 2]>,
     /// Per-user category counts from 0x2c58c70 with its fourth argument zero.
     pub stake_counts: std::collections::BTreeMap<Address, [u64; 4]>,
+    /// Kind-zero quantity diagnostic at 0x2c698f0 and 0x2c59780. Runs once
+    /// per carrying addition, only after all four products succeed.
+    pub report_stake_sum_overflow: Option<fn()>,
     pub mode_b9a: u8,
     /// Exchange +0xd98. The stream uses the keys of this address map.
     pub stream_members: BTreeSet<Address>,

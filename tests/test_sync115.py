@@ -147,6 +147,51 @@ def test_new_failure_and_bad_canary():
             "expected StackCheckFailed from the cold cleanup")
 
 
+def test_bad_canary_after_sync_internal():
+    # The original 40 canary inputs never entered SyncInternal. These nine
+    # paths reach it via 0x60528ef (i18080-canary-paths/branches.log).
+    for tracer, receiver in [(None, "target"),
+                             ({"tracing_enabled": False}, "target"),
+                             ({"tracing_enabled": True}, "wrapper")]:
+        for result, throws, seen, pending in [
+                (OK, False, False, False),
+                (ERR, False, True, True),
+                (None, True, False, True)]:
+            case = dict(_writer(tracer=tracer), use_fsync=True, flush_result=OK,
+                        sync_result=result, sync_throws=throws, canary_ok=False)
+            assert tool.run_case(case) == {
+                "outcome": "stack_check_failed", "effective": receiver,
+                "flush_called": True, "sync_internal_called": True,
+                "seen_error": seen, "pending_sync": pending,
+            }
+
+
+def test_bad_canary_before_sync_internal():
+    # The virtual query and SyncInternal share a cleanup. Only the latter
+    # should report a sync call. Flush throws bypass both canary checks.
+    for options, called, receiver, seen, pending in [
+            ({"seen_error": True}, False, None, True, True),
+            ({"seen_error": True, "new_throws": "prev_error"}, False, None, True, True),
+            ({"flush_result": ERR}, True, None, True, True),
+            ({"use_direct_io_throws": True}, True, "target", False, True),
+            ({"fs_tracer": {"target": {"use_direct_io": True}}}, True, "target", False, False),
+            ({"pending_sync": False}, True, "target", False, False)]:
+        case = dict(_writer(), use_fsync=False, canary_ok=False,
+                    flush_result=OK, sync_throws=True)
+        case.update(options)
+        assert tool.run_case(case) == {
+            "outcome": "stack_check_failed", "effective": receiver,
+            "flush_called": called, "sync_internal_called": False,
+            "seen_error": seen, "pending_sync": pending,
+        }
+    thrown = dict(_writer(), use_fsync=True, canary_ok=False, flush_throws=True)
+    assert tool.run_case(thrown) == {
+        "outcome": "throw_flush", "effective": None,
+        "flush_called": True, "sync_internal_called": False,
+        "seen_error": False, "pending_sync": True,
+    }
+
+
 def test_body_and_source_hashes_match_census():
     data = open(tool._bin_path(), "rb").read()
     assert hashlib.sha256(data).hexdigest() == tool.ARTIFACT_SHA256

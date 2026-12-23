@@ -1,0 +1,401 @@
+{
+  "node115": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "builds": 2,
+  "objects": {
+    "3": {
+      "source": "a2f9e6738807bcd1e62e3bf3ef07b1688754881d3de9f06c208f916de2e44a40",
+      "object": "4bf035b6ab576ed263f4706a711cf549384af3774809b467111468f3bc7cbcac",
+      "relocations": "\nRelocation section '.rela.text.fraction' at offset 0x170 contains 2 entries:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000018  0000000500000009 R_X86_64_GOTPCREL      0000000000000000 _RNvXs8_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impmNtB9_7Display3fmt - 4\n0000000000000024  0000000300000002 R_X86_64_PC32          0000000000000000 .rodata..Lanon.03f0356d2d1c334d3567c9d67818f5d0.0 - 4\n\nRelocation section '.rela.eh_frame' at offset 0x1a0 contains 1 entry:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000020  0000000200000002 R_X86_64_PC32          0000000000000000 .text.fraction + 0\n"
+    },
+    "6": {
+      "source": "adc3872cbf42764574c65d1515675ea4164ea27bb9a5d9d6346c1d2832d877c0",
+      "object": "f244453aa6fb31cf07709ae63021b388bc4bbe55a3a2b4fafec80a8dfdccd1a8",
+      "relocations": "\nRelocation section '.rela.text.fraction' at offset 0x170 contains 2 entries:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000018  0000000500000009 R_X86_64_GOTPCREL      0000000000000000 _RNvXs8_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impmNtB9_7Display3fmt - 4\n0000000000000024  0000000300000002 R_X86_64_PC32          0000000000000000 .rodata..Lanon.03f0356d2d1c334d3567c9d67818f5d0.0 - 4\n\nRelocation section '.rela.eh_frame' at offset 0x1a0 contains 1 entry:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000020  0000000200000002 R_X86_64_PC32          0000000000000000 .text.fraction + 0\n"
+    },
+    "9": {
+      "source": "8e807129cd307efc18cf85a57a6c74a844276b8501e136a247c354256f10f623",
+      "object": "688feb283fa9384b1cbf22db6aa32edb34e0309854e3e911e75cafa7cf8c323b",
+      "relocations": "\nRelocation section '.rela.text.fraction' at offset 0x170 contains 2 entries:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000018  0000000500000009 R_X86_64_GOTPCREL      0000000000000000 _RNvXs8_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impmNtB9_7Display3fmt - 4\n0000000000000024  0000000300000002 R_X86_64_PC32          0000000000000000 .rodata..Lanon.03f0356d2d1c334d3567c9d67818f5d0.0 - 4\n\nRelocation section '.rela.eh_frame' at offset 0x1a0 contains 1 entry:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000020  0000000200000002 R_X86_64_PC32          0000000000000000 .text.fraction + 0\n"
+    },
+    "4": {
+      "source": "83a33e08619097d6c1ffcdf2a988d05c6e08c04b5c3d1a4c397599d36203d2e8",
+      "object": "f87f8923ee0782b515f6fd13c9db06acc224ddb56de4b89df038815052a8fd9b",
+      "relocations": "\nRelocation section '.rela.text.fraction' at offset 0x170 contains 2 entries:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000018  0000000500000009 R_X86_64_GOTPCREL      0000000000000000 _RNvXs8_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impmNtB9_7Display3fmt - 4\n0000000000000024  0000000300000002 R_X86_64_PC32          0000000000000000 .rodata..Lanon.03f0356d2d1c334d3567c9d67818f5d0.0 - 4\n\nRelocation section '.rela.eh_frame' at offset 0x1a0 contains 1 entry:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000020  0000000200000002 R_X86_64_PC32          0000000000000000 .text.fraction + 0\n"
+    }
+  },
+  "counts": "[1, 999, 999000, 999000000]",
+  "wrong_width": "012ec320000069040000",
+  "traces": [
+    {
+      "fde": [
+        "0x150e1d0",
+        "0x1511b01",
+        "0x104bd30"
+      ],
+      "arms": [
+        {
+          "start": "0x150fedc",
+          "code": "8b8c24ec00000085c90f84a50b000089c869d13961c268c1ca0681fac61000000f86e304000069c9d578e926c1c90381f9378941000f86300b0000488d8424ec0000004889442448488b054503fd0448894424504889e7488d3576c1ee04488d157e60f5fe488d4c2448ff15a4f7fc04e9370b0000",
+          "width": 9,
+          "template": "0x465fbf",
+          "writer": "0x63fc0b0",
+          "display": [
+            1274112,
+            23628320
+          ],
+          "call": [
+            1265760,
+            23594240
+          ]
+        },
+        {
+          "start": "0x15103e5",
+          "code": "4869c083de1b4348c1e83289442420488d4424204889442448488b056bfefc0448894424504889e7488d359cbcee04488d15905bf5fe488d4c2448ff15caf2fc04e95d060000",
+          "width": 3,
+          "template": "0x465fab",
+          "writer": "0x63fc0b0",
+          "display": [
+            1274112,
+            23628320
+          ],
+          "call": [
+            1265760,
+            23594240
+          ]
+        },
+        {
+          "start": "0x1510a47",
+          "code": "4869c0d34d621048c1e82689442420488d4424204889442448488b0509f8fc0448894424504889e7488d353ab6ee04488d153855f5fe488d4c2448ff1568ecfc0484c00f85a00f0000",
+          "width": 6,
+          "template": "0x465fb5",
+          "writer": "0x63fc0b0",
+          "display": [
+            1274112,
+            23628320
+          ],
+          "call": [
+            1265760,
+            23594240
+          ]
+        }
+      ]
+    },
+    {
+      "fde": [
+        "0x17514e0",
+        "0x1754e11",
+        "0x107f8ec"
+      ],
+      "arms": [
+        {
+          "start": "0x17531ec",
+          "code": "8b8c24ec00000085c90f84a50b000089c869d13961c268c1ca0681fac61000000f86e304000069c9d578e926c1c90381f9378941000f86300b0000488d8424ec0000004889442448488b0535d0d80448894424504889e7488d352e7dcb04488d1593d9d2fe488d4c2448ff1594c4d804e9370b0000",
+          "width": 9,
+          "template": "0x480be4",
+          "writer": "0x640af78",
+          "display": [
+            1274112,
+            23628320
+          ],
+          "call": [
+            1265760,
+            23594240
+          ]
+        },
+        {
+          "start": "0x17536f5",
+          "code": "4869c083de1b4348c1e83289442420488d4424204889442448488b055bcbd80448894424504889e7488d355478cb04488d15a5d4d2fe488d4c2448ff15babfd804e95d060000",
+          "width": 3,
+          "template": "0x480bd0",
+          "writer": "0x640af78",
+          "display": [
+            1274112,
+            23628320
+          ],
+          "call": [
+            1265760,
+            23594240
+          ]
+        },
+        {
+          "start": "0x1753d57",
+          "code": "4869c0d34d621048c1e82689442420488d4424204889442448488b05f9c4d80448894424504889e7488d35f271cb04488d154dced2fe488d4c2448ff1558b9d80484c00f85a00f0000",
+          "width": 6,
+          "template": "0x480bda",
+          "writer": "0x640af78",
+          "display": [
+            1274112,
+            23628320
+          ],
+          "call": [
+            1265760,
+            23594240
+          ]
+        }
+      ]
+    },
+    {
+      "fde": [
+        "0x2e41fb0",
+        "0x2e458e1",
+        "0x11b3208"
+      ],
+      "arms": [
+        {
+          "start": "0x2e43cbc",
+          "code": "8b8c24ec00000085c90f84a50b000089c869d13961c268c1ca0681fac61000000f86e304000069c9d578e926c1c90381f9378941000f86300b0000488d8424ec0000004889442448488b0565c5690348894424504889e7488d35c6d56003488d15363f7dfd488d4c2448ff15c4b96903e9370b0000",
+          "width": 9,
+          "template": "0x617c57",
+          "writer": "0x64512e0",
+          "display": [
+            1274112,
+            23628320
+          ],
+          "call": [
+            1265760,
+            23594240
+          ]
+        },
+        {
+          "start": "0x2e441c5",
+          "code": "4869c083de1b4348c1e83289442420488d4424204889442448488b058bc0690348894424504889e7488d35ecd06003488d15483a7dfd488d4c2448ff15eab46903e95d060000",
+          "width": 3,
+          "template": "0x617c43",
+          "writer": "0x64512e0",
+          "display": [
+            1274112,
+            23628320
+          ],
+          "call": [
+            1265760,
+            23594240
+          ]
+        },
+        {
+          "start": "0x2e44827",
+          "code": "4869c0d34d621048c1e82689442420488d4424204889442448488b0529ba690348894424504889e7488d358aca6003488d15f0337dfd488d4c2448ff1588ae690384c00f85a00f0000",
+          "width": 6,
+          "template": "0x617c4d",
+          "writer": "0x64512e0",
+          "display": [
+            1274112,
+            23628320
+          ],
+          "call": [
+            1265760,
+            23594240
+          ]
+        }
+      ]
+    },
+    {
+      "fde": [
+        "0x41cae90",
+        "0x41ce7c1",
+        "0x1296484"
+      ],
+      "arms": [
+        {
+          "start": "0x41ccb9c",
+          "code": "8b8c24ec00000085c90f84a50b000089c869d13961c268c1ca0681fac61000000f86e304000069c9d578e926c1c90381f9378941000f86300b0000488d8424ec0000004889442448488b058536310248894424504889e7488d35f6f82b02488d15799f5ffc488d4c2448ff15e42a3102e9370b0000",
+          "width": 9,
+          "template": "0x7c6b7a",
+          "writer": "0x648c4f0",
+          "display": [
+            1274112,
+            23628320
+          ],
+          "call": [
+            1265760,
+            23594240
+          ]
+        },
+        {
+          "start": "0x41cd0a5",
+          "code": "4869c083de1b4348c1e83289442420488d4424204889442448488b05ab31310248894424504889e7488d351cf42b02488d158b9a5ffc488d4c2448ff150a263102e95d060000",
+          "width": 3,
+          "template": "0x7c6b66",
+          "writer": "0x648c4f0",
+          "display": [
+            1274112,
+            23628320
+          ],
+          "call": [
+            1265760,
+            23594240
+          ]
+        },
+        {
+          "start": "0x41cd707",
+          "code": "4869c0d34d621048c1e82689442420488d4424204889442448488b05492b310248894424504889e7488d35baed2b02488d1533945ffc488d4c2448ff15a81f310284c00f85a00f0000",
+          "width": 6,
+          "template": "0x7c6b70",
+          "writer": "0x648c4f0",
+          "display": [
+            1274112,
+            23628320
+          ],
+          "call": [
+            1265760,
+            23594240
+          ]
+        }
+      ]
+    },
+    {
+      "fde": [
+        "0x473c830",
+        "0x4740161",
+        "0x12c3b20"
+      ],
+      "arms": [
+        {
+          "start": "0x473e53c",
+          "code": "8b8c24ec00000085c90f84a50b000089c869d13961c268c1ca0681fac61000000f86e304000069c9d578e926c1c90381f9378941000f86300b0000488d8424ec0000004889442448488b05e51cda0148894424504889e7488d35e66cd501488d1539120afc488d4c2448ff154411da01e9370b0000",
+          "width": 9,
+          "template": "0x7df7da",
+          "writer": "0x6495280",
+          "display": [
+            1274112,
+            23628320
+          ],
+          "call": [
+            1265760,
+            23594240
+          ]
+        },
+        {
+          "start": "0x473ea45",
+          "code": "4869c083de1b4348c1e83289442420488d4424204889442448488b050b18da0148894424504889e7488d350c68d501488d154b0d0afc488d4c2448ff156a0cda01e95d060000",
+          "width": 3,
+          "template": "0x7df7c6",
+          "writer": "0x6495280",
+          "display": [
+            1274112,
+            23628320
+          ],
+          "call": [
+            1265760,
+            23594240
+          ]
+        },
+        {
+          "start": "0x473f0a7",
+          "code": "4869c0d34d621048c1e82689442420488d4424204889442448488b05a911da0148894424504889e7488d35aa61d501488d15f3060afc488d4c2448ff150806da0184c00f85a00f0000",
+          "width": 6,
+          "template": "0x7df7d0",
+          "writer": "0x6495280",
+          "display": [
+            1274112,
+            23628320
+          ],
+          "call": [
+            1265760,
+            23594240
+          ]
+        }
+      ]
+    },
+    {
+      "fde": [
+        "0x4ee55d0",
+        "0x4ee8f01",
+        "0x1308ab4"
+      ],
+      "arms": [
+        {
+          "start": "0x4ee72dc",
+          "code": "8b8c24ec00000085c90f84a50b000089c869d13961c268c1ca0681fac61000000f86e304000069c9d578e926c1c90381f9378941000f86300b0000488d8424ec0000004889442448488b05458f5f0148894424504889e7488d3536855b01488d15d51aa3fb488d4c2448ff15a4835f01e9370b0000",
+          "width": 9,
+          "template": "0x918e16",
+          "writer": "0x649f870",
+          "display": [
+            1274112,
+            23628320
+          ],
+          "call": [
+            1265760,
+            23594240
+          ]
+        },
+        {
+          "start": "0x4ee77e5",
+          "code": "4869c083de1b4348c1e83289442420488d4424204889442448488b056b8a5f0148894424504889e7488d355c805b01488d15e715a3fb488d4c2448ff15ca7e5f01e95d060000",
+          "width": 3,
+          "template": "0x918e02",
+          "writer": "0x649f870",
+          "display": [
+            1274112,
+            23628320
+          ],
+          "call": [
+            1265760,
+            23594240
+          ]
+        },
+        {
+          "start": "0x4ee7e47",
+          "code": "4869c0d34d621048c1e82689442420488d4424204889442448488b0509845f0148894424504889e7488d35fa795b01488d158f0fa3fb488d4c2448ff1568785f0184c00f85a00f0000",
+          "width": 6,
+          "template": "0x918e0c",
+          "writer": "0x649f870",
+          "display": [
+            1274112,
+            23628320
+          ],
+          "call": [
+            1265760,
+            23594240
+          ]
+        }
+      ]
+    }
+  ],
+  "windows": [
+    {
+      "address": 4612011,
+      "section": ".rodata",
+      "size": 30,
+      "offset": 0,
+      "target_body_sha256": "fc04509fbced064ce491967e624ec7876b847bc2b0e1b6d8a44fcf330d948344"
+    },
+    {
+      "address": 4721616,
+      "section": ".rodata",
+      "size": 30,
+      "offset": 30,
+      "target_body_sha256": "fc04509fbced064ce491967e624ec7876b847bc2b0e1b6d8a44fcf330d948344"
+    },
+    {
+      "address": 6388803,
+      "section": ".rodata",
+      "size": 30,
+      "offset": 60,
+      "target_body_sha256": "fc04509fbced064ce491967e624ec7876b847bc2b0e1b6d8a44fcf330d948344"
+    },
+    {
+      "address": 8153958,
+      "section": ".rodata",
+      "size": 30,
+      "offset": 90,
+      "target_body_sha256": "fc04509fbced064ce491967e624ec7876b847bc2b0e1b6d8a44fcf330d948344"
+    },
+    {
+      "address": 8255430,
+      "section": ".rodata",
+      "size": 30,
+      "offset": 120,
+      "target_body_sha256": "fc04509fbced064ce491967e624ec7876b847bc2b0e1b6d8a44fcf330d948344"
+    },
+    {
+      "address": 9539074,
+      "section": ".rodata",
+      "size": 30,
+      "offset": 150,
+      "target_body_sha256": "fc04509fbced064ce491967e624ec7876b847bc2b0e1b6d8a44fcf330d948344"
+    }
+  ],
+  "unique_bytes": 180,
+  "rejected_flips": 12,
+  "wrong_rela": ""
+}

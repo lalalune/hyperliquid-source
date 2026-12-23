@@ -10,9 +10,11 @@ The captured binary is read for byte checks only.
 """
 import hashlib
 from pathlib import Path
+import sys
 import unittest
 
-from tools.elf_index import sections
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+from elf_index import sections
 
 SENTINEL = 1 << 63
 MARKER = SENTINEL | 1

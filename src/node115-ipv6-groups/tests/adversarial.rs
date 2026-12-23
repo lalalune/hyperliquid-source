@@ -110,3 +110,31 @@ fn capacity_above_eight_panics() {
     let mut cur: &[u8] = b"1:2";
     let _ = read_groups(&mut cur, &mut out, 9);
 }
+
+#[test]
+fn compressed_prefix_reserves_a_word_and_leaves_excess_input() {
+    use node115_ipv6_groups::read_ipv6_prefix;
+
+    let mut cursor = &b"1:2:3:4:5:6:7::9"[..];
+    assert_eq!(
+        read_ipv6_prefix(&mut cursor),
+        Some([0, 1, 0, 2, 0, 3, 0, 4, 0, 5, 0, 6, 0, 7, 0, 0])
+    );
+    assert_eq!(cursor, b"9");
+
+    let mut cursor = &b"AB10::192.0.2.128]"[..];
+    assert_eq!(
+        read_ipv6_prefix(&mut cursor),
+        Some([0xab, 0x10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 192, 0, 2, 128])
+    );
+    assert_eq!(cursor, b"]");
+}
+
+#[test]
+fn failed_separator_or_early_ipv4_restores_entire_prefix() {
+    for input in [b"1:Z".as_slice(), b"AB10:0.1.2.3::", b"1:2:"] {
+        let mut cursor = input;
+        assert_eq!(node115_ipv6_groups::read_ipv6_prefix(&mut cursor), None);
+        assert!(std::ptr::eq(cursor, input));
+    }
+}

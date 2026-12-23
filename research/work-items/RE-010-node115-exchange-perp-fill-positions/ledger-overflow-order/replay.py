@@ -9,12 +9,19 @@ import verify as v
 
 out = Path("work/m3919")
 out.mkdir(parents=True, exist_ok=True)
-sites = {0x420709b: "Size", 0x42070d0: "Size", 0x44729a7: "Notional", 0x4202443: "Accumulator"}
+sites = {0x420709b: "Size", 0x42070d0: "Size", 0x44729a7: "Notional", 0x4202443: "Accumulator",
+         0x3bebc68: "Accumulator"}
 
 
 class Ledger(v.Replay):
+    folding = False
+
     def step(self, row):
-        if row.va in sites:
+        if row.va == 0x44720f6:
+            self.folding = True
+        if row.va == 0x44720fc:
+            self.folding = False
+        if row.va in sites and (row.va != 0x3bebc68 or self.folding):
             self.trace.append(row.va)
         return super().step(row)
 
@@ -56,7 +63,8 @@ for i, f in enumerate(fixtures):
         seen.setdefault(va, i)
     print(i, *(hex(a) for a in cpu.trace), expected[-1].split()[7:9])
 assert seen.keys() == sites.keys()
-for va, branch in zip(sites, (0x420700e, 0x420702c, 0x447260e, 0x420235c), strict=True):
+# The additional fold branch is mutated in ../margin-fold-reports/replay.py.
+for va, branch in zip(list(sites)[:-1], (0x420700e, 0x420702c, 0x447260e, 0x420235c), strict=True):
     i = seen[va]
     opcode = 0x80 if va in (0x44729a7, 0x4202443) else 0x70
     assert v.blob(image, branch, 1)[0] == opcode

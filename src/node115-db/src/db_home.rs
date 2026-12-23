@@ -32,7 +32,7 @@ mod retention;
 pub use retention::checkpoint_removal_paths;
 
 mod restore;
-pub use restore::{COPY_HEIGHT_FILE, RestoreCopyOutcome, RestoreWrites};
+pub use restore::{COPY_HEIGHT_FILE, RestoreCopyOutcome, RestoreFailure, RestoreWrites};
 
 pub mod publish;
 pub use publish::Staging;
@@ -179,7 +179,11 @@ impl DbHome {
         &self,
         selected_checkpoint_dir: &Path,
     ) -> io::Result<Command> {
-        prepare_first_copy(selected_checkpoint_dir, &self.root)
+        node115_restore_copy::prepare_first_copy_with_mode(
+            selected_checkpoint_dir,
+            &self.root,
+            crate::owned_db_home::OwnedDbDir::initialize_build_mode,
+        )
     }
 
     /// Prepare the second mode-1 copy after the historical tree was restored to the live home.

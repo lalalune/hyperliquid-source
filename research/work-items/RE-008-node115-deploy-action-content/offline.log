@@ -1,0 +1,15 @@
+$ census.py --write OUT/objects
+('foundation', '') 2 5604
+('foundation', 'rust-alloc') 7 3140
+windows 9 bytes 8744 {'already registered': 36769}
+0x23a0af0 484 foundation rust-alloc <alloc::collections::btree::map::BTreeMap<alt_state_decode::User, alt_state_decode::dex::shapes::MaybeProposal> as core::iter::traits::collect::FromIt
+0x23a13b0 477 foundation rust-alloc <alloc::collections::btree::map::BTreeMap<alt_state_decode::Round, alt_state_decode::dex::shapes::WideStakes> as core::iter::traits::collect::FromIter
+0x23ab0b0 475 foundation rust-alloc <alloc::collections::btree::map::BTreeMap<alt_state_decode::UserNonce, alt_state_decode::dex::shapes::MapAndList72> as core::iter::traits::collect::Fr
+0x23b39d0 475 foundation rust-alloc <alloc::collections::btree::map::BTreeMap<alt_state_decode::UserNonce, alt_state_decode::dex::shapes::MapAndTail88> as core::iter::traits::collect::Fr
+0x23b5f60 403 foundation rust-alloc <alloc::collections::btree::map::BTreeMap<alt_state_decode::dex::shapes::FlagOrNumber, u64> as core::iter::traits::collect::FromIterator<(alt_state_de
+0x2ba4330 2802 foundation None <<alt_state_decode::dex::Hip3DeployAction as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_bytes::<serd
+0x444e060 2802 foundation None <<alt_state_decode::dex::Hip3DeployAction as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_bytes::<serd
+0x515f4c0 403 foundation rust-alloc <alloc::collections::btree::map::BTreeMap<alt_state_decode::dex::shapes::FlagOrNumber, u64> as core::iter::traits::collect::FromIterator<(alt_state_de
+0x51692b0 423 foundation rust-alloc <alloc::collections::btree::map::BTreeMap<u64, alt_state_decode::dex::shapes::Lists104> as core::iter::traits::collect::FromIterator<(u64, alt_state_d
+$ census.py --verify --rebuild OUT2/objects   # second build in another directory
+verified 9 windows 8744 bytes 8350 raw-equal

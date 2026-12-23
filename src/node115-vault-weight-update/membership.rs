@@ -18,7 +18,7 @@ impl Movement {
     /// Apply only the membership phase of an occupied balance movement.
     /// Requires a valid sorted tree and fresh, disjoint allocation addresses
     /// in order, backed by buffers in nodes. Returns false for a duplicate.
-    /// None leaves storage unchanged (missing storage or full parent).
+    /// None leaves storage unchanged (missing storage).
     pub fn insert_membership(
         self,
         ledger: &mut [u8],
@@ -43,7 +43,7 @@ impl Movement {
         };
         let node = nodes.get_mut(&leaf)?;
         if count(node) == 11 {
-            split_leaf(ledger, nodes, spare, leaf, slot, &key)?;
+            split_path(ledger, nodes, spare, leaf, slot, key)?;
         } else {
             insert_key(node, slot, &key);
         }
@@ -61,84 +61,220 @@ fn attach(node: &mut [u8], parent: u64, index: usize) {
     node[0xe4..0xe6].copy_from_slice(&(index as u16).to_le_bytes());
 }
 
-// #115 0x35064d3. Promote an old key, never the incoming one. Leave
-// unused storage in the left leaf intact beyond the new active keys.
-fn split_leaf(
-    ledger: &mut [u8],
-    nodes: &mut BTreeMap<u64, Vec<u8>>,
-    spare: &[u64],
-    leaf: u64,
-    slot: usize,
-    key: &[u8; 20],
-) -> Option<()> {
-    let left = &nodes[&leaf];
-    let right = *spare.first()?;
-    if right == 0 || right == leaf || nodes.get(&right)?.len() < 232 {
-        return None;
+fn edge(node: &[u8], index: usize) -> u64 {
+    pointer(node, 0xe8 + 8 * index)
+}
+
+fn repair(nodes: &mut BTreeMap<u64, Vec<u8>>, parent: u64, first: usize) {
+    for index in first..=count(&nodes[&parent]) {
+        let child = edge(&nodes[&parent], index);
+        attach(nodes.get_mut(&child).unwrap(), parent, index);
     }
-    let parent = pointer(left, 0);
-    // Validate all buffers before modifying either leaf.
-    let (branch, index, old_count) = if parent == 0 {
-        let root = *spare.get(1)?;
-        if root == 0 || root == right || root == leaf || nodes.get(&root)?.len() < 328 {
+}
+
+fn insert_branch(
+    nodes: &mut BTreeMap<u64, Vec<u8>>,
+    parent: u64,
+    slot: usize,
+    separator: &[u8; 20],
+    right: u64,
+) {
+    let node = nodes.get_mut(&parent).unwrap();
+    let end = 0xf0 + count(node) * 8;
+    let start = 0xf0 + slot * 8;
+    node.copy_within(start..end, start + 8);
+    node[start..start + 8].copy_from_slice(&right.to_le_bytes());
+    insert_key(node, slot, separator);
+    repair(nodes, parent, slot + 1);
+}
+
+fn parent_slot(node: &[u8]) -> usize {
+    u16::from_le_bytes(node[0xe4..0xe6].try_into().unwrap()) as usize
+}
+
+// Check the allocation sequence and all children whose backlinks may move
+// before committing any write to the detached buffers.
+fn check_path(nodes: &BTreeMap<u64, Vec<u8>>, spare: &[u64], mut child: u64) -> Option<()> {
+    for (level, &fresh) in spare.iter().enumerate() {
+        let size = if level == 0 { 232 } else { 328 };
+        if fresh == 0
+            || fresh == child
+            || spare[..level].contains(&fresh)
+            || nodes.get(&fresh)?.len() < size
+        {
             return None;
         }
-        (root, 0, 0)
-    } else {
+        let node = &nodes[&child];
+        let parent = pointer(node, 0);
+        if parent == 0 {
+            let root = *spare.get(level + 1)?;
+            return (root != 0
+                && root != child
+                && !spare[..=level].contains(&root)
+                && nodes.get(&root)?.len() >= 328)
+                .then_some(());
+        }
         let branch = nodes.get(&parent)?.get(..328)?;
         let n = count(branch);
-        let i = u16::from_le_bytes(left[0xe4..0xe6].try_into().unwrap()) as usize;
-        if n >= 11 || i > n || parent == right {
+        let slot = parent_slot(node);
+        if parent == fresh || slot > n || n > 11 || edge(branch, slot) != child {
             return None;
         }
-        for j in i + 1..=n {
-            let child = pointer(branch, 0xe8 + 8 * j);
-            if child == right || nodes.get(&child)?.len() < 232 {
+        // A full parent moves the suffix starting just after its pivot.
+        let first = if n == 11 { slot.min(pivot(slot)) } else { slot };
+        for j in first + 1..=n {
+            let sibling = edge(branch, j);
+            if sibling == fresh || nodes.get(&sibling)?.len() < 232 {
                 return None;
             }
         }
-        (parent, i, n)
-    };
+        if n < 11 {
+            return Some(());
+        }
+        child = parent;
+    }
+    None
+}
 
-    let pivot = match slot {
+fn pivot(slot: usize) -> usize {
+    match slot {
         0..=4 => 4,
         5 | 6 => 5,
         _ => 6,
-    };
-    let at = 8 + pivot * 20;
-    let separator: [u8; 20] = left[at..at + 20].try_into().unwrap();
-    let mut suffix = [0; 120];
-    let bytes = 0xe4 - at - 20;
-    suffix[..bytes].copy_from_slice(&left[at + 20..0xe4]);
-    let sibling = nodes.get_mut(&right).unwrap();
-    sibling[8..8 + bytes].copy_from_slice(&suffix[..bytes]);
-    sibling[0xe6..0xe8].copy_from_slice(&((10 - pivot) as u16).to_le_bytes());
-    if slot > pivot {
-        insert_key(sibling, slot - pivot - 1, key);
     }
-    let left = nodes.get_mut(&leaf).unwrap();
-    left[0xe6..0xe8].copy_from_slice(&(pivot as u16).to_le_bytes());
-    if slot <= pivot {
-        insert_key(left, slot, key);
+}
+
+// 0x35064d3 and 0x35066db both promote an old key. Each internal
+// suffix has one more edge than key. Preserve inactive bytes on the left.
+fn split_path(
+    ledger: &mut [u8],
+    nodes: &mut BTreeMap<u64, Vec<u8>>,
+    spare: &[u64],
+    mut left: u64,
+    mut slot: usize,
+    mut key: [u8; 20],
+) -> Option<()> {
+    check_path(nodes, spare, left)?;
+    let mut child = None;
+    for (level, &right) in spare.iter().enumerate() {
+        let node = &nodes[&left];
+        let parent = pointer(node, 0);
+        let index = parent_slot(node);
+        let mid = pivot(slot);
+        let at = 8 + mid * 20;
+        let separator = node[at..at + 20].try_into().unwrap();
+        let mut suffix = [0; 120];
+        let bytes = (10 - mid) * 20;
+        suffix[..bytes].copy_from_slice(&node[at + 20..0xe4]);
+        let mut edges = [0; 56];
+        let size = (11 - mid) * 8;
+        if child.is_some() {
+            edges[..size].copy_from_slice(&node[0xf0 + mid * 8..328]);
+        }
+        let sibling = nodes.get_mut(&right).unwrap();
+        sibling[8..8 + bytes].copy_from_slice(&suffix[..bytes]);
+        sibling[0xe6..0xe8].copy_from_slice(&((10 - mid) as u16).to_le_bytes());
+        if child.is_some() {
+            sibling[0xe8..0xe8 + size].copy_from_slice(&edges[..size]);
+            repair(nodes, right, 0);
+        }
+        nodes.get_mut(&left).unwrap()[0xe6..0xe8].copy_from_slice(&(mid as u16).to_le_bytes());
+        let (dst, gap) = if slot <= mid {
+            (left, slot)
+        } else {
+            (right, slot - mid - 1)
+        };
+        if let Some(edge) = child {
+            insert_branch(nodes, dst, gap, &key, edge);
+        } else {
+            insert_key(nodes.get_mut(&dst).unwrap(), gap, &key);
+        }
+        if parent == 0 {
+            let root = spare[level + 1];
+            let branch = nodes.get_mut(&root).unwrap();
+            branch[..8].fill(0);
+            branch[0xe6..0xe8].fill(0);
+            branch[0xe8..0xf0].copy_from_slice(&left.to_le_bytes());
+            attach(nodes.get_mut(&left).unwrap(), root, 0);
+            insert_branch(nodes, root, 0, &separator, right);
+            ledger[0x128..0x130].copy_from_slice(&root.to_le_bytes());
+            ledger[0x130..0x138].copy_from_slice(&((level + 1) as u64).to_le_bytes());
+            return Some(());
+        }
+        if count(&nodes[&parent]) < 11 {
+            insert_branch(nodes, parent, index, &separator, right);
+            return Some(());
+        }
+        left = parent;
+        slot = index;
+        key = separator;
+        child = Some(right);
     }
-    if parent == 0 {
-        attach(left, branch, 0);
-        ledger[0x128..0x130].copy_from_slice(&branch.to_le_bytes());
-        ledger[0x130..0x138].copy_from_slice(&1u64.to_le_bytes());
+    unreachable!("preflight verified capacity for the entire path")
+}
+
+impl Movement {
+    /// Occupied branch of #115 0x4472ea0 / 0x447db40. The caller supplies
+    /// the row slice at ledger+0x68 and the index from the lookup bucket.
+    /// Returns whether membership grew. On signed overflow the observer
+    /// receives the old balance and post-insertion length before writeback.
+    /// None rejects invalid adapter inputs without applying the movement.
+    pub fn apply_occupied(
+        self,
+        ledger: &mut [u8],
+        rows: &mut [u8],
+        index: usize,
+        nodes: &mut BTreeMap<u64, Vec<u8>>,
+        spare: &[u64],
+        overflow: impl FnOnce(i64, u64),
+    ) -> Option<bool> {
+        let (key, delta) = match self {
+            Self::Debit(key, units) => (key, -i64::try_from(units).ok()?),
+            Self::Credit(key, units) => (key, i64::try_from(units).ok()?),
+        };
+        ledger.get(..0x140)?;
+        if index as u64 >= pointer(ledger, 0x70) {
+            return None;
+        }
+        let row = rows.get_mut(index.checked_mul(152)?..)?.get_mut(..152)?;
+        if row[128..148] != key {
+            return None;
+        }
+        let inserted = self.insert_membership(ledger, nodes, spare)?;
+        let old = pointer(row, 0x48) as i64;
+        let balance = old.checked_add(delta).unwrap_or_else(|| {
+            overflow(old, pointer(ledger, 0x138));
+            old.saturating_add(delta)
+        });
+        row[0x48..0x50].copy_from_slice(&balance.to_le_bytes());
+        Some(inserted)
     }
-    let owner = nodes.get_mut(&branch).unwrap();
-    if parent == 0 {
-        owner[..8].fill(0);
-        owner[0xe6..0xe8].fill(0);
-        owner[0xe8..0xf0].copy_from_slice(&leaf.to_le_bytes());
+}
+
+#[test]
+fn invalid_occupied_inputs_do_not_create_membership() {
+    let mut ledger = [0; 320];
+    ledger[0x70] = 1;
+    let mut rows = [0; 152];
+    let mut nodes = BTreeMap::from([(1, vec![0xa5; 232])]);
+    let before = (ledger, rows, nodes.clone());
+    for (movement, index) in [
+        (Movement::Credit([0; 20], 1 << 63), 0),
+        (Movement::Debit([0; 20], u64::MAX), 0),
+        (Movement::Debit([1; 20], 1), 0),
+        (Movement::Credit([0; 20], 1), 1),
+    ] {
+        assert_eq!(
+            movement.apply_occupied(
+                &mut ledger,
+                &mut rows,
+                index,
+                &mut nodes,
+                &[1],
+                |_, _| unreachable!()
+            ),
+            None
+        );
+        assert_eq!((ledger, rows, nodes.clone()), before);
     }
-    insert_key(owner, index, &separator);
-    let edge = 0xf0 + index * 8;
-    owner.copy_within(edge..0xf0 + old_count * 8, edge + 8);
-    owner[edge..edge + 8].copy_from_slice(&right.to_le_bytes());
-    for j in index + 1..=old_count + 1 {
-        let child = pointer(&nodes[&branch], 0xe8 + 8 * j);
-        attach(nodes.get_mut(&child).unwrap(), branch, j);
-    }
-    Some(())
 }

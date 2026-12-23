@@ -1,0 +1,19 @@
+python3 -B research/work-items/RE-002-node115-i11388-pair-b/verify.py
+RE-002-node115-i11388-pair-b a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10, capstone 5.0.7
+poll 0x2a1fd20 1508 instructions, 8013 bytes
+build 1 checked
+build 2 checked
+0x234ae90 raw 320 / 354 outside RELA 320 / 322 placed differences [243, 247] unwind equal
+0x23217f0 raw 531 / 567 outside RELA 531 / 531 placed differences [] unwind equal
+0x2315060 raw 168 / 192 outside RELA 168 / 168 placed differences [] unwind equal
+0x2310540 raw 215 / 239 outside RELA 215 / 215 placed differences [] unwind equal
+0x2309a30 raw 53 / 57 outside RELA 53 / 53 placed differences [] unwind equal
+PASS two builds, operand bindings, 24 perturbations rejected, recorded results

@@ -3,6 +3,9 @@
 //! Evidence: `research/work-items/RE-010-action-msgpack-number-identifier-115`,
 //! bound to target SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
+mod wire;
+pub use wire::Caller;
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Copy {
     N1,

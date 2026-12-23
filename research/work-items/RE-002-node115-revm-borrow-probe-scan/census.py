@@ -208,8 +208,14 @@ def verify(doc=None, bodies=None, quiet=False):
     if [w["start"] for w in doc["windows"]] != sorted(specs):
         raise ValueError("windows differ from specs.json")
     totals = [0, 0, 0]
-    for window, rows in zip(doc["windows"], doc["relocations"]):
+    if len(doc["windows"]) != len(doc["relocations"]):
+        raise ValueError("relocation table count differs")
+    for index, window in enumerate(doc["windows"]):
         start, end = window["start"], window["end"]
+        ref = window["relocations"]
+        if ref["path"] != f"{REL}/windows.json" or ref["pointer"] != ["relocations", index]:
+            raise ValueError(f"wrong relocation table at {start:#x}")
+        rows = doc["relocations"][index]
         spec = specs[start]
         tag = window.get("dependency")
         if window["component"] != spec["component"] or tag != spec["dependency"]:

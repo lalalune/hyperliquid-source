@@ -1668,5 +1668,17 @@
   "own_objects_reproducible": true,
   "captured_executed": false,
   "target_code_identity_measured": false,
-  "scope": "630B helper request/state protocol under immutable nonaliasing input, protected storage and normally returning preserving callbacks;390B parent context only. No original Rust type/ABI, physical callback identity/vtable, rendered output, arbitrary aliases, unwind/concurrency or whole-node closure. Empty safe API still requires a valid flag reference, stricter than original empty B mapping requirement."
+  "scope": "630B helper request/state protocol under immutable nonaliasing input, protected storage and normally returning preserving callbacks;390B parent context only. No original Rust type/ABI, physical callback identity/vtable, rendered output, arbitrary aliases, unwind/concurrency or whole-node closure. Empty safe API still requires a valid flag reference, stricter than original empty B mapping requirement.",
+  "tool_hash_refresh": {
+    "date": "2026-12-23",
+    "refreshed_fields": [
+      "checker_sha256"
+    ],
+    "hashes_at_recorded_compile": {
+      "checker_sha256": "c2f1b34bcf0e1d912e6604a9cf8d6054853bcd2952c048a36ea992f74d69b38a"
+    },
+    "original_compile_repeated": false,
+    "statement": "Only the refreshed field changed. The compiler, host, object and code fields still describe the original run, which used the tool version listed in hashes_at_recorded_compile. The later tool versions only tighten the type checks in short_projection.",
+    "replay": "newline_requests115_rust.py verify() was run on aarch64-apple-darwin with rustc 1.95.0, relaxing only its 1.94.1 version check, because 1.94.1 was not available. Every field matched except checker_sha256, compiler_version and compiler_sha256."
+  }
 }

@@ -66,6 +66,22 @@ impl Node {
         right.repair_right_edge();
     }
 
+    // Each exhausted right subtree is followed by its parent separator.
+    // After the first match the remaining owned nodes drop with this frame.
+    fn into_last_uncompressed(mut self) -> Option<String> {
+        loop {
+            if let Some(child) = self.children.pop() {
+                if let Some(path) = child.into_last_uncompressed() {
+                    return Some(path);
+                }
+            }
+            let path = self.keys.pop()?;
+            if !path.ends_with(".lz4") {
+                return Some(path);
+            }
+        }
+    }
+
     fn visit(&self, visit_key: &mut impl FnMut(&str)) {
         for (i, key) in self.keys.iter().enumerate() {
             if let Some(child) = self.children.get(i) {
@@ -139,6 +155,12 @@ impl PathTree {
             node = right;
         }
         node.keys.last().map(String::as_str)
+    }
+
+    /// Consume the startup file listing, skipping exact lowercase .lz4 suffixes.
+    /// This selects by byte order before any filename parsing.
+    pub fn into_last_uncompressed(self) -> Option<String> {
+        self.root?.into_last_uncompressed()
     }
 
     pub fn visit(&self, mut visit_key: impl FnMut(&str)) {

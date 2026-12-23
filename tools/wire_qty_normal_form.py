@@ -287,7 +287,7 @@ def analyze(data):
             raise ValueError('small-limb mask/product certificate changed')
         # Exhaustive bounded high-word subdomains, at most 21475 values.
         for h in range(n+1):
-            q=(h*c)>>shift
+            q=(h*c)>>shr[2]
             twice=q&(~1 if mask==0xfe else 0x3e)
             if twice*5!=10*(h//10) or not 0<=h-twice*5<10:
                 raise ValueError('small-limb remainder certificate failed')

@@ -134,8 +134,9 @@ class BehaviourTest(unittest.TestCase):
             self.assertNotIn(('drop', 'c1', tag), ev)
 
     def test_borrowed_text_arms_drop_the_identifier(self):
-        for arm, tag in (('str', 13), ('bytes', 15), ('int8', 1), ('int64', 4)):
-            _, ev = self.check_all(T.Case(arm, tag, data=b'normal', value=1))
+        for arm, tag, fields in (('str', 13, {'data': b'normal'}), ('bytes', 15, {'data': b'normal'}),
+                                 ('int8', 1, {'value': 1}), ('int64', 4, {'value': 1})):
+            _, ev = self.check_all(T.Case(arm, tag, **fields))
             self.assertIn(('drop', 'c1', tag), ev)
 
     def test_other_tags_are_invalid_type_and_keep_the_identifier(self):
@@ -156,7 +157,8 @@ class BehaviourTest(unittest.TestCase):
     def test_every_tag_byte(self):
         for tag in range(256):
             arm = T.ARMS.get(tag, 'other')
-            case = T.Case(arm, tag, value=1, data=b'noCross', cap=0)
+            case = T.Case(arm, tag, value=1 if arm in ('int8', 'int64') else 0,
+                          data=b'noCross' if arm in ('str', 'string', 'bytes', 'bytebuf') else b'', cap=0)
             self.check_all(case)
 
     def test_case_list_is_stable(self):

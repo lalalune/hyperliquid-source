@@ -40,7 +40,12 @@ three four-byte fields: GOTPCREL at offsets 68 and 119 and PLT32 at 127,
 all with addend -4. It reproduces the entire stored comparison, including
 difference offsets. The complete canonical peer row is pinned to SHA-256
 `d8e2f72d74981dc7b94355319fe86be2419feac9725a740a46460f758c342439`
-(JSON sorted keys, compact separators). The scanner admits this observation
+(JSON sorted keys, compact separators).
+15a8312ce7 later rebuilt the peer with serde_json 1.0.152. The row pin is now
+`fbab1299826bc38ac457c2758aa6f01abefc6e943df6cd0b49cd70a6ab6af702` and the
+source body `42b557b5f68364cc478c8a0f639c7f782315b1f13ae3aad1cc10fb8fe451f0c0`;
+only the symbol hash and source-side addresses changed, while the extent,
+target digest, relocations and stored comparison are the same. The scanner admits this observation
 only at its exact packet path, with the existing owner ID, extent and target
 hash, authenticated full node bytes, and source/target body digests.
 All other peer and registry overlap checks remain intact.

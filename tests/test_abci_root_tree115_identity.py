@@ -170,7 +170,9 @@ class SectionAndImageIdentityTest(unittest.TestCase):
                          (-1, 4), (0x1000, True)):
             with self.subTest(va=va, size=size), self.assertRaises(ValueError):
                 tree.mapping([sec()], va, size)
-        for bad in (bytearray(data), memoryview(data), 'text'):
+        # Corruption controls read a mutable bytearray copy of the image.
+        self.assertEqual(tree.read_va(bytearray(data), [sec()], 0x1000, 4), data[:4])
+        for bad in (memoryview(data), 'text'):
             with self.subTest(data=type(bad)), self.assertRaises(ValueError):
                 tree.read_va(bad, [sec()], 0x1000, 4)
         with self.assertRaises(ValueError):
@@ -185,7 +187,7 @@ class SectionAndImageIdentityTest(unittest.TestCase):
             with self.subTest(expected=bad), self.assertRaises(ValueError):
                 tree.authenticate(b'x', bad)
         with self.assertRaises(ValueError):
-            tree.authenticate(bytearray(b'x'), digest)
+            tree.authenticate(memoryview(b'x'), digest)
         body = bytes(0x100)
         self.assertEqual(
             tree.validate_body(body, [sec()], 0x1000, 0x1004,
@@ -284,7 +286,7 @@ class TableAndLsdaIdentityTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 tree.selected_fdes(bytes(0x100), secs)
         with self.assertRaises(ValueError):
-            tree.selected_fdes(bytearray(0x100), secs)
+            tree.selected_fdes(memoryview(bytes(0x100)), secs)
 
     def test_lsda_sites_do_not_alias(self):
         fde = {'role': 'x', 'start': 0x1000, 'end': 0x1100, 'lsda': 0x1000}

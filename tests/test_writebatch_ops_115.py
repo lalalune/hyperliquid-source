@@ -133,6 +133,29 @@ def test_timestamp_suffix():
     b = WriteBatch()
     rec, _path = b.append_record("put", 0, b"k", b"v", ts_size=1)
     check(rec[2:4] == b"k\x00", "1-byte timestamp suffix")
+    check(rec == b"\x01\x02k\x00\x01v",
+          "timestamped put leaves value unsuffixed")
+    # DeleteRange suffixes BOTH begin_key and end_key with ts_size NUL bytes
+    # (mid_deleterange 0x5fc1f2e..0x5fc1f86 builds 2-part SliceParts for both
+    # begin_key and end_key; inner_deleterange 0x5fc1bb4..0x5fc1cb3 encodes both).
+    b = WriteBatch()
+    rec, path = b.append_record("deleterange", 0, b"key", b"end", ts_size=4)
+    check(path == "inner", "timestamped deleterange path is inner")
+    check(rec == b"\x0f\x07key\x00\x00\x00\x00\x07end\x00\x00\x00\x00",
+          "timestamped deleterange suffixes both begin_key and end_key")
+    # Non-default CF + run_operation end-to-end check.
+    status, batch, _rec, path = run_operation(
+        "deleterange", Status(), CfResolve(ts_size=4, cf_id=2), b"a", b"z")
+    check(status.ok and path == "inner",
+          "timestamped deleterange pipeline returns OK via inner")
+    check(bytes(batch.rep[12:]) ==
+          b"\x0e\x02\x05a\x00\x00\x00\x00\x05z\x00\x00\x00\x00",
+          "timestamped deleterange CF record suffixes both keys")
+    # Merge keeps value unsuffixed (only key receives the timestamp suffix).
+    b = WriteBatch()
+    rec, _path = b.append_record("merge", 0, b"k", b"val", ts_size=2)
+    check(rec == b"\x02\x03k\x00\x00\x03val",
+          "timestamped merge leaves value unsuffixed")
 
 
 def test_status_layout():
@@ -488,9 +511,6 @@ def test_deleted_modelled_fields_refused():
     check(out.ok and batch.count == 1, "unread messages stay unread")
 
 
-if __name__ == "__main__":
-    sys.exit(main())
-
 def test_respelled_modelled_fields_refused():
     # A str-subclass key hash-equal to a field name is not that
     # field: respelled read fields refuse like deleted ones,
@@ -537,3 +557,7 @@ def test_respelled_modelled_fields_refused():
     out, batch, _rec, _path = run_operation("put", g, r, b"k", b"v")
     check(out.ok and batch.count == 1,
           "respelled messages stay unread")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

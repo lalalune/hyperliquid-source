@@ -1,0 +1,52 @@
+RE-012 #3927 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+3.12.3 capstone 5.0.7 pyelftools 0.32
+FDE 0x1367b40 [0x5659830,0x56599a1) LSDA 0x3bb9b0
+RELATIVE 0x64aa928 -> 0x5659830
+RELATIVE 0x64aa930 -> 0x5659830
+RELATIVE 0x64df4a0 -> 0x635de30
+5659847 4883f815 cmp rax, 0x15
+565984b 0f84d8000000 je 0x5659929
+5659851 4883f80e cmp rax, 0xe
+5659855 741e je 0x5659875
+5659857 4883f807 cmp rax, 7
+565985b 753c jne 0x5659899
+565986e 7529 jne 0x5659899
+5659870 e9e0000000 jmp 0x5659955
+5659893 0f84bc000000 je 0x5659955
+56598cb e840a13000 call 0x5963a10
+56598da 0f100505102ffb movups xmm0, xmmword ptr [rip - 0x4d0effb]
+56598e1 0f1144080a movups xmmword ptr [rax + rcx + 0xa], xmm0
+56598e6 0f1005ef0f2ffb movups xmm0, xmmword ptr [rip - 0x4d0f011]
+56598ed 0f110408 movups xmmword ptr [rax + rcx], xmm0
+565990f 740b je 0x565991c
+5659916 ff15845be800 call qword ptr [rip + 0xe85b84]
+5659928 c3 ret
+5659932 660f740df6a7dffa pcmpeqb xmm1, xmmword ptr [rip - 0x520580a]
+565993a 660f7405fe6cdffa pcmpeqb xmm0, xmmword ptr [rip - 0x5209302]
+565994a 3dffff0000 cmp eax, 0xffff
+565994f 0f8544ffffff jne 0x5659899
+5659968 75a7 jne 0x5659911
+565996a ebb0 jmp 0x565991c
+5659977 740d je 0x5659986
+5659980 ff151a5be800 call qword ptr [rip + 0xe85b1a]
+565998c 740b je 0x5659999
+5659993 ff15075be800 call qword ptr [rip + 0xe85b07]
+565999c e8af70d900 call 0x63f0a50
+rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo +1.95.0 rustc --release --offline --locked -j2 --target-dir work/rt13c --manifest-path research/work-items/RE-012-node115-part-node-runtime-13-proof/probe/Cargo.toml -- -Csave-temps
+unlinked c7be005fea2461a5b2b9e01dda6e1ae4e79c078219073a39e9d4c83fa49582e6 target a7c183cda05086716b3c9676b238fbab4a232d8026eb8c37fce61180af8a9d6a
+LSDA equal ffff010c84011cbc0200a001d1010000
+rejected landing pad bit flip at 7
++156 kind=4 -> 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h28f27f3e15889a4fE
++173 kind=2 -> 0x94a8e6 b'ariant not found'
+rejected diagnostic bit flip at 0
++185 kind=2 -> 0x94a8dc b'Matching variant'
++232 kind=9 -> 0x64df4a0 _rjem_sdallocx
++262 kind=2 -> 0x454130 b'ns-and-responses'
++270 kind=2 -> 0x450640 b'actions-and-resp'
++338 kind=9 -> 0x64df4a0 _rjem_sdallocx
++357 kind=9 -> 0x64df4a0 _rjem_sdallocx
++365 kind=4 -> 0x63f0a50 _Unwind_Resume
+rejected length branch bit flip at 43
+raw equal 338 / 369 non-relocation equal 333 / 333

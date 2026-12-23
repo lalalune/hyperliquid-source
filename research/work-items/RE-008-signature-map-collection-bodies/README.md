@@ -7,16 +7,20 @@ Question: which map types are behind the uncompared BTreeMap bulk append 0x4cccd
 
 ## Result
 
-**4 functions, 7,930 bytes are equal to #115 outside relocation fields** (7590 bytes are equal with them). None was
-registered before. All are in [census.json](census.json); the compiled bodies are in [bodies.bin](bodies.bin).
+**2 functions, 852 bytes are equal to #115 outside relocation fields** (792 bytes are equal with them). They are in
+[census.json](census.json); the compiled body is in [bodies.bin](bodies.bin).
+
+The bulk append also matches at both addresses (3,539 bytes each), but
+[RE-002-node115-btree-bulk-far-copies](../RE-002-node115-btree-bulk-far-copies/) registered those windows at the same time and
+keeps them. This packet first landed with four windows and was cut to two; the row type below is its only addition there.
 
 | extent | bytes | body |
 | --- | ---: | --- |
-| 0x4cccd80, 0x4d12930 | 3,539 each | `BTreeMap` bulk append, rows `(Hash32, ValueState<Validator, CValidator, Signature>)` |
+| 0x4cccd80, 0x4d12930 (not counted) | 3,539 each | `BTreeMap` bulk append, rows `(Hash32, ValueState<Validator, CValidator, Signature>)` |
 | 0x59d42b0, 0x59d5780 | 426 each | drop of `vec::IntoIter<(u64, UniqueKeyState<AbciDigest, CValidator, Validator, Signature>)>` |
 
 The two addresses of a row are separate copies of the same instructions in the target. One compiled function is
-compared with both, so the packet has two distinct bodies, not four.
+compared with both, so the packet has one distinct body, not two.
 
 ## Build
 
@@ -38,11 +42,11 @@ the [newtype-reader patch](../RE-008-staking-json-newtype-readers/fields.patch) 
   The set used here was therefore **selected because it matches**; the drop's equality shows what the function is, not
   that the node's crate has this content.
 * Codegen units: the first item plus a digest-keyed map, built with 14 units in either reader band, reproduces neither pair.
-* Overlap: `census.py` refuses extents another packet registers. Five more equal bodies are listed in `plan.json` under
-  `left_to_others`: other workers had claimed them, so they are neither saved nor counted.
+* Overlap: `census.py` refuses extents another packet registers. Seven more equal bodies are listed in `plan.json` under
+  `left_to_others`: other packets or workers have them, so they are neither saved nor counted.
 * Corruption: `census.py --verify` flips one unmasked byte of every body and requires the comparison to fail.
 * Boundary: every extent is a complete `.eh_frame` range and the equal-length `STT_FUNC` of the compiled object.
-* Two separate builds in different directories reproduce all four ([offline.log](offline.log)).
+* Two separate builds in different directories reproduce both ([offline.log](offline.log)).
 
 ## Observed, inferred, unknown
 

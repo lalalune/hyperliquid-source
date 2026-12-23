@@ -170,3 +170,88 @@ packet check failure and three regression failures before their reruns.
   The test now pins the residual positions of the four orderbook sweeps
   (51 each), 0x5aed4a0 (two) and 0x4487fa0 (seven). It still rejects any
   unlisted failure. All six remain unqualified.
+
+### Which first-party bodies coexist in one link?
+
+RE-010 #3912, Linux x86-64 node #115, base
+`c5bc43f2b609d47851be37a82bf578df5a773cb6`. The
+[joint comparison](compare_signers.py) selects whole STT_FUNC sections from
+one standard ThinLTO build at a time. Each of two builds reproduced all
+eight [entry functions](../RE-010-node115-action-signer-entry/README.md),
+the SendMultiSig structure hash and the
+[shared recovery wrapper](../RE-010-node115-action-public-recovery/README.md).
+These results are for the input objects retained by the linker. They do
+not establish the final linked addresses or cover all callees.
+
+| Bodies per link | Raw bytes equal | Equal outside RELA | PC32 | PLT32 | GOTPCREL | LSDA bytes equal |
+|---:|---:|---:|---:|---:|---:|---:|
+| 10 | 7,744/8,477 | 7,709/7,709 | 47 | 54 | 91 | 492/492 |
+
+The comparison selects by crate, implementation, function and exact extent.
+The two Typed instances have different extents. Across layouts, the name
+check omits Rust hash suffixes, LLVM promotion numbers and anonymous
+symbol identifiers. The comparison between the two new builds checks
+the complete relocation records. The code mask covers only their 192
+four-byte operands. Binding to the previously observed destinations
+reproduces each target body. Shifting any one destination by one byte
+fails. No function is raw equal. The alternate field-encoder profile
+produces five unequal first-party extents, recorded in the
+[offline output](joint-check.log).
+
+Changing the Chain definition moved the 15-byte formatted name fragment
+from offset 220 to 199 in the object's string pool. The five references
+from 0x3bca050 are checked by following the actual object fields, including
+the prefix pointer and length. The earlier 53 fixed-byte differences
+in the Agent structure hash at 0x14ceb60 remain outside the ten bodies.
+This result leaves the identity gate open.
+
+#### Recovery edges and negative control
+
+The direct, inner and outer signer operands at +139, +865 and +141
+all select 0x64e0ad8, which points to 0x1536a90. The
+[regression tests](../../../tests/test_action_wire_signer_entries_115.py)
+verify the 29 relative jumps at 0x466818 and the seven callee FDEs
+of the recovery wrapper. Across the ten functions there are 48 distinct
+local callee addresses. The initial test assumed that every addend was
+−4. The two exceptions below distinguish the Once state from its
+initializer. Offsets are decimal and relative to 0x1536a90.
+
+| Operand | Addend | Effective address | Use |
+|---:|---:|---|---|
+| 476 | +4 | 0x64f00a8 | Read the state word, initially 3 |
+| 526 | −4 | 0x64f00a0 | Load the pointer |
+| 1180 | −4 | 0x64f00a0 | Take the address of the cell |
+| 1205 | +4 | 0x64f00a8 | Take the address of the state word |
+
+The initializer at 0x5c4dfd0 is distinct from the static context reached
+through 0x64df9d0 and 0x64ffaa0. The registered input now uses the
+unchanged 1,247-byte compiler output, with 1,183 raw matches and all
+16 operands zero. The historical placement at +1061 and +1238 gave
+1,191 raw matches. It remains a separate diagnostic. The original
+records and both byte archives are unchanged.
+
+To reproduce, use the builds above and run from the repository root.
+
+```sh
+d=research/work-items/RE-010-node115-action-struct-hash
+python3 -B "$d/compare_signers.py"
+python3 -B -m unittest -v tests/test_action_wire_signer_entries_115.py
+```
+
+#### Registry prerequisites
+
+On this base `make catalogue` could not load the signer records because
+the two [runtime rows](../RE-012-node115-small-bodies-03/README.md) from
+`bdd09ce13ea` referenced unpinned files. The
+[packet manifest](../RE-012-node115-small-bodies-03/MANIFEST.sha256)
+and offline verifier established the hashes of `records.json` and
+`bodies.bin`. All 11 controls were rejected. Using those hashes in
+the registry allowed catalogue generation to complete. No runtime
+code or comparison was changed.
+
+The first-party census had six additional unqualified rows on this base.
+The test checks their exact difference positions, sizes and raw counts.
+The three asset links, two exchange snapshots and DEX book constructor
+retain their respective five, eleven and 29 fixed-byte differences.
+Unlisted failures still fail the check. See [joint-check.log](joint-check.log)
+for the failed controls and the subsequent runs.

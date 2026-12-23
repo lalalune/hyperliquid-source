@@ -1,0 +1,48 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+b03fd169bf790e3e136b37e621b5af67184ee03f16e197276f9104596a7bebe3  src/node115-stake-count-gate/lib.rs
+3cafc67b86ca31149f69562918aecf16f9c230f14fb6fd377124e1ff00d4d060  src/node115-stake-count-gate/tests/collector_sort.rs
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 0.33
+RE-008 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+004adac4 0000000000000050 0011739c FDE cie=0039672c pc=00000000028aa050..00000000028aa36e 187d3b2dbdd3d97db93069a3a65b0f23953df0a156df0172b328ef6cb31a6595
+00444a7c 0000000000000050 000ae354 FDE cie=0039672c pc=00000000022bdfa0..00000000022be439 16fdbeaddcff61d051e3d36b8e1fddc9f5b9cd5a5d7b0ffa7a2cea7a7691d2fc
+0009b568 000000000000004c 0009b56c FDE cie=00000000 pc=00000000026c8910..00000000026c89fe 9c1090bf439efbabdaac942737e0279ede1cd53a0f5352d2c8a3af415953c9d0
+00669774 0000000000000054 002d304c FDE cie=0039672c pc=0000000004f3cef0..0000000004f3d036 521c9a6fa28f7f26fd11a2375f09eee9208ea4652efa38b94f8adeca227cb7d8
+00000000064dfb50  0000000c00000006 R_X86_64_GLOB_DAT      0000000000000000 memcmp@GLIBC_2.2.5 + 0
+00000000064e4df8  0000000000000008 R_X86_64_RELATIVE                         4f3cef0
+0x28aa136 e8653ea1ff
+0x28aa2a3 e8f83ca1ff
+0x22be3ce e83da54000
+0x22be3f5 ff15fd692204
+target dispatch 4983fe15732c488d4c2407ba010000004c89ff4c89f6
+_ZN5probe4gate8evaluate17h18ca8b7cc8b166eaE 3000 [(61, 4, -4, '_ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9from_iter17h08bc0c26791ebdb6E'), (1921, 4, -4, '_ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9from_iter17h08bc0c26791ebdb6E')]
+_ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9from_iter17h08bc0c26791ebdb6E 407 [(323, 4, -4, '_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h7946d12560091c82E')]
+_ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9from_iter17h08bc0c26791ebdb6E 407 [(376, 4, -4, '_ZN4core5slice4sort6stable14driftsort_main17hc0c984f17029b579E')]
+source dispatch 4881fba4010000733a488d4c240fba010000004c89f74c89fee800000000 488d54240f4c89f74c89fee800000000
+long helper source extent 279
+_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h7946d12560091c82E [(62, 9, -4, 'memcmp')] 488d42ff4839f00f83df0000004839f20f84d5000000554157415641554154534883ec284889fb488d04b64c8d2c8748c1e2024c8d24924e8d3427488b2d000000004989e74c896c2420eb2a0f1f40004989dd8b442410418945100f280424410f1145004c8b6c24204983c6144983c4144d39ee7467498d76ecba140000004c89f7ffd585c079e1418b461089442410410f10060f2904244d89e50f1f440000428b442bfc4289442b10420f10442bec420f11042b4983fd1474954a8d342b4883c6d8ba140000004c89ffffd54983c5ec85c078cb4901dde976ffffff4883c4285b415c415d415e415f5dc30f0b
+target 488d42ff4839f00f83df0000004839f20f84d5000000554157415641554154534883ec284889fb488d04b64c8d2c8748c1e2024c8d24924e8d3427488b2dfe71e1034989e74c896c2420eb2a0f1f40004989dd8b442410418945100f280424410f1145004c8b6c24204983c6144983c4144d39ee7467498d76ecba140000004c89f7ffd585c079e1418b461089442410410f10060f2904244d89e50f1f440000428b442bfc4289442b10420f10442bec420f11042b4983fd1474954a8d342b4883c6d8ba140000004c89ffffd54983c5ec85c078cb4901dde976ffffff4883c4285b415c415d415e415f5dc30f0b
+raw 234 placed 238 wrong slot and 19-byte comparator rejected
+   Compiling node115-stake-count-gate v0.1.0 (src/node115-stake-count-gate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.23s
+     Running tests/collector_sort.rs (src/node115-stake-count-gate/target/debug/deps/collector_sort-03cb1d33ab7b4c33)
+
+running 1 test
+test distinct_keys_on_both_sort_paths ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+
+   Compiling node115-stake-count-gate v0.1.0 (src/node115-stake-count-gate)
+    Finished `release` profile [optimized] target(s) in 0.38s
+     Running tests/collector_sort.rs (src/node115-stake-count-gate/target/release/deps/collector_sort-a58be25c64eb4011)
+
+running 1 test
+test distinct_keys_on_both_sort_paths ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s

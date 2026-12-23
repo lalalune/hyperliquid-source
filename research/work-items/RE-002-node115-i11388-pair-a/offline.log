@@ -1,0 +1,48 @@
+RE-002-node115-i11388-pair-a | offline static | node #115
++ git rev-parse HEAD
+c4db87ea0eec8e557ab3191dcd55b63777366089
++ uname -sm
+Linux x86_64
++ python3 -B -c 'import sys,capstone; print(sys.version.split()[0], "capstone", capstone.__version__)'
+3.14.10 capstone 5.0.7
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ sha256sum tools/fde_extents.py tools/elf_index.py research/work-items/RE-002-i3929-hyper-fork-tracing-log-census/harness/Cargo.lock
+26cf8a1f90cab39a6d309a53acdd31a275736ce0e860af8064175e2f647e5b73  tools/fde_extents.py
+41b74445445eb2ad4fda5f7699042ac06dae9cfa1a6262ef96b15fda7d8c4777  tools/elf_index.py
+beb6274bc80959982a2c6f5a6efcfd7082398ff16469b887698afae7f3d90d7d  research/work-items/RE-002-i3929-hyper-fork-tracing-log-census/harness/Cargo.lock
++ python3 -B research/work-items/RE-002-node115-i11388-pair-a/verify.py --sources
+hyper-0.14.16 MIT b7ec3e62bdc98a2f0393a5048e4c30ef659440ea6e0e572965103e72bd836f55 41dee4a79bd5068c0c19edb34746b87a6a87c09b
+client/pool 2c664278603357cd55aa939969948784a4c990c77f39756aeccf9c47914f3163 lines [324, 335, 420, 425, 526, 527, 533, 534, 535, 537, 538] 78639585b35cd808e8a8c83b30acd625a50a3f856cc72b91b660423a5b1d410c
+client/client 0bffa04211a86c176adab2dd8da70abbaccd3c169ce61cee4c36636265944822 lines [690, 692, 694, 719, 720] 20356d6566a9c044c36928a544827286e096578be81d836ebd18a35dc8a1d861
+client/conn 285d7153cc5f315bcf93ddef8a9849d848d096aa14cde653d0288a0a156b0b63 lines [240, 368] b3d62f0ba4c3af0155d98b4ce05a96bdf674feae3e431dc20f1ae31932a9ddc2
+client/dispatch 41dd9d593822a58c60886b16f7ea0355e25e5915fc3db5230c1092296bc7af1a lines [63, 117] 18ccfd9d67b142c807d4439190fae4d99ddaff485d685608908afe84e25818b7
+common/exec 2b9d403e06ef4838553704974350ca767e9b5451c24bd27c9faadc6e94fc486d lines [49, 58] ca4118378866271a9420f0e6caf64a2046aaa5af3f67c5537a75d810659aea09
+want-0.3.2 MIT ec4cdd0dd910afe868b7ef477227d8d538b46b3075031afee8a9f2acb0a2ed0b 322291ce5a87c72ecfd83d383d0d7f5245cf72c6
+lib afea01f5fc14f8473ed3fe49a722026ef1405e4458c147d9b188b5e66da6c127 lines [150, 152, 263, 306] 1ea7405b62caa837fcf467b8cd70d334f2af2e166990bc11d1fdf8c5eb346b4a
++ python3 -B research/work-items/RE-002-node115-i11388-pair-a/verify.py --registry c5bc43f2b609d47851be37a82bf578df5a773cb6 02ecf5c19648c2899a7152e99b9832ea40197a85
+working-tree old Hyper gaps 64 exact spans 51 other overlaps 0
+0x2a9a390 registry intersections []
+0x2b0b1c0 registry intersections []
+c5bc43f2b609d47851be37a82bf578df5a773cb6 old Hyper gaps 64 exact spans 51 other overlaps 0
+0x2a9a390 registry intersections []
+0x2b0b1c0 registry intersections []
+02ecf5c19648c2899a7152e99b9832ea40197a85 old Hyper gaps 64 exact spans 51 other overlaps 0
+0x2a9a390 registry intersections []
+0x2b0b1c0 registry intersections []
++ python3 -B research/work-items/RE-002-node115-i11388-pair-a/verify.py
++ cmp work/i11388-pair-a/replay.json research/work-items/RE-002-node115-i11388-pair-a/records.json
++ sha256sum work/i11388-pair-a/replay.json research/work-items/RE-002-node115-i11388-pair-a/records.json
+6eae8c825c019bf2e3e6f41b6243abc6ce923b9d3b7bd2d4dc3089c7b10efef3  work/i11388-pair-a/replay.json
+6eae8c825c019bf2e3e6f41b6243abc6ce923b9d3b7bd2d4dc3089c7b10efef3  research/work-items/RE-002-node115-i11388-pair-a/records.json
++ python3 -B -c 'import json,sys; r=json.load(open(sys.argv[1])); print("FDEs:",len(r["frames"]),"controls rejected:",len(r["controls"]),"new qualified:",r["new_qualified_frames"],"/",r["candidates"]); print("reference VA  length  raw_equal  fixed_equal  fields"); [print(k,v["size"],v["raw_equal"],v["fixed_equal"],v["fields"]) for k,v in r["comparisons"].items()]' research/work-items/RE-002-node115-i11388-pair-a/records.json
+FDEs: 15 controls rejected: 55 new qualified: 0 / 2
+reference VA  length  raw_equal  fixed_equal  fields
+0x2aa47e0 201 177 177 6
+0x2b77710 477 417 417 15
+0x171f2a0 1335 1195 1191 36
+0x16b6980 243 198 191 13
+0x171d700 5618 5109 5094 131
+0x2b66ed0 1563 1355 1355 52
++ set +x
+PASS

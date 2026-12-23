@@ -85,6 +85,11 @@ pub fn rate_decimal(text: &str) -> Option<f64> {
     let mut dot = false;
     let mut digits = 0;
     for &c in &bytes[start..] {
+        // Both long folds check for remaining input immediately after
+        // digit 28, before classifying even a trailing separator.
+        if scale == 28 {
+            return None;
+        }
         if c == b'_' && digits > 0 {
             continue;
         }
@@ -106,25 +111,32 @@ pub fn rate_decimal(text: &str) -> Option<f64> {
             scale += 1;
         }
     }
-    if digits == 0 || (dot && text.len() >= 18) {
+    if digits == 0 {
         return None;
     }
     let magnitude = if scale == 0 {
         (n as i128) as f64
     } else {
-        let n = n as u64;
-        let denominator = 10u64.pow(scale);
-        let fraction = (n % denominator) as f64 / denominator as f64;
-        let integer = (n / denominator) as f64;
-        if fraction == 0.0 {
+        let denominator = 10u128.pow(scale);
+        let whole = n / denominator;
+        let remainder = n - whole * denominator;
+        let integer = (whole as i128) as f64;
+        if remainder == 0 {
             integer
         } else {
-            // Native scales <=16 have exact binary64 powers of ten.
+            // For scale <= 28 all intermediate powers before the last
+            // multiply in 63f0080 are exact (at most 10^16).
             let power = denominator as f64;
+            let fraction = (remainder as i128) as f64 / power;
             let scaled = (integer + fraction) * power;
-            let truncated = scaled as u64;
-            let rounded = truncated + u64::from(scaled - truncated as f64 >= 0.5);
-            rounded as f64 / power
+            // 63efe40 adds the predecessor of 0.5 then truncates.
+            // At 2^52 and above binary64 values are already integral.
+            let rounded = if scaled < 4503599627370496.0 {
+                (scaled + f64::from_bits(0x3fdf_ffff_ffff_ffff)) as u64 as f64
+            } else {
+                scaled
+            };
+            rounded / power
         }
     };
     // Native parsing normalizes all zero coefficients to positive zero.
@@ -170,7 +182,12 @@ pub fn start(
             return Outcome::Status(0x158);
         }
         let Some(value) = rate_decimal(text) else {
-            return Outcome::UnsupportedString { field };
+            // 43099f0 retries the original bytes as binary64. Only a finite
+            // result reaches the unresolved binary-to-decimal conversion.
+            return match text.parse::<f64>() {
+                Ok(x) if x.is_finite() => Outcome::UnsupportedString { field },
+                _ => Outcome::Status(0xb0),
+            };
         };
         requested[field] = value;
     }

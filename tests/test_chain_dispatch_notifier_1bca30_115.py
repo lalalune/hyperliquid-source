@@ -10,6 +10,7 @@ python3 -c "import importlib.util; ..." or via the packet verify.py.
 
 import sys
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -222,6 +223,13 @@ def test_walk_stops_at_selected_slot_and_dispatch_uses_saved_value():
 
 def test_prefix_width_and_full_length_guard():
     # Synthetic lengths check register widths without allocating huge strings.
+    # The buffer gate refuses them (bytes subclasses), so bypass it here.
+    with mock.patch("tools.chain_dispatch_notifier_1bca30_115._bytes_like",
+                    lambda value, name: value):
+        _check_synthetic_lengths()
+
+
+def _check_synthetic_lengths():
     class Long(bytes):
         def __len__(self):
             return (1 << 32) + 128

@@ -183,7 +183,8 @@ def collect_ranges(obj, out, skipped):
                     if not isinstance(e, dict):
                         continue
                     for rk in ("range", "fde_range", "address_range"):
-                        if rk in e:
+                        # An integer here is an FDE size, not a range claim.
+                        if rk in e and type(e[rk]) is not int:
                             try:
                                 out.append(parse_range(e[rk]))
                             except ValueError:

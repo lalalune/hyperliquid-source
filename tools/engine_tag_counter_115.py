@@ -34,6 +34,7 @@ The captured binary is not executed. objdump and readelf are not started.
 """
 import argparse
 import json
+import math
 import re
 import struct
 from pathlib import Path
@@ -245,6 +246,8 @@ def render(result):
         # a shared acyclic sub-record still renders in each place
         # it appears.
         if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is float and math.isfinite(value):
             return
         if type(value) is list:
             if id(value) in active:

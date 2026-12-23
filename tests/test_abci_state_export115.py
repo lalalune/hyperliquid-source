@@ -102,7 +102,8 @@ class StateExportTests(unittest.TestCase):
         slot = 0x111
         row = record(slot, 8, 0x222)
         def sec(size, typ=4):
-            return [{'name': '.rela.dyn', 'type': typ, 'offset': 0, 'size': size}]
+            return [{'name': '.rela.dyn', 'type': typ, 'flags': 2, 'address': 0x2000,
+                     'offset': 0, 'size': size}]
         self.assertEqual(m.selected_relocations(row, sec(24), {slot})[slot]['target'], 0x222)
         with self.assertRaises(ValueError):
             m.selected_relocations(row + row, sec(48), {slot})
@@ -327,7 +328,7 @@ class ExactReadAndRouteRowsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.read('x' * 512, [self._sec()], 0x1000, 4)
         with self.assertRaises(ValueError):
-            m.digest(bytearray(b'abc'))
+            m.digest(memoryview(b'abc'))
         with self.assertRaises(ValueError):
             m.selected_relocations(data, [self._sec()], [0x2000])
         edge = b'\xe8' + struct.pack('<i', -0x2000) + bytes(0x100)

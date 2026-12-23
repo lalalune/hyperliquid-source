@@ -250,7 +250,7 @@ check(order.index("destroy_b40_rbtree") < order.index("rep_slot_88_calls"),
       "memtable dtor tree before reps")
 
 # --- ConcurrentArena -----------------------------------------------------------
-arena = {"blocks": [1, 2]}
+arena = {"blocks": 0x7f0000001000}  # non-null blocks pointer at +0x48
 eq(m.concurrent_arena_d1(arena),
    ["install_arena_vtable", "arena_dtor", "delete_array_blocks"],
    "arena D1 with blocks")

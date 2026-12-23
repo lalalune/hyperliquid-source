@@ -1,5 +1,13 @@
 # RE-009-i3923-pair23-A-sampled-apply
 
+The Rust API names and mutation results below describe the independently
+tested implementation at `f650f61a5783b80ebb995c6efcc64b2b3cb05b6e`.
+Integration retains the upstream `apply_block_timed_115` implementation
+from `f5dbbcda3445770eb8e578a476098f4cf441a0ff`. See the
+`apply_block_emulation_115` test for the additional hook-order and
+all-ones observer checks on this implementation. The original static
+observations and negative controls remain attached to the tested revision.
+
 **Question.** What changes at the call boundaries of the second ABCI
 `apply_block` body when sampling is enabled, disabled or interrupted by an
 error? Linux x86-64 hl-node #115, SHA-256

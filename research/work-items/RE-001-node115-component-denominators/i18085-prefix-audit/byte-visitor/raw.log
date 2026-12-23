@@ -1,0 +1,129 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+RE-010 1290957 d0421100c3e8a646af935ce54dd3dab20819ab5ce91dec035d185cef90a901b4 [['symbol', '_RNvMNtCslNYArtu3iFV_5alloc6stringNtB2_6String15from_utf8_lossy'], ['strings', ['74696d65']], ['symbol', '_ZN10serde_core2de5Error13unknown_field'], ['symbol', '_rjem_sdallocx'], ['symbol', '_rjem_sdallocx'], ['symbol', '_Unwind_Resume']]
+[{'offset': 57, 'width': 4, 'kind': 9, 'addend': -4}, {'offset': 74, 'width': 4, 'kind': 2, 'addend': -4}, {'offset': 87, 'width': 4, 'kind': 4, 'addend': -4}, {'offset': 110, 'width': 4, 'kind': 9, 'addend': -4}, {'offset': 144, 'width': 4, 'kind': 9, 'addend': -4}, {'offset': 152, 'width': 4, 'kind': 4, 'addend': -4}]
+0x2024a56 e855408600 0x2888ab0
+0x2024a63 e8b83e8600 0x2888920
+node115-fp-dbg-w2-action-wire-2888920 ScheduleCancelAction::visit_bytes (JSON, time) (.text._ZN19fp_debug_w2_harness4m_1810bytes_json17hbbb7aeb4b11d33b8E) 0x1152a00 bfbe1299a96dc4880f7d54e3e6e46ecd882333535e2773f451c4cbddd6c2cdff
+0x2888920 4156 push r14
+0x2888922 53 push rbx
+0x2888923 4883ec18 sub rsp, 0x18
+0x2888927 4889f2 mov rdx, rsi
+0x288892a 4889fe mov rsi, rdi
+0x288892d 4883fa04 cmp rdx, 4
+0x2888931 7521 jne 0x2888954
+0x2888933 803e74 cmp byte ptr [rsi], 0x74
+0x2888936 751c jne 0x2888954
+0x2888938 807e0169 cmp byte ptr [rsi + 1], 0x69
+0x288893c 7516 jne 0x2888954
+0x288893e 807e026d cmp byte ptr [rsi + 2], 0x6d
+0x2888942 7510 jne 0x2888954
+0x2888944 807e0365 cmp byte ptr [rsi + 3], 0x65
+0x2888948 750a jne 0x2888954
+0x288894a 31c0 xor eax, eax
+0x288894c 4883c418 add rsp, 0x18
+0x2888950 5b pop rbx
+0x2888951 415e pop r14
+0x2888953 c3 ret -
+0x2888954 4889e7 mov rdi, rsp
+0x2888957 ff15e36cc503 call qword ptr [rip + 0x3c56ce3]
+0x288895d 488b5c2408 mov rbx, qword ptr [rsp + 8]
+0x2888962 488b742410 mov rsi, qword ptr [rsp + 0x10]
+0x2888967 488d15aa75bb03 lea rdx, [rip + 0x3bb75aa]
+0x288896e b901000000 mov ecx, 1
+0x2888973 4889df mov rdi, rbx
+0x2888976 e8f5884600 call 0x2cf1270
+0x288897b 488b3424 mov rsi, qword ptr [rsp]
+0x288897f 4885f6 test rsi, rsi
+0x2888982 7ec8 jle 0x288894c
+0x2888984 4889df mov rdi, rbx
+0x2888987 31d2 xor edx, edx
+0x2888989 4889c3 mov rbx, rax
+0x288898c ff150e6bc503 call qword ptr [rip + 0x3c56b0e]
+0x2888992 4889d8 mov rax, rbx
+0x2888995 4883c418 add rsp, 0x18
+0x2888999 5b pop rbx
+0x288899a 415e pop r14
+0x288899c c3 ret -
+0x288899d 4989c6 mov r14, rax
+0x28889a0 488b3424 mov rsi, qword ptr [rsp]
+0x28889a4 4885f6 test rsi, rsi
+0x28889a7 7e0b jle 0x28889b4
+0x28889a9 4889df mov rdi, rbx
+0x28889ac 31d2 xor edx, edx
+0x28889ae ff15ec6ac503 call qword ptr [rip + 0x3c56aec]
+0x28889b4 4c89f7 mov rdi, r14
+0x28889b7 e89480b603 call 0x63f0a50
+{'bytes': 156, 'raw_equal_bytes': 133, 'relocation_bytes': 24, 'non_relocation_bytes': 132, 'equal_non_relocation_bytes': 132, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [57, 58, 59, 60, 74, 75, 76, 77, 87, 88, 89, 110, 111, 112, 113, 144, 145, 146, 147, 152, 153, 154, 155], 'non_relocation_difference_offsets': []}
+shared descriptor and helper 0x643ff18 0x2cf1270
+slot 0x64df640 8 0x141ca00 alloc (rustc-1.95.0-sysroot) _RNvMNtCslNYArtu3iFV_5alloc6stringNtB2_6String15from_utf8_lossy
+slot 0x64df4a0 8 0x635de30 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+slot 0x64df4a0 8 0x635de30 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+PLT 0x63f0a50 ff2522d70f00 0x64ee178 0x600000007 b'_Unwind_Resume\x00'
+flip 18 qualified False changed destination 0x2888953
+flip 57 qualified True changed destination qword ptr [rip + 0x3c56ce2]
+probe 0 156 [(0, 156, True)]
+probe 0 52 [(0, 52, True)]
+probe 52 104 [(0, 52, False), (52, 104, True)]
+0x3a7d5b6 e825ee9d00 0x445c3e0
+0x3a7d5c3 e848ed9d00 0x445c310
+node115-fp-dbg-w2-action-wire-445c310 ScheduleCancelAction::visit_bytes (JSON, time) (.text._ZN19fp_debug_w2_harness4m_1810bytes_json17hbbb7aeb4b11d33b8E) 0x12a3648 6323ebb2a3da6433200164f2416df0faedd6d09bdb3b1307cccd02ad9a2c740f
+0x445c310 4156 push r14
+0x445c312 53 push rbx
+0x445c313 4883ec18 sub rsp, 0x18
+0x445c317 4889f2 mov rdx, rsi
+0x445c31a 4889fe mov rsi, rdi
+0x445c31d 4883fa04 cmp rdx, 4
+0x445c321 7521 jne 0x445c344
+0x445c323 803e74 cmp byte ptr [rsi], 0x74
+0x445c326 751c jne 0x445c344
+0x445c328 807e0169 cmp byte ptr [rsi + 1], 0x69
+0x445c32c 7516 jne 0x445c344
+0x445c32e 807e026d cmp byte ptr [rsi + 2], 0x6d
+0x445c332 7510 jne 0x445c344
+0x445c334 807e0365 cmp byte ptr [rsi + 3], 0x65
+0x445c338 750a jne 0x445c344
+0x445c33a 31c0 xor eax, eax
+0x445c33c 4883c418 add rsp, 0x18
+0x445c340 5b pop rbx
+0x445c341 415e pop r14
+0x445c343 c3 ret -
+0x445c344 4889e7 mov rdi, rsp
+0x445c347 ff15f3320802 call qword ptr [rip + 0x20832f3]
+0x445c34d 488b5c2408 mov rbx, qword ptr [rsp + 8]
+0x445c352 488b742410 mov rsi, qword ptr [rsp + 0x10]
+0x445c357 488d154aee0202 lea rdx, [rip + 0x202ee4a]
+0x445c35e b901000000 mov ecx, 1
+0x445c363 4889df mov rdi, rbx
+0x445c366 e885cb1400 call 0x45a8ef0
+0x445c36b 488b3424 mov rsi, qword ptr [rsp]
+0x445c36f 4885f6 test rsi, rsi
+0x445c372 7ec8 jle 0x445c33c
+0x445c374 4889df mov rdi, rbx
+0x445c377 31d2 xor edx, edx
+0x445c379 4889c3 mov rbx, rax
+0x445c37c ff151e310802 call qword ptr [rip + 0x208311e]
+0x445c382 4889d8 mov rax, rbx
+0x445c385 4883c418 add rsp, 0x18
+0x445c389 5b pop rbx
+0x445c38a 415e pop r14
+0x445c38c c3 ret -
+0x445c38d 4989c6 mov r14, rax
+0x445c390 488b3424 mov rsi, qword ptr [rsp]
+0x445c394 4885f6 test rsi, rsi
+0x445c397 7e0b jle 0x445c3a4
+0x445c399 4889df mov rdi, rbx
+0x445c39c 31d2 xor edx, edx
+0x445c39e ff15fc300802 call qword ptr [rip + 0x20830fc]
+0x445c3a4 4c89f7 mov rdi, r14
+0x445c3a7 e8a446f901 call 0x63f0a50
+{'bytes': 156, 'raw_equal_bytes': 133, 'relocation_bytes': 24, 'non_relocation_bytes': 132, 'equal_non_relocation_bytes': 132, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [57, 58, 59, 60, 74, 75, 76, 77, 87, 88, 89, 110, 111, 112, 113, 144, 145, 146, 147, 152, 153, 154, 155], 'non_relocation_difference_offsets': []}
+shared descriptor and helper 0x648b1a8 0x45a8ef0
+slot 0x64df640 8 0x141ca00 alloc (rustc-1.95.0-sysroot) _RNvMNtCslNYArtu3iFV_5alloc6stringNtB2_6String15from_utf8_lossy
+slot 0x64df4a0 8 0x635de30 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+slot 0x64df4a0 8 0x635de30 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+PLT 0x63f0a50 ff2522d70f00 0x64ee178 0x600000007 b'_Unwind_Resume\x00'
+flip 18 qualified False changed destination 0x445c343
+flip 57 qualified True changed destination qword ptr [rip + 0x20832f2]
+probe 0 156 [(0, 156, True)]
+probe 0 52 [(0, 52, True)]
+probe 52 104 [(0, 52, False), (52, 104, True)]

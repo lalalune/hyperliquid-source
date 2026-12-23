@@ -1268,7 +1268,7 @@ def build(data):
 
 
 def _write_atomic(path, value):
-    if type(path) is not Path or type(value) is not bytes:
+    if not isinstance(path, Path) or type(value) is not bytes:
         raise ValueError('expected exact Path and bytes packet file')
     tmp = path.with_name(path.name + '.tmp')
     try:

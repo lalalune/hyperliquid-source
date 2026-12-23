@@ -1,0 +1,15 @@
+   Compiling node115-staking v0.1.0 (./src/node115-staking)
+error[E0599]: no method named `restore_at_fork` found for struct `StakingHistories` in the current scope
+  --> tests/fork_captures.rs:45:7
+   |
+45 |     h.restore_at_fork(&mut state, &mut anchor, 11, Some(0), &live);
+   |       ^^^^^^^^^^^^^^^ method not found in `StakingHistories`
+
+error[E0599]: no method named `restore_at_fork` found for struct `StakingHistories` in the current scope
+  --> tests/fork_captures.rs:72:11
+   |
+72 |         h.restore_at_fork(&mut state, &mut anchor, 20, Some(5), &live);
+   |           ^^^^^^^^^^^^^^^ method not found in `StakingHistories`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `node115-staking` (test "fork_captures") due to 2 previous errors

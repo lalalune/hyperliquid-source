@@ -1,0 +1,402 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+41753a7cc6ae5df78655e7a68d50d9324fbf30bd0fb3d6494abeaeab95a584d5  src/evm/Cargo.lock
+8197d4a5391fcd6927d5bc687991676c6aa020d1e1d2708cd08a66757de0993e  src/evm/src/address_reads/vault_rows.rs
+9212a34985d8f82eaa8ba002ffefce3bc5de6b171cc1095482955d41313c1ed7  src/evm/src/address_reads/vault_index.rs
+00218330 0000000000000048 00218334 FDE cie=00000000 pc=00000000044acdc0..00000000044ad02c
+00229014 0000000000000048 00229018 FDE cie=00000000 pc=0000000004553090..000000000455326d
+00578924 0000000000000050 001e21fc FDE cie=0039672c pc=00000000038e06a0..00000000038e1051
+005ff3f8 0000000000000050 00268cd0 FDE cie=0039672c pc=00000000044ab020..00000000044ab49b
+000000000646e558  0000000000000008 R_X86_64_RELATIVE                         38e06a0
+00000000064e5070  0000000000000008 R_X86_64_RELATIVE                         44ab020
+00000000064e6e90  0000000000000008 R_X86_64_RELATIVE                         44acdc0
+00000000064dfb50  0000000c00000006 R_X86_64_GLOB_DAT      0000000000000000 memcmp@GLIBC_2.2.5 + 0
+5.0.7 506 7a1a06ec83408c2b3399d047f7554cb4baf1f5f57e30775ead834074425dcec0
+0x38e09a1 48ba0100000000000080 movabs rdx, 0x8000000000000001
+0x38e09ab 488b4820 mov rcx, qword ptr [rax + 0x20]
+0x38e09af 48894c2430 mov qword ptr [rsp + 0x30], rcx
+0x38e09b4 0f1000 movups xmm0, xmmword ptr [rax]
+0x38e09b7 0f104810 movups xmm1, xmmword ptr [rax + 0x10]
+0x38e09bb 0f294c2420 movaps xmmword ptr [rsp + 0x20], xmm1
+0x38e09c0 0f29442410 movaps xmmword ptr [rsp + 0x10], xmm0
+0x38e09c5 0f104c2424 movups xmm1, xmmword ptr [rsp + 0x24]
+0x38e09ca 0f298c2440010000 movaps xmmword ptr [rsp + 0x140], xmm1
+0x38e09d2 8b442434 mov eax, dword ptr [rsp + 0x34]
+0x38e09d6 89842450010000 mov dword ptr [rsp + 0x150], eax
+0x38e09dd 8b442420 mov eax, dword ptr [rsp + 0x20]
+0x38e09e1 898424f0000000 mov dword ptr [rsp + 0xf0], eax
+0x38e09e8 0f298424e0000000 movaps xmmword ptr [rsp + 0xe0], xmm0
+0x38e09f0 4889ac2488010000 mov qword ptr [rsp + 0x188], rbp
+0x38e09f8 4c8b7d18 mov r15, qword ptr [rbp + 0x18]
+0x38e09fc 4d8b37 mov r14, qword ptr [r15]
+0x38e09ff 488d42ff lea rax, [rdx - 1]
+0x38e0a03 4939c6 cmp r14, rax
+0x38e0a06 0f8554010000 jne 0x38e0b60
+0x38e0a0c 498b4708 mov rax, qword ptr [r15 + 8]
+0x38e0a10 4885c0 test rax, rax
+0x38e0a13 0f84cc020000 je 0x38e0ce5
+0x38e0a19 4c89ac24c8000000 mov qword ptr [rsp + 0xc8], r13
+0x38e0a21 498b4f10 mov rcx, qword ptr [r15 + 0x10]
+0x38e0a25 48898c24d0000000 mov qword ptr [rsp + 0xd0], rcx
+0x38e0a2d 4c8da42440010000 lea r12, [rsp + 0x140]
+0x38e0a35 488b2d14f1bf02 mov rbp, qword ptr [rip + 0x2bff114]
+0x38e0a3c 488db0f0070000 lea rsi, [rax + 0x7f0]
+0x38e0a43 0fb788ce080000 movzx ecx, word ptr [rax + 0x8ce]
+0x38e0a4a 4889842480010000 mov qword ptr [rsp + 0x180], rax
+0x38e0a52 4c8db850ffffff lea r15, [rax - 0xb0]
+0x38e0a59 48898c2478010000 mov qword ptr [rsp + 0x178], rcx
+0x38e0a61 8d048d00000000 lea eax, [rcx*4]
+0x38e0a68 4c8d2c80 lea r13, [rax + rax*4]
+0x38e0a6c 49c7c6ffffffff mov r14, 0xffffffffffffffff
+0x38e0a73 666666662e0f1f840000000000 nop word ptr cs:[rax + rax]
+0x38e0a80 4d85ed test r13, r13
+0x38e0a83 7445 je 0x38e0aca
+0x38e0a85 488d5e14 lea rbx, [rsi + 0x14]
+0x38e0a89 ba14000000 mov edx, 0x14
+0x38e0a8e 4c89e7 mov rdi, r12
+0x38e0a91 ffd5 call rbp
+0x38e0a93 4898 cdqe
+0x38e0a95 4885c0 test rax, rax
+0x38e0a98 0f98c1 sets cl
+0x38e0a9b 0f9fc0 setg al
+0x38e0a9e 28c8 sub al, cl
+0x38e0aa0 4981c7b8000000 add r15, 0xb8
+0x38e0aa7 49ffc6 inc r14
+0x38e0aaa 4983c5ec add r13, -0x14
+0x38e0aae 4889de mov rsi, rbx
+0x38e0ab1 3c01 cmp al, 1
+0x38e0ab3 74cb je 0x38e0a80
+0x38e0ab5 0fb6c0 movzx eax, al
+0x38e0ab8 85c0 test eax, eax
+0x38e0aba 4c8bac24c8000000 mov r13, qword ptr [rsp + 0xc8]
+0x38e0ac2 0f84dd000000 je 0x38e0ba5
+0x38e0ac8 eb10 jmp 0x38e0ada
+0x38e0aca 4c8bb42478010000 mov r14, qword ptr [rsp + 0x178]
+0x38e0ad2 4c8bac24c8000000 mov r13, qword ptr [rsp + 0xc8]
+0x38e0ada 488b8c24d0000000 mov rcx, qword ptr [rsp + 0xd0]
+0x38e0ae2 4883e901 sub rcx, 1
+0x38e0ae6 488b842480010000 mov rax, qword ptr [rsp + 0x180]
+0x38e0aee 0f82f1010000 jb 0x38e0ce5
+0x38e0af4 48898c24d0000000 mov qword ptr [rsp + 0xd0], rcx
+0x38e0afc 4a8b84f0d0080000 mov rax, qword ptr [rax + r14*8 + 0x8d0]
+0x38e0b04 e933ffffff jmp 0x38e0a3c
+0x38e0b60 488db42440010000 lea rsi, [rsp + 0x140]
+0x38e0b68 4c89ff mov rdi, r15
+0x38e0b6b e82025c700 call 0x4553090
+0x38e0b70 a801 test al, 1
+0x38e0b72 0f856d010000 jne 0x38e0ce5
+0x38e0b78 493b5718 cmp rdx, qword ptr [r15 + 0x18]
+0x38e0b7c 0f8363010000 jae 0x38e0ce5
+0x38e0b82 49035710 add rdx, qword ptr [r15 + 0x10]
+0x38e0b86 31c0 xor eax, eax
+0x38e0b88 4c39f2 cmp rdx, r14
+0x38e0b8b 490f43c6 cmovae rax, r14
+0x38e0b8f 4829c2 sub rdx, rax
+0x38e0b92 498b4708 mov rax, qword ptr [r15 + 8]
+0x38e0b96 4869cad0000000 imul rcx, rdx, 0xd0
+0x38e0b9d 4c8d3c08 lea r15, [rax + rcx]
+0x38e0ba1 4983c718 add r15, 0x18
+0x38e0ba5 4c8bb42488010000 mov r14, qword ptr [rsp + 0x188]
+0x38e0bad 498b4608 mov rax, qword ptr [r14 + 8]
+0x38e0c0d 4c89ff mov rdi, r15
+0x38e0c10 ff155a44c002 call qword ptr [rip + 0x2c0445a]
+0x38e0c16 4989c6 mov r14, rax
+0x38e0c19 488d7c2450 lea rdi, [rsp + 0x50]
+0x38e0c1e 488d9424e0000000 lea rdx, [rsp + 0xe0]
+0x38e0c26 4c89fe mov rsi, r15
+0x38e0c29 ff156162c002 call qword ptr [rip + 0x2c06261]
+0x38e09a1 imm 0x8000000000000001 mutation rejected
+0x38e0a89 imm 0x14 mutation rejected
+0x38e0aa0 imm 0xb8 mutation rejected
+0x38e0b96 imm 0xd0 mutation rejected
+0x38e0ba1 imm 0x18 mutation rejected
+0x38e0a06 imm 0x38e0b60 mutation rejected
+0x38e0a13 imm 0x38e0ce5 mutation rejected
+0x38e0ab3 imm 0x38e0a80 mutation rejected
+0x38e0ac2 imm 0x38e0ba5 mutation rejected
+0x38e0aee imm 0x38e0ce5 mutation rejected
+0x38e0b04 imm 0x38e0a3c mutation rejected
+0x38e0b6b imm 0x4553090 mutation rejected
+0x38e0b72 imm 0x38e0ce5 mutation rejected
+0x38e0b7c imm 0x38e0ce5 mutation rejected
+0x38e09ff disp -0x1 mutation rejected
+0x38e0a3c disp 0x7f0 mutation rejected
+0x38e0a43 disp 0x8ce mutation rejected
+0x38e0a52 disp -0xb0 mutation rejected
+0x38e0afc disp 0x8d0 mutation rejected
+0x38e0b78 disp 0x18 mutation rejected
+0x38e0b82 disp 0x10 mutation rejected
+0x38e0b92 disp 0x8 mutation rejected
+dev
+running 65 tests
+.................................................................
+test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 8 tests
+........
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 6 tests
+......
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 5 tests
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 6 tests
+......
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 23 tests
+.......................
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 7 tests
+.......
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 6 tests
+......
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 13 tests
+.............
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 7 tests
+.......
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+release
+running 65 tests
+.................................................................
+test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 8 tests
+........
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 6 tests
+......
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 5 tests
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 6 tests
+......
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 23 tests
+.......................
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 7 tests
+.......
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 6 tests
+......
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 13 tests
+.............
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 7 tests
+.......
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out

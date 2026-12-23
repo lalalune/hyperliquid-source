@@ -302,7 +302,8 @@ class Machine(cpu.Machine):
 def build_tree(m, keys, fanout):
     """Lay out a BTreeSet<[u8;20]> of uniform depth: node len u16 +0xe6, keys +8 stride 0x14,
     edges +0xe8. Returns (root, height)."""
-    if type(fanout) is not int or fanout < 1:
+    # fanout 0 is the empty tree: a root node with zero keys
+    if type(fanout) is not int or fanout < (1 if keys else 0):
         raise Fail(f"fanout must be an exact positive int, got {fanout!r}")
     keys = sorted(keys)
     nodes = [0]
@@ -438,7 +439,7 @@ def record(case, code, line107, line123, variant=None):
     _exact_int("flag", case["flag"], 64)
     _exact_int("sealed", case["sealed"], 8)
     _exact_int("pred", case["pred"], 8)
-    if type(case["fanout"]) is not int or case["fanout"] < 1:
+    if type(case["fanout"]) is not int or case["fanout"] < (1 if case["members"] else 0):
         raise Fail(f"fanout must be an exact positive int, got {case['fanout']!r}")
     if case["prior"] is not None:
         _exact_int("prior", case["prior"], 64)

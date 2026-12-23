@@ -1,0 +1,62 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x564d700 0x564df8c
+FDE 0x1630c90 0x16352c2
+FDE 0x164df60 0x1653a7f
+0x564d9a0 488d2d17ce2dfb
+0x92a7be 636861696e
+0x564d9d3 c784241002000025040000
+0x564daa5 ff154542e900
+0x1633e56 e835ceffff
+0x1633e5b 488b5c247048b800000000000000804839c3
+0x1633e6d 0f85a8060000
+0x16343d1 ff15e1d8ea04
+0x163451b|f30f6f442478|movdqu|xmm0, xmmword ptr [rsp + 0x78]
+0x1634521|0f108c2488000000|movups|xmm1, xmmword ptr [rsp + 0x88]
+0x1634529|0f10942498000000|movups|xmm2, xmmword ptr [rsp + 0x98]
+0x1634531|0f299424a0010000|movaps|xmmword ptr [rsp + 0x1a0], xmm2
+0x1634539|0f298c2490010000|movaps|xmmword ptr [rsp + 0x190], xmm1
+0x1634541|660f7f842480010000|movdqa|xmmword ptr [rsp + 0x180], xmm0
+0x163454a|488dbc2430010000|lea|rdi, [rsp + 0x130]
+0x1634552|e8e9670000|call|0x163ad40
+0x1634557|488bb42400010000|mov|rsi, qword ptr [rsp + 0x100]
+0x163455f|4885f6|test|rsi, rsi
+0x1634562|7410|je|0x1634574
+0x1634564|488bbc2408010000|mov|rdi, qword ptr [rsp + 0x108]
+0x163456c|31d2|xor|edx, edx
+0x163456e|ff152cafea04|call|qword ptr [rip + 0x4eaaf2c]
+0x1634574|660f6f842480010000|movdqa|xmm0, xmmword ptr [rsp + 0x180]
+0x163457d|0f288c2490010000|movaps|xmm1, xmmword ptr [rsp + 0x190]
+0x1634585|0f289424a0010000|movaps|xmm2, xmmword ptr [rsp + 0x1a0]
+0x163458d|488b442458|mov|rax, qword ptr [rsp + 0x58]
+0x1634592|0f115028|movups|xmmword ptr [rax + 0x28], xmm2
+0x1634596|0f114818|movups|xmmword ptr [rax + 0x18], xmm1
+0x163459a|f30f7f4008|movdqu|xmmword ptr [rax + 8], xmm0
+0x163459f|488918|mov|qword ptr [rax], rbx
+0x16345a2|488b742420|mov|rsi, qword ptr [rsp + 0x20]
+0x16345a7|4885f6|test|rsi, rsi
+0x16345aa|7410|je|0x16345bc
+0x16345ac|488bbc2428010000|mov|rdi, qword ptr [rsp + 0x128]
+0x16345b4|31d2|xor|edx, edx
+0x16345b6|ff15e4aeea04|call|qword ptr [rip + 0x4eaaee4]
+0x16345bc|4d85ed|test|r13, r13
+0x16345bf|0f841b060000|je|0x1634be0
+0x16345c5|488b7c2418|mov|rdi, qword ptr [rsp + 0x18]
+0x16345ca|4c89ee|mov|rsi, r13
+0x16345cd|e906060000|jmp|0x1634bd8
+0x1634bd8|31d2|xor|edx, edx
+0x1634bda|ff15c0a8ea04|call|qword ptr [rip + 0x4eaa8c0]
+0x1634be0|488b442458|mov|rax, qword ptr [rsp + 0x58]
+0x1634be5|4881c498020000|add|rsp, 0x298
+0x1634bec|5b|pop|rbx
+0x1634bed|415c|pop|r12
+0x1634bef|415d|pop|r13
+0x1634bf1|415e|pop|r14
+0x1634bf3|415f|pop|r15
+0x1634bf5|5d|pop|rbp
+0x1634bf6|c3|ret|
+error continuation 44 instructions, parent validation unreachable
+inverted branch control reaches parent validation
+cleanup call 0x1634552 -> 0x163ad40
+cleanup call 0x163456e -> 0x635de30
+cleanup call 0x16345b6 -> 0x635de30
+cleanup call 0x1634bda -> 0x635de30

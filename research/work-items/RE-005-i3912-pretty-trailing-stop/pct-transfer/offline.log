@@ -1,0 +1,64 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'fde': 15686868, 'cie': 13266648, 'start': 74269072, 'end': 74271739, 'lsda': None} 04816dcb5b110b69011e539ff5feafe272836f72eac25a1b334ced73a0554b50
+_ZN86_$LT$tagged_arm_rmp..TrailingStopOrderAction$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17hcc9c982e8e41d915E {'fde': 105544, 'cie': 92456, 'start': 407760, 'end': 410430, 'lsda': None} 7753e5731455b10e53962c085dd0bc331ddf819cfbb5b0923ea2c7a334bdefef b4a92816cdefff7cb52134dede4f6fdcf87fcc168003d32ff9a18789097744dd 83 61
+full False ([('store8', 'buf', 'len', 34), ('length', ('inc', 'len')), ('escape', 'vec', 'pct', 3)], {'rax': ('escaped', 'rax'), 'rbx': 'payload', 'rbp': 'serializer', 'rsi': 'escaped-len', 'rdi': ('escaped', 'rdi'), 'rdx': ('escaped', 'rdx'), 'rcx': ('escaped', 'rcx'), 'r8': ('escaped', 'r8'), 'r9': ('escaped', 'r9'), 'r10': ('escaped', 'r10'), 'r11': ('escaped', 'r11'), 'r12': ('inc', 'len'), 'r13': 'r13', 'r14': 'r14', 'r15': 'vec', 'rsp': 'rsp'}, {'qword ptr [r15]': 'escaped-cap', 'qword ptr [r15 + 8]': 'escaped-buf', 'qword ptr [r15 + 0x10]': 'escaped-len', 'qword ptr [rsp + 0x18]': 'payload', 'qword ptr [rsp + 0x10]': 'serializer'}, ('escaped-cap', 'escaped-len'))
+0x46d45c8 1080 498b37 mov rsi, qword ptr [r15]
+0x46d45cb 1083 4c39e6 cmp rsi, r12
+0x46d45ce 1086 0f849f040000 je 0x8e3
+0x46d4a73 2275 ba01000000 mov edx, 1
+0x46d4a78 2280 b901000000 mov ecx, 1
+0x46d4a7d 2285 41b801000000 mov r8d, 1
+0x46d4a83 2291 4c89ff mov rdi, r15
+0x46d4a86 2294 e8858eceff call 0xffffffffffce9780
+0x46d4a8b 2299 4d8b6710 mov r12, qword ptr [r15 + 0x10]
+0x46d4a8f 2303 e940fbffff jmp 0x444
+0x46d45d4 1092 498b4708 mov rax, qword ptr [r15 + 8]
+0x46d45d8 1096 42c6042022 mov byte ptr [rax + r12], 0x22
+0x46d45dd 1101 49ffc4 inc r12
+0x46d45e0 1104 4d896710 mov qword ptr [r15 + 0x10], r12
+0x46d45e4 1108 488d35616010fc lea rsi, [rip - 0x3ef9f9f]
+0x46d45eb 1115 ba03000000 mov edx, 3
+0x46d45f0 1120 4c89ff mov rdi, r15
+0x46d45f3 1123 e8b8c2f9ff call 0xfffffffffff9c720
+0x46d45f8 1128 498b7710 mov rsi, qword ptr [r15 + 0x10]
+0x46d45fc 1132 493937 cmp qword ptr [r15], rsi
+0x46d45ff 1135 488b5c2418 mov rbx, qword ptr [rsp + 0x18]
+0x46d4604 1140 488b6c2410 mov rbp, qword ptr [rsp + 0x10]
+0x46d4609 1145 0f8485040000 je 0x904
+0x63d08 1080 4d3927 cmp qword ptr [r15], r12
+0x63d0b 1083 0f84a2040000 je 0x8e3
+0x641b3 2275 ba01000000 mov edx, 1
+0x641b8 2280 b901000000 mov ecx, 1
+0x641bd 2285 41b801000000 mov r8d, 1
+0x641c3 2291 4c89ff mov rdi, r15
+0x641c6 2294 4c89e6 mov rsi, r12
+0x641c9 2297 e802120000 call 0x1b00
+0x641ce 2302 4d8b6710 mov r12, qword ptr [r15 + 0x10]
+0x641d2 2306 e93afbffff jmp 0x441
+0x63d11 1089 488b5c2418 mov rbx, qword ptr [rsp + 0x18]
+0x63d16 1094 488b6c2410 mov rbp, qword ptr [rsp + 0x10]
+0x63d1b 1099 498b4708 mov rax, qword ptr [r15 + 8]
+0x63d1f 1103 42c6042022 mov byte ptr [rax + r12], 0x22
+0x63d24 1108 49ffc4 inc r12
+0x63d27 1111 4d896710 mov qword ptr [r15 + 0x10], r12
+0x63d2b 1115 488d35a1dbfaff lea rsi, [rip - 0x5245f]
+0x63d32 1122 ba03000000 mov edx, 3
+0x63d37 1127 4c89ff mov rdi, r15
+0x63d3a 1130 e8a1f5ffff call 0xfffffffffffffa10
+0x63d3f 1135 498b7710 mov rsi, qword ptr [r15 + 0x10]
+0x63d43 1139 493937 cmp qword ptr [r15], rsi
+0x63d46 1142 0f848b040000 je 0x907
+full True ([('reserve', 'vec', 'len', 1, 1, 1), ('store8', 'grown-buf', 'grown-len', 34), ('length', ('inc', 'grown-len')), ('escape', 'vec', 'pct', 3)], {'rax': ('escaped', 'rax'), 'rbx': 'payload', 'rbp': 'serializer', 'rsi': 'escaped-len', 'rdi': ('escaped', 'rdi'), 'rdx': ('escaped', 'rdx'), 'rcx': ('escaped', 'rcx'), 'r8': ('escaped', 'r8'), 'r9': ('escaped', 'r9'), 'r10': ('escaped', 'r10'), 'r11': ('escaped', 'r11'), 'r12': ('inc', 'grown-len'), 'r13': 'r13', 'r14': 'r14', 'r15': 'vec', 'rsp': 'rsp'}, {'qword ptr [r15]': 'escaped-cap', 'qword ptr [r15 + 8]': 'escaped-buf', 'qword ptr [r15 + 0x10]': 'escaped-len', 'qword ptr [rsp + 0x18]': 'payload', 'qword ptr [rsp + 0x10]': 'serializer'}, ('escaped-cap', 'escaped-len'))
+_ZN86_$LT$tagged_arm_rmp..TrailingStopOrderAction$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17hcc9c982e8e41d915E {'fde': 105544, 'cie': 92456, 'start': 407760, 'end': 410430, 'lsda': None} 7753e5731455b10e53962c085dd0bc331ddf819cfbb5b0923ea2c7a334bdefef b4a92816cdefff7cb52134dede4f6fdcf87fcc168003d32ff9a18789097744dd 83 61
+full False ([('store8', 'buf', 'len', 34), ('length', ('inc', 'len')), ('escape', 'vec', 'pct', 3)], {'rax': ('escaped', 'rax'), 'rbx': 'payload', 'rbp': 'serializer', 'rsi': 'escaped-len', 'rdi': ('escaped', 'rdi'), 'rdx': ('escaped', 'rdx'), 'rcx': ('escaped', 'rcx'), 'r8': ('escaped', 'r8'), 'r9': ('escaped', 'r9'), 'r10': ('escaped', 'r10'), 'r11': ('escaped', 'r11'), 'r12': ('inc', 'len'), 'r13': 'r13', 'r14': 'r14', 'r15': 'vec', 'rsp': 'rsp'}, {'qword ptr [r15]': 'escaped-cap', 'qword ptr [r15 + 8]': 'escaped-buf', 'qword ptr [r15 + 0x10]': 'escaped-len', 'qword ptr [rsp + 0x18]': 'payload', 'qword ptr [rsp + 0x10]': 'serializer'}, ('escaped-cap', 'escaped-len'))
+full True ([('reserve', 'vec', 'len', 1, 1, 1), ('store8', 'grown-buf', 'grown-len', 34), ('length', ('inc', 'grown-len')), ('escape', 'vec', 'pct', 3)], {'rax': ('escaped', 'rax'), 'rbx': 'payload', 'rbp': 'serializer', 'rsi': 'escaped-len', 'rdi': ('escaped', 'rdi'), 'rdx': ('escaped', 'rdx'), 'rcx': ('escaped', 'rcx'), 'r8': ('escaped', 'r8'), 'r9': ('escaped', 'r9'), 'r10': ('escaped', 'r10'), 'r11': ('escaped', 'r11'), 'r12': ('inc', 'grown-len'), 'r13': 'r13', 'r14': 'r14', 'r15': 'vec', 'rsp': 'rsp'}, {'qword ptr [r15]': 'escaped-cap', 'qword ptr [r15 + 8]': 'escaped-buf', 'qword ptr [r15 + 0x10]': 'escaped-len', 'qword ptr [rsp + 0x18]': 'payload', 'qword ptr [rsp + 0x10]': 'serializer'}, ('escaped-cap', 'escaped-len'))
+rejected 0x46d45ce 1086
+rejected 0x46d45dc 1100
+rejected 0x46d45ec 1116
+rejected 0x46d4603 1139
+rejected 0x46d4608 1144
+rejected 0x46d4a87 2295
+rejected 0x63d15 1093
+rejected 0x63d1a 1098
+rejected 0x641c8 2296
+rejected 0x63d3b 1131
+PASS

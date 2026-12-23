@@ -2041,22 +2041,35 @@
       "end": 74913370,
       "target_body_sha256": "42a37dbf8d9b6a146327b41470416cde070ebc827dfadb5eab9e9f24132ab677",
       "source": {
-        "path": "research/work-items/RE-012-node115-ip-semaphore-constructor/rebuilt.hex",
+        "path": "research/work-items/RE-012-node115-pool-live-rebuild/placed.hex",
         "encoding": "hex",
         "offset": 0,
-        "body_sha256": "4e377a46b78ea11d067a8c3ba1c34b10642b4524faa42c7dc0cf20cbc737d371",
+        "body_sha256": "42a37dbf8d9b6a146327b41470416cde070ebc827dfadb5eab9e9f24132ab677",
         "length": 1402
       },
-      "source_kind": "first-party rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with caller or table binding",
-      "evidence": "research/work-items/RE-012-node115-ip-semaphore-constructor/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-node115-ip-semaphore-constructor/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 ThinLTO constructor with independently resolved link fields",
+      "boundary_basis": "Complete #115 .eh_frame FDE and Rust STT_FUNC. All 40 fields placed from disjoint callers, other FDEs and ELF data with the entire constructor withheld.",
+      "evidence": "research/work-items/RE-012-node115-pool-live-rebuild/placement.json",
+      "relocations": null,
+      "prior_candidate": {
+        "source": {
+          "path": "research/work-items/RE-012-node115-ip-semaphore-constructor/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "body_sha256": "4e377a46b78ea11d067a8c3ba1c34b10642b4524faa42c7dc0cf20cbc737d371",
+          "length": 1402
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with caller or table binding",
+        "evidence": "research/work-items/RE-012-node115-ip-semaphore-constructor/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-ip-semaphore-constructor/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

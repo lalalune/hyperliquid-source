@@ -221,7 +221,7 @@ class ConfigCleanup115Tests(unittest.TestCase):
         self.assertEqual(scan.root_case(3, 0xa000, True), 'lstat_error')
         self.assertEqual(scan.root_case(3, 0xa000, False), 'unlink')
         self.assertEqual(scan.root_case(1, 0x4000), 'tree')
-        for child in (0, 1):
+        for child in (False, True):
             self.assertEqual(scan.open_failure_case(child, 4), 'retry_open')
             for error in (20, 40):
                 self.assertEqual(scan.open_failure_case(child, error),

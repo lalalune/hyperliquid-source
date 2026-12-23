@@ -1733,25 +1733,25 @@ def render(image, per_twin, rows_every, next_count):
     total = sum(counts.values())
     files = {}
     files["cases.tsv"] = "owner\tcase\toutcome\tlabel\tring length after\tstub events\n" + table(
-        (hex(OWNERS[t]["owner"]), n, k, label, ln, e) for t, n, k, label, ln, e in rows)
-    files["outcomes.tsv"] = "owner\toutcome\tcases\n" + table((hex(OWNERS[t]["owner"]), k, outcomes[(t, k)]) for t, k in sorted(outcomes))
+        [(hex(OWNERS[t]["owner"]), n, k, label, ln, e) for t, n, k, label, ln, e in rows])
+    files["outcomes.tsv"] = "owner\toutcome\tcases\n" + table([(hex(OWNERS[t]["owner"]), k, outcomes[(t, k)]) for t, k in sorted(outcomes)])
     files["owners.tsv"] = "owner\tstart\tend\tbytes\tinstructions\tstepped\tkey callee\tlookup callee\tinsert callee\n" + table(
-        (hex(OWNERS[c[0]]["owner"]),) + c[1:] + (hex(OWNERS[c[0]]["key"]), hex(OWNERS[c[0]]["lookup"]), hex(OWNERS[c[0]]["insert"]))
-        for c in coverage)
+        [(hex(OWNERS[c[0]]["owner"]),) + c[1:] + (hex(OWNERS[c[0]]["key"]), hex(OWNERS[c[0]]["lookup"]), hex(OWNERS[c[0]]["insert"]))
+        for c in coverage])
     files["owner_differences.tsv"] = "index\tva first\tva second\twhat\tfirst\tsecond\n" + table(
-        tuple(tsv_cell(cell) for cell in row) for row in twin_differences(image))
+        [tuple(tsv_cell(str(cell)) for cell in row) for row in twin_differences(image)])
     files["mutants.tsv"] = "owner\tinstruction va\tkind\tpatched byte va\tnew byte\tresult\tstage\n" + table(
-        (hex(OWNERS[t]["owner"]), hex(v), k, hex(a), hex(b), r, s) for t, v, k, a, b, r, s in mutants)
+        [(hex(OWNERS[t]["owner"]), hex(v), k, hex(a), hex(b), r, s) for t, v, k, a, b, r, s in mutants])
     files["variants.tsv"] = "variant\tmeaning\tfirst case where the bytes disagree\tdisagreeing cases\tcases tried\n" + table(variants)
     files["controls.tsv"] = "control\tdetected\n" + table(controls)
     files["next_cases.tsv"] = "case\tstate kind\toutcome\tlabel\trax\n" + table(
-        (n, k, o, label, rax) for n, k, o, label, rax in next_rows)
-    files["next_outcomes.tsv"] = "state kind\toutcome\tcases\n" + table((k, o, next_outcomes[(k, o)]) for k, o in sorted(next_outcomes))
+        [(n, k, o, label, rax) for n, k, o, label, rax in next_rows])
+    files["next_outcomes.tsv"] = "state kind\toutcome\tcases\n" + table([(k, o, next_outcomes[(k, o)]) for k, o in sorted(next_outcomes)])
     files["next_mutants.tsv"] = "instruction va\tkind\tpatched byte va\tnew byte\tresult\tstage\n" + table(next_mutants)
     files["next_variants.tsv"] = "variant\tmeaning\tfirst case where the bytes disagree\tdisagreeing cases\tcases tried\n" + table(next_variants)
     next_detected = sum(1 for row in next_mutants if row[4] == "detected")
     files["equivalent-mutants.tsv"] = "mutant\taddress\treason\n" + table(
-        ("next function immediate flip", row[0], EQUIVALENT_NEXT[int(row[0], 16)]) for row in equivalent)
+        [("next function immediate flip", row[0], EQUIVALENT_NEXT[int(row[0], 16)]) for row in equivalent])
     next_variants_detected = sum(1 for row in next_variants if row[3] > 0)
     summary = dict(binary_sha256=SHA256, cases=total, mismatches=len(mismatches), per_twin=per_twin,
                    next=dict(function=hex(NEXT), bytes=next_end - next_start, instructions=len(next_decoded), stepped=next_stepped,

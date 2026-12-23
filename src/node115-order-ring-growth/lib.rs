@@ -9,6 +9,9 @@ pub type Row = [u8; 32];
 pub mod append;
 pub mod cache;
 pub mod consume;
+pub mod flat;
+pub mod prune;
+pub mod tree;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {

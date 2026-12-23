@@ -817,7 +817,7 @@ def produce(image, out):
                for first in (1, 2, 3) for second in (1, 2, 3)
                for bits in (0, 0x4000, 0x8000, 0xa000)))
     write_tsv(out, 'open-error-cases.tsv', ('child_flag', 'errno', 'selected_route'),
-              ((child, errno, open_failure_case(child, errno))
+              ((child, errno, open_failure_case(bool(child), errno))
                for child in (0, 1) for errno in (2, 4, 13, 20, 40, 255)))
     write_tsv(out, 'entry-cases.tsv', ('name_hex', 'type_byte', 'selected_route'),
               ((name.hex(), typ, entry_case(name, typ)) for name in (b'.', b'..', b'x') for typ in range(256)))

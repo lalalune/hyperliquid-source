@@ -1,5 +1,8 @@
 //! Bounded model of the node #115 MessagePack `deserialize_any` state machine.
 
+mod numeric;
+pub use numeric::{deserialize_any_with_numbers, Number};
+
 pub const TARGET_SHA256: &str = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301";
 const SIMPLE_EOF: u64 = 0x0025_0000_0003;
 const STATIC_EOF: u64 = 0x641_ccb0;

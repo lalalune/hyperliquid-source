@@ -439,22 +439,27 @@ where
                     // (0x162ce1d..0x162ce55). Scan errors precede finalization.
                     let next = items.get(idx)
                         .ok_or_else(|| CliError::MissingOptionValue(name.to_string()))?;
-                    let captured = !sub.uses_common_run_options()
-                        || matches!(name, "replica-cmds-style" | "write-user-clearinghouse-states");
-                    if captured && let Some(action) = display_action(next, subcommand) {
+                    // Local run values (--data-dir/--http-bind/--loopback-*)
+                    // follow the same pending-value rule as the captured
+                    // options: a following switch is not their value, so
+                    // `--data-dir --dry-run` reports the missing value
+                    // instead of using "--dry-run" as the directory and
+                    // dropping the switch. Attached `--data-dir=-x` still
+                    // spells a leading-hyphen value.
+                    if let Some(action) = display_action(next, subcommand) {
                         return Ok(action);
                     }
-                    if captured && node_runtime::cli::starts_option_token(next) {
+                    if node_runtime::cli::starts_option_token(next) {
                         missing_value.get_or_insert(name);
                         continue;
                     }
                     next.clone()
                 }
             };
-            if let Some(previous) = values.insert(name.to_string(), val)
-                && (!sub.uses_common_run_options()
-                    || matches!(name, "replica-cmds-style" | "write-user-clearinghouse-states"))
-            {
+            // Repeated values are an error for local run options too,
+            // not a silent last-wins override of e.g. --data-dir or
+            // the --loopback-peers list.
+            if let Some(previous) = values.insert(name.to_string(), val) {
                 earlier_values.push((name, previous));
             }
             idx += 1;

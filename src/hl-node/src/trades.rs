@@ -16,6 +16,7 @@ use action_wire::Address;
 use chrono::{Datelike, NaiveDate};
 use dex_registry::registry::Pdi;
 use exchange::action_dispatch::accounts::AccountState;
+use exchange::action_dispatch::referral_code;
 use exchange::action_dispatch::schedule_cancel::Volume;
 use exchange::action_dispatch::sub_accounts;
 use exchange::action_dispatch::vault::{self, FeeRoutes};
@@ -419,6 +420,11 @@ impl Live {
         &mut self.accounts.sub_accounts
     }
 
+    /// Both fee credits and registrations change this state during a block.
+    pub fn referrals(&mut self) -> &mut referral_code::State {
+        &mut self.accounts.referrals
+    }
+
     /// The price, the fees and the sum of the changes of balances, but no vault.
     pub fn vaults(&mut self) -> &mut vault::State {
         &mut self.accounts.vaults
@@ -442,7 +448,7 @@ impl Live {
         }
         let context = PerpExecutionContext {
             accounts: &mut self.accounts,
-            // Only referrals and builders read the mode, and there are none here.
+            // Only referred users and builders read the mode. Registering a code does not link users.
             mode: 0,
             maker_builders: &BTreeMap::new(),
         };
@@ -455,9 +461,9 @@ impl Live {
             // Books here do not store that the size follows the position.
             return Err("a resting order without a size is not implemented".into());
         }
-        for (fill, _) in &execution.sweep.fills {
-            for side in 0..2 {
-                self.record(ex, fill, side)?;
+        for (fill, settled) in &execution.sweep.fills {
+            for (side, charge) in settled.applied.fees.charges.iter().enumerate() {
+                self.record(ex, fill, side, charge.is_some())?;
             }
         }
         self.closed.extend(&execution.sweep.progress.users.closed_or_flipped);
@@ -465,11 +471,19 @@ impl Live {
     }
 
     /// The calls of `0x2419810` for one side of a fill.
-    fn record(&mut self, ex: &mut Exchange, fill: &PerpFill, side: usize) -> Result<(), String> {
+    fn record(&mut self, ex: &mut Exchange, fill: &PerpFill, side: usize, charged: bool) -> Result<(), String> {
         let user = fill.sides[side].user;
         let price = self.accounts.vaults.price.ok_or("no price of the collateral")?;
         // The main DEX has no third part.
         let (scaled, raw, _) = compute_fill_fee_triple(fill.notional, price, false, false, None);
+        // 0x4489b34 skips the credit at 0x4489b71 for tag 2. Both paths still
+        // reach 0x4489dbd and count toward the DEX volume below.
+        if charged && fill.price != 0 {
+            let quote = main_dex(ex)?.quote_token.0;
+            let credits = self.accounts.referrals.volume_rows.entry(user).or_default();
+            let amount = credits.entry(quote).or_default();
+            *amount = amount.saturating_add(scaled);
+        }
         let volumes = &mut ex.open_orders.volumes.perpetual;
         if volumes.is_empty() {
             volumes.push(BTreeMap::new());

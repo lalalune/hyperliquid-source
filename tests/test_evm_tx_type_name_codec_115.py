@@ -156,12 +156,14 @@ class EvmTxTypeNameCodec115(unittest.TestCase):
                     self.assertEqual(calls, [('signature', 0xe0), ('payload', 0x10)])
 
     def test_envelope_flag_read_at_byte_width(self):
-        # The struct-as-map flag is the single byte at serializer +0x1b
-        # (run_envelope stores flag << 24, Machine.store masks to the qword),
-        # so wide/negative spellings of 0/1 reconstruct as 0/1.
+        # The struct-as-map flag is the single byte at serializer +0x1b: the body
+        # ignores the bits a wide word leaves beside it (run_envelope stores
+        # flag << 24, masked to the qword); the model takes only the byte.
         for wide, flag in ((0x100, 0), (0x101, 1), (-0x100, 0), (-0xFF, 1)):
-            self.assertEqual(codec.recon_envelope(0, wide, 256, 0, None),
+            self.assertEqual(self.envelope(ENV1, 0, wide, 256, 0),
                              codec.recon_envelope(0, flag, 256, 0, None), wide)
+            with self.assertRaisesRegex(ValueError, 'flag out of domain'):
+                codec.recon_envelope(0, wide, 256, 0, None)
         # A flag byte whose shifted header spelling exceeds one byte is
         # stored truncated, like the native byte store.
         self.assertEqual(codec.recon_envelope(0, 0x11, 256, 0, None)[0][0], 0x82)

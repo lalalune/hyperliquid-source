@@ -91,8 +91,10 @@ CENSUS = {
 }
 
 # (start VA, end VA) FDE bounds from .eh_frame: slot-release helper.
+# The recorded 512-byte release range ends with one int3 padding byte
+# that the .eh_frame entry does not cover.
 FDES = [
-    (0x63B0780, 0x63B0980),
+    (0x63B0780, 0x63B097F),
 ]
 
 MANIFEST_NAMES = [
@@ -788,7 +790,7 @@ def _validate_tables():
         raise ValueError("FDES table is not exact")
     for lo, hi in FDES:
         _range_pair(lo, hi, "FDE range")
-    if sorted(FDES) != [(0x63B0780, 0x63B0980)]:
+    if sorted(FDES) != [(0x63B0780, 0x63B097F)]:
         raise ValueError("FDES table is not exact")
     if (type(MANIFEST_NAMES) is not list or len(MANIFEST_NAMES) != 16
             or len(set(MANIFEST_NAMES)) != 16 or any(
@@ -1428,6 +1430,10 @@ def check_fde(data=None):
         _require([fde for fde in fdes if fde[0] == lo] == [(lo, hi)],
                  "FDE bounds %#x..%#x not found exactly once"
                  % (lo, hi))
+    text_addr, text_off, _text_size, _entsize = sections[".text"]
+    pad_off = text_off + 0x63B097F - text_addr
+    _require(data[pad_off:pad_off + 1] == b"\xcc",
+             "release range padding is not int3")
     print("FDE bounds ok: %d FDEs" % len(FDES))
 
 
