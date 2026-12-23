@@ -1,0 +1,77 @@
+RE-010 #3924 stakingLinkDisableTradingUser in local blocks
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Offline output. Local paths, dependency warnings and unrelated test names omitted.
+
+Initial base 9060a07a466f2897a6b14ce25233029a82fb0c11 with the signed request test only
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test block_actions disabling_an_unlinked_trader
+running 1 test
+test disabling_an_unlinked_trader_refuses_one_action_and_spends_its_nonce ... FAILED
+
+failures:
+
+---- disabling_an_unlinked_trader_refuses_one_action_and_spends_its_nonce stdout ----
+
+thread 'disabling_an_unlinked_trader_refuses_one_action_and_spends_its_nonce' (4150051) panicked at tests/block_actions.rs:115:59:
+called `Result::unwrap()` on an `Err` value: BlockActions("action 0: stakingLinkDisableTradingUser is not implemented")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    disabling_an_unlinked_trader_refuses_one_action_and_spends_its_nonce
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 20 filtered out; finished in 7.26s
+
+error: test failed, to rerun pass `--test block_actions`
+
+Candidate
+
+$ python3 -B research/work-items/RE-010-i3924-disable-trader-block/verify.py
+RE-010 #3924 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2bdaef3 -> 0x2c149b0
+0x2bdc5ef -> 0x2cfe960
+0x2c14c8c -> 0x2cfe960
+0x54a4133 -> 0x55188d0
+0x55fa4eb -> 0x58c3680
+0x5518ee0 -> 0x58c3680
+0x54a36c3 -> 0x5526f10
+0x55fb5bb -> 0x58c3830
+0x5527520 -> 0x58c3830
+59 inputs x 6 entries x 2 link layouts x first and repeat 27 accepted 32 rejected per path
+642 rows x 3 copies after insertion, 92 distinct action indices
+three copies: before/after, reversal, two-hop limit and vault precedence ok
+detected 0x2cfea05 01->02
+detected 0x2cfea59 01->02
+detected 0x2cfead4 6f->6e
+detected 0x2cfea91 ff->fe
+detected 0x2c114de 20->21
+detected 0x2c16a1e 36->37
+detected 0x2c12163 11->10
+
+$ python3 -m unittest tests.test_action_dispatch_behavior_emulation_115 tests.test_link_staking_path_115 tests.test_cloid_tracker_restore_115
+.........................................
+----------------------------------------------------------------------
+Ran 41 tests in 78.356s
+
+OK
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/action-dispatch/Cargo.toml --test handler_admission --test replies --test behavior_emulation_115
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test disabling_a_linked_trader_persists_for_both_admission_keys ... ok
+test result: ok. 116 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib -- block_actions::tests trades::tests ledgers::tests modify::tests vault_address::tests user_vaults::tests sub_accounts::tests engine::evm_kv_atomicity_tests
+test block_actions::tests::disable_trader::a_finalized_peer_can_restrict_the_trader_in_the_same_block ... ok
+test block_actions::tests::disable_trader::lookup_checks_the_source_and_at_most_two_leaders_before_sub_account_fallback ... ok
+test block_actions::tests::disable_trader::restriction_uses_the_account_but_the_nonce_belongs_to_the_agent ... ok
+test block_actions::tests::disable_trader::restrictions_must_be_complete_sorted_and_unique_on_restore ... ok
+test block_actions::tests::disable_trader::disable_and_repeat_match_six_entries_in_both_link_layouts ... ok
+test block_actions::tests::disable_trader::reducing_and_length_decisions_match_the_outer_entries ... ok
+test engine::evm_kv_atomicity_tests::disable_trader_and_the_next_signed_action_commit_together ... ok
+test result: ok. 104 passed; 0 failed; 0 ignored; 0 measured; 189 filtered out; finished in 6.26s
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test trades --test block_actions --test account_settings
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.55s
+test disabling_an_unlinked_trader_refuses_one_action_and_spends_its_nonce ... ok
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.35s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.52s

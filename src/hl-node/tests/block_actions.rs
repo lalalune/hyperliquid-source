@@ -361,6 +361,25 @@ fn link_staking_user_checks_presence_and_charges_the_nonce_even_on_rejection() {
     assert_eq!(run(&mut engine, NOW + 3, &[next, first]), [ActionResult::Rejected(0xcd), ActionResult::Rejected(0xcd)]);
 }
 
+#[test]
+fn disabling_an_unlinked_trader_refuses_one_action_and_spends_its_nonce() {
+    let dir = Dir::new("disable-trader");
+    let mut engine = dir.open();
+    let action = UserAction::StakingLinkDisableTradingUser { trading_user: [0x62; 20], nonce: NOW };
+    let mut signature_chain_id_le = [0; 32];
+    signature_chain_id_le[..3].copy_from_slice(&[0xee, 0x6e, 0x06]);
+    let chain = ChainSelector::Testnet;
+    let body = UserSignedAction { signature_chain_id_le, chain, action }.encode(ContainerMode::Map, DataMode::Binary).unwrap();
+    let request = signed(&body, NOW);
+    let named = SignedAction { vault_address: Some([0x77; 20]), ..request };
+    let noop = signed(NOOP, NOW);
+    open_accounts(&mut engine, &[noop]);
+    assert_eq!(
+        run(&mut engine, NOW, &[named, request, request, noop]),
+        [ActionResult::Rejected(0x15), ActionResult::Rejected(0x16f), ActionResult::Rejected(0xcd), ActionResult::Noop]
+    );
+}
+
 fn convert(signers: &str, nonce: u64) -> Vec<u8> {
     let action = UserAction::ConvertToMultiSigUser { signers, nonce };
     let mut signature_chain_id_le = [0; 32];
