@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-p01guard-15ab1f0",
+   "label": "core::ptr::drop_in_place::<T> for a node-runtime temp-file guard (0x15ab1f0): T holds a String path; its inlined Drop calls base::fu::remove_file_if_exists and drops the anyhow error (type name not in the binary)",
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "target": "node115",
+   "start": 22721008,
+   "end": 22721124,
+   "target_body_sha256": "5f8814453ed0f3ffdab440bd68484899859a80ad158976a0d3ae168f3e711d0e",
+   "source": {
+    "path": "research/work-items/RE-001-i11390-p01-file-guard-drop/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 116,
+    "body_sha256": "1f7198fbbf0f5b0e5f51a70c78c6e5c2a4b7f0f8ba4631ac5fdeee840d2bcd14"
+   },
+   "source_kind": "rustc 1.95.0 compiler object (cargo ThinLTO build of the RE-009 base::fu workspace plus main.rs)",
+   "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with a compiled body; every relocation field resolves equal",
+   "evidence": "research/work-items/RE-001-i11390-p01-file-guard-drop/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-i11390-p01-file-guard-drop/windows.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}
