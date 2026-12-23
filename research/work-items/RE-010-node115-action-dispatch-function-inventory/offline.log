@@ -1,5 +1,5 @@
 $ git rev-parse --short HEAD
-0476249acc
+fa97a36c24
 $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/inventory.py --write
 {
  "by_rule": {
@@ -159,3 +159,20 @@ router-entry functions registered under another owner 23 21148
   1 290 foundation:vendored-crates
   1 691 dex-registry
   1 477 action-wire:rust-alloc
+$ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/leads.py
+target 0x4d8e0a0
+  jmp 0x50869ea ('0x5086930', 'foundation', 'vendored-crates', 'serde_core 1.0.229: serde_core::ser::SerializeMap::serialize_entry')
+  lea 0x45a144 b'typeMain is Uid:' 15 sites, first 0x4d8e0ea
+  lea 0x45a158 b'datacboeBin8Ext8' 14 sites, first 0x4d8e11f
+  lea 0x914de4 b'\xdb\x92G\x049\x97G\x04\xc1\x95G\x04>\x96G\x04' 1 sites, first 0x4d8e0af
+  lea 0x915f99 b'}FAssetPositiono' 1 sites, first 0x4d8e81b
+target 0x59227c0
+  jmp 0x507ad0a ('0x507ac50', 'foundation', 'vendored-crates', 'serde_core 1.0.229: serde_core::ser::SerializeMap::serialize_entry')
+  lea 0x459540 b'responseRawValue' 2 sites, first 0x5922835
+  lea 0x93807d b'statusokerrExpir' 2 sites, first 0x5922800
+target 0x5086930
+  call 0x59228c1 ('0x59227c0', 'action-dispatch', None, 'Per-action success or error response, compact JSON (0x59227c0)')
+  lea 0x91c251 b'internal error: ' 1 sites, first 0x50869ef
+target 0x507ac50
+  call 0x5483541 ('0x54834d0', 'action-dispatch', None, 'action-dispatch struct serialize ActionDispatchResult (0x54834d0)')
+  lea 0x91c251 b'internal error: ' 1 sites, first 0x507ad0f
