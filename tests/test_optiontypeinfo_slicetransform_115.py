@@ -109,7 +109,9 @@ def test_status_move():
     check("move moves state", dst.state == "new")
     check("move zeroes src subcode", src.subcode == 0)
     check("move nulls src state", src.state is None)
-    check("move keeps src code byte", src.code == 3)
+    # 0x5fcdf86 movb $0x0,(%rsi) clears the source code byte.
+    check("move zeroes src code byte", src.code == 0)
+    check("moved-from status is empty", src.is_empty())
     # Self-move is a no-op.
     self_status = m.Status(code=5, subcode=6, state="keep")
     m.status_move(self_status, self_status)
