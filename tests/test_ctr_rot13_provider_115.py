@@ -140,6 +140,66 @@ class TestDestroyProvider(unittest.TestCase):
         ])
         # The old wrapper's control died with its last reference.
         self.assertTrue(first.wrapper.destroyed)
+        self.assertEqual(first.wrapper.use_count, 0)
+        self.assertEqual(first.wrapper.weak_count, 0)
+        self.assertEqual(first.vtable, VTABLE_CONFIG)
+
+    def test_release_fast_and_cold_weak_count_paths(self):
+        # 0x5d350c0 fast path (use==1, weak==1): movq $0x0,0x8(%rdi) zeroes
+        # BOTH use_count and weak_count, disposes cipher, and destroys control.
+        wrapper, _ = build_rot13_wrapper()
+        sp = SharedPtr(wrapper.cipher, wrapper)
+        self.assertTrue(sp.release())
+        self.assertEqual((wrapper.use_count, wrapper.weak_count), (0, 0))
+        self.assertIsNone(wrapper.cipher)
+        self.assertTrue(wrapper.destroyed)
+        # 0x5d350c0 slow path -> 0x5d35070 (use==1, weak==2): disposes cipher
+        # and decrements weak_count to 1, leaving control alive until weak==0.
+        wrapper2, _ = build_rot13_wrapper()
+        wrapper2.weak_count = 2
+        sp2 = SharedPtr(wrapper2.cipher, wrapper2)
+        self.assertFalse(sp2.release())
+        self.assertEqual((wrapper2.use_count, wrapper2.weak_count), (0, 1))
+        self.assertIsNone(wrapper2.cipher)
+        self.assertFalse(wrapper2.destroyed)
+
+    def test_destroy_empty_holder_skips_null_control_release(self):
+        # At 0x5ff6b6f / 0x5ff6eb9 / 0x5ff6fc6 / 0x5ff30cd, test %rdi,%rdi; je
+        # skips 0x5d350c0 when +0x28 control is null (empty CTR holder).
+        out = [None]
+        empty = create_provider_ctr("CTR", out)
+        trace = destroy_provider(empty)
+        self.assertEqual(trace, [
+            ("vtable_reset", VTABLE_CTR),
+            ("vtable_reset", VTABLE_CONFIG),
+            ("destroy_group", CIPHER_GROUP_NAME),
+            ("free_object", PROVIDER_SIZE),
+        ])
+        self.assertEqual(empty.vtable, VTABLE_CONFIG)
+
+    def test_factory_destroys_old_provider_before_releasing_own_ref(self):
+        # In 0x5ff6a00 (0x5ff6b35..0x5ff6bf7) and 0x5ff6d60 (0x5ff6e7f..0x5ff6f3f),
+        # old-provider destruction runs while the new wrapper's use_count is still 2;
+        # the factory releases its local shared_ptr (2 -> 1) only afterwards.
+        observed_use = []
+        out = [None]
+        old = create_provider_ctr("CTR", out)
+
+        class SpyControl:
+            def __init__(self):
+                self.use_count = 1
+                self.weak_count = 1
+
+            def dispose(self):
+                observed_use.append(out[0].wrapper.use_count)
+
+            def destroy(self):
+                pass
+
+        old.cipher = SharedPtr(object(), SpyControl())
+        new_provider = create_provider_1_test(out)
+        self.assertEqual(observed_use, [2])
+        self.assertEqual(new_provider.wrapper.use_count, 1)
 
     def test_replace_with_null_old_is_a_noop(self):
         out = [None]
