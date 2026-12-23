@@ -27,14 +27,15 @@ both sides. A called function is marked "equal compiled body" when the same buil
 body of that symbol equals the FDE at the called address outside its fields. Those
 marked "other function" are listed with symbol, address and size only.
 
-0x3d9c150 calls 0x3ebda40 and drops the rows of a stopped scan: the user in the first
-or last 20 bytes, and a vector of 72-byte elements without a drop of their own. Its
+0x3d9c150 calls 0x3ebda40 and appends the parts it returns. It drops the rows that are
+left over: each holds a vector of 72-byte elements without a drop of their own. Its
 caller is 0x44789d0. 0x3d9d170 appends rows of 40 bytes without a drop and serves
 0x3c6ddd0, which collects them into a map.
 
 ## Inferences and limits
 
-The type of the 72-byte elements and the words of the 40-byte rows are not known; the
+That the rest of the 48-byte row is a 20-byte user is an assumption of the probe. The
+type of the 72-byte elements and the words of the 40-byte rows are not known; the
 probe uses plain integers of the same size and alignment. The closures are stand-ins,
 because the scan itself is in the fold that 0x3ebda40 calls (0x3914a80, not compared).
 The codegen-unit count 8 is a probe choice. Operand addresses are read from #115. No
