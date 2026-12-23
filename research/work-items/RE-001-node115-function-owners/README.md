@@ -387,6 +387,13 @@ begin with the new one.
   Serialize for RegisterValidatorAction windows (action-wire; type-owners basis payload), the two smaller only from vendored
   serialize_entry. The type's file is unknown; if it turns out to be consensus BLS code, they move again. l1_shared_moves.py
   (check_callers) re-reads the direct calls; rows in moved-windows.tsv; no dependency tag.
+- l1-shared-lead (issue 3914, 2026-12-23, evening): the two serde_json struct-map serializers 0x2d22660 and 0x58de770 (475 B
+  each, wave-3 serialize census, labelled SpotHyperliquidityRange, a name absent from #115) move l1-shared -> exchange. Each
+  passes exactly the four field keys spot, order_ntl, max_px, ema, in that order, to the serialize_field helpers: the fields
+  of ReserveAccumulator, which type-owners.tsv gives to exchange (reviewed). Their only callers are generic serde_json
+  collect_seq instances (foundation, vendored-crates), so the type is the evidence. Labels now name ReserveAccumulator (old
+  label in moved-windows.tsv); ids, extents and evidence are unchanged. l1_shared_moves.py (check_fields) re-reads the key
+  loads; output in l1-shared-lead-moves.log.
 - abci-lead review (issue 3923, 2026-12-23) moved 20 field writers (3,593 B) out of abci. Each is a serialize_field or
   L1Map::serialize body with its key literal inlined, and its only reference in #115 is one call from a struct serializer of
   another component: 13 from the assets 21-field limits record writers 0x275b820 and 0x4d7bfa0 (to assets), 5 from the Bridge2

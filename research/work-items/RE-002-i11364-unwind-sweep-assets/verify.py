@@ -21,6 +21,8 @@ import importlib.util
 import json
 import os
 import re
+import subprocess
+import tempfile
 from pathlib import Path
 import sys
 
@@ -37,6 +39,7 @@ import byte_progress  # noqa: E402
 import unwind_registry  # noqa: E402
 
 RANK = ('equal', 'padding', 'call-site-ranges', 'cfa-and-table')
+THIN = ' [thinlto cgu16]'
 
 
 def assets_starts():
@@ -79,6 +82,51 @@ def install_filter(assets):
             counts[owners.get(start, '-')] += 1
         return counts
     base.discover_open_packets = discover
+
+
+def compile_thinlto(path, folder):
+    """One standalone file with the ThinLTO replay options many assets packets use (16 CGUs, saved temporaries)."""
+    source = path.read_text(errors='replace')
+    kind = 'bin' if re.search(r'^\s*(pub )?fn main\(', source, re.M) else 'lib'
+    run = None
+    for edition in ('2021', '2024'):
+        command = ['nice', 'rustc', '+1.95.0', '-O', f'--edition={edition}', '-Coverflow-checks=yes', '-Clto=thin',
+                   '-Ccodegen-units=16', '-Csave-temps', '-Clinker=true', '--cap-lints=allow', f'--crate-type={kind}',
+                   '--crate-name=probe', '--out-dir', str(folder), str(path)]
+        try:
+            run = subprocess.run(command, capture_output=True, text=True, timeout=600, cwd=ROOT)
+        except subprocess.TimeoutExpired:
+            return [], 'timeout'
+        if not run.returncode:
+            break
+    objects = [p.read_bytes() for p in sorted(Path(folder).glob('probe.*.rcgu.o'))]
+    note = '' if not run.returncode else next((l for l in run.stderr.splitlines() if l.startswith('error')), 'failed')
+    return objects, note.replace(str(ROOT) + '/', '')[:160]
+
+
+def run_thinlto_open(ledger, prior, owners):
+    """Second pass over the standalone files of open packets with ThinLTO options (harness name suffix THIN)."""
+    done = {h['name'] for h in ledger.harnesses}
+    counts = base.discover_open_packets(ledger, prior, owners)
+    files = []
+    for pkt, _ in counts.most_common():
+        d = ROOT / 'research/work-items' / pkt
+        if pkt == '-' or not d.is_dir():
+            continue
+        cargo = [str(c.parent) for c in d.rglob('Cargo.toml')]
+        for rs in sorted(d.rglob('*.rs')):
+            name = str(rs.relative_to(ROOT)) + THIN
+            if not any(str(rs).startswith(c + '/') for c in cargo) and name not in done:
+                files.append((rs, name))
+    print(f'thinlto-open: {len(files)} standalone .rs files', flush=True)
+    base.WORK.mkdir(parents=True, exist_ok=True)
+    for rs, name in files:
+        with tempfile.TemporaryDirectory(dir=base.WORK) as folder:
+            objects, note = compile_thinlto(rs, folder)
+        row = ledger.add_objects(name, objects, note)
+        if row['new_windows']:
+            print(f'  {name}: bound {row["bound"]}, new {row["new_windows"]}, new equal {row["new_equal"]}', flush=True)
+    ledger.save()
 
 
 def report(ledger, target, prior, owners, assets):
@@ -192,11 +240,12 @@ def main():
     ap.add_argument('--max-files', type=int, default=0)
     ap.add_argument('--max-crates', type=int, default=0)
     ap.add_argument('--jobs', type=int, default=4)
+    ap.add_argument('--rustc-thinlto-open', action='store_true')
     ap.add_argument('--report', action='store_true')
     ap.add_argument('--open', action='store_true')
     args = ap.parse_args()
     target = unwind.load_target()
-    if args.rustc_open or args.cargo_open or args.report or args.open:
+    if args.rustc_open or args.cargo_open or args.rustc_thinlto_open or args.report or args.open:
         assets = assets_starts()
         prior = committed_prior(target)
         owners = upstream_owners(base.window_owners())
@@ -211,6 +260,8 @@ def main():
             base.run_rustc_open(ledger, prior, owners, args.jobs, args.max_files)
         if args.cargo_open:
             base.run_cargo_open(ledger, prior, owners, args.jobs, args.max_crates, 1, False)
+        if args.rustc_thinlto_open:
+            run_thinlto_open(ledger, prior, owners)
         if args.report:
             out = report(ledger, target, prior, owners, assets)
             print('REPORT:', json.dumps(out['totals'], indent=1), flush=True)

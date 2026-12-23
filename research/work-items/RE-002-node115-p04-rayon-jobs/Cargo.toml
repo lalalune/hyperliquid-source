@@ -1,0 +1,15 @@
+[package]
+name = "p04rj"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+rayon = "=1.10.0"
+rayon-core = "=1.12.1"
+crossbeam-epoch = "=0.9.18"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

@@ -32,6 +32,9 @@ BUILDS = [
     {'dir': 'spot', 'bin': 'hl_qa_bin', 'symbol': '9spot_meta9summarize17h'},
     # three instances (JSON content, rmp content, rmp direct); the rmp content one is the largest
     {'dir': 'rareq', 'bin': 'hl_i3908_p02x_bin', 'symbol': '..RegisterAssetRequest2$GT$9serialize17h', 'pick': 'largest'},
+    # one harness, two functions: builds with a key share the build directory
+    {'dir': 'close', 'key': 'close-a', 'bin': 'hl_i3908_p02y_bin', 'symbol': '7removal13close_54ef2c017h'},
+    {'dir': 'close', 'key': 'close-b', 'bin': 'hl_i3908_p02y_bin', 'symbol': '7removal13close_54ef7b017h'},
 ]
 SPECS = json.loads((HERE / 'specs.json').read_text())
 
@@ -89,7 +92,7 @@ def rebuild():
                        cwd=HERE / b['dir'], env=env, check=True)
         body, name = symbol_body(tgt / 'release' / b['bin'], b['symbol'], b.get('pick'))
         print('built %s %s %d B sha256 %s' % (b['dir'], name, len(body), sha(body)))
-        blobs[b['dir']] = (offset, body, name)
+        blobs[b.get('key', b['dir'])] = (offset, body, name)
         out += body
         offset += len(body)
     for s in SPECS['windows']:

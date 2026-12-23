@@ -104,3 +104,16 @@ pub fn finish(profile: &Profile, site: &CodeLocation, pair: (u64, u64), wait: f6
 pub fn with_guard<S, R>(mut guard: parking_lot::RwLockWriteGuard<'_, S>, f: impl FnOnce(&mut S) -> R) -> R {
     f(&mut guard)
 }
+
+/// Chain configuration (l1-shared ChainExt::chain_config 0x46f3fc0): only the leading map is read here.
+pub struct ChainCfg {
+    pub map: std::collections::BTreeMap<[u8; 20], u64>,
+    pub opaque: [u64; 5],
+}
+static CHAINS: LazyLock<[ChainCfg; 4]> = LazyLock::new(|| {
+    std::hint::black_box(std::array::from_fn(|_| ChainCfg { map: Default::default(), opaque: [0; 5] }))
+});
+#[inline(never)]
+pub fn chain_config(chain: u8) -> &'static ChainCfg {
+    &CHAINS[std::hint::black_box(chain) as usize & 3]
+}
