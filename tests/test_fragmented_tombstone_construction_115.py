@@ -97,7 +97,8 @@ def main():
     check(it[m.OFF_UPPER_BOUND] == "ub", "ctor A stores the slice at +0x80")
     check(it[m.OFF_FRAG] == 0x2000, "ctor A copies list+0x08 to +0x88")
     check(it[0x98] == 0x2000, "ctor A shadows the frag pointer at +0x98")
-    check(it[m.OFF_SEQ] == 0x3000, "ctor A copies list+0x18 to +0x90")
+    check(m.LIST_SEQ_BASE == 0x20, "list seq pointer source is list+0x20")
+    check(it[m.OFF_SEQ] == 0x3000, "ctor A copies list+0x20 to +0x90")
     check(it[0xA0] == 0x3000, "ctor A shadows the seq pointer at +0xa0")
     check(it[0x38] == ICMP, "ctor A stores icmp at +0x38")
     check(it[0x28] == ICMP + 0x8, "ctor A stores icmp+0x8 at +0x28")
@@ -113,7 +114,7 @@ def main():
     check(it2.cache_holder is None, "ctor List leaves the Cache holder null")
     check(it2[m.OFF_LIST_PTR] is fl, "ctor List stores the list at +0x68")
     check(it2[m.OFF_FRAG] == 0x2000, "ctor List copies list+0x08 to +0x88")
-    check(it2[m.OFF_SEQ] == 0x3000, "ctor List copies list+0x18 to +0x90")
+    check(it2[m.OFF_SEQ] == 0x3000, "ctor List copies list+0x20 to +0x90")
     check(it2.arg6 == 0, "ctor List stores arg6 at +0x78")
     check(sp.use_count == 3, "ctor List does not mutate the source holder")
 
@@ -141,12 +142,18 @@ def main():
     check(it3.list_holder is None and it3.cache_holder is not None, "ctor Cache writes only the Cache holder")
 
     # -- SharedPtr release ---------------------------------------------------
-    check(m.SharedPtr(fl, 0x5000, 1, 1).release() == "dispose",
-          "packed 0x100000001 releases with the fast dispose")
-    check(m.SharedPtr(fl, 0x5000, 2, 1).release() == "decrement",
-          "use_count 2 releases with a decrement")
-    check(m.SharedPtr(fl, 0x5000, 1, 2).release() == "dispose",
-          "use_count 1 with weak 2 still disposes")
+    sp_fast = m.SharedPtr(fl, 0x5000, 1, 1)
+    check(sp_fast.release() == "dispose"
+          and (sp_fast.use_count, sp_fast.weak_count) == (0, 0),
+          "packed 0x100000001 releases with the fast dispose and zeroes both counts")
+    sp_dec = m.SharedPtr(fl, 0x5000, 2, 1)
+    check(sp_dec.release() == "decrement"
+          and (sp_dec.use_count, sp_dec.weak_count) == (1, 1),
+          "use_count 2 releases with a decrement (2 -> 1)")
+    sp_cold = m.SharedPtr(fl, 0x5000, 1, 2)
+    check(sp_cold.release() == "dispose"
+          and (sp_cold.use_count, sp_cold.weak_count) == (0, 1),
+          "use_count 1 with weak 2 disposes and decrements weak (2 -> 1)")
     check(m.SharedPtr(fl, 0x5000, 1, 1).packed() == m.PACKED_COUNTS,
           "packed() matches the binary constant")
 
