@@ -121,8 +121,11 @@ class SharedPtr:
         if use == 1:
             if hasattr(self.control, "dispose"):
                 self.control.dispose()
-            self.control.weak_count = (weak - 1) & 0xFFFFFFFF
-            if weak == 1:
+            # 0x5d35070 loads/decrements weak_count at 0xc(%rbx) AFTER _M_dispose().
+            post_weak = _exact(self.control.weak_count, "weak count",
+                               0xFFFFFFFF)
+            self.control.weak_count = (post_weak - 1) & 0xFFFFFFFF
+            if post_weak == 1:
                 self.control.destroy()
                 return True
         return False
