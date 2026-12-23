@@ -50,6 +50,53 @@ STEP_LIMIT = 300000
 MUTANT_STEP_LIMIT = 8000
 FAKE_MEMCMP = 0x7E000000
 
+def _pinned(name, expected):
+    # SHA256 pins the captured node #115 image, PLAIN/
+    # SERDE/TRIM/MISSING/ENDCHK/QUOTED/STATIC the
+    # seven name-path entries, NAME_ARRAYS/
+    # NAME_COUNT the two 79-spelling pointer
+    # arrays, UNKNOWN/DEFAULT_NAME the 0x4f unknown
+    # and 0x21 default name bytes, JUMP_TABLES/
+    # JUMP_SLOTS the classifier jump tables,
+    # WS_SLOT/WS_TABLE/MASK_WS/WHITE_SPACE the
+    # Unicode White_Space evidence and MASK/SIGN
+    # plus the stack/heap windows the evaluator's
+    # arithmetic: rebound or mutated in place,
+    # another entry/image was run or spelled, an
+    # unknown name classified as a real index, a
+    # spelling dropped, or trim kept a space.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('PLAIN', 0x1775500)
+    _pinned('SERDE', 0x1774100)
+    _pinned('TRIM', 0x1778840)
+    _pinned('MISSING', 0x1773FD0)
+    _pinned('ENDCHK', 0x1775DD0)
+    _pinned('QUOTED', 0x1777080)
+    _pinned('STATIC', 0x17783E0)
+    _pinned('NAME_ARRAYS', (0x63F8788, 0x6410CE8))
+    _pinned('NAME_COUNT', 79)
+    _pinned('UNKNOWN', 0x4F)
+    _pinned('DEFAULT_NAME', 0x21)
+    _pinned('JUMP_TABLES', {0x1775500: 0x481D0C, 0x1774100: 0x481BA0})
+    _pinned('JUMP_SLOTS', 12)
+    _pinned('WS_SLOT', 0x64DFC30)
+    _pinned('WS_TABLE', 0x479266)
+    _pinned('MASK_WS', 0x100002600)
+    _pinned('WHITE_SPACE', frozenset(list(range(9, 14)) + [0x20, 0x85, 0xA0, 0x1680] + list(range(0x2000, 0x200B)) + [0x2028, 0x2029, 0x202F, 0x205F, 0x3000]))
+    _pinned('MASK', {1: 255, 2: 65535, 4: 4294967295, 8: 18446744073709551615})
+    _pinned('SIGN', {1: 128, 2: 32768, 4: 2147483648, 8: 9223372036854775808})
+    _pinned('STACK_TOP', 0x7FF000000)
+    _pinned('STACK_SIZE', 0x8000)
+    _pinned('HEAP_BASE', 0x600000000)
+    _pinned('HEAP_SIZE', 0x200000)
+
+
+
 
 
 class EvidenceError(Exception):
@@ -125,6 +172,7 @@ class Image:
 
 
 def load_image(path=BINARY, expected=SHA256):
+    _pinned_constants()
     blob = pathlib.Path(path).read_bytes()
     digest = hashlib.sha256(blob).hexdigest()
     if digest != expected:
@@ -934,6 +982,7 @@ def read_u64(image, va):
 
 
 def read_names(image, base):
+    _pinned_constants()
     relative = relative_map(image)
     names = []
     for number in range(NAME_COUNT):
@@ -961,11 +1010,13 @@ class Spec:
         self.index = {name: number for number, name in enumerate(names)}
 
     def classify(self, data):
+        _pinned_constants()
         return self.index.get(bytes(data), UNKNOWN)
 
 
 def spec_trim(data):
     """str::trim over valid UTF-8: (start offset, length); an all-white-space input gives (0, 0)."""
+    _pinned_constants()
     text = data.decode("utf-8")
     first = last = None
     at = 0
@@ -1988,6 +2039,7 @@ ROWS_EVERY = dict(plain=5, serde=10, trim=36, missing=3, endcheck=4, quoted=4, s
 
 
 def main(argv=None):
+    _pinned_constants()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True)
     parser.add_argument("--scale", type=int, default=1, help="divide the random case counts")
