@@ -1,0 +1,81 @@
+   Compiling node115-staking v0.1.0 (src/node115-staking)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.15s
+     Running unittests src/lib.rs (src/node115-staking/target/debug/deps/node115_staking-48e4a5d599f30ee3)
+
+running 34 tests
+test admission::tests::class_table_counts_and_niche_match_node115_packet ... ok
+test delegation::tests::delegate_enforces_available_balance_lockup_and_epoch_min ... ok
+test delegation::tests::lockup_bits_match_rodata_constants ... ok
+test admission::tests::admission_gate_enforces_all_five_classes_and_chain_selection ... ok
+test delegation::tests::self_undelegation_enforces_1yr_lock_and_auto_disables_below_threshold ... ok
+test governance::tests::proposal_gate_enforces_exact_order_bounds_and_durations ... ok
+test governance::tests::proposal_kind_selects_window_and_quorum ... ok
+test jailing::tests::cooldown_clamps_to_the_last_representable_instant ... ok
+test jailing::tests::jail_vote_order_breaks_timestamp_ties_by_unsigned_stake ... ok
+test jailing::tests::manual_unjail_enforces_disabled_jail_until_cooldown_and_exempt_bypass ... ok
+test jailing::tests::peer_votes_jail_when_all_stake_votes_and_prune_removes_expired ... ok
+test jailing::tests::vote_jail_keeps_later_jail_until_on_revote_with_earlier_time ... ok
+test jailing::tests::weighted_median_matches_none_short_circuit_and_2x_threshold ... ok
+test register_validator::tests::keccak256_and_sha512_match_known_test_vectors ... ok
+test register_validator::tests::l1_map_form_transitions_match_32_and_64_boundaries ... ok
+test register_validator::tests::recovery_id_matches_0x1536a90_low_byte_table ... ok
+test rewards::tests::periodic_buckets_staging_commission_split_and_decay_work_end_to_end ... ok
+test rewards::tests::reward_rate_matches_inverse_sqrt_quadratic_curve_and_floor ... ok
+test rewards::tests::rewards_need_a_rate_in_range_and_a_reserve_to_stage ... ok
+test rewards::tests::rewards_skip_unknown_inactive_and_jailed_validators ... ok
+test snapshot::tests::exact_epoch_matching_rejects_nearest_lower_and_32bit_alias ... ok
+test snapshot::tests::key_for_signer_returns_largest_key_for_duplicate_signer ... ok
+test snapshot::tests::quorum_and_profile_extraction_match_staking_rs_semantics ... ok
+test stake_requirement::tests::compute_requirements_bumps_target_and_detects_mul_overflow ... ok
+test stake_requirement::tests::rollup_validator_stakes_uses_saturating_sum ... ok
+test stake_requirement::tests::unit_table_matches_node115_rodata_constants ... ok
+test validator_lifecycle::tests::ipv4_global_and_commission_rules_match_0x469b540 ... ok
+test validator_lifecycle::tests::register_cooldown_and_unregister_enforce_native_tags ... ok
+test withdrawal_queue::tests::delay_bits_match_rodata_0x450d00 ... ok
+test withdrawal_queue::tests::drain_skips_unpayable_rows_and_keeps_zero_balances ... ok
+test withdrawal_queue::tests::lock_bits_match_rodata_0x454770 ... ok
+test withdrawal_queue::tests::long_term_lock_creates_the_row_and_replaces_an_earlier_lock ... ok
+test withdrawal_queue::tests::withdrawal_queue_enforces_lockup_cap5_balance_and_7d_drain ... ok
+test jailing::tests::peer_vote_limit_counts_only_pending_targets_for_this_signer ... ok
+
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_clock.rs (src/node115-staking/target/debug/deps/block_clock-7f593a096a56684f)
+
+running 1 test
+test block_clock_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/epoch_rate_input.rs (src/node115-staking/target/debug/deps/epoch_rate_input-4026805423193c1d)
+
+running 2 tests
+test exact_reference_and_lagged_stake_use_separate_keys ... ok
+test missing_epoch_precedes_disabled_rate_and_overflow ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/jailed_history.rs (src/node115-staking/target/debug/deps/jailed_history-401cf1b1e414af33)
+
+running 2 tests
+test capture_precedes_release_and_has_its_own_clock ... ok
+test saturated_deadline_replaces_at_max_and_compacts_after_eviction ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/reward_rate_115.rs (src/node115-staking/target/debug/deps/reward_rate_115-93a57a3c4778f1e0)
+
+running 2 tests
+test reward_rate_matches_node115_interpretation ... ok
+test zero_stake_total_reaches_the_floor_and_overflow_returns_zero ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-staking v0.1.0 (src/node115-staking)
+    Finished `release` profile [optimized] target(s) in 2.41s
+     Running tests/block_clock.rs (src/node115-staking/target/release/deps/block_clock-779726416195b530)
+
+running 1 test
+test block_clock_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
