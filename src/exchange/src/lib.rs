@@ -55,6 +55,7 @@ pub mod perp_remainder;
 pub mod perp_removal;
 pub mod perp_retry;
 pub mod perp_status;
+pub mod perp_stored_scan;
 pub mod perp_stored_status;
 pub mod perp_rest_risk;
 pub mod perp_sweep;
