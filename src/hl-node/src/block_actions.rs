@@ -10,6 +10,10 @@
 //!
 //! The payload framing is local. The batch inside it is the #115 record form.
 
+mod claim_rewards;
+pub use claim_rewards::{ClaimEvent, RewardPrices};
+pub(crate) use claim_rewards::Claims;
+
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
@@ -140,6 +144,7 @@ enum Step {
     SubAccountSpotSend(spot_send::SubAccountSend),
     BigBlocks(bool),
     DisplayName(String),
+    ClaimRewards,
     RegisterReferrer(String),
     SetReferrer(String),
     DustingOptOut(bool),
@@ -429,6 +434,10 @@ pub(crate) fn plan(
                 Some(L1Action::EvmUserModify { using_big_blocks }) => Step::BigBlocks(using_big_blocks),
                 _ => return Err(refuse("malformed")),
             },
+            ("claimRewards", _) => match body.l1_action() {
+                Some(L1Action::ClaimRewards {}) => Step::ClaimRewards,
+                _ => return Err(refuse("malformed")),
+            },
             ("registerReferrer", _) => match body.l1_action() {
                 Some(L1Action::RegisterReferrer { code }) => Step::RegisterReferrer(code.to_owned()),
                 _ => return Err(refuse("malformed")),
@@ -608,8 +617,19 @@ fn approval(action: &NamedAction<'_>) -> Option<Step> {
 }
 
 impl Plan {
-    /// After an error the ledgers are in an undefined state.
+    #[cfg(test)]
     pub(crate) fn run(self, ledgers: &mut Ledgers, round: u64) -> Result<Vec<ActionResult>, String> {
+        self.run_with_claims(ledgers, round, &mut Vec::new())
+    }
+
+    /// Publish the events only after committing the block. After an error
+    /// the caller discards both the working ledger and this buffer.
+    pub(crate) fn run_with_claims(
+        self,
+        ledgers: &mut Ledgers,
+        round: u64,
+        events: &mut Vec<ClaimEvent>,
+    ) -> Result<Vec<ActionResult>, String> {
         // 0x5483850 moves the clock only for a later block time.
         let previous_ms = ledgers.replay.time_ms;
         ledgers.replay.time_ms = previous_ms.max(self.time_ms);
@@ -654,7 +674,7 @@ impl Plan {
             })
             .collect::<Result<Vec<_>, String>>()?;
         let native_token = native_token(&ledgers.spot);
-        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, .. } = ledgers;
+        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, .. } = ledgers;
         perps.with_exchange(books, |venue, perps, books| {
             let time_ms = replay.time_ms;
             if let Some(funding) = perps.trading.as_ref().and_then(|trading| trading.funding.as_ref()) {
@@ -674,6 +694,8 @@ impl Plan {
                 perps,
                 venue,
                 scheduled_cancels,
+                claims,
+                events,
                 approvals: builder_approvals,
                 usd_sends,
                 token_ids,
@@ -766,6 +788,8 @@ struct State<'a> {
     perps: &'a PerpLedger,
     venue: &'a mut Venue,
     scheduled_cancels: &'a mut Tracker,
+    claims: &'a mut Claims,
+    events: &'a mut Vec<ClaimEvent>,
     approvals: &'a mut builder_approval::Users,
     /// Time of the last `usdSend` of each user.
     usd_sends: &'a mut BTreeMap<Address, u64>,
@@ -976,6 +1000,7 @@ impl Planned {
             | Step::SubAccountSpotSend(_)
             | Step::BigBlocks(_)
             | Step::DisplayName(_)
+            | Step::ClaimRewards
             | Step::RegisterReferrer(_)
             | Step::SetReferrer(_)
             | Step::DustingOptOut(_)
@@ -1145,6 +1170,7 @@ impl Planned {
                 if on { users.insert(signer) } else { users.remove(&signer) };
                 ActionResult::Applied
             }
+            Step::ClaimRewards => claim_rewards::apply(state, signer)?,
             Step::RegisterReferrer(code) => {
                 // 0x285c730 tests the string length before 0x3c193d0 can read the fee row.
                 let reply = referral_code::register(state.venue.live.referrals(), signer, &code);
@@ -1323,6 +1349,7 @@ impl ReplayLedger {
 
 #[cfg(test)]
 mod tests {
+    mod claim_rewards;
     mod register_referrer;
     mod set_referrer;
 
@@ -1434,7 +1461,7 @@ mod tests {
                 expires_after: None,
             },
             signer: Ok(signer),
-            known_user: matches!(step, Step::BigBlocks(_) | Step::RegisterReferrer(_) | Step::SetReferrer(_)),
+            known_user: matches!(step, Step::BigBlocks(_) | Step::ClaimRewards | Step::RegisterReferrer(_) | Step::SetReferrer(_)),
             named: None,
             step,
         };

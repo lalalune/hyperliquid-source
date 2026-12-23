@@ -56,6 +56,17 @@ fn account_value(
 
 impl RewardLedger {
     pub fn claim(&mut self, user: Address, state: &mut TradingState) -> Result<(), DispatchError> {
+        self.claim_with(user, state, |_, _, _| Ok(()))
+    }
+
+    /// 0x2bfb8f0 consumes the writer's pairs in order. Each event follows
+    /// its own balance and account-value updates, even at a zero mark.
+    pub fn claim_with(
+        &mut self,
+        user: Address,
+        state: &mut TradingState,
+        mut emit: impl FnMut((u64, u64), &[Metadata], &SpotClearinghouse) -> Result<(), claim_rewards::Fault>,
+    ) -> Result<(), DispatchError> {
         let metadata: Vec<_> = self
             .spot
             .tokens
@@ -110,6 +121,7 @@ impl RewardLedger {
             state.users.entry(user).or_insert(None);
             let counter = state.user_value.entry(user).or_default();
             *counter = counter.saturating_add(value / 10_000);
+            emit((key, amount), &metadata, &self.spot).map_err(DispatchError::RewardState)?;
         }
         Ok(())
     }
