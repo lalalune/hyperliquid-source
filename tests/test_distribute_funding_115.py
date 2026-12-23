@@ -13,6 +13,7 @@ BINARY = ROOT / "artifacts/node/115/hl-node"
 VECTORS = ROOT / "src/exchange/tests/data/distribute_funding_115.tsv"
 THROUGH = ROOT / "src/exchange/tests/data/distribute_funding_through_115.tsv"
 TWO = ROOT / "src/exchange/tests/data/distribute_funding_two_115.tsv"
+BTREE = ROOT / "src/exchange/tests/data/distribute_funding_btree_115.tsv"
 
 
 class DistributePacket(unittest.TestCase):
@@ -29,6 +30,9 @@ class DistributePacket(unittest.TestCase):
         two = (PKT / "two.log").read_text()
         self.assertIn("two cases 20 unequal row counts 9 settle calls 34", two)
         self.assertIn("two vectors sha256 " + hashlib.sha256(TWO.read_bytes()).hexdigest(), two)
+        bt = (PKT / "btree.log").read_text()
+        self.assertIn("btree cases 55 heights 0:43 1:10 2:2 rates and missing keys equal to the ring form 55/55", bt)
+        self.assertIn("btree vectors sha256 " + hashlib.sha256(BTREE.read_bytes()).hexdigest(), bt)
 
 
 @unittest.skipUnless(BINARY.is_file() and BINARY.stat().st_size > 1 << 20, "node #115 binary absent")
@@ -64,6 +68,18 @@ class DistributeReplay(unittest.TestCase):
         cases = list(two.cases())
         for i in (0, 2):
             self.assertEqual(two.line(cases[i], two.run(self.image, cases[i])), lines[i])
+
+    def test_btree_rerun(self):
+        # A height-2 tree (9 keys) and a height-1 tree from the THROUGH cases.
+        import btree
+        import distribute
+
+        lines = BTREE.read_text().splitlines()
+        cases = list(btree.cases())
+        picks = [i for i, (_, h) in enumerate(cases) if h == 2][:1] + [i for i, (_, h) in enumerate(cases) if h == 1][:1]
+        for i in picks:
+            case, h = cases[i]
+            self.assertEqual(distribute.through_line(case, btree.run(self.image, case, h)), lines[i])
 
     def test_inverted_exclusion_jump(self):
         # Case 3: keys 0..2, samples for key 1 only, key 2 excluded. With

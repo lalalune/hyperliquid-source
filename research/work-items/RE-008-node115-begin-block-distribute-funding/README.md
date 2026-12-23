@@ -124,14 +124,41 @@ to 0, and each edit makes one case fail. Inverting `0x54aa17b` (counts
 equal), `0x54aa1ac` (no paired rows) or `0x54aa203` (end of the paired
 rows) changes all 4 named cases.
 
+## The B-tree form of the samples (`btree.py`)
+
+The sample map of a funding row at `row+0x138` has two forms. The ring
+above is used when that word is a capacity; when it is `1<<63` the map is
+a B-tree with root `+0x140`, height `+0x148` and length `+0x150`. Node
+layout as read at `0x54aa3a8..0x54aa560`: parent `+0`, keys from `+8`,
+values (capacity, pointer, length) from `+0x60` with stride 24, parent
+index (u16) `+0x168`, length (u16) `+0x16a`, edges from `+0x170`.
+`btree.py` runs the 49 cases of `distribute.py` plus six wider maps (9 to
+40 keys) with the samples in this form: 43 trees of height 0, 10 of
+height 1 and 2 of height 2. For all 55 the rate inserts and missing keys
+equal those of the ring form, and every sample vector ends at length 0
+with its capacity kept (`btree.log`). Rust has a single `BTreeMap`; the
+Rust test `distribute_funding_btree_form_matches_the_target` checks the
+vectors with the same checker as the `--through` vectors, and
+`edited_btree_vectors_are_detected` fails on a length left at 1 and on a
+second settlement. Inverting `0x54aa293` (form), `0x54aa3b3` (ascend past
+a node's last key) or `0x54aa4c6` (descend to a leaf) changes 12, 11 and
+11 of the 12 cases with internal nodes. Not covered: trees the node's own
+`BTreeMap` code built (the trees here are built by `btree.py` to the
+layout above).
+
 ## Limits
 
 * Inferred, not proved: where the samples live. The target reads them from
   the funding row (`rdi = row+0x18`); Rust keeps them on the clearinghouse.
   With one dex and one row the two are the same input.
-* Not run: the settlement `0x44770f0` and `0x51fc8f0`, which are cut in
-  the `--through` run, and the phase timer record. Only one dex and one
-  row outside `two.py`; the key overflow paths are not reached. Maps with two or more entries (hashed lookup) are not used.
+* Not run here: the settlement `0x44770f0` (covered on its own by
+  [RE-010-node115-exchange-funding](../RE-010-node115-exchange-funding/))
+  and `0x51fc8f0` (run on its own in
+  [RE-008-node115-begin-block-funding-events](../RE-008-node115-begin-block-funding-events/)),
+  which are cut in the `--through` run, and the phase timer record. Only one dex and one
+  row outside `two.py`; the key overflow paths are not reached.
+  Rate, clamp and multiplier maps with two or more entries (hashed lookup)
+  are not used.
 
 ## Static reading of the rest of the phase (written before the `--through` run)
 
@@ -169,6 +196,7 @@ the instructions, not of a run:
 ```sh
 python3 -B research/work-items/RE-008-node115-begin-block-distribute-funding/distribute.py --check --through --controls
 python3 -B research/work-items/RE-008-node115-begin-block-distribute-funding/two.py --check --controls
+python3 -B research/work-items/RE-008-node115-begin-block-distribute-funding/btree.py --check --controls
 python3 -m unittest tests.test_distribute_funding_115
 cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --test distribute_funding_115
 ```

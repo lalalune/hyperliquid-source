@@ -33,6 +33,10 @@ const THROUGH: &str = include_str!("data/distribute_funding_through_115.tsv");
 /// the settled dexes in order, the 0x51fc8f0 call count, the sample
 /// lengths after the phase per row (`/`-separated), and the number of
 /// mismatch diagnostics 0x4524e40.
+/// btree.py: the THROUGH cases and six wider maps with the samples in the
+/// B-tree form (word +0x138 is 1<<63), in the THROUGH format; the sample
+/// lengths are read back from the tree nodes. Rust has one form.
+const BTREE: &str = include_str!("data/distribute_funding_btree_115.tsv");
 const TWO: &str = include_str!("data/distribute_funding_two_115.tsv");
 
 fn hex(s: &str) -> u64 {
@@ -263,6 +267,30 @@ fn edited_through_vectors_are_detected() {
     let row = THROUGH.lines().position(|l| l.split(' ').nth(10) != Some("-")).unwrap();
     for (from, to) in [(":0 0x54aa", ":1 0x54aa"), (";after:", ";settle:+0x0:0;after:")] {
         let edited: Vec<String> = THROUGH
+            .lines()
+            .enumerate()
+            .map(|(i, l)| if i == row { l.replacen(from, to, 1) } else { l.to_owned() })
+            .collect();
+        let (_, failed) = through_failures(&(edited.join("\n") + "\n"));
+        assert_eq!(failed.len(), 1, "{from}");
+    }
+}
+
+#[test]
+fn distribute_funding_btree_form_matches_the_target() {
+    let (cases, failed) = through_failures(BTREE);
+    assert_eq!(cases, 55);
+    assert!(failed.is_empty(), "{failed:#?}");
+    // The six wider maps have 9 to 40 keys.
+    assert!(BTREE.lines().filter(|l| l.split(' ').nth(10).is_some_and(|e| e.split(',').count() >= 9)).count() >= 6);
+}
+
+#[test]
+fn edited_btree_vectors_are_detected() {
+    let lines: Vec<&str> = BTREE.lines().collect();
+    let row = lines.iter().rposition(|l| l.split(' ').nth(10) != Some("-")).unwrap();
+    for (from, to) in [(":0,", ":1,"), (";after:", ";settle:+0x0:0;after:")] {
+        let edited: Vec<String> = BTREE
             .lines()
             .enumerate()
             .map(|(i, l)| if i == row { l.replacen(from, to, 1) } else { l.to_owned() })
