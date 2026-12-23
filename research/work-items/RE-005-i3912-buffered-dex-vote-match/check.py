@@ -78,21 +78,37 @@ def pick(build, start):
     return rows[0]
 
 
+def defined(folder, name):
+    """The object that defines a constant ThinLTO shared between units."""
+    found = []
+    for path in sorted(folder.glob('*.o')):
+        raw = path.read_bytes()
+        if raw[:4] == b'\x7fELF' and name.encode() in raw:
+            elf = ELFFile(io.BytesIO(raw))
+            table = elf.get_section_by_name('.symtab')
+            found += [(elf, table, s) for s in table.get_symbol_by_name(name) or () if isinstance(s['st_shndx'], int)]
+    assert len(found) == 1, name
+    return found[0]
+
+
 def constants(row):
     """Vtables and panic locations: raw bytes and what their pointers name, read from the object."""
     name, _, ops, path = row
-    elf = ELFFile(io.BytesIO(path.read_bytes()))
-    table = elf.get_section_by_name('.symtab')
-    sym, = [s for s in table.iter_symbols() if s.name == name and s['st_shndx'] != 'SHN_UNDEF']
+    unit = ELFFile(io.BytesIO(path.read_bytes()))
+    names = unit.get_section_by_name('.symtab')
+    sym, = [s for s in names.iter_symbols() if s.name == name and s['st_shndx'] != 'SHN_UNDEF']
     relocs = {r['r_offset'] - sym['st_value']: r for r in
-              elf.get_section_by_name('.rela' + elf.get_section(sym['st_shndx']).name).iter_relocations()}
+              unit.get_section_by_name('.rela' + unit.get_section(sym['st_shndx']).name).iter_relocations()}
     out = {}
     for field, (kind, _) in ops:
         if kind != 'data':
             continue
         rel = relocs[field['offset']]
-        obj = table.get_symbol(rel['r_info_sym'])
-        assert rel['r_addend'] == -4 and isinstance(obj['st_shndx'], int)
+        elf, table, obj = unit, names, names.get_symbol(rel['r_info_sym'])
+        assert rel['r_addend'] == -4
+        if obj['st_shndx'] == 'SHN_UNDEF':
+            elf, table, obj = defined(path.parent, obj.name)
+        assert isinstance(obj['st_shndx'], int)
         section = elf.get_section(obj['st_shndx'])
         size = obj['st_size'] or section.data_size - obj['st_value']
         raw, links = section.data()[obj['st_value']:obj['st_value'] + size], {}

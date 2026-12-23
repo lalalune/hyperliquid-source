@@ -47,8 +47,8 @@ each reader also agree (`tools/unwind_compare_115.py` comparison used by the ear
   old lengths. 0 and 10 are far off.
 - Field types come from the earlier packet: `usize` for `m` of MaxNUsersWithPositions and nonzero `u64` for `r` of DailyPxRange.
   Original names of the wrappers, units and accepted message limits stay open.
-- 0x3a6f630 (`VoteGlobalVaultModification`, 8273 bytes) is not solved by this: its two flagged optional strings need
-  different forms in the same body (limit 200 gives 8271, limit 300 gives 8275).
+- 0x3a6f630 (`VoteGlobalVaultModification`, 8273 bytes) also needs another field type; see
+  [RE-005-i3912-buffered-vault-modification](../RE-005-i3912-buffered-vault-modification/).
 
 ## Controls
 
@@ -72,5 +72,3 @@ python3 -B "$p/check.py" --control work/dv200 | diff "$p/control.log" -
 python3 -B "$p/check.py" | diff "$p/offline.log" -
 python3 tools/run_tests.py --only tests/test_action_wire_buffered_dex_votes_115.py
 ```
-
-Next: search the other action builds with higher import limits, and find what separates the two optional strings in 0x3a6f630.
