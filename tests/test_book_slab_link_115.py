@@ -447,5 +447,18 @@ class ImageOffsetGuard(unittest.TestCase):
                 img.offset(va)
 
 
+class SaturatingCounterGuard(unittest.TestCase):
+    def test_sat_inc_dec_require_exact_u64(self):
+        self.assertEqual(T.sat_inc(0), 1)
+        self.assertEqual(T.sat_inc(M64), M64)
+        self.assertEqual(T.sat_dec0(0), 0)
+        self.assertEqual(T.sat_dec0(M64), M64 - 1)
+        for bad in (True, False, -1, M64 + 1, 1.5, "1"):
+            with self.assertRaises(ValueError):
+                T.sat_inc(bad)
+            with self.assertRaises(ValueError):
+                T.sat_dec0(bad)
+
+
 if __name__ == "__main__":
     unittest.main()
