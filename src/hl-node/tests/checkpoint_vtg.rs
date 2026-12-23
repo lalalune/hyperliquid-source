@@ -351,3 +351,615 @@ fn malformed_nested_records_trees_and_choice_tags_leave_no_capture() {
         invalid_sample(&bad);
     }
 }
+
+const VOTE_P: &str =
+    include_str!("../../../research/work-items/RE-009-node115-vtg-vote-projections/oracle.json");
+
+#[test]
+fn inner_votes_and_optional_outer_votes_accumulate_before_hashing() {
+    compare(VOTE_P, 104);
+}
+
+#[test]
+fn vote_inputs_reject_unavailable_buffers_and_reserved_arms() {
+    let doc: Value = serde_json::from_str(VOTE_P).unwrap();
+    let samples = doc["samples"].as_array().unwrap();
+    assert_eq!(samples.len(), 65);
+    for sample in samples {
+        let allocation = sample[1].as_array().unwrap();
+        if !allocation.is_empty() {
+            let mut bad = sample.clone();
+            bad[1].as_array_mut().unwrap().pop();
+            invalid_sample(&bad);
+        }
+    }
+    const HIGH: u64 = 1 << 63;
+    for (index, word) in [
+        (0x54, HIGH + 8),
+        (0x54, HIGH + 13),
+        (0x54, u64::MAX),
+        (0x5e, HIGH + 8),
+        (0x5e, HIGH + 18),
+        (0x5e, HIGH + 21),
+        (0x5e, u64::MAX),
+    ] {
+        let mut raw = [0; 240];
+        put(&mut raw, 0, 0x14 + index);
+        put(&mut raw, 8, word);
+        reject(&raw);
+    }
+}
+
+const THREE_WAY: &str =
+    include_str!("../../../research/work-items/RE-009-node115-vtg-three-way/oracle.json");
+
+#[test]
+fn three_way_payload_and_following_address_match_the_collector() {
+    compare(THREE_WAY, 38);
+}
+
+#[test]
+fn three_way_alt_rejects_missing_and_invalid_nested_fields() {
+    let doc: Value = serde_json::from_str(THREE_WAY).unwrap();
+    for index in [1, 33] {
+        for i in 0..2 {
+            let mut bad = doc["samples"][index].clone();
+            bad[1].as_array_mut().unwrap().remove(i);
+            invalid_sample(&bad);
+        }
+    }
+    let mut raw = [0; 240];
+    put(&mut raw, 0, 0x14 + 0x27);
+    put(&mut raw, 8, (1 << 63) + 2);
+    reject(&raw);
+    for pos in [80, 86] {
+        let mut bad = doc["samples"][33].clone();
+        let mut b = bytes(bad[0].as_str().unwrap());
+        b[pos] = 2;
+        bad[0] = hex_bytes(&b);
+        invalid_sample(&bad);
+    }
+}
+
+const INLINE: &str =
+    include_str!("../../../research/work-items/RE-009-node115-vtg-inline-choice/oracle.json");
+
+#[test]
+fn twenty_low_words_project_eighteen_inner_cases() {
+    compare(INLINE, 453);
+}
+
+#[test]
+fn all_p_indices_have_positive_collector_oracles() {
+    use std::collections::BTreeSet;
+    let old = include_str!("../../../research/work-items/RE-009-node115-vtg-p-variants/oracle.tsv");
+    let mut variants = BTreeSet::new();
+    for row in old.lines().filter(|line| line.starts_with("p\t")) {
+        for item in row.split('\t').nth(1).unwrap().split(';') {
+            variants.insert(u64::from_str_radix(item.split_once(':').unwrap().0, 16).unwrap());
+        }
+    }
+    assert_eq!(variants.len(), 80);
+    for file in [
+        SMALL,
+        MAPS,
+        SEQUENCES,
+        RECORDS,
+        GROUPS,
+        NESTED_MAPS,
+        VOTE_P,
+        THREE_WAY,
+        INLINE,
+    ] {
+        let doc: Value = serde_json::from_str(file).unwrap();
+        for (i, sample) in doc["samples"].as_array().unwrap().iter().enumerate() {
+            assert!(doc["cases"][i.to_string()].is_array());
+            let mut prefix = bytes(sample[0].as_str().unwrap());
+            prefix.resize(8, 0);
+            let word = u64::from_le_bytes(prefix.try_into().unwrap());
+            variants.insert(word.checked_sub(0x14).unwrap_or(0x4d));
+        }
+    }
+    assert_eq!(variants, (0..114).collect());
+}
+
+#[test]
+fn inner_choice_refuses_unknown_ordinals_missing_buffers_and_the_spare_tag() {
+    let doc: Value = serde_json::from_str(INLINE).unwrap();
+    let last = &doc["samples"][255];
+    assert_eq!(last[1].as_array().unwrap().len(), 7);
+    for i in 0..7 {
+        let mut bad = last.clone();
+        bad[1].as_array_mut().unwrap().remove(i);
+        invalid_sample(&bad);
+    }
+    let mut alias = last.clone();
+    let mut data = bytes(alias[0].as_str().unwrap());
+    data.copy_within(96..104, 120);
+    alias[0] = hex_bytes(&data);
+    invalid_sample(&alias);
+    let mut raw = [0; 240];
+    put(&mut raw, 0, 10);
+    put(&mut raw, 8, 1 << 63);
+    for ordinal in [4, 255] {
+        raw[40] = ordinal;
+        reject(&raw);
+    }
+    // 0x61 dispatches to the same P arm, but does not name an
+    // inner case of the second table.
+    put(&mut raw, 0, 0x61);
+    reject(&raw);
+}
+
+const DELAYED: &str =
+    include_str!("../../../research/work-items/RE-009-node115-delayed-shared-actions/oracle.json");
+
+fn action_report(samples: &[Value]) -> Node115RootReport {
+    let mut image = vec![0; 0x42c8];
+    put(&mut image, 0x28, 41);
+    put(&mut image, 0x4270, 37);
+    let n = samples.len() as u64;
+    let mut buffers = BTreeMap::new();
+    let mut rows = vec![0; 328 * samples.len()];
+    for (raw, sample) in rows.chunks_exact_mut(328).zip(samples) {
+        let data = bytes(sample[0].as_str().unwrap());
+        assert!(data.len() <= 240);
+        raw[16..16 + data.len()].copy_from_slice(&data);
+        for entry in sample[1].as_array().unwrap() {
+            let id = entry[0].as_u64().unwrap();
+            assert!(id > 2);
+            assert!(
+                buffers
+                    .insert(id, bytes(entry[1].as_str().unwrap()))
+                    .is_none()
+            );
+        }
+    }
+    ring(&mut image, 0x40c0, 1, 1);
+    let mut schedule = vec![0; 40];
+    put(&mut schedule, 16, n);
+    put(&mut schedule, 24, 2);
+    put(&mut schedule, 32, n);
+    buffers.insert(1, schedule);
+    buffers.insert(2, rows);
+    let data = buffers.iter().map(|(k, v)| (*k, v.as_slice())).collect();
+    Node115RootReport::from_compact_exchange_with_allocations(&image, 41, &data).unwrap()
+}
+fn compare_action(oracle: &str, shared: bool) -> usize {
+    let doc: Value = serde_json::from_str(oracle).unwrap();
+    let all = doc["cases"].as_object().unwrap();
+    for (indices, expected) in all {
+        let input: Vec<_> = indices
+            .split(',')
+            .map(|i| doc["samples"][i.parse::<usize>().unwrap()].clone())
+            .collect();
+        let report = action_report(&input);
+        let Some(CaptureSlot::Value(top)) = report.slots().nth(41).unwrap().capture else {
+            panic!("missing slot 41 for {indices}")
+        };
+        let mut node = top;
+        for index in [0, 1, 0, 1].into_iter().chain(shared.then_some(20)) {
+            let ReductionNode::Nested(children) = node else {
+                panic!("expected action branch")
+            };
+            node = &children
+                .iter()
+                .find(|row| row.index == index)
+                .unwrap()
+                .value;
+        }
+        assert_eq!(
+            encode_reduction_node(node).unwrap(),
+            bytes(expected[0].as_str().unwrap()),
+            "{indices}"
+        );
+        assert_eq!(
+            compute_reduction_node_root(node).unwrap().as_slice(),
+            bytes(expected[1].as_str().unwrap()),
+            "{indices}"
+        );
+    }
+    all.len()
+}
+
+#[test]
+fn delayed_units_and_shared_payloads_match_the_action_visitor() {
+    assert_eq!(compare_action(DELAYED, false), 10);
+}
+#[test]
+fn delayed_shared_values_reproduce_the_vtg_collectors() {
+    for oracle in [
+        SMALL,
+        MAPS,
+        SEQUENCES,
+        RECORDS,
+        GROUPS,
+        NESTED_MAPS,
+        VOTE_P,
+        THREE_WAY,
+        INLINE,
+    ] {
+        assert!(compare_action(oracle, true) > 0);
+    }
+}
+
+#[test]
+fn fifteen_fixed_action_layouts_follow_the_native_column_order() {
+    let oracle = include_str!(
+        "../../../research/work-items/RE-009-node115-delayed-fixed-fields/oracle.json"
+    );
+    assert_eq!(compare_action(oracle, false), 52);
+}
+
+const ACTION_TEXT: &str =
+    include_str!("../../../research/work-items/RE-009-node115-delayed-string-fields/oracle.json");
+
+#[test]
+fn delayed_owned_buffers_and_inline_options_match_all_visitor_lists() {
+    assert_eq!(compare_action(ACTION_TEXT, false), 137);
+}
+
+#[test]
+fn malformed_owned_fields_invalidate_the_delayed_action() {
+    let doc: Value = serde_json::from_str(ACTION_TEXT).unwrap();
+    let sample = |tag: u8| {
+        doc["samples"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|s| {
+                bytes(s[0].as_str().unwrap())[0] == 0x86 + tag
+                    && !s[1].as_array().unwrap().is_empty()
+            })
+            .unwrap()
+            .clone()
+    };
+    let reject = |s: Value| {
+        assert!(
+            action_report(&[s])
+                .slots()
+                .nth(41)
+                .unwrap()
+                .capture
+                .is_none()
+        )
+    };
+    let mut missing = sample(29);
+    missing[1].as_array_mut().unwrap().pop();
+    reject(missing);
+    let mut short = sample(8);
+    short[1][0][1] = Value::String("00".into());
+    reject(short);
+    let mut reused = sample(55);
+    let first = reused[0].as_str().unwrap()[32..48].to_owned();
+    let mut raw = reused[0].as_str().unwrap().to_owned();
+    raw.replace_range(80..96, &first);
+    reused[0] = Value::String(raw);
+    reject(reused);
+    for (tag, at) in [(49, 89), (74, 32)] {
+        let mut invalid = sample(tag);
+        let mut raw = invalid[0].as_str().unwrap().to_owned();
+        let i = 2 * (8 + at);
+        raw.replace_range(i..i + 2, "04");
+        invalid[0] = Value::String(raw);
+        reject(invalid);
+    }
+}
+
+const ACTION_TAGGED: &str =
+    include_str!("../../../research/work-items/RE-009-node115-delayed-tagged-fields/oracle.json");
+
+#[test]
+fn tagged_delayed_actions_emit_only_the_selected_payloads() {
+    assert_eq!(compare_action(ACTION_TAGGED, false), 76);
+}
+
+#[test]
+fn invalid_action_ordinals_and_option_discriminants_discard_the_slot() {
+    let doc: Value = serde_json::from_str(ACTION_TAGGED).unwrap();
+    for (tag, offset, bad) in [
+        (23u8, 0, 2),
+        (43, 0, 3),
+        (43, 1, 3),
+        (45, 64, 6),
+        (50, 73, 3),
+        (56, 24, 4),
+        (60, 0, 3),
+        (66, 8, 2),
+        (67, 0, 3),
+        (71, 68, 2),
+        (77, 60, 5),
+        (78, 0, 5),
+        (83, 64, 6),
+    ] {
+        let mut value = doc["samples"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|s| bytes(s[0].as_str().unwrap())[0] == 0x86 + tag)
+            .unwrap()
+            .clone();
+        let mut raw = value[0].as_str().unwrap().to_owned();
+        let index = 2 * (8 + offset);
+        raw.replace_range(index..index + 2, &format!("{bad:02x}"));
+        value[0] = Value::String(raw);
+        assert!(
+            action_report(&[value])
+                .slots()
+                .nth(41)
+                .unwrap()
+                .capture
+                .is_none(),
+            "tag {tag}, offset {offset}"
+        );
+    }
+}
+
+const ACTION_SETS: &str =
+    include_str!("../../../research/work-items/RE-009-node115-delayed-record-sets/oracle.json");
+
+#[test]
+fn delayed_record_sets_and_signature_fields_match_the_visitor() {
+    assert_eq!(compare_action(ACTION_SETS, false), 39);
+}
+
+#[test]
+fn delayed_set_rejects_invalid_counts_ownership_and_parent_links() {
+    let doc: Value = serde_json::from_str(ACTION_SETS).unwrap();
+    for sample in doc["samples"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|s| s[1].as_array().unwrap().len() == 3)
+    {
+        let reject = |s: Value| {
+            assert!(
+                action_report(&[s])
+                    .slots()
+                    .nth(41)
+                    .unwrap()
+                    .capture
+                    .is_none()
+            )
+        };
+        let mut missing = sample.clone();
+        missing[1].as_array_mut().unwrap().pop();
+        reject(missing);
+        for (node, at) in [(0, 0x21a), (1, 0x210), (2, 0x218)] {
+            let mut altered = sample.clone();
+            let mut data = altered[1][node][1].as_str().unwrap().to_owned();
+            data.replace_range(2 * at..2 * at + 2, "ff");
+            altered[1][node][1] = Value::String(data);
+            reject(altered);
+        }
+        let mut cycle = sample.clone();
+        let mut root = cycle[1][0][1].as_str().unwrap().to_owned();
+        let id = cycle[0].as_str().unwrap()[16..32].to_owned();
+        root.replace_range(0x440..0x450, &id);
+        cycle[1][0][1] = Value::String(root);
+        reject(cycle);
+    }
+}
+
+const ACTION_MAPS: &str =
+    include_str!("../../../research/work-items/RE-009-node115-delayed-map-columns/oracle.json");
+
+#[test]
+fn delayed_vector_set_and_map_columns_match_single_and_interleaved_visits() {
+    assert_eq!(compare_action(ACTION_MAPS, false), 37);
+}
+
+#[test]
+fn short_nested_action_allocations_discard_the_capture() {
+    let doc: Value = serde_json::from_str(ACTION_MAPS).unwrap();
+    let mut checked = 0;
+    for sample in doc["samples"].as_array().unwrap() {
+        for i in 0..sample[1].as_array().unwrap().len() {
+            let mut changed = sample.clone();
+            changed[1][i][1] = Value::String(String::new());
+            assert!(
+                action_report(&[changed])
+                    .slots()
+                    .nth(41)
+                    .unwrap()
+                    .capture
+                    .is_none()
+            );
+            checked += 1;
+        }
+    }
+    assert_eq!(checked, 32);
+}
+
+const ACTION_OPTIONAL: &str = include_str!(
+    "../../../research/work-items/RE-009-node115-delayed-optional-buffers/oracle.json"
+);
+
+#[test]
+fn delayed_optional_pairs_and_nested_buffers_follow_the_visitor() {
+    assert_eq!(compare_action(ACTION_OPTIONAL, false), 48);
+}
+#[test]
+fn delayed_optional_fields_require_all_selected_storage() {
+    let doc: Value = serde_json::from_str(ACTION_OPTIONAL).unwrap();
+    let mut count = 0;
+    for sample in doc["samples"].as_array().unwrap() {
+        if sample[1].as_array().unwrap().is_empty() {
+            continue;
+        }
+        let mut missing = sample.clone();
+        missing[1] = Value::Array(vec![]);
+        assert!(
+            action_report(&[missing])
+                .slots()
+                .nth(41)
+                .unwrap()
+                .capture
+                .is_none()
+        );
+        count += 1;
+    }
+    assert_eq!(count, 26);
+}
+
+const SHARED_RECORDS: &str =
+    include_str!("../../../research/work-items/RE-009-node115-delayed-order-lists/oracle.json");
+
+#[test]
+fn delayed_records_reuse_the_same_projection_in_the_three_outer_visitors() {
+    assert_eq!(compare_action(SHARED_RECORDS, false), 62);
+}
+
+#[test]
+fn delayed_record_columns_require_a_valid_arm_and_backing_storage() {
+    let doc: Value = serde_json::from_str(SHARED_RECORDS).unwrap();
+    let mut count = 0;
+    for sample in doc["samples"].as_array().unwrap() {
+        for i in 0..sample[1].as_array().unwrap().len() {
+            let mut short = sample.clone();
+            let data = short[1][i][1].as_str().unwrap();
+            short[1][i][1] = Value::String(data[..data.len() - 2].to_owned());
+            assert!(
+                action_report(&[short])
+                    .slots()
+                    .nth(41)
+                    .unwrap()
+                    .capture
+                    .is_none()
+            );
+            count += 1;
+        }
+    }
+    assert_eq!(count, 30);
+    for (i, offset, bad) in [
+        (16, 0, 2),
+        (16, 24 + 9, 3),
+        (18, 24, 5),
+        (16, 24 + 36, 2),
+        (32, 80, 4),
+    ] {
+        let mut altered = doc["samples"][i as usize].clone();
+        let mut raw = altered[0].as_str().unwrap().to_owned();
+        let p = 2 * (8 + offset);
+        raw.replace_range(p..p + 2, &format!("{bad:02x}"));
+        altered[0] = Value::String(raw);
+        assert!(
+            action_report(&[altered])
+                .slots()
+                .nth(41)
+                .unwrap()
+                .capture
+                .is_none()
+        );
+    }
+}
+
+const BOXED_ACTIONS: &str =
+    include_str!("../../../research/work-items/RE-009-node115-delayed-boxed-action/oracle.json");
+
+fn boxed_chain(depth: u64) -> Value {
+    let mut header = vec![0u8; 240];
+    put(&mut header, 0, 0x86 + 52);
+    put(&mut header, 32, 3);
+    let mut buffers = Vec::new();
+    for i in 0..depth {
+        let mut next = header.clone();
+        if i + 1 == depth {
+            put(&mut next, 0, 0x86);
+        } else {
+            put(&mut next, 32, i + 4);
+        }
+        buffers.push(serde_json::json!([i + 3, hex_bytes(&next)]));
+    }
+    serde_json::json!([hex_bytes(&header), buffers])
+}
+
+#[test]
+fn delayed_indirect_actions_match_the_collector_and_accept_bounded_chains() {
+    assert_eq!(compare_action(BOXED_ACTIONS, false), 15);
+    let capture = action_report(&[boxed_chain(32)]);
+    let Some(CaptureSlot::Value(node)) = capture.slots().nth(41).unwrap().capture else {
+        panic!("missing slot 41")
+    };
+    encode_reduction_node(node).unwrap();
+}
+
+#[test]
+fn delayed_indirect_actions_reject_missing_short_and_repeated_allocations() {
+    let doc: Value = serde_json::from_str(BOXED_ACTIONS).unwrap();
+    let reject = |rows: &[Value]| {
+        assert!(
+            action_report(rows)
+                .slots()
+                .nth(41)
+                .unwrap()
+                .capture
+                .is_none()
+        )
+    };
+    let mut count = 0;
+    for sample in doc["samples"].as_array().unwrap() {
+        for i in 0..sample[1].as_array().unwrap().len() {
+            let mut short = sample.clone();
+            let data = short[1][i][1].as_str().unwrap();
+            short[1][i][1] = Value::String(data[..data.len() - 2].to_owned());
+            reject(&[short]);
+            count += 1;
+        }
+    }
+    assert_eq!(count, 50);
+    let mut cycle = boxed_chain(1);
+    cycle[1][0][1] = cycle[0].clone();
+    reject(&[cycle]);
+    let mut other = boxed_chain(1);
+    other[1] = serde_json::json!([]);
+    reject(&[other.clone()]);
+    reject(&[boxed_chain(1), other]);
+    reject(&[boxed_chain(33)]);
+}
+
+const INLINE_ACTIONS: &str =
+    include_str!("../../../research/work-items/RE-009-node115-delayed-inline-lists/oracle.json");
+
+#[test]
+fn delayed_three_way_and_eleven_list_actions_match_the_native_visitors() {
+    assert_eq!(compare_action(INLINE_ACTIONS, false), 47);
+}
+#[test]
+fn inline_delayed_actions_reject_unknown_tags_and_missing_text() {
+    let doc: Value = serde_json::from_str(INLINE_ACTIONS).unwrap();
+    let mut count = 0;
+    for sample in doc["samples"].as_array().unwrap() {
+        for (i, pair) in sample[1].as_array().unwrap().iter().enumerate() {
+            if pair[1].as_str().unwrap().is_empty() {
+                continue;
+            }
+            let mut missing = sample.clone();
+            missing[1].as_array_mut().unwrap().remove(i);
+            assert!(
+                action_report(&[missing])
+                    .slots()
+                    .nth(41)
+                    .unwrap()
+                    .capture
+                    .is_none()
+            );
+            count += 1;
+        }
+    }
+    assert_eq!(count, 64);
+    for (i, off) in [(34, 8), (35, 188)] {
+        let mut input = doc["samples"][i as usize].clone();
+        let mut raw = input[0].as_str().unwrap().to_owned();
+        raw.replace_range(off * 2..off * 2 + 2, "02");
+        input[0] = Value::String(raw);
+        assert!(
+            action_report(&[input])
+                .slots()
+                .nth(41)
+                .unwrap()
+                .capture
+                .is_none()
+        );
+    }
+}
