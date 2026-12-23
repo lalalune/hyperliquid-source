@@ -128,6 +128,7 @@ With the connected REA tools, use `open_binary` with an absolute path and
 For lightweight, target-free static inspection:
 
 ```sh
+mkdir -p work
 python3 tools/rea.py inspect-rust-binary artifacts/node/115/hl-node --format json \
   > work/rea-node115-rust.json
 ```
