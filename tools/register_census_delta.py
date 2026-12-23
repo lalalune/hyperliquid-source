@@ -4,7 +4,11 @@ Usage: python3 tools/register_census_delta.py research/work-items/<packet> [...]
 
 The packet must provide census.py with build_delta(records, bodies_sha, census_sha)
 and WINDOW_PREFIX, plus census.json and bodies.bin. Existing rows carrying the
-packet prefix are replaced; any overlap with another node115 window is refused.
+packet prefix are replaced, unless a row has another id than the delta rows and
+its evidence or source lies in another packet directory. Prefix rows of another packet
+that shares the prefix are kept: RE-011-evm-state-rmp-275dbc0 and
+RE-011-evm-state-rmp-3197450 both use node115-evm-state-rmp-, and registering
+the second deleted the first one's windows. Any overlap with another node115 window is refused.
 Gates are never changed. Refresh generated files with `make catalogue` afterwards.
 
 This is a writer of the byte-windows registry, so it reads the index, every
@@ -120,6 +124,20 @@ def register(packet):
             _fail("census delta window %s does not carry prefix %s"
                   % (row["id"], prefix))
         added.append({k: v for k, v in row.items() if v is not None})
+    delta_ids = {row["id"] for row in added}
+    packet_dir = "research/work-items/%s/" % packet.resolve().name
+
+    def replaced(row):
+        if not row["id"].startswith(prefix):
+            return False
+        if row["id"] in delta_ids:
+            return True
+        source = row.get("source")
+        paths = [row.get("evidence"),
+                 source.get("path") if isinstance(source, dict) else None]
+        return not any(isinstance(x, str)
+                       and x.startswith("research/work-items/")
+                       and not x.startswith(packet_dir) for x in paths)
 
     root = ROOT.resolve()
     try:
@@ -131,7 +149,7 @@ def register(packet):
     _evidence(registry.get("evidence_sha256", {}), "byte registry index")
     _data_rows(registry, "byte registry index", prefix)
     kept = [w for w in _rows(inline, "byte registry index")
-            if not w["id"].startswith(prefix)]
+            if not replaced(w)]
     # Prefix rows may have been moved into shards by shard_byte_windows.py;
     # they are replaced too, or re-registering a packet would leave the
     # sharded copies behind as duplicate ids overlapping the new rows.
@@ -155,7 +173,7 @@ def register(packet):
             _fail("byte registry shard %s lists nested shards" % shard)
         _data_rows(doc, "byte registry shard %s" % shard, prefix)
         rows = [w for w in _rows(rows, "byte registry shard %s" % shard)
-                if not w["id"].startswith(prefix)]
+                if not replaced(w)]
         shard_docs.append((shard_path, doc, rows))
         shard_rows.extend(rows)
 
