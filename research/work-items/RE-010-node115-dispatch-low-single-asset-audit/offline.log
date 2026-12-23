@@ -249,3 +249,9 @@ Ran 7 tests in 1.131s
 OK
 
 Isolated unittest discovery: 1 files attempted; 0 failed.
+
+== 2026-12-22 python3 research/work-items/RE-010-node115-dispatch-low-single-asset-audit/verify.py (after --rebuild --write; classifier lib now includes RE-004 spot_meta.rs)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x50d6980 {"jemalloc": {"status": "extent-mismatch", "source_length": 323, "target_length": 295}, "system-control": {"bytes": 295, "raw_equal_bytes": 274, "relocation_bytes": 24, "non_relocation_bytes": 271, "equal_non_relocation_bytes": 271, "raw_equal": false, "relocation_qualified": true, "raw_difference_offsets": [53, 54, 55, 56, 174, 175, 176, 221, 222, 223, 277, 278, 279, 285, 286, 287, 288, 291, 292, 293, 294], "non_relocation_difference_offsets": [], "status": "rejected: allocator and helper closure unproven"}} controls 11
+0x50d6ab0 {"jemalloc": {"status": "extent-mismatch", "source_length": 323, "target_length": 295}, "system-control": {"bytes": 295, "raw_equal_bytes": 272, "relocation_bytes": 24, "non_relocation_bytes": 271, "equal_non_relocation_bytes": 269, "raw_equal": false, "relocation_qualified": false, "raw_difference_offsets": [32, 33, 53, 54, 55, 56, 174, 175, 176, 221, 222, 223, 277, 278, 279, 285, 286, 287, 288, 291, 292, 293, 294], "non_relocation_difference_offsets": [32, 33], "status": "rejected: allocator and helper closure unproven"}} controls 11
+No registered windows; identity remains false.
