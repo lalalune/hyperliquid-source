@@ -2,8 +2,8 @@
 
 - Component: `consensus`. Target: Linux x86-64 node #115, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-- Claim status: observation (an address join of repository files). No verdict is computed here, no window is registered, no
-  gate changes. Snapshot of main `6806f9fd61` (2026-12-23); rerun [join.py](join.py) to see how far the registry has moved.
+- Claim status: observation (an address join of repository files, plus the verdicts of one rebuild of 45 consensus crates
+  with the bulk packet's own `compare.py --build`). No window is registered, no gate changes. Snapshot of main `6806f9fd61` (2026-12-23); rerun [join.py](join.py) to see how far the registry has moved.
 
 ## Question
 
@@ -39,3 +39,24 @@ cannot be compared until the code is rebuilt from source.
 
 Unknowns: 39 of the 402 windows without a verdict are mentioned by address in some other per-lane unwind packet. Those
 packets use their own formats and are not read here, so some of the 402 may already be covered there.
+
+## Supplement: rebuilding the consensus crates
+
+[rebuild.sh](rebuild.sh) runs `compare.py --build` of the bulk packet (same flags, same binding rule: complete code equal outside
+relocation fields, then FDE and LSDA compared over its fields) on the 45 harness crates of consensus packets listed in
+[crates.txt](crates.txt), into a fresh ledger, and [supplement.py](supplement.py) writes the rows of windows that had no
+`equal` verdict above into [supplement.tsv](supplement.tsv). Two crates did not build
+(`RE-008-node115-consensus-arcinner-2c8e830/sync-manifest`: missing path crate `blocking`;
+`RE-008-node115-consensus-identity-batch-4`: reads `node/src/consensus/rpc.rs`, which is not in the repository).
+
+| Before | Now | Windows | Bytes |
+| --- | --- | ---: | ---: |
+| `not-built` | `equal` | 26 | 5,035 |
+| `not-in-bulk` | `equal` | 3 | 6,751 |
+| `build-failed` | `equal` | 3 | 215 |
+| `padding` | `equal` | 2 | 398 |
+| `not-built` | `padding` | 2 | 779 |
+
+With the supplement, 288 of 656 consensus windows (120,864 of 304,009 bytes) have an equal unwind record; 4 (1,487 bytes)
+differ only in end-of-object padding. The 364 others need a compiled object first. The verdicts are only as current as the
+bulk packet's `compare.py`; supplement.tsv keeps its record digests (first 16 hex digits), not the raw records.
