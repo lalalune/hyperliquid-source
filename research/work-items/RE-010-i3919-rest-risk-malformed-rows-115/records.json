@@ -1,0 +1,269 @@
+{
+  "diagnostics": {
+    "aggregate": 79,
+    "position": 25,
+    "quantity": 48,
+    "value": 72
+  },
+  "entries": {
+    "release": 359,
+    "rest": 789
+  },
+  "functions": {
+    "0x4483bb0": {
+      "end": "0x448446f",
+      "sha256": "5693bd16b549026d484bd5cec399db79dde75fde56ccb1a5f076bd16f9195d7e"
+    },
+    "0x44875a0": {
+      "end": "0x4487901",
+      "sha256": "cdddde3878c0d1ed742001c84cc8540250017865ec5d76cee7da93677302dfb2"
+    },
+    "0x4487db0": {
+      "end": "0x4487f9a",
+      "sha256": "e868d36c074312b8d965d5d615b4341bf24dd811e0342542f011daebd2dc2988"
+    }
+  },
+  "labels": {
+    "aggregate-all-ones": {
+      "0x800000000000001b": 8
+    },
+    "aggregate-past-max": {
+      "0x800000000000001b": 8
+    },
+    "both-past-max": {
+      "0x448442e": 8
+    },
+    "limit-failure-before-value": {
+      "0x8000000000000003": 8
+    },
+    "lots-at-max": {
+      "0x800000000000001b": 8
+    },
+    "lots-past-max": {
+      "0x44841cb": 8
+    },
+    "lots-past-max-new-row": {
+      "0x44841cb": 8
+    },
+    "lots-past-max-new-user": {
+      "0x44841cb": 8
+    },
+    "mark-all-ones": {
+      "0x800000000000001b": 8
+    },
+    "mark-past-max": {
+      "0x800000000000001b": 8
+    },
+    "mark-zero": {
+      "0x800000000000001b": 8
+    },
+    "min-position-zero-mark": {
+      "0x800000000000001b": 8
+    },
+    "min-position-zero-oracle": {
+      "0x800000000000001b": 8
+    },
+    "other-side-all-ones": {
+      "0x800000000000001b": 8
+    },
+    "other-side-past-max": {
+      "0x800000000000001b": 8
+    },
+    "product-overflow-before-quantity": {
+      "0x800000000000001b": 8
+    },
+    "product-overflow-before-value": {
+      "0x800000000000001b": 8
+    },
+    "quantity-all-ones": {
+      "0x44841cb": 8
+    },
+    "quantity-at-max": {
+      "0x800000000000001b": 8
+    },
+    "quantity-past-max": {
+      "0x44841cb": 8
+    },
+    "random": {
+      "0x0": 57,
+      "0x44841cb": 216,
+      "0x448442e": 506,
+      "0x800000000000001b": 121
+    },
+    "release-both-past-max": {
+      "0x448442e": 8
+    },
+    "release-lots-past-max": {
+      "0x44841cb": 8
+    },
+    "release-other-side-past-max": {
+      "0x0": 8
+    },
+    "release-quantity-at-max": {
+      "0x0": 8
+    },
+    "release-quantity-past-max": {
+      "0x44841cb": 8
+    },
+    "release-value-at-max": {
+      "0x0": 8
+    },
+    "release-value-past-max": {
+      "0x448442e": 8
+    },
+    "value-all-ones": {
+      "0x448442e": 8
+    },
+    "value-at-max": {
+      "0x800000000000001b": 8
+    },
+    "value-at-max-quantity-past-max": {
+      "0x44841cb": 8
+    },
+    "value-past-max": {
+      "0x448442e": 8
+    }
+  },
+  "mutations": [
+    {
+      "after": "ok 9223372036854775835 1 300000 1 48000 1200000 1800000 25 40 5 15",
+      "at": "0x4483bc9",
+      "before": "panic 0x44841cb 1 300000 1 48000 1200000 1800000 25 40 5 15",
+      "change": "js -> jns on the lots of the call",
+      "original": 136,
+      "replacement": 137,
+      "vector": "lots-past-max"
+    },
+    {
+      "after": "ok 9223372036854775835 1 300000 1 48000 9223372036854775808 1800000 25 40 5 15",
+      "at": "0x4483fb7",
+      "before": "panic 0x448442e 1 300000 1 48000 9223372036854775808 1800000 25 40 5 15",
+      "change": "js -> jns on the stored value",
+      "original": 136,
+      "replacement": 137,
+      "vector": "value-past-max"
+    },
+    {
+      "after": "ok 9223372036854775835 1 300000 1 48000 1200000 1800000 9223372036854775808 40 5 15",
+      "at": "0x4483fd4",
+      "before": "panic 0x44841cb 1 300000 1 48000 1200000 1800000 9223372036854775808 40 5 15",
+      "change": "js -> jns on the stored quantity",
+      "original": 136,
+      "replacement": 137,
+      "vector": "quantity-past-max"
+    },
+    {
+      "after": "ok 9223372036854775835 1 300000 1 48000 9223372036854775807 1800000 9223372036854775808 40 5 15 105429584",
+      "at": "0x44841a7",
+      "before": "panic 0x44841cb 1 300000 1 48000 9223372036854775807 1800000 9223372036854775808 40 5 15 105429584",
+      "change": "jns -> js on the quantity after a value overflow",
+      "original": 137,
+      "replacement": 136,
+      "vector": "value-at-max-quantity-past-max"
+    },
+    {
+      "after": "ok 9223372036854775835 1 0 1 50000 50048000 1800000 1025 40 18446744073709551596 10 105429608",
+      "at": "0x4483fb2",
+      "before": "panic 0x448442e 1 300000 1 48000 9223372036854775808 1800000 25 40 5 15",
+      "change": "mov r13,[rax] -> mov r13,[rdi]: which word is the value",
+      "original": 40,
+      "replacement": 47,
+      "vector": "value-past-max"
+    },
+    {
+      "after": "ok 9223372036854775835 1 5132000 1 50000 51200000 1800000 1201000 40 18446744073709551596 10",
+      "at": "0x4483fcf",
+      "before": "panic 0x44841cb 1 300000 1 48000 1200000 1800000 9223372036854775808 40 5 15",
+      "change": "mov r13,[rdi+rbx*8+0x18] -> +0x08: which word is the quantity",
+      "original": 24,
+      "replacement": 8,
+      "vector": "quantity-past-max"
+    },
+    {
+      "after": "ok 9223372036854775835 1 5100000 1 50000 51200000 1800000 1025 40 18446744073709551596 10",
+      "at": "0x4483f0a",
+      "before": "ok 9223372036854775835 1 5100000 1 50000 51200000 1800000 1025 40 18446744073709551596 10 105429872",
+      "change": "js -> jns on twice the position, stored row",
+      "original": 136,
+      "replacement": 137,
+      "vector": "min-position-zero-mark"
+    },
+    {
+      "after": "ok 9223372036854775835 1 5331977 1 0 51200000 1800000 1025 40 9223372036854775808 10",
+      "at": "0x44840af",
+      "before": "ok 9223372036854775835 1 392000 1 0 51200000 1800000 1025 40 9223372036854775808 10 105429872",
+      "change": "js -> jns on twice the position, row after the change",
+      "original": 136,
+      "replacement": 137,
+      "vector": "min-position-zero-oracle"
+    }
+  ],
+  "outcomes": {
+    "0x0": 81,
+    "0x44841cb": 280,
+    "0x448442e": 546,
+    "0x8000000000000003": 8,
+    "0x800000000000001b": 233
+  },
+  "panic_counts": {
+    "release quantity": 86,
+    "release value": 192,
+    "rest quantity": 194,
+    "rest value": 354
+  },
+  "panics": [
+    {
+      "call": "0x44841cb",
+      "column": 1,
+      "converted": "quantity",
+      "file": "l1/src/qtys/mod.rs",
+      "line": 848,
+      "location": "0x648b9f0"
+    },
+    {
+      "call": "0x448442e",
+      "column": 1,
+      "converted": "value",
+      "file": "l1/src/qtys/mod.rs",
+      "line": 847,
+      "location": "0x648ba38"
+    }
+  ],
+  "position_arms": {
+    "0x448436f": {
+      "executed": true,
+      "row": "stored row"
+    },
+    "0x44843bf": {
+      "executed": true,
+      "row": "row after the change"
+    }
+  },
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "steps": 899858,
+  "tests": [
+    {
+      "at": "0x4483bc1",
+      "bytes": "488b46084885c00f88de050000",
+      "meaning": "the lots of the call: mov rax,[rsi+8]; test; js 0x44841ac"
+    },
+    {
+      "at": "0x4483fb0",
+      "bytes": "4c8b284d85ed0f8853040000",
+      "meaning": "stored value of the order's side: js 0x448440f"
+    },
+    {
+      "at": "0x4483fcb",
+      "bytes": "4c8b6cdf184d85ed0f88d3010000",
+      "meaning": "stored quantity of the order's side: js 0x44841ac"
+    },
+    {
+      "at": "0x448419e",
+      "bytes": "4c8b6cdf184d85ed0f892dfeffff",
+      "meaning": "the same quantity after a value overflow: jns 0x4483fd9"
+    }
+  ],
+  "unwrap_target": "0x1680c30",
+  "vectors": 1148,
+  "vectors_sha256": "879640ce907fd7f13e1222fb5de8187fce984abaf1a575b15fde7f9c1c61b4c3"
+}
