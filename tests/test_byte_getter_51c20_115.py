@@ -278,6 +278,31 @@ def main():
     check(byte_getter(src) == 0x41,
           "bytearray at construction still copies and reads")
 
+    # Tampered layout/range constants refused (0215):
+    # SELECTOR_OFFSET=0 / DEFAULT_OFFSET=0 still returned
+    # the byte as if read at +0x100 / +0x153, and
+    # INT32_MAX=0 still spelled the selector range.
+    _src0215 = ByteSource(0, 0, b"\x41", 0x99)
+    _names0215 = ('FLAG_OFFSET', 'SELECTOR_OFFSET',
+                  'VECTOR_BEGIN_OFFSET', 'VECTOR_END_OFFSET',
+                  'DEFAULT_OFFSET', 'INT32_MIN', 'INT32_MAX')
+    _saved0215 = {name: getattr(subject, name)
+                  for name in _names0215}
+    try:
+        for _field0215 in _names0215:
+            setattr(subject, _field0215, 0x777)
+            expect_raises(lambda: byte_getter(_src0215),
+                          "tampered %s refused 0215" % _field0215)
+            expect_raises(lambda: ByteSource(0, 0, b"\x41", 0x99),
+                          "tampered %s refused at build 0215"
+                          % _field0215)
+            setattr(subject, _field0215, _saved0215[_field0215])
+    finally:
+        for _name0215, _value0215 in _saved0215.items():
+            setattr(subject, _name0215, _value0215)
+    check(byte_getter(_src0215) == 0x41,
+          "intact layout constants still return first byte 0215")
+
     print("%d checks pass" % CHECKS[0])
 
 
