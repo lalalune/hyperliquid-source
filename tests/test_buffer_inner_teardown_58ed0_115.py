@@ -6,6 +6,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from buffer_inner_teardown_58ed0_115 import buffer_inner_teardown  # noqa: E402
+import buffer_inner_teardown_58ed0_115 as tool0215  # noqa: E402
 
 
 def test_null_inner_frees_nothing():
@@ -141,3 +142,28 @@ def test_holder_must_be_exact_dict():
         except ValueError:
             continue
         raise AssertionError("malformed holder accepted: %r" % (bad,))
+
+
+def test_pinned_constants_refused_0215():
+    # INNER_SIZE=0 freed the inner at size 0; MASK64=255
+    # masked buffer_begin 0x1000 to null, skipping the
+    # buffer sized delete entirely.
+    holder = {"buffer_begin": 0x1000, "buffer_cap_end": 0x1040}
+    saved = {name: getattr(tool0215, name)
+             for name in ('INNER_SIZE', 'MASK64')}
+    try:
+        for field, bad in (('INNER_SIZE', 0), ('MASK64', 255)):
+            setattr(tool0215, field, bad)
+            try:
+                buffer_inner_teardown(holder)
+            except ValueError as exc:
+                assert 'not the pinned value' in str(exc)
+            else:
+                raise AssertionError('tampered %s accepted' % field)
+            finally:
+                setattr(tool0215, field, saved[field])
+    finally:
+        for name, value in saved.items():
+            setattr(tool0215, name, value)
+    assert buffer_inner_teardown(holder) == [
+        ("free_buffer", 0x40), ("free_inner", 0x18)]
