@@ -12,6 +12,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from bisect_leaf_115 import bisect_leaf, BisectLeafError  # noqa: E402
+import bisect_leaf_115 as tool0115  # noqa: E402
 
 U64 = (1 << 64) - 1
 CALL_SITES = [
@@ -177,6 +178,28 @@ def test_packet_records():
           records["census"]["bisect"]["relative_reloc_offsets"], [])
 
 
+
+def test_pinned_constants_refused_0115():
+    # MASK64=255 truncated the key 256 to 0 (below target 5,
+    # lower bound 1 instead of 0) and the 256-byte span to 0
+    # (empty range instead of probing).
+    saved = tool0115.MASK64
+    try:
+        tool0115.MASK64 = 255
+        for fn in (lambda: bisect_leaf([256], 5),
+                   lambda: bisect_leaf([10], 5, byte_span=256)):
+            try:
+                fn()
+            except ValueError as exc:
+                check("tampered MASK64 refused 0115",
+                      "not the pinned value" in str(exc), True)
+            else:
+                check("tampered MASK64 refused 0115", False, True)
+    finally:
+        tool0115.MASK64 = saved
+    check("intact qword key 0115", bisect_leaf([256], 5), 0)
+    check("intact lower bound 0115", bisect_leaf([10, 20], 15), 1)
+
 def main():
     test_empty()
     test_single()
@@ -190,6 +213,7 @@ def main():
     test_records_must_be_exact_list()
     test_int_subclass_key_target_and_span_rejected()
     test_packet_records()
+    test_pinned_constants_refused_0115()
     print("ALL MODEL TESTS PASSED")
 
 
