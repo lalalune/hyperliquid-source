@@ -164,6 +164,24 @@ def main():
     return 0
 
 
+
+def test_refuses_malformed_input_0815():
+    # Malformed input passed unchecked, so the outcome carried
+    # text that cannot be written as UTF-8 (or died raw)
+    # instead of refusing the input itself.
+    for bad in (['\ud800'], ['--out', '\ud800'], '\ud800', '--out', [123], 123):
+        try:
+            subject.main(bad)
+        except Error:
+            pass
+        else:
+            raise AssertionError('main accepted %r' % (bad,))
+    try:
+        subject.main(['--help'])
+    except SystemExit as exc:
+        assert exc.code == 0
+    else:
+        raise AssertionError('main --help did not exit')
 if __name__ == "__main__":
     raise SystemExit(main())
 
