@@ -256,3 +256,8 @@ manifest, excerpt regeneration, sampled instructions byte-for-byte
 against a fresh objdump run and the raw binary (fixed samples plus
 3 seeded random gate spots), frames rows, the caller census,
 relocations, vtables, literals, boundaries, and the model tests.
+
+## Model update
+
+- `PlainTableIndex.compute_bucket_count()` (`0x6198230`, `bucket-count-6198230.objdump.txt`) checks `bucket_gate` at 64-bit width (`0x6198234`), models `cvttsd2si %xmm1,%rax` (`0x6198274`) returning the 64-bit indefinite integer `0x8000000000000000` (low dword `0`, `+ 1 -> 1`) on `NaN`, `inf`, or values outside signed 64-bit range instead of raising Python `ValueError`/`OverflowError`, and stores the result into `self.bucket_count` (`0x619827c`).
+- `PlainTableIndex.dump()` wraps `self.suffix_size` to 32 bits (`gather-6198290.objdump.txt` `0x619834b..0x6198350`), and `Histogram.record()` masks `value` to unsigned 64 bits (`record.txt` `0x606b130`).

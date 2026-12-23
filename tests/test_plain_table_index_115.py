@@ -516,6 +516,24 @@ def test_compute_bucket_count():
     assert idx.compute_bucket_count() == 3  # int(5 * 0.5) + 1
     idx.ratio = -1.0
     assert idx.compute_bucket_count() == 1
+    assert idx.bucket_count == 1
+    # 0x6198234 cmpq $0x0,0x778(%rdi): 2**64 wraps to qword 0 -> 1.
+    idx.bucket_gate = 1 << 64
+    idx.ratio = 0.5
+    assert idx.compute_bucket_count() == 1
+    assert idx.bucket_count == 1
+    # 0x6198274 cvttsd2si %xmm1,%rax: NaN / inf / >= 2**63 -> indefinite
+    # 0x8000000000000000 (low dword 0) -> add $1,%eax -> 1, stored at +0x770.
+    idx.bucket_gate = 1
+    for bad_ratio in (float("nan"), 1e-308, 1e-20):
+        idx.ratio = bad_ratio
+        idx.total_keys = 5
+        assert idx.compute_bucket_count() == 1
+        assert idx.bucket_count == 1
+    # 0x606b130 Histogram.record masks value to unsigned u64.
+    h_wrap = Histogram(load_boundaries(BOUNDARIES_PATH))
+    h_wrap.record((1 << 64) + 7)
+    assert h_wrap.min == 7 and h_wrap.max == 7 and h_wrap.sum == 7
 
 
 def test_dump_empty_index_exact_bytes():

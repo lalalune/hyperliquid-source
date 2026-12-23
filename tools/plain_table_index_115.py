@@ -228,6 +228,7 @@ class Histogram:
 
     def record(self, value):
         _require_fields(self, "boundaries", "min", "max", "count", "sum", "sum_of_squares", "buckets")
+        value = _u64(value)
         bucket = bucket_index(value, self.boundaries)
         self.buckets[bucket] = _u64(self.buckets[bucket] + 1)
         if value < self.min:
@@ -459,9 +460,19 @@ class PlainTableIndex:
     def compute_bucket_count(self):
         """Bucket-count computer 0x6198230."""
         _require_fields(self, "bucket_gate", "ratio", "total_keys")
-        if self.bucket_gate == 0 or self.ratio <= 0.0:
+        if _u64(self.bucket_gate) == 0 or self.ratio <= 0.0:
+            self.bucket_count = 1
             return 1
-        return _u32(int(_u32(self.total_keys) * (1.0 / self.ratio)) + 1)
+        prod = _u32(self.total_keys) * (1.0 / self.ratio)
+        # 0x6198274 cvttsd2si %xmm1,%rax: NaN / inf / out-of-i64-range yields
+        # 0x8000000000000000 whose low 32 bits (%eax) are 0; +1 -> 1.
+        if (math.isnan(prod) or math.isinf(prod)
+                or prod >= float(1 << 63) or prod < float(-(1 << 63))):
+            truncated = 0
+        else:
+            truncated = int(prod)
+        self.bucket_count = _u32(truncated + 1)
+        return self.bucket_count
 
     def dump(self):
         """Dump host 0x6198d40: gather the chains, record the final
@@ -492,7 +503,8 @@ class PlainTableIndex:
             entry.next = heads[bucket]
             heads[bucket] = entry
             counts[bucket] += 1
-        self.suffix_size = sum(c * 4 + varint_len(c) for c in counts if c > 1)
+        self.suffix_size = _u32(
+            sum(c * 4 + varint_len(c) for c in counts if c > 1))
         self.histogram.record(self.run_length)
         text = self.histogram.to_string()
         self._log(1, "[%s:101] Number of Keys per prefix Histogram: %s"
