@@ -83,6 +83,14 @@ class Lcg:
     def below(self, n):
         if type(n) is not int:
             raise ValueError('below requires exact int bound')
+        # The bound is a count: zero crashed raw with
+        # ZeroDivisionError (after advancing the state) and a
+        # negative bound returned a negative "below" value,
+        # which pick() would index from the end. Refuse
+        # non-positive bounds before touching the state;
+        # this also refuses pick() of an empty sequence.
+        if n <= 0:
+            raise ValueError('below requires positive int bound')
         return self.next() % n
 
     def pick(self, items):
