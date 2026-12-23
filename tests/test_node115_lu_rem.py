@@ -115,7 +115,7 @@ class TestRem(unittest.TestCase):
         man = os.path.join(PACKET, "MANIFEST.sha256")
         with open(man) as f:
             lines = [l.strip() for l in f if l.strip()]
-        self.assertEqual(len(lines), 15)
+        self.assertEqual(len(lines), 16)
         rc = subprocess.run(["sha256sum", "-c", "MANIFEST.sha256"],
                             cwd=PACKET, capture_output=True, text=True)
         self.assertEqual(rc.returncode, 0, rc.stdout + rc.stderr)

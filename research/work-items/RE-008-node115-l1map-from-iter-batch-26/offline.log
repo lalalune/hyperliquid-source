@@ -1,0 +1,18 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-008-node115-l1map-from-iter-batch-26/verify.py
+l1map_from_iter_btree_u32_flag: 0x3bcb350..0x3bcb547 503 bytes, 478 raw equal, 475/475 outside 7 relocations
+l1map_from_iter_btree_unit_64: 0x3bcbb10..0x3bcbc78 360 bytes, 325 raw equal, 320/320 outside 10 relocations
+l1map_from_iter_range_deque_40: 0x3bcc710..0x3bcc837 295 bytes, 257 raw equal, 251/251 outside 11 relocations
+controls rejected: 1046 byte changes, 28 destinations, 6 source edits
+$ python3 research/work-items/RE-008-node115-l1map-from-iter-batch-26/verify.py --static
+l1map_from_iter_btree_u32_flag: 0x3bcb350..0x3bcb547 503 bytes, 478 raw equal, 475/475 outside 7 relocations
+l1map_from_iter_btree_unit_64: 0x3bcbb10..0x3bcbc78 360 bytes, 325 raw equal, 320/320 outside 10 relocations
+l1map_from_iter_range_deque_40: 0x3bcc710..0x3bcc837 295 bytes, 257 raw equal, 251/251 outside 11 relocations
+controls rejected: 1046 byte changes, 28 destinations
+$ python3 research/work-items/RE-008-node115-l1map-from-iter-batch-26/callers.py
+0x3bcb350 direct callers ['0x4477e33']
+0x3bcbb10 direct callers ['0x368904c']
+0x3bcc710 direct callers ['0x4478a10']

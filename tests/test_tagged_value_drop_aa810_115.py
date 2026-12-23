@@ -239,5 +239,28 @@ class TestExactShapes(unittest.TestCase):
                  seen.append)
         self.assertEqual(seen, [("self", CHILD)])
 
+    def test_element_addresses_wrap_at_qword_width(self):
+        # Buffer near the top of the address space: element
+        # pointer arithmetic wraps modulo 2**64 in both the
+        # value-vector and pair-vector arms, cleanup included.
+        top = (1 << 64) - 1
+        self.assertEqual(
+            drop(Value(20, a=0, b=top - 0x10, c=2), EMPTY_HEAP),
+            [("twin", top - 0x10), ("twin", 0xF)])
+        self.assertEqual(
+            drop(Value(0x15, a=0, b=top - 0x10, c=2), EMPTY_HEAP),
+            [("twin", top - 0x10), ("twin", 0xF),
+             ("twin", 0x2F), ("twin", 0x4F)])
+        seen = []
+
+        def raising_emit(effect):
+            seen.append(effect)
+            raise RuntimeError("drop raised")
+
+        with self.assertRaises(CleanupPanic):
+            drop(Value(20, a=0, b=top - 0x10, c=2), EMPTY_HEAP,
+                 raising_emit)
+        self.assertEqual(seen, [("twin", top - 0x10), ("twin", 0xF)])
+
 if __name__ == "__main__":
     unittest.main()

@@ -7,46 +7,48 @@
 
 ## Question
 
-Which data must be reproduced along with the 1,228 functions that the
+Which data must be reproduced along with the 1,423 functions that the
 [ownership inventory](../RE-006-i3915-orderbook-ownership-inventory/README.md) names as orderbook?
 
 ## Result
 
-The functions refer to 1,939 distinct data addresses. [data.tsv](data.tsv) has one row for each, with the number of
-functions that use it. The input is the 1,208 reviewed orderbook windows and 20 core-file functions of the ownership
-inventory, so this packet is regenerated (`data.py --write`) whenever that inventory is.
+The functions refer to 2,282 distinct data addresses. [data.tsv](data.tsv) has one row for each, with the number of
+functions that use it. The input is the 1,403 reviewed orderbook windows and 20 core-file functions of the ownership
+inventory, so this packet is regenerated (`data.py --write`) whenever that inventory is. (Regenerated 2026-12-22: the
+2026-12-19 inventory refreshes had grown the input from 1,228 to 1,376 functions without a regeneration, which left
+the replay red. Regenerated again in run 10 of the orderbook lead, 2026-12-22, from the refreshed inventory at
+66a1c3c363 and after the jump-table owner moves of
+[RE-006-i3915-orderbook-table-owners](../RE-006-i3915-orderbook-table-owners/README.md).)
 
 | Section | Kind | Addresses |
 | --- | --- | ---: |
-| `.rodata` | constant or text | 1,360 |
-| `.data.rel.ro` | vtable | 255 |
-| `.data.rel.ro` | panic `Location` | 155 |
-| `.data.rel.ro` | pointer table, for example format pieces | 165 |
+| `.rodata` | constant or text | 1,585 |
+| `.data.rel.ro` | vtable | 317 |
+| `.data.rel.ro` | panic `Location` | 170 |
+| `.data.rel.ro` | pointer table, for example format pieces | 206 |
 | `.data` | other | 4 |
 
-The vtables point to 200 distinct methods and 37 distinct drop functions. 66 of the methods are among the 1,228 input
+The vtables point to 238 distinct methods and 37 distinct drop functions. 91 of the methods are among the 1,423 input
 functions.
 
 ## Who owns the slot targets
 
-[slots.tsv](slots.tsv) has one row per vtable slot (305 slots, 237 distinct targets) with the registry owner of its
+[slots.tsv](slots.tsv) has one row per vtable slot (367 slots, 275 distinct targets) with the registry owner of its
 target when the table was written (`slots.py --write`). The replay checks the slot and target columns against
 `data.tsv`; the owner column is a snapshot and later registry changes are only counted on stderr.
 Output: [slots.log](slots.log).
 
 | Owner of the slot target (snapshot) | Distinct targets |
 | --- | ---: |
-| registered library code (`dependency`; foundation 123, storage 4, action-wire 1) | 128 |
-| registered orderbook | 66 |
-| registered other first-party (assets 10, foundation 4, action-wire 3, l1-shared 2, risk 2, bridge 1, consensus 1) | 23 |
-| no registered window | 20 |
+| registered library code (`dependency`; foundation 135, storage 4, action-wire 1) | 140 |
+| registered orderbook | 91 |
+| registered other first-party (assets 12, foundation 10, action-wire 3, risk 3, node-runtime 2, l1-shared 1, bridge 1, consensus 1) | 33 |
+| no registered window | 11 |
 
-230 of the 255 vtables have every slot on a registered window. That compares the code the slots point to, not the
-vtable words themselves; no vtable is compared with a rebuilt one here. None of the 20 open targets is in the orderbook
-work list (the six `L1Map` `Debug` targets named in the previous version are now registered). 14 sit in other workers’
-lists (rust-core 6, action-wire 3, foundation 2, vendored-crates 2, abci 1) and 6 in none (0x22f4740, 0x23206f0,
-0x23209b0, 0x2453a40, 0x25fe560, 0x2e30500). The list membership is a one-off join with the part lists, not part of the
-replay.
+303 of the 317 vtables have every slot on a registered window. That compares the code the slots point to, not the
+vtable words themselves; no vtable is compared with a rebuilt one here. The 11 open targets (2026-12-22, run 10): 0x22f4740,
+0x23206f0, 0x23209b0, 0x2453a40, 0x24e9ec0, 0x24e9fc0, 0x25fe560, 0x25fe820, 0x2e30500, 0x51f7420, 0x582bdf0
+(0x2b47620 and 0x4ecf2c0 have windows since the earlier snapshot). None is in the orderbook work list. The list membership is a one-off join with the part lists, not part of the replay.
 
 ## Which data is already compared
 
@@ -56,18 +58,31 @@ is a snapshot and later registry changes are counted on stderr only. Output: [co
 
 | Section and kind | Covered by a data window | Addresses |
 | --- | ---: | ---: |
-| `.rodata` constant or text | 522 | 1,360 |
-| `.data.rel.ro` vtable | 0 | 255 |
-| `.data.rel.ro` pointer table | 0 | 165 |
-| `.data.rel.ro` panic `Location` | 0 | 155 |
+| `.rodata` constant or text | 605 | 1,585 |
+| `.data.rel.ro` vtable | 91 | 317 |
+| `.data.rel.ro` pointer table | 124 | 206 |
+| `.data.rel.ro` panic `Location` | 41 | 170 |
 | `.data` other | 0 | 4 |
 
-The covering windows belong to orderbook (504), library code under foundation (9), action-wire (8) and fees (1).
-No `.data.rel.ro` item that these functions use is compared yet. The registry allows such windows: the constants
-packet [RE-015-node115-constants-table-data-identity](../RE-015-node115-constants-table-data-identity/README.md)
-registers a `.data.rel.ro` string-slice table whose relocation fields are compared as relocations. A vtable window
-would need the same treatment: the size and alignment words raw, the drop and method words as relative relocations
-whose targets are the matched slot functions. Only the first byte of each address is looked up; the size of a
+Snapshot of 2026-12-22 (run 10). The covering windows belong to orderbook (814), action-wire (11), library code under
+foundation (16), library code under serialization (8), library code under storage (6), foundation (3), serialization (2)
+and fees (1). 47 jump tables of orderbook decoders moved from library code under foundation to orderbook
+([table-owners](../RE-006-i3915-orderbook-table-owners/README.md)). Of the 124 covered
+pointer-table addresses, 102 are serde invalid-length `&str` objects of
+[RE-006-i3915-orderbook-expected-strs](../RE-006-i3915-orderbook-expected-strs/README.md) (the classifier calls a
+relocated first word a pointer table; such an object is 16 bytes, and the next object often follows directly). 21 are the serde name arrays of
+[RE-006-i3915-orderbook-serde-name-arrays](../RE-006-i3915-orderbook-serde-name-arrays/README.md) and 1 is a
+RE-009-i3910-storage-relro object. The other 82 pointer-table rows are mostly further `&str` objects with referencing functions of several components and
+serde `FIELDS`/`VARIANTS` name arrays (for example `["Alo", "Ioc", "Gtc"]` at 0x6432898). The 605 covered constants are switch and literal `.rodata` windows of the RE-001 rodata packets
+(decoder-switch 185, rust-switch 174, rust-literal 97, rust-dispatch 85, rust-vendor-switch 25, decoder-literal 15,
+walked-switch 15), 1 storage literal (RE-009-i3910-storage-literals) and 8 serialization diagnostic objects (RE-005-i3907-serialization-diagnostic-objects, which also
+covers 1 vtable and 1 `Location`); 3 `Location` records are from RE-001-node115-foundation-base-src-locations; RE-009-i3910-storage-relro covers 2
+vtables and 2 `Location` records.
+The other `.data.rel.ro` windows are 88 vtables of
+[RE-006-i3915-orderbook-expected-vtables](../RE-006-i3915-orderbook-expected-vtables/README.md) (size and alignment
+words raw, drop and method words compared as relative relocations to matched slot functions) and the 35 `l1/src/book*` and
+`l1/src/slab*` `Location` records of [RE-006-i3915-orderbook-book-locations](../RE-006-i3915-orderbook-book-locations/README.md). The
+other 129 `Location` records name files outside the orderbook patterns, and the other 226 vtables are not covered. Only the first byte of each address is looked up; the size of a
 `.rodata` item is not known, so a covered start does not prove the whole item is covered.
 
 ## How a vtable is recognised
@@ -97,6 +112,6 @@ Output: [offline.log](offline.log).
 
 ## Next
 
-Register `.data.rel.ro` windows for the 230 vtables whose slots are all registered, starting with those whose users
+Register `.data.rel.ro` windows for the 297 vtables whose slots are all registered, starting with those whose users
 are matched from source, then compare vtable words (size, align, drop and method order)
 with the ones emitted by the packets that match their users.

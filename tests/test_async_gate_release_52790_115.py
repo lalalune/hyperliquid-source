@@ -138,5 +138,26 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'does not call the gate'):
             subject.check_window(good + b'\x90', 0x1000, 0x1003, 'r12')
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('Cs', lambda: subject.check_body(b'')),
+                 ('START', lambda: subject.check_body(b'')),
+                 ('END', lambda: subject.check_body(b'')),
+                 ('CS_ARCH_X86', lambda: subject.check_window(b'', 0, 0, 'r12')),
+                 ('hashlib', lambda: subject.produce(b'')),
+                 ('SHA', lambda: subject.produce(b'')),
+                 ('sections', lambda: subject.produce(b'')),
+                 ('CALLERS', lambda: subject.produce(b'')),
+                 ('struct', lambda: subject.produce(b''))]
+        for field, call in cases:
+            saved = getattr(subject, field)
+            delattr(subject, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(subject, field, saved)
+
 if __name__ == '__main__':
     unittest.main()

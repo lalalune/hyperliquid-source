@@ -240,6 +240,10 @@ RELOCATIONS = [
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('require condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('require message must be exact str')
     if not condition:
         raise ValueError(message)
 
@@ -450,7 +454,7 @@ def lsda_rows(data, secs, fde):
         size, pos = uleb(data, pos, stop)
         landing, pos = uleb(data, pos, stop)
         action, pos = uleb(data, pos, stop)
-        require(size and start >= previous_end
+        require(bool(size) and start >= previous_end
                 and start + size <= fde['end'] - fde['start'],
                 'LSDA call range outside FDE or overlaps')
         previous_end = start + size
@@ -612,7 +616,28 @@ def as_tsv(rows):
     return stream.getvalue()
 
 
+def _refuse_surrogate_text(value, active=()):
+    # A lone surrogate is an exact str but not UTF-8 text:
+    # json.dumps would emit it as an invalid JSON escape
+    # instead of refusing.
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('JSON requires UTF-8 text') from None
+    elif type(value) in (dict, list, tuple):
+        if id(value) in active:
+            raise ValueError('JSON requires acyclic values')
+        active = active + (id(value),)
+        items = value.items() if type(value) is dict else enumerate(value)
+        for key, item in items:
+            if type(value) is dict:
+                _refuse_surrogate_text(key, active)
+            _refuse_surrogate_text(item, active)
+
+
 def as_json(value):
+    _refuse_surrogate_text(value)
     return json.dumps(value, indent=2, sort_keys=True) + '\n'
 
 

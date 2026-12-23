@@ -14,6 +14,50 @@ use std::hint::black_box;
 #[repr(C)]
 pub struct Pair<A, B>(A, B);
 
+/// Layout stand-ins copied from RE-002-node115-l1map-nested-drops/probe.rs: a 40-byte key and a 48-byte value
+/// released through table slot +0x20. The table and callbacks are never created.
+#[repr(C)]
+pub struct Table<T> {
+    reserved: [u64; 4],
+    release: fn(&mut T, u64, u64),
+}
+#[repr(C)]
+pub struct Key {
+    table: &'static Table<[u64; 2]>,
+    a: u64,
+    b: u64,
+    tail: [u64; 2],
+}
+impl Drop for Key {
+    #[inline]
+    fn drop(&mut self) {
+        (self.table.release)(&mut self.tail, self.a, self.b)
+    }
+}
+#[repr(C)]
+pub struct Value {
+    tag: u64,
+    reserved: u64,
+    table: &'static Table<u64>,
+    a: u64,
+    b: u64,
+    tail: u64,
+}
+impl Drop for Value {
+    #[inline]
+    fn drop(&mut self) {
+        if self.tag == 0 {
+            (self.table.release)(&mut self.tail, self.a, self.b)
+        }
+    }
+}
+#[cfg(feature = "kv")]
+/// Leaves the tree iterator destructor out of line, as in the node (0x3938810).
+pub fn first_match(tree: BTreeMap<Key, Value>) -> u64 {
+    for (key, _) in tree { if key.a == 7 { return key.b; } }
+    0
+}
+
 pub mod call {
     use super::*;
     pub fn tree_from_rows<K: Ord, V>(rows: Vec<(K, V)>) -> BTreeMap<K, V> { rows.into_iter().collect() }
@@ -37,5 +81,11 @@ pub fn keep() {
     black_box(call::tree_drop::<[u8; 20], [u64; 2]> as *const ());
     black_box(call::tree_drop_again::<[u8; 20], [u64; 2]> as *const ());
     black_box(call::tree_rows_again::<[u8; 20], [u64; 2]> as *const ());
+    #[cfg(feature = "kv")]
+    {
+        black_box(first_match as *const ());
+        black_box(std::ptr::drop_in_place::<std::collections::btree_map::IntoIter<Key, Value>> as *const ());
+        trees!([u8; 20] => L1Map<Key, Value>);
+    }
     trees!([u8; 20] => Pair<L1Map<[u8; 20], [u64; 2]>, [u64; 3]>);
 }

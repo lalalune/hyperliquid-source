@@ -111,7 +111,12 @@ class Ref:
         """Model the two dword decrements without concurrency."""
         _check_ref(self)
         name = _field(self, "name", "ref")
-        if type(frees) is not list:
+        # frees is the caller's recording sink, not a native field
+        # (the Obj path still requires an exact list in _validate):
+        # a list subclass whose append observes the ref is how the
+        # destroy-callback-before-weak-decrement order is pinned,
+        # so refusing subclasses broke that ordering test.
+        if not isinstance(frees, list):
             raise ValueError("frees must be a list")
         packed = self.packed
         self.strong = packed & MASK32
@@ -126,9 +131,12 @@ class Ref:
         self.strong = (self.strong - 1) & MASK32
         if self.strong == 0:
             self.destroyed = True
+            weak_before = self.weak
             frees.append(("destroy", name))
-            # 0x5d3507b precedes the +0xc load or lock xadd.
-            self.weak = (self.weak - 1) & MASK32
+            # 0x5d3507b precedes the +0xc load or lock xadd. The
+            # decrement uses the pre-callback weak half, so a sink
+            # that mutates the ref while recording cannot invent it.
+            self.weak = (weak_before - 1) & MASK32
             if self.weak == 0:
                 self.deleted = True
 
@@ -142,6 +150,13 @@ def _check_ref(ref):
         raise ValueError("ref name must be a non-empty string")
     # Reading packed validates both halves at dword width.
     ref.packed
+    # destroyed/deleted are only written on the destroy arms, so a
+    # deleted, respelled or non-bool flag would otherwise survive a
+    # surviving release (or the destroy-but-not-delete arm) as
+    # missing/junk state instead of the exact bool Ref tracks.
+    for flag in ("destroyed", "deleted"):
+        if type(_field(ref, flag, "ref")) is not bool:
+            raise ValueError("ref %s must be an exact bool" % flag)
 
 
 class Obj:

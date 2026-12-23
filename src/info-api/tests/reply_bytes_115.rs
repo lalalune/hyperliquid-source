@@ -1,7 +1,7 @@
 //! RE-015 #3921: complete reply bodies of node #115 against the info-api writers.
 //!
 //! `replies.tsv` holds the status, Content-Type and body that the #115 reply
-//! selector `0x2f00c30` produces for 242 replies over 46 arms, interpreted from
+//! selector `0x2f00c30` produces for 279 replies over 53 arms, interpreted from
 //! the pinned ELF by
 //! `research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py`. Every
 //! function below the selector ran from #115 bytes, including the f64 text
@@ -31,16 +31,27 @@ use info_api::response::extended::{
     ExtraAgentEntry, LeadingVaultEntry, OutcomeDeployerEntry, OutcomeMetaSnapshot,
     OutcomeQuestionEntry, OutcomeSpecEntry, OutcomeSubDeployerVariant, UserStarDexState,
     UserStarStateSnapshot,
+    clearinghouse_state_json, clearinghouse_state_wire_json, spot_clearinghouse_state_wire_json,
+    sub_accounts2_json, sub_accounts_json, ActiveAssetDataSnapshot, ActiveLeverage,
+    AssetPositionSnapshot, ClearinghouseStateReply, DailyUserVlmEntry, FeeScheduleSnapshot,
+    FeeTrialSnapshot, MarginSummaryReply, MmFeeTier, SpotStateWireReply, StakingDiscountTier,
+    StakingLinkStatus, SubAccount2Entry, SubAccountAbstraction, SubAccountEntry, UserFeesSnapshot,
+    VipFeeTier,
 };
 use info_api::handler::{
     all_perp_metas_json, approved_builders_response, perp_meta_json, perp_meta_snapshot_json,
-    AbstractionState, ExtraAgentSnapshot, InfoApiServer, InfoStateSnapshot, PerpGrowthMode,
-    PerpMarginMode, PerpMetaEntry, PerpMetaSnapshot, UserAbstraction, VaultSnapshot,
+    AbstractionState, ExtraAgentSnapshot, InfoApiServer, InfoStateSnapshot,
+    PerpClearinghouseSummary, PerpGrowthMode, PerpMarginMode, PerpMetaEntry, PerpMetaSnapshot,
+    UserAbstraction, VaultSnapshot,
 };
+use info_api::position::PositionValues;
+use info_api::response::spot::{BalanceReply, EvmEscrowReply, SpotStateReply};
 use info_api::response::spot_meta::{
     EvmContract, SpotMarketSnapshot, SpotMetaSnapshot, SpotTokenDebugDetails, SpotTokenSnapshot,
 };
-use info_api::response::vault_summaries::VaultRelationship;
+use info_api::response::vault_summaries::{
+    write_vault_summaries, VaultRelationship, VaultSummary, VaultSummaryCache,
+};
 use info_api::response::{
     max_market_order_ntls_rows_json, wire_amount, DelegatorSummary, WireDateTime,
 };
@@ -1222,6 +1233,375 @@ fn rust_body(kind: &str, input: &V) -> String {
             }
             writer_body
         }
+        "clearinghouseState" => {
+            let ch = parse_clearinghouse_state(input);
+            let wire_body = clearinghouse_state_wire_json(&ch);
+            let has_flat = ch.asset_positions.iter().any(|p| p.values.signed_size == 0.0);
+            if !has_flat {
+                assert_eq!(clearinghouse_state_json(&ch), wire_body);
+                let user = [0x11; 20];
+                let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, ch.time);
+                snap.clearinghouse_states.insert(
+                    user,
+                    PerpClearinghouseSummary {
+                        margin_summary: ch.margin_summary.clone(),
+                        cross_margin_summary: ch.cross_margin_summary.clone(),
+                        cross_maintenance_margin_used: ch.cross_maintenance_margin_used.clone(),
+                        withdrawable: ch.withdrawable.clone(),
+                        time: ch.time,
+                    },
+                );
+                snap.asset_positions.insert(user, ch.asset_positions.clone());
+                let req = format!(
+                    r#"{{"type":"clearinghouseState","user":"0x{}"}}"#,
+                    "11".repeat(20)
+                );
+                let reply = InfoApiServer::new(snap).handle_post(
+                    Ipv4Addr::LOCALHOST.into(),
+                    req.as_bytes(),
+                    0.001,
+                );
+                assert_eq!(reply.status, 200, "{}", reply.body);
+                assert_eq!(reply.body, wire_body);
+            } else {
+                // #115's reply writer 0x2ec8ab0 emits szi == 0.0 rows verbatim, whereas
+                // clearinghouse_state_json folds the 0x2c7fd9d producer filter.
+                assert_ne!(clearinghouse_state_json(&ch), wire_body);
+                let mut non_flat = ch.clone();
+                non_flat
+                    .asset_positions
+                    .retain(|p| p.values.signed_size != 0.0);
+                assert_eq!(
+                    clearinghouse_state_json(&ch),
+                    clearinghouse_state_wire_json(&non_flat)
+                );
+            }
+            wire_body
+        }
+        "spotClearinghouseState" => {
+            let (sp_wire, all_btree_compatible) = parse_spot_state_wire(input);
+            let wire_body = spot_clearinghouse_state_wire_json(&sp_wire);
+            if all_btree_compatible {
+                let sp_btree = spot_wire_to_btree(&sp_wire);
+                assert_eq!(sp_btree.to_json(), wire_body);
+                let user = [0x11; 20];
+                let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+                snap.spot_states.insert(user, sp_btree);
+                let req = format!(
+                    r#"{{"type":"spotClearinghouseState","user":"0x{}"}}"#,
+                    "11".repeat(20)
+                );
+                let reply = InfoApiServer::new(snap).handle_post(
+                    Ipv4Addr::LOCALHOST.into(),
+                    req.as_bytes(),
+                    0.001,
+                );
+                assert_eq!(reply.status, 200, "{}", reply.body);
+                assert_eq!(reply.body, wire_body);
+            }
+            wire_body
+        }
+        "activeAssetData" => {
+            let [user_v, coin_v, lev_v, max_szs_v, avail_v, mark_px_v] = a() else {
+                panic!("activeAssetData {input:?}")
+            };
+            let user = addr20(user_v);
+            let coin = text(coin_v);
+            let max_szs = max_szs_v.list();
+            let avail = avail_v.list();
+            let data = ActiveAssetDataSnapshot {
+                leverage: parse_leverage(lev_v),
+                max_trade_szs: [wire_amount(max_szs[0].f()), wire_amount(max_szs[1].f())],
+                available_to_trade: [wire_amount(avail[0].f()), wire_amount(avail[1].f())],
+                mark_px: wire_amount(mark_px_v.f()),
+            };
+            let writer_body = data.to_json(&user, &coin);
+            let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+            snap.active_asset_data
+                .insert((user, coin.clone()), data);
+            let user_hex: String = user.iter().map(|b| format!("{b:02x}")).collect();
+            let req = format!(
+                r#"{{"type":"activeAssetData","user":"0x{user_hex}","coin":{}}}"#,
+                json_escape_test(&coin)
+            );
+            let reply = InfoApiServer::new(snap).handle_post(
+                Ipv4Addr::LOCALHOST.into(),
+                req.as_bytes(),
+                0.001,
+            );
+            assert_eq!(reply.status, 200, "{}", reply.body);
+            assert_eq!(reply.body, writer_body);
+            writer_body
+        }
+        "vaultSummaries" => {
+            let rows: Vec<VaultSummary> = a()
+                .iter()
+                .map(|row| {
+                    let [name, vaddr, leader, tvl, closed, rel, created] = row.list() else {
+                        panic!("vaultSummaries row {row:?}")
+                    };
+                    let relationship = match rel.list() {
+                        [V::U(0)] => VaultRelationship::Normal,
+                        [V::U(1)] => VaultRelationship::Child,
+                        [V::U(2), children] => VaultRelationship::Parent {
+                            child_addresses: children.list().iter().map(addr20).collect(),
+                        },
+                        other => panic!("vault relationship {other:?}"),
+                    };
+                    VaultSummary {
+                        name: text(name),
+                        vault_address: addr20(vaddr),
+                        leader: addr20(leader),
+                        tvl: tvl.f(),
+                        is_closed: closed.u() != 0,
+                        relationship,
+                        create_time_millis: created.u(),
+                    }
+                })
+                .collect();
+            let mut buf = Vec::new();
+            write_vault_summaries(&mut buf, &rows).unwrap();
+            let writer_body = String::from_utf8(buf).unwrap();
+            let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 0);
+            snap.vault_cache = VaultSummaryCache::from_startup_build(rows);
+            snap.vault_now_ms = 0;
+            let reply = InfoApiServer::new(snap).handle_post(
+                Ipv4Addr::LOCALHOST.into(),
+                br#"{"type":"vaultSummaries"}"#,
+                0.001,
+            );
+            assert_eq!(reply.status, 200, "{}", reply.body);
+            assert_eq!(reply.body, writer_body);
+            writer_body
+        }
+        "subAccounts" => {
+            let rows: Option<Vec<SubAccountEntry>> = match input {
+                V::None => None,
+                V::List(items) => Some(
+                    items
+                        .iter()
+                        .map(|row| {
+                            let [name, sub_user, master, ch_v, sp_v] = row.list() else {
+                                panic!("subAccounts row {row:?}")
+                            };
+                            let (sp_wire, ok) = parse_spot_state_wire(sp_v);
+                            assert!(ok, "nested subAccounts spotState should be BTreeMap-ordered");
+                            SubAccountEntry {
+                                name: text(name),
+                                sub_account_user: addr20(sub_user),
+                                master: addr20(master),
+                                clearinghouse_state: parse_clearinghouse_state(ch_v),
+                                spot_state: spot_wire_to_btree(&sp_wire),
+                            }
+                        })
+                        .collect(),
+                ),
+                other => panic!("subAccounts {other:?}"),
+            };
+            let writer_body = sub_accounts_json(rows.as_deref());
+            let user = [0x11; 20];
+            let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+            if let Some(rows) = rows {
+                snap.sub_accounts.insert(user, rows);
+            }
+            let req = format!(
+                r#"{{"type":"subAccounts","user":"0x{}"}}"#,
+                "11".repeat(20)
+            );
+            let reply = InfoApiServer::new(snap).handle_post(
+                Ipv4Addr::LOCALHOST.into(),
+                req.as_bytes(),
+                0.001,
+            );
+            assert_eq!(reply.status, 200, "{}", reply.body);
+            assert_eq!(reply.body, writer_body);
+            writer_body
+        }
+        "subAccounts2" => {
+            let rows: Option<Vec<SubAccount2Entry>> = match input {
+                V::None => None,
+                V::List(items) => Some(
+                    items
+                        .iter()
+                        .map(|row| {
+                            let [name, sub_user, master, dex_map_v, sp_v, abs_v] = row.list()
+                            else {
+                                panic!("subAccounts2 row {row:?}")
+                            };
+                            let [_shape, pairs_v] = dex_map_v.list() else {
+                                panic!("dexToClearinghouseState {dex_map_v:?}")
+                            };
+                            let dex_to_clearinghouse_state = pairs_v
+                                .list()
+                                .iter()
+                                .map(|pair| {
+                                    let [dex, ch_v] = pair.list() else {
+                                        panic!("dexToClearinghouseState pair {pair:?}")
+                                    };
+                                    (text(dex), parse_clearinghouse_state(ch_v))
+                                })
+                                .collect();
+                            let (sp_wire, ok) = parse_spot_state_wire(sp_v);
+                            assert!(ok, "nested subAccounts2 spotState should be BTreeMap-ordered");
+                            SubAccount2Entry {
+                                name: text(name),
+                                sub_account_user: addr20(sub_user),
+                                master: addr20(master),
+                                dex_to_clearinghouse_state,
+                                spot_state: spot_wire_to_btree(&sp_wire),
+                                abstraction: SubAccountAbstraction::from_byte(
+                                    u8::try_from(abs_v.u()).unwrap(),
+                                )
+                                .unwrap(),
+                            }
+                        })
+                        .collect(),
+                ),
+                other => panic!("subAccounts2 {other:?}"),
+            };
+            let writer_body = sub_accounts2_json(rows.as_deref());
+            let user = [0x11; 20];
+            let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+            if let Some(rows) = rows {
+                snap.sub_accounts_2.insert(user, rows);
+            }
+            let req = format!(
+                r#"{{"type":"subAccounts2","user":"0x{}"}}"#,
+                "11".repeat(20)
+            );
+            let reply = InfoApiServer::new(snap).handle_post(
+                Ipv4Addr::LOCALHOST.into(),
+                req.as_bytes(),
+                0.001,
+            );
+            assert_eq!(reply.status, 200, "{}", reply.body);
+            assert_eq!(reply.body, writer_body);
+            writer_body
+        }
+        "userFees" => {
+            let [daily_v, vip_v, mm_v, stake_v, sched_v, user_v, trial_v, next_v, active_v, link_v] =
+                a()
+            else {
+                panic!("userFees {input:?}")
+            };
+            let sched = sched_v.list();
+            let u = user_v.list();
+            let act = active_v.list();
+            let fees = UserFeesSnapshot {
+                daily_user_vlm: daily_v
+                    .list()
+                    .iter()
+                    .map(|row| {
+                        let [ymd, uc, ua, ex] = row.list() else {
+                            panic!("dailyUserVlm {row:?}")
+                        };
+                        DailyUserVlmEntry {
+                            date: format_wire_date(ymd),
+                            user_cross: wire_amount(uc.f()),
+                            user_add: wire_amount(ua.f()),
+                            exchange: wire_amount(ex.f()),
+                        }
+                    })
+                    .collect(),
+                fee_schedule: FeeScheduleSnapshot {
+                    cross: wire_amount(sched[0].f()),
+                    add: wire_amount(sched[1].f()),
+                    spot_cross: wire_amount(sched[2].f()),
+                    spot_add: wire_amount(sched[3].f()),
+                    referral_discount: wire_amount(sched[4].f()),
+                    vip: vip_v
+                        .list()
+                        .iter()
+                        .map(|r| {
+                            let r = r.list();
+                            VipFeeTier {
+                                ntl_cutoff: wire_amount(r[0].f()),
+                                cross: wire_amount(r[1].f()),
+                                add: wire_amount(r[2].f()),
+                                spot_cross: wire_amount(r[3].f()),
+                                spot_add: wire_amount(r[4].f()),
+                            }
+                        })
+                        .collect(),
+                    mm: mm_v
+                        .list()
+                        .iter()
+                        .map(|r| {
+                            let r = r.list();
+                            MmFeeTier {
+                                maker_fraction_cutoff: wire_amount(r[0].f()),
+                                add: wire_amount(r[1].f()),
+                            }
+                        })
+                        .collect(),
+                    staking_discount_tiers: stake_v
+                        .list()
+                        .iter()
+                        .map(|r| {
+                            let r = r.list();
+                            StakingDiscountTier {
+                                bps_of_max_supply: wire_amount(r[0].f()),
+                                discount: wire_amount(r[1].f()),
+                            }
+                        })
+                        .collect(),
+                },
+                user_cross_rate: wire_amount(u[0].f()),
+                user_add_rate: wire_amount(u[1].f()),
+                user_spot_cross_rate: wire_amount(u[2].f()),
+                user_spot_add_rate: wire_amount(u[3].f()),
+                active_referral_discount: wire_amount(u[4].f()),
+                fee_trial_escrow: wire_amount(u[5].f()),
+                trial: match trial_v {
+                    V::None => None,
+                    V::List(t) => Some(FeeTrialSnapshot {
+                        perp_cross_base_rate: wire_amount(t[0].f()),
+                        perp_add_base_rate: wire_amount(t[1].f()),
+                        spot_cross_base_rate: wire_amount(t[2].f()),
+                        spot_add_base_rate: wire_amount(t[3].f()),
+                        end_timestamp: t[4].u(),
+                    }),
+                    other => panic!("trial {other:?}"),
+                },
+                next_trial_available_timestamp: match next_v {
+                    V::None => None,
+                    v => Some(v.u()),
+                },
+                staking_link: match link_v {
+                    V::None => None,
+                    V::List(l) => Some(match l[0].u() {
+                        0 => StakingLinkStatus::Requested {
+                            staking_user: addr20(&l[1]),
+                        },
+                        1 => StakingLinkStatus::TradingUser {
+                            staking_user: addr20(&l[1]),
+                        },
+                        2 => StakingLinkStatus::StakingUser {
+                            trading_user: addr20(&l[1]),
+                        },
+                        other => panic!("stakingLink tag {other}"),
+                    }),
+                    other => panic!("stakingLink {other:?}"),
+                },
+                active_staking_discount: StakingDiscountTier {
+                    bps_of_max_supply: wire_amount(act[0].f()),
+                    discount: wire_amount(act[1].f()),
+                },
+            };
+            let writer_body = fees.to_json();
+            let user = [0x11; 20];
+            let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+            snap.user_fees.insert(user, fees);
+            let req = format!(r#"{{"type":"userFees","user":"0x{}"}}"#, "11".repeat(20));
+            let reply = InfoApiServer::new(snap).handle_post(
+                Ipv4Addr::LOCALHOST.into(),
+                req.as_bytes(),
+                0.001,
+            );
+            assert_eq!(reply.status, 200, "{}", reply.body);
+            assert_eq!(reply.body, writer_body);
+            writer_body
+        }
         other => panic!("unknown reply kind {other}"),
     }
 }
@@ -1648,6 +2028,211 @@ fn concise_annotation_snapshot(v: &V) -> AssetAnnotationSnapshot {
     }
 }
 
+fn json_escape_test(s: &str) -> String {
+    use std::fmt::Write as _;
+    let mut out = String::from("\"");
+    for ch in s.chars() {
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            '\u{8}' => out.push_str("\\b"),
+            '\u{c}' => out.push_str("\\f"),
+            c if (c as u32) < 0x20 => {
+                let _ = write!(out, "\\u{:04x}", c as u32);
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+fn format_wire_date(ymd: &V) -> String {
+    let [y, m, d] = ymd.list() else {
+        panic!("date {ymd:?}")
+    };
+    let year = y.i();
+    let month = m.u();
+    let day = d.u();
+    if (0..=9999).contains(&year) {
+        format!("{year:04}-{month:02}-{day:02}")
+    } else {
+        format!("{year:+05}-{month:02}-{day:02}")
+    }
+}
+
+fn parse_leverage(v: &V) -> ActiveLeverage {
+    match v.list() {
+        [V::U(0), val] => ActiveLeverage::Cross {
+            value: u32::try_from(val.u()).unwrap(),
+        },
+        [V::U(1), val, raw_usd] => ActiveLeverage::Isolated {
+            value: u32::try_from(val.u()).unwrap(),
+            raw_usd: wire_amount(raw_usd.f()),
+        },
+        other => panic!("leverage {other:?}"),
+    }
+}
+
+fn parse_margin_summary(v: &V) -> MarginSummaryReply {
+    let [av, ntl, raw, mu] = v.list() else {
+        panic!("marginSummary {v:?}")
+    };
+    MarginSummaryReply {
+        account_value: wire_amount(av.f()),
+        total_ntl_pos: wire_amount(ntl.f()),
+        total_raw_usd: wire_amount(raw.f()),
+        total_margin_used: wire_amount(mu.f()),
+    }
+}
+
+fn parse_clearinghouse_state(v: &V) -> ClearinghouseStateReply {
+    let [m, cm, cmm, wd, pos_v, time] = v.list() else {
+        panic!("clearinghouseState {v:?}")
+    };
+    let asset_positions = pos_v
+        .list()
+        .iter()
+        .map(|row| {
+            let [coin, szi, lev, entry_px, pos_val, upnl, roe, liq_px, margin_used, max_lev, fund] =
+                row.list()
+            else {
+                panic!("assetPosition {row:?}")
+            };
+            let [f_all, f_open, f_chg] = fund.list() else {
+                panic!("cumFunding {fund:?}")
+            };
+            AssetPositionSnapshot {
+                coin: text(coin),
+                values: PositionValues {
+                    signed_size: szi.f(),
+                    position_value: pos_val.f(),
+                    unrealized_pnl: upnl.f(),
+                    entry_price: entry_px.opt_f(),
+                },
+                leverage: parse_leverage(lev),
+                return_on_equity: roe.f(),
+                liquidation_price: liq_px.opt_f(),
+                margin_used: margin_used.f(),
+                max_leverage: u8::try_from(max_lev.u()).unwrap(),
+                funding_all_time: f_all.f(),
+                funding_since_open: f_open.f(),
+                funding_since_change: f_chg.f(),
+            }
+        })
+        .collect();
+    ClearinghouseStateReply {
+        margin_summary: parse_margin_summary(m),
+        cross_margin_summary: parse_margin_summary(cm),
+        cross_maintenance_margin_used: wire_amount(cmm.f()),
+        withdrawable: wire_amount(wd.f()),
+        asset_positions,
+        time: time.u(),
+    }
+}
+
+fn parse_opt_u64_f64_map(v: &V) -> (Option<Vec<(u64, String)>>, bool) {
+    match v {
+        V::None => (None, true),
+        V::List(items) => {
+            let [shape, pairs_v] = items.as_slice() else {
+                panic!("opt u64_f64 map {v:?}")
+            };
+            let pairs: Vec<(u64, String)> = pairs_v
+                .list()
+                .iter()
+                .map(|p| {
+                    let [tok, val] = p.list() else {
+                        panic!("u64_f64 pair {p:?}")
+                    };
+                    (tok.u(), wire_amount(val.f()))
+                })
+                .collect();
+            let btree_ok = shape.list()[0].u() == 0 || pairs.is_empty();
+            (Some(pairs), btree_ok)
+        }
+        other => panic!("opt u64_f64 map {other:?}"),
+    }
+}
+
+fn parse_spot_state_wire(v: &V) -> (SpotStateWireReply, bool) {
+    let [pm_en, bals_v, esc_v, pm_ratio, b_map_v, s_map_v, a_map_v] = v.list() else {
+        panic!("spotClearinghouseState {v:?}")
+    };
+    let balances = bals_v
+        .list()
+        .iter()
+        .map(|row| {
+            let [coin, tok, tot, hold, entry, spot_hold, ltv, borrowed, supplied] = row.list()
+            else {
+                panic!("balance {row:?}")
+            };
+            BalanceReply {
+                coin: text(coin),
+                token: match tok {
+                    V::None => None,
+                    v => Some(v.u()),
+                },
+                total: wire_amount(tot.f()),
+                hold: wire_amount(hold.f()),
+                entry_ntl: wire_amount(entry.f()),
+                spot_hold: spot_hold.opt_f().map(wire_amount),
+                ltv: ltv.opt_f().map(wire_amount),
+                borrowed: borrowed.opt_f().map(wire_amount),
+                supplied: supplied.opt_f().map(wire_amount),
+            }
+        })
+        .collect();
+    let evm_escrows = esc_v
+        .list()
+        .iter()
+        .map(|row| {
+            let [coin, tok, tot] = row.list() else {
+                panic!("evmEscrow {row:?}")
+            };
+            EvmEscrowReply {
+                coin: text(coin),
+                token: tok.u(),
+                total: wire_amount(tot.f()),
+            }
+        })
+        .collect();
+    let (borrow, b_ok) = parse_opt_u64_f64_map(b_map_v);
+    let (supply, s_ok) = parse_opt_u64_f64_map(s_map_v);
+    let (avail, a_ok) = parse_opt_u64_f64_map(a_map_v);
+    (
+        SpotStateWireReply {
+            portfolio_margin_enabled: pm_en.u() != 0,
+            balances,
+            evm_escrows,
+            portfolio_margin_ratio: pm_ratio.opt_f().map(wire_amount),
+            token_to_portfolio_borrow_ratio: borrow,
+            token_to_portfolio_supply_ratio: supply,
+            token_to_available_after_maintenance: avail,
+        },
+        b_ok && s_ok && a_ok,
+    )
+}
+
+fn spot_wire_to_btree(w: &SpotStateWireReply) -> SpotStateReply {
+    let to_map = |opt: &Option<Vec<(u64, String)>>| {
+        opt.as_ref()
+            .map(|pairs| pairs.iter().cloned().collect::<std::collections::BTreeMap<_, _>>())
+    };
+    SpotStateReply {
+        portfolio_margin_enabled: w.portfolio_margin_enabled,
+        balances: w.balances.clone(),
+        evm_escrows: w.evm_escrows.clone(),
+        portfolio_margin_ratio: w.portfolio_margin_ratio.clone(),
+        token_to_portfolio_borrow_ratio: to_map(&w.token_to_portfolio_borrow_ratio),
+        token_to_portfolio_supply_ratio: to_map(&w.token_to_portfolio_supply_ratio),
+        token_to_available_after_maintenance: to_map(&w.token_to_available_after_maintenance),
+    }
+}
+
 #[test]
 fn node115_reply_bodies_match_the_writers() {
     let mut rows = 0;
@@ -1662,7 +2247,7 @@ fn node115_reply_bodies_match_the_writers() {
         assert_eq!(rust_body(kind, &value), body, "{kind} {input}");
         rows += 1;
     }
-    assert_eq!(rows, 242);
+    assert_eq!(rows, 279);
 }
 
 #[test]
@@ -2605,4 +3190,144 @@ fn meta_all_perp_metas_spot_meta_and_concise_annotations_edge_cases() {
         0.001,
     );
     assert_eq!((r_ta_hide.status, r_ta_hide.body.as_str()), (200, "null"));
+}
+
+#[test]
+fn clearinghouse_spot_active_vault_subaccounts_and_user_fees_edge_cases() {
+    // 1. clearinghouseState: verbatim #115 wire serializer preserves szi == 0.0 and -0.0 rows,
+    //    while clearinghouse_state_json applies the 0x2c7fd9d producer filter.
+    let zero_pos = |coin: &str, szi: f64| AssetPositionSnapshot {
+        coin: coin.into(),
+        values: PositionValues {
+            signed_size: szi,
+            position_value: 0.0,
+            unrealized_pnl: 0.0,
+            entry_price: None,
+        },
+        leverage: ActiveLeverage::Cross { value: 5 },
+        return_on_equity: 0.0,
+        liquidation_price: None,
+        margin_used: 0.0,
+        max_leverage: 20,
+        funding_all_time: 0.0,
+        funding_since_open: 0.0,
+        funding_since_change: 0.0,
+    };
+    let ch = ClearinghouseStateReply {
+        margin_summary: MarginSummaryReply {
+            account_value: "10.0".into(),
+            total_ntl_pos: "0.0".into(),
+            total_raw_usd: "10.0".into(),
+            total_margin_used: "0.0".into(),
+        },
+        cross_margin_summary: MarginSummaryReply {
+            account_value: "10.0".into(),
+            total_ntl_pos: "0.0".into(),
+            total_raw_usd: "10.0".into(),
+            total_margin_used: "0.0".into(),
+        },
+        cross_maintenance_margin_used: "0.0".into(),
+        withdrawable: "10.0".into(),
+        asset_positions: vec![zero_pos("A\u{8}\u{c}", 0.0), zero_pos("B", -0.0)],
+        time: 123,
+    };
+    let wire = clearinghouse_state_wire_json(&ch);
+    assert!(wire.contains(r#""coin":"A\b\f","szi":"0.0""#), "{wire}");
+    assert!(wire.contains(r#""coin":"B","szi":"0.0""#), "{wire}");
+    let filtered = clearinghouse_state_json(&ch);
+    assert!(filtered.contains(r#""assetPositions":[],"time":123}"#), "{filtered}");
+
+    // 2. spotClearinghouseState: SpotStateWireReply preserves unsorted VecDeque ring order
+    //    (unlike SpotStateReply's BTreeMap), omits absent maps, emits [] for present-empty maps,
+    //    and escapes \b/\f in coin and escrow names.
+    let sp_ring = SpotStateWireReply {
+        portfolio_margin_enabled: true,
+        balances: vec![BalanceReply {
+            coin: "C\u{8}\u{c}".into(),
+            token: Some(u64::MAX),
+            total: "1.0".into(),
+            hold: "0.0".into(),
+            entry_ntl: "0.0".into(),
+            spot_hold: Some("0.5".into()),
+            ltv: None,
+            borrowed: Some("0.1".into()),
+            supplied: None,
+        }],
+        evm_escrows: vec![EvmEscrowReply {
+            coin: "E\u{8}\u{c}".into(),
+            token: 0,
+            total: "2.0".into(),
+        }],
+        portfolio_margin_ratio: Some("0.25".into()),
+        token_to_portfolio_borrow_ratio: Some(vec![(u64::MAX, "0.9".into()), (2, "0.1".into())]),
+        token_to_portfolio_supply_ratio: Some(Vec::new()),
+        token_to_available_after_maintenance: None,
+    };
+    let sp_json = spot_clearinghouse_state_wire_json(&sp_ring);
+    assert_eq!(
+        sp_json,
+        r#"{"portfolioMarginEnabled":true,"balances":[{"coin":"C\b\f","token":18446744073709551615,"total":"1.0","hold":"0.0","entryNtl":"0.0","spotHold":"0.5","borrowed":"0.1"}],"evmEscrows":[{"coin":"E\b\f","token":0,"total":"2.0"}],"portfolioMarginRatio":"0.25","tokenToPortfolioBorrowRatio":[[18446744073709551615,"0.9"],[2,"0.1"]],"tokenToPortfolioSupplyRatio":[]}"#
+    );
+    assert_ne!(spot_wire_to_btree(&sp_ring).to_json(), sp_json);
+
+    // 3. subAccounts2 preserves ring dex order and omits Default (0) abstraction while emitting 1..=4.
+    let sub2 = vec![
+        SubAccount2Entry {
+            name: "n\u{8}\u{c}".into(),
+            sub_account_user: [0x01; 20],
+            master: [0x02; 20],
+            dex_to_clearinghouse_state: vec![
+                ("zzz".into(), ClearinghouseStateReply::default()),
+                ("aaa".into(), ClearinghouseStateReply::default()),
+            ],
+            spot_state: SpotStateReply::default(),
+            abstraction: SubAccountAbstraction::Default,
+        },
+        SubAccount2Entry {
+            name: "d".into(),
+            sub_account_user: [0x03; 20],
+            master: [0x02; 20],
+            dex_to_clearinghouse_state: Vec::new(),
+            spot_state: SpotStateReply::default(),
+            abstraction: SubAccountAbstraction::Disabled,
+        },
+        SubAccount2Entry {
+            name: "x".into(),
+            sub_account_user: [0x04; 20],
+            master: [0x02; 20],
+            dex_to_clearinghouse_state: Vec::new(),
+            spot_state: SpotStateReply::default(),
+            abstraction: SubAccountAbstraction::DexAbstraction,
+        },
+        SubAccount2Entry {
+            name: "p".into(),
+            sub_account_user: [0x05; 20],
+            master: [0x02; 20],
+            dex_to_clearinghouse_state: Vec::new(),
+            spot_state: SpotStateReply::default(),
+            abstraction: SubAccountAbstraction::PortfolioMargin,
+        },
+        SubAccount2Entry {
+            name: "u".into(),
+            sub_account_user: [0x06; 20],
+            master: [0x02; 20],
+            dex_to_clearinghouse_state: Vec::new(),
+            spot_state: SpotStateReply::default(),
+            abstraction: SubAccountAbstraction::UnifiedAccount,
+        },
+    ];
+    let sub2_json = sub_accounts2_json(Some(&sub2));
+    assert!(sub2_json.contains(r#"[{"name":"n\b\f","#), "{sub2_json}");
+    assert!(
+        sub2_json.find(r#"["zzz","#).unwrap() < sub2_json.find(r#"["aaa","#).unwrap(),
+        "{sub2_json}"
+    );
+    assert_eq!(sub2_json.matches(r#""abstraction":"#).count(), 4);
+    for wire in ["disabled", "dexAbstraction", "portfolioMargin", "unifiedAccount"] {
+        assert!(
+            sub2_json.contains(&format!(r#","abstraction":"{wire}"}}"#)),
+            "missing {wire} in {sub2_json}"
+        );
+    }
+    assert!(sub2_json.ends_with(r#","abstraction":"unifiedAccount"}]"#));
 }

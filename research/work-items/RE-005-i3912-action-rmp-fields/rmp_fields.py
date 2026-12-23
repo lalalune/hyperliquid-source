@@ -61,6 +61,17 @@ def schemas(symbols):
     historical = historical.replace('struct OrderWireSerde {\n    pub a: AssetWire,',
                                     'struct OrderWireSerde {\n    pub a: u32,', 1)
     historical = historical.replace('a: AssetWire(asset),', 'a: asset,', 1)
+    # Likewise the later ValidatorProfile 0x-hex Serialize rewrite.
+    historical = historical.replace(
+        '        let mut validator_hex = [0u8; 42];\n'
+        '        let mut signer_hex = [0u8; 42];\n'
+        '        let validator = crate::hex::to_hex_raw(&mut validator_hex, &self.validator.0.0, false);\n'
+        '        let signer = crate::hex::to_hex_raw(&mut signer_hex, &self.signer.0.0, false);\n'
+        '        s.serialize_str(&format!("{}-{}-{}", self.power, validator, signer))',
+        '        s.serialize_str(&format!(\n'
+        '            "{}-{:?}-{:?}",\n'
+        '            self.power, self.validator, self.signer\n'
+        '        ))', 1)
     need(sha(historical.encode()) == '75b19c9b46c9e424057aea0fe47babb5b75db7ea775744bd9868c430c0436ccd',
          'historical cancel element source')
     for decl in result.values():

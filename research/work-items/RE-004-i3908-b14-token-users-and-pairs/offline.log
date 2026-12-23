@@ -33,3 +33,15 @@ warning: unexpected `cfg` condition value: `powerpc64le`
 warning: `tikv-jemallocator` (lib) generated 2 warnings
    Compiling hl_i3908_b14_bin v0.0.0 (research/work-items/RE-004-i3908-b14-token-users-and-pairs/harness/bin)
     Finished `release` profile [optimized] target(s) in 39.70s
+
+== 2026-12-19 operand-content audit (spot_meta.rs 119:33 and 590:25)
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-i3908-b14-token-users-and-pairs/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-i3908-b14-token-users-and-pairs $T/x86_64-unknown-linux-gnu/release/deps
+0x3c4ac20 516 node115-fp-i3908-b14-assets-3c4ac20 ok _ZN15hl_i3908_b14_l16freeze20change_users_3c4ac2017ha3df9f1e9b11d904E 5
+0x3c4af90 521 node115-fp-i3908-b14-assets-3c4af90 ok _ZN15hl_i3908_b14_l16tokens17first_two_3c4af9017h0a85ec707b17abfbE 10
+windows 2 checked 2 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-i3908-b14-token-users-and-pairs/census.py --verify --rebuild
+   Compiling hl_i3908_b14_bin v0.0.0 (research/work-items/RE-004-i3908-b14-token-users-and-pairs/harness/bin)
+    Finished `release` profile [optimized] target(s) in 26.87s
+Verified 2 complete FDEs, 2 first-party (1037 B, raw_equal=977 B / 94.21%)

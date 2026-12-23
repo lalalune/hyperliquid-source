@@ -14,10 +14,22 @@ impl std::hash::Hash for H160 { fn hash<H: std::hash::Hasher>(&self, h: &mut H) 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct H128(pub [u8; 16]);
 impl std::hash::Hash for H128 { fn hash<H: std::hash::Hasher>(&self, h: &mut H) { h.write(&self.0) } }
-impl<'de> Deserialize<'de> for H128 {
+/// The 16-byte order id, read by the local hex reader (which #115 function reads it is not established).
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct H128Hex(pub [u8; 16]);
+impl<'de> Deserialize<'de> for H128Hex {
     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
         let mut bytes = [0; 16];
         d.deserialize_str(HexBytes { len: ExpectedLen::Exact(&mut bytes) })?;
+        Ok(H128Hex(bytes))
+    }
+}
+impl<'de> Deserialize<'de> for H128 {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        // Token ids are read by impl-serde itself: the reader at 0x17cdfd0, whose caller reads the TokenId -> Token
+        // map, calls the impl-serde visitor directly.
+        let mut bytes = [0; 16];
+        impl_serde::serialize::deserialize_check_len(d, impl_serde::serialize::ExpectedLen::Exact(&mut bytes))?;
         Ok(H128(bytes))
     }
 }

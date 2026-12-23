@@ -1,0 +1,68 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 2ad7140..2adce3a
+2ad9185 mov esi, 1
+2ad918a call qword ptr [rip + 0x3a0e1e8]
+2ad9197 call qword ptr [rip + 0x3a0e1e3]
+2ad9269 call 0x2a0e110
+2ad9655 xor esi, esi
+2ad9657 xor edx, edx
+2ad9659 xor ecx, ecx
+2ad965b xor r8d, r8d
+2ad965e call qword ptr [rip + 0x3a0d904]
+2ad9768 call qword ptr [rip + 0x3a07272]
+2adb052 call qword ptr [rip + 0x3a0c340]
+2adbd48 call 0x2a0e680
+FDE 2a0e680..2a0e7f2
+2a0e697 call qword ptr [rip + 0x3ad88d3]
+2a0e6a9 mov rdi, qword ptr [r12 + 0x30]
+2a0e6c2 call qword ptr [rip + 0x3ad88b0]
+FDE 5d34c70..5d34c79
+5d34c74 jmp 0x60b2170
+FDE 60b2170..60b21ea
+60b2170 endbr64
+60b2174 mov rdx, qword ptr [rip - 0x5c5881b]
+60b217b pxor xmm0, xmm0
+60b217f mov rax, rdi
+60b2182 movabs rcx, 0x1000000000000000
+60b218c mov dword ptr [rdi + 0x518], 0x40000000
+60b2196 mov qword ptr [rdi + 0x318], rdx
+60b219d mov rdx, qword ptr [rip - 0x5c58fcc]
+60b21a4 mov dword ptr [rdi + 0x320], 0x40000000
+60b21ae mov byte ptr [rdi + 0x540], 1
+60b21b5 mov qword ptr [rdi + 0x358], rcx
+60b21bc mov qword ptr [rdi + 0x290], rdx
+60b21c3 mov dword ptr [rdi + 0xdc], 4
+60b21cd mov dword ptr [rdi + 0xd4], 2
+60b21d7 mov qword ptr [rdi + 0x328], 0x10000000
+60b21e2 movups xmmword ptr [rdi + 0x368], xmm0
+60b21e9 ret
+459960 (2, 1073741824)
+4591d8 (6, 1)
+00000000064e09e0  0000000000000008 R_X86_64_RELATIVE                         1505a50
+00000000064e6f68  0000000000000008 R_X86_64_RELATIVE                         5d34700
+00000000064e6f70  0000000000000008 R_X86_64_RELATIVE                         5d34d60
+00000000064e6f78  0000000000000008 R_X86_64_RELATIVE                         5d34410
+00000000064e6f80  0000000000000008 R_X86_64_RELATIVE                         5d3a910
+00000000064e6f90  0000000000000008 R_X86_64_RELATIVE                         5d33cb0
+00000000064e7378  0000000000000008 R_X86_64_RELATIVE                         5d34c50
+00000000064e7380  0000000000000008 R_X86_64_RELATIVE                         5d34c70
+00000000064e7390  0000000000000008 R_X86_64_RELATIVE                         5d34a00
+
+running 4 tests
+test tests::broken_current ... broken CURRENT rejected on native open
+ok
+test tests::done_marker_modes ... Done charge=0 marker_blocked=false existing_entry_preserved=yes
+Done charge=0 marker_blocked=true existing_entry_preserved=yes
+ok
+test tests::published_native_rows ... height=18446744073709551615 charge=209 marker=empty sst=yes bulk_options=5 reopened=[([], []), ([0, 255], [255]), ([120], [50])]
+ok
+test tests::rejected_second_page ... height=0 page=2 error="empty kv batch" removed=yes sibling=intact
+height=0 page=2 error="truncated page" removed=yes sibling=intact
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s

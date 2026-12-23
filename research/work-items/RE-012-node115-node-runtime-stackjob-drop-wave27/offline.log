@@ -1,0 +1,17 @@
+$ rustc +1.95.0 -vV | head -1
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B verify.py --build BUILD_DIR --check   (cargo lines go to stderr, dropped)
+0x5a55700 186 bytes, 16 in relocation fields, 0 other differences, 3 destinations paired, LSDA equal | drop glue of the rayon StackJob used by Registry::in_worker_cross for a job returning OptStrVec72: only the JobResult field needs drop (Ok: tail call to the OptStrVec72 drop, Panic: Box<dyn Any + Send> drop inlined on both paths) | node-runtime vendored-crates
+PASS 1 FDEs, 186 bytes, 170 outside relocation fields, 170 changed-byte controls rejected, build: fresh, units [16]
+$ python3 -B verify.py --check
+0x5a55700 186 bytes, 16 in relocation fields, 0 other differences, 3 destinations paired, LSDA equal | drop glue of the rayon StackJob used by Registry::in_worker_cross for a job returning OptStrVec72: only the JobResult field needs drop (Ok: tail call to the OptStrVec72 drop, Panic: Box<dyn Any + Send> drop inlined on both paths) | node-runtime vendored-crates
+PASS 1 FDEs, 186 bytes, 170 outside relocation fields, 170 changed-byte controls rejected, build: not run
+$ python3 -B verify.py --build BUILD_DIR --survey   (cargo lines go to stderr, dropped)
+units  1 DIFFERS drop glue of the rayon StackJob used by Registry::in_worker_cross for a job returning OptStrVec72: only the JobResult field needs drop (Ok: tail call to the OptStrVec72 drop, Panic: Box<dyn Any + Send> drop inlined on both paths) | target 186 | model sizes [155]
+units  2 DIFFERS drop glue of the rayon StackJob used by Registry::in_worker_cross for a job returning OptStrVec72: only the JobResult field needs drop (Ok: tail call to the OptStrVec72 drop, Panic: Box<dyn Any + Send> drop inlined on both paths) | target 186 | model sizes [155]
+units  3 equal  drop glue of the rayon StackJob used by Registry::in_worker_cross for a job returning OptStrVec72: only the JobResult field needs drop (Ok: tail call to the OptStrVec72 drop, Panic: Box<dyn Any + Send> drop inlined on both paths) | target 186 | model sizes [186]
+units  4 equal  drop glue of the rayon StackJob used by Registry::in_worker_cross for a job returning OptStrVec72: only the JobResult field needs drop (Ok: tail call to the OptStrVec72 drop, Panic: Box<dyn Any + Send> drop inlined on both paths) | target 186 | model sizes [186]
+units  5 equal  drop glue of the rayon StackJob used by Registry::in_worker_cross for a job returning OptStrVec72: only the JobResult field needs drop (Ok: tail call to the OptStrVec72 drop, Panic: Box<dyn Any + Send> drop inlined on both paths) | target 186 | model sizes [186]
+units  6 equal  drop glue of the rayon StackJob used by Registry::in_worker_cross for a job returning OptStrVec72: only the JobResult field needs drop (Ok: tail call to the OptStrVec72 drop, Panic: Box<dyn Any + Send> drop inlined on both paths) | target 186 | model sizes [186]
+units  8 equal  drop glue of the rayon StackJob used by Registry::in_worker_cross for a job returning OptStrVec72: only the JobResult field needs drop (Ok: tail call to the OptStrVec72 drop, Panic: Box<dyn Any + Send> drop inlined on both paths) | target 186 | model sizes [186]
+units 16 equal  drop glue of the rayon StackJob used by Registry::in_worker_cross for a job returning OptStrVec72: only the JobResult field needs drop (Ok: tail call to the OptStrVec72 drop, Panic: Box<dyn Any + Send> drop inlined on both paths) | target 186 | model sizes [186]

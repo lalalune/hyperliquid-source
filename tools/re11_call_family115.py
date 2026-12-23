@@ -56,6 +56,18 @@ def fail(message):
 
 
 # ---------------------------------------------------------------- ELF image
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data, check=True):
         if check and hashlib.sha256(data).hexdigest() != SHA256:
@@ -84,12 +96,14 @@ class Image:
         return self.data[dynstr["offset"] + name_off:end].decode("ascii")
 
     def section_of(self, va):
+        _require_fields(self, "mapped")
         for addr, off, size, name in self.mapped:
             if addr <= va < addr + size:
                 return name, va - addr + off
         return None, None
 
     def read(self, va, size):
+        _require_fields(self, "data", "mapped")
         name, off = self.section_of(va)
         if name is None:
             fail(f"read outside file-backed sections at {va:#x}")
@@ -102,6 +116,7 @@ class Image:
         return struct.unpack("<Q", self.read(va, 8))[0]
 
     def code(self, va, size):
+        _require_fields(self, "text", "data")
         t = self.text
         if not (t["address"] <= va and va + size <= t["address"] + t["size"]):
             fail(f"code outside .text at {va:#x}")

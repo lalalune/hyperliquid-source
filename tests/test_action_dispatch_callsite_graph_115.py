@@ -12,6 +12,7 @@ from tools.action_dispatch_callsite_graph_115 import (
     verify_direct_call,
     write_outputs,
 )
+from tools import action_dispatch_callsite_graph_115 as graph
 
 
 class ActionDispatchCallsiteGraphTests(unittest.TestCase):
@@ -105,6 +106,19 @@ class PinnedCensusTests(unittest.TestCase):
             EXPECTED[0x2B817D0] = ()
         self.assertEqual(FOCAL["action_decoder"], 0x2B817D0)
 
+
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('DIGEST', lambda: graph.direct_calls(b'')), ('hashlib', lambda: graph.direct_calls(b'')), ('sections', lambda: graph.direct_calls(b'')), ('FOCAL', lambda: graph.direct_calls(b'')), ('struct', lambda: graph.verify_direct_call(b'\xe8\x00\x00\x00\x00', 0, 5)), ('EvidenceError', lambda: graph.verify_direct_call(b'\x00' * 5, 0, 0)), ('FIELDS', lambda: graph.write_outputs(b'', Path('/tmp'))), ('csv', lambda: graph.write_outputs(b'', Path('/tmp'))), ('json', lambda: graph.write_outputs(b'', Path('/tmp')))]
+        for field, call in cases:
+            saved = getattr(graph, field)
+            delattr(graph, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(graph, field, saved)
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,1761 @@
+{
+ "schema_version": 1,
+ "work_item": "research/work-items/RE-002-i3929-rust-core-p07-drops",
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "summary": {
+  "windows": 11,
+  "bytes": 2803,
+  "raw_equal_bytes": 2521
+ },
+ "records": [
+  {
+   "stand_in_callees": [
+    "drops::t452c1b0::k_bt::T as core::ops::drop::Drop",
+    "<alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop",
+    "<alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop",
+    "drop_in_place<drops::t452c1b0::k_bt::Map>"
+   ],
+   "id": "node115-p07drop-452c1b0",
+   "start": 72532400,
+   "end": 72532576,
+   "body": "_ZN4core3ptr45drop_in_place$LT$drops..t452c1b0..k_bt..S$GT$17h0275390ab83975a4E",
+   "demangled": "core::ptr::drop_in_place<drops::t452c1b0::k_bt::S>",
+   "label": "core (rustc 1.95.0) drop_in_place::<Row>, Row a layout-equivalent stand-in: a 0x18-byte field at 0x58 dropped first and out of line, a Vec<u64> at 0x18, an L1Map-shaped enum { VecDeque<0xe0-byte rows>, BTreeMap } at 0x38; the field, VecDeque and BTreeMap drop callees are stand-in bodies, checked only to start complete FDEs; called from an L1Map row drop",
+   "source_offset": 0,
+   "source_body_sha256": "d502cf5ba071e266320336a601aac08bc4452a8af8e5b9aa776a683d50d0eb3c",
+   "target_body_sha256": "a32b6e70cbe160a6122b96ed09346ceacf36cb49f823686569895eb8b51ad159",
+   "comparison": {
+    "bytes": 176,
+    "raw_equal_bytes": 143,
+    "relocation_bytes": 36,
+    "non_relocation_bytes": 140,
+    "equal_non_relocation_bytes": 140,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     12,
+     13,
+     14,
+     15,
+     37,
+     38,
+     39,
+     40,
+     64,
+     65,
+     66,
+     67,
+     76,
+     77,
+     78,
+     110,
+     111,
+     112,
+     113,
+     146,
+     147,
+     148,
+     149,
+     158,
+     159,
+     166,
+     167,
+     168,
+     169,
+     172,
+     173,
+     174,
+     175
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 12,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 37,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 64,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 76,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 110,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 146,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 158,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 166,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 172,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 12,
+     "symbol": "",
+     "field_target": "0x392f8e0",
+     "fde_start": true,
+     "relmatch": "differs",
+     "detail": "callee <drops::t452c1b0::k_bt::T as core::ops::drop::Drop>::drop: length 730 vs 14"
+    },
+    {
+     "offset": 37,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 64,
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h24cbc9cbfc0948fbE",
+     "field_target": "0x39337c0",
+     "fde_start": true,
+     "relmatch": "differs",
+     "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 252"
+    },
+    {
+     "offset": 76,
+     "symbol": "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h5ed5712a3b5799edE",
+     "field_target": "0x458bc60",
+     "fde_start": true,
+     "relmatch": "differs",
+     "detail": "callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307"
+    },
+    {
+     "offset": 110,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 146,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 158,
+     "symbol": "",
+     "field_target": "0x452e0f0",
+     "fde_start": true,
+     "relmatch": "equal",
+     "detail": "callee core::ptr::drop_in_place<drops::t452c1b0::k_bt::Map>"
+    },
+    {
+     "offset": 166,
+     "symbol": "_Unwind_Resume",
+     "field_target": "0x63f0a50",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "plt _Unwind_Resume"
+    },
+    {
+     "offset": 172,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": "0x64df4c0",
+     "fde_start": false,
+     "relmatch": "unverified",
+     "detail": "undefined _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  },
+  {
+   "stand_in_callees": [
+    "drops::t452c1b0::k_bt::T as core::ops::drop::Drop",
+    "<alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop",
+    "<alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop",
+    "drop_in_place<drops::t452c1b0::k_bt::Map>"
+   ],
+   "id": "node115-p07drop-452c260",
+   "start": 72532576,
+   "end": 72532752,
+   "body": "_ZN4core3ptr45drop_in_place$LT$drops..t452c1b0..k_bt..S$GT$17h0275390ab83975a4E",
+   "demangled": "core::ptr::drop_in_place<drops::t452c1b0::k_bt::S>",
+   "label": "core (rustc 1.95.0) drop_in_place::<Row>, Row a layout-equivalent stand-in: a 0x18-byte field at 0x58 dropped first and out of line, a Vec<u64> at 0x18, an L1Map-shaped enum { VecDeque<0xe0-byte rows>, BTreeMap } at 0x38; the field, VecDeque and BTreeMap drop callees are stand-in bodies, checked only to start complete FDEs; called from an L1Map row drop",
+   "source_offset": 0,
+   "source_body_sha256": "d502cf5ba071e266320336a601aac08bc4452a8af8e5b9aa776a683d50d0eb3c",
+   "target_body_sha256": "5a26ac7f6da9173396d9a3612ea762efbdcdb1397c61fddd202111ab5a04de66",
+   "comparison": {
+    "bytes": 176,
+    "raw_equal_bytes": 143,
+    "relocation_bytes": 36,
+    "non_relocation_bytes": 140,
+    "equal_non_relocation_bytes": 140,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     12,
+     13,
+     14,
+     15,
+     37,
+     38,
+     39,
+     40,
+     64,
+     65,
+     66,
+     67,
+     76,
+     77,
+     78,
+     110,
+     111,
+     112,
+     113,
+     146,
+     147,
+     148,
+     149,
+     158,
+     159,
+     166,
+     167,
+     168,
+     169,
+     172,
+     173,
+     174,
+     175
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 12,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 37,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 64,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 76,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 110,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 146,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 158,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 166,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 172,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 12,
+     "symbol": "",
+     "field_target": "0x392f8e0",
+     "fde_start": true,
+     "relmatch": "differs",
+     "detail": "callee <drops::t452c1b0::k_bt::T as core::ops::drop::Drop>::drop: length 730 vs 14"
+    },
+    {
+     "offset": 37,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 64,
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h24cbc9cbfc0948fbE",
+     "field_target": "0x39337c0",
+     "fde_start": true,
+     "relmatch": "differs",
+     "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 252"
+    },
+    {
+     "offset": 76,
+     "symbol": "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h5ed5712a3b5799edE",
+     "field_target": "0x458bc60",
+     "fde_start": true,
+     "relmatch": "differs",
+     "detail": "callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307"
+    },
+    {
+     "offset": 110,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 146,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 158,
+     "symbol": "",
+     "field_target": "0x452e140",
+     "fde_start": true,
+     "relmatch": "equal",
+     "detail": "callee core::ptr::drop_in_place<drops::t452c1b0::k_bt::Map>"
+    },
+    {
+     "offset": 166,
+     "symbol": "_Unwind_Resume",
+     "field_target": "0x63f0a50",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "plt _Unwind_Resume"
+    },
+    {
+     "offset": 172,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": "0x64df4c0",
+     "fde_start": false,
+     "relmatch": "unverified",
+     "detail": "undefined _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  },
+  {
+   "stand_in_callees": [
+    "drops::t4f2e3b0::W as core::ops::drop::Drop"
+   ],
+   "id": "node115-p07drop-4f2e3b0",
+   "start": 83026864,
+   "end": 83027089,
+   "body": "_ZN4core3ptr64drop_in_place$LT$alloc..vec..Vec$LT$drops..t4f2e3b0..Row$GT$$GT$17h76d256ca9171eb35E",
+   "demangled": "core::ptr::drop_in_place<alloc::vec::Vec<drops::t4f2e3b0::Row>>",
+   "label": "core (rustc 1.95.0) drop_in_place::<Vec<Row>>, Row a 0xf8-byte row layout (stand-in: 8 plain bytes, a byte buffer at 0x8, a 0xb0-byte field at 0x20 dropped out of line, 0x28 plain bytes); the field drop callee is a stand-in body, checked only to start a complete FDE; called from driftsort_main",
+   "source_offset": 176,
+   "source_body_sha256": "26705c674f6c52daa97eda6ba28328635fded7ff236929d00bf6d032f1a0032e",
+   "target_body_sha256": "428e67b19969c82d83e765f981978da71bd50bb985eefde596cbe85e1c8d80a1",
+   "comparison": {
+    "bytes": 225,
+    "raw_equal_bytes": 199,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 197,
+    "equal_non_relocation_bytes": 197,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     28,
+     29,
+     30,
+     31,
+     63,
+     64,
+     65,
+     129,
+     130,
+     131,
+     132,
+     176,
+     177,
+     178,
+     207,
+     208,
+     209,
+     210,
+     215,
+     216,
+     217,
+     218,
+     221,
+     222,
+     223,
+     224
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 28,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 63,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 129,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 176,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 207,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 215,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 221,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 28,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 63,
+     "symbol": "_ZN60_$LT$drops..t4f2e3b0..W$u20$as$u20$core..ops..drop..Drop$GT$4drop17h660d4a347c52f6bcE",
+     "field_target": "0x5b1f1c0",
+     "fde_start": true,
+     "relmatch": "differs",
+     "detail": "callee <drops::t4f2e3b0::W as core::ops::drop::Drop>::drop: length 360 vs 14"
+    },
+    {
+     "offset": 129,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 176,
+     "symbol": "_ZN4core3ptr41drop_in_place$LT$drops..t4f2e3b0..Row$GT$17h3802e42f9f52c8e0E",
+     "field_target": "0x5b0b5c0",
+     "fde_start": true,
+     "relmatch": "equal",
+     "detail": "callee core::ptr::drop_in_place<drops::t4f2e3b0::Row>"
+    },
+    {
+     "offset": 207,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 215,
+     "symbol": "_Unwind_Resume",
+     "field_target": "0x63f0a50",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "plt _Unwind_Resume"
+    },
+    {
+     "offset": 221,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": "0x64df4c0",
+     "fde_start": false,
+     "relmatch": "unverified",
+     "detail": "undefined _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  },
+  {
+   "stand_in_callees": [
+    "drops::t4f2fa10::W as core::ops::drop::Drop"
+   ],
+   "id": "node115-p07drop-4f2fa10",
+   "start": 83032592,
+   "end": 83032818,
+   "body": "_ZN4core3ptr64drop_in_place$LT$alloc..vec..Vec$LT$drops..t4f2fa10..Row$GT$$GT$17h8ecc657b95cc2842E",
+   "demangled": "core::ptr::drop_in_place<alloc::vec::Vec<drops::t4f2fa10::Row>>",
+   "label": "core (rustc 1.95.0) drop_in_place::<Vec<Row>>, Row a 0x198-byte row layout (stand-in: 0x20 plain bytes, a buffer of 32-byte elements at 0x20, a 0x160-byte field at 0x38 dropped out of line); the field drop callee is a stand-in body, checked only to start a complete FDE; called from driftsort_main",
+   "source_offset": 401,
+   "source_body_sha256": "ecfb7ef55a808e2905b94c22b591f532173c3ada5b9578b364daebaa3f237a46",
+   "target_body_sha256": "e9948fe9d470a9802adc689c16463a5dca2b9d3d0eefa42f04b75b7dcaa8d282",
+   "comparison": {
+    "bytes": 226,
+    "raw_equal_bytes": 200,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 198,
+    "equal_non_relocation_bytes": 198,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     32,
+     33,
+     34,
+     35,
+     62,
+     63,
+     64,
+     134,
+     135,
+     136,
+     137,
+     177,
+     178,
+     179,
+     208,
+     209,
+     210,
+     211,
+     216,
+     217,
+     218,
+     219,
+     222,
+     223,
+     224,
+     225
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 32,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 62,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 134,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 177,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 208,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 216,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 222,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 32,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 62,
+     "symbol": "_ZN60_$LT$drops..t4f2fa10..W$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb213a0abaf67ad00E",
+     "field_target": "0x5b1fc50",
+     "fde_start": true,
+     "relmatch": "differs",
+     "detail": "callee <drops::t4f2fa10::W as core::ops::drop::Drop>::drop: length 443 vs 14"
+    },
+    {
+     "offset": 134,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 177,
+     "symbol": "_ZN4core3ptr41drop_in_place$LT$drops..t4f2fa10..Row$GT$17hfdb257f7b0c06689E",
+     "field_target": "0x5b102a0",
+     "fde_start": true,
+     "relmatch": "equal",
+     "detail": "callee core::ptr::drop_in_place<drops::t4f2fa10::Row>"
+    },
+    {
+     "offset": 208,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 216,
+     "symbol": "_Unwind_Resume",
+     "field_target": "0x63f0a50",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "plt _Unwind_Resume"
+    },
+    {
+     "offset": 222,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": "0x64df4c0",
+     "fde_start": false,
+     "relmatch": "unverified",
+     "detail": "undefined _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  },
+  {
+   "stand_in_callees": [],
+   "id": "node115-p07drop-4f31440",
+   "start": 83039296,
+   "end": 83039662,
+   "body": "_ZN4core3ptr182drop_in_place$LT$drops..t4f31440..keep_e..JobResult$LT$$LP$core..option..Option$LT$drops..t4f31440..keep_e..E$GT$$C$core..option..Option$LT$drops..t4f31440..keep_e..E$GT$$RP$$GT$$GT$17h95627fc32dd70f8eE",
+   "demangled": "core::ptr::drop_in_place<drops::t4f31440::keep_e::JobResult<(core::option::Option<drops::t4f31440::keep_e::E>,core::option::Option<drops::t4f31440::keep_e::E>)>>",
+   "label": "core (rustc 1.95.0) drop_in_place::<JobResult-shaped enum { None, Ok((Option<E>, Option<E>)), Panic(Box<dyn Any + Send>) }>; E is an unidentified 0x48-byte, 46-variant enum (layout-equivalent stand-in); its three direct callers are std::thread::LocalKey::with instances (registered labels; owner table: sysroot:std)",
+   "source_offset": 627,
+   "source_body_sha256": "2548cff8e495bd90bd480b8dfea0b55a5f229bc935314693a7510abcf4afbeff",
+   "target_body_sha256": "7efb6cae57c6ca249378d3b227e61ac33743b078ac95afd8d7baf9766a37743b",
+   "comparison": {
+    "bytes": 366,
+    "raw_equal_bytes": 338,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 338,
+    "equal_non_relocation_bytes": 338,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     143,
+     144,
+     145,
+     146,
+     175,
+     176,
+     177,
+     178,
+     206,
+     207,
+     208,
+     209,
+     272,
+     273,
+     274,
+     275,
+     303,
+     304,
+     305,
+     306,
+     354,
+     355,
+     356,
+     357,
+     362,
+     363,
+     364,
+     365
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 143,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 175,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 206,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 272,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 303,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 354,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 362,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 143,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 175,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 206,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 272,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 303,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 354,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 362,
+     "symbol": "_Unwind_Resume",
+     "field_target": "0x63f0a50",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "plt _Unwind_Resume"
+    }
+   ]
+  },
+  {
+   "stand_in_callees": [
+    "drops::t4f2e3b0::W as core::ops::drop::Drop"
+   ],
+   "id": "node115-p07drop-51b4b00",
+   "start": 85674752,
+   "end": 85674977,
+   "body": "_ZN4core3ptr64drop_in_place$LT$alloc..vec..Vec$LT$drops..t4f2e3b0..Row$GT$$GT$17h76d256ca9171eb35E",
+   "demangled": "core::ptr::drop_in_place<alloc::vec::Vec<drops::t4f2e3b0::Row>>",
+   "label": "core (rustc 1.95.0) drop_in_place::<Vec<Row>>, Row a 0xf8-byte row layout (stand-in: 8 plain bytes, a byte buffer at 0x8, a 0xb0-byte field at 0x20 dropped out of line, 0x28 plain bytes); the field drop callee is a stand-in body, checked only to start a complete FDE; called from Vec from_iter",
+   "source_offset": 176,
+   "source_body_sha256": "26705c674f6c52daa97eda6ba28328635fded7ff236929d00bf6d032f1a0032e",
+   "target_body_sha256": "64dbe9ba1db9d4d6dc72da550b4545800ce6df9cb5408387b90a9a5a161bbb22",
+   "comparison": {
+    "bytes": 225,
+    "raw_equal_bytes": 199,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 197,
+    "equal_non_relocation_bytes": 197,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     28,
+     29,
+     30,
+     31,
+     63,
+     64,
+     65,
+     129,
+     130,
+     131,
+     132,
+     176,
+     177,
+     178,
+     207,
+     208,
+     209,
+     210,
+     215,
+     216,
+     217,
+     218,
+     221,
+     222,
+     223,
+     224
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 28,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 63,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 129,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 176,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 207,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 215,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 221,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 28,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 63,
+     "symbol": "_ZN60_$LT$drops..t4f2e3b0..W$u20$as$u20$core..ops..drop..Drop$GT$4drop17h660d4a347c52f6bcE",
+     "field_target": "0x5b1f1c0",
+     "fde_start": true,
+     "relmatch": "differs",
+     "detail": "callee <drops::t4f2e3b0::W as core::ops::drop::Drop>::drop: length 360 vs 14"
+    },
+    {
+     "offset": 129,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 176,
+     "symbol": "_ZN4core3ptr41drop_in_place$LT$drops..t4f2e3b0..Row$GT$17h3802e42f9f52c8e0E",
+     "field_target": "0x5b0b5c0",
+     "fde_start": true,
+     "relmatch": "equal",
+     "detail": "callee core::ptr::drop_in_place<drops::t4f2e3b0::Row>"
+    },
+    {
+     "offset": 207,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 215,
+     "symbol": "_Unwind_Resume",
+     "field_target": "0x63f0a50",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "plt _Unwind_Resume"
+    },
+    {
+     "offset": 221,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": "0x64df4c0",
+     "fde_start": false,
+     "relmatch": "unverified",
+     "detail": "undefined _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  },
+  {
+   "stand_in_callees": [
+    "drops::t4f2fa10::W as core::ops::drop::Drop"
+   ],
+   "id": "node115-p07drop-51b7f50",
+   "start": 85688144,
+   "end": 85688370,
+   "body": "_ZN4core3ptr64drop_in_place$LT$alloc..vec..Vec$LT$drops..t4f2fa10..Row$GT$$GT$17h8ecc657b95cc2842E",
+   "demangled": "core::ptr::drop_in_place<alloc::vec::Vec<drops::t4f2fa10::Row>>",
+   "label": "core (rustc 1.95.0) drop_in_place::<Vec<Row>>, Row a 0x198-byte row layout (stand-in: 0x20 plain bytes, a buffer of 32-byte elements at 0x20, a 0x160-byte field at 0x38 dropped out of line); the field drop callee is a stand-in body, checked only to start a complete FDE; called from Vec from_iter",
+   "source_offset": 401,
+   "source_body_sha256": "ecfb7ef55a808e2905b94c22b591f532173c3ada5b9578b364daebaa3f237a46",
+   "target_body_sha256": "1f7ea0f6ae5e74ede01bd439d5e821abe2556f4ec8a23cc2d1bd594171d530d5",
+   "comparison": {
+    "bytes": 226,
+    "raw_equal_bytes": 200,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 198,
+    "equal_non_relocation_bytes": 198,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     32,
+     33,
+     34,
+     35,
+     62,
+     63,
+     64,
+     134,
+     135,
+     136,
+     137,
+     177,
+     178,
+     179,
+     208,
+     209,
+     210,
+     211,
+     216,
+     217,
+     218,
+     219,
+     222,
+     223,
+     224,
+     225
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 32,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 62,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 134,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 177,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 208,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 216,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 222,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 32,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 62,
+     "symbol": "_ZN60_$LT$drops..t4f2fa10..W$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb213a0abaf67ad00E",
+     "field_target": "0x5b1fc50",
+     "fde_start": true,
+     "relmatch": "differs",
+     "detail": "callee <drops::t4f2fa10::W as core::ops::drop::Drop>::drop: length 443 vs 14"
+    },
+    {
+     "offset": 134,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 177,
+     "symbol": "_ZN4core3ptr41drop_in_place$LT$drops..t4f2fa10..Row$GT$17hfdb257f7b0c06689E",
+     "field_target": "0x5b102a0",
+     "fde_start": true,
+     "relmatch": "equal",
+     "detail": "callee core::ptr::drop_in_place<drops::t4f2fa10::Row>"
+    },
+    {
+     "offset": 208,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 216,
+     "symbol": "_Unwind_Resume",
+     "field_target": "0x63f0a50",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "plt _Unwind_Resume"
+    },
+    {
+     "offset": 222,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": "0x64df4c0",
+     "fde_start": false,
+     "relmatch": "unverified",
+     "detail": "undefined _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  },
+  {
+   "stand_in_callees": [],
+   "id": "node115-p07drop-562c570",
+   "start": 90359152,
+   "end": 90359518,
+   "body": "_ZN4core3ptr182drop_in_place$LT$drops..t4f31440..keep_e..JobResult$LT$$LP$core..option..Option$LT$drops..t4f31440..keep_e..E$GT$$C$core..option..Option$LT$drops..t4f31440..keep_e..E$GT$$RP$$GT$$GT$17h95627fc32dd70f8eE",
+   "demangled": "core::ptr::drop_in_place<drops::t4f31440::keep_e::JobResult<(core::option::Option<drops::t4f31440::keep_e::E>,core::option::Option<drops::t4f31440::keep_e::E>)>>",
+   "label": "core (rustc 1.95.0) drop_in_place::<JobResult-shaped enum { None, Ok((Option<E>, Option<E>)), Panic(Box<dyn Any + Send>) }>; E is an unidentified 0x48-byte, 46-variant enum (layout-equivalent stand-in); its direct callers are rayon_core StackJob::execute or Registry::in_worker_cross instances (registered labels)",
+   "source_offset": 627,
+   "source_body_sha256": "2548cff8e495bd90bd480b8dfea0b55a5f229bc935314693a7510abcf4afbeff",
+   "target_body_sha256": "789de0035033fb52336fa624248f7cd09f452e123a9a1b89d118e6196ea0b722",
+   "comparison": {
+    "bytes": 366,
+    "raw_equal_bytes": 345,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 338,
+    "equal_non_relocation_bytes": 338,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     143,
+     144,
+     145,
+     175,
+     176,
+     177,
+     206,
+     207,
+     208,
+     272,
+     273,
+     274,
+     303,
+     304,
+     305,
+     354,
+     355,
+     356,
+     362,
+     363,
+     364
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 143,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 175,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 206,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 272,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 303,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 354,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 362,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 143,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 175,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 206,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 272,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 303,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 354,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 362,
+     "symbol": "_Unwind_Resume",
+     "field_target": "0x63f0a50",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "plt _Unwind_Resume"
+    }
+   ]
+  },
+  {
+   "stand_in_callees": [],
+   "id": "node115-p07drop-5a47a80",
+   "start": 94665344,
+   "end": 94665710,
+   "body": "_ZN4core3ptr182drop_in_place$LT$drops..t4f31440..keep_e..JobResult$LT$$LP$core..option..Option$LT$drops..t4f31440..keep_e..E$GT$$C$core..option..Option$LT$drops..t4f31440..keep_e..E$GT$$RP$$GT$$GT$17h95627fc32dd70f8eE",
+   "demangled": "core::ptr::drop_in_place<drops::t4f31440::keep_e::JobResult<(core::option::Option<drops::t4f31440::keep_e::E>,core::option::Option<drops::t4f31440::keep_e::E>)>>",
+   "label": "core (rustc 1.95.0) drop_in_place::<JobResult-shaped enum { None, Ok((Option<E>, Option<E>)), Panic(Box<dyn Any + Send>) }>; E is an unidentified 0x48-byte, 46-variant enum (layout-equivalent stand-in); its direct callers are rayon_core StackJob::execute or Registry::in_worker_cross instances (registered labels)",
+   "source_offset": 627,
+   "source_body_sha256": "2548cff8e495bd90bd480b8dfea0b55a5f229bc935314693a7510abcf4afbeff",
+   "target_body_sha256": "cda7fb6cd21f53ef429012ab3783a41506957481671919a2cfd6becddf4f7ce5",
+   "comparison": {
+    "bytes": 366,
+    "raw_equal_bytes": 345,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 338,
+    "equal_non_relocation_bytes": 338,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     143,
+     144,
+     145,
+     175,
+     176,
+     177,
+     206,
+     207,
+     208,
+     272,
+     273,
+     274,
+     303,
+     304,
+     305,
+     354,
+     355,
+     356,
+     362,
+     363,
+     364
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 143,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 175,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 206,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 272,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 303,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 354,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 362,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 143,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 175,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 206,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 272,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 303,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 354,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 362,
+     "symbol": "_Unwind_Resume",
+     "field_target": "0x63f0a50",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "plt _Unwind_Resume"
+    }
+   ]
+  },
+  {
+   "stand_in_callees": [
+    "drops::t4f2e3b0::W as core::ops::drop::Drop"
+   ],
+   "id": "node115-p07drop-5b0fee0",
+   "start": 95485664,
+   "end": 95485889,
+   "body": "_ZN4core3ptr64drop_in_place$LT$alloc..vec..Vec$LT$drops..t4f2e3b0..Row$GT$$GT$17h76d256ca9171eb35E",
+   "demangled": "core::ptr::drop_in_place<alloc::vec::Vec<drops::t4f2e3b0::Row>>",
+   "label": "core (rustc 1.95.0) drop_in_place::<Vec<Row>>, Row a 0xf8-byte row layout (stand-in: 8 plain bytes, a byte buffer at 0x8, a 0xb0-byte field at 0x20 dropped out of line, 0x28 plain bytes); the field drop callee is a stand-in body, checked only to start a complete FDE; called from Vec from_iter over a VecDeque IntoIter of 248-byte L1Map rows",
+   "source_offset": 176,
+   "source_body_sha256": "26705c674f6c52daa97eda6ba28328635fded7ff236929d00bf6d032f1a0032e",
+   "target_body_sha256": "3f761a0eeed143e2a37eba9d9b518c9b9f46872935fd8ee3bf731cc8edfb296a",
+   "comparison": {
+    "bytes": 225,
+    "raw_equal_bytes": 204,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 197,
+    "equal_non_relocation_bytes": 197,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     28,
+     29,
+     30,
+     63,
+     64,
+     129,
+     130,
+     131,
+     176,
+     177,
+     178,
+     179,
+     207,
+     208,
+     209,
+     215,
+     216,
+     217,
+     221,
+     222,
+     223
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 28,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 63,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 129,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 176,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 207,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 215,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 221,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 28,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 63,
+     "symbol": "_ZN60_$LT$drops..t4f2e3b0..W$u20$as$u20$core..ops..drop..Drop$GT$4drop17h660d4a347c52f6bcE",
+     "field_target": "0x5b1f1c0",
+     "fde_start": true,
+     "relmatch": "differs",
+     "detail": "callee <drops::t4f2e3b0::W as core::ops::drop::Drop>::drop: length 360 vs 14"
+    },
+    {
+     "offset": 129,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 176,
+     "symbol": "_ZN4core3ptr41drop_in_place$LT$drops..t4f2e3b0..Row$GT$17h3802e42f9f52c8e0E",
+     "field_target": "0x5b0b5c0",
+     "fde_start": true,
+     "relmatch": "equal",
+     "detail": "callee core::ptr::drop_in_place<drops::t4f2e3b0::Row>"
+    },
+    {
+     "offset": 207,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 215,
+     "symbol": "_Unwind_Resume",
+     "field_target": "0x63f0a50",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "plt _Unwind_Resume"
+    },
+    {
+     "offset": 221,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": "0x64df4c0",
+     "fde_start": false,
+     "relmatch": "unverified",
+     "detail": "undefined _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  },
+  {
+   "stand_in_callees": [
+    "drops::t4f2fa10::W as core::ops::drop::Drop"
+   ],
+   "id": "node115-p07drop-5b13e50",
+   "start": 95501904,
+   "end": 95502130,
+   "body": "_ZN4core3ptr64drop_in_place$LT$alloc..vec..Vec$LT$drops..t4f2fa10..Row$GT$$GT$17h8ecc657b95cc2842E",
+   "demangled": "core::ptr::drop_in_place<alloc::vec::Vec<drops::t4f2fa10::Row>>",
+   "label": "core (rustc 1.95.0) drop_in_place::<Vec<Row>>, Row a 0x198-byte row layout (stand-in: 0x20 plain bytes, a buffer of 32-byte elements at 0x20, a 0x160-byte field at 0x38 dropped out of line); the field drop callee is a stand-in body, checked only to start a complete FDE; called from Vec from_iter",
+   "source_offset": 401,
+   "source_body_sha256": "ecfb7ef55a808e2905b94c22b591f532173c3ada5b9578b364daebaa3f237a46",
+   "target_body_sha256": "097a347944dedcfd7adc2f1143a01383c178b320cd00bc650991901f4299e927",
+   "comparison": {
+    "bytes": 226,
+    "raw_equal_bytes": 205,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 198,
+    "equal_non_relocation_bytes": 198,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     32,
+     33,
+     34,
+     62,
+     63,
+     134,
+     135,
+     136,
+     177,
+     178,
+     179,
+     180,
+     208,
+     209,
+     210,
+     216,
+     217,
+     218,
+     222,
+     223,
+     224
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 32,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 62,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 134,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 177,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 208,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 216,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 222,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 32,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 62,
+     "symbol": "_ZN60_$LT$drops..t4f2fa10..W$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb213a0abaf67ad00E",
+     "field_target": "0x5b1fc50",
+     "fde_start": true,
+     "relmatch": "differs",
+     "detail": "callee <drops::t4f2fa10::W as core::ops::drop::Drop>::drop: length 443 vs 14"
+    },
+    {
+     "offset": 134,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 177,
+     "symbol": "_ZN4core3ptr41drop_in_place$LT$drops..t4f2fa10..Row$GT$17hfdb257f7b0c06689E",
+     "field_target": "0x5b102a0",
+     "fde_start": true,
+     "relmatch": "equal",
+     "detail": "callee core::ptr::drop_in_place<drops::t4f2fa10::Row>"
+    },
+    {
+     "offset": 208,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx"
+    },
+    {
+     "offset": 216,
+     "symbol": "_Unwind_Resume",
+     "field_target": "0x63f0a50",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "plt _Unwind_Resume"
+    },
+    {
+     "offset": 222,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": "0x64df4c0",
+     "fde_start": false,
+     "relmatch": "unverified",
+     "detail": "undefined _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  }
+ ],
+ "rejected": [],
+ "captured_binary_executed": false
+}

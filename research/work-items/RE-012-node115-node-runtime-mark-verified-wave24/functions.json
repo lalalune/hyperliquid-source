@@ -1,0 +1,16 @@
+[
+ {
+  "role": "child stream verification: logs marking node_ip as verified under the writer mutex, then sets the row flag under the peer table write lock",
+  "rust_type": "nb::mark_verified(&Arc<RwLock<L1Map<Ipv4Addr, Row>>>, Ipv4Addr, &Arc<Mutex<Liner>>) (Row and Liner layouts are stand-ins)",
+  "codegen_units": 16,
+  "symbol": "nb13mark_verified",
+  "bytes": 553,
+  "addresses": [
+   {
+    "start": "0x4fac470",
+    "component": "node-runtime",
+    "owner_evidence": "reached only through GOT slot 0x64e7340, called at 0x2ad032c (fn 0x2accee0) and 0x2ad4354 (fn 0x2ad0db0, RE-001 proved node-runtime, node/src/connections.rs:224); uses the 27-byte literal at 0x919921 \"marking node_ip as verified\"; behaviour described in RE-012-node115-gossip-child-verified"
+   }
+  ]
+ }
+]

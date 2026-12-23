@@ -44,7 +44,7 @@ fn fee_history_requests_reach_empty_invalid_and_historical_branches() {
         ),
         (
             r#"[5,"latest",[]]"#,
-            r#""error":{"code":-32000,"message":"eth_feeHistory requires EVM state that is not loaded"}"#,
+            r#""error":{"code":-32602,"message":"invalid block range"}"#,
         ),
     ];
     let replies = cases.map(|(params, expected)| {

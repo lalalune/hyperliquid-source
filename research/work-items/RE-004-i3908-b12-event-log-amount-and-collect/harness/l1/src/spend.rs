@@ -43,7 +43,7 @@ pub fn collect_2427190(captured: &mut &mut Order<'_>, item: &u64) -> bool {
     }
     let (ledger, spot, user) = (captured.ledger, *captured.spot, *captured.user);
     let balances = ledger.balances.get(&user).unwrap_or(&EMPTY);
-    let [base, quote, ..] = ledger.meta.spot_infos[spot];
+    let [base, quote, ..] = *ledger.meta.spot(spot);
     totals_46de680(&[base, quote], balances);
     captured.out.push(item);
     false

@@ -96,7 +96,7 @@ class TestFreeDealloc(unittest.TestCase):
 
     def test_manifest_matches(self):
         manifest = (PACKET / "MANIFEST.sha256").read_text().splitlines()
-        self.assertEqual(len(manifest), 13)
+        self.assertEqual(len(manifest), 14)
         for line in manifest:
             digest, path = line.split("  ")
             target = (PACKET / path).resolve()

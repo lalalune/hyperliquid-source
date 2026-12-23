@@ -56,13 +56,13 @@ def u64(v):
     # subclass could spell a different value through __and__ than
     # its face value when masked below.
     if type(v) is not int:
-        raise ValueError("value is not an exact integer: %r" % (v,))
+        raise ValueError("value is not an exact integer")
     return v & MASK64
 
 
 def i64(v):
     if type(v) is not int:
-        raise ValueError("value is not an exact integer: %r" % (v,))
+        raise ValueError("value is not an exact integer")
     v &= MASK64
     return v - (1 << 64) if v >> 63 else v
 
@@ -70,7 +70,7 @@ def i64(v):
 def u64_to_double(v):
     """The binary's u64 -> double fixup (used whenever the high bit is set)."""
     if type(v) is not int:
-        raise ValueError("value is not an exact integer: %r" % (v,))
+        raise ValueError("value is not an exact integer")
     v &= MASK64
     if v >> 63:
         t = (v >> 1) | (v & 1)
@@ -117,7 +117,7 @@ def digit_count(v):
 def to_decimal(v):
     """Literal emulation of the binary's u64 -> decimal string."""
     if type(v) is not int:
-        raise ValueError("value is not an exact integer: %r" % (v,))
+        raise ValueError("value is not an exact integer")
     v &= MASK64
     if v <= 9:
         return chr(ord("0") + v)
@@ -149,8 +149,7 @@ def priority_name(index):
     # spellings aliased "Low" and 1.0 crashed raw on the tuple index,
     # while an exact out-of-range index still maps to "Invalid".
     if type(index) is not int:
-        raise ValueError("priority index is not an exact integer: %r"
-                         % (index,))
+        raise ValueError("priority index is not an exact integer")
     if 0 <= index <= 3:
         return PRIORITY_NAMES[index]
     return "Invalid"
@@ -163,8 +162,7 @@ def priority_count(begin, end):
     # reversed range returned a negative struct count.
     if type(begin) is not int or type(end) is not int \
             or not 0 <= begin <= end <= MASK64:
-        raise ValueError("priority range is not a qword [begin, end): "
-                         "%r..%r" % (begin, end))
+        raise ValueError("priority range is not a qword [begin, end)")
     return (end - begin) // STRUCT_SIZE
 
 
@@ -177,8 +175,7 @@ def filler_skip(first16_zero, elem_count):
     # float equality, skipping a level the filler would dump.
     if type(first16_zero) is not bool or type(elem_count) is not int \
             or elem_count < 0:
-        raise ValueError("filler skip inputs are not exact bool/count: "
-                         "%r/%r" % (first16_zero, elem_count))
+        raise ValueError("filler skip inputs are not exact bool/count")
     return first16_zero and elem_count == 0
 
 
@@ -203,8 +200,8 @@ def _struct192(value, name, writable=False):
     exact = type(value) is bytearray if writable else \
         type(value) is bytes or type(value) is bytearray
     if not exact or len(value) != STRUCT_SIZE:
-        raise ValueError("%s is not an exact %d-byte struct: %r"
-                         % (name, STRUCT_SIZE, value))
+        raise ValueError("%s is not an exact %d-byte struct"
+                         % (name, STRUCT_SIZE))
     return value
 
 
@@ -260,8 +257,7 @@ def struct_i64(buf, off):
     if (type(buf) is not bytes and type(buf) is not bytearray) \
             or type(off) is not int \
             or not 0 <= off <= len(buf) - 8:
-        raise ValueError("struct_i64 field is not in an exact buffer: "
-                         "%r+%r" % (buf, off))
+        raise ValueError("struct_i64 field is not in an exact buffer")
     return int.from_bytes(buf[off:off + 8], "little", signed=True)
 
 
@@ -273,14 +269,13 @@ def sum_s(elements):
     # string element unpacked as (is_null, value), a bool value
     # summed as 1, and truthy spellings dropped live elements.
     if type(elements) is not list:
-        raise ValueError("elements is not an exact list: %r" % (elements,))
+        raise ValueError("elements is not an exact list")
     total = 0
     for entry in elements:
         if type(entry) is not tuple or len(entry) != 2 \
                 or type(entry[0]) is not bool \
                 or type(entry[1]) is not int:
-            raise ValueError("element is not an exact (bool, int) tuple: "
-                             "%r" % (entry,))
+            raise ValueError("element is not an exact (bool, int) tuple")
         is_null, value = entry
         if not is_null:
             total = (total + value) & MASK64

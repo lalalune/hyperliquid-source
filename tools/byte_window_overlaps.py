@@ -71,7 +71,15 @@ def _shards(path, registry, seen):
         malformed(path, '"shards" is not a list of paths')
     for shard in shards:
         parts = PurePosixPath(shard).parts
-        if (not shard or shard in (REG, DATA_REG) or '..' in parts
+        # Only the canonical spelling names a shard: "./s.json",
+        # "a//b.json", "a/./b.json" and "s.json/" read the same file
+        # as "s.json"/"a/b.json", so an alias listed beside the
+        # canonical path (or aliasing an index itself, e.g.
+        # "./research/byte-windows.json") slipped past the
+        # listed-once and index checks below and was read twice.
+        if (not shard or not parts
+                or PurePosixPath(shard).as_posix() != shard
+                or shard in (REG, DATA_REG) or '..' in parts
                 or PurePosixPath(shard).is_absolute()
                 or PureWindowsPath(shard).drive
                 or PureWindowsPath(shard).anchor

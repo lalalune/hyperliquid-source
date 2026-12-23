@@ -1,0 +1,32 @@
+$ rustc +1.95.0 -V; cargo +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-002-node115-p11-json-hash-entries/rebuild.py --build $TMPDIR/hb1 --write   (clean build; compiler warnings omitted)
+compiled functions 772 matched FDEs 5
+{"functions": 5, "bytes": 2275, "raw_equal": 2112, "checked_literals": 5, "callee_extent_equal": 12, "callee_extent_differs": 20, "negative_controls_failed_as_expected": 10, "distinct_bodies": 2}
+registered functions, bytes: 5 2275
+$ python3 research/work-items/RE-002-node115-p11-json-hash-entries/rebuild.py --build $TMPDIR/hb2   (second clean build, must reproduce the stored result)
+compiled functions 772 matched FDEs 5
+build reproduces the stored result
+{"functions": 5, "bytes": 2275, "raw_equal": 2112, "checked_literals": 5, "callee_extent_equal": 12, "callee_extent_differs": 20, "negative_controls_failed_as_expected": 10, "distinct_bodies": 2}
+(the replay adds two negative controls per window: one flipped byte outside relocations, and the target start shifted by one; both must fail)
+$ python3 research/work-items/RE-002-node115-p11-json-hash-entries/rebuild.py   (replay from committed files)
+{"functions": 5, "bytes": 2275, "raw_equal": 2112, "checked_literals": 5, "callee_extent_equal": 12, "callee_extent_differs": 20, "negative_controls_failed_as_expected": 10, "distinct_bodies": 2}
+$ direct callees of each window (comparison.json) and their registered labels
+259ecf0 -> 2630fd0 (260, 'node115-re008-hex-2630fd0', 'Consensus JSON serialize_raw (0x2630fd0)')
+259ecf0 -> 231e050 (142, 'node115-coll-w12-231e050', 'alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7r')
+259ecf0 -> 26077c0 (520, 'node115-w5-thinlto-vendored-crates-26077c0', 'serde_json (1.0.154) _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$')
+2eba9e0 -> 2ede1b0 (260, 'node115-re008-bundle-2ede1b0', 'Consensus JSON vote address hex (0x2ede1b0)')
+2eba9e0 -> 2ecabd0 (552, 'node115-conc-w17-2ecabd0', 'serde_json (1.0.154) _ZN10serde_json3ser27format_escaped_str_contents1')
+2eba9e0 -> 2ef3770 (142, 'node115-coll-w12-2ef3770', 'alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7r')
+4650340 -> 3ee7590 (260, 'node115-re008-hex-3ee7590', 'Consensus JSON serialize_raw (0x3ee7590)')
+4650340 -> 43bd910 (142, 'node115-coll-w12-43bd910', 'alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7r')
+4650340 -> 4713ba0 (520, 'node115-w5-thinlto-vendored-crates-4713ba0', 'serde_json (1.0.154) _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$')
+506ee10 -> 4e1c250 (260, 'node115-re008-hex-4e1c250', 'Consensus JSON serialize_raw (0x4e1c250)')
+506ee10 -> 50a3510 (552, 'node115-conc-w17-50a3510', 'serde_json (1.0.154) _ZN10serde_json3ser27format_escaped_str_contents1')
+506ee10 -> 5963a10 (142, 'node115-coll-w12-5963a10', 'alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7r')
+5086fa0 -> 4e1c140 (260, 'node115-re008-hex-4e1c140', 'Consensus JSON serialize_raw (0x4e1c140)')
+5086fa0 -> 5963a10 (142, 'node115-coll-w12-5963a10', 'alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7r')
+5086fa0 -> 510d230 (520, 'node115-w5-thinlto-vendored-crates-510d230', 'serde_json (1.0.154) _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$')

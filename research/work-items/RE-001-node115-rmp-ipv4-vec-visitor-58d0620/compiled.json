@@ -1,0 +1,236 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 93128224,
+      "end": 93128720,
+      "symbol": "_ZN182_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$..deserialize..VecVisitor$LT$T$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h7340268b328d227fE",
+      "target_body_sha256": "7b60d39eee0f43c0616cfd4ba8002d9931e7bf9f085f68cf76ff9037669ab9cc",
+      "source_offset": 0,
+      "source_length": 496,
+      "source_body_sha256": "81305a331fe3d9b96ebd0e4bd95e46e739a86c2e92218d2ad92255dd9bb472d6",
+      "relocations": [
+        {
+          "offset": 76,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 221,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 226,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 302,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 421,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 430,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 436,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 452,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 484,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 492,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "links": [
+        {
+          "offset": 76,
+          "kind": 9,
+          "instruction": "0x58d066a",
+          "source_symbol": "malloc",
+          "effective_va": "0x64df480",
+          "got_destination": "0x6355830"
+        },
+        {
+          "offset": 221,
+          "kind": 2,
+          "instruction": "0x58d06fa",
+          "source_symbol": "anon.4cea6ec372b5d9aab4aeae9a9b1d7e47.1.llvm.15804863829418693480",
+          "effective_va": "0x91b2f0",
+          "data": "IPv4 address"
+        },
+        {
+          "offset": 226,
+          "kind": 4,
+          "instruction": "0x58d0701",
+          "source_symbol": "_ZN10serde_core2de7Visitor8visit_u817h2b1bae743d09a776E",
+          "effective_va": "0x5897390"
+        },
+        {
+          "offset": 302,
+          "kind": 9,
+          "instruction": "0x58d074c",
+          "source_symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h925607bdc76f6db3E",
+          "effective_va": "0x64e6130",
+          "got_destination": "0x5962cb0"
+        },
+        {
+          "offset": 421,
+          "kind": 9,
+          "instruction": "0x58d07c3",
+          "source_symbol": "sdallocx",
+          "effective_va": "0x64df4a0",
+          "got_destination": "0x635de30"
+        },
+        {
+          "offset": 430,
+          "kind": 2,
+          "instruction": "0x58d07cb",
+          "source_symbol": "anon.8e065062493de0ca913ddb8099a5d6a1.25.llvm.1615814019346323807",
+          "effective_va": "0x649cef8",
+          "data": "Location serde_core/src/de/value.rs:1096:17"
+        },
+        {
+          "offset": 436,
+          "kind": 9,
+          "instruction": "0x58d07d2",
+          "source_symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "effective_va": "0x64df520",
+          "got_destination": "0x1681da0"
+        },
+        {
+          "offset": 452,
+          "kind": 9,
+          "instruction": "0x58d07e2",
+          "source_symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "effective_va": "0x64df498",
+          "got_destination": "0x141e264"
+        },
+        {
+          "offset": 484,
+          "kind": 9,
+          "instruction": "0x58d0802",
+          "source_symbol": "sdallocx",
+          "effective_va": "0x64df4a0",
+          "got_destination": "0x635de30"
+        },
+        {
+          "offset": 492,
+          "kind": 4,
+          "instruction": "0x58d080b",
+          "source_symbol": "_Unwind_Resume",
+          "effective_va": "0x63f0a50"
+        }
+      ],
+      "comparison": {
+        "bytes": 496,
+        "raw_equal_bytes": 464,
+        "relocation_bytes": 40,
+        "non_relocation_bytes": 456,
+        "equal_non_relocation_bytes": 456,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          76,
+          77,
+          78,
+          221,
+          222,
+          223,
+          224,
+          226,
+          227,
+          228,
+          229,
+          302,
+          303,
+          304,
+          421,
+          422,
+          423,
+          430,
+          431,
+          432,
+          436,
+          437,
+          438,
+          452,
+          453,
+          454,
+          484,
+          485,
+          486,
+          492,
+          493,
+          494
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ],
+  "controls": [
+    {
+      "control": "3 codegen units in crate l",
+      "body_bytes": [
+        469,
+        510
+      ],
+      "relocation_qualified": {
+        "0x58d0620": false
+      }
+    },
+    {
+      "control": "5 codegen units in crate l",
+      "body_bytes": [
+        299,
+        310,
+        448,
+        510
+      ],
+      "relocation_qualified": {
+        "0x58d0620": false
+      }
+    },
+    {
+      "control": "no rmp_pair / rmp_arr users of visit_u8",
+      "body_bytes": [
+        297,
+        309,
+        495,
+        502
+      ],
+      "relocation_qualified": {
+        "0x58d0620": false
+      }
+    }
+  ]
+}

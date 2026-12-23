@@ -258,5 +258,19 @@ class ExpectExactTests(_ut.TestCase):
         self.assertEqual(TOOL_MOD.expect([fs], [("0x2", "fs", None)],
                                          "census"), [fs])
 
+
+
+class CheckExactTests(unittest.TestCase):
+    def test_check_exact_bool_and_str(self):
+        for condition in (1, 0, "false", "", None, [1]):
+            with self.assertRaisesRegex(ValueError, "exact bool condition and str message"):
+                TOOL_MOD.check(condition, "checked fact")
+        for message in (123, None, b"x"):
+            with self.assertRaisesRegex(ValueError, "exact bool condition and str message"):
+                TOOL_MOD.check(True, message)
+        TOOL_MOD.check(True, "checked fact")
+        with self.assertRaisesRegex(ValueError, "checked fact"):
+            TOOL_MOD.check(False, "checked fact")
+
 if __name__ == "__main__":
     _ut.main()

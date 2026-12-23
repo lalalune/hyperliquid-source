@@ -209,5 +209,17 @@ class ReadExactTests(_ut.TestCase):
         ns["read"](b"\x01\x02\x03\x04", 0, 2)
 
 
+
+class RequireSurrogate2215Test(unittest.TestCase):
+    def test_require_refuses_surrogate_message_2215(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the message.
+        import fee_schedule_gate_static as _mod2215
+        for ok in (True, False):
+            with self.assertRaises(ValueError):
+                _mod2215.require(ok, '\ud800')
+        _mod2215.require(True, 'checked fact')
+
 if __name__ == '__main__':
     unittest.main()

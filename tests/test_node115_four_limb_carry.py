@@ -17,7 +17,7 @@ class FourLimbCarry(unittest.TestCase):
     def setUpClass(cls):
         cls.file = b.TARGET.open('rb')
         cls.data = mmap.mmap(cls.file.fileno(), 0, access=mmap.ACCESS_COPY)
-        cls.sec = b.sections(cls.data)
+        cls.sec = b.sections(cls.data[:])
         cls.record = b.extract(cls.data)
 
     @classmethod
@@ -134,6 +134,41 @@ class RequireExactTests(unittest.TestCase):
         mod.require(True, 'checked fact')
         with self.assertRaisesRegex(ValueError, 'checked fact'):
             mod.require(False, 'checked fact')
+
+
+class SectionsExactGuardTests(unittest.TestCase):
+    def test_sections_rejects_non_exact_bytes(self):
+        import struct
+        from tools import node115_four_limb_carry as mod
+        class SubBytes(bytes):
+            pass
+        shstr = b'\0.shstrtab\0'
+        hdr = bytearray(64)
+        hdr[:6] = b'\x7fELF\x02\x01'
+        hdr[6] = 1
+        struct.pack_into('<Q', hdr, 0x28, 64 + len(shstr))
+        struct.pack_into('<HHH', hdr, 0x3a, 64, 2, 1)
+        data = (bytes(hdr) + shstr + bytes(64)
+                + struct.pack('<IIQQQQIIQQ', 1, 3, 0, 0, 64, len(shstr), 0, 0, 1, 0))
+        for image in (bytearray(data), SubBytes(data)):
+            with self.assertRaisesRegex(ValueError, 'exact bytes'):
+                mod.sections(image)
+        try:
+            mod.sections(data)
+        except Exception as exc:  # valid exact bytes may lack required sections
+            self.assertNotIn('exact bytes', str(exc))
+
+
+
+class RequireSurrogate2115Test(unittest.TestCase):
+    def test_require_refuses_surrogate_message_2115(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the message.
+        for ok in (True, False):
+            with self.assertRaises(ValueError):
+                b.require(ok, '\ud800')
+        b.require(True, 'checked fact')
 
 
 if __name__ == '__main__':

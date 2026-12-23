@@ -130,6 +130,12 @@ def landing_sequence(shared, cleared, slot8_zero, deletes):
     the leaf calls and their order are.
     """
     _exact_deletes(deletes)
+    # The slot-8 test is a plain bool: a truthy spelling
+    # ("false", 1) must not choose the clear-and-release-again
+    # arm, nor a falsy one (0, None) skip it. Refuse before
+    # the first leaf runs, like the exact deletes check above.
+    if type(slot8_zero) is not bool:
+        raise ValueError("slot8_zero must be an exact bool")
     result = release_storage(shared)
     if result is not None:
         deletes.append(result)

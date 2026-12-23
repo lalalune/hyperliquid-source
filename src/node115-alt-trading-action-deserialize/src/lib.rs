@@ -266,27 +266,26 @@ mod tests {
     }
 
     #[test]
-    fn validator_profile_rejects_trailing_segments() {
+    fn validator_profile_ignores_trailing_segments_like_115() {
+        // decode.rs and bytes.rs keep the #115 readers: three segments here, any after them ignored.
+        // The four decoder edits of 2026-12-19 (70aab5258d, 9f2f97903f, fa3460fab7, 7eaa0026c8) changed
+        // registered RE-010-alt-action-deserializers windows; with all four reverted (2026-12-22) the rebuild
+        // reproduces the stored bodies (source-edits-2026-12-22.log in that packet).
         use crate::types::ValidatorProfile;
         let val = format!("0x{}", "11".repeat(20));
         let signer = format!("0x{}", "22".repeat(20));
-
-        let Ok(profile) =
-            serde_json::from_str::<ValidatorProfile>(&format!(r#""100-{val}-{signer}""#))
-        else {
-            panic!("valid 3-part validator profile must deserialize");
-        };
-        assert_eq!(profile.power, 100);
-        assert_eq!(profile.validator.0 .0, [0x11; 20]);
-        assert_eq!(profile.signer.0 .0, [0x22; 20]);
-
-        assert!(
-            serde_json::from_str::<ValidatorProfile>(&format!(r#""100-{val}-{signer}-extra""#))
-                .is_err()
-        );
-        assert!(
-            serde_json::from_str::<ValidatorProfile>(&format!(r#""100-{val}-{signer}-""#))
-                .is_err()
-        );
+        for text in [
+            format!(r#""100-{val}-{signer}""#),
+            format!(r#""100-{val}-{signer}-extra""#),
+            format!(r#""100-{val}-{signer}-""#),
+        ] {
+            let Ok(profile) = serde_json::from_str::<ValidatorProfile>(&text) else {
+                panic!("#115 accepts {text}");
+            };
+            assert_eq!(profile.power, 100);
+            assert_eq!(profile.validator.0 .0, [0x11; 20]);
+            assert_eq!(profile.signer.0 .0, [0x22; 20]);
+        }
+        assert!(serde_json::from_str::<ValidatorProfile>(&format!(r#""100-{val}""#)).is_err());
     }
 }

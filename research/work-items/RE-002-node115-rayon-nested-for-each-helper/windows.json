@@ -1,0 +1,319 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-001",
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "probes": [
+  {
+   "key": "nested_for_each_helper",
+   "tokens": [
+    "_RINvNvNtNt",
+    "24bridge_producer_consumer6helper",
+    "4nest5Outer",
+    "6nest_a0E"
+   ],
+   "anchor": "0x5b3a780",
+   "label": "rayon 1.10.0 bridge_producer_consumer::helper<IterMutProducer<E>, ForEachConsumer<F>> for a parallel for_each over a slice of 0x510-byte elements whose closure runs the inner IndexMap par_iter_mut().for_each helper 0x3ec0880 on the map at element +0x60 with the element address as the captured reference [layout-equivalent stand-in: repr(C) Outer with sweep::Mark at +0 and IndexMap<User, Keyed> at +0x60, closure |e| mark_keyed(&mut e.map, &e.mark); the two node copies differ only in call destinations]",
+   "anchor_note": "0x5b3a780: join 0x59ee3c0, the monomorph of the top-level for_each 0x5b34540 called from exchange 0x54a9c70; copy 0x5b3cc30: join 0x59edd40, the monomorph of 0x5b346d0 called from exchange 0x54b66b0"
+  }
+ ],
+ "summary": {
+  "windows": 2,
+  "bytes": 876,
+  "raw_equal_bytes": 816,
+  "by_probe": {
+   "nested_for_each_helper": 2
+  },
+  "already_registered_controls": 0
+ },
+ "records": [
+  {
+   "id": "node115-rayon-nested-helper-5b3a780",
+   "start": 95659904,
+   "end": 95660342,
+   "probe": "nested_for_each_helper",
+   "anchor": true,
+   "body": "_RINvNvNtNtCsjAWVd3ZR6Uv_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice15IterMutProducerNtNtCsjGHc5IPwRnG_17scan_bridge_probe4nest5OuterEINtNtB6_8for_each15ForEachConsumerNCNvB1K_6nest_a0EEB1M_",
+   "source_offset": 0,
+   "source_body_sha256": "32d9f93520a6b7f666599c0a2deb3db981c327f08ee0634bb411632c72689739",
+   "target_body_sha256": "4914f7fcf522831fe8d03a618ebb2863a08ddb17552d5e1df74cc8cc72fb6357",
+   "comparison": {
+    "bytes": 438,
+    "raw_equal_bytes": 408,
+    "relocation_bytes": 36,
+    "non_relocation_bytes": 402,
+    "equal_non_relocation_bytes": 402,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "relocations": [
+    {
+     "offset": 58,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 136,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 196,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 219,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 255,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 394,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 416,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 423,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 434,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 58,
+     "kind": 4,
+     "symbol": "_RNvYNCNKNvNtCs4R7MY3XQorv_10rayon_core8registry19WORKER_THREAD_STATE0s_0INtNtNtCsgEmfK2I1SDS_4core3ops8function6FnOnceTINtNtB1f_6option6OptionQIB1U_INtNtB1f_4cell4CellPNtB8_12WorkerThreadEEEEE9call_onceBa_.llvm.13843035687417325043",
+     "va": "0x5bbd780",
+     "fde_start": true,
+     "registered_window_at_destination": "node115-rayon-5bbd780"
+    },
+    {
+     "offset": 136,
+     "kind": 4,
+     "symbol": "_RINvNvNtNtCsjAWVd3ZR6Uv_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice15IterMutProducerINtCsjrEdfO5wD9z_8indexmap6BucketAhj14_NtNtCsjGHc5IPwRnG_17scan_bridge_probe5sweep5KeyedEEINtNtB6_3map11MapConsumerINtNtB6_8for_each15ForEachConsumerNCNvB2n_10mark_keyed0ENvMs0_B1L_B1I_7ref_mutEEB2p_",
+     "va": "0x3ec0880",
+     "fde_start": true,
+     "registered_window_at_destination": "node115-i3912-scan-bridge-3ec0880"
+    },
+    {
+     "offset": 196,
+     "kind": 9,
+     "symbol": "_RNvNtCs4R7MY3XQorv_10rayon_core8registry15global_registry",
+     "got_slot": "0x64e4e70",
+     "va": "0x5bbc210"
+    },
+    {
+     "offset": 219,
+     "kind": 4,
+     "symbol": "_RNvYNCNKNvNtCs4R7MY3XQorv_10rayon_core8registry19WORKER_THREAD_STATE0s_0INtNtNtCsgEmfK2I1SDS_4core3ops8function6FnOnceTINtNtB1f_6option6OptionQIB1U_INtNtB1f_4cell4CellPNtB8_12WorkerThreadEEEEE9call_onceBa_.llvm.13843035687417325043",
+     "va": "0x5bbd780",
+     "fde_start": true,
+     "registered_window_at_destination": "node115-rayon-5bbd780"
+    },
+    {
+     "offset": 255,
+     "kind": 9,
+     "symbol": "_RNvNtCs4R7MY3XQorv_10rayon_core8registry15global_registry",
+     "got_slot": "0x64e4e70",
+     "va": "0x5bbc210"
+    },
+    {
+     "offset": 394,
+     "kind": 4,
+     "symbol": "_RINvNtCs4R7MY3XQorv_10rayon_core8registry9in_workerNCINvNtB4_4join12join_contextNCINvNvNtNtCsjAWVd3ZR6Uv_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1r_5slice15IterMutProducerNtNtCsjGHc5IPwRnG_17scan_bridge_probe4nest5OuterEINtNtB1p_8for_each15ForEachConsumerNCNvB34_6nest_a0EE0NCB1i_s_0uuE0TuuEEB36_",
+     "va": "0x59ee3c0",
+     "fde_start": true,
+     "registered_window_at_destination": "node115-rust-vendor-w6-vendored-crates-59ee3c0"
+    },
+    {
+     "offset": 416,
+     "kind": 2,
+     "symbol": "anon.d23f30b091fbb3cdcc85835846df2dca.4.llvm.1319750690129882073",
+     "va": "0x93ebae"
+    },
+    {
+     "offset": 423,
+     "kind": 2,
+     "symbol": "anon.d23f30b091fbb3cdcc85835846df2dca.7.llvm.1319750690129882073",
+     "va": "0x64bcc08"
+    },
+    {
+     "offset": 434,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+     "got_slot": "0x64df6b8",
+     "va": "0x1680e80"
+    }
+   ]
+  },
+  {
+   "id": "node115-rayon-nested-helper-5b3cc30",
+   "start": 95669296,
+   "end": 95669734,
+   "probe": "nested_for_each_helper",
+   "anchor": false,
+   "body": "_RINvNvNtNtCsjAWVd3ZR6Uv_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice15IterMutProducerNtNtCsjGHc5IPwRnG_17scan_bridge_probe4nest5OuterEINtNtB6_8for_each15ForEachConsumerNCNvB1K_6nest_a0EEB1M_",
+   "source_offset": 0,
+   "source_body_sha256": "32d9f93520a6b7f666599c0a2deb3db981c327f08ee0634bb411632c72689739",
+   "target_body_sha256": "e81b7e7557f12ab193b845977bd54b394c85ff2397623d05276b7b87df338fca",
+   "comparison": {
+    "bytes": 438,
+    "raw_equal_bytes": 408,
+    "relocation_bytes": 36,
+    "non_relocation_bytes": 402,
+    "equal_non_relocation_bytes": 402,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "relocations": [
+    {
+     "offset": 58,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 136,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 196,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 219,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 255,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 394,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 416,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 423,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 434,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 58,
+     "kind": 4,
+     "symbol": "_RNvYNCNKNvNtCs4R7MY3XQorv_10rayon_core8registry19WORKER_THREAD_STATE0s_0INtNtNtCsgEmfK2I1SDS_4core3ops8function6FnOnceTINtNtB1f_6option6OptionQIB1U_INtNtB1f_4cell4CellPNtB8_12WorkerThreadEEEEE9call_onceBa_.llvm.13843035687417325043",
+     "va": "0x5bbd780",
+     "fde_start": true,
+     "registered_window_at_destination": "node115-rayon-5bbd780"
+    },
+    {
+     "offset": 136,
+     "kind": 4,
+     "symbol": "_RINvNvNtNtCsjAWVd3ZR6Uv_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice15IterMutProducerINtCsjrEdfO5wD9z_8indexmap6BucketAhj14_NtNtCsjGHc5IPwRnG_17scan_bridge_probe5sweep5KeyedEEINtNtB6_3map11MapConsumerINtNtB6_8for_each15ForEachConsumerNCNvB2n_10mark_keyed0ENvMs0_B1L_B1I_7ref_mutEEB2p_",
+     "va": "0x3ec0880",
+     "fde_start": true,
+     "registered_window_at_destination": "node115-i3912-scan-bridge-3ec0880"
+    },
+    {
+     "offset": 196,
+     "kind": 9,
+     "symbol": "_RNvNtCs4R7MY3XQorv_10rayon_core8registry15global_registry",
+     "got_slot": "0x64e4e70",
+     "va": "0x5bbc210"
+    },
+    {
+     "offset": 219,
+     "kind": 4,
+     "symbol": "_RNvYNCNKNvNtCs4R7MY3XQorv_10rayon_core8registry19WORKER_THREAD_STATE0s_0INtNtNtCsgEmfK2I1SDS_4core3ops8function6FnOnceTINtNtB1f_6option6OptionQIB1U_INtNtB1f_4cell4CellPNtB8_12WorkerThreadEEEEE9call_onceBa_.llvm.13843035687417325043",
+     "va": "0x5bbd780",
+     "fde_start": true,
+     "registered_window_at_destination": "node115-rayon-5bbd780"
+    },
+    {
+     "offset": 255,
+     "kind": 9,
+     "symbol": "_RNvNtCs4R7MY3XQorv_10rayon_core8registry15global_registry",
+     "got_slot": "0x64e4e70",
+     "va": "0x5bbc210"
+    },
+    {
+     "offset": 394,
+     "kind": 4,
+     "symbol": "_RINvNtCs4R7MY3XQorv_10rayon_core8registry9in_workerNCINvNtB4_4join12join_contextNCINvNvNtNtCsjAWVd3ZR6Uv_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1r_5slice15IterMutProducerNtNtCsjGHc5IPwRnG_17scan_bridge_probe4nest5OuterEINtNtB1p_8for_each15ForEachConsumerNCNvB34_6nest_a0EE0NCB1i_s_0uuE0TuuEEB36_",
+     "va": "0x59edd40",
+     "fde_start": true,
+     "registered_window_at_destination": "node115-rust-vendor-w6-vendored-crates-59edd40"
+    },
+    {
+     "offset": 416,
+     "kind": 2,
+     "symbol": "anon.d23f30b091fbb3cdcc85835846df2dca.4.llvm.1319750690129882073",
+     "va": "0x93ebae"
+    },
+    {
+     "offset": 423,
+     "kind": 2,
+     "symbol": "anon.d23f30b091fbb3cdcc85835846df2dca.7.llvm.1319750690129882073",
+     "va": "0x64bcc08"
+    },
+    {
+     "offset": 434,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+     "got_slot": "0x64df6b8",
+     "va": "0x1680e80"
+    }
+   ]
+  }
+ ],
+ "already_registered_controls": [],
+ "captured_binary_executed": false
+}

@@ -1,0 +1,60 @@
+RE-001 VecDeque<T>::insert_mut field-drop-offset variants: raw log (static only; the captured binary is never executed)
+2026-12-19T00:27Z
+
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ python3 tools/fde_extents.py --release 115 --output-dir work/index
+(exit 0; writes work/index/node-115-fde.tsv)
+
+$ python3 research/work-items/RE-001-node115-alloc-vecdeque-insert-offset-variants/build.py --generate
+
+$ git diff --stat -- research/work-items/RE-001-node115-alloc-vecdeque-insert-offset-variants/harness/probe.rs
+
+$ python3 research/work-items/RE-001-node115-alloc-vecdeque-insert-offset-variants/build.py --units-control
+codegen-units 1 insert_mut body lengths [291, 291, 295, 295] target family length 286
+
+$ python3 research/work-items/RE-001-node115-alloc-vecdeque-insert-offset-variants/build.py --build
+bodies 2 bytes 572 lengths [286]
+
+$ python3 research/work-items/RE-001-node115-alloc-vecdeque-insert-offset-variants/build.py --scan
+family member 0x57e9ce0 element size 0x268 drop offset 0x8
+family member 0x57ebc00 element size 0x268 drop offset 0x8
+family member 0x57eca70 element size 0x268 drop offset 0x8
+family member 0x57ed390 element size 0xc8 drop offset 0x18
+family members 4 of 110 complete .text FDEs of 286 bytes
+
+$ python3 research/work-items/RE-001-node115-alloc-vecdeque-insert-offset-variants/build.py --register
+{
+ "windows": 4,
+ "bytes": 1144,
+ "raw_equal_bytes": 1017,
+ "layouts": [
+  "0x268/+0x8",
+  "0xc8/+0x18"
+ ],
+ "compiled_layouts": 2,
+ "already_registered_controls": 0,
+ "rejected": 0
+}
+
+$ overlaps.py
+
+== 2026-12-19 rerun after RE-002-node115-rust-core-l1map616-driftsort registered three of the extents ==
+$ python3 research/work-items/RE-001-node115-alloc-vecdeque-insert-offset-variants/build.py --register
+{
+ "windows": 1,
+ "bytes": 286,
+ "raw_equal_bytes": 254,
+ "layouts": [
+  "0xc8/+0x18"
+ ],
+ "compiled_layouts": 2,
+ "already_registered_controls": 3,
+ "rejected": 0
+}
+
+$ overlaps.py

@@ -135,6 +135,11 @@ def lea_census(data, target):
 def bind(data, fdes):
     if type(data) is not bytes:
         raise ValueError('bind requires exact bytes data')
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
+    if any(type(f) is not dict or type(f.get('start')) is not int
+           or type(f.get('end')) is not int for f in fdes):
+        raise ValueError('frame requires exact dict FDE entries')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -157,6 +162,8 @@ def bind(data, fdes):
             raise ValueError('divisor check failed')
 
     def frame(va):
+        if type(va) is not int:
+            raise ValueError('frame lookup requires an exact int va')
         hits = [f for f in fdes if f['start'] <= va < f['end']]
         if len(hits) != 1:
             raise ValueError(f'{va:#x} is not in one FDE')
@@ -236,6 +243,8 @@ def render(result):
         raise ValueError('render requires exact evidence values')
 
     check(result)
+    if type(result) is not dict:
+        raise ValueError('render requires exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

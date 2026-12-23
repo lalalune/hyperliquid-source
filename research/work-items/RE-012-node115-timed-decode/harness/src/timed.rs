@@ -21,6 +21,7 @@ macro_rules! timed {
 timed!(t1232, T16Drop);
 timed!(t1364, T24Drop);
 timed!(t1368, T24Copy);
+timed!(t1447, Enum5Drop);
 
 /// The same wrapper around the 160-byte decode of wave2 (node 0x4e483d0).
 #[inline(never)]
@@ -46,4 +47,5 @@ pub fn retain() {
     black_box(t1232 as fn(_, _, _) -> _);
     black_box(t1364 as fn(_, _, _) -> _);
     black_box(t1368 as fn(_, _, _) -> _);
+    black_box(t1447 as fn(_, _, _) -> _);
 }

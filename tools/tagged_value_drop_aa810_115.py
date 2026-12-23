@@ -129,6 +129,18 @@ class CleanupPanic(Exception):
     0x64df4c0 instead of resuming the original unwind."""
 
 
+def _words(value):
+    tag = _field(value, "tag")
+    a = _field(value, "a")
+    b = _field(value, "b")
+    c = _field(value, "c")
+    for name, word in (("tag", tag), ("a", a), ("b", b), ("c", c)):
+        if type(word) is not int:
+            raise ValueError(
+                "Value.%s must be an exact integer" % name)
+    return tag & 0xFF, a & MASK64, b & MASK64, c & MASK64
+
+
 def drop(value, heap, emit=None):
     """Return the ordered effects of dropping ``value``.
 
@@ -157,18 +169,7 @@ def drop(value, heap, emit=None):
     # Snapshot the four words at entry: an emit callback that
     # mutates the record mid-drop must not rewrite the arm, the
     # element count, or the deallocation the binary already read.
-    tag = _field(value, "tag")
-    a = _field(value, "a")
-    b = _field(value, "b")
-    c = _field(value, "c")
-    for name, word in (("tag", tag), ("a", a), ("b", b), ("c", c)):
-        if type(word) is not int:
-            raise ValueError(
-                "Value.%s must be an exact integer" % name)
-    tag &= 0xFF
-    a &= MASK64
-    b &= MASK64
-    c &= MASK64
+    tag, a, b, c = _words(value)
     effects = []
 
     def record(effect):
@@ -182,28 +183,31 @@ def drop(value, heap, emit=None):
         except Exception as second:
             raise CleanupPanic(PANIC_MESSAGE) from second
     if tag >= FIRST_PAIR_TAG:
+        # Element addresses are qword pointer arithmetic: a
+        # buffer near the top of the address space wraps
+        # modulo 2**64, it does not yield a wider address.
         base = b
         for i in range(c):
             try:
-                record(("twin", base + PAIR_SIZE * i))
+                record(("twin", (base + PAIR_SIZE * i) & MASK64))
             except Exception:
-                cleanup(("twin", base + PAIR_SIZE * i
-                         + ELEMENT_SIZE))
+                cleanup(("twin", (base + PAIR_SIZE * i
+                         + ELEMENT_SIZE) & MASK64))
                 for j in range(i + 1, c):
-                    cleanup(("twin", base + PAIR_SIZE * j))
-                    cleanup(("twin", base + PAIR_SIZE * j
-                             + ELEMENT_SIZE))
+                    cleanup(("twin", (base + PAIR_SIZE * j) & MASK64))
+                    cleanup(("twin", (base + PAIR_SIZE * j
+                             + ELEMENT_SIZE) & MASK64))
                 if a != 0:
                     cleanup(("dealloc", b, (a << 6) & MASK64))
                 raise
             try:
-                record(("twin", base + PAIR_SIZE * i
-                        + ELEMENT_SIZE))
+                record(("twin", (base + PAIR_SIZE * i
+                        + ELEMENT_SIZE) & MASK64))
             except Exception:
                 for j in range(i + 1, c):
-                    cleanup(("twin", base + PAIR_SIZE * j))
-                    cleanup(("twin", base + PAIR_SIZE * j
-                             + ELEMENT_SIZE))
+                    cleanup(("twin", (base + PAIR_SIZE * j) & MASK64))
+                    cleanup(("twin", (base + PAIR_SIZE * j
+                             + ELEMENT_SIZE) & MASK64))
                 if a != 0:
                     cleanup(("dealloc", b, (a << 6) & MASK64))
                 raise
@@ -221,6 +225,10 @@ def drop(value, heap, emit=None):
         if type(child) is not Value:
             raise ValueError("heap must resolve to the exact Value")
         record(("self", a))
+        # A malformed child record refuses here, before the
+        # recursive drop: it is not a raising drop, so the
+        # landing-pad cleanup deallocation does not run.
+        _words(child)
         try:
             effects.extend(drop(child, heap, emit))
         except CleanupPanic:
@@ -233,10 +241,10 @@ def drop(value, heap, emit=None):
         base = b
         for i in range(c):
             try:
-                record(("twin", base + ELEMENT_SIZE * i))
+                record(("twin", (base + ELEMENT_SIZE * i) & MASK64))
             except Exception:
                 for j in range(i + 1, c):
-                    cleanup(("twin", base + ELEMENT_SIZE * j))
+                    cleanup(("twin", (base + ELEMENT_SIZE * j) & MASK64))
                 if a != 0:
                     cleanup(("dealloc", b, (a << 5) & MASK64))
                 raise

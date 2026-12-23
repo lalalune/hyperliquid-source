@@ -1,15 +1,15 @@
-$ python3 -B research/work-items/RE-007-i3920-dex-metadata-reader/verify.py --check
-target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 reader FDE [0x17b9270, 0x17b9505), Hip3 visitor FDE [0x1c31270, 0x1c34292)
-check ok: 1650 vectors (138 ok, 1512 err) agree with oracle.tsv
-$ python3 -B research/work-items/RE-007-i3920-dex-metadata-reader/verify.py --self-test
-target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 reader FDE [0x17b9270, 0x17b9505), Hip3 visitor FDE [0x1c31270, 0x1c34292)
-mutation envelope map length test: cmpl $0x1,%eax -> $0x2                   changed 444 of 461 rows
-mutation Hip3 third-element test: cmpl $0x3,%r12d -> $0x2                   changed   6 of 461 rows
-mutation Hip3 fourth-element test: cmpl $0x4,%r12d -> $0x5                  changed  10 of 461 rows
-mutation missing-field `state` length: movq $0x5,0x28(%rsp) -> $0x4         changed   1 of 461 rows
-mutation duplicate-field backstop length: movq $0x1e,0x28(%rsp) -> $0x1d    changed   2 of 461 rows
+$ python3 -OB research/work-items/RE-007-i3920-dex-metadata-reader/verify.py --check
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 reader FDE [0x17b9270, 0x17b9505), Hip3 visitor FDE [0x1c31270, 0x1c34292), Main visitor FDE [0x1a568d0, 0x1a5901f), f64 reader FDE [0x3423120, 0x34233b4)
+check ok: 2207 vectors (246 ok, 1961 err) agree with oracle.tsv
+$ python3 -OB research/work-items/RE-007-i3920-dex-metadata-reader/verify.py --self-test
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 reader FDE [0x17b9270, 0x17b9505), Hip3 visitor FDE [0x1c31270, 0x1c34292), Main visitor FDE [0x1a568d0, 0x1a5901f), f64 reader FDE [0x3423120, 0x34233b4)
+mutation envelope map length test: cmpl $0x1,%eax -> $0x2                   changed 970 of 1018 rows
+mutation Hip3 third-element test: cmpl $0x3,%r12d -> $0x2                   changed   6 of 1018 rows
+mutation Hip3 fourth-element test: cmpl $0x4,%r12d -> $0x5                  changed  10 of 1018 rows
+mutation missing-field `state` length: movq $0x5,0x28(%rsp) -> $0x4         changed   1 of 1018 rows
+mutation duplicate-field backstop length: movq $0x1e,0x28(%rsp) -> $0x1d    changed   2 of 1018 rows
 self-test ok
-$ (cd src/dex-registry && cargo +1.95.0 test --offline --locked --test dex_metadata_reader_emulated)
+$ (cd src/dex-registry && cargo test --offline --locked --test dex_metadata_reader_emulated)
 
 running 5 tests
 test altered_models_are_rejected ... ok
@@ -18,13 +18,13 @@ test every_oracle_row_replays ... ok
 test writer_rows_are_the_crate_encoder_output ... ok
 test array_layout_does_not_round_trip ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.03s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.53s
 
-$ (cd src/dex-registry && cargo +1.95.0 test --offline --locked --test hip3_schema_reader_emulated)
+$ (cd src/dex-registry && cargo test --offline --locked --test hip3_schema_reader_emulated)
 
 running 3 tests
-test altered_models_are_rejected ... ok
 test oracle_covers_each_rule ... ok
+test altered_models_are_rejected ... ok
 test every_oracle_row_replays ... ok
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

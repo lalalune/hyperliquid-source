@@ -1,0 +1,13 @@
+[package]
+name = "alt_state_decode_bin"
+version = "0.0.0"
+edition = "2021"
+
+[features]
+lookups = ["alt_state_decode/lookups"]
+value-drops = ["lookups", "alt_state_decode/value-drops"]
+
+[dependencies]
+alt_state_decode = { path = "../l" }
+rmp-serde = "=1.3.0"
+tikv-jemallocator = "=0.6.0"

@@ -28,6 +28,12 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import bole_rate115 as cpu  # noqa: E402
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 BINARY = cpu.BINARY
 SHA256 = cpu.SHA256
 EvidenceError = cpu.EvidenceError
@@ -65,6 +71,7 @@ PATTERN = bytes(((index * 13) ^ (index >> 8)) & 0xFF or 1 for index in range(0x1
 
 def valid_record():
     """A record every Option flag of which holds a legal encoding (absent); the value words keep garbage so a read of an absent value shows."""
+    _require_fields('PARSED', 'PARSED_SIZE', 'PATTERN', 'cpu')
     record = bytearray(PATTERN[PARSED - cpu.HEAP_BASE:PARSED - cpu.HEAP_BASE + PARSED_SIZE])
     for offset in (0x10, 0x18, 0x20, 0x28, 0x30, 0x38, 0x40, 0x48, 0x50, 0x58, 0x60, 0x68, 0x70, 0x78, 0x80, 0x88, 0x90, 0x98):
         record[offset:offset + 4] = bytes(4)
@@ -134,6 +141,7 @@ class Case:
 
 
 def initial_state(case):
+    _require_fields('INITIAL')
     st = bytearray(INITIAL)
     for offset, raw in case.pre:
         st[offset:offset + len(raw)] = raw
@@ -141,6 +149,7 @@ def initial_state(case):
 
 
 def word(flag, value):
+    _require_fields('struct')
     if type(flag) is not int or type(value) is not int:
         raise ValueError('word requires exact int flag and value')
     return struct.pack("<II", flag & 0xFFFFFFFF, value & 0xFFFFFFFF)
@@ -156,6 +165,7 @@ class Spec:
 
     @staticmethod
     def pack(*fields):
+        _require_fields('FILL')
         out = bytearray(FILL)
         for offset, size, value in fields:
             out[offset:offset + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
@@ -166,6 +176,7 @@ class Spec:
 
     @staticmethod
     def trim_count(text):
+        _require_fields('WHITESPACE')
         cut = 0
         for char in text.decode("utf-8", "surrogateescape"):
             if ord(char) in WHITESPACE:
@@ -183,6 +194,7 @@ class Spec:
 
     def number(self, d, p, low, high):
         """scan::number: at least `low` and at most `high` ASCII digits, an i64 accumulator."""
+        _require_fields('I64', 'INVALID', 'OUT_OF_RANGE', 'TOO_SHORT')
         m = self.m
         size = len(d) - p
         if size < low:
@@ -204,6 +216,7 @@ class Spec:
         return ("ok", p + min(high, size), value)
 
     def named(self, d, p, table):
+        _require_fields('INVALID', 'TOO_SHORT')
         if len(d) - p <= 2:
             return ("err", TOO_SHORT)
         key = bytes((b | 0x20) if 0x41 <= b <= 0x5A else b for b in d[p:p + 3])
@@ -212,12 +225,14 @@ class Spec:
         return ("ok", p + 3, table[key])
 
     def weekday(self, d, p):
+        _require_fields('WEEKDAYS')
         table = WEEKDAYS
         if "week-sunday-first" in self.m:
             table = {k: (v + 1) % 7 for k, v in WEEKDAYS.items()}
         return self.named(d, p, table)
 
     def month(self, d, p):
+        _require_fields('MONTHS')
         table = MONTHS
         if "month-one-based" in self.m:
             table = {k: v + 1 for k, v in MONTHS.items()}
@@ -230,6 +245,7 @@ class Spec:
         return None
 
     def long_month(self, d, p):
+        _require_fields('LONG_MONTH_SUFFIX')
         got = self.month(d, p)
         if got[0] == "err":
             return got
@@ -239,6 +255,7 @@ class Spec:
         return ("ok", got[1] if end is None else end, got[2])
 
     def long_weekday(self, d, p):
+        _require_fields('LONG_WEEKDAY_SUFFIX')
         got = self.weekday(d, p)
         if got[0] == "err":
             return got
@@ -272,6 +289,7 @@ class Spec:
 
     def put(self, st, offset, value):
         """Set-once: a present field must hold the same value, otherwise the parse is impossible. True means impossible."""
+        _require_fields('struct', 'word')
         flag, held = struct.unpack_from("<II", st, offset)
         if flag == 1 and "put-overwrites" not in self.m:
             return held != value & 0xFFFFFFFF
@@ -279,6 +297,7 @@ class Spec:
         return False
 
     def set_hour(self, st, value):
+        _require_fields('F_HOUR12', 'F_HOURMOD', 'IMPOSSIBLE', 'OK_CODE', 'OUT_OF_RANGE')
         if value >= 24 or value < 0:
             return OUT_OF_RANGE
         div, mod = (0, value) if value < 12 else (1, value - 12)
@@ -289,6 +308,7 @@ class Spec:
         return OK_CODE if not self.put(st, F_HOURMOD, mod) else IMPOSSIBLE
 
     def set_weekday(self, st, number):
+        _require_fields('F_WEEKDAY', 'IMPOSSIBLE', 'OK_CODE')
         if st[F_WEEKDAY] == 7:
             st[F_WEEKDAY] = number
             return OK_CODE
@@ -296,6 +316,7 @@ class Spec:
 
     def setter(self, st, kind, value):
         """The per-kind setter; returns the code the interpreter tests against 8."""
+        _require_fields('F_HOURMOD', 'IMPOSSIBLE', 'NUMERIC_KINDS', 'OK_CODE', 'OUT_OF_RANGE', 'RANGES', 'U64', 'struct')
         name, offset, _, _ = NUMERIC_KINDS[kind]
         if name == "Hour":
             return self.set_hour(st, value)
@@ -329,6 +350,7 @@ class Spec:
     # -- the interpreter
 
     def numeric(self, d, p, kind, st):
+        _require_fields('NUMERIC_KINDS', 'OK_CODE', 'U64')
         name, _, width, signed = NUMERIC_KINDS[kind]
         p = self.trim(d, p)
         if signed and p < len(d) and d[p] in (0x2B, 0x2D) and "sign-ignored" not in self.m:
@@ -346,6 +368,7 @@ class Spec:
         return ("ok", q) if code == OK_CODE else ("err", code)
 
     def fixed(self, d, p, sub, st):
+        _require_fields('EvidenceError', 'F_HOUR12', 'F_MONTH', 'F_NANO', 'IMPOSSIBLE', 'INVALID', 'OK_CODE', 'OUT_OF_RANGE', 'TOO_SHORT', 'WHITESPACE')
         m = self.m
         if sub == 4 or sub == 5:
             got = self.month(d, p) if sub == 4 else self.long_month(d, p)
@@ -403,6 +426,7 @@ class Spec:
         raise EvidenceError("fixed kind %d is outside the modelled domain" % sub)
 
     def parse(self, case, st):
+        _require_fields('BAD_FORMAT', 'ERROR', 'EvidenceError', 'FIXED', 'INVALID', 'LITERAL', 'NUMERIC', 'OWNED_LITERAL', 'OWNED_SPACE', 'SPACE', 'TOO_SHORT')
         m = self.m
         d, p = case.data, 0
         for item in case.items:
@@ -433,6 +457,7 @@ class Spec:
         return ("ok", p)
 
     def run(self, case):
+        _require_fields('STR', 'initial_state')
         st = initial_state(case)
         got = self.parse(case, st)
         if got[0] == "err":
@@ -456,6 +481,7 @@ _DECODE = cpu.decode
 
 def decode_with_bit_test(read, va):
     """The shared decoder lacks the register form of bit test (REX.WB 0F A3 /r) that the name skipper uses."""
+    _require_fields('_DECODE', 'cpu')
     if bytes(read(va, 4)) == b"\x49\x0f\xa3\xd8":
         return cpu.Insn(va, 4, "btr", ("r", cpu.R8), ("r", cpu.RBX), 8)
     return _DECODE(read, va)
@@ -468,6 +494,7 @@ class Machine(cpu.Machine):
     """The shared evaluator leaves OF alone on imul; the digit loops branch on it, so it is added here. It also gets the register bit test."""
 
     def step(self, row):
+        _require_fields('cpu')
         if row.op == "btr":
             self.cf = bool(self.get(row.a, 8) >> (self.get(row.b, 8) & 63) & 1)
             return row.next
@@ -489,6 +516,7 @@ class Machine(cpu.Machine):
 
 class Harness:
     def __init__(self, image, patches=None):
+        _require_fields('ALL_BODIES', 'INTERNAL', 'LONG_MONTH_TABLE', 'LONG_WEEKDAY_TABLE', 'MARK_BASE', 'Machine', 'PANIC_SLOTS', 'SLOT_LMONTH', 'SLOT_MEMCMP', 'SLOT_MONTH', 'SLOT_NANO', 'SLOT_NANOFIX', 'SLOT_WDAY_SET', 'SLOT_WEEK', 'SLOT_WS_TABLE', 'SLOT_YEAR_SET', 'struct')
         self.image = image
         machine = Machine(image, patches)
         self.machine = machine
@@ -509,6 +537,7 @@ class Harness:
 
     @staticmethod
     def compare_hook(machine):
+        _require_fields('cpu')
         regs = machine.regs
         count = regs[cpu.RDX]
         left = machine.memory.bytes_at(regs[cpu.RDI], count)
@@ -517,6 +546,7 @@ class Harness:
 
     @staticmethod
     def panic_hook(name):
+        _require_fields('Panicked', 'cpu')
         def hook(machine):
             regs = machine.regs
             if name == "slice":
@@ -525,6 +555,7 @@ class Harness:
         return hook
 
     def fresh(self, case):
+        _require_fields('FILL', 'INITIAL', 'ITEMS', 'LITERAL', 'LITS', 'OUT', 'OWNED_LITERAL', 'OWNED_SPACE', 'PARSED', 'PATTERN', 'SPACE', 'STR', 'USED', 'cpu', 'struct')
         memory = self.machine.memory
         memory.reset(USED)
         memory.put_bytes(cpu.HEAP_BASE, PATTERN)
@@ -546,6 +577,7 @@ class Harness:
         return bytes(memory.heap[:USED])
 
     def run(self, case):
+        _require_fields('Halt', 'INTERNAL', 'ITEMS', 'OUT', 'OUT_SIZE', 'PARSED', 'PARSED_SIZE', 'Panicked', 'STR', 'USED', 'cpu')
         before = self.fresh(case)
         machine = self.machine
         memory = machine.memory
@@ -571,6 +603,7 @@ class Harness:
 # ---------------------------------------------------------------- generated inputs
 
 def lcg(seed):
+    _require_fields('U64')
     if type(seed) is not int:
         raise ValueError('lcg requires exact int seed')
     state = seed & U64
@@ -638,6 +671,7 @@ TAIL_TEXT = ("", "", "", " x", "é", "5", " 12", "-")
 
 
 def text_for(stream, item):
+    _require_fields('FIXED', 'GAP_TEXT', 'KIND_TEXT', 'LITERAL', 'LITERAL_TEXT', 'NAME_TEXT', 'NUMERIC', 'NUM_TEXT', 'OWNED_LITERAL', 'OWNED_SPACE', 'SPACE', 'pick')
     tag = item.tag
     if tag in (LITERAL, OWNED_LITERAL):
         lit = item.text.decode()
@@ -652,6 +686,7 @@ def text_for(stream, item):
 
 
 def random_item(stream):
+    _require_fields('ERROR', 'FIXED', 'IN_DOMAIN_FIXED', 'Item', 'LITERAL', 'LITERAL_TEXT', 'NUMERIC', 'NUMERIC_KINDS', 'OWNED_LITERAL', 'OWNED_SPACE', 'SPACE', 'pick')
     roll = next(stream) % 20
     junk = next(stream) % 7
     if roll < 3:
@@ -667,6 +702,7 @@ def random_item(stream):
 
 def with_presets(stream, case):
     """Pre-set a few record fields to the value this very input would produce, or to a different one."""
+    _require_fields('Case', 'F_WEEKDAY', 'Spec', 'WORD_FIELDS', 'struct', 'word')
     if next(stream) % 3:
         return case
     dry = Spec().run(case)
@@ -689,6 +725,7 @@ def with_presets(stream, case):
 
 
 def main_case(stream):
+    _require_fields('Case', 'ERROR', 'TAIL_TEXT', 'pick', 'random_item', 'text_for', 'with_presets')
     count = 1 + next(stream) % 4
     items = [random_item(stream) for _ in range(count)]
     if next(stream) % 5:
@@ -700,6 +737,7 @@ def main_case(stream):
 
 def single_item_cases(stream):
     """Every numeric and fixed kind against its whole text list, bare and under each pad byte and a preset conflict."""
+    _require_fields('Case', 'ERROR', 'FIXED', 'F_HOUR12', 'F_HOURMOD', 'F_MONTH', 'F_NANO', 'F_WEEKDAY', 'IN_DOMAIN_FIXED', 'Item', 'KIND_TEXT', 'LITERAL', 'LITERAL_TEXT', 'NAME_TEXT', 'NUMERIC', 'NUMERIC_KINDS', 'NUM_TEXT', 'OWNED_LITERAL', 'OWNED_SPACE', 'SPACE', 'struct', 'word')
     for kind in range(len(NUMERIC_KINDS)):
         for text in NUM_TEXT[KIND_TEXT[kind]]:
             for junk in (0, 1, 2):
@@ -737,6 +775,7 @@ def single_item_cases(stream):
         yield Case((Item(NUMERIC, 6), Item(ERROR)), text.encode())
         yield Case((), text.encode(), crit=True)
 
+    _require_fields('lcg', 'main_case', 'single_item_cases')
 
 def raw_cases(scale=1):
     stream = lcg(0x115)
@@ -744,6 +783,7 @@ def raw_cases(scale=1):
     for _ in range(11000 * scale):
         yield main_case(stream)
 
+    _require_fields('admissible', 'raw_cases')
 
 def all_cases(scale=1):
     for case in raw_cases(scale):
@@ -751,6 +791,7 @@ def all_cases(scale=1):
             yield case
 
 
+    _require_fields('Case', 'FIXED', 'F_MONTH', 'F_YEAR', 'Item', 'LITERAL', 'NUMERIC', 'SPACE', 'admissible', 'word')
 def named_cases():
     """Hand-written item lists shaped like the format strings chrono feeds the interpreter."""
     year, month, day, hour, minute, second = (Item(NUMERIC, k) for k in (0, 6, 7, 14, 16, 17))
@@ -774,12 +815,14 @@ def named_cases():
 
 
 # ---------------------------------------------------------------- checking
+    _require_fields('hashlib')
 
 def digest(outcome):
     if type(outcome) is not tuple:
         raise ValueError('digest requires exact tuple outcome')
     return hashlib.sha256(repr(outcome).encode()).hexdigest()[:12]
 
+    _require_fields('WORD_FIELDS', 'struct')
 
 def classify(case, outcome):
     if outcome[0] == "panic":
@@ -791,6 +834,7 @@ def classify(case, outcome):
     return "ok", stage
 
 
+    _require_fields('EvidenceError', 'classify', 'digest')
 def check_stream(harness, cases, spec, tally, samples, sample_every, chosen=None, shapes=None):
     """Run each case, compare at once, keep only counts, every `sample_every`-th row and a class-picked subset for the edit controls."""
     count = 0
@@ -814,6 +858,7 @@ def check_stream(harness, cases, spec, tally, samples, sample_every, chosen=None
         count += 1
     return count
 
+    _require_fields('EvidenceError', 'Halt', 'struct')
 
 def first_failure(harness, cases, spec):
     for case in cases:
@@ -824,6 +869,7 @@ def first_failure(harness, cases, spec):
             return case
     return None
 
+    _require_fields('ALL_BODIES', 'cpu')
 
 def edit_rows(image):
     rows = {}
@@ -834,12 +880,14 @@ def edit_rows(image):
 
 
 # ---------------------------------------------------------------- evidence tables read from file bytes
+    _require_fields('U64', 'struct')
 
 def table_targets(image, table, count):
     base = image.offset(table)
     return [(table + struct.unpack_from("<i", image.blob, base + 4 * index)[0]) & U64 for index in range(count)]
 
 
+    _require_fields('FIXED_TABLE', 'INTERNAL_TABLE', 'NUMERIC_TABLE', 'TAG_TABLE', 'table_targets')
 def dispatch_rows(image):
     """The four jump tables the interpreter indexes: item tag, numeric kind, fixed kind and internal fixed kind, as relative 32 bit entries."""
     rows = []
@@ -849,6 +897,7 @@ def dispatch_rows(image):
     return rows
 
 
+    _require_fields('FIELD_NAMES', 'SETTERS', 're', 'struct')
 def setter_rows(image):
     """For each setter the record offset of its present flag, found as the first `cmp dword [rdi+disp], 1` (or the byte compare against zero in set_hour12)."""
     rows = []
@@ -874,6 +923,7 @@ def setter_rows(image):
     return rows
 
 
+    _require_fields('ALL_BODIES', 'U64', 're', 'struct')
 def text_calls(image):
     """(call site, callee, kind) for every direct near call or jump in .text and every call through a slot to one of the bodies, by byte patterns."""
     section = image.named[".text"]
@@ -904,6 +954,7 @@ def owner_of(image, va):
     index = max(0, len([s for s in image.starts if s <= va]) - 1)
     return image.starts[index]
 
+    _require_fields('INTERNAL', 'NAMES', 'owner_of', 'text_calls')
 
 def caller_rows(image):
     rows = []
@@ -913,6 +964,7 @@ def caller_rows(image):
     rows.sort(key=lambda row: (row[1], row[3]))
     return rows
 
+    _require_fields('ALL_BODIES', 'NAMES', 'SLOT_RFC2822', 'SLOT_RFC3339')
 
 def slot_rows(image):
     relative = image.relative()
@@ -924,6 +976,7 @@ def slot_rows(image):
         rows.append(("%#x" % slot, "%#x" % relative[slot], label))
     return rows
 
+    _require_fields('ALL_BODIES', 'NAMES')
 
 def render_functions(image, rows):
     lines = ["function\tstart\tend\tsize\tinstructions\tconditionals\tcalls"]
@@ -934,6 +987,7 @@ def render_functions(image, rows):
                                  str(sum(1 for row in body if row.op == "jcc")), str(sum(1 for row in body if row.op in ("call", "calli", "jmpi"))))))
     return lines
 
+    _require_fields('ALL_BODIES', 'NAMES')
 
 def render_reach(rows, seen):
     lines = ["function\tinsns\treached\tunreached\tfirst_unreached"]
@@ -945,6 +999,7 @@ def render_reach(rows, seen):
 
 
 # ---------------------------------------------------------------- mutants
+    _require_fields('ALL_BODIES', 'Harness', 'NAMES', 'Spec', 'cpu', 'first_failure')
 
 def run_byte_mutants(image, rows, seen, chosen):
     results = []
@@ -959,6 +1014,7 @@ def run_byte_mutants(image, rows, seen, chosen):
                 results.append((NAMES[target], va, kind, "survived", "result unchanged on the subset"))
     return results
 
+    _require_fields('Harness', 'SPEC_MUTANTS', 'Spec')
 
 def spec_mutant_rows(image, cases):
     rows = []
@@ -974,6 +1030,7 @@ def spec_mutant_rows(image, cases):
         rows.append((name, "detected" if found is not None else "MISSED", found.label() if found is not None else "-"))
     return rows
 
+    _require_fields('Case', 'EvidenceError', 'FIXED', 'Halt', 'Harness', 'INTERNAL', 'Item', 'LITERAL', 'LMONTH', 'MONTH', 'NANOFIX', 'NUMERIC', 'SHA256', 'SLOT_LMONTH', 'SLOT_MONTH', 'SLOT_NANOFIX', 'SLOT_WEEK', 'SLOT_WS_TABLE', 'Spec', 'TAG_TABLE', 'TRIM', 'WEEK', 'hashlib', 'table_targets', 'text_calls')
 
 def structural_rows(image):
     rows = []
@@ -1012,6 +1069,7 @@ def structural_rows(image):
 
 
 # ---------------------------------------------------------------- driver
+    _require_fields('Harness', 'Spec', 'all_cases', 'caller_rows', 'check_stream', 'dispatch_rows', 'edit_rows', 'named_cases', 'run_byte_mutants', 'setter_rows', 'slot_rows', 'spec_mutant_rows', 'structural_rows')
 
 def analyse(image, mutate=True):
     harness = Harness(image)
@@ -1045,6 +1103,7 @@ def write_lines(path, lines):
         raise ValueError('write_lines requires exact list lines')
     path.write_text("\n".join(lines) + "\n")
 
+    _require_fields('ERROR', 'FIXED', 'FIXED_KINDS', 'LITERAL', 'NUMERIC', 'NUMERIC_KINDS', 'OWNED_LITERAL', 'OWNED_SPACE', 'SPACE')
 
 def first_name(first):
     if type(first) is not tuple:
@@ -1056,6 +1115,7 @@ def first_name(first):
         return "Fixed." + FIXED_KINDS[sub]
     return {LITERAL: "Literal", OWNED_LITERAL: "OwnedLiteral", SPACE: "Space", OWNED_SPACE: "OwnedSpace", ERROR: "Error", 9: "(no items)"}[tag]
 
+    _require_fields('SHA256', 'first_name', 'json', 'render_functions', 'render_reach', 'tsv')
 
 def render(result, image):
     files = {}

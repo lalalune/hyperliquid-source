@@ -393,5 +393,18 @@ class TestBindings(unittest.TestCase):
         self.assertEqual(m.COLD_LSDA_VA, 0x42247c)
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('FIELDS', lambda: m.default_fields()), ('DBOPTIONS_SIZE', lambda: m.build_image(m.default_fields(), 'src')), ('hashlib', lambda: m.copy_db_options(m.default_fields())), ('struct', lambda: m._put_u64(bytearray(8), 0, 1)), ('PAD_DESTROYED', lambda: m.copy_db_options(m.default_fields())), ('THIS_BASE', lambda: m.build_image(m.default_fields(), 'src')), ('FIELD_BY_NAME', lambda: m.run_case({'case_id': 'x-001', 'group': 'x', 'overrides': {}}))]
+        for field, call in cases:
+            saved = getattr(m, field)
+            delattr(m, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(m, field, saved)
+
 if __name__ == "__main__":
     unittest.main()

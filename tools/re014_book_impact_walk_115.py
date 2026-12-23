@@ -70,6 +70,8 @@ FIELD_RULES = (
 
 class Rng:
     def __init__(self, seed):
+        if type(seed) is not int or not 0 <= seed <= M64:
+            raise ValueError('Rng requires exact int seed in u64 range')
         self.state = (seed * 0x9E3779B97F4A7C15 + 1) & M64
 
     def u64(self):
@@ -80,6 +82,8 @@ class Rng:
         return x ^ (x >> 32)
 
     def below(self, count):
+        if type(count) is not int or count <= 0:
+            raise ValueError('Rng.below requires exact int count > 0')
         return self.u64() % count
 
     def between(self, low, high):
@@ -111,6 +115,20 @@ def _exact_qword(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact qword" % name)
     return value & M64
+
+
+def _exact_field(case, name):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the case
+    # dict was read through dict lookup as if it were the
+    # documented field, and a deleted field crashed raw with
+    # KeyError instead of the ValueError every other malformed
+    # state gets. Read the exact stored key at the same arm
+    # that reads the field; exact cases behave the same.
+    for key in case:
+        if type(key) is str and key == name:
+            return case[key]
+    raise ValueError("case is missing field %r" % name)
 
 
 def _exact_variant(variant):
@@ -223,7 +241,7 @@ def spec_walk(case, variant=()):
     events = []
     if type(case) is not dict:
         raise ValueError("case must be an exact dict")
-    rows, arena = case["rows"], case["arena"]
+    rows, arena = _exact_field(case, "rows"), _exact_field(case, "arena")
     if type(rows) not in (list, tuple):
         raise ValueError("rows must be an exact list/tuple of levels")
     # count/target/flag are read only on the arms that reach them
@@ -237,7 +255,7 @@ def spec_walk(case, variant=()):
         nonlocal flag
         if slow and "no-flag" not in variant:
             if flag is None:
-                flag = _exact_qword(case["flag"], "flag")
+                flag = _exact_qword(_exact_field(case, "flag"), "flag")
             if flag:
                 events.append(("slow", FLAG_WORD, 1))
         return {"ret": 0, "events": events}
@@ -258,7 +276,7 @@ def spec_walk(case, variant=()):
         if tag & MASK[4] != 1 and "ignore-level-tag" not in variant:
             return failed(True)
         if count is None:
-            count = _exact_qword(case["count"], "arena count")
+            count = _exact_qword(_exact_field(case, "count"), "arena count")
         if (head >= count and "count-le" not in variant) or head > count:
             return failed(True)
         if type(arena) not in (list, tuple):
@@ -273,7 +291,7 @@ def spec_walk(case, variant=()):
             return {"ret": 0, "events": events}
         after = saturating(accumulated, notional, LOCATIONS["notional_sum"], events, variant)
         if target is None:
-            target = _exact_qword(case["target"], "target")
+            target = _exact_qword(_exact_field(case, "target"), "target")
         reached = after > target if "ge-to-gt" in variant else after >= target
         if not reached:
             accumulated = after

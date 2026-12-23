@@ -1,0 +1,52 @@
+$ bash research/work-items/RE-012-node115-rate-buckets-new/build.sh OUT
+(rustc 1.95.0 59807616e 2026-04-14, cargo 1.95.0; --offline --locked; CARGO_INCREMENTAL=0; dependency compile lines omitted)
+    Finished `release` profile [optimized] target(s) in 1m 16s
+rebuilt 1559 bytes 294 instructions; target 1559 bytes 294 instructions
+equal instructions after masking: 292
+-lea rax,[r15+0x1]
+-mov QWORD PTR fs:[r13+0x0],rax
++lea rdx,[r15+0x1]
++mov QWORD PTR fs:[r13+0x0],rdx
+rebuilt 1559 bytes 294 instructions; target 1559 bytes 294 instructions
+pairwise equal instructions outside relocation fields: 284 of 294 (1505 of 1559 bytes)
++0x0c0 rebuilt mov r13, 0xffffffffffffffe8                  | #115 mov r13, 0xfffffffffffffbb0
++0x2e4 rebuilt lea rax, [r15 + 1]                           | #115 cmp rbx, 0x2a300
++0x2eb rebuilt mov qword ptr fs:[r13], rax                  | #115 mov eax, 0x2a300
++0x2f0 rebuilt cmp rbx, 0x2a300                             | #115 cmovb rax, rbx
++0x2f4 rebuilt mov eax, 0x2a300                             | #115 imul rcx, rax, 0x3e8
++0x2fb rebuilt cmovb rax, rbx                               | #115 movabs rax, 0x757b12c00
++0x305 rebuilt imul rcx, rax, 0x3e8                         | #115 xor edx, edx
++0x307 rebuilt movabs rax, 0x757b12c00                      | #115 div rcx
++0x30a rebuilt xor edx, edx                                 | #115 lea rdx, [r15 + 1]
++0x30e rebuilt div rcx                                      | #115 mov qword ptr fs:[r13], rdx
+
+Trials recorded during development (same toolchain and lockfile; compare.py first two lines each).
+compare.py masks any 0x... of 3+ hex digits before "]", so it hides stack offsets >= 0x100;
+bytecmp.py (above) is the strict measure. Variants are listed in the order tried.
+v1  observer/usage/over/source/rejected as lets, then the literal:        rebuilt 1401 B 273 ins; equal 99
+v2  same with Some(...) bound at creation:                                rebuilt 1460 B 278 ins; equal 61
+v3  one struct literal in call order, observer formatted inline:          rebuilt 1472 B 269 ins; equal 100
+v4  v3 + Settings 0x50 bytes (once at +0x50) + window computed last:       rebuilt 1469 B 271 ins; equal 77
+v5  observer as a let, Some(observer) after rejected:                     rebuilt 1470 B 280 ins; equal 151
+v6  let observer = Some(...):                                             rebuilt 1497 B 281 ins; equal 163
+v7  helper hourly_liner(&str) (formats a &str: wrong formatter):          rebuilt 1493 B 280 ins; equal 160
+v8  helper hourly_liner(&String) with {} of name (passes &&String):       rebuilt 1509 B 282 ins; equal 187
+v9  helper hourly_liner(path: String), format in the caller:              rebuilt 1502 B 281 ins; equal 165
+v10 block expression for the observer:                                    rebuilt 1497 B 281 ins; equal 168
+v11 helper hourly_liner(&String) formatting *name:                        rebuilt 1498 B 281 ins; equal 160
+v12 v11 + repr(Rust) owner declared in #115 store order, NonZeroU64 window: rebuilt 1495 B 280 ins; equal 182
+    (offset_of! assertions for all ten fields pass at compile time)
+    A Some(observer) in the literal 167; D helper returns Option 183; E let alert 182; F named exempt fn 182
+v13 Settings behind LazyLock instead of OnceLock (inlined force, Once::call ignore_poison=1): rebuilt 1539 B 287 ins; equal 200
+v14 + company(): another owner of a bare DailyLiner:                       rebuilt 1563 B 293 ins; equal 219
+v15 literal written in declaration order, only the observer bound before:  rebuilt 1562 B 293 ins; equal 225
+    G path built in alert_config_path(): 1552 B 293 ins; equal 291
+    H Source built in alert_source(): 1530 B 289 ins; equal 255
+    J Option<Source> built in alert_source(): 1441 B 279 ins; equal 246
+v16 G + company_open(): a second open_tracker caller keeps the Location argument: rebuilt 1559 B 294 ins; equal 292
+Negative trials on the last difference (key store before the window division), all 1559 B 294 ins:
+    K window bound first 292; K2 window bound after the observer 292; L u64 arithmetic with NonZeroU64::new 292;
+    L2 quotient bound separately 292; P window field written last 292; Q window before rejected 1560 B, 276;
+    R alerts via HashMap::default() 292; S alerts before alert 292;
+    codegen-units 1 (562 B, 45) and 2 (611 B, 48); 3, 5, 6, 8, 16 all 1559 B, 292;
+    Window moved into the report crate (ThinLTO import instead of MIR inlining) 1559 B, 292.

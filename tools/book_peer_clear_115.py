@@ -73,6 +73,8 @@ class Image:
         self.starts = sorted(ends)
 
     def range_offset(self, va, count):
+        if type(va) is not int or type(count) is not int:
+            raise ValueError('Image.range_offset requires exact int va and count')
         if count < 0:
             raise EvidenceError("negative byte range")
         matches = [section for section in self.mapped

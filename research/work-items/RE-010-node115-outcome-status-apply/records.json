@@ -1,0 +1,339 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "f2e67daf38a5a9076af7555c1e00814115d270f12c071a3c65768a6523563b54",
+ "records": [
+  {
+   "id": "node115-re010-outcome-apply-2c26b80",
+   "label": "Exchange outcome status apply: GOT call with (state+0x438, key, pair, 0xb0-byte copy), then for Some(entry) a GOT call with (state+0x438, id, &mut moved 0x50-byte value) and its drop (0x2c26b80)",
+   "component": "exchange",
+   "dependency": null,
+   "start": 46295936,
+   "end": 46296209,
+   "symbol": "_ZN20outcome_status_apply1S5apply17hdb72656cf4a9d10bE",
+   "source_offset": 0,
+   "source_body_sha256": "f2e67daf38a5a9076af7555c1e00814115d270f12c071a3c65768a6523563b54",
+   "raw_equal_bytes": 235,
+   "relocations": [
+    {
+     "offset": 67,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "destination": 105772296,
+     "section": ".got"
+    },
+    {
+     "offset": 89,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN20outcome_status_apply1t1T2m117hde92a4e312a5cddfE",
+     "destination": 105806584,
+     "section": ".got"
+    },
+    {
+     "offset": 153,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN20outcome_status_apply1t1T2m217h8efd952cbe8fe52bE",
+     "destination": 105806592,
+     "section": ".got"
+    },
+    {
+     "offset": 175,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got"
+    },
+    {
+     "offset": 198,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got"
+    },
+    {
+     "offset": 208,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hcd33a1b33394e475E",
+     "destination": 38216384,
+     "section": ".text",
+     "callee_bytes": 730,
+     "callee_equal": false
+    },
+    {
+     "offset": 237,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr52drop_in_place$LT$outcome_status_apply..ty..Inner$GT$17h58a83dbab15dfee7E",
+     "destination": 46842048,
+     "section": ".text",
+     "callee_bytes": 58,
+     "callee_equal": true
+    },
+    {
+     "offset": 255,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr52drop_in_place$LT$outcome_status_apply..ty..Inner$GT$17h58a83dbab15dfee7E",
+     "destination": 46842048,
+     "section": ".text",
+     "callee_bytes": 58,
+     "callee_equal": true
+    },
+    {
+     "offset": 263,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": 104794704,
+     "section": ".plt",
+     "plt": true
+    },
+    {
+     "offset": 269,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": 105772224,
+     "section": ".got"
+    }
+   ]
+  },
+  {
+   "id": "node115-re010-outcome-apply-555d200",
+   "label": "Exchange outcome status apply: GOT call with (state+0x438, key, pair, 0xb0-byte copy), then for Some(entry) a GOT call with (state+0x438, id, &mut moved 0x50-byte value) and its drop (0x555d200)",
+   "component": "exchange",
+   "dependency": null,
+   "start": 89510400,
+   "end": 89510673,
+   "symbol": "_ZN20outcome_status_apply1S5apply17hdb72656cf4a9d10bE",
+   "source_offset": 0,
+   "source_body_sha256": "f2e67daf38a5a9076af7555c1e00814115d270f12c071a3c65768a6523563b54",
+   "raw_equal_bytes": 242,
+   "relocations": [
+    {
+     "offset": 67,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "destination": 105772296,
+     "section": ".got"
+    },
+    {
+     "offset": 89,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN20outcome_status_apply1t1T2m117hde92a4e312a5cddfE",
+     "destination": 105806584,
+     "section": ".got"
+    },
+    {
+     "offset": 153,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN20outcome_status_apply1t1T2m217h8efd952cbe8fe52bE",
+     "destination": 105806592,
+     "section": ".got"
+    },
+    {
+     "offset": 175,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got"
+    },
+    {
+     "offset": 198,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got"
+    },
+    {
+     "offset": 208,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hcd33a1b33394e475E",
+     "destination": 86257424,
+     "section": ".text",
+     "callee_bytes": 730,
+     "callee_equal": false
+    },
+    {
+     "offset": 237,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr52drop_in_place$LT$outcome_status_apply..ty..Inner$GT$17h58a83dbab15dfee7E",
+     "destination": 90456944,
+     "section": ".text",
+     "callee_bytes": 58,
+     "callee_equal": true
+    },
+    {
+     "offset": 255,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr52drop_in_place$LT$outcome_status_apply..ty..Inner$GT$17h58a83dbab15dfee7E",
+     "destination": 90456944,
+     "section": ".text",
+     "callee_bytes": 58,
+     "callee_equal": true
+    },
+    {
+     "offset": 263,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": 104794704,
+     "section": ".plt",
+     "plt": true
+    },
+    {
+     "offset": 269,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": 105772224,
+     "section": ".got"
+    }
+   ]
+  },
+  {
+   "id": "node115-re010-outcome-apply-555d320",
+   "label": "Exchange outcome status apply: GOT call with (state+0x438, key, pair, 0xb0-byte copy), then for Some(entry) a GOT call with (state+0x438, id, &mut moved 0x50-byte value) and its drop (0x555d320)",
+   "component": "exchange",
+   "dependency": null,
+   "start": 89510688,
+   "end": 89510961,
+   "symbol": "_ZN20outcome_status_apply1S5apply17hdb72656cf4a9d10bE",
+   "source_offset": 0,
+   "source_body_sha256": "f2e67daf38a5a9076af7555c1e00814115d270f12c071a3c65768a6523563b54",
+   "raw_equal_bytes": 242,
+   "relocations": [
+    {
+     "offset": 67,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "destination": 105772296,
+     "section": ".got"
+    },
+    {
+     "offset": 89,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN20outcome_status_apply1t1T2m117hde92a4e312a5cddfE",
+     "destination": 105806584,
+     "section": ".got"
+    },
+    {
+     "offset": 153,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN20outcome_status_apply1t1T2m217h8efd952cbe8fe52bE",
+     "destination": 105806592,
+     "section": ".got"
+    },
+    {
+     "offset": 175,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got"
+    },
+    {
+     "offset": 198,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got"
+    },
+    {
+     "offset": 208,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hcd33a1b33394e475E",
+     "destination": 86257424,
+     "section": ".text",
+     "callee_bytes": 730,
+     "callee_equal": false
+    },
+    {
+     "offset": 237,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr52drop_in_place$LT$outcome_status_apply..ty..Inner$GT$17h58a83dbab15dfee7E",
+     "destination": 90456944,
+     "section": ".text",
+     "callee_bytes": 58,
+     "callee_equal": true
+    },
+    {
+     "offset": 255,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr52drop_in_place$LT$outcome_status_apply..ty..Inner$GT$17h58a83dbab15dfee7E",
+     "destination": 90456944,
+     "section": ".text",
+     "callee_bytes": 58,
+     "callee_equal": true
+    },
+    {
+     "offset": 263,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": 104794704,
+     "section": ".plt",
+     "plt": true
+    },
+    {
+     "offset": 269,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": 105772224,
+     "section": ".got"
+    }
+   ]
+  }
+ ]
+}

@@ -108,7 +108,7 @@ class SlotReleaseTests(unittest.TestCase):
     def test_manifest_coverage(self):
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as f:
             entries = [l.rstrip("\n") for l in f if l.strip()]
-        self.assertEqual(len(entries), 15)
+        self.assertEqual(len(entries), 16)
         for line in entries:
             digest, _, path = line.partition("  ")
             self.assertNotEqual(path, "MANIFEST.sha256")

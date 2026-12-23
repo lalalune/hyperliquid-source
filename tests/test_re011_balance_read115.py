@@ -580,5 +580,34 @@ class BalanceEvidenceTests(unittest.TestCase):
             self.assertTrue(value.endswith(b'\n'), name)
 
 
+class RequireExactTests(unittest.TestCase):
+    def test_require_exact_bool_and_str(self):
+        from tools import re011_balance_read115 as mod
+        for condition in (1, 0, 'false', '', None, [1]):
+            with self.assertRaisesRegex(ValueError, 'exact bool'):
+                mod.require(condition, 'checked fact')
+        for message in (123, None, b'x'):
+            with self.assertRaisesRegex(ValueError, 'exact str'):
+                mod.require(True, message)
+        mod.require(True, 'checked fact')
+        with self.assertRaisesRegex(ValueError, 'checked fact'):
+            mod.require(False, 'checked fact')
+
+
+
+class Surrogate0245Test(unittest.TestCase):
+    def test_refuses_malformed_input_0245(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        from tools import re011_balance_read115 as _mod0245
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            _mod0245.outcome_model(1, 4, 1, '\ud800' * 32)
+        with self.assertRaisesRegex(ValueError, "exact int"):
+            _mod0245.outcome_model(True, 4, 1, bytes(32))
+        self.assertEqual(_mod0245.outcome_model(1, 4, 1, bytes(range(32))),
+                         ('copy', 'none', bytes(range(32))))
+
+
 if __name__ == '__main__':
     unittest.main()

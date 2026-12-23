@@ -27,6 +27,14 @@ PAIRS = {
 }
 
 
+
+def _restored(windows):
+    """The registry windows with owners moved since this packet was built put back (RE-001 moved.py)."""
+    import sys as _sys
+    _sys.path.insert(0, str(ROOT / "research/work-items/RE-001-node115-function-owners"))
+    from moved import restore
+    return restore(windows)
+
 def group(r):
     fmt = "JSON" if "visit_str_json" in r["symbol"] else "RMP"
     return fmt + (" fields" if " fields " in r["label"] else " variants")
@@ -146,7 +154,7 @@ def replay(write):
     witnesses = peers(target, census)
     plans = resolve(target, obj, records, witnesses)
     registry = json.loads(M["REGISTRY"].read_bytes()) if write else V["byte_progress"].load_registry(ROOT)
-    windows = registry["windows"]
+    windows = registry["windows"] if write else _restored(registry["windows"])
     indices = {r["start"]: i for i, r in enumerate(windows)}
     linked, results = bytearray(), []
     for start, fields in sorted(plans.items()):

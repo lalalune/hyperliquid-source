@@ -145,6 +145,8 @@ class Image:
         self.starts = sorted(ends)
 
     def offset(self, va):
+        if type(va) is not int:
+            raise ValueError('Image.offset requires exact int va')
         for section in self.mapped:
             if section["address"] <= va < section["address"] + section["size"]:
                 return va - section["address"] + section["offset"]
@@ -979,26 +981,42 @@ def lcg(variant):
 
 
 def user_id(number):
+    if type(number) is not int or not 0 <= number <= 0xFF:
+        raise ValueError('user_id requires exact int byte seed')
     return bytes((number * 37 + index * 11 + 5) & 0xFF for index in range(20))
 
 
 def phys(ring):
+    if type(ring) is not tuple or len(ring) != 4 or any(type(value) is not int for value in ring):
+        raise ValueError('phys requires an exact 4-int ring tuple')
     capacity, head, length, index = ring
+    if capacity < 1 or not 0 <= head < capacity or not 0 <= length <= capacity or not 0 <= index < capacity:
+        raise ValueError('phys requires an exact 4-int ring tuple within capacity')
     at = index + head
     return at - capacity if at >= capacity else at
 
 
 def signed64(value):
+    if type(value) is not int or not 0 <= value <= MASK[8]:
+        raise ValueError('signed64 requires exact int qword value')
     return value - (1 << 64) if value & SIGN[8] else value
 
 
 def pattern(salt, count):
+    if type(salt) is not int or salt < 0 or type(count) is not int or not 0 <= count <= MASK[4]:
+        raise ValueError('pattern requires exact int salt and u32 count')
     return bytes((salt * 31 + at * 13 + 7) & 0xFF for at in range(count))
 
 
 def builder_output(name, record, argument):
     """The stub's deterministic 0x78 byte status record: the same function drives the stub and the specification."""
-    material = hashlib.sha256(b"%s|%d|" % (name.encode(), argument) + record).digest()
+    if type(name) is not str or type(record) is not bytes or type(argument) is not int:
+        raise ValueError('builder_output requires exact str name, bytes record and exact int argument')
+    try:
+        encoded = name.encode()
+    except UnicodeEncodeError:
+        raise ValueError('builder_output requires exact str name, bytes record and exact int argument')
+    material = hashlib.sha256(b"%s|%d|" % (encoded, argument) + record).digest()
     material += hashlib.sha256(material + b"2").digest() + hashlib.sha256(material + b"3").digest() + hashlib.sha256(material + b"4").digest()
     return material[:0x78]
 

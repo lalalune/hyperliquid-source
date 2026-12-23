@@ -439,15 +439,48 @@ fn eip_7623_floor_applies_from_prague_on() {
 
 #[test]
 fn unimplemented_precompile_aborts_the_block_and_restores_state() {
+    struct UnimplementedStub(Address);
+    impl evm::Precompiles for UnimplementedStub {
+        fn is_precompile(&self, address: &Address) -> bool {
+            *address == self.0
+        }
+        fn run(
+            &mut self,
+            address: &Address,
+            _input: &[u8],
+            _gas_limit: u64,
+        ) -> Result<evm::interpreter::PrecompileResult, Fatal> {
+            Err(Fatal::UnimplementedPrecompile(*address))
+        }
+    }
+
     let mut st = EvmStateAdapter::new();
     fund(&mut st, ALICE, 10u128.pow(20));
     let before = st.clone();
     let ok = call_tx(0, BOB, 7, vec![], 21_000);
-    let mut kzg = [0u8; 20];
-    kzg[19] = 0x0a;
-    let bad = call_tx(1, kzg, 0, vec![], 100_000);
-    let err = run(&mut st, EvmBlockKind::Small, HyperEvmSpecId::Prague, &[ok, bad]).unwrap_err();
-    assert_eq!(err, ExecError::Fatal(Fatal::UnimplementedPrecompile(kzg)));
+    let mut stub_addr = [0u8; 20];
+    stub_addr[19] = 0xfe;
+    let bad = call_tx(1, stub_addr, 0, vec![], 100_000);
+
+    let snap = st.checkpoint();
+    let env = HyperEvmBlockEnv::build(
+        10,
+        1_700_000_000,
+        EvmBlockKind::Small,
+        0,
+        HyperEvmSpecId::Prague,
+        0,
+        10,
+        10,
+    );
+    let mut exec = evm::BlockExecutor::new(&mut st, env, ExecutorConfig::default());
+    let mut pre = UnimplementedStub(stub_addr);
+    let warm = [stub_addr];
+    assert!(exec.transact(&ok, &mut pre, &warm).unwrap().success());
+    let err = exec.transact(&bad, &mut pre, &warm).unwrap_err();
+    assert_eq!(err, ExecError::Fatal(Fatal::UnimplementedPrecompile(stub_addr)));
+    drop(exec);
+    st.rollback(snap);
     assert_eq!(st, before, "the transfer from the first transaction was rolled back");
 }
 

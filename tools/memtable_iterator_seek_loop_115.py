@@ -137,7 +137,7 @@ def _exact_int(value, name):
     # read site below, but bool/int-subclass spellings must not
     # alias 1 or invent bits through operator overrides.
     if type(value) is not int:
-        raise ValueError("%s is not an exact integer: %r" % (name, value))
+        raise ValueError("%s is not an exact integer" % name)
     return value
 
 

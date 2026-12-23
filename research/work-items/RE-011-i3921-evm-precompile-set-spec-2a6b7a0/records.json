@@ -1,0 +1,130 @@
+{
+ "work_item": "RE-011-i3921-evm-precompile-set-spec-2a6b7a0",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": [
+  [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "--offline",
+   "--locked",
+   "--release",
+   "-j5",
+   "--manifest-path",
+   "research/work-items/RE-010-i3924-json-struct-variant-fields/harness/Cargo.toml"
+  ],
+  [
+   "rustc",
+   "+1.95.0",
+   "--edition=2021",
+   "-O",
+   "-C",
+   "overflow-checks=yes",
+   "-C",
+   "codegen-units=8",
+   "--crate-type=rlib",
+   "research/work-items/RE-011-i3921-evm-precompile-set-spec-2a6b7a0/harness/state.rs"
+  ],
+  [
+   "rustc",
+   "+1.95.0",
+   "--edition=2021",
+   "-O",
+   "-C",
+   "overflow-checks=yes",
+   "-C",
+   "codegen-units=5",
+   "-C",
+   "lto=thin",
+   "-C",
+   "save-temps",
+   "-C",
+   "link-arg=-Wl,--unresolved-symbols=ignore-all",
+   "--crate-type=bin",
+   "--crate-name=m",
+   "--extern",
+   "tikv_jemallocator",
+   "--extern",
+   "state",
+   "research/work-items/RE-011-i3921-evm-precompile-set-spec-2a6b7a0/harness/top.rs"
+  ]
+ ],
+ "bodies_sha256": "46bf4638d668874468b50199e12f3adab0149e7f73dca863e8d6707918ac9bbe",
+ "sources": {
+  "research/work-items/RE-011-i3921-evm-precompile-set-spec-2a6b7a0/harness/state.rs": "9f5204f7ffdddbc41e545604534c06653fffbf820c702ab81da36767fe5b8642",
+  "research/work-items/RE-011-i3921-evm-precompile-set-spec-2a6b7a0/harness/top.rs": "d46260bfa4c908503c07fac1ab2046e6ce3903cd7d34e284774ec202e9449d8b"
+ },
+ "records": [
+  {
+   "start": 44480416,
+   "end": 44480629,
+   "symbol": "_ZN5state37evm_read_precompile_provider_set_spec17h9e5d293f2b43274dE",
+   "source_offset": 0,
+   "target_sha256": "f89b5ad45e9ecfb6da66663eb70e601e5fd5781fe73837457f7e38bdf1062815",
+   "source_body_sha256": "46bf4638d668874468b50199e12f3adab0149e7f73dca863e8d6707918ac9bbe",
+   "relocations": [
+    {
+     "offset": 34,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".rodata._ZN5state18SPEC_TO_PRECOMPILE17he70c5f3bfedfa94dE",
+     "constant": {
+      "bytes": "000000000101020303030304050606",
+      "pointers": []
+     }
+    },
+    {
+     "offset": 55,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".data._ZN5state14StdPrecompiles3new16PRECOMPILE_SLOTS17h0dc3410cce72bbe9E",
+     "constant": null
+    },
+    {
+     "offset": 86,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "read_precompile_addresses_set",
+     "constant": null
+    },
+    {
+     "offset": 149,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "constant": null
+    },
+    {
+     "offset": 204,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h0d37436218af2b6cE",
+     "constant": null
+    }
+   ],
+   "destinations": [
+    6319903,
+    105898096,
+    105804120,
+    105772192,
+    96396056
+   ],
+   "comparison": {
+    "bytes": 213,
+    "raw_equal_bytes": 193,
+    "relocation_bytes": 20,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}

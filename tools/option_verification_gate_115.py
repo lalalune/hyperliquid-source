@@ -28,6 +28,8 @@ Status codes follow RocksDB's Status::Code: 0 kOk, 3 kNotSupported,
 4 kInvalidArgument.
 """
 
+from types import MappingProxyType
+
 # Verification distribution over the 214 mapped entries (DBOptions
 # 100 from #4237 + CFOptions 114 from #4263).
 DISTRIBUTION = {
@@ -88,6 +90,24 @@ VERIFICATION_123_NAMES = {
         3: ["merge_operator"],
     },
 }
+
+# The distribution and name sets are pinned counts/names from the
+# #4237/#4263 map packets: a caller mutating these tables must not
+# rewrite the counts or skip set a later verification_counts call
+# (or reader of the name sets) reports.
+def _pin(value):
+    if type(value) is dict:
+        return MappingProxyType({key: _pin(item)
+                                 for key, item in value.items()})
+    if type(value) is list:
+        return tuple(_pin(item) for item in value)
+    return value
+
+
+DISTRIBUTION = _pin(DISTRIBUTION)
+VERIFICATION_4_NAMES = _pin(VERIFICATION_4_NAMES)
+VERIFICATION_5_NAMES = _pin(VERIFICATION_5_NAMES)
+VERIFICATION_123_NAMES = _pin(VERIFICATION_123_NAMES)
 
 STATUS_OK = 0
 STATUS_NOT_SUPPORTED = 3
@@ -170,4 +190,10 @@ def verification_counts(part):
     """Distribution counts for 'dboptions' or 'cfoptions'."""
     if type(part) is not str:
         raise ValueError("part must be an exact string")
+    # Only the two per-part entries carry a counts table: the
+    # "combined" entry is itself a counts table and
+    # "total_entries" is a plain int, so indexing either as a part
+    # crashed raw (KeyError/TypeError) instead of refusing.
+    if part not in ("dboptions", "cfoptions"):
+        raise ValueError("part must be 'dboptions' or 'cfoptions'")
     return dict(DISTRIBUTION[part]["counts"])

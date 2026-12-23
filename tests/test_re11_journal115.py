@@ -133,5 +133,27 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        class FakeImage:
+            def code(self, at, size):
+                return bytes(size)
+        fake = FakeImage()
+        cases = [('M64', lambda: j.rip_slot(fake, 0, 0, 0)),
+                 ('REV_SITES', lambda: j.revert_slots(fake, 0)),
+                 ('WR_SITES', lambda: j.write_slots(fake, 0)),
+                 ('BUCKET', lambda: j.layout(16, [], [], [])),
+                 ('REVERT', lambda: j.static_evidence(fake)),
+                 ('WRITE', lambda: j.static_evidence(fake))]
+        for field, call in cases:
+            saved = getattr(j, field)
+            delattr(j, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(j, field, saved)
+
 if __name__ == "__main__":
     unittest.main()

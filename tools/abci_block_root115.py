@@ -459,6 +459,10 @@ def transfer_rows(image):
 
 
 def need(condition, message):
+    # A non-bool condition (1, 'false') passed unchecked, and a
+    # non-str message was accepted as the failure text.
+    if type(condition) is not bool or type(message) is not str:
+        raise ValueError('need requires exact bool condition and str message')
     if not condition:
         raise ValueError(message)
 
@@ -614,7 +618,7 @@ def constants(image, count, alloc_size, group_size):
          and limit[:2] == b'\x48\xb9', 'periodic test form changed')
     magic, threshold = struct.unpack_from('<Q', multiplier, 2)[0], struct.unpack_from('<Q', limit, 2)[0]
     shift = rotate[3]
-    need(0 < shift < 64 and magic & 1, 'invalid modular test constants')
+    need(0 < shift < 64 and bool(magic & 1), 'invalid modular test constants')
     divisor = pow(magic, -1, 1 << 64) << shift
     need(divisor < 1 << 64 and threshold == ((1 << 64) - 1) // divisor + 1,
          'periodic test identity failed')
@@ -872,7 +876,28 @@ def function_rows(image):
     return out
 
 
+def _refuse_surrogate_text(value, active=()):
+    # A lone surrogate is an exact str but not UTF-8 text:
+    # json.dumps would emit it as an invalid JSON escape
+    # instead of refusing.
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('JSON requires UTF-8 text') from None
+    elif type(value) in (dict, list, tuple):
+        if id(value) in active:
+            raise ValueError('JSON requires acyclic values')
+        active = active + (id(value),)
+        items = value.items() if type(value) is dict else enumerate(value)
+        for key, item in items:
+            if type(value) is dict:
+                _refuse_surrogate_text(key, active)
+            _refuse_surrogate_text(item, active)
+
+
 def write_json(path, data):
+    _refuse_surrogate_text(data)
     path.write_text(json.dumps(data, sort_keys=True, indent=2, ensure_ascii=True) + '\n', encoding='ascii')
 
 

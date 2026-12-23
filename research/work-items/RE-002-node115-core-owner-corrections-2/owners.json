@@ -1,0 +1,42 @@
+{
+ "target": "node115",
+ "rule": "A window belongs to the crate that defines the function item its recorded symbol names (RE-002-node115-alloc-owner-corrections-2). A v0 _RNS shim of <{closure} as FnOnce>::call_once belongs to the crate that defines the closure: rustc emits a closure FnOnce impl with the closure. The root of the closure path here is std.",
+ "corrections": [
+  {
+   "id": "node115-alt-dupkey-w1-5c823d0",
+   "start": "0x5c823d0",
+   "end": "0x5c823ee",
+   "bytes": 30,
+   "registry": "research/byte-windows/foundation-alt-indexmap-dupkey-wave1.json",
+   "crate": "std",
+   "from": "rust-core",
+   "to": "rust-std",
+   "symbol_prefix": "_RNSNvYNCINvMs0_NtNtCsjrHSEGnQ3l9_3std4sync4onceNtBd_4Once9c",
+   "kind": "FnOnce::call_once vtable shim of a closure defined in std::sync::Once::call_once (rt::cleanup)"
+  },
+  {
+   "id": "node115-alt-dupkey-w1-5c823f0",
+   "start": "0x5c823f0",
+   "end": "0x5c8240e",
+   "bytes": 30,
+   "registry": "research/byte-windows/foundation-alt-indexmap-dupkey-wave1.json",
+   "crate": "std",
+   "from": "rust-core",
+   "to": "rust-std",
+   "symbol_prefix": "_RNSNvYNCINvMs0_NtNtCsjrHSEGnQ3l9_3std4sync4onceNtBd_4Once9c",
+   "kind": "FnOnce::call_once vtable shim of a closure defined in std::sync::Once::call_once (rt::cleanup)"
+  },
+  {
+   "id": "node115-alt-dupkey-w1-5c82420",
+   "start": "0x5c82420",
+   "end": "0x5c8243e",
+   "bytes": 30,
+   "registry": "research/byte-windows/foundation-alt-indexmap-dupkey-wave1.json",
+   "crate": "std",
+   "from": "rust-core",
+   "to": "rust-std",
+   "symbol_prefix": "_RNSNvYNCINvMs0_NtNtCsjrHSEGnQ3l9_3std4sync4onceNtBd_4Once9c",
+   "kind": "FnOnce::call_once vtable shim of a closure defined in std::sync::Once::call_once (rt::cleanup)"
+  }
+ ]
+}

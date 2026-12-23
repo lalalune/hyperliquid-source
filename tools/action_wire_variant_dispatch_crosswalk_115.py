@@ -39,6 +39,15 @@ class EvidenceError(ValueError):
     pass
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data):
         self.data = data
@@ -51,12 +60,14 @@ class Image:
             self.fdes[row["start"]] = max(self.fdes.get(row["start"], 0), row["end"])
 
     def offset(self, va, size=1):
+        _require_fields(self, "file_sections")
         for s in self.file_sections:
             if s["address"] <= va and va + size <= s["address"] + s["size"]:
                 return s["offset"] + va - s["address"]
         raise EvidenceError(f"unmapped file-backed VA {va:#x}+{size:#x}")
 
     def read(self, va, size):
+        _require_fields(self, "file_sections", "data")
         off = self.offset(va, size)
         return self.data[off:off + size]
 

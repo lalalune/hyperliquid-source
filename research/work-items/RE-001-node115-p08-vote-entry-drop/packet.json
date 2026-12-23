@@ -1,0 +1,18 @@
+{
+ "id_prefix": "node115-p08-vote-entry-drop-",
+ "shard": "research/byte-windows/rust-core-p08-vote-entry-drop.json",
+ "component": "foundation",
+ "dependency": "rust-core",
+ "source_kind": "Rust 1.95.0 drop glue (core::ptr::drop_in_place) for a probe type over first-party reconstructed types, built with cargo, ThinLTO and tikv-jemallocator",
+ "min_bytes": 10,
+ "symbol": "drop_in_place",
+ "crate": "p08_vote_entry",
+ "label": "core (rustc 1.95.0) drop glue for %(instance)s (%(start)s)",
+ "starts": [
+  "0x5b25ff0"
+ ],
+ "types": {
+  "Entry": "an entry holding a ValidatorL1VoteAction at +0x20 (dropped first) and an Option<BTreeSet<[u8; 20]>> at +0 (plain fields not visible; Entry is a stand-in name)"
+ },
+ "components": {}
+}

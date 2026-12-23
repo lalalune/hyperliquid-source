@@ -1,0 +1,32 @@
+RE-001 #11355 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+independent Rust guard/lane test passed
+compiled 4889f80f10060f104e100f114f180f11470848b9130000000000008048890fc3
+0x2bdd230 0x2bdd250 4889f80f10060f104e100f114f180f11470848b9130000000000008048890fc3 {'bytes': 32, 'raw_equal_bytes': 32, 'relocation_bytes': 0, 'non_relocation_bytes': 32, 'equal_non_relocation_bytes': 32, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []}
+single-bit corruption rejected at all 32 byte positions
+0x54a4470 0x54a4490 4889f80f10060f104e100f114f180f11470848b9130000000000008048890fc3 {'bytes': 32, 'raw_equal_bytes': 32, 'relocation_bytes': 0, 'non_relocation_bytes': 32, 'equal_non_relocation_bytes': 32, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []}
+single-bit corruption rejected at all 32 byte positions
+parent 0x2c46270 callback 0x2bdd230 node115-fp-i3908-b7-assets-2a80930
+0x2c47120 488d050961f9ff lea rax, [rip - 0x69ef7]
+0x2c47127 48890424 mov qword ptr [rsp], rax
+0x2c47148 e8e397e3ff call 0x2a80930
+0x2a80a85 488b842450010000 mov rax, qword ptr [rsp + 0x150]
+0x2a80af1 ffd0 call rax
+0x2a80b11 ff15b95fa603 call qword ptr [rip + 0x3a65fb9]
+sink 0x64e6ad0 relative addend 0x3fbb2a0
+parent 0x55aa140 callback 0x54a4470 node115-fp-i3908-b7-assets-5479df0
+0x55ab02f 488d053a94efff lea rax, [rip - 0x106bc6]
+0x55ab036 48890424 mov qword ptr [rsp], rax
+0x55ab05a e891edecff call 0x5479df0
+0x5479f45 488b842450010000 mov rax, qword ptr [rsp + 0x150]
+0x5479fb1 ffd0 call rax
+0x5479fd1 ff15f9ca0601 call qword ptr [rip + 0x106caf9]
+sink 0x64e6ad0 relative addend 0x3fbb2a0
+parent 0x55ab210 callback 0x54a4470 node115-fp-i3908-b7-assets-5479b60
+0x55ac0ff 488d056a83efff lea rax, [rip - 0x107c96]
+0x55ac106 48890424 mov qword ptr [rsp], rax
+0x55ac12a e831daecff call 0x5479b60
+0x5479cb5 488b842450010000 mov rax, qword ptr [rsp + 0x150]
+0x5479d21 ffd0 call rax
+0x5479d41 ff15d11e0701 call qword ptr [rip + 0x1071ed1]
+sink 0x64ebc18 relative addend 0x51fb310
+PASS two full FDEs, 64/64 raw bytes, no masks

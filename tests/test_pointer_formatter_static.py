@@ -135,7 +135,7 @@ class PointerFormatterTests(unittest.TestCase):
         offsets={struct.unpack_from('<Q',self.data,p)[0]:p for p in range(sec['offset'],sec['offset']+sec['size'],24)}
         changed=bytearray(self.data);changed[offsets[subject.CHAIN_METHOD_SLOT]+16]^=1
         with self.assertRaisesRegex(ValueError,'chain method binding'):
-            subject.analyze(changed)
+            subject.analyze(bytes(changed))
 
     def test_selection_counterfactuals(self):
         # A length entry, a relative-pointer entry and a selected string
@@ -143,19 +143,19 @@ class PointerFormatterTests(unittest.TestCase):
         for va in (subject.LENGTH_TABLE,subject.POINTER_TABLE,0x46a5c4):
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError,'selection'):
-                    subject.analyze(self.mutate(va))
+                    subject.analyze(bytes(self.mutate(va)))
 
     def test_body_counterfactuals(self):
         for va in (0x15eadd0,0x15eadd3,0x15eaddd,0x15eadfd):
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError,'body changed'):
-                    subject.analyze(self.mutate(va))
+                    subject.analyze(bytes(self.mutate(va)))
 
     def test_lea_target_counterfactual(self):
         # One byte inside the predecessor's lea displacement breaks the
         # sole rip-relative reference to the formatter.
         with self.assertRaisesRegex(ValueError,'census'):
-            subject.analyze(self.mutate(0x16035f3))
+            subject.analyze(bytes(self.mutate(0x16035f3)))
 
     def test_public_identity_rejection_precedes_output(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -214,4 +214,32 @@ class RipExactTests(_ut.TestCase):
                 with self.assertRaisesRegex(ValueError, "exact"):
                     ns[h](*args)
         self.assertEqual(ns['_rip'](b'\x01\x00\x00\x00', 0, 0x1000, 7, 0), 0x1008)
+
+
+class _S(str):
+    pass
+
+
+def _load_pin():
+    # Extract _pin() by AST: importing the verifier may run it
+    # against the materialised hl-node artifact.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "pointer_formatter_static.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name == "_pin"]
+    assert len(nodes) == 1
+    ns = {"EvidenceError": type("EvidenceError", (Exception,), {}),
+          "DerivationError": type("DerivationError", (Exception,), {})}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "pointer_formatter_static.py", "exec"), ns)
+    return ns
+
+
+class PinExactTests(_ut.TestCase):
+    def test_pin_exact(self):
+        ns = _load_pin()
+        for args in [(_B(b'ab'), 0, 0, '61', 'x'), (b'ab', True, 1, '61', 'x'), (b'ab', 0, True, '62', 'x'), (b'ab', 0, 0, _S('61'), 'x'), (b'ab', 0, 0, '61', 123)]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["_pin"](*args)
+        ns['_pin'](b'ab', 0, 0, '61', 'checked pin')
+        ns['_pin'](bytearray(b'ab'), 0, 1, '62', 'checked pin')
 

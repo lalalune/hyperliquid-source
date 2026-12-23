@@ -257,5 +257,34 @@ class RiskOutcomeKindCodec115(unittest.TestCase):
                                                **dict(dict(codes=self.codes[KEY1]), **bad)), good)
 
 
+class ExactU64GuardTests(unittest.TestCase):
+    def test_u64_rejects_non_exact_int(self):
+        class Word(int):
+            pass
+        self.assertEqual(codec.u64(5), 5)
+        self.assertEqual(codec.u64(-1), (1 << 64) - 1)
+        for bad in (True, Word(5)):
+            with self.assertRaisesRegex(ValueError, "exact int"):
+                codec.u64(bad)
+
+
+
+class RiskOutcomeKindCodecSurrogateRender1645Test(unittest.TestCase):
+    def test_render_refuses_surrogate_text_1645(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 (or an unencodable TSV cell)
+        # instead of refusing.
+        exact = {'functions': [{'a': 'x'}], 'instructions': [], 'callees': [], 'literals': [], 'reader_literals': [], 'reader_codes': [], 'variant_refs': [], 'variant_tables': [], 'reader': [], 'visitor': [], 'paths': [], 'negatives': [], 'summary': {'a': 'x'}}
+        self.assertEqual(codec.render(exact)['summary.json'],
+                         '{\n  "a": "x"\n}\n')
+        for bad in (dict(exact, summary={'a': '\ud800'}),
+                    dict(exact, summary={'\ud800': 1}),
+                    dict(exact, summary={'a': ['\udfff']}),
+                    dict(exact, paths=[('\ud800',)])):
+            with self.assertRaises(ValueError):
+                codec.render(bad)
+
+
 if __name__ == '__main__':
     unittest.main()

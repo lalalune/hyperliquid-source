@@ -100,7 +100,11 @@ def _require(obj, key):
     # repeated reads below (flag/count/level0/cache are re-read).
     if type(obj) is not dict:
         raise ValueError("state must be an exact dict")
-    if key not in obj:
+    # A str-subclass key hash/eq-matches the documented field
+    # name, so membership plus subscript would read the field
+    # from a key that is not the field name. Only an exact str
+    # key spells the field; a missing one keeps ValueError.
+    if not any(type(k) is str and k == key for k in obj):
         raise ValueError("missing field: %s" % key)
     return obj[key]
 
@@ -199,6 +203,10 @@ def run(obj, arg2):
     # flag resets the cache and returns before any other field
     # of obj or arg2 is read, so those guards belong below it.
     if flag & 0xFF:
+        # A pre-existing respelled cache key would keep this
+        # store under that spelling.
+        if any(k == "cache" and type(k) is not str for k in obj):
+            raise ValueError("cache key is not an exact str")
         obj["cache"] = 0
         return None
     groups = _require(obj, "groups")

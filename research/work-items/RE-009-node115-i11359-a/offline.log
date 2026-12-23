@@ -1,0 +1,423 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x26a3610 0x26a392c
+FDE 0x1b44f30 0x1b463a7
+FDE 0x199ce60 0x19a2806
+FDE 0x17fbb40 0x17fbb9d
+FDE 0x18be120 0x18be1ba
+FDE 0x18a1190 0x18a11ce
+FDE 0x2cc1120 0x2cc971b
+FDE 0x25d3f20 0x25d4cab
+dispatch 0xdc 0x1b45a0e
+dispatch 0xdd 0x1b459c0
+26a3874 mov rax, qword ptr [rsp + 0x30]
+26a3879 mov qword ptr [rsp + 0x20], r15
+26a387e mov qword ptr [rsp + 0x28], rax
+26a3883 mov qword ptr [rsp + 0x30], r15
+26a3888 mov qword ptr [rsp + 0x38], rax
+26a388d mov byte ptr [rsp + 0x44], 0
+26a3892 mov byte ptr [rsp + 0x40], 1
+26a3897 mov word ptr [rsp + 0x42], 0x20
+26a389e lea rdi, [rsp + 0x68]
+26a38a3 lea rsi, [rsp + 0x20]
+26a38a8 xor edx, edx
+26a38aa call 0x1b44f30
+26a38af cmp byte ptr [rsp + 0x68], 9
+26a38b4 jne 0x26a38c8
+26a38b6 mov rbx, qword ptr [rsp + 0x70]
+26a38bb test r12, r12
+26a38be jne 0x26a385e
+26a38c0 xor r14d, r14d
+26a38c3 jmp 0x26a37dc
+26a38c8 movups xmm0, xmmword ptr [rsp + 0x68]
+26a38cd movups xmm1, xmmword ptr [rsp + 0x78]
+26a38d2 movaps xmmword ptr [rsp + 0x30], xmm1
+26a38d7 movaps xmmword ptr [rsp + 0x20], xmm0
+26a38dc lea rdi, [rsp + 8]
+26a38e1 lea rsi, [rsp + 0x20]
+26a38e6 call 0x26a4020
+26a38eb jmp 0x26a3849
+26a3849 mov rbx, rax
+26a384c mov r14d, 1
+26a3852 test r12, r12
+26a3855 jne 0x26a3861
+26a3857 jmp 0x26a37dc
+26a385e xor r14d, r14d
+26a3861 mov rdi, r15
+26a3864 mov rsi, r12
+26a3867 xor edx, edx
+26a3869 call qword ptr [rip + 0x3e3bc31]
+26a386f jmp 0x26a37dc
+26a37dc mov rsi, qword ptr [rsp + 8]
+26a37e1 test rsi, rsi
+26a37e4 je 0x26a37f3
+26a37e6 mov rdi, qword ptr [rsp + 0x10]
+26a37eb xor edx, edx
+26a37ed call qword ptr [rip + 0x3e3bcad]
+26a37f3 mov rax, r14
+26a37f6 mov rdx, rbx
+26a37f9 add rsp, 0xc8
+26a3800 pop rbx
+26a3801 pop r12
+26a3803 pop r14
+26a3805 pop r15
+26a3807 ret
+1b44f7d mov r14, rsi
+1b44f80 mov rbx, rdi
+1b44f83 movzx eax, byte ptr [rsi + 0x20]
+1b44f87 movzx esi, byte ptr [rsi + 0x21]
+1b44f8b mov byte ptr [r14 + 0x20], 1
+1b44f90 cmp al, 1
+1b44f92 jne 0x1b44ff9
+1b44f94 mov rcx, qword ptr [r14 + 0x18]
+1b44f98 test rcx, rcx
+1b44f9b je 0x1b44fba
+1b44f9d mov rsi, qword ptr [r14 + 0x10]
+1b44fa1 dec rcx
+1b44fa4 movzx eax, byte ptr [rsi]
+1b44fa7 inc rsi
+1b44faa mov qword ptr [r14 + 0x10], rsi
+1b44fae mov qword ptr [r14 + 0x18], rcx
+1b44fb2 test al, al
+1b44fb4 js 0x1b44fca
+1b44fb6 xor edi, edi
+1b44fb8 jmp 0x1b45011
+1b44fba mov byte ptr [rbx], 0
+1b44fbd lea rax, [rip + 0x48d7cec]
+1b44fc4 mov qword ptr [rbx + 8], rax
+1b44fc8 jmp 0x1b45024
+1b44fca mov dil, 0xe0
+1b44fcd cmp al, 0xdf
+1b44fcf ja 0x1b45011
+1b44fd1 cmp al, 0x90
+1b44fd3 jae 0x1b44fde
+1b44fd5 and al, 0xf
+1b44fd7 mov esi, eax
+1b44fd9 jmp 0x1b45081
+1b44fde cmp al, 0xa0
+1b44fe0 jae 0x1b44feb
+1b44fe2 and al, 0xf
+1b44fe4 mov esi, eax
+1b44fe6 jmp 0x1b45846
+1b44feb mov esi, eax
+1b44fed and sil, 0x1f
+1b44ff1 cmp al, 0xc0
+1b44ff3 jb 0x1b459b7
+1b44ff9 movzx edi, al
+1b44ffc lea rcx, [rip - 0x15cccb7]
+1b45003 movsxd r8, dword ptr [rcx + rdi*4]
+1b45007 add r8, rcx
+1b4500a jmp r8
+1b459c0 mov rax, qword ptr [r14 + 0x10]
+1b459c4 mov rcx, qword ptr [r14 + 0x18]
+1b459c8 cmp rcx, 4
+1b459cc jb 0x1b45a4d
+1b459ce add rcx, -4
+1b459d2 mov ebp, dword ptr [rax]
+1b459d4 add rax, 4
+1b459d8 bswap ebp
+1b459da mov qword ptr [r14 + 0x10], rax
+1b459de mov qword ptr [r14 + 0x18], rcx
+1b459e2 jmp 0x1b4584a
+1b45a0e mov rax, qword ptr [r14 + 0x10]
+1b45a12 mov rcx, qword ptr [r14 + 0x18]
+1b45a16 cmp rcx, 2
+1b45a1a jb 0x1b45a4d
+1b45a1c add rcx, -2
+1b45a20 movzx edx, word ptr [rax]
+1b45a23 rol dx, 8
+1b45a27 add rax, 2
+1b45a2b mov qword ptr [r14 + 0x10], rax
+1b45a2f mov qword ptr [r14 + 0x18], rcx
+1b45a33 movzx ebp, dx
+1b45a36 jmp 0x1b4584a
+1b45a4d add rax, rcx
+1b45a50 mov qword ptr [r14 + 0x10], rax
+1b45a54 mov qword ptr [r14 + 0x18], 0
+1b45a5c mov byte ptr [rbx], 1
+1b45a5f jmp 0x1b44fbd
+1b45846 movzx ebp, sil
+1b4584a movzx eax, word ptr [r14 + 0x22]
+1b4584f test ax, ax
+1b45852 je 0x1b4620f
+1b45858 dec ax
+1b4585b mov word ptr [r14 + 0x22], ax
+1b45860 je 0x1b45cdd
+1b45866 test ebp, ebp
+1b45868 je 0x1b45ebc
+1b4586e lea rdi, [rsp + 0xa8]
+1b45876 mov rsi, r14
+1b45879 xor edx, edx
+1b4587b call 0x199ce60
+1b45880 cmp dword ptr [rsp + 0xa8], 2
+1b45888 jne 0x1b45aac
+1b4588e movzx eax, byte ptr [rsp + 0xb0]
+1b45896 mov ecx, dword ptr [rsp + 0xb1]
+1b4589d mov dword ptr [rsp + 0x60], ecx
+1b458a1 mov ecx, dword ptr [rsp + 0xb4]
+1b458a8 mov dword ptr [rsp + 0x63], ecx
+1b458ac mov r15, qword ptr [rsp + 0xb8]
+1b458b4 movups xmm0, xmmword ptr [rsp + 0xc0]
+1b458bc movaps xmmword ptr [rsp + 0x40], xmm0
+1b458c1 cmp al, 9
+1b458c3 je 0x1b45af4
+1b458fa mov byte ptr [rbx], al
+1b458fc mov qword ptr [rbx + 8], r15
+1b45900 jmp 0x1b45024
+1b45ebc lea rdx, [rip + 0x48d734d]
+1b45ec3 lea rcx, [rip + 0x48d6fc6]
+1b45eca mov rdi, rsp
+1b45ecd xor esi, esi
+1b45ecf call 0x17fbb40
+1b45ed4 movzx eax, byte ptr [rsp]
+1b45ed8 mov r15, qword ptr [rsp + 8]
+1b45edd cmp al, 9
+1b45edf jne 0x1b458e3
+1b45ee5 jmp 0x1b45afd
+17fbb8f call 0x18be120
+17fbb94 mov rax, rbx
+17fbb97 add rsp, 0x40
+17fbb9b pop rbx
+17fbb9c ret
+18be19d mov byte ptr [rbx], 6
+18be1a0 add rsp, 0x18
+18be1a4 pop rbx
+18be1a5 pop r12
+18be1a7 pop r14
+18be1a9 pop r15
+18be1ab ret
+1b45aac lea rdi, [rsp + 0x2850]
+1b45ab4 lea rsi, [rsp + 0xa8]
+1b45abc mov edx, 0x27a8
+1b45ac1 call qword ptr [rip + 0x4999a41]
+1b45ac7 mov edi, 0x27a8
+1b45acc call qword ptr [rip + 0x49999ae]
+1b45ad2 test rax, rax
+1b45ad5 je 0x1b461e0
+1b45adb mov r15, rax
+1b45ade lea rsi, [rsp + 0xa8]
+1b45ae6 mov edx, 0x27a8
+1b45aeb mov rdi, rax
+1b45aee call qword ptr [rip + 0x4999a14]
+1b45af4 cmp ebp, 1
+1b45af7 jne 0x1b45bb5
+1b45afd mov qword ptr [rsp + 0x90], r15
+1b45b05 mov byte ptr [rsp + 0x88], 9
+1b45b0d jmp 0x1b45bd0
+1b45bb5 mov byte ptr [rsp + 0x88], 4
+1b45bbd mov dword ptr [rsp + 0x8c], 1
+1b45bc8 mov rdi, r15
+1b45bcb call 0x18a1190
+1b45bd0 movzx eax, word ptr [r14 + 0x22]
+1b45bd5 cmp ax, -1
+1b45bd9 jne 0x1b46059
+18a1194 mov rbx, rdi
+18a1197 call 0x18802e0
+18a119c mov esi, 0x27a8
+18a11a1 mov rdi, rbx
+18a11a4 xor edx, edx
+18a11a6 add rsp, 8
+18a11aa pop rbx
+18a11ab pop r14
+18a11ad jmp qword ptr [rip + 0x4c3e2ed]
+1b46059 inc eax
+1b4605b mov word ptr [r14 + 0x22], ax
+1b46060 movups xmm0, xmmword ptr [rsp + 0x88]
+1b46068 movups xmm1, xmmword ptr [rsp + 0x98]
+1b46070 movups xmmword ptr [rbx + 0x10], xmm1
+1b46074 movups xmmword ptr [rbx], xmm0
+1b46077 jmp 0x1b45024
+2cc1249 call 0x26a3610
+2cc124e mov r15, rdx
+2cc1251 test al, 1
+2cc1253 je 0x2cc15ba
+2cc15ba mov r14, qword ptr [r15 + 0x28]
+2cc15be lea rdi, [rsp + 0x7d0]
+2cc15c6 call 0x16929b0
+2cc15cb lea rdi, [rsp + 0x140]
+2cc15d3 lea rsi, [rsp + 0x7d0]
+2cc15db mov rdx, r14
+2cc15de call 0x25d3f20
+child_ok hex | expected tag remaining depth drops height | Rust
+0  | 0 0 0 0 0 | 0 0 0 0 0
+0 dc | 1 0 0 0 0 | 1 0 0 0 0
+0 dcff | 1 0 0 0 0 | 1 0 0 0 0
+0 dd | 1 0 0 0 0 | 1 0 0 0 0
+0 ddff | 1 0 0 0 0 | 1 0 0 0 0
+0 ddffff | 1 0 0 0 0 | 1 0 0 0 0
+0 ddffffff | 1 0 0 0 0 | 1 0 0 0 0
+0 8f | other 0 0 0 0 | other 0 0 0 0
+0 a0 | other 0 0 0 0 | other 0 0 0 0
+0 db | other 0 0 0 0 | other 0 0 0 0
+0 de | other 0 0 0 0 | other 0 0 0 0
+1 dd0000000058 | 6 1 0 0 0 | 6 1 0 0 0
+1 dc000058 | 6 1 0 0 0 | 6 1 0 0 0
+1 9058 | 6 1 0 0 0 | 6 1 0 0 0
+0 dd00000001 | 6 0 31 0 0 | 6 0 31 0 0
+1 dd0000000158 | 9 0 31 1 4294967301 | 9 0 31 1 4294967301
+1 dd0000000158c191 | 9 2 31 1 4294967301 | 9 2 31 1 4294967301
+0 dc0001 | 6 0 31 0 0 | 6 0 31 0 0
+1 dc000158 | 9 0 31 1 4294967301 | 9 0 31 1 4294967301
+1 dc000158c191 | 9 2 31 1 4294967301 | 9 2 31 1 4294967301
+0 91 | 6 0 31 0 0 | 6 0 31 0 0
+1 9158 | 9 0 31 1 4294967301 | 9 0 31 1 4294967301
+1 9158c191 | 9 2 31 1 4294967301 | 9 2 31 1 4294967301
+0 dd00000002 | 6 0 31 0 0 | 6 0 31 0 0
+1 dd0000000258 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dd0000000258c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dc0002 | 6 0 31 0 0 | 6 0 31 0 0
+1 dc000258 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dc000258c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 92 | 6 0 31 0 0 | 6 0 31 0 0
+1 9258 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 9258c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dd00000003 | 6 0 31 0 0 | 6 0 31 0 0
+1 dd0000000358 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dd0000000358c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dc0003 | 6 0 31 0 0 | 6 0 31 0 0
+1 dc000358 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dc000358c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 93 | 6 0 31 0 0 | 6 0 31 0 0
+1 9358 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 9358c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dd00000004 | 6 0 31 0 0 | 6 0 31 0 0
+1 dd0000000458 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dd0000000458c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dc0004 | 6 0 31 0 0 | 6 0 31 0 0
+1 dc000458 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dc000458c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 94 | 6 0 31 0 0 | 6 0 31 0 0
+1 9458 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 9458c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dd00000005 | 6 0 31 0 0 | 6 0 31 0 0
+1 dd0000000558 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dd0000000558c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dc0005 | 6 0 31 0 0 | 6 0 31 0 0
+1 dc000558 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dc000558c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 95 | 6 0 31 0 0 | 6 0 31 0 0
+1 9558 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 9558c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dd00000006 | 6 0 31 0 0 | 6 0 31 0 0
+1 dd0000000658 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dd0000000658c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dc0006 | 6 0 31 0 0 | 6 0 31 0 0
+1 dc000658 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dc000658c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 96 | 6 0 31 0 0 | 6 0 31 0 0
+1 9658 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 9658c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dd00000007 | 6 0 31 0 0 | 6 0 31 0 0
+1 dd0000000758 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dd0000000758c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dc0007 | 6 0 31 0 0 | 6 0 31 0 0
+1 dc000758 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dc000758c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 97 | 6 0 31 0 0 | 6 0 31 0 0
+1 9758 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 9758c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dd00000008 | 6 0 31 0 0 | 6 0 31 0 0
+1 dd0000000858 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dd0000000858c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dc0008 | 6 0 31 0 0 | 6 0 31 0 0
+1 dc000858 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dc000858c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 98 | 6 0 31 0 0 | 6 0 31 0 0
+1 9858 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 9858c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dd00000009 | 6 0 31 0 0 | 6 0 31 0 0
+1 dd0000000958 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dd0000000958c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dc0009 | 6 0 31 0 0 | 6 0 31 0 0
+1 dc000958 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dc000958c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 99 | 6 0 31 0 0 | 6 0 31 0 0
+1 9958 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 9958c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dd0000000a | 6 0 31 0 0 | 6 0 31 0 0
+1 dd0000000a58 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dd0000000a58c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dc000a | 6 0 31 0 0 | 6 0 31 0 0
+1 dc000a58 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dc000a58c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 9a | 6 0 31 0 0 | 6 0 31 0 0
+1 9a58 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 9a58c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dd0000000b | 6 0 31 0 0 | 6 0 31 0 0
+1 dd0000000b58 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dd0000000b58c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dc000b | 6 0 31 0 0 | 6 0 31 0 0
+1 dc000b58 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dc000b58c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 9b | 6 0 31 0 0 | 6 0 31 0 0
+1 9b58 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 9b58c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dd0000000c | 6 0 31 0 0 | 6 0 31 0 0
+1 dd0000000c58 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dd0000000c58c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dc000c | 6 0 31 0 0 | 6 0 31 0 0
+1 dc000c58 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dc000c58c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 9c | 6 0 31 0 0 | 6 0 31 0 0
+1 9c58 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 9c58c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dd0000000d | 6 0 31 0 0 | 6 0 31 0 0
+1 dd0000000d58 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dd0000000d58c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dc000d | 6 0 31 0 0 | 6 0 31 0 0
+1 dc000d58 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dc000d58c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 9d | 6 0 31 0 0 | 6 0 31 0 0
+1 9d58 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 9d58c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dd0000000e | 6 0 31 0 0 | 6 0 31 0 0
+1 dd0000000e58 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dd0000000e58c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dc000e | 6 0 31 0 0 | 6 0 31 0 0
+1 dc000e58 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dc000e58c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 9e | 6 0 31 0 0 | 6 0 31 0 0
+1 9e58 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 9e58c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dd0000000f | 6 0 31 0 0 | 6 0 31 0 0
+1 dd0000000f58 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dd0000000f58c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dc000f | 6 0 31 0 0 | 6 0 31 0 0
+1 dc000f58 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dc000f58c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 9f | 6 0 31 0 0 | 6 0 31 0 0
+1 9f58 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 9f58c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dd00000010 | 6 0 31 0 0 | 6 0 31 0 0
+1 dd0000001058 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dd0000001058c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dc0010 | 6 0 31 0 0 | 6 0 31 0 0
+1 dc001058 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dc001058c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dd000000ff | 6 0 31 0 0 | 6 0 31 0 0
+1 dd000000ff58 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dd000000ff58c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dc00ff | 6 0 31 0 0 | 6 0 31 0 0
+1 dc00ff58 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dc00ff58c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dd00000100 | 6 0 31 0 0 | 6 0 31 0 0
+1 dd0000010058 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dd0000010058c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dc0100 | 6 0 31 0 0 | 6 0 31 0 0
+1 dc010058 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dc010058c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dd0000ffff | 6 0 31 0 0 | 6 0 31 0 0
+1 dd0000ffff58 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dd0000ffff58c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dcffff | 6 0 31 0 0 | 6 0 31 0 0
+1 dcffff58 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dcffff58c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dd00010000 | 6 0 31 0 0 | 6 0 31 0 0
+1 dd0001000058 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dd0001000058c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 dd01000000 | 6 0 31 0 0 | 6 0 31 0 0
+1 dd0100000058 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 dd0100000058c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+0 ddffffffff | 6 0 31 0 0 | 6 0 31 0 0
+1 ddffffffff58 | 4/1 0 31 1 0 | 4/1 0 31 1 0
+1 ddffffffff58c191 | 4/1 2 31 1 0 | 4/1 2 31 1 0
+PASS 182

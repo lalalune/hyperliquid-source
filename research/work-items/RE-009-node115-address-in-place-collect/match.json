@@ -1,0 +1,127 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "name": "from_iter_in_place::<((A, &u64), (u64, u64)) -> ([u8; 20], &u64)>",
+   "section": ".text._ZN5alloc3vec16in_place_collect18from_iter_in_place",
+   "start": 64342576,
+   "end": 64343037,
+   "bytes": 461,
+   "source_offset": 0,
+   "source_body_sha256": "ac0f4fd083c58c1a6fe95002034f73c37226a11e80ea0a23e3acaa2ea75c1558",
+   "target_body_sha256": "4aee754c42e8266a6267c9c1029d13ff55a4808ac1c8fb3db50443e45332814c",
+   "raw_equal_bytes": 441,
+   "masked_bytes": 20,
+   "unmasked_equal": true,
+   "relocations_bound": 5,
+   "relocations": [
+    {
+     "offset": 354,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_realloc",
+     "destination": "0x64df588",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0318"
+    },
+    {
+     "offset": 373,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+     "destination": "0x64df490",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-reserve-failure-141e251"
+    },
+    {
+     "offset": 389,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 449,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 457,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "bound": true,
+     "resolution": ".plt stub of JUMP_SLOT _Unwind_Resume"
+    }
+   ]
+  },
+  {
+   "name": "from_iter_in_place::<((A, f64), (u64, u64)) -> ([u8; 20], f64)>",
+   "section": ".text._ZN5alloc3vec16in_place_collect18from_iter_in_place",
+   "start": 64344384,
+   "end": 64344861,
+   "bytes": 477,
+   "source_offset": 461,
+   "source_body_sha256": "212ec78f26572d5460a91e6487415644ecd495137da8063dc9b05396c735a445",
+   "target_body_sha256": "92512d4ac17233e41f121615dcc19006fdb6306eff8e0a843e65326b3e9f341f",
+   "raw_equal_bytes": 457,
+   "masked_bytes": 20,
+   "unmasked_equal": true,
+   "relocations_bound": 5,
+   "relocations": [
+    {
+     "offset": 370,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_realloc",
+     "destination": "0x64df588",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0318"
+    },
+    {
+     "offset": 389,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+     "destination": "0x64df490",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-reserve-failure-141e251"
+    },
+    {
+     "offset": 405,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 465,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 473,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "bound": true,
+     "resolution": ".plt stub of JUMP_SLOT _Unwind_Resume"
+    }
+   ]
+  }
+ ]
+}

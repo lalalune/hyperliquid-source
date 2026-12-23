@@ -267,9 +267,23 @@ REG_NAMES = ['rax', 'rcx', 'rdx', 'rbx', 'rsp', 'rbp', 'rsi', 'rdi',
 
 
 def sections(data):
+    # A bytearray/bytes-subclass image passed unchecked, so a
+    # mutable or subclassed buffer could be parsed as evidence.
+    # A truncated or inconsistent exact-bytes image must refuse
+    # the same labeled way, not crash bare (struct.error /
+    # IndexError) or silently drop a duplicated section name.
+    if type(data) is not bytes:
+        raise ValueError('sections requires exact bytes data')
+    if len(data) < 64:
+        raise ValueError('sections requires a complete ELF64 header')
     shoff = struct.unpack_from('<Q', data, 0x28)[0]
     shentsize = struct.unpack_from('<H', data, 0x3a)[0]
     shnum = struct.unpack_from('<H', data, 0x3c)[0]
+    shstrndx = struct.unpack_from('<H', data, 0x3e)[0]
+    if shentsize < 64 or shnum == 0 or shstrndx >= shnum \
+            or shoff > len(data) or shoff + shnum * shentsize > len(data):
+        raise ValueError('sections requires a section header table '
+                         'inside the image')
     raw = []
     for i in range(shnum):
         off = shoff + i * shentsize
@@ -278,12 +292,24 @@ def sections(data):
         link = struct.unpack_from('<I', data, off + 40)[0]
         entsize = struct.unpack_from('<Q', data, off + 56)[0]
         raw.append((name_i, typ, addr, offset, size, link, entsize))
-    strtab = raw[struct.unpack_from('<H', data, 0x3e)[0]][3]
+    strtab, strtab_size = raw[shstrndx][3], raw[shstrndx][4]
+    if strtab > len(data) or strtab + strtab_size > len(data):
+        raise ValueError('sections requires a section name string '
+                         'table inside the image')
     out = {}
     for name_i, typ, addr, offset, size, link, entsize in raw:
-        e = data.index(b'\x00', strtab + name_i)
-        out[data[strtab + name_i:e].decode()] = (
-            typ, addr, offset, size, link, entsize)
+        if name_i >= strtab_size:
+            raise ValueError('sections requires section names inside '
+                             'the string table')
+        e = data.find(b'\x00', strtab + name_i, strtab + strtab_size)
+        if e < 0:
+            raise ValueError('sections requires NUL-terminated '
+                             'section names')
+        name = data[strtab + name_i:e].decode()
+        if name in out:
+            raise ValueError(f'sections refuses duplicate section '
+                             f'name {name!r}')
+        out[name] = (typ, addr, offset, size, link, entsize)
     return out
 
 

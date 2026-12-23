@@ -1,0 +1,116 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "start": 83543152,
+   "end": 83543705,
+   "source_offset": 0,
+   "target_body_sha256": "6b4154b37863f247d5dbfc7880d6b689e25e7ae40b4c468bbb9554855b8aaf17",
+   "source_body_sha256": "dd4478ac3cf405a8cb5f9e3b6cfad6844ae83ae2f5c2023976774641fb5078fb",
+   "bytes": 553,
+   "relocation_bytes": 44,
+   "non_relocation_bytes": 509,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 48,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 81,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 327,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 346,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 365,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 395,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 477,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 507,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 530,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 541,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 549,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x919921",
+    "0x4e40010",
+    "0x64e01f8",
+    "0x64e0f38",
+    "0x64e0ff0",
+    "0x57fafd0",
+    "0x64e1000",
+    "0x64e1000",
+    "0x63f0a50",
+    "0x64e0f38",
+    "0x64df4c0"
+   ],
+   "component": "node-runtime",
+   "owner_evidence": "reached only through GOT slot 0x64e7340, called at 0x2ad032c (fn 0x2accee0) and 0x2ad4354 (fn 0x2ad0db0, RE-001 proved node-runtime, node/src/connections.rs:224); uses the 27-byte literal at 0x919921 \"marking node_ip as verified\"; behaviour described in RE-012-node115-gossip-child-verified",
+   "role": "child stream verification: logs marking node_ip as verified under the writer mutex, then sets the row flag under the peer table write lock",
+   "rust_type": "nb::mark_verified(&Arc<RwLock<L1Map<Ipv4Addr, Row>>>, Ipv4Addr, &Arc<Mutex<Liner>>) (Row and Liner layouts are stand-ins)",
+   "codegen_units": 16,
+   "operand_pairs": {
+    "0x919921": "unnamed",
+    "0x4e40010": "_ZN2nb5write",
+    "0x64e01f8": "slot _ZN11parking_lot9raw_mutex8RawMutex9lock_slow",
+    "0x64e0f38": "slot _ZN11parking_lot9raw_mutex8RawMutex11unlock_slow",
+    "0x64e0ff0": "slot _ZN11parking_lot10raw_rwlock9RawRwLock19lock_exclusive_slow",
+    "0x57fafd0": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by",
+    "0x64e1000": "slot _ZN11parking_lot10raw_rwlock9RawRwLock21unlock_exclusive_slow",
+    "0x63f0a50": "_Unwind_Resume",
+    "0x64df4c0": "slot _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   },
+   "lsda_call_sites": 7,
+   "lsda_equal": true
+  }
+ ]
+}

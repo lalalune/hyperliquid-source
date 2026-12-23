@@ -205,11 +205,14 @@ def aggregate_total(host, entry_fields, query_a50, query_a58,
                       + sar_diff(u64(_host_field(host, "f948")), u64(_host_field(host, "f950")))
                       + sar_diff(u64(_host_field(host, "f938")), u64(_host_field(host, "f928")))))
         - total38)
+    # Read the buffer-size fields before firing either query:
+    # a missing/inexact c88/c98 otherwise refused only after
+    # both +0x78 virtuals had already run.
+    bufsize = u64(8 * u64(u64(_host_field(host, "c88")) + 4 * u64(_host_field(host, "c98")) + 7))
     if not callable(query_a50) or not callable(query_a58):
         raise ValueError("virtual queries must be callable")
     q1 = u64(query_a50())
     q2 = u64(query_a58())
-    bufsize = u64(8 * u64(u64(_host_field(host, "c88")) + 4 * u64(_host_field(host, "c98")) + 7))
     values = [value0, q1, q2, bufsize]
     running = 0
     for v in values:

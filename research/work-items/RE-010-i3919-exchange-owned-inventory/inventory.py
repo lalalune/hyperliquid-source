@@ -11,6 +11,7 @@ import argparse
 import collections
 import csv
 import gzip
+import hashlib
 import io
 import json
 import re
@@ -31,6 +32,7 @@ TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 RIP = re.compile(r"\[rip ([+-]) (0x[0-9a-f]+|\d+)\]")
 IMAGE = load_image(expected=TARGET)
 BLOB, ENDS = IMAGE.blob, IMAGE.fde_ends
+CS = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
 
 def section(name):
@@ -200,8 +202,33 @@ def build():
         rows.append([hex(start), hex(ENDS[start]), ENDS[start] - start, "owned-type",
                      registered or ("dependency " + tagged if tagged else "uncompared"), "", "", "",
                      rule + ": " + evidence])
-    rows.sort(key=lambda r: int(r[0], 16))
+    for start, evidence in derived_visitors(code, data, incoming, set(proved_owners()) - set(windows)).items():
+        if start in owned or start in windows:
+            continue
+        owned.add(start)
+        rows.append([hex(start), hex(ENDS[start]), ENDS[start] - start, "owned-derived-visitor", "uncompared",
+                     "", "", "", evidence])
     candidates = []
+    elsewhere = proved_elsewhere()
+    uncalled = [s for s in sorted(code) if s not in windows and s not in pointed and s not in owned
+                and incoming[s] and incoming[s] <= owned]
+    specialized, control = dependency_specializations(uncalled, windows)
+    messages = shared_messages([s for s in uncalled if s not in specialized], data, where, set(owned))
+    for start, evidence in sorted(messages.items()):
+        owned.add(start)
+        rows.append([hex(start), hex(ENDS[start]), ENDS[start] - start, "owned-shared-message", "uncompared",
+                     "", "", "", evidence])
+    shape = shapes()
+    while True:
+        pool = [s for s in sorted(code) if s not in windows and s not in pointed and s not in owned
+                and s not in specialized and incoming[s] and incoming[s] <= owned]
+        domain = domain_messages(pool, data, owned, shape)
+        if not domain:
+            break
+        for start, evidence in sorted(domain.items()):
+            owned.add(start)
+            rows.append([hex(start), hex(ENDS[start]), ENDS[start] - start, "owned-domain-message", "uncompared",
+                         "", "", "", evidence])
     for start in sorted(code):
         if start in windows or start in pointed or start in owned:
             continue
@@ -211,11 +238,13 @@ def build():
                         if copies[x] <= CODE_COPIES} - {None}
             candidates.append([hex(start), hex(ENDS[start]), ENDS[start] - start,
                                " ".join(hex(c) for c in sorted(incoming[start])[:4]), " ".join(kinds),
-                               " ".join(sorted(specific))])
+                               " ".join(sorted(specific)), elsewhere.get(start, ""),
+                               "vendored-crates rmp_serde SeqAccess::next_element" if start in specialized else ""])
+    rows.sort(key=lambda r: int(r[0], 16))
     shared = sorted((x[0].split("/src/")[-1], x[1], n) for x, n in copies.items()
                     if n > CODE_COPIES and component_of(x[0], patterns) == "exchange")
     callers = {r[0]: sorted(incoming[int(r[0], 16)]) for r in rows if r[3].startswith(("open", "other"))}
-    return rows, candidates, partial, len(code), len(where), shared, callers
+    return rows, candidates, partial, len(code), len(where), shared, callers, control
 
 
 def proved_owners():
@@ -225,6 +254,183 @@ def proved_owners():
     with gzip.open(path, "rt") as fh:
         return {int(r["start_va"], 16): (r["rule"], r["evidence"]) for r in csv.DictReader(fh, delimiter="	")
                 if r["class"] == "proved" and r["owner"] == "component:exchange"}
+
+
+EXCHANGE_DERIVE = b"struct Exchange with 59 elements"
+EXCHANGE_FIELDS = b"locusperp_dexsspot_books"  # first field names of Exchange, stored back to back
+FIELD_SPAN, MIN_FIELDS = 1300, 50
+
+
+def derived_visitors(code, data, incoming, proved):
+    """Rule 8: the derived map visitor of Exchange. A function whose every caller is a rule-6 function that loads
+    the Exchange derive string, and which loads at least MIN_FIELDS distinct field names out of one copy of the
+    Exchange field-name block, is the derived visit_map of Exchange."""
+    low, high, at = section(".rodata")
+    rodata = BLOB[at:at + high - low]
+    derive = [low + m.start() for m in re.finditer(re.escape(EXCHANGE_DERIVE), rodata)]
+    slots = {a for a, t in RELA.items() if t in derive}
+    blocks = [low + m.start() for m in re.finditer(re.escape(EXCHANGE_FIELDS), rodata)]
+
+    def loads_derive(start):
+        return any(t in derive or any(t <= s < t + 0x40 for s in slots) for t in data.get(start, ()))
+
+    out = {}
+    for start, callers in incoming.items():
+        if not callers or not callers <= proved or not all(loads_derive(c) for c in callers):
+            continue
+        for block in blocks:
+            names = {t for t in data.get(start, ()) if block <= t < block + FIELD_SPAN}
+            if len(names) >= MIN_FIELDS:
+                out[start] = ("derived-visitor: %d Exchange field names from 0x%x; callers %s load %s"
+                              % (len(names), block, " ".join(hex(c) for c in sorted(callers)),
+                                 EXCHANGE_DERIVE.decode()))
+    return out
+
+
+def proved_elsewhere():
+    """Rule 7: candidates that RE-001-node115-function-owners proves to belong to another component or crate
+    (class proved, owner not exchange) are that owner's code, not exchange leads."""
+    path = HERE.parent / "RE-001-node115-function-owners/owners.tsv.gz"
+    with gzip.open(path, "rt") as fh:
+        return {int(r["start_va"], 16): r["owner"] + " (" + r["rule"] + ")"
+                for r in csv.DictReader(fh, delimiter="	")
+                if r["class"] == "proved" and r["owner"] != "component:exchange"}
+
+
+SEQ_MAX = 400  # bytes; the registered next_element specializations are 116 to 281 B
+
+
+def next_element_like(start):
+    """The body of rmp_serde's `SeqAccess::next_element`: within its first 14 instructions it loads the u32
+    count of elements left from [rsi+8], returns None when it is zero, else stores count-1 back and passes the
+    Deserializer pointer [rsi] on (`if self.left > 0 { self.left -= 1; T::deserialize(&mut *self.de) }`)."""
+    end = ENDS[start]
+    if end - start > SEQ_MAX:
+        return False
+    ops = [i.mnemonic + " " + i.op_str for i in CS.disasm(read(start, min(end - start, 96)), start)][:14]
+    for k in range(len(ops) - 5):
+        if ops[k].startswith("mov e") and ops[k].endswith(", dword ptr [rsi + 8]"):
+            r = ops[k].split()[1].rstrip(",")
+            if ops[k + 1:k + 6] == ["test %s, %s" % (r, r), ops[k + 2], "dec " + r, "mov dword ptr [rsi + 8], " + r,
+                                    "mov rsi, qword ptr [rsi]"] and ops[k + 2].startswith("je "):
+                return True
+    return False
+
+
+def dependency_specializations(candidates, windows):
+    """Rule 9: a candidate with the next_element body is a specialization of rmp_serde generic code, a dependency
+    (vendored-crates), not first-party exchange code. Control: every registered window with that body must carry a
+    dependency tag; the function returns the registered matches by (component, dependency) for the log."""
+    matched = {c for c in candidates if next_element_like(c)}
+    control = collections.Counter()
+    for start, window in windows.items():
+        if start in ENDS and next_element_like(start):
+            control[(window["component"], window.get("dependency") or "NONE")] += 1
+    return matched, control
+
+
+MESSAGE_MIN = 16  # printable bytes with a space among the first 16: a message, not a field-name block
+
+
+def shared_messages(candidates, data, where, owned):
+    """Rule 10: a candidate that loads a message string which owned functions also load, and which no function
+    outside the owned ones and the candidates loads, carries the same first-party message as owned exchange code.
+    It is owned. One pass: functions it calls are not re-examined."""
+    low, high, at = section(".rodata")
+    rodata = BLOB[at:at + high - low]
+    users = collections.defaultdict(set)
+    for start, targets in data.items():
+        for t in targets:
+            users[t].add(start)
+
+    def text(t):
+        o = e = t - low
+        while e < len(rodata) and e - o < 200 and 32 <= rodata[e] < 127:
+            e += 1
+        return rodata[o:e].decode()
+
+    out = {}
+    for start in candidates:
+        found = []
+        for t in sorted(data[start]):
+            if t in where or not low <= t < high:
+                continue
+            message = text(t)
+            others = users[t] - {start}
+            if (len(message) >= MESSAGE_MIN and " " in message[:MESSAGE_MIN] and users[t] <= owned | set(candidates)
+                    and others & owned):
+                found.append("0x%x %r also in %s" % (t, message[:40], " ".join(hex(x) for x in sorted(others & owned))))
+        if found:
+            out[start] = "shared-message: " + "; ".join(found)
+    return out
+
+
+DOMAIN_WORDS = ("question", "outcome", "template")  # reviewed: concepts whose types are proved exchange (rule 6)
+DOMAIN_HEAD = 24  # the word must start this close to the target, before the text can run into the next literal
+
+
+def shape_chunk(chunk):
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    out = []
+    for start in chunk:
+        end, at = ENDS[start], TEXT[2] + start - TEXT[0]
+        digest, last = hashlib.sha256(), start
+        for address, size, name, op in md.disasm_lite(BLOB[at:at + end - start], start):
+            last = address + size
+            if (name == "call" or name[0] == "j") and op.startswith("0x"):
+                target = int(op, 16)
+                op = "L%x" % (target - start) if start <= target < end else "X"
+            elif "rip" in op:
+                op = RIP.sub("[rip]", op)
+            digest.update((name + " " + op + ";").encode())
+        out.append((start, (end - start, digest.hexdigest()) if last == end else None))
+    return out
+
+
+def shapes():
+    """Code shape: instructions with external branch targets and rip displacements masked."""
+    starts = [s for s in sorted(ENDS) if TEXT[0] <= s < TEXT[1]]
+    out = {}
+    with Pool(4) as pool:
+        for rows in pool.imap_unordered(shape_chunk, [starts[i:i + 500] for i in range(0, len(starts), 500)]):
+            out.update(rows)
+    return out
+
+
+def domain_messages(candidates, data, owned, shape):
+    """Rule 11: a candidate that loads a message naming a question, outcome or template, which no function loads
+    except owned functions, candidates and functions of the same code shape as the candidate, is owned. build()
+    repeats the rule until it owns nothing more, since owning a function can make its callees candidates."""
+    low, high, at = section(".rodata")
+    rodata = BLOB[at:at + high - low]
+    users = collections.defaultdict(set)
+    for start, targets in data.items():
+        for t in targets:
+            if low <= t < high:
+                users[t].add(start)
+    pool = set(candidates)
+
+    def text(t):
+        o = e = t - low
+        while e < len(rodata) and e - o < 200 and 32 <= rodata[e] < 127:
+            e += 1
+        return rodata[o:e].decode()
+
+    out = {}
+    for start in candidates:
+        found = []
+        for t in sorted(data[start]):
+            if not low <= t < high:
+                continue
+            message = text(t)
+            head = message[:MESSAGE_MIN]
+            if (len(message) >= MESSAGE_MIN and " " in head and shape.get(start)
+                    and all(u in owned or u in pool or shape.get(u) == shape[start] for u in users[t])
+                    and any(0 <= message.lower().find(w) < DOMAIN_HEAD for w in DOMAIN_WORDS)):
+                found.append("0x%x %r" % (t, message[:40]))
+        if found:
+            out[start] = "domain-message: " + "; ".join(found)
+    return out
 
 
 def render(header, rows):
@@ -239,7 +445,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="compare committed Location rows; write nothing")
     args = parser.parse_args()
-    rows, candidates, partial, functions, located, shared, callers = build()
+    rows, candidates, partial, functions, located, shared, callers, control = build()
     print("functions", functions, "Locations", located, "not decoded to the end", partial)
     print("exchange lines in more than", CODE_COPIES, "functions", shared)
     total = collections.Counter()
@@ -259,6 +465,15 @@ def main():
     specific = collections.Counter(c[5] or "none" for c in candidates)
     print("candidates by specific Location owner", sorted(specific.items()),
           "bytes", sum(c[2] for c in candidates if c[5]))
+    proved = collections.Counter(c[6].split()[0] for c in candidates if c[6])
+    print("candidates proved for another owner (rule 7)", sorted(proved.items()),
+          "functions", sum(proved.values()), "bytes", sum(c[2] for c in candidates if c[6]))
+    print("registered windows with the next_element body (rule 9 control)", sorted(control.items()))
+    dep = [c for c in candidates if c[7] and not c[5] and not c[6]]
+    print("candidates that are rmp_serde next_element specializations (rule 9)", len(dep),
+          "bytes", sum(c[2] for c in dep))
+    left = [c for c in candidates if not c[5] and not c[6] and not c[7]]
+    print("candidates left after rules 5, 7 and 9", len(left), "bytes", sum(c[2] for c in left))
     prior = list(csv.DictReader((HERE.parent / "RE-010-node115-exchange-mapped-inventory/inventory.tsv").open(), delimiter="\t"))
     state = {r[0]: r[3] for r in rows} | {c[0]: "candidate" for c in candidates}
     for source in ("bracketed", "src_cited"):
@@ -267,7 +482,8 @@ def main():
     tables = {"inventory.tsv": render(["start", "end", "bytes", "state", "registry", "exchange_locations",
                                          "other_components", "other_specific_locations", "type_owner_evidence"], rows),
               "candidates.tsv": render(["start", "end", "bytes", "callers", "location_owners",
-                                          "specific_location_owners"], candidates)}
+                                          "specific_location_owners", "proved_owner", "dependency_specialization"],
+                                         candidates)}
     if args.check:
         old = {r["start"]: r for r in csv.DictReader((HERE / "inventory.tsv").open(), delimiter="\t")}
         new = {r["start"]: r for r in csv.DictReader(io.StringIO(tables["inventory.tsv"]), delimiter="\t")}

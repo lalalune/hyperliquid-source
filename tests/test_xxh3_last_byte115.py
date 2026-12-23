@@ -13,10 +13,10 @@ class Xxh3LastByteTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = bytearray(m.TARGET.read_bytes())
-        cls.checked = m.verify(cls.data)
+        cls.checked = m.verify(bytes(cls.data))
 
     def alter(self, va, size, fn):
-        secs = m.unique_sections(self.data)
+        secs = m.unique_sections(bytes(self.data))
         pos = m.file_offset(secs, va, size)
         original = bytes(self.data[pos:pos + size])
         try:
@@ -48,13 +48,13 @@ class Xxh3LastByteTests(unittest.TestCase):
     def test_empty_hash_is_the_folded_empty_branch(self):
         # XXH3_64_empty = avalanche_XXH64(secret[56..64) ^ secret[64..72)).
         words = m.secret_words(bytes(self.data),
-                               m.unique_sections(self.data))
+                               m.unique_sections(bytes(self.data)))
         self.assertEqual(
             m._avalanche64_full(words[7] ^ words[8]), m.EMPTY_HASH)
 
     def test_secret_words_match_rodata(self):
         words = m.secret_words(bytes(self.data),
-                               m.unique_sections(self.data))
+                               m.unique_sections(bytes(self.data)))
         self.assertEqual(tuple(words), m.SECRET_WORDS)
         self.assertEqual(words[3] ^ words[4], m.C1_9TO16)
         self.assertEqual(words[5] ^ words[6], m.C2_9TO16)
@@ -140,6 +140,20 @@ class Xxh3LastByteTests(unittest.TestCase):
                 committed = (m.PACKET / name).read_bytes()
                 fresh = (dest / name).read_bytes()
                 self.assertEqual(fresh, committed, name)
+
+
+class ExactRol64GuardTests(unittest.TestCase):
+    def test_rol64_rejects_non_exact_int_and_bad_count(self):
+        class Word(int):
+            pass
+        self.assertEqual(m.rol64(1, 1), 2)
+        self.assertEqual(m.rol64(1, 63), 1 << 63)
+        self.assertEqual(m.rol64(0xFFFFFFFFFFFFFFFF, 63), 0xFFFFFFFFFFFFFFFF)
+        for args in ((True, 1), (1, True), (Word(1), 1), (1, Word(1)),
+                     (1, -1), (1, 64), (1, 65), (-1, 0), (1 << 64, 0),
+                     ((1 << 64) | 1, 1)):
+            with self.assertRaisesRegex(ValueError, "rol64"):
+                m.rol64(*args)
 
 
 if __name__ == '__main__':

@@ -23,21 +23,21 @@ This packet unifies all binary-backed `info-api` inventories directly against ra
 | Metric | Count |
 | --- | ---: |
 | Legacy closure Location FDEs (`RE-015-node115-info-api-closure`) | 131 |
-| Live registered `info-api` byte-windows (`0` extent mismatches) | 582 (`282,390 B`) |
+| Live registered `info-api` byte-windows (`0` extent mismatches) | 594 (`291,647 B`) |
 | Dispatcher-map FDEs (`0x29738e0`, `0x29ebca0`, 53 vtables) | 79 |
 | Query-chain FDEs (outer/inner polls, locked wrappers, timed closures) | 184 |
 | State-pointer reader FDEs | 21 |
 | `InfoResponse::serialize` wrapper / inner serializer FDEs (`0x2f00c30`, 55 jt entries) | 53 / 53 |
-| `src/`-cited FDEs across 7 crate paths | 80 |
-| Strictly `info-api`-bracketed residual `.eh_frame` FDEs | 23 |
-| **Unified `info-api`-owned `.eh_frame` FDEs** | **678 (`511,187 B`)** |
-| Owned non-panicking FDEs (outside 131 panic-Location FDEs) | 547 |
+| `src/`-cited FDEs across 7 crate paths, reached by a direct or GOT call from the info-api set | 132 (5 more cited but unreached, excluded) |
+| Strictly `info-api`-bracketed residual `.eh_frame` FDEs, reached by a direct call from the info-api set | 12 (10 more bracketed but unreached, excluded) |
+| **Unified `info-api`-owned `.eh_frame` FDEs** | **684 (`514,660 B`)** |
+| Owned non-panicking FDEs (outside 131 panic-Location FDEs) | 553 |
 | Sibling-owned FDEs cleanly excluded (`registered_elsewhere`) | 89 (`124,565 B`) |
-| Total inventory rows (`inventory.tsv`) | 767 |
+| Total inventory rows (`inventory.tsv`) | 773 |
 | Verified `.data.rel.ro` Locations / `InfoRequest` variants | 43/43 / 55/55 |
 | Verified `.rodata` literals / `.text` instruction anchors | 14/14 / 4/4 |
 | Verified `.rodata` jump tables (`0x5f45d0`, `0x5fff80`, `0x600060`, `0x600a70`, `0x642598`) | 5/5 (277 entries) |
-| Static `E8` call edges internal to owned set | 279 |
+| Static `E8` call edges internal to owned set | 290 |
 | Distinct uncompared outbound `E8` callees | 119 |
 
 `registered_elsewhere` partition (`89` FDEs, excluded from `info-api` ownership): `foundation: 68`, `dex-registry: 9`, `exchange: 4`, `fees: 3`, `risk: 3`, `assets: 1`, `staking: 1`.
@@ -68,6 +68,15 @@ and before the push on three vault-summary windows (`0x230f770`, `0x294ef80`, `0
 unknown; both inherited info-api from their source windows, so this inventory counts them only because they are
 registered under info-api.
 
+On 19 December the lead moved eight windows to orderbook (`0x23db9b0`, `0x23dbe90`, `0x23de9f0`,
+`0x23de360`, `0x234e5f0`, `0x236a2e0`, `0x2427800`, `0x2427470`). They are shared order-row renderers
+that orderbook, risk and action paths also call (RE-015-node115-info-api-order-render-owners). They left the inventory.
+`--generate` then gives 592 registered windows (`290,752 B`), 687 owned FDEs (`519,986 B`, 556 non-panicking),
+89 registered elsewhere and 776 rows. This folds in eight windows registered after the snapshot (`0x230c250`,
+`0x2351960`, `0x23d3510`, `0x23d3800`, `0x23ddd90`, `0x2df1660`, `0x2ee8d20`, `0x2f0eeb0`) and new `src/`
+citations. `0x23ddd90` (node115-xcopy-23ddd90) is a copy of an orderbook window and is still listed as info-api until
+the hourly copy job sets its owner again from its callers. `0x2df1660` carries the rust-core dependency tag.
+
 Since 18 December the check no longer fails when info-api windows are registered after the snapshot. It prints
 `registered_after_snapshot=N` and still requires every such window to start an exact `.eh_frame` FDE. All other
 checks, including the seven corruption controls and the sibling-leak check, still fail closed. Rerun `--generate`
@@ -80,3 +89,70 @@ to fold late windows in and review their owners.
 python3 research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --self-test
 python3 -m unittest tests.test_info_api_mapped_inventory_115 -v
 ```
+
+## Source-citation rule (2026-12-22)
+
+A hex address in a comment under an info-api source path used to make that FDE owned. That is not
+owner evidence: without a check the 2026-12-22 refresh gives 704 owned FDEs (541,180 B) instead of
+696 (532,995 B) under this rule, the difference coming from comments in src/info-api tests and response files and the
+residuals bracketed between them, and several of those are reached only from
+dex-registry, foundation or risk code. verify.py now keeps a src-cited FDE only when a direct E8 call
+from the binary-backed set (closure, registered, dispatcher, query chain, state readers, response
+serializers, key entrypoints) reaches it, directly or through other kept src-cited FDEs, with at most
+one pass-through hop over a foundation-registered window (generic serde_json field writers and query
+helpers sit between an info caller and its callee: 0x2f16170 -> 0x2ec5180 -> 0x2ead7e0,
+0x2f13750 -> 0x2ec1920 -> 0x2eaefc0, 0x2f18910 -> 0x2ec6470 -> 0x2eb8dd0, 0x2979e70 -> 0x29c7e40 ->
+0x2a3ceb0, 0x297a670 -> 0x29bdc90 -> 0x2a52620). The 6 cited but unreached FDEs (0x22b45c0, 0x22b5990,
+0x2a88650, 0x2ebafd0, 0x2f01c60, 0x2f063f0) are listed in records.json source_counts.src_cited_unreached
+and are not owned. 0x2ebafd0 is reached from 0x2f18c00 through 0x2f19990 by a tail jump, and 0x2f01c60
+only from dex-registry 0x2f16b80/0x2f16d90 through 0x2ebe140.
+Register-indirect calls and tail jumps are not followed (GOT calls are, since the GOT-call section below). The bracketed-residual rule was tightened
+the same way afterwards (next section).
+
+`--generate` now gives 595 registered windows (`291,705 B`), 696 owned FDEs (`532,995 B`, 565
+non-panicking), 89 registered elsewhere and 785 rows (offline.log). The two windows registered after
+the previous snapshot were reviewed: 0x2e4bdc0 (rayon LinkedList<Vec<80-byte row>> drop, dependency
+rust-alloc, reached from the L4 snapshot wrapper 0x273bd20 through 0x231e880) and 0x2f04f70
+(perpAnnotation view, called through GOT 0x64e6db8).
+
+## Bracketed-residual rule (2026-12-22, later)
+
+An unregistered FDE that sits between two info-api-owned FDEs used to be owned on address adjacency alone.
+That is not owner evidence either. Of the 22 bracketed FDEs, 10 are reached only from other components.
+Three are called directly from evm-rpc. Seven are lock-scope closures called from a foundation "lock scope" wrapper,
+and that wrapper is called from outside info-api:
+
+| Closure | Reached from |
+| --- | --- |
+| 0x29e8830 | evm-rpc 0x29eab90 (direct) and unregistered 0x2a2cb70 |
+| 0x2a38440, 0x2a39b80 | evm-rpc 0x2a24be0, 0x2a1f3b0 (direct) |
+| 0x2a4dc20 | 0x29c1ee0 <- 0x2b215d0 (owners.tsv: proved evm-rpc, evm_rpc/src/evm_rpc.rs:466) |
+| 0x2a54c40, 0x2a59160 | 0x29cae70 / 0x29b4360 <- 0x2af8be0 (proved consensus, node/src/consensus/server.rs:530) |
+| 0x2a5ac50 | 0x29be600 <- 0x2af7150 (proved consensus, node/src/consensus/execution_state.rs:128) |
+| 0x2a45950, 0x2a4fc50 | 0x29c61c0 / 0x29d80f0 <- 0x2af0660, 0x2cbbbe0 (node-runtime leads) |
+| 0x2a51460 | 0x29d0dd0 <- 0x2ad7140, 0x2cad9b0 (node-runtime leads) |
+
+The other 12 are reached from info-api query chains through the same kind of wrapper (for example
+0x29789a0 -> 0x29c3bc0 -> 0x2a44610 -> 0x297b8c0, 0x29780e0 -> 0x29d3de0 -> 0x2a389f0).
+verify.py now keeps a bracketed FDE only when a direct E8 call chain reaches it from the other
+info-api-owned FDEs. That is the same rule as for src-cited FDEs, with at most one foundation hop.
+The 10 above are listed in records.json source_counts.bracketed_unreached and are not owned.
+Their owners (evm-rpc, consensus, node-runtime) are leads from the caller walk and are not registered here.
+
+`--generate` now gives 594 registered windows (`291,647 B`), 683 owned FDEs (`512,818 B`, 552
+non-panicking), 89 registered elsewhere and 772 rows (offline.log). Ten owned rows dropped are the
+bracketed FDEs above. Three more changed because of registry changes on main since the previous snapshot:
+0x2ebed90 (now registered under risk, fp-p14-risk-health), 0x231a970 and 0x474dde0 (now registered under foundation).
+The caller walk behind the table is caller_walk.py; its output is in offline.log.
+
+## GOT calls (2026-12-22, later)
+
+The reach rule also follows `call/jmp [rip+disp32]` (FF 15 / FF 25) when the slot carries an
+R_X86_64_RELATIVE relocation whose addend is an FDE start. One FDE is added that way: 0x2f063f0 (1,842 B).
+Its .rela.dyn entry at file offset 0x14e3b0 fills GOT slot 0x64e7f28. The only rip-relative uses of that slot are
+`call [rip]` sites at 0x514d4c4, in the registered info-api Position row builder 0x514d080, and at 0x2c80135,
+in its unregistered twin 0x2c7fd80. src/info-api/src/position.rs and src/node115-risk-candidate-scan describe it as the
+info_server f_types/position.rs liquidation-price candidate scan. An earlier line here called it a Leverage
+serializer; that was wrong. owners.tsv lists it as an assets lead from inlined Locations only. No bracketed FDE
+comes back under the GOT rule. Refresh: 684 owned FDEs (514,660 B, 553 non-panicking), 594 registered, 773 rows.
+

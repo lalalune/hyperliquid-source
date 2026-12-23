@@ -11,3 +11,12 @@ $ python3 tools/byte_window_overlaps.py
 exit 0
 $ windows on /home/user/parts/action-wire-p05.tsv
 30 25306 bytes; 34 visit_map, 15 visit_seq; 5 with also
+
+== follow-up 2026-12-19: StakingLink variants Requested, TradingUser, StakingUser ==
+$ (cd research/work-items/RE-005-i3912-l1map-rmp-visitors-2/harness && cargo +1.95.0 build --release --offline --locked --features rmp)   (CARGO_TARGET_DIR=<scratch>, CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16, RUSTFLAGS=-C save-temps -C symbol-mangling-version=v0)
+error: could not compile family_b_bin (final link only)
+$ python3 research/work-items/RE-005-i3912-l1map-rmp-visitors-2/visitors.py --write <scratch>/release/deps
+51 windows 41109 bytes 38716 raw-equal 49 bodies 45 with all callee sizes equal {registered: 156, operand: 0, no duplicate-key text: 0}
+new: 0x596e320 850, 0x5996210 847; earlier 49 body digests unchanged
+$ python3 research/work-items/RE-005-i3912-l1map-rmp-visitors-2/visitors.py --verify --rebuild <scratch>/release/deps
+rebuild reproduces 51 windows; 36503 compiled functions

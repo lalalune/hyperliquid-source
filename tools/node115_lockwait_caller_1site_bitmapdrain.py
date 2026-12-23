@@ -95,6 +95,9 @@ def read(path):
 
 
 def toff(va):
+    # A bool/float va silently produced a bool/float offset.
+    if type(va) is not int:
+        raise TypeError('toff requires exact int va')
     return va - 0x1000
 
 
@@ -280,6 +283,12 @@ def parse_eh_frame(data):
 
 
 def sections(node):
+    # A bytearray/bytes-subclass image passed unchecked, so a mutable
+    # or subclassed buffer could be parsed as evidence, while a
+    # memoryview died later with a bare AttributeError.  Require the
+    # exact bytes read() returns.
+    if type(node) is not bytes:
+        raise ValueError("sections requires exact bytes data")
     e_shoff = struct.unpack_from("<Q", node, 0x28)[0]
     e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", node, 0x3A)
     secs = []

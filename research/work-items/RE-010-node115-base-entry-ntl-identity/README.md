@@ -69,3 +69,11 @@ python3 -m unittest tests/test_l1_shared_base_entry_ntl_115.py
 ```
 
 The offline build needs the vendored crates under `src/` named in `harness/Cargo.toml` `[patch.crates-io]`.
+
+## Relinks (2026-12-22)
+
+A rebuild in another checkout links the probe with other data displacements (rel32 fields only; calls fixed).
+The verifier then requires every byte outside the relocation fields to equal the archived body.bin, both direct
+call fields unchanged, and the archived body's full comparison report to equal the fresh build's apart from
+source_body_sha256. It keeps the archived body.bin and records.json, which the registry windows cite. See the
+2026-12-22 entry in offline.log.

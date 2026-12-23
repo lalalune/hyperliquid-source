@@ -72,8 +72,7 @@ def size_for_hw(hw):
     # float (NaN would size as 16, inf would loop forever), str and
     # int-subclass spellings never alias that return value.
     if type(hw) is not int or hw < 0:
-        raise ValueError("hw must be an exact non-negative integer: %r"
-                         % (hw,))
+        raise ValueError("hw must be an exact non-negative integer")
     if hw <= 8:
         return (3, 8)
     k = 4
@@ -85,8 +84,7 @@ def size_for_hw(hw):
 def allocation_bytes(n):
     """Allocation size for N entries, or raise on the overflow guard."""
     if type(n) is not int or n < 0:
-        raise ValueError("n must be an exact non-negative integer: %r"
-                         % (n,))
+        raise ValueError("n must be an exact non-negative integer")
     if n >> 59:
         raise AllocationError("N %d overflows the size guard" % n)
     return 16 * n + 8
@@ -229,8 +227,7 @@ def free_size(header_count):
     if type(header_count) is not int:
         # An int subclass overrides __and__ and spells the
         # header count the sized delete is computed from.
-        raise ValueError("header_count is not a qword: %r"
-                         % (header_count,))
+        raise ValueError("header_count is not a qword")
     return (16 * (header_count & MASK64) + 8) & MASK64
 
 

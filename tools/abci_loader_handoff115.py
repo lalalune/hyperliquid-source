@@ -16,6 +16,12 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 BINARY = ROOT / 'artifacts/node/115/hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 
@@ -406,6 +412,7 @@ PROJECTION = [
 
 
 def authenticate(data, expected=SHA256):
+    _require_fields('SHA256', 'hashlib')
     actual = hashlib.sha256(data).hexdigest()
     if actual != expected:
         raise ValueError('node #115 SHA-256 mismatch')
@@ -428,6 +435,7 @@ def _exact_field(record, name):
 
 
 def _exact_section_rows(secs):
+    _require_fields('_exact_field')
     if type(secs) not in (list, tuple):
         raise ValueError('invalid section rows')
     for sec in secs:
@@ -484,6 +492,7 @@ def _row_field(rows, label):
 
 
 def mapping(secs, va, size):
+    _require_fields('_exact_section_rows')
     if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid VA range')
     _exact_section_rows(secs)
@@ -498,6 +507,7 @@ def mapping(secs, va, size):
 
 
 def read_va(data, secs, va, size):
+    _require_fields('mapping')
     if type(data) not in (bytes, bytearray):
         raise ValueError('invalid input bytes')
     _, off = mapping(secs, va, size)
@@ -508,6 +518,7 @@ def read_va(data, secs, va, size):
 
 
 def unique_section(secs, name):
+    _require_fields('_exact_section_rows')
     if type(name) is not str:
         raise ValueError('section name must be exact str')
     _exact_section_rows(secs)
@@ -518,6 +529,7 @@ def unique_section(secs, name):
 
 
 def selected_fdes(data, secs):
+    _require_fields('FUNCTIONS', 'eh_frame_records', 'hashlib', 'mapping', 'read_va', 'unwind_index')
     index_secs, index = unwind_index(data)
     if index_secs != secs:
         raise ValueError('section mismatch between readers')
@@ -544,6 +556,7 @@ def selected_fdes(data, secs):
 
 
 def verify_window(data, secs, window):
+    _require_fields('read_va')
     if type(window) not in (list, tuple) or len(window) != 3:
         raise ValueError('window must be a label, address and expected bytes')
     label, address, expected = window
@@ -556,6 +569,7 @@ def verify_window(data, secs, window):
 
 
 def windows_table(data, secs):
+    _require_fields('WINDOWS', 'mapping', 'verify_window')
     out = []
     for entry in WINDOWS:
         label, va, _ = entry
@@ -566,6 +580,7 @@ def windows_table(data, secs):
 
 
 def fields_table(data, secs):
+    _require_fields('FIELDS', 'mapping', 'verify_window')
     out = []
     for label, va, expected, offset, width in FIELDS:
         raw = verify_window(data, secs, (label, va, expected))
@@ -579,6 +594,7 @@ def fields_table(data, secs):
 
 
 def decode_edge(data, secs, va):
+    _require_fields('read_va', 'struct')
     first = read_va(data, secs, va, 1)[0]
     if first in (0xe8, 0xe9):
         raw = read_va(data, secs, va, 5)
@@ -609,6 +625,7 @@ def decode_edge(data, secs, va):
 
 
 def edges_table(data, secs):
+    _require_fields('EDGES', 'decode_edge', 'mapping')
     out = []
     for label, va, expected in EDGES:
         kind, raw, target = decode_edge(data, secs, va)
@@ -620,6 +637,7 @@ def edges_table(data, secs):
 
 
 def selected_relocations(data, secs):
+    _require_fields('LOCATIONS', 'RELOCATIONS', 'struct', 'unique_section')
     if type(data) not in (bytes, bytearray):
         raise ValueError('invalid input bytes')
     sec = unique_section(secs, '.rela.dyn')
@@ -661,6 +679,7 @@ def selected_relocations(data, secs):
 
 
 def locations_table(data, secs, relocations):
+    _require_fields('LOCATIONS', 'mapping', 'read_va', 'struct')
     if type(relocations) is not dict:
         raise ValueError('invalid Location relocations')
     rows = []
@@ -685,6 +704,7 @@ def locations_table(data, secs, relocations):
 
 
 def references_table(data, secs):
+    _require_fields('REFERENCES', 'mapping', 'read_va', 'struct')
     rows = []
     for label, va, expected in REFERENCES:
         raw = read_va(data, secs, va, 7)
@@ -699,6 +719,7 @@ def references_table(data, secs):
 
 
 def tables_table(data, secs):
+    _require_fields('TABLES', 'mapping', 'read_va', 'struct')
     rows = []
     for label, base, targets in TABLES:
         for index, expected in enumerate(targets):
@@ -716,6 +737,7 @@ def tables_table(data, secs):
 
 
 def literals_table(data, secs):
+    _require_fields('LITERALS', 'mapping', 'read_va')
     rows = []
     for label, va, expected in LITERALS:
         raw = read_va(data, secs, va, len(expected))
@@ -731,6 +753,7 @@ def literals_table(data, secs):
 
 
 def copies_table(data, secs):
+    _require_fields('COPY_SITES', 'decode_edge', 'mapping', 'read_va', 'struct')
     rows = []
     for label, imm_va, call_va, load_va, expected_count in COPY_SITES:
         imm = read_va(data, secs, imm_va, 5)
@@ -765,6 +788,7 @@ def copies_table(data, secs):
 
 
 def projection_table(fields, copies):
+    _require_fields('PROJECTION', '_decimal_field', '_hex_field', '_row_field', '_table_rows')
     fields = _table_rows(fields, 5)
     copies = _table_rows(copies, 5)
     base = _hex_field(_row_field(fields, 'context_record_source')[4])
@@ -792,6 +816,7 @@ def projection_table(fields, copies):
 
 
 def stitch_table(data, secs, copies):
+    _require_fields('STITCH', '_decimal_field', '_table_rows', 'read_va', 'struct')
     sizes = {label: _decimal_field(row[4]) for label, row in _table_rows(copies, 5).items()}
     rows = []
     for label, base_va, base_op, slot_va, slot_op, copy_name in STITCH:
@@ -815,6 +840,7 @@ def stitch_table(data, secs, copies):
 
 
 def expanded_projection_table(fields, copies):
+    _require_fields('_decimal_field', '_hex_field', '_row_field', '_table_rows')
     fields = _table_rows(fields, 5)
     lengths = {label: _decimal_field(row[4]) for label, row in _table_rows(copies, 5).items()}
     base = _hex_field(_row_field(fields, 'expanded_output_base')[4])
@@ -846,6 +872,7 @@ def expanded_projection_table(fields, copies):
 
 
 def forwarding_table(fields, expanded):
+    _require_fields('_hex_field', '_row_field', '_table_rows')
     fields = _table_rows(fields, 5)
     expanded = _table_rows(expanded, 6)
     rows = []
@@ -870,6 +897,7 @@ def forwarding_table(fields, expanded):
 
 def clone_guard_table(data, secs):
     # Decode only this pinned sequence: count * 2**shift must fit both tests.
+    _require_fields('mapping', 'read_va', 'struct')
     initial = read_va(data, secs, 0x55ea0b8, 42)
     if (initial[:2] != b'\x48\xbb' or initial[10:13] != b'\x49\x8b\xaf' or
             initial[17:24] != b'\x49\x89\xec\x49\xc1\xe4\x05' or
@@ -899,6 +927,7 @@ def clone_guard_table(data, secs):
 
 
 def collect(data, check_digest=True):
+    _require_fields('authenticate', 'clone_guard_table', 'copies_table', 'edges_table', 'expanded_projection_table', 'fields_table', 'forwarding_table', 'literals_table', 'locations_table', 'projection_table', 'references_table', 'sections', 'selected_fdes', 'selected_relocations', 'stitch_table', 'tables_table', 'windows_table')
     if check_digest:
         authenticate(data)
     secs = sections(data)
@@ -927,6 +956,7 @@ def collect(data, check_digest=True):
 
 
 def emit(out, tables):
+    _require_fields('SHA256', 'csv', 'json')
     out.mkdir(parents=True, exist_ok=True)
     for filename in sorted(tables):
         header, rows = tables[filename]

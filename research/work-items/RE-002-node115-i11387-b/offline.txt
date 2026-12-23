@@ -1,0 +1,189 @@
+artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 NEEDED libstdc++.so.6 libssl.so.3 libcrypto.so.3 libgcc_s.so.1 libm.so.6 libc.so.6 ld-linux-x86-64.so.2
+relocations 1467 distinct 563 provider/version pairs 52
+verneed 53 without named relocation [('ld-linux-x86-64.so.2', 'GLIBC_2.3')]
+work/i11387-b/base c691eb2319e55bdd25f21a864a4f00374e26debfa66b8b312d4a643ea3d3f62b NEEDED libstdc++.so.6 libgcc_s.so.1 libm.so.6 libc.so.6 ld-linux-x86-64.so.2
+relocations 1287 distinct 416 provider/version pairs 42
+verneed 43 without named relocation [('ld-linux-x86-64.so.2', 'GLIBC_2.3')]
+work/i11387-b/release/hl-node 1effe7a097066e7e22227cd355bfd8bc7cf144a6bba63dd66dbceecebe72004f NEEDED libstdc++.so.6 libgcc_s.so.1 libm.so.6 libc.so.6 ld-linux-x86-64.so.2 libssl.so.3 libcrypto.so.3
+relocations 1292 distinct 421 provider/version pairs 44
+verneed 45 without named relocation [('ld-linux-x86-64.so.2', 'GLIBC_2.3')]
+added libcrypto.so.3 OPENSSL_3.0.0 X509_VERIFY_PARAM_set1_host STB_GLOBAL STT_FUNC 6 0
+added libcrypto.so.3 OPENSSL_3.0.0 X509_VERIFY_PARAM_set1_ip STB_GLOBAL STT_FUNC 6 0
+added libcrypto.so.3 OPENSSL_3.0.0 X509_VERIFY_PARAM_set_hostflags STB_GLOBAL STT_FUNC 6 0
+added libssl.so.3 OPENSSL_3.0.0 SSL_ctrl STB_GLOBAL STT_FUNC 6 0
+added libssl.so.3 OPENSSL_3.0.0 SSL_get0_param STB_GLOBAL STT_FUNC 6 0
+range 0x5bab7f0 0x5bab900
+range 0x5bac020 0x5bac238
+0x5bab832 0x64ec070 SSL_ctrl mov r15, qword ptr [rsp + 0x30] | mov r14, qword ptr [rsp + 0x38] | mov rdi, r12 | mov esi, 0x37 | xor edx, edx | mov rcx, r15
+0x5bac0b3 0x64ec078 SSL_get0_param cmp qword ptr [rsp + 0x20], rax | jne 0x5bac1e8 | mov r15, qword ptr [r14] | cmp byte ptr [r14 + 9], 0 | je 0x5bac188 | mov rdi, r15
+0x5bac0c4 0x64ec090 X509_VERIFY_PARAM_set_hostflags je 0x5bac188 | mov rdi, r15 | call qword ptr [rip + 0x93ffbf] | mov rbp, rax | mov rdi, rax | mov esi, 4
+0x5bac162 0x64ec098 X509_VERIFY_PARAM_set1_host test r12, r12 | lea rax, [rip - 0x5774a58] | cmove r13, rax | mov rdi, rbp | mov rsi, r13 | mov rdx, r12
+0x5bac1be 0x64ec0a0 X509_VERIFY_PARAM_set1_ip mov rcx, qword ptr [rsp + 0x48] | mov qword ptr [rsp + 0xc], rcx | mov edx, 0x10 | mov dword ptr [rsp + 8], eax | lea rsi, [rsp + 8] | mov rdi, rbp
+range 0x1175e62 0x1175eea
+0x1175e8c 0x11b6a38 SSL_ctrl jne 0x1175e96 | xor r12d, r12d | mov rdi, r13 | mov esi, 0x37 | xor edx, edx | mov rcx, r15
+0x1175e99 0x11b6a40 SSL_get0_param xor edx, edx | mov rcx, r15 | call qword ptr [rip + 0x40ba6] | test eax, eax | jle 0x1175edd | mov rdi, r13
+0x1175eaa 0x11b6a48 X509_VERIFY_PARAM_set_hostflags jle 0x1175edd | mov rdi, r13 | call qword ptr [rip + 0x40ba1] | mov r12, rax | mov rdi, rax | mov esi, 4
+0x1175ed1 0x11b6a58 X509_VERIFY_PARAM_set1_host mov rsi, rbx | call qword ptr [rip + 0x40b8a] | jmp 0x1175ed7 | mov rdi, r12 | mov rsi, r15 | mov rdx, r14
+0x1175ec0 0x11b6a50 X509_VERIFY_PARAM_set1_ip call qword ptr [rip + 0x40b98] | test rbx, rbx | je 0x1175ec8 | mov edx, 0x10 | mov rdi, r12 | mov rsi, rbx
+rejected flags flags
+rejected call set duplicate call
+new requirements [('libcrypto.so.3', 'OPENSSL_3.0.0'), ('libssl.so.3', 'OPENSSL_3.0.0')]
+remaining missing requirements [('libc.so.6', 'GLIBC_2.15'), ('libc.so.6', 'GLIBC_2.27'), ('libc.so.6', 'GLIBC_2.29'), ('libc.so.6', 'GLIBC_2.39'), ('libc.so.6', 'GLIBC_2.5'), ('libc.so.6', 'GLIBC_2.6'), ('libc.so.6', 'GLIBC_2.7'), ('libc.so.6', 'GLIBC_2.9')]
+extra requirements []
+missing 179 [('-', 1), ('libc.so.6', 88), ('libcrypto.so.3', 25), ('libgcc_s.so.1', 2), ('libm.so.6', 2), ('libssl.so.3', 28), ('libstdc++.so.6', 33)]
+missing 1 - VER_NDX_LOCAL posix_spawn_file_actions_addchdir STB_WEAK STT_NOTYPE 6 0
+missing 1 libc.so.6 GLIBC_2.15 posix_spawnp STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.17 secure_getenv STB_GLOBAL STT_FUNC 7 0
+missing 1 libc.so.6 GLIBC_2.2.5 __libc_current_sigrtmax STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 __res_init STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 _exit STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 _exit STB_GLOBAL STT_FUNC 7 0
+missing 1 libc.so.6 GLIBC_2.2.5 chdir STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 chroot STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 creat STB_GLOBAL STT_FUNC 7 0
+missing 1 libc.so.6 GLIBC_2.2.5 dup2 STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 environ STB_GLOBAL STT_OBJECT 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 execvp STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 fchmod STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 fork STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 freeaddrinfo STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 gai_strerror STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 getaddrinfo STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 getgrgid_r STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 getgrouplist STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 getpid STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 getrlimit STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 gnu_get_libc_version STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 isatty STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 kill STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 madvise STB_GLOBAL STT_FUNC 7 0
+missing 1 libc.so.6 GLIBC_2.2.5 mprotect STB_GLOBAL STT_FUNC 7 0
+missing 1 libc.so.6 GLIBC_2.2.5 open STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 posix_spawn_file_actions_adddup2 STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 posix_spawn_file_actions_destroy STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 posix_spawn_file_actions_init STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 posix_spawnattr_destroy STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 posix_spawnattr_init STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 posix_spawnattr_setflags STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 posix_spawnattr_setpgroup STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 posix_spawnattr_setsigdefault STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 pthread_mutex_lock STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 pthread_mutex_unlock STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 readlink STB_GLOBAL STT_FUNC 7 0
+missing 1 libc.so.6 GLIBC_2.2.5 recvmsg STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 sbrk STB_GLOBAL STT_FUNC 7 0
+missing 1 libc.so.6 GLIBC_2.2.5 sched_yield STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 sendmsg STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 setenv STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 setgid STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 setgroups STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 setpgid STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 setrlimit STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 setsid STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 setuid STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 shutdown STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 sigaddset STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 sigemptyset STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 sigfillset STB_GLOBAL STT_FUNC 7 0
+missing 1 libc.so.6 GLIBC_2.2.5 socketpair STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 statvfs STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 strchr STB_GLOBAL STT_FUNC 7 0
+missing 1 libc.so.6 GLIBC_2.2.5 strcpy STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 strcpy STB_GLOBAL STT_FUNC 7 0
+missing 1 libc.so.6 GLIBC_2.2.5 strncpy STB_GLOBAL STT_FUNC 7 0
+missing 1 libc.so.6 GLIBC_2.2.5 waitid STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.2.5 waitpid STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.27 copy_file_range STB_WEAK STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.29 posix_spawn_file_actions_addchdir_np STB_WEAK STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.3 __ctype_b_loc STB_GLOBAL STT_FUNC 7 0
+missing 1 libc.so.6 GLIBC_2.3 freeifaddrs STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.3 getifaddrs STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.3 sendfile64 STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.3.2 __register_atfork STB_GLOBAL STT_FUNC 7 0
+missing 1 libc.so.6 GLIBC_2.3.2 epoll_ctl STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.3.2 epoll_wait STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.3.4 sched_getaffinity STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.3.4 sched_getaffinity STB_GLOBAL STT_FUNC 7 0
+missing 1 libc.so.6 GLIBC_2.3.4 sched_setaffinity STB_GLOBAL STT_FUNC 7 0
+missing 1 libc.so.6 GLIBC_2.32 pthread_sigmask STB_GLOBAL STT_FUNC 7 0
+missing 1 libc.so.6 GLIBC_2.34 pthread_getname_np STB_GLOBAL STT_FUNC 7 0
+missing 1 libc.so.6 GLIBC_2.34 pthread_mutex_trylock STB_GLOBAL STT_FUNC 7 0
+missing 1 libc.so.6 GLIBC_2.34 pthread_mutexattr_destroy STB_GLOBAL STT_FUNC 7 0
+missing 1 libc.so.6 GLIBC_2.34 pthread_mutexattr_init STB_GLOBAL STT_FUNC 7 0
+missing 1 libc.so.6 GLIBC_2.34 pthread_mutexattr_settype STB_GLOBAL STT_FUNC 7 0
+missing 1 libc.so.6 GLIBC_2.39 pidfd_getpid STB_WEAK STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.39 pidfd_spawnp STB_WEAK STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.4 linkat STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.5 splice STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.6 __sched_cpucount STB_GLOBAL STT_FUNC 7 0
+missing 1 libc.so.6 GLIBC_2.6 sched_getcpu STB_GLOBAL STT_FUNC 7 0
+missing 1 libc.so.6 GLIBC_2.7 eventfd STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.9 epoll_create1 STB_GLOBAL STT_FUNC 6 0
+missing 1 libc.so.6 GLIBC_2.9 pipe2 STB_GLOBAL STT_FUNC 6 0
+missing 1 libcrypto.so.3 OPENSSL_3.0.0 BIO_clear_flags STB_GLOBAL STT_FUNC 6 0
+missing 1 libcrypto.so.3 OPENSSL_3.0.0 BIO_get_data STB_GLOBAL STT_FUNC 6 0
+missing 1 libcrypto.so.3 OPENSSL_3.0.0 BIO_meth_free STB_GLOBAL STT_FUNC 6 0
+missing 1 libcrypto.so.3 OPENSSL_3.0.0 BIO_meth_new STB_GLOBAL STT_FUNC 6 0
+missing 1 libcrypto.so.3 OPENSSL_3.0.0 BIO_meth_set_create STB_GLOBAL STT_FUNC 6 0
+missing 1 libcrypto.so.3 OPENSSL_3.0.0 BIO_meth_set_ctrl STB_GLOBAL STT_FUNC 6 0
+missing 1 libcrypto.so.3 OPENSSL_3.0.0 BIO_meth_set_destroy STB_GLOBAL STT_FUNC 6 0
+missing 1 libcrypto.so.3 OPENSSL_3.0.0 BIO_meth_set_puts STB_GLOBAL STT_FUNC 6 0
+missing 1 libcrypto.so.3 OPENSSL_3.0.0 BIO_meth_set_read STB_GLOBAL STT_FUNC 6 0
+missing 1 libcrypto.so.3 OPENSSL_3.0.0 BIO_meth_set_write STB_GLOBAL STT_FUNC 6 0
+missing 1 libcrypto.so.3 OPENSSL_3.0.0 BIO_new STB_GLOBAL STT_FUNC 6 0
+missing 1 libcrypto.so.3 OPENSSL_3.0.0 BIO_set_data STB_GLOBAL STT_FUNC 6 0
+missing 1 libcrypto.so.3 OPENSSL_3.0.0 BIO_set_flags STB_GLOBAL STT_FUNC 6 0
+missing 1 libcrypto.so.3 OPENSSL_3.0.0 BIO_set_init STB_GLOBAL STT_FUNC 6 0
+missing 1 libcrypto.so.3 OPENSSL_3.0.0 CRYPTO_get_ex_new_index STB_GLOBAL STT_FUNC 6 0
+missing 1 libcrypto.so.3 OPENSSL_3.0.0 ERR_get_error_all STB_GLOBAL STT_FUNC 6 0
+missing 1 libcrypto.so.3 OPENSSL_3.0.0 ERR_lib_error_string STB_GLOBAL STT_FUNC 6 0
+missing 1 libcrypto.so.3 OPENSSL_3.0.0 ERR_reason_error_string STB_GLOBAL STT_FUNC 6 0
+missing 1 libcrypto.so.3 OPENSSL_3.0.0 EVP_PKEY_free STB_GLOBAL STT_FUNC 6 0
+missing 1 libcrypto.so.3 OPENSSL_3.0.0 OpenSSL_version_num STB_GLOBAL STT_FUNC 6 0
+missing 1 libcrypto.so.3 OPENSSL_3.0.0 X509_STORE_add_cert STB_GLOBAL STT_FUNC 6 0
+missing 1 libcrypto.so.3 OPENSSL_3.0.0 X509_STORE_new STB_GLOBAL STT_FUNC 6 0
+missing 1 libcrypto.so.3 OPENSSL_3.0.0 X509_free STB_GLOBAL STT_FUNC 6 0
+missing 1 libcrypto.so.3 OPENSSL_3.0.0 X509_up_ref STB_GLOBAL STT_FUNC 6 0
+missing 1 libcrypto.so.3 OPENSSL_3.0.0 X509_verify_cert_error_string STB_GLOBAL STT_FUNC 6 0
+missing 1 libgcc_s.so.1 GCC_3.0 _Unwind_GetIP STB_GLOBAL STT_FUNC 7 0
+missing 1 libgcc_s.so.1 GCC_3.3 _Unwind_Backtrace STB_GLOBAL STT_FUNC 7 0
+missing 1 libm.so.6 GLIBC_2.29 exp STB_GLOBAL STT_FUNC 6 0
+missing 1 libm.so.6 GLIBC_2.29 pow STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 OPENSSL_init_ssl STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 SSL_CTX_ctrl STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 SSL_CTX_free STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 SSL_CTX_get_cert_store STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 SSL_CTX_new STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 SSL_CTX_set_cert_store STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 SSL_CTX_set_cipher_list STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 SSL_CTX_set_default_verify_paths STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 SSL_CTX_set_options STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 SSL_CTX_set_verify STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 SSL_CTX_up_ref STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 SSL_CTX_use_PrivateKey STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 SSL_CTX_use_certificate STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 SSL_connect STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 SSL_do_handshake STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 SSL_free STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 SSL_get_error STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 SSL_get_ex_data STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 SSL_get_rbio STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 SSL_get_verify_result STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 SSL_new STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 SSL_read_ex STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 SSL_set_bio STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 SSL_set_ex_data STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 SSL_set_verify STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 SSL_shutdown STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 SSL_write_ex STB_GLOBAL STT_FUNC 6 0
+missing 1 libssl.so.3 OPENSSL_3.0.0 TLS_method STB_GLOBAL STT_FUNC 6 0
+missing 9 libstdc++.so.6 CXXABI_1.3 _ZTVN10__cxxabiv117__class_type_infoE STB_GLOBAL STT_OBJECT 1 16
+missing 1 libstdc++.so.6 CXXABI_1.3 _ZTVN10__cxxabiv119__pointer_type_infoE STB_GLOBAL STT_OBJECT 1 16
+missing 1 libstdc++.so.6 CXXABI_1.3 _ZTVN10__cxxabiv120__function_type_infoE STB_GLOBAL STT_OBJECT 1 16
+missing 21 libstdc++.so.6 CXXABI_1.3 _ZTVN10__cxxabiv120__si_class_type_infoE STB_GLOBAL STT_OBJECT 1 16
+missing 1 libstdc++.so.6 CXXABI_1.3 __cxa_pure_virtual STB_WEAK STT_FUNC 1 0
+extra 4 [('libc.so.6', 4)]
+extra 1 libc.so.6 GLIBC_2.2.5 calloc STB_GLOBAL STT_FUNC 6 0
+extra 1 libc.so.6 GLIBC_2.2.5 flock STB_GLOBAL STT_FUNC 6 0
+extra 1 libc.so.6 GLIBC_2.2.5 fsync STB_GLOBAL STT_FUNC 6 0
+extra 1 libc.so.6 GLIBC_2.2.5 posix_memalign STB_GLOBAL STT_FUNC 6 0

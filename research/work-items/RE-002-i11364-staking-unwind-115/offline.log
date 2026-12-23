@@ -1,0 +1,219 @@
+RE-002 #11364 / #3928 staking unwind supplement: raw command log
+date: 2026-12-23T01:05:33Z
+checkout: 8474daa2db555ae4a1ca57c95a199635e1547352
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+host: Linux 7.0.0-44-generic x86_64
+
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --plan | awk {print $1} | sort | uniq -c
+     16 crate
+     79 rustc
+
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --plan
+crate research/work-items/RE-001-i3917-bridge-retain-predicates/probe
+crate research/work-items/RE-001-i3928-core-logic-wave1/profile_harness
+crate research/work-items/RE-001-node115-foundation-map-drop-visit-seq/harness
+crate research/work-items/RE-001-node115-staking-link-unit/probe
+crate research/work-items/RE-001-node115-state-json-readers/harness
+crate research/work-items/RE-002-node115-trading-state-encoders/harness
+crate research/work-items/RE-002-node115-vendored-p16-json-readers
+crate research/work-items/RE-008-i3928-stake-writers-115
+crate research/work-items/RE-008-i3928-staking-proposal
+crate research/work-items/RE-008-i3928-staking-rmp-low
+crate research/work-items/RE-008-i3928-staking-rows-rmp
+crate research/work-items/RE-008-i3928-staking-user-times
+crate research/work-items/RE-008-i3928-staking-validator-rmp
+crate research/work-items/RE-008-node115-staking-pretty-json-pair/harness
+crate research/work-items/RE-008-node115-staking-record-writers/harness
+crate research/work-items/RE-009-i3923-staking-user-state-default-115/probe
+rustc research/work-items/RE-001-i3928-core-logic-wave1/adm_logic.rs
+rustc research/work-items/RE-001-i3928-core-logic-wave1/adm_stubs.rs
+rustc research/work-items/RE-001-i3928-core-logic-wave1/dh_logic.rs
+rustc research/work-items/RE-001-i3928-core-logic-wave1/dh_stubs.rs
+rustc research/work-items/RE-001-i3928-core-logic-wave1/wq_drain.rs
+rustc research/work-items/RE-001-i3928-core-logic-wave3/staking_iter_chain.rs
+rustc research/work-items/RE-001-node115-action-tracker-writers/replies.rs
+rustc research/work-items/RE-001-node115-residual-staking-proposal/proposal.rs
+rustc research/work-items/RE-008-i3928-active-signer-filter-115/probe.rs
+rustc research/work-items/RE-008-i3928-current-stakes-115/allocator.rs
+rustc research/work-items/RE-008-i3928-current-stakes-115/probe.rs
+rustc research/work-items/RE-008-i3928-staking-batch-gate-115/gate.rs
+rustc research/work-items/RE-008-i3928-staking-owner-lookup-115/lookup.rs
+rustc research/work-items/RE-008-i3928-staking-profile-signer-115/lookup.rs
+rustc research/work-items/RE-008-i3928-staking-retired-writer-115/enc.rs
+rustc research/work-items/RE-008-i3928-staking-signer-lookup-115/lookup.rs
+rustc research/work-items/RE-008-i3928-staking-user-state-115/enc.rs
+rustc research/work-items/RE-008-i3928-staking-validator-borrowed-115/enc.rs
+rustc research/work-items/RE-008-i3928-staking-validator-owned-115/enc.rs
+rustc research/work-items/RE-008-node115-staking-identity-batch-12/probe.rs
+rustc research/work-items/RE-008-node115-staking-identity-batch-14/probe.rs
+rustc research/work-items/RE-008-node115-staking-identity-batch-15/probe.rs
+rustc research/work-items/RE-008-node115-staking-identity-batch-16/probe.rs
+rustc research/work-items/RE-008-node115-staking-identity-batch-18/probe.rs
+rustc research/work-items/RE-008-node115-staking-identity-batch-19/probe.rs
+rustc research/work-items/RE-008-node115-staking-identity-batch-20/probe.rs
+rustc research/work-items/RE-008-node115-staking-identity-batch-21/probe.rs
+rustc research/work-items/RE-008-node115-staking-identity-batch-22/probe.rs
+rustc research/work-items/RE-008-node115-staking-identity-batch-23/probe.rs
+rustc research/work-items/RE-008-node115-staking-identity-batch-24/probe.rs
+rustc research/work-items/RE-008-node115-staking-identity-batch-25/probe.rs
+rustc research/work-items/RE-008-staking-byte-sequences/cleanup.rs
+rustc research/work-items/RE-008-staking-current-collector-3daca10/rows.rs
+rustc research/work-items/RE-008-staking-delegation-json/delegation.rs
+rustc research/work-items/RE-008-staking-delegation-json/tree.rs
+rustc research/work-items/RE-008-staking-delegations-bytes/delegations.rs
+rustc research/work-items/RE-008-staking-drain-collect-3d70460/probe.rs
+rustc research/work-items/RE-008-staking-epoch-bytes/epoch.rs
+rustc research/work-items/RE-008-staking-expiry-collector-3d6e9d0/users.rs
+rustc research/work-items/RE-008-staking-guard-3c377b0/probe.rs
+rustc research/work-items/RE-008-staking-jail-weights-3d6f520/probe.rs
+rustc research/work-items/RE-008-staking-jailed-history-420bba0/bounds.rs
+rustc research/work-items/RE-008-staking-jailed-history-420bba0/probe.rs
+rustc research/work-items/RE-008-staking-json-state/roots.rs
+rustc research/work-items/RE-008-staking-owner-minima-3d70a50/probe.rs
+rustc research/work-items/RE-008-staking-profile-signers-3dc9ec0/bounds.rs
+rustc research/work-items/RE-008-staking-profile-signers-3dc9ec0/bridge.rs
+rustc research/work-items/RE-008-staking-profile-signers-3dc9ec0/probe.rs
+rustc research/work-items/RE-008-staking-proposal-bin-480c840/category.rs
+rustc research/work-items/RE-008-staking-proposal-bin-480c840/weight.rs
+rustc research/work-items/RE-008-staking-restore-3c374e0/cases.rs
+rustc research/work-items/RE-008-staking-restore-3c374e0/combined.rs
+rustc research/work-items/RE-008-staking-restore-3c374e0/restore.rs
+rustc research/work-items/RE-008-staking-restore-collect-3d6eee0/probe.rs
+rustc research/work-items/RE-008-staking-restore-filter-4230920/probe.rs
+rustc research/work-items/RE-008-staking-retired-37c1f00/probe.rs
+rustc research/work-items/RE-008-staking-retired-json-3c39420/bounds.rs
+rustc research/work-items/RE-008-staking-retired-json-3c39420/probe.rs
+rustc research/work-items/RE-008-staking-signer-rows-3dbfff0/bounds.rs
+rustc research/work-items/RE-008-staking-signer-rows-3dbfff0/bridge.rs
+rustc research/work-items/RE-008-staking-signer-rows-3dbfff0/probe.rs
+rustc research/work-items/RE-008-staking-state-json-3c38550/state.rs
+rustc research/work-items/RE-008-staking-token-delegate/checks.rs
+rustc research/work-items/RE-008-staking-token-delegate/delegate.rs
+rustc research/work-items/RE-008-staking-tracker-writers/tracker.rs
+rustc research/work-items/RE-008-staking-unit-expiry-37c0a80/bounds.rs
+rustc research/work-items/RE-008-staking-unit-expiry-37c0a80/bridge.rs
+rustc research/work-items/RE-008-staking-unit-expiry-37c0a80/probe.rs
+rustc research/work-items/RE-008-staking-validator-stakes-bytes/rows.rs
+rustc research/work-items/RE-008-staking-validator-stakes-bytes/stakes.rs
+rustc research/work-items/RE-008-staking-vote-expiry-4230410/probe.rs
+rustc research/work-items/RE-008-staking-vote-locks-4221ca0/check.rs
+rustc research/work-items/RE-008-staking-vote-locks-4221ca0/layout.rs
+rustc research/work-items/RE-008-staking-vote-locks-4221ca0/locks.rs
+rustc research/work-items/RE-008-staking-vote-locks-4221ca0/rows.rs
+rustc research/work-items/RE-008-staking-vote-map-bytes/proposal-rows.rs
+rustc research/work-items/RE-008-staking-vote-map-bytes/proposal.rs
+rustc research/work-items/RE-008-staking-vote-map-bytes/vote-rows.rs
+rustc research/work-items/RE-008-staking-vote-map-bytes/vote.rs
+
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --build   (two runs: first all packets, second after adding the p12 source harness; cargo jobs 3; one JSON line per harness)
+{"name": "research/work-items/RE-001-i3917-bridge-retain-predicates/probe", "functions": 812, "bound": 532, "new_windows": 2956, "new_equal": 2823, "seconds": 6, "note": ""}
+{"name": "research/work-items/RE-001-i3928-core-logic-wave1/profile_harness", "functions": 3896, "bound": 2927, "new_windows": 1060, "new_equal": 1046, "seconds": 46, "note": ""}
+{"name": "research/work-items/RE-001-node115-foundation-map-drop-visit-seq/harness", "functions": 29194, "bound": 24913, "new_windows": 50663, "new_equal": 50763, "seconds": 163, "note": ""}
+{"name": "research/work-items/RE-001-node115-staking-link-unit/probe", "functions": 691, "bound": 514, "new_windows": 6, "new_equal": 8, "seconds": 8, "note": ""}
+{"name": "research/work-items/RE-001-node115-state-json-readers/harness", "functions": 13577, "bound": 8413, "new_windows": 2946, "new_equal": 2944, "seconds": 94, "note": ""}
+{"name": "research/work-items/RE-002-node115-vendored-p16-json-readers", "functions": 2225, "bound": 979, "new_windows": 339, "new_equal": 334, "seconds": 16, "note": ""}
+{"name": "research/work-items/RE-008-i3928-stake-writers-115", "functions": 217, "bound": 68, "new_windows": 131, "new_equal": 96, "seconds": 4, "note": ""}
+{"name": "research/work-items/RE-008-i3928-staking-proposal", "functions": 616, "bound": 175, "new_windows": 118, "new_equal": 146, "seconds": 8, "note": ""}
+{"name": "research/work-items/RE-008-i3928-staking-rmp-low", "functions": 40, "bound": 9, "new_windows": 12, "new_equal": 12, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-i3928-staking-rows-rmp", "functions": 160, "bound": 45, "new_windows": 0, "new_equal": 0, "seconds": 1, "note": ""}
+{"name": "research/work-items/RE-008-i3928-staking-user-times", "functions": 32, "bound": 12, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-i3928-staking-validator-rmp", "functions": 97, "bound": 29, "new_windows": 0, "new_equal": 0, "seconds": 1, "note": ""}
+{"name": "research/work-items/RE-008-node115-staking-pretty-json-pair/harness", "functions": 826, "bound": 496, "new_windows": 293, "new_equal": 293, "seconds": 11, "note": ""}
+{"name": "research/work-items/RE-008-node115-staking-record-writers/harness", "functions": 1194, "bound": 769, "new_windows": 889, "new_equal": 884, "seconds": 7, "note": ""}
+{"name": "research/work-items/RE-009-i3923-staking-user-state-default-115/probe", "functions": 485, "bound": 453, "new_windows": 11, "new_equal": 11, "seconds": 5, "note": ""}
+{"name": "research/work-items/RE-001-i3928-core-logic-wave1/adm_logic.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0432]: unresolved import `adm_stubs`"}
+{"name": "research/work-items/RE-001-i3928-core-logic-wave1/adm_stubs.rs", "functions": 3, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-001-i3928-core-logic-wave1/dh_logic.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0432]: unresolved import `dh_stubs`"}
+{"name": "research/work-items/RE-001-i3928-core-logic-wave1/dh_stubs.rs", "functions": 1, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-001-i3928-core-logic-wave1/wq_drain.rs", "functions": 5, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-001-i3928-core-logic-wave3/staking_iter_chain.rs", "functions": 19, "bound": 6, "new_windows": 5, "new_equal": 5, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-001-node115-action-tracker-writers/replies.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error: couldn't read `research/work-items/RE-001-node115-action-tracker-writers/map.rs`: No such file or directory (os error 2)"}
+{"name": "research/work-items/RE-001-node115-residual-staking-proposal/proposal.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0583]: file not found for module `l1_map`"}
+{"name": "research/work-items/RE-008-i3928-active-signer-filter-115/probe.rs", "functions": 4, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-i3928-current-stakes-115/allocator.rs", "functions": 6, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-i3928-current-stakes-115/probe.rs", "functions": 23, "bound": 3, "new_windows": 6, "new_equal": 6, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-i3928-staking-batch-gate-115/gate.rs", "functions": 1, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-i3928-staking-owner-lookup-115/lookup.rs", "functions": 1, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-i3928-staking-profile-signer-115/lookup.rs", "functions": 3, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-i3928-staking-retired-writer-115/enc.rs", "functions": 5, "bound": 1, "new_windows": 7, "new_equal": 7, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-i3928-staking-signer-lookup-115/lookup.rs", "functions": 1, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-i3928-staking-user-state-115/enc.rs", "functions": 8, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-i3928-staking-validator-borrowed-115/enc.rs", "functions": 12, "bound": 3, "new_windows": 3, "new_equal": 3, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-i3928-staking-validator-owned-115/enc.rs", "functions": 8, "bound": 2, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-node115-staking-identity-batch-12/probe.rs", "functions": 10, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-node115-staking-identity-batch-14/probe.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0700]: hidden type for `impl Iterator<Item = (Address, wei::Wei)>` captures lifetime that does not appear in bounds"}
+{"name": "research/work-items/RE-008-node115-staking-identity-batch-15/probe.rs", "functions": 19, "bound": 7, "new_windows": 38, "new_equal": 38, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-node115-staking-identity-batch-16/probe.rs", "functions": 15, "bound": 3, "new_windows": 0, "new_equal": 2, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-node115-staking-identity-batch-18/probe.rs", "functions": 18, "bound": 7, "new_windows": 55, "new_equal": 55, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-node115-staking-identity-batch-19/probe.rs", "functions": 24, "bound": 8, "new_windows": 5, "new_equal": 5, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-node115-staking-identity-batch-20/probe.rs", "functions": 16, "bound": 4, "new_windows": 25, "new_equal": 25, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-node115-staking-identity-batch-21/probe.rs", "functions": 25, "bound": 8, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-node115-staking-identity-batch-22/probe.rs", "functions": 34, "bound": 12, "new_windows": 33, "new_equal": 33, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-node115-staking-identity-batch-23/probe.rs", "functions": 16, "bound": 3, "new_windows": 1, "new_equal": 1, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-node115-staking-identity-batch-24/probe.rs", "functions": 18, "bound": 7, "new_windows": 1, "new_equal": 1, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-node115-staking-identity-batch-25/probe.rs", "functions": 88, "bound": 18, "new_windows": 10, "new_equal": 10, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-staking-byte-sequences/cleanup.rs", "functions": 12, "bound": 2, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-staking-current-collector-3daca10/rows.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0425]: cannot find type `Rows` in this scope"}
+{"name": "research/work-items/RE-008-staking-delegation-json/delegation.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error: cannot find derive macro `Ser` in this scope"}
+{"name": "research/work-items/RE-008-staking-delegation-json/tree.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0433]: cannot find module or crate `btree_map` in this scope"}
+{"name": "research/work-items/RE-008-staking-delegations-bytes/delegations.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0433]: cannot find module or crate `rmp_serde` in this scope"}
+{"name": "research/work-items/RE-008-staking-drain-collect-3d70460/probe.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0583]: file not found for module `l1_map`"}
+{"name": "research/work-items/RE-008-staking-epoch-bytes/epoch.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error: cannot find derive macro `De` in this scope"}
+{"name": "research/work-items/RE-008-staking-expiry-collector-3d6e9d0/users.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0425]: cannot find type `Key` in this scope"}
+{"name": "research/work-items/RE-008-staking-guard-3c377b0/probe.rs", "functions": 5, "bound": 4, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-staking-jail-weights-3d6f520/probe.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0583]: file not found for module `base`"}
+{"name": "research/work-items/RE-008-staking-jailed-history-420bba0/bounds.rs", "functions": 26, "bound": 7, "new_windows": 11, "new_equal": 11, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-staking-jailed-history-420bba0/probe.rs", "functions": 30, "bound": 11, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-staking-json-state/roots.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error: cannot find derive macro `Ser` in this scope"}
+{"name": "research/work-items/RE-008-staking-owner-minima-3d70a50/probe.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0583]: file not found for module `base`"}
+{"name": "research/work-items/RE-008-staking-profile-signers-3dc9ec0/bounds.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0425]: cannot find type `Key` in this scope"}
+{"name": "research/work-items/RE-008-staking-profile-signers-3dc9ec0/bridge.rs", "functions": 5, "bound": 2, "new_windows": 3, "new_equal": 3, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-staking-profile-signers-3dc9ec0/probe.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0432]: unresolved import `bridge`"}
+{"name": "research/work-items/RE-008-staking-proposal-bin-480c840/category.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0432]: unresolved import `de`"}
+{"name": "research/work-items/RE-008-staking-proposal-bin-480c840/weight.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0433]: cannot find module or crate `de` in this scope"}
+{"name": "research/work-items/RE-008-staking-restore-3c374e0/cases.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0422]: cannot find struct, variant or union type `State` in this scope"}
+{"name": "research/work-items/RE-008-staking-restore-3c374e0/combined.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0425]: cannot find type `State` in this scope"}
+{"name": "research/work-items/RE-008-staking-restore-3c374e0/restore.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0425]: cannot find type `LazyLock` in this scope"}
+{"name": "research/work-items/RE-008-staking-restore-collect-3d6eee0/probe.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0433]: cannot find module or crate `tikv_jemallocator` in this scope"}
+{"name": "research/work-items/RE-008-staking-restore-filter-4230920/probe.rs", "functions": 4, "bound": 1, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-staking-retired-37c1f00/probe.rs", "functions": 3, "bound": 1, "new_windows": 1, "new_equal": 1, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-staking-retired-json-3c39420/bounds.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0432]: unresolved import `serde`"}
+{"name": "research/work-items/RE-008-staking-retired-json-3c39420/probe.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0432]: unresolved import `serde`"}
+{"name": "research/work-items/RE-008-staking-signer-rows-3dbfff0/bounds.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0425]: cannot find type `Address` in this scope"}
+{"name": "research/work-items/RE-008-staking-signer-rows-3dbfff0/bridge.rs", "functions": 12, "bound": 3, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-staking-signer-rows-3dbfff0/probe.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0432]: unresolved import `bridge`"}
+{"name": "research/work-items/RE-008-staking-state-json-3c38550/state.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error: couldn't read `research/work-items/RE-008-staking-state-json-3c38550/body.rs`: No such file or directory (os error 2)"}
+{"name": "research/work-items/RE-008-staking-token-delegate/checks.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0433]: too many leading `super` keywords"}
+{"name": "research/work-items/RE-008-staking-token-delegate/delegate.rs", "functions": 3, "bound": 1, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-staking-tracker-writers/tracker.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error: cannot find derive macro `Serialize` in this scope"}
+{"name": "research/work-items/RE-008-staking-unit-expiry-37c0a80/bounds.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0425]: cannot find type `L1Map` in this scope"}
+{"name": "research/work-items/RE-008-staking-unit-expiry-37c0a80/bridge.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-staking-unit-expiry-37c0a80/probe.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0432]: unresolved import `bridge`"}
+{"name": "research/work-items/RE-008-staking-validator-stakes-bytes/rows.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0432]: unresolved import `types`"}
+{"name": "research/work-items/RE-008-staking-validator-stakes-bytes/stakes.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error: cannot find derive macro `De` in this scope"}
+{"name": "research/work-items/RE-008-staking-vote-expiry-4230410/probe.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0433]: cannot find module or crate `tikv_jemallocator` in this scope"}
+{"name": "research/work-items/RE-008-staking-vote-locks-4221ca0/check.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0432]: unresolved import `governance`"}
+{"name": "research/work-items/RE-008-staking-vote-locks-4221ca0/layout.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0425]: cannot find type `L1Map` in this scope"}
+{"name": "research/work-items/RE-008-staking-vote-locks-4221ca0/locks.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0432]: unresolved imports `super::Address`, `super::governance`, `super::time`"}
+{"name": "research/work-items/RE-008-staking-vote-locks-4221ca0/rows.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0433]: cannot find module or crate `btree_map` in this scope"}
+{"name": "research/work-items/RE-008-staking-vote-map-bytes/proposal-rows.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0432]: unresolved import `types`"}
+{"name": "research/work-items/RE-008-staking-vote-map-bytes/proposal.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error: cannot find derive macro `De` in this scope"}
+{"name": "research/work-items/RE-008-staking-vote-map-bytes/vote-rows.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error[E0432]: unresolved import `types`"}
+{"name": "research/work-items/RE-008-staking-vote-map-bytes/vote.rs", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error: cannot find derive macro `De` in this scope"}
+{"name": "research/work-items/RE-002-node115-trading-state-encoders/harness", "functions": 23873, "bound": 7826, "new_windows": 3454, "new_equal": 3463, "seconds": 136, "note": ""}
+
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --report
+{
+ "-:no-compiled-binding": 61,
+ "-:not-a-compared-complete-fde-window": 23,
+ "bulk:equal": 454,
+ "bulk:padding": 4,
+ "bulk-open:not-built": 76,
+ "bulk-open:other-build": 2,
+ "this-packet:equal": 115,
+ "this-packet:padding": 1,
+ "variants:equal": 31
+}
+
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
+check ok 767 rows; 230 mutated-record controls rejected; {"-:no-compiled-binding": 61, "-:not-a-compared-complete-fde-window": 23, "bulk:equal": 454, "bulk:padding": 4, "bulk-open:not-built": 76, "bulk-open:other-build": 2, "this-packet:equal": 115, "this-packet:padding": 1, "variants:equal": 31}

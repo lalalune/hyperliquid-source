@@ -22,7 +22,7 @@ impl TokenInfo {
 
     /// Wei per size unit.
     pub fn wei_per_sz(&self) -> NonZeroU64 {
-        self.factor().unwrap()
+        crate::spot_meta::wei_per_sz(self.factor())
     }
 }
 
@@ -63,7 +63,7 @@ pub struct SpotMeta {
 
 impl SpotMeta {
     pub fn token(&self, token: usize) -> &TokenInfo {
-        self.token_infos.get(token).unwrap()
+        crate::spot_meta::token(&self.token_infos, token)
     }
 }
 

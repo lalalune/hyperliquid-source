@@ -1,0 +1,356 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 object archive 4ea390258bc438022e3c88b4e89b9b2c356c21f9cbde0b69124fedff0889e11c
+{'recorded_operands': 260, 'checked_operands': 49, 'by_literals': 4, 'functions': 4, 'bytes': 12467, 'raw_equal': 11286}
+unjailed 0x3f9dae2 c644240702
+unjailed 0x3f9db8d 807c2407020f85230c0000
+unjailed 0x3f9dd45 0fb68424e900000088442407
+unjailed 0x3f9e131 0fb64c240780e101
+unjailed 0x3f9e1a9 888c24a0010000
+VoteGlobalAction::EnableQuoteToken 0x3f98550 0x3f98e2a FDE 0x1281fc8 LSDA 0x319bbc target ef19fe772e859bea5500fb69b60929c2848f4b99c2a4056d22d7167b69796aa2 caller 0x4730610 0x473153d e80e7086ff slice 0x647d9a8
+  candidate 2266 24f8c30c2e1617a7c29f0194cefcfbeaba4dbfc0ab6fc599f058de4c16c4d843
+  required 2266 24f8c30c2e1617a7c29f0194cefcfbeaba4dbfc0ab6fc599f058de4c16c4d843
+  plain 2305 4910c37990bcfeed84d4d951032347f36f84695e0c4f43dfe344ccbae08aefba
+ raw 2030 fixed 2022 of 2266 kinds {4: 27, 9: 16, 2: 18} unwind OK
+ call 119 0x3ef1a90 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error
+ call 229 0x3f479f0 _ZN80_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$serde_core..de..MapAccess$GT$13next_key_seed12has_next_key
+ GOT 323 0x64df508 memcpy import
+ call 331 0x3ef34a0 _ZN10serde_json2de21Deserializer$LT$R$GT$7end_map
+ GOT 358 0x64df508 memcpy import
+ call 427 0x3f38b20 _ZN4core3ptr57drop_in_place$LT$std..io..error..repr_bitpacked..Repr$GT$
+ call 511 0x3f4cb30 _ZN80_$LT$serde_json..de..SeqAccess$LT$R$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed16has_next_element
+ call 583 0x3ef3110 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_u64
+ call 665 0x3f479f0 _ZN80_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$serde_core..de..MapAccess$GT$13next_key_seed12has_next_key
+ GOT 740 0x64e08f8 parse_str 0x5c56b60
+ call 1083 0x3ef1b00 _ZN10serde_json2de21Deserializer$LT$R$GT$12ignore_value
+ call 1131 0x3ef3110 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_u64
+ call 1196 0x3fd2570 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$16deserialize_bool
+ call 1248 0x3f4cb30 _ZN80_$LT$serde_json..de..SeqAccess$LT$R$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed16has_next_element
+ call 1284 0x3fd2570 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$16deserialize_bool
+ GOT 1485 0x64df508 memcpy import
+ call 1493 0x3ef3560 _ZN10serde_json2de21Deserializer$LT$R$GT$7end_seq
+ GOT 1520 0x64df508 memcpy import
+ GOT 1595 0x64df4a0 _rjem_sdallocx 0x635de30
+ call 1612 0x3f3ee20 _ZN4core3ptr90drop_in_place$LT$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$GT$
+ GOT 1654 0x64df508 memcpy import
+ call 1666 0x3f38b20 _ZN4core3ptr57drop_in_place$LT$std..io..error..repr_bitpacked..Repr$GT$
+ GOT 1682 0x64df4a0 _rjem_sdallocx 0x635de30
+ GOT 1717 0x64df508 memcpy import
+ call 1768 0x3ef1a90 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error
+ vtable 1787 0x647b348 0x5c4f180
+ call 1794 0x45a8f80 _ZN10serde_core2de5Error14invalid_length
+ vtable 1851 0x647b348 0x5c4f180
+ call 1861 0x45a8f80 _ZN10serde_core2de5Error14invalid_length
+ formatter 1913 0x46dd7f0 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+ call 1935 0x46f32c0 _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+ vtable 1961 0x6480c60 0x46de150
+ call 1974 0x3ef2ab0 _ZN10serde_json2de21Deserializer$LT$R$GT$17peek_invalid_type
+ call 1988 0x4671240 _ZN10serde_json5error5Error12fix_position
+ formatter 2063 0x46dd7f0 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+ location 2087 0x647dd08 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+ GOT 2093 0x64df520 panic_const_add_overflow 0x1681da0
+ location 2100 0x647f5e8 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1849 17
+ GOT 2106 0x64df848 panic_const_sub_overflow 0x1681e40
+ location 2113 0x647f5d0 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1838 17
+ GOT 2119 0x64df848 panic_const_sub_overflow 0x1681e40
+ location 2126 0x647f5d0 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1838 17
+ GOT 2132 0x64df520 panic_const_add_overflow 0x1681da0
+ location 2141 0x647f5e8 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1849 17
+ GOT 2147 0x64df520 panic_const_add_overflow 0x1681da0
+ GOT 2170 0x64df4a0 _rjem_sdallocx 0x635de30
+ call 2178 0x63f0a50 _Unwind_Resume
+ call 2194 0x3f20500 _ZN4core3ptr145drop_in_place$LT$core..result..Result$LT$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$C$serde_json..error..Error$GT$$GT$
+ call 2212 0x3f20500 _ZN4core3ptr145drop_in_place$LT$core..result..Result$LT$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$C$serde_json..error..Error$GT$$GT$
+ call 2230 0x3f20500 _ZN4core3ptr145drop_in_place$LT$core..result..Result$LT$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$C$serde_json..error..Error$GT$$GT$
+ call 2248 0x3f20500 _ZN4core3ptr145drop_in_place$LT$core..result..Result$LT$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$C$serde_json..error..Error$GT$$GT$
+ call 2256 0x63f0a50 _Unwind_Resume
+ GOT 2262 0x64df4c0 panic_in_cleanup 0x1680cab
+ operands {'symbol': 45, 'strings': 2, 'data': 8, 'bytes': 6}
+CValidatorAction::Register 0x3f9da00 0x3f9ea22 FDE 0x1282214 LSDA 0x31a010 target 42e4ceadb629a57023bac4f60d6251cc7bb131d9ee2727ab905408c8f52fb400 caller 0x44b41f0 0x44b432f e8cc96aeff slice 0x647d838
+  candidate 4130 4685f874ee66c1689a1b99d48425ea3e4d971e2d07a96dabe4a62310e6349eec
+  required 4248 09f0254dab40510b41cecf52829ffa7e178432f43dbb8091c415c02347b8090b
+  plain 3916 d1bd2cd5074918ee7cdcb0b247f64737be0d6ee5058854d4bfdaac27839c92ff
+ raw 3773 fixed 3754 of 4130 kinds {4: 42, 9: 20, 2: 32} unwind OK
+ call 135 0x3ef1a90 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error
+ call 265 0x3f479f0 _ZN80_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$serde_core..de..MapAccess$GT$13next_key_seed12has_next_key
+ GOT 340 0x64e08f8 parse_str 0x5c56b60
+ call 762 0x3ef1a90 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error
+ call 819 0x3fd2570 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$16deserialize_bool
+ call 908 0x4120320 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct
+ call 1019 0x3ef2dc0 _ZN10serde_json2de21Deserializer$LT$R$GT$18deserialize_number
+ call 1075 0x3ef1a90 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error
+ call 1153 0x3f4cb30 _ZN80_$LT$serde_json..de..SeqAccess$LT$R$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed16has_next_element
+ call 1193 0x4120320 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct
+ call 1262 0x3ef3560 _ZN10serde_json2de21Deserializer$LT$R$GT$7end_seq
+ call 1408 0x3f4cb30 _ZN80_$LT$serde_json..de..SeqAccess$LT$R$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed16has_next_element
+ call 1445 0x3fd2570 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$16deserialize_bool
+ call 1523 0x3ef1a90 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error
+ call 1587 0x3ef1a90 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error
+ formatter 1714 0x46dd7f0 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+ call 1736 0x46f32c0 _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+ call 1818 0x45a8ef0 _ZN10serde_core2de5Error13unknown_field
+ call 1986 0x3f4cb30 _ZN80_$LT$serde_json..de..SeqAccess$LT$R$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed16has_next_element
+ GOT 2037 0x64df4a0 _rjem_sdallocx 0x635de30
+ GOT 2070 0x64df4a0 _rjem_sdallocx 0x635de30
+ call 2112 0x3f38b20 _ZN4core3ptr57drop_in_place$LT$std..io..error..repr_bitpacked..Repr$GT$
+ GOT 2211 0x64df4a0 _rjem_sdallocx 0x635de30
+ call 2269 0x3ef2dc0 _ZN10serde_json2de21Deserializer$LT$R$GT$18deserialize_number
+ GOT 2553 0x64df4a0 _rjem_sdallocx 0x635de30
+ GOT 2582 0x64df4a0 _rjem_sdallocx 0x635de30
+ call 2621 0x3ef34a0 _ZN10serde_json2de21Deserializer$LT$R$GT$7end_map
+ GOT 2838 0x64df4a0 _rjem_sdallocx 0x635de30
+ GOT 2934 0x64df4a0 _rjem_sdallocx 0x635de30
+ formatter 3015 0x46dd7f0 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+ call 3037 0x46f32c0 _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+ call 3066 0x3f41970 _ZN4core3ptr89drop_in_place$LT$node115_alt_trading_action_deserialize..validator..CValidatorProfile$GT$
+ vtable 3087 0x647b348 0x5c4f180
+ call 3094 0x45a8f80 _ZN10serde_core2de5Error14invalid_length
+ vtable 3116 0x647b348 0x5c4f180
+ call 3126 0x45a8f80 _ZN10serde_core2de5Error14invalid_length
+ GOT 3147 0x64df4a0 _rjem_sdallocx 0x635de30
+ GOT 3188 0x64df4a0 _rjem_sdallocx 0x635de30
+ GOT 3217 0x64df4a0 _rjem_sdallocx 0x635de30
+ call 3239 0x3f38b20 _ZN4core3ptr57drop_in_place$LT$std..io..error..repr_bitpacked..Repr$GT$
+ GOT 3255 0x64df4a0 _rjem_sdallocx 0x635de30
+ call 3266 0x4671240 _ZN10serde_json5error5Error12fix_position
+ formatter 3363 0x46dd7f0 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+ call 3398 0x46f32c0 _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+ formatter 3471 0x46dd7f0 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+ call 3506 0x46f32c0 _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+ formatter 3579 0x46dd7f0 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+ call 3614 0x46f32c0 _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+ call 3662 0x3ef1a90 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error
+ call 3724 0x3ef1a90 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error
+ vtable 3736 0x6481e20 0x44dcbd0
+ call 3749 0x3ef2ab0 _ZN10serde_json2de21Deserializer$LT$R$GT$17peek_invalid_type
+ location 3778 0x647dd08 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+ GOT 3784 0x64df520 panic_const_add_overflow 0x1681da0
+ location 3826 0x647dd08 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+ GOT 3835 0x64df520 panic_const_add_overflow 0x1681da0
+ location 3844 0x647f5e8 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1849 17
+ GOT 3850 0x64df848 panic_const_sub_overflow 0x1681e40
+ location 3857 0x647f5d0 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1838 17
+ GOT 3863 0x64df848 panic_const_sub_overflow 0x1681e40
+ location 3870 0x647f5d0 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1838 17
+ GOT 3876 0x64df520 panic_const_add_overflow 0x1681da0
+ location 3885 0x647f5e8 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1849 17
+ GOT 3891 0x64df520 panic_const_add_overflow 0x1681da0
+ GOT 3924 0x64df4a0 _rjem_sdallocx 0x635de30
+ call 3932 0x63f0a50 _Unwind_Resume
+ call 3956 0x3f41970 _ZN4core3ptr89drop_in_place$LT$node115_alt_trading_action_deserialize..validator..CValidatorProfile$GT$
+ call 3964 0x63f0a50 _Unwind_Resume
+ call 3980 0x3f20400 _ZN4core3ptr143drop_in_place$LT$core..result..Result$LT$node115_alt_trading_action_deserialize..validator..CValidatorAction$C$serde_json..error..Error$GT$$GT$
+ call 3998 0x3f20400 _ZN4core3ptr143drop_in_place$LT$core..result..Result$LT$node115_alt_trading_action_deserialize..validator..CValidatorAction$C$serde_json..error..Error$GT$$GT$
+ call 4016 0x3f20400 _ZN4core3ptr143drop_in_place$LT$core..result..Result$LT$node115_alt_trading_action_deserialize..validator..CValidatorAction$C$serde_json..error..Error$GT$$GT$
+ call 4034 0x3f20400 _ZN4core3ptr143drop_in_place$LT$core..result..Result$LT$node115_alt_trading_action_deserialize..validator..CValidatorAction$C$serde_json..error..Error$GT$$GT$
+ GOT 4046 0x64df4c0 panic_in_cleanup 0x1680cab
+ call 4105 0x63f0a50 _Unwind_Resume
+ call 4118 0x3f41970 _ZN4core3ptr89drop_in_place$LT$node115_alt_trading_action_deserialize..validator..CValidatorProfile$GT$
+ call 4126 0x63f0a50 _Unwind_Resume
+ operands {'symbol': 67, 'bytes': 15, 'strings': 3, 'data': 9}
+VoteGlobalAction::ModifyNonCirculatingSupply 0x3fa3970 0x3fa484d FDE 0x1282508 LSDA 0x31a55c target 98b2818297f755bccd9361d95d47fa31727af4bbd9cec0efb229706b58345ed1 caller 0x4730610 0x4730e02 e8692b87ff slice 0x647d9e8
+  candidate 3805 4ae6a01834dbd3fbbc51f1d71ae2c3b9563eb73ac7bb7494701c2d03c1d3226d
+  required 3805 4ae6a01834dbd3fbbc51f1d71ae2c3b9563eb73ac7bb7494701c2d03c1d3226d
+  plain 3775 68a8c1d4e8cb66de4806b4c0d5c1d62c891725086819e8a28443b5e3e2810a46
+ raw 3453 fixed 3433 of 3805 kinds {4: 41, 9: 21, 2: 31} unwind OK
+ call 119 0x3ef1a90 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error
+ call 272 0x3f479f0 _ZN80_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$serde_core..de..MapAccess$GT$13next_key_seed12has_next_key
+ GOT 357 0x64e08f8 parse_str 0x5c56b60
+ call 524 0x3ef1b00 _ZN10serde_json2de21Deserializer$LT$R$GT$12ignore_value
+ call 657 0x3ef3110 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_u64
+ call 922 0x3fc9d70 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_seq
+ call 1017 0x3fc9d70 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_seq
+ call 1148 0x3f4cb30 _ZN80_$LT$serde_json..de..SeqAccess$LT$R$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed16has_next_element
+ call 1186 0x3ef3110 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_u64
+ GOT 1267 0x64df508 memcpy import
+ call 1275 0x3ef3560 _ZN10serde_json2de21Deserializer$LT$R$GT$7end_seq
+ GOT 1302 0x64df508 memcpy import
+ call 1372 0x3f38b20 _ZN4core3ptr57drop_in_place$LT$std..io..error..repr_bitpacked..Repr$GT$
+ call 1412 0x3ef1a90 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error
+ call 1438 0x3f4cb30 _ZN80_$LT$serde_json..de..SeqAccess$LT$R$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed16has_next_element
+ formatter 1558 0x46dd7f0 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+ call 1585 0x46f32c0 _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+ call 1624 0x3fc9d70 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_seq
+ formatter 1702 0x46dd7f0 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+ call 1734 0x46f32c0 _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+ call 1762 0x3f4cb30 _ZN80_$LT$serde_json..de..SeqAccess$LT$R$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed16has_next_element
+ formatter 1844 0x46dd7f0 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+ call 1866 0x46f32c0 _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+ vtable 1924 0x647b348 0x5c4f180
+ call 1931 0x45a8f80 _ZN10serde_core2de5Error14invalid_length
+ call 1968 0x3fc9d70 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_seq
+ vtable 2198 0x647b348 0x5c4f180
+ call 2208 0x45a8f80 _ZN10serde_core2de5Error14invalid_length
+ GOT 2256 0x64df4a0 _rjem_sdallocx 0x635de30
+ call 2301 0x3ef1a90 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error
+ call 2328 0x3ef1a90 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error
+ GOT 2400 0x64df4a0 _rjem_sdallocx 0x635de30
+ GOT 2434 0x64df4a0 _rjem_sdallocx 0x635de30
+ GOT 2487 0x64df508 memcpy import
+ call 2495 0x3ef34a0 _ZN10serde_json2de21Deserializer$LT$R$GT$7end_map
+ GOT 2522 0x64df508 memcpy import
+ GOT 2598 0x64df4a0 _rjem_sdallocx 0x635de30
+ call 2615 0x3f3ee20 _ZN4core3ptr90drop_in_place$LT$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$GT$
+ GOT 2658 0x64df508 memcpy import
+ call 2670 0x3f38b20 _ZN4core3ptr57drop_in_place$LT$std..io..error..repr_bitpacked..Repr$GT$
+ GOT 2686 0x64df4a0 _rjem_sdallocx 0x635de30
+ GOT 2722 0x64df508 memcpy import
+ call 2790 0x3ef1a90 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error
+ vtable 2837 0x647b348 0x5c4f180
+ call 2847 0x45a8f80 _ZN10serde_core2de5Error14invalid_length
+ call 2890 0x3ef1a90 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error
+ vtable 2915 0x6480920 0x46dde50
+ call 2928 0x3ef2ab0 _ZN10serde_json2de21Deserializer$LT$R$GT$17peek_invalid_type
+ call 2942 0x4671240 _ZN10serde_json5error5Error12fix_position
+ formatter 3008 0x46dd7f0 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+ call 3043 0x46f32c0 _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+ formatter 3095 0x46dd7f0 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+ call 3130 0x46f32c0 _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+ formatter 3182 0x46dd7f0 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+ call 3217 0x46f32c0 _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+ call 3283 0x3ef1a90 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error
+ call 3328 0x3ef1a90 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error
+ call 3373 0x3ef1a90 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error
+ location 3385 0x647dd08 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+ GOT 3391 0x64df520 panic_const_add_overflow 0x1681da0
+ location 3398 0x647f5e8 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1849 17
+ GOT 3404 0x64df848 panic_const_sub_overflow 0x1681e40
+ location 3411 0x647f5d0 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1838 17
+ GOT 3417 0x64df848 panic_const_sub_overflow 0x1681e40
+ location 3424 0x647f5d0 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1838 17
+ GOT 3430 0x64df520 panic_const_add_overflow 0x1681da0
+ location 3439 0x647f5e8 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1849 17
+ GOT 3445 0x64df520 panic_const_add_overflow 0x1681da0
+ location 3486 0x647dd08 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+ GOT 3492 0x64df520 panic_const_add_overflow 0x1681da0
+ call 3632 0x3f20500 _ZN4core3ptr145drop_in_place$LT$core..result..Result$LT$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$C$serde_json..error..Error$GT$$GT$
+ call 3653 0x3f20500 _ZN4core3ptr145drop_in_place$LT$core..result..Result$LT$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$C$serde_json..error..Error$GT$$GT$
+ call 3674 0x3f20500 _ZN4core3ptr145drop_in_place$LT$core..result..Result$LT$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$C$serde_json..error..Error$GT$$GT$
+ call 3692 0x3f20500 _ZN4core3ptr145drop_in_place$LT$core..result..Result$LT$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$C$serde_json..error..Error$GT$$GT$
+ GOT 3700 0x64df4c0 panic_in_cleanup 0x1680cab
+ GOT 3747 0x64df4a0 _rjem_sdallocx 0x635de30
+ GOT 3793 0x64df4a0 _rjem_sdallocx 0x635de30
+ call 3801 0x63f0a50 _Unwind_Resume
+ operands {'symbol': 68, 'bytes': 12, 'strings': 3, 'data': 10}
+VoteGlobalAction::SetAqav2InterestEnabled 0x3fb33e0 0x3fb3cba FDE 0x1282b40 LSDA 0x31b28c target 871e663444e8871d36808c7b29c732d98e549b76fcbce40a4a35dcd0c76fcaaa caller 0x4730610 0x4730aa6 e8352988ff slice 0x647d8c8
+  candidate 2266 b8125b311ae294c8d9423f6cd240a253d108dfa82efb446138810895ef4fc0ef
+  required 2266 b8125b311ae294c8d9423f6cd240a253d108dfa82efb446138810895ef4fc0ef
+  plain 2305 61272f4c3924aa85d7e5b8b62d55daed21b27a2efa798b0a10e95e1ba005e60e
+ raw 2030 fixed 2022 of 2266 kinds {4: 27, 9: 16, 2: 18} unwind OK
+ call 119 0x3ef1a90 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error
+ call 229 0x3f479f0 _ZN80_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$serde_core..de..MapAccess$GT$13next_key_seed12has_next_key
+ GOT 323 0x64df508 memcpy import
+ call 331 0x3ef34a0 _ZN10serde_json2de21Deserializer$LT$R$GT$7end_map
+ GOT 358 0x64df508 memcpy import
+ call 427 0x3f38b20 _ZN4core3ptr57drop_in_place$LT$std..io..error..repr_bitpacked..Repr$GT$
+ call 511 0x3f4cb30 _ZN80_$LT$serde_json..de..SeqAccess$LT$R$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed16has_next_element
+ call 583 0x3ef3110 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_u64
+ call 665 0x3f479f0 _ZN80_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$serde_core..de..MapAccess$GT$13next_key_seed12has_next_key
+ GOT 740 0x64e08f8 parse_str 0x5c56b60
+ call 1083 0x3ef1b00 _ZN10serde_json2de21Deserializer$LT$R$GT$12ignore_value
+ call 1131 0x3ef3110 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_u64
+ call 1196 0x3fd2570 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$16deserialize_bool
+ call 1248 0x3f4cb30 _ZN80_$LT$serde_json..de..SeqAccess$LT$R$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed16has_next_element
+ call 1284 0x3fd2570 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$16deserialize_bool
+ GOT 1485 0x64df508 memcpy import
+ call 1493 0x3ef3560 _ZN10serde_json2de21Deserializer$LT$R$GT$7end_seq
+ GOT 1520 0x64df508 memcpy import
+ GOT 1595 0x64df4a0 _rjem_sdallocx 0x635de30
+ call 1612 0x3f3ee20 _ZN4core3ptr90drop_in_place$LT$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$GT$
+ GOT 1654 0x64df508 memcpy import
+ call 1666 0x3f38b20 _ZN4core3ptr57drop_in_place$LT$std..io..error..repr_bitpacked..Repr$GT$
+ GOT 1682 0x64df4a0 _rjem_sdallocx 0x635de30
+ GOT 1717 0x64df508 memcpy import
+ call 1768 0x3ef1a90 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error
+ vtable 1787 0x647b348 0x5c4f180
+ call 1794 0x45a8f80 _ZN10serde_core2de5Error14invalid_length
+ vtable 1851 0x647b348 0x5c4f180
+ call 1861 0x45a8f80 _ZN10serde_core2de5Error14invalid_length
+ formatter 1913 0x46dd7f0 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+ call 1935 0x46f32c0 _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom
+ vtable 1961 0x6481900 0x46dde70
+ call 1974 0x3ef2ab0 _ZN10serde_json2de21Deserializer$LT$R$GT$17peek_invalid_type
+ call 1988 0x4671240 _ZN10serde_json5error5Error12fix_position
+ formatter 2063 0x46dd7f0 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt
+ location 2087 0x647dd08 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+ GOT 2093 0x64df520 panic_const_add_overflow 0x1681da0
+ location 2100 0x647f5e8 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1849 17
+ GOT 2106 0x64df848 panic_const_sub_overflow 0x1681e40
+ location 2113 0x647f5d0 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1838 17
+ GOT 2119 0x64df848 panic_const_sub_overflow 0x1681e40
+ location 2126 0x647f5d0 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1838 17
+ GOT 2132 0x64df520 panic_const_add_overflow 0x1681da0
+ location 2141 0x647f5e8 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1849 17
+ GOT 2147 0x64df520 panic_const_add_overflow 0x1681da0
+ GOT 2170 0x64df4a0 _rjem_sdallocx 0x635de30
+ call 2178 0x63f0a50 _Unwind_Resume
+ call 2194 0x3f20500 _ZN4core3ptr145drop_in_place$LT$core..result..Result$LT$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$C$serde_json..error..Error$GT$$GT$
+ call 2212 0x3f20500 _ZN4core3ptr145drop_in_place$LT$core..result..Result$LT$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$C$serde_json..error..Error$GT$$GT$
+ call 2230 0x3f20500 _ZN4core3ptr145drop_in_place$LT$core..result..Result$LT$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$C$serde_json..error..Error$GT$$GT$
+ call 2248 0x3f20500 _ZN4core3ptr145drop_in_place$LT$core..result..Result$LT$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$C$serde_json..error..Error$GT$$GT$
+ call 2256 0x63f0a50 _Unwind_Resume
+ GOT 2262 0x64df4c0 panic_in_cleanup 0x1680cab
+ operands {'symbol': 45, 'strings': 2, 'data': 8, 'bytes': 6}
+VoteGlobalAction::ModifyReferrer 0x3f9f670 0x3fa0471 FDE 0x12822bc LSDA 0x31a194 target 52db552c5f24bc97fc60bd1619feda58bd3db293a1533d6d6cb6becf6cc4f8be caller 0x4730610 0x4730de4 e887e886ff slice 0x647da18
+  candidate 3587 1b99b80d333badde56edec55dbba29c2834e00e6dd2d39ff9e016737d8ca3bfe
+  required 3587 1b99b80d333badde56edec55dbba29c2834e00e6dd2d39ff9e016737d8ca3bfe
+  plain 3553 786dbcc811ea550c5aaf368efa3b29f9063ee1301bde24b8451da38602799ce0
+ cleanup tails 40020000e800000000eb2dff1500000000eb004989c648b8000000000000008048ffc848850424740f4889df488b342431d2ff15000000004c89f7e800000000 bc2440020000e8c400f8ffeb2bff157cf05302eb004989c6488b0424488d0445000000004885c0740f4889df488b342431d2ff1537f053024c89f7e8df054502
+non-relocation bytes 11231 helper destinations 28
+helper 0x3ef1a90 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error 207 102 extent mismatch b473bef95f17310d6c0ad3a62fc27547341e9064abd538fe78c4e5cae954258b c30fa0e49e6863603c0cadfe4d8ba172ae40bb81410b5d856f1d5568a5fe8687
+helper 0x3ef1b00 _ZN10serde_json2de21Deserializer$LT$R$GT$12ignore_value 1516 1516 raw 1461 fixed misses [] data misses [] fd655746c7e4fdbc6d4429c352e98d4b63c090d82c2f7042966b88234b0b20f1 805b07c72c961fee70984eec8221daf1dc970178f68550525e987472a1c0948f
+helper 0x3ef2ab0 _ZN10serde_json2de21Deserializer$LT$R$GT$17peek_invalid_type 775 775 raw 743 fixed misses [] data misses [] f8d9b19427c7aa81ef7d267c63fefa49bb6a27c6680dbfa08b8b399fa452f4c8 27230288c094af4320663a2b0e2938333c0c32b1acb648d2214f1f9893d40332
+helper 0x3ef2dc0 _ZN10serde_json2de21Deserializer$LT$R$GT$18deserialize_number 389 389 raw 342 fixed misses [] data misses [] 01449b57f872f75c0ef16a39be73381471883c48495c6b6380f9d213443c96ce b14af693fe46e2577985ca9a3e5563086474fe1c19707dcb7e640a387f8e44d3
+helper 0x3ef3110 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_u64 389 389 raw 342 fixed misses [] data misses [] 01449b57f872f75c0ef16a39be73381471883c48495c6b6380f9d213443c96ce ce6a0e7021015cc9f71de5fd2b9d6ef47892daedd9cc9e0bd7151d36a0678b68
+helper 0x3ef34a0 _ZN10serde_json2de21Deserializer$LT$R$GT$7end_map 179 179 raw 159 fixed misses [] data misses [] b4b9eb3ca577b9a42cbbd691b4227050c3022a34b658b9fa4a59e018ad51aa93 8cafa099ee3a72218f7eca0d6a43f157825e97d083ef2e6f6f315dd479ee1291
+helper 0x3ef3560 _ZN10serde_json2de21Deserializer$LT$R$GT$7end_seq 256 256 raw 236 fixed misses [] data misses [] dc9ca4613d2e835cd971f3dd899dc9af368847ed83c231bfc1bda2c33b8adba7 660beaddc4fee5f67a85c3c679dba9bf0b5c44829f312991100384e03505f7b7
+helper 0x3f20400 _ZN4core3ptr143drop_in_place$LT$core..result..Result$LT$node115_alt_trading_action_deserialize..validator..CValidatorAction$C$serde_json..error..Error$GT$$GT$ 254 254 raw 227 fixed misses [] data misses [] ae7339afdf120bc41e3e730d94af4f1f52a47eadeb971f0925bbca166674f9e2 097f7c5c663ecb200bdadf624496f57a9e6f598848a428675ffb9a2dd172e6e2
+helper 0x3f20500 _ZN4core3ptr145drop_in_place$LT$core..result..Result$LT$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$C$serde_json..error..Error$GT$$GT$ 124 124 raw 102 fixed misses [] data misses [] f813b62e1a6b38ce21bf3cd8583458ebfbb444881bcebac3d5080fc4d95f35ba a87f75994345fe5aeec0f679457b8ca6dcb744ac240ea9567beb6a9b7986227f
+helper 0x3f38b20 _ZN4core3ptr57drop_in_place$LT$std..io..error..repr_bitpacked..Repr$GT$ 206 206 raw 186 fixed misses [] data misses [] 6c14f86eba60f472ef9f3b164da6b18562d845810ef9028d9f42dff7d95bc52f d25daeb3ddc659eee70163b3e22da7cbdc9610cf4b8876f03abf708f5720b83b
+helper 0x3f3ee20 _ZN4core3ptr90drop_in_place$LT$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$GT$ 779 788 extent mismatch fe899452e634a062fc620e3a37a629e7a01ff89f118501c2d42e597b942ef004 f271e4b1a54da830604d206d7db554fe43dc15bdb84c71c0bb4c2e2a3ac639cd
+helper 0x3f41970 _ZN4core3ptr89drop_in_place$LT$node115_alt_trading_action_deserialize..validator..CValidatorProfile$GT$ 48 48 raw 40 fixed misses [] data misses [] 4ba3395047db4162c2ef6ee54b254f0f54c93d2cfbf97fe5ef8c6b888181cfdb 8e26cab2e762f2876b7c99eeeb336180a8288c3e291b691d3e4976d13a56eddd
+helper 0x3f479f0 _ZN80_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$serde_core..de..MapAccess$GT$13next_key_seed12has_next_key 355 355 raw 343 fixed misses [] data misses [] 33d8d4bc19c1c5e45ed686def3054508aaa22910d0f1495e1573baddd533f28d 6eb1efec5234ad1bcd66c72ae007ea990963a935223c93f83529c53e790595fa
+helper 0x3f4cb30 _ZN80_$LT$serde_json..de..SeqAccess$LT$R$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed16has_next_element 303 303 raw 291 fixed misses [] data misses [] d5e416ec5aba8cb8350a42d38bda2a15b8f9ab10317168a27590cfed15d30d9f af96d522c01058ad79d9682b7ff9ddc02abba65145a685bfcb18ff2f598920fa
+helper 0x3fc9d70 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_seq 566 566 raw 483 fixed misses [] data misses [] 05b1e49e5cc4d27488295ad5596685b8a2c403923716b765b733747eb375e946 c0592245c7500b5e432c1fbcdc752a57c1f7fa6d5b0a012713b96e075b51d057
+helper 0x3fd2570 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$16deserialize_bool 473 473 raw 446 fixed misses [] data misses [] 5974a63c12652c532dd1255e2517f20f02fb6a818df11470108b3c31d48f13f2 34929c589b07e2ca2451d19b2668c1b494d2b91f90a706486b2de04da6c56908
+helper 0x4120320 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct 5731 5809 extent mismatch b6d7b48dbdc647125f54e2044b32559e9ec6e093f08ede10d6b8adc98970a0fb 2ca02c3ae99d32c5c5207ef16eb1e992b225969769ac5b89e6fdcfaf459d4395
+helper 0x44dcbd0 _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt 25 25 raw 21 fixed misses [] data misses [] 5c4a94b8ed4a4fb26115efb981c06142eed9f515c58ea1d22fa1979529cdf654 4c6d2e1f48e07dcbbb77d56d9511080a2a81ba885827d5b22a1c955c60edf71d
+helper 0x45a8ef0 _ZN10serde_core2de5Error13unknown_field 139 139 raw 115 fixed misses [] data misses [] 6966c39dac5b256d4ec74ea46171c83bc34b3bffc58478533517d4b3ac4b8721 5cc5801da8cf18fda43db7155a512bf2ca6c0c10bf3e19248f16a20abca7b42f
+helper 0x45a8f80 _ZN10serde_core2de5Error14invalid_length 82 82 raw 67 fixed misses [] data misses [] 41e11c3350b851c9dfb2f28616f1a807ac0efdb308f727ff0198d19a3518cc85 9dc285752a03afc9e308ad475983bf4a14aa9f4600c5d49c0443089dbacdfe3e
+helper 0x4671240 _ZN10serde_json5error5Error12fix_position 85 85 raw 69 fixed misses [] data misses [] 51c959d9d08c3d36b63d7a5f14e05dd8092bbb5b9dbf2e9e06e9c74d35a71307 83839f3b64e31d4fb048fab7c34917148ddb506a0af25472fef3a8f026131d09
+helper 0x46dd7f0 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt 19 19 raw 15 fixed misses [] data misses [] 5d01f9bd8c50d8bfdd46a5d2c950154eb8d0591c816a331f00ca65eced46289c e12271b09f9af630f929ebc27510230390c1ce74c8a675e7deecdc1466e85ee7
+helper 0x46dde50 _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt 25 25 raw 21 fixed misses [] data misses [] ed93d70d1b0ac290c75fd2ed49808cd0020853f1e49bc392d7b030e45d7d2679 709e6ee2e61dc0f4060cb446753a089e30f97a4b7ac6bcc13063437053ff1156
+helper 0x46dde70 _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt 25 25 raw 21 fixed misses [] data misses [] 14c547c698ad9d3e6c0fc1a1cb3dd4730fb3049fbf6fe9ebc7f5d51d47203130 f6742fa68477824923c360d1aeab89ff2f9ad1167b84fcb3033914edd40a78b0
+helper 0x46de150 _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt 25 25 raw 21 fixed misses [] data misses [] 9851995ae7ee314727bd3812ffc6fe4032e6a2c8b52e928b72461eb0173369dc 145888a48379fe416034bd3185cec55085427677de827c155134db0512af78f2
+helper 0x46f32c0 _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom 134 134 raw 114 fixed misses [] data misses [] fc0deb7768faa111902687b444e46c4bb977c3768210b7098c32ad9ffb3b3e05 2880941dc1ac4521edbdf70bd8ce788e84ecf650c8a66914e5399a8136ae4a11
+helper 0x5c4f180 _ZN52_$LT$$RF$str$u20$as$u20$serde_core..de..Expected$GT$3fmt 23 23 raw 23 fixed misses [] data misses [] 80bf103bf3486efb1321aa2b0643f30836675049b0d0d9f81c98aca1b78136ff 80bf103bf3486efb1321aa2b0643f30836675049b0d0d9f81c98aca1b78136ff
+helper 0x5c56b60 _ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str 1069 619 extent mismatch 22b229651feec46519961aafe8ce6428a8b0ba1a1258df5cdddafd0d3094d91d b1116896f7e5f7ff18d8470564122213279503bdac661f09354a01582600a508
+separate linked 0x3ef1a90 json-reader-error-copies-link 1126 102 c30fa0e49e6863603c0cadfe4d8ba172ae40bb81410b5d856f1d5568a5fe8687
+separate linked 0x5c56b60 serde-json-reserve-link 1470 619 b1116896f7e5f7ff18d8470564122213279503bdac661f09354a01582600a508
+separate profile 0x4120320 e0775e8f9690f60b47091ac1b3288683b0c575837abc51f98db904864c5d934f 133 5277
+profile defaults 0x4120405 c644242702
+profile defaults 0x4120e90 b810270000480f458424e0000000
+profile defaults 0x4120e9e 0fb67424274080e601
+profile defaults 0x412137a 41bf10270000
+separate vote drop 0x3f3ee20 7b15052b548eb7d03350962a8dcea0d3155494dd0473e96d4b02406726a409df 672
+drop table 0x79bf90 0x7bf1bc 110
+drop edge 104 0x36d7eb0 0x3f33970 110 110 _ZN4core3ptr224drop_in_place$LT$node115_alt_trading_action_deserialize..types..L1Map$LT$node115_alt_trading_action_deserialize..unvalidated..UnvalidatedString$C$node115_alt_trading_action_deserialize..unvalidated..UnvalidatedString$GT$$GT$
+drop edge 139 0x36cf980 0x3f209b0 43 43 _ZN4core3ptr142drop_in_place$LT$node115_alt_trading_action_deserialize..types..L1Map$LT$node115_alt_trading_action_deserialize..types..Address$C$bool$GT$$GT$
+drop edge 155 0x36d3220 0x3f2bab0 484 484 _ZN4core3ptr158drop_in_place$LT$node115_alt_trading_action_deserialize..types..L1Map$LT$node115_alt_trading_action_deserialize..unvalidated..UnvalidatedString$C$bool$GT$$GT$
+drop edge 219 0x36d2bf0 0x3f2b2f0 39 39 _ZN4core3ptr140drop_in_place$LT$node115_alt_trading_action_deserialize..types..L1Map$LT$node115_alt_trading_action_deserialize..types..Index$C$bool$GT$$GT$
+drop edge 235 0x36d9650 0x3f35ca0 110 110 _ZN4core3ptr243drop_in_place$LT$node115_alt_trading_action_deserialize..types..L1Map$LT$node115_alt_trading_action_deserialize..vote_global..PerpCoin$C$core..option..Option$LT$node115_alt_trading_action_deserialize..unvalidated..UnvalidatedString$GT$$GT$$GT$
+drop edge 251 0x36df470 0x3f40e10 1077 789 _ZN4core3ptr92drop_in_place$LT$node115_alt_trading_action_deserialize..outcome..OutcomeDeployOperation$GT$
+drop edge 267 0x36df8b0 0x3f41130 194 194 _ZN4core3ptr100drop_in_place$LT$node115_alt_trading_action_deserialize..vote_global..NewPriorityRateDelayParams$GT$
+drop edge 299 0x36dfac0 0x3f41340 52 52 _ZN4core3ptr88drop_in_place$LT$node115_alt_trading_action_deserialize..vote_global..RawMarginTable$GT$
+drop edge 315 0x36dcd30 0x3f3e7b0 90 90 _ZN4core3ptr101drop_in_place$LT$node115_alt_trading_action_deserialize..vote_global..VoteGlobalVaultModification$GT$
+drop edge 331 0x36dd190 0x3f3ed90 143 143 _ZN4core3ptr88drop_in_place$LT$node115_alt_trading_action_deserialize..validator..CValidatorAction$GT$
+drop edge 347 0x36d2e20 0x3f2b620 484 484 _ZN4core3ptr156drop_in_place$LT$node115_alt_trading_action_deserialize..types..L1Map$LT$node115_alt_trading_action_deserialize..unvalidated..UnvalidatedString$C$u8$GT$$GT$
+drop edge 389 0x36de520 0x3f3fd20 58 58 _ZN4core3ptr92drop_in_place$LT$node115_alt_trading_action_deserialize..vote_global..SetUsdcEvmContract$GT$
+drop edge 405 0x36d9310 0x3f35570 484 484 _ZN4core3ptr157drop_in_place$LT$node115_alt_trading_action_deserialize..types..L1Map$LT$node115_alt_trading_action_deserialize..unvalidated..UnvalidatedString$C$u32$GT$$GT$
+drop edge 421 0x36decd0 0x3f40550 48 48 _ZN4core3ptr95drop_in_place$LT$node115_alt_trading_action_deserialize..vote_global..RegisterAssetRequest2$GT$
+drop edge 433 0x36dc470 0x3f3cd90 426 426 _ZN4core3ptr81drop_in_place$LT$node115_alt_trading_action_deserialize..vote_global..SetBole$GT$
+drop edge 475 0x36d7430 0x3f32b00 110 110 _ZN4core3ptr323drop_in_place$LT$node115_alt_trading_action_deserialize..unvalidated..UnvalidatedMap$LT$node115_alt_trading_action_deserialize..unvalidated..Unvalidated$LT$node115_alt_trading_action_deserialize..vote_global..PerpCoin$GT$$C$node115_alt_trading_action_deserialize..vote_global..UnvalidatedReferenceOracleConfigChange$GT$$GT$
+drop edge 494 0x36d6b30 0x3f31f30 315 315 _ZN4core3ptr242drop_in_place$LT$node115_alt_trading_action_deserialize..unvalidated..UnvalidatedMap$LT$node115_alt_trading_action_deserialize..types..Index$C$node115_alt_trading_action_deserialize..vote_global..UnvalidatedReferenceOracleConfigChange$GT$$GT$
+drop edge 510 0x36d6270 0x3f318a0 484 484 _ZN4core3ptr157drop_in_place$LT$node115_alt_trading_action_deserialize..types..L1Map$LT$node115_alt_trading_action_deserialize..unvalidated..UnvalidatedString$C$u64$GT$$GT$
+drop edge 526 0x36d9220 0x3f35430 110 110 _ZN4core3ptr252drop_in_place$LT$node115_alt_trading_action_deserialize..types..L1Map$LT$node115_alt_trading_action_deserialize..unvalidated..UnvalidatedString$C$core..option..Option$LT$node115_alt_trading_action_deserialize..unvalidated..UnvalidatedString$GT$$GT$$GT$
+drop edge 566 0x36dfda0 0x3f418a0 82 82 _ZN4core3ptr95drop_in_place$LT$node115_alt_trading_action_deserialize..vote_global..ValidatorL1VoteAction$GT$
+drop edge 582 0x36cf2c0 0x3f1f000 45 45 _ZN4core3ptr139drop_in_place$LT$node115_alt_trading_action_deserialize..types..L1Map$LT$node115_alt_trading_action_deserialize..types..Hash$C$bool$GT$$GT$
+drop edge 770 0x36d6b30 0x3f31f30 315 315 _ZN4core3ptr242drop_in_place$LT$node115_alt_trading_action_deserialize..unvalidated..UnvalidatedMap$LT$node115_alt_trading_action_deserialize..types..Index$C$node115_alt_trading_action_deserialize..vote_global..UnvalidatedReferenceOracleConfigChange$GT$$GT$

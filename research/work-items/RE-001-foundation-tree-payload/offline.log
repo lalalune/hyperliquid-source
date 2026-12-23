@@ -1,0 +1,35 @@
+RE-001 #3906 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3 pyelftools 0.33 capstone 5.0.7
+equal objects {'p.p.d6599cd41deeca59-cgu.0.rcgu.o': 'ee8a79e1e1f5cb92929d58ea88b4cabf23bdf369a792ac15053c646dbea5091c', 'p.p.d6599cd41deeca59-cgu.1.rcgu.o': '6ec794e2f22c438a2bd77d70575ccc5badfc2cfc60d67d314414bf6c9f47760a', 'p.p.d6599cd41deeca59-cgu.2.rcgu.o': 'a47223a3ff131856fb3fc0fcc9ef795d18b72fef22580bc47cb6b09b12972e1d', 'p.p.d6599cd41deeca59-cgu.3.rcgu.o': '02966ba11b6359498399f1b02932f85db594ce95dde725efef35352cf86a2d19'}
+unwind import 0x64ee178
+16-byte elements [(86, 5, 4), (178, 5, 4)]
+0x2437be0 358 consuming map raw 298 calls [{'site': 37103361, 'caller': 37102896, 'opcode': 'call', 'call_hex': 'e8da540d00'}, {'site': 37103620, 'caller': 37102896, 'opcode': 'call', 'call_hex': 'e8d7530d00'}, {'site': 37953297, 'caller': 37953232, 'opcode': 'call', 'call_hex': 'e8ca5c0000'}, {'site': 38253633, 'caller': 38253488, 'opcode': 'call', 'call_hex': 'e89ac7fbff'}, {'site': 38275361, 'caller': 38275296, 'opcode': 'call', 'call_hex': 'e8ba72fbff'}, {'site': 47979571, 'caller': 47978480, 'opcode': 'call', 'call_hex': 'e8a85f67ff'}]
+unwind {'object_cfi': '420e10420e18410e20440e800183048e038f0202b00e20410e18420e10420e08460e8001730e20410e18420e10420e08410e8001000000', 'target_cfi': '420e10420e18410e20440e800183048e038f0202b00e20410e18420e10420e08460e8001730e20410e18420e10420e08410e8001000000', 'object_lsda': 'ff9b3d013610088c020021098202003806fd0100420587020047d1010000980209ce0201af0206d40201b90205da0201be0208e00201c6022000007f0000000000000000', 'target_lsda': 'ff9b3d013610088c020021098202003806fd0100420587020047d1010000980209ce0201af0206d40201b90205da0201be0208e00201c6022000007f0000000000000000'}
+nested 0x2428de9 0x2ccf910
+nested 0x243b006 0x244be40
+0x14 4 0x2cdb600 0x2cdb600 2Tx
+0x26 9 0x64e4cb0 0x5a8b950 5Queue
+0x3a 9 0x64e4ca8 0x5a8c0f0 9AtomicU64
+0x43 4 0x2428dc0 0x2428dc0 4Tail
+0x5b 9 0x64df4a0 0x635de30 sdallocx
+0xc0 9 0x64df4a0 0x635de30 sdallocx
+0xe7 4 0x244be40 0x244be40 dying_next
+0x11d 9 0x64e4cb0 0x5a8b950 5Queue
+0x131 9 0x64e4ca8 0x5a8c0f0 9AtomicU64
+0x13a 4 0x2428dc0 0x2428dc0 4Tail
+0x142 4 0x243af50 0x243af50 4Head
+0x14a 4 0x63f0a50 0x63f0a50 _Unwind_Resume
+0x150 9 0x64df4c0 0x1680cab panic_in_cleanup
+0x156 9 0x64df4c0 0x1680cab panic_in_cleanup
+0x15c 9 0x64df4c0 0x1680cab panic_in_cleanup
+0x162 9 0x64df4c0 0x1680cab panic_in_cleanup
+rejected shifts and length +/-1, bit mutations 2864 redirects 16
+census.json 0968979a17ae823d4fe42ccb47a682ff2c7d167d015f42ed5c37ad017bfad1d8
+bodies.bin 8278ce59f0f576bf5804e2c436007d7c8858cc06a5682689a585edd25e25dbd4

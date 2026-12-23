@@ -23,6 +23,12 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import bole_rate115 as cpu  # noqa: E402
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 BINARY = cpu.BINARY
 SHA256 = cpu.SHA256
 EvidenceError = cpu.EvidenceError
@@ -64,6 +70,7 @@ class Case:
         self.kind, self.data, self.a, self.b, self.crit = kind, bytes(data), a, b, crit
 
     def label(self):
+        _require_fields('NAMES')
         return "%s|%s|%d|%d" % (NAMES[self.kind], self.data.hex(), self.a, self.b)
 
 
@@ -82,6 +89,7 @@ class Spec:
 
     @staticmethod
     def pack(*fields):
+        _require_fields('FILL')
         out = bytearray(FILL)
         for offset, size, value in fields:
             out[offset:offset + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
@@ -91,12 +99,14 @@ class Spec:
         return self.pack((0, 8, 0), (8, 1, tag))
 
     def ok(self, rest_at, length, value=None, width=8):
+        _require_fields('STR')
         fields = [(0, 8, STR + rest_at), (8, 8, length)]
         if value is not None:
             fields.append((0x10, width, value))
         return self.pack(*fields)
 
     def number(self, case):
+        _require_fields('I64_MAX', 'INVALID', 'OUT_OF_RANGE', 'TOO_SHORT')
         data, low, high = case.data, case.a, case.b
         size = len(data)
         if low > high:
@@ -128,6 +138,7 @@ class Spec:
         return self.ok(cut, size - cut, value)
 
     def nano(self, case):
+        _require_fields('I64_MAX', 'INVALID', 'OUT_OF_RANGE', 'TOO_SHORT')
         data, digits = case.data, case.a
         size = len(data)
         if size < digits:
@@ -156,6 +167,7 @@ class Spec:
         return bytes(byte | 0x20 for byte in data[:3])
 
     def month(self, case):
+        _require_fields('INVALID', 'MONTHS', 'TOO_SHORT')
         data = case.data
         if len(data) < 3:
             return self.err(TOO_SHORT)
@@ -167,6 +179,7 @@ class Spec:
         return self.ok(3, len(data) - 3, MONTHS.index(word), 1)
 
     def weekday(self, case):
+        _require_fields('INVALID', 'TOO_SHORT', 'WEEKDAYS')
         data = case.data
         if len(data) < 3:
             return self.pack((0, 1, TOO_SHORT), (0x10, 1, 7))
@@ -178,6 +191,7 @@ class Spec:
         return self.ok(3, len(data) - 3, WEEKDAYS.index(word), 1)
 
     def long_month(self, case):
+        _require_fields('LONG_MONTHS')
         data = case.data
         short = self.month(case)
         if short[0] == "panic" or short[1][0:8] == bytes(8):
@@ -194,6 +208,7 @@ class Spec:
     @staticmethod
     def trim_count(text, extra=()):
         """Bytes dropped from the front: whole characters that are Unicode white space (or one of `extra`)."""
+        _require_fields('WHITESPACE')
         cut = 0
         for char in text.decode("utf-8", "surrogateescape"):
             if ord(char) in WHITESPACE or ord(char) in extra:
@@ -203,14 +218,17 @@ class Spec:
         return cut
 
     def trim(self, case):
+        _require_fields('STR')
         cut = self.trim_count(case.data)
         return ("regs", STR + cut, len(case.data) - cut)
 
     def colon(self, case):
+        _require_fields('STR')
         cut = self.trim_count(case.data, (0x3A,))
         return ("regs", STR + cut, len(case.data) - cut)
 
     def comment(self, case):
+        _require_fields('INVALID', 'TOO_SHORT')
         data = case.data
         cut = self.trim_count(data)
         text = data[cut:]
@@ -235,6 +253,7 @@ class Spec:
         return self.err(TOO_SHORT)
 
     def run(self, case):
+        _require_fields('COLON', 'COMMENT', 'LONG_MONTH', 'MONTH', 'NANO', 'NUMBER', 'TRIM', 'WEEKDAY')
         return {NUMBER: self.number, NANO: self.nano, MONTH: self.month, WEEKDAY: self.weekday, LONG_MONTH: self.long_month,
                 COMMENT: self.comment, TRIM: self.trim, COLON: self.colon}[case.kind](case)
 
@@ -245,6 +264,7 @@ class Wrong(Spec):
     """One mistake each; the case set must contradict every one of them."""
 
     def number(self, case):
+        _require_fields('Case', 'I64_MAX', 'NUMBER', 'Spec')
         m = self.m
         if "number-skip-assert" in m and case.a > case.b:
             return Spec.number(self, Case(NUMBER, case.data, case.b, case.b))
@@ -262,6 +282,7 @@ class Wrong(Spec):
         return Spec.number(self, case)
 
     def nano(self, case):
+        _require_fields('INVALID', 'STR', 'Spec', 'TOO_SHORT', 'struct')
         m = self.m
         if "nano-scale-wrong" in m:
             got = Spec.nano(self, case)
@@ -279,6 +300,7 @@ class Wrong(Spec):
         return Spec.nano(self, case)
 
     def month(self, case):
+        _require_fields('INVALID', 'MONTHS', 'STR', 'Spec', 'TOO_SHORT')
         m = self.m
         if "month-case-sensitive" in m and case.data[:3] != case.data[:3].lower():
             return self.err(INVALID if len(case.data) >= 3 else TOO_SHORT)
@@ -295,6 +317,7 @@ class Wrong(Spec):
         return Spec.month(self, case)
 
     def weekday(self, case):
+        _require_fields('Spec')
         m = self.m
         if "weekday-sunday-zero" in m:
             got = Spec.weekday(self, case)
@@ -314,6 +337,7 @@ class Wrong(Spec):
         return Spec.weekday(self, case)
 
     def long_month(self, case):
+        _require_fields('Spec')
         m = self.m
         got = Spec.long_month(self, case)
         if got[0] != "out" or got[1][0:8] == bytes(8):
@@ -327,6 +351,7 @@ class Wrong(Spec):
         return got
 
     def trim(self, case):
+        _require_fields('STR', 'Spec', 'WHITESPACE')
         if "trim-ascii-only" in self.m:
             cut = 0
             for char in case.data.decode("utf-8"):
@@ -349,6 +374,7 @@ class Wrong(Spec):
         return Spec.trim(self, case)
 
     def colon(self, case):
+        _require_fields('STR', 'Spec')
         if "colon-not-skipped" in self.m:
             return Spec.trim(self, case)
         if "colon-only-first" in self.m:
@@ -360,6 +386,7 @@ class Wrong(Spec):
         return Spec.colon(self, case)
 
     def comment(self, case):
+        _require_fields('INVALID', 'Spec', 'TOO_SHORT')
         m = self.m
         data = case.data
         if "comment-no-escape" in m:
@@ -377,6 +404,7 @@ class Wrong(Spec):
         return Spec.comment(self, case)
 
     def comment_with(self, data, escapes=True, nesting=True):
+        _require_fields('INVALID', 'TOO_SHORT')
         cut = self.trim_count(data)
         text = data[cut:]
         if not text:
@@ -416,6 +444,7 @@ class Machine(cpu.Machine):
     """The shared evaluator leaves OF alone on imul; the bodies branch on it (jo after each multiply), so it is added here."""
 
     def step(self, row):
+        _require_fields('cpu')
         if row.op in ("imul2", "imul3"):
             width = row.width
             sign = cpu.SIGN[width]
@@ -434,6 +463,7 @@ class Machine(cpu.Machine):
 
 class Harness:
     def __init__(self, image, patches=None):
+        _require_fields('LONG_TABLE', 'MARK_BASE', 'MONTH', 'Machine', 'PANIC_SLOTS', 'SLOT_LONG_CALL', 'SLOT_WS_TABLE', 'TRIM')
         self.image = image
         machine = Machine(image, patches)
         self.machine = machine
@@ -453,6 +483,7 @@ class Harness:
 
     @staticmethod
     def panic_hook(name):
+        _require_fields('Panicked', 'cpu')
         def hook(machine):
             regs = machine.regs
             if name == "slice":
@@ -465,6 +496,7 @@ class Harness:
         return hook
 
     def fresh(self, case):
+        _require_fields('FILL', 'OUT', 'STR', 'USED', 'cpu')
         memory = self.machine.memory
         memory.reset(USED)
         memory.put_bytes(cpu.HEAP_BASE, bytes(((index * 13) ^ (index >> 8)) & 0xFF or 1 for index in range(0x1000)))
@@ -473,6 +505,7 @@ class Harness:
         return bytes(memory.heap[:USED])
 
     def run(self, case):
+        _require_fields('COLON', 'COMMENT', 'Halt', 'LONG_MONTH', 'MONTH', 'NANO', 'NUMBER', 'OUT', 'OUT_SIZE', 'Panicked', 'STR', 'TRIM', 'USED', 'WEEKDAY', 'cpu')
         before = self.fresh(case)
         machine = self.machine
         memory = machine.memory
@@ -518,6 +551,7 @@ def pick(stream, options):
 
 def digits_case(stream, kind):
     """Digit-heavy inputs: run of digits of length 0..24, optional terminator, optional multi-byte tail or a raw continuation byte."""
+    _require_fields('Case', 'NANO', 'NUMBER', 'pick')
     count = next(stream) % 25
     body = bytes(0x30 + next(stream) % 10 if next(stream) % 4 else 0x39 for _ in range(count))
     tail = pick(stream, (b"", b"", b"a", b" ", b":", "é".encode(), " ".encode(), b"\x80", b"\xa5\x41", "€".encode(), b"-", b".", b"/", b"\xbf", b"\xc0", b"\x7f", b"@"))
@@ -535,6 +569,7 @@ def digits_case(stream, kind):
 
 def mangle(stream, word):
     """Case flips, a perturbed letter, truncation and a tail around one name."""
+    _require_fields('pick')
     data = bytearray(word.encode())
     mode = next(stream) % 6
     for index in range(len(data)):
@@ -549,6 +584,7 @@ def mangle(stream, word):
 
 
 def month_case(stream, kind):
+    _require_fields('Case', 'LONG_MONTH', 'LONG_MONTHS', 'MONTH', 'MONTHS', 'WEEKDAY', 'WEEKDAYS', 'mangle', 'pick')
     if kind == WEEKDAY:
         return Case(WEEKDAY, mangle(stream, pick(stream, WEEKDAYS + ("monday", "sunday", "thursday", "wednesday"))))
     if kind == MONTH:
@@ -559,6 +595,7 @@ def month_case(stream, kind):
 
 def trim_cases(kind):
     """Every code point below U+3100 behind a marker, then a stride over the planes: the whole table, not a sample."""
+    _require_fields('Case', 'WHITESPACE', 'lcg', 'pick')
     stream = lcg(0xC0FFEE ^ kind)
     sweep = [c for c in range(0, 0x3100) if not 0xD800 <= c < 0xE000]
     sweep += [c for c in range(0x3100, 0x110000, 0x533) if not 0xD800 <= c < 0xE000] + [0x10FFFF, 0xFEFF, 0x180E, 0x200B, 0xE0020]
@@ -579,6 +616,7 @@ def trim_cases(kind):
 
 
 def comment_cases(count):
+    _require_fields('COMMENT', 'Case', 'lcg', 'pick')
     stream = lcg(0x2822)
     pool = (b"(", b"(", b")", b")", b"\\", b"a", b" ", b"\t", "é".encode(), b"\\(", b"\\)", b"\\\\", " ".encode(), " ".encode(), b"((", b"))", b":", b")\x80", b")\xbf", b")\xc0", "\U00010000".encode())
     for _ in range(count):
@@ -592,6 +630,7 @@ CRITICAL = frozenset((0x00, 0x20, 0x2F, 0x30, 0x39, 0x3A, 0x40, 0x41, 0x5A, 0x5B
 
 def name_family(kind, words, offset):
     """Every byte value at every position of every name (`offset` skips the 3 letter prefix of the long month suffix)."""
+    _require_fields('CRITICAL', 'Case')
     for word in words:
         text = word.encode()
         for position in range(offset, len(text)):
@@ -603,12 +642,14 @@ def name_family(kind, words, offset):
 
 
 def family_cases():
+    _require_fields('LONG_MONTH', 'LONG_MONTHS', 'MONTH', 'MONTHS', 'WEEKDAY', 'WEEKDAYS', 'name_family')
     yield from name_family(MONTH, MONTHS, 0)
     yield from name_family(WEEKDAY, WEEKDAYS, 0)
     yield from name_family(LONG_MONTH, tuple(word[:3] + word[3:] for word in LONG_MONTHS), 3)
 
 
 def all_cases(scale=1):
+    _require_fields('COLON', 'LONG_MONTH', 'MONTH', 'NANO', 'NUMBER', 'TRIM', 'WEEKDAY', 'comment_cases', 'digits_case', 'family_cases', 'lcg', 'month_case', 'trim_cases')
     stream = lcg(0x115)
     for _ in range(6000 * scale):
         yield digits_case(stream, NUMBER)
@@ -628,6 +669,7 @@ def all_cases(scale=1):
 
 def named_cases():
     """Hand-written edge inputs that the generated streams are not guaranteed to hit in every build."""
+    _require_fields('COLON', 'COMMENT', 'Case', 'LONG_MONTH', 'MONTH', 'NANO', 'NUMBER', 'TRIM', 'WEEKDAY')
     rows = [
         (NUMBER, b"", 0, 0), (NUMBER, b"", 1, 2), (NUMBER, b"12", 3, 4), (NUMBER, b"12x", 2, 2), (NUMBER, b"123", 2, 2), (NUMBER, b"123", 0, 0),
         (NUMBER, b"9223372036854775807", 1, 19), (NUMBER, b"9223372036854775808", 1, 19), (NUMBER, b"99999999999999999999", 1, 20),
@@ -652,16 +694,19 @@ def named_cases():
 # ---------------------------------------------------------------- checking
 
 def digest(outcome):
+    _require_fields('hashlib')
     blob = repr(outcome).encode()
     return hashlib.sha256(blob).hexdigest()[:12]
 
 
 def is_error(kind, blob):
     """The error marker: a zero pointer, or for short_weekday the niche value 7 in its result byte."""
+    _require_fields('WEEKDAY')
     return blob[0x10] == 7 if kind == WEEKDAY else blob[0:8] == bytes(8)
 
 
 def classify(outcome, kind=None):
+    _require_fields('STR', 'WEEKDAY')
     if outcome[0] == "panic":
         return "panic-" + outcome[1]
     if outcome[0] == "regs":
@@ -676,6 +721,7 @@ def classify(outcome, kind=None):
 
 def check_stream(harness, cases, spec, tally, samples, sample_every, chosen=None):
     """Run each case, compare at once, keep only counts, every `sample_every`-th row and a class-picked subset for the edit controls."""
+    _require_fields('COLON', 'EvidenceError', 'Spec', 'TRIM', 'classify', 'digest')
     count = 0
     taken = {}
     for case in cases:
@@ -698,6 +744,7 @@ def check_stream(harness, cases, spec, tally, samples, sample_every, chosen=None
 
 
 def first_failure(harness, cases, spec):
+    _require_fields('EvidenceError', 'Halt', 'struct')
     for case in cases:
         try:
             if harness.run(case) != spec.run(case):
@@ -708,6 +755,7 @@ def first_failure(harness, cases, spec):
 
 
 def edit_rows(image):
+    _require_fields('TARGETS', 'cpu')
     rows = {}
     for target in TARGETS:
         start, end = image.exact_fde(target)
@@ -719,6 +767,7 @@ def edit_rows(image):
 
 def constant_rows(image):
     """Tables the bodies read, taken from file bytes; the rule list holds its own copy of each."""
+    _require_fields('LONG_MONTHS', 'LONG_TABLE', 'MONTH', 'PANIC_SLOTS', 'POW_TABLE', 'SLOT_LONG_CALL', 'SLOT_WS_TABLE', 'struct')
     rows = []
     offset = image.offset(POW_TABLE)
     for index in range(10):
@@ -747,12 +796,14 @@ def constant_rows(image):
 
 def white_space_runs(image):
     """The non-zero entries of the 256 byte map: bit 1 is read for the U+20xx block, bit 0 for the Latin-1 block."""
+    _require_fields('SLOT_WS_TABLE')
     base = image.relative()[SLOT_WS_TABLE]
     start = image.offset(base)
     return [(code, image.blob[start + code]) for code in range(0x100) if image.blob[start + code]]
 
 
 def render_functions(image, rows):
+    _require_fields('NAMES', 'TARGETS')
     lines = ["function\tstart\tend\tsize\tinstructions\tconditionals\tcalls"]
     for target in TARGETS:
         start, end = image.exact_fde(target)
@@ -763,6 +814,7 @@ def render_functions(image, rows):
 
 
 def render_reach(image, rows, seen):
+    _require_fields('NAMES', 'TARGETS')
     lines = ["function\tinsns\treached\tunreached\tfirst_unreached"]
     for target in TARGETS:
         body = rows[target]
@@ -775,6 +827,7 @@ def render_reach(image, rows, seen):
 # ---------------------------------------------------------------- mutants
 
 def run_byte_mutants(image, rows, seen, chosen):
+    _require_fields('Harness', 'NAMES', 'Spec', 'TARGETS', 'cpu', 'first_failure')
     results = []
     spec = Spec()
     for target in TARGETS:
@@ -790,6 +843,7 @@ def run_byte_mutants(image, rows, seen, chosen):
 
 
 def spec_mutant_rows(image, cases):
+    _require_fields('Harness', 'SPEC_MUTANTS', 'Wrong')
     rows = []
     harness = Harness(image)
     for name in SPEC_MUTANTS:
@@ -804,6 +858,7 @@ def spec_mutant_rows(image, cases):
 
 
 def structural_rows(image):
+    _require_fields('Case', 'EvidenceError', 'Halt', 'Harness', 'MONTH', 'NANO', 'NUMBER', 'SHA256', 'SLOT_LONG_CALL', 'SLOT_WS_TABLE', 'Spec', 'TRIM', 'WEEKDAY', 'hashlib')
     rows = []
     blob = bytearray(image.blob)
     blob[1000] ^= 1
@@ -837,6 +892,7 @@ def structural_rows(image):
 # ---------------------------------------------------------------- driver
 
 def analyse(image, mutate=True):
+    _require_fields('Harness', 'Spec', 'TARGETS', 'all_cases', 'check_stream', 'constant_rows', 'edit_rows', 'named_cases', 'run_byte_mutants', 'spec_mutant_rows', 'structural_rows', 'white_space_runs')
     harness = Harness(image)
     spec = Spec()
     tally, samples = {}, []
@@ -866,6 +922,7 @@ def write_lines(path, lines):
 
 
 def render(result, image):
+    _require_fields('NAMES', 'SHA256', 'json', 'render_functions', 'render_reach', 'tsv')
     files = {}
     files["functions.tsv"] = render_functions(image, result["rows"])
     files["reach.tsv"] = render_reach(image, result["rows"], result["seen"])

@@ -390,6 +390,8 @@ class Memory:
         self.buf = bytearray(ARENA_SIZE)
 
     def _off(self, va, n):
+        if type(va) is not int or type(n) is not int or n < 0:
+            raise ValueError('Memory._off requires exact int va and exact int n >= 0')
         off = va - ARENA_BASE
         if off < 0 or off + n > ARENA_SIZE:
             raise Trap('memory', (va,))
@@ -409,7 +411,9 @@ class Memory:
         return struct.unpack('<Q', self.read(va, 8))[0]
 
     def w64(self, va, value):
-        self.write(va, struct.pack('<Q', value & M64))
+        if type(value) is not int or not 0 <= value <= M64:
+            raise ValueError('Memory.w64 requires exact int value in u64 range')
+        self.write(va, struct.pack('<Q', value))
 
     def w16(self, va, value):
         self.write(va, struct.pack('<H', value & 0xFFFF))

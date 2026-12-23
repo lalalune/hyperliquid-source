@@ -206,8 +206,34 @@ def grow_stub(m):
     m.grow_calls.append((count, cap - begin >> 2, value))
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image(base.Image):
-    pass
+    def section_of(self, va):
+        _require_fields(self, "mapped")
+        return super().section_of(va)
+
+    def read(self, va, size):
+        _require_fields(self, "data", "mapped")
+        return super().read(va, size)
+
+    def word(self, va):
+        _require_fields(self, "relative", "data", "mapped")
+        return super().word(va)
+
+    def code(self, va, size):
+        _require_fields(self, "text", "data")
+        return super().code(va, size)
 
 
 # ---------------------------------------------------------------- reconstruction (pure Python)

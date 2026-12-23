@@ -1,0 +1,22 @@
+$ python3 -B research/work-items/RE-002-i11389-hyper-fork-corestage-drops/match.py
+0x15de9c0 144 131 tokio 1.53.1 _ZN4core3ptr459drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$futures_util..future..future..Map$LT$ {"callee-differs": 1, "callee-equal": 1, "callee-not-in-build": 1, "data-not-in-build": 1}
+0x15dfe00 144 130 tokio 1.53.1 _ZN4core3ptr801drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$futures_util..future..future..Map$LT$ {"callee-differs": 1, "callee-equal": 1, "callee-not-in-build": 1, "data-not-in-build": 1}
+2 windows, 288 bytes, 261 raw-equal bytes, 0 raw-equal windows, 2 distinct bodies, references {"callee-differs": 2, "callee-equal": 2, "callee-not-in-build": 2, "data-not-in-build": 2}
+
+$ python3 -B research/work-items/RE-002-i11389-hyper-fork-corestage-drops/match.py --generate work/hfk/t1/release/deps work/hfk/t2/release/deps
+0x15de9c0 144 131 tokio 1.53.1 _ZN4core3ptr459drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$futures_util..future..future..Map$LT$ {"callee-differs": 1, "callee-equal": 1, "callee-not-in-build": 1, "data-not-in-build": 1}
+0x15dfe00 144 130 tokio 1.53.1 _ZN4core3ptr801drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$futures_util..future..future..Map$LT$ {"callee-differs": 1, "callee-equal": 1, "callee-not-in-build": 1, "data-not-in-build": 1}
+2 windows, 288 bytes, 261 raw-equal bytes, 0 raw-equal windows, 2 distinct bodies, references {"callee-differs": 2, "callee-equal": 2, "callee-not-in-build": 2, "data-not-in-build": 2}
+
+$ overlaps.py   (node115 overlap check over the registry; prints nothing when clean)
+
+$ sweep: 144-byte CoreStage drops per codegen-units value, non-relocation byte differences against 0x15de9c0 / 0x15dfe00 (sweep_ocmp.py "<build>/release/deps/hl_hf_probe*.o" "CoreStage&drop_in_place" 0x15de9c0 0x15dfe00, 144-byte rows with 0 differences; sizes from sweep_symdis.py "CoreStage&drop_in_place&futures_util")
+cg 1: zero-difference 144-byte pairs 3; futures_util CoreStage drop sizes (count size):  1 138 3 144 
+cg 2: zero-difference 144-byte pairs 1; futures_util CoreStage drop sizes (count size):  4 138 1 144 2 175 
+cg 3: zero-difference 144-byte pairs 0; futures_util CoreStage drop sizes (count size):  2 169 5 175 
+cg 4: zero-difference 144-byte pairs 0; futures_util CoreStage drop sizes (count size):  2 169 5 175 
+cg 5: zero-difference 144-byte pairs 0; futures_util CoreStage drop sizes (count size):  6 169 1 175 
+cg 6: zero-difference 144-byte pairs 0; futures_util CoreStage drop sizes (count size):  7 169 1 175 2 180 
+cg 8: zero-difference 144-byte pairs 0; futures_util CoreStage drop sizes (count size):  6 169 1 175 
+cg 12: zero-difference 144-byte pairs 0; futures_util CoreStage drop sizes (count size):  9 169 1 175 
+cg 16: zero-difference 144-byte pairs 0; futures_util CoreStage drop sizes (count size):  9 169 1 175 

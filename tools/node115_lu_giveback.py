@@ -57,6 +57,11 @@ FAILURES = []
 def check(name, cond, detail=""):
     if type(name) is not str or type(detail) is not str:
         raise TypeError('check requires exact str name and detail')
+    try:
+        name.encode('utf-8')
+        detail.encode('utf-8')
+    except UnicodeEncodeError:
+        raise TypeError('check requires UTF-8 text name and detail') from None
     if type(cond) is not bool:
         raise TypeError('check requires exact bool condition')
     print(("ok: " if cond else "FAIL: ") + name + ("" if cond else " " + detail))

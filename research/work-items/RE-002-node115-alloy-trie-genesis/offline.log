@@ -1,0 +1,16 @@
+$ python3 rebuild.py --build $TMPDIR/tgp --write --discover   (Cargo.lock of this packet: nybbles 0.4.8, arrayvec 0.7.8, ruint 1.20.0, alloy-rlp 0.3.17)
+{"functions": 3, "windows": 3, "bytes": 3195, "relocation_fields": 46, "drop_proof_retainer": {"windows": 1, "bytes": 513}, "storage_collect": {"windows": 1, "bytes": 1876}, "trie_account_from": {"windows": 1, "bytes": 806}}
+$ python3 rebuild.py   (replay from bodies.bin)
+{"functions": 3, "windows": 3, "bytes": 3195, "relocation_fields": 46, "drop_proof_retainer": {"windows": 1, "bytes": 513}, "storage_collect": {"windows": 1, "bytes": 1876}, "trie_account_from": {"windows": 1, "bytes": 806}}
+$ python3 control.py $TMPDIR/tgp
+storage_root_unhashed 0x144b500 built 1848 node 1848 rejected 0x144b500 differs outside its relocation fields
+$ python3 control.py DIR   (copy of this packet, Cargo.lock changed by cargo update -p ... --precise: arrayvec 0.7.9)
+storage_root_unhashed 0x144b500 built 1840 node 1848 rejected 0x144b500 differs outside its relocation fields
+$ python3 control.py DIR   (copy of this packet, Cargo.lock changed by cargo update -p ... --precise: arrayvec 0.7.4)
+storage_root_unhashed 0x144b500 built 1848 node 1848 rejected 0x144b500 differs outside its relocation fields
+$ python3 control.py DIR   (copy of this packet, Cargo.lock changed by cargo update -p ... --precise: ruint 1.21.1, arrayvec 0.7.8)
+storage_root_unhashed 0x144b500 built 1848 node 1848 rejected 0x144b500 differs outside its relocation fields
+$ cargo +1.95.0 update -p alloy-rlp --precise 0.3.10
+error: failed to select a version for the requirement `alloy-rlp = "^0.3.14"`
+$ cargo +1.95.0 update -p alloy-rlp --precise 0.3.12
+error: failed to select a version for the requirement `alloy-rlp = "^0.3.14"`

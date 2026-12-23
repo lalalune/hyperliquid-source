@@ -101,5 +101,22 @@ class ExactTypeControls(unittest.TestCase):
             packet.frame_of(fdes)(Va(0x1005))
 
 
+
+class FrameEntryExactTypeControls(unittest.TestCase):
+    def test_frame_of_entries_exact(self):
+        class EntryDict(dict):
+            pass
+        class FdesList(list):
+            pass
+        self.assertEqual(packet.frame_of([{'start': 0, 'end': 16}])(5), 0)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.frame_of([EntryDict(start=0, end=16)])
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.frame_of([{'start': True, 'end': 16}])
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.frame_of([{'start': 0, 'end': True}])
+
+
 if __name__ == '__main__':
     unittest.main()

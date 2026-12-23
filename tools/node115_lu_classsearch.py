@@ -89,6 +89,8 @@ def va_to_off(data, va):
 
 
 def elf_sections(data):
+    if type(data) is not bytes:
+        raise ValueError("elf_sections requires exact bytes data")
     e_shoff = struct.unpack_from("<Q", data, 0x28)[0]
     e_shentsize = struct.unpack_from("<H", data, 0x3A)[0]
     e_shnum = struct.unpack_from("<H", data, 0x3C)[0]

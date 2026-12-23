@@ -508,6 +508,10 @@ class PacketError(RuntimeError):
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise PacketError('requirement condition must be exact bool')
+    if type(message) is not str:
+        raise PacketError('requirement message must be exact str')
     if not condition:
         raise PacketError(message)
 

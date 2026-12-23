@@ -184,5 +184,31 @@ class DigestTests(unittest.TestCase):
             self.assertEqual(_stream(data), m.ref_oneshot(data))
 
 
+
+class DeletedFieldTests(unittest.TestCase):
+    def test_deleted_state_fields_refused_before_mutation(self):
+        for field in ('initialised', 'acc', 'buffer', 'total_len',
+                      'seed', 'custom_secret'):
+            st = m.XXH3State()
+            st.reset()
+            delattr(st, field)
+            with self.assertRaises(ValueError):
+                st.update(b'x' * 40)
+            with self.assertRaises(ValueError):
+                st.digest()
+        # Refusal happens before total_len moves.
+        st = m.XXH3State()
+        st.reset()
+        del st.buffer
+        with self.assertRaises(ValueError):
+            st.update(b'x' * 40)
+        self.assertEqual(st.total_len, 0)
+        # reset() does not reassign buffer/inline_secret.
+        with self.assertRaises(ValueError):
+            st.reset()
+        # A live state still hashes as before.
+        self.assertEqual(_stream(b'a'), A)
+
+
 if __name__ == "__main__":
     unittest.main()

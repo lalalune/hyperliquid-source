@@ -1,0 +1,38 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x2f7fe90 0x2f7feed 0xda8904
+FDE 0x2f8e920 0x2f8f01c 0x11c2ab8
+FDE 0x2f932a0 0x2f93f36 0x11c2cac
+FDE 0x3046740 0x30467da 0xdb6484
+FDE 0x337dc30 0x33816d9 0x11dea40
+FDE 0x3393070 0x3396772 0x11defb8
+FDE 0x36a4ac0 0x36a4b43 0xe011f0
+FDE 0x36a54a0 0x36a5536 0xe0134c
+c4 target 1 64 short-header Rust 1 64 short-header
+c40278 target 2 64 short-body Rust 2 64 short-body
+c4007461696c target 2 64 invalid length 0, expected struct FeeTracker with 10 elements Rust 2 64 invalid length 0, expected struct FeeTracker with 10 elements
+c401ff7461696c target 3 64 invalid type: integer `255`, expected struct FeeSchedule Rust 3 64 invalid type: integer `255`, expected struct FeeSchedule
+c5 target 1 64 short-header Rust 1 64 short-header
+c500 target 2 64 short-header Rust 2 64 short-header
+c5000278 target 3 64 short-body Rust 3 64 short-body
+c6 target 1 64 short-header Rust 1 64 short-header
+c600 target 2 64 short-header Rust 2 64 short-header
+c60000 target 3 64 short-header Rust 3 64 short-header
+c6000000 target 4 64 short-header Rust 4 64 short-header
+91c4007461696c target 3 63 invalid length 0, expected struct FeeSchedule with 8 elements Rust 3 63 invalid length 0, expected struct FeeSchedule with 8 elements
+91c401ff7461696c target 4 63 invalid type: integer `255`, expected tuple struct FeeRateMapSerde Rust 4 63 invalid type: integer `255`, expected tuple struct FeeRateMapSerde
+9fc403c40100ff target 6 63 invalid type: integer `196`, expected tuple struct FeeRateMapSerde Rust 6 63 invalid type: integer `196`, expected tuple struct FeeRateMapSerde
+0x2f7fedf e85c680c00 -> 0x3046740
+0x2f8e959 e83215ffff -> 0x2f7fe90
+0x2f8e98e e80d6b7100 -> 0x36a54a0
+0x2f932e0 e8abcbfeff -> 0x2f7fe90
+0x2f93326 e895177100 -> 0x36a4ac0
+0x337ee23 e8f8fac0ff -> 0x2f8e920
+0x3393f24 e8079dfeff -> 0x337dc30
+0x3394488 e813eebfff -> 0x2f932a0
+0x36a4b28 e8131c9aff -> 0x3046740
+0x36a550c e82f129aff -> 0x3046740
+1557 agree; 441 distinct instructions
+control 0x339442f ax, 8 => ax, 0x10
+c50001ff 3 64 short-body detected
+control 0x3395f13 xmmword ptr [rbx + 0x18], xmm1 => xmmword ptr [rbx + 0x18], xmm0
+91c401ff duplicated low 16 bytes detected

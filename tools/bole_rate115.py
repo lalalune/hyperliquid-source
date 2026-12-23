@@ -79,6 +79,8 @@ class Image:
         self.starts = sorted(ends)
 
     def offset(self, va):
+        if type(va) is not int:
+            raise ValueError('Image.offset requires exact int va')
         for section in self.mapped:
             if section["address"] <= va < section["address"] + section["size"]:
                 return va - section["address"] + section["offset"]
@@ -135,10 +137,14 @@ def load_image(path=BINARY, expected=SHA256):
 
 
 def to_float(bits):
+    if type(bits) is not int or not 0 <= bits <= MASK[8]:
+        raise ValueError('to_float requires exact int qword bits')
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
 
 def to_bits(value):
+    if type(value) is not float:
+        raise ValueError('to_bits requires exact float value')
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
@@ -1011,6 +1017,30 @@ VARIANTS = (
 )
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with AttributeError -- in several paths only after
+    # earlier state had already moved -- instead of the
+    # ValueError every other malformed state gets. Preflight
+    # before any state moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
+def _require_record(rec):
+    # The record is the exact dict record() builds: a missing
+    # field used to KeyError only after divide requests had
+    # been logged (spec_run) or record bytes written (put_rec),
+    # and a foreign key hid beside the modelled record.
+    if type(rec) is not dict or set(rec) != {"a", "ia", "b", "ib", "mn", "mx", "kr", "k", "ltv", "px", "bal"}:
+        raise ValueError("record must carry exactly the modelled fields")
+
+
 class Case:
     __slots__ = ("name", "kind", "rec", "faults")
 
@@ -1029,6 +1059,9 @@ class Div:
         self.log, self.faults = [], faults
 
     def __call__(self, num, den):
+        _require_fields(self, "log", "faults")
+        if type(self.log) is not list or type(self.faults) is not dict:
+            raise ValueError("div state must be the exact log list and faults dict")
         index = len(self.log)
         self.log.append((num, den))
         if index in self.faults:
@@ -1037,14 +1070,14 @@ class Div:
 
 
 def low(value):
-    if type(value) is not int:
-        raise ValueError("low requires an exact int word")
+    if type(value) is not int or not 0 <= value <= TOP128:
+        raise ValueError("low requires an exact int 128-bit word")
     return value & TOP
 
 
 def high(value):
-    if type(value) is not int:
-        raise ValueError("high requires an exact int word")
+    if type(value) is not int or not 0 <= value <= TOP128:
+        raise ValueError("high requires an exact int 128-bit word")
     return value >> 64
 
 
@@ -1167,6 +1200,10 @@ def result_bytes(base, outcome, word, m=frozenset()):
 
 
 def spec_run(case, before, m=frozenset()):
+    _require_fields(case, *type(case).__slots__)
+    _require_record(case.rec)
+    if type(case.faults) is not dict:
+        raise ValueError("case faults must be an exact dict")
     base = before[OUT - HEAP_BASE:OUT - HEAP_BASE + OUT_SIZE]
     div = Div(case.faults)
     if case.kind == RATE:
@@ -1198,6 +1235,10 @@ class Harness:
             raise Halt("stub check failed: " + text)
 
     def on_div(self, machine):
+        _require_fields(self, "log", "case")
+        _require_fields(self.case, "faults")
+        if type(self.log) is not list or type(self.case.faults) is not dict:
+            raise ValueError("harness div state must be the exact log list and faults dict")
         regs = machine.regs
         num, den = regs[RDI] | regs[RSI] << 64, regs[RDX] | regs[RCX] << 64
         index = len(self.log)
@@ -1211,6 +1252,8 @@ class Harness:
         machine.keep_rdx = True
 
     def put_rec(self, at, rec):
+        _require_fields(self, "machine")
+        _require_record(rec)
         memory = self.machine.memory
         memory.put_bytes(at, bytes((0x31 + 7 * index) & 0xFF for index in range(REC_SIZE)))
         tag = 2 if rec["ltv"] is None else 1
@@ -1219,6 +1262,9 @@ class Harness:
             memory.write(at + offset, 8, value)
 
     def fresh(self, case):
+        _require_fields(self, "machine")
+        _require_fields(case, *type(case).__slots__)
+        _require_record(case.rec)
         machine = self.machine
         memory = machine.memory
         memory.reset(USED)
@@ -1230,6 +1276,7 @@ class Harness:
         return bytes(memory.heap[:USED])
 
     def run(self, case):
+        _require_fields(case, *type(case).__slots__)
         before = self.fresh(case)
         machine = self.machine
         args = {RATE: {RDI: REC}, RATE_INT: {RDI: REC}, UTIL_WORD: {RDI: OUT, RSI: REC}, UTIL_F64: {RDI: OUT, RSI: REC}}[case.kind]

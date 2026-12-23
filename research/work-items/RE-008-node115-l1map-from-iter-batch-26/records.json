@@ -1,0 +1,494 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--edition=2024",
+  "--crate-type=rlib",
+  "--crate-name=p",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Ccodegen-units=16",
+  "-Crelocation-model=pic"
+ ],
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "name": "l1map_from_iter_btree_u32_flag",
+   "start": 62698320,
+   "end": 62698823,
+   "source_offset": 0,
+   "source_body_sha256": "870c1f53fe26f09777730722517febe7bedbe852b7fcff443b5bd8bd52aca339",
+   "target_body_sha256": "ac14ea15aeea2a6dc5ae877d9421c0f1ed194a75cb00a7f93494391af3052ae7",
+   "relocations": [
+    {
+     "offset": 100,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 167,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 228,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 395,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 438,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 491,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 499,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 100,
+     "target": "0x3dac4e0",
+     "role": "Vec::from_iter collect"
+    },
+    {
+     "offset": 167,
+     "target": "0x456a990",
+     "role": "VecDeque::shrink_to"
+    },
+    {
+     "offset": 228,
+     "target": "0x4373db0",
+     "role": "insertion_sort_shift_left"
+    },
+    {
+     "offset": 395,
+     "target": "0x387e260",
+     "role": "BTreeMap::from_iter"
+    },
+    {
+     "offset": 438,
+     "target": "0x64e92e0",
+     "role": "driftsort_main"
+    },
+    {
+     "offset": 491,
+     "target": "0x64df4a0",
+     "role": "jemalloc dealloc"
+    },
+    {
+     "offset": 499,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    }
+   ],
+   "comparison": {
+    "bytes": 503,
+    "raw_equal_bytes": 478,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 475,
+    "equal_non_relocation_bytes": 475,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     100,
+     101,
+     102,
+     167,
+     168,
+     169,
+     228,
+     229,
+     230,
+     395,
+     396,
+     397,
+     398,
+     438,
+     439,
+     440,
+     441,
+     491,
+     492,
+     493,
+     494,
+     499,
+     500,
+     501,
+     502
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "name": "l1map_from_iter_btree_unit_64",
+   "start": 62700304,
+   "end": 62700664,
+   "source_offset": 503,
+   "source_body_sha256": "ca6df91738523cef33b03f1b76aefb28914ab29ee0c9046d1c10adf8dfdcff37",
+   "target_body_sha256": "e902506f6b7bbcf725afc345c91e1344611d107d347137aede0da9ba0241b6ee",
+   "relocations": [
+    {
+     "offset": 96,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 136,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 198,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 256,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 303,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 321,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 329,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 342,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 350,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 356,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 96,
+     "target": "0x3dd56c0",
+     "role": "Vec::from_iter collect"
+    },
+    {
+     "offset": 136,
+     "target": "0x3d9af80",
+     "role": "Vec::dedup_by"
+    },
+    {
+     "offset": 198,
+     "target": "0x387eff0",
+     "role": "BTreeMap::from_iter"
+    },
+    {
+     "offset": 256,
+     "target": "0x4567f60",
+     "role": "VecDeque::shrink_to"
+    },
+    {
+     "offset": 303,
+     "target": "0x64e9258",
+     "role": "driftsort_main"
+    },
+    {
+     "offset": 321,
+     "target": "0x3d02c30",
+     "role": "drop_in_place IntoIter/Vec (local section sym)"
+    },
+    {
+     "offset": 329,
+     "target": "0x64df4c0",
+     "role": "panic_in_cleanup"
+    },
+    {
+     "offset": 342,
+     "target": "0x3d006a0",
+     "role": "drop_in_place Vec (local section sym)"
+    },
+    {
+     "offset": 350,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    },
+    {
+     "offset": 356,
+     "target": "0x64df4c0",
+     "role": "panic_in_cleanup"
+    }
+   ],
+   "comparison": {
+    "bytes": 360,
+    "raw_equal_bytes": 325,
+    "relocation_bytes": 40,
+    "non_relocation_bytes": 320,
+    "equal_non_relocation_bytes": 320,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     96,
+     97,
+     98,
+     136,
+     137,
+     138,
+     198,
+     199,
+     200,
+     201,
+     256,
+     257,
+     258,
+     303,
+     304,
+     305,
+     306,
+     321,
+     322,
+     323,
+     329,
+     330,
+     331,
+     332,
+     342,
+     343,
+     344,
+     350,
+     351,
+     352,
+     353,
+     356,
+     357,
+     358,
+     359
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "name": "l1map_from_iter_range_deque_40",
+   "start": 62703376,
+   "end": 62703671,
+   "source_offset": 863,
+   "source_body_sha256": "efe5a9cb7cac79b2848e27ac77d167fb09671867c18858ebef383ed24275979a",
+   "target_body_sha256": "9ec2afe1d0147da3d7b2e5155f2002f5f8bb7c85070f8bfe9d170bc2d418401a",
+   "relocations": [
+    {
+     "offset": 14,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 54,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 175,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 222,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 238,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 256,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 264,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 277,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 285,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 291,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 14,
+     "target": "0x3dafb40",
+     "role": "Vec::from_iter collect (Map<Range<u64>, F>)"
+    },
+    {
+     "offset": 54,
+     "target": "0x3d9a700",
+     "role": "Vec::dedup_by"
+    },
+    {
+     "offset": 117,
+     "target": "0x3882f90",
+     "role": "BTreeMap::from_iter"
+    },
+    {
+     "offset": 175,
+     "target": "0x4568d20",
+     "role": "VecDeque::shrink_to"
+    },
+    {
+     "offset": 222,
+     "target": "0x43734f0",
+     "role": "insertion_sort_shift_left"
+    },
+    {
+     "offset": 238,
+     "target": "0x64e9430",
+     "role": "driftsort_main"
+    },
+    {
+     "offset": 256,
+     "target": "0x3cfdc40",
+     "role": "drop_in_place VecDeque (local section sym)"
+    },
+    {
+     "offset": 264,
+     "target": "0x64df4c0",
+     "role": "panic_in_cleanup"
+    },
+    {
+     "offset": 277,
+     "target": "0x3cf9de0",
+     "role": "drop_in_place Vec (local section sym)"
+    },
+    {
+     "offset": 285,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    },
+    {
+     "offset": 291,
+     "target": "0x64df4c0",
+     "role": "panic_in_cleanup"
+    }
+   ],
+   "comparison": {
+    "bytes": 295,
+    "raw_equal_bytes": 257,
+    "relocation_bytes": 44,
+    "non_relocation_bytes": 251,
+    "equal_non_relocation_bytes": 251,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     14,
+     15,
+     16,
+     54,
+     55,
+     56,
+     117,
+     118,
+     119,
+     120,
+     175,
+     176,
+     177,
+     222,
+     223,
+     224,
+     238,
+     239,
+     240,
+     241,
+     256,
+     257,
+     258,
+     264,
+     265,
+     266,
+     267,
+     277,
+     278,
+     279,
+     285,
+     286,
+     287,
+     288,
+     291,
+     292,
+     293,
+     294
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}

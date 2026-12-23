@@ -533,6 +533,27 @@ class LsdaRowRangeTest(unittest.TestCase):
         self.assertEqual(self._lsda((1 << 64) - 8, 1 << 64, [(0, 8, 0, 0)]),
                          [(4, (1 << 64) - 8, 1 << 64, None, 0)])
 
+
+class AbciLinkedCommitJsonCycleTest(unittest.TestCase):
+    def test_render_refuses_cyclic_evidence(self):
+        # Exact shapes were checked recursively with no cycle
+        # tracking, so a cyclic exact dict/list died with
+        # RecursionError, not ValueError.
+        self.assertEqual(packet.render_json({'a': 1}), b'{\n  "a": 1\n}\n')
+        shared = {'x': 1}
+        self.assertEqual(
+            packet.render_json({'a': shared, 'b': shared}),
+            b'{\n  "a": {\n    "x": 1\n  },\n  "b": {\n    "x": 1\n  }\n}\n')
+        cyclic = {}
+        cyclic['self'] = cyclic
+        with self.assertRaises(ValueError):
+            packet.render_json(cyclic)
+        loop = []
+        loop.append(loop)
+        with self.assertRaises(ValueError):
+            packet.render_json({'a': loop})
+
+
 if __name__ == '__main__':
     unittest.main()
 

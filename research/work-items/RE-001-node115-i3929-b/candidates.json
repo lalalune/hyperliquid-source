@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-loader-dynsym",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "label": "ELF64 loader .dynsym",
+      "section": ".dynsym",
+      "address": 832,
+      "size": 12240,
+      "target_body_sha256": "e2a135792c06f67c56d18b132503721f72b4629219716b4c20873053a598edb8",
+      "source": {
+        "path": "research/work-items/RE-001-node115-i3929-b/loader.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 12240,
+        "body_sha256": "e2a135792c06f67c56d18b132503721f72b4629219716b4c20873053a598edb8"
+      },
+      "source_kind": "Rust 1.95.0 ELF64 serializer with placed import graph",
+      "boundary_basis": "Complete file-backed ELF section extent",
+      "evidence": "research/work-items/RE-001-node115-i3929-b/offline.txt"
+    },
+    {
+      "id": "node115-loader-gnu-version",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "label": "ELF64 loader .gnu.version",
+      "section": ".gnu.version",
+      "address": 13072,
+      "size": 1020,
+      "target_body_sha256": "9c826e5c576a11bbd21fe5d85ee9e2c0bbebcd5fcdc83bbdb006b2769f7aadb5",
+      "source": {
+        "path": "research/work-items/RE-001-node115-i3929-b/loader.bin",
+        "encoding": "binary",
+        "offset": 12240,
+        "length": 1020,
+        "body_sha256": "9c826e5c576a11bbd21fe5d85ee9e2c0bbebcd5fcdc83bbdb006b2769f7aadb5"
+      },
+      "source_kind": "Rust 1.95.0 ELF64 serializer with placed import graph",
+      "boundary_basis": "Complete file-backed ELF section extent",
+      "evidence": "research/work-items/RE-001-node115-i3929-b/offline.txt"
+    },
+    {
+      "id": "node115-loader-gnu-hash",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "label": "ELF64 loader .gnu.hash",
+      "section": ".gnu.hash",
+      "address": 15056,
+      "size": 32,
+      "target_body_sha256": "bdbbe59f4ba0d61acb20cb63f447468adb1fd89e16591d00e4eb218229d44be9",
+      "source": {
+        "path": "research/work-items/RE-001-node115-i3929-b/loader.bin",
+        "encoding": "binary",
+        "offset": 13260,
+        "length": 32,
+        "body_sha256": "bdbbe59f4ba0d61acb20cb63f447468adb1fd89e16591d00e4eb218229d44be9"
+      },
+      "source_kind": "Rust 1.95.0 ELF64 serializer with placed import graph",
+      "boundary_basis": "Complete file-backed ELF section extent",
+      "evidence": "research/work-items/RE-001-node115-i3929-b/offline.txt"
+    },
+    {
+      "id": "node115-loader-dynstr",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "label": "ELF64 loader .dynstr",
+      "section": ".dynstr",
+      "address": 15088,
+      "size": 12533,
+      "target_body_sha256": "33aa214389a2667568ab85827e0541f8cfe4402a16dd14b5d8b2538d40ae7c93",
+      "source": {
+        "path": "research/work-items/RE-001-node115-i3929-b/loader.bin",
+        "encoding": "binary",
+        "offset": 13292,
+        "length": 12533,
+        "body_sha256": "33aa214389a2667568ab85827e0541f8cfe4402a16dd14b5d8b2538d40ae7c93"
+      },
+      "source_kind": "Rust 1.95.0 ELF64 serializer with placed import graph",
+      "boundary_basis": "Complete file-backed ELF section extent",
+      "evidence": "research/work-items/RE-001-node115-i3929-b/offline.txt"
+    },
+    {
+      "id": "node115-loader-rela-dyn",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "label": "ELF64 loader .rela.dyn symbolic suffix",
+      "section": ".rela.dyn",
+      "address": 1456440,
+      "size": 28536,
+      "target_body_sha256": "84c8747c4f9d05acddbc034e802c6e582c42c342117a3ddcf218bf0391d0ded6",
+      "source": {
+        "path": "research/work-items/RE-001-node115-i3929-b/loader.bin",
+        "encoding": "binary",
+        "offset": 25825,
+        "length": 28536,
+        "body_sha256": "84c8747c4f9d05acddbc034e802c6e582c42c342117a3ddcf218bf0391d0ded6"
+      },
+      "source_kind": "Rust 1.95.0 ELF64 serializer with placed import graph",
+      "boundary_basis": "DT_RELACOUNT * 24 through DT_RELASZ",
+      "evidence": "research/work-items/RE-001-node115-i3929-b/offline.txt"
+    },
+    {
+      "id": "node115-loader-rela-plt",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "label": "ELF64 loader .rela.plt",
+      "section": ".rela.plt",
+      "address": 1484976,
+      "size": 6672,
+      "target_body_sha256": "92d0b83fda684ee5cee949c1dd3086456666c1dc225549ce59d83784fb16b7f5",
+      "source": {
+        "path": "research/work-items/RE-001-node115-i3929-b/loader.bin",
+        "encoding": "binary",
+        "offset": 54361,
+        "length": 6672,
+        "body_sha256": "92d0b83fda684ee5cee949c1dd3086456666c1dc225549ce59d83784fb16b7f5"
+      },
+      "source_kind": "Rust 1.95.0 ELF64 serializer with placed import graph",
+      "boundary_basis": "Complete file-backed ELF section extent",
+      "evidence": "research/work-items/RE-001-node115-i3929-b/offline.txt"
+    },
+    {
+      "id": "node115-loader-dynamic",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "label": "ELF64 loader .dynamic",
+      "section": ".dynamic",
+      "address": 105771592,
+      "size": 528,
+      "target_body_sha256": "2b9e98befc4bfc6c67bafacedd9a32f2c395c7f5e6fc23c83412212ed8174002",
+      "source": {
+        "path": "research/work-items/RE-001-node115-i3929-b/loader.bin",
+        "encoding": "binary",
+        "offset": 61033,
+        "length": 528,
+        "body_sha256": "2b9e98befc4bfc6c67bafacedd9a32f2c395c7f5e6fc23c83412212ed8174002"
+      },
+      "source_kind": "Rust 1.95.0 ELF64 serializer with placed import graph",
+      "boundary_basis": "Complete file-backed ELF section extent",
+      "evidence": "research/work-items/RE-001-node115-i3929-b/offline.txt"
+    }
+  ],
+  "targets": {
+    "node115": {
+      "path": "artifacts/node/115/hl-node",
+      "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+    }
+  },
+  "evidence_sha256": {
+    "research/work-items/RE-001-node115-i3929-b/loader.bin": "f5c173e1c442214769592801d4509365220caadd6079c30809e849a433e1ccdb",
+    "research/work-items/RE-001-node115-i3929-b/offline.txt": "68d56dd1c2d5ba7c2fcd3104ca792eaf9de5f095238a05551d0f32d4fe814f7e"
+  }
+}

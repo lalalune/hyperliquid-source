@@ -1,0 +1,37 @@
+RE-001 Vec::from_iter map rows: raw log (static only; the captured binary is never executed)
+2026-12-19T05:18Z
+
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ python3 tools/fde_extents.py --release 115 --output-dir work/index
+(exit 0; writes work/index/node-115-fde.tsv)
+
+$ python3 research/work-items/RE-001-node115-alloc-from-iter-map-rows/build.py --units-control
+codegen-units 1 from_iter body lengths [] target lengths [285, 333, 342]
+
+$ python3 research/work-items/RE-001-node115-alloc-from-iter-map-rows/build.py --build
+bodies 3 bytes 960 lengths [342, 285, 333]
+
+$ python3 research/work-items/RE-001-node115-alloc-from-iter-map-rows/build.py --register
+{
+ "windows": 8,
+ "bytes": 2604,
+ "raw_equal_bytes": 2402,
+ "by_layout": {
+  "build": 4,
+  "build8": 2,
+  "build2": 2
+ },
+ "already_registered_controls": 0
+}
+
+$ overlaps.py
+(overlaps.py printed nothing above: no overlapping node115 windows)
+
+$ call rel32 scan of .text for the 285-byte bodies
+0x5b2f290 [0x54845a7]
+0x5b30f30 [0x5483e87]

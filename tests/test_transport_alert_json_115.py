@@ -138,5 +138,18 @@ class ExpectExactTests(_ut.TestCase):
         with self.assertRaisesRegex(Exception, "checked fact"):
             expect(None, False, "checked fact")
 
+
+class TransportAlertJsonSurrogateRender1845Test(unittest.TestCase):
+    def test_render_refuses_surrogate_text_1845(self):
+        # Exact str cells were accepted without a UTF-8 check,
+        # so a lone surrogate in a sample/outcome cell rendered
+        # into a TSV cell that cannot be written as UTF-8
+        # instead of refusing.
+        for bad in ({'sample': [(0, '\ud800', 'x', 'y')]},
+                    {'stats': {'kinds': {('\udfff', 'x'): 1}}},
+                    {'structural': [('\ud800', 1, 'x')]}):
+            with self.assertRaises(ValueError):
+                tool.render(bad)
+
 if __name__ == "__main__":
     unittest.main()

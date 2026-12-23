@@ -385,11 +385,24 @@ def authenticate(data, expected=TARGET_SHA256):
         raise ValueError('input SHA-256 mismatch')
 
 
+def _respelled(record, names):
+    # Only an exact str key is the documented field: a
+    # str-subclass key hash-equal to a field name was found by
+    # record.get(name) / name in record / record[name], so the
+    # record read a key that is not the documented field.
+    # Respelled keys for fields a given arm never reads, and
+    # unrelated extra keys, stay unread.
+    return any(type(key) is not str and isinstance(key, str)
+               and key in names for key in record)
+
+
 def _exact_section_rows(rows):
     if type(rows) not in (list, tuple):
         raise ValueError('invalid section rows')
     for row in rows:
-        if type(row) is not dict or type(row.get('name')) is not str:
+        if type(row) is not dict or _respelled(
+                row, ('name', 'type', 'offset', 'size', 'flags', 'address')) \
+                or type(row.get('name')) is not str:
             raise ValueError('invalid section rows')
         for key in ('type', 'offset', 'size'):
             if type(row.get(key)) is not int or row[key] < 0:
@@ -401,7 +414,8 @@ def _exact_section_rows(rows):
 
 
 def _section_address(sec):
-    if type(sec.get('address')) is not int or sec['address'] < 0:
+    if _respelled(sec, ('address',)) \
+            or type(sec.get('address')) is not int or sec['address'] < 0:
         raise ValueError('invalid section rows')
     return sec['address']
 
@@ -435,7 +449,8 @@ def file_mapping(data, rows, va, size, executable=False):
             or type(data) not in (bytes, bytearray):
         raise ValueError('invalid byte range')
     for row in rows:
-        if type(row) is not dict or any(
+        if type(row) is not dict or _respelled(
+                row, ('type', 'flags', 'address', 'size')) or any(
                 type(row.get(key)) is not int or row[key] < 0
                 for key in ('type', 'flags', 'address', 'size')):
             raise ValueError('invalid byte range')
@@ -446,7 +461,8 @@ def file_mapping(data, rows, va, size, executable=False):
     if len(matches) != 1:
         raise ValueError('unmapped, fileless or ambiguous virtual address')
     row = matches[0]
-    if type(row.get('offset')) is not int or row['offset'] < 0 \
+    if _respelled(row, ('offset', 'name')) \
+            or type(row.get('offset')) is not int or row['offset'] < 0 \
             or type(row.get('name')) is not str:
         raise ValueError('invalid byte range')
     offset = row['offset'] + va - row['address']
@@ -822,11 +838,14 @@ def normalize_pair(data, rows):
 
 
 def lsda_table(data, rows, fde):
-    if type(fde) is not dict or 'lsda' not in fde:
+    if type(fde) is not dict or _respelled(fde, ('lsda',)) \
+            or 'lsda' not in fde:
         raise ValueError('invalid FDE record')
     if fde['lsda'] is None:
+        # start/end are never read on this arm and stay unread.
         return []
-    if type(fde.get('start')) is not int or type(fde.get('end')) is not int \
+    if _respelled(fde, ('start', 'end')) \
+            or type(fde.get('start')) is not int or type(fde.get('end')) is not int \
             or not 0 <= fde['start'] < fde['end'] <= MASK64 \
             or type(fde['lsda']) is not int or not 0 <= fde['lsda'] <= MASK64:
         raise ValueError('invalid FDE record')
@@ -1061,7 +1080,28 @@ def compare_old(old, current):
             'conclusion': 'same selected mask; result-test instructions and selected copy/release operands differ; no complete layout equivalence implied'}
 
 
+def _refuse_surrogate_text(value, active=()):
+    # A lone surrogate is an exact str but not UTF-8 text:
+    # json.dumps would emit it as an invalid JSON escape
+    # instead of refusing.
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('JSON requires UTF-8 text') from None
+    elif type(value) in (dict, list, tuple):
+        if id(value) in active:
+            raise ValueError('JSON requires acyclic values')
+        active = active + (id(value),)
+        items = value.items() if type(value) is dict else enumerate(value)
+        for key, item in items:
+            if type(value) is dict:
+                _refuse_surrogate_text(key, active)
+            _refuse_surrogate_text(item, active)
+
+
 def json_bytes(value):
+    _refuse_surrogate_text(value)
     return (json.dumps(value, sort_keys=True, indent=2, ensure_ascii=True) + '\n').encode('ascii')
 
 

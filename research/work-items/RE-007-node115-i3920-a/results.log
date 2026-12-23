@@ -1,0 +1,13 @@
+test tests::precedence ... tag=0 cap=Some(549) n=3 used=0 balance=None read=false Err(AboveCap { token: 42 })
+tag=0 cap=Some(550) n=3 used=0 balance=Some((750, 200)) read=true Ok(Some(Charge { price: 550, token: 42, reserve: false }))
+tag=0 cap=Some(551) n=3 used=0 balance=Some((749, 200)) read=true Err(Insufficient { token: 42 })
+tag=0 cap=None n=3 used=0 balance=Some((18446744073709551615, 18446744073709551615)) read=true Err(Insufficient { token: 42 })
+tag=0 cap=Some(0) n=3 used=6 balance=Some((750, 200)) read=true Ok(Some(Charge { price: 550, token: 42, reserve: true }))
+tag=0 cap=None n=3 used=0 balance=None read=false Err(InvalidClock)
+tag=0 cap=None n=2 used=0 balance=None read=false Ok(None)
+tag=1 cap=Some(0) n=3 used=0 balance=Some((750, 200)) read=true Ok(Some(Charge { price: 77, token: 42, reserve: true }))
+tag=1 cap=None n=3 used=0 balance=None read=false Err(Registry(RegistrationPriceClosed))
+tag=2 cap=Some(0) n=3 used=7 balance=None read=false Err(Registry(NoReserveDeploymentsRemaining))
+tag=2 cap=None n=2 used=0 balance=None read=false Err(Registry(RegistrationContextAbsent))
+test tests::shared_quotes ... quote / before / inverted [691, 4, 123] x ordinary and reserve
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;

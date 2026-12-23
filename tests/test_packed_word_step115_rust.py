@@ -29,7 +29,7 @@ class PackedWordStepTests(unittest.TestCase):
         changed = bytearray(self.data)
         offset, _ = subject.native.read(self.data, 0x4770f85, 1)
         changed[offset] = 255
-        self.assertNotEqual(subject.native.parameters(changed)['delta'], self.params['delta'])
+        self.assertNotEqual(subject.native.parameters(bytes(changed))['delta'], self.params['delta'])
         with self.assertRaises(ValueError):
             subject.native.analyze(changed)
 

@@ -8,6 +8,7 @@ pub mod ledger;
 pub mod parse;
 pub mod smallmap;
 pub mod spend;
+pub mod spot_meta;
 
 #[inline(never)]
 pub fn anchor_all() {

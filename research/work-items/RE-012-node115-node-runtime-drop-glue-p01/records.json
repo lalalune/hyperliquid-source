@@ -2,20 +2,20 @@
  "work_item": "RE-012-node115-node-runtime-drop-glue-p01",
  "issue": 3927,
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "bodies_sha256": "9758c7ddb0b0e67a58045bd136aa7ce5e71425a4cd46155c68ffae3f6e4a5237",
- "placed_sha256": "1a4944538ac6f20a05c7dfeddde83633729a9cd9760ed8751a3afa594f4d3958",
+ "bodies_sha256": "7bbdbcd49a8851648c1dfd5287f51a9da21406f375335303ff8e255ed3f937d4",
+ "placed_sha256": "ce63333357974bd2e785f32969ab60e963ff24d316e52af5dbed85429c2af177",
  "destination_source": "read from node #115 operands",
  "summary": {
-  "window_count": 23,
-  "total_bytes": 2586,
+  "window_count": 24,
+  "total_bytes": 2692,
   "bytes_by_owner": {
    "node-runtime": 510,
    "exchange": 876,
    "info-api": 204,
-   "foundation/rust-core": 859,
+   "foundation/rust-core": 965,
    "node-runtime/rust-std": 137
   },
-  "relocation_bytes": 376,
+  "relocation_bytes": 388,
   "non_relocation_diffs": 0
  },
  "negative_controls": {
@@ -861,7 +861,7 @@
    "dependency": null,
    "start": 46844096,
    "end": 46844283,
-   "compiled_symbol": "_ZN2nr4o1874o18717h836d02e8ec9ec353E.llvm.5993918450445894401",
+   "compiled_symbol": "_ZN2nr4o1874o18717h836d02e8ec9ec353E.llvm.10396828615335337035",
    "target_body_sha256": "aadc964a935e68bea700c86f1cbcacb866b2f908d52238af6eee4420b17a10b5",
    "source_body_sha256": "aadc964a935e68bea700c86f1cbcacb866b2f908d52238af6eee4420b17a10b5",
    "source_offset": 1012,
@@ -891,13 +891,13 @@
      "offset": 124,
      "width": 4,
      "kind": 2,
-     "addend": 2132
+     "addend": 2316
     },
     {
      "offset": 131,
      "width": 4,
      "kind": 2,
-     "addend": 2172
+     "addend": 2356
     },
     {
      "offset": 147,
@@ -969,7 +969,7 @@
     },
     {
      "offset": 169,
-     "symbol": "_ZN4core3ptr35drop_in_place$LT$nr..o187..O187$GT$17h7e174179c6b3f043E.llvm.5993918450445894401",
+     "symbol": "_ZN4core3ptr35drop_in_place$LT$nr..o187..O187$GT$17h7e174179c6b3f043E.llvm.10396828615335337035",
      "destination": "2c94f00",
      "resolved": "2c94f00",
      "registered_window": "node115-xcopy-2c94f00"
@@ -998,7 +998,7 @@
    "dependency": null,
    "start": 90459008,
    "end": 90459195,
-   "compiled_symbol": "_ZN2nr4o1874o18717h836d02e8ec9ec353E.llvm.5993918450445894401",
+   "compiled_symbol": "_ZN2nr4o1874o18717h836d02e8ec9ec353E.llvm.10396828615335337035",
    "target_body_sha256": "4c81d572f60919e3e0030b80c624322df4b131fdf37443d46034976bdfe516d0",
    "source_body_sha256": "4c81d572f60919e3e0030b80c624322df4b131fdf37443d46034976bdfe516d0",
    "source_offset": 1199,
@@ -1028,13 +1028,13 @@
      "offset": 124,
      "width": 4,
      "kind": 2,
-     "addend": 2132
+     "addend": 2316
     },
     {
      "offset": 131,
      "width": 4,
      "kind": 2,
-     "addend": 2172
+     "addend": 2356
     },
     {
      "offset": 147,
@@ -1106,7 +1106,7 @@
     },
     {
      "offset": 169,
-     "symbol": "_ZN4core3ptr35drop_in_place$LT$nr..o187..O187$GT$17h7e174179c6b3f043E.llvm.5993918450445894401",
+     "symbol": "_ZN4core3ptr35drop_in_place$LT$nr..o187..O187$GT$17h7e174179c6b3f043E.llvm.10396828615335337035",
      "destination": "5630000",
      "resolved": "5630000",
      "registered_window": "node115-xcopy-5630000"
@@ -1364,6 +1364,65 @@
    ]
   },
   {
+   "id": "node115-p01-glue-2ab1fe0",
+   "key": "r291-corestage",
+   "label": "core drop_in_place of a tokio blocking-task CoreStage (0x2ab1fe0)",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "start": 44769248,
+   "end": 44769354,
+   "compiled_symbol": "_ZN4core3ptr163drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$tokio..runtime..blocking..task..BlockingTask$LT$nr..r291b..spawn..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$$GT$17h3c912ec8bcca461fE",
+   "target_body_sha256": "060a3fd5f2845cd1329a0a6e07b95647afc1cc2e6e32f34d106c2548e50ccc72",
+   "source_body_sha256": "060a3fd5f2845cd1329a0a6e07b95647afc1cc2e6e32f34d106c2548e50ccc72",
+   "source_offset": 1987,
+   "length": 106,
+   "unplaced_raw_equal_bytes": 94,
+   "relocation_bytes": 12,
+   "relocations": [
+    {
+     "offset": 52,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 78,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 102,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 52,
+     "symbol": "_rjem_sdallocx",
+     "destination": "64df4a0",
+     "resolved": "635de30",
+     "registered_window": "node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 78,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17ha815702b68a4deeeE",
+     "destination": "64e7298",
+     "resolved": "5a8c980",
+     "registered_window": "node115-w2-thinlto-5a8c980"
+    },
+    {
+     "offset": 102,
+     "symbol": "_ZN4core3ptr189drop_in_place$LT$core..result..Result$LT$core..result..Result$LT$alloc..vec..Vec$LT$nr..r291..Pair2$GT$$C$nr..base..E68$LT$106_usize$GT$$GT$$C$tokio..runtime..task..error..JoinError$GT$$GT$17h10e9a531d0b0de36E.llvm.9989456378713813000",
+     "destination": "2aac2e0",
+     "resolved": "2aac2e0",
+     "registered_window": null
+    }
+   ]
+  },
+  {
    "id": "node115-p01-glue-2ab55e0",
    "key": "r291-cell",
    "label": "core drop_in_place of a tokio task cell (0x2ab55e0)",
@@ -1374,7 +1433,7 @@
    "compiled_symbol": "_ZN4core3ptr35drop_in_place$LT$nr..r291..Cell$GT$17h9af8ac6d157e0affE",
    "target_body_sha256": "81762a724c706f4b43ee54ea8df636f7b33fef74bb33fe3141bb8e31068a4b7d",
    "source_body_sha256": "81762a724c706f4b43ee54ea8df636f7b33fef74bb33fe3141bb8e31068a4b7d",
-   "source_offset": 1987,
+   "source_offset": 2093,
    "length": 274,
    "unplaced_raw_equal_bytes": 228,
    "relocation_bytes": 48,
@@ -1550,7 +1609,7 @@
    "compiled_symbol": "_ZN4core3ptr148drop_in_place$LT$one..base..Stage$LT$core..option..Option$LT$one..base..T32$LT$188_usize$GT$$GT$$C$core..option..Option$LT$one..p188..Bx$GT$$GT$$GT$17had4970e55612a70fE",
    "target_body_sha256": "04d820f57c07728fc2f1e5292e42208d16e853f1a1c5688979e74126b9511c7b",
    "source_body_sha256": "04d820f57c07728fc2f1e5292e42208d16e853f1a1c5688979e74126b9511c7b",
-   "source_offset": 2261,
+   "source_offset": 2367,
    "length": 188,
    "unplaced_raw_equal_bytes": 169,
    "relocation_bytes": 20,
@@ -1635,7 +1694,7 @@
    "compiled_symbol": "_ZN3std3sys9backtrace28__rust_begin_short_backtrace17h1e0214cfa2d293b7E",
    "target_body_sha256": "5697d07a5affe9b10c2905a56f7c143968aa935ca5310062090d60b4102de892",
    "source_body_sha256": "5697d07a5affe9b10c2905a56f7c143968aa935ca5310062090d60b4102de892",
-   "source_offset": 2449,
+   "source_offset": 2555,
    "length": 137,
    "unplaced_raw_equal_bytes": 119,
    "relocation_bytes": 20,

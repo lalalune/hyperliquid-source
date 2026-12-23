@@ -328,5 +328,28 @@ class CasesTest(unittest.TestCase):
             self.assertEqual(m.run_case(inputs), expected)
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('CODE', lambda: m.Status.error('kInvalidArgument', 'x')),
+            ('hashlib', lambda: m.Status(4, 0, 0, 'x').state_id()),
+            ('struct', lambda: m.Status.ok().image()),
+            ('CODE_NAME', lambda: m.Status.ok().as_dict()),
+            ('COMPRESSION_NAMES', lambda: m.compression_type_to_string(1)),
+            ('ZSTD_SUPPORTED_MIN', lambda: m.compression_type_supported(7, 10506)),
+            ('ZSTD_VERSION_LINKED', lambda: m.default_cf_options()),
+            ('MESSAGES', lambda: m._not_linked_message(6)),
+            ('compression_type_supported', lambda: m.check_compression_supported(m.default_cf_options())),
+            ('status_ctor', lambda: m.check_compression_supported(dict(m.default_cf_options(), compression=6))),
+            ('THROW_SITES', lambda: m.check_compression_supported(dict(m.default_cf_options(), compression=6)))]
+        for field, call in cases:
+            saved = getattr(m, field)
+            delattr(m, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(m, field, saved)
+
 if __name__ == "__main__":
     unittest.main()

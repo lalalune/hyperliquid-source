@@ -134,3 +134,54 @@ A windows whose owners.tsv owner is not fees 80 60593
 $ python3 research/work-items/RE-004-node115-fees-function-inventory/excluded.py
 0x549fe10 locations: ['/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs']
   caller 0x5001c10 - dex-registry:vendored-crates
+
+## 2026-12-22 refresh on main 4e3a716ed0
+$ python3 research/work-items/RE-004-node115-fees-function-inventory/inventory.py --write
+{"functions": 449, "bytes": 495879, "compared": 422, "raw_equal": 77, "normalized_only": 345, "compared_bytes": 400221}
+{"functions": 428, "bytes": 413393, "compared": 422, "raw_equal": 77, "compared_bytes": 400221}
+rows changed against the 447 version (git diff inventory.tsv):
++0x3d3b6c0 A registered node115-fees-schedule-scan-3d3b6c0 (1,173 B)
++0x36a4e60 A registered node115-fees-stake-discount-tier-json-pretty-f64-36a4e60 (661 B)
++0x5941770 A registered node115-fp-w5-l1-shared-5941770 (221 B, component fees)
+-0x2276490 C private-callee (772 B): now registered as node115-copy-followup-2276490, component fees, dependency vendored-crates, so not first-party
+$ python3 research/work-items/RE-004-node115-fees-function-inventory/verify.py
+ws": 459,
+ "counted": {
+  "functions": 449,
+  "bytes": 495879
+ },
+ "failures": [],
+ "failure_count": 0,
+ "negative_controls": {
+  "drop_one_seed_breaks_C": true,
+  "shift_C_start_rejected": true
+ }
+}
+
+## 2026-12-22 refresh on main 2b0ce94400
+$ python3 research/work-items/RE-004-node115-fees-function-inventory/inventory.py --write
+{"functions": 429, "bytes": 486104, "compared": 402, "raw_equal": 77, "normalized_only": 325, "compared_bytes": 390446}
+{"functions": 408, "bytes": 403618, "compared": 402, "raw_equal": 77, "compared_bytes": 390446}
+rows changed against the 449 version (git diff inventory.tsv):
+-0x23c44c0 A node115-fp-serde3-fees-23c44c0 (778 B), now component action-wire (b7c336cb98)
+-0x23c47d0 A node115-fp-serde-23c47d0 (792 B), now component action-wire (b7c336cb98)
+-0x23c4af0 A node115-fp-w3-field-base-fee-rates-rmp-23c4af0 (226 B), now component action-wire (b7c336cb98)
+-0x23c4be0 A node115-fp-w3-field-base-fee-rates-json-23c4be0 (250 B), now component action-wire (b7c336cb98)
+-0x23c7190 A node115-fp-serde-23c7190 (711 B), now component action-wire (b7c336cb98)
+-0x23c7460 A node115-fp-serde3-fees-23c7460 (697 B), now component action-wire (b7c336cb98)
+-0x23c7720 A node115-fp-w3-field-approve-builder-fee-rmp-23c7720 (218 B), now component action-wire (b7c336cb98)
+-0x23c7800 A node115-fp-w3-field-approve-builder-fee-json-23c7800 (242 B), now component action-wire (b7c336cb98)
+-0x3668e70 A node115-fp-serde3-fees-3668e70 (778 B), now component action-wire (b7c336cb98)
+-0x3669180 A node115-fp-serde-3669180 (792 B), now component action-wire (b7c336cb98)
+-0x36694a0 A node115-fp-w3-field-base-fee-rates-json-36694a0 (250 B), now component action-wire (b7c336cb98)
+-0x36695a0 A node115-fp-w3-field-base-fee-rates-rmp-36695a0 (226 B), now component action-wire (b7c336cb98)
+-0x4461390 A node115-fp-serde3-fees-4461390 (697 B), now component action-wire (b7c336cb98)
+-0x4461650 A node115-fp-serde-4461650 (711 B), now component action-wire (b7c336cb98)
+-0x4461920 A node115-fp-w3-field-approve-builder-fee-json-4461920 (242 B), now component action-wire (b7c336cb98)
+-0x4461a20 A node115-fp-w3-field-approve-builder-fee-rmp-4461a20 (218 B), now component action-wire (b7c336cb98)
+-0x5176380 A node115-fp-serde-5176380 (792 B), now component action-wire (b7c336cb98)
+-0x51766a0 A node115-fp-w3-field-base-fee-rates-rmp-51766a0 (226 B), now component action-wire (b7c336cb98)
+-0x58dab10 A node115-fp-serde-58dab10 (711 B), now component action-wire (b7c336cb98)
+-0x58dade0 A node115-fp-w3-field-approve-builder-fee-rmp-58dade0 (218 B), now component action-wire (b7c336cb98)
+$ python3 research/work-items/RE-004-node115-fees-function-inventory/verify.py
+{"counted": {"functions": 429, "bytes": 486104}, "failure_count": 0, "negative_controls": {"drop_one_seed_breaks_C": true, "shift_C_start_rejected": true}}

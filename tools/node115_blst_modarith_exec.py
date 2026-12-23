@@ -46,6 +46,18 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of the ValueError
+    # every other malformed state gets. Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data):
         require(digest(data) == SHA256, 'input is not node #115')
@@ -58,15 +70,18 @@ class Image:
         self.fde = {f['start']: f['end'] for f in fdes}
 
     def byte(self, va):
+        _require_fields(self, "data", "text")
         off = va - self.text['address']
         if not 0 <= off < self.text['size']:
             raise Fault('fetch outside .text')
         return self.data[self.text['offset'] + off]
 
     def window(self, va, n):
+        _require_fields(self, "data", "text")
         return bytes(self.byte(va + i) for i in range(n))
 
     def extent(self, va):
+        _require_fields(self, "fde")
         require(va in self.fde, 'address is not an FDE start')
         return va, self.fde[va]
 
@@ -103,6 +118,7 @@ class Cpu:
         self.ip = 0
 
     def fetch(self, va):
+        _require_fields(self, "image", "patches")
         return self.patches.get(va, None) if va in self.patches else self.image.byte(va)
 
     # -- memory
