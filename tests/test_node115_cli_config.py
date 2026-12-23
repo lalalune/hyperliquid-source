@@ -291,5 +291,41 @@ class DeletedFieldControls_pr15922(unittest.TestCase):
             with self.assertRaises(ValueError):
                 call(img)
 
+class ExactVaControls(unittest.TestCase):
+    def _image(self):
+        img = c.Image.__new__(c.Image)
+        img.data = b"12345678"
+        img.sections = [{"name": ".text", "type": 1, "address": 1,
+                         "size": 8, "offset": 0}]
+        img.by_name = {".text": img.sections[0]}
+        img.fdes = [{"start": 1, "end": 9}]
+        img.starts = [1]
+        img.relocations = {1: {"slot": "0x1", "kind": 8, "symbol_index": 0,
+                               "addend": 1, "file_offset": "0x0",
+                               "record_hex": ""}}
+        img.md = None
+        return img
+
+    def test_bool_subclass_and_overwide_va_rejected(self):
+        class I(int):
+            pass
+        img = self._image()
+        for call in (lambda: img.offset(True, 1),
+                     lambda: img.offset(I(1), 1),
+                     lambda: img.offset(-1, 1),
+                     lambda: img.owner(True),
+                     lambda: img.owner(1 << 64),
+                     lambda: img.binding(True),
+                     lambda: img.binding(I(1)),
+                     lambda: img.decode(True, 2),
+                     lambda: img.decode(1, 1 << 64)):
+            with self.assertRaisesRegex(ValueError, 'exact u64'):
+                call()
+        self.assertEqual(img.offset(1, 8), 0)
+        self.assertEqual(img.owner(1), {"start": 1, "end": 9})
+        self.assertEqual(img.binding(1)["target"], "0x1")
+        self.assertIsNone(img.owner(0xffffffffffffffff))
+
+
 if __name__ == '__main__':
     unittest.main()
