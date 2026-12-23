@@ -188,6 +188,12 @@ def unique_sections(data):
 
 
 def file_offset(secs, va, size):
+    # A float va returned a float offset, a bool va or size was read as
+    # 0 or 1, and a negative size mapped an address past the section end.
+    if type(va) is not int or type(size) is not int:
+        raise TypeError('file_offset requires exact int va and size')
+    if size <= 0:
+        raise ValueError('file_offset requires positive size')
     for sec in secs.values():
         start, end = sec['address'], sec['address'] + sec['size']
         if start <= va and va + size <= end:
