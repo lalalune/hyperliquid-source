@@ -78,3 +78,10 @@ pub fn retain_k16(m: &mut SmallMap<K16, V24>, cut: u64) {
 pub fn retain_time(m: &mut SmallMap<Time, V24>, cut: u64) {
     m.retain(|_, v| v.a > cut);
 }
+
+/// Set of address references; Ipv4Addr ordering compares the four octets (bswap compare).
+#[inline(never)]
+#[no_mangle]
+pub fn retain_ip(s: &mut std::collections::BTreeSet<&std::net::Ipv4Addr>, first: u8) {
+    s.retain(|a| a.octets()[0] != first);
+}

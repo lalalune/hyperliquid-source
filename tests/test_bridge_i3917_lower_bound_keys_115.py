@@ -26,7 +26,7 @@ class LowerBoundKeys(unittest.TestCase):
                 if old is not None:
                     sys.modules[name] = old
         listed = {w["id"]: w for w in json.loads((ROOT / "research/byte-windows/bridge-p01.json").read_text())["windows"]}
-        self.assertEqual(len(rows), 3)
+        self.assertEqual(len(rows), 4)
         for row in rows:
             self.assertEqual(listed[row["id"]], row)
 
