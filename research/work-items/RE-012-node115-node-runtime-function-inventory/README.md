@@ -34,20 +34,20 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 742 | 462,904 | 740 (195 raw-equal) |
-| B own-location | 41 | 203,751 | 0 |
+| A registered | 743 | 467,043 | 741 (195 raw-equal) |
+| B own-location | 40 | 199,612 | 0 |
 | B own-location-majority | 15 | 228,510 | 0 |
 | B own-location-upward | 10 | 48,360 | 0 |
 | C private callee | 61 | 46,238 | 0 |
 | C own-type-serde | 1 | 913 | 0 |
-| **Counted** | **870** | **990,676** | **740** |
+| **Counted** | **870** | **990,676** | **741** |
 | library, only node-runtime callers | 5 | 3,912 | not counted |
 | open | 21 | 63,050 | not counted |
 
-`total_function_windows` for node-runtime is 870. 740 are compared (457,455 B): 195 raw-equal and 545 equal
-outside relocation fields. 130 functions (533,221 B) are not compared; 66 of them (480,621 B) hold node/src
+`total_function_windows` for node-runtime is 870. 741 are compared (461,594 B): 195 raw-equal and 546 equal
+outside relocation fields. 129 functions (529,082 B) are not compared; 65 of them (476,482 B) hold node/src
 Locations. Two A windows have no comparison credit: the listener bind polls `0x2a64130` and `0x2b905a0` have a
-registered rebuild of the wrong size. Since the 869 refresh (6f961674e5), A grew by 3 rows: the binary download 0x15a12e0 (registered under node-runtime, new to the table) and the coroutine drops 0x2ac25f0/0x2ca6190 (former C); the rmp_serde and tokio library rows 0x2244970/0x2e4b110 and the alloc open row 0x51d6870 left after their dependency registrations. Since the 857 refresh (b4116fd18e), A grew by 13 rows: 16 new registrations (former C, library and open rows, among them the IpOverrides rmp_serde readers 0x1bb2790/0x49eea80, the profiled read 0x4fc1160 moved here by the info-api caller walk, and the gossip connect drops 0x2c83740/0x5a3c2b0) less 3 rows that left (the copy job re-owned node115-xcopy-5953470; 0x2360050 and 0x5ba1c90 are no longer reached). Comparison counts read research/catalogue/byte-coverage.json, which was regenerated locally with make catalogue before the run (the committed copy predated these registrations; it is not committed here). Since the 851 refresh (abb2fd0d56), A grew by 31 rows (new registrations of former B, C, library and open rows), and two
+registered rebuild of the wrong size. Since the 870 refresh (fb284c47da), one B own-location row moved to A: the gossip config loader 0x5644fd0 (4,139 B, node/src/gossip_config.rs:60), registered by 8bbea9d4e7. Since the 869 refresh (6f961674e5), A grew by 3 rows: the binary download 0x15a12e0 (registered under node-runtime, new to the table) and the coroutine drops 0x2ac25f0/0x2ca6190 (former C); the rmp_serde and tokio library rows 0x2244970/0x2e4b110 and the alloc open row 0x51d6870 left after their dependency registrations. Since the 857 refresh (b4116fd18e), A grew by 13 rows: 16 new registrations (former C, library and open rows, among them the IpOverrides rmp_serde readers 0x1bb2790/0x49eea80, the profiled read 0x4fc1160 moved here by the info-api caller walk, and the gossip connect drops 0x2c83740/0x5a3c2b0) less 3 rows that left (the copy job re-owned node115-xcopy-5953470; 0x2360050 and 0x5ba1c90 are no longer reached). Comparison counts read research/catalogue/byte-coverage.json, which was regenerated locally with make catalogue before the run (the committed copy predated these registrations; it is not committed here). Since the 851 refresh (abb2fd0d56), A grew by 31 rows (new registrations of former B, C, library and open rows), and two
 exact-copy windows left it: the hourly copy job now takes a copy's owner from its own callers, so
 `node115-xcopy-2437740` is info-api and `node115-xcopy-51b4620` is bridge.
 
