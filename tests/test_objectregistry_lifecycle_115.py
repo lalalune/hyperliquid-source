@@ -74,6 +74,17 @@ def test_release_fast_path_disposes_and_destroys():
     shared = m.SharedPtr(owner, cb)
     assert shared.release() is True
     assert cb.disposed and cb.destroyed
+    assert (cb.use, cb.weak) == (0, 0)
+
+    # Fast path (1, 1) zeroes both counts BEFORE _M_dispose runs (0x61f8a97 movq $0, 0x8(%rbp)).
+    seen = []
+    class ObservingOwner:
+        def dispose(self):
+            seen.append((cb2.use, cb2.weak))
+    cb2 = m.ControlBlock(m.CONTROL_BLOCK_VTABLE, use=1, weak=1)
+    assert cb2.release_use(ObservingOwner()) is True
+    assert seen == [(0, 0)]
+    assert (cb2.use, cb2.weak) == (0, 0)
 
 
 def test_release_non_last_use_only_decrements():
