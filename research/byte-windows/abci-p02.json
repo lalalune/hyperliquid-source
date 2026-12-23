@@ -3438,6 +3438,33 @@
         ]
       },
       "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-i3923-error-row-describe-fold-3d3a360",
+      "label": "alloc <vec::IntoIter<Option<Error>> as Iterator>::fold for the Vec<Option<String>> collect of 0x3d72990: None rows (tag 0x1a2) give None, other rows go through the reply converter 0x46de430 with a captured byte, then the shared Error drop (row type is a 16-aligned 0x70-byte layout stand-in) (0x3d3a360)",
+      "component": "action-wire",
+      "target": "node115",
+      "start": 64201568,
+      "end": 64201972,
+      "target_body_sha256": "090840398eb614c4155778f48caae57a91697271f385766c0864c03606c88473",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-error-row-describe-fold-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "78f9cb151f3b20d8cd22a96c797a8474960531e483b2ccc0b25bbdad775e712e"
+      },
+      "source_kind": "rustc 1.95.0 sysroot alloc instance built in a stand-in crate (ThinLTO, opt-level 3, overflow checks, 16 codegen units)",
+      "boundary_basis": "Complete #115 .text FDE, equal rustc symbol size, CFI rows and LSDA bytes equal; relocation-qualified, every relocation destination listed",
+      "evidence": "research/work-items/RE-009-i3923-error-row-describe-fold-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-error-row-describe-fold-115/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-alloc"
     }
   ]
 }
