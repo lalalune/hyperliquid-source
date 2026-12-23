@@ -1,25 +1,25 @@
 $ git rev-parse --short HEAD
-b5668e352b
+e66749bc19
 $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 676,
-   "bytes": 676788,
-   "compared": 675,
-   "raw_equal": 33,
-   "compared_bytes": 675871
+   "functions": 685,
+   "bytes": 684292,
+   "compared": 680,
+   "raw_equal": 34,
+   "compared_bytes": 680250
   },
   "C private-callee": {
-   "functions": 36,
-   "bytes": 36366,
+   "functions": 31,
+   "bytes": 33048,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "M owner-inventory": {
-   "functions": 49,
-   "bytes": 111452,
+   "functions": 44,
+   "bytes": 106501,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -47,21 +47,21 @@ $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/
   }
  },
  "total_function_windows": {
-  "functions": 761,
-  "bytes": 824606,
-  "compared": 675,
-  "raw_equal": 33,
-  "normalized_only": 642,
+  "functions": 760,
+  "bytes": 823841,
+  "compared": 680,
+  "raw_equal": 34,
+  "normalized_only": 646,
   "differs_outside_relocations": 0,
-  "compared_bytes": 675871
+  "compared_bytes": 680250
  }
 }
 $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/verify.py
 {
- "rows": 782,
+ "rows": 781,
  "counted": {
-  "functions": 761,
-  "bytes": 824606
+  "functions": 760,
+  "bytes": 823841
  },
  "failures": [],
  "failure_count": 0,
@@ -81,9 +81,9 @@ issue 3924 items
   0x2c33240 M owner-inventory | unregistered
   0x5576c90 M owner-inventory | unregistered
   0x5576840 M owner-inventory | unregistered
-  0x285c300 M owner-inventory | unregistered
-  0x50a4f80 M owner-inventory | unregistered
-  0x50a53b0 M owner-inventory | unregistered
+  0x285c300 A registered | registered action-dispatch
+  0x50a4f80 A registered | registered action-dispatch
+  0x50a53b0 A registered | registered action-dispatch
   0x283cc50 A registered | registered action-dispatch
   0x5869820 A registered | registered action-dispatch
   0x5869b50 A registered | registered action-dispatch
@@ -139,7 +139,7 @@ issue 3924 items
   0x2962aa0 not in inventory | unregistered
   0x296e2b0 not in inventory | unregistered
   0x2a2ffe0 not in inventory | unregistered
-A windows whose owners.tsv owner is not action-dispatch 41 23078
+A windows whose owners.tsv owner is not action-dispatch 42 23327
   14 5292 ('lead', 'component:abci')
   10 6321 ('lead', 'component:exchange')
   5 3371 ('unknown', '')
@@ -148,6 +148,7 @@ A windows whose owners.tsv owner is not action-dispatch 41 23078
   2 3072 ('lead', 'crate:serde_core')
   2 686 ('lead', 'component:orderbook')
   1 314 ('lead', 'component:dex-registry')
+  1 249 ('lead', 'component:node-runtime')
   1 130 ('lead', 'component:action-wire')
   1 1455 ('proved', 'sysroot:alloc')
 router-entry functions registered under another owner 23 21148

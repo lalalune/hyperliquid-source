@@ -15,28 +15,28 @@ The identity gate needs a fixed list of orderbook functions. Can one be recorded
 [inventory.tsv](inventory.tsv) has one row for each function in any of five sources: the registered orderbook
 windows, functions with an `l1/src/book/` or `l1/src/slab/` `Location`, functions with a `books.rs` `Location`, the
 old inventory, and the current work list for this component. Numbers are from the registry at the time of the last
-`--write` (see [offline.log](offline.log)): 2026-12-22 (orderbook-lead run 11, registry of main at df9ae0852a plus the seven UserData/PerpData owner moves of this commit), with the work list
+`--write` (see [offline.log](offline.log)): 2026-12-23 (orderbook-lead run 12, registry of main at a863ef7f09), with the work list
 `/home/user/parts/orderbook-lead.tsv` (537 functions; an allocation by address, input only). Since the 2026-12-19 write the
-universe grew from 1,844 functions (3,010,102 B) to 1,917 (3,067,690 B), mostly windows the part workers registered.
+universe grew from 1,844 functions (3,010,102 B) to 1,948 (3,192,828 B), mostly windows the part workers registered.
 
 | Class | Functions | Bytes | Meaning |
 | --- | ---: | ---: | --- |
-| reviewed, first-party, orderbook | 1,436 | 1,688,246 | registered windows whose extent is a complete FDE |
+| reviewed, first-party, orderbook | 1,467 | 1,813,384 | registered windows whose extent is a complete FDE |
 | core file | 20 | 177,045 | not compared; names a file in `l1/src/book/` |
 | calls core | 22 | 104,610 | not compared; calls a core-file function directly, so a lead for orderbook |
 | other file, exchange `impl_*` | 39 | 304,039 | not compared; names an `l1/src/exchange/impl_*` file, so a lead for exchange |
 | other file, other component | 28 | 230,350 | not compared; names a first-party file of another component (owner column), so not orderbook |
 | dispatch callee | 19 | 68,045 | not compared; every caller is a reviewed action-dispatch window, so not orderbook (owner open) |
-| caller component | 15 | 34,906 | not compared; every caller is a reviewed first-party window of one other component, so not orderbook (owner open) |
+| caller component | 14 | 34,158 | not compared; every caller is a reviewed first-party window of one other component, so not orderbook (owner open) |
 | caller file | 26 | 108,191 | not compared; every caller names first-party files of one other component only, so not orderbook (owner open) |
 | read text | 3 | 17,762 | not compared; loads texts of another component's code (`read.tsv`, checked by the replay), so not orderbook |
-| accessor file | 70 | 145,143 | not compared; names only files whose code is inlined everywhere |
-| no file | 66 | 98,343 | not compared; names no first-party file |
-| reviewed, other owner or library | 173 | 91,010 | in a source list, but not orderbook code |
+| accessor file | 67 | 141,747 | not compared; names only files whose code is inlined everywhere |
+| no file | 65 | 97,364 | not compared; names no first-party file |
+| reviewed, other owner or library | 178 | 96,133 | in a source list, but not orderbook code |
 
-The accessor-file and no-file rows are open: 136 functions, 243,486 bytes. Until each has an owner, a total would be a guess.
-The first three rows, 1,478 functions (1,969,901 bytes), can be named today; the 67 other-file rows (534,389 bytes) are
-leads for other components and the 60 dispatch-callee, caller-component and caller-file rows (211,142 bytes) and the 3 read-text rows (17,762 bytes) are not orderbook; all
+The accessor-file and no-file rows are open: 132 functions, 239,111 bytes. Until each has an owner, a total would be a guess.
+The first three rows, 1,509 functions (2,095,039 bytes), can be named today; the 67 other-file rows (534,389 bytes) are
+leads for other components and the 59 dispatch-callee, caller-component and caller-file rows (210,394 bytes) and the 3 read-text rows (17,762 bytes) are not orderbook; all
 of these stay out of any orderbook total.
 
 **Owner move, run 11 (2026-12-22).** Seven windows of the open order tracker value types moved from `risk` to `orderbook`
