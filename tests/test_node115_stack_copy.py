@@ -147,8 +147,6 @@ class StackCopyTests(unittest.TestCase):
 
 class SectionsExactGuardTests(unittest.TestCase):
     def test_sections_rejects_non_exact_bytes(self):
-        import struct
-        import node115_stack_copy as mod
         class SubBytes(bytes):
             pass
         shstr = b'\0.shstrtab\0'
@@ -159,13 +157,12 @@ class SectionsExactGuardTests(unittest.TestCase):
         struct.pack_into('<HHH', hdr, 0x3a, 64, 2, 1)
         data = (bytes(hdr) + shstr + bytes(64)
                 + struct.pack('<IIQQQQIIQQ', 1, 3, 0, 0, 64, len(shstr), 0, 0, 1, 0))
-        for image in (bytearray(data), SubBytes(data)):
+        for image in (bytearray(data), SubBytes(data), memoryview(data)):
             with self.assertRaisesRegex(ValueError, 'exact bytes'):
-                mod.sections(image)
-        try:
-            mod.sections(data)
-        except Exception as exc:  # valid exact bytes may lack required sections
-            self.assertNotIn('exact bytes', str(exc))
+                subject.sections(image)
+        # The exact bytes are parsed: this table only lacks the required sections.
+        with self.assertRaisesRegex(ValueError, 'missing required sections'):
+            subject.sections(data)
 
 
 class AnalyzeAuthenticateExactGuardTests(unittest.TestCase):
