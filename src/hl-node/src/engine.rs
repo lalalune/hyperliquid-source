@@ -477,6 +477,38 @@ fn new_abci_state(checkpoint_path: PathBuf, height: u64, round: u64) -> AbciStat
     )
 }
 
+/// Compiled only with the non-default `fault-injection` feature. With
+/// `HL_NODE_FAULT=reset-live-store`, the opened live store is wrapped so that
+/// listing its keys fails. Only `reset_live_store` lists keys, so the next
+/// `adopt` fails while every read and write still reaches the real store.
+#[cfg(feature = "fault-injection")]
+mod fault {
+    use super::{DbWriteBatchOp, ShardKvStore};
+    use std::io;
+
+    struct FailingReset(Box<dyn ShardKvStore>);
+
+    impl ShardKvStore for FailingReset {
+        fn get(&self, cf: &str, key: &[u8]) -> io::Result<Option<Vec<u8>>> {
+            self.0.get(cf, key)
+        }
+        fn keys(&self, _cf: &str) -> io::Result<Vec<Vec<u8>>> {
+            Err(io::Error::other("injected fault: live store reset"))
+        }
+        fn write_batch(&mut self, ops: &[DbWriteBatchOp]) -> io::Result<()> {
+            self.0.write_batch(ops)
+        }
+    }
+
+    pub(super) fn arm(store: &mut Option<Box<dyn ShardKvStore>>) {
+        if std::env::var_os("HL_NODE_FAULT").is_some_and(|value| value == "reset-live-store")
+            && let Some(inner) = store.take()
+        {
+            *store = Some(Box::new(FailingReset(inner)));
+        }
+    }
+}
+
 /// Return the live EVM store to the state being resumed. Blocks write to it
 /// before their checkpoint exists, so a kill leaves it ahead. Node #115 also
 /// rebuilds its live `EvmState` from the selected checkpoint (`0x44681e0`).
@@ -613,6 +645,8 @@ impl NodeEngine {
         )?;
         // Only a verified checkpoint may replace the live store.
         engine.evm_kv_store = Some(reset_live_store(Box::new(store), &engine.evm_kvs)?);
+        #[cfg(feature = "fault-injection")]
+        fault::arm(&mut engine.evm_kv_store);
         Ok(engine)
     }
 
