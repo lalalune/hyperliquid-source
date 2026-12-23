@@ -1,5 +1,7 @@
 """Node #115 risk user time touch (0x447ebf0): committed bodies compare, rebuild when possible."""
+import copy
 import json
+import runpy
 import shutil
 import subprocess
 import sys
@@ -38,6 +40,27 @@ class RiskUserTimeTouch115Test(unittest.TestCase):
         proc = run("--rebuild")
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn("rebuilt twice identical", proc.stdout)
+
+    def test_rebuild_rejects_callee_and_field_drift(self):
+        check = runpy.run_path(str(PACKET / "verify.py"))["check_rebuilt"]
+        body = (PACKET / "bodies.bin").read_bytes()
+        original = self.doc["records"][0]["relocations"]
+        for i, key, value in [
+            (0, "symbol", original[1]["symbol"]),
+            (0, "symbol", original[0]["symbol"].split(".llvm.")[0]),
+            (0, "symbol", original[0]["symbol"] + ".extra"),
+            (3, "symbol", original[3]["symbol"] + ".llvm.123"),
+            (4, "symbol", original[4]["symbol"].split(".llvm.")[0] + ".llvm.4"),
+            (6, "symbol", "_Unwind_Resume.llvm.1"),
+            (7, "symbol", original[7]["symbol"] + "1"),
+            (0, "offset", original[0]["offset"] + 1),
+            (1, "addend", original[1]["addend"] + 1),
+        ]:
+            with self.subTest(i=i, key=key, value=value):
+                changed = copy.deepcopy(self.doc)
+                changed["records"][0]["relocations"][i][key] = value
+                with self.assertRaisesRegex(ValueError, "drift|inconsistent callee"):
+                    check(body, changed)
 
     def test_shard_windows_are_records(self):
         rows = {r["id"]: (r["start"], r["end"], r["component"]) for r in self.doc["records"]}
