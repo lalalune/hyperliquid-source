@@ -1,0 +1,25 @@
+[package]
+name = "ring_rows_b"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+autobins = false
+
+[[bin]]
+name = "o"
+path = "src/o.rs"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 2
+
+[lints.rust]
+unexpected_cfgs = "allow"
+
+[workspace]
