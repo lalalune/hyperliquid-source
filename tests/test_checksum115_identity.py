@@ -290,5 +290,30 @@ class CaseIdentityTests(unittest.TestCase):
             m.main(['--check', '--out', 'somewhere'])
 
 
+class RefusalReprTests(unittest.TestCase):
+    def test_refusals_do_not_repr_unvalidated_values(self):
+        # A refusal must stay a ValueError even when the rejected value's
+        # __repr__ raises; formatting it into the message let a
+        # RuntimeError escape instead.
+        class Evil:
+            def __repr__(self):
+                raise RuntimeError('repr boom')
+
+        table = m.build_table()
+        for fn in (lambda: m.compute_checksum(Evil(), b'a'),
+                   lambda: m.generate_cases(Evil()),
+                   lambda: m.run_cases([Evil()], table),
+                   lambda: m.case_aggregate([Evil()]),
+                   lambda: m.file_offset({Evil(): section()}, 0x1000, 1),
+                   lambda: m.file_offset({'.text': Evil()}, 0x1000, 1)):
+            with self.assertRaises(ValueError):
+                fn()
+        # Valid controls unchanged.
+        self.assertEqual(m.compute_checksum(0, b'a'), 0)
+        self.assertEqual(
+            m.compute_checksum(1, b'123456789'),
+            m.compute_checksum_reference(1, b'123456789', table))
+
+
 if __name__ == '__main__':
     unittest.main()

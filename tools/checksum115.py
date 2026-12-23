@@ -180,7 +180,8 @@ BOUNDARY_LENGTHS_MULMIX = tuple(range(MAX_MULMIX_LEN + 1))
 
 def _int(value, name, lo, hi):
     if type(value) is not int or not lo <= value <= hi:
-        raise ValueError(f'{name} must be an int in [{lo}, {hi}]: {value!r}')
+        raise ValueError(f'{name} must be an int in [{lo}, {hi}], '
+                         f'not {type(value).__name__}')
     return value
 
 
@@ -217,7 +218,8 @@ def _table(table):
 def _section(sec, name):
     if type(sec) is not dict or set(sec) != {'name', 'type', 'flags',
                                              'address', 'offset', 'size'}:
-        raise ValueError(f'{name} is not a section record: {sec!r}')
+        raise ValueError(f'{name} is not a section record: '
+                         f'{type(sec).__name__}')
     if type(sec['name']) is not str:
         raise ValueError(f'{name} name must be a string')
     _int(sec['type'], f'{name} type', 0, MASK32)
@@ -236,12 +238,12 @@ def _sections_map(secs, data_len=None):
     if type(secs) is not dict:
         raise ValueError('sections must be a name -> section dict')
     for key, sec in secs.items():
-        _section(sec, f'section {key!r}')
+        _section(sec, 'section')
         if key != sec['name']:
-            raise ValueError(f'section key {key!r} != record name {sec["name"]!r}')
+            raise ValueError('section key != record name')
         if (data_len is not None and sec['type'] != 8
                 and sec['offset'] + sec['size'] > data_len):
-            raise ValueError(f'section {key!r} extends past the image')
+            raise ValueError('section extends past the image')
     return secs
 
 
@@ -970,7 +972,8 @@ def fde_extent(data, start):
     seen = set()
     for rec in fdes:
         if type(rec) is not dict or 'start' not in rec or 'end' not in rec:
-            raise ValueError(f'FDE record has no start/end: {rec!r}')
+            raise ValueError('FDE record has no start/end: '
+                                 f'{type(rec).__name__}')
         rec_start = _u64v(rec['start'], 'FDE record start')
         rec_end = _u64v(rec['end'], 'FDE record end')
         if not rec_start < rec_end:
@@ -1089,7 +1092,8 @@ def run_cases(cases, table):
     rows = []
     for case in cases:
         if type(case) is not tuple or len(case) != 2:
-            raise ValueError(f'case is not a (type, data) tuple: {case!r}')
+            raise ValueError('case is not a (type, data) tuple: '
+                                 f'{type(case).__name__}')
         type_, data = case
         type_ = _u8(type_, 'case type')
         data = _bytes(data, 'case data')
@@ -1111,7 +1115,8 @@ def case_aggregate(rows):
     hasher = hashlib.sha256()
     for row in rows:
         if type(row) is not tuple or len(row) != 3:
-            raise ValueError(f'row is not a (type, data, out) tuple: {row!r}')
+            raise ValueError('row is not a (type, data, out) tuple: '
+                                 f'{type(row).__name__}')
         type_, data, out = row
         type_ = _u8(type_, 'row type')
         data = _bytes(data, 'row data')
@@ -1401,20 +1406,23 @@ def _strict_json(raw, name):
 
 def _hex(value, name, width=None):
     if type(value) is not str or not value.startswith('0x'):
-        raise ValueError(f'{name} is not a canonical hex string: {value!r}')
+        raise ValueError(f'{name} is not a canonical hex string: '
+                         f'{type(value).__name__}')
     digits = value[2:]
     if (not digits or digits != digits.lower()
             or any(c not in '0123456789abcdef' for c in digits)
             or (width is not None and len(digits) != width)
             or (width is None and len(digits) > 1 and digits[0] == '0')):
-        raise ValueError(f'{name} is not a canonical hex string: {value!r}')
+        raise ValueError(f'{name} is not a canonical hex string: '
+                         f'{type(value).__name__}')
     return int(digits, 16)
 
 
 def _digest(value, name):
     if (type(value) is not str or len(value) != 64
             or any(c not in '0123456789abcdef' for c in value)):
-        raise ValueError(f'{name} is not a SHA-256 hex digest: {value!r}')
+        raise ValueError(f'{name} is not a SHA-256 hex digest: '
+                         f'{type(value).__name__}')
     return value
 
 
