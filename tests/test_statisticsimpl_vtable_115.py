@@ -382,4 +382,50 @@ s_u8_2 = fresh(enabled=0x102)
 s_u8_2.measure_time(1, 5, cpu=cpu(0))
 check(total_hist_count(s_u8_2, 1) == 0, "measure_time reads low byte 2 <= 2")
 
+# Negative IDs must never alias tickers[-1] or histograms[-1] locally.
+neg = fresh(delegate=fresh())
+neg.shards[0].tickers[-1] = 77
+neg.shards[0].histograms[-1].record(12)
+for bad_call, label in (
+        (lambda: neg.get_and_reset_ticker(-1), "get_and_reset_ticker(-1)"),
+        (lambda: neg.record_histogram(-1, 5, cpu=cpu(0)), "record_histogram(-1)"),
+        (lambda: neg.get_ticker_count(-1), "get_ticker_count(-1)"),
+        (lambda: neg.set_ticker(-1, 1), "set_ticker(-1)"),
+        (lambda: neg.get_histogram_data(-1), "get_histogram_data(-1)"),
+        (lambda: neg.get_histogram_string(-1), "get_histogram_string(-1)")):
+    try:
+        bad_call()
+        check(False, "%s refused negative u32 index" % label)
+    except IndexError:
+        check(True, "%s refused negative u32 index" % label)
+check(neg.shards[0].tickers[-1] == 77, "tickers[-1] untouched after negative id")
+check(neg.shards[0].histograms[-1].count == 1, "histograms[-1] untouched after negative id")
+
+# render() must pass the full bucket row length (including hashes + "\n")
+# to _check_append_room so the append cap covers the hash bar.
+class CappedRecord(m.HistogramRecord):
+    def __init__(self, cap):
+        super().__init__()
+        self._cap = cap
+    def _check_append_room(self, out_len, chunk_len):
+        if self._cap - out_len < chunk_len:
+            raise m.LengthError(m.LENGTH_ERROR_MESSAGE)
+
+probe = m.HistogramRecord()
+probe.record(1)
+full_out = probe.render()
+# Room for the formatted bucket prefix (without the 20 '#' + '\n'), not the full row.
+prefix_cap = len(full_out) - 21
+capped = CappedRecord(prefix_cap)
+capped.record(1)
+try:
+    capped.render()
+    check(False, "render() checks append room including hash bar and newline")
+except m.LengthError:
+    check(True, "render() checks append room including hash bar and newline")
+exact_capped = CappedRecord(len(full_out))
+exact_capped.record(1)
+check(exact_capped.render() == full_out,
+      "render() succeeds when cap matches exact full output length")
+
 print("%d checks passed" % CHECKS)

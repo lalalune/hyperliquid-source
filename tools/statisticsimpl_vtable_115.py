@@ -527,12 +527,11 @@ class HistogramRecord:
             bucket_pct = u64_to_f64(bucket) * per_unit
             cum_pct = u64_to_f64(cumulative) * per_unit
             char = "[" if index == 0 else "("
-            line = BUCKET_FORMAT % (char, lower, upper, bucket,
-                                    bucket_pct, cum_pct)
+            hashes = "#" * int(bucket_pct / HASH_BAR_DIVISOR + HASH_BAR_HALF)
+            line = (BUCKET_FORMAT % (char, lower, upper, bucket,
+                                     bucket_pct, cum_pct)) + hashes + "\n"
             self._check_append_room(len(out), len(line))
             out += line
-            hashes = "#" * int(bucket_pct / HASH_BAR_DIVISOR + HASH_BAR_HALF)
-            out += hashes + "\n"
         return out
 
     def _check_append_room(self, out_len, chunk_len):
@@ -646,11 +645,12 @@ class StatisticsImpl:
     def get_ticker_count(self, ticker_id):
         """Slot 0x98 (0x6070490): lock, sum all shards mod 2**64, unlock."""
         self._check_alive()
+        tid = ticker_id & 0xFFFFFFFF
         self._lock()
         try:
             total = 0
             for shard in self.shards:
-                total = (total + shard.tickers[ticker_id]) & MASK64
+                total = (total + shard.tickers[tid]) & MASK64
             return total
         finally:
             self._unlock()
@@ -660,11 +660,12 @@ class StatisticsImpl:
         """Slot 0xa0 (0x6070610): lock, build a merged temp
         histogram over all shards, fill the 9-field struct."""
         self._check_alive()
+        hid = hist_id & 0xFFFFFFFF
         self._lock()
         try:
             temp = HistogramRecord()
             for shard in self.shards:
-                temp.merge(shard.histograms[hist_id])
+                temp.merge(shard.histograms[hid])
             return temp.percentile_struct()
         finally:
             self._unlock()
@@ -674,11 +675,12 @@ class StatisticsImpl:
         """Slot 0xa8 (0x6070700): lock, build a merged temp
         histogram over all shards, render its text form."""
         self._check_alive()
+        hid = hist_id & 0xFFFFFFFF
         self._lock()
         try:
             temp = HistogramRecord()
             for shard in self.shards:
-                temp.merge(shard.histograms[hist_id])
+                temp.merge(shard.histograms[hid])
             return temp.render()
         finally:
             self._unlock()
@@ -700,37 +702,40 @@ class StatisticsImpl:
     # -- unlocked set core 0x6070ac0 ---------------------------------
     def _set_core(self, ticker_id, value):
         """Shard 0 counter := value; every other shard's := 0."""
+        tid = ticker_id & 0xFFFFFFFF
         value &= MASK64
-        self.shards[0].tickers[ticker_id] = value
+        self.shards[0].tickers[tid] = value
         for shard in self.shards[1:]:
-            shard.tickers[ticker_id] = 0
+            shard.tickers[tid] = 0
 
     # -- slot 0xb8: locked set ticker -------------------------------
     def set_ticker(self, ticker_id, value):
         """Slot 0xb8 (0x6070dc0): lock, set_core, unlock, forward."""
         self._check_alive()
+        tid = ticker_id & 0xFFFFFFFF
         self._lock()
         try:
-            self._set_core(ticker_id, value)
+            self._set_core(tid, value)
         finally:
             self._unlock()
-        if self.delegate is not None and (ticker_id & 0xFFFFFFFF) <= 0xB1:
-            self.delegate.set_ticker(ticker_id, value)
+        if self.delegate is not None and tid <= 0xB1:
+            self.delegate.set_ticker(tid, value)
 
     # -- slot 0xc0: get-and-reset ticker ----------------------------
     def get_and_reset_ticker(self, ticker_id):
         """Slot 0xc0 (0x6070c50): locked sum + zero; reset the chain."""
         self._check_alive()
+        tid = ticker_id & 0xFFFFFFFF
         total = 0
         self._lock()
         try:
             for shard in self.shards:
-                total = (total + shard.tickers[ticker_id]) & MASK64
-                shard.tickers[ticker_id] = 0
+                total = (total + shard.tickers[tid]) & MASK64
+                shard.tickers[tid] = 0
         finally:
             self._unlock()
-        if self.delegate is not None and (ticker_id & 0xFFFFFFFF) <= 0xB1:
-            self.delegate.set_ticker(ticker_id, 0)
+        if self.delegate is not None and tid <= 0xB1:
+            self.delegate.set_ticker(tid, 0)
         return total
 
     # -- slot 0xc8: level-3-only histogram forward ------------------
@@ -749,10 +754,11 @@ class StatisticsImpl:
         self._check_alive()
         if (self.enabled & 0xFF) <= 1:
             return
+        hid = hist_id & 0xFFFFFFFF
         shard = self._pick_shard(cpu, seed)
-        self.shards[shard].histograms[hist_id].record(value)
-        if (hist_id & 0xFFFFFFFF) <= 0x33 and self.delegate is not None:
-            self.delegate.record_histogram(hist_id, value, cpu, seed)
+        self.shards[shard].histograms[hid].record(value)
+        if hid <= 0x33 and self.delegate is not None:
+            self.delegate.record_histogram(hid, value, cpu, seed)
 
     def record_histogram_devirt(self, hist_id, value, cpu=None,
                                 seed=None):
