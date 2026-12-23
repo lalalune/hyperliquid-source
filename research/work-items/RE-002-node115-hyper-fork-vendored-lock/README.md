@@ -1,4 +1,4 @@
-# RE-002 | hyper-fork client with the vendored dependency versions: both PoolInner::put copies and 5 more
+# RE-002 | hyper-fork client with the vendored dependency versions: both PoolInner::put copies, Buffered::parse and 5 more
 
 - **Issue**: #11388 (forks), #11389 (vendored crates). **Target**: Linux x86-64 node #115, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. The node was never run.
@@ -6,13 +6,14 @@
 - **Source**: the public crates and the fork patch of
   [RE-002-i3929-p01-hyper-fork-client](../RE-002-i3929-p01-hyper-fork-client/README.md) with the
   [field order](../RE-002-i3929-p01-hyper-fork-near/field-order.patch) of its follow-up. No new library source.
-- **Credit**: 7 dependency windows, 15,286 bytes. No first-party credit and no gate change.
+- **Credit**: 8 dependency windows, 19,686 bytes. No first-party credit and no gate change.
 
 ## Result
 
 | Start | Bytes | Raw equal | Build | Function |
 |---|---:|---:|---|---|
 | `0x14dd780` | 910 | 784 | tls-5 | `h1::dispatch::Dispatcher::poll_flush` |
+| `0x14f8a80` | 4,400 | 3,892 | inl-12 | `h1::io::Buffered::parse::<Client>` with `role::parse_headers` inlined |
 | `0x15afd50` | 516 | 426 | all-24 | `client::dispatch::Callback::send` |
 | `0x15f9e50` | 5,618 | 5,095 | tls-8 | `client::pool::PoolInner<T>::put` |
 | `0x171d700` | 5,618 | 5,109 | tls-8 | `client::pool::PoolInner<T>::put`, second copy |
@@ -20,8 +21,8 @@
 | `0x2631920` | 322 | 299 | tls-4 | `native_tls::imp::TlsStream::shutdown` |
 | `0x2e96770` | 1,462 | 1,279 | tls-5 | `hyper::headers::add_chunked` |
 
-Observation: all 7 functions have the length of the complete #115 FDE and equal bytes at every position outside their
-407 relocation fields (1,628 bytes). 13,701 bytes are equal before any placement. `bodies.bin` holds the compiler
+Observation: all 8 functions have the length of the complete #115 FDE and equal bytes at every position outside their
+534 relocation fields (2,136 bytes). 17,593 bytes are equal before any placement. `bodies.bin` holds the compiler
 output with its fields unfilled, so the windows are relocation-qualified, not raw-equal.
 
 The same builds also gave 67 functions that main compares through other packets by now
@@ -50,10 +51,15 @@ because they move the codegen-unit partition of the crates between them.
 
 [build.sh](build.sh) makes every build: rustc 1.95.0, thin LTO, overflow checks, `CARGO_INCREMENTAL=0`, `-C save-temps`.
 `tls-N` drives hyper from the HTTPS client only, `all-N` also from an HTTP client and an HTTP/2 server, and `p01-N` is
-`tls` with the p01 lockfile. N is the `codegen-units` value of the probe crate only. The builds used are named per
-record. Different units give different functions, because #115 instantiates these generics in larger crates; no single
+`tls` with the p01 lockfile. `inl-N` is `tls` with an `#[inline]` hint on `proto::h1::role::parse_headers`. N is the
+`codegen-units` value of the probe crate only. The builds used are named per record. Different units give different functions, because #115 instantiates these generics in larger crates; no single
 value reproduces all of them. The committed records come from a second build in fresh directories; it gave the same
 functions as the search builds.
+
+The hint in `inl-N` is a build device, not a claim about the node source. #115 has `parse_headers::<Client>` inside
+`Buffered::parse` (`0x14f8a80`). The builds without the hint give
+`parse` bodies of 2,226, 2,478 or (all-2, all-5) 3,905 bytes. The hint puts the function in the unit of
+its caller and gives the 4,400 bytes of #115 with 12, 16 and 24 units, and 4,301 bytes with 4 and 8.
 
 ## Checks
 
