@@ -286,6 +286,45 @@ def main():
         else:
             check("non-positive weak count refused untouched", False)
 
+    # 0x6070f58 (1, 1) arm: 0x6071008 zeroes both counts before the
+    # dispose call at 0x6071010.
+    seen = []
+
+    class _Watch(CountedPtr):
+        def dispose(self):
+            seen.append((self.use_count, self.weak_count))
+            super().dispose()
+
+    watched = _Watch(StatisticsImpl(hardware_concurrency=1),
+                     COUNTED_IMPL_VPTR)
+    watched.release()
+    check("(1, 1) release zeroes counts before dispose",
+          seen == [(0, 0)] and watched.destroyed, seen)
+    # A remaining weak reference keeps the control block alive.
+    weak_held = CountedPtr(StatisticsImpl(hardware_concurrency=1),
+                           COUNTED_IMPL_VPTR)
+    weak_held.weak_count = 2
+    weak_held.release()
+    check("weak reference keeps the control block",
+          weak_held.disposed and not weak_held.destroyed
+          and (weak_held.use_count, weak_held.weak_count) == (0, 1))
+    # Destructor 0x6070f3a..0x6070f7a releases the +0x30 control.
+    for uses, left in ((1, 0), (2, 1)):
+        owner = StatisticsImpl(hardware_concurrency=1)
+        held = CountedPtr(StatisticsImpl(hardware_concurrency=1),
+                          COUNTED_IMPL_VPTR)
+        held.use_count = uses
+        owner.shared_slot = held
+        owner.destroy()
+        check("dtor releases the shared slot at use %d" % uses,
+              held.use_count == left and held.destroyed is (left == 0)
+              and owner.shared_slot is None)
+    # 0x61f8469 add %rdx,%rax wraps offset + prefix length mod 2**64.
+    wrapped = PatternEntry("CTR", offset=(1 << 64) - 1,
+                           sub_patterns=((2, "://test"),))
+    check("prefix offset sum wraps at qword width",
+          wrapped.matches("CTR://test") is True)
+
     # Missing/malformed slots refuse cleanly instead of crashing raw.
     tampered = PatternEntry("BasicStatistics")
     del tampered.extra_patterns

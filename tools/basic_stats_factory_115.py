@@ -178,7 +178,11 @@ class StatisticsImpl:
         self.destroyed = True
         self.shards = []
         self.mutex_locked = False
+        # 0x6070f3a..0x6070f7a: counted release of the +0x30 control.
+        shared = self.shared_slot
         self.shared_slot = None
+        if isinstance(shared, CountedPtr):
+            shared.release()
 
 
 class CountedPtr:
@@ -200,7 +204,13 @@ class CountedPtr:
         self.destroyed = False
 
     def release(self):
-        """0x5d35070: drop one use; at zero, dispose then destroy."""
+        """The counted release inlined at 0x6070f43..0x6070f7a.
+
+        (1, 1) zeroes both counts, then disposes and destroys.
+        Otherwise the use count drops; its last owner runs 0x5d35070:
+        dispose, reload and drop the weak count, and destroy the
+        control block only when that was the last weak reference.
+        """
         # Counts are signed dwords, validated before decrement;
         # releasing at zero refuses instead of going negative.
         use = _exact(_slot(self, "use_count"), "use count", 0xFFFFFFFF)
@@ -213,10 +223,19 @@ class CountedPtr:
             raise ValueError("release of a zero use count")
         if weak <= 0:
             raise ValueError("release with a non-positive weak count")
-        self.use_count = use - 1
-        if self.use_count == 0:
+        if use == 1 and weak == 1:
+            self.use_count = 0
+            self.weak_count = 0
             self.dispose()
             self.destroy()
+            return
+        self.use_count = use - 1
+        if use == 1:
+            self.dispose()
+            weak = _exact(_slot(self, "weak_count"), "weak count", 0xFFFFFFFF)
+            self.weak_count = (weak - 1) & 0xFFFFFFFF
+            if weak == 1:
+                self.destroy()
 
     def dispose(self):
         """_M_dispose: delete the managed object (0x6070ea0)."""
@@ -351,7 +370,9 @@ class PatternEntry:
             # (0x61f8550); the sub-patterns are not consulted.
             return _exact(_slot(self, "flag"), "exact-match flag", 0xFF) != 0 \
                 and pattern == query
-        if _exact(_slot(self, "offset"), "prefix offset") + prefix_len > len(query):
+        # 0x61f8469 add %rdx,%rax: the sum wraps at qword width.
+        offset = _exact(_slot(self, "offset"), "prefix offset")
+        if (offset + prefix_len) & ((1 << 64) - 1) > len(query):
             return False
         # Native 0x61f84b4: min(input.size, pattern_len) - pattern.size
         # must be 0, so pattern_len must equal the pattern length
