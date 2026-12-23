@@ -315,6 +315,8 @@ def register(pkt):
     taken = sorted((w["start"], w["end"]) for w in byte_progress.load_registry(ROOT)["windows"] if w["evidence"] != rel + "/census.json")
     starts = [a for a, _ in taken]
     for i, w in enumerate(doc["windows"]):
+        if plan["windows"][i].get("registered_elsewhere"):
+            continue  # same extent already registered from another compiled build; kept here as evidence only
         k = bisect.bisect_left(starts, w["end"])
         assert not any(e > w["start"] for _, e in taken[max(0, k - 2):k]), ("already registered", hex(w["start"]))
         row = dict(id="%s%x" % (plan["prefix"], w["start"]), label="%s (%#x)" % (w["label"], w["start"]), component=w["component"])

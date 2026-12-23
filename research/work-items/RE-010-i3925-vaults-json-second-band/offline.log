@@ -1,0 +1,13 @@
+== build.sh OUT (twice)
+    Finished `release` profile [optimized] target(s)
+    Finished `release` profile [optimized] target(s)
+== census.py --verify --rebuild (each build; 31 more functions of scope.tsv match but are registered elsewhere)
+verified 1 windows 13315 bytes 12393 raw-equal
+verified 1 windows 13315 bytes 12393 raw-equal
+== controls for 0x3feb630: nearest compiled Vault deserialize_struct body (bytes, instructions, instructions aligned of 2384)
+build.sh 2578 552 203 not equal
+build.sh 13315 2384 2384 equal outside relocations
+LOCKUP_DEFAULT=1 2578 552 203 not equal
+LOCKUP_DEFAULT=1 13309 2372 1416 not equal
+FEATURES= (one io::Error drop user) 2515 535 202 not equal
+FEATURES= (one io::Error drop user) 13272 2373 2351 not equal

@@ -31,12 +31,24 @@ class WriterIteratorCleanup(unittest.TestCase):
             s, end = r["start"], r["end"]
             row = rows[s]
             self.assertEqual(row["end"], end)
-            self.assertEqual(row["relocations"]["pointer"], ["records", i, "relocations"])
-            off = row["source"]["offset"]
+            off = r["source_offset"]
             src = archive[off:off+end-s]
             dst = node[s+shift:end+shift]
-            self.assertEqual(hashlib.sha256(src).hexdigest(), row["source"]["body_sha256"])
+            self.assertEqual(hashlib.sha256(src).hexdigest(), r["source_body_sha256"])
             self.assertEqual(hashlib.sha256(dst).hexdigest(), row["target_body_sha256"])
+            if s == 0x4c2b990:
+                # The registry holds the complete match of RE-002-node115-i11390-a for this one.
+                other = "research/work-items/RE-002-node115-i11390-a/"
+                self.assertEqual((row["evidence"], row["source"]["path"]), (other + "records.json", other + "body.bin"))
+                self.assertEqual(row["relocations"], {"path": other + "records.json", "pointer": ["relocations"]})
+                fields = json.loads((ROOT / row["evidence"]).read_bytes())["relocations"]
+                full = compare((ROOT / row["source"]["path"]).read_bytes(), dst, fields)
+                self.assertTrue(full["relocation_qualified"])
+                self.assertEqual((full["raw_equal_bytes"], full["equal_non_relocation_bytes"]), (51, 49))
+                self.assertEqual([f["offset"] for f in fields], [f["offset"] for f in r["relocations"]])
+            else:
+                self.assertEqual(row["relocations"]["pointer"], ["records", i, "relocations"])
+                self.assertEqual((row["source"]["offset"], row["source"]["body_sha256"]), (off, r["source_body_sha256"]))
             result = compare(src, dst, r["relocations"])
             self.assertEqual(result, r["comparison"])
             self.assertEqual(result["relocation_qualified"], s != 0x4c2b990)

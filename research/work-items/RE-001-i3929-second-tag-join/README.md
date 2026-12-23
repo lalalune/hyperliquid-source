@@ -21,3 +21,10 @@ from the root with Rust 1.95.0 for Linux x86-64. ThinLTO uses 16 units,
 inline threshold 450 and loop rotation header limit two. Both cold inlining thresholds are 450.
 [Records](records.json) show 639/699 raw, 639/639 fixed, 15 placements
 and 699 mutations. No captured code runs.
+
+Registry note (2026-12-23). RE-001-node115-p06-rayon-jobresult-drop registered all
+three drops first, so merge 3221dddd96 dropped this packet's windows.
+verify.py still compares and records every function above. Where another packet
+registers one, it requires that window to have the same extent and to match #115
+outside its relocations, and adds no second window.
+This packet registers none.

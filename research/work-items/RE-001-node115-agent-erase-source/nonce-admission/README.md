@@ -52,3 +52,34 @@ failed first attempt, equality, duplicate, pending cleanup and reuse.
 Prior tracker replays passed before refreshing the parent lib hash.
 No captured execution, codegen match, mask, registration or gate claim.
 Next trace the expiry pass at 0x3be7fc0 and its relationship to cleanup.
+
+## RE-010 #3914 and #17906 · Fixed tracker policy
+
+Base e6b04c0624a464a157480899c1705ceb3c8857b5 already pins the
+`nonce.rs` change from 194863061546921ae1b42a63309544cdfeff5f62.
+The previous probe supplied the table to `admit` on every call. It
+could pass with a different table in `admit_115`. The revised probe
+runs both APIs on separately decoded trackers and compares their full
+logical states, counters and defined results after every operation.
+Only the parameterized path gets its table from the TSV. The manifest
+also pins the fixed path's `nonce/window.rs`.
+
+The [static replay](../../RE-010-node115-nonce-admit-wrapper-identity/tracker-window/README.md)
+recovered all 19 addresses from #115, including the four-byte tails.
+The caller preserves the window address from RDX at ELF VA 0x2c766f3,
+passes RCX to the row lookup at 0x2c7671f and restores the window
+address to RCX at 0x2c76743. Both the initial floor and the success
+trim use the membership flag to choose 400 or 100 entries.
+
+Both paths agree with all 2,710 frozen calls across 20 initial states
+and 12 reloads. The [offline log and reproduction commands](fixed-policy.log)
+include a control for each address. With a ring of 2 through 401,
+nonce 301 is a duplicate under the expanded policy. Flipping the low
+bit of the final address byte in the TSV changes the address and the
+injected table together. That path still reports a duplicate. The fixed
+path now applies the ordinary floor of 302 and rejects 301 before the
+duplicate search. All 19 substitutions were detected.
+
+The two APIs share the underlying admission logic. The independent
+expectations are the retained #115 vectors and the static address
+recovery. No captured execution, code identity, registration or new gate.

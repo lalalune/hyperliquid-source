@@ -37,6 +37,15 @@ pub(in crate::checkpoint_root) enum Collection {
     HashTags,
     AddressTags,
     WordTags,
+    Levels,
+    LevelPairs,
+    Accounts,
+    AccountOrders,
+    DexSeries,
+    DexPositions,
+    DexPositionsLeft,
+    DexPositionsRight,
+    DexDescriptions,
 }
 
 impl Collection {
@@ -85,6 +94,18 @@ impl Collection {
             Self::NameGroups => (72, 24, 24, (0x210, 0x218, 0, 48, 0x322, 0x328)), // 0x37cc510
             Self::TagGroups => (56, 8, 1, (0x210, 0x21c, 0, 48, 0x21a, 0x228)), // 0x37c96c0
             Self::Hashes => (32, 32, 32, (0x160, 0, 0x16c, 0, 0x16a, 0x170)),   // 0x513ba50
+            // Non-book perpetual DEX maps, slot 1. The two outer address
+            // maps share a layout but have distinct inner record widths.
+            Self::DexSeries => (32, 8, 8, (0, 8, 0x60, 24, 0x16a, 0x170)), // 0x37c4880
+            Self::DexPositions => (56, 24, 20, (0x160, 0x168, 0, 32, 0x246, 0x248)), // 0x37c3db0
+            Self::DexPositionsLeft => (112, 8, 8, (0, 8, 0x60, 104, 0x4da, 0x4e0)), // 0x37c78d0
+            Self::DexPositionsRight => (96, 8, 8, (0, 8, 0x60, 88, 0x42a, 0x430)), // 0x37c9e40
+            Self::DexDescriptions => (120, 8, 8, (0x4d0, 0x4d8, 0, 112, 0x532, 0x538)), // 0x37c76a0
+            // Order books, slot 2 iterator then slot 1 iterator.
+            Self::Levels => (136, 8, 8, (0x580, 0x588, 0, 128, 0x5e2, 0x5e8)), // 0x5138500, 0x37c5dd0
+            Self::LevelPairs => (24, 16, 16, (0xb0, 0, 0xb8, 8, 0x112, 0x118)), // 0x513e5d0, 0x37c4eb0
+            Self::Accounts => (112, 24, 20, (0, 0x3d0, 8, 88, 0x4ae, 0x4b0)), // 0x5135280, 0x37c8560
+            Self::AccountOrders => (224, 8, 8, (0, 8, 0x60, 216, 0x9aa, 0x9b0)), // 0x513dd30, 0x37c8e10
         };
         let tree = if stride == 0 {
             field.get(..24)?

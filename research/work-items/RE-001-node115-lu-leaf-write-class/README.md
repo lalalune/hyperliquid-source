@@ -12,7 +12,7 @@ completion tail-call, and find the writers of the prof-gating byte `0x6713606`.
   write (or read/write) leaves: `arenas.create`, `tcache.create`,
   `tcache.destroy`, `experimental.hooks.install`, `experimental.hooks.remove`,
   `prof.log_start`, `prof.log_stop`, and `thread.prof.active`.
-- **The prof-gating byte `0x6713606` has exactly three writers**, found by a
+- **The prof-gating byte `0x6713606` has three observed writers**, found by a
   full-`.text` census: a CLEAR (`movb $0`) and a SET (`movb $1`) inside the
   option-parser function `0x6349be0..0x634eb7c`, and a SET inside the latch
   `0x63c4140..0x63c41b1`. No `.rela.dyn` addend equals `0x6713606`.
@@ -66,17 +66,17 @@ change goes through `0x63c3e20`.
 - Other values (0, 1, 5, 7+) and value 3 with flag nonzero: return ctx.
 - Value 4 → install path: `0x63ef640` (ctx, 5); copy 2,632 bytes to the TLS
   slot if needed; `pthread_setspecific`; on success init + return ctx.
-- Value 6 with flag nonzero: `0x63ef640` (ctx, 3), then the value-4 path.
-- Value 6 without flag: `0x63ef640` (ctx, 0), then the value-2-style loop,
-  copy + setspecific, then the shared init sequence + `0x63ed870`.
+- For state 6, a nonzero flag selects mode 3 and joins the install path at
+  `0x63efa55`. A zero flag and zero byte at `0x6728918` return ctx unchanged.
+  Otherwise the zero-flag path selects mode 0, exchanges state, refreshes
+  via `0x63eec10`, copies to TLS if needed and calls `pthread_setspecific`.
+  Successful installation continues to the shared init and `0x63ed870`.
 - Value 3 without flag: `0x63ef640` (ctx, 0); decrement ctx + 1; value-2-style
   loop; `0x63eec10` + init sequence + `0x63ed870`.
-- Value 2: xchg spin loop; gates are byte ≤ 2, gate-neighbour byte
-  `0x64ffab0` == 0, ctx + 0 nonzero, ctx + 1 ≤ 0; otherwise `0x63eec10` and
-  return ctx.
-
-`0x63ef640`'s second argument is a mode (5 / 3 / 0). What it does internally
-is NOT decoded — next-question material.
+- State 2 exchanges the candidate byte with ctx + `0x330`. It repeats only
+  when the exchange returned 2. Every other result calls `0x63eec10` and
+  returns ctx. See [candidate selection](EVIDENCE.md#tls-slow-path) and
+  [the mode helper](../RE-001-node115-lu-leaf-write-next/EVIDENCE.md).
 
 ### Completion wrapper `0x6368e40..0x6368ebb`
 
@@ -88,17 +88,17 @@ clears contended byte; unlocks; returns the work result.
 
 ### Prof-byte writers (`0x6713606`)
 
-- `0x634c035` `movb $0x0,(%r8)` (CLEAR), FDE `0x6349be0..0x634eb7c`.
-- `0x634d08c` `movb $0x1,(%rbx)` (SET), same FDE.
+- `0x634c043` `movb $0x0,(%r8)` (CLEAR), FDE `0x6349be0..0x634eb7c`.
+- `0x634d09a` `movb $0x1,(%rbx)` (SET), same FDE.
 - `0x63c41a0` `movb $0x1,0x6713606` (SET, direct), FDE `0x63c4140..0x63c41b1`
   (also writes neighbour `0x6713605` = 0).
 
 Census method: full-`.text` objdump grep for `# 6713606` (76 sites); each
 lea site classified by a 256-byte linear window with register-overwrite and
 call-clobber tracking. Limitation: a store through a spilled/reloaded
-register, or beyond the window, would be missed; all three writers sit
-within 8 bytes of their lea, the normal compiler shape for a `.bss` byte
-store. Self-correction: the first classifier checked only the first deref
+register, or beyond the window, would be missed. The indirect stores
+follow the LEAs at `0x634c035` and `0x634d08c` by 14 bytes.
+Self-correction: the first classifier checked only the first deref
 after each lea and produced 6 false-positive writes from register reuse
 (`0x635a874`, `0x635c781`, and four more); overwrite tracking fixed it and
 both examples were confirmed false by hand.

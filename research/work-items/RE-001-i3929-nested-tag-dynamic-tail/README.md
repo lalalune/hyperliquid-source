@@ -21,3 +21,10 @@ from the root with Rust 1.95.0 for Linux x86-64. ThinLTO uses 16 units,
 inline threshold 450 and loop rotation header limit two. Both cold inlining thresholds are 450.
 [Records](records.json) show 173/186 raw, 170/170 fixed, 4 placements
 and 186 mutations. No captured code runs.
+
+The window at 0x5a55700 belongs to
+[the rayon StackJob drop packet](../RE-012-node115-node-runtime-stackjob-drop-wave27/),
+which compiles the same body from rayon-core 1.12.1 and names the word:
+H+5 is an empty JobResult and H+6 a panic payload. The check requires that
+window to have the same extent and target digest, and registers nothing
+itself.

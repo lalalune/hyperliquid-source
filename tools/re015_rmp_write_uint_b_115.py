@@ -1063,15 +1063,15 @@ def facts(image, ext):
 
 # ---------------------------------------------------------------- the reconstruction
 def max8(x):
-    if type(x) is not int:
-        raise ValueError('max8 requires exact int x')
+    if type(x) is not int or not 0 <= x <= M64:
+        raise ValueError('max8 requires exact int x in u64 range')
     """RawVec minimum non-zero capacity for one-byte elements: cmp $9 / cmovae into a register preset to 8."""
     return x if x >= 9 else 8
 
 
 def tzcnt(x):
-    if type(x) is not int:
-        raise ValueError('tzcnt requires exact int x')
+    if type(x) is not int or not 0 <= x <= M64:
+        raise ValueError('tzcnt requires exact int x in u64 range')
     if x == 0:
         return 64
     return (x & -x).bit_length() - 1

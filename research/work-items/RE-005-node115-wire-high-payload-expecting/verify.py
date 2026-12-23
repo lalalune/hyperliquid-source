@@ -78,7 +78,7 @@ def vtables(image, address):
         if header == bytes(16) + struct.pack('<Q', 1):
             v.require(all(base + o not in image.got for o in (0, 8, 16)), 'vtable header relocation')
             result.append(base)
-    v.require(result, 'zero-sized visitor Expected vtable')
+    v.require(bool(result), 'zero-sized visitor Expected vtable')
     return sorted(result)
 
 

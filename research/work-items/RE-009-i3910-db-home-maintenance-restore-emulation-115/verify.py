@@ -246,7 +246,7 @@ RUST_MUTANTS_DB = [
      "rows.into_iter().skip(keep).map(|row| row.path).collect()",
      "rows.into_iter().skip(keep.saturating_add(1)).map(|row| row.path).collect()"),
     ("maint_skip_is_dir_check", "src/db_home/maintenance.rs",
-     "if path.is_dir() {",
+     'if super::metadata_probe::is_dir(\n                &path,\n                crate::owned_db_home::OwnedDbDir::initialize_build_mode,\n            ) {',
      "if true {"),
     ("maint_retry_delay_last", "rocksdb-checkpoint/retry.rs",
      "const REMOVE_DELAYS: [f64; 3] = [0.001, 0.05, 1.0];",

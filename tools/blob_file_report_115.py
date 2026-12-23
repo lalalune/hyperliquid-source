@@ -25,12 +25,15 @@ computed with the unsigned-to-double conversion the binary uses (the
 cvtsi2sd + correction paths at 0x5ef06f2..0x5ef0714 and 0x5ef0980..0x5ef09c5),
 so a difference with the high bit set still converts as unsigned.
 
-The report is built with an ostringstream and assigned into *out; the
-function returns 1 unconditionally and checks nothing for null. On the
-normal (stream-good) path a trailing newline is appended via put('\\n')
-at 0x5ef0970. The four label strings are rodata literals pinned in the
-packet (0x43e666, 0x4437b1, 0x957348, 0x95d978). The ratio is formatted
-with the default ostream double format (6 significant digits, %g style).
+The report is built with an ostringstream and appended into *out via
+basic_string::_M_append (0x5ef0887), preceded by the max_size() guard at
+0x5ef086d..0x5ef087e (0x3fffffffffffffff - out->size() < str.size() ->
+__throw_length_error); the function returns 1 unconditionally and checks
+nothing for null. On the normal (stream-good) path a trailing newline is
+appended via put('\\n') at 0x5ef0970. The four label strings are rodata
+literals pinned in the packet (0x43e666, 0x4437b1, 0x957348, 0x95d978).
+The ratio is formatted with the default ostream double format (6
+significant digits, %g style).
 The remaining register/stack arguments of the getter's uniform signature
 are saved but never read on the normal path; only (outer, out) matter.
 
@@ -40,6 +43,7 @@ KeyError, mirroring the native code's unchecked dereferences.
 """
 
 MASK = (1 << 64) - 1
+MAX_STRING_SIZE = 0x3FFFFFFFFFFFFFFF  # movabs $0x3fffffffffffffff,%rax (0x5ef086d)
 
 
 def _exact(value, name):
@@ -120,8 +124,25 @@ def format_double(value):
     return format(value, ".6g")
 
 
+def check_append_room(existing_len, append_len):
+    """Guard at 0x5ef086d..0x5ef087e before basic_string::_M_append (0x5ef0887).
+
+    In the binary:
+      movabs $0x3fffffffffffffff,%rax
+      sub    0x8(%r13),%rax
+      cmp    %rdx,%rax
+      jb     0x5ef09f9  (__throw_length_error)
+    """
+    if type(existing_len) is not int or existing_len < 0 or existing_len > MAX_STRING_SIZE:
+        raise ValueError("existing_len must be an exact int in 0..MAX_STRING_SIZE")
+    if type(append_len) is not int or append_len < 0:
+        raise ValueError("append_len must be an exact non-negative int")
+    if MAX_STRING_SIZE - existing_len < append_len:
+        raise ValueError("basic_string::append length_error")
+
+
 def report(entries):
-    """The full report string the getter assigns into *out."""
+    """The full report string the getter appends into *out."""
     # Materialize before summing: a one-shot iterator consumed by
     # sums() would leave len(entries) below with nothing to count
     # (TypeError after the sums were already computed).
@@ -136,9 +157,10 @@ def report(entries):
     )
 
 
-def run_reporter(outer):
-    """(outer, out) shape: outer["member788"]["sub30"]["entries"]; returns
-    (1, report_string)."""
+def run_reporter(outer, out=""):
+    """(outer, out) shape: outer["member788"]["sub30"]["entries"]; appends
+    the formatted report onto ``out`` via basic_string::_M_append (0x5ef0887)
+    and returns (1, out + report_string)."""
     # The outer/member/sub records are the documented plain
     # dicts: a dict subclass spells the member reads, and a
     # list/str outer crashes raw on the first field read. A
@@ -153,7 +175,17 @@ def run_reporter(outer):
     if type(sub) is not dict:
         raise ValueError("sub30 must be an exact dict")
     entries = _field(sub, "entries")
-    return 1, report(entries)
+    text = report(entries)
+    # *out is read after the report string is built (0x5ef0877..0x5ef0887):
+    # validate exact str, check max_size() room, and append (not assign).
+    if type(out) is not str:
+        raise ValueError("out must be an exact str")
+    try:
+        out_bytes = len(out.encode("utf-8"))
+    except UnicodeEncodeError as exc:
+        raise ValueError("out must be valid UTF-8 text") from exc
+    check_append_room(out_bytes, len(text.encode("utf-8")))
+    return 1, out + text
 
 
 if __name__ == "__main__":

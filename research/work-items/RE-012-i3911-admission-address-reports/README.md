@@ -115,11 +115,20 @@ program retaining the typed functions reproduce the same complete records.
 
 [driver.rs](driver.rs) calls the existing net-utils admission pool and
 rate buckets directly. A local drop observer checks that report delivery
-precedes stream destruction. Of 631 schedule operations, 13 generate
+precedes stream destruction. Of 647 schedule operations, 13 generate
 connection reports and 160 generate first-excess reports. The expected
 callback stream is generated independently. It covers the global and
 per-IP limits, mapped addresses, scope IDs, repeated charges, a late
 first excess and a UTC day change. All inputs come from the local schedule.
+
+The listener copies the V4 or V6 bytes and the tag of the accepted
+address into its permit key at 0x2afa5ff..0x2afa691
+([key path](../RE-012-i3911-ip-key-cadence/)), so 192.0.2.1 and
+::ffff:192.0.2.1 have separate four-permit limits. The schedule fills
+both spellings before it expects a report for either. It first expected
+one shared pool, as in the folding of c7c32048cb that dec164135b
+removed. With that folding put back, the driver stops at the first
+mapped `hold`. The callback and report streams are the same as before.
 
 [check.rs](check.rs) forwards the actual callbacks to the writers and
 also checks 9,472 independent address rows, 639 complete or partial
@@ -141,8 +150,7 @@ export CARGO_NET_OFFLINE=true COLUMNS=120 LINES=36 TERM=dumb
 sha256sum --quiet -c "$d/inputs.sha256"
 (cd "$d" && sha256sum --quiet -c MANIFEST.sha256)
 python3 -B -u "$d/build.py" --repeat --controls
-cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features tokio-permits,async-tcp --message-format=short --test consensus_rpc_admission --test rate_buckets
-cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features tokio-permits,async-tcp --message-format=short --lib tcp::admission::rpc
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features tokio-permits,async-tcp --message-format=short --test consensus_rpc_admission --test rate_buckets --test ip_key_115
 python3 -B tools/run_tests.py tests --only test_admission_address_reports_115.py
 python3 -B tools/byte_window_overlaps.py
 make catalogue-check

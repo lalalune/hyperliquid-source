@@ -212,8 +212,18 @@ class SpecIdentity(unittest.TestCase):
         self.assertEqual(subject.decode_transfer(0x1000, b'\xe8\x00\x00\x00\x00'),
                          ('call', 0x1005))
         self.assertEqual(subject.decode_transfer(0x1000, b'\xeb\xfe'), ('jmp', 0x1000))
-        for raw in (bytearray(b'\xe8\x00\x00\x00\x00'), [0xe8, 0, 0, 0, 0],
-                    '\xe8\x00\x00\x00\x00', b'', memoryview(b'\xeb\xfe')):
+        # BinaryEvidenceTests decodes a damaged bytearray copy of every transfer:
+        # it reads like the bytes it holds, and damage moves the destination.
+        self.assertEqual(subject.decode_transfer(0x1000, bytearray(b'\xe8\x00\x00\x00\x00')),
+                         ('call', 0x1005))
+        self.assertEqual(subject.decode_transfer(0x1000, bytearray(b'\xe8\x01\x00\x00\x00')),
+                         ('call', 0x1006))
+
+        class AliasBytes(bytes):
+            pass
+
+        for raw in (AliasBytes(b'\xe8\x00\x00\x00\x00'), [0xe8, 0, 0, 0, 0],
+                    '\xe8\x00\x00\x00\x00', b'', bytearray(), memoryview(b'\xeb\xfe')):
             with self.subTest(raw=type(raw)), self.assertRaises(ValueError):
                 subject.decode_transfer(0x1000, raw)
 

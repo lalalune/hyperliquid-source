@@ -90,8 +90,9 @@ fn ex_revm_exec(buf: &[u8]) {
             .gas_price(1)
             .build()
             .unwrap();
+        let mut db_r = db.clone();
         let mut evm = Context::mainnet()
-            .with_db(db.clone())
+            .with_db(&mut db_r)
             .modify_cfg_chained(|c| *c = cfg.clone())
             .modify_block_chained(|b| *b = block.clone())
             .build_mainnet();

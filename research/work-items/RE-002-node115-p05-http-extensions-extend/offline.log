@@ -1,0 +1,26 @@
+$ bash research/work-items/RE-002-node115-p05-http-extensions-extend/build.sh $TMPDIR/pk2   (head and tail of the log)
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 52.64s
+
+$ python3 research/work-items/RE-002-node115-p05-http-extensions-extend/census.py record $TMPDIR/pk2/objects
+objects 57 functions 4050; free FDEs 5408; hits 1 / 1346 B ; no contradicted reference 1 / 1346 B ; every reference equal 1 / 1346 B
+recorded {'windows': 1, 'bytes': 1346, 'equal_bytes_before_relocation': 1294, 'relocations': 15}
+
+$ python3 research/work-items/RE-002-node115-p05-http-extensions-extend/census.py verify
+verified {'windows': 1, 'bytes': 1346, 'equal_bytes_before_relocation': 1294, 'relocations': 15}
+
+$ python3 research/work-items/RE-002-node115-p05-http-extensions-extend/census.py self-test
+self-test passed: 5 corrupted records rejected
+
+$ python3 research/work-items/RE-002-node115-p05-http-extensions-extend/census.py rebuild <second build of the same harness, separate target dir>
+rebuilt 1 of 1 recorded bodies with the same relocations, all references equal
+
+Negative result: the same harness with http = "=1.4.2" instead of 0.2.12
+$ PYTHONPATH=tools:research/work-items/RE-002-node115-p05-http-extensions-extend/match python3 research/work-items/RE-002-node115-p05-http-extensions-extend/match/relmatch.py --min 40 --show 4 <http 1.4.2 build>
+objects 208 functions 8657; free FDEs 5393; hits 0 / 0 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B

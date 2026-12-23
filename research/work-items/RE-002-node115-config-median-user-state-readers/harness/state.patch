@@ -1,0 +1,41 @@
+diff -ru a/l/src/book.rs b/l/src/book.rs
+--- a/l/src/book.rs	2026-12-23 09:32:42.366277001 +0000
++++ b/l/src/book.rs	2026-12-23 09:32:42.386526328 +0000
+@@ -81,14 +81,18 @@
+ #[derive(De, Default)] pub struct ScaledAndRawVlm { #[serde(default)] pub s: ScaledVlm, #[serde(default)] pub r: RawVlm }
+ #[derive(De, Default)] pub struct DailyScaledVlms(pub L1Map<Date, AddCrossScaledVlm>);
+ #[derive(De, Default)] pub struct PositionMap { #[serde(rename = "p", alias = "perp_to_position", default)] pub perp_to_position: L1Map<Perp, Position>, #[serde(rename = "n", alias = "n_open_positions", default)] pub n_open_positions: usize }
+-#[derive(De)] #[serde(rename = "UserState")] pub struct PerpUserState {
+-    #[serde(default)] pub u: Ntli, #[serde(default)] pub p: PositionMap, #[serde(default)] pub D: DailyScaledVlms, #[serde(default)] pub l: Option<Time>, #[serde(default)] pub S: ScaledAndRawVlm, #[serde(default)] pub r: ScaledVlm,
+-}
+-#[derive(De)] #[serde(rename = "UserState")] pub struct SpotUserState { #[serde(default)] pub b: L1Map<Token, UserBalance>, #[serde(default)] pub D: DailyScaledVlms, #[serde(default)] pub S: ScaledAndRawVlm }
+-#[derive(De)] #[serde(rename = "UserState")] pub struct BoleUserState { #[serde(rename = "t", alias = "token_to_state")] pub token_to_state: L1Map<BoleToken, LegMap<UserTokenLegState>>, #[serde(default)] pub o: BucketCounter }
+-#[derive(De)] #[serde(rename = "UserState")] pub struct FeeUserState {
++pub mod perp_state { use super::*; #[derive(De)] pub struct UserState {
++    #[serde(default)] pub u: Ntli, #[serde(default)] pub p: PositionMap, #[serde(default)] pub D: DailyScaledVlms, #[serde(default)] pub l: Time, #[serde(default)] pub S: ScaledAndRawVlm, #[serde(default)] pub r: ScaledVlm,
++} }
++pub use perp_state::UserState as PerpUserState;
++pub mod spot_state { use super::*; #[derive(De)] pub struct UserState { #[serde(default)] pub b: L1Map<Token, UserBalance>, #[serde(default)] pub D: DailyScaledVlms, #[serde(default)] pub S: ScaledAndRawVlm } }
++pub use spot_state::UserState as SpotUserState;
++pub mod bole_state { use super::*; #[derive(De)] pub struct UserState { #[serde(rename = "t", alias = "token_to_state")] pub token_to_state: L1Map<BoleToken, LegMap<UserTokenLegState>>, #[serde(default)] pub o: BucketCounter } }
++pub use bole_state::UserState as BoleUserState;
++pub mod fee_state { use super::*; #[derive(De)] pub struct UserState {
+     #[serde(default)] pub r: Option<User>, #[serde(default)] pub F: Option<UserFeeState>, #[serde(default)] pub m: L1Map<User, u64>, #[serde(default)] pub l: Option<Date>, #[serde(default)] pub T: L1Map<Token, UserTokenState>,
+-}
++} }
++pub use fee_state::UserState as FeeUserState;
+ #[derive(De)] pub struct PerpData { #[serde(rename = "n", alias = "ntls")] pub ntls: SideMap<Ntl>, #[serde(rename = "s", alias = "szs")] pub szs: SideMap<Sz>, #[serde(rename = "P", alias = "position", default)] pub position: Szi, #[serde(rename = "p", alias = "px")] pub px: Px, #[serde(rename = "l", alias = "leverage")] pub leverage: exch::RawLeverage }
+ #[derive(De)] pub struct UserData { #[serde(default)] pub a: SeqMap<Perp, PerpData>, #[serde(default)] pub e: Ntl }
+ #[derive(De, Default)] pub struct OpenOrderTracker { #[serde(rename = "u", alias = "user_to_data")] pub user_to_data: SeqMap<User, UserData> }
+diff -ru a/l/src/oracle_hip3.rs b/l/src/oracle_hip3.rs
+--- a/l/src/oracle_hip3.rs	2026-12-23 09:32:42.368265048 +0000
++++ b/l/src/oracle_hip3.rs	2026-12-23 09:32:42.395526304 +0000
+@@ -53,7 +53,7 @@
+ }
+ 
+ #[derive(De)]
+-#[serde(deny_unknown_fields, bound(deserialize = "V: Deserialize<'de>"))]
++#[serde(bound(deserialize = "V: Deserialize<'de>"))]
+ pub struct MedianStreamTracker<V> {
+     pub v: L1Map<CValidator, small::LatestValue<V>>,
+     pub m: Option<V>,

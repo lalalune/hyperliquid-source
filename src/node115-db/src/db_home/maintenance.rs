@@ -21,7 +21,10 @@ impl DbHome {
         for path in paths {
             // 0x38c54e6 checks each occurrence, including repeated paths.
             // 0x38c551d drops an exhausted retry error and continues.
-            if path.is_dir() {
+            if super::metadata_probe::is_dir(
+                &path,
+                crate::owned_db_home::OwnedDbDir::initialize_build_mode,
+            ) {
                 let _ = retry::retry(|| remove(&path), &mut sleep);
             }
         }

@@ -1,0 +1,13 @@
+RE-010 #3924 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+VA length ET_REL_equal fixed_equal LLD_equal placed_equal RELA FDE LSDA
+0x446af70 254 220 218 250 254 9 84 36
+0x446b070 254 220 218 250 254 9 84 36
+0x44e0810 842 788 778 842 842 16 136 40
+0x44e1180 206 186 186 206 206 5 84 16
+0x44e41b0 226 210 210 226 226 4 84 20
+0x46ef6d0 58 46 46 54 58 3 24 0
+0x46dd810 9 5 5 7 9 1 20 0
+Two builds agree. Seven complete FDEs. Both Locations and both vtable slots agree.
+Three selectors, six lookup calls, nine matching panic sequences, twelve calls to 0x44e0810.
+Original model has the same drop body, 96-byte size, 8-byte alignment, two 262-byte lookups.
+Controls passed for shifted starts, all single-byte flips, swapped locations and wrong tags.

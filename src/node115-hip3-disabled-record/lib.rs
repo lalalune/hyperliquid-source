@@ -132,3 +132,8 @@ pub fn encode(record: Record, mode: Mode) -> Encoded {
     out.append(&[if record.m { 0xc3 } else { 0xc2 }]);
     out
 }
+
+mod native;
+
+mod metadata;
+pub use metadata::Metadata;

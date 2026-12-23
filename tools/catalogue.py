@@ -118,6 +118,12 @@ def render_dependency_progress(coverage):
 # copies so the generated file stays below GitHub's 100 MB per-file limit; join
 # on id with the registry to recover them.
 REGISTRY_COPY_FIELDS = ('prior_candidate', 'source', 'boundary_basis', 'relocations', 'evidence')
+# Offsets of every unequal byte, operand fields included. They took a sixth of the
+# file. bytes - raw_equal_bytes gives their number, non_relocation_difference_offsets
+# still lists the ones outside operand fields, and byte_progress.compare recomputes
+# the full list from the pinned bodies.
+RECOMPUTED_FIELDS = ('raw_difference_offsets',)
+OMITTED_FIELDS = (*REGISTRY_COPY_FIELDS, *RECOMPUTED_FIELDS)
 
 
 def published_coverage(coverage):
@@ -125,7 +131,7 @@ def published_coverage(coverage):
     # that field for those consumers and omit its duplicate on other code
     # rows. The registry still holds it for every window, keyed by id.
     def code_window(row):
-        fields = REGISTRY_COPY_FIELDS if row['raw_equal'] else (*REGISTRY_COPY_FIELDS, 'source_kind')
+        fields = OMITTED_FIELDS if row['raw_equal'] else (*OMITTED_FIELDS, 'source_kind')
         return {k: v for k, v in row.items() if k not in fields}
 
     result = {**coverage, 'windows': [code_window(row) for row in coverage['windows']]}
@@ -133,7 +139,7 @@ def published_coverage(coverage):
         # The registry uses address/size. The published comparison already
         # carries the same range as start/bytes for both code and data.
         def data_window(row):
-            fields = REGISTRY_COPY_FIELDS
+            fields = OMITTED_FIELDS
             if 'start' in row and row.get('address') == row['start']:
                 fields = (*fields, 'address')
             if 'bytes' in row and row.get('size') == row['bytes']:
@@ -623,8 +629,12 @@ def generate(root=ROOT):
     questions_json, questions_md = render_question_catalogue(root)
     questions = json.loads(questions_json, object_pairs_hook=_unique_object).get('questions', [])
     accepted, total = progress_totals(components, progress)
+    # One file with both kinds of window passed GitHub's 100 MiB per-file limit, so data rows have their own.
+    published = published_coverage(coverage)
+    data_rows = published.pop('data_windows', [])
     result = {'research/catalogue/components.json': json.dumps(output, indent=2)+'\n',
-              'research/catalogue/byte-coverage.json': json.dumps(published_coverage(coverage), separators=(',', ':'))+'\n',
+              'research/catalogue/byte-coverage.json': json.dumps(published, separators=(',', ':'))+'\n',
+              'research/catalogue/data-coverage.json': json.dumps({'data_windows': data_rows}, separators=(',', ':'))+'\n',
               'research/catalogue/seed-candidates.json': json.dumps({'binary_sha256': hashlib.sha256(data).hexdigest(), 'status': 'No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.', 'items': []}, indent=2)+'\n',
               'README.md': update_readme_progress((root/'README.md').read_text(), render_readme_progress(components, progress, coverage, module_code(root, components, coverage), _load_json(root / SCORECARD)['release_requirements'])),
               'docs/assets/research-progress.svg': render_progress_banner(inventory, coverage),

@@ -1,7 +1,7 @@
 //! Reuse rule of the user-role cache (`abci_state_info_handler.rs:628`, node #115 `0x2969e50`).
 //!
-//! A cached role is reused only when its count is above 60 and it was written less than two minutes
-//! ago. Any other request refreshes the entry. The refresh keeps the count only within the same
+//! A cached role is reused only when its count is above 60 and its two-minute expiry is later
+//! than the request clock. A refresh keeps the count only within the same
 //! calendar hour.
 
 /// Seconds an entry stays fresh (immediate at `0x296a146`).
@@ -18,6 +18,23 @@ pub struct CalendarTime {
     pub nanosecond: u32,
 }
 
+// The low nibble encodes the weekday cycle (1..=7) and a common-year bit.
+// Generate the cycle at compile time, starting with year zero.
+const fn year_flags() -> [u8; 400] {
+    let mut flags = [0; 400];
+    let mut weekday = 4;
+    let mut year = 0;
+    while year < flags.len() {
+        let leap = year % 4 == 0 && (year % 100 != 0 || year == 0);
+        flags[year] = weekday | if leap { 0 } else { 8 };
+        weekday = (weekday + leap as u8) % 7 + 1;
+        year += 1;
+    }
+    flags
+}
+
+const YEAR_FLAGS: [u8; 400] = year_flags();
+
 impl CalendarTime {
     /// The fallback when a sum leaves the calendar (`.rodata` `0x4679d0`).
     pub const MAX: Self = Self {
@@ -25,6 +42,22 @@ impl CalendarTime {
         second_of_day: 86_399,
         nanosecond: 999_999_999,
     };
+
+    /// Packed date one day after a valid cached timestamp, or None beyond MAX.
+    /// This is the one-day carry case of the date call at 0x296a1c8.
+    pub fn next_date(self) -> Option<i32> {
+        let ordinal = (self.date >> 4) & 0x1ff;
+        let days = 366 - ((self.date >> 3) & 1);
+        if ordinal < days {
+            return Some(self.date + 16);
+        }
+        let year = (self.date >> 13) + 1;
+        if year > Self::MAX.date >> 13 {
+            return None;
+        }
+        let flags = YEAR_FLAGS[year.rem_euclid(400) as usize];
+        Some((year << 13) | 16 | i32::from(flags))
+    }
 
     fn same_hour(self, other: Self) -> bool {
         self.date == other.date && self.second_of_day / 3_600 == other.second_of_day / 3_600
@@ -61,12 +94,9 @@ pub fn admit<R>(
         return Admission::Refresh { count: 0 };
     };
     let expiry = add_seconds(time, FRESH_SECONDS).unwrap_or(CalendarTime::MAX);
-    // An entry written in the future (clock stepped back after the
-    // refresh, or a corrupt stored time) has not been fresh for any
-    // elapsed time yet: `expiry > now` alone would reuse it until
-    // its future expiry, however far ahead that is. Require the
-    // write time to have been reached before reusing.
-    if time <= now && expiry > now && count > BUSY_COUNT {
+    // At 0x296a21b..0x296a25c only expiry is compared with the request
+    // clock. A clock rollback can therefore extend reuse.
+    if expiry > now && count > BUSY_COUNT {
         return Admission::Reuse(role);
     }
     Admission::Refresh {
@@ -159,25 +189,23 @@ mod tests {
     }
 
     #[test]
-    fn future_dated_entry_is_refreshed_not_reused() {
-        // Written an hour ahead of `now`: expiry is still in the
-        // future and the count is busy, but no fresh time has
-        // elapsed since the write, so the role is queried again.
-        // The count is kept only when the future write falls in
-        // the same calendar hour as `now`, as for an expired entry.
-        assert_eq!(
-            admit(entry(61, at(1, 7_200, 0)), at(1, 3_600, 0), add),
-            Admission::Refresh { count: 0 }
-        );
-        assert_eq!(
-            admit(entry(61, at(1, 3_700, 0)), at(1, 3_600, 0), add),
-            Admission::Refresh { count: 61 }
-        );
-        // An entry written exactly now is still fresh and reused.
-        assert_eq!(
-            admit(entry(61, at(1, 3_600, 0)), at(1, 3_600, 0), add),
-            Admission::Reuse("agent")
-        );
+    fn rollback_still_uses_expiry_and_count() {
+        let now = at(1, 3_600, 5);
+        for (written, retained) in [
+            (at(1, 3_600, 6), 60),
+            (at(1, 3_700, 5), 60),
+            (at(1, 7_200, 5), 0),
+            (at(2, 0, 0), 0),
+        ] {
+            assert_eq!(
+                admit(entry(61, written), now, add),
+                Admission::Reuse("agent")
+            );
+            assert_eq!(
+                admit(entry(60, written), now, add),
+                Admission::Refresh { count: retained }
+            );
+        }
     }
 
     #[test]

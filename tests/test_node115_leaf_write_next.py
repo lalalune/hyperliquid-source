@@ -105,6 +105,24 @@ class TestLeafWriteNext(unittest.TestCase):
         self.assertEqual(tgt(0x63EF7B1), 0x63EEC10)
         self.assertEqual(tgt(0x634D07F), 0x63F1500)
 
+    def test_tls_helper_exchange_edges(self):
+        # JA uses the reloaded byte. JNE, JE and signed JG keep the
+        # immediate 1. Only the final JMP computes a value from 0x6728880.
+        for site, opcode, target in (
+                (0x63EF755, 0x77, 0x63EF740), (0x63EF767, 0x75, 0x63EF740),
+                (0x63EF76C, 0x74, 0x63EF740), (0x63EF772, 0x7F, 0x63EF740),
+                (0x63EF774, 0xEB, 0x63EF730), (0x63EF747, 0x75, 0x63EF780),
+                (0x63EF7A3, 0x77, 0x63EF788)):
+            with self.subTest(site=hex(site)):
+                op, displacement = struct.unpack_from("Bb", self.data, toff(site))
+                self.assertEqual(op, opcode)
+                self.assertEqual(site + 2 + displacement, target)
+        # Distinguish the call plus tail jump from the single tail jump.
+        for site, opcode in ((0x63EF783, 0xE8), (0x63EF78F, 0xE9), (0x63EF7B1, 0xE9)):
+            op, displacement = struct.unpack_from("<Bi", self.data, toff(site))
+            self.assertEqual(op, opcode)
+            self.assertEqual(site + 5 + displacement, 0x63EEC10)
+
     def test_rodata_strings(self):
         def cstr(va):
             return self.data[va:self.data.index(b"\x00", va)].decode()

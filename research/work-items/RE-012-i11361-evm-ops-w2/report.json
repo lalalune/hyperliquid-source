@@ -1,0 +1,273 @@
+{
+  "work_item": "RE-012-i11361-evm-ops-w2",
+  "issue": 11361,
+  "slice": "slice-2-evm-json-rpc-and-operations",
+  "target_release": "115",
+  "target_binary": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "base_commit": "dc3762c37f1a9d3f19940c5e6920c6e19b5dfe07",
+  "implementation_commits": [
+    "e2504dff2f3c960c54372f78c9d75e751d5f24e6"
+  ],
+  "evm_rpc_methods": {
+    "total": 29,
+    "methods": [
+      "eth_blockNumber",
+      "eth_call",
+      "eth_chainId",
+      "eth_estimateGas",
+      "eth_feeHistory",
+      "eth_gasPrice",
+      "eth_getBalance",
+      "eth_getBlockByHash",
+      "eth_getBlockByNumber",
+      "eth_getBlockReceipts",
+      "eth_getBlockTransactionCountByHash",
+      "eth_getBlockTransactionCountByNumber",
+      "eth_getCode",
+      "eth_getLogs",
+      "eth_getStorageAt",
+      "eth_getTransactionByBlockHashAndIndex",
+      "eth_getTransactionByBlockNumberAndIndex",
+      "eth_getTransactionByHash",
+      "eth_getTransactionCount",
+      "eth_getTransactionReceipt",
+      "eth_maxPriorityFeePerGas",
+      "eth_syncing",
+      "eth_bigBlockGasPrice",
+      "eth_getSystemTxsByBlockHash",
+      "eth_getSystemTxsByBlockNumber",
+      "eth_usingBigBlocks",
+      "net_version",
+      "web3_clientVersion",
+      "eth_sendRawTransaction"
+    ],
+    "read_and_query_count": 26,
+    "extra_method_count": 2,
+    "write_forward_method_count": 1,
+    "write_forward_offline_refusal": {
+      "method": "eth_sendRawTransaction",
+      "jsonrpc_error_code": -32000,
+      "reason": "Public forwarding requires explicit network authorization; offline node refuses deterministically matching EvmRpcServer."
+    },
+    "target_parity_fixes_in_hl_node": [
+      {
+        "method": "eth_feeHistory",
+        "target_va": "0x2a205d0",
+        "fix": "Missing block range returns -32602 \"invalid block range\" instead of -32000."
+      },
+      {
+        "method": "eth_usingBigBlocks",
+        "target_va": "0x1f2ab10..0x1f2b1c0",
+        "fix": "Accepts positional [address] and named {\"address\": ...} while rejecting duplicate/extra arguments."
+      },
+      {
+        "method": "eth_getSystemTxsByBlockNumber",
+        "target_va": "0x2a288e0->0x2a0b970->0x2a0bf50",
+        "fix": "Persists StoredEvmBlock::system_transactions in evm_blocks.bin, returns [] for present blocks without system txs, formats via #115 0x232dff0->0x255bc60 layout, and returns -32603 \"invalid block height: <h>\" when block missing."
+      },
+      {
+        "method": "eth_getSystemTxsByBlockHash",
+        "target_va": "0x2a28c80",
+        "fix": "Looks up synchronized block by hash and returns system txs array or null for unknown hash."
+      },
+      {
+        "method": "eth_call / eth_estimateGas",
+        "target_va": "src/hl-node/src/http_server/evm_call.rs",
+        "fix": "Populates block context (base_fee, timestamp, gas_limit, block_number, historical blockhash) from synchronized StoredEvmBlock without mutating abci_state_root."
+      }
+    ],
+    "synchronized_restart_verification": {
+      "test_file": "src/hl-node/tests/evm_rpc_synchronized_ops_w2.rs",
+      "test_name": "all_29_evm_rpc_methods_match_target_on_synchronized_restarted_follower",
+      "peer_sync_blocks": 20,
+      "evm_blocks_executed": [
+        21,
+        23,
+        24,
+        25
+      ],
+      "intentional_missing_height": 22,
+      "system_tx_height": 21,
+      "byte_for_byte_match_against_evm_rpc_server": true,
+      "methods_verified": 29
+    }
+  },
+  "connection_limits_115": {
+    "http_listener": {
+      "task_va": "0x2aee1de",
+      "vtable_va": "0x6447230",
+      "poll_va": "0x2ae1360",
+      "bind_va": "0x2e70d80",
+      "listen_helper_va": "0x5ca47c0",
+      "backlog_instruction_va": "0x5ca48cf",
+      "backlog_file_offset": "0x5ca38cf",
+      "backlog_instruction_bytes_hex": "be80000000",
+      "backlog_instruction_asm": "mov esi, 0x80",
+      "backlog_value": 128,
+      "hl_node_const_name": "MAX_CONNECTIONS",
+      "hl_node_const_value": 128,
+      "hl_node_file": "src/hl-node/src/http_server.rs"
+    },
+    "p2p_per_peer": {
+      "target_vas": [
+        "0x29f7280",
+        "0x2af96d5"
+      ],
+      "max_connections_per_peer": 2
+    }
+  },
+  "synchronized_telemetry_120_blocks": {
+    "test_file": "src/hl-node/tests/evm_rpc_synchronized_ops_w2.rs",
+    "test_name": "synchronized_node_records_bounded_memory_and_disk_growth_over_120_blocks",
+    "source": "Linux /proc/self/status VmRSS/VmHWM + recursive checkpoint directory bytes",
+    "samples": [
+      {
+        "height": 0,
+        "vm_rss_kib": 27596,
+        "vm_hwm_kib": 27596,
+        "disk_bytes": 25915
+      },
+      {
+        "height": 25,
+        "vm_rss_kib": 30848,
+        "vm_hwm_kib": 30848,
+        "disk_bytes": 35988
+      },
+      {
+        "height": 50,
+        "vm_rss_kib": 31676,
+        "vm_hwm_kib": 31676,
+        "disk_bytes": 48575
+      },
+      {
+        "height": 75,
+        "vm_rss_kib": 31384,
+        "vm_hwm_kib": 31384,
+        "disk_bytes": 63658
+      },
+      {
+        "height": 100,
+        "vm_rss_kib": 31444,
+        "vm_hwm_kib": 31444,
+        "disk_bytes": 81248
+      },
+      {
+        "height": 120,
+        "vm_rss_kib": 31496,
+        "vm_hwm_kib": 31496,
+        "disk_bytes": 100411
+      }
+    ],
+    "rss_delta_kib": 3900,
+    "disk_delta_bytes": 74496
+  },
+  "operational_resilience": {
+    "full_disk_rlimit_fsize": {
+      "test_file": "src/hl-node/tests/evm_rpc_synchronized_ops_w2.rs",
+      "test_name": "full_disk_rlimit_fsize_preserves_prior_checkpoint_and_cleans_staging",
+      "mechanism": "Linux RLIMIT_FSIZE (ulimit -f 16 = 8 KiB) triggering kernel EFBIG during checkpoint_dir::publish() and RocksDB WAL write",
+      "staging_cleanup_fix": "src/hl-node/src/checkpoint_dir.rs",
+      "verified_prior_checkpoint_intact": true,
+      "verified_zero_staging_leaks": true,
+      "verified_recovery_after_limit_lifted": true
+    },
+    "ops_resilience_suite": {
+      "test_file": "src/hl-node/tests/ops_resilience.rs",
+      "tests_passed": 9,
+      "coverage": [
+        "128-connection saturation, 503 rejection, and post-release recovery",
+        "slowloris / slow-client read timeout (408), oversized body (413), oversized headers (431), malformed request (400)",
+        "corrupt checkpoint, evm_blocks.bin, ledgers.bin, sidecars, and RocksDB manifests",
+        "read-only directory failure and crash staging preservation",
+        "120-block checkpoint pruning bounded disk",
+        "P2P per-IP cap = 2"
+      ]
+    }
+  },
+  "target_emulation_packets_verified": [
+    {
+      "packet": "RE-011-node115-evm-rpc-behavior-emulation",
+      "summary": "153 emulated #115 evm-rpc vectors match across 18 FDEs / 6 subsystems, controls=8/8 rejected"
+    },
+    {
+      "packet": "RE-011-evm-block-projection-115/system-rows",
+      "summary": "0x232dff0 -> 0x255bc60 verified, 3/3 mutations rejected"
+    },
+    {
+      "packet": "RE-011-i3922-block-number-siblings",
+      "summary": "90 + 56 static checks, 5 converter vectors, 10/10 negative controls rejected"
+    },
+    {
+      "packet": "RE-012-node115-i11361-b",
+      "summary": "1001/1001 accepted spans matched, 2/2 controls rejected"
+    }
+  ],
+  "rust_test_suites_verified": {
+    "evm_rpc_total_passed": 127,
+    "evm_rpc_total_failed": 0,
+    "hl_node_total_passed": 292,
+    "hl_node_total_failed": 0,
+    "hl_node_suites": [
+      {
+        "suite": "lib",
+        "passed": 246
+      },
+      {
+        "suite": "account_settings",
+        "passed": 1
+      },
+      {
+        "suite": "e2e_node_runtime",
+        "passed": 10
+      },
+      {
+        "suite": "evm_blocks_and_rpc",
+        "passed": 3
+      },
+      {
+        "suite": "evm_call_and_estimate_gas",
+        "passed": 8
+      },
+      {
+        "suite": "evm_rpc_batch_duplicate_keys",
+        "passed": 1
+      },
+      {
+        "suite": "evm_rpc_earliest_tag",
+        "passed": 1
+      },
+      {
+        "suite": "evm_rpc_malformed_json",
+        "passed": 1
+      },
+      {
+        "suite": "evm_rpc_synchronized_ops_w2",
+        "passed": 3
+      },
+      {
+        "suite": "http_load",
+        "passed": 4
+      },
+      {
+        "suite": "offline_server_and_state_api",
+        "passed": 2
+      },
+      {
+        "suite": "ops_resilience",
+        "passed": 9
+      },
+      {
+        "suite": "s7_bridge_evm_rpc_integration",
+        "passed": 3
+      }
+    ]
+  },
+  "non_claims": {
+    "public_mainnet_testnet_p2p_sync": false,
+    "public_raw_tx_forwarding": false,
+    "whole_elf_equivalence": false,
+    "info_api_55_request_closure": false,
+    "notes": "This work item covers Slice 2 of #11361 (all 29 EVM JSON-RPC methods on synchronized state and operational resilience/telemetry). Slice 1 (55-request /info parity) is tracked separately; #11361 closes only when both slices are verified."
+  }
+}

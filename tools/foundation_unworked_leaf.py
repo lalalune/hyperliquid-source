@@ -31,8 +31,10 @@ WINDOW_LO = 0x1A00000
 WINDOW_HI = 0x1A40000
 LEAF_LIMIT = 120
 FORMAT_SIZE = {0x00: 8, 0x02: 2, 0x03: 4, 0x04: 8, 0x0A: 2, 0x0B: 4, 0x0C: 8}
+# GNU objdump continues an instruction longer than seven bytes on a row that holds
+# only its remaining bytes, each followed by one space.
 ADDR_LINE = re.compile(
-    r"^\s*([0-9a-f]+):\t((?:[0-9a-f]{2} )*[0-9a-f]{2}) *\t(\S.*)$")
+    r"^\s*([0-9a-f]+):\t((?:[0-9a-f]{2} )*[0-9a-f]{2})(?: *\t(\S.*)| )$")
 
 _MASK64 = (1 << 64) - 1
 _EM_X86_64 = 62

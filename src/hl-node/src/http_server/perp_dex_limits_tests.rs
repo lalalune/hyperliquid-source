@@ -8,6 +8,7 @@ fn perp_dex_limits_distinguishes_main_from_a_failed_lookup() {
     let dir = std::env::temp_dir().join(format!("hl-perp-dex-limits-{}", std::process::id()));
     std::fs::create_dir(&dir).unwrap();
     let state = ServerState {
+        vault_summaries: VaultSummaries::default(),
         engine: Arc::new(RwLock::new(
             NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap(),
         )),

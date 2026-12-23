@@ -1,0 +1,51 @@
+# Offline verification log for RE-002-i11364-unwind-sweep-w1 (waves 1+2)
+# Commit base: 7f21f18d2f99514a8d8d5c84635931ecb883bada
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-w1/verify.py
+6107 windows rechecked against #115 (0 no longer registered as compared)
+{
+ "improved.equal": {
+  "windows": 162,
+  "fde_bytes": 5120,
+  "lsda_bytes": 1017,
+  "under_8_literal_bytes": 0
+ },
+ "open.call-site-ranges": {
+  "windows": 5,
+  "fde_bytes": 480,
+  "lsda_bytes": 205,
+  "under_8_literal_bytes": 0
+ },
+ "open.cfa-and-table": {
+  "windows": 1,
+  "fde_bytes": 84,
+  "lsda_bytes": 15,
+  "under_8_literal_bytes": 0
+ },
+ "open.equal": {
+  "windows": 5860,
+  "fde_bytes": 399348,
+  "lsda_bytes": 148234,
+  "under_8_literal_bytes": 128
+ },
+ "open.padding": {
+  "windows": 79,
+  "fde_bytes": 5024,
+  "lsda_bytes": 943,
+  "under_8_literal_bytes": 1
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior result invented: rejected
+control: one equal window dropped: rejected
+control: duplicate window row: rejected
+control: differing window claimed equal: rejected
+control: padding record changed in its program: rejected
+$ python3 -B -m unittest tests.test_unwind_sweep_w1_11364 -v
+test_committed_supplement_verdicts (tests.test_unwind_sweep_w1_11364.UnwindSweepW1_11364.test_committed_supplement_verdicts) ... ok
+test_negative_controls_all_rejected (tests.test_unwind_sweep_w1_11364.UnwindSweepW1_11364.test_negative_controls_all_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 7.548s
+
+OK

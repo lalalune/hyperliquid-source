@@ -25,9 +25,16 @@ The table, display shim and custom error routine change between copies.
 Rotating the destinations leaves the masked comparison intact and fails
 indices 0, 2 and 4. All 15 placements and 498 single-byte mutations are
 checked. 440/498 bytes agree raw, 438/438 outside the relocation fields.
-Only the three complete 166-byte bodies receive new coverage.
+The three complete 166-byte bodies add no coverage (registry note below).
 
 Run `python3 research/work-items/RE-007-i3916-scale-tuple-byte/verify.py`
 from the indexed root with Capstone and Rust 1.95.0 for Linux x86-64.
 Compilation is offline, locked and uses ThinLTO with 16 codegen units
 and a no-op linker. Neither probe nor node runs.
+
+Registry note (2026-12-23). RE-002-node115-p11-usdc-scale-u8 registered the three
+readers first, so merge 1413e84b67 dropped this packet's windows.
+verify.py still compares and records every function above. Where another packet
+registers one, it requires that window to have the same extent and to match #115
+outside its relocations, and adds no second window.
+This packet registers none.

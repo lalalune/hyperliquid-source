@@ -18,8 +18,9 @@ Three 13-byte functions on the rust-core-p03 list equal one compiled body outsid
 Body: `mov rdi,[rdi]; mov edx,1; jmp FixedBytes<20>::fmt_hex::<false>`. It is the generic core `<&T as Debug>::fmt`
 with `T = alloy_primitives::Address` and alloy-primitives 1.6.1 `Address as Debug` (`self.fmt_hex::<false>(f, true)`)
 inlined. The rel32 field resolves to 0x144fb50, which the rebuilt `fmt_hex` equals ("function equal"; that window
-is already registered by RE-002-i3929-p01-alloy-primitives-bloom-hex). Registered as three new windows, 39 bytes, 27
-raw-equal, in `research/byte-windows/dep-rust-core-p03.json`. None of the extents was registered before
+is already registered by RE-002-i3929-p01-alloy-primitives-bloom-hex). Not registered by this packet: while it waited to land, other compiled packets registered all three extents
+(0x26a0fd0 by RE-001-node115-alloy20-debug, 0x4529c60 and 0x5bd97f0 by RE-001-i3929-shared-format-width), so
+`plan.json` marks them `registered_elsewhere` and the packet stays as evidence only. Earlier text said none was registered before
 (`packet.py --register` asserts it; `overlaps.py` reports 0 overlaps).
 
 ## Observations in #115 (observe.py)

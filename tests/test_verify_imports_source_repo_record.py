@@ -1,3 +1,4 @@
+import hashlib
 import importlib.util
 import json
 import subprocess
@@ -41,8 +42,10 @@ class VerifyImportsRepoRecordTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         (self.root / 'provenance').mkdir()
+        (self.root / 'pinned.txt').write_bytes(b'pinned')
         (self.root / 'provenance' / 'imports.json').write_text(
-            json.dumps({'files': []}))
+            json.dumps({'files': [{'path': 'pinned.txt', 'size': 6,
+                                   'sha256': hashlib.sha256(b'pinned').hexdigest()}]}))
 
     def _write_sources(self, repositories):
         (self.root / 'provenance' / 'sources.json').write_text(
@@ -50,12 +53,12 @@ class VerifyImportsRepoRecordTests(unittest.TestCase):
 
     def test_repo_missing_path_rejected(self):
         self._write_sources([{'commit': '0' * 40}])
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, 'Invalid source repository record'):
             vi.verify(self.root)
 
     def test_non_dict_repo_rejected(self):
         self._write_sources(['refs/repo'])
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, 'Invalid source repository record'):
             vi.verify(self.root)
 
     def test_repo_missing_commit_rejected(self):
@@ -63,7 +66,7 @@ class VerifyImportsRepoRecordTests(unittest.TestCase):
         repo_dir.mkdir(parents=True)
         make_git_repo(repo_dir)
         self._write_sources([{'path': 'refs/repo'}])
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, 'Invalid source repository record'):
             vi.verify(self.root)
 
     def test_valid_repo_still_verifies(self):

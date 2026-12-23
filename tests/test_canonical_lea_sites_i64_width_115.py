@@ -5,7 +5,8 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
-from canonical_lea_sites_115 import scaled_add  # noqa: E402
+from canonical_lea_sites_115 import (  # noqa: E402
+    resolver_fast_path, scaled_add)
 
 
 class ScaledAddI64WidthTest(unittest.TestCase):
@@ -35,6 +36,17 @@ class ScaledAddI64WidthTest(unittest.TestCase):
         for bad in (True, 1.5, "1", None):
             with self.assertRaises(ValueError):
                 scaled_add(bad)
+
+
+class ResolverFastPathWidthTest(unittest.TestCase):
+    def test_minus_one_is_the_sentinel(self):
+        # 0x5f074fe: cmp $0xffffffffffffffff,%rax on *(owner+0xcb8).
+        self.assertIs(resolver_fast_path({"cb8": -1}), False)
+        self.assertIs(resolver_fast_path({"cb8": (1 << 64) - 1}), False)
+
+    def test_other_values_return_at_once(self):
+        for cb8 in (0, 5, (1 << 64) - 2, -2):
+            self.assertIs(resolver_fast_path({"cb8": cb8}), True)
 
 
 if __name__ == "__main__":

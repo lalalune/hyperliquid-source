@@ -415,10 +415,31 @@ def main():
     it13.key()  # short key: inline buffer
     trace = it13.destroy()
     check(trace == ["reset_vtable", "decrement('cache' -> 1)",
-                    "dispose('second')", "reset_base_vtable",
-                    "cleanable_do_cleanup"],
-          "D1 trace: cache decremented, second disposed, no delete")
-    check(cache.use == 1 and second.disposed, "D1 shared_ptr counts")
+                    "dispose('second')", "destroy_control('second')",
+                    "reset_base_vtable", "cleanable_do_cleanup"],
+          "D1 trace: cache decremented, second fast-path disposed+destroyed, no delete")
+    check(cache.use == 1 and cache.weak == 1 and not cache.disposed
+          and second.use == 0 and second.weak == 0
+          and second.disposed and second.control_destroyed,
+          "D1 shared_ptr counts and fast-path zeroing")
+    # Cold path (0x5f32a57..0x5f32a8e -> 0x5d35070): use=1 with weak=2
+    # disposes the object and decrements weak to 1 without destroying control.
+    weak_held = m.SharedPtr("weak_held", use=1, weak=2)
+    it13w = m.FragmentedRangeTombstoneIterator(fl6, bw, 100, cache_ptr=weak_held)
+    trace_w = it13w.destroy()
+    check(trace_w == ["reset_vtable", "dispose('weak_held')",
+                      "reset_base_vtable", "cleanable_do_cleanup"],
+          "D1 cold path with weak=2 disposes without destroying control block")
+    check(weak_held.use == 0 and weak_held.weak == 1
+          and weak_held.disposed and not weak_held.control_destroyed,
+          "D1 cold path leaves weak=1 and control_destroyed=False")
+    # 32-bit dword wrap on use=0: lea -1(%rax),%edx wraps to 0xffffffff without dispose.
+    zero_use = m.SharedPtr("zero_use", use=0, weak=1)
+    it13z = m.FragmentedRangeTombstoneIterator(fl6, bw, 100, cache_ptr=zero_use)
+    trace_z = it13z.destroy()
+    check(zero_use.use == 0xFFFFFFFF and zero_use.weak == 1
+          and not zero_use.disposed and not zero_use.control_destroyed,
+          "D1 32-bit use_count wraps 0 -> 0xffffffff without disposing")
     it13b = m.FragmentedRangeTombstoneIterator(fl6, bw, 100, cache_ptr=m.SharedPtr("c2"))
     it13b.seek_to_first()
     trace_b = it13b.destroy(delete_self=True)

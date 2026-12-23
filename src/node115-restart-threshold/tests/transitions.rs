@@ -178,3 +178,62 @@ fn crossed_release_precedes_wait_and_no_enclosing_future_claim() {
     assert_eq!(m.poll(&mut io), SlicePoll::NextLoop);
     assert!(io.events.is_empty());
 }
+
+fn stamp(year: i32, ordinal: i32, second: u32, nanos: u32) -> RestartStamp {
+    RestartStamp {
+        date: (year << 13) | (ordinal << 4) | 7,
+        second,
+        nanos,
+    }
+}
+
+#[test]
+fn packed_restart_crosses_year_and_reset_boundary() {
+    let start = stamp(-1, 365, 86_399, 500_000_000);
+    for (ns, expected) in [(499_999_999, 8), (500_000_000, 8), (500_000_001, 0)] {
+        let ready = ReadyInputs::from_stamps(start, stamp(0, 1, 599, ns), 2, true).unwrap();
+        let mut io = script(0, 0.0, false);
+        io.receive = Poll::Ready(ready);
+        let mut machine = Machine::receiving(Counters { at_b0: 7, at_b8: 1 });
+        assert_eq!(machine.poll(&mut io), SlicePoll::Pending);
+        assert_eq!(
+            machine.counters(),
+            Counters {
+                at_b0: expected,
+                at_b8: 0
+            }
+        );
+        assert_eq!(io.releases, 1);
+    }
+}
+
+#[test]
+fn leap_correction_borrow_and_bad_day() {
+    let a = stamp(2000, 366, 59, 1_500_000_000);
+    let b = stamp(2000, 366, 60, 0);
+    assert_eq!(b.difference(a), Some((0, 500_000_000)));
+    assert_eq!(a.difference(b), Some((-1, 500_000_000)));
+    assert_eq!(
+        ReadyInputs::from_stamps(b, a, 1, false)
+            .unwrap()
+            .elapsed_for_comparison
+            .to_bits(),
+        0
+    );
+    assert_eq!(
+        a.difference(stamp(2000, 366, 59, 0)),
+        Some((1, 500_000_000))
+    );
+    let bad = stamp(-400, 0, 0, 0);
+    assert!(bad.difference(a).is_none());
+    assert!(a.difference(bad).is_none());
+}
+
+#[test]
+fn every_packed_year_transition() {
+    for year in -262144..262143 {
+        let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+        let last = stamp(year, 365 + i32::from(leap), 86399, 999_999_999);
+        assert_eq!(stamp(year + 1, 1, 0, 0).difference(last), Some((0, 1)));
+    }
+}

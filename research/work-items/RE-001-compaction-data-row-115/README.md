@@ -164,3 +164,5 @@ are the verification that was run; see `verify.py`.
 - What object `*(owner+0x788)` points to and what its `+0x08` char*
   names (the header formatter's title argument) is not pinned in this
   packet; the row formatter does not use it.
+
+- `intfmt` (`0x61d0940`) writes through `__snprintf_chk(buf, 0x13, 2, 0x13, ...)` (`0x61d09c9..0x61d09e1`), capping the formatted output to 18 payload bytes + NUL (so 20-char `INT64_MIN` truncates to `"-92233720368547758"`).

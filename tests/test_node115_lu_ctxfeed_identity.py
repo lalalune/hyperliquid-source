@@ -72,7 +72,7 @@ def synthetic_eh_frame():
     cie += b"\x00" * (4 + cie_len - len(cie))
     field = len(cie) + 8
     loc = SR - (0x401800 + field)
-    fde = struct.pack("<IIiI", 12, len(cie) + 4, loc, 4224)
+    fde = struct.pack("<IIiI", 12, len(cie) + 4, loc, 4220)
     return cie + fde + b"\x00" * 4
 
 
@@ -150,7 +150,7 @@ class IdentityTests(unittest.TestCase):
                 self.assertEqual(target, ins.FEED)
             self.assertEqual(len(ins.KEY_CALLS), 6)
             self.assertEqual(ins.RET_SITES, (0x63E9D5A,))
-            self.assertEqual(ins.FDE_END - ins.FDE_START, 4224)
+            self.assertEqual(ins.FDE_END - ins.FDE_START, 4220)
             for va, hx in ins.KEY_BYTES:
                 for name, start, stop, _s in ins.EXCERPTS:
                     if start <= va and va + len(hx) // 2 <= stop:
@@ -359,7 +359,7 @@ class IdentityTests(unittest.TestCase):
                           ".rela.dyn": (0x401900, 0x1900, len(rela))})
         self.assertEqual(
             ins.parse_eh_frame(eh, 0x401800),
-            [(SR, SR + 4224)])
+            [(SR, SR + 4220)])
         self.assertEqual(ins._rela_entries(data),
                          [(0x1234, 7, 0x5678), (0x9ABC, 8, -4)])
         self.assertEqual(ins._read_va_from(data, 0x2000, 5),
@@ -477,8 +477,14 @@ class IdentityTests(unittest.TestCase):
                         (None, 0x2000, 1)):
                 with self.assertRaises((TypeError, ValueError)):
                     ins.read_at(*bad)
-            # main() takes no argv, exactly as the original.
-            self.assertEqual(ins.main(), 1)
+            # main() takes no argv, exactly as the original, and fails
+            # closed when the image cannot be read.
+            saved = ins.BIN
+            ins.BIN = PACKET / "missing-image"
+            try:
+                self.assertEqual(ins.main(), 1)
+            finally:
+                ins.BIN = saved
 
     def test_tables_identity(self):
         ins._validate_tables()
@@ -532,7 +538,7 @@ class IdentityTests(unittest.TestCase):
             self.assertEqual(len(ins.KEY_CALLS), 6)
             self.assertEqual(len(ins.MANIFEST_NAMES), 16)
             self.assertIn((SR, "f30f1efa"), ins.KEY_BYTES)
-            self.assertIn((ins.FDE_END, "f30f1efa"), ins.KEY_BYTES)
+            self.assertIn((ins.FDE_END, "ccccccccf30f1efa"), ins.KEY_BYTES)
             self.assertIn((0x63E9D5A, "c3"), ins.KEY_BYTES)
             self.assertIn((0x63EA135, 0xE8, ins.FEED, "feed call 1"),
                           ins.KEY_CALLS)
@@ -584,6 +590,7 @@ class IdentityTests(unittest.TestCase):
                     ["063ea135:\te8 26 95 f7 ff       \tcall   6363660"],
                     [" 63ea135:\te8 26 95 f7 ff       \tcall   6363661"],
                     [" 63ea135:\t90 26 95 f7 ff       \tcall   6363660"],
+                    [" 63ead4c:\tcc                   \tint3"],
                     [" 63ead50:\tf3 0f 1e fa          \tendbr64"],
                     [lines[-1], lines[-1]],
                     [" 63ea135:\te8 26 95 f7 ff       \tcall   6363660",

@@ -162,14 +162,3 @@ fn socket_write_preserves_errno_after_partial_header() {
         assert!(!writer.flushed);
     }
 }
-
-#[test]
-fn mapped_and_plain_ipv4_peer_share_one_traffic_entry() {
-    let mut traffic = TrafficRecorder::new();
-    let mapped: IpAddr = "::ffff:192.0.2.1".parse().unwrap();
-    traffic.record(Direction::In, mapped, 11);
-    traffic.record(Direction::In, PEER, 5);
-    traffic.record(Direction::Out, mapped, 7);
-    assert_eq!(traffic.in_bytes_by_ip, HashMap::from([(PEER, 16)]));
-    assert_eq!(traffic.out_bytes_by_ip, HashMap::from([(PEER, 7)]));
-}

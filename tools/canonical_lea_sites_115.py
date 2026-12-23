@@ -319,5 +319,7 @@ def entry_install(mode, obj, src_ptr, vtable):
 
 def resolver_fast_path(owner):
     """Mirror the resolver's first read (#3322): a cb8
-    other than -1 returns at once without walking."""
-    return owner["cb8"] != 0xFFFFFFFFFFFFFFFF
+    other than -1 returns at once without walking. The
+    compare at 0x5f074fe is a qword compare, so -1 and
+    0xffffffffffffffff are the same sentinel."""
+    return owner["cb8"] & 0xFFFFFFFFFFFFFFFF != 0xFFFFFFFFFFFFFFFF

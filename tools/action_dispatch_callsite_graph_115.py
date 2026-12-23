@@ -76,7 +76,8 @@ def direct_calls(binary: bytes) -> dict[int, list[tuple[int, bytes]]]:
 
 def verify_direct_call(raw: bytes, site: int, expected_target: int) -> None:
     _require_fields('EvidenceError', 'struct')
-    if type(raw) is not bytes or type(site) is not int or type(expected_target) is not int:
+    # The corruption control damages a bytearray copy of the call bytes.
+    if type(raw) not in (bytes, bytearray) or type(site) is not int or type(expected_target) is not int:
         raise ValueError('direct-call verify requires exact bytes raw and int site/target')
     # Site/target are 64-bit virtual addresses (the E8 rel32 target is
     # computed in a qword RIP): a negative or wider-than-qword spelling
@@ -152,7 +153,8 @@ def build_rows(binary: bytes) -> tuple[list[dict[str, str]], dict[str, object]]:
 
 def write_outputs(binary: bytes, out_dir: Path = TASK) -> dict[str, object]:
     _require_fields('FIELDS', 'Path', 'build_rows', 'csv', 'json')
-    if type(binary) is not bytes or type(out_dir) is not Path:
+    # Path() builds a PosixPath, so no value has the exact type Path.
+    if type(binary) is not bytes or not isinstance(out_dir, Path):
         raise ValueError('output write requires exact bytes binary and Path out_dir')
     rows, summary = build_rows(binary)
     out_dir.mkdir(parents=True, exist_ok=True)

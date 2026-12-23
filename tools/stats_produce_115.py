@@ -72,10 +72,14 @@ def _double(value, name):
     return float(value)
 
 
+def _byte_len(text):
+    return len(text.encode("utf-8", errors="surrogateescape"))
+
+
 def _append(out, line):
     """The binary's _M_append gate: remaining capacity is
-    0x3fffffffffffffff - len(out); a longer line throws."""
-    if len(line) > MAX_LEN - len(out):
+    0x3fffffffffffffff - byte_len(out); a longer line throws."""
+    if _byte_len(line) > MAX_LEN - _byte_len(out):
         raise LengthError("basic_string: _M_append")
     return out + line
 
@@ -89,6 +93,7 @@ def ticker_sum(shards, shard_bits, ticker):
     # 0x6070434: mov %esi,%esi zero-extends the uint32_t ticker id.
     ticker = _exact(ticker, "ticker", 0xFFFFFFFF)
     total = 0
+    # 0x607046e..0x6070471: mov 0x68(%rdi),%ecx; shl %cl,%rax masks shift count by 0x3f.
     for shard in range(1 << (shard_bits & 0x3F)):
         # Shard keys are ticker ids: a bool/float key hashes and
         # compares equal to the exact ticker, so scan keys exactly
@@ -102,9 +107,14 @@ def ticker_sum(shards, shard_bits, ticker):
 
 
 def ticker_line(name, count):
-    """One ticker line, truncated to 199 chars as snprintf(buf, 0xc8, ...)
-    at 0x60708ad..0x60708cb formats it before strlen/_M_append."""
-    return (TICKER_FORMAT % (name, _exact(count, "count")))[:SNPRINTF_MAX]
+    """One ticker line, truncated to 199 UTF-8 bytes as
+    snprintf(buf, 0xc8, ...) at 0x60708ad..0x60708cb formats it before
+    strlen/_M_append."""
+    line = TICKER_FORMAT % (name, _exact(count, "count"))
+    raw = line.encode("utf-8")
+    if len(raw) <= SNPRINTF_MAX:
+        return line
+    return raw[:SNPRINTF_MAX].decode("utf-8", errors="surrogateescape")
 
 
 def histogram_data(p50, p95, p99, average, stddev, p100, count, sum_, min_):
@@ -142,8 +152,8 @@ def histogram_line(name, data):
         _double(data["p99"], "p99"), _double(data["p100"], "p100"),
         _exact(data["count"], "count"), _exact(data["sum"], "sum"))
     # 0x6070978..0x607097d: cmp $0xc7,%eax; ja 0x60709ac skips _M_append
-    # whenever snprintf reports >= 200 chars (0xc8-byte stack buffer).
-    if len(line) > SNPRINTF_MAX:
+    # whenever snprintf reports >= 200 bytes (0xc8-byte stack buffer).
+    if len(line.encode("utf-8")) > SNPRINTF_MAX:
         return ""
     return line
 

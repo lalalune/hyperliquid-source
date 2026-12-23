@@ -67,7 +67,7 @@ TARGET_SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 _TARGET_SHA_EXACT = TARGET_SHA
 PRIOR_RECORD = "research/work-items/RE-001-node115-lu-loopcaller/records.json"
 _PRIOR_RECORD_EXACT = PRIOR_RECORD
-PRIOR_SHA = "9f9f49d44aa7689094348e4ef3fbd229f2560fb9075e85b9122a0845e7bdaba7"
+PRIOR_SHA = "b3ab78f983adad35bf525c2c72c8adb896edf7dabac5c6b0e26daf6ea1b6f5c0"
 _PRIOR_SHA_EXACT = PRIOR_SHA
 
 GIVEBACK = 0x63D8E70
@@ -267,7 +267,7 @@ EXPECTED_SCOPE = {'accounting': 'D and its two excerpts are shared context alrea
  'reused_exhibit_bytes': 92,
  'reused_fde_bytes': 871,
  'reused_fdes': {'D': {'prior_record': 'research/work-items/RE-001-node115-lu-loopcaller/records.json',
-                       'prior_record_sha256': '9f9f49d44aa7689094348e4ef3fbd229f2560fb9075e85b9122a0845e7bdaba7',
+                       'prior_record_sha256': 'b3ab78f983adad35bf525c2c72c8adb896edf7dabac5c6b0e26daf6ea1b6f5c0',
                        'range': ['0x63b81b0', '0x63b8517']}},
  'target_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'}
 
@@ -1946,8 +1946,11 @@ def main():
             data, sections)
         confirmed = []
         for site in raw_e8:
+            # Exactly the five-byte call: a longer window ends inside a
+            # later instruction, which objdump prints as bare prefixes
+            # ("rex.RB" at 0x63b7d9a) that are not instructions.
             for addr, mnemonic, operands in parse_insns(
-                    objdump_range(site, site + 16)):
+                    objdump_range(site, site + 5)):
                 if addr == site and mnemonic == "call" \
                         and operands.split(" ", 1)[0] == "63d8e70":
                     confirmed.append(site)

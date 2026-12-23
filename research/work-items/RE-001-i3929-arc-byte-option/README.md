@@ -24,3 +24,8 @@ from the root with Rust 1.95.0 for Linux x86-64. ThinLTO uses 16 units,
 inline threshold 450 and loop rotation header limit two.
 [Records](records.json) show 211/247 raw, 207/207 fixed, ten placements
 and 247 mutations. No captured code runs.
+
+The window at 0x5a8e530 belongs to
+[an earlier packet](../RE-001-node115-alloc-arc-drop-slow-payloads/),
+which built the same body first. The check requires that window to have
+the same extent and target digest, and registers only 0x457c3f0.

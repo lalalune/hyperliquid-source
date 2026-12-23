@@ -538,6 +538,7 @@ impl Ledgers {
             cloids,
             self.multi_sig.encode(),
             quote_tokens,
+            bridge_ledger::encode_statistics(&self.bridge),
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -708,6 +709,9 @@ impl Ledgers {
                 first_enabled: first.into_iter().collect(),
             });
         }
+        if !input.is_empty() {
+            bridge_ledger::decode_statistics(&mut out.bridge, input)?;
+        }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
             return Err("ledger encoding is not canonical".into());
@@ -719,6 +723,7 @@ impl Ledgers {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bridge::dvs::DvsValue;
     use bridge::finalize_vote::FinalizationAction;
     use bridge::{
         BridgeTime, DepositElectorate, DepositVotePayload, DepositVoter, EthEventId,
@@ -904,6 +909,9 @@ mod tests {
         b.sign_validator_set_update([52; 20], &next, [65; 65], &two, Some(&next), signer).unwrap();
         b.vote_validator_set_finalized([52; 20], &next, &two, Some(&next)).unwrap();
         (b.last_pruned_deposit_block_number, b.oaw) = (58, true);
+        (b.dvpd, b.eth_id_to_deposit_votes.hsc_i, b.lfd) = (0.25, 1.0, Some(at));
+        b.dvs.insert([55; 20], DvsValue { nv: 69, ne: 70, ms: Some(at) });
+        b.dvs.insert([56; 20], DvsValue { nv: 71, ne: 72, ms: None });
         b
     }
 
@@ -975,7 +983,16 @@ mod tests {
 
     /// The state before quote_token_to_status was stored.
     fn without_quote_tokens() -> Ledgers {
-        Ledgers { quote_tokens: None, ..full() }
+        Ledgers { quote_tokens: None, ..without_bridge_statistics() }
+    }
+
+    /// The state before the statistics of deposit votes were stored.
+    fn without_bridge_statistics() -> Ledgers {
+        let mut ledgers = full();
+        let (bridge, empty) = (&mut ledgers.bridge, bridge_ledger::empty(CHAIN));
+        (bridge.dvp, bridge.dvs, bridge.lfd) = (empty.dvp, empty.dvs, empty.lfd);
+        (bridge.dvpd, bridge.eth_id_to_deposit_votes.hsc_i) = (0.0, 0.0);
+        ledgers
     }
 
     /// The state before the leverage of accounts was stored.
@@ -1151,7 +1168,7 @@ mod tests {
         // Every field holds something, or the comparison above would prove less.
         let votes = &b.eth_id_to_deposit_votes;
         assert!(votes.entries.len() == 3 && votes.member_fraction == 0.5);
-        assert_eq!(b.finished_deposits_data.len(), 2);
+        assert_eq!((b.finished_deposits_data.len(), b.dvp.len(), b.dvs.len()), (2, 2, 2));
         assert!(b.pending_withdrawals.len() == 2 && b.withdrawal_signatures.len() == 2);
         assert!(!b.withdrawal_finalized_votes.is_empty() && b.bal == 5_000_900 - 36);
         assert!(!b.finished_withdrawal_to_time.is_empty());
@@ -1190,6 +1207,7 @@ mod tests {
             without_vaults(),
             without_multi_sig(),
             without_quote_tokens(),
+            without_bridge_statistics(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

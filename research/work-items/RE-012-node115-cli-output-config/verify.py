@@ -20,7 +20,7 @@ def verify(objdump='objdump'):
         target=(P/name).resolve()
         output.need(target.is_relative_to(ROOT.resolve()) and target.is_file()
                     and not (P/name).is_symlink(),'Unsafe manifest path')
-        output.need(name not in entries and re.fullmatch('[0-9a-f]{64}',digest),
+        output.need(name not in entries and re.fullmatch('[0-9a-f]{64}',digest) is not None,
                     'Invalid manifest entry')
         output.need(hashlib.sha256(target.read_bytes()).hexdigest()==digest,
                     'Manifest byte mismatch: '+name)

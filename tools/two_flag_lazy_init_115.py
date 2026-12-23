@@ -42,20 +42,20 @@ def _is_null_ptr(value, name):
     # back on a null slot.
     if isinstance(value, (int, float, complex, Decimal, Fraction)) \
             and type(value) is not int:
-        raise ValueError("%s is not a pointer value: %r" % (name, value))
+        raise ValueError("%s is not a pointer value" % name)
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
 
 def _flag_byte(value, name):
     if type(value) is not int:
-        raise ValueError("%s is not an integer: %r" % (name, value))
+        raise ValueError("%s is not an integer" % name)
     return value & 0xFF
 
 
 def _qword(value, name):
     if type(value) is not int:
-        raise ValueError("%s is not an integer: %r" % (name, value))
+        raise ValueError("%s is not an integer" % name)
     return value & MASK64
 
 

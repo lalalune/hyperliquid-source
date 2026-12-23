@@ -9,7 +9,9 @@ Issue #11390 (rust-core lane p03). Target node #115, SHA-256 `a6e2897cd051213d00
 | `0x25fe820` | 326 | 278 | `0x64336e0` |
 | `0x51f7420` | 326 | 278 | `0x64a39f0` |
 
-2 windows, 652 bytes, 556 raw-equal, newly registered. Both are complete #115 `.eh_frame` FDEs, equal to the rebuilt
+2 windows, 652 bytes, 556 raw-equal, not registered by this packet: RE-001-node115-harness-units registered both
+extents (as `<Option<T> as Debug>::fmt`) while this packet waited to land, so `plan.json` marks them
+`registered_elsewhere`; the packet adds the type identification as evidence. Both are complete #115 `.eh_frame` FDEs, equal to the rebuilt
 body outside the 4-byte relocation fields; `packet.py` checks every field destination (the six data referents are
 byte-equal: the "None"/"Some" strings, the variant name and length tables, the alternate-mode separators) and
 rejects 556 one-bit changes. A fresh rebuild gives the same bodies.

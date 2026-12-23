@@ -36,18 +36,17 @@ class StateTypeDecoders(unittest.TestCase):
     def test_extras_shard_is_extras_json_and_disjoint(self):
         doc = json.loads((PACKET / "extras.json").read_text(encoding="utf-8"))
         shard = json.loads(EXTRAS.read_text(encoding="utf-8"))
-        # The archived census groups these two serde_core implementations by receiver type.
+        # serde_core's impls for standard types are vendored-crates in both extras.json and the shard.
         moved = {
             0x15D1D90: "<core::option::Option<f64> as serde_core::de::Deserialize>::deserialize::",
             0x1705900: "<core::marker::PhantomData<i32> as serde_core::de::DeserializeSeed>::deserialize::",
         }
         original = {w["start"]: w for w in doc["windows"]}
         for va, prefix in moved.items():
-            self.assertEqual(original[va]["dependency"], "rust-core")
+            self.assertEqual(original[va]["dependency"], "vendored-crates")
             self.assertTrue(original[va]["symbol"].startswith(prefix))
         self.assertEqual([(w["start"], w["end"], w["component"], w.get("dependency")) for w in shard["windows"]],
-                         [(w["start"], w["end"], w["component"],
-                           "vendored-crates" if w["start"] in moved else w["dependency"]) for w in doc["windows"]])
+                         [(w["start"], w["end"], w["component"], w["dependency"]) for w in doc["windows"]])
         named = {w["start"] for w in json.loads((PACKET / "census.json").read_text(encoding="utf-8"))["windows"]}
         self.assertFalse(named & {w["start"] for w in doc["windows"]})
 

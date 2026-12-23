@@ -1,0 +1,157 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7
+FDE 0x3c0f840 0x3c0fb01 882c6c91d30c74e80dd266804349c9a55f297c5c57c973ce3c46f20fd9c44064
+FDE 0x3ed2180 0x3ed2274 c4d4c76f269e308e1734203d35e0cfc20e8df8541b19673cdc9f2c28f6fb7cef
+0x3ed2180 55 push rbp
+0x3ed2181 4156 push r14
+0x3ed2183 53 push rbx
+0x3ed2184 4889f1 mov rcx, rsi
+0x3ed2187 4c8b4708 mov r8, qword ptr [rdi + 8]
+0x3ed218b 488b7710 mov rsi, qword ptr [rdi + 0x10]
+0x3ed218f 4889c8 mov rax, rcx
+0x3ed2192 48c1e839 shr rax, 0x39
+0x3ed2196 4c8b4f20 mov r9, qword ptr [rdi + 0x20]
+0x3ed219a 488b7f18 mov rdi, qword ptr [rdi + 0x18]
+0x3ed219e 660f6ec0 movd xmm0, eax
+0x3ed21a2 660f60c0 punpcklbw xmm0, xmm0
+0x3ed21a6 f20f70c000 pshuflw xmm0, xmm0, 0
+0x3ed21ab 660f70c044 pshufd xmm0, xmm0, 0x44
+0x3ed21b0 4c8b12 mov r10, qword ptr [rdx]
+0x3ed21b3 31c0 xor eax, eax
+0x3ed21b5 660f76c9 pcmpeqd xmm1, xmm1
+0x3ed21b9 4531db xor r11d, r11d
+0x3ed21bc 4c21c9 and rcx, r9
+0x3ed21bf f30f6f140f movdqu xmm2, xmmword ptr [rdi + rcx]
+0x3ed21c4 660f6fda movdqa xmm3, xmm2
+0x3ed21c8 660f74d8 pcmpeqb xmm3, xmm0
+0x3ed21cc 660fd7db pmovmskb ebx, xmm3
+0x3ed21d0 6685db test bx, bx
+0x3ed21d3 743b je 0x3ed2210
+0x3ed21d5 f30fbcd3 tzcnt edx, ebx
+0x3ed21d9 4801ca add rdx, rcx
+0x3ed21dc 7269 jb 0x3ed2247
+0x3ed21de 4c21ca and rdx, r9
+0x3ed21e1 48c1e203 shl rdx, 3
+0x3ed21e5 4989fe mov r14, rdi
+0x3ed21e8 4929d6 sub r14, rdx
+0x3ed21eb 498b56f8 mov rdx, qword ptr [r14 - 8]
+0x3ed21ef 4839f2 cmp rdx, rsi
+0x3ed21f2 7360 jae 0x3ed2254
+0x3ed21f4 8d6bff lea ebp, [rbx - 1]
+0x3ed21f7 21dd and ebp, ebx
+0x3ed21f9 4c8d3452 lea r14, [rdx + rdx*2]
+0x3ed21fd 89eb mov ebx, ebp
+0x3ed21ff 4f3b54f008 cmp r10, qword ptr [r8 + r14*8 + 8]
+0x3ed2204 75ca jne 0x3ed21d0
+0x3ed2206 eb30 jmp 0x3ed2238
+0x3ed2208 0f1f840000000000 nop dword ptr [rax + rax]
+0x3ed2210 660f74d1 pcmpeqb xmm2, xmm1
+0x3ed2214 660fd7d2 pmovmskb edx, xmm2
+0x3ed2218 85d2 test edx, edx
+0x3ed221a 7526 jne 0x3ed2242
+0x3ed221c 4983fbf0 cmp r11, -0x10
+0x3ed2220 7445 je 0x3ed2267
+0x3ed2222 4983c310 add r11, 0x10
+0x3ed2226 4c01d9 add rcx, r11
+0x3ed2229 7391 jae 0x3ed21bc
+0x3ed222b 488d3d26875a02 lea rdi, [rip + 0x25a8726]
+0x3ed2232 ff15e8d26002 call qword ptr [rip + 0x260d2e8]
+0x3ed2238 b801000000 mov eax, 1
+0x3ed223d 5b pop rbx
+0x3ed223e 415e pop r14
+0x3ed2240 5d pop rbp
+0x3ed2241 c3 ret
+0x3ed2242 5b pop rbx
+0x3ed2243 415e pop r14
+0x3ed2245 5d pop rbp
+0x3ed2246 c3 ret
+0x3ed2247 488d3d22875a02 lea rdi, [rip + 0x25a8722]
+0x3ed224e ff15ccd26002 call qword ptr [rip + 0x260d2cc]
+0x3ed2254 488d05f5855a02 lea rax, [rip + 0x25a85f5]
+0x3ed225b 4889d7 mov rdi, rdx
+0x3ed225e 4889c2 mov rdx, rax
+0x3ed2261 ff15b9d36002 call qword ptr [rip + 0x260d3b9]
+0x3ed2267 488d3dd2865a02 lea rdi, [rip + 0x25a86d2]
+0x3ed226e ff15acd26002 call qword ptr [rip + 0x260d2ac]
+rejected changed key offset r10, qword ptr [r8 + r14*8]
+FDE 0x3ed2280 0x3ed2374 7c5757d4f2991d2a386d7a8b7f89c8b2fa1d04292f03f9d1f07876d65c327330
+0x3ed2280 55 push rbp
+0x3ed2281 4156 push r14
+0x3ed2283 53 push rbx
+0x3ed2284 4889f1 mov rcx, rsi
+0x3ed2287 4c8b4708 mov r8, qword ptr [rdi + 8]
+0x3ed228b 488b7710 mov rsi, qword ptr [rdi + 0x10]
+0x3ed228f 4889c8 mov rax, rcx
+0x3ed2292 48c1e839 shr rax, 0x39
+0x3ed2296 4c8b4f20 mov r9, qword ptr [rdi + 0x20]
+0x3ed229a 488b7f18 mov rdi, qword ptr [rdi + 0x18]
+0x3ed229e 660f6ec0 movd xmm0, eax
+0x3ed22a2 660f60c0 punpcklbw xmm0, xmm0
+0x3ed22a6 f20f70c000 pshuflw xmm0, xmm0, 0
+0x3ed22ab 660f70c044 pshufd xmm0, xmm0, 0x44
+0x3ed22b0 4c8b12 mov r10, qword ptr [rdx]
+0x3ed22b3 31c0 xor eax, eax
+0x3ed22b5 660f76c9 pcmpeqd xmm1, xmm1
+0x3ed22b9 4531db xor r11d, r11d
+0x3ed22bc 4c21c9 and rcx, r9
+0x3ed22bf f30f6f140f movdqu xmm2, xmmword ptr [rdi + rcx]
+0x3ed22c4 660f6fda movdqa xmm3, xmm2
+0x3ed22c8 660f74d8 pcmpeqb xmm3, xmm0
+0x3ed22cc 660fd7db pmovmskb ebx, xmm3
+0x3ed22d0 6685db test bx, bx
+0x3ed22d3 743b je 0x3ed2310
+0x3ed22d5 f30fbcd3 tzcnt edx, ebx
+0x3ed22d9 4801ca add rdx, rcx
+0x3ed22dc 7269 jb 0x3ed2347
+0x3ed22de 4c21ca and rdx, r9
+0x3ed22e1 48c1e203 shl rdx, 3
+0x3ed22e5 4989fe mov r14, rdi
+0x3ed22e8 4929d6 sub r14, rdx
+0x3ed22eb 498b56f8 mov rdx, qword ptr [r14 - 8]
+0x3ed22ef 4839f2 cmp rdx, rsi
+0x3ed22f2 7360 jae 0x3ed2354
+0x3ed22f4 8d6bff lea ebp, [rbx - 1]
+0x3ed22f7 21dd and ebp, ebx
+0x3ed22f9 4c8d3492 lea r14, [rdx + rdx*4]
+0x3ed22fd 49c1e605 shl r14, 5
+0x3ed2301 89eb mov ebx, ebp
+0x3ed2303 4f3b943098000000 cmp r10, qword ptr [r8 + r14 + 0x98]
+0x3ed230b 75c3 jne 0x3ed22d0
+0x3ed230d eb29 jmp 0x3ed2338
+0x3ed230f 90 nop
+0x3ed2310 660f74d1 pcmpeqb xmm2, xmm1
+0x3ed2314 660fd7d2 pmovmskb edx, xmm2
+0x3ed2318 85d2 test edx, edx
+0x3ed231a 7526 jne 0x3ed2342
+0x3ed231c 4983fbf0 cmp r11, -0x10
+0x3ed2320 7445 je 0x3ed2367
+0x3ed2322 4983c310 add r11, 0x10
+0x3ed2326 4c01d9 add rcx, r11
+0x3ed2329 7391 jae 0x3ed22bc
+0x3ed232b 488d3d26865a02 lea rdi, [rip + 0x25a8626]
+0x3ed2332 ff15e8d16002 call qword ptr [rip + 0x260d1e8]
+0x3ed2338 b801000000 mov eax, 1
+0x3ed233d 5b pop rbx
+0x3ed233e 415e pop r14
+0x3ed2340 5d pop rbp
+0x3ed2341 c3 ret
+0x3ed2342 5b pop rbx
+0x3ed2343 415e pop r14
+0x3ed2345 5d pop rbp
+0x3ed2346 c3 ret
+0x3ed2347 488d3d22865a02 lea rdi, [rip + 0x25a8622]
+0x3ed234e ff15ccd16002 call qword ptr [rip + 0x260d1cc]
+0x3ed2354 488d05f5845a02 lea rax, [rip + 0x25a84f5]
+0x3ed235b 4889d7 mov rdi, rdx
+0x3ed235e 4889c2 mov rdx, rax
+0x3ed2361 ff15b9d26002 call qword ptr [rip + 0x260d2b9]
+0x3ed2367 488d3dd2855a02 lea rdi, [rip + 0x25a85d2]
+0x3ed236e ff15acd16002 call qword ptr [rip + 0x260d1ac]
+rejected changed key offset r10, qword ptr [r8 + r14 + 0x90]
+0x64e6a90 RELATIVE 0x3c0f840
+0x64df520 RELATIVE 0x1681da0
+0x64df620 RELATIVE 0x1680cbf
+0x647a958 0x43b901 45000000000000005900000009000000 hashbrown-0.15.2/src/raw/mod.rs 89 9
+0x647a970 0x43b901 45000000000000005e0700001d000000 hashbrown-0.15.2/src/raw/mod.rs 1886 29
+0x647a850 0x4336b3 3e000000000000003b00000023000000 indexmap/src/map/core.rs 59 35
+0x647a940 0x43b901 45000000000000005800000009000000 hashbrown-0.15.2/src/raw/mod.rs 88 9
+{"fdes": 3, "finder_bytes": 488, "finder_rip_refs": 16, "changed_offsets_rejected": 2}

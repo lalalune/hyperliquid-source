@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild and compare the two node 115 abci HardforkHashTracker serializer copies (serde derive Serialize
+"""Rebuild and compare the node 115 abci HardforkHashTracker and HashSignatureTracker serializer copies (serde derive Serialize
 monomorphized for serde_json PrettyFormatter over a Vec-backed writer; harness from the staking pretty pair packet).
 The captured binary is only read."""
 import argparse
@@ -31,6 +31,10 @@ WINDOWS = (
      "abci HardforkHashTracker<H256> {q: bool, l: Option<H256>} serde Serialize for serde_json PrettyFormatter (field h of HashSignatureTracker; value serializers are out-of-line serialize_entry instances; H256 is a layout stand-in) (0x5af9cf0)"),
     ("hf_b", 0x5af9e10, 0x5af9f21, ("HardforkHashTracker$GT$9serialize",), "abci", None,
      "abci HardforkHashTracker<H256> {q: bool, l: Option<H256>} serde Serialize for serde_json PrettyFormatter (field h of HashSignatureTracker; value serializers are out-of-line serialize_entry instances; H256 is a layout stand-in) (0x5af9e10)"),
+    ("hst_a", 0x5af9660, 0x5af988d, ("HashSignatureTracker$GT$9serialize",), "abci", None,
+     "abci HashSignatureTracker<H> {tracker, qrs, highest_quorum_height, htm, adu, h} serde Serialize for serde_json PrettyFormatter (field types are layout stand-ins; the tracker serializer is called directly, the other fields through out-of-line serialize_entry / serialize_field instances) (0x5af9660)"),
+    ("hst_b", 0x5af9890, 0x5af9abd, ("HashSignatureTracker$GT$9serialize",), "abci", None,
+     "abci HashSignatureTracker<H> {tracker, qrs, highest_quorum_height, htm, adu, h} serde Serialize for serde_json PrettyFormatter (field types are layout stand-ins; the tracker serializer is called directly, the other fields through out-of-line serialize_entry / serialize_field instances) (0x5af9890)"),
 )
 
 VENDOR = ROOT / "src/node-runtime/vendor"
@@ -111,6 +115,7 @@ def collect(paths):
 
 
 UNREGISTERED = {}
+KNOWN_STARTS = {0x510d230: "serialize_key", 0x508bb70: "serialize_entry", 0x5092760: "serialize_entry"}  # registered FDE starts whose labels do not name the function
 PLT = {}
 BSS = (0, 0)
 
@@ -281,6 +286,10 @@ def check(image, found):
             if dest in PLT:
                 if PLT[dest] not in row["symbol"]:
                     problems.append("%s: %s resolves to PLT %x" % (key, row["symbol"], dest))
+                continue
+            if dest in KNOWN_STARTS:
+                if KNOWN_STARTS[dest] not in row["symbol"] or dest not in names:
+                    problems.append("%s: %s resolves to %x" % (key, row["symbol"], dest))
                 continue
             if dest in names:
                 if token(row["symbol"]) not in names[dest] and not same_body(image, row["symbol"], dest):

@@ -14,7 +14,8 @@ Issue #11390 (rust-core lane p03). Target node #115, SHA-256 `a6e2897cd051213d00
 Total 4 windows, 1,488 bytes, 1,333 raw-equal. Every window is a complete #115 `.eh_frame` FDE; each rebuilt body
 has the same length and is equal outside the 4-byte relocation fields. `packet.py --verify` checks every masked
 field destination and rejects 1,328 one-bit changes of the unmasked bytes. A fresh rebuild (`rebuild.sh`) gives
-the same four bodies. All four windows are newly registered (none was registered on origin/main before this commit).
+the same four bodies. 0x247ed90 and 0x524b5d0 are newly registered. 0x247b8b0 and 0x5249c70 were registered meanwhile by
+RE-001-node115-map-drop-owners, so `plan.json` marks them `registered_elsewhere` (evidence only).
 
 ## What the functions are
 

@@ -17,8 +17,8 @@ Source ([harness/src/main.rs](harness/src/main.rs)): `fn fmt_refref_user(v: &&&U
 with `User(Addr)` and `Addr` a 20-byte Copy type whose Display lives in another crate. The fields resolve as:
 format template 0x438f6b data equal (`"User("`, one argument, `")"`); `core::fmt::write` through its GOT slot, function
 equal; the address Display through GOT slot 0x64e0ae0 to 0x150d0c0, which is a stand-in here (25 bytes rebuilt, 51 in the
-target; that window is already registered by RE-008-node115-consensus-referenced-helpers). Registered as two new
-windows, 148 bytes, 124 raw-equal, in `research/byte-windows/dep-rust-core-p03.json`. Neither extent was registered
+target; that window is already registered by RE-008-node115-consensus-referenced-helpers). Not registered by this packet: both extents were
+registered meanwhile by RE-001-i3929-user-format-argument, so `plan.json` marks them `registered_elsewhere` (evidence only). Neither extent was registered
 before (`packet.py --register` asserts it; `overlaps.py` reports 0 overlaps).
 
 ## Observations in #115 (observe.py)

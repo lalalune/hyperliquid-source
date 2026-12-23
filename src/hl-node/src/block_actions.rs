@@ -262,14 +262,35 @@ pub(crate) fn plan(
     chain: ChainName,
     ledgers: &Ledgers,
 ) -> Result<Option<Plan>, String> {
-    let Some(rest) = payload.strip_prefix(&MAGIC) else {
+    static CURVE: LazyLock<RecoveryContext> = LazyLock::new(|| verification_primitives().curve);
+    let (time_ms, records) = if let Some(rest) = payload.strip_prefix(&MAGIC) {
+        let (time, batch) = rest.split_first_chunk().ok_or("truncated action payload")?;
+        let time_ms = u64::from_le_bytes(*time);
+        let records = SignedAction::decode_batch(batch).ok_or("malformed action batch")?;
+        (time_ms, records)
+    } else if let Some(client_payload) = crate::client_block_sync::decode_verified_client_payload(payload) {
+        let mut decoded_bundles = 0usize;
+        let mut records = Vec::new();
+        for (_, raw_attachment) in client_payload.attachments {
+            if let Some(bundle) = crate::client_block_sync::decode_signed_action_bundle(raw_attachment, &CURVE) {
+                decoded_bundles += 1;
+                records.extend(bundle.actions);
+            }
+        }
+        if decoded_bundles == 0 {
+            return Ok(None);
+        }
+        let secs = u64::try_from(client_payload.timestamp_secs)
+            .map_err(|_| "block time out of range".to_owned())?;
+        let time_ms = secs
+            .checked_mul(1_000)
+            .and_then(|ms| ms.checked_add(u64::from(client_payload.timestamp_nanos / 1_000_000)))
+            .ok_or("block time out of range")?;
+        (time_ms, records)
+    } else {
         return Ok(None);
     };
-    static CURVE: LazyLock<RecoveryContext> = LazyLock::new(|| verification_primitives().curve);
-    let (time, batch) = rest.split_first_chunk().ok_or("truncated action payload")?;
-    let time_ms = u64::from_le_bytes(*time);
     clock(time_ms).ok_or("block time out of range")?;
-    let records = SignedAction::decode_batch(batch).ok_or("malformed action batch")?;
     let mut actions = Vec::with_capacity(records.len());
     for (index, record) in records.iter().enumerate() {
         let refuse = |reason: &str| format!("action {index}: {reason}");

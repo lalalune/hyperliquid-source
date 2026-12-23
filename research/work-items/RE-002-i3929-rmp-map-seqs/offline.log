@@ -1,0 +1,13 @@
+$ verify.py --build A --write
+built 8204 functions; 35 target functions agree
+replay {"bytes": 77991, "direct_calls": 551, "direct_calls_same_callee_size": 312, "distinct_bodies": 32, "functions": 35, "raw_equal": 74709}
+controls rejected {"dropped_relocation": 35, "flipped_byte": 105, "shifted_start": 35}
+$ verify.py --build B
+built 8204 functions; 35 target functions agree
+stored records reproduced by this build: 35 of 35
+replay {"bytes": 77991, "direct_calls": 551, "direct_calls_same_callee_size": 312, "distinct_bodies": 32, "functions": 35, "raw_equal": 74709}
+controls rejected {"dropped_relocation": 35, "flipped_byte": 105, "shifted_start": 35}
+$ verify.py --build C --control one-unit
+built 2040 functions; 0 target functions agree
+control one-unit reproduces 0 of 35 stored records
+registered: 35 windows, 77991 bytes; 0 records already registered by other packets

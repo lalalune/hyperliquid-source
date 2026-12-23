@@ -1,0 +1,33 @@
++ git rev-parse HEAD refs/remotes/origin/main
+ad09a43daae7968257e53642b9a83bf38569deaf
+9c8238245076173cb64643b9d5e19dc931df79d1
++ uname -srm
+Linux 7.2.15-1-omarchy x86_64
++ python3 -V
+Python 3.14.10
++ python3 -B -c 'import capstone; print("Capstone",capstone.__version__)'
+Capstone 5.0.7
++ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ sha256sum artifacts/node/115/hl-node tools/unwind_compare_115.py tools/elf_index.py tools/fde_extents.py research/work-items/RE-007-i3920-dex-registry-reserve-weight/MANIFEST.sha256
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+3a15a9ddb3065cd96e8b01392ad2c00b6390b2575d788ecac8a098e21c4d06ba  tools/unwind_compare_115.py
+41b74445445eb2ad4fda5f7699042ac06dae9cfa1a6262ef96b15fda7d8c4777  tools/elf_index.py
+26cf8a1f90cab39a6d309a53acdd31a275736ce0e860af8064175e2f647e5b73  tools/fde_extents.py
+1115998c1e75a8e9ea1360155d89f7b0e2943773841d73cac97d0e2c26df9c8f  research/work-items/RE-007-i3920-dex-registry-reserve-weight/MANIFEST.sha256
++ grep RE-007-i3920-dex-registry-reserve-weight research/work-items/RE-002-node115-unwind-comparison/open.tsv
+RE-007-i3920-dex-registry-reserve-weight	not-built	2	168	66	55f5af0 55f5cc0
++ sha256sum research/work-items/RE-007-node115-i3920-pair-b/records.json research/work-items/RE-007-node115-i3920-pair-b/verify.py
+cce5600f84ea0fd25eeaea555c686d1dfe28e3b19886531988e6b13a9008e177  research/work-items/RE-007-node115-i3920-pair-b/records.json
+a52ca091cddfcf1ac32e06987bb9c8f572c01c279d319da5a9f9943801aa10eb  research/work-items/RE-007-node115-i3920-pair-b/verify.py
++ python3 -B research/work-items/RE-007-node115-i3920-pair-b/verify.py
+RE-007-node115-i3920-pair-b a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 PASS {'unwind_equal': 2, 'physical_comparisons': 9, 'object_bytes': 280, 'raw_object_equal': 254, 'placed_equal': 320, 'compared': 320, 'byte_controls': 320, 'twin_redirects': 6, 'object_redirects': 1}
++ set +x

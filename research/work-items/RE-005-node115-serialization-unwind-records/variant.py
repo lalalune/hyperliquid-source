@@ -2,6 +2,7 @@
 """Harness variants that give 'padding' codecs a later FDE in the same object (RE-005, #3929).
 
   variant.py OUTDIR           build every variant into OUTDIR and compare its records with node #115
+  variant.py --only=NAME,... OUTDIR   build only the named variants (with or without --write)
   variant.py --write OUTDIR   also store the equal records in records.json and mark those rows equal in
                               results.tsv (harness column names the variant)
 
@@ -10,8 +11,11 @@ variants/, and rebuilds it. Mode 'templates' copies the packet under work/unwind
 compile_templates(). Mode 'hook' builds a mirror of the repository under work/unwind-variants/<name>/ (symbolic
 links to every top-level entry and every other packet, a real copy of this packet) and runs the packet's own
 script under hook.py there, as collect.py does, saving every object it reads; the packet's own pass or fail does
-not matter. The 'hook' variants add one function, tail_probe (taking Box<u64> or u64), before fn main and keep it alive from main, so the
-object gets one more FDE. Every compiled function of the same size whose code equals the #115 body outside
+not matter. Mode 'inplace' is for a packet whose script checks registry evidence paths, which fails in the
+mirror: it replaces the file in this checkout (refusing when the file has local changes), runs the script under
+hook.py and restores the file, checked by SHA-256. The 'hook' and 'inplace' variants add one function,
+tail_probe (taking Box<u64> or u64), before fn main or inside the codec's module, or one more instance of the
+codec's generic function, and keep it alive from main, so the object gets one more FDE. Every compiled function of the same size whose code equals the #115 body outside
 relocation fields is a candidate, as in unwind.py; a row becomes 'equal' only when a candidate's whole record
 (range, program, CIE, personality, LSDA, call sites) is equal.
 Only the installed rustc and cargo are run; node #115 is parsed, never executed.
@@ -40,7 +44,7 @@ VARIANTS = [
          starts=['0x232bc10', '0x5822f70', '0x58230c0', '0x5823480', '0x58241f0']),
     dict(name='block-record-writers', mode='hook', packet='RE-005-node115-serialization-block-record-writers',
          script='rebuild.py', replace='harness/records.rs', source='variants/block-record-writers-records.rs',
-         starts=['0x2702610']),
+         starts=['0x2702610', '0x4fb65f0']),
     dict(name='codec-wave5', mode='hook', packet='RE-005-node115-serialization-codec-wave5',
          script='rebuild.py', replace='harness/abci_greeting.rs', source='variants/codec-wave5-abci_greeting.rs',
          starts=['0x2ceaf00']),
@@ -57,6 +61,29 @@ VARIANTS = [
     dict(name='client-owners', mode='hook', packet='RE-005-node115-serialization-client-owners',
          script='rebuild.py', replace='client.rs', source='variants/client-owners-client.rs',
          starts=['0x4fbad90']),
+    dict(name='vec-writer-twins', mode='inplace', packet='RE-005-node115-serialization-vec-writer-twins',
+         script='rebuild.py', replace='harness/chunks.rs', source='variants/vec-writer-twins-chunks.rs',
+         starts=['0x2a01300']),
+    dict(name='u8x2048-inline-usize-pair-decode', mode='inplace',
+         packet='RE-005-node115-serialization-u8x2048-inline-usize-pair-decode', script='rebuild.py',
+         replace='harness/app/src/main.rs', source='variants/u8x2048-inline-usize-pair-decode-main.rs',
+         starts=['0x2cd9710']),
+    dict(name='evmkvs-decode-from-slice', mode='inplace', packet='RE-005-node115-serialization-evmkvs-decode-from-slice',
+         script='rebuild.py', replace='harness/app/src/main.rs', source='variants/evmkvs-decode-from-slice-main.rs',
+         starts=['0x5821940']),
+    dict(name='signed-bundle', mode='hook', packet='RE-005-node115-serialization-signed-bundle',
+         script='rebuild.py', replace='bundle.rs', source='variants/signed-bundle-bundle.rs', starts=['0x5b56660']),
+    dict(name='proof-block', mode='hook', packet='RE-005-node115-serialization-proof-block',
+         script='rebuild.py', replace='block.rs', source='variants/proof-block-block.rs', starts=['0x282daa0']),
+    dict(name='header-inline-address', mode='inplace', packet='RE-005-node115-serialization-header-inline-address',
+         script='replay.py', replace='replay.py', source='variants/header-inline-address-replay.py',
+         starts=['0x2cdc130']),
+    dict(name='vec-u8-decode-232bd60', mode='hook', packet='RE-005-node115-serialization-vec-u8-decode-232bd60',
+         script='rebuild.py', replace='harness/app/src/main.rs', source='variants/vec-u8-decode-232bd60-main.rs',
+         starts=['0x232bd60']),
+    dict(name='codec-wave4', mode='hook', packet='RE-005-node115-serialization-codec-wave4',
+         script='rebuild.py', replace='harness/peer_entry.rs', source='variants/codec-wave4-peer_entry.rs',
+         starts=['0x26e5710', '0x5aaa460']),
 ]
 
 
@@ -94,6 +121,31 @@ def build_hook(v, out):
     return [(p.stem, uc.Object(p.read_bytes())) for p in sorted(dump.glob('*.o'))]
 
 
+def build_inplace(v, out):
+    """For a packet whose script reads registry evidence (which a mirror of symbolic links fails): replace the
+    file in this checkout, run the script under hook.py, and restore the file, checked by SHA-256."""
+    path = ITEMS / v['packet'] / v['replace']
+    rel = str(path.relative_to(ROOT))
+    if subprocess.run(['git', 'diff', '--quiet', 'HEAD', '--', rel], cwd=ROOT).returncode:
+        raise SystemExit('%s has local changes; not replacing it' % rel)
+    orig = path.read_bytes()
+    dump = out / v['name']
+    try:
+        shutil.copy(PACKET / v['source'], path)
+        for cwd, extra in ((path.parent, ['--rebuild']), (path.parent, []), (ITEMS / v['packet'], ['--rebuild']),
+                           (ITEMS / v['packet'], []), (ROOT, ['--rebuild']), (ROOT, [])):
+            subprocess.run([sys.executable, '-B', str(PACKET / 'hook.py'), str(dump),
+                            str(ITEMS / v['packet'] / v['script'])] + extra,
+                           cwd=cwd, capture_output=True, text=True, timeout=1800)
+            if list(dump.glob('*.o')):
+                break
+    finally:
+        path.write_bytes(orig)
+    if hashlib.sha256(path.read_bytes()).digest() != hashlib.sha256(orig).digest():
+        raise SystemExit('%s was not restored' % rel)
+    return [(p.stem, uc.Object(p.read_bytes())) for p in sorted(dump.glob('*.o'))]
+
+
 def build_templates(v, out):
     work = ROOT / 'work' / 'unwind-variants' / v['name']
     if work.exists():
@@ -115,8 +167,11 @@ def main(argv):
     rows = list(csv.DictReader((PACKET / 'results.tsv').open(), delimiter='\t'))
     by = dict((r['start'], r) for r in rows)
     changed = 0
+    only = [a.split('=', 1)[1].split(',') for a in argv if a.startswith('--only=')]
     for v in VARIANTS:
-        objs = build_hook(v, out) if v['mode'] == 'hook' else build_templates(v, out)
+        if only and v['name'] not in only[0]:
+            continue
+        objs = dict(hook=build_hook, inplace=build_inplace, templates=build_templates)[v['mode']](v, out)
         for start in v['starts']:
             a = int(start, 16)
             frame = target.frame(a)

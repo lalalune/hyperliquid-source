@@ -1,0 +1,130 @@
+RE-010 #3914 / #17906 | l1-shared | fixed tracker policy | offline, repository root
+e6b04c0624a464a157480899c1705ceb3c8857b5
+Linux 7.0.0-44-generic x86_64 GNU/Linux
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+Capstone 5.0.7
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+13dcdb153add480ecee491c23b344bbddf61ef243329f8e40dfa6347f2f9b4de  src/node115-agent-erase-state/Cargo.lock
+fcc580f15b077145d91b1aef2180faa50594accd08418463a17c52c5483852ff  src/node115-agent-erase-state/nonce.rs
+e9b672f854a01dd9a2055d15ecf1414779843dbbad0d36bdcd97715559513a5c  src/node115-agent-erase-state/nonce/window.rs
+309259de6d6688d9826717e61d0a7dbd88b3cdd90f5272a42ffb94cb50e8de9a  research/work-items/RE-010-node115-nonce-ring-persistent-vectors/addresses.tsv
+8b519d877e8067ab58dcae3d40c820fc08e8e68623f1ffcac72dc22896895b3a  research/work-items/RE-010-node115-nonce-ring-persistent-vectors/sequences.tsv
+0d67efdaedb0593be936c7a6354990541e55770269ed8276569f75debeeea703  research/work-items/RE-001-node115-agent-erase-source/nonce-admission/probe.rs
+
+q=research/work-items/RE-001-node115-agent-erase-source/nonce-admission
+s=src/node115-agent-erase-state
+t=research/work-items/RE-010-node115-nonce-admit-wrapper-identity/tracker-window
+v=research/work-items/RE-010-node115-nonce-ring-persistent-vectors
+mkdir -p work/re17906-peer3
+export CARGO_NET_OFFLINE=true CARGO_HOME=$PWD/work/re17906-peer3/empty
+python3 -B "$t/read.py" >work/re17906-peer3/static-latest.log
+cmp "$t/static.log" work/re17906-peer3/static-latest.log
+Identical static output. Selected FDEs and instructions with original bytes follow.
+01d70240543e5b7dd410f0bb971768aeba6d6a21928c7357d1183076953775c6  research/work-items/RE-010-node115-nonce-admit-wrapper-identity/tracker-window/static.log
+01d70240543e5b7dd410f0bb971768aeba6d6a21928c7357d1183076953775c6  work/re17906-peer3/static-latest.log
+000dfc10 0000000000000040 000dfc14 FDE cie=00000000 pc=0000000002c766e0..0000000002c767c9
+001e3ecc 0000000000000010 001e3ed0 FDE cie=00000000 pc=000000000421a3c0..000000000421a51b
+001e3ee0 0000000000000010 001e3ee4 FDE cie=00000000 pc=000000000421a520..000000000421a67b
+001e5440 0000000000000048 001e5444 FDE cie=00000000 pc=0000000004228080..0000000004228309
+001e548c 0000000000000048 001e5490 FDE cie=00000000 pc=0000000004228310..0000000004228578
+2c766f3 4989d4 mov r12, rdx
+2c7671f 4889ce mov rsi, rcx
+2c76722 ff15c0178703 call qword ptr [rip + 0x38717c0]
+  GOT 64e7ee8 -> 3be7e80
+2c76743 4c89e1 mov rcx, r12
+2c76749 4531c9 xor r9d, r9d
+2c7674c ff159e178703 call qword ptr [rip + 0x387179e]
+  GOT 64e7ef0 -> 4228310
+  GOT 64e5ae8 -> 421a520
+  GOT 64e6a80 -> 421a3c0
+42283e4 448874242c mov byte ptr [rsp + 0x2c], r14b
+422840a e871fcffff call 0x4228080
+4228436 4584f6 test r14b, r14b
+4228439 b990010000 mov ecx, 0x190
+422843e b864000000 mov eax, 0x64
+4228443 480f45c1 cmovne rax, rcx
+4228091 807a1c00 cmp byte ptr [rdx + 0x1c], 0
+422809e b890010000 mov eax, 0x190
+42280a3 41be64000000 mov r14d, 0x64
+42280a9 4c0f45f0 cmovne r14, rax
+42280d9 4939cc cmp r12, rcx
+42280dc 7312 jae 0x42280f0
+42280de 66c707cb00 mov word ptr [rdi], 0xcb
+42280e7 48894f10 mov qword ptr [rdi + 0x10], rcx
+42282e8 6641c74500cd00 mov word ptr [r13], 0xcd
+matched 19/19 full addresses
+
+cargo +1.95.0 test --locked --offline --features tracker --manifest-path "$s/Cargo.toml"
+cargo +1.95.0 test --locked --offline --features tracker --manifest-path "$s/Cargo.toml" --release
+test nonce::tests::capacity_follows_window_address_even_when_row_key_has_opposite_policy ... ok
+test failed_first_attempt_retains_empty_row_and_cleanup_allows_reuse ... ok
+test rejected_row_disappears_and_floor_survives ... ok
+work/re17906-peer3/debug-latest.log 22 passed 0 failed
+test nonce::tests::capacity_follows_window_address_even_when_row_key_has_opposite_policy ... ok
+test failed_first_attempt_retains_empty_row_and_cleanup_allows_reuse ... ok
+test rejected_row_disappears_and_floor_survives ... ok
+work/re17906-peer3/release-latest.log 22 passed 0 failed
+
+Focused comparison. Use the original replay script from its dependency lookup onward.
+(cd "$v" && grep -E "  (addresses|sequences).tsv$" MANIFEST.sha256 | sha256sum -c -)
+cargo +1.95.0 build --manifest-path "$s/Cargo.toml" --offline --locked --release --features tracker --message-format=json >work/decoded-build.jsonl
+source <(sed -n '/^dep=$(python3/,$p' "$q/replay.sh")
+{"compared": 2710, "differences": 0, "changed": [2170, 2710, 2697], "raw_sha256": "a0f8ad5113d0c45059b1b7fe79c72cd78f122b7c0731349b4772337e17dfe4df"}
+
+Additional negative controls. Each comparison failure is expected.
+python3 -B - <<'PY'
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+
+original = Path("research/work-items/RE-010-node115-nonce-ring-persistent-vectors/addresses.tsv")
+rows = original.read_text().splitlines()
+start = "S " + " ".join(map(str, range(2, 402))) + "\n"
+with TemporaryDirectory(dir="work") as tmp:
+    changed = Path(tmp) / "addresses.tsv"
+    for i in range(19):
+        input_text = start + f"A {i} 301 {(1970 << 13) | 16} 0 0\n"
+        ok = subprocess.run(["work/nonce-probe", original], input=input_text, text=True, capture_output=True, check=True)
+        assert ok.stdout.split()[:5] == ["205", "301", "0", "1", "0"]
+        fields = rows[i+1].split("\t")
+        fields[1] = f"{int(fields[1], 16) ^ 1:040x}"
+        lines = rows.copy()
+        lines[i+1] = "\t".join(fields)
+        changed.write_text("\n".join(lines) + "\n")
+        bad = subprocess.run(["work/nonce-probe", changed], input=input_text, text=True, capture_output=True)
+        assert bad.returncode and "tag: 203, nonce: 301, bound: Some(302)" in bad.stderr
+        assert "tag: 205, nonce: 301, bound: None" in bad.stderr
+        if i == 0:
+            print(*[s for s in bad.stderr.splitlines() if "Rejection" in s], sep="\n")
+print("19/19 intact rows agreed. 19/19 changed table entries rejected.")
+PY
+  left: Err(Rejection { tag: 203, nonce: 301, bound: Some(302) })
+ right: Err(Rejection { tag: 205, nonce: 301, bound: None })
+19/19 intact rows agreed. 19/19 changed table entries rejected.
+
+The full chain bash "$q/replay.sh" stopped before the probe.
+error: 'cargo-fmt' is not installed for the toolchain '1.95.0-x86_64-unknown-linux-gnu'.
+In a temporary copy of decoded-tracker/replay.sh only fmt and clippy used +stable (1.97.1).
+All Rust builds, tests and probes used +1.95.0. The 537-line output matched offline.log.
+-cargo +1.95.0 fmt --manifest-path "$s/Cargo.toml" -- --check
++cargo +stable fmt --manifest-path "$s/Cargo.toml" -- --check
+-cargo +1.95.0 clippy "${args[@]}" --all-targets --all-features -- -D warnings
++cargo +stable clippy "${args[@]}" --all-targets --all-features -- -D warnings
+3656152fee1b14983329094637074f703e57a9bde32a6e7c63de4d0b75984370  research/work-items/RE-001-node115-agent-erase-source/nonce-admission/offline.log
+3656152fee1b14983329094637074f703e57a9bde32a6e7c63de4d0b75984370  work/re17906-peer3/chain-style.log
+
+Exact replay after installing the pinned components in a user-local toolchain.
+rustup component add rustfmt clippy --toolchain 1.95.0
+rustfmt 1.9.0-stable (59807616e1 2026-04-14)
+clippy 0.1.95 (59807616e1 2026-04-14)
+rustc 1.95.0 (59807616e 2026-04-14)
+92291395f7e89a988f291a6e5a3d26dfff9b8fd8
+bash "$q/replay.sh" >work/re17906-peer3/chain-exact.log
+cmp "$q/offline.log" work/re17906-peer3/chain-exact.log
+Exit 0 for both commands with the original scripts. All 537 lines agreed.
+3656152fee1b14983329094637074f703e57a9bde32a6e7c63de4d0b75984370  research/work-items/RE-001-node115-agent-erase-source/nonce-admission/offline.log
+3656152fee1b14983329094637074f703e57a9bde32a6e7c63de4d0b75984370  work/re17906-peer3/chain-exact.log
+{"compared": 2710, "differences": 0, "changed": [2170, 2710, 2697], "raw_sha256": "a0f8ad5113d0c45059b1b7fe79c72cd78f122b7c0731349b4772337e17dfe4df"}

@@ -10,3 +10,20 @@ $ python3 -m unittest tests/test_partial_sibling_bodies_115.py
 Ran 4 tests in 1.407s
 
 OK
+
+# 2026-12-23, exact-bool repair of census.py, base origin/main ed30039599
+$ python3 research/work-items/RE-002-node115-partial-sibling-bodies/census.py   # census.py of origin/main
+ValueError: requirement condition must be exact bool   (exit 1)
+$ python3 -m unittest tests/test_partial_sibling_bodies_115.py   # census.py of origin/main
+..E.
+ERROR: test_records (tests.test_partial_sibling_bodies_115.SiblingBodies.test_records)
+ValueError: requirement condition must be exact bool
+Ran 4 tests
+FAILED (errors=1)   (exit 1)
+$ python3 research/work-items/RE-002-node115-partial-sibling-bodies/census.py   # repaired
+search {"partial windows": 543, "no equal qualified body": 491}
+verified {"bytes": 9929, "distinct_bodies": 32, "equal_destinations": 165, "raw_equal_bytes": 8940, "relocations": 262, "replaced_differences": 391, "rust-alloc": 7, "rust-core": 37, "vendored-crates": 8, "windows": 52}
+$ python3 -m unittest tests/test_partial_sibling_bodies_115.py   # repaired
+....
+Ran 4 tests
+OK

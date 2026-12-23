@@ -23,7 +23,7 @@ class BtreeVecDrops(unittest.TestCase):
         doc = json.loads((PACKET / "census.json").read_text())
         mine = [w for w in shard["windows"] if w["evidence"].startswith(PACKET.relative_to(ROOT).as_posix() + "/")]
         self.assertEqual(sorted((w["start"], w["end"], w["component"]) for w in mine),
-                         sorted((w["start"], w["end"], w["component"]) for w in doc["windows"]))
+                         sorted((w["start"], w["end"], w["component"]) for w, p in zip(doc["windows"], json.loads((PACKET / "plan.json").read_text())["windows"]) if not p.get("registered_elsewhere")))
 
 
 if __name__ == "__main__":

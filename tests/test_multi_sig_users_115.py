@@ -20,7 +20,7 @@ class MultiSigUsersTest(unittest.TestCase):
             self.skipTest("the artifact is an LFS pointer")
         run = subprocess.run([sys.executable, "-B", PACKET / "check.py"], capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stderr)
-        self.assertIn("21 anchors match, and each rejects a changed byte", run.stdout)
+        self.assertIn("33 anchors match, and each rejects a changed byte", run.stdout)
 
 
 if __name__ == "__main__":

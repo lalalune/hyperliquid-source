@@ -1,0 +1,376 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 21390208,
+      "end": 21390234,
+      "target_hex": "4889f0488b0f488b31488b51084883c6104889c7ff2586930705",
+      "target_body_sha256": "26b0f8db4292140927f4d39dfa560c0c0d2aaeb145d326420e50e92f2fb6f905",
+      "source_offset": 0,
+      "source_symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h40a69c85e06ee0a1E",
+      "alternate": null,
+      "source_body_sha256": "20090b8a1c854fdb909405b0e0c0871d9bdeaafd75d53fedaddbc3e71333f4f1",
+      "relocations": [
+        {
+          "offset": 22,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "destinations": [
+        {
+          "symbol": "_RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter3pad",
+          "target": 105772832
+        }
+      ],
+      "comparison": {
+        "bytes": 26,
+        "raw_equal_bytes": 22,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 22,
+        "equal_non_relocation_bytes": 22,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          22,
+          23,
+          24,
+          25
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "incoming": [
+        {
+          "caller": 21390528,
+          "refs": [
+            {
+              "site": 21391156,
+              "raw": "488d3d3253fffe",
+              "target": 4569709
+            },
+            {
+              "site": 21391213,
+              "raw": "488d05bcfbffff",
+              "target": 21390128
+            },
+            {
+              "site": 21391235,
+              "raw": "488d05f6fbffff",
+              "target": 21390208
+            },
+            {
+              "site": 21391247,
+              "raw": "488d3581cdfcfe",
+              "target": 4404503
+            },
+            {
+              "site": 21391262,
+              "raw": "ff15448f0705",
+              "target": 105772776
+            }
+          ]
+        }
+      ],
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "cfa": "00000000",
+      "source_cfa": "0000000000000000"
+    },
+    {
+      "start": 23180464,
+      "end": 23180494,
+      "target_hex": "488b074883c7084885c00f84c0e3ffff83f8010f8537e2ffffe9c2e2ffff",
+      "target_body_sha256": "a07941575e55531ff0edc305bce6f2f44a11809b4f2d9798ce9573a0e165c576",
+      "source_offset": 26,
+      "source_symbol": "_ZN76_$LT$std..sync..mpmc..Receiver$LT$T$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h3627c65e2b069f28E",
+      "alternate": "_ZN4core3ptr59drop_in_place$LT$std..sync..mpsc..Receiver$LT$usize$GT$$GT$17h02447f5e9e3982deE",
+      "source_body_sha256": "f7bd77f5bee5146951eb580e69276e55eb79054e545ef1a2cdf8a23ff3f3cf27",
+      "relocations": [
+        {
+          "offset": 12,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 21,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 26,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "destinations": [
+        {
+          "symbol": "_ZN3std4sync4mpmc7counter17Receiver$LT$C$GT$7release17h9079ea71c58d92beE",
+          "target": 23173248
+        },
+        {
+          "symbol": "_ZN3std4sync4mpmc7counter17Receiver$LT$C$GT$7release17he201148ff1b10763E",
+          "target": 23172864
+        },
+        {
+          "symbol": "_ZN3std4sync4mpmc7counter17Receiver$LT$C$GT$7release17h9fc4853ca1a5ec6fE",
+          "target": 23173008
+        }
+      ],
+      "comparison": {
+        "bytes": 30,
+        "raw_equal_bytes": 18,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 18,
+        "equal_non_relocation_bytes": 18,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          12,
+          13,
+          14,
+          15,
+          21,
+          22,
+          23,
+          24,
+          26,
+          27,
+          28,
+          29
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "incoming": [
+        {
+          "caller": 23162512,
+          "site": 23166887,
+          "raw": "e804350000"
+        },
+        {
+          "caller": 23167088,
+          "site": 23171669,
+          "raw": "e856220000"
+        }
+      ],
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "cfa": "00000000",
+      "source_cfa": "0000000000000000"
+    },
+    {
+      "start": 23244768,
+      "end": 23244783,
+      "target_hex": "803f067509488b7f08e922ffffffc3",
+      "target_body_sha256": "86fc2481f0b78695f038b80296557ad9d3375211a1b7697e58c88a96fd15dd99",
+      "source_offset": 56,
+      "source_symbol": "_ZN4core3ptr58drop_in_place$LT$chrono..offset..local..tz_info..Error$GT$17h59f5e053dc8b607fE",
+      "alternate": null,
+      "source_body_sha256": "923ad19de0aabaafb45f6a5024d34a591c27c2d787e14f584470d49a5100f1d8",
+      "relocations": [
+        {
+          "offset": 10,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "destinations": [
+        {
+          "symbol": "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17hab646c12922ec9e4E",
+          "target": 23244560
+        }
+      ],
+      "comparison": {
+        "bytes": 15,
+        "raw_equal_bytes": 11,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 11,
+        "equal_non_relocation_bytes": 11,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          10,
+          11,
+          12,
+          13
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "incoming": [
+        {
+          "table": 104880440,
+          "debug": 23247952,
+          "size": 24,
+          "alignment": 8
+        }
+      ],
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "cfa": "00000000",
+      "source_cfa": "00000000"
+    },
+    {
+      "start": 24071920,
+      "end": 24071947,
+      "target_hex": "0fb6472c85c0740a83f8030f847fefffffc38b7f28ff256dafde04",
+      "target_body_sha256": "e1772eacb61c43c9ddf616232f3e4a6fabaaba39a27a123f43d1833eab584b62",
+      "source_offset": 71,
+      "source_symbol": "_ZN4core3ptr97drop_in_place$LT$tokio..net..tcp..stream..TcpStream..connect_mio..$u7b$$u7b$closure$u7d$$u7d$$GT$17h8fe7c7c2f16e4b2eE",
+      "alternate": null,
+      "source_body_sha256": "002a23876c552df5ed0f4c153b038b33645aefd8dc75fc5e0b84920924e8cfe9",
+      "relocations": [
+        {
+          "offset": 13,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 23,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "destinations": [
+        {
+          "symbol": "_ZN4core3ptr55drop_in_place$LT$tokio..net..tcp..stream..TcpStream$GT$17h9cd125412c9f501fE",
+          "target": 24067712
+        },
+        {
+          "symbol": "close",
+          "target": 105774712
+        }
+      ],
+      "comparison": {
+        "bytes": 27,
+        "raw_equal_bytes": 19,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 19,
+        "equal_non_relocation_bytes": 19,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          13,
+          14,
+          15,
+          16,
+          23,
+          24,
+          25,
+          26
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "incoming": [
+        {
+          "caller": 24075904,
+          "site": 24076852,
+          "raw": "e8b7ecffff"
+        }
+      ],
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "cfa": "00000000",
+      "source_cfa": "00000000"
+    }
+  ],
+  "references": [
+    {
+      "start": 21095328,
+      "end": 21095736,
+      "label": "alloc (rustc-1.95.0-sysroot) _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+      "target_sha256": "aa4d4d0611c533e38c65e1577c0426b5163846c01225556743d4d4345cadd1fe",
+      "source_sha256": "0d4c9cc260596a671fbca32f544dacbf7e612cac43bcf4567a35556ea8304915",
+      "raw_equal_bytes": 396
+    },
+    {
+      "start": 21390128,
+      "end": 21390147,
+      "label": "_RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtB8_ (0x1466330)",
+      "target_sha256": "e35f003442a99b1c71bd4e6a61f905914d46120372c455986b7483001ae0c7f0",
+      "source_sha256": "5d01f9bd8c50d8bfdd46a5d2c950154eb8d0591c816a331f00ca65eced46289c",
+      "raw_equal_bytes": 15
+    },
+    {
+      "start": 23162512,
+      "end": 23167084,
+      "label": "blst (0.3.17) _ZN67_$LT$$u5b$blst..blst_p1_affine$u5d$$u20$as$u20$blst..MultiPoint$GT$4mult17h0610e48c239253b7E",
+      "target_sha256": "05c2b3ddfc21488e1c329f1ee37b3913b4248941784d66b2f200984a128a5f09",
+      "source_sha256": "bcfcf17c5030086a84a13f8b152509cd11dc4f1c614f587fa2159c7e0854358e",
+      "raw_equal_bytes": 4354
+    },
+    {
+      "start": 23167088,
+      "end": 23171868,
+      "label": "blst (0.3.17) _ZN67_$LT$$u5b$blst..blst_p2_affine$u5d$$u20$as$u20$blst..MultiPoint$GT$4mult17h6ac89ce009af5af1E",
+      "target_sha256": "1f7cea9d606fbddbcea873f5bc0b6481258cedeffee33103b27dac2c473db13c",
+      "source_sha256": "8f34d6e6ea0e5692c482a8e5d8b6f2fa8391ff7bead0bc50a2c367eb8284ede0",
+      "raw_equal_bytes": 4562
+    },
+    {
+      "start": 23172864,
+      "end": 23172994,
+      "label": "std (rustc-1.95.0-sysroot) _ZN3std4sync4mpmc7counter17Receiver$LT$C$GT$7release17h3e4b2168000f753bE",
+      "target_sha256": "89c88e1b76f48d8c18af192431b54170a893e2c38b0c8ae42c0db4c938f2aad3",
+      "source_sha256": "89c88e1b76f48d8c18af192431b54170a893e2c38b0c8ae42c0db4c938f2aad3",
+      "raw_equal_bytes": 130
+    },
+    {
+      "start": 23173008,
+      "end": 23173238,
+      "label": "std (rustc-1.95.0-sysroot) _ZN3std4sync4mpmc7counter17Receiver$LT$C$GT$7release17h8152850a64abbc30E",
+      "target_sha256": "1388d01cb3c1b5efcba88991f8199fdc99f33caa2deac9dc7d312d40dc553a35",
+      "source_sha256": "3e37271d65b0e483c721e2b93227f8f82863eb3aab318d65e00555d678909681",
+      "raw_equal_bytes": 224
+    },
+    {
+      "start": 23173248,
+      "end": 23173631,
+      "label": "std (rustc-1.95.0-sysroot) _ZN3std4sync4mpmc7counter17Receiver$LT$C$GT$7release17h83b7fbe0ebe3e011E",
+      "target_sha256": "b966c8ed586bebbc8d59cfcc3e8fdbaa117b660352ac884a6bcf984a8e99257f",
+      "source_sha256": "b0007d6640299d3323190e62c1e558982347fa83373f4444de6dea8e8b4da414",
+      "raw_equal_bytes": 378
+    },
+    {
+      "start": 23244560,
+      "end": 23244766,
+      "label": "core (rustc-1.95.0-sysroot) _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h2210129f94d20a7fE",
+      "target_sha256": "af7cc9695c5edfccd48aadd62173dc87827c683d91bfe3fd1e62663263e9b433",
+      "source_sha256": "af7cc9695c5edfccd48aadd62173dc87827c683d91bfe3fd1e62663263e9b433",
+      "raw_equal_bytes": 206
+    },
+    {
+      "start": 23247952,
+      "end": 23249456,
+      "label": "chrono (0.4.38) _ZN74_$LT$chrono..offset..local..tz_info..Error$u20$as$u20$core..fmt..Debug$GT$3fmt17h9b691234228e0245E",
+      "target_sha256": "540bd1acfd22cd7fac470a32ccc26d722b7927dd21096eedcceec567acf95991",
+      "source_sha256": "b8c905b309de5e187bb10a962679b460f062f47d28a90631b2d648b111cb35b4",
+      "raw_equal_bytes": 1328
+    },
+    {
+      "start": 23591536,
+      "end": 23592601,
+      "label": "rustc 1.95.0 _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter3pad",
+      "target_sha256": "6e5c443fec1c623515213c1faa9263a6b69cec8245df984221aceffd3bd7376a",
+      "source_sha256": "6e5c443fec1c623515213c1faa9263a6b69cec8245df984221aceffd3bd7376a",
+      "raw_equal_bytes": 1065
+    },
+    {
+      "start": 24067712,
+      "end": 24067912,
+      "label": "tokio relocation-qualified match: _ZN4core3ptr55drop_in_place$LT$tokio..net..tcp..stream..TcpStream$GT$17h26157416a5936d28E",
+      "target_sha256": "9ee6c98dbe632484ff3989765447114dd98fc8beeda95c7f1b2edeb714c8c787",
+      "source_sha256": "4bebd2ef55aa5bb050da00cbfa17246869f4b6d0446ca00bd194a41bb34ebbf2",
+      "raw_equal_bytes": 154
+    },
+    {
+      "start": 24075904,
+      "end": 24076898,
+      "label": "tokio (1.53.1) _ZN5tokio3net3tcp6socket9TcpSocket7connect28_$u7b$$u7b$closure$u7d$$u7d$17h95e35f95a7ffb177E",
+      "target_sha256": "82db4890a52141459f47489ed3de5a4a8348cbf2bb17115ab241fde511348c47",
+      "source_sha256": "0d6703d8190105c07d23cfe98f79a338640e4af1f1c0b40518bd42a60d5f9306",
+      "raw_equal_bytes": 866
+    }
+  ]
+}
