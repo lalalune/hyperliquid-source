@@ -101,8 +101,14 @@ where
     let mut queue = taken.by_sender;
     let mut heap = BinaryHeap::new();
     for (sender, rows) in queue.iter_mut() {
-        // Descending nonce; the stable sort keeps the input order of equal nonces.
-        rows.sort_by(|a, b| b.nonce().cmp(&a.nonce()));
+        // Descending nonce. Equal nonces (a replacement pair for the same sender) order by
+        // ascending tip, so the row popped from the end is the highest-tip replacement and
+        // the heap key is that tip, not whichever duplicate was inserted last.
+        rows.sort_by(|a, b| {
+            b.nonce()
+                .cmp(&a.nonce())
+                .then_with(|| effective_tip(a, base_fee).cmp(&effective_tip(b, base_fee)))
+        });
         if let Some(last) = rows.last() {
             heap.push((effective_tip(last, base_fee), *sender));
         }
@@ -120,15 +126,25 @@ where
         }
     };
     while let Some((tip, sender)) = heap.pop() {
+        let Some(lowest) = queue.get(&sender).and_then(|rows| rows.last()).map(|tx| tx.nonce()) else {
+            continue;
+        };
+        let current = account_nonce(&sender);
+        if lowest < current {
+            // A stale head can never execute again (the account nonce only rises), so drop it
+            // even when its fee is below the base fee; otherwise the `None`-tip leftover move
+            // below would retain it and block the sender's executable successor every block.
+            let rows = queue.get_mut(&sender).expect("sender present");
+            let tx = rows.pop().expect("row present");
+            out.dropped.push(tx);
+            repush(&mut heap, rows, sender);
+            continue;
+        }
         if tip.is_none() {
             let rows = queue.remove(&sender).unwrap_or_default();
             replace_insert(&mut out.leftovers, sender, rows);
             continue;
         }
-        let Some(lowest) = queue.get(&sender).and_then(|rows| rows.last()).map(|tx| tx.nonce()) else {
-            continue;
-        };
-        let current = account_nonce(&sender);
         if lowest > current {
             let rows = queue.remove(&sender).unwrap_or_default();
             replace_insert(&mut out.leftovers, sender, rows);
@@ -136,11 +152,6 @@ where
         }
         let rows = queue.get_mut(&sender).expect("sender present");
         let tx = rows.pop().expect("row present");
-        if lowest < current {
-            out.dropped.push(tx);
-            repush(&mut heap, rows, sender);
-            continue;
-        }
         if out.gas_used.saturating_add(tx.gas_limit()) > block_gas_limit {
             if out.gas_used == 0 {
                 out.dropped.push(tx);
