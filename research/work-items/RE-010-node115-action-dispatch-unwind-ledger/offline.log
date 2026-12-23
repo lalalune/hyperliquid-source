@@ -1097,3 +1097,31 @@ source collect.py:RE-026-i3924-two-map-wrapper 1 bytes 694
 open no-record 3 bytes 5570
 registry drift since ledger: added 0 removed 0
 ledger.py: OK
+
+== 2026-12-23 second extension: dcopy source packets, step2-a/step2-b, two-map-wrapper copies; main f77c9d662e
+-- collect.py --packets RE-007-i3920-pdi-refresh RE-005-node115-action-drop-partitions (first run: pdi-refresh.sh set CARGO_HOME, offline resolution failed)
+RE-007-i3920-pdi-refresh verify exit 1 objects 0
+RE-005-node115-action-drop-partitions verify exit 0 objects 510
+RE-007-i3920-pdi-refresh functions 0 bound 0 new_windows 0 new_equal 0
+RE-005-node115-action-drop-partitions functions 15366 bound 10662 new_windows 29451 new_equal 29421
+exported 569 action-dispatch windows
+-- rerun after removing CARGO_HOME from pdi-refresh.sh and the empty objs directory
+RE-007-i3920-pdi-refresh verify exit 0 objects 248
+RE-007-i3920-pdi-refresh functions 7508 bound 2664 new_windows 31 new_equal 31
+exported 571 action-dispatch windows
+-- collect.py --packets RE-010-node115-i3924-step2-b RE-026-i3924-two-map-wrapper (compare.py reads research/catalogue/byte-coverage.json, regenerated locally with make catalogue and not committed; the ledger.pickle seen-set skipped bodies already compared, so it was moved aside)
+RE-026-i3924-two-map-wrapper functions 571 bound 495 new_windows 2825 new_equal 2794
+RE-010-node115-i3924-step2-b functions 1380 bound 1239 new_windows 28 new_equal 24
+exported 573 action-dispatch windows
+-- collect.py --packets RE-010-node115-i3924-step2-a
+RE-010-node115-i3924-step2-a verify exit 0 objects 18
+RE-010-node115-i3924-step2-a functions 201 bound 94 new_windows 192 new_equal 189
+exported 575 action-dispatch windows
+$ python3 research/work-items/RE-010-node115-action-dispatch-unwind-ledger/ledger.py   (check, after ledger.py --refresh)
+windows 775 bytes 735007
+status equal 732 bytes 703975
+status open 1 bytes 1329
+status padding 42 bytes 29703
+open no-record 1 bytes 1329
+registry drift since ledger: added 0 removed 0
+ledger.py: OK
