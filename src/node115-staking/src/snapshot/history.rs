@@ -118,7 +118,7 @@ impl<V> HistoryRows<V> {
 
 /// History portion of end_block (0x3c3fb1f onwards). The jail tracker
 /// has its own interval and retention. No lookup meaning is assumed for
-/// the opaque word at staking +0x170.
+/// the jail anchor at staking +0x170.
 pub struct StakingHistories {
     pub jailed: HistoryRows<std::collections::BTreeSet<crate::Address>>,
     pub jail_policy: super::membership::HistoryPolicy,
@@ -144,5 +144,28 @@ impl StakingHistories {
         }
         self.stakes
             .tick_retirements(state, self.stake_policy, round, clock, limit, live);
+    }
+}
+
+impl StakingHistories {
+    /// Staking projection of successful hard-fork load (0x3c12910..0x3c1294b).
+    /// The caller holds the jail anchor at staking +0x170 separately.
+    /// Both captures bypass the normal periods. Running the end-block tick
+    /// here would also expire retired signers before the next block.
+    pub fn restore_at_fork(
+        &mut self,
+        state: &mut crate::ValidatorLifecycleState,
+        jail_anchor: &mut u64,
+        round: u64,
+        limit: Option<usize>,
+        live: &crate::DelegationState,
+    ) {
+        self.stakes.anchor = round;
+        self.stakes
+            .capture(round, limit, live, self.stake_policy.capacity);
+        state.restore_jailed_signers();
+        *jail_anchor = round;
+        self.jailed.upsert(round, state.jailed_signers.clone());
+        self.jailed.retain_latest(self.jail_policy.capacity);
     }
 }

@@ -33,6 +33,7 @@ pub enum Syntax {
     ExpectedIdent = 9,
     ExpectedValue = 10,
     InvalidNumber = 13,
+    NumberOutOfRange = 14,
     KeyMustBeString = 0x11,
     TrailingComma = 0x15,
     TrailingCharacters = 0x16,
@@ -558,13 +559,17 @@ pub enum UnexpectedNumber {
 /// Continue Unexpected::NumberReader on the same input, including whitespace.
 /// Like the native wrong-type path this stops before unrelated trailing bytes.
 pub fn read_unexpected_number(input: &[u8]) -> Result<UnexpectedNumber, Syntax> {
-    number_prefix(input, |_, index, _| Ok(UnexpectedNumber::Fraction(index)))
+    number_prefix(input, Stage::Integer)
 }
 
-fn number_prefix(
-    input: &[u8],
-    fraction: impl FnOnce(&[u8], usize, u64) -> Result<UnexpectedNumber, Syntax>,
-) -> Result<UnexpectedNumber, Syntax> {
+#[derive(Clone, Copy)]
+enum Stage {
+    Integer,
+    Decimal,
+    Exponent,
+}
+
+fn number_prefix(input: &[u8], stage: Stage) -> Result<UnexpectedNumber, Syntax> {
     use UnexpectedNumber::*;
     let token = skip_space(input);
     let negative = token.starts_with(b"-");
@@ -576,7 +581,11 @@ fn number_prefix(
     let mut magnitude = u64::from(first - b'0');
     for (index, &byte) in token.iter().enumerate().skip(start + 1) {
         match byte {
-            b'.' => return fraction(token, index, magnitude),
+            b'.' if matches!(stage, Stage::Integer) => return Ok(Fraction(index)),
+            b'.' => return fraction(token, index, magnitude, stage),
+            b'e' | b'E' if matches!(stage, Stage::Exponent) => {
+                return exponent(token, index, magnitude, 0)
+            }
             b'e' | b'E' => return Ok(Exponent(index)),
             b'0'..=b'9' => {
                 if first == b'0' {
@@ -624,47 +633,113 @@ fn unexpected_number_boundaries() {
 /// Resolve fractional payloads after NumberReader, stopping at exponents
 /// and long integer continuations. Offsets exclude leading whitespace.
 pub fn read_decimal_payload(input: &[u8]) -> Result<UnexpectedNumber, Syntax> {
-    number_prefix(input, |token, dot, mut magnitude| {
-        let mut end = dot + 1;
-        if !token.get(end).ok_or(Syntax::EofInValue)?.is_ascii_digit() {
-            return Err(Syntax::InvalidNumber);
-        }
-        let mut scale = 0i32;
-        while let Some(&digit) = token.get(end).filter(|b| b.is_ascii_digit()) {
-            let Some(next) = magnitude
-                .checked_mul(10)
-                .and_then(|n| n.checked_add(u64::from(digit - b'0')))
-            else {
-                // 0x5c52460 skips the entire tail without rounding or rescaling.
-                end += token[end..]
-                    .iter()
-                    .take_while(|b| b.is_ascii_digit())
-                    .count();
-                break;
-            };
-            magnitude = next;
-            scale = scale.checked_sub(1).expect("fraction scale overflow");
-            end += 1;
-        }
-        if matches!(token.get(end), Some(b'e' | b'E')) {
-            return Ok(UnexpectedNumber::Exponent(end));
-        }
-        Ok(scaled_decimal(magnitude, scale, token[0] == b'-'))
-    })
+    number_prefix(input, Stage::Decimal)
 }
 
-fn scaled_decimal(magnitude: u64, mut scale: i32, negative: bool) -> UnexpectedNumber {
+/// Resolve NumberReader through exponent scaling. LongInteger indicates
+/// overflow before a decimal point or exponent and remains a handoff.
+pub fn read_number_payload(input: &[u8]) -> Result<UnexpectedNumber, Syntax> {
+    number_prefix(input, Stage::Exponent)
+}
+
+fn fraction(
+    token: &[u8],
+    dot: usize,
+    mut magnitude: u64,
+    stage: Stage,
+) -> Result<UnexpectedNumber, Syntax> {
+    let mut end = dot + 1;
+    if !token.get(end).ok_or(Syntax::EofInValue)?.is_ascii_digit() {
+        return Err(Syntax::InvalidNumber);
+    }
+    let mut scale = 0i32;
+    while let Some(&digit) = token.get(end).filter(|b| b.is_ascii_digit()) {
+        let Some(next) = magnitude
+            .checked_mul(10)
+            .and_then(|n| n.checked_add(u64::from(digit - b'0')))
+        else {
+            // 0x5c52460 skips the entire tail without rounding or rescaling.
+            end += token[end..]
+                .iter()
+                .take_while(|b| b.is_ascii_digit())
+                .count();
+            break;
+        };
+        magnitude = next;
+        scale = scale.checked_sub(1).expect("fraction scale overflow");
+        end += 1;
+    }
+    if matches!(token.get(end), Some(b'e' | b'E')) {
+        if matches!(stage, Stage::Exponent) {
+            return exponent(token, end, magnitude, scale);
+        }
+        return Ok(UnexpectedNumber::Exponent(end));
+    }
+    scaled_decimal(magnitude, scale, token[0] == b'-')
+}
+
+fn exponent(
+    token: &[u8],
+    marker: usize,
+    magnitude: u64,
+    scale: i32,
+) -> Result<UnexpectedNumber, Syntax> {
+    let mut digits = &token[marker + 1..];
+    let subtract = digits.starts_with(b"-");
+    if subtract || digits.starts_with(b"+") {
+        digits = &digits[1..];
+    }
+    if !digits.first().ok_or(Syntax::EofInValue)?.is_ascii_digit() {
+        return Err(Syntax::InvalidNumber);
+    }
+    let negative = token[0] == b'-';
+    let mut power = 0i32;
+    for &digit in digits.iter().take_while(|b| b.is_ascii_digit()) {
+        let Some(next) = power
+            .checked_mul(10)
+            .and_then(|p| p.checked_add(i32::from(digit - b'0')))
+        else {
+            // 0x5c525c0 distinguishes zero significands even for positive overflow.
+            return if subtract || magnitude == 0 {
+                scaled_decimal(0, 0, negative)
+            } else {
+                Err(Syntax::NumberOutOfRange)
+            };
+        };
+        power = next;
+    }
+    let combined = scale.saturating_add(if subtract { -power } else { power });
+    scaled_decimal(magnitude, combined, negative)
+}
+
+fn scaled_decimal(
+    magnitude: u64,
+    mut scale: i32,
+    negative: bool,
+) -> Result<UnexpectedNumber, Syntax> {
     let mut value = magnitude as f64;
     while scale < -308 && value != 0.0 {
         value /= 1e308;
         scale += 308;
     }
     if value != 0.0 {
-        // Round the divisor separately, as in the table at 0x945558.
-        let divisor = format!("1e{}", -scale).parse::<f64>().unwrap();
-        value /= divisor;
+        if scale > 308 {
+            return Err(Syntax::NumberOutOfRange);
+        }
+        // Round the power separately, as in the table at 0x945558.
+        let factor = format!("1e{}", scale.abs()).parse::<f64>().unwrap();
+        if scale < 0 {
+            value /= factor;
+        } else {
+            value *= factor;
+            if value.is_infinite() {
+                return Err(Syntax::NumberOutOfRange);
+            }
+        }
     }
-    UnexpectedNumber::FloatBits((if negative { -value } else { value }).to_bits())
+    Ok(UnexpectedNumber::FloatBits(
+        (if negative { -value } else { value }).to_bits(),
+    ))
 }
 
 #[test]
@@ -680,4 +755,19 @@ fn fractional_digits_and_scale() {
         parse(format!("0.{}5", "0".repeat(323)).as_bytes()),
         Ok(FloatBits(1))
     );
+}
+
+#[test]
+fn exponent_errors_and_signed_underflow() {
+    use UnexpectedNumber::FloatBits;
+    let parse = read_number_payload;
+    assert_eq!(parse(b"1E+"), Err(Syntax::EofInValue));
+    assert_eq!(parse(b"0.1e-]"), Err(Syntax::InvalidNumber));
+    assert_eq!(parse(b" 1.25E+2,"), Ok(FloatBits(125f64.to_bits())));
+    assert_eq!(parse(b"1e308"), Ok(FloatBits(1e308f64.to_bits())));
+    assert_eq!(parse(b"2e308"), Err(Syntax::NumberOutOfRange));
+    assert_eq!(parse(b"1e2147483648"), Err(Syntax::NumberOutOfRange));
+    assert_eq!(parse(b"-0e2147483648"), Ok(FloatBits(1 << 63)));
+    assert_eq!(parse(b"-1.23e-2147483647"), Ok(FloatBits(1 << 63)));
+    assert_eq!(parse(b"-1e-2147483648"), Ok(FloatBits(1 << 63)));
 }

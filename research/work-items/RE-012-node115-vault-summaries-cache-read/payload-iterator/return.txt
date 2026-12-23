@@ -1,0 +1,22 @@
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002a4a8a4
+ 2a4a8a4:	48 8b 84 24 80 00 00 	mov    rax,QWORD PTR [rsp+0x80]
+ 2a4a8ab:	00
+ 2a4a8ac:	48 8b 8c 24 c8 00 00 	mov    rcx,QWORD PTR [rsp+0xc8]
+ 2a4a8b3:	00
+ 2a4a8b4:	48 89 41 10          	mov    QWORD PTR [rcx+0x10],rax
+ 2a4a8b8:	0f 28 44 24 70       	movaps xmm0,XMMWORD PTR [rsp+0x70]
+ 2a4a8bd:	0f 11 01             	movups XMMWORD PTR [rcx],xmm0
+ 2a4a8c0:	48 81 c4 f8 00 00 00 	add    rsp,0xf8
+ 2a4a8c7:	5b                   	pop    rbx
+ 2a4a8c8:	41 5c                	pop    r12
+ 2a4a8ca:	41 5d                	pop    r13
+ 2a4a8cc:	41 5e                	pop    r14
+ 2a4a8ce:	41 5f                	pop    r15
+ 2a4a8d0:	5d                   	pop    rbp
+ 2a4a8d1:	c3                   	ret

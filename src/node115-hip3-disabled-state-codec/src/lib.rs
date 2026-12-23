@@ -234,3 +234,75 @@ impl DisabledState {
         })
     }
 }
+
+/// Failures in the string portion of a disabled-state JSON key.
+#[derive(Debug, PartialEq, Eq)]
+pub enum StringError<E> {
+    Eof,
+    Control,
+    InvalidEscape,
+    Unicode(E),
+}
+
+impl DisabledState {
+    /// Read a key in a UTF-8 document. The Unicode callback receives the
+    /// suffix after each backslash-u and must leave the unconsumed suffix.
+    /// The byte cursor must begin just after the opening brace.
+    pub fn read_json_key_str<'a, E>(
+        input: &'a str,
+        cursor: &mut usize,
+        mut unicode: impl FnMut(&mut &'a str) -> Result<char, E>,
+    ) -> Result<Self, alloc::boxed::Box<Located<StringError<E>>>> {
+        use alloc::{borrow::Cow, string::String};
+        Self::read_json_key_at(input.as_bytes(), cursor, |rest| {
+            let mut scratch = String::new();
+            let failure = |kind, left: usize| {
+                Located::at(
+                    KeyError::String(kind),
+                    &input.as_bytes()[..input.len() - left],
+                )
+            };
+            loop {
+                let text = &input[input.len() - rest.len()..];
+                let Some(n) = rest
+                    .iter()
+                    .position(|&b| matches!(b, 0..=31 | b'"' | b'\\'))
+                else {
+                    *rest = &[];
+                    return Err(failure(StringError::Eof, rest.len()));
+                };
+                let chunk = &text[..n];
+                let stop = rest[n];
+                *rest = &rest[n + 1..];
+                match stop {
+                    b'"' if scratch.is_empty() => return Ok(Cow::Borrowed(chunk)),
+                    b'"' => {
+                        scratch.push_str(chunk);
+                        return Ok(Cow::Owned(scratch));
+                    }
+                    b'\\' => scratch.push_str(chunk),
+                    _ => return Err(failure(StringError::Control, rest.len())),
+                }
+                let Some((&escape, tail)) = rest.split_first() else {
+                    return Err(failure(StringError::Eof, rest.len()));
+                };
+                *rest = tail;
+                scratch.push(match escape {
+                    b'"' | b'/' | b'\\' => escape as char,
+                    b'b' => '\x08',
+                    b'f' => '\x0c',
+                    b'n' => '\n',
+                    b'r' => '\r',
+                    b't' => '\t',
+                    b'u' => {
+                        let mut after = &input[input.len() - tail.len()..];
+                        let result = unicode(&mut after);
+                        *rest = after.as_bytes();
+                        result.map_err(|e| failure(StringError::Unicode(e), rest.len()))?
+                    }
+                    _ => return Err(failure(StringError::InvalidEscape, rest.len())),
+                });
+            }
+        })
+    }
+}
