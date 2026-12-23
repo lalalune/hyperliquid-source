@@ -1,0 +1,117 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": [
+  "spot",
+  "stream",
+  "u8"
+ ],
+ "metrics": {
+  "bytes": 1840,
+  "sections": 5,
+  "consumers": 5,
+  "cells": 460,
+  "references": 5,
+  "bases": 5,
+  "wrong_with_first_base": 0,
+  "small": 0,
+  "distinct_code_hashes": 3,
+  "multiple_bases": 0
+ },
+ "sections": [
+  {
+   "va": "0x6095dc",
+   "size": 368,
+   "build": "spot",
+   "consumer": "0x2bcbbf0",
+   "length": 10613,
+   "component": "action-wire",
+   "dependency": null,
+   "symbol": "dispatch",
+   "input_sha256": "ddeaba4037a4def64bafc47a13c2f06fc6eaaf9cc4903badcb42847f6cb78e17",
+   "refs": [
+    [
+     26,
+     0,
+     "488d05cbd9a3fd"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x60974c",
+   "size": 368,
+   "build": "spot",
+   "consumer": "0x2bce570",
+   "length": 10613,
+   "component": "action-wire",
+   "dependency": null,
+   "symbol": "dispatch",
+   "input_sha256": "ddeaba4037a4def64bafc47a13c2f06fc6eaaf9cc4903badcb42847f6cb78e17",
+   "refs": [
+    [
+     26,
+     0,
+     "488d05bbb1a3fd"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x609d90",
+   "size": 368,
+   "build": "u8",
+   "consumer": "0x2bd8480",
+   "length": 9011,
+   "component": "action-wire",
+   "dependency": null,
+   "symbol": "_ZN38node115_alt_trading_action_deserialize1_104_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..Action$GT$11deserialize",
+   "input_sha256": "f947bc6f158d4915106270cd583d5f551f5a619d5985b8b68cf9bf6912ddcdc6",
+   "refs": [
+    [
+     248,
+     0,
+     "488d0d1118a3fd"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x799f5c",
+   "size": 368,
+   "build": "stream",
+   "consumer": "0x36b1600",
+   "length": 10621,
+   "component": "action-wire",
+   "dependency": null,
+   "symbol": "dispatch",
+   "input_sha256": "ec7903d7b98869d37a3393b4d92519448b5da066c72aea5d97706a4c2b6e7953",
+   "refs": [
+    [
+     26,
+     0,
+     "488d053b890efd"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x79a0cc",
+   "size": 368,
+   "build": "stream",
+   "consumer": "0x36b3f80",
+   "length": 10621,
+   "component": "action-wire",
+   "dependency": null,
+   "symbol": "dispatch",
+   "input_sha256": "ec7903d7b98869d37a3393b4d92519448b5da066c72aea5d97706a4c2b6e7953",
+   "refs": [
+    [
+     26,
+     0,
+     "488d052b610efd"
+    ]
+   ],
+   "secondary_cells": 0
+  }
+ ]
+}

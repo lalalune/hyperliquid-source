@@ -1,0 +1,93 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": [
+  "upper",
+  "ref"
+ ],
+ "metrics": {
+  "bytes": 1176,
+  "sections": 3,
+  "consumers": 3,
+  "cells": 294,
+  "references": 6,
+  "bases": 6,
+  "wrong_with_first_base": 206,
+  "small": 0,
+  "distinct_code_hashes": 3,
+  "multiple_bases": 3
+ },
+ "sections": [
+  {
+   "va": "0x609a2c",
+   "size": 500,
+   "build": "ref",
+   "consumer": "0x2bd34f0",
+   "length": 11126,
+   "component": "action-wire",
+   "dependency": null,
+   "symbol": "_ZN38node115_alt_trading_action_deserialize1_104_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..Action$GT$11deserialize",
+   "input_sha256": "92234b111f1bd3b1a79cc1e06e107fb4209dc53f8602606c3b0e47ce4ac5c3ec",
+   "refs": [
+    [
+     210,
+     0,
+     "488d356364a3fd"
+    ],
+    [
+     1131,
+     132,
+     "488d0d4e61a3fd"
+    ]
+   ],
+   "secondary_cells": 92
+  },
+  {
+   "va": "0x79a7fc",
+   "size": 500,
+   "build": "upper",
+   "consumer": "0x36bf4f0",
+   "length": 11072,
+   "component": "action-wire",
+   "dependency": null,
+   "symbol": "_ZN38node115_alt_trading_action_deserialize1_104_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..Action$GT$11deserialize",
+   "input_sha256": "a8e0c40b937185ecf53852dea07bff105535efafce14bb6d10f10a1658aa28ea",
+   "refs": [
+    [
+     210,
+     0,
+     "488d3533b20dfd"
+    ],
+    [
+     1127,
+     132,
+     "488d0d22af0dfd"
+    ]
+   ],
+   "secondary_cells": 92
+  },
+  {
+   "va": "0x7a45c8",
+   "size": 176,
+   "build": "upper",
+   "consumer": "0x3960480",
+   "length": 5179,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any",
+   "input_sha256": "11ac48df47b169e087680499f4070ab2bdd5952c6ee4d22f3b39465978c91ee5",
+   "refs": [
+    [
+     23,
+     0,
+     "488d0d2a41e4fc"
+    ],
+    [
+     573,
+     88,
+     "488d0d5c3fe4fc"
+    ]
+   ],
+   "secondary_cells": 22
+  }
+ ]
+}
