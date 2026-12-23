@@ -17,6 +17,7 @@ from dboptions_groups_115 import (
     OptionGroup,
     build_dboptions_configurable,
 )
+import dboptions_groups_115 as _mod0545
 
 
 def test_element_size_is_0x30():
@@ -270,3 +271,48 @@ def test_respelled_group_vector_field_keys_refuse():
     assert vec.size == 2
     vec = build_dboptions_configurable()
     assert (vec.size, vec.capacity) == (2, 2)
+
+
+def test_pinned_constants_refused_0545():
+    # SSO_LIMIT rebound put a 16-char name on the other
+    # string path, ELEMENT_SIZE/MAX_SIZE rebound sized
+    # elements and capped growth another way, and
+    # MUTABLE_MAP/IMMUTABLE_ENTRIES rebound registered
+    # another map/count as a ctor group. A refused
+    # register mutates nothing.
+    names = ('SSO_LIMIT', 'ELEMENT_SIZE', 'MAX_SIZE',
+             'MUTABLE_MAP', 'MUTABLE_ENTRIES',
+             'IMMUTABLE_MAP', 'IMMUTABLE_ENTRIES')
+    saved = {name: getattr(_mod0545, name) for name in names}
+    try:
+        for field in names:
+            vec = GroupVector()
+            setattr(_mod0545, field, 0)
+            try:
+                vec.register("MutableDBOptions", 0x20,
+                             0x6506DC0, 19)
+            except ValueError as exc:
+                assert "not the pinned value" in str(exc), field
+            else:
+                raise AssertionError(
+                    "tampered %s accepted" % field)
+            finally:
+                setattr(_mod0545, field, saved[field])
+            assert vec.size == 0 and vec.capacity == 0
+        del _mod0545.MUTABLE_MAP
+        try:
+            build_dboptions_configurable()
+        except ValueError as exc:
+            assert "not the pinned value" in str(exc)
+        else:
+            raise AssertionError("deleted MUTABLE_MAP accepted")
+    finally:
+        for name, value in saved.items():
+            setattr(_mod0545, name, value)
+    vec = build_dboptions_configurable()
+    assert [g.name for g in vec.groups] == [
+        "MutableDBOptions", "ImmutableDBOptions"]
+    assert vec.byte_size == 2 * 0x30
+    assert all(g.heap_backed for g in vec.groups)
+    assert vec.groups[0].map_addr == 0x6506DC0
+    assert vec.groups[1].map_entries == 81
