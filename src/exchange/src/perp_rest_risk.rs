@@ -324,6 +324,13 @@ impl Exchange {
             .cancel_order_at(user, oid, window, sink)
             .map_err(RestCancelError::Book)?;
         let after = book.open_order_count(user);
+        // An activated trailing order (kind 10) leaves the trailing counts
+        // (0x5913430; RE-006-i3915-trailing-scan, `rest_then_cancel`).
+        if self.open_orders.perp_triggered.remove(&(asset, oid))
+            == Some(node115_orderbook::OrderDescription::TrailingStopMarket)
+        {
+            self.open_orders.perp_trailing.release(*user);
+        }
         let delta = RestDelta::reservation(asset, &removed);
         self.finish_perp_removal(delta, before, after, report)
             .map_err(RestCancelError::AfterUnlink)?;

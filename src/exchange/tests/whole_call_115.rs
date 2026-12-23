@@ -57,6 +57,10 @@ const ACTIVATION_CANCEL_MAP: &str = include_str!("data/activate_cancel_map_115.t
 /// `research/work-items/RE-006-i3915-trailing-activation/vectors.tsv`. Its Ok
 /// activations already carry the decoded per-owner map.
 const TRAILING_VECTORS: &str = include_str!("data/trailing_115.tsv");
+/// The stored-order scan 0x591c1e0 with `mark`, `scan` and `sweep`, a copy of
+/// `research/work-items/RE-006-i3915-trailing-scan/vectors.tsv`. A `sweep`
+/// prints the scan, then each activation it makes as its own `>` operation.
+const SCAN_VECTORS: &str = include_str!("data/scan_115.tsv");
 const ASSET: PerpAsset = PerpAsset(0);
 const EPOCH_DAY: u32 = 0xf6401a;
 
@@ -352,6 +356,19 @@ impl Replay {
             "cancel" => self.cancel(user(f[1]), int(2)),
             "activate" => self.activate(user(f[1]), int(2)),
             "trail" => self.trail(user(f[1]), &f[2..]),
+            // The asset price at clearinghouse row +0x20 (the shaper's and the
+            // scan's price).
+            "mark" => {
+                self.ex
+                    .dex_registry
+                    .get_mut(registry::Pdi(0))
+                    .unwrap()
+                    .clearinghouse
+                    .oracle_prices[0] = int(1) as i64;
+                return vec![];
+            }
+            // The activations of a sweep follow as their own operations.
+            "scan" | "sweep" => self.scan(),
             // The trailing limit at exchange +0xa60.
             "cap" => {
                 self.ex.open_orders.perp_trailing.limit = int(1);
@@ -434,6 +451,8 @@ impl Replay {
             .perp_books
             .get_mut(&ASSET)
             .and_then(|b| b.order_terms(oid));
+        // An activated trigger order keeps its description when cancelled.
+        let kept = self.ex.open_orders.perp_triggered.get(&(ASSET, oid)).copied();
         let result = self
             .ex
             .cancel_perp_rest(ASSET, &who, oid, &mut NoopOverflowSink, |e| panic!("{e:?}"));
@@ -458,7 +477,10 @@ impl Replay {
                     cloid: row.cloid,
                     builder: None,
                 };
-                let closed = self.describe(&request, row.sz, unspecified, 2);
+                let mut closed = self.describe(&request, row.sz, unspecified, 2);
+                if let Some(description) = kept {
+                    closed.description = description;
+                }
                 vec![
                     "reply cancel 2".into(),
                     change(&removal.level_change()),
@@ -554,6 +576,20 @@ impl Replay {
             Err(e) => format!("rust error {e:?}"),
         };
         vec![line]
+    }
+
+    fn scan(&mut self) -> Vec<String> {
+        match self.ex.scan_perp_stored(ASSET) {
+            Ok(None) => vec!["reply scan none".into()],
+            Ok(Some(scan)) => {
+                let mut line = format!("reply scan {} {} {}", scan.mid, scan.price, scan.asset.0);
+                for (who, oid) in &scan.selected {
+                    write!(line, " {}:{oid}", name(who)).unwrap();
+                }
+                vec![line]
+            }
+            Err(e) => vec![format!("rust error {e:?}")],
+        }
     }
 
     fn activate(&mut self, who: Address, oid: u64) -> Vec<String> {
@@ -1148,6 +1184,52 @@ fn rust_trailing_matches_target_call_for_call() {
         failed.len(),
         failed.join("\n")
     );
+}
+
+#[test]
+fn rust_scan_matches_target_call_for_call() {
+    let (operations, failed) = run_vectors(SCAN_VECTORS, "", true);
+    assert!(operations > 0);
+    assert!(
+        failed.is_empty(),
+        "{} of {operations} operations differ\n{}",
+        failed.len(),
+        failed.join("\n")
+    );
+}
+
+/// Each edit of a committed scan line must make its operation differ.
+#[test]
+fn edited_scan_vectors_are_detected() {
+    let edits: [(&str, &str, &str); 7] = [
+        // The selection and its order (sizes 300, 300, 600, 900, 1500).
+        ("reply scan 50000 40000 0 B:105 A:107 C:106 A:104 C:108", "A:107 C:106", "C:106 A:107"),
+        // A price below the trigger (50960) of a sell is selected.
+        ("reply scan 50000 50959 0 A:104", " A:104", ""),
+        // No ask: none.
+        ("reply scan none", "none", "50000 52000 0"),
+        // The midpoint rounds down.
+        ("reply scan 49996 50000 0", "49996", "49997"),
+        // Best follows a rising price; the stored limit follows the trigger.
+        ("trailing A 104 1 400 45865 25000 0 0 2000 0 52000", " 52000", " 51000"),
+        ("trailing A 104 1 400 45865 25000 0 0 2000 0 52000", "45865", "45864"),
+        // A waiting order reaches its activation price: best set, not selected.
+        ("trailing A 104 1 300 44524 25000 0 0 3000 51000 51000", " 51000 51000", " 51000 0"),
+    ];
+    for (line, from, to) in edits {
+        let row = SCAN_VECTORS
+            .lines()
+            .position(|l| l.starts_with(line))
+            .expect(line);
+        let edited: Vec<String> = SCAN_VECTORS
+            .lines()
+            .enumerate()
+            .map(|(i, l)| if i == row { l.replacen(from, to, 1) } else { l.to_owned() })
+            .collect();
+        assert_ne!(edited[row], SCAN_VECTORS.lines().nth(row).unwrap(), "{line}");
+        let (_, failed) = run_vectors(&(edited.join("\n") + "\n"), "", true);
+        assert_eq!(failed.len(), 1, "{line}: {failed:?}");
+    }
 }
 
 /// Each edit of a committed trailing line must make its operation differ.
