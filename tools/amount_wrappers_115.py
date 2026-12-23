@@ -267,6 +267,11 @@ def half_up(flags, lo, mid, hi, digits):
 # ---- execution ----------------------------------------------------------------------
 
 def make_machine(image, kind, case):
+    if kind not in ('const6', 'digits', 'pair', 'asset', 'assetrec') or type(case) is not dict:
+        raise Error('make_machine requires an exact wrapper kind and case dict')
+    _dec = case.get('dec')
+    if type(_dec) not in (tuple, list) or len(_dec) != 4 or any(type(v) is not int or not 0 <= v < 1 << 32 for v in _dec):
+        raise Error('make_machine requires four exact u32 decimal words')
     m = cpu.Machine(image)
     image.panic_targets = {image.slots[s] for s in PANIC_SLOTS}
     sp = cpu.STACK + 0x800
@@ -325,6 +330,8 @@ def make_machine(image, kind, case):
 
 
 def execute(image, entry, kind, case):
+    if type(entry) is not int or entry < 0 or kind not in ('const6', 'digits', 'pair', 'asset', 'assetrec') or type(case) is not dict:
+        raise Error('execute requires exact non-negative int entry, wrapper kind and case dict')
     m = make_machine(image, kind, case)
     try:
         m.run(entry)
