@@ -436,7 +436,7 @@ def main():
                 "src/node115-token-id/src/registry.rs", "src/node115-token-id/src/keccak.rs",
                 "src/node115-sponge-permutation/lib.rs"]:
         inputs[rel] = sha((ROOT / rel).read_bytes())
-    records = dump(dict(target_sha256=SHA, inputs=inputs, records=[row], dynamic=dyn,
+    records = dump(dict(target_sha256=SHA, inputs=inputs, records=[dict(row, source_offset=0)], dynamic=dyn,
                         requests=incoming, support=other, controls=controls, tag_control=bad))
     for name, contents in [("records.json", records), ("body.bin", code), ("target.asm", asm(image))]:
         if args.write:
