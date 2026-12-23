@@ -16,7 +16,7 @@ class L1MapRecordDrops(unittest.TestCase):
         return p.stdout
 
     def test_saved_windows_and_one_bit_controls(self):
-        self.assertIn("verified 4 windows 1448 bytes 1348 raw-equal", self.run_script(PACKET / "packet.py", "--verify"))
+        self.assertIn("verified 6 windows 1980 bytes 1830 raw-equal", self.run_script(PACKET / "packet.py", "--verify"))
 
     def test_registered_windows_are_the_packet_windows(self):
         shard = json.loads((ROOT / "research/byte-windows/dep-rust-core-p03.json").read_text())

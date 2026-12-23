@@ -1,13 +1,12 @@
 // MIT. Clean-room harness, issue 11390 (rust-core-p03): drop glue of records that each hold two L1Maps of Copy rows.
-// #115 windows: R2 0x2301c00 0x594bc90 (362 B), R3 0x23119a0 0x5957790 (362 B). R1 (0x23038a0 0x594d070, 266 B) does not
-// match yet and is kept here only as a lead (276 B at 16 codegen units, 213 B at 1).
+// #115 windows: R1 0x23038a0 0x594d070 (266 B), R2 0x2301c00 0x594bc90 (362 B), R3 0x23119a0 0x5957790 (362 B).
 // Layout facts from #115 (row sizes from the deallocation sizes, map offsets from the loads):
 //   R1: L1Map of 104-byte rows at +0 (B-tree drop inline), L1Map of 72-byte rows at +0x20 (B-tree drop out of line)
 //   R2: L1Map of 32-byte rows at +0, L1Map of 20-byte rows at +0x20 (both inline)
 //   R3: 8 bytes without drop, L1Map of 16-byte rows at +8, L1Map of 40-byte rows at +0x28 (both inline)
 // Row types are layout-equivalent stand-ins; the node types are not known. repr(C) fixes the field order.
 // rows_* are never-inlined into_iter().collect() users that make rustc inline a B-tree drop (shared finding);
-// pin and drop_two keep each record drop out of line; keep_72 is an extra user of the map whose B-tree drop #115 keeps out of line (build devices).
+// pin and drop_two keep each record drop out of line; keep_72 and keep_72b are extra users of the B-tree whose drop #115 keeps out of line (build devices).
 // codegen-units = 1 (Cargo.toml) is also a build device: with the B-tree helpers in the same module as the drop, the
 // block layout is the one #115 has (deque branch as the fall-through). The unit split of the node is not known.
 #![forbid(unsafe_code)]
@@ -52,7 +51,9 @@ fn rows_16(m: BTreeMap<K16, V16>) -> Vec<(K16, V16)> { m.into_iter().collect() }
 #[inline(never)]
 fn rows_40(m: BTreeMap<K40, V40>) -> Vec<(K40, V40)> { m.into_iter().collect() }
 #[inline(never)]
-fn keep_72(s: L1Map<K72, V72>) -> usize { match &s { L1Map::Small(d) => d.len(), L1Map::Large(m) => m.len() } }
+fn keep_72(s: BTreeMap<K72, V72>) -> usize { s.len() }
+#[inline(never)]
+fn keep_72b(s: BTreeMap<K72, V72>) -> usize { s.len() + 1 }
 
 #[inline(never)]
 fn pin<T>() -> usize { black_box(std::ptr::drop_in_place::<T> as *const () as usize) }
@@ -68,8 +69,7 @@ fn main() {
     drop_two(mk2(k + 1), mk2(k + 2));
     drop_two(mk3(k + 1), mk3(k + 2));
     println!("{} {} {}", pin::<R1>(), pin::<R2>(), pin::<R3>());
-    println!("{}", keep_72(black_box(mk1(k + 3)).m2));
-    println!("{}", keep_72(black_box(mk(k + 4, [1; 24], [2; 6]))));
+    println!("{} {}", keep_72(black_box(BTreeMap::from([([1; 24], [2; 6])]))), keep_72b(black_box(BTreeMap::from([([3; 24], [2; 6])]))));
     println!("{} {} {}", rows_104(black_box(BTreeMap::from([([k as u8; 20], [1; 10])]))).len(),
         rows_32(black_box(BTreeMap::from([([k as u8; 20], 1)]))).len(), rows_20(black_box(BTreeMap::from([([k as u8; 16], 1)]))).len());
     println!("{} {}", rows_16(black_box(BTreeMap::from([(k as u64, 1)]))).len(), rows_40(black_box(BTreeMap::from([(k as u64, [1; 4])]))).len());
