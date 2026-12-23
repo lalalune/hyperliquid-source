@@ -121,8 +121,8 @@ class ExchangeOwnedInventory(unittest.TestCase):
 
     def test_caller_evidence_rule(self):
         rows = [r for r in self.rows if r["state"] == "owned-caller-evidence"]
-        self.assertEqual(len(rows), 137)
-        self.assertEqual(sum(int(r["bytes"]) for r in rows), 280403)
+        self.assertEqual(len(rows), 138)
+        self.assertEqual(sum(int(r["bytes"]) for r in rows), 281333)
         for row in rows:
             self.assertEqual(row["registry"], "uncompared", row["start"])
             self.assertTrue(row["type_owner_evidence"].startswith("caller-evidence: "), row["start"])
@@ -137,7 +137,7 @@ class ExchangeOwnedInventory(unittest.TestCase):
         self.assertEqual(decision["0x52a7fc0"], "dependency-generic")
         self.assertEqual(set(decision.values()), {"dependency-generic", "dependency", "other-component", "closure-of-caller"})
         generic = [r for r in left if r["decision"] == "dependency-generic"]
-        self.assertEqual((len(generic), sum(int(r["bytes"]) for r in generic)), (99, 91887))
+        self.assertEqual((len(generic), sum(int(r["bytes"]) for r in generic)), (94, 88410))
 
     def test_open_rows_by_callers(self):
         rows = [r for r in self.rows if r["state"] == "owned-open-callers"]
@@ -145,7 +145,7 @@ class ExchangeOwnedInventory(unittest.TestCase):
                          ["0x2c21ec0", "0x2c5bac0", "0x2c5d4b0", "0x55d7010", "0x55d8810"])
         for row in rows:
             self.assertTrue(row["exchange_locations"], row["start"])
-        self.assertEqual(sum(1 for r in self.rows if r["state"] == "open-location-shared-line"), 9)
+        self.assertEqual(sum(1 for r in self.rows if r["state"] == "open-location-shared-line"), 0)
 
     def test_generic_instance_rule(self):
         rows = [r for r in self.rows if r["state"] == "owned-generic-instance"]
@@ -163,6 +163,30 @@ class ExchangeOwnedInventory(unittest.TestCase):
                           "0x2c91f80", "0x2c92600"])
         state = {r["start"]: r["state"] for r in self.rows}
         self.assertEqual(state["0x22e8390"], "owned-caller-evidence")
+
+    def test_copy_instance_rule(self):
+        rows = [r for r in self.rows if r["state"] == "owned-copy-instance"]
+        self.assertEqual(sorted(r["start"] for r in rows),
+                         ["0x2c6a640", "0x2c6b3b0", "0x55f7090", "0x55f7e00", "0x55f8b70", "0x55f9290"])
+        self.assertEqual(sorted(int(r["bytes"]) for r in rows), [1813] * 3 + [1834] * 3)
+        where = self.mod.locations()
+        for row in rows:
+            self.assertEqual(row["exchange_locations"], "exchange/impl_trading.rs:401", row["start"])
+            self.assertIn("first call 0x1562120, after the line 0x1680c10, 9 callers", row["type_owner_evidence"])
+            tokens = self.mod.call_tokens(int(row["start"], 16), where)
+            line = next(t for t in tokens if not isinstance(t, int) and t[0].endswith("impl_trading.rs"))
+            self.assertEqual(next(t for t in tokens if isinstance(t, int)), 0x1562120, row["start"])
+            self.assertEqual(next(t for t in tokens[tokens.index(line) + 1:] if isinstance(t, int)), 0x1680C10)
+
+    def test_caller_chain_rule(self):
+        rows = {r["start"]: r for r in self.rows if r["state"] == "other-caller-chain"}
+        self.assertEqual(sorted(rows), ["0x4fcb590", "0x5af2180", "0x5af3990"])
+        self.assertTrue(rows["0x5af2180"]["type_owner_evidence"].startswith("caller chain risk: "))
+        self.assertTrue(rows["0x5af3990"]["type_owner_evidence"].startswith("caller chain risk: "))
+        self.assertEqual(rows["0x4fcb590"]["type_owner_evidence"], "caller chain node-runtime: 0x5a6e1e0:node-runtime")
+        windows = {w["start"]: w for w in load_registry(ROOT)["windows"] if w.get("target") == "node115"}
+        for start in (0x5AF0760, 0x5AF1060, 0x5AF0BE0, 0x5AF14E0):
+            self.assertEqual(windows[start]["component"], "risk")
 
     def test_corrected_owners(self):
         windows = {w["start"]: w for w in load_registry(ROOT)["windows"] if w.get("target") == "node115"}

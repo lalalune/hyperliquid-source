@@ -42,6 +42,8 @@ def section(name):
 
 CODE_COPIES = 3
 GENERIC_MIN = 3
+GENERIC_MAX = 2  # rule 15: at most two instances (such as perp and spot)
+CHAIN_DEPTH = 4  # rule 16
 TEXT, GOT = section(".text"), section(".got")
 
 
@@ -238,6 +240,12 @@ def build():
             row[3] = "owned-generic-instance"
             row[8] = frames[start]
             owned.add(start)
+    # Rule 15: a shared line held only by whole code copies of instances that share their call frame.
+    for start, evidence in copy_instances(data, where, windows, incoming, copies, patterns).items():
+        for row in rows:
+            if row[0] == hex(start) and row[3] == "open-location-shared-line":
+                row[3], row[8] = "owned-copy-instance", evidence
+                owned.add(start)
     # The closure an instance calls (a callee called only by instances, and by fewer than GENERIC_MIN of them) is
     # the code of the instance's caller: it is not owned, and rule 12 does not reach through it.
     hits = collections.Counter(t for m in frames for t in code[m] if t != m)
@@ -279,6 +287,12 @@ def build():
                                "closure-of-caller" if start in closures else
                                "other-component" if specific or start in elsewhere else
                                "dependency" if start in specialized else "dependency-generic"])
+    # Rule 16: an open row that only another component's code reaches.
+    for row in rows:
+        if row[3] == "open-location-shared-line":
+            found = caller_chain(int(row[0], 16), data, where, windows, incoming, copies, patterns, owned)
+            if found:
+                row[3], row[8] = "other-caller-chain", found
     rows.sort(key=lambda r: int(r[0], 16))
     shared = sorted((x[0].split("/src/")[-1], x[1], n) for x, n in copies.items()
                     if n > CODE_COPIES and component_of(x[0], patterns) == "exchange")
@@ -565,6 +579,72 @@ def generic_frames(rows, data, where, windows, incoming, copies, patterns):
             out[m] = "generic frame %s:%d, first call 0x%x, after the line 0x%x, %d instances, %d callers" % (
                 line[0].split("/src/")[-1], line[1], first, after, len(members), len(callers))
     return out
+
+
+def copy_instances(data, where, windows, incoming, copies, patterns):
+    """Rule 15: a shared exchange line (rule 3) whose holders fall into size classes of exactly CODE_COPIES
+    functions each, at most GENERIC_MAX classes, where every holder makes the same first call and the same call
+    right after the line (a foundation callee is allowed here, unlike rule 14), and the holders have at least
+    GENERIC_MIN different callers. Each class is one function compiled once per code copy, the classes are
+    instances of one generic exchange function: the line is not a helper inlined into hosts of other sizes."""
+    holders = collections.defaultdict(list)
+    for start, refs in data.items():
+        for x in {where[y] for y in refs if y in where}:
+            if copies[x] > CODE_COPIES and component_of(x[0], patterns) == "exchange":
+                holders[x[:2]].append(start)
+    out = {}
+    for line, members in holders.items():
+        sizes = collections.Counter(ENDS[m] - m for m in members)
+        if len(sizes) > GENERIC_MAX or any(n != CODE_COPIES for n in sizes.values()):
+            continue
+        frames = set()
+        for m in members:
+            tokens = call_tokens(m, where)
+            at = tokens.index(line)
+            frames.add((next((t for t in tokens if isinstance(t, int)), None),
+                        next((t for t in tokens[at + 1:] if isinstance(t, int)), None)))
+        callers = set().union(*(incoming[m] for m in members)) - set(members)
+        if len(frames) != 1 or None in next(iter(frames)) or len(callers) < GENERIC_MIN:
+            continue
+        first, after = next(iter(frames))
+        for m in members:
+            out[m] = "copy instance %s:%d, sizes %s, first call 0x%x, after the line 0x%x, %d callers" % (
+                line[0].split("/src/")[-1], line[1], "/".join(str(k) for k in sorted(sizes)), first, after,
+                len(callers))
+    return out
+
+
+def caller_chain(start, data, where, windows, incoming, copies, patterns, owned):
+    """Rule 16: walk up from an open row through callers that decide nothing (not registered, or registered with a
+    dependency tag or as foundation, and no Location of a component other than foundation seen in at most
+    CODE_COPIES functions), at most CHAIN_DEPTH steps. Every caller that decides names its owner: owned or registered
+    exchange, a registered component, or the components of its specific Locations. When all of them name one
+    component other than exchange, the row is that component's code, which inlined the exchange line."""
+    seen, level, owners, deciders = {start}, {start}, set(), []
+    for _ in range(CHAIN_DEPTH):
+        up = set()
+        for f in level:
+            for c in incoming[f] - seen:
+                seen.add(c)
+                w = windows.get(c)
+                if c in owned or (w and w["component"] == "exchange" and not w.get("dependency")):
+                    return ""
+                if w and not w.get("dependency") and w["component"] != "foundation":
+                    owners.add(w["component"])
+                    deciders.append("0x%x:%s" % (c, w["component"]))
+                    continue
+                specific = specific_owner(c, data, where, patterns, copies) - {"foundation"}
+                if specific:
+                    owners |= specific
+                    deciders.append("0x%x:%s" % (c, "+".join(sorted(specific))))
+                    continue
+                up.add(c)
+        level = up
+        if not level:
+            break
+    if level or len(owners) != 1:
+        return ""
+    return "caller chain %s: %s" % (next(iter(owners)), " ".join(sorted(deciders)))
 
 
 def render(header, rows):
