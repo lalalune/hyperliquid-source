@@ -15539,6 +15539,174 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-info-profiled-read-2a46780",
+      "component": "info-api",
+      "target": "node115",
+      "start": 44328832,
+      "end": 44330471,
+      "evidence": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+      "target_body_sha256": "b31d95da8276106867718c1c68107f58b32f0c268b5ef7f0f3bb91e2ec656a65",
+      "label": "perpConciseAnnotations read closure under the profiled lock (0x2a46780)",
+      "source_kind": "Independent Rust profiled lock read",
+      "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-profiled-reply-reads-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1639,
+        "body_sha256": "fd8d48abb8163f275f3c7fa0340c7c43a287829eddcf675c4e0f2d1e21d187a9"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+        "pointer": [
+          "windows",
+          0,
+          "compiler",
+          "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-profiled-read-2a5b250",
+      "component": "info-api",
+      "target": "node115",
+      "start": 44413520,
+      "end": 44415159,
+      "evidence": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+      "target_body_sha256": "2ad0971773481c3e85840c8a30720577d0b4b887d8bdab7e4726fbba07af3142",
+      "label": "tokenConciseAnnotations read closure under the profiled lock (0x2a5b250)",
+      "source_kind": "Independent Rust profiled lock read",
+      "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-profiled-reply-reads-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 1639,
+        "length": 1639,
+        "body_sha256": "fd8d48abb8163f275f3c7fa0340c7c43a287829eddcf675c4e0f2d1e21d187a9"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+        "pointer": [
+          "windows",
+          1,
+          "compiler",
+          "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-profiled-read-2a3f080",
+      "component": "info-api",
+      "target": "node115",
+      "start": 44298368,
+      "end": 44300007,
+      "evidence": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+      "target_body_sha256": "6333c76468ee1c1fc97ca30be5949ef84d77703dbdad7049770cd0ea5c8cf841",
+      "label": "perpCategories read closure under the profiled lock (0x2a3f080)",
+      "source_kind": "Independent Rust profiled lock read",
+      "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-profiled-reply-reads-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 3278,
+        "length": 1639,
+        "body_sha256": "fd8d48abb8163f275f3c7fa0340c7c43a287829eddcf675c4e0f2d1e21d187a9"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+        "pointer": [
+          "windows",
+          2,
+          "compiler",
+          "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-profiled-read-2a38440",
+      "component": "info-api",
+      "target": "node115",
+      "start": 44270656,
+      "end": 44272111,
+      "evidence": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+      "target_body_sha256": "d61681c3aa855035678577de07912eee66a144c33840415562eb5339b683cbb2",
+      "label": "eth_usingBigBlocks flag read closure under the profiled lock (0x2a38440)",
+      "source_kind": "Independent Rust profiled lock read",
+      "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-profiled-reply-reads-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 4917,
+        "length": 1455,
+        "body_sha256": "8980338240482bd8142cc5ec93792a31be2d945da8cd1df4941683bae4b92883"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+        "pointer": [
+          "windows",
+          3,
+          "compiler",
+          "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-profiled-read-2a59830",
+      "component": "info-api",
+      "target": "node115",
+      "start": 44406832,
+      "end": 44408461,
+      "evidence": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+      "target_body_sha256": "c84f0cd35f84ad63497f64c0ab31b1db0909c761ad3f21089c4dcb5b378b243c",
+      "label": "validatorL1Votes read closure under the profiled lock (0x2a59830)",
+      "source_kind": "Independent Rust profiled lock read",
+      "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-profiled-reply-reads-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 6372,
+        "length": 1629,
+        "body_sha256": "1f3a56cbb6c0ed077c6968eaede61d14de4e21d1a91cbb8dbb5c3b748d1765d3"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+        "pointer": [
+          "windows",
+          4,
+          "compiler",
+          "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-profiled-read-2a36bc0",
+      "component": "info-api",
+      "target": "node115",
+      "start": 44264384,
+      "end": 44266084,
+      "evidence": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+      "target_body_sha256": "2c336a38c8832c4a3632dd43cce59a9c97892258febd9c17d7605263633433e9",
+      "label": "allPerpMetas read closure under the profiled lock (0x2a36bc0)",
+      "source_kind": "Independent Rust profiled lock read",
+      "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-profiled-reply-reads-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 8001,
+        "length": 1700,
+        "body_sha256": "f5bf65b38c293cf1151c31fb40567a1f96a5ec7188d4d3be63d622640857dcb8"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+        "pointer": [
+          "windows",
+          5,
+          "compiler",
+          "fields"
+        ]
+      }
     }
   ]
 }
