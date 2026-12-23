@@ -27,3 +27,13 @@ pub fn release_unit(a: std::sync::Arc<()>) -> usize {
     drop(a);
     n
 }
+
+/// Arc payloads of the consensus struct stand-in (src/bin/cons.rs); Arc::drop_slow is instantiated here.
+pub struct A(pub Vec<u8>);
+pub struct B(pub Vec<u16>);
+pub struct C(pub Vec<u32>);
+pub fn release_abc(a: std::sync::Arc<A>, b: std::sync::Arc<B>, c: std::sync::Arc<C>) -> usize {
+    let n = a.0.len() + b.0.len() + c.0.len();
+    drop((a, b, c));
+    n
+}
