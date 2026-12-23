@@ -1,5 +1,5 @@
 RE-002 rust-core drop glue (rust-core-p07): raw log (static only; the captured binary is never executed)
-2026-12-23T02:44Z
+2026-12-23T04:18Z
 
 $ rustc +1.95.0 -V
 rustc 1.95.0 (59807616e 2026-04-14)
@@ -8,35 +8,43 @@ $ sha256sum artifacts/node/115/hl-node
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
 
 $ sha256sum research/work-items/RE-002-i3929-rust-core-p07-drops/drops.rs research/work-items/RE-002-i3929-rust-core-p07-drops/drops_cgu4.rs research/work-items/RE-002-i3929-rust-core-p07-drops/controls/kbt_only.rs research/work-items/RE-002-i3929-rust-core-p07-drops/controls/run.sh research/work-items/RE-002-i3929-rust-core-p07-drops/build.sh research/work-items/RE-002-i3929-rust-core-p07-drops/select.json research/work-items/RE-002-i3929-rust-core-p07-drops/pack.py
-d23baa452229e520e20409dcebe5433894818e30948816960c6aaf6d36beb26f  research/work-items/RE-002-i3929-rust-core-p07-drops/drops.rs
+f1cd413553d56676d7abc2ee3248bceca6c00e960bf0cfdeb4c9e9153771acb3  research/work-items/RE-002-i3929-rust-core-p07-drops/drops.rs
 7933b9499238fd7427930d4354b6db05091c295bfef1ac08db9e97e0a15a1365  research/work-items/RE-002-i3929-rust-core-p07-drops/drops_cgu4.rs
 9504485c66fa85d15213cef054e1022791d1a02aa61723ecb40a4f15dc70b23a  research/work-items/RE-002-i3929-rust-core-p07-drops/controls/kbt_only.rs
 c8963c81708004b5d9101b0fc5ca6d1a43c6792c83ae62d8003a797e62a8014a  research/work-items/RE-002-i3929-rust-core-p07-drops/controls/run.sh
-b9bd6e7abb205f7004c9d5d9047dfa88adff500dc9ec2b3134b1092a9abb3953  research/work-items/RE-002-i3929-rust-core-p07-drops/build.sh
-75482d5847cf3c993e0c844381b405aeb4ede0ab9b48ec07a313e49df4a3621c  research/work-items/RE-002-i3929-rust-core-p07-drops/select.json
-ade0a3890e6dce65aafb870e37b0572c4a364b70d8eda989b742b6f2f20057aa  research/work-items/RE-002-i3929-rust-core-p07-drops/pack.py
+fe24c4d20c89c311290054e78db9d54f12e11e83adec23f37010e329bef77dc5  research/work-items/RE-002-i3929-rust-core-p07-drops/build.sh
+cda9cbbe5ecce5d9d992c00aa55ef2881d90ef19830433c521fe6b33629e95c4  research/work-items/RE-002-i3929-rust-core-p07-drops/select.json
+64a4f8aeca153a3209437e55bf1f9b5606af23900a1db65aec32d729d874d58a  research/work-items/RE-002-i3929-rust-core-p07-drops/pack.py
 
 $ sh research/work-items/RE-002-i3929-rust-core-p07-drops/build.sh TMPDIR/p07drops
-9e228ad3253f52ca8ae12eaea4fe533008d7fd1dfed2ce7ac1e0fbd9d8fb69a3  drops.drops.87d191fc55fe0067-cgu.00.rcgu.o
-b575edd5d70acbd98acaddeb142e27d5ebc546a236c5250d063ea9ac20f60c7f  drops.drops.87d191fc55fe0067-cgu.01.rcgu.o
-bef4d7df02378ee549ef11199b2de91852e780b9291398801d5fd182cc1bedd1  drops.drops.87d191fc55fe0067-cgu.02.rcgu.o
-c667714efbbd3c7a1892b267d39750940af3e1f08c732badf51232b0b115015e  drops.drops.87d191fc55fe0067-cgu.03.rcgu.o
-a9a3f037c82c3d4de7b15d4ea64b8db221346816cbb63cf519f3e004ed600c36  drops.drops.87d191fc55fe0067-cgu.04.rcgu.o
-a87027a1f4dd3d40052256a3066d82e603b7c531d00afbe1a6087c13ccd96fe2  drops.drops.87d191fc55fe0067-cgu.05.rcgu.o
-166ae3f458a7e97c7a143b40c323325c6cd44a8070b035e6c80def31b393862d  drops.drops.87d191fc55fe0067-cgu.06.rcgu.o
-475dbd00b2827cfca0bbf7ade19b7951c58d83c85e7521b0306207723c1d75aa  drops.drops.87d191fc55fe0067-cgu.07.rcgu.o
-73d50275a68ac8570bbe7d5c1da1dbcb0d456b4f961ac668a606945ec2fd8251  drops.drops.87d191fc55fe0067-cgu.08.rcgu.o
-4a24da5755eae11735b11ecc4e5ebb78793d4960a97d322d339a32a3740b422d  drops.drops.87d191fc55fe0067-cgu.09.rcgu.o
-b85f7240ead83292bf1e842094660a9d233d50253eca1fff1e43a3366a113536  drops.drops.87d191fc55fe0067-cgu.10.rcgu.o
-5adc7bfc397129b3c9ac648f4fae56dba4eecdf9776b16167f0d0ae76e43f8ba  drops.drops.87d191fc55fe0067-cgu.11.rcgu.o
-89ec1fb275dce2e451f2f5c31a1ea126fd4713fce3f70ee242acd3930d4b0a4a  drops.drops.87d191fc55fe0067-cgu.12.rcgu.o
-e8b01b1c56e7ba62c9074b8ee659f7c55dad9aede19781df40ae1475fc151504  drops.drops.87d191fc55fe0067-cgu.13.rcgu.o
-b6df7a642e4cffd34e0aebc2a513bff6acb7ca56d95e2103846fc0c93baf0d08  drops.drops.87d191fc55fe0067-cgu.14.rcgu.o
-5cc017ac7d63544844266e6428c9e8624ee8adcb4b761172371f1cc6bb4fb71e  drops.drops.87d191fc55fe0067-cgu.15.rcgu.o
+cafa7087fee7be38e7897a747f50d010f57c0952431c230babe38e8a5a6c342e  drops.drops.87d191fc55fe0067-cgu.00.rcgu.o
+d816067650fccb8b9036a445b44e3fcef75b590ce603a0a9d2d113cad19051a3  drops.drops.87d191fc55fe0067-cgu.01.rcgu.o
+0fbe906850953bb500413250554e405762fb794b9307e074be76c6b509c21b41  drops.drops.87d191fc55fe0067-cgu.02.rcgu.o
+012329ddc681728ab22c89d789d6b973f8531734c473d05ea92e7dfc112e9f12  drops.drops.87d191fc55fe0067-cgu.03.rcgu.o
+666e6ee4eddcabc2c632fb9625008e5b2c52d3f4818b4b05e0028373b985833a  drops.drops.87d191fc55fe0067-cgu.04.rcgu.o
+dcfd40ac0a5bf3d07372ee7ef34de91540e65da5b7ad75a2d21edb465d5e648a  drops.drops.87d191fc55fe0067-cgu.05.rcgu.o
+a1d01d0f81b8473f61fa5e0e5d080c46220ab13a199169c3e538720c92171e84  drops.drops.87d191fc55fe0067-cgu.06.rcgu.o
+48c12e3a10284209ce0c518ce36f2ddd2a2ebffeffcb7613dfe52089b38ec9d8  drops.drops.87d191fc55fe0067-cgu.07.rcgu.o
+638e7ca24d141438df0f61c39db4a6b4a128818fbbd5d8af787ea81ce6ac3237  drops.drops.87d191fc55fe0067-cgu.08.rcgu.o
+1048fc202ca0af0424224c1868687ee7cd8a0653004bbfde5bf791644ddf1136  drops.drops.87d191fc55fe0067-cgu.09.rcgu.o
+2b19cd478c7d54a4a8576bdf8d1793acdf2841067f8870ba3b528d0abeb1ec37  drops.drops.87d191fc55fe0067-cgu.10.rcgu.o
+110a00046d0fd162c064508f0943908d506472ea24d9104ea614ba66a57bd3f6  drops.drops.87d191fc55fe0067-cgu.11.rcgu.o
+56e289bce725c8b33762ca914c0f51fa8929734b3e097f721f7414f596350fb6  drops.drops.87d191fc55fe0067-cgu.12.rcgu.o
+6ef7ce4d26b119aa3b3a3cd770712677d8beac91383c273f7179fe1ef24fc6dd  drops.drops.87d191fc55fe0067-cgu.13.rcgu.o
+f383a260009b6781fb753391c48399673179f65ed0c13a05d8d61b14827e4372  drops.drops.87d191fc55fe0067-cgu.14.rcgu.o
+fc824115b083f674ad31860daff61977a6ec30b85977fe236346f0c7d75da96b  drops.drops.87d191fc55fe0067-cgu.15.rcgu.o
 193a7edc6cce9a6af42b786a856f798c9da47ce47c8bf72e9ac8b2fa99bd033f  cgu4/drops.drops.87d191fc55fe0067-cgu.0.rcgu.o
 24f3e55890f36ef67db449e6c00a1f4c9c2202790a9728177913b4a4055c0242  cgu4/drops.drops.87d191fc55fe0067-cgu.1.rcgu.o
 3b65860850541c14073802e5ac7eb929b3978a31c867114e954a9eedb68989af  cgu4/drops.drops.87d191fc55fe0067-cgu.2.rcgu.o
 4148395f3592b498c63a10fb528e61b78ce2ce65ba7f2d82a44aed748450d78a  cgu4/drops.drops.87d191fc55fe0067-cgu.3.rcgu.o
+f89b7ec3b4e45f2d582ea3381a0fc9e556de722244c328051e41f261f2f48e03  cgu8/drops.drops.87d191fc55fe0067-cgu.0.rcgu.o
+1dec3d1123bf42fb48617ff5a9cd1fcd354182ab1dd5b70631c7479f8fbd02b6  cgu8/drops.drops.87d191fc55fe0067-cgu.1.rcgu.o
+2e5864890b5ee7b6b51f82ee5af9e25a87c89c8013c849e59a88f38f68113ef6  cgu8/drops.drops.87d191fc55fe0067-cgu.2.rcgu.o
+50fc8b9c090000309e6086a443ea26f0b8de4e2687ef0a08f83245462c90f536  cgu8/drops.drops.87d191fc55fe0067-cgu.3.rcgu.o
+b440a35b1817dda63d744f938a2ac9ab4c179fa20ad5028ba70f3ac4ff9423e5  cgu8/drops.drops.87d191fc55fe0067-cgu.4.rcgu.o
+d25c383256eb4815a112ca1162b7fa1e2ce542ce46e97fe8fa0643c7439ba384  cgu8/drops.drops.87d191fc55fe0067-cgu.5.rcgu.o
+3c530540fc44b1a3c48bcdd67185205424a4454b4afe6d2a3cf427749c0c25c3  cgu8/drops.drops.87d191fc55fe0067-cgu.6.rcgu.o
+dcce672df1ea716a573ca0579bd288c27048d995c2701f441a0f60ed2e6c5501  cgu8/drops.drops.87d191fc55fe0067-cgu.7.rcgu.o
 
 $ nm -S TMPDIR/p07drops/*.o | grep drop_in_place   (compiled drop sizes; module only = negative control)
 0000000000000005 T _ZN4core3ptr101drop_in_place$LT$alloc..collections..btree..map..BTreeMap$LT$u64$C$drops..t452c1b0..k_bt..Val$GT$$GT$17he3fa582cdff53598E.llvm.1201548297920336253
@@ -48,13 +56,16 @@ $ nm -S TMPDIR/p07drops/*.o | grep drop_in_place   (compiled drop sizes; module 
 0000000000000197 T _ZN4core3ptr109drop_in_place$LT$alloc..collections..vec_deque..VecDeque$LT$$LP$u64$C$drops..t452c1b0..k_0bd..Val$RP$$GT$$GT$17h48626383cf5d12eaE.llvm.1201548297920336253
 0000000000000197 T _ZN4core3ptr109drop_in_place$LT$alloc..collections..vec_deque..VecDeque$LT$$LP$u64$C$drops..t452c1b0..k_m0d..Val$RP$$GT$$GT$17hcc66b585f59d0ecfE.llvm.1201548297920336253
 0000000000000197 T _ZN4core3ptr109drop_in_place$LT$alloc..collections..vec_deque..VecDeque$LT$$LP$u64$C$drops..t452c1b0..k_mbd..Val$RP$$GT$$GT$17h80514135df6f193eE.llvm.1201548297920336253
-0000000000000019 T _ZN4core3ptr110drop_in_place$LT$alloc..vec..Vec$LT$$LP$$u5b$u64$u3b$$u20$2$u5d$$C$core..option..Option$LT$u64$GT$$RP$$GT$$GT$17h1e780075288a3addE.llvm.18129881654445686769
-0000000000000005 T _ZN4core3ptr137drop_in_place$LT$alloc..collections..btree..map..BTreeMap$LT$alloc..string..String$C$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb12e1ca1fb0d851eE.llvm.18129881654445686769
-00000000000000d6 T _ZN4core3ptr150drop_in_place$LT$alloc..collections..linked_list..LinkedList$LT$alloc..vec..Vec$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$drops..t45339a0..Map$RP$$GT$$GT$$GT$17hc8919c94851df5f4E.llvm.3777704780605177931
+0000000000000019 T _ZN4core3ptr110drop_in_place$LT$alloc..vec..Vec$LT$$LP$$u5b$u64$u3b$$u20$2$u5d$$C$core..option..Option$LT$u64$GT$$RP$$GT$$GT$17h1e780075288a3addE.llvm.10793625475078284740
+0000000000000019 T _ZN4core3ptr110drop_in_place$LT$alloc..vec..Vec$LT$$LP$$u5b$u64$u3b$$u20$2$u5d$$C$core..option..Option$LT$u64$GT$$RP$$GT$$GT$17h1e780075288a3addE.llvm.6399723289168069265
+0000000000000005 T _ZN4core3ptr137drop_in_place$LT$alloc..collections..btree..map..BTreeMap$LT$alloc..string..String$C$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb12e1ca1fb0d851eE.llvm.3160802797114462466
+0000000000000005 T _ZN4core3ptr137drop_in_place$LT$alloc..collections..btree..map..BTreeMap$LT$alloc..string..String$C$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17hb12e1ca1fb0d851eE.llvm.9091056706079239803
+00000000000000d6 T _ZN4core3ptr150drop_in_place$LT$alloc..collections..linked_list..LinkedList$LT$alloc..vec..Vec$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$drops..t45339a0..Map$RP$$GT$$GT$$GT$17hc8919c94851df5f4E.llvm.12182023352570628917
+0000000000000005 T _ZN4core3ptr150drop_in_place$LT$alloc..collections..linked_list..LinkedList$LT$alloc..vec..Vec$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$drops..t45339a0..Map$RP$$GT$$GT$$GT$17hc8919c94851df5f4E.llvm.4920291342635981709
 0000000000000064 T _ZN4core3ptr176drop_in_place$LT$$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..Dropper$LT$$LP$u64$C$drops..t452c1b0..k_t..Val$RP$$GT$$GT$17h8a229480cfb1d7ceE.llvm.1201548297920336253
-0000000000000160 T _ZN4core3ptr176drop_in_place$LT$drops..t4f31440..only..JobResult$LT$$LP$core..option..Option$LT$drops..t4f31440..only..E$GT$$C$core..option..Option$LT$drops..t4f31440..only..E$GT$$RP$$GT$$GT$17hc5fe88e19b0ddde4E.llvm.13959181945528050750
+0000000000000160 T _ZN4core3ptr176drop_in_place$LT$drops..t4f31440..only..JobResult$LT$$LP$core..option..Option$LT$drops..t4f31440..only..E$GT$$C$core..option..Option$LT$drops..t4f31440..only..E$GT$$RP$$GT$$GT$17hc5fe88e19b0ddde4E.llvm.4920291342635981709
 0000000000000064 T _ZN4core3ptr177drop_in_place$LT$$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..Dropper$LT$$LP$u64$C$drops..t452c1b0..k_bt..Val$RP$$GT$$GT$17h0ac93b383f38dbf1E.llvm.1201548297920336253
-000000000000016e T _ZN4core3ptr182drop_in_place$LT$drops..t4f31440..keep_e..JobResult$LT$$LP$core..option..Option$LT$drops..t4f31440..keep_e..E$GT$$C$core..option..Option$LT$drops..t4f31440..keep_e..E$GT$$RP$$GT$$GT$17h95627fc32dd70f8eE.llvm.11731115945076358322
+000000000000016e T _ZN4core3ptr182drop_in_place$LT$drops..t4f31440..keep_e..JobResult$LT$$LP$core..option..Option$LT$drops..t4f31440..keep_e..E$GT$$C$core..option..Option$LT$drops..t4f31440..keep_e..E$GT$$RP$$GT$$GT$17h95627fc32dd70f8eE.llvm.12182023352570628917
 000000000000009b T _ZN4core3ptr198drop_in_place$LT$$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..DropGuard$LT$u64$C$drops..t452c1b0..k_t..Val$C$alloc..alloc..Global$GT$$GT$17h838701ab64a103f0E.llvm.162274196376409611
 000000000000009b T _ZN4core3ptr199drop_in_place$LT$$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..DropGuard$LT$u64$C$drops..t452c1b0..k_bt..Val$C$alloc..alloc..Global$GT$$GT$17h2c8d163fd14996a3E.llvm.162274196376409611
 000000000000009b T _ZN4core3ptr200drop_in_place$LT$$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..DropGuard$LT$u64$C$drops..t452c1b0..k_000..Val$C$alloc..alloc..Global$GT$$GT$17h5ee0e6a1638ad8ddE.llvm.162274196376409611
@@ -65,12 +76,19 @@ $ nm -S TMPDIR/p07drops/*.o | grep drop_in_place   (compiled drop sizes; module 
 000000000000009b T _ZN4core3ptr200drop_in_place$LT$$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..DropGuard$LT$u64$C$drops..t452c1b0..k_m0d..Val$C$alloc..alloc..Global$GT$$GT$17h625d71e22685d536E.llvm.162274196376409611
 000000000000009b T _ZN4core3ptr200drop_in_place$LT$$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..DropGuard$LT$u64$C$drops..t452c1b0..k_mb0..Val$C$alloc..alloc..Global$GT$$GT$17h2da76d9f39b544dbE.llvm.162274196376409611
 000000000000009b T _ZN4core3ptr200drop_in_place$LT$$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..DropGuard$LT$u64$C$drops..t452c1b0..k_mbd..Val$C$alloc..alloc..Global$GT$$GT$17hbaaaeb78713a46feE.llvm.162274196376409611
-00000000000000f3 T _ZN4core3ptr235drop_in_place$LT$$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..DropGuard$LT$alloc..string..String$C$alloc..vec..Vec$LT$alloc..string..String$GT$$C$alloc..alloc..Global$GT$$GT$17hb31d25984e43be84E.llvm.14065977830945079979
-000000000000007f T _ZN4core3ptr302drop_in_place$LT$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Dying$C$K$C$V$C$NodeType$GT$$C$alloc..collections..btree..node..marker..KV$GT$..drop_key_val..Dropper$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17h6ec0301536169074E.llvm.14065977830945079979
-0000000000000022 T _ZN4core3ptr39drop_in_place$LT$drops..t43565a0..E$GT$17h2c59e1dc0742a546E.llvm.11731115945076358322
-00000000000001d1 T _ZN4core3ptr39drop_in_place$LT$drops..t4df7d90..S$GT$17hc9d913c7cd7b3356E.llvm.18129881654445686769
-0000000000000029 T _ZN4core3ptr41drop_in_place$LT$drops..t4f2e3b0..Row$GT$17h3802e42f9f52c8e0E.llvm.1809321429874949852
-000000000000002d T _ZN4core3ptr41drop_in_place$LT$drops..t4f2fa10..Row$GT$17hfdb257f7b0c06689E.llvm.1809321429874949852
+00000000000000f3 T _ZN4core3ptr235drop_in_place$LT$$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..DropGuard$LT$alloc..string..String$C$alloc..vec..Vec$LT$alloc..string..String$GT$$C$alloc..alloc..Global$GT$$GT$17hb31d25984e43be84E.llvm.14547879681667253122
+00000000000000f3 T _ZN4core3ptr235drop_in_place$LT$$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..DropGuard$LT$alloc..string..String$C$alloc..vec..Vec$LT$alloc..string..String$GT$$C$alloc..alloc..Global$GT$$GT$17hb31d25984e43be84E.llvm.5823382183580540956
+00000000000000b4 T _ZN4core3ptr244drop_in_place$LT$$LT$alloc..collections..linked_list..LinkedList$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..DropGuard$LT$alloc..vec..Vec$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$drops..t45339a0..Map$RP$$GT$$C$alloc..alloc..Global$GT$$GT$17haae46132a944a5d9E.llvm.5823382183580540956
+000000000000007f T _ZN4core3ptr302drop_in_place$LT$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Dying$C$K$C$V$C$NodeType$GT$$C$alloc..collections..btree..node..marker..KV$GT$..drop_key_val..Dropper$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17h6ec0301536169074E.llvm.14547879681667253122
+000000000000007f T _ZN4core3ptr302drop_in_place$LT$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Dying$C$K$C$V$C$NodeType$GT$$C$alloc..collections..btree..node..marker..KV$GT$..drop_key_val..Dropper$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17h6ec0301536169074E.llvm.5823382183580540956
+0000000000000022 T _ZN4core3ptr39drop_in_place$LT$drops..t43565a0..E$GT$17h2c59e1dc0742a546E.llvm.6399723289168069265
+0000000000000022 T _ZN4core3ptr39drop_in_place$LT$drops..t43565a0..E$GT$17h2c59e1dc0742a546E.llvm.9091056706079239803
+00000000000001d1 T _ZN4core3ptr39drop_in_place$LT$drops..t4df7d90..S$GT$17hc9d913c7cd7b3356E.llvm.3160802797114462466
+00000000000001d1 T _ZN4core3ptr39drop_in_place$LT$drops..t4df7d90..S$GT$17hc9d913c7cd7b3356E.llvm.9091056706079239803
+0000000000000029 T _ZN4core3ptr41drop_in_place$LT$drops..t4f2e3b0..Row$GT$17h3802e42f9f52c8e0E.llvm.4920291342635981709
+0000000000000029 T _ZN4core3ptr41drop_in_place$LT$drops..t4f2e3b0..Row$GT$17h3802e42f9f52c8e0E.llvm.744913068114204476
+000000000000002d T _ZN4core3ptr41drop_in_place$LT$drops..t4f2fa10..Row$GT$17hfdb257f7b0c06689E.llvm.4920291342635981709
+000000000000002d T _ZN4core3ptr41drop_in_place$LT$drops..t4f2fa10..Row$GT$17hfdb257f7b0c06689E.llvm.744913068114204476
 00000000000000b0 T _ZN4core3ptr45drop_in_place$LT$drops..t452c1b0..k_bt..S$GT$17h0275390ab83975a4E.llvm.1201548297920336253
 0000000000000072 T _ZN4core3ptr46drop_in_place$LT$drops..t452c1b0..k_000..S$GT$17ha3f0814c7859e17aE.llvm.1201548297920336253
 000000000000008d T _ZN4core3ptr46drop_in_place$LT$drops..t452c1b0..k_00d..S$GT$17h27fe9a5c77b5f611E.llvm.1201548297920336253
@@ -80,20 +98,31 @@ $ nm -S TMPDIR/p07drops/*.o | grep drop_in_place   (compiled drop sizes; module 
 000000000000008d T _ZN4core3ptr46drop_in_place$LT$drops..t452c1b0..k_m0d..S$GT$17hc99dafa6ea560aabE.llvm.1201548297920336253
 0000000000000072 T _ZN4core3ptr46drop_in_place$LT$drops..t452c1b0..k_mb0..S$GT$17hb9834e0ccd0d2c86E.llvm.1201548297920336253
 000000000000008d T _ZN4core3ptr46drop_in_place$LT$drops..t452c1b0..k_mbd..S$GT$17h623df086bb7e9162E.llvm.1201548297920336253
-0000000000000065 T _ZN4core3ptr47drop_in_place$LT$drops..t4f31440..keep_e..E$GT$17hc37a22bd8afdd5fcE.llvm.11731115945076358322
+0000000000000065 T _ZN4core3ptr47drop_in_place$LT$drops..t4f31440..keep_e..E$GT$17hc37a22bd8afdd5fcE.llvm.12182023352570628917
 00000000000001af T _ZN4core3ptr48drop_in_place$LT$drops..t452c1b0..k_m00..Map$GT$17h1b7a492aad71ac7bE.llvm.1201548297920336253
 0000000000000015 T _ZN4core3ptr48drop_in_place$LT$drops..t452c1b0..k_m0d..Map$GT$17hce9169887ebc76afE.llvm.1201548297920336253
 00000000000001af T _ZN4core3ptr48drop_in_place$LT$drops..t452c1b0..k_mb0..Map$GT$17h67dd0cd4b6608123E.llvm.1201548297920336253
 0000000000000015 T _ZN4core3ptr48drop_in_place$LT$drops..t452c1b0..k_mbd..Map$GT$17hbac162dc6146adeaE.llvm.1201548297920336253
+00000000000000ab T _ZN4core3ptr53drop_in_place$LT$$LP$u64$C$drops..t4f38ef0..V$RP$$GT$17h62cf01e2eb0b57ceE.llvm.4920291342635981709
+00000000000000ab T _ZN4core3ptr53drop_in_place$LT$$LP$u64$C$drops..t4f38ef0..V$RP$$GT$17h62cf01e2eb0b57ceE.llvm.744913068114204476
 000000000000003e T _ZN4core3ptr60drop_in_place$LT$$LP$u64$C$drops..t452c1b0..k_t..Val$RP$$GT$17h38e7de4db199308cE.llvm.1201548297920336253
 000000000000003e T _ZN4core3ptr61drop_in_place$LT$$LP$u64$C$drops..t452c1b0..k_bt..Val$RP$$GT$17h9a3f49bff58fb352E.llvm.1201548297920336253
-00000000000000e2 T _ZN4core3ptr64drop_in_place$LT$alloc..vec..Vec$LT$drops..t4f2fa10..Row$GT$$GT$17h8ecc657b95cc2842E.llvm.13959181945528050750
-000000000000009b T _ZN4core3ptr76drop_in_place$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$drops..t45339a0..Map$RP$$GT$17h5f9edcc538eed3d2E.llvm.1809321429874949852
-000000000000009b T _ZN4core3ptr76drop_in_place$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$drops..t45339a0..Map$RP$$GT$17h5f9edcc538eed3d2E.llvm.3777704780605177931
-000000000000002a T _ZN4core3ptr78drop_in_place$LT$alloc..collections..btree..map..IntoIter$LT$u64$C$u64$GT$$GT$17h08165b986439e4e0E.llvm.3777704780605177931
+00000000000000e1 T _ZN4core3ptr64drop_in_place$LT$alloc..vec..Vec$LT$drops..t4f2e3b0..Row$GT$$GT$17h76d256ca9171eb35E.llvm.12182023352570628917
+00000000000000e1 T _ZN4core3ptr64drop_in_place$LT$alloc..vec..Vec$LT$drops..t4f2e3b0..Row$GT$$GT$17h76d256ca9171eb35E.llvm.9091056706079239803
+00000000000000e2 T _ZN4core3ptr64drop_in_place$LT$alloc..vec..Vec$LT$drops..t4f2fa10..Row$GT$$GT$17h8ecc657b95cc2842E.llvm.10219401847302771546
+0000000000000051 T _ZN4core3ptr67drop_in_place$LT$core..option..Option$LT$drops..t44df440..S$GT$$GT$17hda2c2446bc8198deE.llvm.10486626470687773465
+0000000000000051 T _ZN4core3ptr67drop_in_place$LT$core..option..Option$LT$drops..t44df440..S$GT$$GT$17hda2c2446bc8198deE.llvm.10793625475078284740
+000000000000009b T _ZN4core3ptr76drop_in_place$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$drops..t45339a0..Map$RP$$GT$17h5f9edcc538eed3d2E.llvm.12182023352570628917
+000000000000009b T _ZN4core3ptr76drop_in_place$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$drops..t45339a0..Map$RP$$GT$17h5f9edcc538eed3d2E.llvm.4920291342635981709
+000000000000009b T _ZN4core3ptr76drop_in_place$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$drops..t45339a0..Map$RP$$GT$17h5f9edcc538eed3d2E.llvm.744913068114204476
+000000000000005c T _ZN4core3ptr76drop_in_place$LT$alloc..vec..Vec$LT$$LP$u64$C$drops..t4f38ef0..V$RP$$GT$$GT$17h88de15ac34fa9446E.llvm.10793625475078284740
+000000000000005c T _ZN4core3ptr76drop_in_place$LT$alloc..vec..Vec$LT$$LP$u64$C$drops..t4f38ef0..V$RP$$GT$$GT$17h88de15ac34fa9446E.llvm.6399723289168069265
+000000000000002a T _ZN4core3ptr78drop_in_place$LT$alloc..collections..btree..map..IntoIter$LT$u64$C$u64$GT$$GT$17h08165b986439e4e0E.llvm.12182023352570628917
+000000000000002a T _ZN4core3ptr78drop_in_place$LT$alloc..collections..btree..map..IntoIter$LT$u64$C$u64$GT$$GT$17h08165b986439e4e0E.llvm.4920291342635981709
 000000000000001e T _ZN4core3ptr96drop_in_place$LT$core..option..Option$LT$alloc..vec..Vec$LT$$u5b$u8$u3b$$u20$32$u5d$$GT$$GT$$GT$17h0f3a9b79c0da2898E.llvm.1201548297920336253
 000000000000001e T _ZN4core3ptr96drop_in_place$LT$core..option..Option$LT$alloc..vec..Vec$LT$$u5b$u8$u3b$$u20$32$u5d$$GT$$GT$$GT$17h0f3a9b79c0da2898E.llvm.162274196376409611
-0000000000000056 T _ZN4core3ptr99drop_in_place$LT$alloc..vec..Vec$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$drops..t45339a0..Map$RP$$GT$$GT$17h5af496faf95062d0E.llvm.3777704780605177931
+0000000000000056 T _ZN4core3ptr99drop_in_place$LT$alloc..vec..Vec$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$drops..t45339a0..Map$RP$$GT$$GT$17h5af496faf95062d0E.llvm.12182023352570628917
+0000000000000056 T _ZN4core3ptr99drop_in_place$LT$alloc..vec..Vec$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$drops..t45339a0..Map$RP$$GT$$GT$17h5af496faf95062d0E.llvm.4920291342635981709
 
 $ sh research/work-items/RE-002-i3929-rust-core-p07-drops/controls/run.sh TMPDIR/ctl   (control: the k_bt variant alone; sizes in hex)
 codegen-units 1:000000000000008d
@@ -105,10 +134,10 @@ codegen-units 6:00000000000000d1
 codegen-units 8:00000000000000d1
 
 $ python3 research/work-items/RE-002-i3929-rust-core-p07-drops/pack.py TMPDIR/p07drops
-windows 18 bytes 4416 raw-equal 4000 bodies 10 rejected 0
+windows 19 bytes 4709 raw-equal 4251 bodies 11 rejected 0
 
 $ (cd research/work-items/RE-002-i3929-rust-core-p07-drops/tools && python3 relmatch.py --all --part rust-core-p07.tsv TMPDIR/p07drops/*.rcgu.o)   (--all: FDEs registered by this packet included)
-objects 20 functions 306; free FDEs 232; hits 20 / 6237 B ; no contradicted reference 7 / 3307 B ; every reference equal 5 / 1525 B
+objects 28 functions 479; free FDEs 232; hits 21 / 6530 B ; no contradicted reference 7 / 3307 B ; every reference equal 5 / 1525 B
 0x43aff30  1583 eq=2 diff=0 consistent_names=1 core::slice::sort::shared::smallsort::small_sort_general_with_scratch
 0x4df7d90   465 eq=4 diff=5 consistent_names=0 core::ptr::drop_in_place<drops::t4df7d90::S>
       differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ
@@ -119,6 +148,9 @@ objects 20 functions 306; free FDEs 232; hits 20 / 6237 B ; no contradicted refe
 0x4f31440   366 eq=7 diff=0 consistent_names=1 core::ptr::drop_in_place<drops::t4f31440::keep_e::JobResult<(core::option::Option<drops::t4f31440::keep_e::E>,core::opti
 0x562c570   366 eq=7 diff=0 consistent_names=1 core::ptr::drop_in_place<drops::t4f31440::keep_e::JobResult<(core::option::Option<drops::t4f31440::keep_e::E>,core::opti
 0x5a47a80   366 eq=7 diff=0 consistent_names=1 core::ptr::drop_in_place<drops::t4f31440::keep_e::JobResult<(core::option::Option<drops::t4f31440::keep_e::E>,core::opti
+0x4f38ef0   293 eq=6 diff=2 consistent_names=0 core::slice::sort::stable::driftsort_main
+      differs: callee core::slice::sort::stable::drift::sort: length 2484 vs 2444
+      differs: callee <alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop: length 311 vs 985
 0x4361ea0   238 eq=3 diff=0 consistent_names=1 core::slice::sort::shared::pivot::median3_rec
 0x4f2fa10   226 eq=5 diff=1 consistent_names=0 core::ptr::drop_in_place<alloc::vec::Vec<drops::t4f2fa10::Row>>
       differs: callee <drops::t4f2fa10::W as core::ops::drop::Drop>::drop: length 443 vs 14
@@ -149,7 +181,10 @@ objects 20 functions 306; free FDEs 232; hits 20 / 6237 B ; no contradicted refe
       differs: callee <drops::t43565a0::A as core::ops::drop::Drop>::drop: length 256 vs 14
 
 $ (cd research/work-items/RE-002-i3929-rust-core-p07-drops/tools && python3 relmatch.py --min 64 TMPDIR/p07drops/*.rcgu.o)   (unregistered #115 FDEs of 64 B or more: further free copies)
-objects 20 functions 306; free FDEs 5742; hits 0 / 0 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
+objects 28 functions 479; free FDEs 5741; hits 0 / 0 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
+
+$ (cd research/work-items/RE-002-i3929-rust-core-p07-drops/tools && python3 relmatch.py --all --part rust-core-p07.tsv TMPDIR/p07drops/*.rcgu.o | grep 0x4f38ef0)   (control: codegen-units 16 objects only)
+0x4f38ef0: no relocation-qualified body in the codegen-units 16 objects
 
 $ python3 research/work-items/RE-002-i3929-rust-core-p07-drops/callers.py
 0x43565a0 self: 0x43565a0..0x43565c2  none; 11 direct sites
@@ -202,6 +237,7 @@ $ python3 research/work-items/RE-002-i3929-rust-core-p07-drops/callers.py
    0x4f1d91a in 0x4f1cfb0..0x4f1d92d component:foundation registered-component | foundation lock scope with owned capture (0x4f1cfb0)
    0x4fca874 in 0x4fca680..0x4fcac02 component:node-runtime registered-claim | profiled_rw_lock::compute_write::{{closure}} (0x4fca680)
    0x4fcabef in 0x4fca680..0x4fcac02 component:node-runtime registered-claim | profiled_rw_lock::compute_write::{{closure}} (0x4fca680)
+0x4f38ef0 self: 0x4f38ef0..0x4f39015  none; 0 direct sites
 0x51b4b00 self: 0x51b4b00..0x51b4be1 sysroot:alloc callers-dependency; 2 direct sites
    0x515b5f9 in 0x515b470..0x515b621 sysroot:alloc registered-symbol | foundation from_iter (0x515b470)
    0x515b60e in 0x515b470..0x515b621 sysroot:alloc registered-symbol | foundation from_iter (0x515b470)

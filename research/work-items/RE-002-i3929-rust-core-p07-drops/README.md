@@ -20,6 +20,7 @@ Result
 | 0x44df440 | 81 | 69 | `drop_in_place::<Option<S>>`, stand-in S with two out-of-line field drops | 5: 1 equal, 1 unverified, 3 to declared stand-in callees |
 | 0x45339a0 | 180 | 160 | drop of the `DropGuard` of `LinkedList<Vec<X>>::drop`, X = `([u8; 20], Map<u64, u64>)` (dependency rust-alloc) | 5: 4 equal, 1 to the declared stand-in callee |
 | 0x43756c0 | 189 | 189 | `insertion_sort_shift_left` for 32-byte `([u64; 2], Option<u64>)` elements keyed by `unwrap_or(0)` (component assets, dependency rust-core) | none |
+| 0x4f38ef0 | 293 | 251 | `driftsort_main` for 0xf8-byte elements that need drop, stand-in element (built at codegen-units 8) | 11: 6 equal, 3 unverified, 2 to declared stand-in callees (`drift::sort`, `Vec` `Drop::drop`) |
 
 Each window equals one rustc 1.95.0 body outside its 4-byte relocation fields. For the JobResult drops
 `tools/relmatch.py` resolves all 7 fields equal (GOT loads of `_rjem_sdallocx` and the `_Unwind_Resume` call).
@@ -75,6 +76,12 @@ Observations
 - 0x43756c0 (no relocations) is the std insertion sort of a `sort_by_key`: it aborts (ud2) unless 1 <= offset <= len,
   moves 32-byte elements (16 bytes copied whole, then an Option<u64> at +0x10) and orders them by the Option value with None
   read as 0. Its one direct call site, 0x3698622, lies in 0x36961e0 (owner table: assets).
+
+- 0x4f38ef0 has no direct caller: its address is the GOT slot 0x64e51f8 (R_X86_64_RELATIVE), called from 0x23a0c70 in
+  0x23a0af0 (owner table: foundation). It sizes the scratch as max(len - len/2, min(len, 0x7e02)), at least 0x30 elements of
+  0xf8 bytes, calls drift::sort 0x4f84f70 with eager_sort = len <= 64, then the out-of-line `<Vec<T> as Drop>::drop` 0x5b4ff50
+  and frees the buffer; the unwind path calls 0x4f2fc30 (registered as the drop of a Vec of 0xf8-byte tuples). drops.rs built
+  at codegen-units 8 reproduces it; the codegen-units 16 objects alone give no relocation-qualified body (control in offline.log).
 
 Inference
 ---------
