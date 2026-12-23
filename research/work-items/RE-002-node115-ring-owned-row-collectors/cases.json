@@ -1,0 +1,211 @@
+{
+ "builds": {
+  "map-u32_vu64-rows-keys-u2": {
+   "manifest": "harness/Cargo.toml",
+   "units": 2,
+   "target": "map",
+   "cargo": [
+    "--bin",
+    "map"
+   ],
+   "flags": [
+    "--cfg",
+    "row=\"u32_vu64\"",
+    "--cfg",
+    "rows",
+    "--cfg",
+    "keys"
+   ]
+  },
+  "map-str_a20-rows-vals-u2": {
+   "manifest": "harness/Cargo.toml",
+   "units": 2,
+   "target": "map",
+   "cargo": [
+    "--bin",
+    "map"
+   ],
+   "flags": [
+    "--cfg",
+    "row=\"str_a20\"",
+    "--cfg",
+    "rows",
+    "--cfg",
+    "vals"
+   ]
+  },
+  "map-a20_str-rows-keys-u2": {
+   "manifest": "harness/Cargo.toml",
+   "units": 2,
+   "target": "map",
+   "cargo": [
+    "--bin",
+    "map"
+   ],
+   "flags": [
+    "--cfg",
+    "row=\"a20_str\"",
+    "--cfg",
+    "rows",
+    "--cfg",
+    "keys"
+   ]
+  },
+  "map-a20_vu64-rows-keys-u2": {
+   "manifest": "harness/Cargo.toml",
+   "units": 2,
+   "target": "map",
+   "cargo": [
+    "--bin",
+    "map"
+   ],
+   "flags": [
+    "--cfg",
+    "row=\"a20_vu64\"",
+    "--cfg",
+    "rows",
+    "--cfg",
+    "keys"
+   ]
+  },
+  "map-a20_u16-rows-keys-u2": {
+   "manifest": "harness/Cargo.toml",
+   "units": 2,
+   "target": "map",
+   "cargo": [
+    "--bin",
+    "map"
+   ],
+   "flags": [
+    "--cfg",
+    "row=\"a20_u16\"",
+    "--cfg",
+    "rows",
+    "--cfg",
+    "keys"
+   ]
+  },
+  "map-v24_128-rows-vals-caps-u2": {
+   "manifest": "harness/Cargo.toml",
+   "units": 2,
+   "target": "map",
+   "cargo": [
+    "--bin",
+    "map"
+   ],
+   "flags": [
+    "--cfg",
+    "row=\"v24_128\"",
+    "--cfg",
+    "rows",
+    "--cfg",
+    "vals",
+    "--cfg",
+    "caps"
+   ]
+  },
+  "map-u64_l96v-other-rows-diter-back-u4": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4,
+   "target": "map",
+   "cargo": [
+    "--bin",
+    "map"
+   ],
+   "flags": [
+    "--cfg",
+    "row=\"u64_l96v\"",
+    "--cfg",
+    "other",
+    "--cfg",
+    "rows",
+    "--cfg",
+    "diter",
+    "--cfg",
+    "back"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "node #115: vectors collected from ring rows that own memory",
+  "issues": "#11390 #3929",
+  "notes": "These eight functions are `Vec::from_iter` bodies of the Rust library over the owning iterator of a `VecDeque`. Each is called only from\nregistered `BTreeMap::from_iter` bodies, which the first-party ring-or-tree map reaches when a ring becomes a tree.\n\nWhat the node code shows (row size, position of the owned part):\n\n- `0x2368aa0`: 48 bytes, a `Vec` of words at +0x18 behind 20 key bytes. `0x2378da0`: 48 bytes, a string at +0 and 20 bytes behind it.\n  `0x2382300`: 48 bytes, 20 key bytes and a string at +0x18. The three bodies free the rows that are left with one `sdallocx` per row.\n- `0x2363060` and `0x23634f0`: 32 bytes, a `Vec` of words at +8. Both have the same bytes.\n- `0x3dc4c20`: 128 bytes, a `Vec` of 24-byte elements at +0x28.\n- `0x3da8960`: 22 bytes, alignment 1, nothing owned.\n- `0x3db5ac0`: 80 bytes. The rows that are left are dropped by a call to `0x45363d0`, the drop of a slice of 80-byte rows. That callee shows a\n  ring-or-tree map at +0x18 of the row. The harness row has its map at +8: only the row size is visible in the compared body.\n\nBuild devices: one row type per build (`--cfg row=\"...\"`) and switches for more users of the same library code. With a single collector\nLLVM keeps the counter of the ring iterator (`inc` before the copy) and moves the block that drops the remaining rows; a second collector over\nthe same iterator (`keys` or `vals`: only the keys or only the values) at 2 units gives the node's code, which keeps the length counter\n(`inc` after the copy). `caps` (vectors of four alignments), `other` (vectors of other elements), `diter` (one more drop of the iterator) and\n`back` (tree to ring) keep the shared helpers of `Vec` and the drops out of line. The set of switches was found by search and says nothing\nabout the node's own calls. In the six bodies compiled as `map::rows::rows` the collector is inlined into its only caller, which has the same\narguments; the comparison covers the collector's code, not the name.\n\n`harness/src/l1_map.rs` is the repository's own `src/node115-base/src/l1_map.rs` without its tests; only its type is used here.\nStill open in this family: `0x23490c0` and `0x235b860` (80-byte rows whose last landing pad drops the ring inline)."
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeSTyINtCs[0-9A-Za-z]+_3map1PKj0_INtNtBM_6l1_map5L1MapAhj14_TINtNtCs[0-9A-Za-z]+_5alloc3vec3VecyEAyj6_EEKj5_EEEBM_(\\.llvm\\.\\d+)?$": "0x45363d0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTyINtCs[0-9A-Za-z]+_3map1PKj0_INtNtB1i_6l1_map5L1MapAhj14_TIBH_yEAyj6_EEKj5_EEEEB1i_(\\.llvm\\.\\d+)?$": "0x3d81bc0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque9into_iter8IntoIterTyINtCs[0-9A-Za-z]+_3map1PKj0_INtNtB1U_6l1_map5L1MapAhj14_TINtNtBP_3vec3VecyEAyj6_EEKj5_EEEEB1U_(\\.llvm\\.\\d+)?$": "0x3d857a0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque9into_iter8IntoIterTAhj14_INtCs[0-9A-Za-z]+_3map1PKj2_INtNtBP_3vec3VecAyj3_EKj8_EEEEB1Z_(\\.llvm\\.\\d+)?$": "0x3d87570"
+ },
+ "cases": [
+  {
+   "address": "0x2363060",
+   "build": "map-u32_vu64-rows-keys-u2",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_3map4rows4rows(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "alloc Vec<row>::from_iter(vec_deque::IntoIter<row>), 32-byte rows, small key and a Vec of words [stand-in types; compiled as the harness function map::rows::rows with the collector inlined]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x23634f0",
+   "build": "map-u32_vu64-rows-keys-u2",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_3map4rows4rows(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "alloc Vec<row>::from_iter(vec_deque::IntoIter<row>), 32-byte rows, small key and a Vec of words [stand-in types; compiled as the harness function map::rows::rows with the collector inlined]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x2368aa0",
+   "build": "map-a20_vu64-rows-keys-u2",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_3map4rows4rows(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "alloc Vec<row>::from_iter(vec_deque::IntoIter<row>), 48-byte rows, 20-byte key and a Vec of words [stand-in types; compiled as the harness function map::rows::rows with the collector inlined]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x2378da0",
+   "build": "map-str_a20-rows-vals-u2",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_3map4rows4rows(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "alloc Vec<row>::from_iter(vec_deque::IntoIter<row>), 48-byte rows, string key and 20 bytes [stand-in types; compiled as the harness function map::rows::rows with the collector inlined]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x2382300",
+   "build": "map-a20_str-rows-keys-u2",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_3map4rows4rows(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "alloc Vec<row>::from_iter(vec_deque::IntoIter<row>), 48-byte rows, 20-byte key and a string [stand-in types; compiled as the harness function map::rows::rows with the collector inlined]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x3da8960",
+   "build": "map-a20_u16-rows-keys-u2",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_3map4rows4rows(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "alloc Vec<row>::from_iter(vec_deque::IntoIter<row>), 22-byte rows of alignment 1 [stand-in types; compiled as the harness function map::rows::rows with the collector inlined]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x3db5ac0",
+   "build": "map-u64_l96v-other-rows-diter-back-u4",
+   "symbol": "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB6_3VecTyINtCs[0-9A-Za-z]+_3map1PKj0_INtNtB18_6l1_map5L1MapAhj14_TIBU_yEAyj6_EEKj5_EEEINtB4_18SpecFromIterNestedB13_INtNtNtNtB8_11collections9vec_deque9into_iter8IntoIterB13_EE9from_iterB18_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(u64, map::P<0, map::l1_map::L1Map<[u8; 20], (alloc::vec::Vec<u64>, [u64; 6])>, 5>)> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<(u64, map:: [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x3dc4c20",
+   "build": "map-v24_128-rows-vals-caps-u2",
+   "symbol": "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB6_3VecTAhj14_INtCs[0-9A-Za-z]+_3map1PKj2_IBU_Ayj3_EKj8_EEEINtB4_18SpecFromIterNestedB13_INtNtNtNtB8_11collections9vec_deque9into_iter8IntoIterB13_EE9from_iterB1d_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<([u8; 20], map::P<2, alloc::vec::Vec<[u64; 3]>, 8>)> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<([u8; 20], map::P<2, alloc::vec::Vec<[u64;  [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  }
+ ]
+}
