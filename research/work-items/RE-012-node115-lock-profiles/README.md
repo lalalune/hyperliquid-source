@@ -244,3 +244,19 @@ profile.release.package.net-utils.codegen-units=N`):
 8 units also gave the recorded result on the unrestored main source (see above), so
 [Cargo.toml](Cargo.toml) now uses 8. The records, the verifier and the extent mismatches
 are unchanged.
+
+### 14 codegen units again after the rate_limiter.rs correction (2026-12-23, #3911)
+
+[RE-012-i3911-rate-charge-replay](../RE-012-i3911-rate-charge-replay/README.md) removes
+`canonical_rate_limit_ip` from `rate_limiter.rs`, which this probe also compiles as part of
+net-utils. The partition moves once more. With 8 units `replay.py` stops with
+`KeyError: 428`. Sweep with this change (`--config
+profile.release.package.net-utils.codegen-units=N`):
+
+- N = 14, 15, 16 and 18 print the recorded report, including the 675-byte counter and the three
+  extent mismatches;
+- 6, 8 and 9 give the 428-byte compute;
+- 5, 7, 10, 11, 12, 13, 20 and 24 stop at a missing symbol or relocation.
+
+[Cargo.toml](Cargo.toml) uses 14 again. The records, the verifier and the extent mismatches
+are unchanged.
