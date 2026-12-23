@@ -22,6 +22,7 @@ pub(in crate::checkpoint_root) enum Collection {
     VtgRecords,
     VtgEntries,
     Hashes,
+    Dwords,
     NameWords,
     NameDwords,
     HashTags,
@@ -44,6 +45,7 @@ impl Collection {
             Self::Pairs => (64, 0, 0, (0x2c0, 0x2cc, 0, 64, 0x2ca, 0x2d0)),       // 0x37c7030
             Self::Balances => (32, 24, 20, (0, 0x60, 8, 8, 0x13e, 0x140)),        // 0x37c4430
             Self::Addresses => (20, 20, 20, (0, 8, 0xe8, 0, 0xe6, 0xe8)),         // 0x37c5980
+            Self::Dwords => (0, 0, 4, (0, 8, 0, 0, 0x36, 0x38)),                  // 0x45070f0
             Self::Members => (0, 0, 152, (0, 8, 0, 0, 0x692, 0x698)),             // 0x4507490
             Self::Names => (48, 24, 24, (0, 8, 0x110, 24, 0x21a, 0x220)),         // 0x37c3fe0
             Self::Tags => (32, 24, 24, (0, 8, 0x114, 1, 0x112, 0x120)),           // 0x37c50e0
