@@ -320,12 +320,19 @@ def find_or_insert(table, key, hash_code, need_rehash, rehash=None):
         if not callable(rehash):
             raise ValueError("rehash is not callable")
         rehash(table, new_count, saved)
-        bucket = hash_code % len(table.buckets)  # recomputed, as in-window
         if type(table.buckets) is not list:
             raise ValueError("buckets must be an exact list")
-        marker = table.buckets[bucket]
-        if marker is not None and marker is not HEAD:
-            _node(marker)
+        bucket = hash_code % len(table.buckets)  # recomputed, as in-window
+    elif type(table.buckets) is not list:
+        raise ValueError("buckets must be an exact list")
+    # 0x5f0e7a0..0x5f0e7af: reload table.buckets and table.buckets[bucket]
+    # after _M_need_rehash returns even on the non-rehash path.
+    marker = table.buckets[bucket]
+    if marker is not None and marker is not HEAD:
+        _node(marker)
+    # 0x5f0e7c5: addq $0x1,0x18(%r12) increments the current element count
+    # after _M_need_rehash / rehash rather than the pre-policy snapshot.
+    post_size = _qword("element_count", table.size)
     if marker is None:
         old_head = table.head
         if old_head is not None:
@@ -342,5 +349,5 @@ def find_or_insert(table, key, hash_code, need_rehash, rehash=None):
     else:
         node.next = _deref(marker, table.head)
         _set_next(marker, table, node)
-    table.size = (size + 1) & MASK64
+    table.size = (post_size + 1) & MASK64
     return node, True
