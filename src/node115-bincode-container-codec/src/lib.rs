@@ -971,3 +971,22 @@ pub fn decode_msg_four_body(
     let qc = decode_qc(decoder)?;
     Ok(MsgFourBody { address, words, qc })
 }
+
+/// Msg arm 3 after the shared tail (0x2e41660). No row count follows the bytes.
+#[derive(Debug, PartialEq, Eq)]
+pub struct MsgThreeBody {
+    pub bytes: [u8; 32],
+    pub words: [u64; 5],
+    pub address: [u8; 20],
+}
+
+#[inline(never)]
+pub fn decode_msg_three_body(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<MsgThreeBody, DecodeError> {
+    let address = decode_row_address(decoder)?;
+    let pair = (u64::decode(decoder)?, u64::decode(decoder)?);
+    let words = [pair.0, pair.1, u64::decode(decoder)?, u64::decode(decoder)?, u64::decode(decoder)?];
+    let bytes = decode_u8_array(decoder)?;
+    Ok(MsgThreeBody { bytes, words, address })
+}
