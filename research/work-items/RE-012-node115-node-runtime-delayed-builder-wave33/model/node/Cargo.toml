@@ -1,0 +1,16 @@
+[package]
+name = "node"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[dependencies]
+base = { path = "../base" }
+chrono = { version = "=0.4.38", default-features = false, features = ["now"] }
+net_utils = { path = "../net_utils" }
+tokio = { version = "=1.53.1", features = ["net", "rt-multi-thread", "sync", "time"] }
+
+[features]
+# Adds functions that put `send` and the workers in different codegen units.
+workers = []
