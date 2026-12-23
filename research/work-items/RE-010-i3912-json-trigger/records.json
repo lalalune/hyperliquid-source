@@ -1,0 +1,156 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 41298448,
+   "end": 41298810,
+   "symbol": "_ZN12json_trigger1_78_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$json_trigger..Trigger$GT$9serialize17h7dc75a308ed5ae18E",
+   "source_offset": 0,
+   "source_body_sha256": "4a5907fe4d02ca609b871caade0464582fe6195571ae616bc3a4cfc8f5e1a038",
+   "target_body_sha256": "0cbfcf9382606940d8ff2b92b76da89ce41fdc92de9f76f58a25ebe2b4fd93db",
+   "unproven": 3,
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x41c57f0",
+     "operand": "call",
+     "rebuilt": "_ZN12json_trigger7decimal17h0d114f7a472e9a70E.llvm.8523511498718740696",
+     "proof": null
+    },
+    {
+     "offset": 84,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": "0x459100",
+     "operand": "lea",
+     "rebuilt": "anon.cee7e15ebc9b740751823e36339490cf.13.llvm.8523511498718740696",
+     "proof": "data-equal:8"
+    },
+    {
+     "offset": 99,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x259ef80",
+     "operand": "call",
+     "rebuilt": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h1641e831912fc4f0E",
+     "proof": null
+    },
+    {
+     "offset": 135,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64e0b08",
+     "operand": "call",
+     "rebuilt": "_ZN10serde_json5error5Error6syntax17h2348f6cae9cc85e6E",
+     "proof": "got-callee-body-equal"
+    },
+    {
+     "offset": 144,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": "0x5f7007",
+     "operand": "lea",
+     "rebuilt": "anon.cee7e15ebc9b740751823e36339490cf.14.llvm.8523511498718740696",
+     "proof": "data-equal:9"
+    },
+    {
+     "offset": 164,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x25a4a60",
+     "operand": "call",
+     "rebuilt": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h5a659861d0949208E",
+     "proof": "callee-named-by-registered-window:node115-w4-thinlto-vendored-crates-25a4a60"
+    },
+    {
+     "offset": 195,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64df4a0",
+     "operand": "call",
+     "rebuilt": "_rjem_sdallocx",
+     "proof": "got-callee-named-by-registered-window:node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": "0x45a054",
+     "operand": "lea",
+     "rebuilt": "anon.cee7e15ebc9b740751823e36339490cf.15.llvm.8523511498718740696",
+     "proof": "data-equal:4"
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x25947d0",
+     "operand": "call",
+     "rebuilt": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h9cb22b95cc4c89d1E",
+     "proof": null
+    },
+    {
+     "offset": 277,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": "0x5f60c9",
+     "operand": "lea",
+     "rebuilt": "anon.cee7e15ebc9b740751823e36339490cf.0.llvm.8523511498718740696",
+     "proof": "data-equal:1"
+    },
+    {
+     "offset": 287,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x2317660",
+     "operand": "call",
+     "rebuilt": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$17extend_from_slice17h7ff15f1f57dc1e64E",
+     "proof": "callee-body-equal"
+    },
+    {
+     "offset": 315,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x231e050",
+     "operand": "call",
+     "rebuilt": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hb98022da36c72430E",
+     "proof": "callee-body-equal"
+    },
+    {
+     "offset": 350,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64df4a0",
+     "operand": "call",
+     "rebuilt": "_rjem_sdallocx",
+     "proof": "got-callee-named-by-registered-window:node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 358,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x63f0a50",
+     "operand": "call",
+     "rebuilt": "_Unwind_Resume",
+     "proof": "import-name-equal"
+    }
+   ]
+  }
+ ]
+}
