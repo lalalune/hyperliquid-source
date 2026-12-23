@@ -36,8 +36,11 @@ def harness_lines(pk, f):
     for c in (json.load(open(cfg)).get('crates', []) if os.path.exists(cfg) else []):
         if c.get('path') == f and os.path.exists(os.path.join(pk, 'harness', c.get('source', ''))):
             text = open(os.path.join(pk, 'harness', c['source'])).read()
-            for mark, line in c.get('place_at_line', {}).items():
-                head, tail = text.split(mark)
+            # Marks name absolute lines: apply in ascending line order,
+            # or padding for a later line shifts an earlier mark's
+            # content past its line. Split once: mark text may recur.
+            for mark, line in sorted(c.get('place_at_line', {}).items(), key=lambda kv: kv[1]):
+                head, tail = text.split(mark, 1)
                 text = head + '\n' * (line - 1 - head.count('\n')) + tail
             return text.split('\n')
     return []
