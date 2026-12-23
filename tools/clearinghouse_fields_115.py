@@ -65,6 +65,207 @@ PERP_META = (
 )
 META_CALL = (0x4482213, META_SERIALIZER)
 
+def _pinned(name, expected):
+    # RELATIVE/TARGET/PACKET/SHA256 pin the captured
+    # node #115 image and evidence packet, the
+    # serializer/matcher addresses the Clearinghouse
+    # 0x4482170 / matcher 0x445dd80 / PerpMeta
+    # 0x3c40400 routines, and CLEARINGHOUSE/
+    # HELPER_CALLS/UNKNOWN_STORE/PERP_META/META_CALL
+    # the 19+5 field rows, helper calls and unknown
+    # index store bind() checks: rebound, a field
+    # spelled another offset/index, helper or
+    # PerpMeta checks were skipped, or another
+    # routine was spelled as this binding.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('RELATIVE', 'artifacts/node/115/hl-node')
+    _pinned('TARGET', ROOT / 'artifacts/node/115/hl-node')
+    _pinned('PACKET', ROOT / 'research/work-items/RE-008-clearinghouse-fields-115')
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('CH_SERIALIZER', 0x4482170)
+    _pinned('CH_MATCHER', 0x445dd80)
+    _pinned('META_SERIALIZER', 0x3c40400)
+    _pinned('CLEARINGHOUSE', (('meta', 71836097, 4, 71836173, '4889df', 0, 71688420, '31c9', 0),
+ ('user_states',
+  71836198,
+  11,
+  71836228,
+  '488d7b60',
+  96,
+  71688216,
+  'b101',
+  1),
+ ('oracle',
+  71836300,
+  6,
+  71836330,
+  '488dbb48010000',
+  328,
+  71688170,
+  'b102',
+  2),
+ ('total_net_deposit',
+  71836405,
+  17,
+  71836481,
+  '488bb3a8040000',
+  1192,
+  71688440,
+  'b103',
+  3),
+ ('total_non_bridge_deposit',
+  71836508,
+  24,
+  71836501,
+  '488d8bb0040000',
+  1200,
+  71687776,
+  'b104',
+  4),
+ ('perform_auto_deleveraging',
+  71836554,
+  25,
+  71836547,
+  '488d8b08050000',
+  1288,
+  71687666,
+  'b105',
+  5),
+ ('adl_shortfall_remaining',
+  71836600,
+  23,
+  71836593,
+  '488d8bb8040000',
+  1208,
+  71687909,
+  'b106',
+  6),
+ ('bridge2_withdraw_fee',
+  71836646,
+  20,
+  71836639,
+  '488d8bc0040000',
+  1216,
+  71688430,
+  'b107',
+  7),
+ ('daily_exchange_scaled_and_raw_vlms',
+  72304360,
+  34,
+  71836675,
+  '488db3f8020000',
+  760,
+  71688085,
+  'b108',
+  8),
+ ('halted_assets',
+  71836716,
+  13,
+  71836709,
+  '488d8bc8040000',
+  1224,
+  71687854,
+  'b109',
+  9),
+ ('override_max_signed_distances_from_oracle',
+  71836762,
+  41,
+  71836755,
+  '488d8b18030000',
+  792,
+  71688135,
+  'b10a',
+  10),
+ ('max_withdraw_leverage',
+  72304904,
+  21,
+  71836791,
+  '488db309050000',
+  1289,
+  71687721,
+  'b10b',
+  11),
+ ('last_set_global_time',
+  71836832,
+  20,
+  71836825,
+  '488d8bf0040000',
+  1264,
+  71688312,
+  'b10c',
+  12),
+ ('lnsgt',
+  71836878,
+  5,
+  71836871,
+  '488d8bfc040000',
+  1276,
+  71687808,
+  'b10d',
+  13),
+ ('usdc_ntl_scale',
+  72302792,
+  14,
+  71836907,
+  '488db3e0040000',
+  1248,
+  71687989,
+  'b10e',
+  14),
+ ('isolated_external',
+  71836948,
+  17,
+  71836941,
+  '488d8b38030000',
+  824,
+  71688450,
+  'b10f',
+  15),
+ ('isolated_oracle',
+  71836990,
+  15,
+  71836983,
+  '488d8b58030000',
+  856,
+  71688035,
+  'b110',
+  16),
+ ('moh',
+  72301844,
+  3,
+  71837015,
+  '488db378030000',
+  888,
+  71687611,
+  'b111',
+  17),
+ ('znfn',
+  71837048,
+  4,
+  71837041,
+  '4881c3e8040000',
+  1256,
+  71687943,
+  'b112',
+  18)))
+    _pinned('HELPER_CALLS', {71836685: 72304352,
+ 71836801: 72304896,
+ 71836917: 72302784,
+ 71837025: 72301824})
+    _pinned('UNKNOWN_STORE', (71688410, 'b113'))
+    _pinned('PERP_META', (('universe', 63177808, 8, 63177825, '4889d9', 0),
+ ('pdi', 63177853, 3, 63177935, '488b7350', 80),
+ ('marginTableIdToMarginTable', 63177953, 26, 63177949, '488d4b30', 48),
+ ('collateralToken', 63177991, 15, 63177987, '488d4b58', 88),
+ ('collateralTokenName', 63178029, 19, 63178025, '4883c318', 24)))
+    _pinned('META_CALL', (71836179, 63177728))
+
+
+
 
 def _exact_va(data, va):
     # Data is the captured image and va an ELF VA: a bytearray
@@ -125,6 +326,7 @@ def name_at(data, lea_va, length):
 
 
 def bind(data, fdes=None):
+    _pinned_constants()
     clearinghouse = []
     for (name, lea_va, length, off_va, off_bytes, offset, idx_va, idx_bytes, index) in CLEARINGHOUSE:
         target, text = name_at(data, lea_va, length)
@@ -203,6 +405,7 @@ def render(result):
 
 
 def generate(binary=TARGET, output=PACKET):
+    _pinned_constants()
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:
@@ -215,6 +418,7 @@ def generate(binary=TARGET, output=PACKET):
 
 
 def main(argv=None):
+    _pinned_constants()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, default=PACKET)
     parser.add_argument('--check', action='store_true')
