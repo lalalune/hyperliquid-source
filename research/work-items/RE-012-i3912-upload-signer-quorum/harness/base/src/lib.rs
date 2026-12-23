@@ -77,3 +77,17 @@ impl<T: Debug> Debug for Limited<T> {
         if writer.remaining == 0 { writer.out.write_str("[...]") } else { Ok(()) }
     }
 }
+
+/// Stands for 0x64f0190 with its initialiser 0x15689d0.
+static PROGRAM: LazyLock<String> = LazyLock::new(|| black_box(String::new as fn() -> String)());
+
+pub fn program() -> &'static str { PROGRAM.as_str() }
+
+pub fn listed(chain: Chain) -> &'static LazyLock<Listed> {
+    match chain {
+        Chain::Mainnet => &MAINNET_LISTED,
+        _ => &LISTED,
+    }
+}
+
+pub fn is_listed(chain: Chain, voter: Signer) -> bool { listed(chain).signers.contains(&voter) }

@@ -25,7 +25,8 @@ class UploadSignerQuorum(unittest.TestCase):
             self.assertGreater(C.controls(start, doc, body, self.node), 15)
 
     def test_unwind_extent_and_identity(self):
-        (start, (doc, body)), = self.parts.items()
+        start = 0x14c2d90
+        doc, body = self.parts[start]
         for change in (dict(unwind=dict(doc['unwind'], cfa='00')), dict(size=doc['size'] - 1)):
             with self.assertRaises(ValueError):
                 C.check(start, dict(doc, **change), body, self.node, quiet=True)
