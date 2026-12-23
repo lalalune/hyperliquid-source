@@ -220,9 +220,18 @@ pub fn modify_sub_account<'a>(
             len: new_label.len(),
         });
     }
-    let existing_labels: Vec<&str> = sub_accounts.iter().map(|s| s.label.as_str()).collect();
+    // Exclude the target's own current label from the uniqueness check, so a
+    // case-only rename (or resubmitting the same label) is not rejected as a
+    // duplicate of itself; renaming onto another entry's label still is.
+    let target_index = child_index(sub_accounts, sub_account);
+    let existing_labels: Vec<&str> = sub_accounts
+        .iter()
+        .enumerate()
+        .filter(|(index, _)| Some(*index) != target_index)
+        .map(|(_, s)| s.label.as_str())
+        .collect();
     validate_sub_account_label(&new_label, &existing_labels)?;
-    let Some(index) = child_index(sub_accounts, sub_account) else {
+    let Some(index) = target_index else {
         return Err(SubAccountReject::SubAccountNotFound);
     };
     sub_accounts[index].label = new_label.into_owned();

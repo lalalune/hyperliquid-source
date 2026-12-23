@@ -914,6 +914,13 @@ fn sub_account_modify_0x366b0d0_enforces_label_guard_and_membership() {
         TAG_ERR_SUB_ACCOUNT_NOT_FOUND
     );
 
+    // Case-only rename of the target's own label is not a duplicate of itself.
+    assert_eq!(modify_sub_account(&mut list, [1; 20], "alpha"), Ok(TAG_SUCCESS));
+    assert_eq!(list[0].label, "alpha");
+    // Resubmitting the same label is likewise admitted.
+    assert_eq!(modify_sub_account(&mut list, [1; 20], "alpha"), Ok(TAG_SUCCESS));
+    assert_eq!(list[0].label, "alpha");
+
     // Valid rename updates entry in place and returns 0x1a2.
     assert_eq!(modify_sub_account(&mut list, [1; 20], "Gamma"), Ok(TAG_SUCCESS));
     assert_eq!(list[0].label, "Gamma");
