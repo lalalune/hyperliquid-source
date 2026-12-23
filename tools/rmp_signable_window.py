@@ -73,7 +73,7 @@ def _fail(message):
 
 def _int(value, what, lo=0, hi=_U64):
     if type(value) is not int or not lo <= value < hi:
-        _fail("%s must be an exact int in range: %r" % (what, value))
+        _fail("%s must be an exact int in range" % what)
     return value
 
 
@@ -85,19 +85,19 @@ def _data(value, what):
 
 def _text(value, what):
     if type(value) is not str or not value:
-        _fail("%s must be an exact non-empty string: %r" % (what, value))
+        _fail("%s must be an exact non-empty string" % what)
     return value
 
 
 def _digest(value, what):
     if type(value) is not str or not _DIGEST_RE.match(value):
-        _fail("%s must be an exact sha256 digest: %r" % (what, value))
+        _fail("%s must be an exact sha256 digest" % what)
     return value
 
 
 def _section_row(row, what):
     if type(row) is not dict or set(row) != {"addr", "offset", "size"}:
-        _fail("%s must be an exact section row: %r" % (what, row))
+        _fail("%s must be an exact section row" % what)
     _int(row["addr"], what + " addr")
     _int(row["offset"], what + " offset")
     _int(row["size"], what + " size")
@@ -148,7 +148,7 @@ _validate_tables()
 
 def sha256_file(path):
     if not isinstance(path, Path):
-        _fail("sha256 path must be an exact Path: %r" % (path,))
+        _fail("sha256 path must be an exact Path")
     digest = hashlib.sha256()
     with path.open("rb") as handle:
         for chunk in iter(lambda: handle.read(1 << 20), b""):
@@ -383,10 +383,10 @@ def controls(blob, table):
 
 def flatten(node, prefix, out):
     if type(node) is not dict:
-        _fail("flatten node must be an exact dict: %r" % (node,))
+        _fail("flatten node must be an exact dict")
     if type(prefix) is not tuple or any(type(k) is not str or not k
                                         for k in prefix):
-        _fail("flatten prefix must be exact string keys: %r" % (prefix,))
+        _fail("flatten prefix must be exact string keys")
     if type(out) is not list:
         _fail("flatten out sink must be an exact list")
     for key in node:
@@ -401,8 +401,8 @@ def flatten(node, prefix, out):
         else:
             # bool/float/null/list leaves alias recorded counts and
             # digests; the packet evidence carries only str/int.
-            _fail("flatten leaf %s must be exact str/int: %r"
-                  % (".".join(path), value))
+            _fail("flatten leaf %s must be exact str/int"
+                  % ".".join(path))
 
 
 def _parse_evidence(text):
