@@ -78,6 +78,16 @@ OWNER_MOVED: dict[int, str] = {
     0x29837A0: "evm",  # revm inspector/frame code, revm Locations only
 }
 
+# Reviewed vtable slots (README, Vtable check): unregistered FDEs reached only through one .data.rel.ro
+# vtable pointer that belongs to the info request handler. FDE -> (vtable, byte offset of the slot).
+# 0x2e4c680 (poll_ready of 0x64513f8, 16 B) is left out: two vtables share it.
+VTABLE_SLOTS: dict[int, tuple[int, int]] = {
+    0x2E04BC0: (0x6452F58, 0x00),  # drop of the request-handler future; poll slot +0x18 is 0x2e3ed10
+    0x2E4C860: (0x64513F8, 0x20),  # tower BoxCloneService call for the info route: boxes that future
+    0x2E33360: (0x64513F8, 0x28),  # clone_box of the same service (re-boxes with vtable 0x64513f8)
+    0x2CFE100: (0x6450450, 0x18),  # poll of the JSON body extractor future (drop slot 0x2dee600, info-api)
+}
+
 KEY_ENTRYPOINTS: dict[int, str] = {
     0x273BF30: "InfoRequest_serialize",
     0x2744200: "InfoRequest_deserialize_visit_str",
@@ -252,6 +262,25 @@ def _callee_only(owned: set[int], va_to_comp: dict[int, str], callers, leads) ->
                 added.add(c)
                 changed = True
     return sorted(added)
+
+
+def _vtable_slots(image, fde_map: dict[int, int], scope: set[int], va_to_comp: dict[int, str]) -> list[int]:
+    "Reviewed VTABLE_SLOTS that are still unregistered: each must be an FDE start whose only R_X86_64_RELATIVE pointer is its slot."
+    rel = _read_rela_dyn(image)
+    sites: dict[int, list[int]] = collections.defaultdict(list)
+    for slot, addend in rel.items():
+        if addend in VTABLE_SLOTS:
+            sites[addend].append(slot)
+    out = []
+    for va, (vt, off) in sorted(VTABLE_SLOTS.items()):
+        if va not in fde_map:
+            raise AssertionError("vtable slot %s is not an .eh_frame FDE start" % hex(va))
+        if sites[va] != [vt + off]:
+            raise AssertionError("vtable slot %s: pointer sites %s, expected only %s" % (hex(va), [hex(x) for x in sites[va]], hex(vt + off)))
+        if va in scope or va in va_to_comp:
+            continue
+        out.append(va)
+    return out
 
 
 def _read_rela_dyn(image) -> dict[int, int]:
@@ -614,7 +643,8 @@ def _build_inventory():
     callers = _global_callers(image, fde_map, _read_rela_dyn(image))
     leads = _owner_leads()
     callee_only = set(_callee_only(owned_set, va_to_comp, callers, leads))
-    scope = owned_set | callee_only
+    vtable_slot = set(_vtable_slots(image, fde_map, owned_set | callee_only, va_to_comp))
+    scope = owned_set | callee_only | vtable_slot
 
     # Check every registered info-api window against .eh_frame exact extent
     extent_mismatches = 0
@@ -630,12 +660,14 @@ def _build_inventory():
     outbound_by_comp: collections.Counter[str] = collections.Counter()
     outbound_uncompared: set[int] = set()
 
-    for va in sorted(owned_set | elsewhere_set | callee_only):
+    for va in sorted(owned_set | elsewhere_set | callee_only | vtable_slot):
         end = fde_map[va]
         size = end - va
         is_owned = va in scope
         if va in callee_only:
             ownership_class = "info_api_callee_only"
+        elif va in vtable_slot:
+            ownership_class = "info_api_vtable_slot"
         else:
             ownership_class = "info_api_owned" if va in owned_set else f"registered_elsewhere:{va_to_comp[va]}"
         sources: list[str] = []
@@ -661,6 +693,8 @@ def _build_inventory():
             sources.append("bracketed_residual")
         if va in callee_only:
             sources.append("callee_only:" + (leads.get(va) or "unknown"))
+        if va in vtable_slot:
+            sources.append("vtable_slot:%s+%s" % (hex(VTABLE_SLOTS[va][0]), hex(VTABLE_SLOTS[va][1])))
 
         callees = _scan_e8_calls(image, va, end, fde_starts) if is_owned else []
         int_c = 0
@@ -698,6 +732,7 @@ def _build_inventory():
     reg_bytes = sum(fde_map[va] - va for va in src["reg_info"])
     nonpanic_owned = sum(1 for va in owned_set if va not in src["closure_fdes"])
     callee_only_bytes = sum(fde_map[va] - va for va in callee_only)
+    vtable_slot_bytes = sum(fde_map[va] - va for va in vtable_slot)
 
     summary = {
         "schema_version": 1,
@@ -731,7 +766,9 @@ def _build_inventory():
             "callee_only_bytes": callee_only_bytes,
             "callee_only_by_owner_lead": dict(sorted(collections.Counter(leads.get(va) or "unknown" for va in callee_only).items())),
             "identity_scope_fdes": len(scope),
-            "identity_scope_bytes": owned_bytes + callee_only_bytes,
+            "vtable_slot_fdes": len(vtable_slot),
+            "vtable_slot_bytes": vtable_slot_bytes,
+            "identity_scope_bytes": owned_bytes + callee_only_bytes + vtable_slot_bytes,
             "registered_elsewhere_fdes": len(elsewhere_set),
             "registered_elsewhere_bytes": elsewhere_bytes,
             "registered_elsewhere_by_component": dict(sorted(elsewhere_by_comp.items())),
@@ -776,8 +813,8 @@ def _verify_committed(rec: dict, tsv_rows: list[dict], live_summary: dict, live_
     if rec.get("target", {}).get("sha256") != TARGET_SHA256:
         raise AssertionError("target sha256 mismatch in records.json")
     sc0 = rec["source_counts"]
-    if rec.get("total_function_windows_for_identity") != sc0["unified_owned_fdes"] + sc0["callee_only_fdes"]:
-        raise AssertionError("total_function_windows_for_identity must equal owned + callee-only FDEs")
+    if rec.get("total_function_windows_for_identity") != sc0["unified_owned_fdes"] + sc0["callee_only_fdes"] + sc0["vtable_slot_fdes"]:
+        raise AssertionError("total_function_windows_for_identity must equal owned + callee-only + vtable-slot FDEs")
     if sc0["identity_scope_fdes"] != rec["total_function_windows_for_identity"]:
         raise AssertionError("identity_scope_fdes mismatch")
     # Every committed TSV row must match an exact .eh_frame FDE extent
@@ -798,6 +835,8 @@ def _verify_committed(rec: dict, tsv_rows: list[dict], live_summary: dict, live_
         raise AssertionError("owned FDE count mismatch between records.json and inventory.tsv")
     if sum(r["ownership_class"] == "info_api_callee_only" for r in tsv_rows) != rec["source_counts"]["callee_only_fdes"]:
         raise AssertionError("callee-only FDE count mismatch between records.json and inventory.tsv")
+    if sum(r["ownership_class"] == "info_api_vtable_slot" for r in tsv_rows) != rec["source_counts"]["vtable_slot_fdes"]:
+        raise AssertionError("vtable-slot FDE count mismatch between records.json and inventory.tsv")
     if sum(r["ownership_class"].startswith("registered_elsewhere:") for r in tsv_rows) != rec["source_counts"]["registered_elsewhere_fdes"]:
         raise AssertionError("registered-elsewhere FDE count mismatch between records.json and inventory.tsv")
     if len(tsv_rows) != rec["source_counts"]["total_inventory_rows"]:
@@ -825,7 +864,7 @@ def _verify_committed(rec: dict, tsv_rows: list[dict], live_summary: dict, live_
         if x not in fde_map:
             raise AssertionError("registered info-api window %s is not an .eh_frame FDE start" % hex(x))
     live_elsewhere = {int(r["start"], 16) for r in live_rows if r["ownership_class"].startswith("registered_elsewhere:")}
-    committed_callee_only = {int(r["start"], 16) for r in tsv_rows if r["ownership_class"] == "info_api_callee_only"}
+    committed_callee_only = {int(r["start"], 16) for r in tsv_rows if r["ownership_class"] in ("info_api_callee_only", "info_api_vtable_slot")}
     # A snapshot row that another component registers later (parts register generic callee-only monomorphs
     # under rust-alloc and other owners) is reported as moved_after_snapshot, not fatal: the committed
     # partition stays internally consistent (count checks above), and --generate re-partitions it.
@@ -919,6 +958,7 @@ def main() -> int:
         f"locs={ba['locations_verified']}/43, variants={ba['info_request_variants_verified']}/55, "
         f"jts={len(ba['jump_tables'])}/5{ctrl_str}"
         f" callee_only={sc['callee_only_fdes']} ({sc['callee_only_bytes']} B)"
+        f" vtable_slot={sc['vtable_slot_fdes']} ({sc['vtable_slot_bytes']} B)"
         f" total_function_windows_for_identity={rec['total_function_windows_for_identity']}" + " registered_after_snapshot=%d" % len(late)
         + " moved_after_snapshot=%d" % len(moved)
     )

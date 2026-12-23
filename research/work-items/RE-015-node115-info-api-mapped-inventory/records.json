@@ -7,7 +7,7 @@
     "path": "artifacts/node/115/hl-node",
     "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
   },
-  "total_function_windows_for_identity": 729,
+  "total_function_windows_for_identity": 733,
   "source_counts": {
     "closure_location_fdes": 129,
     "registered_info_api_windows": 622,
@@ -56,8 +56,10 @@
       "component:info-api": 22,
       "unknown": 3
     },
-    "identity_scope_fdes": 729,
-    "identity_scope_bytes": 508082,
+    "identity_scope_fdes": 733,
+    "vtable_slot_fdes": 4,
+    "vtable_slot_bytes": 2296,
+    "identity_scope_bytes": 510378,
     "registered_elsewhere_fdes": 86,
     "registered_elsewhere_bytes": 123522,
     "registered_elsewhere_by_component": {
@@ -69,7 +71,7 @@
       "risk": 3,
       "staking": 1
     },
-    "total_inventory_rows": 815
+    "total_inventory_rows": 819
   },
   "implementation_paths_checked": [
     "src/info-api",
@@ -204,7 +206,7 @@
   },
   "info_response_dispatch_entries": 55,
   "call_graph": {
-    "internal_e8_edges": 329,
+    "internal_e8_edges": 332,
     "outbound_to_registered_components": {
       "abci": 12,
       "action-dispatch": 6,
@@ -216,7 +218,7 @@
       "evm-rpc": 7,
       "exchange": 12,
       "fees": 7,
-      "foundation": 1360,
+      "foundation": 1372,
       "node-runtime": 7,
       "orderbook": 15,
       "risk": 11,

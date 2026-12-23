@@ -3,7 +3,7 @@
 - **Target binary:** `artifacts/node/115/hl-node`
 - **Target SHA-256:** `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
 - **Component:** `info-api` (`info_server/*`, Issue #3921)
-- **Claim status:** Direct static observation for all `.eh_frame` FDE extents, `.data.rel.ro` `Location` structs, `InfoRequest` wire variants, `.rodata` literals, instruction anchors, `.rodata` jump tables, and static `E8` call edges. Supports the `info-api` `mapped` gate and records `total_function_windows_for_identity` = **729** FDEs (owned set plus callee-only FDEs, see below). The denominator is a dated static count, not an identity claim.
+- **Claim status:** Direct static observation for all `.eh_frame` FDE extents, `.data.rel.ro` `Location` structs, `InfoRequest` wire variants, `.rodata` literals, instruction anchors, `.rodata` jump tables, and static `E8` call edges. Supports the `info-api` `mapped` gate and records `total_function_windows_for_identity` = **733** FDEs (owned set plus callee-only and reviewed vtable-slot FDEs, see below). The denominator is a dated static count, not an identity claim.
 
 ## Purpose (Closes Dec 11 `review.json` `mapped` Gap)
 
@@ -34,7 +34,8 @@ This packet unifies all binary-backed `info-api` inventories directly against ra
 | Owned non-panicking FDEs (outside the closure panic-Location FDEs) | 575 |
 | Sibling-owned FDEs cleanly excluded (`registered_elsewhere`) | 86 (`123,522 B`) |
 | Callee-only FDEs (unregistered, every direct/GOT caller in the owned set) | 25 (`24,376 B`; one foundation pass-through hop allowed, see below) |
-| **Identity scope `total_function_windows_for_identity`** | **729 (`508,082 B`)** |
+| Vtable-slot FDEs (unregistered, reviewed `VTABLE_SLOTS` table, see Vtable check) | 4 (`2,296 B`) |
+| **Identity scope `total_function_windows_for_identity`** | **733 (`510,378 B`)** |
 | Total inventory rows (`inventory.tsv`) | 815 |
 | Verified `.data.rel.ro` Locations / `InfoRequest` variants | 43/43 / 55/55 |
 | Verified `.rodata` literals / `.text` instruction anchors | 14/14 / 4/4 |
@@ -107,9 +108,17 @@ and outside the scope:
 - `0x2cfe100` (738 B; RE-001 owner lead `crate:axum_extra`) is the method slot of vtable `0x6450450` (size 304),
   whose drop is the info-api window `0x2dee600` (Drop JSON body extractor future). It has no direct callers.
 
-Neither FDE is added to `total_function_windows_for_identity` yet. Unknown: what kind of service vtable `0x64513f8` is,
-and whether `0x2e4c680`, `0x2e4c860` and `0x2e33360` (the route service for the info handler?) belong in the scope.
-Decide that before raising the count to include the two vtable slots.
+Follow-up the same day: vtable `0x64513f8` has the shape of a tower `BoxCloneService` vtable
+(`[drop, 40, 8, poll_ready, call, clone_box]`). The registered axum `into_route` closure `0x2dd6b50`
+(`Route::new(Handler::with_state(..))`) loads it with `lea`. Slot `+0x20` (`0x2e4c860`) loads the handler-future
+vtable `0x6452f58` and calls `0x2e04bc0` on its unwind path. Slot `+0x28` (`0x2e33360`) allocates and loads
+`0x64513f8` itself, as `clone_box` would. Inference: this is the boxed route service of the info handler.
+`verify.py` now has a reviewed table `VTABLE_SLOTS` with four FDEs, class `info_api_vtable_slot`: `0x2e04bc0`,
+`0x2e4c860`, `0x2e33360` and `0x2cfe100` (2,296 B). The table fails closed unless each FDE has exactly one
+`R_X86_64_RELATIVE` pointer and that pointer is its named slot. `0x2e4c680` (poll_ready, 16 B) stays out
+because two vtables point at it. The callees of the four slot FDEs are not walked further.
+Scope: 704 owned + 25 callee-only + 4 vtable-slot = **733 FDEs (510,378 B)**. After the table, `vtables.py` reports
+1 unregistered out-of-scope slot target: `0x2e4c680`.
 
 ## Reproduce & Verify
 

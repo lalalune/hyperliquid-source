@@ -10,7 +10,7 @@ data = open("artifacts/node/115/hl-node", "rb").read()
 secs, ents = unwind_index(data)
 fs = {e["start"] for e in ents}
 rows = list(csv.DictReader(open(Path(__file__).with_name("inventory.tsv")), delimiter="	"))
-scope = {int(r["start"], 16) for r in rows if r["ownership_class"] in ("info_api_owned", "info_api_callee_only")}
+scope = {int(r["start"], 16) for r in rows if r["ownership_class"] in ("info_api_owned", "info_api_callee_only", "info_api_vtable_slot")}
 reg = {}
 for f in glob.glob("research/byte-windows/*.json") + ["research/byte-windows.json"]:
     for w in json.load(open(f)).get("windows", []):
