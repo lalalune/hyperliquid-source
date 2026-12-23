@@ -90,7 +90,67 @@ MATCHER_NAMES = MappingProxyType({  # arm compare immediate -> (name, index)
     0x445df35: ('usdc_ntl_scale', 14),
 })
 
+def _pinned(name, expected):
+    # RELATIVE/TARGET/PACKET/SHA256 pin the captured
+    # node #115 image and evidence packet, MATCHER/
+    # MATCHER_TABLE/CH_SER/PM_SER/PM_SEQ/PM_MAP the
+    # matcher, serializer and visitor addresses,
+    # and FIXED/REFERENCES/MATCHER_NAMES the operand
+    # bytes, name references and matcher indices
+    # bind() checks: rebound (or emptied), bind()
+    # skipped the +0x58 collateralToken operand
+    # checks or spelled another layout as this one.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('RELATIVE', 'artifacts/node/115/hl-node')
+    _pinned('TARGET', ROOT / 'artifacts/node/115/hl-node')
+    _pinned('PACKET', ROOT / 'research/work-items/RE-008-clearinghouse-field-58-115')
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('MATCHER', 0x445dd80)
+    _pinned('MATCHER_TABLE', 0x7ce8b0)
+    _pinned('CH_SER', 0x4482170)
+    _pinned('PM_SER', 0x3c40400)
+    _pinned('PM_SEQ', 0x2f88180)
+    _pinned('PM_MAP', 0x30e94a0)
+    _pinned('FIXED', MappingProxyType({
+        0x445ddbb: 'b111', 0x445de80: 'b10d',
+        0x445deae: 'b109', 0x445df35: 'b10e',
+        0x445dd84: '4883c2fd', 0x445dd88: '4883fa26',
+        0x44821cb: 'ba04000000', 0x4482244: '488d7b60',
+        0x44822aa: '488dbb48010000',
+        0x4482341: '488bb3a8040000',
+        0x3c40461: '4889d9', 0x3c404cf: '488b7350',
+        0x3c404dd: '488d4b30', 0x3c40503: '488d4b58',
+        0x3c40513: 'ba0f000000', 0x3c40529: '4883c318',
+        0x3c40539: 'ba13000000', 0x2f88429: '4c8b642410',
+        0x2f884a7: '49894650', 0x2f884ab: '4d896658',
+        0x2f88574: 'be03000000', 0x30eaddb: '48894358'}))
+    _pinned('REFERENCES', (
+        (0x44821c1, b'\x48\x8d\x35', 7, 0x459ef4, b'meta'),
+        (0x4482226, b'\x48\x8d\x35', 7, 0x7d07c9,
+         b'user_states'),
+        (0x448228c, b'\x48\x8d\x35', 7, 0x7d19dd, b'oracle'),
+        (0x44822f5, b'\x48\x8d\x35', 7, 0x7d19e3,
+         b'total_net_deposit'),
+        (0x3c40450, b'\x48\x8d\x35', 7, 0x459be0,
+         b'universe'),
+        (0x3c4047d, b'\x48\x8d\x35', 7, 0x7bbef0, b'pdi'),
+        (0x3c404e1, b'\x48\x8d\x35', 7, 0x7bbef3,
+         b'marginTableIdToMarginTable'),
+        (0x3c40507, b'\x48\x8d\x35', 7, 0x7bbf0d,
+         b'collateralToken'),
+        (0x3c4052d, b'\x48\x8d\x35', 7, 0x7bbf1c,
+         b'collateralTokenName'),
+        (0x445dd92, b'\x48\x8d\x0d', 7, 0x7ce8b0, None)))
+    _pinned('MATCHER_NAMES', MappingProxyType({0x445ddbb: ('moh', 17), 0x445de80: ('lnsgt', 13), 0x445deae: ('halted_assets', 9), 0x445df35: ('usdc_ntl_scale', 14)}))
+
+
+
 def bind(data):
+    _pinned_constants()
     if type(data) is not bytes:
         raise ValueError("data must be exact bytes")
     for va, expect in FIXED.items():
@@ -199,6 +259,7 @@ def render(result):
 
 
 def generate(binary=TARGET, output=PACKET):
+    _pinned_constants()
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:
@@ -210,6 +271,7 @@ def generate(binary=TARGET, output=PACKET):
 
 
 def main(argv=None):
+    _pinned_constants()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, default=PACKET)
     parser.add_argument('--check', action='store_true')
