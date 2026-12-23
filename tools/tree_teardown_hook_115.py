@@ -87,7 +87,7 @@ def _snapshot(node):
     spelling crashed raw on the call.
     """
     if type(node) is not Node:
-        raise ValueError("node must be an exact Node: %r" % (node,))
+        raise ValueError("node must be an exact Node")
     slots = object.__getattribute__(node, "__dict__")
     if type(slots) is not dict or set(slots) != {
             "name", "hook", "child", "next"} or any(
@@ -122,10 +122,10 @@ def destroy_chain(head):
         if _is_null_pointer(node, "next"):
             continue
         if isinstance(node, int):
-            raise ValueError("dangling node pointer: %r" % (node,))
+            raise ValueError("dangling node pointer")
         name, hook, child, nxt = _snapshot(node)
         if id(node) in seen:
-            raise ValueError("cyclic tree: node %r revisited" % name)
+            raise ValueError("cyclic tree: node %s revisited" % name)
         seen.add(id(node))
         snapshots[id(node)] = (name, hook, child, nxt)
         _is_null_pointer(child, "child")
