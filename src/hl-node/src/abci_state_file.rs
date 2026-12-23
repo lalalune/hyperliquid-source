@@ -31,6 +31,8 @@ use node115_abci::state::state_scalars::read_scalars;
 use node115_abci::state::state_times::read_times;
 use node115_abci::state::state_trackers::read_trackers;
 
+use crate::multi_sig_users::MultiSigUsers;
+
 /// Project exchangeStatus from one offline MessagePack checkpoint at the
 /// snapshot's chain and height. This does not restore or advance the engine.
 pub fn apply_exchange_status(bytes: &[u8], snapshot: &mut InfoStateSnapshot) -> Option<()> {
@@ -66,8 +68,9 @@ fn summary(state: &StateFile<'_>, size: usize) -> String {
     };
     let present = |fields: &[Option<&[u8]>]| fields.iter().filter(|f| f.is_some()).count();
     let defaulted = state.defaulted();
+    let trackers = read_trackers(state);
     format!(
-        "#115 state framed: bytes={size} exchange={} fields={}/58 locus={} fields={}/16 ignored_keys={} defaulted={} chain={} trailing={} scalars={} times={} guards={} auctions={} records={} maps={} trackers={}",
+        "#115 state framed: bytes={size} exchange={} fields={}/58 locus={} fields={}/16 ignored_keys={} defaulted={} chain={} trailing={} scalars={} times={} guards={} auctions={} records={} maps={} trackers={} multi_sig_users={}",
         layout(state.exchange.layout),
         present(&state.exchange.fields[1..]),
         layout(state.locus.layout),
@@ -104,9 +107,18 @@ fn summary(state: &StateFile<'_>, size: usize) -> String {
             Ok(maps) => format!("{}/5", maps.count()),
             Err((field, error)) => format!("refused:{field}:{error}"),
         },
-        match read_trackers(state) {
+        match &trackers {
             Ok(trackers) => format!("{}/4", trackers.count()),
             Err((field, error)) => format!("refused:{field}:{error}"),
+        },
+        // Field 35 loaded as the node keeps it; `unread` when a tracker is refused.
+        match trackers {
+            Ok(trackers) => trackers
+                .multi_sig_tracker
+                .map_or("absent".to_owned(), |users| {
+                    MultiSigUsers::from_state(users).len().to_string()
+                }),
+            Err(_) => "unread".to_owned(),
         },
     )
 }
