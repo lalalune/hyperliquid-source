@@ -1,0 +1,30 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum src/node115-base/src/l1_map.rs research/work-items/RE-001-node115-l1map-ref-debug-entries/l1_map.rs
+92e1b4a9fc789ac6f75a1f50d034b079959c85fdbf2395e54ac895dcf24ac1e2  src/node115-base/src/l1_map.rs
+bc9eb3413b360f7c7097b3c2b865f8592f7fd6aac9ee4a43a275565dcdda1dd2  research/work-items/RE-001-node115-l1map-ref-debug-entries/l1_map.rs
+$ python3 research/work-items/RE-001-node115-l1map-ref-debug-entries/rebuild.py --build work/lr1
+compiled functions 23 matched FDEs 3
+build reproduces the stored result
+{"functions": 3, "bytes": 1011, "raw_equal": 942, "checked_literals": 15, "callee_extent_equal": 0, "callee_extent_differs": 3, "negative_controls_failed_as_expected": 6, "distinct_bodies": 1}
+$ python3 research/work-items/RE-001-node115-l1map-ref-debug-entries/rebuild.py --build work/lr2
+compiled functions 23 matched FDEs 3
+build reproduces the stored result
+{"functions": 3, "bytes": 1011, "raw_equal": 942, "checked_literals": 15, "callee_extent_equal": 0, "callee_extent_differs": 3, "negative_controls_failed_as_expected": 6, "distinct_bodies": 1}
+$ python3 research/work-items/RE-001-node115-l1map-ref-debug-entries/rebuild.py
+{"functions": 3, "bytes": 1011, "raw_equal": 942, "checked_literals": 15, "callee_extent_equal": 0, "callee_extent_differs": 3, "negative_controls_failed_as_expected": 6, "distinct_bodies": 1}
+$ python3 research/work-items/RE-001-node115-l1map-ref-debug-entries/static.py
+RELATIVE slot 0x643ba98 -> 0x2d49a20
+RELATIVE slot 0x64b6a98 -> 0x4d99510
+RELATIVE slot 0x64bcc78 -> 0x4d9aa20
+FDE 0x2d49a20 337 bytes; mov rbx, rsi; mov r14, qword ptr [rdi]
+FDE 0x4d99510 337 bytes; mov rbx, rsi; mov r14, qword ptr [rdi]
+FDE 0x4d9aa20 337 bytes; mov rbx, rsi; mov r14, qword ptr [rdi]
+FDE 0x2e36800 337 bytes; mov r14, rsi; mov rbx, rdi
+entries callee 0x25f7da0 474 bytes, calls 0x238a120 r13 0x2d48580 0x2d48580 qword ptr [rax + 0x18] qword ptr [rip + 0x3ee773e]
+entries callee 0x50ed620 474 bytes, calls 0x513b200 r13 0x53d4eb0 0x53d4eb0 qword ptr [rax + 0x18] qword ptr [rip + 0x13f1ebe]
+entries callee 0x50ed800 474 bytes, calls 0x513b200 r13 0x53d4eb0 0x53d4eb0 qword ptr [rax + 0x18] qword ptr [rip + 0x13f1cde]
+$ control: direct-impl copy 0x2e36800 vs 0x2d49a20, normalized disassembly diff (register pairing only)
+20
