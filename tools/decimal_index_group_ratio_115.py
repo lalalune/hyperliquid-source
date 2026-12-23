@@ -36,6 +36,29 @@ I64_MAX = (1 << 63) - 1
 # (2**64 - 1) // 10, the overflow threshold the parser compares against.
 OVERFLOW_THRESHOLD = 0x1999999999999999
 
+def _pinned(name, expected):
+    # U64_MAX is the 64-bit wrap mask for the bound
+    # compare and the numerator/divisor sums,
+    # I64_MIN/I64_MAX the signed 64-bit field
+    # range each (f10, f90, f98) element must
+    # spell, and OVERFLOW_THRESHOLD the
+    # (2**64-1)//10 parser threshold 0x61d0df0
+    # compares against: rebound, an overflowing
+    # index parsed as in range, an unspellable
+    # field aliased an in-range one, or sums
+    # wrapped at another width.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('U64_MAX', (1 << 64) - 1)
+    _pinned('I64_MIN', -(1 << 63))
+    _pinned('I64_MAX', (1 << 63) - 1)
+    _pinned('OVERFLOW_THRESHOLD', 0x1999999999999999)
+
+
+
 
 def _exact_int(name, value):
     """Return ``value`` only when it is an exact int field value.
@@ -73,6 +96,7 @@ def parse_decimal_u64(text):
     - Leading zeros are accepted; no sign, whitespace, or other prefix
       is accepted.
     """
+    _pinned_constants()
     # Exact buffer types only: a bytes subclass can substitute
     # different digits through __bytes__, and a memoryview over
     # wider elements reinterprets its storage as digit bytes;
@@ -119,6 +143,7 @@ def group_ratio(elements):
     u64 value correctly rounded to binary64, the same as Python's
     int-to-float conversion of the non-negative sum.
     """
+    _pinned_constants()
     if type(elements) not in (list, tuple):
         raise ValueError("elements must be a list of field triples")
     if not elements:
@@ -165,6 +190,7 @@ def indexed_group_ratio(key_text, bound, groups):
     the bound check, so a bound larger than the modelled array is a
     model error (ValueError), not a binary failure.
     """
+    _pinned_constants()
     # The parse runs first and its failure returns False without
     # reading the bound or the group array, so neither guard may
     # fire ahead of it.
@@ -191,6 +217,7 @@ def indexed_group_ratio(key_text, bound, groups):
 
 def format_result(key_text, bound, groups):
     """Format the 0x5eed240 result with "%f", or None on failure."""
+    _pinned_constants()
     ok, ratio = indexed_group_ratio(key_text, bound, groups)
     if not ok:
         return None
