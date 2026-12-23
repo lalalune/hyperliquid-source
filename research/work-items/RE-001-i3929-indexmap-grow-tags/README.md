@@ -35,3 +35,7 @@ Neither the actual key/value types nor all helper semantics follow.
 [Records](records.json) show 7077/7938 raw and 7020/7074 fixed bytes,
 zero raw-equal or relocation-qualified functions. Next isolate why
 the first result test differs while the second matches. No node execution.
+
+Registry note (2026-12-23): verify.py still records all 18 functions, but registers a window only for an extent
+that no other packet registers. The other 17 have exact compiled matches outside relocations in
+RE-005-i3912-seqmap-clones (15) and RE-005-i3912-seqmap-clones-2 (2), so only 0x4ed3490 is registered here.
