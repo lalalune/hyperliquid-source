@@ -15,6 +15,7 @@ mod perp_dex_limits_tests;
 mod perp_dexs_tests;
 mod refused_writers;
 mod rpc_params;
+mod state_overrides;
 
 use std::io::{self, Read, Write};
 use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};

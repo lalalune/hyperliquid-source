@@ -867,7 +867,7 @@ fn eth_estimate_gas_caps_explicit_gas_by_caller_balance_allowance() {
 }
 
 #[test]
-fn eth_call_and_estimate_gas_validate_params_ignore_the_block_and_refuse_state_overrides() {
+fn eth_call_and_estimate_gas_validate_params_and_ignore_the_block() {
     let dir = TempDir::new("validation");
     let mut eng = NodeEngine::open_or_restore(ChainName::Testnet, &dir.0).unwrap();
     eng.apply_block(NodeBlock {
@@ -965,12 +965,14 @@ fn eth_call_and_estimate_gas_validate_params_ignore_the_block_and_refuse_state_o
             assert!(r.get("result").is_some(), "{method} params={params} -> {r}");
         }
 
-        // Non-empty stateOverrides is refused honestly with -32000 rather than silently ignored.
+        // State overrides are applied (RE-012-i11361-state-overrides); an unknown field is refused.
         let ov_body = format!(
             r#"{{"jsonrpc":"2.0","id":5,"method":"{method}","params":[{{"to":"0x0000000000000000000000000000000000000099"}},"latest",{{"0x0000000000000000000000000000000000000099":{{"balance":"0x1"}}}}]}}"#
         );
         let r_ov = post_rpc(addr, &ov_body);
-        assert_eq!(r_ov["error"]["code"], -32000, "{method} stateOverrides -> {r_ov}");
+        assert!(r_ov.get("result").is_some(), "{method} state overrides -> {r_ov}");
+        let r_ov = post_rpc(addr, &ov_body.replace("balance", "storage"));
+        assert_eq!(r_ov["error"]["code"], -32602, "{method} unknown override field -> {r_ov}");
     }
 
     // #115 named aliases: eth_call uses plural state_overrides/stateOverrides & block_overrides/blockOverrides;
@@ -989,7 +991,7 @@ fn eth_call_and_estimate_gas_validate_params_ignore_the_block_and_refuse_state_o
         addr,
         r#"{"jsonrpc":"2.0","id":11,"method":"eth_call","params":{"request":{"to":"0x0000000000000000000000000000000000000099"},"stateOverrides":{"0x0000000000000000000000000000000000000099":{"balance":"0x1"}}}}"#,
     );
-    assert_eq!(r_state_ov["error"]["code"], -32000, "eth_call named state overrides -> {r_state_ov}");
+    assert_eq!(r_state_ov["result"], "0x", "eth_call named state overrides -> {r_state_ov}");
     let r_block_ov = post_rpc(
         addr,
         r#"{"jsonrpc":"2.0","id":11,"method":"eth_call","params":{"request":{"to":"0x0000000000000000000000000000000000000099"},"blockOverrides":{"number":"0x2"}}}"#,
@@ -1024,7 +1026,7 @@ fn eth_call_and_estimate_gas_validate_params_ignore_the_block_and_refuse_state_o
             addr,
             &format!(r#"{{"jsonrpc":"2.0","id":14,"method":"eth_estimateGas","params":{params}}}"#),
         );
-        assert_eq!(r["error"]["code"], -32000, "eth_estimateGas named overrides={params} -> {r}");
+        assert_eq!(r["result"], "0x5208", "eth_estimateGas named overrides={params} -> {r}");
     }
     let r_est_dup = post_rpc(
         addr,

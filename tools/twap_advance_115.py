@@ -1097,8 +1097,13 @@ def mc_date_add(date, days):
 
 
 def mc_time_sub(now, moment):
-    """now - moment as (secs, nanos) with 0 <= nanos < 1e9; the day count uses the packed ordinal."""
-    span = ((signed32(now[0]) - signed32(moment[0])) >> 4) * DAY_UNIT + (now[1] - moment[1])
+    """now - moment as (secs, nanos) with 0 <= nanos < 1e9; the day count is calendar days.
+
+    The packed date holds the year above bit 13 and the ordinal in bits 4..12, so a
+    raw packed difference counts 512 days per year instead of 365/366. Convert each
+    date with days_from_ce first, as chrono's moment difference does.
+    """
+    span = (days_from_ce(now[0]) - days_from_ce(moment[0])) * DAY_UNIT + (now[1] - moment[1])
     total = span * NANOS + (now[2] - moment[2])
     return total // NANOS, total % NANOS
 

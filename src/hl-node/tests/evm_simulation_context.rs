@@ -5,6 +5,7 @@ use std::fs;
 use std::net::{Ipv4Addr, SocketAddr};
 use std::sync::{Arc, RwLock};
 
+use clearinghouse::spot_clearinghouse::SpotTokenSpec;
 use evm_rpc::gas_price::{ParentGas, gas_price_quote};
 use global_constants::ChainName;
 use hl_node::block_actions::encode_payload;
@@ -39,6 +40,7 @@ fn probe_code() -> Vec<u8> {
 struct Node {
     dir: std::path::PathBuf,
     server: Option<LocalHttpServer>,
+    engine: Arc<RwLock<NodeEngine>>,
 }
 
 impl Node {
@@ -77,8 +79,9 @@ impl Node {
         state.sstore(PROBE, [0; 32], [7; 32]);
         state.set_account(USER, EvmAccountRecord { nonce: 5, balance: 99, code_hash: [0; 32] });
         drop(state);
+        let engine = Arc::new(RwLock::new(eng));
         let server = LocalHttpServer::start(
-            Arc::new(RwLock::new(eng)),
+            Arc::clone(&engine),
             HttpServerConfig {
                 bind_addr: SocketAddr::from((Ipv4Addr::LOCALHOST, 0)),
                 serve_info: false,
@@ -86,7 +89,7 @@ impl Node {
             },
         )
         .unwrap();
-        Self { dir, server: Some(server) }
+        Self { dir, server: Some(server), engine }
     }
 
     fn rpc(&self, method: &str, params: &str) -> Value {
@@ -245,4 +248,122 @@ fn block_overrides_match_115() {
         }
     }
     assert_eq!((accepted, refused, hashes), (48, 21, 3));
+}
+
+/// Returns `SLOAD(calldata[0..32])` and `BALANCE(calldata[0..32])`.
+const READ: &str = "0x600035546000526000353160205260406000f3";
+/// `SSTORE(0, 9)`.
+const WRITE: &str = "0x6009600055";
+
+#[test]
+fn state_overrides_change_only_the_simulation() {
+    let node = Node::start("state-overrides", None);
+    let (probe, user) = (format_hex_20(&PROBE), format_hex_20(&USER));
+    let slot = |n: u64| format!("0x{n:064x}");
+    let read = |data: String, overrides: &str| {
+        let reply = node.rpc("eth_call", &format!(r#"[{{"to":"{probe}","data":"{data}"}},null,{overrides}]"#));
+        let text = reply["result"].as_str().unwrap_or_else(|| panic!("{overrides}: {reply}")).to_string();
+        [&text[50..66], &text[114..]].map(|low| u64::from_str_radix(low, 16).unwrap())
+    };
+    let with = |rest: &str| format!(r#"{{"{probe}":{{"code":"{READ}"{rest}}}}}"#);
+
+    // The node has a value in slot 0. `stateDiff` keeps the other slots, `state` does not.
+    let kept = u64::from_be_bytes([7; 8]);
+    for (rest, want) in [
+        (String::new(), [kept, 0]),
+        (format!(r#","stateDiff":{{"{}":"{}"}}"#, slot(1), slot(5)), [kept, 5]),
+        (format!(r#","stateDiff":{{"{}":"{}"}}"#, slot(0), slot(5)), [5, 0]),
+        (format!(r#","state":{{"{}":"{}"}}"#, slot(1), slot(5)), [0, 5]),
+        (r#","state":{}"#.into(), [0, 0]),
+        (r#","state":null"#.into(), [kept, 0]),
+    ] {
+        let overrides = with(&rest);
+        assert_eq!([read(slot(0), &overrides)[0], read(slot(1), &overrides)[0]], want, "{overrides}");
+    }
+
+    // A second account in the same map: its balance is seen by BALANCE and pays for a transfer.
+    let account = format!("0x{:0>64}", &user[2..]);
+    assert_eq!(read(account.clone(), &with(""))[1], 99);
+    let rich = format!(r#"{{"{probe}":{{"code":"{READ}"}},"{user}":{{"balance":100}}}}"#);
+    assert_eq!(read(account, &rich)[1], 100);
+    let transfer = |method: &str, overrides: &str| {
+        let to = format_hex_20(&[0x55; 20]);
+        node.rpc(method, &format!(r#"[{{"from":"{user}","to":"{to}","value":"0x64"}},null,{overrides}]"#))
+    };
+    for method in ["eth_call", "eth_estimateGas"] {
+        assert_eq!(transfer(method, "null")["error"]["code"], -32003, "{method}");
+        let reply = transfer(method, &format!(r#"{{"{user}":{{"balance":"0x64"}}}}"#));
+        assert!(reply.get("result").is_some(), "{method}: {reply}");
+    }
+
+    // The estimate sees overridden storage: changing a value costs less than a new one.
+    let estimate = |rest: &str| {
+        let overrides = format!(r#"{{"{probe}":{{"code":"{WRITE}"{rest}}}}}"#);
+        let reply = node.rpc("eth_estimateGas", &format!(r#"[{{"to":"{probe}"}},null,{overrides}]"#));
+        let text = reply["result"].as_str().unwrap_or_else(|| panic!("{overrides}: {reply}"));
+        u64::from_str_radix(&text[2..], 16).unwrap()
+    };
+    let (kept, cleared) = (estimate(""), estimate(r#","state":{}"#));
+    assert!(kept + 15_000 < cleared, "{kept} {cleared}");
+
+    // Refused overrides, with the texts of #115.
+    for method in ["eth_call", "eth_estimateGas"] {
+        for (fields, code, message) in [
+            (r#""code":"0xef0100""#.to_string(), -32602, "Invalid bytecode: Eip7702 is not 23 bytes long".to_string()),
+            (r#""state":{},"stateDiff":{}"#.into(), -32602, format!("account {probe} has both 'state' and 'stateDiff'")),
+            // Limit of this implementation: the interpreter does not follow delegated code.
+            (format!(r#""code":"0xef0100{}""#, &user[2..]), -32000, format!("{method} requires EVM state that is not loaded")),
+        ] {
+            let reply = node.rpc(method, &format!(r#"[{{"to":"{probe}"}},null,{{"{probe}":{{{fields}}}}}]"#));
+            assert_eq!(reply["error"]["code"], code, "{method} {fields}: {reply}");
+            assert_eq!(reply["error"]["message"], message, "{method} {fields}");
+        }
+    }
+
+    // Nothing reached the node's state.
+    let latest = |method: &str, rest: &str| node.rpc(method, &format!(r#"["{probe}"{rest}]"#))["result"].clone();
+    assert_eq!(latest("eth_getStorageAt", r#","0x0""#), format!("0x{}", "07".repeat(32)));
+    let code: String = probe_code().iter().map(|byte| format!("{byte:02x}")).collect();
+    assert_eq!(latest("eth_getCode", ""), format!("0x{code}"));
+}
+
+/// The read precompiles look at the state of the node, directly or from a contract.
+/// `research/work-items/RE-012-i11361-simulation-reads`.
+#[test]
+fn simulations_read_the_core_state() {
+    let node = Node::start("reads", None);
+    {
+        let mut engine = node.engine.write().unwrap();
+        engine.perps_mut().balances.insert(USER, 77);
+        engine.register_spot_token(SpotTokenSpec { name: "USDC".into(), sz_decimals: 8, wei_decimals: 8 });
+        engine.credit_spot_user_balance(USER, 0, 55).unwrap();
+        engine.credit_staking_balance(USER, 33);
+    }
+    let of_user = format!("{}{}", "0".repeat(24), &format_hex_20(&USER)[2..]);
+    let call = |to: &str, data: &str| node.rpc("eth_call", &format!(r#"[{{"to":"{to}","data":"0x{data}"}}]"#));
+    let read = |suffix: &str| format!("0x{}{suffix}", "0".repeat(36));
+    for (suffix, data, want) in [
+        ("0801", format!("{of_user}{}", word(0)), vec![55, 0, 0]),
+        ("0803", of_user.clone(), vec![77]),
+        ("0805", of_user.clone(), vec![0, 33, 0, 0]),
+        ("0809", String::new(), vec![3]),
+    ] {
+        let want = want.into_iter().map(word).collect::<String>();
+        assert_eq!(call(&read(suffix), &data)["result"], format!("0x{want}"), "{suffix}");
+        // A contract that hands its calldata to the precompile and returns the reply.
+        let code = format!("0x3660006000376000600036600061{suffix}5afa503d6000803e3d6000f3");
+        let to = format_hex_20(&PROBE);
+        let reply = node.rpc(
+            "eth_call",
+            &format!(r#"[{{"to":"{to}","data":"0x{data}"}},"latest",{{"{to}":{{"code":"{code}"}}}}]"#),
+        );
+        assert_eq!(reply["result"], format!("0x{want}"), "{suffix} from a contract");
+    }
+    let bad_token = call(&read("0801"), &format!("{of_user}{}", word(9_999)));
+    assert_eq!(bad_token["error"]["code"], -32003, "{bad_token}");
+    // `0x0810` reads the users table, which this node does not keep.
+    for method in ["eth_call", "eth_estimateGas"] {
+        let reply = node.rpc(method, &format!(r#"[{{"to":"{}","data":"0x{of_user}"}}]"#, read("0810")));
+        assert_eq!(reply["error"]["code"], -32000, "{method} {reply}");
+    }
 }
