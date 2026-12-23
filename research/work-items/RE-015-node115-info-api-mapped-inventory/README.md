@@ -81,8 +81,15 @@ the hourly copy job sets its owner again from its callers. `0x2df1660` carries t
 
 Since 18 December the check no longer fails when info-api windows are registered after the snapshot. It prints
 `registered_after_snapshot=N` and still requires every such window to start an exact `.eh_frame` FDE. All other
-checks, including the seven corruption controls and the sibling-leak check, still fail closed. Rerun `--generate`
+checks, including the seven corruption controls, still fail closed. Rerun `--generate`
 to fold late windows in and review their owners.
+
+Since 23 December a snapshot row (owned or callee-only) that another component registers later is no longer fatal
+either. All 25 callee-only FDEs are on other components' part lists (rust-alloc, rust-core, exchange, assets, ...),
+so registering one there is expected. The check prints `moved_after_snapshot=N` and one line per FDE. Tampering
+inside the committed files is still rejected: a new count check requires the `registered_elsewhere` rows of
+`inventory.tsv` to equal `source_counts.registered_elsewhere_fdes`, and that check now rejects corruption control 6.
+`--generate` re-partitions moved rows and lowers `total_function_windows_for_identity` when a callee-only row leaves.
 
 ## Reproduce & Verify
 

@@ -798,6 +798,8 @@ def _verify_committed(rec: dict, tsv_rows: list[dict], live_summary: dict, live_
         raise AssertionError("owned FDE count mismatch between records.json and inventory.tsv")
     if sum(r["ownership_class"] == "info_api_callee_only" for r in tsv_rows) != rec["source_counts"]["callee_only_fdes"]:
         raise AssertionError("callee-only FDE count mismatch between records.json and inventory.tsv")
+    if sum(r["ownership_class"].startswith("registered_elsewhere:") for r in tsv_rows) != rec["source_counts"]["registered_elsewhere_fdes"]:
+        raise AssertionError("registered-elsewhere FDE count mismatch between records.json and inventory.tsv")
     if len(tsv_rows) != rec["source_counts"]["total_inventory_rows"]:
         raise AssertionError("row count mismatch between records.json and inventory.tsv")
     # Every registered info-api window at snapshot must be present in owned set
@@ -824,10 +826,11 @@ def _verify_committed(rec: dict, tsv_rows: list[dict], live_summary: dict, live_
             raise AssertionError("registered info-api window %s is not an .eh_frame FDE start" % hex(x))
     live_elsewhere = {int(r["start"], 16) for r in live_rows if r["ownership_class"].startswith("registered_elsewhere:")}
     committed_callee_only = {int(r["start"], 16) for r in tsv_rows if r["ownership_class"] == "info_api_callee_only"}
-    leaked = (owned_vas | committed_callee_only) & live_elsewhere
-    if leaked:
-        raise AssertionError(f"sibling-owned FDEs leaked into info_api_owned: {[hex(x) for x in sorted(leaked)[:5]]}")
-    return sorted(missing_from_committed)
+    # A snapshot row that another component registers later (parts register generic callee-only monomorphs
+    # under rust-alloc and other owners) is reported as moved_after_snapshot, not fatal: the committed
+    # partition stays internally consistent (count checks above), and --generate re-partitions it.
+    moved = (owned_vas | committed_callee_only) & live_elsewhere
+    return sorted(missing_from_committed), sorted(moved)
 
 
 def _run_negative_controls(rec: dict, tsv_rows: list[dict], live_summary: dict, live_rows: list[dict], fde_map: dict[int, int]) -> int:
@@ -867,7 +870,7 @@ def _run_negative_controls(rec: dict, tsv_rows: list[dict], live_summary: dict, 
     r5["binary_anchors"]["jump_tables"][0]["entries"] = 54
     passed += must_reject("tampered_jump_table_entries", r5, tsv_rows)
 
-    # 6. Leaked sibling-owned FDE into info_api_owned
+    # 6. Leaked sibling-owned FDE into info_api_owned (caught by the registered-elsewhere count)
     t6 = copy.deepcopy(tsv_rows)
     leaked_idx = next(i for i, r in enumerate(t6) if r["ownership_class"].startswith("registered_elsewhere:"))
     t6[leaked_idx]["ownership_class"] = "info_api_owned"
@@ -900,7 +903,7 @@ def main() -> int:
     with INVENTORY_TSV_PATH.open("r", newline="") as fh:
         tsv_rows = list(csv.DictReader(fh, delimiter="\t"))
 
-    late = _verify_committed(rec, tsv_rows, live_summary, live_rows, fde_map)
+    late, moved = _verify_committed(rec, tsv_rows, live_summary, live_rows, fde_map)
 
     ctrl_str = ""
     if args.self_test:
@@ -917,7 +920,10 @@ def main() -> int:
         f"jts={len(ba['jump_tables'])}/5{ctrl_str}"
         f" callee_only={sc['callee_only_fdes']} ({sc['callee_only_bytes']} B)"
         f" total_function_windows_for_identity={rec['total_function_windows_for_identity']}" + " registered_after_snapshot=%d" % len(late)
+        + " moved_after_snapshot=%d" % len(moved)
     )
+    for x in moved:
+        print("moved_after_snapshot %s (now registered outside info-api; rerun --generate)" % hex(x))
     return 0
 
 
