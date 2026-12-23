@@ -209,3 +209,39 @@ fn saturating_gas_and_oversize_in_an_empty_block() {
     assert_eq!(out.discarded.get(&a).map(Vec::len), Some(1));
     assert_eq!(out.gas_used, 0);
 }
+
+#[test]
+fn duplicate_nonce_replacement_and_stale_below_base_head() {
+    // A replacement pair for nonce 0 (fee 90 inserted before the fee-5 original, which is
+    // below the base fee 10) plus the nonce-1 successor. The highest-tip duplicate must
+    // execute first; the stale below-base duplicate must then be dropped, not retained in
+    // the leftovers where it would block nonce 1 in every following block.
+    let a = addr("a1");
+    let mut taken = EvmPool::default();
+    taken.by_sender.insert(
+        a,
+        vec![
+            Tx { ty: 2, nonce: 0, fee: 90, gas: 21_000, cap: None },
+            Tx { ty: 2, nonce: 0, fee: 5, gas: 21_000, cap: None },
+            Tx { ty: 2, nonce: 1, fee: 100, gas: 21_000, cap: None },
+        ],
+    );
+    taken.count = 3;
+    let nonces = RefCell::new(BTreeMap::from([(a, 0u64)]));
+    let out = select_block(
+        taken,
+        10,
+        1_000_000,
+        |s| nonces.borrow().get(s).copied().unwrap_or(0),
+        |s, _tx| {
+            *nonces.borrow_mut().entry(*s).or_insert(0) += 1;
+            Executed::Ok { gas: 21_000 }
+        },
+    );
+    let included: Vec<(u64, u128)> = out.included.iter().map(|(_, tx, _)| (tx.nonce, tx.fee)).collect();
+    assert_eq!(included, vec![(0, 90), (1, 100)]);
+    assert_eq!(out.dropped.len(), 1);
+    assert_eq!((out.dropped[0].nonce, out.dropped[0].fee), (0, 5));
+    assert!(out.leftovers.by_sender.values().all(Vec::is_empty));
+    assert_eq!(out.leftovers.count, 0);
+}
