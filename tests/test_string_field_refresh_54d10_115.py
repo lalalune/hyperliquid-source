@@ -171,3 +171,25 @@ def test_lying_subclasses_refused():
         else:
             raise AssertionError(
                 "lying dest/produced/capacity accepted")
+
+def test_self_aliased_heap_refresh_refused_1845():
+    # dest is produced on the heap arm recorded a sized delete
+    # of the old buffer while the destination kept it live.
+    aliased = heap(b"old-value", 32)
+    try:
+        refresh_string_field(aliased, aliased)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("self-aliased heap refresh accepted")
+    # Arms that free nothing stay valid: a short self-copy and a
+    # null-pointer heap self-refresh, as do distinct equal values.
+    short = sso(b"same")
+    dest, frees = refresh_string_field(short, short)
+    assert dest == sso(b"same") and frees == []
+    null_heap = heap(None, 32)
+    dest, frees = refresh_string_field(null_heap, null_heap)
+    assert dest == heap(None, 32) and frees == []
+    dest, frees = refresh_string_field(
+        heap(b"old-value", 32), heap(b"old-value", 32))
+    assert dest == heap(b"old-value", 32) and frees == [("old", 33)]
