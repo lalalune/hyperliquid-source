@@ -70,3 +70,15 @@ stale-in-catalogue	3 rows	375 B
 0x36e0eb0 106 8 stale-in-catalogue recorded differing offsets are equal in the registered candidate
 0x58ca280 826 9 instruction insn add/inc; insn inc/None; insn nop/None
 0x58cd140 826 9 instruction insn add/inc; insn inc/None; insn nop/None
+
+$ python3 research/work-items/RE-002-i11389-partial-rows-classified/store_order.py
+0x298d2f0 insns 404 404 mnemonics_equal True FixedBytes len in r8d call 20
+  +0x242 mov dword ptr [rsp + 0x3b], ecx | mov dword ptr [rsp + 0x38], eax
+  +0x246 mov dword ptr [rsp + 0x38], eax | mov dword ptr [rsp + 0x3b], ecx
+  two adjacent stores swapped: True
+0x298e150 insns 402 402 mnemonics_equal True FixedBytes len in r8d call 32
+  +0x251 mov dword ptr [rsp + 0x33], ecx | mov dword ptr [rsp + 0x30], eax
+  +0x255 mov dword ptr [rsp + 0x30], eax | mov dword ptr [rsp + 0x33], ecx
+  two adjacent stores swapped: True
+RESULT store-order
+exit 0
