@@ -1,0 +1,97 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "ecf44512b387e587b779b6c9aa4d5c2d9121f630b7f4175b271aadf75cc809c2",
+ "records": [
+  {
+   "id": "node115-p05-rmpres-300ea50",
+   "start": 50391632,
+   "end": 50391982,
+   "symbol": "_ZN4core3ptr117drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$hl_rmp_probe..Elem$GT$$C$rmp_serde..decode..Error$GT$$GT$17h4c1bfa6350ad78f6E",
+   "demangled": [
+    "core::ptr::drop_in_place<core::result::Result<alloc::vec::Vec<hl_rmp_probe::Elem>,rmp_serde::decode::Error>>"
+   ],
+   "source_offset": 0,
+   "source_body_sha256": "ecf44512b387e587b779b6c9aa4d5c2d9121f630b7f4175b271aadf75cc809c2",
+   "target_body_sha256": "70aee8dd223bfcd5cbc5d992ebf422c52c9f40e4d3886e2ebfa06fcde34fdee8",
+   "relocations": [
+    {
+     "offset": 130,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 165,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 222,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 273,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 281,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 346,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "callee_differences": [
+    "callee core::ptr::drop_in_place<std::io::error::Error>: length 209 vs 173"
+   ],
+   "resolution": [
+    {
+     "offset": 130,
+     "detail": "switch table with 7 labels",
+     "field_target": 6647616
+    },
+    {
+     "offset": 165,
+     "detail": "callee core::ptr::drop_in_place<std::io::error::Error>: length 209 vs 173",
+     "field_target": 50486912
+    },
+    {
+     "offset": 222,
+     "detail": "allocator _rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 273,
+     "detail": "allocator _rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 281,
+     "detail": "plt _Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 346,
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  }
+ ],
+ "totals": {
+  "windows": 1,
+  "bytes": 350,
+  "equal_bytes_before_relocation": 327,
+  "relocations": 6
+ }
+}
