@@ -1,0 +1,70 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10 Capstone 5.0.7 pyelftools 0.33
+027ba57264c5d05e4ff52e6090b3592e7526f5d5f5a844add6bbdd17c071c911  alloy-genesis-2.1.1.crate
+24671b1f62edcf0f9b62994c7bf72cd621a04a4b99f5020ece1a647b40e2f103  alloy-rlp-0.3.16.crate
+dd5dc2c0d691cbf7595cde551ced329cca99c2387c2cbc97754c5d0cd045d3ee  keccak-asm-0.1.8.crate
+2973657b5127d510e230f5c63d2d106af9c8f79393d8b9f4647323e8196bdde5  ruint-1.20.1.crate
+a6287fd675f713484342a89cbf0a386abef5f15919cfad607e5e1f19e1e15331  sha3-asm-0.1.8.crate
+Independent root A
+   Compiling bytes v1.11.1
+   Compiling arrayvec v0.7.8
+   Compiling alloy-rlp v0.3.16
+   Compiling ruint v1.20.1
+   Compiling keccak-asm v0.1.8
+   Compiling alloy-primitives v1.6.1
+   Compiling nybbles v0.4.8
+   Compiling alloy-trie v0.9.5
+   Compiling alloy-eips v2.1.1
+    Finished `release` profile [optimized] target(s) in 2m 25s
+release 58 saved objects
+   Compiling alloy-rlp v0.3.16
+   Compiling ruint v1.20.1
+   Compiling alloy-primitives v1.6.1
+   Compiling nybbles v0.4.8
+   Compiling alloy-eips v2.1.1
+   Compiling alloy-trie v0.9.5
+    Finished `release` profile [optimized] target(s) in 30.96s
+spare 58 saved objects
+storage_root_unhashed 0x144b500..0x144bc38
+Release 1760 raw, 17 literal differences ['mov ebp, edx', 'or bpl, 0x80', 'lea rsi, [rsp + rbx]', 'add rsi, 0xc0']
+Spare writer 1777 raw, 1768/1768 literal ['lea rsi, [rsp + rbx]', 'add rsi, 0xc0', 'mov ebp, edx', 'or bpl, 0x80']
+Unique among 10 complete equal-length FDEs, caller and 6 helpers checked in both builds
+Rejected 1768 literal flips, 20 field omissions, 20 redirected operands per build, 2 shifts
+b0cdbda2c6763af8a615bdec9a3db2ae5effd47523b69bca325bb9e6bd2fa1b0 records.json
+bb4250f00873bd607764c2b971cf95224c7da8aa3bd9a84cd58cf67b5a4b64bb bodies.bin
+3f065262126349cbb5ec4bc39ee0c5b8f49a8e6fd312c30a53a00edf228be873 release.bin
+Independent root B
+   Compiling bytes v1.11.1
+   Compiling arrayvec v0.7.8
+   Compiling alloy-rlp v0.3.16
+   Compiling ruint v1.20.1
+   Compiling keccak-asm v0.1.8
+   Compiling alloy-primitives v1.6.1
+   Compiling nybbles v0.4.8
+   Compiling alloy-trie v0.9.5
+   Compiling alloy-eips v2.1.1
+    Finished `release` profile [optimized] target(s) in 1m 49s
+release 58 saved objects
+   Compiling alloy-rlp v0.3.16
+   Compiling ruint v1.20.1
+   Compiling alloy-primitives v1.6.1
+   Compiling nybbles v0.4.8
+   Compiling alloy-trie v0.9.5
+   Compiling alloy-eips v2.1.1
+    Finished `release` profile [optimized] target(s) in 27.26s
+spare 58 saved objects
+storage_root_unhashed 0x144b500..0x144bc38
+Release 1760 raw, 17 literal differences ['mov ebp, edx', 'or bpl, 0x80', 'lea rsi, [rsp + rbx]', 'add rsi, 0xc0']
+Spare writer 1777 raw, 1768/1768 literal ['lea rsi, [rsp + rbx]', 'add rsi, 0xc0', 'mov ebp, edx', 'or bpl, 0x80']
+Unique among 10 complete equal-length FDEs, caller and 6 helpers checked in both builds
+Rejected 1768 literal flips, 20 field omissions, 20 redirected operands per build, 2 shifts
+b0cdbda2c6763af8a615bdec9a3db2ae5effd47523b69bca325bb9e6bd2fa1b0 records.json
+bb4250f00873bd607764c2b971cf95224c7da8aa3bd9a84cd58cf67b5a4b64bb bodies.bin
+3f065262126349cbb5ec4bc39ee0c5b8f49a8e6fd312c30a53a00edf228be873 release.bin
