@@ -2,9 +2,10 @@
 
 Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses.
-Partial: every row is decided after rules 15 and 16, but exchange functions whose callers are all outside exchange (for example the
-order batch 0x5561980 / 0x55650b0 / 0x2c28f20, which the owner table leads to action-dispatch by its one caller) are not
-reached. So `total_function_windows` stays null and the identity gate stays false.
+Partial: every row is decided after rules 15 and 16, but 75 functions (513,851 B) that call owned exchange code from
+outside the rows and candidates have no single owner by their callers ([boundary.tsv](boundary.tsv), rule 17). Some of
+them are exchange work in issue 3919 (lending 0x55e16d0 and 0x2c62820, the clearinghouse state decoder 0x1929ae0), so
+the inventory is a lower bound, `total_function_windows` stays null and the identity gate stays false.
 
 ## Result
 
@@ -207,6 +208,19 @@ decoders of exchange types inside action payloads; this packet does not move the
    (`spot_clearinghouse/cl_trait.rs:626`); and 0x4fcb590 (2,248 B, the `exchange.rs:607` freeze-height assertion
    inside a lock-tracked closure), reached through the `base/src/lock_id.rs` wrapper 0x4f122c0 only from
    0x5a6e1e0 (`node/src/abci_latency_sampler.rs:60`, node-runtime).
+17. Callers of exchange from outside: every function that calls an owned function, is not registered, is neither a
+   row nor a candidate, and that no data pointer reaches, is decided by the caller chain of rule 16
+   ([boundary.tsv](boundary.tsv), columns decision and caller_chain). It writes no inventory row and owns nothing;
+   it measures what the rows cannot reach. 166 functions (965,163 B): 91 decided for one other component
+   (action-dispatch 47, 207,218 B; action-wire 8, 134,620 B; risk 13, 38,520 B; abci 11, 26,708 B; info-api 6,
+   23,811 B; dex-registry 2, assets 2, evm 1, node-runtime 1), 75 open (513,851 B; 33 hold no Location). The order
+   batch 0x5561980 / 0x55650b0 / 0x2c28f20 is decided action-dispatch: each is called only by one action-dispatch
+   window (0x59d68f0 / 0x59d6660 / 0x2e41890, which clones the order action and passes its own fourth argument as the
+   batch's receiver in rsi). Observed: the receiver is read at 0x7c8 / 0x7d0, 0x3ae0 / 0x3ae8 and 0x42ac in
+   0x5561980 and at the same offsets plus 0xb70 in 0x55650b0, the instance shift that the exchange placement copies
+   also show ([RE-006-node115-engine-copy](../RE-006-node115-engine-copy/README.md)); [instances.py](instances.py) prints
+   the wrapper argument moves and the seven shifted reads, so the receiver type is the exchange state; components.json puts `l1/exchange/handlers/*` in
+   action-dispatch, so a handler body with an exchange receiver is still action-dispatch. Inference, not proof.
 
 Callers are taken from direct calls, jumps, address loads and GOT slots. Functions that a data pointer reaches are
 left out of the candidates, because their callers are not all visible. Address order is not used.
@@ -270,8 +284,7 @@ Callers come from the same graph as the candidates; owners of callers are from
 
 ## Next
 
-1. Exchange functions called only from other components: the order batch 0x5561980 / 0x55650b0 / 0x2c28f20
-   (14,115 / 14,115 / 13,643 B) is called once each from action-dispatch code, and the owner table leads it there.
-   A rule that reads the type of the receiver (field offsets of `Exchange` used through the first argument) would
-   decide such methods; until then the inventory cannot reach them, so `total_function_windows` stays null.
+1. Decide the 75 open rows of [boundary.tsv](boundary.tsv) (callers of owned code whose callers name no single
+   component), largest first: 0x28cd7a0 (45,860 B), 0x538cd30 and 0x5397b50 (44,573 B), 0x40a9490 (30,958 B), the
+   lending bodies 0x55e16d0 and 0x2c62820. Then record `total_function_windows`.
 2. Recheck the 94 dependency-generic rows that call only serde functions (limit (b) of rule 12).

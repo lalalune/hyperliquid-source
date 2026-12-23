@@ -188,6 +188,25 @@ class ExchangeOwnedInventory(unittest.TestCase):
         for start in (0x5AF0760, 0x5AF1060, 0x5AF0BE0, 0x5AF14E0):
             self.assertEqual(windows[start]["component"], "risk")
 
+    def test_boundary_rule(self):
+        with (PACKET / "boundary.tsv").open() as f:
+            rows = list(csv.DictReader(f, delimiter="\t"))
+        listed = {r["start"] for r in self.rows}
+        with (PACKET / "candidates.tsv").open() as f:
+            listed |= {r["start"] for r in csv.DictReader(f, delimiter="\t")}
+        owned = {r["start"] for r in self.rows if r["state"].startswith("owned")}
+        self.assertEqual(len(rows), 166)
+        for row in rows:
+            self.assertNotIn(row["start"], listed)
+            self.assertTrue(set(row["owned_callees"].split()) <= owned, row["start"])
+            self.assertEqual(row["decision"] == "open", not row["caller_chain"], row["start"])
+            self.assertNotEqual(row["decision"], "exchange")
+        decision = {r["start"]: r["decision"] for r in rows}
+        for start in ("0x5561980", "0x55650b0", "0x2c28f20"):
+            self.assertEqual(decision[start], "action-dispatch")
+        left = [r for r in rows if r["decision"] == "open"]
+        self.assertEqual((len(left), sum(int(r["bytes"]) for r in left)), (75, 513851))
+
     def test_corrected_owners(self):
         windows = {w["start"]: w for w in load_registry(ROOT)["windows"] if w.get("target") == "node115"}
         for start in (0x2C58C70, 0x2C71250, 0x560FA10, 0x560FF80, 0x2C77640):

@@ -57,6 +57,8 @@ candidates proved for another owner (rule 7) [('component:bridge', 2), ('compone
 registered windows with the next_element body (rule 9 control) [(('exchange', 'vendored-crates'), 30), (('foundation', 'vendored-crates'), 253), (('risk', 'vendored-crates'), 6)]
 candidates that are rmp_serde next_element specializations (rule 9) 3 bytes 405
 candidates left after rules 5, 7 and 9 102 bytes 101382
+callers of owned code outside the rows and candidates (rule 17) 166 bytes 965163 [('abci', 11), ('action-dispatch', 47), ('action-wire', 8), ('assets', 2), ('dex-registry', 2), ('evm', 1), ('info-api', 6), ('node-runtime', 1), ('open', 75), ('risk', 13)]
+  by bytes [('abci', 26708), ('action-dispatch', 207218), ('action-wire', 134620), ('assets', 3498), ('dex-registry', 15099), ('evm', 1516), ('info-api', 23811), ('node-runtime', 322), ('open', 513851), ('risk', 38520)]
 earlier inventory, only bracketed [('candidate', 5), ('no exchange evidence', 117), ('owned-caller-evidence', 9), ('owned-domain-message', 3), ('owned-reviewed-window', 11), ('owned-shared-message', 6)]
 earlier inventory, only src_cited [('candidate', 5), ('no exchange evidence', 115), ('owned-caller-evidence', 21), ('owned-reviewed-window', 5)]
 exit 0
@@ -119,6 +121,8 @@ candidates proved for another owner (rule 7) [('component:bridge', 2), ('compone
 registered windows with the next_element body (rule 9 control) [(('exchange', 'vendored-crates'), 30), (('foundation', 'vendored-crates'), 253), (('risk', 'vendored-crates'), 6)]
 candidates that are rmp_serde next_element specializations (rule 9) 3 bytes 405
 candidates left after rules 5, 7 and 9 102 bytes 101382
+callers of owned code outside the rows and candidates (rule 17) 166 bytes 965163 [('abci', 11), ('action-dispatch', 47), ('action-wire', 8), ('assets', 2), ('dex-registry', 2), ('evm', 1), ('info-api', 6), ('node-runtime', 1), ('open', 75), ('risk', 13)]
+  by bytes [('abci', 26708), ('action-dispatch', 207218), ('action-wire', 134620), ('assets', 3498), ('dex-registry', 15099), ('evm', 1516), ('info-api', 23811), ('node-runtime', 322), ('open', 513851), ('risk', 38520)]
 earlier inventory, only bracketed [('candidate', 5), ('no exchange evidence', 117), ('owned-caller-evidence', 9), ('owned-domain-message', 3), ('owned-reviewed-window', 11), ('owned-shared-message', 6)]
 earlier inventory, only src_cited [('candidate', 5), ('no exchange evidence', 115), ('owned-caller-evidence', 21), ('owned-reviewed-window', 5)]
 committed Location rows that changed []
@@ -130,4 +134,15 @@ similarity 0x2c6b3b0 0x55f8b70 instructions 353 353 ratio 0.955
 similarity 0x2c6b3b0 0x55f9290 instructions 353 353 ratio 1.000
 similarity 0x2c6a640 0x2c6b3b0 instructions 342 353 ratio 0.435
 0x5af2180 0x5af3990 instructions 1169 1169 differing 5 operand deltas ['0xb70']
+wrapper 0x59d6926 mov qword ptr [rsp + 0x10], rcx
+wrapper 0x59d6ad4 mov rsi, qword ptr [rsp + 0x10]
+wrapper 0x59d6ad9 call 0x5561980
+batch 0x55619a6 mov qword ptr [rsp + 0x18], rsi
+batch 0x5561b59 cmp rdx, qword ptr [rax + 0x7d0] | 0x5565289 cmp rdx, qword ptr [rax + 0x1340] | preceded by mov rax, qword ptr [rsp + 0x18]
+batch 0x5561b6d add r14, qword ptr [rax + 0x7c8] | 0x556529d add r14, qword ptr [rax + 0x1338] | preceded by jae 0x55647ca
+batch 0x5561d57 cmp byte ptr [rcx + 0x42ac], 0 | 0x5565487 cmp byte ptr [rcx + 0x4e1c], 0 | preceded by mov rcx, qword ptr [rsp + 0x18]
+batch 0x556372d cmp rcx, qword ptr [rax + 0x3ae8] | 0x5566e5d cmp rcx, qword ptr [rax + 0x4658] | preceded by mov rax, qword ptr [rsp + 0x18]
+batch 0x5563742 add rbx, qword ptr [rax + 0x3ae0] | 0x5566e72 add rbx, qword ptr [rax + 0x4650] | preceded by lea rbx, [rcx + rcx*8]
+batch 0x5563e2a cmp rdi, qword ptr [rsi + 0x3ae8] | 0x556755a cmp rdi, qword ptr [rsi + 0x4658] | preceded by mov rsi, qword ptr [rsp + 0x18]
+batch 0x5563e4e add rdi, qword ptr [rsi + 0x3ae0] | 0x556757e add rdi, qword ptr [rsi + 0x4650] | preceded by lea rdi, [rdi + rdi*8]
 exit 0

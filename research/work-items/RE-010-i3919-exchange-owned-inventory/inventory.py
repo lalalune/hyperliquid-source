@@ -297,7 +297,21 @@ def build():
     shared = sorted((x[0].split("/src/")[-1], x[1], n) for x, n in copies.items()
                     if n > CODE_COPIES and component_of(x[0], patterns) == "exchange")
     callers = {r[0]: sorted(incoming[int(r[0], 16)]) for r in rows if r[3].startswith(("open", "other"))}
-    return rows, candidates, partial, len(code), len(where), shared, callers, control
+    # Rule 17: callers of exchange from outside. Every function that calls owned code, is neither a row nor a candidate
+    # nor registered, and that a data pointer does not reach, is decided by the caller chain of rule 16.
+    listed = {int(r[0], 16) for r in rows} | {int(c[0], 16) for c in candidates}
+    boundary = []
+    for start in sorted(code):
+        if start in windows or start in listed or start in pointed or not incoming[start]:
+            continue
+        calls = sorted(t for t in code[start] if t != start and t in owned)
+        if not calls:
+            continue
+        found = caller_chain(start, data, where, windows, incoming, copies, patterns, owned)
+        boundary.append([hex(start), hex(ENDS[start]), ENDS[start] - start, " ".join(hex(t) for t in calls[:4]),
+                         " ".join(sorted({component_of(where[x][0], patterns) for x in data[start] if x in where} - {None})),
+                         found.split(":")[0].split()[-1] if found else "open", found])
+    return rows, candidates, partial, len(code), len(where), shared, callers, control, boundary
 
 
 def proved_owners():
@@ -659,7 +673,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="compare committed Location rows; write nothing")
     args = parser.parse_args()
-    rows, candidates, partial, functions, located, shared, callers, control = build()
+    rows, candidates, partial, functions, located, shared, callers, control, boundary = build()
     print("functions", functions, "Locations", located, "not decoded to the end", partial)
     print("exchange lines in more than", CODE_COPIES, "functions", shared)
     total = collections.Counter()
@@ -688,6 +702,10 @@ def main():
           "bytes", sum(c[2] for c in dep))
     left = [c for c in candidates if not c[5] and not c[6] and not c[7]]
     print("candidates left after rules 5, 7 and 9", len(left), "bytes", sum(c[2] for c in left))
+    decided = collections.Counter(b[5] for b in boundary)
+    print("callers of owned code outside the rows and candidates (rule 17)", len(boundary), "bytes",
+          sum(b[2] for b in boundary), sorted(decided.items()))
+    print("  by bytes", sorted(collections.Counter({k: sum(b[2] for b in boundary if b[5] == k) for k in decided}).items()))
     prior = list(csv.DictReader((HERE.parent / "RE-010-node115-exchange-mapped-inventory/inventory.tsv").open(), delimiter="\t"))
     state = {r[0]: r[3] for r in rows} | {c[0]: "candidate" for c in candidates}
     for source in ("bracketed", "src_cited"):
@@ -695,6 +713,8 @@ def main():
         print("earlier inventory, only", source, sorted(found.items()))
     tables = {"inventory.tsv": render(["start", "end", "bytes", "state", "registry", "exchange_locations",
                                          "other_components", "other_specific_locations", "type_owner_evidence"], rows),
+              "boundary.tsv": render(["start", "end", "bytes", "owned_callees", "location_owners", "decision",
+                                      "caller_chain"], boundary),
               "candidates.tsv": render(["start", "end", "bytes", "callers", "location_owners",
                                           "specific_location_owners", "proved_owner", "dependency_specialization",
                                           "decision"],

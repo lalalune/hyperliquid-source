@@ -43,6 +43,29 @@ def main():
     print("0x5af2180 0x5af3990 instructions %d %d differing %d operand deltas %s" % (
         len(x), len(y), len(diffs), sorted({hex(d) for ds in diffs for d in ds})))
 
+    receiver()
+
+
+def listing(start):
+    end, at = I.ENDS[start], I.TEXT[2] + start - I.TEXT[0]
+    return [(a, n + " " + o) for a, _, n, o in I.CS.disasm_lite(I.BLOB[at:at + end - start], start)]
+
+
+def receiver():
+    """Rule 17: the order batch receiver. The wrapper passes its fourth argument (rcx, kept at [rsp+0x10]) to the batch
+    in rsi; the batch keeps rsi at [rsp+0x18] and reads fields through it; the second copy reads them 0xb70 higher."""
+    for a, text in listing(0x59D68F0):
+        if "[rsp + 0x10]" in text or a == 0x59D6AD9:
+            print("wrapper 0x%x %s" % (a, text))
+    x, y = listing(0x5561980), listing(0x55650B0)
+    for i, ((a, p), (b, q)) in enumerate(zip(x, y)):
+        if "[rsp + 0x18], rsi" in p:
+            print("batch 0x%x %s" % (a, p))
+        if p != q and "rip" not in p and p.split()[0] == q.split()[0] and not (
+                p.split()[0] == "call" or p[0] == "j"):
+            print("batch 0x%x %s | 0x%x %s | preceded by %s" % (a, p, b, q, x[i - 1][1] if "rsp + 0x18" in x[i - 1][1]
+                                                                else x[i - 2][1]))
+
 
 if __name__ == "__main__":
     main()
