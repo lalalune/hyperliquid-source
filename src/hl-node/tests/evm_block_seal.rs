@@ -1,6 +1,7 @@
 //! Hash, header and replies of EVM blocks that this node executed, against the bytes that
 //! the code of node #115 makes for the same transactions and receipts
-//! (`research/work-items/RE-012-i11361-block-seal`).
+//! (`research/work-items/RE-012-i11361-block-seal`). Then the receipts, logs, fee history and
+//! system transactions of these blocks (`RE-012-i11361-block-reads`).
 
 use std::fs;
 use std::net::{Ipv4Addr, SocketAddr};
@@ -11,13 +12,20 @@ use evm::{
     AccessListItem, EvmAccountRecord, ExecutorConfig, HyperEvmSpecId, L1Effect, Transaction, TxEnvelope,
     TxKind, U256, keccak256,
 };
+use evm_rpc::system_tx::{
+    SpotTokenRegistry, SystemTxWire, TransactionWire, TxLegacyWire, resolve_system_tx_sender,
+    system_tx_rlp_signed_zero,
+};
 use global_constants::ChainName;
 use hl_node::engine::NodeEngine;
+use hl_node::evm_blocks::{StoredEvmTx, TxSigning};
 use hl_node::http_server::{HttpServerConfig, LocalHttpServer, http_post};
-use serde_json::Value;
+use serde_json::{Value, json};
 
 const VECTORS: &str =
     include_str!("../../../research/work-items/RE-012-i11361-block-seal/vectors.json");
+const READS: &str =
+    include_str!("../../../research/work-items/RE-012-i11361-block-reads/vectors.json");
 
 struct Dir(PathBuf);
 
@@ -107,13 +115,118 @@ fn serve(engine: NodeEngine) -> LocalHttpServer {
     LocalHttpServer::start(Arc::new(RwLock::new(engine)), config).unwrap()
 }
 
-/// The text of the result, not parsed, so that the order of the keys counts.
-fn ask(server: &LocalHttpServer, method: &str, params: &str) -> String {
+/// The text behind the id, not parsed, so that the order of the keys counts.
+fn post(server: &LocalHttpServer, method: &str, params: &str) -> String {
     let request = format!(r#"{{"jsonrpc":"2.0","id":1,"method":"{method}","params":{params}}}"#);
     let reply = http_post(server.local_addr(), "/evm", &request).unwrap();
     assert_eq!(reply.status_code, 200);
-    let (_, result) = reply.body.split_once(r#""result":"#).unwrap_or_else(|| panic!("{}", reply.body));
-    result.trim_end().strip_suffix('}').unwrap().to_string()
+    let (_, member) = reply.body.split_once(r#""id":1,"#).unwrap_or_else(|| panic!("{}", reply.body));
+    member.trim_end().strip_suffix('}').unwrap().to_string()
+}
+
+fn ask(server: &LocalHttpServer, method: &str, params: &str) -> String {
+    let member = post(server, method, params);
+    member.strip_prefix(r#""result":"#).unwrap_or_else(|| panic!("{member}")).to_string()
+}
+
+/// A system transaction as the caller of the node records it, with the sender that #115 finds.
+fn system_transaction(row: &Value, registry: &SpotTokenRegistry) -> StoredEvmTx {
+    let small = |key: &str| row[key].as_u64().unwrap();
+    let wire = SystemTxWire {
+        tx: TransactionWire::Legacy(TxLegacyWire {
+            chain_id: Some(small("chain_id")),
+            nonce: small("nonce"),
+            gas_price: small("gas_price").into(),
+            gas_limit: small("gas_limit"),
+            to: Some(array(&row["to"])),
+            value: U256::from_u64(small("value")),
+            input: bytes(&row["input"]),
+        }),
+        from: row.get("from").map(array),
+    };
+    StoredEvmTx {
+        hash: keccak256(&system_tx_rlp_signed_zero(&wire.tx)),
+        from: resolve_system_tx_sender(&wire, registry),
+        to: wire.tx.to(),
+        value: small("value").into(),
+        gas: small("gas_limit"),
+        gas_price: small("gas_price").into(),
+        nonce: small("nonce"),
+        input: bytes(&row["input"]),
+        dynamic_fee: None,
+        tx_type: 0,
+        signing: TxSigning { chain_id: Some(small("chain_id")), ..TxSigning::default() },
+    }
+}
+
+/// Equal texts; if not, where they part.
+fn same(got: &str, want: &str, what: &str) {
+    if got != want {
+        let at = got.bytes().zip(want.bytes()).take_while(|(a, b)| a == b).count().saturating_sub(60);
+        let part = |text: &str| text.chars().skip(at).take(200).collect::<String>();
+        panic!("{what}: got ..{}, #115 gives ..{}", part(got), part(want));
+    }
+}
+
+/// Receipts, logs, fee history and system transactions, whole replies as text.
+fn check_reads(server: &LocalHttpServer, blocks: &[Value], reads: &Value) {
+    for (block, seen) in blocks.iter().zip(reads["blocks"].as_array().unwrap()) {
+        let receipts: Vec<_> = seen["receipts"].as_array().unwrap().iter().map(|r| r.as_str().unwrap()).collect();
+        let whole = format!("[{}]", receipts.join(","));
+        let (number, hash) = (block["number"].as_u64().unwrap(), block["hash"].as_str().unwrap());
+        assert_eq!(seen["number"], number);
+        for selector in [format!("0x{number:x}"), format!("0x{hash}")] {
+            same(&ask(server, "eth_getBlockReceipts", &format!(r#"["{selector}"]"#)), &whole, "receipts of a block");
+        }
+        let view: Value = serde_json::from_str(block["hashes"].as_str().unwrap()).unwrap();
+        for (tx, receipt) in view["transactions"].as_array().unwrap().iter().zip(receipts) {
+            same(&ask(server, "eth_getTransactionReceipt", &format!("[{tx}]")), receipt, "a receipt");
+        }
+    }
+    let hex = |value: &Value| json!(format!("0x{}", value.as_str().unwrap()));
+    let list = |value: &Value| Value::from(value.as_array().unwrap().iter().map(hex).collect::<Vec<_>>());
+    for case in reads["logs"].as_array().unwrap() {
+        let block = |key: &str| json!(format!("0x{:x}", case[key].as_u64().unwrap()));
+        let mut filter = json!({"fromBlock": block("first"), "toBlock": block("last")});
+        if let Some(addresses) = case.get("addresses") {
+            filter["address"] = list(addresses);
+        }
+        if let Some(topics) = case.get("topics") {
+            let any = |set: &Value| if set.as_array().unwrap().is_empty() { Value::Null } else { list(set) };
+            filter["topics"] = Value::from(topics.as_array().unwrap().iter().map(any).collect::<Vec<_>>());
+        }
+        let name = case["name"].as_str().unwrap();
+        same(&post(server, "eth_getLogs", &json!([filter]).to_string()), &outcome(case), name);
+        // The same block by its hash.
+        if case["first"] == case["last"] {
+            let first = case["first"].as_u64().unwrap() as usize;
+            let params = json!([{"blockHash": hex(&blocks[first - 1]["hash"])}]).to_string();
+            same(&post(server, "eth_getLogs", &params), &outcome(case), &params);
+        }
+    }
+    for case in reads["histories"].as_array().unwrap() {
+        let params = format!(
+            r#"["0x{:x}","0x{:x}",{}]"#,
+            case["count"].as_u64().unwrap(),
+            case["newest"].as_u64().unwrap(),
+            case["percentiles"],
+        );
+        same(&post(server, "eth_feeHistory", &params), &outcome(case), &params);
+    }
+    let system = &reads["system"];
+    let hash = blocks[1]["hash"].as_str().unwrap();
+    for (by, selector) in [("Number", "0x2".to_string()), ("Hash", format!("0x{hash}"))] {
+        let method = format!("eth_getSystemTxsByBlock{by}");
+        same(&ask(server, &method, &format!(r#"["{selector}"]"#)), system["result"].as_str().unwrap(), &method);
+    }
+}
+
+/// The member that a vector asks for: a result, or an error.
+fn outcome(case: &Value) -> String {
+    match case.get("error") {
+        Some(error) => format!(r#""error":{error}"#),
+        None => format!(r#""result":{}"#, case["result"].as_str().unwrap()),
+    }
 }
 
 fn check(server: &LocalHttpServer, blocks: &[Value]) {
@@ -166,12 +279,24 @@ fn executed_blocks_have_the_hash_and_the_replies_of_node115() {
     for block in blocks {
         build(&mut engine, block, vectors["chain_id"].as_u64().unwrap());
     }
+    let reads: Value = serde_json::from_str(READS).unwrap();
+    let mut registry = SpotTokenRegistry::default();
+    for (contract, token) in reads["system"]["registry"].as_object().unwrap() {
+        let token = token.as_u64().unwrap() as usize;
+        registry.token_evm_contracts.resize(token + 1, None);
+        registry.token_evm_contracts[token] = Some(array(&Value::from(contract.as_str())));
+    }
+    let system = reads["system"]["rows"].as_array().unwrap();
+    let system = system.iter().map(|row| system_transaction(row, &registry)).collect();
+    engine.record_evm_system_transactions(2, system).unwrap();
     engine.persist_checkpoint().unwrap();
     let server = serve(engine);
     check(&server, blocks);
+    check_reads(&server, blocks, &reads);
     server.stop();
     // The checkpoint keeps everything that the replies show.
     let server = serve(NodeEngine::open_or_restore(ChainName::Testnet, &dir.0).unwrap());
     check(&server, blocks);
+    check_reads(&server, blocks, &reads);
     server.stop();
 }
