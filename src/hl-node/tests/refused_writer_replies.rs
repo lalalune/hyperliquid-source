@@ -1,6 +1,7 @@
 //! `/info` replies about state that only refused actions write, over loopback HTTP, and the
 //! refusal of every one of those actions. Expected bodies come from #115 records:
-//! `research/work-items/RE-012-i11361-refused-writer-replies`.
+//! `research/work-items/RE-012-i11361-refused-writer-replies` and
+//! `research/work-items/RE-012-i11361-empty-reserve-replies`.
 
 use std::fs;
 use std::net::{Ipv4Addr, SocketAddr};
@@ -12,7 +13,7 @@ use action_wire::user::nested::global::GlobalVote;
 use action_wire::user::nested::outcome::ValidatorL1Vote;
 use action_wire::user::nested::perp::{PerpAnnotation, PerpDeploy};
 use action_wire::user::nested::{NestedAction, SpotDeploy, TokenAnnotation};
-use action_wire::user::{ContainerMode, DataMode, L1Action, SignedAction, UserAction, UserSignedAction};
+use action_wire::user::{BorrowLendOperation, ContainerMode, DataMode, L1Action, SignedAction, UserAction, UserSignedAction};
 use clearinghouse::margin_user_state::MarginTier;
 use exchange::perp_trade_limits::TradeTier;
 use global_constants::ChainName;
@@ -25,6 +26,8 @@ use node115_consensus::verification_primitives;
 const NOW: u64 = 1_700_000_000_000;
 const REPLIES: &str =
     include_str!("../../../research/work-items/RE-012-i11361-refused-writer-replies/vectors.tsv");
+const RESERVES: &str =
+    include_str!("../../../research/work-items/RE-012-i11361-empty-reserve-replies/vectors.tsv");
 const DEXS: &str = include_str!("../../../research/work-items/RE-015-i3921-dex-refusal-115/vectors.tsv");
 const COINS: &str = include_str!("../../../research/work-items/RE-015-i3921-perp-annotation-115/vectors.tsv");
 
@@ -119,6 +122,28 @@ fn replies_match_the_node_115_records_of_untouched_state() {
 }
 
 #[test]
+fn borrow_lend_replies_match_the_node_115_records_without_reserves() {
+    with_server("reserves", &["BTC"], |_, ask| {
+        let user = format_hex_20(&[7; 20]);
+        let mut rows = 0;
+        for row in RESERVES.lines().skip(1) {
+            let c: Vec<_> = row.split('\t').collect();
+            let body = match c[0] {
+                "borrowLendReserveState" => {
+                    let token = c[2].split(' ').nth(1).unwrap();
+                    format!(r#"{{"type":"borrowLendReserveState","token":{token}}}"#)
+                }
+                "borrowLendUserState" => format!(r#"{{"type":"borrowLendUserState","user":"{user}"}}"#),
+                name => format!(r#"{{"type":"{name}"}}"#),
+            };
+            assert_eq!(ask(&body), (c[4].parse().unwrap(), c[5].to_owned()), "{row}");
+            rows += 1;
+        }
+        assert_eq!(rows, 14);
+    });
+}
+
+#[test]
 fn perp_annotation_refuses_the_coins_that_node_115_refuses() {
     // The three Main coins of the record. Its other DEXs do not exist here, so their coins
     // take the unknown-prefix error, which has the same reply.
@@ -206,6 +231,7 @@ fn every_writer_of_the_unserved_stores_is_refused() {
                 nonce: NOW,
             }),
         ),
+        ("borrowLend", l1(L1Action::Bole { operation: BorrowLendOperation::Supply, token: 0, amount: "1" })),
         ("VoteGlobalAction", vote(GlobalVote::DD_dp(true))),
         ("VoteGlobalAction", vote(GlobalVote::DD_du(true))),
         ("validatorL1Vote", nested(NestedAction::ValidatorL1Vote(ValidatorL1Vote::D("BTC")))),
