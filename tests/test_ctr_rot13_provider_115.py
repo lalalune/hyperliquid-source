@@ -48,6 +48,7 @@ from ctr_rot13_provider_115 import (  # noqa: E402
     init_provider,
     ends_with_test,
 )
+import ctr_rot13_provider_115 as _mod0515
 
 
 class TestRegistry(unittest.TestCase):
@@ -340,6 +341,68 @@ class TestExactSpecText(unittest.TestCase):
             create_provider_1_test(EvilList([None]))
         with self.assertRaises(ValueError):
             create_provider_1_test([])
+
+
+
+class PinnedConstants0515Test(unittest.TestCase):
+    def test_pinned_constants_refused_0515(self):
+        # TEST_SUFFIX="" made ends_with_test("CTR") true,
+        # building the ROT13 provider for a plain spec;
+        # VTABLE_CTR/PROVIDER_SIZE rebound spelled
+        # another provider vptr/free size, DTOR_CTR
+        # rebound ran the inline destroy as a derived
+        # destructor (or vice versa), MAP_ENTRIES
+        # mutated in place registered other option
+        # flags, and REGISTRY rebound spelled another
+        # factory. The dicts could be mutated in place
+        # and the names rebound or deleted unchecked.
+        names = ('DEFAULT_BLOCK_SIZE', 'TEST_SUFFIX',
+                 'ROT13_GROUP_NAME', 'ROT13_GROUP_MAP',
+                 'CIPHER_GROUP_NAME', 'CIPHER_GROUP_MAP',
+                 'WRAPPER_SIZE', 'PROVIDER_SIZE',
+                 'VTABLE_INPLACE', 'VTABLE_CTR',
+                 'VTABLE_CONFIG', 'VTABLE_ROT13', 'DTOR_CTR',
+                 'MAP_ENTRIES', 'REGISTRY')
+        saved = {name: getattr(_mod0515, name) for name in names}
+        try:
+            for field in names:
+                setattr(_mod0515, field, 0)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, "not the pinned value"):
+                        ends_with_test("CTR://test")
+                finally:
+                    setattr(_mod0515, field, saved[field])
+            _mod0515.MAP_ENTRIES[0x65052C0]["block_size"]["flags"] = 0
+            try:
+                with self.assertRaisesRegex(
+                        ValueError, "not the pinned value"):
+                    build_rot13_wrapper()
+            finally:
+                _mod0515.MAP_ENTRIES[0x65052C0]["block_size"]["flags"] = 0x400
+            out = [None]
+            _mod0515.TEST_SUFFIX = ""
+            try:
+                with self.assertRaisesRegex(
+                        ValueError, "not the pinned value"):
+                    create_provider_ctr("CTR", out)
+            finally:
+                _mod0515.TEST_SUFFIX = saved['TEST_SUFFIX']
+            self.assertEqual(out, [None])
+            del _mod0515.TEST_SUFFIX
+            with self.assertRaisesRegex(
+                    ValueError, "not the pinned value"):
+                ends_with_test("CTR")
+        finally:
+            for name, value in saved.items():
+                setattr(_mod0515, name, value)
+        self.assertTrue(ends_with_test("CTR://test"))
+        self.assertFalse(ends_with_test("CTR"))
+        out = [None]
+        provider = create_provider_ctr("CTR", out)
+        self.assertTrue(provider.cipher.is_null())
+        self.assertEqual(provider.vtable, VTABLE_CTR)
+        self.assertEqual(provider.size, PROVIDER_SIZE)
 
 
 if __name__ == "__main__":
