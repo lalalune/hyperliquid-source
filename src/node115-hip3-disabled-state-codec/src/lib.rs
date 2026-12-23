@@ -145,12 +145,6 @@ impl DisabledState {
         rest: &mut &'a [u8],
         decode: impl FnOnce(&mut &'a [u8]) -> Result<S, E>,
     ) -> Result<Self, KeyError<E>> {
-        fn skip_space(rest: &mut &[u8]) {
-            while matches!(rest.first(), Some(b' ' | b'\t' | b'\r' | b'\n')) {
-                *rest = &rest[1..];
-            }
-        }
-
         skip_space(rest);
         match rest.first() {
             None => return Err(KeyError::Eof),
@@ -383,4 +377,38 @@ fn read_scalar(rest: &mut &[u8]) -> Result<char, StringError<SurrogateError>> {
         .next()
         .unwrap()
         .map_err(|_| Unicode(UnpairedLowOrInvalidPair))
+}
+
+/// Outcome of reading a disabled-state object payload after its colon.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UnitError {
+    Eof,
+    InvalidLiteral,
+    /// Hand off to the JSON type diagnostic at the first non-space byte.
+    OtherType,
+}
+
+/// Consume the unit literal only. A mismatching byte after the initial n
+/// belongs to the failed literal. A different initial byte remains unread.
+pub fn read_json_unit(rest: &mut &[u8]) -> Result<(), UnitError> {
+    skip_space(rest);
+    match rest.first() {
+        None => return Err(UnitError::Eof),
+        Some(b'n') => *rest = &rest[1..],
+        _ => return Err(UnitError::OtherType),
+    }
+    for expected in b"ull" {
+        let (actual, tail) = rest.split_first().ok_or(UnitError::Eof)?;
+        *rest = tail;
+        if actual != expected {
+            return Err(UnitError::InvalidLiteral);
+        }
+    }
+    Ok(())
+}
+
+fn skip_space(rest: &mut &[u8]) {
+    while matches!(rest.first(), Some(b' ' | b'\t' | b'\r' | b'\n')) {
+        *rest = &rest[1..];
+    }
 }
