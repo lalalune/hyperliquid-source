@@ -60,9 +60,9 @@ The pinned behaviour, end to end:
     pair 0x5f10180/0x5f10d00 with the member dtor 0x605cc30 is
     merged ground (PR #2133).
   * The +0x80 header (init 0x605e810) is {ptr, 0, u16 0}; the
-    huge-page align helper 0x605cfa0 returns 0x1000 outside
-    (0x1000, 0x1000 + 0x7ffff000) and otherwise rounds its argument
-    up to a 16-byte boundary.
+    huge-page align helper 0x605cfa0 clamps its argument to
+    0x1000..0x80000000 and otherwise rounds it up to a 16-byte
+    boundary.
 """
 
 # --- Constants pinned from the binary -------------------------------------

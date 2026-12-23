@@ -4,9 +4,7 @@
     "provenance": "provenance/artifacts.json",
     "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
   },
-  "assumptions": [
-    "destination+0x20 is a non-owning alias of the previous owner's +0x10 subobject, so overwriting it without a release call is consistent with the owner's destruction covering it"
-  ],
+  "assumptions": [],
   "callers": {
     "direct_calls": 7,
     "sites": [
@@ -83,13 +81,13 @@
     "incref destination+0x18 (pair B second word) when non-null",
     "incref subobject+0x28 (pair A second word, subobject's own reference) when non-null",
     "incref new+0x48 (pair B second word, new object's own reference) when non-null",
-    "release previous destination+0x28 through helper 0x5d350c0 when non-null (tail jump); return otherwise"
+    "reload destination+0x28 at 0x5d561f1, after the zero store at 0x5d56183, and release that value through helper 0x5d350c0 when non-null (tail jump); return otherwise. The owner present on entry is never released"
   ],
   "refcount_guard": "guard byte at 0x64ed290: nonzero means plain increment, zero means locked increment (same rule as helper 0x5d350c0)",
   "routine": {
     "address": "0x5d56120",
     "fde": "0x5d56120..0x5d562df",
-    "kind": "rebuild-and-replace: rebuild destination pairs, install fresh 0x58-byte object, release previous owner",
+    "kind": "rebuild-and-replace: rebuild destination pairs, zero destination+0x20/+0x28, install fresh 0x58-byte object; the owner present on entry is not released",
     "size_bytes": 447
   },
   "singleton": {
@@ -113,7 +111,7 @@
     "what 0x6099ce0 computes inside the subobject (call shape only)",
     "which protected range each landing pad covers",
     "what singleton records A and B represent; what record B +0x10 holds after later use",
-    "why the destination keeps both a +0x20 view and a +0x28 owner (aliasing inference, not proven)",
+    "why the destination keeps both a +0x20 view and a +0x28 owner for the same object",
     "caller argument values at the 7 call sites"
   ]
 }
