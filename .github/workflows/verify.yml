@@ -137,6 +137,21 @@ jobs:
               queue="$queue
             tools/artifacts.py"
             fi
+            # A change under src/<crate>/ selects no test by itself either,
+            # although tests read that crate's source by path
+            # (test_info_api_crate_115 reads ROOT / "src" / "info-api" /
+            # "src" / "request.rs", test_hl_node_workspace_115 reads
+            # ROOT / "src" / "hl-node"), so select the tests that name the
+            # changed crate under src/, and seed the queue with helpers
+            # that name it the same way so their importers run too.
+            for crate in $(git diff --name-only --no-renames HEAD^1 HEAD -- 'src/*/*' | cut -d/ -f2 | sort -u); do
+              grep -lE "src/$crate/|[\"']src[\"'] */ *[\"']$crate[\"']" tests/test*.py >> changed.txt || true
+              helpers=$(grep -lE "src/$crate/|[\"']src[\"'] */ *[\"']$crate[\"']" tests/*.py | grep -v '^tests/test' || true)
+              if [ -n "$helpers" ]; then
+                queue="$queue
+            $helpers"
+              fi
+            done
             seen=""
             while [ -n "$queue" ]; do
               names=$(for tool in $queue; do basename "$tool" .py; done | sort -u | paste -sd'|' -)
