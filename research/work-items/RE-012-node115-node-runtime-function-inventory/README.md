@@ -34,21 +34,22 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 695 | 407,260 | 693 (194 raw-equal) |
+| A registered | 726 | 436,999 | 724 (196 raw-equal) |
 | B own-location | 41 | 203,751 | 0 |
 | B own-location-majority | 15 | 228,510 | 0 |
-| B own-location-upward | 11 | 51,946 | 0 |
-| C private callee | 88 | 55,712 | 0 |
+| B own-location-upward | 10 | 48,360 | 0 |
+| C private callee | 64 | 47,775 | 0 |
 | C own-type-serde | 1 | 913 | 0 |
-| **Counted** | **851** | **948,092** | **693** |
-| library, only node-runtime callers | 12 | 12,071 | not counted |
-| open | 24 | 63,942 | not counted |
+| **Counted** | **857** | **966,308** | **724** |
+| library, only node-runtime callers | 8 | 7,788 | not counted |
+| open | 22 | 63,494 | not counted |
 
-`total_function_windows` for node-runtime is 851. 693 are compared (401,811 B): 194 raw-equal and 499 equal
-outside relocation fields. 158 functions (546,281 B) are not compared; 67 of them (484,207 B) hold node/src
+`total_function_windows` for node-runtime is 857. 724 are compared (431,550 B): 196 raw-equal and 528 equal
+outside relocation fields. 133 functions (534,758 B) are not compared; 66 of them (480,621 B) hold node/src
 Locations. Two A windows have no comparison credit: the listener bind polls `0x2a64130` and `0x2b905a0` have a
-registered rebuild of the wrong size. Since the 2026-12-22 refresh (877), 26 functions left the count: C private
-callees and library rows that were registered under other components, and `0x2a98d90` (below).
+registered rebuild of the wrong size. Since the 851 refresh (abb2fd0d56), A grew by 31 rows (new registrations of former B, C, library and open rows), and two
+exact-copy windows left it: the hourly copy job now takes a copy's owner from its own callers, so
+`node115-xcopy-2437740` is info-api and `node115-xcopy-51b4620` is bridge.
 
 ## Checks that do not use the rules
 
