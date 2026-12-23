@@ -3,12 +3,12 @@
  "issue": 3915,
  "classes": {
   "accessor-file:unresolved": {
-   "functions": 73,
-   "bytes": 148783
+   "functions": 71,
+   "bytes": 147033
   },
   "caller-component:elsewhere": {
    "functions": 15,
-   "bytes": 33704
+   "bytes": 34906
   },
   "caller-file:elsewhere": {
    "functions": 27,
@@ -27,8 +27,8 @@
    "bytes": 68045
   },
   "no-file:unresolved": {
-   "functions": 95,
-   "bytes": 122055
+   "functions": 79,
+   "bytes": 111448
   },
   "other-file:action-wire": {
    "functions": 3,
@@ -67,20 +67,20 @@
    "bytes": 4410
   },
   "reviewed-first-party:action-wire": {
-   "functions": 17,
-   "bytes": 5416
+   "functions": 27,
+   "bytes": 9872
   },
   "reviewed-first-party:assets": {
-   "functions": 15,
-   "bytes": 8484
+   "functions": 17,
+   "bytes": 9518
   },
   "reviewed-first-party:consensus": {
    "functions": 2,
    "bytes": 763
   },
   "reviewed-first-party:dex-registry": {
-   "functions": 13,
-   "bytes": 3140
+   "functions": 14,
+   "bytes": 3535
   },
   "reviewed-first-party:evm": {
    "functions": 1,
@@ -99,16 +99,16 @@
    "bytes": 1688
   },
   "reviewed-first-party:info-api": {
-   "functions": 7,
-   "bytes": 8901
+   "functions": 3,
+   "bytes": 2981
   },
   "reviewed-first-party:orderbook": {
-   "functions": 1356,
-   "bytes": 1619874
+   "functions": 1403,
+   "bytes": 1672929
   },
   "reviewed-first-party:risk": {
-   "functions": 20,
-   "bytes": 10294
+   "functions": 21,
+   "bytes": 10706
   },
   "reviewed-first-party:storage": {
    "functions": 1,
@@ -134,13 +134,17 @@
    "functions": 1,
    "bytes": 345
   },
+  "reviewed-library:exchange": {
+   "functions": 2,
+   "bytes": 601
+  },
   "reviewed-library:fees": {
    "functions": 1,
    "bytes": 474
   },
   "reviewed-library:foundation": {
-   "functions": 27,
-   "bytes": 11977
+   "functions": 34,
+   "bytes": 15797
   },
   "reviewed-library:orderbook": {
    "functions": 15,
@@ -148,8 +152,8 @@
   }
  },
  "universe": {
-  "functions": 1844,
-  "bytes": 3010102
+  "functions": 1892,
+  "bytes": 3056800
  },
  "reviewed_owner_by_file": {
   "base/src/bucket_guard.rs": {
@@ -198,6 +202,7 @@
    "risk": 3
   },
   "l1/src/clearinghouse/oracle/oracle.rs": {
+   "dex-registry": 3,
    "evm": 2,
    "info-api": 1,
    "risk": 25
@@ -205,7 +210,7 @@
   "l1/src/dex_registry/clearinghouses.rs": {
    "action-dispatch": 2,
    "assets": 2,
-   "dex-registry": 53,
+   "dex-registry": 56,
    "evm": 4,
    "info-api": 2,
    "orderbook": 14,
@@ -215,7 +220,7 @@
    "dex-registry": 4
   },
   "l1/src/dex_registry/perp_dex.rs": {
-   "dex-registry": 26,
+   "dex-registry": 35,
    "evm": 1,
    "info-api": 1,
    "library": 3,
@@ -238,22 +243,22 @@
   "l1/src/exchange/impl_trading.rs": {},
   "l1/src/exchange/impl_vault.rs": {},
   "l1/src/perp_meta.rs": {
-   "assets": 23,
-   "info-api": 4,
-   "orderbook": 5,
+   "assets": 24,
+   "info-api": 2,
+   "orderbook": 7,
    "risk": 8
   },
   "l1/src/qtys/impl_ntl.rs": {
    "assets": 18,
    "fees": 23,
    "info-api": 1,
-   "risk": 10,
+   "risk": 12,
    "vaults": 3
   },
   "l1/src/qtys/impl_sz.rs": {
    "assets": 4,
    "orderbook": 6,
-   "risk": 1
+   "risk": 2
   },
   "l1/src/qtys/impl_wei.rs": {
    "assets": 3,
@@ -268,33 +273,32 @@
    "fees": 2,
    "info-api": 1,
    "orderbook": 13,
-   "risk": 11,
+   "risk": 12,
    "staking": 3,
    "vaults": 5
   },
   "l1/src/spot_clearinghouse/cl_trait.rs": {},
   "l1/src/spot_meta.rs": {
    "action-dispatch": 3,
-   "assets": 125,
+   "assets": 129,
    "evm": 1,
    "exchange": 2,
-   "info-api": 2,
-   "orderbook": 10,
+   "orderbook": 12,
    "risk": 5
   }
  },
  "all_callers_orderbook_rule": {
-  "library": 1126,
-  "orderbook": 427,
-  "other first-party": 95
+  "library": 1206,
+  "orderbook": 433,
+  "other first-party": 101
  },
  "calls_core_file_rule": {
   "orderbook": 20
  },
  "other_component_file_rule": {
-  "file component": 1020,
+  "file component": 1025,
   "orderbook": 2,
-  "other": 110
+  "other": 113
  },
  "dispatch_callee_rule": {
   "action-wire": 9,
@@ -302,21 +306,21 @@
   "dex-registry": 8,
   "exchange": 8,
   "fees": 4,
-  "foundation": 3,
-  "library": 46,
+  "foundation": 4,
+  "library": 55,
   "staking": 3
  },
  "caller_component_rule": {
-  "caller component": 5951,
-  "library": 17958,
-  "orderbook": 38,
-  "third component": 1035
+  "caller component": 6067,
+  "library": 18473,
+  "orderbook": 47,
+  "third component": 1116
  },
  "caller_file_rule": {
-  "caller file component": 270,
-  "library": 617,
+  "caller file component": 273,
+  "library": 636,
   "orderbook": 7,
-  "third component": 309
+  "third component": 322
  },
  "old_inventory": {
   "functions": 749,
@@ -332,27 +336,7 @@
     "info-api"
    ],
    [
-    "0x23db9b0",
-    "first-party",
-    "info-api"
-   ],
-   [
-    "0x23dbe90",
-    "first-party",
-    "info-api"
-   ],
-   [
     "0x23ddd90",
-    "first-party",
-    "info-api"
-   ],
-   [
-    "0x23de360",
-    "first-party",
-    "info-api"
-   ],
-   [
-    "0x23de9f0",
     "first-party",
     "info-api"
    ],
@@ -375,6 +359,26 @@
     "0x24c4aa0",
     "library",
     "orderbook"
+   ],
+   [
+    "0x288c380",
+    "first-party",
+    "action-wire"
+   ],
+   [
+    "0x288c5f0",
+    "first-party",
+    "action-wire"
+   ],
+   [
+    "0x288c870",
+    "first-party",
+    "action-wire"
+   ],
+   [
+    "0x288c990",
+    "first-party",
+    "action-wire"
    ],
    [
     "0x2891f50",
@@ -403,6 +407,26 @@
    ],
    [
     "0x4695ba0",
+    "first-party",
+    "action-wire"
+   ],
+   [
+    "0x46962c0",
+    "first-party",
+    "action-wire"
+   ],
+   [
+    "0x4696530",
+    "first-party",
+    "action-wire"
+   ],
+   [
+    "0x46967b0",
+    "first-party",
+    "action-wire"
+   ],
+   [
+    "0x46968d0",
     "first-party",
     "action-wire"
    ],
@@ -450,6 +474,16 @@
     "0x5176860",
     "library",
     "foundation"
+   ],
+   [
+    "0x5176920",
+    "first-party",
+    "action-wire"
+   ],
+   [
+    "0x5176ba0",
+    "first-party",
+    "action-wire"
    ],
    [
     "0x5182640",
@@ -562,7 +596,7 @@
     "orderbook"
    ]
   ],
-  "owned_windows_it_lacks": 793
+  "owned_windows_it_lacks": 844
  },
  "total_function_windows": null
 }
