@@ -11,6 +11,7 @@ import argparse
 import collections
 import csv
 import gzip
+import hashlib
 import io
 import json
 import re
@@ -217,6 +218,11 @@ def build():
         owned.add(start)
         rows.append([hex(start), hex(ENDS[start]), ENDS[start] - start, "owned-shared-message", "uncompared",
                      "", "", "", evidence])
+    domain = domain_messages([s for s in uncalled if s not in specialized and s not in owned], data)
+    for start, evidence in sorted(domain.items()):
+        owned.add(start)
+        rows.append([hex(start), hex(ENDS[start]), ENDS[start] - start, "owned-domain-message", "uncompared",
+                     "", "", "", evidence])
     for start in sorted(code):
         if start in windows or start in pointed or start in owned:
             continue
@@ -350,6 +356,76 @@ def shared_messages(candidates, data, where, owned):
                 found.append("0x%x %r also in %s" % (t, message[:40], " ".join(hex(x) for x in sorted(others & owned))))
         if found:
             out[start] = "shared-message: " + "; ".join(found)
+    return out
+
+
+DOMAIN_WORDS = ("question", "outcome", "template")  # reviewed: concepts whose types are proved exchange (rule 6)
+DOMAIN_HEAD = 24  # the word must start this close to the target, before the text can run into the next literal
+
+
+def shape_chunk(chunk):
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    out = []
+    for start in chunk:
+        end, at = ENDS[start], TEXT[2] + start - TEXT[0]
+        digest, last = hashlib.sha256(), start
+        for address, size, name, op in md.disasm_lite(BLOB[at:at + end - start], start):
+            last = address + size
+            if (name == "call" or name[0] == "j") and op.startswith("0x"):
+                target = int(op, 16)
+                op = "L%x" % (target - start) if start <= target < end else "X"
+            elif "rip" in op:
+                op = RIP.sub("[rip]", op)
+            digest.update((name + " " + op + ";").encode())
+        out.append((start, (end - start, digest.hexdigest()) if last == end else None))
+    return out
+
+
+def shapes():
+    """Code shape: instructions with external branch targets and rip displacements masked."""
+    starts = [s for s in sorted(ENDS) if TEXT[0] <= s < TEXT[1]]
+    out = {}
+    with Pool(4) as pool:
+        for rows in pool.imap_unordered(shape_chunk, [starts[i:i + 500] for i in range(0, len(starts), 500)]):
+            out.update(rows)
+    return out
+
+
+def domain_messages(candidates, data):
+    """Rule 11: a candidate that loads a message naming a question, outcome or template, which no function loads
+    except the candidate and functions of the same code shape, and whose shape occurs exactly CODE_COPIES times
+    (exchange code is compiled three times), is owned."""
+    low, high, at = section(".rodata")
+    rodata = BLOB[at:at + high - low]
+    users = collections.defaultdict(set)
+    for start, targets in data.items():
+        for t in targets:
+            if low <= t < high:
+                users[t].add(start)
+    shape = shapes()
+    group = collections.Counter(v for v in shape.values() if v)
+
+    def text(t):
+        o = e = t - low
+        while e < len(rodata) and e - o < 200 and 32 <= rodata[e] < 127:
+            e += 1
+        return rodata[o:e].decode()
+
+    out = {}
+    for start in candidates:
+        found = []
+        for t in sorted(data[start]):
+            if not low <= t < high:
+                continue
+            message = text(t)
+            head = message[:MESSAGE_MIN]
+            if (len(message) >= MESSAGE_MIN and " " in head and shape.get(start)
+                    and group[shape[start]] == CODE_COPIES
+                    and all(shape.get(u) == shape[start] for u in users[t])
+                    and any(0 <= message.lower().find(w) < DOMAIN_HEAD for w in DOMAIN_WORDS)):
+                found.append("0x%x %r" % (t, message[:40]))
+        if found:
+            out[start] = "domain-message: " + "; ".join(found)
     return out
 
 
