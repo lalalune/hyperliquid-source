@@ -1,0 +1,114 @@
+# Offline checks for RE-012-i3911-ip-key-cadence, 2026-12-23T03:43:12Z, base origin/main 4bad4feee3 + this change; rustc 1.95.0, python 3.12.3 capstone 5.0.7
+# The captured executable was not run; 0x154ce40 and its three helpers were interpreted by tools/x86_115.py.
+
+## verify.py
+static key path: consensus_rpc, acquire, wrapper, provider, gossip_rpc OK
+cadence rows=19 match_restored=19 match_92ba9612c0=11 controls_killed=6/6 vectors_sha256=20cf9c15a36357d13872195b6f8ef3da86ad3ef0566324c7995223eaa03d7518
+
+## utc-cadence-order rebuild on unmodified origin/main (ip_semaphore.rs 04a1e6a2...)
+error[E0433]: cannot find `rate_limiter` in `crate`
+  --> src/../../../../src/net-utils/src/ip_semaphore.rs:37:71
+   |
+--
+error[E0433]: cannot find `rate_limiter` in `crate`
+   --> src/../../../../src/net-utils/src/ip_semaphore.rs:139:25
+    |
+error: could not compile `utc-cadence` (bin "utc-cadence") due to 2 previous errors; 19 warnings emitted
+
+## utc-cadence-order rebuild with the restored ip_semaphore.rs (fe5eb83d...)
+forms rc=0
+{'form': 'same', 'size': 416, 'differing': 0}
+{'form': 'payload_first', 'size': 416, 'differing': 22}
+{'form': 'interval_last', 'size': 416, 'differing': 8}
+{'form': 'compared_first', 'size': 416, 'differing': 8}
+{'form': 'borrowed', 'size': 404, 'differing': None}
+{'form': 'plain', 'size': 357, 'differing': None}
+{'bytes': 416, 'unlinked': 392, 'linked': 416, 'fields': 6}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 416, 'unlinked': 392, 'linked': 416, 'fields': 6}
+
+## same probe, restored file plus only the 92ba9612c0 tick predicate
+build rc=0
+    raise ValueError(message)
+ValueError: extent 453
+
+## lock-profiles codegen-unit sweep with the restored source (replay.py tail per N)
+== cgu=14 rc=0
+KeyError: 428
+== cgu=12 rc=0
+ValueError: not enough values to unpack (expected 1, got 0)
+== cgu=13 rc=0
+    require(layout in layouts, f'unreviewed lock profile layout {layout}')
+    raise ValueError(message)
+ValueError: unreviewed lock profile layout (1194, 1080)
+== cgu=15 rc=0
+ValueError: not enough values to unpack (expected 1, got 0)
+== cgu=16 rc=0
+ValueError: not enough values to unpack (expected 1, got 0)
+== cgu=10 rc=0
+ValueError: not enough values to unpack (expected 1, got 0)
+== cgu=11 rc=0
+ValueError: not enough values to unpack (expected 1, got 0)
+== cgu=8 rc=0
+0x4770c90 675 675 (612, 608, [])
+== cgu=9 rc=0
+KeyError: 428
+== cgu=17 rc=0
+0x4770c90 675 675 (612, 608, [])
+== cgu=18 rc=0
+ValueError: not enough values to unpack (expected 1, got 0)
+== cgu=20 rc=0
+ValueError: not enough values to unpack (expected 1, got 0)
+
+## rw-observers README block, pass a, lock-profiles at 8 units
+dep rc=0
+lock rc=0
+0x47721f0 824 119 extent mismatch
+0x4772530 1203 725 extent mismatch
+0x4780430 1039 1080 extent mismatch
+neg rc=0
+supporting 0x47735c0 19 19 (15, 15, 0) 
+variants 0x47721f0 824 824 (645, 716, 73) 
+variants 0x47721f0 824 834 extent mismatch 
+variants 0x4770c90 675 671 extent mismatch 
+negative control rejected a read draw while held
+dir=/home/user/cl/i3911/work/rw-observers.Fursre
+
+## RE-012-i3911-a-pool and RE-012-i3911-a-promotion
+== a-pool
+rebuild rc=0
+0x476fee0 target 99 source 99 raw equal 85 bound 4
+0x4771660 target 239 source 239 raw equal 199 bound 10
+0x4770570 target 213 source 129 raw equal None bound 0
+0x47710e0 target 1402 source 1436 raw equal None bound 0
+Ran 4 tests in 1.152s
+OK
+== a-promotion
+rebuild rc=0
+0x4765e70 420 raw 381 bindings 12 LSDA 48
+0x475f320 1634 raw 1528 bindings 27 LSDA 88
+0x475cab0 32 raw 28 bindings 1 LSDA 0
+0x475cb90 90 raw 72 bindings 5 LSDA 28
+RE-012-i3911-a-pool manifest OK
+RE-012-node115-ip-admission manifest OK
+RE-012-node115-pool-constructor manifest OK
+RE-012-node115-rw-observers manifest OK
+RE-012-node115-utc-cadence manifest OK
+
+## RE-012-node115-ip-admission probe (not caused by this change: its Cargo.lock is stale; no Cargo file is touched here)
+error: cannot update the lock file /home/user/cl/i3911/research/work-items/RE-012-node115-ip-admission/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+
+## cargo test (net-utils, node-runtime gossip_rpc)
+work/nu-final.log: all-features rc=0 passed=312 failed=0
+work/nu-default.log: default rc=0 passed=131 failed=0
+work/nr.log: node-runtime rc=0 passed=6 failed=0
+test ip_semaphore::cadence_tests::a_clock_step_backwards_is_not_due_and_keeps_the_baseline ... ok
+     Running tests/consensus_rpc_admission.rs (/home/user/cl/i3911/work/target/debug/deps/consensus_rpc_admission-19dfe9593453b0bf)
+     Running tests/ip_key_115.rs (/home/user/cl/i3911/work/target/debug/deps/ip_key_115-545889a1570d2aa6)
+     Running tests/ip_registry_promotion.rs (/home/user/cl/i3911/work/target/debug/deps/ip_registry_promotion-6f624418642e877e)
+
+## repository checks
+make verify: verify rc=2 (only: Missing pinned reference upstream/node/pub_key.asc, baseline)
+make catalogue-check: cc rc=2 (ValueError: Byte evidence digest changed: research/work-items/RE-009-i3910-a-tracker-owner/records.json, baseline from main, file not touched here)
+verify_packets.py: Verified 14917 evidence-packet manifests and 116410 entries (11 grandfathered rows reference no committed file). vp rc=0 
+byte_window_overlaps.py: bwo rc=0
