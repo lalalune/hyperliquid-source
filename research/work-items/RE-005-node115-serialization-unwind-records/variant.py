@@ -44,7 +44,7 @@ VARIANTS = [
          starts=['0x232bc10', '0x5822f70', '0x58230c0', '0x5823480', '0x58241f0']),
     dict(name='block-record-writers', mode='hook', packet='RE-005-node115-serialization-block-record-writers',
          script='rebuild.py', replace='harness/records.rs', source='variants/block-record-writers-records.rs',
-         starts=['0x2702610']),
+         starts=['0x2702610', '0x4fb65f0']),
     dict(name='codec-wave5', mode='hook', packet='RE-005-node115-serialization-codec-wave5',
          script='rebuild.py', replace='harness/abci_greeting.rs', source='variants/codec-wave5-abci_greeting.rs',
          starts=['0x2ceaf00']),
@@ -71,6 +71,13 @@ VARIANTS = [
     dict(name='evmkvs-decode-from-slice', mode='inplace', packet='RE-005-node115-serialization-evmkvs-decode-from-slice',
          script='rebuild.py', replace='harness/app/src/main.rs', source='variants/evmkvs-decode-from-slice-main.rs',
          starts=['0x5821940']),
+    dict(name='signed-bundle', mode='hook', packet='RE-005-node115-serialization-signed-bundle',
+         script='rebuild.py', replace='bundle.rs', source='variants/signed-bundle-bundle.rs', starts=['0x5b56660']),
+    dict(name='proof-block', mode='hook', packet='RE-005-node115-serialization-proof-block',
+         script='rebuild.py', replace='block.rs', source='variants/proof-block-block.rs', starts=['0x282daa0']),
+    dict(name='header-inline-address', mode='inplace', packet='RE-005-node115-serialization-header-inline-address',
+         script='replay.py', replace='replay.py', source='variants/header-inline-address-replay.py',
+         starts=['0x2cdc130']),
 ]
 
 
@@ -119,8 +126,8 @@ def build_inplace(v, out):
     dump = out / v['name']
     try:
         shutil.copy(PACKET / v['source'], path)
-        for cwd, extra in ((path.parent, ['--rebuild']), (ITEMS / v['packet'], ['--rebuild']), (ROOT, ['--rebuild']),
-                           (ITEMS / v['packet'], [])):
+        for cwd, extra in ((path.parent, ['--rebuild']), (path.parent, []), (ITEMS / v['packet'], ['--rebuild']),
+                           (ITEMS / v['packet'], []), (ROOT, ['--rebuild']), (ROOT, [])):
             subprocess.run([sys.executable, '-B', str(PACKET / 'hook.py'), str(dump),
                             str(ITEMS / v['packet'] / v['script'])] + extra,
                            cwd=cwd, capture_output=True, text=True, timeout=1800)
