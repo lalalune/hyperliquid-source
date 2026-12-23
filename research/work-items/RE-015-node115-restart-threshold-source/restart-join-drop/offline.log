@@ -1,0 +1,184 @@
+RE-012 #3927 #115
+artifacts/node/115/hl-node: OK
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+c0c216a0faf9eefb42cf98f5e487065ff1d3c7b2debc8d0a760364a33be0f195  src/node115-restart-delay/comparison/join_drop.rs
+293fcf17a76ec4f59e00630c458ce7f308c2741c3367fd356863256136de73de  src/node115-restart-delay/src/child.rs
+0aa33cc738d1970f85570f09af2ec2adc01bf8e6e9e25f2d5ea13eecfb112217  src/node115-restart-delay/Cargo.lock
+9488b1f67cc506f56036360c27886279976bf0a242cd372526a3713b108938ba  src/node115-restart-delay/tests/child.rs
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+004d2e84 0000000000000038 0013c75c FDE cie=0039672c pc=0000000002ac0140..0000000002ac01f5
+  Augmentation data:     9f 1e 0e ff
+00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30
+00000000064ee178  0000000600000007 R_X86_64_JUMP_SLOT     0000000000000000 _Unwind_Resume@GCC_3.0 + 0
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002ac0140 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x32882f0>:
+ 2ac0140:	41 56                	push   r14
+ 2ac0142:	53                   	push   rbx
+ 2ac0143:	50                   	push   rax
+ 2ac0144:	48 89 fb             	mov    rbx,rdi
+ 2ac0147:	0f b6 87 a0 00 00 00 	movzx  eax,BYTE PTR [rdi+0xa0]
+ 2ac014e:	83 f8 03             	cmp    eax,0x3
+ 2ac0151:	74 1f                	je     2ac0172 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x32882be>
+ 2ac0153:	85 c0                	test   eax,eax
+ 2ac0155:	75 76                	jne    2ac01cd <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3288263>
+ 2ac0157:	48 8b 33             	mov    rsi,QWORD PTR [rbx]
+ 2ac015a:	48 85 f6             	test   rsi,rsi
+ 2ac015d:	74 6e                	je     2ac01cd <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3288263>
+ 2ac015f:	48 8b 7b 08          	mov    rdi,QWORD PTR [rbx+0x8]
+ 2ac0163:	31 d2                	xor    edx,edx
+ 2ac0165:	48 83 c4 08          	add    rsp,0x8
+ 2ac0169:	5b                   	pop    rbx
+ 2ac016a:	41 5e                	pop    r14
+ 2ac016c:	ff 25 2e f3 a1 03    	jmp    QWORD PTR [rip+0x3a1f32e]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 2ac0172:	80 bb 98 00 00 00 03 	cmp    BYTE PTR [rbx+0x98],0x3
+ 2ac0179:	75 46                	jne    2ac01c1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328826f>
+ 2ac017b:	0f b6 83 90 00 00 00 	movzx  eax,BYTE PTR [rbx+0x90]
+ 2ac0182:	83 f8 03             	cmp    eax,0x3
+ 2ac0185:	74 1b                	je     2ac01a2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328828e>
+ 2ac0187:	85 c0                	test   eax,eax
+ 2ac0189:	75 36                	jne    2ac01c1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328826f>
+ 2ac018b:	48 8b 73 48          	mov    rsi,QWORD PTR [rbx+0x48]
+ 2ac018f:	48 85 f6             	test   rsi,rsi
+ 2ac0192:	74 2d                	je     2ac01c1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328826f>
+ 2ac0194:	48 8b 7b 50          	mov    rdi,QWORD PTR [rbx+0x50]
+ 2ac0198:	31 d2                	xor    edx,edx
+ 2ac019a:	ff 15 00 f3 a1 03    	call   QWORD PTR [rip+0x3a1f300]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 2ac01a0:	eb 1f                	jmp    2ac01c1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328826f>
+ 2ac01a2:	48 8b bb 88 00 00 00 	mov    rdi,QWORD PTR [rbx+0x88]
+ 2ac01a9:	b9 84 00 00 00       	mov    ecx,0x84
+ 2ac01ae:	b8 cc 00 00 00       	mov    eax,0xcc
+ 2ac01b3:	f0 48 0f b1 0f       	lock cmpxchg QWORD PTR [rdi],rcx
+ 2ac01b8:	74 07                	je     2ac01c1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328826f>
+ 2ac01ba:	48 8b 47 10          	mov    rax,QWORD PTR [rdi+0x10]
+ 2ac01be:	ff 50 20             	call   QWORD PTR [rax+0x20]
+ 2ac01c1:	48 83 c3 20          	add    rbx,0x20
+ 2ac01c5:	48 8b 33             	mov    rsi,QWORD PTR [rbx]
+ 2ac01c8:	48 85 f6             	test   rsi,rsi
+ 2ac01cb:	75 92                	jne    2ac015f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x32882d1>
+ 2ac01cd:	48 83 c4 08          	add    rsp,0x8
+ 2ac01d1:	5b                   	pop    rbx
+ 2ac01d2:	41 5e                	pop    r14
+ 2ac01d4:	c3                   	ret
+ 2ac01d5:	49 89 c6             	mov    r14,rax
+ 2ac01d8:	48 8b 73 20          	mov    rsi,QWORD PTR [rbx+0x20]
+ 2ac01dc:	48 85 f6             	test   rsi,rsi
+ 2ac01df:	74 0c                	je     2ac01ed <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3288243>
+ 2ac01e1:	48 8b 7b 28          	mov    rdi,QWORD PTR [rbx+0x28]
+ 2ac01e5:	31 d2                	xor    edx,edx
+ 2ac01e7:	ff 15 b3 f2 a1 03    	call   QWORD PTR [rip+0x3a1f2b3]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 2ac01ed:	4c 89 f7             	mov    rdi,r14
+ 2ac01f0:	e8 5b 08 93 03       	call   63f0a50 <_Unwind_Resume@plt>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .plt:
+
+00000000063f0a50 <_Unwind_Resume@plt>:
+ 63f0a50:	ff 25 22 d7 0f 00    	jmp    QWORD PTR [rip+0xfd722]        # 64ee178 <__register_atfork@plt+0xfc5e8>
+ 63f0a56:	68 01 00 00 00       	push   0x1
+ 63f0a5b:	e9 d0 ff ff ff       	jmp    63f0a30 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x6a8600>
+
+work/i3927/restart-join-drop/a/join_drop.join_drop.d13866ddc4b8c2d4-cgu.0.rcgu.o:     file format elf64-x86-64
+
+
+Disassembly of section .text._ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE:
+
+0000000000000000 <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE>:
+   0:	41 56                	push   r14
+   2:	53                   	push   rbx
+   3:	50                   	push   rax
+   4:	48 89 fb             	mov    rbx,rdi
+   7:	0f b6 87 a0 00 00 00 	movzx  eax,BYTE PTR [rdi+0xa0]
+   e:	83 f8 03             	cmp    eax,0x3
+  11:	74 1f                	je     32 <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0x32>
+  13:	85 c0                	test   eax,eax
+  15:	75 76                	jne    8d <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0x8d>
+  17:	48 8b 33             	mov    rsi,QWORD PTR [rbx]
+  1a:	48 85 f6             	test   rsi,rsi
+  1d:	74 6e                	je     8d <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0x8d>
+  1f:	48 8b 7b 08          	mov    rdi,QWORD PTR [rbx+0x8]
+  23:	31 d2                	xor    edx,edx
+  25:	48 83 c4 08          	add    rsp,0x8
+  29:	5b                   	pop    rbx
+  2a:	41 5e                	pop    r14
+  2c:	ff 25 00 00 00 00    	jmp    QWORD PTR [rip+0x0]        # 32 <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0x32>	2e: R_X86_64_GOTPCREL	_rjem_sdallocx-0x4
+  32:	80 bb 98 00 00 00 03 	cmp    BYTE PTR [rbx+0x98],0x3
+  39:	75 46                	jne    81 <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0x81>
+  3b:	0f b6 83 90 00 00 00 	movzx  eax,BYTE PTR [rbx+0x90]
+  42:	83 f8 03             	cmp    eax,0x3
+  45:	74 1b                	je     62 <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0x62>
+  47:	85 c0                	test   eax,eax
+  49:	75 36                	jne    81 <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0x81>
+  4b:	48 8b 73 48          	mov    rsi,QWORD PTR [rbx+0x48]
+  4f:	48 85 f6             	test   rsi,rsi
+  52:	74 2d                	je     81 <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0x81>
+  54:	48 8b 7b 50          	mov    rdi,QWORD PTR [rbx+0x50]
+  58:	31 d2                	xor    edx,edx
+  5a:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 60 <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0x60>	5c: R_X86_64_GOTPCREL	_rjem_sdallocx-0x4
+  60:	eb 1f                	jmp    81 <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0x81>
+  62:	48 8b bb 88 00 00 00 	mov    rdi,QWORD PTR [rbx+0x88]
+  69:	b9 84 00 00 00       	mov    ecx,0x84
+  6e:	b8 cc 00 00 00       	mov    eax,0xcc
+  73:	f0 48 0f b1 0f       	lock cmpxchg QWORD PTR [rdi],rcx
+  78:	74 07                	je     81 <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0x81>
+  7a:	48 8b 47 10          	mov    rax,QWORD PTR [rdi+0x10]
+  7e:	ff 50 20             	call   QWORD PTR [rax+0x20]
+  81:	48 83 c3 20          	add    rbx,0x20
+  85:	48 8b 33             	mov    rsi,QWORD PTR [rbx]
+  88:	48 85 f6             	test   rsi,rsi
+  8b:	75 92                	jne    1f <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0x1f>
+  8d:	48 83 c4 08          	add    rsp,0x8
+  91:	5b                   	pop    rbx
+  92:	41 5e                	pop    r14
+  94:	c3                   	ret
+  95:	49 89 c6             	mov    r14,rax
+  98:	48 8b 73 20          	mov    rsi,QWORD PTR [rbx+0x20]
+  9c:	48 85 f6             	test   rsi,rsi
+  9f:	74 0c                	je     ad <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0xad>
+  a1:	48 8b 7b 28          	mov    rdi,QWORD PTR [rbx+0x28]
+  a5:	31 d2                	xor    edx,edx
+  a7:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # ad <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0xad>	a9: R_X86_64_GOTPCREL	_rjem_sdallocx-0x4
+  ad:	4c 89 f7             	mov    rdi,r14
+  b0:	e8 00 00 00 00       	call   b5 <_ZN4core3ptr249drop_in_place$LT$join_drop..child..Request..receive$LT$alloc..boxed..Box$LT$alloc..string..String$GT$$C$alloc..string..String$C$join_drop..Handle$C$join_drop..spawn$C$join_drop..probe..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c89c837c201d28dE+0xb5>	b1: R_X86_64_PLT32	_Unwind_Resume-0x4
+d73bfc2e14bb1793edd5e75cbf478c1fe1a40e3eca3ce2c97cf8fff4b75d2e8f  work/i3927/restart-join-drop/a/code
+622cd3a22c3790019c8f4ccfe159231e49705b3008f0b3d91a80bb42219de6d5  work/i3927/restart-join-drop/a/lsda
+305aac3b58589ee4af0accd468e579bbc35b2df1134d53c18cd426963eccd449  work/i3927/restart-join-drop/a/rel
+d73bfc2e14bb1793edd5e75cbf478c1fe1a40e3eca3ce2c97cf8fff4b75d2e8f  work/i3927/restart-join-drop/b/code
+622cd3a22c3790019c8f4ccfe159231e49705b3008f0b3d91a80bb42219de6d5  work/i3927/restart-join-drop/b/lsda
+305aac3b58589ee4af0accd468e579bbc35b2df1134d53c18cd426963eccd449  work/i3927/restart-join-drop/b/rel
+LSDA ffff010a7e0395010081013400000000 14 bytes before padding
+000000000000002e R_X86_64_GOTPCREL _rjem_sdallocx-0x0000000000000004 0x64df4a0
+000000000000005c R_X86_64_GOTPCREL _rjem_sdallocx-0x0000000000000004 0x64df4a0
+00000000000000a9 R_X86_64_GOTPCREL _rjem_sdallocx-0x0000000000000004 0x64df4a0
+00000000000000b1 R_X86_64_PLT32 _Unwind_Resume-0x0000000000000004 0x63f0a50
+{"va": "0x2ac0140", "size": 181, "raw_equal": 166, "source_sha256": "d73bfc2e14bb1793edd5e75cbf478c1fe1a40e3eca3ce2c97cf8fff4b75d2e8f", "target_sha256": "bcb2383ef8962f1d081c83b1b2151edc52b0c73601972128178b7a79fac19bfe", "outside_fields_equal": 165, "placed_equal": 181, "negative_controls": 187}
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Two builds and child replay complete
