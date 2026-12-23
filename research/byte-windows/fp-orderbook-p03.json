@@ -1125,6 +1125,66 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-fp-orderbook-p03-timed-spot-place-2c6b3b0",
+   "target": "node115",
+   "component": "exchange",
+   "label": "Exchange: timed spot order placement (ExM central copy; one_in(50) sampled timing, listed-asset test, place 0x5af0760, observer placed/rejected slots); unequal-extent candidate, partial: build 1799 B vs 1813 B, 327 of 353 instructions equal with registers masked (register allocation differs) (0x2c6b3b0)",
+   "start": 46576560,
+   "end": 46578373,
+   "target_body_sha256": "8d93c2699a7c8140145b66aabd49987c1d21a4d0791c4383b8380341914add78",
+   "comparison_mode": "extent-mismatch",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole rustc 1.95.0 STT_FUNC from an rlib (256 codegen units) linked with ThinLTO, unequal lengths",
+   "source_kind": "first-party clean-room rebuild",
+   "evidence": "research/work-items/RE-006-node115-orderbook-p03-timed-spot-place-55f8b70/compiled.json",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-timed-spot-place-55f8b70/bodies.bin",
+    "encoding": "binary",
+    "offset": 1799,
+    "length": 1799,
+    "body_sha256": "e6cc37517f32f8b44a552c02f3006327d94f0f1f87690f1b9b1379cd05d290a1"
+   }
+  },
+  {
+   "id": "node115-fp-orderbook-p03-timed-spot-place-55f8b70",
+   "target": "node115",
+   "component": "exchange",
+   "label": "Exchange: timed spot order placement (ExL; one_in(50) sampled timing, listed-asset test, place 0x5af0760, observer placed/rejected slots); unequal-extent candidate, partial: build 1799 B vs 1813 B, 327 of 353 instructions equal with registers masked (register allocation differs) (0x55f8b70)",
+   "start": 90147696,
+   "end": 90149509,
+   "target_body_sha256": "2c4ec9b08b1fb8051004159b128ee63201e035a19326156dfebba6616956f932",
+   "comparison_mode": "extent-mismatch",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole rustc 1.95.0 STT_FUNC from an rlib (256 codegen units) linked with ThinLTO, unequal lengths",
+   "source_kind": "first-party clean-room rebuild",
+   "evidence": "research/work-items/RE-006-node115-orderbook-p03-timed-spot-place-55f8b70/compiled.json",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-timed-spot-place-55f8b70/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1799,
+    "body_sha256": "a1c0b0d8b36fa16329cb9b80b23e5a1522e6a6d7c8bdb51b5f1e41a03028cc71"
+   }
+  },
+  {
+   "id": "node115-fp-orderbook-p03-timed-spot-place-55f9290",
+   "target": "node115",
+   "component": "exchange",
+   "label": "Exchange: timed spot order placement (ExM; one_in(50) sampled timing, listed-asset test, place 0x5af0760, observer placed/rejected slots); unequal-extent candidate, partial: build 1799 B vs 1813 B, 327 of 353 instructions equal with registers masked (register allocation differs) (0x55f9290)",
+   "start": 90149520,
+   "end": 90151333,
+   "target_body_sha256": "5981e56a3a4ad2cc929547eec03011384cbd678e429662a87724647c25550e90",
+   "comparison_mode": "extent-mismatch",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole rustc 1.95.0 STT_FUNC from an rlib (256 codegen units) linked with ThinLTO, unequal lengths",
+   "source_kind": "first-party clean-room rebuild",
+   "evidence": "research/work-items/RE-006-node115-orderbook-p03-timed-spot-place-55f8b70/compiled.json",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-timed-spot-place-55f8b70/bodies.bin",
+    "encoding": "binary",
+    "offset": 1799,
+    "length": 1799,
+    "body_sha256": "e6cc37517f32f8b44a552c02f3006327d94f0f1f87690f1b9b1379cd05d290a1"
+   }
   }
  ]
 }
