@@ -110,6 +110,18 @@ def slot_owners():
             if w.get('target') == 'node115' and not w.get('dependency')}
 
 
+def foreign_data():
+    """Extents of node115 data windows registered by other packets; they keep those addresses."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import byte_progress
+    reg = byte_progress.load_registry(ROOT, "research/data-windows.json")
+    return sorted((w["address"], w["address"] + w["size"]) for w in reg.get("data_windows", [])
+                  if w.get("target") == "node115" and not w["id"].startswith("node115-l1-shared-expected-vtable-"))
+
+
+SKIPPED = []
+
+
 def build():
     """Pair each node vtable with the rebuilt one whose bytes, slot body and texts are equal."""
     img = ownership.Image(ownership.TARGET.read_bytes())
@@ -117,10 +129,14 @@ def build():
     blob = b''.join(o['vtable'] for o in mine)
     rows = []
     owners = slot_owners()
+    taken = foreign_data()
     for r in node_rows(img):
         if owners.get(r['fn']) != 'l1-shared':
             continue
-        node = r['read'](r['va'], 32)
+        if any(s < r["va"] + 32 and r["va"] < e for s, e in taken):
+            SKIPPED.append(r["va"])
+            continue
+        node = r["read"](r["va"], 32)
         dyn = {p - r['va']: img.relative[p] for p in range(r['va'], r['va'] + 32) if p in img.relative}
         hits = []
         for k, o in enumerate(mine):
@@ -192,6 +208,7 @@ def main():
     good = sum(r['vtable_bytes_equal'] and r['fmt_equal_outside_relocation'] and
                r['node_dynamic_relocations'] == {'24': r['slot_target']} for r in rows)
     print('vtables', len(rows), 'equal with matching slot', good, 'bytes', 32 * len(rows))
+    print("left out, already a data window of another packet:", len(SKIPPED), " ".join(hex(v) for v in SKIPPED))
     if good != len(rows):
         raise ValueError('a vtable differs')
 
