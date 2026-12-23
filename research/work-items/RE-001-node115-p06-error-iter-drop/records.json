@@ -1,0 +1,103 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "captured_binary_executed": false,
+ "records": [
+  {
+   "id": "node115-p06-error-iter-drop-3d62d60",
+   "start": 64367968,
+   "end": 64368193,
+   "instance": "<alloc::vec::IntoIter<Option<Error>> as Drop>::drop: remaining 0x70-byte elements skip tag 0x1a2 (None niche of the 418-variant shared Error) and call the shared Error drop, then the buffer is freed with cap * 0x70 (Option<Error> and Result<(), Error> compile to the same body)",
+   "probe_symbol": "<alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop",
+   "same_code": [
+    "<alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop"
+   ],
+   "symbol": "_ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h3cf89fac603aa7f7E",
+   "source_offset": 0,
+   "source_body_sha256": "68eb22fccc761d79f724d75e0c4b8ccd8e884567259ee1c6595321c381bb5ffb",
+   "relocations": [
+    {
+     "offset": 89,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 126,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 170,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 178,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 213,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 221,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 89,
+     "outcome": "registered",
+     "detail": "callee Error>; destination 0x3d57b80 is registered window node115-xcopy-3d57b80; the probe's own callee compiles to a different body: callee core::ptr::drop_in_place<node115_error_iter_drop::Error>: 5 bytes differ",
+     "symbol": "_ZN4core3ptr51drop_in_place$LT$node115_error_iter_drop..Error$GT$17h414a0f069984e567E",
+     "field_target": 64322432,
+     "window": "node115-xcopy-3d57b80"
+    },
+    {
+     "offset": 126,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 170,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 178,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 213,
+     "outcome": "registered",
+     "detail": "callee Error>; destination 0x3d57b80 is registered window node115-xcopy-3d57b80; the probe's own callee compiles to a different body: callee core::ptr::drop_in_place<node115_error_iter_drop::Error>: 5 bytes differ",
+     "symbol": "_ZN4core3ptr51drop_in_place$LT$node115_error_iter_drop..Error$GT$17h414a0f069984e567E",
+     "field_target": 64322432,
+     "window": "node115-xcopy-3d57b80"
+    },
+    {
+     "offset": 221,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  }
+ ]
+}
