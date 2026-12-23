@@ -6,6 +6,8 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from list_teardown_596f0_115 import list_teardown  # noqa: E402
+import unittest  # noqa: E402
+import list_teardown_596f0_115 as packet  # noqa: E402
 
 
 def test_empty_list_inline_buffer():
@@ -162,3 +164,22 @@ def test_bad_count_refused_before_node_walk():
         except ValueError:
             continue
         raise AssertionError("accepted %r" % (holder,))
+
+
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        holder = {"nodes": 1, "count": 1, "buffer_inline": True}
+        cases = [('NODE_SIZE', lambda: packet.list_teardown(holder)), ('MASK64', lambda: packet._qword('count', 1)), ('_qword', lambda: packet.list_teardown(holder))]
+        for field, call in cases:
+            saved = getattr(packet, field)
+            delattr(packet, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(packet, field, saved)
+
+
+if __name__ == '__main__':
+    unittest.main()

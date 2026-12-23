@@ -24,6 +24,12 @@ well-formed null-terminated chain, and the count matches the
 buffer when the begin is non-inline.
 """
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 NODE_SIZE = 0x18
 MASK64 = (1 << 64) - 1
 
@@ -31,6 +37,7 @@ MASK64 = (1 << 64) - 1
 def _qword(name, value):
     """Read a native qword field: exact integers only (bool refused),
     masked to 64 bits, so wide/negative inputs wrap as the register does."""
+    _require_fields('MASK64')
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
     return value & MASK64
@@ -41,6 +48,7 @@ def list_teardown(holder):
     "count": int (buffer element count),
     "buffer_inline": bool (begin == holder+0x30)}.
     Returns the ordered op list."""
+    _require_fields('MASK64', 'NODE_SIZE', '_qword')
     if type(holder) is not dict or set(holder) != {
             "nodes", "count", "buffer_inline"} or any(
             type(key) is not str for key in holder):
