@@ -164,5 +164,55 @@ class ContextValuesRenderExactTest(unittest.TestCase):
             packet.render({'a': loop})
 
 
+
+class ContextValuesPinnedConstants0445Test(unittest.TestCase):
+    def test_pinned_constants_refused_0445(self):
+        # CTX_CALLS mutated in place spelled another
+        # decoder for a Context field, STUBS rebound
+        # spelled another name/reader for a stub,
+        # EXT_CHECK rewritten pinned the _ExtStruct
+        # marker comparison to other bytes, and a
+        # rewritten SHA256 was spelled by bind as the
+        # target digest (and gated generate). The
+        # tables are plain mutable dicts/lists and the
+        # names could be rebound or deleted unchecked.
+        names = ('RELATIVE', 'SHA256', 'CTX', 'INT_SLOT',
+                 'INT_READER', 'TIME_SLOT', 'TIME_READER',
+                 'U64_SLOT', 'U64_READER', 'EXT_CHECK',
+                 'CTX_CALLS', 'STUBS', 'READERS',
+                 'TIME_OUTER', 'TIME_OUTER_EXT',
+                 'TIME_NAME_LEA', 'TIME_LEN',
+                 'TIME_INNER_CALL', 'TIME_INNER',
+                 'TIME_OUTER_STORES', 'TX', 'TX_PINS',
+                 'TX_SLOT_CALL', 'EXTENTS')
+        saved = {name: getattr(packet, name) for name in names}
+        try:
+            for field in names:
+                setattr(packet, field, 0)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, "not the pinned value"):
+                        packet.render({'a': 1})
+                finally:
+                    setattr(packet, field, saved[field])
+            packet.CTX_CALLS[0x30d22c5] = (('round',), 0)
+            try:
+                with self.assertRaisesRegex(
+                        ValueError, "not the pinned value"):
+                    packet.bind(b'')
+            finally:
+                packet.CTX_CALLS[0x30d22c5] = \
+                    saved['CTX_CALLS'][0x30d22c5]
+            del packet.STUBS
+            with self.assertRaisesRegex(
+                    ValueError, "not the pinned value"):
+                packet.render({'a': 1})
+        finally:
+            for name, value in saved.items():
+                setattr(packet, name, value)
+        self.assertEqual(packet.render({'a': 1}),
+                         b'{\n  "a": 1\n}\n')
+
+
 if __name__ == '__main__':
     unittest.main()
