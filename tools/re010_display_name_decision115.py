@@ -70,6 +70,14 @@ def classify(length: int, duplicate: bool, blocked: bool) -> tuple[str, str, str
 
 
 def verify_binary(data: bytes, expected_sha256: str = TARGET_SHA256) -> dict[str, int]:
+    # Exact types only, as in classify: a bytes-like/bytes subclass
+    # can lie through __len__/__getitem__ about the authenticated
+    # image, and a str subclass can lie through __ne__ to spell a
+    # digest it is not and bypass the digest gate below.
+    if type(data) is not bytes:
+        raise ValueError("data must be exact bytes")
+    if type(expected_sha256) is not str:
+        raise ValueError("expected_sha256 must be an exact string")
     if len(data) != TARGET_SIZE:
         raise ValueError("wrong node115 size")
     if _sha256(data) != expected_sha256:
@@ -89,6 +97,8 @@ def verify_binary(data: bytes, expected_sha256: str = TARGET_SHA256) -> dict[str
 
 
 def verify_windows(data: bytes) -> None:
+    if type(data) is not bytes:
+        raise ValueError("data must be exact bytes")
     for label, offset, expected_hex in WINDOWS:
         expected = bytes.fromhex(expected_hex)
         if data[offset : offset + len(expected)] != expected:
@@ -96,6 +106,11 @@ def verify_windows(data: bytes) -> None:
 
 
 def verify_vectors(text: str) -> int:
+    # Exact str only: bytes/a str subclass is not the ASCII vector
+    # text read from disk (bytes previously raised a raw TypeError
+    # that main()'s ValueError handler does not catch).
+    if type(text) is not str:
+        raise ValueError("vectors must be an exact string")
     reader = csv.DictReader(io.StringIO(text), delimiter="\t")
     if reader.fieldnames != [
         "length",
