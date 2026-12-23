@@ -73,15 +73,15 @@ fn earliest_tag_resolves_to_block_zero_not_chain_tip() {
     );
     assert_eq!(body_of(&earliest_blk), body_of(&zero_blk));
 
-    // Historical state queries at "earliest" when tip is height 1 must return Unavailable (-32000),
-    // matching "0x0" instead of silently returning tip state.
+    // #115 ignores the block argument of the account reads, "earliest" included
+    // (RE-012-i11361-simulation-context).
     let earliest_nonce = post_evm(
         addr,
         r#"{"jsonrpc":"2.0","id":2,"method":"eth_getTransactionCount","params":["0x0000000000000000000000000000000000000001","earliest"]}"#,
     );
     assert!(
-        body_of(&earliest_nonce).contains(r#""code":-32000"#),
-        "expected -32000 Unavailable for historical earliest nonce, got: {earliest_nonce}"
+        body_of(&earliest_nonce).contains(r#""result":"0x0""#),
+        "expected the current nonce for earliest, got: {earliest_nonce}"
     );
 
     drop(server);

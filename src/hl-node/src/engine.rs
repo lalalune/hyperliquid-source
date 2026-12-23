@@ -2014,17 +2014,6 @@ impl NodeEngine {
         Ok(())
     }
 
-    /// Whether `hash` identifies the current tip block (the executed EVM block hash if one
-    /// was executed at `latest_height()`, otherwise the local block digest).
-    pub fn matches_tip_block_hash(&self, hash: [u8; 32]) -> bool {
-        let tip = self.latest_height();
-        if let Some(block) = self.evm_block_at(tip) {
-            block.hash == hash
-        } else {
-            self.block_digest_at_height(tip) == Some(hash)
-        }
-    }
-
     /// Mutably borrow the integrated HyperEVM state adapter.
     pub fn evm_state_mut(&mut self) -> LedgerMut<'_, EvmStateAdapter> {
         LedgerMut { engine: self, get: |l| &l.evm, get_mut: |l| &mut l.evm }

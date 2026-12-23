@@ -15,6 +15,10 @@ use serde_json::Value;
 /// Standard EIP-1474 / Ethereum JSON-RPC error code for EVM execution revert.
 const JSONRPC_EXECUTION_REVERTED: i32 = 3;
 
+/// Code of a transaction that #115 rejects or that halts (`0x5bdd2f0`,
+/// `RE-012-i11361-simulation-errors`).
+const JSONRPC_TRANSACTION_REJECTED: i32 = -32003;
+
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum RpcError {
     MissingParams,
@@ -24,8 +28,10 @@ pub(super) enum RpcError {
     Forward(ForwardError),
     /// EVM `REVERT` during `eth_call` or `eth_estimateGas`.
     ExecutionReverted { message: String, data: Vec<u8> },
-    /// Non-revert EVM execution failure (out of gas, halt, insufficient funds, etc.).
+    /// Failure of a simulation with the general server code (gas limit too low or not affordable).
     Execution(String),
+    /// Halt, or a transaction the caller cannot pay for.
+    Rejected(String),
     /// The request needs EVM state that this engine does not hold. The message
     /// is local to the reconstruction, not a recovered #115 reply.
     Unavailable(&'static str),
@@ -55,6 +61,7 @@ impl RpcError {
                 (JSONRPC_EXECUTION_REVERTED, encoded)
             }
             Self::RateLimited => (RATE_LIMITED_CODE, String::new()),
+            Self::Rejected(_) => (JSONRPC_TRANSACTION_REJECTED, String::new()),
             Self::Execution(_) | Self::Unavailable(_) => (JSONRPC_SERVER_ERROR, String::new()),
         };
         let message = serde_json::to_string(&self.to_string()).expect("string serializes to JSON");
@@ -70,9 +77,9 @@ impl fmt::Display for RpcError {
             Self::MissingParams | Self::InvalidParams => f.write_str("Invalid params"),
             Self::Log(error) => f.write_str(&error.message),
             Self::Forward(error) => f.write_str(error.message()),
-            Self::ExecutionReverted { message, .. } | Self::Execution(message) => {
-                f.write_str(message)
-            }
+            Self::ExecutionReverted { message, .. }
+            | Self::Execution(message)
+            | Self::Rejected(message) => f.write_str(message),
             Self::Unavailable(method) => {
                 write!(f, "{method} requires EVM state that is not loaded")
             }
