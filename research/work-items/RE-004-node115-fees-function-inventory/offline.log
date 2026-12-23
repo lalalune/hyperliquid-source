@@ -391,3 +391,23 @@ $ checks.py
   1 252 ('lead', 'crate:indexmap')
   1 221 ('lead', 'component:l1-shared')
 exit 0
+
+=== run 21b (2026-12-23) main: 6f2ec18bae (catalogue regenerated)
+$ python3 research/work-items/RE-004-node115-fees-function-inventory/inventory.py --write
+ },
+ "total_function_windows": {
+  "functions": 420,
+  "bytes": 446570,
+  "compared": 413,
+  "raw_equal": 77,
+  "normalized_only": 336,
+  "compared_bytes": 415386
+ }
+}
+$ verify.py
+ "negative_controls": {
+  "shift_seed_start_rejected": true,
+  "non_seed_as_M_rejected": true
+ }
+}
+exit 0
