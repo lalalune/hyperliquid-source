@@ -1,4 +1,4 @@
-"""callers.py: for each start in select.json, list the direct call/jmp rel32 sites in node 115 .text and the owner-table
+"""callers.py [START...]: for each start in select.json (or each given start), list the direct call/jmp rel32 sites in node 115 .text and the owner-table
 row (RE-001-node115-function-owners/owners.tsv.gz) of the function holding each site, and the label of the registered window that holds it. Static read only."""
 import bisect, gzip, json, re, struct, sys
 from pathlib import Path
@@ -20,7 +20,7 @@ def label(a):
 def owner(a):
     r = rows[bisect.bisect_right(starts, a) - 1]
     return "%s..%s %s %s" % (r[0], r[1], r[5], r[6])
-want = sorted(int(k, 16) for k in json.load(open(HERE / "select.json")))
+want = sorted(int(k, 16) for k in (sys.argv[1:] or json.load(open(HERE / "select.json"))))
 sites = {a: [] for a in want}
 for m in re.finditer(rb"[\xe8\xe9]", b):
     i = m.start()
