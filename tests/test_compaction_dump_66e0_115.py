@@ -427,6 +427,60 @@ def test_native_widths_u64_conversions_and_comisd_nan():
           m.stall_interval_line(1 << 64, 5), "")
 
 
+
+def test_pinned_constants_2215():
+    # MASK64=255 spelled u64(256) as 0; MAGIC100=0 spelled
+    # div100(12345) as (0, 12345); MAGIC10000=0 spelled an
+    # 8-digit count as 9; a zeroed DIGIT_TABLE spelled 42
+    # as '00'; reversed PRIORITY_NAMES spelled Bottom as
+    # User; STRUCT_SIZE=64 counted 3 structs in 192 bytes;
+    # I64_LANES=() dropped the i64 lanes from accumulation;
+    # dropped suffix shifts spelled 1K as 1.
+    saved = {name: getattr(m, name) for name in (
+        'MASK64', 'MAGIC100', 'MAGIC10000', 'DIGIT_TABLE',
+        'PRIORITY_NAMES', 'STRUCT_SIZE', 'I64_LANES',
+        '_PARSE_U64_SUFFIX_SHIFTS')}
+    def accum():
+        dst, src = bytearray(192), bytearray(192)
+        src[0] = 1
+        return m.accumulate_192(dst, src)[0]
+    try:
+        for field, bad, call in (
+                ('MASK64', 255, lambda: m.u64(256)),
+                ('MAGIC100', 0, lambda: m.div100(12345)),
+                ('MAGIC10000', 0, lambda: m.digit_count(12345678)),
+                ('DIGIT_TABLE', b'00' * 100,
+                 lambda: m.to_decimal(42)),
+                ('PRIORITY_NAMES',
+                 ('User', 'High', 'Low', 'Bottom'),
+                 lambda: m.priority_name(0)),
+                ('STRUCT_SIZE', 64,
+                 lambda: m.priority_count(0, 192)),
+                ('I64_LANES', (), accum),
+                ('_PARSE_U64_SUFFIX_SHIFTS', {},
+                 lambda: m.parse_u64('1K'))):
+            setattr(m, field, bad)
+            try:
+                try:
+                    call()
+                except ValueError as exc:
+                    assert 'not the pinned value' in str(exc), exc
+                else:
+                    raise AssertionError(field + ' not refused')
+            finally:
+                setattr(m, field, saved[field])
+    finally:
+        for name, value in saved.items():
+            setattr(m, name, value)
+    check('pinned u64', m.u64(256), 256)
+    check('pinned div100', m.div100(12345), (123, 45))
+    check('pinned digit_count', m.digit_count(12345678), 8)
+    check('pinned to_decimal', m.to_decimal(12345), '12345')
+    check('pinned priority_name', m.priority_name(0), 'Bottom')
+    check('pinned priority_count', m.priority_count(0, 192), 1)
+    check('pinned accumulate lane', accum(), 1)
+    check('pinned parse_u64 suffix', m.parse_u64('1K'), 1024)
+
 def main():
     test_digit_table()
     test_to_decimal()
@@ -442,6 +496,7 @@ def main():
     test_parse_u64_and_stall()
     test_exact_type_controls()
     test_native_widths_u64_conversions_and_comisd_nan()
+    test_pinned_constants_2215()
     print("ALL TESTS PASSED")
 
 

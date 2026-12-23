@@ -52,7 +52,29 @@ I32_LANES = (0x40, 0x6C, 0x7C, 0x8C, 0x9C, 0xAC)
 STRUCT_SIZE = 192
 
 
+
+def _pinned(name, expected):
+    # MASK64/MAGIC100/MAGIC10000/DIGIT_TABLE are the u64
+    # mask, divide-by-100/10000 magics and digit-pair
+    # table, PRIORITY_NAMES/STRUCT_SIZE/the lane offsets
+    # and suffix shifts the dump layout: rebound, decimal
+    # output, priority labels, struct lanes or a suffixed
+    # size spelled another value.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
+def _pinned_layout():
+    _pinned('MASK64', 18446744073709551615)
+    _pinned('STRUCT_SIZE', 192)
+    _pinned('I64_LANES', (0, 16, 32, 48, 80))
+    _pinned('U64_SCALAR', 96)
+    _pinned('I32_SCALAR', 104)
+    _pinned('I32_LANES', (64, 108, 124, 140, 156, 172))
+
 def u64(v):
+    _pinned('MASK64', 18446744073709551615)
     # Exact int only: bool and int subclasses are not qwords -- a
     # subclass could spell a different value through __and__ than
     # its face value when masked below.
@@ -81,6 +103,7 @@ def u64_to_double(v):
 
 def div100(v):
     """Literal emulation of the binary's divide-by-100 step."""
+    _pinned('MAGIC100', 2951479051793528259)
     hi = (((v >> 2) * MAGIC100) & ((1 << 128) - 1)) >> 64
     q = hi >> 2
     rem = v - 20 * ((hi & ~3) + (hi >> 2))
@@ -89,6 +112,7 @@ def div100(v):
 
 def digit_count(v):
     """Literal emulation of the binary's digit-count dispatch."""
+    _pinned('MAGIC10000', 3777893186295716171)
     if v <= 9:
         return 1
     if v <= 99:
@@ -117,6 +141,8 @@ def digit_count(v):
 
 def to_decimal(v):
     """Literal emulation of the binary's u64 -> decimal string."""
+    _pinned('MASK64', 18446744073709551615)
+    _pinned('DIGIT_TABLE', b'00010203040506070809101112131415161718192021222324252627282930313233343536373839404142434445464748495051525354555657585960616263646566676869707172737475767778798081828384858687888990919293949596979899')
     if type(v) is not int:
         raise ValueError("value is not an exact integer")
     v &= MASK64
@@ -149,6 +175,7 @@ def priority_name(index):
     # The native index is an exact 32-bit dword (%esi at 0x5fcebc8..0x5fcebeb):
     # True/int-subclass spellings aliased "Low" and 1.0 crashed raw on the
     # tuple index, while exact integers wrap at 32 bits before matching 0..3.
+    _pinned('PRIORITY_NAMES', ('Bottom', 'Low', 'High', 'User'))
     if type(index) is not int:
         raise ValueError("priority index is not an exact integer")
     idx32 = index & 0xFFFFFFFF
@@ -162,6 +189,8 @@ def priority_count(begin, end):
     # begin/end are qword pointers: bool/float/subclass spellings
     # invented a count (True..192 -> 0, 0..192.0 -> 1.0) and a
     # reversed range returned a negative struct count.
+    _pinned('MASK64', 18446744073709551615)
+    _pinned('STRUCT_SIZE', 192)
     if type(begin) is not int or type(end) is not int \
             or not 0 <= begin <= end <= MASK64:
         raise ValueError("priority range is not a qword [begin, end)")
@@ -211,6 +240,7 @@ def accumulate_192(dst, src):
     """Lane-wise accumulation of one 192-byte level struct into dst
     (the filler's snapshot accumulation; dst and src are bytearrays of
     192 bytes).  Returns dst."""
+    _pinned_layout()
     dst = _struct192(dst, "dst", writable=True)
     src = _struct192(src, "src")
     for off in I64_LANES:
@@ -230,6 +260,7 @@ def accumulate_192(dst, src):
 def diff_192(cur, prev):
     """Lane-wise difference of two 192-byte structs (the "Int" row's
     aggregate: current snapshot minus the previous snapshot)."""
+    _pinned_layout()
     cur = _struct192(cur, "cur")
     prev = _struct192(prev, "prev")
     out = bytearray(STRUCT_SIZE)
@@ -422,6 +453,10 @@ def parse_u64(text):
     __throw_invalid_argument) and OverflowError on u64 overflow / ERANGE
     (0x61d15fd..0x61d1602 -> 0x61d1719 __throw_out_of_range), matching
     the binary instead of returning 0 or clamping."""
+    _pinned('MASK64', 18446744073709551615)
+    _pinned('_PARSE_U64_SUFFIX_SHIFTS',
+            {'K': 10, 'k': 10, 'M': 20, 'm': 20,
+             'G': 30, 'g': 30, 'T': 40, 't': 40})
     if type(text) is not str:
         raise ValueError("parse_u64 text must be an exact string")
     try:
