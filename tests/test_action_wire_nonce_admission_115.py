@@ -407,5 +407,49 @@ class RangeGuardTests(unittest.TestCase):
                 fn(*args)
 
 
+
+class PinnedConstants2345Test(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2345(self):
+        # SHA256 rebound left load_image verifying the bound
+        # default while the recorded digest spelled zeros;
+        # M32/M64X=255 truncated s32/s64(256) to 0;
+        # TAG_HIGH/TAG_FULL=0 spelled those admission
+        # records with tag 0.
+        date = T.pack_date(2025, 100)
+        now = T.clock_ms(date, 0, 0, T.DEFAULT)
+        ring = [now - 1000 + i for i in range(100)]
+
+        def high():
+            return T.admit([], 10 ** 15, None, date, 0, 0, 0, 0)
+
+        def full():
+            return T.admit(ring, now + 50000, (None, [ring[0]]),
+                           date, 0, 0, 0, 0)
+
+        saved = {name: getattr(T, name) for name in (
+            'SHA256', 'M32', 'M64X', 'TAG_HIGH', 'TAG_FULL')}
+        try:
+            for field, bad, call in (
+                    ('SHA256', '0' * 64, T.load_image),
+                    ('M32', 255, lambda: T.s32(256)),
+                    ('M64X', 255, lambda: T.s64(256)),
+                    ('TAG_HIGH', 0, high),
+                    ('TAG_FULL', 0, full)):
+                setattr(T, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        call()
+                finally:
+                    setattr(T, field, saved[field])
+        finally:
+            for name, value in saved.items():
+                setattr(T, name, value)
+        self.assertEqual(T.s32(256), 256)
+        self.assertEqual(T.s32(0x80000000), -2147483648)
+        self.assertEqual(T.s64(256), 256)
+        self.assertEqual(high()[0][0], 0xCC)
+        self.assertEqual(full(), ((0x61, None, None), True))
+
 if __name__ == '__main__':
     unittest.main()
