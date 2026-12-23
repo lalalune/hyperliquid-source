@@ -139,7 +139,16 @@ def verify(rustc,output):
     if rustc.is_relative_to(ROOT/'artifacts') or hashlib.sha256(rustc.read_bytes()).hexdigest() in {SHA256,'3b7179cd967d1b13b683e05debfc685ad4c750e918226402d5d575eff1c0459f','89338207c793d80ac2fba75bb0d36c659e2cabc87a94e61a57ba532b8d212e31'}:raise ValueError('Captured artifact cannot be a compiler')
     version=subprocess.run([str(rustc),'-Vv'],check=True,capture_output=True,text=True).stdout;require(version.startswith('rustc 1.94.1 '),'Pinned Rust1.94.1 required')
     data=(ROOT/BINARY).read_bytes();original=native_record(data);prefix=engine.Image(data).read(native.OWNERS[0][0],native.PREFIX_SIZE)
-    source=(CRATE/'src/lib.rs').read_text(encoding='utf8');output.mkdir(parents=True,exist_ok=False)
+    source=(CRATE/'src/lib.rs').read_text(encoding='utf8')
+    # Validate every mutation binding before creating the output
+    # directory: mkdir is exist_ok=False and the count check ran inside
+    # the mutant loop after the first builds, so a drifted binding
+    # stranded a partial output and every retry failed with
+    # FileExistsError even after the source was fixed.
+    changes=[('exponent','1023 + exponent','1022 + exponent'),('cursor','cursor.checked_add(3)','cursor.checked_add(2)'),('counter','count.checked_add(3)','count.checked_add(2)'),('control','control_words: [0, 0]','control_words: [1, 0]'),('marker','marker: 0','marker: 1'),('first_value','integer_binary64(input[0])','integer_binary64(input[0].wrapping_add(1))'),('order','integer_binary64(input[1])','integer_binary64(input[0])')]
+    for _name,_before,_after in changes:
+        require(source.count(_before)==1,'Mutation anchor changed')
+    output.mkdir(parents=True,exist_ok=False)
     flags=['--crate-name','node115_priority_three','--edition=2024','--crate-type=lib','--emit=obj','--target=x86_64-unknown-linux-gnu','-C','opt-level=3','-C','panic=abort','-C','codegen-units=1','-C','debuginfo=0','-C','lto=off','-C','no-vectorize-loops','-C','no-vectorize-slp']
     def build(name,text):
         d=output/name;d.mkdir();s=d/'lib.rs';s.write_text(text,encoding='utf8',newline='\n');obj=d/'own.o';subprocess.run([str(rustc),*flags,str(s),'-o',str(obj)],check=True,capture_output=True);return obj
@@ -153,7 +162,6 @@ def verify(rustc,output):
     refusals=[]
     for cursor,count in [(0,0),(engine.MASK-2,0),(4096,engine.MASK-2),(engine.MASK,engine.MASK)]:
         require(evaluate(machine,cursor,count,(0,0,0))==[0],'Own API domain refusal changed');refusals.append(dict(cursor=cursor,count=count,scope='Own API refusal only; native behavior unqualified'))
-    changes=[('exponent','1023 + exponent','1022 + exponent'),('cursor','cursor.checked_add(3)','cursor.checked_add(2)'),('counter','count.checked_add(3)','count.checked_add(2)'),('control','control_words: [0, 0]','control_words: [1, 0]'),('marker','marker: 0','marker: 1'),('first_value','integer_binary64(input[0])','integer_binary64(input[0].wrapping_add(1))'),('order','integer_binary64(input[1])','integer_binary64(input[0])')]
     controls=[]
     for name,before,after in changes:
         require(source.count(before)==1,'Mutation anchor changed');obj=build(name,source.replace(before,after));m,b,_=own_machine(obj);witness=None
