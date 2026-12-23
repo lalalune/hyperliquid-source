@@ -59,6 +59,37 @@ FIRST_CHUNK_LIMIT = 8
 
 MASK64 = (1 << 64) - 1
 
+def _pinned(name, expected):
+    # DESTRUCTOR_CALLEE 0x5d50de0, DESTROY_CALLEE
+    # 0x5f10d40, TEARDOWN_CALLEE 0x5d51010 and
+    # DELETE_CALLEE 0x63f0d80 are the callees
+    # 0x5d519d0 pins in phase order,
+    # ELEMENT_DELETE_SIZE the 0xd20 sized element
+    # delete, FIRST_CHUNK_LIMIT the index-8 switch
+    # from the +0x260 chunk to the +0x268 chunk
+    # (literal, regardless of the +0x218 count),
+    # and MASK64 the qword mask the count and the
+    # total wrap at: rebound or deleted, another
+    # callee/size was spelled, the chunk switch
+    # moved to another index (skipping first-chunk
+    # elements or walking the second chunk early),
+    # or the count wrapped at another width and
+    # elements were never destroyed.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('DESTRUCTOR_CALLEE', 97848800)
+    _pinned('DESTROY_CALLEE', 99683648)
+    _pinned('ELEMENT_DELETE_SIZE', 3360)
+    _pinned('TEARDOWN_CALLEE', 97849360)
+    _pinned('DELETE_CALLEE', 104795520)
+    _pinned('FIRST_CHUNK_LIMIT', 8)
+    _pinned('MASK64', 18446744073709551615)
+
+
+
 
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
@@ -144,6 +175,7 @@ def destroy_chain(obj):
     an index walk that runs past
     a modelled chunk, likewise raises instead of inventing
     a layout."""
+    _pinned_constants()
     if obj is None:
         raise ValueError("null object")
     if type(obj) is not CompositeObject:
