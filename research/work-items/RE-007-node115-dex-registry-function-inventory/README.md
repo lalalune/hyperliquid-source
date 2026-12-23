@@ -1,10 +1,10 @@
 # RE-007 #3920 · dex-registry function inventory and `total_function_windows` bound
 
 Component `dex-registry`, Linux x86-64 node #115, SHA-256
-`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Pinned against main `f7b9d4ec88` (plus this commit).
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Pinned against main `fc455d12b6` (plus this commit).
 
 This packet decides **every** candidate function of the registry by fixed rules and **narrows**
-`total_function_windows` to exactly **571** (no undecided row left). It compares no bodies, registers no window, and does not
+`total_function_windows` to exactly **579** (no undecided row left). It compares no bodies, registers no window, and does not
 set `total_function_windows` or any gate in `research/progress.json`.
 
 ## Why a new inventory
@@ -54,15 +54,15 @@ Rules, in order:
 
 | Decision | Functions | Bytes |
 | --- | ---: | ---: |
-| registered `dex-registry` first-party | 566 | 655,423 |
-| registered `dex-registry` dependency | 131 | 71,731 |
-| registered under another component (17 classes in the log) | 244 | 227,172 |
+| registered `dex-registry` first-party | 574 | 686,545 |
+| registered `dex-registry` dependency | 132 | 72,051 |
+| registered under another component (18 classes in the log) | 256 | 234,535 |
 | open, registry | 5 | 35,148 |
-| open, other components (callers or body) | 272 | 804,027 |
-| open, dependency | 18 | 23,244 |
+| open, other components (callers or body) | 261 | 797,106 |
+| open, dependency | 16 | 22,482 |
 | open, undecided | 0 | 0 |
 
-Open registry rows (4, 34,671 B):
+Open registry rows (5, 35,148 B):
 
 | Function | Bytes | Rule |
 | --- | ---: | --- |
@@ -98,7 +98,7 @@ with `assets` by their `perp_meta.rs` Locations although their callers are regis
 
 ## Inference
 
-`total_function_windows` = 566 registered + 5 open registry = **571**. It was 645 before
+`total_function_windows` = 574 registered + 5 open registry = **579**. It was 645 before
 [RE-007-node115-dex-registry-outcome-owners](../RE-007-node115-dex-registry-outcome-owners/README.md) moved 83
 first-party outcome windows (and [RE-007-node115-dex-registry-subdeployer-owners](../RE-007-node115-dex-registry-subdeployer-owners/README.md) 17 sub-deployer serializers) to `exchange`, `action-wire` and `info-api` (the last 2, `0x2f17210` and `0x2f173b0`, by
 its rule R reference chains to `info_server/src/abci_state_info_handler.rs`). The owned term grows when parts register the open rows; copies
