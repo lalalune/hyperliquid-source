@@ -206,7 +206,7 @@ pub fn drain_dated_credits(
 
 /// Logical variants of the dated credit queue at 0x2dcfda0 and 0x4de3d10.
 /// For valid packed dates, supply the tree in chronological (signed) order.
-/// The deque stores the same bits without interpreting them as a sort key.
+/// The deque must have unique dates in that same signed order.
 #[derive(Debug)]
 pub enum CreditQueue {
     Tree(std::collections::BTreeMap<i32, u64>),
@@ -257,5 +257,52 @@ impl CreditQueue {
             |date, delta| shift_credit_date(date, delta).is_some(),
             on_overflow,
         )
+    }
+}
+
+impl CreditQueue {
+    // Entry selection at 0x2dbbe70 and 0x4dc7560. A large ring can stay
+    // a ring indefinitely on hits. Promote only before a missing insert.
+    fn date_slot(&mut self, date: u32) -> &mut u64 {
+        let key = date as i32;
+        if let Self::Tree(tree) = self {
+            if tree.len() < 32 {
+                *self = Self::Ring(
+                    std::mem::take(tree)
+                        .into_iter()
+                        .map(|(day, value)| (day as u32, value))
+                        .collect(),
+                );
+            }
+        }
+        let index = if let Self::Ring(ring) = self {
+            match ring.binary_search_by_key(&key, |pair| pair.0 as i32) {
+                Ok(i) => Some(i),
+                Err(i) if ring.len() < 64 => {
+                    ring.insert(i, (date, 0));
+                    Some(i)
+                }
+                Err(_) => {
+                    *self = Self::Tree(
+                        ring.drain(..)
+                            .map(|(day, value)| (day as i32, value))
+                            .collect(),
+                    );
+                    None
+                }
+            }
+        } else {
+            None
+        };
+        match self {
+            Self::Tree(tree) => tree.entry(key).or_default(),
+            Self::Ring(ring) => &mut ring[index.unwrap()].1,
+        }
+    }
+
+    /// Apply a published row to its packed date before testing the drain
+    /// threshold. Even a zero adjusted amount creates a missing date.
+    pub fn credit_date(&mut self, date: u32, row: ScaledRow, on_overflow: impl FnOnce()) -> bool {
+        row.credit(|| self.date_slot(date), on_overflow)
     }
 }
