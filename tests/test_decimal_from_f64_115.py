@@ -222,3 +222,49 @@ class Surrogate1045Test(unittest.TestCase):
             tool.load_image(b'x')
 if __name__ == "__main__":
     unittest.main()
+
+
+class PinnedConstants0615Test(unittest.TestCase):
+    def test_pinned_constants_refused_0615(self):
+        # SCALE_MAX rebound clamped the scale at
+        # another digit count, MASK96 narrowed wrapped
+        # the 96-bit mantissa at another width,
+        # SHA/KERNEL/OUTER rebound spelled another
+        # image/body, OK_TAG/ERR_TAG/PASSTHROUGH
+        # rebound flipped tag verdicts, SITE_*/STR_PTR/
+        # ZERO_CONST rebound intercepted/read another
+        # site, U64/IN/OUT/SP/MARK/RSP0 rebound moved
+        # the evaluator buffers/stack/return mark, and
+        # the mutant/patch/edge tables rebound made
+        # the controls/cases cover other values. The
+        # names could be rebound or deleted unchecked.
+        names = ('SHA', 'KERNEL', 'OUTER', 'OK_TAG', 'ERR_TAG', 'PASSTHROUGH', 'SITE_READ', 'SITE_PARSE', 'SITE_KERNEL', 'SITE_DROP', 'SITE_FREE', 'SITE_FREE_PAD', 'STR_PTR', 'ZERO_CONST', 'KERNEL_MUTANTS', 'CALLER_MUTANTS', 'PATCHES', 'EDGE_BITS', 'MASK96', 'SCALE_MAX', 'U64', 'IN', 'OUT', 'SP', 'MARK', 'RSP0')
+        saved = {name: getattr(tool, name) for name in names}
+        try:
+            for field in names:
+                setattr(tool, field, object())
+                try:
+                    tool.spec_kernel(5, 0, 0, 0, 1, 1, 1)
+                except ValueError as exc:
+                    self.assertIn("not the pinned value",
+                                  str(exc), field)
+                else:
+                    self.fail("tampered %s accepted" % field)
+                finally:
+                    setattr(tool, field, saved[field])
+            del tool.SCALE_MAX
+            try:
+                tool.tag_name(tool.OK_TAG)
+            except ValueError as exc:
+                self.assertIn("not the pinned value", str(exc))
+            else:
+                self.fail("deleted SCALE_MAX accepted")
+        finally:
+            for name, value in saved.items():
+                setattr(tool, name, value)
+        self.assertEqual(tool.spec_kernel(5, 0, 0, 0, 1, 1, 1),
+                         (0, 0, 5))
+        self.assertEqual(tool.spec_kernel(1, 0, 0, 1, 1, 1, 1),
+                         (0, 0, 2))
+        self.assertEqual(tool.tag_name(tool.OK_TAG), "ok")
+        self.assertEqual(tool.tag_name(tool.ERR_TAG), "err")
