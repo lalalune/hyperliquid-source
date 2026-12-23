@@ -2,27 +2,38 @@ RE-002-i11389-prio-deque-entry-rmp offline log (static analysis only; nothing fr
 $ cargo +1.95.0 --version; rustc +1.95.0 --version
 cargo 1.95.0 (f2d3ce0bd 2026-03-21)
 rustc 1.95.0 (59807616e 2026-04-14)
-$ CARGO_INCREMENTAL=0 RUSTFLAGS="-C save-temps" CARGO_TARGET_DIR=<pd2> cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu (in harness/)
-    Finished `release` profile [optimized] target(s) in 36.84s
-$ nm -S built binary | serialize / collect_str / try_fold sizes (decimal)
-279 PriorityKey
-318 PriorityDequeEntry
-337 collect_str
-337 collect_str
-478 PriorityKey
-495 PriorityDequeEntry
-552 Level
-606 try_fold
-$ python3 -B census.py --generate <pd2>/x86_64-unknown-linux-gnu/release/deps
-{'window_count': 2, 'total_bytes': 636, 'raw_equal_bytes': 577, 'unique_bodies': 1, 'callee_rows': {'different length': 8, 'equal outside relocations': 2}}
-$ python3 -B ../RE-002-i11389-book-order-rmp-fields/insn_diff.py 0x4496850 0x449698e <built> @32230+13e
-
+$ CARGO_INCREMENTAL=0 RUSTFLAGS="-C save-temps" CARGO_TARGET_DIR=<pd3> cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu (in harness/)
+    Finished `release` profile [optimized] target(s) in 33.49s
+$ nm -S built binary: Serialize / collect_str / try_fold sizes (decimal, then @addr+size)
+276 PriorityKey @31340+114
+318 PriorityDequeEntry @30df0+13e
+337 collect_str @2f380+151
+337 collect_str @2f4e0+151
+466 PriorityKey @31160+1d2
+495 PriorityDequeEntry @30c00+1ef
+552 Level @30f30+228
+606 try_fold @31e10+25e
+$ python3 -B census.py --generate <pd3>/x86_64-unknown-linux-gnu/release/deps
+{'window_count': 4, 'total_bytes': 1188, 'raw_equal_bytes': 1071, 'unique_bodies': 2, 'callee_rows': {'different length': 14, 'equal outside relocations': 4}}
+$ python3 -B ../RE-002-i11389-book-order-rmp-fields/insn_diff.py 0x4496850 0x449698e @30df0+13e (<built>)
 instructions: target 83, built 83, equal in place 83
-$ python3 -B ../RE-002-i11389-book-order-rmp-fields/insn_diff.py 0x5191920 0x5191a5e <built> @32230+13e
-
+$ python3 -B ../RE-002-i11389-book-order-rmp-fields/insn_diff.py 0x5191920 0x5191a5e @30df0+13e (<built>)
 instructions: target 83, built 83, equal in place 83
---- negative control <ctl>: same harness without Level.p (PriorityKey has one user) ---
-    Finished `release` profile [optimized] target(s) in 36.32s
-487 Level
-518 PriorityDequeEntry
-832 PriorityDequeEntry
+$ python3 -B ../RE-002-i11389-book-order-rmp-fields/insn_diff.py 0x4494bf0 0x4494d04 @31340+114 (<built>)
+instructions: target 74, built 74, equal in place 74
+$ python3 -B ../RE-002-i11389-book-order-rmp-fields/insn_diff.py 0x518fc40 0x518fd54 @31340+114 (<built>)
+instructions: target 74, built 74, equal in place 74
+--- negative control 1 <ctl>: harness without Level.p (PriorityKey has one user) ---
+    Finished `release` profile [optimized] target(s) in 34.10s
+487 Level @2f290+1e7
+511 PriorityDequeEntry @2f090+1ff
+829 PriorityDequeEntry @2ed50+33d
+--- negative control 2 <ctl2>: same harness, PriorityKey.o a bare u64 instead of Oid(u64) ---
+    Finished `release` profile [optimized] target(s) in 33.65s
+279 PriorityKey @32970+117
+318 PriorityDequeEntry @32420+13e
+478 PriorityKey @32790+1de
+495 PriorityDequeEntry @32230+1ef
+552 Level @32560+228
+$ insn_diff.py 0x4494bf0 0x4494d04 <ctl2 built> @32970+117
+instructions: target 74, built 75, equal in place 44
