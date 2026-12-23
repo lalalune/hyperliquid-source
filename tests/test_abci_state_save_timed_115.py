@@ -560,5 +560,54 @@ class DeletedFieldControls(unittest.TestCase):
         with self.assertRaises(tool.cpu.Done):
             self._machine().call(0x1000, 0x2000)
 
+
+class PinnedConstants2315Test(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2315(self):
+        # U64=255 truncated a 256-second duration to 0.0;
+        # START_SECS=0 spelled the dur row's start word 0;
+        # ONCE_FLAG=0 spelled the once row address 0;
+        # RMP_EXT=b'xyz' spelled a .rmp path as JSON;
+        # PREP_ERR=0 spelled the prepare unwrap error 0.
+        consts = {'rmp': 1, 'indent': 2, 'write_loc': 3, 'fmt': 4,
+                  'msg': 5, 'target': 6, 'uw_msg': 7, 'uw_vt': 8,
+                  'uw_loc': 9}
+        tail = {'target': 6, 'msg': 5, 'fmt': 4}
+        saved = {name: getattr(tool, name) for name in (
+            'U64', 'START_SECS', 'ONCE_FLAG', 'RMP_EXT', 'PREP_ERR')}
+        try:
+            for field, bad, call in (
+                    ('U64', 255,
+                     lambda: tool.duration_seconds((256, 0))),
+                    ('START_SECS', 0, lambda: tool.tail_rows(
+                        tool.base_case(b'p'), tail, 0)),
+                    ('ONCE_FLAG', 0, lambda: tool.tail_rows(
+                        tool.base_case(b'p', once=1), tail, 0)),
+                    ('RMP_EXT', b'xyz', lambda: tool.model_full(
+                        tool.base_case(b'p', b'a.rmp'), consts)),
+                    ('PREP_ERR', 0, lambda: tool.model_full(
+                        tool.base_case(b'p', b'a.rmp', prep_err=1),
+                        consts))):
+                setattr(tool, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        call()
+                finally:
+                    setattr(tool, field, saved[field])
+        finally:
+            for name, value in saved.items():
+                setattr(tool, name, value)
+        self.assertEqual(tool.duration_seconds((256, 0)), 256.0)
+        rows = tool.tail_rows(tool.base_case(b'p', once=1), tail, 0)
+        self.assertEqual(rows[1], ('dur', (131428577360844, 4097),
+                                   (18838586676582, 4096)))
+        self.assertIn(('once', 105841064, 1, True), rows)
+        got = tool.model_full(tool.base_case(b'p', b'a.rmp'), consts)
+        self.assertIn('ser_rmp', [row[0] for row in got[1]])
+        got = tool.model_full(
+            tool.base_case(b'p', b'a.rmp', prep_err=1), consts)
+        self.assertEqual(got[0], 'unwrap')
+        self.assertEqual(got[1][-1][3], 1610669533)
+
 if __name__ == "__main__":
     unittest.main()
