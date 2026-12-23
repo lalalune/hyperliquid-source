@@ -4,14 +4,15 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from elftools.elf.elffile import ELFFile
 from elftools.dwarf.callframe import CallFrameInfo
 
 p = Path(__file__).resolve().parent.relative_to(Path.cwd())
-w = Path("work/m-action-dispatch-a")
-w.mkdir(exist_ok=True, parents=True)
+scratch = tempfile.TemporaryDirectory(prefix="m-action-dispatch-a-")
+w = Path(scratch.name)
 node = Path("artifacts/node/115/hl-node")
 sha = lambda b: hashlib.sha256(b).hexdigest()
 a = 0x2c76380
