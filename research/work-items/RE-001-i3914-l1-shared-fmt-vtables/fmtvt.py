@@ -1,4 +1,4 @@
-'''Compare the single-method fmt trait-object vtables of the l1-shared types Round and Decibps in node #115
+'''Compare the single-method fmt trait-object vtables of the l1-shared types Round, Decibps and ConsensusTxHash in node #115
 .data.rel.ro (issue 3914) with the vtables rustc 1.95.0 emits for the same Self types.
 
 A vtable is 32 bytes: null drop, size, align, and one fmt word that #115 fills through an R_X86_64_RELATIVE slot.
@@ -20,7 +20,7 @@ REL = 'research/work-items/RE-001-i3914-l1-shared-fmt-vtables'
 SHARD = 'research/data-windows/fp-l1-shared-fmt-vtables.json'
 NODE = ROOT / 'artifacts/node/115/hl-node'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-TYPES = ('Round', 'Decibps')
+TYPES = {'Round': 'u64', 'Decibps': 'u64', 'ConsensusTxHash': '[u8; 32]'}
 NL = chr(10)
 
 
@@ -53,10 +53,10 @@ def registry():
 
 
 def probe_source():
-    lines = ['//! Probe: fmt trait-object vtables of the l1-shared types Round and Decibps (issue 3914).',
+    lines = ['//! Probe: fmt trait-object vtables of the l1-shared types Round, Decibps and ConsensusTxHash (issue 3914).',
              'use core::fmt::Debug;', '']
     for t in TYPES:
-        lines += [chr(35) + '[derive(Debug)]', 'pub struct %s(pub u64);' % t, '',
+        lines += [chr(35) + '[derive(Debug)]', 'pub struct %s(pub %s);' % (t, TYPES[t]), '',
                   chr(35) + '[inline(never)]', 'pub fn dyn_%s(x: &%s) -> &dyn Debug { x }' % (t.lower(), t), '',
                   chr(35) + '[inline(never)]', 'pub fn dyn_ref_%s<%sa>(x: &%sa &%sa %s) -> &%sa dyn Debug { x }'
                   % (t.lower(), chr(39), chr(39), chr(39), t, chr(39)), '']
@@ -75,7 +75,7 @@ def build(directory):
 
 def probe_vtables():
     """Self type -> probe vtable bytes, for the 32-byte vtables whose one R_X86_64_64 at offset 24 names a fmt of
-    Round, &Round, Decibps or &Decibps (v0 symbols)."""
+    Round, Decibps or ConsensusTxHash, or a reference to one (v0 symbols)."""
     elf = ELFFile(open(HERE / 'probe.o', 'rb'))
     syms = elf.get_section_by_name('.symtab')
     out = {}
@@ -88,8 +88,8 @@ def probe_vtables():
             continue
         sy = syms.get_symbol(rels[0]['r_info_sym'])
         name = elf.get_section(sy['st_shndx']).name if sy['st_info']['type'] == 'STT_SECTION' else sy.name
-        ref = re.search(r'core3fmtRNtCs[0-9A-Za-z]+_5probe[0-9]+(Round|Decibps)NtB', name)
-        own = re.search(r'_5probeNtB[0-9a-z]*_[0-9]+(Round|Decibps)NtNt', name)
+        ref = re.search(r'core3fmtRNtCs[0-9A-Za-z]+_5probe[0-9]+(Round|Decibps|ConsensusTxHash)NtB', name)
+        own = re.search(r'_5probeNtB[0-9a-z]*_[0-9]+(Round|Decibps|ConsensusTxHash)NtNt', name)
         if bool(ref) == bool(own):
             continue
         self_ty = ('&' + ref[1]) if ref else own[1]
@@ -104,6 +104,10 @@ def self_type(label):
         return '&Round'
     if label.startswith('Round::fmt@'):
         return 'Round'
+    if label.startswith('<&ConsensusTxHash as Debug>::fmt'):
+        return '&ConsensusTxHash'
+    if label.startswith('ConsensusTxHash::fmt@'):
+        return 'ConsensusTxHash'
     if label.startswith('l1-shared decibps_ref_fmt_'):
         return '&Decibps'
     if label.startswith('l1-shared decibps_fmt_'):
@@ -149,7 +153,7 @@ def shard(rows):
         va = int(r['address'], 16)
         out.append(dict(
             id='node115-l1-shared-fmt-vtable-%x' % va, target='node115', component='l1-shared',
-            label='single-method fmt vtable, Self %s (size 8, align 8, no drop), slot %s (%#x)' % (r['self_type'], r['slot'], va),
+            label='single-method fmt vtable, Self %s (size %d, align %d, no drop), slot %s (%#x)' % (r['self_type'], r['node_words'][1], r['node_words'][2], r['slot'], va),
             section='.data.rel.ro', address=va, size=32, target_body_sha256=r['target_body_sha256'],
             source=dict(path=REL + '/probe.bin', encoding='binary', offset=r['source_offset'], length=32,
                         body_sha256=r['source_body_sha256']),

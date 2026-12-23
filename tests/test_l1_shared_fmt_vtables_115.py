@@ -1,4 +1,4 @@
-"""RE-001 issue 3914: fmt trait-object vtables of Round and Decibps as data windows; altered bytes are refused."""
+"""RE-001 issue 3914: fmt trait-object vtables of Round, Decibps and ConsensusTxHash as data windows; altered bytes are refused."""
 import hashlib
 import json
 import subprocess
@@ -25,8 +25,8 @@ class L1SharedFmtVtables115(unittest.TestCase):
 
     def test_counts(self):
         records = json.loads((PACKET / "records.json").read_text())
-        self.assertEqual(len(records["vtables"]), 15)
-        self.assertEqual(len(records["skipped"]), 6)
+        self.assertEqual(len(records["vtables"]), 20)
+        self.assertEqual(len(records["skipped"]), 1)
         self.assertTrue(all(r["raw_equal"] for r in records["vtables"]))
 
     def test_controls(self):
