@@ -9,7 +9,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-002-node115-thinlto-wave2-census'
 sys.path.insert(0, str(ROOT / 'tools'))
+sys.path.insert(0, str(ROOT / 'tests'))
 import byte_progress  # noqa: E402
+from replaced_rows import ReplacedRows  # noqa: E402
 
 
 def _load():
@@ -49,7 +51,6 @@ class ThinLtoWave2Census115Tests(unittest.TestCase):
         expected = linked if ordered else linked['prior_candidate']
         self.assertEqual({k: writer[k] for k in expected}, expected)
         self.assertEqual(writer['raw_equal_bytes'], 680 if ordered else 652)
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 441 + ordered)
         bound = {linked['id']: linked['target_body_sha256']} if ordered else {}
         for stem, expected in (('hashbrown-thinlto-capacity', 7), ('hashbrown-thinlto-foldhash', 1),
                                ('hashbrown-thinlto-inserts', 6), ('hashbrown-rate-hashes', 1),
@@ -154,6 +155,19 @@ class ThinLtoWave2Census115Tests(unittest.TestCase):
                 bound[match['id']] = match['source_body_sha256']
         withdrawn = json.loads((PACKET.parent / 'RE-001-node115-placed-credit-revert/ids.json').read_bytes())
         withdrawn = {r['id'] for r in withdrawn['restored'] + withdrawn['dropped']}
+        self.assertTrue(all(r['relocation_qualified'] for r in rows))
+        # A later packet may own a row outside those links with a better body.
+        # It keeps the row counted here.
+        counted = {f'research/work-items/RE-002-node115-{name}' for name in (
+            'thinlto-wave2-census/census.json', 'thinlto-external-slots-link/linked-comparison.json',
+            'thinlto-constant-references/linked-comparison.json', 'btree-removal-layouts/comparison.json')}
+        replaced = ReplacedRows(ROOT, byte_progress.load_registry(ROOT))
+        for i, r in enumerate(rows):
+            if r['id'] not in bound or r['id'] in withdrawn:
+                old = replaced.pinned(r, lambda x: x['evidence'] in counted)
+                if old is not r:
+                    rows[i] = {**old, **replaced.compare(old)}
+        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 441 + ordered)
         placed = [r for r in rows if r['id'] in bound and r['id'] not in withdrawn]
         self.assertEqual(len([r for r in rows if r['id'] in bound and r['id'] in withdrawn]), 32)
         self.assertEqual(len(placed), 410 + ordered)

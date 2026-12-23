@@ -106,13 +106,27 @@ jobs:
         run: |
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             git diff --name-only --diff-filter=d HEAD^1 HEAD -- 'tests/test*.py' > changed.txt
+            # A change to this workflow or the Makefile selects no test file by
+            # itself, so run the selection and runner tests that cover them.
+            if git diff --name-only HEAD^1 HEAD -- .github/workflows/verify.yml Makefile | grep -q .; then
+              echo tests/test_verify_workflow_selection_115.py >> changed.txt
+              echo tests/test_run_tests.py >> changed.txt
+            fi
             # A tool change that breaks its callers used to pass here and fail on main.
             # Test helpers (tests/*.py that are not test files) are loaded the same
-            # way, so a helper-only change must select its importers too.
-            for tool in $(git diff --name-only --no-renames HEAD^1 HEAD -- 'tools/*.py' 'tests/*.py'); do
-              case "$tool" in tests/test*.py) continue ;; esac
-              name=$(basename "$tool" .py)
-              grep -lE "\b(import|from)\b.*\b$name\b|\b$name\.py\b" tests/test*.py >> changed.txt || true
+            # way, so a helper-only change must select its importers too. A test
+            # that loads the changed module through another tool or helper is a
+            # caller too (test_foundation_millis loads elf_index through
+            # foundation_millis), so follow importers until no new module appears.
+            queue=$(git diff --name-only --no-renames HEAD^1 HEAD -- 'tools/*.py' 'tests/*.py' | grep -v '^tests/test' || true)
+            seen=""
+            while [ -n "$queue" ]; do
+              names=$(for tool in $queue; do basename "$tool" .py; done | sort -u | paste -sd'|' -)
+              grep -lE "\b(import|from)\b.*\b($names)\b|\b($names)\.py\b" tests/test*.py >> changed.txt || true
+              seen="$seen $(echo $queue)"
+              queue=$(grep -lE "\b(import|from)\b.*\b($names)\b|\b($names)\.py\b" tools/*.py tests/*.py | grep -v '^tests/test' | while read -r importer; do
+                case " $seen " in *" $importer "*) ;; *) echo "$importer" ;; esac
+              done || true)
             done
             sort -u -o changed.txt changed.txt; wc -l changed.txt
             python3 tools/run_tests.py tests --only $(cat changed.txt)
