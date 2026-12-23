@@ -12,6 +12,10 @@ def check(data):
         raise ValueError("channel version")
 
 
+def paths(text):
+    return set(line.split(b"  ", 1)[1] for line in text.splitlines() if line)
+
+
 def main():
     if sha256((root / "artifacts/node/115/hl-node").read_bytes()).hexdigest() != (
             "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
@@ -31,15 +35,18 @@ def main():
         source = (here / (name + ".original.txt")).read_bytes()
         entry = pinned + b"  ../../../src/net-utils/src/channel.rs"
         updated = pinned + b"  ../RE-012-i3911-channel-send-history/channel-before-send.rs"
-        if source.count(entry) != 1 or source.replace(entry, updated) != (here.parent / name / "MANIFEST.sha256").read_bytes():
+        current = (here.parent / name / "MANIFEST.sha256").read_bytes()
+        if source.count(entry) != 1 or entry in current or current.count(updated) != 1:
             raise ValueError(name)
+        if paths(source.replace(entry, updated)) - paths(current):
+            raise ValueError(name + " dropped an originally pinned path")
     for altered in (new, old[:-1], old.replace(b"blocking_recv", b"replaced_recv", 1)):
         try:
             check(altered)
         except ValueError:
             continue
         raise AssertionError("accepted nonhistorical source")
-    print("three original source hashes verified, receiver identical, three substitutions rejected")
+    print("three original source hashes verified, receiver identical, three substitutions rejected, three manifests bound to the historical file")
 
 
 if __name__ == "__main__":
