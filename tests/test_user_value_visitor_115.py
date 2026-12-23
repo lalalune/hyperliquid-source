@@ -102,5 +102,30 @@ class UserValueVisitorTests(unittest.TestCase):
         self._rejects(self._patch(0x1a220f1 + 1, struct.pack('<i', rel)), self._without(0x1a220d5))
 
 
+
+class Surrogate1415Test(unittest.TestCase):
+    def test_refuses_malformed_input_1415(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "generate"):
+            packet.generate(Path('binary'), Path('\ud800'))
+        with self.assertRaisesRegex(ValueError, "generate"):
+            packet.generate(Path('binary'), '')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            packet.generate(Path('\ud800'), Path('out'))
+        with self.assertRaisesRegex(ValueError, "generate"):
+            packet.generate('', Path('out'))
+        with self.assertRaisesRegex(ValueError, "main"):
+            packet.main(['\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            packet.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            packet.main(['--out', ''])
+        with self.assertRaisesRegex(ValueError, "main"):
+            packet.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            packet.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
 if __name__ == '__main__':
     unittest.main()
