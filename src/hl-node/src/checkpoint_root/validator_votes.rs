@@ -1,5 +1,6 @@
 //! Slot 39 (0x35c41c0). Outer keys at 0x459d000, nested keys at 0x43d10f0.
 mod nested;
+pub(super) use nested::decode as nested_key;
 
 use super::{
     Stream, group,

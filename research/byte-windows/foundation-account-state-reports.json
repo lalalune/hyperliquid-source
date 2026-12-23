@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-re007-account-line-50993c0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "start": 84513728,
+      "end": 84514275,
+      "label": "Compact JSON entry for the oneWay tag of FAssetPosition",
+      "target_body_sha256": "ad271ce99c22b0f3b81d12292708d43321400707d61e54138458efdd7321cabb",
+      "source": {
+        "path": "research/work-items/RE-007-i3916-account-state-reports/field.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 547,
+        "body_sha256": "ebc82bbe96e4b4fb20fa804f9a685231350c24346fffd08636079db65f4fe9f8"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object from the typed account report",
+      "boundary_basis": "Whole #115 .text FDE, two-word tag descriptor fields, complete Rust STT_FUNC, linked calls, frame and two placements",
+      "evidence": "research/work-items/RE-007-i3916-account-state-reports/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-007-i3916-account-state-reports/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-re007-account-line-50e0970",
+      "target": "node115",
+      "component": "foundation",
+      "start": 84806000,
+      "end": 84809500,
+      "label": "Clocked clearinghouse report with Snapshot and Diff batches",
+      "target_body_sha256": "2bde9034f4c2bca7e6f5e51f7548439601716200bee4efe52de23695195acf0c",
+      "source": {
+        "path": "research/work-items/RE-007-i3916-account-state-reports/batch.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 3500,
+        "body_sha256": "9bdc08d3af91993e2b4a4582b8998a2d753c38cb305d6a232e78a02448f56bbf"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object from the tested ordered clearinghouse report",
+      "boundary_basis": "Complete #115 .text FDE and Rust STT_FUNC with 61 bound operands, 105 internal branches and nine exception ranges",
+      "evidence": "research/work-items/RE-007-i3916-account-state-reports/batch.json",
+      "relocations": {
+        "path": "research/work-items/RE-007-i3916-account-state-reports/batch.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}
