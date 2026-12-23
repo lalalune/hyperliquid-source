@@ -207,8 +207,27 @@ def describe(r, body):
     return "vtable [" + ", ".join(f"+{s["offset"]} {s["name"][:60]}" for s in r["slots"]) + "]"
 
 
+def taken_elsewhere():
+    """Data-window extents another packet registered: those sections are reported, not registered again."""
+    index = json.loads((ROOT / INDEX).read_bytes())
+    out = []
+    for path in [INDEX] + [p for p in index["shards"] if p != SHARD]:
+        doc = json.loads((ROOT / path).read_bytes())
+        for w in doc.get("data_windows", []) if isinstance(doc, dict) else []:
+            if w.get("target") == "node115" and not w["id"].startswith("node115-storage-relro-"):
+                a = int(w["address"], 16) if isinstance(w["address"], str) else w["address"]
+                out.append((a, a + w["size"], w["id"], w["evidence"]))
+    return out
+
+
 def register(results, write):
     rows, records, data = [], [], bytearray()
+    taken = taken_elsewhere()
+    for a, (r, body) in sorted(results.items()):
+        hit = [t for t in taken if t[0] < a + len(body) and a < t[1]]
+        if hit:
+            print("already registered", hex(a), len(body), *[t[2] + " " + t[3] for t in hit])
+    results = {a: v for a, v in results.items() if not any(t[0] < a + len(v[1]) and a < t[1] for t in taken)}
     for a, (r, body) in sorted(results.items()):
         r = dict(r, relocations=[dict(offset=s["offset"], width=8, kind=8, addend=s["addend"]) for s in r["slots"]])
         idx = len(records)
@@ -222,7 +241,7 @@ def register(results, write):
                                "addends are the node .rela.dyn values, each checked to hold the compiled slot target",
                    boundary_basis="Complete relocatable input section and PC32 reference from a compiled consumer",
                    evidence=REPORT, relocations=dict(path=REPORT, pointer=["sections", idx, "relocations"]))
-        require(r["dependency"], "untagged " + r["va"])
+        require(bool(r["dependency"]), "untagged " + r["va"])
         row["dependency"] = r["dependency"]
         rows.append(row)
         data.extend(body)
