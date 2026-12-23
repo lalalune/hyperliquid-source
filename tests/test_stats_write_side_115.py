@@ -386,4 +386,20 @@ hw.record(1)
 check(hw.count == 0, "record count wraps mod 2**64")
 check(hw.buckets[0] == 0, "record bucket wraps mod 2**64")
 
+# Negative IDs must never alias tickers[-1] or histograms[-1] locally.
+neg = fresh(delegate=fresh())
+neg.shards[0].tickers[-1] = 77
+neg.shards[0].histograms[-1].record(12)
+for bad_call, label in (
+        (lambda: neg.get_and_reset_ticker(-1), "get_and_reset_ticker(-1)"),
+        (lambda: neg.record_histogram(-1, 5, cpu=cpu(0)), "record_histogram(-1)"),
+        (lambda: neg.set_ticker(-1, 1), "set_ticker(-1)")):
+    try:
+        bad_call()
+        check(False, "%s refused negative u32 index" % label)
+    except IndexError:
+        check(True, "%s refused negative u32 index" % label)
+check(neg.shards[0].tickers[-1] == 77, "tickers[-1] untouched after negative id")
+check(neg.shards[0].histograms[-1].count == 1, "histograms[-1] untouched after negative id")
+
 print("%d checks passed" % CHECKS)

@@ -398,35 +398,38 @@ class StatisticsImpl:
     # -- unlocked set core 0x6070ac0 ---------------------------------
     def _set_core(self, ticker_id, value):
         """Shard 0 counter := value; every other shard's := 0."""
+        tid = ticker_id & 0xFFFFFFFF
         value &= MASK64
-        self.shards[0].tickers[ticker_id] = value
+        self.shards[0].tickers[tid] = value
         for shard in self.shards[1:]:
-            shard.tickers[ticker_id] = 0
+            shard.tickers[tid] = 0
 
     # -- slot 0xb8: locked set ticker -------------------------------
     def set_ticker(self, ticker_id, value):
         """Slot 0xb8 (0x6070dc0): lock, set_core, unlock, forward."""
+        tid = ticker_id & 0xFFFFFFFF
         self._lock()
         try:
-            self._set_core(ticker_id, value)
+            self._set_core(tid, value)
         finally:
             self._unlock()
-        if self.delegate is not None and (ticker_id & 0xFFFFFFFF) <= 0xB1:
-            self.delegate.set_ticker(ticker_id, value)
+        if self.delegate is not None and tid <= 0xB1:
+            self.delegate.set_ticker(tid, value)
 
     # -- slot 0xc0: get-and-reset ticker ----------------------------
     def get_and_reset_ticker(self, ticker_id):
         """Slot 0xc0 (0x6070c50): locked sum + zero; reset the chain."""
+        tid = ticker_id & 0xFFFFFFFF
         total = 0
         self._lock()
         try:
             for shard in self.shards:
-                total = (total + shard.tickers[ticker_id]) & MASK64
-                shard.tickers[ticker_id] = 0
+                total = (total + shard.tickers[tid]) & MASK64
+                shard.tickers[tid] = 0
         finally:
             self._unlock()
-        if self.delegate is not None and (ticker_id & 0xFFFFFFFF) <= 0xB1:
-            self.delegate.set_ticker(ticker_id, 0)
+        if self.delegate is not None and tid <= 0xB1:
+            self.delegate.set_ticker(tid, 0)
         return total
 
     # -- slot 0xd8 / 0xd0: lock-free record histogram ---------------
@@ -435,10 +438,11 @@ class StatisticsImpl:
         the object's own slot 0xd8 is the local routine."""
         if (self.enabled & 0xFF) <= 1:
             return
+        hid = hist_id & 0xFFFFFFFF
         shard = self._pick_shard(cpu, seed)
-        self.shards[shard].histograms[hist_id].record(value)
-        if (hist_id & 0xFFFFFFFF) <= 0x33 and self.delegate is not None:
-            self.delegate.record_histogram(hist_id, value, cpu, seed)
+        self.shards[shard].histograms[hid].record(value)
+        if hid <= 0x33 and self.delegate is not None:
+            self.delegate.record_histogram(hid, value, cpu, seed)
 
     # -- slot 0xe0: reset -------------------------------------------
     def reset(self):
