@@ -129,6 +129,18 @@ MARK_BASE = 0x7700000000
 
 
 def load_image(path=BINARY, expected=SHA256):
+    if not (type(path) is str or isinstance(path, pathlib.Path)) or not str(path):
+        raise EvidenceError("load_image requires an exact path")
+    try:
+        str(path).encode("utf-8")
+    except UnicodeEncodeError:
+        raise EvidenceError("load_image requires an exact path")
+    if type(expected) is not str:
+        raise EvidenceError("load_image requires an exact expected digest")
+    try:
+        expected.encode("utf-8")
+    except UnicodeEncodeError:
+        raise EvidenceError("load_image requires an exact expected digest")
     blob = pathlib.Path(path).read_bytes()
     digest = hashlib.sha256(blob).hexdigest()
     if digest != expected:
@@ -2101,6 +2113,12 @@ def tsv_row(*fields):
 
 
 def generate(out_dir):
+    if not (type(out_dir) is str or isinstance(out_dir, pathlib.Path)) or not str(out_dir):
+        raise EvidenceError("generate requires an exact out_dir path")
+    try:
+        str(out_dir).encode("utf-8")
+    except UnicodeEncodeError:
+        raise EvidenceError("generate requires an exact out_dir path")
     out = pathlib.Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     binary = Binary()
@@ -2167,10 +2185,18 @@ def generate(out_dir):
     return summary
 
 
-def main():
+def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise EvidenceError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise EvidenceError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", required=True)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     summary = generate(args.out)
     print(json.dumps({k: summary[k] for k in ("cases_by_family", "negative_controls", "negative_detected", "equivalent")}, sort_keys=True))
     return 0
