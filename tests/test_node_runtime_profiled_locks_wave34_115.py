@@ -1,4 +1,4 @@
-"""RE-012 packet: node #115 profiled RwLock writer with call counter 0x4fcac10 (partial, unmatched candidate)."""
+"""RE-012 packet: node #115 profiled RwLock users 0x4fcac10 (partial candidate) and 0x4fc4e60 (relocation-qualified)."""
 import hashlib
 import importlib.util
 import json
@@ -15,9 +15,9 @@ SPEC.loader.exec_module(COMPARE)
 class NodeRuntimeProfiledLocksWave34(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.model = json.loads((PACKET / "model.json").read_text())
-        cls.stored = json.loads((PACKET / "result.json").read_text())
-        cls.fresh = COMPARE.compare(cls.model)
+        cls.models = json.loads((PACKET / "model.json").read_text())["models"]
+        cls.stored = json.loads((PACKET / "result.json").read_text())["results"]
+        cls.fresh = [COMPARE.compare(m, c) for m, c in zip(cls.models, COMPARE.CASES["cases"])]
 
     def test_manifest(self):
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
@@ -26,28 +26,36 @@ class NodeRuntimeProfiledLocksWave34(unittest.TestCase):
 
     def test_replay(self):
         self.assertEqual(self.fresh, self.stored)
-        body, rec = COMPARE.records(self.model, self.fresh)
+        body, rec = COMPARE.records(self.models, self.fresh)
         self.assertEqual((PACKET / "bodies.bin").read_bytes(), body)
         self.assertEqual(json.loads((PACKET / "records.json").read_text()), rec)
 
     def test_numbers(self):
-        r = self.stored
+        r = self.stored[0]
         self.assertEqual((r["target_bytes"], r["model_bytes"], r["target_insns"], r["equal_insns"]), (1283, 1283, 269, 268))
         self.assertEqual((r["relocation_fields"], r["bound_fields_agree"], r["bound_fields_disagree"]), (36, 36, []))
         self.assertTrue(r["cfi_equal"])
         self.assertFalse(r["lsda_equal"])
         self.assertEqual(r["masked_differing_bytes"], 60)
         self.assertEqual([b[0] for b in r["insn_blocks"]], ["delete", "insert"])
+        r = self.stored[1]
+        self.assertEqual((r["target_bytes"], r["model_bytes"], r["target_insns"], r["equal_insns"]), (2335, 2335, 527, 527))
+        self.assertEqual((r["relocation_fields"], r["bound_fields_agree"], r["masked_differing_bytes"]), (44, 44, 0))
+        self.assertTrue(r["cfi_equal"] and r["lsda_equal"] and r["augmentation_equal"])
+        self.assertEqual(r["insn_blocks"], [])
 
     def test_changed_model_rejected(self):
-        bad = dict(self.model, body=("cc" + self.model["body"][2:]))
-        self.assertNotEqual(COMPARE.compare(bad), self.stored)
+        for m, c, want in zip(self.models, COMPARE.CASES["cases"], self.stored):
+            bad = dict(m, body=("cc" + m["body"][2:]))
+            self.assertNotEqual(COMPARE.compare(bad, c), want)
 
     def test_registered_as_candidate(self):
         shard = json.loads((ROOT / "research/byte-windows/node-runtime-profiled-locks-wave34.json").read_text())
-        (w,) = shard["windows"]
+        w, v = shard["windows"]
         self.assertIn("unmatched same-extent candidate", w["label"])
         self.assertEqual((w["start"], w["end"]), (0x4fcac10, 0x4fcb113))
+        self.assertNotIn("unmatched", v["label"])
+        self.assertEqual((v["start"], v["end"], v["source"]["offset"]), (0x4fc4e60, 0x4fc577f, 1283))
 
 
 if __name__ == "__main__":
