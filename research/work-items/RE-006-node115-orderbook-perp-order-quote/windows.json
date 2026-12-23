@@ -1,0 +1,165 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-006-node115-orderbook-perp-order-quote",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "window_prefix": "node115-re006-obpq-",
+ "summary": {
+  "windows": 2,
+  "bytes": 756,
+  "raw_equal_bytes": 718,
+  "first_party_windows": 2,
+  "first_party_bytes": 756,
+  "unique_bodies": 1,
+  "bodies_bin_sha256": "cdd2ef807d4e755265740f8b1038ba3f24291292ddfd0c974cc7e118ce1cc77e"
+ },
+ "windows": [
+  {
+   "id": "node115-re006-obpq-556c460",
+   "label": "order_quote: quote of one resting order of a user in a perp book (layout L, book lookup 0x5b03a10) (RE-006 order-book reconstruction)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 89572448,
+   "end": 89572826,
+   "target_body_sha256": "83d8d5a8a857bd3bcfb2bfe313d9f08c93e0e44331ea38582e7b43045411d2c0",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-perp-order-quote/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "cdd2ef807d4e755265740f8b1038ba3f24291292ddfd0c974cc7e118ce1cc77e"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 workspace-ThinLTO order-book reconstruction (RE-006)",
+   "evidence": "research/work-items/RE-006-node115-orderbook-perp-order-quote/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-perp-order-quote/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  },
+  {
+   "id": "node115-re006-obpq-556c920",
+   "label": "order_quote: quote of one resting order of a user in a perp book (layout M, book lookup 0x5b03ae0) (RE-006 order-book reconstruction)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 89573664,
+   "end": 89574042,
+   "target_body_sha256": "1610828f19cce1f1fcb21162e02383d3c91297f0a8cdd23a16383ddc3673e040",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-perp-order-quote/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "cdd2ef807d4e755265740f8b1038ba3f24291292ddfd0c974cc7e118ce1cc77e"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 workspace-ThinLTO order-book reconstruction (RE-006)",
+   "evidence": "research/work-items/RE-006-node115-orderbook-perp-order-quote/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-perp-order-quote/windows.json",
+    "pointer": [
+     "relocations",
+     1
+    ]
+   }
+  }
+ ],
+ "relocations": [
+  [
+   {
+    "offset": 38,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 52,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 217,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 335,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 362,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 374,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   }
+  ],
+  [
+   {
+    "offset": 38,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 52,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 217,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 335,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 362,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 374,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   }
+  ]
+ ],
+ "records": [
+  {
+   "id": "node115-re006-obpq-556c460",
+   "compiled_symbol": "_ZN14hl_re006_ob_l111order_quote20order_quote_t556c46017h8afd128165db2224E",
+   "bytes": 378,
+   "raw_equal_bytes": 359,
+   "relocation_bytes": 24
+  },
+  {
+   "id": "node115-re006-obpq-556c920",
+   "compiled_symbol": "_ZN14hl_re006_ob_l111order_quote20order_quote_t556c92017hc8edc11afc18fa35E",
+   "bytes": 378,
+   "raw_equal_bytes": 359,
+   "relocation_bytes": 24
+  }
+ ]
+}

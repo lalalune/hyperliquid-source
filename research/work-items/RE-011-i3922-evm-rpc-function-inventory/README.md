@@ -32,15 +32,15 @@ owners-table verdict, and [summary.json](summary.json) holds the totals.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 156 | 180,187 | 156 (10 raw-equal) |
+| A registered | 158 | 180,416 | 158 (10 raw-equal) |
 | B own-location | 15 | 82,642 | 0 |
-| C private callee | 15 | 7,001 | 0 |
-| **Counted** | **186** | **269,830** | **156** |
+| C private callee | 11 | 6,158 | 0 |
+| **Counted** | **184** | **269,216** | **158** |
 | library, only evm-rpc callers | 29 | 56,129 | not counted |
 | open | 4 | 5,776 | not counted |
 
-`total_function_windows` for evm-rpc is 186. 156 are compared (180,187 B): 10 raw-equal and 146 equal
-outside relocation fields. 30 functions (89,643 B) are not compared. The 15 B rows are the uncompared
+`total_function_windows` for evm-rpc is 184. 158 are compared (180,416 B): 10 raw-equal and 148 equal
+outside relocation fields. 26 functions (88,800 B) are not compared. The 15 B rows are the uncompared
 functions with an `evm_rpc/src` Location: the eth_sendRawTransaction forwarder 0x17480e0, evm_store
 0x232dff0, the handlers 0x2a1fd20 0x2a225c0 0x2a238e0 0x2a26d40 0x2a2a0e0 0x2a2cb70, the evm_rpc.rs:466
 closures 0x2b215d0 0x2b29f80, the request polls 0x2d062f0 0x2d06f90 and the router functions

@@ -25,12 +25,12 @@ places it is possible, not that one was done.
 
 | Scope | Objects | Bytes | Equal to a build | Open | Open, every user compared | Open, some user uncompared |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| exclusive | 1,761 | 79,243 | 37,133 | 42,110 | 11,871 | 30,239 |
-| shared | 525 | 11,822 | 4,946 | 6,876 | 894 | 5,982 |
+| exclusive | 1,762 | 79,255 | 37,133 | 42,122 | 11,883 | 30,239 |
+| shared | 528 | 11,856 | 4,970 | 6,886 | 895 | 5,991 |
 
-Open exclusive bytes by kind (largest first): text, referenced 12,586; panic location 10,776; jump table 7,356; binary data, referenced 5,565; Rust vtable 3,536; constant loaded by code 980.
+Open exclusive bytes by kind (largest first): text, referenced 12,598; panic location 10,776; jump table 7,356; binary data, referenced 5,565; Rust vtable 3,536; constant loaded by code 980.
 
-Open exclusive text objects: 342 (5,987 B) occur verbatim in `src/`; 205 (6,666 B) do not.
+Open exclusive text objects: 343 (5,999 B) occur verbatim in `src/`; 205 (6,666 B) do not.
 
 ## Observations, inferences, unknowns
 

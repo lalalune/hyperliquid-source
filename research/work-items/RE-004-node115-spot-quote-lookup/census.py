@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RE-004: node #115 spot quote lookup, complete FDE `0x420e860..0x420ea91` (561 B; l1/src/spot_meta.rs:119:33 unwrap, 590:25 index) relocation-qualified match.
+"""RE-004: node #115 spot quote lookup, complete FDE `0x420e860..0x420ea91` (561 B; l1/src/spot_meta.rs:119:33 unwrap, 590:25 index) relocation-qualified match, and the reset of the same hybrid book, FDE `0x420eaa0..0x420eb81` (225 B).
 
 Built from `#![forbid(unsafe_code)]` clean-room Rust with `rustc 1.95.0` ThinLTO (only external crate: tikv-jemallocator =0.6.0 as the global allocator).
 
@@ -49,6 +49,7 @@ PROFILE = (
 
 TARGET_SPECS = [
     (0x420e860, "2sl6lookup17h", 'lookup(book: &Book<u64, Val 72 B>, meta, quote) -> Option<Out 32 B>: meta.kind (u32) != 1 -> None; tok = meta.tokens.get(meta.token).unwrap() (stride 0x158, l1/src/spot_meta.rs:119:33); a = first of tok.spots (Vec<u64> at +0x50) whose universe[i].tokens[1] == 0, b = first whose tokens[1] == quote (universe stride 32, bounds-checked at l1/src/spot_meta.rs:590:25), else None; book.get(&a) (hybrid VecDeque<(u64, Val)> binary_search_by out of line 0x4551e90 / BTreeMap search inlined) .map(|v| Out { spot: b, x: v.x / 100, f1: v.f1, f2: v.f2 }) (RE-004 reconstruction; names inferred)', 'l1/src/spot_meta.rs'),
+    (0x420eaa0, "2sl5reset17h", 'reset(book: &mut Book<u64, Val 72 B>): *book = Book::Small(VecDeque::new()), dropping the old deque (80-byte entries) or draining the B-tree through dying_next (RE-004 reconstruction; names inferred)', 'no Location; same Book type as 0x420e860'),
 ]
 
 sys.path.insert(0, str(ROOT / 'tools'))

@@ -59,14 +59,43 @@ class Timestamp(unittest.TestCase):
             v.leaf.replay(PACKET, self.result, bytes([self.body[0]^1])+self.body[1:], self.node, False)
 
     def test_registration(self):
-        shard = json.loads((ROOT / "research/byte-windows/fp-abci.json").read_bytes())
-        window, = [w for w in shard["windows"] if w["start"] == v.START + v.TARGET_SKIP]
-        self.assertEqual(window["end"], v.START + v.SIZE)
-        self.assertEqual(window["evidence"], str((PACKET / "records.json").relative_to(ROOT)))
-        pins = json.loads((ROOT / "research/byte-windows.json").read_bytes())["evidence_sha256"]
-        for name in ("records.json", "bodies.bin"):
-            path = PACKET / name
-            self.assertEqual(pins[str(path.relative_to(ROOT))], v.leaf.sha(path.read_bytes()))
+        # The suffix remains independently replayable above. The complete
+        # visitor supersedes it as the one registration for this FDE.
+        packet = PACKET.parent / 'RE-009-node115-timestamp-entry'
+        data = json.loads((packet / 'records.json').read_bytes())
+        row, = data['records']
+        body = (packet / 'bodies.bin').read_bytes()
+        v.leaf.replay(packet, data, body, self.node, False)
+        shard = json.loads((ROOT / 'research/byte-windows/fp-abci.json').read_bytes())
+        window, = [w for w in shard['windows'] if w['start'] < v.START + v.SIZE and w['end'] > v.START]
+        self.assertEqual((window['start'], window['end']), (v.START, v.START + v.SIZE))
+        self.assertEqual(window['evidence'], str((packet / 'records.json').relative_to(ROOT)))
+        self.assertEqual(window['source']['path'], str((packet / 'bodies.bin').relative_to(ROOT)))
+        self.assertEqual(row['path'], v.path(self.node))
+        self.assertEqual((row['source_function_size'], row['target_function_size']), (451, 451))
+        self.assertEqual((row['unmasked'], len(row['relocations'])), (391, 15))
+        self.assertEqual(body[:31], self.node.read(v.START, 31))
+        old, = self.result['records']
+        for a, b in zip(old['relocations'], row['relocations'], strict=True):
+            self.assertEqual(a['offset'] + v.TARGET_SKIP, b['offset'])
+            for key in ('kind', 'width', 'target', 'target_destination', 'target_slot', 'role'):
+                self.assertEqual(a.get(key), b.get(key))
+        self.assertEqual(data['unwind']['differences'], [])
+        self.assertEqual(data['unwind']['compiled'], data['unwind']['target'])
+        pins = json.loads((ROOT / 'research/byte-windows.json').read_bytes())['evidence_sha256']
+        for directory in (PACKET, packet):
+            for name in ('records.json', 'bodies.bin'):
+                path = directory / name
+                self.assertEqual(pins[str(path.relative_to(ROOT))], v.leaf.sha(path.read_bytes()))
+
+    def test_entry_corruption_is_rejected(self):
+        packet = PACKET.parent / 'RE-009-node115-timestamp-entry'
+        data = json.loads((packet / 'records.json').read_bytes())
+        body = (packet / 'bodies.bin').read_bytes()
+        for i in range(v.TARGET_SKIP):
+            bad = body[:i] + bytes([body[i] ^ 1]) + body[i + 1:]
+            with self.assertRaisesRegex(ValueError, 'non-relocation'):
+                v.leaf.replay(packet, data, bad, self.node, False)
 
 
 if __name__ == "__main__":

@@ -7,9 +7,9 @@ attributed there; the two address sets below have other callers. Linux x86-64 no
 
 ## Result
 
-Twenty-two complete #115 FDEs, 7,961 bytes, match seven probe programs outside 159 bound operands (eleven, 3,429 bytes,
-until 2026-12-18; the two `refs` collects were added then, and the three firewall address collects, five order-id
-collects and one more address collect on 2026-12-19, see below). In the first program,
+Twenty-six complete #115 FDEs, 10,123 bytes, match nine probe programs outside 199 bound operands (eleven, 3,429 bytes,
+until 2026-12-18; the two `refs` collects were added then, the three firewall address collects, five order-id
+collects and one more address collect on 2026-12-19, and three collects of the `pairl` library and the `acopy` collect on 2026-12-22, see below). In the first program,
 `sets`, two compiled bodies equal nine of them, 2,579 bytes, outside their relocation operands: eight copies of
 `BTreeSet<Key>::from_iter` (244 bytes each, one per source iterator) and the insertion sort they share at 0x53e8770
 (627 bytes). No function is raw-equal: 59 operands are bound one by one in `records.json`, including the three jump
@@ -108,6 +108,65 @@ Not matched: 0x5346420 (486 bytes, one caller 0x50fde50), the same collect over 
 differs in the empty-input path: #115 stores both words of the empty set and jumps past the shared length store, the
 probe stores one and jumps to `mov [rbx+0x10], rax` with `rax` zeroed (tail merging). The row layout is
 `#[repr(C)]` in the probe, a layout device. The sweep rows for it are in `offline.log`; it is not registered.
+
+## One (float, address) set (added 2026-12-22)
+
+The program `pairb` links the library `pairl`, whose `pr_a` collects a 72-byte iterator into
+`BTreeSet<(Fx, [u8; 20])>`. `Fx` (crate `fx`) wraps an `f64` and orders it by its IEEE 754 bit pattern with the sign
+bit set for positive values and all bits inverted for negative ones, the key order the RE-001-i3929 stable-sorts
+packet read from the insertion step 0x4363680. The collect equals 0x451f270, 307 bytes, outside 7 operands (279
+bytes equal), at the profile's 16 codegen units. Its callees are bound by address: `Vec::from_iter` 0x3db2850,
+the bulk build 0x3900110, `insert_tail` 0x4363680 (registered by RE-001-i3929), `driftsort_main` 0x36ea2c0 through
+the GOT and `sdallocx`.
+
+Observations: #115 inlines `insertion_sort_shift_left` into the collect and calls `insert_tail` with two
+arguments, and its call-site table gives that call its own landing pad, separate from the `driftsort_main` call.
+The one caller is 0x44dcd90, at 0x44dcf38; 0x44dcd90 is in turn called at 0x371320f, inside 0x37131a0, which the owners
+table gives to `crate:rayon` by library location. So 0x44dcd90 is a closure run by a rayon job; no first-party owner is
+proven for it. The window is registered as `foundation` with dependency `rust-alloc`, like the other unowned collects
+here (`offline.log` holds the call lines).
+
+Inferences, from scratch builds that are not part of this packet: with the collect in the program crate the insertion
+sort stayed a call; with a struct `{ f: Fx, a: [u8; 20] }` instead of the tuple, ThinLTO imported `insert_tail`
+into the collect's unit, proved it does not unwind and dropped its landing pad, two bytes short. The tuple's
+comparison is larger before optimization, which is the likely reason the import does not happen. Names and the
+tuple form are inferred; any type with the same layout and pre-LTO code size would do.
+
+## Two more collects of the same unit (added 2026-12-22)
+
+The same build of `pairl` gives two more collects that sit next to 0x451f270 in #115:
+
+* `big_a`: `BTreeSet<u64>::from_iter` over a 144-byte iterator (copied in with `memcpy`), equal to 0x451e590, 335
+  bytes, outside 7 operands (307 bytes equal). `Vec::from_iter` 0x3dc77c0 and the bulk build 0x39002f0 are calls,
+  the insertion sort is inlined, `driftsort_main` 0x3703d70 is reached through the GOT. The owners table gives
+  0x451e590 to `component:risk` (rule `callers-first-party`, one caller); it is registered there with dependency
+  `rust-alloc`.
+* `addr_map`: `BTreeSet<[u8; 20]>::from_iter` over `btree_set::Iter<[u8; 20]>` mapped by a closure, equal to
+  0x451f060, 516 bytes, outside 12 operands (468 bytes equal). The vector is allocated at its exact length and
+  filled by an out-of-line `extend_trusted` fold, which is 0x37bf830 in #115. That fold is NOT compared: in #115
+  the closure looks each address up in an `L1Map`-shaped map of 88-byte values (both arms, the sorted row deque
+  and the B-tree, are visible in it) and yields a 20-byte field of the value, or the address itself when it is
+  missing. The probe's closure is `|a| *a`, a stand-in that gives the same collect body because the fold is a
+  bound callee. The sort is the shared `[u8; 20]` insertion sort 0x436ebb0, the bulk push 0x3595c90 is called.
+  The owners table has no owner for 0x451f060; it is registered as `foundation` with dependency `rust-alloc`.
+
+## A copied address set (added 2026-12-22)
+
+The program `acopy` is `addrs2` plus `copy_set`, `s.iter().copied().collect()` for a `BTreeSet<[u8; 20]>`, built with
+5 codegen units. Its collect equals 0x451e1a0, 1,004 bytes, outside 14 operands (948 bytes equal): the vector is
+allocated at the exact length and filled inline, sorted with the shared `[u8; 20]` insertion sort 0x436ebb0 (or
+`driftsort_main` 0x36f6870 through the GOT) and built with the bulk push 0x3595c90. Two operands are panic
+locations of `Option::unwrap` in `alloc/src/collections/btree/navigate.rs`, lines 534 and 161; `verify.py` now binds
+such an operand by the length, line and column of the 24-byte location and by the path string its relative relocation
+points to. #115 holds the virtual path `/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/...`, as a toolchain
+without the rust-src component writes it; `share-generics.sh` gives `acopy` the same with
+`-Ztranslate-remapped-path-to-local-path=no`. The commit hash is the one `rustc +1.95.0 -Vv` reports. The three callers
+0x2be62c4, 0x54b0c14 and 0x54bd234 lie in functions that the owners table gives to `component:exchange` (rule
+`inlined-location`, a lead); the window is registered there with dependency `rust-alloc`.
+
+Not matched: 0x5347470 (994 bytes), the same collect in the `addrs2` unit (two-argument insertion sort 0x53e5830, bulk
+push 0x4ca9730). With a second caller in `addrs2` at 3 codegen units the probe has the same instructions in a different
+block order; this scratch build is not part of the packet.
 
 ## What decided the shapes
 

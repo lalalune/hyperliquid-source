@@ -81,3 +81,7 @@ python3 -m unittest tests.test_assets_address_ntl_totals_115
 - Callers and the business meaning (which totals, which amount) are not traced.
 - 0x3bfa910 itself (761 B) is not matched.
 - The `assets` identity gate stays open.
+
+## Operand content (2026-12-22)
+
+The windows are byte-equal outside relocation fields. The operand-content audit (tools/operand_audit_115.py) compares the constants, strings, statics and panic locations behind each relocation with what node 115 loads. Before this change the harness named invented panic files (lib.rs. The harness also did not build offline: its lockfile wanted registry hashbrown 0.15.5, equivalent 1.0.3 and indexmap 2.10.0, which no checkout vendors. It now patches the vendored indexmap 2.10.0, hashbrown 0.15.4 and equivalent 1.0.2 (src/node115-risk-spot-hold-release/vendor), and the census rebuild reproduces the same bodies). It now reports the locations node 115 has: l1/src/qtys/impl_ntl.rs:683:1 (overflowing signed addition) and l1/src/qtys/mod.rs:847:1 (Ntl to Ntli conversion, as the packet text cites; the audit does not reach that location in these windows). They sit in harness files named after the node files, whose other lines are not recovered; lines and columns are set by padding. The bodies are unchanged (census rebuild: Verified 4 complete first-party assets FDE(s) (1496 B, raw_equal=1383 B / 92.45%)). offline.log holds the build, the audit and the census rebuild.

@@ -2,47 +2,55 @@
 
 Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses.
-Partial: 26 functions and 192 candidates are undecided, so `total_function_windows` stays null and
+Partial: 26 functions and 184 candidates are undecided, so `total_function_windows` stays null and
 the identity gate stays false.
 
 ## Result
 
+Rerun on 2026-12-22 (after rule 11):
+
 | State | Functions | Bytes | Already compared |
 | --- | ---: | ---: | ---: |
 | owned, own source Location | 35 | 390,091 | 0 |
-| owned, reviewed first-party window | 905 | 1,298,647 | 905 |
-| owned, type proved by the owner table (rule 6) | 40 | 515,366 | 5 (29,783 B) |
+| owned, reviewed first-party window | 914 | 1,301,162 | 914 |
+| owned, type proved by the owner table (rule 6) | 41 | 516,797 | 9 (48,222 B) |
 | owned, derived map visitor of `Exchange` (rule 8) | 5 | 338,954 | 0 |
-| **owned, total** | **985** | **2,543,058** | **910 (1,328,430 B)** |
+| owned, loads an exchange message no other code loads (rule 10) | 9 | 20,251 | 0 |
+| owned, loads its own question-settlement messages, three code copies (rule 11) | 3 | 10,974 | 0 |
+| **owned, total** | **1,007** | **2,578,229** | **923 (1,349,384 B)** |
 | open, only a source line that is inlined in many functions | 26 | 67,904 | 0 |
 | not exchange: only shared exchange lines, plus specific Locations of one other component (rule 5) | 13 | 127,334 | 0 |
 
-[inventory.tsv](inventory.tsv) lists all 1,024 rows. 985 functions is a lower bound for the component.
+[inventory.tsv](inventory.tsv) lists all 1,046 rows. 1,007 functions is a lower bound for the component.
 "Reviewed window" counts every registry window with component exchange and no dependency tag, including
-exact and differing-callee copies (xcopy, dcopy), so it is larger than the catalogue's component row. It grew from 747
+exact and differing-callee copies (xcopy, dcopy), so it is larger than the catalogue component row. It grew from 747
 because 79 derived decoders of exchange types moved to exchange (75ffd283bf, RE-001-node115-function-owners
-exchange_moves.py) and because new windows landed. Of the 75 uncompared owned functions (1,214,628 B), 35 (485,583 B) are
+exchange_moves.py) and because new windows landed. Of the 84 uncompared owned functions (1,228,845 B), 32 (468,575 B) are
 type-proved, mostly the exchange state decoders.
-Rerun on 2026-12-22: 14 exact-copy windows (xcopy, 5,572 B, for example 0x1885bd0 and 0x18a2200) now carry
+Earlier on 2026-12-22: 14 exact-copy windows (xcopy, 5,572 B, for example 0x1885bd0 and 0x18a2200) moved to
 component node-runtime with dependency rust-core, the owner of the bodies they copy, so they left the reviewed-window
-row; four new exchange windows (3,419 B) joined it, net 10 functions and 2,153 B fewer. Later the same day five more
-exchange windows landed (1,815 B) and the three windows tagged by rule 9's control left (687 B). 35 earlier candidates got compared windows and left candidates.tsv.
-[candidates.tsv](candidates.tsv) lists 234 more uncompared functions (509,310 B) whose every direct caller is owned.
+row. Windows registered since then moved functions from the candidates and the uncompared rows into the compared ones.
+[candidates.tsv](candidates.tsv) lists 205 more uncompared functions (463,201 B) whose every direct caller is owned.
 They are leads, not members. Nine of them (67,566 B) have Locations seen in at most three functions, and those
 name one other component each (risk 2, vaults 2, bridge 2, evm, l1-shared, node-runtime): by rule 5 they are that
-component's own functions, not exchange leads. Column specific_location_owners lists them.
+component own functions, not exchange leads. Column specific_location_owners lists them.
 Rule 7 takes out 17 candidates (163,207 B) that the owner table proves for another owner: risk 6, l1-shared 4,
 bridge 2, fees 2, vaults 2, node-runtime 1 (column proved_owner; 8 of them are also among the nine above).
-Rule 9 takes out 24 candidates (4,110 B) whose body is rmp_serde's `SeqAccess::next_element` (column
-dependency_specialization): within the first 14 instructions the function loads the u32 count of elements left from
-[rsi+8], returns None at zero, stores count-1 back and passes the Deserializer pointer [rsi] on. That is generic
-rmp_serde code instantiated for an exchange element type, a dependency (vendored-crates), not first-party exchange
-code. Control: all 268 registered windows with this body carry dependency vendored-crates (exchange 30, foundation
-232, risk 6), after 16e9db683b tagged the last three untagged ones (0x18bb8b0, 0x3041e40, 0x488f670, which this
-packet counted as owned before). 192 candidates (328,994 B) are left undecided.
+Rule 9 takes out 3 candidates (405 B; it took out 24, 4,110 B, before most of them got windows) whose body is
+the rmp_serde function `SeqAccess::next_element` (column dependency_specialization): within the first 14 instructions the
+function loads the u32 count of elements left from [rsi+8], returns None at zero, stores count-1 back and passes the
+Deserializer pointer [rsi] on. That is generic rmp_serde code instantiated for an exchange element type, a dependency
+(vendored-crates), not first-party exchange code. Control: all 289 registered windows with this body carry dependency
+vendored-crates (exchange 30, foundation 253, risk 6), after 16e9db683b tagged the last three untagged ones
+(0x18bb8b0, 0x3041e40, 0x488f670, which this packet counted as owned before). Rules 10 and 11 own twelve functions
+before the candidate list is built; 184 candidates (286,590 B) are left undecided.
 
-Five type-proved functions have a window under another owner: 0x1864ff0 (dex-registry), and 0x19d6150, 0x30865f0,
-0x3feea40 and 0x493b470 (vendored-crates tag). They are not among the rows of proposed-moves.tsv that the owner
+Nine type-proved functions have a window under another owner: 0x1864ff0 (dex-registry), and 0x19d6150, 0x1f28d90,
+0x2090cc0, 0x30865f0, 0x3a1b0b0, 0x3feea40, 0x40fa5e0 and 0x493b470 (vendored-crates tag). 0x1f28d90
+(UnvalidatedNamedOutcomeTemplateInstance) and 0x2090cc0 / 0x3a1b0b0 (RawRateCurve) were among the 79 decoders moved to
+exchange in 75ffd283bf; 6fb624844a (RE-010 #3912 action decoders) registered them again as action-wire with the
+vendored-crates tag. The two packets disagree on who owns derived decoders of exchange types inside action payloads;
+this packet does not move them back. The rest are not among the rows of proposed-moves.tsv that the owner
 packet applied, so their windows are left as registered.
 
 ## Rule
@@ -80,6 +88,37 @@ packet applied, so their windows are left as registered.
    those crates' Locations. The field matching is derive output for `Exchange`, and derived code of a first-party type
    is that type's owner's code (as in the 79 moves of 75ffd283bf). Whether rustc named the symbol after the derive
    visitor or after the library function it was inlined into cannot be read from the stripped binary (inference).
+
+10. A candidate is owned when it loads a message string that owned functions also load and that no function outside
+   the owned ones and the candidates loads. A message here is a .rodata target whose first 16 bytes are printable and
+   contain a space; field-name blocks (names back to back, no space) do not count. One pass: functions the nine call
+   are not re-examined. Nine functions qualify, 20,251 B, column evidence lists the shared targets. All nine share
+   `question limit exceeded` (0x7bb293), six also `active question limit exceeded` (0x7bb275), with `0x3c08a60`.
+   That anchor is owned by its registered window (RE-010-i3919-question-result-handoff); its only users are the GOT
+   slots 0x64e7df8 / 0x64e7e00, loaded by `0x55d6ab0` and `0x55d6d60` (owned) and by their low copy `0x2c5d0f0`.
+   The nine are three copies each of three outcome bodies (3,419 / 3,154 / 3,154 B, 1,919 B x3, 1,589 B x3), which
+   matches exchange code being compiled three times (rule 3). A first draft that allowed the space anywhere in the
+   first 200 bytes also took `0x37bb4f0`, whose target 0x79c5cc is a field-name block that only runs into
+   `struct Reserve`; the 16-byte limit leaves it a candidate.
+
+11. A candidate is owned when it loads a message that names a question, an outcome or a template (the word starts in
+   the first 24 bytes of the target, and the first 16 bytes hold a space), when no function loads that message except
+   the candidate and functions of its own code shape, and when that shape occurs exactly three times (rule 3: exchange
+   code is compiled three times). Shape: the instruction text with external branch targets and rip displacements
+   masked. The word list is a reviewed choice: questions, outcomes and templates are exchange types by rule 6
+   (`OutcomeSpec`, `QuestionSpec`, `Template`, `TemplateRole`, ...). Three functions qualify, 0x2c5be90, 0x55d46f0
+   and 0x55d5540 (3,658 B each, one shape), the question-settlement checks that PR 15687 emulated: each loads its
+   own copy of `question settlement must include all remaining outcomes`, `question settlement must have a winner`,
+   `question outcomes must be settled to exactly 0 or 1`, `invalid question settlement fraction` and
+   `invalid question settlement outcome`. Their callers 0x2c59960, 0x55cfe90 and 0x55d1ff0 are owned.
+   Negative results of drafts: without the three-copy condition, three template checks 0x448df70, 0x448e890 and
+   0x448ec10 (`template already registered`, `template is not a standalone outcome template`, `parent template is
+   not a question template`) also qualify. They exist once, called by all three exchange copies, and sit between
+   windows registered to dex-registry and risk (0x448c930 PerpDex writers, 0x4491460 outcome name template
+   expander), so they may be code of a module compiled once; they stay candidates. Allowing the word anywhere in the
+   first 60 bytes also took 0x369a480, whose `native oracle px` only runs into `struct MainAgentSettledQuestions`.
+   A plain copy rule (candidate with the shape of an owned function, no non-owned function of that shape) owns
+   nothing: no candidate shares a shape with an owned function.
 
 Callers are taken from direct calls, jumps, address loads and GOT slots. Functions that a data pointer reaches are
 left out of the candidates, because their callers are not all visible. Address order is not used.
@@ -143,4 +182,4 @@ Callers come from the same graph as the candidates; owners of callers are from
 ## Next
 
 Decide the 26 shared-line functions from what their bodies do: match one of each family (handlers, trading,
-outcome) and read the type it works on. Then decide the 192 remaining candidates the same way.
+outcome) and read the type it works on. Then decide the 184 remaining candidates the same way.

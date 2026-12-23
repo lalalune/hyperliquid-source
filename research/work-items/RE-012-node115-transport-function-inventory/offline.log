@@ -1,36 +1,38 @@
 $ git rev-parse --short HEAD
-9350371c62
+327c9b00f1
 $ python3 research/work-items/RE-012-node115-transport-function-inventory/inventory.py
-compared-raw	84	48493
-compared-relocation	139	65508
+compared-raw	85	48741
+compared-relocation	145	70712
 compared-differs	0	0
 extent-mismatch	5	17796
-registered-not-in-catalogue	0	0
+registered-not-in-catalogue	2	634
 uncompared-proved	1	2760
-uncompared-lead	8	6161
-total	237	140718
-excluded-registered-elsewhere	60	78823
+uncompared-lead	5	4066
+total	243	144709
+excluded-registered-elsewhere	61	80640
 excluded-reassigned-reviewed	11	22275
 $ python3 research/work-items/RE-012-node115-transport-function-inventory/inventory.py --check
 inventory files are current
 $ cut -f4 research/work-items/RE-012-node115-transport-function-inventory/inventory.tsv | sort | uniq -c
-     84 compared-raw
-    139 compared-relocation
+     85 compared-raw
+    145 compared-relocation
       5 extent-mismatch
+      2 registered-not-in-catalogue
       1 state
-      8 uncompared-lead
+      5 uncompared-lead
       1 uncompared-proved
 $ cut -f4,6 research/work-items/RE-012-node115-transport-function-inventory/excluded.tsv | cut -d: -f1 | sort | uniq -c
      11 reassigned-reviewed	component
       9 registered-elsewhere	action-wire
       1 registered-elsewhere	action-wire/vendored-crates
       6 registered-elsewhere	consensus
-      2 registered-elsewhere	evm
+      2 registered-elsewhere	foundation
       3 registered-elsewhere	foundation/rust-core
       8 registered-elsewhere	foundation/vendored-crates
       6 registered-elsewhere	node-runtime
      12 registered-elsewhere	orderbook
       9 registered-elsewhere	serialization
+      1 registered-elsewhere	transport/rust-core
       4 registered-elsewhere	transport/vendored-crates
       1 state	basis
 
@@ -297,8 +299,31 @@ $ python3 research/work-items/RE-012-node115-transport-function-inventory/review
 0x2b69d20 unregistered
 $ python3 research/work-items/RE-012-node115-transport-function-inventory/unknown_callers.py
 0x2aaece0	288	2	unknown	['', 'component:transport']
-0x5628d20	169	3	unknown	['component:node-runtime', 'sysroot:alloc', 'transport']
-0x5642360	3451	4	unknown	['component:node-runtime', 'component:transport', 'node-runtime']
+0x5642360	3451	4	unknown	['component:node-runtime', 'node-runtime', 'transport/rust-core']
 0x57e44e0	148	2	unknown	['transport', 'transport/rust-core']
 0x5a41000	455	13	unknown	['', 'component:abci', 'component:consensus', 'component:node-runtime', 'component:transport', 'node-runtime']
-n 5 bytes 4511
+n 4 bytes 4342
+
+Copy owner check (0x422eac0, 0x422ecc0):
+$ python3 research/work-items/RE-012-node115-transport-function-inventory/review_refs.py 0x422eac0 0x422ecc0
+== 0x422eac0 163 lead component:transport registered-claim transport
+  caller 0x422e6e6 0x422e410 component:abci 
+  caller 0x422ea29 0x422e730 component:abci 
+  callee 0x43034f0 0x43034f0 crate:anyhow vendored-crates
+  callee 0x4232440 0x4232440 sysroot:core rust-core
+  callee 0x4232720 0x4232720 sysroot:core vendored-crates
+  callee 0x63f0a50 0x63f09f0 native:glibc native-libraries
+== 0x422ecc0 115 lead component:transport registered-claim transport
+  caller 0x422e598 0x422e410 component:abci 
+  caller 0x422e8d1 0x422e730 component:abci 
+  callee 0x43034f0 0x43034f0 crate:anyhow vendored-crates
+  callee 0x4232440 0x4232440 sysroot:core rust-core
+  callee 0x63f0a50 0x63f09f0 native:glibc native-libraries
+$ python3 research/work-items/RE-012-node115-transport-function-inventory/review_windows.py 0x422eac0 0x422ecc0 0x422e410 0x422e730 0x4773910 0x4773b10 0x47735e0
+0x422eac0 0x422eac0 transport  node115-xcopy-422eac0 | exact copy of node115-fp-ip-config-reader-4773910 (0x4773910); every callee and data referent is equivalent. S
+0x422ecc0 0x422ecc0 transport  node115-xcopy-422ecc0 | exact copy of node115-fp-ip-config-reader-4773b10 (0x4773b10); every callee and data referent is equivalent. S
+0x422e410 0x422e410 foundation  node115-fp-base-file-reader-422e410 | base file reader read_from_file<AbciStateDe>, second copy (0x422e410)
+0x422e730 0x422e730 evm  node115-p07-lthashes-422e730 | node115-base read_from_file::<LtHashes> (expand, is_file, .rmp/JSON dispatch) instance called only from the EV
+0x4773910 0x4773910 transport  node115-fp-ip-config-reader-4773910 | IP config reader rmp failure closure: anyhow!("rmp_from_slice: {path}: {err}") (0x4773910)
+0x4773b10 0x4773b10 transport  node115-fp-ip-config-reader-4773b10 | IP config reader read failure closure: anyhow!("read: {path}: {err}") (0x4773b10)
+0x47735e0 0x47735e0 transport  node115-fp-ip-config-reader-47735e0 | IP limiter alert config reader: node115-base read_from_file::<AlertConfig> (expand, is_file, .rmp/JSON dispatc

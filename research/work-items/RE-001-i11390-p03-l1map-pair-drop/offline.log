@@ -1,0 +1,30 @@
+$ sh research/work-items/RE-001-i11390-p03-l1map-pair-drop/rebuild.sh $TMPDIR/pd2
+rustc 1.95.0 (59807616e 2026-04-14)
+0
+    Finished `release` profile [optimized] target(s) in 1m 22s
+verified 4 windows 1104 bytes 1000 raw-equal; 992 one-bit changes rejected
+rebuild gives the same 4 bodies
+$ python3 -B research/work-items/RE-001-i11390-p03-l1map-pair-drop/packet.py --verify
+verified 4 windows 1104 bytes 1000 raw-equal; 992 one-bit changes rejected
+$ python3 -B research/work-items/RE-001-i11390-p03-l1map-pair-drop/packet.py --write $TMPDIR/pd2/release/deps
+0x24ae690 276 raw 248 split 0 {'got function not in build': 2, 'function differs': 2, 'function equal': 1, 'plt': 1, 'got function equal': 1}
+    0x64 _rjem_sdallocx 0x635de30 got function not in build
+    0x97 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x244be40 function differs (938 bytes here, 938 in target)
+    0xc7 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop 0x24726c0 function differs (845 bytes here, 845 in target)
+    0xe9 _rjem_sdallocx 0x635de30 got function not in build
+0x277b250 276 raw 248 split 0 {'got function not in build': 2, 'function differs': 2, 'function equal': 1, 'plt': 1, 'got function equal': 1}
+    0x64 _rjem_sdallocx 0x635de30 got function not in build
+    0x97 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x244be40 function differs (938 bytes here, 938 in target)
+    0xc7 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop 0x24726c0 function differs (845 bytes here, 845 in target)
+    0xe9 _rjem_sdallocx 0x635de30 got function not in build
+0x57dbb30 276 raw 252 split 0 {'got function not in build': 2, 'function differs': 2, 'function equal': 1, 'plt': 1, 'got function equal': 1}
+    0x64 _rjem_sdallocx 0x635de30 got function not in build
+    0x97 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x51e48d0 function differs (938 bytes here, 938 in target)
+    0xc7 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop 0x5247710 function differs (845 bytes here, 845 in target)
+    0xe9 _rjem_sdallocx 0x635de30 got function not in build
+0x5b165d0 276 raw 252 split 0 {'got function not in build': 2, 'function differs': 2, 'function equal': 1, 'plt': 1, 'got function equal': 1}
+    0x64 _rjem_sdallocx 0x635de30 got function not in build
+    0x97 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x51e48d0 function differs (938 bytes here, 938 in target)
+    0xc7 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop 0x5247710 function differs (845 bytes here, 845 in target)
+    0xe9 _rjem_sdallocx 0x635de30 got function not in build
+windows 4 bytes 1104 raw-equal 1000

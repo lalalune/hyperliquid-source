@@ -20,7 +20,7 @@ RE-010-node115-timed-recording-routers-and-admission
 RE-010-node115-callers-and-handler-twins-wave3 --rebuild
 RE-010-node115-result-wrap-handlers
 RE-010-node115-event-log-callers --rebuild
-RE-010-node115-gossip-bid-validate
+RE-010-node115-gossip-bid-validate +save-temps
 RE-010-node115-reserve-weight-handlers
 RE-010-node115-single-order-handlers --rebuild
 RE-010-node115-approve-agent-entry --build
@@ -31,8 +31,8 @@ RE-010-node115-zero-set-direct
 RE-010-node115-user-entry-handlers
 RE-010-node115-zero-set-handlers
 RE-010-node115-recording-copies-2 --rebuild
-RE-010-node115-dispatch-high-system-spot-send
-RE-010-node115-dispatch-high-spot-user
+RE-010-node115-dispatch-high-system-spot-send +save-temps
+RE-010-node115-dispatch-high-spot-user +save-temps
 RE-010-node115-selector-limits
 RE-010-node115-fallible-handlers --rebuild
 RE-010-node115-venue-name-handlers
@@ -50,10 +50,10 @@ RE-010-i3924-event-unwind
 RE-010-node115-name-stamp-532ebc0
 RE-010-node115-name-length-5342d80
 RE-010-node115-timed-router-second-instance --rebuild
-RE-010-node115-dispatch-high-preflight-drop
+RE-010-node115-dispatch-high-preflight-drop +save-temps
 RE-010-node115-link-pair-58c06e0
 RE-010-node115-dispatch-high-timed-evm-guard
-RE-010-node115-dispatch-high-spot-send-drop
+RE-010-node115-dispatch-high-spot-send-drop +save-temps
 RE-010-node115-nested-group-selection census.py
 RE-010-node115-link-admission-pair census.py
 RE-010-node115-reference-admission-pair census.py
@@ -63,7 +63,7 @@ RE-010-node115-spot-deploy-optional census.py
 RE-010-node115-cancel-batches census.py
 RE-010-node115-sub-spot-processors census.py
 RE-010-node115-hip3-transfer-processors census.py
-RE-010-node115-recording-key-pair census.py
+RE-010-node115-recording-key-pair census.py +save-temps
 RE-010-node115-evm-action-product census.py
 RE-010-node115-deploy-admission census.py
 RE-010-node115-link-membership census.py
@@ -76,3 +76,16 @@ RE-010-node115-reassess-rows census.py
 RE-010-node115-liquidation-drop census.py
 RE-001-node115-state-reply-fields census.py work/action-dispatch-unwind/keep/target --build
 RE-001-node115-success-data-fields census.py work/action-dispatch-unwind/keep/target --build
+RE-010-node115-token-selectors --rebuild
+RE-010-node115-cancel-wrappers --rebuild
+RE-010-node115-fee-trial-sub-account --rebuild
+RE-010-node115-text-amount-handler --rebuild
+RE-010-node115-dispatch-low-asset-scopes --rebuild +save-temps
+RE-010-node115-dispatch-low-spot-keys --rebuild +save-temps
+RE-010-node115-dispatch-low-evm-keys --rebuild +save-temps
+RE-010-node115-dispatch-low-endpoint-keys --rebuild +save-temps
+RE-010-node115-dispatch-low-group-router --rebuild +save-temps
+RE-010-node115-evm-keys-recording-58c1ac0 --rebuild +save-temps
+RE-010-i3924-recording-spot-keys --rebuild +save-temps
+RE-010-node115-recording-endpoints census.py +save-temps
+RE-010-node115-dispatch-admission/freeze +save-temps

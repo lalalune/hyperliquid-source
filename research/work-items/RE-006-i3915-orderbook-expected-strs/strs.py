@@ -35,11 +35,12 @@ def scan():
     for start, _, _, data_refs, _ in rows:
         for a in data_refs:
             refs[a].add(start)
+    sys.path.insert(0, str(ROOT / 'tools'))
+    import byte_progress
     code = {}
-    for path in sorted(glob.glob(str(ROOT / 'research/byte-windows/*.json'))):
-        for w in json.load(open(path)).get('windows', []):
-            if w.get('target') == 'node115':
-                code.setdefault(w['start'], (w['id'], w['component']))
+    for w in byte_progress.load_registry(ROOT)['windows']:
+        if w.get('target') == 'node115':
+            code.setdefault(w['start'], (w['id'], w['component']))
     base, _, size = image.sections['.data.rel.ro']
     out = []
     for a in sorted(refs):

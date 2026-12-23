@@ -3,9 +3,7 @@
 
 use std::collections::{BTreeMap, VecDeque};
 use std::hint::black_box;
-use std::panic::Location;
-
-use hl_i3908_b18_l1::alert::quantity_alert;
+use hl_i3908_b18_l1::qtys::SignedQty;
 
 /// Ordered map kept in a ring while small and in a tree when large.
 pub enum Store<K, V> {
@@ -25,7 +23,7 @@ type Rows = SmallMap<u64, [u64; 8]>;
 pub struct Totals {
     pub rows: Rows,                  // +0x00
     pub marks: Store<u64, [u64; 2]>, // +0x28
-    pub qty: i64,                    // +0x48
+    pub qty: SignedQty,              // +0x48
     pub rest: [u64; 5],              // +0x50
 }
 
@@ -37,24 +35,10 @@ fn combine(a: Rows, b: Rows, flag: bool) -> Rows {
     black_box(a)
 }
 
-impl Totals {
-    /// Adds a quantity; an overflow is reported and then saturates.
-    #[inline]
-    fn credit(&mut self, qty: i64) {
-        match self.qty.checked_add(qty) {
-            Some(sum) => self.qty = sum,
-            None => {
-                quantity_alert(0, Location::caller());
-                self.qty = self.qty.saturating_add(qty);
-            }
-        }
-    }
-}
-
 /// Target `0x3bec100` (543 B).
 #[inline(never)]
 pub fn merged_3bec100(mut a: Totals, b: Totals, flag: bool) -> Totals {
-    a.credit(b.qty);
+    a.qty += b.qty; // overflow reported, then saturates
     a.rows = combine(a.rows, b.rows, flag);
     a
 }

@@ -80,8 +80,8 @@ class ExchangeOwnedInventory(unittest.TestCase):
         with (PACKET / "candidates.tsv").open() as f:
             rows = list(csv.DictReader(f, delimiter="	"))
         marked = [r for r in rows if r["dependency_specialization"]]
-        self.assertEqual(len(marked), 24)
-        self.assertEqual(sum(int(r["bytes"]) for r in marked), 4110)
+        self.assertEqual(len(marked), 3)
+        self.assertEqual(sum(int(r["bytes"]) for r in marked), 405)
         for row in rows:
             self.assertEqual(bool(row["dependency_specialization"]), self.mod.next_element_like(int(row["start"], 16)),
                              row["start"])
@@ -97,6 +97,25 @@ class ExchangeOwnedInventory(unittest.TestCase):
         self.assertEqual(sum(int(r["bytes"]) for r in rows), 338954)
         for row in rows:
             self.assertIn("struct Exchange with 59 elements", row["type_owner_evidence"])
+
+    def test_shared_message_rule(self):
+        rows = [r for r in self.rows if r["state"] == "owned-shared-message"]
+        self.assertEqual(len(rows), 9)
+        self.assertEqual(sum(int(r["bytes"]) for r in rows), 20251)
+        for row in rows:
+            self.assertIn("0x7bb293 \x27question limit exceeded", row["type_owner_evidence"])
+            self.assertIn("also in 0x3c08a60", row["type_owner_evidence"])
+        self.assertNotIn("0x37bb4f0", set(r["start"] for r in rows))
+
+    def test_domain_message_rule(self):
+        rows = [r for r in self.rows if r["state"] == "owned-domain-message"]
+        self.assertEqual(sorted(r["start"] for r in rows), ["0x2c5be90", "0x55d46f0", "0x55d5540"])
+        self.assertEqual(sum(int(r["bytes"]) for r in rows), 10974)
+        for row in rows:
+            self.assertIn("question settlement must", row["type_owner_evidence"])
+        starts = set(r["start"] for r in self.rows)
+        for start in ("0x448df70", "0x448e890", "0x448ec10", "0x369a480"):
+            self.assertNotIn(start, starts)
 
     def test_corrected_owners(self):
         windows = {w["start"]: w for w in load_registry(ROOT)["windows"] if w.get("target") == "node115"}

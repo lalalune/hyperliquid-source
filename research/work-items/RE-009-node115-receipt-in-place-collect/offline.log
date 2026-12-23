@@ -1,0 +1,32 @@
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+++ bash research/work-items/RE-009-node115-receipt-in-place-collect/build.sh /home/user/tmp/storage-p01/ripc-out
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling libc v0.2.192
+   Compiling cc v1.15.0
+   Compiling bytes v1.11.1
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling receipt_in_place_collect v0.0.0 (/home/user/w/storage-p01/research/work-items/RE-009-node115-receipt-in-place-collect)
+    Finished `release` profile [optimized] target(s) in 45.59s
++ d=/home/user/tmp/storage-p01/ripc-out/release/deps
++ python3 research/work-items/RE-009-node115-receipt-in-place-collect/match.py --object /home/user/tmp/storage-p01/ripc-out/release/deps
+object from_iter_in_place::<Map<IntoIter<ReceiptWire>, Receipt::from>> -> Vec<Receipt>: 673 B, equals rebuilt.bin and named relocations: True
+object drop_in_place::<InPlaceDstDataSrcBufDrop<ReceiptWire, Receipt>>: 512 B, equals rebuilt.bin and named relocations: True
+from_iter_in_place::<Map<IntoIter<ReceiptWire>, Receipt::from>> -> Vec<Receipt> 0x3d5ce90..0x3d5d131: 673 B, raw equal 633, masked 40, unmasked equal True, relocations bound 10/10
+drop_in_place::<InPlaceDstDataSrcBufDrop<ReceiptWire, Receipt>> 0x3d55320..0x3d55520: 512 B, raw equal 482, masked 32, unmasked equal True, relocations bound 8/8
+match.json reproduces: True
++ python3 research/work-items/RE-009-node115-receipt-in-place-collect/match.py --verify
+from_iter_in_place::<Map<IntoIter<ReceiptWire>, Receipt::from>> -> Vec<Receipt> 0x3d5ce90..0x3d5d131: 673 B, raw equal 633, masked 40, unmasked equal True, relocations bound 10/10
+drop_in_place::<InPlaceDstDataSrcBufDrop<ReceiptWire, Receipt>> 0x3d55320..0x3d55520: 512 B, raw equal 482, masked 32, unmasked equal True, relocations bound 8/8
+match.json reproduces: True
++ rm -rf /home/user/tmp/storage-p01/ripc-ctl
++ python3 research/work-items/RE-009-node115-receipt-in-place-collect/controls.py /home/user/tmp/storage-p01/ripc-ctl
+control unmodified: 0x3d5ce90 [673, 752]/1; 0x3d55320 [512]/1
+control codegen-units-16: 0x3d5ce90 [202]/0; 0x3d55320 [512]/1
+control types-in-caller-module: 0x3d5ce90 [673]/1; 0x3d55320 [512]/1
++ rm -rf /home/user/tmp/storage-p01/ripc-ctl /home/user/tmp/storage-p01/ripc-out
+EXIT 0

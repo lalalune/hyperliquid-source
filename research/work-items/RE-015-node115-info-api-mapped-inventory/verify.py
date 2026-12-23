@@ -286,12 +286,22 @@ def _collect_sources(image, fde_map: dict[int, int]):
     fde_starts_all = set(fde_map)
     reached: set[int] = set()
     frontier = set(strong)
+    # One pass-through hop over a foundation-registered window is allowed: generic serde_json field
+    # writers are registered under foundation and sit between an info serializer and its inner type.
+    passed: set[int] = set()
+    hop = {va: 0 for va in frontier}
     while frontier:
         nxt: set[int] = set()
         for va in frontier:
             for c in _scan_e8_calls(image, va, fde_map[va], fde_starts_all):
                 if c in pending and c not in reached:
                     reached.add(c)
+                    hop[c] = 0
+                    nxt.add(c)
+                elif (va_to_comp.get(c) == "foundation" and hop.get(va, 0) == 0
+                      and c not in passed and c not in strong):
+                    passed.add(c)
+                    hop[c] = 1
                     nxt.add(c)
         frontier = nxt
     src_unreached = {va: src_cited.pop(va) for va in sorted(pending - reached)}

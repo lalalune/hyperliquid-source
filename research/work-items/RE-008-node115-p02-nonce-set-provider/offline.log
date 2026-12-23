@@ -1,0 +1,35 @@
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+harness: research/work-items/RE-008-node115-p02-nonce-set-provider/harness (profile codegen-units = 64; CARGO_INCREMENTAL=0 RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline)
+census.py --write CARGO_TARGET_DIR/release/deps
+('foundation', 'vendored-crates') 3 10881
+windows 3 bytes 10881 {}
+census.py --verify --rebuild CARGO_TARGET_DIR/release/deps
+verified 3 windows 10881 bytes 10343 raw-equal
+0x17ca720 3627 raw-equal 3448 foundation vendored-crates <&mut rmp_serde::decode::Deserializer<R,C> as serde_core::de::Deserializer>::deserialize_newtype_struct::hcdf533e7c6a37165
+0x2f44ba0 3627 raw-equal 3448 foundation vendored-crates <&mut rmp_serde::decode::Deserializer<R,C> as serde_core::de::Deserializer>::deserialize_newtype_struct::hcdf533e7c6a37165
+0x47c1ba0 3627 raw-equal 3447 foundation vendored-crates <&mut rmp_serde::decode::Deserializer<R,C> as serde_core::de::Deserializer>::deserialize_newtype_struct::hcdf533e7c6a37165
+sizes in the matching build (nonces crate: deserialize_newtype_struct, VecDeque SeqVisitor::visit_seq):
+718 <&mut rmp_serde::decode::Deserializer<R,C> as serde_core::de::Deserializer>::deserialize_newtype_struct::h3c2c367b8b7e6d1a
+3627 <&mut rmp_serde::decode::Deserializer<R,C> as serde_core::de::Deserializer>::deserialize_newtype_struct::hcdf533e7c6a37165
+467 <serde_core::de::impls::<impl serde_core::de::Deserialize for alloc::collections::vec_deque::VecDeque<T>>::deserialize::SeqVisitor<T> as serde_cor
+116 serde_core::de::Visitor::visit_newtype_struct::hf79ca7c6edc95fd9
+control 1: CARGO_PROFILE_RELEASE_CODEGEN_UNITS=2, same source:
+3736 <&mut rmp_serde::decode::Deserializer<R,C> as serde_core::de::Deserializer>::deserialize_newtype_struct::h3769d283d481f152
+718 <&mut rmp_serde::decode::Deserializer<R,C> as serde_core::de::Deserializer>::deserialize_newtype_struct::hf1db00551905f8d9
+666 <serde_core::de::impls::<impl serde_core::de::Deserialize for alloc::collections::vec_deque::VecDeque<T>>::deserialize::SeqVisitor<T> as serde_cor
+116 serde_core::de::Visitor::visit_newtype_struct::hf78c9ecb3dfd158c
+census.py --verify --rebuild on control 1 objects:
+AssertionError: rebuild does not reproduce 0x17ca720
+control 2: codegen-units = 64, sed s/VecDeque<Nonce>/VecDeque<u64>/g nonces/src/lib.rs (the RE-010 element type):
+3676 <&mut rmp_serde::decode::Deserializer<R,C> as serde_core::de::Deserializer>::deserialize_newtype_struct::hcdf533e7c6a37165
+402 <serde_core::de::impls::<impl serde_core::de::Deserialize for alloc::collections::vec_deque::VecDeque<T>>::deserialize::SeqVisitor<T> as serde_cor
+116 serde_core::de::Visitor::visit_newtype_struct::h9695d99cec969ae3
+census.py --verify --rebuild on control 2 objects:
+AssertionError: rebuild does not reproduce 0x17ca720
+control 3: CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16, same source (also matches: codegen-unit placement decides, not the count):
+3627 <&mut rmp_serde::decode::Deserializer<R,C> as serde_core::de::Deserializer>::deserialize_newtype_struct::h9d50e2478b27a318
+718 <&mut rmp_serde::decode::Deserializer<R,C> as serde_core::de::Deserializer>::deserialize_newtype_struct::he2463ef672be914e
+467 <serde_core::de::impls::<impl serde_core::de::Deserialize for alloc::collections::vec_deque::VecDeque<T>>::deserialize::SeqVisitor<T> as serde_cor
+116 serde_core::de::Visitor::visit_newtype_struct::haa4f514059e4b186
+census.py --verify --rebuild on control 3 objects:
+verified 3 windows 10881 bytes 10343 raw-equal

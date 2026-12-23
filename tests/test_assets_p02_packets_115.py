@@ -13,6 +13,7 @@ PACKETS = {
     "RE-004-i3908-p02e-outcome-side-spec": (1, 432, 378),
     "RE-004-i3908-p02f-proposer-observer": (1, 111, 97),
     "RE-004-i3908-p02g-order-core-pretty": (65, 49395, 45484),
+    "RE-004-i3908-p02i-perp-scale": (1, 854, 806),
 }
 
 

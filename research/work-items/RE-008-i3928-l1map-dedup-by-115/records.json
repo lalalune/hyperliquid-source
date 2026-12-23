@@ -1,0 +1,196 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--edition=2024",
+  "--crate-type=rlib",
+  "--crate-name=p",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Ccodegen-units=16",
+  "-Crelocation-model=pic"
+ ],
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "name": "dedup_by_k16_btreeset",
+   "start": 64589360,
+   "end": 64589813,
+   "source_offset": 0,
+   "source_body_sha256": "43a1d34ef4a57dfdbb5a34bd29f035172dcf13b5fe6d6618068c2923b6b5682b",
+   "target_body_sha256": "3983b3fe8499231b50d8a16c43e0847eaa79dd327ca87c8a5645041a7b3b2c52",
+   "relocations": [
+    {
+     "offset": 169,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 346,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 430,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 449,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 169,
+     "target": "0x392ffe0",
+     "role": "drop of the BTreeSet<Address> value (RE-002 rust-core window)"
+    },
+    {
+     "offset": 346,
+     "target": "0x392ffe0",
+     "role": "drop of the BTreeSet<Address> value (RE-002 rust-core window)"
+    },
+    {
+     "offset": 430,
+     "target": "0x64df568",
+     "role": "memmove of the tail on unwind"
+    },
+    {
+     "offset": 449,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    }
+   ],
+   "comparison": {
+    "bytes": 453,
+    "raw_equal_bytes": 437,
+    "relocation_bytes": 16,
+    "non_relocation_bytes": 437,
+    "equal_non_relocation_bytes": 437,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     169,
+     170,
+     171,
+     172,
+     346,
+     347,
+     348,
+     349,
+     430,
+     431,
+     432,
+     433,
+     449,
+     450,
+     451,
+     452
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "name": "dedup_by_addr_pair",
+   "start": 64598656,
+   "end": 64599013,
+   "source_offset": 453,
+   "source_body_sha256": "0829db5556623c5edf11f4a34fe07eca29f3790d24d69ee9fb617274eda9edb0",
+   "target_body_sha256": "0829db5556623c5edf11f4a34fe07eca29f3790d24d69ee9fb617274eda9edb0",
+   "relocations": [],
+   "bindings": [],
+   "comparison": {
+    "bytes": 357,
+    "raw_equal_bytes": 357,
+    "relocation_bytes": 0,
+    "non_relocation_bytes": 357,
+    "equal_non_relocation_bytes": 357,
+    "raw_equal": true,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "name": "dedup_by_addr_set",
+   "start": 64593904,
+   "end": 64594194,
+   "source_offset": 810,
+   "source_body_sha256": "62a713e9f172de8185687d465fd49d3ba4e7ebd5b37d9afe72f3da5dfb728eba",
+   "target_body_sha256": "62a713e9f172de8185687d465fd49d3ba4e7ebd5b37d9afe72f3da5dfb728eba",
+   "relocations": [],
+   "bindings": [],
+   "comparison": {
+    "bytes": 290,
+    "raw_equal_bytes": 290,
+    "relocation_bytes": 0,
+    "non_relocation_bytes": 290,
+    "equal_non_relocation_bytes": 290,
+    "raw_equal": true,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "name": "dedup_by_addr_vec72",
+   "start": 64590512,
+   "end": 64591286,
+   "source_offset": 1100,
+   "source_body_sha256": "b7f4b3bc7fee0a3b8ddaeda06c3839c32f6a594c18ca9e8d27341012a5ca02a7",
+   "target_body_sha256": "1be4fdc32505f3a8bb82b7d28ba22b2785c970ccdef58c4ca87f8811e24e13b4",
+   "relocations": [
+    {
+     "offset": 338,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 358,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 338,
+     "target": "0x64df4a0",
+     "role": "jemalloc dealloc"
+    },
+    {
+     "offset": 358,
+     "target": "0x64df4a0",
+     "role": "jemalloc dealloc"
+    }
+   ],
+   "comparison": {
+    "bytes": 774,
+    "raw_equal_bytes": 766,
+    "relocation_bytes": 8,
+    "non_relocation_bytes": 766,
+    "equal_non_relocation_bytes": 766,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     338,
+     339,
+     340,
+     341,
+     358,
+     359,
+     360,
+     361
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}

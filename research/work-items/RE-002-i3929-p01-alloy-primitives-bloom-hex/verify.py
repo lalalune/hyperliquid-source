@@ -38,7 +38,7 @@ def controls(T, N, blob, addresses, good):
         return base - len(rows(T, nodes, b, addresses))
 
     loc = collections.Counter(q['symbol'] for r in good for q in r['relocations'])
-    cand = [i for i, d in enumerate(N) if not d['code'] and d['size'] == 24 and len(d['relocations']) == 1]
+    cand = [i for i, d in enumerate(N) if not d['code'] and d['size'] == 24 and len(d['relocations']) == 1 and loc[d['name']]]
     if cand:
         i = max(cand, key=lambda i: loc[N[i]['name']])
         b = bytearray(blob)
@@ -49,9 +49,10 @@ def controls(T, N, blob, addresses, good):
         b[N[s]['offset'] + 1] ^= 1
         res.append(('one character of a source path changed', lost(N, bytes(b))))
     for r in good:
-        f = next(d for d in N if d['code'] and d['offset'] == r['source_offset'])
         b = bytearray(blob)
-        b[f['offset']] ^= 1
+        for f in N:
+            if f['code'] and f['sha256'] == r['source_body_sha256']:
+                b[f['offset']] ^= 1
         res.append(('one code byte changed in ' + hex(r['start']), lost(N, bytes(b))))
     M = json.loads(json.dumps(N))
     hit = next((d for r in good for d in M if d['code'] and d['offset'] == r['source_offset']

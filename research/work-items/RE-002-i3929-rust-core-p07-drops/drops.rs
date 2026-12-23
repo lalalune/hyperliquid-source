@@ -1,0 +1,55 @@
+#![allow(dead_code, improper_ctypes, improper_ctypes_definitions)]
+use std::alloc::{GlobalAlloc, Layout};
+use std::hint::black_box;
+extern "C" {
+    fn _rjem_sdallocx(ptr: *mut u8, size: usize, flags: i32);
+    fn _rjem_malloc(size: usize) -> *mut u8;
+}
+extern "C-unwind" { fn opaque(kind: usize, ptr: *mut u8); }
+struct Jemalloc;
+unsafe impl GlobalAlloc for Jemalloc {
+    #[inline] unsafe fn alloc(&self, l: Layout) -> *mut u8 { _rjem_malloc(l.size()) }
+    #[inline] unsafe fn dealloc(&self, p: *mut u8, l: Layout) {
+        let flags = if l.align() <= 16 && l.align() <= l.size() { 0 } else { l.align().trailing_zeros() as i32 };
+        _rjem_sdallocx(p, l.size(), flags)
+    }
+}
+#[global_allocator] static A: Jemalloc = Jemalloc;
+#[inline(never)] pub fn keep<T: ?Sized>(f: unsafe fn(*mut T)) { black_box(f); }
+
+/// 0x4f31440 0x562c570 0x5a47a80 (366 B). Callers are rayon_core job functions (and one std function).
+/// The outer enum has the shape of rayon_core::job::JobResult<T> { None, Ok(T), Panic(Box<dyn Any + Send>) };
+/// T is a pair of Option<E> where E is a stand-in for an unidentified 0x48-byte enum of 46 variants (tag byte at 0;
+/// variant 0x10 holds two byte buffers at 0x8 and 0x20, variants 0x13 and 0x20 one byte buffer at 0x8).
+/// Variant keep_e keeps drop_in_place::<E> out of line as well; variant only keeps only the outer drop
+/// (negative control: 352 B, no match).
+macro_rules! t4f31440 { ($m:ident, $($k:ty),*) => { pub mod $m {
+    pub enum E {
+        V00([u64; 8]), V01(u8), V02(u32), V03, V04, V05, V06, V07, V08, V09, V0a, V0b, V0c, V0d, V0e, V0f,
+        V10(String, String), V11, V12, V13(String), V14, V15, V16, V17, V18, V19, V1a, V1b, V1c, V1d, V1e, V1f,
+        V20(String), V21, V22, V23, V24, V25, V26, V27, V28, V29, V2a, V2b, V2c, V2d,
+    }
+    pub enum JobResult<T> { None, Ok(T), Panic(Box<dyn std::any::Any + Send>) }
+    pub type R = JobResult<(Option<E>, Option<E>)>;
+    pub fn run() { $(super::super::keep(core::ptr::drop_in_place::<$k> as unsafe fn(*mut $k));)* }
+} } }
+pub mod t4f31440 {
+    t4f31440!(only, R);
+    t4f31440!(keep_e, R, E);
+    pub fn run() { only::run(); keep_e::run(); }
+}
+
+/// 0x4f2e3b0 0x51b4b00 0x5b0fee0 (225 B): drop_in_place::<Vec<Row>> for a 0xf8-byte row: 8 bytes without drop,
+/// a byte buffer at 0x8, a 0xb0-byte field at 0x20 dropped out of line (in #115 a copy of the rolling record Writer
+/// drop, 0x5b1f1c0), 0x28 bytes without drop. Callers: driftsort_main and Vec from_iter over 248-byte L1Map rows.
+pub mod t4f2e3b0 {
+    pub struct W(pub [u64; 22]);
+    impl Drop for W { #[inline(never)] fn drop(&mut self) { unsafe { super::opaque(0x4f2e3b0, self as *mut Self as *mut u8) } } }
+    #[repr(C)] pub struct Row { pub a: u64, pub s: Vec<u8>, pub w: W, pub rest: [u64; 5] }
+    pub fn run() { super::keep(core::ptr::drop_in_place::<Vec<Row>> as unsafe fn(*mut Vec<Row>)); }
+}
+
+fn main() {
+    t4f31440::run();
+    t4f2e3b0::run();
+}

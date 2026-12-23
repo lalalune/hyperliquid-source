@@ -33,21 +33,21 @@ type names, not fees source paths, and would otherwise not be counted.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 426 | 412,511 | 420 (77 raw-equal), 399,339 B |
+| A registered | 408 | 403,618 | 402 (77 raw-equal), 390,446 B |
 | B own-location | 3 | 20,040 | 0 |
 | M owner-inventory | 10 | 52,800 | 0 |
-| C private callee | 9 | 10,418 | 0 |
-| **Counted** | **448** | **495,769** | **420** |
+| C private callee | 8 | 9,646 | 0 |
+| **Counted** | **429** | **486,104** | **402** |
 | library, only fees callers | 7 | 9,293 | not counted |
 | open | 3 | 6,859 | not counted |
 
-`total_function_windows` for fees is 448 (77 raw-equal, 343 equal only outside relocations, 28 not compared).
+`total_function_windows` for fees is 429 (77 raw-equal, 325 equal only outside relocations, 27 not compared). The 2026-12-22 drop from 449 is 20 action-payload field visitors (StartFeeTrialAction, ApproveBuilderFeeAction, base fee rates) that b7c336cb98 moved to action-wire.
 
 - B: the per-user rate selection `0x2beafb0`, `0x54c2af0` and `0x54c4510` (`l1/src/scaled_vlm.rs`).
 - M: the FeeTracker decoders `0x1ed4320`, `0x40ebcb0` and `0x2f932a0`, `0x4816260`, `0x4816a20`, and the user-state
   field roots `0x220fe90`, `0x4196d10`, `0x528ece0`, `0x413d530`, `0x414f2d0`.
 - C: the FeeRow rmp writers `0x3c1bd60`, `0x3c1c2d0`, `0x28b6790`, `0x28b6ee0`, the UserFeeState rmp writer `0x3c1dc70`,
-  and `0x226b810`, `0x2276490`, `0x419fe50`, `0x41a6090`.
+  and `0x226b810`, `0x419fe50`, `0x41a6090`.
 - 6 A windows (13,172 B) are registered extents without a compared body: the quotes `0x3c15ba0` and `0x3c16680`, the
   referrer registration `0x3c193d0`, the distribution `0x3c1ae50`, and the day writers `0x5497eb0` and `0x5499f70`.
 

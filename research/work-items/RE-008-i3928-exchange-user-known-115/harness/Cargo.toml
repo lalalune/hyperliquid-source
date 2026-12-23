@@ -1,0 +1,26 @@
+[workspace]
+
+[package]
+name = "exchange_user_maps"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+indexmap = "=2.7.1"
+primitive-types = { version = "=0.12.2", default-features = false }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 2
+
+[patch.crates-io]
+indexmap = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1" }
+hashbrown = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2" }
+equivalent = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3" }
+primitive-types = { path = "../../../../src/node115-risk-outcome-rmp/vendor/primitive-types-0.12.2" }
+fixed-hash = { path = "../../../../src/node115-risk-outcome-rmp/vendor/fixed-hash-0.8.0" }
+uint = { path = "../../../../src/node115-risk-outcome-rmp/vendor/uint-0.9.5" }
+static_assertions = { path = "../../../../src/node115-risk-outcome-rmp/vendor/static_assertions-1.1.0" }
+hex = { path = "../../../../src/node115-risk-outcome-rmp/vendor/hex-0.4.3" }

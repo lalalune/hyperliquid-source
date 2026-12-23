@@ -107,3 +107,6 @@ pub fn blooms(f: &Filter) -> (Vec<alloy_rpc_types_eth::BloomFilter>, alloy_rpc_t
 pub fn raw_log_bloom(b: &mut alloy_primitives::Bloom, a: Address, t: &[B256]) { b.accrue_raw_log(a, t) }
 pub fn addr_debug(a: &Address) -> String { format!("{:?}", a) }
 pub fn addr_dyn_debug(a: &Address) -> String { let d: &dyn core::fmt::Debug = a; format!("{:?}", d) }
+pub fn bytes_dyn_debug(b: &Bytes) -> String { let d: &dyn core::fmt::Debug = b; format!("{:?}", d) }
+pub fn b256_dyn_debug(b: &B256) -> String { let d: &dyn core::fmt::Debug = b; format!("{:?}", d) }
+pub fn panic_display(p: &alloy_sol_types::Panic) -> String { let d: &dyn core::fmt::Display = p; format!("{}", d) }

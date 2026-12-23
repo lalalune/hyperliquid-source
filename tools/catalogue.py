@@ -485,8 +485,17 @@ def module_code(root, components, coverage):
                 continue
             end = start + size
             at = bisect.bisect_right(registered_extents, (start, end))
-            if (at and registered_ends[at - 1] > start) or \
-                    (at < len(registered_extents) and registered_extents[at][0] < end):
+            crosses = bool(at) and registered_ends[at - 1] > start
+            left, cursor = size, start
+            while not crosses and at < len(registered_extents) and registered_extents[at][0] < end:
+                # A window of only part of this function (say, a matched suffix)
+                # already counts its own bytes; keep the rest of the function here.
+                window_start, window_end = registered_extents[at]
+                crosses = window_end > end
+                left -= max(0, window_end - max(cursor, window_start))
+                cursor = max(cursor, window_end)
+                at += 1
+            if crosses:
                 raise ValueError(f'Invalid inventory packet {path.parent.name}: '
                                  f'extent {start:#x}..{end:#x} overlaps a registered window')
             extents = inventoried_extents[packet[1]]
@@ -498,7 +507,8 @@ def module_code(root, components, coverage):
                                  f'inventoried extent for {packet[1]}')
             extents.insert(at, (start, end))
             inventoried[packet[1]][start] = size
-            code[packet[1]][start] = (size, False)
+            if left:
+                code[packet[1]][start] = (left, False)
     return code
 
 

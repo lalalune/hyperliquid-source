@@ -1,8 +1,11 @@
 [workspace]
-members = ["lib", "app", "e0", "e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "f0", "f1", "f2", "f3", "f4", "g0", "g1", "g2", "g3", "g4", "g5", "g7", "g8"]
+members = ["lib", "app", "e0", "e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "f0", "f1", "f2", "f3", "f4", "g0", "g1", "g2", "g3", "g4", "g5", "g7", "g8", "g9"]
 resolver = "2"
 
 [profile.release]
 opt-level = 3
 overflow-checks = true
 lto = "thin"
+
+[patch.crates-io]
+rmp = { path = "../../../../src/node-runtime/vendor/rmp-0.8.15" }

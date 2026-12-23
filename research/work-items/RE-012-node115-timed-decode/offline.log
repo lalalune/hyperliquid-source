@@ -1,16 +1,32 @@
 $ python3 -B rebuild.py --build DIR --write
-registered 5 windows, 1436 bytes
-{"bytes": 1436, "callees_equal_size": 20, "callees_other_size": 10, "callees_unsized": 6, "functions": 5, "literal_operands_equal": 0, "raw_equal_bytes": 1225}
+registered 7 windows, 2070 bytes
+{"bytes": 2070, "callees_equal_size": 28, "callees_other_size": 14, "callees_unsized": 8, "functions": 7, "literal_operands_equal": 0, "raw_equal_bytes": 1778}
 negative controls rejected: 5
 $ python3 -B rebuild.py --callees
-{"bytes": 1436, "callees_equal_size": 20, "callees_other_size": 10, "callees_unsized": 6, "functions": 5, "literal_operands_equal": 0, "raw_equal_bytes": 1225}
+{"bytes": 2070, "callees_equal_size": 28, "callees_other_size": 14, "callees_unsized": 8, "functions": 7, "literal_operands_equal": 0, "raw_equal_bytes": 1778}
 negative controls rejected: 5
+0x58606f0 317 units4 _ZN12timed_decode5timed5t1447
+    _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936799275306673 201 -> 0x5c842e0 201 rustc 1.95.0 _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now
+    _ZN12timed_decode5typed20maybe_block_in_place 333 -> 0x4e465a0 1447 net_utils::tcp::typed maybe_block_in_place (inlined decode_from_slice 48 B 5-variant Drop enum)
+    _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec.llvm.3643936799275306673 198 -> 0x5c84210 198 rustc 1.95.0 _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec
+    _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call 540 -> 0x5c87d50 540 rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+    _ZN4core3ptr114drop_in_place$LT$core..result..Result$LT$timed_decode..typed..Enum5Drop$C$timed_decode..typed..DecodeError$GT$$GT$ 19 -> 0x57d7990 56 node::gossip_rpc drop_in_place<Result<GossipRpcResponse, DecodeError>> (0x57d7990)
+    _Unwind_Resume None -> 0x63f0a50 None no window
+    _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20 -> 0x1680cab 20 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x5860830 317 units4 _ZN12timed_decode5timed5t1447
+    _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936799275306673 201 -> 0x5c842e0 201 rustc 1.95.0 _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now
+    _ZN12timed_decode5typed20maybe_block_in_place 333 -> 0x4e49110 888 transport net_utils/src/tcp/typed.rs maybe_block_in_place decode (40B, 0x4e49110)
+    _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec.llvm.3643936799275306673 198 -> 0x5c84210 198 rustc 1.95.0 _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec
+    _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call 540 -> 0x5c87d50 540 rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+    _ZN4core3ptr114drop_in_place$LT$core..result..Result$LT$timed_decode..typed..Enum5Drop$C$timed_decode..typed..DecodeError$GT$$GT$ 19 -> 0x57d82b0 52 transport decode result cleanup model, original type unknown (other)
+    _Unwind_Resume None -> 0x63f0a50 None no window
+    _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20 -> 0x1680cab 20 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
 0x5860970 282 units4 _ZN12timed_decode5timed5t1232
     _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936799275306673 201 -> 0x5c842e0 201 rustc 1.95.0 _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now
     _ZN12timed_decode5typed20maybe_block_in_place 296 -> 0x4e4a1e0 1368 net_utils::tcp::typed maybe_block_in_place (inlined decode_from_slice 24 B Copy enum payload)
     _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec.llvm.3643936799275306673 198 -> 0x5c84210 198 rustc 1.95.0 _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec
     _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call 540 -> 0x5c87d50 540 rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
-    _ZN4core3ptr112drop_in_place$LT$core..result..Result$LT$timed_decode..typed..T16Drop$C$timed_decode..typed..DecodeError$GT$$GT$ 195 -> 0x57d7770 51 TCP greeting result destructor (0x57d7770)
+    _ZN4core3ptr112drop_in_place$LT$core..result..Result$LT$timed_decode..typed..T16Drop$C$timed_decode..typed..DecodeError$GT$$GT$ 18 -> 0x57d7770 51 TCP greeting result destructor (0x57d7770)
     _Unwind_Resume None -> 0x63f0a50 None no window
     _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20 -> 0x1680cab 20 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
 0x5860a90 282 units4 _ZN12timed_decode5timed5t1232
@@ -18,7 +34,7 @@ negative controls rejected: 5
     _ZN12timed_decode5typed20maybe_block_in_place 296 -> 0x4e47570 897 transport net_utils/src/tcp/typed.rs maybe_block_in_place decode (24B, 0x4e47570)
     _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec.llvm.3643936799275306673 198 -> 0x5c84210 198 rustc 1.95.0 _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec
     _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call 540 -> 0x5c87d50 540 rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
-    _ZN4core3ptr112drop_in_place$LT$core..result..Result$LT$timed_decode..typed..T16Drop$C$timed_decode..typed..DecodeError$GT$$GT$ 195 -> 0x57d6ee0 201 no window
+    _ZN4core3ptr112drop_in_place$LT$core..result..Result$LT$timed_decode..typed..T16Drop$C$timed_decode..typed..DecodeError$GT$$GT$ 18 -> 0x57d6ee0 201 Transport page Result drop layout (first)
     _Unwind_Resume None -> 0x63f0a50 None no window
     _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20 -> 0x1680cab 20 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
 0x5860bb0 282 units4 _ZN12timed_decode5timed5t1232
@@ -26,16 +42,16 @@ negative controls rejected: 5
     _ZN12timed_decode5typed20maybe_block_in_place 296 -> 0x4e49490 1232 net_utils::tcp::typed maybe_block_in_place (inlined decode_from_slice 16 B align-8 Drop payload)
     _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec.llvm.3643936799275306673 198 -> 0x5c84210 198 rustc 1.95.0 _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec
     _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call 540 -> 0x5c87d50 540 rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
-    _ZN4core3ptr112drop_in_place$LT$core..result..Result$LT$timed_decode..typed..T16Drop$C$timed_decode..typed..DecodeError$GT$$GT$ 195 -> 0x57d8f30 60 no window
+    _ZN4core3ptr112drop_in_place$LT$core..result..Result$LT$timed_decode..typed..T16Drop$C$timed_decode..typed..DecodeError$GT$$GT$ 18 -> 0x57d8f30 60 transport decode result cleanup model, original type unknown (second)
     _Unwind_Resume None -> 0x63f0a50 None no window
     _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20 -> 0x1680cab 20 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
 0x5860cd0 308 units4 _ZN12timed_decode5timed4t898
     _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936799275306673 201 -> 0x5c842e0 201 rustc 1.95.0 _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now
-    _ZN12timed_decode5typed20maybe_block_in_place 181 -> 0x4e483d0 898 transport net_utils/src/tcp/typed.rs maybe_block_in_place decode (160B enum, 0x4e483d0)
+    _ZN12timed_decode5typed20maybe_block_in_place 174 -> 0x4e483d0 898 transport net_utils/src/tcp/typed.rs maybe_block_in_place decode (160B enum, 0x4e483d0)
     memcpy None -> 0x64df508 None no window
     _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec.llvm.3643936799275306673 198 -> 0x5c84210 198 rustc 1.95.0 _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec
     _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call 540 -> 0x5c87d50 540 rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
-    _ZN4core3ptr103drop_in_place$LT$core..result..Result$LT$timed_decode..w2..T160$C$timed_decode..w2..DecodeError$GT$$GT$ 114 -> 0x57d7e80 66 no window
+    _ZN4core3ptr103drop_in_place$LT$core..result..Result$LT$timed_decode..w2..T160$C$timed_decode..w2..DecodeError$GT$$GT$ 114 -> 0x57d7e80 66 greeting decode unwind cleanup model, original type unknown (second)
     _Unwind_Resume None -> 0x63f0a50 None no window
     _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20 -> 0x1680cab 20 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
 0x5860e10 282 units4 _ZN12timed_decode5timed5t1232
@@ -43,6 +59,9 @@ negative controls rejected: 5
     _ZN12timed_decode5typed20maybe_block_in_place 296 -> 0x4e48760 1364 net_utils::tcp::typed maybe_block_in_place (inlined decode_from_slice 24 B Drop payload)
     _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec.llvm.3643936799275306673 198 -> 0x5c84210 198 rustc 1.95.0 _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec
     _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call 540 -> 0x5c87d50 540 rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
-    _ZN4core3ptr112drop_in_place$LT$core..result..Result$LT$timed_decode..typed..T16Drop$C$timed_decode..typed..DecodeError$GT$$GT$ 195 -> 0x57d99a0 148 consensus drop_in_place of Result<Option<Vec<Loaded>>, E> with a u8-tagged error enum E (0x57d99a0)
+    _ZN4core3ptr112drop_in_place$LT$core..result..Result$LT$timed_decode..typed..T16Drop$C$timed_decode..typed..DecodeError$GT$$GT$ 18 -> 0x57d99a0 148 consensus drop_in_place of Result<Option<Vec<Loaded>>, E> with a u8-tagged error enum E (0x57d99a0)
     _Unwind_Resume None -> 0x63f0a50 None no window
     _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20 -> 0x1680cab 20 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+$ python3 -B rebuild.py
+{"bytes": 2070, "callees_equal_size": 28, "callees_other_size": 14, "callees_unsized": 8, "functions": 7, "literal_operands_equal": 0, "raw_equal_bytes": 1778}
+negative controls rejected: 5

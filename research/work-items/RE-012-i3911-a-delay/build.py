@@ -11,10 +11,11 @@ FRAME = ROOT / 'research/work-items/RE-012-node115-json-framing'
 RW = ROOT / 'src/net-utils/src/rw_lock'
 
 
-def build(work, out, control=False):
+def build(work, out, control=False, source=None):
     out.mkdir()
     runpy.run_path(str(FRAME / 'build.py'))['sources'](out, None)
-    source = (RW / 'report.rs').read_text()
+    # Pinned copy of src/net-utils/src/rw_lock/report.rs before 043376195c (collect_map form).
+    source = source or (HERE / 'delay_report.rs').read_text()
     stats = RW.with_suffix('.rs').read_text()
     fields = stats[stats.index('pub struct WriterDelay'):stats.index('impl WriterDelay {')]
     impl = source[source.index('impl Serialize for WriterDelay'):source.index('fn line(')]

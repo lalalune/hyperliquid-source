@@ -1,20 +1,20 @@
 start	bytes	lead_rule	direct_callers	slot_refs	route	route_basis
-0x1502f90	915	library-location	0	1	unresolved	no direct rel32 caller; 1 data slots
-0x15064f0	531	library-location	0	1	unresolved	no direct rel32 caller; 1 data slots
-0x1506840	434	library-location	0	1	unresolved	no direct rel32 caller; 1 data slots
-0x1535fd0	1614	library-location	0	1	unresolved	no direct rel32 caller; 1 data slots
-0x1547310	433	library-location	0	1	unresolved	no direct rel32 caller; 1 data slots
-0x154c700	1547	library-location	0	1	unresolved	no direct rel32 caller; 1 data slots
-0x15880c0	1146	library-location	0	1	unresolved	no direct rel32 caller; 1 data slots
-0x15a20a0	5982	library-location	0	1	unresolved	no direct rel32 caller; 1 data slots
-0x165dfb0	1379	library-location	1	0	sysroot	callers stay in std, core or alloc within depth 4
+0x1502f90	915	library-location	3	1	mixed	component:abci=15;component:foundation=10;component:info-api=6;component:l1-shared=1;component:node-runtime=6;component:storage=8;component:transport=1;crate:serde_json=1;crate:tokio=3
+0x15064f0	531	library-location	9	1	mixed	component:consensus=3;component:node-runtime=2;window:node-runtime=3
+0x1506840	434	library-location	4	1	component:node-runtime	all 4 owned callers within depth 4
+0x1535fd0	1614	library-location	6	1	mixed	component:abci=1;component:foundation=3;component:storage=1;crate:tokio=1
+0x1547310	433	library-location	1	1	component:foundation	all 1 owned callers within depth 4
+0x154c700	1547	library-location	21	1	mixed	component:consensus=3;component:evm-rpc=2;component:info-api=1;component:node-runtime=11;component:transport=2
+0x15880c0	1146	library-location	3	1	component:node-runtime	all 3 owned callers within depth 4
+0x15a20a0	5982	library-location	1	1	component:node-runtime	all 1 owned callers within depth 4
+0x165dfb0	1379	library-location	1	0	component:node-runtime	all 2 owned callers within depth 4
 0x1696780	231	library-location	1	0	component:storage	all 1 owned callers within depth 4
 0x16e5ba0	640	library-location	1	0	component:evm-rpc	all 1 owned callers within depth 4
 0x1717300	1232	callers-dependency	2	0	window:foundation/vendored-crates	all 2 owned callers within depth 4
-0x1718b60	264	library-location	5	0	sysroot	callers stay in std, core or alloc within depth 4
-0x171ab30	379	library-location	3	0	sysroot	callers stay in std, core or alloc within depth 4
+0x1718b60	264	library-location	5	0	component:evm-rpc	all 2 owned callers within depth 4
+0x171ab30	379	library-location	3	0	component:evm-rpc	all 1 owned callers within depth 4
 0x172e280	1389	callers-dependency	2	0	sysroot	callers stay in std, core or alloc within depth 4
-0x176d6c0	5588	library-location	0	1	unresolved	no direct rel32 caller; 1 data slots
+0x176d6c0	5588	library-location	8	1	mixed	component:evm=4;component:evm-rpc=1;crate:serde_core=1;crate:serde_json=2
 0x176f0b0	1254	callers-dependency	2	0	window:foundation/vendored-crates	all 2 owned callers within depth 4
 0x176f5a0	1254	callers-dependency	2	0	sysroot	callers stay in std, core or alloc within depth 4
 0x22b32a0	1525	library-location	2	0	mixed	crate:jsonrpsee_core=1;crate:serde_json=1;window:foundation/vendored-crates=1
@@ -67,15 +67,15 @@ start	bytes	lead_rule	direct_callers	slot_refs	route	route_basis
 0x2c55a20	3558	library-location	2	0	mixed	component:action-dispatch=1;component:exchange=1
 0x2c71eb0	11193	callers-dependency	1	0	component:abci	all 1 owned callers within depth 4
 0x2d1d600	630	library-location	1	0	mixed	component:action-dispatch=1;component:exchange=1
-0x3c374e0	706	library-location	0	1	unresolved	no direct rel32 caller; 1 data slots
+0x3c374e0	706	library-location	3	1	mixed	component:abci=1;component:node-runtime=2
 0x3ef3d40	2145	library-location	1	0	component:evm	all 1 owned callers within depth 4
 0x3f2ed20	455	library-location	1	0	component:evm	all 1 owned callers within depth 4
 0x3f36520	377	callers-dependency	1	0	crate:rayon_core	all 1 owned callers within depth 4
 0x3f376f0	445	callers-dependency	3	0	crate:rayon_core	all 3 owned callers within depth 4
 0x3f3bca0	449	callers-dependency	3	0	crate:rayon_core	all 3 owned callers within depth 4
-0x420e760	252	library-location	0	1	unresolved	no direct rel32 caller; 1 data slots
+0x420e760	252	library-location	6	1	mixed	component:assets=3;component:dex-registry=3
 0x42119d0	2194	library-location	1	0	window:evm	all 1 owned callers within depth 4
-0x474a790	170	library-location	0	1	unresolved	no direct rel32 caller; 1 data slots
+0x474a790	170	library-location	0	1	unresolved	no direct caller; 1 data slots
 0x4752e40	297	symbol-order	1	0	sysroot	callers stay in std, core or alloc within depth 4
 0x4f31440	366	callers-dependency	3	0	mixed	component:consensus=1;crate:rayon_core=2
 0x4f352c0	218	callers-dependency	1	0	component:foundation	all 1 owned callers within depth 4
@@ -97,7 +97,7 @@ start	bytes	lead_rule	direct_callers	slot_refs	route	route_basis
 0x5185480	630	library-location	1	0	component:fees	all 1 owned callers within depth 4
 0x543f480	384	callers-dependency	1	0	component:node-runtime	all 1 owned callers within depth 4
 0x54403d0	438	callers-dependency	1	0	component:foundation	all 1 owned callers within depth 4
-0x54a4470	32	callers-dependency	0	0	unresolved	no direct rel32 caller
+0x54a4470	32	callers-dependency	0	0	unresolved	no direct caller
 0x54c9a90	235	library-location	1	0	component:dex-registry	all 1 owned callers within depth 4
 0x5573d40	2452	library-location	2	0	component:risk	all 2 owned callers within depth 4
 0x55746e0	2452	library-location	2	0	component:risk	all 2 owned callers within depth 4

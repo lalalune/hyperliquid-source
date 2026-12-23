@@ -1,0 +1,30 @@
+RE-001 node115 alloc layout probes: raw log (static only; captured binary never executed)
+
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ python3 tools/fde_extents.py --release 115 --output-dir work/index
+  "limitations": "An FDE extent is the unwind-described address range, not a validated function boundary. Split hot/cold parts get separate FDEs and code without unwind data has none. Gap classes are byte patterns only: other-byte gaps may hold NOP fill, data or code without FDEs. No component ownership or equivalence is established."
+}
+
+$ python3 research/work-items/RE-001-node115-alloc-layout-probes/build.py --units-control
+codegen-units 1 bodies {'row62_shrink_guard': 171}
+
+$ python3 research/work-items/RE-001-node115-alloc-layout-probes/build.py --build
+bodies 1 bytes 171 lengths {'row62_shrink_guard': 171}
+
+$ python3 research/work-items/RE-001-node115-alloc-layout-probes/build.py --register
+{
+ "windows": 1,
+ "bytes": 171,
+ "raw_equal_bytes": 165,
+ "by_probe": {
+  "row62_shrink_guard": 1
+ },
+ "already_registered_controls": 0
+}
+
+$ overlaps.py

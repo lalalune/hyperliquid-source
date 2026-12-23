@@ -1,0 +1,24 @@
+$ python3 -B research/work-items/RE-009-i3923-staking-epoch-vote-fallible-rmp-115/verify.py --rebuild --self-test
+rebuild: 1 bodies identical
+control rejected: flipped body byte: bytes or extent differ at 0x36908d0
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x36908e0
+control rejected: dropped relocation: bytes or extent differ at 0x36908d0
+control rejected: wrong constant: constant at 0x3690950
+control rejected: wrong callee: destination at 0x3690905
+control rejected: duplicate window: duplicate window
+staking: 1 windows, 679 bytes, 622 raw-equal, 0 differences outside relocation fields
+calls: 12, of which 3 reach a callee this build also reproduces
+callees not reproduced here: 0x3684050/624 0x3d4f6d0/713 0x3d50270/713 0x41a0380/172 0x41c6110/1270 0x42242b0/535
+
+$ python3 -B research/work-items/RE-009-i3923-staking-epoch-vote-fallible-rmp-115/variant.py
+variant: second timed caller passes a literal key (Stamp)
+  EpochVote::serialize 667 bytes, matches none
+  EpochVote::serialize 678 bytes, matches none
+  EpochVote::serialize 687 bytes, matches none
+  EpochVote::serialize 841 bytes, matches none
+variant: no second timed caller
+  EpochVote::serialize 667 bytes, matches none
+  EpochVote::serialize 678 bytes, matches none
+  EpochVote::serialize 687 bytes, matches none
+  EpochVote::serialize 841 bytes, matches none

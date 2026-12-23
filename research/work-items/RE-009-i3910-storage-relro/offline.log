@@ -1,11 +1,11 @@
 $ bash research/work-items/RE-009-i3910-storage-relro/build.sh work/lit3910   (storage-literals builds, relro.py --build-remap, checkpoint-properties 16-unit build into OUT/props; cargo output omitted)
-$ python3 -B research/work-items/RE-009-i3910-storage-relro/relro.py work/lit3910
+$ python3 -B research/work-items/RE-009-i3910-storage-relro/relro.py work/lit3910 --register   (2026-12-22, current main; the same builds)
 dbcgu cumulative 8 240
 av cumulative 10 288
 alw cumulative 10 288
 oo cumulative 13 416
-oor cumulative 16 488
-props cumulative 39 1048
+oor cumulative 13 416
+props cumulative 36 976
 rejected 0x63f9f60 32 0x14cb970 function differs
 rejected 0x6408c50 24 0x1696b90 string differs
 rejected 0x6464f60 24 0x3262b90 string differs
@@ -20,9 +20,12 @@ rejected 0x64b0a78 24 0x57c6530 string differs
 rejected 0x64b0a90 24 0x57c6530 string differs
 rejected 0x64b7e90 24 0x5a007c0 string differs
 rejected 0x64b80b8 48 0x5a007c0 function differs
+rejected 0x64c0f00 24 0x57c6530 string differs
 rejected 0x64c0f18 24 0x2a0e680 string differs
+rejected 0x64c0f30 24 0x57c6530 string differs
+rejected 0x64c0f48 24 0x57c6530 string differs
 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-{"bytes": 1048, "consumers": 16, "dependency_bytes": {"rust-alloc": 648, "rust-core": 144, "rust-std": 152, "vendored-crates": 104}, "sections": 39, "slots": 48} c2cc8c9c146e49785938e760045a7157060a03264c3c25365e475646a0a8674a
+{"bytes": 976, "consumers": 16, "dependency_bytes": {"rust-alloc": 648, "rust-core": 144, "rust-std": 152, "vendored-crates": 32}, "sections": 36, "slots": 45} 532530d637fa4337b9a53d7b6a49cdf2d930ac95246dc4829651ea1b8ca8a9af
 0x63fe250 40 0x1692ff0 0x16931b0 488d0d99b0d604 rust-std vtable [+24 _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim, +32 _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$]
    slot 24 0x1568980 function _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$E
    slot 32 0x155fd80 function _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$E
@@ -104,12 +107,6 @@ node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
    slot 0 0x4313e9 string /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs
 0x64b8358 32 0x5a007c0 0x5a009d3 488d0d7e79ab00 rust-core vtable [+24 _RNvXsK_NtCsgEmfK2I1SDS_4core3fmtNtB5_5ErrorNtB5_5Debug3fmt]
    slot 24 0x59dbc20 function _RNvXsK_NtCsgEmfK2I1SDS_4core3fmtNtB5_5ErrorNtB5_5Debug3fmt
-0x64c0f00 24 0x57c6530 0x57c6b87 488d1572a3cf00 vendored-crates Location rocksdb/src/db_options.rs:3065:13
-   slot 0 0x43f772 string /home/ubuntu/hl/code_Mainnet/z_vendor/rocksdb/src/db_options.rs
-0x64c0f30 24 0x57c6530 0x57c6bc3 488d3d66a3cf00 vendored-crates Location rocksdb/src/db_options.rs:56:86
-   slot 0 0x43f772 string /home/ubuntu/hl/code_Mainnet/z_vendor/rocksdb/src/db_options.rs
-0x64c0f48 24 0x57c6530 0x57c6b54 488d15eda3cf00 vendored-crates Location rocksdb/src/db_options.rs:650:9
-   slot 0 0x43f772 string /home/ubuntu/hl/code_Mainnet/z_vendor/rocksdb/src/db_options.rs
-All 39 sections equal outside their RELATIVE slots; every slot target checked.
+All 36 sections equal outside their RELATIVE slots; every slot target checked.
 $ python3 -B research/work-items/RE-009-i3910-storage-relro/relro.py --verify
-verified 39 1048
+verified 36 976
