@@ -1,0 +1,14 @@
+$ python3 research/work-items/RE-021-i3924-evmstate-extend/verify.py --write
+rebuilt: 1 functions equal the committed bodies
+0x296de00..0x296e15c   860 B,  18 relocation fields, 3 unproven: equal outside relocations
+    unproven +0xb7 mov -> 0x64dfa78 (rebuilt: GOT data pointer)
+    unproven +0x2c5 call -> 0x64e6d48 (rebuilt: _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17h79364d2a3065da43E)
+    unproven +0x2e0 call -> 0x64e6d48 (rebuilt: _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17h79364d2a3065da43E)
+OK: 1 functions, 860 bytes, 18 relocation fields, 3 destinations with unproven content
+$ python3 research/work-items/RE-021-i3924-evmstate-extend/verify.py --build
+rebuilt: 1 functions equal the committed bodies
+0x296de00..0x296e15c   860 B,  18 relocation fields, 3 unproven: equal outside relocations
+    unproven +0xb7 mov -> 0x64dfa78 (rebuilt: GOT data pointer)
+    unproven +0x2c5 call -> 0x64e6d48 (rebuilt: _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17h79364d2a3065da43E)
+    unproven +0x2e0 call -> 0x64e6d48 (rebuilt: _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17h79364d2a3065da43E)
+OK: 1 functions, 860 bytes, 18 relocation fields, 3 destinations with unproven content
