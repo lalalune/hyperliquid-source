@@ -165,6 +165,30 @@ def main():
 
 
 
+def test_refuses_malformed_input_0715():
+    # Malformed input passed unchecked, so the outcome carried
+    # text that cannot be written as UTF-8 (or died raw)
+    # instead of refusing the input itself.
+    import amount_wrappers_115 as tool
+    _dec = (0, 5, 0, 0)
+    for fn, args in ((tool.make_machine, (None, '\ud800', {'dec': _dec})),
+                     (tool.make_machine, (None, 'bogus', {'dec': _dec, 'asset': 30001, 'sizes': [1] * 40})),
+                     (tool.make_machine, (None, 'const6', {'dec': ('\ud800', 5, 0, 0)})),
+                     (tool.make_machine, (None, 'const6', {'dec': (0, 1 << 32, 0, 0)})),
+                     (tool.make_machine, (None, 'const6', '\ud800')),
+                     (tool.execute, (None, '\ud800', 'const6', {'dec': _dec})),
+                     (tool.execute, (None, -1, 'const6', {'dec': _dec})),
+                     (tool.execute, (None, 0, 'bogus', {'dec': _dec}))):
+        try:
+            fn(*args)
+        except tool.Error:
+            pass
+        else:
+            raise AssertionError('%s accepted %r' % (fn.__name__, args))
+    assert tool.range_controls() and all(d for _label, d in tool.range_controls())
+
+
+
 def test_refuses_malformed_input_0645():
     # Malformed input passed unchecked, so the outcome carried
     # text that cannot be written as UTF-8 (or died raw)
