@@ -1,0 +1,11 @@
+[package]
+name = "hl_n5m_bin"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+hl_n5mcs_lib = { path = "../lcs" }
+hl_n5mma_lib = { path = "../lma" }
+hl_n5mmb_lib = { path = "../lmb" }
+tikv-jemallocator = "=0.6.0"
