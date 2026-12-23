@@ -65,8 +65,12 @@ Their addresses are `not_raw_equal` in [summary.json](summary.json).
   is raw-equal. The call fields of the 192 codecs therefore point only at compared code.
 - Open: 62 targets are equal only outside relocation fields. Only `0x24e8860` (536 B) is registered under
   `serialization` (with a `vendored-crates` dependency tag); the rest belong to other components' windows.
-- Not covered here: vtable slots reached through `.data.rel.ro` (the 27 `.data.rel.ro` destinations are covered
-  by data windows; their slot targets are not listed), indirect calls through registers, and unwind records.
+- Vtable and callback slots: [vtables.py](vtables.py) reads the 16 registered data objects that hold the 27
+  `.data.rel.ro` destinations. They have 18 `R_X86_64_RELATIVE` slots that point at function starts (17
+  distinct targets: 3 counted codecs and 14 other registered windows, all raw-equal) and 25 that point into
+  `.rodata`. The targets are in [vtable-targets.tsv](vtable-targets.tsv).
+- Not covered here: indirect calls through registers whose pointer comes from elsewhere, and unwind records
+  (see [RE-005-node115-serialization-unwind-records](../RE-005-node115-serialization-unwind-records/README.md)).
 
 Reproduce: `python3 -B research/work-items/RE-005-node115-serialization-call-target-closure/calltargets.py`
 then `verify.py` in the same directory (needs pyelftools, binutils and the LFS objects; about 3 minutes).
