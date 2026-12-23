@@ -265,7 +265,32 @@ class FragmentBufferedReader:
                  eof=False, read_error=False, log_number=0,
                  recycled=False, reporter=True,
                  vtable_unmark_eof="fragment"):
-        self.buffer = bytes(buffer)
+        # Native widths (#115 layout): buffer_ is a Slice over exact
+        # bytes; eof_offset_/end_of_buffer_offset_/log_number_ are
+        # qwords (size_t/uint64); eof_/read_error_/recycled_ are
+        # single-byte bools. Reject coercions Python would otherwise
+        # accept silently (bytes(5) zero-fill, bool/int-subclass or
+        # out-of-qword offsets, truthy non-bool flags).
+        if type(buffer) is not bytes:
+            raise ValueError("buffer must be exact bytes")
+        for name, value in (
+                ("buffer_offset", buffer_offset),
+                ("end_of_buffer_offset", end_of_buffer_offset),
+                ("eof_offset", eof_offset),
+                ("log_number", log_number)):
+            if name == "buffer_offset" and value is None:
+                continue
+            if type(value) is not int or not 0 <= value < 2 ** 64:
+                raise ValueError(
+                    f"{name} must be an exact int qword")
+        for name, value in (("eof", eof), ("read_error", read_error),
+                            ("recycled", recycled),
+                            ("reporter", reporter)):
+            if type(value) is not bool:
+                raise ValueError(f"{name} must be an exact bool")
+        if type(vtable_unmark_eof) is not str:
+            raise ValueError("vtable_unmark_eof must be an exact str")
+        self.buffer = buffer
         self.buffer_offset = buffer_offset
         self.end_of_buffer_offset = end_of_buffer_offset
         self.eof_offset = eof_offset
