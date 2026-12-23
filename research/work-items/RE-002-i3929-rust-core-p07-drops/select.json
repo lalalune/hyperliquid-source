@@ -109,5 +109,13 @@
 "drops::t44df440::X as core::ops::drop::Drop",
 "drops::t44df440::Y as core::ops::drop::Drop"
 ]
+},
+"0x45339a0": {
+"body": "drop_in_place<<alloc::collections::linked_list::LinkedList<T,A> as core::ops::drop::Drop>::drop::DropGuard<",
+"label": "alloc (rustc 1.95.0) drop_in_place of the DropGuard of <LinkedList<Vec<X>> as Drop>::drop, X = ([u8; 20], L1Map-shaped Map<u64, u64>) (stand-in, the element type of the registered Vec drop 0x3da66a0); the Vec drop callee is a stand-in body, checked only to start a complete FDE",
+"stand_in_callees": [
+"<alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop"
+],
+"dependency": "rust-alloc"
 }
 }

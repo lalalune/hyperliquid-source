@@ -18,6 +18,7 @@ Result
 | 0x46dc8b0 | 199 | 165 | `<&UsdcNtli as Debug>::fmt`, first-party (component assets) | 9: 6 equal, 3 unverified |
 | 0x43565a0 | 34 | 32 | `drop_in_place::<E>`, stand-in enum { variant dropped out of line, Bytes-layout value } | 1: the declared stand-in callee |
 | 0x44df440 | 81 | 69 | `drop_in_place::<Option<S>>`, stand-in S with two out-of-line field drops | 5: 1 equal, 1 unverified, 3 to declared stand-in callees |
+| 0x45339a0 | 180 | 160 | drop of the `DropGuard` of `LinkedList<Vec<X>>::drop`, X = `([u8; 20], Map<u64, u64>)` (dependency rust-alloc) | 5: 4 equal, 1 to the declared stand-in callee |
 
 Each window equals one rustc 1.95.0 body outside its 4-byte relocation fields. For the JobResult drops
 `tools/relmatch.py` resolves all 7 fields equal (GOT loads of `_rjem_sdallocx` and the `_Unwind_Resume` call).
@@ -65,6 +66,10 @@ Observations
   11 direct call sites in three unregistered functions (0x4326360, 0x433e7a0, 0x4345480).
 - 0x44df440 returns when word 0 is the niche, otherwise calls 0x44e0cd0 for +0x0 and tail-calls 0x44e3970 for +0xe0
   (the cleanup path calls 0x44e3970 too). Its only caller is 0x447edf0 (owner table: risk).
+
+- 0x45339a0 pops 0x28-byte list nodes from the list at +0x0 (head, tail, len), calls 0x3da66a0 for the `Vec` in each
+  node, frees its buffer (0x38-byte elements) and the node. 0x3da66a0 is registered (RE-001-node115-foundation-nested-
+  row-cleanup) as `<Vec<([u8; 20], Map<u64, u64>)> as Drop>::drop`. Its one caller is 0x4592030.
 
 Inference
 ---------
