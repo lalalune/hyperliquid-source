@@ -25,21 +25,6 @@ pub struct SpotMeta {
     pub token_infos: Vec<TokenInfo>, // +0x18
 }
 
-fn token(tokens: &[TokenInfo], index: usize) -> &TokenInfo {
-    tokens.get(index).unwrap()
-}
-
-impl SpotMeta {
-    /// Quote wei decimals minus base size decimals.
-    pub fn px_decimals(&self, spot: usize) -> u8 {
-        let info = &self.spot_infos[spot];
-        let tokens = &self.token_infos[..];
-        let [base, quote] = info.tokens;
-        let wei_decimals = token(tokens, quote).wei_decimals;
-        wei_decimals - token(tokens, base).sz_decimals
-    }
-}
-
 /// Perp asset row (32 B).
 #[repr(C)]
 pub struct PerpInfo {
@@ -55,16 +40,4 @@ pub struct PerpMeta {
     pub infos: Vec<PerpInfo>, // +0x00
     pub pad18: [u64; 7],
     pub pdi: usize, // +0x50
-}
-
-impl PerpMeta {
-    fn info(&self, asset: usize) -> &PerpInfo {
-        let (pdi, index) = (asset / 10_000, asset % 10_000);
-        (if pdi == self.pdi { self.infos.get(index) } else { None }).unwrap()
-    }
-
-    /// Six minus size decimals.
-    pub fn px_decimals(&self, asset: usize) -> u8 {
-        6 - self.info(asset).sz_decimals
-    }
 }
