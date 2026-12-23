@@ -8,20 +8,21 @@
   "deq",
   "fut",
   "result",
+  "ring48",
   "small",
   "tables"
  ],
  "summary": {
-  "windows": 7,
-  "bytes": 2606,
-  "raw_equal_bytes": 2236,
+  "windows": 10,
+  "bytes": 3397,
+  "raw_equal_bytes": 2961,
   "every_reference_equal": {
    "windows": 0,
    "bytes": 0
   },
   "some_callee_not_reproduced": {
-   "windows": 7,
-   "bytes": 2606
+   "windows": 10,
+   "bytes": 3397
   },
   "rejected_addresses": {
    "every_candidate_contradicted": 0,
@@ -30,10 +31,200 @@
  },
  "records": [
   {
+   "id": "node115-p04-drop-29deff0",
+   "start": 43905008,
+   "end": 43905267,
+   "source_offset": 0,
+   "source_body_sha256": "1a5e81837a026450ec67a45f81a1c2c65b4a729093e6a6794cff13ea5daa88da",
+   "target_body_sha256": "6a350f4bd258e9bc4d03c0e8bf22ff8e080430c93439b63bbaba3d6ab23d2ef0",
+   "raw_equal_bytes": 235,
+   "label": "<&mut clone_try_fold closure as FnMut>::call_mut, the take path of <VecDeque<Row> as Clone>::clone for a 0x48-byte row (16 bytes, an enum of VecDeque or BTreeMap with 20-byte keys, 24 bytes; layout stand-in in harness/src/bin/ring48.rs)",
+   "dependency": "rust-core",
+   "binary": "ring48",
+   "relocations": [
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 77,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 236,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 242,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 249,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 255,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 61,
+     "outcome": "differs",
+     "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subt: length 1145 vs 1137",
+     "symbol": "_ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtree17hfd0c224ae72482e4E",
+     "field_target": 38168736
+    },
+    {
+     "offset": 77,
+     "outcome": "equal",
+     "detail": "callee <alloc::collections::vec_deque::VecDeque<T,A> as core::clone::Clone>::clone",
+     "symbol": "_ZN91_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h708e9696012300bbE",
+     "field_target": 38724448
+    },
+    {
+     "offset": 236,
+     "outcome": "equal",
+     "detail": "data 24 bytes with 1 pointers",
+     "symbol": "anon.6e707a86ab301c4ea28f80b1b9e5532a.7",
+     "field_target": 105055424
+    },
+    {
+     "offset": 242,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "field_target": 105773104
+    },
+    {
+     "offset": 249,
+     "outcome": "equal",
+     "detail": "data 24 bytes with 1 pointers",
+     "symbol": "anon.be3b0e00309367a9076c99c89cfaa971.1",
+     "field_target": 105124264
+    },
+    {
+     "offset": 255,
+     "outcome": "equal",
+     "detail": "callee _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "field_target": 105772320
+    }
+   ],
+   "references": "open"
+  },
+  {
+   "id": "node115-p04-drop-29df330",
+   "start": 43905840,
+   "end": 43906113,
+   "source_offset": 259,
+   "source_body_sha256": "318e8340c1f83103709a9d482825129718c55e46dded6813944383b7a24daa21",
+   "target_body_sha256": "c5472a705300b4050868277e63a33b485d9273819b8b45892da296a6fb5441b1",
+   "raw_equal_bytes": 250,
+   "label": "<&mut F as FnMut>::call_mut, the second clone_try_fold closure of the same <VecDeque<Row> as Clone>::clone, 0x48-byte row (layout stand-in in harness/src/bin/ring48.rs)",
+   "dependency": "rust-core",
+   "binary": "ring48",
+   "relocations": [
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 77,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 250,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 256,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 263,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 269,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 61,
+     "outcome": "differs",
+     "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subt: length 1145 vs 1137",
+     "symbol": "_ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtree17hfd0c224ae72482e4E",
+     "field_target": 38168736
+    },
+    {
+     "offset": 77,
+     "outcome": "equal",
+     "detail": "callee <alloc::collections::vec_deque::VecDeque<T,A> as core::clone::Clone>::clone",
+     "symbol": "_ZN91_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h708e9696012300bbE",
+     "field_target": 38724448
+    },
+    {
+     "offset": 250,
+     "outcome": "equal",
+     "detail": "data 24 bytes with 1 pointers",
+     "symbol": "anon.6e707a86ab301c4ea28f80b1b9e5532a.7",
+     "field_target": 105055424
+    },
+    {
+     "offset": 256,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "field_target": 105773104
+    },
+    {
+     "offset": 263,
+     "outcome": "equal",
+     "detail": "data 24 bytes with 1 pointers",
+     "symbol": "anon.7ce2dbd445662b989a1e0c9ce445b166.1",
+     "field_target": 105124264
+    },
+    {
+     "offset": 269,
+     "outcome": "equal",
+     "detail": "callee _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "field_target": 105772320
+    }
+   ],
+   "references": "open"
+  },
+  {
    "id": "node115-p04-drop-29e5e80",
    "start": 43933312,
    "end": 43933400,
-   "source_offset": 0,
+   "source_offset": 532,
    "source_body_sha256": "ed55f3d2bfe2f987ee4791a53fc9c2e571d9ee9ed34aaf93ebb848c13773486a",
    "target_body_sha256": "f129d8772ad3bbed7566f399084af19ee277a28cdfac013470d4101a4c5dddf0",
    "raw_equal_bytes": 78,
@@ -89,7 +280,7 @@
    "id": "node115-p04-drop-2a97d80",
    "start": 44662144,
    "end": 44662837,
-   "source_offset": 88,
+   "source_offset": 620,
    "source_body_sha256": "b5c48c4d4fec55e5c1e15c214cc756bcae29cd1265ba6f147a4f85dde3d466ee",
    "target_body_sha256": "066f08b78a8c0e4645a7a349724565c0a969d8e445b8662cc7fa5305b104282d",
    "raw_equal_bytes": 596,
@@ -444,7 +635,7 @@
    "id": "node115-p04-drop-2ac4d80",
    "start": 44846464,
    "end": 44846609,
-   "source_offset": 781,
+   "source_offset": 1313,
    "source_body_sha256": "0299e489a06176fa28bcd5de70e08ae9e431f904a83d23d98b89e6bc51e738f6",
    "target_body_sha256": "29f90b1f7a7871a626a1c7e84aa2b6d5100e1eb9858f6267dde7f2e5300b2c0a",
    "raw_equal_bytes": 123,
@@ -539,7 +730,7 @@
    "id": "node115-p04-drop-2ac4e20",
    "start": 44846624,
    "end": 44847079,
-   "source_offset": 926,
+   "source_offset": 1458,
    "source_body_sha256": "f7277ede2ac23b519a9803a303e310c82e4c673e09525e22344c0658650e4292",
    "target_body_sha256": "e3bc44198bebd7c6d44e9796bb32134f6fb9c505bd56d2626270d7bd06e6483d",
    "raw_equal_bytes": 387,
@@ -790,7 +981,7 @@
    "id": "node115-p04-drop-2c86020",
    "start": 46686240,
    "end": 46686933,
-   "source_offset": 88,
+   "source_offset": 620,
    "source_body_sha256": "b5c48c4d4fec55e5c1e15c214cc756bcae29cd1265ba6f147a4f85dde3d466ee",
    "target_body_sha256": "3261bce77252efb92629e57a4fb6a7a6b58545a6e2edb1cf4a6342f784803f7c",
    "raw_equal_bytes": 594,
@@ -1145,7 +1336,7 @@
    "id": "node115-p04-drop-2c9d810",
    "start": 46782480,
    "end": 46782557,
-   "source_offset": 1381,
+   "source_offset": 1913,
    "source_body_sha256": "76403fa70169b5dbdadf491c80e3aff6dafef231b5e8e31c24dd92d64394bfc0",
    "target_body_sha256": "fbbadfe80e0e5a5d0320a639fd82f5efa8fe6d97262900b4191bff75f5398acd",
    "raw_equal_bytes": 71,
@@ -1188,7 +1379,7 @@
    "id": "node115-p04-drop-2ca8240",
    "start": 46826048,
    "end": 46826503,
-   "source_offset": 926,
+   "source_offset": 1458,
    "source_body_sha256": "f7277ede2ac23b519a9803a303e310c82e4c673e09525e22344c0658650e4292",
    "target_body_sha256": "de848156fb4bcaf0a617bff93edf2550fc9a61801792722c164cff5336347671",
    "raw_equal_bytes": 387,
@@ -1431,6 +1622,101 @@
      "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
      "field_target": 105772224
+    }
+   ],
+   "references": "open"
+  },
+  {
+   "id": "node115-p04-drop-561f860",
+   "start": 90306656,
+   "end": 90306915,
+   "source_offset": 0,
+   "source_body_sha256": "1a5e81837a026450ec67a45f81a1c2c65b4a729093e6a6794cff13ea5daa88da",
+   "target_body_sha256": "5a39f0d336f874f3f8879c193e3261ba10eb2a9e1a4a539da7b3b7fcff640278",
+   "raw_equal_bytes": 240,
+   "label": "<&mut clone_try_fold closure as FnMut>::call_mut, the take path of <VecDeque<Row> as Clone>::clone for a 0x48-byte row (16 bytes, an enum of VecDeque or BTreeMap with 20-byte keys, 24 bytes; layout stand-in in harness/src/bin/ring48.rs)",
+   "dependency": "rust-core",
+   "binary": "ring48",
+   "relocations": [
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 77,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 236,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 242,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 249,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 255,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 61,
+     "outcome": "differs",
+     "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subt: length 1145 vs 1137",
+     "symbol": "_ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtree17hfd0c224ae72482e4E",
+     "field_target": 86062048
+    },
+    {
+     "offset": 77,
+     "outcome": "equal",
+     "detail": "callee <alloc::collections::vec_deque::VecDeque<T,A> as core::clone::Clone>::clone",
+     "symbol": "_ZN91_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h708e9696012300bbE",
+     "field_target": 92490720
+    },
+    {
+     "offset": 236,
+     "outcome": "equal",
+     "detail": "data 24 bytes with 1 pointers",
+     "symbol": "anon.6e707a86ab301c4ea28f80b1b9e5532a.7",
+     "field_target": 105529016
+    },
+    {
+     "offset": 242,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "field_target": 105773104
+    },
+    {
+     "offset": 249,
+     "outcome": "equal",
+     "detail": "data 24 bytes with 1 pointers",
+     "symbol": "anon.be3b0e00309367a9076c99c89cfaa971.1",
+     "field_target": 105551992
+    },
+    {
+     "offset": 255,
+     "outcome": "equal",
+     "detail": "callee _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "field_target": 105772320
     }
    ],
    "references": "open"
