@@ -444,5 +444,32 @@ class EvmCallOutcomeSurrogateRender1545Test(unittest.TestCase):
                 codec.render(bad)
 
 
+class MachineLoadStoreWidthTests(unittest.TestCase):
+    def test_load_store_native_width_gates(self):
+        class Va(int):
+            pass
+        machine = object.__new__(codec.Machine)
+        machine.mem = {}
+        machine.image = None
+        machine.store(0x1000_0000, 0x1122334455667788, 8)
+        self.assertEqual(machine.load(0x1000_0000, 8), 0x1122334455667788)
+        machine.store(0x1000_0000, 0xff, 1)
+        self.assertEqual(machine.load(0x1000_0000, 1), 0xff)
+        for call in (lambda: machine.store(0x1000_0000, True, 8),
+                     lambda: machine.store(0x1000_0000, Va(5), 8),
+                     lambda: machine.store(0x1000_0000, 5, True),
+                     lambda: machine.store(0x1000_0000, 5, 3),
+                     lambda: machine.store(0x1000_0000, 5, 0),
+                     lambda: machine.store(0x1000_0000, -1, 8),
+                     lambda: machine.store(0x1000_0000, 1 << 64, 8),
+                     lambda: machine.store(Va(0x1000_0000), 5, 8),
+                     lambda: machine.load(0x1000_0000, 0),
+                     lambda: machine.load(0x1000_0000, -1),
+                     lambda: machine.load(0x1000_0000, True),
+                     lambda: machine.load(0x1000_0000, 3)):
+            with self.assertRaises(ValueError):
+                call()
+
+
 if __name__ == '__main__':
     unittest.main()
