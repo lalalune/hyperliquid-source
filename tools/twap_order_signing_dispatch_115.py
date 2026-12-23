@@ -25,6 +25,12 @@ def require(condition, message):
         raise EvidenceError('require condition must be exact bool')
     if type(message) is not str:
         raise EvidenceError('require message must be exact str')
+    if not message:
+        raise EvidenceError('require message must be exact str')
+    try:
+        message.encode('utf-8')
+    except UnicodeEncodeError:
+        raise EvidenceError('require message must be exact str')
     if not condition:
         raise EvidenceError(message)
 
@@ -148,11 +154,19 @@ def self_test(data):
     return {"positive": 1, "mutations_rejected": len(cases)}
 
 
-def main():
+def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+        raise EvidenceError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise EvidenceError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", type=Path, default=ROOT / "artifacts/node/115/hl-node")
     parser.add_argument("--self-test", action="store_true")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     data = args.target.read_bytes()
     result = self_test(data) if args.self_test else verify(data)
     print(json.dumps(result, indent=2, sort_keys=True))
