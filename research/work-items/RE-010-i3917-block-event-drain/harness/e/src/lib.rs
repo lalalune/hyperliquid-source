@@ -1,17 +1,31 @@
 //! Sizes and owned parts of the eight event records. Plain words stand for fields without drop glue.
+/// Defined in the binary; keeps the calls whose bodies are not modelled.
+pub fn opaque(p: *const u8) {
+    extern "Rust" { fn opaque(p: *const u8); }
+    // SAFETY: never run.
+    unsafe { opaque(p) }
+}
+/// The same thirty times over: a body long enough to stay a call, as in the node.
+#[inline(always)]
+pub fn long(p: *const u8) {
+    macro_rules! each { ($($n:literal)*) => { { $( opaque(p.wrapping_add($n)); )* } } }
+    each!(1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30);
+}
 pub type Hash = [u8; 32];
 pub type Address = [u8; 20];
-#[derive(Debug)] pub struct Time([u32; 3]);
-#[derive(Debug)] #[repr(C)] pub struct Side { twap_id: Option<u64>, rest: [u64; 7] }
-#[derive(Debug)] #[repr(C)] pub struct Trade { sides: [Side; 2], coin: String, tail: [u64; 8] }
-#[derive(Debug)] #[repr(C)] pub struct FillBody { head: [u64; 4], coin: String, dir: String, extra: String, tail: [u64; 24] }
+#[derive(Debug, Clone, Copy)] pub struct Time([u32; 3]);
+#[derive(Debug)] #[repr(C)] pub struct Trade { pub sides: [perp::Row; 2], pub coin: String, pub px: f64, pub sz: f64, pub hash: Hash, pub time: Time, pub a: bool, pub b: bool, pub way: u8 }
+#[derive(Debug)] #[repr(C)] pub struct FillBody { pub twap: Option<u64>, pub closed: Option<f64>, coin: String, dir: String, extra: String, m: [u64; 18], pub fee: f64, n: [u8; 19], pub builder: Option<Address> }
+const _: () = assert!(std::mem::size_of::<FillBody>() == 0x128 && std::mem::offset_of!(FillBody, fee) == 0xf8 && std::mem::offset_of!(FillBody, builder) == 0x113);
 #[derive(Debug)] #[repr(C)] pub struct Fill(pub Address, pub FillBody);
-#[derive(Debug)] #[repr(C)] pub struct BookDiff { head: [u64; 3], coin: String, tail: [u64; 5] }
+#[derive(Debug)] pub struct BookDiff { pub user: Address, pub oid: u64, pub coin: String, pub way: u8, pub px: f64, pub level: Level }
+const _: () = { use std::mem::offset_of as o; assert!(o!(BookDiff, level) == 0 && o!(BookDiff, coin) == 0x18 && o!(BookDiff, oid) == 0x30 && o!(BookDiff, px) == 0x38 && o!(BookDiff, user) == 0x40 && o!(BookDiff, way) == 0x54) };
+#[derive(Debug)] pub enum Level { New(Option<u64>, f64), Update(f64, f64), Remove }
 #[derive(Debug)] pub enum TwapStatus { Activated, Terminated, Finished, Error(String), WaitingForTrigger, Stopped }
 #[derive(Debug)] #[repr(C)] pub struct TwapState { head: [u64; 2], coin: String, body: [u64; 10] }
 #[derive(Debug)] pub struct Twap { pub time: Time, pub state: TwapState, pub status: TwapStatus, pub twap_id: u64 }
 /// What the caller hands over; the same four fields.
-pub struct TwapChange { pub time: Time, pub status: TwapStatus, pub state: TwapState, pub twap_id: u64 }
+pub struct TwapChange { pub time: Time, pub state: TwapState, pub status: TwapStatus, pub twap_id: u64 }
 /// The order nests its child orders; the strings are the owned parts seen in its drop glue (0x5b1e430).
 #[derive(Debug)] pub struct Order { coin: String, kind: String, children: Vec<Order>, tif: Option<String>, rest: [u64; 9] }
 #[derive(Debug)] pub struct Builder { list: Option<Vec<Hash>>, words: [u64; 4] }
@@ -48,40 +62,56 @@ pub fn lists(a: &mut Vec<Trade>, b: &mut Vec<Fill>, c: &mut Vec<BookDiff>, d: &m
     one(a); one(b); one(c); one(d); one(e); one(f); one(g); one(h);
 }
 
-/// Book journal records. Layouts and release order are those of RE-006-i3915-book-event-release; names are stand-ins.
+pub mod perp;
 pub mod book {
-    use super::{Hash, OrderChange};
+    use super::{Address, Hash, OrderChange, Time, TwapChange};
     use std::collections::{BTreeMap, BTreeSet, VecDeque};
     use std::mem::ManuallyDrop;
     pub type Rows = Vec<Hash>;
     #[repr(u64)] pub enum Kind { A, B }
     #[repr(C)] pub struct Slot(Kind, [u64; 4], Option<Rows>);
-    /// One side of a match. The list at +136 is released before the one inside the optional part.
-    #[repr(C)] pub struct Half<const N: usize>(ManuallyDrop<Option<Slot>>, [u64; 9], ManuallyDrop<Option<Rows>>, [u64; N]);
-    impl<const N: usize> Drop for Half<N> {
+    /// One side of a match. The list is released before the one inside the optional part.
+    #[repr(C)] pub struct Side { pub start: Option<u64>, pub twap: Option<u64>, w: [u64; 2], slot: ManuallyDrop<Option<Slot>>, x: [u64; 9], list: ManuallyDrop<Option<Rows>>, y: [u64; 4], pub id: u64, pub user: Address, pub key: [u8; 17] }
+    impl Drop for Side {
         #[inline(always)]
         fn drop(&mut self) {
             // SAFETY: both fields are initialized and released once, here.
-            unsafe { ManuallyDrop::drop(&mut self.2); ManuallyDrop::drop(&mut self.0) }
+            unsafe { ManuallyDrop::drop(&mut self.list); ManuallyDrop::drop(&mut self.slot) }
         }
     }
-    #[repr(u64)] pub enum Flag { A, B }
-    /// A match with its two sides: 632 or 648 bytes.
-    #[repr(C)] pub struct Entry<const H: usize, const N: usize>(pub Flag, pub [u64; H], pub Half<N>, pub Half<N>, pub [u64; 1]);
-    #[repr(C)] pub struct Wide<const H: usize, const N: usize>(pub Flag, pub [u64; H], pub Half<N>, pub Half<N>);
-    pub enum Label { Text(String), Other, None }
-    #[repr(C)] pub struct Names([u64; 2], String, [u64; 10], Label);
+    #[derive(Clone, Copy, PartialEq, Eq)] #[repr(u8)] pub enum Way { B, A }
+    /// A match with its two sides: 632 bytes.
+    #[repr(C)] pub struct Match { pub sides: [Side; 2], pub asset: u64, pub px: u64, pub sz: u64, pub w: [u64; 2], pub time: Time, pub way: Way }
+    #[repr(C)] pub struct SideW { start: Option<u64>, w: [u64; 5], slot: ManuallyDrop<Option<Slot>>, x: [u64; 9], list: ManuallyDrop<Option<Rows>>, y: [u64; 10] }
+    impl Drop for SideW { #[inline(always)] fn drop(&mut self) { unsafe { ManuallyDrop::drop(&mut self.list); ManuallyDrop::drop(&mut self.slot) } } }
+    #[repr(C)] pub struct Wide { sides: [SideW; 2], w: [u64; 7] }
+    const _: () = assert!(size_of::<SideW>() == 296 && size_of::<Wide>() == 648 && size_of::<Event7<Wide>>() == 712);
+    impl Match { #[inline] pub fn side(&self, way: Way) -> &Side { match way { Way::B => &self.sides[0], Way::A => &self.sides[1] } } }
+    #[repr(C)] pub struct Done<E> { pub m: E, pub w: [u64; 3], pub a: bool, pub b: bool, pub way: Way, pub hash: Option<Hash> }
+    pub enum Level { New(Option<u64>, u64), Update(u64, u64), Remove }
     #[repr(C)] pub struct Item([u8; 20], Vec<u64>);
     pub enum Store { Map(BTreeMap<[u8; 20], Vec<u64>>), Queue(VecDeque<Item>) }
     #[repr(C)] pub struct Question(String, String, u64, BTreeSet<u64>, BTreeSet<u64>);
     #[repr(C)] pub struct Details(String, u64, String, u64, String, String, [u64; 5]);
     pub enum Outcome { Created(Details), Other(u64), Question(Question, u64), Last(u64) }
-    /// The record a block hands to its recorders. The eight-variant form differs by one more plain match.
-    pub enum Event7<E> { Empty, Order(OrderChange), Text(Names), Many(Vec<E>), One(E), Outcome(Outcome), Whole(E, [u64; 8]), Store(Store) }
-    pub enum Event8<E> { Empty, Order(OrderChange), Text(Names), Many(Vec<E>), One(E), Outcome(Outcome), Another(E), Whole(E, [u64; 8]), Store(Store) }
-    pub type Perp = Entry<5, 16>;
-    pub type Spot = Wide<6, 17>;
-    const _: () = assert!(size_of::<Perp>() == 632 && size_of::<Spot>() == 648 && size_of::<Event7<Perp>>() == 696 && size_of::<Event7<Spot>>() == 712);
-    const _: () = assert!(size_of::<Event8<Perp>>() == 696);
+    pub enum Event7<E> { Diff { level: Level, px: u64, asset: u64, oid: u64, user: Address, way: Way }, Order(OrderChange), Twap(TwapChange), Many(Vec<E>), One(E), Outcome(Outcome), Done(Done<E>), Store(Store) }
+    pub enum Event8<E> { Diff { level: Level, px: u64, asset: u64, oid: u64, user: Address, way: Way }, Order(OrderChange), Twap(TwapChange), Many(Vec<E>), One(E), Outcome(Outcome), Another(E), Done(Done<E>), Store(Store) }
+    pub type Perp = Match; pub type Spot = Wide;
+    const _: () = assert!(size_of::<Side>() == 288 && size_of::<Match>() == 632 && size_of::<Done<Match>>() == 696 && size_of::<Event7<Match>>() == 696);
+    const _: () = assert!(std::mem::offset_of!(Done<Match>, way) == 0x292 && std::mem::offset_of!(Done<Match>, hash) == 0x293 && std::mem::offset_of!(Match, way) == 0x274);
+    #[repr(C)] pub struct Dex([u64; 162]);
+    pub struct Dexes(pub Vec<Dex>);
+    #[repr(C)] pub struct Users(u64);
+    /// Stand-in for the node's error enum: 112 bytes, alignment 16, a u16 tag and its own drop glue (0x44e0810).
+    #[derive(Debug)] #[repr(u16)] #[allow(dead_code)]
+    pub enum Failure {
+        A(String), B(String, String), C(Vec<String>), D(Box<Failure>), E(String, String, String), F(Vec<u64>, String), G(Vec<Vec<u8>>),
+        H(u128, u128, u128, String, String), I(Box<String>, String), J(Option<String>, Vec<Hash>), K(u64, String), L(u64, Vec<String>),
+        M(u64, u64, String), N(String, u64, String), O(u64, String, Vec<String>), NoDex = 0x156,
+    }
+    const _: () = assert!(size_of::<Failure>() == 112 && align_of::<Failure>() == 16);
+    impl Dexes { pub fn of(&self, asset: u64) -> &Dex { self.0.get((asset / 10_000) as usize).ok_or(Failure::NoDex).unwrap() } }
+    #[repr(C)] pub struct RawFill { pub w: [u64; 2], pub closed: Option<f64>, pub coin: String, pub dir: String, pub extra: Option<String>, pub m: [u64; 14], pub fee: f64, pub n: [u8; 19], pub builder: Option<Address>, pub z: [u64; 3] }
+    const _: () = assert!(size_of::<RawFill>() == 0x120);
 }
 pub use book::Event7 as BookEvent;

@@ -1,6 +1,7 @@
 //! Eight event recorders in front of the block header, and the drain at the end of a block.
 use base::records::Writer;
-use events::*;
+use events::{book::{Dex, Dexes, Done, Match, Users}, perp::{self, Meta}, *};
+use std::cell::Cell;
 use chrono::{NaiveDateTime, Utc};
 use node115_base::time::{utc_now, Sample};
 
@@ -20,6 +21,16 @@ pub struct Block { number: u64, time: Option<NaiveDateTime> }
 pub enum Head { Full(Full), Timed(Writer) }
 #[repr(C)]
 pub struct Market { name: String, writer: Writer, words: [u64; 19] }
+impl Market {
+    /// 0x50fd0e0: only its interface is modelled. By-value time and user are inferred from the caller.
+    pub fn matched<M>(&mut self, time: events::Time, user: Address, dex: &Dex) {
+        let line = (user, 1u64);
+        opaque(&raw const *self as *const u8);
+        opaque(&raw const time as *const u8);
+        long(&raw const line as *const u8);
+        opaque(&raw const *dex as *const u8);
+    }
+}
 
 #[repr(C)]
 pub struct Recorders {
@@ -86,17 +97,54 @@ impl<T: std::fmt::Debug> Recorder<T> {
 #[inline(never)]
 pub fn sends() {
     use std::hint::black_box as b;
-    b(Recorders::fill as *const ()); b(Recorders::record::<events::book::Perp> as *const ()); b(Recorders::record::<events::book::Spot> as *const ()); b(Recorders::change as *const ());
-    use events::book::*;
-    b(std::ptr::drop_in_place::<Event7<Perp>> as *const ()); b(std::ptr::drop_in_place::<Event7<Spot>> as *const ());
-    b(std::ptr::drop_in_place::<Event8<Perp>> as *const ()); b(std::ptr::drop_in_place::<Event8<Spot>> as *const ());
-    b(Recorders::builder as *const ());
+    b(Recorders::fill as *const ()); b(Recorders::record as *const ()); b(Recorders::change as *const ());
+    { use events::book::*; b(std::ptr::drop_in_place::<Event7<Perp>> as *const ()); b(std::ptr::drop_in_place::<Event7<Spot>> as *const ()); b(std::ptr::drop_in_place::<Event8<Perp>> as *const ()); b(std::ptr::drop_in_place::<Event8<Spot>> as *const ()); } b(Market::matched::<()> as *const ()); b(Recorders::builder as *const ());
     b(Recorder::<Trade>::send as *const ()); b(Recorder::<Fill>::send as *const ()); b(Recorder::<BookDiff>::send as *const ());
     b(Recorder::<OrderStatus>::send as *const ()); b(Recorder::<MiscEvent>::send as *const ());
     b(Recorder::<OracleUpdate>::send as *const ()); b(Recorder::<SystemAction>::send as *const ());
 }
 
 impl Recorders {
+    /// One side of a match, for the market line, the fills and the trades. A trade is not sent if fills are recorded.
+    #[inline]
+    fn done(&mut self, done: Done<Match>, meta: &Meta, users: &Users, dexes: &Dexes) {
+        if let Some(market) = &mut self.market {
+            let way = done.way;
+            let time = done.m.time;
+            let dex = dexes.of(done.m.asset);
+            market.matched::<()>(time, done.m.side(way).user, dex);
+        }
+        match (&mut self.fills, &mut self.trades) {
+            (Some(r), _) => {
+                let twap = done.m.side(done.way).twap;
+                let (user, raw) = perp::fill::<()>(&done, meta, users);
+                let (fee, closed, builder) = (raw.fee, raw.closed, raw.builder);
+                let mut body = perp::body(&raw);
+                body.builder = builder;
+                body.twap = twap;
+                body.fee = fee;
+                body.closed = closed;
+                r.send(self.delay, utc_now(), Fill(user, body), self.block);
+            }
+            (None, Some(r)) => {
+                let way = done.way;
+                let (asset, px) = (done.m.asset, done.m.px);
+                let index = Cell::new(asset);
+                let Done { m: Match { sides, sz, time, way: own, .. }, hash, a, b, .. } = done;
+                if way == own {
+                    let coin = Meta::name_of(asset, meta);
+                    let sides = perp::scale::<()>(sides, &index, meta);
+                    let coin = coin;
+                    let px = if px == 0 { 0.0 } else { perp::px_to_f64::<()>(px, asset, meta) };
+                    let sz = perp::sz_to_f64::<()>(sz, asset, meta);
+                    let hash = hash.unwrap_or_default();
+                    let trade = Trade { sides, coin, px, sz, hash, time, a, b, way: way as u8 };
+                    r.send(self.delay, utc_now(), trade, self.block)
+                }
+            }
+            _ => {}
+        }
+    }
     /// 0x51ce9b0. A TWAP change is sent at once.
     #[inline(never)]
     pub fn twap(&mut self, TwapChange { time, state, status, twap_id }: TwapChange) {
@@ -126,10 +174,18 @@ impl Recorders {
         }
     }
 
-    /// Stands for the dispatchers 0x51f9c70 and 0x51fa7a0, which tail-call `order` and drop the records they do not record.
+    /// 0x51f9c70. Hands one event of a block to the recorders that want it.
     #[inline(never)]
-    pub fn record<E>(&mut self, event: BookEvent<E>) {
-        match event { BookEvent::Order(change) => self.order(change), _ => {} }
+    pub fn record(&mut self, event: BookEvent<Match>, meta: &Meta, users: &Users, dexes: &Dexes) {
+        match event {
+            BookEvent::Diff { level, px, asset, oid, user, way } => if let Some(r) = &mut self.book_diffs {
+                r.send(self.delay, utc_now(), BookDiff { coin: meta.name(asset), px: meta.px(px, asset), level: meta.level(level, asset), oid, user, way: way as u8 }, self.block)
+            },
+            BookEvent::Order(change) => self.order(change),
+            BookEvent::Twap(change) => self.twap(change),
+            BookEvent::Done(d) => self.done(d, meta, users, dexes),
+            BookEvent::Many(_) | BookEvent::One(_) | BookEvent::Outcome(_) | BookEvent::Store(_) => {}
+        }
     }
     #[inline(never)]
     pub fn change(&mut self, change: TwapChange) { self.twap(change) }

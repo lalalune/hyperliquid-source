@@ -1,4 +1,4 @@
-# RE-010 #3917: block event recorders, five `send` instances, the TWAP and order entries, four event record drops and the end-of-block drain 0x51fd0d0
+# RE-010 #3917: block event recorders, five `send` instances, the TWAP and order entries, the dispatcher of the perpetual markets 0x51f9c70, four event record drops and the end-of-block drain 0x51fd0d0
 
 Target: Linux x86-64 node #115 `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Static comparison; neither ELF is executed.
@@ -14,9 +14,10 @@ Target: Linux x86-64 node #115 `artifacts/node/115/hl-node`, SHA-256
 | `0x51cae90..0x51cb28f` | 1,023 | 963 | 15 | `Recorder<Trade>::send` |
 | `0x51ce9b0..0x51cee15` | 1,125 | 1,037 | 22 | TWAP change, with `Recorder<Twap>::send` inlined; tail-called at 0x51f9cdb and 0x51fa80b |
 | `0x51cee20..0x51cf35c` | 1,340 | 1,262 | 20 | order change; tail-called at 0x51f9fab and 0x51faa2a |
+| `0x51f9c70..0x51fa79a` | 2,858 | 2,612 | 62 | perpetual markets: one book event to the recorders that want it; called by 0x593b2f0 (+0x38c) |
 | `0x51fd0d0..0x51fe96d` | 6,301 | 5,717 | 148 | drain of all eight recorders, called at 0x5488eab |
 
-Twelve windows, 18,282 bytes, equal outside relocation fields. They confirm the drain model in `src/bridge/src/finalized_withdrawal.rs`
+Thirteen windows, 21,140 bytes, equal outside relocation fields. They confirm the drain model in `src/bridge/src/finalized_withdrawal.rs`
 (`RecordingLedger::end_block`) and the element widths and writers of `RE-012-i3927-block-event-lines`, with these additions.
 
 ## What the functions do
@@ -68,6 +69,37 @@ drain:
   a bare writer at +8 and tag 3 is `None`. A plain four-variant enum compiles to a range test instead of the target's two equality tests.
 * RSI of the drain is never read.
 
+## The dispatcher 0x51f9c70
+
+```rust
+fn record(&mut self, event: BookEvent<Match>, meta: &Meta, users: &Users, dexes: &Dexes) {
+    match event {
+        Diff { level, px, asset, oid, user, way } => if the book diff recorder is set {
+            send(delay, utc_now(), BookDiff { coin: name_of(asset), px, level: sizes as f64, oid, user, way }, block)
+        }
+        Order(change) => self.order(change),          // 0x51cee20
+        Twap(change) => self.twap(change),            // 0x51ce9b0
+        Done(d) => {
+            if the market writer is set { market.matched(d.time, user of side d.way, dexes[asset / 10_000]) }
+            if fills are recorded { send(the fill of side d.way, with that side's TWAP id) }
+            else if trades are recorded and d.way is the match's own way { send(the trade with both sides) }
+        }
+        Many | One | Outcome | Store => {}            // released only
+    }
+}
+```
+
+* A match is reported once for each side. The fill recorder takes both reports. The trade recorder takes only the one whose side equals
+  the match's own (+0x274 against +0x292), and only if fills are not recorded.
+* An asset is split by 10,000 into a table number and an index. `name_of` (0x3915c40) gives an empty name if the number is not this
+  table's; the price conversion after it then panics at `l1/src/perp_meta.rs:163:38`. A missing dex table for the market line is an
+  error value unwrapped (`Failure`, tag 0x156).
+* The market line's function 0x50fd0e0 is modelled as taking the time and the user by value. This is inferred from the dispatcher alone:
+  with references the rebuilt body differs in its frame, its register use and both unwind paths. The interface looks the same in
+  machine code (four pointers), so 0x50fd0e0 itself does not prove it.
+* `matched`, `scale` and `fill` are generic (direct calls to hidden symbols). `name_of`, the order and TWAP entries and `body` are called
+  through the GOT.
+
 ## Checks
 
 `census.py` runs the operand check of `RE-010-alt-trading-state-json-decoders/census.py`. In addition, `--callees` requires that the callees
@@ -98,8 +130,11 @@ registered as rust-core and adds no first-party credit.
   from the stream names and the earlier packets.
 * `Recorder::send` compiled for `OracleUpdate` and `SystemAction` is not matched here, and no node address is identified for either.
 * The names `Pending`, `Done` and `Flush`, `builder`, `hash` and `status`, and the declaration order of the fields, are inferred. The target
-  fixes sizes, offsets, owned parts and which fields each arm moves. `Recorders::record` stands for the dispatchers 0x51f9c70 and
-  0x51fa7a0 and `Recorders::builder` for the line writer's use of the builder part; neither is a claim about their bodies.
+  fixes sizes, offsets, owned parts and which fields each arm moves. `Recorders::builder` stands for the line writer's use of the
+  builder part and is not a claim about a body.
+* The bodies of `Market::matched`, `perp::fill` and `perp::body` are placeholders behind the right interface. `perp::scale` and
+  `sz_to_f64` differ from the node here; their exact rebuilds are in RE-004-i3908-p02i-perp-scale and RE-004-i3908-assets-relocations.
+* The spot dispatcher 0x51fa7a0 is not matched.
 * Components follow the only inventory leads (`RE-001-node115-function-owners`; 0x51ca4e0 has none and goes with 0x51ca7d0). The owning
   crate is not proved. No gate changes.
 
