@@ -214,6 +214,19 @@ TYPEINFO_NAMES = {
 
 
 
+
+def _pinned(name, expected):
+    # STATE_* are the heap-state field offsets,
+    # PAIR/NODE/STRING_NODE/CLEANABLE_NODE/STATE
+    # sizes the freed block geometry and INSERTION_
+    # THRESHOLD_BYTES the final-sort split: rebound,
+    # fields were read at other offsets, blocks
+    # freed at other sizes, or the sort split at
+    # another byte count.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 _MISSING = object()
 
 
@@ -565,6 +578,8 @@ def final_insertion_sort(pairs, first=0, last=None):
     having left a sentinel; the observable result is a fully
     sorted array, which this model produces with the bounded
     walk)."""
+    _pinned('PAIR_SIZE', 16)
+    _pinned('INSERTION_THRESHOLD_BYTES', 256)
     last = _check_range(pairs, first, last)
     if (last - first) * PAIR_SIZE <= INSERTION_THRESHOLD_BYTES:
         return insertion_sort(pairs, first, last)
@@ -653,6 +668,7 @@ def cleanable_drain(mem, addr, fns, trace):
     size 0x20. The head storage itself is never freed here.
     `fns` maps function addresses to callables; `trace` records
     calls and frees."""
+    _pinned('CLEANABLE_NODE_SIZE', 32)
     _check_memory(mem)
     fn = mem.read_qword(addr)
     if fn == 0:
@@ -703,6 +719,7 @@ def tree_destroy(mem, node, trace, _seen=None):
     sibling chain, recursively destroy its +0x18 child subtree,
     free the node with size 0x28, and advance to the next
     sibling. A null node destroys nothing."""
+    _pinned('NODE_SIZE', 40)
     if _seen is None:
         _check_memory(mem)
         _seen = set()
@@ -856,6 +873,28 @@ def big_dispose(mem, control, fns):
     can make (pair disposers, Cleanable fns). Returns a trace
     dict: freed [(address, size)] in order, disposer_calls,
     cleanable_calls, tree_frees, and flags."""
+    _pinned('STATE_PTR_OFF', 56)
+    _pinned('STATE_STRING_LIST', 128)
+    _pinned('STATE_NODE_LIST', 96)
+    _pinned('STATE_VEC1_BEGIN', 0)
+    _pinned('STATE_VEC1_CAP', 16)
+    _pinned('STATE_VEC2_BEGIN', 24)
+    _pinned('STATE_VEC2_CAP', 40)
+    _pinned('STATE_VEC3_BEGIN', 48)
+    _pinned('STATE_VEC3_CAP', 64)
+    _pinned('STRING_NODE_SIZE', 48)
+    _pinned('NODE_SIZE', 40)
+    _pinned('STATE_SIZE', 232)
+    _pinned('STATE_FLAG', 184)
+    _pinned('STATE_PAIRS_BEGIN', 192)
+    _pinned('STATE_PAIRS_END', 200)
+    _pinned('STATE_PAIRS_CAP', 208)
+    _pinned('STATE_CLEANABLE', 152)
+    _pinned('STATE_CLEANABLE_ARG1', 160)
+    _pinned('STATE_CLEANABLE_ARG2', 168)
+    _pinned('STATE_CLEANABLE_NEXT', 176)
+    _pinned('CLEANABLE_NODE_SIZE', 32)
+    _pinned('PAIR_SIZE', 16)
     trace = {"freed": [], "disposer_calls": [], "cleanable_calls": [],
              "tree_frees": [], "pairs_sorted": [], "pairs_kept": [],
              "cleanable_drain_noop": 0, "chain_abandoned": False,
