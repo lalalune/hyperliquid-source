@@ -1081,6 +1081,8 @@ def lookup(table, key):
 
 def spec_fold(w, pos, length, init, cache, bug=None):
     """Sum of price * size over the assets pos..length of one dex, or None. Returns (ok, sum word, new pos) or a panic."""
+    if type(w) is not dict or type(pos) is not int or pos < 0 or type(length) is not int or length < 0 or type(init) is not int or not 0 <= init <= MASK[8] or type(cache) is not tuple or len(cache) != 2 or any(type(v) is not int or not 0 <= v <= MASK[8] for v in cache) or (bug is not None and bug not in SPEC_BUGS):
+        raise ValueError("spec_fold requires exact world dict, non-negative int pos/length, qword init/cache and a known bug or None")
     total = init
     dex = w["dex"]
     if bug == "fold_start_one":
@@ -1122,6 +1124,8 @@ def spec_fold(w, pos, length, init, cache, bug=None):
 
 
 def spec_pred(w, bug=None):
+    if type(w) is not dict or (bug is not None and bug not in SPEC_BUGS):
+        raise ValueError("spec_pred requires exact world dict and a known bug or None")
     asset = w["asset"]
     if w["mode_set"]:
         if bug == "set_always_false":
@@ -1404,6 +1408,8 @@ class Harness:
 
 
 def spec_for(w, bug=None):
+    if type(w) is not dict or w.get("kind") not in ("fold", "pred") or (bug is not None and bug not in SPEC_BUGS):
+        raise ValueError("spec_for requires exact world kind and a known bug or None")
     if w["kind"] == "fold":
         return spec_fold(w, w["pos"], w["length"], w["init"], w["cache"], bug)
     return spec_pred(w, bug)
@@ -1419,6 +1425,8 @@ KINDS = ("tree", "flat", "none")
 
 
 def pick_value(rng, special, small=None):
+    if type(special) not in (tuple, list) or not special or any(type(v) is not int or not 0 <= v <= MASK[8] for v in special) or (small is not None and (type(small) is not int or small <= 0)):
+        raise ValueError("pick_value requires exact non-empty qword special values and a positive int small or None")
     roll = rng.below(10)
     if roll < 5:
         return rng.pick(special)
@@ -1490,6 +1498,11 @@ def make_world(rng, kind):
 
 
 def label_for(w):
+    if type(w) is not dict or w.get("kind") not in ("fold", "pred"):
+        raise ValueError("label_for requires an exact world kind")
+    _fields = ("dex", "pos", "length") if w["kind"] == "fold" else ("asset",)
+    if any(type(w.get(k)) is not int or w[k] < 0 for k in _fields) or (w["kind"] == "pred" and type(w.get("mode_set")) is not bool):
+        raise ValueError("label_for requires exact non-negative int world fields")
     if w["kind"] == "fold":
         return "fold dex=%d pos=%d length=%d" % (w["dex"], w["pos"], w["length"])
     return "pred %s asset=%d" % ("set" if w["mode_set"] else "caps", w["asset"])
