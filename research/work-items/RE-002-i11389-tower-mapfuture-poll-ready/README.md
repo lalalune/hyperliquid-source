@@ -17,7 +17,7 @@ Observations (`build.log`, `offline.log`)
     as the RPC route service call and clone (`fp-evm-rpc`).
 
 Inference
-- axum 0.6.20 `Route::new` boxes `svc.map_response(IntoResponse::into_response)` with `BoxCloneService::new`, which
+- axum 0.6.20 `Route::new` (0.7.5 and 0.7.9 have the same body, inside a mutex) boxes `svc.map_response(IntoResponse::into_response)` with `BoxCloneService::new`, which
   wraps it in `MapFuture`. 0x6451398 is that box for the MethodRouter default 405 fallback (`service_fn` closure,
   all ZSTs), so 0x2e4c670 is the same generic instance the harness compiled.
 - 0x2e4c680 is the sibling instance for the 32-byte RPC route service S. S was not rebuilt here; the window reuses the
@@ -27,4 +27,5 @@ Inference
 Registered: 2 byte windows, 6 B raw-equal, ids `node115-i11389-tower-mapfuture-poll-ready-2e4c670` and `-2e4c680`.
 Reproduce: `python3 match.py` (reads files only, writes census.json). Rebuild the body: copy `harness/` to a scratch
 dir and run the commands in `build.log`.
-Unknowns: the concrete type of S in 0x6451368; the two vtables are not registered as data windows here.
+Unknowns: the axum release that owns these boxes (tower 0.4 BoxCloneService means axum 0.6 or 0.7; the harness used
+0.6.20 and the 3-byte body does not distinguish them; #115 also links axum 0.8.4 code elsewhere); the concrete type of S in 0x6451368; the two vtables are not registered as data windows here.

@@ -22,7 +22,7 @@ from fde_extents import fde_extents  # noqa: E402
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 SLOTS = ["drop", "size", "align", "poll_ready", "call", "clone_box"]
 CASES = [
-    (0x2E4C670, 0x6451398, "tower 0.4.13 <MapFuture<MapResponse<ServiceFn<axum 0.6.20 MethodRouter 405 fallback closure>, into_response>, BoxCloneService::new closure> as Service<Request<Body>>>::poll_ready (0x2e4c670), slot +24 of the ZST BoxCloneService vtable 0x6451398",
+    (0x2E4C670, 0x6451398, "tower 0.4.13 <MapFuture<MapResponse<ServiceFn<axum MethodRouter default 405 fallback closure>, into_response>, BoxCloneService::new closure> as Service<Request<Body>>>::poll_ready (0x2e4c670), slot +24 of the ZST BoxCloneService vtable 0x6451398 (tower 0.4 BoxCloneService, so axum 0.6/0.7; harness axum 0.6.20, minor version not fixed by these bytes)",
      "Rust 1.95.0 ThinLTO probe: axum 0.6.20 MethodRouter::new + tower 0.4.13 from crates.io source (harness/); compiled body of the same generic instance"),
     (0x2E4C680, 0x6451368, "tower 0.4.13 <MapFuture<MapResponse<S, into_response>, BoxCloneService::new closure> as Service<Request<Body>>>::poll_ready (0x2e4c680), S = the 32-byte RPC route service of BoxCloneService vtable 0x6451368 (S not rebuilt; its poll_ready is Ready(Ok(())))",
      "compiled body of tower 0.4.13 MapFuture::poll_ready (harness/, 405 fallback instance) reused for a sibling instance whose inner service S was not rebuilt"),
