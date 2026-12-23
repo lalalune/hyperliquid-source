@@ -1,0 +1,91 @@
+RE-008-node115-foundation-rpc-invalid-tx-error-display offline log. Commands run from the repository root on 2026-12-23. No captured binary was executed.
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ readelf -rW artifacts/node/115/hl-node | grep -E "^00000000064ec258|^00000000064ec268|^00000000064df6f0"
+00000000064df6f0  0000000000000008 R_X86_64_RELATIVE                         1680500
+00000000064ec258  0000000000000008 R_X86_64_RELATIVE                         5bd8880
+00000000064ec268  0000000000000008 R_X86_64_RELATIVE                         5bd84e0
+
+$ bash research/work-items/RE-008-node115-foundation-rpc-invalid-tx-error-display/build.sh 2>&1 | grep -c Finished
+2
+
+$ python3 research/work-items/RE-008-node115-foundation-rpc-invalid-tx-error-display/check.py
+RE-008 rpc-invalid-tx-error-display node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+work/rite-a size 1510 fields 61 field bytes 244 raw equal 1297 equal outside fields 1266 rejected flips 1266
+work/rite-b size 1510 fields 61 field bytes 244 raw equal 1297 equal outside fields 1266 rejected flips 1266
+OK
+
+$ python3 research/work-items/RE-008-node115-foundation-rpc-invalid-tx-error-display/bindings.py
+arms ['0x17', '0x2b6', '0x242', '0x27c', '0x1b1', '0x36a', '0x419', '0x299', '0x4b0', '0x1eb', '0x493', '0x194', '0x1ce', '0x3fc', '0x15a', '0x25f', '0x13d', '0x2f0', '0x456', '0x535', '0x32d', '0x3bf', '0x527', '0x552', '0x225', '0x208', '0x5c9', '0x103', '0x58f', '0x5ac', '0x4cd', '0x2d3', '0x4ea', '0x177', '0x120', '0xa9', '0xc6', '0x6c']
+0x36 fmt-fn '_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h0d4f8dc713df0511E' 0x5bdb5a0
+0x58 template 'nonce too low: next nonce {}, tx nonce {}' 0x0
+0x63 got-call '0x64df6f0' 0x0
+0x82 fmt-fn '_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h6f0427005525b93cE' 0x5bdb6a0
+0x95 template '{}' 0x0
+0xa0 got-call '0x64df6f0' 0x0
+0xb7 literal 'EIP-7702 authorization list has invalid fields' 0x0
+0xdc fmt-fn '_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h8fae363d387221b9E' 0x5bdb6d0
+0xef template 'transaction priority fee below minimum required priority fee {}' 0x0
+0xfa got-call '0x64df6f0' 0x0
+0x111 literal 'max_fee_per_blob_gas is not supported for blocks before the Cancun hardfork' 0x0
+0x12e literal 'EIP-7702 authorization list not supported' 0x0
+0x14b literal 'sender is not an EOA' 0x0
+0x168 literal 'max fee per gas higher than 2^256-1' 0x0
+0x185 literal 'blob transaction is a create transaction' 0x0
+0x1a2 literal 'transaction type not supported' 0x0
+0x1bf literal 'max initcode size exceeded' 0x0
+0x1dc literal 'max priority fee per gas higher than max fee per gas' 0x0
+0x1f9 literal 'intrinsic gas too high' 0x0
+0x216 literal 'transactions before Spurious Dragon should not have a chain ID' 0x0
+0x233 literal 'invalid chain ID' 0x0
+0x250 literal 'nonce has max value' 0x0
+0x26d literal 'max fee per gas less than block base fee' 0x0
+0x28a literal 'insufficient funds for transfer' 0x0
+0x2a7 literal 'gas uint64 overflow' 0x0
+0x2c4 literal 'nonce too high' 0x0
+0x2e1 literal 'blob transaction missing blob hashes' 0x0
+0x306 fmt-fn '_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h0d4f8dc713df0511E' 0x5bdb5a0
+0x319 template 'out of gas: gas required exceeds: {}' 0x0
+0x324 got-call '0x64df6f0' 0x0
+0x343 fmt-fn '_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h0d4f8dc713df0511E' 0x5bdb5a0
+0x356 template 'out of gas: gas exhausted during precompiled contract execution: {}' 0x0
+0x361 got-call '0x64df6f0' 0x0
+0x389 fmt-fn '_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hea2b77670cb8d545E' 0x5bda2d0
+0x3ab template 'insufficient funds for gas * price + value: have {} want {}' 0x0
+0x3b6 got-call '0x64df6f0' 0x0
+0x3d5 fmt-fn '_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h0d4f8dc713df0511E' 0x5bdb5a0
+0x3e8 template 'out of gas: invalid operand to an opcode: {}' 0x0
+0x3f3 got-call '0x64df6f0' 0x0
+0x40a literal 'max priority fee per gas higher than 2^256-1' 0x0
+0x42f fmt-fn '_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h0d4f8dc713df0511E' 0x5bdb5a0
+0x442 template 'gas required exceeds allowance ({})' 0x0
+0x44d got-call '0x64df6f0' 0x0
+0x46c fmt-fn '_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h0d4f8dc713df0511E' 0x5bdb5a0
+0x47f template 'out of gas: gas exhausted during memory expansion: {}' 0x0
+0x48a got-call '0x64df6f0' 0x0
+0x4a1 literal 'gas limit too high' 0x0
+0x4be literal 'intrinsic gas too low' 0x0
+0x4db literal 'blob hash version mismatch' 0x0
+0x500 fmt-fn '_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h0d4f8dc713df0511E' 0x5bdb5a0
+0x513 template 'blob transaction exceeds max blobs per block; got {}' 0x0
+0x51e got-call '0x64df6f0' 0x0
+0x531 got-jmp '0x64ec268' 0x0
+0x543 literal 'out of memory: memory limit exceeded during memory expansion' 0x0
+0x568 fmt-fn '_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hc11d35a7e7301e04E' 0x5bdb0c0
+0x57b template 'EVM error: {}' 0x0
+0x586 got-call '0x64df6f0' 0x0
+0x59d literal 'blob_versioned_hashes is not supported for blocks before the Cancun hardfork' 0x0
+0x5ba literal 'max fee per blob gas less than block blob gas fee' 0x0
+0x5d7 literal 'transactions before Berlin should not have access list' 0x0
+
+$ bash research/work-items/RE-008-node115-foundation-rpc-invalid-tx-error-display/control.sh
+control size 1428
+
+$ overlaps.py
+175864 windows 0 overlaps
+
+$ python3 /home/user/bin/regcheck.py
+regcheck: 1 windows checked, 0 problems
+
