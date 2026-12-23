@@ -1,0 +1,15 @@
+[package]
+name = "wp"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+[dependencies]
+ext = { path = "ext" }
+jem_abi = { path = "../../RE-002-node115-deps-wave-join/jem" }
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 16
+[workspace]
