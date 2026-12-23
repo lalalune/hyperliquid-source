@@ -49,13 +49,15 @@ def record(model, models, image, start, end):
     fixed = {f["offset"] + j for f in model["fields"] for j in range(4)}
     return dict(start=start, end=end, role=ROLE, target_body_sha256=digest(code), source_body_sha256=digest(body),
                 raw_equal=sum(a == b for a, b in zip(code, body)), outside=len(body) - len(fixed), callees=callees,
-                relocations=[dict(offset=f["offset"], type=f["kind"], addend=f["addend"]) for f in model["fields"]])
+                relocations=[dict(offset=f["offset"], type=f["kind"], addend=f["addend"]) for f in model["fields"]],
+                source_offset=0)
 
 
 def recheck(proof, image):
     m = proof["model"]
     require([(r["start"], r["end"]) for r in proof["records"]] == WINDOWS, "windows")
     for r in proof["records"]:
+        require(r["source_offset"] == 0, "shared body offset")
         start, end = r["start"], r["end"]
         code = image.read(start, end - start, ".text")
         edges = match(m, code, start, image)
