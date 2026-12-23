@@ -95,7 +95,8 @@ for index, bad in enumerate([8, 0, "je"]):
 model = Path("tools/memtable_iterator_step_fill_115.py")
 digest = hashlib.sha256(model.read_bytes()).hexdigest()
 assert digest in ("a33e619260223998f60792fea7a1eae54d9ad70a7e7f9c87d44828411aaca5ba",
-                  "d72f81b975fe2f8e7026e19e5d826f81e97d4546c3ece89466a6253e52587886")
+                  "d72f81b975fe2f8e7026e19e5d826f81e97d4546c3ece89466a6253e52587886",
+                  "851776cd801465e374f7a397f4f3aa42445e3bf4e7141965295d9904780f7edf")
 StepFill = runpy.run_path(str(model))["StepFill"]
 print("model", digest)
 for width in (1, 2, 4, 8):

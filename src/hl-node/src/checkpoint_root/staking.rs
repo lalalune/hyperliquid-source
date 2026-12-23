@@ -1,6 +1,10 @@
 //! Slot 9. The six-group tracker passes a collection of clocked maps
 //! and a single clocked map through the same value visitor (0x3714560).
-use super::{Stream, group, signature_trackers::Reader, word_leaf};
+use super::{
+    Stream, group,
+    signature_trackers::{Collection, Reader},
+    word_leaf,
+};
 use node115_abci::abci_hash::{ReductionNode, ReductionRow, blake3_hash};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -85,15 +89,15 @@ fn address_maps(reader: &mut Reader<'_>, entries: &[&[u8]]) -> Option<ReductionN
     let mut first = Stream::new();
     let mut second = Stream::new();
     for b in entries {
-        let rows = reader.records(&b[..32], 32)?;
+        let rows = Collection::StakeMembers.rows(reader, &b[..32])?;
         counts.word(rows.len() as u64);
         let mut seen = BTreeSet::new();
-        for row in rows {
-            if !seen.insert(&row[..20]) {
+        for (key, value) in rows {
+            if !seen.insert(key) {
                 return None;
             }
-            keys.append(&row[..20]);
-            words.append(&row[24..32]);
+            keys.append(key);
+            words.append(value);
         }
         first.append(&b[32..52]);
         second.append(&b[52..72]);
@@ -108,15 +112,15 @@ fn clocked(reader: &mut Reader<'_>, fields: &[&[u8]]) -> Option<ReductionNode> {
     let mut clocks = Stream::new();
     let mut entries = Vec::new();
     for b in fields {
-        let rows = reader.records(&b[..32], 104)?;
+        let rows = Collection::StakeValidators.rows(reader, &b[..32])?;
         counts.word(rows.len() as u64);
         let mut seen = BTreeSet::new();
-        for row in rows {
-            if !seen.insert(&row[..32]) {
+        for (key, value) in rows {
+            if !seen.insert(key) {
                 return None;
             }
-            keys.append(&row[..32]);
-            entries.push(&row[32..]);
+            keys.append(key);
+            entries.push(value);
         }
         clocks.time(&b[32..44]);
     }
@@ -135,12 +139,12 @@ pub(super) fn rows(image: &[u8], inputs: &BTreeMap<u64, &[u8]>) -> Option<Reduct
     let mut keys = Stream::new();
     let mut fields = Vec::new();
     let mut seen = BTreeSet::new();
-    for row in reader.records(&b[..32], 56)? {
-        if !seen.insert(&row[..8]) {
+    for (key, value) in Collection::StakeHistory.rows(&mut reader, &b[..32])? {
+        if !seen.insert(key) {
             return None;
         }
-        keys.append(&row[..8]);
-        fields.push(&row[8..]);
+        keys.append(key);
+        fields.push(value);
     }
     let clocks = if fields.is_empty() {
         None
