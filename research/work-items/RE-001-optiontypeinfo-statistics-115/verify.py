@@ -296,7 +296,7 @@ def main():
     rec = model.build_record(0, 3, 1)
     if (rec["+0x00"] != 0 or rec["+0x18"] != 0x606FA80
             or rec["+0x20"] != 0x60780A0 or rec["+0xa8"] != 22
-            or rec["+0xac"] != 3 or rec["+0xb0"] != 1):
+            or rec["+0xac"] != 3 or rec["+0xb0"] != 0x401):
         fail("model build_record mismatch")
     if model.builder_manager_call() != (0, []):
         fail("model builder manager call mismatch")

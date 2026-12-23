@@ -13,7 +13,7 @@ hooks resolve that option by name?
   a 0xb8-byte record: offset at +0x00 (esi), 16 zero bytes at
   +0x08, the create-hook pair at +0x18/+0x20, zeroes at +0x28..+0xa8,
   type 22 at +0xa8, verification at +0xac (edx), flags at +0xb0
-  (ecx). The hooks are the std::function manager `0x606fa80` and the
+  (ecx | 0x400). The hooks are the std::function manager `0x606fa80` and the
   invoker `0x60780a0`, copied from the GOT RELATIVE slots
   0x64eda58/0x64eda60 — link-time constants, not computed. The
   builder first fills an identical record as a stack temporary at
@@ -105,3 +105,14 @@ beyond their observed roles; the runtime content of the
 registrar-built global string at 0x6508980; whether the "id" fast
 path means "reset to default" or "release and return empty" in the
 caller's terms.
+
+## Correction: record flags
+
+- `builder-6071520.objdump.txt`: `6071526: 80 cd 04 or $0x4,%ch` sets bit
+  `0x400` in the incoming flags; `6071532: mov %ecx,%ebp` keeps the result and
+  `6071604: mov %ebp,0xc0(%rsp)` / `6071686: mov %ebp,0xb0(%rbx)` store it.
+  The installer's raw flags `1` therefore produce a stored `0x401`.
+- `build_record()` in `tools/optiontypeinfo_statistics_115.py` now applies the
+  OR. Not updated here: `records.json` names the source register only
+  (`ecx`), and the `+0xb0` check at `verify.py` line 299 is updated to expect `0x401` instead of the raw
+  value `1`; it must become `0x401` before that script passes again.

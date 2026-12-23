@@ -34,14 +34,21 @@ def test_builder_layout():
     check("reserved +0xa0 zero", rec["+0xa0"] == 0)
     check("type is 22", rec["+0xa8"] == 22)
     check("verification field", rec["+0xac"] == 3)
-    check("flags field", rec["+0xb0"] == 1)
+    # 0x6071526 `or $0x4,%ch` sets bit 0x400 before the store.
+    check("flags field", rec["+0xb0"] == 0x401)
     # The installing call site (0x6074d8f) uses offset 0,
     # verification 3, flags 1; a different caller would differ only
     # in those three fields.
     rec2 = m.build_record(0x40, 0, 2)
     check("offset varies", rec2["+0x00"] == 0x40)
     check("verification varies", rec2["+0xac"] == 0)
-    check("flags vary", rec2["+0xb0"] == 2)
+    check("flags vary", rec2["+0xb0"] == 0x402)
+    check("flags zero still shared",
+          m.build_record(0, 3, 0)["+0xb0"] == 0x400)
+    check("flags 0x400 idempotent",
+          m.build_record(0, 3, 0x400)["+0xb0"] == 0x400)
+    check("flags wrap at dword width",
+          m.build_record(0, 3, (1 << 32) + 1)["+0xb0"] == 0x401)
     check("hooks fixed", rec2["+0x18"] == 0x606FA80
           and rec2["+0x20"] == 0x60780A0 and rec2["+0xa8"] == 22)
 
