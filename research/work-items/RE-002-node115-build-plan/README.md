@@ -226,7 +226,7 @@ The [LLVM knob pairs](../RE-002-i11391-llvm-knob-pairs/README.md) widen that tes
 They cover the five inliner and ThinLTO-import options that harness packets set:
 `-inline-threshold`, `-import-instr-limit`, `-inline-cold-callsite-threshold`,
 `-inlinehint-threshold` and `-inlinecold-threshold`. The packet builds 18 one-knob
-variants twice. The two restated defaults give code byte-identical to base, and
+variants twice, and five further census options globally. The restated defaults give code byte-identical to base, and
 base reproduces 229 records. Every other variant reproduces fewer records (13 to
 227) and fewer whole-image FDEs.
 
