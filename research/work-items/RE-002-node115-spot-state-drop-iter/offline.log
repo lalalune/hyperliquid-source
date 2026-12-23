@@ -1,0 +1,36 @@
+RE-002 spot clearinghouse drop, by-value-iterator context (rust-core-p07): raw log, static only; the captured binary is never executed
+2026-12-23T16:27Z
+
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ sha256sum research/work-items/RE-002-node115-spot-state-drop-iter/probe/src/main.rs research/work-items/RE-002-node115-spot-state-drop-iter/probe/Cargo.toml research/work-items/RE-002-node115-spot-state-drop-iter/probe/Cargo.lock research/work-items/RE-002-node115-spot-state-drop-iter/build.sh research/work-items/RE-002-node115-spot-state-drop-iter/packet.json
+4a9a3601e49ea95f70ffe165552779d3113c2f878de323831e8b98207e75973f  research/work-items/RE-002-node115-spot-state-drop-iter/probe/src/main.rs
+65243bd2c7198e2ba8c48e677b455e78864e61f26170c982d3cdc0734bd1ea94  research/work-items/RE-002-node115-spot-state-drop-iter/probe/Cargo.toml
+d8c54173b383dbfffa3c7e654c584b786a981ca036637c5af1c506fe041cdcbf  research/work-items/RE-002-node115-spot-state-drop-iter/probe/Cargo.lock
+f460cc4b28322abe7ef6e776a714ef1a02936e5c4c448e86af93fe363badbd41  research/work-items/RE-002-node115-spot-state-drop-iter/build.sh
+47cae054d8cd7e3708b0a1a234db7601338163ec8616330cbd9b9d9d17222197  research/work-items/RE-002-node115-spot-state-drop-iter/packet.json
+
+$ bash research/work-items/RE-002-node115-spot-state-drop-iter/build.sh OUT
+
+$ nm -S OUT/objects/*.o | grep drop_in_place of Spot and SpotMeta   (sizes in hex: Spot = the RE-007 context, Spot<V168y> = this one)
+00000000000007c4 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCskJtjDDNiwoK_9statedrop8SpotMetaNtBJ_5V168xEEBJ_
+0000000000000e12 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCskJtjDDNiwoK_9statedrop4SpotEBI_
+0000000000000e62 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCskJtjDDNiwoK_9statedrop4SpotNtBJ_5V168yEEBJ_
+
+$ python3 -B research/work-items/RE-002-node115-spot-state-drop-iter/tools/packet.py research/work-items/RE-002-node115-spot-state-drop-iter --write --objects OUT/objects --lib OUT/lib
+objects 12 functions 214; free FDEs 2; hits 2 / 7364 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
+wrote 2 windows; superseded 0 ; matched but not taken: []
+
+$ python3 -B research/work-items/RE-002-node115-spot-state-drop-iter/tools/packet.py research/work-items/RE-002-node115-spot-state-drop-iter --rebuild --objects OUT/objects
+rebuild: all 1 distinct compiled bodies reproduced
+
+$ python3 -B research/work-items/RE-002-node115-spot-state-drop-iter/tools/packet.py research/work-items/RE-002-node115-spot-state-drop-iter --check
+    2 functions   7364 bytes  core (rustc 1.95.0) drop_in_place of the 0x5f0-byte spot clearinghouse state, context where the tree of the 0xa8-byte market rows (+0x318) is dropped as a by-value iterator (layout stand-ins)
+check: 2 functions, 7364 bytes, 6707 raw-equal, 0 differences outside 190 relocation fields
+operands: {'equal': 128, 'stand-in': 24, 'registered': 38} ; controls: 386 one-bit changes and 2 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields
+

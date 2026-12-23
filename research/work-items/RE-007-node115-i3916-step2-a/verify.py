@@ -469,6 +469,14 @@ def inspect(e, va, product, source_offset, before):
                 **results)
 
 
+def stable(value):
+    if isinstance(value, dict):
+        return {k: stable(v) for k, v in value.items() if not (k.startswith('linked') or k == 'symbol')}
+    if isinstance(value, list):
+        return [stable(v) for v in value]
+    return value
+
+
 def inputs():
     files = [HERE/'prune.rs', SRC/'Cargo.toml', SRC/'Cargo.lock', TAIL/'src/main.rs',
              TAIL/'px/src/lib.rs', TAIL/'px/Cargo.toml', DEQUE/'src/deque.rs',
@@ -489,7 +497,7 @@ def candidates(records):
         role = '24-byte mark' if marks else '20-byte user-state key'
         windows.append(dict(id=f'node115-i3916-step2-a-join-{va:x}',target='node115',
             component='risk' if marks else 'orderbook',dependency='vendored-crates',
-            label=f'Rayon join_context, {role} collection, two distinct unwind pads missing ({va:#x})',
+            label=f'Rayon join_context, {role} collection, two distinct unwind pads missing, unmatched same-extent candidate ({va:#x})',
             start=va,end=row['end'],target_body_sha256=row['target_body_sha256'],
             source_kind='Rust 1.95.0 post-ThinLTO object, owned Vec filter_map, unplaced',
             boundary_basis='Complete node #115 FDE and compiler STT_FUNC with matching FDE range and CFI',
@@ -537,7 +545,12 @@ def verify(top, write=False):
             data = (json.dumps(data,sort_keys=True,indent=2 if path=='candidates.json' else None)+'\n').encode()
         if write:
             (HERE/path).write_bytes(data)
-        assert (HERE/path).read_bytes()==data, path
+        if path == 'records.json':
+            # Linked addresses and hashed symbol names depend on the checkout path
+            # (Cargo path-dependency metadata), so only the rest must reproduce.
+            assert stable(json.loads((HERE/path).read_bytes()))==stable(json.loads(data)), path
+        else:
+            assert (HERE/path).read_bytes()==data, path
         print(path,sha(data))
 
 

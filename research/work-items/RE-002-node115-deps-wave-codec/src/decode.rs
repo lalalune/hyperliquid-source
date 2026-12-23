@@ -13,6 +13,17 @@ fn both<T: types::Both>() {
 }
 include!("cases.rs");
 
+/// Ok type of the three `Result<_, serde_json::Error>` drops at 0x3f1b650, 0x3f219a0 and 0x3f25bd0 (#11364). Their
+/// tail call at +0x3b goes to 0x3f3b450, which frees two strings, a vector of strings and an optional string and
+/// has no exception table. `VecDeque<String>` gives the same bytes, but its drop keeps a call-site row there.
+type Peer = (String, String, Option<String>, Vec<String>, u64, u64);
+#[inline(never)]
+pub fn peer() {
+    both::<Peer>();
+}
+#[used]
+static KEEP: fn() = peer;
+
 #[cfg(test)]
 mod tests {
     use super::types::*;

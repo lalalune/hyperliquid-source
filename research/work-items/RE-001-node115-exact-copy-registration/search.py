@@ -38,7 +38,14 @@ NAMED = {0x41d5000: ('<core::array::TryFromSliceError as core::fmt::Display>::fm
          0x16d44d0: ('anyhow object_ref::<http::error::Error> 0x16d44d0 (slot 1 of ErrorVTable 0x640a530; its dyn Error vtable 0x640a100 carries the registered '
                      'http::error::Error Debug/Display methods; RE-002-i11389-anyhow-errorvtable-types)'),
          0x16d44f0: ('anyhow object_ref::<url::parser::ParseError> 0x16d44f0 (slot 1 of ErrorVTable 0x640a560; its dyn Error vtable 0x640a1f0 carries the registered '
-                     'url::parser::ParseError Debug/Display methods; RE-002-i11389-anyhow-errorvtable-types)')}
+                     'url::parser::ParseError Debug/Display methods; RE-002-i11389-anyhow-errorvtable-types)'),
+         0x3c43780: "l1::spot_meta::SpotInfo rmp Serialize through another rmp writer instance (field and newtype strings tokens, SideMap, deploy_time, Time equal the source's; RE-004-i3908-rmp-dcopy-types)",
+         0x5a27f30: "l1::spot_meta::SpotInfo rmp Serialize through another rmp writer instance (field and newtype strings tokens, SideMap, deploy_time, Time equal the source's; RE-004-i3908-rmp-dcopy-types)",
+         0x44a5da0: "l1::perp_meta::PerpAssetInfo rmp Serialize through another rmp writer instance (field and newtype strings szDecimals, name, marginTableId, marginMode equal the source's; RE-004-i3908-rmp-dcopy-types)",
+         0x537f8a0: "l1::perp_meta::PerpAssetInfo rmp Serialize through another rmp writer instance (field and newtype strings szDecimals, name, marginTableId, marginMode equal the source's; RE-004-i3908-rmp-dcopy-types)",
+         0x5a268c0: "l1::perp_meta::PerpMeta rmp Serialize through another rmp writer instance (field and newtype strings universe, pdi, marginTableIdToMarginTable, collateralToken, collateralTokenName equal the source's; RE-004-i3908-rmp-dcopy-types)",
+         0x5b68120: 'SpotClearinghouse::evm_transfer_escrows L1Map field serializer, CGU3 instance (loads the same key string as the source; called by the SpotClearinghouse writer 0x5aefeb0; RE-004-i3908-rmp-dcopy-types)',
+         0x5b683d0: 'SpotClearinghouse::token_to_pending_evm_contract L1Map field serializer, CGU3 instance (loads the same key string as the source; called by the SpotClearinghouse writer 0x5aefeb0; RE-004-i3908-rmp-dcopy-types)'}
 PREFIX = {'strict': 'node115-xcopy-', 'differing': 'node115-dcopy-'}
 SHARDS = {'strict': 'research/byte-windows/exact-copies.json',
           'differing': 'research/byte-windows/exact-copies-differing-callees.json'}

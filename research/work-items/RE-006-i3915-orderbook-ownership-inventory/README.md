@@ -15,28 +15,28 @@ The identity gate needs a fixed list of orderbook functions. Can one be recorded
 [inventory.tsv](inventory.tsv) has one row for each function in any of five sources: the registered orderbook
 windows, functions with an `l1/src/book/` or `l1/src/slab/` `Location`, functions with a `books.rs` `Location`, the
 old inventory, and the current work list for this component. Numbers are from the registry at the time of the last
-`--write` (see [offline.log](offline.log)): 2026-12-23 (orderbook-lead run 17, registry of main at 62404cf92a), with the work list
+`--write` (see [offline.log](offline.log)): 2026-12-23 (orderbook-lead run 17, registry of main at 5f68698928), with the work list
 `/home/user/parts/orderbook-lead.tsv` (537 functions; an allocation by address, input only). Since the run-12 write the universe grew from 1,948 functions
-(3,192,828 B) to 1,992 (3,232,218 B), mostly windows the part workers registered (2026-12-19: 1,844, 3,010,102 B).
+(3,192,828 B) to 1,994 (3,233,714 B), mostly windows the part workers registered (2026-12-19: 1,844, 3,010,102 B).
 
 | Class | Functions | Bytes | Meaning |
 | --- | ---: | ---: | --- |
-| reviewed, first-party, orderbook | 1,518 | 1,862,559 | registered windows whose extent is a complete FDE |
+| reviewed, first-party, orderbook | 1,528 | 1,877,316 | registered windows whose extent is a complete FDE |
 | core file | 19 | 175,530 | not compared; names a file in `l1/src/book/` |
-| calls core | 22 | 104,610 | not compared; calls a core-file function directly, so a lead for orderbook |
+| calls core | 20 | 102,403 | not compared; calls a core-file function directly, so a lead for orderbook |
 | other file, exchange `impl_*` | 39 | 304,039 | not compared; names an `l1/src/exchange/impl_*` file, so a lead for exchange |
 | other file, other component | 26 | 228,185 | not compared; names a first-party file of another component (owner column), so not orderbook |
 | dispatch callee | 18 | 67,749 | not compared; every caller is a reviewed action-dispatch window, so not orderbook (owner open) |
 | caller component | 15 | 34,934 | not compared; every caller is a reviewed first-party window of one other component, so not orderbook (owner open) |
 | caller file | 25 | 107,293 | not compared; every caller names first-party files of one other component only, so not orderbook (owner open) |
-| read text | 3 | 17,762 | not compared; loads texts of another component's code (`read.tsv`, checked by the replay), so not orderbook |
-| accessor file | 63 | 134,992 | not compared; names only files whose code is inlined everywhere |
-| no file | 51 | 86,650 | not compared; names no first-party file |
+| read text | 6 | 30,316 | not compared; loads texts of another component's code, or has the callers named in `read.tsv` (checked by the replay), so not orderbook |
+| accessor file | 60 | 122,438 | not compared; names only files whose code is inlined everywhere |
+| no file | 45 | 75,596 | not compared; names no first-party file |
 | reviewed, other owner or library | 193 | 107,915 | in a source list, but not orderbook code |
 
-The accessor-file and no-file rows are open: 114 functions, 221,642 bytes. Until each has an owner, a total would be a guess.
-The first three rows, 1,559 functions (2,142,699 bytes), can be named today; the 65 other-file rows (532,224 bytes) are
-leads for other components and the 58 dispatch-callee, caller-component and caller-file rows (209,976 bytes) and the 3 read-text rows (17,762 bytes) are not orderbook; all
+The accessor-file and no-file rows are open: 105 functions, 198,034 bytes. Until each has an owner, a total would be a guess.
+The first three rows, 1,567 functions (2,155,249 bytes), can be named today; the 65 other-file rows (532,224 bytes) are
+leads for other components and the 58 dispatch-callee, caller-component and caller-file rows (209,976 bytes) and the 6 read-text rows (30,316 bytes) are not orderbook; all
 of these stay out of any orderbook total.
 
 **Owner move, run 11 (2026-12-22).** Seven windows of the open order tracker value types moved from `risk` to `orderbook`
@@ -56,25 +56,25 @@ its own commit and are not regenerated here.
 - **An exchange `impl_*` file is weaker.** The 15 reviewed references go to exchange, but `impl_trading.rs` and
   `impl_vault.rs` have no reviewed function at all. `research/components.json` assigns these files to exchange, also
   `impl_vault.rs`, which issue #3915 lists under vaults.
-- **A first-party file of another component excludes orderbook.** Of 1,148 reviewed windows that name a first-party
+- **A first-party file of another component excludes orderbook.** Of 1,184 reviewed windows that name a first-party
   file outside `l1/src/book/` and outside the accessor files (`books.rs`, `clearinghouses.rs`, `spot_meta.rs`,
-  `perp_dex.rs`, `perp_meta.rs`, `asset/pdi.rs`, `qtys/*`), 2 are orderbook, 1,033 belong to that file’s component and
-  113 to a third one (`other_component_file_rule` in `records.json`). So these rows are leads for the named component
+  `perp_dex.rs`, `perp_meta.rs`, `asset/pdi.rs`, `qtys/*`), 4 are orderbook, 1,062 belong to that file’s component and
+  118 to a third one (`other_component_file_rule` in `records.json`). So these rows are leads for the named component
   only; the owner column names it. The largest: three copies of a `vote_global.rs` body (135,006 B, action-wire) and
   the begin-block body 0x2bdf8f0 (46,769 B; names `begin_block.rs`, `dex_registry.rs`, `oracle.rs`, `bucket_guard.rs`).
 - **`books.rs`, `clearinghouses.rs`, `spot_meta.rs`, `perp_dex.rs` and `qtys/*` name no owner.** `books.rs` appears in 47
   reviewed orderbook functions and in 18 others. `records.json` has the counts for every file.
-- **A function that only action-dispatch windows call is not orderbook.** Of 112 reviewed windows whose every caller
-  is a reviewed action-dispatch window (dispatch windows themselves left out), 0 are orderbook: action-wire 10,
-  exchange 13, dex-registry 8, fees 4, staking 3, abci 2, bridge 1, vaults 1, foundation 7, library 63 (`dispatch_callee_rule` in
+- **A function that only action-dispatch windows call is not orderbook.** Of 117 reviewed windows whose every caller
+  is a reviewed action-dispatch window (dispatch windows themselves left out), 0 are orderbook: action-wire 11,
+  exchange 13, dex-registry 8, fees 4, staking 4, abci 4, assets 3, bridge 1, vaults 1, foundation 7, library 61 (`dispatch_callee_rule` in
   `records.json`). The owner column says `elsewhere` because the rule names no single owner. The largest rows are the
   order-batch handlers 0x5561980 and 0x55650b0 (14,115 B each) and 0x2c28f20 (13,643 B); each is called only from an
   action-dispatch wrapper (0x59d68f0, 0x59d6660, 0x2e41890) and calls 0x55f8b70 (`impl_trading.rs:401`). Issue #3915
   and the exchange lead route these three to exchange (inference, not decided by this rule). A row in this class can
   return to accessor or no file if a caller's review state changes; the replay counts that as a move.
-- **A function that only one other component calls is not orderbook.** Of 27,189 reviewed windows whose every caller
+- **A function that only one other component calls is not orderbook.** Of 27,554 reviewed windows whose every caller
   is a reviewed first-party window of a single component other than orderbook (functions reached through a pointer
-  left out), 54 are orderbook (0.20%), 6,325 belong to the callers' component, 1,263 to a third one and 19,547 are library
+  left out), 58 are orderbook (0.21%), 6,508 belong to the callers' component, 1,334 to a third one and 19,654 are library
   code (`caller_component_rule` in `records.json`). So the rule excludes orderbook but names no owner: the owner
   column says `elsewhere`. It is applied after the core-file, other-file, dispatch and calls-core rules, so a row that
   calls a core-file function stays a calls-core lead. Like the dispatch rule, a row can move if a caller's review state
@@ -82,8 +82,8 @@ its own commit and are not regenerated here.
 - **A function whose every caller names files of one other component is not orderbook.** For each caller, take the
   components of the non-accessor first-party files its own `Location`s name (none from `l1/src/book/`); if every
   caller names exactly one such component, the same for all callers and not orderbook, the row is `caller-file`.
-  Of 1,274 reviewed windows that meet this and not the caller-component rule (functions reached through a pointer left
-  out), 8 are orderbook (0.6%), 280 belong to the named component, 325 to a third one and 661 are library code
+  Of 1,254 reviewed windows that meet this and not the caller-component rule (functions reached through a pointer left
+  out), 7 are orderbook (0.6%), 277 belong to the named component, 334 to a third one and 636 are library code
   (`caller_file_rule` in `records.json`). Seven of the exceptions (run-12 snapshot) are book walks called by outcome or global exchange code
   (0x50ea570, 0x50eab10, 0x50eb8f0 and 0x57cbc20 from the `impl_outcome.rs` bodies 0x5af2180/0x5af3990; the
   `perp_op` bodies 0x2c3f390, 0x5593ec0, 0x559cb10), so a row here can still be a book helper: it is an exclusion with
@@ -96,14 +96,20 @@ its own commit and are not regenerated here.
   `Equivocation`, `TcBadQc`, `BadHeartbeatAck`): lead consensus. 0x2c55a20 and its copy 0x55c8fe0 (3,558 B each)
   check a spot token deployment (`missing token max_supply`, `vaults and subaccounts are not allowed`): lead exchange,
   which `components.json` gives deployment. The lead is not a registered owner.
-- **Callees help, on a small sample.** All 20 reviewed functions that call a core-file function directly, and name no
+  A `texts` entry `caller:0x...` instead names a direct caller the reason relies on, which the replay checks in the
+  call graph. Run 17: the three copies 0x2d1d880 (4,570 B), 0x5185700 and 0x51866a0 (3,992 B each) are each called by
+  exactly two reviewed windows, an abci `Hyperliquidity::ensure_orders gate` (0x2d1d600, 0x5185480, 0x5185200) and a
+  foundation timed bucket `hyperliquidity_ensure_orders` (0x2c7e0b0, 0x5617780, 0x5617ba0), and call order-book cancel
+  and best-price helpers (0x58e0b40, 0x50eb430 from 0x5185700). Lead l1-shared, which holds the registered
+  `Hyperliquidity` type windows (inference from caller labels written by other lanes; no text of their own).
+- **Callees help, on a small sample.** All 22 reviewed functions that call a core-file function directly, and name no
   core file themselves, are orderbook. These rows are still leads: order modification may belong to exchange.
-- **Callers do not help.** Of 1,943 reviewed functions that only orderbook functions call, 507 are orderbook, 100 belong
-  to other components and 1,336 are library code. Caller counts are recorded but decide nothing.
+- **Callers do not help.** Of 1,952 reviewed functions that only orderbook functions call, 511 are orderbook, 100 belong
+  to other components and 1,341 are library code. Caller counts are recorded but decide nothing.
 
 ## The old inventory is out of date
 
-Of its 749 functions, 60 are now reviewed as library code or another component, and 949 registered orderbook windows are missing from it.
+Of its 749 functions, 60 are now reviewed as library code or another component, and 951 registered orderbook windows are missing from it.
 It also took 189 functions because their neighbours were orderbook code, a rule later found right in
 [43 of 184 cases](../RE-001-node115-neighbour-attribution-test/README.md). Use this table instead for any denominator.
 
@@ -136,7 +142,8 @@ These counts are from a one-off join of the two tables and are not part of the r
 ## Next
 
 Settle the accessor-file and no-file rows, largest bytes first, by reading what each function does. Largest open
-(run 17 write): 0x2c22790 (10,692 B; `books.rs`, `spot_meta.rs`; one caller), 0x2d1d880 (4,570 B; `books.rs`), the
-three copies 0x2c509b0 / 0x55bef10 / 0x55c0010 (4,344 B each; `asset/pdi.rs`, `books.rs`, `dex_registry/perp...`) and
-0x5185700 / 0x51866a0 (3,992 B each; `books.rs`). Since run 12 the state clone 0x55ea030, 0x55556a0 / 0x55581e0,
-0x22e8390 are caller-file rows and 0x25fbb90 a read-text row (inventory.tsv).
+(run 17 write): 0x2c22790 (10,692 B; `books.rs`, `spot_meta.rs`; its one caller 0x22e8390 is a caller-file row, and
+it calls the spot preparation 0x23e88a0 three times, as the impl_outcome-called 0x55556a0 / 0x55581e0 call 0x58fe4d0:
+a lead for the outcome settlement, not decided), and the three copies 0x2c509b0 / 0x55bef10 / 0x55c0010 (4,344 B each;
+`asset/pdi.rs`, `books.rs`, `dex_registry/perp...`; PDI price ranges and best prices). Since run 12 the state clone
+0x55ea030, 0x55556a0 / 0x55581e0 and 0x22e8390 are caller-file rows and 0x25fbb90 a read-text row (inventory.tsv).

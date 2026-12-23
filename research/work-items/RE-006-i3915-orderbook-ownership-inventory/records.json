@@ -3,8 +3,8 @@
  "issue": 3915,
  "classes": {
   "accessor-file:unresolved": {
-   "functions": 63,
-   "bytes": 134992
+   "functions": 60,
+   "bytes": 122438
   },
   "caller-component:elsewhere": {
    "functions": 15,
@@ -15,8 +15,8 @@
    "bytes": 107293
   },
   "calls-core:orderbook": {
-   "functions": 22,
-   "bytes": 104610
+   "functions": 20,
+   "bytes": 102403
   },
   "core-file:orderbook": {
    "functions": 19,
@@ -27,8 +27,8 @@
    "bytes": 67749
   },
   "no-file:unresolved": {
-   "functions": 51,
-   "bytes": 86650
+   "functions": 45,
+   "bytes": 75596
   },
   "other-file:action-wire": {
    "functions": 3,
@@ -57,6 +57,10 @@
   "read-text:exchange": {
    "functions": 2,
    "bytes": 7116
+  },
+  "read-text:l1-shared": {
+   "functions": 3,
+   "bytes": 12554
   },
   "reviewed-first-party:abci": {
    "functions": 2,
@@ -103,8 +107,8 @@
    "bytes": 9293
   },
   "reviewed-first-party:orderbook": {
-   "functions": 1518,
-   "bytes": 1862559
+   "functions": 1528,
+   "bytes": 1877316
   },
   "reviewed-first-party:risk": {
    "functions": 21,
@@ -156,8 +160,8 @@
   }
  },
  "universe": {
-  "functions": 1992,
-  "bytes": 3232218
+  "functions": 1994,
+  "bytes": 3233714
  },
  "reviewed_owner_by_file": {
   "base/src/bucket_guard.rs": {
@@ -262,7 +266,7 @@
    "fees": 26,
    "info-api": 1,
    "risk": 15,
-   "vaults": 4
+   "vaults": 5
   },
   "l1/src/qtys/impl_sz.rs": {
    "assets": 6,
@@ -286,7 +290,7 @@
    "orderbook": 13,
    "risk": 14,
    "staking": 3,
-   "vaults": 6
+   "vaults": 7
   },
   "l1/src/spot_clearinghouse/cl_trait.rs": {},
   "l1/src/spot_meta.rs": {
@@ -300,15 +304,15 @@
   }
  },
  "all_callers_orderbook_rule": {
-  "library": 1336,
-  "orderbook": 507,
+  "library": 1341,
+  "orderbook": 511,
   "other first-party": 100
  },
  "calls_core_file_rule": {
-  "orderbook": 20
+  "orderbook": 22
  },
  "other_component_file_rule": {
-  "file component": 1061,
+  "file component": 1062,
   "orderbook": 4,
   "other": 118
  },
@@ -326,8 +330,8 @@
   "vaults": 1
  },
  "caller_component_rule": {
-  "caller component": 6507,
-  "library": 19647,
+  "caller component": 6508,
+  "library": 19654,
   "orderbook": 58,
   "third component": 1334
  },
@@ -641,7 +645,7 @@
     "orderbook"
    ]
   ],
-  "owned_windows_it_lacks": 949
+  "owned_windows_it_lacks": 951
  },
  "total_function_windows": null
 }

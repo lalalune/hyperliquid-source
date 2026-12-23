@@ -9,7 +9,13 @@
 use exchange::{
     assets::Pdi as Group,
     begin_block::{Bucket, FundingRow},
-    dex_registry::{registry::Pdi, schema::DexMetadata},
+    dex_registry::{
+        date_time_display::{Date, Time},
+        disabled_record::Timestamp,
+        disabled_state_codec::DisabledState,
+        registry::Pdi,
+        schema::{DexMetadata, Hip3Limits, Hip3Schema, Hip3State},
+    },
     funding_rate::Config,
     orchestrator::{Exchange, PerpDexClearinghouse},
 };
@@ -21,6 +27,13 @@ const VECTORS: &str = include_str!("data/distribute_funding_115.tsv");
 /// `=>`, the calls in order, each sample entry as key:capacity:length
 /// after the phase, and the byte-lock sites passed.
 const THROUGH: &str = include_str!("data/distribute_funding_through_115.tsv");
+/// two.py: one to three dexes with one to four funding rows, run to the
+/// phase end with the settlement cut: dex count, the row inputs (fields
+/// joined by `|`), `=>`, the rate inserts in call order, the missing keys,
+/// the settled dexes in order, the 0x51fc8f0 call count, the sample
+/// lengths after the phase per row (`/`-separated), and the number of
+/// mismatch diagnostics 0x4524e40.
+const TWO: &str = include_str!("data/distribute_funding_two_115.tsv");
 
 fn hex(s: &str) -> u64 {
     u64::from_str_radix(s, 16).unwrap()
@@ -255,6 +268,155 @@ fn edited_through_vectors_are_detected() {
             .map(|(i, l)| if i == row { l.replacen(from, to, 1) } else { l.to_owned() })
             .collect();
         let (_, failed) = through_failures(&(edited.join("\n") + "\n"));
+        assert_eq!(failed.len(), 1, "{from}");
+    }
+}
+
+fn hip3(i: usize) -> DexMetadata {
+    let ts = Timestamp {
+        date: Date::new(2025, 1).unwrap(),
+        time: Time::new(0, 0).unwrap(),
+    };
+    DexMetadata::Hip3 {
+        limits: Hip3Limits {
+            total_oi_cap2: 0,
+            oi_sz_cap_per_perp: 0,
+            max_transfer_ntl2: 0,
+            max_under_initial_margin_transfer_ntl2: 0,
+            daily_px_range: std::num::NonZeroU64::MIN,
+            max_n_users_with_positions: 0,
+        },
+        schema: Box::new(Hip3Schema {
+            name: format!("dex{i}"),
+            full_name: String::new(),
+            deployer: [i as u8; 20],
+            oracle_updater: None,
+            fee_recipient: None,
+            asset_to_oi_cap: Default::default(),
+            sub_deployers: Default::default(),
+        }),
+        state: Hip3State {
+            last_settlement_time: ts,
+            deploy_time: ts,
+            n_reserve_deployments_used: 0,
+            disabled_state: DisabledState::Na,
+            m: true,
+        },
+        backstop_liquidator_state: None,
+        ss: None,
+        df: None,
+    }
+}
+
+/// Lines of TWO whose Rust result differs.
+fn two_failures(text: &str) -> (usize, usize, Vec<String>) {
+    let (mut n, mut unequal, mut failed) = (0, 0, vec![]);
+    for line in text.lines() {
+        let (input, want) = line.split_once(" => ").unwrap();
+        let mut f = input.split(' ');
+        let ndex: usize = f.next().unwrap().parse().unwrap();
+        let cases: Vec<Case> = f.map(|r| parse(&format!("{} => - -", r.replace('|', " ")))).collect();
+        let w: Vec<&str> = want.split(' ').collect();
+        assert_eq!(w.len(), 6, "{line}");
+        let mut ex = Exchange::new();
+        for i in 0..ndex {
+            let ch = PerpDexClearinghouse {
+                funding_samples: cases.get(i).map(|c| c.samples.clone()).unwrap_or_default(),
+                ..Default::default()
+            };
+            if i == 0 {
+                let main = DexMetadata::Main {
+                    asset_to_recent_oi: vec![],
+                    override_max_oi_per_second: vec![],
+                    reset_recent_oi_bucket_guard: Default::default(),
+                    assets_at_open_interest_cap: Default::default(),
+                };
+                ex.dex_registry.register_main(main, ch).unwrap();
+            } else {
+                ex.dex_registry.register_hip3(hip3(i), ch).unwrap();
+            }
+        }
+        let rows: Vec<FundingRow> = cases
+            .iter()
+            .map(|c| FundingRow {
+                group: Group(c.dex),
+                item_count: c.count,
+                exclusions: &c.excluded,
+                config: Config {
+                    baselines: &c.interest,
+                    correction_bounds: &c.clamp,
+                    default_correction_bound: c.default,
+                    multipliers: &c.mult,
+                },
+            })
+            .collect();
+        let mut bucket = Bucket {
+            interval_ms: 1000.try_into().unwrap(),
+            last_bucket: 0,
+        };
+        let mut settled = vec![];
+        let batch = ex
+            .begin_block_with_funding(1, 43_200_000, &mut bucket, &rows, |pdi, _, _| {
+                settled.push(pdi.0.to_string());
+                Ok::<_, ()>(())
+            })
+            .unwrap()
+            .unwrap();
+        // The target inserts in row order; with keys 10000*dex+i that is
+        // ascending, the order of the Rust map.
+        let rates: Vec<String> = batch.rates.iter().map(|(k, v)| format!("{k}:{:016x}", v.to_bits())).collect();
+        let missing: Vec<String> = batch.missing_keys.iter().map(u64::to_string).collect();
+        let join = |v: &[String]| if v.is_empty() { "-".to_owned() } else { v.join(",") };
+        let paired = ndex.min(cases.len());
+        let resets: Vec<String> = (0..cases.len())
+            .map(|i| {
+                let lens: Vec<String> = if i < paired {
+                    let ch = &ex.dex_registry.get(Pdi(i)).unwrap().clearinghouse;
+                    ch.funding_samples.iter().map(|(k, v)| format!("{k}:{}", v.len())).collect()
+                } else {
+                    // Unpaired rows are never reached: their input lengths stay.
+                    cases[i].samples.iter().map(|(k, v)| format!("{k}:{}", v.len())).collect()
+                };
+                join(&lens)
+            })
+            .collect();
+        let got = [
+            join(&rates),
+            join(&missing),
+            join(&settled),
+            // One 0x51fc8f0 call per settlement.
+            settled.len().to_string(),
+            resets.join("/"),
+            // Assumed to return normally in Rust: one diagnostic in each loop.
+            if ndex == cases.len() { "0" } else { "2" }.to_owned(),
+        ];
+        if got.iter().zip(&w).any(|(a, b)| a != b) {
+            failed.push(format!("{line}\n  rust {}", got.join(" ")));
+        }
+        unequal += usize::from(ndex != cases.len());
+        n += 1;
+    }
+    (n, unequal, failed)
+}
+
+#[test]
+fn distribute_funding_two_dexes_match_the_target() {
+    let (n, unequal, failed) = two_failures(TWO);
+    assert_eq!((n, unequal), (20, 9));
+    assert!(failed.is_empty(), "{failed:#?}");
+}
+
+#[test]
+fn edited_two_dex_vectors_are_detected() {
+    // Settle order, a reset length of a paired row, and an unpaired row reset.
+    let edits: [(usize, &str, &str); 3] = [(0, " 0,1 2 ", " 1,0 2 "), (0, "/10000:0 ", "/10000:1 "), (2, "/10000:1 ", "/10000:0 ")];
+    for (row, from, to) in edits {
+        let edited: Vec<String> = TWO
+            .lines()
+            .enumerate()
+            .map(|(i, l)| if i == row { l.replacen(from, to, 1) } else { l.to_owned() })
+            .collect();
+        let (_, _, failed) = two_failures(&(edited.join("\n") + "\n"));
         assert_eq!(failed.len(), 1, "{from}");
     }
 }

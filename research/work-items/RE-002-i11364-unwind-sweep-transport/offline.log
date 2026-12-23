@@ -1,0 +1,118 @@
+# Raw log. OUT is a scratch directory (UNWIND_SWEEP_WORK); the sweep line below ran detached and its own log follows it.
+$ git rev-parse --short HEAD
+1df7f88114
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-transport/verify.py --open | head -1
+160 open transport windows
+$ python3 research/work-items/RE-002-i11364-unwind-sweep-transport/coverage.py   (before: this packet results.tsv absent)
+(True, False, 'equal', False) 22
+(True, False, 'equal', True) 23
+(True, False, 'none', False) 12
+(True, False, 'none', True) 89
+(True, True, 'equal', False) 21
+(True, True, 'equal', True) 6
+(True, True, 'none', False) 16
+(True, True, 'none', True) 43
+$ UNWIND_SWEEP_WORK=$OUT python3 -B research/work-items/RE-002-i11364-unwind-sweep-transport/verify.py --rustc-open --cargo-open --jobs 2
+rustc-open: 30 standalone .rs files across open packets (jobs=2)
+  rustc progress: 30/30 (compiled=5, new_windows=4, new_equal=4)
+cargo-open: 45 unbuilt Cargo.toml crates (min_open=1, jobs=2)
+  [1/45] (8w RE-012-node115-channel-forwarder-workers) research/work-items/RE-012-node115-channel-forwarder-workers/probe: fn=3457 bound=9 +win=3 +eq=3 92s 
+  [2/45] (8w RE-012-node115-transport-rejection-encode) research/work-items/RE-012-node115-transport-rejection-encode: fn=4026 bound=16 +win=1 +eq=1 112s 
+  [3/45] (7w RE-012-node115-timed-decode) research/work-items/RE-012-node115-timed-decode/harness: fn=963 bound=13 +win=7 +eq=7 16s 
+  [4/45] (5w RE-012-i3911-rwlock-maybe-block-in-place) research/work-items/RE-012-i3911-rwlock-maybe-block-in-place: fn=0 bound=0 +win=0 +eq=0 1s 
+  [5/45] (4w RE-012-node115-transport-message-encode) research/work-items/RE-012-node115-transport-message-encode: fn=6780 bound=54 +win=6 +eq=6 138s 
+  [6/45] (4w RE-012-i3911-net-utils-maybe-block-in-place-wave2) research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave2: fn=0 bound=0 +win=0 +eq=0 1s 
+  [7/45] (4w RE-012-i3911-net-utils-maybe-block-in-place-wave3) research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave3: fn=0 bound=0 +win=0 +eq=0 1s 
+  [8/45] (3w RE-012-node115-transport-greeting-formatters) research/work-items/RE-012-node115-transport-greeting-formatters: fn=437 bound=6 +win=4 +eq=4 6s 
+  [9/45] (3w RE-012-node115-transport-response-decode) research/work-items/RE-012-node115-transport-response-decode: fn=3760 bound=16 +win=6 +eq=6 88s 
+  [10/45] (3w RE-012-i3911-exchange-future-drops) research/work-items/RE-012-i3911-exchange-future-drops: fn=1393 bound=41 +win=60 +eq=60 23s 
+  [11/45] (2w RE-012-i3911-a-pool) research/work-items/RE-012-i3911-a-pool: fn=2706 bound=0 +win=0 +eq=0 67s 
+  [12/45] (2w RE-012-node115-tcp-reports) research/work-items/RE-012-node115-tcp-reports: fn=0 bound=0 +win=0 +eq=0 0s error: failed to download `serde_json v1.0.152`
+  [13/45] (2w RE-012-node115-tcp-write-polls) research/work-items/RE-012-node115-tcp-write-polls/body: fn=916 bound=22 +win=8 +eq=8 6s 
+  [14/45] (2w RE-012-node115-tcp-write-polls) research/work-items/RE-012-node115-tcp-write-polls/cleanup-tail: fn=797 bound=8 +win=0 +eq=0 8s 
+  [15/45] (2w RE-012-node115-tcp-write-polls) research/work-items/RE-012-node115-tcp-write-polls/lu: fn=3189 bound=23 +win=4 +eq=0 23s 
+  [16/45] (2w RE-012-node115-tcp-write-polls) research/work-items/RE-012-node115-tcp-write-polls/sys: fn=0 bound=0 +win=0 +eq=0 0s 
+  [17/45] (2w RE-012-node115-tcp-write-polls) research/work-items/RE-012-node115-tcp-write-polls/timed: fn=1146 bound=12 +win=0 +eq=0 7s 
+  [18/45] (2w RE-012-node115-tcp-write-polls) research/work-items/RE-012-node115-tcp-write-polls/wire: fn=71 bound=2 +win=0 +eq=0 1s 
+  [19/45] (2w RE-012-node115-rw-tracking-ctor) research/work-items/RE-012-node115-rw-tracking-ctor: fn=3161 bound=9 +win=3 +eq=1 72s 
+  [20/45] (2w RE-012-node115-ip-semaphore-constructor) research/work-items/RE-012-node115-ip-semaphore-constructor: fn=742 bound=31 +win=56 +eq=52 12s 
+  [21/45] (2w RE-012-node115-transport-consensus-decode) research/work-items/RE-012-node115-transport-consensus-decode: fn=3655 bound=11 +win=2 +eq=2 82s 
+  [22/45] (2w RE-012-i3911-b-write-sampling) research/work-items/RE-012-i3911-b-write-sampling: fn=3211 bound=19 +win=26 +eq=26 87s 
+  [23/45] (1w RE-012-node115-runtime-high-rpc-reply) research/work-items/RE-012-node115-runtime-high-rpc-reply/model: fn=456 bound=8 +win=4 +eq=4 8s 
+  [24/45] (1w RE-002-node115-config-median-user-state-readers) research/work-items/RE-002-node115-config-median-user-state-readers/harness: fn=423 bound=6 +win=0 +eq=0 19s 
+  [25/45] (1w RE-012-node115-transport-peer-placement) research/work-items/RE-012-node115-transport-peer-placement: fn=523 bound=9 +win=1 +eq=0 8s 
+  [26/45] (1w RE-012-node115-utc-cadence-order) research/work-items/RE-012-node115-utc-cadence-order: fn=1153 bound=40 +win=7 +eq=10 11s 
+  [27/45] (1w RE-012-node115-transport-visitor-placement) research/work-items/RE-012-node115-transport-visitor-placement: fn=444 bound=6 +win=0 +eq=0 7s 
+  [28/45] (1w RE-012-node115-rate-reload) research/work-items/RE-012-node115-rate-reload: fn=6104 bound=148 +win=5 +eq=5 59s 
+  [29/45] (1w RE-012-node115-client-deadlines) research/work-items/RE-012-node115-client-deadlines: fn=1047 bound=36 +win=11 +eq=9 8s 
+  [30/45] (1w RE-002-node115-tcp-traffic-order-link) research/work-items/RE-002-node115-tcp-traffic-order-link: fn=0 bound=0 +win=0 +eq=0 0s error: failed to download `serde_json v1.0.152`
+  [31/45] (1w RE-012-node115-transport-limited-decode) research/work-items/RE-012-node115-transport-limited-decode: fn=3753 bound=12 +win=0 +eq=0 89s 
+  [32/45] (1w RE-012-node115-transport-greeting-decode) research/work-items/RE-012-node115-transport-greeting-decode: fn=439 bound=5 +win=0 +eq=0 5s 
+  [33/45] (1w RE-012-node115-transport-shared-encode) research/work-items/RE-012-node115-transport-shared-encode: fn=1371 bound=21 +win=10 +eq=9 14s 
+  [34/45] (1w RE-012-node115-lz4-timing) research/work-items/RE-012-node115-lz4-timing: fn=1087 bound=24 +win=3 +eq=2 26s 
+  [35/45] (1w RE-012-i3911-stream-connect-and-drops) research/work-items/RE-012-i3911-stream-connect-and-drops: fn=775 bound=22 +win=1 +eq=1 13s 
+  [36/45] (1w RE-012-node115-transport-abci-decode) research/work-items/RE-012-node115-transport-abci-decode: fn=977 bound=11 +win=1 +eq=1 20s 
+  [37/45] (1w RE-012-node115-async-greeting) research/work-items/RE-012-node115-async-greeting: fn=1399 bound=34 +win=5 +eq=5 12s 
+  [38/45] (1w RE-012-node115-transport-evm-decode) research/work-items/RE-012-node115-transport-evm-decode: fn=946 bound=9 +win=0 +eq=0 11s 
+  [39/45] (1w RE-012-i3911-delay-table) research/work-items/RE-012-i3911-delay-table: fn=488 bound=9 +win=2 +eq=1 8s 
+  [40/45] (1w RE-012-i3911-writer-drain) research/work-items/RE-012-i3911-writer-drain: fn=535 bound=12 +win=2 +eq=3 6s 
+  [41/45] (1w RE-012-i3911-a-delay) research/work-items/RE-012-i3911-a-delay: fn=0 bound=0 +win=0 +eq=0 10s 
+  [42/45] (1w RE-012-i3911-a-frame-send) research/work-items/RE-012-i3911-a-frame-send: fn=474 bound=8 +win=3 +eq=3 11s 
+  [43/45] (1w RE-012-i3911-b-blocking-recv) research/work-items/RE-012-i3911-b-blocking-recv: fn=571 bound=7 +win=1 +eq=0 20s 
+  [44/45] (1w RE-012-node115-greeting-two-pass) research/work-items/RE-012-node115-greeting-two-pass/harness: fn=439 bound=7 +win=1 +eq=0 8s 
+  [45/45] (1w RE-012-node115-timed-acquire) research/work-items/RE-012-node115-timed-acquire: fn=0 bound=0 +win=0 +eq=0 1s error[E0432]: unresolved import `ip_semaphore::timing::Caden
+$ UNWIND_SWEEP_WORK=$OUT python3 -B research/work-items/RE-002-i11364-unwind-sweep-transport/verify.py --report  (run once after the sweep; output below is the final summary.json)
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "1.95.0 (59807616e 2026-04-14)",
+ "harnesses_attempted": 75,
+ "harnesses_with_functions": 42,
+ "totals": {
+  "open.equal": {
+   "windows": 58,
+   "fde_bytes": 3796,
+   "lsda_bytes": 2977,
+   "under_8_literal_bytes": 0
+  },
+  "open.padding": {
+   "windows": 5,
+   "fde_bytes": 372,
+   "lsda_bytes": 342,
+   "under_8_literal_bytes": 0
+  }
+ }
+}
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-transport/verify.py
+63 windows rechecked against #115 (0 no longer registered transport)
+{
+ "open.equal": {
+  "windows": 58,
+  "fde_bytes": 3796,
+  "lsda_bytes": 2977,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 5,
+  "fde_bytes": 372,
+  "lsda_bytes": 342,
+  "under_8_literal_bytes": 0
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior already equal: rejected
+control: one equal window dropped: rejected
+control: duplicate window row: rejected
+control: differing window claimed equal: rejected
+$ python3 research/work-items/RE-002-i11364-unwind-sweep-transport/coverage.py   (after)
+(True, False, 'equal', False) 26
+(True, False, 'equal', True) 49
+(True, False, 'none', False) 8
+(True, False, 'none', True) 58
+(True, False, 'padding', True) 5
+(True, True, 'equal', False) 28
+(True, True, 'equal', True) 27
+(True, True, 'none', False) 9
+(True, True, 'none', True) 22
+$ python3 tools/run_tests.py --only tests/test_unwind_sweep_transport_3911_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.
