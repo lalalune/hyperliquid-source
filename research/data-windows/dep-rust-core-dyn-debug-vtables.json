@@ -15,7 +15,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -44,7 +44,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 872,
+    "offset": 1224,
     "length": 32,
     "body_sha256": "db7f8e2aa97f8d230fc0a6c6d68184ecfee02f4bd2e94dcb331c0d3d54ca5fe8"
    },
@@ -73,7 +73,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -102,7 +102,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -114,6 +114,35 @@
     "pointer": [
      "data",
      3,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-63f98d0",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for core::num::TryFromIntError (no drop, size 0, method _RNvXs5_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_15TryFromIntErrorNtNtB9_3fmt5Debug3fmt at 0x14bb940)",
+   "section": ".data.rel.ro",
+   "address": 104831184,
+   "size": 32,
+   "target_body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1560,
+    "length": 32,
+    "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     4,
      "relocations"
     ]
    }
@@ -131,7 +160,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -142,7 +171,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     4,
+     5,
      "relocations"
     ]
    }
@@ -160,7 +189,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1120,
+    "offset": 1592,
     "length": 32,
     "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
    },
@@ -171,7 +200,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     5,
+     6,
      "relocations"
     ]
    }
@@ -189,7 +218,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 976,
+    "offset": 1392,
     "length": 32,
     "body_sha256": "b44becd2bc6a3a2302bdf7b6474a2634d6a98529548840eb6f6ab4219a517200"
    },
@@ -200,7 +229,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     6,
+     7,
      "relocations"
     ]
    }
@@ -218,7 +247,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 976,
+    "offset": 1392,
     "length": 32,
     "body_sha256": "b44becd2bc6a3a2302bdf7b6474a2634d6a98529548840eb6f6ab4219a517200"
    },
@@ -229,7 +258,65 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     7,
+     8,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-6401a28",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for char (no drop, size 4, method _RNvXsj_NtCsgEmfK2I1SDS_4core3fmtcNtB5_5Debug3fmt at 0x1689b70)",
+   "section": ".data.rel.ro",
+   "address": 104864296,
+   "size": 32,
+   "target_body_sha256": "b44becd2bc6a3a2302bdf7b6474a2634d6a98529548840eb6f6ab4219a517200",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1504,
+    "length": 32,
+    "body_sha256": "b44becd2bc6a3a2302bdf7b6474a2634d6a98529548840eb6f6ab4219a517200"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     9,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-6401f20",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for char (no drop, size 4, method _RNvXsj_NtCsgEmfK2I1SDS_4core3fmtcNtB5_5Debug3fmt at 0x1689b70)",
+   "section": ".data.rel.ro",
+   "address": 104865568,
+   "size": 32,
+   "target_body_sha256": "b44becd2bc6a3a2302bdf7b6474a2634d6a98529548840eb6f6ab4219a517200",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1504,
+    "length": 32,
+    "body_sha256": "b44becd2bc6a3a2302bdf7b6474a2634d6a98529548840eb6f6ab4219a517200"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     10,
      "relocations"
     ]
    }
@@ -247,7 +334,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 872,
+    "offset": 1224,
     "length": 32,
     "body_sha256": "db7f8e2aa97f8d230fc0a6c6d68184ecfee02f4bd2e94dcb331c0d3d54ca5fe8"
    },
@@ -258,7 +345,36 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     8,
+     11,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-6403fe8",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for core::alloc::LayoutError (no drop, size 0, method _RNvXsd_NtNtCsgEmfK2I1SDS_4core5alloc6layoutNtB5_11LayoutErrorNtNtB9_3fmt5Debug3fmt at 0x161bbd0)",
+   "section": ".data.rel.ro",
+   "address": 104873960,
+   "size": 32,
+   "target_body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1624,
+    "length": 32,
+    "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     12,
      "relocations"
     ]
    }
@@ -276,7 +392,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -287,7 +403,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     9,
+     13,
      "relocations"
     ]
    }
@@ -305,7 +421,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 904,
+    "offset": 1288,
     "length": 32,
     "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
    },
@@ -316,7 +432,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     10,
+     14,
      "relocations"
     ]
    }
@@ -334,7 +450,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 904,
+    "offset": 1288,
     "length": 32,
     "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
    },
@@ -345,7 +461,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     11,
+     15,
      "relocations"
     ]
    }
@@ -363,7 +479,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 904,
+    "offset": 1288,
     "length": 32,
     "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
    },
@@ -374,7 +490,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     12,
+     16,
      "relocations"
     ]
    }
@@ -392,7 +508,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 904,
+    "offset": 1288,
     "length": 32,
     "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
    },
@@ -403,7 +519,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     13,
+     17,
      "relocations"
     ]
    }
@@ -421,7 +537,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 904,
+    "offset": 1288,
     "length": 32,
     "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
    },
@@ -432,7 +548,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     14,
+     18,
      "relocations"
     ]
    }
@@ -450,7 +566,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 904,
+    "offset": 1288,
     "length": 32,
     "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
    },
@@ -461,7 +577,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     15,
+     19,
      "relocations"
     ]
    }
@@ -479,7 +595,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -490,7 +606,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     16,
+     20,
      "relocations"
     ]
    }
@@ -508,7 +624,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 872,
+    "offset": 1224,
     "length": 32,
     "body_sha256": "db7f8e2aa97f8d230fc0a6c6d68184ecfee02f4bd2e94dcb331c0d3d54ca5fe8"
    },
@@ -519,7 +635,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     17,
+     21,
      "relocations"
     ]
    }
@@ -537,7 +653,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1120,
+    "offset": 1592,
     "length": 32,
     "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
    },
@@ -548,7 +664,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     18,
+     22,
      "relocations"
     ]
    }
@@ -566,7 +682,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 976,
+    "offset": 1392,
     "length": 32,
     "body_sha256": "b44becd2bc6a3a2302bdf7b6474a2634d6a98529548840eb6f6ab4219a517200"
    },
@@ -577,7 +693,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     19,
+     23,
      "relocations"
     ]
    }
@@ -595,7 +711,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -606,7 +722,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     20,
+     24,
      "relocations"
     ]
    }
@@ -624,7 +740,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 976,
+    "offset": 1392,
     "length": 32,
     "body_sha256": "b44becd2bc6a3a2302bdf7b6474a2634d6a98529548840eb6f6ab4219a517200"
    },
@@ -635,7 +751,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     21,
+     25,
      "relocations"
     ]
    }
@@ -653,7 +769,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -664,7 +780,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     22,
+     26,
      "relocations"
     ]
    }
@@ -682,7 +798,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 976,
+    "offset": 1392,
     "length": 32,
     "body_sha256": "b44becd2bc6a3a2302bdf7b6474a2634d6a98529548840eb6f6ab4219a517200"
    },
@@ -693,7 +809,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     23,
+     27,
      "relocations"
     ]
    }
@@ -711,7 +827,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 872,
+    "offset": 1224,
     "length": 32,
     "body_sha256": "db7f8e2aa97f8d230fc0a6c6d68184ecfee02f4bd2e94dcb331c0d3d54ca5fe8"
    },
@@ -722,7 +838,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     24,
+     28,
      "relocations"
     ]
    }
@@ -740,7 +856,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -751,7 +867,36 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     25,
+     29,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-642fb20",
+   "target": "node115",
+   "component": "orderbook",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for core::num::TryFromIntError (no drop, size 0, method _RNvXs5_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_15TryFromIntErrorNtNtB9_3fmt5Debug3fmt at 0x2384d00)",
+   "section": ".data.rel.ro",
+   "address": 105052960,
+   "size": 32,
+   "target_body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1560,
+    "length": 32,
+    "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     30,
      "relocations"
     ]
    }
@@ -769,7 +914,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -780,7 +925,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     26,
+     31,
      "relocations"
     ]
    }
@@ -798,7 +943,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 872,
+    "offset": 1224,
     "length": 32,
     "body_sha256": "db7f8e2aa97f8d230fc0a6c6d68184ecfee02f4bd2e94dcb331c0d3d54ca5fe8"
    },
@@ -809,7 +954,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     27,
+     32,
      "relocations"
     ]
    }
@@ -827,7 +972,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -838,7 +983,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     28,
+     33,
      "relocations"
     ]
    }
@@ -856,7 +1001,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -867,7 +1012,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     29,
+     34,
      "relocations"
     ]
    }
@@ -885,7 +1030,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 936,
+    "offset": 1352,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -896,7 +1041,36 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     30,
+     35,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-6433560",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for core::num::TryFromIntError (no drop, size 0, method _RNvXs5_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_15TryFromIntErrorNtNtB9_3fmt5Debug3fmt at 0x2505b70)",
+   "section": ".data.rel.ro",
+   "address": 105067872,
+   "size": 32,
+   "target_body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1560,
+    "length": 32,
+    "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     36,
      "relocations"
     ]
    }
@@ -914,7 +1088,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -925,7 +1099,36 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     31,
+     37,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-643b448",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for core::num::TryFromIntError (no drop, size 0, method _RNvXs5_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_15TryFromIntErrorNtNtB9_3fmt5Debug3fmt at 0x2701b00)",
+   "section": ".data.rel.ro",
+   "address": 105100360,
+   "size": 32,
+   "target_body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1560,
+    "length": 32,
+    "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     38,
      "relocations"
     ]
    }
@@ -943,7 +1146,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -954,7 +1157,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     32,
+     39,
      "relocations"
     ]
    }
@@ -972,7 +1175,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -983,7 +1186,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     33,
+     40,
      "relocations"
     ]
    }
@@ -1001,7 +1204,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1012,7 +1215,36 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     34,
+     41,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-64447a0",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for core::num::TryFromIntError (no drop, size 0, method _RNvXs5_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_15TryFromIntErrorNtNtB9_3fmt5Debug3fmt at 0x294a3e0)",
+   "section": ".data.rel.ro",
+   "address": 105138080,
+   "size": 32,
+   "target_body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1560,
+    "length": 32,
+    "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     42,
      "relocations"
     ]
    }
@@ -1030,7 +1262,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1120,
+    "offset": 1592,
     "length": 32,
     "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
    },
@@ -1041,7 +1273,36 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     35,
+     43,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-6447488",
+   "target": "node115",
+   "component": "assets",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for core::num::TryFromIntError (no drop, size 0, method _RNvXs5_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_15TryFromIntErrorNtNtB9_3fmt5Debug3fmt at 0x2a5dd20)",
+   "section": ".data.rel.ro",
+   "address": 105149576,
+   "size": 32,
+   "target_body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1560,
+    "length": 32,
+    "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     44,
      "relocations"
     ]
    }
@@ -1059,7 +1320,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1070,7 +1331,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     36,
+     45,
      "relocations"
     ]
    }
@@ -1088,7 +1349,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1099,7 +1360,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     37,
+     46,
      "relocations"
     ]
    }
@@ -1117,7 +1378,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1128,7 +1389,36 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     38,
+     47,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-644dd58",
+   "target": "node115",
+   "component": "assets",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for core::num::TryFromIntError (no drop, size 0, method _RNvXs5_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_15TryFromIntErrorNtNtB9_3fmt5Debug3fmt at 0x2b7b850)",
+   "section": ".data.rel.ro",
+   "address": 105176408,
+   "size": 32,
+   "target_body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1560,
+    "length": 32,
+    "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     48,
      "relocations"
     ]
    }
@@ -1146,7 +1436,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1157,7 +1447,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     39,
+     49,
      "relocations"
     ]
    }
@@ -1175,7 +1465,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1186,7 +1476,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     40,
+     50,
      "relocations"
     ]
    }
@@ -1204,7 +1494,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1215,7 +1505,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     41,
+     51,
      "relocations"
     ]
    }
@@ -1233,7 +1523,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1244,7 +1534,123 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     42,
+     52,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-6461548",
+   "target": "node115",
+   "component": "assets",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for core::num::TryFromIntError (no drop, size 0, method _RNvXs5_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_15TryFromIntErrorNtNtB9_3fmt5Debug3fmt at 0x2ef3800)",
+   "section": ".data.rel.ro",
+   "address": 105256264,
+   "size": 32,
+   "target_body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1560,
+    "length": 32,
+    "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     53,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-6461638",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for core::num::TryFromIntError (no drop, size 0, method _RNvXs5_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_15TryFromIntErrorNtNtB9_3fmt5Debug3fmt at 0x2f04e40)",
+   "section": ".data.rel.ro",
+   "address": 105256504,
+   "size": 32,
+   "target_body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1560,
+    "length": 32,
+    "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     54,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-6468d40",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for core::num::TryFromIntError (no drop, size 0, method _RNvXs5_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_15TryFromIntErrorNtNtB9_3fmt5Debug3fmt at 0x35c22d0)",
+   "section": ".data.rel.ro",
+   "address": 105286976,
+   "size": 32,
+   "target_body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1560,
+    "length": 32,
+    "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     55,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-646a1c0",
+   "target": "node115",
+   "component": "fees",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for f64 (no drop, size 8, method _RNvXs6_NtNtCsgEmfK2I1SDS_4core3fmt5floatdNtB7_5Debug3fmt at 0x1688450)",
+   "section": ".data.rel.ro",
+   "address": 105292224,
+   "size": 32,
+   "target_body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1320,
+    "length": 32,
+    "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     56,
      "relocations"
     ]
    }
@@ -1262,7 +1668,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1273,7 +1679,36 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     43,
+     57,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-646eb58",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for core::num::TryFromIntError (no drop, size 0, method _RNvXs5_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_15TryFromIntErrorNtNtB9_3fmt5Debug3fmt at 0x37be220)",
+   "section": ".data.rel.ro",
+   "address": 105311064,
+   "size": 32,
+   "target_body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1560,
+    "length": 32,
+    "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     58,
      "relocations"
     ]
    }
@@ -1291,7 +1726,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1302,7 +1737,123 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     44,
+     59,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-6478138",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for core::num::TryFromIntError (no drop, size 0, method _RNvXs5_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_15TryFromIntErrorNtNtB9_3fmt5Debug3fmt at 0x3b829b0)",
+   "section": ".data.rel.ro",
+   "address": 105349432,
+   "size": 32,
+   "target_body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1560,
+    "length": 32,
+    "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     60,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-6482280",
+   "target": "node115",
+   "component": "assets",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for core::num::TryFromIntError (no drop, size 0, method _RNvXs5_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_15TryFromIntErrorNtNtB9_3fmt5Debug3fmt at 0x4125780)",
+   "section": ".data.rel.ro",
+   "address": 105390720,
+   "size": 32,
+   "target_body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1560,
+    "length": 32,
+    "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     61,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-6484120",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for core::num::TryFromIntError (no drop, size 0, method _RNvXs5_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_15TryFromIntErrorNtNtB9_3fmt5Debug3fmt at 0x41d5100)",
+   "section": ".data.rel.ro",
+   "address": 105398560,
+   "size": 32,
+   "target_body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1560,
+    "length": 32,
+    "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     62,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-6484220",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for char (no drop, size 4, method _RNvXsj_NtCsgEmfK2I1SDS_4core3fmtcNtB5_5Debug3fmt at 0x1689b70)",
+   "section": ".data.rel.ro",
+   "address": 105398816,
+   "size": 32,
+   "target_body_sha256": "b44becd2bc6a3a2302bdf7b6474a2634d6a98529548840eb6f6ab4219a517200",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1504,
+    "length": 32,
+    "body_sha256": "b44becd2bc6a3a2302bdf7b6474a2634d6a98529548840eb6f6ab4219a517200"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     63,
      "relocations"
     ]
    }
@@ -1320,7 +1871,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1331,7 +1882,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     45,
+     64,
      "relocations"
     ]
    }
@@ -1349,7 +1900,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1360,7 +1911,65 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     46,
+     65,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-648c598",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for core::num::TryFromIntError (no drop, size 0, method _RNvXs5_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_15TryFromIntErrorNtNtB9_3fmt5Debug3fmt at 0x43cce10)",
+   "section": ".data.rel.ro",
+   "address": 105432472,
+   "size": 32,
+   "target_body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1560,
+    "length": 32,
+    "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     66,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-648c6c0",
+   "target": "node115",
+   "component": "vaults",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for f64 (no drop, size 8, method _RNvXs6_NtNtCsgEmfK2I1SDS_4core3fmt5floatdNtB7_5Debug3fmt at 0x1688450)",
+   "section": ".data.rel.ro",
+   "address": 105432768,
+   "size": 32,
+   "target_body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1320,
+    "length": 32,
+    "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     67,
      "relocations"
     ]
    }
@@ -1378,7 +1987,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1389,7 +1998,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     47,
+     68,
      "relocations"
     ]
    }
@@ -1407,7 +2016,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1418,7 +2027,36 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     48,
+     69,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-6493768",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for core::num::TryFromIntError (no drop, size 0, method _RNvXs5_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_15TryFromIntErrorNtNtB9_3fmt5Debug3fmt at 0x4592980)",
+   "section": ".data.rel.ro",
+   "address": 105461608,
+   "size": 32,
+   "target_body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1560,
+    "length": 32,
+    "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     70,
      "relocations"
     ]
    }
@@ -1436,7 +2074,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1447,7 +2085,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     49,
+     71,
      "relocations"
     ]
    }
@@ -1465,7 +2103,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 936,
+    "offset": 1352,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1476,7 +2114,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     50,
+     72,
      "relocations"
     ]
    }
@@ -1494,7 +2132,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1505,7 +2143,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     51,
+     73,
      "relocations"
     ]
    }
@@ -1523,7 +2161,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1534,7 +2172,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     52,
+     74,
      "relocations"
     ]
    }
@@ -1552,7 +2190,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1563,7 +2201,65 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     53,
+     75,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-649de50",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for core::num::TryFromIntError (no drop, size 0, method _RNvXs5_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_15TryFromIntErrorNtNtB9_3fmt5Debug3fmt at 0x4e18390)",
+   "section": ".data.rel.ro",
+   "address": 105504336,
+   "size": 32,
+   "target_body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1560,
+    "length": 32,
+    "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     76,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-64a19d0",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for core::num::TryFromIntError (no drop, size 0, method _RNvXs5_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_15TryFromIntErrorNtNtB9_3fmt5Debug3fmt at 0x4fcd240)",
+   "section": ".data.rel.ro",
+   "address": 105519568,
+   "size": 32,
+   "target_body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1560,
+    "length": 32,
+    "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     77,
      "relocations"
     ]
    }
@@ -1581,7 +2277,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1592,7 +2288,36 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     54,
+     78,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-64a35e0",
+   "target": "node115",
+   "component": "orderbook",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for core::num::TryFromIntError (no drop, size 0, method _RNvXs5_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_15TryFromIntErrorNtNtB9_3fmt5Debug3fmt at 0x51322d0)",
+   "section": ".data.rel.ro",
+   "address": 105526752,
+   "size": 32,
+   "target_body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1560,
+    "length": 32,
+    "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     79,
      "relocations"
     ]
    }
@@ -1610,7 +2335,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1621,7 +2346,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     55,
+     80,
      "relocations"
     ]
    }
@@ -1639,7 +2364,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1650,7 +2375,36 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     56,
+     81,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-64aae60",
+   "target": "node115",
+   "component": "assets",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for core::num::TryFromIntError (no drop, size 0, method _RNvXs5_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_15TryFromIntErrorNtNtB9_3fmt5Debug3fmt at 0x543bf70)",
+   "section": ".data.rel.ro",
+   "address": 105557600,
+   "size": 32,
+   "target_body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1560,
+    "length": 32,
+    "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     82,
      "relocations"
     ]
    }
@@ -1668,7 +2422,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1679,7 +2433,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     57,
+     83,
      "relocations"
     ]
    }
@@ -1697,7 +2451,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1708,7 +2462,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     58,
+     84,
      "relocations"
     ]
    }
@@ -1726,7 +2480,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1737,7 +2491,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     59,
+     85,
      "relocations"
     ]
    }
@@ -1755,7 +2509,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 936,
+    "offset": 1352,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1766,7 +2520,36 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     60,
+     86,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-64b6790",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for core::num::TryFromIntError (no drop, size 0, method _RNvXs5_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_15TryFromIntErrorNtNtB9_3fmt5Debug3fmt at 0x5861ed0)",
+   "section": ".data.rel.ro",
+   "address": 105605008,
+   "size": 32,
+   "target_body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1560,
+    "length": 32,
+    "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     87,
      "relocations"
     ]
    }
@@ -1784,7 +2567,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1795,7 +2578,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     61,
+     88,
      "relocations"
     ]
    }
@@ -1813,7 +2596,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1824,7 +2607,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     62,
+     89,
      "relocations"
     ]
    }
@@ -1842,7 +2625,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1853,7 +2636,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     63,
+     90,
      "relocations"
     ]
    }
@@ -1871,7 +2654,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1882,7 +2665,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     64,
+     91,
      "relocations"
     ]
    }
@@ -1900,7 +2683,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1911,7 +2694,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     65,
+     92,
      "relocations"
     ]
    }
@@ -1929,7 +2712,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1940,7 +2723,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     66,
+     93,
      "relocations"
     ]
    }
@@ -1958,7 +2741,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 976,
+    "offset": 1392,
     "length": 32,
     "body_sha256": "b44becd2bc6a3a2302bdf7b6474a2634d6a98529548840eb6f6ab4219a517200"
    },
@@ -1969,7 +2752,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     67,
+     94,
      "relocations"
     ]
    }
@@ -1987,7 +2770,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1998,7 +2781,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     68,
+     95,
      "relocations"
     ]
    }
@@ -2016,7 +2799,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -2027,7 +2810,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     69,
+     96,
      "relocations"
     ]
    }
@@ -2045,7 +2828,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1120,
+    "offset": 1592,
     "length": 32,
     "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
    },
@@ -2056,7 +2839,65 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     70,
+     97,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-64c1d68",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for core::alloc::LayoutError (no drop, size 0, method _RNvXsd_NtNtCsgEmfK2I1SDS_4core5alloc6layoutNtB5_11LayoutErrorNtNtB9_3fmt5Debug3fmt at 0x5c4e0a0)",
+   "section": ".data.rel.ro",
+   "address": 105651560,
+   "size": 32,
+   "target_body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1624,
+    "length": 32,
+    "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     98,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-64c1e28",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for core::alloc::LayoutError (no drop, size 0, method _RNvXsd_NtNtCsgEmfK2I1SDS_4core5alloc6layoutNtB5_11LayoutErrorNtNtB9_3fmt5Debug3fmt at 0x5c4e220)",
+   "section": ".data.rel.ro",
+   "address": 105651752,
+   "size": 32,
+   "target_body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1624,
+    "length": 32,
+    "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     99,
      "relocations"
     ]
    }
@@ -2074,7 +2915,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 904,
+    "offset": 1288,
     "length": 32,
     "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
    },
@@ -2085,7 +2926,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     71,
+     100,
      "relocations"
     ]
    }
@@ -2103,7 +2944,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 936,
+    "offset": 1352,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -2114,7 +2955,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     72,
+     101,
      "relocations"
     ]
    }
@@ -2132,7 +2973,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 1008,
+    "offset": 1424,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -2143,7 +2984,36 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     73,
+     102,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-dyn-debug-vtable-64c6558",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "core::fmt::Debug trait-object vtable for core::num::TryFromIntError (no drop, size 0, method _RNvXs5_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_15TryFromIntErrorNtNtB9_3fmt5Debug3fmt at 0x5cef5a0)",
+   "section": ".data.rel.ro",
+   "address": 105669976,
+   "size": 32,
+   "target_body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
+    "encoding": "binary",
+    "offset": 1560,
+    "length": 32,
+    "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); the method word is a zero-filled R_X86_64_RELATIVE slot whose addend comes from #115 .rela.dyn",
+   "boundary_basis": "Complete 32-byte dyn Debug vtable (null drop, size, align, fmt); the fmt word points at the start of a registered byte window that names the probe method symbol",
+   "evidence": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
+    "pointer": [
+     "data",
+     103,
      "relocations"
     ]
    }
@@ -2161,7 +3031,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/probe.o",
     "encoding": "binary",
-    "offset": 904,
+    "offset": 1288,
     "length": 32,
     "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
    },
@@ -2172,7 +3042,7 @@
     "path": "research/work-items/RE-002-node115-core-dyn-debug-vtables/records.json",
     "pointer": [
      "data",
-     74,
+     104,
      "relocations"
     ]
    }
