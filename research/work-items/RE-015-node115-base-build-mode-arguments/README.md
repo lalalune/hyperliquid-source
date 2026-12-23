@@ -1,7 +1,9 @@
 # RE-015 node #115 base build_mode argument summary 0x1568de0 (partial)
 
-Status: **partial, not matched, no window registered.** The rebuild agrees with the node in frame size and
-in the ordered list of calls, but not in register assignment or block placement, and it is 35 bytes longer.
+Status: **partial, not matched.** The rebuild agrees with the node in frame size and in the ordered list of calls,
+but not in register assignment or block placement, and it is 35 bytes longer. Since run 11 (2026-12-22) it is registered
+as the unmatched extent-mismatch candidate node115-foundation-build-mode-arguments-1568de0 (fp-foundation.json):
+the source is the committed linked body ours.bin (2,399 B) of the default harness build, checked by extract.py --check.
 
 Target: node #115 `0x1568de0..0x156971c` (2,364 B, 538 instructions), the initializer of the base
 `build_mode` LazyLock (component foundation, base crate region; see `src/node115-base/src/build_mode.rs`).
@@ -58,6 +60,13 @@ frame 0x128 equal; call sequence equal.
   r14 = 0x80 mask / found flag, rbp/r12/r13 = cap/ptr/len of `arg`). The size difference comes from that register choice
   (REX and SIB encodings) and padding.
 
+- Run 11 sweep (sweep.sh, output in offline.log): five more source-surface variants (neg.rs negated
+  starts_with instead of continue, asstr.rs, letexpr.rs borrowed slice then to_owned, strfrom.rs String::from,
+  into.rs) give identical numbers (2,399 B, 497/294). Base codegen-units 4, 8, 16 and 32 are identical;
+  2 gives 2,393 B and 538 instructions (the node count) but mnemonic LCS 496, operand-exact 293; 1 gives 2,169 B.
+  inline-threshold=205 gives 2,553 B (frame 0xd8), target-cpu=x86-64-v2 2,383 B with the slash memrchr out of line,
+  debuginfo=1 no change. The remaining gap is not in these source spellings or knobs.
+
 ## Unknowns
 
 - Which source or build difference changes the block frequencies that decide the loop placement and register assignment.
@@ -70,6 +79,9 @@ P=research/work-items/RE-015-node115-base-build-mode-arguments
 $P/build.sh $OUT                                  # prints the binary path
 python3 $P/compare.py $OUT/target/release/build_mode_app
 $P/build.sh $OUT $P/harness/variants/open_range.rs
+python3 $P/extract.py $OUT/target/release/build_mode_app
+python3 $P/extract.py --check
+bash $P/sweep.sh $OUT2
 ```
 Needs rustc/cargo 1.95.0 and the crates.io registry cache for tikv-jemallocator 0.6.0 (offline).
 offline.log records every command and output behind the numbers above.
