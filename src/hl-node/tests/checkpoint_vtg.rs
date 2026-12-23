@@ -490,3 +490,95 @@ fn inner_choice_refuses_unknown_ordinals_missing_buffers_and_the_spare_tag() {
     put(&mut raw, 0, 0x61);
     reject(&raw);
 }
+
+const DELAYED: &str =
+    include_str!("../../../research/work-items/RE-009-node115-delayed-shared-actions/oracle.json");
+
+fn action_report(samples: &[Value]) -> Node115RootReport {
+    let mut image = vec![0; 0x42c8];
+    put(&mut image, 0x28, 41);
+    put(&mut image, 0x4270, 37);
+    let n = samples.len() as u64;
+    let mut buffers = BTreeMap::new();
+    let mut rows = vec![0; 328 * samples.len()];
+    for (raw, sample) in rows.chunks_exact_mut(328).zip(samples) {
+        let data = bytes(sample[0].as_str().unwrap());
+        assert!(data.len() <= 240);
+        raw[16..16 + data.len()].copy_from_slice(&data);
+        for entry in sample[1].as_array().unwrap() {
+            let id = entry[0].as_u64().unwrap();
+            assert!(id > 2);
+            assert!(
+                buffers
+                    .insert(id, bytes(entry[1].as_str().unwrap()))
+                    .is_none()
+            );
+        }
+    }
+    ring(&mut image, 0x40c0, 1, 1);
+    let mut schedule = vec![0; 40];
+    put(&mut schedule, 16, n);
+    put(&mut schedule, 24, 2);
+    put(&mut schedule, 32, n);
+    buffers.insert(1, schedule);
+    buffers.insert(2, rows);
+    let data = buffers.iter().map(|(k, v)| (*k, v.as_slice())).collect();
+    Node115RootReport::from_compact_exchange_with_allocations(&image, 41, &data).unwrap()
+}
+fn compare_action(oracle: &str, shared: bool) -> usize {
+    let doc: Value = serde_json::from_str(oracle).unwrap();
+    let all = doc["cases"].as_object().unwrap();
+    for (indices, expected) in all {
+        let input: Vec<_> = indices
+            .split(',')
+            .map(|i| doc["samples"][i.parse::<usize>().unwrap()].clone())
+            .collect();
+        let report = action_report(&input);
+        let Some(CaptureSlot::Value(top)) = report.slots().nth(41).unwrap().capture else {
+            panic!("missing slot 41 for {indices}")
+        };
+        let mut node = top;
+        for index in [0, 1, 0, 1].into_iter().chain(shared.then_some(20)) {
+            let ReductionNode::Nested(children) = node else {
+                panic!("expected action branch")
+            };
+            node = &children
+                .iter()
+                .find(|row| row.index == index)
+                .unwrap()
+                .value;
+        }
+        assert_eq!(
+            encode_reduction_node(node).unwrap(),
+            bytes(expected[0].as_str().unwrap()),
+            "{indices}"
+        );
+        assert_eq!(
+            compute_reduction_node_root(node).unwrap().as_slice(),
+            bytes(expected[1].as_str().unwrap()),
+            "{indices}"
+        );
+    }
+    all.len()
+}
+
+#[test]
+fn delayed_units_and_shared_payloads_match_the_action_visitor() {
+    assert_eq!(compare_action(DELAYED, false), 10);
+}
+#[test]
+fn delayed_shared_values_reproduce_the_vtg_collectors() {
+    for oracle in [
+        SMALL,
+        MAPS,
+        SEQUENCES,
+        RECORDS,
+        GROUPS,
+        NESTED_MAPS,
+        VOTE_P,
+        THREE_WAY,
+        INLINE,
+    ] {
+        assert!(compare_action(oracle, true) > 0);
+    }
+}

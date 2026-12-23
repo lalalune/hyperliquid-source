@@ -1,8 +1,12 @@
-//! Slot 41. Only the complete, explicitly selected action layouts in
-//! RE-009-i11359-compact-action-delayer are accepted. The enum tag stream
-//! uses logical variant indices rather than the resident discriminants.
-use super::{Stream, group, signature_trackers::Reader, word_leaf};
-use node115_abci::abci_hash::{ReductionNode, ReductionRow};
+//! Slot 41. Only complete action layouts are accepted. The tag stream
+//! uses logical variant indices. Low words select a shared VTG payload.
+use super::{
+    Stream, group,
+    signature_trackers::{Collection, Reader},
+    vtg::p_value,
+    word_leaf,
+};
+use node115_abci::abci_hash::{ReductionNode, ReductionRow, vtg_tracker::reduce_p_values};
 use std::collections::{BTreeMap, BTreeSet};
 
 fn word(b: &[u8], at: usize) -> u64 {
@@ -38,8 +42,16 @@ fn option_words(rows: &[&[u8]]) -> Option<ReductionNode> {
     Some(group([data.finish(), tags.finish()]))
 }
 
-fn payload(variant: u64, rows: &[&[u8]]) -> Option<ReductionNode> {
+fn payload(reader: &mut Reader<'_>, variant: u64, rows: &[&[u8]]) -> Option<ReductionNode> {
     let value = match variant {
+        0 | 5 | 64 | 72 => ReductionNode::Nested(vec![]),
+        20 => {
+            let values = rows
+                .iter()
+                .map(|b| p_value(reader, b))
+                .collect::<Option<Vec<_>>>()?;
+            reduce_p_values(&values)
+        }
         18 => group([Some(option_words(rows)?)]),
         28 => {
             let mut zeros = Stream::new();
@@ -85,24 +97,25 @@ fn payload(variant: u64, rows: &[&[u8]]) -> Option<ReductionNode> {
     Some(value)
 }
 
-fn actions(rows: &[&[u8]]) -> Option<ReductionNode> {
+fn actions(reader: &mut Reader<'_>, rows: &[&[u8]]) -> Option<ReductionNode> {
     let mut variants: BTreeMap<u64, Vec<&[u8]>> = BTreeMap::new();
     let mut tags = Stream::new();
     for b in rows {
-        // The native fallback for smaller tags is variant 20, which
-        // has no supported payload here. It must stay unavailable.
-        let index = word(b, 16).checked_sub(0x86)?;
+        // 0x3714e60 passes the entire 240-byte value for child 20.
+        // Other data-bearing children skip the resident word.
+        let index = word(b, 16).checked_sub(0x86).unwrap_or(20);
+        let start = if index == 20 { 16 } else { 24 };
         if index >= 92 {
             return None;
         }
-        variants.entry(index).or_default().push(&b[24..256]);
+        variants.entry(index).or_default().push(&b[start..256]);
         tags.word(index);
     }
     let mut children = Vec::new();
     for (index, members) in variants {
         children.push(ReductionRow {
             index,
-            value: payload(index, &members)?,
+            value: payload(reader, index, &members)?,
         });
     }
     children.push(ReductionRow {
@@ -112,7 +125,7 @@ fn actions(rows: &[&[u8]]) -> Option<ReductionNode> {
     Some(ReductionNode::Nested(children))
 }
 
-fn delayed(rows: &[&[u8]]) -> Option<ReductionNode> {
+fn delayed(reader: &mut Reader<'_>, rows: &[&[u8]]) -> Option<ReductionNode> {
     let [address, first, second, byte] = columns(rows, [(272, 20), (256, 8), (264, 8), (292, 1)]);
     let mut wide = Stream::new();
     let mut short = Stream::new();
@@ -128,7 +141,7 @@ fn delayed(rows: &[&[u8]]) -> Option<ReductionNode> {
     let source = group([wide.finish(), short.finish(), tags.finish()]);
     Some(group([
         address,
-        Some(actions(rows)?),
+        Some(actions(reader, rows)?),
         Some(group([first, second])),
         byte,
         Some(option_words(rows)?),
@@ -141,18 +154,18 @@ fn schedule(reader: &mut Reader<'_>, field: &[u8]) -> Option<ReductionNode> {
     let mut seen = BTreeSet::new();
     let mut counts = Stream::new();
     let mut entries = Vec::new();
-    for row in reader.records(field, 40)? {
-        if !seen.insert(&row[..12]) {
+    for (key, value) in Collection::Schedule.rows(reader, field)? {
+        if !seen.insert(key) {
             return None;
         }
-        keys.time(&row[..12]);
-        counts.append(&row[32..40]);
-        entries.extend(reader.vector(&row[16..40], 328)?.chunks_exact(328));
+        keys.time(key);
+        counts.append(&value[16..24]);
+        entries.extend(reader.vector(value, 328)?.chunks_exact(328));
     }
     let records = if entries.is_empty() {
         None
     } else {
-        Some(delayed(&entries)?)
+        Some(delayed(reader, &entries)?)
     };
     let lists = counts.finish().map(|n| group([records, Some(n)]));
     Some(group([
@@ -166,15 +179,20 @@ fn addresses(reader: &mut Reader<'_>, field: &[u8], timed: bool) -> Option<Reduc
     let mut keys = Stream::new();
     let mut seen = BTreeSet::new();
     let mut values = Stream::new();
-    for b in reader.records(field, 32)? {
-        if !seen.insert(&b[..20]) {
+    let layout = if timed {
+        Collection::AddressTimes
+    } else {
+        Collection::Balances
+    };
+    for (key, value) in layout.rows(reader, field)? {
+        if !seen.insert(key) {
             return None;
         }
-        keys.append(&b[..20]);
+        keys.append(key);
         if timed {
-            values.time(&b[20..32]);
+            values.time(value);
         } else {
-            values.append(&b[24..32]);
+            values.append(value);
         }
     }
     Some(group([
