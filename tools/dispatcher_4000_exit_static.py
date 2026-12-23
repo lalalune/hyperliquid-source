@@ -176,12 +176,34 @@ def sections(data):
 
 def va_to_offset(secs, va, length=1):
     """File offset of a VA through its section (never a fixed delta)."""
+    # Native ELF64 widths (#115): a bool/int-subclass/float VA or
+    # length, a non-positive length, or a range wrapping past
+    # 2**64 previously resolved to a (possibly float) offset
+    # outside any file-backed section instead of failing closed.
+    if type(secs) is not list or type(va) is not int \
+            or type(length) is not int \
+            or not 0 <= va < 2 ** 64 \
+            or not 1 <= length <= 2 ** 64 - va:
+        raise ValueError("va_to_offset requires exact int va/length")
+    for sec in secs:
+        if type(sec) is not dict:
+            raise ValueError("va_to_offset requires exact dict sections")
+        for field, limit in (("type", 2 ** 32), ("address", 2 ** 64),
+                             ("offset", 2 ** 64), ("size", 2 ** 64)):
+            value = sec.get(field)
+            if type(value) is not int or not 0 <= value < limit:
+                raise ValueError(
+                    "va_to_offset requires exact native-width fields")
+        if sec["address"] + sec["size"] > 2 ** 64 \
+                or sec["offset"] + sec["size"] > 2 ** 64:
+            raise ValueError(
+                "va_to_offset requires exact native-width fields")
     for sec in secs:
         if sec["type"] == 8 or sec["size"] == 0:
             continue
         if sec["address"] <= va and va + length <= sec["address"] + sec["size"]:
             return sec["offset"] + (va - sec["address"])
-    raise ValueError(f"VA {va:#x} (+{length}) is in no file-backed section")
+    raise ValueError("VA is in no file-backed section")
 
 
 def readelf_frames(snapshot):
