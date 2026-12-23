@@ -1,26 +1,35 @@
-# RE-009 #3923: 15 serde invalid-length &str constants of abci readers as data windows
+# RE-009 #3923: 24 &str constants of abci code (15 serde invalid-length messages, 9 plain texts) as data windows
 
 - Component: `abci`. Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`, read as data, never executed. Addresses are ELF
   virtual addresses.
-- Claim: 15 16-byte `&str` objects in `.data.rel.ro` hold a serde length message for one of 4 abci types
-  (`struct AbciStateDe with 1 element` 5 times, `struct HashSignatureTracker with 6 elements` 5,
-  `struct HardforkHashTracker with 2 elements` 3, `struct ColdQuorumL1Hash with 3 elements` 2). A rustc 1.95.0
-  probe emits one 16-byte constant per text, and all 15 #115 objects are raw-equal to the probe constant with the same
-  text. They are registered as 15 data windows (240 B, 15 relocation words) in
+- Claim: 24 16-byte `&str` objects in `.data.rel.ro` are referenced only by abci code (rule below). 15 hold a serde
+  length message for one of 4 abci types (`struct AbciStateDe with 1 element` 5 times,
+  `struct HashSignatureTracker with 6 elements` 5, `struct HardforkHashTracker with 2 elements` 3,
+  `struct ColdQuorumL1Hash with 3 elements` 2). 9 hold a plain text: `abci_state` 4 times,
+  `/tmp/abci_state_bad_abci_digest.rmp` 2, `/tmp/evm_db_bad_abci_digest` 2, `TAR_COMPLETE` and `node_metadata` once each
+  (path pieces and names the state save, restore, archive and apply_block code passes as `&&str`). A rustc 1.95.0 probe emits
+  one 16-byte constant per text, and all 24 #115 objects are raw-equal to the probe constant with the same text. They
+  are registered as 24 data windows (384 B, 24 relocation words) in
   [fp-abci-expected-strs.json](../../data-windows/fp-abci-expected-strs.json).
 - No code window and no gate changes.
 
 ## Method
 
 [strs.py](strs.py) is the script of [RE-006-i3915-orderbook-expected-strs](../RE-006-i3915-orderbook-expected-strs/README.md)
-(object layout, probe, verifier and shard writer unchanged; see that README for what these objects are). Two changes:
+(object layout, probe, verifier and shard writer unchanged; see that README for what these objects are). Changes:
 
 - Owner rule. An object is kept when every referencing function is a registered code window or a row of
   [RE-009-node115-abci-function-inventory](../RE-009-node115-abci-function-inventory/README.md) whose owners column is
   `component:abci` (proved or lead), and every referencing window without a `dependency` tag is `abci`.
   The functions and their window ids (or `inventory-<address>`) are in [target.json](target.json).
 - Objects that overlap a registered data window are skipped.
+- Texts. The orderbook script takes only serde length messages. Here an object is also taken when its text is printable
+  ASCII and does not end in `.rs` (a 16-byte object whose text is a source path is the head of a panic `Location`,
+  which is 24 bytes; two such heads, `node/src/hl_node.rs` and a sysroot path, are left out that way).
+- `node_metadata` is referenced only by 0x595aff0, a registered abci window (node115-abci-startup-version-595aff0)
+  whose owners-table lead is `component:foundation`. The data window follows the registered code window; if that window
+  moves to foundation, this one should move with it.
 
 The owner column matters: a first scan that accepted every inventory row also took
 `struct Exchange with 59 elements` (referenced by the JSON readers 0x1f2bd40 and 0x40908e0, which the owners table

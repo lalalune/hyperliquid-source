@@ -20,6 +20,12 @@ REL = 'research/work-items/RE-009-node115-abci-expected-strs'
 SHARD = 'research/data-windows/fp-abci-expected-strs.json'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 TEXT = re.compile(r'^(struct|tuple struct|struct variant|tuple variant) (\S+) with (\d+) elements?$')
+PLAIN = re.compile(r'[ -~]+\Z')
+
+
+def wanted(text):
+    """A serde length message, or a printable text that does not end in .rs (those start panic Locations)."""
+    return bool(TEXT.match(text)) or (bool(PLAIN.match(text)) and not text.endswith('.rs'))
 NL = chr(10)
 
 
@@ -63,7 +69,7 @@ def scan():
             continue
         t = image.relative[a]
         text = image.data[image.offset(t):image.offset(t) + n].decode(errors='replace')
-        if not TEXT.match(text):
+        if not wanted(text):
             continue
         windows = [code.get(f) or (('inventory-' + hex(f), 'abci', None) if f in inventory else None) for f in sorted(refs[a])]
         if not all(windows) or {w[1] for w in windows if not w[2]} != {'abci'}:
@@ -185,7 +191,7 @@ def register():
         va = int(r['address'], 16)
         windows.append(dict(
             id='node115-abci-expected-str-%x' % va, target='node115', component='abci',
-            label='&str %s, serde invalid-length message (%#x)' % (json.dumps(r['text']), va),
+            label='&str %s, %s (%#x)' % (json.dumps(r['text']), 'serde invalid-length message' if TEXT.match(r['text']) else 'plain text constant', va),
             section='.data.rel.ro', address=va, size=16, target_body_sha256=r['target_body_sha256'],
             source=dict(path=REL + '/probe.bin', encoding='binary', offset=r['source_offset'], length=16,
                         body_sha256=r['source_body_sha256']),

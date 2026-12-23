@@ -1,4 +1,4 @@
-"""RE-009 issue 3923: serde invalid-length &str constants owned by abci code."""
+"""RE-009 issue 3923: &str constants (serde invalid-length messages and plain texts) owned by abci code."""
 import hashlib
 import json
 from pathlib import Path
@@ -21,9 +21,9 @@ class AbciExpectedStrs115(unittest.TestCase):
     def test_records_against_target(self):
         strs.verify()
         doc = json.loads((PACKET / "records.json").read_text())
-        self.assertEqual(len(doc["records"]), 15)
-        self.assertEqual(doc["probe_records"], 4)
-        self.assertTrue(all(strs.TEXT.match(r["text"]) for r in doc["records"]))
+        self.assertEqual(len(doc["records"]), 24)
+        self.assertEqual(doc["probe_records"], 9)
+        self.assertTrue(all(strs.wanted(r["text"]) for r in doc["records"]))
 
     def test_probe_source_has_each_text(self):
         src = (PACKET / "probe-src/src/lib.rs").read_text()
@@ -57,8 +57,8 @@ class AbciExpectedStrs115(unittest.TestCase):
         components = json.loads((ROOT / "research/components.json").read_text())["components"]
         coverage = byte_progress.load_coverage(ROOT, "research/byte-windows.json", components)
         mine = [r for r in coverage["data_windows"] if r["id"].startswith("node115-abci-expected-str-")]
-        self.assertEqual(len(mine), 15)
-        self.assertEqual(sum(r["bytes"] for r in mine), 240)
+        self.assertEqual(len(mine), 24)
+        self.assertEqual(sum(r["bytes"] for r in mine), 384)
         self.assertTrue(all(r["raw_equal"] and r["relocation_bytes"] == 8 and r["component"] == "abci"
                             and not r.get("dependency") and r["section"] == ".data.rel.ro" for r in mine))
 
