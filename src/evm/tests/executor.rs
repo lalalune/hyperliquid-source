@@ -713,3 +713,25 @@ fn whype_system_contract_deposit_and_withdraw_execute_end_to_end() {
     assert_eq!(big.receipts[1].1.exit, ExitKind::Success);
     assert_eq!(bal(&st, evm::system::WHYPE_SYSTEM_ADDRESS), U256::from_u64(30_000));
 }
+
+#[test]
+fn eip_7623_floor_absorbs_reported_refund() {
+    let mut st = EvmStateAdapter::new();
+    fund(&mut st, ALICE, 10u128.pow(18));
+    let target = [0x79; 20];
+    install(&mut st, target, &h("6001 6000 55 00")); // SSTORE(0, 1)
+    let _ = one(&mut st, call_tx(0, target, 0, vec![], 100_000));
+    assert_eq!(slot(&st, target, 0), U256::ONE);
+
+    // Clear the slot with 1,000 non-zero calldata bytes on Prague:
+    // tokens = 4,000, initial = 21,000 + 16,000 = 37,000,
+    // floor = 21,000 + 40,000 = 61,000. Execution spends
+    // 37,000 + 6 (two PUSH1) + 5,000 (cold SSTORE reset) = 42,006 and
+    // earns the 4,800 clear refund (under the 42,006 / 5 cap), but the
+    // floor lifts the charge to 61,000, absorbing the whole refund.
+    install(&mut st, target, &h("6000 6000 55 00")); // SSTORE(0, 0)
+    let r = one(&mut st, call_tx(1, target, 0, vec![1u8; 1_000], 100_000));
+    assert_eq!(r.gas_used, 61_000);
+    assert_eq!(r.gas_refunded, 0, "floor absorbed the refund; none was applied");
+    assert_eq!(slot(&st, target, 0), U256::ZERO);
+}
