@@ -10,7 +10,7 @@ use info_api::handler::{InfoApiServer, InfoHttpResponse, InfoStateSnapshot, Perp
 use info_api::request::{InfoRequestKind, ALL_INFO_REQUEST_KINDS};
 use info_api::response::spot::{BalanceReply, SpotStateReply};
 use info_api::response::extended::{
-    ActiveAssetDataSnapshot, ActiveLeverage, Aqav2InterestEntry, AssetAnnotationSnapshot,
+    aqav2_interest_rows, ActiveAssetDataSnapshot, ActiveLeverage, Aqav2InterestDay, AssetAnnotationSnapshot,
     BorrowLendAmount, BorrowLendHealth, BorrowLendReserveStateSnapshot, BorrowLendTokenState,
     BorrowLendUserStateSnapshot, ClearinghouseStateReply, DailyUserVlmEntry, DelegationEntry, DeployAuctionStatusSnapshot,
     FeeScheduleSnapshot, FeeTrialSnapshot, GossipPriorityAuctionStatusSnapshot, GovernanceVoteEntry,
@@ -487,13 +487,16 @@ fn populated_extended_server() -> InfoApiServer {
 
     snap.aqav2_interest_history.insert(
         0,
-        vec![Aqav2InterestEntry {
-            date: "2024-03-09".into(),
-            usdc_supply: "5000000.0".into(),
-            effective_rate: "0.045".into(),
-            interest: "616.43".into(),
-            active: true,
-        }],
+        aqav2_interest_rows(
+            6,
+            &[Aqav2InterestDay {
+                date: node115_date_time_display::Date::new(2024, 69).unwrap(),
+                usdc_supply_wei: 5_000_000_000_000,
+                effective_rate: 0.045,
+                interest_wei: 616_430_000,
+                active: true,
+            }],
+        ),
     );
 
     snap.user_star_states.insert(

@@ -2439,6 +2439,44 @@ pub struct Aqav2InterestEntry {
     pub active: bool,
 }
 
+/// One stored interest day before the #115 projection at 0x2343d20.
+/// Supply and interest are integer counts in the selected token's wei.
+/// The effective rate is already a binary64 value.
+#[derive(Clone, Copy, Debug)]
+pub struct Aqav2InterestDay {
+    pub date: node115_date_time_display::Date,
+    pub usdc_supply_wei: u64,
+    pub effective_rate: f64,
+    pub interest_wei: u64,
+    pub active: bool,
+}
+
+/// Project a present day history into the rows consumed by
+/// [aqav2_interest_history_json]. The collector at 0x2cfd240 sorts by
+/// date and keeps the last value of each day. A missing map remains None
+/// at the caller. An empty map produces an empty vector.
+pub fn aqav2_interest_rows(wei_decimals: u8, days: &[Aqav2InterestDay]) -> Vec<Aqav2InterestEntry> {
+    // The table at 0x7cab68 rounds after each multiplication. The first
+    // entry that differs from parsing a decimal power is 10^25.
+    let unit = (0..wei_decimals).fold(1.0, |value, _| value * 10.0);
+    let mut ordered = std::collections::BTreeMap::new();
+    for day in days {
+        ordered.insert(day.date.year_ordinal(), day);
+    }
+    ordered
+        .into_values()
+        .map(|day| Aqav2InterestEntry {
+            date: node115_date_time_display::render_date(day.date)
+                .as_str()
+                .to_owned(),
+            usdc_supply: super::wire_amount(day.usdc_supply_wei as f64 / unit),
+            effective_rate: super::wire_amount(day.effective_rate),
+            interest: super::wire_amount(day.interest_wei as f64 / unit),
+            active: day.active,
+        })
+        .collect()
+}
+
 pub fn aqav2_interest_history_json(rows: Option<&[Aqav2InterestEntry]>) -> String {
     let Some(rows) = rows else {
         return "null".to_string();
