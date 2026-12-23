@@ -11,7 +11,9 @@
 //! PerpMeta, Oracle, MainOrHip3, DailyScaledVlms and PerpData are layout stand-ins with the
 //! observed sizes; they shape callees only, not the compared bodies. PerpUserState (node 115
 //! 0x3beac00 and 0x4d6fee0) is the decoded field set; VlmCompanionA and write_vca_compact are a
-//! harness companion that keeps the u64 formatter out of line, as in node 115.
+//! harness companion that keeps the u64 formatter out of line, as in node 115. OutcomeSpec
+//! (node 115 0x4490790) is the decoded key set r, n, d, k with the observed field offsets;
+//! TemplateRole and the L1Map element type are stand-ins whose writers stay out-of-line calls.
 //! Leverage is a stand-in enum with a hand-written Serialize (as MainOrHip3): a derived enum
 //! writer makes serialize_key inline everywhere. Position is the caller of the CumFunding
 //! writer; its own body is not compared (it differs, see the packet README).
@@ -309,4 +311,27 @@ pub fn write_positions(v: &Vec<Position>) -> String {
 #[inline(never)]
 pub fn write_vca_compact(v: &VlmCompanionA) -> String {
     serde_json::to_string(v).unwrap()
+}
+
+pub mod outcome {
+    use serde::Serialize;
+    use seqmap::L1Map;
+    #[derive(Serialize)]
+    pub enum TemplateRole {
+        StandaloneOutcome { side_names: Vec<String> },
+        Question,
+        QuestionOutcome { parent: u64 },
+    }
+    #[derive(Serialize)]
+    pub struct OutcomeSpec {
+        pub r: TemplateRole,
+        pub n: String,
+        pub d: String,
+        pub k: L1Map<u64, [u64; 3]>,
+    }
+}
+
+#[inline(never)]
+pub fn write_outcomes(v: &L1Map<u64, outcome::OutcomeSpec>) -> String {
+    serde_json::to_string_pretty(v).unwrap()
 }

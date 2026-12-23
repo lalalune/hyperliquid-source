@@ -55,6 +55,24 @@
    "component": "risk",
    "role": "Perp UserState pretty JSON writer (u, p, D, l, S, r; each skipped when equal to its default), second instance",
    "attribution": "Second instance of the same writer (same shape, 1790 B), calling the same callee kinds at other addresses: L1Map eq 0x4e05fe0 and 0x4e076b0, serialize_key 0x510d230, serialize_i64 0x51325f0, PositionMap writer 0x517ce20, ScaledAndRawVlm writer 0x4d77590."
+  },
+  {
+   "id": "node115-risk-outcome-spec-pretty-4490790",
+   "function": "<OutcomeSpec as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book7outcomes_1__NtB5_11OutcomeSpecNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1R_15PrettyFormatterEEB7_",
+   "start": "0x4490790",
+   "component": "risk",
+   "role": "Outcome spec pretty JSON writer (r, n, d, k; type name inferred)",
+   "attribution": "Writes the keys r (TemplateRole writer 0x4490a70: StandaloneOutcome {side_names}, Question, QuestionOutcome {parent}), n and d (String entry 0x4663600, fields +0 and +0x18), k (entry 0x466a8c0, field +0x30, a tree-or-deque map); r lives at +0x50. Only caller 0x46002ee in the pretty tree-or-deque collect_seq 0x45ffef0, so it is the value type of an L1Map. The type name OutcomeSpec is inferred from the TemplateRole variants; the key set and offsets are observed."
+  },
+  {
+   "id": "node115-risk-outcome-spec-pretty-547c280",
+   "function": "<OutcomeSpec as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book7outcomes_1__NtB5_11OutcomeSpecNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1R_15PrettyFormatterEEB7_",
+   "start": "0x547c280",
+   "component": "risk",
+   "role": "Outcome spec pretty JSON writer (r, n, d, k; type name inferred), second instance",
+   "attribution": "Second instance of the 0x4490790 writer (same shape, 451 B) calling the same callee kinds at other addresses: serialize_key 0x510d230, TemplateRole writer 0x547cd90, String entry 0x509b8a0, map entry 0x506dde0, SerializeStruct::end 0x5672c70; only caller 0x50467ae."
   }
  ]
 }
