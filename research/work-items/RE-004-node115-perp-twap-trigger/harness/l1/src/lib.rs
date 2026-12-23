@@ -67,12 +67,8 @@ fn get(m: &Meta, index: usize) -> Option<&Row> {
 fn key(m: &Meta, index: usize) -> String {
     get(m, index).map(|r| r.name.clone()).unwrap_or_default()
 }
-pub mod rows {
-    use super::*;
-    pub fn row(m: &Meta, index: usize) -> &Row {
-        get(m, index).unwrap()
-    }
-}
+pub mod perp_meta;
+use perp_meta::rows;
 use rows::row;
 fn amount(m: &Meta, index: usize, n: u64) -> f64 {
     if n == 0 {
@@ -82,13 +78,7 @@ fn amount(m: &Meta, index: usize, n: u64) -> f64 {
         n as f64 / POW[exp as usize]
     }
 }
-pub mod prices {
-    use super::*;
-    pub fn price(m: &Meta, index: usize, n: u64) -> f64 {
-        let exp = 6 - row(m, index).decimals;
-        n as f64 / POW[exp as usize]
-    }
-}
+use perp_meta::prices;
 use prices::price;
 fn minutes(t: f64) -> u64 {
     let ms = (t * 1000.).round();
