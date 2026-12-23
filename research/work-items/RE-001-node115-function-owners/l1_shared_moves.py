@@ -64,6 +64,7 @@ def main():
     check_derived(blob, segs, rd, owners, md, live)
     check_callers(blob, live)
     check_locations(blob, rd, live)
+    check_fields(rd, owners, md, live)
 
 
 def check_derived(blob, segs, rd, owners, md, live):
@@ -192,6 +193,42 @@ def check_locations(blob, rd, live):
         f'{s:#x} {by_start[s]["component"] if s in by_start else "unregistered"}' for s in others))
     assert others and all(s not in by_start or by_start[s]['component'] == 'abci' for s in others)
     print('location moves', len(LOCATION_MOVES), 'checked')
+
+
+FIELD_MOVES = {0x2d22660: 'node115-fp-ser3-l1-shared-2d22660', 0x58de770: 'node115-fp-ser3-l1-shared-58de770'}
+FIELD_TYPE = 'ReserveAccumulator'
+FIELD_KEYS = ['spot', 'order_ntl', 'max_px', 'ema']
+
+
+def check_fields(rd, owners, md, live):
+    """2026-12-23: two serde_json struct-map serializers l1-shared -> exchange (they were labelled SpotHyperliquidityRange,
+    a name that is not in the binary). Each body passes exactly the four field keys of ReserveAccumulator, in declaration
+    order, to the serialize_field helpers (lea rsi to the key, mov edx with its length). Both callers are generic serde_json
+    collect_seq instances, so the type is the evidence; type-owners.tsv gives ReserveAccumulator to exchange (reviewed)."""
+    with (HERE / 'moved-windows.tsv').open() as fh:
+        moved = {r['window_id']: r for r in csv.DictReader(fh, delimiter='	')}
+    t = owners[FIELD_TYPE]
+    print(f'type-owners {FIELD_TYPE}: {t["owner"]} ({t["basis"]})')
+    assert t['owner'] == 'component:exchange' and t['basis'] == 'reviewed'
+    for start, wid in sorted(FIELD_MOVES.items()):
+        w = live[wid]
+        insns = list(md.disasm(rd(start, w['end'] - start), start))
+        keys = []
+        for i, ins in enumerate(insns):
+            m = re.search(r'^rsi, \[rip ([+-]) (0x[0-9a-f]+)\]$', ins.op_str)
+            if ins.mnemonic != 'lea' or not m:
+                continue
+            target = ins.address + ins.size + int(m[2], 16) * (1 if m[1] == '+' else -1)
+            mov = next((j for j in insns[i + 1:i + 4] if j.mnemonic == 'mov' and j.op_str.startswith('edx, ')), None)
+            if mov is not None:
+                keys.append(rd(target, int(mov.op_str.split(', ')[1], 0)).decode())
+        row = moved[wid]
+        print(f'{start:#x} {wid}: keys {keys}; moved {row["old_component"]} -> {row["new_component"]}; registry now '
+              f'{w["component"]}; label {w["label"]!r}')
+        assert keys == FIELD_KEYS
+        assert row['old_component'] == 'l1-shared' and row['new_component'] == w['component'] == 'exchange'
+        assert FIELD_TYPE in w['label'] and 'Hyperliquidity' not in w['label']
+    print('field moves', len(FIELD_MOVES), 'checked')
 
 
 if __name__ == '__main__':

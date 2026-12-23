@@ -14,6 +14,11 @@ from a harness whose bridge module defines the type: the window label must name 
 the type must be a field type of Bridge2 in that harness source, and where keys are given the body must load exactly
 those serde field keys (lea of .rodata, then the length as an immediate), in order. FinishedDeposit and EthEventId must
 also be bridge types in type-owners.tsv (DepositStats has no serde expecting text, so it is not in that table).
+DECODER_MOVES are rmp-serde decoder bodies of bridge types from RE-008-alt-global-votes, moved out of the dependency shard
+into fp-bridge.json (the EthEventId any_inner bodies are rmp-serde functions and keep the vendored-crates
+dependency tag; the BridgeEvent visit_enum bodies are serde-derive code of the bridge type): each EthEventId any_inner body must load the keys t, e, i, h that sit just before the expecting text
+"struct EthEventId with 5 elements" and call a registered bridge window (the derive visitors); each BridgeEvent visit_enum body must have one rmp unit-variant
+marker check (cmp sil, 0xdf) per variant of BridgeEvent in the RE-008 harness source.
 """
 import bisect
 import capstone
@@ -39,6 +44,9 @@ SERDE_MOVES = dict([
     (0x5afda20, ("FinishedDeposit", ["u", "s", "t"])), (0x44d54a0, ("DepositStats", None)),
     (0x44d5af0, ("DepositStats", ["ms", "nv", "ne"])), (0x5afe610, ("DepositStats", ["ms", "nv", "ne"])),
     (0x5afc930, ("EthEventId", ["b", "t", "e", "i"])), (0x5afca70, ("EthEventId", ["b", "t", "e", "i"]))])
+DECODER_HARNESS = "research/work-items/RE-008-alt-global-votes/harness/l/src/bridge.rs"
+DECODER_MOVES = dict([(0x1b18ec0, "EthEventId"), (0x31e8440, "EthEventId"), (0x48fc5f0, "EthEventId"),
+                      (0x2860910, "BridgeEvent"), (0x443f030, "BridgeEvent"), (0x5ae1a80, "BridgeEvent")])
 CALL = re.compile(rb"[\xe8\xe9]", re.S)
 IDENT = re.compile(rb"[A-Za-z_][A-Za-z0-9_]*")
 
@@ -208,6 +216,36 @@ def main():
         assert typ == "DepositStats" or tok == "component:bridge", (typ, tok)
         print("%#x %s/%s to bridge: Serialize for %s, a Bridge2 field type in %s; type-owners %s; keys loaded %s (expected %s): %s" % (
             start, row["old_component"], row["old_dependency"], typ, SERDE_HARNESS.split("/")[2], tok, found, keys, ok))
+        assert ok
+
+    source = (ROOT / DECODER_HARNESS).read_text()
+    variants = re.search(r"pub enum BridgeEvent \{([^}]*)\}", source).group(1).split(",")
+    variants = [v.strip() for v in variants if v.strip()]
+    for start, typ in sorted(DECODER_MOVES.items()):
+        row = moved[start]
+        w = windows[start]
+        dep = "vendored-crates" if typ == "EthEventId" else ""
+        assert w["component"] == row["new_component"] == "bridge" and w.get("dependency", "") == row["new_dependency"] == dep, hex(start)
+        assert row["old_component"] == "foundation" and row["old_dependency"] == "vendored-crates", hex(start)
+        insns = list(md.disasm(read(start, w["end"] - start), start))
+        if typ == "EthEventId":
+            assert ">::any_inner::<<" in w["label"] and "bridge::EthEventId as serde_core::de::Deserialize>::deserialize" in w["label"], hex(start)
+            texts = [i.address + i.size + i.disp for i in insns if i.mnemonic == "lea" and "rip" in i.op_str]
+            # The field keys t, e, i, h are single bytes stored just before the expecting text; the body loads each key.
+            text = [t for t in sorted(set(texts)) if read(t, 37) == b"teihstruct EthEventId with 5 elements"
+                    and all(t + k in texts for k in range(4))]
+            calls = sorted(set(int(i.op_str, 16) for i in insns if i.mnemonic in ("call", "jmp") and i.op_str.startswith("0x")))
+            own = [c for c in calls if comp(c) == "bridge"]
+            tok = types[typ]["owner"]
+            ok = bool(text) and bool(own) and tok == "component:bridge"
+            print("%#x foundation/vendored-crates to bridge: EthEventId any_inner; loads keys t e i h at %s (the expecting text follows); calls bridge %s; type-owners %s: %s" % (
+                start, ", ".join(map(hex, text)), ", ".join(map(hex, own)), tok, ok))
+        else:
+            assert "bridge::BridgeEvent as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum" in w["label"], hex(start)
+            checks = sum(1 for i in insns if i.mnemonic == "cmp" and i.op_str == "sil, 0xdf")
+            ok = checks == len(variants) == 6
+            print("%#x foundation/vendored-crates to bridge: BridgeEvent visit_enum; %d unit-variant marker checks, %d variants in %s: %s" % (
+                start, checks, len(variants), DECODER_HARNESS.split("/")[2], ok))
         assert ok
 
 

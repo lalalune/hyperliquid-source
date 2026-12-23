@@ -23,7 +23,8 @@ functions, and all of them use the layout-B offsets:
 | 0x2753b90 | 820 | tracker apply | 0x2c2e230 |
 
 The rebuild also produces five std monomorphizations, tagged `foundation` /
-dependency `rust-core` in their own shard. These are `try_process` into
+dependency `rust-core` in their own shard (2026-12-23 owner fix: the two
+`in_place_collect` windows are `alloc::vec` items and are now tagged `rust-alloc`). These are `try_process` into
 BTreeSet of u64 (0x50f9920, 0x50fb0e0, 0x2784e50, one per cancel_assets copy;
 0x50f9920 belongs to the layout-A copy 0x55ac680) and `in_place_collect`
 (0x5b302c0, 0x5b30620).

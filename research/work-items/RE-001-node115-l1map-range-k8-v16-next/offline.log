@@ -1,0 +1,31 @@
+target artifacts/node/115/hl-node sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+
+$ git rev-parse origin/main; python3 tools/byte_window_overlaps.py (worktree with this packet registered; empty output = no overlap)
+9ca63c36f21ff95c4c37b38539b2e61667c353b2
+[exit 0]
+
+$ python3 -B research/work-items/RE-001-node115-l1map-range-k8-v16-next/verify.py (cargo noise filtered)
+RE-001-node115-l1map-range-k8-v16-next a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+two fresh offline builds agree; source 0x3a940 _ZN104_$LT$l1map_range_k8_v16..mymap..Range$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h188c6edf3bfd40f3E
+0x4e18c50 {'raw_difference_offsets': [403, 404, 405, 406, 409, 410, 411, 412, 418, 419, 420, 421, 424, 425, 426, 427], 'non_relocation_bytes': 414, 'equal_non_relocation_bytes': 414, 'raw_equal_bytes': 414} rejected 860
+  target fields {403: '0x64a3760', 409: '0x64df830', 418: '0x64a3748', 424: '0x64df830'}
+field 403 R_X86_64_PC32 location/79/47 anon.9df270fd378963bc9405bd26b12d1803.5.llvm.845913507335816
+field 409 R_X86_64_GOTPCREL unwrap _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+field 418 R_X86_64_PC32 location/78/53 anon.9df270fd378963bc9405bd26b12d1803.4.llvm.845913507335816
+field 424 R_X86_64_GOTPCREL unwrap _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+records.json and bodies.bin reproduce
+[exit 0]
+
+$ python3 -B -m unittest -v tests/test_l1map_range_k8_v16_next_115.py
+test_copy_and_all_mutations (tests.test_l1map_range_k8_v16_next_115.L1MapRangeK8V16Next.test_copy_and_all_mutations) ... ok
+test_target_panic_locations_are_exact (tests.test_l1map_range_k8_v16_next_115.L1MapRangeK8V16Next.test_target_panic_locations_are_exact) ... ok
+test_wrong_kind_or_destination (tests.test_l1map_range_k8_v16_next_115.L1MapRangeK8V16Next.test_wrong_kind_or_destination) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 7.729s
+
+OK
+[exit 0]

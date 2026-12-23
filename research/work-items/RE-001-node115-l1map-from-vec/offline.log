@@ -1,0 +1,27 @@
+$ python3 research/work-items/RE-001-node115-l1map-from-vec/verify.py
+rebuilt twice with identical bodies: 2 distinct functions
+packet: RE-001-node115-l1map-from-vec
+functions: 2
+bytes: 883
+relocation_fields: 12
+compared_bytes: 835
+fields_reaching_a_function: 10
+destinations_inside_packet: 0
+rebuilt_callee_equals_destination: 6
+rebuilt_callee_differs: 2
+rejected_byte_flips: 835
+rejected_shifts: 2
+PASS
+$ python3 research/work-items/RE-001-node115-l1map-from-vec/verify.py --static
+packet: RE-001-node115-l1map-from-vec
+functions: 2
+bytes: 883
+relocation_fields: 12
+compared_bytes: 835
+fields_reaching_a_function: 10
+destinations_inside_packet: 0
+rebuilt_callee_equals_destination: 6
+rebuilt_callee_differs: 2
+rejected_byte_flips: 835
+rejected_shifts: 2
+PASS

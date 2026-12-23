@@ -1,0 +1,85 @@
+$ git rev-parse HEAD  (working tree: this commit minus the packet)
+764ebcc1463128b0f87367f927f454a90a1e0163
+$ python3 -B inventory.py --write
+{
+ "by_rule": {
+  "A registered": {
+   "functions": 126,
+   "bytes": 95495,
+   "compared": 126,
+   "raw_equal": 41,
+   "compared_bytes": 95495
+  },
+  "C private-callee": {
+   "functions": 3,
+   "bytes": 5162,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "C typed-callee": {
+   "functions": 1,
+   "bytes": 231,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "library only-storage-callers": {
+   "functions": 3,
+   "bytes": 4501,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  }
+ },
+ "total_function_windows": {
+  "functions": 130,
+  "bytes": 100888,
+  "compared": 126,
+  "raw_equal": 41,
+  "normalized_only": 85,
+  "compared_bytes": 95495
+ }
+}
+$ python3 -B verify.py
+{
+ "rows": 133,
+ "counted": {
+  "functions": 130,
+  "bytes": 100888
+ },
+ "failures": [],
+ "failure_count": 0,
+ "negative_controls": {
+  "drop_caller_seed_breaks_C": true,
+  "shift_C_start_rejected": true,
+  "typed_wrong_callee_rejected": true,
+  "typed_unlisted_rejected": true
+ }
+}
+rc=0
+$ python3 -B checks.py
+owner-checked decision x this inventory
+  74 ('elsewhere', 'not listed')
+  99 ('lead', 'A')
+  2 ('lead', 'C')
+  11 ('lead', 'not listed')
+  27 ('proved', 'A')
+  3 ('undecided', 'not listed')
+  455 ('upstream', 'not listed')
+proved/lead rows not counted here 11 9634
+  0x1505de0 431 lead registry= re001=component:storage
+  0x22b6070 421 lead registry= re001=component:storage
+  0x22b6220 609 lead registry= re001=component:storage
+  0x231bc30 514 lead registry= re001=component:storage
+  0x231e880 779 lead registry= re001=component:storage
+  0x231eb90 913 lead registry= re001=component:storage
+  0x231ef30 779 lead registry= re001=component:storage
+  0x2698000 1484 lead registry= re001=component:storage
+  0x2b3ddb0 747 lead registry= re001=component:storage
+  0x38c3240 2129 lead registry= re001=component:storage
+  0x41d5d90 828 lead registry= re001=component:storage
+counted rows outside proved/lead 2 1586
+  0x1696780 231 C not listed
+  0x5828a30 1355 C not listed
+A windows whose owners.tsv proved owner is not storage 0 0

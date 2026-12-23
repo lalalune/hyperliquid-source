@@ -18,6 +18,7 @@ pub mod borrow_lend_step;
 pub mod builder_fees;
 pub mod clock;
 pub mod end_block;
+pub mod funding_events;
 pub mod funding_settlement;
 pub mod global_actions;
 pub mod hard_policy;

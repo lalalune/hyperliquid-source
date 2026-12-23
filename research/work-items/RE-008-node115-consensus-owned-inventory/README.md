@@ -4,13 +4,13 @@
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`, read as data.
 - **Claim status:** extents, source paths and references are observations. Ownership is an inference, stated per
   class. No gate changes. `total_function_windows` is 795 under the counting rule of [total.py](total.py) (section
-  "Total"); 137 listed rows (254,241 B) are not counted.
+  "Total"); 124 listed rows (242,254 B) are not counted.
 
 ## Result
 
-The set has 932 functions (snapshot of the live registry, 2026-12-23 ~13:50 UTC). [inventory.tsv](inventory.tsv) holds the 749 in
-the first five classes, which `tools/catalogue.py` counts as consensus scope. [candidates.tsv](candidates.tsv) holds the
-other 183. The set starts from the consensus byte windows, the functions that name a `node/src/consensus/*.rs` panic
+The set has 919 functions (snapshot of the live registry, 2026-12-23 ~16:40 UTC). [inventory.tsv](inventory.tsv) holds the 750 in
+the first five classes and `std-inlined`, which `tools/catalogue.py` counts as consensus scope. [candidates.tsv](candidates.tsv) holds the
+other 169. The set starts from the consensus byte windows, the functions that name a `node/src/consensus/*.rs` panic
 location, and two lists of leads ([leads.tsv](leads.tsv)). It then adds every function whose callers are all in the set,
 until nothing changes. Last, it checks every function in the image against the variant and field names of the consensus
 types in [types.tsv](types.tsv), and every undecided row against the generic helpers in [generics.tsv](generics.tsv) and against the proved owners of the
@@ -24,14 +24,15 @@ RE-001 owner table and against the symbols that compiled consensus callers link 
 | `emulated-entry` | 1 | 3,397 | entry point that a committed consensus emulation packet executes over #115 bytes, listed in [emulated.tsv](emulated.tsv) and checked against that packet's `verify.py` constants and the FDE |
 | `pool-literal` | 2 | 5,726 | a `caller-only` or `lead` row with a `.rodata` literal that no other function takes, whose nearest literals on both sides are taken only by rows of the first four classes |
 | `inlined-into-other` | 2 | 32,736 | names consensus files and others, has more distinct panic Locations in the other first-party files, and no caller in the set |
-| `caller-only` | 53 | 46,169 | every caller is in the set; no source path |
+| `caller-only` | 52 | 45,686 | every caller is in the set; no source path |
 | `generic-instance` | 0 | 0 | as `caller-only` or `lead`, but calls a generic helper of another component listed in [generics.tsv](generics.tsv) |
-| `library-instance` | 25 | 38,825 | as above, but names a library or vendored source file |
+| `std-inlined` | 1 | 5,417 | a `library-instance` row whose only non-first-party panic Locations are Rust sysroot paths (`/rustc/<commit>/library/`) and that calls at least 3 distinct registered first-party consensus windows |
+| `library-instance` | 18 | 29,532 | as above, but names a library or vendored source file |
 | `base-instance` | 7 | 7,049 | as above, but names a `base/src` file |
 | `lead` | 10 | 9,006 | listed by address only; other callers or none |
-| `ancestors-elsewhere` | 33 | 20,877 | a `lead` whose callers, walked up to 5 levels through unregistered functions without panic paths, all end at windows registered to other components or at functions naming only non-consensus first-party files (for example `node/src/gossip_rpc.rs`, `evm_rpc/src/method_router.rs`, `l1/src/spot_meta.rs`); no branch reaches a consensus row or a `node/src/consensus/` path, and no branch is cut by the depth limit |
-| `callers-elsewhere` | 14 | 9,806 | a `lead` with at least one caller, no caller in the set, and every caller a window registered to another component or a dependency |
-| `lead-library` | 20 | 32,085 | same, names a library source file |
+| `ancestors-elsewhere` | 30 | 19,108 | a `lead` whose callers, walked up to 5 levels through unregistered functions without panic paths, all end at windows registered to other components or at functions naming only non-consensus first-party files (for example `node/src/gossip_rpc.rs`, `evm_rpc/src/method_router.rs`, `l1/src/spot_meta.rs`); no branch reaches a consensus row or a `node/src/consensus/` path, and no branch is cut by the depth limit |
+| `callers-elsewhere` | 15 | 10,399 | a `lead` with at least one caller, no caller in the set, and every caller a window registered to another component or a dependency |
+| `lead-library` | 16 | 30,567 | same, names a library source file |
 | `other-source` | 15 | 93,327 | names a source file of another component |
 | `owner-table` | 2 | 1,546 | as `caller-only` or `lead`, but the [RE-001 owner table](../RE-001-node115-function-owners/README.md) marks it proved for another owner |
 | `linked-elsewhere` | 2 | 2,553 | as `caller-only` or `lead`, called from a registered consensus window whose packet links a symbol of another crate at that call site ([linked.tsv](linked.tsv)) |
@@ -62,6 +63,15 @@ RE-001 owner table and against the symbols that compiled consensus callers link 
   4 transport and 3 storage ([offline.log](offline.log), live registry on 2026-12-23). With no row left in the
   class, the `generic helper withheld` control gives one `caller-only` row a call to the helper and checks that the
   rule moves that row and that withholding the helper list moves it back.
+- **Consensus by inlined std code:** `std-inlined`, 1 function, 5,417 bytes. `library-instance` fires on any non-first-party panic
+  Location, and first-party bodies also carry them when they inline std code (`BTreeMap` index, `Once`). Observation
+  ([offline.log](offline.log), std-inlined section): `0x2e13ea0` (FDE end `0x2e153c9`) names only `/rustc/<commit>/library/alloc/src/collections/btree/map.rs`
+  and `library/std/src/sync/once.rs`, its 4 callers `0x2af77f0`, `0x2e098e0`, `0x2e112f0`, `0x2e157c0` are all in the set, and it calls 9 registered
+  consensus windows, among them sign a block (`0x27863b0`), take a quorum certificate (`0x2e08750`), clone a quorum certificate
+  (`0x2e153d0`, `0x2e30040`), clone a timeout certificate (`0x2e30150`) and the stakes history (`0x595e5c0`). Inference: it is
+  consensus state code (the issue lists it as QC handling in `state.rs`), not a std generic instantiated for a consensus type; a
+  std generic would call at most the closures it is given. No other `library-instance` row calls 3 or more such windows and has only
+  sysroot Locations (next best: `0x5862980`, 3 callees, but a `futures-util` Location; `0x2e08b90`, 2 callees, names `base/src/l1_map/entry.rs`).
 - **Not consensus:** `other-source` belongs to the named file. `library-instance` and `base-instance` are generic
   code compiled for a consensus type; they belong to the defining crate.
   `lead-library` is probably library code too, with weaker evidence.
@@ -125,6 +135,7 @@ RE-001 owner table and against the symbols that compiled consensus callers link 
 
 ```sh
 python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --self-test
+python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --std-rows   # std-inlined evidence
 python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --write   # new snapshot
 python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/generic_owners.py   # live registry owners
 python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/report.py   # per-row evidence of five classes
@@ -134,12 +145,12 @@ python3 -B tools/run_tests.py --only test_consensus_owned_inventory_115.py
 
 Needs numpy. Every altered input in `controls()` changes the result: a dropped window, a window registered elsewhere, an
 added outside caller, a withheld generic helper, a withheld variant-name list, a consensus caller of an inlined row, an
-unregistered lead caller, a consensus caller added to an `ancestors-elsewhere` row, a withheld owner table, a withheld emulation list, a withheld linked-symbol table and withheld pool literals. Output: [offline.log](offline.log).
+unregistered lead caller, a consensus caller added to an `ancestors-elsewhere` row, a withheld owner table, a withheld emulation list, a withheld linked-symbol table, withheld pool literals, and a `std-inlined` row cut to 2 consensus callees (it must leave the class). Output: [offline.log](offline.log).
 
 ## Total
 
 [total.py](total.py) turns the snapshot into the count that `research/progress.json` records as
-`total_function_windows` (same rule as the node-runtime inventory's private callees). Counted: the five backed classes of
+`total_function_windows` (same rule as the node-runtime inventory's private callees). Counted: the six backed classes of
 inventory.tsv, plus every `caller-only` row whose callers are all counted, repeated until nothing is added. A
 `caller-only` row stays out when one caller is a `library-instance` or `base-instance` row (7 rows, 6,431 B).
 Compared means a relocation-qualified window of the same extent in `research/catalogue/byte-coverage.json`.
@@ -149,11 +160,12 @@ Compared means a relocation-qualified window of the same extent in `research/cat
 | `registered` | 717 | 327,447 | 715 | 180 |
 | `source-path` | 28 | 161,255 | 0 | 0 |
 | `type-strings`, `emulated-entry`, `pool-literal` | 4 | 19,935 | 0 | 0 |
-| `private-callee` (caller-only, all callers counted) | 46 | 39,738 | 0 | 0 |
-| **Counted** | **795** | **548,375** | **715** | **180** |
-| not counted: `lead`, `lead-library`, `ancestors-elsewhere`, `callers-elsewhere`, `other-source`, `inlined-into-other`, library/base instances, `owner-table`, `linked-elsewhere`, 7 `caller-only` | 137 | 254,241 | | |
+| `std-inlined` | 1 | 5,417 | 0 | 0 |
+| `private-callee` (caller-only, all callers counted) | 45 | 39,255 | 0 | 0 |
+| **Counted** | **795** | **553,309** | **715** | **180** |
+| not counted: `lead`, `lead-library`, `ancestors-elsewhere`, `callers-elsewhere`, `other-source`, `inlined-into-other`, library/base instances, `owner-table`, `linked-elsewhere`, 7 `caller-only` | 124 | 242,254 | | |
 
-Previous snapshots: ~11:00 UTC 803 counted, 716 compared; ~12:10 UTC 801 counted, 719 compared (180 raw-equal). Since
+Previous snapshots: ~13:50 UTC 795 counted (548,375 B), 715 compared, before `std-inlined` (0x2e13ea0 then sat in `library-instance`); ~11:00 UTC 803 counted, 716 compared; ~12:10 UTC 801 counted, 719 compared (180 raw-equal). Since
 then 6 windows left consensus by owner corrections (RetiredSigner x3 and EpochValues x2 to staking, UserUsd to l1-shared,
 [owner corrections](../RE-008-node115-consensus-owner-corrections/README.md)), and other lanes registered or moved rows of the
 set. The 715 compared windows: 180 raw-equal, 535 equal outside relocation fields. Two registered windows have no

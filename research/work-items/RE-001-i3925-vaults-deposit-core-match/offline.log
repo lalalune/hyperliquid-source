@@ -1,0 +1,17 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ bash research/work-items/RE-001-i3925-vaults-deposit-core-match/rebuild.sh <empty dir>
+rustc 1.95.0 (59807616e 2026-04-14)
+2
+    Finished `release` profile [optimized] target(s) in 53.95s
+verified 1 windows 2769 bytes 2576 raw-equal; 2573 one-bit changes rejected
+rebuild gives the same 1 bodies
+target 2769 B 606 instructions; rebuild 2769 B 606 instructions; equal in sequence 606; with registers masked 606
+control: withdraw gate from the same build
+verified 1 windows 2831 bytes 2552 raw-equal; 2551 one-bit changes rejected
+rebuild gives the same 1 bodies
+rc=0
+
+$ python3 -B research/work-items/RE-001-i3925-vaults-deposit-core-match/packet.py --verify
+verified 1 windows 2769 bytes 2576 raw-equal; 2573 one-bit changes rejected

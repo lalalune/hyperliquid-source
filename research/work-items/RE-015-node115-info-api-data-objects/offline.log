@@ -153,3 +153,125 @@ exit=0
 $ python3 -B research/work-items/RE-015-node115-info-api-data-objects/harness_rerun.py --file <harness_rerun.json with vtable 0x6441a28 hash set to zeros>   (control)
 mismatches ['0x6441a28']
 exit=1
+
+== 2026-12-23 harness rerun with batch 10 (--cap-lints=allow appended for ia-b10 only) ==
+$ CARGO_BIN=$(which cargo) python3 -B harness_rerun.py --build
+ia-b11 research/work-items/RE-015-node115-info-api-identity-batch-11/harness/Cargo.toml  22s {"tag": "ia-b11", "objects": 119, "paired_compiled_functions": 544, "node_functions": 2643, "node_functions_with_data": {"equal": 391, "different": 514, "callee": 60, "open": 6}, "bytes": {"callee .data.rel.ro": 4352, "equal .data": 2441, "equal .data.rel.ro": 6336, "equal .rodata": 22352, "open .rodata": 
+ia-w4 research/work-items/RE-011-i3921-info-api-json-responses-wave4-115/Cargo.toml  8s {"tag": "ia-w4", "objects": 131, "paired_compiled_functions": 559, "node_functions": 2846, "node_functions_with_data": {"equal": 531, "different": 581, "callee": 53, "open": 6}, "bytes": {"callee .data.rel.ro": 2496, "equal .data": 2451, "equal .data.rel.ro": 13256, "equal .rodata": 24920, "open .rodata": 112}}
+ia-w5 research/work-items/RE-011-i3921-info-api-json-responses-wave5-115/Cargo.toml  8s {"tag": "ia-w5", "objects": 139, "paired_compiled_functions": 577, "node_functions": 2937, "node_functions_with_data": {"equal": 494, "different": 581, "callee": 53, "open": 6}, "bytes": {"callee .data.rel.ro": 2496, "equal .data": 2451, "equal .data.rel.ro": 13256, "equal .rodata": 24930, "open .rodata": 112}}
+ia-b10 research/work-items/RE-015-node115-info-api-identity-batch-10/harness/Cargo.toml --cap-lints=allow 11s {"tag": "ia-b10", "objects": 184, "paired_compiled_functions": 769, "node_functions": 3789, "node_functions_with_data": {"equal": 619, "different": 592, "callee": 45, "open": 6}, "bytes": {"callee .data": 632, "callee .data.rel.ro": 2568, "equal .data": 2451, "equal .data.rel.ro": 13368, "
+$ python3 -B harness_rerun.py --collect
+$ python3 -B harness_rerun.py
+{
+ "harnesses": [
+  {
+   "tag": "ia-b11",
+   "manifest": "research/work-items/RE-015-node115-info-api-identity-batch-11/harness/Cargo.toml"
+  },
+  {
+   "tag": "ia-w4",
+   "manifest": "research/work-items/RE-011-i3921-info-api-json-responses-wave4-115/Cargo.toml"
+  },
+  {
+   "tag": "ia-w5",
+   "manifest": "research/work-items/RE-011-i3921-info-api-json-responses-wave5-115/Cargo.toml"
+  },
+  {
+   "tag": "ia-b10",
+   "manifest": "research/work-items/RE-015-node115-info-api-identity-batch-10/harness/Cargo.toml"
+  }
+ ],
+ "mismatches": [],
+ "groups": [
+  {
+   "kind": "Rust vtable",
+   "verdict": "callee",
+   "status": "new",
+   "objects": 51,
+   "bytes": 1632,
+   "plain_bytes_rechecked": 816,
+   "pointer_slots": 102,
+   "pointer_slots_at_registered_window_start": 101
+  },
+  {
+   "kind": "Rust vtable",
+   "verdict": "equal",
+   "status": "new",
+   "objects": 3,
+   "bytes": 104,
+   "plain_bytes_rechecked": 64,
+   "pointer_slots": 5,
+   "pointer_slots_at_registered_window_start": 5
+  },
+  {
+   "kind": "binary data, referenced",
+   "verdict": "equal",
+   "status": "new",
+   "objects": 2,
+   "bytes": 880,
+   "plain_bytes_rechecked": 880
+  },
+  {
+   "kind": "constant loaded by code",
+   "verdict": "equal",
+   "status": "new",
+   "objects": 3,
+   "bytes": 48,
+   "plain_bytes_rechecked": 48
+  },
+  {
+   "kind": "function pointer table",
+   "verdict": "equal",
+   "status": "already_equal_in_re002",
+   "objects": 3,
+   "bytes": 120,
+   "plain_bytes_rechecked": 0
+  },
+  {
+   "kind": "jump table",
+   "verdict": "equal",
+   "status": "already_equal_in_re002",
+   "objects": 4,
+   "bytes": 704,
+   "not_rechecked_pc_relative_cells": 4
+  },
+  {
+   "kind": "panic location",
+   "verdict": "equal",
+   "status": "new",
+   "objects": 2,
+   "bytes": 48,
+   "plain_bytes_rechecked": 32
+  },
+  {
+   "kind": "string pointer table",
+   "verdict": "equal",
+   "status": "new",
+   "objects": 1,
+   "bytes": 440,
+   "plain_bytes_rechecked": 0
+  },
+  {
+   "kind": "text, referenced",
+   "verdict": "equal",
+   "status": "already_equal_in_re002",
+   "objects": 1,
+   "bytes": 4,
+   "plain_bytes_rechecked": 4
+  },
+  {
+   "kind": "text, referenced",
+   "verdict": "equal",
+   "status": "new",
+   "objects": 59,
+   "bytes": 1572,
+   "plain_bytes_rechecked": 1572
+  }
+ ]
+}
+$ python3 -B harness_rerun.py --file tampered.json   (objects[0] compiled hash zeroed: control)
+rc=1 mismatches=['0x452990']
+$ slot and panic-location decode (scan.Node relocations)
+slot 0x6450468 of vtable 0x6450450 -> 0x2cfe100
+0x6451250 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
+0x64614b0 /home/ubuntu/hl/code_Mainnet/z_vendor/http-0.2.12/src/header/map.rs 1228 35

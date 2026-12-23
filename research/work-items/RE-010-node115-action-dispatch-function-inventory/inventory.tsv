@@ -43,7 +43,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x25c0200	0x25c035f	351	A	registered	node115-fp-action-dispatch-direct_update_isolated_margin-25c0200	component:action-dispatch	lead	registered-claim
 0x25d5bb0	0x25d5d24	372	A	registered	node115-fp-ad-token-spec-25d5bb0	component:action-dispatch	lead	callers-first-party
 0x25e3b00	0x25e3c43	323	A	registered	node115-fp-action-dispatch-asset-group-25e3b00	component:action-dispatch	lead	registered-claim
-0x25e3c50	0x25e4025	981	open	only-action-dispatch-callers;call	sysroot Locations only: generic library code or inlined; component:action-wire	component:action-wire	lead	inventory
+0x25e3c50	0x25e4025	981	A	registered	node115-fp-ad-net-child-groups-25e3c50	component:action-wire	lead	inventory
 0x25e4030	0x25e4254	548	A	registered	node115-fp-action-dispatch-asset-group-25e4030	component:action-dispatch	lead	registered-claim
 0x25e4260	0x25e4484	548	A	registered	node115-fp-action-dispatch-asset-group-25e4260	component:action-dispatch	lead	registered-claim
 0x2608d60	0x2608edf	383	A	registered	node115-fp-action-dispatch-request-wrapper-cancel-direct-2608d60	component:action-dispatch	lead	registered-claim
@@ -265,7 +265,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2cfe960	0x2cfec20	704	A	registered	node115-l1-direct-link-2cfe960	component:action-dispatch	lead	inventory
 0x2d55bf0	0x2d55d2a	314	A	registered	node115-reassess-central-2d55bf0	component:assets	lead	callers-first-party
 0x2e41890	0x2e41ad9	585	A	registered	node115-fp-action-dispatch-order-batch-and-vote-orders-direct-2e41890	component:action-dispatch	lead	registered-claim
-0x36c3030	0x36c30f0	192	C	private-callee;call	3becda0	component:action-wire	lead	registered-claim
+0x36c3030	0x36c30f0	192	A	registered	node115-fp-ad-delay-selector-36c3030	component:action-wire	lead	registered-claim
 0x36c30f0	0x36c3175	133	A	registered	node115-fp-action-dispatch-classify-36c30f0	component:action-dispatch	lead	registered-claim
 0x36c8a10	0x36c93b5	2469	M	owner-inventory	router-entry		unknown	none
 0x36c93c0	0x36ca5a8	4584	open	only-action-dispatch-callers;got	sysroot Locations only: generic library code or inlined; component:staking	component:staking	lead	inventory
@@ -285,7 +285,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x4200d90	0x4200e89	249	A	registered	node115-fp-ad-range-endpoints-4200d90	component:node-runtime	lead	inventory
 0x420cba0	0x420cc39	153	A	registered	node115-i3917-action-dispatch-error-vec-420cba0		unknown	none
 0x420e150	0x420e465	789	C	private-callee;call	3c09c90	component:exchange	lead	inventory
-0x4210fa0	0x42114d1	1329	C	private-callee;call	2a1dd50 4fb7b60 4fb8990	component:action-dispatch	lead	callers-first-party
+0x4210fa0	0x42114d1	1329	A	registered	node115-i3924-pending-guard-4210fa0	component:action-dispatch	lead	callers-first-party
 0x421e240	0x421e4dd	669	C	private-callee;got	2398cc0 285d440 2948700 2c0b030		unknown	none
 0x44b6f90	0x44b7012	130	A	registered	node115-i3912-agent-name-trim-44b6f90	component:action-wire	lead	inventory
 0x44b7020	0x44b76d8	1720	C	private-callee;got	2cf0c40 532ef40 532f3a0	component:action-wire	lead	inventory
@@ -305,7 +305,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x4d90ba0	0x4d90d37	407	A	registered	node115-fp-ad-group-pair-4d90ba0	component:abci	lead	callers-first-party
 0x4d90d40	0x4d90ed7	407	A	registered	node115-fp-ad-group-pair-4d90d40	component:abci	lead	callers-first-party
 0x4dbfd70	0x4dbfe83	275	A	registered	node115-reassess-rows-4dbfd70	component:assets	lead	callers-first-party
-0x4ddd750	0x4ddda87	823	C	private-callee;call	560d4f0 560d850	component:foundation	lead	inventory
+0x4ddd750	0x4ddda87	823	A	registered	node115-i3924-display-hybrid-remove-4ddd750	component:foundation	lead	inventory
 0x4e0fd10	0x4e10079	873	A	registered	node115-fp-ad-recording-keys-4e0fd10	component:action-dispatch	lead	callers-first-party
 0x4e10080	0x4e103e9	873	A	registered	node115-fp-ad-recording-keys-4e10080	component:action-dispatch	lead	callers-first-party
 0x4e2b170	0x4e2b205	149	A	registered	node115-fp-action-dispatch-router-copy-agent_enable_abstraction-recording-4e2b170	component:action-dispatch	lead	registered-claim
@@ -358,7 +358,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x51a60b0	0x51a630f	607	C	private-callee;call	523d6b0	component:action-wire	lead	inventory
 0x51c1890	0x51c19fb	363	A	registered	node115-fp-action-dispatch-vote-event-event_drop-third-51c1890	component:action-dispatch	lead	registered-claim
 0x51c1f00	0x51c2f53	4179	C	private-callee;call	51fcd30		unknown	none
-0x51d7a30	0x51d7c25	501	open	only-action-dispatch-callers;call	sysroot Locations only: generic library code or inlined; sysroot:alloc	sysroot:alloc	lead	library-location
 0x51fcd30	0x51fd0c5	917	A	registered	node115-fp-i3908-p02l-51fcd30		unknown	none
 0x5208370	0x5208524	436	A	registered	node115-fp-action-dispatch-request-wrapper-cancel-recording-5208370	component:action-dispatch	lead	registered-claim
 0x5208530	0x52086e4	436	A	registered	node115-fp-action-dispatch-request-wrapper-cancel-timed-5208530	component:action-dispatch	lead	registered-claim
@@ -672,6 +671,8 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x55bd370	0x55bd543	467	A	registered	node115-i3924-perp-coin-parser-55bd370	component:action-dispatch	lead	registered-claim
 0x55bd550	0x55bd6a2	338	A	registered	node115-i3924-perp-coin-parser-55bd550	component:action-dispatch	lead	registered-claim
 0x55bd6b0	0x55bd802	338	A	registered	node115-i3924-perp-coin-parser-55bd6b0	component:action-dispatch	lead	registered-claim
+0x55be990	0x55bec46	694	A	registered	node115-dcopy-55be990		unknown	none
+0x55bec50	0x55bef06	694	A	registered	node115-dcopy-55bec50		unknown	none
 0x55cae20	0x55caf54	308	A	registered	node115-dispatch-spot-pair-55cae20	component:exchange	lead	inventory
 0x55caf60	0x55cb094	308	A	registered	node115-dispatch-spot-pair-55caf60	component:exchange	lead	inventory
 0x55cb0a0	0x55cb3d0	816	C	private-callee;call	5439d70	component:exchange	lead	inventory
