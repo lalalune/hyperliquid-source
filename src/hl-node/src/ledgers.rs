@@ -118,6 +118,8 @@ pub(crate) struct Ledgers {
     pub referral_links: ReferralLinks,
     pub claims: crate::block_actions::Claims,
     pub staking_links: BTreeMap<Address, Link>,
+    /// Exchange +0xb78. Disabling trading leaves the relationship intact.
+    pub restricted: BTreeSet<Address>,
     pub agents: Agents,
     /// Validators, and the stake that users gave them.
     pub delegations: DelegationState,
@@ -445,6 +447,7 @@ impl Ledgers {
             referral_links: ReferralLinks::default(),
             claims: Default::default(),
             staking_links: BTreeMap::new(),
+            restricted: BTreeSet::new(),
             agents: Agents::new(),
             delegations: DelegationState::default(),
             validators: ValidatorLifecycleState::default(),
@@ -587,6 +590,11 @@ impl Ledgers {
                 let mut links = Vec::new();
                 put(&mut links, rows);
                 links
+            },
+            {
+                let mut keys = Vec::new();
+                put(&mut keys, self.restricted.iter().copied().collect::<Vec<_>>());
+                keys
             },
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
@@ -783,6 +791,9 @@ impl Ledgers {
                     return Err("incomplete staking link".into());
                 }
             }
+        }
+        if !input.is_empty() {
+            out.restricted = take::<Vec<Address>>(input)?.into_iter().collect();
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {

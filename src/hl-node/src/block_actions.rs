@@ -14,7 +14,7 @@ mod claim_rewards;
 pub use claim_rewards::{ClaimEvent, RewardPrices};
 pub(crate) use claim_rewards::Claims;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;
 
 use action_wire::eip712::ChainSelector;
@@ -146,6 +146,7 @@ enum Step {
     DisplayName(String),
     ClaimRewards,
     LinkStakingUser { user: Address, is_finalize: bool },
+    DisableTradingUser(Address),
     RegisterReferrer(String),
     SetReferrer(String),
     DustingOptOut(bool),
@@ -435,6 +436,10 @@ pub(crate) fn plan(
                 Some(L1Action::EvmUserModify { using_big_blocks }) => Step::BigBlocks(using_big_blocks),
                 _ => return Err(refuse("malformed")),
             },
+            ("stakingLinkDisableTradingUser", _) => match body.user_signed().map(|signed| signed.action) {
+                Some(UserAction::StakingLinkDisableTradingUser { trading_user, .. }) => Step::DisableTradingUser(trading_user),
+                _ => return Err(refuse("malformed")),
+            },
             ("linkStakingUser", _) => match body.user_signed().map(|signed| signed.action) {
                 Some(UserAction::LinkStakingUser { user, is_finalize, .. }) => Step::LinkStakingUser { user, is_finalize },
                 _ => return Err(refuse("malformed")),
@@ -679,7 +684,7 @@ impl Plan {
             })
             .collect::<Result<Vec<_>, String>>()?;
         let native_token = native_token(&ledgers.spot);
-        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, staking_links, .. } = ledgers;
+        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, staking_links, restricted, .. } = ledgers;
         perps.with_exchange(books, |venue, perps, books| {
             let time_ms = replay.time_ms;
             if let Some(funding) = perps.trading.as_ref().and_then(|trading| trading.funding.as_ref()) {
@@ -701,6 +706,7 @@ impl Plan {
                 scheduled_cancels,
                 claims,
                 staking_links,
+                restricted,
                 events,
                 approvals: builder_approvals,
                 usd_sends,
@@ -796,6 +802,7 @@ struct State<'a> {
     scheduled_cancels: &'a mut Tracker,
     claims: &'a mut Claims,
     staking_links: &'a mut BTreeMap<Address, node115_staking::link_staking_state::Link>,
+    restricted: &'a mut BTreeSet<Address>,
     events: &'a mut Vec<ClaimEvent>,
     approvals: &'a mut builder_approval::Users,
     /// Time of the last `usdSend` of each user.
@@ -990,6 +997,18 @@ impl Staking<'_> {
     }
 }
 
+impl Step {
+    /// The reducing arms at 0x36c30f0 that this runner admits.
+    fn bypasses_restriction(&self) -> bool {
+        match self {
+            Step::Cancel(_) | Step::ScheduleCancel(_) => true,
+            Step::Order(batch) => batch.rows.iter().all(|row| row[0x36] != 0),
+            Step::Modify(request) => request.bypasses_restriction(),
+            _ => false,
+        }
+    }
+}
+
 impl Planned {
     fn run(
         self,
@@ -1016,6 +1035,7 @@ impl Planned {
             | Step::DisplayName(_)
             | Step::ClaimRewards
             | Step::LinkStakingUser { .. }
+            | Step::DisableTradingUser(_)
             | Step::RegisterReferrer(_)
             | Step::SetReferrer(_)
             | Step::DustingOptOut(_)
@@ -1054,6 +1074,11 @@ impl Planned {
         if let Err(error) = admitted {
             return Ok(ActionResult::Rejected(error.tag()));
         }
+        // Restrictions take effect during dispatch, after nonce admission.
+        // The block-wide signer resolution above cannot see earlier writes.
+        if !state.restricted.is_empty() && !self.step.bypasses_restriction() && state.is_restricted(&signer) {
+            return Ok(ActionResult::Rejected(action_dispatch::admission::PRIOR_KEY_REJECT_CODE));
+        }
         Ok(match self.step {
             Step::Noop => ActionResult::Noop,
             Step::Cancel(rows) if rows.len() > MAX_CANCELS => ActionResult::Rejected(TAG_TOO_LONG),
@@ -1064,6 +1089,14 @@ impl Planned {
             ),
             Step::ApproveBuilder { fee: Err(tag), .. } => ActionResult::Rejected(tag),
             Step::ApproveBuilder { builder, fee: Ok(fee) } => state.approve(signer, builder, fee)?,
+            Step::DisableTradingUser(trading) => {
+                if action_dispatch::selection::check_trading_link(state.staking_links.get(&trading), signer).is_err() {
+                    ActionResult::Rejected(0x16f)
+                } else {
+                    state.restricted.insert(trading);
+                    ActionResult::Applied
+                }
+            }
             Step::LinkStakingUser { user, is_finalize } => {
                 match action_dispatch::accounts::apply_staking_link(
                     state.staking_links,
@@ -1264,6 +1297,22 @@ impl Planned {
 }
 
 impl State<'_> {
+    /// 0x2a8ab70 follows up to two vault leaders. Only a miss on the
+    /// first lookup falls back to the sub-account index at +0x3ca0.
+    fn is_restricted(&self, user: &Address) -> bool {
+        if self.restricted.contains(user) {
+            return true;
+        }
+        let effective = match self.vaults.get(user) {
+            Some(vault) => self.vaults.get(&vault.leader).map_or(vault.leader, |parent| parent.leader),
+            None => match self.sub_accounts.owner(user) {
+                Some(owner) => owner,
+                None => return false,
+            },
+        };
+        self.restricted.contains(&effective)
+    }
+
     fn has_account(&self, user: &Address) -> Result<bool, String> {
         let dex = self.venue.dex_registry.get(Pdi(0)).map_err(|e| format!("{e:?}"))?;
         Ok(dex.clearinghouse.funding.accounts.contains_key(user)
@@ -1378,6 +1427,7 @@ impl ReplayLedger {
 #[cfg(test)]
 mod tests {
     mod claim_rewards;
+    mod disable_trader;
     mod link_staking;
     mod register_referrer;
     mod set_referrer;

@@ -3119,6 +3119,60 @@ mod evm_kv_atomicity_tests {
     }
 
     #[test]
+    fn disable_trader_and_the_next_signed_action_commit_together() {
+        use action_wire::eip712::ChainSelector;
+        use action_wire::user::{ContainerMode, DataMode, SignedAction, UserAction, UserSignedAction};
+        use node115_staking::link_staking_state::Link;
+
+        let dir = std::env::temp_dir().join(format!("hl-disable-trader-{}-{}", std::process::id(),
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        std::fs::create_dir(&dir).unwrap();
+        let open = || NodeEngine::open_or_restore(ChainName::Testnet, &dir).unwrap();
+        let mut engine = open();
+        let nonce = 1_735_689_601_234;
+        let chain = ChainSelector::Testnet;
+        let curve = &node115_consensus::verification_primitives().curve;
+        // Derive both fixture accounts from the public records themselves.
+        let mut signature = [1; 65];
+        signature[64] = 27;
+        let noop = SignedAction { signature, vault_address: None, action: b"\x81\xa4type\xa4noop",
+            is_frontend: false, nonce, expires_after: None };
+        let trader = noop.recover_named_signer(chain, curve).unwrap();
+        let action = UserAction::StakingLinkDisableTradingUser { trading_user: trader, nonce };
+        let mut signature_chain_id_le = [0; 32];
+        signature_chain_id_le[..3].copy_from_slice(&[0xee, 0x6e, 0x06]);
+        let body = UserSignedAction { signature_chain_id_le, chain, action }
+            .encode(ContainerMode::Map, DataMode::Binary).unwrap();
+        let disable = SignedAction { action: &body, ..noop };
+        let peer = disable.recover_named_signer(chain, curve).unwrap();
+        assert_ne!(peer, trader);
+        let block = || NodeBlock { height: 1, round: 1, proposer_id: 0,
+            tx_payload: block_actions::encode_payload(nonce, &[disable, noop, noop]).unwrap(), evm_kvs_writes: vec![] };
+        engine.ledgers.spot.user_states.entry(trader).or_default();
+        engine.ledgers.staking_links.insert(trader, Link { tag: 1, peer });
+        engine.ledgers.staking_links.insert(peer, Link { tag: 2, peer: trader });
+        engine.refresh_state_root();
+        let links = engine.ledgers.staking_links.clone();
+        let before = engine.ledgers.encode();
+        let store = engine.evm_kv_store.replace(Box::new(ToggleFailStore { fail: Arc::new(AtomicBool::new(true)) }));
+        assert!(engine.apply_block(block()).is_err());
+        assert_eq!(engine.ledgers.encode(), before);
+        assert_eq!(engine.latest_height(), 0);
+        engine.evm_kv_store = store;
+        let root = engine.apply_block(block()).unwrap();
+        assert_eq!(engine.last_action_results(),
+            [ActionResult::Applied, ActionResult::Rejected(0x120), ActionResult::Rejected(0xcd)]);
+        engine.persist_checkpoint().unwrap();
+        drop(engine);
+        let restored = open();
+        assert_eq!(restored.abci_state_root(), root);
+        assert_eq!(restored.ledgers.restricted, [trader].into());
+        assert_eq!(restored.ledgers.staking_links, links);
+        drop(restored);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn link_staking_user_commits_both_sides_and_their_fee_replies_together() {
         use crate::trades::{TradeTerms, Trading};
         use action_wire::eip712::ChainSelector;
