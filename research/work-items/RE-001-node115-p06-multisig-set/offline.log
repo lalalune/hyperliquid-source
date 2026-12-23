@@ -2,9 +2,13 @@ $ diff research/work-items/RE-001-node115-alt-l1map-insert/src/l1_map.rs researc
 97a98
 >     #[inline]
 110a112,113
->     // RE-001-node115-p06-address-map-remove: the only change to the copied file. #115 0x3bf12b0 has this body inlined.
+>     // RE-001-node115-p06-address-map-remove: #115 0x3bf12b0 has this body inlined.
 >     #[inline]
 122a126
+>     #[inline]
+193c197
+<     #[inline(always)]
+---
 >     #[inline]
 195,198c199
 <         match self.insert_entry(value) {
@@ -28,13 +32,13 @@ $ diff research/work-items/RE-001-node115-alt-l1map-insert/src/l1_map.rs researc
 <         let Self::Large(entry) = self else { unreachable!() };
 <         OccupiedEntry::Large(entry.insert_entry(value))
 $ bash research/work-items/RE-001-node115-p06-multisig-set/build.sh $TMPDIR/mso2
-    Finished `release` profile [optimized] target(s) in 24.73s
+    Finished `release` profile [optimized] target(s) in 23.94s
 147
 $ python3 -B research/work-items/RE-001-node115-p06-multisig-set/tools/candidate.py research/work-items/RE-001-node115-p06-multisig-set --write --objects $TMPDIR/mso2/objects
 wrote node115-p06-multisig-set-3bf1740 1749 bytes
 $ python3 -B research/work-items/RE-001-node115-p06-multisig-set/tools/candidate.py research/work-items/RE-001-node115-p06-multisig-set --check
-check: 1 function, 1749 bytes, 1605 raw-equal, 24 relocation fields, 52 bytes differ outside them (first at +0xd)
-control: one-byte shift gives 212 raw-equal bytes
+check: 1 function, 1749 bytes, 1615 raw-equal, 24 relocation fields, 42 bytes differ outside them (first at +0xd)
+control: one-byte shift gives 214 raw-equal bytes
 
 $ python3 mdiffraw.py 0x3bf1740 1749 $TMPDIR/mso2/objects 21address_map_set_users17h   (scratch capstone diff: instruction text, rip/branch displacements masked; not part of the packet)
 ratio 0.867 377 377
@@ -45,8 +49,7 @@ replace 66 72 66 72 | node: ['mov qword ptr [rsp + 0x88], 0', 'mov qword ptr [rs
 replace 76 79 76 79 | node: ['mov qword ptr [rsp + 0x80], rcx', 'mov qword ptr [rsp + 0xa0], rcx', 'mov qword ptr [rsp + 0xc0], rax'] | ours: ['mov qword ptr [rsp + 0x90], rcx', 'mov qword ptr [rsp + 0xb0], rcx', 'mov qword ptr [rsp + 0xd0], rax']
 replace 80 81 80 81 | node: ['lea rsi, [rsp + 0x80]'] | ours: ['lea rsi, [rsp + 0x90]']
 replace 131 132 131 132 | node: ['lea rdi, [rsp + 0x80]'] | ours: ['lea rdi, [rsp + 0x90]']
-insert 159 159 159 160 | node: [] | ours: ['mov dword ptr [rsp + 0xa0], eax']
-replace 160 162 161 162 | node: ['movaps xmmword ptr [rsp + 0x80], xmm0', 'mov dword ptr [rsp + 0x90], eax'] | ours: ['movaps xmmword ptr [rsp + 0x90], xmm0']
+replace 160 162 160 162 | node: ['movaps xmmword ptr [rsp + 0x80], xmm0', 'mov dword ptr [rsp + 0x90], eax'] | ours: ['movaps xmmword ptr [rsp + 0x90], xmm0', 'mov dword ptr [rsp + 0xa0], eax']
 replace 164 167 164 167 | node: ['movups xmmword ptr [rsp + 0x98], xmm0', 'movups xmmword ptr [rsp + 0xa8], xmm1', 'lea rax, [rsp + 0x80]'] | ours: ['movups xmmword ptr [rsp + 0xa8], xmm0', 'movups xmmword ptr [rsp + 0xb8], xmm1', 'lea rax, [rsp + 0x90]']
 replace 209 210 209 210 | node: ['mov rax, qword ptr [rsp + 0x90]'] | ours: ['mov rax, qword ptr [rsp + 0xa0]']
 replace 211 212 211 212 | node: ['movups xmm0, xmmword ptr [rsp + 0x80]'] | ours: ['movups xmm0, xmmword ptr [rsp + 0x90]']
@@ -69,7 +72,9 @@ replace 357 358 357 358 | node: ['movups xmm0, xmmword ptr [rsp + 0x80]'] | ours
 Scratch probes of other src/l1_map.rs forms (same lib.rs, same build.sh; compiled length / raw-equal bytes against 0x3bf1740):
   original alt-l1map-insert VacantEntry::insert/insert_entry + inline on insert/entry : 1749 / 1547 (frame 0x108 equal; value copied after the key and VacantEntry writes)
   match-bodied insert_entry, original match-on-result insert                          : 1717 / 732
-  this packet (match insert_entry, insert = insert_entry(value).into_mut())            : 1749 / 1605 (frame 0x128)
+  match insert_entry, inline(always) insert = insert_entry(value).into_mut()              : 1749 / 1605 (frame 0x128, key tail stored first)
+  this packet: same with a plain inline attribute on VacantEntry::insert                   : 1749 / 1615 (frame 0x128 only)
+  this packet with plain inline on insert_entry too, or with a separate large_insert fn   : 1749 / 1615; insert_entry without any attribute: 1469 / 109
   per-arm into_mut (V3)                                                                 : bounds checks not merged (Small path cmp rbx instead of mov rax,rbx; jmp)
   Large arm via let occ / addr_of!(occ) / #[inline] large_insert / fn-pointer large_insert / #[inline] small_insert: all frame 0x128
 Cause seen in -print-before=codegenprepare IR and --emit=mir: GVN turns the btree OccupiedEntry temp (_10) into copy _10 and drops its StorageLive/Dead, so the inliner gives the 32-byte sret slot and the 32-byte value copy lifetimes over both vacant arms; #115 reuses the sret slot (rsp+0x80) for the Small (key, value) tuple.

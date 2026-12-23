@@ -17,7 +17,7 @@ WID = "node115-p06-multisig-set-3bf1740"
 SHARD = "research/byte-windows/p06-multisig-set.json"
 LABEL = ("exchange: unmatched same-extent candidate, set (BTreeMap<Address, ()>, u64) for a state::Address in an "
          "L1Map<Address, (BTreeMap<Address, ()>, u64)> after 1 <= threshold <= len (Error tag 0x122) and len <= 10 "
-         "(tag 0x126); frame 0x128 vs 0x108 and one store order differ (0x3bf1740)")
+         "(tag 0x126); frame 0x128 vs 0x108 differs (0x3bf1740)")
 sha = lambda b: hashlib.sha256(b).hexdigest()
 
 def need(c, m):

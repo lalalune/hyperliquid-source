@@ -13,7 +13,7 @@ class P06MultisigSet(unittest.TestCase):
         r = subprocess.run([sys.executable, "-B", str(PACKET / "tools/candidate.py"), str(PACKET), "--check"],
                            capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn("check: 1 function, 1749 bytes, 1605 raw-equal, 24 relocation fields, 52 bytes differ outside them", r.stdout)
+        self.assertIn("check: 1 function, 1749 bytes, 1615 raw-equal, 24 relocation fields, 42 bytes differ outside them", r.stdout)
 
     def test_manifest(self):
         r = subprocess.run(["sha256sum", "-c", "--quiet", "MANIFEST.sha256"], cwd=PACKET, capture_output=True, text=True)

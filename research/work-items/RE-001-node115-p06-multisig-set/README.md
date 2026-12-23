@@ -8,7 +8,7 @@ addresses. The node was only read, never executed.
 
 The complete FDE 0x3bf1740..0x3bf1e15 (1,749 B) and a Rust 1.95.0 ThinLTO build of
 [src/lib.rs](src/lib.rs) (address_map_set_users) have the same length and the same instruction
-sequence apart from stack offsets and one store order: 1,605 of 1,749 bytes are raw-equal and 52
+sequence apart from stack offsets: 1,615 of 1,749 bytes are raw-equal and 42
 bytes differ outside the 24 relocation fields. This is not a match. The window is registered as an
 unmatched same-extent candidate so that the function has a comparison window; the relocation fields
 were not resolved. All numbers are in [offline.log](offline.log).
@@ -28,7 +28,7 @@ The crate is the one of RE-001-node115-p06-address-map-remove (same Error model,
 consumers, same address_map_remove), renamed. [src/l1_map.rs](src/l1_map.rs) is a copy of
 RE-001-node115-alt-l1map-insert/src/l1_map.rs with an inline attribute on L1Map::remove, insert and
 entry, a match-bodied VacantEntry::insert_entry and VacantEntry::insert written as
-self.insert_entry(value).into_mut() (diff in offline.log).
+self.insert_entry(value).into_mut() under a plain inline attribute (diff in offline.log).
 
 ## Observations (#115)
 
@@ -48,7 +48,8 @@ self.insert_entry(value).into_mut() (diff in offline.log).
   then gives the sret slot and the value copy lifetimes over both vacant arms; #115 reuses the sret slot
   for the Small tuple. The same frame-slot difference blocks the L1Map insert family on the foundation
   part lists (0x3cdd700 and siblings).
-- One store order: #115 stores the 16-byte key part before the 4-byte tail.
+- With inline(always) on VacantEntry::insert the build also stores the 4-byte key tail first (1,605 B
+  raw-equal); the plain inline attribute removes that difference.
 - Probed and rejected source forms are listed in offline.log.
 
 ## Unknowns

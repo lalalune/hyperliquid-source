@@ -109,7 +109,7 @@ impl<K: Ord, V> L1Map<K, V> {
 
     /// Node #115 0x2dcd040. OccupiedEntry::remove_entry cannot switch representations.
     /// Direct removal rechecks tree size even when the tree had no such key.
-    // RE-001-node115-p06-address-map-remove: the only change to the copied file. #115 0x3bf12b0 has this body inlined.
+    // RE-001-node115-p06-address-map-remove: #115 0x3bf12b0 has this body inlined.
     #[inline]
     pub fn remove(&mut self, key: &K) -> Option<V> {
         let removed = match self {
@@ -194,7 +194,7 @@ fn row_value<'a, K, V>(map: &'a mut VecDeque<(K, V)>, idx: usize) -> &'a mut V {
 
 impl<'a, K: Ord, V> VacantEntry<'a, K, V> {
     /// Insert the value and borrow it in place.
-    #[inline(always)]
+    #[inline]
     pub fn insert(self, value: V) -> &'a mut V {
         self.insert_entry(value).into_mut()
     }
