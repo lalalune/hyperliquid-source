@@ -233,5 +233,49 @@ class DeletedFieldControls(unittest.TestCase):
             with self.assertRaises(ValueError):
                 call(img)
 
+
+class PinnedConstants2315Test(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2315(self):
+        # VARIANTS=() / SPEC={} spelled default_spec with no
+        # variant order or enum fields; RENAMES={} spelled
+        # Bole as 'bole'; SUFFIX_ACTION/UNIT/PAYLOAD_AT_ZERO/
+        # INLINED emptied spelled the wire-name/unit/payload
+        # rules empty; U64=255 refused a genuine tag word
+        # above a byte.
+        spec = tool.default_spec()
+        saved = {name: getattr(tool, name) for name in (
+            'SPEC', 'VARIANTS', 'SUFFIX_ACTION', 'RENAMES', 'UNIT',
+            'PAYLOAD_AT_ZERO', 'INLINED', 'U64')}
+        try:
+            for field, bad, call in (
+                    ('SPEC', {}, tool.default_spec),
+                    ('VARIANTS', (), tool.default_spec),
+                    ('SUFFIX_ACTION', frozenset(), tool.default_spec),
+                    ('RENAMES', {}, tool.default_spec),
+                    ('UNIT', frozenset(), tool.default_spec),
+                    ('PAYLOAD_AT_ZERO', frozenset(),
+                     tool.default_spec),
+                    ('INLINED', {}, tool.default_spec),
+                    ('U64', 255,
+                     lambda: tool.spec_serialize(spec, 0x86))):
+                setattr(tool, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        call()
+                finally:
+                    setattr(tool, field, saved[field])
+        finally:
+            for name, value in saved.items():
+                setattr(tool, name, value)
+        spec = tool.default_spec()
+        self.assertEqual(spec['niche_base'], 0x86)
+        self.assertEqual(len(spec['variants']), 92)
+        self.assertEqual(spec['variants'][0], 'Noop')
+        self.assertEqual(tool.wire_name(spec, 'Bole'), 'borrowLend')
+        self.assertEqual(tool.spec_serialize(spec, 0x86)[2], 'Noop')
+        self.assertEqual(tool.spec_serialize(spec, tool.U64),
+                         ('outside-table',))
+
 if __name__ == '__main__':
     unittest.main()
