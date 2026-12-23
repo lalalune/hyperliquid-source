@@ -331,3 +331,33 @@ $ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --report
 
 $ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
 check ok 767 rows; 352 mutated-record controls rejected; {"-:no-compiled-binding": 21, "-:not-a-compared-complete-fde-window": 22, "bulk:equal": 454, "bulk:padding": 4, "bulk-open:not-built": 42, "this-packet:call-site-ranges": 1, "this-packet:equal": 176, "this-packet:padding": 16, "variants:equal": 31}
+
+=== fourth pass 2026-12-23T02:06:45Z, worktree at origin/main f33e7b0ede; 5 more packets added to builds.json; the first 3 runs failed for want of work/index (make fde-index in the worktree fixes it)
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/capture/capture.py $TMPDIR/wt RE-008-i3928-epoch-local RE-008-i3928-epoch-pretty RE-008-i3928-link-pretty RE-008-i3928-delegator-summary-115 RE-001-node115-action-tracker-writers
+{"name": "capture:RE-008-i3928-epoch-local", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "exit 1: FileNotFoundError: [Errno 2] No such file or directory: 'work/index/node-115-fde.tsv'; 0 objects"}
+{"name": "capture:RE-008-i3928-epoch-pretty", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "exit 1: FileNotFoundError: [Errno 2] No such file or directory: 'work/index/node-115-fde.tsv'; 0 objects"}
+{"name": "capture:RE-008-i3928-link-pretty", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "exit 1: FileNotFoundError: [Errno 2] No such file or directory: 'work/index/node-115-fde.tsv'; 0 objects"}
+{"name": "capture:RE-008-i3928-delegator-summary-115", "functions": 85, "bound": 45, "new_windows": 1, "new_equal": 1, "seconds": 2, "note": "exit 0; 42 objects"}
+{"name": "capture:RE-001-node115-action-tracker-writers", "functions": 4069, "bound": 3004, "new_windows": 12, "new_equal": 12, "seconds": 57, "note": "exit 0; 264 objects"}
+{"name": "capture:RE-008-i3928-epoch-local (retry)", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "exit 1: FileNotFoundError: [Errno 2] No such file or directory: 'work/index/node-115-fde.tsv'; 0 objects"}
+{"name": "capture:RE-008-i3928-epoch-pretty (retry)", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "exit 1: FileNotFoundError: [Errno 2] No such file or directory: 'work/index/node-115-fde.tsv'; 0 objects"}
+{"name": "capture:RE-008-i3928-link-pretty (retry)", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "exit 1: FileNotFoundError: [Errno 2] No such file or directory: 'work/index/node-115-fde.tsv'; 0 objects"}
+{"name": "capture:RE-008-i3928-epoch-local (retry)", "functions": 6843, "bound": 667, "new_windows": 56, "new_equal": 56, "seconds": 16, "note": "exit 0; 111 objects"}
+{"name": "capture:RE-008-i3928-epoch-pretty (retry)", "functions": 12495, "bound": 1279, "new_windows": 2, "new_equal": 2, "seconds": 28, "note": "exit 0; 120 objects"}
+{"name": "capture:RE-008-i3928-link-pretty (retry)", "functions": 5980, "bound": 637, "new_windows": 13, "new_equal": 13, "seconds": 13, "note": "exit 0; 104 objects"}
+
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --report
+{
+ "-:no-compiled-binding": 7,
+ "-:not-a-compared-complete-fde-window": 22,
+ "bulk:equal": 454,
+ "bulk:padding": 4,
+ "bulk-open:not-built": 42,
+ "this-packet:call-site-ranges": 1,
+ "this-packet:equal": 190,
+ "this-packet:padding": 16,
+ "variants:equal": 31
+}
+
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
+check ok 767 rows; 380 mutated-record controls rejected; {"-:no-compiled-binding": 7, "-:not-a-compared-complete-fde-window": 22, "bulk:equal": 454, "bulk:padding": 4, "bulk-open:not-built": 42, "this-packet:call-site-ranges": 1, "this-packet:equal": 190, "this-packet:padding": 16, "variants:equal": 31}

@@ -2,17 +2,17 @@
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "inventory_rows": 767,
  "by_source_result": {
-  "-:no-compiled-binding": 21,
+  "-:no-compiled-binding": 7,
   "-:not-a-compared-complete-fde-window": 22,
   "bulk:equal": 454,
   "bulk:padding": 4,
   "bulk-open:not-built": 42,
   "this-packet:call-site-ranges": 1,
-  "this-packet:equal": 176,
+  "this-packet:equal": 190,
   "this-packet:padding": 16,
   "variants:equal": 31
  },
- "unwind_equal": 661,
+ "unwind_equal": 675,
  "harnesses": [
   {
    "name": "research/work-items/RE-001-i3917-bridge-retain-predicates/probe",
@@ -1033,6 +1033,72 @@
    "bound": 0,
    "new_windows": 0,
    "note": "exit 0; 0 objects"
+  },
+  {
+   "name": "capture:RE-008-i3928-epoch-local",
+   "bound": 0,
+   "new_windows": 0,
+   "note": "exit 1: FileNotFoundError: [Errno 2] No such file or directory: 'work/index/node-115-fde.tsv'; 0 objects"
+  },
+  {
+   "name": "capture:RE-008-i3928-epoch-pretty",
+   "bound": 0,
+   "new_windows": 0,
+   "note": "exit 1: FileNotFoundError: [Errno 2] No such file or directory: 'work/index/node-115-fde.tsv'; 0 objects"
+  },
+  {
+   "name": "capture:RE-008-i3928-link-pretty",
+   "bound": 0,
+   "new_windows": 0,
+   "note": "exit 1: FileNotFoundError: [Errno 2] No such file or directory: 'work/index/node-115-fde.tsv'; 0 objects"
+  },
+  {
+   "name": "capture:RE-008-i3928-delegator-summary-115",
+   "bound": 45,
+   "new_windows": 1,
+   "note": "exit 0; 42 objects"
+  },
+  {
+   "name": "capture:RE-001-node115-action-tracker-writers",
+   "bound": 3004,
+   "new_windows": 12,
+   "note": "exit 0; 264 objects"
+  },
+  {
+   "name": "capture:RE-008-i3928-epoch-local (retry)",
+   "bound": 0,
+   "new_windows": 0,
+   "note": "exit 1: FileNotFoundError: [Errno 2] No such file or directory: 'work/index/node-115-fde.tsv'; 0 objects"
+  },
+  {
+   "name": "capture:RE-008-i3928-epoch-pretty (retry)",
+   "bound": 0,
+   "new_windows": 0,
+   "note": "exit 1: FileNotFoundError: [Errno 2] No such file or directory: 'work/index/node-115-fde.tsv'; 0 objects"
+  },
+  {
+   "name": "capture:RE-008-i3928-link-pretty (retry)",
+   "bound": 0,
+   "new_windows": 0,
+   "note": "exit 1: FileNotFoundError: [Errno 2] No such file or directory: 'work/index/node-115-fde.tsv'; 0 objects"
+  },
+  {
+   "name": "capture:RE-008-i3928-epoch-local (retry)",
+   "bound": 667,
+   "new_windows": 56,
+   "note": "exit 0; 111 objects"
+  },
+  {
+   "name": "capture:RE-008-i3928-epoch-pretty (retry)",
+   "bound": 1279,
+   "new_windows": 2,
+   "note": "exit 0; 120 objects"
+  },
+  {
+   "name": "capture:RE-008-i3928-link-pretty (retry)",
+   "bound": 637,
+   "new_windows": 13,
+   "note": "exit 0; 104 objects"
   }
  ]
 }
