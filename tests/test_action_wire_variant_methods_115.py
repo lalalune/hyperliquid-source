@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 
 from tools.action_wire_variant_methods_115 import DIGEST, TARGET, check_arm_classes, generate, load
+import tools.action_wire_variant_methods_115 as tool
 
 
 class VariantMethods115Tests(unittest.TestCase):
@@ -145,6 +146,42 @@ class ExactRowShapeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 check_arm_classes(rows)
 
+
+
+class PinnedConstants2345Test(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2345(self):
+        # DIGEST rebound spelled the load check against
+        # another binary; START=0 / END widened the extent
+        # the recorded rows verified against; TAG_BASE=0 /
+        # COUNT=91 spelled the arm shape another tag/count;
+        # TABLE=0 read the jump table at 0; DEFAULT=0
+        # spelled the summary default index 0x0.
+        rows = _rows(20, 72)
+        saved = {name: getattr(tool, name) for name in (
+            'DIGEST', 'START', 'END', 'TAG_BASE', 'COUNT',
+            'TABLE', 'DEFAULT')}
+        try:
+            for field, bad, call in (
+                    ('DIGEST', '0' * 64, lambda: load(TARGET)),
+                    ('START', 0, lambda: check_arm_classes(rows)),
+                    ('END', 1 << 62, lambda: check_arm_classes(rows)),
+                    ('TAG_BASE', 0, lambda: check_arm_classes(rows)),
+                    ('COUNT', 91, lambda: check_arm_classes(rows)),
+                    ('TABLE', 0,
+                     lambda: generate(TARGET, Path('/tmp'))),
+                    ('DEFAULT', 0,
+                     lambda: generate(TARGET, Path('/tmp')))):
+                setattr(tool, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        call()
+                finally:
+                    setattr(tool, field, saved[field])
+        finally:
+            for name, value in saved.items():
+                setattr(tool, name, value)
+        self.assertEqual(check_arm_classes(rows), (20, 72, 0))
 
 if __name__ == '__main__':
     unittest.main()
