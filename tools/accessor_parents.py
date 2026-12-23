@@ -215,14 +215,16 @@ def require(condition: bool, message: str) -> None:
         raise ValueError(message)
 
 
-def _exact_int(value, what: str, minimum: int = 0) -> int:
-    require(type(value) is int and value >= minimum,
-            f'{what} is not an exact integer >= {minimum}: {value!r}')
+def _exact_int(value, what: str, minimum: int = 0,
+               maximum: int = None) -> int:
+    require(type(value) is int and value >= minimum
+            and (maximum is None or value <= maximum),
+            f'{what} is not an exact integer in range: {value!r}')
     return value
 
 
 def hx(value: int) -> str:
-    return f"0x{_exact_int(value, 'hex value'):x}"
+    return f"0x{_exact_int(value, 'hex value', 0, (1 << 64) - 1):x}"
 
 
 def _only_section(data: bytes, name: str) -> dict:
@@ -281,7 +283,7 @@ def _rel_map(rel: dict) -> dict:
             and type(rel['map']) is dict,
             'relocation map is not the reader shape')
     for va, entry in rel['map'].items():
-        _exact_int(va, 'relocation slot')
+        _exact_int(va, 'relocation slot', 0, (1 << 64) - 1)
         require(va % 8 == 0 and type(entry) is dict
                 and set(entry) == {'type', 'addend'}
                 and type(entry['type']) is int
@@ -291,16 +293,21 @@ def _rel_map(rel: dict) -> dict:
         if entry['type'] == _R_RELATIVE:
             require(0 <= entry['addend'] < 1 << 64,
                     f'RELATIVE relocation at {hx(va)} is not a plain VA')
+        else:
+            # Elf64_Rela r_addend is a signed qword (Sxword); the
+            # RELATIVE arm above keeps its plain-VA spelling.
+            require(-(1 << 63) <= entry['addend'] < 1 << 63,
+                    f'relocation addend at {hx(va)} is not a signed qword')
     return rel['map']
 
 
 def _fde_map(fdes: dict) -> dict:
     require(type(fdes) is dict, 'body map is not an object')
     for va, row in fdes.items():
-        _exact_int(va, 'body address')
+        _exact_int(va, 'body address', 0, (1 << 64) - 1)
         require(type(row) is dict
                 and row.get('start') == va and type(row.get('start')) is int
-                and type(row.get('end')) is int and row['end'] > va
+                and type(row.get('end')) is int and va < row['end'] <= 1 << 64
                 and type(row.get('bytes')) is int
                 and row['bytes'] == row['end'] - va,
                 f'malformed body record at {va!r}')
