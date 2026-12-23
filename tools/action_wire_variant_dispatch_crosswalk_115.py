@@ -73,6 +73,12 @@ class Image:
 
 
 def load_image(path=BINARY):
+    if not (type(path) is str or isinstance(path, Path)) or not str(path):
+        raise EvidenceError("load_image requires an exact path")
+    try:
+        str(path).encode("utf-8")
+    except UnicodeEncodeError:
+        raise EvidenceError("load_image requires an exact path")
     data = Path(path).read_bytes()
     actual = hashlib.sha256(data).hexdigest()
     if actual != SHA256:
@@ -81,6 +87,12 @@ def load_image(path=BINARY):
 
 
 def read_variants(path=VARIANTS):
+    if not (type(path) is str or isinstance(path, Path)) or not str(path):
+        raise EvidenceError("read_variants requires an exact path")
+    try:
+        str(path).encode("utf-8")
+    except UnicodeEncodeError:
+        raise EvidenceError("read_variants requires an exact path")
     with Path(path).open(newline="", encoding="utf-8") as handle:
         return list(csv.DictReader(handle, delimiter="\t"))
 
@@ -92,6 +104,15 @@ def target_for_index(image, table_base, index):
 
 
 def check_image(image, variants=None):
+    if type(variants) is list:
+        for row in variants:
+            if type(row) is dict:
+                try:
+                    for value in row.values():
+                        if type(value) is str:
+                            value.encode("utf-8")
+                except UnicodeEncodeError:
+                    raise EvidenceError("malformed serializer variant row")
     if image.fdes.get(DISPATCH_FDE[0]) != DISPATCH_FDE[1]:
         raise EvidenceError("dispatcher FDE mismatch")
     for va, hex_bytes in ANCHORS.items():
@@ -175,6 +196,12 @@ def check_image(image, variants=None):
 
 
 def write_packet(out=OUT):
+    if not isinstance(out, Path) or not str(out):
+        raise EvidenceError("write_packet requires an exact out path")
+    try:
+        str(out).encode("utf-8")
+    except UnicodeEncodeError:
+        raise EvidenceError("write_packet requires an exact out path")
     image = load_image()
     table_base, rows = check_image(image)
     out.mkdir(parents=True, exist_ok=True)
@@ -215,7 +242,17 @@ def write_packet(out=OUT):
     return table_base, rows
 
 
-def main():
+def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise EvidenceError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise EvidenceError("main requires an exact argv list of strings")
+    import argparse
+    argparse.ArgumentParser(description=__doc__).parse_args(argv)
     table_base, rows = write_packet()
     print(
         f"target {SHA256}: joined {len(rows)} Action variant/tag rules to "
