@@ -221,6 +221,30 @@ def main():
     check("refused float-key triple applies no store", bad[0xD8], 0)
     count += 1
 
+    # A lone-surrogate operand refuses with ValueError whose
+    # text is exact UTF-8: the operand is no longer embedded
+    # by %r, and the object is left untouched.
+    for leaf, obj, bad in (
+            (advance_past, {0xD8: 0}, "\ud800"),
+            (max_store, {0xE0: 0}, "\ud800"),
+            (advance_past, {0xD8: "\ud800"}, 9),
+            (max_store, {0xE0: "\ud800"}, 9)):
+        before = dict(obj)
+        try:
+            leaf(obj, bad)
+            raise AssertionError("surrogate operand accepted")
+        except ValueError as exc:
+            assert "\ud800" not in str(exc)
+            str(exc).encode("utf-8")
+        check("surrogate refusal leaves field unchanged", obj, before)
+    try:
+        shared_caller_sequence({0xD8: 0, 0xE0: 0}, "\ud800", 1, 2)
+        raise AssertionError("surrogate triple accepted")
+    except ValueError as exc:
+        assert "\ud800" not in str(exc)
+        str(exc).encode("utf-8")
+    count += 1
+
     # Packet checks: records bind the digest and both censuses.
     records = json.loads((PACKET / "records.json").read_text())
     check("records digest", records["artifact_sha256"],
