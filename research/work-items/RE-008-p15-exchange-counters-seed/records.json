@@ -1,0 +1,75 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 62308688,
+   "end": 62308864,
+   "target_body_sha256": "ad32bcf13b6df7b2312f54207a679894fb6a37cb07023af2fc06244920d859cf",
+   "source_length": 176,
+   "source_body_sha256": "60aeede33fa859180f1210da52094d104e19658bff21f8110e7ac7d511151be7",
+   "symbol": "_RINvXsQ_NtNtCs6NOPQq75aev_10serde_core2de5valueINtB6_15SeqDeserializerINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters6copied6CopiedINtNtNtB1f_5slice4iter4IterhEENtNtCs76BJMXX3996_9rmp_serde6decode5ErrorENtB8_9SeqAccess17next_element_seedINtNtB1f_6marker11PhantomDataNtNtCs7SyQzl6X3oE_12fam_a_decode4exch16ExchangeCountersEEB4f_",
+   "relocations": [
+    {
+     "offset": 84,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 112,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 166,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 172,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 84,
+     "kind": 4,
+     "symbol": "_RINvXNvNtCs7SyQzl6X3oE_12fam_a_decode4exchsC_1__NtB5_16ExchangeCountersNtNtCs6NOPQq75aev_10serde_core2de11Deserialize11deserializeINtNtB19_5value14U8DeserializerNtNtCs76BJMXX3996_9rmp_serde6decode5ErrorEEB7_",
+     "node": "0x3c31040"
+    },
+    {
+     "offset": 112,
+     "kind": 9,
+     "symbol": "memcpy",
+     "slot": "0x64df508",
+     "node": "memcpy"
+    },
+    {
+     "offset": 166,
+     "kind": 2,
+     "symbol": "anon.3168c0a22cba250f9de61f40e786a0a0.6.llvm.6587566518285908270",
+     "node": "0x6473f88"
+    },
+    {
+     "offset": 172,
+     "kind": 9,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "slot": "0x64df520",
+     "node": "0x1681da0"
+    }
+   ],
+   "consistent": true,
+   "comparison": {
+    "bytes": 176,
+    "raw_equal_bytes": 161,
+    "relocation_bytes": 16,
+    "non_relocation_bytes": 160,
+    "equal_non_relocation_bytes": 160,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "source_offset": 0,
+   "role": "serde_core 1.0.229 <SeqDeserializer<Copied<slice::Iter<u8>>, rmp_serde::decode::Error> as SeqAccess>::next_element_seed::<PhantomData<ExchangeCounters>> (0x100-byte value), element 10 (ctr) of the Locus byte-string sequence reader 0x2fc21d0 (its only caller); calls ExchangeCounters::deserialize::<U8Deserializer> 0x3c31040"
+  }
+ ]
+}
