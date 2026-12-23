@@ -1,0 +1,34 @@
+RE-005 #3912 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+caller 0x4a683a0 0x4a68544 e807993c00
+0x4e31e50 0x4e3218c {'bytes': 828, 'raw_equal_bytes': 786, 'relocation_bytes': 48, 'non_relocation_bytes': 780, 'equal_non_relocation_bytes': 780, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [58, 59, 60, 61, 338, 339, 340, 341, 436, 437, 438, 439, 528, 529, 612, 613, 614, 615, 650, 651, 714, 715, 716, 717, 733, 734, 735, 758, 759, 760, 761, 810, 811, 812, 818, 819, 820, 821, 824, 825, 826, 827], 'non_relocation_difference_offsets': []}
+58 0x64dfea8 870 868
+338 0x6497718 None None
+436 0x6497718 None None
+528 0x4e32f00 168 168
+612 0x64dfea8 870 868
+650 0x4e32f00 168 168
+714 0x91775c None None
+733 0x4e509c0 209 209
+758 0x64df4a0 None None
+810 0x4e4dcb0 56 56
+818 0x63f0a50 None None
+824 0x64df4c0 20 20
+16 equal CFI rows
+LSDA at 0x37c8ac: 5 call sites equal; whole LSDA 40 bytes raw-equal (ff9b21011c008105000081050da106008e0596010000a4060ab60601ae060e00007f000000000000)
+independent witness node115-rmp-json-w13-14bae70 868 a24241fcaea7db6771a4864bac52975b59f30722ce3e9dfd678f5b6ecfbd2bc3
+independent witness node115-i3929-ruser-4e32f00 168 d5a1dbe127319e20a0aa6f3995a954a8515f7a8ceb5c78b9694e0bcafeab2f8d
+independent witness node115-w20-unattributed-b-4e509c0 209 9997ab936eef41fc354a9b5b14decf58d8e32ea1c9e4a2f536f92adc5f1bfc23
+independent witness node115-rmp-error-4e4dcb0 56 783350009f6c0ed33aaa74370866c435a2d44fe610f994ee3b34494a5556dc13
+expected 0x4e211c0 112 93 92 1f0c6a46676e97fa9fb285473ffa5e4447076662f06a29882c99e44769d1b960 899da226ff48880fb2445cf10ae848c11df66ffd57f04640155a8a697a79ddbc [(30, '0x649d060'), (52, '0x64dfed0'), (74, '0x57a6f70'), (86, '0x44f07a'), (96, '0x4892290')]
+5 equal CFI rows
+LSDA: none in target or candidate
+expected 0x4e1ed20 112 94 92 1cd70f14c5b1315154180b5700455292ff8b843079ed7aee1783ba43c2a17c91 4afefa1b68ad611027bdf9267929fa066313e0758d85ba0e47a58f8bd353ecdf [(30, '0x649d060'), (52, '0x64dfed0'), (74, '0x57a6f70'), (86, '0x44f07a'), (96, '0x4892290')]
+5 equal CFI rows
+LSDA: none in target or candidate
+expected 0x4e396d0 75 55 55 9c8bf4b6f3e6dbbf8f4123b14025433046dfba340f861e1b3b5273fbe0ca2180 fe2940f1be573ea97a3aa711af76a1df791ae5b284ecb8fbf847d866ac336472 [(14, '0x459340'), (26, '0x64df6c8'), (38, '0x459bd0'), (55, '0x43ba15'), (66, '0x64df6f0')]
+3 equal CFI rows
+LSDA: none in target or candidate
+Two builds agree. Per-byte mutations in switch and code and both length changes rejected.
+Control 821 24750d2ac2ad0e89265ca5b9e160597d8a717916e6f61b893bd1b7d8aa487187
+bodies.bin aeb8b6920d51247c56a05ce59330e7d67ea76cf582e8b0af98fb642809594e27
+census.json 1947d8c5d6a16593e973a1dd3b8389904b2e021b940acea09d0239115f6b5cc5
