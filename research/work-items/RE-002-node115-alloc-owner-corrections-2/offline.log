@@ -12,3 +12,11 @@ target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 rust-alloc 18 windows 11862 bytes
 rust-core 1 windows 414 bytes
 total 19 windows 12276 bytes; 0 changed in this run; every quote found in its packet
+$ python3 research/work-items/RE-002-node115-alloc-owner-corrections-2/correct.py   (2026-12-23, main efaa21140a, before this repair)
+ValueError: 0x5863ab0: registered owner is None
+$ python3 research/work-items/RE-002-node115-alloc-owner-corrections-2/correct.py   (0x5863ab0 withdrawn, see README)
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rust-alloc 17 windows 10407 bytes
+rust-core 1 windows 414 bytes
+withdrawn 0x5863ab0 1455 bytes, registered as action-dispatch
+total 18 windows 10821 bytes; 0 changed in this run; every quote found in its packet

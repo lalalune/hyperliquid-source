@@ -155,3 +155,8 @@ $ python3 research/work-items/RE-015-node115-info-api-p01-owners/owners.py --che
 pair {'a': '0x2977910', 'b': '0x2977cd0', 'len': [948, 948], 'differing_offsets': ['0x32', '0x33', '0x19b', '0x19c', '0x1f6', '0x1f7', '0x300', '0x301']}
 check: observations.json reproduces (binary-derived fields)
 exit 0
+$ python3 research/work-items/RE-015-node115-info-api-p01-owners/owners.py --check   (2026-12-23, main efaa21140a, before this repair)
+AssertionError: observations.json differs outside registry fields
+$ python3 research/work-items/RE-015-node115-info-api-p01-owners/owners.py --check | tail -2   (after)
+check: observations.json reproduces (binary-derived fields)
+note: registry fields changed since generation (windows registered later)
