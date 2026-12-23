@@ -127,7 +127,9 @@ class ExactShapeTests(unittest.TestCase):
                                       ((1<<64)+0x5cae04c,(1<<64)+0x5cae04c,
                                        '31c9','index clear'),
                                       (0,0,'','index clear'),
-                                      (0,0,'31c9','')):
+                                      (0,0,'31c9',''),
+                                      (0,0,'  ','index clear'),
+                                      (0,0,'31c9',' ')):
             with self.assertRaises(ValueError):
                 subject._pin(b'\x31\xc9',base,va,hexbytes,what)
         subject._pin(b'\x31\xc9',0,0,'31c9','index clear')
