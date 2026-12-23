@@ -1,0 +1,44 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+46f3a0b453e2e1c3cfffc28d50585cb8a8a05bae8252c4e56529fe02e68291c3  trial155/harness/Cargo.lock
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10 pyelftools 0.33
+llc
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+opt
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+llvm-link
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+First replay
+separate lengths [316, 316, 376, 486, 537, 537, 537, 591, 663, 678, 872]
+link_only lengths [316, 316, 376, 486, 522, 522, 522, 590, 673, 679, 872]
+attributes lengths [303, 303, 371, 481, 522, 522, 522, 590, 673, 679, 872]
+O2 lengths [303, 303, 371, 446, 481, 511, 537, 537, 537, 663, 872]
+O3 lengths [303, 303, 371, 446, 481, 511, 537, 537, 537, 663, 872]
+0x15bd8f0 raw 74 of 94 placed exact
+0x15be640 raw 74 of 94 placed exact
+Rejected 148 raw and 188 placed literal flips, 10 omitted fields and 10 shifted targets
+1fd2fe5b9f2e024ac305f58ccb147a1252444c3ab44c23c68a4ed03c5419c182 bodies.bin
+974348ba5374bea9c82e3d03c835df9afdde357a71343bd315eeb48614c1a071 placed.bin
+92e574efe803db122e68fc275e83c0993e122e331856a149da36611ff1eeded4 records.json
+Separate directory replay
+separate lengths [316, 316, 376, 486, 537, 537, 537, 591, 663, 678, 872]
+link_only lengths [316, 316, 376, 486, 522, 522, 522, 590, 673, 679, 872]
+attributes lengths [303, 303, 371, 481, 522, 522, 522, 590, 673, 679, 872]
+O2 lengths [303, 303, 371, 446, 481, 511, 537, 537, 537, 663, 872]
+O3 lengths [303, 303, 371, 446, 481, 511, 537, 537, 537, 663, 872]
+0x15bd8f0 raw 74 of 94 placed exact
+0x15be640 raw 74 of 94 placed exact
+Rejected 148 raw and 188 placed literal flips, 10 omitted fields and 10 shifted targets
+1fd2fe5b9f2e024ac305f58ccb147a1252444c3ab44c23c68a4ed03c5419c182 bodies.bin
+974348ba5374bea9c82e3d03c835df9afdde357a71343bd315eeb48614c1a071 placed.bin
+92e574efe803db122e68fc275e83c0993e122e331856a149da36611ff1eeded4 records.json

@@ -1,0 +1,75 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10 Capstone 5.0.7 pyelftools 0.33
+GNU assembler (GNU Binutils) 2.47
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+d0199190840c0380b6153b3cd62e595dd49de8c928a5cf9648d1e062789a8cf8  Cargo.lock
+9f52ec4aa9fd3ee4b759a878a62784c844c76dcf2ff577e3bbac07b40372c5d5  Cargo.toml
+2985a4df33c71422995007f6e74bdf6dbfb086704ec681118de18e05b885a227  src/main.rs
+ed5e17d64d2080a8a094c1cd8237499b81d02d75ad3113e62dd42fab4b3a2cfa  trie_dep/Cargo.toml
+5d35a472a3d7d34aa5d4293b5f52ba12c277b5c1a69f969ea0a6c69ecd147b46  trie_dep/src/lib.rs
+Two independent CFLAGS=-g0 CARGO_INCREMENTAL=0 cargo +1.95.0 rustc -j2 --release --locked --offline --bin hl_tr_probe -- -C save-temps -Ccodegen-units=N runs
+Codegen units 4
+   Compiling alloy-primitives v1.6.1
+   Compiling tracing v0.1.41
+   Compiling nybbles v0.4.8
+   Compiling alloy-trie v0.9.5
+   Compiling alloy-consensus v2.1.1
+    Finished `release` profile [optimized] target(s) in 2m 25s
+Codegen units 5
+    Finished `release` profile [optimized] target(s) in 18.25s
+Codegen units 12
+    Finished `release` profile [optimized] target(s) in 23.91s
+Codegen units 4
+   Compiling alloy-primitives v1.6.1
+   Compiling tracing v0.1.41
+   Compiling nybbles v0.4.8
+   Compiling alloy-trie v0.9.5
+   Compiling alloy-consensus v2.1.1
+    Finished `release` profile [optimized] target(s) in 2m 47s
+Codegen units 5
+    Finished `release` profile [optimized] target(s) in 34.36s
+Codegen units 12
+    Finished `release` profile [optimized] target(s) in 11.95s
+Only numeric LLVM suffixes differ across raw reports 51
+Alternative destinations Counter({'dispatcher': 20, 'branch_descriptor': 12, 'group_descriptor': 5, 'TrieMask': 4, 'aligned_vector': 2, 'Display$GT$3fmt': 1, 'merged_string': 1, 'truncate': 1})
+trie_branch_1436aa0 426 -> 474 / 474 fields 12 remaining []
+trie_branch_144cc20 427 -> 474 / 474 fields 12 remaining []
+trie_bloom_144f630 798 -> 812 / 812 fields 4 remaining []
+trie_resize_430d1b0 965 -> 1027 / 1027 fields 16 remaining []
+trie_log_430d5c0 554 -> 609 / 609 fields 14 remaining []
+trie_root_430d830 311 -> 342 / 342 fields 9 remaining []
+trie_update_430d990 24302 -> 25942 / 25942 fields 425 remaining []
+trie_tx_43140f0 933 -> 999 / 999 fields 17 remaining []
+trie_receipt_43144e0 3311 -> 3482 / 3482 fields 47 remaining []
+trie_maybe_43155c0 229 -> 241 / 241 fields 3 remaining []
+trie_span_43558f0 109 -> 123 / 123 fields 4 remaining []
+trie_entered_4355da0 173 -> 195 / 195 fields 6 remaining []
+trie_inner_43570d0 31 -> 35 / 35 fields 1 remaining []
+trie_branch_45a8d10 426 -> 474 / 474 fields 12 remaining []
+trie_branch_5bd4190 437 -> 474 / 474 fields 12 remaining []
+Original 33432 linked 35703 / 35703 no exclusions
+RELA types [(2, 172), (4, 107), (9, 315)] same candidates under 00 and ff
+Rejected 35703 byte flips, 30 shifted starts, 594 displaced fields, 46 alternative destinations
+c55e3e1f0c9dd9edc2ec868fb42bffbbeba65a81d37b629fcec422b089fe0250 input.bin
+6b13bfd07b23a1b3c41195e992fcc3b5ae30a1bbf8f7c2e9141735f81307d771 linked.bin
+bc7607ff29eff338808500364f6717c515198356f98ddfd97a095b040de1ba9c links.json
+773d304a3a1204415ab4a2e1bb23ec17f23660a22c15613f1816d7d2129a72ee  try2/placed/normal
+aa911a685d12d8489203452c80cdff9bdb61a1775b136db5e0e818248cbb3e50  try2/placed/shift
+724dd6e671653f4d0687d05122d11db2200819da4147362e3d1f8a90f57d07d5  try2/pool/normal
+700658c6ac917f1c48084e4d3a0f234ab4b87102bbc86194fdc061d1fd434ba3  try2/raw-symbols.json
+773d304a3a1204415ab4a2e1bb23ec17f23660a22c15613f1816d7d2129a72ee  try3/placed/normal
+aa911a685d12d8489203452c80cdff9bdb61a1775b136db5e0e818248cbb3e50  try3/placed/shift
+724dd6e671653f4d0687d05122d11db2200819da4147362e3d1f8a90f57d07d5  try3/pool/normal
+76b1fb11bbceb75804f9f1bb68e1e4a4bddab8e68920587bcc28a3e2a529ccd0  try3/raw-symbols.json
+Isolated byte_progress.load_coverage and census_evidence._placement_sources for this proposal and all six link packets
+roots {'bytes': 35703, 'raw_equal_bytes': 35703, 'relocation_bytes': 0, 'non_relocation_bytes': 35703, 'equal_non_relocation_bytes': 35703, 'windows': 15, 'raw_equal_windows': 15, 'relocation_qualified_windows': 15}
+Archive chains [2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3]
+six {'bytes': 141847, 'raw_equal_bytes': 141847, 'relocation_bytes': 0, 'non_relocation_bytes': 141847, 'equal_non_relocation_bytes': 141847, 'windows': 90, 'raw_equal_windows': 90, 'relocation_qualified_windows': 90}
+Archive chains [2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 2, 3, 4, 2, 2, 2, 2, 2, 2, 4, 2, 3, 4, 2, 2, 2, 2, 2, 3, 2, 2, 2, 3, 2, 3, 2, 2, 2, 2, 3, 2, 2, 2, 3, 3, 2, 2, 2, 3, 2, 3, 2, 2, 2, 2]
