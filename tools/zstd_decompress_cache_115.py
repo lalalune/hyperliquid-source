@@ -246,7 +246,17 @@ def claim(table, cpu, seed_state, create):
             raise ValueError("create must be callable")
         entry.claim = None
         if entry.obj is None:
-            entry.obj = create()
+            # A factory failure (e.g. the DCtx allocation failing)
+            # must not poison the slot: without restoring the claim
+            # word, every later claim of this index reads as
+            # contended and gets a private object, so the shared
+            # cache slot is never populated again.
+            try:
+                created = create()
+            except Exception:
+                entry.claim = entry
+                raise
+            entry.obj = created
             entry.marker = MARKER_OWNED
         out_obj, out_index = entry.obj, index
     else:
