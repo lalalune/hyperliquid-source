@@ -45,6 +45,17 @@ BACKSLASH = 0x5C
 COLON = 0x3A
 
 
+
+def _pinned(name, expected):
+    # BACKSLASH/COLON are the separator and drive-
+    # colon bytes the routine compares against:
+    # rebound, a forward-slash or NUL-colon buffer
+    # spelled a backslash root, and a real root
+    # stopped matching.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 def _signed8(byte):
     # The routine reads one byte (cmpb $0xc0): refuse bool/float
     # and int subclasses, and mask to the native u8 width so a
@@ -91,6 +102,8 @@ def backslash_root_prefix(buf):
     # multi-byte-format memoryview is measured in underlying bytes,
     # not elements.
     buf = bytes(buf)
+    _pinned('BACKSLASH', 92)
+    _pinned('COLON', 58)
     n = len(buf)
     if n == 0:                       # step 1
         return False
