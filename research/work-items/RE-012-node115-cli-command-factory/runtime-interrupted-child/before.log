@@ -1,0 +1,88 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+6df77b17e051f2294a9f42529b6661eaafb577db259eefa92d850ad7b1c647ea  src/node-runtime/Cargo.lock
+8ce1bff7b3417f9eec1646a9520487e2e653bb8223b2da803ec82b44817a9cfc  src/node-runtime/src/cli.rs
+a563f78a021be7e69f4b3b6acc79f2814d467d4fe5931e34f837416fb0caef0d  src/node-runtime/tests/interrupted_child.rs
+     Running tests/interrupted_child.rs (work/runtime/debug/deps/interrupted_child-e18f7cc8c6e1c865)
+
+running 1 test
+test interrupted_child_occurrences_share_values_and_count ... ["--chain=Local", "change-validator-profile", "state", "--commission-bps", "--commission-bps=42"] expected more than once got failed to parse hl-node args: missing value for --commission-bps
+["--chain=Local", "change-validator-profile", "state", "--commission-bps", "--commission-bps", "42"] expected more than once got failed to parse hl-node args: missing value for --commission-bps
+["--chain=Local", "change-validator-profile", "state", "--commission-bps=42", "--commission-bps"] expected more than once got failed to parse hl-node args: missing value for --commission-bps
+["--chain=Local", "change-validator-profile", "state", "--commission-bps", "--commission-bps", "--commission-bps=42"] expected more than once got failed to parse hl-node args: missing value for --commission-bps
+["--chain=Local", "change-validator-profile", "state", "--commission-bps", "--commission-bps=x"] expected invalid u64 got failed to parse hl-node args: missing value for --commission-bps
+["--chain=Local", "change-validator-profile", "state", "--commission-bps", "--commission-bps", "x"] expected invalid u64 got failed to parse hl-node args: missing value for --commission-bps
+["--chain=Local", "change-validator-profile", "state", "--commission-bps=x", "--commission-bps"] expected invalid u64 got failed to parse hl-node args: missing value for --commission-bps
+["--chain=Local", "change-validator-profile", "state", "--commission-bps", "--commission-bps", "--commission-bps=x"] expected invalid u64 got failed to parse hl-node args: missing value for --commission-bps
+["--chain=Local", "change-validator-profile", "state", "--node-ip", "--node-ip=127.0.0.1"] expected more than once got failed to parse hl-node args: missing value for --node-ip
+["--chain=Local", "change-validator-profile", "state", "--node-ip", "--node-ip", "127.0.0.1"] expected more than once got failed to parse hl-node args: missing value for --node-ip
+["--chain=Local", "change-validator-profile", "state", "--node-ip=127.0.0.1", "--node-ip"] expected more than once got failed to parse hl-node args: missing value for --node-ip
+["--chain=Local", "change-validator-profile", "state", "--node-ip", "--node-ip", "--node-ip=127.0.0.1"] expected more than once got failed to parse hl-node args: missing value for --node-ip
+["--chain=Local", "change-validator-profile", "state", "--node-ip", "--node-ip=bad"] expected NodeIpParseError got failed to parse hl-node args: missing value for --node-ip
+["--chain=Local", "change-validator-profile", "state", "--node-ip", "--node-ip", "bad"] expected NodeIpParseError got failed to parse hl-node args: missing value for --node-ip
+["--chain=Local", "change-validator-profile", "state", "--node-ip=bad", "--node-ip"] expected NodeIpParseError got failed to parse hl-node args: missing value for --node-ip
+["--chain=Local", "change-validator-profile", "state", "--node-ip", "--node-ip", "--node-ip=bad"] expected NodeIpParseError got failed to parse hl-node args: missing value for --node-ip
+["--chain=Local", "change-validator-profile", "state", "--disable-delegations", "--disable-delegations=true"] expected more than once got failed to parse hl-node args: missing value for --disable-delegations
+["--chain=Local", "change-validator-profile", "state", "--disable-delegations", "--disable-delegations", "true"] expected more than once got failed to parse hl-node args: missing value for --disable-delegations
+["--chain=Local", "change-validator-profile", "state", "--disable-delegations=true", "--disable-delegations"] expected more than once got failed to parse hl-node args: missing value for --disable-delegations
+["--chain=Local", "change-validator-profile", "state", "--disable-delegations", "--disable-delegations", "--disable-delegations=true"] expected more than once got failed to parse hl-node args: missing value for --disable-delegations
+["--chain=Local", "change-validator-profile", "state", "--disable-delegations", "--disable-delegations=True"] expected invalid bool got failed to parse hl-node args: missing value for --disable-delegations
+["--chain=Local", "change-validator-profile", "state", "--disable-delegations", "--disable-delegations", "True"] expected invalid bool got failed to parse hl-node args: missing value for --disable-delegations
+["--chain=Local", "change-validator-profile", "state", "--disable-delegations=True", "--disable-delegations"] expected invalid bool got failed to parse hl-node args: missing value for --disable-delegations
+["--chain=Local", "change-validator-profile", "state", "--disable-delegations", "--disable-delegations", "--disable-delegations=True"] expected invalid bool got failed to parse hl-node args: missing value for --disable-delegations
+["--chain=Local", "change-validator-profile", "state", "--signer", "--signer=0202020202020202020202020202020202020202"] expected more than once got failed to parse hl-node args: missing value for --signer
+["--chain=Local", "change-validator-profile", "state", "--signer", "--signer", "0202020202020202020202020202020202020202"] expected more than once got failed to parse hl-node args: missing value for --signer
+["--chain=Local", "change-validator-profile", "state", "--signer=0202020202020202020202020202020202020202", "--signer"] expected more than once got failed to parse hl-node args: missing value for --signer
+["--chain=Local", "change-validator-profile", "state", "--signer", "--signer", "--signer=0202020202020202020202020202020202020202"] expected more than once got failed to parse hl-node args: missing value for --signer
+["--chain=Local", "change-validator-profile", "state", "--signer", "--signer=x"] expected invalid address got failed to parse hl-node args: missing value for --signer
+["--chain=Local", "change-validator-profile", "state", "--signer", "--signer", "x"] expected invalid address got failed to parse hl-node args: missing value for --signer
+["--chain=Local", "change-validator-profile", "state", "--signer=x", "--signer"] expected invalid address got failed to parse hl-node args: missing value for --signer
+["--chain=Local", "change-validator-profile", "state", "--signer", "--signer", "--signer=x"] expected invalid address got failed to parse hl-node args: missing value for --signer
+["--chain=Local", "change-validator-profile", "state", "--name", "--name=a"] expected more than once got failed to parse hl-node args: missing value for --name
+["--chain=Local", "change-validator-profile", "state", "--name", "--name", "a"] expected more than once got failed to parse hl-node args: missing value for --name
+["--chain=Local", "change-validator-profile", "state", "--name=a", "--name"] expected more than once got failed to parse hl-node args: missing value for --name
+["--chain=Local", "change-validator-profile", "state", "--name", "--name", "--name=a"] expected more than once got failed to parse hl-node args: missing value for --name
+["--chain=Local", "change-validator-profile", "state", "--name", "--name="] expected more than once got failed to parse hl-node args: missing value for --name
+["--chain=Local", "change-validator-profile", "state", "--name", "--name", ""] expected more than once got failed to parse hl-node args: missing value for --name
+["--chain=Local", "change-validator-profile", "state", "--name=", "--name"] expected more than once got failed to parse hl-node args: missing value for --name
+["--chain=Local", "change-validator-profile", "state", "--name", "--name", "--name="] expected more than once got failed to parse hl-node args: missing value for --name
+["--chain=Local", "change-validator-profile", "state", "--description", "--description=a"] expected more than once got failed to parse hl-node args: missing value for --description
+["--chain=Local", "change-validator-profile", "state", "--description", "--description", "a"] expected more than once got failed to parse hl-node args: missing value for --description
+["--chain=Local", "change-validator-profile", "state", "--description=a", "--description"] expected more than once got failed to parse hl-node args: missing value for --description
+["--chain=Local", "change-validator-profile", "state", "--description", "--description", "--description=a"] expected more than once got failed to parse hl-node args: missing value for --description
+["--chain=Local", "change-validator-profile", "state", "--description", "--description="] expected more than once got failed to parse hl-node args: missing value for --description
+["--chain=Local", "change-validator-profile", "state", "--description", "--description", ""] expected more than once got failed to parse hl-node args: missing value for --description
+["--chain=Local", "change-validator-profile", "state", "--description=", "--description"] expected more than once got failed to parse hl-node args: missing value for --description
+["--chain=Local", "change-validator-profile", "state", "--description", "--description", "--description="] expected more than once got failed to parse hl-node args: missing value for --description
+["--chain=Local", "run-validator", "--replica-cmds-style", "--replica-cmds-style=actions"] expected more than once got failed to parse hl-node args: missing value for --replica-cmds-style
+["--chain=Local", "run-validator", "--replica-cmds-style", "--replica-cmds-style", "actions"] expected more than once got failed to parse hl-node args: missing value for --replica-cmds-style
+["--chain=Local", "run-validator", "--replica-cmds-style=actions", "--replica-cmds-style"] expected more than once got failed to parse hl-node args: missing value for --replica-cmds-style
+["--chain=Local", "run-validator", "--replica-cmds-style", "--replica-cmds-style", "--replica-cmds-style=actions"] expected more than once got failed to parse hl-node args: missing value for --replica-cmds-style
+["--chain=Local", "run-validator", "--replica-cmds-style", "--replica-cmds-style=bad"] expected Matching variant got failed to parse hl-node args: missing value for --replica-cmds-style
+["--chain=Local", "run-validator", "--replica-cmds-style", "--replica-cmds-style", "bad"] expected Matching variant got failed to parse hl-node args: missing value for --replica-cmds-style
+["--chain=Local", "run-validator", "--replica-cmds-style=bad", "--replica-cmds-style"] expected Matching variant got failed to parse hl-node args: missing value for --replica-cmds-style
+["--chain=Local", "run-validator", "--replica-cmds-style", "--replica-cmds-style", "--replica-cmds-style=bad"] expected Matching variant got failed to parse hl-node args: missing value for --replica-cmds-style
+["--chain=Local", "run-validator", "--write-user-clearinghouse-states", "--write-user-clearinghouse-states=a"] expected more than once got failed to parse hl-node args: missing value for --write-user-clearinghouse-states
+["--chain=Local", "run-validator", "--write-user-clearinghouse-states", "--write-user-clearinghouse-states", "a"] expected more than once got failed to parse hl-node args: missing value for --write-user-clearinghouse-states
+["--chain=Local", "run-validator", "--write-user-clearinghouse-states=a", "--write-user-clearinghouse-states"] expected more than once got failed to parse hl-node args: missing value for --write-user-clearinghouse-states
+["--chain=Local", "run-validator", "--write-user-clearinghouse-states", "--write-user-clearinghouse-states", "--write-user-clearinghouse-states=a"] expected more than once got failed to parse hl-node args: missing value for --write-user-clearinghouse-states
+["--chain=Local", "run-validator", "--write-user-clearinghouse-states", "--write-user-clearinghouse-states="] expected more than once got failed to parse hl-node args: missing value for --write-user-clearinghouse-states
+["--chain=Local", "run-validator", "--write-user-clearinghouse-states", "--write-user-clearinghouse-states", ""] expected more than once got failed to parse hl-node args: missing value for --write-user-clearinghouse-states
+["--chain=Local", "run-validator", "--write-user-clearinghouse-states=", "--write-user-clearinghouse-states"] expected more than once got failed to parse hl-node args: missing value for --write-user-clearinghouse-states
+["--chain=Local", "run-validator", "--write-user-clearinghouse-states", "--write-user-clearinghouse-states", "--write-user-clearinghouse-states="] expected more than once got failed to parse hl-node args: missing value for --write-user-clearinghouse-states
+
+thread 'interrupted_child_occurrences_share_values_and_count' (144900) panicked at tests/interrupted_child.rs:61:5:
+assertion `left == right` failed
+  left: 64
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    interrupted_child_occurrences_share_values_and_count
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `--test interrupted_child`

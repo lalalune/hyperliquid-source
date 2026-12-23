@@ -450,7 +450,7 @@ fn parse_flags<'a>(rest: &[&'a str], subcmd: &str) -> Result<ParsedFlags<'a>, No
         ],
         _ => &[],
     };
-    let mut missing = None;
+    let mut interrupted = Vec::new();
     let mut flags = BTreeSet::new();
     let mut values = BTreeMap::new();
     let mut repeated = None;
@@ -510,7 +510,7 @@ fn parse_flags<'a>(rest: &[&'a str], subcmd: &str) -> Result<ParsedFlags<'a>, No
                 None => {
                     let Some(value) = rest.get(i).filter(|v| !starts_option_token(v)) else {
                         // A lookup error on the next token precedes final validation.
-                        missing.get_or_insert(name);
+                        interrupted.push(name);
                         continue;
                     };
                     i += 1;
@@ -535,8 +535,14 @@ fn parse_flags<'a>(rest: &[&'a str], subcmd: &str) -> Result<ParsedFlags<'a>, No
             )));
         }
     }
-    if let Some(name) = missing {
-        return Err(NodeError::Cli(format!("missing value for --{name}")));
+    // Bare options increment the same bucket at 0x163a239. The
+    // zero-value check (0x1650c72) reads the whole bucket, while
+    // the count check (0x1651a06) follows its value callbacks.
+    for name in interrupted {
+        if !values.contains_key(name) {
+            return Err(NodeError::Cli(format!("missing value for --{name}")));
+        }
+        repeated.get_or_insert(name);
     }
     if let Some(value) = invalid_style {
         return Err(NodeError::Cli(format!(
