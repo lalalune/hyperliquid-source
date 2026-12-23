@@ -1092,8 +1092,26 @@ def mc_time_add(secs, nanos, dsecs, dnanos):
 
 
 def mc_date_add(date, days):
-    """Contract of the chrono date add: packed ordinal arithmetic only."""
-    return (date + (days << 4)) & MASK[4]
+    """Contract of the chrono date add: calendar days, rolling the year at its end.
+
+    The packed date holds the year above bit 13 and the ordinal in bits 4..12, so
+    adding to the ordinal alone leaves 2025-12-31 + 1 day at ordinal 366 of 2025
+    (and 2024-12-31 + 1 at ordinal 367) instead of 1 January of the next year.
+    Convert through the epoch day count, as mc_time_sub does, and repack the
+    resulting year and ordinal; the low flag nibble is kept as spelled.
+    """
+    target = days_from_ce(date) + days
+    shifted = target + 719468
+    era = shifted // 146097
+    doe = shifted - era * 146097
+    yoe = (doe - doe // 1460 + doe // 36524 - doe // 146096) // 365
+    year = yoe + era * 400
+    doy = doe - (365 * yoe + yoe // 4 - yoe // 100)
+    month = (5 * doy + 2) // 153
+    if month >= 10:
+        year += 1
+    ordinal = target - days_from_ce(pack_date(year, 1)) + 1
+    return pack_date(year, ordinal, date & 0xF)
 
 
 def mc_time_sub(now, moment):
