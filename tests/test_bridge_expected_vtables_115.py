@@ -25,8 +25,8 @@ class BridgeExpectedVtables115(unittest.TestCase):
 
     def test_count_and_owner(self):
         rows = json.loads((PACKET / "records.json").read_text())["vtables"]
-        self.assertEqual(len(rows), 58)
-        self.assertEqual(len({r["slot_target"] for r in rows}), 39)
+        self.assertEqual(len(rows), 20)
+        self.assertEqual(len({r["slot_target"] for r in rows}), 19)
 
     def test_controls(self):
         records = json.loads((PACKET / "records.json").read_text())

@@ -1,9 +1,9 @@
-# RE-011 #3917: 58 `dyn serde::de::Expected` vtables of bridge visitor types, compared with compiled ones
+# RE-011 #3917: 20 `dyn serde::de::Expected` vtables of bridge visitor types, compared with compiled ones
 
 - Component: `bridge`. Target: Linux x86-64 node #115, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses.
 - Claim status: observation for every byte, relocation and body compared below. Inference for the type names, which
-  come from the `expecting` texts. Registers 58 `.data.rel.ro` data windows (1,856 bytes). No code window and no gate change.
+  come from the `expecting` texts. Registers 20 `.data.rel.ro` data windows (640 bytes). No code window and no gate change.
 
 ## Method
 
@@ -24,33 +24,37 @@ The 13 texts are those that the slot functions of all `[0, 0, 1, fn]` vtables wi
 `struct VoteEthDepositAction`: `type-owners.tsv` gives that type to action-wire (payload part), so its three vtables are
 left out here (their slot functions are registered under bridge; see the note in the bridge lead notes).
 
-## Result: 58 vtables equal
+## Result: 58 vtables equal, 38 already registered, 20 registered here
 
 [offline.log](offline.log) lists every pair. By `expecting` text:
 
+58 node vtables pair with a rebuilt one. 38 of them were registered first by another packet
+(`research/data-windows/dep-vendored-crates-foundation-vaults-relro.json` 34,
+`fp-bridge-vaults-relro.json` 3, `dep-vendored-crates-staking-vaults-relro.json` 1, from commit 7e9f0d0953), so
+`registered_elsewhere()` leaves them out and the log names each (`already registered`). The 20 registered here, by text:
+
 | Text | Vtables |
 | --- | ---: |
-| `struct EthEventId` | 8 |
-| `struct Bridge2` | 5 |
-| `struct PendingWithdrawals` | 5 |
-| `struct FinishedDeposit` | 5 |
-| `struct DepositVoteStats` | 5 |
-| `struct UserAndUsd` | 5 |
-| `struct TotalWithdrawal` | 5 |
-| `struct DestinationAndUsd` | 5 |
+| `struct EthEventId` | 4 |
 | `struct BridgeValidatorSet` | 3 |
-| `tuple struct DestinationChainId` | 3 |
-| `tuple struct BridgeEpoch` | 3 |
 | `tuple struct BridgeValidator` | 3 |
-| `enum EventType` | 3 |
+| `struct Bridge2` | 2 |
+| `struct DepositVoteStats` | 2 |
+| `struct UserAndUsd` | 2 |
+| `struct FinishedDeposit` | 1 |
+| `struct DestinationAndUsd` | 1 |
+| `struct PendingWithdrawals` | 1 |
+| `struct TotalWithdrawal` | 1 |
 
 For every one: the 32 node bytes equal the rebuilt vtable (null drop, size 0, align 1, zero word at offset 24); the only
 dynamic relocation in both extents is `R_X86_64_RELATIVE` at offset 24; its node addend is a 25-byte `expecting` body equal
 to the rebuilt one outside its rip-relative string displacement (offsets 14..17), loading the same text.
 
-The 58 vtables point to 39 distinct slot functions, each the start of a registered untagged `bridge` code window, so the
+The 20 registered vtables point to 19 distinct slot functions, each the start of a registered untagged `bridge` code window, so the
 vtables take the `bridge` owner of their slots. The slot bodies are counted under those code windows, not here. No
-registered data window overlaps the 58 extents (`overlaps.py` checks data windows).
+other registered data window overlaps the 20 extents (`overlaps.py` checks data windows).
+Owner note (not changed here): 35 of the 38 earlier windows carry `foundation` or `staking` with tag
+`vendored-crates`, although their slot functions are untagged `bridge` windows that load bridge type names.
 The earlier packet `RE-001-i11363-w11n31-bridge-visitor-vtables` studied this vtable family without registering data windows.
 
 ## Build

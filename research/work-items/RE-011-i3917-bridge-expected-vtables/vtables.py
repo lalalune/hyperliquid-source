@@ -110,12 +110,27 @@ def slot_owners():
     return out
 
 
+def registered_elsewhere():
+    """Extents of node115 data windows that other packets registered (every data-window shard except ours)."""
+    out = []
+    for f in sorted((ROOT / 'research/data-windows').glob('*.json')):
+        if f == SHARD:
+            continue
+        d = json.loads(f.read_text())
+        for w in d.get('data_windows', []) if isinstance(d, dict) else []:
+            if isinstance(w, dict) and w.get('target') == 'node115':
+                out.append((w['address'], w['address'] + w['size'], w['id']))
+    return out
+
+
 def build():
     """Pair each node vtable with the rebuilt one whose bytes, slot body and texts are equal."""
     img = ownership.Image(ownership.TARGET.read_bytes())
     mine = ours()
     slots = slot_owners()
     skipped = []
+    taken = registered_elsewhere()
+    already = []
     blob = b''.join(o['vtable'] for o in mine)
     rows = []
     for r in node_rows(img):
@@ -134,6 +149,10 @@ def build():
         if slots.get(r['fn']) != ('bridge', None):
             skipped.append(hex(r['va']))
             continue
+        other = [t[2] for t in taken if t[0] < r['va'] + 32 and r['va'] < t[1]]
+        if other:
+            already.append('%s=%s' % (hex(r['va']), other[0]))
+            continue
         k, = hits
         o = mine[k]
         name = o['texts'][0].decode().split()[-1]
@@ -146,6 +165,7 @@ def build():
             fmt_equal_outside_relocation=True, source_offset=32 * k,
             relocations=[dict(offset=24, width=8, kind=R_RELATIVE, addend=r['fn'])]))
     print('text matches skipped because the slot function is not an untagged bridge window:', len(skipped), ' '.join(skipped))
+    print('vtables already registered by another data window, not registered here:', len(already), ' '.join(already))
     return rows, blob, [o['fmt'] for o in mine]
 
 
