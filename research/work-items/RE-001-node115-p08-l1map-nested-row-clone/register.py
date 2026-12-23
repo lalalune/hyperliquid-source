@@ -15,7 +15,8 @@ LABELS = {
                  'VecDeque::clone (write_iter_wrapping) for L1Map rows that hold an inner L1Map'),
 }
 ROWS = {0x561c3e0: 'u64 => (u8, L1Map), inner clones 0x521f930 / 0x582d7b0',
-        0x561e560: 'u64 => (u8, L1Map), inner clones 0x522d510 / 0x584a2e0; same compiled body, call fields resolved from the node'}
+        0x561e560: 'u64 => (u8, L1Map), inner clones 0x522d510 / 0x584a2e0; same compiled body, call fields resolved from the node',
+        0x561f000: 'u64 => (inner L1Map, 12-byte value), inner clones 0x523c910 / 0x5842a30'}
 BASIS = ('Complete .eh_frame FDE equals the Rust 1.95.0 ThinLTO function (codegen-units = 8) of the probe program '
          'outside its relocation fields; the exception table and the referenced panic location are equal and every '
          'operand resolves consistently')
