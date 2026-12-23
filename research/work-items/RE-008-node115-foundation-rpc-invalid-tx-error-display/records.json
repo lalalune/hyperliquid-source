@@ -1,0 +1,691 @@
+{
+ "records": [
+  {
+   "bindings": [
+    {
+     "arms": [
+      23,
+      694,
+      578,
+      636,
+      433,
+      874,
+      1049,
+      665,
+      1200,
+      491,
+      1171,
+      404,
+      462,
+      1020,
+      346,
+      607,
+      317,
+      752,
+      1110,
+      1333,
+      813,
+      959,
+      1319,
+      1362,
+      549,
+      520,
+      1481,
+      259,
+      1423,
+      1452,
+      1229,
+      723,
+      1258,
+      375,
+      288,
+      169,
+      198,
+      108
+     ],
+     "offset": 10,
+     "role": "jump-table",
+     "target_table": 9703236
+    },
+    {
+     "offset": 54,
+     "role": "fmt-fn",
+     "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h0d4f8dc713df0511E",
+     "target": 96318880
+    },
+    {
+     "offset": 88,
+     "role": "template",
+     "text": "nonce too low: next nonce {}, tx nonce {}"
+    },
+    {
+     "offset": 99,
+     "role": "got-call",
+     "target_slot": 105772784
+    },
+    {
+     "offset": 130,
+     "role": "fmt-fn",
+     "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h6f0427005525b93cE",
+     "target": 96319136
+    },
+    {
+     "offset": 149,
+     "role": "template",
+     "text": "{}"
+    },
+    {
+     "offset": 160,
+     "role": "got-call",
+     "target_slot": 105772784
+    },
+    {
+     "offset": 183,
+     "role": "literal",
+     "text": "EIP-7702 authorization list has invalid fields"
+    },
+    {
+     "offset": 220,
+     "role": "fmt-fn",
+     "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h8fae363d387221b9E",
+     "target": 96319184
+    },
+    {
+     "offset": 239,
+     "role": "template",
+     "text": "transaction priority fee below minimum required priority fee {}"
+    },
+    {
+     "offset": 250,
+     "role": "got-call",
+     "target_slot": 105772784
+    },
+    {
+     "offset": 273,
+     "role": "literal",
+     "text": "max_fee_per_blob_gas is not supported for blocks before the Cancun hardfork"
+    },
+    {
+     "offset": 302,
+     "role": "literal",
+     "text": "EIP-7702 authorization list not supported"
+    },
+    {
+     "offset": 331,
+     "role": "literal",
+     "text": "sender is not an EOA"
+    },
+    {
+     "offset": 360,
+     "role": "literal",
+     "text": "max fee per gas higher than 2^256-1"
+    },
+    {
+     "offset": 389,
+     "role": "literal",
+     "text": "blob transaction is a create transaction"
+    },
+    {
+     "offset": 418,
+     "role": "literal",
+     "text": "transaction type not supported"
+    },
+    {
+     "offset": 447,
+     "role": "literal",
+     "text": "max initcode size exceeded"
+    },
+    {
+     "offset": 476,
+     "role": "literal",
+     "text": "max priority fee per gas higher than max fee per gas"
+    },
+    {
+     "offset": 505,
+     "role": "literal",
+     "text": "intrinsic gas too high"
+    },
+    {
+     "offset": 534,
+     "role": "literal",
+     "text": "transactions before Spurious Dragon should not have a chain ID"
+    },
+    {
+     "offset": 563,
+     "role": "literal",
+     "text": "invalid chain ID"
+    },
+    {
+     "offset": 592,
+     "role": "literal",
+     "text": "nonce has max value"
+    },
+    {
+     "offset": 621,
+     "role": "literal",
+     "text": "max fee per gas less than block base fee"
+    },
+    {
+     "offset": 650,
+     "role": "literal",
+     "text": "insufficient funds for transfer"
+    },
+    {
+     "offset": 679,
+     "role": "literal",
+     "text": "gas uint64 overflow"
+    },
+    {
+     "offset": 708,
+     "role": "literal",
+     "text": "nonce too high"
+    },
+    {
+     "offset": 737,
+     "role": "literal",
+     "text": "blob transaction missing blob hashes"
+    },
+    {
+     "offset": 774,
+     "role": "fmt-fn",
+     "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h0d4f8dc713df0511E",
+     "target": 96318880
+    },
+    {
+     "offset": 793,
+     "role": "template",
+     "text": "out of gas: gas required exceeds: {}"
+    },
+    {
+     "offset": 804,
+     "role": "got-call",
+     "target_slot": 105772784
+    },
+    {
+     "offset": 835,
+     "role": "fmt-fn",
+     "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h0d4f8dc713df0511E",
+     "target": 96318880
+    },
+    {
+     "offset": 854,
+     "role": "template",
+     "text": "out of gas: gas exhausted during precompiled contract execution: {}"
+    },
+    {
+     "offset": 865,
+     "role": "got-call",
+     "target_slot": 105772784
+    },
+    {
+     "offset": 905,
+     "role": "fmt-fn",
+     "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hea2b77670cb8d545E",
+     "target": 96314064
+    },
+    {
+     "offset": 939,
+     "role": "template",
+     "text": "insufficient funds for gas * price + value: have {} want {}"
+    },
+    {
+     "offset": 950,
+     "role": "got-call",
+     "target_slot": 105772784
+    },
+    {
+     "offset": 981,
+     "role": "fmt-fn",
+     "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h0d4f8dc713df0511E",
+     "target": 96318880
+    },
+    {
+     "offset": 1000,
+     "role": "template",
+     "text": "out of gas: invalid operand to an opcode: {}"
+    },
+    {
+     "offset": 1011,
+     "role": "got-call",
+     "target_slot": 105772784
+    },
+    {
+     "offset": 1034,
+     "role": "literal",
+     "text": "max priority fee per gas higher than 2^256-1"
+    },
+    {
+     "offset": 1071,
+     "role": "fmt-fn",
+     "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h0d4f8dc713df0511E",
+     "target": 96318880
+    },
+    {
+     "offset": 1090,
+     "role": "template",
+     "text": "gas required exceeds allowance ({})"
+    },
+    {
+     "offset": 1101,
+     "role": "got-call",
+     "target_slot": 105772784
+    },
+    {
+     "offset": 1132,
+     "role": "fmt-fn",
+     "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h0d4f8dc713df0511E",
+     "target": 96318880
+    },
+    {
+     "offset": 1151,
+     "role": "template",
+     "text": "out of gas: gas exhausted during memory expansion: {}"
+    },
+    {
+     "offset": 1162,
+     "role": "got-call",
+     "target_slot": 105772784
+    },
+    {
+     "offset": 1185,
+     "role": "literal",
+     "text": "gas limit too high"
+    },
+    {
+     "offset": 1214,
+     "role": "literal",
+     "text": "intrinsic gas too low"
+    },
+    {
+     "offset": 1243,
+     "role": "literal",
+     "text": "blob hash version mismatch"
+    },
+    {
+     "offset": 1280,
+     "role": "fmt-fn",
+     "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h0d4f8dc713df0511E",
+     "target": 96318880
+    },
+    {
+     "offset": 1299,
+     "role": "template",
+     "text": "blob transaction exceeds max blobs per block; got {}"
+    },
+    {
+     "offset": 1310,
+     "role": "got-call",
+     "target_slot": 105772784
+    },
+    {
+     "offset": 1329,
+     "role": "got-jmp",
+     "target_slot": 105824872
+    },
+    {
+     "offset": 1347,
+     "role": "literal",
+     "text": "out of memory: memory limit exceeded during memory expansion"
+    },
+    {
+     "offset": 1384,
+     "role": "fmt-fn",
+     "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hc11d35a7e7301e04E",
+     "target": 96317632
+    },
+    {
+     "offset": 1403,
+     "role": "template",
+     "text": "EVM error: {}"
+    },
+    {
+     "offset": 1414,
+     "role": "got-call",
+     "target_slot": 105772784
+    },
+    {
+     "offset": 1437,
+     "role": "literal",
+     "text": "blob_versioned_hashes is not supported for blocks before the Cancun hardfork"
+    },
+    {
+     "offset": 1466,
+     "role": "literal",
+     "text": "max fee per blob gas less than block blob gas fee"
+    },
+    {
+     "offset": 1495,
+     "role": "literal",
+     "text": "transactions before Berlin should not have access list"
+    }
+   ],
+   "callees": {
+    "0x5bda2d0": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hea2b77670cb8d545E",
+    "0x5bdb0c0": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hc11d35a7e7301e04E",
+    "0x5bdb5a0": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h0d4f8dc713df0511E",
+    "0x5bdb6a0": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h6f0427005525b93cE",
+    "0x5bdb6d0": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h8fae363d387221b9E"
+   },
+   "component": "foundation",
+   "end": 96308838,
+   "field_bytes": 244,
+   "raw_equal_bytes": 1297,
+   "rejected_flips": 1266,
+   "relocations": [
+    {
+     "addend": 10612,
+     "kind": 2,
+     "offset": 10
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 54
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 88
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 99
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 130
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 149
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 160
+    },
+    {
+     "addend": 11697,
+     "kind": 2,
+     "offset": 183
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 220
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 239
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 250
+    },
+    {
+     "addend": 11354,
+     "kind": 2,
+     "offset": 273
+    },
+    {
+     "addend": 11656,
+     "kind": 2,
+     "offset": 302
+    },
+    {
+     "addend": 11158,
+     "kind": 2,
+     "offset": 331
+    },
+    {
+     "addend": 11083,
+     "kind": 2,
+     "offset": 360
+    },
+    {
+     "addend": 11616,
+     "kind": 2,
+     "offset": 389
+    },
+    {
+     "addend": 10957,
+     "kind": 2,
+     "offset": 418
+    },
+    {
+     "addend": 10851,
+     "kind": 2,
+     "offset": 447
+    },
+    {
+     "addend": 10987,
+     "kind": 2,
+     "offset": 476
+    },
+    {
+     "addend": 10917,
+     "kind": 2,
+     "offset": 505
+    },
+    {
+     "addend": 11238,
+     "kind": 2,
+     "offset": 534
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 563
+    },
+    {
+     "addend": 10801,
+     "kind": 2,
+     "offset": 592
+    },
+    {
+     "addend": 11118,
+     "kind": 2,
+     "offset": 621
+    },
+    {
+     "addend": 10820,
+     "kind": 2,
+     "offset": 650
+    },
+    {
+     "addend": 10877,
+     "kind": 2,
+     "offset": 679
+    },
+    {
+     "addend": 10787,
+     "kind": 2,
+     "offset": 708
+    },
+    {
+     "addend": 11580,
+     "kind": 2,
+     "offset": 737
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 774
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 793
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 804
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 835
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 854
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 865
+    },
+    {
+     "addend": 39804,
+     "kind": 2,
+     "offset": 905
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 939
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 950
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 981
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 1000
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1011
+    },
+    {
+     "addend": 11039,
+     "kind": 2,
+     "offset": 1034
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 1071
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 1090
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1101
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 1132
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 1151
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1162
+    },
+    {
+     "addend": 10939,
+     "kind": 2,
+     "offset": 1185
+    },
+    {
+     "addend": 10896,
+     "kind": 2,
+     "offset": 1214
+    },
+    {
+     "addend": 11554,
+     "kind": 2,
+     "offset": 1243
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 1280
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 1299
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1310
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1329
+    },
+    {
+     "addend": 11178,
+     "kind": 2,
+     "offset": 1347
+    },
+    {
+     "addend": 39708,
+     "kind": 2,
+     "offset": 1384
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 1403
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 1414
+    },
+    {
+     "addend": 11429,
+     "kind": 2,
+     "offset": 1437
+    },
+    {
+     "addend": 11505,
+     "kind": 2,
+     "offset": 1466
+    },
+    {
+     "addend": 11300,
+     "kind": 2,
+     "offset": 1495
+    }
+   ],
+   "source_body_sha256": "f5f452201474922c01426a475b1d7d6cbb0521e1efc559abfbce4339b92d4c5b",
+   "source_offset": 0,
+   "source_va": 111680,
+   "start": 96307328,
+   "symbol": "_ZN72_$LT$probe..RpcInvalidTransactionError$u20$as$u20$core..fmt..Display$GT$3fmt17h7b345373a05a48b3E",
+   "target_body_sha256": "ff3380a351196e22836abc7911993c4fa84dc3a63f06297644eb53a80275af6d",
+   "target_hex": "4883ec38488b07488d0db686d6fa486304814801c8ffe0488d47084883c71048897c24304889442408488d4424304889442410488d05e62c00004889442418488d4c240848894c24204889442428488b3e488b7608488d15148e86fa488d4c2410ff15096e90004883c438c34883c70848897c2408488d4424084889442410488d059a2d00004889442418488b3e488b7608488d153e2f86fa488d4c2410ff15cc6d90004883c438c3488b3e488b4608488b4018488d359f8ed6faba2e0000004883c438ffe04883c71048897c2408488d4424084889442410488d05702d00004889442418488b3e488b7608488d1522d786fa488d4c2410ff15726d90004883c438c3488b3e488b4608488b4018488d35ee8cd6faba4b0000004883c438ffe0488b3e488b4608488b4018488d35ff8dd6faba290000004883c438ffe0488b3e488b4608488b4018488d35f08bd6faba140000004883c438ffe0488b3e488b4608488b4018488d35888bd6faba230000004883c438ffe0488b3e488b4608488b4018488d35808dd6faba280000004883c438ffe0488b3e488b4608488b4018488d35d08ad6faba1e0000004883c438ffe0488b3e488b4608488b4018488d35f189d6faba1a0000004883c438ffe0488b3e488b4608488b4018488d35b48ad6faba340000004883c438ffe0488b3e488b4608488b4018488d35518ad6faba160000004883c438ffe0488b3e488b4608488b4018488d35758bd6faba3e0000004883c438ffe0488b3e488b4608488b4018488d35e98287faba100000004883c438ffe0488b3e488b4608488b4018488d35a089d6faba130000004883c438ffe0488b3e488b4608488b4018488d35a68ad6faba280000004883c438ffe0488b3e488b4608488b4018488d357989d6faba1f0000004883c438ffe0488b3e488b4608488b4018488d357b89d6faba130000004883c438ffe0488b3e488b4608488b4018488d351e89d6faba0e0000004883c438ffe0488b3e488b4608488b4018488d35008cd6faba240000004883c438ffe04883c70848897c2408488d4424084889442410488d05162a00004889442418488b3e488b7608488d15a93487fa488d4c2410ff15486b90004883c438c34883c70848897c2408488d4424084889442410488d05d92900004889442418488b3e488b7608488d155d8185fa488d4c2410ff150b6b90004883c438c3488d47084883c72848897c24304889442408488d4424304889442410488d05c31600004889442418488d4c240848894c24204889442428488b3e488b7608488d158ab686fa488d4c2410ff15b66a90004883c438c34883c70848897c2408488d4424084889442410488d05472900004889442418488b3e488b7608488d15a9d185fa488d4c2410ff15796a90004883c438c3488b3e488b4608488b4018488d35ba88d6faba2c0000004883c438ffe04883c70848897c2408488d4424084889442410488d05ed2800004889442418488b3e488b7608488d15550687fa488d4c2410ff151f6a90004883c438c34883c70848897c2408488d4424084889442410488d05b02800004889442418488b3e488b7608488d15ca2287fa488d4c2410ff15e26990004883c438c3488b3e488b4608488b4018488d35bf87d6faba120000004883c438ffe0488b3e488b4608488b4018488d357787d6faba150000004883c438ffe0488b3e488b4608488b4018488d35ec89d6faba1a0000004883c438ffe04883c70848897c2408488d4424084889442410488d051c2800004889442418488b3e488b7608488d15a90587fa488d4c2410ff154e6990004883c438c34883c7084883c438ff25b3349100488b3e488b4608488b4018488d350c88d6faba3c0000004883c438ffe04883c70848897c2408488d4424084889442410488d05d42200004889442418488b3e488b7608488d1555f586fa488d4c2410ff15e66890004883c438c3488b3e488b4608488b4018488d35ad88d6faba4c0000004883c438ffe0488b3e488b4608488b4018488d35dc88d6faba310000004883c438ffe0488b3e488b4608488b4018488d35f287d6faba360000004883c438ffe0"
+  }
+ ],
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}
