@@ -25,7 +25,7 @@ import capstone
 HERE = Path(__file__).resolve().parent
 ROOT = next(p for p in HERE.parents if (p / "tools/byte_progress.py").is_file())
 sys.path.insert(0, str(ROOT / "tools"))
-from byte_progress import RELAXATIONS, TLS_RELAXATIONS, compare, relaxation_bytes  # noqa: E402
+from byte_progress import RELAXATIONS, TLS_RELAXATIONS, compare, load_registry, relaxation_bytes  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
@@ -425,14 +425,18 @@ def verify(here, target=None):
     bodies = (here / "bodies.bin").read_bytes()
     t = target or Target()
     assert sha(bodies) == doc["bodies_sha256"] and doc["target_sha256"] == TARGET_SHA256
-    busy = occupied(conf["window_prefix"])
+    windows = [w for w in load_registry(ROOT)["windows"]
+               if w["target"] == "node115" and not w["id"].startswith(conf["window_prefix"])]
     last = total = raw = 0
     for r in doc["records"]:
         a, b = r["start"], r["end"]
         assert a >= last and t.fdes[a] == b, hex(a)
         last = b
-        i = bisect.bisect_left(busy, (b, 0))
-        assert not i or busy[i - 1][1] <= a, "overlap at " + hex(a)
+        # Another packet may own the same complete function, over the same body only.
+        others = [w for w in windows if w["start"] < b and a < w["end"]]
+        assert len(others) <= 1 and all(
+            (w["start"], w["end"], w["target_body_sha256"]) == (a, b, r["target_body_sha256"])
+            for w in others), "overlap at " + hex(a)
         src, tgt = bodies[r["source_offset"]:][:b - a], t.read(a, b - a)
         assert sha(src) == r["source_body_sha256"] and sha(tgt) == r["target_body_sha256"], hex(a)
         res = compare(src, tgt, r["relocations"])
