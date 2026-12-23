@@ -1,0 +1,417 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--edition=2024",
+  "--crate-type=rlib",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Ccodegen-units=16",
+  "-Crelocation-model=pie"
+ ],
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "name": "maybe_snapshot",
+   "start": 57453456,
+   "end": 57455020,
+   "source_offset": 0,
+   "source_body_sha256": "79561344bee0a8ec281295d0bc2d2852bfb3c84df495ab5c50e9de631f9db198",
+   "target_body_sha256": "cacbc674e4c1503cddb33ffe326e5eb1bb0fc383040889d0a22bffe793c59bfe",
+   "relocations": [
+    {
+     "offset": 484,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 503,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 642,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 735,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 784,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 797,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 817,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 872,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 918,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1222,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1332,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1343,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1367,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1379,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1401,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 1408,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1415,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1431,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1475,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1481,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1499,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1507,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1526,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1546,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1554,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1560,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 484,
+     "target": "0x39221a0",
+     "role": "BTreeMap clone_subtree"
+    },
+    {
+     "offset": 503,
+     "target": "0x457fdc0",
+     "role": "VecDeque clone"
+    },
+    {
+     "offset": 642,
+     "target": "0x3cdad90",
+     "role": "L1Map insert (contract)"
+    },
+    {
+     "offset": 735,
+     "target": "0x3934c80",
+     "role": "BTreeMap drop"
+    },
+    {
+     "offset": 784,
+     "target": "0x452bde0",
+     "role": "row slice drop"
+    },
+    {
+     "offset": 797,
+     "target": "0x452bde0",
+     "role": "row slice drop"
+    },
+    {
+     "offset": 817,
+     "target": "0x64df4a0",
+     "role": "sdallocx GOT slot"
+    },
+    {
+     "offset": 872,
+     "target": "0x64f01d8",
+     "role": "LazyLock once state"
+    },
+    {
+     "offset": 918,
+     "target": "0x3934c80",
+     "role": "BTreeMap drop"
+    },
+    {
+     "offset": 1222,
+     "target": "0x3ceb2f0",
+     "role": "L1Map pop_first (contract)"
+    },
+    {
+     "offset": 1332,
+     "target": "0x452bde0",
+     "role": "row slice drop"
+    },
+    {
+     "offset": 1343,
+     "target": "0x452bde0",
+     "role": "row slice drop"
+    },
+    {
+     "offset": 1367,
+     "target": "0x64df4a0",
+     "role": "sdallocx GOT slot"
+    },
+    {
+     "offset": 1379,
+     "target": "0x64f01c0",
+     "role": "LazyLock"
+    },
+    {
+     "offset": 1401,
+     "target": "0x64f01d8",
+     "role": "LazyLock once state"
+    },
+    {
+     "offset": 1408,
+     "target": "0x63fe250",
+     "role": "call_once_force closure vtable"
+    },
+    {
+     "offset": 1415,
+     "target": "0x63fe278",
+     "role": "once.rs Location"
+    },
+    {
+     "offset": 1431,
+     "target": "0x64df9f0",
+     "role": "Once::call GOT slot"
+    },
+    {
+     "offset": 1475,
+     "target": "0x646f278",
+     "role": "btree/map.rs Location"
+    },
+    {
+     "offset": 1481,
+     "target": "0x64df830",
+     "role": "unwrap_failed GOT slot"
+    },
+    {
+     "offset": 1499,
+     "target": "0x452bde0",
+     "role": "row slice drop (cleanup)"
+    },
+    {
+     "offset": 1507,
+     "target": "0x64df4c0",
+     "role": "panic_in_cleanup GOT slot"
+    },
+    {
+     "offset": 1526,
+     "target": "0x452bde0",
+     "role": "row slice drop (cleanup)"
+    },
+    {
+     "offset": 1546,
+     "target": "0x64df4a0",
+     "role": "sdallocx GOT slot"
+    },
+    {
+     "offset": 1554,
+     "target": "0x63f0a50",
+     "role": "_Unwind_Resume PLT"
+    },
+    {
+     "offset": 1560,
+     "target": "0x64df4c0",
+     "role": "panic_in_cleanup GOT slot"
+    }
+   ],
+   "comparison": {
+    "bytes": 1564,
+    "raw_equal_bytes": 1472,
+    "relocation_bytes": 104,
+    "non_relocation_bytes": 1460,
+    "equal_non_relocation_bytes": 1460,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     484,
+     485,
+     486,
+     503,
+     504,
+     505,
+     642,
+     643,
+     644,
+     735,
+     736,
+     737,
+     784,
+     785,
+     786,
+     797,
+     798,
+     799,
+     817,
+     818,
+     819,
+     820,
+     872,
+     873,
+     874,
+     875,
+     918,
+     919,
+     920,
+     1222,
+     1223,
+     1224,
+     1332,
+     1333,
+     1334,
+     1343,
+     1344,
+     1345,
+     1367,
+     1368,
+     1369,
+     1370,
+     1379,
+     1380,
+     1381,
+     1382,
+     1401,
+     1402,
+     1403,
+     1404,
+     1408,
+     1409,
+     1410,
+     1411,
+     1415,
+     1416,
+     1417,
+     1418,
+     1431,
+     1432,
+     1433,
+     1434,
+     1475,
+     1476,
+     1477,
+     1478,
+     1481,
+     1482,
+     1483,
+     1484,
+     1499,
+     1500,
+     1501,
+     1507,
+     1508,
+     1509,
+     1510,
+     1526,
+     1527,
+     1528,
+     1546,
+     1547,
+     1548,
+     1549,
+     1554,
+     1555,
+     1556,
+     1557,
+     1560,
+     1561,
+     1562,
+     1563
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}
