@@ -1,0 +1,181 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "build": [
+  "cargo",
+  "+1.95.0",
+  "build",
+  "--release",
+  "--offline",
+  "--locked",
+  "-q"
+ ],
+ "records": [
+  {
+   "name": "base client thread body: run-client --api-url {route of the chain tag}",
+   "component": "foundation",
+   "dependency": null,
+   "start": 22411472,
+   "end": 22411730,
+   "source_symbol": "_ZN2rc10run_client",
+   "codegen_units": 16,
+   "source_offset": 0,
+   "source_body_sha256": "10b93b507d24fde425a812ffeb887d255db771b987adcd20b65295651b40a8fc",
+   "target_body_sha256": "3e00eaa56e783263a14b8dc64fd8b2b2a8e93f32f5fd13ff06463012584f64b7",
+   "comparison": {
+    "bytes": 258,
+    "raw_equal_bytes": 212,
+    "relocation_bytes": 48,
+    "non_relocation_bytes": 210,
+    "equal_non_relocation_bytes": 210,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     46,
+     47,
+     48,
+     49,
+     58,
+     59,
+     60,
+     61,
+     80,
+     81,
+     82,
+     83,
+     106,
+     107,
+     108,
+     109,
+     137,
+     138,
+     139,
+     140,
+     148,
+     149,
+     150,
+     151,
+     175,
+     176,
+     177,
+     178,
+     209,
+     210,
+     211,
+     212,
+     225,
+     226,
+     227,
+     228,
+     240,
+     241,
+     248,
+     249,
+     250,
+     251,
+     254,
+     255,
+     256,
+     257
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "destinations": [
+    "+46 slot 0x1551630 body equal to _ZN60_$LT$base..api_url..ApiUrl$u20$as$u20$core..fmt..Display$GT$3fmt",
+    "+58 fmt template '--api-url {}'",
+    "+80 slot 0x141e3a0 body equal to prebuilt _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner (its own destinations not all bound)",
+    "+106 string 'run-client'",
+    "+137 slot 0x1564b30 identified callee _ZN4base7prepare [body differs; command builder, unregistered; RE-015-build-selection-115 Select and prepare row: takes run-client with mode bytes 2 and 1 and writes the 0xb0-byte entry; harness body is a stand-in]",
+    "+148 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc]",
+    "+175 slot import memcpy",
+    "+209 slot 0x1565f40 identified callee _ZN4base8dispatch [body differs; initial dispatch, unregistered; RE-015-build-selection-115 Initial dispatch row: copies 0xb0 bytes into a one-element collection; harness body is a stand-in]",
+    "+225 slot 0x141e251 body equal to _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+    "+240 0x1569d40 identified callee _ZN4core3ptr32drop_in_place$LT$base..Entry$GT$ [body differs; drop of the 0xb0-byte entry, unregistered; target drops String +0, Vec<String> +0x18, String +0x30, Box<dyn> +0x58 and four fds +0x8c..+0x98 unless +0x80 == 2; harness layout is a stand-in of the same size]",
+    "+248 import _Unwind_Resume",
+    "+254 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   ],
+   "relocations": [
+    {
+     "offset": 46,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 58,
+     "type": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 80,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 106,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 137,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 148,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 175,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 209,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 225,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 240,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 248,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 254,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ]
+  }
+ ],
+ "harness_sha256": {
+  "harness/Cargo.lock": "3c25b6e0b6144af0b60d0d958ef24fea2f861598792985867a7f05e50a9026bd",
+  "harness/Cargo.toml": "91d685bd3e9e21f03460e69de168443a2b76ab13a2d3afcffb9ffc5e856b52ce",
+  "harness/app/Cargo.toml": "db654a5254857311d9ddce854bc06f3982380bb1aa220820984ac856c8949e24",
+  "harness/app/build.rs": "1d99eb793ef7b8d779f22c15349d613393a1dd913e4906b5c85b85c5e5ba32ec",
+  "harness/app/src/main.rs": "0cf8e7938d9e490dffc97b6d14efa01c358082fe7adb8633939dfc7ff284b70b",
+  "harness/base/Cargo.toml": "62246a024685296c2ad0caf29f1c91da26eebce702356fe9068ce9b366c86410",
+  "harness/base/src/lib.rs": "b30c98850dd9470ca4acc41f15102eb7bd166abc6b4399676158e4dea2909848"
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "identified_callees": {
+  "0x6355830": {
+   "symbol": "_rjem_malloc$",
+   "why": "registered window: tikv-jemalloc"
+  },
+  "0x1564b30": {
+   "symbol": "^_ZN4base7prepare17h",
+   "why": "command builder, unregistered; RE-015-build-selection-115 Select and prepare row: takes run-client with mode bytes 2 and 1 and writes the 0xb0-byte entry; harness body is a stand-in"
+  },
+  "0x1565f40": {
+   "symbol": "^_ZN4base8dispatch17h",
+   "why": "initial dispatch, unregistered; RE-015-build-selection-115 Initial dispatch row: copies 0xb0 bytes into a one-element collection; harness body is a stand-in"
+  },
+  "0x1569d40": {
+   "symbol": "drop_in_place\\$LT\\$base\\.\\.Entry\\$GT\\$",
+   "why": "drop of the 0xb0-byte entry, unregistered; target drops String +0, Vec<String> +0x18, String +0x30, Box<dyn> +0x58 and four fds +0x8c..+0x98 unless +0x80 == 2; harness layout is a stand-in of the same size"
+  }
+ },
+ "codegen_units": [
+  16
+ ],
+ "windows": [
+  {
+   "start": "0x155f8d0",
+   "codegen_units": 16,
+   "component": "foundation",
+   "symbol": "10run_client",
+   "label": "base client thread body: run-client --api-url {route of the chain tag}"
+  }
+ ]
+}
