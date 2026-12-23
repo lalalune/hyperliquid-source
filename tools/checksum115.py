@@ -43,9 +43,11 @@ a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301):
   ``XXH3_64bits(data, n-1)`` (``lea -0x1(%rdx),%rsi``), then
   ``(u32) helper ^ (data[n-1] * 0x6b9083d9)`` -- the last input byte
   plays the role the appended byte plays in the WithLastByte arm.
-  The helper is modelled only for inputs of length 0..16 (the short
-  branches reconstructed in PR #5409), so this arm is modelled only
-  for ``n <= 17``.
+  The helper is the full XXH3_64bits one-shot: the short branches
+  (PR #5409) plus the 17..128, 129..240 and hashLong (>240) arms,
+  so this arm covers every ``n`` the dispatcher accepts, as the
+  native call does. (The packet case generation below still only
+  samples ``n <= 17`` for this arm, keeping the packet unchanged.)
 
 The Python model below implements each arm twice independently
 (bit-by-bit vs table-driven extend; one-shot vs streaming XXH32/XXH64;
@@ -160,8 +162,7 @@ DISPATCH = (
     (2, 'xxhash_arm', 'XXH32(data, n, seed 0)'),
     (3, 'xxhash64_arm', '(u32) XXH64(data, n, seed 0)'),
     (4, 'mulmix_arm', '(u32) XXH3_64bits(data, n-1) ^ '
-                      '(data[n-1] * 0x6b9083d9); n == 0 returns 0; '
-                      'modelled for n <= 17'),
+                      '(data[n-1] * 0x6b9083d9); n == 0 returns 0'),
 )
 
 BOUNDARY_LENGTHS = (0, 1, 2, 3, 4, 5, 7, 8, 9, 15, 16, 17, 31, 32, 33,
@@ -862,6 +863,101 @@ def xxh3_64_short_reference(data):
     x = (x * 0x165667919E3779F9) % (1 << 64)
     return x ^ (x >> 32)
 
+# Full 192-byte default XXH3 secret (the table at .rodata 0x97ec80;
+# SECRET_WORDS above is its first nine words). The mid-size and
+# hashLong arms read windows across the whole table.
+XXH3_SECRET = bytes.fromhex(
+    "b8fe6c3923a44bbe7c01812cf721ad1c"
+    "ded46de9839097db7240a4a4b7b3671f"
+    "cb79e64eccc0e578825ad07dccff7221"
+    "b8084674f743248ee03590e6813a264c"
+    "3c2852bb91c300cb88d0658b1b532ea3"
+    "71644897a20df94e3819ef46a9deacd8"
+    "a8fa763fe39c343ff9dcbbc7c70b4f1d"
+    "8a51e04bcdb45931c89f7ec9d9787364"
+    "eac5ac8334d3ebc3c581a0fffa1363eb"
+    "170ddd51b7f0da49d316552629d4689e"
+    "2b16be587d47a1fc8ff8b8d17ad031ce"
+    "45cb3a8f95160428afd7fbcabb4b407e")
+
+
+def _xxh3_mix16(data, data_off, secret_off):
+    """XXH3_mix16B with seed 0: fold of the two secret-xored lanes."""
+    lo = _u64(data, data_off) ^ _u64(XXH3_SECRET, secret_off)
+    hi = _u64(data, data_off + 8) ^ _u64(XXH3_SECRET, secret_off + 8)
+    prod = lo * hi
+    return ((prod & MASK64) ^ (prod >> 64)) & MASK64
+
+
+def xxh3_64bits(data):
+    """XXH3_64bits(data) at every length, seed 0.
+
+    Lengths 0..16 are the short branches above; 17..128 and
+    129..240 are the mid-size arms (lane-pair folds against the
+    secret, one avalanche between the opening and middle stripes
+    in the longer arm, final pair at secret + 119); above 240 is
+    hashLong: eight accumulators over 64-byte stripes (secret
+    window sliding 8 bytes per stripe, scramble after each
+    1024-byte block, last stripe at data[n-64:] against secret
+    + 121), merged at secret + 11 with start n * PRIME64_1.
+    """
+    data = _bytes(data, 'xxh3 data')
+    n = len(data)
+    if n <= 16:
+        return xxh3_64_short(data)
+    if n <= 128:
+        acc = (n * P1_64) & MASK64
+        if n > 32:
+            if n > 64:
+                if n > 96:
+                    acc = (acc + _xxh3_mix16(data, 48, 96)
+                           + _xxh3_mix16(data, n - 64, 112)) & MASK64
+                acc = (acc + _xxh3_mix16(data, 32, 64)
+                       + _xxh3_mix16(data, n - 48, 80)) & MASK64
+            acc = (acc + _xxh3_mix16(data, 16, 32)
+                   + _xxh3_mix16(data, n - 32, 48)) & MASK64
+        acc = (acc + _xxh3_mix16(data, 0, 0)
+               + _xxh3_mix16(data, n - 16, 16)) & MASK64
+        return _xxh3_avalanche(acc)
+    if n <= 240:
+        acc = (n * P1_64) & MASK64
+        for i in range(8):
+            acc = (acc + _xxh3_mix16(data, 16 * i, 16 * i)) & MASK64
+        acc = _xxh3_avalanche(acc)
+        for i in range(8, n // 16):
+            acc = (acc + _xxh3_mix16(data, 16 * i,
+                                     16 * (i - 8) + 3)) & MASK64
+        acc = (acc + _xxh3_mix16(data, n - 16, 119)) & MASK64
+        return _xxh3_avalanche(acc)
+    acc = [P3_32, P1_64, P2_64, P3_64, P4_64, P2_32, P5_64, P1_32]
+
+    def accumulate(stripe_off, secret_off):
+        lanes = [_u64(data, stripe_off + 8 * i) for i in range(8)]
+        for i in range(8):
+            key = lanes[i] ^ _u64(XXH3_SECRET, secret_off + 8 * i)
+            acc[i] = (acc[i] + (key & MASK32) * (key >> 32)
+                      + lanes[i ^ 1]) & MASK64
+
+    nb_blocks = (n - 1) >> 10
+    for block in range(nb_blocks):
+        for stripe in range(16):
+            accumulate(block * 1024 + stripe * 64, stripe * 8)
+        for i in range(8):
+            acc[i] = (((acc[i] ^ (acc[i] >> 47)
+                        ^ _u64(XXH3_SECRET, 128 + 8 * i)) & MASK64)
+                      * P1_32) & MASK64
+    base = nb_blocks * 1024
+    for stripe in range(((n - 1) & 0x3FF) >> 6):
+        accumulate(base + stripe * 64, stripe * 8)
+    accumulate(n - 64, 121)
+    result = (n * P1_64) & MASK64
+    for i in range(4):
+        lo = acc[2 * i] ^ _u64(XXH3_SECRET, 11 + 16 * i)
+        hi = acc[2 * i + 1] ^ _u64(XXH3_SECRET, 19 + 16 * i)
+        prod = lo * hi
+        result = (result + ((prod & MASK64) ^ (prod >> 64))) & MASK64
+    return _xxh3_avalanche(result)
+
 
 # --- Dispatcher model ---
 
@@ -878,7 +974,7 @@ def compute_checksum(type_, data):
     if type_ == 4:
         if len(data) == 0:
             return 0
-        helper = xxh3_64_short(data[:-1])
+        helper = xxh3_64bits(data[:-1])
         return ((helper & MASK32)
                 ^ ((data[-1] * MULMIX_IMUL) & MASK32)) & MASK32
     return 0
@@ -902,7 +998,10 @@ def compute_checksum_reference(type_, data, table):
     if type_ == 4:
         if len(data) == 0:
             return 0
-        helper = xxh3_64_short_reference(data[:-1])
+        # The short reference is independent only up to 16 bytes;
+        # longer helpers share the full one-shot above.
+        helper = (xxh3_64_short_reference(data[:-1])
+                  if len(data) <= 17 else xxh3_64bits(data[:-1]))
         return ((helper % (1 << 32))
                 ^ ((data[-1] * 0x6B9083D9) % (1 << 32))) % (1 << 32)
     return 0
