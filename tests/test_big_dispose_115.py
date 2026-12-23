@@ -765,8 +765,69 @@ def test_deleted_memory_fields_refused_directly():
     mem.write_qword(addr, 0x1122334455667788)
     check(mem.read_qword(addr) == 0x1122334455667788, "intact Memory alloc/write/read")
 
+def test_sort_helper_range_spellings():
+    # The public sort helpers take begin/end (and heap/depth)
+    # offsets into the pair array: bool/int-subclass, negative,
+    # or past-the-end offsets have no array spelling. Before the
+    # gate, insertion_sort(first=True) silently left the array
+    # unsorted, first=-2 rotated it, last past the end died with
+    # a raw IndexError mid-mutation, a negative introsort depth
+    # decremented away from the heap fallback, and adjust_heap
+    # with a negative length overwrote a slot.
+    class EvilInt(int):
+        pass
+
+    long_pairs = [(20 - i, 0) for i in range(20)]
+    bad_calls = [
+        lambda p: m.insertion_sort(p, first=True),
+        lambda p: m.insertion_sort(p, first=-2),
+        lambda p: m.insertion_sort(p, last=-1),
+        lambda p: m.insertion_sort(p, last=EvilInt(2)),
+        lambda p: m.insertion_sort(p, last=5),
+        lambda p: m.insertion_sort(p, first=2, last=1),
+        lambda p: m.final_insertion_sort(p, first=False),
+        lambda p: m.introsort_loop(p, 0, len(p), True),
+        lambda p: m.adjust_heap(p, 0, True, 2, (1, 0)),
+        lambda p: m.adjust_heap(p, 0, 0, -1, (1, 0)),
+        lambda p: m.adjust_heap(p, 0, 2, 2, (1, 0)),
+        lambda p: m.adjust_heap(p, -1, 0, 2, (1, 0)),
+    ]
+    for call in bad_calls:
+        pairs = [(3, 0), (2, 0), (1, 0)]
+        try:
+            call(pairs)
+            check(False, "bad sort range refused")
+        except ValueError:
+            check(True, "bad sort range refused")
+        check(pairs == [(3, 0), (2, 0), (1, 0)],
+              "bad sort range refused before mutating")
+    for bad_depth in (True, -1, EvilInt(2)):
+        pairs = list(long_pairs)
+        try:
+            m.introsort_loop(pairs, 0, len(pairs), bad_depth)
+            check(False, "bad introsort depth refused")
+        except ValueError:
+            check(True, "bad introsort depth refused")
+        check(pairs == long_pairs,
+              "bad introsort depth refused before mutating")
+    try:
+        m.insertion_sort(((2, 0), (1, 0)))
+        check(False, "tuple pairs refused")
+    except ValueError:
+        check(True, "tuple pairs refused")
+    # Exact ranges, subranges, and the depth-0 fallback still work.
+    pairs = [(9, 0), (3, 0), (1, 0), (2, 0), (8, 0)]
+    check(m.insertion_sort(pairs, 1, 4)
+          == [(9, 0), (1, 0), (2, 0), (3, 0), (8, 0)],
+          "insertion_sort exact subrange")
+    check(m.introsort_loop(list(long_pairs), 0, 20, 0)
+          == _sorted(long_pairs), "introsort depth-0 still sorts")
+    check(m.sort_pairs([]) == [], "sort_pairs empty still works")
+
+
 def main():
     test_pair_less_and_depth()
+    test_sort_helper_range_spellings()
     test_pair_qword_spellings()
     test_insertion_sort()
     test_adjust_heap()
