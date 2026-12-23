@@ -128,6 +128,22 @@ class InventoryPacketTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'overlaps a registered window'):
                 self.code(root, windows=[window])
 
+    def test_window_inside_an_inventoried_function_counts_once(self):
+        def window(start, size):
+            return {'target': 'node115', 'component': 'evm', 'start': start,
+                    'bytes': size, 'relocation_qualified': True}
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.stage(folder, HEADER + '0x200\t0x210\t16\tevm_owned\n')
+            # A matched suffix leaves only the prefix uncompared.
+            self.assertEqual(self.code(root, [window(0x206, 10)])['evm'],
+                             {0x200: (6, False), 0x206: (10, True)})
+            self.assertEqual(self.code(root, [window(0x202, 4), window(0x20a, 2)])['evm'],
+                             {0x200: (10, False), 0x202: (4, True), 0x20a: (2, True)})
+            # A window that runs past the end of the function is still refused.
+            for bad in ([window(0x206, 11)], [window(0x202, 4), window(0x20a, 7)]):
+                with self.assertRaisesRegex(ValueError, 'overlaps a registered window'):
+                    self.code(root, bad)
+
     def test_adjacent_extents_still_count(self):
         with tempfile.TemporaryDirectory() as folder:
             root = self.stage(folder, HEADER + ROW
