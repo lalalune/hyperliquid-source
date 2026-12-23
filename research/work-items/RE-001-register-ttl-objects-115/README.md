@@ -96,8 +96,10 @@ re-excerpted: their bodies are mostly other logic.
   slot 1; D0 adds `operator delete(node, 0x30)`.
 - `std::function` managers `0x62009a0` / `0x62009d0` / `0x6200a00`
   (and the register manager `0x6201000`): op 0 stores the
-  typeinfo address, op 1 clones the functor, op 2 and op 3 are
-  no-ops here (the effective clone is the bitwise
+  typeinfo address, op 1 stores the source functor's address, op 2
+  copies the functor qword in the register manager and is a no-op
+  in the three creator managers, op 3 and every other op are
+  no-ops, and all of them return 0 (the creators' effective clone is the bitwise
   `punpcklqdq`/`movdqa` copy of the `{manager, invoker}` pair,
   manager at the lower address, invoker at the higher).
 - `TtlMergeOperator` (0x38 bytes, vtable `0x64d9558`): +0x08
@@ -158,12 +160,12 @@ binary, three seeded random gate spots (`0x620558e`, `0x6202a4e`,
 frames, relocations, typeinfo names, literals, census reproduction,
 records regeneration, the vtable map, the caller needles, and the
 model tests (`tests/test_register_ttl_objects_115.py`,
-129 checks). Prints `ALL CHECKS PASSED` on success.
+139 checks). Prints `ALL CHECKS PASSED` on success.
 
 ## Model
 
 `tools/register_ttl_objects_115.py` +
-`tests/test_register_ttl_objects_115.py` (129 checks): the registry
+`tests/test_register_ttl_objects_115.py` (139 checks): the registry
 with its libraries vector and name-to-entries map, the three entries
 in registration order, `PatternEntry.matches` per the pinned
 matcher, creator dispatch (MO / CFF / CF), the manager ops, the
@@ -204,3 +206,19 @@ and count bodies were re-read to pin their third/out arguments).
   one more pointer level; the exact C++ type of that level is not
   pinned.
 - ObjectRegistry +0x70..0x98 region (from PR #4015, still open).
+
+## Correction: std::function manager protocol
+
+`StdFunction.manager_call()` returned true for ops 0 and 1, stored
+`*from` for op 1, ignored op 2 and raised on any other op. The
+excerpts show otherwise:
+
+- `regmgr-6201000`: op 1 is `620100d: mov %rsi,(%rdi)` (the source
+  address, not its contents); op 2 is `620101d: mov (%rsi),%rax` /
+  `6201020: mov %rax,(%rdi)`; any other op leaves at `620101b: jne
+  6201010` without a write.
+- `mgr-mo-62009a0`, `mgr-cff-62009d0`, `mgr-cf-6200a00`: op 1 is the
+  same address store (`6200a10`); ops other than 0 and 1 write nothing
+  (`6200a0d`).
+- Every path returns through `xor %eax,%eax` (`6201010`, `6201032`,
+  `6200a0d`, `6200a13`, `6200a2a`), so the result is always 0.

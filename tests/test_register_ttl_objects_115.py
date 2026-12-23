@@ -207,28 +207,44 @@ check(slot3.disposed == [old], "disposed list records the old object")
 
 fn = StdFunction(0x6208290, 0x6201000, 0x6200A30,
                  "register-manager-typeinfo")
+# Every manager returns `xor %eax,%eax` (0x6201010, 0x6201032,
+# 0x6200a13, 0x6200a2a): no op reports true.
 to = [None]
-check(fn.manager_call(to, [0x6208290], 0) is True,
-      "manager op 0 returns true")
+check(fn.manager_call(to, [0x6208290], 0) is False,
+      "manager op 0 returns false")
 check(to[0] == "register-manager-typeinfo",
       "manager op 0 stores the typeinfo")
 to = [None]
-check(fn.manager_call(to, [0x6208290], 1) is True,
-      "manager op 1 returns true")
-check(to[0] == 0x6208290, "manager op 1 stores the functor")
-check(fn.manager_call([None], [None], 2) is False,
+src = [0x6208290]
+check(fn.manager_call(to, src, 1) is False,
+      "manager op 1 returns false")
+check(to[0] is src,
+      "manager op 1 stores the source address (0x620100d mov %rsi,(%rdi))")
+to = [None]
+check(fn.manager_call(to, [0x6208290], 2) is False,
       "manager op 2 returns false")
-check(fn.manager_call([None], [None], 3) is False,
-      "manager op 3 returns false")
+check(to[0] == 0x6208290,
+      "register manager op 2 copies the functor qword (0x620101d)")
+to = ["keep"]
+check(fn.manager_call(to, [0x6208290], 3) is False and to == ["keep"],
+      "manager op 3 returns false and writes nothing")
+for creator in CREATORS.values():
+    cfn = StdFunction(0, creator["manager"], creator["invoke"],
+                      creator["typeinfo"])
+    to = ["keep"]
+    check(cfn.manager_call(to, [1], 2) is False and to == ["keep"],
+          "creator manager op 2 writes nothing (0x6200a0d)")
 clone = fn.clone()
 check(clone.functor == fn.functor and clone.manager == fn.manager
       and clone.invoker == fn.invoker,
       "clone copies the (manager, invoker) pair bitwise")
-try:
-    fn.manager_call([None], [None], 9)
-    check(False, "unknown manager op must raise")
-except ValueError:
-    check(True, "unknown manager op raises")
+to = ["keep"]
+check(fn.manager_call(to, [1], 9) is False and to == ["keep"],
+      "unknown manager op returns false and writes nothing (0x620101b)")
+to = [None]
+fn.manager_call(to, [1], 1 << 32)
+check(to[0] == "register-manager-typeinfo",
+      "manager op is compared as a dword (test %edx,%edx)")
 
 # --- pthread_once exactly-once, both trigger paths -----------------------
 
