@@ -33,6 +33,17 @@ def _require_fields(*names):
         if name not in globals():
             raise ValueError("state is missing field %r" % name)
 
+
+def _pinned(name, expected):
+    # MASK is the u64 width gate, NICHE the pending-prefix
+    # sentinel and HEAP_BASE/STACK_TOP/CLOBBER the
+    # machine layout: rebound, a u64 value was refused
+    # at a narrower width, the entry array header was
+    # dropped, or the machine layout moved.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 TARGET = eng.TARGET
 SHA115 = eng.SHA115
 MASK = (1 << 64) - 1
@@ -317,6 +328,8 @@ class Machine:
 
     def __init__(self, image, real, stubs, slots, cover):
         _require_fields('HEAP_BASE', 'STACK_TOP')
+        _pinned('HEAP_BASE', 805306368)
+        _pinned('STACK_TOP', 2130706432)
         self.image, self.real, self.stubs, self.slots, self.cover = image, real, stubs, slots, cover
         self.regs = [0] * 16
         self.xmm = [0] * 16
@@ -454,6 +467,7 @@ class Machine:
 
     def call_stub(self, fn):
         _require_fields('CLOBBER')
+        _pinned('CLOBBER', 6655295901103053916)
         args = tuple(self.regs[r] for r in (7, 6, 2, 1, 8, 9))
         for r in (0, 1, 2, 6, 7, 8, 9, 10, 11):
             self.regs[r] = CLOBBER
@@ -612,10 +626,12 @@ class PatchedImage(Image):
 class Rng:
     def __init__(self, seed):
         _require_fields('MASK')
+        _pinned('MASK', 18446744073709551615)
         self.s = (seed * 0x9E3779B97F4A7C15 + 1) & MASK
 
     def next(self):
         _require_fields('MASK')
+        _pinned('MASK', 18446744073709551615)
         x = self.s
         x ^= (x << 13) & MASK
         x ^= x >> 7
@@ -707,6 +723,7 @@ def m_header(vec, n, log, bad=None):
 def m_uint(vec, v, log, bad=None):
     """Unsigned integer: positive fixint, then uint8/16/32/64 with the marker pushed before the payload."""
     _require_fields('MASK', '_exact_uint', 'm_push')
+    _pinned('MASK', 18446744073709551615)
     _exact_uint(v, MASK, 'unsigned integer value')
     lim = 0x7f if bad == 'uint_fix_limit' else 0x80
     if v < lim:
@@ -761,6 +778,7 @@ def m_stage_uint(state, item, vec, log, bad=None):
     """Key and value stage writers: while the pending prefix is live (state word != NICHE) write an array header
     of `count` elements, the prefix bytes as integers and release the prefix; then write the 64-bit item."""
     _require_fields('NICHE', 'm_header', 'm_uint')
+    _pinned('NICHE', 9223372036854775808)
     cap, buf, count = state
     if cap != NICHE:
         m_header(vec, count, log, bad)
@@ -779,6 +797,7 @@ def m_stage_end(state, vec, log, bad=None):
     """End stage writer: a live prefix is written as an array of its bytes when the count is below 16 and every
     byte is below 0x80, otherwise as a bin whose length is the count; then the bytes are copied in one block."""
     _require_fields('NICHE', 'bsl_reserve', 'm_bin_header', 'm_header')
+    _pinned('NICHE', 9223372036854775808)
     cap, buf, count = state
     if cap == NICHE:
         return state
@@ -805,6 +824,7 @@ def m_entry(flag, key, val, vec, log, bad=None):
     """Map entry: the entry writer pushes the array-of-two marker unless the struct flag is 2; the three stage
     writers then share one pending-prefix state (empty prefix, count 2) that the first live stage consumes."""
     _require_fields('NICHE', 'm_push', 'm_stage_end', 'm_stage_uint')
+    _pinned('NICHE', 9223372036854775808)
     if flag != 2 or bad == 'entry_flag_skip':
         m_push(vec, b'\x93' if bad == 'entry_marker' else b'\x92', log, bad)
     state = (0 if flag == 2 else NICHE, b'', 2)
