@@ -252,25 +252,25 @@ fn file_snapshot_l4_snapshots_writes_json_and_enforces_node115_guards() {
     assert_eq!(reply_101.status_code, 500, "{}", reply_101.body);
     assert!(!PathBuf::from(&over_101).exists());
 
-    // 6. Fail-closed controls: unknown coin, includeL4Details: true, .rmp,
-    //    unwritable parent dir, /dev/null with invalid coin, referrerStates,
+    // 6. Fail-closed controls: includeL4Details: true, .rmp,
+    //    unwritable parent dir, referrerStates,
     //    unlisted non-empty book, and active trigger orders.
     let out_fail = dir.0.join("nope.json");
     let bad_dir = dir.0.join("missing/x.json");
     assert!(bad_dir.to_str().unwrap().len() <= 100);
+    // An unknown coin succeeds without a file, as in `collect_books` of `info-api`.
+    for path in [out_fail.to_str().unwrap(), "/dev/null"] {
+        let case = serde_json::json!({
+            "type": "fileSnapshot",
+            "request": {"type": "l4Snapshots", "includeUsers": false, "includeTriggerOrders": false, "coin": "NOPE"},
+            "outPath": path,
+            "includeHeightInOutput": false,
+        });
+        let reply = send(&case.to_string());
+        assert_eq!((reply.status_code, reply.body.as_str()), (200, "null"), "{case}");
+        assert!(!out_fail.exists());
+    }
     let fail_cases = [
-        serde_json::json!({
-            "type": "fileSnapshot",
-            "request": {"type": "l4Snapshots", "includeUsers": false, "includeTriggerOrders": false, "coin": "NOPE"},
-            "outPath": out_fail.to_str().unwrap(),
-            "includeHeightInOutput": false,
-        }),
-        serde_json::json!({
-            "type": "fileSnapshot",
-            "request": {"type": "l4Snapshots", "includeUsers": false, "includeTriggerOrders": false, "coin": "NOPE"},
-            "outPath": "/dev/null",
-            "includeHeightInOutput": false,
-        }),
         serde_json::json!({
             "type": "fileSnapshot",
             "request": {"type": "l4Snapshots", "includeUsers": false, "includeTriggerOrders": false, "includeL4Details": true},
@@ -359,12 +359,21 @@ fn file_snapshot_l4_snapshots_writes_json_and_enforces_node115_guards() {
         serde_json::json!({
             "type": "fileSnapshot",
             "request": {"type": "l4Snapshots", "includeUsers": false, "includeTriggerOrders": true, "coin": "BTC"},
-            "outPath": "/dev/null",
+            "outPath": out_fail.to_str().unwrap(),
             "includeHeightInOutput": false,
         }),
     ] {
         assert_eq!(send(&trig_case.to_string()).status_code, 500, "{trig_case}");
     }
+    // `/dev/null` succeeds before any row is built, as `FileFormat::Discard` of `info-api` does.
+    let discard = serde_json::json!({
+        "type": "fileSnapshot",
+        "request": {"type": "l4Snapshots", "includeUsers": false, "includeTriggerOrders": true, "coin": "BTC"},
+        "outPath": "/dev/null",
+        "includeHeightInOutput": false,
+    });
+    let reply = send(&discard.to_string());
+    assert_eq!((reply.status_code, reply.body.as_str()), (200, "null"));
     assert!(!out_fail.exists());
     assert_eq!(engine.read().unwrap().abci_state_root(), root_with_trigger);
     server.stop();

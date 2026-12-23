@@ -123,7 +123,7 @@ jobs:
             while [ -n "$queue" ]; do
               names=$(for tool in $queue; do basename "$tool" .py; done | sort -u | paste -sd'|' -)
               grep -lE "\b(import|from)\b.*\b($names)\b|\b($names)\.py\b" tests/test*.py >> changed.txt || true
-              seen="$seen $queue"
+              seen="$seen $(echo $queue)"
               queue=$(grep -lE "\b(import|from)\b.*\b($names)\b|\b($names)\.py\b" tools/*.py tests/*.py | grep -v '^tests/test' | while read -r importer; do
                 case " $seen " in *" $importer "*) ;; *) echo "$importer" ;; esac
               done || true)

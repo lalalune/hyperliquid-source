@@ -31,7 +31,9 @@ class VerifyWorkflowSelection(unittest.TestCase):
         # set keeps import cycles from looping forever.
         self.assertIn('while [ -n "$queue" ]; do', workflow)
         self.assertIn("tools/*.py tests/*.py", workflow)
-        self.assertIn('seen="$seen $queue"', workflow)
+        # `echo` joins the lines of the queue with spaces: the check for a seen
+        # module looks for spaces, and a missed one loops forever.
+        self.assertIn('seen="$seen $(echo $queue)"', workflow)
 
     def test_workflow_and_makefile_changes_select_their_tests(self):
         workflow = (ROOT / ".github/workflows/verify.yml").read_text()
