@@ -323,4 +323,109 @@ for _raw in (b"12345678", b"hello world hello!"):
           == m.ThreadSeed.from_thread_id(_raw).state,
           "contiguous thread id view seeds identically")
 
+# --- regression: HistogramRecord.render formats & half-up bar (0x606b6f0) ---
+hr = m.HistogramRecord()
+for _ in range(7):
+    hr.record(1)
+hr.record(50)  # 1/8 = 12.5% -> 12.5/5.0 + 0.5 = 3.0 -> 3 '#' (not banker's 2)
+rendered = hr.render()
+lines = rendered.splitlines()
+check(lines[0] == "Count: 8 Average: 7.1250  StdDev: 16.21",
+      "render Count line matches .rodata 0x9663a0")
+check(lines[1] == "Min: 1  Median: 1.0000  Max: 50",
+      "render Min/Median/Max line matches .rodata 0x964d10")
+check(lines[3] == "-" * 54, "render dashes match 54-dash .rodata 0x959b38")
+check(lines[4] == "[       0,       1 ]        7  87.500%  87.500% " + "#" * 18,
+      "render bucket 0 matches .rodata 0x966d98 + half-up 17.5 -> 18")
+check(lines[5] == "(      34,      51 ]        1  12.500% 100.000% ###",
+      "render 12.5% bucket uses half-up rounding (3 hashes, 0x606ba2c)")
+
+# --- regression: 64-bit wrapping shard sums (0x6070430 / 0x6070810 / 0x6076030) ---
+sw = fresh()
+sw.record_tick(0, m.MASK64, cpu=cpu(0))
+sw.record_tick(0, 5, cpu=cpu(1))
+check(sw.get_ticker_count(0) == 4, "get_ticker_count wraps mod 2**64")
+check(sw.get_ticker_map(["t0"])["t0"] == 4, "get_ticker_map wraps mod 2**64")
+check("t0 COUNT : 4\n" in sw.to_string(["t0"], []),
+      "to_string ticker sum wraps mod 2**64")
+# to_string omits histogram lines >= 200 bytes (0x6070978: cmp $0xc7,%eax; ja)
+long_name = "h" * 170
+check(long_name not in sw.to_string([], [long_name]),
+      "to_string omits histogram line >= 200 bytes")
+
+# --- regression: HistogramRecord.record wraps bucket and count mod 2**64 (0x606b154/71) ---
+hw = m.HistogramRecord()
+hw.count = m.MASK64
+hw.buckets[0] = m.MASK64
+hw.record(1)
+check(hw.count == 0, "record count wraps mod 2**64")
+check(hw.buckets[0] == 0, "record bucket wraps mod 2**64")
+
+# --- regression: ThreadSeed cmovs keeps 0x7fffffff (0x606fc4d / 0x606ffbf) ---
+smax = m.ThreadSeed(m.PARK_MILLER_MOD)
+check(smax.next_state() == m.PARK_MILLER_MOD,
+      "LCG cmovs keeps 0x7fffffff instead of reducing to 0")
+check(smax.state == m.PARK_MILLER_MOD, "LCG state remains 0x7fffffff")
+
+# --- regression: unsigned 32-bit id gates & 8-bit enabled (0x606fba4/8, 0x606fa44) ---
+leaf = fresh()
+top = fresh(delegate=leaf)
+top.record_tick(-1, 9, cpu=cpu(0))
+check(top.shards[0].tickers[178] == 0 and leaf.shards[0].tickers[178] == 0,
+      "negative ticker_id wraps as u32 > 0xb1 and does not touch slot 178")
+check(not m.StatisticsImpl.hist_id_valid(-1),
+      "hist_id_valid(-1) is False (unsigned 0xffffffff > 0x33)")
+s_u8 = fresh(enabled=0x100)
+s_u8.record_tick(1, 5, cpu=cpu(0))
+check(total_ticker(s_u8, 1) == 0, "enabled byte 0x100 reads low byte 0")
+s_u8_2 = fresh(enabled=0x102)
+s_u8_2.measure_time(1, 5, cpu=cpu(0))
+check(total_hist_count(s_u8_2, 1) == 0, "measure_time reads low byte 2 <= 2")
+
+# Negative IDs must never alias tickers[-1] or histograms[-1] locally.
+neg = fresh(delegate=fresh())
+neg.shards[0].tickers[-1] = 77
+neg.shards[0].histograms[-1].record(12)
+for bad_call, label in (
+        (lambda: neg.get_and_reset_ticker(-1), "get_and_reset_ticker(-1)"),
+        (lambda: neg.record_histogram(-1, 5, cpu=cpu(0)), "record_histogram(-1)"),
+        (lambda: neg.get_ticker_count(-1), "get_ticker_count(-1)"),
+        (lambda: neg.set_ticker(-1, 1), "set_ticker(-1)"),
+        (lambda: neg.get_histogram_data(-1), "get_histogram_data(-1)"),
+        (lambda: neg.get_histogram_string(-1), "get_histogram_string(-1)")):
+    try:
+        bad_call()
+        check(False, "%s refused negative u32 index" % label)
+    except IndexError:
+        check(True, "%s refused negative u32 index" % label)
+check(neg.shards[0].tickers[-1] == 77, "tickers[-1] untouched after negative id")
+check(neg.shards[0].histograms[-1].count == 1, "histograms[-1] untouched after negative id")
+
+# render() must pass the full bucket row length (including hashes + "\n")
+# to _check_append_room so the append cap covers the hash bar.
+class CappedRecord(m.HistogramRecord):
+    def __init__(self, cap):
+        super().__init__()
+        self._cap = cap
+    def _check_append_room(self, out_len, chunk_len):
+        if self._cap - out_len < chunk_len:
+            raise m.LengthError(m.LENGTH_ERROR_MESSAGE)
+
+probe = m.HistogramRecord()
+probe.record(1)
+full_out = probe.render()
+# Room for the formatted bucket prefix (without the 20 '#' + '\n'), not the full row.
+prefix_cap = len(full_out) - 21
+capped = CappedRecord(prefix_cap)
+capped.record(1)
+try:
+    capped.render()
+    check(False, "render() checks append room including hash bar and newline")
+except m.LengthError:
+    check(True, "render() checks append room including hash bar and newline")
+exact_capped = CappedRecord(len(full_out))
+exact_capped.record(1)
+check(exact_capped.render() == full_out,
+      "render() succeeds when cap matches exact full output length")
+
 print("%d checks passed" % CHECKS)
