@@ -428,3 +428,39 @@ def test_deleted_module_fields_refused():
                 raise AssertionError("deleted field accepted: %s" % field)
         finally:
             setattr(m, field, saved)
+
+
+def test_pinned_constants_refused_0245():
+    # MAX_STRING=0 falsely length-refused append_checked
+    # (0, 1); MASK64=255 masked append size 0x100 to 0;
+    # EXPECTED_SLOT=0 still walked against the captured
+    # 0x5d4d490 default; TAG_GLOBAL/EXPECTED_GLOBAL=0
+    # still spelled the tag/expected globals.
+    names = ('MAX_STRING', 'EXPECTED_SLOT', 'TAG_GLOBAL',
+             'EXPECTED_GLOBAL', 'MASK64')
+    saved = {name: getattr(m, name) for name in names}
+    calls = {
+        'MAX_STRING': lambda: append_checked(0, 1),
+        'EXPECTED_SLOT': lambda: walk_chain([EXPECTED_SLOT] * 5),
+        'TAG_GLOBAL': lambda: build_message(b"AB"),
+        'EXPECTED_GLOBAL': lambda: walk_expected(
+            [EXPECTED_SLOT] * 9),
+        'MASK64': lambda: append_checked(0x100, 0),
+    }
+    try:
+        for field in names:
+            setattr(m, field, 0 if field != 'MASK64' else 255)
+            try:
+                calls[field]()
+            except ValueError as exc:
+                assert 'not the pinned value' in str(exc), field
+            else:
+                raise AssertionError('tampered %s accepted' % field)
+            finally:
+                setattr(m, field, saved[field])
+    finally:
+        for name, value in saved.items():
+            setattr(m, name, value)
+    assert append_checked(0, 1) == 1
+    assert walk_chain([EXPECTED_SLOT] * 5) == 4
+    assert build_message(b"AB") == b"\x02AB\x08\x00\x00\x00\x01\x00\x00\x00"
