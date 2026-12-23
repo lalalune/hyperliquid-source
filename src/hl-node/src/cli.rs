@@ -310,21 +310,28 @@ where
 
     while idx < items.len() {
         let tok = &items[idx];
+        // The root has no positionals. After 0x1631235 sets bit 34,
+        // 0x1631252 skips command, help and option dispatch entirely.
+        if subcommand.is_none() && tok == "--" {
+            if let Some(value) = items.get(idx + 1) {
+                return Err(CliError::UnexpectedArgument(value.clone()));
+            }
+            break;
+        }
         if let Some(action) = display_action(tok, subcommand).filter(|_| !trailing) {
             return Ok(action);
         }
         // The recursive command parser owns a separate option table (0x1633e56).
         if subcommand.is_none() && tok == "--chain" {
             idx += 1;
-            let Some(raw) = items.get(idx) else {
+            // A final marker leaves the pending value check intact.
+            let Some(raw) = items.get(idx).filter(|s| *s != "--" || idx + 1 < items.len()) else {
                 if repeated_pending_chain {
                     break;
                 }
                 return Err(CliError::MissingOptionValue("chain".to_string()));
             };
-            // The scanner owns separate short and long options. Preserve
-            // the special handling of a standalone terminator here.
-            if raw != "--" && node_runtime::cli::starts_option_token(raw) {
+            if node_runtime::cli::starts_option_token(raw) {
                 repeated_pending_chain |= raw == "--chain" || raw.starts_with("--chain=");
                 continue;
             }
@@ -343,6 +350,9 @@ where
                     // The root owns display actions while this value is pending.
                     if let Some(action) = display_action(next, None) {
                         return Ok(action);
+                    }
+                    if next == "--" && idx + 1 < items.len() {
+                        continue;
                     }
                     if next.starts_with("--") {
                         return Err(CliError::MissingOptionValue("key".into()));
