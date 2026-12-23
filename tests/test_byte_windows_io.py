@@ -114,6 +114,29 @@ class ReplaceWindowsTests(unittest.TestCase):
                     replace_windows(root, {"a": {"id": "a", "v": value}})
                 self.assertEqual((shard.read_bytes(), index.read_bytes()), before)
 
+    def test_lone_surrogate_in_index_replacement_writes_nothing(self):
+        # The index is dumped with ensure_ascii=False, so a lone
+        # surrogate in an inline replacement survived json.dumps and
+        # only failed when write_text encoded the index -- after the
+        # shard holding "a" had already been rewritten.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shard, index = self._registry(root)
+            before = (shard.read_bytes(), index.read_bytes())
+            with self.assertRaises(UnicodeEncodeError):
+                replace_windows(
+                    root,
+                    {"a": {"id": "a", "v": 9},
+                     "b": {"id": "b", "label": "bad\ud800label"}},
+                )
+            self.assertEqual((shard.read_bytes(), index.read_bytes()), before)
+            # Same for a lone surrogate arriving via evidence_sha256.
+            with self.assertRaises(UnicodeEncodeError):
+                replace_windows(
+                    root, {"a": {"id": "a", "v": 9}},
+                    evidence_sha256={"research/x.json": "0" * 63 + "\ud800"})
+            self.assertEqual((shard.read_bytes(), index.read_bytes()), before)
+
     def test_known_ids_replace_in_shard_and_index(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
