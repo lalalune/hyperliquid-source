@@ -1,0 +1,20 @@
+$ bash research/work-items/RE-005-i3912-staking-link-tuple-p02/rebuild.sh $TMPDIR/rb
+== build packet
+error: could not compile `family_b_bin` (bin "family_b_bin") due to 1 previous error
+(the final link of family_b_bin fails on the jemalloc symbols, as in RE-005-i3912-l1map-rmp-visitors-2; the objects are written before it)
+probe 0x17b57d0 546 equal bodies: 1
+probe 0x1a100a0 3319 equal bodies: 1
+probe 0x32075b0 3319 equal bodies: 1
+probe 0x478f7b0 546 equal bodies: 1
+probe 0x4bd7510 3319 equal bodies: 1
+== control: four-variant StakingLink stand-in (RE-005-i3912-l1map-rmp-visitors-2 before c2ee6e1714)
+== build control
+error: could not compile `family_b_bin` (bin "family_b_bin") due to 1 previous error
+(the final link of family_b_bin fails on the jemalloc symbols, as in RE-005-i3912-l1map-rmp-visitors-2; the objects are written before it)
+probe 0x17b57d0 546 equal bodies: 0
+probe 0x1a100a0 3319 equal bodies: 0
+probe 0x32075b0 3319 equal bodies: 0
+probe 0x478f7b0 546 equal bodies: 0
+probe 0x4bd7510 3319 equal bodies: 0
+== saved packet against the fresh packet build
+verified 5 windows 11049 bytes 10563 raw-equal
