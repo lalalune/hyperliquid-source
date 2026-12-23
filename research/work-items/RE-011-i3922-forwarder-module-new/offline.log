@@ -1,0 +1,182 @@
+command: python3 -B research/work-items/RE-011-i3922-forwarder-module-new/verify.py --rebuild --scan --self-test --target-dir TMP/t3
+warning: field `0` is never read
+   --> hyper-fork/src/body/body.rs:447:25
+    |
+447 |         struct Full<'a>(&'a Bytes);
+    |                ----     ^^^^^^^^^
+    |                |
+    |                field in this struct
+    |
+    = help: consider removing this field
+    = note: `Full` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: trait `AssertSendSync` is never used
+   --> hyper-fork/src/error.rs:579:7
+    |
+579 | trait AssertSendSync: Send + Sync + 'static {}
+    |       ^^^^^^^^^^^^^^
+
+warning: trait `MakeServiceRef` is never used
+  --> hyper-fork/src/service/make.rs:43:11
+   |
+43 | pub trait MakeServiceRef<Target, ReqBody>: self::sealed::Sealed<(Target, ReqBody)> {
+   |           ^^^^^^^^^^^^^^
+
+warning: trait `CantImpl` is never used
+   --> hyper-fork/src/service/make.rs:181:15
+    |
+181 |     pub trait CantImpl {}
+    |               ^^^^^^^^
+
+warning: enum `CantName` is never used
+   --> hyper-fork/src/service/make.rs:184:14
+    |
+184 |     pub enum CantName {}
+    |              ^^^^^^^^
+
+warning: trait `AssertSend` is never used
+   --> hyper-fork/src/client/conn.rs:984:7
+    |
+984 | trait AssertSend: Send {}
+    |       ^^^^^^^^^^
+
+warning: trait `AssertSendSync` is never used
+   --> hyper-fork/src/client/conn.rs:985:7
+    |
+985 | trait AssertSendSync: Send + Sync {}
+    |       ^^^^^^^^^^^^^^
+
+warning: eliding a lifetime that's named elsewhere is confusing
+  --> hyper-fork/src/ext.rs:45:82
+   |
+45 |     pub(crate) fn get_all_internal<'a>(&'a self, name: &HeaderName) -> ValueIter<'_, Bytes> {
+   |                                         -- the lifetime is named here            ^^ the same lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+   = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: consistently use `'a`
+   |
+45 -     pub(crate) fn get_all_internal<'a>(&'a self, name: &HeaderName) -> ValueIter<'_, Bytes> {
+45 +     pub(crate) fn get_all_internal<'a>(&'a self, name: &HeaderName) -> ValueIter<'a, Bytes> {
+   |
+
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+    --> hyper-fork/src/proto/h1/role.rs:1005:13
+     |
+1005 |             drop(reason);
+     |             ^^^^^------^
+     |                  |
+     |                  argument has type `()`
+     |
+     = note: `#[warn(dropping_copy_types)]` on by default
+help: use `let _ = ...` to ignore the expression or result
+     |
+1005 -             drop(reason);
+1005 +             let _ = reason;
+     |
+
+warning: `hyper` (lib) generated 9 warnings (run `cargo fix --lib -p hyper` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 37.75s
+PASS (REBUILD): rebuilt objects equal committed bodies, fields, symbols and LSDA rows
+PASS: 2/2 windows relocation-qualified, 362 B, 296 B raw-equal, 17 relocation fields, 9 symbols to 9 destinations one-to-one, LSDA call sites equal, 0 non-reloc diffs
+SCAN 16 B, 15 equal FDEs, unregistered ['0x14cb250', '0x15ebb90', '0x1717e50', '0x2d49fb0', '0x2e54530', '0x2e69510'] _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter9write_str
+SCAN 20 B, 25 equal FDEs, unregistered ['0x15ced50', '0x15e94a0', '0x44e7ee0', '0x47470f0', '0x4775fa0', '0x543c630'] _RNvXs0_NvXsf_NtNtCslNYArtu3iFV_5alloc5boxed7convertINtBd_3BoxDNtNtCsgEmfK2I1SDS_4core5error5ErrorNtNtB12_6mar
+SCAN 16 B, 15 equal FDEs, unregistered ['0x14cb250', '0x15ebb90', '0x1717e50', '0x2d49fb0', '0x2e54530', '0x2e69510'] _RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRDNtB6_5DebugEL_Bx_3fmtB8_.llvm.5844774155465566772
+SCAN 16 B, 4 equal FDEs, unregistered ['0x14c28b0', '0x2c7c080', '0x4747b90', '0x5ca6850'] _RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRINtNtCslNYArtu3iFV_5alloc5boxed3BoxDNtNtB8_5error5ErrorNtNtB8_6marker4SyncN
+SCAN 19 B, 24 equal FDEs, unregistered ['0x44e7f00', '0x4747720', '0x47733f0', '0x4775f80', '0x5615be0', '0x581f7f0'] _RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtReNtB6_5Debug3fmtCsgY6Mt91CT9J_14rustc_demangle
+SCAN 19 B, 24 equal FDEs, unregistered ['0x44e7f00', '0x4747720', '0x47733f0', '0x4775f80', '0x5615be0', '0x581f7f0'] _RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtReNtB6_5Debug3fmtCsjrHSEGnQ3l9_3std
+SCAN 19 B, 24 equal FDEs, unregistered ['0x44e7f00', '0x4747720', '0x47733f0', '0x4775f80', '0x5615be0', '0x581f7f0'] _RNvXs1h_NtCsgEmfK2I1SDS_4core3fmtQShNtB6_5Debug3fmtCsgY6Mt91CT9J_14rustc_demangle
+SCAN 19 B, 44 equal FDEs, unregistered ['0x44e86f0', '0x4747740', '0x474fee0', '0x4775fc0', '0x581fea0', '0x5bd39d0'] _RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtB8_
+SCAN 19 B, 44 equal FDEs, unregistered ['0x44e86f0', '0x4747740', '0x474fee0', '0x4775fc0', '0x581fea0', '0x5bd39d0'] _RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtCsjrHSEGnQ3l9_3std
+SCAN 16 B, 15 equal FDEs, unregistered ['0x14cb250', '0x15ebb90', '0x1717e50', '0x2d49fb0', '0x2e54530', '0x2e69510'] _RNvXs1j_NtCsgEmfK2I1SDS_4core3fmtQDNtNtB8_5panic12PanicPayloadEL_NtB6_7Display3fmtCsjrHSEGnQ3l9_3std
+SCAN 23 B, 6 equal FDEs, unregistered ['0x1529d40', '0x26a1970', '0x38dba20', '0x5942410', '0x5ca75c0'] _RNvXs2_NvNtCsjrHSEGnQ3l9_3std9panicking13panic_handlerNtB5_16StaticStrPayloadNtNtCsgEmfK2I1SDS_4core3fmt7Disp
+SCAN 25 B, 187 equal FDEs, unregistered ['0x2e54d80'] _RNvXs8_CsgY6Mt91CT9J_14rustc_demangleNtB5_18SizeLimitExhaustedNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt.llvm.4687
+SCAN 221 B, 6 equal FDEs, unregistered ['0x14bba70', '0x2b7b980', '0x2e58110'] _RNvXs9_NtNtCsgEmfK2I1SDS_4core3str5errorNtB5_9Utf8ErrorNtNtB9_3fmt5Debug3fmt
+SCAN 221 B, 6 equal FDEs, unregistered ['0x14bba70', '0x2b7b980', '0x2e58110'] _RNvXs9_NtNtCsgEmfK2I1SDS_4core3str5errorNtB5_9Utf8ErrorNtNtB9_3fmt5Debug3fmt.llvm.9781558207303930671
+SCAN 65 B, 2 equal FDEs, unregistered ['0x37be370'] _RNvXsX_NtNtCslNYArtu3iFV_5alloc3ffi5c_strNtB5_8NulErrorNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt.llvm.75078727725
+SCAN 20 B, 63 equal FDEs, unregistered ['0x15ced30', '0x15e9480', '0x3d39fd0', '0x41d5360', '0x44e86d0', '0x4772ba0'] _RNvXs_NvXsf_NtNtCslNYArtu3iFV_5alloc5boxed7convertINtBc_3BoxDNtNtCsgEmfK2I1SDS_4core5error5ErrorNtNtB11_6mark
+SCAN 16 B, 3 equal FDEs, unregistered ['0x1455e50', '0x146a920'] _RNvXsb_NtCsgEmfK2I1SDS_4core3fmtNtB5_9FormatterNtB5_5Write10write_char
+SCAN 20 B, 63 equal FDEs, unregistered ['0x15ced30', '0x15e9480', '0x3d39fd0', '0x41d5360', '0x44e86d0', '0x4772ba0'] _RNvXsq_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt
+SCAN 20 B, 25 equal FDEs, unregistered ['0x15ced50', '0x15e94a0', '0x44e7ee0', '0x47470f0', '0x4775fa0', '0x543c630'] _RNvXsr_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt
+SCAN 20 B, 25 equal FDEs, unregistered ['0x15ced50', '0x15e94a0', '0x44e7ee0', '0x47470f0', '0x4775fa0', '0x543c630'] _RNvXsr_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt
+SCAN 21 B, 12 equal FDEs, unregistered ['0x15eb8a0'] _RNvXss_NtCsgEmfK2I1SDS_4core3fmtuNtB5_5Debug3fmt
+SCAN 221 B, 16 equal FDEs, unregistered ['0x16b3c40', '0x2d025c0', '0x2d026a0', '0x2d02780', '0x2d02860', '0x2d02940'] _ZN14jsonrpsee_core6server10rpc_module24RpcModule$LT$Context$GT$21register_async_method17hc6c4e8a21ea17f81E
+SCAN 262 B, 1 equal FDEs, unregistered ['0x16b4720'] _ZN14jsonrpsee_core6server10rpc_module24RpcModule$LT$Context$GT$3new17hecce39460c053c5bE
+SCAN 184 B, 1 equal FDEs, unregistered ['0x2d11010'] _ZN15jsonrpsee_types6params1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$jsonrpsee_types..params..I
+SCAN 341 B, 5 equal FDEs, unregistered ['0x15d5190', '0x172e7f0', '0x179e390', '0x22f4510'] _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h00ed79e6b5c8ec27E
+SCAN 155 B, 5 equal FDEs, unregistered ['0x5615b40'] _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h050ab6986588f678E
+SCAN 296 B, 8 equal FDEs, unregistered ['0x14d3350', '0x16a2490'] _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h21180ba51c3c27c2E
+SCAN 349 B, 5 equal FDEs, unregistered ['0x15d52f0', '0x15d5840'] _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h223e85789654e63fE
+SCAN 19 B, 24 equal FDEs, unregistered ['0x44e7f00', '0x4747720', '0x47733f0', '0x4775f80', '0x5615be0', '0x581f7f0'] _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h41507b8718c8b583E
+SCAN 20 B, 19 equal FDEs, unregistered ['0x1500860', '0x42288e0', '0x474c5f0', '0x4753f70', '0x5bd97d0'] _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h8ab4e9091e056e66E
+SCAN 347 B, 5 equal FDEs, unregistered ['0x179e230', '0x22f4740', '0x22f4b00'] _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h8f50421e167b1ad5E
+SCAN 296 B, 5 equal FDEs, unregistered ['0x14c28c0'] _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h9fc918a70c68c910E
+SCAN 54 B, 4 equal FDEs, unregistered ['0x14d3c80', '0x1713a90', '0x1797730', '0x29af7a0'] _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17habb8d85b41763bd4E
+SCAN 19 B, 24 equal FDEs, unregistered ['0x44e7f00', '0x4747720', '0x47733f0', '0x4775f80', '0x5615be0', '0x581f7f0'] _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hb2bf6619e317832eE
+SCAN 346 B, 13 equal FDEs, unregistered ['0x15d4cb0', '0x1629ce0', '0x16a1150', '0x22f3a10', '0x22f3d00', '0x2e585f0'] _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hbc5620c0c6a3bb04E
+SCAN 296 B, 9 equal FDEs, unregistered ['0x14d3480', '0x1713ad0', '0x17aa9f0', '0x26a0e80'] _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hfcabd6f7586878feE
+SCAN 19 B, 44 equal FDEs, unregistered ['0x44e86f0', '0x4747740', '0x474fee0', '0x4775fc0', '0x581fea0', '0x5bd39d0'] _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h1bf6a12c18b3d825E
+SCAN 19 B, 44 equal FDEs, unregistered ['0x44e86f0', '0x4747740', '0x474fee0', '0x4775fc0', '0x581fea0', '0x5bd39d0'] _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h253103942a8aa8cbE
+SCAN 19 B, 44 equal FDEs, unregistered ['0x44e86f0', '0x4747740', '0x474fee0', '0x4775fc0', '0x581fea0', '0x5bd39d0'] _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h2d2aa39188f04839E
+SCAN 16 B, 15 equal FDEs, unregistered ['0x14cb250', '0x15ebb90', '0x1717e50', '0x2d49fb0', '0x2e54530', '0x2e69510'] _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h77f0506e07923308E.llvm.7615816514460194415
+SCAN 16 B, 15 equal FDEs, unregistered ['0x14cb250', '0x15ebb90', '0x1717e50', '0x2d49fb0', '0x2e54530', '0x2e69510'] _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hc1f6246e81c453f5E
+SCAN 25 B, 133 equal FDEs, unregistered ['0x26a1470', '0x26a14d0', '0x26a1640', '0x2e67d40', '0x2e84db0', '0x38db6c0'] _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17haf5864a3d3bef98eE
+SCAN 25 B, 10 equal FDEs, unregistered ['0x2e65fa0', '0x2e694f0', '0x2e83050', '0x2e85e00'] _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17hd1f07a04332afa8fE
+SCAN 25 B, 133 equal FDEs, unregistered ['0x26a1470', '0x26a14d0', '0x26a1640', '0x2e67d40', '0x2e84db0', '0x38db6c0'] _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17hfe8e6a916d910acbE.llvm.17293820090937040561
+SCAN 205 B, 49 equal FDEs, unregistered ['0x5b0c760'] _ZN4core3ptr113drop_in_place$LT$alloc..vec..Vec$LT$http..header..map..ExtraValue$LT$http..header..value..Heade
+SCAN 205 B, 49 equal FDEs, unregistered ['0x5b0c760'] _ZN4core3ptr113drop_in_place$LT$alloc..vec..Vec$LT$http..header..map..ExtraValue$LT$http..header..value..Heade
+SCAN 205 B, 49 equal FDEs, unregistered ['0x5b0c760'] _ZN4core3ptr113drop_in_place$LT$alloc..vec..Vec$LT$http..header..map..ExtraValue$LT$http..header..value..Heade
+SCAN 205 B, 49 equal FDEs, unregistered ['0x5b0c760'] _ZN4core3ptr113drop_in_place$LT$alloc..vec..Vec$LT$http..header..map..ExtraValue$LT$http..header..value..Heade
+SCAN 205 B, 49 equal FDEs, unregistered ['0x5b0c760'] _ZN4core3ptr113drop_in_place$LT$alloc..vec..Vec$LT$http..header..map..ExtraValue$LT$http..header..value..Heade
+SCAN 170 B, 7 equal FDEs, unregistered ['0x152cfb0', '0x15372b0', '0x15f6c10', '0x16e7510', '0x171b3b0', '0x22fd8d0'] _ZN4core3ptr118drop_in_place$LT$hyper..client..pool..Idle$LT$hyper..client..client..PoolClient$LT$hyper..body.
+SCAN 90 B, 27 equal FDEs, unregistered ['0x146c560', '0x14d4300', '0x1589580', '0x15a9610', '0x15ada20', '0x15ba230'] _ZN4core3ptr129drop_in_place$LT$futures_channel..mpsc..Receiver$LT$core..result..Result$LT$bytes..bytes..Bytes
+SCAN 90 B, 27 equal FDEs, unregistered ['0x146c560', '0x14d4300', '0x1589580', '0x15a9610', '0x15ada20', '0x15ba230'] _ZN4core3ptr129drop_in_place$LT$futures_channel..mpsc..Receiver$LT$core..result..Result$LT$bytes..bytes..Bytes
+SCAN 90 B, 27 equal FDEs, unregistered ['0x146c560', '0x14d4300', '0x1589580', '0x15a9610', '0x15ada20', '0x15ba230'] _ZN4core3ptr129drop_in_place$LT$futures_channel..mpsc..Receiver$LT$core..result..Result$LT$bytes..bytes..Bytes
+SCAN 80 B, 7 equal FDEs, unregistered ['0x2e6ed90', '0x2e89740', '0x2f1d910', '0x452dfb0'] _ZN4core3ptr163drop_in_place$LT$alloc..sync..Weak$LT$dyn$u20$tracing_core..subscriber..Subscriber$u2b$core..ma
+SCAN 171 B, 6 equal FDEs, unregistered ['0x2e89690'] _ZN4core3ptr226drop_in_place$LT$tokio..sync..mpsc..unbounded..UnboundedSender$LT$hyper..client..dispatch..Enve
+SCAN 142 B, 7 equal FDEs, unregistered ['0x15f23c0', '0x15f6680', '0x16cdca0', '0x2c93f30', '0x2e6df30', '0x2e87080'] _ZN4core3ptr254drop_in_place$LT$tokio..sync..oneshot..Sender$LT$core..result..Result$LT$http..response..Respon
+SCAN 73 B, 3 equal FDEs, unregistered ['0x16cde20', '0x16f2fd0', '0x2e945b0'] _ZN4core3ptr265drop_in_place$LT$core..option..Option$LT$$LP$http..request..Request$LT$hyper..body..body..Body$
+SCAN 80 B, 7 equal FDEs, unregistered ['0x2e6ed90', '0x2e89740', '0x2f1d910', '0x452dfb0'] _ZN4core3ptr294drop_in_place$LT$alloc..sync..Weak$LT$dyn$u20$hyper..rt..Executor$LT$core..pin..Pin$LT$alloc..b
+SCAN 80 B, 7 equal FDEs, unregistered ['0x2e6ed90', '0x2e89740', '0x2f1d910', '0x452dfb0'] _ZN4core3ptr347drop_in_place$LT$alloc..sync..Weak$LT$dyn$u20$core..ops..function..Fn$LT$$LP$jsonrpsee_types..p
+SCAN 21 B, 22 equal FDEs, unregistered ['0x15f3b20', '0x16c7ff0', '0x179a690', '0x17a2210', '0x17a97e0', '0x17aad50'] _ZN4core3ptr40drop_in_place$LT$bytes..bytes..Bytes$GT$17hdd019c65a1bbd69dE
+SCAN 123 B, 24 equal FDEs, unregistered ['0x14255c0', '0x1447270', '0x1470890', '0x14f0200', '0x152ba70', '0x15ab490'] _ZN4core3ptr40drop_in_place$LT$tracing..span..Span$GT$17hf0dd8f97821622a2E
+SCAN 108 B, 24 equal FDEs, unregistered ['0x1470d90', '0x14d4ef0', '0x158a380', '0x15ab5f0', '0x15be0b0', '0x15dd520'] _ZN4core3ptr42drop_in_place$LT$h2..share..RecvStream$GT$17he54196caf31913deE
+SCAN 108 B, 24 equal FDEs, unregistered ['0x1470d90', '0x14d4ef0', '0x158a380', '0x15ab5f0', '0x15be0b0', '0x15dd520'] _ZN4core3ptr42drop_in_place$LT$h2..share..RecvStream$GT$17he54196caf31913deE
+SCAN 108 B, 24 equal FDEs, unregistered ['0x1470d90', '0x14d4ef0', '0x158a380', '0x15ab5f0', '0x15be0b0', '0x15dd520'] _ZN4core3ptr42drop_in_place$LT$h2..share..RecvStream$GT$17he54196caf31913deE
+SCAN 201 B, 8 equal FDEs, unregistered ['0x1589630', '0x15a9ad0', '0x15ba910', '0x15da860', '0x16bab30', '0x172fc80'] _ZN4core3ptr49drop_in_place$LT$evmrpc..forwarder..Forwarder$GT$17hf0223d49068f5e0eE.llvm.7615816514460194415
+SCAN 75 B, 38 equal FDEs, unregistered ['0x146a0e0', '0x14d5680', '0x14f04f0', '0x158ade0', '0x15abee0', '0x15be960'] _ZN4core3ptr49drop_in_place$LT$http..extensions..Extensions$GT$17h21dbec68a913330eE
+SCAN 75 B, 38 equal FDEs, unregistered ['0x146a0e0', '0x14d5680', '0x14f04f0', '0x158ade0', '0x15abee0', '0x15be960'] _ZN4core3ptr49drop_in_place$LT$http..extensions..Extensions$GT$17h21dbec68a913330eE
+SCAN 75 B, 38 equal FDEs, unregistered ['0x146a0e0', '0x14d5680', '0x14f04f0', '0x158ade0', '0x15abee0', '0x15be960'] _ZN4core3ptr49drop_in_place$LT$http..extensions..Extensions$GT$17h21dbec68a913330eE
+SCAN 75 B, 38 equal FDEs, unregistered ['0x146a0e0', '0x14d5680', '0x14f04f0', '0x158ade0', '0x15abee0', '0x15be960'] _ZN4core3ptr49drop_in_place$LT$http..extensions..Extensions$GT$17h2e24446c6635356aE
+SCAN 75 B, 38 equal FDEs, unregistered ['0x146a0e0', '0x14d5680', '0x14f04f0', '0x158ade0', '0x15abee0', '0x15be960'] _ZN4core3ptr49drop_in_place$LT$http..extensions..Extensions$GT$17h2e24446c6635356aE
+SCAN 75 B, 38 equal FDEs, unregistered ['0x146a0e0', '0x14d5680', '0x14f04f0', '0x158ade0', '0x15abee0', '0x15be960'] _ZN4core3ptr49drop_in_place$LT$http..extensions..Extensions$GT$17hae878e641401bc52E
+SCAN 75 B, 38 equal FDEs, unregistered ['0x146a0e0', '0x14d5680', '0x14f04f0', '0x158ade0', '0x15abee0', '0x15be960'] _ZN4core3ptr49drop_in_place$LT$http..extensions..Extensions$GT$17hae878e641401bc52E.llvm.13561321109865258507
+SCAN 75 B, 38 equal FDEs, unregistered ['0x146a0e0', '0x14d5680', '0x14f04f0', '0x158ade0', '0x15abee0', '0x15be960'] _ZN4core3ptr49drop_in_place$LT$http..extensions..Extensions$GT$17hae9858413728962bE
+SCAN 318 B, 5 equal FDEs, unregistered ['0x1784d50', '0x1792c70', '0x179a700', '0x179e920', '0x17a9990'] _ZN4core3ptr49drop_in_place$LT$http..header..map..HeaderMap$GT$17h1d8d2f03bcf93af6E
+SCAN 318 B, 5 equal FDEs, unregistered ['0x1784d50', '0x1792c70', '0x179a700', '0x179e920', '0x17a9990'] _ZN4core3ptr49drop_in_place$LT$http..header..map..HeaderMap$GT$17h1d8d2f03bcf93af6E.llvm.13561321109865258507
+SCAN 318 B, 28 equal FDEs, unregistered ['0x14714e0', '0x14d56d0', '0x14f0540', '0x152be60', '0x158ae30', '0x15abf30'] _ZN4core3ptr49drop_in_place$LT$http..header..map..HeaderMap$GT$17hb5dfea5da78a392eE
+SCAN 318 B, 28 equal FDEs, unregistered ['0x14714e0', '0x14d56d0', '0x14f0540', '0x152be60', '0x158ae30', '0x15abf30'] _ZN4core3ptr49drop_in_place$LT$http..header..map..HeaderMap$GT$17hb5dfea5da78a392eE
+SCAN 318 B, 28 equal FDEs, unregistered ['0x14714e0', '0x14d56d0', '0x14f0540', '0x152be60', '0x158ae30', '0x15abf30'] _ZN4core3ptr49drop_in_place$LT$http..header..map..HeaderMap$GT$17hb5dfea5da78a392eE
+SCAN 74 B, 7 equal FDEs, unregistered ['0x50f0ad0', '0x5bd79f0', '0x5bdd850'] _ZN4core3ptr56drop_in_place$LT$jsonrpsee_types..error..ErrorObject$GT$17h4b9595343db29b2fE
+SCAN 356 B, 6 equal FDEs, unregistered ['0x14f0780', '0x1714560', '0x1784ed0', '0x1792a50', '0x179ac80', '0x24b4420'] _ZN4core3ptr59drop_in_place$LT$http..request..Request$LT$$LP$$RP$$GT$$GT$17hf0197491b65ad69dE.llvm.13561321109
+SCAN 126 B, 3 equal FDEs, unregistered ['0x174ec20', '0x29efb70', '0x2dfdf20'] _ZN4core3ptr64drop_in_place$LT$jsonrpsee_core..server..rpc_module..Methods$GT$17h61c69b9fcce1504cE
+SCAN 126 B, 3 equal FDEs, unregistered ['0x174ec20', '0x29efb70', '0x2dfdf20'] _ZN4core3ptr64drop_in_place$LT$jsonrpsee_core..server..rpc_module..Methods$GT$17hf736e8d90d58309eE
+SCAN 35 B, 25 equal FDEs, unregistered ['0x1425710', '0x14473c0', '0x1472b60', '0x14f0990', '0x152c6e0', '0x15acce0'] _ZN4core3ptr69drop_in_place$LT$core..option..Option$LT$tracing..span..Inner$GT$$GT$17h23cb74e75631ebc9E
+SCAN 84 B, 2 equal FDEs, unregistered ['0x29f10f0', '0x2f1bff0'] _ZN4core3ptr71drop_in_place$LT$jsonrpsee_core..server..rpc_module..MethodCallback$GT$17h4b86e4e4cd5c51f7E
+SCAN 16 B, 1 equal FDEs, unregistered ['0x178dcf0'] _ZN4core3ptr72drop_in_place$LT$core..option..Option$LT$core..task..wake..Waker$GT$$GT$17h2a55e79a55a0674aE
+SCAN 66 B, 6 equal FDEs, unregistered ['0x14f0a90', '0x152cf60', '0x1713e50', '0x1785040', '0x179ae80', '0x24ac150'] _ZN4core3ptr72drop_in_place$LT$core..option..Option$LT$h2..proto..error..Error$GT$$GT$17h2f322380ef9d7a2bE
+SCAN 128 B, 19 equal FDEs, unregistered ['0x14d5d20', '0x158bf70', '0x15ad3f0', '0x15bf880', '0x15bf900', '0x15dfb80'] _ZN4core3ptr76drop_in_place$LT$http..response..Response$LT$hyper..body..body..Body$GT$$GT$17h30c2b0a47a8a7689E
+SCAN 128 B, 19 equal FDEs, unregistered ['0x14d5d20', '0x158bf70', '0x15ad3f0', '0x15bf880', '0x15bf900', '0x15dfb80'] _ZN4core3ptr76drop_in_place$LT$http..response..Response$LT$hyper..body..body..Body$GT$$GT$17h30c2b0a47a8a7689E
+SCAN 128 B, 19 equal FDEs, unregistered ['0x14d5d20', '0x158bf70', '0x15ad3f0', '0x15bf880', '0x15bf900', '0x15dfb80'] _ZN4core3ptr76drop_in_place$LT$http..response..Response$LT$hyper..body..body..Body$GT$$GT$17h30c2b0a47a8a7689E
+SCAN 102 B, 23 equal FDEs, unregistered ['0x5b26bd0'] _ZN4core3ptr86drop_in_place$LT$http..header..map..Bucket$LT$http..header..value..HeaderValue$GT$$GT$17h0d87f78
+SCAN 102 B, 23 equal FDEs, unregistered ['0x5b26bd0'] _ZN4core3ptr86drop_in_place$LT$http..header..map..Bucket$LT$http..header..value..HeaderValue$GT$$GT$17h25156e4
+SCAN 187 B, 22 equal FDEs, unregistered ['0x2e71fd0'] _ZN4core3ptr91drop_in_place$LT$futures_channel..oneshot..Receiver$LT$http..header..map..HeaderMap$GT$$GT$17h89
+SCAN 187 B, 22 equal FDEs, unregistered ['0x2e71fd0'] _ZN4core3ptr91drop_in_place$LT$futures_channel..oneshot..Receiver$LT$http..header..map..HeaderMap$GT$$GT$17h89
+SCAN 231 B, 21 equal FDEs, unregistered ['0x14743b0', '0x14d6130', '0x158c5d0', '0x15ae260', '0x15c0670', '0x15e0bd0'] _ZN4core3ptr98drop_in_place$LT$core..option..Option$LT$alloc..boxed..Box$LT$hyper..body..body..Extra$GT$$GT$$G
+SCAN 231 B, 21 equal FDEs, unregistered ['0x14743b0', '0x14d6130', '0x158c5d0', '0x15ae260', '0x15c0670', '0x15e0bd0'] _ZN4core3ptr98drop_in_place$LT$core..option..Option$LT$alloc..boxed..Box$LT$hyper..body..body..Extra$GT$$GT$$G
+SCAN 231 B, 21 equal FDEs, unregistered ['0x14743b0', '0x14d6130', '0x158c5d0', '0x15ae260', '0x15c0670', '0x15e0bd0'] _ZN4core3ptr98drop_in_place$LT$core..option..Option$LT$alloc..boxed..Box$LT$hyper..body..body..Extra$GT$$GT$$G
+SCAN 100 B, 1 equal FDEs, unregistered ['0x16bc1a0'] _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h2465af49559fb98aE
+SCAN 25 B, 10 equal FDEs, unregistered ['0x2e65fa0', '0x2e694f0', '0x2e83050', '0x2e85e00'] _ZN80_$LT$serde_core..de..impls..StringVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17he4692ce0e17d
+SCAN 123 B, 3 equal FDEs, unregistered ['0x15301b0', '0x16ee740', '0x2501020'] _ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hf79
+PASS (SELF-TEST): 5/5 negative controls rejected: byte_flip_non_reloc, truncated_body, missing_relocation, swapped_symbol, lsda_row
