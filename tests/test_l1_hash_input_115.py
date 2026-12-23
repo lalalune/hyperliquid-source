@@ -176,6 +176,25 @@ class ExactEvidenceRenderTests(unittest.TestCase):
             packet.frame_start([{'start': 0x1000, 'end': 0x2000}], 0x1800),
             0x1000)
 
+    def test_frame_start_refuses_out_of_u64_vas(self):
+        # ELF VAs are qwords: negative or >=2**64 spellings are
+        # no address in the #115 binary.
+        for fdes, va in (
+                ([{'start': -0x1000, 'end': 0}], -1),
+                ([{'start': 1 << 64, 'end': (1 << 64) + 0x1000}],
+                 (1 << 64) + 1),
+                ([{'start': 0, 'end': 1 << 65}], (1 << 64) + 5),
+                ([{'start': 0x1000, 'end': 0x2000}], -1),
+                ([{'start': 0x1000, 'end': 0x2000}], 1 << 64)):
+            with self.assertRaises(ValueError):
+                packet.frame_start(fdes, va)
+        # The exclusive end may be exactly 2**64.
+        self.assertEqual(
+            packet.frame_start(
+                [{'start': (1 << 64) - 0x1000, 'end': 1 << 64}],
+                (1 << 64) - 1),
+            (1 << 64) - 0x1000)
+
     def test_pinned_tables_read_only(self):
         with self.assertRaises(TypeError):
             packet.FIXED[0x457cf71] = '00'
