@@ -15,6 +15,24 @@ disposal order is the same recursive post-order at every depth.
 NODE_SIZE = 0x50
 MASK64 = (1 << 64) - 1
 
+def _pinned(name, expected):
+    # NODE_SIZE is the 0x50-byte node 0x5d55d50
+    # deletes at each disposal, and MASK64 the
+    # qword mask the heap-string capacity read
+    # and the capacity+1 buffer free wrap at:
+    # rebound, nodes were deleted at another size
+    # or the string buffer freed at another width
+    # (a narrowed mask freed a truncated size).
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('NODE_SIZE', 0x50)
+    _pinned('MASK64', (1 << 64) - 1)
+
+
+
 
 def _qword(name, value):
     """Read a native qword field: exact integers only (bool refused),
@@ -166,6 +184,7 @@ def _validate_tree(node):
 
 def dispose_node(node, events):
     """Dispose one node: release +0x48, free a heap string buffer, delete node."""
+    _pinned_constants()
     _check_node(node)
     _check_events(events)
     release(node.ref, events)
@@ -183,6 +202,7 @@ def teardown(node, events):
     """
     if node is None:
         return
+    _pinned_constants()
     _check_events(events)
     _validate_tree(node)
 
