@@ -3,7 +3,7 @@ set -euo pipefail
 src=$(dirname "$0")
 out=${1:?fresh directory under work}
 mkdir "$out"
-echo "444bb4a91f872d291322e0f8aa3a14d1fa2a407abd1dabf6eea183d0ea196fc8  src/node115-db/checkpoint-hash/Cargo.lock" | sha256sum -c -
+echo "266993296cf556d10ac6f4516786e25c915538c3d0eab2bc2d6395c0d706cd28  src/node115-db/checkpoint-hash/Cargo.lock" | sha256sum -c -
 cp "$src/batch.rs" "$out/"
 sed '/^use std::io/,$d' research/work-items/RE-009-node115-abci-root-node-drop/probe.rs >"$out/allocator.rs"
 export CARGO_TARGET_DIR=$PWD/$out/target
