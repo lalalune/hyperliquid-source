@@ -1,30 +1,28 @@
 """Exact-shape controls for read_at() in tools/node115_lu_alloc.py.
 
-Importing the verifier is avoided: the test extracts the read_at()
-definition via AST.
+The test used to AST-extract read_at() alone; read_at() now validates its
+image through module helpers (_data), so the module is imported.
 """
-import ast
+import importlib.util
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def load_read_at():
-    source = (ROOT / 'tools' / 'node115_lu_alloc.py').read_text(encoding='utf-8')
-    tree = ast.parse(source)
-    for node in ast.walk(tree):
-        if isinstance(node, ast.FunctionDef) and node.name == 'read_at':
-            namespace = {}
-            exec(compile(ast.Module(body=[node], type_ignores=[]),
-                         'node115_lu_alloc.py', 'exec'), namespace)
-            return namespace['read_at']
-    raise AssertionError('read_at() not found')
+def load_tool():
+    """Import the verifier (main() runs only under __main__) so its
+    read helpers are the ones the function under test calls."""
+    spec = importlib.util.spec_from_file_location(
+        'node115_lu_alloc_under_test', ROOT / 'tools' / 'node115_lu_alloc.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 class ReadAtExactTests(unittest.TestCase):
     def test_read_at_exact_va_n_bounds(self):
-        read_at = load_read_at()
+        read_at = load_tool().read_at
         data = bytes(range(256)) * 32
         # va below 0x1000 sliced the tail and n<=0 returned bytes
         # before the fix; bool va/n aliased 1.
