@@ -375,6 +375,19 @@ pub fn run_switch(name: &str) -> Option<&'static str> {
         .find(|&candidate| candidate == key)
 }
 
+/// For the captured options without AllowLeadingHyphen, a separate
+/// token of two or more bytes starting with '-' returns to the scanner.
+/// The scanner handles the '--' terminator itself (0x162ce12..0x162ce55).
+pub fn starts_option_token(token: &str) -> bool {
+    token.len() >= 2 && token.starts_with('-')
+}
+
+/// The short lookup formats just the failing character at 0x1630730
+/// and passes it to the unknown-argument formatter (0x1673d77).
+pub fn unknown_short_reason(first: char) -> String {
+    format!("Found argument '-{first}' which wasn't expected, or isn't valid in this context")
+}
+
 type ParsedFlags<'a> = (BTreeSet<&'a str>, BTreeMap<&'a str, &'a str>);
 
 fn parse_flags<'a>(rest: &[&'a str], subcmd: &str) -> Result<ParsedFlags<'a>, NodeError> {
@@ -428,7 +441,8 @@ fn parse_flags<'a>(rest: &[&'a str], subcmd: &str) -> Result<ParsedFlags<'a>, No
             continue;
         }
         let Some(key) = tok.strip_prefix("--") else {
-            return Err(NodeError::Cli(format!("unexpected positional arg: {tok}")));
+            let first = tok[1..].chars().next().expect("lone dash consumed as a value");
+            return Err(NodeError::Cli(unknown_short_reason(first)));
         };
         let (name, inline) = key
             .split_once('=')
@@ -457,7 +471,7 @@ fn parse_flags<'a>(rest: &[&'a str], subcmd: &str) -> Result<ParsedFlags<'a>, No
             let value = match inline {
                 Some(value) => value,
                 None => {
-                    let Some(value) = rest.get(i).filter(|v| !v.starts_with("--")) else {
+                    let Some(value) = rest.get(i).filter(|v| !starts_option_token(v)) else {
                         // A lookup error on the next token precedes final validation.
                         missing.get_or_insert(name);
                         continue;
@@ -466,7 +480,7 @@ fn parse_flags<'a>(rest: &[&'a str], subcmd: &str) -> Result<ParsedFlags<'a>, No
                     *value
                 }
             };
-            // Unknown long names fail while scanning (0x1631f8d), before
+            // Unknown names fail while scanning (0x16307c0, 0x1631f8d), before
             // the validation walk invokes callbacks or checks repetition.
             if name == "replica-cmds-style" && ReplicaStyle::parse_bytes(value.as_bytes()).is_err()
             {

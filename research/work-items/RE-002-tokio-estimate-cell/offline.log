@@ -1,0 +1,21 @@
+RE-002 #11387 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds agree. Unplaced bodies 70b814b430cab338add22711ba12ef73e74cc92d59b3122a932fccd73d410e7f
+start end raw fixed length LSDA crossed
+0x2a940a0 0x2a94171 173 169 209 52 [37, 120]
+0x2b2d170 0x2b2d1b4 52 52 68 12 [8]
+0x2b17cb0 0x2b17d30 100 100 128 12 [43]
+0x2b2e1e0 0x2b2e2a8 169 164 200 20 [115]
+0x2b15a80 0x2b15c67 439 439 487 52 [469]
+0x2ac9380 0x2ac9456 190 190 214 16 []
+prior [35, 44, 45, 56, 57, 66, 67, 84, 85, 118, 138, 139, 156, 157, 183, 184]
+wide [44, 56, 66, 84, 138, 156, 183]
+3 CGUs same cell, abort 58
+base [('0x2a940a0', 209), ('0x2ac9380', 281), ('0x2b15a80', 423), ('0x2b2e1e0', 200)]
+cost [('0x2a940a0', 256), ('0x2ac9380', 54), ('0x2b15a80', 344), ('0x2b2e1e0', 317)]
+0x2ac9380 214 214 core::ptr::drop_in_place::<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<probe::estimate::{closure#0}>>>
+0x2ab8fe0 111 111 core::ptr::drop_in_place::<tokio::runtime::task::core::Trailer>
+0x2a940a0 209 209 core::ptr::drop_in_place::<tokio::runtime::task::core::Cell<tokio::runtime::blocking::task::BlockingTask<probe::estimate::{closure#0}>, tokio::runtime::blocking::schedule::BlockingSchedule>>
+0x2b31bc0 492 543 tokio::runtime::task::harness::cancel_task::<tokio::runtime::blocking::task::BlockingTask<probe::estimate::{closure#0}>, tokio::runtime::blocking::schedule::BlockingSchedule>
+0x2b33200 868 904 <tokio::runtime::task::harness::Harness<tokio::runtime::blocking::task::BlockingTask<probe::estimate::{closure#0}>, tokio::runtime::blocking::schedule::BlockingSchedule>>::complete
+0x2ab9db0 316 388 core::ptr::drop_in_place::<probe::Api>
+0x2ac5c70 372 480 core::ptr::drop_in_place::<probe::jobs::Estimate>

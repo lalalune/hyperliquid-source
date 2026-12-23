@@ -10,9 +10,9 @@
 //! - `0x36a58d0..0x36a5d40` (1,136 B): computes:
 //!   - `min_add = f64::min(vip_adds.last().unwrap_or(base_add), mm_adds.last().unwrap_or(base_add))`
 //!   - `min_cross = vip_crosses.last().unwrap_or(base_cross)`
-//!   - `after_stake = min_cross * (1.0 - max_staking_discount)`
-//!   - `net_cross_referral = after_stake * (1.0 - referral_discount) * (1.0 - referrer_keep)`
-//!   - `net_cross_trial = after_stake * (1.0 - trial_discount)`
+//!   - `after_referral = min_cross * (1.0 - referral_discount)`
+//!   - `net_cross_referral = after_referral * (1.0 - max_staking_discount) * (1.0 - referrer_keep)`
+//!   - `net_cross_trial = after_referral * (1.0 - trial_discount)`
 //!   - checks `net_cross.mul_add(scale, min_add * scale) >= 5e-6` (`0x459388`) for BOTH paths
 //!     across all 6 protocol fee scale multipliers `[1.0, 0.2, 6.0, 0.1, 2.0, 40.0]` at `.rodata 0x79d4d0`.
 //! - `0x2c2cb40..0x2c2cf4a` (1,034 B): `ScheduleCancel` volume gate `scaled_vlm >= 100_000_000`
@@ -82,9 +82,9 @@ pub struct SolvencyCheckInputs<'a> {
     pub referrer_keep: f64,
 }
 
-/// Exact `#115` `0x36a58d0` net-fee solvency check across all 6 `PROTOCOL_FEE_SCALES`:
-/// verifies that both the referral path (`(1 - stake) * (1 - referral) * (1 - keep)`) and the
-/// trial path (`(1 - stake) * (1 - trial)`) keep `net_cross * scale + min_add * scale >= 5e-6`
+/// Finite-input first pass of the `#115` `0x36a58d0` net-fee solvency check across all 6 `PROTOCOL_FEE_SCALES`:
+/// verifies that both the referral path (`(1 - referral) * (1 - stake) * (1 - keep)`) and the
+/// trial path (`(1 - referral) * (1 - trial)`) keep `net_cross * scale + min_add * scale >= 5e-6`
 /// for every `scale` in `[1.0, 0.2, 6.0, 0.1, 2.0, 40.0]`.
 #[allow(clippy::neg_cmp_op_on_partial_ord)]
 pub fn check_net_fee_solvency_0x36a58d0(inputs: SolvencyCheckInputs<'_>) -> bool {
@@ -97,10 +97,12 @@ pub fn check_net_fee_solvency_0x36a58d0(inputs: SolvencyCheckInputs<'_>) -> bool
         .copied()
         .unwrap_or(inputs.base_cross);
 
-    let after_stake = min_cross * (1.0 - inputs.max_staking_discount);
+    // 0x36a59aa rounds the +0x28 product before +0x30 is applied.
+    // 0x36a5afb reuses that first product for the +0x38 branch.
+    let after_referral = min_cross * (1.0 - inputs.referral_discount);
     let net_cross_referral =
-        after_stake * (1.0 - inputs.referral_discount) * (1.0 - inputs.referrer_keep);
-    let net_cross_trial = after_stake * (1.0 - inputs.trial_discount);
+        after_referral * (1.0 - inputs.max_staking_discount) * (1.0 - inputs.referrer_keep);
+    let net_cross_trial = after_referral * (1.0 - inputs.trial_discount);
 
     for &scale in &PROTOCOL_FEE_SCALES {
         let ref_net = if scale == 1.0 {

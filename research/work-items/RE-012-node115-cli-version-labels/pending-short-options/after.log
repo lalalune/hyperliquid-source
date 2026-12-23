@@ -1,0 +1,87 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+ac97c5c9f6885ca7dd9e23c803b50cea4ebc18ee7304e0cc9ff1bf6bf459bd54  src/node-runtime/src/cli.rs
+0aa052b62aec69d41685b1f145a00ae532c2f8947ea5d4cb0da799201a2baaa2  src/hl-node/src/cli.rs
+70b614a9afb6c95c90f7c95f3f70d9096218b84b1b46c2604b8ee3b7a76ba41c  src/node-runtime/Cargo.lock
+
+running 2 tests
+test pending_child_short_lookup_precedes_validation ... run-validator --replica-cmds-style -1 short miss frontend=true runtime=true
+run-validator --replica-cmds-style -x short miss frontend=true runtime=true
+run-validator --replica-cmds-style -xh short miss frontend=true runtime=true
+run-validator --replica-cmds-style -vV short miss frontend=true runtime=true
+run-validator --replica-cmds-style -λ short miss frontend=true runtime=true
+run-validator --write-user-clearinghouse-states -1 short miss frontend=true runtime=true
+run-validator --write-user-clearinghouse-states -x short miss frontend=true runtime=true
+run-validator --write-user-clearinghouse-states -xh short miss frontend=true runtime=true
+run-validator --write-user-clearinghouse-states -vV short miss frontend=true runtime=true
+run-validator --write-user-clearinghouse-states -λ short miss frontend=true runtime=true
+run-non-validator --replica-cmds-style -1 short miss frontend=true runtime=true
+run-non-validator --replica-cmds-style -x short miss frontend=true runtime=true
+run-non-validator --replica-cmds-style -xh short miss frontend=true runtime=true
+run-non-validator --replica-cmds-style -vV short miss frontend=true runtime=true
+run-non-validator --replica-cmds-style -λ short miss frontend=true runtime=true
+run-non-validator --write-user-clearinghouse-states -1 short miss frontend=true runtime=true
+run-non-validator --write-user-clearinghouse-states -x short miss frontend=true runtime=true
+run-non-validator --write-user-clearinghouse-states -xh short miss frontend=true runtime=true
+run-non-validator --write-user-clearinghouse-states -vV short miss frontend=true runtime=true
+run-non-validator --write-user-clearinghouse-states -λ short miss frontend=true runtime=true
+change-validator-profile --node-ip -1 short miss frontend=true runtime=true
+change-validator-profile --node-ip -x short miss frontend=true runtime=true
+change-validator-profile --node-ip -xh short miss frontend=true runtime=true
+change-validator-profile --node-ip -vV short miss frontend=true runtime=true
+change-validator-profile --node-ip -λ short miss frontend=true runtime=true
+change-validator-profile --name -1 short miss frontend=true runtime=true
+change-validator-profile --name -x short miss frontend=true runtime=true
+change-validator-profile --name -xh short miss frontend=true runtime=true
+change-validator-profile --name -vV short miss frontend=true runtime=true
+change-validator-profile --name -λ short miss frontend=true runtime=true
+change-validator-profile --description -1 short miss frontend=true runtime=true
+change-validator-profile --description -x short miss frontend=true runtime=true
+change-validator-profile --description -xh short miss frontend=true runtime=true
+change-validator-profile --description -vV short miss frontend=true runtime=true
+change-validator-profile --description -λ short miss frontend=true runtime=true
+change-validator-profile --disable-delegations -1 short miss frontend=true runtime=true
+change-validator-profile --disable-delegations -x short miss frontend=true runtime=true
+change-validator-profile --disable-delegations -xh short miss frontend=true runtime=true
+change-validator-profile --disable-delegations -vV short miss frontend=true runtime=true
+change-validator-profile --disable-delegations -λ short miss frontend=true runtime=true
+change-validator-profile --commission-bps -1 short miss frontend=true runtime=true
+change-validator-profile --commission-bps -x short miss frontend=true runtime=true
+change-validator-profile --commission-bps -xh short miss frontend=true runtime=true
+change-validator-profile --commission-bps -vV short miss frontend=true runtime=true
+change-validator-profile --commission-bps -λ short miss frontend=true runtime=true
+change-validator-profile --signer -1 short miss frontend=true runtime=true
+change-validator-profile --signer -x short miss frontend=true runtime=true
+change-validator-profile --signer -xh short miss frontend=true runtime=true
+change-validator-profile --signer -vV short miss frontend=true runtime=true
+change-validator-profile --signer -λ short miss frontend=true runtime=true
+0 mismatches / 100 decisions
+ok
+test separate_dash_and_attached_suffix_stay_values ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+
+running 3 tests
+test attached_switch_spelling_is_a_path_but_separate_switch_is_not ... ok
+test pending_child_values_preserve_scan_errors_and_command_actions ... ok
+test required_values_are_positional_not_options ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 3 tests
+test omitted_empty_attached_and_separate_values_are_distinct ... ok
+test pending_values_do_not_fall_back_or_consume_the_next_long_switch ... ok
+test run_value_callbacks_precede_the_same_keys_count_check ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 2 tests
+test later_display_letters_do_not_override_an_unknown_first_name ... ok
+test short_display_returns_before_the_next_character ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+exit 0

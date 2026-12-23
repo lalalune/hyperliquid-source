@@ -18,7 +18,7 @@ use crate::precompiles::{
 use crate::system::{decode_integer_read, IntegerReadInput};
 
 /// Decode the tuple `(address)`. Bytes after the first word are ignored.
-fn decode_address(input: &[u8]) -> Option<[u8; 20]> {
+pub(crate) fn decode_address(input: &[u8]) -> Option<[u8; 20]> {
     let word = input.first_chunk::<32>()?;
     if word[..12] != [0; 12] {
         return None;

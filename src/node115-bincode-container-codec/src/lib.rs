@@ -540,3 +540,65 @@ pub fn decode_prefix_2cdc130(
     let words = decode_vec_with(decoder, decode_u8_array::<32, _>)?;
     Ok(Prefix2cdc130 { first, words })
 }
+
+/// Wire values through the BlockParent discriminant. The variant body
+/// remains unread at the call to 0x2e3c2e0 or 0x2e3c6c0.
+#[derive(Debug, PartialEq, Eq)]
+pub struct HeaderStart {
+    pub prefix: Prefix2cdc130,
+    pub seconds: i64,
+    pub nanoseconds: u32,
+    pub parent_tag: u32,
+}
+
+/// 0x2935ae0 remaps unsigned type diagnostics as well as decoding zigzag.
+/// The nine-byte peek and consuming fallback disagree on expected width.
+fn seconds_2935ae0(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<i64, DecodeError> {
+    match u64::decode(decoder) {
+        Ok(bits) => Ok(((bits >> 1) as i64) ^ -((bits & 1) as i64)),
+        Err(DecodeError::InvalidIntegerType { expected, found }) => {
+            let signed = |kind| match kind {
+                IntegerType::U32 => IntegerType::I32,
+                IntegerType::U64 => IntegerType::I64,
+                IntegerType::U128 => IntegerType::I128,
+                other => other,
+            };
+            Err(DecodeError::InvalidIntegerType {
+                expected: signed(expected),
+                found: signed(found),
+            })
+        }
+        Err(error) => Err(error),
+    }
+}
+
+/// Continue the lower header prefix through the two-way parent dispatch.
+/// Retain the wire timestamp instead of exposing a packed calendar ABI.
+pub fn decode_header_start(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<HeaderStart, DecodeError> {
+    let prefix = decode_prefix_2cdc130(decoder)?;
+    let seconds = seconds_2935ae0(decoder)?;
+    let nanoseconds = u32::decode(decoder)?;
+    // 0x1628f50 admits Gregorian years -262143 through 262142.
+    // Extended fractions are legal only in the last second of a minute.
+    if !(-8_334_601_228_800..8_210_266_876_800).contains(&seconds)
+        || nanoseconds >= 2_000_000_000
+        || (nanoseconds >= 1_000_000_000 && seconds.rem_euclid(60) != 59)
+    {
+        return Err(DecodeError::OtherString(format!(
+            "invalid time secs={seconds} nsecs={nanoseconds}"
+        )));
+    }
+    let parent_tag = u32::decode(decoder)?;
+    if parent_tag > 1 {
+        return Err(DecodeError::UnexpectedVariant {
+            type_name: "BlockParent",
+            allowed: &AllowedEnumVariants::Range { min: 0, max: 1 },
+            found: parent_tag,
+        });
+    }
+    Ok(HeaderStart { prefix, seconds, nanoseconds, parent_tag })
+}

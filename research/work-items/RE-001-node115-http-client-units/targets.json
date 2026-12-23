@@ -1,0 +1,64 @@
+{
+ "shards": {
+  "rust-core": "research/byte-windows/dep-rust-core-02.json",
+  "vendored-crates": "research/byte-windows/dep-vendored-crates-06.json"
+ },
+ "targets": [
+  {
+   "start": "0x14e4320",
+   "label": "<hyper::proto::h2::PipeToSendStream<S> as core::future::future::Future>::poll",
+   "dependency": "vendored-crates",
+   "object": "tls/release/deps/hl_hf_probe-39077cd9e1074691.hl_hf_probe.3cd093866b0c989f-cgu.6.rcgu.o",
+   "symbol": "_ZN92_$LT$hyper..proto..h2..PipeToSendStream$LT$S$GT$$u20$as$u20$core..future..future..Future$GT$4poll17hab05af203c97fbfdE"
+  },
+  {
+   "start": "0x15c19a0",
+   "label": "<T as futures_util::fns::FnOnce1<A>>::call_once",
+   "dependency": "vendored-crates",
+   "object": "tls/release/deps/hl_hf_probe-39077cd9e1074691.hl_hf_probe.3cd093866b0c989f-cgu.7.rcgu.o",
+   "symbol": "_ZN57_$LT$T$u20$as$u20$futures_util..fns..FnOnce1$LT$A$GT$$GT$9call_once17h745e52fb65528dc6E"
+  },
+  {
+   "start": "0x1735a40",
+   "label": "<T as futures_util::fns::FnOnce1<A>>::call_once",
+   "dependency": "vendored-crates",
+   "object": "tls/release/deps/hl_hf_probe-b1d1b0c038fade16.hl_hf_probe.af074e3ebf9d4648-cgu.31.rcgu.o",
+   "symbol": "_ZN57_$LT$T$u20$as$u20$futures_util..fns..FnOnce1$LT$A$GT$$GT$9call_once17h60eada0c45d8d1c2E"
+  },
+  {
+   "start": "0x174db80",
+   "label": "core::ptr::drop_in_place<core::result::Result<http::response::Response<hyper::body::body::Body>,(hyper::error::Error,core::option::Option<http::request::Request<hyper::body::body::Body>>)>>",
+   "dependency": "rust-core",
+   "object": "plain/release/deps/hl_hf_probe-a621a2c46eee34d9.hl_hf_probe.fc568cc31d0a8d62-cgu.0.rcgu.o",
+   "symbol": "_ZN4core3ptr218drop_in_place$LT$core..result..Result$LT$http..response..Response$LT$hyper..body..body..Body$GT$$C$$LP$hyper..error..Error$C$core..option..Option$LT$http..request..Request$LT$hyper..body..body..Body$GT$$GT$$RP$$GT$$GT$17h8a9107418f065367E"
+  },
+  {
+   "start": "0x175e530",
+   "label": "<hyper::proto::h2::PipeToSendStream<S> as core::future::future::Future>::poll",
+   "dependency": "vendored-crates",
+   "object": "plain/release/deps/hl_hf_probe-a621a2c46eee34d9.hl_hf_probe.fc568cc31d0a8d62-cgu.0.rcgu.o",
+   "symbol": "_ZN92_$LT$hyper..proto..h2..PipeToSendStream$LT$S$GT$$u20$as$u20$core..future..future..Future$GT$4poll17ha9035fc25933f3ddE"
+  },
+  {
+   "start": "0x2a1bda0",
+   "label": "<hyper::proto::h2::PipeToSendStream<S> as core::future::future::Future>::poll",
+   "dependency": "vendored-crates",
+   "object": "tls/release/deps/hl_hf_probe-39077cd9e1074691.hl_hf_probe.3cd093866b0c989f-cgu.6.rcgu.o",
+   "symbol": "_ZN92_$LT$hyper..proto..h2..PipeToSendStream$LT$S$GT$$u20$as$u20$core..future..future..Future$GT$4poll17hab05af203c97fbfdE"
+  },
+  {
+   "start": "0x2b76530",
+   "label": "<futures_util::future::future::Map<Fut,F> as core::future::future::Future>::poll",
+   "dependency": "vendored-crates",
+   "object": "plain/release/deps/hl_hf_probe-a621a2c46eee34d9.hl_hf_probe.fc568cc31d0a8d62-cgu.1.rcgu.o",
+   "symbol": "_ZN97_$LT$futures_util..future..future..Map$LT$Fut$C$F$GT$$u20$as$u20$core..future..future..Future$GT$4poll17h8e10a1cf4bdce7b9E"
+  },
+  {
+   "start": "0x2c924d0",
+   "label": "core::ptr::drop_in_place<core::result::Result<http::response::Response<hyper::body::body::Body>,(hyper::error::Error,core::option::Option<http::request::Request<hyper::body::body::Body>>)>>",
+   "dependency": "rust-core",
+   "object": "plain/release/deps/hl_hf_probe-a621a2c46eee34d9.hl_hf_probe.fc568cc31d0a8d62-cgu.0.rcgu.o",
+   "symbol": "_ZN4core3ptr218drop_in_place$LT$core..result..Result$LT$http..response..Response$LT$hyper..body..body..Body$GT$$C$$LP$hyper..error..Error$C$core..option..Option$LT$http..request..Request$LT$hyper..body..body..Body$GT$$GT$$RP$$GT$$GT$17h8a9107418f065367E"
+  }
+ ]
+}

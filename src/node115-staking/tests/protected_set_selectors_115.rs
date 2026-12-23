@@ -238,3 +238,53 @@ fn selector_b_in_both_exemptions_is_rejected() {
     let bad = replay(&rows, &b, &b);
     assert_eq!(bad, ["chain3_wrapper", "chain3_wrapper"]);
 }
+
+#[test]
+fn peer_quorum_drains_before_selector_b_can_veto_the_jail() {
+    let rows = Rows::load();
+    let a = &rows.selector("A")[&3];
+    let b = &rows.selector("B")[&3];
+    let wrapper = *b.difference(a).next().unwrap();
+    let peer = *a.intersection(b).next().unwrap();
+    let target = byte("91");
+    let other = byte("a1");
+    let previous = JailingTime::new(738_000, 100, 0);
+    let until = JailingTime::new(739_000, 43_200, 500);
+    let weights = BTreeMap::from([(byte("55"), 2), (byte("56"), 1)]);
+    for (case, owner, expected) in [
+        ("clear", wrapper, true),
+        ("peer", wrapper, false),
+        ("retired", wrapper, false),
+        ("self", wrapper, true),
+        ("ordinary", byte("31"), true),
+    ] {
+        let mut s = state(a, b, &[(owner, target), (peer, other)]);
+        s.jailed_until.insert(target, previous);
+        match case {
+            "peer" | "ordinary" => {
+                s.jailed_signers.insert(other);
+            }
+            "retired" | "self" => {
+                let retired_owner = if case == "self" { owner } else { peer };
+                s.retired_signer_owners.insert(byte("97"), retired_owner);
+            }
+            _ => {}
+        }
+        let action = JailingAction::VoteToJail {
+            target,
+            jail_until: until,
+        };
+        s.apply_jailing_action(byte("55"), NOW, action, Some(&weights))
+            .unwrap();
+        assert_eq!(s.jail_votes[&target].len(), 1, "{case}");
+        s.apply_jailing_action(byte("56"), NOW, action, Some(&weights))
+            .unwrap();
+        assert!(s.jail_votes.is_empty(), "{case}");
+        assert_eq!(s.jailed_signers.contains(&target), expected, "{case}");
+        assert_eq!(
+            s.jailed_until[&target],
+            if expected { until } else { previous },
+            "{case}"
+        );
+    }
+}

@@ -471,6 +471,12 @@ pub fn dispatch_read_precompile(
     if gas_limit < preflight {
         return ReadPrecompileOutput::OutOfGas;
     }
+    // These four callbacks decode one inline ABI address before reading state.
+    if matches!(suffix, 0x0803..=0x0805 | 0x0810)
+        && crate::address_reads::decode_address(input).is_none()
+    {
+        return ReadPrecompileOutput::Error("Invalid input".into());
+    }
     let decoded_integer = match decode_integer_read(suffix, input) {
         Some(Ok(v)) => Some(v),
         // All fourteen integer callbacks collapse non-success decoder tags
