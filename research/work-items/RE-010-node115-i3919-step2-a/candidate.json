@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3919-collect-settlement-5b82340",
+      "component": "exchange",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 95953728,
+      "end": 95954424,
+      "label": "Vec::from_iter over question losers chained with a single winner (0x5b82340)",
+      "source_kind": "sysroot-crate rebuild",
+      "evidence": "research/work-items/RE-010-node115-i3919-step2-a/records.json",
+      "target_body_sha256": "8f742a5e72c058abd6f1076851a757af41e559fb6d488220ab8eb47f3d1805e9",
+      "boundary_basis": "Full #115 FDE and Rust 1.95.0 STT_FUNC. Unwind and ten RELAs checked. Vector drop placement observed.",
+      "source": {
+        "path": "research/work-items/RE-010-node115-i3919-step2-a/raw.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 696,
+        "body_sha256": "e7040edbab813ece4b3cda27e6dc1008489e9a3bffee000f33a6376840a5f051"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-010-node115-i3919-step2-a/records.json",
+        "pointer": [
+          "selected",
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

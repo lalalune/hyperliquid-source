@@ -1,0 +1,30 @@
+RE-010 #3919 node115 i3919-step2-a
+bash research/work-items/RE-010-node115-i3919-step2-a/replay.sh
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+1f6ccdfad7740e3171fd90e9daff54e68375924fb670f19f26ba78d72e923d70  research/work-items/RE-010-node115-i3919-step2-a/collector.rs
+929ad68438df6fe7fc2cf8bf1d1ccbef3e4a713717cc98947571bf166eacb521  src/net-utils/vendor/libc-0.2.191/src/lib.rs
+faecbb28f20b71dad7eacddc06394411a2e6651470b13f68272313b399911587  src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7/src/lib.rs
+51a213a3a8d187c4726ea58f8380ea053422bb68f7547f8d00454f30903923da  src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs
+1469b005a0e7d15dda7cf0cbb0caf3fab2b63563a1d658ba42c5b7f55dcd8045  research/work-items/RE-010-node115-key-string-chain-fold/harness/Cargo.lock
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+3cd8446c63d55ccd4a9908f5bf4388fc25984a79 shards 1177 node115 rows 131870 collector overlaps []
+a default and threshold 300 compiled
+b default and threshold 300 compiled
+authenticated a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+Default 496 vs 696 unequal, no aligned credit. Two identical object sets per profile.
+0x5963650 raw 221 fixed 217 placed 233 / 233 compatible FDEs 37
+0x5963a10 raw 132 fixed 130 placed 142 / 142 compatible FDEs 35
+0x5b0fd50 raw 118 fixed 116 placed 124 / 124 compatible FDEs 9
+0x5b1f550 raw 162 fixed 159 placed 171 / 171 compatible FDEs 1
+0x5b82340 raw 662 fixed 656 placed 696 / 696 compatible FDEs 1
+controls {'single_bit_changes': 5568, 'omissions': 10, 'addend_changes': 10, 'redirects': 10, 'truncations': 2, 'alternate_layouts': 42}
+Rust negative-zero control detected on all 20 losers. All five winners unchanged.
+Rust vs static caller + collector: 10 cases, 50 rows, 2 size edges, 2 semantic mutations detected
+replayed two builds and verified retained records
