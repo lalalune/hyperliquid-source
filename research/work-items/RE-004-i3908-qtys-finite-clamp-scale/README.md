@@ -68,3 +68,7 @@ unit per crate. Negative controls: the old upper bound fails on the constant at
 
 The caller of 0x46dc0b0 was not examined. The harness declares the jemalloc
 functions and does not link them. This packet does not change the identity gate.
+
+## Toolchain note (2026-12-23)
+
+With the rust-src component installed for 1.95.0, rustc writes the inlined std panic locations with the local rustlib/src path instead of /rustc/<commit>, and build.py --rebuild stops at the first data operand (0x44d520). build.py now passes --remap-path-prefix <rustc --print sysroot>/lib/rustlib/src/rust=/rustc/<commit-hash> (59807616e1fa for 1.95.0), which changes nothing on a toolchain without rust-src. Both runs are in offline.log. The l1/src/qtys/mod.rs:847:1 location is placed by place_at_line at build time, and the rebuild compares its content with node 115 like every other data operand. A static scan of harness/ (tools/panic_locations_115.py) does not see it.
