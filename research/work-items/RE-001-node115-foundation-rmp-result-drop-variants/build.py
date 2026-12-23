@@ -180,7 +180,7 @@ def write_shard(reg, records, blob):
         so, n = r['source_offset'], r['end'] - r['start']
         label = ('core (rustc 1.95.0) drop_in_place::<Result<T, rmp_serde::decode::Error>> (rmp-serde 1.3.0), Err niche 2^63 + %d at offset 0 '
                  '[layout-equivalent representative T; T drop callee unverified] (%#x)') % (r['niche'], r['start'])
-        ws.append({'id': r['id'], 'label': label, 'component': 'foundation', 'dependency': 'rust-core',
+        ws.append({'id': r['id'], 'label': label, 'component': 'foundation', 'dependency': 'vendored-crates',
                    'target': 'node115', 'start': r['start'], 'end': r['end'], 'target_body_sha256': r['target_body_sha256'],
                    'source': {'path': str(HERE / 'bodies.bin'), 'encoding': 'binary', 'offset': so, 'length': n,
                               'body_sha256': hashlib.sha256(blob[so:so + n]).hexdigest()},
