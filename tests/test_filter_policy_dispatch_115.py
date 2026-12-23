@@ -181,6 +181,26 @@ class TestDispatch(unittest.TestCase):
                    "factory refused the name: FilterPolicy"))
         self.assertIsNone(slot.object)
 
+    def test_factory_null_with_empty_string_message(self):
+        # 0x6136e58..0x6136e7b: tests errmsg.size() (0x88(%rsp)) == 0,
+        # so an empty string falls back to "Could not load FilterPolicy: <name>"
+        # instead of emitting ": FilterPolicy".
+        reg = registry_with_policy()
+        invokers = dict(DEFAULT_INVOKERS)
+
+        def empty_msg_creator(record, name, raw_slot, message_slot):
+            message_slot[0] = ""
+            return None
+
+        invokers[FIXTURE_INVOKER] = empty_msg_creator
+        slot = SharedSlot()
+        status, _ = dispatch(reg, "FilterPolicy", slot, invokers)
+        self.assertEqual(
+            status,
+            Status(K_INVALID_ARGUMENT,
+                   "Could not load FilterPolicy: FilterPolicy"))
+        self.assertIsNone(slot.object)
+
     def test_unguarded_return_is_invalid_argument(self):
         reg = registry_with_policy()
         invokers = dict(DEFAULT_INVOKERS)
