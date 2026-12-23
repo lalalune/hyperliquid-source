@@ -46,6 +46,13 @@ def _is_null_qword(value):
                              and value & _MASK64 == 0)
 
 
+def _low_byte_set(value):
+    # cmpb / test %al,%al read only the low byte of the operand.
+    if type(value) is int:
+        return value & 0xFF != 0
+    return bool(value)
+
+
 TYPE_CUSTOM_SHARED_PTR = 22
 RECORD_SIZE = 0xB8
 
@@ -213,15 +220,16 @@ def status_move(dst, src):
     """The Status move-assignment 0x5fcdf70 (dst = std::move(src)).
 
     dst == src returns dst at once. Otherwise: copy bytes 0..5 from
-    src to dst; zero src bytes 1..5 (src byte 0, the code, is left
-    intact); move the state pointer from src to dst, freeing dst's
+    src to dst, zeroing src bytes 0..5 (the code byte is cleared at
+    0x5fcdf86); move the state pointer from src to dst, freeing dst's
     old state when non-null; src state becomes null. Returns dst.
     """
     if dst is src:
         return dst
-    dst.code, dst.subcode = src.code, src.subcode
+    dst.code, dst.subcode = src.code & 0xFF, src.subcode
     old_state = dst.state
     dst.state = src.state
+    src.code = 0
     src.subcode = 0
     src.state = None
     if not _is_null_qword(old_state):
@@ -242,7 +250,7 @@ class CountedBase:
         self.destroyed = False
 
     def packed(self):
-        return (self.weak << 32) | self.use
+        return ((self.weak & 0xFFFFFFFF) << 32) | (self.use & 0xFFFFFFFF)
 
     def release(self, selector_zero, dispose_fn):
         """The counted release _M_release 0x5d350c0 (pinned by open
@@ -263,10 +271,10 @@ class CountedBase:
             self.destroy(self)
             self.destroyed = True
             return True
-        old_use = self.use
+        old_use = self.use & 0xFFFFFFFF
         # selector_zero only chooses the atomic vs plain decrement;
         # the resulting count is the same either way.
-        self.use = old_use - 1
+        self.use = (old_use - 1) & 0xFFFFFFFF
         if old_use == 1:
             dispose_fn(self)
             self.disposed = True
@@ -461,11 +469,12 @@ def create_host(out, config_options, name_string, slot, current_slot,
     current = saved.obj
     control = saved.control
     if not _is_null_qword(control):
-        control.use += 1
+        control.use = (control.use + 1) & 0xFFFFFFFF
     # A custom predicate returns directly to adoption or translation.
     # Only the inlined default predicate reads the two names.
     if current.predicate_80 is not None:
-        adopt = current.predicate_80(name_string)
+        # 0x5fd4990 test %al,%al
+        adopt = _low_byte_set(current.predicate_80(name_string))
     else:
         adopt = bool(name_string) and (
             name_string == current.name_70 or
@@ -490,7 +499,7 @@ def _adopt(out, slot, current_slot, selector_zero):
     # The old control is visible during its release at 0x5fd49c3.
     if old is not new and not (_is_null_qword(old) and _is_null_qword(new)):
         if not _is_null_qword(new):
-            new.use += 1
+            new.use = (new.use + 1) & 0xFFFFFFFF
         if not _is_null_qword(old):
             old.release(selector_zero, lambda cb: None)
         slot.control = new
@@ -503,14 +512,17 @@ def _default_path(out, config_options, name_string, slot, current_slot,
                   error_status_builder, selector_zero):
     trans_status, translated_name, option_count = translator(
         config_options, name_string)
-    if trans_status.code != 0:
+    # 0x5fd489f cmpb $0x0,0x20(%rsp)
+    if trans_status.code & 0xFF:
         return status_move(out, trans_status)
     if len(translated_name) != 0:
         factory_status = factory(config_options.get("field_0x40"),
                                  translated_name, slot)
         intermediate = Status()
         status_move(intermediate, factory_status)
-        if intermediate.code == 3 and config_options.get("byte_1"):
+        # 0x5fd4ac9 cmpb $0x0,0x1(%r14); 0x5fd4ad9 cmp $0x3,%al
+        if intermediate.code == 3 \
+                and _low_byte_set(config_options.get("byte_1")):
             out.code, out.subcode, out.state = 0, 0, None
             return out
         if intermediate.code == 0:
