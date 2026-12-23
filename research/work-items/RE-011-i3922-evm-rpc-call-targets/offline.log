@@ -110,3 +110,27 @@ $ python3: unregistered targets by inventory set (library/open = rows the invent
   0x2f1e1e0    351 not-in-inventory
   0x17094b0    299 library
   totals {"library": [11, 40611], "not-in-inventory": [16, 52038], "open": [3, 4321]}
+$ python3 -B research/work-items/RE-011-i3922-evm-rpc-call-targets/leads.py
+0x26e6df0 size 11831
+  string 0x5f3e66 'cannot specify both blockHash and fromBlock/toBl'
+  string 0x5f3eb2 'exceeded maximum topics lenstatusBBidAAskWeiIpva'
+  string 0x5f3e60 'topicscannot specify both blockHash and fromBloc'
+  string 0x5f3dd7 'blockHashNon-valid require_canonical fieldExpect'
+  string 0x5f3e59 'addresstopicscannot specify both blockHash and f'
+  string 0x5f3e49 'fromBlocktoBlockaddresstopicscannot specify both'
+  string 0x5f3e52 'toBlockaddresstopicscannot specify both blockHas'
+  string 0x5f449a 'internal error: entered unreachable code: invali'
+  location 0x6437838 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sys/sync/once/futex.rs:91:18
+  location 0x6437760 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570:9
+  location 0x64229e8 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570:9
+  location 0x6437298 /home/ubuntu/hl/code_Mainnet/z_vendor/alloy-rpc-types-eth/src/filter.rs:1072:21
+  location 0x64379a8 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:1445:17
+  location 0x6437990 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:1434:17
+0x1720370 size 4625
+  location 0x640d190 /home/ubuntu/hl/code_Mainnet/z_vendor/alloy-rlp/src/encode.rs:409:9
+  location 0x640cdd8 /home/ubuntu/hl/code_Mainnet/z_vendor/alloy-consensus/src/block/mod.rs:347:14
+  location 0x63f46c8 /home/ubuntu/hl/code_Mainnet/z_vendor/alloy-consensus/src/block/header.rs:455:9
+  location 0x640d178 /home/ubuntu/hl/code_Mainnet/z_vendor/alloy-rlp/src/encode.rs:354:5
+0x171fb30 size 2097
+0x16bffa0 size 1526
+  string 0x47c3cd 'Response is too big$serde_json::private::RawValu'
