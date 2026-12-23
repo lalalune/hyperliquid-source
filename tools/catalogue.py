@@ -461,11 +461,9 @@ def module_code(root, components, coverage):
     """
     root = Path(root).resolve()
     code = {c['id']: {} for c in components}
-    registered = set()
     registered_extents = []
     for w in coverage['windows']:
         if w['target'] == 'node115':
-            registered.add(w['start'])
             registered_extents.append((w['start'], w['start'] + w['bytes']))
             if 'dependency' not in w:
                 code[w['component']][w['start']] = (w['bytes'], w['relocation_qualified'])
@@ -473,6 +471,7 @@ def module_code(root, components, coverage):
     registered_ends = []
     for _, end in registered_extents:
         registered_ends.append(max(end, registered_ends[-1] if registered_ends else end))
+    registered_starts = [start for start, _ in registered_extents]
     paths = sorted((root / 'research/work-items').glob('*-inventory/inventory.tsv'))
     discovered = {path.parent.name for path in paths}
     replaced = set()
@@ -489,7 +488,7 @@ def module_code(root, components, coverage):
         if not packet or packet[1] not in code or path.parent.name in replaced:
             continue
         for start, size, owner_class in _inventory_entries(root, path):
-            if start in registered or owner_class.startswith(NOT_OWNED):
+            if owner_class.startswith(NOT_OWNED):
                 continue
             previous = inventoried[packet[1]].get(start)
             if previous is not None:
@@ -499,17 +498,25 @@ def module_code(root, components, coverage):
                                      f'{packet[1]} with size {previous}, not {size}')
                 continue
             end = start + size
-            at = bisect.bisect_right(registered_extents, (start, end))
+            # A registered window starting before this function and reaching
+            # into it crosses its left edge. One starting at the function's
+            # own start is contained or runs past the end (checked below):
+            # a matched prefix, like a matched suffix, already counts its
+            # own bytes and must leave the rest of the function here, not
+            # drop the whole inventoried extent from the denominator.
+            at = bisect.bisect_left(registered_starts, start)
             crosses = bool(at) and registered_ends[at - 1] > start
-            left, cursor = size, start
+            left, cursor, first_gap = size, start, None
             while not crosses and at < len(registered_extents) and registered_extents[at][0] < end:
-                # A window of only part of this function (say, a matched suffix)
-                # already counts its own bytes; keep the rest of the function here.
                 window_start, window_end = registered_extents[at]
                 crosses = window_end > end
+                if first_gap is None and window_start > cursor:
+                    first_gap = cursor
                 left -= max(0, window_end - max(cursor, window_start))
                 cursor = max(cursor, window_end)
                 at += 1
+            if first_gap is None and cursor < end:
+                first_gap = cursor
             if crosses:
                 raise ValueError(f'Invalid inventory packet {path.parent.name}: '
                                  f'extent {start:#x}..{end:#x} overlaps a registered window')
@@ -523,7 +530,10 @@ def module_code(root, components, coverage):
             extents.insert(at, (start, end))
             inventoried[packet[1]][start] = size
             if left:
-                code[packet[1]][start] = (left, False)
+                # Key the remainder at its first uncovered byte: at the
+                # function start that entry may already be the registered
+                # prefix window itself, which must not be overwritten.
+                code[packet[1]][first_gap] = (left, False)
     return code
 
 
