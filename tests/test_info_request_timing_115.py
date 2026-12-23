@@ -179,5 +179,18 @@ class InfoRequestTimingRenderExactTest(unittest.TestCase):
             packet.render({'a': loop})
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('sections', lambda: packet.read_va(b'\x90', 0x1000, 1)), ('read_va', lambda: packet.fixed(b'\x90', 0x1000, '90')), ('json', lambda: packet.render({'a': 1})), ('struct', lambda: packet.relocations(b''))]
+        for field, call in cases:
+            saved = getattr(packet, field)
+            delattr(packet, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(packet, field, saved)
+
 if __name__ == '__main__':
     unittest.main()
