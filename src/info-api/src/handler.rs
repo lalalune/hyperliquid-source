@@ -49,7 +49,7 @@ use crate::response::extended::{
     SettledOutcomeSnapshot,
     SettledQuestionSnapshot, SpotDeployStateSnapshot, SubAccount2Entry, SubAccountEntry,
     UserFeesSnapshot, UserRateLimitSnapshot, UserStarStateSnapshot, UserVaultEquityEntry,
-    ValidatorL1VoteEntry,
+    ActiveLeverage, ValidatorL1VoteEntry,
 };
 use crate::response::{wire_amount, DelegatorSummary, WireDateTime};
 use crate::router::{
@@ -526,6 +526,42 @@ fn coin_in_dex(coin: &str, dex: &str) -> bool {
     dex == "ALL_DEXS" || coin.split_once(':').map_or("", |(prefix, _)| prefix) == dex
 }
 
+/// Re-aggregate the position-derived margin totals after `dex` filtering
+/// removed a live row. `totalNtlPos` is the sum of the listed positions'
+/// `positionValue` and `totalMarginUsed` the sum of their `marginUsed`
+/// (the cross summary over cross rows only), so keeping the stored
+/// all-DEX totals beside a DEX-filtered `assetPositions` list made the
+/// reply contradict itself: a main-DEX request listed only main-DEX
+/// positions but reported notional/margin including HIP-3 positions.
+/// Flat rows are excluded, as the serializer skips them. Account-level
+/// fields (`accountValue`, `totalRawUsd`, `withdrawable`) are not
+/// position sums and stay as stored. When filtering removed no live
+/// row the stored totals are already the listed rows' totals and are
+/// left untouched.
+fn reaggregate_dex_totals(
+    margin_summary: &mut MarginSummaryReply,
+    cross_margin_summary: &mut MarginSummaryReply,
+    kept: &[AssetPositionSnapshot],
+    removed_live: bool,
+) {
+    if !removed_live {
+        return;
+    }
+    let (mut ntl, mut margin, mut cross_ntl, mut cross_margin) = (0.0, 0.0, 0.0, 0.0);
+    for row in kept.iter().filter(|row| row.values.signed_size != 0.0) {
+        ntl += row.values.position_value;
+        margin += row.margin_used;
+        if matches!(row.leverage, ActiveLeverage::Cross { .. }) {
+            cross_ntl += row.values.position_value;
+            cross_margin += row.margin_used;
+        }
+    }
+    margin_summary.total_ntl_pos = wire_amount(ntl);
+    margin_summary.total_margin_used = wire_amount(margin);
+    cross_margin_summary.total_ntl_pos = wire_amount(cross_ntl);
+    cross_margin_summary.total_margin_used = wire_amount(cross_margin);
+}
+
 /// Whether the #115 `perpAnnotation` query `0x297bfa0` refuses `coin` (500 `null`): a coin of
 /// more than 100 bytes (0x158), a DEX name (the bytes before the first `:`, else the main DEX)
 /// that `dex_name_refused` refuses (0x156), or a coin that DEX does not list, compared whole
@@ -784,7 +820,7 @@ impl InfoApiServer {
                 if dex_name_refused(&self.snapshot.perp_dexs, &dex) {
                     return InfoHttpResponse::service_error();
                 }
-                let summary = self
+                let mut summary = self
                     .snapshot
                     .clearinghouse_states
                     .get(&user)
@@ -802,10 +838,21 @@ impl InfoApiServer {
                 // DEX's.
                 let positions = if self.snapshot.clearinghouse_states.contains_key(&user) {
                     self.snapshot.asset_positions.get(&user).map(|rows| {
-                        rows.iter()
+                        let removed_live = rows.iter().any(|row| {
+                            row.values.signed_size != 0.0 && !coin_in_dex(&row.coin, &dex)
+                        });
+                        let kept: Vec<_> = rows
+                            .iter()
                             .filter(|row| coin_in_dex(&row.coin, &dex))
                             .cloned()
-                            .collect()
+                            .collect();
+                        reaggregate_dex_totals(
+                            &mut summary.margin_summary,
+                            &mut summary.cross_margin_summary,
+                            &kept,
+                            removed_live,
+                        );
+                        kept
                     })
                 } else {
                     None
@@ -1088,9 +1135,20 @@ impl InfoApiServer {
                     rows.iter()
                         .map(|row| {
                             let mut row = row.clone();
+                            let removed_live =
+                                row.clearinghouse_state.asset_positions.iter().any(|pos| {
+                                    pos.values.signed_size != 0.0
+                                        && !coin_in_dex(&pos.coin, &dex)
+                                });
                             row.clearinghouse_state
                                 .asset_positions
                                 .retain(|pos| coin_in_dex(&pos.coin, &dex));
+                            reaggregate_dex_totals(
+                                &mut row.clearinghouse_state.margin_summary,
+                                &mut row.clearinghouse_state.cross_margin_summary,
+                                &row.clearinghouse_state.asset_positions,
+                                removed_live,
+                            );
                             row
                         })
                         .collect::<Vec<_>>()
