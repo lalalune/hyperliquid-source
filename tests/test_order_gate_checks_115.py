@@ -360,5 +360,26 @@ class ExactStoredFieldControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             t.margin_expected(margin)
 
+class LcgBoundRangeControls(unittest.TestCase):
+    def test_nonpositive_bound_refuses(self):
+        # below() exact-checked the bound type but not its
+        # range: below(0) crashed raw with ZeroDivisionError
+        # after advancing the state, below(-5) returned -4
+        # (a negative "below" value pick() indexes from the
+        # end), and pick(())/pick([]) crashed the same way.
+        # Positive bounds and picks behave the same.
+        self.assertEqual(t.Lcg(7).below(10), t.Lcg(7).below(10))
+        self.assertEqual(t.Lcg(7).pick((5,)), 5)
+        for bound in (0, -1, -5):
+            rng = t.Lcg(7)
+            state = rng.s
+            with self.assertRaisesRegex(ValueError, 'positive'):
+                rng.below(bound)
+            self.assertEqual(rng.s, state)
+        for items in ((), []):
+            with self.assertRaisesRegex(ValueError, 'positive'):
+                t.Lcg(7).pick(items)
+
+
 if __name__ == "__main__":
     unittest.main()
