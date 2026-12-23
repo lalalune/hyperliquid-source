@@ -1,0 +1,189 @@
+"""RE-002 node 115: drop glue on the rust-core-p04 list, rebuilt from recovered state types.
+
+--build     cargo build of harness/ (rustc 1.95.0, release, overflow checks, ThinLTO, jemalloc; 16, 1, 4 and 64 codegen units).
+--match     with --build: compare each core/alloc function of the post-ThinLTO objects with every complete .text FDE
+            that no other packet covers, resolve every relocation against node memory, write bodies.bin and windows.json.
+--trim      drop records whose extent another packet registered in the meantime, repack bodies.bin, refresh the counts.
+--register  write the registry shard and the evidence digests from windows.json.
+--verify    recompare windows.json and bodies.bin with the captured bytes (no compiler needed).
+The captured binary is read, never executed. Run from the repository root.
+"""
+import bisect, collections, hashlib, json, os, subprocess, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+HERE = Path(__file__).resolve().parent
+REL = str(HERE.relative_to(ROOT))
+sys.path[:0] = [str(ROOT / "tools"), str(HERE)]
+from byte_progress import compare, load_registry
+
+SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ELF = ROOT / "artifacts/node/115/hl-node"
+SHARD = "research/byte-windows/rust-core-p04-drops.json"
+PREFIX = "node115-p04-drop-"
+BINS = sorted(p.stem for p in (HERE / "harness/src/bin").glob("*.rs"))
+MIN_BYTES = 40
+PROFILES = ["release", "cgu1", "cgu4", "cgu64"]  # 16, 1, 4 and 64 codegen units
+SKIP = ("tikv", ".std-", "compiler_builtins", "addr2line", "gimli", "miniz", ".object-")
+# Uncompared functions allocated to this work item; an unresolved callee is accepted only for these.
+PART = {int(x, 16) for x in (HERE / "allocation.txt").read_text().split()}
+digest = lambda b: hashlib.sha256(b).hexdigest()
+
+
+def build():
+    tgt = Path(os.environ.get("P04_TARGET", ROOT / "work/p04-drops-target"))
+    env = dict(os.environ, CARGO_TARGET_DIR=str(tgt), RUSTFLAGS="-C save-temps")
+    out = []
+    for prof in PROFILES:
+        for old in (tgt / prof / "deps").glob("*.rcgu.o"): old.unlink()
+        for b in BINS: (HERE / "harness/src/bin" / (b + ".rs")).touch()
+        subprocess.run(["cargo", "+1.95.0", "build", "--profile", prof, "--locked"], cwd=HERE / "harness", env=env, check=True)
+        out += [p for b in BINS for p in sorted((tgt / prof / "deps").glob(b + "-*.rcgu.o")) if not any(x in p.name for x in SKIP)]
+    return out
+
+
+def label(d):
+    for b in BINS: d = d.replace(b + "::common::", "").replace(b + "::", "")
+    return d
+
+
+def owner(d):
+    if d.startswith("core::ptr::drop_in_place<serde_json") or d.startswith("core::ptr::drop_in_place<std::"): return None
+    if d.startswith("core::ptr::drop_in_place<"): return "rust-core"
+    if d.startswith(("<alloc::", "alloc::")): return "rust-alloc"
+
+
+def classify(h):
+    """Reference state of one candidate: equal, open (callee body not reproduced) or None (contradicted)."""
+    dest = collections.defaultdict(set); state = "equal"
+    for r in h["resolution"]:
+        if r["outcome"] == "equal": continue
+        if not (r["detail"].startswith("callee ") or r["detail"] in ("unsized code symbol", "section offset in code")): return None
+        dest[r["symbol"] or r["offset"]].add(r["field_target"]); state = "open"
+    named = {s: d for s, d in dest.items() if isinstance(s, str)}
+    if any(len(d) != 1 for d in named.values()) or len({next(iter(d)) for d in named.values()}) != len(named): return None
+    return state
+
+
+def summary(recs):
+    size = lambda x: {"windows": len(x), "bytes": sum(r["end"] - r["start"] for r in x)}
+    return {**size(recs), "raw_equal_bytes": sum(r["raw_equal_bytes"] for r in recs),
+        "every_reference_equal": size([r for r in recs if r["references"] == "equal"]),
+        "some_callee_not_reproduced": size([r for r in recs if r["references"] == "open"])}
+
+
+def others():
+    return sorted((w["start"], w["end"]) for w in load_registry(ROOT)["windows"] if w["target"] == "node115" and not w["id"].startswith(PREFIX))
+
+
+def trim():
+    doc = json.loads((HERE / "windows.json").read_text()); old = (HERE / "bodies.bin").read_bytes()
+    iv = others(); st = [x[0] for x in iv]; blob = b""; at = {}; recs = []
+    for r in doc["records"]:
+        i = bisect.bisect_right(st, r["start"])
+        if (i and iv[i - 1][1] > r["start"]) or (i < len(iv) and iv[i][0] < r["end"]): print("covered by another packet:", hex(r["start"])); continue
+        b = old[r["source_offset"]:r["source_offset"] + r["end"] - r["start"]]
+        if b not in at: at[b] = len(blob); blob += b
+        recs.append({**r, "source_offset": at[b]})
+    doc["records"] = recs; doc["summary"] = {**doc["summary"], **summary(recs)}
+    (HERE / "bodies.bin").write_bytes(blob); (HERE / "windows.json").write_text(json.dumps(doc, indent=1) + "\n")
+    print(json.dumps(doc["summary"], indent=1))
+
+
+def match(paths):
+    import relnode
+    from relobj import members, demangle, strip
+    node = relnode.Node(); objs = [o for p in paths for o in members(p)]; lk = relnode.Linker(node, objs, label)
+    iv = others(); st = [x[0] for x in iv]
+    def free(a, b):
+        i = bisect.bisect_right(st, a)
+        return not ((i and iv[i - 1][1] > a) or (i < len(iv) and iv[i][0] < b))
+    by = collections.defaultdict(list)
+    for a, b in node.fde.items():
+        if free(a, b): by[b - a].append(a)
+    seen = set(); best = {}; contradicted = set(); unresolved = set()
+    for ob in objs:
+        for k, nm, body, rels in ob.funcs():
+            lab = label(demangle(nm)); own = owner(lab)
+            if not own or len(body) not in by or len(body) < MIN_BYTES: continue
+            m = bytearray(body)
+            for o, *_ in rels: m[o:o + 4] = bytes(4)
+            if (nm, bytes(m)) in seen: continue
+            seen.add((nm, bytes(m)))
+            for va in by[len(body)]:
+                rows, why = lk.fields(body, rels, va)
+                if rows is None: continue
+                lk.ctx = {(id(ob), ob.sym[k][2]): va - ob.sym[k][3]}
+                res = []
+                for r, s, t, slot in rows:
+                    oc, dt = lk.resolve(ob, s, t, slot, 0, r["addend"])
+                    res.append({"offset": r["offset"], "outcome": oc, "detail": label(dt), "symbol": strip(ob.sym[s][0]), "field_target": t})
+                h = {"label": lab, "dependency": own, "binary": ob.name.split("-")[0], "relocations": [r for r, *_ in rows], "resolution": res}
+                h["references"] = classify(h)
+                if not h["references"]: contradicted.add(va); continue
+                if h["references"] == "open" and va not in PART: unresolved.add(va); continue
+                rank = (h["references"] != "equal", sum(x["outcome"] != "equal" for x in res), lab)
+                if va not in best or rank < best[va][0]: best[va] = (rank, h, body)
+    blob = b""; at = {}; recs = []
+    for va in sorted(best):
+        _, h, b = best[va]; n = len(b)
+        if b not in at: at[b] = len(blob); blob += b
+        c = compare(b, node.at(va, n), h["relocations"]); assert c["relocation_qualified"]
+        recs.append({"id": PREFIX + "%x" % va, "start": va, "end": va + n, "source_offset": at[b], "source_body_sha256": digest(b),
+            "target_body_sha256": digest(node.at(va, n)), "raw_equal_bytes": c["raw_equal_bytes"], **h})
+    doc = {"schema_version": 1, "work_item": "RE-002", "target_sha256": SHA, "captured_binary_executed": False, "binaries": BINS,
+        "summary": {**summary(recs), "rejected_addresses": {"every_candidate_contradicted": len(contradicted - unresolved - set(best)),
+            "callee_not_reproduced_outside_allocation": len(unresolved - set(best))}}, "records": recs}
+    (HERE / "bodies.bin").write_bytes(blob); (HERE / "windows.json").write_text(json.dumps(doc, indent=1) + "\n")
+    print(json.dumps(doc["summary"], indent=1))
+
+
+def register():
+    doc = json.loads((HERE / "windows.json").read_text()); ws = []
+    for i, r in enumerate(doc["records"]):
+        note = "every reference resolves to an equal body, import or data" if r["references"] == "equal" else "callee bodies not reproduced: " + ", ".join(sorted({hex(x["field_target"]) for x in r["resolution"] if x["outcome"] != "equal"}))
+        ws.append({"id": r["id"], "label": "%s (rustc 1.95.0) %s [layout-equivalent representative types; %s]" % ({"rust-core": "core", "rust-alloc": "alloc"}.get(r["dependency"], r["dependency"]), r["label"][:300], note),
+            "component": "foundation", "dependency": r["dependency"], "target": "node115", "start": r["start"], "end": r["end"],
+            "target_body_sha256": r["target_body_sha256"],
+            "source": {"path": REL + "/bodies.bin", "encoding": "binary", "offset": r["source_offset"], "length": r["end"] - r["start"], "body_sha256": r["source_body_sha256"]},
+            "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
+            "evidence": REL + "/windows.json", "relocations": {"path": REL + "/windows.json", "pointer": ["records", i, "relocations"]}})
+    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": ws}, separators=(",", ":"), ensure_ascii=False) + "\n")
+    p = ROOT / "research/byte-windows.json"; reg = json.loads(p.read_text())
+    if SHARD not in reg["shards"]: reg["shards"].append(SHARD)
+    for f in ("windows.json", "bodies.bin"): reg["evidence_sha256"][REL + "/" + f] = digest((HERE / f).read_bytes())
+    p.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + "\n")
+    print("registered", len(ws))
+
+
+def listing():
+    for r in json.loads((HERE / "windows.json").read_text())["records"]:
+        bad = sorted({(hex(x["field_target"]), x["detail"][:150]) for x in r["resolution"] if x["outcome"] != "equal"})
+        print(hex(r["start"]), r["end"] - r["start"], r["raw_equal_bytes"], r["references"], r["binary"], r["label"][:160], *("\n    " + " ".join(b) for b in bad))
+
+
+def verify():
+    """Recheck every record and one corrupted copy; returns windows, bytes, raw-equal bytes, rejected corruptions."""
+    import relnode
+    assert digest(ELF.read_bytes()) == SHA
+    node = relnode.Node(); doc = json.loads((HERE / "windows.json").read_text()); blob = (HERE / "bodies.bin").read_bytes()
+    tot = [0, 0, 0, 0]
+    for r in doc["records"]:
+        a, n = r["start"], r["end"] - r["start"]; b = blob[r["source_offset"]:r["source_offset"] + n]; t = node.at(a, n)
+        assert node.fde[a] == r["end"] and digest(b) == r["source_body_sha256"] and digest(t) == r["target_body_sha256"], r["id"]
+        c = compare(b, t, r["relocations"]); assert c["relocation_qualified"] and c["raw_equal_bytes"] == r["raw_equal_bytes"], r["id"]
+        assert classify(r) == r["references"], r["id"]
+        mask = {x["offset"] + k for x in r["relocations"] for k in range(-3, 4)}
+        bad = bytearray(t); bad[next(i for i in range(n) if i not in mask)] ^= 255
+        tot = [tot[0] + 1, tot[1] + n, tot[2] + c["raw_equal_bytes"], tot[3] + (not compare(b, bytes(bad), r["relocations"])["relocation_qualified"])]
+    return tuple(tot)
+
+
+if __name__ == "__main__":
+    paths = build() if "--build" in sys.argv else sorted(Path(os.environ["P04_OBJECTS"]).glob("*.o")) if "P04_OBJECTS" in os.environ else None
+    if "--match" in sys.argv: match(paths)
+    if "--trim" in sys.argv: trim()
+    if "--list" in sys.argv: listing()
+    if "--register" in sys.argv: register()
+    if "--verify" in sys.argv: print("windows %d bytes %d raw-equal %d corrupted copies rejected %d" % verify())
