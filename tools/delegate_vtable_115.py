@@ -397,39 +397,37 @@ def get_option_id(option_name, delegate_name):
 def configure_option(value_flags, delegate, this_name, delegate_name):
     if type(value_flags) is not int or type(this_name) is not str or type(delegate_name) is not str:
         raise ValueError('configure_option requires exact int value_flags and str names')
-    """ConfigureOption (slot 0x18) guards, in order.
+    """ConfigureOption / AreEquivalent (slot 0x18, 0x609dc40) guards, in order.
 
     value_flags is the value struct's +0x2c byte; delegate is the
-    delegate object (None when null); this_name/delegate_name are
-    the two names compared through slot 0x78. Returns
-    (action, code, new_name):
-      ("return", 1, None) -- value_flags <= 1, or out == delegate,
-          or the names match;
-      ("return", 0, None) -- the delegate is null;
-      ("forward", None, "id") -- the names mismatch and
-          value_flags > 2: the option name is rewritten to "id"
-          and the binary forwards to Configurable 0x60996a0;
-      ("return", 1, "id") -- the names mismatch and
-          value_flags <= 2: the name is rewritten to "id" and it
-          returns 1.
+    delegate object (None or 64-bit zero when null); this_name and
+    delegate_name are the two names compared through slot 0x78.
+    Returns (action, code, new_name):
+      ("return", 1, None) -- value_flags <= 1, or the names match
+          with value_flags <= 2;
+      ("return", 0, None) -- the delegate is null (0x609dc7b);
+      ("return", 0, "id") -- the names mismatch (0x609dd01 je 0x609ddcd):
+          the mismatch name is overwritten with "id" and 0 is returned;
+      ("forward", None, None) -- the names match and value_flags > 2
+          (0x609dd0a cmpb $0x2 / ja 0x609dd40 -> jmp 0x60996a0).
     """
     # cmpb $0x1,0x2c(%rsi) / jbe and cmpb $0x2,0x2c(%r12) / ja:
     # only the low byte of the +0x2c flags is ever compared.
     value_flags &= 0xFF
     if value_flags <= 1:
         return ("return", 1, None)
-    if delegate is None:
+    if delegate is None or (type(delegate) is int and (delegate & MASK64) == 0):
         return ("return", 0, None)
-    if this_name == delegate_name:
-        return ("return", 1, None)
+    if this_name != delegate_name:
+        return ("return", 0, "id")
     if value_flags > 2:
-        return ("forward", None, "id")
-    return ("return", 1, "id")
+        return ("forward", None, None)
+    return ("return", 1, None)
 
 
 def set_option(kind_byte, changeable, option_name):
-    if type(kind_byte) is not int or type(option_name) is not str:
-        raise ValueError('set_option requires exact int kind_byte and str option name')
+    if type(kind_byte) is not int or type(changeable) not in (int, bool) or type(option_name) is not str:
+        raise ValueError('set_option requires exact int kind_byte, int/bool changeable, and str option name')
     """SetOption (slot 0x50) dispatch on the value kind byte (+0x04)
     and the changeable flag (bit 0 of the byte at +0xb1; a bool
     still works). Returns:
@@ -535,8 +533,8 @@ def posix_clock_now(tv_sec, tv_usec):
 
 
 def emulated_clock_now(flag_set, wrapped_now, offset):
-    if type(wrapped_now) is not int or type(offset) is not int:
-        raise ValueError('emulated_clock_now requires exact int wrapped_now and offset')
+    if type(flag_set) not in (int, bool) or type(wrapped_now) is not int or type(offset) is not int:
+        raise ValueError('emulated_clock_now requires exact int/bool flag_set and int wrapped_now/offset')
     """EmulatedSystemClock slot 0x98 (0x60259e0): when the flag byte
     at +0x48 is clear, call the wrapped clock's (at +0x20) slot
     0x98; return that result plus the offset at +0x40 (0 when the
@@ -551,19 +549,28 @@ def unwrap_chain(slot98_chain):
     if type(slot98_chain) is not list:
         raise ValueError('unwrap_chain requires exact list chain')
     """SystemClockWrapper slot 0x98 (0x5d4d490): walk the +0x20
-    chain, comparing each level's slot-0x98 against the GOT slot
-    0x64ecf80 (0x5d4d490 itself), 10 levels unrolled, then tail-jump
-    to the innermost slot-0x98.
+    chain across 8 unrolled comparisons (0x5d4d4a2..0x5d4d533)
+    against GOT slot 0x64ecf80 (0x5d4d490 itself), then
+    unconditionally tail-jump to the 9th level's slot-0x98
+    (0x5d4d538..0x5d4d53f).
 
     slot98_chain is the list of slot-0x98 function addresses from
     the outermost wrapper inward. Returns the address the binary
-    tail-jumps to: the first level whose slot-0x98 is not the
-    unwrap itself, or the innermost level's slot-0x98 when every
-    level in the chain is the unwrap (None for an empty chain).
+    tail-jumps to: the first of the first 9 levels whose slot-0x98
+    differs from 0x5d4d490 (compared at 64-bit width), or the 9th
+    level when the first 8 all equal 0x5d4d490 (None for an empty
+    chain).
     """
-    for fn in slot98_chain[:10]:
-        if fn != SLOT98_UNWRAP_SCW:
-            return fn
     if not slot98_chain:
         return None
-    return slot98_chain[min(len(slot98_chain), 10) - 1]
+    limit = min(len(slot98_chain), 9)
+    for idx in range(limit - 1):
+        fn = slot98_chain[idx]
+        if type(fn) is not int:
+            raise ValueError('unwrap_chain entries must be exact int addresses')
+        if (fn & MASK64) != SLOT98_UNWRAP_SCW:
+            return fn & MASK64
+    last = slot98_chain[limit - 1]
+    if type(last) is not int:
+        raise ValueError('unwrap_chain entries must be exact int addresses')
+    return last & MASK64
