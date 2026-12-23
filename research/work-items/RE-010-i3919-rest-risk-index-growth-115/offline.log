@@ -1,0 +1,25 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+vectors 183 allocator calls {'alloc': 104, 'free': 18, 'realloc': 59}
+functions reached 0x3ddd030 0x3ec5ea0 0x3ec8f90 0x3edd8e0 0x3ee4340 0x43bd550 0x4483bb0 0x44875a0
+arms not entered 0x3ec6117 0x3ec933a
+same-size rehash entered and not replayed, stops at 0x3edda69
+instruction mutations detected 14
+  0x3ec6099 vector-full stopped: vector-full: ['realloc:144>7056'] 98 3 16 11 3
+  0x3ec60c8 vector-full stopped: vector-full: ['realloc:144>256'] 4 3 16 11 3
+  0x3ec60b4 vector-full stopped: vector-full: ['realloc:144>216'] 3 3 16 11 3
+  0x3ec60b6 vector-full stopped: vector-full: ['realloc:144>216'] 3 3 16 11 3
+  0x3edd92f table-full-8 stopped: undecodable opcode 0xf at 0x3edda69
+  0x3edd9e7 table-full-8 stopped: table-full-8: ['alloc:96', 'free:88'] 8 8 16 6 8
+  0x3edde79 table-full-8 stopped: table-full-8 lookup 100
+  0x3edde16 table-full-8 stopped: table-full-8 lookup 100
+  0x3ddd074 table-full-8 stopped: free of a tracked block 0x600040240 87
+  0x3edd94c table-full-4 stopped: table-full-4: ['alloc:124', 'free:52'] 4 4 12 3 4
+  0x3ec916f users stopped: read outside every mapping: 0x0
+  0x3ee438f users stopped: undecodable opcode 0xf at 0x3ee44c9
+  0x3ee48d9 users stopped: user lookup 0
+  0x3ee4871 users stopped: user lookup 1
+vectors.tsv sha256 dd39520bf582e2058c7ef1fc6f5f18fbbc668c99831104f3d9e5883f44bcbe9d
+rust: test forty_users_match_115_at_every_growth_step ... ok
+rust: test one_user_on_forty_assets_matches_115_at_every_growth_step ... ok
+rust: test result: ok. 3 passed
+rust: test the_chains_cross_every_growth_step_115_took ... ok
