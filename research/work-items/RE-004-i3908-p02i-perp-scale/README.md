@@ -52,3 +52,7 @@ Relocation fields are masked in the comparison. `census.py --operands` prints, f
 compiled symbol and the place #115 refers to (power table, `sdallocx` GOT slot, the `l1/src/perp_meta.rs`
 Location, `unwrap_failed`, the record drop `0x50ee900` and `_Unwind_Resume`); they were read, not linked.
 The record drop `0x50ee900` is registered elsewhere and is not credited here.
+
+## Panic location (2026-12-23)
+
+The one Location operand of 0x50e9eb0 (record 0x64768a8) is l1/src/perp_meta.rs:163:38 in node 115. The harness first reported it from l1/src/lib.rs. The Meta/Asset types and the lookup unwrap now sit in harness/l1/src/perp_meta.rs, with the unwrap on line 163, column 38 (set by padding; the other lines of that node file are not recovered). The body is unchanged: census --verify --rebuild still gives 854 B, 0 differences outside relocation fields, and tools/panic_locations_115.py reports no location missing from harness code (offline.log, 2026-12-23 section).
