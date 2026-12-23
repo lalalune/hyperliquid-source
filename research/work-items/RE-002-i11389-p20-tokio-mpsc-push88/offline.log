@@ -1,0 +1,30 @@
+RE-002 #11389 p20 tokio-mpsc-push88 offline log (static; no node execution)
+$ rustc -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ two clean builds (target removed; build.py --build): sha256 of bodies.bin, bodies.json
+767aa302c25d6089693a23b17f73ffb29408e2157cb3f99914f96c67ab27f959  research/work-items/RE-002-i11389-p20-tokio-mpsc-push88/bodies.bin
+092b0835e1ff866f62df15b3a24e9f2f1ec0888485d311e19e2c265820f88cd5  research/work-items/RE-002-i11389-p20-tokio-mpsc-push88/bodies.json
+second build:
+767aa302c25d6089693a23b17f73ffb29408e2157cb3f99914f96c67ab27f959  research/work-items/RE-002-i11389-p20-tokio-mpsc-push88/bodies.bin
+092b0835e1ff866f62df15b3a24e9f2f1ec0888485d311e19e2c265820f88cd5  research/work-items/RE-002-i11389-p20-tokio-mpsc-push88/bodies.json
+identical
+$ python3 research/work-items/RE-002-i11389-p20-tokio-mpsc-push88/build.py --match
+{
+ "windows": 1,
+ "replaced": 0,
+ "new": 1,
+ "bytes": 533,
+ "raw_equal_bytes": 511,
+ "replaced_non_relocation_differences": 0,
+ "by_role_length": {
+  "list_push/533": 1
+ },
+ "compiled_bodies": 224,
+ "rejected": 0,
+ "callee_conflicts": 0,
+ "relocation_fields": 7
+}
+$ python3 research/work-items/RE-002-i11389-p20-tokio-mpsc-push88/verify.py
+{"records_verified": 1, "raw_equal_bytes": 511, "relocation_fields": 7, "other_body_rejections": 0, "mutation_rejections": 3, "replaced_candidates_still_partial": 0, "data_checks": 0, "confirmed_other_packet_windows": 0, "caller_checks": 1, "bytes": 533}
+$ python3 overlaps.py
+191479 windows 0 overlaps
