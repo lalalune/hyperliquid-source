@@ -49,3 +49,7 @@ $ python3 -B research/work-items/RE-002-node115-trading-state-encoders/rebuild.p
 {"by_code": 132, "by_literals": 46, "bytes": 117877, "checked_operands": 243, "distinct_bodies": 45, "first-party bytes": 51735, "first-party functions": 50, "functions": 178, "raw_equal": 110387, "recorded_operands": 1893, "vendored-crates bytes": 66142, "vendored-crates functions": 128}
 rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}
 registered functions, bytes: 178 117877
+$ python3 -B research/work-items/RE-002-node115-trading-state-encoders/rebuild.py --build $TMPDIR/full6 --write   (2026-12-23: no LevelSummary root, SeqMap via serde_seq; cargo output omitted)
+{"by_code": 132, "by_literals": 48, "bytes": 120527, "checked_operands": 259, "distinct_bodies": 46, "first-party bytes": 54385, "first-party functions": 52, "functions": 180, "raw_equal": 112793, "recorded_operands": 1949, "vendored-crates bytes": 66142, "vendored-crates functions": 128}
+rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}
+registered functions, bytes: 180 120527
