@@ -48,6 +48,18 @@ EXT_RET = 0xE000000000000000
 
 
 
+
+def _pinned(name, expected):
+    # DIGEST is the node binary digest, TAG_BASE/
+    # TAG_COUNT/DEFAULT_INDEX the 92-entry tag table
+    # shape and EMPTY_WORD/VEC_STRIDE/NEST_FIELD the
+    # reconstruction knobs: rebound, another binary
+    # verified, a tag indexed another arm, or the
+    # model spelled an empty word/stride/nest field 0.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 _MISSING = object()
 
 
@@ -78,6 +90,7 @@ class Image:
     """File-backed section bytes keyed by linked virtual address."""
 
     def __init__(self, path=TARGET):
+        _pinned('DIGEST', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
         digest = hashlib.sha256()
         with open(path, 'rb') as fh:
             for block in iter(lambda: fh.read(1 << 20), b''):
@@ -397,6 +410,9 @@ class Emu:
 def tag_index(tag):
     if type(tag) is not int:
         raise ValueError('tag_index requires exact int tag')
+    _pinned('TAG_BASE', 134)
+    _pinned('TAG_COUNT', 92)
+    _pinned('DEFAULT_INDEX', 20)
     if not 0 <= tag < TAG_BASE + TAG_COUNT:
         # The discriminant is an unsigned first word indexing a
         # 92-entry table: a negative tag is not a low/default tag,
@@ -505,6 +521,12 @@ class Knobs:
     """Constants of the reconstruction; controls perturb one at a time."""
 
     def __init__(self, **kw):
+        _pinned('TAG_BASE', 134)
+        _pinned('DEFAULT_INDEX', 20)
+        _pinned('EMPTY_WORD', 418)
+        _pinned('VEC_STRIDE', 56)
+        _pinned('NEST_FIELD', 32)
+        _pinned('TAG_COUNT', 92)
         self.base = TAG_BASE
         self.default = DEFAULT_INDEX
         self.empty = EMPTY_WORD
