@@ -121,6 +121,31 @@ check(cb2.disposed and not cb2.destroyed,
 check(cb2.use_count == 0 and cb2.weak_count == 1,
       "cold path leaves use 0, weak 1")
 
+# (1,1) fast path zeroes use_count and weak_count BEFORE calling dispose()
+# (0x5d35117 movq $0, 0x8(%rdi) precedes 0x5d35124 call *0x10(%rax)).
+seen_counts = []
+class ObservingCB(m.ControlBlock):
+    def dispose(self, trace):
+        seen_counts.append((self.use_count, self.weak_count))
+        super().dispose(trace)
+cb_fast = ObservingCB(object())
+m.SharedPtr(object(), cb_fast).release([])
+check(seen_counts == [(0, 0)], "(1,1) fast path zeroes counts before dispose")
+
+# Cold last-use path (0x5d35070) reloads weak_count AFTER dispose():
+# if dispose() drops a self-held weak_ptr (2 -> 1), weak drops 1 -> 0 and destroy runs.
+class SelfWeakCB(m.ControlBlock):
+    def dispose(self, trace):
+        super().dispose(trace)
+        self.weak_count -= 1
+cb_cold = SelfWeakCB(object())
+cb_cold.weak_count = 2
+m.SharedPtr(object(), cb_cold).release([])
+check(cb_cold.disposed and cb_cold.destroyed,
+      "cold path destroys block when dispose() drops weak 2 -> 1")
+check((cb_cold.use_count, cb_cold.weak_count) == (0, 0),
+      "cold path post-dispose weak decrement reaches 0")
+
 # Null control block release is a no-op.
 t = []
 m.SharedPtr(None, None).release(t)
