@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-re006-i3915-spot-unlink-58e1400",
+      "target": "node115",
+      "component": "orderbook",
+      "comparison_mode": "extent-mismatch",
+      "start": 93197312,
+      "end": 93200180,
+      "label": "Spot waiting and resting unlink, large context (unmatched caller projection)",
+      "target_body_sha256": "e978a87b5223ae9319a66a1b651849d36df81823cda84d9e0a688bffc74e9827",
+      "evidence": "research/work-items/RE-006-node115-i3915-step2-b/records.json",
+      "source": {
+        "path": "research/work-items/RE-006-node115-i3915-step2-b/unplaced.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 3175,
+        "body_sha256": "d5f153f36af08bff4847482496bcd334e21e872fb643ff0e05dd6635229b2201"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO caller with projected helper interfaces",
+      "boundary_basis": "Complete node 115 .text FDE, decoded incoming cancel call, full object STT_FUNC and paired interpreter paths"
+    },
+    {
+      "id": "node115-re006-i3915-spot-unlink-58e1f40",
+      "target": "node115",
+      "component": "orderbook",
+      "comparison_mode": "extent-mismatch",
+      "start": 93200192,
+      "end": 93203060,
+      "label": "Spot waiting and resting unlink, small context (unmatched caller projection)",
+      "target_body_sha256": "34c675f2dda0a756f173c72ca26313f16e6d15d5055fd03dc712484d806e5137",
+      "evidence": "research/work-items/RE-006-node115-i3915-step2-b/records.json",
+      "source": {
+        "path": "research/work-items/RE-006-node115-i3915-step2-b/unplaced.bin",
+        "encoding": "binary",
+        "offset": 3175,
+        "length": 3175,
+        "body_sha256": "83eb7d741904587b347ca7b55b3a4c15c4f523c448a34db22dc63a599fcb6f80"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO caller with projected helper interfaces",
+      "boundary_basis": "Complete node 115 .text FDE, decoded incoming cancel call, full object STT_FUNC and paired interpreter paths"
+    }
+  ]
+}

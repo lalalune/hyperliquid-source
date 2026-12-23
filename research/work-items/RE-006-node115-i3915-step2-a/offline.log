@@ -1,0 +1,31 @@
+python3 -B research/work-items/RE-006-node115-i3915-step2-a/verify.py
+RE-006-node115-i3915-step2-a base 73eb63e2fdfedda0ee6f19f0279163ceaad502af target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Linux x86_64 Python 3.14.10 Capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Cembed-bitcode=yes -Ccodegen-units=16 --crate-type=rlib -Crelocation-model=pie side.rs
+rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Cembed-bitcode=yes --extern side=libside.rlib -Clto=thin -Csave-temps --emit=obj,link -Clink-arg=-Wl,--unresolved-symbols=ignore-all main.rs
+rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes --cfg model side.rs -o fixtures
+two serial fresh builds, identical selected objects
+0x5911dd0 -> 0x50bdcd0  raw 1014/1048  outside RELA 1012/1012  placed 1048/1048  calls 9  instructions 234
+0x50bdcd0  prior raw SHA-256 3337afd58015728355332035cb9d655ba5727cbf735412d715393ca874dc0b0a  placed differences 36 -> 0 (18 stack operands)
+0x5912740 -> 0x50be0f0  raw 1014/1048  outside RELA 1012/1012  placed 1048/1048  calls 9  instructions 234
+0x50be0f0  prior raw SHA-256 3337afd58015728355332035cb9d655ba5727cbf735412d715393ca874dc0b0a  placed differences 36 -> 0 (18 stack operands)
+0x23f5460 -> 0x22efec0  raw 920/949  outside RELA 917/917  placed 949/949  calls 8  instructions 194
+static controls rejected {'single_bit': 3045, 'wrong_addend': 26, 'shifted_binding': 18, 'wrong_extent': 6}
+0x5911dd0  126 projections agree  156 nonempty clones  116 releases  40 priority errors  6 controls detected
+0x5912740  126 projections agree  156 nonempty clones  116 releases  40 priority errors  6 controls detected
+0x23f5460  126 projections agree  156 nonempty clones  116 releases  40 priority errors  6 controls detected
+records.json 83917 fbdd980a5143dc90fb6c4b269d9119f01dfcba98fc78032b2cc4b32ee92b6d6e
+candidates.json 3278 7cc4415e016c6b399eef1bf4ddc9289f7e03c737f9d793097f0acb17cd91a075
+traces.json 87924 c63e940d87db47715acd51c0e11059d8d1abc288672e2765e9f73811f596cba3
+bodies.bin 3045 0619d1264db4d9b979aeaa4c7c0f9ccdf08d1afeb385ff555b8c5277e72b0779
+placed.bin 3045 04e1390650fad9262e80f8fe796a747c14304c4c596ae50f99e7a40e6afad47c
+placed-candidates.json 6828 8e5d3e06f3a2e24d9998fc6ab279f7e40a1aafa51dfc039dca2558cf2fa6bca7
+rustfmt +1.95.0 --edition 2021 --check research/work-items/RE-006-node115-i3915-step2-a/*.rs
+rustfmt OK
