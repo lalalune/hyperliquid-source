@@ -1,0 +1,37 @@
+{
+ "auto_readme": {
+  "title": "RE-002 #11389 #3929: functions of node #115 from the thinlto-wave5-census harness at other codegen-unit counts",
+  "issues": "#11389, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "thinlto_w5_btree-u8": {
+   "manifest": "../RE-002-node115-thinlto-wave5-census/w5_btree/Cargo.toml",
+   "package": "thinlto_w5_btree",
+   "target": "thinlto_w5_btree",
+   "cargo": [
+    "--bin",
+    "thinlto_w5_btree"
+   ],
+   "units": 8
+  }
+ },
+ "bindings": {
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_16thinlto_w5_btree(\\.llvm\\.\\d+)?$": "0x159f130",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RNvMs4_NtCs[0-9A-Za-z]+_5alloc7raw_vecNtB5_11RawVecInner11finish_growCs[0-9A-Za-z]+_16thinlto_w5_btree(\\.llvm\\.\\d+)?$": "0x14cab60",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_16thinlto_w5_btree(\\.llvm\\.\\d+)?$": "0x14cac50",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x159a520",
+   "build": "thinlto_w5_btree-u8",
+   "symbol": "^_RNvXsg_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeSeq3endCs[0-9A-Za-z]+_16thinlto_w5_btree(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<rmp_serde::encode::MaybeUnknownLengthCompound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config:",
+   "dependency": "vendored-crates"
+  }
+ ]
+}
