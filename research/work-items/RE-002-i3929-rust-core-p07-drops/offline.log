@@ -1,5 +1,5 @@
 RE-002 rust-core drop glue (rust-core-p07): raw log (static only; the captured binary is never executed)
-2026-12-23T12:19Z
+2026-12-23T13:16Z
 
 $ rustc +1.95.0 -V
 rustc 1.95.0 (59807616e 2026-04-14)
@@ -7,10 +7,11 @@ rustc 1.95.0 (59807616e 2026-04-14)
 $ sha256sum artifacts/node/115/hl-node
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
 
-$ sha256sum research/work-items/RE-002-i3929-rust-core-p07-drops/drops.rs research/work-items/RE-002-i3929-rust-core-p07-drops/drops_cgu4.rs research/work-items/RE-002-i3929-rust-core-p07-drops/drops_sort48.rs research/work-items/RE-002-i3929-rust-core-p07-drops/ws304/Cargo.toml research/work-items/RE-002-i3929-rust-core-p07-drops/ws304/Cargo.lock research/work-items/RE-002-i3929-rust-core-p07-drops/ws304/l/Cargo.toml research/work-items/RE-002-i3929-rust-core-p07-drops/ws304/l/src/lib.rs research/work-items/RE-002-i3929-rust-core-p07-drops/ws304/b/Cargo.toml research/work-items/RE-002-i3929-rust-core-p07-drops/ws304/b/src/main.rs research/work-items/RE-002-i3929-rust-core-p07-drops/l4/Cargo.toml research/work-items/RE-002-i3929-rust-core-p07-drops/l4/Cargo.lock research/work-items/RE-002-i3929-rust-core-p07-drops/l4/src/main.rs research/work-items/RE-002-i3929-rust-core-p07-drops/controls/kbt_only.rs research/work-items/RE-002-i3929-rust-core-p07-drops/controls/run.sh research/work-items/RE-002-i3929-rust-core-p07-drops/build.sh research/work-items/RE-002-i3929-rust-core-p07-drops/select.json research/work-items/RE-002-i3929-rust-core-p07-drops/pack.py
+$ sha256sum research/work-items/RE-002-i3929-rust-core-p07-drops/drops.rs research/work-items/RE-002-i3929-rust-core-p07-drops/drops_cgu4.rs research/work-items/RE-002-i3929-rust-core-p07-drops/drops_sort48.rs research/work-items/RE-002-i3929-rust-core-p07-drops/collect324.rs research/work-items/RE-002-i3929-rust-core-p07-drops/ws304/Cargo.toml research/work-items/RE-002-i3929-rust-core-p07-drops/ws304/Cargo.lock research/work-items/RE-002-i3929-rust-core-p07-drops/ws304/l/Cargo.toml research/work-items/RE-002-i3929-rust-core-p07-drops/ws304/l/src/lib.rs research/work-items/RE-002-i3929-rust-core-p07-drops/ws304/b/Cargo.toml research/work-items/RE-002-i3929-rust-core-p07-drops/ws304/b/src/main.rs research/work-items/RE-002-i3929-rust-core-p07-drops/l4/Cargo.toml research/work-items/RE-002-i3929-rust-core-p07-drops/l4/Cargo.lock research/work-items/RE-002-i3929-rust-core-p07-drops/l4/src/main.rs research/work-items/RE-002-i3929-rust-core-p07-drops/controls/kbt_only.rs research/work-items/RE-002-i3929-rust-core-p07-drops/controls/run.sh research/work-items/RE-002-i3929-rust-core-p07-drops/build.sh research/work-items/RE-002-i3929-rust-core-p07-drops/select.json research/work-items/RE-002-i3929-rust-core-p07-drops/pack.py
 f1cd413553d56676d7abc2ee3248bceca6c00e960bf0cfdeb4c9e9153771acb3  research/work-items/RE-002-i3929-rust-core-p07-drops/drops.rs
 7933b9499238fd7427930d4354b6db05091c295bfef1ac08db9e97e0a15a1365  research/work-items/RE-002-i3929-rust-core-p07-drops/drops_cgu4.rs
 54d4cc935120e4889541fd963a7d57f30cfdd012f89cd4efc30190b6f83502b2  research/work-items/RE-002-i3929-rust-core-p07-drops/drops_sort48.rs
+7738ab65d3a2b5a4a2166c0ed442ce05db921bb09cf3ac0af6b0c7fb8fda576d  research/work-items/RE-002-i3929-rust-core-p07-drops/collect324.rs
 a8d0e10b6fca8fa3df776419f8cabc49f6269b11df2a4d1e26099c3c1388d85c  research/work-items/RE-002-i3929-rust-core-p07-drops/ws304/Cargo.toml
 8a7679118d3772170b846321417770b647e062f7c0f5e59832bb30f6b569f317  research/work-items/RE-002-i3929-rust-core-p07-drops/ws304/Cargo.lock
 4551979c0da4e9931ba90643d1d26e75a5f2ae2c27718255d0d43f8296b60724  research/work-items/RE-002-i3929-rust-core-p07-drops/ws304/l/Cargo.toml
@@ -22,9 +23,9 @@ a8d0e10b6fca8fa3df776419f8cabc49f6269b11df2a4d1e26099c3c1388d85c  research/work-
 c996f05bc09181639e409c57bdbcb37f93b736d07e633f29aa9853207c19c2b6  research/work-items/RE-002-i3929-rust-core-p07-drops/l4/src/main.rs
 9504485c66fa85d15213cef054e1022791d1a02aa61723ecb40a4f15dc70b23a  research/work-items/RE-002-i3929-rust-core-p07-drops/controls/kbt_only.rs
 c8963c81708004b5d9101b0fc5ca6d1a43c6792c83ae62d8003a797e62a8014a  research/work-items/RE-002-i3929-rust-core-p07-drops/controls/run.sh
-afcd9f968f70825af043a26762d62c88c34aa79f7fe98f9544c7cc836cef0135  research/work-items/RE-002-i3929-rust-core-p07-drops/build.sh
-795209364c08e40f2b75ff371c50b1a0855bd959640a42221bd30cdb1ebd9f3a  research/work-items/RE-002-i3929-rust-core-p07-drops/select.json
-863a1eeaa6fa713648d2877bdb32f056ccd6827d739338bdb54083c199fc34cc  research/work-items/RE-002-i3929-rust-core-p07-drops/pack.py
+d8f5fdf7e0cc203faa34e370b4ab6001474b74d83c65374938876014e0d2184f  research/work-items/RE-002-i3929-rust-core-p07-drops/build.sh
+77a34d5b24d4421e30139382ea8ebfaf2b038ed1a75d2322c1082896460689eb  research/work-items/RE-002-i3929-rust-core-p07-drops/select.json
+4e685a5d590c3a1058b6dbaa8df8ac1ad28b01e92072e33088a362f2b9bffca3  research/work-items/RE-002-i3929-rust-core-p07-drops/pack.py
 
 $ sh research/work-items/RE-002-i3929-rust-core-p07-drops/build.sh TMPDIR/p07drops
 70a22c4b708bffd7b3783049c18cdf174d1339552c3d6984c53f2c5220823ec3  drops.drops.87d191fc55fe0067-cgu.00.rcgu.o
@@ -83,8 +84,24 @@ eda4cfc8fb4f42c0ae0b516a81589216ca1761d7c1e8dbc0e4c8bff8421f40bd  ws304/l-cgu.06
 b7c686c6a531c9c180f499c504d31424dd129d08004fb2018f349bca5e4ac1e4  ws304/l-cgu.11.o
 df55d77dc4dad537981e65e325d118e2e4cc4d61d6f39df18222e7dde7cc4efc  ws304/l-cgu.12.o
 42cd7244bc0005ed4d322c24efcfb4af23db8acff8f02ca34264b51730d4bbe5  l4/l4-cgu.0.o
+3b828dd618e4e098c80f9e310107c7300bacfa404b51730ee2f61f2f926eedf2  collect/drops.drops.87d191fc55fe0067-cgu.00.rcgu.o
+3a06b5182f459693df53e836d0d00a1a8d84febbfe0c8c41b055f6468f32e7c9  collect/drops.drops.87d191fc55fe0067-cgu.01.rcgu.o
+75ae9608cec8ef7b1a59a859bf3c754e31b35252edef060391557adbd03aa74e  collect/drops.drops.87d191fc55fe0067-cgu.02.rcgu.o
+05491959530d7be232f16c1dc23cee391234c01d78b227c0dec48b7ee4f53249  collect/drops.drops.87d191fc55fe0067-cgu.03.rcgu.o
+ee08560097086e5f046bc67bd59a638aa2cf96e8bede41d11fe4c9b8ae1e37f3  collect/drops.drops.87d191fc55fe0067-cgu.04.rcgu.o
+37251d042925ee87de306d47c402d1574870db775db5ed4855d64fa90b5b17d0  collect/drops.drops.87d191fc55fe0067-cgu.05.rcgu.o
+8aef9243b4e582c2f496c19cfe8962acc62aebf11dbbe8b81f6423ec6c57e4e1  collect/drops.drops.87d191fc55fe0067-cgu.06.rcgu.o
+614392918cbbef08727b4ba2ba51b96bb7402574cca4de995b7b4f9d4c3a8cef  collect/drops.drops.87d191fc55fe0067-cgu.07.rcgu.o
+b6da487a8c7778247bbbae7bfcfefe1ad70882b76403f2058d308854a82821cf  collect/drops.drops.87d191fc55fe0067-cgu.08.rcgu.o
+8a1de9d643a2d28f8ed5fc4e21744e1adbcc57a4ba3a7081a237ebc62817c1a0  collect/drops.drops.87d191fc55fe0067-cgu.09.rcgu.o
+6183f54d2cd7657590d0f9b1734dba2de3ec143a4dddccdc69683a33ffa7a95e  collect/drops.drops.87d191fc55fe0067-cgu.10.rcgu.o
+24fbc6b0547dbb01e544acdc92c802c1385ff50f94ec798b3228f0adc04d7566  collect/drops.drops.87d191fc55fe0067-cgu.11.rcgu.o
+8ce4b47c6448cd446e3428ec86ec1434c30f26085a8947e0966f922c5859e1d7  collect/drops.drops.87d191fc55fe0067-cgu.12.rcgu.o
+e7ba374846c60d674adca252cfe4d97108c8ec7f515d0be0f6be6f3b2f01228d  collect/drops.drops.87d191fc55fe0067-cgu.13.rcgu.o
+9151fa2cb655d1050bbef0c4425db9ac61ec2803dbb974cf9586ccc88c3ab3e1  collect/drops.drops.87d191fc55fe0067-cgu.14.rcgu.o
+32992fb44daa0168c10fd52e09d82d5912b90fb6e10693afbe925bc550786e4b  collect/drops.drops.87d191fc55fe0067-cgu.15.rcgu.o
 
-$ nm -S TMPDIR/p07drops/*.o | grep drop_in_place   (compiled drop sizes; module only = negative control)
+$ nm -S TMPDIR/p07drops/*.o | grep drop_in_place   (compiled drop, sort and collect sizes; module only = negative control)
 0000000000000005 T _ZN4core3ptr101drop_in_place$LT$alloc..collections..btree..map..BTreeMap$LT$u64$C$drops..t452c1b0..k_bt..Val$GT$$GT$17he3fa582cdff53598E.llvm.345568629247073248
 0000000000000005 T _ZN4core3ptr102drop_in_place$LT$alloc..collections..btree..map..BTreeMap$LT$u64$C$drops..t452c1b0..k_0b0..Val$GT$$GT$17h357579a12e206542E.llvm.345568629247073248
 0000000000000005 T _ZN4core3ptr102drop_in_place$LT$alloc..collections..btree..map..BTreeMap$LT$u64$C$drops..t452c1b0..k_0bd..Val$GT$$GT$17h596f1a2379acefd2E.llvm.345568629247073248
@@ -104,6 +121,7 @@ $ nm -S TMPDIR/p07drops/*.o | grep drop_in_place   (compiled drop sizes; module 
 0000000000000160 T _ZN4core3ptr176drop_in_place$LT$drops..t4f31440..only..JobResult$LT$$LP$core..option..Option$LT$drops..t4f31440..only..E$GT$$C$core..option..Option$LT$drops..t4f31440..only..E$GT$$RP$$GT$$GT$17hc5fe88e19b0ddde4E.llvm.2614257317216681579
 0000000000000064 T _ZN4core3ptr177drop_in_place$LT$$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..Dropper$LT$$LP$u64$C$drops..t452c1b0..k_bt..Val$RP$$GT$$GT$17h0ac93b383f38dbf1E.llvm.345568629247073248
 000000000000016e T _ZN4core3ptr182drop_in_place$LT$drops..t4f31440..keep_e..JobResult$LT$$LP$core..option..Option$LT$drops..t4f31440..keep_e..E$GT$$C$core..option..Option$LT$drops..t4f31440..keep_e..E$GT$$RP$$GT$$GT$17h95627fc32dd70f8eE.llvm.12182023352570628917
+0000000000000085 T _ZN4core3ptr194drop_in_place$LT$$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..DropGuard$LT$u64$C$alloc..string..String$C$alloc..alloc..Global$GT$$GT$17habeb10b4d7b4288aE.llvm.379820411528116989
 000000000000009b T _ZN4core3ptr198drop_in_place$LT$$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..DropGuard$LT$u64$C$drops..t452c1b0..k_t..Val$C$alloc..alloc..Global$GT$$GT$17h838701ab64a103f0E.llvm.9127321439064757895
 000000000000009b T _ZN4core3ptr199drop_in_place$LT$$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..DropGuard$LT$u64$C$drops..t452c1b0..k_bt..Val$C$alloc..alloc..Global$GT$$GT$17h2c8d163fd14996a3E.llvm.9127321439064757895
 000000000000009b T _ZN4core3ptr200drop_in_place$LT$$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..DropGuard$LT$u64$C$drops..t452c1b0..k_000..Val$C$alloc..alloc..Global$GT$$GT$17h5ee0e6a1638ad8ddE.llvm.9127321439064757895
@@ -127,6 +145,7 @@ $ nm -S TMPDIR/p07drops/*.o | grep drop_in_place   (compiled drop sizes; module 
 0000000000000029 T _ZN4core3ptr41drop_in_place$LT$drops..t4f2e3b0..Row$GT$17h3802e42f9f52c8e0E.llvm.744913068114204476
 000000000000002d T _ZN4core3ptr41drop_in_place$LT$drops..t4f2fa10..Row$GT$17hfdb257f7b0c06689E.llvm.2614257317216681579
 000000000000002d T _ZN4core3ptr41drop_in_place$LT$drops..t4f2fa10..Row$GT$17hfdb257f7b0c06689E.llvm.744913068114204476
+0000000000000015 T _ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$17hc28ecac1130e7aceE.llvm.11215785148906310140
 00000000000000b0 T _ZN4core3ptr45drop_in_place$LT$drops..t452c1b0..k_bt..S$GT$17h0275390ab83975a4E.llvm.345568629247073248
 0000000000000072 T _ZN4core3ptr46drop_in_place$LT$drops..t452c1b0..k_000..S$GT$17ha3f0814c7859e17aE.llvm.345568629247073248
 000000000000008d T _ZN4core3ptr46drop_in_place$LT$drops..t452c1b0..k_00d..S$GT$17h27fe9a5c77b5f611E.llvm.345568629247073248
@@ -145,6 +164,7 @@ $ nm -S TMPDIR/p07drops/*.o | grep drop_in_place   (compiled drop sizes; module 
 00000000000000ab T _ZN4core3ptr53drop_in_place$LT$$LP$u64$C$drops..t4f38ef0..V$RP$$GT$17h62cf01e2eb0b57ceE.llvm.744913068114204476
 000000000000003e T _ZN4core3ptr60drop_in_place$LT$$LP$u64$C$drops..t452c1b0..k_t..Val$RP$$GT$17h38e7de4db199308cE.llvm.345568629247073248
 000000000000003e T _ZN4core3ptr61drop_in_place$LT$$LP$u64$C$drops..t452c1b0..k_bt..Val$RP$$GT$17h9a3f49bff58fb352E.llvm.345568629247073248
+0000000000000019 T _ZN4core3ptr61drop_in_place$LT$alloc..vec..Vec$LT$$LP$u64$C$u64$RP$$GT$$GT$17h453b64133748e484E.llvm.379820411528116989
 0000000000000011 T _ZN4core3ptr62drop_in_place$LT$alloc..vec..Vec$LT$drops..t435a270..K$GT$$GT$17hac91d5c51c7875f1E.llvm.15193200839634724219
 00000000000000e1 T _ZN4core3ptr64drop_in_place$LT$alloc..vec..Vec$LT$drops..t4f2e3b0..Row$GT$$GT$17h76d256ca9171eb35E.llvm.12182023352570628917
 00000000000000e1 T _ZN4core3ptr64drop_in_place$LT$alloc..vec..Vec$LT$drops..t4f2e3b0..Row$GT$$GT$17h76d256ca9171eb35E.llvm.9091056706079239803
@@ -162,9 +182,13 @@ $ nm -S TMPDIR/p07drops/*.o | grep drop_in_place   (compiled drop sizes; module 
 000000000000001e T _ZN4core3ptr96drop_in_place$LT$core..option..Option$LT$alloc..vec..Vec$LT$$u5b$u8$u3b$$u20$32$u5d$$GT$$GT$$GT$17h0f3a9b79c0da2898E.llvm.9127321439064757895
 0000000000000056 T _ZN4core3ptr99drop_in_place$LT$alloc..vec..Vec$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$drops..t45339a0..Map$RP$$GT$$GT$17h5af496faf95062d0E.llvm.12182023352570628917
 0000000000000056 T _ZN4core3ptr99drop_in_place$LT$alloc..vec..Vec$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$drops..t45339a0..Map$RP$$GT$$GT$17h5af496faf95062d0E.llvm.2614257317216681579
+00000000000001a8 T _ZN4core3ptr99drop_in_place$LT$core..result..Result$LT$core..convert..Infallible$C$drops..t50f9f80..Error$GT$$GT$17h65aa8155aa391382E.llvm.11215785148906310140
+0000000000000124 T _ZN4core4iter8adapters11try_process17h7b9193af6511552bE
+0000000000000144 T _ZN4core4iter8adapters11try_process17hc1731dc928358a49E
 0000000000000080 T _ZN5alloc5slice99_$LT$impl$u20$core..slice..sort..stable..BufGuard$LT$T$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$13with_capacity17h006e9e1a0db59ef2E
 0000000000000080 T _ZN5alloc5slice99_$LT$impl$u20$core..slice..sort..stable..BufGuard$LT$T$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$13with_capacity17h006e9e1a0db59ef2E
 0000000000000074 T _ZN5alloc5slice99_$LT$impl$u20$core..slice..sort..stable..BufGuard$LT$T$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$13with_capacity17h1462744c0def52e3E
+0000000000000080 T _ZN5alloc5slice99_$LT$impl$u20$core..slice..sort..stable..BufGuard$LT$T$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$13with_capacity17h23727daacbe4477eE
 0000000000000078 T _ZN5alloc5slice99_$LT$impl$u20$core..slice..sort..stable..BufGuard$LT$T$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$13with_capacity17h57ce7773bb55ae3aE
 0000000000000074 T _ZN5alloc5slice99_$LT$impl$u20$core..slice..sort..stable..BufGuard$LT$T$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$13with_capacity17ha08a269747903d4bE
 0000000000000074 T _ZN5alloc5slice99_$LT$impl$u20$core..slice..sort..stable..BufGuard$LT$T$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$13with_capacity17ha08a269747903d4bE
@@ -174,6 +198,7 @@ $ nm -S TMPDIR/p07drops/*.o | grep drop_in_place   (compiled drop sizes; module 
 0000000000000013 T _ZN5alloc5slice99_$LT$impl$u20$core..slice..sort..stable..BufGuard$LT$T$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$19as_uninit_slice_mut17h32c1539266966f51E
 0000000000000013 T _ZN5alloc5slice99_$LT$impl$u20$core..slice..sort..stable..BufGuard$LT$T$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$19as_uninit_slice_mut17h32c1539266966f51E
 0000000000000017 T _ZN5alloc5slice99_$LT$impl$u20$core..slice..sort..stable..BufGuard$LT$T$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$19as_uninit_slice_mut17h382dd92d2e505d4dE
+0000000000000013 T _ZN5alloc5slice99_$LT$impl$u20$core..slice..sort..stable..BufGuard$LT$T$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$19as_uninit_slice_mut17h6338f0635295a475E
 
 $ sh research/work-items/RE-002-i3929-rust-core-p07-drops/controls/run.sh TMPDIR/ctl   (control: the k_bt variant alone; sizes in hex)
 codegen-units 1:000000000000008d
@@ -185,10 +210,10 @@ codegen-units 6:00000000000000d1
 codegen-units 8:00000000000000d1
 
 $ python3 research/work-items/RE-002-i3929-rust-core-p07-drops/pack.py TMPDIR/p07drops
-windows 24 bytes 10921 raw-equal 10288 bodies 16 rejected 0
+windows 26 bytes 11569 raw-equal 10884 bodies 17 rejected 0
 
 $ (cd research/work-items/RE-002-i3929-rust-core-p07-drops/tools && python3 relmatch.py --all --part rust-core-p07.tsv TMPDIR/p07drops/*.rcgu.o)   (--all: FDEs registered by this packet included)
-objects 56 functions 539; free FDEs 232; hits 28 / 11098 B ; no contradicted reference 14 / 7875 B ; every reference equal 8 / 3291 B
+objects 72 functions 611; free FDEs 232; hits 28 / 11098 B ; no contradicted reference 14 / 7875 B ; every reference equal 8 / 3291 B
 0x438af30  2084 eq=10 diff=0 consistent_names=1 core::slice::sort::shared::smallsort::small_sort_general_with_scratch
 0x43aff30  1583 eq=2 diff=0 consistent_names=1 core::slice::sort::shared::smallsort::small_sort_general_with_scratch
 0x43672a0   858 eq=5 diff=0 consistent_names=1 core::slice::sort::shared::smallsort::sort4_stable
@@ -239,7 +264,7 @@ objects 56 functions 539; free FDEs 232; hits 28 / 11098 B ; no contradicted ref
       differs: callee <drops::t43565a0::A as core::ops::drop::Drop>::drop: length 256 vs 14
 
 $ (cd research/work-items/RE-002-i3929-rust-core-p07-drops/tools && python3 relmatch.py --min 64 TMPDIR/p07drops/*.rcgu.o)   (unregistered #115 FDEs of 64 B or more: further free copies)
-objects 56 functions 539; free FDEs 3719; hits 0 / 0 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
+objects 72 functions 611; free FDEs 3349; hits 0 / 0 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
 
 $ (cd research/work-items/RE-002-i3929-rust-core-p07-drops/tools && python3 relmatch.py --all --part rust-core-p07.tsv TMPDIR/p07drops/*.rcgu.o | grep 0x4f38ef0)   (control: codegen-units 16 objects only)
 0x4f38ef0: no relocation-qualified body in the codegen-units 16 objects
@@ -312,6 +337,10 @@ $ python3 research/work-items/RE-002-i3929-rust-core-p07-drops/callers.py
 0x4f79010 self: 0x4f79010..0x4f798f2 sysroot:core callers-dependency; 2 direct sites
    0x4e9cf4b in 0x4e9c940..0x4e9cfa5 sysroot:core crate-location | core::slice::sort::stable::quicksort::quicksort (0x4e9c940): 8 of 26 references agree
    0x4f3ddb6 in 0x4f3dd00..0x4f3de02 sysroot:core registered-symbol | core (rustc-1.95.0) core::slice::sort::stable::driftsort_main
+0x50f9f80 self: 0x50f9f80..0x50fa0c4 component:action-wire callers-first-party; 1 direct sites
+   0x53c3901 in 0x53c3830..0x53c3bf3 component:action-wire inventory | (no window)
+0x50faf90 self: 0x50faf90..0x50fb0d4 component:action-wire callers-first-party; 1 direct sites
+   0x53c3cd1 in 0x53c3c00..0x53c3fc3 component:action-wire inventory | (no window)
 0x51b4b00 self: 0x51b4b00..0x51b4be1 sysroot:alloc callers-dependency; 2 direct sites
    0x515b5f9 in 0x515b470..0x515b621 sysroot:alloc registered-symbol | foundation from_iter (0x515b470)
    0x515b60e in 0x515b470..0x515b621 sysroot:alloc registered-symbol | foundation from_iter (0x515b470)
