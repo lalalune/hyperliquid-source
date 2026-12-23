@@ -1,0 +1,12 @@
+$ python3 -B research/work-items/RE-010-node115-vault-clone-51d10d0/rebuild.py --build BUILD_DIR --write --discover
+    Finished `release` profile [optimized] target(s) in 25.14s
+{"functions": 1, "windows": 1, "bytes": 818, "relocation_fields": 18, "clone": {"windows": 1, "bytes": 818}}
+$ python3 -B research/work-items/RE-010-node115-vault-clone-51d10d0/rebuild.py
+{"functions": 1, "windows": 1, "bytes": 818, "relocation_fields": 18, "clone": {"windows": 1, "bytes": 818}}
+$ python3 -B research/work-items/RE-010-node115-vault-clone-51d10d0/callers.py 0x51d10d0
+call at 0x5232f17
+call at 0x5233137
+$ python3 -B research/work-items/RE-010-node115-vault-clone-51d10d0/callers.py 0x5232e10 (clone_subtree itself is reached recursively and from BTreeMap::clone)
+call at 0x5232e48
+call at 0x5232f34
+call at 0x55ecb5c
