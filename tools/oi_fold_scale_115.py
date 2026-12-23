@@ -131,10 +131,14 @@ def load_image(path=BINARY, expected=SHA256):
 
 
 def to_float(bits):
-    return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
+    if type(bits) is not int or not 0 <= bits <= MASK[8]:
+        raise ValueError("to_float requires an exact int qword")
+    return struct.unpack("<d", struct.pack("<Q", bits))[0]
 
 
 def to_bits(value):
+    if type(value) is not float:
+        raise ValueError("to_bits requires an exact float")
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
