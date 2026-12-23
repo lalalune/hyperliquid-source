@@ -1,0 +1,1020 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "personality": "0x5cad7b0",
+  "relative_slot": "0x64efa28",
+  "inputs": {
+    "research/work-items/RE-002-node115-std-vtable-link/linked-code.bin": "9f9976a3031fc8f9395755a66f7d8aabe39c483c87cad7588097f794032aaa47",
+    "research/work-items/RE-002-node115-std-vtable-link/linked-comparison.json": "7c8836c68b9f3e45698da9185e0d698d584381217e65b3d6e871eed561fa9a4f",
+    "tools/unwind_compare_115.py": "3a15a9ddb3065cd96e8b01392ad2c00b6390b2575d788ecac8a098e21c4d06ba",
+    "tools/byte_progress.py": "a29e766ea5a54284e84f0ce173593f92564bb27319b6037d627f9d174b18570f",
+    "tools/elf_index.py": "41b74445445eb2ad4fda5f7699042ac06dae9cfa1a6262ef96b15fda7d8c4777",
+    "tools/reproduce.py": "7b648a9291010d70a338b3ed754a3f90c1f907713ff330a91ee1e8e93bdbdec8",
+    "tools/fde_extents.py": "26cf8a1f90cab39a6d309a53acdd31a275736ce0e860af8064175e2f647e5b73",
+    "research/work-items/RE-008-node115-staking-identity-batch-1/verify.py": "c5ef038cf2d9a84ad9e97fbb0be1ba784b1d283a03f7fa3278d129ffa50c4dcb",
+    "research/work-items/RE-008-node115-staking-identity-batch-2/verify.py": "dbe58ad72e675d809fdf55ea8bfc23168405146feb7ae12286f5e212f28fa385",
+    "research/work-items/RE-008-node115-staking-identity-batch-3/verify.py": "7fdc280f6760e59124315be1591e84107bbb45f7e126d034671dfd9746295a59",
+    "research/work-items/RE-008-node115-staking-identity-batch-4/verify.py": "c7ccf9e44149ffd21a1dacad3293e4c5e5d9bb8233e1c3b0ee843619f1d6d015",
+    "research/work-items/RE-008-node115-staking-identity-batch-6/verify.py": "22effa8096cee417d039d74d67efe68603433cd77ca09831ebe40a16ce3f50f3",
+    "research/work-items/RE-008-node115-staking-identity-batch-8/verify.py": "cffb28a87ca8c5e5a09f2100c5fdf79315c1b7de237535c66b5723feedcd1a3a",
+    "research/work-items/RE-008-node115-staking-identity-batch-10/verify.py": "00641ea3b84c895de2734043f0c5b5003fe07732bfcdf530d4ede464f19e4bff",
+    "research/work-items/RE-008-node115-staking-identity-batch-4/probe.rs": "ddc0d4fddcee85ca7160efa92f172e736835a2fdb40655ce70bb14953cc37691",
+    "research/work-items/RE-008-node115-staking-identity-batch-6/probe.rs": "15d61e17feb7bda95149591503d74aa18edbfb71bba0c627bcc13e2743254b21",
+    "research/work-items/RE-008-node115-staking-identity-batch-10/probe.rs": "892d885840802514d4b8c2b6ca42cd0cee4be4bd745a144c5b4ce13ff392b22f"
+  },
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "builds": [
+    {
+      "batch": 4,
+      "command": [
+        "rustc",
+        "+1.95.0",
+        "--edition=2024",
+        "--crate-type=rlib",
+        "--crate-name=p",
+        "-Copt-level=3",
+        "-Coverflow-checks=yes",
+        "-Ccodegen-units=16",
+        "-Crelocation-model=pie",
+        "probe.rs",
+        "-o",
+        "libp.rlib"
+      ],
+      "repeats": 2,
+      "records": [
+        {
+          "name": "request_withdrawal",
+          "registry": "node115-staking-request-withdrawal-3c3bbd0",
+          "start": "0x3c3bbd0",
+          "end": "0x3c3bf47",
+          "symbol": "request_withdrawal",
+          "object_sha256": "f63f976b980b877e09a886f3f1b1a0d6ca51d55c80b2c1c2a9eff06b06c515a6",
+          "object_fde": 220,
+          "object_cie": 0,
+          "frame_section_size": 296,
+          "compiled_record": "7c4ec8d23db4eeba",
+          "node_record": "7c4ec8d23db4eeba",
+          "code_sha256": "58ae1df6fc49e616be58022212008e460380778ce0ff39edd11e35794be24329",
+          "target_sha256": "56c3ac357497264e87062086577f304605b6cddae250f56c845d763f5eb602f9",
+          "raw_code_equal": 865,
+          "unmasked_equal": 863,
+          "xrefs": [
+            [
+              106,
+              9,
+              -4,
+              "memcmp",
+              "0x64dfb50"
+            ],
+            [
+              276,
+              4,
+              -4,
+              ".text._ZN1p6search17h35e399893eb86966E",
+              "0x4556850"
+            ],
+            [
+              454,
+              9,
+              -4,
+              "free_balance_slot",
+              "0x64e7b50"
+            ],
+            [
+              553,
+              9,
+              -4,
+              "memcmp",
+              "0x64dfb50"
+            ],
+            [
+              745,
+              4,
+              -4,
+              ".text._ZN1p6search17h35e399893eb86966E",
+              "0x4556850"
+            ],
+            [
+              865,
+              4,
+              -4,
+              ".text._ZN1p5Queue7enqueue17hb5d77ba9bb3a81a3E",
+              "0x36cb770"
+            ]
+          ],
+          "cie": {
+            "va": "0xca6ed8",
+            "object": "1400000000000000017a5200017810011b0c070890010000",
+            "placed": "1400000000000000017a5200017810011b0c070890010000",
+            "target": "1400000000000000017a5200017810011b0c070890010000",
+            "raw_diff": [],
+            "rejected": 26
+          },
+          "lsda": null,
+          "header_va": "0xc21294",
+          "header_hex": "90d10903084b2b00",
+          "fde": {
+            "va": "0xe53548",
+            "object": "48000000e0000000000000007703000000410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f038602035e030e38410e30420e28420e20420e18420e10410e080000",
+            "placed": "4800000074c61a008086de027703000000410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f038602035e030e38410e30420e28420e20420e18420e10410e080000",
+            "target": "4800000074c61a008086de027703000000410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f038602035e030e38410e30420e28420e20420e18420e10410e080000",
+            "raw_diff": [
+              4,
+              5,
+              6,
+              8,
+              9,
+              10,
+              11
+            ],
+            "rejected": 78
+          }
+        },
+        {
+          "name": "free_balance",
+          "registry": "node115-staking-free-balance-3c3bf50",
+          "start": "0x3c3bf50",
+          "end": "0x3c3c252",
+          "symbol": "free_balance",
+          "object_sha256": "f63f976b980b877e09a886f3f1b1a0d6ca51d55c80b2c1c2a9eff06b06c515a6",
+          "object_fde": 84,
+          "object_cie": 0,
+          "frame_section_size": 296,
+          "compiled_record": "1837280c25a81027",
+          "node_record": "1837280c25a81027",
+          "code_sha256": "0dd387c67e45a7242ac09b2a15dcf21a34fe09880ac7b737755786ed8380a190",
+          "target_sha256": "5fdfe9105c8e6e683a5e27d3a44a0c4af6323c15703cf19116af04f05bccb0ab",
+          "raw_code_equal": 752,
+          "unmasked_equal": 750,
+          "xrefs": [
+            [
+              81,
+              9,
+              -4,
+              "memcmp",
+              "0x64dfb50"
+            ],
+            [
+              267,
+              4,
+              -4,
+              ".text._ZN1p6search17h35e399893eb86966E",
+              "0x4556850"
+            ],
+            [
+              379,
+              9,
+              -4,
+              "delegated_wei",
+              "0x64e7980"
+            ],
+            [
+              547,
+              9,
+              -4,
+              "memcmp",
+              "0x64dfb50"
+            ],
+            [
+              645,
+              4,
+              -4,
+              ".text._ZN1p6search17h269867f476c443d7E",
+              "0x4557ad0"
+            ]
+          ],
+          "cie": {
+            "va": "0xca6ed8",
+            "object": "1400000000000000017a5200017810011b0c070890010000",
+            "placed": "1400000000000000017a5200017810011b0c070890010000",
+            "target": "1400000000000000017a5200017810011b0c070890010000",
+            "raw_diff": [],
+            "rejected": 26
+          },
+          "lsda": null,
+          "header_va": "0xc2129c",
+          "header_hex": "10d50903544b2b00",
+          "fde": {
+            "va": "0xe53594",
+            "object": "4c00000058000000000000000203000000410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f03860203d4020e38410e30420e28420e20420e18420e10410e08410e80010000",
+            "placed": "4c000000c0c61a00b489de020203000000410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f03860203d4020e38410e30420e28420e20420e18420e10410e08410e80010000",
+            "target": "4c000000c0c61a00b489de020203000000410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f03860203d4020e38410e30420e28420e20420e18420e10410e08410e80010000",
+            "raw_diff": [
+              4,
+              5,
+              6,
+              8,
+              9,
+              10,
+              11
+            ],
+            "rejected": 82
+          }
+        }
+      ]
+    },
+    {
+      "batch": 6,
+      "command": [
+        "rustc",
+        "+1.95.0",
+        "--edition=2024",
+        "--crate-type=cdylib",
+        "--crate-name=p",
+        "-Copt-level=3",
+        "-Coverflow-checks=yes",
+        "-Ccodegen-units=16",
+        "-Clto=thin",
+        "-Csave-temps",
+        "probe.rs",
+        "-o",
+        "lib.so"
+      ],
+      "repeats": 2,
+      "records": [
+        {
+          "name": "stake_rows",
+          "registry": "node115-staking-stake-rows-3dd9480",
+          "start": "0x3dd9480",
+          "end": "0x3dd99d3",
+          "symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17haba614243ea52f57E",
+          "object_sha256": "40b4d2bcf3528b7b6d8e81b4dec90303f71235d33fabe70937a6fb6e7ce60e4f",
+          "object_fde": 96,
+          "object_cie": 64,
+          "frame_section_size": 184,
+          "compiled_record": "e277e3be4f996c65",
+          "node_record": "70338c4151fd3f3d",
+          "code_sha256": "c118529ae4df6b42c5c0b4c291535969460489e765c6563fa66435d6a59282d5",
+          "target_sha256": "122f40b7dadf5ed1de469a75a8373ab5d749e801bc3ae3c568276f44f85f7227",
+          "raw_code_equal": 1318,
+          "unmasked_equal": 1315,
+          "xrefs": [
+            [
+              126,
+              4,
+              -4,
+              "_ZN1p9tree_step17he25dd07b8d4f6e28E",
+              "0x37c5530"
+            ],
+            [
+              344,
+              2,
+              -4,
+              ".data.rel.ro..Lanon.e05de3b0280ccf0fd7cccdb7a8253e65.1",
+              "0x647a6e0"
+            ],
+            [
+              354,
+              4,
+              -4,
+              "_ZN1p14saturating_sum17h8d16851cfac711d7E",
+              "0x4351de0"
+            ],
+            [
+              497,
+              9,
+              -4,
+              "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+              "0x64df498"
+            ],
+            [
+              525,
+              9,
+              -4,
+              "_rjem_malloc",
+              "0x64df480"
+            ],
+            [
+              806,
+              4,
+              -4,
+              "_ZN1p9tree_step17he25dd07b8d4f6e28E",
+              "0x37c5530"
+            ],
+            [
+              1043,
+              2,
+              -4,
+              ".data.rel.ro..Lanon.e05de3b0280ccf0fd7cccdb7a8253e65.1",
+              "0x647a6e0"
+            ],
+            [
+              1048,
+              4,
+              -4,
+              "_ZN1p14saturating_sum17h8d16851cfac711d7E",
+              "0x4351de0"
+            ],
+            [
+              1208,
+              4,
+              -4,
+              "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h851debc50555478bE",
+              "0x43bd910"
+            ],
+            [
+              1317,
+              9,
+              -4,
+              "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+              "0x64df498"
+            ],
+            [
+              1351,
+              9,
+              -4,
+              "_rjem_sdallocx",
+              "0x64df4a0"
+            ],
+            [
+              1359,
+              4,
+              -4,
+              "_Unwind_Resume",
+              "0x63f0a50"
+            ]
+          ],
+          "cie": {
+            "va": "0x103d604",
+            "object": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+            "placed": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+            "target": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+            "raw_diff": [
+              19,
+              20,
+              21,
+              22
+            ],
+            "rejected": 34
+          },
+          "lsda": {
+            "va": "0x30e93c",
+            "object": "ffff011200a0060000a0069c03a90a00bc09970100000000",
+            "placed": "ffff011200a0060000a0069c03a90a00bc09970100000000",
+            "target": "ffff011200a0060000a0069c03a90a00bc09970100000000",
+            "raw_diff": [],
+            "rejected": 26,
+            "section": ".gcc_except_table._ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17haba614243ea52f57E",
+            "sites": [
+              [
+                0,
+                800,
+                0,
+                0
+              ],
+              [
+                800,
+                412,
+                1321,
+                0
+              ],
+              [
+                1212,
+                151,
+                0,
+                0
+              ]
+            ],
+            "padding": 2
+          },
+          "header_va": "0xc28314",
+          "header_hex": "40aa2303ac076d00",
+          "fde": {
+            "va": "0x126f1ec",
+            "object": "540000002400000000000000530500000400000000410e10420e18420e20420e28420e30410e38470ec00283078c068d058e048f03860203eb040e38410e30420e28420e20420e18420e10410e08410ec002000000000000",
+            "placed": "54000000ec1b23008ca2b60253050000043ff709ff410e10420e18420e20420e28420e30410e38470ec00283078c068d058e048f03860203eb040e38410e30420e28420e20420e18420e10410e08410ec002000000000000",
+            "target": "50000000ec1b23008ca2b60253050000043ff709ff410e10420e18420e20420e28420e30410e38470ec00283078c068d058e048f03860203eb040e38410e30420e28420e20420e18420e10410e08410ec0020000",
+            "mismatch": "length and four extra terminal DW_CFA_nop"
+          }
+        }
+      ]
+    },
+    {
+      "batch": 6,
+      "command": [
+        "rustc",
+        "+1.95.0",
+        "--edition=2024",
+        "--crate-type=cdylib",
+        "--crate-name=p",
+        "-Copt-level=3",
+        "-Coverflow-checks=yes",
+        "-Ccodegen-units=3",
+        "-Clto=thin",
+        "-Csave-temps",
+        "probe.rs",
+        "-o",
+        "lib.so"
+      ],
+      "repeats": 2,
+      "records": [
+        {
+          "name": "stake_rows",
+          "registry": "node115-staking-stake-rows-3dd9480",
+          "start": "0x3dd9480",
+          "end": "0x3dd99d3",
+          "symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17haba614243ea52f57E",
+          "object_sha256": "ca2de604d2123e001c3c41954977143c6a44616a00e73173621ac198cd2f41a6",
+          "object_fde": 196,
+          "object_cie": 84,
+          "frame_section_size": 280,
+          "compiled_record": "70338c4151fd3f3d",
+          "node_record": "70338c4151fd3f3d",
+          "code_sha256": "c118529ae4df6b42c5c0b4c291535969460489e765c6563fa66435d6a59282d5",
+          "target_sha256": "122f40b7dadf5ed1de469a75a8373ab5d749e801bc3ae3c568276f44f85f7227",
+          "raw_code_equal": 1318,
+          "unmasked_equal": 1315,
+          "xrefs": [
+            [
+              126,
+              4,
+              -4,
+              "_ZN1p9tree_step17he25dd07b8d4f6e28E",
+              "0x37c5530"
+            ],
+            [
+              344,
+              2,
+              -4,
+              ".data.rel.ro..Lanon.f6f9cea388e0d0684ab9556df4b93f94.3",
+              "0x647a6e0"
+            ],
+            [
+              354,
+              4,
+              -4,
+              "_ZN1p14saturating_sum17h8d16851cfac711d7E",
+              "0x4351de0"
+            ],
+            [
+              497,
+              9,
+              -4,
+              "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+              "0x64df498"
+            ],
+            [
+              525,
+              9,
+              -4,
+              "_rjem_malloc",
+              "0x64df480"
+            ],
+            [
+              806,
+              4,
+              -4,
+              "_ZN1p9tree_step17he25dd07b8d4f6e28E",
+              "0x37c5530"
+            ],
+            [
+              1043,
+              2,
+              -4,
+              ".data.rel.ro..Lanon.f6f9cea388e0d0684ab9556df4b93f94.3",
+              "0x647a6e0"
+            ],
+            [
+              1048,
+              4,
+              -4,
+              "_ZN1p14saturating_sum17h8d16851cfac711d7E",
+              "0x4351de0"
+            ],
+            [
+              1208,
+              4,
+              -4,
+              "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h851debc50555478bE",
+              "0x43bd910"
+            ],
+            [
+              1317,
+              9,
+              -4,
+              "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+              "0x64df498"
+            ],
+            [
+              1351,
+              9,
+              -4,
+              "_rjem_sdallocx",
+              "0x64df4a0"
+            ],
+            [
+              1359,
+              4,
+              -4,
+              "_Unwind_Resume",
+              "0x63f0a50"
+            ]
+          ],
+          "cie": {
+            "va": "0x103d604",
+            "object": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+            "placed": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+            "target": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+            "raw_diff": [
+              19,
+              20,
+              21,
+              22
+            ],
+            "rejected": 34
+          },
+          "lsda": {
+            "va": "0x30e93c",
+            "object": "ffff011200a0060000a0069c03a90a00bc09970100000000",
+            "placed": "ffff011200a0060000a0069c03a90a00bc09970100000000",
+            "target": "ffff011200a0060000a0069c03a90a00bc09970100000000",
+            "raw_diff": [],
+            "rejected": 26,
+            "section": ".gcc_except_table._ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17haba614243ea52f57E",
+            "sites": [
+              [
+                0,
+                800,
+                0,
+                0
+              ],
+              [
+                800,
+                412,
+                1321,
+                0
+              ],
+              [
+                1212,
+                151,
+                0,
+                0
+              ]
+            ],
+            "padding": 2
+          },
+          "header_va": "0xc28314",
+          "header_hex": "40aa2303ac076d00",
+          "fde": {
+            "va": "0x126f1ec",
+            "object": "500000007400000000000000530500000400000000410e10420e18420e20420e28420e30410e38470ec00283078c068d058e048f03860203eb040e38410e30420e28420e20420e18420e10410e08410ec0020000",
+            "placed": "50000000ec1b23008ca2b60253050000043ff709ff410e10420e18420e20420e28420e30410e38470ec00283078c068d058e048f03860203eb040e38410e30420e28420e20420e18420e10410e08410ec0020000",
+            "target": "50000000ec1b23008ca2b60253050000043ff709ff410e10420e18420e20420e28420e30410e38470ec00283078c068d058e048f03860203eb040e38410e30420e28420e20420e18420e10410e08410ec0020000",
+            "raw_diff": [
+              4,
+              5,
+              6,
+              8,
+              9,
+              10,
+              11,
+              17,
+              18,
+              19,
+              20
+            ],
+            "rejected": 86
+          }
+        }
+      ]
+    },
+    {
+      "batch": 10,
+      "command": [
+        "rustc",
+        "+1.95.0",
+        "--edition=2024",
+        "--crate-type=cdylib",
+        "--crate-name=p",
+        "-Copt-level=3",
+        "-Coverflow-checks=yes",
+        "-Ccodegen-units=16",
+        "-Clto=thin",
+        "-Csave-temps",
+        "-Clink-arg=-Wl,--unresolved-symbols=ignore-all",
+        "probe.rs",
+        "-o",
+        "lib.so"
+      ],
+      "repeats": 2,
+      "records": [
+        {
+          "name": "validate_profile",
+          "registry": "node115-staking-validate-profile-3c3a700",
+          "start": "0x3c3a700",
+          "end": "0x3c3adf5",
+          "symbol": "_ZN1p7Staking16validate_profile17hf0f1398281086754E",
+          "object_sha256": "2f3bed590d9f0f30fa351eb22e6d4ec142bda35af3e34722ac3a73f86cd24140",
+          "object_fde": 1032,
+          "object_cie": 1000,
+          "frame_section_size": 1200,
+          "compiled_record": "8a40dd54dd299674",
+          "node_record": "8a40dd54dd299674",
+          "code_sha256": "a0930af37806fed221b5a6ce21d0bb3c0117260da913ca97c0e19baf6fdba08b",
+          "target_sha256": "490dc3f509f68de3cdc8d54cb23f6305514ed075839ae65a0634d758b28f1ebf",
+          "raw_code_equal": 1744,
+          "unmasked_equal": 1741,
+          "xrefs": [
+            [
+              120,
+              9,
+              -4,
+              "private_ip_users",
+              "0x64e5be8"
+            ],
+            [
+              169,
+              9,
+              -4,
+              "memcmp",
+              "0x64dfb50"
+            ],
+            [
+              377,
+              9,
+              -4,
+              "validate_fields",
+              "0x64e9650"
+            ],
+            [
+              1012,
+              4,
+              -4,
+              ".text._ZN1p9tree_step17h826fa9546e21d27eE",
+              "0x37c8560"
+            ],
+            [
+              1356,
+              9,
+              -4,
+              "memcmp",
+              "0x64dfb50"
+            ],
+            [
+              1566,
+              9,
+              -4,
+              "_rjem_sdallocx",
+              "0x64df4a0"
+            ],
+            [
+              1595,
+              9,
+              -4,
+              "_rjem_sdallocx",
+              "0x64df4a0"
+            ],
+            [
+              1612,
+              4,
+              -4,
+              ".text._ZN1p6search17h145cc622eb335cd5E",
+              "0x455a9e0"
+            ],
+            [
+              1769,
+              4,
+              -4,
+              ".text._ZN4core3ptr31drop_in_place$LT$p..Profile$GT$17heb0b90d6652b5605E",
+              "0x3d11330"
+            ],
+            [
+              1777,
+              4,
+              -4,
+              "_Unwind_Resume",
+              "0x63f0a50"
+            ]
+          ],
+          "cie": {
+            "va": "0x103d604",
+            "object": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+            "placed": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+            "target": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+            "raw_diff": [
+              19,
+              20,
+              21,
+              22
+            ],
+            "rejected": 34
+          },
+          "lsda": {
+            "va": "0x2f839c",
+            "object": "ffff01227408e00d007cf4060000f00708e20d00f807c9040000c10c0fde0d00d00ca50100000000",
+            "placed": "ffff01227408e00d007cf4060000f00708e20d00f807c9040000c10c0fde0d00d00ca50100000000",
+            "target": "ffff01227408e00d007cf4060000f00708e20d00f807c9040000c10c0fde0d00d00ca50100000000",
+            "raw_diff": [],
+            "rejected": 42,
+            "section": ".gcc_except_table._ZN1p7Staking16validate_profile17hf0f1398281086754E",
+            "sites": [
+              [
+                116,
+                8,
+                1760,
+                0
+              ],
+              [
+                124,
+                884,
+                0,
+                0
+              ],
+              [
+                1008,
+                8,
+                1762,
+                0
+              ],
+              [
+                1016,
+                585,
+                0,
+                0
+              ],
+              [
+                1601,
+                15,
+                1758,
+                0
+              ],
+              [
+                1616,
+                165,
+                0,
+                0
+              ]
+            ],
+            "padding": 2
+          },
+          "header_va": "0xc2126c",
+          "header_hex": "c0bc090374576a00",
+          "fde": {
+            "va": "0x12441b4",
+            "object": "500000002400000000000000f50600000400000000410e10420e18420e20420e28420e30410e38470ed00383078c068d058e048f03860203a0060e38410e30420e28420e20420e18420e10410e08410ed0030000",
+            "placed": "50000000b46b200044659f02f506000004d7410bff410e10420e18420e20420e28420e30410e38470ed00383078c068d058e048f03860203a0060e38410e30420e28420e20420e18420e10410e08410ed0030000",
+            "target": "50000000b46b200044659f02f506000004d7410bff410e10420e18420e20420e28420e30410e38470ed00383078c068d058e048f03860203a0060e38410e30420e28420e20420e18420e10410e08410ed0030000",
+            "raw_diff": [
+              4,
+              5,
+              6,
+              8,
+              9,
+              10,
+              11,
+              17,
+              18,
+              19,
+              20
+            ],
+            "rejected": 86
+          }
+        },
+        {
+          "name": "enqueue",
+          "registry": "node115-staking-enqueue-36cb770",
+          "start": "0x36cb770",
+          "end": "0x36cba51",
+          "symbol": "enqueue",
+          "object_sha256": "2f3bed590d9f0f30fa351eb22e6d4ec142bda35af3e34722ac3a73f86cd24140",
+          "object_fde": 712,
+          "object_cie": 0,
+          "frame_section_size": 1200,
+          "compiled_record": "be0264bfeefb6dc2",
+          "node_record": "be0264bfeefb6dc2",
+          "code_sha256": "eb34921ac918dfce6901dfda25d927c61188bc1852065df5ad859d718bbe311f",
+          "target_sha256": "ddf7382eaeb10702c3edcdb5aa04bbf04b095374646753c37990f38381306102",
+          "raw_code_equal": 689,
+          "unmasked_equal": 685,
+          "xrefs": [
+            [
+              64,
+              4,
+              -4,
+              ".text._ZN1p18L1Map$LT$K$C$V$GT$5entry17h54dc26453ea67ceaE",
+              "0x3cd4de0"
+            ],
+            [
+              242,
+              4,
+              -4,
+              ".text._ZN1p18Entry$LT$K$C$V$GT$10or_default17h027b4ae6407a4f03E",
+              "0x3f153c0"
+            ],
+            [
+              306,
+              2,
+              -4,
+              ".LCPI17_0",
+              "0x450d00"
+            ],
+            [
+              331,
+              9,
+              -4,
+              "secs_f64",
+              "0x64e0f70"
+            ],
+            [
+              424,
+              9,
+              -4,
+              "time_add",
+              "0x64e0f78"
+            ],
+            [
+              531,
+              9,
+              -4,
+              "date_add",
+              "0x64e0aa0"
+            ],
+            [
+              566,
+              2,
+              -4,
+              ".rodata..Lanon.8a39c14361ee2f3224a544466cb77288.5",
+              "0x4679d0"
+            ],
+            [
+              604,
+              4,
+              -4,
+              ".text._ZN1p18L1Map$LT$K$C$V$GT$5entry17h1347314c80ca224eE",
+              "0x3ccfa20"
+            ],
+            [
+              612,
+              4,
+              -4,
+              ".text._ZN1p18Entry$LT$K$C$V$GT$10or_default17h872cd430306de669E",
+              "0x3f16920"
+            ],
+            [
+              633,
+              9,
+              -4,
+              "grow_one",
+              "0x64e6140"
+            ],
+            [
+              715,
+              2,
+              -4,
+              ".rodata..Lanon.8a39c14361ee2f3224a544466cb77288.0",
+              "0x7c624d"
+            ],
+            [
+              722,
+              2,
+              -4,
+              ".data.rel.ro..Lanon.8a39c14361ee2f3224a544466cb77288.4",
+              "0x647dc70"
+            ],
+            [
+              733,
+              9,
+              -4,
+              "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+              "0x64df770"
+            ]
+          ],
+          "cie": {
+            "va": "0xca6ed8",
+            "object": "1400000000000000017a5200017810011b0c070890010000",
+            "placed": "1400000000000000017a5200017810011b0c070890010000",
+            "target": "1400000000000000017a5200017810011b0c070890010000",
+            "raw_diff": [],
+            "rejected": 26
+          },
+          "lsda": null,
+          "header_va": "0xc0686c",
+          "header_hex": "30cdb202f8402600",
+          "fde": {
+            "va": "0xe02b38",
+            "object": "4c000000cc02000000000000e102000000410e10420e18420e20420e28420e30410e38470ef00183078c068d058e048f03860203a6020e38410e30420e28420e20420e18420e10410e08410ef0010000",
+            "placed": "4c00000064bc1500308c8c02e102000000410e10420e18420e20420e28420e30410e38470ef00183078c068d058e048f03860203a6020e38410e30420e28420e20420e18420e10410e08410ef0010000",
+            "target": "4c00000064bc1500308c8c02e102000000410e10420e18420e20420e28420e30410e38470ef00183078c068d058e048f03860203a6020e38410e30420e28420e20420e18420e10410e08410ef0010000",
+            "raw_diff": [
+              4,
+              5,
+              6,
+              8,
+              9,
+              10,
+              11
+            ],
+            "rejected": 82
+          }
+        },
+        {
+          "name": "lock_account",
+          "registry": "node115-staking-lock-account-3c3f420",
+          "start": "0x3c3f420",
+          "end": "0x3c3f599",
+          "symbol": "lock_account",
+          "object_sha256": "2f3bed590d9f0f30fa351eb22e6d4ec142bda35af3e34722ac3a73f86cd24140",
+          "object_fde": 944,
+          "object_cie": 0,
+          "frame_section_size": 1200,
+          "compiled_record": "4cf829a7deeaa64e",
+          "node_record": "4cf829a7deeaa64e",
+          "code_sha256": "08b726dee39f0196c790f8645e9a2ecf45ebc6bf30584275fd5f10f9e0b4dff9",
+          "target_sha256": "dd68c7f89a64d5119c7623c3a2a869e8db5521436c8d59bfc56cb21ab5386db6",
+          "raw_code_equal": 351,
+          "unmasked_equal": 349,
+          "xrefs": [
+            [
+              39,
+              2,
+              -4,
+              ".LCPI22_0",
+              "0x454770"
+            ],
+            [
+              64,
+              9,
+              -4,
+              "secs_f64",
+              "0x64e0f70"
+            ],
+            [
+              157,
+              9,
+              -4,
+              "time_add",
+              "0x64e0f78"
+            ],
+            [
+              264,
+              9,
+              -4,
+              "date_add",
+              "0x64e0aa0"
+            ],
+            [
+              299,
+              2,
+              -4,
+              ".rodata..Lanon.8a39c14361ee2f3224a544466cb77288.5",
+              "0x4679d0"
+            ],
+            [
+              340,
+              4,
+              -4,
+              ".text._ZN1p18L1Map$LT$K$C$V$GT$5entry17hb61b9f110535a23aE",
+              "0x3cd7640"
+            ],
+            [
+              348,
+              4,
+              -4,
+              ".text._ZN1p18Entry$LT$K$C$V$GT$10or_default17hbe472638f355d4e3E",
+              "0x3f166d0"
+            ]
+          ],
+          "cie": {
+            "va": "0xca6ed8",
+            "object": "1400000000000000017a5200017810011b0c070890010000",
+            "placed": "1400000000000000017a5200017810011b0c070890010000",
+            "target": "1400000000000000017a5200017810011b0c070890010000",
+            "raw_diff": [],
+            "rejected": 26
+          },
+          "lsda": null,
+          "header_va": "0xc212c4",
+          "header_hex": "e0090a032c4c2b00",
+          "fde": {
+            "va": "0xe5366c",
+            "object": "34000000b40300000000000079010000004d0e10420e18410e20440e800183048e038f02035f010e20410e18420e10420e08c3cecf000000",
+            "placed": "3400000098c71a00acbdde0279010000004d0e10420e18410e20440e800183048e038f02035f010e20410e18420e10420e08c3cecf000000",
+            "target": "3400000098c71a00acbdde0279010000004d0e10420e18410e20440e800183048e038f02035f010e20410e18420e10420e08c3cecf000000",
+            "raw_diff": [
+              4,
+              5,
+              6,
+              8,
+              9,
+              10,
+              11
+            ],
+            "rejected": 58
+          }
+        }
+      ]
+    }
+  ],
+  "metrics": {
+    "windows": 6,
+    "code": 5915,
+    "raw_code_equal": 5719,
+    "unmasked_equal": 5703,
+    "relocations": 53,
+    "controls": 712,
+    "raw_equal_fdes": 0,
+    "placed_fdes": 6,
+    "placed_bytes": 460,
+    "distinct_cie_bytes": 56,
+    "lsda_bytes": 64
+  }
+}

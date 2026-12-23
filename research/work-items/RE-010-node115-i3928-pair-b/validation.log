@@ -1,0 +1,31 @@
+RE-010-node115-i3928-pair-b #3928 staking, offline static replay
+$ git rev-parse HEAD
+e66749bc19166b3e5412517ffb857d91c98f686a
+$ uname -sm
+Linux x86_64
+$ python3 --version
+Python 3.14.10
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ cc --version | head -1
+cc (GCC) 16.2.1 20260810
+$ objdump --version | head -1
+GNU objdump (GNU Binutils) 2.47
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-010-node115-i3928-pair-b/verify.py
+4 16 request_withdrawal 0x3c3bbd0 7c4ec8d23db4eeba 7c4ec8d23db4eeba equal
+4 16 free_balance 0x3c3bf50 1837280c25a81027 1837280c25a81027 equal
+6 16 stake_rows 0x3dd9480 e277e3be4f996c65 70338c4151fd3f3d padding
+6 3 stake_rows 0x3dd9480 70338c4151fd3f3d 70338c4151fd3f3d equal
+10 16 validate_profile 0x3c3a700 8a40dd54dd299674 8a40dd54dd299674 equal
+10 16 enqueue 0x36cb770 be0264bfeefb6dc2 be0264bfeefb6dc2 equal
+10 16 lock_account 0x3c3f420 4cf829a7deeaa64e 4cf829a7deeaa64e equal
+{'windows': 6, 'code': 5915, 'raw_code_equal': 5719, 'unmasked_equal': 5703, 'relocations': 53, 'controls': 712, 'raw_equal_fdes': 0, 'placed_fdes': 6, 'placed_bytes': 460, 'distinct_cie_bytes': 56, 'lsda_bytes': 64}
+PASS: repeat builds, placement, controls, committed records
