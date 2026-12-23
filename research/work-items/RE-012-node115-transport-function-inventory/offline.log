@@ -1,14 +1,14 @@
 $ git rev-parse --short HEAD
-1ed89a6345
+fe8d3156aa
 $ python3 research/work-items/RE-012-node115-transport-function-inventory/inventory.py
 compared-raw	85	48741
 compared-relocation	150	72267
 compared-differs	0	0
 extent-mismatch	5	17796
-registered-not-in-catalogue	0	0
+registered-not-in-catalogue	1	4428
 uncompared-proved	1	2760
 uncompared-lead	3	1371
-total	244	142935
+total	245	147363
 excluded-registered-elsewhere	61	80640
 excluded-reassigned-reviewed	13	24970
 $ python3 research/work-items/RE-012-node115-transport-function-inventory/inventory.py --check
@@ -17,6 +17,7 @@ $ cut -f4 research/work-items/RE-012-node115-transport-function-inventory/invent
      85 compared-raw
     150 compared-relocation
       5 extent-mismatch
+      1 registered-not-in-catalogue
       1 state
       3 uncompared-lead
       1 uncompared-proved
@@ -298,9 +299,8 @@ $ python3 research/work-items/RE-012-node115-transport-function-inventory/review
 0x57d8f30 0x57d8f30 transport rust-core node115-decode-cleanups-57d8f30 | transport decode result cleanup model, original type unknown (second)
 0x2b69d20 unregistered
 $ python3 research/work-items/RE-012-node115-transport-function-inventory/unknown_callers.py
-0x2aaece0	288	2	unknown	['', 'component:transport']
-0x5642360	3451	4	unknown	['component:node-runtime', 'node-runtime', 'transport/rust-core']
-n 2 bytes 3739
+0x2aaece0	288	2	unknown	['component:transport', 'foundation/rust-core']
+n 1 bytes 288
 $ python3 research/work-items/RE-012-node115-transport-function-inventory/review_refs.py 0x26b0c40 0x477cb30
 == 0x26b0c40 907 lead component:transport callers-first-party 
   caller 0x2700c2f 0x27005e0 component:transport transport
