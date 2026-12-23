@@ -38,11 +38,24 @@ def _qword(name, value):
     masked to 64 bits, so wide/negative inputs wrap as the register does."""
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
+    # MASK64 is the native qword width: a rebound or deleted
+    # module constant is not that width -- MASK64=0 read the
+    # buffer count as 0, so the memset/free sizes collapsed
+    # to 0, and a deleted constant crashed raw.
+    if type(globals().get("MASK64")) is not int or \
+            globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("teardown mask constant is not the qword mask")
     return value & MASK64
 
 
 def destroy_node():
     """Ordered ops for one 0x38-byte list node: just the node free."""
+    # NODE_SIZE is the sized-delete size the binary passes:
+    # rebound, the model freed a size no node has; deleted,
+    # it crashed raw.
+    if type(globals().get("NODE_SIZE")) is not int or \
+            globals().get("NODE_SIZE") != 0x38:
+        raise ValueError("node size constant is not 0x38")
     return [("free_node", NODE_SIZE)]
 
 
