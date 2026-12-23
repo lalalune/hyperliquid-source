@@ -55,6 +55,37 @@ USE_COUNT_OFFSET = 0x00
 NEW_CALLEE = 0x63F0DD0
 COUNT_MASK = 0xFFFFFFFF
 
+def _pinned(name, expected):
+    # VTABLE_ADDRESS/VTABLE_TABLE_BASE are the block
+    # vptr 0x64cd880 (table base + 0x10) installed
+    # by construct and rewritten by reset,
+    # RESET_ROUTINE/DELETING_ROUTINE its vtable
+    # pair, TYPEINFO_SLOT/TYPEINFO_VALUE the
+    # typeinfo at vptr-8, BLOCK_SIZE the 0x10
+    # allocation/delete size, USE_COUNT_OFFSET the
+    # count at target+0, NEW_CALLEE the operator
+    # new PLT and COUNT_MASK the 32-bit count
+    # width: rebound, another vptr was installed,
+    # the delete spelled another size, or counts
+    # wrapped at another width.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('VTABLE_ADDRESS', 0x64CD880)
+    _pinned('VTABLE_TABLE_BASE', 0x64CD870)
+    _pinned('RESET_ROUTINE', 0x5FC9460)
+    _pinned('DELETING_ROUTINE', 0x5FC9480)
+    _pinned('TYPEINFO_SLOT', 0x64CD878)
+    _pinned('TYPEINFO_VALUE', 0x64CD828)
+    _pinned('BLOCK_SIZE', 0x10)
+    _pinned('USE_COUNT_OFFSET', 0x00)
+    _pinned('NEW_CALLEE', 0x63F0DD0)
+    _pinned('COUNT_MASK', 0xFFFFFFFF)
+
+
+
 def _exact(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
@@ -62,6 +93,7 @@ def _exact(value, name):
 
 
 def _count(value):
+    _pinned_constants()
     return _exact(value, "use count") & COUNT_MASK
 
 
@@ -115,6 +147,7 @@ def make_control_block(out, target):
     # "out_write" reported, slot still empty), and a duck-typed
     # target or Target subclass with a lying use_count property
     # is not the modelled 32-bit count field at target +0x00.
+    _pinned_constants()
     if type(out) is not list or len(out) != 1:
         raise ValueError("out slot must be an exact one-element list")
     if type(target) is not Target:
@@ -143,6 +176,7 @@ def reset_control_block(block):
     # a swapped-in non-Target, or a non-bool freed spelling (0, a
     # falsy object) must not decrement a count. Only the exact
     # Block this module constructs carries the modelled layout.
+    _pinned_constants()
     if type(block) is not Block:
         raise ValueError("block must be an exact Block")
     # Snapshot every modelled field before any write: a field
