@@ -3330,6 +3330,33 @@
         ]
       },
       "dependency": "rust-core"
+    },
+    {
+      "id": "node115-i3923-rayon-chain-run-inline-35c4d00",
+      "label": "rayon_core 1.12.1 StackJob::run_inline for the b side of a Chain::drive_unindexed join: fresh LengthSplitter, bridge helper 0x3ebf010, JobResult<LinkedList<Vec<22-byte row>>> drop (type arguments are layout stand-ins) (0x35c4d00)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 56380672,
+      "end": 56381095,
+      "target_body_sha256": "8ec9ab82295a87696e96b69ec09596e209c91e5ed6881c99292bc6e85866080b",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-rayon-chain-run-inline-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "95137b927b21a8921c16ed14bbb3d5970e4f59786ed3e7151c11334c41144256"
+      },
+      "source_kind": "vendored rayon 1.10.0 / rayon-core 1.12.1 build (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 16 codegen units) of a stand-in crate",
+      "boundary_basis": "Complete #115 .text FDE, equal rustc symbol size, CFI rows and LSDA bytes equal; relocation-qualified, every relocation destination listed",
+      "evidence": "research/work-items/RE-009-i3923-rayon-chain-run-inline-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-rayon-chain-run-inline-115/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
     }
   ]
 }
