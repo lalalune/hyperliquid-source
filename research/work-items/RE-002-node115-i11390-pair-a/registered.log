@@ -1,0 +1,19 @@
+RE-002-node115-i11390-pair-a node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --edition=2021 --crate-type=lib --emit=obj -O -Ccodegen-units=1 research/work-items/RE-002-node115-i11390-pair-a/probe.rs -o one.o
+rustc +1.95.0 --edition=2021 --crate-type=lib --emit=obj -O -Ccodegen-units=1 research/work-items/RE-002-node115-i11390-pair-a/probe.rs -o two.o
+rustc +1.95.0 --edition=2021 --crate-type=lib --emit=obj -O -Ccodegen-units=1 --cfg small research/work-items/RE-002-node115-i11390-pair-a/probe.rs -o small.o
+identical objects 041e26435cb00abe6ec65827a12f2c2cc291328a002e74be5cd4d4820c4eb7f1 drop f90dd2951ad9d5e6d2e720b5854f7dfb6ef6b6d2847b28b1745bfb59129065b6 small ac4764322184dbe70021ea92e743f69395159cf4fff3732202072bd30710c83b
+0x15a9c50 connector object and all 12 relocation sites independently reproduced
+0x174d9c0 connector object and all 12 relocation sites independently reproduced
+0x2aa31b0 connector object and all 12 relocation sites independently reproduced
+registry: three unique full extents; rechecked 12 helper/personality windows
+0x15a9c50 prior 215/257 fixed 207/209 delta +10,+11; raw 217/257 fixed 209/209 placed 257/257
+  parent 0x15d0660 vtable 0x63ff730 poll 0x159d600 FDE 0x1055a6c LSDA 0x17e198
+0x174d9c0 prior 215/257 fixed 207/209 delta +10,+11; raw 217/257 fixed 209/209 placed 257/257
+  parent 0x16d7df0 vtable 0x640e908 poll 0x17457f0 FDE 0x107ed78 LSDA 0x19cd5c
+0x2aa31b0 prior 215/257 fixed 207/209 delta +10,+11; raw 217/257 fixed 209/209 placed 257/257
+  parent 0x294f1a0 vtable 0x6446298 poll 0x2a64e20 FDE 0x117350c LSDA 0x257fe8
+CIE 32, FDE 72 and LSDA 60 bytes agree per placement; shared CIE counted once
+rejected 3 shifted LSDA pointers, 3 changed landing pads
+rejected 3 shifted starts, 3 missing fields, 3 swapped child pairs and 771 single-bit mutations
+PASS

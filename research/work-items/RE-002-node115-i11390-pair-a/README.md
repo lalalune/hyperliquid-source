@@ -122,3 +122,16 @@ and poll functions are outside the comparison. Recursive closure, exact
 source, runtime behavior and whole-ELF identity remain open. Next compare
 the two shorter polls at `0x159d600` and `0x2a64e20` against a Hyper build
 that also emits this destructor.
+
+## Recheck after independent registration
+
+The independent Hyper connector build now owns all three windows. Checking
+the live compiler body as the original negative control fails because its
+two state-byte offsets already match. The replay first compares all three
+live bodies and their twelve field positions, kinds, widths and addends
+with the new probe, then uses each retained prior candidate for the original
+two-byte discrepancy. The registered dependency remains vendored-crates.
+
+[Offline replay](registered.log) at `78c6921a92e7a019048e91da591d918cfe9e1784`.
+The original raw results and negative controls are retained. No new bytes
+or acceptance credit.
