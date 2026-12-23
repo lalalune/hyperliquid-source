@@ -6,11 +6,10 @@ the whole iterator method family (seek/scan/top/max-seqnum/valid/
 next/prev/key/value/status/destructors) over a fragment list, with
 the comparator dispatch (slot 0xc8 CompareTimestamp, slot 0xd0
 CompareWithoutTimestamp), the descending-seqnum search, the
-upper-bound clamp, the two end-position variants and the key() cache
-invalidation via the +0x98/+0xa0 shadow. Positions are (frag_index,
-seq_index); frag_index None means the fragment pointer is the list
-end. The seq index distinguishes the two end variants: seq_end
-(len(seqnums)) vs seq_base (0).
+upper-bound clamp and key() cache invalidation via the +0x98/+0xa0
+shadow. Positions are (frag_index, seq_index). A None fragment marks
+the list end. Paired end stores set both sequence indices to
+len(seqnums). TopNext can leave the sequence index unchanged.
 
 Bound to node #115, SHA-256
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
@@ -218,7 +217,7 @@ class FragmentedRangeTombstoneIterator:
         self.cache_ptr = cache_ptr
         self.second_ptr = second_ptr
         # Both Ctor A (0x5f31444..0x5f31459: movdqu 0x18(%r12),%xmm0;
-        # movlpd 0x8(%r12),%xmm0) and Ctor B (0x5f3167e..0x5f31699)
+        # movlpd 0x8(%r12),%xmm0) and Ctor B (0x5f3167e..0x5f316af)
         # initialize (frag_end, seq_end) in both +0x88/+0x90 and the
         # +0x98/+0xa0 shadow.
         self.frag = None
