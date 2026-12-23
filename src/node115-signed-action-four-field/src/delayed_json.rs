@@ -26,14 +26,17 @@ const ORDER: [Field; 6] = [
 pub enum Syntax {
     EofInList = 2,
     EofInObject = 3,
+    EofInString = 4,
     EofInValue = 5,
     ExpectedColon = 6,
     ExpectedComma = 7,
     ExpectedObjectComma = 8,
     ExpectedIdent = 9,
     ExpectedValue = 10,
+    InvalidEscape = 12,
     InvalidNumber = 13,
     NumberOutOfRange = 14,
+    ControlInString = 16,
     KeyMustBeString = 0x11,
     TrailingComma = 0x15,
     TrailingCharacters = 0x16,
@@ -817,4 +820,76 @@ fn long_integer_suffix_precedes_range_check() {
         parse(format!("{huge}e-400").as_bytes()),
         Ok(FloatBits(1f64.to_bits()))
     );
+}
+
+/// String result before wrong-type formatting. The width includes both quotes.
+/// Unicode points just past the escape marker, relative to the quoted token.
+#[derive(Debug, PartialEq, Eq)]
+pub enum StringPrefix<'a> {
+    Complete(std::borrow::Cow<'a, [u8]>, usize),
+    Unicode(Vec<u8>, usize),
+}
+
+/// Continue Unexpected::StringReader. Preserve raw bytes as in the slice reader
+/// at 0x5c56b60. Unescaped input needs no scratch copy.
+pub fn read_string_prefix(input: &[u8]) -> Result<StringPrefix<'_>, Syntax> {
+    use std::borrow::Cow;
+    let token = skip_space(input);
+    if token.first() != Some(&b'"') {
+        return Err(Syntax::ExpectedValue);
+    }
+    let mut start = 1;
+    let mut scratch = Vec::new();
+    loop {
+        let span = &token[start..];
+        let n = span
+            .iter()
+            .position(|&b| b < 32 || matches!(b, b'"' | b'\\'))
+            .ok_or(Syntax::EofInString)?;
+        let end = start + n;
+        match token[end] {
+            b'"' => {
+                let bytes = if scratch.is_empty() {
+                    Cow::Borrowed(&span[..n])
+                } else {
+                    scratch.extend_from_slice(&span[..n]);
+                    Cow::Owned(scratch)
+                };
+                return Ok(StringPrefix::Complete(bytes, end + 1));
+            }
+            b'\\' => {
+                scratch.extend_from_slice(&span[..n]);
+                start = end + 2;
+                scratch.push(match *token.get(end + 1).ok_or(Syntax::EofInString)? {
+                    b @ (b'"' | b'\\' | b'/') => b,
+                    b'b' => 8,
+                    b'f' => 12,
+                    b'n' => 10,
+                    b'r' => 13,
+                    b't' => 9,
+                    b'u' => return Ok(StringPrefix::Unicode(scratch, start)),
+                    _ => return Err(Syntax::InvalidEscape),
+                });
+            }
+            _ => return Err(Syntax::ControlInString),
+        }
+    }
+}
+
+#[test]
+fn wrong_string_escape_precedence() {
+    use std::borrow::Cow;
+    use StringPrefix::*;
+    assert!(matches!(
+        read_string_prefix(b" \"ab\"!"),
+        Ok(Complete(Cow::Borrowed(b"ab"), 4))
+    ));
+    assert_eq!(
+        read_string_prefix(b"\"a\\tb\"x"),
+        Ok(Complete(Cow::Owned(b"a\tb".to_vec()), 6))
+    );
+    assert_eq!(read_string_prefix(b"\"\\n\\u"), Ok(Unicode(vec![10], 5)));
+    assert_eq!(read_string_prefix(b"\"a\\"), Err(Syntax::EofInString));
+    assert_eq!(read_string_prefix(b"\"\\\n"), Err(Syntax::InvalidEscape));
+    assert_eq!(read_string_prefix(b"\"\n\\"), Err(Syntax::ControlInString));
 }
