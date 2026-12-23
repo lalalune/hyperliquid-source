@@ -318,5 +318,33 @@ class Surrogate0615Test(unittest.TestCase):
         self.assertEqual(tool.check_stream(_Fake(), [_case], rows=[]), 1)
         self.assertIsNone(tool.first_failure(_Fake(), [_case]))
 
+
+class Surrogate0645Test(unittest.TestCase):
+    def test_refuses_malformed_input_0645(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        class _Img:
+            def text_bytes(self):
+                rel = tool.SLOT_PANIC - 0x1000 - 6
+                return 0x1000, b'\xff\x15' + rel.to_bytes(4, 'little', signed=True) + bytes(8)
+        with tempfile.TemporaryDirectory() as folder:
+            path = pathlib.Path(folder) / 'rows.tsv'
+            tool.write_rows(path, ('a', 'b'), [('1', 2)])
+            self.assertEqual(path.read_text(), 'a\tb\n1\t2\n')
+            self.assertEqual(len(tool.sha(path)), 64)
+            with self.assertRaisesRegex(ValueError, "write rows"):
+                tool.write_rows(path, ('\ud800',), [])
+            with self.assertRaisesRegex(ValueError, "write rows"):
+                tool.write_rows(path, ('a',), [('\ud800',)])
+            self.assertEqual(path.read_text(), 'a\tb\n1\t2\n')
+            with self.assertRaisesRegex(ValueError, "sha"):
+                tool.sha('\ud800')
+        with self.assertRaisesRegex(ValueError, "sites"):
+            tool.sites(_Img(), '\ud800', 0x1000, 0x1010)
+        with self.assertRaisesRegex(ValueError, "sites"):
+            tool.sites(_Img(), 0x1000, 0x1008, 0x1010)
+        self.assertEqual(tool.sites(_Img(), 0x1000, 0x1000, 0x1010), [(0x1000, tool.SLOT_PANIC)])
+
 if __name__ == "__main__":
     unittest.main()

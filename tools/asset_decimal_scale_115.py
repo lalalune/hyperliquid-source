@@ -14,6 +14,7 @@ readelf output is parsed and the binary is never executed. Standard library only
 
 import argparse
 import hashlib
+import os
 import json
 import pathlib
 import struct
@@ -728,6 +729,8 @@ def location_rows(image):
 
 def sites(image, target, lo, hi):
     """Call sites of the panic and divide slots inside one body, by fixed byte patterns."""
+    if type(target) is not int or type(lo) is not int or type(hi) is not int or not 0 <= lo <= target <= hi:
+        raise ValueError('sites requires exact int lo <= target <= hi')
     text_va, text = image.text_bytes()
     found = []
     for at in range(target - text_va, hi - text_va - 5):
@@ -741,6 +744,26 @@ def sites(image, target, lo, hi):
 # ---- evidence -------------------------------------------------------------------------------------------------------------------------
 
 def write_rows(path, header, rows):
+    if type(path) is str:
+        try:
+            path.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('write rows requires exact path, header and rows')
+    elif not isinstance(path, (pathlib.Path, os.PathLike)):
+        raise ValueError('write rows requires exact path, header and rows')
+    if type(header) not in (tuple, list) or type(rows) not in (tuple, list):
+        raise ValueError('write rows requires exact path, header and rows')
+    for row in (header,) + tuple(rows):
+        if type(row) not in (tuple, list):
+            raise ValueError('write rows requires exact path, header and rows')
+        for item in row:
+            if type(item) not in (str, int):
+                raise ValueError('write rows requires exact path, header and rows')
+            if type(item) is str:
+                try:
+                    item.encode('utf-8')
+                except UnicodeEncodeError:
+                    raise ValueError('write rows requires exact path, header and rows')
     with open(path, "w", newline="\n") as handle:
         handle.write("\t".join(header) + "\n")
         for row in rows:
@@ -748,6 +771,13 @@ def write_rows(path, header, rows):
 
 
 def sha(path):
+    if type(path) is str:
+        try:
+            path.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('sha requires an exact path')
+    elif not isinstance(path, (pathlib.Path, os.PathLike)):
+        raise ValueError('sha requires an exact path')
     return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
 
 
