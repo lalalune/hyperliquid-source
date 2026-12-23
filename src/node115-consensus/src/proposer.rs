@@ -128,7 +128,10 @@ pub fn prepare_weights(
         .collect();
     let mut fallback: Vec<(u64, Address)> = adjusted
         .iter()
-        .filter(|(key, _)| members.binary_search(key).is_ok())
+        // A member whose weight the threshold reduced to zero has no
+        // fallback weight either; keeping it in the pool would let the
+        // 3-at-a-time replacement hand it a schedule slot anyway.
+        .filter(|(key, weight)| *weight > 0 && members.binary_search(key).is_ok())
         .map(|&(key, weight)| (weight.saturating_mul(3), key))
         .collect();
     fallback.sort_unstable_by(|a, b| b.cmp(a));
