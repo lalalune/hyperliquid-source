@@ -570,12 +570,17 @@ def unknown_fill_stub(machine, args):
 def length_row(length):
     """The visitors' first step: `lea rX,[rdx-7]; cmp rX,25; ja miss` then a
     rel32 table indexed by length-7.  Returns the row or None (miss)."""
+    if type(length) is not int or not 0 <= length <= MASK:
+        raise ValueError('length_row requires exact int qword length')
     row = (length - LENGTH_BIAS) & MASK
     return row if row < LENGTH_ROWS else None
 
 
 def recon_classify(text, names=NAMES):
     """Exact byte-for-byte match against the name set; declaration order is the tag."""
+    if type(text) is not bytes or type(names) is not tuple or \
+            any(type(name) is not bytes for name in names):
+        raise ValueError('recon_classify requires exact bytes text and tuple of exact bytes names')
     if length_row(len(text)) is None:
         return None
     return names.index(text) if text in names else None
