@@ -45,7 +45,7 @@ impl Users {
 #[repr(C)]
 pub struct Exchange {
     pad0: [u8; 0x80], meta: Meta, pad1: [u8; 0x10], spots_len: u64, pad2: [u8; 0x10], tokens_len: u64,
-    pad3: [u8; 0x7b8 - 0xc0], allow4: bool, allow_hi: bool, pad4: [u8; 0x968 - 0x7ba], users: Users,
+    pad3: [u8; 0x7b8 - 0xc0], allow4: Option<bool>, allow_hi: bool, pad4: [u8; 0x968 - 0x7ba], users: Users,
     pad5: [u8; 0xb9a - 0x968 - 48], mode: u8, pad6: [u8; 0x37d9 - 0xb9b], evm_flag: bool, pad7: [u8; 0x42ac - 0x37da],
     halted: bool, rest: [u8; 0x100],
 }
@@ -74,7 +74,7 @@ stub!(fee_sweep(ex: &mut Exchange, f: bool) -> () = ());
 impl Exchange {
     #[inline(always)] fn token(&self, t: u64) -> Result<u64, ActionError> { if t < self.tokens_len { Ok(t) } else { Err(ActionError::Token(t)) } }
 }
-#[inline(always)] fn short(s: &UString) -> Result<&UString, ActionError> { if s.0.len() <= 100 { Ok(s) } else { Err(ActionError::TooLong(s as *const UString as usize)) } }
+#[inline(always)] fn short(s: &UString) -> Result<&UString, ActionError> { if s.0.len().min(101) == 101 { Err(ActionError::TooLong(s as *const UString as usize)) } else { Ok(s) } }
 #[inline(always)] fn few<T>(v: &Vec<T>) -> Result<&Vec<T>, ActionError> { if v.len() <= 10_000 { Ok(v) } else { Err(ActionError::TooLong(v as *const Vec<T> as usize)) } }
 #[inline(always)] fn num(v: u64) -> Result<u64, ActionError> { if v < 0x0ccc_cccc_cccc_cccc { Ok(v) } else { Err(ActionError::Range(v)) } }
 #[inline(always)]
@@ -83,7 +83,7 @@ fn gate(ex: &mut Exchange, user: &User, a: &SpotDeployAction) -> Check {
     if ex.halted { return Err(ActionError::Halted); }
     pre1(ex, user, a)?;
     let info = ex.users.get(&key).unwrap_or(&*DEFAULT);
-    let ok = if info.class == Class::C4 { ex.allow4 } else { ex.allow_hi || info.class < Class::C3 };
+    let ok = if info.class == Class::C4 { ex.allow4 == Some(true) } else { ex.allow_hi || info.class < Class::C3 };
     if !ok { return Err(ActionError::Class); }
     pre2(ex, a)?;
     Ok(())
@@ -95,8 +95,7 @@ pub fn spot_deploy(a: &SpotDeployAction, user: User, ex: &mut Exchange) -> Out {
     use SpotDeployAction::*;
     match a {
         RegisterToken(spec) => {
-            let s = check_spec(TokenSpec { name: UString(spec.name.0.clone()), sz_decimals: spec.sz_decimals, wei_decimals: spec.wei_decimals })?;
-            match register_token(ex, &user, s, 100_000, None, None) { Ok(v) => Ok(Success::A8(v)), Err(e) => Err(e) }
+            Ok(Success::A8(register_token(ex, &user, check_spec(TokenSpec { name: UString(spec.name.0.clone()), sz_decimals: spec.sz_decimals, wei_decimals: spec.wei_decimals })?, 100_000, None, None)?))
         }
         RegisterToken2 { spec, max_gas, full_name } => Ok(Success::A8(register_token2(ex, &user, spec, *max_gas, full_name.as_ref())?)),
         UserGenesis { token, user_and_wei, existing_token_and_wei, blacklist_users } => {
@@ -147,8 +146,7 @@ pub fn spot_deploy(a: &SpotDeployAction, user: User, ex: &mut Exchange) -> Out {
         }
         SetDeployerTradingFeeShare { token, share } => {
             let t = ex.token(*token)?;
-            let s = parse_share(&short(share)?.0)?;
-            set_share(ex, t, s)?;
+            set_share(ex, t, parse_share(&short(share)?.0)?)?;
             Ok(Success::Unit)
         }
         SetDeployerLabel { label } => {
