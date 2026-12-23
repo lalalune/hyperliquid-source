@@ -403,6 +403,16 @@ begin with the new one.
 - Run 14b moved 0x4daa060 (233 B), the code_to_referrer L1Map value writer, to fees: its only caller is the fees FeeTracker
   writer 0x56795d0 (the field belongs to FeeTracker, which type-owners.tsv assigns to fees). test_abci_map_value_writers_115
   now expects fees for it; the label was rewritten by hand (old label in moved-windows.tsv).
+- Run 14c moved 25 windows (12,634 B) out of abci. By type (the body is the type's own rmp_serde SerializeStruct, and
+  type-owners.tsv assigns the type by its source file): SpotClearinghouse 0x22e6790 and 0x5aefeb0 to risk
+  (l1/src/spot_clearinghouse/spot_clearinghouse.rs); SpotMeta 0x2926290 and 0x5a28380 to assets (l1/src/spot_meta.rs). By sole
+  caller: 21 SpotClearinghouse field writers (user_states sequences, token_to_genesis / token_to_max_supply L1Maps, native_token,
+  eebl, eec, pmr, soh, spot_dusting_opted_out_users, evm_transfer_escrows, token_fees_collected,
+  token_to_pending_evm_contract) to risk. Not moved: 0x417a2c0 (user_states copy called from unregistered 0x3c13960); the dcopy
+  windows 0x5b68120 and 0x5b683d0 (copy-registration shard, left to the copier). Left to the assets and risk leads: assets
+  windows labelled SpotClearinghouse::<field> 0x3d34a30, 0x3d34b50, 0x3d37710 and 0x5b69840 (0x5b69840 is called from
+  0x5aefeb0, so it is a SpotClearinghouse field); 0x5aada00 and 0x5aaf650 are called from the SpotMeta serializer 0x5a28380,
+  so assets fits them but their SpotClearinghouse labels do not.
 - node-runtime-lead review (issue 3927, 2026-12-18) applied the drop-glue convention to node-runtime: 123 windows (49,294 B) that
   this table proves to be drop glue (31 `drop-slot`, 92 `copy` of a drop slot or a `rust-core` drop window) keep component
   node-runtime and gain `dependency: rust-core`. Rows of `moved-windows.tsv`; see
