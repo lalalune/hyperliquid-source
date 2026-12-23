@@ -68,7 +68,9 @@ def scan():
             code.setdefault(w['start'], (w['id'], w['component'], w.get('dependency')))
     inventory = set()
     for line in (HERE.parent / 'RE-009-node115-abci-function-inventory/inventory.tsv').read_text().splitlines()[1:]:
-        inventory.add(int(line.split(chr(9))[0], 16))
+        row = line.split(chr(9))
+        if row[6] == 'component:abci':
+            inventory.add(int(row[0], 16))
     taken = []
     registry = json.loads((ROOT / 'research/data-windows.json').read_text())
     for path in [None] + [p for p in registry['shards'] if p != SHARD]:
