@@ -1,0 +1,77 @@
+RE-010-node115-i3919-pair-a (#3919), offline static comparison from repository root
+$ git rev-parse HEAD
+c46f43fc0e5afb0a7209083e0039c82aabd73194
+$ git rev-parse origin/main
+f43d954ab3a8ef2b46ae7274ebef8d4aa866a83e
+$ uname -sm
+Linux x86_64
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ python3 -V
+Python 3.14.10
+$ python3 -B -c "import capstone; print(capstone.__version__)"
+5.0.7
+$ objdump --version | head -1
+GNU objdump (GNU Binutils) 2.47
+$ (cd research/work-items/RE-009-node115-abci-pc-stock-rmp && sha256sum -c MANIFEST.sha256)
+build.sh: OK
+Cargo.lock: OK
+Cargo.toml: OK
+check.py: OK
+control.sh: OK
+jem/Cargo.toml: OK
+offline.log: OK
+README.md: OK
+result.json: OK
+src/lib.rs: OK
+src/main.rs: OK
+types/Cargo.toml: OK
+types/src/lib.rs: OK
+$ bash -n research/work-items/RE-010-node115-i3919-pair-a/build.sh
+Recorded build commands (separate fresh directories, build.sh packages these options):
+export CARGO_HOME="$PWD/work/i3919-pair-a/cargo-home" TMPDIR="$PWD/work/i3919-pair-a"
+export CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
+export RUSTFLAGS="-C save-temps --remap-path-prefix=$PWD=/src"
+$ cargo +1.95.0 build --offline --locked --release -j1 --manifest-path research/work-items/RE-009-node115-abci-pc-stock-rmp/Cargo.toml --target-dir work/i3919-pair-a/a
+warning: struct `MarkerWriteError` is never constructed
+warning: `rmp` (lib) generated 1 warning
+warning: unused import: `std::num::NonZeroU64`
+warning: `deps_pc` (lib) generated 1 warning (run `cargo fix --lib -p deps_pc` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 1m 08s
+$ cargo +1.95.0 build --offline --locked --release -j1 --manifest-path research/work-items/RE-009-node115-abci-pc-stock-rmp/Cargo.toml --target-dir work/i3919-pair-a/b
+warning: struct `MarkerWriteError` is never constructed
+warning: `rmp` (lib) generated 1 warning
+warning: unused import: `std::num::NonZeroU64`
+warning: `deps_pc` (lib) generated 1 warning (run `cargo fix --lib -p deps_pc` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 40.68s
+$ cmp work/i3919-pair-a/a.rela work/i3919-pair-a/b.rela
+8a7d54f4c44b5892cba6ddf8d36c92cb607d2236d1e7441a738cec97c7c159e8  work/i3919-pair-a/a.rela
+8a7d54f4c44b5892cba6ddf8d36c92cb607d2236d1e7441a738cec97c7c159e8  work/i3919-pair-a/b.rela
+$ python3 -B research/work-items/RE-010-node115-i3919-pair-a/verify.py
+RE-010-node115-i3919-pair-a a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Both builds agree. Predictions use 59 sites outside the two measured FDEs.
+0x3694d30 raw 367/403, fixed 359, placed 403/403, 11 RELAs, no masks
+0x3695200 raw 647/680, fixed 636, placed 680/680, 11 RELAs, no masks
+0x3699620 archived raw 979/1134, outside RELA []
+0x40630d0 archived raw 3927/4250, outside RELA [485, 517, 1034, 1523, 2244, 2552, 2744, 2788]
+0x3d4f6d0 map_len 713 713 equal outside RELA
+0x3d50270 array_len 713 713 equal outside RELA
+0x41c6110 str 1270 1270 equal outside RELA
+0x3d517e0 uint 1966 626 unequal extents
+0x3d4f9a0 map_len 291 291 equal outside RELA
+0x3d50540 array_len 291 291 equal outside RELA
+0x3d51450 uint 926 901 unequal extents
+0x43bd910 reserve 142 142 equal outside RELA
+Rejected 22 shifts, 22 alternative referents, 22 omissions, 1083 low-bit flips and 4 truncations.
+records.json 334c939caafeef44ef5f43822383c2bee0e9681428d9ebe57f3b3d9c1b9c1134
+PASS

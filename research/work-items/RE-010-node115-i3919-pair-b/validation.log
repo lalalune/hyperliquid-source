@@ -1,0 +1,37 @@
+RE-010-node115-i3919-pair-b #3919 exchange
+bash research/work-items/RE-010-node115-i3919-pair-b/replay.sh
+Linux x86_64
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ python3 -V
+Python 3.14.10
++ objdump --version
++ head -1
+GNU objdump (GNU Binutils) 2.47
++ for pass in a b
++ rustc +1.95.0 --edition=2021 --crate-type=rlib --crate-name=node115_first_party_byte_census -C opt-level=3 -C overflow-checks=yes -C codegen-units=1 --emit=obj -o work/i3919-pair-b/a.o src/node115-first-party-byte-census/src/lib.rs
++ for pass in a b
++ rustc +1.95.0 --edition=2021 --crate-type=rlib --crate-name=node115_first_party_byte_census -C opt-level=3 -C overflow-checks=yes -C codegen-units=1 --emit=obj -o work/i3919-pair-b/b.o src/node115-first-party-byte-census/src/lib.rs
++ cmp work/i3919-pair-b/a.o work/i3919-pair-b/b.o
++ sha256sum work/i3919-pair-b/a.o work/i3919-pair-b/b.o
+0e18ed675b8f532fb9483cdc90158c4a367ec1886834c2a399df4a5343e301e7  work/i3919-pair-b/a.o
+0e18ed675b8f532fb9483cdc90158c4a367ec1886834c2a399df4a5343e301e7  work/i3919-pair-b/b.o
++ python3 -B research/work-items/RE-010-node115-i3919-pair-b/verify.py work/i3919-pair-b/a.o work/i3919-pair-b/tables.bin
++ sha256sum work/i3919-pair-b/records.json work/i3919-pair-b/tables.bin
+f3c65f7b436f8a26a4c47cd16ad8ea27e96e53bda2a4887ab621a704fcf50a2f  work/i3919-pair-b/records.json
+dec66e6faac045f91057186ee6b5e64fa50d496a718edefab3a805027f4ac098  work/i3919-pair-b/tables.bin
++ cmp work/i3919-pair-b/tables.bin research/work-items/RE-010-node115-i3919-pair-b/tables.bin
++ cmp work/i3919-pair-b/records.json research/work-items/RE-010-node115-i3919-pair-b/records.json
++ set +x
+PASS two identical objects and byte-for-byte records and table replay
+0x23c6720 0xd072dc 0x5ec2d0 rejected {'bit_flips': 640, 'valid_arm_swaps': 85, 'shifted_bases': 2, 'truncated': 1, 'same_length_name_swaps': 2}
+0x3bdd5e0 0xe4e3c0 0x7b3134 rejected {'bit_flips': 640, 'valid_arm_swaps': 85, 'shifted_bases': 2, 'truncated': 1, 'same_length_name_swaps': 2}
+{'table_cells': 40, 'table_bytes_equal': 160, 'table_bytes': 160, 'table_sha256': 'dec66e6faac045f91057186ee6b5e64fa50d496a718edefab3a805027f4ac098', 'distinct_constant_bytes': 64, 'array_bytes': 224, 'relative_slots': 14, 'overlapping_data_windows': 0, 'rejected_cross_copy_substitutions': 1}
