@@ -100,10 +100,18 @@ def profile(f):
             c = crate_of(loc)
             seen[c] = seen.get(c, 0) + 1
     return dict(sorted(seen.items()))
+def snapshot_callers():
+    # Sites whose callers observations.json lists because their function was unregistered when it was written.
+    old = json.loads((HERE / 'observations.json').read_text())
+    return {r['site'] for f in old['functions'] for r in f['referrers'] if r.get('callers_of_fde') is not None}
+SNAPSHOT = snapshot_callers() if '--check' in sys.argv else None
+def lists_callers(va, f):
+    # --check recomputes the listed callers from the binary even if the function was registered later.
+    return hex(va) in SNAPSHOT if SNAPSHOT is not None else window_of(f['start']) is None and f['start'] not in TARGETS
 def site(va, kind):
     f = fde_of(va)
     up = None
-    if f and window_of(f['start']) is None and f['start'] not in TARGETS:
+    if f and lists_callers(va, f):
         up = [{'site': hex(tv + int(q) - 1), 'fde': [hex(g['start']), hex(g['end'])] if g else None, 'window': window_of(g['start']) if g else None} for q in np.nonzero(dest == f['start'])[0] for g in [fde_of(tv + int(q))]]
     return {'callers_of_fde': up, 'site': hex(va), 'kind': kind, 'fde': [hex(f['start']), hex(f['end'])] if f else None,
             'window': window_of(f['start']) if f else None, 'location_crates': profile(f) if f else None}

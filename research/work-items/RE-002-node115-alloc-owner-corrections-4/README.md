@@ -66,6 +66,11 @@ here; the other four are listed below.
     python3 research/work-items/RE-002-node115-alloc-owner-corrections-4/correct.py
     python3 tools/run_tests.py --only tests/test_alloc_owner_corrections_4_115.py
 
+`0x2c8dca0` was rebuilt later from tokio 1.53.1 (RE-008-node115-tokio-unbounded-string-chan-drop, commit 6d3c4fb13c). That
+packet owns the window with dependency vendored-crates and keeps the row corrected here as `prior_candidate`. The check
+accepts such a successor only over the same extent and target body and with a library owner, and still requires the
+kept row to be rust-core.
+
 The check fails if any listed window is missing, registered twice, has another extent, no longer names the core item,
 or is not rust-core. `--apply` changes only `rust-alloc` to `rust-core` and keeps each registry file formatting.
 Tests of the packets that mention these ids pass with the change except two that fail for other reasons (see offline.log).
