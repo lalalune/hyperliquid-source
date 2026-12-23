@@ -65,6 +65,53 @@ ZONE_NAMES = {"cst": -6, "cdt": -5, "est": -5, "edt": -4, "mst": -7, "mdt": -6, 
 WHITESPACE = frozenset(list(range(9, 14)) + [0x20, 0x85, 0xA0, 0x1680] + list(range(0x2000, 0x200B)) + [0x2028, 0x2029, 0x202F, 0x205F, 0x3000])
 MINUS_SIGN = 0x2212
 
+def _pinned(name, expected):
+    # WEEKDAYS/MONTHS are the weekday (Mon=0..Sun=6)
+    # and month (Jan=0..Dec=11) scanner tables,
+    # ZONE_NAMES the named-zone hour offsets and
+    # WHITESPACE the trim_start code-point set:
+    # rebound or mutated in place, the rule list
+    # predicted another weekday/month/zone value or
+    # trimmed another set than the scanners run.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('WEEKDAYS', {b'mon': 0,
+ b'tue': 1,
+ b'wed': 2,
+ b'thu': 3,
+ b'fri': 4,
+ b'sat': 5,
+ b'sun': 6})
+    _pinned('MONTHS', {b'jan': 0,
+ b'feb': 1,
+ b'mar': 2,
+ b'apr': 3,
+ b'may': 4,
+ b'jun': 5,
+ b'jul': 6,
+ b'aug': 7,
+ b'sep': 8,
+ b'oct': 9,
+ b'nov': 10,
+ b'dec': 11})
+    _pinned('ZONE_NAMES', {'cst': -6,
+ 'cdt': -5,
+ 'est': -5,
+ 'edt': -4,
+ 'mst': -7,
+ 'mdt': -6,
+ 'pst': -8,
+ 'pdt': -7,
+ 'gmt': 0})
+    _pinned('WHITESPACE', frozenset(list(range(9, 14)) + [0x20, 0x85, 0xA0, 0x1680]
+                  + list(range(0x2000, 0x200B))
+                  + [0x2028, 0x2029, 0x202F, 0x205F, 0x3000]))
+
+
+
 
 class Case:
     """One input. `arg` is the extra argument tuple of the kind; `pre` lists (offset, bytes) writes into the parsed record."""
@@ -170,6 +217,7 @@ class Spec:
 
     @staticmethod
     def trim_count(text):
+        _pinned_constants()
         cut = 0
         for char in text.decode("utf-8", "surrogateescape"):
             if ord(char) in WHITESPACE:
@@ -275,12 +323,14 @@ class Spec:
         return ("ok", p + 3, table[key])
 
     def weekday(self, d, p):
+        _pinned_constants()
         table = WEEKDAYS
         if "week-sunday-first" in self.m:
             table = {k: (v + 1) % 7 for k, v in WEEKDAYS.items()}
         return self.named(d, p, table, None)
 
     def month(self, d, p):
+        _pinned_constants()
         table = MONTHS
         if "month-one-based" in self.m:
             table = {k: v + 1 for k, v in MONTHS.items()}
@@ -288,6 +338,7 @@ class Spec:
 
     def zone(self, d, p):
         """timezone_offset_2822: an ASCII letter run is a zone word (UT, GMT, US names, one military letter), otherwise [+-]hhmm."""
+        _pinned_constants()
         data, size = d[p:], len(d) - p
         m = self.m
 
