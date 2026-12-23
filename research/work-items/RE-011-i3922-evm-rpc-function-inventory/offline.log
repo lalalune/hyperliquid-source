@@ -1,5 +1,5 @@
 $ git rev-parse origin/main  (working tree: origin/main plus this commit)
-eb9d6d4d81de28a2d5ffd86e870b94939249b63e
+b382a31796e965ac2864d37d4835e4d10d13cf27
 $ python3 inventory.py --write
 {
  "by_rule": {
@@ -31,24 +31,24 @@ $ python3 inventory.py --write
    "raw_equal": 0,
    "compared_bytes": 0
   },
-  "library only-evm-rpc-callers": {
-   "functions": 12,
-   "bytes": 43112,
+  "C typed-callee": {
+   "functions": 3,
+   "bytes": 4321,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
-  "open only-evm-rpc-callers": {
-   "functions": 3,
-   "bytes": 4321,
+  "library only-evm-rpc-callers": {
+   "functions": 11,
+   "bytes": 40611,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   }
  },
  "total_function_windows": {
-  "functions": 197,
-  "bytes": 300706,
+  "functions": 200,
+  "bytes": 305027,
   "compared": 168,
   "raw_equal": 10,
   "normalized_only": 158,
@@ -57,10 +57,10 @@ $ python3 inventory.py --write
 }
 $ python3 verify.py
 {
- "rows": 212,
+ "rows": 211,
  "counted": {
-  "functions": 197,
-  "bytes": 300706
+  "functions": 200,
+  "bytes": 305027
  },
  "failures": [],
  "failure_count": 0,
@@ -68,28 +68,28 @@ $ python3 verify.py
   "drop_one_B_seed_breaks_C": true,
   "shift_C_start_rejected": true,
   "closure_wrong_shim_rejected": true,
-  "closure_wrong_origin_rejected": true
+  "closure_wrong_origin_rejected": true,
+  "typed_wrong_callee_rejected": true,
+  "typed_unlisted_rejected": true
  }
 }
 $ python3 checks.py
 closure FDEs 48 {'A': 33, 'B': 15}
 reachability classes against this inventory
   31 ('evm_rpc-referrers-only', 'A')
-  7 ('evm_rpc-referrers-only', 'C')
+  8 ('evm_rpc-referrers-only', 'C')
   104 ('evm_rpc-referrers-only', 'not listed')
-  1 ('evm_rpc-referrers-only', 'open')
   33 ('evm_rpc-source', 'A')
   15 ('evm_rpc-source', 'B')
   1 ('method-registration', 'A')
   15 ('names-other-source', 'A')
-  12 ('names-other-source', 'library')
-  738 ('names-other-source', 'not listed')
+  11 ('names-other-source', 'library')
+  739 ('names-other-source', 'not listed')
   21 ('params-object-visitor', 'A')
   63 ('unattributed', 'A')
   2 ('unattributed', 'B')
-  5 ('unattributed', 'C')
+  7 ('unattributed', 'C')
   2858 ('unattributed', 'not listed')
-  2 ('unattributed', 'open')
 counted rows not reached only through evm_rpc roots 4 2058
 A windows whose owners.tsv proved owner is not evm-rpc 16 2506
   16 2506 ('sysroot:core', 'drop-slot')

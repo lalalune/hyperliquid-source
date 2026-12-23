@@ -18,7 +18,7 @@ def stable(path):
 class EvmRpcCallTargetClosure115Tests(unittest.TestCase):
     def test_manifest(self):
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
-        self.assertEqual(len(lines), 11)
+        self.assertEqual(len(lines), 12)
         for line in lines:
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
@@ -28,8 +28,8 @@ class EvmRpcCallTargetClosure115Tests(unittest.TestCase):
             out = subprocess.run([sys.executable, "-B", str(PACKET / "calltargets.py"), "--out", tmp],
                                  cwd=ROOT, capture_output=True, text=True)
             self.assertEqual(out.returncode, 0, out.stderr[-2000:])
-            self.assertIn('"counted_functions": 197', out.stdout)
-            self.assertIn('"distinct_targets": 667', out.stdout)
+            self.assertIn('"counted_functions": 200', out.stdout)
+            self.assertIn('"distinct_targets": 671', out.stdout)
             self.assertEqual((Path(tmp) / "got.tsv").read_text(), (PACKET / "got.tsv").read_text())
             self.assertEqual(stable(Path(tmp) / "targets.tsv"), stable(PACKET / "targets.tsv"))
 
@@ -52,7 +52,7 @@ class EvmRpcCallTargetClosure115Tests(unittest.TestCase):
     def test_objdump_readelf_agree(self):
         out = subprocess.run([sys.executable, "-B", str(PACKET / "verify.py")], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stdout[-2000:] + out.stderr[-2000:])
-        self.assertIn("functions decoded 197, edges 2350, targets 667, got slots 136 (imports bcmp,memcpy,memmove), disagreements 0", out.stdout)
+        self.assertIn("functions decoded 200, edges 2379, targets 671, got slots 139 (imports bcmp,memcpy,memmove), disagreements 0", out.stdout)
         self.assertEqual(out.stdout.count(": detected"), 3)
 
 
