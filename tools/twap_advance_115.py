@@ -1171,79 +1171,79 @@ def _exact_case(case, variant):
     """
     def exact_int(value, name):
         if type(value) is not int:
-            raise ValueError("%s must be an exact int, got %r" % (name, value))
+            raise ValueError("%s must be an exact int" % name)
         return value
 
     def u64(value, name):
         exact_int(value, name)
         if not 0 <= value <= MASK[8]:
-            raise ValueError("%s must fit in u64, got %r" % (name, value))
+            raise ValueError("%s must fit in u64" % name)
         return value
 
     def u32(value, name):
         exact_int(value, name)
         if not 0 <= value <= MASK[4]:
-            raise ValueError("%s must fit in u32, got %r" % (name, value))
+            raise ValueError("%s must fit in u32" % name)
         return value
 
     def moment(value, name):
         if not isinstance(value, (tuple, list)) or len(value) != 3:
-            raise ValueError("%s must be a (date, secs, nanos) triple, got %r" % (name, value))
+            raise ValueError("%s must be a (date, secs, nanos) triple" % name)
         for at, word in enumerate(value):
             u32(word, "%s[%d]" % (name, at))
 
     def ring(value, name, at_end):
         if not isinstance(value, (tuple, list)) or len(value) != 4:
-            raise ValueError("%s must be (capacity, head, length, index), got %r" % (name, value))
+            raise ValueError("%s must be (capacity, head, length, index)" % name)
         capacity, head, length, index = (exact_int(word, "%s[%d]" % (name, at)) for at, word in enumerate(value))
         if capacity < 1:
-            raise ValueError("%s capacity must be at least 1, got %r" % (name, capacity))
+            raise ValueError("%s capacity must be at least 1" % name)
         if not 0 <= head < capacity:
-            raise ValueError("%s head must be inside the capacity, got %r" % (name, head))
+            raise ValueError("%s head must be inside the capacity" % name)
         if not 0 <= length <= capacity:
-            raise ValueError("%s length must fit the capacity, got %r" % (name, length))
+            raise ValueError("%s length must fit the capacity" % name)
         top = length if at_end else length - 1
         if not 0 <= index <= top:
-            raise ValueError("%s index %r is not a position the lookup can return for length %r" % (name, index, length))
+            raise ValueError("%s index is not a position the lookup can return for its length" % name)
 
     if variant != "" and variant not in VARIANTS:
-        raise ValueError("unknown variant %r" % (variant,))
+        raise ValueError("unknown variant")
     if _field(case, "lookup") not in ("found", "user_missing", "absent2", "beyond"):
-        raise ValueError("unknown lookup %r" % (_field(case, "lookup"),))
+        raise ValueError("unknown lookup")
     u64(_field(case, "oid"), "oid")
     exact_int(_field(case, "user"), "user")
     if not isinstance(_field(case, "date_none"), bool):
-        raise ValueError("date_none must be a bool, got %r" % (_field(case, "date_none"),))
+        raise ValueError("date_none must be a bool")
     ring(_field(case, "users"), "users", _field(case, "lookup") == "user_missing")
     ring(_field(case, "orders"), "orders", _field(case, "lookup") != "found")
     if _field(case, "lookup") == "user_missing" and _field(case, "users")[2] > 0x3F and _field(case, "family") not in (PERP, SPOT):
-        raise ValueError("family must be perp or spot on the promotion path, got %r" % (_field(case, "family"),))
+        raise ValueError("family must be perp or spot on the promotion path")
     moment(_field(case, "now"), "now")
     if _field(case, "carry") is not None:
         u64(_field(case, "carry"), "carry")
     if _field(case, "behind") is not None:
         if not isinstance(_field(case, "behind"), (tuple, list)) or len(_field(case, "behind")) != 2:
-            raise ValueError("behind must be a (whole, part) pair, got %r" % (_field(case, "behind"),))
+            raise ValueError("behind must be a (whole, part) pair")
         whole, part = _field(case, "behind")
         exact_int(whole, "behind[0]")
         if not -(1 << 63) <= whole <= (1 << 63) - 1:
-            raise ValueError("behind[0] must fit in i64, got %r" % (whole,))
+            raise ValueError("behind[0] must fit in i64")
         exact_int(part, "behind[1]")
         if not 0 <= part < NANOS:
-            raise ValueError("behind[1] must be a normalised nanos part, got %r" % (part,))
+            raise ValueError("behind[1] must be a normalised nanos part")
     order = _field(case, "order")
     for name in ("asset", "total", "executed", "counter"):
         u64(_field(order, name), "order." + name)
     for name in ("side", "reduce_only", "randomize"):
         exact_int(_field(order, name), "order." + name)
         if not 0 <= _field(order, name) <= 0xFF:
-            raise ValueError("order.%s must fit in a byte, got %r" % (name, _field(order, name)))
+            raise ValueError("order.%s must fit in a byte" % name)
     if isinstance(_field(order, "duration"), bool) or not isinstance(_field(order, "duration"), (int, float)):
-        raise ValueError("order.duration must be a number, got %r" % (_field(order, "duration"),))
+        raise ValueError("order.duration must be a number")
     if _field(order, "raw_duration") is not None:
         u64(_field(order, "raw_duration"), "order.raw_duration")
     if _field(order, "owner") is not None and (not isinstance(_field(order, "owner"), (bytes, bytearray)) or len(_field(order, "owner")) != 20):
-        raise ValueError("order.owner must be the 20-byte user id or None, got %r" % (_field(order, "owner"),))
+        raise ValueError("order.owner must be the 20-byte user id or None")
     moment(_field(order, "due"), "order.due")
 
 def spec_advance(case, constants, default, variant=""):
