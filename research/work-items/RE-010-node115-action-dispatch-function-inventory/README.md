@@ -90,6 +90,12 @@ in A.
 
 - 42 A windows (23,327 B) have another owner or none in `owners.tsv.gz`, almost all `lead` rows (abci 14,
   exchange 10, indexmap 3, serde_core 2, ...). checks.py lists them. These are review items, not proofs.
+- Lead resolved: `0x59227c0` and `0x4d8e0a0` (owner table `lead crate:serde_core`) are first-party value
+  serializers, not serde_core bodies. [leads.py](leads.py) shows each has no direct call and exactly one tail jump,
+  from a `serde_core::SerializeMap::serialize_entry` instance (`0x507ac50`, `0x5086930`, foundation
+  vendored-crates), and each of those has exactly one caller: `0x54834d0` (ActionDispatchResult serialize, A) and
+  `0x59227c0`. `0x59227c0` references `status`/`ok`/`err`/`response`; `0x4d8e0a0` is an adjacently tagged
+  enum (`type`/`data`, jump table). Both stay in A.
 - C rows are counted because every caller is counted and they carry no Location; some are owner-table leads of
   another component. A registration elsewhere moves them out: between the first run and this one, `0x560b9f0`,
   `0x560c770` and `0x5b743c0` (C) and `0x4ef4150` (library) were registered under another owner and dropped out.
