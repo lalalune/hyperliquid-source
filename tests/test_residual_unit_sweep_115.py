@@ -61,15 +61,15 @@ class AddressRecord(Shared.Packet, unittest.TestCase):
     name = "RE-001-node115-address-record-bulk-push"
 
 
-class BulkPushLayouts(Packet, unittest.TestCase):
+class BulkPushLayouts(Shared.Packet, unittest.TestCase):
     name = "RE-001-node115-btree-bulk-push-layouts"
 
 
-class ServerCrates(Packet, unittest.TestCase):
+class ServerCrates(Shared.Packet, unittest.TestCase):
     name = "RE-001-node115-server-crate-bodies"
 
 
-class CloneLayouts(Packet, unittest.TestCase):
+class CloneLayouts(Shared.Packet, unittest.TestCase):
     name = "RE-001-node115-btree-clone-layouts"
 
 
