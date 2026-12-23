@@ -112,3 +112,16 @@ pub enum Act {
     U84, U85, U86, U87, U88, U89, U90, U91, U92, U93, U94, U95, U96, U97,
     U98,
 }
+
+// 0x5619a90: three generic groups. A generic group keeps its derived clone field-wise (MIR inlining cannot fold the
+// field copies of an unresolved generic into one aggregate copy), its fields are laid out by alignment and cloned in
+// declaration order. This gives the #115 load order u8 0x10, u16 0x38, u8 0x3a, f64 0x28, u64 0x30, u64 0x40.
+#[derive(Clone)]
+pub struct GenK<W, U> { w: W, a: U }
+#[derive(Clone)]
+pub struct GenG<B, D, E, F, C> { b: B, d: D, e: E, f: F, c: C }
+#[derive(Clone)]
+pub struct GenT<X, Z> { x: X, z: Z }
+#[derive(Clone)]
+#[repr(C)]
+pub struct S1 { k: GenK<(u64, u64), u8>, g: GenG<(u64, u64), u16, u8, f64, u64>, t: GenT<u64, A> }
