@@ -170,7 +170,8 @@ class ReadExactTests(_ut.TestCase):
                      (b"\x01\x02\x03\x04", 2, -100),
                      (b"\x01\x02\x03\x04", -1, 2),
                      (b"\x01\x02\x03\x04", 1 << 64, 2),
-                     (b"\x01\x02\x03\x04", 0, 1 << 64)]:
+                     (b"\x01\x02\x03\x04", 0, 1 << 64),
+                     (b"\x01\x02\x03\x04", (1 << 64) - 8, 16)]:
             with self.assertRaisesRegex(ValueError, "exact"):
                 ns["read"](*args)
         self.assertEqual(ns["read"](b"\x01\x02\x03\x04", 0, 2),
