@@ -20,6 +20,7 @@ SHARD = ROOT / "research/byte-windows/dep-rust-core-p05-rmp-result-drop.json"
 TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 WANTED = {
     0x300ea50: ("core (rustc 1.95.0) core::ptr::drop_in_place::<Result<Vec<T>, rmp_serde::decode::Error>> (rmp-serde 1.3.0; T is a layout-equivalent representative: 192 bytes, Option<bytes::Bytes> at +0x28, rest Copy); dropped by rmp-serde Deserializer::any_inner 0x3359a60", "foundation", "rust-core"),
+    0x301ab70: ("core (rustc 1.95.0) core::ptr::drop_in_place::<Result<VecDeque<T>, rmp_serde::decode::Error>> (rmp-serde 1.3.0; T is a layout-equivalent representative: 40 bytes, Vec<[u64; 12]> at +0x10); dropped by rmp-serde any_inner for VecDeque<_> 0x3154b50", "foundation", "rust-core"),
 }
 
 def sha(b): return hashlib.sha256(b).hexdigest()

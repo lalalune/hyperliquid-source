@@ -15,10 +15,10 @@ class RmpResultDropTest(unittest.TestCase):
         self.assertEqual(census["verify"](doc, blob)["windows"], len(doc["records"]))
         self.assertEqual(census["self_test"](doc, blob), 5)
 
-    def test_one_window(self):
+    def test_two_windows(self):
         doc = json.loads((PACKET / "census.json").read_text())
-        self.assertEqual([r["start"] for r in doc["records"]], [0x300ea50])
-        self.assertEqual(doc["totals"]["bytes"], 350)
+        self.assertEqual([r["start"] for r in doc["records"]], [0x300ea50, 0x301ab70])
+        self.assertEqual(doc["totals"]["bytes"], 759)
 
     def test_shard_follows_the_census(self):
         doc = json.loads((PACKET / "census.json").read_text())
