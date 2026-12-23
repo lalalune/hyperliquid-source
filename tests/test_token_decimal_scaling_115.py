@@ -363,6 +363,48 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class Surrogate0845Test(unittest.TestCase):
+    def test_refuses_malformed_input_0845(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        class _Img:
+            data = bytearray()
+            slots = {}
+            text_va = text_off = text_size = 0
+            def fde_of(self, va):
+                return va, va
+            def file_offset(self, va):
+                return 0
+        with self.assertRaisesRegex(ValueError, "write_lines"):
+            t.write_lines('\ud800', [])
+        with self.assertRaisesRegex(ValueError, "write_lines"):
+            t.write_lines('', [])
+        with self.assertRaisesRegex(ValueError, "write_lines"):
+            t.write_lines('rows.tsv', ['\ud800'])
+        with self.assertRaisesRegex(ValueError, "write_lines"):
+            t.write_lines('rows.tsv', '\ud800')
+        with self.assertRaisesRegex(ValueError, "scale_table"):
+            t.scale_table('\ud800')
+        with self.assertRaisesRegex(ValueError, "exponent_table"):
+            t.exponent_table('\ud800')
+        with self.assertRaisesRegex(ValueError, "call_sites"):
+            t.call_sites('\ud800')
+        with self.assertRaisesRegex(ValueError, "main"):
+            t.main(['\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            t.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            t.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            t.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        self.assertEqual(t.call_sites(_Img()), [])
+        with tempfile.TemporaryDirectory() as _folder:
+            _path = Path(_folder) / "rows.tsv"
+            t.write_lines(_path, ["a", "b"])
+            self.assertEqual(_path.read_text(), "a\nb\n")
 if __name__ == "__main__":
     unittest.main()
 
