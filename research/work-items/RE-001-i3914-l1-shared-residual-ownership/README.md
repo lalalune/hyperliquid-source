@@ -19,7 +19,7 @@ proximity, and the inventory includes cited and bracketed functions, so neither 
 
 | Owner | Functions | Bytes | Grades |
 | --- | ---: | ---: | --- |
-| l1-shared | 88 | 131,648 | field-names 1, file-bracket 15, named-string 7, own-location 10, prior-packet 10, same-code-copy 5, sole-caller-in-file 1, sole-caller-owned 29, tracker-run 9, value-constants 1 |
+| l1-shared | 91 | 133,679 | field-names 4, file-bracket 15, named-string 7, own-location 10, prior-packet 10, same-code-copy 5, sole-caller-in-file 1, sole-caller-owned 29, tracker-run 9, value-constants 1 |
 | exchange | 4 | 82,986 | inlined-callees 1, own-location 3 |
 | assets | 12 | 11,549 | named-string 6, own-location 6 |
 | staking | 4 | 1,871 | field-names 4 |
@@ -157,6 +157,26 @@ formatters of other owners were moved in the registry in the same commit (that p
 also checks the length immediates). `0x51f5840` was labelled PriorityRateLimit; it loads 12 bytes, PriorityRate.
 Float `0x44db400` and Unverified `0x5b08b00` have no type-owners row and get no verdict.
 
+### Sixth pass (3 verdicts added, text check tightened)
+
+The S anchor now accepts only text that the function loads: a rip-relative reference into .rodata, or into
+a relocated `&str` slot whose target is in .rodata, must start with the text. The earlier check also took
+text that merely followed the referenced bytes within 256 bytes. Six named-string verdicts held only through that
+fallback (`0x18039c0`, `0x1803f00`, `0x1ed1180`, `0x2f88180`, `0x2f88750`, `0x47db410`): each derive string is
+in fact loaded through a relocated slot (`0x641d0a0`, `0x641d0b0`, `0x6420448`, `0x6462740`, `0x6462750`,
+`0x6497b08`), so all six still hold, now for the right reason. A new negative control shows the difference:
+the ExtraAgent MessagePack serializer `0x3be97d0` references the key n, which is followed in .rodata by
+k and struct ExtraAgent; the old check accepted `S:struct_ExtraAgent` there, the new one rejects it. A second
+new control (AgentTracker with 9 elements instead of 5) is rejected too.
+
+Added: the Hyperliquidity struct serializers `0x2d1fb90`, `0x38bd8a0` and `0x5188a60` (677 B each, compared
+windows that the denominator listed as registered-claim leads, labelled HyperliquidityState). Each loads the field
+keys spot_to_range and ensure_order_bucket_guard, the two fields of `struct Hyperliquidity with 2 elements`
+(hyperliquidity.rs, in the scope of #3914), with the same anchors as the accepted `0x38bd690`. Grade
+field-names, owner l1-shared. The two SpotHyperliquidityRange serializers (`0x2d22660`, `0x58de770`) load
+order_ntl, max_px and ema, whose defining type is still not established (see the unresolved field-names rows),
+and get no verdict.
+
 ## Limits
 
 - 46 functions are unresolved (32 without any anchor), so this does not close the denominator. The table is a
@@ -172,4 +192,4 @@ python3 research/work-items/RE-001-i3914-l1-shared-residual-ownership/verify.py 
 python3 -m unittest tests.test_l1_shared_residual_ownership_115
 ```
 
-Needs Capstone 5.0.7. Nine negative controls change one anchor or extent each. Output is in [offline.log](offline.log).
+Needs Capstone 5.0.7. Thirteen negative controls change one anchor or extent each. Output is in [offline.log](offline.log).
