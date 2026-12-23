@@ -279,3 +279,42 @@ type-strings 1 10812 compared 0 raw 0
 counted 795 548375 compared 715 raw 180 normalized 535
 summary matches
 control foreign caller rejected
+
+== 2026-12-23 ~15:00 UTC: ancestors-elsewhere rule (callers walked 5 levels) ==
+command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --write
+ancestors-elsewhere 33 20877
+base-instance 7 7049
+caller-only 53 46169
+callers-elsewhere 14 9806
+emulated-entry 1 3397
+inlined-into-other 2 32736
+lead 10 9006
+lead-library 20 32085
+library-instance 25 38825
+linked-elsewhere 2 2553
+other-source 15 93327
+owner-table 2 1546
+pool-literal 2 5726
+registered 717 327447
+source-path 28 161255
+type-strings 1 10812
+functions 932 inventory matches
+registered since the snapshot: consensus 0 elsewhere 0
+consensus windows no longer registered to consensus: 0
+command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --self-test   (controls only)
+control dropped window rejected
+control window registered elsewhere rejected
+control caller outside consensus rejected
+control generic helper withheld rejected
+control variant names withheld rejected
+control consensus caller of inlined row rejected
+control lead caller unregistered rejected
+control consensus ancestor of a far lead rejected
+control owner table withheld rejected
+control emulation list withheld rejected
+control linked table withheld rejected
+control pool literals withheld rejected
+command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/total.py --write
+counted 795 548375 compared 715 raw 180 normalized 535
+summary matches
+control foreign caller rejected
