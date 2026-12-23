@@ -339,3 +339,44 @@ rows 115 bytes 189293
 34 keep first-party function rebuild per label
 $ grep 0x422e0f0 owner-review.tsv
 0x422e0f0	387	component:bridge	registered-claim	staking			has_bridge_quorum (strict 2/3 stake quorum over validator SmallMap) (0x422e0f0)	keep: every caller is a registered staking window (0x36c7f70); owners-table owner is a claim
+
+== 2026-12-23: rerun on main 7d0fbefb80 after owner moves by others (6c70d752dd and the copy withdrawals) ==
+$ (cd research/work-items/RE-008-i3928-staking-function-inventory-115 && python3 inventory.py --write) | tail (total)
+ "total_function_windows": {
+  "functions": 700,
+  "bytes": 1099905,
+  "compared": 683,
+  "raw_equal": 252,
+  "normalized_only": 431,
+  "compared_bytes": 955402
+ }
+}
+$ python3 research/work-items/RE-008-i3928-staking-function-inventory-115/owner_review.py
+rows 124 bytes 253055
+11 keep caller graph closes at staking own-type roots
+8 keep copy rule: registered under the owner of its own callers
+52 keep derive-generated serde impl/visitor of a first-party type
+6 keep drop glue of a first-party type
+2 keep every caller is a registered staking window
+43 keep first-party function rebuild per label
+2 open owners table names another component by type or claim
+$ grep -v keep owner-review.tsv | cut -f1,2,3,4,5
+start_va	size	owners_owner	owners_rule	registry_component
+0x274cc00	573	component:consensus	registered-claim	staking
+0x4050b60	6117	component:action-wire	type-unsettled	staking
+$ python3 research/work-items/RE-008-i3928-staking-function-inventory-115/verify.py   (the T-twin negative control is now not applicable: no T rows remain)
+{
+ "rows": 705,
+ "counted": {
+  "functions": 700,
+  "bytes": 1099905
+ },
+ "failures": [],
+ "failure_count": 0,
+ "negative_controls": {
+  "drop_one_B_seed_breaks_C": true,
+  "shift_C_start_rejected": true,
+  "wrong_T_twin_rejected": "not applicable: no T rows",
+  "drop_P_callees_breaks_P": true
+ }
+}
