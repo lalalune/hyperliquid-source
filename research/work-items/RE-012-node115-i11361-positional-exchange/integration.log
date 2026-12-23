@@ -1,0 +1,88 @@
+Linux x86-64 node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Offline Rust 1.95.0 results. Compiler warnings and paths omitted.
+Linked against OpenSSL 3 and a local static RocksDB 8.1.1 build.
+The local archive required forcing the cstdint include in three C++
+translation units. No vendored source edits.
+
+Pre-change integration test using the map-only reader built from
+90b7d4b8ff2 plus b796ac147b2, with the new tests linked by rustc.
+The extra length-16 absence control was added after this run.
+running 8 tests
+test chain_and_height_must_match_before_any_update ... ok
+test exchange_and_locus_layouts_keep_the_status_clock_pair ... FAILED
+test map_omissions_follow_the_context_completion_guards ... ok
+test missing_duplicate_and_negative_context_inputs_are_rejected ... ok
+test named_exchange_with_map_or_sequence_context_keeps_the_last_nanosecond ... ok
+test positional_clock_errors_leave_the_last_response_intact ... FAILED
+test sequence_may_end_after_next_lid_without_losing_the_deadline ... ok
+test wrong_clock_types_malformed_dates_and_incomplete_documents_preserve_the_reply ... ok
+
+failures:
+
+---- exchange_and_locus_layouts_keep_the_status_clock_pair stdout ----
+
+thread 'exchange_and_locus_layouts_keep_the_status_clock_pair' panicked at work/status-seq32/seq.rs:256:21:
+Exchange None, Locus Some(15), sequence Context false
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- positional_clock_errors_leave_the_last_response_intact stdout ----
+
+thread 'positional_clock_errors_leave_the_last_response_intact' panicked at work/status-seq32/seq.rs:273:47:
+called `Option::unwrap()` on a `None` value
+
+
+failures:
+    exchange_and_locus_layouts_keep_the_status_clock_pair
+    positional_clock_errors_leave_the_last_response_intact
+
+test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+
+After changes on 4bd2781f0f5c0b39d2a719a14629b924f7257042
+cargo test --test exchange_status_checkpoint
+running 8 tests
+test chain_and_height_must_match_before_any_update ... ok
+test missing_duplicate_and_negative_context_inputs_are_rejected ... ok
+test named_exchange_with_map_or_sequence_context_keeps_the_last_nanosecond ... ok
+test wrong_clock_types_malformed_dates_and_incomplete_documents_preserve_the_reply ... ok
+test sequence_may_end_after_next_lid_without_losing_the_deadline ... ok
+test positional_clock_errors_leave_the_last_response_intact ... ok
+test exchange_and_locus_layouts_keep_the_status_clock_pair ... ok
+test map_omissions_follow_the_context_completion_guards ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+
+
+abci
+running 13 tests
+test absent_field_tables_match_the_115_site_counts ... ok
+test aliases_unknown_keys_and_defaulted_fields ... ok
+test chain_and_values_of_any_shape_are_framed ... ok
+test array_records_and_their_lengths ... ok
+test duplicates_are_rejected_including_through_an_alias ... ok
+test each_absent_locus_field_is_rejected_or_defaulted ... ok
+test reader_names_match_writer_order ... ok
+test root_errors_come_from_the_root_visitor ... ok
+test fixture_splits_into_every_child_and_ignores_aux ... ok
+test depth_budget_is_the_decoder_budget ... ok
+test the_first_rejected_field_in_field_order_is_reported ... ok
+test each_absent_exchange_field_is_rejected_or_defaulted ... ok
+test truncation_and_corruption_never_pass ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+running 3 tests
+test mutated_rows_are_refused ... ok
+test bin_records_are_byte_sequences ... ok
+test values_that_are_not_records_fail_as_in_115 ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 5 tests
+test range_checks_happen_while_scanning ... ok
+test a_whole_state_file_yields_its_times ... ok
+test the_checkpoint_clock_parser_agrees_on_every_text ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+info
+running 2 tests
+test expanded_replay_crosses_deadline_without_changing_millisecond ... ok
+test compact_refusals_leave_the_existing_reply_intact ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

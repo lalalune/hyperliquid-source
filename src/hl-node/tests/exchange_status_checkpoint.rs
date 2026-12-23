@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-//! #115 exchangeStatus from one synthetic named MessagePack state.
+//! #115 exchangeStatus from synthetic named and positional MessagePack states.
 //! Unrelated values are placeholders, never engine restore fixtures.
 use hl_node::abci_state_file::apply_exchange_status;
 use info_api::global_constants::ChainName;
@@ -203,5 +203,102 @@ fn sequence_may_end_after_next_lid_without_losing_the_deadline() {
         } else {
             assert_eq!(reply(&state), before);
         }
+    }
+}
+
+// Use the same field values for all four combinations of Exchange and
+// Locus. A missing count requests a map. Extra slots exercise the local
+// framing limit without truncating the MessagePack value.
+fn reframe(ctx: &[u8], deadline: &[u8], exchange: Option<u8>, locus: Option<u8>) -> Vec<u8> {
+    use node115_abci::state::state_file::{EXCHANGE_FIELDS, LOCUS_FIELDS, Record};
+    fn record<const N: usize>(
+        source: &Record<'_, N>,
+        names: [&str; N],
+        count: Option<u8>,
+        first: &[u8],
+    ) -> Vec<u8> {
+        let len = count.map(usize::from).unwrap_or(N);
+        let mut out = vec![if count.is_some() { 0xdc } else { 0xde }, 0, len as u8];
+        for index in 0..len {
+            if count.is_none() {
+                let name = names[index];
+                out.extend([0xd9, name.len() as u8]);
+                out.extend(name.as_bytes());
+            }
+            if index == 0 {
+                out.extend(first);
+            } else if index < N {
+                out.extend(source.fields[index].unwrap());
+            } else {
+                out.push(0xc0);
+            }
+        }
+        out
+    }
+    let named = checkpoint(ctx, deadline);
+    let source = read_state_file(&named).unwrap();
+    let child = record(&source.locus, LOCUS_FIELDS, locus, ctx);
+    let mut out = vec![0x81];
+    out.extend(text("exchange"));
+    out.extend(record(&source.exchange, EXCHANGE_FIELDS, exchange, &child));
+    out
+}
+
+#[test]
+fn exchange_and_locus_layouts_keep_the_status_clock_pair() {
+    for exchange in [None, Some(59)] {
+        for locus in [None, Some(15), Some(16)] {
+            for sequence in [false, true] {
+                let ctx = context(sequence, &text(NOW));
+                let mut state = InfoStateSnapshot::new(ChainName::Mainnet, HEIGHT, 55);
+                for (deadline, expected) in [(UNTIL, ACTIVE), (NOW, CLEAR), (OLD, CLEAR)] {
+                    let bytes = reframe(&ctx, &text(deadline), exchange, locus);
+                    assert!(
+                        apply_exchange_status(&bytes, &mut state).is_some(),
+                        "Exchange {exchange:?}, Locus {locus:?}, sequence Context {sequence}"
+                    );
+                    assert_eq!(reply(&state), expected);
+                    assert_eq!(state.vault_now_ms, 55);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn positional_clock_errors_leave_the_last_response_intact() {
+    let mut state = InfoStateSnapshot::new(ChainName::Mainnet, HEIGHT, 55);
+    let ctx = context(true, &text(NOW));
+    let valid = reframe(&ctx, &text(UNTIL), Some(59), Some(16));
+    apply_exchange_status(&valid, &mut state).unwrap();
+    assert_eq!(reply(&state), ACTIVE);
+    for (parent, child) in [(16, 16), (58, 16), (60, 16), (59, 14), (59, 17)] {
+        let bytes = reframe(&ctx, &text(OLD), Some(parent), Some(child));
+        assert!(apply_exchange_status(&bytes, &mut state).is_none());
+    }
+    for bad in [vec![0xc0], text("2023-02-29T12:34:56"), vec![0xc4, 1, b'0']] {
+        for bytes in [
+            reframe(&ctx, &bad, Some(59), Some(16)),
+            reframe(&context(true, &bad), &text(OLD), Some(59), Some(16)),
+        ] {
+            assert!(apply_exchange_status(&bytes, &mut state).is_none());
+            assert_eq!(reply(&state), ACTIVE);
+        }
+    }
+    for cut in 0..valid.len() {
+        assert!(apply_exchange_status(&valid[..cut], &mut state).is_none());
+    }
+    let mut trailing = valid.clone();
+    trailing.push(0);
+    assert!(apply_exchange_status(&trailing, &mut state).is_none());
+    assert_eq!(reply(&state), ACTIVE);
+    for (chain, height) in [
+        (ChainName::Mainnet, HEIGHT + 1),
+        (ChainName::Testnet, HEIGHT),
+    ] {
+        let mut wrong = InfoStateSnapshot::new(chain, height, 55);
+        let before = reply(&wrong);
+        assert!(apply_exchange_status(&valid, &mut wrong).is_none());
+        assert_eq!(reply(&wrong), before);
     }
 }
