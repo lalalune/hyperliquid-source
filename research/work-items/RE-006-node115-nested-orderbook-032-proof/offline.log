@@ -1,0 +1,70 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7 0.32
+FDE 0x11ef1d8 [0x369f950,0x369ff0e)
+  LSDA 0x2ba7dc [0x369fa64,0x369fc2a) -> 0x369fef9 calls 0x369fa71 0x369fc24
+  LSDA 0x2ba7dc [0x369fc36,0x369fc41) -> 0x369fec7 calls 0x369fc3b
+  LSDA 0x2ba7dc [0x369fd0b,0x369fd25) -> 0x369fef9 calls 0x369fd1f
+  LSDA 0x2ba7dc [0x369fd31,0x369fd3c) -> 0x369fead calls 0x369fd36
+  LSDA 0x2ba7dc [0x369fe06,0x369fe20) -> 0x369fef9 calls 0x369fe1a
+  LSDA 0x2ba7dc [0x369fe2c,0x369fe37) -> 0x369fe93 calls 0x369fe31
+  LSDA 0x2ba7dc [0x369fe37,0x369ff0e) -> 0x0 calls 0x369fee1 0x369feec 0x369fef4 0x369ff01 0x369ff09
+FDE 0x11ef22c [0x36a1330,0x36a1c1b)
+  LSDA 0x2ba80c [0x36a1330,0x36a1b4f) -> 0x0 calls 0x36a135a 0x36a1756 0x36a1797 0x36a17b6 0x36a198c 0x36a1ae1 0x36a1af7 0x36a1b37
+  LSDA 0x2ba80c [0x36a1b4f,0x36a1b79) -> 0x36a1bf9 calls 0x36a1b67 0x36a1b74
+  LSDA 0x2ba80c [0x36a1b79,0x36a1b83) -> 0x36a1bcf calls 0x36a1b7e
+  LSDA 0x2ba80c [0x36a1b83,0x36a1bb4) -> 0x0 calls 0x36a1bae
+  LSDA 0x2ba80c [0x36a1bb4,0x36a1bcd) -> 0x36a1c03 calls 0x36a1bc7
+  LSDA 0x2ba80c [0x36a1bcd,0x36a1c1b) -> 0x0 calls 0x36a1beb 0x36a1bf4 0x36a1c0e 0x36a1c16
+FDE 0xe04c0c [0x36de8c0,0x36de93c)
+format 0x369fc24 temp rsp+0x110 growth 0x369fc3b cleanup 0x369fec7
+format 0x369fd1f temp rsp+0x128 growth 0x369fd36 cleanup 0x369fead
+format 0x369fe1a temp rsp+0x140 growth 0x369fe31 cleanup 0x369fe93
+369fe93 4889c3 mov rbx, rax
+369fe96 488bb42440010000 mov rsi, qword ptr [rsp + 0x140]
+369fe9e 4885f6 test rsi, rsi
+369fea1 7459 je 0x369fefc
+369fea3 488bbc2448010000 mov rdi, qword ptr [rsp + 0x148]
+369feab eb32 jmp 0x369fedf
+369fead 4889c3 mov rbx, rax
+369feb0 488bb42428010000 mov rsi, qword ptr [rsp + 0x128]
+369feb8 4885f6 test rsi, rsi
+369febb 743f je 0x369fefc
+369febd 488bbc2430010000 mov rdi, qword ptr [rsp + 0x130]
+369fec5 eb18 jmp 0x369fedf
+369fec7 4889c3 mov rbx, rax
+369feca 488bb42410010000 mov rsi, qword ptr [rsp + 0x110]
+369fed2 4885f6 test rsi, rsi
+369fed5 7425 je 0x369fefc
+369fed7 488bbc2418010000 mov rdi, qword ptr [rsp + 0x118]
+369fedf 31d2 xor edx, edx
+369fee1 ff15b9f5e302 call qword ptr [rip + 0x2e3f5b9]
+369fee7 488d7c2410 lea rdi, [rsp + 0x10]
+369feec e8cfe90300 call 0x36de8c0
+369fef1 4889df mov rdi, rbx
+369fef4 e8570bd502 call 0x63f0a50
+369fef9 4889c3 mov rbx, rax
+369fefc 488d7c2410 lea rdi, [rsp + 0x10]
+369ff01 e8bae90300 call 0x36de8c0
+369ff06 4889df mov rdi, rbx
+369ff09 e8420bd502 call 0x63f0a50
+36a1bcf 4889c3 mov rbx, rax
+36a1bd2 488b442420 mov rax, qword ptr [rsp + 0x20]
+36a1bd7 4885c0 test rax, rax
+36a1bda 7437 je 0x36a1c13
+36a1bdc 488b7c2428 mov rdi, qword ptr [rsp + 0x28]
+36a1be1 48c1e003 shl rax, 3
+36a1be5 488d3440 lea rsi, [rax + rax*2]
+36a1be9 31d2 xor edx, edx
+36a1beb ff15afd8e302 call qword ptr [rip + 0x2e3d8af]
+36a1bf1 4889df mov rdi, rbx
+36a1bf4 e857eed402 call 0x63f0a50
+36a1bf9 4889c3 mov rbx, rax
+36a1bfc 488d7c2420 lea rdi, [rsp + 0x20]
+36a1c01 eb0b jmp 0x36a1c0e
+36a1c03 4889c3 mov rbx, rax
+36a1c06 488dbc2480000000 lea rdi, [rsp + 0x80]
+36a1c0e e8adcc0300 call 0x36de8c0
+36a1c13 4889df mov rdi, rbx
+36a1c16 e835eed402 call 0x63f0a50
+rejected file+0x2ba818 c9->d3: wrong cleanup for 0x36a1b67
+rejected file+0x36a0c0a 80->20: 0x36a1c06 expected lea rdi, [rsp + 0x80], got lea rdi, [rsp + 0x20]
+PASS

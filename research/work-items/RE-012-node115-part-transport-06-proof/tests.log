@@ -1,0 +1,29 @@
+   Compiling node115-lz4-match-extension v0.1.0 (src/node115-lz4-match-extension)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.29s
+     Running unittests src/lib.rs (src/node115-lz4-match-extension/target/debug/deps/node115_lz4_match_extension-b047b84eb2d3b780)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/probe.rs (src/node115-lz4-match-extension/target/debug/deps/match_extension_probe-2bd08cd65180757e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contract.rs (src/node115-lz4-match-extension/target/debug/deps/contract-a30a8e01843fbb21)
+
+running 4 tests
+test boundary_errors_preserve_cursor_and_enforce_precedence ... ok
+test scalar_tail_handles_sub_qword_matches_and_aliased_overlapping_inputs ... ok
+test leaves_last_six_left_bytes_unused_even_when_all_bytes_match ... ok
+test qword_xor_mismatch_finds_exact_byte_position_for_every_lane ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_lz4_match_extension
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

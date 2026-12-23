@@ -19,6 +19,12 @@
    "config": [
     "profile.release.codegen-units=8"
    ]
+  },
+  "axum-all-10": {
+   "kind": "axum",
+   "config": [
+    "profile.release.codegen-units=10"
+   ]
   }
  },
  "builds": [
@@ -154,6 +160,20 @@
    "family": "axum",
    "seed": 2,
    "units": 8
+  },
+  {
+   "name": "client-x-433-12",
+   "set": "client",
+   "family": "clientX",
+   "seed": 433,
+   "units": 12
+  },
+  {
+   "name": "axum-all-10-5-10",
+   "set": "axum-all-10",
+   "family": "axum",
+   "seed": 5,
+   "units": 10
   }
  ],
  "ownership": [
@@ -226,6 +246,7 @@
   "0x14e7860",
   "0x14e7a00",
   "0x14f7200",
+  "0x1530360",
   "0x15af9d0",
   "0x15b0100",
   "0x15dbfb0",
@@ -253,6 +274,7 @@
   "0x2b6fd50",
   "0x2b774d0",
   "0x2b778f0",
+  "0x2bacc20",
   "0x2ccc770",
   "0x2ccd620",
   "0x2d4adf0",

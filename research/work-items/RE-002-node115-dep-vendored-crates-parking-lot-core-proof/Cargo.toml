@@ -1,0 +1,8 @@
+[package]
+name="plboundary"
+version="0.1.0"
+edition="2021"
+[dependencies]
+parking_lot="=0.12.5"
+[profile.release]
+overflow-checks=true

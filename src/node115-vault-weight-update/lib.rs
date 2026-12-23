@@ -1,5 +1,6 @@
 //! Selected amount prepass, snapshot and writeback of node #115 0x44ad9e0.
 pub mod amount;
+mod membership;
 use std::collections::BTreeMap;
 
 #[derive(Clone, Debug, PartialEq)]

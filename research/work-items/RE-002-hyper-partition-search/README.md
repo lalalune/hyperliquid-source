@@ -16,7 +16,7 @@ seed picks the number of clients and routes, public builder options and a few un
 purpose is to move the unit boundaries. Nothing in them is read from the target. The crates are the published ones, locked:
 Hyper 0.14.16 (the fork's client base) and 0.14.29 (server), hyper-tls 0.5.0, h2 0.3.26, tokio 1.53.1, native-tls 0.2.14,
 http 0.2.12, bytes 1.11.1, matchit 0.7.3, tikv-jemallocator 0.6.0. rustc 1.95.0, opt-level 3, overflow checks, ThinLTO.
-`plan.json` holds the 19 seed and unit-count pairs that a wider search kept.
+`plan.json` holds the 21 seed and unit-count pairs that a wider search kept.
 
 `packet.py` accepts a compiled function only if it has the length of a complete #115 FDE and equals it in every byte
 outside the relocation fields, and if every constant or jump table it reads is equal at the target operand. A direct
@@ -38,18 +38,19 @@ The programs are compiled and read as object files. They, the node and the visor
 
 ## Result
 
-36 complete functions, 65596 bytes. 18 functions (16951 bytes) have no callee size difference. The other
-18 call at least one function whose instance in the same build has another size, so for them the body is
+38 complete functions, 70610 bytes. 19 functions (18126 bytes) have no callee size difference. The other
+19 call at least one function whose instance in the same build has another size, so for them the body is
 reproduced but the callee's partition is not.
 
 | VA | Compiled function | Build | Bytes | Raw equal | Relocations | Callee size differences (build vs node) |
 |---|---|---|---:|---:|---:|---|
-| 0x1463900 | axum::routing::route::set_content_length | axum-all-8-2-8 | 902 | 794 | 28 | +0x2ec try_insert2 3425 vs 1331 |
+| 0x1463900 | axum::routing::route::set_content_length | axum-all-10-5-10 | 902 | 794 | 28 | +0x2ec try_insert2 1347 vs 1331 |
 | 0x14e7860 | h2::codec::framed_write::FramedWrite<T,B>::new | axum-all-8-2-8 | 401 | 381 | 6 | none |
 | 0x14e7a00 | h2::codec::framed_write::FramedWrite<T,B>::flush | client-8-16 | 3787 | 3539 | 65 | +0x99b get_default 686 vs 650 |
 | 0x14f7200 | hyper::proto::h1::io::Buffered<T,B>::poll_flush | client-97-16 | 4713 | 4305 | 106 | +0x50f with_context 221 vs 236, +0xb62 with_context 221 vs 236 |
-| 0x15af9d0 | hyper::client::dispatch::Sender<T,U>::try_send | client-129-9 | 886 | 789 | 25 | +0x1fb Body>>$RP$>> 273 vs 227 |
-| 0x15b0100 | hyper::client::dispatch::UnboundedSender<T,U>::try_send | client-129-9 | 838 | 740 | 25 | +0x1cb Body>>$RP$>> 273 vs 227 |
+| 0x1530360 | _<futures_util::future::select::Select<A,B> as core::future::future::Future>::poll | client-x-433-12 | 3839 | 3414 | 107 | +0x2c poll 6982 vs 7017, +0x84b Body>>> 252 vs 128, +0x9da Body>>> 252 vs 128, +0xac0 Body>>> 252 vs 128 |
+| 0x15af9d0 | hyper::client::dispatch::Sender<T,U>::try_send | axum-all-10-5-10 | 886 | 789 | 25 | +0x1fb Body>>$RP$>> 277 vs 227 |
+| 0x15b0100 | hyper::client::dispatch::UnboundedSender<T,U>::try_send | axum-all-10-5-10 | 838 | 740 | 25 | +0x1cb Body>>$RP$>> 277 vs 227 |
 | 0x15dbfb0 | core::ptr::drop_in_place<tokio::runtime::task::core::CoreStage<futures_util::future::futur | client-84-16 | 222 | 200 | 6 | +0xb6 Error>>>>> 1616 vs 1855 |
 | 0x1604e40 | _<hyper::client::pool::Checkout<T> as core::future::future::Future>::poll | client-81-32 | 7017 | 6497 | 130 | +0x198f Body>> 220 vs 128 |
 | 0x16d3050 | hyper::client::dispatch::Sender<T,U>::try_send | client-139-12 | 724 | 623 | 26 | none |
@@ -75,6 +76,7 @@ reproduced but the callee's partition is not.
 | 0x2b6fd50 | _<h2::codec::framed_read::FramedRead<T> as futures_core::stream::Stream>::poll_next | axum-95-5 | 3045 | 2795 | 63 | +0x4b3 poll_read_buf 337 vs 338, +0x598 poll_read_buf 337 vs 338, +0x64d get_default 686 vs 650 |
 | 0x2b774d0 | _<futures_util::future::future::map::Map<Fut,F> as core::future::future::Future>::poll | client-9-6 | 562 | 477 | 22 | none |
 | 0x2b778f0 | _<futures_util::future::future::map::Map<Fut,F> as core::future::future::Future>::poll | client-9-6 | 562 | 477 | 22 | none |
+| 0x2bacc20 | h2::codec::Codec<T,B>::with_max_recv_frame_size | axum-all-10-5-10 | 1175 | 1101 | 19 | none |
 | 0x2ccc770 | hyper::client::dispatch::Sender<T,U>::try_send | axum-26-6 | 615 | 529 | 22 | none |
 | 0x2ccd620 | hyper::client::dispatch::UnboundedSender<T,U>::try_send | axum-26-6 | 568 | 482 | 22 | none |
 | 0x2d4adf0 | axum::routing::method_routing::MethodRouter<S,B,E>::on_endpoint | axum-95-5 | 295 | 243 | 14 | none |
@@ -86,6 +88,9 @@ shortened extent and a changed constant.
 
 ## Limits
 
+- `0x1530360` and `0x2bacc20` were added after the first version. `0x2bacc20` needs the dependencies themselves at 10 codegen
+  units (set `axum-all-10`). `0x1530360` is `Select::poll` of the client's pool checkout against the new connection; its
+  `Checkout::poll` is 6,982 bytes in that build and 7,017 in the node (matched by another build).
 - The seeds are a search device. They say nothing about the node's own source or its real partition.
 - One body can belong to several type instances of equal layout. The body type, connector type and request type in the
   symbol are those of the driver and are not established for the node.

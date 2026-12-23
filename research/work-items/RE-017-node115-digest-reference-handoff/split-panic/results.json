@@ -1,0 +1,512 @@
+{
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "sources": {
+    "research/work-items/RE-017-node115-digest-reference-handoff/history-rank/Cargo.toml": "2e1d28081c0a84ee2ff127029b7be76eb02372bf91a48faf03b9696e55001676",
+    "research/work-items/RE-017-node115-digest-reference-handoff/history-rank/Cargo.lock": "c07cc70ad5cad8bc4effd0a02192c10caf4344deb288275b7b7efab671e82485",
+    "research/work-items/RE-017-node115-digest-reference-handoff/history-rank/src/main.rs": "64800204b3ba96a9e02ff65eae399f11bf1454d1b1f275633b504e896943bd5a",
+    "src/node115-digest-reference-handoff/Cargo.toml": "5a0d97ba35c4a4bd40aadecf6ce2ef45a5acdcc92173157ed2b5bc6222993d2d",
+    "src/node115-digest-reference-handoff/timer.rs": "5301ace308d25a2fab3a0249d8dda7d2745546d9b88657d2411343bfa361777b",
+    "src/node115-digest-reference-handoff/lib.rs": "6f19c1d4686cdd278c501d2e00d28f56279d631dc5d704b990caab40146afbd4"
+  },
+  "names": [
+    "VoteHistory::split_off",
+    "core::option::unwrap_failed",
+    "core::panicking::panic",
+    "core::panicking::panic_fmt",
+    "__rustc::rust_begin_unwind"
+  ],
+  "node": [
+    {
+      "start": "0x4de4560",
+      "end": "0x4de4a5c",
+      "sha256": "c06d94f2546352cf7866b5599e6f3627d191c8d078d66856d265a9906aacf4a2",
+      "guards": [
+        "554157415641554154534881ecc80000004989f64889fb4c8b2e4c89e848f7d80f818e00000048be00000000000000804d8b6e184d85ed0f841f010000498d6e0848837d00000f8440040000",
+        "4c89f74889d6e871e2a000498b6e184989ef4929c70f82a40300004c89f948"
+      ],
+      "code": "488d3d7729b3fb488d15a7836b01be25000000ff15ccac6f01488d3dc5ec6b01ff1537ae6f01",
+      "refs": [
+        [
+          3,
+          "0x917351"
+        ],
+        [
+          10,
+          "0x649cd88"
+        ],
+        [
+          21,
+          "0x64df6b8"
+        ],
+        [
+          28,
+          "0x64a36b8"
+        ],
+        [
+          34,
+          "0x64df830"
+        ]
+      ],
+      "calls": [
+        "0x1680e80",
+        "0x1680c10"
+      ],
+      "slots": [
+        [
+          "0x64df6b8",
+          "0000000000000000",
+          "0x1680e80"
+        ],
+        [
+          "0x64df830",
+          "0000000000000000",
+          "0x1680c10"
+        ]
+      ],
+      "locations": [
+        [
+          "00000000000000005e00000000000000eb09000009000000",
+          "0x44f0e9",
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/vec_deque/mod.rs",
+          2539,
+          9
+        ],
+        [
+          "00000000000000005a00000000000000210600002c000000",
+          "0x4449e9",
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs",
+          1569,
+          44
+        ]
+      ],
+      "messages": [
+        "`at` out of bounds"
+      ],
+      "block": "0x4de49d3"
+    },
+    {
+      "start": "0x1680c10",
+      "end": "0x1680c29",
+      "sha256": "6c62896561a5c8454ceb1945a882a798dcaefe52e78852cbbfee08835a16a81e",
+      "code": "554889e54889fa488d3d74dddefebe2b000000ff1507ebe504",
+      "refs": [
+        [
+          10,
+          "0x46e992"
+        ],
+        [
+          21,
+          "0x64df730"
+        ]
+      ],
+      "calls": [
+        "0x1680e60"
+      ],
+      "slots": [
+        [
+          "0x64df730",
+          "0000000000000000",
+          "0x1680e60"
+        ]
+      ],
+      "locations": [],
+      "messages": [
+        "called `Option::unwrap()` on a `None` value"
+      ],
+      "block": "0x1680c10"
+    },
+    {
+      "start": "0x1680e60",
+      "end": "0x1680e72",
+      "sha256": "2c4e17b271b60cd074de9b63a359b89c8f04f3c59e8c076b156618dc7fba2aee",
+      "code": "554889e5488d347501000000ff1546e8e504",
+      "refs": [
+        [
+          14,
+          "0x64df6b8"
+        ]
+      ],
+      "calls": [
+        "0x1680e80"
+      ],
+      "slots": [
+        [
+          "0x64df6b8",
+          "0000000000000000",
+          "0x1680e80"
+        ]
+      ],
+      "locations": [],
+      "messages": [],
+      "block": "0x1680e60"
+    },
+    {
+      "start": "0x1680e80",
+      "end": "0x1680eac",
+      "sha256": "28fc3434a04bb9e49d5a0164306a5c31abf6bce26425d99d27031ac1c9beb2e3",
+      "code": "554889e54883ec3048897df0488975f8488d45f0488945d8488955e066c745e80100488d7dd8ff158410e604",
+      "refs": [
+        [
+          40,
+          "0x64e1f30"
+        ]
+      ],
+      "calls": [
+        "0x5c826c0"
+      ],
+      "slots": [
+        [
+          "0x64e1f30",
+          "0000000000000000",
+          "0x5c826c0"
+        ]
+      ],
+      "locations": [],
+      "messages": [],
+      "block": "0x1680e80"
+    },
+    {
+      "start": "0x5c826c0",
+      "end": "0x5c826dd",
+      "sha256": "ae57c1f06e3254ce7cd3518d42154be71831103b748b6f19f74cacc64c5fb766",
+      "code": "554889e54883ec200f10070f1145e848897df8488d7de8ff15fb9e8600",
+      "refs": [
+        [
+          25,
+          "0x64ec5d8"
+        ]
+      ],
+      "calls": [
+        "0x5c78380"
+      ],
+      "slots": [
+        [
+          "0x64ec5d8",
+          "0000000000000000",
+          "0x5c78380"
+        ]
+      ],
+      "locations": [],
+      "messages": [],
+      "block": "0x5c826c0"
+    },
+    {
+      "start": "0x4de55d0",
+      "end": "0x4de5acc",
+      "sha256": "cd37297f196c5549bd26781a8ae2d304f27c00cddaf212ae2a5456c33b48263a",
+      "guards": [
+        "554157415641554154534881ecc80000004989f64889fb4c8b2e4c89e848f7d80f818e00000048be00000000000000804d8b6e184d85ed0f841f010000498d6e0848837d00000f8440040000",
+        "4c89f74889d6e801d2a000498b6e184989ef4929c70f82a40300004c89f948"
+      ],
+      "code": "488d3d0719b3fb488d1537736b01be25000000ff155c9c6f01488d3d55dc6b01ff15c79d6f01",
+      "refs": [
+        [
+          3,
+          "0x917351"
+        ],
+        [
+          10,
+          "0x649cd88"
+        ],
+        [
+          21,
+          "0x64df6b8"
+        ],
+        [
+          28,
+          "0x64a36b8"
+        ],
+        [
+          34,
+          "0x64df830"
+        ]
+      ],
+      "calls": [
+        "0x1680e80",
+        "0x1680c10"
+      ],
+      "slots": [
+        [
+          "0x64df6b8",
+          "0000000000000000",
+          "0x1680e80"
+        ],
+        [
+          "0x64df830",
+          "0000000000000000",
+          "0x1680c10"
+        ]
+      ],
+      "locations": [
+        [
+          "00000000000000005e00000000000000eb09000009000000",
+          "0x44f0e9",
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/vec_deque/mod.rs",
+          2539,
+          9
+        ],
+        [
+          "00000000000000005a00000000000000210600002c000000",
+          "0x4449e9",
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs",
+          1569,
+          44
+        ]
+      ],
+      "messages": [
+        "`at` out of bounds"
+      ],
+      "block": "0x4de5a43"
+    }
+  ],
+  "rust": [
+    {
+      "start": "0x1c150",
+      "end": "0x1c532",
+      "sha256": "f65e83b237e5e8480c910120b3efb798fb3d066f4fdee41771ac5e6377f59f25",
+      "guards": [
+        "554157415641554154534881ecc80000004989f64889fb48895424104c8b2e4c89e848f7d80f819900000048bd00000000000000804d8d66084d8b7e184d85ff0f842501000049833c24000f843b030000",
+        "488d7424104c89f7ff15f6720300498b6e184989ef4929c70f8291020000"
+      ],
+      "code": "488d3d5fa9feff488d1507580300be25000000ff15ac6d0300488d3dad570300ff154f6e0300",
+      "refs": [
+        [
+          3,
+          "0x6e29"
+        ],
+        [
+          10,
+          "0x51cd8"
+        ],
+        [
+          21,
+          "0x53288"
+        ],
+        [
+          28,
+          "0x51c90"
+        ],
+        [
+          34,
+          "0x53338"
+        ]
+      ],
+      "calls": [
+        "0x14210",
+        "0x13fa0"
+      ],
+      "slots": [
+        [
+          "0x53288",
+          "0000000000000000",
+          "0x14210"
+        ],
+        [
+          "0x53338",
+          "0000000000000000",
+          "0x13fa0"
+        ]
+      ],
+      "locations": [
+        [
+          "00000000000000005e00000000000000eb09000009000000",
+          "0x596f",
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/vec_deque/mod.rs",
+          2539,
+          9
+        ],
+        [
+          "00000000000000005a00000000000000210600002c000000",
+          "0x51ec",
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs",
+          1569,
+          44
+        ]
+      ],
+      "messages": [
+        "`at` out of bounds"
+      ],
+      "block": "0x1c4c3"
+    },
+    {
+      "start": "0x13fa0",
+      "end": "0x13fb9",
+      "sha256": "5b73e895aecdc5c675ca5f45af74c09df600a9d44dc226c2541a73e884f400cc",
+      "code": "554889e54889fa488d3d9f20ffffbe2b000000ff159ff30300",
+      "refs": [
+        [
+          10,
+          "0x604d"
+        ],
+        [
+          21,
+          "0x53358"
+        ]
+      ],
+      "calls": [
+        "0x141f0"
+      ],
+      "slots": [
+        [
+          "0x53358",
+          "0000000000000000",
+          "0x141f0"
+        ]
+      ],
+      "locations": [],
+      "messages": [
+        "called `Option::unwrap()` on a `None` value"
+      ],
+      "block": "0x13fa0"
+    },
+    {
+      "start": "0x141f0",
+      "end": "0x14202",
+      "sha256": "bcf8a993a23cfb190e85e10a686f43c47e983a2830916e999bfa411466d73bb6",
+      "code": "554889e5488d347501000000ff1586f00300",
+      "refs": [
+        [
+          14,
+          "0x53288"
+        ]
+      ],
+      "calls": [
+        "0x14210"
+      ],
+      "slots": [
+        [
+          "0x53288",
+          "0000000000000000",
+          "0x14210"
+        ]
+      ],
+      "locations": [],
+      "messages": [],
+      "block": "0x141f0"
+    },
+    {
+      "start": "0x14210",
+      "end": "0x1423c",
+      "sha256": "3c501912a584efd0ee9928e034023986b79e2fdc4e0ae66ea4981e45b8348c8c",
+      "code": "554889e54883ec3048897df0488975f8488d45f0488945d8488955e066c745e80100488d7dd8ff154cf10300",
+      "refs": [
+        [
+          40,
+          "0x53388"
+        ]
+      ],
+      "calls": [
+        "0x39480"
+      ],
+      "slots": [
+        [
+          "0x53388",
+          "0000000000000000",
+          "0x39480"
+        ]
+      ],
+      "locations": [],
+      "messages": [],
+      "block": "0x14210"
+    },
+    {
+      "start": "0x39480",
+      "end": "0x3949d",
+      "sha256": "9729eac13e09c8df458824b0e7ad9faa63fe7559bf07da899fc78cfa0a917d4a",
+      "code": "554889e54883ec200f10070f1145e848897df8488d7de8ff15c3a10100",
+      "refs": [
+        [
+          25,
+          "0x53660"
+        ]
+      ],
+      "calls": [
+        "0x2c2b0"
+      ],
+      "slots": [
+        [
+          "0x53660",
+          "0000000000000000",
+          "0x2c2b0"
+        ]
+      ],
+      "locations": [],
+      "messages": [],
+      "block": "0x39480"
+    }
+  ],
+  "raw_diffs": [
+    [
+      3,
+      4,
+      5,
+      6,
+      10,
+      11,
+      12,
+      13,
+      21,
+      22,
+      23,
+      24,
+      28,
+      29,
+      30,
+      31,
+      34,
+      35,
+      36,
+      37
+    ],
+    [
+      10,
+      11,
+      12,
+      13,
+      21,
+      22,
+      23,
+      24
+    ],
+    [
+      14,
+      15,
+      16,
+      17
+    ],
+    [
+      40,
+      41,
+      42,
+      43
+    ],
+    [
+      25,
+      26,
+      27
+    ],
+    [
+      3,
+      4,
+      5,
+      6,
+      10,
+      11,
+      12,
+      13,
+      21,
+      22,
+      23,
+      24,
+      28,
+      29,
+      30,
+      31,
+      34,
+      35,
+      36,
+      37
+    ]
+  ],
+  "controls": 12
+}

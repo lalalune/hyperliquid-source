@@ -1,0 +1,47 @@
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10062 evidence-packet manifests and 72976 entries (2651 grandfathered rows reference no committed file).
+   Compiling node115-element-builder v0.1.0 (/var/tmp/hl115/nested-orderbook-032/tree/src/node115-priority-three/element-builder)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.25s
+     Running unittests src/lib.rs (work/032target/debug/deps/node115_element_builder-69730253e1eb2caf)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cap_prefix.rs (work/032target/debug/deps/cap_prefix-de0376467496ef5e)
+
+running 1 test
+test aggregate_borrow_preempts_user_caps_but_not_aggregate_supply ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/target_rows.rs (work/032target/debug/deps/target_rows-2b04d585c5f7eb0f)
+
+running 3 tests
+test checks_match_the_target ... ok
+test cap_limits_match_the_target ... ok
+test upserts_match_the_target ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_element_builder
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
