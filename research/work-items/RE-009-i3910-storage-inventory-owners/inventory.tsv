@@ -121,6 +121,7 @@ start	end	size	decision	compared	registry	re001_class	re001_owner	re001_rule	in_
 0x183e710	0x183eecf	1983	proved	1	storage	proved	component:storage	own-type	0
 0x1843ad0	0x1843d78	680	proved	1	storage	proved	component:storage	registered-component	1
 0x188f050	0x188f20e	446	upstream	0	storage/rust-core	proved	sysroot:core	registered-symbol	0
+0x18a49a0	0x18a4c58	696	upstream	0	storage/rust-core	unknown		none	0
 0x1968f20	0x196beff	12255	proved	1	storage	proved	component:storage	own-type	1
 0x1c539b0	0x1c53d68	952	lead	1	storage	lead	component:storage	registered-claim	0
 0x1c53d70	0x1c54128	952	lead	1	storage	lead	component:storage	registered-claim	0
@@ -153,7 +154,7 @@ start	end	size	decision	compared	registry	re001_class	re001_owner	re001_rule	in_
 0x22fd4f0	0x22fd5ba	202	upstream	0	storage/rust-core	proved	sysroot:core	registered-symbol	0
 0x22fd800	0x22fd8ca	202	upstream	0	storage/rust-core	proved	sysroot:core	registered-symbol	0
 0x2304b90	0x2304c4e	190	upstream	0	storage/rust-core	proved	sysroot:core	registered-symbol	0
-0x2305a10	0x2305ad7	199	lead	0		lead	component:storage	callers-first-party	0
+0x2305a10	0x2305ad7	199	upstream	0	foundation/rust-alloc	lead	component:storage	callers-first-party	0
 0x230af10	0x230b039	297	lead	1	storage	lead	component:storage	registered-claim	1
 0x230d220	0x230d283	99	upstream	0	storage/rust-core	unknown		none	0
 0x230ddf0	0x230de91	161	upstream	0	storage/rust-core	proved	sysroot:core	copy	0
@@ -166,6 +167,7 @@ start	end	size	decision	compared	registry	re001_class	re001_owner	re001_rule	in_
 0x231ef30	0x231f23b	779	lead	0		lead	component:storage	inventory	1
 0x231fef0	0x2320078	392	upstream	0	storage/rust-alloc	proved	sysroot:alloc	registered-symbol	0
 0x2327e80	0x2327f2d	173	upstream	0	storage/rust-alloc	unknown		none	0
+0x232ae70	0x232b06b	507	lead	1	storage	lead	component:evm-rpc	callers-first-party	0
 0x232e7d0	0x232e9e9	537	lead	1	storage	lead	component:storage	registered-claim	1
 0x23377f0	0x23378a5	181	upstream	0	storage/rust-alloc	proved	sysroot:core	registered-symbol	1
 0x23378b0	0x2337a0c	348	upstream	0	storage/rust-std	proved	sysroot:std	registered-symbol	0
@@ -214,7 +216,7 @@ start	end	size	decision	compared	registry	re001_class	re001_owner	re001_rule	in_
 0x2698f40	0x26990ca	394	lead	1	storage	lead	component:storage	registered-claim	1
 0x26990d0	0x26991c1	241	lead	1	storage	lead	component:storage	registered-claim	1
 0x269a1b0	0x269ab6b	2491	elsewhere	0	abci	lead	component:abci	registered-claim	1
-0x26a4e10	0x26a50f4	740	lead	1	storage	lead	component:storage	registered-claim	0
+0x26a4e10	0x26a50f4	740	elsewhere	0	evm	lead	component:storage	registered-claim	0
 0x26a5100	0x26a559d	1181	elsewhere	0	info-api	lead	component:info-api	registered-claim	1
 0x26a5890	0x26a5f68	1752	elsewhere	0	info-api	lead	component:info-api	registered-claim	1
 0x26a5f70	0x26a6648	1752	elsewhere	0	info-api	lead	component:info-api	registered-claim	1
@@ -230,7 +232,7 @@ start	end	size	decision	compared	registry	re001_class	re001_owner	re001_rule	in_
 0x26ae850	0x26ae888	56	upstream	0	storage/rust-core	proved	sysroot:core	registered-symbol	0
 0x26b16d0	0x26b17fc	300	upstream	0	storage/rust-core	proved	sysroot:core	registered-symbol	0
 0x26b1cc0	0x26b1d0f	79	upstream	0	storage/rust-core	proved	sysroot:core	registered-symbol	0
-0x26b51d0	0x26b5488	696	lead	0		lead	component:storage	callers-first-party	0
+0x26b51d0	0x26b5488	696	upstream	0	storage/rust-core	lead	component:storage	callers-first-party	0
 0x26ce820	0x26cea4d	557	upstream	0	storage/rust-core	proved	sysroot:core	registered-symbol	0
 0x26e1660	0x26e17ea	394	upstream	0	storage/vendored-crates	proved	crate:rayon_core	registered-symbol	0
 0x26e2a80	0x26e2c2e	430	upstream	0	storage/vendored-crates	lead	crate:base64	library-location	0
@@ -242,6 +244,7 @@ start	end	size	decision	compared	registry	re001_class	re001_owner	re001_rule	in_
 0x2776d40	0x2776e0a	202	upstream	0	storage/rust-core	proved	sysroot:core	registered-symbol	0
 0x27785d0	0x27789f0	1056	upstream	0	storage/rust-core	proved	sysroot:core	registered-symbol	0
 0x277aef0	0x277b0ae	446	upstream	0	storage/rust-core	proved	sysroot:core	registered-symbol	0
+0x2781840	0x2781af8	696	upstream	0	storage/rust-core	unknown		none	0
 0x2823df0	0x2823ed0	224	upstream	0	storage/rust-alloc	proved	sysroot:core	registered-symbol	0
 0x28262a0	0x2826362	194	upstream	0	storage/rust-alloc	proved	sysroot:alloc	registered-symbol	0
 0x29b0880	0x29b0963	227	lead	1	storage	lead	component:storage	registered-claim	1
@@ -423,8 +426,8 @@ start	end	size	decision	compared	registry	re001_class	re001_owner	re001_rule	in_
 0x3f3beb0	0x3f3bf00	80	upstream	0	storage/rust-core	proved	sysroot:core	registered-symbol	0
 0x41c6d50	0x41c6f99	585	upstream	0	storage/rust-core	proved	sysroot:core	registered-symbol	0
 0x41d5d90	0x41d60cc	828	lead	0		lead	component:storage	inventory	1
-0x422ebf0	0x422ecb5	197	elsewhere	0	evm	lead	component:storage	registered-claim	0
-0x422f030	0x422f314	740	lead	1	storage	lead	component:storage	registered-claim	1
+0x422ebf0	0x422ecb5	197	lead	1	storage	lead	component:storage	registered-claim	0
+0x422f030	0x422f314	740	elsewhere	0	evm	lead	component:storage	registered-claim	1
 0x422f320	0x422f662	834	lead	1	storage	lead	component:storage	registered-claim	1
 0x422f670	0x422f735	197	lead	1	storage	lead	component:storage	registered-claim	1
 0x422f740	0x422f7f9	185	elsewhere	0	foundation	lead	component:foundation	registered-claim	1
@@ -539,8 +542,8 @@ start	end	size	decision	compared	registry	re001_class	re001_owner	re001_rule	in_
 0x4f34480	0x4f344cf	79	upstream	0	storage/rust-core	proved	sysroot:core	registered-symbol	0
 0x50d93e0	0x50d93f9	25	elsewhere	0	evm	proved	component:evm	own-type	1
 0x50d95e0	0x50d95f9	25	elsewhere	0	evm	proved	component:evm	own-type	1
-0x50dd6e0	0x50dd9c4	740	lead	1	storage	lead	component:storage	registered-claim	0
-0x50df110	0x50df3f4	740	lead	1	storage	lead	component:storage	registered-claim	0
+0x50dd6e0	0x50dd9c4	740	elsewhere	0	evm	lead	component:storage	registered-claim	0
+0x50df110	0x50df3f4	740	elsewhere	0	evm	lead	component:storage	registered-claim	0
 0x50ede10	0x50ee059	585	upstream	0	storage/rust-core	proved	sysroot:core	registered-symbol	0
 0x50ee060	0x50ee2a9	585	upstream	0	storage/rust-core	proved	sysroot:core	registered-symbol	0
 0x5162610	0x5162782	370	upstream	0	storage/rust-alloc	proved	sysroot:alloc	registered-symbol	0

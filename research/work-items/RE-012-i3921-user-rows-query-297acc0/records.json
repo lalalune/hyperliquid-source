@@ -1,0 +1,142 @@
+{
+ "work_item": "RE-012-i3921-user-rows-query-297acc0",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": [
+  [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "--offline",
+   "--locked",
+   "--release",
+   "-j5",
+   "--manifest-path",
+   "research/work-items/RE-010-i3924-json-struct-variant-fields/harness/Cargo.toml"
+  ],
+  [
+   "rustc",
+   "+1.95.0",
+   "--edition=2021",
+   "-O",
+   "-C",
+   "overflow-checks=yes",
+   "-C",
+   "codegen-units=8",
+   "--crate-type=rlib",
+   "research/work-items/RE-012-i3921-user-rows-query-297acc0/harness/state.rs"
+  ],
+  [
+   "rustc",
+   "+1.95.0",
+   "--edition=2021",
+   "-O",
+   "-C",
+   "overflow-checks=yes",
+   "-C",
+   "codegen-units=5",
+   "-C",
+   "lto=thin",
+   "-C",
+   "save-temps",
+   "-C",
+   "link-arg=-Wl,--unresolved-symbols=ignore-all",
+   "--crate-type=bin",
+   "--crate-name=m",
+   "--extern",
+   "tikv_jemallocator",
+   "--extern",
+   "state",
+   "research/work-items/RE-012-i3921-user-rows-query-297acc0/harness/top.rs"
+  ]
+ ],
+ "bodies_sha256": "fb13f7c3abe4ad7732c9dbfe265cf3abb69e662f06105de92a3490c5eb4cfad3",
+ "sources": {
+  "research/work-items/RE-012-i3921-user-rows-query-297acc0/harness/state.rs": "319cb0212a42ea6b946507591b90ec2c066617f7ac18e55aa042f9e53fbbe857",
+  "research/work-items/RE-012-i3921-user-rows-query-297acc0/harness/top.rs": "d46260bfa4c908503c07fac1ab2046e6ce3903cd7d34e284774ec202e9449d8b"
+ },
+ "records": [
+  {
+   "start": 43494592,
+   "end": 43495047,
+   "symbol": "_ZN5state4rows17h7d4f4033c03ac9c8E",
+   "source_offset": 0,
+   "target_sha256": "f6ba2354a1c1cb21742aef0ec0664dc305fe2322adba8cc45368a34a1dc68836",
+   "source_body_sha256": "fb13f7c3abe4ad7732c9dbfe265cf3abb69e662f06105de92a3490c5eb4cfad3",
+   "relocations": [
+    {
+     "offset": 124,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "lookup",
+     "constant": null
+    },
+    {
+     "offset": 174,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".text._ZN5state3get17ha040b2471949edd3E",
+     "constant": null
+    },
+    {
+     "offset": 233,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h20bd2965d68727b5E",
+     "constant": null
+    },
+    {
+     "offset": 363,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "constant": null
+    },
+    {
+     "offset": 443,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "constant": null
+    },
+    {
+     "offset": 451,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_Unwind_Resume",
+     "constant": null
+    }
+   ],
+   "destinations": [
+    105802344,
+    74541184,
+    37020832,
+    105772192,
+    105772192,
+    104794704
+   ],
+   "comparison": {
+    "bytes": 455,
+    "raw_equal_bytes": 427,
+    "relocation_bytes": 24,
+    "raw_equal": false,
+    "relocation_qualified": false
+   },
+   "other_difference_offsets": [
+    32,
+    34,
+    40,
+    42
+   ]
+  }
+ ]
+}

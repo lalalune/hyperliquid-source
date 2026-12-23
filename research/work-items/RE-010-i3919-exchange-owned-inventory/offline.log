@@ -3,16 +3,16 @@ functions 135313 Locations 8475 not decoded to the end []
 exchange lines in more than 3 functions [('exchange/exchange.rs', 607, 16), ('exchange/impl_abstraction.rs', 279, 16), ('exchange/impl_outcome.rs', 355, 16), ('exchange/impl_trading.rs', 401, 6), ('exchange/stake_requirement.rs', 5, 6)]
 TOTAL other uncompared bytes 141872
 TOTAL other uncompared functions 16
-TOTAL owned compared bytes 1462357
-TOTAL owned compared functions 1012
-TOTAL owned uncompared bytes 1539137
-TOTAL owned uncompared functions 251
+TOTAL owned compared bytes 1631560
+TOTAL owned compared functions 1054
+TOTAL owned uncompared bytes 1428065
+TOTAL owned uncompared functions 236
 other-caller-chain uncompared bytes 14538
 other-caller-chain uncompared functions 3
 other-location-specific uncompared bytes 127334
 other-location-specific uncompared functions 13
-owned-caller-evidence uncompared bytes 281333
-owned-caller-evidence uncompared functions 138
+owned-caller-evidence uncompared bytes 259110
+owned-caller-evidence uncompared functions 130
 owned-copy-instance uncompared bytes 10941
 owned-copy-instance uncompared functions 6
 owned-derived-visitor uncompared bytes 338954
@@ -25,15 +25,15 @@ owned-location uncompared bytes 390091
 owned-location uncompared functions 35
 owned-open-callers uncompared bytes 21621
 owned-open-callers uncompared functions 5
-owned-reviewed-window compared bytes 1414355
-owned-reviewed-window compared functions 1004
+owned-reviewed-window compared bytes 1563262
+owned-reviewed-window compared functions 1045
 owned-shared-message uncompared bytes 20251
 owned-shared-message uncompared functions 9
-owned-type compared bytes 48002
-owned-type compared functions 8
-owned-type uncompared bytes 436430
-owned-type uncompared functions 30
-owned here, registered elsewhere [('0x19d6150', 'dependency vendored-crates', ''), ('0x1f28d90', 'dependency vendored-crates', ''), ('0x2090cc0', 'dependency vendored-crates', ''), ('0x30865f0', 'dependency vendored-crates', ''), ('0x3a1b0b0', 'dependency vendored-crates', ''), ('0x3feea40', 'dependency vendored-crates', ''), ('0x40fa5e0', 'dependency vendored-crates', ''), ('0x493b470', 'dependency vendored-crates', '')]
+owned-type compared bytes 68298
+owned-type compared functions 9
+owned-type uncompared bytes 347581
+owned-type uncompared functions 23
+owned here, registered elsewhere [('0x19d6150', 'dependency vendored-crates', ''), ('0x1c1e610', 'dependency vendored-crates', ''), ('0x1f28d90', 'dependency vendored-crates', ''), ('0x2090cc0', 'dependency vendored-crates', ''), ('0x30865f0', 'dependency vendored-crates', ''), ('0x3a1b0b0', 'dependency vendored-crates', ''), ('0x3feea40', 'dependency vendored-crates', ''), ('0x40fa5e0', 'dependency vendored-crates', ''), ('0x493b470', 'dependency vendored-crates', '')]
 callers of open 0x2adce40 0x2af45f0 0x2b41b70
 callers of open 0x2c71eb0 0x22ed900
 callers of open 0x2cc1120 0x2cbbbe0
@@ -50,15 +50,15 @@ callers of open 0x5a07ec0 0x5a04e40 0x5a08f80
 callers of open 0x5a08720 0x5a06600 0x5a6bfb0
 callers of open 0x5af2180 0x55746e0 0x558bb80 0x558cc90
 callers of open 0x5af3990 0x5573d40 0x5590380 0x5591ce0
-candidates called only by owned functions 124 bytes 284215
-  [('no Location', 57), ('library', 49), ('assets library risk', 4), ('dex-registry orderbook', 2), ('assets library vaults', 2), ('bridge library', 2), ('evm', 1), ('assets library', 1)]
-candidates by specific Location owner [('bridge', 2), ('evm', 1), ('l1-shared', 1), ('node-runtime', 1), ('none', 114), ('risk', 3), ('vaults', 2)] bytes 73788
-candidates proved for another owner (rule 7) [('component:bridge', 2), ('component:fees', 2), ('component:l1-shared', 4), ('component:node-runtime', 1), ('component:risk', 7), ('component:vaults', 2)] functions 18 bytes 169429
-registered windows with the next_element body (rule 9 control) [(('exchange', 'vendored-crates'), 30), (('foundation', 'vendored-crates'), 253), (('risk', 'vendored-crates'), 6)]
-candidates that are rmp_serde next_element specializations (rule 9) 3 bytes 405
-candidates left after rules 5, 7 and 9 102 bytes 101382
-callers of owned code outside the rows and candidates (rule 17) 166 bytes 965163 [('abci', 11), ('action-dispatch', 47), ('action-wire', 8), ('assets', 2), ('dex-registry', 2), ('evm', 1), ('info-api', 6), ('node-runtime', 1), ('open', 75), ('risk', 13)]
-  by bytes [('abci', 26708), ('action-dispatch', 207218), ('action-wire', 134620), ('assets', 3498), ('dex-registry', 15099), ('evm', 1516), ('info-api', 23811), ('node-runtime', 322), ('open', 513851), ('risk', 38520)]
+candidates called only by owned functions 96 bytes 205262
+  [('no Location', 46), ('library', 33), ('assets library risk', 4), ('dex-registry orderbook', 2), ('bridge library', 2), ('evm', 1), ('assets library', 1), ('assets', 1)]
+candidates by specific Location owner [('bridge', 2), ('evm', 1), ('l1-shared', 1), ('node-runtime', 1), ('none', 87), ('risk', 3), ('vaults', 1)] bytes 70957
+candidates proved for another owner (rule 7) [('component:bridge', 2), ('component:fees', 1), ('component:l1-shared', 2), ('component:node-runtime', 1), ('component:risk', 6), ('component:vaults', 1)] functions 13 bytes 106690
+registered windows with the next_element body (rule 9 control) [(('exchange', 'vendored-crates'), 30), (('foundation', 'rust-core'), 2), (('foundation', 'vendored-crates'), 253), (('risk', 'vendored-crates'), 6)]
+candidates that are rmp_serde next_element specializations (rule 9) 1 bytes 135
+candidates left after rules 5, 7 and 9 81 bytes 85438
+callers of owned code outside the rows and candidates (rule 17) 149 bytes 842053 [('abci', 10), ('action-dispatch', 47), ('action-wire', 11), ('assets', 4), ('dex-registry', 1), ('fees', 3), ('info-api', 4), ('l1-shared', 6), ('node-runtime', 2), ('open', 48), ('risk', 13)]
+  by bytes [('abci', 21207), ('action-dispatch', 207218), ('action-wire', 269626), ('assets', 22698), ('dex-registry', 1244), ('fees', 20040), ('info-api', 11036), ('l1-shared', 31319), ('node-runtime', 40542), ('open', 178603), ('risk', 38520)]
 earlier inventory, only bracketed [('candidate', 5), ('no exchange evidence', 117), ('owned-caller-evidence', 9), ('owned-domain-message', 3), ('owned-reviewed-window', 11), ('owned-shared-message', 6)]
 earlier inventory, only src_cited [('candidate', 5), ('no exchange evidence', 115), ('owned-caller-evidence', 21), ('owned-reviewed-window', 5)]
 exit 0
@@ -67,16 +67,16 @@ functions 135313 Locations 8475 not decoded to the end []
 exchange lines in more than 3 functions [('exchange/exchange.rs', 607, 16), ('exchange/impl_abstraction.rs', 279, 16), ('exchange/impl_outcome.rs', 355, 16), ('exchange/impl_trading.rs', 401, 6), ('exchange/stake_requirement.rs', 5, 6)]
 TOTAL other uncompared bytes 141872
 TOTAL other uncompared functions 16
-TOTAL owned compared bytes 1462357
-TOTAL owned compared functions 1012
-TOTAL owned uncompared bytes 1539137
-TOTAL owned uncompared functions 251
+TOTAL owned compared bytes 1631560
+TOTAL owned compared functions 1054
+TOTAL owned uncompared bytes 1428065
+TOTAL owned uncompared functions 236
 other-caller-chain uncompared bytes 14538
 other-caller-chain uncompared functions 3
 other-location-specific uncompared bytes 127334
 other-location-specific uncompared functions 13
-owned-caller-evidence uncompared bytes 281333
-owned-caller-evidence uncompared functions 138
+owned-caller-evidence uncompared bytes 259110
+owned-caller-evidence uncompared functions 130
 owned-copy-instance uncompared bytes 10941
 owned-copy-instance uncompared functions 6
 owned-derived-visitor uncompared bytes 338954
@@ -89,15 +89,15 @@ owned-location uncompared bytes 390091
 owned-location uncompared functions 35
 owned-open-callers uncompared bytes 21621
 owned-open-callers uncompared functions 5
-owned-reviewed-window compared bytes 1414355
-owned-reviewed-window compared functions 1004
+owned-reviewed-window compared bytes 1563262
+owned-reviewed-window compared functions 1045
 owned-shared-message uncompared bytes 20251
 owned-shared-message uncompared functions 9
-owned-type compared bytes 48002
-owned-type compared functions 8
-owned-type uncompared bytes 436430
-owned-type uncompared functions 30
-owned here, registered elsewhere [('0x19d6150', 'dependency vendored-crates', ''), ('0x1f28d90', 'dependency vendored-crates', ''), ('0x2090cc0', 'dependency vendored-crates', ''), ('0x30865f0', 'dependency vendored-crates', ''), ('0x3a1b0b0', 'dependency vendored-crates', ''), ('0x3feea40', 'dependency vendored-crates', ''), ('0x40fa5e0', 'dependency vendored-crates', ''), ('0x493b470', 'dependency vendored-crates', '')]
+owned-type compared bytes 68298
+owned-type compared functions 9
+owned-type uncompared bytes 347581
+owned-type uncompared functions 23
+owned here, registered elsewhere [('0x19d6150', 'dependency vendored-crates', ''), ('0x1c1e610', 'dependency vendored-crates', ''), ('0x1f28d90', 'dependency vendored-crates', ''), ('0x2090cc0', 'dependency vendored-crates', ''), ('0x30865f0', 'dependency vendored-crates', ''), ('0x3a1b0b0', 'dependency vendored-crates', ''), ('0x3feea40', 'dependency vendored-crates', ''), ('0x40fa5e0', 'dependency vendored-crates', ''), ('0x493b470', 'dependency vendored-crates', '')]
 callers of open 0x2adce40 0x2af45f0 0x2b41b70
 callers of open 0x2c71eb0 0x22ed900
 callers of open 0x2cc1120 0x2cbbbe0
@@ -114,15 +114,15 @@ callers of open 0x5a07ec0 0x5a04e40 0x5a08f80
 callers of open 0x5a08720 0x5a06600 0x5a6bfb0
 callers of open 0x5af2180 0x55746e0 0x558bb80 0x558cc90
 callers of open 0x5af3990 0x5573d40 0x5590380 0x5591ce0
-candidates called only by owned functions 124 bytes 284215
-  [('no Location', 57), ('library', 49), ('assets library risk', 4), ('dex-registry orderbook', 2), ('assets library vaults', 2), ('bridge library', 2), ('evm', 1), ('assets library', 1)]
-candidates by specific Location owner [('bridge', 2), ('evm', 1), ('l1-shared', 1), ('node-runtime', 1), ('none', 114), ('risk', 3), ('vaults', 2)] bytes 73788
-candidates proved for another owner (rule 7) [('component:bridge', 2), ('component:fees', 2), ('component:l1-shared', 4), ('component:node-runtime', 1), ('component:risk', 7), ('component:vaults', 2)] functions 18 bytes 169429
-registered windows with the next_element body (rule 9 control) [(('exchange', 'vendored-crates'), 30), (('foundation', 'vendored-crates'), 253), (('risk', 'vendored-crates'), 6)]
-candidates that are rmp_serde next_element specializations (rule 9) 3 bytes 405
-candidates left after rules 5, 7 and 9 102 bytes 101382
-callers of owned code outside the rows and candidates (rule 17) 166 bytes 965163 [('abci', 11), ('action-dispatch', 47), ('action-wire', 8), ('assets', 2), ('dex-registry', 2), ('evm', 1), ('info-api', 6), ('node-runtime', 1), ('open', 75), ('risk', 13)]
-  by bytes [('abci', 26708), ('action-dispatch', 207218), ('action-wire', 134620), ('assets', 3498), ('dex-registry', 15099), ('evm', 1516), ('info-api', 23811), ('node-runtime', 322), ('open', 513851), ('risk', 38520)]
+candidates called only by owned functions 96 bytes 205262
+  [('no Location', 46), ('library', 33), ('assets library risk', 4), ('dex-registry orderbook', 2), ('bridge library', 2), ('evm', 1), ('assets library', 1), ('assets', 1)]
+candidates by specific Location owner [('bridge', 2), ('evm', 1), ('l1-shared', 1), ('node-runtime', 1), ('none', 87), ('risk', 3), ('vaults', 1)] bytes 70957
+candidates proved for another owner (rule 7) [('component:bridge', 2), ('component:fees', 1), ('component:l1-shared', 2), ('component:node-runtime', 1), ('component:risk', 6), ('component:vaults', 1)] functions 13 bytes 106690
+registered windows with the next_element body (rule 9 control) [(('exchange', 'vendored-crates'), 30), (('foundation', 'rust-core'), 2), (('foundation', 'vendored-crates'), 253), (('risk', 'vendored-crates'), 6)]
+candidates that are rmp_serde next_element specializations (rule 9) 1 bytes 135
+candidates left after rules 5, 7 and 9 81 bytes 85438
+callers of owned code outside the rows and candidates (rule 17) 149 bytes 842053 [('abci', 10), ('action-dispatch', 47), ('action-wire', 11), ('assets', 4), ('dex-registry', 1), ('fees', 3), ('info-api', 4), ('l1-shared', 6), ('node-runtime', 2), ('open', 48), ('risk', 13)]
+  by bytes [('abci', 21207), ('action-dispatch', 207218), ('action-wire', 269626), ('assets', 22698), ('dex-registry', 1244), ('fees', 20040), ('info-api', 11036), ('l1-shared', 31319), ('node-runtime', 40542), ('open', 178603), ('risk', 38520)]
 earlier inventory, only bracketed [('candidate', 5), ('no exchange evidence', 117), ('owned-caller-evidence', 9), ('owned-domain-message', 3), ('owned-reviewed-window', 11), ('owned-shared-message', 6)]
 earlier inventory, only src_cited [('candidate', 5), ('no exchange evidence', 115), ('owned-caller-evidence', 21), ('owned-reviewed-window', 5)]
 committed Location rows that changed []

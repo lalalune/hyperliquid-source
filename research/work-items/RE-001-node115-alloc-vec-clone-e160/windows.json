@@ -1,0 +1,161 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-001",
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "probes": [
+  {
+   "key": "vec_clone_e160",
+   "tokens": [
+    "5Clone5clone",
+    "Vec"
+   ],
+   "anchor": "0x5b49aa0",
+   "label": "alloc (rustc 1.95.0) <Vec<E> as Clone>::clone, E = 0x160 bytes, align 16 {u64 at +0, u32 at +8, 0x150-byte part at +0x10 cloned by an out-of-line call} [layout-equivalent stand-in E = (u32, u64, X), X repr(C) {String, Box<dyn Any>, u64, [u128; 18]} with an inline(never) Clone]",
+   "anchor_note": "inner clone 0x5acd160 (not registered), unwind drop of the partial Vec 0x5b0b690 (registered); callers 0x4fd1c5a, 0x4fd1d18, 0x4fe385d, 0x4fe3929 and BTreeMap clone_subtree 0x5239be0; owners.tsv.gz: unknown (callers 0x4fd1bc0 and 0x4fe37e0 are sysroot:core, 0x5239be0 lead sysroot:alloc); E is not identified"
+  }
+ ],
+ "summary": {
+  "windows": 1,
+  "bytes": 303,
+  "raw_equal_bytes": 277,
+  "by_probe": {
+   "vec_clone_e160": 1
+  },
+  "already_registered_controls": 0
+ },
+ "records": [
+  {
+   "id": "node115-alloc-vec-clone-e160-5b49aa0",
+   "start": 95722144,
+   "end": 95722447,
+   "probe": "vec_clone_e160",
+   "anchor": true,
+   "body": "_RNvXsa_NtCslNYArtu3iFV_5alloc3vecINtB5_3VecTmyNtCseEKqsn3tjcJ_18p05_vec_clone_e1601XEENtNtCsgEmfK2I1SDS_4core5clone5Clone5cloneBK_",
+   "source_offset": 0,
+   "source_body_sha256": "71e9434864a9a03484c82edab8931c96c07d861d6c2e8ee207c3e2c01c6a2e9f",
+   "target_body_sha256": "c8bed747e2c60448e7348d62cbce35562bf246683a244b073637228f5b3b6950",
+   "comparison": {
+    "bytes": 303,
+    "raw_equal_bytes": 277,
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 271,
+    "equal_non_relocation_bytes": 271,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "relocations": [
+    {
+     "offset": 50,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 77,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 146,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 176,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 269,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 285,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 293,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 299,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 50,
+     "kind": 9,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "got_slot": "0x64df498",
+     "va": "0x141e264"
+    },
+    {
+     "offset": 77,
+     "kind": 9,
+     "symbol": "_rjem_malloc",
+     "got_slot": "0x64df480",
+     "va": "0x6355830"
+    },
+    {
+     "offset": 146,
+     "kind": 4,
+     "symbol": "_RNvXCseEKqsn3tjcJ_18p05_vec_clone_e160NtB2_1XNtNtCsgEmfK2I1SDS_4core5clone5Clone5clone",
+     "va": "0x5acd160",
+     "fde_start": true,
+     "registered_window_at_destination": null
+    },
+    {
+     "offset": 176,
+     "kind": 9,
+     "symbol": "memcpy",
+     "got_slot": "0x64df508",
+     "va": null
+    },
+    {
+     "offset": 269,
+     "kind": 9,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "got_slot": "0x64df498",
+     "va": "0x141e264"
+    },
+    {
+     "offset": 285,
+     "kind": 4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTmyNtCseEKqsn3tjcJ_18p05_vec_clone_e1601XEEEB1i_.llvm.8259352992221141002",
+     "va": "0x5b0b690",
+     "fde_start": true,
+     "registered_window_at_destination": "node115-vecdrop-variant-5b0b690"
+    },
+    {
+     "offset": 293,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "va": "0x63f0a50",
+     "registered_window_at_destination": null
+    },
+    {
+     "offset": 299,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "got_slot": "0x64df4c0",
+     "va": "0x1680cab"
+    }
+   ]
+  }
+ ],
+ "already_registered_controls": [],
+ "captured_binary_executed": false
+}

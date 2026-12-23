@@ -1,0 +1,43 @@
+$ (cd harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/bra RUSTFLAGS='-C save-temps -C symbol-mangling-version=v0' cargo +1.95.0 build --release --offline --locked)
+    Finished `release` profile [optimized] target(s)
+$ (cd harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/brb RUSTFLAGS='-C save-temps -C symbol-mangling-version=v0' cargo +1.95.0 build --release --offline --locked)
+    Finished `release` profile [optimized] target(s)
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 compare.py --build $TMPDIR/brb --write
+verified {"windows": 2, "bytes": 464, "raw_equal_bytes": 414, "equal_outside_relocations": 408, "constants_equal": 0}
+0x38d26a0 LevelA 232 bytes, relocation bytes 28 differing [] constants equal 0 of 0
+0x38d2790 LevelB 232 bytes, relocation bytes 28 differing [] constants equal 0 of 0
+55d1a9c3c38fd8fefaa0ea69a1c8296c4cb5789d9cf2d1821fb08628916f26f3  bodies.bin
+4b325998a4bbf68cf07de4214fad1de0c07f019e972eb8fd8e76276b4919062a  comparison.json
+$ python3 compare.py --build $TMPDIR/bra --write
+verified {"windows": 2, "bytes": 464, "raw_equal_bytes": 414, "equal_outside_relocations": 408, "constants_equal": 0}
+0x38d26a0 LevelA 232 bytes, relocation bytes 28 differing [] constants equal 0 of 0
+0x38d2790 LevelB 232 bytes, relocation bytes 28 differing [] constants equal 0 of 0
+55d1a9c3c38fd8fefaa0ea69a1c8296c4cb5789d9cf2d1821fb08628916f26f3  bodies.bin
+4b325998a4bbf68cf07de4214fad1de0c07f019e972eb8fd8e76276b4919062a  comparison.json
+$ python3 compare.py --register
+verified {"windows": 2, "bytes": 464, "raw_equal_bytes": 414, "equal_outside_relocations": 408, "constants_equal": 0}
+0x38d26a0 LevelA 232 bytes, relocation bytes 28 differing [] constants equal 0 of 0
+0x38d2790 LevelB 232 bytes, relocation bytes 28 differing [] constants equal 0 of 0
+registered 2
+$ python3 compare.py --build $TMPDIR/bra --write
+verified {"windows": 3, "bytes": 895, "raw_equal_bytes": 826, "equal_outside_relocations": 819, "constants_equal": 0}
+0x38d26a0 LevelA 232 bytes, relocation bytes 28 differing [] constants equal 0 of 0
+0x38d2790 LevelB 232 bytes, relocation bytes 28 differing [] constants equal 0 of 0
+0x3dc44c0 from_iter 431 bytes, relocation bytes 20 differing [] constants equal 0 of 0
+40ad953df866620cfee28a6bba5db333490def81fd2f64e7618ff7bd0854bc93  bodies.bin
+992f3a70c64cfb0f6c497e224e4124db619886173935229c65c397db0c132c44  comparison.json
+$ python3 compare.py --build $TMPDIR/brb --write
+verified {"windows": 3, "bytes": 895, "raw_equal_bytes": 826, "equal_outside_relocations": 819, "constants_equal": 0}
+0x38d26a0 LevelA 232 bytes, relocation bytes 28 differing [] constants equal 0 of 0
+0x38d2790 LevelB 232 bytes, relocation bytes 28 differing [] constants equal 0 of 0
+0x3dc44c0 from_iter 431 bytes, relocation bytes 20 differing [] constants equal 0 of 0
+40ad953df866620cfee28a6bba5db333490def81fd2f64e7618ff7bd0854bc93  bodies.bin
+992f3a70c64cfb0f6c497e224e4124db619886173935229c65c397db0c132c44  comparison.json
+$ python3 compare.py --register
+verified {"windows": 3, "bytes": 895, "raw_equal_bytes": 826, "equal_outside_relocations": 819, "constants_equal": 0}
+0x38d26a0 LevelA 232 bytes, relocation bytes 28 differing [] constants equal 0 of 0
+0x38d2790 LevelB 232 bytes, relocation bytes 28 differing [] constants equal 0 of 0
+0x3dc44c0 from_iter 431 bytes, relocation bytes 20 differing [] constants equal 0 of 0
+registered 3
