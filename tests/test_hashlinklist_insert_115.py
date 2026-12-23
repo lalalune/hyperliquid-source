@@ -31,6 +31,7 @@ from hashlinklist_insert_115 import (
     identity_transform,
     run_transform_chain,
 )
+import hashlinklist_insert_115 as packet
 
 MASK = (1 << 64) - 1
 
@@ -575,3 +576,19 @@ def test_respelled_stored_field_keys_refuse_cleanly():
     rec = Record(b"a")
     respell(rec, "next")
     assert HashLinkListRep(1).insert(rec)[0] == "empty-bucket"
+
+def test_deleted_module_fields_refused():
+    cases = [
+        ('MASK', lambda: packet.hash64(b'')),
+        ('M32', lambda: packet.encode_varint32(1)),
+        ('_bytes_like', lambda: packet.hex_encode(b'a')),
+        ('_exact', lambda: packet.HashLinkListRep(1)),
+    ]
+    for field, call in cases:
+        saved = getattr(packet, field)
+        delattr(packet, field)
+        try:
+            with pytest.raises(ValueError, match='missing field'):
+                call()
+        finally:
+            setattr(packet, field, saved)
