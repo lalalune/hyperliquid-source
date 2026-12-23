@@ -3,26 +3,35 @@ rustc 1.95.0 (59807616e 2026-04-14)
 exit 0
 
 $ python3 -B research/work-items/RE-002-node115-alloc-p04-tree-remove/rebuild.py --build DIR/probe
-{"functions": 1, "windows": 2, "bytes": 1260, "relocation_fields": 14, "remove": {"windows": 2, "bytes": 1260}}
+{"functions": 2, "windows": 3, "bytes": 1704, "relocation_fields": 27, "remove": {"windows": 3, "bytes": 1704}}
 exit 0
 
 $ python3 -B research/work-items/RE-002-node115-alloc-p04-tree-remove/rebuild.py
-{"functions": 1, "windows": 2, "bytes": 1260, "relocation_fields": 14, "remove": {"windows": 2, "bytes": 1260}}
+{"functions": 2, "windows": 3, "bytes": 1704, "relocation_fields": 27, "remove": {"windows": 3, "bytes": 1704}}
 exit 0
 
 $ python3 -B -m unittest tests.test_node115_alloc_p04_tree_remove
 ----------------------------------------------------------------------
-Ran 5 tests in 7.771s
+Ran 6 tests in 6.314s
 OK
 exit 0
 
-== codegen-unit sweep: length of BTreeMap::remove for this row (node 630 bytes at 0x51d5130 and 0x51d5d20)
-codegen-units 1 BTreeMap::remove inlined
-codegen-units 2 BTreeMap::remove 263
-codegen-units 3 BTreeMap::remove 263
-codegen-units 4 BTreeMap::remove 654
-codegen-units 5 BTreeMap::remove 654
-codegen-units 6 BTreeMap::remove 630
-codegen-units 7 BTreeMap::remove 630
-codegen-units 8 BTreeMap::remove 654
-codegen-units 16 BTreeMap::remove 654
+== codegen-unit sweep: length of BTreeMap::remove per row (node: c104 630 bytes at 0x51d5130 and 0x51d5d20; c168 444 bytes at 0x51d6870)
+codegen-units 1 c104 BTreeMap::remove inlined
+codegen-units 1 c168 BTreeMap::remove inlined
+codegen-units 2 c104 BTreeMap::remove 263
+codegen-units 2 c168 BTreeMap::remove 435
+codegen-units 3 c104 BTreeMap::remove 263
+codegen-units 3 c168 BTreeMap::remove 435
+codegen-units 4 c104 BTreeMap::remove 654
+codegen-units 4 c168 BTreeMap::remove 211
+codegen-units 5 c104 BTreeMap::remove 654
+codegen-units 5 c168 BTreeMap::remove 211
+codegen-units 6 c104 BTreeMap::remove 630
+codegen-units 6 c168 BTreeMap::remove 444
+codegen-units 7 c104 BTreeMap::remove 630
+codegen-units 7 c168 BTreeMap::remove 444
+codegen-units 8 c104 BTreeMap::remove 654
+codegen-units 8 c168 BTreeMap::remove 444
+codegen-units 16 c104 BTreeMap::remove 654
+codegen-units 16 c168 BTreeMap::remove 211
