@@ -1,15 +1,16 @@
-# RE-002 node #115: BTreeMap::remove for two u64-keyed rows, built with six codegen units
+# RE-002 node #115: BTreeMap::remove for three rows, built with six codegen units
 
 Issue #11390 (rust-alloc part p04). Node #115 only, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-**Result.** Two functions compiled with Rust 1.95.0 (ThinLTO, `codegen-units = 6`) equal three complete `.eh_frame` FDEs
-of node #115, 1,704 bytes. Every byte outside the 27 relocation fields is equal, the exception tables are equal, and
-every relocation field resolves consistently (`offline.log`). All three windows are code of Rust `alloc`
+**Result.** Three functions compiled with Rust 1.95.0 (ThinLTO, `codegen-units = 6`) equal four complete `.eh_frame` FDEs
+of node #115, 2,102 bytes. Every byte outside the 40 relocation fields is equal, the exception tables are equal, and
+every relocation field resolves consistently (`offline.log`). All four windows are code of Rust `alloc`
 (`dependency: rust-alloc`) called from foundation code; component `foundation`, no first-party credit and no gate.
 
 | Window | Bytes | Function |
 | --- | ---: | --- |
 | `0x51d5130` | 630 | `BTreeMap<u64, V>::remove`, 104-byte value (caller `0x4dde450`) |
+| `0x51d58b0` | 398 | `BTreeMap<(), V>::remove`, 272-byte value (caller: the registered foundation `L1Map::remove` at `0x4dde7e0`) |
 | `0x51d5d20` | 630 | the same body, a second copy (caller `0x4ddfa30`) |
 | `0x51d6870` | 444 | `BTreeMap<u64, V>::remove`, 168-byte value (single caller in the unregistered foundation `L1Map::remove` at `0x4ddc860`) |
 
@@ -26,6 +27,10 @@ comparison and relocation checks of the ops packet, pointed at this directory.
 a `Vec` of 32-byte elements first (its capacity word carries the `None` niche, `0x8000000000000000`), then plain
 words whose destructor is never inlined, standing in for fields that the node drops in a separate function.
 
+`src/bin/l1map_operations_u272.rs` is the third row: `() => Pair<Tag, Pair<Vec<Words<4>>, Pair<OutOfLine<2>,
+Pair<OutOfLine<2>, OutOfLine<26>>>>>`, where `Tag` is an 8-byte enum with 135 values. Also a layout stand-in: 272 bytes,
+the tag first (its free value 135 encodes `None`), then a `Vec` and out-of-line fields.
+
 ## Observations (node bytes)
 
 - 104-byte row: both node functions are 630 bytes and equal outside rip-relative displacements. The owner table
@@ -39,6 +44,13 @@ words whose destructor is never inlined, standing in for fields that the node dr
   `remove_kv_tracking` at `0x4d30420` (registered by another packet, 730 bytes; this build gives the same length), copies
   the 176-byte pair, and on unwind drops the value by calling `0x51c3c40`, which releases a tokio-channel field, `Arc`
   fields, a `Vec` of 32-byte elements and more: the real value is a first-party struct that this packet does not name.
+- `0x51d58b0` (272-byte row): no key comparison at all; the search stops at index 0 of the first node whose length
+  (`+0xbba`) is not zero, which is what a zero-sized key with `Ord` always `Equal` gives; leaf values fill
+  `0xbb0` = 11 x 272 bytes, internal node size `0xc20`. `None` is `mov $0x87,%r12d` stored as the first word. It calls
+  `remove_kv_tracking` at `0x4d35890` (registered by another packet, 706 bytes; this build gives the same length) and, on
+  unwind, the value drop `0x51ba980`, and the body ends with a call through the GOT slot `0x64df4c0` (inferred: the panic-in-cleanup pad, so that drop may unwind). A stand-in
+  without the `Vec` (only out-of-line words after the tag) has a drop that cannot unwind and gives 392 bytes without that
+  call (scratch trial, not in this packet).
 
 ## Codegen units (from the sweep in offline.log)
 
@@ -53,9 +65,12 @@ For the 168-byte row the sweep gives: one unit inlined, two and three 435 bytes,
 seven and eight 444 bytes (the node length). Value stand-ins with one `OutOfLine<18>` or two `OutOfLine<9>` fields after
 the `Vec` gave 438 bytes at six units (scratch trials, not in this packet).
 
+For the 272-byte row: one unit inlined, two and three 389 bytes, four, five and sixteen 170 bytes, six, seven and
+eight 398 bytes (the node length).
+
 ## Unknowns
 
-- The real value types of both rows: the bytes fix only their size, alignment, niche and which fields are dropped out
+- The real value types of all three rows: the bytes fix only their size, alignment, niche and which fields are dropped out
   of line.
 
 ## Reproduce
