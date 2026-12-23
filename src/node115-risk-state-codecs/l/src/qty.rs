@@ -9,6 +9,31 @@ use std::fmt;
 use std::num::NonZeroU64;
 
 const SUFFIX: &str = "";
+
+// A bare signed integer in a snapshot is the native encoding for the
+// signed quantities (Ntli/Szi), so visit_i64 must admit negative values
+// for them while still rejecting negatives for the unsigned quantities
+// and Px. Routing every type through u64 first dropped every negative
+// signed quantity on restore, even though the seq form accepted it.
+trait FromVisitedI64: Sized {
+    fn from_visited_i64(value: i64) -> Option<Self>;
+}
+impl FromVisitedI64 for i64 {
+    fn from_visited_i64(value: i64) -> Option<Self> {
+        Some(value)
+    }
+}
+impl FromVisitedI64 for u64 {
+    fn from_visited_i64(value: i64) -> Option<Self> {
+        u64::try_from(value).ok()
+    }
+}
+impl FromVisitedI64 for NonZeroU64 {
+    fn from_visited_i64(value: i64) -> Option<Self> {
+        u64::try_from(value).ok().and_then(NonZeroU64::new)
+    }
+}
+
 macro_rules! qty {
     ($private:ident, $public:ident, $int:ty, $name:literal) => {
         #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
@@ -27,7 +52,7 @@ macro_rules! qty {
                         })
                     }
                     fn visit_i64<E: de::Error>(self, v: i64) -> Result<$private, E> {
-                        u64::try_from(v).ok().and_then(|v| <$int>::try_from(v).ok()).map($private).ok_or_else(|| {
+                        <$int>::from_visited_i64(v).map($private).ok_or_else(|| {
                             E::custom(format!("invalid value {} for {} when visiting i64", v, stringify!($private)))
                         })
                     }
@@ -55,4 +80,37 @@ pub fn exercise(b: &[u8]) {
     de::<(Sz, Ntl)>(b);
     de::<(BigNtl, Wei)>(b);
     de::<Px>(b);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn signed_quantities_restore_negative_bare_integers() {
+        assert_eq!(
+            serde_json::from_str::<NtliPriv>("-5").unwrap(),
+            NtliPriv(-5)
+        );
+        assert_eq!(serde_json::from_str::<SziPriv>("-5").unwrap(), SziPriv(-5));
+        // The seq form already accepted negatives; both forms must agree.
+        assert_eq!(
+            serde_json::from_str::<NtliPriv>("[-5]").unwrap(),
+            NtliPriv(-5)
+        );
+    }
+
+    #[test]
+    fn unsigned_quantities_still_reject_negative_bare_integers() {
+        assert!(serde_json::from_str::<NtlPriv>("-5").is_err());
+        assert!(serde_json::from_str::<SzPriv>("-5").is_err());
+        assert!(serde_json::from_str::<PxPriv>("-5").is_err());
+        assert!(serde_json::from_str::<PxPriv>("0").is_err());
+    }
+
+    #[test]
+    fn signed_quantities_still_reject_above_i64_max() {
+        assert!(serde_json::from_str::<NtliPriv>("18446744073709551615").is_err());
+        assert!(serde_json::from_str::<SziPriv>("18446744073709551615").is_err());
+    }
 }
