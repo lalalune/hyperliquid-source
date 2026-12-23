@@ -24,8 +24,10 @@ class ServerMacro115Test(unittest.TestCase):
     def test_windows_are_the_records(self):
         records = json.loads((PKT / 'records.json').read_text())['records']
         shard = json.loads((ROOT / 'research/byte-windows/evm-rpc-server-macro.json').read_text())
-        self.assertEqual(len(shard['windows']), 59)
-        for w in shard['windows']:
+        # Other packets may add windows to this shard; they carry their own records.
+        own = [w for w in shard['windows'] if w['relocations']['path'].startswith(PKT.relative_to(ROOT).as_posix() + '/')]
+        self.assertEqual(len(own), 59)
+        for w in own:
             r = records[w['relocations']['pointer'][1]]
             self.assertEqual((w['start'], w['end'], w['target_body_sha256']),
                              (r['start'], r['end'], r['target_body_sha256']))

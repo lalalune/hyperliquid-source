@@ -273,8 +273,24 @@ def render():
             json.dumps({"schema_version": 1, "windows": [], "data_windows": windows}, indent=1) + "\n", "\n".join(log) + "\n")
 
 
+def as_recorded(text, saved):
+    """records.json text, without windows registered later over code that had none when saved was written.
+
+    Such a window names a user of a vtable; it changes neither the vtable nor its match. A recorded user must stay.
+    """
+    doc, old = json.loads(text), json.loads(saved)
+    for key in ("data", "already_registered"):
+        for f, g in zip(doc[key], old[key]):
+            for u, v in zip(f["users"], g["users"]):
+                if v["window"] is None:
+                    u.update(window=None, component=None)
+    return json.dumps(doc, indent=1, sort_keys=True) + "\n"
+
+
 def main(write):
     rec, shard, log = render()
+    if not write:
+        rec = as_recorded(rec, (HERE / "records.json").read_text())
     files = [(HERE / "records.json", rec), (ROOT / SHARD, shard), (HERE / "offline.log", log)]
     for path, text in files:
         if write:

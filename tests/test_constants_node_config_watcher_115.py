@@ -32,7 +32,13 @@ class NodeConfigWatcherTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), want, rel)
 
     def test_records_reproduce_from_node(self) -> None:
-        self.assertEqual(self.computed, self.rec)
+        self.assertEqual(verify.as_recorded(self.computed, self.rec), self.rec)
+        # Only a name the record lacked may be new; a changed name or referent still differs.
+        for key in ('label', 'ref'):
+            changed = json.loads(json.dumps(self.computed))
+            row = next(r for r in changed['refs'] if r.get('label') and r['ref'] == '0x26a3270')
+            row[key] = 'other'
+            self.assertNotEqual(verify.as_recorded(changed, self.rec), self.rec)
 
     def test_partial_status_is_explicit(self) -> None:
         f, r = self.rec['function'], self.rec['rebuild']

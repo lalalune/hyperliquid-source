@@ -12,6 +12,7 @@ Status: **4 windows, 41 bytes, relocation-qualified** (bytes equal outside the o
 - The jump targets are registered drop-glue windows: hyper ProtoClient (0x15db000), axum Response Body (0x2de29f0),
   hyper Lazy Client connect (0x172fd50), hyper Pooled PoolClient (0x15d9d30).
 - Rejected: 0x2abe9d0 (target 0x2aa35a0) and 0x2ab3ea0 (target 0x2a9a390), targets unregistered.
+  Since 2026-12-23 0x2aa35a0 has a window (node115-hhinst-2aa35a0), so 0x2abe9d0 is an open candidate; it has no window here.
 
 ## Rebuilt
 build.sh compiles guards.rs with rustc 1.95.0 (opt-level 3, one codegen unit, PIC, --emit=obj).

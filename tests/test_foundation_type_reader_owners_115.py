@@ -1,5 +1,6 @@
 import csv
 import json
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -41,8 +42,11 @@ class TypeReaderOwnersTests(unittest.TestCase):
         self.assertEqual(len(self.moved), 467)
 
     def test_moved_windows_sit_with_the_type_owner(self):
+        # The three GossipPriorityGasAuctionChange readers moved on to action-wire with caller evidence of their own.
+        restore = runpy.run_path(str(ROOT / 'research/work-items/RE-012-node115-transport-owner-corrections'
+                                     / 'corrections.py'))['restore']
         for r in self.moved:
-            w = self.reg[r['window_id']]
+            w, = restore([self.reg[r['window_id']]])
             self.assertEqual(w['component'], r['component'], r['window_id'])
             self.assertNotIn('dependency', {k for k, v in w.items() if v}, r['window_id'])
             self.assertRegex(w['label'], r'\b%s\b' % r['type'], r['window_id'])

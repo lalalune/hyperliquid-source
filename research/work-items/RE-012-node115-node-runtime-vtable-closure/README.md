@@ -10,7 +10,9 @@ The identity gate asks for the component vtables as well as its functions. This 
 `.data.rel.ro` that holds at least one first-party (no dependency tag) node-runtime window or one function that the
 [function inventory](../RE-012-node115-node-runtime-function-inventory/README.md) counts without a window (sets B and
 C), re-derives each from the ELF, and checks every slot target against the registry. [verify.py](verify.py) uses the
-vtable rule of [RE-001 foundation vtable closure](../RE-001-node115-foundation-vtable-closure/README.md) unchanged: a
+vtable rule of [RE-001 foundation vtable closure](../RE-001-node115-foundation-vtable-closure/README.md) as it stood
+before its 2026-12-23 correction. Five rows here with size 0 and alignment above 1 (0x642fc98, 0x64332f8, 0x64aad98,
+0x64ab5a8, 0x64b8410) have the shape that correction removed there; they are **not yet checked** against the ELF. A
 relocated slot followed by two plain words (size below 1 MiB, power-of-two alignment up to 64) starts a vtable; method
 slots run while the next word is relocated, points at an `.eh_frame` function start and does not itself start a vtable.
 

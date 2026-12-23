@@ -66,18 +66,34 @@ def compile_node(p, libs, dest, ordinary=False):
 
 
 def one_cpu():
-    # Rustc can run multiple LTO workers even with LLVM threads=1. Their
-    # diagnostic writes can interleave. Limit only the remark-producing
-    # subprocess to one CPU from the current affinity set.
+    # Limit only the remark-producing subprocess to one CPU from the current
+    # affinity set.
     os.sched_setaffinity(0, {min(os.sched_getaffinity(0))})
+
+
+def one_worker(command, cwd):
+    """Run a remark-producing link with one LTO worker.
+
+    Rustc can run multiple LTO workers even with LLVM threads=1. A hosted run
+    once found one of the two expected remarks; interleaved writes from two
+    workers are the suspected cause, not a confirmed one. An empty jobserver
+    pipe leaves rustc only its implicit job, so a single worker writes at a time.
+    """
+    r, w = os.pipe()
+    try:
+        env = dict(os.environ, CARGO_MAKEFLAGS=f"-j --jobserver-auth={r},{w}")
+        return subprocess.run(command, cwd=cwd, text=True, stderr=subprocess.PIPE, env=env,
+                              pass_fds=(r, w), preexec_fn=one_cpu)
+    finally:
+        os.close(r)
+        os.close(w)
 
 
 def link(src, args, dest, flags=(), tests=False, capture=False):
     dest.mkdir()
     job = ["--test", HERE / "check.rs"] if tests else ["main.rs"]
-    result = subprocess.run([*args, *flags, "--out-dir", dest, *job], cwd=src, text=True,
-                            stderr=subprocess.PIPE if capture else None,
-                            preexec_fn=one_cpu if capture else None)
+    command = [*args, *flags, "--out-dir", dest, *job]
+    result = one_worker(command, src) if capture else subprocess.run(command, cwd=src, text=True)
     if result.returncode and capture:
         print(result.stderr[-2000:])
     result.check_returncode()
@@ -94,6 +110,8 @@ def decisions(src, args, dest, tests):
              if re.fullmatch(r"remark: [^']+: '[^']+12begin_tagged17h[^']+' inlined into "
                              r"'[^']+7records3put17h[^']+' with \(cost=[^)]*\) at callsite [^;]+;", line)]
     if len(calls) != 2 or len({line.split(" inlined into '")[1].split("'")[0] for line in calls}) != 2:
+        # Show what the compiler wrote, so a miss can be told from a torn line.
+        print("\n".join(line for line in text.splitlines() if "begin_tagged" in line)[-4000:])
         raise ValueError(f"expected two distinct header inlinings, got {len(calls)}")
     path = dest / "decisions.log"
     path.write_text("\n".join(calls) + "\n")

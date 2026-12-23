@@ -164,6 +164,18 @@ def extract_interval(w: dict, fdes: dict[int, int]) -> tuple[int, int] | None:
     return (si, fdes[si]) if si in fdes else None
 
 
+def summary_windows(packet):
+    """The windows of a one-off report without a record list: RE-006 #3915 pair-a names one `window`, RE-011 #3918
+    pair-a keys each window by its address, and RE-010 #3924 pair-a holds the target bytes of one of its `frames`."""
+    if isinstance(packet.get("window"), dict):
+        return [packet["window"]]
+    keyed = {k: v for k, v in packet.items() if k.startswith("0x") and isinstance(v, dict)}
+    if not keyed and isinstance(packet.get("target_hex"), str):
+        digest = hashlib.sha256(bytes.fromhex(packet["target_hex"])).hexdigest()
+        keyed = {k: v for k, v in packet.get("frames", {}).items() if v.get("sha256") == digest}
+    return [{"start": k, "size": v.get("size", v.get("length"))} for k, v in keyed.items()]
+
+
 def peer_windows(packet):
     if isinstance(packet, list):
         return packet
@@ -172,6 +184,8 @@ def peer_windows(packet):
         # The serialization and DEX unwind packets use rows. RE-012
         # summaries use records. A declared count must agree in either case.
         records = packet.get("records", packet.get("rows"))
+        if records is None:
+            records = summary_windows(packet)
         if not isinstance(records, list) or len(records) != windows:
             raise ValueError("peer window count disagrees with records")
         return records

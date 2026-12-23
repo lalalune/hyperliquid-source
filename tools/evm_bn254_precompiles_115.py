@@ -751,7 +751,8 @@ def byte_candidates(decoded):
                 raise ValueError("instruction bytes shorter than the native encoding floor")
             if 0x0f80 <= op <= 0x0f8f and bytes((0x0f, op & 0xff)) not in b:
                 raise ValueError("near-condition bytes must contain the 0f 8x opcode")
-            if 0xb8 <= op <= 0xbf and ("rex" not in f or len(b) < (10 if f["rex"] & 8 else 6)):
+            # The decoder stores rex 0 when there is no prefix: b8+r imm32 is then 5 bytes.
+            if 0xb8 <= op <= 0xbf and ("rex" not in f or len(b) < (10 if f["rex"] & 8 else 6 if f["rex"] else 5)):
                 raise ValueError("mov immediate requires an exact rex byte and room for its immediate")
             if va + len(b) - 1 > M64:
                 raise ValueError("instruction va + length exceeds the u64 address width")

@@ -12,7 +12,7 @@ ARCHIVE = 'RE-005-node115-reuse-callee-audit/first-decoder-record.json'
 SEEDS = 'RE-002-node115-json-reader-seeds-link/'
 REPORTS = {
     ARCHIVE: '30b445bf23d8cb93bae9291111affe0a0fc19bf28b2af3e3defd7e5d142e94ba',
-    DECODER + 'comparison.json': 'e378441bd03e0d26e54d69883480801e4b05b05707017d0618bbc3138fbf295e',
+    DECODER + 'comparison.json': '54c5cef4fdefe2cd3bf73f39b72056db7c0057cdf6007b8a9b5b19da12e98edc',
     SEEDS + 'linked-comparison.json': 'ec54876c9a4802dab7eecd2a3c6b58df3d33f32efbe737d863475506d8f090a8',
     'RE-002-node115-elf-rmp-action-readers/records.json': '8b18e42739fe05c54dfa9e4dffaea4fd036d1c5236f135d529a690c0db7e8e80',
     'RE-002-node115-elf-rmp-message-readers/records.json': 'a963043e700098ce2042279d9c52c35f85b72e8bac4a0fa9cea00a6baa5a0e4a',

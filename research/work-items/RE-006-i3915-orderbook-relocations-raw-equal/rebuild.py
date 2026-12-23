@@ -29,6 +29,19 @@ import capstone  # noqa: E402
 import sys as _sys
 _sys.path.append(str(__import__("pathlib").Path(__file__).resolve().parents[3] / "research/work-items/RE-001-node115-function-owners"))
 from moved import restore as _restore  # owners as when this packet was built; later moves are in moved-windows.tsv
+_sys.path.append(str(REPO_ROOT / "research/work-items/RE-012-node115-transport-owner-corrections"))
+from corrections import restore as _restore_transport  # GossipPriorityGasAuction windows, moved from transport later
+
+# <&Oid as Debug>::fmt and <&TwapId as Debug>::fmt, moved from action-wire to orderbook after this packet was built (3d3bdaedd2).
+LATER_FROM_ACTION_WIRE = {"node115-fp-w5-action-wire-5941a80", "node115-fp-w5-action-wire-5a2e210"}
+
+
+def owners_when_built(windows: list[dict]) -> list[dict]:
+    return [
+        dict(w, component="action-wire") if w["id"] in LATER_FROM_ACTION_WIRE else w
+        for w in _restore(_restore_transport(windows))
+    ]
+
 
 TARGET_REL = "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -406,7 +419,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
     registry = bp.load_registry(root, registry_path.resolve().relative_to(root.resolve()).as_posix())
-    registry = {**registry, "windows": _restore(registry["windows"])}
+    registry = {**registry, "windows": owners_when_built(registry["windows"])}
     pinned = registry["evidence_sha256"]
     wins = registry["windows"]
 
@@ -544,7 +557,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         if w.get("comparison_mode", "offset-aligned") != "offset-aligned":
             continue
         cur = unwrap_original_census_window(w)
-        ev_name = cur.get("evidence", "").split("/")[-2]
+        ev_path = cur.get("evidence", "")  # an earliest candidate without its own evidence is no census window
+        ev_name = ev_path.split("/")[-2] if "/" in ev_path else ""
         if ev_name in ELIGIBLE_CENSUS_NAMES:
             raw_orderbook_windows.append(cur)
 

@@ -39,6 +39,9 @@ class TestHlNodeWorkspace115(unittest.TestCase):
         deps = manifest["dependencies"]
         self.assertGreaterEqual(len(deps), 24)
         for name, spec in deps.items():
+            if not isinstance(spec, dict) or "path" not in spec:
+                # A versioned dependency is local only through a [patch.crates-io] path.
+                spec = manifest["patch"]["crates-io"].get(name)
             self.assertIsInstance(spec, dict, f"dependency {name} must be a path table")
             self.assertIn("path", spec, f"dependency {name} must be a local path dependency")
             self.assertNotIn("version", spec, f"dependency {name} must not pull crates.io")

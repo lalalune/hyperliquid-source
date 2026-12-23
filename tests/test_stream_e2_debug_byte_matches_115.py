@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import subprocess
@@ -48,13 +49,20 @@ class TestStreamE2DebugByteMatches115(unittest.TestCase):
             for packet in ([row], {"windows": [row]}, {"records": [row]},
                            {"windows": {"named": row}}, {"windows": 1, "records": [row]},
                            {"windows": 1, "rows": [row]},
-                           {"windows": 1, "rows": [{"start": "0x10f", "size": 17}]}):
+                           {"windows": 1, "rows": [{"start": "0x10f", "size": 17}]},
+                           {"windows": 1, "window": row},
+                           {"windows": 1, "0x10f": {"length": 17}},
+                           {"windows": 1, "target_hex": "00", "frames": {
+                               "0x10f": {"size": 17, "sha256": hashlib.sha256(b"\0").hexdigest()},
+                               "0x200": {"size": 17, "sha256": "0" * 64}}}):
                 with self.subTest(packet=packet):
                     peer.write_text(json.dumps(packet), encoding="utf-8")
                     with self.assertRaisesRegex(AssertionError, "overlap.*peer"):
                         verifier.check_disjointness(own, {})
             for packet in ({"windows": 2, "records": [row]}, {"windows": 0, "rows": [row]},
-                           {"windows": 1}, {"windows": 1, "rows": {}}):
+                           {"windows": 1}, {"windows": 1, "rows": {}}, {"windows": 2, "window": row},
+                           {"windows": 2, "0x10f": {"length": 17}},
+                           {"windows": 1, "target_hex": "00", "frames": {"0x10f": {"size": 17, "sha256": "0" * 64}}}):
                 peer.write_text(json.dumps(packet), encoding="utf-8")
                 with self.assertRaisesRegex(ValueError, "window count"):
                     verifier.check_disjointness(own, {})

@@ -107,7 +107,9 @@ def collect_ranges(node, out, in_exhibits=False):
     if isinstance(node, dict):
         for key, val in node.items():
             if key in ("fde", "census", "cited", "survey", "callers",
-                       "largest_caller_fde", "fixed_hits"):
+                       "largest_caller_fde", "fixed_hits", "swap"):
+                # "swap" is a mutation control, [byte offset in the
+                # body, other call target], not a claimed window.
                 continue
             if key in ("exhibits", "windows"):
                 items = val if isinstance(val, list) else (

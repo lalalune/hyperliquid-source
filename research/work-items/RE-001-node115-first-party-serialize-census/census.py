@@ -57,6 +57,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
+from census_evidence import owned_repeat_extents  # noqa: E402
 
 _VOTE_REPLAY_SPEC = importlib.util.spec_from_file_location(
     "fp_serialize_vote_replay",
@@ -507,6 +508,10 @@ def verify_committed() -> dict:
     _, fdes, _ = fde_extents(data)
     fde_map = {(f["start"], f["end"]) for f in fdes if f["section"] == ".text"}
     external = collect_existing_intervals(exclude_self=True, committed_only=True)
+    # Later packets may re-measure a window this census still solely owns in
+    # the registry; such an exact-extent row repeats it and claims nothing.
+    repeats = owned_repeat_extents(
+        ROOT, json.loads((ROOT / "research/byte-windows.json").read_text()), WINDOW_PREFIX)
 
     seen: list[tuple[int, int]] = []
     total_bytes = 0
@@ -540,6 +545,8 @@ def verify_committed() -> dict:
         for a, b, label in external:
             if start < b and a < end:
                 if same_vote_replay(rec, (a, b, label), src, tgt):
+                    continue
+                if (a, b) == (start, end) and repeats.get((start, end)) == rec["target_body_sha256"]:
                     continue
                 raise AssertionError(
                     f"overlap at 0x{start:x}..0x{end:x} against {label} (0x{a:x}..0x{b:x})"

@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import runpy
 import struct
 import sys
 import tempfile
@@ -130,7 +131,11 @@ class TransportI3911FpRelocationsWave3Test(unittest.TestCase):
             # ClientBlocksError windows to node-runtime (RE-001-node115-function-owners/moved-windows.tsv).
             sys.path.append(str(ROOT / "research/work-items/RE-001-node115-function-owners"))
             from moved import restore
-            wins = [w for w in restore(reg["windows"]) if w.get("evidence") == f"{self.mod.PACKET_REL}/comparison.json"]
+            # RE-012-node115-transport-owner-corrections later moved the GossipPriorityGasAuction serializers to orderbook.
+            corrections = runpy.run_path(
+                str(ROOT / "research/work-items/RE-012-node115-transport-owner-corrections/corrections.py")
+            )
+            wins = [w for w in restore(corrections["restore"](reg["windows"])) if w.get("evidence") == f"{self.mod.PACKET_REL}/comparison.json"]
             mini = self.mod._mini_registry(ROOT, reg, wins)
             stage_dir = ROOT / "work/i3911"
             stage_dir.mkdir(parents=True, exist_ok=True)

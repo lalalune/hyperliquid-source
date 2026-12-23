@@ -28,6 +28,8 @@ COMPONENTS_PATH = REPO_ROOT / "research" / "components.json"
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 import byte_progress  # noqa: E402
 from elf_index import sections  # noqa: E402
+sys.path.append(str(REPO_ROOT / "research/work-items/RE-001-node115-function-owners"))
+from moved import restore  # noqa: E402
 
 EXPECTED_BINARY_SHA256 = (
     "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -573,7 +575,9 @@ def derive_and_place(registry_path: Path = BYTE_WINDOWS_PATH) -> dict:
     rel_packet_dir = PACKET_DIR.relative_to(REPO_ROOT).as_posix()
     own_evidence = f"{rel_packet_dir}/linked-comparison.json"
     info_windows = []
-    for w in registry["windows"]:
+    # Select with the owners this packet was built with: RE-007-node115-dex-registry-outcome-owners later
+    # moved 0x2ee2640, 0x2f164a0 and 0x2f16880 from dex-registry to info-api (moved-windows.tsv).
+    for w in restore(registry["windows"]):
         if w.get("component") == "info-api" and w.get("id", "").startswith(prior_prefixes):
             # Later placements can wrap this packet. Replay the original inputs.
             candidate = w

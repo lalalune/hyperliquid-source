@@ -25,8 +25,7 @@ class FoldhashJournalTests(unittest.TestCase):
     def test_population(self):
         self.assertEqual(census.check(self.image, self.blob, self.doc), (7, 4196, 3943, 21, 3))
         self.assertEqual(len(self.doc["models"]), 6)
-        shard = json.loads((ROOT / census.SHARD).read_text())
-        self.assertEqual(shard, census.windows(self.doc))
+        self.assertEqual(census.registered(), census.windows(self.doc))
 
     def test_symbols_name_the_target(self):
         for record in self.doc["records"]:

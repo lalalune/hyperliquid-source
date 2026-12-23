@@ -6,6 +6,7 @@ give the same address, and the compiled function must equal the node function th
 A panic Location of a dependency holds the build path. It counts as equal when line, column, crate and the file below the
 crate directory agree; the detail says that the path prefix differs.
 """
+import json
 import re
 import struct
 import sys
@@ -17,6 +18,7 @@ import packet
 import relnode
 
 plain = relnode.Linker.data
+plain_registry = packet.load_registry
 
 
 def location(path, line, column):
@@ -56,6 +58,22 @@ def data(self, ob, sx, val, size, dest, depth):
     return "unverified", "table section without a function"
 
 
+def registered(root):
+    """The registry for --check. RE-010-i3919-gas-auction-entry registers 0x53d4870 too, and the merge kept its row. A record
+    without a window of its own is read through the one window that covers it, which must have the same extent and target body."""
+    reg = plain_registry(root)
+    ids = {w["id"] for w in reg["windows"]}; found = []
+    for r in json.loads((Path(__file__).parent / "records.json").read_text())["records"]:
+        if r["id"] in ids:
+            continue
+        hits = [w for w in reg["windows"] if w["target"] == "node115" and w["start"] < r["end"] and r["start"] < w["end"]]
+        packet.need(len(hits) == 1, "%s is covered by %d windows" % (r["id"], len(hits)))
+        found.append(dict(hits[0], id=r["id"]))  # packet.check compares extent, target body and owner
+    return dict(reg, windows=reg["windows"] + found)
+
+
 if __name__ == "__main__":
     relnode.Linker.data = data
+    if "--check" in sys.argv:
+        packet.load_registry = registered
     packet.main()

@@ -20,6 +20,21 @@ STR1, RESULT1, BYTES1 = 0x2b955c0, 0x2b954f0, 0x2b95310
 WRITER1, RECORD1 = 0x2bc4310, 0x2bc06a0
 
 
+def packet_files():
+    """This packet's own file names. Later RE-010 packets add folders below it; each must be a complete replay packet."""
+    names = []
+    for p in sorted(PACKET.iterdir()):
+        if p.name == '__pycache__' or p.name == 'MANIFEST.sha256':
+            continue
+        if p.is_dir():
+            inside = {q.name for q in p.iterdir()} - {'__pycache__', 'MANIFEST.sha256'}
+            if inside != {'README.md', 'offline.txt', 'probe.rs', 'replay.py'}:
+                raise AssertionError('%s is not a complete nested packet: %s' % (p.name, sorted(inside)))
+            continue
+        names.append(p.name)
+    return names
+
+
 def file_offset(va):
     s = IMAGE.section_of(va)
     return s['offset'] + va - s['address']
@@ -102,7 +117,7 @@ class Hip3DisabledStateCodec115(unittest.TestCase):
             self.assertLessEqual(mismatches, cases)
 
     def test_packet_files_are_byte_identical(self):
-        on_disk = sorted(p.name for p in PACKET.iterdir() if p.name not in ('README.md', 'MANIFEST.sha256'))
+        on_disk = sorted(n for n in packet_files() if n != 'README.md')
         self.assertEqual(on_disk, sorted(self.files))
         for name, text in self.files.items():
             self.assertEqual((PACKET / name).read_bytes(), text.encode('ascii'), name)
@@ -110,7 +125,7 @@ class Hip3DisabledStateCodec115(unittest.TestCase):
     def test_manifest(self):
         rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
         names = sorted(n for _, n in rows)
-        self.assertEqual(names, sorted(p.name for p in PACKET.iterdir() if p.name != 'MANIFEST.sha256'))
+        self.assertEqual(names, packet_files())
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
