@@ -76,6 +76,20 @@ class ExchangeOwnedInventory(unittest.TestCase):
         self.assertEqual(sum(int(r["bytes"]) for r in proved), 163207)
         self.assertTrue(all(not r["proved_owner"].startswith("component:exchange ") for r in proved))
 
+    def test_next_element_specializations(self):
+        with (PACKET / "candidates.tsv").open() as f:
+            rows = list(csv.DictReader(f, delimiter="	"))
+        marked = [r for r in rows if r["dependency_specialization"]]
+        self.assertEqual(len(marked), 24)
+        self.assertEqual(sum(int(r["bytes"]) for r in marked), 4110)
+        for row in rows:
+            self.assertEqual(bool(row["dependency_specialization"]), self.mod.next_element_like(int(row["start"], 16)),
+                             row["start"])
+        windows = {w["start"]: w for w in load_registry(ROOT)["windows"] if w.get("target") == "node115"}
+        for start in (0x18BB8B0, 0x3041E40, 0x488F670):
+            self.assertTrue(self.mod.next_element_like(start))
+            self.assertEqual(windows[start]["dependency"], "vendored-crates")
+
     def test_derived_exchange_visitors(self):
         rows = [r for r in self.rows if r["state"] == "owned-derived-visitor"]
         self.assertEqual(sorted(r["start"] for r in rows),
