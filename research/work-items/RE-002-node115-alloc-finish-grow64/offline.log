@@ -1,0 +1,25 @@
+== 2026-12-23 rustc: rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-002-node115-alloc-finish-grow64/build.py --rebuild
+$ RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked -q   (in a copy of harness/)
+post-LTO objects of crate l: 1
+finish_grow 0x144dd50 134 B: raw_equal_bytes=126 relocation_bytes=8 non_relocation_differences=[] relocation_qualified=True
+grow_one 0x144dcf0 88 B: raw_equal_bytes=83 relocation_bytes=8 non_relocation_differences=[] relocation_qualified=True
+wrote bodies.bin 222 B and records.json
+
+$ python3 research/work-items/RE-002-node115-alloc-finish-grow64/build.py --ablation ablation/push-only.rs
+ablation: ablation/push-only.rs
+$ RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked -q   (in a copy of harness/)
+post-LTO objects of crate l: 1
+finish_grow 0x144dd50 134 B: raw_equal_bytes=119 relocation_bytes=8 non_relocation_differences=[38, 39, 40, 41, 42, 44, 45] relocation_qualified=False
+grow_one: no 88-byte body in the build
+
+$ python3 research/work-items/RE-002-node115-alloc-finish-grow64/build.py --ablation ablation/no-second-layout.rs
+ablation: ablation/no-second-layout.rs
+$ RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked -q   (in a copy of harness/)
+post-LTO objects of crate l: 1
+finish_grow 0x144dd50 134 B: raw_equal_bytes=119 relocation_bytes=8 non_relocation_differences=[38, 39, 40, 41, 42, 44, 45] relocation_qualified=False
+grow_one 0x144dcf0 88 B: raw_equal_bytes=83 relocation_bytes=8 non_relocation_differences=[] relocation_qualified=True
+
+$ python3 research/work-items/RE-002-node115-alloc-finish-grow64/build.py
+VERIFIED finish_grow 0x144dd50 134 B relocation_qualified=True raw_equal_bytes=126
+VERIFIED grow_one 0x144dcf0 88 B relocation_qualified=True raw_equal_bytes=83
