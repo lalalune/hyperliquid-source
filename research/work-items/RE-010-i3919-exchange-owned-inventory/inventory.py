@@ -393,8 +393,7 @@ def shapes():
 
 def domain_messages(candidates, data):
     """Rule 11: a candidate that loads a message naming a question, outcome or template, which no function loads
-    except the candidate and functions of the same code shape, and whose shape occurs exactly CODE_COPIES times
-    (exchange code is compiled three times), is owned."""
+    except the candidate and functions of the same code shape, is owned."""
     low, high, at = section(".rodata")
     rodata = BLOB[at:at + high - low]
     users = collections.defaultdict(set)
@@ -403,7 +402,6 @@ def domain_messages(candidates, data):
             if low <= t < high:
                 users[t].add(start)
     shape = shapes()
-    group = collections.Counter(v for v in shape.values() if v)
 
     def text(t):
         o = e = t - low
@@ -420,7 +418,6 @@ def domain_messages(candidates, data):
             message = text(t)
             head = message[:MESSAGE_MIN]
             if (len(message) >= MESSAGE_MIN and " " in head and shape.get(start)
-                    and group[shape[start]] == CODE_COPIES
                     and all(shape.get(u) == shape[start] for u in users[t])
                     and any(0 <= message.lower().find(w) < DOMAIN_HEAD for w in DOMAIN_WORDS)):
                 found.append("0x%x %r" % (t, message[:40]))
