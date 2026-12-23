@@ -1,0 +1,32 @@
+#![allow(dead_code)]
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::hint::black_box;
+use std::cmp::Ordering;
+#[global_allocator]
+static A: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+#[derive(Clone)]
+pub enum Rep<K, V> { Small(VecDeque<(K, V)>), Big(BTreeMap<K, V>) }
+#[derive(Clone)]
+pub struct L1Map<K, V>(Rep<K, V>);
+type M1 = L1Map<u64, u64>;
+type M2 = L1Map<u64, [u64; 3]>;
+#[derive(Clone)]
+pub struct P2 { a: M1, b: M2 }
+impl PartialEq for P2 { fn eq(&self, _: &Self) -> bool { true } }
+impl Eq for P2 {}
+impl PartialOrd for P2 { fn partial_cmp(&self, o: &Self) -> Option<Ordering> { Some(self.cmp(o)) } }
+impl Ord for P2 { fn cmp(&self, _: &Self) -> Ordering { Ordering::Equal } }
+#[inline(never)] pub fn mc(m: &BTreeMap<P2, ()>) -> BTreeMap<P2, ()> { m.clone() }
+#[inline(never)] pub fn sc(m: &BTreeSet<P2>) -> BTreeSet<P2> { m.clone() }
+#[inline(never)] pub fn pc(p: &P2) -> P2 { p.clone() }
+#[inline(never)] pub fn pc2(p: &Vec<P2>) -> Vec<P2> { p.clone() }
+#[inline(never)] pub fn pd(p: P2) { drop(p) }
+#[derive(Clone)]
+pub struct V40 { b: bool, a: L1Map<P2, ()> }
+#[inline(never)] pub fn oc(m: &BTreeMap<u64, V40>) -> BTreeMap<u64, V40> { m.clone() }
+fn main() {
+    black_box(oc(black_box(&BTreeMap::new())));
+    black_box(mc(black_box(&BTreeMap::new())));
+    black_box(sc(black_box(&BTreeSet::new())));
+    black_box(pc as fn(_) -> _); black_box(pc2 as fn(_) -> _); black_box(pd as fn(_));
+}
