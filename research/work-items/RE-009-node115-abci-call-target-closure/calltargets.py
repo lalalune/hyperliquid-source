@@ -9,9 +9,9 @@ address of (lea), other than itself. Each distinct target is classified:
   counted        the target is itself a counted inventory row (its gap is the inventory's gap)
   registered     a node115 window starts at the target (any component); the component and dependency are reported
   unregistered   no window; the RE-001 owners.tsv.gz owner, class and rule are reported
-Usage: python3 calltargets.py [--out DIR]   writes targets.tsv and summary.json (to DIR if given).
+Usage: python3 calltargets.py [--out DIR]   writes targets.tsv and summary.json under current/ or DIR.
 """
-import collections, csv, gzip, json, sys
+import collections, csv, gzip, hashlib, json, sys
 from pathlib import Path
 
 PACKET = Path(__file__).resolve().parent
@@ -31,7 +31,8 @@ def registry():
 
 
 def main():
-    out = Path(sys.argv[sys.argv.index('--out') + 1]) if '--out' in sys.argv else PACKET
+    out = Path(sys.argv[sys.argv.index('--out') + 1]) if '--out' in sys.argv else PACKET / 'current'
+    out.mkdir(parents=True, exist_ok=True)
     fs = {f[0]: f for f in decode.load()}
     inv = {int(r['start_va'], 16): r for r in csv.DictReader(INVENTORY.open(), delimiter='\t')}
     counted = {a for a, r in inv.items() if r['set'] in ('A', 'B', 'C', 'M')}
@@ -91,7 +92,9 @@ def main():
             by_inv[r['inventory_set'] or 'not listed'][1] += r['size']
     unreg = [r for r in out_rows if r['class'] == 'unregistered']
     hit = [r for r in unreg if r['compared_callers']]
-    summary = {'target_sha256': decode.SHA, 'counted_functions': len(counted),
+    summary = {'target_sha256': decode.SHA,
+               'inventory_sha256': hashlib.sha256(INVENTORY.read_bytes()).hexdigest(),
+               'counted_functions': len(counted),
                'distinct_targets': len(out_rows),
                'by_class': {k: {'targets': v[0], 'bytes': v[1]} for k, v in sorted(by_class.items())},
                'registered_by_component': {k: {'targets': v[0], 'bytes': v[1]} for k, v in sorted(by_comp.items())},

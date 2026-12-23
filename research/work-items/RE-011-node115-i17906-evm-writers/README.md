@@ -9,8 +9,8 @@ Change types: non-ui. Static ELF comparison only. Base `c4db87ea0eec8e557ab3191d
 The ABCI call-target closure test reported a regression at `0x275dbc0`.
 The EvmState and HyperEvm reader registrations in `4b57034b5417` and
 `adbe8ae3945e` removed three complete writer comparisons from the EVM shard.
-The two pairs of registrars each reused one prefix. The existing registrar
-removes all IDs starting with the packet prefix before writing replacements.
+The two pairs of registrars each reused one prefix. The registrar at that revision
+removed all IDs starting with the packet prefix before writing replacements.
 The two writer packets now use distinct prefixes. The reader IDs, writer
 bodies, extent evidence, owner labels and relocation lists stay unchanged.
 
@@ -28,12 +28,28 @@ their archived compiler bodies. The live ABCI suite passed 4/4 including
 the GNU objdump check. These are restored historical comparisons. Full
 EVM identity, relocated destinations and hosted CI remain open.
 
-## Offline replay
+## Current replay at `2bcb8cb9001e4f5cfea52860f5d14341c9bb8465`
+
+The reader registrar now keeps rows with another packet's evidence, even
+when they share a prefix. The historical six-row expectation failed because
+both readers together retained all three legacy writers. The current
+[scratch run](current-replay.log) checks all nine rows, then attempts to
+register the renamed writer at `0x275dbc0`. The duplicate must fail and
+leave the scratch index and shard byte-identical. Starting again with
+empty scratch windows, the real reader and writer registrars retain nine
+relocation-qualified comparisons through both orders and repeated writes.
+
+The #115 relative fields at `0x29a6868`, `0x56740bd` and `0x3d3303c` still
+resolve to the three destinations above. All now belong to set C of the
+ABCI caller inventory. Their combined 2,472 bytes still have 2,255 raw
+equal bytes and 2,232 equal bytes outside relocation fields.
+
+## Original offline replay
 
 Run from the repository root with the project Python dependencies and Rust
-toolchain. The [isolated regression](replay.py) gives the old IDs to the
-three current writer rows, then runs the actual reader registrars. Only
-six readers survive. With the distinct writer prefixes all nine survive
+toolchain. The original run gave the old IDs to the
+three writer rows, then ran the reader registrars. Only
+six readers survived. With the distinct writer prefixes all nine survive
 both orders and a repeated writer registration. The [transcript](replay.log)
 includes the totals from byte_progress.load_coverage against the pinned ELF.
 The fixture uses a temporary directory under work and never executes the node.

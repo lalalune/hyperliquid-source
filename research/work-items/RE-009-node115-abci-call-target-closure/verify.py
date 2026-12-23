@@ -1,4 +1,4 @@
-"""Independent check of targets.tsv: decode every counted abci function with GNU objdump (not capstone).
+"""Independent check of current/targets.tsv: decode every counted abci function with GNU objdump (not capstone).
 
 For each counted inventory function (sets A, B, C, M) objdump disassembles exactly its FDE extent. Direct calls, direct
 jumps whose target leaves the function, and RIP-relative lea operands are collected; a target counts when it is a
@@ -8,10 +8,11 @@ Negative controls: dropping one counted function from the caller set, and moving
 be detected.
 Usage: python3 verify.py   (exit status 0 when everything agrees)
 """
-import collections, csv, gzip, json, re, subprocess, sys
+import collections, csv, gzip, hashlib, json, re, subprocess, sys
 from pathlib import Path
 
 PACKET = Path(__file__).resolve().parent
+CURRENT = PACKET / 'current'
 ROOT = PACKET.parents[2]
 ELF = ROOT / 'artifacts/node/115/hl-node'
 OWNERS = ROOT / 'research/work-items/RE-001-node115-function-owners/owners.tsv.gz'
@@ -61,6 +62,11 @@ def compare(edge_list, rows, starts):
 
 
 def main():
+    summary = json.loads((CURRENT / 'summary.json').read_bytes())
+    if hashlib.sha256(ELF.read_bytes()).hexdigest() != summary['target_sha256']:
+        raise SystemExit('node #115 digest mismatch')
+    if hashlib.sha256(INVENTORY.read_bytes()).hexdigest() != summary['inventory_sha256']:
+        raise SystemExit('ABCI inventory changed since current targets were decoded')
     starts = {}
     for line in gzip.open(OWNERS, 'rt').read().splitlines()[1:]:
         c = line.split('\t')
@@ -68,7 +74,7 @@ def main():
     inv = [r for r in csv.DictReader(INVENTORY.open(), delimiter='\t') if r['set'] in ('A', 'B', 'C', 'M')]
     counted = {int(r['start_va'], 16) for r in inv}
     fn = sorted((int(r['start_va'], 16), int(r['end_va'], 16)) for r in inv)
-    rows = list(csv.DictReader((PACKET / 'targets.tsv').open(), delimiter='\t'))
+    rows = list(csv.DictReader((CURRENT / 'targets.tsv').open(), delimiter='\t'))
     e = edges(fn, starts)
     bad = compare(e, rows, starts)
     index = json.loads((ROOT / 'research/byte-windows.json').read_text())
@@ -83,16 +89,20 @@ def main():
           % (len(fn), len(e), len(set(t for _, t in e)), len(bad), drift))
     for b in bad[:20]:
         print('  ' + b)
-    caller_rows = [r for r in rows if int(r['counted_callers']) == 1]
-    lone = int(caller_rows[0]['target_va'], 16)
-    cut = [(a, t) for a, t in e if t != lone]
-    c1 = compare(cut, rows, starts)
+    # The refreshed inventory adds an earlier single-caller target.
+    # Exercise both it and the original regression site.
+    dropped = []
+    for lone in (0x14c3950, 0x141aa00):
+        single = len({a for a, t in e if t == lone}) == 1
+        cut = [(a, t) for a, t in e if t != lone]
+        detected = single and bool(compare(cut, rows, starts))
+        dropped.append(detected)
+        print('control drop caller of %s: %s' % (hex(lone), 'detected' if detected else 'MISSED'))
     moved = [dict(r) for r in rows]
     moved[0]['target_va'] = hex(int(moved[0]['target_va'], 16) + 1)
     c2 = compare(e, moved, starts)
-    print('control drop caller of %s: %s' % (hex(lone), 'detected' if c1 else 'MISSED'))
     print('control move %s by 1: %s' % (rows[0]['target_va'], 'detected' if c2 else 'MISSED'))
-    sys.exit(1 if bad or not c1 or not c2 else 0)
+    sys.exit(1 if bad or not all(dropped) or not c2 else 0)
 
 
 if __name__ == '__main__':

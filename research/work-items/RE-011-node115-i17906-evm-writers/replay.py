@@ -1,4 +1,4 @@
-"""Reproduce the #115 EVM window loss and both registration orders in isolation."""
+"""Check #115 EVM legacy IDs, overlap rejection and both live registration orders in isolation."""
 import json
 import os
 import runpy
@@ -71,9 +71,27 @@ def verify():
         for p in WRITERS:
             runpy.run_path(str(p / "census.py"))["register"]()
 
+    # The current registrar preserves another packet's rows even under
+    # a shared prefix. The old removal transcript remains in replay.log.
+    reader_rows = [w for w in wanted if w not in original]
     readers()
-    check([w for w in wanted if w not in original])
-    print("Historical prefix collision removed all three writer IDs", flush=True)
+    check(reader_rows + legacy)
+    print("Reader registration retained all three legacy writer IDs", flush=True)
+    before = INDEX.read_bytes(), SHARD.read_bytes()
+    try:
+        writers()
+    except SystemExit as error:
+        assert str(error) == ("node115-evm-state-write-rmp-275dbc0 overlaps registered "
+                              "window node115-evm-state-rmp-275dbc0"), error
+    else:
+        raise AssertionError("duplicate writer extent was accepted")
+    assert (INDEX.read_bytes(), SHARD.read_bytes()) == before
+    print("Duplicate writer rejected without changing the index or shard", flush=True)
+
+    # Start a separate current-ID trial from an empty scratch registry.
+    SHARD.write_text(json.dumps(dict(schema_version=1, windows=[])))
+    readers()
+    check(reader_rows)
     for operation in (writers, readers, writers):
         operation()
         check(wanted)
