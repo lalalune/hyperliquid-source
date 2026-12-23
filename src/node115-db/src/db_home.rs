@@ -203,7 +203,8 @@ impl DbHome {
         if !metadata_probe::is_dir(Path::new(&source), initialize) {
             return Err(io::Error::new(
                 io::ErrorKind::NotADirectory,
-                "checkpoint EvmState directory unavailable",
+                restore::LimitedDisplay(format_args!("copy_dir_with_options {}", Path::new(&source).display()))
+                    .to_string(),
             ));
         }
         let destination = checkpoint.join(EVM_STATE_SUBDIR);
