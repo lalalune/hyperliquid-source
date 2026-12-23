@@ -34,3 +34,10 @@ CARGO_INCREMENTAL=0 RUSTFLAGS=-Csave-temps cargo +1.95.0 build --release --offli
 for f in "$OUT"/ws304t/release/deps/b-*.l-*.rcgu.o.rcgu.o; do n=$(basename "$f" | grep -o "cgu\.[0-9][0-9]*" | head -1); cp "$f" "$OUT/ws304/l-$n.o"; done
 rm -rf "$OUT/ws304t"
 cd "$OUT"; sha256sum ws304/l-cgu.*.o
+: l4 is a cargo package that uses log4rs 1.3.0, calling PatternEncoder::new, ThinLTO and overflow checks from its Cargo.toml.
+: It is built into OUT/l4t, and the objects of crate l4 are kept as OUT/l4/l4-cgu.N.o
+mkdir -p "$OUT/l4"
+CARGO_INCREMENTAL=0 RUSTFLAGS=-Csave-temps cargo +1.95.0 build --release --offline --locked --quiet --manifest-path "$HERE/l4/Cargo.toml" --target-dir "$OUT/l4t"
+for f in "$OUT"/l4t/release/deps/l4-*.l4.*-cgu.*.rcgu.o; do n=$(basename "$f" | grep -o "cgu\.[0-9][0-9]*" | head -1); cp "$f" "$OUT/l4/l4-$n.o"; done
+rm -rf "$OUT/l4t"
+cd "$OUT"; sha256sum l4/l4-cgu.*.o
