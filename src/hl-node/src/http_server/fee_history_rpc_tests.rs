@@ -8,6 +8,7 @@ fn fee_history_requests_reach_empty_invalid_and_historical_branches() {
     let mut router = MethodRouter::new();
     router.register("eth_feeHistory", "eth_feeHistory").unwrap();
     let state = ServerState {
+        vault_summaries: VaultSummaries::default(),
         engine: Arc::new(RwLock::new(engine)),
         serve_info: false,
         serve_evm_rpc: true,

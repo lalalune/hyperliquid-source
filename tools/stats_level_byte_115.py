@@ -164,7 +164,9 @@ class Statistics:
         hist_id = _dword(hist_id)
         if not record_hist_allowed(self.level):
             return False
-        value = _double(value, "histogram value")
+        # 0x606ff06/0x606ff38 (0x606fef0) and 0x606ffe1/0x607002d (0x606ffd0):
+        # value arrives in %rdx and is forwarded in %rsi (uint64_t, never %xmm0).
+        value = _qword(value)
         self.hists.setdefault(hist_id, []).append(value)
         if self.delegate is not None and hist_id <= HIST_ID_MAX:
             self.delegate.record_hist(hist_id, value)

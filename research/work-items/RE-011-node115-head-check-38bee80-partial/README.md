@@ -49,3 +49,13 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-011-node115-head-check-
 PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-011-node115-head-check-38bee80-partial/verify.py --rebuild
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_evm_head_check_38bee80_115 -v
 ```
+
+## Further negative results (issue 3918 lane, 2026-12-19)
+
+negative-results-i3918.json records a time-boxed (45 minute) follow-up: 51 more source forms (final-expression
+grouping, return types bool/u8/Option/Result, helper loop forms, address and word helpers) and an 18-build
+profile sweep (codegen-units 1/2/16 x thin/fat/no LTO), all rustc 1.95.0, compared with the shape() diff of
+verify.py. Best: 649 bytes and 22 differing normalized lines (against 655 / 23 above); no byte match. The target's
+tail branches on (address padding ok AND byte 0x3f == 0x40) and returns the word-2 result; every 649-byte build
+branches on the address flag alone and returns ((offset == 64) AND word-2 result), whatever the source grouping,
+return type or profile. No window is registered.

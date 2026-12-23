@@ -424,6 +424,26 @@ def restore_separate_unit(text, archive):
     return text
 
 
+# The 14 layouts on main 56d919e15c with `ValidatorProfile` written through `format!` callbacks, as #115's
+# 0x57cb520 / 0x57cb780 do (2026-12-23, #3912). The restored record was the result of main 1994295e2c; these are the
+# records the current source loses and gains against it (order-wire/rebuild-check.log, step 9).
+CURRENT = ('19d6c9c0317f7943be320ad4a2f686b70edb999fe3c36de50afa3602e362ba50',
+           '0512d8872985afa6bc2a93f1ef3b0c662212a000e284be6fba6465748a83958e')
+SOURCE_CHANGES = dict(
+    lost=(0x2631270, 0x291f850, 0x36ab460),
+    gained=(0x220a740, 0x220b550, 0x2229af0, 0x2dd30f0, 0x36ab130, 0x3c213c0, 0x3c4baf0, 0x3c4bfa0, 0x41350c0,
+            0x4181f60, 0x4196220, 0x46e1690, 0x52871c0, 0x52af510, 0x52e4550, 0x52ee360, 0x53d72b0))
+
+
+def require_current(text, data, restored):
+    """The build of the current source: its pinned digests and exactly SOURCE_CHANGES against the restored record."""
+    old = {r['start'] for r in json.loads(restored)['records']}
+    new = {r['start'] for r in json.loads(text)['records']}
+    require(tuple(sorted(old - new)) == SOURCE_CHANGES['lost'] and tuple(sorted(new - old)) == SOURCE_CHANGES['gained'],
+            'build changes other records than SOURCE_CHANGES')
+    require((digest(text.encode()), digest(data)) == CURRENT, 'build differs from the current-source result')
+
+
 def build_projection(archive, bodies, delta):
     """Replay the exact post-#11502 serializer correction without replacing the recorded witnesses."""
     require(digest(archive) == '250123f56244dd94c00a882bb4135c7c326d79540308b78932913c22567f2208' and
@@ -463,9 +483,9 @@ def main():
         else:
             delta = (HERE / 'order-wire/delta.json.gz').read_bytes()
             projected, appended = build_projection(document.read_bytes(), bodies.read_bytes(), delta)
-            expected = restore_separate_unit(projected, document.read_bytes()), appended
-            require((text, data) == expected, 'build differs from corrected result')
-            print('corrected', json.dumps(measure(image, found, data)))
+            restored = restore_separate_unit(projected, document.read_bytes())
+            require_current(text, data, restored)
+            print('current source', json.dumps(measure(image, found, data)))
     stored = json.loads(document.read_text())['records']
     print(json.dumps(measure(image, stored, bodies.read_bytes())))
     if args.write:

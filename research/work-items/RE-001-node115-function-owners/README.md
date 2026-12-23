@@ -8,9 +8,9 @@
 
 | Class | Functions | Bytes | Functions no window compares | Bytes of those |
 | --- | ---: | ---: | ---: | ---: |
-| proved | 109,032 | 59,516,388 | 1,041 | 4,173,343 |
-| lead | 23,924 | 21,629,102 | 11,064 | 13,934,615 |
-| unknown | 2,357 | 1,515,927 | 1,984 | 1,460,424 |
+| proved | 109,206 | 59,900,397 | 1,201 | 4,534,573 |
+| lead | 23,757 | 21,244,610 | 10,905 | 13,572,806 |
+| unknown | 2,350 | 1,516,410 | 1,983 | 1,461,003 |
 
 Most proved functions (95,822) are registered windows whose label already carries a symbol. That rule trusts the
 registry: it was not checked again here and has no hold-out score. The classes answer "whose code is this", not "does it match".
@@ -26,13 +26,18 @@ python3 type_table.py e78dd1f76b   # type-owners.tsv
 python3 owners.py --check          # rebuilds every table below and the hold-out, and compares them
 python3 suspects.py --check        # suspects, tracker-serializers, largest, gaps
 python3 label_review.py --check    # label-review.tsv
+python3 blind.py --check           # blind.tsv, blind-promoted.tsv
 ```
 
 The first run decodes all functions (about two minutes) into the ignored `work/` folder. `owners.py --commit <commit>` rebuilds the tables for a newer registry.
+`owners.tsv.gz` is in Git LFS and still holds the rows from before the *Sysroot impls* correction; `owners-patch.tsv` holds the 2,576 rows that
+differ. `owners.stored('owners.tsv')` joins them, and `--check` and the other scripts read that. A script that opens the `.gz` alone sees the old rows.
 
 | File | Content |
 | --- | --- |
 | `owners.tsv.gz` | one row per function: class, owner, rule, evidence, registered owner, inventories. `compared`: 0 no window, 1 a window starts here, 2 a window overlaps |
+| `owners-patch.tsv` | the rows of `owners.tsv.gz` that the *Sysroot impls* correction changed, in full |
+| `blind.tsv`, `blind-promoted.tsv` | each rule scored on functions registered after the table was built, and the functions that correction moved to proved |
 | `type-owners.tsv` | 533 types named by serde strings, their owner and its basis |
 | `per-owner.tsv` | functions, bytes and compared share per component, crate, sysroot and native library |
 | `dex-registry-inventory.tsv` | the missing inventory, with class and rule per row |
@@ -97,6 +102,36 @@ Of the 58 types the earlier tables kept as `pattern` (named like actions), 46 ar
 also reach a real action). `DelayedActionId` is decoded inside `DelayedAction`
 only; it is not an `Action` variant, so it stays `split`.
 
+### Sysroot impls
+
+Corrected 2026-12-23 (reported by the rust-alloc review, issue #11390). `labels.py` gave `<A as B>` to the crate of the trait B whenever A was a sysroot
+type, so `<alloc::vec::Vec<T> as core::ops::Drop>::drop` became `sysroot:core`. core cannot name `Vec`, so that impl is in alloc. The rule is now:
+
+- Both crates in the sysroot: the later one, in the order core, alloc, the crates std links (gimli, addr2line, ...), std.
+- `drop_in_place` glue stays core. So do the vtable shims of closures.
+- A provided trait method belongs to the trait's crate. A v0 symbol says so (`Y`, against `X` for an impl), and `labels.V0` reads the symbol far enough to
+  find that trait. Before, these went to the crate of the self type. Two labels cut off inside the symbol (`0x4234520`, `0x4e62420`) keep the old answer.
+- A demangled name whose self type is a reference, tuple or slice keeps the trait's crate: `<&std::process::ExitStatus as core::fmt::Debug>::fmt`
+  is core's blanket impl. A legacy symbol prints the impl header itself, so it has no such case here.
+
+Effect at registry `e78dd1f76b`: 2,576 rows change (1,160,699 bytes), 2,405 of them the owner.
+
+| Before | After | Functions | Bytes |
+| --- | --- | ---: | ---: |
+| core, registered symbol | alloc | 2,221 | 742,258 |
+| core, registered symbol | std | 59 | 11,531 |
+| alloc, std or rustc_demangle, registered symbol (provided method or shim) | core | 73 | 7,100 |
+| alloc, registered symbol (provided method of a std trait) | std | 1 | 148 |
+| no `registered-symbol` row, owner changes through copies, neighbours or callers | | 51 | 24,154 |
+| alloc before and after, lead becomes proved by `crate-location` | alloc | 171 | 375,508 |
+
+The last row is a side effect. With the wrong owners `alloc/src/collections/btree/node.rs` failed the 95% test of `crate-location`; now it names the registered
+owner in 95% of its windows and counts as reliable. 154 + 6 of those functions had no window, and they hold only `node.rs` Locations, which an inlined
+insertion would also bring. So they were checked against the registry six days later (`blind-promoted.tsv`): 105 of the 160 have been registered since, and
+98 of them as alloc. Six more are labelled "alloc ... BTreeMap::insert... for a bytes::Bytes row", where the label reader picks the wrong word. The last, `0x51d4100`,
+is labelled `BTreeMap<ValidatorProfile, ..>::insert` and filed under action-wire. 103 of the 105 labels name a B-tree node operation (`insert_recursing`, `bulk_push`, `remove_leaf_kv` and others); the other two only point to a window with the same body.
+Three component leads change: `0x1d5aa30` and `0x34f2b10` (bridge) go to alloc by `crate-location`, `0x2b41b50` (consensus, 30 bytes) by `copy`. Their windows were not moved.
+
 ### Dependency tag on derived code
 
 Decision for this packet: derived code with a first-party visitor inlined is first-party code and belongs to the owner of the type, without a dependency tag.
@@ -120,21 +155,21 @@ looks at windows whose registered owner is a component; there the answer must be
 | proved | registered-symbol | 95,822 | 40,324,252 | 0 | - | - |
 | proved | registered-component | 6,630 | 4,722,495 | 0 | - | - |
 | proved | own-location | 452 | 1,031,576 | 791,413 | 370 / 370 (100%) | 370 / 370 |
-| proved | crate-location | 219 | 221,281 | 164,989 | 1,872 / 1,898 (99%) | 0 / 5 |
-| proved | drop-slot | 290 | 82,255 | 54,087 | 730 / 836 (87%) | 0 / 101 |
-| proved | copy | 1,100 | 247,749 | 73,842 | 19,104 / 19,448 (98%) | 1,019 / 1,329 |
+| proved | crate-location | 392 | 605,260 | 526,219 | 3,253 / 3,281 (99%) | 0 / 7 |
+| proved | drop-slot | 290 | 82,255 | 54,087 | 718 / 836 (86%) | 0 / 101 |
+| proved | copy | 1,101 | 247,779 | 73,842 | 18,660 / 18,992 (98%) | 1,019 / 1,330 |
 | lead | type-unsettled | 692 | 1,713,442 | 456,689 | 59 / 484 (12%) | 59 / 288 |
-| lead | registered-claim | 10,283 | 5,256,815 | 0 | - | - |
-| lead | masked-twin | 363 | 144,381 | 61,849 | 50,980 / 51,378 (99%) | 4,152 / 4,518 |
-| lead | symbol-order | 242 | 258,562 | 243,537 | 3,299 / 3,370 (98%) | 0 / 59 |
+| lead | registered-claim | 10,269 | 5,234,036 | 0 | - | - |
+| lead | masked-twin | 363 | 144,381 | 61,849 | 50,393 / 50,774 (99%) | 4,152 / 4,515 |
+| lead | symbol-order | 236 | 245,867 | 230,842 | 3,307 / 3,370 (98%) | 0 / 59 |
 | lead | inlined-location | 792 | 2,440,339 | 2,440,339 | 700 / 823 (85%) | 700 / 819 |
 | lead | inventory | 2,666 | 2,788,007 | 2,315,472 | 1,953 / 2,663 (73%) | 1,953 / 2,421 |
-| lead | library-location | 3,684 | 5,493,607 | 5,151,297 | 10,834 / 15,404 (70%) | 0 / 2,354 |
-| lead | vtable-sibling | 49 | 1,139 | 571 | 375 / 459 (82%) | 1 / 7 |
-| lead | callers-first-party | 2,578 | 1,772,557 | 1,643,900 | 1,908 / 3,623 (53%) | 1,908 / 3,007 |
-| lead | callers-dependency | 2,575 | 1,760,253 | 1,620,961 | 1,113 / 3,813 (29%) | 0 / 1,708 |
+| lead | library-location | 3,530 | 5,145,072 | 4,802,762 | 9,842 / 14,021 (70%) | 0 / 2,352 |
+| lead | vtable-sibling | 58 | 1,421 | 757 | 356 / 419 (85%) | 1 / 7 |
+| lead | callers-first-party | 2,578 | 1,772,557 | 1,643,900 | 1,908 / 3,618 (53%) | 1,908 / 3,007 |
+| lead | callers-dependency | 2,573 | 1,759,488 | 1,620,196 | 1,118 / 3,798 (29%) | 0 / 1,705 |
 
-Over hidden windows, what ended as proved agreed in 24,837 of 26,422 cases (94%), and what ended as a lead in 58,641 of 65,870 (89%).
+Over hidden windows, what ended as proved agreed in 25,762 of 27,349 cases (94%), and what ended as a lead in 57,800 of 64,900 (89%).
 
 How far these numbers go:
 
@@ -149,6 +184,33 @@ How far these numbers go:
 - **The inlined case, measured:** the most frequent Location named the right component in 700 / 819 (85%), against 100% for own Locations. It is a lead.
 - `callers` is the weakest lead. Use it to choose where to look, not to fill an inventory.
 
+### Blind check
+
+`blind.py` scores the rules on functions that no window touched at `e78dd1f76b` and that `5be57a1ab6` (2026-12-23) registers. The rules never saw these windows.
+They are not fully independent: a worker who registers a first-party body may have read this table to choose the component. For a dependency the matched source names the crate.
+
+| Class | Rule | Without a window then | Registered since | Same owner | Same side (first-party or dependency) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| proved | own-type | 464 | 343 | 220 (64%) | 225 (66%) |
+| proved | own-location | 175 | 33 | 32 (97%) | 32 (97%) |
+| proved | crate-location | 288 | 184 | 161 (88%) | 182 (99%) |
+| proved | drop-slot | 140 | 109 | 90 (83%) | 97 (89%) |
+| proved | copy | 134 | 121 | 103 (85%) | 114 (94%) |
+| lead | type-unsettled | 102 | 59 | 22 (37%) | 25 (42%) |
+| lead | masked-twin | 102 | 75 | 59 (79%) | 65 (87%) |
+| lead | symbol-order | 200 | 130 | 109 (84%) | 126 (97%) |
+| lead | inlined-location | 792 | 167 | 118 (71%) | 160 (96%) |
+| lead | inventory | 2,072 | 1,311 | 915 (70%) | 1,077 (82%) |
+| lead | library-location | 3,157 | 1,596 | 727 (46%) | 1,061 (66%) |
+| lead | vtable-sibling | 29 | 22 | 14 (64%) | 22 (100%) |
+| lead | callers-first-party | 2,261 | 1,392 | 316 (23%) | 493 (35%) |
+| lead | callers-dependency | 2,190 | 1,469 | 372 (25%) | 950 (65%) |
+
+- 12 of the 14 rules score lower than in the hold-out (all but `own-type` and `type-unsettled`). The hold-out percentages above are too high for new functions, as suspected there.
+- 16 of the 23 `crate-location` misses come from the label reader, which takes `bytes::Bytes`, `instructions::` and `stable::` in a label for crates.
+- `own-type` disagrees by convention again: the later windows also file derived decoders under the serde crate.
+- `callers-first-party` is right in 23% and `callers-dependency` in 25%. They do not support an owner. `inventory` is right in 70%, `inlined-location` in 71%.
+
 Two rules were tried and rejected. A static field-name table used by one type gave the exact component in 107 / 317, probably because
 the linker merges equal tables. A function with only serde Locations that is called only by decoders of one owner gave it in 52 / 199.
 
@@ -160,7 +222,7 @@ the linker merges equal tables. A function with only serde Locations that is cal
 | serialization | 32 | 18,696 | 100.0% | 197 | 77,443 |
 | storage | 28 | 50,765 | 67.5% | 108 | 52,937 |
 | transport | 78 | 93,010 | 87.9% | 198 | 136,805 |
-| consensus | 76 | 177,773 | 19.8% | 732 | 325,715 |
+| consensus | 76 | 177,773 | 19.8% | 731 | 325,685 |
 | node-runtime | 127 | 308,983 | 25.0% | 794 | 739,020 |
 | abci | 115 | 216,955 | 59.6% | 2,406 | 1,058,418 |
 | action-wire | 2,733 | 5,815,030 | 90.5% | 2,853 | 2,370,203 |
@@ -171,7 +233,7 @@ the linker merges equal tables. A function with only serde Locations that is cal
 | assets | 392 | 658,286 | 60.8% | 840 | 1,068,181 |
 | fees | 207 | 473,147 | 63.2% | 221 | 136,583 |
 | vaults | 173 | 307,263 | 69.6% | 98 | 75,265 |
-| bridge | 147 | 333,860 | 78.2% | 270 | 197,409 |
+| bridge | 147 | 333,860 | 78.2% | 268 | 188,938 |
 | evm | 314 | 820,926 | 71.0% | 373 | 334,337 |
 | staking | 383 | 870,068 | 81.2% | 376 | 227,131 |
 | dex-registry | 201 | 441,003 | 85.6% | 802 | 1,195,794 |
@@ -179,9 +241,9 @@ the linker merges equal tables. A function with only serde Locations that is cal
 | info-api | 314 | 209,749 | 100.0% | 320 | 279,369 |
 | evm-rpc | 93 | 226,380 | 41.0% | 147 | 61,892 |
 | constants | 6 | 608 | 100.0% | 39 | 35,529 |
-| **all components** | 11,747 | 18,471,786 | 79.2% | 16,415 | 13,814,456 |
+| **all components** | 11,747 | 18,471,786 | 79.2% | 16,412 | 13,805,955 |
 | **vendored crates** | 52,656 | 19,669,154 | 99.1% | 5,745 | 6,156,176 |
-| **Rust sysroot** | 32,291 | 14,303,231 | 98.9% | 1,764 | 1,658,470 |
+| **Rust sysroot** | 32,465 | 14,687,240 | 96.5% | 1,600 | 1,282,479 |
 | **native libraries** | 12,338 | 7,072,217 | 100.0% | 0 | 0 |
 
 `per-owner.tsv` has every crate. action-dispatch has nothing proved, and no rule here can prove it. Its patterns in
@@ -192,11 +254,11 @@ source files that do occur (`impl_user.rs`, `impl_trading.rs` and others) belong
 
 | Reason | Functions | Bytes |
 | --- | ---: | ---: |
-| no evidence of its own; its callers have different owners | 1,218 | 755,987 |
+| no evidence of its own; its callers have different owners | 1,220 | 756,752 |
 | only Locations of several libraries | 109 | 329,022 |
 | no evidence of its own and no direct caller found | 460 | 198,604 |
 | no evidence of its own; its callers have no owner | 160 | 86,848 |
-| no evidence of its own; only reached through a table | 360 | 45,538 |
+| no evidence of its own; only reached through a table | 351 | 45,256 |
 | listed by several inventories | 36 | 44,662 |
 | equally many first-party Locations of several components | 12 | 42,850 |
 | names type T, whose component is not settled | 2 | 12,416 |
@@ -453,7 +515,7 @@ the abci visitor placement and the node-runtime expecting placements. The stakin
 
 ## What this does not show
 
-- No inventory is closed. 21,629,102 bytes rest on leads and 1,515,927 bytes have no owner.
+- No inventory is closed. 21,244,610 bytes rest on leads and 1,516,410 bytes have no owner.
 - `registered-symbol` and `registered-component` repeat what the registry says. A wrong label stays wrong here unless a type or Location contradicts it.
 - The registry owner of a type can itself be a nearest-neighbour choice. 47 types have reviewers under different components.
 
@@ -466,4 +528,5 @@ the abci visitor placement and the node-runtime expecting placements. The stakin
 4. Settle the 7 `payload-part` and the 6 remaining `pattern` types, and the 328 `unsettled type` windows that wait on them and on the 47 `split` types.
 5. The 274 `label and component disagree` windows: 268 have no type in their own code (see `label-review.tsv`); they need another kind of evidence.
 6. Define action-dispatch by something the binary shows, or fold it into exchange.
-7. Compare the uncompared proved functions, 4,173,343 bytes, which now have an owner.
+7. Compare the uncompared proved functions, 4,534,573 bytes, which now have an owner.
+8. Store `owners.tsv.gz` again (`owners.py`, Git LFS), delete `owners-patch.tsv`, and rebuild the tables for a newer registry.

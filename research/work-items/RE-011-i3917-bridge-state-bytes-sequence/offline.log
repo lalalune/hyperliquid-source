@@ -1,0 +1,179 @@
+RE-011 #3917, node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Linux 7.0.0-44-generic x86_64, Python 3.12.3, rustc 1.95.0 (59807616e 2026-04-14), tree rebased on origin/main c46f43fc0e
+
+$ python3 -B research/work-items/RE-011-i3917-bridge-state-bytes-sequence/verify.py
+oracle.tsv rows 2724 sha256 3248511fe467ecf27eddfbd7143d3bd4f17a508bc19c33f133eb3c93ac296fe2
+maturity.tsv rows 888 sha256 3796d6c65c7bca83c0d4cb0b7940c68c9115a65ba42814b536d7e413ef2ea0f3
+30 scenarios: compact=30 delay=28 fraction=48 members=51 open=81 prune=66 round=103 settle=145 start=30 vfinal=177 vote=1376 vsign=111 wfinal=297 wsign=181
+maturity: 332 of 888 records taken
+reached 0x44d2370..0x44d279a: 211 instructions
+reached 0x36879a0..0x368851f: 469 instructions
+reached 0x3d5e200..0x3d5e3ee: 79 instructions
+reached 0x44d6680..0x44d69e7: 124 instructions
+reached 0x57f2610..0x57f2826: 133 instructions
+reached 0x53758a0..0x5375f9c: 286 instructions
+reached 0x4de0010..0x4de02c3: 113 instructions
+reached 0x4dc7930..0x4dc7d7f: 59 instructions
+reached 0x4da4470..0x4da4591: 43 instructions
+reached 0x15ed960..0x15edb81: 74 instructions
+reached 0x162a9a0..0x162ab02: 50 instructions
+reached 0x16290d0..0x16292fc: 26 instructions
+reached 0x5afedf0..0x5aff7bd: 305 instructions
+reached 0x5aff7c0..0x5b0018d: 305 instructions
+reached 0x36ca5b0..0x36ca93b: 123 instructions
+reached 0x44d6400..0x44d667c: 118 instructions
+reached 0x44d83f0..0x44d8583: 36 instructions
+reached 0x44d7210..0x44d7860: 227 instructions
+reached 0x44d7b10..0x44d7f07: 177 instructions
+reached 0x3688f90..0x368914d: 62 instructions
+reached 0x44d69f0..0x44d7210: 219 instructions
+reached 0x44d7f10..0x44d83e2: 134 instructions
+reached 0x44d7860..0x44d7b10: 115 instructions
+control ring append lost changes deposit_until_settled_0
+control pruned block credited changes fraction_decides
+control minimum ignored changes deposit_until_settled_0
+control strict maturity changes deposit_until_settled_0
+control quorum tie changes mixed_01
+control dvpd read from +0x1c8 changes joint_with_everything
+6/6 byte patches change the result
+real	7m37.057s
+user	8m26.558s
+sys	0m3.164s
+exit 0
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/bridge/Cargo.toml --no-fail-fast   # Running / test result lines
+     Running unittests src/lib.rs (bridge-4d61d89f5dff6222)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/agent_builder.rs (agent_builder-b5aaaf2f03ecf817)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/bridge_request_abi_emulated.rs (bridge_request_abi_emulated-29d8d907b529ce7c)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/bridge_sig_trackers_emulation_115.rs (bridge_sig_trackers_emulation_115-96c4fb8d5b4f11f6)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/bridge_stats_emulation_115.rs (bridge_stats_emulation_115-8739817aa25c6dc0)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/deposit_recheck_emulated.rs (deposit_recheck_emulated-214835f6d7d4459d)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/deposit_votes_emulated.rs (deposit_votes_emulated-ced19fa6a41d6837)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+     Running tests/dvp_rmp_emulated.rs (dvp_rmp_emulated-8cec119407179a70)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/dvs_rmp_emulated.rs (dvs_rmp_emulated-c435f4098db72d25)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/epoch_finalization.rs (epoch_finalization-2dad4934953e4d33)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/finalization_replay.rs (finalization_replay-a3d08ab358da50c1)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/finalize_members.rs (finalize_members-860b3581d38afdf8)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/finalize_set.rs (finalize_set-3ceb0da71c3fb1d2)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/finalize_vote.rs (finalize_vote-4eaf17aac29901e9)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/finalized_withdrawal.rs (finalized_withdrawal-a3bdfbec6376dd93)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/finalized_withdrawal_emulated.rs (finalized_withdrawal_emulated-def8cd739ef78b37)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/finished_flat.rs (finished_flat-27d8480ca4b5a5fb)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.96s
+     Running tests/fresh_finalization.rs (fresh_finalization-69ffbf600a0825f5)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/hard_quorum.rs (hard_quorum-2357265b9ad9e737)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (integration-59a4ab0f7852a31c)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/invalidation_messages.rs (invalidation_messages-8864430337bbad54)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/joint_sequence_emulated.rs (joint_sequence_emulated-e411921f03280a48)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+     Running tests/ledger_drain_freeze_flag_emulated.rs (ledger_drain_freeze_flag_emulated-6f37e82c090f7e37)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/ledger_recorder_constructor_emulated.rs (ledger_recorder_constructor_emulated-ac74861a9c692293)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/ledger_recorder_drain_emulated.rs (ledger_recorder_drain_emulated-a84ce312c792d778)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/ledger_recorder_emulated.rs (ledger_recorder_emulated-578fff93fe6a7c3c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/ledger_writer_sync_emulated.rs (ledger_writer_sync_emulated-2fc7df6dfce9ef39)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/quorum_rules.rs (quorum_rules-bbb40bf3765dc55f)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/raw_signature_tracker.rs (raw_signature_tracker-bc456c969a1a4b49)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/serialize.rs (serialize-02d8f9ed1fbc635c)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/small_map.rs (small_map-61141482fda21a43)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_bytes_sequence_emulated.rs (state_bytes_sequence_emulated-cfbe3020b38b0aae)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+     Running tests/state_machine.rs (state_machine-4695c4e515f21c78)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/state_rmp_emulated.rs (state_rmp_emulated-ced3aee8bcd11b67)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/tracker_field.rs (tracker_field-e534d925b2490ac6)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/uint_field.rs (uint_field-bd2a9c8b4a2f2595)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/validator_set_votes_emulated.rs (validator_set_votes_emulated-ebf097ef54f420e1)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+     Running tests/validator_tuple.rs (validator_tuple-756c744292d1cc8a)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vote_decision.rs (vote_decision-5f9b4b14b30388fa)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal.rs (withdrawal-c542da412dcc6019)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_entry.rs (withdrawal_entry-4eb021246c444eb5)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_followups.rs (withdrawal_followups-ecccd4057598ef77)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_lookup.rs (withdrawal_lookup-a91b84e310d7f685)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_return.rs (withdrawal_return-e751e017e33ad63f)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_rows.rs (withdrawal_rows-0c635e67604db919)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/withdrawal_selection.rs (withdrawal_selection-5dd4c9eed64c08fb)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/withdrawal_signing.rs (withdrawal_signing-2e109383382774c2)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/withdrawal_tree_lookup.rs (withdrawal_tree_lookup-8268ac42666b1d52)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/withdrawal_votes_emulated.rs (withdrawal_votes_emulated-10a87d526e663058)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 -B research/work-items/RE-011-i3917-bridge-state-bytes-sequence/mutants.py
+killed   src/machine.rs: self.dvp.push_back((now, EthEventId { block_number, t, event_type, log_index, tx_hash })); ->
+killed   src/machine.rs: self.dvp.push_back((now, EthEventId -> self.dvp.push_front((now, EthEventId
+killed   src/machine.rs: block_number > self.last_pruned_deposit_block_number -> block_number >= self.last_pruned_deposit_block_number
+killed   src/deposit_votes.rs: let mut entry = self.entries.remove(event)?; -> let mut entry = self.entries.get(event)?.clone();
+killed   src/dvp.rs: if delay < 2 * SECOND - nanos { -> if false {
+killed   src/dvp.rs: if delay < 2 * SECOND - nanos { -> if delay <= 2 * SECOND - nanos {
+killed   src/dvp.rs: Err(_) if delay > 0.0 && (delay * 1e6).is_finite() => LIMIT, -> Err(_) if delay > 0.0 => LIMIT,
+killed   src/dvp.rs: nanos.min(LIMIT) -> nanos
+killed   src/dvp.rs: if year > 262_142 { -> if false {
+killed   src/stats.rs: matures_at(time, *dvpd) <= now -> matures_at(time, *dvpd) < now
+killed   src/state_rmp.rs: vts: vec![(vote, vks)], -> vts: if vks.is_empty() { Vec::new() } else { vec![(vote, vks)] },
+killed   src/state_rmp.rs: ValidatorSetSignatureState { qst: round.decided.then_some(()), vts: vec![((), vks)] } -> ValidatorSetSignatureState { qst: round.decided.then_some(()), vts: if vks.is_empty() { Vec::new() } else { vec![((), vks)] } }
+killed   src/state_rmp.rs: qst: round.decided.then_some(()) -> qst: None
+killed   src/state_rmp.rs: qst: votes.decided.then_some(()) -> qst: None
+killed   src/state_rmp.rs: qst: pending.signed.then_some(vote) -> qst: None
+15/15 killed
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --no-fail-fast --lib --test bridge_restart --test ledger_restart --test deposit_votes --test activation_fee --test block_actions --test evm_restart --test market_restart
+     Running unittests src/lib.rs (hl_node-8e13c08c0edf47f0)
+test result: ok. 246 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.78s
+     Running tests/activation_fee.rs (activation_fee-f616f3bc753e0691)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+     Running tests/block_actions.rs (block_actions-c2d39cb5c3f5113b)
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.49s
+     Running tests/bridge_restart.rs (bridge_restart-ae582342e1a6bc1e)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.73s
+     Running tests/deposit_votes.rs (deposit_votes-a7ccc4b2588f2632)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
+     Running tests/evm_restart.rs (evm_restart-1c96065d0c8b3c0e)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+     Running tests/ledger_restart.rs (ledger_restart-ba349a5c1d251915)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+     Running tests/market_restart.rs (market_restart-799bc91c6f98bcd3)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.80s

@@ -1,0 +1,45 @@
+Linux x86-64, Python 3.12.3, rustc 1.95.0 (59807616e 2026-04-14)
+
+$ python3 -B verify.py --self-test
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+greeting: 18 inputs, 7 written back, 2 differ from their input
+request: 31 inputs, 15 written back, 2 differ from their input
+stream: 54 inputs, 28 written back, 10 differ from their input
+calls=26 transcript=7 functions=91 controls=6
+
+# before the change: src/node-runtime/src at the reference commit, new test only
+$ cargo test --test live_connection_wire_115
+test one_connection_uses_the_same_frames ... ok
+test readers_and_writers_match_interpreted_node ... FAILED
+  left: ["stream qc-BA", "stream tc-BA", "stream qc-BAB", "stream tc-BAB", "stream qc-CBA", "stream tc-CBA", "stream tc-all", "stream proof"]
+ right: []
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+# after the change
+$ cargo test --test live_connection_wire_115 --test client_certificate_maps --test client_reply_115 --test firewall_gossip_quorum_emulation_115 --test nv_session --test nv_wire_message_decode_limits --test nv_reader
+test parent_errors_preserve_native_fields_and_charge_order ... ok
+test last_vote_wins_across_short_sort_and_tree_boundaries ... ok
+test interpreted_votes_survive_cache_and_writer ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test interpreted_client_replies ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test aws_name_skip_mask_and_constants_match_115 ... ok
+test differential_all_emulated_firewall_gossip_quorum_115_vectors ... ok
+test gossip_rpc_retain_client_evicts_oldest_above_150000_limit ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test one_connection_uses_the_same_frames ... ok
+test readers_and_writers_match_interpreted_node ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test cancelling_pending_input_releases_socket_before_receiver_observes_eof ... ok
+test deadline_cancellation_and_drain_follow_the_producer ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test channel::another_overwrite_during_the_warning_is_reported_before_delivery ... ok
+test session_ceiling_precedes_body_read_and_decompression ... ok
+test channel::live_reader_failure_drains_transactions_and_block_before_reconnect ... ok
+test decoder_tag_and_prefix_boundaries ... ok
+test reconnect_cache_delivery_and_parent_selection ... ok
+test replacement_does_not_refresh_the_hundred_thousand_key_fifo ... ok
+test channel::scheduled_polls_match_reported_losses_and_wake_targets ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test nv_wire_message_decode_respects_configured_decoder_limit ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out

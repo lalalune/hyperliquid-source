@@ -470,8 +470,8 @@ def linear(image, entry, end):
 # ---------------------------------------------------------------- reconstruction
 
 def recon_tag_name(tag):
-    if type(tag) is not int:
-        raise ValueError('recon_tag_name requires exact int tag')
+    if type(tag) is not int or not 0 <= tag <= 255:
+        raise ValueError('recon_tag_name requires exact int tag byte')
     """Arm selection of the serializers: 0 -> Spot, 1 -> Mark, any other byte -> ExternalPerp."""
     return NAMES[tag] if tag < 2 else NAMES[2]
 
@@ -479,6 +479,8 @@ def recon_tag_name(tag):
 def recon_serialize(tag, cap, length):
     if type(tag) is not int or type(cap) is not int or type(length) is not int:
         raise ValueError('recon_serialize requires exact int tag/cap/length')
+    if not 0 <= length <= cap:
+        raise ValueError('recon_serialize requires 0 <= length <= cap')
     """Reconstruction of the serializer: msgpack fixstr of the arm's name appended to a Vec<u8>.
 
     Returns (appended bytes, grow calls as (length, additional), final length, result word).

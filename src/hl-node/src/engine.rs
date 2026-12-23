@@ -1079,6 +1079,11 @@ impl NodeEngine {
         self.ledgers.vaults.equities(user, &self.ledgers.perps, &self.ledgers.spot)
     }
 
+    /// The vault count that decides whether the vaultSummaries cache is rebuilt.
+    pub(crate) fn vault_count(&self) -> usize {
+        self.ledgers.vaults.len()
+    }
+
     pub(crate) fn vault_summaries(
         &self,
     ) -> Result<Vec<info_api::response::vault_summaries::VaultSummary>, &'static str> {
@@ -3004,6 +3009,9 @@ mod user_vault_equities_tests;
 
 #[cfg(test)]
 mod vault_summaries_tests;
+
+#[cfg(test)]
+mod vault_summaries_cache_tests;
 
 #[cfg(test)]
 mod evm_kv_atomicity_tests {
