@@ -9,7 +9,8 @@ from fde_extents import fde_extents
 BIN = ROOT / 'artifacts/node/115/hl-node'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 TARGETS = [0x2977910, 0x2977cd0, 0x29e8ec0, 0x29f0bd0, 0x2972200, 0x29f09e0, 0x2dd6b50, 0x2967b00,
-           0x2a66330, 0x2a64e20, 0x2a64be0, 0x2aab980, 0x29e8830, 0x22b9fe0, 0x2a6ab20]
+           0x2a66330, 0x2a64e20, 0x2a64be0, 0x2aab980, 0x29e8830, 0x22b9fe0, 0x2a6ab20,
+           0x2f145c0, 0x2f14860, 0x2f055b0, 0x2f0f090, 0x22b1f80, 0x22b45c0, 0x2973440]
 PAIR = (0x2977910, 0x2977cd0)
 raw = BIN.read_bytes()
 assert hashlib.sha256(raw).hexdigest() == SHA
