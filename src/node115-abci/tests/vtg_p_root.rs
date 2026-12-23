@@ -178,9 +178,17 @@ fn variant_table_matches_the_derived_arms() {
             );
             let kind = kinds.iter().find(|(name, _)| *name == parts[2]).unwrap().1;
             // The original table fixes all child indices and widths. The
-            // later small-field replay binds these nine previously unknown
+            // later small-field and map replays bind previously unknown
             // descriptors to their visit and create methods.
             let kind = match (parts[1], kind) {
+                ("0x6493bf0", PFieldKind::Unmapped) => PFieldKind::MapBytesU64,
+                ("0x6493c40", PFieldKind::Unmapped) => PFieldKind::MapBytesRaw4,
+                ("0x6493c68", PFieldKind::Unmapped) => PFieldKind::MapBytesU8,
+                ("0x6493c90", PFieldKind::Unmapped) => PFieldKind::MapBytesU8,
+                ("0x6493cb8", PFieldKind::Unmapped) => PFieldKind::MapRaw32U8,
+                ("0x6493ce0", PFieldKind::Unmapped) => PFieldKind::MapAddressU8,
+                ("0x6493f10", PFieldKind::Unmapped) => PFieldKind::MapU64U8,
+
                 ("0x648f798" | "0x6493f38", PFieldKind::Unmapped) => PFieldKind::U8,
                 ("0x6493fb0", PFieldKind::Unmapped) => PFieldKind::OptionTag3,
                 ("0x6493fd8", PFieldKind::Unmapped) => PFieldKind::Tag3,
@@ -247,7 +255,7 @@ fn unmapped_and_malformed_values_are_rejected() {
     );
     assert_eq!(
         VtgP::new(2, values(vec![vec![0; 0x20]])),
-        Err(VtgPError::Unmapped {
+        Err(VtgPError::FieldShape {
             variant: 2,
             field: 0
         })

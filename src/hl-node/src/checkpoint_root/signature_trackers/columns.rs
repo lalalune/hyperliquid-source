@@ -22,6 +22,11 @@ pub(in crate::checkpoint_root) enum Collection {
     VtgRecords,
     VtgEntries,
     Hashes,
+    NameWords,
+    NameDwords,
+    HashTags,
+    AddressTags,
+    WordTags,
 }
 
 impl Collection {
@@ -51,7 +56,13 @@ impl Collection {
             // Slot 32. Hashes and addresses have zero-width values.
             Self::VtgRecords => (272, 0, 0, (0xbb0, 0xbbc, 0, 272, 0xbba, 0xbc0)), // 0x5137e70
             Self::VtgEntries => (304, 240, 240, (0xd10, 0x2c0, 0, 64, 0xd1a, 0xd20)), // 0x513ab90
-            Self::Hashes => (32, 32, 32, (0x160, 0, 0x16c, 0, 0x16a, 0x170)),      // 0x513ba50
+            // Slot 32 P map fields. 0x37c50e0 reuses Tags above.
+            Self::NameWords => (32, 24, 24, (0, 8, 0x110, 8, 0x16a, 0x170)), // 0x37cbc70
+            Self::NameDwords => (32, 24, 24, (0, 8, 0x110, 4, 0x13e, 0x140)), // 0x37cba50
+            Self::HashTags => (33, 32, 32, (0x160, 0, 0x16c, 1, 0x16a, 0x178)), // 0x37c8be0
+            Self::AddressTags => (21, 20, 20, (0, 8, 0xe8, 1, 0xe6, 0xf8)),  // 0x37c3350
+            Self::WordTags => (16, 8, 8, (0, 8, 0x64, 1, 0x62, 0x70)),       // 0x37c3570
+            Self::Hashes => (32, 32, 32, (0x160, 0, 0x16c, 0, 0x16a, 0x170)), // 0x513ba50
         };
         let tree = if stride == 0 {
             field.get(..24)?
