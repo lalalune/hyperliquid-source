@@ -106,6 +106,7 @@ class ControlBlock:
         # exact-read here, not only on first bump/release.
         self.use_count = _exact(use_count, "use count", 0xFFFFFFFF)
         self.weak_count = _exact(weak_count, "weak count", 0xFFFFFFFF)
+        self.disposed = False
         self.destroyed = False
 
     def bump_use(self):
@@ -120,11 +121,19 @@ class ControlBlock:
     def release(self):
         use = _exact(_field(self, "use_count"), "use count", 0xFFFFFFFF)
         weak = _exact(_field(self, "weak_count"), "weak count", 0xFFFFFFFF)
+        if use == 0:
+            # No owner remains to release; wrapping to 0xffffffff
+            # would resurrect a disposed block (basic_stats_factory
+            # refuses the same state).
+            raise ValueError("release of a zero use count")
+        if weak == 0:
+            raise ValueError("release with a zero weak count")
         if use == 1 and weak == 1:
             # 0x5d350c0 (1,1) fast path: movq $0x0, 0x8(%rdi) zeroes both
             # counts before _M_dispose and _M_destroy.
             self.use_count = 0
             self.weak_count = 0
+            self.disposed = True
             self.destroyed = True
             return True
         self.use_count = (use - 1) & 0xFFFFFFFF
@@ -132,6 +141,7 @@ class ControlBlock:
         if use == 1:
             # 0x5d350c0 -> 0x5d35070 slow last-use path: _M_dispose runs,
             # then weak_count (+0x0c) decrements; _M_destroy runs iff old weak == 1.
+            self.disposed = True
             self.weak_count = (weak - 1) & 0xFFFFFFFF
             if weak == 1:
                 self.destroyed = True
@@ -158,9 +168,15 @@ class SharedPtr:
                          _field(self, "control"))
 
     def release(self):
-        if _is_null_pointer(_field(self, "control")):
+        control = _field(self, "control")
+        if _is_null_pointer(control):
             return False
-        return _field(self, "control").release()
+        # Reset empties the slot before releasing the old block, so
+        # a second release (or a copy) cannot decrement or resurrect
+        # it through this shared_ptr.
+        self.ptr = None
+        self.control = None
+        return control.release()
 
 
 class OptionRecord:

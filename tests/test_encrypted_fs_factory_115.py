@@ -405,5 +405,52 @@ class TestControlBlockRelease5d350c0(unittest.TestCase):
         self.assertFalse(cb2.destroyed)
 
 
+class TestControlBlockRelease(unittest.TestCase):
+    """_M_release 0x5d350c0 / dispose tail 0x5d35070 semantics, as
+    modelled in composite_env_wrapper_115: the (1, 1) fast path
+    zeroes both counts and destroys the block; otherwise dropping
+    the last use disposes the object, decrements weak, and destroys
+    the block only when the old weak count was 1."""
+
+    def test_release_counts(self):
+        cases = [
+            # (use, weak) -> (returned, use, weak, disposed, destroyed)
+            ((1, 1), (True, 0, 0, True, True)),
+            ((1, 2), (True, 0, 1, True, False)),
+            ((1, 5), (True, 0, 4, True, False)),
+            ((2, 1), (False, 1, 1, False, False)),
+            ((2, 3), (False, 1, 3, False, False)),
+        ]
+        for (use, weak), expected in cases:
+            with self.subTest(use=use, weak=weak):
+                control = ControlBlock(use, weak)
+                self.assertEqual(
+                    (control.release(), control.use_count,
+                     control.weak_count, control.disposed,
+                     control.destroyed), expected)
+
+    def test_release_refuses_zero_counts_without_mutating(self):
+        for use, weak in ((0, 1), (1, 0), (0, 0)):
+            with self.subTest(use=use, weak=weak):
+                control = ControlBlock(use, weak)
+                with self.assertRaises(ValueError):
+                    control.release()
+                self.assertEqual((control.use_count, control.weak_count),
+                                 (use, weak))
+                self.assertFalse(control.destroyed)
+
+    def test_shared_ptr_release_empties_slot(self):
+        control = ControlBlock()
+        ptr = SharedPtr("fs", control)
+        self.assertTrue(ptr.release())
+        self.assertTrue(ptr.is_null())
+        # A second release is the empty-slot no-op, not a second
+        # decrement wrapping the use count to 0xffffffff.
+        self.assertFalse(ptr.release())
+        self.assertEqual((control.use_count, control.weak_count), (0, 0))
+        self.assertTrue(ptr.copy().is_null())
+        self.assertEqual(control.use_count, 0)
+
+
 if __name__ == "__main__":
     unittest.main()
