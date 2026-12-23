@@ -1,8 +1,10 @@
 //! Slot 41. Only complete action layouts are accepted. The tag stream
 //! uses logical variant indices. Low words select a shared VTG payload.
+mod action68;
 mod collections;
 mod optional;
 mod records;
+mod sparse;
 use super::{
     Stream, group,
     signature_trackers::{Collection, Reader},
@@ -436,6 +438,16 @@ fn payload(reader: &mut Reader<'_>, variant: u64, rows: &[&[u8]]) -> Option<Redu
         3 | 4 | 9 | 10 | 13 => return collections::payload(reader, rows, variant),
         24 | 25 | 36 | 79 | 89 => return optional::payload(reader, rows, variant),
         2 | 12 | 14 => return records::payload(reader, rows, variant),
+        // The same nested visitor (0x43d10f0) occurs at child 9
+        // of 0x459d000 and child 1 of 0x45028a0.
+        21 => optional::column(reader, rows, 0, PFieldKind::OuterVote)??,
+        90 => lists(
+            reader,
+            rows,
+            [(0, PFieldKind::Bytes), (24, PFieldKind::InnerVote)],
+        )?,
+        27 => return sparse::sixteen(reader, rows),
+        68 => return action68::payload(reader, rows),
         _ => return buffers(reader, rows, variant),
     };
     Some(value)
