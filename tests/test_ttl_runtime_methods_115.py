@@ -414,6 +414,32 @@ def main():
             check(got == (KEEP, None, False),
                   "random filter trial %d keep" % trial)
 
+
+    # Lone-surrogate / short TTL operands must refuse exactly
+    # instead of slicing a str, silently emptying a short value,
+    # or dying raw in struct/comparison.
+    for _bad in (lambda: strip_timestamp('\ud800xxxx'),
+                 lambda: strip_timestamp(b'ab'),
+                 lambda: read_timestamp('\ud800xxxx'),
+                 lambda: read_timestamp(b'ab'),
+                 lambda: append_timestamp('\ud800', 42),
+                 lambda: is_expired(ts_value(b'v', 100), '\ud800', Clock(111)),
+                 lambda: is_expired(ts_value(b'v', 100), True, Clock(111)),
+                 lambda: is_expired('\ud800xxxx', 10, Clock(111)),
+                 lambda: is_expired(ts_value(b'v', 100), 10, Clock('\ud800')),
+                 lambda: Logger().log_error('\ud800'),
+                 lambda: Logger().log_error('')):
+        try:
+            _bad()
+        except ValueError:
+            check(True, "malformed TTL operand refused")
+        else:
+            check(False, "malformed TTL operand refused")
+    check(strip_timestamp(ts_value(b"abc", 42)) == b"abc",
+          "exact TTL value still strips")
+    check(is_expired(ts_value(b"v", 100), 10, Clock(111)) is True,
+          "exact expiry operands still evaluate")
+
     print("%d checks passed" % CHECKS)
 
 
