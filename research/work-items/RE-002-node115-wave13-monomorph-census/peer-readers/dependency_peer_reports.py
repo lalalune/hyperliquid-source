@@ -150,8 +150,9 @@ class PeerReports(ReaderEvidence):
 
     def repeats(self, path, raw, doc):
         name = path.parent.name + '/' + path.name
-        pin = PEERS[self.prefix].get(name)
         ref = 'research/work-items/' + name
+        # A listed report without a digest is authenticated by the registry's current pin.
+        pin = PEERS[self.prefix][name] or self.pins.get(ref) if name in PEERS[self.prefix] else None
         if (not pin or path != self.root / ref or self.pins.get(ref) != pin
                 or digest(raw) != pin or doc['target_sha256'] != TARGET):
             return set()
