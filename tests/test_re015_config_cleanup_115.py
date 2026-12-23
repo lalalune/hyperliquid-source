@@ -343,3 +343,14 @@ class ExactOffsetTest(unittest.TestCase):
             with self.subTest(va=va, size=size), self.assertRaises(ValueError):
                 scan.file_offset([sec], va, size, True)
         self.assertEqual(scan.file_offset([sec], 0x1000, 1, True), (0, '.text'))
+
+
+class Surrogate0215Test(unittest.TestCase):
+    def test_refuses_malformed_input_0215(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw /
+        # recursed) instead of refusing the input itself.
+        from tools import re015_config_cleanup_115 as _mod0215
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            _mod0215.template(b'\xc0\x01a\x00', '\ud800')
+        self.assertEqual(_mod0215.template(b'\xc0\x01a\x00', b'a'), 'a')
