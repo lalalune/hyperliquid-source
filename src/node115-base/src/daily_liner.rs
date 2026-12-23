@@ -38,15 +38,17 @@ pub struct DailyLiner {
 }
 
 impl DailyLiner {
-    /// Reconstruct 0x1546700 with the resolved home, UTC clock and random
-    /// word source supplied by the caller. The initial date precedes registration.
+    /// Reconstruct 0x1546700 with the configured application directory
+    /// (STATIC_CONFIG.cham_dir at +24), UTC clock and random word source.
+    /// The first clock read precedes name validation. The second can unwind
+    /// through the copied directory, writer and finally the registration.
     ///
     /// # Panics
     /// A leading or trailing slash, two registration collisions, invalid
     /// configuration or failure to prepare the directory.
     #[must_use]
     pub fn open(
-        home: &str,
+        cham_dir: &str,
         name: &str,
         mut clock: impl FnMut() -> NaiveDateTime,
         draw: impl FnOnce() -> u32,
@@ -54,17 +56,18 @@ impl DailyLiner {
         let date = clock().date();
         assert!(!name.ends_with('/') && !name.starts_with('/'), "{name}");
         let registration =
-            Registration::with_fallback("daily_liner", &format!("{home}/data/{name}"), || {
+            Registration::with_fallback("daily_liner", &format!("{cham_dir}/data/{name}"), || {
                 name_suffix(generated_name(draw(), clock()))
             });
-        let stream = RecordWriter::open(daily(Day(date), registration.name()));
+        let stream = Some(RecordWriter::open(daily(Day(date), registration.name())));
         let directory = registration.name().to_owned();
+        let last_time = clock();
         Self {
-            directory,
             _registration: registration,
-            stream: Some(stream),
+            stream,
+            directory,
             date,
-            last_time: clock(),
+            last_time,
             hour: None,
             extra_flush: 0,
         }
@@ -323,6 +326,36 @@ fn remove_file_if_exists(path: &str) -> anyhow::Result<()> {
 mod tests {
     use super::DailyLiner;
     use std::mem::{offset_of, size_of};
+
+    #[test]
+    fn second_clock_failure_drops_the_writer_and_releases_the_registered_directory() {
+        use std::{fs, panic::catch_unwind};
+
+        let root = std::env::temp_dir().join(format!("daily-open-{}", std::process::id()));
+        let configured = root.join("hl");
+        let base = configured.to_str().unwrap();
+        let day = chrono::NaiveDate::from_ymd_opt(2024, 2, 29)
+            .unwrap()
+            .and_hms_opt(23, 59, 59)
+            .unwrap();
+        let failed = catch_unwind(|| {
+            let mut once = Some(day);
+            DailyLiner::open(
+                base,
+                "abci",
+                || once.take().expect("second clock read"),
+                || unreachable!(),
+            )
+        });
+        let error = failed.err().expect("the second clock read must unwind");
+        assert_eq!(error.downcast_ref::<String>().unwrap(), "second clock read");
+        let dir = configured.join("data/abci");
+        assert_eq!(fs::metadata(dir.join("20240229")).unwrap().len(), 0);
+        let next = DailyLiner::open(base, "abci", || day, || panic!("name still held"));
+        assert_eq!(next.directory(), dir.to_str().unwrap());
+        drop(next);
+        fs::remove_dir_all(root).unwrap();
+    }
 
     #[test]
     fn nonzero_local_flag_flushes_and_a_missing_stream_skips_publication() {
