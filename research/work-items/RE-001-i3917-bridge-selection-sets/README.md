@@ -7,9 +7,9 @@ attributed there; the two address sets below have other callers. Linux x86-64 no
 
 ## Result
 
-Twenty-five complete #115 FDEs, 9,119 bytes, match eight probe programs outside 185 bound operands (eleven, 3,429 bytes,
+Twenty-six complete #115 FDEs, 10,123 bytes, match nine probe programs outside 199 bound operands (eleven, 3,429 bytes,
 until 2026-12-18; the two `refs` collects were added then, the three firewall address collects, five order-id
-collects and one more address collect on 2026-12-19, and three collects of the `pairl` library on 2026-12-22, see below). In the first program,
+collects and one more address collect on 2026-12-19, and three collects of the `pairl` library and the `acopy` collect on 2026-12-22, see below). In the first program,
 `sets`, two compiled bodies equal nine of them, 2,579 bytes, outside their relocation operands: eight copies of
 `BTreeSet<Key>::from_iter` (244 bytes each, one per source iterator) and the insertion sort they share at 0x53e8770
 (627 bytes). No function is raw-equal: 59 operands are bound one by one in `records.json`, including the three jump
@@ -150,9 +150,23 @@ The same build of `pairl` gives two more collects that sit next to 0x451f270 in 
   bound callee. The sort is the shared `[u8; 20]` insertion sort 0x436ebb0, the bulk push 0x3595c90 is called.
   The owners table has no owner for 0x451f060; it is registered as `foundation` with dependency `rust-alloc`.
 
-Not matched: 0x451e1a0 (1,004 bytes), the collect of `iter().copied()` over a `BTreeSet<[u8; 20]>` with the whole
-fold inlined. `copied()` and `cloned()` give shorter bodies at 16 codegen units with the same instructions in a
-different block order; these scratch builds are not part of this packet.
+## A copied address set (added 2026-12-22)
+
+The program `acopy` is `addrs2` plus `copy_set`, `s.iter().copied().collect()` for a `BTreeSet<[u8; 20]>`, built with
+5 codegen units. Its collect equals 0x451e1a0, 1,004 bytes, outside 14 operands (948 bytes equal): the vector is
+allocated at the exact length and filled inline, sorted with the shared `[u8; 20]` insertion sort 0x436ebb0 (or
+`driftsort_main` 0x36f6870 through the GOT) and built with the bulk push 0x3595c90. Two operands are panic
+locations of `Option::unwrap` in `alloc/src/collections/btree/navigate.rs`, lines 534 and 161; `verify.py` now binds
+such an operand by the length, line and column of the 24-byte location and by the path string its relative relocation
+points to. #115 holds the virtual path `/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/...`, as a toolchain
+without the rust-src component writes it; `share-generics.sh` gives `acopy` the same with
+`-Ztranslate-remapped-path-to-local-path=no`. The commit hash is the one `rustc +1.95.0 -Vv` reports. The three callers
+0x2be62c4, 0x54b0c14 and 0x54bd234 lie in functions that the owners table gives to `component:exchange` (rule
+`inlined-location`, a lead); the window is registered there with dependency `rust-alloc`.
+
+Not matched: 0x5347470 (994 bytes), the same collect in the `addrs2` unit (two-argument insertion sort 0x53e5830, bulk
+push 0x4ca9730). With a second caller in `addrs2` at 3 codegen units the probe has the same instructions in a different
+block order; this scratch build is not part of the packet.
 
 ## What decided the shapes
 

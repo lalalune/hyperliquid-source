@@ -37,11 +37,15 @@ MAPPED = {"14extend_trusted": (0x37BF830,), "9bulk_push": (0x3595C90,), "25inser
           "_Unwind_Resume": (0x63F0A50,)}
 MAPPED_SLOTS = {"_rjem_malloc": 0x6355830, "_rjem_sdallocx": 0x635DE30, "18handle_alloc_error": 0x141E251,
                 "12handle_error": 0x141E264, "14driftsort_main": 0x36FE7D0}
+COPY = {"9bulk_push": (0x3595C90,), "25insertion_sort_shift_left": (0x436EBB0,), "_Unwind_Resume": (0x63F0A50,)}
+COPY_SLOTS = {"_rjem_malloc": 0x6355830, "_rjem_sdallocx": 0x635DE30, "18handle_alloc_error": 0x141E251,
+              "12handle_error": 0x141E264, "13unwrap_failed": 0x1680C10, "14driftsort_main": 0x36F6870}
 DEPENDENCIES = {"from_iter": "rust-alloc", "insertion_sort": "rust-core", "ref_from_iter": "rust-alloc",
                 "quad_from_iter": "rust-alloc", "nref_from_iter": "rust-alloc",
                 "oid_from_iter": "rust-alloc", "big_from_iter": "rust-alloc", "row_from_iter": "rust-alloc",
                 "adr_from_iter": "rust-alloc", "pair_from_iter": "rust-alloc",
-                "wide_from_iter": "rust-alloc", "mapped_from_iter": "rust-alloc"}
+                "wide_from_iter": "rust-alloc", "mapped_from_iter": "rust-alloc",
+                "copy_from_iter": "rust-alloc"}
 FUNCTIONS = (
     ("from_iter", "sets", "foundation", f"BTreeSet<{KEY}>::from_iter: collect, sort, bulk build",
      (0x5345600, 0x5346320, 0x5346940, 0x5346EE0, 0x5347370, 0x5347860, 0x5347CE0, 0x53482D0),
@@ -86,4 +90,7 @@ FUNCTIONS = (
     ("mapped_from_iter", "pairb", "foundation",
      "BTreeSet<[u8; 20]>::from_iter over a BTreeSet<[u8; 20]> iterator mapped by a closure: exact-size collect with "
      "the fold out of line, sort, inlined bulk build", (0x451F060,), MAPPED_SLOTS, MAPPED),
+    ("copy_from_iter", "acopy", "exchange",
+     "BTreeSet<[u8; 20]>::from_iter over iter().copied() of a BTreeSet<[u8; 20]>: exact-size collect with the fold "
+     "inlined, sort, inlined bulk build", (0x451E1A0,), COPY_SLOTS, COPY),
 )

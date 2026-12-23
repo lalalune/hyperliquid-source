@@ -1101,6 +1101,106 @@
      "symbol": "_Unwind_Resume"
     }
    ]
+  },
+  {
+   "name": "copy_from_iter",
+   "offset": 6454,
+   "length": 1004,
+   "body_sha256": "7c05375834012aace367aaaeb23b271611d8983666b7c80cbf76ea026532547c",
+   "operands": [
+    {
+     "offset": 49,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+    },
+    {
+     "offset": 95,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc"
+    },
+    {
+     "offset": 669,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc"
+    },
+    {
+     "offset": 770,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvMNtNtNtCslNYArtu3iFV_5alloc11collections5btree6appendINtNtB5_4node7NodeRefNtNtBW_6marker5OwnedAhj14_NtNtB5_7set_val9SetValZSTNtB1g_14LeafOrInternalE9bulk_pushINtNtB5_17dedup_sorted_iter15DedupSortedIterB1y_B1E_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtNtB9_3vec9into_iter8IntoIterB1y_ENCINvMse_NtB5_3setINtB4Z_8BTreeSetB1y_E16from_sorted_iterB4e_E0EENtNtB9_5alloc6GlobalECs5Dtl18wBvdi_5acopy"
+    },
+    {
+     "offset": 859,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort6shared9smallsort25insertion_sort_shift_leftAhj14_NvYB1m_NtNtBa_3cmp10PartialOrd2ltECs5Dtl18wBvdi_5acopy"
+    },
+    {
+     "offset": 880,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+    },
+    {
+     "offset": 889,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.c88d65d0f3568c80c5fc7b9603458006.3",
+     "location": {
+      "tail": "5f00000000000000160200002f000000",
+      "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs"
+     }
+    },
+    {
+     "offset": 895,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+    },
+    {
+     "offset": 904,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.c88d65d0f3568c80c5fc7b9603458006.4",
+     "location": {
+      "tail": "5f00000000000000a100000024000000",
+      "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs"
+     }
+    },
+    {
+     "offset": 910,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+    },
+    {
+     "offset": 926,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+    },
+    {
+     "offset": 943,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RINvNtNtNtCsgEmfK2I1SDS_4core5slice4sort6stable14driftsort_mainAhj14_NvYBZ_NtNtB8_3cmp10PartialOrd2ltINtNtCslNYArtu3iFV_5alloc3vec3VecBZ_EECslgJMZb2jirL_4keys"
+    },
+    {
+     "offset": 992,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 1000,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ]
   }
  ],
  "records": [
@@ -2956,10 +3056,137 @@
      "role": "0x63f0a50"
     }
    ]
+  },
+  {
+   "start": 72475040,
+   "end": 72476044,
+   "component": "exchange",
+   "dependency": "rust-alloc",
+   "name": "copy_from_iter",
+   "label": "BTreeSet<[u8; 20]>::from_iter over iter().copied() of a BTreeSet<[u8; 20]>: exact-size collect with the fold inlined, sort, inlined bulk build",
+   "source_offset": 6454,
+   "source_body_sha256": "7c05375834012aace367aaaeb23b271611d8983666b7c80cbf76ea026532547c",
+   "target_body_sha256": "37d1710da591df23ca9ca84c6862d4f227d52046fecdcc659d52cd4e175d5701",
+   "bytes": 1004,
+   "equal_outside_operands": 948,
+   "relocations": [
+    {
+     "offset": 49,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df498",
+     "role": "0x141e264"
+    },
+    {
+     "offset": 95,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df480",
+     "role": "0x6355830"
+    },
+    {
+     "offset": 669,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df480",
+     "role": "0x6355830"
+    },
+    {
+     "offset": 770,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x3595c90",
+     "role": "0x3595c90"
+    },
+    {
+     "offset": 859,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x436ebb0",
+     "role": "0x436ebb0"
+    },
+    {
+     "offset": 880,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df490",
+     "role": "0x141e251"
+    },
+    {
+     "offset": 889,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x646ebd8",
+     "role": "panic location at 0x646ebd8: /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:534:47"
+    },
+    {
+     "offset": 895,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df830",
+     "role": "0x1680c10"
+    },
+    {
+     "offset": 904,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x646aa60",
+     "role": "panic location at 0x646aa60: /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:161:36"
+    },
+    {
+     "offset": 910,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df830",
+     "role": "0x1680c10"
+    },
+    {
+     "offset": 926,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df498",
+     "role": "0x141e264"
+    },
+    {
+     "offset": 943,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64e4de0",
+     "role": "0x36f6870"
+    },
+    {
+     "offset": 992,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df4a0",
+     "role": "0x635de30"
+    },
+    {
+     "offset": 1000,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x63f0a50",
+     "role": "0x63f0a50"
+    }
+   ]
   }
  ],
  "controls": {
-  "byte_flips_rejected": 9119,
-  "omitted_operands_rejected": 185
+  "byte_flips_rejected": 10123,
+  "omitted_operands_rejected": 199
  }
 }
