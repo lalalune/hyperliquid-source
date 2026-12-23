@@ -1,0 +1,521 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+RE-009 #3910 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x648b868 000000000000000011000000000000001e0100002c000000 286 44
+0x648b8c0 000000000000000011000000000000002301000058000000 291 88
+0x648b8f0 000000000000000011000000000000002e0100006a000000 302 106
+0x648b920 000000000000000011000000000000003601000022000000 310 34
+0x446827f 8b05537f0802 state 0x64f01d8
+0x4468546 8b058c7c0802 state 0x64f01d8
+0x44687b4 8b051e7a0802 state 0x64f01d8
+cargo test --manifest-path src/node115-db/Cargo.toml --locked --offline --test restore replay_distinguishes -- --nocapture
+   Compiling node115-checkpoint-discovery v0.1.0 (src/node115-checkpoint-discovery)
+   Compiling node115-restore-copy v0.1.0 (src/node115-owned-db-open/restore-copy)
+   Compiling node115-db v0.1.0 (src/node115-db)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.22s
+     Running tests/restore.rs (src/node115-db/target/debug/deps/restore-01486ebc8a53c391)
+running 1 test
+Zero copy 1 -> (291, 88) errno 13
+Checkpoint copy 1 -> (291, 88) errno 13
+Checkpoint copy 2 -> (302, 106) errno 13
+marker ignored, sidecar -> (310, 34), waits [1, 5, 30]
+missing backup source -> (302, 106), live rejection checked
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+cargo test --manifest-path src/node115-db/Cargo.toml --locked --offline --test restore --release replay_distinguishes -- --nocapture
+   Compiling node115-replica-end-height v0.1.0 (src/node115-replica-end-height)
+   Compiling node115-checkpoint-discovery v0.1.0 (src/node115-checkpoint-discovery)
+   Compiling node115-owned-db-open v0.1.0 (src/node115-owned-db-open)
+   Compiling node115-indexed-artifact-variant v0.1.0 (src/node115-indexed-artifact-variant)
+   Compiling node115-restore-copy v0.1.0 (src/node115-owned-db-open/restore-copy)
+   Compiling node115-db v0.1.0 (src/node115-db)
+    Finished `release` profile [optimized] target(s) in 5.67s
+     Running tests/restore.rs (src/node115-db/target/release/deps/restore-af10629636ee0960)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s
+running 1 test
+Zero copy 1 -> (291, 88) errno 13
+Checkpoint copy 1 -> (291, 88) errno 13
+Checkpoint copy 2 -> (302, 106) errno 13
+marker ignored, sidecar -> (310, 34), waits [1, 5, 30]
+missing backup source -> (302, 106), live rejection checked
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+0xe11a0 node115_db::db_home::DbHome::prepare_evm_restore_command
+   e11ee:	ff 15 14 c6 09 00    	call   QWORD PTR [rip+0x9c614]        # 17d808 => 0xdc0d0
+0xdc0d0 node115_restore_copy::prepare_first_copy_with_mode
+   dc113:	48 8b 05 5e 15 0a 00 	mov    rax,QWORD PTR [rip+0xa155e]        # 17d678 => 0xe8d60
+   dc11f:	ff d0                	call   rax
+0xe8d60 core::ops::function::Fn::call
+   e8d69:	ff 15 81 3f 09 00    	call   QWORD PTR [rip+0x93f81]        # 17ccf0 => 0xeb7e0
+0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode
+   eb7e1:	48 8d 3d 98 50 09 00 	lea    rdi,[rip+0x95098]        # 180880 => 0x180880
+0x180880 node115_db::owned_db_home::directory::BUILD_MODE
+baseline  0 ok
+RestoreFailure::PrepareLive RestoreFailure::LiveCopy 101 FAILED
+RestoreFailure::LiveCopy RestoreFailure::Backup 101 FAILED
+RestoreFailure::Sidecar RestoreFailure::Backup 101 FAILED
+(302, 106) (302, 21) 101 FAILED
+(291, 88) (291, 13) 101 FAILED
+(310, 34) (309, 29) 101 FAILED
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+input=7 bytes=38 matched=true sample="copy_dir_with_options absent//EvmState"
+input=3 bytes=34 matched=true sample="copy_dir_with_options あ/EvmState"
+input=9968 bytes=9999 matched=true sample="copy_dir_with_options xxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+input=9969 bytes=10005 matched=true sample="copy_dir_with_options xxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+input=9979 bytes=10004 matched=true sample="copy_dir_with_options xxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+second-checkpoint-copy-115/verify
+2 copy calls, 3 format records, typed-marker branch and historical operands matched
+typed marker uses statx(flags=0) or stat64 and checks the referent's regular-file mode
+node115-checkpoint-probes/verify_probes
+0x1500a60 291 65 state reads 1
+0x1500d20 291 65 state reads 1
+0x1696780 231 64 state reads 1
+0x4468c20 518 140 state reads 2
+0x4468e30 2960 646 state reads 3
+0x25d3f20 3467 762 state reads 5
+0x59ffa30 3467 762 state reads 5
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7 redirected state-word controls passed
+node115-restore-metadata/verify_restore_metadata
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7 11 full decodes 67 redirects rejected
+node115-restore-publication-staging/verify
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+14 exact FDE extents, 141 instruction and 15 data facts; 6064 one-bit mutants (all 8 bits of each byte): 5987 rejected, 77 equivalent (direction_same_register 3, rex_b_rip_relative 24, rex_r_without_register 9, rex_x_without_sib 41); 219 data bytes compared exactly
+closure 935 functions, 120 imports, {'call memory': 192, 'call register': 176, 'jmp register': 67, 'jmp memory': 1, 'unrelocated slot': 2}
+sync/rename call sites 14 in 13 bodies; none reachable
+0x1505a50 callers through slot 0x64e09e0: 11 sites, incl. 0x1692e90 in 0x1692ca0
+records.json matches
+   Compiling node115-db v0.1.0 (src/node115-db)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.41s
+     Running tests/checkpoint_backup.rs (src/node115-db/target/debug/deps/checkpoint_backup-fbb6ccba9e54e68a)
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/restore.rs (src/node115-db/target/debug/deps/restore-01486ebc8a53c391)
+running 14 tests
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests/restore_publication.rs (src/node115-db/target/debug/deps/restore_publication-e8540c4571ed5073)
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+   Compiling node115-db v0.1.0 (src/node115-db)
+    Finished `release` profile [optimized] target(s) in 1.24s
+     Running tests/checkpoint_backup.rs (src/node115-db/target/release/deps/checkpoint_backup-8cc8fa3ce34f51b1)
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/restore.rs (src/node115-db/target/release/deps/restore-af10629636ee0960)
+running 14 tests
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+     Running tests/restore_publication.rs (src/node115-db/target/release/deps/restore_publication-b1ea7c07bc111955)
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+passed
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
+1 probes=2 outcome=copy
+2 probes=2 outcome=copy
+3 probes=1 outcome=copy
+4 probes=2 outcome=skip
+5 probes=2 outcome=reject
+6 probes=2 outcome=reject
+7 probes=1 outcome=reject
+8 probes=2 outcome=copy
+9 probes=3 outcome=copy
+10 probes=3 outcome=copy
+11 probes=2 outcome=copy
+target: artifacts/node/115/hl-node sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+exact_fdes: 25/25 verified (x86_115 + GNU readelf)
+relative_slots: 35/35 verified; glob_dat: 1/1 (0x64df508 memcpy); rodata: 21/21; locations: 9/9
+vectors: 53 (15 maint, 16 restore, 22 read_lt), total_steps=15091, sha256=ced82522a0a957ddf6aad2f443251a127d8a0773addd1067177b50df6f5f62b5
+out_poison_independence: 53/53 vectors identical across 0xA5/0x00/0xCC
+coverage: 0x38c51f0 maint_prune_checkpoints 216/264 insns (1268 B)
+coverage: 0x44681e0 restore_evm_checkpoint 393/513 insns (2434 B)
+coverage: 0x422e730 read_from_file_lt_hashes 176/194 insns (901 B)
+coverage: 0x436cb90 insert_sort_desc 42/44 insns (178 B)
+coverage: 0x3d5dab0 collect_skip_paths 80/131 insns (486 B)
+coverage: 0x37c1330 collect_skip_inner 92/97 insns (323 B)
+coverage: 0x1696b90 checkpoint_complete_marker_path 66/96 insns (403 B)
+coverage: 0x1500c10 expand_tilde_1500c10 65/68 insns (266 B)
+coverage: 0x41ca900 limited_display_41ca900 28/28 insns (120 B)
+elf_mutants: 26/26 KILLED (semantic_only=26/26, objdump_verified=21/21, rodata=5/5)
+  elf_mutant 0x38c522d KILLED by m01_scan_err_keep_zero (0x38c51f0 scan error propagation jo->jno)
+  elf_mutant 0x38c525c KILLED by m07_two_rows_unsorted_keep1 (0x38c51f0 sort len>=2 threshold 2->3)
+  elf_mutant 0x38c52ab KILLED by m03_empty_rows (0x38c51f0 empty-tail early return je->jne)
+  elf_mutant 0x38c5314 KILLED by m05_single_row_pruned_keep0 (0x38c51f0 warn Once init gate jne->je)
+  elf_mutant 0x38c54eb KILLED by m05_single_row_pruned_keep0 (0x38c51f0 is_dir recheck guard je->jne)
+  elf_mutant 0x38c54fb KILLED by m05_single_row_pruned_keep0 (0x38c51f0 remove_dir label len 10->9)
+  elf_mutant 0x38c55e4 KILLED by m06_keep_exceeds_count (0x38c51f0 driftsort len>=21 cutoff jae->jb)
+  elf_mutant 0x436cbef KILLED by m07_two_rows_unsorted_keep1 (0x436cb90 insertion sort descending jae->jb)
+  elf_mutant 0x435bcf KILLED by m05_single_row_pruned_keep0 (rodata pruning warn template 'pruning'->'qruning')
+  elf_mutant 0x44682b5 KILLED by r01_mode0_basic_existing_home (0x44681e0 home is_dir guard jne->je)
+  elf_mutant 0x44682bb KILLED by r02_mode0_creates_missing_home (0x44681e0 DirBuilder mode 0o777->0o755)
+  elf_mutant 0x44682ea KILLED by r01_mode0_basic_existing_home (0x44681e0 CheckpointMode Zero vs Checkpoint je->jne)
+  elf_mutant 0x4468375 KILLED by r08_mode1_full_with_sidecar (0x44681e0 live copy hardlink flag 1->0)
+  elf_mutant 0x4468478 KILLED by r08_mode1_full_with_sidecar (0x44681e0 marker shard tag EvmState(2)->Exchange(0))
+  elf_mutant 0x44684b5 KILLED by r08_mode1_full_with_sidecar (0x44681e0 existing marker skip jne->je)
+  elf_mutant 0x44685ae KILLED by r08_mode1_full_with_sidecar (0x44681e0 sidecar is_file guard je->jne)
+  elf_mutant 0x7d2284 KILLED by r01_mode0_basic_existing_home (rodata cp_checkpoint_height -> dp_checkpoint_height)
+  elf_mutant 0x44f3cc KILLED by r08_mode1_full_with_sidecar (rodata /lt_hashes.json -> /mt_hashes.json)
+  elf_mutant 0x422e776 KILLED by l01_missing_sidecar (0x422e730 pre-open is_file guard je->jne)
+  elf_mutant 0x422e834 KILLED by l17_rmp_ok_lowercase (0x422e730 Component::Normal tag 9->8)
+  elf_mutant 0x422e878 KILLED by l12_json_arm_dotfile_rmp_not_ext (0x422e730 leading-dot .rmp guard je->jne)
+  elf_mutant 0x422e888 KILLED by l17_rmp_ok_lowercase (0x422e730 rmp extension len 3->2)
+  elf_mutant 0x422e893 KILLED by l05_json_ok_sidecar (0x422e730 rmp vs json dispatch je->jne)
+  elf_mutant 0x422e9e6 KILLED by l17_rmp_ok_lowercase (0x422e730 rmp_serde max_depth 32->16)
+  elf_mutant 0x446b16 KILLED by l01_missing_sidecar (rodata 'missing file: ' -> 'nissing file: ')
+  elf_mutant 0x7c95c0 KILLED by l17_rmp_ok_lowercase (rodata 'rmp' -> 'smp')
+rust_mutants: 16/16 KILLED (rc=101, test result: FAILED.)
+  rust_mutant retention_sort_ascending KILLED
+  rust_mutant retention_skip_plus_one KILLED
+  rust_mutant maint_skip_is_dir_check KILLED
+  rust_mutant maint_retry_delay_last KILLED
+  rust_mutant restore_mode_guard_inverted KILLED
+  rust_mutant restore_marker_guard_inverted KILLED
+  rust_mutant restore_sidecar_guard_disabled KILLED
+  rust_mutant restore_height_filename KILLED
+  rust_mutant restore_sidecar_delays KILLED
+  rust_mutant restore_copy_status_nonzero_ok KILLED
+  rust_mutant cache_missing_file_prefix KILLED
+  rust_mutant cache_read_to_string_prefix KILLED
+  rust_mutant cache_serde_json_prefix KILLED
+  rust_mutant cache_sidecar_filename KILLED
+  rust_mutant cache_is_file_to_exists KILLED
+  rust_mutant cache_load_or_rebuild_skip_decode KILLED
+STATUS: PASS
+   Compiling node115-db v0.1.0 (src/node115-db)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.26s
+     Running unittests src/lib.rs (src/node115-db/target/debug/deps/node115_db-8b4919362ac89032)
+running 27 tests
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/batch_flush_failure.rs (src/node115-db/target/debug/deps/batch_flush_failure-eefb2efe23b71683)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/checkpoint_overwrite_failure.rs (src/node115-db/target/debug/deps/checkpoint_overwrite_failure-711c9f6760b1e74b)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/db_home_maintenance_restore_emulation_115.rs (src/node115-db/target/debug/deps/db_home_maintenance_restore_emulation_115-374a0c5933b583f6)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/file_publication.rs (src/node115-db/target/debug/deps/file_publication-2dae21db7f9f7bc5)
+running 12 tests
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+   Compiling node115-db v0.1.0 (src/node115-db)
+    Finished `release` profile [optimized] target(s) in 2.94s
+     Running unittests src/lib.rs (src/node115-db/target/release/deps/node115_db-153cb1fc2c765c1a)
+running 27 tests
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/batch_flush_failure.rs (src/node115-db/target/release/deps/batch_flush_failure-d92a2ebfe1f49c4a)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_overwrite_failure.rs (src/node115-db/target/release/deps/checkpoint_overwrite_failure-b8a77954461818dd)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/db_home_maintenance_restore_emulation_115.rs (src/node115-db/target/release/deps/db_home_maintenance_restore_emulation_115-b4ea9ff74077cbb4)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/file_publication.rs (src/node115-db/target/release/deps/file_publication-d6d7571e3f187212)
+running 12 tests
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+complete
+   Compiling node115-db v0.1.0 (src/node115-db)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.13s
+     Running unittests src/lib.rs (src/node115-db/target/debug/deps/node115_db-8b4919362ac89032)
+running 27 tests
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/adversarial_storage_115.rs (src/node115-db/target/debug/deps/adversarial_storage_115-04ab0f8600823402)
+running 7 tests
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/batch_flush_failure.rs (src/node115-db/target/debug/deps/batch_flush_failure-eefb2efe23b71683)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/behavior_emulation_115.rs (src/node115-db/target/debug/deps/behavior_emulation_115-99682b6d98bc3fc5)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_table.rs (src/node115-db/target/debug/deps/block_table-4a31d16f3e5414a9)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_allocation.rs (src/node115-db/target/debug/deps/checkpoint_allocation-4b9e3947eb2a2bed)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_backup.rs (src/node115-db/target/debug/deps/checkpoint_backup-fbb6ccba9e54e68a)
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/checkpoint_current.rs (src/node115-db/target/debug/deps/checkpoint_current-b6eaece129bcb5ed)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_file_inventory.rs (src/node115-db/target/debug/deps/checkpoint_file_inventory-c3567627409faccb)
+running 6 tests
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_home.rs (src/node115-db/target/debug/deps/checkpoint_home-394b943cec3bdce4)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_large_maintenance.rs (src/node115-db/target/debug/deps/checkpoint_large_maintenance-538c2cc0e24d341c)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/checkpoint_large_sort.rs (src/node115-db/target/debug/deps/checkpoint_large_sort-e27f63beab8402ef)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/checkpoint_maintenance.rs (src/node115-db/target/debug/deps/checkpoint_maintenance-a0a44647638537aa)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_marker_path_validation.rs (src/node115-db/target/debug/deps/checkpoint_marker_path_validation-c1811ebe03e24296)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_options_layout.rs (src/node115-db/target/debug/deps/checkpoint_options_layout-dd4f7d05a479c2bf)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_overwrite_failure.rs (src/node115-db/target/debug/deps/checkpoint_overwrite_failure-711c9f6760b1e74b)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_scan_layout.rs (src/node115-db/target/debug/deps/checkpoint_scan_layout-fc339d42335e5cb3)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_tail.rs (src/node115-db/target/debug/deps/checkpoint_tail-679389fa1c1f0e1a)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_transfer.rs (src/node115-db/target/debug/deps/checkpoint_transfer-9e79f920b514381c)
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/contract_value.rs (src/node115-db/target/debug/deps/contract_value-d9eb19737f553d81)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/current_manifest_pointer.rs (src/node115-db/target/debug/deps/current_manifest_pointer-ea36d834e28e75b9)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/db_home_maintenance_restore_emulation_115.rs (src/node115-db/target/debug/deps/db_home_maintenance_restore_emulation_115-374a0c5933b583f6)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/external_blob_record_reader.rs (src/node115-db/target/debug/deps/external_blob_record_reader-d53f5c209e4bd2da)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/file_publication.rs (src/node115-db/target/debug/deps/file_publication-2dae21db7f9f7bc5)
+running 12 tests
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/integration.rs (src/node115-db/target/debug/deps/integration-2aeb28982cf92086)
+running 14 tests
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/kv_atomic_tmp_cleanup.rs (src/node115-db/target/debug/deps/kv_atomic_tmp_cleanup-81c4968ada0f50ce)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/kv_snapshot_exhaustion.rs (src/node115-db/target/debug/deps/kv_snapshot_exhaustion-6df8055994555b49)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/load_latest_checkpoint_twins_115.rs (src/node115-db/target/debug/deps/load_latest_checkpoint_twins_115-8739f3ee2a8cec57)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/manifest_live_table_reader.rs (src/node115-db/target/debug/deps/manifest_live_table_reader-6a21952672a8f3e3)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/owned_directory.rs (src/node115-db/target/debug/deps/owned_directory-cb86b11534a4e480)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/restore.rs (src/node115-db/target/debug/deps/restore-01486ebc8a53c391)
+running 14 tests
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/restore_publication.rs (src/node115-db/target/debug/deps/restore_publication-e8540c4571ed5073)
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/shard_guards.rs (src/node115-db/target/debug/deps/shard_guards-b3c6fcddead684b8)
+running 6 tests
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/shard_write_rollback.rs (src/node115-db/target/debug/deps/shard_write_rollback-97fd8b57af215711)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/snapshot_child_counts.rs (src/node115-db/target/debug/deps/snapshot_child_counts-f648010b2e2aa7d0)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/snapshot_key.rs (src/node115-db/target/debug/deps/snapshot_key-1017f661d588c8e6)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/sst_block_trailer.rs (src/node115-db/target/debug/deps/sst_block_trailer-a6285e3065e7a606)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/sst_footer.rs (src/node115-db/target/debug/deps/sst_footer-c3f37c470dabe1fc)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/sst_index_properties_policy.rs (src/node115-db/target/debug/deps/sst_index_properties_policy-ccbe84a826637228)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/sst_index_value.rs (src/node115-db/target/debug/deps/sst_index_value-b70ef787753260b0)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/sst_range_deletion_reader.rs (src/node115-db/target/debug/deps/sst_range_deletion_reader-585e90a3c0458dc6)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/sst_restart_block.rs (src/node115-db/target/debug/deps/sst_restart_block-61d5ff657c387631)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/sst_snappy_block_reader.rs (src/node115-db/target/debug/deps/sst_snappy_block_reader-5da85a0f4a48a87b)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/storage_rebuild_rows.rs (src/node115-db/target/debug/deps/storage_rebuild_rows-80a497b3445a7b44)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/typed_marker_retry.rs (src/node115-db/target/debug/deps/typed_marker_retry-b4858e8ae2c87455)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/wal_fragment_reader.rs (src/node115-db/target/debug/deps/wal_fragment_reader-0358ef41f44464db)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wal_logical_mutations.rs (src/node115-db/target/debug/deps/wal_logical_mutations-126e28eb04345693)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/write_batch_validation.rs (src/node115-db/target/debug/deps/write_batch_validation-5fb0477aa40d0335)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests node115_db
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Compiling node115-db v0.1.0 (src/node115-db)
+    Finished `release` profile [optimized] target(s) in 8.74s
+     Running unittests src/lib.rs (src/node115-db/target/release/deps/node115_db-153cb1fc2c765c1a)
+running 27 tests
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/adversarial_storage_115.rs (src/node115-db/target/release/deps/adversarial_storage_115-fb355bc3ef1f1f43)
+running 7 tests
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/batch_flush_failure.rs (src/node115-db/target/release/deps/batch_flush_failure-d92a2ebfe1f49c4a)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/behavior_emulation_115.rs (src/node115-db/target/release/deps/behavior_emulation_115-e7baea669f2aafef)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_table.rs (src/node115-db/target/release/deps/block_table-f9b303b165cd1791)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_allocation.rs (src/node115-db/target/release/deps/checkpoint_allocation-07455ea4f6294d6e)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_backup.rs (src/node115-db/target/release/deps/checkpoint_backup-8cc8fa3ce34f51b1)
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/checkpoint_current.rs (src/node115-db/target/release/deps/checkpoint_current-4ba5ca89bc62ba47)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/checkpoint_file_inventory.rs (src/node115-db/target/release/deps/checkpoint_file_inventory-e2a2876c3f247394)
+running 6 tests
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_home.rs (src/node115-db/target/release/deps/checkpoint_home-dbd8d6931b2e6c3e)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_large_maintenance.rs (src/node115-db/target/release/deps/checkpoint_large_maintenance-4f32b509d3aab3c6)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/checkpoint_large_sort.rs (src/node115-db/target/release/deps/checkpoint_large_sort-c1b60512741c701f)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/checkpoint_maintenance.rs (src/node115-db/target/release/deps/checkpoint_maintenance-9525cca45a813461)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_marker_path_validation.rs (src/node115-db/target/release/deps/checkpoint_marker_path_validation-5d03995a346357e4)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_options_layout.rs (src/node115-db/target/release/deps/checkpoint_options_layout-743f9fcbe75af33d)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/checkpoint_overwrite_failure.rs (src/node115-db/target/release/deps/checkpoint_overwrite_failure-b8a77954461818dd)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/checkpoint_scan_layout.rs (src/node115-db/target/release/deps/checkpoint_scan_layout-296a17dd9426530b)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_tail.rs (src/node115-db/target/release/deps/checkpoint_tail-316029cbdbfc1cbf)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_transfer.rs (src/node115-db/target/release/deps/checkpoint_transfer-1f345b0296699142)
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/contract_value.rs (src/node115-db/target/release/deps/contract_value-1761aca7a9f967de)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/current_manifest_pointer.rs (src/node115-db/target/release/deps/current_manifest_pointer-250e0a6d22dd891c)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/db_home_maintenance_restore_emulation_115.rs (src/node115-db/target/release/deps/db_home_maintenance_restore_emulation_115-b4ea9ff74077cbb4)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/external_blob_record_reader.rs (src/node115-db/target/release/deps/external_blob_record_reader-3338fd40cac9ee8d)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/file_publication.rs (src/node115-db/target/release/deps/file_publication-d6d7571e3f187212)
+running 12 tests
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/integration.rs (src/node115-db/target/release/deps/integration-538823f92514a06a)
+running 14 tests
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/kv_atomic_tmp_cleanup.rs (src/node115-db/target/release/deps/kv_atomic_tmp_cleanup-d25661988b8480fb)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/kv_snapshot_exhaustion.rs (src/node115-db/target/release/deps/kv_snapshot_exhaustion-71f9fe043a7579ff)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/load_latest_checkpoint_twins_115.rs (src/node115-db/target/release/deps/load_latest_checkpoint_twins_115-fdddbd55071c493b)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/manifest_live_table_reader.rs (src/node115-db/target/release/deps/manifest_live_table_reader-856fc40cddd38e0c)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/owned_directory.rs (src/node115-db/target/release/deps/owned_directory-2a7df8c143bf1458)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/restore.rs (src/node115-db/target/release/deps/restore-af10629636ee0960)
+running 14 tests
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+     Running tests/restore_publication.rs (src/node115-db/target/release/deps/restore_publication-b1ea7c07bc111955)
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/shard_guards.rs (src/node115-db/target/release/deps/shard_guards-56e5369f49830dc1)
+running 6 tests
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/shard_write_rollback.rs (src/node115-db/target/release/deps/shard_write_rollback-5fc68a73c193cea7)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/snapshot_child_counts.rs (src/node115-db/target/release/deps/snapshot_child_counts-1e0f9ea9af5c832e)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/snapshot_key.rs (src/node115-db/target/release/deps/snapshot_key-135f4bf9fe66bf18)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/sst_block_trailer.rs (src/node115-db/target/release/deps/sst_block_trailer-800853a0cbc98f07)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/sst_footer.rs (src/node115-db/target/release/deps/sst_footer-b09f939b9fbd9637)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/sst_index_properties_policy.rs (src/node115-db/target/release/deps/sst_index_properties_policy-8e6a41bc122b5773)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/sst_index_value.rs (src/node115-db/target/release/deps/sst_index_value-e25cbde1370cdd49)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/sst_range_deletion_reader.rs (src/node115-db/target/release/deps/sst_range_deletion_reader-47de625fd9893a6f)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/sst_restart_block.rs (src/node115-db/target/release/deps/sst_restart_block-ebb8df090a09e724)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/sst_snappy_block_reader.rs (src/node115-db/target/release/deps/sst_snappy_block_reader-ad5ae12849da3d2f)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/storage_rebuild_rows.rs (src/node115-db/target/release/deps/storage_rebuild_rows-61b607d91cc87bac)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/typed_marker_retry.rs (src/node115-db/target/release/deps/typed_marker_retry-39871a6e797b21f9)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/wal_fragment_reader.rs (src/node115-db/target/release/deps/wal_fragment_reader-8494242cb50260e9)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/wal_logical_mutations.rs (src/node115-db/target/release/deps/wal_logical_mutations-09d6d5f44731e4ec)
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/write_batch_validation.rs (src/node115-db/target/release/deps/write_batch_validation-4ba62297d90d25cf)
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests node115_db
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+PASS

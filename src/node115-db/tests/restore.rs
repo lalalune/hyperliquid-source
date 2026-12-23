@@ -509,7 +509,46 @@ fn replay_distinguishes_fatal_copy_sites_from_ignored_publication_errors() {
             |_| panic!("unexpected retry"),
         )
         .unwrap_err();
-    assert_eq!(failure.unwrap_location(), None);
+    assert_eq!(failure.unwrap_location(), Some((291, 88)));
     assert!(matches!(failure, RestoreFailure::PrepareLive(_)));
-    println!("missing backup source -> (302, 106), early preparation unresolved");
+    println!("missing backup source -> (302, 106), live rejection checked");
+}
+
+#[test]
+fn live_preflight_orders_home_before_source_in_both_modes() -> io::Result<()> {
+    for mode in [CheckpointMode::Zero, CheckpointMode::Checkpoint] {
+        let (_tree, row, home) = fixture(41);
+        let blocked = home.root().with_extension("file");
+        fs::write(&blocked, b"blocked")?;
+        let nested = DbHome::new(&blocked.join("home")).unwrap();
+        fs::remove_dir_all(row.path.join("EvmState"))?;
+        for (db, expected) in [(&nested, (286, 44)), (&home, (291, 88))] {
+            let failure = db
+                .replay_evm_checkpoint(
+                    &row,
+                    mode,
+                    &mut Staging::new(db.root().to_str().unwrap()),
+                    |_| panic!("preflight reached copy"),
+                    |_| panic!("preflight reached publication"),
+                    |_| panic!("preflight reached retry"),
+                )
+                .unwrap_err();
+            println!("mode {mode:?} preflight {:?}", failure.unwrap_location());
+            assert_eq!(failure.unwrap_location(), Some(expected));
+            let error = failure.into_io_error();
+            assert_eq!(error.kind(), io::ErrorKind::NotADirectory);
+            if expected == (286, 44) {
+                assert!(!home.root().exists());
+                let cause = std::error::Error::source(&error)
+                    .and_then(|e| e.downcast_ref::<io::Error>())
+                    .unwrap();
+                assert_eq!(cause.raw_os_error(), Some(20));
+            } else {
+                assert!(home.root().is_dir());
+            }
+            let reference = db.prepare_evm_restore_command(&row.path).unwrap_err();
+            assert_eq!(reference.to_string(), error.to_string());
+        }
+    }
+    Ok(())
 }

@@ -44,9 +44,25 @@ impl RestoreCopyOutcome {
     }
 }
 
+#[derive(Debug)]
+struct HomeCreationError(std::path::PathBuf, io::Error);
+
+impl std::fmt::Display for HomeCreationError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "ensure_dirs {}: {}", self.0.display(), self.1)
+    }
+}
+
+impl std::error::Error for HomeCreationError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        Some(&self.1)
+    }
+}
+
 /// A fatal restore edge represented as data so offline callers can inspect it.
 #[derive(Debug)]
 pub enum RestoreFailure {
+    CreateHome(io::Error),
     PrepareLive(io::Error),
     LiveCopy(io::Error),
     Backup(io::Error),
@@ -55,12 +71,10 @@ pub enum RestoreFailure {
 
 impl RestoreFailure {
     /// Line and column of the caller's unwrap in db/src/db_home.rs.
-    /// Live preparation combines home creation (286:44) and copy preflight
-    /// (291:88), so its IO result alone cannot identify one location.
     pub fn unwrap_location(&self) -> Option<(u32, u32)> {
         match self {
-            Self::PrepareLive(_) => None,
-            Self::LiveCopy(_) => Some((291, 88)),
+            Self::CreateHome(_) => Some((286, 44)),
+            Self::PrepareLive(_) | Self::LiveCopy(_) => Some((291, 88)),
             Self::Backup(_) => Some((302, 106)),
             Self::Sidecar(_) => Some((310, 34)),
         }
@@ -68,7 +82,11 @@ impl RestoreFailure {
 
     pub fn into_io_error(self) -> io::Error {
         match self {
-            Self::PrepareLive(e) | Self::LiveCopy(e) | Self::Backup(e) | Self::Sidecar(e) => e,
+            Self::CreateHome(e)
+            | Self::PrepareLive(e)
+            | Self::LiveCopy(e)
+            | Self::Backup(e)
+            | Self::Sidecar(e) => e,
         }
     }
 }
@@ -209,8 +227,20 @@ impl DbHome {
         sleep: impl FnMut(Duration),
         mut publish: impl FnMut(&mut R, &Path, &[u8]) -> io::Result<()>,
     ) -> Result<RestoreWrites, RestoreFailure> {
-        let live = self
-            .prepare_evm_restore_command(&selected.path)
+        // 0x44682d8 precedes both modes and has its own unwrap at 286:44.
+        let initialize = OwnedDbDir::initialize_build_mode;
+        initialize();
+        if !super::metadata_probe::is_dir(self.root(), initialize) {
+            fs::create_dir_all(self.root()).map_err(|error| {
+                RestoreFailure::CreateHome(io::Error::new(
+                    error.kind(),
+                    HomeCreationError(self.root().to_owned(), error),
+                ))
+            })?;
+        }
+        // Both 0x4468379 and 0x4468700 use 291:88 for the copy helper.
+        let live = Self::checked_evm_source(selected)
+            .and_then(|source| Self::evm_copy_command(&source, self.root()))
             .map_err(RestoreFailure::PrepareLive)?;
         run(live).map_err(RestoreFailure::LiveCopy)?;
         let mut marker = None;
