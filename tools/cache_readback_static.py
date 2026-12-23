@@ -745,7 +745,9 @@ def parse_memory(operand):
         raise ValueError("memory index cannot be rsp")
     if disp is None:
         disp = 0
-    _int(disp, "memory displacement", _I64_LO, _U64)
+    # x86-64 memory displacements are disp8/disp32, sign-extended;
+    # anything outside i32 cannot be encoded in the instruction.
+    _int(disp, "memory displacement", -(1 << 31), (1 << 31) - 1)
     return {"size": size, "base": base, "index": index, "disp": disp}
 
 
@@ -794,9 +796,9 @@ REFRESHFN_VALUE = ("REFRESHFN", 0, 0, FULL64)
 
 
 def word_value(name, cap):
-    if name not in ("C0", "C1", "C2", "A"):
+    if type(name) is not str or name not in ("C0", "C1", "C2", "A"):
         raise ValueError("word name is not exact")
-    if cap is not None and cap not in _WIDTHS:
+    if cap is not None and (type(cap) is not int or cap not in _WIDTHS):
         raise ValueError("word cap is not an exact width")
     mask = FULL64 if cap is None else (1 << cap) - 1
     return (name, 0, 0, mask)
@@ -807,7 +809,7 @@ def mapped_bits(value, imm, width):
     to the value in its current (shifted, width-capped) state."""
     _value(value)
     _int(imm, "mask immediate", _I64_LO, _U64)
-    if width not in _WIDTHS:
+    if type(width) is not int or width not in _WIDTHS:
         raise ValueError("mask width is not an exact width")
     _kind, _off, shift, mask = value
     imm &= (1 << width) - 1
