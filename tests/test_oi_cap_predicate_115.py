@@ -228,5 +228,20 @@ class ImageOffsetGuard(unittest.TestCase):
                 img.offset(va)
 
 
+class Surrogate0415Test(unittest.TestCase):
+    def test_refuses_malformed_input_0415(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "exact dict"):
+            tool.lookup({10001: 5}, '\ud800')
+        with self.assertRaisesRegex(ValueError, "exact dict"):
+            tool.lookup({1: 5}, True)
+        with self.assertRaisesRegex(ValueError, "exact dict"):
+            tool.lookup({10001: 5}, -1)
+        self.assertEqual(tool.lookup({10001: 5}, 10001), 5)
+        self.assertIsNone(tool.lookup({10001: 5}, 10002))
+
+
 if __name__ == "__main__":
     unittest.main()
