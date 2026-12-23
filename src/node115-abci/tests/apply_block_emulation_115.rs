@@ -1182,6 +1182,7 @@ fn apply_block_emulation_115_vectors_match_rust_reconstruction() {
             assert_eq!(trace.get("mask").as_u64(), mask);
             let mut sampled_engine = before.clone();
             let mut sampled_hooks = VectorHooks {
+                split_locally: false,
                 case,
                 alloc_idx: 0,
                 insert_idx: 0,
@@ -1298,6 +1299,9 @@ fn check_pruning_after_demotion(
         alloc_idx: 0,
         insert_idx: 0,
         recorded: Vec::new(),
+        sampler_mask: 0,
+        present_word: 0,
+        clock_read: false,
     };
     let out = apply_block_115(&mut engine, input, &mut hooks);
     out.result.unwrap();
@@ -1380,6 +1384,9 @@ fn check_tree_pruning(case: &JsonVal, mut engine: ApplyBlockEngine115, input: &A
         alloc_idx: 0,
         insert_idx: 0,
         recorded: Vec::new(),
+        sampler_mask: 0,
+        present_word: 0,
+        clock_read: false,
     };
     let out = apply_block_115(&mut engine, input, &mut hooks);
     out.result.unwrap();

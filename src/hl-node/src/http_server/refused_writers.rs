@@ -36,11 +36,6 @@ pub(super) fn refused(request: &InfoRequest, chain: ChainName, perps: &PerpLedge
         // Peer admission precedes the path bound (0x29739f3) on both
         // snapshot variants. See RE-012-i11361-pair23-B-api-dispatch.
         InfoRequest::FileSnapshot { out_path, .. } => !name_is_accepted(out_path),
-        // 0x297aeac and 0x2a3dafb check length. Only these two queries
-        // recognize the exact ALL_DEXS sentinel at 0x2b7c4fc.
-        InfoRequest::OpenOrders { dex, .. } | InfoRequest::FrontendOpenOrders { dex, .. } => {
-            dex != "ALL_DEXS" && dex_name_refused(&[], dex)
-        }
         InfoRequest::Meta { dex }
         | InfoRequest::ClearinghouseState { dex, .. }
         | InfoRequest::PerpDexLimits { dex }
