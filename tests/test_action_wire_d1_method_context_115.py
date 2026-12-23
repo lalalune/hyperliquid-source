@@ -142,5 +142,30 @@ class ExactTypeControls(unittest.TestCase):
             [{'slot': '0x1000', 'relocation_type': 'R_X86_64_RELATIVE',
               'addend': '0x2000'}])
 
+
+class Surrogate0945Test(unittest.TestCase):
+    def test_refuses_malformed_input_0945(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "require"):
+            subject.require(True, '\ud800')
+        with self.assertRaisesRegex(ValueError, "require"):
+            subject.require(False, '\ud800')
+        with self.assertRaisesRegex(ValueError, "section"):
+            subject.file_offset(b"1234", {'name': '\ud800', 'address': 0x1000, 'size': 4, 'offset': 0}, 0x1000, 1)
+        with self.assertRaisesRegex(ValueError, "extract"):
+            subject.extract(b"", expected_digest='\ud800')
+        with self.assertRaisesRegex(ValueError, "main"):
+            subject.main(['\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            subject.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            subject.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            subject.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        self.assertIsNone(subject.require(True, 'ok'))
+        self.assertEqual(subject.file_offset(b"1234", {'name': '.text', 'address': 0x1000, 'size': 4, 'offset': 0}, 0x1001, 2), 1)
 if __name__ == '__main__':
     unittest.main()
