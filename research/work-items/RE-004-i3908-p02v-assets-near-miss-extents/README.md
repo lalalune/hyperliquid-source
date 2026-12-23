@@ -1,0 +1,37 @@
+RE-004 (#3908) assets-p02: four near-miss rebuilds registered as extent-mismatch comparisons
+
+Status: partial. None of these windows is byte-equal; each is registered in `comparison_mode: extent-mismatch`, which
+records both complete extents and no aligned-byte credit (tools/byte_progress.py).
+
+| #115 extent | bytes | rebuild | normalized diff lines | harness |
+| --- | --- | --- | --- | --- |
+| 0x55cee20..0x55cf132 | 786 | 759 | 84 | owner |
+| 0x55cf140..0x55cf452 | 786 | 759 (same body) | 86 | owner |
+| 0x5a22c10..0x5a22ef0 | 736 | 749 | 55 | summarize |
+| 0x46dfe20..0x46dff23 | 259 | 207 | 45 | ptoken |
+
+Numbers come from `python3 census.py` (capstone; branch targets, rip displacements and large constants masked); the
+committed run is offline.log.
+
+Observations (from #115 disassembly):
+- 0x55cee20 and 0x55cf140 are exact twins (normalized code, callees and data equal; jump tables 0x927a10 / 0x927a50 differ
+  only in address). A jump table on the action variant word selects the token field; a set membership test skips the check;
+  a zero user address skips it; otherwise the token record (0x158-byte stride) Option deployer at +0x142/+0x143 must equal
+  the signer, else error 0xef. owners.tsv: lead component:assets (inlined-location).
+- 0x5a22c10: Locations l1/src/perp_meta.rs:163:38 (unwrap), :287:28 (sub overflow), l1/src/qtys/mod.rs:831/833. Aggregates
+  fill rows (stride 0x278), looks up the PerpMeta asset szDecimals, returns Ok{coin, sz, px, x} or Fail{coin, x}.
+  owners.tsv: lead component:assets.
+- 0x46dfe20: per pair token (base +0x18, quote +0x38) inserts into an IndexMap (hash 0x47172c0, insert_full 0x3ec9fe0) and
+  removes from a BTreeSet (0x3902c90); result kinds 0x1b / 0x1c. owners.tsv has no owner for it; assets is an inference from
+  the spot pair/token data it reads. Its caller 0x3c07980 is unregistered.
+
+Known residuals (inferences from the diffs, not proved):
+- owner: #115 calls exchange_malloc (0x543bf40) out of line in the pair arm; the rebuild inlines it, which renames r14/r15.
+- summarize: #115 merges the tag store and the +0x18 store into one exit block, so its two u64->f64 conversions stay
+  scalar; the rebuild SLP-vectorizes them.
+- ptoken: #115 calls IndexMap::hash out of line (promoted .llvm. symbol); the rebuild inlines it.
+
+Reproduce: `python3 census.py --rebuild` (cargo +1.95.0, offline; vendored jemalloc/libc/cc from src/*/vendor through
+relative [patch] paths). `python3 census.py` verifies the committed bodies only.
+Unknowns: the real source module and names of all four functions; the codegen-unit layout that keeps the callees above
+out of line (see RE-012 cgusim). Names in the harnesses are invented.
