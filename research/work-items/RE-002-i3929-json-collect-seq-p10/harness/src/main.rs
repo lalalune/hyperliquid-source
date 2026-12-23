@@ -381,7 +381,7 @@ impl<const N: usize> Serialize for Bn<N> {
         s.serialize_str(if self.0[0] as usize == N { "a" } else { "b" })
     }
 }
-/// Sets of u32 as pair values, whose sequence writer other users keep out of line, and byte-aligned values.
+/// Sets as pair values (the u32 set writer has a second user, the u64 one does not) and byte-aligned values.
 #[inline(never)]
 fn sets() {
     both::<H160, BTreeSet<u32>>();
@@ -389,4 +389,5 @@ fn sets() {
     emit(Vec::<BTreeSet<u32>>::new());
     emit(BTreeSet::<u32>::new());
     both::<H160, Bn<21>>();
+    both::<H160, BTreeSet<u64>>();
 }
