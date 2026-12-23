@@ -347,6 +347,9 @@ pub struct InfoStateSnapshot {
     /// Full perpetual DEX schemas served by `perpDexs` (`#115` arm 35, `0x2eb4e10` -> `0x2f151b0`).
     /// `None` represents the main DEX (`null`); `Some(...)` emits the full 10-field object.
     pub perp_dex_entries: Vec<Option<PerpDexSnapshot>>,
+    /// Main registry row's stored asset IDs (0x44883f0). An empty set is
+    /// authoritative. Snapshots without the IDs use the projected names below.
+    pub main_assets_at_open_interest_cap: Option<std::collections::BTreeSet<u64>>,
     pub perps_at_oi_cap: std::collections::BTreeSet<String>,
     /// Aggregate snapshot index. Per-user responses use the owner-keyed fee map.
     pub approved_builders: Vec<[u8; 20]>,
@@ -417,6 +420,7 @@ impl InfoStateSnapshot {
             user_roles: BTreeMap::new(),
             perp_dexs: vec![String::new()],
             perp_dex_entries: vec![None],
+            main_assets_at_open_interest_cap: None,
             perps_at_oi_cap: std::collections::BTreeSet::new(),
             approved_builders: Vec::new(),
             outcome_meta: OutcomeMetaSnapshot::default(),
@@ -972,13 +976,28 @@ impl InfoApiServer {
                 if dex_name_refused(&self.snapshot.perp_dexs, &dex) {
                     return InfoHttpResponse::service_error();
                 }
-                // #115 builds this set from one DEX row (0x2eed380, 0x2eec960). The snapshot keeps
-                // the coins of all DEXs, so select the `dex:COIN` names of the requested one, or the
-                // unprefixed names of the main DEX.
-                let coins = (self.snapshot.perps_at_oi_cap.iter())
-                    .filter(|coin| coin.split_once(':').map_or("", |(name, _)| name) == dex)
-                    .cloned()
-                    .collect();
+                // 0x2eec960 walks the market indices, so stored IDs outside the
+                // universe are ignored. The Main predicate (0x44883f0) tests a set
+                // of numeric IDs before names are sorted and deduplicated.
+                let stored = self.snapshot.main_assets_at_open_interest_cap.as_ref();
+                let coins = if let Some(assets) = stored.filter(|_| dex.is_empty()) {
+                    self.snapshot
+                        .perp_universe
+                        .iter()
+                        .enumerate()
+                        .filter(|(index, _)| assets.contains(&(*index as u64)))
+                        .map(|(index, market)| {
+                            if index < 10_000 { market.name.clone() } else { String::new() }
+                        })
+                        .collect()
+                } else {
+                    self.snapshot
+                        .perps_at_oi_cap
+                        .iter()
+                        .filter(|coin| coin.split_once(':').map_or("", |(name, _)| name) == dex)
+                        .cloned()
+                        .collect()
+                };
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
                     body: perps_at_open_interest_cap_json(&coins),
