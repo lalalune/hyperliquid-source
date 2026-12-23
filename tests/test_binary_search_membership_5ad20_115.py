@@ -175,3 +175,31 @@ def test_multidimensional_memoryview_buffer_refused():
             else:
                 raise AssertionError("multi-dimensional view accepted")
     assert present([(memoryview(b"ab"), 2)], _rec(b"ab")) is True
+
+
+def test_tampered_clamp_constants_refused_1915():
+    # INT_MAX rebound to -2 made the tail clamp report a
+    # shorter key as not less than its candidate: a false
+    # exact match. A deleted constant crashed raw instead.
+    from tools import binary_search_membership_5ad20_115 as subject
+    saved = (subject.INT_MAX, subject.INT_MIN)
+    try:
+        subject.INT_MAX = -2
+        try:
+            present([_rec(b"ab")], _rec(b"a"))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("tampered INT_MAX accepted")
+        subject.INT_MAX = saved[0]
+        del subject.INT_MIN
+        try:
+            present([_rec(b"ab")], _rec(b"a"))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("deleted INT_MIN accepted")
+    finally:
+        subject.INT_MAX, subject.INT_MIN = saved
+    assert present([_rec(b"ab")], _rec(b"a")) is False
+    assert present([_rec(b"ab")], _rec(b"ab")) is True
