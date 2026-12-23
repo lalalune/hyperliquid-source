@@ -292,7 +292,7 @@ def emit_model(st, E, kind, args, mut):
     st["nmalloc"] += 1
     if idx == st["fail_at"]:
         return ("panic", E["erra"], 1, tsize)
-    topics_at = heap_addr(idx, tsize, st["odd"])
+    topics_at = heap_addr(idx, tsize, bool(st["odd"]))
     topics = E["c_lo"] + E["c_hi"]
     for a in (args[:-1] if "swap_topics" not in mut else args[-2::-1]):
         topics += topic_pad(a) if "no_pad" not in mut else bytes(a) + bytes(12)
@@ -302,7 +302,7 @@ def emit_model(st, E, kind, args, mut):
     if idx2 == st["fail_at"]:
         st["blocks"].append((topics_at, topics))
         return ("panic", E["errb"], 1, 0x20)
-    data_at = heap_addr(idx2, 0x20, st["odd"])
+    data_at = heap_addr(idx2, 0x20, bool(st["odd"]))
     data = be_value(value) if "le_value" not in mut else bytes(value)
     odd = data_at & 1
     tagged = data_at if odd else data_at | 1
@@ -370,7 +370,7 @@ def flush_model(st, E, F, mut):
         st["nmalloc"] += 1
         if idx == st["fail_at"]:
             return ("panic", F["col_err"], 8, 0xe0)
-        vptr, vcap, k = heap_addr(idx, 0xe0, 0), 4, 0
+        vptr, vcap, k = heap_addr(idx, 0xe0, False), 4, 0
         for i in range(len(recs)):
             if i == vcap:
                 newcap = max(2 * vcap, i + 1, 4) if "growvec_plus" not in mut else vcap + 4
@@ -438,7 +438,7 @@ def setup(m, c, E, F):
         if idx == c["fail_at"]:
             rax = 0
         else:
-            rax = heap_addr(idx, size, c["odd"])
+            rax = heap_addr(idx, size, bool(c["odd"]))
             mc.add_region(rax, size, bytes([0xcd]) * size)
         for r in (1, 2, 6, 7, 8, 9, 10, 11):
             mc.regs[r] = CLOBBER
