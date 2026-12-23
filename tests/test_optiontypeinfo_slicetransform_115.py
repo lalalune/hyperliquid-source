@@ -139,6 +139,13 @@ def test_counted_release():
     check("last-use release disposes", cb3.release(True, lambda c: ran.append(1)) is True)
     check("dispose helper ran", ran == [1])
     check("not destroyed", cb3.destroyed is False)
+    # 0x61ca942 mov 0x8(%rbp),%eax / lea -0x1(%rax),%edx / cmp $0x1:
+    # a zero use dword wraps and is not the last use.
+    cb4 = m.CountedBase(use=0, weak=1)
+    check("zero use count is not a last use",
+          cb4.release(False, lambda c: ran.append(2)) is False)
+    check("zero use count wraps at u32",
+          cb4.use == 0xFFFFFFFF and cb4.weak == 1 and ran == [1])
 
 
 def test_invoker_id_fast_path():
@@ -372,6 +379,17 @@ def test_find_miss_returns_none():
                                     [(lambda k: False, "never")])])
     check("find misses when predicate false",
           m.find_registry(registry, b"prefix_extractor") is None)
+    # A type node with no matching entry leaves the function empty
+    # (0x61c9fb2), so the walk goes on to the previous library
+    # (0x61c9f02) and then to the parent (0x61c9f1d).
+    hit = (b"SliceTransform", [(lambda k: True, "earlier")])
+    miss = (b"SliceTransform", [(lambda k: False, "never")])
+    check("find continues past a non-matching type node",
+          m.find_registry(m.Registry(buckets=[hit, miss]), b"x") == "earlier")
+    check("find reaches the parent past a non-matching type node",
+          m.find_registry(m.Registry(
+              buckets=[miss], parent=m.Registry(buckets=[hit])),
+              b"x") == "earlier")
     check("find misses empty registry",
           m.find_registry(m.Registry(), b"prefix_extractor") is None)
 

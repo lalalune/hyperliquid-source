@@ -271,8 +271,6 @@ class CountedBase:
             _exact(selector_zero, "selector", 0xFF)
         use = _exact(self.use, "use count", 0xFFFFFFFF)
         weak = _exact(self.weak, "weak count", 0xFFFFFFFF)
-        if use == 0:
-            raise ValueError("release of a zero use count")
         if (use, weak) == (1, 1):
             # Hooks validate before the counts are zeroed.
             for hook in (self.dispose, self.destroy):
@@ -288,7 +286,8 @@ class CountedBase:
         old_use = use
         # selector_zero only chooses the atomic vs plain decrement;
         # the resulting count is the same either way.
-        self.use = old_use - 1
+        # The count is a dword, so a zero use count wraps.
+        self.use = (old_use - 1) & 0xFFFFFFFF
         if old_use == 1:
             dispose_helper(self)
             self.disposed = True
@@ -392,8 +391,9 @@ def find_registry(registry, key):
     """The registry find 0x61c9d70.
 
     Returns the create functor of the first entry whose predicate
-    matches the key inside the "SliceTransform" type node, or None
-    when nothing matches (the out std::function stays zeroed). If
+    matches the key inside a "SliceTransform" type node, or None
+    when nothing matches (the out std::function stays zeroed). A
+    type node without a matching entry does not end the walk. If
     the local registry is exhausted, the find recurses into the
     parent registry. The binary switches to a hash lookup when a
     bucket holds more than HASH_THRESHOLD (0x14) entries; the
@@ -413,7 +413,8 @@ def find_registry(registry, key):
             for predicate, functor in entries:
                 if predicate(key):
                     return functor
-            return None
+            # No entry matched: 0x61c9fb2 leaves the function empty
+            # and 0x61c9ef8 falls through to the next library.
         reg = reg.parent
     return None
 
