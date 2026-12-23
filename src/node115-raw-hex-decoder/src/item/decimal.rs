@@ -99,3 +99,47 @@ const POWERS: [f64; 309] = [
     1e293, 1e294, 1e295, 1e296, 1e297, 1e298, 1e299, 1e300, 1e301, 1e302, 1e303, 1e304, 1e305,
     1e306, 1e307, 1e308,
 ];
+
+/// Resume Integer::Exponent (scale zero) or Decimal::Exponent (retained
+/// scale). Both target parsers consume the marker and the first candidate
+/// digit even when that byte is invalid.
+pub fn exponent(rest: &mut &[u8], positive: bool, magnitude: u64, scale: i32) -> Decimal {
+    assert!(matches!(rest.first(), Some(b'e' | b'E')));
+    *rest = &rest[1..];
+    let subtract = rest.first() == Some(&b'-');
+    if matches!(rest.first(), Some(b'+' | b'-')) {
+        *rest = &rest[1..];
+    }
+    let Some((&first, tail)) = rest.split_first() else {
+        return Decimal::PeekError(5);
+    };
+    *rest = tail;
+    if !first.is_ascii_digit() {
+        return Decimal::PeekError(13);
+    }
+    let mut power = i32::from(first - b'0');
+    while let Some(&digit @ b'0'..=b'9') = rest.first() {
+        *rest = &rest[1..];
+        let Some(next) = power
+            .checked_mul(10)
+            .and_then(|v| v.checked_add(i32::from(digit - b'0')))
+        else {
+            // At 0x5c525c0 a positive overflow with nonzero significand
+            // reports immediately. Zero and underflow drain the digit run.
+            if !subtract && magnitude != 0 {
+                return Decimal::PeekError(14);
+            }
+            while matches!(rest.first(), Some(b'0'..=b'9')) {
+                *rest = &rest[1..];
+            }
+            return scaled(positive, 0, 0);
+        };
+        power = next;
+    }
+    let combined = if subtract {
+        scale.saturating_sub(power)
+    } else {
+        scale.saturating_add(power)
+    };
+    scaled(positive, magnitude, combined)
+}
