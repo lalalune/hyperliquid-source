@@ -1,0 +1,166 @@
+$ git rev-parse --short=10 HEAD
+6806f9fd61
+$ python3 research/work-items/RE-008-node115-consensus-unwind-join/join.py --write
+consensus first-party windows 656 bytes 304009
+equal             254 windows  108465 bytes
+not-built         298 windows  107293 bytes
+not-in-bulk        97 windows   86930 bytes
+padding             4 windows    1106 bytes
+build-failed        3 windows     215 bytes
+largest source packets without an equal unwind verdict:
+    18890 RE-008-i3926-global-vote-53b2db0
+    11776 RE-008-node115-consensus-identity-batch-17
+    11626 RE-008-i3926-mempool-event-reports
+    11146 RE-008-alt-consensus-writers
+    11008 RE-001-node115-foundation-value-state-visit-seq
+     7417 RE-008-alt-consensus-encode
+     6140 RE-001-node115-exact-copy-registration
+     5904 RE-008-node115-consensus-error-serialize
+     5702 RE-008-node115-consensus-identity-batch-15
+     5469 RE-008-i3926-consensus-relocations-wave3-115
+     5240 RE-008-node115-consensus-identity-batch-18
+     3972 RE-008-node115-consensus-error-ref-debug
+     3967 RE-008-node115-error-debug
+     3641 RE-008-node115-consensus-identity-batch-23
+     3547 RE-008-node115-consensus-identity-batch-24
+$ python3 research/work-items/RE-008-node115-consensus-unwind-join/join.py
+rows changed since join.tsv: 0 removed, 0 added
+
+$ python3 research/work-items/RE-002-node115-unwind-comparison/compare.py --build research/work-items/RE-008-node115-consensus-error-serialize/harness --jobs 3
+{"name": "research/work-items/RE-008-node115-consensus-error-serialize/harness", "functions": 4043, "bound": 3017, "new_windows": 3630, "new_equal": 3612, "seconds": 34, "note": ""}
+$ python3 research/work-items/RE-002-node115-unwind-comparison/compare.py --build <the other 44 lines of crates.txt> --jobs 3
+{"name": "research/work-items/RE-008-i3926-consensus-l1map-drops-wave2/consensus_drops_harness", "functions": 3983, "bound": 2947, "new_windows": 282, "new_equal": 281, "seconds": 32, "note": ""}
+{"name": "research/work-items/RE-008-i3926-core-logic-wave1/consensus_harness", "functions": 644, "bound": 499, "new_windows": 274, "new_equal": 274, "seconds": 3, "note": ""}
+{"name": "research/work-items/RE-008-i3926-unjailed-stake-find-map", "functions": 505, "bound": 359, "new_windows": 13, "new_equal": 13, "seconds": 3, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-anyhow-result-string-drop-bytes", "functions": 4010, "bound": 3017, "new_windows": 230, "new_equal": 229, "seconds": 31, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-arcinner-2c8e830/sync-manifest", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "error: can't find lib `blocking` at path `research/work-items/RE-008-node115-consensus-arcinner-2c8e830/sync-manifest/lib.rs`"}
+{"name": "research/work-items/RE-008-node115-consensus-arc-pair-enum-drop-bytes", "functions": 506, "bound": 464, "new_windows": 12, "new_equal": 6, "seconds": 2, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-async-block-future-drop-bytes", "functions": 1439, "bound": 993, "new_windows": 1387, "new_equal": 1369, "seconds": 9, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-composite-drop-5a5ba50", "functions": 597, "bound": 482, "new_windows": 38, "new_equal": 38, "seconds": 3, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-expected-vtables/crate", "functions": 521, "bound": 383, "new_windows": 490, "new_equal": 490, "seconds": 4, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-four-arc-drop-bytes", "functions": 505, "bound": 458, "new_windows": 0, "new_equal": 0, "seconds": 2, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-future-field-drop-bytes", "functions": 1465, "bound": 1005, "new_windows": 178, "new_equal": 157, "seconds": 3, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-high-execution-set-max/harness", "functions": 3940, "bound": 2934, "new_windows": 19, "new_equal": 19, "seconds": 30, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-high-proposer-order/harness", "functions": 500, "bound": 453, "new_windows": 4, "new_equal": 3, "seconds": 3, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-high-proposer-pivots/harness", "functions": 493, "bound": 453, "new_windows": 3, "new_equal": 3, "seconds": 3, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-high-task-links-drop", "functions": 580, "bound": 479, "new_windows": 50, "new_equal": 48, "seconds": 4, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-identity-batch-31/harness", "functions": 866, "bound": 554, "new_windows": 411, "new_equal": 407, "seconds": 5, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-identity-batch-32/harness", "functions": 1364, "bound": 1135, "new_windows": 11172, "new_equal": 11171, "seconds": 5, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-identity-batch-4", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 1, "note": "error: couldn't read `node/src/consensus/rpc.rs`: No such file or directory (os error 2)"}
+{"name": "research/work-items/RE-008-node115-consensus-joinhandle-future-drops-bytes", "functions": 487, "bound": 451, "new_windows": 4, "new_equal": 4, "seconds": 8, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-json-value-serialize/harness", "functions": 846, "bound": 671, "new_windows": 157, "new_equal": 158, "seconds": 4, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-liner-abbreviation-bytes", "functions": 512, "bound": 479, "new_windows": 0, "new_equal": 0, "seconds": 3, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-links-drop-bytes", "functions": 556, "bound": 490, "new_windows": 8, "new_equal": 8, "seconds": 3, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-loaded-result-drop-bytes", "functions": 693, "bound": 525, "new_windows": 430, "new_equal": 433, "seconds": 3, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-locations/probe-src", "functions": 17, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-low-certificate-runs", "functions": 487, "bound": 453, "new_windows": 4, "new_equal": 4, "seconds": 2, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-low-proposal-order", "functions": 497, "bound": 455, "new_windows": 6, "new_equal": 2, "seconds": 3, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-low-ring-lower-bound", "functions": 486, "bound": 451, "new_windows": 1, "new_equal": 0, "seconds": 4, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-low-status-cleanup", "functions": 488, "bound": 455, "new_windows": 5, "new_equal": 5, "seconds": 4, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-nested-arc-enum-drop-bytes", "functions": 558, "bound": 500, "new_windows": 0, "new_equal": 1, "seconds": 3, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-nested-future-drop-bytes", "functions": 1666, "bound": 1075, "new_windows": 113, "new_equal": 135, "seconds": 4, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-nested-qc-decision-bytes", "functions": 545, "bound": 483, "new_windows": 3, "new_equal": 3, "seconds": 3, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-number-fields", "functions": 389, "bound": 89, "new_windows": 139, "new_equal": 140, "seconds": 4, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-qc-error-drop-bytes", "functions": 490, "bound": 458, "new_windows": 1, "new_equal": 1, "seconds": 4, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-qc-error-drop-cgu16-bytes", "functions": 490, "bound": 458, "new_windows": 0, "new_equal": 0, "seconds": 3, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-receiver-arc-drop-bytes", "functions": 588, "bound": 520, "new_windows": 0, "new_equal": 0, "seconds": 3, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-referenced-helpers", "functions": 254, "bound": 41, "new_windows": 10, "new_equal": 10, "seconds": 2, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-sender-arc-drop-bytes", "functions": 585, "bound": 519, "new_windows": 0, "new_equal": 0, "seconds": 3, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-stage-debug-forwarder/harness", "functions": 1006, "bound": 728, "new_windows": 22, "new_equal": 22, "seconds": 3, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-time-debug/harness", "functions": 3922, "bound": 2949, "new_windows": 4, "new_equal": 4, "seconds": 34, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-vecdeque-iter-bytes", "functions": 561, "bound": 467, "new_windows": 37, "new_equal": 37, "seconds": 3, "note": ""}
+{"name": "research/work-items/RE-008-node115-consensus-writer-depth", "functions": 462, "bound": 413, "new_windows": 0, "new_equal": 0, "seconds": 3, "note": ""}
+{"name": "research/work-items/RE-009-node115-ed25519-consensus-verify", "functions": 3966, "bound": 2961, "new_windows": 60, "new_equal": 57, "seconds": 33, "note": ""}
+{"name": "research/work-items/RE-012-node115-consensus-l1map-get-p01/harness", "functions": 496, "bound": 359, "new_windows": 29, "new_equal": 28, "seconds": 2, "note": ""}
+{"name": "research/work-items/RE-012-node115-transport-consensus-decode", "functions": 4462, "bound": 3234, "new_windows": 64, "new_equal": 56, "seconds": 34, "note": ""}
+$ python3 research/work-items/RE-008-node115-consensus-unwind-join/supplement.py
+start	size	before	unwind	compiled_record	harness	symbol	literal_bytes
+24ae640	67	not-built	equal	b120039e4e029727	research/work-items/RE-008-node115-consensus-low-status-cleanup	_ZN4core3ptr48drop_in_place$LT$status_cleanup..ServerValue$GT$17he23914b5282f8122E	59
+2a9dea0	41	not-built	equal	fddab9bf139b5fd4	research/work-items/RE-008-node115-consensus-low-status-cleanup	_ZN4core3ptr47drop_in_place$LT$status_cleanup..StatusTail$GT$17haf0b0faa268a4d68E	37
+2aa6980	62	build-failed	equal	ff77a915bb9594e4	research/work-items/RE-008-node115-consensus-joinhandle-future-drops-bytes	_ZN4core3ptr86drop_in_place$LT$joinhandle_future_drops..spawned_job..$u7b$$u7b$closure$u7d$$u7d$$GT$17hd15f65dff0ceeb5bE	58
+2ab6020	199	padding	equal	e7aaca8479cad9c2	research/work-items/RE-008-node115-consensus-async-block-future-drop-bytes	_ZN4core3ptr47drop_in_place$LT$async_block_future_drop..S$GT$17h018a1fea938e90e2E	159
+2abcca0	69	build-failed	equal	00972fbe5e88b2fa	research/work-items/RE-008-node115-consensus-joinhandle-future-drops-bytes	_ZN4core3ptr92drop_in_place$LT$joinhandle_future_drops..spawned_job_outer..$u7b$$u7b$closure$u7d$$u7d$$GT$17hb56186dadd5fde21E	65
+2c8b0a0	41	not-built	equal	fddab9bf139b5fd4	research/work-items/RE-008-node115-consensus-low-status-cleanup	_ZN4core3ptr47drop_in_place$LT$status_cleanup..StatusTail$GT$17haf0b0faa268a4d68E	37
+2c9b0e0	199	padding	equal	e7aaca8479cad9c2	research/work-items/RE-008-node115-consensus-async-block-future-drop-bytes	_ZN4core3ptr47drop_in_place$LT$async_block_future_drop..S$GT$17h018a1fea938e90e2E	159
+2cacbe0	240	not-built	equal	c3bb5dea3046d0ef	research/work-items/RE-012-node115-consensus-l1map-get-p01/harness	_ZN5l1get3v325Owner3get17hea0cefc15356b972E	236
+2caccd0	222	not-built	padding	fb5fe7760b1ed1f3	research/work-items/RE-012-node115-consensus-l1map-get-p01/harness	_ZN5l1get3v125Owner3get17he580f444b211ade3E	218
+2cb1e00	161	not-built	equal	58a9852010f3ba21	research/work-items/RE-008-node115-consensus-identity-batch-32/harness	_ZN22consensus_json_batch321_91_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$consensus_json_batch32..SentryIps$GT$11deserialize17hf5ebd977d93b0ea1E	145
+2ddea00	41	not-built	equal	fddab9bf139b5fd4	research/work-items/RE-008-node115-consensus-low-status-cleanup	_ZN4core3ptr47drop_in_place$LT$status_cleanup..StatusTail$GT$17haf0b0faa268a4d68E	37
+4c29a20	238	not-built	equal	fed7715690ef1ff6	research/work-items/RE-008-node115-consensus-composite-drop-5a5ba50	_ZN4core3ptr114drop_in_place$LT$links_up..Counted$LT$tokio..sync..mpsc..unbounded..UnboundedSender$LT$links_up..Frame$GT$$GT$$GT$17h449b5e1b81d8449dE	206
+4de6f50	238	not-built	equal	fed7715690ef1ff6	research/work-items/RE-008-node115-consensus-composite-drop-5a5ba50	_ZN4core3ptr114drop_in_place$LT$links_up..Counted$LT$tokio..sync..mpsc..unbounded..UnboundedSender$LT$links_up..Frame$GT$$GT$$GT$17h449b5e1b81d8449dE	206
+4de74b0	238	not-built	equal	fed7715690ef1ff6	research/work-items/RE-008-node115-consensus-composite-drop-5a5ba50	_ZN4core3ptr114drop_in_place$LT$links_up..Counted$LT$tokio..sync..mpsc..unbounded..UnboundedSender$LT$links_up..Frame$GT$$GT$$GT$17h449b5e1b81d8449dE	206
+4ec9dc0	574	not-built	equal	a67a7815896b2fcf	research/work-items/RE-008-node115-consensus-identity-batch-32/harness	_ZN89_$LT$consensus_json_batch32..RoundAdvanceReason$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17hd3080bdafbb0b1cfE	482
+4f35570	238	not-built	equal	fed7715690ef1ff6	research/work-items/RE-008-node115-consensus-composite-drop-5a5ba50	_ZN4core3ptr114drop_in_place$LT$links_up..Counted$LT$tokio..sync..mpsc..unbounded..UnboundedSender$LT$links_up..Frame$GT$$GT$$GT$17h449b5e1b81d8449dE	206
+51af5c0	238	not-built	equal	fed7715690ef1ff6	research/work-items/RE-008-node115-consensus-composite-drop-5a5ba50	_ZN4core3ptr114drop_in_place$LT$links_up..Counted$LT$tokio..sync..mpsc..unbounded..UnboundedSender$LT$links_up..Frame$GT$$GT$$GT$17h449b5e1b81d8449dE	206
+543ec80	455	not-in-bulk	equal	4c6b4310d6cfa62a	research/work-items/RE-008-i3926-unjailed-stake-find-map	_ZN4core4iter6traits8iterator8Iterator8find_map17ha6b87a51f2d44579E	447
+57d6fe0	238	not-built	equal	fed7715690ef1ff6	research/work-items/RE-008-node115-consensus-composite-drop-5a5ba50	_ZN4core3ptr114drop_in_place$LT$links_up..Counted$LT$tokio..sync..mpsc..unbounded..UnboundedSender$LT$links_up..Frame$GT$$GT$$GT$17h449b5e1b81d8449dE	206
+595f490	441	not-built	equal	94a2dcc31129d9a0	research/work-items/RE-008-node115-consensus-identity-batch-32/harness	_ZN91_$LT$consensus_json_batch32..ConsensusEpochStakes$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h125033fa2c792fe6E	385
+595f650	557	not-built	padding	c7c2e99cc2c8ec11	research/work-items/RE-008-node115-consensus-identity-batch-32/harness	_ZN91_$LT$consensus_json_batch32..ConsensusVotePayload$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17hff87d961decfd999E	469
+5960990	392	not-in-bulk	equal	9e2c82120fe7bdfe	research/work-items/RE-008-node115-consensus-time-debug/harness	_ZN63_$LT$consensus_time_debug..Time$u20$as$u20$core..fmt..Debug$GT$3fmt17h6f7d2ac46979d1bbE	352
+5a3a1e0	222	not-built	equal	78236b4336318b74	research/work-items/RE-008-node115-consensus-composite-drop-5a5ba50	_ZN4core3ptr49drop_in_place$LT$composite_drop_5a5ba50..Pair$GT$17hc88e3f252e343c6dE	194
+5a3bd30	84	not-built	equal	763cb89277f05be4	research/work-items/RE-008-node115-consensus-links-drop-bytes	_ZN4core3ptr114drop_in_place$LT$links_up..Counted$LT$tokio..sync..mpsc..unbounded..UnboundedSender$LT$links_up..Frame$GT$$GT$$GT$17h68887dd74b4a92ebE	68
+5a3bd90	222	not-built	equal	78236b4336318b74	research/work-items/RE-008-node115-consensus-composite-drop-5a5ba50	_ZN4core3ptr49drop_in_place$LT$composite_drop_5a5ba50..Pair$GT$17hc88e3f252e343c6dE	194
+5a3db20	171	not-built	equal	e087cdfb384359f4	research/work-items/RE-008-node115-consensus-composite-drop-5a5ba50	_ZN4core3ptr90drop_in_place$LT$tokio..sync..mpsc..unbounded..UnboundedSender$LT$sender_arc_up..M$GT$$GT$17he0a22f043f44290bE	151
+5a41b00	41	not-built	equal	fddab9bf139b5fd4	research/work-items/RE-008-node115-consensus-low-status-cleanup	_ZN4core3ptr47drop_in_place$LT$status_cleanup..StatusTail$GT$17haf0b0faa268a4d68E	37
+5a47480	119	not-built	equal	941b7bf76b9fc160	research/work-items/RE-008-node115-consensus-high-task-links-drop	_ZN4core3ptr217drop_in_place$LT$$LT$tokio..sync..mpsc..chan..Rx$LT$T$C$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..$u7b$$u7b$closure$u7d$$u7d$..Guard$LT$messages..model..Stored$C$tokio..sync..mpsc..unbounded..Semaphore$GT$$GT$17h4c5344f0fe44cf8cE	103
+5a50500	222	not-built	equal	78236b4336318b74	research/work-items/RE-008-node115-consensus-composite-drop-5a5ba50	_ZN4core3ptr49drop_in_place$LT$composite_drop_5a5ba50..Pair$GT$17hc88e3f252e343c6dE	194
+5a55620	222	not-built	equal	78236b4336318b74	research/work-items/RE-008-node115-consensus-composite-drop-5a5ba50	_ZN4core3ptr49drop_in_place$LT$composite_drop_5a5ba50..Pair$GT$17hc88e3f252e343c6dE	194
+5a56dc0	84	not-built	equal	763cb89277f05be4	research/work-items/RE-008-node115-consensus-links-drop-bytes	_ZN4core3ptr114drop_in_place$LT$links_up..Counted$LT$tokio..sync..mpsc..unbounded..UnboundedSender$LT$links_up..Frame$GT$$GT$$GT$17h68887dd74b4a92ebE	68
+5a5a2a0	84	build-failed	equal	763cb89277f05be4	research/work-items/RE-008-node115-consensus-links-drop-bytes	_ZN4core3ptr114drop_in_place$LT$links_up..Counted$LT$tokio..sync..mpsc..unbounded..UnboundedSender$LT$links_up..Frame$GT$$GT$$GT$17h68887dd74b4a92ebE	68
+5a758f0	5904	not-in-bulk	equal	7b3b3e09334accde	research/work-items/RE-008-node115-consensus-error-serialize/harness	_ZN4cons1_68_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$cons..Error$GT$9serialize17hd6d28044011f5009E	4876
+5aab740	192	not-built	equal	581403c2c5376cb3	research/work-items/RE-008-node115-consensus-high-task-links-drop	_ZN82_$LT$tokio..sync..mpsc..chan..Rx$LT$T$C$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop28_$u7b$$u7b$closure$u7d$$u7d$18Guard$LT$T$C$S$GT$5drain17he2a5332ab92cf065E	172
+5aaba30	184	not-built	equal	4f71609ee0b57f81	research/work-items/RE-008-node115-consensus-high-task-links-drop	_ZN82_$LT$tokio..sync..mpsc..chan..Rx$LT$T$C$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop28_$u7b$$u7b$closure$u7d$$u7d$18Guard$LT$T$C$S$GT$5drain17h36863da17df5caa7E	164
+5b0a910	238	not-built	equal	fed7715690ef1ff6	research/work-items/RE-008-node115-consensus-composite-drop-5a5ba50	_ZN4core3ptr114drop_in_place$LT$links_up..Counted$LT$tokio..sync..mpsc..unbounded..UnboundedSender$LT$links_up..Frame$GT$$GT$$GT$17h449b5e1b81d8449dE	206
+$ supplement summary
+('not-built', 'equal') 26 windows 5035 bytes
+('build-failed', 'equal') 3 windows 215 bytes
+('padding', 'equal') 2 windows 398 bytes
+('not-built', 'padding') 2 windows 779 bytes
+('not-in-bulk', 'equal') 3 windows 6751 bytes
+
+$ for the probe packets error-debug, consensus-error-ref-debug, certificate-signers: build.sh, then compare.py --objects <packet> <its work dir>
+== error-debug
+build 0
+{"name": "research/work-items/RE-008-node115-error-debug", "functions": 2080, "bound": 1923, "new_windows": 97, "new_equal": 97, "seconds": 0, "note": ""}
+== consensus-error-ref-debug
+build 0
+{"name": "research/work-items/RE-008-node115-consensus-error-ref-debug", "functions": 2081, "bound": 1923, "new_windows": 1, "new_equal": 1, "seconds": 0, "note": ""}
+== certificate-signers
+build 1
+{"name": "research/work-items/RE-008-node115-certificate-signers", "functions": 364, "bound": 110, "new_windows": 40, "new_equal": 40, "seconds": 0, "note": ""}
+(certificate-signers build.sh: its census.py check stopped with ValueError: anon.0888cc2c42d6e12d3ca023e69f7d1979.3.llvm.5502241175064832215; the objects were already written)
+$ python3 research/work-items/RE-008-node115-consensus-unwind-join/supplement.py  (summary)
+('not-built', 'equal') 35 windows 7126 bytes
+('build-failed', 'equal') 3 windows 215 bytes
+('padding', 'equal') 2 windows 398 bytes
+('not-built', 'padding') 2 windows 779 bytes
+('not-in-bulk', 'equal') 7 windows 17318 bytes
+
+$ for the five packets: build.sh <out>, then compare.py --objects <packet> <out>
+25 objs
+{"name": "research/work-items/RE-008-i3926-quorum-count-595bc40", "functions": 88, "bound": 56, "new_windows": 1, "new_equal": 1, "seconds": 0, "note": ""}
+410 objs
+{"name": "research/work-items/RE-008-i3926-heartbeat-init-5a71aa0", "functions": 6218, "bound": 4897, "new_windows": 25, "new_equal": 23, "seconds": 0, "note": ""}
+287 objs
+{"name": "research/work-items/RE-008-i3926-heartbeat-pair-5a71d90", "functions": 4507, "bound": 3339, "new_windows": 93, "new_equal": 91, "seconds": 0, "note": ""}
+268 objs
+{"name": "research/work-items/RE-008-i3926-heartbeat-setup-5a71ee0", "functions": 4498, "bound": 3195, "new_windows": 33, "new_equal": 34, "seconds": 0, "note": ""}
+467 objs
+{"name": "research/work-items/RE-008-i3926-heartbeat-joint-5a327a0", "functions": 6618, "bound": 4965, "new_windows": 75, "new_equal": 75, "seconds": 0, "note": ""}
+$ python3 research/work-items/RE-008-node115-consensus-unwind-join/supplement.py  (summary)
+('not-built', 'equal') 35 windows 7126 bytes
+('build-failed', 'equal') 3 windows 215 bytes
+('padding', 'equal') 2 windows 398 bytes
+('not-built', 'padding') 2 windows 779 bytes
+('not-in-bulk', 'equal') 11 windows 20823 bytes
+
+$ bash research/work-items/RE-008-i3926-stake-members-595c270/build.sh <out>; compare.py --objects research/work-items/RE-008-i3926-stake-members-595c270 <out>
+{"name": "research/work-items/RE-008-i3926-stake-members-595c270", "functions": 1944, "bound": 1502, "new_windows": 158, "new_equal": 147, "seconds": 0, "note": ""}
+$ python3 research/work-items/RE-008-node115-consensus-unwind-join/supplement.py --write
+$ python3 research/work-items/RE-008-node115-consensus-unwind-join/summary.py   (one row per window; earlier summaries above counted rows)
+('build-failed', 'equal') 3 windows 215 bytes
+('not-built', 'equal') 39 windows 10673 bytes
+('not-built', 'padding') 2 windows 779 bytes
+('not-in-bulk', 'equal') 12 windows 21127 bytes
+('padding', 'equal') 2 windows 398 bytes
+equal windows 56 bytes 32413

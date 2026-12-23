@@ -107,10 +107,15 @@ def compare(row, src, dst):
                 raw_equal_bytes=len(src)-len(diff))
 
 
+_SYSROOT = subprocess.check_output(["rustc", "+1.95.0", "--print", "sysroot"], text=True).strip()
+_COMMIT = re.search(r"commit-hash: (\S+)", subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True))[1]
+# With rust-src installed rustc names inlined std code by its local path; map it back to the /rustc/<commit> name of #115.
+REMAP = f"--remap-path-prefix={_SYSROOT}/lib/rustlib/src/rust=/rustc/{_COMMIT}"
+
 def build():
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         env = dict(os.environ, CARGO_HOME=tmp + "/home", CARGO_TARGET_DIR=tmp + "/target",
-                   RUSTFLAGS="-C symbol-mangling-version=v0")
+                   RUSTFLAGS="-C symbol-mangling-version=v0 " + REMAP)
         subprocess.run(["cargo", "+1.95.0", "rustc", "--bin", "execution_set_max", "--release",
                         "--offline", "--locked", "--", "-C", "link-arg=-Wl,--emit-relocs"],
                        cwd=HERE / "harness", env=env, check=True)
