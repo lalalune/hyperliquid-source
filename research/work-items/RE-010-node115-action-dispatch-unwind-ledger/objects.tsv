@@ -48,6 +48,7 @@ start	result	record	symbol	packet
 0x27048a0	equal	017267b1b43dd301	_ZN103_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4fold17hdba16024db96369bE	RE-010-node115-callers-and-handler-twins-wave3
 0x273fd20	equal	2e81b6cd844a33e6	_ZN14admission_keys17dex0_insert_entry17hb387ea2f79d5dc40E	RE-010-i3924-action-dispatch-admission-keys-wave1
 0x273fdb0	equal	a1afbac89c41dd7c	_ZN2rw36validator_l1_update_reference_oracle17hbf30dbda7f837035E	RE-010-node115-result-wrap-handlers
+0x277eab0	equal	89dce694f09e362f	_ZN4core3ptr67drop_in_place$LT$node115_alt_trading_action_deserialize..Action$GT$17h6c472e73e48d0d1eE	RE-005-node115-action-drop-partitions
 0x2784740	equal	2eb1ef19da8d795f	_ZN4core4iter8adapters11try_process17h283ec53142d0c6feE	RE-010-node115-selection-collectors
 0x27848b0	equal	2eb1ef19da8d795f	_ZN4core4iter8adapters11try_process17h283ec53142d0c6feE	RE-010-node115-selection-collectors
 0x27852b0	equal	2eb1ef19da8d795f	_ZN4core4iter8adapters11try_process17h283ec53142d0c6feE	RE-010-node115-selection-collectors
@@ -196,6 +197,7 @@ start	result	record	symbol	packet
 0x4d90ba0	equal	4df5608d88b520e9	_ZN6groups6router5check17h3222619db53836f4E	RE-010-node115-nested-group-selection
 0x4d90d40	equal	4df5608d88b520e9	_ZN6groups6router5check17h3222619db53836f4E	RE-010-node115-nested-group-selection
 0x4dbfd70	equal	9e0a7090300c91e8	_ZN4base3l1x18L1Map$LT$K$C$V$GT$9from_rows17h0a6f20f892294f46E	RE-010-node115-reassess-rows
+0x4ddd750	equal	aa4ba0dc1862fbfb	_RNvMs_NtCs2XOwHsUy2gh_4rows6l1_mapINtB4_5L1MapAhj14_NtNtCslNYArtu3iFV_5alloc6string6StringE6removeCsaFHUOIlW0wD_6driver	RE-010-node115-i3924-step2-a
 0x4e0bee0	equal	20b493d691c33667	_ZN13borrow_fields8proposal17hfedbe056cd91afaeE	RE-001-node115-state-reply-fields
 0x4e0c110	equal	19fb493bca45b082	_ZN13borrow_fields7delayed17ha566bf9e2263bde2E	RE-001-node115-state-reply-fields
 0x4e0c590	equal	3ad2d357b562a2ea	_ZN13borrow_fields13delayed_owned17h2ce36015b4e887d3E	RE-001-i3925-p01-delayed-owned-data
@@ -265,6 +267,7 @@ start	result	record	symbol	packet
 0x51b6c20	equal	0a3f01c41be9dfe5	_ZN4core3ptr32drop_in_place$LT$events..Row$GT$17h9cdf341fa4cba146E	RE-010-node115-event-log-callers
 0x51c1890	equal	698f2b7b3133e4ff	_ZN4core3ptr34drop_in_place$LT$events..Event$GT$17hc0070749c74b20efE	RE-010-node115-event-log-callers
 0x51c5e50	padding	0da34d1ea612cc1f	_ZN4core3ptr37drop_in_place$LT$liquidate..State$GT$17ha76f1acdc872c366E	RE-010-node115-liquidation-drop
+0x51d7a30	equal	cdf7ffeb7e1c5d01	_RINvMsi_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB6_8BTreeMapAhj14_NtNtBc_6string6StringE6removeB18_ECsaFHUOIlW0wD_6driver	RE-010-node115-i3924-step2-a
 0x5208370	equal	2a0144aa2e622667	_ZN5probe12cancel_timed17h001f1289844ed65fE	RE-010-node115-cancel-wrappers
 0x5208530	equal	2a0144aa2e622667	_ZN5probe12cancel_timed17h001f1289844ed65fE	RE-010-node115-cancel-wrappers
 0x52086f0	equal	a4bac64bab9542c3	_ZN5roots6cancel17h8972f20047a51642E	RE-010-node115-selector-limits
@@ -462,11 +465,15 @@ start	result	record	symbol	packet
 0x55770e0	equal	e12997454620f8e0	_ZN5probe14number_request17hf7149ec3396237e8E	RE-010-node115-request-builders
 0x55772d0	equal	e12997454620f8e0	_ZN5probe14number_request17hf7149ec3396237e8E	RE-010-node115-request-builders
 0x557dd70	equal	20e5b8ae8bf1aa84	_ZN13endpoint_keys13endpoint_keys17ha3347fcff1b030f3E	RE-010-node115-dispatch-low-endpoint-keys
+0x55883a0	equal	d43cb888a3728e5f	_RNvCs9qXl5X00g7D_6pr_dex7refresh	RE-007-i3920-pdi-refresh
+0x5588670	equal	d43cb888a3728e5f	_RNvCs9qXl5X00g7D_6pr_dex7refresh	RE-007-i3920-pdi-refresh
 0x55ba3c0	equal	bf54913bf89e0e39	_ZN9admission5guard17h750ed13b3f0eb4e9E	RE-010-node115-deploy-admission
 0x55bd190	equal	b472f3b7e72cae56	_ZN3app7parsers15parse_perp_only17h5c3aecb77858303eE	RE-010-i3924-action-dispatch-perp-coin-parsers-wave4
 0x55bd370	equal	b472f3b7e72cae56	_ZN3app7parsers15parse_perp_only17h301a9819998fd324E	RE-010-i3924-action-dispatch-perp-coin-parsers-wave4
 0x55bd550	equal	355077082569c655	_ZN3app7parsers15parse_perp_coin17h7a122a9e7c0b3c4bE	RE-010-i3924-action-dispatch-perp-coin-parsers-wave4
 0x55bd6b0	equal	355077082569c655	_ZN3app7parsers15parse_perp_coin17h81dc283eeffa15c5E	RE-010-i3924-action-dispatch-perp-coin-parsers-wave4
+0x55be990	equal	c7cdcb8fa0dc7761	_ZN2wp4wrap17h86e287c59e6a0ce7E	RE-026-i3924-two-map-wrapper
+0x55bec50	equal	c7cdcb8fa0dc7761	_ZN2wp4wrap17h86e287c59e6a0ce7E	RE-026-i3924-two-map-wrapper
 0x55cae20	equal	c155a33afc576125	central	RE-010-node115-dispatch-spot-pairs
 0x55caf60	equal	c155a33afc576125	central	RE-010-node115-dispatch-spot-pairs
 0x55cb700	equal	226d39beab037a36	deploy	RE-010-node115-spot-deploy-optional
