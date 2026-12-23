@@ -247,5 +247,55 @@ class DeletedModuleFieldTests(unittest.TestCase):
             finally:
                 setattr(tool, field, saved)
 
+
+class PinnedConstants2245Test(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2245(self):
+        # MASK=255 refused m_uint 256 at a byte width; NICHE=0
+        # dropped the entry array header (01 02, no 0x92);
+        # HEAP_BASE/STACK_TOP/CLOBBER rebound moved the heap,
+        # the stack-garbage window and the stub clobber word.
+        def clobbered():
+            machine = tool.Machine(None, set(), {}, {}, set())
+            machine.call_stub(lambda m, a: None)
+            return machine.regs[0]
+        def entry_buf():
+            vec = tool.Vec(64, b'')
+            tool.m_entry(2, 1, 2, vec, [])
+            return bytes(vec.buf)
+        def uint_buf():
+            vec = tool.Vec(64, b'')
+            tool.m_uint(vec, 256, [])
+            return bytes(vec.buf)
+        saved = {name: getattr(tool, name) for name in (
+            'MASK', 'NICHE', 'HEAP_BASE', 'STACK_TOP', 'CLOBBER')}
+        try:
+            for field, bad, call in (
+                    ('MASK', 255, uint_buf),
+                    ('NICHE', 0, entry_buf),
+                    ('HEAP_BASE', 0, lambda: tool.Machine(
+                        None, set(), {}, {}, set())),
+                    ('STACK_TOP', 0x1000, lambda: tool.Machine(
+                        None, set(), {}, {}, set())),
+                    ('CLOBBER', 0, clobbered)):
+                setattr(tool, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        call()
+                finally:
+                    setattr(tool, field, saved[field])
+        finally:
+            for name, value in saved.items():
+                setattr(tool, name, value)
+        self.assertEqual(uint_buf(), b'\xcd\x01\x00')
+        self.assertEqual(entry_buf(), b'\x92\x01\x02')
+
+        self.assertEqual(tool.Rng(1).s, 0x9E3779B97F4A7C16)
+        machine = tool.Machine(None, set(), {}, {}, set())
+        self.assertEqual(machine.heap, 805306368)
+        self.assertEqual(max(machine.mem), 2130706432 - 1)
+        machine.call_stub(lambda m, a: None)
+        self.assertEqual(machine.regs[0], 6655295901103053916)
+
 if __name__ == '__main__':
     unittest.main()
