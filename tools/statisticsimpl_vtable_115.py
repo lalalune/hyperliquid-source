@@ -556,7 +556,7 @@ class Status:
         self.code = code
 
     def ok(self):
-        return self.code == 0
+        return (self.code & 0xFF) == 0
 
 
 class StatisticsImpl:
@@ -628,7 +628,10 @@ class StatisticsImpl:
             if seed is None:
                 raise ValueError("fallback shard pick needs a ThreadSeed")
             picked = seed.next_state()
-        return picked & ((1 << self.shard_bits) - 1)
+        # record_tick.txt 0x606fbd7 / record_hist.txt 0x606ff21: 32-bit shl %cl,%edx (& 31).
+        shift = (self.shard_bits & 0xFFFFFFFF) & 31
+        mask = (((1 << shift) & 0xFFFFFFFF) - 1) & 0xFFFFFFFF
+        return (picked & 0xFFFFFFFF) & mask
 
     def _lock(self):
         self.lock_depth += 1
@@ -705,8 +708,13 @@ class StatisticsImpl:
         tid = ticker_id & 0xFFFFFFFF
         value &= MASK64
         self.shards[0].tickers[tid] = value
-        for shard in self.shards[1:]:
-            shard.tickers[tid] = 0
+        # set_core.txt 0x6070ad5..0x6070ada: mov 0x68(%rdi),%eax; test %eax,%eax; je 0x6070b1a.
+        bits = self.shard_bits & 0xFFFFFFFF
+        if bits == 0:
+            return
+        limit = min(len(self.shards), 1 << (bits & 63))
+        for idx in range(1, limit):
+            self.shards[idx].tickers[tid] = 0
 
     # -- slot 0xb8: locked set ticker -------------------------------
     def set_ticker(self, ticker_id, value):
