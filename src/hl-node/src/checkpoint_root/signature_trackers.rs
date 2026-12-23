@@ -37,10 +37,14 @@ impl<'a> Reader<'a> {
         if size == 0 {
             return Some(&[]);
         }
+        self.allocation(id)?.get(..size)
+    }
+
+    pub(super) fn allocation(&mut self, id: u64) -> Option<&'a [u8]> {
         if id == 0 || !self.used.insert(id) {
             return None;
         }
-        self.inputs.get(&id)?.get(..size)
+        self.inputs.get(&id).copied()
     }
 
     pub(super) fn vector(&mut self, field: &[u8], width: usize) -> Option<&'a [u8]> {
