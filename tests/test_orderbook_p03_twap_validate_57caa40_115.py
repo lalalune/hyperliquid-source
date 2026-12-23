@@ -10,7 +10,7 @@ sys.path.insert(0, str(REPO / 'tools'))
 import byte_progress
 import elf_index
 
-IDS = {a: 'node115-fp-orderbook-p03-twap-validate-%x' % a for a in (0x57CAA40, 0x57CA550, 0x22E5C90)}
+IDS = {a: 'node115-fp-orderbook-p03-twap-validate-%x' % a for a in (0x57CAA40, 0x57CA550, 0x22E5C90, 0x57CAF30)}
 
 
 class OrderbookTwapValidate115(unittest.TestCase):
@@ -23,7 +23,7 @@ class OrderbookTwapValidate115(unittest.TestCase):
         blob = (PACKET / 'bodies.bin').read_bytes()
         windows = byte_progress.load_registry(REPO)['windows']
         self.assertEqual([(r['start'], r['end'] - r['start']) for r in data['records']],
-                         [(0x57CAA40, 1258), (0x57CA550, 1258), (0x22E5C90, 1258)])
+                         [(0x57CAA40, 1258), (0x57CA550, 1258), (0x22E5C90, 1258), (0x57CAF30, 1518)])
         for rec in data['records']:
             off = text['offset'] + rec['start'] - text['address']
             native = node[off:rec['end'] - rec['start'] + off]
@@ -36,7 +36,7 @@ class OrderbookTwapValidate115(unittest.TestCase):
             self.assertEqual(result['equal_non_relocation_bytes'], result['non_relocation_bytes'])
             hits = [w['id'] for w in windows if w['start'] < rec['end'] and w['end'] > rec['start']]
             self.assertEqual(hits, [IDS[rec['start']]])
-        self.assertEqual([sorted(c['body_bytes'].values()) for c in data['controls']], [[1258, 1258], [1258, 1258], [1262, 1262], [1255, 1255]])
+        self.assertEqual([sorted(c['body_bytes'].values()) for c in data['controls']], [[1258, 1258, 1518], [1258, 1258, 1518], [1262, 1262, 1522], [1255, 1255, 1515], [1258, 1258, 1515], [1258, 1258, 1514], [1258, 1258, 1527]])
 
 
 if __name__ == '__main__':

@@ -1098,6 +1098,33 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-fp-orderbook-p03-twap-validate-57caf30",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 92057392,
+   "end": 92058910,
+   "label": "Perp TWAP order validation: enabled flag, 5..10080 minutes, perp dex by asset/10000 (ok_or + unwrap), size from wire with sz decimals, HIP-3 order check, oracle price, price x size overflow, selection check, per-user open-TWAP limit (class-exempt), notional at least 1e8 and at most the dex cap, activation (mx_l::validate_perp; state layout ExL; caller 0x556d0b0); all non-relocation bytes equal (0x57caf30)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "81e37eac9a39f0307991398aa0e5baed26c9997ed4d729b6f9a972111e79086a",
+   "boundary_basis": "Full node #115 .text FDE body and whole rustc 1.95.0 STT_FUNC from an rlib (16 codegen units) linked with ThinLTO",
+   "evidence": "research/work-items/RE-006-node115-orderbook-p03-twap-validate-57caa40/compiled.json",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-twap-validate-57caa40/bodies.bin",
+    "encoding": "binary",
+    "offset": 2516,
+    "length": 1518,
+    "body_sha256": "41729ac39802c9df55f98e96f74a82d85a3f922ba079d8bfd42569e0cc5ba144"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-twap-validate-57caa40/compiled.json",
+    "pointer": [
+     "records",
+     3,
+     "relocations"
+    ]
+   }
   }
  ]
 }
