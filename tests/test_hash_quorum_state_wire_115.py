@@ -338,5 +338,18 @@ class HashQuorumStateWireSurrogateRenderTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 tool.render(bad)
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('MASK', lambda: tool.u64(1)), ('SHA115', lambda: tool.check_digest(b'')), ('STACK_TOP', lambda: tool.on_stack(0)), ('WORD_TAG', lambda: tool.desc_word(0))]
+        for field, call in cases:
+            saved = getattr(tool, field)
+            delattr(tool, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(tool, field, saved)
+
 if __name__ == '__main__':
     unittest.main()
