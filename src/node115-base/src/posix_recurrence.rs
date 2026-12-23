@@ -404,3 +404,74 @@ impl PosixOffset {
             .ok_or(FooterError::Rule)
     }
 }
+
+/// Selected TZif data after structural framing. Record contents and ordering
+/// are still unchecked. Version is the wire byte (NUL, '2' or '3').
+#[derive(Debug)]
+pub struct TzifBlock<'a> {
+    pub version: u8,
+    pub time_width: usize,
+    pub times: &'a [u8],
+    pub indices: &'a [u8],
+    pub types: &'a [u8],
+    pub names: &'a [u8],
+    pub leaps: &'a [u8],
+    pub standard: &'a [u8],
+    pub universal: &'a [u8],
+    pub footer: Option<&'a [u8]>,
+}
+
+impl<'a> TzifBlock<'a> {
+    /// Select the narrow block for v1, otherwise skip it and read the wide
+    /// block. Its version is checked independently of the first header.
+    pub fn select(bytes: &'a [u8]) -> Option<Self> {
+        let (first, rest) = Self::read(bytes, 4)?;
+        if first.version == 0 {
+            return rest.is_empty().then_some(first);
+        }
+        let (mut wide, tail) = Self::read(rest, 8)?;
+        wide.footer = Some(tail);
+        Some(wide)
+    }
+
+    fn read(bytes: &'a [u8], time_width: usize) -> Option<(Self, &'a [u8])> {
+        let (header, mut data) = bytes.split_at_checked(44)?;
+        let version = header[4];
+        if &header[..4] != b"TZif" || !matches!(version, 0 | b'2' | b'3') {
+            return None;
+        }
+        let mut counts = header[20..]
+            .chunks_exact(4)
+            .map(|word| u32::from_be_bytes(word.try_into().unwrap()) as usize);
+        let [utc, std, leap, time, kind, chars] = std::array::from_fn(|_| counts.next().unwrap());
+        if kind == 0 || chars == 0 || (utc != 0 && utc != kind) || (std != 0 && std != kind) {
+            return None;
+        }
+        let mut take = |count: usize, stride: usize| {
+            let (field, rest) = data.split_at_checked(count.checked_mul(stride)?)?;
+            data = rest;
+            Some(field)
+        };
+        let block = Self {
+            version,
+            time_width,
+            times: take(time, time_width)?,
+            indices: take(time, 1)?,
+            types: take(kind, 6)?,
+            names: take(chars, 1)?,
+            leaps: take(leap, time_width + 4)?,
+            standard: take(std, 1)?,
+            universal: take(utc, 1)?,
+            footer: None,
+        };
+        Some((block, data))
+    }
+
+    /// Parse the suffix without validating the transition table itself.
+    pub fn extra_rule(&self) -> Result<Option<PosixOffset>, FooterError> {
+        match self.footer {
+            None => Ok(None),
+            Some(bytes) => PosixOffset::from_tzif_footer(bytes, self.version == b'3'),
+        }
+    }
+}
