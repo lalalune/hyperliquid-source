@@ -1,5 +1,5 @@
 //! DelayedAction JSON framing at node #115 VA 0x1f5ab90.
-//! The caller supplies key and child readers and handles recursion limits.
+//! The caller supplies key and child readers.
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Field {
@@ -33,6 +33,7 @@ pub enum Syntax {
     KeyMustBeString = 0x11,
     TrailingComma = 0x15,
     TrailingCharacters = 0x16,
+    RecursionLimit = 0x18,
 }
 
 #[derive(Debug, Eq, PartialEq)]
@@ -376,5 +377,100 @@ mod object_tests {
                 Err(ObjectError::InvalidValueWidth(None))
             );
         }
+    }
+}
+
+/// None disables depth checks. A zero counter at entry is outside the
+/// normal reader contract (checked subtraction failure in the target).
+pub type Depth = Option<std::num::NonZeroU8>;
+
+#[derive(Debug, Eq, PartialEq)]
+pub enum EnvelopeError<E> {
+    Syntax(Syntax),
+    /// Native invalid-type handling is delegated at 0x1f5be96.
+    UnexpectedInput(u8),
+    Sequence(Error<E>),
+    Object(ObjectError<E>),
+}
+
+/// Read one DelayedAction container. Pass the reduced budget by value so
+/// siblings share the same allowance. Values in arrays start at the first
+/// non-space byte, while map values start immediately after the colon.
+/// The caller decodes quoted keys and consumes or skips one value per call.
+pub fn read_envelope<'a, E>(
+    input: &'a [u8],
+    depth: Depth,
+    key: impl FnMut(&'a [u8]) -> Result<(std::borrow::Cow<'a, [u8]>, usize), E>,
+    mut value: impl FnMut(Option<Field>, &'a [u8], Depth) -> Result<usize, E>,
+) -> Result<&'a [u8], EnvelopeError<E>> {
+    use EnvelopeError::{Syntax as Bad, UnexpectedInput};
+    let (opener, rest) = skip_space(input)
+        .split_first()
+        .ok_or(Bad(Syntax::EofInValue))?;
+    if !matches!(opener, b'[' | b'{') {
+        return Err(UnexpectedInput(*opener));
+    }
+    let nested = match depth {
+        None => None,
+        Some(n) => Some(std::num::NonZeroU8::new(n.get() - 1).ok_or(Bad(Syntax::RecursionLimit))?),
+    };
+    if *opener == b'[' {
+        read_sequence(rest, |field, s| value(Some(field), s, nested))
+            .map_err(EnvelopeError::Sequence)
+    } else {
+        read_map(rest, key, |field, s| value(field, s, nested)).map_err(EnvelopeError::Object)
+    }
+}
+
+#[cfg(test)]
+mod envelope_tests {
+    use super::*;
+    use std::{borrow::Cow, num::NonZeroU8};
+
+    #[test]
+    fn siblings_keep_the_same_budget_and_return_suffix() {
+        for s in [
+            &b" \t[0,0,0,0,0,0]!"[..],
+            &br#"{"user":0,"action":0,"id":0,"is_frontend":0,"expires_after":0,"broadcaster":0}!"#
+                [..],
+        ] {
+            let mut seen = Vec::new();
+            let tail = read_envelope(
+                s,
+                NonZeroU8::new(2),
+                |s| {
+                    let end = 1 + s[1..].iter().position(|b| *b == b'"').unwrap();
+                    Ok::<_, ()>((Cow::Borrowed(&s[1..end]), end + 1))
+                },
+                |field, rest, depth| {
+                    assert_eq!(depth, NonZeroU8::new(1));
+                    assert_eq!(rest[0], b'0');
+                    seen.push(field.unwrap());
+                    Ok(1)
+                },
+            );
+            assert_eq!(tail, Ok(&b"!"[..]));
+            assert_eq!(seen, ORDER);
+        }
+    }
+
+    #[test]
+    fn nested_limit_reaches_parent_as_child_error() {
+        let result = read_envelope(
+            b"[[]]",
+            NonZeroU8::new(2),
+            |_| panic!(),
+            |_, s, depth| {
+                read_envelope::<()>(s, depth, |_| panic!(), |_, _, _| panic!())
+                    .map(|tail| s.len() - tail.len())
+            },
+        );
+        assert_eq!(
+            result,
+            Err(EnvelopeError::Sequence(Error::Child(
+                Field::User,
+                EnvelopeError::Syntax(Syntax::RecursionLimit)
+            )))
+        );
     }
 }
