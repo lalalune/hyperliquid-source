@@ -1,0 +1,149 @@
+$ PROBE_TARGET=$TMPDIR/g1t python3 compare.py 4 16   (rustc 1.95.0, 2026-12-23T13:32Z)
+== codegen-units 4
+   526  <flatten::FlattenCompat<_, _> as iterator::Iterator>::fold::flatten::<map::Map<gossip_signer_set::MIntoIter<[u8; 20: usize], u64>, gossip_signer_set::build::{closure#1}::
+        vs 543d2b0: 45 differing bytes outside relocations, 137/137 insns, 18 diff lines
+          -mov rbx, rdi
+          -movups xmm0, xmmword ptr [rsi]
+          -movups xmm1, xmmword ptr [rsi + 0x10]
+          -movups xmm2, xmmword ptr [rsi + 0x20]
+          -movups xmm3, xmmword ptr [rsi + 0x30]
+          -movaps xmmword ptr [rsp + 0x20], xmm0
+          -mov rax, qword ptr [rsi + 0x40]
+          +mov rax, qword ptr [rdi + 0x40]
+          +movups xmm0, xmmword ptr [rdi]
+          +movups xmm1, xmmword ptr [rdi + 0x10]
+          +movups xmm2, xmmword ptr [rdi + 0x20]
+          +movups xmm3, xmmword ptr [rdi + 0x30]
+   526  <map::Map<map::Map<gossip_signer_set::MIntoIter, gossip_signer_set::build::{closure#0}>, <hashbrown::set::HashSet as collect::Extend>::extend<map::Map>::{closure#0}> as i
+        vs 543d2b0: 45 differing bytes outside relocations, 137/137 insns, 12 diff lines
+          -mov rbx, rsi
+          +mov rax, qword ptr [rdi + 0x40]
+          +mov qword ptr [rsp + 0x60], rax
+          -movaps xmmword ptr [rsp + 0x20], xmm0
+          -mov rax, qword ptr [rdi + 0x40]
+          -mov qword ptr [rsp + 0x60], rax
+          +movaps xmmword ptr [rsp + 0x20], xmm0
+          +mov rbx, qword ptr [rsi]
+          -call qword ptr [RIP]
+          +call qword ptr [RIP + X]
+          -call qword ptr [RIP]
+          +call qword ptr [RIP + X]
+   558  <map::Map<flatten::FlatMap<take::Take, map::Map, gossip_signer_set::build::{closure#1}>, <hashbrown::set::HashSet as collect::Extend>::extend<flatten::FlatMap>::{closure#
+   231  core::ptr::drop_in_place::<map::Map<flatten::FlatMap<take::Take, map::Map, gossip_signer_set::build::{closure#1}>, <hashbrown::set::HashSet as collect::Extend>::extend<fl
+    14  <hashbrown::map::HashMap<[u8; 20: usize], (), std::hash::random::RandomState> as collect::Extend<([u8; 20: usize], ())>>::extend::<map::Map<flatten::FlatMap<take::Take, m
+== codegen-units 16
+   231  core::ptr::drop_in_place::<map::Map<flatten::FlatMap<take::Take, map::Map, gossip_signer_set::build::{closure#1}>, <hashbrown::set::HashSet as collect::Extend>::extend<fl
+    14  <hashbrown::map::HashMap<[u8; 20: usize], (), std::hash::random::RandomState> as collect::Extend<([u8; 20: usize], ())>>::extend::<map::Map<flatten::FlatMap<take::Take, m
+   396  <map::Map<map::Map<gossip_signer_set::MIntoIter, gossip_signer_set::build::{closure#0}>, <hashbrown::set::HashSet as collect::Extend>::extend<map::Map>::{closure#0}> as i
+   396  <map::Map<gossip_signer_set::MIntoIter<[u8; 20: usize], u64>, gossip_signer_set::build::{closure#1}::{closure#0}> as iterator::Iterator>::fold::<(), &mut map::map_fold<[u
+   254  <map::Map<flatten::FlatMap<take::Take, map::Map, gossip_signer_set::build::{closure#1}>, <hashbrown::set::HashSet as collect::Extend>::extend<flatten::FlatMap>::{closure#
+   336  <rev::Rev<gossip_signer_set::MIter<u64, proj::Payload>> as iterator::Iterator>::try_fold::<(), <take::Take<_> as iterator::Iterator>::try_fold::check<(&u64, &proj::Payloa
+    14  <hashbrown::set::HashSet<[u8; 20: usize], std::hash::random::RandomState> as collect::Extend<[u8; 20: usize]>>::extend::<flatten::FlatMap<take::Take<rev::Rev>, map::Map<g
+
+$ PROBE_TARGET=$TMPDIR/g1t python3 compare.py 2 3 5 6 8 9 12 21   (2026-12-23T13:42Z)
+== codegen-units 2
+   621  <flatten::FlattenCompat<_, _> as iterator::Iterator>::fold::flatten::<map::Map<gossip_signer_set::MIntoIter<[u8; 20: usize], u64>, gossip_signer_set::build::{closure#1}::
+   558  <hashbrown::map::HashMap<[u8; 20: usize], (), std::hash::random::RandomState> as collect::Extend<([u8; 20: usize], ())>>::extend::<map::Map<flatten::FlatMap<take::Take, m
+    54  <hashbrown::set::HashSet<[u8; 20: usize], std::hash::random::RandomState> as collect::Extend<[u8; 20: usize]>>::extend::<flatten::FlatMap<take::Take<rev::Rev>, map::Map<g
+== codegen-units 3
+   231  core::ptr::drop_in_place::<map::Map<flatten::FlatMap<take::Take, map::Map, gossip_signer_set::build::{closure#1}>, <hashbrown::set::HashSet as collect::Extend>::extend<fl
+    14  <hashbrown::map::HashMap<[u8; 20: usize], (), std::hash::random::RandomState> as collect::Extend<([u8; 20: usize], ())>>::extend::<map::Map<flatten::FlatMap<take::Take, m
+    14  <hashbrown::set::HashSet<[u8; 20: usize], std::hash::random::RandomState> as collect::Extend<[u8; 20: usize]>>::extend::<flatten::FlatMap<take::Take<rev::Rev>, map::Map<g
+   525  <flatten::FlattenCompat<_, _> as iterator::Iterator>::fold::flatten::<map::Map<gossip_signer_set::MIntoIter<[u8; 20: usize], u64>, gossip_signer_set::build::{closure#1}::
+   525  <map::Map<map::Map<gossip_signer_set::MIntoIter, gossip_signer_set::build::{closure#0}>, <hashbrown::set::HashSet as collect::Extend>::extend<map::Map>::{closure#0}> as i
+  1394  <map::Map<flatten::FlatMap<take::Take, map::Map, gossip_signer_set::build::{closure#1}>, <hashbrown::set::HashSet as collect::Extend>::extend<flatten::FlatMap>::{closure#
+== codegen-units 5
+   526  <flatten::FlattenCompat<_, _> as iterator::Iterator>::fold::flatten::<map::Map<gossip_signer_set::MIntoIter<[u8; 20: usize], u64>, gossip_signer_set::build::{closure#1}::
+        vs 543d2b0: 45 differing bytes outside relocations, 137/137 insns, 18 diff lines
+          -mov rbx, rdi
+          -movups xmm0, xmmword ptr [rsi]
+          -movups xmm1, xmmword ptr [rsi + 0x10]
+          -movups xmm2, xmmword ptr [rsi + 0x20]
+          -movups xmm3, xmmword ptr [rsi + 0x30]
+          -movaps xmmword ptr [rsp + 0x20], xmm0
+          -mov rax, qword ptr [rsi + 0x40]
+          +mov rax, qword ptr [rdi + 0x40]
+          +movups xmm0, xmmword ptr [rdi]
+          +movups xmm1, xmmword ptr [rdi + 0x10]
+          +movups xmm2, xmmword ptr [rdi + 0x20]
+          +movups xmm3, xmmword ptr [rdi + 0x30]
+   526  <map::Map<map::Map<gossip_signer_set::MIntoIter, gossip_signer_set::build::{closure#0}>, <hashbrown::set::HashSet as collect::Extend>::extend<map::Map>::{closure#0}> as i
+        vs 543d2b0: 45 differing bytes outside relocations, 137/137 insns, 12 diff lines
+          -mov rbx, rsi
+          +mov rax, qword ptr [rdi + 0x40]
+          +mov qword ptr [rsp + 0x60], rax
+          -movaps xmmword ptr [rsp + 0x20], xmm0
+          -mov rax, qword ptr [rdi + 0x40]
+          -mov qword ptr [rsp + 0x60], rax
+          +movaps xmmword ptr [rsp + 0x20], xmm0
+          +mov rbx, qword ptr [rsi]
+          -call qword ptr [RIP]
+          +call qword ptr [RIP + X]
+          -call qword ptr [RIP]
+          +call qword ptr [RIP + X]
+   558  <map::Map<flatten::FlatMap<take::Take, map::Map, gossip_signer_set::build::{closure#1}>, <hashbrown::set::HashSet as collect::Extend>::extend<flatten::FlatMap>::{closure#
+   231  core::ptr::drop_in_place::<map::Map<flatten::FlatMap<take::Take, map::Map, gossip_signer_set::build::{closure#1}>, <hashbrown::set::HashSet as collect::Extend>::extend<fl
+    14  <hashbrown::map::HashMap<[u8; 20: usize], (), std::hash::random::RandomState> as collect::Extend<([u8; 20: usize], ())>>::extend::<map::Map<flatten::FlatMap<take::Take, m
+== codegen-units 6
+   231  core::ptr::drop_in_place::<map::Map<flatten::FlatMap<take::Take, map::Map, gossip_signer_set::build::{closure#1}>, <hashbrown::set::HashSet as collect::Extend>::extend<fl
+    14  <hashbrown::map::HashMap<[u8; 20: usize], (), std::hash::random::RandomState> as collect::Extend<([u8; 20: usize], ())>>::extend::<map::Map<flatten::FlatMap<take::Take, m
+   332  <rev::Rev<gossip_signer_set::MIter<u64, proj::Payload>> as iterator::Iterator>::try_fold::<(), <take::Take<_> as iterator::Iterator>::try_fold::check<(&u64, &proj::Payloa
+   396  <map::Map<map::Map<gossip_signer_set::MIntoIter, gossip_signer_set::build::{closure#0}>, <hashbrown::set::HashSet as collect::Extend>::extend<map::Map>::{closure#0}> as i
+   396  <map::Map<gossip_signer_set::MIntoIter<[u8; 20: usize], u64>, gossip_signer_set::build::{closure#1}::{closure#0}> as iterator::Iterator>::fold::<(), &mut map::map_fold<[u
+   254  <map::Map<flatten::FlatMap<take::Take, map::Map, gossip_signer_set::build::{closure#1}>, <hashbrown::set::HashSet as collect::Extend>::extend<flatten::FlatMap>::{closure#
+    14  <hashbrown::set::HashSet<[u8; 20: usize], std::hash::random::RandomState> as collect::Extend<[u8; 20: usize]>>::extend::<flatten::FlatMap<take::Take<rev::Rev>, map::Map<g
+== codegen-units 8
+   231  core::ptr::drop_in_place::<map::Map<flatten::FlatMap<take::Take, map::Map, gossip_signer_set::build::{closure#1}>, <hashbrown::set::HashSet as collect::Extend>::extend<fl
+    14  <hashbrown::map::HashMap<[u8; 20: usize], (), std::hash::random::RandomState> as collect::Extend<([u8; 20: usize], ())>>::extend::<map::Map<flatten::FlatMap<take::Take, m
+    14  <hashbrown::set::HashSet<[u8; 20: usize], std::hash::random::RandomState> as collect::Extend<[u8; 20: usize]>>::extend::<flatten::FlatMap<take::Take<rev::Rev>, map::Map<g
+   396  <flatten::FlattenCompat<_, _> as iterator::Iterator>::fold::flatten::<map::Map<gossip_signer_set::MIntoIter<[u8; 20: usize], u64>, gossip_signer_set::build::{closure#1}::
+   396  <map::Map<map::Map<gossip_signer_set::MIntoIter, gossip_signer_set::build::{closure#0}>, <hashbrown::set::HashSet as collect::Extend>::extend<map::Map>::{closure#0}> as i
+  1342  <map::Map<flatten::FlatMap<take::Take, map::Map, gossip_signer_set::build::{closure#1}>, <hashbrown::set::HashSet as collect::Extend>::extend<flatten::FlatMap>::{closure#
+== codegen-units 9
+   231  core::ptr::drop_in_place::<map::Map<flatten::FlatMap<take::Take, map::Map, gossip_signer_set::build::{closure#1}>, <hashbrown::set::HashSet as collect::Extend>::extend<fl
+    14  <hashbrown::map::HashMap<[u8; 20: usize], (), std::hash::random::RandomState> as collect::Extend<([u8; 20: usize], ())>>::extend::<map::Map<flatten::FlatMap<take::Take, m
+   526  <flatten::FlattenCompat<_, _> as iterator::Iterator>::fold::flatten::<map::Map<gossip_signer_set::MIntoIter<[u8; 20: usize], u64>, gossip_signer_set::build::{closure#1}::
+        vs 543d2b0: 45 differing bytes outside relocations, 137/137 insns, 18 diff lines
+          -mov rbx, rdi
+          -movups xmm0, xmmword ptr [rsi]
+          -movups xmm1, xmmword ptr [rsi + 0x10]
+          -movups xmm2, xmmword ptr [rsi + 0x20]
+          -movups xmm3, xmmword ptr [rsi + 0x30]
+          -movaps xmmword ptr [rsp + 0x20], xmm0
+          -mov rax, qword ptr [rsi + 0x40]
+          +mov rax, qword ptr [rdi + 0x40]
+          +movups xmm0, xmmword ptr [rdi]
+          +movups xmm1, xmmword ptr [rdi + 0x10]
+          +movups xmm2, xmmword ptr [rdi + 0x20]
+          +movups xmm3, xmmword ptr [rdi + 0x30]
+   526  <map::Map<map::Map<gossip_signer_set::MIntoIter, gossip_signer_set::build::{closure#0}>, <hashbrown::set::HashSet as collect::Extend>::extend<map::Map>::{closure#0}> as i
+        vs 543d2b0: 45 differing bytes outside relocations, 137/137 insns, 12 diff lines
+          -mov rbx, rsi
+          +mov rax, qword ptr [rdi + 0x40]
+          +mov qword ptr [rsp + 0x60], rax
+          -movaps xmmword ptr [rsp + 0x20], xmm0
+          -mov rax, qword ptr [rdi + 0x40]
+          -mov qword ptr [rsp + 0x60], rax
+          +movaps xmmword ptr [rsp + 0x20], xmm0
+          +mov rbx, qword ptr [rsi]
+          -call qword ptr [RIP]
+          +call qword ptr [RIP + X]
+          -call qword ptr [RIP]
+          +call qword ptr [RIP + X]
+   558  <map::Map<flatten::FlatMap<take::Take, map::Map, gossip_signer_set::build::{closure#1}>, <hashbrown::set::HashSet as collect::Extend>::extend<flatten::FlatMap>::{closure#
+== codegen-units 12
+   231  core::ptr::drop_in_place::<map::Map<flatten::FlatMap<take::Take, map::Map, gossip_signer_set::build::{closure#1}>, <hashbrown::set::HashSet as collect::Extend>::extend<fl
+    14  <hashbrown::map::HashMap<[u8; 20: usize], (), std::hash::random::RandomState> as collect::Extend<([u8; 20: usize], ())>>::extend::<map::Map<flatten::FlatMap<take::Take, m
+   396  <map::Map<map::Map<gossip_signer_set::MIntoIter, gossip_signer_set::build::{closure#0}>, <hashbrown::set::HashSet as collect::Extend>::extend<map::Map>::{closure#0}> as i
+   396  <map::Map<gossip_signer_set::MIntoIter<[u8; 20: usize], u64>, gossip_signer_set::build::{closure#1}::{closure#0}> as iterator::Iterator>::fold::<(), &mut map::map_fold<[u
+   254  <map::Map<flatten::FlatMap<take::Take, map::Map, gossip_signer_set::build::{closure#1}>, <hashbrown::set::HashSet as collect::Extend>::extend<flatten::FlatMap>::{closure#
+    14  <hashbrown::set::HashSet<[u8; 20: usize], std::hash::random::RandomState> as collect::Extend<[u8; 20: usize]>>::extend::<flatten::FlatMap<take::Take<rev::Rev>, map::Map<g
+   336  <rev::Rev<gossip_signer_set::MIter<u64, proj::Payload>> as iterator::Iterator>::try_fold::<(), <take::Take<_> as iterator::Iterator>::try_fold::check<(&u64, &proj::Payloa
+== codegen-units 21
+   231  core::ptr::drop_in_place::<map::Map<flatten::FlatMap<take::Take, map::Map, gossip_signer_set::build::{closure#1}>, <hashbrown::set::HashSet as collect::Extend>::extend<fl
+    14  <hashbrown::map::HashMap<[u8; 20: usize], (), std::hash::random::RandomState> as collect::Extend<([u8; 20: usize], ())>>::extend::<map::Map<flatten::FlatMap<take::Take, m
+   396  <map::Map<map::Map<gossip_signer_set::MIntoIter, gossip_signer_set::build::{closure#0}>, <hashbrown::set::HashSet as collect::Extend>::extend<map::Map>::{closure#0}> as i
+   396  <map::Map<gossip_signer_set::MIntoIter<[u8; 20: usize], u64>, gossip_signer_set::build::{closure#1}::{closure#0}> as iterator::Iterator>::fold::<(), &mut map::map_fold<[u
+   254  <map::Map<flatten::FlatMap<take::Take, map::Map, gossip_signer_set::build::{closure#1}>, <hashbrown::set::HashSet as collect::Extend>::extend<flatten::FlatMap>::{closure#
+   336  <rev::Rev<gossip_signer_set::MIter<u64, proj::Payload>> as iterator::Iterator>::try_fold::<(), <take::Take<_> as iterator::Iterator>::try_fold::check<(&u64, &proj::Payloa
+    14  <hashbrown::set::HashSet<[u8; 20: usize], std::hash::random::RandomState> as collect::Extend<[u8; 20: usize]>>::extend::<flatten::FlatMap<take::Take<rev::Rev>, map::Map<g
