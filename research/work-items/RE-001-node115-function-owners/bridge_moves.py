@@ -5,6 +5,8 @@ Static analysis only; artifacts/node/115/hl-node is read as data. For each moved
 call/jmp rel32 to the window start in .text and the complete FDE that holds it. The move holds when every such FDE is
 a registered window of the new component, or a function whose own direct callers all lie in such windows
 (a serde SeqAccess::next_element wrapper, for example). It also prints the serde name arrays the window loads.
+TRACKER_MOVES must have one caller FDE, TRACKER_CALLER, which is no bridge window, loads TRACKER_TEXT and calls all of
+them; at least one of them calls TRACKER_ADD, a registered l1-shared window.
 TYPE_MOVES are expecting bodies: each must load the text of one type (lea of .rodata, length in edx), and
 type-owners.tsv must give that type to the new component.
 """
@@ -23,6 +25,8 @@ from elftools.elf.elffile import ELFFile
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 MOVES = [0x29209a0]
+TRACKER_MOVES = [0x3f0e380, 0x3f0e460]  # RawSignatureTracker constructor / accept wrapper, bridge -> l1-shared
+TRACKER_CALLER, TRACKER_TEXT, TRACKER_ADD = 0x3691520, b"l1_vote_tracker", 0x368eeb0
 TYPE_MOVES = dict([(0x292dd50, "VoteEthDepositAction"), (0x4692c80, "VoteEthDepositAction"), (0x5942670, "VoteEthDepositAction")])
 CALL = re.compile(rb"[\xe8\xe9]", re.S)
 IDENT = re.compile(rb"[A-Za-z_][A-Za-z0-9_]*")
@@ -121,6 +125,30 @@ def main():
                     print("%#x: lea at %#x of %#x, identifier pairs from there: %s" % (start, start + i, va, names))
         print("%#x %s->%s: callers support the move: %s" % (start, row["old_component"], new, ok))
         assert ok
+
+    tracker_found = False
+    cf = fde(TRACKER_CALLER)
+    cbody = read(cf[0], cf[1] - cf[0])
+    texts = []
+    for i in range(len(cbody) - 7):
+        if cbody[i] in (0x48, 0x4C) and cbody[i + 1] == 0x8D and cbody[i + 2] & 0xC7 == 0x05:
+            va = cf[0] + i + 7 + struct.unpack_from("<i", cbody, i + 3)[0]
+            if read(va, len(TRACKER_TEXT)) == TRACKER_TEXT:
+                texts.append(cf[0] + i)
+    assert texts and comp(cf[0]) in (None, "l1-shared") and not (comp(cf[0]) or "").startswith("bridge")
+    print("%#x..%#x (registered %s) loads %r at %s" % (cf[0], cf[1], comp(cf[0]), TRACKER_TEXT.decode(), ", ".join(map(hex, texts))))
+    assert comp(TRACKER_ADD) == "l1-shared", comp(TRACKER_ADD)
+    for start in TRACKER_MOVES:
+        row = moved[start]
+        w = windows[start]
+        assert w["component"] == row["new_component"] == "l1-shared" and w.get("dependency", "") == row["new_dependency"], hex(start)
+        found = sites(start)
+        assert found and all(f == cf for _, f in found), hex(start)
+        calls = sorted(set(d for d, src in callers.items() if d == TRACKER_ADD for c in src if w["start"] <= c < w["end"]))
+        tracker_found = tracker_found or bool(calls)
+        print("%#x %s->%s: callers %s, all in %#x; calls l1-shared add %#x: %s" % (
+            start, row["old_component"], row["new_component"], ", ".join(hex(c) for c, _ in found), cf[0], TRACKER_ADD, bool(calls)))
+    assert tracker_found
 
     with (HERE / "type-owners.tsv").open() as fh:
         types = dict((r["type"], r) for r in csv.DictReader(fh, delimiter="\t"))
