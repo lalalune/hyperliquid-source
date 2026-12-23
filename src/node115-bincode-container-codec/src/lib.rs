@@ -622,12 +622,19 @@ pub fn decode_parent_prefix(
         1 => Some(u64::decode(decoder)?),
         _ => None,
     };
+    let (certificate_words, certificate_bytes) = decode_qc_fields(decoder)?;
+    Ok(ParentPrefix { header, timeout_word, certificate_words, certificate_bytes })
+}
+
+fn decode_qc_fields(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<([u64; 5], [u8; 32]), DecodeError> {
     let mut certificate_words = [0; 5];
     for word in &mut certificate_words {
         *word = u64::decode(decoder)?;
     }
     let certificate_bytes = decode_u8_array(decoder)?;
-    Ok(ParentPrefix { header, timeout_word, certificate_words, certificate_bytes })
+    Ok((certificate_words, certificate_bytes))
 }
 
 /// One wire row before sorting and duplicate removal. The vector reserves
@@ -770,8 +777,12 @@ pub fn decode_parent_certificate(
     decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
 ) -> Result<(ParentPrefix, CertificateMap<CertificateTail>), DecodeError> {
     let (prefix, rows) = decode_ordered_parent_rows(decoder)?;
+    Ok((prefix, certificate_map(rows)))
+}
+
+fn certificate_map(rows: Vec<CertificateRow>) -> CertificateMap<CertificateTail> {
     let entries = rows.into_iter().map(|row| (row.address, row.tail)).collect();
-    Ok((prefix, CertificateMap::from_ordered(entries)))
+    CertificateMap::from_ordered(entries)
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -828,4 +839,58 @@ pub fn decode_through_parent(
         None
     };
     Ok(DecodedParent { prefix, certificate, timed })
+}
+
+/// Standalone certificate body at 0x2e3c2e0, without a parent discriminant.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Qc {
+    pub words: [u64; 5],
+    pub bytes: [u8; 32],
+    pub certificate: CertificateMap<CertificateTail>,
+}
+
+#[inline(never)]
+pub fn decode_qc(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<Qc, DecodeError> {
+    let (words, bytes) = decode_qc_fields(decoder)?;
+    let mut rows = decode_vec_with(decoder, decode_certificate_row)?;
+    normalize_certificate_rows(&mut rows);
+    Ok(Qc { words, bytes, certificate: certificate_map(rows) })
+}
+
+/// 0x232b370 consumes exactly one tag byte, including for 251..=255.
+#[inline(never)]
+pub fn decode_optional_qc(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<Option<Qc>, DecodeError> {
+    match decode_trailing_byte(decoder)? {
+        0 => Ok(None),
+        1 => decode_qc(decoder).map(Some),
+        tag => Err(DecodeError::UnexpectedVariant {
+            type_name: "core::option::Option<node::consensus::types::Qc>",
+            allowed: &AllowedEnumVariants::Range { min: 0, max: 1 },
+            found: u32::from(tag),
+        }),
+    }
+}
+
+/// Wire fields through the return of 0x2cdc130. Only timeout parents
+/// carry a final option tag, even when their timed map is empty.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Header2cdc130 {
+    pub parent: DecodedParent,
+    pub timeout_qc: Option<Qc>,
+}
+
+#[inline(never)]
+pub fn decode_header_2cdc130(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<Header2cdc130, DecodeError> {
+    let parent = decode_through_parent(decoder)?;
+    let timeout_qc = match parent.timed {
+        None => None,
+        Some(_) => decode_optional_qc(decoder)?,
+    };
+    Ok(Header2cdc130 { parent, timeout_qc })
 }

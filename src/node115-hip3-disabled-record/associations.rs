@@ -81,17 +81,7 @@ pub fn write_asset_caps(
     if mode == Mode::Map {
         buf.string(b"asset_to_oi_cap");
     }
-    match len {
-        0..=15 => buf.append(&[0x90 | len as u8]),
-        16..=65535 => {
-            buf.append(&[0xdc]);
-            buf.append(&(len as u16).to_be_bytes());
-        }
-        _ => {
-            buf.append(&[0xdd]);
-            buf.append(&len.to_be_bytes());
-        }
-    }
+    array(&mut buf, len);
     emit(buf.as_bytes());
     for pair in pairs {
         buf.len = 0;
@@ -149,4 +139,107 @@ pub fn encode_sub_deployer_key(row: &[u8; 32]) -> Option<Encoded> {
         out.string(DIRECT.get(index - STAR.len())?);
     }
     Some(out)
+}
+
+fn array(buf: &mut Encoded, len: u32) {
+    match len {
+        0..=15 => buf.append(&[0x90 | len as u8]),
+        16..=65535 => {
+            buf.append(&[0xdc]);
+            buf.append(&(len as u16).to_be_bytes());
+        }
+        _ => {
+            buf.append(&[0xdd]);
+            buf.append(&len.to_be_bytes());
+        }
+    }
+}
+
+fn word(data: &[u8], at: usize) -> Option<u64> {
+    Some(u64::from_le_bytes(data.get(at..at + 8)?.try_into().ok()?))
+}
+
+fn short(data: &[u8], at: usize) -> Option<usize> {
+    Some(u16::from_le_bytes(data.get(at..at + 2)?.try_into().ok()?) as usize)
+}
+
+// Walk the same in-order sequence as the native cursor. Verify backlinks
+// on descent so that we need no unchecked parent dereferences on ascent.
+fn walk<'a>(
+    id: u64,
+    height: u64,
+    parent: (u64, usize),
+    offsets: (usize, usize),
+    resolve: &impl Fn(u64) -> Option<&'a [u8]>,
+    visit: &mut impl FnMut(&[u8], usize) -> Option<()>,
+) -> Option<()> {
+    let (index, edges) = offsets;
+    if id == 0 || height >= 32 {
+        return None;
+    }
+    let node = resolve(id)?;
+    if word(node, 0)? != parent.0 || (parent.0 != 0 && short(node, index)? != parent.1) {
+        return None;
+    }
+    let n = short(node, index + 2)?;
+    if n > 11 || (n == 0 && (height != 0 || parent.0 != 0)) {
+        return None;
+    }
+    for i in 0..=n {
+        if height != 0 {
+            walk(
+                word(node, edges + 8 * i)?,
+                height - 1,
+                (id, i),
+                offsets,
+                resolve,
+                visit,
+            )?;
+        }
+        if i < n {
+            visit(node, i)?;
+        }
+    }
+    Some(())
+}
+
+/// Emit the address sequence of a single native sub-deployer row.
+/// Resolve opaque nonzero node IDs to immutable node images. Only the
+/// ordinary known-length path is supported. Discard output on failure,
+/// including missing nodes, inconsistent links or a count mismatch.
+pub fn write_sub_deployer_value<'a>(
+    row: &[u8; 32],
+    resolve: impl Fn(u64) -> Option<&'a [u8]>,
+    mut emit: impl FnMut(&[u8]),
+) -> Option<()> {
+    let root = word(row, 8)?;
+    let mut left = if root == 0 {
+        0
+    } else {
+        u32::try_from(word(row, 24)?).ok()?
+    };
+    let mut buf = Encoded {
+        bytes: [0; 192],
+        len: 0,
+    };
+    array(&mut buf, left);
+    emit(buf.as_bytes());
+    if left != 0 {
+        walk(
+            root,
+            word(row, 16)?,
+            (0, 0),
+            (0xe4, 0xe8),
+            &resolve,
+            &mut |node, i| {
+                left = left.checked_sub(1)?;
+                let at = 8 + 20 * i;
+                buf.len = 0;
+                super::schema::write_address(&mut buf, node.get(at..at + 20)?.try_into().ok()?);
+                emit(buf.as_bytes());
+                Some(())
+            },
+        )?;
+    }
+    (left == 0).then_some(())
 }

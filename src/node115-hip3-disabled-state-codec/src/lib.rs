@@ -306,3 +306,29 @@ impl DisabledState {
         })
     }
 }
+
+/// Failure reading a four-byte JSON Unicode escape payload.
+#[derive(Debug, PartialEq, Eq)]
+pub enum HexError {
+    Eof,
+    InvalidEscape,
+}
+
+/// Consume one UTF-16 code unit after a JSON backslash-u, before pairing.
+/// The reader consumes up to four bytes even if the first digit is invalid.
+pub fn read_json_hex_unit(rest: &mut &[u8]) -> Result<u16, HexError> {
+    let Some((digits, tail)) = rest.split_at_checked(4) else {
+        *rest = &[];
+        return Err(HexError::Eof);
+    };
+    *rest = tail;
+    digits.iter().try_fold(0u16, |value, &digit| {
+        let nibble = match digit {
+            b'0'..=b'9' => digit - b'0',
+            b'a'..=b'f' => digit - b'a' + 10,
+            b'A'..=b'F' => digit - b'A' + 10,
+            _ => return Err(HexError::InvalidEscape),
+        };
+        Ok((value << 4) | u16::from(nibble))
+    })
+}
