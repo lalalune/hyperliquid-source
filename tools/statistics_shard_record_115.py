@@ -241,8 +241,9 @@ class Histogram:
 
     def __init__(self):
         self.buckets = [0] * len(BOUNDARIES)
-        self.min = None
-        self.max = None
+        # 0x606b020 shared init: min initialized to ceiling BOUNDARIES[-1], max to 0.
+        self.min = BOUNDARIES[-1]
+        self.max = 0
         self.count = 0
         self.sum = 0
         self.sum_sq = 0
@@ -264,8 +265,9 @@ class Histogram:
         buckets[bucket_index(value)] = \
             (buckets[bucket_index(value)] + 1) & MASK64
         self.buckets = buckets
-        self.min = value if lo is None else min(lo, value)
-        self.max = value if hi is None else max(hi, value)
+        # record.txt 0x606b15b..0x606b16b: unsigned cmp against +0x00 (min) and +0x08 (max).
+        self.min = value if (lo is None or value < lo) else lo
+        self.max = value if (hi is None or value > hi) else hi
         self.count = (count + 1) & MASK64
         self.sum = (total + value) & MASK64
         self.sum_sq = (total_sq + value * value) & MASK64

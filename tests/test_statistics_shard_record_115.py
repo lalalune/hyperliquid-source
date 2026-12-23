@@ -343,6 +343,20 @@ def main():
             check('buffer subclass spelling refused', False)
     check('exact bytearray still reads', m.ThreadSeed(bytearray(8)).pointer() == m.ThreadSeed(bytes(8)).pointer())
 
+
+    # Histogram shared init 0x606b020 + record 0x606b130 (record.txt 0x606b15b..0x606b16b):
+    # min starts at BOUNDARIES[-1] (13000000000000000000), max at 0; unsigned cmp %rax,%rbx; jb updates min.
+    h_ceil = m.Histogram()
+    check("empty Histogram min initialized to BOUNDARIES[-1] and max to 0",
+          h_ceil.min == m.BOUNDARIES[-1] and h_ceil.max == 0)
+    h_ceil.record((1 << 64) - 1)
+    check("recording above ceiling keeps min at BOUNDARIES[-1] (0x606b15b..0x606b162)",
+          h_ceil.min == m.BOUNDARIES[-1] and h_ceil.max == (1 << 64) - 1)
+    h_zero = m.Histogram()
+    h_zero.record(0)
+    check("recording 0 updates min to 0 and keeps max at 0 (0x606b164..0x606b16b)",
+          h_zero.min == 0 and h_zero.max == 0)
+
     # 32-bit shl %cl,%edx; lea -1(%rdx),%eax; and %esi,%eax (0x606fbd2..0x606fbde)
     check("pick_shard exp=32 wraps shift mod 32 -> 0",
           m.pick_shard(0xDEADBEEF, 32) == 0)
