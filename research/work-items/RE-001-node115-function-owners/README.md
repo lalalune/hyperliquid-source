@@ -400,6 +400,9 @@ begin with the new one.
   whose id field has that type. Not moved: the Hyperliquidity ensure_orders gate copies 0x5185200 and 0x5185480 (only caller is
   the fees daily_fee_sweep pair, but the code is an Exchange-level Hyperliquidity step with a hyperliquidity_ensure_orders
   profiling guard; l1-shared owns l1/src/hyperliquidity.rs; owner not proved).
+- Run 14b moved 0x4daa060 (233 B), the code_to_referrer L1Map value writer, to fees: its only caller is the fees FeeTracker
+  writer 0x56795d0 (the field belongs to FeeTracker, which type-owners.tsv assigns to fees). test_abci_map_value_writers_115
+  now expects fees for it; the label was rewritten by hand (old label in moved-windows.tsv).
 - node-runtime-lead review (issue 3927, 2026-12-18) applied the drop-glue convention to node-runtime: 123 windows (49,294 B) that
   this table proves to be drop glue (31 `drop-slot`, 92 `copy` of a drop slot or a `rust-core` drop window) keep component
   node-runtime and gain `dependency: rust-core`. Rows of `moved-windows.tsv`; see
