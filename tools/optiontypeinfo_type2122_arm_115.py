@@ -273,8 +273,8 @@ def serialize_type22(name, object_present, config_byte4=0, config_u32_28=0,
                 return ("ok", "")
             return ("ok", object_options)
         if _byte(config_byte4, "config byte +0x4") == 0:
-            return ("ok", object_name)
+            return ("ok", _text(object_name, "object name"))
         if not (flags & 0x100):
             return ("ok", "")
-        return ("ok", object_name)
+        return ("ok", _text(object_name, "object name"))
     raise ValueError("stored type-22 entries all carry an effective flag-gate bit")
