@@ -1,7 +1,7 @@
 RE-001: node 115 `drop_in_place::<Result<T, rmp_serde::decode::Error>>` for more niche values
 =============================================================================================
 
-- Component ID: foundation, dependency `rust-core` (was `vendored-crates`; retagged by [RE-002-node115-core-owner-corrections-3](../RE-002-node115-core-owner-corrections-3): drop_in_place glue is core) (rmp-serde 1.3.0 error type inside generic `Result` drop glue)
+- Component ID: foundation, dependency `vendored-crates` (rmp-serde 1.3.0 error type inside generic `Result` drop glue)
 - Target release and full SHA-256: Linux x86-64 hl-node 115, `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
 - Claim status: observation (byte comparison against independently compiled bodies) plus explicit unknowns
 - Registry: 56 new windows, 4,256 bytes, in the shard `research/byte-windows/foundation-rmp-result-drop-variants.json` (ids `node115-rmpresult-variant-*`). None overlaps a window registered before this packet.
@@ -50,7 +50,7 @@ Unknowns and limitations
 ------------------------
 
 - The original `T` types and the identity of the `Ok` drop callees are not established. Those fields count as relocation-qualified bytes only.
-- Caller-based ownership is not established. The windows carry the foundation component with the `rust-core` dependency tag; a matching generic library body is not foundation completion.
+- Caller-based ownership is not established. The windows carry the foundation component with the `vendored-crates` dependency tag; a matching generic library body is not foundation completion.
 - No gate is requested. The foundation `identity` gate remains false.
 
 Reproduce
