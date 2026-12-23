@@ -81,13 +81,13 @@ class StringField:
 
     def __init__(self, kind, capacity=0):
         if type(kind) is not str or kind not in ("inline", "heap"):
-            raise ValueError("bad string kind %r" % (kind,))
+            raise ValueError("bad string kind")
         self.kind = kind
         self.capacity = capacity
 
     def delete_size(self):
         if type(self.kind) is not str or self.kind not in ("inline", "heap"):
-            raise ValueError("bad string kind %r" % (self.kind,))
+            raise ValueError("bad string kind")
         if self.kind != "heap":
             return None
         return (_qword(self.capacity, "string capacity") + 1) & MASK64
@@ -106,7 +106,7 @@ class Node:
 
 def _check_string(field, seen_heap):
     if type(field) is not StringField:
-        raise ValueError("bad string field %r" % (field,))
+        raise ValueError("bad string field")
     if field.delete_size() is not None:
         # A heap field is one allocation: the same field object at
         # two offsets (or as a node's strings A and B) would emit
@@ -122,7 +122,7 @@ def _check_list(head, seen, seen_heap):
         if type(node) is not Node:
             raise ValueError("dangling node reference")
         if id(node) in seen:
-            raise ValueError("cyclic tree at node %r" % (node.label,))
+            raise ValueError("cyclic tree at node")
         if type(node.label) is not str:
             raise ValueError("node label must be a string")
         seen.add(id(node))
@@ -167,7 +167,7 @@ def _destroy_list(head, deletes, seen):
         if type(node) is not Node:
             raise ValueError("dangling node reference")
         if id(node) in seen:
-            raise ValueError("cyclic tree at node %r" % (node.label,))
+            raise ValueError("cyclic tree at node")
         seen.add(id(node))
         _destroy_list(node.child, deletes, seen)
         size = node.str_b.delete_size()
