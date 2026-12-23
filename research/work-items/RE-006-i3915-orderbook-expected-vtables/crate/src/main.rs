@@ -81,6 +81,19 @@ visitor!(LevelVisitor, "struct Level", expected_10);
 visitor!(OpenOrderTrackerVisitor, "struct OpenOrderTracker", expected_11);
 visitor!(SlabVisitor, "struct Slab", expected_12);
 visitor!(CloidTrackerVisitor, "struct CloidTracker", expected_13);
+visitor!(HalfVisitor, "struct Half", expected_14);
+visitor!(TriggerVisitor, "struct Trigger", expected_15);
+visitor!(OrderBuilderInfoVisitor, "struct OrderBuilderInfo", expected_16);
+visitor!(TwapTrackerVisitor, "struct TwapTracker", expected_17);
+visitor!(CancelVisitor, "struct Cancel", expected_18);
+visitor!(TriggerWireSerdeVisitor, "struct TriggerWireSerde", expected_19);
+visitor!(TwapTriggerWireVisitor, "struct TwapTriggerWire", expected_20);
+visitor!(TwapDetailsWireVisitor, "struct TwapDetailsWire", expected_21);
+visitor!(CancelByCloidVisitor, "struct CancelByCloid", expected_22);
+visitor!(UserDataVisitor, "struct UserData", expected_23);
+visitor!(PerpDataVisitor, "struct PerpData", expected_24);
+visitor!(SideMapVisitor, "tuple struct SideMap", expected_25);
+visitor!(SpotVisitor, "tuple struct Spot", expected_26);
 
 #[derive(Debug)]
 pub enum Side {
@@ -207,7 +220,7 @@ pub fn debug_owned(k: usize, core: &OrderCore) -> &dyn fmt::Debug {
 }
 
 fn main() {
-    let all: [fn() -> &'static dyn Expected; 14] = [expected_0, expected_1, expected_2, expected_3, expected_4, expected_5, expected_6, expected_7, expected_8, expected_9, expected_10, expected_11, expected_12, expected_13];
+    let all: [fn() -> &'static dyn Expected; 27] = [expected_0, expected_1, expected_2, expected_3, expected_4, expected_5, expected_6, expected_7, expected_8, expected_9, expected_10, expected_11, expected_12, expected_13, expected_14, expected_15, expected_16, expected_17, expected_18, expected_19, expected_20, expected_21, expected_22, expected_23, expected_24, expected_25, expected_26];
     for f in all {
         let e = std::hint::black_box(f)();
         println!("{}", format_args!("{}", Wrap(e)));

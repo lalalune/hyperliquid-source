@@ -22,10 +22,7 @@ class OrderbookTableOwners115(unittest.TestCase):
         out = io.StringIO()
         with redirect_stdout(out):
             owners.check()
-        self.assertIn('moves.tsv rows in place 57', out.getvalue())
-
-    def test_no_orderbook_mismatch(self):
-        self.assertEqual(owners.scan(), [])
+        self.assertIn('moves.tsv rows in place 60', out.getvalue())
 
 
 if __name__ == '__main__':

@@ -1,15 +1,19 @@
-# RE-006 #3915: 114 single-method vtables of orderbook types (`dyn Expected`, `dyn Debug`), compared with compiled ones
+# RE-006 #3915: 153 single-method vtables of orderbook types (`dyn Expected`, `dyn Debug`), compared with compiled ones
 
-- Component: `orderbook` (85 windows) and `action-wire` (3 windows, by the owner of their slot function). Target:
+- Component: `orderbook` (119 windows) and `action-wire` (1 window, by the owner of its slot function; two `&Oid` Debug
+  vtables 0x64a17b0 / 0x64a3698 followed their slot 0x5941a80, now registered under orderbook). Target:
   Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are
   ELF virtual addresses.
 - Claim status: observation for every byte, relocation and body compared below. Inference for the type names, which
-  come from the `expecting` strings and the Debug texts. Registers 88 `.data.rel.ro` data windows (2,816 bytes): 43
+  come from the `expecting` strings and the Debug texts. Registers 120 `.data.rel.ro` data windows (3,840 bytes): 43
   landed in 365b54f990, 7 `Side` windows in 5ce1da6ff6, 20 `&T` and `OrderDescription` windows in the previous
   revision, and 17 vtables with a drop slot (`OrderCore` x10, `Relationships` x7) on 2026-12-19, and 1 `OpenOrderTracker` `Expected` vtable (0x6425950,
   slot 0x2d4a7d0) on 2026-12-22, after the data inventory was regenerated from the larger ownership inventory
-  (255 -> 313 vtables in `data.tsv`). 26 more pairs are
-  recorded and not registered, because their slot function belongs to `foundation` (the `&Option<Oid>` slot 0x22f4740 is the inline
+  (255 -> 313 vtables in `data.tsv`), and 32 `Expected` vtables of zero-sized visitors on 2026-12-22 (run 10 of the
+  orderbook lead: 9 more `visitor!` types in the crate, `Half`, `Trigger`, `OrderBuilderInfo`, `TwapTracker`, `Cancel`,
+  `TriggerWireSerde`, `TwapTriggerWire`, `TwapDetailsWire`, `CancelByCloid`; ours.elf rebuilt, same sha256 twice,
+  [rebuild.log](rebuild.log)). 33 more pairs are recorded and not registered: 6 because their slot function is a
+  `risk` (`UserData`, `PerpData` x2) or `assets` (`SideMap` x2, `Spot`) window, and 27 because it belongs to `foundation` (the `&Option<Oid>` slot 0x22f4740 is the inline
   `research/byte-windows.json` window node115-i3929-hse-22f4740, `rust-core`; since 2026-12-22 the slot lookup reads the
   registry through `tools/byte_progress.load_registry`, inline windows and every listed shard)
   (generic `Vec<Oid>`, `Option<Oid>`, `Option<OrderBuilderInfo>`, `&Option<Oid>`, and `&Tpsl`). No code window and
@@ -23,7 +27,7 @@
 The [data inventory](../RE-006-i3915-orderbook-data-inventory/README.md) found 313 vtables used by orderbook functions (255 before its 2026-12-22 regeneration)
 and no `.data.rel.ro` item compared. Can a family of them be compared with vtables rustc emits from source?
 
-## Result: 114 vtables equal
+## Result: 153 vtables equal
 
 [vtables.py](vtables.py) reads every single-method vtable of ours.elf whose slot is an `Expected::fmt` or
 `Debug::fmt` of the [crate](crate/src/main.rs), and every vtable of `data.tsv` with a null drop word and one method.
@@ -62,7 +66,7 @@ records.json records this check for every pair. It is false for the `OrderCore`,
 where the node field vtables point to slot bodies that differ from the rebuilt ones; it was not needed to choose
 their type.
 
-For every one of the 114 (see [offline.log](offline.log) and [records.json](records.json)):
+For every one of the 153 (see [offline.log](offline.log) and [records.json](records.json)):
 
 - the 32 node bytes equal the 32 bytes of the rebuilt vtable in [ours.elf](ours.elf);
 - the only dynamic relocation in the node extent is `R_X86_64_RELATIVE` at offset 24, and so is the only one in the
@@ -81,7 +85,7 @@ The slot functions were already registered as code windows by other packets; the
 
 [fp-orderbook-expected-vtables.json](../../data-windows/fp-orderbook-expected-vtables.json) registers one data window
 per vtable (32 bytes, `.data.rel.ro`). The source excerpt is the rebuilt vtable in [vtables.bin](vtables.bin) (the
-36 single-method vtables of ours.elf, 32 bytes each, in address order). The relocation fields are the recorded RELATIVE
+49 single-method vtables of ours.elf, 32 bytes each, in address order). The relocation fields are the recorded RELATIVE
 entries (one, or two with a drop slot), which `tools/byte_progress.py` checks against #115's `.rela.dyn`. The registry
 loads them as relocation-qualified, with 24 or 16 non-relocation bytes each (raw-equal, since the relocation words are
 zero in the file). Each window takes the component of the registered window of its method slot (`slot_window` in
