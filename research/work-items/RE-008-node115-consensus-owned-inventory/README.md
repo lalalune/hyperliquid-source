@@ -3,14 +3,14 @@
 - **Component:** consensus (issue #3926). **Target:** node #115, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`, read as data.
 - **Claim status:** extents, source paths and references are observations. Ownership is an inference, stated per
-  class. No gate changes. `total_function_windows` is 803 under the counting rule of [total.py](total.py) (section
-  "Total"); 170 listed rows (275,295 B) are not counted.
+  class. No gate changes. `total_function_windows` is 801 under the counting rule of [total.py](total.py) (section
+  "Total"); 151 listed rows (261,254 B) are not counted.
 
 ## Result
 
-The set has 973 functions (snapshot of the live registry, 2026-12-23 ~11:00 UTC). [inventory.tsv](inventory.tsv) holds the 752 in
+The set has 952 functions (snapshot of the live registry, 2026-12-23 ~12:10 UTC). [inventory.tsv](inventory.tsv) holds the 755 in
 the first five classes, which `tools/catalogue.py` counts as consensus scope. [candidates.tsv](candidates.tsv) holds the
-other 221. The set starts from the consensus byte windows, the functions that name a `node/src/consensus/*.rs` panic
+other 197. The set starts from the consensus byte windows, the functions that name a `node/src/consensus/*.rs` panic
 location, and two lists of leads ([leads.tsv](leads.tsv)). It then adds every function whose callers are all in the set,
 until nothing changes. Last, it checks every function in the image against the variant and field names of the consensus
 types in [types.tsv](types.tsv), and every undecided row against the generic helpers in [generics.tsv](generics.tsv) and against the proved owners of the
@@ -18,22 +18,22 @@ RE-001 owner table and against the symbols that compiled consensus callers link 
 
 | Class | Functions | Bytes | What the evidence shows |
 | --- | ---: | ---: | --- |
-| `registered` | 720 | 319,901 | compared window credited to consensus when the snapshot was written |
+| `registered` | 723 | 326,130 | compared window credited to consensus when the snapshot was written |
 | `source-path` | 28 | 161,255 | names a consensus source file and no file of another l1, node or API module |
 | `type-strings` | 1 | 10,812 | its `.rodata` operands start with at least 90% of the variant names, or of the field names, of a consensus type in [types.tsv](types.tsv) |
 | `emulated-entry` | 1 | 3,397 | entry point that a committed consensus emulation packet executes over #115 bytes, listed in [emulated.tsv](emulated.tsv) and checked against that packet's `verify.py` constants and the FDE |
 | `pool-literal` | 2 | 5,726 | a `caller-only` or `lead` row with a `.rodata` literal that no other function takes, whose nearest literals on both sides are taken only by rows of the first four classes |
 | `inlined-into-other` | 2 | 32,736 | names consensus files and others, has more distinct panic Locations in the other first-party files, and no caller in the set |
-| `caller-only` | 62 | 50,572 | every caller is in the set; no source path |
+| `caller-only` | 54 | 46,414 | every caller is in the set; no source path |
 | `generic-instance` | 0 | 0 | as `caller-only` or `lead`, but calls a generic helper of another component listed in [generics.tsv](generics.tsv) |
-| `library-instance` | 32 | 44,382 | as above, but names a library or vendored source file |
-| `base-instance` | 8 | 7,815 | as above, but names a `base/src` file |
-| `lead` | 59 | 39,471 | listed by address only; other callers or none |
-| `callers-elsewhere` | 17 | 11,882 | a `lead` with at least one caller, no caller in the set, and every caller a window registered to another component or a dependency |
+| `library-instance` | 28 | 39,950 | as above, but names a library or vendored source file |
+| `base-instance` | 7 | 7,049 | as above, but names a `base/src` file |
+| `lead` | 50 | 32,893 | listed by address only; other callers or none |
+| `callers-elsewhere` | 16 | 11,093 | a `lead` with at least one caller, no caller in the set, and every caller a window registered to another component or a dependency |
 | `lead-library` | 20 | 32,085 | same, names a library source file |
 | `other-source` | 15 | 93,327 | names a source file of another component |
 | `owner-table` | 3 | 1,690 | as `caller-only` or `lead`, but the [RE-001 owner table](../RE-001-node115-function-owners/README.md) marks it proved for another owner |
-| `linked-elsewhere` | 3 | 2,918 | as `caller-only` or `lead`, called from a registered consensus window whose packet links a symbol of another crate at that call site ([linked.tsv](linked.tsv)) |
+| `linked-elsewhere` | 2 | 2,553 | as `caller-only` or `lead`, called from a registered consensus window whose packet links a symbol of another crate at that call site ([linked.tsv](linked.tsv)) |
 
 - **Consensus by behaviour:** `emulated-entry`, 1 function. `0x2e07a00` (3,397 B, FDE end `0x2e08745`) is the vote
   path that [vote-time emulation](../RE-008-node115-vote-time-emulation/README.md) interprets from the #115 bytes
@@ -104,7 +104,7 @@ RE-001 owner table and against the symbols that compiled consensus callers link 
   (RE-008-i3926-rpc-request-5958ef0 README), so the symbol is the probe's name for the body, not a matched identity.
 - **Undecided:** `caller-only` and `lead`, 121 functions, 90,043 bytes (51 of the `caller-only` rows are counted, section "Total"). [Component ownership](../RE-001-node115-fde-component-ownership/README.md)
   found one calling component right in only 168 of 1,677 cases. A `caller-only` row is therefore an inference, not a
-  proved owner: total.py counts only those whose callers are all counted rows, and that part of the total (51 rows, 41,583 B)
+  proved owner: total.py counts only those whose callers are all counted rows, and that part of the total (46 rows, 38,536 B)
   stays provisional until each body is compared or given its dependency tag.
 - `registered` is credit, not proof of owner. [Owner corrections](../RE-008-node115-consensus-owner-corrections/README.md)
   moved 177 such windows out on the same day. Between the first snapshot (1,481 functions) and this one, the registry moved windows in and out of
@@ -138,21 +138,23 @@ unregistered lead caller, a withheld owner table, a withheld emulation list, a w
 [total.py](total.py) turns the snapshot into the count that `research/progress.json` records as
 `total_function_windows` (same rule as the node-runtime inventory's private callees). Counted: the five backed classes of
 inventory.tsv, plus every `caller-only` row whose callers are all counted, repeated until nothing is added. A
-`caller-only` row stays out when one caller is a `library-instance` or `base-instance` row (11 rows, 8,989 B).
+`caller-only` row stays out when one caller is a `library-instance` or `base-instance` row (8 rows, 7,878 B).
 Compared means a relocation-qualified window of the same extent in `research/catalogue/byte-coverage.json`.
 
 | Part | Functions | Bytes | Compared | Raw-equal |
 | --- | ---: | ---: | ---: | ---: |
-| `registered` | 720 | 319,901 | 716 | 179 |
+| `registered` | 723 | 326,130 | 719 | 180 |
 | `source-path` | 28 | 161,255 | 0 | 0 |
 | `type-strings`, `emulated-entry`, `pool-literal` | 4 | 19,935 | 0 | 0 |
-| `private-callee` (caller-only, all callers counted) | 51 | 41,583 | 0 | 0 |
-| **Counted** | **803** | **542,674** | **716** | **179** |
-| not counted: `lead`, `lead-library`, `callers-elsewhere`, `other-source`, `inlined-into-other`, library/base instances, `owner-table`, `linked-elsewhere`, 11 `caller-only` | 170 | 275,295 | | |
+| `private-callee` (caller-only, all callers counted) | 46 | 38,536 | 0 | 0 |
+| **Counted** | **801** | **545,856** | **719** | **180** |
+| not counted: `lead`, `lead-library`, `callers-elsewhere`, `other-source`, `inlined-into-other`, library/base instances, `owner-table`, `linked-elsewhere`, 8 `caller-only` | 151 | 261,254 | | |
 
-The 716 compared windows: 179 raw-equal, 537 equal outside relocation fields. Four registered windows have no
+Previous snapshot (~11:00 UTC): 803 counted, 716 compared. Since then 7 windows of the old set were registered to
+action-wire or evm-rpc (their callers are action-wire or evm-rpc code; 0x5b5b5f0 and 0x5b5c100 moved in 8c3fd975a9), and other
+lanes registered rows that were leads or caller-only; the rule then drops their private callees. The 719 compared windows: 180 raw-equal, 539 equal outside relocation fields. Four registered windows have no
 comparison of the same extent. [summary.json](summary.json) holds the per-class figures. The count is a floor for
-consensus. Each `lead` (59 rows, 39,471 B) and `lead-library` row (20, 32,085 B) that turns out to be consensus code
+consensus. Each `lead` (50 rows, 32,893 B) and `lead-library` row (20, 32,085 B) that turns out to be consensus code
 raises it, and `total.py --write` then records the new count. `total.py` exits non-zero when the function or byte counts differ from
 summary.json. Its control adds a caller from outside the set to one private callee, and the rule must then drop that row.
 
