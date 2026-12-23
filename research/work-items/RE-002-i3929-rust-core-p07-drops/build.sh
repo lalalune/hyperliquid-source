@@ -41,10 +41,11 @@ CARGO_INCREMENTAL=0 RUSTFLAGS=-Csave-temps cargo +1.95.0 build --release --offli
 for f in "$OUT"/l4t/release/deps/l4-*.l4.*-cgu.*.rcgu.o; do n=$(basename "$f" | grep -o "cgu\.[0-9][0-9]*" | head -1); cp "$f" "$OUT/l4/l4-$n.o"; done
 rm -rf "$OUT/l4t"
 cd "$OUT"; sha256sum l4/l4-cgu.*.o
-: collect324.rs is built with the same flags at codegen-units 16, into OUT/collect
+: collect324.rs is built with the same flags at codegen-units 16, into OUT/collect. The remap gives std panic
+: locations the /rustc/59807616e1fa path of node 115 when the rust-src component is installed, and without rust-src it changes nothing.
 cd "$OUT"; mkdir collect; cp "$HERE/collect324.rs" collect/collect324.rs
 cd collect
-rustc +1.95.0 --edition 2021 --crate-type bin --crate-name drops -Copt-level=3 -Coverflow-checks=yes -Clto=thin -Ccodegen-units=16 -Csave-temps -Clinker=/bin/true -Awarnings --out-dir . collect324.rs
+rustc +1.95.0 --edition 2021 --crate-type bin --crate-name drops -Copt-level=3 -Coverflow-checks=yes -Clto=thin -Ccodegen-units=16 -Csave-temps -Clinker=/bin/true -Awarnings --remap-path-prefix "$(rustc +1.95.0 --print sysroot)/lib/rustlib/src/rust=/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860" --out-dir . collect324.rs
 find . -maxdepth 1 -type f ! -name "drops.drops.*.rcgu.o" ! -name collect324.rs -delete
 find . -maxdepth 1 -mindepth 1 -type d -exec rm -rf {} +
 sha256sum drops.drops.*.rcgu.o | sed "s#  #  collect/#"
