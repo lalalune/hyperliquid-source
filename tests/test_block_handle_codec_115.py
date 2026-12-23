@@ -23,6 +23,7 @@ from tools.block_handle_codec_115 import (  # noqa: E402
     encode_varint64,
     get_varint64,
 )
+import tools.block_handle_codec_115 as tool0115  # noqa: E402
 
 CHECKS = 0
 
@@ -89,8 +90,31 @@ def test_native_width_exactness():
             raise AssertionError("released memoryview not refused")
 
 
+
+def test_pinned_constants_refused_0115():
+    # MASK64=255 refused the in-range qword 256 at encode
+    # and truncated its wire form back to 0 at decode.
+    saved = tool0115.MASK64
+    try:
+        tool0115.MASK64 = 255
+        for fn in (lambda: encode_varint64(256),
+                   lambda: get_varint64(b"\x80\x02")):
+            try:
+                fn()
+            except ValueError as exc:
+                check("not the pinned value" in str(exc),
+                      "tampered MASK64 refused 0115")
+            else:
+                check(False, "tampered MASK64 refused 0115")
+    finally:
+        tool0115.MASK64 = saved
+    check(encode_varint64(256) == b"\x80\x02", "intact encode 0115")
+    check(get_varint64(b"\x80\x02") == (256, 2),
+          "intact decode 0115")
+
 def main():
     test_native_width_exactness()
+    test_pinned_constants_refused_0115()
     # Encoder vectors (varint64: LEB128, low groups first).
     expect_encode(0, "00")
     expect_encode(1, "01")
