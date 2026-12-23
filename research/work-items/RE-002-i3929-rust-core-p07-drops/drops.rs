@@ -105,10 +105,41 @@ pub mod t46dc8b0 {
     }
 }
 
+/// 0x43565a0 (34 B): drop_in_place of an enum whose dataful variant (niche at 0x0) is dropped out of line (in #115
+/// the revm CallOutcome drop, 0x4357a90) and whose other variant holds a bytes::Bytes-shaped value at 0x8 (vtable, ptr,
+/// len, data; drop through vtable slot 4). Bytes is a stand-in with the same layout and Drop body as bytes 1.x.
+pub mod t43565a0 {
+    use std::mem::ManuallyDrop;
+    use std::sync::atomic::AtomicPtr;
+    pub struct Vtable { pub clone: unsafe fn(&AtomicPtr<()>, *const u8, usize) -> u64, pub to_vec: unsafe fn(&AtomicPtr<()>, *const u8, usize) -> u64, pub to_mut: unsafe fn(&AtomicPtr<()>, *const u8, usize) -> u64, pub is_unique: unsafe fn(&AtomicPtr<()>) -> bool, pub drop: unsafe fn(&mut AtomicPtr<()>, *const u8, usize) }
+    #[repr(C)] pub struct Bytes { pub vtable: &'static Vtable, pub ptr: *const u8, pub len: usize, pub data: AtomicPtr<()> }
+    impl Drop for Bytes { #[inline] fn drop(&mut self) { unsafe { (self.vtable.drop)(&mut self.data, self.ptr, self.len) } } }
+    pub struct A { pub v: ManuallyDrop<Vec<u8>>, pub rest: [u64; 2] }
+    impl Drop for A { #[inline(never)] fn drop(&mut self) { unsafe { super::opaque(0x43565a0, self as *mut Self as *mut u8) } } }
+    pub enum E { A(A), B(Bytes) }
+    const _: () = assert!(std::mem::size_of::<E>() == 40);
+    pub fn run() { super::keep(core::ptr::drop_in_place::<E> as unsafe fn(*mut E)); }
+}
+
+/// 0x44df440 (81 B): drop_in_place::<Option<S>> with the niche at 0x0; S drops a 0xe0-byte field at 0x0 and a field
+/// at 0xe0, both out of line (in #115 a dex state drop 0x44e0cd0 and the Option<Hip3StarState> drop 0x44e3970).
+/// Its only caller is a risk function (0x447edf0).
+pub mod t44df440 {
+    use std::mem::ManuallyDrop;
+    pub struct X { pub v: ManuallyDrop<Vec<u8>>, pub rest: [u64; 25] }
+    impl Drop for X { #[inline(never)] fn drop(&mut self) { unsafe { super::opaque(0x44df440, self as *mut Self as *mut u8) } } }
+    pub struct Y(pub [u64; 4]);
+    impl Drop for Y { #[inline(never)] fn drop(&mut self) { unsafe { super::opaque(0x44df441, self as *mut Self as *mut u8) } } }
+    #[repr(C)] pub struct S { pub x: X, pub y: Y }
+    pub fn run() { super::keep(core::ptr::drop_in_place::<Option<S>> as unsafe fn(*mut Option<S>)); }
+}
+
 fn main() {
     t4f31440::run();
     t4f2e3b0::run();
     t4f2fa10::run();
     t4df7d90::run();
     t46dc8b0::run();
+    t43565a0::run();
+    t44df440::run();
 }
