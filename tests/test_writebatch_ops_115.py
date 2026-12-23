@@ -432,6 +432,48 @@ def test_exact_record_shapes():
               "refused flags leave batch untouched")
 
 
+def test_unknown_operation_refusal_is_static():
+    # Both unknown-op refusals rendered the refused op with %r,
+    # so a str subclass (or any non-str) whose __repr__ raises
+    # replaced the ValueError with its own exception. The
+    # messages are static now: no repr runs, nothing appends.
+    class _Boom(str):
+        calls = [0]
+
+        def __repr__(self):
+            _Boom.calls[0] += 1
+            raise RuntimeError("repr boom")
+
+    class _BoomObj:
+        def __repr__(self):
+            _Boom.calls[0] += 1
+            raise RuntimeError("repr boom")
+
+    def refused(fn, label):
+        try:
+            fn()
+        except ValueError as exc:
+            check(str(exc) == "unknown WriteBatch operation", label)
+        else:
+            check(False, label)
+
+    b = WriteBatch()
+    refused(lambda: b.append_record(_Boom("put"), 0, b"k", b"v"),
+            "exploding-repr op append refused statically")
+    refused(lambda: b.append_record(_BoomObj(), 0, b"k", b"v"),
+            "exploding-repr non-str op append refused statically")
+    check(b.count == 0 and bytes(b.rep) == b"\x00" * 12,
+          "refused ops appended nothing")
+    refused(lambda: run_operation(_Boom("put"), Status(), CfResolve(),
+                                  b"k", b"v"),
+            "exploding-repr op pipeline refused statically")
+    refused(lambda: b.append_record("nope", 0, b"k", b"v"),
+            "unknown exact-str op still refused")
+    check(_Boom.calls[0] == 0, "refused op repr never ran")
+    b.append_record("put", 0, b"k", b"v")
+    check(b.count == 1, "well-formed append unchanged")
+
+
 def main():
     test_batch_init()
     test_record_value_shape()
@@ -447,6 +489,7 @@ def main():
     test_native_width_fields()
     test_deleted_modelled_fields_refused()
     test_respelled_modelled_fields_refused()
+    test_unknown_operation_refusal_is_static()
     print("all %d checks passed" % CHECKS[0])
     return 0
 
