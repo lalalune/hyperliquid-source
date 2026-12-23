@@ -18,7 +18,7 @@ virtual, so the model takes its entries as (key view, value
 view) pairs in iteration order and pins everything else from
 the binary: the state-init bytes, the %010d seek format, the
 delimited-key parse, the version-key skip, the decimal value
-parse, the lower-bound duplicate rule (first occurrence wins),
+parse, the lower-bound duplicate rule (std::map::operator[] overwrite — last occurrence wins),
 the map-node layout and the three merge cases.
 
 Status is the 16-byte layout pinned by PR #3202: code at +0x00
@@ -327,14 +327,19 @@ class SnapshotNode:
 
 
 def node_init(node, lower, upper, source_tree):
-    """0x606c680 + 0x5d52660: the flag-0 (type A) fill. Looks up
-    the first tree node with key in [lower, upper); on a hit
-    writes the key into node+0x08 and deep-copies that node's
-    map into node+0x20's map slot, returning 1; on a miss
-    returns 0 and writes nothing. `source_tree` is a sorted
-    list of (key, map-dict) pairs. Sets node+0x60 to the result."""
+    """0x606c680 + 0x5d52660: the flag-0 (type A) fill. When
+    node+0x68 (source) is null, skips the lookup, clears node+0x60
+    and returns 0 (0x606c688..0x606c6a0). Otherwise looks up the
+    first tree node with key in [lower, upper); on a hit writes
+    the key into node+0x08 and deep-copies that node's map into
+    node+0x20's map slot, returning 1; on a miss returns 0 and
+    writes nothing. `source_tree` is a sorted list of (key,
+    map-dict) pairs. Sets node+0x60 to the result."""
     if type(node) is not SnapshotNode:
         raise ValueError("node must be an exact SnapshotNode")
+    if _is_null_qword(node.source):
+        node.fields["flag"] = 0
+        return 0
     found_key, found_map = locked_lookup(source_tree, lower, upper)
     if found_key is None:
         node.fields["flag"] = 0
@@ -433,9 +438,10 @@ def insert(node, bound, upper, source_bound, entries):
         if suffix == FORMAT_VERSION_KEY and len(suffix) == 35:
             continue
         sequence = parse_decimal(value_view)
-        _parent, pos = lower_bound_position(list(local), suffix)
-        if pos is None:
-            continue
+        # 0x606f3ff jns 0x606f4c7 and 0x606f610 jmp 0x606f4c7 both land on
+        # 0x606f4d4 mov %rax,0x40(%rbp), unconditionally overwriting the
+        # node's value on duplicate keys (std::map::operator[]).
+        lower_bound_position(list(local), suffix)
         local[suffix] = sequence
     node.entries = local
     node.released = True

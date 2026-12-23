@@ -144,13 +144,16 @@ Arguments: `rdi` node, `rsi` bound, `rdx` upper bound. In order:
     `K`/`M`/`G`/`T` suffix shifts; throws on no digits or overflow)
     into the sequence.
 11. Lower-bound walk over the local map plus the helper `0x5d6c600`:
-    an exact duplicate key is dropped (the first occurrence wins;
-    the freshly allocated node is freed). Otherwise allocate a
-    0x48-byte map node: key string at `+0x20` (SSO inline at `+0x30`
-    when `len <= 15`, heap via `_M_create` when longer, NUL at
-    `+0x30+len`), value `u64` = the sequence at `+0x40`. Insert with
-    `_Rb_tree_insert_and_rebalance` at the position the helper
-    returned and increment the count.
+    on an exact duplicate key, both the fast path (`0x606f3ff jns
+    0x606f4c7`) and the post-alloc collision path (`0x606f608 mov
+    %r14,%rbp; call _ZdlPvm; jmp 0x606f4c7`) jump to `0x606f4c7`
+    where `0x606f4d4 mov %rax,0x40(%rbp)` overwrites the existing
+    node's value (`std::map::operator[]` — last occurrence wins).
+    Otherwise allocate a 0x48-byte map node: key string at `+0x20`
+    (SSO inline at `+0x30` when `len <= 15`, heap via `_M_create`
+    when longer, NUL at `+0x30+len`), insert with
+    `_Rb_tree_insert_and_rebalance` and store value `u64` = the
+    sequence at `+0x40`.
 12. Advance via slot `0x38` and repeat from step 8.
 
 Merge (when the iterator is exhausted): the node's map is REPLACED
