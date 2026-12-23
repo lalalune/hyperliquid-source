@@ -60,6 +60,27 @@
    `0x232bd60` (vec-u8-decode-232bd60, a second instance `decode_vec_with::<u16, Dec>` in main, FDE 0 of 2) and
    `0x26e5710` and `0x5aaa460` (codec-wave4, one compiled decoder for both: a second tuple instance
    `<(NodeIp, u64) as Decode>::decode` in peer_entry.rs joins the decoder's codegen unit, FDE 0 of 2).
+6. Call-site variants. Eleven codecs had equal code, CFA program, CIE and landing pads, but a different
+   `.gcc_except_table` call-site table. Observation: for the ten `decode_vec_with` instances #115 has one more
+   leading entry `(0, n, no landing pad)`, which LLVM emits only when a call in that range may unwind; the call there
+   is `<u64 as Decode>::decode` (`0x2cd7ac0`), which calls its own slow path (`varint_decode_u64_slow`, `0x58225c0`)
+   through the GOT. The harnesses used a stand-in fixed-width `u64::decode` in the same codegen unit, which LLVM
+   proves nounwind, so the entry was dropped. For `0x58253f0` (`<Vec<T> as Decode>::decode`) #115 covers the element
+   call (`0x542efe0`, signature triple, which calls further code) and `grow_one` with one range, while its leading
+   `u64::decode` call (`0x5821250`, same region) has no entry; the harness element stand-in was nounwind. Three
+   `templates` variants change only these callees, never the codec source:
+   `vec-decode-varint` (RE-005-i3929-serialization-vec-decode, [variants/vec-decode-bincode_fork.rs](variants/vec-decode-bincode_fork.rs)):
+   the bincode-fork varint `u64::decode` with its cold slow path, in its own `mod varint` (so in its own codegen
+   unit); nine records equal (`0x232be90 0x232c3c0 0x232c5f0 0x232c8a0 0x232cb60 0x232cd90 0x232cfe0
+   0x232d270 0x232d520`). `drop-and-vec-decode-wave1-varint` (that packet builds `0x232c140` with one codegen unit,
+   so a module does not separate it, [variants/drop-and-vec-decode-wave1-bincode_fork.rs](variants/drop-and-vec-decode-wave1-bincode_fork.rs)):
+   the same varint decoder with the slow path taking `&mut dyn Reader`, which cannot be proved nounwind, and the
+   packet's own unit test rewritten for varint input; `0x232c140` equal. `vec-decode-elem-unwind`
+   ([variants/vec-decode-types_crate.rs](variants/vec-decode-types_crate.rs)): the element stand-in
+   `T72A8Dir::decode` calls a never-inlined `check_triple` that can panic, `u64::decode` unchanged; `0x58253f0` equal.
+   Inference: these are harness devices for the callee's unwind property, not claims about the callees' source
+   (the compiled `u64::decode` is 191 B against 229 B at `0x2cd7ac0`). Mode `templates now collects `app*.o` of
+   every cargo profile directory.
 
 All output is in [offline.log](offline.log).
 
@@ -67,25 +88,25 @@ All output is in [offline.log](offline.log).
 
 | Result | Codecs | Code bytes |
 | --- | ---: | ---: |
-| **equal** | **181** | **94,532** |
+| **equal** | **192** | **101,429** |
 | equal except end-of-object padding | 0 | 0 |
-| call-site ranges differ (same landing pads) | 11 | 6,897 |
+| call-site ranges differ (same landing pads) | 0 | 0 |
 | total | 192 | 101,429 |
 
 Every codec has at least one compiled candidate with its code.
 
-- 148 of the 192 had no RE-002 result; here 140 of them are equal, none differs only by padding, and 8 differ in
-  call-site ranges.
-- Of the 44 with an RE-002 result, 39 agree. The other five differ only between `equal` and `padding`
-  (`0x26e5710`, `0x2cd7ca0`, `0x2cd9710`, `0x5821430` and `0x5aaa460` equal here, padding in RE-002): which FDE is last in its object
-  depends on the harness, not on the record.
+- 148 of the 192 had no RE-002 result; here all 148 are equal (before the call-site variants below, 140 were
+  equal and 8 differed in call-site ranges).
+- Of the 44 with an RE-002 result, 36 agree. Five differ only between `equal` and `padding` (`0x26e5710`, `0x2cd7ca0`, `0x2cd9710`, `0x5821430` and `0x5aaa460` equal here, padding in RE-002): which FDE is last in its object
+  depends on the harness, not on the record. Three (`0x232be90`, `0x232c5f0`, `0x232d270`) are call-site-ranges in
+  RE-002 and equal here with the call-site variants.
 - No codec differs in the call frame program, CIE or personality beyond padding.
-- `call-site-ranges`: `0x232be90 0x232c140 0x232c3c0 0x232c5f0 0x232c8a0 0x232cb60 0x232cd90 0x232cfe0
+- Before the call-site variants, `call-site-ranges`: `0x232be90 0x232c140 0x232c3c0 0x232c5f0 0x232c8a0 0x232cb60 0x232cd90 0x232cfe0
   0x232d270 0x232d520 0x58253f0`, ten of them from the
   [vec-encode placement build](../RE-005-node115-bincode-fork-vec-encode-reloc-placements/README.md) and
   `0x232c140` from `RE-005-i3907-serialization-drop-and-vec-decode-wave1`. Three of them (`0x232be90`,
   `0x232c5f0`, `0x232d270`) are among RE-002's 13. RE-002 traces this kind to the codegen-unit split (whether
-  a callee is known not to unwind), so a candidate needs a different unit layout, not different source.
+  a callee is known not to unwind); method step 6 gives the callee that unit property and closes all eleven.
 - The two header readers come from header-pair `split.py` (`0x59d5ea0`, equal) and header-inline-address
   `replay.py` (`0x2cdc130`, padding there, equal with its variant); `0x58235d0` (equal) comes from the `build.sh` of its proof packet.
 
@@ -100,7 +121,8 @@ Every codec has at least one compiled candidate with its code.
   codec's object; all 22 records are then equal to #115 field for field (range, program, CIE, personality, LSDA,
   call sites). The variants change only harness code around the codecs, never the codec source; padding.tsv and
   positions.tsv are now empty and padding.py / position.py remain as checks.
-- 11 call-site-range rows.
+- Call-site-range rows: none left (see Call-site variants). The unwind part of the identity gate is met for
+  the 192 codecs: every record equals #115 field for field. The gate itself still needs its full-scope review.
 
 Reproduce: `python3 -B research/work-items/RE-005-node115-serialization-unwind-records/unwind.py --check`
 (seconds), `padding.py` for the padding direction (seconds) `lastfde.py` for the toolchain control (seconds, runs rustc) and `position.py --check` (from positions.tsv; `position.py --write OUTDIR/*` after collect.py). Variants: `variant.py OUTDIR` (about 10 min, rebuilds 19 harness variants; `--write` stores the equal records). Full rebuild: `collect.py OUTDIR` (about 25 min), then `unwind.py --write OUTDIR/*`.
