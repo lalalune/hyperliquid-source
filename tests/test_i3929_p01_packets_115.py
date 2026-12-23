@@ -32,6 +32,8 @@ class P01Packets(unittest.TestCase):
                 for r in doc["records"]:
                     w = self.windows[r["id"]]
                     self.assertEqual((w["start"], w["end"], w.get("dependency")), (r["start"], r["end"], r["dependency"]))
+                    if not w["source"]["path"].startswith(packet.relative_to(ROOT).as_posix() + "/"):
+                        continue  # superseded: another packet now supplies this window's source body
                     self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])
 
     def test_changed_body_byte_is_rejected(self):

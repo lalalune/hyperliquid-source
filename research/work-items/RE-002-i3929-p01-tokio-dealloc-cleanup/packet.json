@@ -1,0 +1,20 @@
+{
+ "component": "foundation",
+ "matcher": "match.py",
+ "window_prefix": "node115-i11389-p01td-",
+ "owners": [
+  {
+   "first_crate": "tokio",
+   "crate": "tokio 1.53.1",
+   "license": "MIT",
+   "dependency": "vendored-crates",
+   "symbol": "."
+  }
+ ],
+ "notes": {
+  "0x15e3f00": "raw::dealloc, multi_thread scheduler, cleanup calls out-of-line <Box<dyn Any + Send> as Drop>::drop 0x15e7650 (layout representative: probe async job holding a oneshot Receiver<String> and a nested sleep, 232-byte future; the #115 future type is not named; #115 spawn path from first-party 0x15d60b0)",
+  "0x15e55f0": "raw::dealloc, current_thread scheduler, cleanup calls out-of-line <Box<dyn Any + Send> as Drop>::drop 0x15e7650 (layout representative: probe async job holding a oneshot Receiver<String> and a nested sleep, 232-byte future; the #115 future type is not named; #115 spawn path from first-party 0x15d60b0)",
+  "0x15d9ae0": "drop_in_place CoreStage, uninhabited output (layout representative: probe async job holding a oneshot Receiver<String> and a nested sleep, 232-byte future; the #115 future type is not named; #115 spawn path from first-party 0x15d60b0)",
+  "0x1600f50": "multi_thread Handle::bind_new_task (bind_inner and with_scheduler callees differ: they are monomorphs over the #115 future; layout representative: probe async job holding a oneshot Receiver<String> and a nested sleep, 232-byte future; the #115 future type is not named; #115 spawn path from first-party 0x15d60b0)"
+ }
+}
