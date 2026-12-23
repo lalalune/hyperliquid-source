@@ -122,6 +122,11 @@ pub fn distribute_vault(
                     tag: TAG_INVALID_DISTRIBUTE_AMOUNT,
                 };
             }
+            if vault_equity as u64 > max_distributable {
+                return VaultDistributeOutcome::Rejected {
+                    tag: TAG_INVALID_DISTRIBUTE_AMOUNT,
+                };
+            }
             vault_equity as u64
         }
     };
@@ -184,5 +189,38 @@ pub fn distribute_vault(
         total_commission_usd: total_commission,
         leader_residual,
         payouts,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn close_all_distribution_respects_max_distributable() {
+        let mut followers = [VaultFollowerDistributeState {
+            user: [7; 20],
+            weight_fraction: 1.0,
+            vault_entry_usd: 100_000_000,
+            net_deposit: 100_000_000,
+        }];
+        // Close-all derives $200 from equity/withdrawable, above the
+        // $150 max distributable: tag 0x12, follower untouched.
+        assert_eq!(
+            distribute_vault(None, 200_000_000, 150_000_000, 200_000_000, 0.1, &mut followers),
+            VaultDistributeOutcome::Rejected {
+                tag: TAG_INVALID_DISTRIBUTE_AMOUNT
+            }
+        );
+        assert_eq!(followers[0].net_deposit, 100_000_000);
+        assert_eq!(followers[0].vault_entry_usd, 100_000_000);
+        // At the cap the same close-all distribution is admitted.
+        assert!(matches!(
+            distribute_vault(None, 200_000_000, 200_000_000, 200_000_000, 0.1, &mut followers),
+            VaultDistributeOutcome::Ok {
+                distributed_usd: 200_000_000,
+                ..
+            }
+        ));
     }
 }
