@@ -17,6 +17,10 @@
 //! Leverage is a stand-in enum with a hand-written Serialize (as MainOrHip3): a derived enum
 //! writer makes serialize_key inline everywhere. Position is the caller of the CumFunding
 //! writer; its own body is not compared (it differs, see the packet README).
+//! DeployerState (node 115 0x3c0ab30, 0x275af60 and 0x4d7b7d0) is the decoded key set at, ndo,
+//! vnm, a, sd of the outcome deployer row (same fields as the MessagePack writer of
+//! RE-010-i3919-outcome-deployer-serialize); the Rust field types are inferred from the offsets
+//! and the callee kinds, the type names are guesses.
 //! ChCompany is a harness companion: in node 115 the Clearinghouse writer shares its unit
 //! with other bool, BTreeSet and i64 fields, which keeps those serialize_field calls inline.
 use serde::Serialize;
@@ -333,5 +337,35 @@ pub mod outcome {
 
 #[inline(never)]
 pub fn write_outcomes(v: &L1Map<u64, outcome::OutcomeSpec>) -> String {
+    serde_json::to_string_pretty(v).unwrap()
+}
+
+pub mod deployer {
+    use serde::Serialize;
+    use seqmap::L1Map;
+    use std::collections::BTreeSet;
+    #[derive(Serialize, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+    #[serde(rename_all = "camelCase")]
+    pub enum OutcomeSubDeployerActionVariant {
+        RegisterAndAssociateNamedOutcomeFromTemplate,
+        RegisterQuestionFromTemplate,
+        RegisterStandaloneOutcomeFromTemplate,
+        SettleOutcome,
+        SettleQuestion,
+    }
+    #[derive(Serialize, Clone, Copy)]
+    pub struct Time(pub chrono::NaiveDateTime);
+    #[derive(Serialize)]
+    pub struct DeployerState {
+        pub at: Time,
+        pub ndo: u64,
+        pub vnm: String,
+        pub a: bool,
+        pub sd: L1Map<OutcomeSubDeployerActionVariant, BTreeSet<crate::User>>,
+    }
+}
+
+#[inline(never)]
+pub fn write_deployers(v: &L1Map<crate::User, deployer::DeployerState>) -> String {
     serde_json::to_string_pretty(v).unwrap()
 }
