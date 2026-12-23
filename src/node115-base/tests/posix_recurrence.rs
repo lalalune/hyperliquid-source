@@ -281,3 +281,39 @@ fn tzif_explicit_utc_switches_inclusively_and_checks_unused_rows() {
     block.leaps = &[0; 8];
     assert!(block.explicit_table().is_none());
 }
+
+#[test]
+fn tzif_adjusts_before_next_leap_and_checks_intermediate_overflow() {
+    use node115_base::posix_recurrence::TzifBlock;
+    let mut data = vec![0; 44];
+    data[..4].copy_from_slice(b"TZif");
+    data[31] = 2;
+    data[35] = 1;
+    data[39] = 2;
+    data[43] = 1;
+    data.extend(2419199i32.to_be_bytes());
+    data.push(1);
+    data.extend([0; 6]);
+    data.extend([0, 0, 14, 16, 1, 0, 0]);
+    for word in [0i32, 1, 2419199, 0] {
+        data.extend(word.to_be_bytes());
+    }
+    let mut block = TzifBlock::select(&data).unwrap();
+    let history = block.leap_history().unwrap();
+    assert_eq!(history.at_unix(2419198).unwrap().offset, 0);
+    assert_eq!(history.at_unix(2419199).unwrap().offset, 3600);
+    assert!(history.at_unix(i64::MAX).is_none());
+    block.times = &[];
+    block.indices = &[];
+    assert_eq!(
+        block
+            .leap_history()
+            .unwrap()
+            .at_unix(i64::MAX)
+            .unwrap()
+            .offset,
+        0
+    );
+    block.leaps = &block.leaps[..15];
+    assert!(block.leap_history().is_none());
+}
