@@ -8,7 +8,7 @@ Static only: the probe is compiled, never run, and the node is read as bytes.
 
 The comparison is the one of RE-001-node115-alt-l1map-ops. Only the crate and the names differ.
 The functions are alloc/core code instantiated for a closure of the probe crate; ThinLTO emits them in the probe binary's objects, which are the ones scanned.
-Every symbol in records.json starts with the name of the build that emitted it (cgu32: -Ccodegen-units=32).
+Every symbol in records.json starts with the name of the build that emitted it (cgu32: -Ccodegen-units=32; cgu1: -Ccodegen-units=1).
 """
 import importlib.util
 import json
@@ -25,10 +25,10 @@ ops = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ops)
 rows = ops.rows
 # alloc/core functions monomorphised in the probe crate: Vec::from_iter, BTreeSet::from_iter and Map::fold for its closure,
-# BTreeMap's Drop::drop, and the driftsort_main that BTreeMap::from_iter sorts its (u8, Box<dyn Any>) entries with.
+# Filter::next for the --backup-logs filter, BTreeMap's Drop::drop, and the driftsort_main that BTreeMap::from_iter sorts its (u8, Box<dyn Any>) entries with.
 CRATE = re.compile(r'20alloc_std_glue_probe')
-FAMILY = re.compile(r'(14driftsort_main|14spec_from_iter|8BTreeSet|3Map|8BTreeMap(?=.*4Drop4drop))')
-BUILDS = {'cgu32': ' -Ccodegen-units=32'}
+FAMILY = re.compile(r'(6Filter|14driftsort_main|14spec_from_iter|8BTreeSet|3Map|8BTreeMap(?=.*4Drop4drop))')
+BUILDS = {'cgu32': ' -Ccodegen-units=32', 'cgu1': ' -Ccodegen-units=1'}
 
 
 def portable(symbol):
@@ -77,7 +77,7 @@ def functions(directory):
 
 def kind(symbol):
     """The first family word in the symbol names the function (the function path comes before its type arguments)."""
-    return {'14driftsort_main': 'driftsort_main', '14spec_from_iter': 'vec_from_iter', '8BTreeSet': 'btreeset_from_iter', '3Map': 'map_fold', '8BTreeMap': 'btreemap_drop'}[FAMILY.search(symbol)[1]]
+    return {'6Filter': 'filter_next', '14driftsort_main': 'driftsort_main', '14spec_from_iter': 'vec_from_iter', '8BTreeSet': 'btreeset_from_iter', '3Map': 'map_fold', '8BTreeMap': 'btreemap_drop'}[FAMILY.search(symbol)[1]]
 
 
 def constant(obj, name):
@@ -155,6 +155,36 @@ ops.HERE = rows.HERE = HERE
 ops.portable = rows.portable = portable
 rows.compile_probe, rows.functions, rows.kind = compile_probe, functions, kind
 insert, run, compare = rows.insert, rows.run, rows.compare
+
+
+# Core statics reached through a GOT slot. The shared resolver accepts a GOT slot only when it points at a function or an
+# import; core's char::is_whitespace table is data. Its 256 bytes, as rustc 1.95.0's libcore defines them (copied from
+# the probe binary), must equal the bytes the node's slot points at.
+CORE_STATICS = {'_RNvNtNtNt4core7unicode12unicode_data11white_space14WHITESPACE_MAP': (
+    '020202020202020202020200000000000000000000000000000000000000000000000000000000000202000000000002'
+    '000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002'
+    '000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000'
+    '000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000'
+    '000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+    '00000000000000000000000000000000'
+)}
+shared_resolve = insert.resolve
+
+
+def resolve(target, start, body, row):
+    offset, kind, addend, symbol = row
+    static = next((name for name in CORE_STATICS if portable(symbol) == name), None)
+    if kind != 9 or static is None:
+        return shared_resolve(target, start, body, row)
+    slot = start+offset+struct.unpack_from('<i', body, offset)[0]-addend
+    destination = target.relative[slot]
+    want = bytes.fromhex(''.join(CORE_STATICS[static]))
+    if target.read(destination, len(want)) != want:
+        raise ValueError((hex(start), offset, symbol, 'other static bytes'))
+    return dict(slot=hex(slot), destination=hex(destination), static=static, bytes=len(want))
+
+
+insert.resolve = resolve
 
 if __name__ == '__main__':
     rows.main()

@@ -3,7 +3,7 @@
 
 Usage: python3 control.py DIR, where DIR is the target directory of rebuild.py --build. Neither of these two is in
 records.json: 0x15b54d0 is registered by RE-012-node115-startup-end-height-helpers, and the fold 0x155ca60 is not
-equal. This prints the result of the comparison for both.
+equal. It also compares both builds of the filter with 0x15325d0 (only the cgu1 one is equal and recorded).
 """
 from pathlib import Path
 import importlib.util
@@ -14,7 +14,7 @@ p = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(p)
 built = p.functions(sys.argv[1])
 target = p.insert.Target()
-for start, want in ((0x15b54d0, 'btreeset_from_iter'), (0x155ca60, 'map_fold')):
+for start, want in ((0x15b54d0, 'btreeset_from_iter'), (0x155ca60, 'map_fold'), (0x15325d0, 'filter_next')):
     for name in sorted(built):
         if p.kind(name) != want:
             continue
