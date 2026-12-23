@@ -13,7 +13,8 @@
 //! and seven more records and address values ([`read_records`],
 //! `RE-012-i11358-state-file-small-records`) and five address-keyed maps
 //! ([`read_user_maps`], `RE-012-i11358-state-file-address-maps`) and four
-//! trackers ([`read_trackers`], `RE-012-i11358-state-file-trackers`);
+//! trackers ([`read_trackers`], `RE-012-i11358-state-file-trackers`) and
+//! the Locus `ust` rows ([`read_locus_ust`], `RE-012-i11358-state-file-locus-ust`);
 //! a value #115 refuses is reported with its field. The other value codecs are not
 //! reconstructed, so a framed file is reported and then refused: no local
 //! state is built from it (`RE-012-i11358-state-file-framing`).
@@ -30,6 +31,7 @@ use node115_abci::state::state_records::read_records;
 use node115_abci::state::state_scalars::read_scalars;
 use node115_abci::state::state_times::read_times;
 use node115_abci::state::state_trackers::read_trackers;
+use node115_abci::state::state_ust::read_locus_ust;
 
 use crate::multi_sig_users::MultiSigUsers;
 
@@ -70,7 +72,7 @@ fn summary(state: &StateFile<'_>, size: usize) -> String {
     let defaulted = state.defaulted();
     let trackers = read_trackers(state);
     format!(
-        "#115 state framed: bytes={size} exchange={} fields={}/58 locus={} fields={}/16 ignored_keys={} defaulted={} chain={} trailing={} scalars={} times={} guards={} auctions={} records={} maps={} trackers={} multi_sig_users={}",
+        "#115 state framed: bytes={size} exchange={} fields={}/58 locus={} fields={}/16 ignored_keys={} defaulted={} chain={} trailing={} scalars={} times={} guards={} auctions={} records={} maps={} trackers={} multi_sig_users={} locus_ust={}",
         layout(state.exchange.layout),
         present(&state.exchange.fields[1..]),
         layout(state.locus.layout),
@@ -119,6 +121,11 @@ fn summary(state: &StateFile<'_>, size: usize) -> String {
                     MultiSigUsers::from_state(users).len().to_string()
                 }),
             Err(_) => "unread".to_owned(),
+        },
+        match read_locus_ust(state) {
+            Ok(Some(ust)) => ust.rows.len().to_string(),
+            Ok(None) => "absent".to_owned(),
+            Err(error) => format!("refused:ust:{error}"),
         },
     )
 }

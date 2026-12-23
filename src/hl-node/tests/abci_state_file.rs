@@ -422,3 +422,41 @@ fn trackers_are_read_as_115_does() {
     assert!(stdout.contains(" trackers=4/4"), "{stdout}");
     assert!(stdout.contains(" multi_sig_users=2"), "{stdout}");
 }
+
+/// Locus `ust` (reader 0x30afe30, `RE-012-i11358-state-file-locus-ust`): an
+/// array of `[address, row]` pairs; a repeated address is refused.
+#[test]
+fn locus_ust_rows_are_read_as_115_does() {
+    let dir = Dir::new("locus-ust");
+    let state = |ust: &[u8]| {
+        encode_named_checkpoint(|field, out| {
+            match field {
+                CheckpointField::Locus { index: 4, .. } => out.extend_from_slice(ust),
+                _ => out.push(0xc0),
+            }
+            Ok::<(), ()>(())
+        })
+        .unwrap()
+    };
+    let (code, stdout, _) = check(&dir.0, "empty.rmp", &state(&[0x90]));
+    assert_eq!(code, Some(4));
+    assert!(stdout.contains(" locus_ust=0"), "{stdout}");
+    let (_, stdout, _) = check(&dir.0, "nil.rmp", &state(&[0xc0]));
+    assert!(
+        stdout.contains(" locus_ust=refused:ust:invalid_type:unit"),
+        "{stdout}"
+    );
+
+    // [address, row] with the row as a map (`R` = 5, `a` = "u") and as an array
+    let pair = |b: u8, row: &[u8]| [&[0x92, 0xc4, 0x14][..], &[b; 20], row].concat();
+    let rows = |pairs: &[Vec<u8>]| [vec![0x90 | pairs.len() as u8], pairs.concat()].concat();
+    let first = pair(1, &[0x82, 0xa1, b'R', 0x05, 0xa1, b'a', 0xa1, b'u']);
+    let second = pair(2, &[0x92, 0x01, 0x02]);
+    let (_, stdout, _) = check(&dir.0, "two.rmp", &state(&rows(&[first.clone(), second])));
+    assert!(stdout.contains(" locus_ust=2"), "{stdout}");
+    let (_, stdout, _) = check(&dir.0, "repeat.rmp", &state(&rows(&[first.clone(), first])));
+    assert!(
+        stdout.contains(" locus_ust=refused:ust:custom:duplicate key"),
+        "{stdout}"
+    );
+}
