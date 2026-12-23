@@ -69,10 +69,11 @@ only when the prefix node has kind 0x13, 0x15 or 0x16. Two
 corrections to `#3485`'s record are pinned here: the true
 `find_norm` argument order is `(out, name, fallback, out-string,
 ctx-map)`, and the status builder `0x61cf670` writes `msg1 + ": " +
-msg2`, so because both message literals already end in `": "` the
-binary genuinely reports `"Could not find option: : foo"` and
-`"Option not changeable: : foo"` — the doubled separator is the
-binary's own quirk, not a model typo.
+msg2`, so because that message literal already ends in `": "` the
+binary genuinely reports `"Could not find option: : foo"` — the
+doubled separator is the binary's own quirk, not a model typo.
+`"Option not changeable: foo"` is concatenated before the builder
+call and has a single separator (see the correction below).
 
 ## Target
 
@@ -220,3 +221,19 @@ left for maintainers.
 - The `0x6098ad0..0x6099003` routine, the second caller of
   `element_scan` (`0x6098b4e`): a sibling routine whose body is not
   pinned here.
+
+## Correction: equality result, status operands, shared release
+
+- `excerpts/str_compare.txt` (`0x61d13e0`): `61d140e: xor %eax,%eax` before
+  the mismatch exit and `61d142d: sete %al` make it an equality predicate
+  (1 equal, 0 unequal); `excerpts/entry.txt` `609aa1b: test %bl,%bl` /
+  `609aa1d: je 609ab89` takes the slot-0x50 path on zero.
+- `excerpts/entry.txt`: `609ae99`, `609afc5` and `609b28e` append the name to
+  `"Option not changeable: "` and pass the joined string as msg1 (`%rcx`)
+  with an empty msg2 (`%r8`, `0x4376fd`) at `609af0c`, `609b038`, `609b301`.
+- `excerpts/parser.txt`: `60c16ef: lea 0x20(%rsp),%rcx` is the message and
+  `60c16f9: lea 0x30(%rsp),%r8` the empty string at `60c1703`, so parser
+  errors carry no leading `": "`.
+- `excerpts/entry.txt` `609aafb`..`609ab2a` and `excerpts/shared_release.txt`
+  `5d3507b`..`5d35096`: the `(1, 1)` arm, dword counts and the weak-count drop.
+- `tools/registry_find_sibling_115.py` now follows these paths.

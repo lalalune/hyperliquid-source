@@ -135,9 +135,9 @@ Behaviour, pinned from the node #115 binary
   * ends_with 0x61d1390 (haystack, suffix): 1 when the
     suffix fits and the haystack's last len(suffix) bytes
     equal it, else 0; an empty suffix returns 1.
-  * str_compare 0x61d13e0 (a, b): lexicographic compare:
-    memcmp over the shorter length, else the signed length
-    difference (clamped to int32).
+  * str_compare 0x61d13e0 (a, b): equality: 1 when memcmp over
+    the shorter length and the length difference are both
+    zero, else 0.
   * zero_stub 0x60956f0 (out): the default vtable slot-0x40
     implementation; zeroes the 16-byte Status and returns
     out. find_e70 compares a node's slot 0x40 against this
@@ -217,10 +217,11 @@ MSG_CANNOT_SERIALIZE = "Cannot serialize option: "
 MSG_CANNOT_CONFIGURE_NULL = "Cannot configure null object "
 # Both message literals already end in ": " (23 chars each, read
 # back from .rodata), and the status builder 0x61cf670 appends
-# ": " before a non-empty second string, so the messages the
-# binary actually produces contain ": : " -- e.g. "Could not
-# find option: : foo". That is the binary's own quirk, not a
-# model typo; the tests pin it.
+# ": " before a non-empty second string. "Could not find option: "
+# goes in as msg1 with the name as msg2, so the binary produces
+# "Could not find option: : foo". "Option not changeable: " is
+# concatenated with the name first (0x609ae99, 0x609afc5,
+# 0x609b28e) and msg2 is empty, so it has a single separator.
 MSG_COULD_NOT_FIND = "Could not find option: "
 MSG_OPTION_NOT_CHANGEABLE = "Option not changeable: "
 
@@ -292,7 +293,8 @@ class Status:
         return cls(code, subcode, msg, severity)
 
     def is_ok(self):
-        return self.code == 0
+        # The callers test the code byte (cmpb / test %al,%al).
+        return self.code & 0xFF == 0
 
     def __eq__(self, other):
         return (isinstance(other, Status)
@@ -551,15 +553,31 @@ class SharedControl:
         self.use_count = 1
         self.weak_count = 1
         self.disposed = False
+        self.destroyed = False
 
     def acquire(self):
-        self.use_count += 1
+        self.use_count = (self.use_count + 1) & 0xFFFFFFFF
 
     def release(self):
-        self.use_count -= 1
-        if self.use_count == 0:
+        """0x609aafb..0x609ab2a and 0x5d35070: (1, 1) zeroes both dword counts, then
+        disposes and destroys; otherwise the use count drops, and its
+        last owner disposes, then drops the weak count and destroys
+        the control block when that was the last one."""
+        use = self.use_count & 0xFFFFFFFF
+        weak = self.weak_count & 0xFFFFFFFF
+        if (weak << 32) | use == 0x100000001:
+            self.use_count = self.weak_count = 0
+            self.disposed = self.destroyed = True
+            self.obj = None
+            return
+        self.use_count = (use - 1) & 0xFFFFFFFF
+        if use == 1:
             self.disposed = True
             self.obj = None
+            weak = self.weak_count & 0xFFFFFFFF
+            self.weak_count = (weak - 1) & 0xFFFFFFFF
+            if weak == 1:
+                self.destroyed = True
 
 
 class Value:
@@ -635,7 +653,7 @@ def value_extract(text, start, cursor_out):
                     break
             j += 1
         if depth != 0:
-            return Status.build(INVALID_ARGUMENT, 0, "",
+            return Status.build(INVALID_ARGUMENT, 0,
                                 MSG_MISMATCHED_BRACES), ""
         value = trim(text[i + 1:j])
         k = j + 1
@@ -647,7 +665,7 @@ def value_extract(text, start, cursor_out):
             cursor_out[0] = k
             return Status.ok(), value
         if text[k] != ";":
-            return Status.build(INVALID_ARGUMENT, 0, "",
+            return Status.build(INVALID_ARGUMENT, 0,
                                 MSG_UNEXPECTED_AFTER_NESTED), ""
         cursor_out[0] = k
         return Status.ok(), value
@@ -680,14 +698,14 @@ def parse_options(name, ctx_map):
                 p = i
                 break
         if p is None:
-            return Status.build(INVALID_ARGUMENT, 0, "",
+            return Status.build(INVALID_ARGUMENT, 0,
                                 MSG_MISMATCHED_PAIR)
         if text[p] != "=":
-            return Status.build(INVALID_ARGUMENT, 0, "",
+            return Status.build(INVALID_ARGUMENT, 0,
                                 MSG_UNEXPECTED_CHAR)
         key = trim(text[cursor:p])
         if not key:
-            return Status.build(INVALID_ARGUMENT, 0, "",
+            return Status.build(INVALID_ARGUMENT, 0,
                                 MSG_EMPTY_KEY)
         cursor_out = [None]
         status, value = value_extract(text, p + 1, cursor_out)
@@ -838,21 +856,10 @@ def ends_with(haystack, suffix):
 
 
 def str_compare(a, b):
-    """0x61d13e0: lexicographic compare: memcmp over the
-    shorter length, else the signed length difference
-    (clamped to the int32 range, as the 0x7fffffff tail
-    comparison does)."""
-    n = min(len(a), len(b))
-    for i in range(n):
-        d = ord(a[i]) - ord(b[i])
-        if d:
-            return d
-    d = len(a) - len(b)
-    if d > 0x7FFFFFFF:
-        return 0x7FFFFFFF
-    if d < -0x80000000:
-        return -0x80000000
-    return d
+    """0x61d13e0: string equality, 1 when equal, else 0. A
+    memcmp mismatch returns the zeroed eax (0x61d140e); the
+    length difference sets al only when zero (0x61d142d)."""
+    return 1 if a == b else 0
 
 
 def move_assign(dst_holder, src):
@@ -1079,8 +1086,7 @@ def entry(out, value, delegate, desc, name5, key6, arg7,
                                       default_name)
         elif arg7:
             result = Status.build(INVALID_ARGUMENT, 0,
-                                  MSG_OPTION_NOT_CHANGEABLE,
-                                  name5)
+                                  MSG_OPTION_NOT_CHANGEABLE + name5)
         else:
             result = Status.ok()
     else:
@@ -1133,7 +1139,8 @@ def _dot_id_variant1(out, local, node, delegate, desc,
         return _slot50(out, delegate, local, desc, key6,
                        arg7, base)
     node_name = node.slot_0x78(node)
-    if str_compare(key6, node_name + ".") != 0:
+    # 0x609aa1b test %bl,%bl; je 0x609ab89: zero means unequal.
+    if not str_compare(key6, node_name + "."):
         return _slot50(out, delegate, local, desc, key6,
                        arg7, base)
     if "=" in arg7:
@@ -1170,7 +1177,7 @@ def _node_name_compare(out, local, node, name5, key6, arg7,
     if arg7 == node_name:
         return Status.ok()
     return Status.build(INVALID_ARGUMENT, 0,
-                        MSG_OPTION_NOT_CHANGEABLE, name5)
+                        MSG_OPTION_NOT_CHANGEABLE + name5)
 
 
 def _find_norm_path(out, local, node, name5, key6, arg7,
@@ -1194,4 +1201,4 @@ def _find_norm_path(out, local, node, name5, key6, arg7,
             return Status.ok()
         return fallback_delegate(out, node, local, ctx_map)
     return Status.build(INVALID_ARGUMENT, 0,
-                        MSG_OPTION_NOT_CHANGEABLE, name5)
+                        MSG_OPTION_NOT_CHANGEABLE + name5)
