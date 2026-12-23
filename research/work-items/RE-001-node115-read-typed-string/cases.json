@@ -1,0 +1,41 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "File reader base::fu::read_typed for a string",
+  "issues": "#3906",
+  "notes": "Observed: 0x1503d50 expands a leading `~/`, rejects a missing file, reads `.rmp` files with rmp-serde and all other files with serde_json. It differs from the registered copies 0x1503670 and 0x15039e0 in one call only: the MessagePack reader 0x14b1f30 is called with the flag for byte values set and without a newtype name, as rmp-serde does for a plain string. Its one caller is 0x1562670.\nInferred: the target type `String`. The function and crate names come from RE-009-node115-file-utils, whose crate `base` this harness uses unchanged; only the type argument is new.\nBuild device: 256 codegen units, as in that packet.\n"
+ },
+ "bindings": {
+  "^_ZN4base2fu12expand_tilde17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1500c10",
+  "^_ZN4base2fu7is_file17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1500d20",
+  "^_RNvXsq_NtCs[0-9A-Za-z]+_5alloc6stringNtB5_6StringNtNtCs[0-9A-Za-z]+_4core3fmt7Display3fmt(\\.llvm\\.\\d+)?$": "0x14fcb40",
+  "^_RNvXs_NtCs[0-9A-Za-z]+_4base7limitedINtB4_14LimitedDisplayNtNtCs[0-9A-Za-z]+_4core3fmt9ArgumentsENtBV_7Display3fmtCs[0-9A-Za-z]+_17read_typed_string(\\.llvm\\.\\d+)?$": "0x14ce760",
+  "^_RNvNvNtCs[0-9A-Za-z]+_5alloc3fmt6format12format_inner(\\.llvm\\.\\d+)?$": "0x141e3a0",
+  "^_RINvMNtCs[0-9A-Za-z]+_6anyhow5errorNtB5_5Error3msgNtNtCs[0-9A-Za-z]+_5alloc6string6StringECs[0-9A-Za-z]+_17read_typed_string(\\.llvm\\.\\d+)?$": "0x14cbdd0",
+  "^_RNvXsj_NtCs[0-9A-Za-z]+_3std4pathNtB5_10ComponentsNtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits12double_ended19DoubleEndedIterator9next_back(\\.llvm\\.\\d+)?$": "0x5cab560",
+  "^_ZN3std3ffi6os_str5OsStr20eq_ignore_ascii_case17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x159fca0",
+  "^_RNvNvNtCs[0-9A-Za-z]+_3std2fs4read5inner(\\.llvm\\.\\d+)?$": "0x5ca4d50",
+  "^_RNCINvNtCs[0-9A-Za-z]+_4base2fu10read_typedNtNtCs[0-9A-Za-z]+_5alloc6string6StringE0Cs[0-9A-Za-z]+_17read_typed_string(\\.llvm\\.\\d+)?$": "0x1504130",
+  "^_RNvNvNtCs[0-9A-Za-z]+_3std2fs14read_to_string5inner(\\.llvm\\.\\d+)?$": "0x5ca4940",
+  "^_RNCINvNtCs[0-9A-Za-z]+_4base2fu10read_typedNtNtCs[0-9A-Za-z]+_5alloc6string6StringEs0_0Cs[0-9A-Za-z]+_17read_typed_string(\\.llvm\\.\\d+)?$": "0x15040b0",
+  "^_RINvNtCs[0-9A-Za-z]+_10serde_json2de10from_traitNtNtB4_4read7StrReadNtNtCs[0-9A-Za-z]+_5alloc6string6StringECs[0-9A-Za-z]+_17read_typed_string(\\.llvm\\.\\d+)?$": "0x1575240",
+  "^_RNCINvNtCs[0-9A-Za-z]+_4base2fu10read_typedNtNtCs[0-9A-Za-z]+_5alloc6string6StringEs1_0Cs[0-9A-Za-z]+_17read_typed_string(\\.llvm\\.\\d+)?$": "0x15041b0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvMsi_NtCs[0-9A-Za-z]+_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerNtNtNtCs[0-9A-Za-z]+_10serde_core2de5impls13StringVisitorECs[0-9A-Za-z]+_17read_typed_string(\\.llvm\\.\\d+)?$": "0x14b1f30",
+  "^_RNCINvNtCs[0-9A-Za-z]+_4base2fu10read_typedNtNtCs[0-9A-Za-z]+_5alloc6string6StringEs_0Cs[0-9A-Za-z]+_17read_typed_string(\\.llvm\\.\\d+)?$": "0x1504280",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x1503d50",
+   "build": "main",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_4base2fu10read_typedNtNtCs[0-9A-Za-z]+_5alloc6string6StringECs[0-9A-Za-z]+_17read_typed_string(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "base::fu::read_typed::<alloc::string::String> [probe names]"
+  }
+ ]
+}
