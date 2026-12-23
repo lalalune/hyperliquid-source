@@ -281,5 +281,39 @@ class VoteWeightSurrogateRender1545Test(unittest.TestCase):
                 w.render(bad)
 
 
+
+class PinnedConstants2145Test(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2145(self):
+        # KEY_CHOICE=b'pick' spelled another map key on the
+        # wire; OK_WORD=0 / BORROWED=0 spelled another result
+        # head; OUT_BYTES=8 truncated the observed head;
+        # a rebound SHA115 authenticated another image.
+        saved = (w.KEY_CHOICE, w.KEY_WEIGHT, w.OK_WORD,
+                 w.BORROWED, w.OUT_BYTES, w.SHA115)
+        fields = ('KEY_CHOICE', 'KEY_WEIGHT', 'OK_WORD',
+                  'BORROWED', 'OUT_BYTES', 'SHA115')
+        try:
+            for field, bad in (('KEY_CHOICE', b'pick'),
+                               ('KEY_WEIGHT', b'w'),
+                               ('OK_WORD', 0), ('BORROWED', 0),
+                               ('OUT_BYTES', 8),
+                               ('SHA115', '0' * 64)):
+                setattr(w, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        if field == 'SHA115':
+                            w.build_guard(b'')
+                        else:
+                            w.recon_record(1, 0, 5, 64, 0)
+                finally:
+                    setattr(w, field, saved[fields.index(field)])
+        finally:
+            (w.KEY_CHOICE, w.KEY_WEIGHT, w.OK_WORD, w.BORROWED,
+             w.OUT_BYTES, w.SHA115) = saved
+        got = w.recon_record(1, 0, 5, 64, 0)
+        self.assertEqual(bytes.fromhex(got[1]),
+                         b'\x82\xa6choice\xa3yes\xa6weight\x05')
+
 if __name__ == '__main__':
     unittest.main()
