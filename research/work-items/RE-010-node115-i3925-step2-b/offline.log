@@ -1,0 +1,20 @@
+RE-010-node115-i3925-step2-b 847db11145576bce72a6d590773ac9ff9b2f2e98 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python3 -Bu research/work-items/RE-010-node115-i3925-step2-b/verify.py
+private adb960e463ba63aebd3c35f13b8fe5f26110cafa1c1d83af4da303e25adacb7f key 154 hash 355
+exposed 63751512eeff655fe24b3ece79581d5e86edad2fb067a50ea9177199b93acaae key 157 hash 355
+first 9a17d41074250df9c6c56ea4e4eb67a310382a9f7eef7f585d77cb185cce9f3d key 157 hash 363
+repeat 9a17d41074250df9c6c56ea4e4eb67a310382a9f7eef7f585d77cb185cce9f3d key 157 hash 363
+insert_unique 515 vs 1018 extent mismatch
+key 0x47177c0 object 149/157, outside 149, 2 fields, placed 157/157
+rows 0x4717bc0 object 124/136, outside 124, 3 fields, placed 136/136
+hash 0x4717440 object 359/363, outside 359, 1 fields, placed 363/363
+find 0x3ee6c20 object 268/300, outside 268, 8 fields, placed 300/300
+get 0x4716880 object 191/205, outside 189, 4 fields, placed 205/205
+shift, truncation, +8 field shifts and per-byte bit controls passed
+records.json f07c98df969f60622d3c308f00316a679e25e104f9672330c6f69f56588e3e28
+rust.log 9fe831cd9346fa4ea9eae9a91dda0e82e803fd24a3571fcba2f5d9a8163a84eb
+53 Rust cases, 126 target projections {'ordinary': 53, 'full': 21, 'deleted': 52}
+bounds [{'fault': 'probe', 'pc': '0x3ee6d39', 'location': '0x647a850', 'args': [3, 3]}, {'fault': 'consumer', 'pc': '0x4717c42', 'location': '0x6493b60', 'args': [3, 3]}]
+9 target instruction mutations rejected
+traces.json 99b2374bc98046b37be331eb689975ecf1f07432eb86ed4ef04dafc92f5ca58f
+PASS, zero new windows or gates
