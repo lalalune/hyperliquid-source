@@ -1,4 +1,4 @@
-"""RE-008 issue 3928: the staking data referent census recomputes to the committed tables."""
+"""RE-008 issue 3928: the staking data referent census recomputes to the committed referent table."""
 import hashlib
 import json
 import sys
@@ -18,12 +18,18 @@ class StakingDataReferents115(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
     def test_recompute(self):
+        """Coverage follows the live registry; the referent set and use counts come from #115 and the inventory."""
         rows = census.build()
+        keys = ("va", "section", "kinds", "staking_users", "other_users", "staking_only")
+        lines = (PACKET / "referents.tsv").read_text().splitlines()
+        head = lines[0].split("\t")
+        committed = [dict(zip(head, line.split("\t"))) for line in lines[1:]]
+        self.assertEqual([tuple(str(r[k]) for k in keys) for r in rows],
+                         [tuple(r[k] for k in keys) for r in committed])
         summary = census.summarize(rows)
-        self.assertEqual(summary, json.loads((PACKET / "summary.json").read_text()))
-        self.assertEqual(summary["total"]["staking_only_covered_by_other"], 0)
-        head = (PACKET / "referents.tsv").read_text().splitlines()
-        self.assertEqual(len(head) - 1, len(rows))
+        snapshot = json.loads((PACKET / "summary.json").read_text())
+        for part in ("referents", "staking_only"):
+            self.assertEqual(summary["total"][part], snapshot["total"][part])
 
 
 if __name__ == "__main__":
