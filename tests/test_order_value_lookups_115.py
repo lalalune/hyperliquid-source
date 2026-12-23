@@ -554,5 +554,35 @@ class Surrogate0715Test(unittest.TestCase):
             T.mutation_sites(None, 'bogus_body')
         self.assertEqual(T.region(T.STATE + 5, _Img()), ('state', 5))
         self.assertIsNone(T.region(0, _Img()))
+
+
+class Surrogate0745Test(unittest.TestCase):
+    def test_refuses_malformed_input_0745(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        class _Img:
+            def __init__(self):
+                self.data = bytearray(8)
+                self.cache = {}
+            def file_offset(self, va):
+                return va
+        _img = _Img()
+        with self.assertRaisesRegex(ValueError, "patch"):
+            T.patch(_img, '\ud800', b'\x01')
+        with self.assertRaisesRegex(ValueError, "patch"):
+            T.patch(_img, -1, b'\x01')
+        with self.assertRaisesRegex(ValueError, "patch"):
+            T.patch(_img, 0, '\ud800')
+        with self.assertRaisesRegex(ValueError, "patch"):
+            T.patch(_img, 0, b'')
+        with self.assertRaisesRegex(ValueError, "mutant_rows"):
+            T.mutant_rows(_img, '\ud800')
+        with self.assertRaisesRegex(ValueError, "flaw_rows"):
+            T.flaw_rows(_img, [])
+        with self.assertRaisesRegex(ValueError, "damage_rows"):
+            T.damage_rows(_img, '\ud800')
+        self.assertEqual(T.patch(_img, 2, b'\x07'), b'\x00')
+        self.assertEqual(_img.data[2], 7)
 if __name__ == "__main__":
     unittest.main()
