@@ -1,0 +1,23 @@
+$ bash research/work-items/RE-002-node115-p07-rmp-sequences/build.sh work/p07-6 6
+1
+1
+    Finished `release` profile [optimized] target(s) in 41.39s
+$ python3 research/work-items/RE-002-node115-p07-rmp-sequences/census.py --scan work/p07-6 state 6
+{"harness": "RE-002-node115-p07-rmp-sequences/state", "units": "6", "functions": 4030, "distinct": 2481}
+0x223dbe0 bytes 1733 literal 1641 score 4989 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h767bfe0cf947bf1dE
+0x4498c50 bytes 1670 literal 1514 score 19984 _ZN26trading_state_encoders_one4book1_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders_one..book..OrderDescription$GT$9serialize17h9c1eebe46443f14eE
+0x460c480 bytes 2729 literal 2569 score 25996 _ZN10serde_core3ser10Serializer11collect_seq17h2236ef7a50ede47dE
+0x464a630 bytes 1150 literal 1058 score 11994 _ZN10serde_core3ser12SerializeMap15serialize_entry17h5347eaa586834450E
+0x465e930 bytes 1150 literal 1058 score 11994 _ZN10serde_core3ser12SerializeMap15serialize_entry17h5347eaa586834450E
+0x5013e50 bytes 1835 literal 1739 score 17997 _ZN10serde_core3ser10Serializer11collect_seq17haa3c2a1719383695E
+0x5064030 bytes 1835 literal 1739 score 17997 _ZN10serde_core3ser10Serializer11collect_seq17haa3c2a1719383695E
+$ python3 research/work-items/RE-002-node115-p07-rmp-sequences/census.py --select work/p07-6.pkl
+verified {"bytes": 1733, "bytes vendored-crates": 1733, "distinct bodies": 1, "raw_equal_bytes": 1654, "references equal": 17, "references open": 3, "references same function": 3, "replaced": 0, "windows": 1, "windows vendored-crates": 1}
+0x223dbe0 1733 1654 abci rmp-serde 1.3.0 collect_seq of spot deploy token_name_to_canonical_deployer, sequence of (TokenName, User) (0x223dbe0)
+$ python3 research/work-items/RE-002-node115-p07-rmp-sequences/census.py --register
+verified {"bytes": 1733, "bytes vendored-crates": 1733, "distinct bodies": 1, "raw_equal_bytes": 1654, "references equal": 17, "references open": 3, "references same function": 3, "replaced": 0, "windows": 1, "windows vendored-crates": 1}
+0x223dbe0 1733 1654 abci rmp-serde 1.3.0 collect_seq of spot deploy token_name_to_canonical_deployer, sequence of (TokenName, User) (0x223dbe0)
+registered 1 new windows, replaced 0
+$ python3 research/work-items/RE-002-node115-p07-rmp-sequences/census.py
+verified {"bytes": 1733, "bytes vendored-crates": 1733, "distinct bodies": 1, "raw_equal_bytes": 1654, "references equal": 17, "references open": 3, "references same function": 3, "replaced": 0, "windows": 1, "windows vendored-crates": 1}
+0x223dbe0 1733 1654 abci rmp-serde 1.3.0 collect_seq of spot deploy token_name_to_canonical_deployer, sequence of (TokenName, User) (0x223dbe0)
