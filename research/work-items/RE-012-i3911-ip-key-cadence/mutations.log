@@ -1,0 +1,27 @@
+# mutations.sh output, 2026-12-23T03:33:16Z, HEAD 4bad4feee3 + working tree, rustc 1.95.0
+== m1: canonical key in Pool::acquire (c7c32048cb)
+test mapped_and_plain_ipv4_hold_separate_consensus_rpc_limits ... FAILED
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test semaphore_counts_each_spelling_separately ... FAILED
+== m2: canonical key in IpSemaphore::try_acquire and ip_in_use (92ba9612c0)
+test mapped_and_plain_ipv4_hold_separate_consensus_rpc_limits ... ok
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test semaphore_counts_each_spelling_separately ... FAILED
+== m3: re-anchor on a clock step backwards (92ba9612c0)
+test ip_semaphore::cadence_tests::a_clock_step_backwards_is_not_due_and_keeps_the_baseline ... FAILED
+test ip_semaphore::cadence_tests::calendar_overflow_compares_against_the_literal_maximum ... ok
+test ip_semaphore::cadence_tests::nanosecond_rounding_preserves_the_strict_boundary_across_midnight ... ok
+test ip_semaphore::cadence_tests::unrepresentable_delay_uses_the_shared_conversion_before_capping ... ok
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 178 filtered out; finished in 0.00s
+== baseline
+test mapped_and_plain_ipv4_hold_separate_consensus_rpc_limits ... ok
+test promotion_preserves_each_live_owner_and_refunds_failed_requests ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test semaphore_counts_each_spelling_separately ... ok
+test ip_semaphore::cadence_tests::a_clock_step_backwards_is_not_due_and_keeps_the_baseline ... ok
+test ip_semaphore::cadence_tests::calendar_overflow_compares_against_the_literal_maximum ... ok
+test ip_semaphore::cadence_tests::nanosecond_rounding_preserves_the_strict_boundary_across_midnight ... ok
+test ip_semaphore::cadence_tests::unrepresentable_delay_uses_the_shared_conversion_before_capping ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 178 filtered out; finished in 0.00s
+killed=3/3
