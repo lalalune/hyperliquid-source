@@ -63,7 +63,9 @@ heapsort fallback.
   index vector (16-byte entries, vector triple at cache+0xc0/+0xc8/
   +0xd0) is sorted lexicographically by (first, second) with
   `std::sort` — `__introsort_loop` `0x5f053d0` (no-op at or below 16
-  entries, median-of-three pivot, `__unguarded_partition`, recurse
+  entries, `__move_median_to_first(first, first+1, mid, last-1)` at
+  `0x5f05400..0x5f05591`, in-place `__unguarded_partition` over
+  `[first+1, last)` around `*first` at `0x5f05475..0x5f055b0`, recurse
   right / loop left, heapsort fallback at depth 0 via
   `__adjust_heap` `0x5f04f80`), then `__insertion_sort` `0x5f05120`
   plus the host's inlined unguarded insertion loop
