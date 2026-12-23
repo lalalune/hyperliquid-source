@@ -129,6 +129,7 @@ pub(crate) fn staking_time(context: &HandlerContext) -> Result<JailingTime, Disp
     Ok(JailingTime::new(days, seconds, nanos))
 }
 
+pub mod markets;
 pub mod scheduled;
 
 impl AccountState {
