@@ -1,0 +1,41 @@
+# RE-008 #3926 / #11364: consensus code windows joined to the existing unwind verdicts (snapshot)
+
+- Component: `consensus`. Target: Linux x86-64 node #115, SHA-256
+  `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+- Claim status: observation (an address join of repository files). No verdict is computed here, no window is registered, no
+  gate changes. Snapshot of main `6806f9fd61` (2026-12-23); rerun [join.py](join.py) to see how far the registry has moved.
+
+## Question
+
+The identity gate of #3926 needs the unwind records of every consensus-owned body compared. Which registered first-party
+consensus code windows already have an unwind verdict, and why do the others not?
+
+## Method
+
+[join.py](join.py) takes every `node115` window of `research/byte-windows/*.json` with component `consensus` and no
+dependency tag, and looks up its start in
+[RE-002-node115-unwind-comparison/results.tsv](../RE-002-node115-unwind-comparison/results.tsv) (bulk FDE + LSDA comparison
+against compiled harness objects) and the supplement
+[RE-002-i11364-build-variants/results.tsv](../RE-002-i11364-build-variants/results.tsv) (used where the bulk verdict is not
+`equal`). A window without a verdict gets its packet's reason from the bulk `open.tsv`, or `not-in-bulk` when the bulk run
+predates its registration. [join.tsv](join.tsv) has one row per window.
+
+## Result ([offline.log](offline.log))
+
+| Unwind state | Windows | Bytes |
+| --- | ---: | ---: |
+| `equal` (FDE and LSDA equal to a compiled object) | 254 | 108,465 |
+| `not-built` (placement packet, no harness to compile) | 298 | 107,293 |
+| `not-in-bulk` (registered after the bulk run) | 97 | 86,930 |
+| `padding` (equal except end-of-object padding) | 4 | 1,106 |
+| `build-failed` | 3 | 215 |
+| **all first-party consensus windows** | **656** | **304,009** |
+
+So unwind is compared for 254 of 656 consensus windows (36% of the bytes). The largest packets without an equal verdict are
+listed at the end of offline.log. Of those, `RE-008-i3926-global-vote-53b2db0`, `RE-008-i3926-mempool-event-reports`,
+`RE-008-node115-consensus-error-serialize` and `RE-001-node115-foundation-value-state-visit-seq` commit crates that
+`compare.py --build` can compile; the `not-built` placement packets have no compiled object, so their unwind records
+cannot be compared until the code is rebuilt from source.
+
+Unknowns: 39 of the 402 windows without a verdict are mentioned by address in some other per-lane unwind packet. Those
+packets use their own formats and are not read here, so some of the 402 may already be covered there.

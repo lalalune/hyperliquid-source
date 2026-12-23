@@ -1,0 +1,27 @@
+$ git rev-parse --short=10 HEAD
+6806f9fd61
+$ python3 research/work-items/RE-008-node115-consensus-unwind-join/join.py --write
+consensus first-party windows 656 bytes 304009
+equal             254 windows  108465 bytes
+not-built         298 windows  107293 bytes
+not-in-bulk        97 windows   86930 bytes
+padding             4 windows    1106 bytes
+build-failed        3 windows     215 bytes
+largest source packets without an equal unwind verdict:
+    18890 RE-008-i3926-global-vote-53b2db0
+    11776 RE-008-node115-consensus-identity-batch-17
+    11626 RE-008-i3926-mempool-event-reports
+    11146 RE-008-alt-consensus-writers
+    11008 RE-001-node115-foundation-value-state-visit-seq
+     7417 RE-008-alt-consensus-encode
+     6140 RE-001-node115-exact-copy-registration
+     5904 RE-008-node115-consensus-error-serialize
+     5702 RE-008-node115-consensus-identity-batch-15
+     5469 RE-008-i3926-consensus-relocations-wave3-115
+     5240 RE-008-node115-consensus-identity-batch-18
+     3972 RE-008-node115-consensus-error-ref-debug
+     3967 RE-008-node115-error-debug
+     3641 RE-008-node115-consensus-identity-batch-23
+     3547 RE-008-node115-consensus-identity-batch-24
+$ python3 research/work-items/RE-008-node115-consensus-unwind-join/join.py
+rows changed since join.tsv: 0 removed, 0 added
