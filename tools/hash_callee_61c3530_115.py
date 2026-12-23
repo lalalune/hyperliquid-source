@@ -117,6 +117,21 @@ class DelegatedHash(Exception):
     """Raised for lengths the window hands off by tail jump."""
 
     def __init__(self, length, target):
+        # The window only ever delegates 129..240 to DELEGATE_MID
+        # and 241+ to DELEGATE_LONG. Without this gate a forged
+        # DelegatedHash spells a handoff that never happens:
+        # bool/float lengths alias/truncate in the message while
+        # .length keeps the wrong type, an in-window or negative
+        # length claims a tail jump, and a mismatched target
+        # names the wrong delegate body.
+        if type(length) is not int or type(target) is not int:
+            raise ValueError(
+                "delegated length and target must be exact integers")
+        expected = (DELEGATE_MID if 129 <= length <= 240
+                    else DELEGATE_LONG if length > 240 else None)
+        if expected is None or target != expected:
+            raise ValueError(
+                "length does not delegate to that target")
         super().__init__(
             "length %d delegates to 0x%x" % (length, target))
         self.length = length
