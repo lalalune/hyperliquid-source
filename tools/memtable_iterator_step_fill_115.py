@@ -240,10 +240,11 @@ class StepFill:
 
     def _provider(self):
         if _flag(self.cfg.get("provider_default", True), "provider_default"):
-            default_buffer = self.cfg.get("default_buffer")
-            if not callable(default_buffer):
-                raise ValueError("default_buffer callee is required")
-            buf = default_buffer()
+            # Like every other callee, the default-buffer call is
+            # recorded in events (in call order) via _call, which
+            # also refuses a missing/non-callable callee before
+            # recording anything.
+            buf = self._call("default_buffer")
             offset, length = parse_length_prefix(buf)
             out = (offset, length, 0x100)
         else:
