@@ -1,0 +1,446 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": [
+  "url-0",
+  "url-1",
+  "url-3"
+ ],
+ "metrics": {
+  "bytes": 683,
+  "sections": 19,
+  "consumers": 8,
+  "distinct_payloads": 19,
+  "instructions": {
+   "lea": 19
+  }
+ },
+ "sections": [
+  {
+   "va": "0x94fe60",
+   "build": "url-0",
+   "section": 32,
+   "name": ".rodata..Lanon.aaf0d28ec615c9877d6e760c4a205e4b.0",
+   "size": 48,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "consumer": "0x5d01f00",
+   "op": "lea",
+   "references": [
+    {
+     "consumer": "0x5d01f00",
+     "field": 234,
+     "va": "0x94fe60",
+     "instruction": "0x5d01fe7",
+     "raw": "488d3d72dec4fa",
+     "input_sha256": "ebb27d7193c669f3e99643695096c9841e483a0f28c1ffabb88b1c1ff732f49c",
+     "dependency": "vendored-crates"
+    }
+   ]
+  },
+  {
+   "va": "0x94fe90",
+   "build": "url-0",
+   "section": 40,
+   "name": ".rodata..Lanon.aaf0d28ec615c9877d6e760c4a205e4b.128",
+   "size": 47,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "consumer": "0x5d02200",
+   "op": "lea",
+   "references": [
+    {
+     "consumer": "0x5d02200",
+     "field": 228,
+     "va": "0x94fe90",
+     "instruction": "0x5d022e1",
+     "raw": "488d3da8dbc4fa",
+     "input_sha256": "b4f8d28202dfba7f146ef26c00b7fc3e5fffc734ffc8f59ef9055f6f953fc519",
+     "dependency": "vendored-crates"
+    }
+   ]
+  },
+  {
+   "va": "0x94febf",
+   "build": "url-0",
+   "section": 47,
+   "name": ".rodata.anon.aaf0d28ec615c9877d6e760c4a205e4b.166.llvm.7175521208789934071",
+   "size": 43,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "consumer": "0x5d02040",
+   "op": "lea",
+   "references": [
+    {
+     "consumer": "0x5d02040",
+     "field": 313,
+     "va": "0x94febf",
+     "instruction": "0x5d02176",
+     "raw": "488d3d42ddc4fa",
+     "input_sha256": "ee3a4520960f40e9f606cf8add0001f2cfe7b76f31bbb28027a9e25d8b1eff73",
+     "dependency": "vendored-crates"
+    },
+    {
+     "consumer": "0x5d02200",
+     "field": 260,
+     "va": "0x94febf",
+     "instruction": "0x5d02301",
+     "raw": "488d3db7dbc4fa",
+     "input_sha256": "b4f8d28202dfba7f146ef26c00b7fc3e5fffc734ffc8f59ef9055f6f953fc519",
+     "dependency": "vendored-crates"
+    }
+   ]
+  },
+  {
+   "va": "0x94ff70",
+   "build": "url-0",
+   "section": 64,
+   "name": ".rodata..Lswitch.table._ZN60_$LT$url..parser..ParseError$u20$as$u20$core..fmt..Debug$GT$3fmt17h8c268fa370d128acE.llvm.7175521208789934071",
+   "size": 80,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "consumer": "0x5d02440",
+   "op": "lea",
+   "references": [
+    {
+     "consumer": "0x5d02440",
+     "field": 6,
+     "va": "0x94ff70",
+     "instruction": "0x5d02443",
+     "raw": "488d0d26dbc4fa",
+     "input_sha256": "e3e43bb3c3578f4af4b1f42f91c40479e7f8e9996683587425d3443b56c602ab",
+     "dependency": "vendored-crates"
+    }
+   ]
+  },
+  {
+   "va": "0x950423",
+   "build": "url-1",
+   "section": 89,
+   "name": ".rodata..Lanon.b6f7bcc33fa859582e03dc1da162b44f.4",
+   "size": 5,
+   "component": "foundation",
+   "dependency": "rust-core",
+   "consumer": "0x5d02470",
+   "op": "lea",
+   "references": [
+    {
+     "consumer": "0x5d02470",
+     "field": 14,
+     "va": "0x950423",
+     "instruction": "0x5d0247b",
+     "raw": "488d35a1dfc4fa",
+     "input_sha256": "1ca8853ac9d2feb9473dab76ae648711b0a01a7a3e1090e1582166c545f6e326",
+     "dependency": "rust-core"
+    }
+   ]
+  },
+  {
+   "va": "0x9504f1",
+   "build": "url-1",
+   "section": 223,
+   "name": ".rodata..Lanon.b6f7bcc33fa859582e03dc1da162b44f.102",
+   "size": 10,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "consumer": "0x5d0a2e0",
+   "op": "lea",
+   "references": [
+    {
+     "consumer": "0x5d0a2e0",
+     "field": 33,
+     "va": "0x9504f1",
+     "instruction": "0x5d0a2fe",
+     "raw": "488d35ec61c4fa",
+     "input_sha256": "1144ee5a4864a26321f23ceeafb4c90325d9f5361045a57dea44481b6d1d6259",
+     "dependency": "vendored-crates"
+    }
+   ]
+  },
+  {
+   "va": "0x9504fb",
+   "build": "url-1",
+   "section": 224,
+   "name": ".rodata..Lanon.b6f7bcc33fa859582e03dc1da162b44f.103",
+   "size": 33,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "consumer": "0x5d0a2e0",
+   "op": "lea",
+   "references": [
+    {
+     "consumer": "0x5d0a2e0",
+     "field": 183,
+     "va": "0x9504fb",
+     "instruction": "0x5d0a394",
+     "raw": "488d356061c4fa",
+     "input_sha256": "1144ee5a4864a26321f23ceeafb4c90325d9f5361045a57dea44481b6d1d6259",
+     "dependency": "vendored-crates"
+    }
+   ]
+  },
+  {
+   "va": "0x95051c",
+   "build": "url-1",
+   "section": 225,
+   "name": ".rodata..Lanon.b6f7bcc33fa859582e03dc1da162b44f.104",
+   "size": 19,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "consumer": "0x5d0a2e0",
+   "op": "lea",
+   "references": [
+    {
+     "consumer": "0x5d0a2e0",
+     "field": 108,
+     "va": "0x95051c",
+     "instruction": "0x5d0a349",
+     "raw": "488d35cc61c4fa",
+     "input_sha256": "1144ee5a4864a26321f23ceeafb4c90325d9f5361045a57dea44481b6d1d6259",
+     "dependency": "vendored-crates"
+    }
+   ]
+  },
+  {
+   "va": "0x95052f",
+   "build": "url-1",
+   "section": 226,
+   "name": ".rodata..Lanon.b6f7bcc33fa859582e03dc1da162b44f.105",
+   "size": 20,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "consumer": "0x5d0a2e0",
+   "op": "lea",
+   "references": [
+    {
+     "consumer": "0x5d0a2e0",
+     "field": 133,
+     "va": "0x95052f",
+     "instruction": "0x5d0a362",
+     "raw": "488d35c661c4fa",
+     "input_sha256": "1144ee5a4864a26321f23ceeafb4c90325d9f5361045a57dea44481b6d1d6259",
+     "dependency": "vendored-crates"
+    }
+   ]
+  },
+  {
+   "va": "0x950543",
+   "build": "url-1",
+   "section": 227,
+   "name": ".rodata..Lanon.b6f7bcc33fa859582e03dc1da162b44f.106",
+   "size": 20,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "consumer": "0x5d0a2e0",
+   "op": "lea",
+   "references": [
+    {
+     "consumer": "0x5d0a2e0",
+     "field": 58,
+     "va": "0x950543",
+     "instruction": "0x5d0a317",
+     "raw": "488d352562c4fa",
+     "input_sha256": "1144ee5a4864a26321f23ceeafb4c90325d9f5361045a57dea44481b6d1d6259",
+     "dependency": "vendored-crates"
+    }
+   ]
+  },
+  {
+   "va": "0x950557",
+   "build": "url-1",
+   "section": 228,
+   "name": ".rodata..Lanon.b6f7bcc33fa859582e03dc1da162b44f.107",
+   "size": 24,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "consumer": "0x5d0a2e0",
+   "op": "lea",
+   "references": [
+    {
+     "consumer": "0x5d0a2e0",
+     "field": 208,
+     "va": "0x950557",
+     "instruction": "0x5d0a3ad",
+     "raw": "488d35a361c4fa",
+     "input_sha256": "1144ee5a4864a26321f23ceeafb4c90325d9f5361045a57dea44481b6d1d6259",
+     "dependency": "vendored-crates"
+    }
+   ]
+  },
+  {
+   "va": "0x95056f",
+   "build": "url-1",
+   "section": 229,
+   "name": ".rodata..Lanon.b6f7bcc33fa859582e03dc1da162b44f.108",
+   "size": 27,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "consumer": "0x5d0a2e0",
+   "op": "lea",
+   "references": [
+    {
+     "consumer": "0x5d0a2e0",
+     "field": 233,
+     "va": "0x95056f",
+     "instruction": "0x5d0a3c6",
+     "raw": "488d35a261c4fa",
+     "input_sha256": "1144ee5a4864a26321f23ceeafb4c90325d9f5361045a57dea44481b6d1d6259",
+     "dependency": "vendored-crates"
+    }
+   ]
+  },
+  {
+   "va": "0x95058a",
+   "build": "url-1",
+   "section": 230,
+   "name": ".rodata..Lanon.b6f7bcc33fa859582e03dc1da162b44f.109",
+   "size": 41,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "consumer": "0x5d0a2e0",
+   "op": "lea",
+   "references": [
+    {
+     "consumer": "0x5d0a2e0",
+     "field": 158,
+     "va": "0x95058a",
+     "instruction": "0x5d0a37b",
+     "raw": "488d350862c4fa",
+     "input_sha256": "1144ee5a4864a26321f23ceeafb4c90325d9f5361045a57dea44481b6d1d6259",
+     "dependency": "vendored-crates"
+    }
+   ]
+  },
+  {
+   "va": "0x9505b3",
+   "build": "url-1",
+   "section": 231,
+   "name": ".rodata..Lanon.b6f7bcc33fa859582e03dc1da162b44f.110",
+   "size": 51,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "consumer": "0x5d0a2e0",
+   "op": "lea",
+   "references": [
+    {
+     "consumer": "0x5d0a2e0",
+     "field": 258,
+     "va": "0x9505b3",
+     "instruction": "0x5d0a3df",
+     "raw": "488d35cd61c4fa",
+     "input_sha256": "1144ee5a4864a26321f23ceeafb4c90325d9f5361045a57dea44481b6d1d6259",
+     "dependency": "vendored-crates"
+    }
+   ]
+  },
+  {
+   "va": "0x9505e6",
+   "build": "url-1",
+   "section": 232,
+   "name": ".rodata..Lanon.b6f7bcc33fa859582e03dc1da162b44f.111",
+   "size": 37,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "consumer": "0x5d0a2e0",
+   "op": "lea",
+   "references": [
+    {
+     "consumer": "0x5d0a2e0",
+     "field": 83,
+     "va": "0x9505e6",
+     "instruction": "0x5d0a330",
+     "raw": "488d35af62c4fa",
+     "input_sha256": "1144ee5a4864a26321f23ceeafb4c90325d9f5361045a57dea44481b6d1d6259",
+     "dependency": "vendored-crates"
+    }
+   ]
+  },
+  {
+   "va": "0x95081e",
+   "build": "url-3",
+   "section": 24,
+   "name": ".rodata.anon.f288b7bb464dd8131ebe4098e0c80e8c.0.llvm.17092211611164065774",
+   "size": 45,
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "consumer": "0x5d0cd50",
+   "op": "lea",
+   "references": [
+    {
+     "consumer": "0x5d0cd50",
+     "field": 274,
+     "va": "0x95081e",
+     "instruction": "0x5d0ce5f",
+     "raw": "488d3db839c4fa",
+     "input_sha256": "a97ebeca9372854e405c49e24e2221443a58b181d94e94a8e1b5e28af8085ede",
+     "dependency": "rust-alloc"
+    }
+   ]
+  },
+  {
+   "va": "0x95084b",
+   "build": "url-3",
+   "section": 25,
+   "name": ".rodata.anon.f288b7bb464dd8131ebe4098e0c80e8c.1.llvm.17092211611164065774",
+   "size": 43,
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "consumer": "0x5d0cd50",
+   "op": "lea",
+   "references": [
+    {
+     "consumer": "0x5d0cd50",
+     "field": 295,
+     "va": "0x95084b",
+     "instruction": "0x5d0ce74",
+     "raw": "488d3dd039c4fa",
+     "input_sha256": "a97ebeca9372854e405c49e24e2221443a58b181d94e94a8e1b5e28af8085ede",
+     "dependency": "rust-alloc"
+    }
+   ]
+  },
+  {
+   "va": "0x950876",
+   "build": "url-3",
+   "section": 26,
+   "name": ".rodata.anon.f288b7bb464dd8131ebe4098e0c80e8c.2.llvm.17092211611164065774",
+   "size": 46,
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "consumer": "0x5d0cea0",
+   "op": "lea",
+   "references": [
+    {
+     "consumer": "0x5d0cea0",
+     "field": 153,
+     "va": "0x950876",
+     "instruction": "0x5d0cf36",
+     "raw": "488d3d3939c4fa",
+     "input_sha256": "0f1eb83b84f73d47e9280b52ad9a644919df5c5bd3bcd71c908399183c49ac83",
+     "dependency": "rust-alloc"
+    }
+   ]
+  },
+  {
+   "va": "0x9508a4",
+   "build": "url-3",
+   "section": 27,
+   "name": ".rodata.anon.f288b7bb464dd8131ebe4098e0c80e8c.3.llvm.17092211611164065774",
+   "size": 44,
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "consumer": "0x5d0cea0",
+   "op": "lea",
+   "references": [
+    {
+     "consumer": "0x5d0cea0",
+     "field": 174,
+     "va": "0x9508a4",
+     "instruction": "0x5d0cf4b",
+     "raw": "488d3d5239c4fa",
+     "input_sha256": "0f1eb83b84f73d47e9280b52ad9a644919df5c5bd3bcd71c908399183c49ac83",
+     "dependency": "rust-alloc"
+    }
+   ]
+  }
+ ]
+}
