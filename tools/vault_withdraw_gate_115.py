@@ -1103,10 +1103,20 @@ def model_duration(bits):
     value = f64(bits)
     if not (0.0 <= value < 18446744073709551616.0):
         raise Panicked("duration")
-    secs = int(value)
-    nanos = int((value - secs) * 1e9 + 0.5)
-    if nanos >= 10 ** 9:
-        secs, nanos = secs + 1, nanos - 10 ** 9
+    # Duration::from_secs_f64 rounds to the nearest nanosecond
+    # with ties to even (core::time try_from_secs): exactly
+    # 976562.5 ns becomes 976562, not the 976563 that
+    # int(frac * 1e9 + 0.5) gave, so a lock of 3600 + 1/1024 s
+    # unlocked one nanosecond late in this model. Round the
+    # exact binary value, not a float product of its fraction.
+    total = fractions.Fraction(value) * 10 ** 9
+    rounded = total.numerator // total.denominator
+    rem = total - rounded
+    if rem > fractions.Fraction(1, 2) or (rem == fractions.Fraction(1, 2) and rounded % 2):
+        rounded += 1
+    secs, nanos = divmod(rounded, 10 ** 9)
+    if secs >= 1 << 64:
+        raise Panicked("duration")
     return secs, nanos
 
 
