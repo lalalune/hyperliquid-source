@@ -81,7 +81,7 @@ DIGIT_TABLE = b"".join(("%02d" % i).encode("ascii") for i in range(100))
 
 def _exact_qword(value, name="value"):
     if type(value) is not int:
-        raise ValueError("%s is not an exact integer: %r" % (name, value))
+        raise ValueError("%s is not an exact integer" % name)
     return value & MASK64
 
 
@@ -195,7 +195,7 @@ def format_f(x):
     prints "nan" for any NaN.
     """
     if type(x) is not float:
-        raise ValueError("format_f argument is not an exact float: %r" % (x,))
+        raise ValueError("format_f argument is not an exact float")
     if math.isnan(x):
         return "-nan" if math.copysign(1.0, x) < 0 else "nan"
     if math.isinf(x):
