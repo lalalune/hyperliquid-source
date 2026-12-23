@@ -12,7 +12,7 @@ cargo +1.95.0 build --offline --locked --release -j4 --manifest-path "$base/Carg
 d=work/rayon28t/release/deps
 idx=("$d"/libindexmap-*.rlib)
 test "${#idx[@]}" = 1
-flags=(--edition 2021 -Copt-level=3 -Clto=off -Coverflow-checks=yes -Ccodegen-units=1
+flags=(--remap-path-prefix "$p/l1=l1" --edition 2021 -Copt-level=3 -Clto=off -Coverflow-checks=yes -Ccodegen-units=1
        -L "dependency=$d" --extern "indexmap=${idx[0]}")
 rustc +1.95.0 "${flags[@]}" --test "$p/credit.rs" -o "$o/tests"
 "$o/tests" --test-threads=1
