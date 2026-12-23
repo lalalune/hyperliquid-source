@@ -14,15 +14,15 @@
     "body_sha256": "063347d2884183bee4e270a999fad472070b3758aee88724b143de10d7e15997"
    },
    "model": {
-    "bytes": 967,
-    "body_sha256": "9bbd3ace2acd9db7e0c0bebf0c6f27def2b29357ff1b34d7a065265d5a36a03b",
+    "bytes": 970,
+    "body_sha256": "15abf4fd2cf3f2d09089748cae0a4dbf9deead202ab86739fbd870bc0449c019",
     "raw_equal": false
    },
    "comparison": {
     "target_instructions": 184,
-    "model_instructions": 183,
-    "aligned_equal_instructions": 181,
-    "target_multiset_equal": false,
+    "model_instructions": 184,
+    "aligned_equal_instructions": 183,
+    "target_multiset_equal": true,
     "residual_hunks": [
      {
       "op": "insert",
@@ -37,22 +37,6 @@
        "mov rax, qword ptr [rsp + 0x10]"
       ],
       "target": []
-     },
-     {
-      "op": "insert",
-      "model": [],
-      "target": [
-       "lea r12, [rsp + 0xd0]"
-      ]
-     },
-     {
-      "op": "replace",
-      "model": [
-       "lea rdi, [rsp + 0xc0]"
-      ],
-      "target": [
-       "mov rdi, r12"
-      ]
      }
     ]
    }

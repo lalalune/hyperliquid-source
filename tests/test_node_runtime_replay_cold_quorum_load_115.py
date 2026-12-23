@@ -33,11 +33,11 @@ class ReplayColdQuorumLoad(unittest.TestCase):
     def test_partial_numbers(self):
         f = self.records['functions']['replay-load']
         c = f['comparison']
-        self.assertEqual((f['target']['bytes'], f['model']['bytes']), (970, 967))
+        self.assertEqual((f['target']['bytes'], f['model']['bytes']), (970, 970))
         self.assertFalse(f['model']['raw_equal'])
-        self.assertEqual((c['target_instructions'], c['model_instructions']), (184, 183))
-        self.assertEqual(c['aligned_equal_instructions'], 181)
-        self.assertEqual(len(c['residual_hunks']), 4)
+        self.assertEqual((c['target_instructions'], c['model_instructions']), (184, 184))
+        self.assertEqual(c['aligned_equal_instructions'], 183)
+        self.assertEqual(len(c['residual_hunks']), 2)
         self.assertEqual(self.records['controls_rejected'], 4)
 
     def test_literal_and_locations(self):

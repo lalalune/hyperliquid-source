@@ -159,7 +159,10 @@ def main():
         models = {name: (PACKET / spec[3]).read_bytes() for name, spec in FUNCS.items()}
     if args.model and args.check:
         for name, spec in FUNCS.items():
-            require(models[name] == (PACKET / spec[3]).read_bytes(), 'fresh model body differs: ' + name)
+            committed = (PACKET / spec[3]).read_bytes()
+            # The linked layout (and so every RIP displacement) depends on the build path; the instructions do not.
+            require(len(models[name]) == len(committed) and normalize(models[name], 0) == normalize(committed, 0),
+                    'fresh model body differs: ' + name)
     document = build(target_data, models)
     document['controls_rejected'] = controls(target_data, models)
     require(document['controls_rejected'] == 4, 'a control was not rejected')

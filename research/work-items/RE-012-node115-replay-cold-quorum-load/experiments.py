@@ -34,6 +34,8 @@ VARIANTS = [
      [("if std::hint::black_box((ctx, cfg, flag, name)).3.len() == 1", "if false")]),
     ("Live drop cannot unwind (no dyn boxes)",
      [(DYN, "    pub rest: [u64; 14],")]),
+    ("LivePayload drop with one caller (drop_live forgets its argument)",
+     [("    let x = std::hint::black_box(x);\n    drop(x);", "    std::mem::forget(std::hint::black_box(x));")]),
 ]
 
 

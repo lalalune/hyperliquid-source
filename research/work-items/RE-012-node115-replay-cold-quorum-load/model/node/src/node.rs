@@ -6,7 +6,7 @@
 //! make_parts for 0x5647da0, ColdQuorum for the 0x50-byte config (two Vec of 0x48-byte items, dropped by
 //! 0x5a4fc10), Kind for the niche enum decoded by drop glue 0x5a50710 (Replay = 0x8000000000000001). spare
 //! stands for the 8 bytes at data+0x90 that #115 never writes on this path (unknown field). other_reader,
-//! other_parts and drop_other only give the stand-ins extra callers.
+//! other_parts, drop_other and drop_live only give the stand-ins extra callers.
 use std::sync::Arc;
 
 pub struct ColdQuorum {
@@ -102,4 +102,10 @@ pub fn other_parts(ctx: &Ctx, cfg: &ColdQuorum) -> u64 {
 
 pub fn drop_other(x: Option<Inner>) {
     drop(std::hint::black_box(x));
+}
+
+#[inline(never)]
+pub fn drop_live(x: Option<LivePayload>) {
+    let x = std::hint::black_box(x);
+    drop(x);
 }
