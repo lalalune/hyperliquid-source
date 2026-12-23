@@ -1,4 +1,4 @@
-"""Offline replay of the bodies of RE-001-node115-unit-sweep and RE-001-node115-method-response."""
+"""Offline replay of the bodies of RE-001-node115-unit-sweep and the packets that use its checker."""
 import importlib.util
 import json
 from pathlib import Path
@@ -52,6 +52,10 @@ class UnitSweep(Packet, unittest.TestCase):
 
 class MethodResponse(Packet, unittest.TestCase):
     name = "RE-001-node115-method-response"
+
+
+class AddressRecord(Packet, unittest.TestCase):
+    name = "RE-001-node115-address-record-bulk-push"
 
 
 if __name__ == "__main__":
