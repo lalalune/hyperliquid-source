@@ -482,7 +482,13 @@ def module_code(root, components, coverage):
                                  f'replaces_scope_of names undiscovered packet {hidden}')
             replaced.add(hidden)
     inventoried = {c['id']: {} for c in components}
-    inventoried_extents = {c['id']: [] for c in components}
+    # Global, not per module: counted extents must not overlap each
+    # other at all, or the shared bytes count twice in the published
+    # per-module denominators (and in the merged known-code total
+    # when the starts differ). Two packets claiming overlapping
+    # extents for different modules is contradictory ownership, the
+    # same defect the per-module check already refuses within one.
+    inventoried_extents = []
     for path in paths:
         packet = INVENTORY_PACKET.fullmatch(path.parent.name)
         if not packet or packet[1] not in code or path.parent.name in replaced:
@@ -512,7 +518,7 @@ def module_code(root, components, coverage):
             if crosses:
                 raise ValueError(f'Invalid inventory packet {path.parent.name}: '
                                  f'extent {start:#x}..{end:#x} overlaps a registered window')
-            extents = inventoried_extents[packet[1]]
+            extents = inventoried_extents
             at = bisect.bisect_right(extents, (start, end))
             if (at and extents[at - 1][1] > start) or \
                     (at < len(extents) and extents[at][0] < end):
