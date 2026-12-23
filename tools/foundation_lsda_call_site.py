@@ -143,6 +143,10 @@ def _check_encoding(encoding, what, allow_indirect, applications,
 
 
 def _read_raw(blob, pos, fmt):
+    _exact_int(pos, 'encoded pointer offset')
+    _exact_int(fmt, 'encoded pointer format')
+    if pos < 0:
+        raise ValueError('truncated encoded pointer at offset %d' % pos)
     if fmt == 0x01:
         return read_uleb(blob, pos)
     if fmt == 0x09:
@@ -163,11 +167,24 @@ def read_encoded(blob, pos, encoding, field_va, datarel_va=0, func_va=0):
     indirect flag is reported for the caller, which decides whether a
     stored (never dereferenced) pointer may carry it.
     '''
-    _exact_int(field_va, 'encoded pointer field address')
+    if type(blob) is not bytes:
+        raise ValueError('encoded pointer input is not exact bytes')
+    _exact_int(pos, 'encoded pointer offset')
+    if not 0 <= pos <= len(blob):
+        raise ValueError('encoded pointer offset outside its stream')
+    for value, what in ((field_va, 'encoded pointer field address'),
+                        (datarel_va, 'encoded pointer datarel address'),
+                        (func_va, 'encoded pointer funcrel address')):
+        _exact_int(value, what)
+        if not 0 <= value <= _MASK64:
+            raise ValueError(what + ' outside the address space')
+    # Validate the encoding byte before the omit shortcut: 255.0 and an
+    # int subclass spelling 0xFF alias PE_OMIT under ==, but neither is
+    # the exact DW_EH_PE byte read from the image.
+    _check_encoding(encoding, 'DW_EH_PE', allow_indirect=True,
+                    applications=(0x00, 0x10), allow_omit=True)
     if encoding == PE_OMIT:
         return None, pos, False
-    _check_encoding(encoding, 'DW_EH_PE', allow_indirect=True,
-                    applications=(0x00, 0x10))
     raw, pos = _read_raw(blob, pos, encoding & 0x0F)
     value = field_va + raw if encoding & 0x70 == 0x10 else raw
     if not 0 <= value <= _MASK64:
