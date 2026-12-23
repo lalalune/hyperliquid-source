@@ -134,3 +134,12 @@ The full quote implementation, external allocation, memcpy and unwinding,
 data identity, exhaustive callers and whole-component equivalence remain
 open. Next reconstruct the two record copies through 0x50a8b10 in the
 caller at 0x5b03bb0 and integrate the adjustment body.
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads the panic Location `l1/src/spot_meta.rs:590:25` in 0x3d19aa0; the harness had that code in `route.rs`.
+It is now `Meta::spot` in `l1/src/spot_meta.rs` (a `[path]` module, placed on that line and column) and
+`replay.sh` passes `--remap-path-prefix PACKET/=` so rustc writes the file name as node 115 does.
+The negative control now copies l1/ next to its edited route.rs. bodies.bin is byte-identical. census.json was rewritten with replay.sh --write: only the ThinLTO .llvm.<n> suffixes of four symbol names changed (that number hashes the module, which now has the spot_meta child module).
+After the change `tools/panic_locations_115.py` reports 0 first-party Locations without harness code.
