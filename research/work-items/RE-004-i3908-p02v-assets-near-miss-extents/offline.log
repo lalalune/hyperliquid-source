@@ -3,13 +3,19 @@ rustc 1.95.0 (59807616e 2026-04-14)
 $ sha256sum ../../../artifacts/node/115/hl-node
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  ../../../artifacts/node/115/hl-node
 $ python3 census.py --rebuild
-    Finished `release` profile [optimized] target(s) in 28.51s
-    Finished `release` profile [optimized] target(s) in 26.94s
-    Finished `release` profile [optimized] target(s) in 27.77s
-    Finished `release` profile [optimized] target(s) in 27.59s
+    Finished `release` profile [optimized] target(s) in 28.81s
+    Finished `release` profile [optimized] target(s) in 28.20s
+    Finished `release` profile [optimized] target(s) in 28.57s
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+    Finished `release` profile [optimized] target(s) in 28.71s
+    Finished `release` profile [optimized] target(s) in 28.04s
 built owner _ZN16hl_i3908_p02t_l16deploy11check_owner17h04df7c9b0ce25264E 759 B sha256 93f7bcd19e38c5bb411a25bdcb65e1c7d8d1d20348f4d74f997e32d9294fd2fe
 built ptoken _ZN16hl_i3908_p02q_l110pair_check5check17h5926a82912e73be4E 207 B sha256 b4a4e592ddc9752956e9d80f21dfcd11465329cf9c413af4038b047ccb08e6b9
 built summarize _ZN8hl_qa_l19perp_meta9summarize17hc132a405913e2517E 749 B sha256 92b9108e740f539121690f2efe5d4aac6f954153f1802c465eb1d699c2b4746e
+built aname _ZN16hl_i3908_p02w_l116parse_asset_name17h1e2e435276578a5bE 1029 B sha256 0ac8b7b87226fc449861425ddf0704a955d033f88effb3abf7c389dc71fa0b19
 built spot _ZN8hl_qa_l19spot_meta9summarize17he927284454427115E 780 B sha256 6885139a056bb991e328db529cfaa4493ca113c2f392c35efb1d94c06d653800
 0x55cee20  786 B target (181 insns) vs  759 B rebuild (177 insns): 84 normalized diff lines, equal=False  unmatched extent-mismatch candidate: spot-deploy action owner check (t
    target sha256 c7cecdd0409043597d5a548bff7c7c045f636e4740f02176835cf422d3abe174
@@ -21,4 +27,6 @@ built spot _ZN8hl_qa_l19spot_meta9summarize17he927284454427115E 780 B sha256 688
    target sha256 6a60bfb7340884a60c38bd2441a4cf228c8ef62a681422ef725495fb79fc56ee
 0x46dfe20  259 B target (76 insns) vs  207 B rebuild (63 insns): 45 normalized diff lines, equal=False  unmatched extent-mismatch candidate: spot pair base/quote token check 
    target sha256 a02525ebd0b93e7c2f14bdf13546963c9a9451cb3734e47dc13f28c21db2e400
-functions 5, all extent-mismatch: True
+0x46aa760 1048 B target (269 insns) vs 1029 B rebuild (265 insns): 14 normalized diff lines, equal=False  unmatched extent-mismatch candidate: asset name to asset index (PURR/U
+   target sha256 d4de800d59c4dbc15b6ef91d12482a0174f95298c9b682c0f1d077b61138d98d
+functions 6, all extent-mismatch: True
