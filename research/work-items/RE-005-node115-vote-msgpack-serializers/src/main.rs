@@ -18,12 +18,20 @@ fn owned(a: &Action) -> Result<Vec<u8>, Error> {
 }
 
 /// `Serializer::collect_str` of the two formatters: a second user of the string writer, as in the node.
-#[cfg(feature = "json")]
+#[cfg(any(feature = "json", feature = "second"))]
 mod text {
     use serde_json::{ser::PrettyFormatter, Result, Serializer};
     use std::fmt::Arguments;
     pub fn pretty(v: &Arguments, s: &mut Serializer<&mut Vec<u8>, PrettyFormatter<'static>>) -> Result<()> { serde::Serializer::collect_str(s, v) }
     pub fn compact(v: &Arguments, s: &mut Serializer<&mut Vec<u8>>) -> Result<()> { serde::Serializer::collect_str(s, v) }
+
+    // The node also writes these without a tag, or outside of a vote.
+    #[cfg(feature = "second")]
+    pub fn votes(v: &actions::vg::VoteGlobalAction) -> Result<Vec<u8>> { serde_json::to_vec_pretty(v) }
+    #[cfg(feature = "second")]
+    pub fn validator(v: &actions::vg::ValidatorL1VoteAction) -> Result<Vec<u8>> { serde_json::to_vec_pretty(v) }
+    #[cfg(feature = "second")]
+    pub fn indices(v: &Vec<actions::unit::Index>, s: &mut Serializer<&mut Vec<u8>, PrettyFormatter<'static>>) -> Result<()> { serde::Serializer::collect_seq(s, v) }
 }
 
 /// Second element layout for `RawVecInner::reserve`: the node reserves for more than bytes.
@@ -54,11 +62,13 @@ impl Weight for Title {}
 impl Weight for rmp::encode::ValueWriteError {}
 
 fn main() {
-    #[cfg(feature = "json")]
+    #[cfg(any(feature = "json", feature = "second"))]
     black_box((text::pretty as fn(&_, &mut _) -> _, text::compact as fn(&_, &mut _) -> _));
     black_box(words as fn(&mut _, _));
     #[cfg(feature = "second")]
-    fillers!(Serializer<Vec<u8>>: 0 1 2 3 4);
+    fillers!(Serializer<Vec<u8>>: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14);
+    #[cfg(feature = "second")]
+    black_box((text::votes as fn(&_) -> _, text::validator as fn(&_) -> _, text::indices as fn(&_, &mut _) -> _));
     #[cfg(feature = "third")]
     fillers!(Title: 0 1);
     fillers!(rmp::encode::ValueWriteError: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29
