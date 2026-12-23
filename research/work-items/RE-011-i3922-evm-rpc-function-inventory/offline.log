@@ -1,14 +1,14 @@
 $ git rev-parse HEAD
-2e00a95b17d047d561e64caf0e525164912dce2d
+f7299bcc226d75b5d5f428186f77adcb66856082
 $ python3 inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 156,
-   "bytes": 180187,
-   "compared": 156,
+   "functions": 158,
+   "bytes": 180416,
+   "compared": 158,
    "raw_equal": 10,
-   "compared_bytes": 180187
+   "compared_bytes": 180416
   },
   "B own-location": {
    "functions": 15,
@@ -18,8 +18,8 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "C private-callee": {
-   "functions": 15,
-   "bytes": 7001,
+   "functions": 12,
+   "bytes": 6510,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -40,20 +40,20 @@ $ python3 inventory.py --write
   }
  },
  "total_function_windows": {
-  "functions": 186,
-  "bytes": 269830,
-  "compared": 156,
+  "functions": 185,
+  "bytes": 269568,
+  "compared": 158,
   "raw_equal": 10,
-  "normalized_only": 146,
-  "compared_bytes": 180187
+  "normalized_only": 148,
+  "compared_bytes": 180416
  }
 }
 $ python3 verify.py
 {
- "rows": 219,
+ "rows": 218,
  "counted": {
-  "functions": 186,
-  "bytes": 269830
+  "functions": 185,
+  "bytes": 269568
  },
  "failures": [],
  "failure_count": 0,
@@ -65,9 +65,9 @@ $ python3 verify.py
 $ python3 checks.py
 closure FDEs 48 {'A': 33, 'B': 15}
 reachability classes against this inventory
-  29 ('evm_rpc-referrers-only', 'A')
-  12 ('evm_rpc-referrers-only', 'C')
-  101 ('evm_rpc-referrers-only', 'not listed')
+  30 ('evm_rpc-referrers-only', 'A')
+  10 ('evm_rpc-referrers-only', 'C')
+  102 ('evm_rpc-referrers-only', 'not listed')
   1 ('evm_rpc-referrers-only', 'open')
   33 ('evm_rpc-source', 'A')
   15 ('evm_rpc-source', 'B')
@@ -76,8 +76,8 @@ reachability classes against this inventory
   29 ('names-other-source', 'library')
   725 ('names-other-source', 'not listed')
   21 ('params-object-visitor', 'A')
-  57 ('unattributed', 'A')
-  3 ('unattributed', 'C')
+  58 ('unattributed', 'A')
+  2 ('unattributed', 'C')
   2867 ('unattributed', 'not listed')
   3 ('unattributed', 'open')
 counted rows not reached only through evm_rpc roots 4 2058
