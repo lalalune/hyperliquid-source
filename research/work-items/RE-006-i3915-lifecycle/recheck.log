@@ -1,0 +1,140 @@
+Original four packets
+research/work-items/RE-006-i3915-activation-model
+research/work-items/RE-006-i3915-perp-match-emulation-115
+research/work-items/RE-006-i3915-trigger-modify
+research/work-items/RE-006-node115-cloid-tracker-restore
+ok 526 operations, 7 mutations
+ok 5beecf1839850118902ab08601cd856b01682fe1d8fe5d91b0252c978a668292
+test_manifest (tests.test_cloid_tracker_restore_115.TrackerLog.test_manifest) ... ok
+test_states (tests.test_cloid_tracker_restore_115.TrackerLog.test_states) ... ok
+test_replay_matches_log (tests.test_cloid_tracker_restore_115.TrackerReplay.test_replay_matches_log) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.397s
+
+OK
+5834 lines, 530 operations, 324 modify calls, 693 stored-order lines, 2605376 instructions, 8.4 s
+0x555d440 {'jumps': 19, 'differs': 5, 'stops_only': 11} 3 unchanged
+0x58f9900 {'jumps': 30, 'differs': 19, 'stops_only': 7} 4 unchanged
+ok 91c4df32c7bbc95154533d3c0469725e541140c14f5b10836178dde6df3f1f37
+elf: sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 OK
+fde: insert_order_0x5901dd0 [0x5901dd0, 0x5905ce9) len=16153 sha256=69712a6423044cdf OK
+fde: match_step_0x5911dd0 [0x5911dd0, 0x591273f) len=2415 sha256=8013aaf47e0df720 OK
+fde: link_resting_0x5911890 [0x5911890, 0x5911b27) len=663 sha256=08e8b4239e731ee5 OK
+fde: cancel_order_0x58e0280 [0x58e0280, 0x58e06e0) len=1120 sha256=1fff7a3fc10833e7 OK
+fde: reduce_size_0x5192060 [0x5192060, 0x519223f) len=479 sha256=0368814766cc5984 OK
+fde: protected_addr_0x421a520 [0x421a520, 0x421a67b) len=347 sha256=1cca9f56ea42750d OK
+fde: tick_size_0x5a01110 [0x5a01110, 0x5a0130b) len=507 sha256=d324d5eb2ee5d09e OK
+fde: ro_filter_0x5b7f350 [0x5b7f350, 0x5b7f72b) len=987 sha256=11bb287e39b36101 OK
+fde: max_trade_sz_0x447fe90 [0x447fe90, 0x44810cf) len=4671 sha256=615ce3aeb6a8c737 OK
+fde: price_band_0x4488e00 [0x4488e00, 0x44895ee) len=2030 sha256=811c80d7c0617450 OK
+fde: signed_pos_0x44895f0 [0x44895f0, 0x44896ed) len=253 sha256=ddfc05291c223d75 OK
+fde: rest_margin_0x44875a0 [0x44875a0, 0x4487901) len=865 sha256=cdddde3878c0d1ed OK
+fde: fee_quote_0x4487fa0 [0x4487fa0, 0x44881ad) len=525 sha256=346857c683e30e72 OK
+rodata: tif_table_0x936ecc [0x936ecc, 0x936ee0) len=20 sha256=31ab6652422346ea OK
+rodata: maker_status_table_0x936ee0 [0x936ee0, 0x936ef0) len=16 sha256=956b4d4c15d285ca OK
+vector_tamper_control: detected OK
+emulation: scenarios=18 ops=100 instructions=1378858 fdes=218 vectors_sha256=c7551957165466a9e70492ef97e2f187ee9280b33910aed045cde29324bce3d5 OK
+stubs: {'alloc': 987, 'free': 239, 'getrandom': 18, 'memcmp': 886, 'memcpy': 1680, 'memset': 109, 'realloc': 65}
+elf_mut: tif_ioc_cross_check va=0x59025bb scenario=rejected_alo_and_ioc_basic -> differs OK
+elf_mut: tif_alo_cross_check va=0x59025cb scenario=rejected_alo_and_ioc_basic -> differs OK
+elf_mut: price_cap_1e15_check va=0x590265d scenario=rejected_admission_cap_tick_notional_band_and_cloid -> differs OK
+elf_mut: min_notional_check va=0x590297f scenario=rejected_admission_cap_tick_notional_band_and_cloid -> differs OK
+elf_mut: post_sweep_ioc_zero_fill va=0x5904177 scenario=rejected_ioc_self_trade_only -> differs OK
+elf_mut: post_fill_ro_reconcile_gate va=0x590463b scenario=reduce_only_post_fill_queue_trim -> differs OK
+elf_mut: self_trade_equal_user va=0x5911ea4 scenario=rejected_ioc_self_trade_only -> differs OK
+elf_mut: protected_vault_check va=0x5911ec7 scenario=rejected_ioc_protected_vault_self_trade -> differs OK
+elf_mut: resting_ro_wrong_side va=0x5911f83 scenario=reduce_only_mid_sweep_flip -> differs OK
+elf_mut: maker_max_trade_sz_clip va=0x59120d6 scenario=rejected_fill_maker_and_taker_margin -> differs OK
+elf_mut: taker_max_trade_sz_clip va=0x59121b3 scenario=rejected_fill_maker_and_taker_margin -> halts(AssertionError) OK
+elf_mut: rodata_tif_table_0x936ecc va=0x936ecc swap=[0,2] scenario=rejected_alo_and_ioc_basic -> differs OK
+elf_mut: rodata_maker_status_0x936ee0_margin_ro va=0x936ee0 swap=[0,1] scenario=rejected_fill_maker_and_taker_margin -> differs OK
+elf_mut: rodata_maker_status_0x936ee0_ro_stp va=0x936ee0 swap=[1,2] scenario=rejected_ioc_self_trade_only -> differs OK
+rust_crosscheck: node115-orderbook perp_match_emulation_115 passed=4/4 OK
+rust_mut: rust_revert_bug1_post_sweep_ioc_zero_fill -> detected(exit=101, test_failed) OK
+rust_mut: rust_revert_bug2_post_fill_ro_reconcile -> detected(exit=101, test_failed) OK
+rust_mut: rust_break_would_cross_bid_equality -> detected(exit=101, test_failed) OK
+rust_mut: rust_break_protected_vault_self_trade -> detected(exit=101, test_failed) OK
+manifest: verified=6 non-log entries (offline.log entry present) OK
+verify: ALL CHECKS PASSED
+After matching.rs hash rebinding
+research/work-items/RE-006-i3915-activation-model
+research/work-items/RE-006-i3915-perp-match-emulation-115
+research/work-items/RE-006-i3915-trigger-modify
+research/work-items/RE-006-node115-cloid-tracker-restore
+ok 526 operations, 7 mutations
+ok 5beecf1839850118902ab08601cd856b01682fe1d8fe5d91b0252c978a668292
+test_manifest (tests.test_cloid_tracker_restore_115.TrackerLog.test_manifest) ... ok
+test_states (tests.test_cloid_tracker_restore_115.TrackerLog.test_states) ... ok
+test_replay_matches_log (tests.test_cloid_tracker_restore_115.TrackerReplay.test_replay_matches_log) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.864s
+
+OK
+5834 lines, 530 operations, 324 modify calls, 693 stored-order lines, 2605376 instructions, 12.4 s
+0x555d440 {'jumps': 19, 'differs': 5, 'stops_only': 11} 3 unchanged
+0x58f9900 {'jumps': 30, 'differs': 19, 'stops_only': 7} 4 unchanged
+ok 91c4df32c7bbc95154533d3c0469725e541140c14f5b10836178dde6df3f1f37
+elf: sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 OK
+fde: insert_order_0x5901dd0 [0x5901dd0, 0x5905ce9) len=16153 sha256=69712a6423044cdf OK
+fde: match_step_0x5911dd0 [0x5911dd0, 0x591273f) len=2415 sha256=8013aaf47e0df720 OK
+fde: link_resting_0x5911890 [0x5911890, 0x5911b27) len=663 sha256=08e8b4239e731ee5 OK
+fde: cancel_order_0x58e0280 [0x58e0280, 0x58e06e0) len=1120 sha256=1fff7a3fc10833e7 OK
+fde: reduce_size_0x5192060 [0x5192060, 0x519223f) len=479 sha256=0368814766cc5984 OK
+fde: protected_addr_0x421a520 [0x421a520, 0x421a67b) len=347 sha256=1cca9f56ea42750d OK
+fde: tick_size_0x5a01110 [0x5a01110, 0x5a0130b) len=507 sha256=d324d5eb2ee5d09e OK
+fde: ro_filter_0x5b7f350 [0x5b7f350, 0x5b7f72b) len=987 sha256=11bb287e39b36101 OK
+fde: max_trade_sz_0x447fe90 [0x447fe90, 0x44810cf) len=4671 sha256=615ce3aeb6a8c737 OK
+fde: price_band_0x4488e00 [0x4488e00, 0x44895ee) len=2030 sha256=811c80d7c0617450 OK
+fde: signed_pos_0x44895f0 [0x44895f0, 0x44896ed) len=253 sha256=ddfc05291c223d75 OK
+fde: rest_margin_0x44875a0 [0x44875a0, 0x4487901) len=865 sha256=cdddde3878c0d1ed OK
+fde: fee_quote_0x4487fa0 [0x4487fa0, 0x44881ad) len=525 sha256=346857c683e30e72 OK
+rodata: tif_table_0x936ecc [0x936ecc, 0x936ee0) len=20 sha256=31ab6652422346ea OK
+rodata: maker_status_table_0x936ee0 [0x936ee0, 0x936ef0) len=16 sha256=956b4d4c15d285ca OK
+vector_tamper_control: detected OK
+emulation: scenarios=18 ops=100 instructions=1378858 fdes=218 vectors_sha256=c7551957165466a9e70492ef97e2f187ee9280b33910aed045cde29324bce3d5 OK
+stubs: {'alloc': 987, 'free': 239, 'getrandom': 18, 'memcmp': 886, 'memcpy': 1680, 'memset': 109, 'realloc': 65}
+elf_mut: tif_ioc_cross_check va=0x59025bb scenario=rejected_alo_and_ioc_basic -> differs OK
+elf_mut: tif_alo_cross_check va=0x59025cb scenario=rejected_alo_and_ioc_basic -> differs OK
+elf_mut: price_cap_1e15_check va=0x590265d scenario=rejected_admission_cap_tick_notional_band_and_cloid -> differs OK
+elf_mut: min_notional_check va=0x590297f scenario=rejected_admission_cap_tick_notional_band_and_cloid -> differs OK
+elf_mut: post_sweep_ioc_zero_fill va=0x5904177 scenario=rejected_ioc_self_trade_only -> differs OK
+elf_mut: post_fill_ro_reconcile_gate va=0x590463b scenario=reduce_only_post_fill_queue_trim -> differs OK
+elf_mut: self_trade_equal_user va=0x5911ea4 scenario=rejected_ioc_self_trade_only -> differs OK
+elf_mut: protected_vault_check va=0x5911ec7 scenario=rejected_ioc_protected_vault_self_trade -> differs OK
+elf_mut: resting_ro_wrong_side va=0x5911f83 scenario=reduce_only_mid_sweep_flip -> differs OK
+elf_mut: maker_max_trade_sz_clip va=0x59120d6 scenario=rejected_fill_maker_and_taker_margin -> differs OK
+elf_mut: taker_max_trade_sz_clip va=0x59121b3 scenario=rejected_fill_maker_and_taker_margin -> halts(AssertionError) OK
+elf_mut: rodata_tif_table_0x936ecc va=0x936ecc swap=[0,2] scenario=rejected_alo_and_ioc_basic -> differs OK
+elf_mut: rodata_maker_status_0x936ee0_margin_ro va=0x936ee0 swap=[0,1] scenario=rejected_fill_maker_and_taker_margin -> differs OK
+elf_mut: rodata_maker_status_0x936ee0_ro_stp va=0x936ee0 swap=[1,2] scenario=rejected_ioc_self_trade_only -> differs OK
+rust_crosscheck: node115-orderbook perp_match_emulation_115 passed=4/4 OK
+rust_mut: rust_revert_bug1_post_sweep_ioc_zero_fill -> detected(exit=101, test_failed) OK
+rust_mut: rust_revert_bug2_post_fill_ro_reconcile -> detected(exit=101, test_failed) OK
+rust_mut: rust_break_would_cross_bid_equality -> detected(exit=101, test_failed) OK
+rust_mut: rust_break_protected_vault_self_trade -> detected(exit=101, test_failed) OK
+manifest: verified=6 non-log entries (offline.log entry present) OK
+verify: ALL CHECKS PASSED
+Target controls before adding the reservation prior-fill assertion
+compatible_0 6 0x58f9c6e owner differed Book Exchange
+compatible_0 3 0x58f9c95 reduce_only stopped AssertionError compatible_0 modify A 100 0 50000 300 2 1 - 1: unsampled rejection 5
+compatible_1 2 0x58f9efb side differed Book Exchange
+owner_0 3 0x58f1d8a missing owner differed Book Exchange
+owner_1 2 0x590463b affected users differed Book Exchange
+both_lists_0 7 0x5903a47 status rows differed Book Exchange
+both_lists_1 7 0x5903b50 cancellation rows differed Book Exchange
+both_lists_0 7 0x5903b12 margin tag differed Book Exchange
+limits_0 5 0x59120d6 maker cap differed Book
+limits_1 5 0x59121b3 taker cap differed Book Exchange
+stale_0 9 0x5911f83 zero position differed Book Exchange
+stale_1 9 0x5911fe0 clamp differed Book Exchange
+reserve_0 1 0x5903d91 reserve result differed Book Exchange
+reserve_1 1 0x5904282 optional cleanup unchanged (negative)
+reserve_1 1 0x59042f6 prior fills differed Book Exchange
+reduce_0 3 0x5904b78 reduction direction differed Book Exchange
+event legacy detected tag 10 head
+event missing key detected tag 10 repeats engine removal map
+event wrong order detected tag 10 repeats engine removal map
+event vector length detected OID vec bounds
+event key order detected map keys
