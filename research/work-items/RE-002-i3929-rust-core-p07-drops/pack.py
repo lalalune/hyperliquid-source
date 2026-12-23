@@ -20,7 +20,7 @@ sha = lambda b: hashlib.sha256(b).hexdigest()
 
 def main(objdir):
     sel = {int(k, 16): v for k, v in json.load(open(HERE / "select.json")).items()}
-    best = relmatch.run(sorted(glob.glob(objdir + "/*.o")) + sorted(glob.glob(objdir + "/cgu4/*.o")) + sorted(glob.glob(objdir + "/cgu8/*.o")) + sorted(glob.glob(objdir + "/sort48/*.o")) + sorted(glob.glob(objdir + "/ws304/*.o")), every=True, own=PREFIX, log=lambda *a: None)
+    best = relmatch.run(sorted(glob.glob(objdir + "/*.o")) + sorted(glob.glob(objdir + "/cgu4/*.o")) + sorted(glob.glob(objdir + "/cgu8/*.o")) + sorted(glob.glob(objdir + "/sort48/*.o")) + sorted(glob.glob(objdir + "/ws304/*.o")) + sorted(glob.glob(objdir + "/l4/*.o")), every=True, own=PREFIX, log=lambda *a: None)
     node = Node()
     taken = [w for w in load_registry(ROOT)["windows"] if w["target"] == "node115" and not w["id"].startswith(PREFIX)]
     blob = bytearray(); bodies = {}; recs = []; rejected = []
@@ -66,6 +66,7 @@ if __name__ == "__main__":
            "summary": {"windows": len(recs), "bytes": sum(r["end"] - r["start"] for r in recs), "raw_equal_bytes": sum(r["comparison"]["raw_equal_bytes"] for r in recs)},
            "records": recs, "rejected": rejected, "captured_binary_executed": False}
     (HERE / "windows.json").write_text(json.dumps(doc, indent=1) + "\n")
+    sel_kind = {int(k, 16): v["source_kind"] for k, v in json.load(open(HERE / "select.json")).items() if "source_kind" in v}
     win = []
     for i, r in enumerate(recs):
         w = {"id": r["id"], "label": r["label"] + " (0x%x)" % r["start"], "component": r["component"]}
@@ -73,7 +74,7 @@ if __name__ == "__main__":
         win.append({**w, "target": "node115",
                     "start": r["start"], "end": r["end"], "target_body_sha256": r["target_body_sha256"],
                     "source": {"path": REL + "/bodies.bin", "encoding": "binary", "offset": r["source_offset"], "length": r["end"] - r["start"], "body_sha256": r["source_body_sha256"]},
-                    "source_kind": "rustc 1.95.0 compiler object (layout-equivalent stand-in types)",
+                    "source_kind": sel_kind.get(r["start"], "rustc 1.95.0 compiler object (layout-equivalent stand-in types)"),
                     "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with a compiled body",
                     "evidence": REL + "/windows.json", "relocations": {"path": REL + "/windows.json", "pointer": ["records", i, "relocations"]}})
         if not r["dependency"]: win[-1]["source_kind"] = "first-party clean-room rebuild, rustc 1.95.0 compiler object"

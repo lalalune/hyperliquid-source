@@ -61,7 +61,7 @@ class P07Drops(unittest.TestCase):
             w = self.reg[r["id"]]
             self.assertEqual((w["start"], w["end"], w["component"], w.get("dependency")), (r["start"], r["end"], r["component"], r["dependency"]))
             if r["dependency"]:
-                self.assertIn("stand-in", w["label"])
+                self.assertTrue("stand-in" in w["label"] or "real type" in w["label"], w["label"])
             self.assertEqual(w["label"], r["label"] + " (0x%x)" % r["start"])
             self.assertEqual(w["relocations"]["pointer"], ["records", i, "relocations"])
             self.assertEqual(self.fdes[r["start"]], r["end"])
