@@ -26,6 +26,7 @@ Every non-equal compiled record (`79 open.padding`, `5 open.call-site-ranges`, `
 
 ## Controls & limitations
 
+- 58 of these windows (55 open, 3 improved) were later also matched by RE-002-i11364-build-variants, each with the same target record. They stay listed here; `verify.py` accepts such a row only when both ledgers name the same record and the prior is still the bulk ledger's verdict. Do not add the two ledgers' window counts without removing this overlap.
 - Seven built-in negative controls in `verify.py` (all rejected in `offline.log` and `tests/test_unwind_sweep_w1_11364.py`): altering an equal record digest, relabelling an equal window as `padding`, inventing a prior verdict, dropping an equal row, duplicating a row, claiming a differing window is equal, and mutating a retained `padding` CFA program.
 - **Limitation**: binding is by relocation-qualified code equality (`compare.py`), not call-target identity; 128 of the 5,860 `open.equal` rows have fewer than 8 code bytes outside relocation fields (`under_8_literal_bytes`). Remaining open compared windows belong to smaller unbuilt harnesses, build-variant crates, and reference-placement packets and can be swept incrementally with `--cargo-open`.
 
