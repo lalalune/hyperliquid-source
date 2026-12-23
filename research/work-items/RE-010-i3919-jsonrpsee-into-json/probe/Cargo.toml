@@ -1,0 +1,21 @@
+[package]
+name = "jrij"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+jsonrpsee-core = { version = "=0.26.1", features = ["server"] }
+serde_json = { version = "1", features = ["raw_value"] }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 16
+lto = "thin"
