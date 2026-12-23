@@ -7,25 +7,27 @@
   denominator changes. `total_function_windows` stays null. Partial: this measures the open data work, it closes none.
 
 The identity gate needs the component's data, vtables and relocations as well as its functions.
-[verify.py](verify.py) disassembles all 6,262 registered first-party foundation windows (4,791,494 bytes; component
+[verify.py](verify.py) disassembles all 6,209 registered first-party foundation windows (4,488,527 bytes; component
 `foundation`, no dependency tag) and collects every distinct rip-relative operand target that is not a direct call
-or jump: 3,129 targets. Each is looked up in the data-window registry (`research/data-windows.json` and shards, any
+or jump: 2,940 targets. Each is looked up in the data-window registry (`research/data-windows.json` and shards, any
 component), in the [vtable closure](../RE-001-node115-foundation-vtable-closure/README.md), in the code windows and,
-for `.got` slots, through the slot's `R_X86_64_RELATIVE` value. Numbers below are for the registry on 2026-12-22
+for `.got` slots, through the slot's `R_X86_64_RELATIVE` value. Numbers below are for the registry on 2026-12-23
 (first run 2026-12-18: 6,015 windows, 2,966 targets, 1,364 covered; see [offline.log](offline.log)), refreshed after
-[RE-001-node115-foundation-expected-vtables](../RE-001-node115-foundation-expected-vtables/README.md) registered 50 `Expected` vtables.
+[RE-001-node115-foundation-expected-vtables](../RE-001-node115-foundation-expected-vtables/README.md) registered 50 `Expected` vtables, and again after
+[RE-001-node115-foundation-single-slot-vtables](../RE-001-node115-foundation-single-slot-vtables/README.md) registered 79 single-method vtables
+(the scanned set is smaller because 64 serde monomorph windows now carry the `vendored-crates` tag).
 
 ## Result
 
 | Section | Covered | How | Open |
 | --- | ---: | --- | ---: |
-| `.rodata` | 828 | registered data window | 1,071 |
-| `.data.rel.ro` | 729 | registered data window (372) or listed foundation vtable (357) | 255 |
-| `.got` | 86 | slot holds the address of a registered code window | 13 |
-| `.text` | 107 | registered code window | 2 |
+| `.rodata` | 807 | registered data window | 914 |
+| `.data.rel.ro` | 797 | registered data window (449) or listed foundation vtable (348) | 176 |
+| `.got` | 85 | slot holds the address of a registered code window | 13 |
+| `.text` | 108 | registered code window | 2 |
 | `.data` | 0 | | 33 |
 | `.bss` | 0 | | 5 |
-| total | 1,750 | | 1,379 |
+| total | 1,797 | | 1,143 |
 
 All panic `Location` targets are now covered: the 247 `base/src` records by
 [RE-001-node115-foundation-base-src-locations](../RE-001-node115-foundation-base-src-locations/README.md) and the 157
@@ -35,12 +37,12 @@ Open targets by kind (`open_by_kind` in [summary.json](summary.json)):
 
 | Kind | Targets |
 | --- | ---: |
-| `.rodata` starting with eight printable bytes (log templates, messages, field names) | 706 |
-| `.rodata` other bytes (tables, constants) | 365 |
-| `.data.rel.ro` vtable-shaped (zero drop word, relocated word at +24), not in the vtable list | 105 |
-| `.data.rel.ro` array of `&str` | 98 |
-| `.data.rel.ro` other pointer-and-length words | 43 |
-| `.data.rel.ro` other (pointer arrays 3, unrelocated words 6) | 9 |
+| `.rodata` starting with eight printable bytes (log templates, messages, field names) | 675 |
+| `.rodata` other bytes (tables, constants) | 239 |
+| `.data.rel.ro` vtable-shaped (zero drop word, relocated word at +24), not in the vtable list | 26 |
+| `.data.rel.ro` array of `&str` | 100 |
+| `.data.rel.ro` other pointer-and-length words | 42 |
+| `.data.rel.ro` other (pointer arrays 3, unrelocated words 5) | 8 |
 | `.got` slot holding unregistered code | 9 |
 | `.got` slot with a dynamic-symbol relocation | 4 |
 | `.data` / `.bss` statics | 33 / 5 |
@@ -65,8 +67,7 @@ Examples: `0x4315c3` and `0x432625` hold `... SingletonSet could not register ..
 
 Register `.rodata` objects through the compiled-object method of
 [RE-001-node115-rust-literal-rodata](../RE-001-node115-rust-literal-rodata/README.md); give the remaining
-`&str` arrays data windows from the same builds; pair the remaining 105 vtable-shaped objects (13 single-slot `Expected` vtables with longer
-slot bodies, the rest `Debug` and other trait-object vtables; see the expected-vtables packet).
+`&str` arrays data windows from the same builds; pair the remaining 26 vtable-shaped objects (multi-slot `FnOnce`/`fmt::Write` vtables, slots in unregistered code, and two rows refused in [RE-001-node115-foundation-single-slot-vtables](../RE-001-node115-foundation-single-slot-vtables/README.md)).
 
 ## Reproduce
 
