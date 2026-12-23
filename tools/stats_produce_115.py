@@ -39,6 +39,8 @@ A LengthError is raised when a line would exceed the
 performs before each append.
 """
 
+import math
+
 MAX_LEN = 0x3FFFFFFFFFFFFFFF
 RESERVE = 0x4E20  # 20000, the reserve(0x4e20) in ToString
 SNPRINTF_BUF = 0xC8  # 200-byte stack buffer at rsp+0x70 (max 199 chars + NUL)
@@ -70,6 +72,17 @@ def _double(value, name):
     if type(value) not in (int, float):
         raise ValueError("%s must be a number" % name)
     return float(value)
+
+
+def _format_f(x):
+    # glibc __snprintf_chk("%f") prints "-nan" for negative-sign QNaN
+    # (0x6070971), whereas Python "%f" prints "nan" (affecting both the
+    # formatted text and the 0xc7 byte-length gate at 0x6070978).
+    if math.isnan(x):
+        return "-nan" if math.copysign(1.0, x) < 0 else "nan"
+    if math.isinf(x):
+        return "inf" if x > 0 else "-inf"
+    return "%.6f" % x
 
 
 def _byte_len(text):
@@ -147,10 +160,15 @@ def histogram_line(name, data):
             set(data) <= {"p50", "p95", "p99", "average", "stddev",
                           "p100", "count", "sum", "min"}):
         raise ValueError("histogram data carries undocumented keys")
-    line = HISTOGRAM_FORMAT % (
-        name, _double(data["p50"], "p50"), _double(data["p95"], "p95"),
-        _double(data["p99"], "p99"), _double(data["p100"], "p100"),
-        _exact(data["count"], "count"), _exact(data["sum"], "sum"))
+    line = "%s P50 : %s P95 : %s P99 : %s P100 : %s COUNT : %d SUM : %d\n" % (
+        name,
+        _format_f(_double(data["p50"], "p50")),
+        _format_f(_double(data["p95"], "p95")),
+        _format_f(_double(data["p99"], "p99")),
+        _format_f(_double(data["p100"], "p100")),
+        _exact(data["count"], "count"),
+        _exact(data["sum"], "sum"),
+    )
     # 0x6070978..0x607097d: cmp $0xc7,%eax; ja 0x60709ac skips _M_append
     # whenever snprintf reports >= 200 bytes (0xc8-byte stack buffer).
     if len(line.encode("utf-8")) > SNPRINTF_MAX:
@@ -251,8 +269,13 @@ def stats_copy_site(dst, src):
     qword538 = _exact(src[0x2A8], "src+0x2a8")
     byte540 = _exact(src[0x2B0], "src+0x2b0", 0xFF)
     ptr = _exact(src[0x2B8], "src+0x2b8")
-    if src[0x2C0] is not None:
-        _exact(src[0x2C0]["use_count"], "use count", 0xFFFFFFFF)
+    ctrl = src[0x2C0]
+    if ctrl is not None:
+        if type(ctrl) is not dict or any(
+                type(key) is not str for key in ctrl) or not (
+                set(ctrl) <= {"use_count"}):
+            raise ValueError("control must be an exact use_count dict")
+        _exact(ctrl["use_count"], "use count", 0xFFFFFFFF)
     dst[0x530] = qword530
     dst[0x538] = qword538
     dst[0x540] = byte540
