@@ -391,5 +391,19 @@ class TestDeletedModelledFields(unittest.TestCase):
         self.assertFalse(ptr.release())
 
 
+class TestControlBlockRelease5d350c0(unittest.TestCase):
+    def test_control_block_release_updates_weak_count_per_5d350c0(self):
+        # (1, 1) fast path zeroes both use_count and weak_count and destroys block.
+        cb1 = ControlBlock(1, 1)
+        self.assertTrue(cb1.release())
+        self.assertEqual((cb1.use_count, cb1.weak_count), (0, 0))
+        self.assertTrue(cb1.destroyed)
+        # (1, 2) slow path (0x5d35070) drops use -> 0 and weak -> 1 without destroying block.
+        cb2 = ControlBlock(1, 2)
+        self.assertTrue(cb2.release())
+        self.assertEqual((cb2.use_count, cb2.weak_count), (0, 1))
+        self.assertFalse(cb2.destroyed)
+
+
 if __name__ == "__main__":
     unittest.main()
