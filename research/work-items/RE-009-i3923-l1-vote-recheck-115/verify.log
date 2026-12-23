@@ -1,0 +1,12 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+vote-add harness research/work-items/RE-010-node115-vote-add-quorum/verify.py 215adf26c402de2c2726eb4f02cfa224826cbf1a502d341f68168436709cdd3b
+interpreted on top of the vote-add harness (31): 0x231dc90:233 0x231e050:142 0x2337c00:2902 0x23489f0:1063 0x234d370:975 0x262ec80:613 0x2823850:194 0x2beecd0:1990 0x2bf2a60:525 0x2ca1930:82 0x3688520:2668 0x37c5980:534 0x37c7030:545 0x39094e0:938 0x391c6a0:968 0x3d3a500:595 0x3d9bd70:119 0x4506a70:571 0x4e19e90:613 0x50ee500:723 0x54ca6b0:1990 0x54cae80:1990 0x54cf1b0:525 0x54cf3c0:525 0x563cb50:82 0x5963650:233 0x5963a10:142 0x59d4f10:194 0x5b8b5a0:653 0x5b94490:653 0x5b97860:975
+witness instructions: 23; RELATIVE slot 0x64e8ce8 -> 0x430a340
+layout B: scenarios 66, halts 0, entries 603, applied 250, apply errors 3
+layout C: scenarios 66, halts 0, entries 603, applied 250, apply errors 3
+layout A: scenarios 66, halts 0, entries 603, applied 250, apply errors 3
+negative controls (scenarios that reject each wrong model): {'finished_not_skipped': 1, 'expiry_ignored': 2, 'expiry_inclusive': 2, 'stale_signer_fraction': 48, 'enabled_ignored': 2, 'signer_share_ge': 15, 'zero_not_bypassed': 1, 'closed_rounds_rescanned': 1, 'stake_skipped': 23}
+instructions reached: {'0x5b94490': '122/141', '0x5b8b5a0': '122/141', '0x23489f0': '200/221', '0x50ee500': '168/178', '0x3688520': '450/604', '0x3d9bd70': '25/25', '0x4e19e90': '108/146', '0x262ec80': '108/146'}
+mutants: 146 sites, 137 killed, reached survivors [], unreached ['0x368857e', '0x36886f7', '0x3688868', '0x36889e6', '0x3688b6d', '0x3688d3f', '0x3688d48', '0x3688ded', '0x3688df6']
+ok
+exit 0

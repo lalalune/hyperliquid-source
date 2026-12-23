@@ -24,6 +24,7 @@ pub mod gossip_bid;
 pub mod governance;
 pub mod key_selector;
 pub mod l1_vote;
+pub mod l1_vote_recheck;
 pub mod limits;
 pub mod multisig_signers;
 pub mod order_batch;
