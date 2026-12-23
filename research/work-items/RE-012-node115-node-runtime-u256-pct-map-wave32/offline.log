@@ -1,0 +1,36 @@
+$ rustc +1.95.0 -vV | head -1
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B verify.py --build BUILD_DIR --write   (cargo lines go to stderr, dropped)
+0x4f360f0 571 bytes, 16 in relocation fields, 0 other differences, 1 destinations paired, LSDA equal | [U256; 2]::map with a saturating multiply by 100: per element, U256::from(100) times the element through the out-of-line overflowing multiply 0x15511c0, retried once, all ones on a second overflow | assets rust-core
+PASS 1 FDEs, 571 bytes, 555 outside relocation fields, 555 changed-byte controls rejected, build: fresh, units [16]
+$ python3 -B verify.py --check
+0x4f360f0 571 bytes, 16 in relocation fields, 0 other differences, 1 destinations paired, LSDA equal | [U256; 2]::map with a saturating multiply by 100: per element, U256::from(100) times the element through the out-of-line overflowing multiply 0x15511c0, retried once, all ones on a second overflow | assets rust-core
+PASS 1 FDEs, 571 bytes, 555 outside relocation fields, 555 changed-byte controls rejected, build: not run
+$ python3 -B verify.py --build BUILD_DIR --survey   (cargo lines go to stderr, dropped)
+units  1 DIFFERS [U256; 2]::map with a saturating multiply by 100: per element, U256::from(100) times the element through the out-of-line overflowing multiply 0x15511c0, retried once, all ones on a second overflow | target 571 | model sizes inlined
+units  2 DIFFERS [U256; 2]::map with a saturating multiply by 100: per element, U256::from(100) times the element through the out-of-line overflowing multiply 0x15511c0, retried once, all ones on a second overflow | target 571 | model sizes [579]
+units  3 DIFFERS [U256; 2]::map with a saturating multiply by 100: per element, U256::from(100) times the element through the out-of-line overflowing multiply 0x15511c0, retried once, all ones on a second overflow | target 571 | model sizes [567]
+units  4 equal  [U256; 2]::map with a saturating multiply by 100: per element, U256::from(100) times the element through the out-of-line overflowing multiply 0x15511c0, retried once, all ones on a second overflow | target 571 | model sizes [571]
+units  5 equal  [U256; 2]::map with a saturating multiply by 100: per element, U256::from(100) times the element through the out-of-line overflowing multiply 0x15511c0, retried once, all ones on a second overflow | target 571 | model sizes [571]
+units  6 equal  [U256; 2]::map with a saturating multiply by 100: per element, U256::from(100) times the element through the out-of-line overflowing multiply 0x15511c0, retried once, all ones on a second overflow | target 571 | model sizes [571]
+units  8 equal  [U256; 2]::map with a saturating multiply by 100: per element, U256::from(100) times the element through the out-of-line overflowing multiply 0x15511c0, retried once, all ones on a second overflow | target 571 | model sizes [571]
+units 16 equal  [U256; 2]::map with a saturating multiply by 100: per element, U256::from(100) times the element through the out-of-line overflowing multiply 0x15511c0, retried once, all ones on a second overflow | target 571 | model sizes [571]
+$ python3 ../../../tools/unwind_compare_115.py BUILD_DIR/units-16/release/m SYMBOL 0x4f360f0
+_ZN4core5array40_$LT$impl$u20$$u5b$T$u3b$$u20$N$u5d$$GT$7try_map17hf3d190e0d4937d86E
+code outside relocation fields not checked (linked image)
+range equal
+cfa differs
+  compiled 00420e10410e18470e900383038e02032d020e18410e10420e08000000000000
+  target   00420e10410e18470e900383038e02032d020e18410e10420e080000
+cie equal
+personality equal
+lsda equal
+types equal
+result padding
+$ python3 -B scan.py
+direct call at 0x5600254 in FDE 0x55ffc90 (3689 bytes); its calls to 0x564c830: 0x5600943, 0x56009a7, 0x56009ea
+direct call at 0x56010c4 in FDE 0x5600b00 (3689 bytes); its calls to 0x564c830: 0x56017b3, 0x5601817, 0x560185a
+Location 0x64aa398: l1/src/qtys/mod.rs line 835 column 1
+Location 0x6487478: l1/src/qtys/impl_wei.rs line 6 column 1
+first 40 bytes of the body occur 1 time(s) in the file
+registry windows whose label cites qtys: [(('assets', None), 17), (('foundation', 'vendored-crates'), 15)]

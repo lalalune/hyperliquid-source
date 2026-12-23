@@ -1,0 +1,30 @@
+[
+ {
+  "role": "<GossipConfigInner as Serialize>::serialize for the serde_json pretty Vec writer: keys root_node_ips, try_new_peers, chain (entry inlined, Chain::serialize out of line), reserved_peer_ips, n_gossip_peers, then split_client_blocks only when it is not the default",
+  "rust_type": "<node::gossip_config::GossipConfigInner as serde::Serialize>::serialize::<&mut serde_json::Serializer<&mut Vec<u8>, serde_json::ser::PrettyFormatter>> (serde 1.0.229 derive, serde_json 1.0.154)",
+  "codegen_units": 16,
+  "symbol": "GossipConfigInner.*serialize",
+  "bytes": 535,
+  "addresses": [
+   {
+    "start": "0x56461f0",
+    "component": "node-runtime",
+    "owner_evidence": "field and type names: deserializer literal \"struct GossipConfigInner with 6 elements\" at 0x90f9aa follows the keys root_node_ips, try_new_peers, reserved_peer_ips, n_gossip_peers, split_client_blocks; node/src/gossip_config.rs path literal at 0x449032; only caller 0x50df110, a differing-callee copy of the storage savep body 0x422f030 (MessagePack for a .rmp extension, pretty JSON otherwise)"
+   }
+  ]
+ },
+ {
+  "role": "<GossipConfigInner as Serialize>::serialize for the rmp_serde named-map Vec writer: map length 5 or 6 from split_client_blocks, Chain variant names inlined, split_client_blocks through the out-of-line bool field writer",
+  "rust_type": "<node::gossip_config::GossipConfigInner as serde::Serialize>::serialize::<&mut rmp_serde::Serializer<&mut Vec<u8>, rmp_serde::config::StructMapConfig<rmp_serde::config::DefaultConfig>>> (serde 1.0.229 derive, rmp-serde 1.3.0, rmp 0.8.15)",
+  "codegen_units": 16,
+  "symbol": "GossipConfigInner.*serialize",
+  "bytes": 957,
+  "addresses": [
+   {
+    "start": "0x5646410",
+    "component": "node-runtime",
+    "owner_evidence": "field and type names: deserializer literal \"struct GossipConfigInner with 6 elements\" at 0x90f9aa follows the keys root_node_ips, try_new_peers, reserved_peer_ips, n_gossip_peers, split_client_blocks; node/src/gossip_config.rs path literal at 0x449032; only caller 0x50df110, a differing-callee copy of the storage savep body 0x422f030 (MessagePack for a .rmp extension, pretty JSON otherwise)"
+   }
+  ]
+ }
+]

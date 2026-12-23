@@ -1,0 +1,19 @@
+$ python3 -B research/work-items/RE-009-i3923-hyperliquidity-ensure-orders-115/verify.py --rebuild --self-test
+rebuild: 3 bodies identical
+control rejected: flipped body byte: bytes or extent differ at 0x2d1d600
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x2d1d610
+control rejected: dropped relocation: bytes or extent differ at 0x2d1d600
+control rejected: wrong GOT slot: destination at 0x2d1d86a
+control rejected: wrong static: destination at 0x2d1d63f
+control rejected: wrong callee: destination at 0x2d1d639
+control rejected: duplicate window: duplicate window
+abci: 3 windows, 1890 bytes, 1742 raw-equal, 0 differences outside relocation fields
+calls: 12, of which 0 reach a callee this build also reproduces
+callees not reproduced here: 0x2c7e0b0/1055 0x2d1d880/4570 0x45584b0/289 0x4716cc0/205 0x5185700/3992 0x51866a0/3992 0x5617780/1055 0x5617ba0/1055
+
+$ python3 -B research/work-items/RE-009-i3923-hyperliquidity-ensure-orders-115/variant.py
+variant: shared BucketDecision field order, due declared last: 630 bytes, 12 bytes differ outside relocations
+variant: user key as a promoted constant: 617 bytes, target 630
+variant: user and token keys bound with let for the whole body: 633 bytes, target 630
+

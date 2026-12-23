@@ -1,0 +1,49 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "captured_binary_executed": false,
+ "records": [
+  {
+   "id": "node115-p06-millis-error-3d4f490",
+   "start": 64287888,
+   "end": 64288127,
+   "instance": "unix milliseconds to NaiveDateTime for the ApproveAgent valid_until parser: Ok(base::time::from_unix_millis(ms)?) into Result<NaiveDateTime, Error>, the anyhow error of invalid_millis becoming Error variant 137 (tag 0x89); Ok is the niche tag 0x1a2",
+   "probe_symbol": "node115_p06_millis_error::millis_time",
+   "same_code": [
+    "node115_p06_millis_error::millis_time"
+   ],
+   "symbol": "_ZN24node115_p06_millis_error11millis_time17h3f6e8107e6f87f55E",
+   "source_offset": 0,
+   "source_body_sha256": "0b8b7d8242f2980fc2fd36202f6f88f8ae20384eebfce0536743bf5ccd5e3e3d",
+   "relocations": [
+    {
+     "offset": 119,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 218,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 119,
+     "outcome": "equal",
+     "detail": "callee chrono::naive::date::NaiveDate::from_num_days_from_ce_opt",
+     "symbol": "_ZN6chrono5naive4date9NaiveDate25from_num_days_from_ce_opt17hc3618addc10b38c6E",
+     "field_target": 105775088
+    },
+    {
+     "offset": 218,
+     "outcome": "equal",
+     "detail": "callee node115_base::time::invalid_millis",
+     "symbol": "_ZN12node115_base4time14invalid_millis17h93da1c4532735739E",
+     "field_target": 22444624
+    }
+   ]
+  }
+ ]
+}

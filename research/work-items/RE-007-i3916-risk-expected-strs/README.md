@@ -7,9 +7,9 @@
   FundingTracker 2, MarginTierSerde 2, RawMarginTier 2, ReferenceOracleConfigs 1) and are referenced only by
   functions that are registered `risk` code windows without a dependency tag (45 functions; 15 objects have one
   referencing function, 15 two). A rustc 1.95.0 probe emits one 16-byte constant for each of the 10 distinct texts,
-  and all 30 #115 objects are raw-equal to the probe constant with the same text. They are registered as 30 data
+  and all 30 #115 objects are raw-equal to the probe constant with the same text. They were registered as 30 data
   windows (480 B, 30 relocation words) in `research/data-windows/fp-risk-expected-strs.json`. No code window and no
-  gate changes. All 30 are newly registered: `--scan` skips any object a registered data window covers (0 here).
+  gate changes. 22 remain registered after the correction below; `--scan` skips any object a registered data window covers (0 here).
 
 ## What these objects are
 
@@ -48,3 +48,12 @@ python3 tools/run_tests.py --only tests/test_risk_expected_strs_3916_115.py
 
 `--scan` rewrites `target.json` from the live registry, `--build DIR` and `--objects DIR` rebuild the probe
 (rustc 1.95.0), `--register` writes the shard. `offline.log` holds the output of every step.
+
+## Correction, 2026-12-23: 8 extents were already registered
+
+Observation: `node115-vaults-relro-*` windows from `RE-001-i3925-vaults-relro` (commit 14305685f3, landed 15 minutes
+before this packet's commit 94210e0174) already covered 8 of the 30 objects. This packet had scanned main before
+they landed, so both packets credited the same bytes. `--register` now skips every record whose extent overlaps a data
+window in another shard and prints it (see offline.log). This packet registers 22 data windows (352 B). The 30 records
+in records.json still verify raw-equal; only the duplicate registrations are removed (main withdrew them in f188e18675; this script now reproduces that shard byte for byte).
+

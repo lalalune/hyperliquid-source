@@ -50,6 +50,8 @@ pub struct Request<'a> {
 }
 #[path = "../../../src/node115-base/src/l1_map.rs"]
 mod map;
+#[path = "l1/src/spot_meta.rs"]
+mod spot_meta;
 type Quote = std::mem::MaybeUninit<[u64; 17]>;
 #[cfg(not(test))]
 unsafe extern "Rust" {
@@ -85,7 +87,7 @@ fn price(out: &mut Quote, t: &u64, r: &Request) {
 impl Meta {
     #[inline]
     fn factor(&self, i: usize) -> Option<f64> {
-        let id = *self.a.get(&{ self.spots[i][0] })?;
+        let id = *self.a.get(&{ self.spot(i)[0] })?;
         let row = self.b.get(&{ id })?;
         Some(row.factor)
     }

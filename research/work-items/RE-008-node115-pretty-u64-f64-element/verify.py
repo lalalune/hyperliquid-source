@@ -1,0 +1,400 @@
+#!/usr/bin/env python3
+"""Rebuild and compare node 115 0x4714880: serde_json Compound::serialize_element (SerializeSeq) for a (u64-key, f64) map row
+under PrettyFormatter over &mut Vec<u8> (harness from RE-002-node115-pretty-pair-writers, codegen-units 4).
+The captured binary is only read."""
+import argparse
+import hashlib
+import io
+import re
+import json
+import os
+import struct
+import subprocess
+import sys
+import tempfile
+
+import capstone
+from pathlib import Path
+
+from elftools.elf.elffile import ELFFile
+
+PACKET = Path(__file__).resolve().parent
+ROOT = PACKET.parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+from byte_progress import compare  # noqa: E402
+
+TARGET = ROOT / "artifacts/node/115/hl-node"
+TARGET_SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+# key, start, end (exclusive), object symbol substrings, component, dependency, label
+WINDOWS = (
+    ("elem", 0x4714880, 0x4714ca3, ("SerializeSeq$GT$17serialize_element",), "foundation", "vendored-crates",
+     "serde_json 1.0.154 <Compound<&mut Vec<u8>, PrettyFormatter> as SerializeSeq>::serialize_element for a map row (u64-like key, f64): "
+     "key through out-of-line serialize_u64, value through SerializeTuple::serialize_element (0x4714880)"),
+)
+
+SERDE_JSON_PATH = "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json"
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+class Image:
+    def __init__(self, path):
+        self.data = path.read_bytes()
+        if sha(self.data) != TARGET_SHA:
+            raise SystemExit("target digest differs")
+        elf = ELFFile(open(path, "rb"))
+        self.relative = {r["r_offset"]: r["r_addend"] for r in elf.get_section_by_name(".rela.dyn").iter_relocations()
+                         if r["r_info_type"] == 8}
+        dynsym = elf.get_section_by_name(".dynsym")
+        self.imports = {r["r_offset"]: dynsym.get_symbol(r["r_info_sym"]).name
+                        for r in elf.get_section_by_name(".rela.dyn").iter_relocations() if r["r_info_type"] == 6}
+        self.sections = [(s["sh_addr"], s["sh_size"], s["sh_offset"]) for s in ELFFile(open(path, "rb")).iter_sections()
+                         if s["sh_addr"] and s["sh_type"] != "SHT_NOBITS"]
+
+    def read(self, va, size):
+        for addr, length, offset in self.sections:
+            if addr <= va and va + size <= addr + length:
+                return self.data[offset + va - addr:offset + va - addr + size]
+        raise ValueError("unmapped %x" % va)
+
+
+def registry_dir(name):
+    """The crates.io source directory of a locked crate (cargo fetch --locked puts it there)."""
+    home = Path(os.environ.get("CARGO_HOME", Path.home() / ".cargo"))
+    hits = sorted(home.glob("registry/src/*/" + name))
+    if not hits:
+        raise SystemExit("crate %s not fetched: run cargo fetch --locked in the harness" % name)
+    return hits[0]
+
+
+def build(out, harness=None):
+    flags = "-Csave-temps --remap-path-prefix=%s=%s" % (registry_dir("serde_json-1.0.154"), SERDE_JSON_PATH)
+    env = dict(os.environ, RUSTFLAGS=flags, CARGO_TARGET_DIR=str(out), CARGO_INCREMENTAL="0")
+    subprocess.run(["cargo", "+1.95.0", "rustc", "--release", "--offline", "--locked", "--quiet",
+                    "--manifest-path", str((harness or PACKET / "harness") / "Cargo.toml")], check=True, env=env)
+    deps = out / "release" / "deps"
+    global LINKED
+    LINKED = (out / "release" / "pretty_pairs").read_bytes()
+    return sorted(p for p in deps.glob("pretty_pairs-*.pretty_pairs.*.rcgu.o") if "no-opt" not in p.name)
+
+
+def collect(paths):
+    found = {}
+    for path in paths:
+        elf = ELFFile(open(path, "rb"))
+        symbols = list(elf.get_section_by_name(".symtab").iter_symbols())
+        for sym in symbols:
+            if sym["st_info"]["type"] != "STT_FUNC" or not sym["st_size"]:
+                continue
+            for key, _, _, needles, *_ in WINDOWS:
+                if not any(n in sym.name for n in needles):
+                    continue
+                section = elf.get_section(sym["st_shndx"])
+                low, size = sym["st_value"], sym["st_size"]
+                rows = []
+                rela = elf.get_section_by_name(".rela" + section.name)
+                for r in rela.iter_relocations() if rela else ():
+                    if not low <= r["r_offset"] < low + size:
+                        continue
+                    ref = symbols[r["r_info_sym"]]
+                    name = ref.name or elf.get_section(ref["st_shndx"]).name
+                    row = {"offset": r["r_offset"] - low, "width": 4, "kind": r["r_info_type"],
+                           "addend": r["r_addend"], "symbol": name}
+                    home = elf.get_section(ref["st_shndx"]) if isinstance(ref["st_shndx"], int) else None
+                    dsize = ref["st_size"] or (home["sh_size"] if home is not None and ref["st_info"]["type"] == "STT_SECTION" else 0)
+                    if home is not None and not home["sh_flags"] & 4 and dsize:
+                        at = ref["st_value"] + r["r_addend"] + 4
+                        row["data"] = home.data()[at:ref["st_value"] + dsize].hex()
+                        inner = elf.get_section_by_name(".rela" + home.name)
+                        for q in inner.iter_relocations() if inner and dsize == 24 else ():
+                            if q["r_offset"] == at:
+                                text = symbols[q["r_info_sym"]]
+                                where = elf.get_section(text["st_shndx"])
+                                begin = text["st_value"] + q["r_addend"]
+                                length = struct.unpack_from("<Q", home.data(), at + 8)[0]
+                                row["location_file"] = where.data()[begin:begin + length].hex()
+                    rows.append(row)
+                found.setdefault(key, []).append((section.data()[low:low + size], rows, sym.name))
+    return found
+
+
+UNREGISTERED = {}
+KNOWN_STARTS = {0x4714410: "SerializeTuple$GT$17serialize_element"}  # registered FDE starts whose labels do not name the function
+PLT = {}
+BSS = (0, 0)
+
+
+def labels():
+    out = {}
+    for shard in sorted((ROOT / "research/byte-windows").glob("*.json")):
+        for w in json.loads(shard.read_text())["windows"]:
+            if w.get("target") == "node115":
+                out[w["start"]] = w["label"]
+    return out
+
+
+def strip_root(path):
+    """Drop the build-machine prefix of a panic Location path."""
+    return re.sub(rb"^.*?/(z_vendor|registry/src/[^/]+|rustc/[0-9a-f]+)/", b"", path)
+
+
+def linked_symbols():
+    elf = ELFFile(io.BytesIO(LINKED))
+    out = {}
+    for x in elf.get_section_by_name(".symtab").iter_symbols():
+        if x.name and x["st_info"]["type"] == "STT_FUNC" and x["st_size"]:
+            out.setdefault(x.name, (x["st_value"], x["st_size"]))
+    return elf, out
+
+
+def normalized(code, base):
+    """Instructions with RIP displacements and direct branch targets masked."""
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    out = []
+    for insn in md.disasm(code, base):
+        ops = re.sub(r"\[rip [+-] (0x[0-9a-f]+|\d+)\]", "[rip]", insn.op_str)
+        if insn.mnemonic[0] == "j" or insn.mnemonic == "call":
+            if re.fullmatch(r"0x[0-9a-f]+", ops):
+                ops = "local" if base <= int(ops, 16) < base + len(code) else "far"
+        out.append(insn.mnemonic + " " + ops)
+    return out
+
+
+def same_body(image, symbol, dest):
+    """The linked harness function named symbol has the same instructions as the target at dest."""
+    elf, syms = linked_symbols()
+    if symbol not in syms:
+        return False
+    va, size = syms[symbol]
+    text = elf.get_section_by_name(".text")
+    mine = text.data()[va - text["sh_addr"]:va - text["sh_addr"] + size]
+    return normalized(mine, va) == normalized(image.read(dest, size), dest)
+
+
+def check_location(image, dest, path, tail):
+    """tail is the harness Location after its pointer: length, line, column."""
+    pointer = image.relative.get(dest)
+    target = image.read(dest + 8, 16)
+    if pointer is None or target[8:] != tail[8:16]:
+        return ["Location at %x: line/column differ" % dest]
+    length = struct.unpack_from("<Q", target)[0]
+    if strip_root(image.read(pointer, length)) != strip_root(path):
+        return ["Location at %x: file %r differs from %r" % (dest, image.read(pointer, length), path)]
+    print("Location %x: %s:%d:%d" % ((dest, strip_root(path).decode()) + struct.unpack_from("<II", tail, 8)))
+    return []
+
+
+def check_anon(image, name, dest):
+    """Literals that ThinLTO imports from core: compare them with the same symbol in the linked harness."""
+    elf = ELFFile(io.BytesIO(LINKED))
+    sym = [x for x in elf.get_section_by_name(".symtab").iter_symbols() if x.name == name]
+    if len(sym) != 1:
+        return ["%s not in the linked harness" % name]
+    sym = sym[0]
+    home = elf.get_section(sym["st_shndx"])
+    data = home.data()[sym["st_value"] - home["sh_addr"]:][:sym["st_size"]]
+    if not home["sh_flags"] & 1:
+        return [] if image.read(dest, len(data)) == data else ["literal at %x differs" % dest]
+    out = []
+    rel = {r["r_offset"]: r["r_addend"] for r in elf.get_section_by_name(".rela.dyn").iter_relocations()}
+    names = {x["st_value"]: x.name for x in elf.get_section_by_name(".symtab").iter_symbols()
+             if x["st_info"]["type"] == "STT_FUNC"}
+    target = image.read(dest, len(data))
+    for at in range(0, len(data), 8):
+        mine, theirs = rel.get(sym["st_value"] + at), image.relative.get(dest + at)
+        if mine is None and theirs is None:
+            if data[at:at + 8] != target[at:at + 8]:
+                out.append("vtable word %x+%d differs" % (dest, at))
+        elif mine is None or theirs is None:
+            out.append("vtable word %x+%d: relocation on one side only" % (dest, at))
+        elif mine not in names and at == 0 and len(data) == 24:
+            length = struct.unpack_from("<Q", data, 8)[0]
+            home = [x for x in elf.iter_sections() if x["sh_addr"] <= mine < x["sh_addr"] + x["sh_size"]][0]
+            path = home.data()[mine - home["sh_addr"]:mine - home["sh_addr"] + length]
+            return check_location(image, dest, path, data[8:24])
+        else:
+            method = names.get(mine, "")
+            words = [w for w in ("PadAdapter", "write_str", "write_char", "write_fmt") if w in method]
+            label = labels().get(theirs, "")
+            if "PadAdapter" not in words or not all(w in label for w in words):
+                out.append("vtable slot %x+%d -> %x (%s) vs %s" % (dest, at, theirs, label, method))
+            else:
+                print("vtable %x+%d -> %x, %s" % (dest, at, theirs, label))
+    return out
+
+
+def token(symbol):
+    """Last path segment of a legacy or v0 mangled name, without the hash."""
+    m = re.match(r"_ZN(.*)E$", re.sub(r"\.llvm\.\d+$", "", symbol))
+    if m:
+        body, parts = m.group(1), []
+        while body and body[0].isdigit():
+            n = re.match(r"\d+", body).group(0)
+            parts.append(body[len(n):len(n) + int(n)])
+            body = body[len(n) + int(n):]
+        parts = [p for p in parts if not re.fullmatch(r"h[0-9a-f]{16}", p)]
+        if parts:
+            return parts[-1]
+    v0 = re.findall(r"\d+([A-Za-z_][A-Za-z0-9_]*)$", symbol)
+    return v0[-1] if v0 else symbol
+
+
+def check(image, found):
+    """Compare bodies and resolve every relocation field in the target."""
+    records, problems, tpoff, data = [], [], {}, {}
+    starts = {w[0]: w[1] for w in WINDOWS}
+    names = labels()
+    for key, start, end, _, component, dependency, label in WINDOWS:
+        target = image.read(start, end - start)
+        good = [(c, r, n) for c, r, n in found[key] if len(c) == len(target)
+                and compare(c, target, r)["relocation_qualified"]]
+        good = list({(c, tuple((x["offset"], x["kind"], x["addend"]) for x in r)): (c, r, n)
+                     for c, r, n in sorted(good, key=lambda x: x[2], reverse=True)}.values())  # copies of one body (key wrapper types)
+        if len(good) != 1:
+            problems.append("%s: %d candidates equal the target outside relocations" % (key, len(good)))
+            continue
+        code, rows, symbol = good[0]
+        result = compare(code, target, rows)
+        for row in rows:
+            field = struct.unpack_from("<i", target, row["offset"])[0]
+            if row["kind"] == 23:
+                row["target_tpoff"] = field
+                if tpoff.setdefault(row["symbol"], field - row["addend"]) != field - row["addend"]:
+                    problems.append("%s: TLS offset of %s differs between fields" % (key, row["symbol"]))
+                continue
+            dest = start + row["offset"] + 4 + field
+            row["target"] = hex(dest)
+            if "location_file" in row:
+                problems.extend("%s: %s" % (key, p) for p in check_location(
+                    image, dest, bytes.fromhex(row["location_file"]), bytes.fromhex(row["data"])[8:24]))
+                continue
+            if "data" in row:
+                if image.read(dest, len(row["data"]) // 2).hex() != row["data"]:
+                    problems.append("%s: literal at %x differs" % (key, dest))
+                continue
+            if row["symbol"].startswith("anon."):
+                problems.extend("%s: %s" % (key, p) for p in check_anon(image, row["symbol"], dest))
+                continue
+            if row["kind"] == 9:
+                slot, dest = dest, image.relative.get(dest)
+                if dest is None and image.imports.get(slot) and image.imports[slot] == row["symbol"]:
+                    row["got_import"] = image.imports[slot]
+                    print("GOT slot %x imports %s" % (slot, row["symbol"]))
+                    continue
+                if dest is None:
+                    problems.append("%s: GOT slot %x for %s is not a RELATIVE slot" % (key, slot, row["symbol"]))
+                    continue
+                row["got_target"] = hex(dest)
+            if dest in starts.values():
+                if dest not in [w[1] for w in WINDOWS if any(n in row["symbol"] for n in w[3])]:
+                    problems.append("%s: %s resolves to window %x" % (key, row["symbol"], dest))
+                continue
+            if dest in UNREGISTERED:
+                if UNREGISTERED[dest] not in row["symbol"]:
+                    problems.append("%s: %s resolves to %x" % (key, row["symbol"], dest))
+                continue
+            if dest in PLT:
+                if PLT[dest] not in row["symbol"]:
+                    problems.append("%s: %s resolves to PLT %x" % (key, row["symbol"], dest))
+                continue
+            if dest in KNOWN_STARTS:
+                if KNOWN_STARTS[dest] not in row["symbol"] or dest not in names:
+                    problems.append("%s: %s resolves to %x" % (key, row["symbol"], dest))
+                continue
+            if dest in names:
+                if token(row["symbol"]) not in names[dest] and not same_body(image, row["symbol"], dest):
+                    problems.append("%s: %s resolves to %x labelled %s" % (key, row["symbol"], dest, names[dest][:80]))
+                continue
+            if data.setdefault(row["symbol"], dest) != dest:
+                problems.append("%s: %s resolves to two addresses" % (key, row["symbol"]))
+            if not BSS[0] <= dest < BSS[1]:
+                problems.append("%s: unchecked relocation %s -> %x" % (key, row["symbol"], dest))
+        record = {"id": "node115-pretty-u64-f64-element-%x" % start, "label": label, "component": component,
+                  "start": start, "end": end, "symbol": symbol, "target_body_sha256": sha(target),
+                  "source_body_sha256": sha(code), "comparison": {k: result[k] for k in
+                  ("bytes", "raw_equal_bytes", "relocation_bytes", "equal_non_relocation_bytes")},
+                  "relocations": rows}
+        if dependency:
+            record["dependency"] = dependency
+        records.append(record)
+        found[key] = [good[0]]
+    for name, off in tpoff.items():
+        print("TLS %s at TP%+d" % (token(name), off))
+    for name, dest in data.items():
+        print("data %s at %x" % (token(name), dest))
+    return records, problems, {}
+
+
+def control():
+    """Negative control: the same harness with codegen-units 8 (the setting of RE-002-node115-pretty-pair-writers)."""
+    import shutil
+    image = Image(TARGET)
+    with tempfile.TemporaryDirectory(prefix="pretty-u64-f64-ctl-") as tmp:
+        h = Path(tmp) / "harness"
+        shutil.copytree(PACKET / "harness", h)
+        toml = h / "Cargo.toml"
+        src = toml.read_text()
+        if "codegen-units = 4" not in src:
+            raise SystemExit("control: codegen-units line not found")
+        toml.write_text(src.replace("codegen-units = 4", "codegen-units = 8"))
+        found = collect(build(Path(tmp) / "t", h))
+        for key, start, end, *_ in WINDOWS:
+            target = image.read(start, end - start)
+            best = None
+            for code, rows, name in found.get(key, ()):
+                if len(code) != len(target):
+                    continue
+                r = compare(code, target, rows)
+                miss = len(code) - r["relocation_bytes"] - r["equal_non_relocation_bytes"]
+                best = miss if best is None else min(best, miss)
+            print("control %s: %s same-length candidates, fewest differing non-relocation bytes %s" % (
+                key, sum(len(c) == len(target) for c, _, _ in found.get(key, ())), best))
+    return 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write", action="store_true", help="rewrite records.json and body.bin from a fresh build")
+    parser.add_argument("--control", action="store_true", help="build the plain-writer negative control")
+    args = parser.parse_args()
+    if args.control:
+        return control()
+    image = Image(TARGET)
+    with tempfile.TemporaryDirectory(prefix="pretty-u64-f64-") as tmp:
+        found = collect(build(Path(tmp)))
+    missing = [w[0] for w in WINDOWS if w[0] not in found]
+    if missing:
+        raise SystemExit("not built: %s" % missing)
+    records, problems, slots = check(image, found)
+    offset, body = 0, b""
+    for record, window in zip(records, WINDOWS):
+        record["source_offset"] = offset
+        code = found[window[0]][0][0]
+        body += code
+        offset += len(code)
+        c = record["comparison"]
+        print("%-8s %x..%x %4d bytes, raw equal %d, relocation bytes %d, equal outside them %d" % (
+            window[0], record["start"], record["end"], c["bytes"], c["raw_equal_bytes"], c["relocation_bytes"],
+            c["equal_non_relocation_bytes"]))
+    for name, slot in sorted(slots.items()):
+        print("GOT slot %x for %s" % (slot, name))
+    doc = {"schema_version": 1, "packet": PACKET.name,
+           "target": {"path": "artifacts/node/115/hl-node", "sha256": TARGET_SHA}, "records": records}
+    if args.write:
+        (PACKET / "body.bin").write_bytes(body)
+        (PACKET / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
+    else:
+        if (PACKET / "body.bin").read_bytes() != body:
+            problems.append("body.bin differs from the build")
+        if json.loads((PACKET / "records.json").read_text()) != json.loads(json.dumps(doc)):
+            problems.append("records.json differs from the build")
+    for p in problems:
+        print("PROBLEM", p)
+    print("FAIL" if problems else "OK: %d windows, %d bytes" % (len(records), len(body)))
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

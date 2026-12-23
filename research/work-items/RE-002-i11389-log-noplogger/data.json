@@ -1,0 +1,66 @@
+{
+ "windows": [
+  {
+   "id": "node115-i11389-log-noplogger-vtable-6494520",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro",
+   "address": 105465120,
+   "size": 48,
+   "label": "log 0.4.28 dyn Log vtable of log::NopLogger (drop null, size 0, align 1, enabled/log/flush), slot addends from #115 .rela.dyn checked against the probe relocations",
+   "target_body_sha256": "513b7d57254e507c7631273b9a9075a7381d75e65d118ed65275d19126fc48e5",
+   "table": {
+    "offset": 0,
+    "length": 48
+   },
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 74668784,
+     "symbol": "_ZN43_$LT$log..NopLogger$u20$as$u20$log..Log$GT$7enabled17hea368c157cab9722E.llvm.18325451314032356985"
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 74668752,
+     "symbol": "_ZN43_$LT$log..NopLogger$u20$as$u20$log..Log$GT$3log17h61a8ddbfb6e95bddE.llvm.18325451314032356985"
+    },
+    {
+     "offset": 40,
+     "width": 8,
+     "kind": 8,
+     "addend": 74668768,
+     "symbol": "_ZN43_$LT$log..NopLogger$u20$as$u20$log..Log$GT$5flush17h3c5f25e4cd82bacfE.llvm.18325451314032356985"
+    }
+   ]
+  },
+  {
+   "id": "node115-i11389-log-logger-static-64fdbd0",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "section": ".data",
+   "address": 105896912,
+   "size": 16,
+   "label": "log 0.4.28 static mut LOGGER: &dyn Log = &NopLogger, split by LLVM into .0 (ZST data pointer 1) and .1 (vtable pointer, #115 .rela.dyn addend = the NopLogger vtable)",
+   "target_body_sha256": "4cbbd8ca5215b8d161aec181a74b694f4e24b001d5b081dc0030ed797a8973e0",
+   "table": {
+    "offset": 48,
+    "length": 16
+   },
+   "relocations": [
+    {
+     "offset": 8,
+     "width": 8,
+     "kind": 8,
+     "addend": 105465120,
+     "symbol": "anon.2d9adc7cf8dfa817fe6ddd2085af70c9.11.llvm.18325451314032356985"
+    }
+   ]
+  }
+ ]
+}

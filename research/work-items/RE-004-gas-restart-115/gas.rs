@@ -53,7 +53,7 @@ pub fn restart(ctx: &&Context, token: usize, s: &mut State) -> Option<Row> {
     let now = ctx.1;
     let scale = s
         .amount
-        .map(|n| n as f64 / POW[ctx.0.1.get(s.asset).unwrap()[73] as usize]);
+        .map(|n| n as f64 / POW[ctx.0.token(s.asset)[73] as usize]);
     let bucket = ms(*now).max(0) as u64 / s.period;
     let changed = bucket > s.last;
     if changed {
@@ -98,3 +98,5 @@ fn observe(d: &Decision) {
 }
 #[cfg(test)]
 mod controls;
+#[path = "l1/src/spot_meta.rs"]
+mod spot_meta;

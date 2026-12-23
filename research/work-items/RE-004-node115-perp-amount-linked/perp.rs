@@ -13,6 +13,9 @@ pub struct Meta {
     // The position lookup starts at +0x60 beyond this prefix.
     reserved_tail: usize,
 }
+#[rustfmt::skip]
+#[path = "l1/src/perp_meta.rs"]
+mod perp_meta;
 fn get(m: &Meta, index: usize) -> Option<&Row> {
     if index / 10000 != m.pdi {
         return None;
@@ -77,7 +80,7 @@ pub unsafe fn check(
     let reduce = r.reduce;
     let minutes = r.minutes;
     let random = r.random;
-    let places = get(state, pair).unwrap().decimals;
+    let places = state.info(pair).decimals;
     let Some(scale) = 8u8
         .checked_sub(places)
         .and_then(|n| 10u64.checked_pow(n.into()))

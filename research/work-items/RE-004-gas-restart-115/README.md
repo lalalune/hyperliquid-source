@@ -90,3 +90,12 @@ destinations. No captured process ran. Initial generation used
 `bash "$p/replay.sh" --generate`. Registration uses
 `python3 -B "$p/census.py"` and `make catalogue`.
 Next check the iterator's result handling beyond 0x3d72e40.
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads the panic Location `l1/src/spot_meta.rs:119:33` in 0x42306f0; the harness had that code in `gas.rs`.
+It is now `Meta::token` in `l1/src/spot_meta.rs` (a `[path]` module, placed on that line and column) and
+`replay.sh` passes `--remap-path-prefix PACKET/=` so rustc writes the file name as node 115 does.
+The replay passes without --write: bodies.bin and census.json are unchanged; offline.log differs only in the gas.rs digest.
+After the change `tools/panic_locations_115.py` reports 0 first-party Locations without harness code.
