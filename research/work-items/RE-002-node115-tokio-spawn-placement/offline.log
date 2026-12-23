@@ -1,0 +1,74 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+46f3a0b453e2e1c3cfffc28d50585cb8a8a05bae8252c4e56529fe02e68291c3  trial155/harness/Cargo.lock
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10 pyelftools 0.33
+llc
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+opt
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+llvm-link
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+First replay
+future 80 rustc and no-op 679 early-cse and gvn 678
+future 120 rustc and no-op 673 early-cse and gvn 663
+future 152 rustc and no-op 522 early-cse and gvn 537
+future 192 rustc and no-op 522 early-cse and gvn 537
+future 232 rustc and no-op 522 early-cse and gvn 537
+future 648 rustc and no-op 522 early-cse and gvn 537
+separate lengths [316, 316, 376, 486, 537, 537, 537, 591, 663, 678, 872]
+link_only lengths [316, 316, 376, 486, 522, 522, 522, 590, 673, 679, 872]
+attributes lengths [303, 303, 371, 481, 522, 522, 522, 590, 673, 679, 872]
+O2 lengths [303, 303, 371, 446, 481, 511, 537, 537, 537, 663, 872]
+O3 lengths [303, 303, 371, 446, 481, 511, 537, 537, 537, 663, 872]
+0x15c94a0 raw 426 placed 511 of 511 fields 21 unresolved 0
+0x15c96a0 raw 436 placed 537 of 537 fields 25 unresolved 0
+0x15c98c0 raw 436 placed 537 of 537 fields 25 unresolved 0
+0x15c9d40 raw 763 placed 864 of 872 fields 27 unresolved 2
+0x15ca0b0 raw 436 placed 531 of 537 fields 25 unresolved 2
+0x15ca2d0 raw 570 placed 663 of 663 fields 23 unresolved 0
+0x15ca570 raw 437 placed 537 of 537 fields 25 unresolved 0
+0x15cac30 raw 570 placed 663 of 663 fields 23 unresolved 0
+0x15caed0 raw 436 placed 531 of 537 fields 25 unresolved 2
+219 original fields, 213 placed, 6 retained. All nine TLS rewrites placed.
+Rejected 4491 raw literal flips, 219 omitted fields, 27 TLS instruction flips,
+213 shifted targets, 5370 placed literal flips and 6 omitted residual fields.
+bddcaf3dfb38eaaa8cb6948e048bc1a4d62b6d54f57767a34462fe9bde9497c2 bodies.bin
+d2a973a00ecb648a33b7ed3f69270b5c3583bc86051820163a81778d29c94a65 placed.bin
+02ff2b39b0d0e77b81407c244395c4eb98c16a4680b367a6b0e6d7116192d694 records.json
+Separate directory replay
+future 80 rustc and no-op 679 early-cse and gvn 678
+future 120 rustc and no-op 673 early-cse and gvn 663
+future 152 rustc and no-op 522 early-cse and gvn 537
+future 192 rustc and no-op 522 early-cse and gvn 537
+future 232 rustc and no-op 522 early-cse and gvn 537
+future 648 rustc and no-op 522 early-cse and gvn 537
+separate lengths [316, 316, 376, 486, 537, 537, 537, 591, 663, 678, 872]
+link_only lengths [316, 316, 376, 486, 522, 522, 522, 590, 673, 679, 872]
+attributes lengths [303, 303, 371, 481, 522, 522, 522, 590, 673, 679, 872]
+O2 lengths [303, 303, 371, 446, 481, 511, 537, 537, 537, 663, 872]
+O3 lengths [303, 303, 371, 446, 481, 511, 537, 537, 537, 663, 872]
+0x15c94a0 raw 426 placed 511 of 511 fields 21 unresolved 0
+0x15c96a0 raw 436 placed 537 of 537 fields 25 unresolved 0
+0x15c98c0 raw 436 placed 537 of 537 fields 25 unresolved 0
+0x15c9d40 raw 763 placed 864 of 872 fields 27 unresolved 2
+0x15ca0b0 raw 436 placed 531 of 537 fields 25 unresolved 2
+0x15ca2d0 raw 570 placed 663 of 663 fields 23 unresolved 0
+0x15ca570 raw 437 placed 537 of 537 fields 25 unresolved 0
+0x15cac30 raw 570 placed 663 of 663 fields 23 unresolved 0
+0x15caed0 raw 436 placed 531 of 537 fields 25 unresolved 2
+219 original fields, 213 placed, 6 retained. All nine TLS rewrites placed.
+Rejected 4491 raw literal flips, 219 omitted fields, 27 TLS instruction flips,
+213 shifted targets, 5370 placed literal flips and 6 omitted residual fields.
+bddcaf3dfb38eaaa8cb6948e048bc1a4d62b6d54f57767a34462fe9bde9497c2 bodies.bin
+d2a973a00ecb648a33b7ed3f69270b5c3583bc86051820163a81778d29c94a65 placed.bin
+02ff2b39b0d0e77b81407c244395c4eb98c16a4680b367a6b0e6d7116192d694 records.json
