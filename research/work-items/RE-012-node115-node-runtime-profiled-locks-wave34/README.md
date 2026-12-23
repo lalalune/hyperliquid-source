@@ -1,5 +1,5 @@
-RE-012 node #115: four profiled RwLock users (two relocation-qualified, two unmatched same-extent candidates)
-============================================================================================================
+RE-012 node #115: five profiled RwLock users (three relocation-qualified, two unmatched same-extent candidates)
+===============================================================================================================
 
 | Window | Bytes | Instructions equal | Outside relocation fields | CFI | LSDA | Registered as |
 | --- | ---: | ---: | --- | --- | --- | --- |
@@ -7,6 +7,7 @@ RE-012 node #115: four profiled RwLock users (two relocation-qualified, two unma
 | 0x4fc4e60..0x4fc577f | 2335 = 2335 | 527 / 527 | equal (0 bytes differ) | equal | equal | relocation-qualified window |
 | 0x4fc62e0..0x4fc6ac1 | 2017 = 2017 | 432 / 432 | equal (0 bytes differ) | equal | equal | relocation-qualified window |
 | 0x4fc6ad0..0x4fc7291 | 1985 = 1985 | 427 / 428 | 12 bytes differ | equal | equal | unmatched same-extent candidate |
+| 0x4fc3dc0..0x4fc4766 | 2470 = 2470 | 494 / 494 | equal (0 bytes differ) | equal | equal | relocation-qualified window |
 
 All numbers come from result.json, written and replayed by compare.py (offline.log).
 
@@ -41,6 +42,32 @@ All numbers come from result.json, written and replayed by compare.py (offline.l
 - 0x4fc6ad0: the only difference is that #115 copies the Vec pointer into rdi at the top of one cleanup pad
   (4fc71fc), while the model copies it after the capacity test. Element types [u32; 5] pairs and [u64; 3], and two
   closure spellings, give the same result. Those variant runs are not committed.
+
+0x4fc3dc0: chain configuration set membership under the read lock
+------------------------------------------------------------------
+- Same Lock<S> as 0x4fc4e60 with a 0x470-byte protected value (enabled flag at +0xb20 = data +0x6b0 + 0x470). The
+  value holds a record pointer at +0x450 (+0xb00 in the lock, the same load as the record load of the matched
+  greeting readers). Closure environment: &lock, &key, &site in that order. Binding the key before the site in the
+  scope closure gives that capture order (with the site first the [rdi+8] / [rdi+0x10] loads swap and 39 bytes differ).
+- Observed operation: the chain byte record+0x170a goes to the GOT call 0x46f3fc0 (l1-shared ChainExt::chain_config),
+  whose result starts with a BTreeMap (root, height, len); a btree Iter over it plus one captured pointer
+  (record+0x18f8; 0x50-byte iterator) is passed by pointer to 0x451d7f0 (BTreeSet<[u8; 20]>::from_iter); then an
+  inlined BTreeSet search with a 20-byte memcmp against the key, and the set is dropped by an inlined IntoIter loop
+  over dying_next 0x51dc470. The closure returns the bool.
+- Model (harness/src/chainreads.rs): lock.timed(allow, &site, |g| collect_set(chain_config(rec.chain).map.iter()
+  .filter(move |(k, _)| *k != own).map(|(k, _)| *k)).contains(key)). collect_set is an inline(never) stand-in for
+  0x451d7f0 and chain_config a stand-in in the sampler crate (GOT call). The map value type (u64) and the filter
+  predicate are placeholders: they run inside 0x451d7f0 and are not observed here; only the capture
+  (&record.member at +0x18f8) is.
+- Build condition: a second never-inlined consumer of BTreeSet<[u8; 20]> (chainreads::listed, into_iter().collect())
+  is needed for the set drop to be inlined as in #115; without it the model is 2121 bytes with an out-of-line drop
+  call (variant run not committed).
+- With chainreads.rs in the harness the four L1Map/chain readers share one codegen unit whose anonymous constant for
+  the REPORT Once closure data is numbered .3 instead of .0, so the shared binding for anon .3 now names 0x6411220
+  (the old .3 binding 0x64b0c18 bound no stored field). Bodies, CFI and LSDA of the earlier cases are unchanged;
+  only these codegen-unit-local symbol names in their relocation records moved.
+- Adding chainreads.rs and the sampler chain_config left the four earlier model bodies unchanged (compare.py
+  --rebuild reproduces them; result.json entries 0-3 are unchanged).
 
 0x4fcac10: profiled RwLock writer with call counter
 ---------------------------------------------------

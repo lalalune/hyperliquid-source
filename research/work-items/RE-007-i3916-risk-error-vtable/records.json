@@ -1,0 +1,78 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "issue": 3916,
+ "vtables": [
+  {
+   "address": "0x6479d10",
+   "trait": "Debug",
+   "type": "Error (shared 112-byte, 16-aligned error enum)",
+   "node_words": [
+    0,
+    112,
+    16,
+    0
+   ],
+   "ours_words": [
+    0,
+    112,
+    16,
+    0
+   ],
+   "slots": {
+    "drop": {
+     "node": "0x3d57b80",
+     "ours": "_ZN4core3ptr53drop_in_place$LT$node115_risk_error_vtable..Error$GT$17h9344afebcb8f782fE",
+     "length": 842,
+     "ours_body_sha256": "180b7ec72734d89f7c2fa999d366a9604235cf7778900f24db8c067d2481fd7d",
+     "relocation_offsets": [
+      32,
+      83,
+      119,
+      243,
+      309,
+      348,
+      367,
+      390,
+      429,
+      453,
+      498,
+      613,
+      755,
+      768,
+      830,
+      838
+     ]
+    },
+    "fmt": {
+     "node": "0x46ef6d0",
+     "ours": "_ZN69_$LT$node115_risk_error_vtable..Error$u20$as$u20$core..fmt..Debug$GT$3fmt17h22e70ed7b7fed3fcE",
+     "length": 58,
+     "ours_body_sha256": "ecfb10bdca4b1a83e409a2b85da1b024a5e90a92667948f530a213d02aef91a6",
+     "relocation_offsets": [
+      19,
+      38,
+      49
+     ]
+    }
+   },
+   "reader": "0x3d4e560",
+   "component": "risk",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 64322432
+    },
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 74381008
+    }
+   ],
+   "node_sha256": "969d941f2f2e55342ee8811eea00a31c54a0e3c0df759d9c21eccdbfe736a2d6",
+   "ours_sha256": "969d941f2f2e55342ee8811eea00a31c54a0e3c0df759d9c21eccdbfe736a2d6"
+  }
+ ]
+}

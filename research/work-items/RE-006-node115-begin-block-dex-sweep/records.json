@@ -1,0 +1,170 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "a7309e0b7682a3d85de7d13d1ac66e1f65017ae80bbfdc74562087ac2a191050",
+ "records": [
+  {
+   "id": "node115-re006-bbsweep-2becfd0",
+   "label": "Exchange begin-block step: when state+0x4050 is set, collect (dex id, balance of the 0xfe system address minus 1e9, saturating) for every perp dex, transfer each amount (0x2a82ea0) and drop errors, then two update passes (0x2d1d600, 0x2d21c80) over a new event Vec handed to 0x241a3c0 (0x2becfd0)",
+   "component": "exchange",
+   "dependency": null,
+   "start": 46059472,
+   "end": 46060134,
+   "symbol": "_ZN2l16handle17haad00efb57f66103E",
+   "source_offset": 0,
+   "source_body_sha256": "a7309e0b7682a3d85de7d13d1ac66e1f65017ae80bbfdc74562087ac2a191050",
+   "raw_equal_bytes": 606,
+   "relocations": [
+    {
+     "offset": 88,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "destination": 105772160,
+     "section": ".got"
+    },
+    {
+     "offset": 113,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN7pr_base7balance17h28ad14bd692589dbE",
+     "destination": 105795704,
+     "section": ".got"
+    },
+    {
+     "offset": 131,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI5_0",
+     "destination": 4539328,
+     "section": ".rodata",
+     "constant": "\u00fe\u00fe\u00fe\u00fe\u00fe\u00fe\u00fe\u00fe\u00fe\u00fe\u00fe\u00fe\u00fe\u00fe\u00fe\u00fe"
+    },
+    {
+     "offset": 264,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI5_0",
+     "destination": 4539328,
+     "section": ".rodata",
+     "constant": "\u00fe\u00fe\u00fe\u00fe\u00fe\u00fe\u00fe\u00fe\u00fe\u00fe\u00fe\u00fe\u00fe\u00fe\u00fe\u00fe"
+    },
+    {
+     "offset": 303,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2l13ext8transfer17hc76c4147cab12dfeE",
+     "destination": 44576416,
+     "section": ".text",
+     "callee_bytes": 2741,
+     "callee_equal": false
+    },
+    {
+     "offset": 414,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr42drop_in_place$LT$pr_base..err..L1Error$GT$17h5e5fcfe06906c5c9E",
+     "destination": 46747392,
+     "section": ".text",
+     "callee_bytes": 842,
+     "callee_equal": false
+    },
+    {
+     "offset": 435,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got"
+    },
+    {
+     "offset": 500,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2l13ext2f117h74024276dadabaceE",
+     "destination": 47306240,
+     "section": ".text",
+     "callee_bytes": 630,
+     "callee_equal": false
+    },
+    {
+     "offset": 530,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2l13ext2f217hb6915ac24d0d2980E",
+     "destination": 47324288,
+     "section": ".text",
+     "callee_bytes": 2513,
+     "callee_equal": false
+    },
+    {
+     "offset": 572,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN2l13ext4emit17h27af517cf4f15362E",
+     "destination": 37856192,
+     "section": ".text",
+     "callee_bytes": 3287,
+     "callee_equal": false
+    },
+    {
+     "offset": 606,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": 105772184,
+     "section": ".got"
+    },
+    {
+     "offset": 619,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr50drop_in_place$LT$alloc..vec..Vec$LT$l1..Ev$GT$$GT$17h4901df3aabf499beE",
+     "destination": 46704656,
+     "section": ".text",
+     "callee_bytes": 194,
+     "callee_equal": false
+    },
+    {
+     "offset": 627,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": 105772224,
+     "section": ".got"
+    },
+    {
+     "offset": 650,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got"
+    },
+    {
+     "offset": 658,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": 104794704,
+     "section": ".plt",
+     "plt": true
+    }
+   ]
+  }
+ ]
+}

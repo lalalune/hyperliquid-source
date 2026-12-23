@@ -174,6 +174,24 @@
    "component": "staking",
    "role": "Staking sequence element pretty JSON writer (keys c, m, e; type name not established)",
    "attribution": "Writes the keys c (+0) and m (+8) through the shared entry 0x46505b0 and e (+0x10) in place through the argument-promoted serialize_u64 0x4504e20, then ends the object inline (extend_from_slice 0x3d984d0); serialize_key 0x4713ba0. Only caller: the collect_seq 0x4622c10, reached from the entry 0x466aac0 of the staking writer 0x4223ef0 (registered under staking)."
+  },
+  {
+   "id": "node115-orderbook-book-pretty-38ccce0",
+   "function": "<Book<K, V, O, A, U> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book5obooksd_1__INtB5_4BookNtB5_4PKeyNtB5_5LevelNtB5_5OrderNtB5_5AssetyENtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB2s_15PrettyFormatterEEB7_",
+   "start": "0x38ccce0",
+   "component": "orderbook",
+   "role": "Order-book Book pretty JSON writer (halfs, oid_to_key, cloid_tracker, bod, asset, user_states, last_trade_px, total_sz)",
+   "attribution": "Callees in this copy: halfs entry 0x4654660, oid_to_key entry 0x4669a80, BookOrders writer 0x4217f90, asset entry 0x46459a0, user_states serialize_field 0x3918370. Only caller 0x45f7d5f in the serialize_entry 0x45f7bf0. Writes the keys halfs (+0, the [Levels; 2] serialize_entry), oid_to_key (SeqMap<u64, usize> entry), cloid_tracker (CloidTracker writer 0x434e0d0), bod (BookOrders writer), asset (entry), user_states (L1Map serialize_field), last_trade_px (Px entry 0x464a3c0) and total_sz (u64 entry 0x4646890), then SerializeStruct::end 0x3918430; serialize_key 0x4713ba0. Book layout follows RE-007-node115-dex-book-ctor-match. The model has two instances of a generic Book<K, V, O, A, U> whose bodies compile to the same bytes; which concrete book type (perp or spot) each target copy serves is not established, so the instance named for each window is a choice."
+  },
+  {
+   "id": "node115-orderbook-book-pretty-38cd8c0",
+   "function": "<Book<K, V, O, A, U> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book5obooksd_1__INtB5_4BookNtB5_5PKey2NtB5_6Level2NtB5_6Order2NtNtB7_4prio6Cloid2xENtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB2D_15PrettyFormatterEEB7_",
+   "start": "0x38cd8c0",
+   "component": "orderbook",
+   "role": "Order-book Book pretty JSON writer (halfs, oid_to_key, cloid_tracker, bod, asset, user_states, last_trade_px, total_sz), second instance",
+   "attribution": "Callees in this copy: halfs entry 0x464be20, oid_to_key entry 0x4669a80, BookOrders writer 0x4218880, asset entry 0x464cc40, user_states serialize_field 0x39183f0. Only caller 0x461591f in the serialize_entry 0x46157b0. Writes the keys halfs (+0, the [Levels; 2] serialize_entry), oid_to_key (SeqMap<u64, usize> entry), cloid_tracker (CloidTracker writer 0x434e0d0), bod (BookOrders writer), asset (entry), user_states (L1Map serialize_field), last_trade_px (Px entry 0x464a3c0) and total_sz (u64 entry 0x4646890), then SerializeStruct::end 0x3918430; serialize_key 0x4713ba0. Book layout follows RE-007-node115-dex-book-ctor-match. The model has two instances of a generic Book<K, V, O, A, U> whose bodies compile to the same bytes; which concrete book type (perp or spot) each target copy serves is not established, so the instance named for each window is a choice."
   }
  ]
 }

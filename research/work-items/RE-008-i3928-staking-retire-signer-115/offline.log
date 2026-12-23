@@ -1,0 +1,26 @@
+$ python3 -B research/work-items/RE-008-i3928-staking-retire-signer-115/verify.py 
+retire_signer: 0x3c36ba0..0x3c374dd 2365 bytes, 2276 raw equal, 2273/2273 outside 23 relocations
+slots checked: 4 GOT/data slots, 2 panic locations
+controls rejected: 2273 byte changes, 23 destinations
+source control probe.rs: '.unwrap_or(0)' -> '.unwrap_or(1)': 2286 bytes, rejected
+source control probe.rs: 'let _ = cached_arguments();' -> '': 1147 bytes, rejected
+source control probe.rs: 'self.jailed.insert(signer);' -> 'self.jailed.insert(owner);': 2323 bytes, rejected
+source control probe.rs: 'Retired { round, owner }' -> 'Retired { round: round + 1, owner }': 2410 bytes, rejected
+source control base/l1_map/mod.rs: 'const MIN_LARGE: usize = 32;' -> 'const MIN_LARGE: usize = 31;': 2365 bytes, rejected
+source control base/l1_map/mod.rs: 'const MAX_SMALL: usize = 64;' -> 'const MAX_SMALL: usize = 63;': 2365 bytes, rejected
+source control base/l1_map/entry.rs: "pub fn insert(self, value: V) -> &'a mut V" -> '#[inline(always)]\n    pub fn insert(self, va': 1220 bytes, rejected
+unit control codegen-units=8: 1021 bytes, rejected
+unit control codegen-units=10: 1249 bytes, rejected
+source controls rejected: 7, unit controls rejected: 2
+exit 0
+
+$ python3 -B research/work-items/RE-008-i3928-staking-retire-signer-115/verify.py --static
+retire_signer: 0x3c36ba0..0x3c374dd 2365 bytes, 2276 raw equal, 2273/2273 outside 23 relocations
+slots checked: 4 GOT/data slots, 2 panic locations
+controls rejected: 2273 byte changes, 23 destinations
+exit 0
+
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
