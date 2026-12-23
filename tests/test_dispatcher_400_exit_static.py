@@ -333,7 +333,9 @@ class VaToOffsetExactTests(_ut.TestCase):
                (secs, 0x1200, -0x200), (secs, 0x1100, 0),
                (secs, (1 << 64) + 0x1000, 1), (tuple(secs), 0x1000, 1),
                ([dict(secs[0], size=True)], 0x1000, 1),
-               ([dict(secs[0], address=1 << 64)], 0x1000, 1)]
+               ([dict(secs[0], address=1 << 64)], 0x1000, 1),
+               ([dict(secs[0], address=(1 << 64) - 16, size=32)],
+                (1 << 64) - 8, 16)]
         for args in bad:
             with self.assertRaisesRegex(ValueError, "exact"):
                 va_to_offset(*args)
