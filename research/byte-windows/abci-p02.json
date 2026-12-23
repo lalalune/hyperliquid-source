@@ -3357,6 +3357,87 @@
         ]
       },
       "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-i3923-rayon-chain-join-context-35cf520",
+      "label": "rayon_core 1.12.1 join_context::{{closure}} for the Chain::drive_unindexed join of the same chain collect: job b on the local deque (crossbeam-deque 0.8.5 resize 0x432be90), job a via bridge helper 0x3ebf010 (type arguments are layout stand-ins) (0x35cf520)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 56423712,
+      "end": 56424965,
+      "target_body_sha256": "0caad7ac07c69d3b209507fe4b2f91f525c3bbd59118cad760ff2462192e66b3",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-rayon-chain-run-inline-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 423,
+        "body_sha256": "92f7f68aa3e61d80a8644c14c5cdea5a4746592478fddb90bd0b00a4d7200a19"
+      },
+      "source_kind": "vendored rayon 1.10.0 / rayon-core 1.12.1 build (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 16 codegen units) of a stand-in crate",
+      "boundary_basis": "Complete #115 .text FDE, equal rustc symbol size, CFI rows and LSDA bytes equal; relocation-qualified, every relocation destination listed",
+      "evidence": "research/work-items/RE-009-i3923-rayon-chain-run-inline-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-rayon-chain-run-inline-115/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-i3923-rayon-chain-stackjob-execute-3718110",
+      "label": "rayon_core 1.12.1 <StackJob<SpinLatch, F, LinkedList<Vec<22-byte row>>> as Job>::execute for the same chain collect job b (type arguments are layout stand-ins) (0x3718110)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 57770256,
+      "end": 57771037,
+      "target_body_sha256": "f411faa96082417410cf46daccf6f9b5022bcc99eac265e379376061d046e379",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-rayon-chain-run-inline-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 1676,
+        "body_sha256": "ee8fd45604f3b23d0d6266f6a0b2983a9ae7b3ed4832a2a7961fc151cc96c985"
+      },
+      "source_kind": "vendored rayon 1.10.0 / rayon-core 1.12.1 build (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 16 codegen units) of a stand-in crate",
+      "boundary_basis": "Complete #115 .text FDE, equal rustc symbol size, CFI rows and LSDA bytes equal; relocation-qualified, every relocation destination listed",
+      "evidence": "research/work-items/RE-009-i3923-rayon-chain-run-inline-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-rayon-chain-run-inline-115/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-i3923-rayon-chain-drive-unindexed-44ec310",
+      "label": "rayon 1.10.0 <Chain<A, B> as ParallelIterator>::drive_unindexed: two slice iterators, consumer split at a.len(), join through in_worker 0x3b91740, list reduce (type arguments are layout stand-ins) (0x44ec310)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 72270608,
+      "end": 72270850,
+      "target_body_sha256": "21acd3d185c569891c55dc0474c9d6a9549e0b4df25a7435f16999190964abde",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-rayon-chain-run-inline-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 2457,
+        "body_sha256": "0e51c67e3ec6b9c82f3f588b1d75d7dcfd2dd2d73b3be2018c2e897ae9a8ae46"
+      },
+      "source_kind": "vendored rayon 1.10.0 / rayon-core 1.12.1 build (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 16 codegen units) of a stand-in crate",
+      "boundary_basis": "Complete #115 .text FDE, equal rustc symbol size, CFI rows and LSDA bytes equal; relocation-qualified, every relocation destination listed",
+      "evidence": "research/work-items/RE-009-i3923-rayon-chain-run-inline-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-rayon-chain-run-inline-115/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
     }
   ]
 }
