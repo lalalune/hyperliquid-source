@@ -554,7 +554,7 @@ impl ParsedSimulation {
         let next_fee = gas_price_quote(engine.latest_evm_parent_gas(true))
             .ok_or_else(|| RpcError::Execution("base fee overflow".into()))?;
         let mut block = BlockContext {
-            number: engine.latest_height() + 1,
+            number: engine.evm_head().saturating_add(1),
             timestamp: engine.exchange_time_ms() / 1_000,
             coinbase: [0u8; 20],
             gas_limit: BIG_BLOCK_GAS_LIMIT,

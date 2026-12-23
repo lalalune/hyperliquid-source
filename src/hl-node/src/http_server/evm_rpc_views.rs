@@ -1002,7 +1002,7 @@ pub(super) fn scan_logs_for_engine(
     query: &LogAdmission,
 ) -> Result<String, RpcError> {
     if !engine.has_evm_blocks() {
-        if query.to_block > engine.latest_height() {
+        if query.to_block > engine.evm_head() {
             return Err(RpcError::Log(evm_rpc::RpcError::invalid_params(
                 "invalid block range",
             )));

@@ -1,0 +1,14 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3, Capstone 5.0.7, rustc 1.95.0 (59807616e 2026-04-14)
+
+$ python3 -B research/work-items/RE-012-i11361-evm-head/verify.py | diff -u research/work-items/RE-012-i11361-evm-head/observations.txt - && echo same
+same
+
+$ cargo test --offline --locked --no-fail-fast --manifest-path src/hl-node/Cargo.toml   (all targets: 824 passed, 0 failed)
+test history_and_block_numbers_continue_after_a_restart ... ok
+
+$ bash research/work-items/RE-012-i11361-evm-head/controls.sh
+control new blocks take the L1 height: rejected
+control eth_blockNumber is the L1 height: rejected
+control fee history ends at the L1 height: rejected
+control the checkpoint loses the blocks: rejected

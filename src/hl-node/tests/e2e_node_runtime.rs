@@ -188,6 +188,8 @@ fn e2e_localhost_http_info_and_evm_rpc_across_restart() {
         assert_eq!(chain_id.status_code, 200);
         assert!(chain_id.body.contains("\"result\":\"0x3e6\""));
 
+        // Three L1 blocks and no EVM block: the EVM head is a number of its own
+        // (RE-012-i11361-evm-head).
         for id in [r#""desk\"/quote""#, "null", "18446744073709551615"] {
             let request = format!(
                 r#"{{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":{id}}}"#
@@ -195,13 +197,13 @@ fn e2e_localhost_http_info_and_evm_rpc_across_restart() {
             let reply = http_post(addr, "/evm", &request).expect("correlated block number");
             assert_eq!(
                 reply.body,
-                format!(r#"{{"jsonrpc":"2.0","id":{id},"result":"0x3"}}"#)
+                format!(r#"{{"jsonrpc":"2.0","id":{id},"result":"0x0"}}"#)
             );
         }
 
         let extension = r#"{"jsonrpc":"2.0","context":{"id":"context"},"method":"eth_blockNumber","params":[],"id":"actual"}"#;
         let reply = http_post(addr, "/evm", extension).expect("top-level correlation");
-        assert_eq!(reply.body, r#"{"jsonrpc":"2.0","id":"actual","result":"0x3"}"#);
+        assert_eq!(reply.body, r#"{"jsonrpc":"2.0","id":"actual","result":"0x0"}"#);
 
         let notice = r#"{"jsonrpc":"2.0","method":"eth_blockNumber","params":[]}"#;
         let reply = http_post(addr, "/evm", notice).expect("block notification");
@@ -215,7 +217,7 @@ fn e2e_localhost_http_info_and_evm_rpc_across_restart() {
         )
         .expect("eth_blockNumber");
         assert_eq!(blk_num.status_code, 200);
-        assert!(blk_num.body.contains("\"result\":\"0x3\""));
+        assert!(blk_num.body.contains("\"result\":\"0x0\""));
 
         let ver = http_post(
             addr,
@@ -274,7 +276,7 @@ fn e2e_localhost_http_info_and_evm_rpc_across_restart() {
         )
         .expect("evm after restart");
         assert_eq!(evm_after.status_code, 200);
-        assert!(evm_after.body.contains("\"result\":\"0x3\""));
+        assert!(evm_after.body.contains("\"result\":\"0x0\""));
 
         server.stop();
     }
@@ -631,8 +633,8 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
         r#"{"jsonrpc":"2.0","id":10,"method":"eth_getBlockByNumber","params":["latest",false]}"#,
     )
     .expect("eth_getBlockByNumber");
-    // The state root is not a block hash: it would change for the same block.
-    assert!(block_rpc.body.contains(r#""number":"0x3""#), "{}", block_rpc.body);
+    // No EVM block yet. An L1 block and its digest are not one.
+    assert!(block_rpc.body.contains(r#""message":"invalid block height: 0""#), "{}", block_rpc.body);
     assert!(!block_rpc.body.contains(&expected_root_hex));
 
     let fee_hist = http_post(
@@ -695,7 +697,7 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
     .expect("eth_getSystemTxsByBlockNumber");
     assert_eq!(
         sys_txs.body,
-        r#"{"jsonrpc":"2.0","id":18,"error":{"code":-32603,"message":"invalid block height: 3"}}"#
+        r#"{"jsonrpc":"2.0","id":18,"error":{"code":-32603,"message":"invalid block height: 0"}}"#
     );
 
     let tx_bad = http_post(

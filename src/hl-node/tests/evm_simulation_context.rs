@@ -158,10 +158,13 @@ fn next_big_block_rules_of_115() {
 
 #[test]
 fn simulations_run_in_the_next_big_block() {
-    for (label, parent, fee) in [("none", None, 100_000_000), ("big", Some(400_000_000), 350_000_000)] {
+    // The L1 height is 3 in both nodes; the EVM head is 0 in the first and 1 in the second.
+    for (label, parent, head, fee) in
+        [("none", None, 0, 100_000_000), ("big", Some(400_000_000), 1, 350_000_000)]
+    {
         let node = Node::start(label, parent);
-        let got = node.probe("null", "null", 3).unwrap();
-        assert_eq!(got[0], word(4), "number: head 3 + 1");
+        let got = node.probe("null", "null", head).unwrap();
+        assert_eq!(got[0], word(head + 1), "number: EVM head + 1");
         assert_eq!(got[1], word(TIME_MS / 1000), "timestamp: the state's block time");
         assert_eq!(got[2], word(0));
         assert_eq!(got[3], word(30_000_000));
