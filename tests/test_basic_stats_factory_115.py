@@ -45,11 +45,17 @@ def main():
               shard_bits_for(hw) == bits)
     check("shard block 8 shards", shard_block_size(3) == 8 * SHARD_SIZE + 0x40,
           hex(shard_block_size(3)))
-    try:
-        shard_bits_for(1 << 62)
-        check("shard bits huge raises", False, "no raise")
-    except OverflowError:
-        check("shard bits huge raises", True)
+    # 0x60716fc..0x6071713 compares 32-bit %eax as signed int32.
+    check("shard bits 0x80000000 -> 3 (signed <= 8)", shard_bits_for(0x80000000) == 3)
+    check("shard bits 0xffffffff -> 3 (signed <= 8)", shard_bits_for(0xFFFFFFFF) == 3)
+    check("shard bits 1<<62 wraps low32=0 -> 3", shard_bits_for(1 << 62) == 3)
+    check("shard bits 0x40000000 -> 30", shard_bits_for(0x40000000) == 30)
+    for bad_hw in (0x40000001, 0x7FFFFFFF):
+        try:
+            shard_bits_for(bad_hw)
+            check("shard bits non-terminating %#x raises" % bad_hw, False, "no raise")
+        except ValueError:
+            check("shard bits non-terminating %#x raises" % bad_hw, True)
 
     # --- StatisticsImpl layout (ctor 0x6071a00) ---
     obj = StatisticsImpl(hardware_concurrency=4)
