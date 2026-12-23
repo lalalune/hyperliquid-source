@@ -538,3 +538,109 @@ pub fn write_stake_rows(v: &Vec<stk::StakeRow>) -> String {
 pub fn write_stk_company(v: &stk::StkCompany) -> String {
     serde_json::to_string_pretty(v).unwrap()
 }
+
+pub mod obook {
+    use serde::{Serialize, Serializer};
+    use crate::L1Map;
+    use seqmap::{SeqMap, Px};
+    pub struct PKey(pub u64);
+    pub struct Level(pub [u64; 16]);
+    pub struct PKey2(pub u64);
+    pub struct Level2(pub [u64; 16]);
+    impl Serialize for PKey2 {
+        #[inline(never)]
+        fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> { s.serialize_u64(std::hint::black_box(self).0 ^ 1) }
+    }
+    impl Serialize for Level2 {
+        #[inline(never)]
+        fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> { s.serialize_u64(std::hint::black_box(self).0[1]) }
+    }
+    impl Serialize for PKey {
+        #[inline(never)]
+        fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> { s.serialize_u64(std::hint::black_box(self).0) }
+    }
+    impl Serialize for Level {
+        #[inline(never)]
+        fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> { s.serialize_u64(std::hint::black_box(self).0[0]) }
+    }
+    #[derive(Serialize)]
+    pub struct Levels<K, V> { pub levels: L1Map<K, V> }
+    #[derive(Serialize)]
+    pub struct SideMap<T>(pub [T; 2]);
+    #[derive(Serialize)]
+    pub struct CloidTracker { pub user_trackers: SeqMap<crate::User, u64> }
+    #[derive(Serialize)]
+    pub enum Entry<T> {
+        #[serde(rename = "v")]
+        Vacant(usize),
+        #[serde(rename = "o")]
+        Occupied(T),
+    }
+    #[repr(C)]
+    pub struct Order { lead: Option<u64>, rest: [u64; 32] }
+    #[repr(C)]
+    pub struct Order2 { lead: Option<u64>, rest: [u64; 32] }
+    impl Serialize for Order2 {
+        #[inline(never)]
+        fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+            use serde::ser::SerializeStruct;
+            let v = std::hint::black_box(self);
+            let mut st = s.serialize_struct("Order2", 2)?;
+            st.serialize_field("lead", &v.lead)?;
+            st.serialize_field("word", &v.rest[2])?;
+            st.end()
+        }
+    }
+    impl Serialize for Order {
+        #[inline(never)]
+        fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+            use serde::ser::SerializeStruct;
+            let v = std::hint::black_box(self);
+            let mut st = s.serialize_struct("Order", 2)?;
+            st.serialize_field("lead", &v.lead)?;
+            st.serialize_field("word", &v.rest[1])?;
+            st.end()
+        }
+    }
+    #[derive(Serialize)]
+    pub struct Slab<T> { pub e: Vec<Entry<T>>, pub l: usize, pub n: usize }
+    #[derive(Serialize)]
+    pub struct BookOrders<O>(pub Slab<O>);
+    #[derive(Serialize, Clone, Copy)]
+    pub struct Asset(pub u64);
+    #[derive(Serialize)]
+    pub struct Book<K, V, O, A, U> {
+        pub halfs: [Levels<K, V>; 2],
+        pub oid_to_key: SeqMap<u64, usize, std::hash::BuildHasherDefault<std::hash::DefaultHasher>>,
+        pub cloid_tracker: CloidTracker,
+        pub bod: BookOrders<O>,
+        pub asset: A,
+        pub user_states: L1Map<crate::User, U>,
+        pub last_trade_px: Px,
+        pub total_sz: u64,
+    }
+    #[derive(Serialize)]
+    pub struct BookCompany { pub asset_b: Asset, pub px_b: Px, pub sz_b: u64, pub lv: Levels<PKey, Level>, pub hb: [Levels<PKey, Level>; 2], pub asset_c: crate::prio::Cloid2, pub hc: [Levels<PKey2, Level2>; 2] }
+    pub type PerpBook = Book<PKey, Level, Order, Asset, u64>;
+    pub type SpotBook = Book<PKey2, Level2, Order2, crate::prio::Cloid2, i64>;
+    const _: () = assert!(std::mem::offset_of!(PerpBook, oid_to_key) == 0x00);
+    const _: () = assert!(std::mem::offset_of!(PerpBook, cloid_tracker) == 0x38);
+    const _: () = assert!(std::mem::offset_of!(PerpBook, bod) == 0x80);
+    const _: () = assert!(std::mem::offset_of!(PerpBook, halfs) == 0xa8);
+    const _: () = assert!(std::mem::offset_of!(PerpBook, user_states) == 0xe8);
+    const _: () = assert!(std::mem::offset_of!(PerpBook, last_trade_px) == 0x108);
+    const _: () = assert!(std::mem::offset_of!(PerpBook, asset) == 0x110);
+    const _: () = assert!(std::mem::offset_of!(PerpBook, total_sz) == 0x118);
+}
+#[inline(never)]
+pub fn write_book(v: &obook::PerpBook) -> String {
+    serde_json::to_string_pretty(v).unwrap()
+}
+#[inline(never)]
+pub fn write_spot_book(v: &obook::SpotBook) -> String {
+    serde_json::to_string_pretty(v).unwrap()
+}
+#[inline(never)]
+pub fn write_book_company(v: &obook::BookCompany) -> String {
+    serde_json::to_string_pretty(v).unwrap()
+}
