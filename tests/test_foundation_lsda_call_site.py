@@ -99,6 +99,49 @@ class LsdaCallSiteTest(unittest.TestCase):
 
 
 
+class ReadEncodedExactGateTest(unittest.TestCase):
+    """Synthetic controls; no pinned target needed."""
+
+    class SubInt(int):
+        pass
+
+    def test_exact_controls_unchanged(self):
+        self.assertEqual(lsda.read_encoded(b'\x00', 0, 0xFF, 0x1000),
+                         (None, 0, False))
+        self.assertEqual(lsda.read_encoded(b'\x34\x12', 0, 0x02, 0x1000),
+                         (0x1234, 2, False))
+        # DW_EH_PE_pcrel | DW_EH_PE_sdata4: 0x1000 + (-4).
+        self.assertEqual(
+            lsda.read_encoded(b'\xfc\xff\xff\xff', 0, 0x1B, 0x1000),
+            (0xFFC, 4, False))
+
+    def test_omit_aliases_are_refused(self):
+        # 255.0 and an int subclass alias PE_OMIT under ==; neither is
+        # the exact encoding byte.
+        for encoding in (255.0, self.SubInt(0xFF), True, '255'):
+            with self.assertRaises(ValueError):
+                lsda.read_encoded(b'\x00', 0, encoding, 0x1000)
+
+    def test_blob_and_offset_aliases_are_refused(self):
+        for blob in (bytearray(b'\x00'), memoryview(b'\x00'), '\x00', None):
+            with self.assertRaises(ValueError):
+                lsda.read_encoded(blob, 0, 0xFF, 0x1000)
+        for pos in (True, 0.0, self.SubInt(0), -1, 2):
+            with self.assertRaises(ValueError):
+                lsda.read_encoded(b'\x00', pos, 0xFF, 0x1000)
+
+    def test_addresses_must_be_exact_qwords(self):
+        for value in (True, 1.0, self.SubInt(0x1000), -1, 1 << 64):
+            with self.assertRaises(ValueError):
+                lsda.read_encoded(b'\x00', 0, 0xFF, value)
+            with self.assertRaises(ValueError):
+                lsda.read_encoded(b'\x00', 0, 0xFF, 0x1000,
+                                  datarel_va=value)
+            with self.assertRaises(ValueError):
+                lsda.read_encoded(b'\x00', 0, 0xFF, 0x1000,
+                                  func_va=value)
+
+
 class CompareRecordedTest(unittest.TestCase):
     """Synthetic controls; no pinned target needed."""
 
