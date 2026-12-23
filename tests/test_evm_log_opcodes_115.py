@@ -96,5 +96,44 @@ class DeletedFieldControls(unittest.TestCase):
             with self.assertRaises(ValueError):
                 call(img)
 
+class FieldAccessorTests(unittest.TestCase):
+    """put/u are the native-width field accessors for the host/cell/
+    context layouts: an overrunning store must not grow the buffer,
+    a short load must not return a truncated word, and loose
+    spellings must refuse instead of wrapping or crashing raw."""
+
+    def test_put_refuses_out_of_domain(self):
+        for buf, off, size, value in [
+                (bytearray(8), 6, 8, 1),      # overrun grew the buffer
+                (bytearray(8), 8, 8, 1),      # past-the-end append
+                (bytearray(8), -8, 8, 1),     # negative offset wrapped
+                (bytearray(8), 0, True, 1),   # bool size
+                (bytearray(8), 0, 8, True),   # bool value
+                (bytearray(8), 0.0, 8, 1),    # float offset
+                (bytearray(8), 0, 3, 1),      # non-native width
+                (bytes(8), 0, 8, 1)]:         # immutable buffer
+            with self.assertRaises(ValueError, msg=repr((off, size, value))):
+                t.put(buf, off, size, value)
+            self.assertEqual(len(buf), 8)
+
+    def test_u_refuses_out_of_domain(self):
+        for buf, off, size in [(b"\x01", 0, 8),        # truncated word
+                               (bytes(8), 4, 8),        # short tail read
+                               (bytes(8), -8, 8),       # negative offset
+                               (bytes(8), 0, True),     # bool size
+                               (bytes(8), 0, 3),        # non-native width
+                               ("12345678", 0, 8)]:     # str buffer
+            with self.assertRaises(ValueError, msg=repr((off, size))):
+                t.u(buf, off, size)
+
+    def test_in_domain_behaviour_unchanged(self):
+        buf = bytearray(16)
+        t.put(buf, 8, 8, (1 << 64) + 5)   # value wraps at qword width
+        self.assertEqual(t.u(buf, 8, 8), 5)
+        t.put(buf, 0, 4, -1)
+        self.assertEqual(t.u(bytes(buf), 0, 4), 0xFFFFFFFF)
+        self.assertEqual(len(buf), 16)
+
+
 if __name__ == "__main__":
     unittest.main()
