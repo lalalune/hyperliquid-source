@@ -185,3 +185,11 @@ rows changed against the 449 version (git diff inventory.tsv):
 -0x58dade0 A node115-fp-w3-field-approve-builder-fee-rmp-58dade0 (218 B), now component action-wire (b7c336cb98)
 $ python3 research/work-items/RE-004-node115-fees-function-inventory/verify.py
 {"counted": {"functions": 429, "bytes": 486104}, "failure_count": 0, "negative_controls": {"drop_one_seed_breaks_C": true, "shift_C_start_rejected": true}}
+
+## 2026-12-22 refresh on main 4f43813250
+$ python3 research/work-items/RE-004-node115-fees-function-inventory/inventory.py --write
+{"functions": 428, "bytes": 485720, "compared": 402, "raw_equal": 77, "normalized_only": 325, "compared_bytes": 390446}
+rows changed against the 429 version (git diff inventory.tsv):
+-0x226b810 C private-callee (384 B): now registered by 92c225cb9e (RE-004-node115-fee-rate-map-newtype-rmp), dependency vendored-crates, so not first-party
+$ python3 research/work-items/RE-004-node115-fees-function-inventory/verify.py
+{"counted": {"functions": 428, "bytes": 485720}, "failure_count": 0, "negative_controls": {"drop_one_seed_breaks_C": true, "shift_C_start_rejected": true}}
