@@ -1,0 +1,113 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "window_count": 1,
+ "total_bytes": 242,
+ "total_raw_equal_bytes": 210,
+ "bodies_sha256": "49e316b40d1d566c6e08ba444a26ef1bf70e9bd8c529b8c6449d8d93f3bbe1a3",
+ "windows": [
+  {
+   "start": 43195648,
+   "end": 43195890,
+   "component": "node-runtime",
+   "call_sites": [
+    42656266
+   ],
+   "symbol": "drop_in_place::<Owned>",
+   "offset": 0,
+   "length": 242,
+   "body_sha256": "49e316b40d1d566c6e08ba444a26ef1bf70e9bd8c529b8c6449d8d93f3bbe1a3",
+   "target_body_sha256": "84a9f9fd3a7559d38ebdabd324754c2af0ff473cda6d0be917f73d123449a19a",
+   "raw_equal_bytes": 210,
+   "relocation_qualified": true,
+   "callees": [
+    {
+     "offset": 85,
+     "symbol": "_RNvXsy_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtNtBb_6string6StringTB17_B17_B17_EENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCs8UKGARbzvmj_7owned96",
+     "destination": 38275424,
+     "callee_length": 236,
+     "target_fde_length": 322,
+     "callee_equal": false
+    },
+    {
+     "offset": 115,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTNtNtCslNYArtu3iFV_5alloc6string6StringTBI_BI_BI_EEECs8UKGARbzvmj_7owned96.llvm.15455933418881502345",
+     "destination": 38481824,
+     "callee_length": 120,
+     "target_fde_length": 276,
+     "callee_equal": false
+    },
+    {
+     "offset": 126,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTNtNtCslNYArtu3iFV_5alloc6string6StringTBI_BI_BI_EEECs8UKGARbzvmj_7owned96.llvm.15455933418881502345",
+     "destination": 38481824,
+     "callee_length": 120,
+     "target_fde_length": 276,
+     "callee_equal": false
+    },
+    {
+     "offset": 196,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeSTNtNtCslNYArtu3iFV_5alloc6string6StringTBI_BI_BI_EEECs8UKGARbzvmj_7owned96.llvm.15455933418881502345",
+     "destination": 38481824,
+     "callee_length": 120,
+     "target_fde_length": 276,
+     "callee_equal": false
+    },
+    {
+     "offset": 232,
+     "symbol": "_Unwind_Resume",
+     "destination": 104794704
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 85,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 115,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 126,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 165,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 224,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 232,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 238,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  }
+ ]
+}
