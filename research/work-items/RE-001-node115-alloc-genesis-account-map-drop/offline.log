@@ -1,0 +1,21 @@
+RE-001 genesis account map drop 0x5bd3290: raw log (2026-12-23)
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-001-node115-alloc-genesis-account-map-drop/build.py --register
+    Finished `release` profile [optimized] target(s) in 0.06s
+278-byte Drop bodies 1
+symbol _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h29f12ac81641f840E
+comparison {"bytes": 278, "raw_equal_bytes": 249, "relocation_bytes": 32, "non_relocation_bytes": 246, "equal_non_relocation_bytes": 246, "relocation_qualified": true}
+relocation 98 4 T$10dying_next17hff2bd5f62a1e4552E.llvm.13370912469995272468 0x5bd1b30
+relocation 135 4 T$10dying_next17hff2bd5f62a1e4552E.llvm.13370912469995272468 0x5bd1b30
+relocation 205 4 20$as$u20$core..ops..drop..Drop$GT$4drop17hb88ef3a473035909E 0x5bd2ab0
+relocation 239 4 20$as$u20$core..ops..drop..Drop$GT$4drop17hb88ef3a473035909E 0x5bd2ab0
+relocation 247 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x1680cab
+relocation 260 4 Global$GT$$GT$17hecf694c204012ac9E.llvm.13370912469995272468 0x5bd16e0
+relocation 268 4 _Unwind_Resume 0x63f0a50
+relocation 274 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x1680cab
+registered node115-alloc-genesis-account-map-drop-5bd3290
+$ python3 tools/overlaps.py
+174338 windows 0 overlaps

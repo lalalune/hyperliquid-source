@@ -1,0 +1,23 @@
+$ python3 research/work-items/RE-012-node115-node-runtime-vote-global-drop-arms/compare.py $TMPDIR/vga/pk
+target 0x4df9000..0x4df9352 850 B; model 0x67080..0x67377 759 B
+arms equal (normalized instruction walk): 103/110; differing: [42, 54, 80, 93, 94, 96, 101]
+  42 T: mov rsi, qword ptr [rdi + 8] ; test rsi, rsi ; je X ; mov rax, qword ptr [rdi + 0x10] ; mov rbx, rdi ; mov rdi, rax ; xor edx, edx ; call qword ptr [rip + X] ; mov rdi, rbx ; mov rsi, qword ptr [rdi + 0x20] ; test rsi, rsi ; je X
+  42 M: mov rsi, qword ptr [rdi + 8] ; test rsi, rsi ; je X ; mov rax, qword ptr [rdi + 0x10] ; mov rbx, rdi ; mov rdi, rax ; xor edx, edx ; call qword ptr [rip + X] ; mov rdi, rbx ; mov rsi, qword ptr [rdi + 0x20] ; test rsi, rsi ; jne X
+  54 T: mov rsi, qword ptr [rdi + 8] ; mov rax, rsi ; neg rax ; jo X ; jb X ; jmp X ; add rsp, 8 ; pop rbx ; pop r14 ; ret 
+  54 M: mov rsi, qword ptr [rdi + 8] ; test rsi, rsi ; jle X ; mov rdi, qword ptr [rdi + 0x10] ; xor edx, edx ; add rsp, 8 ; pop rbx ; pop r14 ; jmp qword ptr [rip + X]
+  80 T: movabs rbx, X ; mov rsi, qword ptr [rdi + 0x18] ; mov rax, rsi ; neg rax ; jo X ; jae X ; mov rax, qword ptr [rdi + 0x20] ; mov r14, rdi ; mov rdi, rax ; xor edx, edx ; call qword ptr [rip + X] ; mov rdi, r14
+  80 M: mov rsi, qword ptr [rdi + 0x18] ; test rsi, rsi ; jle X ; mov rax, qword ptr [rdi + 0x20] ; mov rbx, rdi ; mov rdi, rax ; xor edx, edx ; call qword ptr [rip + X] ; mov rdi, rbx ; mov rsi, qword ptr [rdi + 0x30] ; test rsi, rsi ; jle X
+  93 T: mov rsi, qword ptr [rdi + 8] ; test rsi, rsi ; je X ; mov rax, qword ptr [rdi + 0x10] ; mov rbx, rdi ; mov rdi, rax ; xor edx, edx ; call qword ptr [rip + X] ; mov rdi, rbx ; mov rsi, qword ptr [rdi + 0x20] ; test rsi, rsi ; je X
+  93 M: mov rsi, qword ptr [rdi + 8] ; test rsi, rsi ; je X ; mov rax, qword ptr [rdi + 0x10] ; mov rbx, rdi ; mov rdi, rax ; xor edx, edx ; call qword ptr [rip + X] ; mov rdi, rbx ; mov rsi, qword ptr [rdi + 0x20] ; test rsi, rsi ; jne X
+  94 T: movabs rax, X ; or rax, 0x14 ; cmp qword ptr [rdi + 8], rax ; je X ; add rdi, 8 ; add rsp, 8 ; pop rbx ; pop r14 ; jmp X
+  94 M: add rdi, 8 ; add rsp, 8 ; pop rbx ; pop r14 ; jmp X
+  96 T: movabs rbx, X ; mov rsi, qword ptr [rdi + 8] ; mov rax, rsi ; neg rax ; jo X ; jae X ; mov rax, qword ptr [rdi + 0x10] ; mov r14, rdi ; mov rdi, rax ; xor edx, edx ; call qword ptr [rip + X] ; mov rdi, r14
+  96 M: mov rsi, qword ptr [rdi + 8] ; test rsi, rsi ; jle X ; mov rax, qword ptr [rdi + 0x10] ; mov rbx, rdi ; mov rdi, rax ; xor edx, edx ; call qword ptr [rip + X] ; mov rdi, rbx ; mov rsi, qword ptr [rdi + 0x20] ; test rsi, rsi ; jle X
+  101 T: mov rsi, qword ptr [rdi + 8] ; mov rax, rsi ; neg rax ; jo X ; jb X ; jmp X ; add rsp, 8 ; pop rbx ; pop r14 ; ret 
+  101 M: mov rsi, qword ptr [rdi + 8] ; test rsi, rsi ; jle X ; mov rdi, qword ptr [rdi + 0x10] ; xor edx, edx ; add rsp, 8 ; pop rbx ; pop r14 ; jmp qword ptr [rip + X]
+$ python3 research/work-items/RE-012-node115-node-runtime-vote-global-drop-arms/compare.py $TMPDIR/vga/pk --system-alloc
+target 0x4df9000..0x4df9352 850 B; model 0x53450..0x536ea 666 B
+arms equal (normalized instruction walk): 84/110; differing: [0, 3, 5, 22, 24, 35, 36, 42, 52, 54, 64, 65, 66, 67, 68, 80, 81, 85, 89, 93, 94, 95, 96, 97, 98, 101]
+$ python3 research/work-items/RE-012-node115-node-runtime-vote-global-drop-arms/compare.py $TMPDIR/vga/pk --cg 1
+target 0x4df9000..0x4df9352 850 B; model 0x68b00..0x68dd7 727 B
+arms equal (normalized instruction walk): 103/110; differing: [42, 54, 80, 93, 94, 96, 101]
