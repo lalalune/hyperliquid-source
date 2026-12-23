@@ -7,22 +7,23 @@
   "cons",
   "deq",
   "fut",
+  "kv",
   "result",
   "ring48",
   "small",
   "tables"
  ],
  "summary": {
-  "windows": 10,
-  "bytes": 3397,
-  "raw_equal_bytes": 2961,
+  "windows": 11,
+  "bytes": 3772,
+  "raw_equal_bytes": 3306,
   "every_reference_equal": {
    "windows": 0,
    "bytes": 0
   },
   "some_callee_not_reproduced": {
-   "windows": 10,
-   "bytes": 3397
+   "windows": 11,
+   "bytes": 3772
   },
   "rejected_addresses": {
    "every_candidate_contradicted": 0,
@@ -632,10 +633,131 @@
    "references": "open"
   },
   {
+   "id": "node115-p04-drop-2abfeb0",
+   "start": 44826288,
+   "end": 44826663,
+   "source_offset": 1313,
+   "source_body_sha256": "78e9893bfebfcf4d111331f631bb7a8adc37916bd0ac3f8f79999cb12a1d58df",
+   "target_body_sha256": "3c9e01f211d211be12678368d0e94d2b710dd2ac5255fddbe1bc92a799f825a9",
+   "raw_equal_bytes": 345,
+   "label": "drop_in_place of an async fn future of node/src/evm_kvs.rs owning Option<Vec<(Box<[u8]>, Box<[u8]>)>> and a String, awaiting a two-level nested future (layout stand-ins; harness/src/bin/kv.rs)",
+   "dependency": null,
+   "binary": "kv",
+   "relocations": [
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 82,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 126,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 217,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 304,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 351,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 363,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 371,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 61,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Leaf<11_usize,91_usize>>: length 160 vs 293",
+     "symbol": "",
+     "field_target": 44848416
+    },
+    {
+     "offset": 82,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 126,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 217,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 304,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 351,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 363,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<core::option::Option<alloc::vec::Vec<(alloc::boxed::Box<[u8]>,all",
+     "symbol": "",
+     "field_target": 44767936
+    },
+    {
+     "offset": 371,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    }
+   ],
+   "references": "open"
+  },
+  {
    "id": "node115-p04-drop-2ac4d80",
    "start": 44846464,
    "end": 44846609,
-   "source_offset": 1313,
+   "source_offset": 1688,
    "source_body_sha256": "0299e489a06176fa28bcd5de70e08ae9e431f904a83d23d98b89e6bc51e738f6",
    "target_body_sha256": "29f90b1f7a7871a626a1c7e84aa2b6d5100e1eb9858f6267dde7f2e5300b2c0a",
    "raw_equal_bytes": 123,
@@ -730,7 +852,7 @@
    "id": "node115-p04-drop-2ac4e20",
    "start": 44846624,
    "end": 44847079,
-   "source_offset": 1458,
+   "source_offset": 1833,
    "source_body_sha256": "f7277ede2ac23b519a9803a303e310c82e4c673e09525e22344c0658650e4292",
    "target_body_sha256": "e3bc44198bebd7c6d44e9796bb32134f6fb9c505bd56d2626270d7bd06e6483d",
    "raw_equal_bytes": 387,
@@ -1336,7 +1458,7 @@
    "id": "node115-p04-drop-2c9d810",
    "start": 46782480,
    "end": 46782557,
-   "source_offset": 1913,
+   "source_offset": 2288,
    "source_body_sha256": "76403fa70169b5dbdadf491c80e3aff6dafef231b5e8e31c24dd92d64394bfc0",
    "target_body_sha256": "fbbadfe80e0e5a5d0320a639fd82f5efa8fe6d97262900b4191bff75f5398acd",
    "raw_equal_bytes": 71,
@@ -1379,7 +1501,7 @@
    "id": "node115-p04-drop-2ca8240",
    "start": 46826048,
    "end": 46826503,
-   "source_offset": 1458,
+   "source_offset": 1833,
    "source_body_sha256": "f7277ede2ac23b519a9803a303e310c82e4c673e09525e22344c0658650e4292",
    "target_body_sha256": "de848156fb4bcaf0a617bff93edf2550fc9a61801792722c164cff5336347671",
    "raw_equal_bytes": 387,
