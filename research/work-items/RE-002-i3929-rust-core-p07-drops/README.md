@@ -21,6 +21,7 @@ Result
 | 0x45339a0 | 180 | 160 | drop of the `DropGuard` of `LinkedList<Vec<X>>::drop`, X = `([u8; 20], Map<u64, u64>)` (dependency rust-alloc) | 5: 4 equal, 1 to the declared stand-in callee |
 | 0x4f38ef0 | 293 | 251 | `driftsort_main` for 0xf8-byte elements that need drop, stand-in element (built at codegen-units 8) | 11: 6 equal, 3 unverified, 2 to declared stand-in callees (`drift::sort`, `Vec` `Drop::drop`) |
 | 0x435a270, 0x43672a0, 0x438af30, 0x4363500 | 531 + 858 + 2,084 + 377 = 3,850 | 3,754 | stable `slice::sort` helpers `median3_rec`, `sort4_stable`, `small_sort_general_with_scratch`, `insert_tail` for 48-byte elements with a derived `Ord` (drops_sort48.rs; component assets, dependency rust-core) | 24: 23 equal (memcmp, memcpy, `_Unwind_Resume`, the sibling helpers), 1 unverified (`panic_on_ord_violation`) |
+| 0x474de20 | 277 | 253 | `drop_in_place::<log4rs::encode::pattern::FormattedChunk>`, the real log4rs 1.3.0 type (not a stand-in), compiled in cargo package l4/ | jump-table base, 4 calls to `drop_in_place::<[Chunk]>` (#115 0x474df40), 3 `_rjem_sdallocx` GOT slots, `_Unwind_Resume` |
 
 Each window equals one rustc 1.95.0 body outside its 4-byte relocation fields. For the JobResult drops
 `tools/relmatch.py` resolves all 7 fields equal (GOT loads of `_rjem_sdallocx` and the `_Unwind_Resume` call).
@@ -123,6 +124,11 @@ Method
    RE-001-i3929-rust-core-p06-userstates-drop), so the map drops are inlined around a shared `dying_next`.
    drops_sort48.rs (the 48-byte sort helpers) is built alone at codegen-units 16 into `sort48/`, so that it does
    not move the codegen-unit split of drops.rs.
+   l4/ is a cargo package (log4rs =1.3.0 with all_components, tikv-jemallocator =0.6.0, ThinLTO, overflow checks,
+   lockfile from RE-002-node115-zforks-wave3-byte-matches) whose main calls PatternEncoder::new; the drop glue of
+   FormattedChunk is instantiated in crate l4 at 277 B, the #115 size. Its caller 0x474dc90 (drop of Chunk) is
+   registered by RE-002-node115-zforks-wave3-byte-matches. Main labels its callee 0x474df40 as a "descriptor stream
+   entry cleanup model, original type unknown"; in this build that callee is `drop_in_place::<[Chunk]>`.
 3. pack.py runs tools/relmatch.py (copied from RE-002-i3929-rust-core-drop-layouts/tools, the rust-core lane
    matcher) and keeps each start in select.json whose best body is the selected type with no contradicted
    relocation. It writes bodies.bin, bodies.json, windows.json and the shard
