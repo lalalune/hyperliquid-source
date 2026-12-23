@@ -1,4 +1,5 @@
 import hashlib
+import shutil
 import subprocess
 import sys
 import unittest
@@ -11,7 +12,7 @@ PACKET = ROOT / "research/work-items/RE-005-node115-serialization-unwind-records
 class SerializationUnwindRecords115Tests(unittest.TestCase):
     def test_manifest(self):
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
-        self.assertEqual(len(lines), 11)
+        self.assertEqual(len(lines), 12)
         for line in lines:
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
@@ -31,6 +32,16 @@ class SerializationUnwindRecords115Tests(unittest.TestCase):
         self.assertIn("padding rows: 22; compiled side padded with all other fields equal: 22; "
                       "#115 FDE not last in its object: 22", out.stdout)
         self.assertIn("judged padded", out.stdout)
+
+
+    @unittest.skipUnless(shutil.which("rustc"), "rustc not installed")
+    def test_last_fde_padding_control(self):
+        out = subprocess.run([sys.executable, "-B", str(PACKET / "lastfde.py")], cwd=ROOT,
+                             capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stdout[-2000:] + out.stderr[-2000:])
+        self.assertIn("keep unwind fields that differ: cfa", out.stdout)
+        self.assertIn("difference 4 B, trimmed equal: True", out.stdout)
+        self.assertIn("follow from being last in the object", out.stdout)
 
 
 if __name__ == "__main__":

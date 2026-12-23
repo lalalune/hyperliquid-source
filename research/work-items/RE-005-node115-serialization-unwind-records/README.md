@@ -67,9 +67,13 @@ Every codec has at least one compiled candidate with its code.
   `DW_CFA_nop` bytes and every other field is equal, so each codec was the last FDE of its harness object. In
   node #115 none of the 22 is last in its object: between 3 and 13,970 FDEs of the same object follow it (counted
   up to the next #115 FDE that has the end-of-object padding). Observation: the padding is a property of where
-  the harness object ends, not of the record. Inference, not shown: a harness with a later function in the same
-  object would make each row equal. Whether such rows count as equal stays a gate decision.
+  the harness object ends, not of the record. [lastfde.py](lastfde.py) is a toolchain control for that mechanism:
+  with the installed rustc 1.95.0 one function compiled alone and compiled followed by a second function has equal
+  code and equal unwind fields except the program, which is exactly four `DW_CFA_nop` bytes longer when its FDE is
+  last; in both objects every FDE but the last ends 4-aligned in `.eh_frame` and the last ends 8-aligned. The
+  control shows the rule, not the 22 harnesses: rebuilding each harness with a later function in the same object
+  was not done. Whether such rows count as equal stays a gate decision.
 - 11 call-site-range rows.
 
 Reproduce: `python3 -B research/work-items/RE-005-node115-serialization-unwind-records/unwind.py --check`
-(seconds), and `padding.py` for the padding direction (seconds). Full rebuild: `collect.py OUTDIR` (about 25 min), then `unwind.py --write OUTDIR/*`.
+(seconds), `padding.py` for the padding direction (seconds) and `lastfde.py` for the toolchain control (seconds, runs rustc). Full rebuild: `collect.py OUTDIR` (about 25 min), then `unwind.py --write OUTDIR/*`.
