@@ -1,0 +1,40 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum src/node115-base/src/l1_map.rs research/work-items/RE-001-node115-l1map-debug-entries/l1_map.rs
+92e1b4a9fc789ac6f75a1f50d034b079959c85fdbf2395e54ac895dcf24ac1e2  src/node115-base/src/l1_map.rs
+bc9eb3413b360f7c7097b3c2b865f8592f7fd6aac9ee4a43a275565dcdda1dd2  research/work-items/RE-001-node115-l1map-debug-entries/l1_map.rs
+$ python3 research/work-items/RE-001-node115-l1map-debug-entries/rebuild.py --build work/ld1
+compiled functions 23 matched FDEs 2
+build reproduces the stored result
+{"functions": 2, "bytes": 674, "raw_equal": 627, "checked_literals": 10, "callee_extent_equal": 0, "callee_extent_differs": 2, "negative_controls_failed_as_expected": 4, "distinct_bodies": 1}
+$ python3 research/work-items/RE-001-node115-l1map-debug-entries/rebuild.py --build work/ld2
+compiled functions 23 matched FDEs 2
+build reproduces the stored result
+{"functions": 2, "bytes": 674, "raw_equal": 627, "checked_literals": 10, "callee_extent_equal": 0, "callee_extent_differs": 2, "negative_controls_failed_as_expected": 4, "distinct_bodies": 1}
+$ python3 research/work-items/RE-001-node115-l1map-debug-entries/rebuild.py
+{"functions": 2, "bytes": 674, "raw_equal": 627, "checked_literals": 10, "callee_extent_equal": 0, "callee_extent_differs": 2, "negative_controls_failed_as_expected": 4, "distinct_bodies": 1}
+$ python3 research/work-items/RE-001-node115-l1map-debug-entries/variants.py work/v1
+no inline hint on iter : 333 B against 337 B at 0x4e03d60, differs
+entries(self.iter()) : 351 B against 337 B at 0x4e03d60, differs
+both : 351 B against 337 B at 0x4e03d60, differs
+$ python3 research/work-items/RE-001-node115-l1map-debug-entries/static.py
+RELATIVE slot 0x643ba78 -> 0x2e36800
+RELATIVE slot 0x64bcc58 -> 0x4e03d60
+FDE 0x4e03d60 337 bytes
+FDE 0x2e36800 337 bytes
+FDE 0x50ed440 474 bytes
+FDE 0x25f7f80 474 bytes
+0x50ed480 lea r14, [rip + 0x13b41e9]
+0x50ed48c mov r13, qword ptr [rip + 0x13f3ded]
+0x50ed503 call 0x513b200
+0x50ed524 call r13
+0x50ed54c call 0x53d4eb0
+0x50ed58d lea rax, [rip + 0x131a364]
+0x50ed5a3 call 0x53d4eb0
+0x50ed5bf lea rsi, [rip - 0x4c7ee04]
+0x50ed5c6 call qword ptr [rax + 0x18]
+0x50ed601 lea rdi, [rip - 0x4c7ee40]
+0x50ed608 lea rdx, [rip + 0x131a1a9]
+0x50ed614 call qword ptr [rip + 0x13f209e]

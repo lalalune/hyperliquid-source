@@ -1,0 +1,8 @@
+0x1e8c2c0 #115 10509 B, rebuilt 10648 B, 1871 vs 1900 instructions, 5 differing runs, ratio 0.9912
+    insert #115 [1739:1739] [] | rebuilt [1739:1750] ['mov rax, qword ptr [rsp + 0x2c0]', 'test rax, rax', 'je L', 'mov rdi, qword ptr [rsp + 0x2c8]']
+    insert #115 [1743:1743] [] | rebuilt [1754:1762] ['call L', 'mov rbx, rax', 'test rbp, rbp', 'je L']
+    replace #115 [1746:1747] ['mov rdi, rbx'] | rebuilt [1765:1766] ['jmp L']
+0x18d5760 #115 11458 B, rebuilt 11666 B, 2186 vs 2220 instructions, 299 differing runs, ratio 0.6337
+    replace #115 [6:7] ['sub rsp, 0x7b8'] | rebuilt [6:7] ['sub rsp, 0x7c8']
+    replace #115 [83:87] ['movabs r13, 0x800000000000', 'mov qword ptr [rsp + 0x350], rcx', 'mov qword ptr [rsp + 0x1d8], rcx', 'mov qword ptr [rsp + 0x190], rcx'] | rebuilt [83:87] ['movabs rdx, 0x800000000000', 'mov qword ptr [rsp + 0x360], rcx', 'mov qword ptr [rsp + 0x1f0], rcx', 'mov qword ptr [rsp + 0x1a0], rcx']
+    replace #115 [90:91] ['mov qword ptr [rsp + 0x338], rax'] | rebuilt [90:92] ['mov qword ptr [rsp + 0xb0], rax', 'mov qword ptr [rsp + 0x18], rcx']

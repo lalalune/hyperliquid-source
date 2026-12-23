@@ -1,0 +1,49 @@
+Initial base c46f43fc0e5afb0a7209083e0039c82aabd73194
++ git rev-parse HEAD
+ad09a43daae7968257e53642b9a83bf38569deaf
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ rustfmt +1.95.0 --edition 2015 --check research/work-items/RE-012-node115-i3921-pair-a/reader.rs
++ python3 -B research/work-items/RE-012-node115-i3921-pair-a/verify.py
+RE-012-node115-i3921-pair-a Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10 Capstone 5.0.7
+FDEs {21095012: {'start': 21095012, 'end': 21095033, 'fde': 13267464, 'cie': 13266648}, 36775136: {'start': 36775136, 'end': 36775256, 'fde': 13626240, 'cie': 13266648}, 43297072: {'start': 43297072, 'end': 43297597, 'fde': 18198736, 'cie': 17028612}, 44365184: {'start': 44365184, 'end': 44366923, 'fde': 18274352, 'cie': 17028612}, 45598288: {'start': 45598288, 'end': 45598550, 'fde': 18374928, 'cie': 17028612}, 74541616: {'start': 74541616, 'end': 74541821, 'fde': 15703276, 'cie': 13266648}, 104159280: {'start': 104159280, 'end': 104159474, 'fde': 16963656, 'cie': 13266648}} caller xrefs {'0x2a4f6d1': 'e87acf1200', '0x2a4f80c': 'e83fce1200'} helpers checked 5
++ rustc +1.95.0 --edition=2015 -O -Ccodegen-units=1 --crate-type=lib --emit=obj research/work-items/RE-012-node115-m-info-api-a/reader.rs -o work/i3921-pair-a/before.o
+baseline mismatch 263 vs 262
++ rustc +1.95.0 --edition=2015 -O -Ccodegen-units=1 --crate-type=lib --emit=obj research/work-items/RE-012-node115-i3921-pair-a/reader.rs -o work/i3921-pair-a/first.o
++ rustc +1.95.0 --edition=2015 -O -Ccodegen-units=1 --crate-type=lib --emit=obj research/work-items/RE-012-node115-i3921-pair-a/reader.rs -o work/i3921-pair-a/second.o
+0x2b7c668 e8c3a3b901 .text._ZN6reader5seams3get17h48bb7f79db310418E -> 0x4716a30
+0x2b7c68e ff15042e9603 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x64df498
+0x2b7c6bf ff15bb2d9603 _rjem_malloc -> 0x64df480
+0x2b7c6d5 ff15bd2d9603 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x64df498
+0x2b7c71c e80fe2dcff .text._ZN6reader5seams4fold17h0d428e164aa65b2cE -> 0x294a930
+0x2b7c749 e8925d79ff .text._ZN6reader5seams7cleanup17h3778d1252d4daadaE -> 0x23124e0
+0x2b7c751 e8fa428703 _Unwind_Resume -> 0x63f0a50
+same-size FDE hits ['0x2b7c650'] of 157
+CFI bytes 43 LSDA 0x26a240 ffff011000c4010000c4010df10100d101350000
++ rustc +1.95.0 --edition=2015 -O -Ccodegen-units=1 --crate-type=lib --emit=obj work/i3921-pair-a/plain.rs -o work/i3921-pair-a/plain.o
+without both hints 263 d91fd9a60551f1383079fc3a4375d67e002514dad977379f0b91a67dde93514e
++ rustc +1.95.0 --edition=2015 -O -Ccodegen-units=1 --test work/i3921-pair-a/fixtures.rs -o work/i3921-pair-a/fixtures
++ work/i3921-pair-a/fixtures --test-threads=1
+
+running 5 tests
+test seams::empty_hit ... ok
+test seams::hit ... ok
+test seams::miss ... ok
+test seams::null_allocation ... ok
+test seams::unwind ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+rejected 7 individual +1 destinations and 4 non-field mutations
+PASS two identical objects 0f6620f0769e9fdfdba24a70fb7bc92db929aa12c0bfc7e2c01ed453b1fd87b2 234/262 raw, 234/234 outside RELA, 262/262 placed
++ git rev-parse HEAD
+ad09a43daae7968257e53642b9a83bf38569deaf

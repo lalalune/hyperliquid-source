@@ -78,7 +78,9 @@ differences, variant hashes and the two set builder mismatches.
 Linux x86-64, Python 3.12, pyelftools and rustc 1.95.0. [build.sh](build.sh)
 uses the sysroot and batch 14 hardfork rlib. Four codegen units,
 ThinLTO, opt-level 3, checked overflow, PIE and inline threshold 150.
-Only object emission, without captured or probe execution.
+Only object emission, without captured or probe execution. Since 2026-12-23 build.sh also passes
+`--remap-path-prefix=<sysroot>/lib/rustlib/src/rust=/rustc/<commit>`: with the rust-src component installed, rustc
+otherwise writes the local path of inlined std code into panic `Location`s and census.py stops (logged in offline.log).
 
 ```sh
 d=research/work-items/RE-008-node115-certificate-signers

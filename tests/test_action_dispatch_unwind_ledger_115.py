@@ -1,4 +1,5 @@
 """Checks for RE-010-node115-action-dispatch-unwind-ledger."""
+import csv
 import hashlib
 import json
 import subprocess
@@ -23,11 +24,24 @@ class ActionDispatchUnwindLedgerTest(unittest.TestCase):
 
     def test_summary(self):
         s = json.loads((PACKET / 'summary.json').read_text())
-        self.assertEqual((s['windows'], s['bytes']), (744, 705986))
-        self.assertEqual(s['by_status']['equal'], [687, 663139])
-        self.assertEqual(s['by_status']['padding'], [33, 22611])
-        self.assertEqual(s['by_status']['open'], [21, 10611])
-        self.assertEqual(s['by_status']['call-site-ranges'][0] + s['by_status']['cfa-and-table'][0], 3)
+        self.assertEqual((s['windows'], s['bytes']), (750, 710176))
+        self.assertEqual(s['by_status'], {'equal': [713, 685517], 'padding': [37, 24659]})
+        self.assertEqual(s['open_by_reason'], {})
+
+    def test_router_counterexamples_and_new_measurements(self):
+        with (PACKET / 'ledger.tsv').open() as fh:
+            current = {r['start']: r for r in csv.DictReader(fh, delimiter='\t')}
+        with (PACKET / 'objects.tsv').open() as fh:
+            prior = {r['start']: r for r in csv.DictReader(fh, delimiter='\t')}
+        for start in ('0x54a2f90', '0x54a3a00', '0x55faa80'):
+            with self.subTest(start=start):
+                mismatch = 'call-site-ranges' if start == '0x55faa80' else 'cfa-and-table'
+                self.assertEqual(prior[start]['result'], mismatch)
+                self.assertEqual(current[start]['status'], 'equal')
+                self.assertEqual(current[start]['source'], 'RE-010-node115-router-cleanup-ranges')
+        self.assertEqual(current['0x4200d90']['source'], 'RE-010-i3924-range-endpoints')
+        handlers = [r for r in current.values() if r['source'] == 'RE-010-node115-dispatch-handler-frames']
+        self.assertEqual((len(handlers), sum(int(r['bytes']) for r in handlers)), (26, 14552))
 
 
 if __name__ == '__main__':

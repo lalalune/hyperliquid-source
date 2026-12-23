@@ -1,0 +1,37 @@
+target artifacts/node/115/hl-node sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+
+$ python3 -B research/work-items/RE-008-node115-spot-meta-btreeset-u64-from-iter/verify.py 2>&1 | grep -v -E "^ *(Compiling|Finished|Locking|warning|help|note|-->|\||[0-9]+ \||= (note|help))|^ +[a-z]|^$"
+RE-008-node115-spot-meta-btreeset-u64-from-iter a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+two fresh offline builds agree
+0x5348750 source 0x268f0 {'raw_difference_offsets': [79, 80, 81, 147, 148, 149, 150, 191, 192, 193, 194, 456, 457, 458, 459, 492, 493, 494, 495, 500, 501, 502, 503], 'non_relocation_bytes': 480, 'equal_non_relocation_bytes': 480, 'raw_equal_bytes': 481} rejected 1008
+0x5348af0 source 0x26cf0 {'raw_difference_offsets': [79, 80, 81, 147, 148, 149, 150, 191, 192, 193, 194, 456, 457, 458, 459, 492, 493, 494, 495, 500, 501, 502, 503], 'non_relocation_bytes': 480, 'equal_non_relocation_bytes': 480, 'raw_equal_bytes': 481} rejected 1008
+0x5347de0 source 0x26af0 {'raw_difference_offsets': [79, 80, 81, 147, 148, 149, 150, 191, 192, 193, 194, 456, 457, 458, 459, 492, 493, 494, 495, 500, 501, 502, 503], 'non_relocation_bytes': 480, 'equal_non_relocation_bytes': 480, 'raw_equal_bytes': 481} rejected 1008
+field 79 R_X86_64_PLT32 collect _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_it
+field 147 R_X86_64_PLT32 bulk_build _ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$27bulk_buil
+field 191 R_X86_64_GOTPCREL dealloc _rjem_sdallocx
+field 456 R_X86_64_GOTPCREL driftsort _ZN4core5slice4sort6stable14driftsort_main17h7d4fe6acefec54c9E
+field 492 R_X86_64_GOTPCREL dealloc _rjem_sdallocx
+field 500 R_X86_64_PLT32 unwind _Unwind_Resume
+records.json and bodies.bin reproduce
+[exit 0]
+
+$ for cg in 2 3 5 6; do d=$(mktemp -d work/btreeset-cgu.XXXXXX); (cd research/work-items/RE-008-node115-spot-meta-btreeset-u64-from-iter/crate && CARGO_HOME=$OLDPWD/$d/home CARGO_TARGET_DIR=$OLDPWD/$d/t CARGO_PROFILE_RELEASE_CODEGEN_UNITS=$cg cargo +1.95.0 build --release --offline --locked -q >/dev/null 2>&1); echo codegen-units=$cg from_iter sizes: $(nm -S $d/t/release/set-probe | grep FromIterator | awk "{print strtonum(\"0x\"\$2)}" | sort -n | tr "\n" " "); rm -rf $d; done
+codegen-units=2 from_iter sizes: 371 371 371
+codegen-units=3 from_iter sizes: 371 371 371
+codegen-units=5 from_iter sizes: 371 371 371
+codegen-units=6 from_iter sizes: 371 371 371
+[exit 0]
+
+$ python3 tools/run_tests.py --only tests/test_spot_meta_btreeset_u64_from_iter_115.py 2>&1 | tail -4
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+[exit 0]
+
+$ python3 tools/byte_window_overlaps.py 2>&1 | tail -2
+[exit 0]
+

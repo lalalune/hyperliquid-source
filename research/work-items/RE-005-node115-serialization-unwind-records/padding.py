@@ -69,9 +69,12 @@ def main(argv):
     both = sum(r['compiled_padded'] == '1' and r['other_fields_equal'] == '1' for r in got)
     after = [int(r['fdes_after_in_object']) for r in got]
     print('padding rows: %d; compiled side padded with all other fields equal: %d; '
-          '#115 FDE not last in its object: %d (FDEs after it in the object: min %d, max %d)'
-          % (len(got), both, sum(a > 0 for a in after), min(after), max(after)))
-    bad = got != want or both != len(got) or min(after) < 1
+          '#115 FDE not last in its object: %d (FDEs after it in the object: min %s, max %s)'
+          % (len(got), both, sum(a > 0 for a in after), min(after, default='-'), max(after, default='-')))
+    bad = got != want or both != len(got) or min(after, default=1) < 1
+    rows_all = list(csv.DictReader((PACKET / 'results.tsv').open(), delimiter='\t'))
+    pick = got[0]['start'] if got else rows_all[0]['start']
+    got = got or [dict(start=pick)]
     first = uc.load_target().frame(int(got[0]['start'], 16))['cfa']
     caught = uc.trimmed(first + bytes(4)) == first and uc.trimmed(first) == first
     print('control: the #115 program of %s with four DW_CFA_nop bytes appended is %s'

@@ -1,0 +1,20 @@
+[package]
+name = "re11_host_sstore_115"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[workspace]
+members = ["up"]
+
+[dependencies]
+up = { path = "up" }
+revm-context = { version = "=41.0.0", features = ["serde", "optional_block_gas_limit", "optional_eip3607", "optional_no_base_fee"] }
+bytes = "=1.11.1"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

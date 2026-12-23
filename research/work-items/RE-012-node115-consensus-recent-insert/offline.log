@@ -1,0 +1,39 @@
+$ python3 -B research/work-items/RE-012-node115-consensus-recent-insert/verify.py   (repository root)
+hashes: functions 1 of 1 bytes 630
+hashes: relocations 9 {'differs': 4, 'equal': 5}
+hashes: control: one code byte changed -> functions lost 1
+hashes: control: call to an equal compiled callee repointed at a data object -> functions lost 1
+small: functions 1 of 1 bytes 627
+small: relocations 9 {'differs': 4, 'equal': 5}
+small: control: one code byte changed -> functions lost 1
+small: control: call to an equal compiled callee repointed at a data object -> functions lost 1
+functions 2 of 2 bytes 1257
+ok
+
+$ rustc +1.95.0 -V; cargo +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ sh build.sh B1; sh build.sh B2   (two fresh directories); extract.py per bin crate on each; sha256 (B1 = the committed files)
+6b16e3f850569437be30faec979f54948e77e8dec2062cd6e4bd4bdb88c5cc6a  B1/hashes/objects.bin
+97455bc6d2228737eba14dd233061ce93b8dcf195256ac9ce3854bc6c5b541af  B1/hashes/objects.json
+6b16e3f850569437be30faec979f54948e77e8dec2062cd6e4bd4bdb88c5cc6a  B2/hashes/objects.bin
+97455bc6d2228737eba14dd233061ce93b8dcf195256ac9ce3854bc6c5b541af  B2/hashes/objects.json
+2e421bca4b6afbce84dd6763246ecda9acde14f02ac7e9f51e16d9b62f97c367  B1/small/objects.bin
+7ee9553d9741cbcbaf5692fc33e6f2ef406799ad5df5bc69693af662c556dee5  B1/small/objects.json
+2e421bca4b6afbce84dd6763246ecda9acde14f02ac7e9f51e16d9b62f97c367  B2/small/objects.bin
+7ee9553d9741cbcbaf5692fc33e6f2ef406799ad5df5bc69693af662c556dee5  B2/small/objects.json
+
+$ python3 -B research/work-items/RE-012-node115-consensus-recent-insert/controls.py C   (fresh directory)
+objects 28 nodes 0 code 0 bytes 0
+control entry-match-in-insert: hashes Recent::insert size [630], target 630 B at 0x2cacdb0, lands: False
+objects 28 nodes 0 code 0 bytes 0
+control entry-match-in-insert: small Recent::insert size [610], target 627 B at 0x2cad590, lands: False
+objects 28 nodes 0 code 0 bytes 0
+control inline-hint-on-insert_entry: hashes Recent::insert size [614], target 630 B at 0x2cacdb0, lands: False
+objects 28 nodes 0 code 0 bytes 0
+control inline-hint-on-insert_entry: small Recent::insert size [611], target 627 B at 0x2cad590, lands: False
+objects 27 nodes 0 code 0 bytes 0
+control no-upstream-grow: hashes Recent::insert size [630], target 630 B at 0x2cacdb0, lands: False
+objects 27 nodes 0 code 0 bytes 0
+control no-upstream-grow: small Recent::insert size [611], target 627 B at 0x2cad590, lands: False

@@ -107,9 +107,13 @@ def read(data, va, n):
 
 
 def rip_target(data, site, opcode_len):
-    """Resolve a RIP-relative displacement: end-of-instruction VA + signed disp32."""
+    """Resolve a RIP-relative displacement: end-of-instruction VA + signed disp32.
+
+    ``opcode_len`` counts the instruction bytes between ``site`` and the disp32;
+    it is 0 when ``site`` is the displacement field itself, as in a relocation row.
+    """
     _exact_qword(site, 'site')
-    if type(opcode_len) is not int or not 1 <= opcode_len <= 15:
+    if type(opcode_len) is not int or not 0 <= opcode_len <= 15:
         raise ValueError('opcode_len must be an exact native instruction length')
     end = site + opcode_len + 4
     if end > 1 << 64:

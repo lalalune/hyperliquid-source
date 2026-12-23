@@ -21,3 +21,9 @@ from the root with Rust 1.95.0 for Linux x86-64. ThinLTO uses 16 units,
 inline threshold 450 and loop rotation header limit two.
 [Records](records.json) show 63/80 raw, 60/60 fixed, 5 placements
 and 80 mutations. No captured code runs.
+
+The window at 0x1c59de0 belongs to
+[the bulk cleanup packet](../RE-001-foundation-bulk-cleanups/),
+which labels the function as the drop of the DedupSortedIter in
+the map loader 0x1d34940. The check requires that window to have
+the same extent and target digest, and registers nothing itself.

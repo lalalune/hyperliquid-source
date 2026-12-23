@@ -121,8 +121,8 @@ class ExchangeOwnedInventory(unittest.TestCase):
 
     def test_caller_evidence_rule(self):
         rows = [r for r in self.rows if r["state"] == "owned-caller-evidence"]
-        self.assertEqual(len(rows), 133)
-        self.assertEqual(sum(int(r["bytes"]) for r in rows), 257971)
+        self.assertEqual(len(rows), 138)
+        self.assertEqual(sum(int(r["bytes"]) for r in rows), 281333)
         for row in rows:
             self.assertEqual(row["registry"], "uncompared", row["start"])
             self.assertTrue(row["type_owner_evidence"].startswith("caller-evidence: "), row["start"])
@@ -135,9 +135,9 @@ class ExchangeOwnedInventory(unittest.TestCase):
         decision = {r["start"]: r["decision"] for r in left}
         self.assertEqual(decision["0x2cac4d0"], "dependency-generic")
         self.assertEqual(decision["0x52a7fc0"], "dependency-generic")
-        self.assertEqual(set(decision.values()), {"dependency-generic", "dependency", "other-component"})
+        self.assertEqual(set(decision.values()), {"dependency-generic", "dependency", "other-component", "closure-of-caller"})
         generic = [r for r in left if r["decision"] == "dependency-generic"]
-        self.assertEqual((len(generic), sum(int(r["bytes"]) for r in generic)), (96, 91412))
+        self.assertEqual((len(generic), sum(int(r["bytes"]) for r in generic)), (94, 88410))
 
     def test_open_rows_by_callers(self):
         rows = [r for r in self.rows if r["state"] == "owned-open-callers"]
@@ -145,7 +145,67 @@ class ExchangeOwnedInventory(unittest.TestCase):
                          ["0x2c21ec0", "0x2c5bac0", "0x2c5d4b0", "0x55d7010", "0x55d8810"])
         for row in rows:
             self.assertTrue(row["exchange_locations"], row["start"])
-        self.assertEqual(sum(1 for r in self.rows if r["state"] == "open-location-shared-line"), 21)
+        self.assertEqual(sum(1 for r in self.rows if r["state"] == "open-location-shared-line"), 0)
+
+    def test_generic_instance_rule(self):
+        rows = [r for r in self.rows if r["state"] == "owned-generic-instance"]
+        self.assertEqual(len(rows), 12)
+        self.assertEqual(sum(int(r["bytes"]) for r in rows), 20804)
+        for row in rows:
+            self.assertEqual(row["exchange_locations"], "exchange/impl_abstraction.rs:279", row["start"])
+            self.assertIn("first call 0x2a8a770, after the line 0x2a88380, 14 instances, 23 callers",
+                          row["type_owner_evidence"], row["start"])
+        self.assertEqual(min(r["start"] for r in rows), "0x2c2cf50")
+        with (PACKET / "candidates.tsv").open() as f:
+            closures = [r for r in csv.DictReader(f, delimiter="	") if r["decision"] == "closure-of-caller"]
+        self.assertEqual(sorted(r["start"] for r in closures),
+                         ["0x2c36af0", "0x2c3cb80", "0x2c3cf30", "0x2c3e8b0", "0x2c3edb0", "0x2c41710",
+                          "0x2c91f80", "0x2c92600"])
+        state = {r["start"]: r["state"] for r in self.rows}
+        self.assertEqual(state["0x22e8390"], "owned-caller-evidence")
+
+    def test_copy_instance_rule(self):
+        rows = [r for r in self.rows if r["state"] == "owned-copy-instance"]
+        self.assertEqual(sorted(r["start"] for r in rows),
+                         ["0x2c6a640", "0x2c6b3b0", "0x55f7090", "0x55f7e00", "0x55f8b70", "0x55f9290"])
+        self.assertEqual(sorted(int(r["bytes"]) for r in rows), [1813] * 3 + [1834] * 3)
+        where = self.mod.locations()
+        for row in rows:
+            self.assertEqual(row["exchange_locations"], "exchange/impl_trading.rs:401", row["start"])
+            self.assertIn("first call 0x1562120, after the line 0x1680c10, 9 callers", row["type_owner_evidence"])
+            tokens = self.mod.call_tokens(int(row["start"], 16), where)
+            line = next(t for t in tokens if not isinstance(t, int) and t[0].endswith("impl_trading.rs"))
+            self.assertEqual(next(t for t in tokens if isinstance(t, int)), 0x1562120, row["start"])
+            self.assertEqual(next(t for t in tokens[tokens.index(line) + 1:] if isinstance(t, int)), 0x1680C10)
+
+    def test_caller_chain_rule(self):
+        rows = {r["start"]: r for r in self.rows if r["state"] == "other-caller-chain"}
+        self.assertEqual(sorted(rows), ["0x4fcb590", "0x5af2180", "0x5af3990"])
+        self.assertTrue(rows["0x5af2180"]["type_owner_evidence"].startswith("caller chain risk: "))
+        self.assertTrue(rows["0x5af3990"]["type_owner_evidence"].startswith("caller chain risk: "))
+        self.assertEqual(rows["0x4fcb590"]["type_owner_evidence"], "caller chain node-runtime: 0x5a6e1e0:node-runtime")
+        windows = {w["start"]: w for w in load_registry(ROOT)["windows"] if w.get("target") == "node115"}
+        for start in (0x5AF0760, 0x5AF1060, 0x5AF0BE0, 0x5AF14E0):
+            self.assertEqual(windows[start]["component"], "risk")
+
+    def test_boundary_rule(self):
+        with (PACKET / "boundary.tsv").open() as f:
+            rows = list(csv.DictReader(f, delimiter="\t"))
+        listed = {r["start"] for r in self.rows}
+        with (PACKET / "candidates.tsv").open() as f:
+            listed |= {r["start"] for r in csv.DictReader(f, delimiter="\t")}
+        owned = {r["start"] for r in self.rows if r["state"].startswith("owned")}
+        self.assertEqual(len(rows), 166)
+        for row in rows:
+            self.assertNotIn(row["start"], listed)
+            self.assertTrue(set(row["owned_callees"].split()) <= owned, row["start"])
+            self.assertEqual(row["decision"] == "open", not row["caller_chain"], row["start"])
+            self.assertNotEqual(row["decision"], "exchange")
+        decision = {r["start"]: r["decision"] for r in rows}
+        for start in ("0x5561980", "0x55650b0", "0x2c28f20"):
+            self.assertEqual(decision[start], "action-dispatch")
+        left = [r for r in rows if r["decision"] == "open"]
+        self.assertEqual((len(left), sum(int(r["bytes"]) for r in left)), (75, 513851))
 
     def test_corrected_owners(self):
         windows = {w["start"]: w for w in load_registry(ROOT)["windows"] if w.get("target") == "node115"}

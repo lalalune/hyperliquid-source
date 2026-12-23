@@ -8,7 +8,9 @@ Target: Linux x86-64 node #115 `artifacts/node/115/hl-node`, SHA-256
 `probe/`, built by `cargo +1.95.0 build --offline --locked --release` (opt-level 3, ThinLTO, overflow checks,
 16 codegen units, vendored path dependencies only), contains a function equal to the complete FDE
 `0x41abee0..0x41ac402` (1,314 B) in every non-relocation byte: 1,234 of 1,234. Two builds are identical. 20 rel32
-fields (80 B) are masked. `verify.py` checks what each one reaches on both sides:
+fields (80 B) are masked. Their values in `body.bin` belong to one local link and are not compared with a rebuild:
+the link orders functions by crate hashes that contain the checkout path (three other paths changed 12, 20 and 20
+of the fields and none of the 1,234 bytes). `verify.py` checks what each field reaches on both sides:
 
 - 14 direct calls by probe symbol: rmp `write_array_len` (two instances), rmp-serde `Tuple::serialize_element`
   (two instances), `Tuple::end` (two), rmp `write_uint` (two), the two `EthEventId` serializers,
@@ -58,5 +60,6 @@ the Bridge2 field `dvp` (`VecDeque<(Time, EthEventId)>`). It is registered as `b
     python3 research/work-items/RE-011-i3917-bridge-dvp-element/verify.py
     python3 research/work-items/RE-011-i3917-bridge-dvp-element/register.py
 
-`--write` regenerates `records.json` and `body.bin`; without it the run fails on drift. `register.py` pins the
+`--write` regenerates `records.json` and `body.bin`; without it the run fails on drift outside the 20 field values.
+`register.py` pins the
 evidence and rewrites the window row; it is idempotent. `offline.log` holds the runs.

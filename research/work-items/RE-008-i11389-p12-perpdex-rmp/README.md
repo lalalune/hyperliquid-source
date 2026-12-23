@@ -8,8 +8,10 @@ dex-registry, the components of their committed readers).
 
 Registry note (2026-12-23): the three FundingTracker windows `0x276ac10 0x44d98d0 0x5b00190` (1,386 B
 each) were registered meanwhile by `RE-002-node115-harness-rematch-map-writers` from its own rebuild. They
-are still compared here but no longer registered by this packet; it registers the six PerpDex windows
-(3,903 B).
+are still compared here but no longer registered by this packet. Likewise the three PerpDex `&mut Vec`
+writers `0x2895f10 0x4200e90 0x535ef10` (446 B each) were registered by the exchange-perp-dex-rmp
+clean-room rebuild (`research/byte-windows/exchange-perp-dex-rmp.json`). This packet registers the
+three PerpDex `Vec` writers `0x2895bb0 0x4201050 0x535f0d0` (855 B each, 2,565 B).
 
 ## Observations (offline.log)
 

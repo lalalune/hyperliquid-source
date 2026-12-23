@@ -113,10 +113,15 @@ def validate_overlap(data):
     if type(data) is not dict:
         raise ValueError("overlap accounting is not a JSON object")
     _exact_keys(data, "overlap accounting")
-    if type(data.get("registry")) is not str or not data["registry"]:
+    # Corroboration is decided by the row listings alone, so an accounting
+    # may leave out the registry name, its window count and the row sizes.
+    # Whichever of them is present must still be right.
+    if "registry" in data and (type(data["registry"]) is not str
+                               or not data["registry"]):
         raise ValueError("overlap accounting names no registry")
-    _count(data.get("registry_node115_windows"),
-           "overlap registry_node115_windows")
+    if "registry_node115_windows" in data:
+        _count(data["registry_node115_windows"],
+               "overlap registry_node115_windows")
     packets = data.get("packets")
     if type(packets) is not list:
         raise ValueError("overlap accounting \"packets\" is not a list")
@@ -168,7 +173,9 @@ def validate_overlap(data):
             if end <= start:
                 raise ValueError(
                     "overlap packet %s row extent is empty" % work_item)
-            if row.get("size") != end - start or type(row.get("size")) is not int:
+            size = end - start
+            if "size" in row and (type(row["size"]) is not int
+                                  or row["size"] != size):
                 raise ValueError(
                     "overlap packet %s row size disagrees with its extent"
                     % work_item)
@@ -186,10 +193,10 @@ def validate_overlap(data):
             if key in seen_rows:
                 raise ValueError("duplicate overlap row")
             seen_rows.add(key)
-            total_bytes += row["size"]
+            total_bytes += size
             if exact:
                 registered += 1
-                registered_bytes += row["size"]
+                registered_bytes += size
             rows.append((work_item, start, end, exact))
         # A recorded summary that disagrees with its own rows would move
         # the corroboration counts without any row changing.

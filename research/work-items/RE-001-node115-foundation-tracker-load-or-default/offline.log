@@ -1,13 +1,45 @@
-$ python3 -B research/work-items/RE-001-node115-foundation-tracker-load-or-default/rebuild.py --build work/i3906/r6reg6
+$ python3 -B research/work-items/RE-001-node115-foundation-tracker-load-or-default/rebuild.py --build work/i3906/r7r3
 build reproduces the stored result
-{"bytes": 3343, "callees_equal_size": 22, "callees_other_size": 9, "callees_unsized": 12, "functions": 3, "literal_operands_equal": 9, "raw_equal_bytes": 2939}
+{"bytes": 5355, "callees_equal_size": 34, "callees_other_size": 17, "callees_unsized": 22, "functions": 5, "literal_operands_equal": 16, "raw_equal_bytes": 4703}
 negative controls rejected: 5
 $ python3 -B research/work-items/RE-001-node115-foundation-tracker-load-or-default/rebuild.py 
-{"bytes": 3343, "callees_equal_size": 22, "callees_other_size": 9, "callees_unsized": 12, "functions": 3, "literal_operands_equal": 9, "raw_equal_bytes": 2939}
+{"bytes": 5355, "callees_equal_size": 34, "callees_other_size": 17, "callees_unsized": 22, "functions": 5, "literal_operands_equal": 16, "raw_equal_bytes": 4703}
 negative controls rejected: 5
 $ python3 -B research/work-items/RE-001-node115-foundation-tracker-load-or-default/rebuild.py --callees
-{"bytes": 3343, "callees_equal_size": 22, "callees_other_size": 9, "callees_unsized": 12, "functions": 3, "literal_operands_equal": 9, "raw_equal_bytes": 2939}
+{"bytes": 5355, "callees_equal_size": 34, "callees_other_size": 17, "callees_unsized": 22, "functions": 5, "literal_operands_equal": 16, "raw_equal_bytes": 4703}
 negative controls rejected: 5
+0x16e5710 1155 units16-named _ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$15load_or_default
+    _ZN4base8boundary7is_file 256 -> 0x1500d20 291 foundation is_file (0x1500d20)
+    _rjem_malloc None -> 0x6355830 194 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc
+    memcpy None -> 0x64df508 None no window
+    _ZN4base1u13write_to_file 297 -> 0x1740650 704 no window
+    _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed 82 -> 0x1680c30 82 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed
+    _ZN12node115_base4time13modified_time 273 -> 0x15027d0 273 foundation whole-second file timestamp (0x15027d0)
+    _ZN4base1u14read_from_file 857 -> 0x1740070 857 node115-base read_from_file::<EvmRpcConfig> (is_file, MessagePack or JSON), field names from the node visitor strings (round 7) (0x1740070)
+    _rjem_sdallocx None -> 0x635de30 165 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+    _ZN6anyhow5error62_$LT$impl$u20$core..fmt..Display$u20$for$u20$anyhow..Error$GT$3fmt 8 -> 0x1457050 8 anyhow Error Display for multiplier load (0x1457050)
+    _ZN4base8boundary6report 37 -> 0x150b310 1951 no window
+    _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call 540 -> 0x5c87d50 540 rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+    _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 21 -> 0x141e264 21 rustc 1.95.0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20 -> 0x1680cab 20 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    _Unwind_Resume None -> 0x63f0a50 None no window
+0x1740070 857 units16 _ZN4base1u14read_from_file
+    _ZN4base8boundary6expand 140 -> 0x1500c10 266 foundation shared tilde path expander: path.strip_prefix("~/").map_or_else(|| path.to_string(), |rest| format!("{}/{}", STATIC_CONFIG.home_dir, rest))
+    _ZN4base8boundary7is_file 256 -> 0x1500d20 291 foundation is_file (0x1500d20)
+    _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner 408 -> 0x141e3a0 408 alloc (rustc-1.95.0-sysroot) _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner
+    _ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$3msg 110 -> 0x16d4650 110 anyhow msg for timestamp errors (0x14cbdd0) [FDE twin of 0x14cbdd0; relocation destinations unverified]
+    _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back 1041 -> 0x5cab560 1041 rustc 1.95.0 _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back
+    _ZN3std3ffi6os_str5OsStr20eq_ignore_ascii_case 321 -> 0x159fca0 321 mime (0.3.17,0.3.18) _ZN4mime8eq_ascii17h763fa863e8e26f27E.llvm.15880034318224282019 (one of 2 identical bodies)
+    _RNvNvNtCsjrHSEGnQ3l9_3std2fs4read5inner 928 -> 0x5ca4d50 951 std (rustc-1.95.0-sysroot) _RNvNvNtCsjrHSEGnQ3l9_3std2fs4read5inner
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x17403d0 115 foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinations unverified]
+    _RNvNvNtCsjrHSEGnQ3l9_3std2fs14read_to_string5inner 1043 -> 0x5ca4940 1033 std (rustc-1.95.0-sysroot) _RNvNvNtCsjrHSEGnQ3l9_3std2fs14read_to_string5inner
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x1740450 115 foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinations unverified]
+    _rjem_sdallocx None -> 0x635de30 165 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+    _ZN10serde_json2de10from_trait 277 -> 0x16ffa00 277 serde_json (1.0.154) _ZN10serde_json2de10from_trait17h0eeeff009616924dE (one of 5 identical bodies)
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x1740580 198 exact copy of node115-fp-ip-config-reader-47739c0 (0x47739c0); every callee and data referent is equivalent. Source window: IP config reader JSON fail
+    _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner 6623 -> 0x17433f0 5494 no window
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x17404d0 163 exact copy of node115-fp-ip-config-reader-4773910 (0x4773910); every callee and data referent is equivalent. Source window: IP config reader rmp failu
+    _Unwind_Resume None -> 0x63f0a50 None no window
 0x2c7e4d0 1276 units16 _ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$15load_or_default
     _ZN4base8boundary7is_file 256 -> 0x1500d20 291 foundation is_file (0x1500d20)
     _rjem_malloc None -> 0x6355830 194 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc

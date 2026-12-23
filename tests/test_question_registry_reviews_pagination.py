@@ -11,9 +11,17 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import question_registry as registry
 
+HEAD_SHA = 'ab' * 20
+
+
+def web_url(path):
+    """The html_url GitHub returns for an API path of the repository."""
+    return ('https://github.com/' + path.removeprefix('repos/')
+            .replace('/pulls/', '/pull/'))
+
 
 def review(login, state, submitted_at):
-    return {'commit_id': 'abc', 'user': {'login': login}, 'state': state,
+    return {'commit_id': HEAD_SHA, 'user': {'login': login}, 'state': state,
             'submitted_at': submitted_at}
 
 
@@ -39,13 +47,15 @@ class ReviewsPaginationTests(unittest.TestCase):
             url = command[2]
             requested.append(url)
             if '/issues/' in url:
-                return json.dumps({'state': 'open', 'assignees': [], 'html_url': url})
+                return json.dumps({'state': 'open', 'assignees': [],
+                                   'html_url': web_url(url)})
             if '/reviews' in url:
                 return json.dumps(second_page if 'page=2' in url else first_page)
             if url.endswith('/requested_reviewers'):
                 return '{"users": []}'
-            return json.dumps({'state': 'open', 'head': {'sha': 'abc'},
-                               'user': {'login': 'someone'}, 'html_url': url})
+            return json.dumps({'state': 'open', 'head': {'sha': HEAD_SHA},
+                               'user': {'login': 'someone'},
+                               'html_url': web_url(url)})
 
         with mock.patch.object(registry.subprocess, 'check_output', side_effect=fake):
             registry.refresh_ownership(self.root)

@@ -1,0 +1,135 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# writers
+vote tracker 0x3691520, the only caller of the entry search 0x3cc87b0: 1 call sites
+  0x3691900 in FDE 0x3691520..0x36920b4
+vote tracker 0x3691520: validatorL1Vote handler and its two copies: 3 call sites
+  0x2befada in FDE 0x2bef7b0..0x2befe1b
+  0x54cbf9a in FDE 0x54cbc70..0x54cc2db
+  0x54cc60a in FDE 0x54cc2e0..0x54cc94b
+vote tracker: no direct call: 0 call sites
+perp annotation daily check 0x3be11d0: perpDeploy body and its two copies: 3 call sites
+  0x2c4b727 in FDE 0x2c47660..0x2c4d2e9
+  0x55b0ac4 in FDE 0x55aca20..0x55b271b
+  0x55b67c4 in FDE 0x55b2720..0x55b841b
+annotation validation 0x3be2390: the same three bodies and the three token setters: 6 call sites
+  0x2c4b22e in FDE 0x2c47660..0x2c4d2e9
+  0x2c543bf in FDE 0x2c543a0..0x2c544ef
+  0x55b060c in FDE 0x55aca20..0x55b271b
+  0x55b630c in FDE 0x55b2720..0x55b841b
+  0x55c61df in FDE 0x55c61c0..0x55c630f
+  0x55c632f in FDE 0x55c6310..0x55c645f
+token annotation setter 0x3c4a260: spotDeploy arm and its two copies: 3 call sites
+  0x2c544d9 in FDE 0x2c543a0..0x2c544ef
+  0x55c62f9 in FDE 0x55c61c0..0x55c630f
+  0x55c6449 in FDE 0x55c6310..0x55c645f
+token annotation setter: no direct call: 0 call sites
+class writer 0x2c767d0: 10 call sites
+  0x2399700 in FDE 0x2399630..0x23997cf
+  0x2399899 in FDE 0x23997d0..0x2399968
+  0x23999a1 in FDE 0x2399970..0x2399a03
+  0x2399adf in FDE 0x2399a10..0x2399bae
+  0x2668eb3 in FDE 0x2668e80..0x2668f15
+  0x2c04d18 in FDE 0x2c048a0..0x2c04e23
+  0x2c0e891 in FDE 0x2c0e420..0x2c0e99c
+  0x2c1598b in FDE 0x2c15660..0x2c15b32
+  0x2c1c127 in FDE 0x2c1bcb0..0x2c1c232
+  0x2c1ec1e in FDE 0x2c1e920..0x2c1edbe
+class writer copy 0x560dd90: 10 call sites
+  0x4e2b1a3 in FDE 0x4e2b170..0x4e2b205
+  0x5344eb9 in FDE 0x5344df0..0x5344f88
+  0x5345161 in FDE 0x5345130..0x53451c3
+  0x550a2f0 in FDE 0x5509b90..0x550a40c
+  0x550d577 in FDE 0x550ce10..0x550d693
+  0x5537ea9 in FDE 0x5537890..0x5538072
+  0x5540999 in FDE 0x5540380..0x5540b62
+  0x554a8a6 in FDE 0x554a140..0x554a9c2
+  0x58c1d50 in FDE 0x58c1c80..0x58c1e1f
+  0x58c208f in FDE 0x58c1fc0..0x58c215e
+class writer copy 0x560eb10: 10 call sites
+  0x4e2b243 in FDE 0x4e2b210..0x4e2b2a5
+  0x5345059 in FDE 0x5344f90..0x5345128
+  0x5345201 in FDE 0x53451d0..0x5345263
+  0x54fe116 in FDE 0x54fd9b0..0x54fe232
+  0x5519669 in FDE 0x5519050..0x5519832
+  0x5536599 in FDE 0x5535f80..0x5536762
+  0x553c0a7 in FDE 0x553b940..0x553c1c3
+  0x5547a50 in FDE 0x55472f0..0x5547b6c
+  0x58c1ef0 in FDE 0x58c1e20..0x58c1fbf
+  0x58c222f in FDE 0x58c2160..0x58c22fe
+class byte +0x3c: 73 functions take a mutable usage row; 3 store the byte
+  0x2c7730e mov byte ptr [rax + 0x3c], dl in 0x2c767d0
+  0x560e959 mov byte ptr [rax + 0x3c], r13b in 0x560dd90
+  0x560f6d9 mov byte ptr [rax + 0x3c], r13b in 0x560eb10
+flag +0x7b8: 637 functions reference the offset; 3 store the byte
+  0x28d6217 mov byte ptr [rax + 0x7b8], r12b in 0x28cd7a0
+  0x53952a6 mov byte ptr [rax + 0x7b8], r12b in 0x538cd30
+  0x53a00c6 mov byte ptr [rax + 0x7b8], r12b in 0x5397b50
+flag +0x7b9: 693 functions reference the offset; 3 store the byte
+  0x28d65dd mov byte ptr [rax + 0x7b9], r12b in 0x28cd7a0
+  0x5395679 mov byte ptr [rax + 0x7b9], r12b in 0x538cd30
+  0x53a0499 mov byte ptr [rax + 0x7b9], r12b in 0x5397b50
+0x582c281 mov word ptr [rsp + 0x3c], 0x200 ; a new usage row has class 0
+0x2a8a65d mov rbx, qword ptr [rip + 0x3a5cb44] ; a miss gives the lazy default 0x64fd9b0
+0x2a50452 movzx ecx, byte ptr [rax + 0x3c] ; userAbstraction: class of the row
+0x2a50677 mov r12d, 0x4020100 ; userAbstraction: reply byte by class
+0x2a43400 mov r15d, 0x10002 ; userDexAbstraction: reply byte by class
+0x2974c5a mov r13d, 0x2c ; service: userAbstraction reply tag (selector index 42)
+0x297506f mov r13d, 0x27 ; service: userDexAbstraction reply tag (index 37)
+0x297465c mov r13d, 0x23 ; service: validatorL1Votes reply tag (index 33)
+# replies
+default usage row built by 0x3d1e770: words +0..+0x28 zero, clock 0xf6401a, class +0x3c 0, byte +0x3d 2
+userAbstraction	-	0	0	0	200	"default"
+userAbstraction	-	1	0	0	200	"default"
+userAbstraction	-	0	1	1	200	"disabled"
+userAbstraction	-	1	1	1	200	"disabled"
+userAbstraction	0	0	0	0	200	"default"
+userAbstraction	0	1	0	0	200	"default"
+userAbstraction	0	0	1	1	200	"disabled"
+userAbstraction	0	1	1	1	200	"disabled"
+userAbstraction	1	0	0	1	200	"disabled"
+userAbstraction	1	1	0	1	200	"disabled"
+userAbstraction	1	0	1	1	200	"disabled"
+userAbstraction	1	1	1	1	200	"disabled"
+userAbstraction	2	0	0	2	200	"dexAbstraction"
+userAbstraction	2	1	0	2	200	"dexAbstraction"
+userAbstraction	2	0	1	1	200	"disabled"
+userAbstraction	2	1	1	1	200	"disabled"
+userAbstraction	3	0	0	4	200	"unifiedAccount"
+userAbstraction	3	1	0	4	200	"unifiedAccount"
+userAbstraction	3	0	1	1	200	"disabled"
+userAbstraction	3	1	1	1	200	"disabled"
+userAbstraction	4	0	0	3	200	"portfolioMargin"
+userAbstraction	4	1	0	1	200	"disabled"
+userAbstraction	4	0	1	3	200	"portfolioMargin"
+userAbstraction	4	1	1	1	200	"disabled"
+userDexAbstraction	-	0	0	2	200	null
+userDexAbstraction	-	1	0	2	200	null
+userDexAbstraction	-	0	1	0	200	false
+userDexAbstraction	-	1	1	0	200	false
+userDexAbstraction	0	0	0	2	200	null
+userDexAbstraction	0	1	0	2	200	null
+userDexAbstraction	0	0	1	0	200	false
+userDexAbstraction	0	1	1	0	200	false
+userDexAbstraction	1	0	0	0	200	false
+userDexAbstraction	1	1	0	0	200	false
+userDexAbstraction	1	0	1	0	200	false
+userDexAbstraction	1	1	1	0	200	false
+userDexAbstraction	2	0	0	1	200	true
+userDexAbstraction	2	1	0	1	200	true
+userDexAbstraction	2	0	1	0	200	false
+userDexAbstraction	2	1	1	0	200	false
+userDexAbstraction	3	0	0	0	200	false
+userDexAbstraction	3	1	0	0	200	false
+userDexAbstraction	3	0	1	0	200	false
+userDexAbstraction	3	1	1	0	200	false
+userDexAbstraction	4	0	0	0	200	false
+userDexAbstraction	4	1	0	0	200	false
+userDexAbstraction	4	0	1	0	200	false
+userDexAbstraction	4	1	1	0	200	false
+validatorL1Votes	deque	-	-	0	200	[]
+validatorL1Votes	tree	-	-	0	200	[]
+# controls
+control userAbstraction table 0x04020100 -> 0x04020101: rejected (vectors differ)
+control userAbstraction flag +0x7b9 je -> jne: rejected (vectors differ)
+control userDexAbstraction table 0x10002 -> 0x10001: rejected (vectors differ)
+control class offset +0x3c -> +0x3d: rejected (vectors differ)

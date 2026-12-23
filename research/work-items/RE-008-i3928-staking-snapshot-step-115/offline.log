@@ -1,0 +1,19 @@
+$ python3 -B research/work-items/RE-008-i3928-staking-snapshot-step-115/verify.py
+maybe_snapshot: 0x36cab90..0x36cb1ac 1564 bytes, 1472 raw equal, 1460/1460 outside 26 relocations
+slots checked: 5 GOT/data slots, 2 panic locations
+controls rejected: 1460 byte changes, 26 destinations
+source control probe.rs: 'this.by_epoch.len() > 1000' -> 'this.by_epoch.len() > 999': 1564 bytes, rejected
+source control probe.rs: 'this.live.validators.len() == 3' -> 'this.live.validators.len() == 4': 1564 bytes, rejected
+source control probe.rs: 'key < this.active' -> 'key <= this.active': 1564 bytes, rejected
+source control probe.rs: 'round.saturating_add(1)' -> 'round.wrapping_add(1)': 1564 bytes, rejected
+source control probe.rs: 'if this.next > round {' -> 'if this.next >= round {': 1564 bytes, rejected
+source control probe.rs: 'let validators = this.live.validators.clone(' -> 'let snapshot = this.live.clone();': 1564 bytes, rejected
+source control probe.rs: 'let _ = cached_arguments();' -> '': 1472 bytes, rejected
+source control ty.rs: '- 719_163' -> '- 719_162': 1564 bytes, rejected
+source controls rejected: 8
+exit 0
+$ python3 -B research/work-items/RE-008-i3928-staking-snapshot-step-115/verify.py --static
+maybe_snapshot: 0x36cab90..0x36cb1ac 1564 bytes, 1472 raw equal, 1460/1460 outside 26 relocations
+slots checked: 5 GOT/data slots, 2 panic locations
+controls rejected: 1460 byte changes, 26 destinations
+exit 0

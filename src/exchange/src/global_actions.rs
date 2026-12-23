@@ -3,7 +3,8 @@
 //! jump tables. Fields with unknown business meaning retain their wire names.
 
 use crate::{begin_block::Bucket, global_vote::VoteError, orchestrator::Exchange, Address};
-use action_wire::user::nested::global::GlobalVote;
+use action_dispatch::{accounts::decimal_f64, selection::DispatchError};
+use action_wire::user::nested::global::{GlobalVote, UpperBb};
 use node115_staking::SnapshotStore;
 use std::{collections::BTreeSet, num::NonZeroU64};
 
@@ -18,7 +19,7 @@ pub struct AnnualPeriod {
 
 /// Owner fields written by the dispatcher. Default is a blank Rust state.
 /// The outcome and end-block fields already belong to their respective stores.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct GlobalSettings {
     pub spot_disabled: bool,                    // +0x42ac
     pub upper_e: bool,                          // +0x3e8
@@ -45,6 +46,10 @@ pub struct GlobalSettings {
     pub allowed_liquidators: BTreeSet<Address>, // +0x41e8
     pub upper_d: BTreeSet<Address>,             // +0x930
     pub upper_z: BTreeSet<Address>,             // +0x1098
+    /// Bridge2 `oaw`: withdraw3 goes on while the latch at +0x37da is set.
+    pub oaw: bool, // +0xd84
+    /// Bridge2 `dvpd`: how many seconds a finished deposit waits for its statistics.
+    pub dvpd: f64, // +0xd60
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -86,6 +91,19 @@ fn checked(value: u64) -> Result<u64, GlobalActionError> {
         })
     } else {
         Ok(value)
+    }
+}
+
+/// 0x25d5950, then 0x421e630: a decimal of at most 100 bytes that is not negative.
+fn seconds(text: &str) -> Result<f64, GlobalActionError> {
+    if text.len() > crate::hard_policy::MAX_TEXT_LEN {
+        return Err(reject(0x158));
+    }
+    match decimal_f64(text) {
+        Ok(value) if value < 0.0 => Err(reject(0x154)),
+        Ok(value) => Ok(value),
+        Err(DispatchError::Rejected(status)) => Err(reject(status)),
+        Err(other) => unreachable!("decimal_f64 returned {other:?}"),
     }
 }
 
@@ -143,6 +161,13 @@ impl Exchange {
             V::jjj(v) => settings.tde = v,
             V::rrr(v) => settings.rrr = v,
             V::sss(v) => self.end_state.wrap_sends = v,
+            V::ccc(ref vote) => settings.dvpd = seconds(vote.t)?,
+            // The end of a block sets the same latch.
+            V::BB(UpperBb::UpperL(v)) => {
+                self.end_state.latched = v;
+                settings.oaw &= v;
+            }
+            V::BB(UpperBb::O(v)) => settings.oaw = v,
             V::A((who, present)) => membership(&mut self.outcome.affected, who, present),
             V::C((who, present)) => membership(&mut settings.allowed_liquidators, who, present),
             V::D((who, present)) => membership(&mut settings.upper_d, who, present),
