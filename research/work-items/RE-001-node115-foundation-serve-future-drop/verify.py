@@ -87,7 +87,7 @@ def shard(c):
     out = []
     for i, w in enumerate(c["windows"]):
         start, sites = w["start"], ", ".join(hex(x) for x in w["call_sites"])
-        out.append(dict(id="node115-fp-serve-future-drop-%x" % start, target="node115", component=w["component"],
+        out.append(dict(id="node115-fp-serve-future-drop-%x" % start, target="node115", component=w["component"], dependency="rust-core",
                         label=("drop_in_place of the node startup async block that serves an axum Router through a hyper Server: state 0 "
                                "drops the Router upvar at +0x0 (drop_in_place::<RouterInner<()>>, 0x2ab04c0), state 3 the Server future "
                                "at +0xc0 (0x2aa9cd0), state byte +0x278; called from %s (%#x) [layout stand-in types]" % (sites, start)),

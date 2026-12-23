@@ -44,3 +44,10 @@ the axum or hyper types, and the callee bodies are not compared here.
 verify.py requires an equal FDE length and equal bytes outside the relocation fields, records each PLT32 field with
 the destination it decodes in 115, and flips every byte outside the fields as a control (25 of 25 rejected).
 Result: 33 bytes, 27 raw equal, 2 relocation fields. No unwind or callee identity claim.
+
+## Owner tag (2026-12-23)
+
+RE-001 `owners.tsv.gz` proves 0x2a98d90 `sysroot:core` (class proved, rule `drop-slot`). Drop glue of node-runtime
+values carries `dependency: rust-core` and keeps component node-runtime (the rule of
+RE-012-node115-node-runtime-function-inventory, "Drop glue tagged rust-core"), so the window now has that tag and is
+not first-party credit. Extent, label, source and evidence are unchanged; `shard()` in verify.py emits the tag.
