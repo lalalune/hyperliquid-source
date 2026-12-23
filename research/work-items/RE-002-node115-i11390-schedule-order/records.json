@@ -1,0 +1,107 @@
+{
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rows": [
+  {
+   "window": "node115-i3929-hse2-22f3160",
+   "address": "0x22f3160",
+   "size": 535,
+   "candidate": "std Once::call_once_force closure, wave2 harness candidate",
+   "source": "research/work-items/RE-002-i3929-harness-same-extent-wave2/bodies.bin",
+   "source_offset": 29913,
+   "target_sha256": "220dc3b0bd0e501946d8866d46010be41c18e45421af0d2d9e19877821c237d0",
+   "source_sha256": "2d8b2db7df23d4915240ab29ff350a83f02f3ed180590cc501e63ecead6aec01",
+   "instructions": [
+    104,
+    104
+   ],
+   "bytes_covered": [
+    535,
+    535
+   ],
+   "raw_differing_bytes": 89,
+   "normalized_sequence_equal": false,
+   "normalized_multiset_equal": true,
+   "only_in_target": [],
+   "only_in_source": [],
+   "positions_out_of_order": 7
+  },
+  {
+   "window": "node115-i3929-hse2-29aef60",
+   "address": "0x29aef60",
+   "size": 766,
+   "candidate": "std HashMap Entry::or_default, wave2 harness candidate",
+   "source": "research/work-items/RE-002-i3929-harness-same-extent-wave2/bodies.bin",
+   "source_offset": 50675,
+   "target_sha256": "afbedd23f819590d394f82aeb7c01a973700664b2f8aa800b5264d01e7e92aa6",
+   "source_sha256": "68151763eb1e1a6c24037690e1836585bb1e718eab72899defa62aed68a28825",
+   "instructions": [
+    162,
+    162
+   ],
+   "bytes_covered": [
+    766,
+    766
+   ],
+   "raw_differing_bytes": 75,
+   "normalized_sequence_equal": false,
+   "normalized_multiset_equal": true,
+   "only_in_target": [],
+   "only_in_source": [],
+   "positions_out_of_order": 4
+  },
+  {
+   "window": "node115-i3929-hse2-144dd50",
+   "address": "0x144dd50",
+   "size": 134,
+   "candidate": "alloc RawVecInner::finish_grow, wave2 harness candidate (16-byte element)",
+   "source": "research/work-items/RE-002-i3929-harness-same-extent-wave2/bodies.bin",
+   "source_offset": 779,
+   "target_sha256": "d6b4c30f817b655f055ff207f0fd6fa597a31cb20a30d4bed116252a0a97ed3e",
+   "source_sha256": "ce31474b8c5fe9bfbe13e81cb44299be545b21f8a0fbaf52b8509d1af8e88856",
+   "instructions": [
+    40,
+    40
+   ],
+   "bytes_covered": [
+    134,
+    134
+   ],
+   "raw_differing_bytes": 10,
+   "normalized_sequence_equal": false,
+   "normalized_multiset_equal": false,
+   "only_in_target": [
+    "shl r14, 6",
+    "shr rcx, 0x3a"
+   ],
+   "only_in_source": [
+    "shl r14, 4",
+    "shr rcx, 0x3c"
+   ],
+   "positions_out_of_order": 2
+  },
+  {
+   "window": "node115-i3929-hse2-144dd50",
+   "address": "0x144dd50",
+   "size": 134,
+   "candidate": "alloc RawVecInner::finish_grow, this probe (Vec of [u64; 8], tikv-jemallocator 0.6.0 logic)",
+   "source": "research/work-items/RE-002-node115-i11390-schedule-order/finish_grow.bin",
+   "source_offset": 0,
+   "target_sha256": "d6b4c30f817b655f055ff207f0fd6fa597a31cb20a30d4bed116252a0a97ed3e",
+   "source_sha256": "8dc0301792d6eb763ae83566382899f5eaaae18770c108ed26c2569bd76b0af0",
+   "instructions": [
+    40,
+    40
+   ],
+   "bytes_covered": [
+    134,
+    134
+   ],
+   "raw_differing_bytes": 15,
+   "normalized_sequence_equal": false,
+   "normalized_multiset_equal": true,
+   "only_in_target": [],
+   "only_in_source": [],
+   "positions_out_of_order": 2
+  }
+ ]
+}

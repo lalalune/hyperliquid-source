@@ -1,0 +1,25 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+node115-i3929-hse2-22f3160 0x22f3160 535 B: 104/104 instructions, raw differing bytes 89, normalized sequence equal False, multiset equal True, 7 positions differ
+  candidate: std Once::call_once_force closure, wave2 harness candidate
+  +0xec target mov qword ptr [rsp + 0x70], 0            candidate xorps xmm0, xmm0
+  +0xf5 target mov byte ptr [rsp + 0x9c], 0             candidate movups xmmword ptr [rsp + 0x40], xmm0
+  +0xfd target xorps xmm0, xmm0                         candidate mov qword ptr [rsp + 0x70], 0
+  +0x100 target movups xmmword ptr [rsp + 0x40], xmm0    candidate mov byte ptr [rsp + 0x9c], 0
+  +0x1c5 target mov rax, qword ptr [rsp]                 candidate mov rdx, qword ptr [rsp + 0x10]
+  +0x1c9 target mov rsi, qword ptr [rsp + 8]             candidate mov rax, qword ptr [rsp]
+  +0x1ce target mov rdx, qword ptr [rsp + 0x10]          candidate mov rsi, qword ptr [rsp + 8]
+node115-i3929-hse2-29aef60 0x29aef60 766 B: 162/162 instructions, raw differing bytes 75, normalized sequence equal False, multiset equal True, 4 positions differ
+  candidate: std HashMap Entry::or_default, wave2 harness candidate
+  +0x126 target mov eax, dword ptr [rsp + 0x70]          candidate movaps xmm0, xmmword ptr [rsp + 0x60]
+  +0x12a target mov dword ptr [rsp + 0x10], eax          candidate movaps xmmword ptr [rsp], xmm0
+  +0x12e target movaps xmm0, xmmword ptr [rsp + 0x60]    candidate mov eax, dword ptr [rsp + 0x70]
+  +0x133 target movaps xmmword ptr [rsp], xmm0           candidate mov dword ptr [rsp + 0x10], eax
+node115-i3929-hse2-144dd50 0x144dd50 134 B: 40/40 instructions, raw differing bytes 10, normalized sequence equal False, multiset equal False, 2 positions differ
+  candidate: alloc RawVecInner::finish_grow, wave2 harness candidate (16-byte element)
+  only in target: ['shl r14, 6', 'shr rcx, 0x3a'] | only in candidate: ['shl r14, 4', 'shr rcx, 0x3c']
+  +0xb target shl r14, 6                               candidate shl r14, 4
+  +0xf target shr rcx, 0x3a                            candidate shr rcx, 0x3c
+node115-i3929-hse2-144dd50 0x144dd50 134 B: 40/40 instructions, raw differing bytes 15, normalized sequence equal False, multiset equal True, 2 positions differ
+  candidate: alloc RawVecInner::finish_grow, this probe (Vec of [u64; 8], tikv-jemallocator 0.6.0 logic)
+  +0x26 target or cl, al                                candidate mov r15d, 1
+  +0x28 target mov r15d, 1                              candidate or cl, al

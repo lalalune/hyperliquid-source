@@ -64,6 +64,13 @@ pub enum GuardError {
     /// `invalid value {} for WeiPriv when visiting i64` (0x448f62), from the
     /// `Wei` reader 0x2f782f0 of the gas auction fields.
     WeiNegative(i64),
+    /// `invalid value {} for SzPriv when visiting i64`.
+    SzNegative(i64),
+    /// `invalid value {} for PxPriv converting to intermediate u64 when
+    /// visiting i64`.
+    PxNegative(i64),
+    /// `invalid value 0 for PxPriv when visiting u64` (or `i64`).
+    PxZero { signed: bool },
     /// `unknown variant `{}`, expected {}` (0x4365be).
     UnknownVariant,
     /// `invalid hex character: {}, at {}` (`User` text): the byte as a char
@@ -94,6 +101,18 @@ impl fmt::Display for GuardError {
             Self::MissingField(name) => write!(f, "missing_field:{name}"),
             Self::DuplicateField(name) => write!(f, "duplicate_field:{name}"),
             Self::WeiNegative(v) => write!(f, "wei_i64:{v}"),
+            Self::SzNegative(v) => {
+                write!(f, "custom:invalid value {v} for SzPriv when visiting i64")
+            }
+            Self::PxNegative(v) => write!(
+                f,
+                "custom:invalid value {v} for PxPriv converting to intermediate u64 when visiting i64"
+            ),
+            Self::PxZero { signed } => write!(
+                f,
+                "custom:invalid value 0 for PxPriv when visiting {}",
+                if *signed { "i64" } else { "u64" }
+            ),
             Self::UnknownVariant => f.write_str("unknown_variant"),
             Self::UserHexChar(c, i) => write!(f, "custom:invalid hex character: {c}, at {i}"),
             Self::HexChar(c, i) => write!(f, "custom:Invalid character {c:?} at position {i}"),
@@ -153,6 +172,8 @@ enum Elements<'a> {
 /// One guard struct: its field names (index order) and how one field is read.
 pub(super) trait Guard: Sized {
     const NAMES: &'static [&'static str];
+    /// Second names accepted as a map key, with the field they select.
+    const ALIASES: &'static [(&'static str, usize)] = &[];
     type Partial: Default;
     /// Reads field `index` from the cursor or from a bin byte.
     fn field(
@@ -335,7 +356,11 @@ fn key<G: Guard>(cursor: &mut Cursor<'_>) -> Result<Option<usize>, GuardError> {
     match token {
         Token::Str | Token::Bin => {
             let name = body(cursor, marker)?;
-            Ok(G::NAMES.iter().position(|n| n.as_bytes() == name))
+            let alias = || G::ALIASES.iter().find(|a| a.0.as_bytes() == name);
+            Ok(G::NAMES
+                .iter()
+                .position(|n| n.as_bytes() == name)
+                .or_else(|| alias().map(|a| a.1)))
         }
         Token::Unsigned(v) => Ok(usize::try_from(v).ok().filter(|&i| i < G::NAMES.len())),
         Token::Array => {
