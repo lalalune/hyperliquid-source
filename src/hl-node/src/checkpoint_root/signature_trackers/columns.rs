@@ -14,6 +14,14 @@ pub(in crate::checkpoint_root) enum Collection {
     Members,
     Names,
     Tags,
+    Heights,
+    Digests,
+    Keyed,
+    Signers,
+    Times,
+    VtgRecords,
+    VtgEntries,
+    Hashes,
 }
 
 impl Collection {
@@ -34,6 +42,16 @@ impl Collection {
             Self::Members => (0, 0, 152, (0, 8, 0, 0, 0x692, 0x698)),             // 0x4507490
             Self::Names => (48, 24, 24, (0, 8, 0x110, 24, 0x21a, 0x220)),         // 0x37c3fe0
             Self::Tags => (32, 24, 24, (0, 8, 0x114, 1, 0x112, 0x120)),           // 0x37c50e0
+            // RE-009-node115-tracker-map-traversal, slots 56 and 57.
+            Self::Heights => (80, 8, 8, (0, 8, 0x60, 72, 0x37a, 0x380)), // 0x51362c0
+            Self::Digests => (96, 32, 32, (0x420, 0x2c0, 0, 64, 0x42a, 0x430)), // 0x513cef0
+            Self::Keyed => (104, 32, 32, (0x160, 0, 0x168, 72, 0x482, 0x488)), // 0x51373b0
+            Self::Signers => (96, 24, 20, (0, 0x320, 8, 72, 0x3fe, 0x400)), // 0x513b200
+            Self::Times => (24, 8, 8, (0, 8, 0x60, 12, 0xe6, 0xe8)),     // 0x5136b10
+            // Slot 32. Hashes and addresses have zero-width values.
+            Self::VtgRecords => (272, 0, 0, (0xbb0, 0xbbc, 0, 272, 0xbba, 0xbc0)), // 0x5137e70
+            Self::VtgEntries => (304, 240, 240, (0xd10, 0x2c0, 0, 64, 0xd1a, 0xd20)), // 0x513ab90
+            Self::Hashes => (32, 32, 32, (0x160, 0, 0x16c, 0, 0x16a, 0x170)),      // 0x513ba50
         };
         let tree = if stride == 0 {
             field.get(..24)?
