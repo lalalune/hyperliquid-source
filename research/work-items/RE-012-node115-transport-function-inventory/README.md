@@ -7,7 +7,7 @@
 - Question: how many functions make up `transport`, so that `total_function_windows` in `research/progress.json`
   is a count with a list behind it?
 - Claim status: the list is an observation of the registry and the owner table at the commit in [offline.log](offline.log).
-  The 9 lead rows are inferences of the owner table and are provisional.
+  The 5 lead rows are inferences of the owner table and are provisional.
 
 ## Rule
 
@@ -28,19 +28,26 @@ counted; they are listed in [excluded.tsv](excluded.tsv) with the registered own
 
 | State | Functions | Bytes |
 | --- | ---: | ---: |
-| Compared, raw-equal | 84 | 48,493 |
-| Compared, equal outside relocation fields | 139 | 65,508 |
+| Compared, raw-equal | 85 | 48,741 |
+| Compared, equal outside relocation fields | 145 | 70,712 |
 | Extent mismatch | 5 | 17,796 |
+| Registered after the committed catalogue | 2 | 634 |
 | Uncompared, owner proved | 1 | 2,760 |
-| Uncompared, owner lead | 8 | 6,161 |
-| **Total** | **237** | **140,718** |
+| Uncompared, owner lead | 5 | 4,066 |
+| **Total** | **243** | **144,709** |
 
-60 owner-table rows (78,823 B) are registered under another component or as dependency code and are excluded.
-They include the exact copies `0x422eac0` and `0x422ecc0`, now registered as `evm`, and the 24 `GossipPriorityGasAuction`
+61 owner-table rows (80,640 B) are registered under another component or as dependency code and are excluded.
+They include the 24 `GossipPriorityGasAuction`
 and `GossipPriorityGasAuctionChange` windows that
 [RE-012-node115-transport-owner-corrections](../RE-012-node115-transport-owner-corrections/README.md) moved to orderbook
 and action-wire. 11 more owner-table rows (22,275 B) were reviewed and reassigned; they are listed in
 [reassigned.tsv](reassigned.tsv) and excluded (see below).
+
+The exact copies `0x422eac0` and `0x422ecc0` (278 B) are counted above because the registry now places them in
+`transport`, but that placement is wrong: they are node115-base `read_from_file` error closures
+(`src/node115-base/src/file_read.rs`) called only by `0x422e410` (foundation, `read_from_file<AbciStateDe>`) and
+`0x422e730` (evm, `read_from_file<LtHashes>`). The copy registration falls back to its source window's owner when
+callers disagree. They are left for that registration to re-place (see review_refs.py output in offline.log).
 
 The five extent mismatches are `0x5ab4390`, `0x2b788e0`, `0x5ab2e60`, `0x5ab2680` and `0x4772530`. The proved
 uncompared function is `0x5a35480` (`net_utils/src/channel.rs:117`). `0x3f95240`, a `GossipPriorityGasAuctionChange` JSON
@@ -74,7 +81,7 @@ Observations and the inference drawn from them:
 ## Limits
 
 - The owner table assigns only functions with some evidence. A transport function whose owner is `unknown` there is
-  missing from this list, so 237 is not proven to be closed. Generic `net_utils` code instantiated with another
+  missing from this list, so 243 is not proven to be closed. Generic `net_utils` code instantiated with another
   crate's types is counted only when the registry or the owner table puts it here.
 - Direct-call check of that gap ([unknown_callers.py](unknown_callers.py), output in [offline.log](offline.log)): of the
   owner-table functions with owner `unknown` and no window, 6 (4,854 B) have any direct caller owned by transport, and
