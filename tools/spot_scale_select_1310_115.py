@@ -278,10 +278,14 @@ def _anchors(body, start, anchors, label):
 
 
 def check_body(body):
+    if type(body) is not bytes:
+        raise ValueError('check_body requires an exact bytes body operand')
     return _anchors(body, START, SUBJECT_ANCHORS, 'Subject')
 
 
 def check_helper_body(body):
+    if type(body) is not bytes:
+        raise ValueError('check_helper_body requires an exact bytes body operand')
     return _anchors(body, HSTART, HELPER_ANCHORS, 'Helper')
 
 
@@ -462,6 +466,8 @@ def helper_model(idx, pair_count, pair_first, tag, tag1_target,
 
 
 def check_window(body, start, site):
+    if type(body) is not bytes:
+        raise ValueError('check_window requires an exact bytes body operand')
     """Check one caller excerpt window: it must decode fully and end in
     the direct call to the subject."""
     instructions = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(body, start))
@@ -487,6 +493,8 @@ def _choose_window(read, site):
 
 
 def produce(data=None):
+    if data is not None and type(data) is not bytes:
+        raise ValueError('produce requires an exact bytes data operand')
     data = TARGET.read_bytes() if data is None else data
     if hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('Node115 digest mismatch')
@@ -724,14 +732,24 @@ def produce(data=None):
 
 
 def canonical_export(raw):
+    if type(raw) is not bytes:
+        raise ValueError('canonical_export requires an exact bytes raw operand')
     # Text-only trailing whitespace; original instruction bytes remain unchanged.
     return b'\n'.join(line.rstrip() for line in raw.splitlines()) + b'\n'
 
 
-def main():
+def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+        raise ValueError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     result = produce()
     expected = json.dumps(result, indent=2, sort_keys=True) + '\n'
     if args.write:
