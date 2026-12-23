@@ -1,0 +1,46 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -11,12 +11,15 @@
+ }
+ pub fn grow64(v: &mut Vec<u64>, n: usize) { v.reserve(n) }
+ pub fn grow24(v: &mut Vec<[u8; 24]>, n: usize) { v.reserve(n) }
+-pub async fn client_get_tls(uri: hyper::Uri) -> usize {
++type Failure = Box<dyn std::error::Error + Send + Sync>;
++pub async fn client_get_tls(uri: hyper::Uri) -> Result<usize, Failure> {
+     let c: Client<hyper_tls::HttpsConnector<hyper::client::HttpConnector>, Body> = Client::builder().build(hyper_tls::HttpsConnector::new());
+-    match c.get(uri).await { Ok(r) => hyper::body::to_bytes(r.into_body()).await.map(|b| b.len()).unwrap_or(0), Err(_) => 0 }
++    let response = c.get(uri).await.map_err(|err| c.box_error(err))?;
++    Ok(hyper::body::to_bytes(response.into_body()).await?.len())
+ }
+-pub async fn client_req_tls(uri: hyper::Uri, body: Vec<u8>) -> usize {
++pub async fn client_req_tls(uri: hyper::Uri, body: Vec<u8>) -> Result<usize, Failure> {
+     let c: Client<hyper_tls::HttpsConnector<hyper::client::HttpConnector>, Body> = Client::builder().build(hyper_tls::HttpsConnector::new());
+     let req = Request::post(uri).body(Body::from(body)).unwrap();
+-    match c.request(req).await { Ok(r) => hyper::body::to_bytes(r.into_body()).await.map(|b| b.len()).unwrap_or(0), Err(_) => 0 }
++    let response = c.request(req).await.map_err(|err| c.box_error(err))?;
++    Ok(hyper::body::to_bytes(response.into_body()).await?.len())
+ }
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -4,6 +4,6 @@
+ use std::hint::black_box as bb;
+ fn main() {
+     let rt = tokio::runtime::Runtime::new().unwrap();
+-    if bb(std::env::args().count()) > 7 { println!("{}", rt.block_on(hl_hf_probe::client_get_tls(bb("https://127.0.0.1:1/".parse().unwrap())))); println!("{}", rt.block_on(hl_hf_probe::client_req_tls(bb("https://127.0.0.1:1/".parse().unwrap()), vec![1]))); }
++    if bb(std::env::args().count()) > 7 { println!("{}", rt.block_on(hl_hf_probe::client_get_tls(bb("https://127.0.0.1:1/".parse().unwrap()))).unwrap_or_default()); println!("{}", rt.block_on(hl_hf_probe::client_req_tls(bb("https://127.0.0.1:1/".parse().unwrap()), vec![1])).unwrap_or_default()); }
+     let mut a = Vec::new(); hl_hf_probe::grow64(&mut a, bb(3)); let mut c = Vec::new(); hl_hf_probe::grow24(&mut c, bb(3)); println!("{} {}", a.capacity(), c.capacity());
+ }
+--- a/hyper-fork/src/client/client.rs
++++ b/hyper-fork/src/client/client.rs
+@@ -1420,3 +1420,11 @@
+         );
+     }
+ }
++
++impl<C, B> Client<C, B> {
++    /// Probe-only conversion for request errors.
++    #[inline(never)]
++    pub fn box_error(&self, err: crate::Error) -> Box<dyn StdError + Send + Sync> {
++        Box::new(err)
++    }
++}
