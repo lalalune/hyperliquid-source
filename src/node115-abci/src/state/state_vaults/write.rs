@@ -2,7 +2,7 @@
 //! (borrowed). See RE-010-node115-vault-withdrawal/vault-write.
 use node115_checkpoint_clock_text::render_checkpoint_clock;
 
-use super::super::state_maps::hex;
+use super::super::state_maps::{UserMap, hex};
 use super::{DateTime, User, VaultLockups, VaultRelationship, VaultStatus, append_lockup_duration};
 
 /// Local limits when encoding a caller-constructed Vault.
@@ -21,6 +21,26 @@ pub fn encode_vault(vault: &VaultLockups, named: bool) -> Result<Vec<u8>, VaultW
         named,
     };
     writer.vault(vault)?;
+    Ok(writer.bytes)
+}
+
+/// Encode the value of Locus.vlt for the named checkpoint callback.
+/// Its enclosing writer supplies the key. Both state variants call
+/// 0x5673e00, which emits a sorted array of address and Vault pairs.
+/// See RE-010-node115-vault-withdrawal/vlt-write.
+pub fn encode_checkpoint_vaults(
+    vaults: &UserMap<VaultLockups>,
+) -> Result<Vec<u8>, VaultWriteError> {
+    let mut writer = Writer {
+        bytes: Vec::new(),
+        named: true,
+    };
+    writer.array(vaults.len())?;
+    for (key, vault) in vaults {
+        writer.bytes.push(0x92);
+        writer.user(key);
+        writer.vault(vault)?;
+    }
     Ok(writer.bytes)
 }
 

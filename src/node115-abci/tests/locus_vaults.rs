@@ -3,7 +3,7 @@ use node115_abci::state::named_checkpoint::{CheckpointField, encode_named_checkp
 use node115_abci::state::state_file::{LOCUS_FIELDS, read_state_file};
 use node115_abci::state::state_guards::GuardError;
 use node115_abci::state::state_records::User;
-use node115_abci::state::state_vaults::read_vault_lockups;
+use node115_abci::state::state_vaults::{encode_checkpoint_vaults, read_vault_lockups};
 
 const VAULTS: &str = include_str!(
     "../../../research/work-items/RE-010-node115-vault-withdrawal/vault-rows/records.tsv"
@@ -55,6 +55,17 @@ fn checkpoint(vlt: &[u8]) -> Vec<u8> {
     .unwrap()
 }
 
+fn specifications(column: &str) -> Vec<(User, usize)> {
+    column
+        .split(',')
+        .filter(|s| *s != "-")
+        .map(|s| {
+            let (id, index) = s.split_once(':').unwrap();
+            (key(id.parse().unwrap()), index.parse().unwrap())
+        })
+        .collect()
+}
+
 #[test]
 fn both_collection_encodings_preserve_keys_clocks_and_error_order() {
     assert_eq!(LOCUS_FIELDS[12], "vlt");
@@ -62,14 +73,7 @@ fn both_collection_encodings_preserve_keys_clocks_and_error_order() {
     let mut counts = [0; 3];
     for line in CASES.lines().skip(1) {
         let fields: Vec<_> = line.split('\t').collect();
-        let specs: Vec<_> = fields[1]
-            .split(',')
-            .filter(|s| *s != "-")
-            .map(|s| {
-                let (id, index) = s.split_once(':').unwrap();
-                (key(id.parse().unwrap()), index.parse().unwrap())
-            })
-            .collect();
+        let specs = specifications(fields[1]);
         let encoded = field(fields[0] == "map", &specs, &rows);
         let bytes = checkpoint(&encoded);
         let state = read_state_file(&bytes).unwrap();
@@ -120,4 +124,43 @@ fn manually_supplied_state_must_bound_the_field() {
     );
     state.locus.fields[12] = Some(&[0x90, 0xc0]);
     assert_eq!(read_vault_lockups(&state), Err(GuardError::Desync(1)));
+}
+
+#[test]
+fn checkpoint_value_matches_both_vlt_field_writers() {
+    let vaults = include_str!(
+        "../../../research/work-items/RE-010-node115-vault-withdrawal/vault-write/values.tsv"
+    );
+    let cases = include_str!(
+        "../../../research/work-items/RE-010-node115-vault-withdrawal/vlt-write/fields.tsv"
+    );
+    let rows: Vec<Vec<_>> = vaults
+        .lines()
+        .map(|s| s.split('\t').skip(1).collect())
+        .collect();
+    let mut counts = [0; 2];
+    for line in cases.lines().skip(1) {
+        let cols: Vec<_> = line.split('\t').collect();
+        let specs = specifications(cols[1]);
+        let input = field(cols[0] == "map", &specs, &rows);
+        let file = checkpoint(&input);
+        let state = read_state_file(&file).unwrap();
+        let records = read_vault_lockups(&state).unwrap();
+        let encoded = encode_checkpoint_vaults(&records).unwrap();
+        let target: Vec<_> = (0..cols[3].len())
+            .step_by(2)
+            .map(|i| u8::from_str_radix(&cols[3][i..i + 2], 16).unwrap())
+            .collect();
+        assert_eq!(&target[..4], b"\xa3vlt");
+        assert_eq!(&target[4..], encoded, "{} {}", cols[0], cols[2]);
+        let saved = checkpoint(&encoded);
+        let restored = read_state_file(&saved).unwrap();
+        assert_eq!(restored.locus.fields[12], Some(encoded.as_slice()));
+        let second = read_vault_lockups(&restored).unwrap();
+        assert_eq!(records, second);
+        assert_eq!(encode_checkpoint_vaults(&second).unwrap(), encoded);
+        counts[0] += 1;
+        counts[1] += records.len();
+    }
+    assert_eq!(counts, [10, 170]);
 }
