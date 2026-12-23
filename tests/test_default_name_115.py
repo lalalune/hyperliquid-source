@@ -368,6 +368,68 @@ def test_hash_strided_view():
               "contiguous hash view hashes identically")
 
 
+
+def test_pinned_constants_refused_0545():
+    # GLOBAL_TEXT/GLOBAL_LEN rebound made another
+    # name the default every consumer compares
+    # against, GLOBAL_ADDR/DTOR_GOT rebound made the
+    # initializer register another destructor for
+    # another global, CANONICAL/BASIC_STATISTICS
+    # spellings rebound flipped the install/fresh
+    # gates, MAP_HASH_SEED/MAP_LINEAR_LIMIT rebound
+    # hashed/walked the map another way, a narrowed
+    # MASK64 read name lengths at another width, and
+    # TWIN_HOLDER_OFFSETS mutated in place spelled
+    # another holder offset. The dict could be
+    # mutated in place and the names rebound or
+    # deleted unchecked.
+    names = ('DIGEST', 'GLOBAL_ADDR', 'GLOBAL_TEXT', 'GLOBAL_LEN', 'GLOBAL_BUFFER_ADDR', 'INITIALIZER', 'INIT_ARRAY_BASE', 'INIT_ARRAY_ENTRIES', 'INIT_ARRAY_SLOT', 'DSO_HANDLE', 'DTOR_GOT', 'CREATE_HOST', 'RESOLVER_HOST', 'TWIN_A', 'TWIN_B', 'MATCHER_WRAPPER', 'RELEASE_HOST', 'STRING_EQUAL', 'MAP_FIND_NAME', 'KIND_VALIDATOR', 'KIND_VALIDATOR_JUMP_TABLE', 'KIND_COUNT', 'ONCE_INIT_CREATE', 'ONCE_INIT_RELEASE', 'CANONICAL_NAME', 'FIND_ENTRY', 'FIND_NORM', 'MATCHER', 'STATUS_BUILDER', 'EMPTY_LITERAL', 'RESET_MESSAGE', 'RESET_MESSAGE_LEN', 'CANONICAL_TEXT', 'CANONICAL_LEN', 'BASIC_STATISTICS_TEXT', 'BASIC_STATISTICS_LEN', 'CONTROL_COUNTS', 'MAP_LINEAR_LIMIT', 'MAP_HASH_SEED', 'MASK64', 'TWIN_ENTRIES', 'TWIN_HOLDER_OFFSETS')
+    saved = {name: getattr(m, name) for name in names}
+    try:
+        for field in names:
+            setattr(m, field, 0)
+            try:
+                m.is_default_name(b"nullptr", 7)
+            except ValueError as exc:
+                check("not the pinned value" in str(exc),
+                      "tampered %s named" % field)
+            else:
+                check(False, "tampered %s accepted" % field)
+            finally:
+                setattr(m, field, saved[field])
+        twin_a = saved['TWIN_A']
+        m.TWIN_HOLDER_OFFSETS[twin_a] = 0
+        try:
+            m.initialize_default_name()
+        except ValueError as exc:
+            check("not the pinned value" in str(exc),
+                  "mutated TWIN_HOLDER_OFFSETS named")
+        else:
+            check(False, "mutated TWIN_HOLDER_OFFSETS accepted")
+        finally:
+            m.TWIN_HOLDER_OFFSETS[twin_a] = 0x630
+        del m.GLOBAL_TEXT
+        try:
+            m.create_host_decision(b"nullptr", 7)
+        except ValueError as exc:
+            check("not the pinned value" in str(exc),
+                  "deleted GLOBAL_TEXT named")
+        else:
+            check(False, "deleted GLOBAL_TEXT accepted")
+    finally:
+        for name, value in saved.items():
+            setattr(m, name, value)
+    check(m.is_default_name(b"nullptr", 7),
+          "intact constants still spell the default")
+    check(not m.is_default_name(b"nullpex", 7),
+          "intact constants still refuse another name")
+    s, atexit = m.initialize_default_name()
+    eq(s.bytes(), b"nullptr", "intact initializer bytes")
+    eq(atexit["arg"], 0x6508980, "intact initializer global")
+    eq(m.create_host_decision(b"nullptr", 7), "release",
+       "intact create-host gate")
+
+
 def main():
     test_initializer()
     test_is_default_name()
@@ -381,6 +443,7 @@ def main():
     test_find_sites()
     test_exact_name_shapes()
     test_hash_strided_view()
+    test_pinned_constants_refused_0545()
     print("all %d tests passed" % CHECKS[0])
     return 0
 
