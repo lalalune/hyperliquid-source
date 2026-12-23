@@ -238,11 +238,13 @@ class GrowableVector:
 class StdFunction:
     """A libstdc++ std::function over a stateless lambda: 16 bytes
     of functor storage (all zeros here), a manager at +0x10 and
-    an invoker at +0x18.  Manager ops (pinned by PR #4028):
-    0 stores the typeinfo address at *to; 1 stores from at *to
-    (functor clone); 2 and 3 return False with no memory effect
-    (the effective clone is the bitwise pair copy; destroy is a
-    no-op for stateless lambdas)."""
+    an invoker at +0x18.  Manager ops (0x6201000, 0x62009a0,
+    0x62009d0, 0x6200a00): 0 stores the typeinfo address at *to;
+    1 stores the source address itself at *to
+    (``mov %rsi,(%rdi)``); 2 copies the functor qword *from to
+    *to in the register manager 0x6201000 only (0x620101d) and is
+    a no-op in the three creator managers; 3 and every other op
+    are no-ops.  All of them return with eax zeroed."""
 
     def __init__(self, functor, manager, invoker, typeinfo,
                  target=None):
@@ -261,19 +263,20 @@ class StdFunction:
         return self.target(*args)
 
     def manager_call(self, to, from_, op):
+        # edx: `test %edx,%edx` / `cmp $0x1,%edx` / `cmp $0x2,%edx`.
+        op &= 0xFFFFFFFF
         if op == 0:
             to[0] = self.typeinfo
-            return True
-        if op == 1:
+        elif op == 1:
+            to[0] = from_
+        elif op == 2 and self.manager == REGISTER_MANAGER:
             to[0] = from_[0]
-            return True
-        if op in (2, 3):
-            return False
-        raise ValueError("unknown manager op %d" % op)
+        # Every path leaves through `xor %eax,%eax; ret`.
+        return False
 
     def clone(self):
-        """Bitwise copy of the (manager, invoker) pair; the
-        manager op 2 call the compiler emits is a no-op."""
+        """Bitwise copy of the (manager, invoker) pair; manager
+        op 2 copies the functor (a no-op for the creators)."""
         # The clone is the same std::function value, so it keeps
         # the bound target invoke() dispatches to; dropping it
         # made every clone raise "no target bound" instead.
