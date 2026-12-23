@@ -17,6 +17,18 @@ that address in the model.
 INLINE = "struct+0x08"
 MASK64 = (1 << 64) - 1
 
+def _pinned(name, expected):
+    # INLINE is the struct's own +0x08 address the
+    # reset stores at +0x18/+0x20, and MASK64 the
+    # qword width of capacities, field28 and the
+    # saved first-object base: rebound, the reset
+    # spelled another sentinel or the acquire
+    # argument and delete sizes were byte-masked.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 
 class ModelError(ValueError):
     """Raised on null or malformed model inputs (stated openly)."""
@@ -67,6 +79,8 @@ class ChainString:
 
     def dispose(self, trace):
         _exact_shape(self, ChainString, "string")
+        _pinned('INLINE', "struct+0x08")
+        _pinned('MASK64', (1 << 64) - 1)
         if _inline_flag(self.inline):
             return
         capacity = _exact(self.capacity, "string capacity", MASK64)
@@ -123,6 +137,8 @@ def run(first_object, second_object, third_value, fourth_struct,
     be an integer base. This input check is a harness precondition.
     Integer return values on the acquired path model the bits in EAX.
     """
+    _pinned('INLINE', "struct+0x08")
+    _pinned('MASK64', (1 << 64) - 1)
     if fourth_struct is None or second_object is None:
         raise ModelError("null struct or second object")
     first_object = _exact(first_object, "first object", MASK64)
