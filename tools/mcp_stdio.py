@@ -104,6 +104,13 @@ class JsonLineReader:
             self.lines.put(error)
 
     def receive(self, request_id, timeout=60):
+        # The read is deadline-bound: a bool/str timeout crashed raw
+        # or aliased 1, and NaN/infinity spell no deadline at all
+        # (infinity waits forever). Refuse statically, without
+        # formatting the rejected value; a negative finite timeout
+        # keeps the existing already-expired deadline behaviour.
+        if type(timeout) not in (int, float) or not math.isfinite(timeout):
+            raise ValueError('timeout must be a finite exact number')
         deadline = time.monotonic() + timeout
         while True:
             remaining = deadline - time.monotonic()
