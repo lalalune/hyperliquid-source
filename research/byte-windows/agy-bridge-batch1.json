@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-agy-bridge-b1-cache-lookup-154ad50",
+      "label": "Bridge cached address lookup via LazyLock<parking_lot::Mutex<BTreeMap<Chain, BTreeMap<u128, [u8; 20]>>>> (0x154ad50)",
+      "component": "bridge",
+      "target": "node115",
+      "start": 22326608,
+      "end": 22327197,
+      "target_body_sha256": "3cc2483847b6ff762087f9182232a7fcd1f888c415631882e2235d7f649ef092",
+      "source": {
+        "path": "research/work-items/RE-011-node115-agy-bridge-batch1/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 589,
+        "body_sha256": "c0e49b521fd1523eecb5d23174fc49584a6581e82988d68a6f8281e85e316f2f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes clean-room rebuild (0 non-relocation diffs)",
+      "evidence": "research/work-items/RE-011-node115-agy-bridge-batch1/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-node115-agy-bridge-batch1/records.json",
+        "pointer": [
+          "functions",
+          "0x154ad50",
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-agy-bridge-b1-validator-set-update-3675e90",
+      "label": "Bridge ValidatorSet::to_update descending-power converter (0x3675e90)",
+      "component": "bridge",
+      "target": "node115",
+      "start": 57106064,
+      "end": 57107337,
+      "target_body_sha256": "2ee63b0d2fedcc63f4b67377a34787cb1c49b3ad1b4c2206351d4017e8276c34",
+      "source": {
+        "path": "research/work-items/RE-011-node115-agy-bridge-batch1/bodies.bin",
+        "encoding": "binary",
+        "offset": 589,
+        "length": 1273,
+        "body_sha256": "5873ce5152fe95f21dece11aa10887f6aec4314b16552408370f81f248608d8b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes clean-room rebuild (0 non-relocation diffs)",
+      "evidence": "research/work-items/RE-011-node115-agy-bridge-batch1/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-node115-agy-bridge-batch1/records.json",
+        "pointer": [
+          "functions",
+          "0x3675e90",
+          "relocations"
+        ]
+      }
+    }
+  ]
+}
