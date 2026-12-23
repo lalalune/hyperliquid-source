@@ -1,0 +1,65 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+two probe builds agree outside their fields
+1497040..1497c54 3092 B raw_equal 2874, equal outside 58 fields
+  +213 0x64df568 {'got_import': 'memmove'}
+  +259 0x64df568 {'got_import': 'memmove'}
+  +364 0x64df480 {'got_target': '0x6355830', 'got_symbol': '_rjem_malloc', 'callee_window': 'node115-native-w3-tls-0315'}
+  +524 0x64df508 {'got_import': 'memcpy'}
+  +550 0x64df508 {'got_import': 'memcpy'}
+  +645 0x64df568 {'got_import': 'memmove'}
+  +1015 0x64df480 {'got_target': '0x6355830', 'got_symbol': '_rjem_malloc', 'callee_window': 'node115-native-w3-tls-0315'}
+  +1170 0x64df508 {'got_import': 'memcpy'}
+  +1279 0x64df508 {'got_import': 'memcpy'}
+  +1404 0x64df568 {'got_import': 'memmove'}
+  +1454 0x64df568 {'got_import': 'memmove'}
+  +1514 0x64df568 {'got_import': 'memmove'}
+  +1841 0x64df480 {'got_target': '0x6355830', 'got_symbol': '_rjem_malloc', 'callee_window': 'node115-native-w3-tls-0315'}
+  +2120 0x64df568 {'got_import': 'memmove'}
+  +2167 0x64df568 {'got_import': 'memmove'}
+  +2225 0x64df568 {'got_import': 'memmove'}
+  +2549 0x63f8368 {'location': 'library/alloc/src/collections/btree/node.rs:1232:35'}
+  +2565 0x64df570 {'got_target': '0x16817e0', 'got_symbol': 'slice_index_fail', 'callee_body': 'equal outside its own fields', 'callee_size': 200}
+  +2577 0x63f8380 {'location': 'library/alloc/src/collections/btree/node.rs:1299:36'}
+  +2598 0x64df570 {'got_target': '0x16817e0', 'got_symbol': 'slice_index_fail', 'callee_body': 'equal outside its own fields', 'callee_size': 200}
+  +2610 0x45c089 {'literal': 'assertion failed: edge.height == self.node.height - 1'}
+  +2617 0x63f8398 {'location': 'library/alloc/src/collections/btree/node.rs:1027:9'}
+  +2628 0x64df730 {'got_target': '0x1680e60', 'got_symbol': 'panic', 'callee_body': 'equal outside its own fields', 'callee_size': 18}
+  +2649 0x64df490 {'got_target': '0x141e251', 'got_symbol': 'handle_alloc_error', 'callee_body': 'equal outside its own fields', 'callee_size': 19}
+  +2661 0x45c061 {'literal': 'assertion failed: src.len() == dst.len()'}
+  +2668 0x63f8350 {'location': 'library/alloc/src/collections/btree/node.rs:1876:5'}
+  +2684 0x64df730 {'got_target': '0x1680e60', 'got_symbol': 'panic', 'callee_body': 'equal outside its own fields', 'callee_size': 18}
+  +2699 0x63f8368 {'location': 'library/alloc/src/collections/btree/node.rs:1232:35'}
+  +2725 0x64df570 {'got_target': '0x16817e0', 'got_symbol': 'slice_index_fail', 'callee_body': 'equal outside its own fields', 'callee_size': 200}
+  +2743 0x64df490 {'got_target': '0x141e251', 'got_symbol': 'handle_alloc_error', 'callee_body': 'equal outside its own fields', 'callee_size': 19}
+  +2755 0x63f82a8 {'location': 'library/alloc/src/collections/btree/map/entry.rs:416:46'}
+  +2761 0x64df830 {'got_target': '0x1680c10', 'got_symbol': 'unwrap_failed', 'callee_body': 'equal outside its own fields', 'callee_size': 25}
+  +2779 0x64df490 {'got_target': '0x141e251', 'got_symbol': 'handle_alloc_error', 'callee_body': 'equal outside its own fields', 'callee_size': 19}
+  +2788 0x63f8308 {'location': 'library/alloc/src/collections/btree/node.rs:240:77'}
+  +2794 0x64df830 {'got_target': '0x1680c10', 'got_symbol': 'unwrap_failed', 'callee_body': 'equal outside its own fields', 'callee_size': 25}
+  +2803 0x63f82d8 {'location': 'library/alloc/src/collections/btree/node.rs:694:9'}
+  +2815 0x45bfd3 {'literal': 'assertion failed: edge.height == self.height - 1'}
+  +2824 0x63f82f0 {'location': 'library/alloc/src/collections/btree/node.rs:698:9'}
+  +2836 0x4585c0 {'literal': 'assertion failed: idx < CAPACITY'}
+  +2842 0x64df730 {'got_target': '0x1680e60', 'got_symbol': 'panic', 'callee_body': 'equal outside its own fields', 'callee_size': 18}
+  +2860 0x64df4a0 {'got_target': '0x635de30', 'got_symbol': '_rjem_sdallocx', 'callee_window': 'node115-native-w3-tls-0320'}
+  +2880 0x148a950 {'callee_size': 130, 'callee_body': 'equal outside its own fields', 'probe_symbol': '_ZN4core3ptr70drop_in_place$LT$alloc..boxed..Box$LT$dyn$u20$core..fmt..Debug$GT$$GT$'}
+  +2891 0x64df4c0 {'got_target': '0x1680cab', 'got_symbol': 'panic_in_cleanup', 'callee_body': 'equal outside its own fields', 'callee_size': 20}
+  +2917 0x148a950 {'callee_size': 130, 'callee_body': 'equal outside its own fields', 'probe_symbol': '_ZN4core3ptr70drop_in_place$LT$alloc..boxed..Box$LT$dyn$u20$core..fmt..Debug$GT$$GT$'}
+  +2928 0x64df4c0 {'got_target': '0x1680cab', 'got_symbol': 'panic_in_cleanup', 'callee_body': 'equal outside its own fields', 'callee_size': 20}
+  +2944 0x148a950 {'callee_size': 130, 'callee_body': 'equal outside its own fields', 'probe_symbol': '_ZN4core3ptr70drop_in_place$LT$alloc..boxed..Box$LT$dyn$u20$core..fmt..Debug$GT$$GT$'}
+  +2960 0x64df4a0 {'got_target': '0x635de30', 'got_symbol': '_rjem_sdallocx', 'callee_window': 'node115-native-w3-tls-0320'}
+  +2971 0x148a950 {'callee_size': 130, 'callee_body': 'equal outside its own fields', 'probe_symbol': '_ZN4core3ptr70drop_in_place$LT$alloc..boxed..Box$LT$dyn$u20$core..fmt..Debug$GT$$GT$'}
+  +2979 0x64df4c0 {'got_target': '0x1680cab', 'got_symbol': 'panic_in_cleanup', 'callee_body': 'equal outside its own fields', 'callee_size': 20}
+  +2985 0x64df4c0 {'got_target': '0x1680cab', 'got_symbol': 'panic_in_cleanup', 'callee_body': 'equal outside its own fields', 'callee_size': 20}
+  +3010 0x148a950 {'callee_size': 130, 'callee_body': 'equal outside its own fields', 'probe_symbol': '_ZN4core3ptr70drop_in_place$LT$alloc..boxed..Box$LT$dyn$u20$core..fmt..Debug$GT$$GT$'}
+  +3018 0x64df4c0 {'got_target': '0x1680cab', 'got_symbol': 'panic_in_cleanup', 'callee_body': 'equal outside its own fields', 'callee_size': 20}
+  +3036 0x148a270 {'callee_size': 130, 'callee_body': 'equal outside its own fields', 'probe_symbol': '_ZN4core3ptr97drop_in_place$LT$$LP$probe..CrateName$C$alloc..boxed..Box$LT$dyn$u20$core..fmt..Debug$GT$$RP$$GT$'}
+  +3052 0x64df4a0 {'got_target': '0x635de30', 'got_symbol': '_rjem_sdallocx', 'callee_window': 'node115-native-w3-tls-0320'}
+  +3068 0x148a950 {'callee_size': 130, 'callee_body': 'equal outside its own fields', 'probe_symbol': '_ZN4core3ptr70drop_in_place$LT$alloc..boxed..Box$LT$dyn$u20$core..fmt..Debug$GT$$GT$'}
+  +3076 0x63f0a50 {'plt': '_Unwind_Resume'}
+  +3082 0x64df4c0 {'got_target': '0x1680cab', 'got_symbol': 'panic_in_cleanup', 'callee_body': 'equal outside its own fields', 'callee_size': 20}
+  +3088 0x64df4c0 {'got_target': '0x1680cab', 'got_symbol': 'panic_in_cleanup', 'callee_body': 'equal outside its own fields', 'callee_size': 20}
+controls: every unmasked bit-0 flip and a one-byte VA shift rejected
+totals {'windows': 1, 'bytes': 3092}
+records.json and bodies.bin reproduce
