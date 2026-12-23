@@ -27,16 +27,16 @@ relocation field is resolved in the target.
   It reads a map, or an array of pairs, into a `BTreeMap`. A repeated name replaces the earlier address.
 - A key is read as text by 0x14ae7a0 and passed to 0x1546aa0, which returns 16 bytes. Keys are ordered as one unsigned 128-bit number.
 - A value is 20 bytes. It is read by 0x14aa290 with the public `impl-serde` 0.4 function `deserialize_check_len` and an exact length of
-  20, so text needs 40 hexadecimal digits. The value is moved once more than `primitive_types::H160` alone would need: a newtype
-  around H160 gives the target's body, a bare H160 does not (2,349 against 2,814 bytes in the 16-unit build).
+  20, so text needs 40 hexadecimal digits. The value is a newtype around `primitive_types::H160` here, which gives the target's
+  body. The same program with a bare H160 gives 2,205 bytes in place of 2,814.
 
 ## Implementation
 
 - [names](harness/names/src/lib.rs) holds the key, the value and both readers; rmp-serde 1.3.0, serde 1.0.229 and primitive-types 0.12.2
   are the public crates already vendored in this repository. `ShortString::new` is a stand-in for 0x1546aa0: only the call is compared.
 - [other.rs](harness/names/src/other.rs) reads addresses in five further containers. With it and two codegen units, `BTreeMap::insert` lands
-  in the unit of its caller and is inlined, while `VacantEntry::insert_entry` stays a call, as in #115. Without it the reader has 2,540
-  bytes in place of 2,814 for 2 to 32 units.
+  in the unit of its caller and is inlined, while `VacantEntry::insert_entry` stays a call, as in #115. A program with only the MessagePack
+  reader gives 2,540 bytes for each of 2, 3, 4, 5, 6, 8, 16 and 32 units.
 - [build.sh](build.sh): rustc 1.95.0, opt-level 3, overflow checks, ThinLTO, v0 symbol names. Two builds in separate directories give
   identical bodies.
 - [census.py](census.py) resolves each field from the target. Calls must land on one function start (or the import of the same
