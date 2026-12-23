@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Compare, register and recheck thirteen content readers of node #115.
+"""Compare, register and recheck nineteen readers and drops of node #115.
 
 check.py --build OUT [--write]   compare the objects build.sh left in OUT; with --write, store them
 check.py [--register]            recheck the stored bodies, frames and callees (and write the registry shard)
 Selection, relocation referents, corruption controls and registration are those of RE-008-fam-a-order-decoders.
 """
-import argparse, collections, hashlib, importlib.util, json, runpy
+import argparse, collections, hashlib, importlib.util, json, re, runpy
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -26,6 +26,11 @@ COPIES = ((0x3a30950, 0x56cfd70), (0x201d130, 0x3a95460, 0x56e71a0), (0x210afd0,
 
 def sha(b):
     return hashlib.sha256(b).hexdigest()
+
+
+def plain(symbol):
+    """Legacy names end in a hash of the build directory."""
+    return re.sub(r'::h[0-9a-f]{16}\b', '', symbol)
 
 
 def functions(folder):
@@ -53,7 +58,7 @@ def callees(t, funcs, fn, start):
             continue
         size = t.fde[dst] - dst
         best = min((abs(len(b) - size), compare_masked(b, t.read(dst, size), r) if len(b) == size else -1, len(b)) for b, r in funcs[sym.name])
-        row = {'symbol': base.demangle([sym.name])[0][:240], 'target_size': size, 'built_size': best[2],
+        row = {'symbol': plain(base.demangle([sym.name])[0])[:240], 'target_size': size, 'built_size': best[2],
                'fixed_differences': best[1] if best[1] >= 0 else None}
         assert out.setdefault(hex(dst), row) == row, hex(dst)
     return out
@@ -91,7 +96,7 @@ def compare(out):
             r = census.byte_progress.compare(body, target, rel)
             assert r['relocation_qualified']
             windows.append({'start': a, 'end': t.fde[a], 'component': rec['component'], 'record': rec['type'], 'build': rec['build'],
-                            'symbol': name[:400], 'offset': where[body], 'body_sha256': sha(body), 'target_body_sha256': sha(target),
+                            'symbol': plain(name)[:400], 'offset': where[body], 'body_sha256': sha(body), 'target_body_sha256': sha(target),
                             'raw_equal_bytes': r['raw_equal_bytes'], 'operands': dict(sorted(counts.items())), 'relocations': rel})
             extra[hex(a)] = {'cie': cie.hex(), 'cfi': cfi.hex(), 'lsda': None if lsda is None else lsda.hex(), 'callees': callees(t, funcs, f, a)}
     order = sorted(windows, key=lambda w: w['start'])
