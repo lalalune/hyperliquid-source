@@ -219,11 +219,20 @@ def environment(node):
         if ghidra:
             env['GHIDRA_INSTALL_DIR'] = str(ghidra)
     if not env.get('JAVA_HOME'):
-        java = shutil.which('java', path=env['PATH'])
-        if java:
+        # The first `java` on PATH can be a JRE-only install (no javac)
+        # while a later PATH entry already contains a full JDK, the same
+        # masking find_node already walks PATH for. Keep PATH order and
+        # take the first entry that resolves to a full JDK.
+        seen = set()
+        for directory in env['PATH'].split(os.pathsep):
+            java = shutil.which('java', path=directory or os.curdir)
+            if not java or java in seen:
+                continue
+            seen.add(java)
             home = find_java_home(java)
             if home is not None:
                 env['JAVA_HOME'] = str(home)
+                break
     return env
 
 
