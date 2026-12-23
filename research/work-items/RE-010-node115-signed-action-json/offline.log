@@ -1,0 +1,18 @@
+$ rustc +1.95.0 -V; cargo +1.95.0 -V; sha256sum artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ git fetch origin; overlap and registry check: 0x5923350 and 0x2d3dd50 were not registered on origin/main 642cbabb80 before this packet
+$ python3 research/work-items/RE-010-node115-signed-action-json/rebuild.py --build $TMPDIR/sb1 --write   (clean build)
+    Finished `release` profile [optimized] target(s) in 10.17s
+compiled functions 575 matched FDEs 2
+{"functions": 2, "bytes": 890, "raw_equal": 775, "checked_literals": 12, "callee_extent_equal": 6, "callee_extent_differs": 10, "negative_controls_failed_as_expected": 4, "distinct_bodies": 1}
+registered functions, bytes: 2 890
+$ python3 research/work-items/RE-010-node115-signed-action-json/rebuild.py --build $TMPDIR/sb2   (second clean build, must reproduce the stored result)
+    Finished `release` profile [optimized] target(s) in 11.58s
+compiled functions 575 matched FDEs 2
+build reproduces the stored result
+{"functions": 2, "bytes": 890, "raw_equal": 775, "checked_literals": 12, "callee_extent_equal": 6, "callee_extent_differs": 10, "negative_controls_failed_as_expected": 4, "distinct_bodies": 1}
+$ python3 research/work-items/RE-010-node115-signed-action-json/rebuild.py   (replay from committed files)
+{"functions": 2, "bytes": 890, "raw_equal": 775, "checked_literals": 12, "callee_extent_equal": 6, "callee_extent_differs": 10, "negative_controls_failed_as_expected": 4, "distinct_bodies": 1}
+$ overlaps.py   (prints overlapping node115 windows; empty)
