@@ -29,7 +29,7 @@ TRIPLE = 'x86_64-unknown-linux-gnu'
 PREFIX = 'node115-jsonrpsee-response-'
 PLT32, GOT_KINDS = 4, (9, 41, 42)
 NAMES = {}
-STAND_IN = re.compile(r'jsonrpsee_response_p10::standin')
+STAND_IN = re.compile(r'jsonrpsee_response_p10::(standin|sc)::')
 ROLES = ('got', 'location', 'bytes', 'data', 'callee', 'library', 'stand-in', 'plt')
 
 
@@ -71,11 +71,16 @@ def used_length(code, offset):
     """Length immediate that follows a lea of a string piece (mov ecx|edx, imm within the next two instructions).
 
     LLVM merges string pieces into one constant in our object; only the bytes the code passes on are compared.
+    A constant read in place (pcmpeqb xmm, xmmword ptr [rip + d], for one) is compared over the operand width.
     """
     import capstone
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     insns = list(md.disasm(code, 0))
     for i, insn in enumerate(insns):
+        if insn.address <= offset < insn.address + insn.size and insn.mnemonic != 'lea':
+            for width, word in ((16, 'xmmword ptr [rip'), (8, 'qword ptr [rip'), (4, 'dword ptr [rip')):
+                if word in insn.op_str:
+                    return width
         if insn.address <= offset < insn.address + insn.size and insn.mnemonic == 'lea':
             for nxt in insns[i + 1:i + 3]:
                 if nxt.mnemonic == 'mov' and nxt.op_str.split(',')[0] in ('ecx', 'edx'):
@@ -274,6 +279,10 @@ def replay(image, code, report):
 
 
 ELEMENTS = {
+    0x260aba0: 'jsonrpsee-types 0.26.1 Response<T>::serialize::<&mut serde_json 1.0.152 Serializer<&mut jsonrpsee-core 0.26.1 BoundedWriter>> (jsonrpc, id and result members inlined; Id::serialize 0x2d11010 and the error member 0x260cb30 out of line) with T = Option<X>, X a 0x3c0-byte value with interior mutability whose serialize is the out-of-line call 0x299e250 (registered as <Block as Serialize>::serialize; the harness uses a stand-in with a Cell field)',
+    0x260afa0: 'jsonrpsee-types 0.26.1 Response<T>::serialize::<&mut serde_json 1.0.152 Serializer<&mut jsonrpsee-core 0.26.1 BoundedWriter>> (jsonrpc, id and result members inlined; Id::serialize 0x2d11010 and the error member 0x260cb30 out of line) with T = Option<Vec<X>>, sequence written by the out-of-line collect_seq 0x255bc60 (Vec of 560-byte elements, element writer 0x22e0590; X not identified, stand-in element)',
+    0x260b360: 'jsonrpsee-types 0.26.1 Response<T>::serialize::<&mut serde_json 1.0.152 Serializer<&mut jsonrpsee-core 0.26.1 BoundedWriter>> (jsonrpc, id and result members inlined; Id::serialize 0x2d11010 and the error member 0x260cb30 out of line) with T = a 0x80-byte struct whose first field is a String and whose serialize is the out-of-line call 0x22e0850 (not identified; derived stand-in)',
+    0x260bf60: 'jsonrpsee-types 0.26.1 Response<T>::serialize::<&mut serde_json 1.0.152 Serializer<&mut jsonrpsee-core 0.26.1 BoundedWriter>> (jsonrpc, id and result members inlined; Id::serialize 0x2d11010 and the error member 0x260cb30 out of line) with T = Option<X>, X the 560-byte element of 0x255bc60 (serialize 0x22e0590; X holds interior mutability and is not identified; stand-in with a Cell field)',
     0x260a260: 'jsonrpsee-types 0.26.1 Response<T>::serialize::<&mut serde_json 1.0.152 Serializer<&mut jsonrpsee-core 0.26.1 BoundedWriter>> (jsonrpc, id and result members inlined; Id::serialize 0x2d11010 and the error member 0x260cb30 out of line) with T = ruint 1.18.0 Uint<256, 4> (alloy U256; value writer inlined)',
     0x260a4e0: 'jsonrpsee-types 0.26.1 Response<T>::serialize::<&mut serde_json 1.0.152 Serializer<&mut jsonrpsee-core 0.26.1 BoundedWriter>> (jsonrpc, id and result members inlined; Id::serialize 0x2d11010 and the error member 0x260cb30 out of line) with T = alloy-primitives 1.7.3 Bytes (const_hex encode_inner 0x2a315b0)',
     0x260a740: 'jsonrpsee-types 0.26.1 Response<T>::serialize::<&mut serde_json 1.0.152 Serializer<&mut jsonrpsee-core 0.26.1 BoundedWriter>> (jsonrpc, id and result members inlined; Id::serialize 0x2d11010 and the error member 0x260cb30 out of line) with T = Option<X>, X a 0x240-byte value whose serialize is the out-of-line call 0x299db20 (X not identified; the harness uses a stand-in of that size)',
