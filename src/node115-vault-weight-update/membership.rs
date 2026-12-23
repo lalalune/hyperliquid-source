@@ -212,3 +212,69 @@ fn split_path(
     }
     unreachable!("preflight verified capacity for the entire path")
 }
+
+impl Movement {
+    /// Occupied branch of #115 0x4472ea0 / 0x447db40. The caller supplies
+    /// the row slice at ledger+0x68 and the index from the lookup bucket.
+    /// Returns whether membership grew. On signed overflow the observer
+    /// receives the old balance and post-insertion length before writeback.
+    /// None rejects invalid adapter inputs without applying the movement.
+    pub fn apply_occupied(
+        self,
+        ledger: &mut [u8],
+        rows: &mut [u8],
+        index: usize,
+        nodes: &mut BTreeMap<u64, Vec<u8>>,
+        spare: &[u64],
+        overflow: impl FnOnce(i64, u64),
+    ) -> Option<bool> {
+        let (key, delta) = match self {
+            Self::Debit(key, units) => (key, -i64::try_from(units).ok()?),
+            Self::Credit(key, units) => (key, i64::try_from(units).ok()?),
+        };
+        ledger.get(..0x140)?;
+        if index as u64 >= pointer(ledger, 0x70) {
+            return None;
+        }
+        let row = rows.get_mut(index.checked_mul(152)?..)?.get_mut(..152)?;
+        if row[128..148] != key {
+            return None;
+        }
+        let inserted = self.insert_membership(ledger, nodes, spare)?;
+        let old = pointer(row, 0x48) as i64;
+        let balance = old.checked_add(delta).unwrap_or_else(|| {
+            overflow(old, pointer(ledger, 0x138));
+            old.saturating_add(delta)
+        });
+        row[0x48..0x50].copy_from_slice(&balance.to_le_bytes());
+        Some(inserted)
+    }
+}
+
+#[test]
+fn invalid_occupied_inputs_do_not_create_membership() {
+    let mut ledger = [0; 320];
+    ledger[0x70] = 1;
+    let mut rows = [0; 152];
+    let mut nodes = BTreeMap::from([(1, vec![0xa5; 232])]);
+    let before = (ledger, rows, nodes.clone());
+    for (movement, index) in [
+        (Movement::Credit([0; 20], 1 << 63), 0),
+        (Movement::Debit([0; 20], u64::MAX), 0),
+        (Movement::Debit([1; 20], 1), 0),
+        (Movement::Credit([0; 20], 1), 1),
+    ] {
+        assert_eq!(
+            movement.apply_occupied(
+                &mut ledger,
+                &mut rows,
+                index,
+                &mut nodes,
+                &[1],
+                |_, _| unreachable!()
+            ),
+            None
+        );
+        assert_eq!((ledger, rows, nodes.clone()), before);
+    }
+}
