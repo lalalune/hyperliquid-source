@@ -828,14 +828,21 @@ impl InfoApiServer {
                     Ok(u) => u,
                     Err(resp) => return resp,
                 };
-                if let Err(resp) = extract_optional_bool_field(body, "ignorePortfolioMargin") {
-                    return resp;
-                }
-                let body = self
-                    .snapshot
-                    .spot_states
-                    .get(&user)
-                    .map_or_else(|| SpotStateReply::default().to_json(), SpotStateReply::to_json);
+                let ignore_portfolio_margin =
+                    match extract_optional_bool_field(body, "ignorePortfolioMargin") {
+                        Ok(v) => v.unwrap_or(false),
+                        Err(resp) => return resp,
+                    };
+                let body = self.snapshot.spot_states.get(&user).map_or_else(
+                    || SpotStateReply::default().to_json(),
+                    |state| {
+                        if ignore_portfolio_margin {
+                            state.without_portfolio_margin().to_json()
+                        } else {
+                            state.to_json()
+                        }
+                    },
+                );
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
                     body,
