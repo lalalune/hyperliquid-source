@@ -1,4 +1,4 @@
-# RE-009 #3923: u64 leaf descriptor, the two static one-leaf lists and 72 item descriptors of the abci state-root visitors, as data windows
+# RE-009 #3923: u64 leaf descriptor, the two static one-leaf lists and 74 item descriptors of the abci state-root visitors, as data windows
 
 - Component: `abci`. Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`, read as data, never executed. Addresses are ELF
@@ -8,7 +8,7 @@
   relocation word of node #115 in them checked. Only the descriptor is registered, as 1 data window (40 B, 2 relocation
   words, 24 bytes outside them) in [fp-abci-root-leaf-lists.json](../../data-windows/fp-abci-root-leaf-lists.json). The two
   lists are 16 B of relocation words only, which the data-window comparison refuses ("No comparable non-relocation data
-  bytes"); they stay checked records in records.json, not windows. The same build also gives 72 item descriptors (below). No code window and no gate changes.
+  bytes"); they stay checked records in records.json, not windows. The same build also gives 74 item descriptors (below). No code window and no gate changes.
 
 | Address | Size | Object | Relocation words in #115 |
 | --- | ---: | --- | --- |
@@ -39,12 +39,14 @@
   descriptor 0x648e1f0 above is left to leaves.py).
 - A descriptor is kept when its 40 bytes are raw-equal, its #115 relocation words are RELATIVE into `.text` at exactly
   the model's relocation offsets, and every REX.W RIP-relative reference to it lies in an untagged abci window.
-- Result ([offline.log](offline.log), [descriptors.json](descriptors.json)): 72 kept and registered as data windows
-  (2,880 B) in [fp-abci-root-descriptors.json](../../data-windows/fp-abci-root-descriptors.json).
+- Result ([offline.log](offline.log), [descriptors.json](descriptors.json)): 74 kept and registered as data windows
+  (2,960 B) in [fp-abci-root-descriptors.json](../../data-windows/fp-abci-root-descriptors.json).
   Dropped: 8 whose #115 descriptor has a drop-glue pointer at +0 where the model has none (0x647ad00, 0x647ada0, 0x647adc8,
   0x647ae40, 0x647ae90, 0x648eb98, 0x648ecd8, 0x648edf0: raw bytes look equal only because the word is a RELA
-  placeholder, so the model type is wrong there and these stay open); 3 with a referrer outside every registered window
-  (0x6473ff8 and 0x6482968, copies of the u64 descriptor, and 0x64884f8).
+  placeholder, so the model type is wrong there and these stay open); 1 with a referrer outside every registered window
+  (0x6473ff8, a copy of the u64 descriptor). 0x6482968 (another u64 descriptor copy) and 0x64884f8 were in that group
+  in the first version of this packet (72 windows, 2,880 B); their last unregistered referrers are now registered abci
+  windows on main, so the rerun keeps them.
 - Limit: only the drop, size and alignment words are compared as bytes. The method slots are #115 addends and are checked
   only for kind and range, not against named functions, so a kept descriptor shows that the visitor and the model agree on
   the item's size, alignment and drop presence, not which item type it is (the model's type names are stand-ins).

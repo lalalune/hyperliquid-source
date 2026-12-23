@@ -52,12 +52,12 @@ class AbciRootLeafLists115(unittest.TestCase):
     def test_descriptors(self):
         doc, kept = descriptors.verify()
         self.assertEqual(len(doc["records"]), 83)
-        self.assertEqual(len(kept), 72)
+        self.assertEqual(len(kept), 74)
         components = json.loads((ROOT / "research/components.json").read_text())["components"]
         coverage = byte_progress.load_coverage(ROOT, "research/byte-windows.json", components)
         mine = [r for r in coverage["data_windows"] if r["id"].startswith("node115-abci-root-descriptor-")]
-        self.assertEqual(len(mine), 72)
-        self.assertEqual(sum(r["bytes"] for r in mine), 2880)
+        self.assertEqual(len(mine), 74)
+        self.assertEqual(sum(r["bytes"] for r in mine), 2960)
         self.assertTrue(all(r["raw_equal"] and r["component"] == "abci" and not r.get("dependency") for r in mine))
 
 

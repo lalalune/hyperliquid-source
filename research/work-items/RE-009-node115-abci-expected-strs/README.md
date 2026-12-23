@@ -1,17 +1,22 @@
-# RE-009 #3923: 23 &str constants of abci code (15 serde invalid-length messages, 8 plain texts) as data windows
+# RE-009 #3923: 19 &str constants of abci code (11 serde invalid-length messages, 8 plain texts) as data windows
 
 - Component: `abci`. Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`, read as data, never executed. Addresses are ELF
   virtual addresses.
-- Claim: 23 16-byte `&str` objects in `.data.rel.ro` are referenced only by abci code (rule below). 15 hold a serde
-  length message for one of 4 abci types (`struct AbciStateDe with 1 element` 5 times,
-  `struct HashSignatureTracker with 6 elements` 5, `struct HardforkHashTracker with 2 elements` 3,
-  `struct ColdQuorumL1Hash with 3 elements` 2). 8 hold a plain text: `abci_state` 4 times,
+- Claim: 19 16-byte `&str` objects in `.data.rel.ro` are referenced only by abci code (rule below) and not yet covered by
+  another data window. 11 hold a serde length message for one of 4 abci types (`struct AbciStateDe with 1 element`
+  5 times, `struct HashSignatureTracker with 6 elements` 3, `struct ColdQuorumL1Hash with 3 elements` 2,
+  `struct HashHardQuorum with 3 elements` 1). 8 hold a plain text: `abci_state` 3 times,
   `/tmp/abci_state_bad_abci_digest.rmp` 2, `/tmp/evm_db_bad_abci_digest` 2 and `TAR_COMPLETE` once
   (path pieces and names the state save, restore, archive and apply_block code passes as `&&str`). A rustc 1.95.0 probe emits
-  one 16-byte constant per text, and all 23 #115 objects are raw-equal to the probe constant with the same text. They
-  are registered as 23 data windows (368 B, 23 relocation words) in
+  one 16-byte constant per text, and all 19 #115 objects are raw-equal to the probe constant with the same text. They
+  are registered as 19 data windows (304 B, 19 relocation words) in
   [fp-abci-expected-strs.json](../../data-windows/fp-abci-expected-strs.json).
+- Already registered elsewhere, so skipped by the overlap rule: 5 objects (`HashSignatureTracker` 0x641f3a0 0x6499d98,
+  `HardforkHashTracker` 0x641f3b0 0x6464980 0x6499da8) are windows of
+  [RE-001-i3925-vaults-relro](../RE-001-i3925-vaults-relro/), which landed on main first. An earlier version of this packet
+  had 23 windows (368 B) including those 5; the 0x6499d88 `HashHardQuorum` object is new because its four referrers
+  (0x483e390 0x483e6e0 0x4a66ab0 0x4b6ceb0) are now registered abci windows.
 - No code window and no gate changes.
 
 ## Method

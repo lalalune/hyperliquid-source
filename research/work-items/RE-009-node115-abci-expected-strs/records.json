@@ -1,6 +1,6 @@
 {
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "probe_sha256": "316416812ba4be47d053cb80c271836a920f813ff34be8d8dca6196dc5d49e5e",
+ "probe_sha256": "3e1f54c7e8fd159d62b598a8dcc1aed7112e714ebd917bcbc40a1e47b6e6a991",
  "probe_records": 8,
  "records": [
   {
@@ -24,62 +24,6 @@
      "width": 8,
      "kind": 8,
      "addend": 6067326
-    }
-   ]
-  },
-  {
-   "address": "0x641f3a0",
-   "text": "struct HashSignatureTracker with 6 elements",
-   "text_address": "0x5cbb29",
-   "functions": [
-    "0x186a120",
-    "0x186a990",
-    "0x19d7f20",
-    "0x1c062b0"
-   ],
-   "function_windows": [
-    "node115-map-drop-visit-seq-186a120",
-    "node115-map-drop-visit-seq-186a990",
-    "node115-alt-decode3-19d7f20",
-    "node115-alt-decode3-1c062b0"
-   ],
-   "target_body_sha256": "669c1638beb72af087795351293ce523d0a460d8a9fffaa0cc52ea4caabc5fe9",
-   "source_offset": 112,
-   "source_body_sha256": "669c1638beb72af087795351293ce523d0a460d8a9fffaa0cc52ea4caabc5fe9",
-   "relocations": [
-    {
-     "offset": 0,
-     "width": 8,
-     "kind": 8,
-     "addend": 6077225
-    }
-   ]
-  },
-  {
-   "address": "0x641f3b0",
-   "text": "struct HardforkHashTracker with 2 elements",
-   "text_address": "0x5cbb62",
-   "functions": [
-    "0x186b200",
-    "0x186b340",
-    "0x198e9b0",
-    "0x1ab7550"
-   ],
-   "function_windows": [
-    "node115-harness-rematch-01-186b200",
-    "node115-harness-rematch-01-186b340",
-    "node115-alt-decode3-198e9b0",
-    "node115-alt-decode3-1ab7550"
-   ],
-   "target_body_sha256": "9aaf1cb23dd7db150d81055ae94f039277351b672845511330a145849b5abc5e",
-   "source_offset": 96,
-   "source_body_sha256": "9aaf1cb23dd7db150d81055ae94f039277351b672845511330a145849b5abc5e",
-   "relocations": [
-    {
-     "offset": 0,
-     "width": 8,
-     "kind": 8,
-     "addend": 6077282
     }
    ]
   },
@@ -248,34 +192,6 @@
    ]
   },
   {
-   "address": "0x6464980",
-   "text": "struct HardforkHashTracker with 2 elements",
-   "text_address": "0x7963ff",
-   "functions": [
-    "0x2ff2a70",
-    "0x2ff2bb0",
-    "0x322e740",
-    "0x3311920"
-   ],
-   "function_windows": [
-    "node115-harness-rematch-01-2ff2a70",
-    "node115-harness-rematch-01-2ff2bb0",
-    "node115-alt-decode3-322e740",
-    "node115-alt-decode3-3311920"
-   ],
-   "target_body_sha256": "9aaf1cb23dd7db150d81055ae94f039277351b672845511330a145849b5abc5e",
-   "source_offset": 96,
-   "source_body_sha256": "9aaf1cb23dd7db150d81055ae94f039277351b672845511330a145849b5abc5e",
-   "relocations": [
-    {
-     "offset": 0,
-     "width": 8,
-     "kind": 8,
-     "addend": 7955455
-    }
-   ]
-  },
-  {
    "address": "0x646e830",
    "text": "TAR_COMPLETE",
    "text_address": "0x7a1497",
@@ -414,58 +330,30 @@
    ]
   },
   {
-   "address": "0x6499d98",
-   "text": "struct HashSignatureTracker with 6 elements",
-   "text_address": "0x91172d",
+   "address": "0x6499d88",
+   "text": "struct HashHardQuorum with 3 elements",
+   "text_address": "0x9116e3",
    "functions": [
-    "0x483ea30",
-    "0x483f2a0",
-    "0x49dfdd0",
-    "0x4a760c0"
+    "0x483e390",
+    "0x483e6e0",
+    "0x4a66ab0",
+    "0x4b6ceb0"
    ],
    "function_windows": [
-    "node115-abci-hst-visit-seq-483ea30",
-    "node115-abci-hst-visit-seq-483f2a0",
-    "node115-alt-decode3-49dfdd0",
-    "node115-alt-decode3-4a760c0"
+    "node115-re006-twr-483e390",
+    "node115-re006-twr-483e6e0",
+    "node115-re006-twr-4a66ab0",
+    "node115-re006-twr-4b6ceb0"
    ],
-   "target_body_sha256": "669c1638beb72af087795351293ce523d0a460d8a9fffaa0cc52ea4caabc5fe9",
-   "source_offset": 112,
-   "source_body_sha256": "669c1638beb72af087795351293ce523d0a460d8a9fffaa0cc52ea4caabc5fe9",
-   "relocations": [
-    {
-     "offset": 0,
-     "width": 8,
-     "kind": 8,
-     "addend": 9508653
-    }
-   ]
-  },
-  {
-   "address": "0x6499da8",
-   "text": "struct HardforkHashTracker with 2 elements",
-   "text_address": "0x911766",
-   "functions": [
-    "0x483fb10",
-    "0x483fc50",
-    "0x4b30570",
-    "0x4bb9430"
-   ],
-   "function_windows": [
-    "node115-harness-rematch-01-483fb10",
-    "node115-harness-rematch-01-483fc50",
-    "node115-alt-decode3-4b30570",
-    "node115-alt-decode3-4bb9430"
-   ],
-   "target_body_sha256": "9aaf1cb23dd7db150d81055ae94f039277351b672845511330a145849b5abc5e",
+   "target_body_sha256": "3a72f84d869b5cfb829e249539e4be8ee725ee474030eb835b135ade08ae7e20",
    "source_offset": 96,
-   "source_body_sha256": "9aaf1cb23dd7db150d81055ae94f039277351b672845511330a145849b5abc5e",
+   "source_body_sha256": "3a72f84d869b5cfb829e249539e4be8ee725ee474030eb835b135ade08ae7e20",
    "relocations": [
     {
      "offset": 0,
      "width": 8,
      "kind": 8,
-     "addend": 9508710
+     "addend": 9508579
     }
    ]
   },
