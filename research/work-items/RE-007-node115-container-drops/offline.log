@@ -10,3 +10,14 @@ $ packet.py --check
 check: 12 functions, 4131 bytes, 3715 raw-equal, 0 differences outside 118 relocation fields
 operands: {'equal': 91, 'stand-in': 20, 'registered': 7} ; controls: 213 one-bit changes and 12 one-byte shifts rejected
 superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields
+
+$ python3 -B tools/packet.py . --check   (after the rust-alloc owner correction, 2026-12-23)
+    1 functions    473 bytes  alloc (rustc 1.95.0) Arc::drop_slow of a 0x60-byte allocation with three vectors (layout stand-ins)
+    2 functions    904 bytes  alloc (rustc 1.95.0) vec::IntoIter::drop over 0x20-byte rows that own a vector of 0x58-byte enum values (layout stand-ins)
+    6 functions   1416 bytes  core (rustc 1.95.0) drop_in_place of a 0x20-byte row that owns a vector of 0x58-byte enum values (layout stand-ins)
+    1 functions    480 bytes  core (rustc 1.95.0) drop_in_place of a 0x420-byte value: two ring-or-B-tree maps, two record writers and a nested value (layout stand-ins)
+    1 functions    483 bytes  core (rustc 1.95.0) drop_in_place of a value with a vector of 21-byte items, a B-tree and two ring-or-B-tree maps (layout stand-ins)
+    1 functions    375 bytes  core (rustc 1.95.0) drop_in_place of an array of two ring-or-B-tree maps with 16-byte rows (layout stand-ins)
+check: 12 functions, 4131 bytes, 3715 raw-equal, 0 differences outside 118 relocation fields
+operands: {'equal': 91, 'stand-in': 20, 'registered': 7} ; controls: 213 one-bit changes and 12 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields
