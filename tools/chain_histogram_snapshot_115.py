@@ -115,7 +115,8 @@ def mersenne_step(seed):
     # float seed returns a float) instead of refusing.
     if type(seed) is not int:
         raise ValueError("seed must be an exact integer")
-    v = seed * 0x41A7
+    # 0x605f4d5: mov (%rax),%edx zero-extends the 32-bit thread seed.
+    v = (seed & 0xFFFFFFFF) * 0x41A7
     folded = (v & 0x7FFFFFFF) + (v >> 31)
     folded &= 0xFFFFFFFF
     if folded & 0x80000000:
@@ -124,28 +125,34 @@ def mersenne_step(seed):
 
 
 def advance_seed(seed, step, count):
-    """The insert's rehash seed advance (0x605f340, 0x605f4bc..0x605f529).
+    """The insert's rehash seed advance (0x605f340, 0x605f4bc..0x605f5e1).
 
-    Returns (new_seed, new_size). When count <= 1 the loop is skipped
-    and the size stays 1. Otherwise the seed is multiplied until it
-    reaches step (size = iterations + 1) or the iteration count hits
-    count (size = iterations + 2).
+    Returns (new_seed, height). count is loaded as u16 (0x605f4c1:
+    movzwl (%rbx),%edi) and step as u32 (0x605f4d7: mov 0x4(%rbx),%esi).
+    When count <= 1 the loop is skipped and height stays 1. Otherwise
+    the seed is multiplied until unsigned seed >= step (height = r12d,
+    1..count-1; node allocation is (r12d + 1) * 8) or ecx == count
+    (0x605f5ca: mov %edi,%r12d sets height = count; allocation is
+    (count + 1) * 8).
     """
     # step/count are native words too: a float count never
     # equals the integer iteration counter, so the advance
     # could spin past its cap instead of refusing.
     if type(seed) is not int or type(step) is not int or type(count) is not int:
         raise ValueError("seed, step and count must be exact integers")
+    count &= 0xFFFF
+    step &= 0xFFFFFFFF
     if count <= 1:
         return seed, 1
+    seed &= 0xFFFFFFFF
     r12 = 1
     while True:
         seed = mersenne_step(seed)
         ecx = r12 + 1
         if seed >= step:
-            return seed, ecx
+            return seed, r12
         if ecx == count:
-            return seed, r12 + 2
+            return seed, count
         r12 = ecx
 
 
@@ -210,13 +217,14 @@ class Histogram:
         self.sum_sq = 0
 
     def record(self, value):
-        value &= (1 << 64) - 1
-        self.buckets[bucket_index(value)] += 1
+        value &= _MASK64
+        idx = bucket_index(value)
+        self.buckets[idx] = (self.buckets[idx] + 1) & _MASK64
         self.min = value if self.min is None else min(self.min, value)
         self.max = value if self.max is None else max(self.max, value)
-        self.count += 1
-        self.sum = (self.sum + value) & ((1 << 64) - 1)
-        self.sum_sq = (self.sum_sq + value * value) & ((1 << 64) - 1)
+        self.count = (self.count + 1) & _MASK64
+        self.sum = (self.sum + value) & _MASK64
+        self.sum_sq = (self.sum_sq + value * value) & _MASK64
 
     def average(self):
         return self.sum / self.count if self.count else 0.0
@@ -224,8 +232,8 @@ class Histogram:
     def stddev(self):
         if not self.count:
             return 0.0
-        avg = self.average()
-        var = self.sum_sq / self.count - avg * avg
+        c = float(self.count)
+        var = (c * float(self.sum_sq) - float(self.sum) * float(self.sum)) / (c * c)
         return math.sqrt(var) if var > 0 else 0.0
 
     def median(self):
@@ -234,27 +242,25 @@ class Histogram:
     def percentile(self, p):
         if not self.count:
             return 0.0
-        # Linear interpolation inside the bucket holding the rank,
-        # matching the renderer's percentile helper (0x606b260).
+        # 0x606b260: walk all 109 buckets (empty included) wrapping
+        # cumulative mod 2**64, stop when cumulative >= rank (jae
+        # 0x606b2fd), interpolate (empty bucket -> float(lo)), and
+        # clamp to [min, max].
         rank = p / 100.0 * self.count
         seen = 0
         for i, c in enumerate(self.buckets):
-            if c == 0:
-                continue
-            if seen + c >= rank:
+            prev = seen
+            seen = (seen + c) & _MASK64
+            if seen >= rank:
                 lo = 0 if i == 0 else BOUNDARIES[i - 1]
                 hi = BOUNDARIES[i]
-                frac = (rank - seen) / c if c else 0.0
-                value = lo + frac * (hi - lo)
-                # The percentile core (0x606b260) clamps the
-                # interpolated result to [min, max], as the
-                # histogram_stats_115 model of the same routine
-                # pins: a single recorded 100 interpolates to 93
-                # inside its (76, 110] bucket, but every percentile
-                # of that histogram is 100.
+                if c == 0:
+                    value = float(lo)
+                else:
+                    frac = (rank - prev) / c
+                    value = lo + frac * (hi - lo)
                 return min(max(value, float(self.min)),
                            float(self.max))
-            seen += c
         return float(self.max)
 
     def render(self):
@@ -378,7 +384,8 @@ class Index38:
             self.thread_seed.store(seed)
             if self.capacity < new_size:
                 self.capacity = new_size
-                self.size_marker = new_size
+            # 0x605f590: mov %r12d,0x30(%rbx) writes the new height unconditionally.
+            self.size_marker = new_size
         return bucket
 
 

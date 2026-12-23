@@ -54,6 +54,12 @@ from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 from foundation_millis import decode_export as _foundation_decode  # noqa: E402
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 ARTIFACT_SHA256 = \
     'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 ARTIFACT_SIZE = 105_896_032
@@ -1958,6 +1964,7 @@ def _section_bytes(data, secs, start, end):
 
 
 def _digest(data, secs, start, end):
+    _require_fields('_section_bytes', 'hashlib')
     return hashlib.sha256(_section_bytes(data, secs, start, end)).hexdigest()
 
 
@@ -1965,6 +1972,7 @@ _LINE_RE = re.compile(r'^\s*([0-9a-f]+):\t([0-9a-f ]+?)\s*(?:\t(.*))?$')
 
 
 def _decode(data, secs, start, end):
+    _require_fields('Path', '_LINE_RE', '_foundation_decode', '_section_bytes', 're', 'subprocess', 'tempfile')
     body = _section_bytes(data, secs, start, end)
     handle = tempfile.NamedTemporaryFile(suffix='.bin', delete=False)
     try:
@@ -2022,6 +2030,7 @@ def _check_pins_subset(rows, pins, what):
 
 
 def _rela_entries(data, secs):
+    _require_fields('_section_bytes', 'struct')
     entries = []
     for sec in secs:
         if sec['type'] != 4:
@@ -2036,6 +2045,7 @@ def _rela_entries(data, secs):
 
 
 def _dynsym_name(data, secs, index):
+    _require_fields('_section_bytes', 'struct')
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize = struct.unpack_from('<H', data, 58)[0]
     dynsym_idx = next(i for i, s in enumerate(secs) if s['type'] == 11)
@@ -2051,6 +2061,7 @@ def _dynsym_name(data, secs, index):
 
 
 def _slot_fact(data, secs, relas, slot, want_type, want_sym=None):
+    _require_fields('_dynsym_name', '_hx', '_section_bytes', 'struct')
     hits = [e for e in relas if e[0] == slot]
     if len(hits) != 1:
         raise AssertionError(f'slot {_hx(slot)} has {len(hits)} relocations')
@@ -2135,6 +2146,7 @@ def _split_ops(text):
 
 
 def _base_mnem(mnem):
+    _require_fields('_STORE_BASES')
     if mnem in _STORE_BASES:
         return mnem
     if mnem and mnem[-1] in 'bwlq' and mnem[:-1] in _STORE_BASES:
@@ -2143,6 +2155,7 @@ def _base_mnem(mnem):
 
 
 def _store_width(mnem, base_mnem, src_tok):
+    _require_fields('_REG_WIDTH', '_XMM_STORES')
     if base_mnem in _XMM_STORES:
         return 16
     if mnem != base_mnem and mnem[-1] in 'bwlq':
@@ -2156,6 +2169,7 @@ def _store_width(mnem, base_mnem, src_tok):
 
 def _stores(rows):
     """All stores to memory: (addr, disp, base_reg, width, text)."""
+    _require_fields('_MEMFULL_RE', '_REG64', '_STORE_BASES', '_base_mnem', '_split_ops', '_store_width')
     out = []
     for addr in sorted(rows):
         _b, text = rows[addr]
@@ -2176,12 +2190,14 @@ def _stores(rows):
 
 
 def _rsp_stores_in(rows, lo, hi):
+    _require_fields('_hx', '_stores')
     return [[_hx(a), _hx(d)] for (a, d, b, _w, _t) in _stores(rows)
             if b == 'rsp' and lo <= d < hi]
 
 
 def _slot_refs(rows, slot):
     """(ff15 call sites, register-load sites) referencing `slot`."""
+    _require_fields('struct')
     calls, loads = [], []
     for addr in sorted(rows):
         raw, _text = rows[addr]
@@ -2197,6 +2213,7 @@ def _slot_refs(rows, slot):
 
 
 def _binding_before(rows, reg, before, window=10):
+    _require_fields('_MEMFULL_RE', '_REG64', '_split_ops')
     addrs = [a for a in sorted(rows) if a < before][-window:]
     found = {}
     for addr in addrs:
@@ -2248,6 +2265,7 @@ def _fmt_bind(value):
 
 
 def _memcpy_args(rows, call_addr):
+    _require_fields('_binding_before', '_fmt_bind')
     return (_fmt_bind(_binding_before(rows, 'rdi', call_addr)),
             _fmt_bind(_binding_before(rows, 'rsi', call_addr)),
             _fmt_bind(_binding_before(rows, 'rdx', call_addr)))
@@ -2256,6 +2274,7 @@ def _memcpy_args(rows, call_addr):
 def _memcpy_census(rows):
     """All memcpy executions: ff15 slot calls + `call *%r14` rows (the
     slot pointer loaded into r14), as {site: [dst, src, size]}."""
+    _require_fields('MEMCPY_SLOT', '_hx', '_memcpy_args', '_slot_refs')
     calls, loads = _slot_refs(rows, MEMCPY_SLOT)
     sites = set(calls)
     for addr in sorted(rows):
@@ -2271,6 +2290,7 @@ def _memcpy_census(rows):
 
 
 def _e8_target(rows, addr):
+    _require_fields('struct')
     raw, _text = rows[addr]
     return addr + 5 + struct.unpack('<i', bytes.fromhex(raw[2:10]))[0]
 
@@ -2282,6 +2302,7 @@ def _census(data, secs, ordered, decoded, targets):
     'e9': [site]}}. Every E8 site inside a packet body is validated
     against that body's decode.
     """
+    _require_fields('BODIES', '_e8_target', '_hx', '_section_bytes', 'struct')
     import bisect
     text_sec = next(s for s in secs if s['name'] == '.text')
     tbody = _section_bytes(data, secs, text_sec['address'],
@@ -2329,6 +2350,7 @@ def _census(data, secs, ordered, decoded, targets):
 
 def _lea_named(decoded, target_starts):
     """Rip-relative lea rows inside packet bodies naming a target."""
+    _require_fields('_hx', 'struct')
     hits = []
     for name, rows in decoded.items():
         for addr in sorted(rows):
@@ -2343,6 +2365,7 @@ def _lea_named(decoded, target_starts):
 
 
 def analyze(data):
+    _require_fields('ARTIFACT_SHA256', 'ARTIFACT_SIZE', 'BODIES', 'DECODE_BODY', 'EXPECTED', 'EXPORTED', 'MEMCPY_SLOT', 'PINNED_ROWS_FULL', 'PINNED_ROWS_PARTIAL', '_binding_before', '_census', '_check_pins', '_check_pins_subset', '_decode', '_digest', '_e8_target', '_fmt_bind', '_hx', '_lea_named', '_memcpy_args', '_memcpy_census', '_rela_entries', '_rsp_stores_in', '_slot_fact', '_stores', 'fde_extents', 're', 'sections')
     secs = sections(data)
     _summary, ordered, _gaps = fde_extents(data)
     fde_set = {(o['start'], o['end']) for o in ordered}
@@ -2579,6 +2602,7 @@ def analyze(data):
 
 
 def _frames(data):
+    _require_fields('BODIES', 'Path', 're', 'subprocess', 'tempfile')
     retained = {tuple(b['range']) for b in BODIES.values()}
     handle = tempfile.NamedTemporaryFile(suffix='.elf', delete=False)
     try:
@@ -2603,6 +2627,7 @@ def _frames(data):
 
 
 def _body_export(data, start, end):
+    _require_fields('Path', 'subprocess', 'tempfile')
     handle = tempfile.NamedTemporaryFile(suffix='.elf', delete=False)
     try:
         handle.write(data)
@@ -2625,6 +2650,7 @@ class PacketError(AssertionError):
 
 
 def generate(data, out_dir):
+    _require_fields('ARTIFACT_SHA256', 'ARTIFACT_SIZE', 'BODIES', 'EXPORTED', 'PacketError', 'Path', '_body_export', '_export_name', '_frames', 'analyze', 'hashlib', 'json')
     if hashlib.sha256(data).hexdigest() != ARTIFACT_SHA256 \
             or len(data) != ARTIFACT_SIZE:
         raise PacketError('artifact SHA-256 mismatch')

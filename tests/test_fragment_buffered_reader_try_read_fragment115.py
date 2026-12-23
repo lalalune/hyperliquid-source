@@ -433,5 +433,52 @@ class DeletedModuleFieldTests(unittest.TestCase):
             finally:
                 setattr(m, field, saved)
 
+
+
+class ExactNativeFieldGuardTests(unittest.TestCase):
+    def test_constructor_rejects_non_native_field_values(self):
+        class BytesSub(bytes):
+            pass
+
+        class IntSub(int):
+            pass
+
+        bad = [
+            {"buffer": 5},
+            {"buffer": bytearray(b"ab")},
+            {"buffer": BytesSub(b"ab")},
+            {"buffer": [97, 98]},
+            {"end_of_buffer_offset": True},
+            {"end_of_buffer_offset": -1},
+            {"end_of_buffer_offset": 1 << 64},
+            {"end_of_buffer_offset": IntSub(100)},
+            {"log_number": True},
+            {"log_number": -1},
+            {"log_number": 1 << 64},
+            {"log_number": 7.0},
+            {"recycled": 1},
+            {"checksum": "yes"},
+            {"uncompress": True},
+            {"uncompress": -1},
+            {"uncompress": 1 << 64},
+            {"uncompressed_buffer": IntSub(77)},
+            {"uncompressed_buffer": 1 << 64},
+        ]
+        for kw in bad:
+            with self.subTest(kw=sorted(kw)):
+                with self.assertRaises(ValueError):
+                    m.FragmentBufferedReader(**kw)
+        reader = m.FragmentBufferedReader(
+            buffer=b"ab", end_of_buffer_offset=100, log_number=7,
+            recycled=True, checksum=True, uncompress=42,
+            uncompressed_buffer=77)
+        self.assertEqual(reader.buffer, b"ab")
+        self.assertEqual(reader.end_of_buffer_offset, 100)
+        self.assertEqual(reader.log_number, 7)
+        self.assertTrue(reader.recycled)
+        self.assertTrue(reader.checksum)
+        self.assertEqual(reader.uncompress, 42)
+        self.assertEqual(reader.uncompressed_buffer, 77)
+
 if __name__ == "__main__":
     unittest.main()

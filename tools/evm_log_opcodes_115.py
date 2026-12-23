@@ -878,10 +878,30 @@ class Stream:
 
 
 def put(buf, off, size, value):
+    # Native-width field store: an overrunning slice assignment used
+    # to grow the buffer and shift every later field, a negative
+    # offset wrapped to the tail, and bool/float spellings rode in
+    # unchecked. Refuse anything but an exact bytearray, exact int
+    # offset/value and a 1/2/4/8-byte field fully inside the buffer.
+    # The value itself still wraps at the field width (qword spelling).
+    if type(buf) is not bytearray:
+        raise ValueError('put requires exact bytearray buffer')
+    if type(off) is not int or type(size) is not int or type(value) is not int:
+        raise ValueError('put requires exact int offset, size and value')
+    if size not in (1, 2, 4, 8) or off < 0 or off + size > len(buf):
+        raise ValueError('put field must lie inside the buffer at native width')
     buf[off:off + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
 
 
 def u(buf, off, size):
+    # Matching field load: a short slice used to return a truncated
+    # word and a negative offset read the tail instead of refusing.
+    if type(buf) not in (bytes, bytearray):
+        raise ValueError('u requires exact bytes or bytearray buffer')
+    if type(off) is not int or type(size) is not int:
+        raise ValueError('u requires exact int offset and size')
+    if size not in (1, 2, 4, 8) or off < 0 or off + size > len(buf):
+        raise ValueError('u field must lie inside the buffer at native width')
     return int.from_bytes(buf[off:off + size], "little")
 
 

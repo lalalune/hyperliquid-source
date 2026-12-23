@@ -2235,6 +2235,12 @@ def write_lines(handle, lines):
 
 def generate(out):
     global IMAGE_FOR_CONTROLS
+    if not (type(out) is str or isinstance(out, pathlib.Path)) or not str(out):
+        raise EvidenceError("generate requires an exact out path")
+    try:
+        str(out).encode("utf-8")
+    except UnicodeEncodeError:
+        raise EvidenceError("generate requires an exact out path")
     image = load_image()
     IMAGE_FOR_CONTROLS = image
     out = pathlib.Path(out)
@@ -2310,6 +2316,14 @@ EQUIVALENT = {
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+        raise EvidenceError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise EvidenceError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)

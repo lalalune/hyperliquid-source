@@ -378,13 +378,35 @@ def depth_limit(count):
     return 2 * (count.bit_length() - 1)
 
 
+def _check_range(pairs, first, last):
+    """The sort helpers take begin/end offsets into the pair
+    array: an exact list and exact int offsets with
+    0 <= first <= last <= len(pairs), every slot in the range a
+    qword pair. A bool/int-subclass offset spells a different
+    begin/end than the caller wrote, a negative offset wraps to
+    the array tail (insertion_sort(first=-2) rotated the array
+    instead of sorting it), and an end past the array died with
+    a raw IndexError part-way through the mutation, so refuse
+    those shapes before touching any slot."""
+    if type(pairs) is not list:
+        raise ValueError("pairs must be a list")
+    if last is None:
+        last = len(pairs)
+    if type(first) is not int or type(last) is not int \
+            or not 0 <= first <= last <= len(pairs):
+        raise ValueError("sort range must be exact int offsets "
+                         "with 0 <= first <= last <= len(pairs)")
+    for pair in pairs[first:last]:
+        _check_pair(pair)
+    return last
+
+
 def insertion_sort(pairs, first=0, last=None):
     """__insertion_sort 0x5f05120 over pairs[first:last] in place:
     each element is shifted left over larger predecessors until
     its slot is found; an element already >= its predecessor
     does not move. Sorts ascending by pair_less."""
-    if last is None:
-        last = len(pairs)
+    last = _check_range(pairs, first, last)
     for i in range(first + 1, last):
         value = pairs[i]
         j = i - 1
@@ -403,6 +425,21 @@ def adjust_heap(pairs, first, hole, length, value):
     hole while it is greater than its parent. `hole` and
     `length` are relative to `first`; only indices below
     first+length are touched."""
+    # first/hole/length are array offsets: exact ints with the
+    # hole inside the heap range. A bool hole or a negative
+    # length silently overwrote a slot outside the heap the
+    # caller described instead of refusing.
+    if type(pairs) is not list:
+        raise ValueError("pairs must be a list")
+    if type(first) is not int or type(hole) is not int \
+            or type(length) is not int \
+            or not 0 <= first or not 0 <= hole < length \
+            or first + length > len(pairs):
+        raise ValueError("heap range must be exact int offsets "
+                         "with 0 <= hole < length inside pairs")
+    _check_pair(value)
+    for pair in pairs[first:first + length]:
+        _check_pair(pair)
     top = hole
     second_child = 2 * hole + 2
     while second_child < length:
@@ -492,10 +529,17 @@ def introsort_loop(pairs, first=0, last=None, depth=None):
     the median of (first+1, middle, last-1) is moved to first,
     the range is partitioned around it, the right part is
     recursed on with depth-1 and the left part is looped on."""
-    if last is None:
-        last = len(pairs)
+    last = _check_range(pairs, first, last)
     if depth is None:
         depth = depth_limit(last - first)
+    # The depth is the exact int depth_limit spells (-2 only for
+    # an empty range, otherwise >= 0): a bool depth or a negative
+    # depth on a long range decremented away from the zero-depth
+    # heap fallback and left the range only partly partitioned.
+    if type(depth) is not int or depth < -2 \
+            or (last - first > 16 and depth < 0):
+        raise ValueError("depth must be an exact int >= 0 for a "
+                         "range over 16 pairs")
     while last - first > 16:
         if depth == 0:
             _make_heap(pairs, first, last)
@@ -521,8 +565,7 @@ def final_insertion_sort(pairs, first=0, last=None):
     having left a sentinel; the observable result is a fully
     sorted array, which this model produces with the bounded
     walk)."""
-    if last is None:
-        last = len(pairs)
+    last = _check_range(pairs, first, last)
     if (last - first) * PAIR_SIZE <= INSERTION_THRESHOLD_BYTES:
         return insertion_sort(pairs, first, last)
     insertion_sort(pairs, first, first + 16)

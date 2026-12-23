@@ -227,6 +227,33 @@ def main():
           None)
     check("sp-copy-ptr-wrapped", dst["ptr"], 5)
 
+    # --- 200-byte snprintf buffer gates (0x60708ad..0x60708cb,
+    #     0x6070937..0x607097d) and 32-bit ticker id (0x6070434) ---
+    # Ticker line truncates to 199 chars (0xc8 - 1) via snprintf(buf, 200).
+    long_ticker = "t" * 210
+    got_tline = ticker_line(long_ticker, 7)
+    check("ticker-line-trunc-199", (len(got_tline), got_tline),
+          (199, (long_ticker + " COUNT : 7\n")[:199]))
+    # Histogram line at exactly 199 bytes is emitted; >= 200 bytes is
+    # omitted by 0x6070978: cmp $0xc7,%eax; ja 0x60709ac.
+    hdata = histogram_data(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0, 0, 0.0)
+    suffix_len = len(histogram_line("", hdata))
+    name_199 = "h" * (199 - suffix_len)
+    name_200 = "h" * (200 - suffix_len)
+    check("hist-line-keep-199", len(histogram_line(name_199, hdata)), 199)
+    check("hist-line-omit-200", histogram_line(name_200, hdata), "")
+    out_200, _ = statistics_to_string(
+        [(long_ticker, 0, [{0: 7}])],
+        [(name_199, 0, [{}], lambda t, s: hdata),
+         (name_200, 1, [{}], lambda t, s: hdata)],
+        0)
+    check("tostring-200-gates", out_200,
+          (long_ticker + " COUNT : 7\n")[:199] + histogram_line(name_199, hdata))
+    # 0x6070434: mov %esi,%esi zero-extends uint32_t ticker id.
+    check("sum-ticker-u32", ticker_sum([{5: 7}], 0, (1 << 32) + 5), 7)
+    check("sum-ticker-key-u32", ticker_sum([{(1 << 32) + 5: 9}], 0, 5), 9)
+    check("sum-ticker-neg-u32", ticker_sum([{0xFFFFFFFF: 11}], 0, -1), 11)
+
     print("%d checks, %d failed" % (CHECKS, FAILED))
     return 1 if FAILED else 0
 

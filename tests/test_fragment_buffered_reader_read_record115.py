@@ -354,6 +354,45 @@ class LayoutTests(unittest.TestCase):
         self.assertNotIn("recorded_cf_to_ts_sz_", layout)
 
 
+class ExactNativeFieldGuardTests(unittest.TestCase):
+    def test_constructor_rejects_coerced_and_out_of_width_fields(self):
+        class IntSubclass(int):
+            pass
+
+        class BytesSubclass(bytes):
+            pass
+
+        bad = (
+            {"buffer": 5}, {"buffer": bytearray(b"ab")},
+            {"buffer": BytesSubclass(b"ab")}, {"buffer": [97]},
+            {"fragments": 3}, {"fragments": bytearray(b"x")},
+            {"end_of_buffer_offset": True},
+            {"end_of_buffer_offset": -1},
+            {"end_of_buffer_offset": 2 ** 64},
+            {"log_number": IntSubclass(7)},
+            {"uncompress": -1}, {"uncompressed_buffer": 2 ** 64},
+            {"last_record_offset": -1}, {"eof_offset": True},
+            {"recycled": 1}, {"checksum": "yes"},
+            {"first_record_read": 1},
+            {"compression_type_record_read": 0},
+            {"in_fragmented_record": 1}, {"eof": 1},
+            {"read_error": "no"},
+            {"compression_type": 256}, {"compression_type": -1},
+            {"compression_type": True},
+            {"compression_type": IntSubclass(7)},
+        )
+        for kwargs in bad:
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaises(ValueError):
+                    m.FragmentBufferedReader(**kwargs)
+        reader = m.FragmentBufferedReader(
+            buffer=b"ab", end_of_buffer_offset=2 ** 64 - 1,
+            compression_type=255, recycled=True, fragments=b"xy")
+        self.assertEqual(reader.buffer, b"ab")
+        self.assertEqual(reader.compression_type, 255)
+        self.assertEqual(bytes(reader.fragments), b"xy")
+
+
 class LiveCheckTests(unittest.TestCase):
     def test_live_engine_check(self):
         self.assertEqual(m.live_engine_check(),

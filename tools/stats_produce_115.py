@@ -41,6 +41,8 @@ performs before each append.
 
 MAX_LEN = 0x3FFFFFFFFFFFFFFF
 RESERVE = 0x4E20  # 20000, the reserve(0x4e20) in ToString
+SNPRINTF_BUF = 0xC8  # 200-byte stack buffer at rsp+0x70 (max 199 chars + NUL)
+SNPRINTF_MAX = SNPRINTF_BUF - 1  # 0xc7
 
 TICKER_FORMAT = "%s COUNT : %lu\n"
 HISTOGRAM_FORMAT = "%s P50 : %f P95 : %f P99 : %f P100 : %f COUNT : %lu SUM : %lu\n"
@@ -84,23 +86,25 @@ def ticker_sum(shards, shard_bits, ticker):
     dicts {ticker: count}; missing entries count as 0."""
     if type(shard_bits) is not int or shard_bits < 0:
         raise ValueError("shard_bits must be an exact non-negative integer")
-    ticker = _exact(ticker, "ticker")
+    # 0x6070434: mov %esi,%esi zero-extends the uint32_t ticker id.
+    ticker = _exact(ticker, "ticker", 0xFFFFFFFF)
     total = 0
-    for shard in range(1 << shard_bits):
+    for shard in range(1 << (shard_bits & 0x3F)):
         # Shard keys are ticker ids: a bool/float key hashes and
         # compares equal to the exact ticker, so scan keys exactly
         # instead of using dict membership.
         for key, count in shards[shard].items():
             if type(key) is not int:
                 raise ValueError("ticker key must be an exact integer")
-            if key & 0xFFFFFFFFFFFFFFFF == ticker:
+            if key & 0xFFFFFFFF == ticker:
                 total += _exact(count, "ticker count")
     return total & 0xFFFFFFFFFFFFFFFF
 
 
 def ticker_line(name, count):
-    """One ticker line, exactly as snprintf formats it."""
-    return TICKER_FORMAT % (name, _exact(count, "count"))
+    """One ticker line, truncated to 199 chars as snprintf(buf, 0xc8, ...)
+    at 0x60708ad..0x60708cb formats it before strlen/_M_append."""
+    return (TICKER_FORMAT % (name, _exact(count, "count")))[:SNPRINTF_MAX]
 
 
 def histogram_data(p50, p95, p99, average, stddev, p100, count, sum_, min_):
@@ -133,10 +137,15 @@ def histogram_line(name, data):
             set(data) <= {"p50", "p95", "p99", "average", "stddev",
                           "p100", "count", "sum", "min"}):
         raise ValueError("histogram data carries undocumented keys")
-    return HISTOGRAM_FORMAT % (
+    line = HISTOGRAM_FORMAT % (
         name, _double(data["p50"], "p50"), _double(data["p95"], "p95"),
         _double(data["p99"], "p99"), _double(data["p100"], "p100"),
         _exact(data["count"], "count"), _exact(data["sum"], "sum"))
+    # 0x6070978..0x607097d: cmp $0xc7,%eax; ja 0x60709ac skips _M_append
+    # whenever snprintf reports >= 200 chars (0xc8-byte stack buffer).
+    if len(line) > SNPRINTF_MAX:
+        return ""
+    return line
 
 
 def statistics_to_string(tickers, histograms, shard_bits):
@@ -153,7 +162,9 @@ def statistics_to_string(tickers, histograms, shard_bits):
         out = _append(out, ticker_line(name, ticker_sum(shards, shard_bits, ticker_id)))
     for name, hist_type, shards, oracle in histograms:
         data = oracle(hist_type, shards)
-        out = _append(out, histogram_line(name, data))
+        line = histogram_line(name, data)
+        if line:
+            out = _append(out, line)
     trace.append("unlock:+0x38")
     return out, trace
 
