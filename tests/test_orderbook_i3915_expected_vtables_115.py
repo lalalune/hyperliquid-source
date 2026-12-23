@@ -36,8 +36,8 @@ class OrderbookExpectedVtables115(unittest.TestCase):
                 and r["address"] not in elsewhere]
         self.assertEqual([w["component"] for w in shard], [r["component"] for r in kept])
         self.assertEqual([w.get("dependency") for w in shard], [r.get("slot_dependency") for r in kept])
-        self.assertEqual(len(shard), 163)
-        self.assertEqual(sum("dependency" in w for w in shard), 27)
+        self.assertEqual(len(shard), 166)
+        self.assertEqual(sum("dependency" in w for w in shard), 30)
         self.assertEqual({r["component"] for r in records if r["address"] in elsewhere}, {"foundation"})
         for r in kept:
             self.assertTrue(r["slot_window"], r["address"])
@@ -50,13 +50,14 @@ class OrderbookExpectedVtables115(unittest.TestCase):
         self.assertEqual(sorted((r["type"], r["component"]) for r in dropped),
                          sorted([("OrderCore", "orderbook")] * 10 + [("Relationships", "orderbook")] * 6
                                 + [("Relationships", "action-wire")]
-                                + [("Option<OrderBuilderInfo>", "foundation")] * 7 + [("Vec<Oid>", "foundation")] * 6))
+                                + [("Option<OrderBuilderInfo>", "foundation")] * 7 + [("Vec<Oid>", "foundation")] * 6
+                                + [("VecDeque<Oid>", "orderbook")] + [("VecDeque<PriorityDequeEntry>", "orderbook")] * 2))
 
     def test_data_windows_load(self):
         components = json.loads((ROOT / "research/components.json").read_text())["components"]
         coverage = byte_progress.load_coverage(ROOT, "research/byte-windows.json", components)
         mine = [r for r in coverage["data_windows"] if r["id"].startswith("node115-ob-") and "-vtable-" in r["id"]]
-        self.assertEqual(len(mine), 163)
+        self.assertEqual(len(mine), 166)
         self.assertTrue(all(r["raw_equal"] for r in mine))
         self.assertEqual(sorted({r["relocation_bytes"] for r in mine}), [8, 16])
 

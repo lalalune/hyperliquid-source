@@ -4,8 +4,8 @@ Issue 11390 (rust-core part p08). Node 115 only, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Static only: the probe is compiled, never run, and
 the node is read as bytes.
 
-**Result.** Five probe programs compiled with Rust 1.95.0 at six codegen units emit seven functions that equal nine
-complete .eh_frame FDEs of node 115 that had no registered window: 4,687 bytes. Every byte outside the relocation
+**Result.** Six probe programs compiled with Rust 1.95.0 at six codegen units emit nine functions that equal eleven
+complete .eh_frame FDEs of node 115 that had no registered window: 5,439 bytes. Every byte outside the relocation
 fields and the exception tables is equal, and the comparison resolves every operand. The windows are registered in
 `research/byte-windows/dep-rust-core-l1map-vec-try-folds.json`.
 
@@ -20,6 +20,8 @@ fields and the exception tables is equal, and the comparison resolves every oper
 | `0x4fe18f0` | 783 | `Cloned::try_fold` | `u64 => Inner(u8, L1Map<u64, u64>)` (0x30 rows; inner clones `0x521f930`, `0x582d7b0`) | `l1map_copies_nested_row.rs` |
 | `0x4fdce00` | 783 | the same compiled body | as above, inner clones `0x522d510`, `0x584a2e0` | `l1map_copies_nested_row.rs` |
 | `0x4fe0e50` | 787 | `Cloned::try_fold` | `u64 => Inner(L1Map<u64, u64>, Bytes<12>)` (0x38 rows; inner clones `0x523c910`, `0x5842a30`) | `l1map_copies_nested_row_b12.rs` |
+| `0x4fe0150` | 370 | `Cloned::try_fold` | `u64 => (Words<6>, (u64, u64), f64)` (0x50 Copy rows) | `l1map_copies_w6_pair_f64_row_folds.rs` |
+| `0x4fd3a20` | 382 | `Cloned::fold` | as above | `l1map_copies_w6_pair_f64_row_folds.rs` |
 
 The callers of the first two, `0x584bc80` and `0x5850900`, are registered `VecDeque::clone` / L1Map row clones;
 each also calls the `Cloned::fold` windows `0x4fd08d0` / `0x4fd3220` of
@@ -85,3 +87,13 @@ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/rebuild.py
 python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/register.py
 python3 -B -m unittest tests.test_p08_l1map_vec_try_folds_115
 ```
+
+## The 0x50 row (added 2026-12-23)
+
+`0x4fe0150` and `0x4fd3a20` copy 0x50-byte rows: the key at 0 and the f64 at 0x48 are loaded as scalars before the
+destination is computed, and the 64 bytes between them as four 16-byte loads stored in the order +0x28, +0x18, +0x8,
++0x38. A 48-byte array followed by a `(u64, u64)` pair gives exactly that: the pair is a scalar pair, not an array.
+Earlier scratch builds with only arrays in the middle (`Words<8>`, `(Words<6>, Words<2>)`, 4+4, 2+2+2+2 and other
+splits) reached at best 0.92 of the instructions; a scratch grid of six layouts mixing pairs and arrays gave this one
+alone at zero differing lines (not kept). The command and output of the packet build are in `offline.log`.
+

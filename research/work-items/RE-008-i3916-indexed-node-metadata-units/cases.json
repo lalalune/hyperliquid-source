@@ -1,0 +1,43 @@
+{
+ "auto_readme": {
+  "title": "RE-008 #11389 #3929: functions of node #115 from the i3916-indexed-node-metadata harness at other codegen-unit counts",
+  "issues": "#11389, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "indexed_node_metadata-u6": {
+   "manifest": "../RE-008-i3916-indexed-node-metadata/Cargo.toml",
+   "package": "node115-indexed-node-metadata",
+   "target": "indexed_node_metadata",
+   "cargo": [
+    "--bin",
+    "indexed_node_metadata"
+   ],
+   "units": 6
+  }
+ },
+ "bindings": {
+  "^_RNvYNtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorNtNtCs[0-9A-Za-z]+_10serde_core2de5Error14invalid_lengthCs[0-9A-Za-z]+_21indexed_node_metadata(\\.llvm\\.\\d+)?$": "0x4eff9e0",
+  "^_RNvXse_NtNtCs[0-9A-Za-z]+_5alloc3vec9into_iterINtB5_8IntoIterNtNtCs[0-9A-Za-z]+_10serde_json5value5ValueENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_21indexed_node_metadata(\\.llvm\\.\\d+)?$": "0x59d1c50",
+  "^_RINvXs7_Cs[0-9A-Za-z]+_14node_artifactsINtB6_5L1MapNtB6_7AddressBM_ENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeNtNtCs[0-9A-Za-z]+_10serde_json5value5ValueECs[0-9A-Za-z]+_21indexed_node_metadata(\\.llvm\\.\\d+)?$": "0x4dab700",
+  "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB2_8BTreeMapNtCs[0-9A-Za-z]+_14node_artifacts7AddressB14_ENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_21indexed_node_metadata(\\.llvm\\.\\d+)?$": "0x5245460",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvXse_NtNtCs[0-9A-Za-z]+_10serde_core2de5implsINtNtCs[0-9A-Za-z]+_4core6option6OptiondENtB8_11Deserialize11deserializeNtNtCs[0-9A-Za-z]+_10serde_json5value5ValueECs[0-9A-Za-z]+_21indexed_node_metadata(\\.llvm\\.\\d+)?$": "0x4d444c0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_14node_artifacts12NodeArtifactECs[0-9A-Za-z]+_21indexed_node_metadata(\\.llvm\\.\\d+)?$": "0x4e52310",
+  "^_RINvMsm_NtNtCs[0-9A-Za-z]+_10serde_json5value2deNtB8_5Value12invalid_typeNtNtBa_5error5ErrorECs[0-9A-Za-z]+_21indexed_node_metadata(\\.llvm\\.\\d+)?$": "0x4d516e0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_10serde_json5value5ValueECs[0-9A-Za-z]+_21indexed_node_metadata(\\.llvm\\.\\d+)?$": "0x4df4ca0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_14node_artifacts5L1MapNtBJ_7AddressB1j_EECs[0-9A-Za-z]+_21indexed_node_metadata(\\.llvm\\.\\d+)?$": "0x4e4db50",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x4e249e0",
+   "build": "indexed_node_metadata-u6",
+   "symbol": "^_RINvNtNtCs[0-9A-Za-z]+_10serde_json5value2de11visit_arrayNtNvXNvCs[0-9A-Za-z]+_14node_artifactss6_1__NtBZ_12NodeArtifactNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserialize9___VisitorECs[0-9A-Za-z]+_21indexed_node_metadata(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "serde_json::value::de::visit_array::<<node_artifacts::NodeArtifact as serde_core::de::Deserialize>::deser [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

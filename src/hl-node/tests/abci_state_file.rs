@@ -393,6 +393,7 @@ fn trackers_are_read_as_115_does() {
     let (code, stdout, _) = check(&dir.0, "ok.rmp", &state(&[0x91, 0x80]));
     assert_eq!(code, Some(4));
     assert!(stdout.contains(" trackers=4/4"), "{stdout}");
+    assert!(stdout.contains(" multi_sig_users=0"), "{stdout}");
     // user_to_multi_sig_signers has no default
     let (_, stdout, _) = check(&dir.0, "bare.rmp", &state(&[0x80]));
     assert!(
@@ -401,4 +402,23 @@ fn trackers_are_read_as_115_does() {
         ),
         "{stdout}"
     );
+    assert!(stdout.contains(" multi_sig_users=unread"), "{stdout}");
+
+    // Two accounts, one with the snake-case member name (0x33a58f8) and one
+    // with a threshold above its member count, which #115 does not check.
+    let address = |b: u8| [[0xc4, 0x14].as_slice(), &[b; 20]].concat();
+    let mut two = vec![0x91, 0x82];
+    two.extend(address(1));
+    two.extend([0x82, 0xb0]);
+    two.extend(b"authorized_users");
+    two.push(0x91);
+    two.extend(address(3));
+    two.push(0xa9);
+    two.extend(b"threshold");
+    two.push(0x01);
+    two.extend(address(2));
+    two.extend([0x92, 0x90, 0x05]);
+    let (_, stdout, _) = check(&dir.0, "two.rmp", &state(&two));
+    assert!(stdout.contains(" trackers=4/4"), "{stdout}");
+    assert!(stdout.contains(" multi_sig_users=2"), "{stdout}");
 }

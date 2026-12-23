@@ -1,0 +1,59 @@
+{
+ "id": "node115-p14-enum-entry",
+ "shard": "research/byte-windows/dep-vendored-p14-rmp-enum-entry.json",
+ "builds": [
+  {
+   "name": "famstate",
+   "harness": "research/work-items/RE-008-fam-a-order-decoders/state",
+   "units": 16,
+   "objects": [
+    "fam_a_decode"
+   ],
+   "append": {
+    "l/src/lib.rs": "keep.rs"
+   },
+   "main_call": "fam_a_decode::keep_error_vtable(std::io::Error::last_os_error());",
+   "rustflags": [
+    "-C linker=true"
+   ],
+   "target": "x86_64-unknown-linux-gnu"
+  },
+  {
+   "name": "famstate-broadcaster",
+   "harness": "research/work-items/RE-008-fam-a-order-decoders/state",
+   "units": 16,
+   "objects": [
+    "fam_a_decode"
+   ],
+   "append": {
+    "l/src/lib.rs": "keep.rs",
+    "l/src/votes.rs": "broadcaster.rs"
+   },
+   "main_call": "fam_a_decode::keep_error_vtable(std::io::Error::last_os_error()); let _ = std::hint::black_box(fam_a_decode::votes::broadcaster::decode(a[1].as_bytes()));",
+   "rustflags": [
+    "-C linker=true"
+   ],
+   "target": "x86_64-unknown-linux-gnu"
+  }
+ ],
+ "ownership": [
+  {
+   "symbol": "16deserialize_enum$",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "rmp-serde 1.3.0 Deserializer<ReadRefReader>::deserialize_enum, visitor shape of harness enum {type}",
+   "source_kind": "published-crate rebuild",
+   "unnamed": "rmp-serde 1.3.0 Deserializer<ReadRefReader>::deserialize_enum, enum type not established"
+  }
+ ],
+ "targets": [
+  "0x2f34460",
+  "0x2f3c1b0",
+  "0x2f39250"
+ ],
+ "report": {
+  "deserialize_enum": "Deserializer\\$LT\\$R\\$C\\$C\\$GT\\$\\$u20\\$as.*16deserialize_enum",
+  "drop_in_place<io::Error>": "drop_in_place\\$LT\\$std\\.\\.io\\.\\.error\\.\\.Error\\$GT\\$17h"
+ },
+ "already_registered": []
+}

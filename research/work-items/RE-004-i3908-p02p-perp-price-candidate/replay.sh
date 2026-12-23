@@ -10,7 +10,7 @@ cargo +1.95.0 build --quiet --manifest-path "$deps/Cargo.toml" -p fee_decimal --
 d="$out/deps/release/deps"
 decimal=("$d"/librust_decimal-*.rlib)
 test "${#decimal[@]}" = 1
-opts=(--edition 2021 -C opt-level=3 -C overflow-checks=yes -C codegen-units=16 -C llvm-args=-threads=1
+opts=(--remap-path-prefix "$p/l1=l1" --edition 2021 -C opt-level=3 -C overflow-checks=yes -C codegen-units=16 -C llvm-args=-threads=1
       -L "dependency=$d" --extern "rust_decimal=${decimal[0]}")
 for build in first second; do
     b="$out/$build"

@@ -92,3 +92,5 @@ The allocation follows the code registry, including derived visitors in
 stand-in builds. It does not establish original type names. Upstream
 harness and dependency licenses still apply. No gate change. Next compare
 the smaller rmp-serde switches and the other allocation groups.
+
+Owner update 2026-12-23: 3 data windows whose only consumer is an EvmContract decoder moved with that consumer from evm to assets (evm ownership pass 6, RE-001 moved-windows.tsv). records.json component fields and the fp-evm / fp-assets shards were updated; bytes are unchanged.

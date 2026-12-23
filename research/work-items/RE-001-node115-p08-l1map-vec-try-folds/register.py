@@ -19,7 +19,9 @@ ROWS = {0x4fe0900: 'inside L1Map::clone, (12-byte key, Vec) row', 0x4fdf070: 'in
         0x4fdfc90: 'Copy row (16-byte value, f64, two 12-byte values)', 0x4fd5f00: 'Copy row (16-byte value, f64, two 12-byte values)',
         0x4fe18f0: 'u64 => (u8, inner L1Map), inner clones 0x521f930 / 0x582d7b0',
         0x4fdce00: 'u64 => (u8, inner L1Map), inner clones 0x522d510 / 0x584a2e0; same compiled body, call fields resolved from the node',
-        0x4fe0e50: 'u64 => (inner L1Map, 12-byte value), inner clones 0x523c910 / 0x5842a30'}
+        0x4fe0e50: 'u64 => (inner L1Map, 12-byte value), inner clones 0x523c910 / 0x5842a30',
+        0x4fe0150: 'Copy row u64 => (Words<6>, (u64, u64), f64), 0x50 bytes',
+        0x4fd3a20: 'Copy row u64 => (Words<6>, (u64, u64), f64), 0x50 bytes'}
 BASIS = ('Complete .eh_frame FDE equals the Rust 1.95.0 ThinLTO function (codegen-units = 6) of the probe program '
          'outside its relocation fields; the exception table and the referenced panic location are equal and every '
          'operand resolves consistently')

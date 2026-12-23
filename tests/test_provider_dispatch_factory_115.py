@@ -193,13 +193,18 @@ class TestDispatcherTail(unittest.TestCase):
     def test_code3_swallowed_when_byte01_set(self):
         self.assertEqual(dispatcher_factory_tail(3, 1), "swallow-to-ok")
 
-    def test_code0_null_configure_when_byte01_clear(self):
+    def test_code0_null_configure_regardless_of_byte01(self):
+        # 0x5ffa98b..0x5ffa9a2: opts_byte_01 != 0 only swallows code 3;
+        # code 0 falls through to 0x5ffa9a0 (test %al,%al; je 0x5ffaa38)
+        # for both opts_byte_01 == 0 and opts_byte_01 != 0.
         self.assertEqual(dispatcher_factory_tail(0, 0), "null-configure")
+        self.assertEqual(dispatcher_factory_tail(0, 1), "null-configure")
+        self.assertEqual(dispatcher_factory_tail(0x100, 1), "null-configure")
 
     def test_other_codes_propagate(self):
         self.assertEqual(dispatcher_factory_tail(1, 1), "propagate")
         self.assertEqual(dispatcher_factory_tail(3, 0), "propagate")
-        self.assertEqual(dispatcher_factory_tail(0, 1), "propagate")
+        self.assertEqual(dispatcher_factory_tail(1, 0), "propagate")
 
     def test_default_config_options_has_byte01_set(self):
         self.assertEqual(ConfigOptions().byte_01(), 1)
@@ -247,6 +252,8 @@ class TestNativeWidths(unittest.TestCase):
                          "swallow-to-ok")
         self.assertEqual(dispatcher_factory_tail(0x100, 0),
                          "null-configure")
+        self.assertTrue(Status(0x100).is_ok())
+        self.assertFalse(Status(0x103).is_ok())
         self.assertEqual(dispatcher_factory_tail(-253, 1),
                          "swallow-to-ok")
         # Bool/float/int-subclass spellings are not exact codes.
@@ -278,6 +285,15 @@ class TestHelpers(unittest.TestCase):
         self.assertTrue(string_from_cstr("x" * 16)["heap"])
         self.assertTrue(
             string_from_cstr("ROT13BlockCipherOptions")["heap"])
+        # 0x5ff0333: strlen@plt stops at NUL and counts UTF-8 bytes.
+        self.assertEqual(string_from_cstr("abc\x00" + "x" * 20),
+                         {"text": "abc", "heap": False})
+        self.assertTrue(string_from_cstr("\u00e9" * 8)["heap"])
+        # 0x5ffac83: strcmp("ROT13", name) stops at NUL.
+        holder_nul = Holder()
+        st_nul, out_nul = dispatch("ROT13\x00ignored", 16, holder_nul)
+        self.assertEqual(st_nul.code, K_OK)
+        self.assertEqual(out_nul[0], "rot13")
 
     def test_vtable_slot_21_is_the_factory(self):
         self.assertEqual(CTR_VTABLE_SLOTS[21], FACTORY)

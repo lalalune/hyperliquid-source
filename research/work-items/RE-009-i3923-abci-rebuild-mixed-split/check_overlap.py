@@ -1,6 +1,6 @@
-"""Read-only check of the locally fetched main; does not fetch or write files."""
+"""Replay the published overlap scan before the later 0x4de4a60 registration."""
 import json, subprocess
-revision=subprocess.check_output(['git','rev-parse','origin/main'],text=True).strip()
+revision='e536c4575892d4577e5e725200d238b9cbed7f6d'
 windows=[];seen=set()
 def load(p):
     assert p not in seen;seen.add(p)

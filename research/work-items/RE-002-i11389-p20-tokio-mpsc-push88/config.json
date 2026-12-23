@@ -1,0 +1,41 @@
+{
+ "target_dir": "work/i11389-p20-push88-target",
+ "pattern": "tokio|hashbrown|hl_tmpsc",
+ "min_len": 48,
+ "roles": {
+  "list_push": "mpsc4list11Tx\\$LT\\$T\\$GT\\$4push",
+  "other": "."
+ },
+ "prefix": "node115-i11389-p20-push88-",
+ "shard": "research/byte-windows/dep-p20-tokio-mpsc-push88.json",
+ "standin_callees": "hl_tmpsc_bin|hl_tmpsc8_bin|hl_tmpsc4_bin|hl_mpstub",
+ "labels": {
+  "list_push": {
+   "dependency": "vendored-crates",
+   "label": "tokio (1.53.1) tokio::sync::mpsc::list::Tx::<T>::push for an 88-byte message T (32-slot block, header at +0xb00), find_block inlined, unwind drop of the message out of line [T: layout stand-in: Vec of 40-byte elements with an Arc at +0x20, then 64 bytes]"
+  },
+  "other": {
+   "dependency": "vendored-crates",
+   "label": "compiled body"
+  }
+ },
+ "callers": {
+  "0x581a2d0": [
+   "0x5a6e1e0"
+  ]
+ },
+ "bins": [
+  [
+   "hl_tmpsc_bin",
+   16
+  ],
+  [
+   "hl_tmpsc8_bin",
+   8
+  ],
+  [
+   "hl_tmpsc4_bin",
+   4
+  ]
+ ]
+}

@@ -237,7 +237,9 @@ impl Value for Px {
 }
 
 /// `struct MultiSigSigners` (0x79492d): who may sign for an account, and how
-/// many of them have to. The reader checks neither against the other.
+/// many of them have to. The reader checks neither against the other. Its
+/// field visitor also takes `authorized_users` (`0x33a58f8`) for
+/// `authorizedUsers` (`RE-012-i11358-state-file-multi-sig-tracker`).
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct MultiSigSigners {
     pub authorized_users: BTreeSet<User>,
@@ -246,7 +248,7 @@ pub struct MultiSigSigners {
 fields!(MultiSigSigners {
     "authorizedUsers" authorized_users: BTreeSet<User>,
     "threshold" threshold: u64,
-} aliases []);
+} aliases ["authorized_users" => 0]);
 
 struct MultiSigTracker {
     users: UserMap<MultiSigSigners>,

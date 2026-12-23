@@ -93,6 +93,12 @@ def test_release_non_last_use_only_decrements():
     assert shared.release() is False
     assert cb.use == 1
     assert not cb.disposed and not cb.destroyed
+    # 0x61f8a10..0x61f8a55: 32-bit dword wrap on use=0 does NOT dispose.
+    cb0 = m.ControlBlock(m.CONTROL_BLOCK_VTABLE, use=0, weak=2)
+    assert cb0.release_use(object()) is False
+    assert cb0.use == 0xFFFFFFFF and not cb0.disposed and not cb0.destroyed
+    cb0._update(1)
+    assert cb0.use == 0
 
 
 def test_selector_switches_count_mechanism():
@@ -100,10 +106,14 @@ def test_selector_switches_count_mechanism():
     m.selector = 0
     cb._update(-1)
     assert cb.events[-1] == "lock xadd"
-    m.selector = 1
+    # 0x61f8a44 / 0x61f8f37 / 0x61f8f93: cmpb $0x0,(%rax) tests only low byte.
+    m.selector = 0x100
     cb._update(1)
+    assert cb.events[-1] == "lock xadd"
+    m.selector = 1
+    cb._update(-1)
     assert cb.events[-1] == "plain addl"
-    assert cb.use == 2
+    assert cb.use == 1
     m.selector = 0
 
 
@@ -113,6 +123,10 @@ def test_weak_release_destroys_block_at_zero():
     weak.release()
     assert cb.weak == 0
     assert cb.destroyed
+    # 32-bit dword wrap on weak=0 does NOT destroy.
+    cb0 = m.ControlBlock(m.CONTROL_BLOCK_VTABLE, use=0, weak=0)
+    cb0.release_weak()
+    assert cb0.weak == 0xFFFFFFFF and not cb0.destroyed
 
 
 def test_add_library_happy_path():
@@ -123,6 +137,10 @@ def test_add_library_happy_path():
     assert [s.obj.name for s in registry.libraries.items] == ["MockEnv"]
     assert calls == [("MockEnv", "MockEnv")]
     assert registry.mutex_locked is False
+    # 0x61f8f68 -> 0x61f8fd0 (saved/restored across temp.release at 0x61f9083/0x61f909e):
+    # add_library returns creator's 32-bit int return value (%eax).
+    assert registry.add_library("CustomRet", lambda lib, name: 7) == 7
+    assert registry.add_library("NegRet", lambda lib, name: (1 << 32) - 2) == -2
 
 
 def test_add_library_empty_name_returns_minus_one():

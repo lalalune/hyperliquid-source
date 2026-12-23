@@ -1,0 +1,17 @@
+$ p=research/work-items/RE-011-i3922-cache-db-commit-basic
+$ cargo +1.95.0 fetch --locked --manifest-path $p/Cargo.toml
+$ (cd $TMPDIR && bash $OLDPWD/$p/build.sh cdb_b b && bash $OLDPWD/$p/build.sh cdb_b2 b)
+    Finished `release` profile [optimized] target(s) in 56.82s
+    Finished `release` profile [optimized] target(s) in 48.14s
+$ nm -S --demangle cdb_b/target/release/evm_rpc_api | grep or_default
+0000000000030f70 00000000000002fe t <std::collections::hash::map::Entry<alloy_primitives::bits::address::Address, revm_database::in_memory_db::DbAccount>>::or_default
+$ python3 -B research/work-items/RE-011-node115-cache-db-or-default/check.py $TMPDIR/cdb_b $TMPDIR/cdb_b2
+objects 120 nodes 626 code 222 bytes 74747
+objects 120 nodes 626 code 222 bytes 74747
+RE-011 #11390 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x29aef60 0x29af25e 766 raw equal 706 outside fields 706 fields 15 {'differs': 2, 'equal': 9, 'open': 4} LSDA rows 4 data objects 4 thread-local [-1400] extra CFA nops 0
+  <std::collections::hash::map::Entry<alloy_primitives::bits::address::Address, revm_database::in_memory_db::DbAccount>>::or_default
+  differs 0x22f39c5 _RINvMNtNtCsjrHSEGnQ3l9_3std4sync9once_lockINtB3_8OnceLockNtNtCsqlOAZmIeYO_13revm_bytecode8bytecode8BytecodeE10initializeNCINvB2_11get_or_initNCNvMs5_BV_BT_11default_ref0E0zECsayDKVCn0Zqg_11evm_rpc_api
+  differs 0x5bde820 _RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcNtNtCsqlOAZmIeYO_13revm_bytecode8bytecode13BytecodeInnerE9drop_slowBK_
+two builds equal; code, data, frame and omitted-field controls rejected
+exit 0

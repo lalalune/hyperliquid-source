@@ -1,11 +1,11 @@
-# RE-006 #3915: 170 single-method vtables of orderbook types (`dyn Expected`, `dyn Debug`), compared with compiled ones
+# RE-006 #3915: 173 single-method vtables of orderbook types (`dyn Expected`, `dyn Debug`), compared with compiled ones
 
-- Component: `orderbook` (130 windows), `foundation` (27, library), `assets` (5) and `action-wire` (1 window, by the owner of its slot function; two `&Oid` Debug
+- Component: `orderbook` (133 windows), `foundation` (27, library), `assets` (5) and `action-wire` (1 window, by the owner of its slot function; two `&Oid` Debug
   vtables 0x64a17b0 / 0x64a3698 followed their slot 0x5941a80, now registered under orderbook). Target:
   Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are
   ELF virtual addresses.
 - Claim status: observation for every byte, relocation and body compared below. Inference for the type names, which
-  come from the `expecting` strings and the Debug texts. Registers 163 `.data.rel.ro` data windows (5,216 bytes): 43
+  come from the `expecting` strings and the Debug texts. Registers 166 `.data.rel.ro` data windows (5,312 bytes): 43
   landed in 365b54f990, 7 `Side` windows in 5ce1da6ff6, 20 `&T` and `OrderDescription` windows in the previous
   revision, and 17 vtables with a drop slot (`OrderCore` x10, `Relationships` x7) on 2026-12-19, and 1 `OpenOrderTracker` `Expected` vtable (0x6425950,
   slot 0x2d4a7d0) on 2026-12-22, after the data inventory was regenerated from the larger ownership inventory
@@ -37,7 +37,7 @@
 The [data inventory](../RE-006-i3915-orderbook-data-inventory/README.md) found 336 vtables used by orderbook functions (255 before its 2026-12-22 regeneration)
 and no `.data.rel.ro` item compared. Can a family of them be compared with vtables rustc emits from source?
 
-## Result: 170 vtables equal
+## Result: 173 vtables equal
 
 [vtables.py](vtables.py) reads every single-method vtable of ours.elf whose slot is an `Expected::fmt` or
 `Debug::fmt` of the [crate](crate/src/main.rs), and every vtable of `data.tsv` with a null drop word and one method.
@@ -76,7 +76,7 @@ records.json records this check for every pair. It is false for the `OrderCore`,
 where the node field vtables point to slot bodies that differ from the rebuilt ones; it was not needed to choose
 their type.
 
-For every one of the 170 (see [offline.log](offline.log) and [records.json](records.json)):
+For every one of the 173 (see [offline.log](offline.log) and [records.json](records.json)):
 
 - the 32 node bytes equal the 32 bytes of the rebuilt vtable in [ours.elf](ours.elf);
 - the only dynamic relocation in the node extent is `R_X86_64_RELATIVE` at offset 24, and so is the only one in the
@@ -132,6 +132,22 @@ same 325 bytes. With `H128` in its own crate the body is 343 bytes and pairs. Th
 0x51f7830 and 0x5aa8320 are tagged `vendored-crates` by their lane (action-wire-i3912-traits-clone-debug.json),
 although the body is core's `Option<T>::fmt`; these vtables copy that tag (the rule of this packet), the other 4 are
 `rust-core`.
+
+## VecDeque (run 15)
+
+Observation: three open size-32, align-8 vtables with a drop slot, `[drop, 32, 8, fmt]`, have as method the registered
+`<VecDeque<T> as Debug>::fmt` windows of RE-010-i3912-vecdeque-debug: 0x642fdf8 (slot 0x24e9ec0, `T = Oid`, drop
+0x243a4d0), 0x642fd78 (slot 0x24e9fc0, drop 0x2428910) and 0x64a38b8 (slot 0x582bdf0, drop 0x51af0d0), both with
+`T = PriorityDequeEntry`. The node's `<&PriorityDequeEntry as Debug>::fmt` (0x241e8d0) writes `time` from offset
+0x10 through the vtable 0x642fed0 (size 12, align 4; slot 0x243c1b0 `base::Time::fmt`) and `key` from offset 0 through
+0x642fef0, so the crate has `PriorityDequeEntry { time: EntryTime, key: PriorityKey }` with `EntryTime([u32; 3])` as a
+layout stand-in for the 12-byte time (its hand-written Debug is not rebuilt; only its size and alignment reach these
+vtables). The owners of the deques are not identified: `Deques` in the crate only produces the two `&dyn Debug`
+coercions. ours.elf rebuilt as 39157a7b..., same sha256 twice ([rebuild.log](rebuild.log)); the drop slots compare
+equal outside relocations (25 bytes each). All three are registered under `orderbook` (the component of their slot
+windows) with `dependency` `rust-std` (the slot windows' tag): library code, not first-party credit. Unknown/lead: the
+drop windows 0x2428910 and 0x51af0d0 are registered as `node115-fde-twin-*` with the label "Consensus ownership hashes
+(0x5958390)", which does not name them; by this pairing they are `drop_in_place::<VecDeque<PriorityDequeEntry>>`.
 
 ## Limits
 

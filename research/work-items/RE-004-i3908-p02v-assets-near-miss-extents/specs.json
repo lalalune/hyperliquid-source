@@ -35,6 +35,13 @@
    "build": "ptoken",
    "component": "assets",
    "label": "unmatched extent-mismatch candidate: spot pair base/quote token check against an IndexMap and a BTreeSet (errors 0x1b/0x1c); owner inferred, owners.tsv has none (0x46dfe20)"
+  },
+  {
+   "start": "0x46aa760",
+   "end": "0x46aab78",
+   "build": "aname",
+   "component": "foundation",
+   "label": "unmatched extent-mismatch candidate: asset name to asset index (PURR/USDC -> 0, @n spot index n < 1e8, #n outcome n saturating_add 1e8; else Err tag 0x68 UnknownAssetName(name.to_string()), Ok niche 0x1a2) (0x46aa760) [owners.tsv: lead component:foundation]"
   }
  ]
 }

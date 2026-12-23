@@ -1,0 +1,26 @@
+Base with new tests
+running 2 tests
+test null_dex_never_selects_the_main_dex ... FAILED
+test omitting_dex_defaults_only_seven_request_types ... ok
+
+failures:
+
+---- null_dex_never_selects_the_main_dex stdout ----
+
+thread 'null_dex_never_selects_the_main_dex' (858902) panicked at tests/info_dex_defaults_115.rs:41:9:
+assertion `left == right` failed: {"dex":null,"type":"meta"}
+  left: 200
+ right: 422
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    null_dex_never_selects_the_main_dex
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Patched
+running 2 tests
+test null_dex_never_selects_the_main_dex ... ok
+test omitting_dex_defaults_only_seven_request_types ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
