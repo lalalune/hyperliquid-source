@@ -109,10 +109,32 @@ pub fn drain_credits(
     pending: &mut u64,
     entries: &mut std::collections::VecDeque<(u32, u64)>,
     date_check: impl FnOnce(u32, i32) -> bool,
+    on_overflow: impl FnMut(),
+) -> Result<Option<(u64, u64)>, DateOverflow> {
+    drain_batch(
+        asset,
+        mode,
+        pending,
+        (entries.len(), entries.back().map(|pair| pair.0)),
+        || entries.pop_front().unwrap(),
+        date_check,
+        on_overflow,
+    )
+}
+
+// Snapshot the span and last date before mutation. A pop can change the
+// representation, so dispatch on the current queue for every removal.
+fn drain_batch(
+    asset: u64,
+    mode: u8,
+    pending: &mut u64,
+    (len, last): (usize, Option<u32>),
+    mut pop: impl FnMut() -> (u32, u64),
+    date_check: impl FnOnce(u32, i32) -> bool,
     mut on_overflow: impl FnMut(),
 ) -> Result<Option<(u64, u64)>, DateOverflow> {
-    if let Some(&(last, _)) = entries.back() {
-        let span = u32::try_from(entries.len() - 1).unwrap_or(0);
+    if let Some(last) = last {
+        let span = u32::try_from(len - 1).unwrap_or(0);
         if span > 1 << 31 || !date_check(last, span.wrapping_neg() as i32) {
             return Err(DateOverflow);
         }
@@ -120,9 +142,9 @@ pub fn drain_credits(
 
     let mut total = std::mem::take(pending);
     let (threshold, count) = if mode == 2 { (3, 2) } else { (38, 30) };
-    if entries.len() >= threshold {
+    if len >= threshold {
         for _ in 0..count {
-            let (date, value) = entries.pop_front().unwrap();
+            let (date, value) = pop();
             if date != 0 {
                 total = total.checked_add(value).unwrap_or_else(|| {
                     on_overflow();
@@ -208,5 +230,32 @@ impl CreditQueue {
             *self = Self::Ring(remaining);
         }
         first.map(|(date, value)| (date as u32, value))
+    }
+
+    /// Post-credit drain for either storage variant, given valid packed dates.
+    /// A short tree retains its representation until a pop actually runs.
+    pub fn drain(
+        &mut self,
+        asset: u64,
+        mode: u8,
+        pending: &mut u64,
+        on_overflow: impl FnMut(),
+    ) -> Result<Option<(u64, u64)>, DateOverflow> {
+        let snapshot = match self {
+            Self::Tree(tree) => (
+                tree.len(),
+                tree.last_key_value().map(|(&date, _)| date as u32),
+            ),
+            Self::Ring(ring) => (ring.len(), ring.back().map(|pair| pair.0)),
+        };
+        drain_batch(
+            asset,
+            mode,
+            pending,
+            snapshot,
+            || self.pop_credit().unwrap(),
+            |date, delta| shift_credit_date(date, delta).is_some(),
+            on_overflow,
+        )
     }
 }
