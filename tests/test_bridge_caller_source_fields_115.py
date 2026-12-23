@@ -4,7 +4,6 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -67,9 +66,14 @@ class BridgeCallerSourceFields115Tests(unittest.TestCase):
         })
 
     def test_digest_guard_rejects_wrong_target(self):
-        with patch.object(T, "TARGET_SHA256", "0" * 64):
-            with self.assertRaisesRegex(ValueError, "digest mismatch"):
-                T.collect(ROOT / "artifacts/node/115/hl-node")
+        # TARGET_SHA256 itself is pinned, so give the guard another image of
+        # the pinned size instead of another expected digest.
+        class OtherImage:
+            def read_bytes(self):
+                return bytes(T.TARGET_SIZE)
+
+        with self.assertRaisesRegex(ValueError, "digest mismatch"):
+            T.collect(OtherImage())
 
     def test_relocation_operands_must_be_exact_and_in_bounds(self):
         data = struct.pack("<QQq", 0x1000, 8, 0x1234) + b"\x00" * 24
