@@ -3,6 +3,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PKT = ROOT / "research/work-items/RE-007-node115-dex-book-ctor-same-extent"
+MATCH_PKT = ROOT / "research/work-items/RE-007-node115-dex-book-ctor-match"
 
 
 class DexRegistryBookCtor115Test(unittest.TestCase):
@@ -20,15 +21,21 @@ class DexRegistryBookCtor115Test(unittest.TestCase):
         self.assertIn("equal_non_relocation_bytes 405", p.stdout)
         self.assertIn("relocation_qualified False", p.stdout)
 
-    def test_registered_once_as_candidate(self):
+    def test_superseded_candidate_preserved_in_prior_candidate(self):
         reg = json.loads((ROOT / "research/byte-windows.json").read_text())
-        shard = str(PKT.relative_to(ROOT) / "windows.json")
-        self.assertIn(shard, reg["shards"])
+        old_shard = str(PKT.relative_to(ROOT) / "windows.json")
+        new_shard = str(MATCH_PKT.relative_to(ROOT) / "windows.json")
+        self.assertNotIn(old_shard, reg["shards"])
+        self.assertIn(new_shard, reg["shards"])
         self.assertNotIn("research/work-items/RE-007-node115-m-dex-registry-a/candidate.json", reg["shards"])
-        w = json.loads((PKT / "windows.json").read_text())["windows"]
-        self.assertEqual(len(w), 1)
-        self.assertIn("unmatched same-extent candidate", w[0]["label"])
-        self.assertEqual((w[0]["start"], w[0]["end"]), (0x38cca40, 0x38ccc1d))
+        old_w = json.loads((PKT / "windows.json").read_text())["windows"]
+        self.assertEqual(len(old_w), 1)
+        self.assertIn("unmatched same-extent candidate", old_w[0]["label"])
+        self.assertEqual((old_w[0]["start"], old_w[0]["end"]), (0x38cca40, 0x38ccc1d))
+        new_w = json.loads((MATCH_PKT / "windows.json").read_text())["windows"]
+        superseded = [w for w in new_w if w["start"] == 0x38cca40]
+        self.assertEqual(len(superseded), 1)
+        self.assertEqual(superseded[0]["prior_candidate"], old_w[0])
 
 
 if __name__ == "__main__":
