@@ -268,3 +268,31 @@ pub mod i419 {
     #[inline(never)]
     pub fn keep() -> usize { pin::<S>() ^ pin::<T>() ^ pin::<Unw<419, 35>>() ^ black_box(collect as fn(BTreeMap<u64, u64>) -> Vec<(u64, u64)>) as usize }
 }
+/// 0x2a9f4a0: drop glue of an async fn future (state byte +0x1aca, one suspend point). Probe m788.
+pub mod m788 {
+    use std::hint::black_box;
+    use std::collections::BTreeMap;
+    use super::a280::Unw;
+    #[repr(u32)]
+    pub enum X { A([u64; 28]), B(Unw<7887, 26>), C }
+    pub struct Rd(pub [u64; 36]);
+    impl std::future::Future for Rd {
+        type Output = ();
+        fn poll(self: std::pin::Pin<&mut Self>, _: &mut std::task::Context<'_>) -> std::task::Poll<()> {
+            if black_box(false) { std::task::Poll::Ready(()) } else { std::task::Poll::Pending }
+        }
+    }
+    pub async fn f(p0: Unw<7880, 377>, q1: Unw<7881, 2>, q2: Unw<7882, 2>, q3: Unw<7883, 2>, q4: Unw<7884, 2>, q5: Unw<7885, 2>, q6: Unw<7886, 2>, r: u64) {
+        let m: Option<BTreeMap<u64, u64>> = black_box(None);
+        let k: [u64; 7] = black_box([0; 7]);
+        let b: Box<X> = black_box(Box::new(X::C));
+        let a: Box<X> = black_box(Box::new(X::C));
+        let z: u16 = black_box(0);
+        Rd(black_box([0; 36])).await;
+        black_box((&p0, &q1, &q2, &q3, &q4, &q5, &q6, &r, &m, &k, &b, &a, z));
+    }
+    fn pin<T>() -> usize { black_box(std::ptr::drop_in_place::<T> as *const () as usize) }
+    fn glue<A, B, C, D, E, G, H, I, F>(_: fn(A, B, C, D, E, G, H, I) -> F) -> usize { pin::<F>() }
+    #[inline(never)]
+    pub fn keep() -> usize { glue(f) ^ pin::<Unw<7887, 26>>() ^ pin::<Unw<7880, 377>>() ^ pin::<Unw<7881, 2>>() ^ pin::<Unw<7882, 2>>() ^ pin::<Unw<7883, 2>>() ^ pin::<Unw<7884, 2>>() ^ pin::<Unw<7885, 2>>() ^ pin::<Unw<7886, 2>>() ^ pin::<BTreeMap<u64, u64>>() }
+}
