@@ -44,10 +44,24 @@ only caller of a target, move a target by one byte, drop one GOT slot) are each 
 - At the catalogue of `4a693ac630`, three registered targets are not equal outside relocations: `0x298d2f0` and
   `0x298e150` (differs) and `0x17019e0` (uncompared), all `foundation/vendored-crates`.
 
+## Function pointers in referenced data (vtables)
+
+[vtables.py](vtables.py), adapted from the serialization packet, takes every RIP-relative operand of the counted
+functions that lands in `.data.rel.ro`. When a registered data window covers the destination, every
+`R_X86_64_RELATIVE` slot of that object is examined; otherwise the destination is a data-window gap, listed in
+[vtable-gaps.tsv](vtable-gaps.tsv), and only the 8-byte slot at the destination itself is examined. A slot whose
+addend is a function start is a code pointer ([vtable-targets.tsv](vtable-targets.tsv)).
+
+- 192 distinct `.data.rel.ro` destinations; 65 are covered by a data window, **127 are not**.
+- 168 objects or slots examined: 54 code-pointer slots with 40 distinct targets (18 counted, 22 registered), all
+  compared at `c6bc81c9bb` (18 raw-equal, 22 equal outside relocations); 119 slots point into `.rodata`.
+- Limit: for the 127 uncovered destinations the rest of the object is not examined, so code pointers at later
+  slots of those vtables are not listed. They become visible as data windows are registered.
+
 ## What this means for the gate
 
 Observation: closing the call destinations of evm-rpc needs windows for those 30 targets (or a recorded reason why
-each is outside the scope of the component) and real matches for the three not-equal registered targets.
+each is outside the scope of the component) and real matches for the three not-equal registered targets, plus data windows for the 127 `.data.rel.ro` destinations that have none.
 Inference: most of them are dependency code (serde_json, jsonrpsee, std, alloc, http, tokio, keccak-asm) that
 should be registered with a `dependency` tag under the component that owns it, not counted as evm-rpc.
 
@@ -68,4 +82,5 @@ references (output in [offline.log](offline.log)); the owners below are leads, n
 
     python3 -B research/work-items/RE-011-i3922-evm-rpc-call-targets/calltargets.py --out "$TMPDIR/ct"
     python3 -B research/work-items/RE-011-i3922-evm-rpc-call-targets/verify.py
+    python3 -B research/work-items/RE-011-i3922-evm-rpc-call-targets/vtables.py --out "$TMPDIR/ct"
     python3 tools/run_tests.py --only tests/test_evm_rpc_call_target_closure_115.py
