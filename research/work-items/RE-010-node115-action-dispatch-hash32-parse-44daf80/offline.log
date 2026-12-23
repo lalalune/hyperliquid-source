@@ -1,0 +1,35 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-010-node115-action-dispatch-hash32-parse-44daf80/verify.py --rebuild
+PASS 0x44daf80..0x44db1c4: 580 bytes, 541 raw-equal, 12 relocations, 0 other differences
+PASS 1 FDEs (580 B, 541 raw-equal, 12 relocations), 9 operand bindings, 7 controls, rebuilt
+
+$ RUSTC_BOOTSTRAP=1 cargo rustc --release --offline --locked --bin hash32_parse_44daf80 -- -Zprint-mono-items=yes  (diagnostic only; placement of three items at codegen-units 5, then at 16)
+codegen-units=5:
+<&mut std::vec::Vec<u8> as bs58::decode::DecodeTarget>::decode_with::<closure}> @@ hash32_parse_44daf80.5f548c1ab9a2b362-cgu.1[External]
+<&mut std::vec::Vec<u8> as bs58::decode::DecodeTarget>::decode_with::<closure}> @@ hash32_parse_44daf80.5f548c1ab9a2b362-cgu.1[External]
+bs58::decode::DecodeBuilder::<'_, &str>::into_vec @@ hash32_parse_44daf80.5f548c1ab9a2b362-cgu.3[Internal]
+hash::parse_hash32 @@ hash32_parse_44daf80.5f548c1ab9a2b362-cgu.3[Internal]
+codegen-units=16:
+<&mut std::vec::Vec<u8> as bs58::decode::DecodeTarget>::decode_with::<closure}> @@ hash32_parse_44daf80.5f548c1ab9a2b362-cgu.07[External]
+<&mut std::vec::Vec<u8> as bs58::decode::DecodeTarget>::decode_with::<closure}> @@ hash32_parse_44daf80.5f548c1ab9a2b362-cgu.07[External]
+bs58::decode::DecodeBuilder::<'_, &str>::into_vec @@ hash32_parse_44daf80.5f548c1ab9a2b362-cgu.09[External]
+hash::parse_hash32 @@ hash32_parse_44daf80.5f548c1ab9a2b362-cgu.05[External]
+
+Negative builds (scratch copies of harness/; size from nm -S, target FDE is 580 = 0x244 bytes)
+$ objdump -d -M intel --start-address=0x44db089 --stop-address=0x44db093 artifacts/node/115/hl-node
+ 44db089:	cmp    r14,0x40
+ 44db08d:	ja     44db154 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x186d2dc>
+1) harness as committed (cargo build):
+0000000000031c20 0000000000000244 t _ZN20hash32_parse_44daf804hash12parse_hash3217h37ac76b87b3790abE
+   31d29:	cmp    r14,0x40
+   31d2d:	ja     31df4 <_ZN20hash32_parse_44daf804hash12parse_hash3217h37ac76b87b3790abE+0x1d4>
+2) codegen-units=16 instead of 5:
+0000000000033e80 00000000000001a4 t _ZN20hash32_parse_44daf804hash12parse_hash3217h786d51ca4fbc8b73E
+   33eba:	call   344b0 <_ZN4bs586decode22DecodeBuilder$LT$I$GT$8into_vec>
+3) length check as a statement (if s.len() > 64 { return Err(L1Error::Bad); } then let padded = format!(..)):
+0000000000032f30 0000000000000244 t _ZN20hash32_parse_44daf804hash12parse_hash3217h37ac76b87b3790abE
+   33039:	cmp    r14,0x41
+   3303d:	jae    33104 <_ZN20hash32_parse_44daf804hash12parse_hash3217h37ac76b87b3790abE+0x1d4>
