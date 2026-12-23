@@ -1407,6 +1407,8 @@ def pick_value(rng, special, small=None):
 
 
 def make_world(rng, kind):
+    if kind not in ("pred", "fold") or not all(callable(getattr(rng, name, None)) for name in ("below", "pick", "next")):
+        raise ValueError("make_world requires an exact world kind and rng")
     dex = rng.pick(DEXES_SPECIAL) if rng.below(4) == 0 else rng.below(5)
     count = rng.below(7) if rng.below(8) else rng.pick((0, 1, 9, 10001))
     if count > 12:
@@ -1482,6 +1484,8 @@ CASE_FAR = 600
 
 def make_edge(rng):
     """One asset whose notional sits within two units of the 90% line of its cap, and a dex total near its own line."""
+    if not all(callable(getattr(rng, name, None)) for name in ("below", "pick", "next")):
+        raise ValueError("make_edge requires an exact rng")
     w = make_world(rng, "pred")
     dex = rng.below(3)
     local = rng.below(4)
@@ -1546,6 +1550,8 @@ GROUPS = ((PREDICATE, "at-cap test"), (FOLD, "sum fold"), (SEARCH, "ring search"
 
 
 def run_case(harness, w):
+    if type(w) is not dict or w.get("kind") not in ("pred", "fold"):
+        raise ValueError("run_case requires an exact world kind")
     try:
         return harness.run(w)
     except CRASHES as error:
@@ -1559,6 +1565,8 @@ def verify_digest(blob, expected=SHA256):
 
 
 def group_rows(image, start):
+    if type(start) is not int or start < 0 or not callable(getattr(image, "exact_fde", None)):
+        raise ValueError("group_rows requires an exact non-negative int start")
     begin, end = image.exact_fde(start)
     return begin, end, decode_range(image, begin, end)
 
