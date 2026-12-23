@@ -131,9 +131,9 @@ differs (relative vs absolute invocation path).
 ## Callee notes (pinned semantics)
 
 - **0x5d4ab80 string assign** (`rdi=&string, rsi=C string`):
-  `strlen`, SSO copy inline for length <= 15 (including the
-  NUL at the inline buffer), `_M_create` + `memcpy` above;
-  throws `__throw_logic_error` with
+  `strlen` (stops at the first NUL byte), SSO copy inline for
+  length <= 15 (including the NUL at the inline buffer), `_M_create`
+  + `memcpy` above; throws `__throw_logic_error` with
   `"basic_string: construction from null is not valid"` (string
   at `0x963298`, verified in the raw binary) when the C string
   is null.
@@ -157,11 +157,12 @@ differs (relative vs absolute invocation path).
   builds a `va_list` whose varargs are `(file, r8, r9, ...)`
   (`gp_offset` 0x18, register save area at `rsp+0x20`). When
   the sink pointer is null it returns at once. It reads the
-  level gate from vtable slot `+0x40` of the sink object and
-  returns without logging when `level` exceeds it. Level 5 goes
-  to slot `+0x18` (`(sink, format, va_list)`); every other
-  admitted level goes to slot `+0x28`
-  (`(sink, level, format, va_list)`).
+  level threshold byte from vtable slot `+0x40` of the sink object
+  and returns without logging when the sink's threshold exceeds
+  `level` (unsigned 8-bit `cmp %bl,%al; ja` at `0x5fcf106..0x5fcf108`).
+  Level 5 (`cmp $0x5,%bl`) goes to slot `+0x18`
+  (`(sink, format, va_list)`); every other admitted level goes to
+  slot `+0x28` (`(sink, level & 0xff, format, va_list)`).
 - **0x5eee790 registry lookup** (`rdi=&{ptr, len}` slice):
   trims trailing ASCII digits from the slice, then looks the
   trimmed name up in the registry object at `0x6502a40`. When

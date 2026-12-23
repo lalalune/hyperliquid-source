@@ -77,7 +77,7 @@ masking linked addresses. Another 6.0 MB is not yet assigned to a module or a ma
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **83%** | 687 of 733 | 828 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **83%** | 126 of 146 | 115 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **77%** | 232 of 249 | 161 KB |
-| [Block execution and state](docs/COMPONENTS.md#abci) | **77%** | 2,374 of 2,464 | 1,261 KB |
+| [Block execution and state](docs/COMPONENTS.md#abci) | **77%** | 2,375 of 2,465 | 1,261 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **76%** | 1,469 of 1,598 | 2,393 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **74%** | 848 of 943 | 806 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **72%** | 578 of 682 | 954 KB |
@@ -85,7 +85,7 @@ masking linked addresses. Another 6.0 MB is not yet assigned to a module or a ma
 | [Info API](docs/COMPONENTS.md#info-api) | **61%** | 583 of 684 | 462 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **55%** | 1,075 of 1,357 | 2,885 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **49%** | 721 of 793 | 630 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **34%** | 716 of 934 | 1,267 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **34%** | 717 of 935 | 1,267 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.

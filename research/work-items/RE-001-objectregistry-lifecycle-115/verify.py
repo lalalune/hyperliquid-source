@@ -549,11 +549,12 @@ def check_records(segments, data, records):
 def check_model_tests():
     out = subprocess.run(
         [sys.executable, "-m", "pytest",
-         "tests/test_objectregistry_lifecycle_115.py", "-q"],
+         "tests/test_objectregistry_lifecycle_115.py",
+         "tests/test_objectregistry_map_duplicate_insert_115.py", "-q"],
         capture_output=True, text=True, cwd=ROOT)
-    if out.returncode != 0 or "27 passed" not in out.stdout:
+    if out.returncode != 0 or not any(line.startswith("31 passed in ") for line in out.stdout.splitlines()):
         fail("model tests failed:\n%s\n%s" % (out.stdout, out.stderr))
-    print("model tests ok (27 tests)")
+    print("model tests ok (31 tests)")
 
 
 def main():
