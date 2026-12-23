@@ -88,3 +88,10 @@ exception tables; [bodies.bin](bodies.bin) the compiled bodies in table order.
 The queries 0x4d566f0, 0x4d56a00 and 0x4d56d10 are not compared. Writers with a
 result and a call counter (0x4fcac10, 0x2a5d0f0, 0x4fcb590) are open, as is
 linked placement.
+
+## Owner correction (info-api lead, issue 3921, 2026-12-23)
+
+0x2a5ac50 moves to consensus (cases.json, records.json and the registry shard). The component first came from an older
+info-api inventory. The caller walk in RE-001-node115-function-owners/info_api_moves.py (HOP_MOVES) shows that each
+closure is called only from a generic foundation lock wrapper, whose callers have proved own-Location owners outside
+info-api. Bytes, relocations and records are otherwise unchanged; the replay below still verifies.

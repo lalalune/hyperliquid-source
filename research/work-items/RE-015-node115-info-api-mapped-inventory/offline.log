@@ -217,3 +217,27 @@ $ caller_walk.py 0x2eafcb0 0x2ebfaf0 0x2f16080 0x2f151b0 0x2eb4e10 0x2eb29b0 0x2
 0x2eb29b0 info-api callers: [('0x2ebe9d0', 'call', 'info-api')] ptrs: []
 0x2ebe9d0 info-api callers: [('0x2f15e00', 'jmp', 'foundation')] ptrs: []
 0x2f15e00 foundation callers: [('0x2f13180', 'call', 'info-api')] ptrs: []
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --generate --self-test   (2026-12-23 at e66749bc19, after the 3 owner moves)
+PASS: owned=708 FDEs (489728 B, nonpanic=579), elsewhere=86 FDEs (123522 B), registered=631, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected callee_only=25 (24376 B) vtable_slot=1 (738 B) total_function_windows_for_identity=734 registered_after_snapshot=0 moved_after_snapshot=0
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/caller_walk.py 0x2f01e20 0x2f01c60 0x2a42560 0x29b8740 0x2a5ac50 0x29be600 0x4fc7980 0x4f1a940 0x4fc1160 0x4f2baf0   (2026-12-23 at e66749bc19, after the 3 owner moves)
+0x2f01e20 info-api callers: [('0x2ec5650', 'call', 'foundation')] ptrs: []
+0x2f01c60 info-api callers: [('0x2ebe140', 'jmp', 'foundation')] ptrs: []
+0x2a42560 info-api callers: [('0x29b8740', 'call', 'foundation'), ('0x29b8740', 'jmp', 'foundation')] ptrs: []
+0x29b8740 foundation callers: [('0x2969340', 'call', 'info-api')] ptrs: []
+0x2a5ac50 consensus callers: [('0x29be600', 'call', 'foundation'), ('0x29be600', 'jmp', 'foundation')] ptrs: []
+0x29be600 foundation callers: [('0x2af7150', 'call', '-')] ptrs: []
+0x4fc7980 consensus callers: [('0x4f1a940', 'call', 'foundation'), ('0x4f1a940', 'jmp', 'foundation')] ptrs: []
+0x4f1a940 foundation callers: [('0x4dfe6d0', 'call', '-')] ptrs: []
+0x4fc1160 node-runtime callers: [('0x4f2baf0', 'call', 'foundation'), ('0x4f2baf0', 'jmp', 'foundation')] ptrs: []
+0x4f2baf0 foundation callers: [('0x4ec71b0', 'call', '-')] ptrs: []
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --generate --self-test   (2026-12-23 at 364d01f246)
+PASS: owned=711 FDEs (490516 B, nonpanic=582), elsewhere=86 FDEs (123522 B), registered=636, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected callee_only=24 (23822 B) vtable_slot=1 (738 B) total_function_windows_for_identity=736 registered_after_snapshot=0 moved_after_snapshot=0
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/caller_walk.py 0x2437740 0x2ebdee0 0x2f175e0 0x2eea240   (2026-12-23 at 364d01f246)
+0x2437740 info-api callers: [('0x23ce3e0', 'call', '-'), ('0x23d0600', 'call', '-'), ('0x23da5f0', 'call', '-'), ('0x23dafd0', 'call', '-'), ('0x23dc4e0', 'call', 'info-api'), ('0x23dcd80', 'call', 'info-api'), ('0x23e0ef0', 'call', '-'), ('0x23ebea0', 'call', '-')] ptrs: []
+0x2ebdee0 info-api callers: [('0x2f13e00', 'call', 'info-api')] ptrs: []
+0x2f175e0 info-api callers: [] ptrs: ['0x14b7e0']
+0x2eea240 info-api callers: [('0x2eed5f0', 'call', 'info-api')] ptrs: []
