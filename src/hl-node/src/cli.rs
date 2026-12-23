@@ -422,6 +422,12 @@ where
             raw_name
         };
         if flags_for(sub).contains(&name) {
+            // Switches take no value (command help lists no <VALUE>, and
+            // --dry-run above already requires inline_val.is_none()).
+            // `--undelegate=false` must not silently turn the switch on.
+            if inline_val.is_some() {
+                return Err(CliError::UnknownOption(tok.clone()));
+            }
             if !flags.insert(name.to_string()) {
                 repeated_flag.get_or_insert(name);
             }
