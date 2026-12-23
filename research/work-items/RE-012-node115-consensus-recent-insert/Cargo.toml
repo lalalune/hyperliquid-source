@@ -15,6 +15,10 @@ path = "src/bin/hashes.rs"
 name = "small"
 path = "src/bin/small.rs"
 
+[[bin]]
+name = "addrs"
+path = "src/bin/addrs.rs"
+
 [dependencies]
 tikv-jemallocator = "=0.6.0"
 up = { path = "up" }
@@ -22,3 +26,4 @@ up = { path = "up" }
 [profile.release]
 lto = "thin"
 overflow-checks = true
+codegen-units = 16
