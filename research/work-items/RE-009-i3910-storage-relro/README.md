@@ -5,11 +5,11 @@ Storage lane. Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 
 ## Result
 
-Thirty-nine complete `.data.rel.ro` input sections (1,048 bytes, 48 pointer slots) that registered `storage` code
+Thirty-six complete `.data.rel.ro` input sections (976 bytes, 45 pointer slots) that registered `storage` code
 reads are equal to the input sections that the [storage-literals builds](../RE-009-i3910-storage-literals/README.md)
 one path-remapped owned-open build (`oor`, below) and the 16-unit checkpoint-properties build (`props`, below) emit, outside their `R_X86_64_RELATIVE` slots, and every slot addend in #115 `.rela.dyn` holds the target the
 compiled relocation names. They are registered as data windows in `research/data-windows/storage-relro.json`,
-component `storage` (they sit in storage codegen units and only storage consumers were searched). All thirty-nine
+component `storage` (they sit in storage codegen units and only storage consumers were searched). All thirty-six
 are compiler tables or records of upstream types, so every window carries a dependency tag and none is
 first-party credit:
 
@@ -51,15 +51,12 @@ first-party credit:
 | 0x64b0c50 | 32 | 0x57c6530 | `rocksdb::Error as Debug` vtable (drop, 24, 8, fmt) | vendored-crates |
 | 0x64b80e8 | 24 | 0x5a007c0 | Location `alloc/src/string.rs` 2916:14 | rust-alloc |
 | 0x64b8358 | 32 | 0x5a007c0 | `fmt::Error as Debug` vtable | rust-core |
-| 0x64c0f00 | 24 | 0x57c6530 | Location `z_vendor/rocksdb/src/db_options.rs` 3065:13 | vendored-crates |
-| 0x64c0f30 | 24 | 0x57c6530 | Location `z_vendor/rocksdb/src/db_options.rs` 56:86 | vendored-crates |
-| 0x64c0f48 | 24 | 0x57c6530 | Location `z_vendor/rocksdb/src/db_options.rs` 650:9 | vendored-crates |
 
 Tags come from the `RULES` table in [relro.py](relro.py), applied to the slot symbols and strings (the
 `/rustc/<commit>/library/<crate>/` or `z_vendor/` path of a Location; the crate named by a vtable slot symbol). Bytes by tag:
-rust-alloc 648, rust-std 152, rust-core 144, vendored-crates 104.
+rust-alloc 648, rust-std 152, rust-core 144, vendored-crates 32.
 [offline.log](offline.log) lists each section with its slots (offset, #115 addend, kind, compiled symbol or
-string) and the fourteen rejected candidates with the reason. [records.json](records.json) holds the same with
+string) and the eighteen rejected candidates with the reason. [records.json](records.json) holds the same with
 the instruction bytes and the relocation rows the catalogue reads; [relro.bin](relro.bin) holds the
 compiled bytes with zeroed slots, in VA order.
 
@@ -86,10 +83,17 @@ compiled bytes with zeroed slots, in VA order.
 `relro.py --build-remap OUT` rebuilds owned-open variant `a` (into `OUT/oor`) with its rocksdb wrapper
 remapping the rocksdb 0.21.0 crate root to `/home/ubuntu/hl/code_Mainnet/z_vendor/rocksdb`. That prefix is
 read from the node path strings (target-derived); the line, column and code come from compiling the crate.
-The three `db_options.rs` Locations then verify with lines 3065, 56 and 650 of rocksdb 0.21.0, the lines the
+When first run (2026-12-19) the three `db_options.rs` Locations verified with lines 3065, 56 and 650 of rocksdb 0.21.0, the lines the
 [owned-open README](../RE-009-i3910-owned-open/README.md) reads from the node: a check of the crate version for
 that file. The wrapper adds `#[inline(never)]` above `open_raw` in `db.rs`, so `db.rs` Locations after that
 line are one line off and are not claimed here.
+
+Rerun 2026-12-22 on current main, before registration: the three `db_options.rs` Locations
+(0x64c0f00, 0x64c0f30, 0x64c0f48) are rejected (`string differs`). The `oor` folder now holds objects
+from two builds (`core_open-aa3f…` and `core_open-f708…`); that may be the cause, but it is not established.
+Meanwhile [m-storage-b](../RE-009-node115-m-storage-b/) registered those three Locations and 0x64c0f18 as data windows.
+So this packet does not register them, and `register()` now leaves out any section that another packet has already
+registered ("already registered" in the log). They are not credited here.
 
 ## Checkpoint-properties build `props`
 
