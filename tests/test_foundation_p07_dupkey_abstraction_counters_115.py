@@ -14,7 +14,7 @@ spec.loader.exec_module(verify)
 class P07DupkeyAbstractionCounters(unittest.TestCase):
     def test_packet_and_controls(self):
         r = verify.dk.verify_packet(PACKET, None, True)
-        self.assertEqual((r["windows"], r["bytes"], r["raw_equal_bytes"]), (3, 2850, 2541))
+        self.assertEqual((r["windows"], r["bytes"], r["raw_equal_bytes"]), (2, 2070, 1848))
         self.assertEqual(r["controls_rejected"], 6)
 
     def test_shard_matches_census(self):

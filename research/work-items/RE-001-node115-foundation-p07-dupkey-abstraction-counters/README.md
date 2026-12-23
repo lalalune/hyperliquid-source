@@ -6,7 +6,10 @@ Static analysis and compilation only; nothing from the node is executed.
 ## Result
 
 Three complete `.eh_frame` functions of #115 (2,850 bytes, 2,541 raw-equal before relocation) equal post-ThinLTO bodies of
-`Pairs::visit_seq` of the duplicate-rejecting map `SeqMap<User, AbstractionCounters>`:
+`Pairs::visit_seq` of the duplicate-rejecting map `SeqMap<User, AbstractionCounters>`. This packet registers two of them
+(0x4707bf0, 0x47027b0: 2,070 bytes, 1,848 raw-equal). The JSON visitor 0x46fefd0 also comes out of this build, but main
+already registers that extent from another compiled rebuild (`node115-harness-rematch-06-46fefd0`), so the census skips
+it (already registered; not credited here):
 
 | Start | Bytes | Reader | #115 caller |
 |---|---:|---|---|
@@ -15,8 +18,8 @@ Three complete `.eh_frame` functions of #115 (2,850 bytes, 2,541 raw-equal befor
 | 0x47027b0 | 1,060 | rmp_serde bin bytes read as a sequence (element via visit_u8 0x3808b10) | rmp any_inner 0x3292600 |
 
 Every byte outside the recorded relocation fields is equal (TLS `GOTTPOFF` fields of `RandomState::new()` compared with
-the psABI IE-to-LE relaxation). Two independent builds give the same objects (offline.log). The three windows were
-unregistered on main when the census ran.
+the psABI IE-to-LE relaxation). Two independent builds give the same objects (offline.log). 0x4707bf0 and 0x47027b0 were
+unregistered on main when the census was rerun (offline.log, second section).
 
 ## What made them match
 

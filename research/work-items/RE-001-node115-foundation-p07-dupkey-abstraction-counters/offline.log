@@ -26,3 +26,15 @@ $ python3 -B research/work-items/RE-001-node115-foundation-p07-dupkey-abstractio
 0x470b2d0 1066 0.921 1168 _ZN1
 $ K=1 python3 -B research/work-items/RE-001-node115-foundation-p07-dupkey-abstraction-counters/near.py $TMPDIR/acA/objects 0x47154f0:390 | cut -c1-30   (out-of-line IndexMap::insert_full shared by the three visitors)
 0x47154f0 390 0.995 393 _ZN8in
+
+second census (after rebase onto main, where 0x46fefd0 is registered as node115-harness-rematch-06-46fefd0):
+$ git rev-parse --short origin/main
+b4125a82fb
+$ bash research/work-items/RE-001-node115-foundation-p07-dupkey-abstraction-counters/build.sh $TMPDIR/ac   (rustc 1.95.0)
+exit 0
+$ python3 -B research/work-items/RE-001-node115-foundation-p07-dupkey-abstraction-counters/verify.py --rebuild $TMPDIR/ac/objects --write --register --self-test
+RE-001-node115-foundation-p07-dupkey-abstraction-counters a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+windows 2 bytes 2070 raw equal 1848 ambiguous 0 controls rejected 6
+$ python3 -B -c <print census windows>
+0x47027b0 1060 944
+0x4707bf0 1010 904
