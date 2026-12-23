@@ -1,0 +1,64 @@
+--- a/crate_a/src/lib.rs
++++ b/crate_a/src/lib.rs
+@@ -35,11 +35,9 @@
+ }
+ 
+ pub struct MapVisitor<K, V, S = RandomState>(PhantomData<(K, V, S)>);
+-#[inline]
+-fn cautious_cap<T>(hint: Option<usize>) -> usize {
+-    const MAX_PREALLOC_BYTES: usize = 1024 * 1024;
+-    let sz = core::mem::size_of::<T>();
+-    if sz == 0 { 0 } else { core::cmp::min(hint.unwrap_or(0), MAX_PREALLOC_BYTES / sz) }
++/// The preallocation bound in a module of its own, so it is compiled in another unit than the readers.
++mod size_hint {
++    pub fn cautious<T>(hint: Option<usize>) -> usize { std::cmp::min(hint.unwrap_or(0), 1024 * 1024 / std::mem::size_of::<T>()) }
+ }
+ impl<'de, K, V, S> Visitor<'de> for MapVisitor<K, V, S>
+ where
+@@ -50,7 +48,7 @@
+     type Value = IndexMap<K, V, S>;
+     fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { f.write_str("a map") }
+     fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Self::Value, A::Error> {
+-        let cap = cautious_cap::<(K, V)>(seq.size_hint());
++        let cap = size_hint::cautious::<(K, V)>(seq.size_hint());
+         let mut map = IndexMap::with_capacity_and_hasher(cap, S::default());
+         while let Some((k, v)) = seq.next_element()? {
+             if map.insert(k, v).is_some() {
+--- a/crate_b/src/lib.rs
++++ b/crate_b/src/lib.rs
+@@ -35,11 +35,9 @@
+ }
+ 
+ pub struct MapVisitor<K, V, S = RandomState>(PhantomData<(K, V, S)>);
+-#[inline]
+-fn cautious_cap<T>(hint: Option<usize>) -> usize {
+-    const MAX_PREALLOC_BYTES: usize = 1024 * 1024;
+-    let sz = core::mem::size_of::<T>();
+-    if sz == 0 { 0 } else { core::cmp::min(hint.unwrap_or(0), MAX_PREALLOC_BYTES / sz) }
++/// The preallocation bound in a module of its own, so it is compiled in another unit than the readers.
++mod size_hint {
++    pub fn cautious<T>(hint: Option<usize>) -> usize { std::cmp::min(hint.unwrap_or(0), 1024 * 1024 / std::mem::size_of::<T>()) }
+ }
+ impl<'de, K, V, S> Visitor<'de> for MapVisitor<K, V, S>
+ where
+@@ -50,7 +48,7 @@
+     type Value = IndexMap<K, V, S>;
+     fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { f.write_str("a map") }
+     fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Self::Value, A::Error> {
+-        let cap = cautious_cap::<(K, V)>(seq.size_hint());
++        let cap = size_hint::cautious::<(K, V)>(seq.size_hint());
+         let mut map = IndexMap::with_capacity_and_hasher(cap, S::default());
+         while let Some((k, v)) = seq.next_element()? {
+             if map.insert(k, v).is_some() {
+@@ -102,6 +100,11 @@
+ // by one more byte; repr(C) keeps that order (default layout moves the niche bool last).
+ #[derive(Clone, Default, PartialEq, Eq, Hash, serde::Deserialize)] pub struct KS(pub [u8; 16], pub u32);
+ #[derive(Clone, Default, serde::Deserialize)] #[repr(C)] pub struct Wb { pub a: [u64; 7], pub b: u32, pub c: u16, pub d: bool, pub e: u8 }
++// Two more instances with the same layout keep the element reader a call, as in crate_a.
++#[derive(Clone, Default, serde::Deserialize)] #[repr(C)] pub struct Wc { pub a: [u64; 6], pub f: u64, pub b: u32, pub c: u16, pub d: bool, pub e: u8 }
++#[derive(Clone, Default, serde::Deserialize)] #[repr(C)] pub struct Wd { pub a: [u64; 5], pub f: [u64; 2], pub b: u32, pub c: u16, pub d: bool, pub e: u8 }
+ pub fn run_all(s: &str, b: &[u8]) {
+   drive::<KS, Wb, RandomState>(s, b, Default::default(), Default::default());
++  drive::<KS, Wc, RandomState>(s, b, Default::default(), Default::default());
++  drive::<KS, Wd, RandomState>(s, b, Default::default(), Default::default());
+ }
