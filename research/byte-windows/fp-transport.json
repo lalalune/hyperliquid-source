@@ -6430,6 +6430,58 @@
       "dependency_identity": "vendored-crates:tokio"
     },
     {
+      "id": "node115-fp-transport-exchange-2b69d20",
+      "label": "Timed gossip RPC exchange poll (0x2b69d20)",
+      "component": "transport",
+      "target": "node115",
+      "start": 45522208,
+      "end": 45526687,
+      "target_body_sha256": "5b854640e07f22fdce4262d719e531d12d68014e9518b7f848b2dcb4c13069ba",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-gossip-exchange-poll/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "c4986b288f16245b2b0579af1105716a46501926e708c95ce09034c46d136c4a"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-i3911-gossip-exchange-poll/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-gossip-exchange-poll/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-transport-exchange-2aaece0",
+      "label": "Gossip RPC connect retry future drop (0x2aaece0)",
+      "component": "transport",
+      "target": "node115",
+      "start": 44756192,
+      "end": 44756480,
+      "target_body_sha256": "1347ad96de4bca1720894b384065dfc1e38ad7c73729f551c66dd7cb26924241",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-gossip-exchange-poll/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 4934,
+        "body_sha256": "352a43206b83b8367ddd0fa607bda45799edc85d682aadd44090ce49c5208634"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-i3911-gossip-exchange-poll/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-gossip-exchange-poll/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
       "id": "node115-fp-delay-collect-477cb30",
       "label": "transport: Vec<(String, WriterDelay)>::from_iter over the drained ReadSite map, report key rendering inlined (delay_report collect, 0x477cb30)",
       "component": "transport",
