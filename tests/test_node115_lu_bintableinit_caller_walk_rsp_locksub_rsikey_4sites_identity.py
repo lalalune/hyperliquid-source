@@ -174,6 +174,33 @@ class IdentityTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 call()
 
+    def test_prior_metadata_and_claims(self):
+        def prior(obj):
+            return walk._prior_ranges(json.dumps(obj).encode())
+
+        meta = {"literal": "\x00\x1f", "bound": 1 << 64}
+        # Only foreign metadata can have these values.
+        for key, value in meta.items():
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                walk._read_records(json.dumps({key: value}).encode())
+        self.assertEqual(prior({**meta, "window": {"start": walk.END,
+                                                   "end": walk.END + 1}}),
+                         [(walk.END, walk.END + 1)])
+        counts = {"lsda": 208, "cfi": 504, "range": 32, "cie_initial_cfi": 40}
+        claims = {"target": {"start": "0x37bf640", "end": "0x37bf82b"},
+                  "rejected_single_bit_changes": counts}
+        self.assertEqual(prior({"windows": [claims]}), [(0x37bf640, 0x37bf82b)])
+        counts["window"] = {"range": [walk.START, walk.END]}
+        self.assertIn((walk.START, walk.END), prior({"windows": [claims]}))
+        for bad in ([True, walk.END], [walk.START, 1 << 64], [walk.START, 1.0],
+                    "0x10..0x20\r", "0x10..0x20 (17 bytes)", 32):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                prior({**meta, "window": {"range": bad}})
+        for bad in (b'{"key":0,"key":1}', b'{"key":NaN}', b'{"key":1e999}',
+                    b'{"bad\\u0000key":1}'):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                walk._prior_ranges(bad)
+
     def test_leb_identity(self):
         self.assertEqual(walk.uleb(b"\xe5\x8e\x26", 0), (624485, 3))
         self.assertEqual(walk.sleb(b"\x7f", 0), (-1, 1))

@@ -394,6 +394,39 @@ def test_exact_type_controls():
     check("sum_s exact", m.sum_s([(False, 10), (True, 99)]), 10)
 
 
+def test_native_widths_u64_conversions_and_comisd_nan():
+    # 0x5fcebc8..0x5fcebeb: priority_name compares 32-bit %esi.
+    check("priority_name u32 wrap", m.priority_name((1 << 32) | 2), "High")
+    # 0x5ef7451..0x5ef7468 + 0x5ef7c6e: uptime_line converts u64(now - prev)
+    # as unsigned (not signed i64).
+    got_up = m.uptime_line(0, 1_000_000, 0.0)
+    want_up_s = m.u64_to_double((1 << 64) - 1_000_000) / 1e6
+    check("uptime_line unsigned wrap", got_up,
+          "Uptime(secs): %.1f total, %.1f interval\n" % (want_up_s, want_up_s))
+    # 0x5ef76cd/0x5ef7c99 & 0x5ef7788/0x5ef7b98: compaction_lines converts
+    # secs_total and u64(secs_total - secs_prev) as unsigned u64->double.
+    cum_u, int_u = m.compaction_lines(0, 0, (1 << 64) + 2_000_000, 1.0,
+                                      0, 0, 5_000_000, 1.0)
+    want_int_s = m.u64_to_double((1 << 64) - 3_000_000) / 1e6
+    check("compaction_lines secs_total u64 wrap", cum_u.endswith(" 2.0 seconds\n"), True)
+    check("compaction_lines interval secs unsigned wrap",
+          int_u.endswith(" %.1f seconds\n" % want_int_s), True)
+    # 0x5ef773f/0x5ef77f9: comisd %xmm0, 0.001; ja takes 0.001 ONLY when
+    # 0.001 > uptime; NaN keeps NaN instead of clamping to 0.001.
+    cum_nan, int_nan = m.compaction_lines(2 ** 20, 2 ** 20, 0, float("nan"),
+                                          0, 0, 0, float("nan"))
+    check("compaction_lines NaN uptime keeps nan", "nan mb/s" in cum_nan.lower(), True)
+    check("compaction_lines NaN interval keeps nan", "nan mb/s" in int_nan.lower(), True)
+    # 0x5ef73e3..0x5ef7424: blob_line reads count/total/garbage as u64.
+    check("blob_line u64 wrap",
+          m.blob_line((1 << 64) + 3, 2 * 2 ** 30, (1 << 64) + 2 ** 30),
+          "\nBlob file count: 3, total size: 2.0 GB, "
+          "garbage size: 1.0 GB, space amp: 2.0\n\n")
+    # 0x5ef63c6..0x5ef63cc: stall_interval_line tests u64(total) == 0.
+    check("stall_interval_line u64 wrap to zero",
+          m.stall_interval_line(1 << 64, 5), "")
+
+
 def main():
     test_digit_table()
     test_to_decimal()
@@ -408,6 +441,7 @@ def main():
     test_compaction_lines()
     test_parse_u64_and_stall()
     test_exact_type_controls()
+    test_native_widths_u64_conversions_and_comisd_nan()
     print("ALL TESTS PASSED")
 
 

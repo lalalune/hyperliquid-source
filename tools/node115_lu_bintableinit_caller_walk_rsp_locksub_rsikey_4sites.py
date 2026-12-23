@@ -141,7 +141,7 @@ def _range_pair(lo, hi, what="range"):
     return (lo, hi)
 
 
-def _json_value(value, what, exact, seen, depth):
+def _json_value(value, what, exact, seen, depth, *, prior=False):
     if depth > 100:
         raise ValueError("%s is nested too deeply" % what)
     if isinstance(value, dict):
@@ -151,24 +151,19 @@ def _json_value(value, what, exact, seen, depth):
         for key, item in value.items():
             if type(key) is not str:
                 raise ValueError("%s keys must be exact strings" % what)
-            if exact:
-                _text(key, what + " key")
-            _json_value(item, what, exact, seen, depth + 1)
+            _text(key, what + " key")
+            _json_value(item, what, exact, seen, depth + 1, prior=prior)
     elif isinstance(value, list):
         if id(value) in seen:
             raise ValueError("%s is cyclic" % what)
         seen = seen | {id(value)}
         for item in value:
-            _json_value(item, what, exact, seen, depth + 1)
+            _json_value(item, what, exact, seen, depth + 1, prior=prior)
     elif type(value) is str:
-        # Other packets' records (exact=False) hold control characters
-        # in recorded literals and integers wider than u64.  Only their
-        # claimed ranges are read, and parse_int()/_range_pair() bound
-        # those, so this spelling is required only of our own records.
-        if exact:
+        if not prior:
             _text(value, what + " string")
     elif type(value) is int:
-        if exact and not -(1 << 63) <= value <= _U64:
+        if not prior and not -(1 << 63) <= value <= _U64:
             raise ValueError("%s int out of range: %r" % (what, value))
     elif exact and value is None:
         # This packet records exactly one null fact (the unclaimed
@@ -185,7 +180,7 @@ def _json_value(value, what, exact, seen, depth):
     return value
 
 
-def _parse_json(raw, what, exact=False):
+def _parse_json(raw, what, exact=False, *, prior=False):
     text = _decode_text(raw, what)
 
     def pairs(items):
@@ -206,7 +201,7 @@ def _parse_json(raw, what, exact=False):
         raise
     except Exception as exc:
         raise ValueError("%s is not exact JSON" % what) from exc
-    return _json_value(value, what, exact, frozenset(), 0)
+    return _json_value(value, what, exact, frozenset(), 0, prior=prior)
 
 
 def _read_records(raw):
@@ -435,7 +430,7 @@ def parse_int(v):
 
 def parse_range(r):
     if type(r) is str:
-        m = _RANGE_RE.match(r)
+        m = _RANGE_RE.match(_text(r, "recorded range"))
         if not m:
             raise ValueError("not an exact recorded range: %r" % (r,))
         lo, hi = _range_pair(int(m.group(1), 16), int(m.group(2), 16))
@@ -610,6 +605,12 @@ def _collect_ranges(obj, out, in_claim, skipped):
         for k, v in obj.items():
             if k in SKIP_KEYS:
                 continue
+            # RE-004 i3908 pair B records a count of changed FDE bits.
+            # Remove just the counter, retaining any other claims.
+            if (k == "rejected_single_bit_changes" and type(v) is dict
+                    and type(v.get("range")) is int and v["range"] == 32
+                    and {"lsda", "cfi", "cie_initial_cfi"} <= v.keys()):
+                v = {name: val for name, val in v.items() if name != "range"}
             if k in ("exhibits", "windows", "window"):
                 _collect_ranges(v, out, True, skipped)
             else:
@@ -617,6 +618,16 @@ def _collect_ranges(obj, out, in_claim, skipped):
     elif isinstance(obj, list):
         for v in obj:
             _collect_ranges(v, out, in_claim, skipped)
+
+
+def _prior_ranges(raw):
+    # Foreign records can carry escaped byte literals and wide arithmetic
+    # bounds. Only addresses must satisfy this packet's VA grammar. Validate
+    # the JSON once, then fail closed on malformed claims (no skipped sink).
+    obj = _parse_json(raw, "prior records", prior=True)
+    out = []
+    _collect_ranges(obj, out, False, None)
+    return out
 
 
 def main(argv=()):
@@ -750,8 +761,8 @@ def main(argv=()):
         check(f"{sec_name} RELATIVE", rel == want_rel, f"{rel}")
 
     # Records consistency.
-    rec = _read_records(_read_file(
-        os.path.join(PACKET, "records.json"), "records.json"))
+    own_raw = _read_file(os.path.join(PACKET, "records.json"), "records.json")
+    rec = _read_records(own_raw)
     check("records window", rec["window"]["start"] == "0x63d5940" and
           rec["window"]["end"] == "0x63d605c")
     check("records census", rec["window"]["strict"] == 378 and
@@ -762,15 +773,21 @@ def main(argv=()):
     check("records slug", rec["slug"] == SLUG)
 
     # Disjointness: range-only collector over merged tree + prior worktrees.
-    priors = []
-    prior_skipped = []
+    total = 0
+    bad = []
     for path in prior_corpus.paths(ROOT):
-        collect_ranges(_parse_json(_read_file(path, "prior records"),
-                                   "prior records"),
-                       priors, False, prior_skipped)
-    check("priors scanned", prior_corpus.is_verified(ROOT), f"{len(priors)} ranges, {len(prior_skipped)} unreadable")
-    bad = [(START, END, p) for p in priors
-           if START < p[1] and p[0] < END and p != (START, END)]
+        raw = _read_file(path, "prior records")
+        slug = os.path.basename(os.path.dirname(path))
+        # A scratch replay sees both #286 and its pinned original. Exact
+        # duplicates from other packets are still competing claims.
+        is_self = slug == SLUG and raw == own_raw
+        for lo, hi in _prior_ranges(raw):
+            total += 1
+            if is_self and (lo, hi) == (START, END):
+                continue
+            if lo < END and START < hi:
+                bad.append((slug, hex(lo), hex(hi)))
+    check("priors scanned", prior_corpus.is_verified(ROOT), f"{total} ranges")
     check("disjointness NONE", not bad, f"{bad[:3]}")
 
     # Slug uniqueness: no COMMITTED directory with this slug. The packet dir

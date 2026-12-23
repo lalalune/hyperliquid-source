@@ -1246,7 +1246,7 @@
    "source": {
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
     "encoding": "binary",
-    "offset": 1248,
+    "offset": 1312,
     "length": 32,
     "body_sha256": "edee6b2dd2a86427287e1fac6d05ef6f263af4de2cdf19b98264c0959563c510"
    },
@@ -1275,7 +1275,7 @@
    "source": {
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
     "encoding": "binary",
-    "offset": 1280,
+    "offset": 1344,
     "length": 32,
     "body_sha256": "e7684b620669b1b8ddb0858ad2f0e877ba617974b18297f8d31c947b1bc66f96"
    },
@@ -1416,7 +1416,7 @@
    "source": {
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
     "encoding": "binary",
-    "offset": 1408,
+    "offset": 1472,
     "length": 32,
     "body_sha256": "aa9fc49cc9c1fc4b8883fd887a1581ef163098986ed1b69ffe4cc0166c9f4762"
    },
@@ -1445,7 +1445,7 @@
    "source": {
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
     "encoding": "binary",
-    "offset": 1440,
+    "offset": 1504,
     "length": 32,
     "body_sha256": "f2818cc9884befbfb8a1b09ff9c337d1f6eae6deeaf3c3063f8b452a7bdf47be"
    },
@@ -1530,7 +1530,7 @@
    "source": {
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
     "encoding": "binary",
-    "offset": 1248,
+    "offset": 1312,
     "length": 32,
     "body_sha256": "edee6b2dd2a86427287e1fac6d05ef6f263af4de2cdf19b98264c0959563c510"
    },
@@ -1559,7 +1559,7 @@
    "source": {
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
     "encoding": "binary",
-    "offset": 1280,
+    "offset": 1344,
     "length": 32,
     "body_sha256": "e7684b620669b1b8ddb0858ad2f0e877ba617974b18297f8d31c947b1bc66f96"
    },
@@ -1575,6 +1575,35 @@
     ]
    },
    "dependency": "rust-core"
+  },
+  {
+   "id": "node115-ob-debug-vtable-642fd78",
+   "target": "node115",
+   "component": "orderbook",
+   "label": "<VecDeque<PriorityDequeEntry> as core::fmt::Debug> vtable (0x642fd78)",
+   "section": ".data.rel.ro",
+   "address": 105053560,
+   "size": 32,
+   "target_body_sha256": "f8f53afde684f22e529b2492426ab22257728ff2b5a7dd9f978df7db310d8fc9",
+   "source": {
+    "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
+    "encoding": "binary",
+    "offset": 1216,
+    "length": 32,
+    "body_sha256": "f8f53afde684f22e529b2492426ab22257728ff2b5a7dd9f978df7db310d8fc9"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable (crate in research/work-items/RE-006-i3915-orderbook-expected-vtables/crate)",
+   "boundary_basis": "Complete rebuilt single-method vtable: drop_in_place slot, size, align and one Debug::fmt slot",
+   "evidence": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
+    "pointer": [
+     "vtables",
+     58,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-std"
   },
   {
    "id": "node115-ob-debug-vtable-642fd98",
@@ -1599,7 +1628,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     58,
+     59,
      "relocations"
     ]
    }
@@ -1627,10 +1656,39 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     59,
+     60,
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-ob-debug-vtable-642fdf8",
+   "target": "node115",
+   "component": "orderbook",
+   "label": "<VecDeque<Oid> as core::fmt::Debug> vtable (0x642fdf8)",
+   "section": ".data.rel.ro",
+   "address": 105053688,
+   "size": 32,
+   "target_body_sha256": "f8f53afde684f22e529b2492426ab22257728ff2b5a7dd9f978df7db310d8fc9",
+   "source": {
+    "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
+    "encoding": "binary",
+    "offset": 1184,
+    "length": 32,
+    "body_sha256": "f8f53afde684f22e529b2492426ab22257728ff2b5a7dd9f978df7db310d8fc9"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable (crate in research/work-items/RE-006-i3915-orderbook-expected-vtables/crate)",
+   "boundary_basis": "Complete rebuilt single-method vtable: drop_in_place slot, size, align and one Debug::fmt slot",
+   "evidence": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
+    "pointer": [
+     "vtables",
+     61,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-std"
   },
   {
    "id": "node115-ob-debug-vtable-642fef0",
@@ -1655,7 +1713,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     60,
+     62,
      "relocations"
     ]
    }
@@ -1683,7 +1741,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     61,
+     63,
      "relocations"
     ]
    }
@@ -1711,7 +1769,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     62,
+     64,
      "relocations"
     ]
    }
@@ -1728,7 +1786,7 @@
    "source": {
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
     "encoding": "binary",
-    "offset": 1408,
+    "offset": 1472,
     "length": 32,
     "body_sha256": "aa9fc49cc9c1fc4b8883fd887a1581ef163098986ed1b69ffe4cc0166c9f4762"
    },
@@ -1739,7 +1797,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     63,
+     65,
      "relocations"
     ]
    },
@@ -1757,7 +1815,7 @@
    "source": {
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
     "encoding": "binary",
-    "offset": 1440,
+    "offset": 1504,
     "length": 32,
     "body_sha256": "f2818cc9884befbfb8a1b09ff9c337d1f6eae6deeaf3c3063f8b452a7bdf47be"
    },
@@ -1768,7 +1826,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     64,
+     66,
      "relocations"
     ]
    },
@@ -1797,7 +1855,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     65,
+     67,
      "relocations"
     ]
    }
@@ -1814,7 +1872,7 @@
    "source": {
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
     "encoding": "binary",
-    "offset": 1536,
+    "offset": 1632,
     "length": 32,
     "body_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc"
    },
@@ -1825,7 +1883,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     66,
+     68,
      "relocations"
     ]
    },
@@ -1854,7 +1912,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     67,
+     69,
      "relocations"
     ]
    }
@@ -1882,7 +1940,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     68,
+     70,
      "relocations"
     ]
    }
@@ -1910,7 +1968,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     69,
+     71,
      "relocations"
     ]
    }
@@ -1938,7 +1996,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     70,
+     72,
      "relocations"
     ]
    }
@@ -1966,7 +2024,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     71,
+     73,
      "relocations"
     ]
    }
@@ -1983,7 +2041,7 @@
    "source": {
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
     "encoding": "binary",
-    "offset": 1248,
+    "offset": 1312,
     "length": 32,
     "body_sha256": "edee6b2dd2a86427287e1fac6d05ef6f263af4de2cdf19b98264c0959563c510"
    },
@@ -1994,7 +2052,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     72,
+     74,
      "relocations"
     ]
    },
@@ -2012,7 +2070,7 @@
    "source": {
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
     "encoding": "binary",
-    "offset": 1280,
+    "offset": 1344,
     "length": 32,
     "body_sha256": "e7684b620669b1b8ddb0858ad2f0e877ba617974b18297f8d31c947b1bc66f96"
    },
@@ -2023,7 +2081,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     73,
+     75,
      "relocations"
     ]
    },
@@ -2052,7 +2110,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     75,
+     77,
      "relocations"
     ]
    }
@@ -2080,7 +2138,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     76,
+     78,
      "relocations"
     ]
    }
@@ -2108,7 +2166,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     77,
+     79,
      "relocations"
     ]
    }
@@ -2136,7 +2194,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     78,
+     80,
      "relocations"
     ]
    }
@@ -2153,7 +2211,7 @@
    "source": {
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
     "encoding": "binary",
-    "offset": 1408,
+    "offset": 1472,
     "length": 32,
     "body_sha256": "aa9fc49cc9c1fc4b8883fd887a1581ef163098986ed1b69ffe4cc0166c9f4762"
    },
@@ -2164,7 +2222,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     79,
+     81,
      "relocations"
     ]
    },
@@ -2182,7 +2240,7 @@
    "source": {
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
     "encoding": "binary",
-    "offset": 1440,
+    "offset": 1504,
     "length": 32,
     "body_sha256": "f2818cc9884befbfb8a1b09ff9c337d1f6eae6deeaf3c3063f8b452a7bdf47be"
    },
@@ -2193,7 +2251,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     80,
+     82,
      "relocations"
     ]
    },
@@ -2222,7 +2280,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     81,
+     83,
      "relocations"
     ]
    }
@@ -2239,7 +2297,7 @@
    "source": {
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
     "encoding": "binary",
-    "offset": 1248,
+    "offset": 1312,
     "length": 32,
     "body_sha256": "edee6b2dd2a86427287e1fac6d05ef6f263af4de2cdf19b98264c0959563c510"
    },
@@ -2250,7 +2308,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     82,
+     84,
      "relocations"
     ]
    },
@@ -2268,7 +2326,7 @@
    "source": {
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
     "encoding": "binary",
-    "offset": 1280,
+    "offset": 1344,
     "length": 32,
     "body_sha256": "e7684b620669b1b8ddb0858ad2f0e877ba617974b18297f8d31c947b1bc66f96"
    },
@@ -2279,7 +2337,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     83,
+     85,
      "relocations"
     ]
    },
@@ -2308,7 +2366,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     85,
+     87,
      "relocations"
     ]
    }
@@ -2336,7 +2394,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     86,
+     88,
      "relocations"
     ]
    }
@@ -2353,7 +2411,7 @@
    "source": {
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
     "encoding": "binary",
-    "offset": 1408,
+    "offset": 1472,
     "length": 32,
     "body_sha256": "aa9fc49cc9c1fc4b8883fd887a1581ef163098986ed1b69ffe4cc0166c9f4762"
    },
@@ -2364,7 +2422,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     87,
+     89,
      "relocations"
     ]
    },
@@ -2382,7 +2440,7 @@
    "source": {
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
     "encoding": "binary",
-    "offset": 1440,
+    "offset": 1504,
     "length": 32,
     "body_sha256": "f2818cc9884befbfb8a1b09ff9c337d1f6eae6deeaf3c3063f8b452a7bdf47be"
    },
@@ -2393,7 +2451,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     88,
+     90,
      "relocations"
     ]
    },
@@ -2422,7 +2480,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     89,
+     91,
      "relocations"
     ]
    }
@@ -2450,7 +2508,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     90,
+     92,
      "relocations"
     ]
    }
@@ -2478,7 +2536,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     91,
+     93,
      "relocations"
     ]
    }
@@ -2506,7 +2564,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     92,
+     94,
      "relocations"
     ]
    }
@@ -2534,7 +2592,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     93,
+     95,
      "relocations"
     ]
    }
@@ -2562,7 +2620,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     94,
+     96,
      "relocations"
     ]
    }
@@ -2590,7 +2648,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     95,
+     97,
      "relocations"
     ]
    }
@@ -2618,7 +2676,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     96,
+     98,
      "relocations"
     ]
    }
@@ -2646,7 +2704,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     97,
+     99,
      "relocations"
     ]
    }
@@ -2674,7 +2732,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     98,
+     100,
      "relocations"
     ]
    }
@@ -2702,7 +2760,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     99,
+     101,
      "relocations"
     ]
    }
@@ -2730,7 +2788,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     100,
+     102,
      "relocations"
     ]
    }
@@ -2758,7 +2816,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     101,
+     103,
      "relocations"
     ]
    }
@@ -2786,7 +2844,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     102,
+     104,
      "relocations"
     ]
    }
@@ -2814,7 +2872,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     103,
+     105,
      "relocations"
     ]
    }
@@ -2842,7 +2900,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     104,
+     106,
      "relocations"
     ]
    }
@@ -2870,7 +2928,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     105,
+     107,
      "relocations"
     ]
    }
@@ -2898,7 +2956,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     106,
+     108,
      "relocations"
     ]
    }
@@ -2926,7 +2984,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     107,
+     109,
      "relocations"
     ]
    }
@@ -2954,7 +3012,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     108,
+     110,
      "relocations"
     ]
    }
@@ -2982,7 +3040,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     109,
+     111,
      "relocations"
     ]
    }
@@ -3010,7 +3068,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     110,
+     112,
      "relocations"
     ]
    }
@@ -3038,7 +3096,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     111,
+     113,
      "relocations"
     ]
    }
@@ -3066,7 +3124,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     112,
+     114,
      "relocations"
     ]
    }
@@ -3094,7 +3152,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     113,
+     115,
      "relocations"
     ]
    }
@@ -3122,7 +3180,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     114,
+     116,
      "relocations"
     ]
    }
@@ -3150,7 +3208,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     115,
+     117,
      "relocations"
     ]
    }
@@ -3178,7 +3236,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     116,
+     118,
      "relocations"
     ]
    }
@@ -3206,7 +3264,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     117,
+     119,
      "relocations"
     ]
    }
@@ -3234,7 +3292,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     118,
+     120,
      "relocations"
     ]
    }
@@ -3262,7 +3320,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     119,
+     121,
      "relocations"
     ]
    }
@@ -3290,7 +3348,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     120,
+     122,
      "relocations"
     ]
    }
@@ -3318,7 +3376,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     121,
+     123,
      "relocations"
     ]
    }
@@ -3346,7 +3404,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     122,
+     124,
      "relocations"
     ]
    }
@@ -3374,7 +3432,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     123,
+     125,
      "relocations"
     ]
    }
@@ -3402,7 +3460,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     124,
+     126,
      "relocations"
     ]
    }
@@ -3430,7 +3488,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     125,
+     127,
      "relocations"
     ]
    }
@@ -3458,7 +3516,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     126,
+     128,
      "relocations"
     ]
    }
@@ -3486,7 +3544,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     127,
+     129,
      "relocations"
     ]
    }
@@ -3514,7 +3572,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     128,
+     130,
      "relocations"
     ]
    }
@@ -3542,7 +3600,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     129,
+     131,
      "relocations"
     ]
    }
@@ -3570,7 +3628,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     130,
+     132,
      "relocations"
     ]
    }
@@ -3587,7 +3645,7 @@
    "source": {
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
     "encoding": "binary",
-    "offset": 1248,
+    "offset": 1312,
     "length": 32,
     "body_sha256": "edee6b2dd2a86427287e1fac6d05ef6f263af4de2cdf19b98264c0959563c510"
    },
@@ -3598,7 +3656,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     131,
+     133,
      "relocations"
     ]
    },
@@ -3616,7 +3674,7 @@
    "source": {
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
     "encoding": "binary",
-    "offset": 1280,
+    "offset": 1344,
     "length": 32,
     "body_sha256": "e7684b620669b1b8ddb0858ad2f0e877ba617974b18297f8d31c947b1bc66f96"
    },
@@ -3627,7 +3685,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     132,
+     134,
      "relocations"
     ]
    },
@@ -3656,7 +3714,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     134,
+     136,
      "relocations"
     ]
    }
@@ -3684,7 +3742,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     135,
+     137,
      "relocations"
     ]
    }
@@ -3712,7 +3770,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     136,
+     138,
      "relocations"
     ]
    }
@@ -3740,7 +3798,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     137,
+     139,
      "relocations"
     ]
    }
@@ -3757,7 +3815,7 @@
    "source": {
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
     "encoding": "binary",
-    "offset": 1408,
+    "offset": 1472,
     "length": 32,
     "body_sha256": "aa9fc49cc9c1fc4b8883fd887a1581ef163098986ed1b69ffe4cc0166c9f4762"
    },
@@ -3768,7 +3826,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     138,
+     140,
      "relocations"
     ]
    },
@@ -3786,7 +3844,7 @@
    "source": {
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
     "encoding": "binary",
-    "offset": 1440,
+    "offset": 1504,
     "length": 32,
     "body_sha256": "f2818cc9884befbfb8a1b09ff9c337d1f6eae6deeaf3c3063f8b452a7bdf47be"
    },
@@ -3797,7 +3855,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     139,
+     141,
      "relocations"
     ]
    },
@@ -3826,7 +3884,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     140,
+     142,
      "relocations"
     ]
    }
@@ -3854,7 +3912,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     141,
+     143,
      "relocations"
     ]
    }
@@ -3871,7 +3929,7 @@
    "source": {
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
     "encoding": "binary",
-    "offset": 1248,
+    "offset": 1312,
     "length": 32,
     "body_sha256": "edee6b2dd2a86427287e1fac6d05ef6f263af4de2cdf19b98264c0959563c510"
    },
@@ -3882,7 +3940,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     142,
+     144,
      "relocations"
     ]
    },
@@ -3900,7 +3958,7 @@
    "source": {
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
     "encoding": "binary",
-    "offset": 1280,
+    "offset": 1344,
     "length": 32,
     "body_sha256": "e7684b620669b1b8ddb0858ad2f0e877ba617974b18297f8d31c947b1bc66f96"
    },
@@ -3911,11 +3969,40 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     143,
+     145,
      "relocations"
     ]
    },
    "dependency": "rust-core"
+  },
+  {
+   "id": "node115-ob-debug-vtable-64a38b8",
+   "target": "node115",
+   "component": "orderbook",
+   "label": "<VecDeque<PriorityDequeEntry> as core::fmt::Debug> vtable (0x64a38b8)",
+   "section": ".data.rel.ro",
+   "address": 105527480,
+   "size": 32,
+   "target_body_sha256": "f8f53afde684f22e529b2492426ab22257728ff2b5a7dd9f978df7db310d8fc9",
+   "source": {
+    "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
+    "encoding": "binary",
+    "offset": 1216,
+    "length": 32,
+    "body_sha256": "f8f53afde684f22e529b2492426ab22257728ff2b5a7dd9f978df7db310d8fc9"
+   },
+   "source_kind": "rustc 1.95.0 compiled vtable (crate in research/work-items/RE-006-i3915-orderbook-expected-vtables/crate)",
+   "boundary_basis": "Complete rebuilt single-method vtable: drop_in_place slot, size, align and one Debug::fmt slot",
+   "evidence": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
+    "pointer": [
+     "vtables",
+     147,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-std"
   },
   {
    "id": "node115-ob-debug-vtable-64a38d8",
@@ -3940,7 +4027,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     145,
+     148,
      "relocations"
     ]
    }
@@ -3968,7 +4055,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     146,
+     149,
      "relocations"
     ]
    }
@@ -3996,7 +4083,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     147,
+     150,
      "relocations"
     ]
    }
@@ -4024,7 +4111,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     148,
+     151,
      "relocations"
     ]
    }
@@ -4052,7 +4139,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     149,
+     152,
      "relocations"
     ]
    }
@@ -4080,7 +4167,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     150,
+     153,
      "relocations"
     ]
    }
@@ -4108,7 +4195,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     151,
+     154,
      "relocations"
     ]
    }
@@ -4125,7 +4212,7 @@
    "source": {
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
     "encoding": "binary",
-    "offset": 1408,
+    "offset": 1472,
     "length": 32,
     "body_sha256": "aa9fc49cc9c1fc4b8883fd887a1581ef163098986ed1b69ffe4cc0166c9f4762"
    },
@@ -4136,7 +4223,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     152,
+     155,
      "relocations"
     ]
    },
@@ -4154,7 +4241,7 @@
    "source": {
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
     "encoding": "binary",
-    "offset": 1440,
+    "offset": 1504,
     "length": 32,
     "body_sha256": "f2818cc9884befbfb8a1b09ff9c337d1f6eae6deeaf3c3063f8b452a7bdf47be"
    },
@@ -4165,7 +4252,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     153,
+     156,
      "relocations"
     ]
    },
@@ -4194,7 +4281,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     154,
+     157,
      "relocations"
     ]
    }
@@ -4222,7 +4309,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     155,
+     158,
      "relocations"
     ]
    }
@@ -4250,7 +4337,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     156,
+     159,
      "relocations"
     ]
    }
@@ -4278,7 +4365,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     157,
+     160,
      "relocations"
     ]
    }
@@ -4306,7 +4393,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     158,
+     161,
      "relocations"
     ]
    }
@@ -4334,7 +4421,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     159,
+     162,
      "relocations"
     ]
    }
@@ -4362,7 +4449,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     160,
+     163,
      "relocations"
     ]
    }
@@ -4390,7 +4477,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     161,
+     164,
      "relocations"
     ]
    }
@@ -4418,7 +4505,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     162,
+     165,
      "relocations"
     ]
    }
@@ -4446,7 +4533,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     163,
+     166,
      "relocations"
     ]
    }
@@ -4474,7 +4561,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     165,
+     168,
      "relocations"
     ]
    }
@@ -4502,7 +4589,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     166,
+     169,
      "relocations"
     ]
    }
@@ -4519,7 +4606,7 @@
    "source": {
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
     "encoding": "binary",
-    "offset": 1408,
+    "offset": 1472,
     "length": 32,
     "body_sha256": "aa9fc49cc9c1fc4b8883fd887a1581ef163098986ed1b69ffe4cc0166c9f4762"
    },
@@ -4530,7 +4617,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     167,
+     170,
      "relocations"
     ]
    },
@@ -4548,7 +4635,7 @@
    "source": {
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/vtables.bin",
     "encoding": "binary",
-    "offset": 1440,
+    "offset": 1504,
     "length": 32,
     "body_sha256": "f2818cc9884befbfb8a1b09ff9c337d1f6eae6deeaf3c3063f8b452a7bdf47be"
    },
@@ -4559,7 +4646,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     168,
+     171,
      "relocations"
     ]
    },
@@ -4588,7 +4675,7 @@
     "path": "research/work-items/RE-006-i3915-orderbook-expected-vtables/records.json",
     "pointer": [
      "vtables",
-     169,
+     172,
      "relocations"
     ]
    }

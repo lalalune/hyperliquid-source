@@ -1,0 +1,45 @@
+# Offline log, 2026-12-23. Nothing from the target was executed.
+
+## python3 -B research/work-items/RE-012-i11358-state-file-multi-sig-tracker/verify.py (Mac, Python 3.12.14)
+field 35 multi_sig_tracker custom=21 duplicate_field=5 eof_data=9 eof_marker=9 invalid_length=30 invalid_type=68 invalid_value=7 length_mismatch=5 map=93 marker=18 missing_field=10 utf8=1
+control 1 (0x2fd7d2d call -> 0x33c1930 + 1): caught
+control 2 (0x3cb9a5a duplicate branch jne -> je): caught
+control 3 (key multi_sig_trackeR): caught
+control 4 (0x3cb9b6a size switch cmp r15, 0x40 -> 0x01): caught
+control 5 (records row ok detail prefixed): caught
+rows=276 values=276 controls=5/5 OK
+
+## Build box, Linux x86-64, cargo +1.95.0 --offline --locked, commit 3e549f37c2 (the change before this log)
+## node115-abci --test state_multi_sig_tracker --test state_trackers; source control; hl-node --test abci_state_file and --lib
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test a_whole_state_file_yields_its_trackers ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+abci exit 0
+## source control: the alias removed from state_trackers.rs; state_multi_sig_tracker must fail (it does), then restored
+ src/node115-abci/src/state/state_trackers.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+2 of 276 differ:
+value 9181d92a30783330333033303330333033303330333033303330333033303330333033303330333033303330333082b0617574686f72697a65645f757365727391d92a307833313331333133313331333133313331333133313331333133313331333133313331333133313331a97468726573686f6c6401: got ("err", "missing_field:authorizedUsers"), #115 ok map:1:3030303030303030303030303030303030303030=1/3131313131313131313131313131313131313131
+value 9181d92a30783330333033303330333033303330333033303330333033303330333033303330333033303330333083b0617574686f72697a65645f757365727391d92a307833313331333133313331333133313331333133313331333133313331333133313331333133313331af617574686f72697a6564557365727391d92a307833313331333133313331333133313331333133313331333133313331333133313331333133313331a97468726573686f6c6401: got ("ok", "map:1:3030303030303030303030303030303030303030=1/3131313131313131313131313131313131313131"), #115 err duplicate_field:authorizedUsers
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+control exit 101
+## hl-node --test abci_state_file, then --lib
+test address_keyed_maps_are_read_as_115_does ... ok
+test gas_auction_fields_are_read_as_115_does ... ok
+test absent_fields_are_defaulted_or_rejected_as_115_does ... ok
+test guard_fields_are_read_as_115_does ... ok
+test chain_is_read_from_locus ... ok
+test record_and_address_fields_are_read_as_115_does ... ok
+test trackers_are_read_as_115_does ... ok
+test writer_fixture_is_framed_and_then_refused ... ok
+test scalar_fields_are_read_as_115_does ... ok
+test json_names_and_corrupt_files_fail_without_framing ... ok
+test time_fields_are_read_as_115_does ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+hl-node abci_state_file exit 0
+test result: ok. 267 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.71s
+hl-node lib exit 0

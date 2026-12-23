@@ -227,6 +227,33 @@ pub fn debug_owned(k: usize, core: &OrderCore) -> &dyn fmt::Debug {
     }
 }
 
+/// Layout stand-in for the 12-byte, align-4 `time` field of `PriorityDequeEntry` (#115 reads it through the
+/// vtable 0x642fed0, slot 0x243c1b0 `base::Time::fmt`, a hand-written Debug not rebuilt here).
+#[derive(Debug)]
+pub struct EntryTime(pub [u32; 3]);
+
+/// #115 `<&PriorityDequeEntry as Debug>::fmt` (0x241e8d0) writes `time` (offset 0x10) then `key` (offset 0).
+#[derive(Debug)]
+pub struct PriorityDequeEntry {
+    pub time: EntryTime,
+    pub key: PriorityKey,
+}
+
+/// Owners of the deques are not identified; only the element type reaches the vtables
+/// (`[drop_in_place::<VecDeque<T>>, 32, 8, <VecDeque<T> as Debug>::fmt]`, 0x642fd78, 0x642fdf8, 0x64a38b8).
+pub struct Deques {
+    pub oids: std::collections::VecDeque<Oid>,
+    pub entries: std::collections::VecDeque<PriorityDequeEntry>,
+}
+
+#[inline(never)]
+pub fn debug_deques(k: usize, d: &Deques) -> &dyn fmt::Debug {
+    match k {
+        0 => &d.oids,
+        _ => &d.entries,
+    }
+}
+
 fn main() {
     let all: [fn() -> &'static dyn Expected; 29] = [expected_0, expected_1, expected_2, expected_3, expected_4, expected_5, expected_6, expected_7, expected_8, expected_9, expected_10, expected_11, expected_12, expected_13, expected_14, expected_15, expected_16, expected_17, expected_18, expected_19, expected_20, expected_21, expected_22, expected_23, expected_24, expected_25, expected_26, expected_27, expected_28];
     for f in all {
@@ -250,6 +277,16 @@ fn main() {
     };
     for k in 0..2 {
         println!("{:?}", std::hint::black_box(debug_owned)(std::hint::black_box(k), &core));
+    }
+    let deques = Deques {
+        oids: std::hint::black_box(std::collections::VecDeque::from([Oid(8)])),
+        entries: std::hint::black_box(std::collections::VecDeque::from([PriorityDequeEntry {
+            time: EntryTime([1, 2, 3]),
+            key: PriorityKey { priority_rate: 4, oid: Oid(5) },
+        }])),
+    };
+    for k in 0..2 {
+        println!("{:?}", std::hint::black_box(debug_deques)(std::hint::black_box(k), &deques));
     }
 }
 

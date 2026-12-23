@@ -1092,16 +1092,20 @@ def mc_time_add(secs, nanos, dsecs, dnanos):
 
 
 def mc_date_add(date, days):
-    """Contract of the chrono date add: the packed date `days` calendar days on, flags kept.
+    """Contract of the chrono date add 0x16290d0: the packed date `days` calendar days on.
 
-    The packed date holds the year above bit 13 and the ordinal in bits 4..12, so a
-    raw packed add leaves ordinal 366 in a common year (or ordinal 0 going back over
-    1 January) instead of rolling into the next year as chrono's date add does.
-    Normalise the ordinal against each year's length, as in mc_time_sub.
+    The packed date holds the year above bit 13 and the ordinal in bits 4..12. The
+    callee adds to the ordinal directly while the result stays inside the year
+    (0x16290fe) and otherwise recomputes the year and ordinal. It then also writes the
+    new year's flags to bits 0..3. The dates in this packet carry no flags, so this
+    model leaves those bits alone.
     """
     packed = signed32(date)
     year, ordinal = packed >> 13, (packed >> 4) & 0x1FF
     ordinal += days
+    # 146,097 days are 400 years: drop whole cycles first, because a carry can span billions of days.
+    cycles = (ordinal - 1) // 146097
+    year, ordinal = year + 400 * cycles, ordinal - 146097 * cycles
     while True:
         year_days = 366 if year % 4 == 0 and (year % 100 != 0 or year % 400 == 0) else 365
         if ordinal > year_days:

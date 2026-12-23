@@ -1,0 +1,40 @@
+{
+ "windows": [
+  {
+   "id": "node115-i3920-order-admission-b99-2753840",
+   "start": "0x2753840",
+   "end": "0x2753a6a",
+   "probe": "probe",
+   "symbol": "Clearinghouse8validate",
+   "differing": [
+    473,
+    477
+   ]
+  },
+  {
+   "id": "node115-i3920-order-admission-b99-5aed270",
+   "start": "0x5aed270",
+   "end": "0x5aed49a",
+   "probe": "probe",
+   "symbol": "Clearinghouse8validate",
+   "differing": [
+    473,
+    477
+   ]
+  }
+ ],
+ "negatives": [
+  [
+   "probe",
+   "--cfg and_guard"
+  ],
+  [
+   "probe",
+   "--cfg plain_wire"
+  ],
+  [
+   "probe",
+   "--cfg mode_1709"
+  ]
+ ]
+}

@@ -1,0 +1,22 @@
+$ python3 -B research/work-items/RE-001-i11390-p03-ipv4-set-debug-entries/packet.py --packet research/work-items/RE-001-i11390-p03-ipv4-set-debug-entries --write FIRST_BUILD/release/deps
+0x25f8b30 586 raw 522 split 0 {'function equal': 3, 'data equal': 7, 'got function equal': 6}
+0x50ee2b0 586 raw 525 split 0 {'function equal': 3, 'data equal': 7, 'got function equal': 6}
+windows 2 bytes 1172 raw-equal 1047
+$ sh research/work-items/RE-001-i11390-p03-ipv4-set-debug-entries/rebuild.sh NEW_DIRECTORY
+rustc 1.95.0 (59807616e 2026-04-14)
+0
+    Finished `release` profile [optimized] target(s) in 3.28s
+verified 2 windows 1172 bytes 1047 raw-equal; 1044 one-bit changes rejected
+rebuild gives the same 2 bodies
+$ (control) CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16, size of the rebuilt entries
+    Finished `release` profile [optimized] target(s) in 3.72s
+752 _ZN4core3fmt8builders8DebugSet7entries
+$ (control) CARGO_PROFILE_RELEASE_CODEGEN_UNITS=2, size of the rebuilt entries
+    Finished `release` profile [optimized] target(s) in 4.57s
+799 _ZN4core3fmt8builders8DebugSet7entries
+$ (control) CARGO_PROFILE_RELEASE_CODEGEN_UNITS=3, size of the rebuilt entries
+    Finished `release` profile [optimized] target(s) in 3.78s
+799 _ZN4core3fmt8builders8DebugSet7entries
+$ (control) CARGO_PROFILE_RELEASE_CODEGEN_UNITS=5, size of the rebuilt entries
+    Finished `release` profile [optimized] target(s) in 4.44s
+752 _ZN4core3fmt8builders8DebugSet7entries

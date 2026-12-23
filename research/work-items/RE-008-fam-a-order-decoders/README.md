@@ -308,10 +308,33 @@ of them is a window. Raw output is kept in `lane-a/`.
   The element drop (0x23248a0, five byte buffers per bucket) is the same in
   both. So the difference is where the vector drop is compiled and whether
   `Vec::drop` is known not to unwind there, not the field types.
+  `near.py` also lists the codegen units of the rebuilt functions:
+  - the reader is in unit 01, with its own local copy of the vector drop;
+  - copies of that drop sit in units 00, 01, 02 and 15;
+  - `Vec::drop` is in unit 13 alone, so each copy reaches it through an invoke
+    with a landing pad.
+
+  #115 also has one such copy per reader family: 0x1da6080 next to the JSON
+  reader and 0x1893e40 next to the MessagePack one. Each calls 0x23248a0 with
+  a plain call. A partition that puts `Vec::drop` in the reader's unit is the
+  next thing to try (RE-012-node115-tcp-write-polls `cgusim.py`).
 - `SettledOutcomeHistory`, MessagePack `any_inner` 0x18d5760 (11,458 B). It
   is rebuilt as 11,666 B. The first difference is the frame size, 0x7b8
   against 0x7c8. In the array path the same blocks are laid out in a different
   order.
+- `Level` JSON reader 0x1eb84c0 (6,281 B, shape with 2 copies: 0x1eb84c0 and
+  0x1f21030). The state build's `Level<PerpMarket>` reader is 6,321 B, with a
+  frame 16 bytes larger (0x2f8 against 0x2e8). Field placeholders and result
+  layout agree (an 0x80-byte result):
+  - three `Option<Option<BookOrderKey>>` slots start at 2;
+  - `p` starts at 0x8000000000000001 and `q` at 0x8000000000000000;
+  - `s` starts with tag 0.
+
+  The extra code is a byte flag kept for "`p` not seen". The rebuilt reader
+  sets `[rsp + 0x108]` to 1, clears it when `p` is read, and tests it with
+  `test byte ptr [rsp + 0x108], 1` for the duplicate check and the default.
+  #115 compares the slot itself with 0x8000000000000001 (`cmp rcx, r13`).
+  Which source difference makes LLVM keep the flag is not known.
 - `TrailingStopOrder` writer 0x2d38310 (1,231 B, shape with 6 copies:
   0x2d38310, 0x2d38fb0, 0x38cc0a0, 0x38cc570, 0x5a1f670, 0x5a20360). The writer
   harness of RE-004-node115-order-record-writers rebuilds it at 1,231 B, with

@@ -258,9 +258,24 @@ def check_committed():
     return rec
 
 
-def symbol_name(symbol):
-    """A legacy Rust symbol without its hash and ThinLTO promotion number; any other symbol unchanged."""
-    return re.sub(r"^(_ZN.*)17h[0-9a-f]{16}E(?:(\.llvm)\.\d+)?$", r"\1\2", symbol)
+def check_local_callees(reference, rebuilt):
+    # Six calls to four monomorphizations in this object. Cargo's local
+    # path identities change both the legacy Rust hash and LLVM suffix.
+    # Require identical mangled paths and suffix forms at each call. The
+    # three calls to dying_next must still name the same symbol.
+    local = (151, 219, 282, 368, 407, 471)
+    pattern = re.compile(r"(_ZN.+)17h[0-9a-f]{16}E(\.llvm\.[0-9]{1,20})?")
+    require(len(reference) == len(rebuilt) == 8, "relocation count drift")
+    seen = {}
+    for offset, old, new in zip(local, reference, rebuilt):
+        require(old["offset"] == new["offset"] == offset, "local call offset drift")
+        expected = pattern.fullmatch(old["symbol"])
+        found = pattern.fullmatch(new["symbol"])
+        require(expected and found and expected[1] == found[1]
+                and bool(expected[2]) == bool(found[2]), f"callee drift at {offset}")
+        require(seen.setdefault(old["symbol"], new["symbol"]) == new["symbol"],
+                f"inconsistent callee at {offset}")
+        new["symbol"] = old["symbol"]
 
 
 def check_rebuilt(code, doc):
@@ -268,17 +283,13 @@ def check_rebuilt(code, doc):
     committed_text = (HERE / "records.json").read_text()
     committed = json.loads(committed_text)
     replay = json.loads(json.dumps(doc))
-    # Cargo's source-path-dependent crate identity changes the hash that ends each legacy Rust symbol, and the .llvm.
-    # number of a promoted local, here and in the relocations. The name before the hash stays exact, each fresh symbol
-    # must stand for one committed symbol and the reverse, and every other field and the body bytes are never normalized.
-    symbols = lambda record: [record["symbol"]] + [r["symbol"] for r in record["relocations"]]
-    ours, theirs = symbols(replay["records"][0]), symbols(committed["records"][0])
-    require(re.fullmatch(r"_ZN12user_time_l16Holder5touch17h[0-9a-f]{16}E", ours[0]) is not None, "function symbol drift")
-    require([symbol_name(s) for s in ours] == [symbol_name(s) for s in theirs], "symbol name drift")
-    renamed = dict(zip(ours, theirs))
-    require(len(set(ours)) == len(set(theirs)) == len(set(zip(ours, theirs))), "symbols do not pair up")
-    for row in [replay["records"][0]] + replay["records"][0]["relocations"]:
-        row["symbol"] = renamed[row["symbol"]]
+    # Compare a copy only. Both raw builds above must still agree before
+    # checking the path-dependent identities against the archived build.
+    symbol_pattern = r"_ZN12user_time_l16Holder5touch17h[0-9a-f]{16}E"
+    for record in (committed["records"][0], replay["records"][0]):
+        require(re.fullmatch(symbol_pattern, record["symbol"]) is not None, "function symbol drift")
+    replay["records"][0]["symbol"] = committed["records"][0]["symbol"]
+    check_local_callees(committed["records"][0]["relocations"], replay["records"][0]["relocations"])
     require(committed_text == json.dumps(replay, indent=2) + "\n", "records.json drift")
 
 
