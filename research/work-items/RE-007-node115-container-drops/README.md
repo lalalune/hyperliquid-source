@@ -1,0 +1,75 @@
+RE-007 · node #115 container drops: maps, vectors of enums, one shared value (12 functions)
+=========================================================================================
+
+- Component ID: node runtime, DEX registry, consensus and rust-core drop glue (issue 3929).
+- Target: Linux x86-64 node #115, SHA-256
+  `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. The captured binary is never executed.
+- Sources: rustc 1.95.0 (59807616e 2026-04-14) standard library, indexmap 2.7.1, hashbrown 0.15.2 and
+  tikv-jemallocator 0.6.0, locked in probe/*/Cargo.lock; own probe code in [probe/](probe/).
+- Claim status: observation for the byte comparisons, offsets, drop order and callees; inference for the stand-in
+  types. Partial, no gate change. Same method as
+  [RE-007-node115-state-value-drops](../RE-007-node115-state-value-drops/).
+
+Registered (4,131 bytes)
+------------------------
+
+| Address | Bytes | Probe type | Context |
+|---|---|---|---|
+| 0x5a4c8a0 | 480 | `Sorted` | `writers`, 4 units |
+| 0x29e2a60 | 375 | `Two` | `pair`, 6 units |
+| 0x2ee4040 | 473 | `Arc<Shared>::drop_slow` | `shared`, 7 units |
+| 0x2e04460 | 483 | `Q2` | `queue`, 6 units |
+| 0x282abb0 | 444 | `vec::IntoIter<(u64, Vec<E58>)>::drop` | `rows`, 4 units |
+| 0x59d1420 | 460 | the same | `rows`, 5 units |
+| 0x2306c20, 0x277d550, 0x2c93090 | 236 each | `(u64, Vec<E58>)` | `rows`, 4 units |
+| 0x562dc50, 0x59500c0, 0x5b18e20 | 236 each | the same | `rows`, 5 units |
+
+Observations
+------------
+
+"Map" is a ring of rows or, in the capacity niche, a B-tree. Fields are in drop order.
+
+- 0x5a4c8a0: maps at +0x3e0 and +0x400 (0x28-byte rows), record writers at +0x280 and +0x330 (0x5a4d200, which writes
+  its last records when dropped), a nested value at +0x20 (0x5a50170).
+- 0x29e2a60: two adjacent maps with 0x10-byte rows. The cleanup path tests an index flag before it drops the second
+  one, as for an array; the probe with two separate fields has 362 bytes.
+- 0x2ee4040: shared allocation of 0x60 bytes with vectors at +0x10 (0xa0-byte rows, 0x2ee7540), +0x28 (0x70-byte rows,
+  vector drop 0x2eea9c0) and +0x40 (0x50-byte rows, 0x2ee8050).
+- 0x2e04460: vector at +0x0 of 21-byte items without alignment, B-tree at +0xa0, map at +0x18 (0x38-byte rows that own a
+  map; tree drop 0x247d7d0), map at +0x38 (0x50-byte rows, tree drop 0x246ee80).
+- The other eight work on 0x20-byte rows with a vector at +0x8 of 0x58-byte values. Such a value has two variants, told
+  apart by the capacity niche at +0x0: one is dropped by 0x22fc050 or 0x5b0c100, the other holds a string at +0x8 that has
+  niche values of its own. One source gives all eight. With 4 units the string's test is one signed comparison (`jle`);
+  with 5 units, where the vector buffer drop comes from another unit, it is `js` and `je`.
+
+The place of the string variant matters: with it second of three (`B, A(String), C`) all eight match; with it first or
+last, or written as nested options, the iterator body has the same length but other instructions.
+
+Inference and unknowns
+----------------------
+
+No field or type name is recovered; the names above are the probe's. Rows and nested values are fixed only by size,
+niche and the callee that runs. That the string enum has exactly three variants is an inference from the generated code.
+In `queue` the two tree-drop stand-ins keep the owner's address, unlike the other stand-ins, because the node reads the
+capacity again after the calls. Unit counts and consumer functions are build conditions of the probe, not findings about
+the node's crate graph.
+
+Relocations are in [records.json](records.json): 118 fields, of which 91 equal, 20 stand-ins and 7 calls to a
+registered window. The last group is identified by the window at the destination only: the probe's own copy of those
+callees compiles to a different body. Each stand-in is named after one node callee; for the copies at 0x562dc50,
+0x59500c0, 0x59d1420 and 0x5b18e20 the destination is 0x5b0c100 instead of 0x22fc050, which the record names.
+
+Controls: `packet.py --check` rejects one-bit changes outside the relocation fields and one-byte shifts; counts in
+[offline.log](offline.log). Not matched, no window claimed: 0x563a360 (454 bytes; the node calls two reference-count
+slow paths through the global offset table, the probe calls them directly), 0x2315b70 (379 bytes; the probe calls the
+element drop out of line) and 0x5b1b440 (521 bytes; the probe calls the option drop out of line).
+
+Reproduce
+---------
+
+    bash research/work-items/RE-007-node115-container-drops/build.sh OUT
+    python3 -B research/work-items/RE-007-node115-container-drops/tools/packet.py research/work-items/RE-007-node115-container-drops --rebuild --objects OUT/objects
+    python3 -B research/work-items/RE-007-node115-container-drops/tools/packet.py research/work-items/RE-007-node115-container-drops --check
+
+The build needs the locked crates in the cargo cache and downloads nothing. tools/ is copied unchanged from
+RE-007-node115-clearinghouse-tail-drop.
