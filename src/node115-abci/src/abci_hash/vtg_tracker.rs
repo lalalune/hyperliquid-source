@@ -112,6 +112,13 @@ pub enum PFieldKind {
     OptionalRecord,
     /// 0x471b7f0. A dword of 3 selects a single word instead.
     RecordChoice,
+    /// 0x43d1450 ordinal, alone or under 0x4513870.
+    Tag2,
+    OptionTag2,
+    /// 0x44f3810, 0x4732150 and 0x459cce0 pass one item per list.
+    Group104,
+    Group56,
+    Group168,
     /// A descriptor whose visitor is not mapped.
     Unmapped,
 }
@@ -122,7 +129,7 @@ impl PFieldKind {
     /// [`Self::Unmapped`].
     pub const fn width(self) -> Option<usize> {
         match self {
-            Self::U8 | Self::Tag3 | Self::Tag4 => Some(1),
+            Self::U8 | Self::Tag2 | Self::Tag3 | Self::Tag4 => Some(1),
             Self::WordChoice | Self::OptionalReversePair => Some(16),
             Self::TaggedPair => Some(24),
             Self::OptionalRecord => Some(40),
@@ -134,6 +141,10 @@ impl PFieldKind {
             Self::Bytes
             | Self::OptionU8
             | Self::OptionTag3
+            | Self::OptionTag2
+            | Self::Group104
+            | Self::Group56
+            | Self::Group168
             | Self::OptionU64
             | Self::OptionRaw8
             | Self::OptionRaw4
@@ -157,7 +168,13 @@ impl PFieldKind {
     /// Size of the field in P (its descriptor's size); `None` if unmapped.
     pub const fn size(self) -> Option<usize> {
         match self {
-            Self::U8 | Self::OptionU8 | Self::Tag3 | Self::Tag4 | Self::OptionTag3 => Some(1),
+            Self::U8
+            | Self::OptionU8
+            | Self::Tag2
+            | Self::Tag3
+            | Self::Tag4
+            | Self::OptionTag2
+            | Self::OptionTag3 => Some(1),
             Self::WordChoice | Self::OptionalReversePair => Some(16),
             Self::TaggedPair => Some(24),
             Self::OptionalRecord => Some(40),
@@ -168,6 +185,9 @@ impl PFieldKind {
             Self::Raw32 => Some(32),
             Self::OptionU64 => Some(0x10),
             Self::NamedPairs => Some(48),
+            Self::Group104 => Some(104),
+            Self::Group56 => Some(56),
+            Self::Group168 => Some(168),
             Self::Words | Self::Dwords | Self::Addresses | Self::Bytes | Self::OptionBytes => {
                 Some(0x18)
             }
@@ -187,6 +207,7 @@ impl PFieldKind {
     pub const fn payload(self) -> Option<PFieldKind> {
         match self {
             Self::OptionU8 => Some(Self::U8),
+            Self::OptionTag2 => Some(Self::Tag2),
             Self::OptionTag3 => Some(Self::Tag3),
             Self::OptionU64 => Some(Self::U64),
             Self::OptionRaw8 => Some(Self::Raw8),
@@ -201,10 +222,43 @@ impl PFieldKind {
     pub const fn none_payload(self) -> Option<&'static [u8]> {
         match self {
             Self::OptionU8 => Some(&[2]),
+            Self::OptionTag2 => Some(&[2]),
             Self::OptionTag3 => Some(&[3]),
             Self::OptionRaw8 => Some(&[0; 8]),
             _ => None,
         }
+    }
+
+    /// Relative offsets in list order. The order of the fields in the
+    /// capture differs from the order in which the runner consumes them.
+    pub const fn group(self) -> Option<&'static [(usize, PFieldKind)]> {
+        use PFieldKind::*;
+        Some(match self {
+            Group104 => &[
+                (80, Address),
+                (32, OptionBytes),
+                (56, OptionBytes),
+                (0, OptionU64),
+                (16, OptionU64),
+                (101, OptionU8),
+                (102, OptionU8),
+                (100, U8),
+                (103, OptionTag2),
+            ],
+            Group56 => &[(0, Bytes), (53, U8), (24, Bytes), (48, Raw4), (52, Tag3)],
+            Group168 => &[
+                (16, OptionBytes),
+                (40, OptionBytes),
+                (64, OptionBytes),
+                (88, OptionBytes),
+                (160, OptionU8),
+                (112, OptionBytes),
+                (0, OptionU64),
+                (161, OptionU8),
+                (136, OptionBytes),
+            ],
+            _ => return None,
+        })
     }
 
     pub const fn is_mapped(self) -> bool {
@@ -228,11 +282,11 @@ impl PFieldKind {
 }
 
 use PFieldKind::{
-    Address as A, Addresses, Bytes as S, Dwords, MapAddressU8, MapBytes as M,
-    MapBytesOptionBytes as MO, MapBytesRaw4, MapBytesU8, MapBytesU64, MapRaw32U8, MapU64U8,
-    NamedPairs, OptionBytes as OS, OptionRaw4 as OR4, OptionRaw8 as OR8, OptionTag3,
+    Address as A, Addresses, Bytes as S, Dwords, Group56, Group104, Group168, MapAddressU8,
+    MapBytes as M, MapBytesOptionBytes as MO, MapBytesRaw4, MapBytesU8, MapBytesU64, MapRaw32U8,
+    MapU64U8, NamedPairs, OptionBytes as OS, OptionRaw4 as OR4, OptionRaw8 as OR8, OptionTag3,
     OptionU8 as OU8, OptionU64 as OU64, OptionalRecord, OptionalReversePair, Raw4 as R4,
-    Raw8 as R8, RecordChoice, Tag3, Tag4, Tagged4 as T4, TaggedPair, U8, U64, Unmapped as X,
+    Raw8 as R8, RecordChoice, Tag2, Tag3, Tag4, Tagged4 as T4, TaggedPair, U8, U64, Unmapped as X,
     WordChoice, Words,
 };
 
@@ -272,9 +326,9 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x20, &[U8]),
     (0x21, &[Tag3, OptionalRecord]),
     (0x23, &[U64]),
-    (0x24, &[X]),
+    (0x24, &[Group104]),
     (0x25, &[R4, U8]),
-    (0x27, &[X]),
+    (0x27, &[Group56]),
     (0x28, &[S, OU64, A]),
     (0x2b, &[U64, Addresses, Addresses]),
     (0x2e, &[A, U8]),
@@ -327,7 +381,7 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x71, &[X]),
     (0x72, &[S]),
     (0x73, &[RecordChoice]),
-    (0x74, &[X]),
+    (0x74, &[Group168]),
     (0x75, &[U64]),
     (0x76, &[X, X, X]),
     (0x79, &[OU64, OU64, OU64, OU64, OU64, OU64, OU64, OU8]),
@@ -389,6 +443,8 @@ pub enum VtgPError {
 /// Value of one P field.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum PField {
+    /// One field per list in the order defined by [`PFieldKind::group`].
+    Group(Vec<PField>),
     /// Contents of the byte string and logical vector elements. The
     /// seven padding bytes in each 16-byte entry have no projection.
     NamedPairs(Vec<u8>, Vec<(u64, u8)>),
@@ -421,6 +477,7 @@ fn check_width(kind: PFieldKind, bytes: &[u8]) -> Result<(), Mismatch> {
             got: bytes.len(),
         }),
         _ => match kind {
+            Tag2 if bytes[0] > 1 => Err(Mismatch::Shape),
             Tag3 if bytes[0] > 2 => Err(Mismatch::Shape),
             Tag4 if bytes[0] > 3 => Err(Mismatch::Shape),
             OptionalRecord if u32::from_le_bytes(bytes[..4].try_into().unwrap()) > 2 => {
@@ -443,6 +500,16 @@ fn check_width(kind: PFieldKind, bytes: &[u8]) -> Result<(), Mismatch> {
 /// Checks a value, map entries included, against its (mapped) kind.
 fn check(kind: PFieldKind, value: &PField) -> Result<(), Mismatch> {
     match (kind.entry_kinds(), kind.payload(), value) {
+        (_, _, PField::Group(fields)) => {
+            let specs = kind.group().ok_or(Mismatch::Shape)?;
+            if specs.len() != fields.len() {
+                return Err(Mismatch::Shape);
+            }
+            specs
+                .iter()
+                .zip(fields)
+                .try_for_each(|((_, sub), field)| check(*sub, field))
+        }
         (Some((key_kind, value_kind)), _, PField::Map(entries)) => {
             entries.iter().try_for_each(|(key, item)| {
                 check(key_kind, key)?;
@@ -500,7 +567,7 @@ fn put_record(node: &mut Node, child: usize, bytes: &[u8]) {
 /// `child`.
 fn put_value(node: &mut Node, child: usize, kind: PFieldKind, bytes: &[u8]) {
     match kind {
-        Tag3 | Tag4 => {
+        Tag2 | Tag3 | Tag4 => {
             node.sub(child, 1)
                 .put(0, &u64::from(bytes[0]).to_le_bytes());
         }
@@ -580,6 +647,12 @@ fn put_sequence<const N: usize>(node: &mut Node, child: usize, values: &[[u8; N]
 /// Appends a value checked by [`check`] to `child`.
 fn put_field(node: &mut Node, child: usize, kind: PFieldKind, value: &PField) {
     match (kind.entry_kinds(), kind.payload(), value) {
+        (_, _, PField::Group(fields)) => {
+            let group = node.sub(child, fields.len());
+            for (i, ((_, sub), field)) in kind.group().unwrap().iter().zip(fields).enumerate() {
+                put_field(group, i, *sub, field);
+            }
+        }
         (Some((key_kind, value_kind)), _, PField::Map(entries)) => {
             // Map visitor -> 0x41adc70: every key into child 0, every value
             // into child 1, then LE64(count) into child 2.

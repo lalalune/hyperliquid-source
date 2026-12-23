@@ -31,7 +31,7 @@ fn field(reader: &mut Reader<'_>, kind: PFieldKind, b: &[u8]) -> Option<PField> 
     use PFieldKind::*;
     Some(match kind {
         Bytes | OptionBytes => text_value(reader, b, kind == OptionBytes)?,
-        OptionU8 => PField::Optional((b[0] != 2).then(|| b.to_vec())),
+        OptionU8 | OptionTag2 => PField::Optional((b[0] != 2).then(|| b.to_vec())),
         OptionTag3 => PField::Optional((b[0] != 3).then(|| b.to_vec())),
         OptionRaw8 => PField::Optional((qword(b) != 0).then(|| b.to_vec())),
         OptionU64 | OptionRaw4 => {
@@ -82,6 +82,13 @@ fn field(reader: &mut Reader<'_>, kind: PFieldKind, b: &[u8]) -> Option<PField> 
         Dwords => PField::Dwords(set(reader, b)?),
         Words => PField::Words(reader.vector(b, 8)?.as_chunks::<8>().0.to_vec()),
         Addresses => PField::Addresses(reader.vector(b, 20)?.as_chunks::<20>().0.to_vec()),
+        _ if kind.group().is_some() => {
+            let mut fields = Vec::new();
+            for &(offset, sub) in kind.group()? {
+                fields.push(field(reader, sub, b.get(offset..offset + sub.size()?)?)?);
+            }
+            PField::Group(fields)
+        }
         Unmapped => return None,
         _ => PField::Value(b[..kind.width()?].to_vec()),
     })

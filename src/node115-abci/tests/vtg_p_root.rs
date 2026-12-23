@@ -181,6 +181,10 @@ fn variant_table_matches_the_derived_arms() {
             // later VTG replays bind previously unknown
             // descriptors to their visit and create methods.
             let kind = match (parts[1], kind) {
+                ("0x6493dd0", PFieldKind::Unmapped) => PFieldKind::Group104,
+                ("0x6493df8", PFieldKind::Unmapped) => PFieldKind::Group56,
+                ("0x6494028", PFieldKind::Unmapped) => PFieldKind::Group168,
+
                 ("0x6493d80", PFieldKind::Unmapped) => PFieldKind::Tag3,
                 ("0x6493da8", PFieldKind::Unmapped) => PFieldKind::OptionalRecord,
                 ("0x6494000", PFieldKind::Unmapped) => PFieldKind::RecordChoice,
@@ -553,4 +557,34 @@ fn sequence_kinds_require_typed_elements() {
             field: 2
         })
     );
+}
+
+#[test]
+fn nested_lists_check_count_and_inner_type() {
+    for arm in [0x20, 0x22, 0x57] {
+        let kind = P_VARIANTS[usize::from(arm)].1[0];
+        let specs = kind.group().unwrap();
+        for &(off, field) in specs {
+            assert!(off + field.size().unwrap() <= kind.size().unwrap());
+        }
+        for entry in [
+            PField::Group(vec![]),
+            PField::Group(vec![PField::Optional(None); specs.len()]),
+            PField::Value(vec![0; kind.size().unwrap()]),
+        ] {
+            // The nine fields of 0x57 are all optional.
+            if arm == 0x57 && matches!(&entry,PField::Group(g) if g.len()==9) {
+                assert!(VtgP::new(arm, vec![entry]).is_ok());
+            } else {
+                assert!(VtgP::new(arm, vec![entry]).is_err());
+            }
+        }
+        assert!(
+            VtgP::new(
+                arm,
+                vec![PField::Group(vec![PField::Group(vec![]); specs.len()])]
+            )
+            .is_err()
+        );
+    }
 }

@@ -271,3 +271,41 @@ fn invalid_record_tags_reject_both_projection_paths() {
         }
     }
 }
+
+const GROUPS: &str =
+    include_str!("../../../research/work-items/RE-009-node115-vtg-list-fields/oracle.json");
+#[test]
+fn nested_descriptors_preserve_the_list_runner_order() {
+    compare(GROUPS, 89);
+}
+
+#[test]
+fn damaged_inner_buffers_and_unknown_ordinals_drop_the_entire_slot() {
+    let doc: Value = serde_json::from_str(GROUPS).unwrap();
+    for index in [15, 21, 85] {
+        let sample = &doc["samples"][index];
+        for i in 0..sample[1].as_array().unwrap().len() {
+            let mut bad = sample.clone();
+            bad[1].as_array_mut().unwrap().remove(i);
+            invalid_sample(&bad);
+        }
+        let mut alias = sample.clone();
+        let mut head = bytes(sample[0].as_str().unwrap());
+        let pos = match index {
+            15 => 48,
+            21 => 16,
+            _ => 32,
+        };
+        head.copy_within(pos..pos + 8, pos + 24);
+        alias[0] = hex_bytes(&head);
+        invalid_sample(&alias);
+    }
+    for (index, pos) in [(15, 111), (21, 60)] {
+        let mut sample = doc["samples"][index].clone();
+        let mut raw = bytes(sample[0].as_str().unwrap());
+        raw.resize(240, 0);
+        raw[pos] = 3;
+        sample[0] = hex_bytes(&raw);
+        invalid_sample(&sample);
+    }
+}
