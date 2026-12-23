@@ -311,6 +311,70 @@ def main():
     check("install_wrapper_vtable intact 2115",
           install_wrapper_vtable({})["vptr"], WRAPPER_VTABLE)
 
+    # --- remaining pinned constants + entry vtable (0215) ---
+    # CANONICAL=0 still terminal-called as if slot 24 held
+    # 0x5d4b100; EMULATED_SLOT24=0 still answered as the
+    # emulated override; RESOLVER=0 still spelled the fast
+    # path; entry_install mode 0 installed any word (0xdead)
+    # as slot 0, not only a thunk entry vtable.
+    _chain0215 = {0: {"slot24": stub_slot24(7), "next": None,
+                      "flag48": True, "v30": 0, "v40": 0}}
+    _names0215 = ('CANONICAL', 'SLOT24', 'CHAIN_LINK',
+                  'EMULATED_VTABLE', 'EMULATED_SLOT24',
+                  'EMULATED_TYPEINFO', 'WRAPPER_VTABLE_HEADER',
+                  'WRAPPER_SLOT24_ADDR', 'WRAPPER_TYPEINFO',
+                  'GOT_CANONICAL_SLOT', 'ENTRY_VTABLES',
+                  'RESOLVER')
+    _saved0215 = {name: getattr(_lea, name) for name in _names0215}
+    _calls0215 = {
+        'CANONICAL': lambda: walk_dispatch(_chain0215, 0, "B"),
+        'SLOT24': lambda: walk_dispatch(_chain0215, 0, "B"),
+        'CHAIN_LINK': lambda: walk_dispatch(_chain0215, 0, "B"),
+        'EMULATED_VTABLE': lambda: emulated_slot24(
+            _chain0215, 0, fresh_out(), fresh_value(), []),
+        'EMULATED_SLOT24': lambda: emulated_slot24(
+            _chain0215, 0, fresh_out(), fresh_value(), []),
+        'EMULATED_TYPEINFO': lambda: emulated_slot24(
+            _chain0215, 0, fresh_out(), fresh_value(), []),
+        'WRAPPER_VTABLE_HEADER': lambda: install_wrapper_vtable({}),
+        'WRAPPER_SLOT24_ADDR': lambda: install_wrapper_vtable({}),
+        'WRAPPER_TYPEINFO': lambda: install_wrapper_vtable({}),
+        'GOT_CANONICAL_SLOT': lambda: install_wrapper_vtable({}),
+        'ENTRY_VTABLES': lambda: entry_install(
+            0, {}, 0, ENTRY_VTABLES[0]),
+        'RESOLVER': lambda: resolver_fast_path({"cb8": 5}),
+    }
+    try:
+        for _field0215 in _names0215:
+            setattr(_lea, _field0215, 0)
+            try:
+                _calls0215[_field0215]()
+            except ValueError as _exc0215:
+                check("tampered %s refused 0215" % _field0215,
+                      "not the pinned value" in str(_exc0215), True)
+            else:
+                check("tampered %s refused 0215" % _field0215,
+                      "accepted", "ValueError")
+            finally:
+                setattr(_lea, _field0215, _saved0215[_field0215])
+    finally:
+        for _name0215, _value0215 in _saved0215.items():
+            setattr(_lea, _name0215, _value0215)
+    try:
+        entry_install(0, {}, 0, 0xDEAD)
+    except ValueError:
+        check("entry mode 0 foreign vtable refused 0215", True, True)
+    else:
+        check("entry mode 0 foreign vtable refused 0215",
+              "accepted", "ValueError")
+    _obj0215 = {}
+    check("entry mode 0 intact vtable 0215",
+          entry_install(0, _obj0215, 0, ENTRY_VTABLES[0]), 0)
+    check("entry mode 0 intact slot0 0215",
+          _obj0215["slot0"], ENTRY_VTABLES[0])
+    check("resolver intact 0215",
+          resolver_fast_path({"cb8": 5}), True)
+
     print("%d checks, 0 failed" % len(CHECKS))
 
 
