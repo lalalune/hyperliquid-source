@@ -2,15 +2,16 @@
 tcp-reports feature and count, per poll, the calls to Compression::record and to the std clock (Timespec::now,
 sub_timespec); count the same calls in the #115 polls.
 Run from the repository root: python3 research/work-items/RE-012-node115-tcp-reports-sizes/run.py WORKDIR
+  or: run.py --count BINARY   (counts the same calls in the read and write polls of an already built driver)
 Needs rustc 1.95.0 (cargo +1.95.0) with the crates cached (offline), binutils, artifacts/node/115/hl-node.
 """
 import os, re, shutil, subprocess, sys
 ROOT = os.getcwd()
-WORK = os.path.abspath(sys.argv[1])
+WORK = os.path.abspath(sys.argv[-1])
 PKT = {'frame-read': 'frames', 'chunk-write': 'chunks', 'greeting-write': 'greeting-write'}
-POLLS = ['FrameRead<S>::read_bytes::{{closure}}', 'Stream<S>::write_timed::{{closure}}',
+POLLS = ['FrameRead<S>::read_bytes::{{closure}}', 'TcpRead<S>::read_bytes::{{closure}}', 'Stream<S>::write_timed::{{closure}}',
          'Stream<S>::write_body::{{closure}}', 'Client::write::{{closure}}']
-KEYS = ('Compression::record', 'Timespec>::now', 'sub_timespec')
+KEYS = ('Compression::record', 'Timespec>::now', 'sub_timespec', 'timeout()')
 def run(cmd, **kw):
     return subprocess.run(cmd, capture_output=True, text=True, **kw)
 def prepare(name, reports):
@@ -39,11 +40,12 @@ def counts(b, a, n, byaddr, rel):
         if m2: t = rel.get(int(m2.group(1), 16))
         if t is None: continue
         nm = byaddr.get(t, '')
-        for k in KEYS:
+        for k in KEYS[:3]:
             if k in nm: c[k] += 1
+        if nm == 'tokio::time::timeout::timeout': c['timeout()'] += 1
     return c
 def fmt(c):
-    return 'record=%d now=%d sub_timespec=%d' % (c['Compression::record'], c['Timespec>::now'], c['sub_timespec'])
+    return 'record=%d now=%d sub_timespec=%d timeout()=%d' % (c['Compression::record'], c['Timespec>::now'], c['sub_timespec'], c['timeout()'])
 def rebuilt(b):
     syms = {}
     for l in run(['nm', '-S', '-C', b]).stdout.splitlines():
@@ -60,6 +62,9 @@ def rebuilt(b):
         for k, (a, s) in sorted(syms.items()):
             if k.startswith('net_utils::') and k.endswith(pat):
                 print('  %5d %s %s' % (s, k, fmt(counts(b, a, s, byaddr, rel))))
+if sys.argv[1] == '--count':
+    rebuilt(sys.argv[2])
+    sys.exit(0)
 os.makedirs(WORK, exist_ok=True)
 for name, binname in PKT.items():
     for reports in (False, True):

@@ -17,12 +17,15 @@ calls in the #115 polls. Output: [offline.log](offline.log).
 
 ## Result
 
-| Rebuilt poll | Bytes, off | Bytes, on | record / now / sub, on | #115 poll | #115 bytes | #115 record / now / sub |
+| Rebuilt poll | Bytes, off | Bytes, on | record / now / sub / timeout(), on | #115 poll | #115 bytes | #115 record / now / sub |
 | --- | ---: | ---: | --- | --- | ---: | --- |
-| `FrameRead::read_bytes` | 5,072 | 5,259 | 1 / 6 / 3 | `0x5ab4390` RPC, `0x2b788e0` listener | 6,077, 5,454 | 1 / 8 / 3 each |
-| `Stream::write_body` | 3,629 | 3,732 | 1 / 5 / 2 | `0x5ab5be0` client, `0x2b7a290` listener | 4,348, 4,755 | 1 / 5 / 2 each |
-| `Stream::write_timed` | 3,430 | 3,615 | 1 / 4 / 2 | (greeting and chunk packets) | | |
-| `Client::write` | 1,899 | 1,899 | 0 / 2 / 1 | `0x5ab2e60` | 3,053 | 0 / 3 / 1 |
+| `FrameRead::read_bytes` | 5,072 | 5,259 | 1 / 6 / 3 / 1 | `0x5ab4390` RPC, `0x2b788e0` listener | 6,077, 5,454 | 1 / 8 / 3 each |
+| `Stream::write_body` | 3,629 | 3,732 | 1 / 5 / 2 / 0 | `0x5ab5be0` client, `0x2b7a290` listener | 4,348, 4,755 | 1 / 5 / 2 each |
+| `Stream::write_timed` | 3,430 | 3,615 | 1 / 4 / 2 / 0 or 1 | (chunk and greeting packets) | | |
+| `Client::write` | 1,899 | 1,899 | 0 / 2 / 1 / 1 | `0x5ab2e60` | 3,053 | 0 / 3 / 1 |
+
+`timeout()` counts direct calls to an out-of-line `tokio::time::timeout::timeout`; it moves between functions from build to
+build (for example `write_timed` calls it in the greeting packet but not in the chunk packet).
 
 Observations:
 
@@ -30,16 +33,19 @@ Observations:
   subtraction, like the #115 frame and write polls. `Client::write` does not change and, like `0x5ab2e60`, has no
   observer call.
 - The write body poll now has the same observer and clock call counts as `0x5ab5be0` and `0x2b7a290`. The frame poll
-  still has two fewer `Timespec::now` calls than both #115 frame polls, and `Client::write` one fewer than `0x5ab2e60`.
-- All sizes stay short of #115; `tcp-reports` closes 187 of the 1,005 missing bytes of the frame poll against
+  still has two fewer `Timespec::now` calls than both #115 frame polls and one out-of-line `timeout()` call;
+  `Client::write` has one fewer `Timespec::now` than `0x5ab2e60`.
+- The RPC frame poll packet [RE-012-node115-rpc-frame-read-poll-partial](../RE-012-node115-rpc-frame-read-poll-partial/README.md),
+  built with its own `controls.py ... landed` (it already enables `tcp-reports`), gives a 6,078-byte poll against 6,077
+  with no out-of-line `timeout()` call and the #115 counts 1 / 8 / 3. So the clock-read gap of the frame-read packet goes
+  with its call partition; which inlined callee holds the two extra reads is not separated here.
+- Sizes in the three packets stay short of #115; `tcp-reports` closes 187 of the 1,005 missing bytes of the frame poll against
   `0x5ab4390` and 103 of 719 for the write body against `0x5ab5be0`.
-
-Inference (not tested here): the two missing clock reads in the frame poll are the `Instant::now` inside the two
-`tokio::time::timeout` constructors that the rebuild calls out of line and #115 inlines (issue notes `0x5ab51ea`,
-`0x5ab4969`, `0x5ab4831`).
 
 Limits: the builds use this checkout's `src/net-utils`, not each packet's original base, so the base sizes differ from the
 sizes in those READMEs (for example 5,072 here against 5,130 recorded for the frame poll). The packets themselves are not
 changed. Byte comparison of these bodies is not done here.
 
     python3 research/work-items/RE-012-node115-tcp-reports-sizes/run.py WORKDIR
+    python3 -B research/work-items/RE-012-node115-rpc-frame-read-poll-partial/controls.py WORKDIR2 landed
+    python3 research/work-items/RE-012-node115-tcp-reports-sizes/run.py --count WORKDIR2/release/frames
