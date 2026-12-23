@@ -43,11 +43,22 @@ it reports registry windows added or removed since, without failing.
 
 | Status | Windows | Text bytes |
 | --- | ---: | ---: |
-| Unwind record equal | 725 | 695,693 |
+| Unwind record equal | 732 | 703,975 |
 | Equal except end-of-object padding | 42 | 29,703 |
 | Other differences | 0 | 0 |
-| No compared unwind record | 3 | 5,570 |
-| **All registered action-dispatch windows including dependencies** | **770** | **730,966** |
+| No compared unwind record | 1 | 1,329 |
+| **All registered action-dispatch windows including dependencies** | **775** | **735,007** |
+
+Second 2026-12-23 extension (last section of offline.log): two wrapper scripts here,
+[pdi-refresh.sh](pdi-refresh.sh) and [action-drop.sh](action-drop.sh), build the source packets of the three dcopies with
+the commands of their READMEs; their objects give equal records for 0x277eab0 (body of 0x26aede0) and 0x55883a0 /
+0x5588670 (body of 0x2a88380). Five windows registered meanwhile: two-map-wrapper copies 0x55be990 / 0x55bec50 and the
+display removals 0x4ddd750 / 0x51d7a30 (RE-010-node115-i3924-step2-a objects) are equal. 0x4210fa0 (pending guard,
+RE-010-node115-i3924-step2-b) stays open: the catalogue does not mark it relocation-qualified, so compare.py does not bind
+it. Two limits of the survey code apply to any rerun: compare.py takes windows from the generated
+research/catalogue/byte-coverage.json (regenerate it locally with make catalogue, do not commit it), and its pickle keeps a
+seen set of compiled bodies, so copies registered after their body was compared bind only with a fresh
+work/action-dispatch-unwind/ledger.pickle.
 
 2026-12-23 extension (last section of offline.log): the registry had 21 action-dispatch windows more and one fewer
 (0x2d55d30, now owned elsewhere) than ledger.tsv. collect.py gained --packets: it collects and compares only the named
@@ -113,7 +124,7 @@ body equality only, so a failed packet check cannot make a record equal.
 ## Inference and next step
 
 The registered-window set is smaller in scope than the complete handler and dependency graph.
-The remaining 42 padding differences and the three open dcopies still matter for byte identity. A next check is to
+The remaining 42 padding differences and the open 0x4210fa0 still matter for byte identity. A next check is to
 compare object grouping for these copies while preserving the instruction and relocation
 checks. No behavior, identity or overall progress gate is advanced.
 
