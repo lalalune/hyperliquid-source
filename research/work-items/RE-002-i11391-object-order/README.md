@@ -116,6 +116,15 @@ input object, and the split does not use them. 33 of them lie in the four window
 The other four are 9, 12, 46 and 47 named functions away (`0x4730610`, `0x3ee5970`,
 `0x4d2ec40`, `0x1d5c200`); names are sparse or doubtful there.
 
+The limit of 7 was chosen after the distances were seen, so it is not a blind test. The
+result does not hang on it: 17 of 33 have distance 0 and 25 of 33 at most 2.
+
+A second check was tried and dropped. Two copies of one panic Location cannot share an
+object, so no copy pair may fall inside one pass. `base` had 0 such pairs of 40, but two
+of three equal partitions of the window also had 0 (the third had 10). In the other
+windows 1 of 129, 3 of 27 and 1 of 23 pairs did fall inside one pass, about as many as in
+equal partitions. The check does not support or refute the count.
+
 Controls in `verify.py` on the `base` window: removing one of the 16 objects gives
 15 (14 for `0x15125f0`, whose neighbours then form one ascending pass), repeating any one
 gives 17, and shuffled function order does not give 16.
@@ -135,7 +144,9 @@ gives 17, and shuffled function order does not give 16.
 
 - The requests harness has only about 35 modules, and most of its extra objects at 32 and
   64 units hold a few functions. The estimator misses such small objects. It counts large
-  ones, so a #115 crate could hold a few more tiny objects.
+  ones, so a #115 crate could hold a few more tiny objects. At 32 and 64 units
+  this harness gives 13 to 20 passes, the range of the three large crates. For those the
+  value rests on their many modules and on the agreement with `base`, not on the count alone.
 - For the three large crates the count is a range, so 17 is not strictly excluded. At
   penalty 16 `l1` splits `0x39406e0` and `0x3968570` inside one name group
   (`106_<serde..private..de..content`), and `node-bin` (`0x25c5720`) and `node`
