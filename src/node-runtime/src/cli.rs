@@ -392,6 +392,21 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
     if interrupted_chain {
         return Err(ChainError::Repeated.into());
     }
+    // The hl-node parser rejects this pair while parsing
+    // (AuxStreamConfig::validate); without the same check here, callers
+    // received run settings whose aux writers assert the identical
+    // invariant and panic. Chain errors still come first, as there.
+    let conflicting = match &command {
+        Command::RunNonValidator { output } | Command::RunValidator { output } => {
+            output.conflicting_stream_flags()
+        }
+        _ => false,
+    };
+    if conflicting {
+        return Err(NodeError::Cli(
+            crate::aux::AUX_BATCH_VS_STREAM_CONFLICT_MSG.to_owned(),
+        ));
+    }
     Ok(CliArgs { chain, key, command })
 }
 
