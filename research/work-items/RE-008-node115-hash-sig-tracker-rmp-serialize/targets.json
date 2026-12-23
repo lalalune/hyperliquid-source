@@ -1,0 +1,51 @@
+{
+ "objects": "vote_tracker_rmp-*.rcgu.o",
+ "targets": [
+  {
+   "start": "0x4214250",
+   "size": 549,
+   "symbol": "HashSigTracker",
+   "component": "abci",
+   "label": "HashSignatureTracker state {tracker, qrs, highest_quorum_height, htm, adu, h}::serialize, rmp-serde (0x4214250)",
+   "context": "abci l1/src/abci/hash_signature_tracker.rs state; tracker encoder 0x3686090, qrs collect_seq 0x41903c0, h field 0x4308e50; reached only indirectly (no direct call)"
+  },
+  {
+   "start": "0x4214480",
+   "size": 549,
+   "symbol": "HashSigTracker",
+   "component": "abci",
+   "label": "HashSignatureTracker state {tracker, qrs, highest_quorum_height, htm, adu, h}::serialize, rmp-serde (0x4214480)",
+   "context": "abci l1/src/abci/hash_signature_tracker.rs state; tracker encoder 0x3685130, qrs collect_seq 0x418f3c0, h field 0x4308e50; reached only indirectly (no direct call)"
+  }
+ ],
+ "controls": [
+  {
+   "why": "adu serialized directly instead of through serialize_with",
+   "file": "src/lib.rs",
+   "old": "#[serde(serialize_with = \"ser_f\")] pub adu: f64,",
+   "new": "pub adu: f64,",
+   "min_lost": 2
+  },
+  {
+   "why": "key adu renamed to adv",
+   "file": "src/lib.rs",
+   "old": "pub adu:",
+   "new": "pub adv:",
+   "min_lost": 2
+  },
+  {
+   "why": "htm stand-in of 40 bytes instead of 32 (adu and h move)",
+   "file": "src/lib.rs",
+   "old": "pub struct M32 { pub v: Vec<u8>, pub p: u64 }",
+   "new": "pub struct M32 { pub v: Vec<u8>, pub p: u64, pub q: u64 }",
+   "min_lost": 2
+  },
+  {
+   "why": "codegen at opt-level 2",
+   "file": "Cargo.toml",
+   "old": "opt-level = 3",
+   "new": "opt-level = 2",
+   "min_lost": 1
+  }
+ ]
+}

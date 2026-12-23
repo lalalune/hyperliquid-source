@@ -1,0 +1,89 @@
+$ python3 -B research/work-items/RE-008-node115-hash-sig-tracker-rmp-serialize/verify.py 
+0x4214250 549 B, non-relocation 477/477, 18 relocations: HashSignatureTracker state {tracker, qrs, highest_quorum_height, htm, adu, h}::serialize, rmp-serde (0x4214250)
+    +0x33 code _ZN3rmp6encode13write_map_len17he9c3db464f63d48fE -> 0x3d4f6d0 (713 B)
+    +0x62 code _ZN3rmp6encode15write_array_len17he5d102064abf3e82E -> 0x3d50270 (713 B)
+    +0x7a data 'tracker', 7 B, 0 pointer fields not compared, at 0x7c865d: equal
+    +0x87 code _ZN3rmp6encode3str9write_str17h78f681a8f95ca6d2E -> 0x41c6110 (1270 B)
+    +0x9f code _ZN68_$LT$vote_tracker_rmp..T72$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17he4f421f8679f66c8E -> 0x3686090 (636 B)
+    +0xbb data 'qrs', 3 B, 0 pointer fields not compared, at 0x7c8664: equal
+    +0xc8 code _ZN3rmp6encode3str9write_str17h78f681a8f95ca6d2E -> 0x41c6110 (1270 B)
+    +0xe1 code _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h34b9873a13a98b14E -> 0x41903c0 (638 B)
+    +0x100 data 'highest_quorum_height', 21 B, 0 pointer fields not compared, at 0x7c8667: equal
+    +0x10d code _ZN3rmp6encode3str9write_str17h78f681a8f95ca6d2E -> 0x41c6110 (1270 B)
+    +0x125 code _ZN3rmp6encode4uint10write_uint17hb00e89bae8f16246E -> 0x3d517e0 (626 B)
+    +0x141 data 'htm', 3 B, 0 pointer fields not compared, at 0x7c867c: equal
+    +0x14e code _ZN3rmp6encode3str9write_str17h78f681a8f95ca6d2E -> 0x41c6110 (1270 B)
+    +0x163 code _ZN68_$LT$vote_tracker_rmp..M32$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h988bcffbe36568fcE -> 0x3c6e8a0 (222 B)
+    +0x177 data 'adu', 3 B, 0 pointer fields not compared, at 0x7c867f: equal
+    +0x184 code _ZN3rmp6encode3str9write_str17h78f681a8f95ca6d2E -> 0x41c6110 (1270 B)
+    +0x19e code _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_f6417h0b022b3a2abde58aE -> 0x4199450 (486 B)
+    +0x1b9 code _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h4603781c4d6d0d56E -> 0x4308e50 (716 B)
+0x4214480 549 B, non-relocation 477/477, 18 relocations: HashSignatureTracker state {tracker, qrs, highest_quorum_height, htm, adu, h}::serialize, rmp-serde (0x4214480)
+    +0x33 code _ZN3rmp6encode13write_map_len17he9c3db464f63d48fE -> 0x3d4f6d0 (713 B)
+    +0x62 code _ZN3rmp6encode15write_array_len17he5d102064abf3e82E -> 0x3d50270 (713 B)
+    +0x7a data 'tracker', 7 B, 0 pointer fields not compared, at 0x7c865d: equal
+    +0x87 code _ZN3rmp6encode3str9write_str17h78f681a8f95ca6d2E -> 0x41c6110 (1270 B)
+    +0x9f code _ZN68_$LT$vote_tracker_rmp..T72$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17he4f421f8679f66c8E -> 0x3685130 (636 B)
+    +0xbb data 'qrs', 3 B, 0 pointer fields not compared, at 0x7c8664: equal
+    +0xc8 code _ZN3rmp6encode3str9write_str17h78f681a8f95ca6d2E -> 0x41c6110 (1270 B)
+    +0xe1 code _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h34b9873a13a98b14E -> 0x418f3c0 (638 B)
+    +0x100 data 'highest_quorum_height', 21 B, 0 pointer fields not compared, at 0x7c8667: equal
+    +0x10d code _ZN3rmp6encode3str9write_str17h78f681a8f95ca6d2E -> 0x41c6110 (1270 B)
+    +0x125 code _ZN3rmp6encode4uint10write_uint17hb00e89bae8f16246E -> 0x3d517e0 (626 B)
+    +0x141 data 'htm', 3 B, 0 pointer fields not compared, at 0x7c867c: equal
+    +0x14e code _ZN3rmp6encode3str9write_str17h78f681a8f95ca6d2E -> 0x41c6110 (1270 B)
+    +0x163 code _ZN68_$LT$vote_tracker_rmp..M32$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h988bcffbe36568fcE -> 0x3c6e8a0 (222 B)
+    +0x177 data 'adu', 3 B, 0 pointer fields not compared, at 0x7c867f: equal
+    +0x184 code _ZN3rmp6encode3str9write_str17h78f681a8f95ca6d2E -> 0x41c6110 (1270 B)
+    +0x19e code _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_f6417h0b022b3a2abde58aE -> 0x4199450 (486 B)
+    +0x1b9 code _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h4603781c4d6d0d56E -> 0x4308e50 (716 B)
+PASS 2 windows, 1098 B, 1 distinct bodies, 954 non-relocation bytes equal, every relocation destination decoded
+exit: 0
+$ python3 -B research/work-items/RE-008-node115-hash-sig-tracker-rmp-serialize/verify.py --build
+0x4214250 549 B, non-relocation 477/477, 18 relocations: HashSignatureTracker state {tracker, qrs, highest_quorum_height, htm, adu, h}::serialize, rmp-serde (0x4214250)
+    +0x33 code _ZN3rmp6encode13write_map_len17he9c3db464f63d48fE -> 0x3d4f6d0 (713 B)
+    +0x62 code _ZN3rmp6encode15write_array_len17he5d102064abf3e82E -> 0x3d50270 (713 B)
+    +0x7a data 'tracker', 7 B, 0 pointer fields not compared, at 0x7c865d: equal
+    +0x87 code _ZN3rmp6encode3str9write_str17h78f681a8f95ca6d2E -> 0x41c6110 (1270 B)
+    +0x9f code _ZN68_$LT$vote_tracker_rmp..T72$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17he4f421f8679f66c8E -> 0x3686090 (636 B)
+    +0xbb data 'qrs', 3 B, 0 pointer fields not compared, at 0x7c8664: equal
+    +0xc8 code _ZN3rmp6encode3str9write_str17h78f681a8f95ca6d2E -> 0x41c6110 (1270 B)
+    +0xe1 code _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h34b9873a13a98b14E -> 0x41903c0 (638 B)
+    +0x100 data 'highest_quorum_height', 21 B, 0 pointer fields not compared, at 0x7c8667: equal
+    +0x10d code _ZN3rmp6encode3str9write_str17h78f681a8f95ca6d2E -> 0x41c6110 (1270 B)
+    +0x125 code _ZN3rmp6encode4uint10write_uint17hb00e89bae8f16246E -> 0x3d517e0 (626 B)
+    +0x141 data 'htm', 3 B, 0 pointer fields not compared, at 0x7c867c: equal
+    +0x14e code _ZN3rmp6encode3str9write_str17h78f681a8f95ca6d2E -> 0x41c6110 (1270 B)
+    +0x163 code _ZN68_$LT$vote_tracker_rmp..M32$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h988bcffbe36568fcE -> 0x3c6e8a0 (222 B)
+    +0x177 data 'adu', 3 B, 0 pointer fields not compared, at 0x7c867f: equal
+    +0x184 code _ZN3rmp6encode3str9write_str17h78f681a8f95ca6d2E -> 0x41c6110 (1270 B)
+    +0x19e code _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_f6417h0b022b3a2abde58aE -> 0x4199450 (486 B)
+    +0x1b9 code _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h4603781c4d6d0d56E -> 0x4308e50 (716 B)
+0x4214480 549 B, non-relocation 477/477, 18 relocations: HashSignatureTracker state {tracker, qrs, highest_quorum_height, htm, adu, h}::serialize, rmp-serde (0x4214480)
+    +0x33 code _ZN3rmp6encode13write_map_len17he9c3db464f63d48fE -> 0x3d4f6d0 (713 B)
+    +0x62 code _ZN3rmp6encode15write_array_len17he5d102064abf3e82E -> 0x3d50270 (713 B)
+    +0x7a data 'tracker', 7 B, 0 pointer fields not compared, at 0x7c865d: equal
+    +0x87 code _ZN3rmp6encode3str9write_str17h78f681a8f95ca6d2E -> 0x41c6110 (1270 B)
+    +0x9f code _ZN68_$LT$vote_tracker_rmp..T72$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17he4f421f8679f66c8E -> 0x3685130 (636 B)
+    +0xbb data 'qrs', 3 B, 0 pointer fields not compared, at 0x7c8664: equal
+    +0xc8 code _ZN3rmp6encode3str9write_str17h78f681a8f95ca6d2E -> 0x41c6110 (1270 B)
+    +0xe1 code _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h34b9873a13a98b14E -> 0x418f3c0 (638 B)
+    +0x100 data 'highest_quorum_height', 21 B, 0 pointer fields not compared, at 0x7c8667: equal
+    +0x10d code _ZN3rmp6encode3str9write_str17h78f681a8f95ca6d2E -> 0x41c6110 (1270 B)
+    +0x125 code _ZN3rmp6encode4uint10write_uint17hb00e89bae8f16246E -> 0x3d517e0 (626 B)
+    +0x141 data 'htm', 3 B, 0 pointer fields not compared, at 0x7c867c: equal
+    +0x14e code _ZN3rmp6encode3str9write_str17h78f681a8f95ca6d2E -> 0x41c6110 (1270 B)
+    +0x163 code _ZN68_$LT$vote_tracker_rmp..M32$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h988bcffbe36568fcE -> 0x3c6e8a0 (222 B)
+    +0x177 data 'adu', 3 B, 0 pointer fields not compared, at 0x7c867f: equal
+    +0x184 code _ZN3rmp6encode3str9write_str17h78f681a8f95ca6d2E -> 0x41c6110 (1270 B)
+    +0x19e code _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_f6417h0b022b3a2abde58aE -> 0x4199450 (486 B)
+    +0x1b9 code _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h4603781c4d6d0d56E -> 0x4308e50 (716 B)
+PASS 2 windows, 1098 B, 1 distinct bodies, 954 non-relocation bytes equal, every relocation destination decoded; harness rebuilt
+exit: 0
+$ python3 -B research/work-items/RE-008-node115-hash-sig-tracker-rmp-serialize/verify.py --controls
+committed harness: 2/2 windows match
+control: adu serialized directly instead of through serialize_with: 0/2 windows still match; lost: 0x4214250 0x4214480
+control: key adu renamed to adv: 0/2 windows still match; lost: 0x4214250 0x4214480
+control: htm stand-in of 40 bytes instead of 32 (adu and h move): 0/2 windows still match; lost: 0x4214250 0x4214480
+control: codegen at opt-level 2: 0/2 windows still match; lost: 0x4214250 0x4214480
+exit: 0

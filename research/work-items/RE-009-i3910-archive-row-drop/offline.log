@@ -1,0 +1,19 @@
+$ bash research/work-items/RE-009-i3910-archive-row-drop/rebuild.sh "$TMPDIR/i3910-row-rel"   (cargo warnings omitted)
+7e58f6a6ba6222b4345555fdd0caca17a0e34ee18308f613ef589343adbf057d  $TMPDIR/i3910-row-rel/release/archive-row-drop
+0x18a49a0 696 B: raw equal 616, relocation bytes 96, non-relocation differences 0; 24 fields bound to 11 destinations: 0x1680cab, 0x188f050, 0x1896930, 0x18a4f00, 0x18a86d0, 0x2310540, 0x2327e80, 0x24812e0, 0x24af750, 0x635de30, 0x63f0a50
+0x2781840 696 B: raw equal 612, relocation bytes 96, non-relocation differences 0; 24 fields bound to 11 destinations: 0x1680cab, 0x2310540, 0x2327e80, 0x24812e0, 0x24af750, 0x277aef0, 0x277cea0, 0x2781b80, 0x27839f0, 0x635de30, 0x63f0a50
+$ python3 -B research/work-items/RE-009-i3910-archive-row-drop/match.py
+0x18a49a0 696 B: raw equal 616, relocation bytes 96, non-relocation differences 0; 24 fields bound to 11 destinations: 0x1680cab, 0x188f050, 0x1896930, 0x18a4f00, 0x18a86d0, 0x2310540, 0x2327e80, 0x24812e0, 0x24af750, 0x635de30, 0x63f0a50
+0x2781840 696 B: raw equal 612, relocation bytes 96, non-relocation differences 0; 24 fields bound to 11 destinations: 0x1680cab, 0x2310540, 0x2327e80, 0x24812e0, 0x24af750, 0x277aef0, 0x277cea0, 0x2781b80, 0x27839f0, 0x635de30, 0x63f0a50
+$ python3 -B research/work-items/RE-009-i3910-archive-row-drop/controls.py
+0x18a49a0: one-bit flip at each of 600 non-relocation bytes rejected 600/600
+shifted start 0x18a49b0 rejected (KeyError)
+shifted start 0x18a4990 rejected (KeyError)
+0x2781840: one-bit flip at each of 600 non-relocation bytes rejected 600/600
+shifted start 0x2781850 rejected (KeyError)
+shifted start 0x2781830 rejected (KeyError)
+$ cargo +1.95.0 build --offline --locked --release --manifest-path research/work-items/RE-009-i3910-archive-pair-drop/Cargo.toml   (control: same recipe without push_row)
+$ nm -S archive-pair-drop | grep -c "ptr479drop_in_place$LT$node115_archive_block..EvmArchiveBlock$LT$node115_archive_block..checked"
+0
+$ nm -S archive-row-drop | grep -c (same pattern)
+2
