@@ -42,6 +42,121 @@ SITES = {0x421ea8d: "mul", 0x421eae7: "round", 0x421eafd: "sub", 0x421eb47: "cmp
          0x421eba4: "fract", 0x5c4497b: "sub"}
 KINDS = ("mul", "round", "sub", "cmp", "fract")
 
+def _pinned(name, expected):
+    # SHA pins the captured node #115 image,
+    # SCALER/MUL/ROUND/FRACT/SUB/CMP (and their
+    # FUNCTIONS tuple) the six bodies 0x421e9d0
+    # and its five helpers, TOUCH_SITE the
+    # lazy-global getter call, OK_TAG/ERR_TAG the
+    # result tags, LIMIT the 0x7ffffffffffffffe
+    # u64 bound, M96 the 96-bit magnitude bound,
+    # SITES/KINDS the helper call-site taps, and
+    # PLAN/MUTANTS/PATCHES/DIRECTED the case,
+    # mutant, byte-patch and directed tables:
+    # rebound or mutated in place (SITES is a
+    # plain mutable dict), another image/body/
+    # tag/bound was spelled, a helper tap was
+    # mislabelled, or the battery/controls covered
+    # other cases, mutants or patches. (The cpu.*
+    # layout constants are the shared evaluator's
+    # and are not pinned here.)
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('SHA', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('SCALER', 69331408)
+    _pinned('MUL', 96753568)
+    _pinned('ROUND', 96748272)
+    _pinned('FRACT', 96749728)
+    _pinned('SUB', 96758704)
+    _pinned('CMP', 96753344)
+    _pinned('FUNCTIONS', (69331408, 96753568, 96748272, 96749728, 96758704, 96753344))
+    _pinned('TOUCH_SITE', 69331828)
+    _pinned('OK_TAG', 418)
+    _pinned('ERR_TAG', 172)
+    _pinned('SITES', {69331597: 'mul',
+ 69331687: 'round',
+ 69331709: 'sub',
+ 69331783: 'cmp',
+ 69331848: 'round',
+ 69331876: 'fract',
+ 96749947: 'sub'})
+    _pinned('KINDS', ('mul', 'round', 'sub', 'cmp', 'fract'))
+    _pinned('PLAN', (('small', 1100),
+ ('wide', 1100),
+ ('decimal_places', 1000),
+ ('near_integer', 1400),
+ ('tie', 1200),
+ ('tolerance_edge', 1200),
+ ('limit_edge', 900),
+ ('overflow_reduce', 1000),
+ ('digits_edge', 700),
+ ('negative', 500),
+ ('zero', 200)))
+    _pinned('MUTANTS', ('digits_20',
+ 'digits_18',
+ 'no_mul_reduce',
+ 'mode1_as_2',
+ 'mode_ge2_none',
+ 'mode0_rounds',
+ 'round_half_up',
+ 'round_floor',
+ 'round_ceil',
+ 'tol_1e2',
+ 'tol_1e4',
+ 'tol_inclusive',
+ 'never_touch',
+ 'always_touch',
+ 'zero_keeps_sign',
+ 'mul_zero_keeps_sign',
+ 'truncate_fraction',
+ 'negative_ok',
+ 'limit_plus1',
+ 'limit_minus1',
+ 'limit_u64'))
+    _pinned('PATCHES', ((69331927, 1, 136, 137, 'negative-value refusal js -> jns'),
+ (69331432, 0, 116, 117, 'zero-digits shortcut je -> jne'),
+ (69332129, 1, 135, 131, 'u64 bound ja -> jae'),
+ (69332116,
+  2,
+  254,
+  253,
+  'u64 bound immediate 0x7ffffffffffffffe -> ...fd'),
+ (69331658, 2, 1, 2, 'mode test 1 -> 2'),
+ (69331790, 0, 121, 120, 'tolerance test jns -> js'),
+ (69331755, 7, 3, 2, 'tolerance 0.001 -> 0.01'),
+ (69331764, 5, 1, 2, 'tolerance digit 1 -> 2'),
+ (69331826,
+  0,
+  116,
+  117,
+  'touch only when deviation is non-zero: je -> jne'),
+ (69331548, 3, 16, 32, 'digit group test 16 -> 32'),
+ (69331541, 1, 144, 145, 'multiply overflow flag seto -> setno'),
+ (69331891, 1, 133, 132, 'non-integer refusal jne -> je')))
+    _pinned('LIMIT', 0x7ffffffffffffffe)
+    _pinned('M96', 1 << 96)
+    _pinned('DIRECTED', ((2147680256, 0, 0, 0, 0, 2),
+ (2147483648, 0, 0, 0, 1, 0),
+ (2147811328, 0, 0, 0, 2, 3),
+ (2147549184, 0, 3, 0, 2, 0),
+ (2147745792, 0, 3, 0, 1, 0),
+ (2147549184, 0, 5, 0, 2, 0),
+ (0, 0, 4294967295, 2147483647, 0, 0),
+ (0, 0, 4294967294, 2147483647, 0, 0),
+ (0, 0, 4294967293, 2147483647, 0, 0),
+ (0, 0, 4294967295, 4294967295, 0, 0),
+ (131072, 0, 5, 0, 2, 0),
+ (131072, 0, 15, 0, 2, 0),
+ (196608, 0, 999, 0, 1, 0),
+ (196608, 0, 1001, 0, 1, 0),
+ (262144, 0, 10005, 0, 1, 0),
+ (262144, 0, 10010, 0, 1, 0)))
+
+
+
 
 class Machine(cpu.Machine):
     """Shared evaluator plus pand, pshufd, movd and the helper taps."""
@@ -133,6 +248,7 @@ def finish(m, limit=400_000):
 def load_image(data):
     if type(data) is not bytes:
         raise cpu.ToolError("load_image requires exact bytes data")
+    _pinned_constants()
     if hashlib.sha256(data).hexdigest() != SHA:
         raise cpu.ToolError("input binary digest differs from node #115")
     return cpu.Image(data)
@@ -169,6 +285,7 @@ def _exact_scaler_args(flags, hi, lo, mid, mode, digits):
 
 def run_scaler(image, flags, hi, lo, mid, mode, digits, stats=None, first_bad=None):
     """Execute 0x421e9d0 once: returns (outcome, touches, steps, reached addresses)."""
+    _pinned_constants()
     _exact_scaler_args(flags, hi, lo, mid, mode, digits)
     m = Machine(image)
     m.pending, m.touches, m.first_bad = {}, 0, first_bad if first_bad is not None else {}
@@ -208,6 +325,7 @@ def canon(raw):
 
 
 def pack(neg, scale, mag):
+    _pinned_constants()
     if type(neg) is not int or neg not in (0, 1):
         raise cpu.ToolError("decimal sign must be an exact 0 or 1")
     if type(scale) is not int or not 0 <= scale <= 0xff:
@@ -226,6 +344,7 @@ def half_even(q, r, t):
 
 
 def model_mul(a, b):
+    _pinned_constants()
     """Checked multiply of a by an integer-scale operand; None when the product cannot be represented."""
     na, sa, ma = parts(a)
     nb, sb, mb = parts(b)
@@ -249,6 +368,7 @@ def model_mul(a, b):
 
 
 def model_round(a):
+    _pinned_constants()
     na, sa, ma = parts(a)
     t = 10 ** sa
     q = half_even(*divmod(ma, t), t)
@@ -256,11 +376,13 @@ def model_round(a):
 
 
 def model_fract(a):
+    _pinned_constants()
     na, sa, ma = parts(a)
     return pack(na, sa, ma % 10 ** sa)
 
 
 def model_sub(a, b):
+    _pinned_constants()
     na, sa, ma = parts(a)
     nb, sb, mb = parts(b)
     s = max(sa, sb)
@@ -271,6 +393,7 @@ def model_sub(a, b):
 
 
 def model_cmp(a, b):
+    _pinned_constants()
     na, sa, ma = parts(a)
     nb, sb, mb = parts(b)
     x = (-ma if na else ma) * 10 ** sb
@@ -282,6 +405,7 @@ def model_cmp(a, b):
 # Independent specification of the scaler itself.
 # ---------------------------------------------------------------------------
 def spec_scaler(flags, hi, lo, mid, mode, digits, mut=()):
+    _pinned_constants()
     """Return (outcome, touches)."""
     _exact_scaler_args(flags, hi, lo, mid, mode, digits)
     if type(mut) is not tuple or any(type(item) is not str for item in mut):
@@ -347,10 +471,12 @@ def spec_scaler(flags, hi, lo, mid, mode, digits, mut=()):
 # Deterministic case generation
 # ---------------------------------------------------------------------------
 def scaled(rng, value, scale):
+    _pinned_constants()
     return (value * 10 ** scale) % M96
 
 
 def make_case(rng, kind):
+    _pinned_constants()
     scale = rng.choice((0, 0, 1, 2, 3, 4, 6, 8, 10, 18, 20, 24))
     mode = rng.choice((0, 1, 2, 2, 255))
     digits = rng.choice((0, 1, 2, 3, 6, 8, 9, 10, 18, 19))
@@ -412,6 +538,7 @@ MUTANTS = ("digits_20", "digits_18", "no_mul_reduce", "mode1_as_2", "mode_ge2_no
 
 
 def program_extents(image, data):
+    _pinned_constants()
     ends = {row["start"]: row["end"] for row in fe.fde_extents(data)[1]}
     out = {}
     for start in FUNCTIONS:
@@ -496,6 +623,7 @@ def battery(image, seed=77):
     """Fixed mix of inputs with their real outcomes, used by every negative control."""
     if type(seed) is not int or type(getattr(image, "data", None)) not in (bytes, bytearray) or type(getattr(image, "slots", None)) is not dict:
         raise cpu.ToolError("battery requires an exact image and int seed")
+    _pinned_constants()
     rng = random.Random(seed)
     cases = [(args, run_scaler(image, *args)[:2]) for args in DIRECTED]
     for kind, n in (("small", 14), ("wide", 10), ("decimal_places", 10), ("near_integer", 24), ("tie", 36),
@@ -510,6 +638,7 @@ def battery(image, seed=77):
 
 def control_results(image, data):
     """Yield (name, kind, detected) for every negative control."""
+    _pinned_constants()
     bat = battery(image)
     for mut in MUTANTS:
         yield "spec_" + mut, "wrong specification", any(spec_scaler(*args, mut=(mut,)) != real for args, real in bat)
@@ -575,6 +704,7 @@ def write_evidence(out, image, data):
         str(out).encode("utf-8")
     except UnicodeEncodeError:
         raise cpu.ToolError("write_evidence requires an exact out path, image and bytes data")
+    _pinned_constants()
     out.mkdir(parents=True, exist_ok=True)
     summary = {"cases": 0, "mismatch": 0, "ok": 0, "err": 0, "touched": 0}
     seen = set()
