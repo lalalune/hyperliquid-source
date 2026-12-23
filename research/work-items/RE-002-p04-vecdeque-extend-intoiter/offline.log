@@ -1,0 +1,26 @@
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+[exit 0]
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+$ (cd research/work-items/RE-002-p04-vecdeque-extend-intoiter && sha256sum harness/Cargo.toml harness/Cargo.lock harness/src/main.rs)
+273866489c49a10210ba1fb7119ba59a3f1f86402dc8450c6766d140bc409eac  harness/Cargo.toml
+a9d3193350926182773403f7e6657c5c7eed85b8c79279b4483171db2c3eb019  harness/Cargo.lock
+f46e2aa0111e94b0304bee194a3b6dc4f924ccd3bb9e0614b7eaced54f2afd17  harness/src/main.rs
+[exit 0]
+$ rm -rf $TMPDIR/vqo && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/vqo RUSTFLAGS='-C save-temps' cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu --manifest-path research/work-items/RE-002-p04-vecdeque-extend-intoiter/harness/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 35.55s
+[exit 0]
+$ nm -S $TMPDIR/vqo/x86_64-unknown-linux-gnu/release/hl_p04_vecdeque_extend | grep SpecExtend | grep into_iter | awk '{print strtonum("0x"$2)}'
+575
+[exit 0]
+$ python3 -B research/work-items/RE-002-p04-vecdeque-extend-intoiter/census.py --generate $TMPDIR/vqo/x86_64-unknown-linux-gnu/release/deps
+{'window_count': 2, 'total_bytes': 1150, 'raw_equal_bytes': 1067, 'unique_bodies': 1, 'callee_rows': {'equal outside relocations': 4, 'not compared': 2}}
+[exit 0]
+$ python3 -B research/work-items/RE-002-p04-vecdeque-extend-intoiter/census.py --verify
+VERIFIED: 2 FDEs, 1,150 B (1,067 raw-equal)
+[exit 0]
+$ CARGO_TARGET_DIR=$TMPDIR/vqo python3 -B research/work-items/RE-002-p04-vecdeque-extend-intoiter/census.py --verify --rebuild 2>&1 | tail -1
+VERIFIED: 2 FDEs, 1,150 B (1,067 raw-equal), every body rebuilt
+[exit 0]
