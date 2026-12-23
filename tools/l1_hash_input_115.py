@@ -110,16 +110,22 @@ CALL_SITES = MappingProxyType({
 
 
 def frame_start(fdes, va):
-    if type(fdes) is not list or type(va) is not int:
+    if type(fdes) is not list or type(va) is not int \
+            or not 0 <= va < (1 << 64):
         raise ValueError('frame_start requires exact list fdes and int va')
     # Entries are FDE records: bool/float start/end spellings
     # compare exactly like the integer VAs they alias (a True
     # start was returned as the enclosing function), a dict
     # subclass can answer through __getitem__, and a missing
-    # end crashed with KeyError instead of refusing.
+    # end crashed with KeyError instead of refusing. VAs are
+    # ELF qwords (#115): a negative or >=2**64 start/end/va is
+    # no address in the binary, yet a wide entry returned its
+    # out-of-range start as the enclosing function. The
+    # exclusive end may be exactly 2**64.
     if any(type(f) is not dict
            or type(f.get('start')) is not int
            or type(f.get('end')) is not int
+           or f['start'] < 0 or f['end'] > (1 << 64)
            or f['start'] >= f['end']
            or any(type(k) is not str for k in f) for f in fdes):
         raise ValueError(
