@@ -86,6 +86,83 @@ def _is_null_qword(value):
 
 MASK64 = (1 << 64) - 1
 
+def _pinned(name, expected):
+    # DIGEST pins the captured node #115 image,
+    # GLOBAL_ADDR/TEXT/LEN/BUFFER_ADDR the global
+    # "nullptr" string at 0x6508980 and its
+    # _M_local_buf, INITIALIZER/INIT_ARRAY_*/
+    # DSO_HANDLE/DTOR_GOT its static construction
+    # and __cxa_atexit registration, CREATE_HOST/
+    # RESOLVER_HOST/TWIN_A/TWIN_B/MATCHER_WRAPPER/
+    # RELEASE_HOST/STRING_EQUAL/MAP_FIND_NAME/
+    # KIND_VALIDATOR(+jump table/count)/
+    # ONCE_INIT_*/CANONICAL_NAME/FIND_ENTRY/
+    # FIND_NORM/MATCHER/STATUS_BUILDER the eleven
+    # consumer sites, EMPTY_LITERAL/RESET_MESSAGE
+    # (+len)/CANONICAL_TEXT(+len)/
+    # BASIC_STATISTICS_TEXT(+len)/CONTROL_COUNTS
+    # the literals those sites compare/assign,
+    # MAP_LINEAR_LIMIT/MAP_HASH_SEED the map-find
+    # linear/hash split and Murmur seed, MASK64
+    # the qword length mask, and TWIN_ENTRIES/
+    # TWIN_HOLDER_OFFSETS the twin instantiations
+    # and their holder offsets: rebound or mutated
+    # in place, another name was the default,
+    # another site/literal/seed was spelled, or
+    # the initializer registered another destructor
+    # for another global. (TWIN_HOLDER_OFFSETS is
+    # a plain mutable dict; the names were not
+    # checked either.)
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('DIGEST', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('GLOBAL_ADDR', 105941376)
+    _pinned('GLOBAL_TEXT', b'nullptr')
+    _pinned('GLOBAL_LEN', 7)
+    _pinned('GLOBAL_BUFFER_ADDR', 105941392)
+    _pinned('INITIALIZER', 102574448)
+    _pinned('INIT_ARRAY_BASE', 104806088)
+    _pinned('INIT_ARRAY_ENTRIES', 168)
+    _pinned('INIT_ARRAY_SLOT', 141)
+    _pinned('DSO_HANDLE', 105839136)
+    _pinned('DTOR_GOT', 105829848)
+    _pinned('CREATE_HOST', 101152800)
+    _pinned('RESOLVER_HOST', 101181200)
+    _pinned('TWIN_A', 101215088)
+    _pinned('TWIN_B', 101348384)
+    _pinned('MATCHER_WRAPPER', 101447152)
+    _pinned('RELEASE_HOST', 101937808)
+    _pinned('STRING_EQUAL', 98876656)
+    _pinned('MAP_FIND_NAME', 97938992)
+    _pinned('KIND_VALIDATOR', 101448064)
+    _pinned('KIND_VALIDATOR_JUMP_TABLE', 9930520)
+    _pinned('KIND_COUNT', 25)
+    _pinned('ONCE_INIT_CREATE', 101145536)
+    _pinned('ONCE_INIT_RELEASE', 101943824)
+    _pinned('CANONICAL_NAME', 101908800)
+    _pinned('FIND_ENTRY', 101311760)
+    _pinned('FIND_NORM', 101295120)
+    _pinned('MATCHER', 101431712)
+    _pinned('STATUS_BUILDER', 102561392)
+    _pinned('EMPTY_LITERAL', 4421373)
+    _pinned('RESET_MESSAGE', 4407199)
+    _pinned('RESET_MESSAGE_LEN', 20)
+    _pinned('CANONICAL_TEXT', b'rocksdb.BuiltinBloomFilter')
+    _pinned('CANONICAL_LEN', 26)
+    _pinned('BASIC_STATISTICS_TEXT', b'BasicStatistics')
+    _pinned('BASIC_STATISTICS_LEN', 15)
+    _pinned('CONTROL_COUNTS', 4294967297)
+    _pinned('MAP_LINEAR_LIMIT', 20)
+    _pinned('MAP_HASH_SEED', 3339675911)
+    _pinned('MASK64', (1 << 64) - 1)
+    _pinned('TWIN_ENTRIES', (101215088, 101348384))
+    _pinned('TWIN_HOLDER_OFFSETS', {101215088: 1584, 101348384: 144})
+
+
+
 
 def _exact_len(name, value):
     """Read a name length at native qword width.
@@ -198,6 +275,7 @@ def initialize_default_name():
     __cxa_atexit(func=~basic_string from GOT 0x64ed5d8,
     arg=0x6508980, dso=0x64efa20). Returns (string, atexit_record).
     """
+    _pinned_constants()
     s = SsoString(ptr=GLOBAL_BUFFER_ADDR, length=GLOBAL_LEN,
                   buf=b"nullptr\x00")
     atexit = {
@@ -215,6 +293,7 @@ def is_default_name(name_bytes, name_len):
     Length must equal 7 first; only then are the bytes compared
     with "nullptr". A length mismatch never reaches memcmp.
     """
+    _pinned_constants()
     if _exact_len("name length", name_len) != GLOBAL_LEN:
         return False
     return _read_name(name_bytes, GLOBAL_LEN) == GLOBAL_TEXT
@@ -226,6 +305,7 @@ def string_equal(a, b):
     Lengths must match; a zero length is equal without memcmp;
     otherwise the bytes must compare equal.
     """
+    _pinned_constants()
     a_bytes, a_len = _exact_name(a, "left name")
     b_bytes, b_len = _exact_name(b, "right name")
     if a_len != b_len:
@@ -281,6 +361,7 @@ class MapEntry:
         # The node key is the stored string's bytes: a list of
         # byte values or a subclass spelling other bytes is not
         # that key, and the record is the documented pair.
+        _pinned_constants()
         if type(key) is not bytes:
             raise TypeError("map key must be exact bytes")
         # A node may carry no mapped record at all (None); when a
@@ -302,6 +383,7 @@ def map_find_name(entries, name, bucket_count):
     chain comparing the stored hash, then length, then memcmp.
     Returns the matched MapEntry, or None.
     """
+    _pinned_constants()
     if type(entries) is not list:
         raise ValueError("entries must be an exact list")
     if not entries:
@@ -347,6 +429,7 @@ def create_host_decision(name_bytes, name_len):
     registry Find path). The pthread_once init of the TLS keys runs
     before this gate and is a precondition, not a decision.
     """
+    _pinned_constants()
     name_len = _exact_len("name length", name_len)
     if name_len == 0:
         return "fresh"
@@ -367,6 +450,7 @@ def resolver_host_decision(delegate_present, flag_byte_set,
     when the delegate is null, ("clear", None) when the flag is set,
     otherwise ("assign_resolver", resolver_name).
     """
+    _pinned_constants()
     if not _present(delegate_present):
         return ("assign_default", None)
     if _exact_bool("flag_byte_set", flag_byte_set):
@@ -391,6 +475,7 @@ def twin_decision(validator_result, kind_ac, kind_a8,
     code 0/1, the output name assigned (or None), and whether the
     output string was cleared by the _M_replace on the way.
     """
+    _pinned_constants()
     if _exact_bool("validator_result", validator_result):
         return _twin_tail(kind_a8, holder_present, lookup_record,
                           flag_ah, base_entry, candidate_name,
@@ -442,6 +527,7 @@ def matcher_wrapper_decision(matcher_code, kind, candidate,
     the default name. On a miss both compare the supplied output.
     The descriptor kind is assumed stable across the matcher call.
     """
+    _pinned_constants()
     kind = _exact_word("kind", kind, 0xffffffff)
     if not 1 <= kind <= 3 or _exact_word(
             "matcher_code", matcher_code, 0xff):
@@ -459,6 +545,7 @@ def release_host_decision(name_bytes, name_len):
     (install a fresh control block for the canonical name), or
     "find" (run the registry Find path).
     """
+    _pinned_constants()
     name_len = _exact_len("name length", name_len)
     name_len = _exact_len("name length", name_len)
     if name_len == 0:
@@ -481,6 +568,7 @@ def find_entry_default_check(name_len, name_bytes):
     # Read the length at qword width first, as find_norm does:
     # False / 0.0 / an int subclass spelling 0 is not the size_t
     # field, and a wide-zero spelling (2**64) is the empty name.
+    _pinned_constants()
     name_len = _exact_len("name length", name_len)
     if name_len == 0:
         return "clear"
@@ -496,6 +584,7 @@ def find_norm_default_check(name_len, name_bytes):
     fallback name (harness input) into the output slot; anything
     else searches the name for '=' (mapped in #3488).
     """
+    _pinned_constants()
     name_len = _exact_len("name length", name_len)
     if name_len == 0:
         return "assign_fallback"
@@ -512,6 +601,7 @@ def matcher_default_check(flag_b1_set, flag_04_set):
     the output string; otherwise it takes the other branch (mapped
     in #3485).
     """
+    _pinned_constants()
     if _exact_bool("flag_b1_set", flag_b1_set) or not _exact_bool(
             "flag_04_set", flag_04_set):
         return "assign_default"
