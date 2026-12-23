@@ -14,10 +14,7 @@ use std::panic::Location;
 /// Exported (GOT-called) boundary for the arithmetic alert sink 0x4524e40.
 #[inline(never)]
 pub fn quantity_alert(kind: u32, location: &'static Location<'static>) {
-    black_box((kind, location));
-    if black_box(false) {
-        panic!("quantity alert");
-    }
+    black_box((kind, location)); if black_box(false) { panic!("quantity alert") } // may unwind, as 0x4524e40 can
 }
 
 #[derive(Clone, Copy, Default)]
