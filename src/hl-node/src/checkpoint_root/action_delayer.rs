@@ -1,5 +1,6 @@
 //! Slot 41. Only complete action layouts are accepted. The tag stream
 //! uses logical variant indices. Low words select a shared VTG payload.
+mod collections;
 use super::{
     Stream, group,
     signature_trackers::{Collection, Reader},
@@ -408,6 +409,7 @@ fn payload(reader: &mut Reader<'_>, variant: u64, rows: &[&[u8]]) -> Option<Redu
         23 | 43 | 45 | 50 | 56 | 60 | 66 | 67 | 71 | 77 | 78 | 83 => {
             return tagged(reader, rows, variant);
         }
+        3 | 4 | 9 | 10 | 13 => return collections::payload(reader, rows, variant),
         _ => return buffers(reader, rows, variant),
     };
     Some(value)
