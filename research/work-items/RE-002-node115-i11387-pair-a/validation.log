@@ -1,0 +1,60 @@
+RE-002-node115-i11387-pair-a | Linux x86-64 | offline static check
+$ git rev-parse HEAD
+c4db87ea0eec8e557ab3191dcd55b63777366089
+$ uname -sm
+Linux x86_64
+$ python3 -V
+Python 3.14.10
+$ python3 -B -c "import capstone; print(capstone.__version__)"
+5.0.7
+$ rustc -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ readelf -p .comment artifacts/node/115/hl-node | grep rustc
+  [     0]  rustc version 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node research/work-items/RE-002-i11387-crate-version-table/table.json src/hl-node/Cargo.lock
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+345415ac4988282dd0157b370c1eb4589277cb1b97fa37c6f677eb6b77a89ac2  research/work-items/RE-002-i11387-crate-version-table/table.json
+d799a8e5c67587ad49031b4c6e15e3d1fe0d24c40ad43ff8e8c8e36df930d883  src/hl-node/Cargo.lock
+$ p=research/work-items/RE-002-node115-i11387-pair-a
+$ w=work/i11387-pair-a
+$ rustfmt --check --edition 2024 "$p/probe.rs"
+$ python3 -B "$p/verify.py"
+RE-002 #11387 pair-a node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+two fresh builds per variant agree
+stride, alignment, length bytes, word offset / compatible pairs
+0.9.4+arrayvec-0.7.4 [40, 4, 4, 5] 0/4
+0.9.4+arrayvec-0.7.8 [40, 4, 4, 5] 0/4
+0.9.4+arrayvec-0.7.9 [40, 4, 4, 5] 0/4
+0.9.5 [34, 1, 1, 2] 4/4
+12 FDEs, 7 direct edges, 4 calls to one growth slot
+0x430d830 342 bytes, 311 raw, 306 fixed equal
+0x430d990 25942 bytes, 24302 raw, 24242 fixed equal
+0x43140f0 999 bytes, 933 raw, 931 fixed equal
+0x43144e0 3482 bytes, 3311 raw, 3294 fixed equal
+rejected: FDE mismatch, call edge, Location relocation, stack index, last length, push, word stores
+records match 73ce7fd57c29d74dcc371b7aed06be649df57f35fa79290fabec07fbb5ac42a6
+$ python3 -B "$p/verify.py" --emit > "$w/rebuilt.json"
+$ cmp "$p/records.json" "$w/rebuilt.json"
+PASS byte-identical regeneration
+$ CARGO_HOME="$PWD/$w/absent" PATH="" /usr/bin/python3 -B "$p/verify.py" --replay
+RE-002 #11387 pair-a node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+retained probes
+stride, alignment, length bytes, word offset / compatible pairs
+0.9.4+arrayvec-0.7.4 [40, 4, 4, 5] 0/4
+0.9.4+arrayvec-0.7.8 [40, 4, 4, 5] 0/4
+0.9.4+arrayvec-0.7.9 [40, 4, 4, 5] 0/4
+0.9.5 [34, 1, 1, 2] 4/4
+12 FDEs, 7 direct edges, 4 calls to one growth slot
+0x430d830 342 bytes, 311 raw, 306 fixed equal
+0x430d990 25942 bytes, 24302 raw, 24242 fixed equal
+0x43140f0 999 bytes, 933 raw, 931 fixed equal
+0x43144e0 3482 bytes, 3311 raw, 3294 fixed equal
+rejected: FDE mismatch, call edge, Location relocation, stack index, last length, push, word stores
+records match 73ce7fd57c29d74dcc371b7aed06be649df57f35fa79290fabec07fbb5ac42a6
+PASS no rustc or registry access required for retained layout replay
