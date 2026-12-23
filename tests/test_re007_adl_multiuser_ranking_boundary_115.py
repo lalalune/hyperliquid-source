@@ -167,6 +167,24 @@ class Re007AdlRankingPacketTest(unittest.TestCase):
                 verify.verify_progress(root, census, None)
             (root / "docs/PROGRESS.md").write_text("| [RE-007-x](x) | other |\n", encoding="utf-8")
             verify.verify_progress(root, census, None)
+            # A row of another function may name the FDE as its caller; a row over any part of it may not.
+            for extent, held in (("0x3ec1350..0x3ec1599", True), ("0x4472001..0x4472010", True),
+                                 ("0x446c200..0x4472001", False), ("0x4472000..0x4472010", False)):
+                (root / "docs/PROGRESS.md").write_text(
+                    f"| [callee of 0x446c200](../RE-007-x) | `{extent}` | rebuild | 1/2 |\n", encoding="utf-8")
+                if held:
+                    verify.verify_progress(root, census, None)
+                    continue
+                with self.assertRaisesRegex(verify.VerificationError, "re007_rows_0x446c200; the boundary gap"):
+                    verify.verify_progress(root, census, None)
+
+    def test_registered_window_inside_the_fde_rejected(self) -> None:
+        self.assertEqual((verify.ADL_START, verify.ADL_END), (0x446C200, 0x4472001))
+        outside = [{"id": "a", "start": 0x446C1F0, "end": 0x446C200}, {"id": "b", "start": 0x4472001, "end": 0x4472010}]
+        verify.verify_no_overlap(outside, PACKET)
+        for start, end in ((0x446C200, 0x4472001), (0x446D000, 0x446D010), (0x4472000, 0x4472010)):
+            with self.assertRaisesRegex(verify.VerificationError, "overlap detected"):
+                verify.verify_no_overlap(outside + [{"id": "c", "start": start, "end": end}], PACKET)
 
     def test_progress_snapshot_is_pinned_to_the_census_commit(self) -> None:
         census = json.loads((PACKET / "census.json").read_text(encoding="utf-8"))

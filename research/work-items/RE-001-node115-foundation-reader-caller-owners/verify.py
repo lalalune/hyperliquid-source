@@ -13,7 +13,7 @@ Here the type is taken from two independent sources and a window moves only when
 The owner comes from RE-001-node115-function-owners/type-owners.tsv, basis "reviewed" or "file" only.
 Reads the #115 ELF as data (never runs it). Without --apply it writes review.tsv and summary.json only.
 """
-import csv, collections, json, re, struct, sys
+import csv, collections, json, re, runpy, struct, sys
 from pathlib import Path
 
 PACKET = Path(__file__).resolve().parent
@@ -30,6 +30,17 @@ GENERIC = re.compile(r"^(MessagePack|JSON) [a-z ]*reader( family)? \((0x[0-9a-f]
 DONE = re.compile(r"^(MessagePack|JSON) (?:reader|field visitor) of \w+ ()\((0x[0-9a-f]+)\)$")
 WRONG_TYPE_OWNER = {"Mempool", "ErrDurGuard"}
 DEPTH = 3
+# RE-008-i3928-staking-type-owner-chains-115 later moved two PendingWithdrawals readers this review kept, 0x1b9b820
+# and 0x4936050, from foundation to staking on caller chains the type table does not have.
+LATER = runpy.run_path(str(ROOT / "research/work-items/RE-008-i3928-staking-type-owner-chains-115/move.py"))["MOVES"]
+
+
+def as_reviewed(w):
+    """The registry row as this review saw it: undoes only that packet's two moves, matched by owner and label."""
+    shard, label = LATER.get(w["start"], (None, None))
+    if label and w["component"] == "staking" and w["label"] == label and not w.get("dependency"):
+        return {**w, "component": "foundation", "label": "MessagePack action reader family (%#x)" % w["start"]}
+    return w
 
 
 def main():
@@ -97,6 +108,7 @@ def main():
         for i, w in enumerate(d.get("windows", [])):
             if w.get("target") != "node115" or w.get("dependency"):
                 continue
+            w = as_reviewed(w)
             g = DONE.match(w["label"]) if w.get("component") != "foundation" else GENERIC.match(w["label"]) or DONE.match(w["label"])
             if not g or w["start"] not in roles:
                 continue

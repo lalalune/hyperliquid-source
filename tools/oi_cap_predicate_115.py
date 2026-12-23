@@ -1493,7 +1493,9 @@ def make_world(rng, kind):
             w["init"] = rng.below(5000)
         w["cache"] = (0, 0)
         if rng.below(3) == 0:
-            w["cache"] = (pick_value(rng, PRICES_SPECIAL, 500) or 5, w["dex"] * 10000 + rng.below(max(1, count)) if rng.below(4) else rng.next())
+            price = pick_value(rng, PRICES_SPECIAL, 500) or 5
+            # The key is a qword in memory: the overflowing dex choices keep their low 64 bits.
+            w["cache"] = (price, (w["dex"] * 10000 + rng.below(max(1, count)) if rng.below(4) else rng.next()) & MASK[8])
         if w["pos"] > 0 and w["length"] > w["count"] and rng.below(2):
             w["length"] = w["count"] + 1
     return w
@@ -1888,7 +1890,7 @@ def render(image, state):
 
 
 def write_outputs(folder, files):
-    if type(folder) not in (str, pathlib.Path) or not str(folder) or type(files) is not dict or any(type(name) is not str or not name or "/" in name or type(text) is not str for name, text in files.items()):
+    if not isinstance(folder, (str, pathlib.Path)) or not str(folder) or type(files) is not dict or any(type(name) is not str or not name or "/" in name or type(text) is not str for name, text in files.items()):
         raise ValueError("write_outputs requires an exact folder and files map")
     try:
         str(folder).encode("utf-8")

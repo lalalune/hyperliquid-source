@@ -714,7 +714,7 @@ def _exact_image(image, name):
 
 
 def write_lines(path, lines):
-    if type(path) not in (str, Path) or not str(path) or type(lines) not in (list, tuple) or any(type(line) is not str for line in lines):
+    if not isinstance(path, (str, Path)) or not str(path) or type(lines) not in (list, tuple) or any(type(line) is not str for line in lines):
         raise ValueError("write_lines requires an exact path and lines list")
     try:
         str(path).encode("utf-8")

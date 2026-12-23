@@ -5,8 +5,12 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import sys
 import unittest
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from window_coverage import unqualified  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-004-i3908-assets-relocations-wave2"
@@ -74,7 +78,12 @@ class AssetsI3908RelocationsWave2Test(unittest.TestCase):
         base, staged = res["base"], res["staged"]
         self.assertEqual(staged["windows"], base["windows"])
         self.assertEqual(staged["bytes"], base["bytes"])
-        self.assertEqual(staged["relocation_qualified_windows"], staged["windows"])
+        # Assets also holds other packets' recorded near misses. Placing these
+        # relocations must not add one, and every window placed here is qualified.
+        self.assertEqual(staged["relocation_qualified_windows"], base["relocation_qualified_windows"])
+        self.assertEqual({w["id"] for w in delta["windows"]}, wave2_ids)
+        registry = self.mod.bp.load_registry(ROOT)
+        self.assertEqual(unqualified(ROOT, registry, delta["windows"], delta["evidence_sha256"]), [])
         self.assertGreaterEqual(staged["raw_equal_bytes"], base["raw_equal_bytes"])
 
 

@@ -179,8 +179,17 @@ PROGRESS_TERMS = {
     "re007_rows_adl_case_insensitive": "adl",
     "re007_rows_rank": "rank",
 }
-# The gap the packet relies on stays checked against the live docs/PROGRESS.md.
+# The gap the packet relies on stays checked against the live docs/PROGRESS.md and byte registry: nothing covers any
+# part of the function. Rows of other functions may name it, for example as their caller.
+ADL_START, ADL_END = 0x446C200, 0x446C200 + 24065
 LIVE_ZERO_COUNTS = ("re007_rows_0x446c200",)
+EXTENT_CELL_RE = re.compile(r"\| `0x([0-9a-f]+)\.\.0x([0-9a-f]+)` \|")
+
+
+def elsewhere(line: str) -> bool:
+    """A progress row whose own extent lies wholly outside the ADL function."""
+    cells = EXTENT_CELL_RE.findall(line)
+    return len(cells) == 1 and not (int(cells[0][0], 16) < ADL_END and ADL_START < int(cells[0][1], 16))
 
 
 def progress_counts(text: str) -> dict:
@@ -207,10 +216,17 @@ def verify_progress(repo_root: Path, census: dict, snapshot: bytes | None) -> No
         for key, value in progress_counts(snapshot.decode("utf-8", errors="replace")).items():
             require(progress.get(key) == value,
                     f"progress census mismatch for {key}: {progress.get(key)} != {value}")
-    live = progress_counts((repo_root / "docs/PROGRESS.md").read_text(encoding="utf-8", errors="replace"))
+    live_text = (repo_root / "docs/PROGRESS.md").read_text(encoding="utf-8", errors="replace")
+    live = progress_counts("\n".join(line for line in live_text.splitlines() if not elsewhere(line.lower())))
     for key in LIVE_ZERO_COUNTS:
         require(progress.get(key) == 0 and live[key] == 0,
                 f"docs/PROGRESS.md now has {live[key]} rows for {key}; the boundary gap no longer holds")
+
+
+def verify_no_overlap(windows: list, path: Path) -> None:
+    for window in windows:
+        require(not (window["start"] < ADL_END and ADL_START < window["end"]),
+                f"overlap detected: {window['id']} covers part of 0x446c200 in registered byte windows ({path})")
 
 
 def verify_repo_evidence(repo_root: Path, census: dict) -> dict:
@@ -251,11 +267,7 @@ def verify_repo_evidence(repo_root: Path, census: dict) -> dict:
         byte_windows.extend(sorted(shard_dir.glob("*.json")))
     for path in byte_windows:
         require(path.is_file(), f"registered byte-window file missing: {path}")
-        text = path.read_text(encoding="utf-8", errors="replace").lower()
-        require(
-            "446c200" not in text,
-            f"overlap detected: 0x446c200 appears in registered byte windows ({path})",
-        )
+        verify_no_overlap(json.loads(path.read_text(encoding="utf-8")).get("windows", []), path)
     return {"evidence_files_checked": live_checked, "snapshot_evidence_files": snapshots,
             "snapshot_evidence_verified": snapshots_verified, "byte_window_files_checked": len(byte_windows)}
 

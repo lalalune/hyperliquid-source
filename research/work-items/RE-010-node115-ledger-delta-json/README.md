@@ -91,3 +91,6 @@ compares panic Locations of dependencies by crate, file, line and column (none o
 ## Remaining gaps
 
 The readers of this enum, the address, token and u64 entry writers in this build, and the producers of each variant.
+
+Registry note (2026-12-23). RE-010-i3919-gas-auction-entry registers `0x53d4870`; this packet registers `0x53d2ff0` only.
+The check reads the second record through that window, which must have the same extent, target body and component.

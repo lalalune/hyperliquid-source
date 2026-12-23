@@ -18,12 +18,19 @@ def digest(data):
 
 def fixture():
     source = TEST.read_bytes()
-    trace = TRACE.read_bytes()
-    if digest(source) != "773fc57ecd7421d61b5e2af875929d63de27f1daaf7ce326322d710442a0d732":
+    # These reports were captured on traces A..I, the header and first 321 steps
+    # of the file. Trace J (91 later steps) is outside this packet's observations.
+    trace = b"".join(TRACE.read_bytes().splitlines(keepends=True)[:322])
+    if digest(source) != "200e89258576ce2f52a3e89e4da25a3bbec149e548af814b130fa1c68239bcd3":
         raise ValueError("integration test drift")
     if digest(trace) != "b6e290278c6f049e2b47ceba4d8f6977168055c9572d78510cdee146fdf3bb8c":
         raise ValueError("trace drift")
     text = source.decode()
+    for count in ("rows.len()", "checked"):
+        full = f"assert_eq!({count}, 412);"
+        if text.count(full) != 1:
+            raise ValueError("step count")
+        text = text.replace(full, f"assert_eq!({count}, 321);")
     site = "let report = vote.register_block(header);"
     if text.count(site) != 1:
         raise ValueError("registration site")

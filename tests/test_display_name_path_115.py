@@ -320,7 +320,11 @@ class Surrogate1045Test(unittest.TestCase):
         with self.assertRaises(SystemExit) as _help:
             evidence.main(['--help'])
         self.assertEqual(_help.exception.code, 0)
-        with self.assertRaisesRegex(ValueError, "exact bytes"):
+        # An empty capture is exact bytes, so the digest check refuses it.
+        with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
             evidence.generate(b'', evidence.Path('out'))
+        for data in ('\ud800', bytearray(), None):
+            with self.assertRaisesRegex(ValueError, "exact bytes"):
+                evidence.generate(data, evidence.Path('out'))
 if __name__ == '__main__':
     unittest.main()

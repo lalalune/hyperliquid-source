@@ -44,7 +44,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 from byte_progress import compare  # noqa: E402
-from census_evidence import own_placements, owned_repeat_extents, repeats_owned_window  # noqa: E402
+from census_evidence import is_target_disassembly, own_placements, owned_repeat_extents, repeats_owned_window  # noqa: E402
 
 
 def sha(data: bytes) -> str:
@@ -196,6 +196,8 @@ def load_occupied_intervals():
         if not rows:
             continue
         for w in rows:
+            if is_target_disassembly(w):
+                continue
             s = w.get('start', w.get('start_va'))
             e = w.get('end', w.get('end_va'))
             if s is None or e is None:

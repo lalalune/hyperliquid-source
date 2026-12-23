@@ -29,6 +29,11 @@ from elf_index import sections  # noqa: E402
 
 import capstone  # noqa: E402
 
+# The three GossipPriorityGasAuction serializers moved from transport to orderbook after this packet was built;
+# RE-012-i3911-transport-fp-relocations-wave3 places them.
+sys.path.append(str(REPO_ROOT / "research/work-items/RE-012-node115-transport-owner-corrections"))
+from corrections import restore as _restore_transport  # noqa: E402
+
 TARGET_REL = "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 TARGET_SIZE = 105_896_032
@@ -212,7 +217,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
 
     registry = bp.load_registry(root, registry_path.resolve().relative_to(root.resolve()).as_posix())
     pinned = registry["evidence_sha256"]
-    wins = registry["windows"]
+    wins = _restore_transport(registry["windows"])
 
     got_lo, got_hi = got["address"], got["address"] + got["size"]
     target_to_got: dict[int, list[int]] = {}

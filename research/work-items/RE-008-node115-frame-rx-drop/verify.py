@@ -2,6 +2,7 @@
 import importlib.util
 import json
 from pathlib import Path
+import re
 import sys
 
 HERE = Path(__file__).resolve().parent
@@ -42,6 +43,12 @@ def users(target):
     return {hex(s): [hex(u) for u in us] for s, us in sorted(USERS.items())}
 
 
+def unhashed(text):
+    """Batch 15 drops the hash that ends a legacy symbol, but not when ThinLTO promotion appends .llvm.<number>. Both
+    numbers follow the checkout and toolchain, not the source, so they are not compared; the name before them is."""
+    return re.sub(r'17h[0-9a-f]{16}E\.llvm\.\d+"', '"', text)
+
+
 def main():
     (ROOT / "work").mkdir(exist_ok=True)
     target = Target()
@@ -57,7 +64,7 @@ def main():
     for name, text in (("records.json", json.dumps(result, indent=1)), ("rebuilt.hex", code.hex())):
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_text(text+"\n")
-        check((HERE / name).read_text() == text+"\n", name)
+        check(unhashed((HERE / name).read_text()) == unhashed(text+"\n"), name)
     for r in records:
         print(hex(r["start"]), r["role"], r["end"]-r["start"], "bytes,", r["comparison"]["raw_equal_bytes"], "raw,",
               len(r["relocations"]), "edges")

@@ -25,8 +25,8 @@ class FreezeHeight10e8Tests(unittest.TestCase):
             cwd=ROOT,
             capture_output=True,
             text=True,
-            check=True,
         )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn("total 2 FDEs, 12 relocations, 58 flips, 470 bytes", proc.stdout)
         self.assertEqual(proc.stdout.count("211/211 outside RELA"), 2)
 

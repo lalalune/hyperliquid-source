@@ -121,7 +121,7 @@ BOUNDARY_U64 = (0, 1, 2, 3, 0x9E3779B1, 0x85EBCA77, 0xFFFFFFFF,
 
 def authenticate(data):
     """Reject anything that is not the pinned node #115 binary."""
-    if type(data) is not bytes:
+    if type(data) not in (bytes, bytearray):
         raise ValueError('authenticate requires exact bytes data')
     if hashlib.sha256(data).hexdigest() != DIGEST:
         raise ValueError('target digest mismatch: not node #115')
@@ -330,6 +330,7 @@ def verify(data):
     """Authenticate the binary and check every pinned byte of the packet."""
     if type(data) not in (bytes, bytearray):
         raise ValueError('verify requires exact bytes data')
+    data = bytes(data)
     authenticate(data)
     secs = unique_sections(data)
     if secs['.text']['address'] != 0x1419300 or secs['.rodata']['address'] != 0x430400:
@@ -433,7 +434,7 @@ def case_aggregate(rows):
 
 def generate(data, dest):
     """Write the evidence packet files into dest (deterministic)."""
-    if type(data) not in (bytes, bytearray) or type(dest) not in (str, Path):
+    if type(data) not in (bytes, bytearray) or not isinstance(dest, (str, Path)):
         raise ValueError('generate requires exact bytes data and an exact dest path')
     try:
         str(dest).encode('utf-8')

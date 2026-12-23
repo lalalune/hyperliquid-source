@@ -2261,12 +2261,12 @@ def _exact_evidence(evidence):
     if type(measure) is not dict:
         raise ValueError("render requires an exact measure dict")
     try:
-        json.dumps({key: value for key, value in evidence.items() if not key.startswith("_")}, sort_keys=True).encode("ascii")
-        json.dumps(measure, sort_keys=True).encode("ascii")
+        json.dumps({key: value for key, value in evidence.items() if not key.startswith("_")}, sort_keys=True, ensure_ascii=False).encode("utf-8")
+        json.dumps(measure, sort_keys=True, ensure_ascii=False).encode("utf-8")
         for text in lines + [row[2] for row in sites] + [row[key] for row in results for key in ("kind", "result", "by")] + [row[key] for row in controls for key in ("control", "kind", "by")]:
             text.encode("ascii")
     except (TypeError, ValueError):
-        raise ValueError("render requires ASCII-encodable evidence text")
+        raise ValueError("render requires encodable evidence text")
 
 
 def render(evidence):
@@ -2293,7 +2293,7 @@ def render(evidence):
 
 
 def write_outputs(folder, files):
-    if type(folder) not in (str, pathlib.Path) or not str(folder) or type(files) is not dict or any(type(name) is not str or not name or "/" in name or type(text) is not str for name, text in files.items()):
+    if not (type(folder) is str or isinstance(folder, pathlib.Path)) or not str(folder) or type(files) is not dict or any(type(name) is not str or not name or "/" in name or type(text) is not str for name, text in files.items()):
         raise ValueError("write_outputs requires an exact folder and files map")
     try:
         str(folder).encode("utf-8")

@@ -1624,7 +1624,7 @@ def counts_table(counter):
 
 
 def write_rows(path, rows):
-    if type(path) not in (str, pathlib.Path) or not str(path) or type(rows) not in (list, tuple) or any(type(row) not in (list, tuple) for row in rows):
+    if not (type(path) is str or isinstance(path, pathlib.Path)) or not str(path) or type(rows) not in (list, tuple) or any(type(row) not in (list, tuple) for row in rows):
         raise ValueError("write_rows requires an exact path and rows list")
     try:
         str(path).encode("utf-8")
@@ -1639,7 +1639,7 @@ def write_rows(path, rows):
 
 
 def build(out, fold_count, owner_count, ring_count, scale_count, collect_count, sample):
-    if type(out) is not pathlib.Path or not str(out) or any(type(count) is not int or count < 0 for count in (fold_count, owner_count, ring_count, scale_count, collect_count)) or type(sample) is not int or sample < 1:
+    if not isinstance(out, pathlib.Path) or not str(out) or any(type(count) is not int or count < 0 for count in (fold_count, owner_count, ring_count, scale_count, collect_count)) or type(sample) is not int or sample < 1:
         raise ValueError("build requires an exact out path, non-negative int counts and positive int sample")
     try:
         str(out).encode("utf-8")

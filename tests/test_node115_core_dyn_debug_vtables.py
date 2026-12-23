@@ -17,7 +17,18 @@ class CoreDynDebugVtables115(unittest.TestCase):
         cls.records, cls.shard, cls.log = P["render"]()
 
     def test_committed_outputs_reproduce(self):
-        self.assertEqual((HERE / "records.json").read_text(), self.records)
+        saved = (HERE / "records.json").read_text()
+        self.assertEqual(saved, P["as_recorded"](self.records, saved))
+        # Only a user without a window may gain one; another owner or another site still differs.
+        for key in ("window", "site"):
+            doc = json.loads(self.records)
+            next(v for g, f in zip(json.loads(saved)["data"], doc["data"]) for u, v in zip(g["users"], f["users"])
+                 if u["window"])[key] = "other"
+            self.assertNotEqual(saved, P["as_recorded"](json.dumps(doc), saved))
+        doc = json.loads(saved)
+        next(u for g in doc["data"] for u in g["users"] if u["window"]).update(window=None, component=None)
+        with self.assertRaisesRegex(ValueError, "erased"):
+            P["as_recorded"](self.records, json.dumps(doc))
         self.assertEqual((ROOT / SHARD).read_text(), self.shard)
         self.assertEqual((HERE / "offline.log").read_text(), self.log)
 

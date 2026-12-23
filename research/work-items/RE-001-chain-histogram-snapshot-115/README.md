@@ -237,3 +237,10 @@ byte-for-byte against a fresh objdump run and the raw binary,
 frames, census reproduction (76 verified call sites), relocations,
 vtables, literals, and the model tests
 (`tests/test_chain_histogram_snapshot_115.py`, 282 checks).
+
+## Model update
+
+- `Histogram.__init__()` / `record()` in `tools/chain_histogram_snapshot_115.py` now initialize `min` to `BOUNDARIES[-1]` and `max` to `0` (`0x606b020`), so values above the ceiling keep `min == BOUNDARIES[-1]` per `record.txt` `0x606b15b..0x606b162`.
+- `Histogram.render()` wraps the cumulative bucket count `cum` mod `2**64` (`0x606b977: add %rax, %r15`).
+- `Arena.__init__()` masks `arg3` and `arg4` to unsigned 64-bit values (`arena-ctor-605dd90.objdump.txt` `0x605df56`/`0x605df80`).
+- `rebuild_and_report()` tests `rep.report_flag` at byte width (`host-605feb0.objdump.txt` `0x605ffa7`/`0x606005b: cmpb $0x0, 0x44(%rbp)`).

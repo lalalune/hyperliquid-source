@@ -41,6 +41,11 @@ The sixteenth difference is the more specific registered label for `0x41d5000`. 
 `0x457780`, the slice conversion diagnostic in rule 2. Keep the current label, its distinct referent and the
 earlier correction text in `previous_label`. No bytes or coverage are added.
 
+## Later registration
+
+6d100236e8 registered `0x4820aa0` (364 bytes, `BTreeSet` `SeqVisitor::visit_seq` of `serde_core`) as `rust-alloc`, so rule 1
+selected 256 windows. Its registry row now carries `vendored-crates`; `corrections.json` keeps the windows it had.
+
 ## Limits
 
 - Rule 1 relies on the demangled names in the labels. Windows without a name in the label are not covered.
