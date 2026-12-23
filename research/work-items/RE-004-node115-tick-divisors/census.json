@@ -11,12 +11,14 @@
     "-C",
     "overflow-checks=yes",
     "--emit",
-    "obj"
+    "obj",
+    "--remap-path-prefix",
+    "research/work-items/RE-004-node115-tick-divisors/l1=l1"
   ],
   "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
   "builds": 2,
-  "object_sha256": "402d706521af5fe3d6ab8f61ba2437e27f2b0bc3b9bd0696c315a134dd94b3b5",
-  "source_sha256": "a4c7904935935f7accf7c15d73e2d91b58d40eff5f0dadd268ac226d19a04913",
+  "object_sha256": "bc77cca4701f2c6b34fce337fca15e75d403f8fdda9903b476a827b86f3a76f5",
+  "source_sha256": "80f3748f36e85546fd9df001f113f71fb138690d1bdff8b65d30b464e5b40119",
   "records": [
     {
       "fde": 14043724,
@@ -68,7 +70,7 @@
       "edges": [
         {
           "operand": 42541364,
-          "source": ".data.rel.ro..Lanon.acf301eec1b00a5acb2b7510b412465d.1",
+          "source": ".data.rel.ro..Lanon.acf301eec1b00a5acb2b7510b412465d.4",
           "target": [
             105343144,
             "l1/src/perp_meta.rs",
@@ -89,7 +91,7 @@
         },
         {
           "operand": 42541377,
-          "source": ".data.rel.ro..Lanon.acf301eec1b00a5acb2b7510b412465d.2",
+          "source": ".data.rel.ro..Lanon.acf301eec1b00a5acb2b7510b412465d.5",
           "target": [
             105349720,
             "l1/src/perp_meta.rs",
@@ -219,7 +221,7 @@
         },
         {
           "operand": 42542025,
-          "source": ".data.rel.ro..Lanon.acf301eec1b00a5acb2b7510b412465d.4",
+          "source": ".data.rel.ro..Lanon.acf301eec1b00a5acb2b7510b412465d.1",
           "target": [
             105343192,
             "l1/src/spot_meta.rs",
@@ -240,7 +242,7 @@
         },
         {
           "operand": 42542038,
-          "source": ".data.rel.ro..Lanon.acf301eec1b00a5acb2b7510b412465d.3",
+          "source": ".data.rel.ro..Lanon.acf301eec1b00a5acb2b7510b412465d.6",
           "target": [
             105342584,
             "l1/src/spot_meta.rs",
@@ -261,7 +263,7 @@
         },
         {
           "operand": 42542054,
-          "source": ".data.rel.ro..Lanon.acf301eec1b00a5acb2b7510b412465d.5",
+          "source": ".data.rel.ro..Lanon.acf301eec1b00a5acb2b7510b412465d.2",
           "target": [
             105343536,
             "l1/src/spot_meta.rs",
