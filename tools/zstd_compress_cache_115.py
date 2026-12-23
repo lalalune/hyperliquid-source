@@ -183,7 +183,13 @@ def reset_cctx(ctx, free=_default_free):
         else:
             free(workspace)
         freed.append(workspace)
+    # 0x62188c5 reloads 0xe68(%rbx) after freeing the workspace.
+    cdict = ctx.get(0xE68)
+    if cdict == 0:
+        cdict = None
     if cdict is not None:
+        if type(cdict) is not CDict or cdict.freed:
+            raise ValueError('reset CDict slot must hold a live exact CDict or null')
         free_cdict(cdict)
         freed.append(cdict)
     for off in range(0xE48, 0xE90, 8):
@@ -456,6 +462,7 @@ def make_holder(kind, template, arg3, arg4, create, set_parameter_fn):
         "cctx": ctx,
         "field_58": 0,
         "field_60": 0,
+        "field_68": 0,
     }
 
 
