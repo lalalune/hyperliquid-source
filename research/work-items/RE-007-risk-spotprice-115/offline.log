@@ -1,0 +1,48 @@
+RE-007 #3916
+Base 7f21f18d2f99514a8d8d5c84635931ecb883bada
+Linux 7.0.0-44-generic x86_64
+Python 3.12.3
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustfmt +1.95.0 --edition 2021 --config skip_children=true --check research/work-items/RE-007-risk-spotprice-115/route.rs research/work-items/RE-007-risk-spotprice-115/fixture.rs
+python3 -B research/work-items/RE-007-risk-spotprice-115/verify.py
+RE-007 #3916 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2 pyelftools 0.32 Capstone 5.0.6
+
+running 11 tests
+test fixture::bridge_scale_overflow - should panic ... ok
+test fixture::bridge_scale_underflow - should panic ... ok
+test fixture::combined_product_boundary_paths ... ok
+test fixture::common_layout ... ok
+test fixture::direct_precedes_first_bridge_even_if_zero ... ok
+test fixture::invalid_intermediate_pair - should panic ... ok
+test fixture::invalid_pair_before_direct - should panic ... ok
+test fixture::missing_intermediate - should panic ... ok
+test fixture::missing_token - should panic ... ok
+test fixture::only_first_bridge_without_recursion ... ok
+test fixture::suppression_precedes_token_check ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Re-derived the same placements with all six measured code ranges inaccessible.
+Rejected altered CFA byte, diagnostic line, filename and reader GOT binding.
+Identical objects in distinct build paths. route.o SHA-256 20fbf96f0a5445a025d70630eee6d102cb4e48a9957f74777d3d1db361985679
+Two fresh builds agree. Prior token accessor reproduces the original 13 differences.
+route 0x3bf61d0 raw 767 / 836 fields 19 placed 836 exact. FDE 0xe4f88c and CIE exact.
+product 0x3c201e0 raw 397 / 421 fields 6 placed 421 exact. FDE 0xe51910 and CIE exact.
+hash 0x47172c0 raw 367 / 371 fields 1 placed 371 exact. FDE 0xef9fa4 and CIE exact.
+lookup 0x3ed2180 raw 212 / 244 fields 8 placed 244 exact. FDE 0xe6e37c and CIE exact.
+asset 0x3ed2b10 raw 212 / 244 fields 8 placed 244 exact. FDE 0xe6e574 and CIE exact.
+writer 0x45927a0 raw 471 / 471 fields 0 placed 471 exact. FDE 0xed66f8 and CIE exact.
+Rejected 13 register corruptions, 19 displacement corruptions and a swapped lookup.
+Rejected 42 independent +8 placement challenges across all six functions.
+Verified 8 Location descriptors and 4 external bodies.
+records.json 22055 6f34bd59dadf4272462929c6b6beec0e37b3b5d58f726871875ad7ccaae7e08d
+route.bin 836 70e514da7a10353c9aabec6122e92c23cde73439455b49e15fd247e9fa10195d
+placed.bin 836 72eb5ea7c3cc4f1ddbdf0c6db002082425992840f569ba86183bea7132b287d2
+helpers.bin 1751 dc5b69cda34d6f1de87ab48d271f4530f2ac69690c6a1785426bae5680df5b9e
