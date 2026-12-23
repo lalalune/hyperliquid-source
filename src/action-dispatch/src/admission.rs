@@ -88,7 +88,7 @@ pub fn run_prior_key_wrapper<F1, F2, S, R>(
 where
     F1: FnOnce(Address) -> [u8; 0x70],
     F2: FnOnce(Address) -> [u8; 0x70],
-    S: FnOnce(Address) -> R,
+    S: FnOnce(Address, Address) -> R,
 {
     let effective = override_key.unwrap_or_else(|| {
         alias_table
@@ -125,7 +125,7 @@ where
 
     PriorKeyWrapperOutcome::Dispatched {
         effective_key: effective,
-        output: sink(original_key),
+        output: sink(effective, original_key),
     }
 }
 
@@ -213,5 +213,40 @@ pub fn classify_action_tag(action: &ClassifierAction<'_>) -> Option<bool> {
                 _ => false,
             })
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sink_receives_effective_and_original_keys() {
+        // An agent/alias key resolves to its owner: both shared checks run
+        // for the owner, and the sink must see that same effective key
+        // alongside the original signer, as documented above.
+        let original = [1; 20];
+        let effective = [2; 20];
+        let ok = |_: Address| {
+            let mut slot = [0; 0x70];
+            slot[..2].copy_from_slice(&ACTION_SUCCESS_TAG.to_le_bytes());
+            slot
+        };
+        let outcome = run_prior_key_wrapper(
+            original,
+            Some(effective),
+            &[],
+            &BTreeSet::new(),
+            ok,
+            ok,
+            |seen_effective, seen_original| (seen_effective, seen_original),
+        );
+        assert_eq!(
+            outcome,
+            PriorKeyWrapperOutcome::Dispatched {
+                effective_key: effective,
+                output: (effective, original),
+            }
+        );
     }
 }
