@@ -1,6 +1,8 @@
 //! Slot 41. Only complete action layouts are accepted. The tag stream
 //! uses logical variant indices. Low words select a shared VTG payload.
 mod collections;
+mod optional;
+mod records;
 use super::{
     Stream, group,
     signature_trackers::{Collection, Reader},
@@ -410,30 +412,60 @@ fn payload(reader: &mut Reader<'_>, variant: u64, rows: &[&[u8]]) -> Option<Redu
             return tagged(reader, rows, variant);
         }
         3 | 4 | 9 | 10 | 13 => return collections::payload(reader, rows, variant),
+        24 | 25 | 36 | 79 | 89 => return optional::payload(reader, rows, variant),
+        2 | 12 | 14 => return records::payload(reader, rows, variant),
         _ => return buffers(reader, rows, variant),
     };
     Some(value)
 }
 
-fn actions(reader: &mut Reader<'_>, rows: &[&[u8]]) -> Option<ReductionNode> {
+// 0x3b84b80 loads one pointer and tail-calls 0x3714e60. This
+// ceiling bounds local compact input decoding and subsequent recursive
+// encoding. No corresponding native depth limit is established.
+const MAX_ACTION_INDIRECTIONS: usize = 32;
+
+fn boxed(reader: &mut Reader<'_>, rows: &[&[u8]], depth: usize) -> Option<ReductionNode> {
+    if depth >= MAX_ACTION_INDIRECTIONS {
+        return None;
+    }
+    let mut counts = Stream::new();
+    let mut records = Vec::new();
+    let mut nested = Vec::new();
+    for row in rows {
+        records.extend(reader.vector(row, 72)?.chunks_exact(72));
+        counts.append(&row[16..24]);
+        nested.push(reader.buffer(word(row, 24), 240)?);
+    }
+    let values = (!records.is_empty()).then(|| signatures(&records, 0));
+    let list = group([values, counts.finish()]);
+    let [raw, a, b] = columns(rows, [(72, 32), (32, 20), (52, 20)]);
+    let detail = group([a, b, Some(actions(reader, &nested, depth + 1)?)]);
+    Some(group([raw, Some(list), Some(detail)]))
+}
+
+fn actions(reader: &mut Reader<'_>, rows: &[&[u8]], depth: usize) -> Option<ReductionNode> {
     let mut variants: BTreeMap<u64, Vec<&[u8]>> = BTreeMap::new();
     let mut tags = Stream::new();
     for b in rows {
         // 0x3714e60 passes the entire 240-byte value for child 20.
         // Other data-bearing children skip the resident word.
-        let index = word(b, 16).checked_sub(0x86).unwrap_or(20);
-        let start = if index == 20 { 16 } else { 24 };
+        let index = word(b, 0).checked_sub(0x86).unwrap_or(20);
+        let start = if index == 20 { 0 } else { 8 };
         if index >= 92 {
             return None;
         }
-        variants.entry(index).or_default().push(&b[start..256]);
+        variants.entry(index).or_default().push(&b[start..240]);
         tags.word(index);
     }
     let mut children = Vec::new();
     for (index, members) in variants {
         children.push(ReductionRow {
             index,
-            value: payload(reader, index, &members)?,
+            value: if index == 52 {
+                boxed(reader, &members, depth)?
+            } else {
+                payload(reader, index, &members)?
+            },
         });
     }
     children.push(ReductionRow {
@@ -457,9 +489,10 @@ fn delayed(reader: &mut Reader<'_>, rows: &[&[u8]]) -> Option<ReductionNode> {
         tags.word(u64::from(b[293]));
     }
     let source = group([wide.finish(), short.finish(), tags.finish()]);
+    let inputs = rows.iter().map(|b| &b[16..256]).collect::<Vec<_>>();
     Some(group([
         address,
-        Some(actions(reader, rows)?),
+        Some(actions(reader, &inputs, 0)?),
         Some(group([first, second])),
         byte,
         Some(option_words(rows)?),
