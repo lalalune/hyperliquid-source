@@ -435,14 +435,21 @@ impl Follower {
 
     /// Pass new blocks on to `relay`, the one of [`serve`] on `ip`, and follow
     /// one of the peers in `config` on 4001. A state without stakes has no 4001.
-    pub fn follow_live(&mut self, ip: Ipv4Addr, relay: Arc<Relay>, config: GossipStartup) {
+    /// `watched`: see [`LiveStream::start`].
+    pub fn follow_live(
+        &mut self,
+        ip: Ipv4Addr,
+        relay: Arc<Relay>,
+        config: GossipStartup,
+        watched: bool,
+    ) {
         let Some(quorum) = &self.quorum else { return };
         let (pair, round) = {
             let engine = self.engine.read().unwrap();
             ([BINARY_HARDFORK_VERSION, engine.epochs().history.anchor], engine.latest_round())
         };
         let execution = Arc::clone(&quorum.consensus);
-        self.live = Some(LiveStream::start(ip, config, pair, round, execution));
+        self.live = Some(LiveStream::start(ip, config, pair, round, execution, watched));
         self.relay = Some(relay);
     }
 

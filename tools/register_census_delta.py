@@ -233,7 +233,14 @@ def register(packet):
     registry["windows"] = kept + added
     registry.setdefault("evidence_sha256", {}).update(delta_evidence)
     path.write_text(json.dumps(registry, separators=(",", ":")) + "\n")
-    print("registered %d windows from %s" % (len(added), packet.relative_to(ROOT).as_posix()))
+    # The packet may be given by an absolute path outside the repository;
+    # registration has already succeeded by here, so reporting it must not
+    # fail (and block any following packets) on the display path.
+    try:
+        shown = packet.relative_to(ROOT).as_posix()
+    except ValueError:
+        shown = str(packet)
+    print("registered %d windows from %s" % (len(added), shown))
 
 
 def main():

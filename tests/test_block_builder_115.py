@@ -452,4 +452,24 @@ for bad_idx in (True, 1.0, "0", _LyingInt(0)):
     else:
         check(False, "non-exact restart_index accepted")
 
+# -- trailer_word low-byte flag & u64 estimate wrapping --------------
+# 0x612ce9e tests `cmp $0x1,%dil`: only the low byte of flag decides.
+eq(trailer_word(0x1234, 0x101), 0x80001234, "trailer low-byte 0x101 sets bit 31")
+eq(trailer_word(0x1234, -255), 0x80001234, "trailer low-byte -255 sets bit 31")
+eq(trailer_word(0x1234, 0x100), 0x1234, "trailer low-byte 0x100 clears bit 31")
+eq(trailer_word(0x1234, 0x102), 0x1234, "trailer low-byte 0x102 clears bit 31")
+
+# 0x612a325..0x612a33a & 0x612a451 wrap estimate mod 2**64 on add;
+# 0x6129d1e..0x6129d2a wraps `estimate + num_buckets + 2` mod 2**64
+# before comparing `<= 0x10000` in finish().
+b_wrap = BlockBuilder(1, 0, 0, 1, 0.75)
+b_wrap.estimate = (1 << 64) - 2
+b_wrap.add(b"userkey1" + b"\x00" * 8, b"val")
+check(0 <= b_wrap.estimate < (1 << 64), "add wraps estimate mod 2**64")
+b_fin = BlockBuilder(16, 0, 0, 1, 0.75)
+b_fin.estimate = (1 << 64) - 3  # + num_buckets(0.0)==1 + 2 == 0 mod 2**64 <= 0x10000
+out_fin = b_fin.finish()
+trailer_fin = struct.unpack("<I", out_fin[-4:])[0]
+eq(trailer_fin, 0x80000001, "finish wraps estimate+count+2 mod 2**64 and appends annex")
+
 print("%d checks pass" % CHECKS)

@@ -139,3 +139,8 @@ See `records.json` `unknowns`: the +0xe18 setter flag; the
 freeCCtx analogue found; the five other create consumers and the
 refresh caller's caller are FDE-only; the 0x6051a20 helper contract;
 LSDA call-site tables.
+
+## Model update
+
+- `make_holder()` (`0x61c1c10`, `factory-61c1c10.objdump.txt`) in `tools/zstd_compress_cache_115.py` includes `"field_68": 0`, the upper qword zeroed by `0x61c1cad: movups %xmm0,0x60(%rbx)`.
+- `reset_cctx()` (`0x62188a0`, `reset-62188a0.objdump.txt`) reloads `ctx[0xE68]` at `0x62188c5` after freeing the `+0xe48` workspace rather than using a pre-free snapshot.

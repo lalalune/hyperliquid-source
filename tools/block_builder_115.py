@@ -217,7 +217,7 @@ def num_buckets(accumulator):
 
 def trailer_word(num_restarts, flag):
     """The helper at 0x612ce90: num_restarts, with the top bit
-    set iff flag == 1 exactly."""
+    set iff the low byte of flag is 1 (`cmp $0x1,%dil` at 0x612ce9e)."""
     # Both operands are native words: bool/float spellings
     # compare exactly like the integers they alias (True and
     # 1.0 both set the hash bit), and a float restart count
@@ -225,7 +225,7 @@ def trailer_word(num_restarts, flag):
     num_restarts = _exact_int(num_restarts, "num_restarts")
     flag = _exact_int(flag, "flag")
     word = num_restarts & MASK32
-    if flag == 1:
+    if (flag & 0xFF) == 1:
         word |= 0x80000000
     return word
 
@@ -375,7 +375,8 @@ class BlockBuilder:
                              "trailer")
         if restart:
             self.restarts.append(size_at_entry & MASK32)
-            self.estimate += 4
+            # 0x612a451: addq $0x4,0x40(%r13) wraps estimate mod 2**64.
+            self.estimate = (self.estimate + 4) & MASK64
             self.counter = 0
         non_shared = len(key) - shared
         if self.use_value_delta:
@@ -395,7 +396,8 @@ class BlockBuilder:
             user_key = key[:len(key) - 8]
             self.annex.add(user_key, len(self.restarts) - 1)
         self.counter = _s32(self.counter + 1)
-        self.estimate += len(self.buffer) - size_at_entry
+        # 0x612a325..0x612a33a: add 0x10(%r13),%rax; sub %rcx,%rax wraps u64.
+        self.estimate = (self.estimate + len(self.buffer) - size_at_entry) & MASK64
         if self.use_delta:
             self.last_key = bytearray(key)
 
@@ -407,7 +409,8 @@ class BlockBuilder:
         flag = 0
         if self.annex.live():
             count = num_buckets(self.annex.accumulator)
-            if self.estimate + count + 2 <= 0x10000:
+            # 0x6129d1e..0x6129d2a: lea 0x2(%rcx,%rdx,1),%rdx; cmp $0x10000,%rdx; ja
+            if ((self.estimate + count + 2) & MASK64) <= 0x10000:
                 self.annex.finish(self.buffer)
                 flag = 1
         word = trailer_word(len(self.restarts), flag)

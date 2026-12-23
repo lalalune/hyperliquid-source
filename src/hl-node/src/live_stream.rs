@@ -31,9 +31,9 @@ use node_runtime::gossip_rpc::query_bootstrap_blocks_with;
 use node_runtime::gossip_rpc::wire::ReplayPayload;
 use node_runtime::node_port::NodePort;
 use node_runtime::peer_sync::{
-    ExecutionWait, NvExecution, NvForwardIo, NvPeerIo, NvProposers, NvSender, NvStream,
-    NvStreamCandidates, NvStreamError, NvStreamIo, NvWireMessage, NvWorkerExit, ReplayInbox,
-    ReplaySender,
+    ExecutionWait, NvExecution, NvForwardIo, NvInputError, NvPeerIo, NvProposers, NvSender,
+    NvStream, NvStreamCandidates, NvStreamError, NvStreamIo, NvWireMessage, NvWorkerExit,
+    ReplayInbox, ReplaySender,
 };
 use node_runtime::{Chain, NodeError, SharedStreamMsg};
 use node115_base::time::{NaiveDateTime, utc_now};
@@ -376,6 +376,50 @@ impl NvPeerIo<Admission> for Dialer {
     }
 }
 
+/// Text of the #115 panic behind `error`, if it is one.
+fn panic_text(error: &NvInputError) -> Option<String> {
+    match error {
+        // `assert_eq!` at nv_stream.rs:237:37 (0x5a88b17), before the round is read.
+        NvInputError::Hardfork { incoming, expected } => {
+            let text = |[version, round]: &[u64; 2]| {
+                format!("Hardfork {{ version: {version}, round: {round} }}")
+            };
+            Some(format!(
+                "assertion `left == right` failed\n  left: {}\n right: {}",
+                text(incoming),
+                text(expected)
+            ))
+        }
+        // nv_stream.rs:412:17 (0x5a88d17): more than 30,000 rounds to ask for.
+        NvInputError::Span(_) => Some("too many blocks to request".into()),
+        NvInputError::Frame(_) => None,
+    }
+}
+
+/// The end of the process after a panic in the named task (`0x15d60b0`): the
+/// warning, 20 s in which the rest of the node goes on, then exit status 1.
+fn end_process() -> ! {
+    use node115_base::supervision::{crasher, reporter};
+    let name = "nv_stream_forward_client_blocks";
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_time()
+        .build();
+    runtime.expect("timer runtime").block_on(async {
+        // A panic drops the callback, so the watcher sees a closed channel.
+        let (report, closed) = reporter(name);
+        drop(report);
+        crasher(
+            "tokio_spawn_forever",
+            name,
+            closed,
+            |message| eprintln!("WARN {message}"),
+            tokio::time::sleep,
+            |code| std::process::exit(code),
+        );
+        std::future::pending().await
+    })
+}
+
 /// The follower's end of the dialer.
 pub(crate) struct LiveStream {
     pub inbox: ReplayInbox,
@@ -385,12 +429,16 @@ pub(crate) struct LiveStream {
 impl LiveStream {
     /// Dial from `address` until the inbox is dropped. `execution` must follow
     /// the state to which the received blocks are applied, now at `round`.
+    ///
+    /// `watched` is true for a non-validator: #115 names the task only then
+    /// (`0x5a81ffe`), and only a named task ends the process when it panics.
     pub fn start(
         address: Ipv4Addr,
         mut config: GossipStartup,
         hardfork: [u64; 2],
         round: u64,
         execution: Arc<Mutex<NvExecution<NvProposers>>>,
+        watched: bool,
     ) -> Self {
         let (follower, inbox) = ReplayInbox::channel();
         let current = Arc::new(Mutex::new((0, None)));
@@ -415,10 +463,17 @@ impl LiveStream {
                 verify_execution,
                 sleep,
             ));
+            if let Err(error) = &exit
+                && let Some(text) = panic_text(error)
+            {
+                eprintln!("live stream panicked: {text}");
+                if watched {
+                    end_process();
+                }
+            }
             match exit {
                 Ok(NvWorkerExit::ClientBlockSend) => {}
-                // #115 ends the process here (0x5a88d17 and the assertion at
-                // nv_stream.rs:237). This node still has its peers to ask.
+                // This node still has its peers to ask.
                 other => {
                     lock(&dialer.current).1 = None;
                     eprintln!("live stream stopped: {other:?}");

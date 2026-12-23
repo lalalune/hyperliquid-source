@@ -70,8 +70,8 @@ the #115 writers change rows ([controls.json](controls.json)).
   around for ever. What stops that in #115 is not known here.
 - Blocks are relayed when they arrive, but applied in batches that end with a commit proof. #115 applies each block
   before it reads the next.
-- #115 ends the process when a block is more than 30,000 rounds ahead (`0x5a88d17`) and when its hard fork differs
-  (assertion at `node/src/nv_stream.rs:237`). Here only the stream stops, and all peers are asked in turn again.
+- Closed later: a block more than 30,000 rounds ahead or with another hard fork now ends a non-validator, as in
+  the [exit packet](../RE-012-i11360-live-stream-exit/README.md).
 - While a stream is open, the other peers are not asked for blocks. The peer of a new stream is asked once, for what
   it had before the stream opened.
 - Only loopback addresses are dialed, also when an override file or a peer names another one.

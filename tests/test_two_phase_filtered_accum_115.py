@@ -250,6 +250,51 @@ class TestNativeWidthExactness(unittest.TestCase):
         self.assertEqual(result["phase2"], "skipped-f98-nonzero")
         self.assertEqual(result["acc"], acc)
 
+    def test_predicate_low_byte_al_width_in_both_phases(self):
+        # 0x5f773b3 and 0x5f774f2 test %al,%al: an integer return
+        # with low byte 0 (0x100) is false; low byte 1 (0x101) is true.
+        virtual_calls = []
+        res_zero_al = run(
+            [[elt(f10=7)]],
+            predicate=lambda e: 0x100,
+            virtual=lambda: virtual_calls.append(1) or subject.SENTINEL,
+        )
+        self.assertEqual(virtual_calls, [])
+        self.assertEqual(res_zero_al["acc"]["f88"], 0)
+        self.assertEqual(res_zero_al["acc"]["fc0"], 0)
+        self.assertEqual(res_zero_al["log"]["predicate"], [False, False])
+
+        res_nonzero_al = run(
+            [[elt(f10=7)]],
+            predicate=lambda e: 0x101,
+            virtual=lambda: subject.SENTINEL,
+        )
+        self.assertEqual(res_nonzero_al["acc"]["f88"], 14)
+        self.assertEqual(res_nonzero_al["acc"]["fc0"], 2)
+        self.assertEqual(res_nonzero_al["log"]["predicate"], [True, True])
+
+    def test_phase2_reloads_element_slot_after_predicate(self):
+        # 0x5f774f6..0x5f77508 reloads groups[g_idx][e_idx] after
+        # predicate() returns in phase 2, whereas phase 1 keeps the
+        # element pointer in %r14 across predicate().
+        orig = elt(f10=5)
+        swapped = elt(f10=100, f98=1)
+        groups = [[orig]]
+        calls = [0]
+
+        def pred(e):
+            calls[0] += 1
+            if calls[0] == 1:
+                return False  # skip in phase 1
+            groups[0][0] = swapped
+            return True
+
+        res = run(groups, predicate=pred)
+        self.assertEqual(res["phase2"], "stopped-at-nonzero-f98")
+        self.assertEqual(res["acc"]["f88"], 100)
+        self.assertEqual(res["acc"]["f98"], 1)
+        self.assertEqual(res["log"]["accumulate"], [swapped])
+
 
 if __name__ == "__main__":
     unittest.main()
