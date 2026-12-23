@@ -590,3 +590,107 @@ fn fifteen_fixed_action_layouts_follow_the_native_column_order() {
     );
     assert_eq!(compare_action(oracle, false), 52);
 }
+
+const ACTION_TEXT: &str =
+    include_str!("../../../research/work-items/RE-009-node115-delayed-string-fields/oracle.json");
+
+#[test]
+fn delayed_owned_buffers_and_inline_options_match_all_visitor_lists() {
+    assert_eq!(compare_action(ACTION_TEXT, false), 137);
+}
+
+#[test]
+fn malformed_owned_fields_invalidate_the_delayed_action() {
+    let doc: Value = serde_json::from_str(ACTION_TEXT).unwrap();
+    let sample = |tag: u8| {
+        doc["samples"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|s| {
+                bytes(s[0].as_str().unwrap())[0] == 0x86 + tag
+                    && !s[1].as_array().unwrap().is_empty()
+            })
+            .unwrap()
+            .clone()
+    };
+    let reject = |s: Value| {
+        assert!(
+            action_report(&[s])
+                .slots()
+                .nth(41)
+                .unwrap()
+                .capture
+                .is_none()
+        )
+    };
+    let mut missing = sample(29);
+    missing[1].as_array_mut().unwrap().pop();
+    reject(missing);
+    let mut short = sample(8);
+    short[1][0][1] = Value::String("00".into());
+    reject(short);
+    let mut reused = sample(55);
+    let first = reused[0].as_str().unwrap()[32..48].to_owned();
+    let mut raw = reused[0].as_str().unwrap().to_owned();
+    raw.replace_range(80..96, &first);
+    reused[0] = Value::String(raw);
+    reject(reused);
+    for (tag, at) in [(49, 89), (74, 32)] {
+        let mut invalid = sample(tag);
+        let mut raw = invalid[0].as_str().unwrap().to_owned();
+        let i = 2 * (8 + at);
+        raw.replace_range(i..i + 2, "04");
+        invalid[0] = Value::String(raw);
+        reject(invalid);
+    }
+}
+
+const ACTION_TAGGED: &str =
+    include_str!("../../../research/work-items/RE-009-node115-delayed-tagged-fields/oracle.json");
+
+#[test]
+fn tagged_delayed_actions_emit_only_the_selected_payloads() {
+    assert_eq!(compare_action(ACTION_TAGGED, false), 76);
+}
+
+#[test]
+fn invalid_action_ordinals_and_option_discriminants_discard_the_slot() {
+    let doc: Value = serde_json::from_str(ACTION_TAGGED).unwrap();
+    for (tag, offset, bad) in [
+        (23u8, 0, 2),
+        (43, 0, 3),
+        (43, 1, 3),
+        (45, 64, 6),
+        (50, 73, 3),
+        (56, 24, 4),
+        (60, 0, 3),
+        (66, 8, 2),
+        (67, 0, 3),
+        (71, 68, 2),
+        (77, 60, 5),
+        (78, 0, 5),
+        (83, 64, 6),
+    ] {
+        let mut value = doc["samples"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|s| bytes(s[0].as_str().unwrap())[0] == 0x86 + tag)
+            .unwrap()
+            .clone();
+        let mut raw = value[0].as_str().unwrap().to_owned();
+        let index = 2 * (8 + offset);
+        raw.replace_range(index..index + 2, &format!("{bad:02x}"));
+        value[0] = Value::String(raw);
+        assert!(
+            action_report(&[value])
+                .slots()
+                .nth(41)
+                .unwrap()
+                .capture
+                .is_none(),
+            "tag {tag}, offset {offset}"
+        );
+    }
+}

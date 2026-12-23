@@ -1005,6 +1005,24 @@ impl VtgP {
     }
 }
 
+/// Reduce records with a fixed field per list. Slot 41 reuses the
+/// field visitors from P, with a separate branch for each action.
+/// A missing allocation or invalid field discards the entire branch.
+pub fn reduce_field_lists<const N: usize>(
+    kinds: [PFieldKind; N],
+    rows: impl IntoIterator<Item = [Option<PField>; N]>,
+) -> Option<ReductionNode> {
+    let mut branch = Node::branch(N);
+    for row in rows {
+        for (index, (kind, field)) in kinds.into_iter().zip(row).enumerate() {
+            let value = field?;
+            check(kind, &value).ok()?;
+            put_field(&mut branch, index, kind, &value);
+        }
+    }
+    branch.reduce()
+}
+
 /// Subtree of P values visited in order into one P branch.
 pub fn reduce_p_values(values: &[VtgP]) -> ReductionNode {
     let mut node = Node::branch(P_CHILDREN);

@@ -3,10 +3,13 @@
 use super::{
     Stream, group,
     signature_trackers::{Collection, Reader},
-    vtg::p_value,
+    vtg::{field, p_value},
     word_leaf,
 };
-use node115_abci::abci_hash::{ReductionNode, ReductionRow, vtg_tracker::reduce_p_values};
+use node115_abci::abci_hash::{
+    ReductionNode, ReductionRow,
+    vtg_tracker::{PFieldKind, reduce_field_lists, reduce_p_values},
+};
 use std::collections::{BTreeMap, BTreeSet};
 
 fn word(b: &[u8], at: usize) -> u64 {
@@ -40,6 +43,251 @@ fn option_words(rows: &[&[u8]]) -> Option<ReductionNode> {
         }
     }
     Some(group([data.finish(), tags.finish()]))
+}
+
+// The list runners consume one field per record per column. Some
+// descriptors wrap the list of a single field in another branch.
+fn lists<const N: usize>(
+    reader: &mut Reader<'_>,
+    rows: &[&[u8]],
+    layout: [(usize, PFieldKind); N],
+) -> Option<ReductionNode> {
+    let kinds = layout.map(|(_, kind)| kind);
+    reduce_field_lists(
+        kinds,
+        rows.iter().map(|raw| {
+            layout.map(|(at, kind)| {
+                let b = raw.get(at..at + kind.size()?)?;
+                field(reader, kind, b)
+            })
+        }),
+    )
+}
+
+fn buffers(reader: &mut Reader<'_>, rows: &[&[u8]], variant: u64) -> Option<ReductionNode> {
+    use PFieldKind::*;
+    match variant {
+        1 => lists(
+            reader,
+            rows,
+            [
+                (24, Raw32),
+                (84, U8),
+                (64, Address),
+                (0, OptionBytes),
+                (56, Raw8),
+            ],
+        ),
+        6 | 8 | 15 | 19 | 22 | 26 => lists(reader, rows, [(0, Bytes)]),
+        7 => lists(
+            reader,
+            rows,
+            [
+                (16, Bytes),
+                (40, Bytes),
+                (64, U64),
+                (72, Raw8),
+                (0, OptionU64),
+            ],
+        ),
+        29 => lists(
+            reader,
+            rows,
+            [
+                (72, Raw32),
+                (112, U8),
+                (0, Bytes),
+                (24, Bytes),
+                (48, Bytes),
+                (104, Raw8),
+            ],
+        ),
+        31 => lists(reader, rows, [(24, Address), (0, OptionBytes)]),
+        33 => lists(
+            reader,
+            rows,
+            [(48, Address), (68, U8), (0, Bytes), (24, Bytes)],
+        ),
+        38 => lists(reader, rows, [(24, Raw4), (0, Bytes)]),
+        40 | 48 => lists(
+            reader,
+            rows,
+            [(48, Raw32), (88, U8), (0, Bytes), (24, Bytes), (80, Raw8)],
+        ),
+        49 => lists(
+            reader,
+            rows,
+            [
+                (48, Raw32),
+                (88, U8),
+                (0, Bytes),
+                (24, Bytes),
+                (89, Tag4),
+                (80, Raw8),
+            ],
+        ),
+        51 => lists(
+            reader,
+            rows,
+            [(24, Raw32), (65, U8), (0, Bytes), (64, U8), (56, Raw8)],
+        ),
+        53 => lists(
+            reader,
+            rows,
+            [(24, Raw32), (64, U8), (0, Bytes), (56, Raw8)],
+        ),
+        54 => lists(
+            reader,
+            rows,
+            [(24, Raw32), (84, U8), (0, Bytes), (64, Address), (56, Raw8)],
+        ),
+        55 => lists(
+            reader,
+            rows,
+            [(0, Bytes), (24, Bytes), (48, Bytes), (72, Bytes)],
+        ),
+        69 => lists(
+            reader,
+            rows,
+            [
+                (144, Raw32),
+                (184, U8),
+                (0, Bytes),
+                (24, Bytes),
+                (48, Bytes),
+                (72, Bytes),
+                (96, Bytes),
+                (120, Bytes),
+                (176, Raw8),
+            ],
+        ),
+        74 => lists(reader, rows, [(32, Tag4), (24, U64), (0, OptionBytes)]),
+        80 => lists(reader, rows, [(40, U64), (16, Bytes), (0, OptionU64)]),
+        81 => lists(
+            reader,
+            rows,
+            [
+                (0, Bytes),
+                (24, Bytes),
+                (48, Bytes),
+                (72, Bytes),
+                (96, Bytes),
+                (120, Bytes),
+                (144, Raw8),
+            ],
+        ),
+        82 => lists(reader, rows, [(0, Bytes), (24, U64), (32, U8)]),
+        88 => {
+            // 0x4436c80 uses the opposite tag convention to OptionBytes.
+            let mut data = Stream::new();
+            let mut tags = Stream::new();
+            for b in rows {
+                let absent = word(b, 0) == 1 << 63;
+                tags.word(u64::from(absent));
+                if !absent {
+                    let bytes = reader.vector(b, 1)?;
+                    data.word(bytes.len() as u64);
+                    data.append(bytes);
+                }
+            }
+            Some(group([data.finish(), tags.finish()]))
+        }
+        _ => None,
+    }
+}
+
+fn ordinal(rows: &[&[u8]], at: usize, count: u8) -> Option<ReductionNode> {
+    let mut tags = Stream::new();
+    for row in rows {
+        if row[at] >= count {
+            return None;
+        }
+        tags.word(u64::from(row[at]));
+    }
+    Some(group([tags.finish()]))
+}
+
+fn tagged(reader: &mut Reader<'_>, rows: &[&[u8]], variant: u64) -> Option<ReductionNode> {
+    use PFieldKind::*;
+    let value = match variant {
+        23 => lists(reader, rows, [(0, OptionAddress)])?,
+        43 => {
+            if rows.iter().any(|b| b[0] > 2 || b[1] > 2) {
+                return None;
+            }
+            lists(reader, rows, [(2, Address), (0, OptionU8), (1, OptionU8)])?
+        }
+        45 | 83 => {
+            // 0x41f9cc0 (83) wraps the same branch visited at 0x459c680 (45).
+            let [address, word] = columns(rows, [(72, 20), (0, 8)]);
+            let [first, second, third, last] = columns(rows, [(8, 8), (16, 8), (24, 8), (32, 32)]);
+            let detail = group([first, second, Some(ordinal(rows, 64, 6)?), third, last]);
+            let branch = group([address, word, Some(detail)]);
+            if variant == 83 {
+                group([Some(branch)])
+            } else {
+                branch
+            }
+        }
+        50 => lists(
+            reader,
+            rows,
+            [(0, Raw32), (72, U8), (32, Raw32), (73, Tag3), (64, Raw8)],
+        )?,
+        56 => lists(reader, rows, [(24, Tag4), (16, U64), (0, OptionU64)])?,
+        60 => {
+            let mut addresses = Stream::new();
+            let mut times = Stream::new();
+            let mut tags = Stream::new();
+            for row in rows {
+                match row[0] {
+                    0 | 1 => {}
+                    2 => {
+                        addresses.append(&row[1..21]);
+                        times.time(&row[24..36]);
+                    }
+                    _ => return None,
+                }
+                tags.word(u64::from(row[0]));
+            }
+            group([addresses.finish(), times.finish(), tags.finish()])
+        }
+        66 => lists(reader, rows, [(0, U64), (8, OptionAddress)])?,
+        67 => {
+            let [value] = columns(rows, [(16, 8)]);
+            let mut data = Stream::new();
+            let mut tags = Stream::new();
+            for row in rows {
+                let tag = word(row, 0);
+                match tag {
+                    0 => data.append(&row[8..16]),
+                    1 | 2 => {}
+                    _ => return None,
+                }
+                tags.word(tag);
+            }
+            group([value, Some(group([data.finish(), tags.finish()]))])
+        }
+        71 => lists(
+            reader,
+            rows,
+            [
+                (48, Address),
+                (68, OptionAddress),
+                (0, OptionU64),
+                (16, OptionU64),
+                (32, U64),
+                (40, U64),
+            ],
+        )?,
+        77 => {
+            let [raw, flag, address, last] = columns(rows, [(0, 32), (61, 1), (40, 20), (32, 8)]);
+            group([raw, flag, address, Some(ordinal(rows, 60, 5)?), last])
+        }
+        78 => group([Some(ordinal(rows, 0, 5)?)]),
+        _ => return None,
+    };
+    Some(value)
 }
 
 fn payload(reader: &mut Reader<'_>, variant: u64, rows: &[&[u8]]) -> Option<ReductionNode> {
@@ -113,7 +361,10 @@ fn payload(reader: &mut Reader<'_>, variant: u64, rows: &[&[u8]]) -> Option<Redu
             group([value, Some(group([tags.finish()]))])
         }
         91 => group(columns(rows, [(0, 8)])),
-        _ => return None,
+        23 | 43 | 45 | 50 | 56 | 60 | 66 | 67 | 71 | 77 | 78 | 83 => {
+            return tagged(reader, rows, variant);
+        }
+        _ => return buffers(reader, rows, variant),
     };
     Some(value)
 }

@@ -27,7 +27,7 @@ fn text_value(reader: &mut Reader<'_>, b: &[u8], optional: bool) -> Option<PFiel
     })
 }
 
-fn field(reader: &mut Reader<'_>, kind: PFieldKind, b: &[u8]) -> Option<PField> {
+pub(super) fn field(reader: &mut Reader<'_>, kind: PFieldKind, b: &[u8]) -> Option<PField> {
     use PFieldKind::*;
     Some(match kind {
         Bytes | OptionBytes => text_value(reader, b, kind == OptionBytes)?,

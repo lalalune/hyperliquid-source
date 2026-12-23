@@ -664,3 +664,21 @@ fn low_word_switch_defines_every_payload_child_exactly_once() {
     assert_eq!(children, (0..38).collect::<Vec<_>>());
     assert!(PFieldKind::InlineChoice.alternative(18).is_none());
 }
+
+#[test]
+fn list_visitors_reject_incomplete_or_invalid_columns_before_reduction() {
+    use PFieldKind::{Address, Tag4};
+    use node115_abci::abci_hash::vtg_tracker::reduce_field_lists;
+    let address = Some(PField::Value(vec![3; 20]));
+    let ordinal = Some(PField::Value(vec![2]));
+    let good = [address.clone(), ordinal.clone()];
+    for bad in [
+        [address.clone(), None],
+        [None, ordinal.clone()],
+        [Some(PField::Value(vec![0; 19])), ordinal],
+        [address, Some(PField::Value(vec![4]))],
+    ] {
+        assert!(reduce_field_lists([Address, Tag4], [good.clone(), bad]).is_none());
+    }
+    assert!(reduce_field_lists([Address, Tag4], [good]).is_some());
+}
