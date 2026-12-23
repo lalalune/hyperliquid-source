@@ -43,17 +43,17 @@ def _ptr(value, name="pointer"):
     if type(value) is int:
         masked = value & MASK64
         return masked if masked else None
-    raise ValueError("%s is not a pointer value: %r" % (name, value))
+    raise ValueError("%s is not a pointer value" % name)
 
 
 def _masked_map(mapping, name):
     if type(mapping) is not dict:
-        raise ValueError("%s is not a map: %r" % (name, mapping))
+        raise ValueError("%s is not a map" % name)
     out = {}
     for key, value in mapping.items():
         masked = _ptr(key, name)
         if masked in out:
-            raise ValueError("%s keys collide at %r" % (name, masked))
+            raise ValueError("%s keys collide" % name)
         out[masked] = value
     return out
 
@@ -63,7 +63,7 @@ def _entry_slots(entry, node):
     # slots under exact-string keys; read each slot exactly once.
     if type(entry) is not dict or set(entry) != {"next", "child"} or any(
             type(key) is not str for key in entry):
-        raise ValueError("node %r is not an exact map: %r" % (node, entry))
+        raise ValueError("node is not an exact map")
     return entry["child"], entry["next"]
 
 
@@ -87,9 +87,9 @@ def teardown(head, nodes):
         if node is None:
             continue
         if node in seen:
-            raise ValueError("cycle: node %r visited twice" % (node,))
+            raise ValueError("cycle: node visited twice")
         if node not in nodes:
-            raise ValueError("unknown node %r" % (node,))
+            raise ValueError("unknown node")
         seen.add(node)
         child_raw, next_raw = _entry_slots(nodes[node], node)
         child = _ptr(child_raw, "child pointer")
