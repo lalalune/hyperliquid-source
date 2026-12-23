@@ -181,6 +181,7 @@ impl<E: Clone> NativeMap<'_, E> {
 
 /// Native collector child: absent, leaf bytes or branch. Shared with the
 /// slot 32 `vtg` subtree in [`super::vtg_tracker`].
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub(super) enum Node {
     Absent,
     Leaf(Vec<u8>),
