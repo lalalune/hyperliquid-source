@@ -4,7 +4,7 @@ For each consumer in consumers.json (the same compiled consumers as RE-007-i3916
 built by that packet's recipe holds the function symbol. Every R_X86_64_PC32 field of the function against the
 section symbol of a .rodata input section that is PROGBITS, flags exactly ALLOC (not SHF_MERGE), at least 8 bytes
 and without relocations gives that section's #115 address: field VA + displacement read at the #115 consumer
-minus the addend. The compiled section bytes must equal #115 there. A section is registered when no data window
+minus the addend minus the symbol's offset in the section. The compiled section bytes must equal #115 there. A section is registered when no data window
 covers any byte of it and every registered code window that references an address inside it is an untagged risk
 window (ownership.graph data references).
 
@@ -75,13 +75,16 @@ def sections(node, objdir):
             for x in r.iter_relocations():
                 off = x['r_offset'] - fn['st_value']
                 sym = syms[x['r_info_sym']]
-                if not 0 <= off < c['size'] or x['r_info_type'] != 2 or sym['st_info']['type'] != 'STT_SECTION':
+                if not 0 <= off < c['size'] or x['r_info_type'] != 2:
+                    continue
+                shndx = sym['st_shndx']
+                if sym['st_info']['type'] not in ('STT_SECTION', 'STT_OBJECT', 'STT_NOTYPE') or not isinstance(shndx, int) or not 0 < shndx < elf.num_sections():
                     continue
                 sec = elf.get_section(sym['st_shndx'])
                 if (not sec.name.startswith('.rodata') or sym['st_shndx'] in relocated or sec['sh_flags'] != 2
                         or sec['sh_type'] != 'SHT_PROGBITS' or sec['sh_size'] < MIN):
                     continue
-                va = start + off + struct.unpack_from('<i', target, off)[0] - x['r_addend']
+                va = start + off + struct.unpack_from('<i', target, off)[0] - x['r_addend'] - sym['st_value']
                 body = sec.data()
                 row = found.setdefault(va, dict(address=hex(va), size=len(body), compiled_sha256=sha(body), body=body,
                                                 section=sec.name, consumers=[], equal=node.read(va, len(body)) == body))
