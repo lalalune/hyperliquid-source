@@ -1,0 +1,21 @@
+# RE-002 rayon nested for_each helper: raw log (2026-12-22)
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-002-node115-rayon-nested-for-each-helper/build.py --build
+    Finished `release` profile [optimized] target(s) in 1m 08s
+bodies 1 bytes 438 lengths {'nested_for_each_helper': 438}
+$ python3 -B research/work-items/RE-002-node115-rayon-nested-for-each-helper/build.py --register
+{
+ "windows": 2,
+ "bytes": 876,
+ "raw_equal_bytes": 816,
+ "by_probe": {
+  "nested_for_each_helper": 2
+ },
+ "already_registered_controls": 0
+}
+$ python3 -B research/work-items/RE-002-node115-rayon-nested-for-each-helper/build.py --units-control   (codegen-units 2 negative control)
+    Finished `release` profile [optimized] target(s) in 1m 10s
+codegen-units 2 bodies {'nested_for_each_helper': 517}
+$ overlaps.py
+(end of overlaps.py output)
