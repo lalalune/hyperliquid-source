@@ -390,6 +390,16 @@ impl InMemoryEvmRpcBackend {
     }
 
     pub fn insert_block(&mut self, block: RpcBlock) {
+        // Replacing the block at a height must not leave the replaced block's
+        // hash resolving to the new block (mirrors EvmBlockStore::insert_block).
+        if let Some(replaced) = self.blocks_by_number.get(&block.number) {
+            let replaced_hash = replaced.hash;
+            if replaced_hash != block.hash
+                && self.hash_to_number.get(&replaced_hash) == Some(&block.number)
+            {
+                self.hash_to_number.remove(&replaced_hash);
+            }
+        }
         self.hash_to_number.insert(block.hash, block.number);
         self.blocks_by_number.insert(block.number, block);
     }
