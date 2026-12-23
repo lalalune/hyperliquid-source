@@ -923,6 +923,11 @@ pub fn decode_msg_prefix(
 #[allow(clippy::large_enum_variant)] // Keep the decoded fields inline as in 0x2b6aea0.
 pub enum MsgStep {
     Pending(MsgPrefix),
+    TagFour {
+        address: [u8; 20],
+        tail: CertificateTail,
+        body: MsgFourBody,
+    },
     TagTwo {
         address: [u8; 20],
         tail: CertificateTail,
@@ -930,16 +935,20 @@ pub enum MsgStep {
     },
 }
 
-/// Follow the third entry of the table at 0x604ba4 through the common return.
+/// Follow entries 2 and 4 of the table at 0x604ba4 through the common return.
 #[inline(never)]
 pub fn decode_msg_step(
     decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
 ) -> Result<MsgStep, DecodeError> {
     let prefix = decode_msg_prefix(decoder)?;
-    if prefix.tag != 2 {
+    if !matches!(prefix.tag, 2 | 4) {
         return Ok(MsgStep::Pending(prefix));
     }
     let tail = decode_row_tail(decoder)?;
+    if prefix.tag == 4 {
+        let body = decode_msg_four_body(decoder)?;
+        return Ok(MsgStep::TagFour { address: prefix.address, tail, body });
+    }
     let header = decode_header_2cdc130(decoder)?;
     Ok(MsgStep::TagTwo { address: prefix.address, tail, header })
 }
