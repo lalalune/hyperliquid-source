@@ -124,7 +124,13 @@ def byte_getter(source):
 def _vector_or_default(source):
     _require_fields('_byte', '_field')
     vector = _field(source, "vector")
-    if type(vector) not in (bytes, bytearray):
+    # Construction stores an exact bytes copy, so a bytearray
+    # spelling here was assigned after construction and aliases
+    # an external buffer: clearing or rewriting it changed the
+    # returned byte (or flipped to the default arm) without the
+    # modelled vector changing. Refuse it on the arm that reads
+    # the vector; the selector arm never reads it.
+    if type(vector) is not bytes:
         raise TypeError("vector must be bytes")
     if vector:
         return vector[0]
