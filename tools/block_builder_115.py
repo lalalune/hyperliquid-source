@@ -259,6 +259,11 @@ class HashIndexAnnex:
 
     def add(self, user_key, restart_index):
         """0x612ca80.  restart_index is restarts_.size() - 1."""
+        # 0x612ca95 compares rdx as an unsigned qword (`cmp $0xfd,%rdx; jbe`):
+        # negative spellings (e.g. -1 == 0xffffffffffffffff) exceed 0xfd and
+        # disable the annex instead of storing reserved bucket sentinels
+        # 0xff (empty) or 0xfe (collision).
+        restart_index = _exact_int(restart_index, "restart_index") & MASK64
         if restart_index > 0xFD:
             self.enabled = 0
             return
@@ -360,6 +365,14 @@ class BlockBuilder:
         if shared > 0 and self.use_value_delta and value_delta is None:
             raise ValueError("body dereferences the delta slice "
                              "with no null check")
+        # 0x612a30e computes `sub $0x8, %rax` on key.size() before calling
+        # DataBlockHashIndexBuilder::Add (0x612ca80): a key shorter than the
+        # 8-byte internal-key trailer would underflow size_t in the binary and
+        # slice key[:len(key) - 8] with a negative Python index here. Refuse
+        # up front before mutating restarts, buffer, or estimate.
+        if self.annex.live() and len(key) < 8:
+            raise ValueError("hash annex requires an 8-byte internal-key "
+                             "trailer")
         if restart:
             self.restarts.append(size_at_entry & MASK32)
             self.estimate += 4

@@ -403,4 +403,53 @@ for make in (lambda: encode_varint32(True),
 eq(encode_varint32(0x80), b"\x80\x01", "genuine varint still encodes")
 eq(num_buckets(2), 3, "whole-valued accumulator still converts")
 
+# -- hash annex short internal key and unsigned u64 restart_index ----
+# 0x612a30e subtracts 8 from key.size() when the annex is live; keys
+# shorter than the 8-byte internal-key trailer must be refused before
+# mutating builder state rather than slicing key[:len(key) - 8] with a
+# negative Python index.
+b = BlockBuilder(16, 1, 0, 1, 0.75)
+b.add(b"user-key" + b"\x00" * 8, b"v1")
+state_before = (bytes(b.buffer.data), list(b.restarts), b.estimate,
+                b.counter, bytes(b.last_key), list(b.annex.entries),
+                b.annex.accumulator, b.annex.enabled)
+for short_key in (b"", b"a", b"abcdefg"):
+    try:
+        b.add(short_key, b"v2")
+    except ValueError:
+        check(True, "short annex key refused len=%d" % len(short_key))
+    else:
+        check(False, "short annex key accepted len=%d" % len(short_key))
+eq((bytes(b.buffer.data), list(b.restarts), b.estimate,
+    b.counter, bytes(b.last_key), list(b.annex.entries),
+    b.annex.accumulator, b.annex.enabled), state_before,
+   "short annex key refusal leaves builder unchanged")
+# Exactly 8 bytes (empty user key + 8-byte trailer) is valid.
+b.add(b"\x00" * 8, b"v2")
+eq(b.annex.entries[-1][0], hash32(b"", 0x18D), "8-byte key hashes empty user key")
+
+# 0x612ca95 tests restart_index as unsigned 64-bit rdx (`cmp $0xfd,%rdx; jbe`):
+# negative spellings (-1 == 0xffffffffffffffff, -2 == 0xfffffffffffffffe)
+# exceed 0xfd and must disable the annex rather than storing reserved
+# bucket sentinels 0xff (empty) / 0xfe (collision).
+for neg_idx in (-1, -2, -256):
+    annex = HashIndexAnnex(1.0, 1)
+    annex.add(b"abc", neg_idx)
+    eq(annex.enabled, 0, "negative u64 restart_index %d disables annex" % neg_idx)
+    eq(len(annex.entries), 0, "disabled annex records no entry for %d" % neg_idx)
+# Wide qword wrapping modulo 2**64 reads rdx at native 64-bit width.
+annex = HashIndexAnnex(1.0, 1)
+annex.add(b"abc", (1 << 64) + 5)
+eq(annex.enabled, 1, "u64-wrapped restart_index 5 stays enabled")
+eq(annex.entries, [(hash32(b"abc", 0x18D), 5)], "u64-wrapped restart_index stored")
+# Non-exact int restart_index is refused.
+for bad_idx in (True, 1.0, "0", _LyingInt(0)):
+    annex = HashIndexAnnex(1.0, 1)
+    try:
+        annex.add(b"abc", bad_idx)
+    except ValueError:
+        check(True, "non-exact restart_index refused")
+    else:
+        check(False, "non-exact restart_index accepted")
+
 print("%d checks pass" % CHECKS)
