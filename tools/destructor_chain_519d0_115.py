@@ -63,7 +63,7 @@ MASK64 = (1 << 64) - 1
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
@@ -77,7 +77,7 @@ def _chunk(name, value):
     if value is None:
         return []
     if type(value) not in (list, tuple):
-        raise ValueError("%s is not a list/tuple: %r" % (name, value))
+        raise ValueError("%s is not a list/tuple" % name)
     return list(value)
 
 
@@ -86,7 +86,7 @@ def _identity(name, value):
     if value is None:
         return None
     if type(value) is not str or not value:
-        raise ValueError("%s is not an identity: %r" % (name, value))
+        raise ValueError("%s is not an identity" % name)
     return value
 
 
@@ -147,7 +147,7 @@ def destroy_chain(obj):
     if obj is None:
         raise ValueError("null object")
     if type(obj) is not CompositeObject:
-        raise ValueError("object is not a CompositeObject: %r" % (obj,))
+        raise ValueError("object is not a CompositeObject")
     # Read each field once and validate everything the phases
     # read before the first event or mutation, so a malformed
     # later phase cannot leave a half-torn-down object. Fields
