@@ -211,5 +211,25 @@ class DeletedFieldControls(unittest.TestCase):
             with self.assertRaises(ValueError):
                 img.byte(0x1000)
 
+
+class Surrogate0945Test(unittest.TestCase):
+    def test_refuses_malformed_input_0945(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "load"):
+            ar.load(Path('\ud800'))
+        with self.assertRaisesRegex(ValueError, "load"):
+            ar.load('')
+        with self.assertRaisesRegex(ValueError, "main"):
+            ar.main(['\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            ar.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            ar.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            ar.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        self.assertEqual(ar.valid_tags()[:2], [0, 1])
 if __name__ == '__main__':
     unittest.main()
