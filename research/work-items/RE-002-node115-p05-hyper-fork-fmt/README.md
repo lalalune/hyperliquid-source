@@ -2,15 +2,13 @@
 
 - Issue: #11390 (rust-core part p05). Target: Linux x86-64 node #115, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Read only, never executed.
-- Result: 3 complete FDEs that had no window match outside their relocation fields, 776 bytes,
+- Result: 1 complete FDE that had no window match outside its relocation fields, 716 bytes (originally 3 FDEs / 776 B; see Withdrawn),
   664 equal before relocation, 29 relocation fields, every field resolved equal by the matcher
   (callee body, data or import name). Numbers: [offline.log](offline.log). Dependency code, no first-party credit, no gate change.
 
 | Start | Bytes | Function | Component / dependency |
 |---|---:|---|---|
 | `0x2e8b3f0` | 716 | `<&hyper::proto::h1::decode::Decoder as Debug>::fmt` (hyper-fork) | foundation / vendored-crates |
-| `0x2c947e0` | 30 | `drop_in_place` of the client dispatch result (see below) | foundation / rust-core |
-| `0x2c948f0` | 30 | same body, second copy | foundation / rust-core |
 
 ## Build
 
@@ -52,3 +50,9 @@ build to give the same bodies and resolutions.
 
 - The `T` of `<&T as Debug>::fmt` is `Decoder` by the caller and the inlined body; the legacy symbol hash does not name it.
 - Which codegen-unit count the node used for hyper is not established (1 and 32 both reproduce this function).
+
+Withdrawn (2026-12-23)
+- 0x2c947e0 and 0x2c948f0 (30 B each, the dispatch-result drops) were registered on main first by
+  RE-002-i3922-hyper-fork-cg17-extras (ids node115-i3922-hfcg17-*), also compiled from source. To avoid
+  crediting the same extent twice, this packet no longer records them; census.json, bodies.bin and the shard
+  hold only 0x2e8b3f0. The observations about those two drops below stay as notes.

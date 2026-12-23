@@ -68,3 +68,9 @@ objects 775 functions 47284; free FDEs 5452; hits 29 / 768 B ; no contradicted r
 $ nm -S --defined-only <hyper codegen-units 16 build>/hl_hf_probe-*.o | grep h5de7ffeeda3e50bf (the &T fmt that Reading::fmt calls there)
 0000000000000000 00000000000001ac t _ZN68_$LT$hyper..proto..h1..conn..Reading$u20$as$u20$core..fmt..Debug$GT$3fmt17h6c7560322ee98223E
 0000000000000000 000000000000024f T _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h5de7ffeeda3e50bfE
+
+$ (2026-12-23) removed records 0x2c947e0 and 0x2c948f0 (registered first by RE-002-i3922-hyper-fork-cg17-extras); self-test mutations now use record 0 only; then:
+$ python3 research/work-items/RE-002-node115-p05-hyper-fork-fmt/census.py verify
+verified {'windows': 1, 'bytes': 716, 'equal_bytes_before_relocation': 616, 'relocations': 25}
+$ python3 research/work-items/RE-002-node115-p05-hyper-fork-fmt/census.py self-test
+self-test passed: 5 corrupted records rejected

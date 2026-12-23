@@ -17,8 +17,8 @@ class HyperForkFmtTest(unittest.TestCase):
 
     def test_three_windows(self):
         doc = json.loads((PACKET / "census.json").read_text())
-        self.assertEqual([r["start"] for r in doc["records"]], [0x2c947e0, 0x2c948f0, 0x2e8b3f0])
-        self.assertEqual(doc["totals"]["bytes"], 776)
+        self.assertEqual([r["start"] for r in doc["records"]], [0x2e8b3f0])
+        self.assertEqual(doc["totals"]["bytes"], 716)
 
     def test_shard_follows_the_census(self):
         doc = json.loads((PACKET / "census.json").read_text())

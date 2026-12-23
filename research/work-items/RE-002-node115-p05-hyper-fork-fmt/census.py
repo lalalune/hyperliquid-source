@@ -20,8 +20,6 @@ SHARD = ROOT / "research/byte-windows/dep-rust-core-p05-hyper-fork-fmt.json"
 TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 WANTED = {
     0x2e8b3f0: ('hyper-fork (hyper 0.14.16 with the node patch) <&hyper::proto::h1::decode::Decoder as core::fmt::Debug>::fmt: Decoder::fmt and the derived <decode::Kind as Debug>::fmt (Length / Chunked / Eof) inlined, called from <conn::Reading as Debug>::fmt', "foundation", "vendored-crates"),
-    0x2c947e0: ('core (rustc-1.95.0-sysroot) drop_in_place of one of two layout-identical types, Result<Result<http::Response<hyper::Body>, (hyper::Error, Option<http::Request<hyper::Body>>)>, tokio::sync::oneshot::error::RecvError> or UnsafeCell<Option<Result<http::Response<hyper::Body>, (hyper::Error, Option<http::Request<hyper::Body>>)>>> (hyper-fork client dispatch oneshot)', "foundation", "rust-core"),
-    0x2c948f0: ('core (rustc-1.95.0-sysroot) drop_in_place of one of two layout-identical types, Result<Result<http::Response<hyper::Body>, (hyper::Error, Option<http::Request<hyper::Body>>)>, tokio::sync::oneshot::error::RecvError> or UnsafeCell<Option<Result<http::Response<hyper::Body>, (hyper::Error, Option<http::Request<hyper::Body>>)>>> (hyper-fork client dispatch oneshot)', "foundation", "rust-core"),
 }
 
 def sha(b): return hashlib.sha256(b).hexdigest()
@@ -110,10 +108,10 @@ def self_test(doc=None, blob=None):
     if doc is None: doc, blob = load()
     verify(doc, blob); caught = 0
     def flip(d, b): b[0] ^= 1; d["bodies_sha256"] = sha(bytes(b)); d["records"][0]["source_body_sha256"] = sha(bytes(b[:d["records"][0]["end"] - d["records"][0]["start"]]))
-    def bound(d, b): d["records"][1]["end"] -= 1
+    def bound(d, b): d["records"][0]["end"] -= 1
     def reloc(d, b): next(r for r in d["records"] if r["relocations"])["relocations"].pop()
     def place(d, b): next(r for r in d["records"] if r["resolution"])["resolution"][0]["field_target"] += 16
-    def swap(d, b): d["records"][0]["start"], d["records"][0]["end"] = d["records"][1]["start"], d["records"][1]["end"]
+    def swap(d, b): d["records"][0]["start"] += 16; d["records"][0]["end"] += 16
     for change in (flip, bound, reloc, place, swap):
         d, b = copy.deepcopy(doc), bytearray(blob); change(d, b)
         try: check(d, bytes(b))
