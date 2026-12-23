@@ -171,6 +171,35 @@ def test_dispose_helper_weak_paths():
     assert control.dispose_calls == 1 and control.destroy_calls == 0
 
 
+def test_dispose_helper_reads_weak_after_dispose():
+    # 0x5d3507b calls _M_dispose() BEFORE loading/decrementing 0xc(%rbx)
+    # at 0x5d3508a / 0x5d350b5. A self-held weak_ptr dropped during dispose
+    # (weak 2 -> 1) must cause the post-dispose decrement to see 1 and
+    # invoke _M_destroy().
+    class SelfWeakDrop(Control):
+        def dispose(self):
+            super().dispose()
+            self.weak -= 1
+
+    c1 = SelfWeakDrop(1, 2)
+    release_entry(c1, single_threaded=True)
+    assert (c1.use, c1.weak) == (0, 0)
+    assert c1.dispose_calls == 1 and c1.destroy_calls == 1
+    assert c1.call_order == ["dispose", "destroy"]
+
+    # Conversely, if dispose() adds a weak reference (weak 1 -> 2),
+    # the post-dispose decrement lands at 1 and must NOT call destroy().
+    class SelfWeakAdd(Control):
+        def dispose(self):
+            super().dispose()
+            self.weak += 1
+
+    c2 = SelfWeakAdd(9, 1)
+    dispose_helper(c2)
+    assert (c2.use, c2.weak) == (9, 1)
+    assert c2.dispose_calls == 1 and c2.destroy_calls == 0
+
+
 def test_free_sizes():
     assert free_size(0) == 8  # empty table: header only
     assert free_size(3) == 56
@@ -253,6 +282,7 @@ TESTS = [
     test_release_use_one_with_weak_left,
     test_release_use_zero_wraps,
     test_dispose_helper_weak_paths,
+    test_dispose_helper_reads_weak_after_dispose,
     test_free_sizes,
     test_header_count_read_at_qword_width,
     test_hw_exact_integer_refused_before_mutation,
