@@ -1,0 +1,15 @@
+[package]
+name = "eth_probe"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+ethabi = "=18.0.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[patch.crates-io]
+ethabi = { path = "../z_vendor/ethabi" }
