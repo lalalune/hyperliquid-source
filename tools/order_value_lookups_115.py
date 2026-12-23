@@ -902,6 +902,8 @@ def damage_rows(image, entries):
 # ---------------------------------------------------------------- evidence
 
 def function_rows(image):
+    if not all(callable(getattr(image, name, None)) for name in ('fde_of', 'file_offset', 'fetch')) or type(getattr(image, 'data', None)) is not bytearray:
+        raise ValueError('function_rows requires an exact image')
     rows = []
     for body, start in BODIES:
         lo, hi = body_extent(image, start)
@@ -911,6 +913,8 @@ def function_rows(image):
 
 
 def site_rows(image):
+    if not all(callable(getattr(image, name, None)) for name in ('fde_of', 'fetch')) or type(getattr(image, 'data', None)) is not bytearray:
+        raise ValueError('site_rows requires an exact image')
     rows = []
     for body, start in BODIES:
         lo, hi = body_extent(image, start)
@@ -920,6 +924,8 @@ def site_rows(image):
 
 
 def slot_rows(image):
+    if not callable(getattr(image, 'fde_of', None)) or type(getattr(image, 'slots', None)) is not dict or type(getattr(image, 'sections', None)) is not dict or type(getattr(image, 'data', None)) is not bytearray:
+        raise ValueError('slot_rows requires an exact image')
     d = default_record(image)
     rows = [f"{SLOT_DEFAULT:#x}\trelative\t{d:#x}\tpointer to the shared default record; Once word at +0x40 is {initial_once_byte(image)} in the file",
             f"{SLOT_PANIC:#x}\trelative\t{image.slots[SLOT_PANIC]:#x}\tbounds-check panic helper",
@@ -943,6 +949,12 @@ def digest(blob):
 
 
 def generate(out):
+    if type(out) is not pathlib.Path or not str(out):
+        raise ValueError('generate requires an exact out path')
+    try:
+        str(out).encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('generate requires an exact out path')
     data = bytearray(TARGET.read_bytes())
     if digest(data) != SHA256:
         fail("input binary digest differs from node #115")
