@@ -207,5 +207,32 @@ class DeletedFieldControls(unittest.TestCase):
             with self.assertRaises(ValueError):
                 call(img)
 
+
+class Surrogate1145Test(unittest.TestCase):
+    def test_refuses_malformed_input_1145(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(T.ToolError, "generate"):
+            T.generate(T.pathlib.Path('\ud800'))
+        with self.assertRaisesRegex(T.ToolError, "generate"):
+            T.generate('')
+        with self.assertRaisesRegex(T.ToolError, "generate"):
+            T.generate('\ud800')
+        with self.assertRaisesRegex(T.ToolError, "generate"):
+            T.generate('out', n=-1)
+        with self.assertRaisesRegex(T.ToolError, "generate"):
+            T.generate('out', n=True)
+        with self.assertRaisesRegex(T.ToolError, "generate"):
+            T.generate('out', controls='\ud800')
+        with self.assertRaisesRegex(T.ToolError, "main"):
+            T.main(['\ud800'])
+        with self.assertRaisesRegex(T.ToolError, "main"):
+            T.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(T.ToolError, "main"):
+            T.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            T.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
 if __name__ == "__main__":
     unittest.main()
