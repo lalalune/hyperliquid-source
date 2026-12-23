@@ -9,11 +9,11 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 ELF = ROOT / "artifacts/node/115/hl-node"
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-TARGETS = [("run_inline", 0x35c4d00, 0x35c4ea7)]
+TARGETS = [("run_inline", 0x35c4d00, 0x35c4ea7), ("join_context28_$u7b$$u7b$closure", 0x35cf520, 0x35cfa05), ("rayon_core..job..Job$GT$7execute", 0x3718110, 0x371841d), ("rayon..iter..chain..Chain$LT$A$C$B$GT$$u20$as$u20$rayon..iter..ParallelIterator$GT$15drive_unindexed", 0x44ec310, 0x44ec402)]
 EXPECT = {}
 Q = chr(39)
 RECORDS, BODIES = [], bytearray()
-RTYPE = {"R_X86_64_PC32": 2, "R_X86_64_PLT32": 4, "R_X86_64_GOTPCREL": 9}
+RTYPE = {"R_X86_64_PC32": 2, "R_X86_64_PLT32": 4, "R_X86_64_GOTPCREL": 9, "R_X86_64_TPOFF32": 23}
 
 
 def sh(*a, **k):
@@ -166,12 +166,21 @@ def compare(d, blob, sg, syms, PAT, S, E):
     for off, ty, name, add in rel:
         tv = int.from_bytes(t[off:off + 4], "little", signed=True)
         dest = S + off + 4 + tv
+        if ty == "R_X86_64_TPOFF32":
+            RECORDS[-1]["destinations"].append(dict(offset=off, type=ty, target="fs:%d" % tv, symbol=name[:120]))
+            print("  %#05x %-17s -> fs:%d  %s  (thread-local offset; not compared)" % (off, ty, tv, name[:90]))
+            continue
         dm = sh("c++filt", input=name).strip()
         note = ""
         if off in EXPECT.get(S, {}):
             assert EXPECT[S][off][0] in name and dest == EXPECT[S][off][1], (hex(off), name, hex(dest))
             note = "expected"
-        if ty == "R_X86_64_PC32" and name in syms:
+        if ty == "R_X86_64_PC32" and name in syms and syms[name][1].startswith(".text"):
+            note = "function address (lea)"
+            ty_code = True
+        else:
+            ty_code = False
+        if ty == "R_X86_64_PC32" and name in syms and not ty_code:
             dobj, dsec, val, n = syms[name]
             whole = secbytes(dobj, dsec, d)
             n = n or len(whole) - val
@@ -182,19 +191,27 @@ def compare(d, blob, sg, syms, PAT, S, E):
             if dmask:
                 assert n == 24 and dmask == set(range(8)), name
                 r = [r for r in relocs(dobj, dsec) if r[0] == val][0]
-                sobj, ssec, sval, _ = syms[r[2]] if r[2] in syms else (dobj, r[2], 0, 0)
+                own = {}
+                for l in sh("objdump", "-t", dobj).splitlines():
+                    m = re.match(r"^([0-9a-f]{16}) .{7} (\S+)\s+([0-9a-f]{16})\s+(?:\.hidden\s+)?(\S+)", l)
+                    if m and m.group(2) != "*UND*":
+                        own[m.group(4)] = (dobj, m.group(2), int(m.group(1), 16), int(m.group(3), 16))
+                sobj, ssec, sval, _ = own.get(r[2]) or syms.get(r[2]) or (dobj, r[2], 0, 0)
                 clen = int.from_bytes(cd[8:16], "little")
                 cpath = secbytes(sobj, ssec, d)[sval + r[3]:sval + r[3] + clen].decode()
                 tptr = [int(x.split()[-1], 16) for x in RELATIVE if int(x.split()[0], 16) == tgt][0]
                 tpath = read(blob, sg, tptr, int.from_bytes(td[8:16], "little")).decode()
-                ctail, ttail = cpath.split("rayon-core-1.12.1/", 1)[1], tpath.split("z_vendor/rayon-core/", 1)[1]
+                cm = re.search(r"/([a-z-]+?)-[0-9][0-9.]*/(src/.*)$", cpath)
+                tm = re.search(r"z_vendor/([^/]+)/(src/.*)$", tpath)
+                assert cm and tm and cm.group(1) == tm.group(1), (cpath, tpath)
+                ctail, ttail = cm.group(1) + "/" + cm.group(2), tm.group(1) + "/" + tm.group(2)
                 assert cd[16:] == td[16:] and ctail == ttail, (name, cpath, tpath)
                 note = "Location %s:%d:%d (target %s; path pointer and length masked)" % (ctail, int.from_bytes(td[16:20], "little"), int.from_bytes(td[20:24], "little"), tpath)
             else:
                 assert cd == td, name
                 note = "data %d bytes equal %s" % (n, bytes(cd))
             dest = tgt
-        if ty in ("R_X86_64_PLT32", "R_X86_64_GOTPCREL"):
+        if ty in ("R_X86_64_PLT32", "R_X86_64_GOTPCREL") or ty_code:
             fn = dest
             if ty == "R_X86_64_GOTPCREL":
                 slot = [x for x in RELATIVE if int(x.split()[0], 16) == dest]
