@@ -328,12 +328,17 @@ def bloom_insert(words, first, num_probes, data):
     set two bits in word (first_mix ^ i), where the bit
     positions come from the rolling hash (low 6 bits and
     bits 6..11), the hash rolling right by 12 each probe.
+    The loop is bottom-tested on the +0x4 dword, so probe 0
+    always runs, even when num_probes reads as 0.
     `words` is a dict index -> u64, standing in for the
     filter's word array (sparse, so any index is valid)."""
     h = hash32(data, HASH32_SEED)
     mix_hi = (((first & MASK32) * h) & MASK64) >> 32
     state = (h * GOLDEN64) & MASK64
-    for i in range(num_probes):
+    # 0x5f0eed9/0x5f0ebb8/0x5f0f0ee/0x5f0f24c enter the body before any count
+    # check; cmp 0x4(%rbp),%esi with jb (0x5f0ef17, 0x5f0ec06,
+    # 0x5f0f127, 0x5f0f29a) only decides on a further probe.
+    for i in range(max(num_probes & MASK32, 1)):
         index = (mix_hi ^ i) & MASK64
         bits = ((1 << (state & 63)) | (1 << ((state >> 6) & 63)))
         words[index] = words.get(index, 0) | bits
