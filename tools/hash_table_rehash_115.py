@@ -106,11 +106,14 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
     Two-argument callers supply no policy change to undo. An explicitly
     supplied None, like any opaque policy value, is a valid snapshot.
     """
+    # Refusal messages never interpolate the rejected value: a
+    # raising __repr__ would escape as that error instead of
+    # the model's ValueError refusal (all sites below).
     if type(table) is not Table:
         # Exact Table only: a subclass/duck table can spell the
         # embedded-slot flag (and head) through properties, so the
         # value deciding freed_old_array is not the stored flag.
-        raise ValueError("table %r is not an exact Table" % (table,))
+        raise ValueError("table is not an exact Table")
     embedded = table.embedded
     if type(embedded) is not bool:
         # The embedded flag records whether buckets is the +0x30
@@ -119,8 +122,7 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
         # and 0/None/[] free the embedded slot. Snapshot it here,
         # before allocation failure can restore field_0x28 or the
         # list is detached, and decide `freed` from the snapshot.
-        raise ValueError(
-            "embedded flag %r is not an exact bool" % (embedded,))
+        raise ValueError("embedded flag is not an exact bool")
     # The old array (+0x00) and its count (+0x08) decide the sized
     # delete[] (old_count * 8 bytes) and, with `embedded`, whether
     # it runs at all. Neither was read: a str/dict/list-subclass
@@ -134,16 +136,14 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
     buckets = table.buckets
     old_count = table.bucket_count
     if type(buckets) is not list:
-        raise ValueError(
-            "old buckets %r is not an exact list" % (buckets,))
+        raise ValueError("old buckets is not an exact list")
     if type(old_count) is not int:
         raise ValueError(
-            "old bucket count %r is not an integer qword"
-            % (old_count,))
+            "old bucket count is not an integer qword")
     if len(buckets) != old_count & MASK64:
         raise ValueError(
-            "old bucket count %r does not match %d slots"
-            % (old_count, len(buckets)))
+            "old bucket count does not match %d slots"
+            % len(buckets))
     if embedded and len(buckets) != 1:
         raise ValueError(
             "embedded old array has %d slots, not the single +0x30 "
@@ -154,8 +154,7 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
         # of 2 can reach the count==1 embedded path and a spelling of
         # 2**61 can mask under the BadArrayNewLength threshold. Bool
         # is a subclass spelling and is refused by the same check.
-        raise ValueError(
-            "bucket count %r is not an integer qword" % (new_count,))
+        raise ValueError("bucket count is not an integer qword")
     new_count &= MASK64
     if new_count == 1:
         new_buckets = [None]
@@ -189,7 +188,7 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
             # assignment left rehash returning success over a
             # chain that never took the splice. Refuse during
             # collection, before the list is detached.
-            raise ValueError("node %r is not an exact Node" % (cur,))
+            raise ValueError("node is not an exact Node")
         if id(cur) in seen:
             raise ValueError("node list does not terminate")
         seen.add(id(cur))
@@ -206,8 +205,7 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
             # but an int subclass masks through its own __and__, so
             # the bucketed value (hash & MASK64) % new_count is not
             # the validated hash the snapshot above exists to pin.
-            raise ValueError(
-                "hash code %r is not an integer qword" % (hash_code,))
+            raise ValueError("hash code is not an integer qword")
         nodes.append((cur, hash_code & MASK64))
         cur = cur.next
 
