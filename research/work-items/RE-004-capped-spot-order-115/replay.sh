@@ -11,7 +11,7 @@ RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --locked --offline -j4 -
 d=work/address8/x86_64-unknown-linux-gnu/release/deps
 libs=("$d"/libtikv_jemallocator-*.rlib)
 test "${#libs[@]}" = 1
-flags=(--edition 2021 --crate-name probe -Copt-level=3 -Ccodegen-units=4 -Coverflow-checks=yes
+flags=(--remap-path-prefix "$p/=" --edition 2021 --crate-name probe -Copt-level=3 -Ccodegen-units=4 -Coverflow-checks=yes
        -L "dependency=$d" --extern "tikv_jemallocator=${libs[0]}" -Cllvm-args=-threads=1)
 for build in first second; do
     dir="$out/$build"
