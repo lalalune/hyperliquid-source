@@ -135,3 +135,19 @@ left for maintainers.
 - `find_norm` `0x609a410` callers: `0x609b190` (in FDE
   `0x609a740..0x609b6f3`), `0x609e5bf` and `0x609ea72` (both inside
   `find_entry` `0x609e510`).
+
+## Evidence
+
+- `excerpts/host.txt`:
+  - `60779b4: 80 7c 24 30 00 cmpb $0x0,0x30(%rsp)` (byte-width Status code test)
+  - `6077bbb: 48 b8 01 00 00 00 01 00 00 00 movabs $0x100000001,%rax` (packed `(1, 1)` fast path)
+- `excerpts/translator.txt`:
+  - `6076c2e: 80 7c 24 40 00 cmpb $0x0,0x40(%rsp)`
+  - `6077315: f0 0f c1 01 lock xadd %eax,(%rcx)` (32-bit dword refcount update)
+- `excerpts/creator.txt`:
+  - `6071c2b: movabs $0x100000001,%rax`, `6071ca5: lock xadd %eax,(%rcx)`
+
+## Model update
+
+- `Status.is_ok()` in `tools/registry_create_115.py` now tests `self.code` at 8-bit width (`& 0xFF`).
+- `CountedPtr.release()` now implements the `(1, 1)` (`0x100000001`) fast-path zeroing before dispose, 32-bit dword wrapping of `use_count`/`weak_count`, and post-dispose `weak_count` reload.
