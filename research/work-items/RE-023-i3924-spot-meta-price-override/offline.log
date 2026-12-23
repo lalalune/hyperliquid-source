@@ -1,0 +1,10 @@
+$ python3 research/work-items/RE-023-i3924-spot-meta-price-override/verify.py --write
+rebuilt: 1 functions equal the committed bodies
+0x3c48800..0x3c48912   274 B,   2 relocation fields, 1 unproven: equal outside relocations
+    unproven +0xfc call -> 0x64e7168 (rebuilt: _ZN2mt4Meta20usdc_wei_per_base_sz17he1a5b91d72936cc0E)
+OK: 1 functions, 274 bytes, 2 relocation fields, 1 destinations with unproven content
+$ python3 research/work-items/RE-023-i3924-spot-meta-price-override/verify.py --build
+rebuilt: 1 functions equal the committed bodies
+0x3c48800..0x3c48912   274 B,   2 relocation fields, 1 unproven: equal outside relocations
+    unproven +0xfc call -> 0x64e7168 (rebuilt: _ZN2mt4Meta20usdc_wei_per_base_sz17he1a5b91d72936cc0E)
+OK: 1 functions, 274 bytes, 2 relocation fields, 1 destinations with unproven content
