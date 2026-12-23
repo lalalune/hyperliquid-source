@@ -188,6 +188,55 @@ impl HistoryMapRepr {
         }
     }
 
+    /// Publish a valid sorted ring row, then keep the newest fifty keys.
+    /// A missing key at length >=64 needs the promotion path. Leave the
+    /// descriptor unchanged on that path or on invalid input.
+    pub fn publish_ring_row(
+        &mut self,
+        key: u64,
+        digest: Digest,
+    ) -> Option<(Option<Digest>, Option<u64>)> {
+        let Self::VecDeque { cap, head, entries } = self else {
+            return None;
+        };
+        let len = entries.len() as u64;
+        if *cap > (isize::MAX as u64) / 40
+            || len > *cap
+            || *head >= (*cap).max(1)
+            || entries.windows(2).any(|w| w[0].0 >= w[1].0)
+        {
+            return None;
+        }
+        let previous = match entries.binary_search_by_key(&key, |row| row.0) {
+            Ok(at) => Some(std::mem::replace(&mut entries[at].1, digest)),
+            Err(_) if len >= 64 => return None,
+            Err(at) => {
+                if len == *cap {
+                    // 0x57fdec0 relocates the high span on a tie.
+                    *cap = (2 * len).max(4);
+                    if *head != 0 && len - *head <= *head {
+                        *head += *cap - len;
+                    }
+                }
+                // 0x57ed870 shifts the prefix for equal distances.
+                if at <= entries.len() - at {
+                    *head = if *head == 0 { *cap - 1 } else { *head - 1 };
+                }
+                entries.insert(at, (key, digest));
+                None
+            }
+        };
+        let cutoff = if entries.len() > 50 {
+            let at = entries.len() - 50;
+            let cutoff = entries[at].0;
+            *self = Self::packed(entries.split_off(at));
+            Some(cutoff)
+        } else {
+            None
+        };
+        Some((previous, cutoff))
+    }
+
     /// Apply the tree arms at 0x5a03fa0 and 0x5a046f0, including the
     /// post-write retention check. Same shape requirements as write_tree_row.
     /// Return the old digest and the cutoff key used, if any.
