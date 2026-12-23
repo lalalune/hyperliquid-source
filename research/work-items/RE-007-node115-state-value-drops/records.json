@@ -1,0 +1,2216 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "captured_binary_executed": false,
+ "records": [
+  {
+   "id": "node115-state-value-drops-242c100",
+   "start": 37929216,
+   "end": 37930209,
+   "instance": "core (rustc 1.95.0) drop_in_place of an order-book value: a B-tree, an optional B-tree, three vectors (elements of 0x278 bytes) and a map of vectors (layout stand-ins)",
+   "probe_symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCs8czd2dY7mpW_9statedrop4book4BookEBK_",
+   "same_code": [
+    "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCs8czd2dY7mpW_9statedrop4book4BookEBK_"
+   ],
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCs8czd2dY7mpW_9statedrop4book4BookEBK_",
+   "source_offset": 0,
+   "source_body_sha256": "dcf0fbbee229ccf5396c805f39f4f52f99079b54a81b1c6ec8f8effbac669c76",
+   "relocations": [
+    {
+     "offset": 135,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 263,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 296,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 324,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 363,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 392,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 581,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 663,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 697,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 724,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 743,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 882,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 900,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 925,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 934,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 963,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 975,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 983,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 989,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 135,
+     "outcome": "registered",
+     "detail": "callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryAyj4_E10dying_nex; destination 0x2447f90 is registered window node115-w20-sysroot-mono-2447f90; the probe's own callee compiles to a different body: callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryAyj4_E10dying_nex: length 938 vs 958",
+     "symbol": "",
+     "field_target": 38043536,
+     "window": "node115-w20-sysroot-mono-2447f90"
+    },
+    {
+     "offset": 263,
+     "outcome": "registered",
+     "detail": "callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryAyj4_E10dying_nex; destination 0x2447f90 is registered window node115-w20-sysroot-mono-2447f90; the probe's own callee compiles to a different body: callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryAyj4_E10dying_nex: length 938 vs 958",
+     "symbol": "",
+     "field_target": 38043536,
+     "window": "node115-w20-sysroot-mono-2447f90"
+    },
+    {
+     "offset": 296,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 324,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_23007c0; destination 0x23007c0 is that address",
+     "symbol": "n115_23007c0",
+     "field_target": 36702144,
+     "named": 36702144
+    },
+    {
+     "offset": 363,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 392,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 581,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 663,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 697,
+     "outcome": "registered",
+     "detail": "callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_INtNtBb_3vec; destination 0x24432e0 is registered window node115-w20-sysroot-mono-24432e0; the probe's own callee compiles to a different body: callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_INtNtBb_3vec: 770 bytes differ",
+     "symbol": "",
+     "field_target": 38023904,
+     "window": "node115-w20-sysroot-mono-24432e0"
+    },
+    {
+     "offset": 724,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 743,
+     "outcome": "registered",
+     "detail": "callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_INtNtBb_3vec; destination 0x24432e0 is registered window node115-w20-sysroot-mono-24432e0; the probe's own callee compiles to a different body: callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_INtNtBb_3vec: 770 bytes differ",
+     "symbol": "",
+     "field_target": 38023904,
+     "window": "node115-w20-sysroot-mono-24432e0"
+    },
+    {
+     "offset": 882,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 900,
+     "outcome": "equal",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_6option6OptionINtNtNtNtCslNYArtu3iFV_",
+     "symbol": "",
+     "field_target": 37918816
+    },
+    {
+     "offset": 925,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 934,
+     "outcome": "equal",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecNtNtCs8czd2d",
+     "symbol": "",
+     "field_target": 37923168
+    },
+    {
+     "offset": 963,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 975,
+     "outcome": "equal",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCs8czd2dY7mpW_9statedrop5L1MapAhj14_INtNtC",
+     "symbol": "",
+     "field_target": 37925536
+    },
+    {
+     "offset": 983,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 989,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-state-value-drops-242e2e0",
+   "start": 37937888,
+   "end": 37938881,
+   "instance": "core (rustc 1.95.0) drop_in_place of an order-book value: a B-tree, an optional B-tree, three vectors (elements of 0x288 bytes) and a map of vectors (layout stand-ins)",
+   "probe_symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCs6IFhLLuFoPj_9statedrop4book4BookEBK_",
+   "same_code": [
+    "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCs6IFhLLuFoPj_9statedrop4book4BookEBK_"
+   ],
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCs6IFhLLuFoPj_9statedrop4book4BookEBK_",
+   "source_offset": 993,
+   "source_body_sha256": "48bc4dbe67130092d328c73f00dd79cf329a1899ba55eec19bd8e94868cd8320",
+   "relocations": [
+    {
+     "offset": 135,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 263,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 296,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 324,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 363,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 392,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 581,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 663,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 697,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 724,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 743,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 882,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 900,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 925,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 934,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 963,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 975,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 983,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 989,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 135,
+     "outcome": "registered",
+     "detail": "callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryAyj4_E10dying_nex; destination 0x2447f90 is registered window node115-w20-sysroot-mono-2447f90; the probe's own callee compiles to a different body: callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryAyj4_E10dying_nex: length 938 vs 958",
+     "symbol": "",
+     "field_target": 38043536,
+     "window": "node115-w20-sysroot-mono-2447f90"
+    },
+    {
+     "offset": 263,
+     "outcome": "registered",
+     "detail": "callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryAyj4_E10dying_nex; destination 0x2447f90 is registered window node115-w20-sysroot-mono-2447f90; the probe's own callee compiles to a different body: callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryAyj4_E10dying_nex: length 938 vs 958",
+     "symbol": "",
+     "field_target": 38043536,
+     "window": "node115-w20-sysroot-mono-2447f90"
+    },
+    {
+     "offset": 296,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 324,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_23023a0; destination 0x23023a0 is that address",
+     "symbol": "n115_23023a0",
+     "field_target": 36709280,
+     "named": 36709280
+    },
+    {
+     "offset": 363,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 392,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 581,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 663,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 697,
+     "outcome": "registered",
+     "detail": "callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_INtNtBb_3vec; destination 0x24432e0 is registered window node115-w20-sysroot-mono-24432e0; the probe's own callee compiles to a different body: callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_INtNtBb_3vec: 770 bytes differ",
+     "symbol": "",
+     "field_target": 38023904,
+     "window": "node115-w20-sysroot-mono-24432e0"
+    },
+    {
+     "offset": 724,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 743,
+     "outcome": "registered",
+     "detail": "callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_INtNtBb_3vec; destination 0x24432e0 is registered window node115-w20-sysroot-mono-24432e0; the probe's own callee compiles to a different body: callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_INtNtBb_3vec: 770 bytes differ",
+     "symbol": "",
+     "field_target": 38023904,
+     "window": "node115-w20-sysroot-mono-24432e0"
+    },
+    {
+     "offset": 882,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 900,
+     "outcome": "equal",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_6option6OptionINtNtNtNtCslNYArtu3iFV_",
+     "symbol": "",
+     "field_target": 37918816
+    },
+    {
+     "offset": 925,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 934,
+     "outcome": "equal",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecNtNtCs6IFhLL",
+     "symbol": "",
+     "field_target": 37931808
+    },
+    {
+     "offset": 963,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 975,
+     "outcome": "equal",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCs6IFhLLuFoPj_9statedrop5L1MapAhj14_INtNtC",
+     "symbol": "",
+     "field_target": 37925536
+    },
+    {
+     "offset": 983,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 989,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-state-value-drops-266cb20",
+   "start": 40291104,
+   "end": 40292025,
+   "instance": "alloc (rustc 1.95.0) DedupSortedIter::next over owned rows with a (u64, 20-byte) key and a pair of maps in the value (layout stand-ins)",
+   "probe_symbol": "_RNvXs_NtNtNtCslNYArtu3iFV_5alloc11collections5btree17dedup_sorted_iterINtB4_15DedupSortedIterNtNtCsfH9VOKnA7nd_9statedrop5dedup3KeyTINtB1x_5L1MapyAyjc_EINtB1x_3ModINtNtB8_9vec_deque8VecDequeAyj9_ENtB1v_8M2477960EEINtNtNtBa_3vec9into_iter8IntoIterTB1t_B25_EEENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB1x_",
+   "same_code": [
+    "_RNvXs_NtNtNtCslNYArtu3iFV_5alloc11collections5btree17dedup_sorted_iterINtB4_15DedupSortedIterNtNtCsfH9VOKnA7nd_9statedrop5dedup3KeyTINtB1x_5L1MapyAyjc_EINtB1x_3ModINtNtB8_9vec_deque8VecDequeAyj9_ENtB1v_8M2477960EEINtNtNtBa_3vec9into_iter8IntoIterTB1t_B25_EEENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB1x_"
+   ],
+   "symbol": "_RNvXs_NtNtNtCslNYArtu3iFV_5alloc11collections5btree17dedup_sorted_iterINtB4_15DedupSortedIterNtNtCsfH9VOKnA7nd_9statedrop5dedup3KeyTINtB1x_5L1MapyAyjc_EINtB1x_3ModINtNtB8_9vec_deque8VecDequeAyj9_ENtB1v_8M2477960EEINtNtNtBa_3vec9into_iter8IntoIterTB1t_B25_EEENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB1x_",
+   "source_offset": 1986,
+   "source_body_sha256": "f5d10f34cad766c83c457030ecbed6a810e78d35a26cdd3b180eecc85d4efb22",
+   "relocations": [
+    {
+     "offset": 105,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 677,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 711,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 774,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 903,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 911,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 917,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 105,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2477960; destination 0x2477960 is that address",
+     "symbol": "n115_2477960",
+     "field_target": 38238560,
+     "named": 38238560
+    },
+    {
+     "offset": 677,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 711,
+     "outcome": "registered",
+     "detail": "callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryAyjc_E10dying_nex; destination 0x24444f0 is registered window node115-w20-sysroot-mono-24444f0; the probe's own callee compiles to a different body: callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryAyjc_E10dying_nex: length 938 vs 942",
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryAyjc_E10dying_nextCsfH9VOKnA7nd_9statedrop",
+     "field_target": 38028528,
+     "window": "node115-w20-sysroot-mono-24444f0"
+    },
+    {
+     "offset": 774,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 903,
+     "outcome": "equal",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCsfH9VOKnA7nd_9statedrop3ModINtNtNtCslNYAr",
+     "symbol": "",
+     "field_target": 40542208
+    },
+    {
+     "offset": 911,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 917,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-state-value-drops-29ee570",
+   "start": 43967856,
+   "end": 43969176,
+   "instance": "core (rustc 1.95.0) drop_in_place of an information value: five vectors, a ring-or-B-tree map, a B-tree and two nested values (layout stand-ins)",
+   "probe_symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCs9ABuOYdjK8m_9statedrop4info4InfoEBK_",
+   "same_code": [
+    "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCs9ABuOYdjK8m_9statedrop4info4InfoEBK_"
+   ],
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCs9ABuOYdjK8m_9statedrop4info4InfoEBK_",
+   "source_offset": 2907,
+   "source_body_sha256": "16b1243138099b5cd02fca0aeaddc591bda3a9b2b2997f5d77a61d1c94268284",
+   "relocations": [
+    {
+     "offset": 43,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 124,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 154,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 217,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 273,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 308,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 320,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 351,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 555,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 631,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 667,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 694,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 739,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 758,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 788,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 853,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 958,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 985,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 999,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1118,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1170,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1205,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1217,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1248,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1260,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1269,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1281,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1296,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1304,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1310,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1316,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 43,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 124,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 154,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 217,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 273,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_230af10; destination 0x230af10 is that address",
+     "symbol": "n115_230af10",
+     "field_target": 36744976,
+     "named": 36744976
+    },
+    {
+     "offset": 308,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 320,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_29ef6b0; destination 0x29ef6b0 is that address",
+     "symbol": "n115_29ef6b0",
+     "field_target": 43972272,
+     "named": 43972272
+    },
+    {
+     "offset": 351,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 555,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 631,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 667,
+     "outcome": "registered",
+     "detail": "callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtCs9ABuOYdjK8m; destination 0x2449d10 is registered window node115-w20-sysroot-mono-2449d10; the probe's own callee compiles to a different body: callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtCs9ABuOYdjK8m: 770 bytes differ",
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtCs9ABuOYdjK8m_9statedrop4info3V78E10dying_nextB1c_",
+     "field_target": 38051088,
+     "window": "node115-w20-sysroot-mono-2449d10"
+    },
+    {
+     "offset": 694,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 739,
+     "outcome": "registered",
+     "detail": "callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtCs9ABuOYdjK8m; destination 0x2449d10 is registered window node115-w20-sysroot-mono-2449d10; the probe's own callee compiles to a different body: callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtCs9ABuOYdjK8m: 770 bytes differ",
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtCs9ABuOYdjK8m_9statedrop4info3V78E10dying_nextB1c_",
+     "field_target": 38051088,
+     "window": "node115-w20-sysroot-mono-2449d10"
+    },
+    {
+     "offset": 758,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_29f4240; destination 0x29f4240 is that address",
+     "symbol": "n115_29f4240",
+     "field_target": 43991616,
+     "named": 43991616
+    },
+    {
+     "offset": 788,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 853,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 958,
+     "outcome": "registered",
+     "detail": "callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_NtNtBb_6stri; destination 0x24495b0 is registered window node115-w20-sysroot-mono-24495b0; the probe's own callee compiles to a different body: callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_NtNtBb_6stri: 774 bytes differ",
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_NtNtBb_6string6StringE10dying_nextCs9ABuOYdjK8m_9statedrop",
+     "field_target": 38049200,
+     "window": "node115-w20-sysroot-mono-24495b0"
+    },
+    {
+     "offset": 985,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 999,
+     "outcome": "registered",
+     "detail": "callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_NtNtBb_6stri; destination 0x24495b0 is registered window node115-w20-sysroot-mono-24495b0; the probe's own callee compiles to a different body: callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_NtNtBb_6stri: 774 bytes differ",
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_NtNtBb_6string6StringE10dying_nextCs9ABuOYdjK8m_9statedrop",
+     "field_target": 38049200,
+     "window": "node115-w20-sysroot-mono-24495b0"
+    },
+    {
+     "offset": 1118,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1170,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_230af10; destination 0x230af10 is that address",
+     "symbol": "n115_230af10",
+     "field_target": 36744976,
+     "named": 36744976
+    },
+    {
+     "offset": 1205,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1217,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_29ef6b0; destination 0x29ef6b0 is that address",
+     "symbol": "n115_29ef6b0",
+     "field_target": 43972272,
+     "named": 43972272
+    },
+    {
+     "offset": 1248,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1260,
+     "outcome": "equal",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCs9ABuOYdjK8m_9statedrop5L1MapyNtNtBJ_4inf",
+     "symbol": "",
+     "field_target": 43991120
+    },
+    {
+     "offset": 1269,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_29f4240; destination 0x29f4240 is that address",
+     "symbol": "n115_29f4240",
+     "field_target": 43991616,
+     "named": 43991616
+    },
+    {
+     "offset": 1281,
+     "outcome": "equal",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecNtNtCs9ABuOY",
+     "symbol": "",
+     "field_target": 43989088
+    },
+    {
+     "offset": 1296,
+     "outcome": "equal",
+     "detail": "callee _RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapAhj14_NtNtB8_6string6",
+     "symbol": "_RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapAhj14_NtNtB8_6string6StringENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCs9ABuOYdjK8m_9statedrop",
+     "field_target": 38219088
+    },
+    {
+     "offset": 1304,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 1310,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1316,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-state-value-drops-4d5db60",
+   "start": 81124192,
+   "end": 81125113,
+   "instance": "alloc (rustc 1.95.0) DedupSortedIter::next over owned rows with a (u64, 20-byte) key and a pair of maps in the value (layout stand-ins)",
+   "probe_symbol": "_RNvXs_NtNtNtCslNYArtu3iFV_5alloc11collections5btree17dedup_sorted_iterINtB4_15DedupSortedIterNtNtCsfH9VOKnA7nd_9statedrop5dedup3KeyTINtB1x_5L1MapyAyjc_EINtB1x_3ModINtNtB8_9vec_deque8VecDequeAyj9_ENtB1v_8M2477960EEINtNtNtBa_3vec9into_iter8IntoIterTB1t_B25_EEENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB1x_",
+   "same_code": [
+    "_RNvXs_NtNtNtCslNYArtu3iFV_5alloc11collections5btree17dedup_sorted_iterINtB4_15DedupSortedIterNtNtCsfH9VOKnA7nd_9statedrop5dedup3KeyTINtB1x_5L1MapyAyjc_EINtB1x_3ModINtNtB8_9vec_deque8VecDequeAyj9_ENtB1v_8M2477960EEINtNtNtBa_3vec9into_iter8IntoIterTB1t_B25_EEENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB1x_"
+   ],
+   "symbol": "_RNvXs_NtNtNtCslNYArtu3iFV_5alloc11collections5btree17dedup_sorted_iterINtB4_15DedupSortedIterNtNtCsfH9VOKnA7nd_9statedrop5dedup3KeyTINtB1x_5L1MapyAyjc_EINtB1x_3ModINtNtB8_9vec_deque8VecDequeAyj9_ENtB1v_8M2477960EEINtNtNtBa_3vec9into_iter8IntoIterTB1t_B25_EEENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB1x_",
+   "source_offset": 1986,
+   "source_body_sha256": "f5d10f34cad766c83c457030ecbed6a810e78d35a26cdd3b180eecc85d4efb22",
+   "relocations": [
+    {
+     "offset": 105,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 677,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 711,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 774,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 903,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 911,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 917,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 105,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2477960; destination 0x524b280 is another function (window node115-rsc-524b280)",
+     "symbol": "n115_2477960",
+     "field_target": 86291072,
+     "named": 38238560
+    },
+    {
+     "offset": 677,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 711,
+     "outcome": "registered",
+     "detail": "callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryAyjc_E10dying_nex; destination 0x51dfbc0 is registered window node115-w20-sysroot-mono-51dfbc0; the probe's own callee compiles to a different body: callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryAyjc_E10dying_nex: length 938 vs 942",
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryAyjc_E10dying_nextCsfH9VOKnA7nd_9statedrop",
+     "field_target": 85851072,
+     "window": "node115-w20-sysroot-mono-51dfbc0"
+    },
+    {
+     "offset": 774,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 903,
+     "outcome": "equal",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCsfH9VOKnA7nd_9statedrop3ModINtNtNtCslNYAr",
+     "symbol": "",
+     "field_target": 81692944
+    },
+    {
+     "offset": 911,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 917,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-state-value-drops-5954ff0",
+   "start": 93671408,
+   "end": 93672077,
+   "instance": "core (rustc 1.95.0) drop_in_place of the 0xe8-byte value at +0x60 of the clearinghouse element: an IndexMap, two B-trees, a ring-or-B-tree map and a nested value (layout stand-ins)",
+   "probe_symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCsfH9VOKnA7nd_9statedrop6states6StatesEBK_",
+   "same_code": [
+    "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCsfH9VOKnA7nd_9statedrop6states6StatesEBK_"
+   ],
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCsfH9VOKnA7nd_9statedrop6states6StatesEBK_",
+   "source_offset": 4227,
+   "source_body_sha256": "7672e02dbf7c42ee39addf32435972ef35beb7e69b0ea5b1a1436edf925277ca",
+   "relocations": [
+    {
+     "offset": 87,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 129,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 161,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 279,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 323,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 337,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 346,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 455,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 484,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 493,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 499,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 522,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 530,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 592,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 604,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 612,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 627,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 636,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 651,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 659,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 665,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 87,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 129,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_5b20ed0; destination 0x5b20ed0 is that address",
+     "symbol": "n115_5b20ed0",
+     "field_target": 95555280,
+     "named": 95555280
+    },
+    {
+     "offset": 161,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 279,
+     "outcome": "registered",
+     "detail": "callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryAyj4_E10dying_nex; destination 0x51dc470 is registered window node115-w20-sysroot-mono-51dc470; the probe's own callee compiles to a different body: callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryAyj4_E10dying_nex: length 938 vs 958",
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryAyj4_E10dying_nextCsfH9VOKnA7nd_9statedrop",
+     "field_target": 85836912,
+     "window": "node115-w20-sysroot-mono-51dc470"
+    },
+    {
+     "offset": 323,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 337,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_52448f0; destination 0x52448f0 is that address",
+     "symbol": "n115_52448f0",
+     "field_target": 86264048,
+     "named": 86264048
+    },
+    {
+     "offset": 346,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_59576c0; destination 0x59576c0 is that address",
+     "symbol": "n115_59576c0",
+     "field_target": 93681344,
+     "named": 93681344
+    },
+    {
+     "offset": 455,
+     "outcome": "registered",
+     "detail": "callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryAyj4_E10dying_nex; destination 0x51dc470 is registered window node115-w20-sysroot-mono-51dc470; the probe's own callee compiles to a different body: callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryAyj4_E10dying_nex: length 938 vs 958",
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryAyj4_E10dying_nextCsfH9VOKnA7nd_9statedrop",
+     "field_target": 85836912,
+     "window": "node115-w20-sysroot-mono-51dc470"
+    },
+    {
+     "offset": 484,
+     "outcome": "equal",
+     "detail": "data 24 bytes with 1 pointers",
+     "symbol": "anon.68da56b822dc5b1f80b0101762ae5535.3",
+     "field_target": 105507000
+    },
+    {
+     "offset": 493,
+     "outcome": "equal",
+     "detail": "data 24 bytes with 1 pointers",
+     "symbol": "anon.68da56b822dc5b1f80b0101762ae5535.8",
+     "field_target": 105507424
+    },
+    {
+     "offset": 499,
+     "outcome": "equal",
+     "detail": "callee _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "field_target": 105772320
+    },
+    {
+     "offset": 522,
+     "outcome": "equal",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecINtCsbAsmNof",
+     "symbol": "",
+     "field_target": 93620000
+    },
+    {
+     "offset": 530,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 560,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_5b20ed0; destination 0x5b20ed0 is that address",
+     "symbol": "n115_5b20ed0",
+     "field_target": 95555280,
+     "named": 95555280
+    },
+    {
+     "offset": 592,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 604,
+     "outcome": "equal",
+     "detail": "callee _RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapyAyj4_ENtNtNtCsgEmfK2",
+     "symbol": "_RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapyAyj4_ENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCsfH9VOKnA7nd_9statedrop",
+     "field_target": 86254864
+    },
+    {
+     "offset": 612,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 627,
+     "outcome": "equal",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCsfH9VOKnA7nd_9statedrop3ModINtNtNtCslNYAr",
+     "symbol": "",
+     "field_target": 93629648
+    },
+    {
+     "offset": 636,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_59576c0; destination 0x59576c0 is that address",
+     "symbol": "n115_59576c0",
+     "field_target": 93681344,
+     "named": 93681344
+    },
+    {
+     "offset": 651,
+     "outcome": "equal",
+     "detail": "callee _RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapyAyj4_ENtNtNtCsgEmfK2",
+     "symbol": "_RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapyAyj4_ENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCsfH9VOKnA7nd_9statedrop",
+     "field_target": 86254864
+    },
+    {
+     "offset": 659,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 665,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-state-value-drops-59599d0",
+   "start": 93690320,
+   "end": 93691124,
+   "instance": "core (rustc 1.95.0) drop_in_place of an order-state value: two ring-or-B-tree maps in an array, two nested values, a vector of 0x110-byte options and a map (layout stand-ins)",
+   "probe_symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCscOJSpVBzLz5_9statedrop6orders6OrdersEBK_",
+   "same_code": [
+    "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCscOJSpVBzLz5_9statedrop6orders6OrdersEBK_"
+   ],
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCscOJSpVBzLz5_9statedrop6orders6OrdersEBK_",
+   "source_offset": 4896,
+   "source_body_sha256": "79280620cb23b358f1c879a2202b852874c85e1488a1c6f9833fa2ff76a33009",
+   "relocations": [
+    {
+     "offset": 122,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 153,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 187,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 303,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 334,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 368,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 376,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 385,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 418,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 526,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 567,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 579,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 617,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 663,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 671,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 718,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 736,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 744,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 753,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 765,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 780,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 788,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 794,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 800,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 122,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_5859230; destination 0x5859230 is that address",
+     "symbol": "n115_5859230",
+     "field_target": 92639792,
+     "named": 92639792
+    },
+    {
+     "offset": 153,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 187,
+     "outcome": "registered",
+     "detail": "callee _RNvXsy_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryTNtNtCscOJSpVBzLz; destination 0x5252e30 is registered window node115-re006-level-iter-5252e30; the probe's own callee compiles to a different body: callee _RNvXsy_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryTNtNtCscOJSpVBzLz: length 1030 vs 159",
+     "symbol": "_RNvXsy_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryTNtNtCscOJSpVBzLz5_9statedrop6orders4V88aNtB1b_4V88bEENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB1d_",
+     "field_target": 86322736,
+     "window": "node115-re006-level-iter-5252e30"
+    },
+    {
+     "offset": 303,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_5859230; destination 0x5859230 is that address",
+     "symbol": "n115_5859230",
+     "field_target": 92639792,
+     "named": 92639792
+    },
+    {
+     "offset": 334,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 368,
+     "outcome": "registered",
+     "detail": "callee _RNvXsy_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryTNtNtCscOJSpVBzLz; destination 0x5252e30 is registered window node115-re006-level-iter-5252e30; the probe's own callee compiles to a different body: callee _RNvXsy_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryTNtNtCscOJSpVBzLz: length 1030 vs 159",
+     "symbol": "_RNvXsy_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryTNtNtCscOJSpVBzLz5_9statedrop6orders4V88aNtB1b_4V88bEENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB1d_",
+     "field_target": 86322736,
+     "window": "node115-re006-level-iter-5252e30"
+    },
+    {
+     "offset": 376,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_594a950; destination 0x594a950 is that address",
+     "symbol": "n115_594a950",
+     "field_target": 93628752,
+     "named": 93628752
+    },
+    {
+     "offset": 385,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_5954130; destination 0x5954130 is that address",
+     "symbol": "n115_5954130",
+     "field_target": 93667632,
+     "named": 93667632
+    },
+    {
+     "offset": 418,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 526,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 567,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_524c780; destination 0x524c780 is that address",
+     "symbol": "n115_524c780",
+     "field_target": 86296448,
+     "named": 86296448
+    },
+    {
+     "offset": 579,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_585f000; destination 0x585f000 is that address",
+     "symbol": "n115_585f000",
+     "field_target": 92663808,
+     "named": 92663808
+    },
+    {
+     "offset": 617,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 663,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 671,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 718,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 736,
+     "outcome": "equal",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCscOJSpVBzLz5_9statedrop3ModNtNtBJ_6orders",
+     "symbol": "",
+     "field_target": 93691136
+    },
+    {
+     "offset": 744,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_594a950; destination 0x594a950 is that address",
+     "symbol": "n115_594a950",
+     "field_target": 93628752,
+     "named": 93628752
+    },
+    {
+     "offset": 753,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_5954130; destination 0x5954130 is that address",
+     "symbol": "n115_5954130",
+     "field_target": 93667632,
+     "named": 93667632
+    },
+    {
+     "offset": 765,
+     "outcome": "equal",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeTINtNtCslNYArtu3iFV_5alloc3vec3VecINtNtB4_6op",
+     "symbol": "",
+     "field_target": 93609792
+    },
+    {
+     "offset": 780,
+     "outcome": "equal",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCscOJSpVBzLz5_9statedrop3ModNtNtBJ_6orders",
+     "symbol": "",
+     "field_target": 93626160
+    },
+    {
+     "offset": 788,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 794,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 800,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-state-value-drops-5b1bb70",
+   "start": 95533936,
+   "end": 95534731,
+   "instance": "core (rustc 1.95.0) drop_in_place of the 0x130-byte two-variant value of the clearinghouse element, copy that calls the box drop (layout stand-ins)",
+   "probe_symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCslknrfyfa2Xz_9statedrop8A2308660EBI_",
+   "same_code": [
+    "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCslknrfyfa2Xz_9statedrop8A2308660EBI_"
+   ],
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCslknrfyfa2Xz_9statedrop8A2308660EBI_",
+   "source_offset": 5700,
+   "source_body_sha256": "f113c7533fc63755b210969cc376c2e34b8c4fb094169f13a8a4bf0660b38063",
+   "relocations": [
+    {
+     "offset": 47,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 64,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 167,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 179,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 254,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 296,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 317,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 409,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 455,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 567,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 592,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 601,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 607,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 616,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 625,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 631,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 645,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 663,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 697,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 705,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 736,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 748,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 760,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 777,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 785,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 791,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 47,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_246fde0; destination 0x52448f0 is another function (window node115-rust-vendor-w5-rust-alloc-52448f0)",
+     "symbol": "n115_246fde0",
+     "field_target": 86264048,
+     "named": 38206944
+    },
+    {
+     "offset": 64,
+     "outcome": "equal",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc5boxed3BoxNtCslknrfy",
+     "symbol": "",
+     "field_target": 95562368
+    },
+    {
+     "offset": 139,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 167,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 179,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2310cb0; destination 0x5b24fc0 is another function (window node115-xcopy-5b24fc0)",
+     "symbol": "n115_2310cb0",
+     "field_target": 95571904,
+     "named": 36768944
+    },
+    {
+     "offset": 254,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 296,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 317,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 409,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 455,
+     "outcome": "registered",
+     "detail": "callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryyE10dying_nextCsl; destination 0x51db960 is registered window node115-w20-sysroot-mono-51db960; the probe's own callee compiles to a different body: callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryyE10dying_nextCsl: 766 bytes differ",
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryyE10dying_nextCslknrfyfa2Xz_9statedrop",
+     "field_target": 85834080,
+     "window": "node115-w20-sysroot-mono-51db960"
+    },
+    {
+     "offset": 567,
+     "outcome": "registered",
+     "detail": "callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtB7_7set_val9S; destination 0x51e1590 is registered window node115-w20-sysroot-mono-51e1590; the probe's own callee compiles to a different body: callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtB7_7set_val9S: length 834 vs 850",
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtNtB7_7set_val9SetValZSTE10dying_nextCslknrfyfa2Xz_9statedrop",
+     "field_target": 85857680,
+     "window": "node115-w20-sysroot-mono-51e1590"
+    },
+    {
+     "offset": 592,
+     "outcome": "equal",
+     "detail": "data 24 bytes with 1 pointers",
+     "symbol": "anon.584135c0bae2e0b13a3e7ccac14cfa39.3",
+     "field_target": 105507000
+    },
+    {
+     "offset": 601,
+     "outcome": "equal",
+     "detail": "data 24 bytes with 1 pointers",
+     "symbol": "anon.584135c0bae2e0b13a3e7ccac14cfa39.6",
+     "field_target": 105507424
+    },
+    {
+     "offset": 607,
+     "outcome": "equal",
+     "detail": "callee _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "field_target": 105772320
+    },
+    {
+     "offset": 616,
+     "outcome": "equal",
+     "detail": "data 24 bytes with 1 pointers",
+     "symbol": "anon.584135c0bae2e0b13a3e7ccac14cfa39.3",
+     "field_target": 105507000
+    },
+    {
+     "offset": 625,
+     "outcome": "equal",
+     "detail": "data 24 bytes with 1 pointers",
+     "symbol": "anon.584135c0bae2e0b13a3e7ccac14cfa39.6",
+     "field_target": 105507424
+    },
+    {
+     "offset": 631,
+     "outcome": "equal",
+     "detail": "callee _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "field_target": 105772320
+    },
+    {
+     "offset": 645,
+     "outcome": "equal",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCslknrfyfa2Xz_9statedrop5L1MapyyEEBJ_",
+     "symbol": "",
+     "field_target": 95493776
+    },
+    {
+     "offset": 663,
+     "outcome": "equal",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCsbAsmNofx9GI_8indexmap3map8IndexMapyAyj",
+     "symbol": "",
+     "field_target": 95588928
+    },
+    {
+     "offset": 697,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 705,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 736,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 748,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2310cb0; destination 0x5b24fc0 is another function (window node115-xcopy-5b24fc0)",
+     "symbol": "n115_2310cb0",
+     "field_target": 95571904,
+     "named": 36768944
+    },
+    {
+     "offset": 760,
+     "outcome": "equal",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCsbAsmNofx9GI_8indexmap3map8IndexMapyAyj",
+     "symbol": "",
+     "field_target": 95463504
+    },
+    {
+     "offset": 777,
+     "outcome": "equal",
+     "detail": "callee _RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapyNtNtB4_7set_val9SetV",
+     "symbol": "_RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapyNtNtB4_7set_val9SetValZSTENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCslknrfyfa2Xz_9statedrop",
+     "field_target": 86254368
+    },
+    {
+     "offset": 785,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 791,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  }
+ ]
+}
