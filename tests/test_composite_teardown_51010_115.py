@@ -18,6 +18,7 @@ from composite_teardown_51010_115 import (
     DELETE_CALLEE, DESTROY_CALLEE, ELEMENT_STRIDE,
     MEMBER_DELETE_SIZE, CompositeObject, StringField,
     teardown_composite)
+import composite_teardown_51010_115 as _mod0415
 
 CHECKS = []
 
@@ -395,6 +396,49 @@ def test_respelled_stored_field_keys_refused():
           teardown_composite(build())[0] == ("delete", "a", 2))
 
 
+
+def test_pinned_constants_refused_0415():
+    # MEMBER_DELETE_SIZE=0x10 spelled another member
+    # delete size, MASK64=0xffff truncated a heap
+    # capacity+1 delete size, and a rewritten destroy/
+    # delete callee or element stride was spelled as
+    # this teardown's.
+    names = ('DESTROY_CALLEE', 'MEMBER_DELETE_SIZE',
+             'ELEMENT_STRIDE', 'DELETE_CALLEE', 'MASK64')
+    saved = {name: getattr(_mod0415, name) for name in names}
+    try:
+        for field in names:
+            setattr(_mod0415, field, 0)
+            obj = CompositeObject(member="m1")
+            try:
+                teardown_composite(obj)
+            except ValueError as exc:
+                check("not the pinned value" in str(exc),
+                      "tampered %s named" % field)
+            else:
+                raise AssertionError(
+                    "tampered %s accepted" % field)
+            finally:
+                setattr(_mod0415, field, saved[field])
+            check(obj.head_count == 0,
+                  "refused teardown left object untouched")
+        del _mod0415.MEMBER_DELETE_SIZE
+        try:
+            teardown_composite(CompositeObject(member="m1"))
+        except ValueError as exc:
+            check("not the pinned value" in str(exc),
+                  "deleted MEMBER_DELETE_SIZE named")
+        else:
+            raise AssertionError(
+                "deleted MEMBER_DELETE_SIZE accepted")
+    finally:
+        for name, value in saved.items():
+            setattr(_mod0415, name, value)
+    check(teardown_composite(CompositeObject(member="m1"))[:2]
+          == [("destroy", "m1"), ("delete", "m1", 0x290)],
+          "intact constants still tear down")
+
+
 def main():
     test_constants()
     test_empty_object()
@@ -412,6 +456,7 @@ def main():
     test_count_width_and_array_identity()
     test_deleted_fields_refused_before_mutation()
     test_respelled_stored_field_keys_refused()
+    test_pinned_constants_refused_0415()
     print("%d checks pass" % len(CHECKS))
 
 
