@@ -394,3 +394,31 @@ def test_struct_containers_must_be_exact_dicts():
             pass
         else:
             raise AssertionError("malformed struct container accepted")
+
+def test_surrogate_operands_refused_1015():
+    # Surrogate pointers rode into the returned action list and
+    # a surrogate helper label into the refusal message itself;
+    # surrogate node/has_arg4 operands died raw or spelled an arm.
+    for bad in (lambda: reset_helper(0x6000, '\ud800'),
+                lambda: reset_helper('\ud800', "fresh"),
+                lambda: dtor_actions('\ud800'),
+                lambda: factory_path('\ud800'),
+                lambda: materialize_path('\ud800', True),
+                lambda: materialize_path(BitmapNode(), '\ud800')):
+        try:
+            bad()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed operand accepted")
+    try:
+        reset_helper_args('\ud800', {0x08: 0x7000}, None)
+    except ValueError as exc:
+        str(exc).encode("utf-8")
+        assert "unknown reset helper" in str(exc)
+    else:
+        raise AssertionError("malformed helper accepted")
+    assert reset_helper(None, "fresh") == [("store", "fresh")]
+    assert factory_path(BitmapNode()) == "C"
+    assert materialize_path(BitmapNode(), False) == "fresh"
+    assert dtor_actions(BitmapNode()) == []
