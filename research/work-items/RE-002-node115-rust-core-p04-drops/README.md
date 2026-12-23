@@ -3,8 +3,7 @@
 - Component: `foundation` (allocation only), dependency `rust-core` (issue #11390); 0x2ac4d80, 0x2ac4e20 and 0x2ca8240
   are registered under `node-runtime` without a dependency tag (owner table: node-runtime leads, first-party callers)
 - Target: Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
-- Claim status: 6 complete compiler functions equal outside their relocation fields. In 0x29dff80 every relocation
-  resolves to an equal body or datum; in 0x2c9d810 and 0x29e5e80 one callee is not reproduced, in 0x2ac4d80 and in each of 0x2ac4e20 / 0x2ca8240 three.
+- Claim status: 5 complete compiler functions equal outside their relocation fields. In 0x2c9d810 and 0x29e5e80 one callee is not reproduced, in 0x2ac4d80 and in each of 0x2ac4e20 / 0x2ca8240 three.
   Not linked. Addresses are ELF VAs. The captured binary is read, never executed.
 
 ## Result
@@ -13,11 +12,13 @@
 |---|---:|---:|---|
 | 0x2c9d810 | 77 | 71 | the tail call to 0x2ca6e30 (drop of the boxed 0x42c8-byte state) is not reproduced |
 | 0x29e5e80 | 88 | 78 | the tail call to 0x29ec3c0 (drop of the error) is not reproduced |
-| 0x29dff80 | 134 | 126 | every reference equal (a core enumerate add-overflow location, `panic_const_add_overflow`) |
 | 0x2ac4d80 | 145 | 123 | the calls to 0x2ac6e40, 0x2ac0500 (twice) and 0x2a991a0 (drops of stand-in futures and values) are not reproduced |
 | 0x2ac4e20 | 455 | 387 | the awaitee glue 0x2aab8c0, the RouterInner glue 0x2ab04c0 and Arc<store>::drop_slow 0x1697b60 (GOT 0x64e20f0) are not reproduced; db_router::Table glue 0x2ac5080, Arc<()>::drop_slow and sdallocx are equal |
 | 0x2ca8240 | 455 | 387 | the same with 0x2c939d0 and 0x2c96a50 in place of the first two |
-| **6** | **1,354** | **1,172** | |
+| **5** | **1,220** | **1,046** | |
+
+0x29dff80 (134 bytes) is no longer registered here: RE-001-i3929-row-budget-counter registered the same extent from its own
+compiled source first, so `--trim` dropped it (raw log in offline.log). `harness/src/bin/deq.rs` still builds it.
 
 `--verify` rejects a corrupted copy of each body.
 

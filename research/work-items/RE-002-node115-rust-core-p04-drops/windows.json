@@ -11,12 +11,12 @@
   "tables"
  ],
  "summary": {
-  "windows": 6,
-  "bytes": 1354,
-  "raw_equal_bytes": 1172,
+  "windows": 5,
+  "bytes": 1220,
+  "raw_equal_bytes": 1046,
   "every_reference_equal": {
-   "windows": 1,
-   "bytes": 134
+   "windows": 0,
+   "bytes": 0
   },
   "some_callee_not_reproduced": {
    "windows": 5,
@@ -29,53 +29,10 @@
  },
  "records": [
   {
-   "id": "node115-p04-drop-29dff80",
-   "start": 43908992,
-   "end": 43909126,
-   "source_offset": 0,
-   "source_body_sha256": "e22a3bee2e497a9f172406c2229491bd50081e7ddc5456c546296273981b10ae",
-   "target_body_sha256": "300015364496384081c11923d6221f207a9abf884c9fb1ecf52144837977c63c",
-   "raw_equal_bytes": 126,
-   "label": "<&mut cloned::clone_try_fold<Row, (), ControlFlow<NeverShortCircuit<()>>, <Take<ByRefSized<Cloned<vec_deque::Iter<Row>>>>>::try_fold::check<..>>::{closure#0} as FnMut>::call_mut, the take path of <VecDeque<Row> as Clone>::clone (0x24eca10), Row of 0x38 bytes",
-   "dependency": "rust-core",
-   "binary": "deq",
-   "relocations": [
-    {
-     "offset": 124,
-     "width": 4,
-     "kind": 2,
-     "addend": -4
-    },
-    {
-     "offset": 130,
-     "width": 4,
-     "kind": 9,
-     "addend": -4
-    }
-   ],
-   "resolution": [
-    {
-     "offset": 124,
-     "outcome": "equal",
-     "detail": "data 24 bytes with 1 pointers",
-     "symbol": "anon.477b9513b166e594c777c0ae6042d181.1",
-     "field_target": 105124264
-    },
-    {
-     "offset": 130,
-     "outcome": "equal",
-     "detail": "callee _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
-     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
-     "field_target": 105772320
-    }
-   ],
-   "references": "equal"
-  },
-  {
    "id": "node115-p04-drop-29e5e80",
    "start": 43933312,
    "end": 43933400,
-   "source_offset": 134,
+   "source_offset": 0,
    "source_body_sha256": "ed55f3d2bfe2f987ee4791a53fc9c2e571d9ee9ed34aaf93ebb848c13773486a",
    "target_body_sha256": "f129d8772ad3bbed7566f399084af19ee277a28cdfac013470d4101a4c5dddf0",
    "raw_equal_bytes": 78,
@@ -131,7 +88,7 @@
    "id": "node115-p04-drop-2ac4d80",
    "start": 44846464,
    "end": 44846609,
-   "source_offset": 222,
+   "source_offset": 88,
    "source_body_sha256": "0299e489a06176fa28bcd5de70e08ae9e431f904a83d23d98b89e6bc51e738f6",
    "target_body_sha256": "29f90b1f7a7871a626a1c7e84aa2b6d5100e1eb9858f6267dde7f2e5300b2c0a",
    "raw_equal_bytes": 123,
@@ -226,7 +183,7 @@
    "id": "node115-p04-drop-2ac4e20",
    "start": 44846624,
    "end": 44847079,
-   "source_offset": 367,
+   "source_offset": 233,
    "source_body_sha256": "f7277ede2ac23b519a9803a303e310c82e4c673e09525e22344c0658650e4292",
    "target_body_sha256": "e3bc44198bebd7c6d44e9796bb32134f6fb9c505bd56d2626270d7bd06e6483d",
    "raw_equal_bytes": 387,
@@ -477,7 +434,7 @@
    "id": "node115-p04-drop-2c9d810",
    "start": 46782480,
    "end": 46782557,
-   "source_offset": 822,
+   "source_offset": 688,
    "source_body_sha256": "76403fa70169b5dbdadf491c80e3aff6dafef231b5e8e31c24dd92d64394bfc0",
    "target_body_sha256": "fbbadfe80e0e5a5d0320a639fd82f5efa8fe6d97262900b4191bff75f5398acd",
    "raw_equal_bytes": 71,
@@ -520,7 +477,7 @@
    "id": "node115-p04-drop-2ca8240",
    "start": 46826048,
    "end": 46826503,
-   "source_offset": 367,
+   "source_offset": 233,
    "source_body_sha256": "f7277ede2ac23b519a9803a303e310c82e4c673e09525e22344c0658650e4292",
    "target_body_sha256": "de848156fb4bcaf0a617bff93edf2550fc9a61801792722c164cff5336347671",
    "raw_equal_bytes": 387,
