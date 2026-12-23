@@ -1,0 +1,22 @@
+running 3 tests
+test attached_and_plain_local_run_values_still_parse ... ok
+test local_run_values_do_not_consume_the_next_switch ... ok
+test repeated_local_run_values_are_not_last_wins ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+running 3 tests
+test omitted_empty_attached_and_separate_values_are_distinct ... ok
+test pending_values_do_not_fall_back_or_consume_the_next_long_switch ... ok
+test run_value_callbacks_precede_the_same_keys_count_check ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+["--chain", "Testnet", "run-validator", "--replica-cmds-style=actions"] ok
+["--chain", "Testnet", "run-validator", "--replica-cmds-style=actions", "--replica-cmds-style=actions"] repeat
+["--chain", "Testnet", "run-validator", "--replica-cmds-style==actions"] invalid
+["--chain", "Testnet", "run-validator", "--replica-cmds-style==actions", "--replica-cmds-style=actions"] invalid
+["--chain", "Testnet", "run-validator", "--replica-cmds-style", "=actions"] invalid
+["--chain", "Testnet", "run-validator", "--replica-cmds-style", "=actions", "--replica-cmds-style=actions"] invalid
+["--chain", "Testnet", "run-non-validator", "--replica-cmds-style=actions"] ok
+["--chain", "Testnet", "run-non-validator", "--replica-cmds-style=actions", "--replica-cmds-style=actions"] repeat
+["--chain", "Testnet", "run-non-validator", "--replica-cmds-style==actions"] invalid
+["--chain", "Testnet", "run-non-validator", "--replica-cmds-style==actions", "--replica-cmds-style=actions"] invalid
+["--chain", "Testnet", "run-non-validator", "--replica-cmds-style", "=actions"] invalid
+["--chain", "Testnet", "run-non-validator", "--replica-cmds-style", "=actions", "--replica-cmds-style=actions"] invalid
