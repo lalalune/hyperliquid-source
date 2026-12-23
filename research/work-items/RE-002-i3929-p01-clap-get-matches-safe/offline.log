@@ -1,0 +1,79 @@
+rustc:
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+$ cat research/work-items/RE-002-i3929-p01-clap-get-matches-safe/Cargo.toml
+[package]
+name = "p01_clap_get_matches"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+clap = { version = "=2.34.0", default-features = false }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+exit 0
+$ sh research/work-items/RE-002-i3929-p01-clap-get-matches-safe/build.sh WORK/b
+    Finished `release` profile [optimized] target(s) in 24.96s
+exit 0
+$ mkdir WORK/out
+exit 0
+$ env PYTHONPATH=research/work-items/RE-002-i3929-p01-clap-get-matches-safe python3 -B research/work-items/RE-002-i3929-p01-clap-get-matches-safe/extract.py WORK/b/target/release/deps/p01_clap_get_matches-*.rcgu.o WORK/out 0x165de90
+objects 46 nodes 547 code 228 bytes 77432
+exit 0
+$ cmp WORK/out/objects.bin research/work-items/RE-002-i3929-p01-clap-get-matches-safe/objects.bin
+exit 0
+$ cmp WORK/out/objects.json research/work-items/RE-002-i3929-p01-clap-get-matches-safe/objects.json
+exit 0
+$ python3 -B research/work-items/RE-002-i3929-p01-clap-get-matches-safe/verify.py
+functions 1 of 1 bytes 282
+relocations 12 {'differs': 1, 'equal': 7, 'open': 4} | functions without any 0
+functions with every reference equal 0 bytes 0
+functions with more than one equal instance 0
+control: one code byte changed in 0x165de90 -> functions lost 1
+ok
+exit 0
+$ memcpy length of the App value at the start of get_matches_safe: #115, then this build
+mov    $0x250,%edx
+mov    $0x250,%edx
+$ size of get_matches_from_safe_borrow in this build (#115 0x165dfb0 is 1379 B)
+1354
+--- feature sweep: clap default-features = false, features = [suggestions]
+clap = { version = "=2.34.0", default-features = false, features = ["suggestions"] }
+    Finished `release` profile [optimized] target(s) in 27.03s
+$ env PYTHONPATH=research/work-items/RE-002-i3929-p01-clap-get-matches-safe python3 -B research/work-items/RE-002-i3929-p01-clap-get-matches-safe/extract.py WORK/fsuggestions.b/target/release/deps/p01_clap_get_matches-*.rcgu.o WORK/fsuggestions.o 0x165de90
+objects 49 nodes 520 code 204 bytes 68862
+exit 0
+functions 1 of 1 bytes 282
+relocations 12 {'differs': 4, 'equal': 4, 'open': 4} | functions without any 0
+--- feature sweep: clap default-features = false, features = [color]
+clap = { version = "=2.34.0", default-features = false, features = ["color"] }
+    Finished `release` profile [optimized] target(s) in 30.13s
+$ env PYTHONPATH=research/work-items/RE-002-i3929-p01-clap-get-matches-safe python3 -B research/work-items/RE-002-i3929-p01-clap-get-matches-safe/extract.py WORK/fcolor.b/target/release/deps/p01_clap_get_matches-*.rcgu.o WORK/fcolor.o 0x165de90
+objects 49 nodes 0 code 0 bytes 0
+exit 0
+functions 0 of 1 bytes 0
+relocations 0 {} | functions without any 0
+--- negative control: the same source with clap default features (vec_map on)
+$ grep ^clap WORK/n/Cargo.toml
+clap = "=2.34.0"
+exit 0
+$ (cd WORK/n && RUSTFLAGS=-Csave-temps CARGO_TARGET_DIR=WORK/nb/target cargo +1.95.0 build --release), not --locked: cargo adds vec_map to the lock
+    Finished `release` profile [optimized] target(s) in 26.34s
+$ vec_map in the control lock
+name = "vec_map"
+version = "0.8.2"
+$ mkdir WORK/nout
+exit 0
+$ env PYTHONPATH=research/work-items/RE-002-i3929-p01-clap-get-matches-safe python3 -B research/work-items/RE-002-i3929-p01-clap-get-matches-safe/extract.py WORK/nb/target/release/deps/p01_clap_get_matches-*.rcgu.o WORK/nout 0x165de90
+objects 51 nodes 0 code 0 bytes 0
+exit 0
+mov    $0x258,%edx
+$ overlaps.py
+148078 windows 0 overlaps
+exit 0

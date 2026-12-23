@@ -1,0 +1,43 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sh build.sh A; sh build.sh B   (two fresh target directories; harness = RE-002-node115-revm-alloy-wave18-census harness, codegen-units = 2, lib ruint =1.20.0, Cargo.lock with ruint 1.20.0, bytes 1.11.1, smallvec 1.13.2)
+$ python3 -B census.py --generate A/x86_64-unknown-linux-gnu/release/deps B/x86_64-unknown-linux-gnu/release/deps
+3 windows, 2586 bytes, 2423 raw-equal, 2 compiled bodies, 15 relocation symbols consistent (3 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+$ python3 -B census.py --rebuild B/x86_64-unknown-linux-gnu/release/deps
+fresh build contains all 2 bodies
+3 windows, 2586 bytes, 2423 raw-equal, 2 compiled bodies, 15 relocation symbols consistent (3 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+$ python3 -B census.py --survey A/x86_64-unknown-linux-gnu/release/deps
+432cd90 470 bytes: qualified True, raw-equal 447, closest body length 470
+43354c0 1058 bytes: qualified True, raw-equal 987, closest body length 1058
+546bd10 1058 bytes: qualified True, raw-equal 989, closest body length 1058
+$ control 1: unchanged wave18 harness and lock (ruint 1.18.0, bytes 1.12.2, smallvec 1.16.6) with CARGO_PROFILE_RELEASE_CODEGEN_UNITS=2 into C1; python3 -B census.py --survey C1/x86_64-unknown-linux-gnu/release/deps
+432cd90 470 bytes: qualified False, raw-equal -1, closest body length 140
+43354c0 1058 bytes: qualified False, raw-equal -1, closest body length 565
+546bd10 1058 bytes: qualified False, raw-equal -1, closest body length 565
+$ control 2: this harness with CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 into C2; python3 -B census.py --survey C2/x86_64-unknown-linux-gnu/release/deps
+432cd90 470 bytes: qualified False, raw-equal -1, closest body length 378
+43354c0 1058 bytes: qualified False, raw-equal -1, closest body length 1132
+546bd10 1058 bytes: qualified False, raw-equal -1, closest body length 1132
+$ python3 -B ../RE-002-i11389-alloy-trie-retainer/ruint_fit.py   (why ruint 1.20.0)
+32 z_vendor/ruint positions
+ruint-1.12.3 5/32
+ruint-1.14.0 5/32
+ruint-1.15.0 5/32
+ruint-1.16.0 3/32
+ruint-1.17.0 4/32
+ruint-1.17.2 12/32
+ruint-1.18.0 19/32
+ruint-1.19.0 21/32
+ruint-1.20.0 32/32
+ruint-1.20.1 26/32
+ruint-1.21.1 16/32
+$ python3 -B census.py
+3 windows, 2586 bytes, 2423 raw-equal, 2 compiled bodies, 15 relocation symbols consistent (3 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+$ diagnostic (not claimed): node FDE sizes of STATICCALL 0x4336fd0 and TSTORE 0x4331640, and the sizes and relocation-qualified flag of the same-name build A bodies
+node 4336fd0 836
+  build A 946 qualified False
+  build A 938 qualified False
+  build A 836 qualified False
+  build A 852 qualified False
+node 4331640 150
+  build A 150 qualified False
