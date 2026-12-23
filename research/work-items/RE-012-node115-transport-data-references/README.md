@@ -17,24 +17,28 @@ pointer to a `.rs` path followed by its length, the panic Location (path, line, 
 
 | Section | Distinct targets | In a registered data window |
 | --- | ---: | ---: |
-| `.rodata` | 247 | 13 |
-| `.data.rel.ro`, panic Locations | 111 | 0 |
-| `.data.rel.ro`, other | 46 | 0 |
+| `.rodata` | 251 | 27 |
+| `.data.rel.ro`, panic Locations | 127 | 67 |
+| `.data.rel.ro`, other | 50 | 3 |
 | `.data` | 25 | 0 |
-| **Total** | **429** | **13** |
+| **Total** | **453** | **97** |
 
-228 consumer windows; numbers from [offline.log](offline.log).
+240 consumer windows; numbers from [offline.log](offline.log).
 
 Observations:
 
-- Of the 13 covered targets, six are pooled constants inside foundation `native-libraries` windows (jemalloc and
-  RocksDB `.rodata`) and one is a foundation `vendored-crates` literal. The other six are three transport literals and
-  three addresses inside one transport dispatch table (`0x8f5f14`).
-- The 111 Locations name `net_utils` 37 times, vendored tokio 21, `base` 16, the Rust sysroot 13, serde_json 11,
-  lz4_flex 6, rmp-serde 4, `z_forks` 2 and serde_core 1. A Location shows where code was written; generic code
+- All 37 `net_utils` panic Locations that transport code references are registered under transport (the 68 `net_utils`
+  Location records and 12 file-name strings of [RE-012-node115-m-transport-b](../RE-012-node115-m-transport-b/README.md)).
+  The other 30 covered Locations belong to foundation (16, the `base` crate) and to dependency-tagged windows of
+  foundation, bridge, serialization and storage.
+- The 127 Locations name `net_utils` 37 times, vendored tokio 21, lz4_flex 20, `base` 16, the Rust sysroot 15,
+  serde_json 11, rmp-serde 4, `z_forks` 2 and serde_core 1. A Location shows where code was written; generic code
   instantiated in transport functions carries its crate's path.
-- `.data` slots `0x64f01c0` and `0x64f01d8` are each read by 25 transport functions (the `limited_decode` and
+- Of the 27 covered `.rodata` targets, 7 are in transport windows (literals and the dispatch table at `0x8f5f14`);
+  the rest are pooled constants or literals of foundation (`native-libraries`, `vendored-crates`), serialization and vaults.
+- `.data` slots `0x64f01c0` and `0x64f01d8` are each read by 27 transport functions (the `limited_decode` and
   `maybe_block_in_place` family); `0x64f0190`..`0x64f01a8` only by the two frame readers `0x2b788e0` and `0x5ab4390`.
+- 356 targets (224 `.rodata`, 107 `.data.rel.ro`, 25 `.data`) have no data window.
 
 Limits:
 
@@ -42,6 +46,8 @@ Limits:
   Location file strings) is not followed, so the list is a lower bound of the data that transport code needs.
 - Uncovered targets have no extent: the ELF has no symbols, so each row is an address, not a sized object.
 - A target counts as covered when any data window of any component contains it; this does not say who owns it.
+- Data windows are read from `research/data-windows/*.json`, `research/data-windows.json` and every shard that file lists
+  (some live in work-item directories). Before 2026-12-23 the script read only the first set and missed those shards.
 
 ## Reproduce
 
