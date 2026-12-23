@@ -989,13 +989,19 @@ def live_check():
     return 0 if not failed else 1
 
 
-def main():
-    if len(sys.argv) > 1 and sys.argv[1] == "--live":
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv) if (
+        argv is None or type(argv) in (list, tuple)) else argv
+    if type(argv) is not list or len(argv) > 1 or any(
+            type(arg) is not str or arg not in ("--live", "--write-cases", "--verify-cases")
+            for arg in argv):
+        raise ValueError("main requires an exact argv list of known flags")
+    if argv and argv[0] == "--live":
         return live_check()
-    if len(sys.argv) > 1 and sys.argv[1] == "--write-cases":
+    if argv and argv[0] == "--write-cases":
         write_cases()
         return verify_cases()
-    if len(sys.argv) > 1 and sys.argv[1] == "--verify-cases":
+    if argv and argv[0] == "--verify-cases":
         return verify_cases()
     print("usage: sync_without_flush115.py "
           "[--live | --write-cases | --verify-cases]")
