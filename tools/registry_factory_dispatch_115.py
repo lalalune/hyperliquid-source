@@ -230,26 +230,38 @@ def _check_control_counts(control):
         if type(value) is not int or value < 0:
             raise ValueError("control %s is not a live count: %r"
                              % (name, value))
-    if _field(control, "use_count") == 0:
+    use = _field(control, "use_count") & 0xFFFFFFFF
+    weak = _field(control, "weak_count") & 0xFFFFFFFF
+    if use == 0:
         raise ValueError("control block has no use reference to release")
-    if (_field(control, "use_count") == 1
-            and _field(control, "weak_count") == 0):
+    if use == 1 and weak == 0:
         raise ValueError("control block has no weak reference to release")
 
 
 def _release_control(control):
-    """One _M_release step: drop the use count, disposing at zero.
-
-    When the last use goes, the weak count drops too (the implicit
-    weak reference held while the object is alive); the control
-    block itself is destroyed when the weak count reaches zero.
-    """
+    """One _M_release step (0x5d350c0): (1, 1) fast path, else 32-bit
+    dword decrement, dispose, and post-dispose weak_count reload."""
     _check_control_counts(control)
-    control.use_count = _field(control, "use_count") - 1
-    if _field(control, "use_count") == 0:
+    use = _field(control, "use_count") & 0xFFFFFFFF
+    weak = _field(control, "weak_count") & 0xFFFFFFFF
+    if ((weak << 32) | use) == 0x100000001:
+        control.use_count = 0
+        control.weak_count = 0
         control.disposed = True
-        control.weak_count = _field(control, "weak_count") - 1
-        if _field(control, "weak_count") == 0:
+        on_dispose = getattr(control, "on_dispose", None)
+        if on_dispose is not None:
+            on_dispose(control)
+        control.destroyed = True
+        return
+    control.use_count = (use - 1) & 0xFFFFFFFF
+    if use == 1:
+        control.disposed = True
+        on_dispose = getattr(control, "on_dispose", None)
+        if on_dispose is not None:
+            on_dispose(control)
+        post_weak = _field(control, "weak_count") & 0xFFFFFFFF
+        control.weak_count = (post_weak - 1) & 0xFFFFFFFF
+        if post_weak == 1:
             control.destroyed = True
 
 
