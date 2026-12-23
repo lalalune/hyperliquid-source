@@ -72,6 +72,16 @@ Notes on fidelity:
 
 MASK64 = (1 << 64) - 1
 
+def _pinned(name, expected):
+    # MASK64 is the qword width of the key, target
+    # and byte span: rebound, keys/targets/spans
+    # truncated at a byte mask and the lower bound
+    # spelled another record.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 
 class BisectLeafError(Exception):
     """Raised for inputs the native code would read unchecked."""
@@ -85,10 +95,12 @@ def _u64(value):
         raise BisectLeafError("value is not an integer: %r" % (value,))
     # Key ([[record]]) and target are qwords compared unsigned:
     # read them at 64-bit width, as the byte span already is.
+    _pinned('MASK64', 18446744073709551615)
     return value & MASK64
 
 
 def _s64(value):
+    _pinned('MASK64', 18446744073709551615)
     value &= MASK64
     return value - (1 << 64) if value >> 63 else value
 
@@ -109,6 +121,7 @@ def bisect_leaf(records, target, byte_span=None):
         if type(byte_span) is not int:
             raise BisectLeafError("byte_span is not an integer: %r"
                                   % (byte_span,))
+        _pinned('MASK64', 18446744073709551615)
         span = byte_span & MASK64
     diff = _s64(span)
     # The range holds whole 16-byte records (begin/end bracket
