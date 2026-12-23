@@ -1,0 +1,29 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum ../../../artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  ../../../artifacts/node/115/hl-node
+$ python3 census.py --rebuild
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+    Finished `release` profile [optimized] target(s) in 27.95s
+24 | impl Ctx<'_> {
+25 |     fn one(&mut self, token: Token) -> Result<Token, Kind> {
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+    Finished `release` profile [optimized] target(s) in 28.12s
+2 | use crate::qa::{Item, Q};
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+    Finished `release` profile [optimized] target(s) in 28.27s
+built owner _ZN16hl_i3908_p02t_l16deploy11check_owner17h04df7c9b0ce25264E 759 B sha256 93f7bcd19e38c5bb411a25bdcb65e1c7d8d1d20348f4d74f997e32d9294fd2fe
+built ptoken _ZN16hl_i3908_p02q_l110pair_check5check17h5926a82912e73be4E 207 B sha256 b4a4e592ddc9752956e9d80f21dfcd11465329cf9c413af4038b047ccb08e6b9
+built summarize _ZN8hl_qa_l19perp_meta9summarize17hc132a405913e2517E 749 B sha256 92b9108e740f539121690f2efe5d4aac6f954153f1802c465eb1d699c2b4746e
+0x55cee20  786 B target (181 insns) vs  759 B rebuild (177 insns): 84 normalized diff lines, equal=False  unmatched extent-mismatch candidate: spot-deploy action owner check (t
+   target sha256 c7cecdd0409043597d5a548bff7c7c045f636e4740f02176835cf422d3abe174
+0x55cf140  786 B target (181 insns) vs  759 B rebuild (177 insns): 86 normalized diff lines, equal=False  unmatched extent-mismatch candidate: spot-deploy action owner check, s
+   target sha256 3dc66defa533e1f8a41bf530b648a9a6877f7bcc97478ab1e784e3cb00a438bc
+0x5a22c10  736 B target (171 insns) vs  749 B rebuild (172 insns): 55 normalized diff lines, equal=False  unmatched extent-mismatch candidate: perp fill summary (aggregate fill
+   target sha256 652cf26601d83096328fcabbd8861b1f03aa0543b753d2e596d9609cf289c3da
+0x46dfe20  259 B target (76 insns) vs  207 B rebuild (63 insns): 45 normalized diff lines, equal=False  unmatched extent-mismatch candidate: spot pair base/quote token check 
+   target sha256 a02525ebd0b93e7c2f14bdf13546963c9a9451cb3734e47dc13f28c21db2e400
+functions 4, all extent-mismatch: True
