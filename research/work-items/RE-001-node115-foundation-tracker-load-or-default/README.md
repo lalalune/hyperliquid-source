@@ -16,6 +16,8 @@
   give `0x2c7e4d0`, so the packet builds two configurations; this is an open question about the source, stated below. Round 7: the evm_rpc instance `0x16e5710`
   (1,155 B) and its reader `0x1740070` (857 B) are relocation-qualified and registered as `node115-i3906-tld-16e5710`
   and `node115-i3906-tld-1740070` (see [Round 7](#round-7-the-evm_rpc-instance-0x16e5710-and-its-reader-0x1740070)). No gate changes.
+  The second window is not registered from this packet any more: `RE-002-node115-config-median-user-state-readers`
+  registered the same function on main first, as `node115-config-median-state-1740070`, with an identical rebuilt body.
 - Scope: `0x57d1dc0` (1,087 B, previously only an owner-table lead with no packet) and `0x57d2200` (980 B, modelled in
   [RE-001-node115-foundation-file-tracker-default](../RE-001-node115-foundation-file-tracker-default/README.md)).
   Excluded: the writers `0x50dd6e0`/`0x50df110`, the readers and the loader `0x57d25e0`, which are already registered.
