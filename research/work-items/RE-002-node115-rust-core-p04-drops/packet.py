@@ -51,6 +51,9 @@ GENERIC = "core::ops::function::impls::<impl core::ops::function::FnMut<A> for &
 NAMES = {0x29dff80: "<&mut cloned::clone_try_fold<Row, (), ControlFlow<NeverShortCircuit<()>>, <Take<ByRefSized<Cloned<"
          "vec_deque::Iter<Row>>>>>::try_fold::check<..>>::{closure#0} as FnMut>::call_mut, the take path of "
          "<VecDeque<Row> as Clone>::clone (0x24eca10), Row of 0x38 bytes",
+         0x29deff0: "<&mut clone_try_fold closure as FnMut>::call_mut, the take path of <VecDeque<Row> as Clone>::clone for a 0x48-byte row (16 bytes, an enum of VecDeque or BTreeMap with 20-byte keys, 24 bytes; layout stand-in in harness/src/bin/ring48.rs)",
+         0x561f860: "<&mut clone_try_fold closure as FnMut>::call_mut, the take path of <VecDeque<Row> as Clone>::clone for a 0x48-byte row (16 bytes, an enum of VecDeque or BTreeMap with 20-byte keys, 24 bytes; layout stand-in in harness/src/bin/ring48.rs)",
+         0x29df330: "<&mut F as FnMut>::call_mut, the second clone_try_fold closure of the same <VecDeque<Row> as Clone>::clone, 0x48-byte row (layout stand-in in harness/src/bin/ring48.rs)",
          0x2ac4d80: "drop_in_place of a three-level nested async fn future (one caller, 0x2adcda1; harness/src/bin/fut.rs)",
          0x2ac4e20: "drop_in_place of an async fn future owning Option<[db_router::Table; 3]>, an Option<axum RouterInner>, a Vec<[u8; 16]> and an Arc<()> (harness/src/bin/tables.rs)",
          0x2ca8240: "drop_in_place of an async fn future owning Option<[db_router::Table; 3]>, an Option<axum RouterInner>, a Vec<[u8; 16]> and an Arc<()> (harness/src/bin/tables.rs)",
