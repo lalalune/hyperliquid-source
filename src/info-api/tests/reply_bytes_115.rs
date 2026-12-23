@@ -2504,12 +2504,20 @@ fn open_orders_and_frontend_open_orders_edge_cases() {
         br#"{"type":"openOrders","user":"0x2222222222222222222222222222222222222222"}"#.as_slice(),
         br#"{"type":"openOrders","user":"0x2222222222222222222222222222222222222222","dex":""}"#,
         br#"{"type":"frontendOpenOrders","user":"0x2222222222222222222222222222222222222222"}"#,
-        br#"{"type":"frontendOpenOrders","user":"0x2222222222222222222222222222222222222222","dex":"xyz"}"#,
     ] {
         let reply = empty_srv.handle_post(Ipv4Addr::LOCALHOST.into(), req, 0.001);
         assert_eq!(reply.status, 200);
         assert_eq!(reply.body, "[]");
     }
+    // A named DEX that the registry does not list is refused before the user lookup
+    // (RE-012-i11361-dex-refusals: with no rows all four requests reject a name; 500 null).
+    let reply = empty_srv.handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        br#"{"type":"frontendOpenOrders","user":"0x2222222222222222222222222222222222222222","dex":"xyz"}"#,
+        0.001,
+    );
+    assert_eq!(reply.status, 500);
+    assert_eq!(reply.body, "null");
 
     // Arm 10 & Arm 12 through the same snapshot:
     // - Arm 10 omits reduceOnly when false and omits cloid when None, emits lowercase 32-hex cloid
