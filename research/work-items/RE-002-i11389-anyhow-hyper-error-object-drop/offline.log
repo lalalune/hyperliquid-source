@@ -1,0 +1,36 @@
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.3, cargo 1.95.0 (f2d3ce0bd 2026-03-21). Static analysis; the node was read as data and never run.
+
+Manual codegen-unit sweep before extract.py (for N: set codegen-units = N in probe/Cargo.toml, cargo +1.95.0 build --release with -C save-temps, nm -S on the post-ThinLTO probe objects); sizes of object_drop and drop_in_place<hyper::Error>:
+  hyper 0.14.29: cg2 0xaa, cg4 0x91, cg5/8/12/16/32 0x65 (drop glue 0xd0); no 0xf8
+  hyper 0.14.16: cg2 0x3e+0xb3, cg4 0x124+0xb3, cg8/12/16/32 0xf8+0xb3
+
+$ python3 research/work-items/RE-002-i11389-anyhow-hyper-error-object-drop/extract.py OUT   (cg16; compiler warnings from anyhow omitted)
+extracted 2 functions (427 B)
+
+$ python3 research/work-items/RE-002-i11389-anyhow-hyper-error-object-drop/match.py
+function 0x16bf930 248 B fde_end 0x16bfa28 raw_equal False differing bytes outside relocations 0 _ZN6anyhow5error11object_drop17hf2096daafeb186ccE
+  +23 rel32 -> 0x1715440 node115-rsc-1715440 fits
+  +95 GOT 0x64df4a0 -> 0x635de30 node115-native-w3-tls-0320 fits
+  +102 GOT 0x64df4a0 -> 0x635de30 node115-native-w3-tls-0320 fits
+  +184 GOT 0x64df4a0 -> 0x635de30 node115-native-w3-tls-0320 fits
+  +200 GOT 0x64df4a0 -> 0x635de30 node115-native-w3-tls-0320 fits
+  +214 rel32 -> 0x16b8e10 node115-w20-unattributed-a-16b8e10 fits
+  +230 GOT 0x64df4a0 -> 0x635de30 node115-native-w3-tls-0320 fits
+  +238 rel32 -> 0x63f0a50 PLT _Unwind_Resume fits
+  +244 GOT 0x64df4c0 -> 0x1680cab node115-std-1680cab fits
+  qualifies True; already registered: no
+function 0x16b8e10 179 B fde_end 0x16b8ec3 raw_equal False differing bytes outside relocations 0 _ZN4core3ptr40drop_in_place$LT$hyper..error..Error$GT$17hb9c35791595a6
+  +77 GOT 0x64df4a0 -> 0x635de30 node115-native-w3-tls-0320 fits
+  +104 GOT 0x64df4a0 -> 0x635de30 node115-native-w3-tls-0320 fits
+  +151 GOT 0x64df4a0 -> 0x635de30 node115-native-w3-tls-0320 fits
+  +167 GOT 0x64df4a0 -> 0x635de30 node115-native-w3-tls-0320 fits
+  +175 rel32 -> 0x63f0a50 PLT _Unwind_Resume fits
+  qualifies True; already registered: node115-w20-unattributed-a-16b8e10
+1 new window(s), 248 bytes, 0 raw-equal bytes
+
+$ python3 tools/register_census_delta.py research/work-items/RE-002-i11389-anyhow-hyper-error-object-drop
+registered 1 windows from research/work-items/RE-002-i11389-anyhow-hyper-error-object-drop
+
+$ overlaps.py
+149364 windows 0 overlaps

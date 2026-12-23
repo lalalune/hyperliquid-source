@@ -1,0 +1,39 @@
+Rust: rustc 1.95.0 (59807616e 2026-04-14); harness = negative/ (tokio 1.53.1, tikv-jemallocator 0.6.0, ThinLTO, 16 units)
+$ cargo +1.95.0 build --release --offline
+    Finished `release` profile [optimized] target(s) in 6.04s
+$ list every drop_in_place of a tokio::fs future: size, %rdi offsets it reads (first 7), symbol
+69 0x48 0x40 0x20 0x28 0x38 0x10 _ZN4core3ptr100drop_in_place$LT$tokio..fs..remove_file..remove_file$LT$$RF$str$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$
+227 0x8 0x8 0x10 _ZN4core3ptr101drop_in_place$LT$core..result..Result$LT$tokio..fs..read_dir..ReadDir$C$std..io..error..Error$GT$$GT$
+75 0x50 0x48 0x40 0x20 0x28 0x38 0x10 _ZN4core3ptr101drop_in_place$LT$tokio..fs..read..read$LT$$RF$std..path..PathBuf$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$
+35 0x8 0x8 _ZN4core3ptr102drop_in_place$LT$core..result..Result$LT$tokio..fs..read_dir..DirEntry$C$std..io..error..Error$GT$$GT$
+134 0xb1 0xa0 0x10 _ZN4core3ptr107drop_in_place$LT$tokio..fs..file..File..open$LT$$RF$std..path..PathBuf$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$
+96 0xa0 0x98 0x90 0x88 0x58 0x60 0x80 _ZN4core3ptr107drop_in_place$LT$tokio..fs..open_options..OpenOptions..open$LT$$RF$str$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$
+69 0x38 0x30 0x10 0x18 0x28 0x10 _ZN4core3ptr109drop_in_place$LT$tokio..fs..metadata..metadata$LT$$RF$std..path..PathBuf$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$
+48  _ZN4core3ptr113drop_in_place$LT$tokio..fs..rename..rename_blocking..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$
+252 0xa8 0xa0 0x38 0x40 0x8 0x98 0x90 _ZN4core3ptr116drop_in_place$LT$tokio..fs..write..write$LT$$RF$str$C$alloc..vec..Vec$LT$u8$GT$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$
+48  _ZN4core3ptr117drop_in_place$LT$tokio..fs..write..write_spawn_blocking..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$
+170 0x99 0x78 0x10 _ZN4core3ptr118drop_in_place$LT$tokio..fs..write..write$LT$$RF$str$C$$RF$$u5b$u8$u3b$$u20$1$u5d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$
+90 0x90 0x88 0x80 0x78 0x48 0x50 0x70 _ZN4core3ptr122drop_in_place$LT$tokio..fs..open_options..OpenOptions..open$LT$$RF$std..path..PathBuf$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$
+48  _ZN4core3ptr125drop_in_place$LT$tokio..fs..copy..copy$LT$$RF$str$C$$RF$str$GT$..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$
+249 0x98 0x90 0x28 0x30 0x8 0x88 0x80 _ZN4core3ptr131drop_in_place$LT$tokio..fs..write..write$LT$$RF$std..path..PathBuf$C$alloc..vec..Vec$LT$u8$GT$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$
+169 0x89 0x68 0x10 _ZN4core3ptr133drop_in_place$LT$tokio..fs..write..write$LT$$RF$std..path..PathBuf$C$$RF$$u5b$u8$u3b$$u20$1$u5d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$
+48  _ZN4core3ptr135drop_in_place$LT$tokio..fs..hard_link..hard_link$LT$$RF$str$C$$RF$str$GT$..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$
+48  _ZN4core3ptr140drop_in_place$LT$tokio..fs..copy..copy$LT$$RF$std..path..PathBuf$C$$RF$str$GT$..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$
+48  _ZN4core3ptr143drop_in_place$LT$tokio..fs..copy..copy$LT$$RF$alloc..string..String$C$$RF$str$GT$..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$
+86  _ZN4core3ptr149drop_in_place$LT$alloc..collections..vec_deque..VecDeque$LT$core..result..Result$LT$tokio..fs..read_dir..DirEntry$C$std..io..error..Error$GT$$GT$$GT$
+48  _ZN4core3ptr150drop_in_place$LT$tokio..fs..hard_link..hard_link$LT$$RF$std..path..PathBuf$C$$RF$str$GT$..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$
+48  _ZN4core3ptr153drop_in_place$LT$tokio..fs..hard_link..hard_link$LT$$RF$alloc..string..String$C$$RF$str$GT$..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$
+162 0x10 0x18 _ZN4core3ptr170drop_in_place$LT$core..result..Result$LT$core..result..Result$LT$tokio..fs..read_dir..ReadDir$C$std..io..error..Error$GT$$C$tokio..runtime..task..error..JoinError$GT$$GT$
+96 0x38 0x30 0x10 0x8 0x18 0x20 _ZN4core3ptr180drop_in_place$LT$tokio..fs..asyncify$LT$tokio..fs..rename..rename_blocking..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$C$$LP$$RP$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$
+62 0x20 0x18 0x10 0x8 _ZN4core3ptr190drop_in_place$LT$tokio..fs..asyncify$LT$tokio..fs..try_exists..try_exists_spawn_blocking..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$C$bool$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$
+62 0x30 0x28 0x10 0x8 _ZN4core3ptr197drop_in_place$LT$tokio..fs..asyncify$LT$tokio..fs..open_options..OpenOptions..std_open..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$C$std..fs..File$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$
+377 0x10 0x18 0x8 0x8 0x10 _ZN4core3ptr200drop_in_place$LT$core..task..poll..Poll$LT$core..result..Result$LT$core..result..Result$LT$tokio..fs..read_dir..ReadDir$C$std..io..error..Error$GT$$C$tokio..runtime..task..error..JoinError$GT$$GT$$GT$
+132  _ZN4core3ptr218drop_in_place$LT$$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..Dropper$LT$core..result..Result$LT$tokio..fs..read_dir..DirEntry$C$std..io..error..Error$GT$$GT$$GT$
+73  _ZN4core3ptr76drop_in_place$LT$tokio..sync..mutex..Mutex$LT$tokio..fs..file..Inner$GT$$GT$
+103 0x60 0x58 0x20 0x28 0x38 0x40 0x50 _ZN4core3ptr84drop_in_place$LT$tokio..fs..rename..rename_blocking..$u7b$$u7b$closure$u7d$$u7d$$GT$
+147 0x68 0x10 _ZN4core3ptr88drop_in_place$LT$tokio..fs..write..write_spawn_blocking..$u7b$$u7b$closure$u7d$$u7d$$GT$
+137 0xc9 0xc0 0x10 _ZN4core3ptr92drop_in_place$LT$tokio..fs..file..File..open$LT$$RF$str$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$
+170 0x10 _ZN4core3ptr94drop_in_place$LT$core..result..Result$LT$tokio..fs..file..File$C$std..io..error..Error$GT$$GT$
+69 0x50 0x48 0x18 0x20 0x40 0x10 _ZN4core3ptr96drop_in_place$LT$tokio..fs..open_options..OpenOptions..std_open..$u7b$$u7b$closure$u7d$$u7d$$GT$
+75 0x70 0x68 0x60 0x30 0x38 0x58 0x10 _ZN4core3ptr98drop_in_place$LT$tokio..fs..open_options..OpenOptions..open_inner..$u7b$$u7b$closure$u7d$$u7d$$GT$
+#115 0x2ac30e0 / 0x2ca6960: 69 0x58 0x50 0x8 0x10 0x48 0x10
