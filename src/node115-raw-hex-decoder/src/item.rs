@@ -85,3 +85,51 @@ impl Item {
         }
     }
 }
+
+/// Exit from the integer path of 0x1700040 and 0x16ffcf0.
+/// The caller retains the sign for any continuation. A leading zero uses
+/// a different error constructor from a missing or invalid initial digit.
+#[derive(Debug, PartialEq)]
+pub enum Integer {
+    Complete(Item),
+    CurrentError(u8),
+    PeekError(u8),
+    Overflow(u64),
+    Decimal(u64),
+    Exponent(u64),
+}
+
+/// Called after Step::Number. Leave any overflow digit, decimal point,
+/// exponent marker or delimiter at the front of the remaining input.
+pub fn integer(rest: &mut &[u8], positive: bool) -> Integer {
+    use Integer::*;
+    let Some((&digit, tail)) = rest.split_first() else {
+        return CurrentError(5);
+    };
+    *rest = tail;
+    if !digit.is_ascii_digit() {
+        return CurrentError(13);
+    }
+    let mut magnitude = u64::from(digit - b'0');
+    while let Some(&next @ b'0'..=b'9') = rest.first() {
+        if magnitude == 0 {
+            return PeekError(13);
+        }
+        let Some(value) = magnitude
+            .checked_mul(10)
+            .and_then(|v| v.checked_add(u64::from(next - b'0')))
+        else {
+            return Overflow(magnitude);
+        };
+        magnitude = value;
+        *rest = &rest[1..];
+    }
+    match rest.first() {
+        Some(b'.') => Decimal(magnitude),
+        Some(b'e' | b'E') => Exponent(magnitude),
+        _ if positive => Complete(number(1, magnitude)),
+        _ if (1..=1u64 << 63).contains(&magnitude) => Complete(number(2, magnitude.wrapping_neg())),
+        // The negative-zero and below-i64-min paths use a signed double.
+        _ => Complete(number(0, (-(magnitude as f64)).to_bits())),
+    }
+}
