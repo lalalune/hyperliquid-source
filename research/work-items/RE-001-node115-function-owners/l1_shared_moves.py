@@ -6,6 +6,7 @@ python3 research/work-items/RE-001-node115-function-owners/l1_shared_moves.py
 """
 import csv
 import re
+import struct
 import sys
 from pathlib import Path
 
@@ -17,6 +18,10 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'tools'))
 import byte_progress  # noqa: E402
 
+DERIVED = {0x17f5f80: 'node115-p02-decode-17f5f80', 0x2f7b110: 'node115-p02-decode-2f7b110',
+           0x47cbfd0: 'node115-p02-decode-47cbfd0', 0x3fe4f20: 'node115-p07-json2b-3fe4f20',
+           0x40f88e0: 'node115-p07-json2-40f88e0'}
+DERIVE_TYPE = 'RawSignatureTracker'
 MOVES = {0x241ea90: 'PriorityRate', 0x2453910: 'PriorityRate', 0x50d8a20: 'PriorityRate', 0x51f5840: 'PriorityRate',
          0x5940be0: 'OrderBuilderInfo', 0x5941770: 'SubBuilder'}
 
@@ -56,6 +61,47 @@ def main():
               f' type owner {owner}; moved {row["old_component"]} -> {row["new_component"]}; registry now {w["component"]}')
         assert name == t and owner == row['new_component'] == w['component'] and row['old_component'] == 'l1-shared'
     print('all', len(MOVES), 'checked')
+    check_derived(blob, segs, rd, owners, md, live)
+
+
+def check_derived(blob, segs, rd, owners, md, live):
+    """2026-12-22: five decoders registered under foundation with the vendored-crates tag load the derive string of
+    RawSignatureTracker through a relocated &str in .data.rel.ro. Owner rule: derived code with a first-party visitor
+    inlined belongs to the type owner, without a dependency tag (README, Dependency tag on derived code)."""
+    with (ROOT / 'artifacts/node/115/hl-node').open('rb') as fh:
+        elf = ELFFile(fh)
+        rela = {}
+        for sec in elf.iter_sections():
+            if sec.name == '.rela.dyn':
+                raw = blob[sec['sh_offset']:sec['sh_offset'] + sec['sh_size']]
+                for k in range(0, len(raw), 24):
+                    off, info, addend = struct.unpack('<QQq', raw[k:k + 24])
+                    if info & 0xffffffff == 8:
+                        rela[off] = addend
+    with (HERE / 'moved-windows.tsv').open() as fh:
+        moved = {r['window_id']: r for r in csv.DictReader(fh, delimiter='\t')}
+    want = 'struct %s with 3 elements' % DERIVE_TYPE
+    owner = owners[DERIVE_TYPE]['owner'].split(':', 1)[1]
+    for start, wid in sorted(DERIVED.items()):
+        w = live[wid]
+        end = int(str(w['end']), 0)
+        hits = []
+        for i in md.disasm(rd(start, end - start), start):
+            m = re.search(r'rip ([+-]) (0x[0-9a-f]+)', i.op_str)
+            if not m:
+                continue
+            t = i.address + i.size + int(m.group(2), 16) * (1 if m.group(1) == '+' else -1)
+            if t in rela:
+                n = struct.unpack('<Q', rd(t + 8, 8))[0]
+                if n == len(want) and rd(rela[t], n) == want.encode():
+                    hits.append((i.address, t, rela[t]))
+        row = moved[wid]
+        print(f'{start:#x} {wid} ({end - start} B): ' + ', '.join(f'{a:#x} -> &str {t:#x} -> {p:#x}' for a, t, p in hits)
+              + f' {want!r}; type owner {owner}; moved {row["old_component"]}/{row["old_dependency"]} -> {w["component"]}/'
+              f'{w.get("dependency")}')
+        assert hits and owner == row['new_component'] == w['component'] and not w.get('dependency') \
+            and row['old_component'] == 'foundation' and row['old_dependency'] == 'vendored-crates'
+    print('derived decoders', len(DERIVED), 'checked')
 
 
 if __name__ == '__main__':
