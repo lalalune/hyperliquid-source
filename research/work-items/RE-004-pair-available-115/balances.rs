@@ -4,6 +4,23 @@ static A: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 mod risk;
 use risk::{SpotClearinghouse, SpotUserState, User};
 use std::sync::LazyLock;
+// Saturating subtraction that reports event 0, generated per quantity type.
+macro_rules! impl_qty_sub {
+    ($t:ident) => {
+        impl $t {
+            #[inline(always)]
+            pub fn sub_or_alert(self, o: $t) -> u64 {
+                self.0.checked_sub(o.0).unwrap_or_else(|| {
+                    crate::alert(0);
+                    0
+                })
+            }
+        }
+    };
+}
+#[path = "l1/src/qtys/impl_wei.rs"]
+mod impl_wei;
+use impl_wei::Wei;
 static DEFAULT_STATE: LazyLock<SpotUserState> = LazyLock::new(SpotUserState::default);
 #[cfg(not(test))]
 unsafe extern "Rust" {
@@ -14,10 +31,7 @@ unsafe extern "Rust" {
 fn free(s: &SpotClearinghouse, user: User, k: usize) -> u64 {
     let state = state(s, user);
     let b = state.balance(k);
-    b.total_wei.checked_sub(b.hold_wei).unwrap_or_else(|| {
-        alert(0);
-        0
-    })
+    Wei(b.total_wei).sub_or_alert(Wei(b.hold_wei))
 }
 #[unsafe(no_mangle)]
 // Cell preserves the two observed user reads, without asserting the source type.

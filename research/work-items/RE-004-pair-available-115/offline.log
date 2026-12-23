@@ -6,14 +6,14 @@ host: x86_64-unknown-linux-gnu
 release: 1.95.0
 LLVM version: 22.1.2
 3.12.3 5.0.7 0.33
-7f02615e7f63da2508d1afc193b35e1e5d7cb9fa96156d7ab79dc9fa1ad05059  research/work-items/RE-004-pair-available-115/balances.rs
+bb6a82845a2767652094ed8fa33b8007151f89cbb603e4d74d6f9b18a0604360  research/work-items/RE-004-pair-available-115/balances.rs
 863d4bb3ab1a247b9634915223d50a3b1706bc943840448828da1e1e801b0a66  research/work-items/RE-004-pair-available-115/controls.rs
 560f2851736a6f53e0fe60aa25e3599c895cc89f4a2b511d53683454186e29b4  src/node115-risk-spot-hold-reserve/Cargo.lock
 0a041fb0cefbb64cf0e4c48692b77cfe80beea1e3de9abda7b71cfe0c2be6a21  research/work-items/RE-004-i3908-b19-wire-asset-and-scaled-product/harness/Cargo.lock
 902b605dc883f87b0866475bc5303591651990d98146a865673b060a11b7ca4f  research/work-items/RE-010-node115-system-full-balance-identity/harness/l1/src/lib.rs
-    Finished `release` profile [optimized] target(s) in 0.00s
+    Finished `release` profile [optimized] target(s) in 0.02s
 warning: unexpected `cfg` condition value: `mipsel`
-  --> /home/user/w/assets-2/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+  --> /home/user/tmp/assets-lead/wt/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
    |
 48 |     target_arch = "mipsel",
    |     ^^^^^^^^^^^^^^--------
@@ -25,7 +25,7 @@ warning: unexpected `cfg` condition value: `mipsel`
    = note: `#[warn(unexpected_cfgs)]` on by default
 
 warning: unexpected `cfg` condition value: `powerpc64le`
-  --> /home/user/w/assets-2/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+  --> /home/user/tmp/assets-lead/wt/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
    |
 57 |     target_arch = "powerpc64le",
    |     ^^^^^^^^^^^^^^-------------
@@ -36,7 +36,7 @@ warning: unexpected `cfg` condition value: `powerpc64le`
    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
 
 warning: `tikv-jemallocator` (lib) generated 2 warnings
-    Finished `release` profile [optimized] target(s) in 0.00s
+    Finished `release` profile [optimized] target(s) in 0.03s
 
 running 5 tests
 test controls::layout ... ok

@@ -19,6 +19,8 @@ extern "Rust" {
     fn overflow_event(code: u8);
 
 }
+#[path = "l1/src/qtys/mod.rs"]
+mod qtys;
 #[derive(PartialEq)]
 #[repr(u64)]
 enum Side {
@@ -49,11 +51,11 @@ pub fn convert(
         subtract: bool,
     ) {
         if row.tag as u32 == 1 {
-            let n = i64::try_from(pair.size).unwrap();
+            let n = qtys::Sz(pair.size).signed();
             let x = row.quantity;
             let change = if subtract { -n } else { n };
             let y = x.checked_add(change).unwrap_or_else(|| {
-                report_overflow();
+                qtys::impl_sz::SignedSz::add_overflow();
                 x.saturating_add(change)
             });
             if (x != 0) & (side(x) != side(y)) {
