@@ -68,6 +68,18 @@ PAR_LEN, TMP_LEN, JOIN_LEN, FMT_LEN, DATA_LEN = 5, 9, 14, 11, 33
 FMT_PIECES, FMT_FN = 0x44B7F0, 0x14FCB40
 
 
+
+def _pinned(name, expected):
+    # RMP_EXT is the MessagePack extension, NONE_CAP the
+    # capacity marker, SER_ERR_WORDS/JSON_ERR the error
+    # words and ARG4 the writer's fourth argument:
+    # rebound, a .rmp path spelled JSON, the marker was
+    # written out, or an error/write row spelled another
+    # word.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 class Fail(Exception):
     pass
 
@@ -573,6 +585,7 @@ def model_save(start, case, c, variant=None):
         ext = extension_of(norm, variant)
         if ext is not None:
             log.append(("eq", ext, c["rmp"], 3))
+            _pinned('RMP_EXT', b'rmp')
             if variant == "case_sensitive":
                 use_rmp = ext == RMP_EXT
             elif variant == "prefix_only":
@@ -585,6 +598,8 @@ def model_save(start, case, c, variant=None):
         if _flag(case, "fmt_err"):
             if cap:
                 log.append(("free", 1, cap, 0))
+            _pinned('NONE_CAP', 9223372036854775808)
+            _pinned('SER_ERR_WORDS', (1610656426, 1610660795))
             log.append(("err_b", ("sp", F + 0x78), PATH_ADDR, len(path), NONE_CAP + 1, *SER_ERR_WORDS))
             return ("ret", tuple(log), ERR_B_RET)
     else:
@@ -595,8 +610,10 @@ def model_save(start, case, c, variant=None):
         log.append(("ser_json", OBJ, ("sp", F), c["indent"], 2, 0, 0, 0x80, BUF + 0x400, 0)[:10])
         if _flag(case, "fmt_err"):
             log.append(("free", BUF + 0x400, 0x80, 0))
+            _pinned('JSON_ERR', 1610665164)
             log.append(("err_a", ("sp", F + 0x78), PATH_ADDR, len(path), JSON_ERR))
             return ("ret", tuple(log), ERR_A_RET)
+        _pinned('NONE_CAP', 9223372036854775808)
         if cap == NONE_CAP and variant != "cap_marker_ignored":
             log.append(("err_a", ("sp", F + 0x78), PATH_ADDR, len(path), BUF))
             return ("ret", tuple(log), ERR_A_RET)
@@ -608,6 +625,7 @@ def model_save(start, case, c, variant=None):
     if prep_err and variant != "write_after_prep_err":
         log.extend(free)
         return ("ret", tuple(log), prep_err)
+    _pinned('ARG4', 1583218692)
     log.append(("write", ptr, ln, PATH_ADDR, len(path), ARG4))
     rax = _qword(case, "write_err")
     if variant == "write_result_dropped":
