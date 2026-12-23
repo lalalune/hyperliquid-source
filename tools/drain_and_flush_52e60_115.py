@@ -158,7 +158,9 @@ def unlink(table, head, record_id, records, modulus):
     if modulus == 0:
         raise ValueError("table modulus must be nonzero")
     if record_id not in records:
-        raise ValueError("record not present: %r" % (record_id,))
+        # Static refusal: never render the refused id, whose
+        # __repr__ may itself raise instead of this ValueError.
+        raise ValueError("record not present")
     key = _qword(_field(records[record_id], "key"), "record key")
     return _unlink(table, head, record_id, records, modulus, key)
 
@@ -174,7 +176,7 @@ def _unlink(table, head, record_id, records, modulus, key):
         if node == HEAD:
             return head
         if node not in records:
-            raise ValueError("record not present: %r" % (node,))
+            raise ValueError("record not present")
         return _field(records[node], "next")
 
     cur = bucket_head
@@ -262,7 +264,7 @@ def flush(chunks_a, chunks_b, records, table, modulus, head, count,
         if head is None:
             raise ValueError("record count nonzero but head is null")
         if head not in records:
-            raise ValueError("head record not present: %r" % (head,))
+            raise ValueError("head record not present")
         record = records[head]
         # String pair shapes are read for the builds; capacities
         # stay unread until disposal, after the callback fields.
