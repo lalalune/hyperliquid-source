@@ -1,0 +1,292 @@
+{
+ "cadence_gate": {
+  "controls": [
+   {
+    "changed_rows": [
+     "back_across_midnight",
+     "back_one_day_same_time"
+    ],
+    "mutation": "date_setl_to_setg",
+    "patch": {
+     "0x154cf78": "0x9f"
+    }
+   },
+   {
+    "changed_rows": [
+     "overflow_now_previous_day"
+    ],
+    "mutation": "overflow_date_setl_to_setg",
+    "patch": {
+     "0x154cf9f": "0x9f"
+    }
+   },
+   {
+    "changed_rows": [
+     "one_ns_before_deadline",
+     "same_sample",
+     "back_1ns",
+     "back_1s",
+     "back_1h",
+     "back_1h_then_past_old_interval",
+     "interval_60_back_59s"
+    ],
+    "mutation": "secs_setb_to_seta",
+    "patch": {
+     "0x154cfaa": "0x97"
+    }
+   },
+   {
+    "changed_rows": [
+     "equal_deadline",
+     "forward_equal_across_midnight",
+     "interval_60_equal",
+     "overflow_now_is_max"
+    ],
+    "mutation": "nanos_jb_to_jbe",
+    "patch": {
+     "0x154cfb4": "0x76"
+    }
+   },
+   {
+    "changed_rows": [
+     "first_sample",
+     "one_ns_past_deadline",
+     "forward_across_midnight",
+     "interval_60_past"
+    ],
+    "mutation": "no_store_when_due",
+    "patch": {
+     "0x154cfbe": "0xeb",
+     "0x154cfbf": "0x0f"
+    }
+   },
+   {
+    "changed_rows": [
+     "first_sample"
+    ],
+    "mutation": "none_not_due",
+    "patch": {
+     "0x154ce5b": "0x57"
+    }
+   }
+  ],
+  "fde": "0x154ce40..0x154cfe0",
+  "helpers": {
+   "0x64e0aa0": "0x16290d0",
+   "0x64e0f70": "0x15ed960",
+   "0x64e0f78": "0x162a9a0"
+  },
+  "rows": [
+   {
+    "case": "first_sample",
+    "due": true,
+    "interval": 5.0,
+    "kept_previous": false,
+    "literal_maximum_path": false,
+    "steps": 26,
+    "stored_now": true
+   },
+   {
+    "case": "equal_deadline",
+    "due": false,
+    "interval": 5.0,
+    "kept_previous": true,
+    "literal_maximum_path": false,
+    "steps": 215,
+    "stored_now": false
+   },
+   {
+    "case": "one_ns_past_deadline",
+    "due": true,
+    "interval": 5.0,
+    "kept_previous": false,
+    "literal_maximum_path": false,
+    "steps": 219,
+    "stored_now": true
+   },
+   {
+    "case": "one_ns_before_deadline",
+    "due": false,
+    "interval": 5.0,
+    "kept_previous": true,
+    "literal_maximum_path": false,
+    "steps": 214,
+    "stored_now": false
+   },
+   {
+    "case": "same_sample",
+    "due": false,
+    "interval": 5.0,
+    "kept_previous": true,
+    "literal_maximum_path": false,
+    "steps": 214,
+    "stored_now": true
+   },
+   {
+    "case": "back_1ns",
+    "due": false,
+    "interval": 5.0,
+    "kept_previous": true,
+    "literal_maximum_path": false,
+    "steps": 214,
+    "stored_now": false
+   },
+   {
+    "case": "back_1s",
+    "due": false,
+    "interval": 5.0,
+    "kept_previous": true,
+    "literal_maximum_path": false,
+    "steps": 214,
+    "stored_now": false
+   },
+   {
+    "case": "back_1h",
+    "due": false,
+    "interval": 5.0,
+    "kept_previous": true,
+    "literal_maximum_path": false,
+    "steps": 214,
+    "stored_now": false
+   },
+   {
+    "case": "back_1h_then_past_old_interval",
+    "due": false,
+    "interval": 5.0,
+    "kept_previous": true,
+    "literal_maximum_path": false,
+    "steps": 214,
+    "stored_now": false
+   },
+   {
+    "case": "back_across_midnight",
+    "due": false,
+    "interval": 5.0,
+    "kept_previous": true,
+    "literal_maximum_path": false,
+    "steps": 211,
+    "stored_now": false
+   },
+   {
+    "case": "back_one_day_same_time",
+    "due": false,
+    "interval": 60.0,
+    "kept_previous": true,
+    "literal_maximum_path": false,
+    "steps": 211,
+    "stored_now": false
+   },
+   {
+    "case": "forward_across_midnight",
+    "due": true,
+    "interval": 5.0,
+    "kept_previous": false,
+    "literal_maximum_path": false,
+    "steps": 219,
+    "stored_now": true
+   },
+   {
+    "case": "forward_equal_across_midnight",
+    "due": false,
+    "interval": 5.0,
+    "kept_previous": true,
+    "literal_maximum_path": false,
+    "steps": 215,
+    "stored_now": false
+   },
+   {
+    "case": "interval_60_equal",
+    "due": false,
+    "interval": 60.0,
+    "kept_previous": true,
+    "literal_maximum_path": false,
+    "steps": 215,
+    "stored_now": false
+   },
+   {
+    "case": "interval_60_past",
+    "due": true,
+    "interval": 60.0,
+    "kept_previous": false,
+    "literal_maximum_path": false,
+    "steps": 219,
+    "stored_now": true
+   },
+   {
+    "case": "interval_60_back_59s",
+    "due": false,
+    "interval": 60.0,
+    "kept_previous": true,
+    "literal_maximum_path": false,
+    "steps": 214,
+    "stored_now": false
+   },
+   {
+    "case": "overflow_now_below_max",
+    "due": false,
+    "interval": 60.0,
+    "kept_previous": true,
+    "literal_maximum_path": true,
+    "steps": 278,
+    "stored_now": false
+   },
+   {
+    "case": "overflow_now_is_max",
+    "due": false,
+    "interval": 60.0,
+    "kept_previous": true,
+    "literal_maximum_path": true,
+    "steps": 278,
+    "stored_now": false
+   },
+   {
+    "case": "overflow_now_previous_day",
+    "due": false,
+    "interval": 60.0,
+    "kept_previous": true,
+    "literal_maximum_path": true,
+    "steps": 273,
+    "stored_now": false
+   }
+  ]
+ },
+ "static_key_path": {
+  "acquire": {
+   "fde": "0x4770f40..0x47710d9",
+   "ip_pointer": "rdx stored at rsp+0x30 (0x4770fc5); struct rsp+0x28 passed as rdx to 0x4774c50 (0x4770fe7)"
+  },
+  "acquire_slot": "0x64e7528 -> 0x4770f40 (R_X86_64_RELATIVE)",
+  "consensus_rpc": {
+   "acquire_call": "0x2afa691 call [0x64e7528] rdx=rsp+0xa8",
+   "fde": "0x2afa140..0x2afae1e",
+   "key": "rsp+0xa8: tag 1 + 16 V6 bytes (0x2afa606..0x2afa62e) or tag 0 + 4 V4 bytes (0x2afa669)"
+  },
+  "diagnostic_wrapper": {
+   "fde": "0x4774c50..0x4774eab",
+   "rcx_is_key_pointer": [
+    "0x4774ddf->0x4774e09",
+    "0x4774e25->0x4774e4f"
+   ]
+  },
+  "gossip_rpc": {
+   "acquire": "0x5a60136 call [0x64e7528] rdx=rsp+0x8f, reached only from 0x5a6001f (lock slow paths 0x5a60482..0x5a604a5 only from the block)",
+   "charge": "0x5a60018 call 0x59db3a0 rsi=rsp+0x8f",
+   "fde": "0x5a5e290..0x5a60a43",
+   "non_v4": "0x5a5fdf0 test tag; V6 branch formats 'incoming gossip rpc request does not have v4 addr '{addr}', skipping' and jumps to 0x5a60025 past charge and acquire",
+   "v4_key": "0x5a5feb8/0x5a5febf: 4 bytes at rsp+0x90, tag 0 at rsp+0x8f"
+  },
+  "provider": {
+   "copy": "0x4784ac2..0x4784ae0: 16+1 bytes from [r14] to rsp, call 0x476bf70",
+   "fde": "0x47849c0..0x4784cf9",
+   "key_reads": [
+    "0x4784ac2",
+    "0x4784acb"
+   ]
+  }
+ },
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "vectors_sha256": "20cf9c15a36357d13872195b6f8ef3da86ad3ef0566324c7995223eaa03d7518"
+}
