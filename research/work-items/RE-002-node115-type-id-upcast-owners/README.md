@@ -37,6 +37,10 @@ Independent checks:
   returns `self` with another vtable. The size in the second is always `0x38` plus the first size rounded up to 8. That is
   `ErrorImpl<E>` around `E`.
 
+[RE-002-i11389-anyhow-errorvtable-types](../RE-002-i11389-anyhow-errorvtable-types/README.md) later named the error type of
+three `object_boxed` functions (0x16d4510, 0x16d4540, 0x16d4550). `verify` expects its labels there, after checking that both
+packets read the same `ErrorVTable`, `object_ref` and `dyn Error` vtable. `records.json` keeps the first label.
+
 ## Reproduce
 
 ```sh

@@ -35,3 +35,9 @@ stay unverified as before; the bracketed suffix of each label is kept.
 
 The probe output equals typeids.txt; relabel.py output equals offline.log; write.log is the --write run.
 New code is MIT.
+
+## Later names
+
+[RE-002-i11389-anyhow-errorvtable-types](../RE-002-i11389-anyhow-errorvtable-types/README.md) named E for 0x16d4560, 0x16d45c0
+and 0x16d45f0 from their ErrorVTables. `relabel.py` accepts those three labels because the `Error::type_id` method in the
+`dyn Error` vtable of each named type returns the TypeId that the downcast body compares. They are still not in `typeids.txt`.
