@@ -4,19 +4,20 @@
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "captured_binary_executed": false,
  "binaries": [
+  "result",
   "small"
  ],
  "summary": {
-  "windows": 1,
-  "bytes": 77,
-  "raw_equal_bytes": 71,
+  "windows": 2,
+  "bytes": 165,
+  "raw_equal_bytes": 149,
   "every_reference_equal": {
    "windows": 0,
    "bytes": 0
   },
   "some_callee_not_reproduced": {
-   "windows": 1,
-   "bytes": 77
+   "windows": 2,
+   "bytes": 165
   },
   "rejected_addresses": {
    "every_candidate_contradicted": 0,
@@ -25,10 +26,66 @@
  },
  "records": [
   {
+   "id": "node115-p04-drop-29e5e80",
+   "start": 43933312,
+   "end": 43933400,
+   "source_offset": 0,
+   "source_body_sha256": "ed55f3d2bfe2f987ee4791a53fc9c2e571d9ee9ed34aaf93ebb848c13773486a",
+   "target_body_sha256": "f129d8772ad3bbed7566f399084af19ee277a28cdfac013470d4101a4c5dddf0",
+   "raw_equal_bytes": 78,
+   "label": "core::ptr::drop_in_place<core::Result<core::Result<(alloc::vec::Vec<u8>,alloc::vec::Vec<[u8; 16]>),Error>,Error>>",
+   "dependency": "rust-core",
+   "binary": "result",
+   "relocations": [
+    {
+     "offset": 44,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 73,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 82,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 44,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 73,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 82,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<Error>: length 488 vs 565",
+     "symbol": "",
+     "field_target": 43959232
+    }
+   ],
+   "references": "open"
+  },
+  {
    "id": "node115-p04-drop-2c9d810",
    "start": 46782480,
    "end": 46782557,
-   "source_offset": 0,
+   "source_offset": 88,
    "source_body_sha256": "76403fa70169b5dbdadf491c80e3aff6dafef231b5e8e31c24dd92d64394bfc0",
    "target_body_sha256": "fbbadfe80e0e5a5d0320a639fd82f5efa8fe6d97262900b4191bff75f5398acd",
    "raw_equal_bytes": 71,

@@ -1,0 +1,118 @@
+$ git rev-parse --short HEAD
+ee19069aef
+$ python3 -B research/work-items/RE-012-i3911-b-forward/cgu-placement/inspect_probe.py --native
+#115 0x5a35480 direct call 0x5818e00: 2 site(s)
+#115 0x5a35480 direct call 0x581b0c0: 1 site(s)
+#115 0x5a35480 direct call 0x581b6b0: 1 site(s)
+#115 0x5a35480 direct call 0x5a4c620: 2 site(s)
+#115 0x5a35480 direct call 0x5a5ba50: 2 site(s)
+#115 0x5a35480 direct call 0x5cdf300: 2 site(s)
+#115 0x5a35480 direct call 0x5cfc310: 1 site(s)
+#115 0x5a35480 direct call 0x5cfd5e0: 2 site(s)
+#115 0x5a35480 direct call 0x5cfd600: 1 site(s)
+#115 0x5a35480 direct call 0x63f0a50: 1 site(s)
+#115 rip-relative lea of vtable 0x64b8df8 at 0x5a79276
+#115 Location 0x64bb1d0: net_utils/src/channel.rs:117:30
+#115 Location 0x64bb1e8: net_utils/src/channel.rs:97:47
+$ bash research/work-items/RE-012-i3911-b-forward/cgu-placement/sweep.sh
+== codegen-units=1
+closure call_once shim: 3396 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls std::sys::thread_local::native::lazy::Storage<T,D>::get_or_init_slow
+  calls tokio::runtime::park::drop_waker
+  calls tokio::sync::mpsc::unbounded::UnboundedSender<T>::send
+  out of line tokio::future::block_on::block_on: 0
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 0
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 2
+  #115 0x581b0c0 list::Tx<T>::push 488 B: no same-size probe instance
+  #115 0x581b6b0 list::Tx<T>::push 517 B: no same-size probe instance
+  #115 0x5818e00 list::Rx<T>::pop 510 B: no same-size probe instance
+== codegen-units=2
+closure call_once shim: 693 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls tokio::future::block_on::block_on
+  calls tokio::sync::mpsc::chan::Tx<T,S>::send
+  out of line tokio::future::block_on::block_on: 1
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 1
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 0
+  #115 0x581b0c0 list::Tx<T>::push 488 B: no same-size probe instance
+  #115 0x581b6b0 list::Tx<T>::push 517 B: no same-size probe instance
+  #115 0x5818e00 list::Rx<T>::pop 510 B: no same-size probe instance
+== codegen-units=3
+closure call_once shim: 686 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls heap_poll::net_utils::channel::Sender<T>::send
+  calls tokio::future::block_on::block_on
+  calls tokio::sync::mpsc::list::Tx<T>::push
+  out of line tokio::future::block_on::block_on: 1
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 0
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 0
+  #115 0x581b0c0 list::Tx<T>::push 488 B: same-size probe instance, 467/488 raw-equal
+  #115 0x581b6b0 list::Tx<T>::push 517 B: same-size probe instance, 496/517 raw-equal
+  #115 0x5818e00 list::Rx<T>::pop 510 B: same-size probe instance, 501/510 raw-equal
+== codegen-units=4
+closure call_once shim: 888 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls tokio::future::block_on::block_on
+  calls tokio::sync::mpsc::list::Tx<T>::push
+  out of line tokio::future::block_on::block_on: 1
+  out of line tokio::runtime::park::CachedParkThread::block_on: 0
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 1
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 0
+  #115 0x581b0c0 list::Tx<T>::push 488 B: same-size probe instance, 467/488 raw-equal
+  #115 0x581b6b0 list::Tx<T>::push 517 B: same-size probe instance, 496/517 raw-equal
+  #115 0x5818e00 list::Rx<T>::pop 510 B: same-size probe instance, 501/510 raw-equal
+== codegen-units=5
+closure call_once shim: 1111 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls tokio::runtime::park::CachedParkThread::block_on
+  calls tokio::sync::mpsc::list::Tx<T>::push
+  out of line tokio::future::block_on::block_on: 0
+  out of line tokio::runtime::park::CachedParkThread::block_on: 1
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 1
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 0
+  #115 0x581b0c0 list::Tx<T>::push 488 B: same-size probe instance, 467/488 raw-equal
+  #115 0x581b6b0 list::Tx<T>::push 517 B: same-size probe instance, 496/517 raw-equal
+  #115 0x5818e00 list::Rx<T>::pop 510 B: same-size probe instance, 501/510 raw-equal
+== codegen-units=8
+closure call_once shim: 670 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls heap_poll::net_utils::channel::Receiver<T>::blocking_recv
+  calls heap_poll::net_utils::channel::Sender<T>::send
+  calls tokio::sync::mpsc::list::Tx<T>::push
+  out of line tokio::future::block_on::block_on: 0
+  out of line tokio::runtime::park::CachedParkThread::block_on: 1
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 1
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 0
+  #115 0x581b0c0 list::Tx<T>::push 488 B: same-size probe instance, 467/488 raw-equal
+  #115 0x581b6b0 list::Tx<T>::push 517 B: same-size probe instance, 496/517 raw-equal
+  #115 0x5818e00 list::Rx<T>::pop 510 B: same-size probe instance, 501/510 raw-equal
+== codegen-units=16
+closure call_once shim: 324 bytes (#115 0x5a35480: 2760)
+  calls _Unwind_Resume@plt
+  calls core::ptr::drop_in_place<heap_poll::Message>
+  calls core::ptr::drop_in_place<heap_poll::spawn_route::{{closure}}>
+  calls heap_poll::net_utils::channel::Receiver<T>::blocking_recv
+  calls heap_poll::net_utils::channel::Sender<T>::send
+  out of line tokio::future::block_on::block_on: 0
+  out of line tokio::runtime::park::CachedParkThread::block_on: 1
+  out of line tokio::sync::mpsc::chan::Rx<T,S>::recv: 1
+  out of line tokio::sync::mpsc::unbounded::UnboundedSender<T>::send: 0
+  #115 0x581b0c0 list::Tx<T>::push 488 B: same-size probe instance, 467/488 raw-equal
+  #115 0x581b6b0 list::Tx<T>::push 517 B: same-size probe instance, 496/517 raw-equal
+  #115 0x5818e00 list::Rx<T>::pop 510 B: same-size probe instance, 501/510 raw-equal
