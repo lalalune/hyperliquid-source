@@ -670,11 +670,35 @@ class Machine:
         return nxt
 
 
+def _check_slot(buf, off, size, write):
+    """Refuse a fixed-width slot access the native layout cannot spell.
+
+    put()/u() pack and unpack the qword (and narrower native-width) slots
+    install()/observe() mirror from the handler state.  Unchecked, an
+    out-of-width value was silently masked (1 << 64 written as 0, -1 as
+    all-ones), a bool or int subclass aliased an honest word, a negative
+    offset wrapped -- and on write even grew the buffer through slice
+    assignment -- and a truncated read returned a short word as if whole.
+    """
+    if type(buf) is not bytearray and (write or type(buf) is not bytes):
+        raise ValueError("slot buffer must be an exact bytearray" if write
+                         else "slot buffer must be exact bytes or bytearray")
+    if type(size) is not int or size not in (1, 2, 4, 8):
+        raise ValueError("slot size must be an exact native width of 1, 2, 4 or 8 bytes")
+    if type(off) is not int or not 0 <= off <= len(buf) - size:
+        raise ValueError("slot offset must be an exact integer inside the buffer")
+    return buf
+
+
 def put(buf, off, size, value):
-    buf[off:off + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
+    _check_slot(buf, off, size, True)
+    if type(value) is not int or not 0 <= value < (1 << (8 * size)):
+        raise ValueError(f"slot value must be an exact integer in 0..{(1 << (8 * size)) - 1}")
+    buf[off:off + size] = value.to_bytes(size, "little")
 
 
 def u(buf, off, size):
+    _check_slot(buf, off, size, False)
     return int.from_bytes(buf[off:off + size], "little")
 
 
