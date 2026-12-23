@@ -112,8 +112,30 @@ def test_introsort_loop():
                   "introsort+final n=%d trial=%d" % (n, trial))
     # Reverse-sorted input (the partition's worst shape).
     rev = [(n, 0) for n in range(50, 0, -1)]
-    check(m.final_insertion_sort(m.introsort_loop(rev, m.depth_limit(50))) == sorted(rev),
+    part_rev = m.introsort_loop(rev, m.depth_limit(50))
+    check(part_rev != rev, "introsort_loop actually partitions >16 reverse input")
+    check(min(part_rev[:16]) == (1, 0),
+          "introsort_loop places global minimum inside first 16 entries")
+    check(m.final_insertion_sort(part_rev) == sorted(rev),
           "introsort reverse-sorted")
+    # Exact 0x5f053d0 partition trace on 17-element reverse input:
+    # median of (idx 1=16, idx 8=9, idx 16=1) is 9, swapped into idx 0,
+    # then Hoare partition over [1, 17) splits <=9 on [0,9) and >=10 on [9,17).
+    rev17 = [(n, 0) for n in range(17, 0, -1)]
+    part17 = m.introsort_loop(rev17, m.depth_limit(17))
+    check(part17 == [(9, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0), (6, 0),
+                     (7, 0), (8, 0), (17, 0), (10, 0), (11, 0), (12, 0),
+                     (13, 0), (14, 0), (15, 0), (16, 0)],
+          "introsort_loop matches 0x5f053d0 median-to-first + Hoare partition")
+    # Verify the __final_insertion_sort unguarded invariant holds across random >16 inputs:
+    # the global minimum is always within the first 16 entries after introsort_loop.
+    for n in (17, 25, 40, 100):
+        sample = rand_entries(rng, n, dup=False)
+        part = m.introsort_loop(sample, m.depth_limit(n))
+        check(sorted(part) == sorted(sample),
+              "introsort_loop preserves multiset n=%d" % n)
+        check(min(part[:16]) == min(sample),
+              "introsort_loop satisfies unguarded insertion invariant n=%d" % n)
     # All-equal input.
     eq = [(7, 7)] * 40
     check(m.final_insertion_sort(m.introsort_loop(eq, m.depth_limit(40))) == eq,

@@ -222,27 +222,31 @@ def depth_limit(n):
     return 2 * (n.bit_length() - 1)
 
 
-def _median_of_three(entries, a, b, c):
-    """Median of entries[a], entries[b], entries[c] by the order."""
+def _move_median_to_first(entries, result, a, b, c):
+    """libstdc++ __move_median_to_first (0x5f05400..0x5f05591):
+    swap the median of entries[a], entries[b], entries[c] into
+    entries[result] in place."""
     _require_fields('_less')
-    x, y, z = entries[a], entries[b], entries[c]
-    if _less(x, y):
-        if _less(y, z):
-            return y
-        if _less(x, z):
-            return z
-        return x
-    if _less(x, z):
-        return x
-    if _less(y, z):
-        return z
-    return y
+    if _less(entries[a], entries[b]):
+        if _less(entries[b], entries[c]):
+            pick = b
+        elif _less(entries[a], entries[c]):
+            pick = c
+        else:
+            pick = a
+    elif _less(entries[a], entries[c]):
+        pick = a
+    elif _less(entries[b], entries[c]):
+        pick = c
+    else:
+        pick = b
+    entries[result], entries[pick] = entries[pick], entries[result]
 
 
 def _unguarded_partition(entries, first, last, pivot):
-    """libstdc++ __unguarded_partition over [first, last)."""
+    """libstdc++ __unguarded_partition over [first, last) in place
+    (0x5f05475..0x5f055b0)."""
     _require_fields('_less')
-    entries = list(entries)
     i, j = first, last
     while True:
         while _less(entries[i], pivot):
@@ -254,12 +258,11 @@ def _unguarded_partition(entries, first, last, pivot):
             return i
         entries[i], entries[j] = entries[j], entries[i]
         i += 1
-    return i
 
 
 def introsort_loop(entries, depth):
-    """Faithful __introsort_loop over 16-byte entries (in place)."""
-    _require_fields('_median_of_three', '_unguarded_partition', 'introsort_loop_range', 'make_heap', 'sort_heap')
+    """Faithful __introsort_loop (0x5f053d0) over 16-byte entries."""
+    _require_fields('_move_median_to_first', '_unguarded_partition', 'introsort_loop_range', 'make_heap', 'sort_heap')
     entries = list(entries)
     first, last = 0, len(entries)
     while last - first > 16:
@@ -269,8 +272,8 @@ def introsort_loop(entries, depth):
             return head + tail + entries[last:]
         depth -= 1
         mid = first + (last - first) // 2
-        pivot = _median_of_three(entries, first, mid, last - 1)
-        cut = _unguarded_partition(entries, first, last, pivot)
+        _move_median_to_first(entries, first, first + 1, mid, last - 1)
+        cut = _unguarded_partition(entries, first + 1, last, entries[first])
         entries = introsort_loop_range(entries, cut, last, depth)
         last = cut
     return entries
