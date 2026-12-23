@@ -16,7 +16,7 @@ j=work/address8/x86_64-unknown-linux-gnu/release/deps
 maps=("$d"/libindexmap-*.rlib)
 allocs=("$j"/libtikv_jemallocator-*.rlib)
 test "${#maps[@]}" = 1 && test "${#allocs[@]}" = 1 || exit 1
-flags=(--edition 2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16
+flags=(--remap-path-prefix "$p/l1=l1" --edition 2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16
        -L "dependency=$d" --extern "indexmap=${maps[0]}"
        -L "dependency=$j" --extern "tikv_jemallocator=${allocs[0]}" --crate-name name)
 for pass in first second; do
