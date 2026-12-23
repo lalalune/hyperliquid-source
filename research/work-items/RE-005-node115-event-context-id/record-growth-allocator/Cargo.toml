@@ -1,0 +1,18 @@
+[package]
+name = "ledger-allocator-probe"
+edition = "2021"
+version = "0.0.0"
+publish = false
+
+[[bin]]
+name = "probe"
+path = "probe.rs"
+
+[dependencies]
+tikv-jemallocator = { version = "=0.6.0", features = ["profiling", "stats"] }
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[workspace]
