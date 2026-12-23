@@ -1,0 +1,18 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3, Capstone 5.0.7, rustc 1.95.0 (59807616e 2026-04-14)
+
+$ python3 -B research/work-items/RE-012-i11361-l4-snapshot-replies/verify.py | diff -u research/work-items/RE-012-i11361-l4-snapshot-replies/observations.txt - && echo same
+same
+
+$ cargo test --offline --locked --no-fail-fast --manifest-path src/hl-node/Cargo.toml   (all targets: 843 passed, 1 failed)
+test a_dropped_failure_answers_null_and_leaves_no_file ... ok
+test files_equal_the_bytes_of_node115 ... ok
+test a_split_stream_brings_transactions_first_and_is_passed_on ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 35.24s
+
+$ bash research/work-items/RE-012-i11361-l4-snapshot-replies/controls.sh
+control MessagePack structs as arrays: rejected
+control a rate of 0 is null: rejected
+control the height is missing: rejected
+control an unknown coin is an error: rejected
+control a failed write is an error: rejected
