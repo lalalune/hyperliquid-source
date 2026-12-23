@@ -531,9 +531,10 @@ def record_insert(owner, out, part1, part2, keypart, typ,
     events.append("buffer")
     built = build_key(part1[0], part2[0], keypart, typ, width)
     keybuf[:len(built)] = built
-    # Resolve the value into the tail (0x5f09e90).
+    # Resolve the value into the tail (0x5f09e90): 0x5f0e9fd movzbl %r15b,%r14d
+    # followed by 0x5f0ea32 mov %r14d,%r8d passes (typ & 0xFF) as the 5th arg.
     stored = resolve_value(
-        direct, part1, part2, len(part1[0]) & 0xFF, keypart,
+        direct, part1, part2, typ & 0xFF, keypart,
         width, hash64)
     keybuf[total - width:total] = stored
     events.append("resolve")
@@ -576,7 +577,8 @@ def record_insert(owner, out, part1, part2, keypart, typ,
         if counters is not None:
             counters["count"] += 1
             counters["total"] += total
-            if typ != 0:
+            # 0x5f0eb1c: test %r15b,%r15b; jne 0x5f0eb26; addq $1,0x10(%rax).
+            if (typ & 0xFF) == 0:
                 counters["typed"] += 1
             events.append("counters")
     else:
@@ -611,13 +613,15 @@ def record_insert(owner, out, part1, part2, keypart, typ,
     # 2, when *(owner+0x30) != 0: pair2 hashed directly.
     state = owner["filter_state"]
     obj = owner["filter_obj"]
-    if state is not None and obj is not None:
-        if obj["slot_a0"](pair2):
+    if state is not None:
+        if obj is not None and obj["slot_a0"](pair2):
             data, length = obj["slot_98"](pair2)
             bloom_insert(state["words"], state["first"],
                          state["probes"], data[:length])
             events.append("bloom")
-        if owner["c30"] != 0:
+        # 0x5f0eb3d..0x5f0ec17: null +0xc58 jumps to 0x5f0ec17 (cmpb $0x0,0x30(%r13)),
+        # so bloom2 runs whenever filter_state (+0xc60) is non-null and byte +0x30 != 0.
+        if (owner["c30"] & 0xFF) != 0:
             bloom_insert(state["words"], state["first"],
                          state["probes"],
                          pair2[0][:pair2[1]])

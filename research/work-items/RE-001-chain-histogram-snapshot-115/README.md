@@ -166,16 +166,18 @@ Arguments: rdi = logger, rsi = format string, plus varargs.
 
 1. Spill the varargs (rdx/rcx/r8/r9 and xmm0..xmm7 when al != 0)
    into a stack args array.
-2. Call the logger's vtable slot 0x40; if the returned level is
-   greater than 1, return without logging.
+2. Call the logger's vtable slot 0x40; compare its unsigned low byte
+   `%al` against `1` (`cmp $0x1,%al; jbe 0x5fcf028`); if `(level & 0xff) > 1`,
+   return without logging.
 3. Otherwise call the logger's vtable slot 0x28 with (level = 1,
    format, args pointer).
 
 ## The size normalizer 0x605cfa0, stated literally
 
 `normalize_block_size(n)`: `n <= 0x1000` returns `0x1000`;
-`n >= 0x80000000` returns `0x1000`; otherwise `n` rounded up to a
-multiple of 16.
+`n >= 0x80000000` returns `0x80000000` (`0x605cfb8` adds `0x7ffff000`
+to `%rax` before `cmp %rax,%rdi; jae 0x605cfb2`); otherwise `n` rounded
+up to a multiple of 16.
 
 ## The counter add 0x605e830, stated literally
 

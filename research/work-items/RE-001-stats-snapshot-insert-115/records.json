@@ -115,7 +115,7 @@
    "move the parsed suffix into the saved-key slot (rsp+0xb8)",
    "skip the entry when the saved key is exactly the 35-byte format-version key (advance via slot 0x38)",
    "read the value view via slot 0x50, copy it into a string with the hex helper flag-0 path, decimal-parse it with 0x61d1540 into the sequence",
-   "lower-bound walk + 0x5d6c600: an exact duplicate key is dropped (first occurrence wins); otherwise allocate a 0x48-byte map node",
+   "lower-bound walk + 0x5d6c600: on an exact duplicate key, both 0x606f3ff (jns 0x606f4c7) and 0x606f610 (jmp 0x606f4c7) land on 0x606f4d4 (mov %rax,0x40(%rbp)), overwriting the existing node's value (last occurrence wins); otherwise allocate and insert a 0x48-byte map node",
    "map node: key string at +0x20 (SSO inline at +0x30 when len <= 15, heap via _M_create when len > 15, NUL at +0x30+len), value u64 = sequence at +0x40, header +0x00..+0x1f",
    "insert via _Rb_tree_insert_and_rebalance and count++",
    "advance via slot 0x38"
