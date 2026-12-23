@@ -3,6 +3,7 @@
 
   unwind.py --plan      list the fees windows without a bulk result and the Cargo harnesses of their packets
   unwind.py --build     build those harnesses with the bulk tool's release build and ledger (work/fees-unwind)
+  unwind.py --objects NAME DIR   add the objects below DIR (a packet's own build) to the ledger
   unwind.py --report    write results.tsv and summary.json from the ledger
   unwind.py --check     recheck results.tsv against the node, the registry and the bulk results (no compiler)
 
@@ -74,6 +75,7 @@ def main():
     ap = argparse.ArgumentParser()
     for flag in ('--plan', '--build', '--report', '--check'):
         ap.add_argument(flag, action='store_true')
+    ap.add_argument('--objects', nargs=2, metavar=('NAME', 'DIR'))
     ap.add_argument('--jobs', type=int, default=int(os.environ.get('CARGO_BUILD_JOBS', '3')))
     a = ap.parse_args()
     todo, crates = plan()
@@ -82,7 +84,7 @@ def main():
         for h, starts in sorted(crates.items()):
             print(h.relative_to(ROOT), ' '.join(f'{s:x}' for s in starts))
     target = None
-    if a.build or a.report:
+    if a.build or a.report or a.objects:
         target = unwind.load_target()
         ledger = bulk.Ledger(target, bulk.WORK / 'ledger.pickle')
     if a.build:
@@ -92,6 +94,10 @@ def main():
             r = bulk.build(ledger, h, a.jobs)
             ledger.save()
             print(h.relative_to(ROOT), {k: r[k] for k in ('functions', 'bound', 'new_windows', 'new_equal')}, flush=True)
+    if a.objects:
+        r = ledger.add_objects(a.objects[0], list(bulk.objects(Path(a.objects[1]))))
+        ledger.save()
+        print(a.objects[0], {k: r[k] for k in ('functions', 'bound', 'new_windows', 'new_equal')}, flush=True)
     if a.report:
         rows, counts = [], {}
         for s in todo:
