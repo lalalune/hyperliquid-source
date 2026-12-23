@@ -42,7 +42,7 @@ Results
 Unknowns
 --------
 
-- The real element type of the set and the struct that owns the field. 0x254fa00 is reached from the exchange field writer table in RE-010-i3919-exchange-serialize-field-pretty (field `qus`), but that is not proved for these three entries.
+- The real element type of the set and the struct that owns the field. The field name is known: the wrappers 0x293b130, 0x3d2b240 and 0x5aad100 load the 12-byte key `frozen_users` and tail-jump to 0x25a6bd0, 0x464c810 and 0x50703e0 (from PR 16338, rechecked by disassembly). 0x254fa00 is reached from the exchange field writer table in RE-010-i3919-exchange-serialize-field-pretty (field `qus`), but that is not proved for these three entries.
 
 Replay
 ------

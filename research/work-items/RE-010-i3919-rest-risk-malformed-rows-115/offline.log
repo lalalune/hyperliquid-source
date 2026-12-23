@@ -1,0 +1,18 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+unwrap at 0x44841cb converts the stored quantity, l1/src/qtys/mod.rs:848:1
+unwrap at 0x448442e converts the stored value, l1/src/qtys/mod.rs:847:1
+vectors 1148 {'release': 359, 'rest': 789} panics 826 replies 322
+  panic, release quantity 86
+  panic, release value 192
+  panic, rest quantity 194
+  panic, rest value 354
+panic predicted from the inputs alone 1148 of 1148
+diagnostics {'aggregate': 79, 'position': 25, 'quantity': 48, 'value': 72}
+position diagnostic arms executed {'0x448436f': 'stored row', '0x44843bf': 'row after the change'}
+instruction mutations detected 8
+vectors.tsv sha256 879640ce907fd7f13e1222fb5de8187fce984abaf1a575b15fde7f9c1c61b4c3
+rust: test an_earlier_return_precedes_the_conversion ... ok
+rust: test result: ok. 4 passed
+rust: test stored_words_past_i64_max_refuse_exactly_where_115_unwraps ... ok
+rust: test the_position_diagnostic_of_115_is_counted_and_not_reproduced ... ok
+rust: test words_115_does_not_convert_do_not_refuse ... ok

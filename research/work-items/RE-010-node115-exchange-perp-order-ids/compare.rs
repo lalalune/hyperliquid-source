@@ -141,6 +141,7 @@ fn main() {
                 .insert_order(
                     asset,
                     InsertOrderRequest {
+                        builder: None,
                         user: [21; 20],
                         oid: level as u64,
                         side: s,
@@ -224,7 +225,7 @@ fn main() {
                     req.cloid.map_or(0, u128::from_le_bytes)
                 );
             }
-            PerpInsertion::Rejected { error, event: v } => {
+            PerpInsertion::Rejected { error, event: v, .. } => {
                 let reason = match error {
                     OrderError::PostOnlyCross { .. } => (1u64 << 63) | 6,
                     OrderError::PerpMinimum { .. } => (1u64 << 63) | 1,
