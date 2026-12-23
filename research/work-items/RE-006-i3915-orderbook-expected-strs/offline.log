@@ -1,4 +1,5 @@
 $ python3 research/work-items/RE-006-i3915-orderbook-expected-strs/strs.py --scan
+9 qualifying objects already covered by another data window (withdrawn.json)
 0x641ec50 'struct OrderBuilderInfo with 3 elements' referenced by 0x1826a20 0x1b158c0
 0x641ecc0 'struct Half with 1 element' referenced by 0x1827fc0 0x1828090 0x18ddae0 0x19fa340
 0x641ed00 'struct Level with 6 elements' referenced by 0x1829080 0x18296d0 0x1b28c80 0x1b31cf0
@@ -65,6 +66,7 @@ $ python3 research/work-items/RE-006-i3915-orderbook-expected-strs/strs.py --sca
 0x647d080 'struct Half with 1 element' referenced by 0x3fd9d20 0x411b270
 0x647d0c0 'struct Level with 6 elements' referenced by 0x3fd6200 0x40c1080
 0x647d110 'struct BookOrder with 10 elements' referenced by 0x4025960 0x409a820
+0x647d120 'struct OrderCore with 9 elements' referenced by 0x3fe29b0 0x4068410
 0x647d180 'struct Trigger with 3 elements' referenced by 0x4023a40 0x4075090
 0x647d200 'struct LevelSummary with 2 elements' referenced by 0x40132b0 0x40c29c0
 0x647d260 'struct TriggerOrder with 2 elements' referenced by 0x408fc50 0x40f9950
@@ -101,11 +103,12 @@ $ python3 research/work-items/RE-006-i3915-orderbook-expected-strs/strs.py --sca
 0x64af478 'struct OrderBuilderInfo with 3 elements' referenced by 0x56f9ac0
 0x64af578 'struct TriggerWireSerde with 3 elements' referenced by 0x56f0e90
 0x64af668 'struct CancelByCloid with 2 elements' referenced by 0x56c3eb0
-102 &str constants with a serde length message, referenced only by orderbook code windows; 25 distinct texts
+2 earlier objects follow their code windows to another owner
+103 &str constants with a serde length message, referenced only by orderbook code windows or kept; 25 distinct texts
 $ python3 research/work-items/RE-006-i3915-orderbook-expected-strs/strs.py --build $PROBE
 rustc 1.95.0 (59807616e 2026-04-14); cargo +1.95.0 build --release --offline, CARGO_INCREMENTAL=0
 $ python3 research/work-items/RE-006-i3915-orderbook-expected-strs/strs.py --objects $PROBE
-probe &str constants 25 for 102 #115 records
+probe &str constants 25 for 103 #115 records
 $ python3 research/work-items/RE-006-i3915-orderbook-expected-strs/strs.py --verify
 0x641ec50 16 B raw_equal True 'struct OrderBuilderInfo with 3 elements'
 0x641ecc0 16 B raw_equal True 'struct Half with 1 element'
@@ -173,6 +176,7 @@ $ python3 research/work-items/RE-006-i3915-orderbook-expected-strs/strs.py --ver
 0x647d080 16 B raw_equal True 'struct Half with 1 element'
 0x647d0c0 16 B raw_equal True 'struct Level with 6 elements'
 0x647d110 16 B raw_equal True 'struct BookOrder with 10 elements'
+0x647d120 16 B raw_equal True 'struct OrderCore with 9 elements'
 0x647d180 16 B raw_equal True 'struct Trigger with 3 elements'
 0x647d200 16 B raw_equal True 'struct LevelSummary with 2 elements'
 0x647d260 16 B raw_equal True 'struct TriggerOrder with 2 elements'
@@ -209,6 +213,6 @@ $ python3 research/work-items/RE-006-i3915-orderbook-expected-strs/strs.py --ver
 0x64af478 16 B raw_equal True 'struct OrderBuilderInfo with 3 elements'
 0x64af578 16 B raw_equal True 'struct TriggerWireSerde with 3 elements'
 0x64af668 16 B raw_equal True 'struct CancelByCloid with 2 elements'
-102 of 102 records raw-equal, 1632 B
+103 of 103 records raw-equal, 1648 B
 $ python3 research/work-items/RE-006-i3915-orderbook-expected-strs/strs.py --register
-registered 102 data windows 1632 B
+registered 103 data windows 1648 B
