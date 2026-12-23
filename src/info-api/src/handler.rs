@@ -1488,16 +1488,25 @@ pub(crate) fn validate_request_fields(
         // #115 map visitors 0x1fd11d0 and 0x1fd8330. Only WebData2
         // defaults an absent or null user to None.
         WebData2 | WebData3 => {
-            if kind == WebData2 {
-                match top_level_value(body, "user") {
-                    None => return Ok(()),
-                    Some(value) if is_exact_json_token(value, b"null") => return Ok(()),
-                    Some(_) => {}
-                }
+            let Some(text) = extract_optional_string_field(body, "user")? else {
+                return if kind == WebData2 {
+                    Ok(())
+                } else {
+                    Err(invalid_deserialize_request())
+                };
+            };
+            // 0x26fa2a0 checks width before 0x2eabce0 skips whitespace.
+            // Admission can check the alphabet without building an address.
+            let payload = text.strip_prefix("0x").unwrap_or(&text);
+            if payload.len() == 40
+                && payload
+                    .bytes()
+                    .all(|b| b.is_ascii_hexdigit() || matches!(b, b' ' | b'\t' | b'\n' | b'\r'))
+            {
+                Ok(())
+            } else {
+                Err(invalid_deserialize_request())
             }
-            extract_required_user_address(body)
-                .map(|_| ())
-                .map_err(|_| invalid_deserialize_request())
         }
         ExtraAgents
         | LeadingVaults

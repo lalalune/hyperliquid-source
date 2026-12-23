@@ -1,0 +1,48 @@
+Base with new tests
+running 5 tests
+test only_web_data_2_accepts_a_null_user ... ok
+test web_data_width_counts_spaces_before_the_digit_scan ... FAILED
+test web_data_prefix_and_width ... FAILED
+test web_data_rejects_bad_bytes_and_non_hex_digits ... ok
+test web_data_checks_every_ascii_byte_even_without_a_complete_pair ... FAILED
+
+failures:
+
+---- web_data_width_counts_spaces_before_the_digit_scan stdout ----
+
+thread 'web_data_width_counts_spaces_before_the_digit_scan' (636567) panicked at tests/web_data_address_115.rs:22:9:
+assertion `left == right` failed: webData2 "0xA\tB\nC\rD E                               "
+  left: Err(Data)
+ right: Ok(WebData2 { user: Some(User([171, 205, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])) })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- web_data_prefix_and_width stdout ----
+
+thread 'web_data_prefix_and_width' (636565) panicked at tests/web_data_address_115.rs:34:9:
+assertion `left == right` failed: webData2 "aFaFaFaFaFaFaFaFaFaFaFaFaFaFaFaFaFaFaFaF"
+  left: 422
+ right: 500
+
+---- web_data_checks_every_ascii_byte_even_without_a_complete_pair stdout ----
+
+thread 'web_data_checks_every_ascii_byte_even_without_a_complete_pair' (636564) panicked at tests/web_data_address_115.rs:22:9:
+assertion `left == right` failed: webData2 "\t                                       "
+  left: Err(Data)
+ right: Ok(WebData2 { user: Some(User([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])) })
+
+
+failures:
+    web_data_checks_every_ascii_byte_even_without_a_complete_pair
+    web_data_prefix_and_width
+    web_data_width_counts_spaces_before_the_digit_scan
+
+test result: FAILED. 2 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Patched
+running 5 tests
+test only_web_data_2_accepts_a_null_user ... ok
+test web_data_width_counts_spaces_before_the_digit_scan ... ok
+test web_data_prefix_and_width ... ok
+test web_data_rejects_bad_bytes_and_non_hex_digits ... ok
+test web_data_checks_every_ascii_byte_even_without_a_complete_pair ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
