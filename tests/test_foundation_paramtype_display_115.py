@@ -35,6 +35,34 @@ class ParamTypeDisplayTests(unittest.TestCase):
         replay.recheck(self.proof, self.image)
         self.assertEqual((PACKET / "bodies.bin").read_bytes(), bytes.fromhex(self.proof["model"]["body"]))
 
+    def test_record_owner(self):
+        r, = self.proof["records"]
+        for bad in (None, 1, -1):
+            with self.assertRaisesRegex(ValueError, "shared body offset"):
+                replay.recheck(dict(self.proof, records=[dict(r, source_offset=bad)]), self.image)
+
+    def test_writer_partitions(self):
+        writers = json.loads((PACKET / "writer-models.json").read_bytes())
+        self.assertEqual(set(writers), {"1", "16"})
+        for units, size in (("1", 1266), ("16", 1137)):
+            writer = writers[units]
+            self.assertEqual(len(bytes.fromhex(writer["body"])), size)
+            expected = replay.writer_check(self.proof, writer, writers, self.image)
+            edge, = [c for c in expected["records"][0]["callees"] if c["role"] == replay.WRITER]
+            self.assertIs(edge["equal"], units == "16")
+        self.assertEqual(json.loads((PACKET / "records.json").read_bytes()), self.proof)
+
+    def test_writer_corruption(self):
+        writer = json.loads((PACKET / "writer-models.json").read_bytes())["16"]
+        body = bytearray.fromhex(writer["body"])
+        fields = {f["offset"] + j for f in writer["fields"] for j in range(4)}
+        self.assertEqual(len(fields), 44 * 4)
+        for i in range(len(body)):
+            if i not in fields:
+                body[i] ^= 1
+                self.assertFalse(replay.writer_matches(dict(writer, body=body.hex()), self.image))
+                body[i] ^= 1
+
     def test_registry(self):
         rel = PACKET.relative_to(ROOT).as_posix()
         self.assertEqual(json.loads((ROOT / register.SHARD).read_text())["windows"], register.windows(rel))
