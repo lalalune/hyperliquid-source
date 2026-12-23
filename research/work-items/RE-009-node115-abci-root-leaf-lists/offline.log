@@ -479,3 +479,46 @@ outcome (state, raw_equal, layout_equal, abci_only): ('kept', True, True, True) 
 74 of 83 descriptors kept, 2960 B
 $ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/descriptors.py --register
 registered 74 data windows 2960 B
+
+
+u64 descriptor copies (2026-12-23):
+$ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/copies.py --scan
+0x642e330 raw_equal True code refs 1 owners [('abci', None)] data refs 0 covered by - kept
+0x6433a58 raw_equal True code refs 1 owners [('abci', None)] data refs 0 covered by - kept
+0x6437b30 raw_equal True code refs 2 owners [('abci', None)] data refs 0 covered by - kept
+0x6446e68 raw_equal True code refs 1 owners [('abci', None)] data refs 0 covered by - kept
+0x644b500 raw_equal True code refs 1 owners [(None, None)] data refs 0 covered by - dropped
+0x644b5f0 raw_equal True code refs 1 owners [(None, None)] data refs 0 covered by - dropped
+0x6451488 raw_equal True code refs 25 owners [('abci', None)] data refs 0 covered by - kept
+0x6451500 raw_equal True code refs 7 owners [('abci', None)] data refs 0 covered by - kept
+0x64652c8 raw_equal True code refs 21 owners [('abci', None)] data refs 0 covered by ['node115-abci-root-descriptor-64652c8'] covered
+0x646aa78 raw_equal True code refs 4 owners [('abci', None)] data refs 0 covered by ['node115-abci-root-descriptor-646aa78'] covered
+0x646eec8 raw_equal True code refs 2 owners [('abci', None)] data refs 0 covered by - kept
+0x6473c90 raw_equal True code refs 7 owners [('abci', None)] data refs 0 covered by - kept
+0x6473ff8 raw_equal True code refs 154 owners [('abci', None), (None, None)] data refs 0 covered by - dropped
+0x6477048 raw_equal True code refs 6 owners [('abci', None)] data refs 0 covered by - kept
+0x6479f20 raw_equal True code refs 46 owners [('abci', None)] data refs 0 covered by - kept
+0x64828c8 raw_equal True code refs 9 owners [('abci', None)] data refs 0 covered by - kept
+0x6482968 raw_equal True code refs 18 owners [('abci', None)] data refs 0 covered by ['node115-abci-root-descriptor-6482968'] covered
+0x6484d08 raw_equal True code refs 3 owners [('abci', None)] data refs 0 covered by - kept
+0x6487b08 raw_equal True code refs 2 owners [('abci', None)] data refs 0 covered by - kept
+0x6488138 raw_equal True code refs 21 owners [('abci', None)] data refs 0 covered by ['node115-abci-root-descriptor-6488138'] covered
+0x648cb38 raw_equal True code refs 8 owners [('abci', None)] data refs 0 covered by - kept
+0x648e1f0 raw_equal True code refs 27 owners [('abci', None)] data refs 2 covered by ['node115-abci-root-leaf-vtable-648e1f0'] covered
+0x648f680 raw_equal True code refs 59 owners [('abci', None)] data refs 0 covered by ['node115-abci-root-descriptor-648f680'] covered
+0x6493a18 raw_equal True code refs 1 owners [('abci', None)] data refs 0 covered by - kept
+0x649a6f0 raw_equal True code refs 25 owners [('abci', None)] data refs 0 covered by - kept
+0x649a740 raw_equal True code refs 3 owners [('abci', None)] data refs 0 covered by - kept
+0x649cfa0 raw_equal True code refs 1 owners [('abci', None)] data refs 0 covered by - kept
+0x64a3d60 raw_equal True code refs 1 owners [('abci', None)] data refs 0 covered by - kept
+0x64a8390 raw_equal True code refs 1 owners [(None, None)] data refs 0 covered by - dropped
+0x64a8480 raw_equal True code refs 1 owners [(None, None)] data refs 0 covered by - dropped
+0x64b11c8 raw_equal True code refs 1 owners [('abci', None)] data refs 0 covered by - kept
+0x64bace8 raw_equal True code refs 2 owners [('abci', None)] data refs 0 covered by - kept
+0x64bb3a0 raw_equal True code refs 2 owners [('abci', None)] data refs 0 covered by - kept
+33 u64 descriptor objects in .data.rel.ro; {'covered': 6, 'dropped': 5, 'kept': 22}
+22 kept, 880 B
+$ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/copies.py --verify
+22 of 33 copies kept, 880 B; all records match #115
+$ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/copies.py --register
+registered 22 data windows 880 B

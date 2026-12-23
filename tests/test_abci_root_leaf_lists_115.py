@@ -10,6 +10,7 @@ PACKET = ROOT / "research/work-items/RE-009-node115-abci-root-leaf-lists"
 sys.path[:0] = [str(PACKET), str(ROOT / "tools")]
 import descriptors  
 import leaves  # noqa: E402
+import copies  # noqa: E402
 import byte_progress  # noqa: E402
 
 
@@ -42,7 +43,7 @@ class AbciRootLeafLists115(unittest.TestCase):
     def test_data_windows(self):
         components = json.loads((ROOT / "research/components.json").read_text())["components"]
         coverage = byte_progress.load_coverage(ROOT, "research/byte-windows.json", components)
-        mine = [r for r in coverage["data_windows"] if r["id"].startswith("node115-abci-root-leaf-")]
+        mine = [r for r in coverage["data_windows"] if r["id"].startswith("node115-abci-root-leaf-") and "-u64-copy-" not in r["id"]]
         self.assertEqual(len(mine), 1)
         self.assertEqual(sum(r["bytes"] for r in mine), 40)
         self.assertTrue(all(r["raw_equal"] and r["component"] == "abci" and not r.get("dependency")
@@ -60,6 +61,27 @@ class AbciRootLeafLists115(unittest.TestCase):
         self.assertEqual(sum(r["bytes"] for r in mine), 2960)
         self.assertTrue(all(r["raw_equal"] and r["component"] == "abci" and not r.get("dependency") for r in mine))
 
+
+    def test_u64_descriptor_copies(self):
+        doc, kept = copies.verify()
+        self.assertEqual(len(doc["records"]), 33)
+        self.assertEqual(len(kept), 22)
+        windows = {}
+        for path in sorted((ROOT / "research/byte-windows").glob("*.json")):
+            for w in json.loads(path.read_text()).get("windows", []):
+                if w.get("target") == "node115":
+                    windows.setdefault(w["id"], (w["component"], w.get("dependency")))
+        for r in kept:
+            for ref in r["code_references"]:
+                self.assertEqual(windows.get(ref["window"]), ("abci", None), (r["address"], ref["site"]))
+
+    def test_u64_descriptor_copy_windows(self):
+        components = json.loads((ROOT / "research/components.json").read_text())["components"]
+        coverage = byte_progress.load_coverage(ROOT, "research/byte-windows.json", components)
+        mine = [r for r in coverage["data_windows"] if r["id"].startswith("node115-abci-root-leaf-u64-copy-")]
+        self.assertEqual(len(mine), 22)
+        self.assertEqual(sum(r["bytes"] for r in mine), 880)
+        self.assertTrue(all(r["raw_equal"] and r["relocation_bytes"] == 16 and r["component"] == "abci" for r in mine))
 
 if __name__ == "__main__":
     unittest.main()
