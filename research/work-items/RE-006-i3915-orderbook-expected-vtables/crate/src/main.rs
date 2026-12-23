@@ -205,11 +205,17 @@ pub struct OrderCore {
     pub reduce_only: bool,
     pub relationships: Relationships,
     pub description: OrderDescription,
-    pub cloid: Option<[u8; 16]>,
+    pub cloid: Option<Cloid>,
     pub builder: Option<OrderBuilderInfo>,
     pub side: Side,
     pub limit_px: Px,
 }
+
+pub use hash128::H128;
+
+/// #115 Option<Cloid> Debug vtables are size 17, align 1 (0x642db20, 0x642ffb0, 0x64337c8, 0x6452c68).
+#[derive(Debug)]
+pub struct Cloid(pub H128);
 
 /// dyn Debug of owned values with drop glue: the vtable carries drop_in_place::<T> (the derived Debug of a
 /// containing struct coerces each non-last field to &dyn Debug this way).
@@ -237,7 +243,7 @@ fn main() {
         reduce_only: false,
         relationships: Relationships { children: std::hint::black_box(vec![Oid(3)]), parent: None, sibling: Some(Oid(4)) },
         description: OrderDescription::Limit,
-        cloid: None,
+        cloid: std::hint::black_box(Some(Cloid(H128([9; 16])))),
         builder: std::hint::black_box(Some(OrderBuilderInfo { builder: User([5; 20]), fee_rate: 6, sub_builders: Vec::new() })),
         side: Side::Bid,
         limit_px: Px(core::num::NonZeroU64::MIN),

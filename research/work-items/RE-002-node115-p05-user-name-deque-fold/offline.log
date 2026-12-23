@@ -1,7 +1,7 @@
 $ git rev-parse HEAD
-8fd276b8a05c92a46aee2d70209e925b2c3b4547
+19273a57ef6356f013ddfdfa540b7a87a9d38080
 [exit 0]
-$ bash research/work-items/RE-002-node115-p05-user-name-deque-fold/build.sh $TMPDIR/ud/b4
+$ bash research/work-items/RE-002-node115-p05-user-name-deque-fold/build.sh $TMPDIR/ud/b6
 rustc 1.95.0 (59807616e 2026-04-14)
 binary: rustc
 commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
@@ -9,14 +9,15 @@ commit-date: 2026-04-14
 host: x86_64-unknown-linux-gnu
 release: 1.95.0
 LLVM version: 22.1.2
-    Finished `release` profile [optimized] target(s) in 51.31s
+    Finished `release` profile [optimized] target(s) in 57.47s
+    Finished `release` profile [optimized] target(s) in 49.48s
 [exit 0]
-$ python3 research/work-items/RE-002-node115-p05-user-name-deque-fold/census.py rebuild $TMPDIR/ud/b4/objects
-objects 25 functions 534; free FDEs 131587; hits 1014 / 228814 B ; no contradicted reference 784 / 219171 B ; every reference equal 759 / 208532 B
-rebuilt 4 of 4 recorded bodies with the same relocations; every reference equal
+$ python3 research/work-items/RE-002-node115-p05-user-name-deque-fold/census.py rebuild $TMPDIR/ud/b6/objects
+objects 50 functions 1069; free FDEs 131587; hits 1028 / 230198 B ; no contradicted reference 798 / 220555 B ; every reference equal 773 / 209916 B
+rebuilt 5 of 5 recorded bodies with the same relocations; every reference equal
 [exit 0]
 $ python3 research/work-items/RE-002-node115-p05-user-name-deque-fold/census.py verify
-verified {'windows': 4, 'bytes': 2893, 'equal_bytes_before_relocation': 2773, 'relocations': 30}
+verified {'windows': 5, 'bytes': 3685, 'equal_bytes_before_relocation': 3541, 'relocations': 36}
 [exit 0]
 $ python3 research/work-items/RE-002-node115-p05-user-name-deque-fold/census.py self-test
 self-test passed: 5 corrupted records rejected
