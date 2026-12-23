@@ -37,7 +37,8 @@ pub struct ZeroPeriod;
 
 /// The native period must be nonzero. This safe boundary rejects a zero period
 /// without emulating its division fault. At every admitted call, even a false
-/// result has already updated both count and saved time.
+/// result has already updated the count; the saved time only moves forward,
+/// never back into an earlier bucket.
 pub fn update(window: &mut Window, now: PackedTime, period_ms: u64, maximum: u64)
     -> Result<bool, ZeroPeriod>
 {
@@ -51,7 +52,14 @@ pub fn update(window: &mut Window, now: PackedTime, period_ms: u64, maximum: u64
     } else {
         window.count.saturating_add(1)
     };
-    window.time = now;
+    // A stepped-back clock must not move the anchor into an earlier
+    // bucket: returning to the original bucket would then look like a
+    // fresh bucket and reset the count a second time, granting a new
+    // allowance inside the same period. Same fix as the sibling
+    // PeriodCounter projection of 0x420bdc0 in node115-base.
+    if current_bucket >= previous_bucket {
+        window.time = now;
+    }
     Ok(window.count <= maximum)
 }
 
@@ -120,12 +128,30 @@ mod tests {
         assert_eq!(update(&mut window, now, 60_000, 1), Ok(true));
         assert_eq!(window.count, 1);
         assert_eq!(update(&mut window, old, 60_000, 1), Ok(false));
-        assert_eq!(window, Window { count: 2, time: old });
+        // The stepped-back call counts but does not move the anchor.
+        assert_eq!(window, Window { count: 2, time: now });
         window.count = u64::MAX;
         assert_eq!(update(&mut window, old, 60_000, u64::MAX), Ok(true));
         assert_eq!(window.count, u64::MAX);
         let before = window;
         assert_eq!(update(&mut window, now, 0, 1), Err(ZeroPeriod));
         assert_eq!(window, before);
+    }
+    #[test]
+    fn a_clock_step_back_does_not_reset_the_window_twice() {
+        let start = time(2024, 60, 120, 0);
+        let mut window = Window { count: 0, time: start };
+        assert_eq!(update(&mut window, start, 60_000, 2), Ok(true));
+        assert_eq!(update(&mut window, start, 60_000, 2), Ok(true));
+        // Clock steps back into the previous bucket, then returns: the
+        // return must not look like a fresh bucket with a new allowance.
+        let stepped_back = time(2024, 60, 60, 0);
+        assert_eq!(update(&mut window, stepped_back, 60_000, 2), Ok(false));
+        assert_eq!(update(&mut window, start, 60_000, 2), Ok(false));
+        assert_eq!(window.count, 4);
+        // The next genuine bucket still restarts the count.
+        let next = time(2024, 60, 180, 0);
+        assert_eq!(update(&mut window, next, 60_000, 2), Ok(true));
+        assert_eq!(window.count, 1);
     }
 }
