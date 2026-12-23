@@ -17,6 +17,7 @@ from decimal_keyed_group_sum_115 import (
     keyed_group_sum,
     parse_decimal_u64,
 )
+import decimal_keyed_group_sum_115 as _mod0545
 
 
 def test_parse_basic():
@@ -277,6 +278,46 @@ def test_bytes_subclass_key_refused():
     assert parse_decimal_u64(bytearray(b"1")) == (True, 1, b"")
     assert parse_decimal_u64(memoryview(b"1")) == (True, 1, b"")
     assert keyed_group_sum(b"1", 1, [[(1, 10)]]) == (True, 10)
+
+
+
+def test_pinned_constants_refused_0545():
+    # OVERFLOW_THRESHOLD rebound let a key past u64
+    # parse (wrapping onto a matching key byte), and
+    # a narrowed U64_MAX wrapped the +0x10 sum at
+    # another width than the qword total.
+    names = ('U64_MAX', 'OVERFLOW_THRESHOLD')
+    saved = {name: getattr(_mod0545, name) for name in names}
+    try:
+        for field in names:
+            setattr(_mod0545, field, 0)
+            try:
+                keyed_group_sum(b"7", 1, [[(7, 10)]])
+            except ValueError as exc:
+                assert "not the pinned value" in str(exc), field
+            else:
+                raise AssertionError(
+                    "tampered %s accepted" % field)
+            finally:
+                setattr(_mod0545, field, saved[field])
+        del _mod0545.U64_MAX
+        try:
+            parse_decimal_u64(b"7")
+        except ValueError as exc:
+            assert "not the pinned value" in str(exc)
+        else:
+            raise AssertionError("deleted U64_MAX accepted")
+    finally:
+        for name, value in saved.items():
+            setattr(_mod0545, name, value)
+    assert parse_decimal_u64(b"18446744073709551615") == (
+        True, U64_MAX, b"")
+    assert parse_decimal_u64(b"18446744073709551616") == (
+        False, None, b"6")
+    assert keyed_group_sum(b"7", 2,
+                           [[(7, 10), (8, 20)], [(7, 5)]]) == (
+        True, 15)
+    assert format_result(b"7", 1, [[(7, 10)]]) == "10"
 
 
 if __name__ == "__main__":
