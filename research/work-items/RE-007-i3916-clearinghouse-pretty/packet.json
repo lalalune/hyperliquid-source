@@ -14,7 +14,7 @@
   {
    "id": "node115-risk-clearinghouse-pretty-4482170",
    "function": "<Clearinghouse as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
-   "symbol": "_RINvXNvNtCs_4book13clearinghouse1__NtB5_13ClearinghouseNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1X_15PrettyFormatterEEB7_",
+   "symbol": "_RINvXNvNtCs_4book13clearinghouse1__NtB5_13ClearinghouseNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1Y_15PrettyFormatterEEB7_",
    "start": "0x4482170",
    "component": "risk",
    "role": "Clearinghouse pretty JSON writer (19 fields: meta, user_states, oracle, total_net_deposit, ... isolated_oracle, moh, znfn)",
@@ -23,7 +23,7 @@
   {
    "id": "node115-risk-user-states-pretty-446b620",
    "function": "<UserStates as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
-   "symbol": "_RINvXNvNtCs_4book8trackerss0_1__NtB5_10UserStatesNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1R_15PrettyFormatterEEB7_",
+   "symbol": "_RINvXNvNtCs_4book8trackerss4_1__NtB5_10UserStatesNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1S_15PrettyFormatterEEB7_",
    "start": "0x446b620",
    "component": "risk",
    "role": "Clearinghouse UserStates pretty JSON writer (user_to_state, users_with_positions, check_all_users_for_liquidatables, asset_to_oi_szi, open_order_tracker, ar)",
@@ -32,11 +32,29 @@
   {
    "id": "node115-risk-cum-funding-pretty-448b410",
    "function": "<CumFunding as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
-   "symbol": "_RINvXNvNtCs_4book7funding1__NtB5_10CumFundingNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1N_15PrettyFormatterEEB7_",
+   "symbol": "_RINvXNvNtCs_4book7funding1__NtB5_10CumFundingNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1O_15PrettyFormatterEEB7_",
    "start": "0x448b410",
    "component": "risk",
    "role": "Position CumFunding pretty JSON writer (a, o, c; each skipped when zero)",
    "attribution": "Writes the CumFunding keys a, o, c (all_time, since_open, since_change of the RE-001 Position model), each an i64 through serialize_i64 0x41d5380; only caller 0x448b0c3 in the Position writer 0x448ae20 (key f)."
+  },
+  {
+   "id": "node115-risk-perp-user-state-pretty-3beac00",
+   "function": "<PerpUserState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book8trackerss2_1__NtB5_13PerpUserStateNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1V_15PrettyFormatterEEB7_",
+   "start": "0x3beac00",
+   "component": "risk",
+   "role": "Perp UserState pretty JSON writer (u, p, D, l, S, r; each skipped when equal to its default)",
+   "attribution": "Writes the perp UserState keys u (i64 through serialize_i64 0x41d5380), p (PositionMap writer 0x4206910), D (entry 0x464d090), l (chrono NaiveDateTime through collect_str 0x4592eb0), S (ScaledAndRawVlm writer 0x36752b0), r (u64 entry 0x465f980); skip tests call L1Map eq 0x3d24a20 and 0x3d22800 and compare the date field with the epoch 0xf6401a; only caller 0x466425d in the user_to_state entry 0x4663f30 called by the UserStates writer 0x446b620."
+  },
+  {
+   "id": "node115-risk-perp-user-state-pretty-4d6fee0",
+   "function": "<PerpUserState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book8trackerss2_1__NtB5_13PerpUserStateNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1V_15PrettyFormatterEEB7_",
+   "start": "0x4d6fee0",
+   "component": "risk",
+   "role": "Perp UserState pretty JSON writer (u, p, D, l, S, r; each skipped when equal to its default), second instance",
+   "attribution": "Second instance of the same writer (same shape, 1790 B), calling the same callee kinds at other addresses: L1Map eq 0x4e05fe0 and 0x4e076b0, serialize_key 0x510d230, serialize_i64 0x51325f0, PositionMap writer 0x517ce20, ScaledAndRawVlm writer 0x4d77590."
   }
  ]
 }

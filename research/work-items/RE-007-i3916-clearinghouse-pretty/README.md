@@ -1,4 +1,4 @@
-# RE-007 / 3916 · Clearinghouse, UserStates and CumFunding pretty JSON writers (0x4482170, 0x446b620, 0x448b410)
+# RE-007 / 3916 · Clearinghouse, UserStates, CumFunding and perp UserState pretty JSON writers (0x4482170, 0x446b620, 0x448b410, 0x3beac00, 0x4d6fee0)
 
 Linux x86-64 node 115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 Addresses are ELF virtual addresses in hex, ends exclusive. Static analysis only. No gate change.
@@ -8,16 +8,19 @@ Addresses are ELF virtual addresses in hex, ends exclusive. Static analysis only
 | 4482170..44826af Clearinghouse writer | 1343 | 1165 | 1143/1143 equal | relocation-qualified |
 | 446b620..446b831 UserStates writer | 529 | 458 | 449/449 equal | relocation-qualified |
 | 448b410..448b7f8 CumFunding writer | 1000 | 906 | 900/900 equal | relocation-qualified |
+| 3beac00..3beb2fe perp UserState writer | 1790 | see offline.log | all equal | relocation-qualified |
+| 4d6fee0..4d705de perp UserState writer, second instance | 1790 | see offline.log | all equal | relocation-qualified |
 
 [verify.py](verify.py) builds [src/node115-risk-user-states-pretty](../../../src/node115-risk-user-states-pretty)
 offline (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 16 codegen units and 256 for the
 book crate, v0 symbols,
 -C save-temps; serde 1.0.229, serde_json 1.0.154 with raw_value and unbounded_depth, indexmap
-2.10.0, itoa 1.0.11, tikv-jemallocator 0.6.0, all from repository paths), takes the three functions
+2.10.0, itoa 1.0.11, chrono 0.4.38, impl-serde 0.4.0, tikv-jemallocator 0.6.0, all from repository paths), takes the four functions
 from the post-ThinLTO objects and compares them with the complete .eh_frame FDE extents of node 115
-using tools/byte_progress.compare. Relocation fields are masked and then checked one by one: 22 key
-literals and 4 serde_json ser.rs Locations hold the same bytes in node 115 (26 data fields),
-each symbol selects a single target address, and 9 corrupted inputs are rejected. The raw
+using tools/byte_progress.compare (the PerpUserState body against both 0x3beac00 and 0x4d6fee0).
+Relocation fields are masked and then checked one by one: the key literals and serde_json ser.rs
+Locations hold the same bytes in node 115 (42 data fields over the five windows), each symbol
+selects a single target address, and 15 corrupted inputs are rejected. The raw
 output is [offline.log](offline.log); verify.py --rebuild rebuilt the packet identically.
 tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies without building.
 
@@ -51,6 +54,20 @@ tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies withou
 * 448ae20 (Position, 1384 bytes) skips every field when default: s (+0x10, zero), l (+0, the
   Leverage Cross(20)), M (+0x38, 20), f (+0x18, all three words zero), e (+0x30, zero).
 
+* 0x3beac00 (1790 bytes) writes the perp UserState keys u, p, D, l, S, r, each skipped when equal
+  to its default; it first counts the fields that will be written (an empty state is written as {}).
+  Field offsets and skip tests: u +0x48 (i64, zero; written through serialize_i64 41d5380), p +0
+  (L1Map eq 3d24a20 against an empty Small map and the word at +0x20 zero; PositionMap writer
+  4206910), D +0x28 (L1Map eq 3d22800; entry 464d090), l +0x68 (date word 0xf6401a, the chrono
+  epoch, and both time words zero; collect_str 4592eb0 with a Display wrapper, the chrono
+  NaiveDateTime Serialize), S +0x50 (both words zero; ScaledAndRawVlm writer 36752b0), r +0x60
+  (zero; u64 entry 465f980, which calls the u64 formatter 46ef580). Its only caller is 466425d in
+  the user_to_state entry 4663f30 (called by 0x446b620). The record stride there is 0x98.
+* 0x4d6fee0 is a second body of the same shape (1790 bytes). It calls the same kinds of callee at
+  other addresses (L1Map eq 4e05fe0 and 4e076b0, serialize_key 510d230, serialize_i64 51325f0,
+  PositionMap writer 517ce20, ScaledAndRawVlm writer 4d77590) and its key literals equal the
+  compiled ones. The compiled PerpUserState body matches it outside relocation fields as well.
+
 ## Inferences
 
 * The writers are the derived Serialize impls of Clearinghouse and UserStates, the types that the
@@ -58,6 +75,16 @@ tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies withou
   research/work-items/RE-001-node115-p08-book-drop/harness/l/src/oracle_hip3.rs, UserStates in
   trackers.rs there). The writer order puts bridge2_withdraw_fee before
   daily_exchange_scaled_and_raw_vlms, so the source declares them in that order.
+* 0x3beac00 is the derived Serialize of the perp user state, struct PerpUserState { u: Ntli,
+  p: PositionMap, D: L1Map<NaiveDate, ScaledAndRawVlm>, l: NaiveDateTime, S: ScaledAndRawVlm,
+  r: ScaledVlm }, every field with skip_serializing_if = is_default. The field set follows the
+  RE-002-node115-trading-state-encoders harness (book.rs PerpUserState); this packet differs from it
+  where the target shows otherwise: l is a NaiveDateTime whose default is the epoch (not an
+  Option), D is an L1Map with 24-byte entries, and ScaledVlm and RawVlm are u64 newtypes (their
+  defaults compare as integers). The L1Map equality used by is_default is
+  len() == len() && iter().eq(other.iter()) (as in RE-001-i3914-l1-map-eq-and-cmp-wave2).
+  User is modelled as an H160 written through impl_serde serialize_raw (the user_to_state entry
+  4663f30 calls serialize_raw 3ee7590 with a 42-byte buffer and 20 input bytes).
 * They are registered as risk: Clearinghouse state is l1/src/clearinghouse code. RE-001 owners.tsv
   only gives crate:serde_json as a lead, from the serde_json Locations that the derive inlines.
   0x4482170 was allocated to the assets part lists by address proximity.
@@ -70,7 +97,12 @@ tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies withou
   variants by hand); UserStates must sit in its own module so that it stays out of line.
   CumFunding needs skip_serializing_if with the generic is_default (as risk-p02 found for
   UserData) and its caller Position in another module; Leverage is a second hand-written enum
-  stand-in for the same serialize_key reason. With 16 codegen units for the book crate the
+  stand-in for the same serialize_key reason. PerpUserState needs (a) the len-and-iterator
+  L1Map equality (a derived PartialEq inlines L1Map eq and calls VecDeque eq) and (b) one compact
+  serde_json::to_string user of u64 newtype fields in the book crate (VlmCompanionA,
+  write_vca_compact): without it the u64 formatter (pre-link inline cost 405) is inlined into
+  serialize_u64 and the r entry is inlined into the writer (scratch builds, not archived). A second PerpUserState caller, pretty companions and u64 map keys made no difference.
+  These are harness devices, not claims about the node's source. With 16 codegen units for the book crate the
   units merge and all three bodies change, so the book crate uses 256.
 * Position 448ae20 itself is NOT matched: with the same crate it builds to 1427 bytes (337
   target instructions, 344 built). Its M and e entries stay calls in node 115 (4648d30 shared
@@ -79,9 +111,11 @@ tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies withou
 
 ## Unknowns
 
-* The real types behind PerpMeta, Oracle, MainOrHip3, DailyScaledVlms, PerpUserState, Time and
-  MaxLeverage. They are layout stand-ins with the observed sizes and only shape callees.
+* The real types behind PerpMeta, Oracle, MainOrHip3, DailyScaledVlms, Time and MaxLeverage, and
+  the field types inside Position, ScaledAndRawVlm and the D map. They are layout stand-ins with the observed sizes and only shape callees.
 * The callees themselves are not claimed by this packet; most are registered by other packets.
 * The real Leverage writer shape (420a0d0) and why node 115 keeps serialize_key out of line
   although it has derived enum writers.
+* The user_to_state entry 4663f30 is not matched (in scratch builds the outer sequence end is
+  tail-duplicated); not registered.
 * Copies of either body elsewhere in the binary were not searched beyond the part lists.

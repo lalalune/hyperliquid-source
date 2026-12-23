@@ -38,6 +38,18 @@ pub enum L1Map<K, V> {
     Small(VecDeque<(K, V)>),
 }
 
+impl<K: PartialEq, V: PartialEq> PartialEq for L1Map<K, V> {
+    fn eq(&self, other: &Self) -> bool {
+        self.len() == other.len() && self.iter().eq(other.iter())
+    }
+}
+
+impl<K, V> Default for L1Map<K, V> {
+    fn default() -> Self {
+        L1Map::Small(VecDeque::new())
+    }
+}
+
 enum L1MapIterInner<'a, K, V> {
     Large(std::collections::btree_map::Iter<'a, K, V>),
     Small(std::collections::vec_deque::Iter<'a, (K, V)>),
@@ -71,6 +83,12 @@ impl<'a, K, V> ExactSizeIterator for L1MapIter<'a, K, V> {
 }
 
 impl<K, V> L1Map<K, V> {
+    pub fn len(&self) -> usize {
+        match self {
+            L1Map::Large(m) => m.len(),
+            L1Map::Small(d) => d.len(),
+        }
+    }
     #[inline]
     pub fn iter(&self) -> L1MapIter<'_, K, V> {
         let inner = match self {

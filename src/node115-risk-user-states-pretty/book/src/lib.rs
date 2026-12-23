@@ -1,5 +1,5 @@
 //! RE-007 / 3916 probe (project-authored, MIT): pretty JSON writers of the clearinghouse
-//! state, node 115 0x4482170 (Clearinghouse), 0x446b620 (UserStates) and 0x448b410
+//! state, node 115 0x4482170 (Clearinghouse), 0x446b620 (UserStates), 0x3beac00 (PerpUserState) and 0x448b410
 //! (CumFunding of a perp Position).
 //!
 //! Observed in node 115: the key strings, the field order each writer emits, every field
@@ -8,8 +8,10 @@
 //! the fields the compared bodies touch (an i64 written in place for total_net_deposit, a
 //! pointer for usdc_ntl_scale, whose writer emits a one-element sequence of an f64).
 //! Inferred: type names and the types of fields whose writers are out-of-line calls.
-//! PerpMeta, Oracle, MainOrHip3, DailyScaledVlms, PerpUserState and PerpData are layout
-//! stand-ins with the observed sizes; they shape callees only, not the compared bodies.
+//! PerpMeta, Oracle, MainOrHip3, DailyScaledVlms and PerpData are layout stand-ins with the
+//! observed sizes; they shape callees only, not the compared bodies. PerpUserState (node 115
+//! 0x3beac00 and 0x4d6fee0) is the decoded field set; VlmCompanionA and write_vca_compact are a
+//! harness companion that keeps the u64 formatter out of line, as in node 115.
 //! Leverage is a stand-in enum with a hand-written Serialize (as MainOrHip3): a derived enum
 //! writer makes serialize_key inline everywhere. Position is the caller of the CumFunding
 //! writer; its own body is not compared (it differs, see the packet README).
@@ -19,7 +21,13 @@ use serde::Serialize;
 use std::collections::BTreeSet;
 pub use seqmap::{L1Map, SeqMap};
 
-pub type User = [u8; 20];
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+pub struct User(pub [u8; 20]);
+impl Serialize for User {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        impl_serde::serialize::serialize_raw(&mut [0; 42], &self.0, s)
+    }
+}
 #[derive(Serialize, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Perp(pub u64);
 #[derive(Serialize, Clone, Copy, Default, PartialEq)]
@@ -69,13 +77,44 @@ pub use open_orders::*;
 
 pub mod trackers {
     use super::*;
+    pub type ScaledVlm = u64;
+    #[derive(Serialize, Clone, Copy, Default, PartialEq)]
+    pub struct RawVlm(pub u64);
+    #[derive(Serialize, Clone, Copy, Default, PartialEq)]
+    pub struct ScaledAndRawVlm {
+        #[serde(skip_serializing_if = "seqmap::is_default")]
+        pub s: ScaledVlm,
+        #[serde(skip_serializing_if = "seqmap::is_default")]
+        pub r: RawVlm,
+    }
     #[derive(Serialize)]
+    pub struct VlmCompanionA {
+        pub a: ScaledVlm,
+        pub b: ScaledVlm,
+        pub c: bool,
+    }
+    #[derive(Serialize, Default, PartialEq)]
+    pub struct PositionMap {
+        #[serde(rename = "p", skip_serializing_if = "seqmap::is_default")]
+        pub perp_to_position: L1Map<Perp, crate::position::Position>,
+        #[serde(rename = "n", skip_serializing_if = "seqmap::is_default")]
+        pub n_open_positions: usize,
+    }
+    #[derive(Serialize, PartialEq)]
     #[allow(non_snake_case)]
     pub struct PerpUserState {
-        pub u: i64,
-        pub p: L1Map<Perp, Szi>,
-        pub l: Option<u64>,
-        pub D: Vec<u64>,
+        #[serde(skip_serializing_if = "seqmap::is_default")]
+        pub u: Ntli,
+        #[serde(skip_serializing_if = "seqmap::is_default")]
+        pub p: PositionMap,
+        #[serde(skip_serializing_if = "seqmap::is_default")]
+        pub D: L1Map<chrono::NaiveDate, ScaledAndRawVlm>,
+        #[serde(skip_serializing_if = "seqmap::is_default")]
+        pub l: chrono::NaiveDateTime,
+        #[serde(skip_serializing_if = "seqmap::is_default")]
+        pub S: ScaledAndRawVlm,
+        #[serde(skip_serializing_if = "seqmap::is_default")]
+        pub r: ScaledVlm,
     }
 
     #[derive(Serialize)]
@@ -241,7 +280,7 @@ pub mod leverage {
 }
 pub mod position {
     use super::*;
-    #[derive(Serialize)]
+    #[derive(Serialize, PartialEq)]
     #[allow(non_snake_case)]
     pub struct Position {
         #[serde(rename = "s", skip_serializing_if = "seqmap::is_default")]
@@ -263,3 +302,11 @@ pub fn write_positions(v: &Vec<Position>) -> String {
     serde_json::to_string_pretty(v).unwrap()
 }
 
+
+
+
+
+#[inline(never)]
+pub fn write_vca_compact(v: &VlmCompanionA) -> String {
+    serde_json::to_string(v).unwrap()
+}
