@@ -345,5 +345,28 @@ class ExactU64GuardTests(unittest.TestCase):
                 Q.u64(*args)
 
 
+
+class Surrogate1545Test(unittest.TestCase):
+    def test_refuses_malformed_input_1545(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(Q.EvidenceError, "write_out"):
+            Q.write_out('\ud800', None)
+        with self.assertRaisesRegex(Q.EvidenceError, "write_out"):
+            Q.write_out('', None)
+        with self.assertRaisesRegex(Q.EvidenceError, "write_out"):
+            Q.write_out(pathlib.Path('\ud800'), None)
+        with self.assertRaisesRegex(Q.EvidenceError, "main"):
+            Q.main(['\ud800'])
+        with self.assertRaisesRegex(Q.EvidenceError, "main"):
+            Q.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(Q.EvidenceError, "main"):
+            Q.main(['--out', ''])
+        with self.assertRaisesRegex(Q.EvidenceError, "main"):
+            Q.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            Q.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
 if __name__ == "__main__":
     unittest.main()
