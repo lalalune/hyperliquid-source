@@ -54,6 +54,60 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-node-runtime-profiled-locks-wave34-4fc62e0",
+   "label": "profiled RwLock read: L1Map iterator filtered by a predicate on the guarded value, keys collected into a Vec of 20-byte keys through the out-of-line from_iter 0x5acc1a0 (0x4fc62e0)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 83649248,
+   "end": 83651265,
+   "target_body_sha256": "491b7efa748bae1206f72db1011e221d277db40dc0253bb723cd5bc520b70abb",
+   "source": {
+    "path": "research/work-items/RE-012-node115-node-runtime-profiled-locks-wave34/bodies.bin",
+    "encoding": "binary",
+    "offset": 3618,
+    "length": 2017,
+    "body_sha256": "4d8495dd04dc9fefda719eff13a96a0f8f2559f1c81d9a2cc8b98f95d1ba4252"
+   },
+   "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+   "boundary_basis": "Complete #115 .eh_frame FDE and model STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-012-node115-node-runtime-profiled-locks-wave34/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-node-runtime-profiled-locks-wave34/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-node-runtime-profiled-locks-wave34-4fc6ad0",
+   "label": "unmatched same-extent candidate: profiled RwLock read, L1Map pairs collected into a Vec of 24-byte pairs through the out-of-line from_iter 0x5accc80 (0x4fc6ad0; 427/428 instructions in place, one register copy scheduled later in a cleanup pad)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 83651280,
+   "end": 83653265,
+   "target_body_sha256": "5585cc12d57c4274d9400ec85327585bd6aac9f11a4b9e97b8799cfc3dd254b0",
+   "source": {
+    "path": "research/work-items/RE-012-node115-node-runtime-profiled-locks-wave34/bodies.bin",
+    "encoding": "binary",
+    "offset": 5635,
+    "length": 1985,
+    "body_sha256": "a48b3c499b81a196fbfba96671173e034756bb3b6fa49ee6f5093849685bc663"
+   },
+   "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+   "boundary_basis": "Complete #115 .eh_frame FDE and model STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-012-node115-node-runtime-profiled-locks-wave34/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-node-runtime-profiled-locks-wave34/records.json",
+    "pointer": [
+     "records",
+     3,
+     "relocations"
+    ]
+   }
   }
  ]
 }
