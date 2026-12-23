@@ -2,9 +2,14 @@
 //! 0x5968690), shared by Slot 1 `perp_dexs` books. Covers all eight children,
 //! including 272-byte order records (`0x5aba080` -> `0x59689e0`), 224-byte inner
 //! account map entries (`0x4da1060` -> `0x59d7fe0`), and multi-height
-//! `BTreeSet<u64>` trees (`0x5330270`). See RE-009-i11359-compact-spot-books
-//! and RE-009-i11359-compact-spot-books-orders.
-use super::{Stream, group, signature_trackers::Reader, with_unit, word_leaf};
+//! `BTreeSet<u64>` trees (`0x5330270`). Its four maps are rings or trees. See
+//! RE-009-i11359-compact-spot-books, RE-009-i11359-compact-spot-books-orders
+//! and RE-009-i11359-compact-book-records.
+use super::{
+    Stream, group,
+    signature_trackers::{Collection as Columns, Reader},
+    with_unit, word_leaf,
+};
 use node115_abci::abci_hash::{ReductionNode, ReductionRow};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -41,31 +46,6 @@ impl<'a> Collection<'a> {
             let field = &b[at..at + 32];
             result.counts.append(&field[24..32]);
             result.items.extend(reader.records(field, width)?);
-        }
-        Some(result)
-    }
-
-    fn ring_unique(
-        reader: &mut Reader<'a>,
-        rows: &[&[u8]],
-        at: usize,
-        width: usize,
-        key_width: usize,
-    ) -> Option<Self> {
-        let mut result = Self {
-            items: Vec::new(),
-            counts: Stream::new(),
-        };
-        for b in rows {
-            let field = &b[at..at + 32];
-            result.counts.append(&field[24..32]);
-            let mut seen = BTreeSet::new();
-            for row in reader.records(field, width)? {
-                if !seen.insert(&row[..key_width]) {
-                    return None;
-                }
-                result.items.push(row);
-            }
         }
         Some(result)
     }
@@ -420,13 +400,42 @@ fn inner_account_values(reader: &mut Reader<'_>, rows: &[&[u8]]) -> Option<Reduc
     Some(group([child0, child1, tags.finish()]))
 }
 
+/// One map per row, ring or tree, all merged into the same key, value and
+/// count children.
+fn maps<'a>(
+    reader: &mut Reader<'a>,
+    rows: &[&[u8]],
+    at: usize,
+    layout: Columns,
+    reduce: impl FnOnce(&mut Reader<'a>, &[&'a [u8]], &[&'a [u8]]) -> Option<(Child, Child)>,
+) -> Option<ReductionNode> {
+    let (mut keys, mut values) = (Vec::new(), Vec::new());
+    for b in rows {
+        let mut seen = BTreeSet::new();
+        for (key, value) in layout.rows(reader, &b[at..at + 32])? {
+            if !seen.insert(key) {
+                return None;
+            }
+            keys.push(key);
+            values.push(value);
+        }
+    }
+    let (key, value) = if keys.is_empty() {
+        (None, None)
+    } else {
+        reduce(reader, &keys, &values)?
+    };
+    Some(group([key, value, column(rows, at + 24, 8)]))
+}
+
 fn pair(rows: &[&[u8]]) -> ReductionNode {
     group([column(rows, 8, 4), column(rows, 0, 8)])
 }
 
 fn levels(reader: &mut Reader<'_>, rows: &[&[u8]]) -> Option<ReductionNode> {
-    let map = Collection::ring(reader, rows, 80, 24)?
-        .map(|items| Some((Some(pair(items)), column(items, 16, 8))))?;
+    let map = maps(reader, rows, 80, Columns::LevelPairs, |_, keys, values| {
+        Some((Some(pair(keys)), column(values, 0, 8)))
+    })?;
     let queue = Collection::ring(reader, rows, 48, 32)?.list(|items| {
         let mut times = Stream::new();
         for b in items {
@@ -450,10 +459,13 @@ fn sides(reader: &mut Reader<'_>, rows: &[&[u8]]) -> Option<ReductionNode> {
         .iter()
         .flat_map(|b| b[168..232].chunks_exact(32))
         .collect::<Vec<_>>();
-    let map = Collection::ring(reader, &fields, 0, 136)?.map(|items| {
-        let values = items.iter().map(|b| &b[8..]).collect::<Vec<_>>();
-        Some((column(items, 0, 8), Some(levels(reader, &values)?)))
-    })?;
+    let map = maps(
+        reader,
+        &fields,
+        0,
+        Columns::Levels,
+        |reader, keys, values| Some((column(keys, 0, 8), Some(levels(reader, values)?))),
+    )?;
     // 0x5869e80 descends an extra single-child wrapper for each side.
     let mut twos = Stream::new();
     for _ in rows {
@@ -555,21 +567,26 @@ fn accounts(
     inputs: &BTreeMap<u64, &[u8]>,
     rows: &[&[u8]],
 ) -> Option<ReductionNode> {
-    Collection::ring(reader, rows, 232, 112)?.map(|items| {
-        let values = items.iter().map(|b| &b[24..]).collect::<Vec<_>>();
-        let set = u64_set_rows(&values, 64, inputs)?;
-        let queue =
-            Collection::ring(reader, &values, 0, 8)?.list(|entries| column(entries, 0, 8))?;
-        let inner = Collection::ring_unique(reader, &values, 32, 224, 8)?.map(|entries| {
-            let vals = entries.iter().map(|b| &b[8..]).collect::<Vec<_>>();
-            Some((
-                column(entries, 0, 8),
-                Some(inner_account_values(reader, &vals)?),
-            ))
-        })?;
-        let payload = group([Some(set), Some(queue), Some(inner)]);
-        Some((column(items, 0, 20), Some(payload)))
-    })
+    maps(
+        reader,
+        rows,
+        232,
+        Columns::Accounts,
+        |reader, keys, values| {
+            let set = u64_set_rows(values, 64, inputs)?;
+            let queue =
+                Collection::ring(reader, values, 0, 8)?.list(|entries| column(entries, 0, 8))?;
+            let layout = Columns::AccountOrders;
+            let inner = maps(reader, values, 32, layout, |reader, keys, orders| {
+                Some((
+                    column(keys, 0, 8),
+                    Some(inner_account_values(reader, orders)?),
+                ))
+            })?;
+            let payload = group([Some(set), Some(queue), Some(inner)]);
+            Some((column(keys, 0, 20), Some(payload)))
+        },
+    )
 }
 
 pub(super) fn book_values(
