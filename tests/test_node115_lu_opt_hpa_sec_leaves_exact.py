@@ -1,50 +1,16 @@
-"""Exact-shape controls for range parsing in tools/node115_lu_opt_hpa_sec_leaves.py.
-
-Importing the verifier is avoided: the test extracts the range
-helpers via AST.
-"""
-"""Exact-shape controls for va_to_off() in tools/node115_lu_opt_hpa_sec_leaves.py.
-
-Importing the verifier is avoided: the test extracts the top-level
-va_to_off() definition via AST.
-"""
-import ast
-import re
+"""Exercise the live #115 opt_hpa_sec_leaves ELF and range parsers."""
 import struct
+import sys
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-NAMES = {'_range_num', 'collect_ranges', 'parse_range_value'}
-
-
-def load_helpers():
-    source = (ROOT / 'tools' / 'node115_lu_opt_hpa_sec_leaves.py').read_text(encoding='utf-8')
-    tree = ast.parse(source)
-    body = [node for node in tree.body
-            if (isinstance(node, ast.FunctionDef) and node.name in NAMES)
-            or (isinstance(node, ast.Assign)
-                and getattr(node.targets[0], 'id', '') == 'SKIP_KEYS')]
-    namespace = {'re': re}
-    exec(compile(ast.Module(body=body, type_ignores=[]),
-                 'node115_lu_opt_hpa_sec_leaves.py', 'exec'), namespace)
-    return namespace
-
-
-def load_va_to_off():
-    source = (ROOT / 'tools' / 'node115_lu_opt_hpa_sec_leaves.py').read_text(encoding='utf-8')
-    tree = ast.parse(source)
-    for node in tree.body:
-        if isinstance(node, ast.FunctionDef) and node.name == 'va_to_off':
-            namespace = {'struct': struct}
-            exec(compile(ast.Module(body=[node], type_ignores=[]),
-                         'node115_lu_opt_hpa_sec_leaves.py', 'exec'), namespace)
-            return namespace['va_to_off']
-    raise AssertionError('va_to_off() not found')
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from node115_lu_opt_hpa_sec_leaves import collect_ranges, va_to_off  # noqa: E402
 
 
 def make_data():
-    data = bytearray(512)
+    data = bytearray(0x11000)
+    data[:7] = b"\x7fELF\x02\x01\x01"
     struct.pack_into('<Q', data, 0x20, 64)    # e_phoff
     struct.pack_into('<H', data, 0x36, 56)    # e_phentsize
     struct.pack_into('<H', data, 0x38, 1)     # e_phnum
@@ -55,7 +21,6 @@ def make_data():
 
 class VaToOffExactTests(unittest.TestCase):
     def test_va_to_off_exact_int_va(self):
-        va_to_off = load_va_to_off()
         data = make_data()
         # A float va in range returned a float offset before the
         # fix; bool va silently fell through to None.
@@ -65,11 +30,18 @@ class VaToOffExactTests(unittest.TestCase):
                     va_to_off(data, va)
         self.assertEqual(va_to_off(data, 0x400010), 0x1010)
         self.assertIsNone(va_to_off(data, 0))
+        self.assertEqual(va_to_off(data, 0x40ffff), len(data) - 1)
+        self.assertIsNone(va_to_off(data, 0x410000))
+        with self.assertRaisesRegex(ValueError, "ELF image"):
+            va_to_off(bytes(len(data)), 0x400010)
+        with self.assertRaisesRegex(ValueError, "segment span"):
+            va_to_off(data[:-1], 0x400010)
+        with self.assertRaisesRegex(ValueError, "outside u64"):
+            va_to_off(data, 1 << 64)
 
 
 class RangeExactTests(unittest.TestCase):
     def test_range_bounds_exact_int_or_hex_str(self):
-        collect_ranges = load_helpers()['collect_ranges']
         # Bool bounds passed through unchecked before the fix (bool is
         # an int subclass) and float/None bounds crashed bare or were
         # silently dropped, so a malformed range could compare as a
