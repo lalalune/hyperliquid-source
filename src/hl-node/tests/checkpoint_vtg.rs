@@ -351,3 +351,41 @@ fn malformed_nested_records_trees_and_choice_tags_leave_no_capture() {
         invalid_sample(&bad);
     }
 }
+
+const VOTE_P: &str =
+    include_str!("../../../research/work-items/RE-009-node115-vtg-vote-projections/oracle.json");
+
+#[test]
+fn inner_votes_and_optional_outer_votes_accumulate_before_hashing() {
+    compare(VOTE_P, 104);
+}
+
+#[test]
+fn vote_inputs_reject_unavailable_buffers_and_reserved_arms() {
+    let doc: Value = serde_json::from_str(VOTE_P).unwrap();
+    let samples = doc["samples"].as_array().unwrap();
+    assert_eq!(samples.len(), 65);
+    for sample in samples {
+        let allocation = sample[1].as_array().unwrap();
+        if !allocation.is_empty() {
+            let mut bad = sample.clone();
+            bad[1].as_array_mut().unwrap().pop();
+            invalid_sample(&bad);
+        }
+    }
+    const HIGH: u64 = 1 << 63;
+    for (index, word) in [
+        (0x54, HIGH + 8),
+        (0x54, HIGH + 13),
+        (0x54, u64::MAX),
+        (0x5e, HIGH + 8),
+        (0x5e, HIGH + 18),
+        (0x5e, HIGH + 21),
+        (0x5e, u64::MAX),
+    ] {
+        let mut raw = [0; 240];
+        put(&mut raw, 0, 0x14 + index);
+        put(&mut raw, 8, word);
+        reject(&raw);
+    }
+}

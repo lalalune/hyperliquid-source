@@ -5,8 +5,8 @@ use super::signature_trackers::{Collection, Reader};
 use node115_abci::abci_hash::{
     ReductionRow,
     vtg_tracker::{
-        P_VARIANTS, PField, PFieldKind, VtgEntryValue, VtgP, VtgRecord, VtgTrackerRootInput,
-        reduce_vtg_tracker,
+        P_VARIANTS, PField, PFieldKind, VoteProjection, VtgEntryValue, VtgP, VtgRecord,
+        VtgTrackerRootInput, reduce_vtg_tracker,
     },
 };
 use std::collections::{BTreeMap, BTreeSet};
@@ -85,13 +85,23 @@ fn field(reader: &mut Reader<'_>, kind: PFieldKind, b: &[u8]) -> Option<PField> 
         Dwords => PField::Dwords(set(reader, b)?),
         Words => PField::Words(reader.vector(b, 8)?.as_chunks::<8>().0.to_vec()),
         Addresses => PField::Addresses(reader.vector(b, 20)?.as_chunks::<20>().0.to_vec()),
-        BalanceChoice => {
+        InnerVote => {
+            let key = super::validator_votes::nested_key(reader, b)?;
+            PField::Vote(VoteProjection::new(&key)?)
+        }
+        BalanceChoice | OptionalVote | OuterVote => {
             const HIGH: u64 = 1 << 63;
-            // 0x472e500 treats both ring capacities and the tree tag
-            // as the map arm. Larger words use the table at 0x7d98f4.
-            let tag = match qword(b) {
-                0..=HIGH => 2,
-                word => u8::try_from(word - HIGH - 1).ok()?,
+            let word = qword(b);
+            let tag = match kind {
+                // Tree tag and ordinary capacities share case 2.
+                BalanceChoice if word <= HIGH => 2,
+                BalanceChoice => u8::try_from(word - HIGH - 1).ok()?,
+                OptionalVote => u8::from(word != HIGH + 20),
+                // A nested key occupies the full 176 bytes. The
+                // explicit unused tag 5 is rejected by nested_key.
+                OuterVote if word < HIGH + 13 => 5,
+                OuterVote => u8::try_from(word - HIGH - 13).ok()?,
+                _ => return None,
             };
             let arm = kind.alternative(tag)?;
             let mut fields = Vec::new();
