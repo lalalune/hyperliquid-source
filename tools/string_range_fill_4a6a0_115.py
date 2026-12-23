@@ -105,13 +105,22 @@ class StringObject:
 
     @property
     def data(self):
-        return bytes(_field(self, "buffer")[
-            :_qword("size", _field(self, "size"))])
+        # Read the stored buffer exactly, as the fill does: a
+        # buffer slot mutated to a lone surrogate string spelled
+        # unencodable text as the string data, a list spelled
+        # contents nobody stored, and an int/None slot crashed
+        # raw instead of refusing.
+        buffer = _field(self, "buffer")
+        if type(buffer) is not bytearray:
+            raise ValueError("dest buffer must be a bytearray")
+        return bytes(buffer[:_qword("size", _field(self, "size"))])
 
     @property
     def terminator(self):
         size = _qword("size", _field(self, "size"))
         buffer = _field(self, "buffer")
+        if type(buffer) is not bytearray:
+            raise ValueError("dest buffer must be a bytearray")
         return buffer[size] if size < len(buffer) else None
 
 
