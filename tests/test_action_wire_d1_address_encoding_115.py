@@ -136,5 +136,47 @@ class SectionExactStoredFieldsTest(unittest.TestCase):
                 subject.read_at(bytes(range(32)), respell(good, field), 0x1002, 3)
 
 
+
+class PinnedConstants2345Test(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.original = subject.TARGET.read_bytes()
+
+    def test_tampered_pinned_constants_refused_2345(self):
+        # TARGET_SIZE=0 spelled the size check against a
+        # zero-length target; TARGET_SHA256 rebound left
+        # extract verifying the bound default while the
+        # recorded digest spelled zeros; EXPECTED_FDES/
+        # TEXT_WITNESSES/RODATA_WITNESSES={} verified no
+        # FDE or witness; EIP712_TYPE='' spelled the schema
+        # check empty.
+        saved = {name: getattr(subject, name) for name in (
+            'TARGET_SIZE', 'TARGET_SHA256', 'EXPECTED_FDES',
+            'TEXT_WITNESSES', 'RODATA_WITNESSES', 'EIP712_TYPE')}
+        try:
+            for field, bad in (('TARGET_SIZE', 0),
+                               ('TARGET_SHA256', '0' * 64),
+                               ('EXPECTED_FDES', {}),
+                               ('TEXT_WITNESSES', {}),
+                               ('RODATA_WITNESSES', {}),
+                               ('EIP712_TYPE', '')):
+                setattr(subject, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        subject.extract(self.original)
+                finally:
+                    setattr(subject, field, saved[field])
+        finally:
+            for name, value in saved.items():
+                setattr(subject, name, value)
+        got = subject.extract(self.original)
+        self.assertEqual(got['target']['size'], 105896032)
+        self.assertEqual(len(got['fdes']), 6)
+        self.assertEqual(len(got['instruction_witnesses']), 16)
+        self.assertEqual(len(got['literal_witnesses']), 2)
+        self.assertIn('string address_encoding',
+                      got['typed_data_schema'])
+
 if __name__ == '__main__':
     unittest.main()
