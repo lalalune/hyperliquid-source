@@ -219,6 +219,61 @@ class TestDispatch(unittest.TestCase):
         self.assertIsNot(slot.control, old_control)
 
 
+class TestDisassemblyDivergences(unittest.TestCase):
+    NAME = "TimeEmulatedSystemClock"
+
+    def _replace(self, use, weak):
+        slot = SharedSlot()
+        dispatch(registry_with_clock(), self.NAME, slot, DEFAULT_INVOKERS)
+        old = slot.control
+        old.use_count, old.weak_count = use, weak
+        dispatch(registry_with_clock(), self.NAME, slot, DEFAULT_INVOKERS)
+        self.assertIsNot(slot.control, old)
+        self.assertEqual((slot.control.use_count, slot.control.weak_count),
+                         (1, 1))
+        return old
+
+    def test_old_control_released_last_owner(self):
+        # 0x5fd41bf loads the old control, 0x5fd41d2 calls _M_release.
+        old = self._replace(1, 1)
+        self.assertEqual((old.use_count, old.weak_count), (0, 0))
+        self.assertTrue(old.disposed and old.destroyed)
+
+    def test_old_control_released_shared(self):
+        old = self._replace(3, 1)
+        self.assertEqual((old.use_count, old.weak_count), (2, 1))
+        self.assertFalse(old.disposed or old.destroyed)
+
+    def test_old_control_released_weak_observer(self):
+        old = self._replace(1, 2)
+        self.assertEqual((old.use_count, old.weak_count), (0, 1))
+        self.assertTrue(old.disposed)
+        self.assertFalse(old.destroyed)
+
+    def test_empty_factory_message_is_unset(self):
+        # 0x5fd4348/0x5fd435a test the string length, not a pointer.
+        def creator(record, name, raw_slot, message_slot):
+            message_slot[0] = ""
+            return None
+        status, _ = dispatch(registry_with_clock(), self.NAME, SharedSlot(),
+                             {FIXTURE_INVOKER: creator})
+        self.assertEqual(status, Status(
+            K_INVALID_ARGUMENT, "Could not load SystemClock: " + self.NAME))
+
+    def test_null_manager_record_moves_to_next_library(self):
+        # 0x5fd3e80..0x5fd3e9a: a matched record with a null manager
+        # ends this library's scan and the walk continues.
+        reg = registry_with_clock()
+        empty = ObjectLibrary("empty")
+        empty.entries[TYPE_SYSTEM_CLOCK] = [
+            FactoryEntry(self.NAME, [], 0x1234, 0),
+            FactoryEntry(self.NAME, [], 0x5678, 0x5678)]
+        reg.add_library(empty)
+        self.assertEqual(lookup(reg, self.NAME).invoker, FIXTURE_INVOKER)
+        reg.libraries.pop(0)
+        self.assertIsNone(lookup(reg, self.NAME))
+
+
 class TestControlBlock(unittest.TestCase):
     def test_vtable_and_typeinfo(self):
         self.assertEqual(CTRL_VTABLE, 0x64CDF38)

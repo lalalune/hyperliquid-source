@@ -177,11 +177,32 @@ class ControlBlock:
         self.use_count = 1
         self.weak_count = 1
         self.object = obj
+        self.disposed = False
+        self.destroyed = False
 
     def __repr__(self):
         return (f"ControlBlock(vtable={self.vtable:#x}, "
                 f"counts=({self.use_count},{self.weak_count}), "
                 f"object={self.object!r})")
+
+
+def _release_control(control):
+    """One _M_release step (0x5d350c0) on dword counts: (1, 1) zeroes
+    both counts, then disposes and destroys; otherwise the use count
+    drops, and its last owner disposes, then reloads and drops weak."""
+    use = _exact(control.use_count, "use count", 0xFFFFFFFF)
+    weak = _exact(control.weak_count, "weak count", 0xFFFFFFFF)
+    if (weak << 32) | use == COUNTS_QWORD:
+        control.use_count = control.weak_count = 0
+        control.disposed = control.destroyed = True
+        return
+    control.use_count = (use - 1) & 0xFFFFFFFF
+    if use == 1:
+        control.disposed = True
+        weak = _exact(control.weak_count, "weak count", 0xFFFFFFFF)
+        control.weak_count = (weak - 1) & 0xFFFFFFFF
+        if weak == 1:
+            control.destroyed = True
 
 
 class SharedSlot:
@@ -192,7 +213,8 @@ class SharedSlot:
         self.control = None
 
     def store(self, obj, control):
-        """Store a new pair, releasing the old control block first."""
+        """Store a new pair and return the old control block, which
+        the caller releases afterwards (0x5fd41c3 then 0x5fd41d2)."""
         if (obj is None) != (control is None):
             raise ValueError("shared slot pair must be both set or empty")
         if control is not None and not isinstance(control, ControlBlock):
@@ -355,7 +377,12 @@ def lookup(registry, name, type_name=TYPE_SYSTEM_CLOCK):
                 if not isinstance(candidate, FactoryEntry):
                     raise ValueError("candidate must be a FactoryEntry")
                 if candidate.matches(name):
-                    return candidate.record.clone()
+                    record = candidate.record.clone()
+                    if record.manager:
+                        return record
+                    # 0x5fd3e80..0x5fd3e9a: a null manager ends this
+                    # library's scan; the walk takes the next library.
+                    break
         reg = reg.parent
     return None
 
@@ -397,7 +424,7 @@ def dispatch(registry, name, out_slot, invokers,
         # (0x88(%rsp) == 0) -> "Could not load SystemClock: <name>";
         # filled -> "<factory message>: <name>". Both are built into the
         # 0x30(%rsp) temp and move-assigned into *out by the shared tail.
-        if message_slot[0] is None:
+        if not message_slot[0]:
             message = status_message("Could not load " + type_name, name)
         else:
             message = status_message(message_slot[0], name)
@@ -410,7 +437,9 @@ def dispatch(registry, name, out_slot, invokers,
                            + " from unguarded one ", name)),
                 out_slot)
     control = ControlBlock(raw_slot[0])
-    out_slot.store(raw_slot[0], control)
+    old = out_slot.store(raw_slot[0], control)
+    if old is not None:
+        _release_control(old)  # 0x5fd41d2
     return Status(K_OK), out_slot
 
 
