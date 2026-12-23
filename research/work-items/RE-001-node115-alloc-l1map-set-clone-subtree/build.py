@@ -36,6 +36,12 @@ PROBES = [
                "P2 key-only map [layout-equivalent stand-in V = V40 {b: bool, a: L1Map<P2, ()>}; the inner VecDeque clone, BTreeMap "
                "clone_subtree and drops are calls]",
          anchor_note="copies 0x521e020 (inner clone_subtree 0x522d510) and 0x521e620 (inner 0x521f930)"),
+    dict(key="clone_subtree_v72", tokens=("13clone_subtree", "3V72NtNt"), anchor=0x5230E20,
+         label="alloc (rustc 1.95.0) BTreeMap<u64, V>::clone::clone_subtree, V = 72 bytes {two-variant Result-like enum with a 32-byte "
+               "payload in variant 0 (std Result clone shape), L1Map<K2, V2> with 96-byte entries} [layout-equivalent stand-in V = V72 "
+               "{o: Result<[u8; 32], ()>, a: L1Map<P2, [u64; 4]>}; the inner VecDeque clone, BTreeMap clone_subtree and drops are calls]",
+         anchor_note="copies 0x5210640 and 0x5230e20; both call the inner clone_subtree 0x522afe0 (registered), their VecDeque clones differ "
+                     "(0x5856880, 0x584e2e0)"),
 ]
 
 

@@ -1857,11 +1857,28 @@ mod vtg_fixture {
         let mut record = vec![0; 0x110];
         let mut unmapped = 0;
         for (tag, arm) in ARMS.lines().skip(1).enumerate() {
-            // The small-field oracle now covers these old table gaps
+            // The small-field and map oracles cover these table gaps
             // both as candidates and as keys, including invalid tags.
             if matches!(
                 tag,
-                0x3a | 0x48 | 0x50 | 0x52 | 0x5d | 0x63 | 0x68 | 0x6a | 0x6e
+                0x02 | 0x07
+                    | 0x08
+                    | 0x0c
+                    | 0x0e
+                    | 0x10
+                    | 0x11
+                    | 0x46
+                    | 0x47
+                    | 0x5c
+                    | 0x3a
+                    | 0x48
+                    | 0x50
+                    | 0x52
+                    | 0x5d
+                    | 0x63
+                    | 0x68
+                    | 0x6a
+                    | 0x6e
             ) {
                 assert!(arm.contains(":unmapped:"));
                 continue;
@@ -1879,7 +1896,7 @@ mod vtg_fixture {
                 unmapped += 1;
             }
         }
-        assert_eq!(unmapped, 25);
+        assert_eq!(unmapped, 15);
         for tag in [0u64, 0x13, 0x87, u64::MAX] {
             named(&mut record, 0, &tag.to_le_bytes());
             assert!(

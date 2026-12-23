@@ -143,3 +143,63 @@ fn invalid_inner_discriminants_leave_the_tracker_unavailable() {
         }
     }
 }
+
+const MAPS: &str =
+    include_str!("../../../research/work-items/RE-009-node115-vtg-map-inputs/oracle.json");
+
+#[test]
+fn ten_map_arms_match_the_collector_for_ring_and_tree_inputs() {
+    compare(MAPS, 73);
+}
+
+fn invalid_sample(sample: &Value) {
+    for keys in [false, true] {
+        let failed = report(std::slice::from_ref(sample), keys);
+        assert!(failed.slots().nth(32).unwrap().capture.is_none());
+        assert!(failed.compute_state_root().is_err());
+    }
+}
+
+fn hex_bytes(b: &[u8]) -> Value {
+    Value::String(b.iter().map(|v| format!("{v:02x}")).collect())
+}
+
+#[test]
+fn malformed_map_fields_invalidate_the_tracker() {
+    let doc: Value = serde_json::from_str(MAPS).unwrap();
+    let samples = doc["samples"].as_array().unwrap();
+    assert_eq!(samples.len(), 60);
+    for group in samples.chunks_exact(6) {
+        // Eleven ordered pairs with a wrapping head. The backing allocation
+        // follows the key buffers. Drop a byte, then repeat the first key.
+        let mut short = group[4].clone();
+        let fill = short[1].as_array_mut().unwrap();
+        let ring = fill.last_mut().unwrap();
+        let mut raw = bytes(ring[1].as_str().unwrap());
+        let stride = raw.len() / 12;
+        let key = match stride {
+            16 => 8,
+            21 => 20,
+            32 => 24,
+            33 => 32,
+            _ => panic!(),
+        };
+        ring[1] = hex_bytes(&raw[..raw.len() - 1]);
+        invalid_sample(&short);
+        // The first string is empty. Copying its header does not alias
+        // storage, so this also checks equality of the decoded keys.
+        raw.copy_within(11 * stride..11 * stride + key, 0);
+        let mut duplicate = group[4].clone();
+        duplicate[1].as_array_mut().unwrap().last_mut().unwrap()[1] = hex_bytes(&raw);
+        invalid_sample(&duplicate);
+        let mut missing = group[5].clone();
+        missing[1].as_array_mut().unwrap().pop();
+        invalid_sample(&missing);
+        let mut count = group[5].clone();
+        let mut head = bytes(count[0].as_str().unwrap());
+        assert_eq!(head[32], 11);
+        head[32] = 10;
+        count[0] = hex_bytes(&head);
+        invalid_sample(&count);
+    }
+}
