@@ -53,7 +53,7 @@ impl<A> State<A> {
     pub fn record(&mut self, key: u64, n: u32) -> Result<Vec<String>, L1Err> {
         let names = self.check(false, key, n)?;
         let now = self.time;
-        let ctx = self.ctxs.first().ok_or(L1Err::NoContext).unwrap();
+        let ctx = crate::clearinghouses::first(&self.ctxs);
         push_hist(&mut self.history, Hist { time: now, snaps: ctx.snaps.clone() });
         while self.history.len() > 100 && self.history.front().is_some_and(|h| h.time + 300.0 < now) {
             self.history.pop_front();
