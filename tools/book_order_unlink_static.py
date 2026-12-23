@@ -588,11 +588,25 @@ def analyze(data):
     }
 
 
+def _exact_u64(value, name):
+    # The counter/quantity/level fields these helpers model are
+    # native qwords: a bool/int-subclass/float, a negative, or an
+    # over-qword operand is not that field (a negative amount even
+    # made saturating_sub increase the value).
+    if type(value) is not int or not 0 <= value < 1 << 64:
+        raise ValueError(
+            'saturating %s must be exact int in qword range' % name)
+    return value
+
+
 def saturating_dec(value):
+    value = _exact_u64(value, 'value')
     return value - 1 if value >= 1 else 0
 
 
 def saturating_sub(value, amount):
+    value = _exact_u64(value, 'value')
+    amount = _exact_u64(amount, 'amount')
     return value - amount if value >= amount else 0
 
 
