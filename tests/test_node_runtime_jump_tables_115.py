@@ -42,11 +42,13 @@ class NodeRuntimeJumpTableTests(unittest.TestCase):
     def test_window_mode_tables(self):
         self.check_cells(self.windows)
         whole = [o for o in self.windows['objects'] if o['covered'] == 'whole']
-        self.assertEqual(len(whole), 11)
-        self.assertEqual(sum(o['size'] for o in whole), 392)
-        self.assertEqual(self.windows['equal_bytes'], 392)
+        self.assertEqual(len(whole), 28)
+        self.assertEqual(sum(o['size'] for o in whole), 972)
+        self.assertEqual(self.windows['equal_bytes'], 972)
         self.assertEqual({t['window'] for t in self.windows['tables']},
-                         {'0x40fb430', '0x526b810', '0x2e071c0', '0x2e075f0', '0x5a71040'})
+                         {'0x40fb430', '0x526b810', '0x2e071c0', '0x2e075f0', '0x5a71040', '0x2ab0680', '0x2c96b90',
+                          '0x2c864a0', '0x2c89e20', '0x5623270', '0x5625de0', '0x1702c60', '0x157af30', '0x15001f0',
+                          '0x1543bc0', '0x1549760', '0x57c3800', '0x57c3d80', '0x57d1bd0', '0x2abfa20', '0x5aaa810', '0x5aaac40'})
         self.assertFalse(any('error' in t for t in self.windows['tables']))
         both = {o['address'] for o in self.data['objects']} & {o['address'] for o in whole}
         self.assertEqual(both, set())
