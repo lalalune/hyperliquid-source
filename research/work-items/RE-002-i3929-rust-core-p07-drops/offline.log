@@ -1,5 +1,5 @@
 RE-002 rust-core drop glue (rust-core-p07): raw log (static only; the captured binary is never executed)
-2026-12-23T07:07Z
+2026-12-23T08:22Z
 
 $ rustc +1.95.0 -V
 rustc 1.95.0 (59807616e 2026-04-14)
@@ -14,7 +14,7 @@ f1cd413553d56676d7abc2ee3248bceca6c00e960bf0cfdeb4c9e9153771acb3  research/work-
 9504485c66fa85d15213cef054e1022791d1a02aa61723ecb40a4f15dc70b23a  research/work-items/RE-002-i3929-rust-core-p07-drops/controls/kbt_only.rs
 c8963c81708004b5d9101b0fc5ca6d1a43c6792c83ae62d8003a797e62a8014a  research/work-items/RE-002-i3929-rust-core-p07-drops/controls/run.sh
 1ef6378db34f5ca1a6bc3ad5abddce5f8299b4730a62ff5f9909b32c9ea5ec58  research/work-items/RE-002-i3929-rust-core-p07-drops/build.sh
-062d26fead791b939e3f8cd9a6864aef52d4f9e22a8ab6c33642e9742008eae8  research/work-items/RE-002-i3929-rust-core-p07-drops/select.json
+0456cf4a6de8b6dc4e13a6ede71979bba8f937b7b4d62c2e1aae59f72b632aff  research/work-items/RE-002-i3929-rust-core-p07-drops/select.json
 23b7edeb5a093737f9d3e510d503b46e52ab2a0af4fc989948ef1681dd6ccf3f  research/work-items/RE-002-i3929-rust-core-p07-drops/pack.py
 
 $ sh research/work-items/RE-002-i3929-rust-core-p07-drops/build.sh TMPDIR/p07drops
@@ -160,7 +160,7 @@ codegen-units 6:00000000000000d1
 codegen-units 8:00000000000000d1
 
 $ python3 research/work-items/RE-002-i3929-rust-core-p07-drops/pack.py TMPDIR/p07drops
-windows 23 bytes 8559 raw-equal 8005 bodies 15 rejected 0
+windows 22 bytes 8370 raw-equal 7816 bodies 14 rejected 0
 
 $ (cd research/work-items/RE-002-i3929-rust-core-p07-drops/tools && python3 relmatch.py --all --part rust-core-p07.tsv TMPDIR/p07drops/*.rcgu.o)   (--all: FDEs registered by this packet included)
 objects 42 functions 503; free FDEs 232; hits 25 / 10380 B ; no contradicted reference 11 / 7157 B ; every reference equal 8 / 3291 B
@@ -211,7 +211,7 @@ objects 42 functions 503; free FDEs 232; hits 25 / 10380 B ; no contradicted ref
       differs: callee <drops::t43565a0::A as core::ops::drop::Drop>::drop: length 256 vs 14
 
 $ (cd research/work-items/RE-002-i3929-rust-core-p07-drops/tools && python3 relmatch.py --min 64 TMPDIR/p07drops/*.rcgu.o)   (unregistered #115 FDEs of 64 B or more: further free copies)
-objects 42 functions 503; free FDEs 5390; hits 0 / 0 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
+objects 42 functions 503; free FDEs 5126; hits 0 / 0 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
 
 $ (cd research/work-items/RE-002-i3929-rust-core-p07-drops/tools && python3 relmatch.py --all --part rust-core-p07.tsv TMPDIR/p07drops/*.rcgu.o | grep 0x4f38ef0)   (control: codegen-units 16 objects only)
 0x4f38ef0: no relocation-qualified body in the codegen-units 16 objects
@@ -239,8 +239,6 @@ $ python3 research/work-items/RE-002-i3929-rust-core-p07-drops/callers.py
 0x43672a0 self: 0x43672a0..0x43675fa sysroot:core callers-dependency; 2 direct sites
    0x438af93 in 0x438af30..0x438b754 sysroot:core callers-dependency | core::slice::sort::shared::smallsort::small_sort_general_with_scratch for 48-byte elements with a derived Ord over (20-byte array, two-variant enum { 
    0x438af9e in 0x438af30..0x438b754 sysroot:core callers-dependency | core::slice::sort::shared::smallsort::small_sort_general_with_scratch for 48-byte elements with a derived Ord over (20-byte array, two-variant enum { 
-0x43756c0 self: 0x43756c0..0x437577d component:assets callers-first-party; 1 direct sites
-   0x3698622 in 0x36961e0..0x3698ed2 component:assets inlined-location | (no window)
 0x438af30 self: 0x438af30..0x438b754 sysroot:core callers-dependency; 1 direct sites
    0x427919b in 0x4279160..0x4279ac1 sysroot:core crate-location | (no window)
 0x44df440 self: 0x44df440..0x44df491 component:risk callers-first-party; 1 direct sites

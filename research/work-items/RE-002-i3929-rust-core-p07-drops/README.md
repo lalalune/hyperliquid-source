@@ -19,7 +19,6 @@ Result
 | 0x43565a0 | 34 | 32 | `drop_in_place::<E>`, stand-in enum { variant dropped out of line, Bytes-layout value } | 1: the declared stand-in callee |
 | 0x44df440 | 81 | 69 | `drop_in_place::<Option<S>>`, stand-in S with two out-of-line field drops | 5: 1 equal, 1 unverified, 3 to declared stand-in callees |
 | 0x45339a0 | 180 | 160 | drop of the `DropGuard` of `LinkedList<Vec<X>>::drop`, X = `([u8; 20], Map<u64, u64>)` (dependency rust-alloc) | 5: 4 equal, 1 to the declared stand-in callee |
-| 0x43756c0 | 189 | 189 | `insertion_sort_shift_left` for 32-byte `([u64; 2], Option<u64>)` elements keyed by `unwrap_or(0)` (component assets, dependency rust-core) | none |
 | 0x4f38ef0 | 293 | 251 | `driftsort_main` for 0xf8-byte elements that need drop, stand-in element (built at codegen-units 8) | 11: 6 equal, 3 unverified, 2 to declared stand-in callees (`drift::sort`, `Vec` `Drop::drop`) |
 | 0x435a270, 0x43672a0, 0x438af30, 0x4363500 | 531 + 858 + 2,084 + 377 = 3,850 | 3,754 | stable `slice::sort` helpers `median3_rec`, `sort4_stable`, `small_sort_general_with_scratch`, `insert_tail` for 48-byte elements with a derived `Ord` (drops_sort48.rs; component assets, dependency rust-core) | 24: 23 equal (memcmp, memcpy, `_Unwind_Resume`, the sibling helpers), 1 unverified (`panic_on_ord_violation`) |
 
@@ -132,6 +131,9 @@ Method
 Limits
 ------
 
+- 0x43756c0 (`insertion_sort_shift_left`, module t43756c0) is no longer registered here: main registers the same
+  extent from another compiled rebuild (node115-harness-rematch-06-43756c0). The module stays in drops.rs because it
+  is part of the codegen-unit split that the 0x4f38ef0 match depends on.
 - Credit is layout-equivalent only: offsets, tags, buffer element sizes, drop order and the relocation targets are
   pinned; E, T and Row are not identified. For 0x452c1b0 the codegen-unit device is a build artefact, not a claim
   about how #115 was partitioned. The Row field at +0x20 is called with the #115 Writer-drop copy, but its
