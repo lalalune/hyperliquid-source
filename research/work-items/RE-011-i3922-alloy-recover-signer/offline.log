@@ -1,0 +1,126 @@
+$ python3 verify.py --write --scan --self-test --target-dir $TMPDIR/vb/w
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling cc v1.15.0
+   Compiling serde_core v1.0.230
+   Compiling syn v3.0.10
+   Compiling typenum v1.20.1
+   Compiling cpufeatures v0.3.2
+   Compiling syn v2.0.119
+   Compiling serde v1.0.230
+   Compiling version_check v0.9.5
+   Compiling generic-array v0.14.9
+   Compiling cfg-if v1.0.5
+   Compiling paste v1.0.15
+   Compiling hybrid-array v0.4.16
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.6
+   Compiling secp256k1-sys v0.11.0
+   Compiling sha3-asm v0.1.9
+   Compiling serde_derive v1.0.230
+   Compiling arrayvec v0.7.9
+   Compiling ruint v1.21.1
+   Compiling unicode-segmentation v1.14.0
+   Compiling convert_case v0.10.0
+   Compiling alloy-rlp-derive v0.3.17
+   Compiling digest v0.10.7
+   Compiling block-buffer v0.12.3
+   Compiling crypto-common v0.2.2
+   Compiling bytes v1.11.1
+   Compiling unicode-xid v0.2.6
+   Compiling ruint-macro v1.2.1
+   Compiling alloy-rlp v0.3.17
+   Compiling derive_more-impl v2.1.1
+   Compiling digest v0.11.3
+   Compiling keccak v0.2.4
+   Compiling ident_case v1.0.1
+   Compiling itoa v1.0.19
+   Compiling foldhash v0.2.0
+   Compiling strsim v0.11.1
+   Compiling secp256k1 v0.31.1
+   Compiling hashbrown v0.17.2
+   Compiling sha3 v0.11.0
+   Compiling keccak-asm v0.1.6
+   Compiling const-hex v1.20.0
+   Compiling thiserror v2.0.21
+   Compiling thiserror-impl v2.0.21
+   Compiling derive_more v2.1.1
+   Compiling alloy-primitives v1.7.3
+   Compiling darling_core v0.24.1
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.157
+   Compiling secp256k1-sys v0.10.1
+   Compiling crc-catalog v2.5.0
+   Compiling crunchy v0.2.4
+   Compiling memchr v2.8.4
+   Compiling darling_core v0.23.0
+   Compiling darling_macro v0.24.1
+   Compiling darling v0.24.1
+   Compiling serde_with_macros v3.25.0
+   Compiling crc v3.4.0
+   Compiling smallvec v1.16.7
+   Compiling darling_macro v0.23.0
+   Compiling either v1.19.0
+   Compiling cpufeatures v0.2.17
+   Compiling once_cell v1.21.4
+   Compiling tiny-keccak v2.0.2
+   Compiling pin-project-lite v0.2.19
+   Compiling tracing-core v0.1.37
+   Compiling alloy-eip7928 v0.4.14
+   Compiling tracing v0.1.45
+   Compiling sha2 v0.10.9
+   Compiling darling v0.23.0
+   Compiling nybbles v0.4.9
+   Compiling alloy-eip2124 v0.2.0
+   Compiling serde_with v3.25.0
+   Compiling alloy-serde v2.9.1
+   Compiling alloy-eip7702 v0.6.4
+   Compiling alloy-eip2930 v0.2.4
+   Compiling auto_impl v1.4.0
+   Compiling syn-solidity v1.8.1
+   Compiling macro-string v0.3.0
+   Compiling proc-macro-error-attr3 v3.1.1
+   Compiling heck v0.5.0
+   Compiling dunce v1.0.5
+   Compiling equivalent v1.0.3
+   Compiling indexmap v2.15.0
+   Compiling proc-macro-error3 v3.1.1
+   Compiling alloy-eips v2.1.1
+   Compiling secp256k1 v0.30.0
+   Compiling alloy-sol-macro-input v1.8.1
+   Compiling alloy-trie v0.9.9
+   Compiling alloy-tx-macros v2.1.1
+   Compiling libc v0.2.192
+   Compiling alloy-sol-macro-expander v1.8.1
+   Compiling alloy-consensus v2.1.1
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling alloy-sol-macro v1.8.1
+   Compiling alloy-consensus-any v2.1.1
+   Compiling alloy-network-primitives v2.1.1
+   Compiling alloy-sol-types v1.7.3
+   Compiling itertools v0.14.0
+   Compiling alloy-rpc-types-eth v2.1.1
+   Compiling tikv-jemallocator v0.6.0
+   Compiling recover v0.0.0 (/home/user/tmp/evm-rpc-p01/vb/w/cgu8/ws)
+    Finished `release` profile [optimized] target(s) in 1m 24s
+WROTE 3 records, 2578 B
+PASS: 3/3 windows relocation-qualified, 2578 B, 2405 B raw-equal, 44 relocation fields, 33 symbols to 33 destinations one-to-one, LSDA call sites equal, 0 non-reloc diffs
+SCAN 956 B, 1 equal FDEs, unregistered ['0x1756b90'] _ZN152_$LT$alloy_consensus..transaction..envelope..EthereumTxEnvelope$LT$Eip4844$GT$$u20$as$u20$alloy_consensu
+SCAN 533 B, 3 equal FDEs, unregistered ['0x172e060', '0x2986a70', '0x59f9d70'] _ZN15alloy_consensus11transaction19SignableTransaction19encoded_for_signing17hb185d4e6a97269a1E
+SCAN 1089 B, 1 equal FDEs, unregistered ['0x14353b0'] _ZN15alloy_consensus6crypto14impl_secp256k124recover_signer_unchecked17h9e61c5c8272d7c2cE
+PASS (SELF-TEST): 5/5 negative controls rejected: byte_flip_non_reloc, truncated_body, missing_relocation, swapped_symbol, lsda_row
+$ python3 verify.py --self-test
+PASS: 3/3 windows relocation-qualified, 2578 B, 2405 B raw-equal, 44 relocation fields, 33 symbols to 33 destinations one-to-one, LSDA call sites equal, 0 non-reloc diffs
+PASS (SELF-TEST): 5/5 negative controls rejected: byte_flip_non_reloc, truncated_body, missing_relocation, swapped_symbol, lsda_row
+$ (scratch copy of harness/, cargo build --release --offline --locked per codegen-units value; nm -S -C sizes in bytes of recover::r1, the trait method and keccak256::<Vec<u8>>)
+codegen-units=1: recover::r1=1743 
+codegen-units=2: alloy_primitives::utils::keccak256::<alloc::vec::Vec<u8>>=405 recover::r1=5 <alloy_consensus::transaction::envelope::EthereumTxEnvelope<alloy_consensus::transaction::eip4844::TxEip4844>=2462 
+codegen-units=4: alloy_primitives::utils::keccak256::<alloc::vec::Vec<u8>>=405 recover::r1=5 <alloy_consensus::transaction::envelope::EthereumTxEnvelope<alloy_consensus::transaction::eip4844::TxEip4844>=2462 
+codegen-units=6: alloy_primitives::utils::keccak256::<alloc::vec::Vec<u8>>=405 recover::r1=5 <alloy_consensus::transaction::envelope::EthereumTxEnvelope<alloy_consensus::transaction::eip4844::TxEip4844>=956 
+codegen-units=8: alloy_primitives::utils::keccak256::<alloc::vec::Vec<u8>>=405 recover::r1=956 
+codegen-units=12: alloy_primitives::utils::keccak256::<alloc::vec::Vec<u8>>=405 recover::r1=5 <alloy_consensus::transaction::envelope::EthereumTxEnvelope<alloy_consensus::transaction::eip4844::TxEip4844>=956 
+codegen-units=16: alloy_primitives::utils::keccak256::<alloc::vec::Vec<u8>>=405 recover::r1=5 <alloy_consensus::transaction::envelope::EthereumTxEnvelope<alloy_consensus::transaction::eip4844::TxEip4844>=956 
+codegen-units=8 without k0..k5: alloy_primitives::utils::keccak256::<alloc::vec::Vec<u8>>=405 recover::r1=2462 
