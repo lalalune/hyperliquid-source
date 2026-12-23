@@ -10,6 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from tools import chain_reset_dispatch_4dc00_115 as tool0245
 from tools.chain_reset_dispatch_4dc00_115 import (
     ChainNode,
     ChainString,
@@ -431,6 +432,47 @@ def test_exact_shapes_and_callable_callees():
     print("ok: exact shapes and callable callees")
 
 
+def test_pinned_constants_refused_0245():
+    # INLINE rewritten spelled the reset +0x18/+0x20
+    # fields as that sentinel instead of struct+0x08;
+    # MASK64=255 masked the acquire argument
+    # (0x1000 + 0x700) to 0 and byte-masked delete sizes.
+    saved = {name: getattr(tool0245, name)
+             for name in ('INLINE', 'MASK64')}
+    try:
+        for field, bad in (('INLINE', 'elsewhere'),
+                           ('MASK64', 255)):
+            setattr(tool0245, field, bad)
+            calls, lookup, dispose, produce, acquire, \
+                dispatch, release = harness(LookupResult(0, 7))
+            try:
+                run(0x1000, "second", "third", FourthStruct(None),
+                    lookup, dispose, produce, acquire,
+                    dispatch, release)
+            except ValueError as exc:
+                check("tampered %s refused 0245" % field,
+                      'not the pinned value' in str(exc))
+            else:
+                check("tampered %s refused 0245" % field, False)
+            finally:
+                setattr(tool0245, field, saved[field])
+            check("tampered %s ran no callee 0245" % field,
+                  calls == [])
+    finally:
+        for name, value in saved.items():
+            setattr(tool0245, name, value)
+    calls, lookup, dispose, produce, acquire, dispatch, \
+        release = harness(LookupResult(0, 7))
+    fourth = FourthStruct(None)
+    value, trace = run(0x1000, "second", "third", fourth,
+                       lookup, dispose, produce, acquire,
+                       dispatch, release)
+    check("intact reset sentinel 0245",
+          value == 42 and fourth.field18 == "struct+0x08"
+          and fourth.field20 == "struct+0x08"
+          and ("acquire", 0x1700) in trace)
+
+
 def main():
     test_empty_chain_flag_zero()
     test_chain_teardown_order_and_sso()
@@ -446,6 +488,7 @@ def main():
     test_native_width_exactness()
     test_dispatch_exception_still_releases()
     test_exact_shapes_and_callable_callees()
+    test_pinned_constants_refused_0245()
     print("ALL MODEL TESTS PASSED")
 
 
