@@ -136,3 +136,26 @@ def test_exact_node_and_string_key_sets():
     assert destroy_node({"a": {"inline": True},
                          "b": {"inline": False, "capacity": 3}}) == [
         ("free_string", "b", 4), ("free_node", 0x68)]
+
+
+def test_surrogate_refusal_text_stays_utf8_1815():
+    # A lone-surrogate operand refuses with ValueError whose text
+    # is exact UTF-8: the operand is no longer embedded by %r.
+    for make in (lambda: dispose_string(
+                     {"inline": False, "capacity": "\ud800"}),
+                 lambda: dispose_string({"\ud800": True}),
+                 lambda: destroy_node({"a": {"inline": True},
+                                        "\ud800": {"inline": True}}),
+                 lambda: destroy_holder("\ud800", "heap", 1),
+                 lambda: destroy_holder([], "heap", "\ud800")):
+        try:
+            make()
+        except ValueError as exc:
+            assert "\ud800" not in str(exc)
+            str(exc).encode("utf-8")
+        else:
+            raise AssertionError("surrogate operand accepted")
+    assert dispose_string({"inline": False, "capacity": 15}) == 16
+    assert destroy_holder([], "heap", 1) == [
+        ("memset_buffer", 8), ("zero_fields", ["+0x10", "+0x18"]),
+        ("free_buffer", 8)]
