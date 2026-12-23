@@ -51,6 +51,18 @@ ALIGNMENT = 16
 MASK64 = (1 << 64) - 1
 
 
+
+def _pinned(name, expected):
+    # MASK64 is the qword width, ALIGNMENT the
+    # 16-byte bump alignment and REPORT_LEVEL/FORMAT/
+    # FILE the huge-TLB failure report identity:
+    # rebound, sizes truncated at a byte, the bump
+    # handed out a misaligned pointer, or the report
+    # spelled another level/format/file.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 def _exact(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
@@ -58,6 +70,7 @@ def _exact(value, name):
 
 
 def _u64(value, name="value"):
+    _pinned('MASK64', 18446744073709551615)
     return _exact(value, name) & MASK64
 
 
@@ -174,6 +187,9 @@ class Arena115:
                 raise ValueError("temp string data must be exact text")
             if type(is_sso) is not bool:
                 raise ValueError("temp string is_sso must be exact bool")
+            _pinned('REPORT_LEVEL', 2)
+            _pinned('REPORT_FORMAT', '[%s:119] AllocateAligned fail to allocate huge TLB pages: %s')
+            _pinned('REPORT_FILE', 'memory/arena.cc')
             report(REPORT_LEVEL, logger, REPORT_FORMAT,
                    REPORT_FILE, data)
         except BaseException:
@@ -193,6 +209,7 @@ class Arena115:
         """The 16-byte-aligned bump path shared by both entry routes."""
         size = _u64(size)
         ptr = _u64(_slot(self, "cursor"), "cursor")
+        _pinned('ALIGNMENT', 16)
         pad = (-ptr) % ALIGNMENT
         # lea 0x0(%rbp,%rcx,1),%rsi: size+pad wraps mod 2**64
         # before the unsigned remaining compare.
