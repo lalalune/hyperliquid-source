@@ -1,0 +1,49 @@
+{
+ "bindings": {
+  "Timespec3now": "0x5c842e0",
+  "Timespec12sub_timespec": "0x5c84210",
+  "RawRwLock16lock_shared_slow": "0x5bb1a60",
+  "RawRwLock18unlock_shared_slow": "0x5bb2110",
+  "RawRwLock19lock_exclusive_slow": "0x5bb2440",
+  "RawRwLock21unlock_exclusive_slow": "0x5bb35f0",
+  "RawMutex9lock_slow": "0x5bb59d0",
+  "RawMutex11unlock_slow": "0x5bb5650",
+  "sampler13sample_one_in": "0x1562120",
+  "sampler6record": "0x4771f70",
+  "sampler5drain": "0x47718a0",
+  "sampler4MODE": "0x64f06c0",
+  "4lock6REPORT$": "0x64f01c0",
+  "5futexNt[A-Za-z0-9]*_4Once4call": "0x5c87d50",
+  "^anon\\.[0-9a-f]+\\.0\\.llvm": "0x6411220",
+  "^anon\\.[0-9a-f]+\\.2\\.llvm": "0x6411248",
+  "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.0$": "0x63fe250",
+  "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.2$": "0x63fe278",
+  "panicking16panic_in_cleanup$": "0x1680cab",
+  "^_Unwind_Resume$": "0x63f0a50",
+  "^_rjem_malloc$": "0x6355830",
+  "^_rjem_sdallocx$": "0x635de30",
+  "^memcpy$": "memcpy",
+  "7raw_vec12handle_error$": "0x141e264",
+  "RNtCs[A-Za-z0-9]+_6anyhow5ErrorNtB6_7Display3fmt": "0x4e395b0",
+  "tracker.*5Short.*7Display3fmt": "0x582a220",
+  "sampler6report": "0x150b310",
+  "^anon\\.[0-9a-f]+\\.3\\.llvm": "0x64b0c18",
+  "7counted7install": "0x59ec200",
+  "7sampler6finish": "0x4770c90",
+  "drop_in_placeINtNtB4_6option6Opt": "0x4f35b00",
+  "drop_in_placeNCNvNtCsXavaX3qgv3_": "0x4f34390"
+ },
+ "case": {
+  "address": "0x4fcac10",
+  "end": "0x4fcb113",
+  "symbol": "lock10enter_into.*counted",
+  "component": "node-runtime",
+  "label": "profiled RwLock compute_write with call counter, rayon install job (scope closure body)"
+ },
+ "stand_ins": {
+  "7counted7install": "rayon in_worker entry 0x59ec200 (job closure by pointer)",
+  "7sampler6finish": "call counter 0x4770c90 (GOT 0x64eb1a8)",
+  "drop_in_placeINtNtB4_6option6Opt": "drop of Option<Out> 0x4f35b00",
+  "drop_in_placeNCNvNtCsXavaX3qgv3_": "drop of the Job closure 0x4f34390"
+ }
+}
