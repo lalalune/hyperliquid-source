@@ -126,6 +126,38 @@ REFCOUNT = 0x40
 STORED_POINTER = 0x48
 OBJECT_SIZE = 0x50
 
+def _pinned(name, expected):
+    # NODE_SIZE is the 0x18 list node allocated/freed
+    # by the copy and surplus-destroy paths,
+    # PAYLOAD_COUNTER_OFFSET the payload +0x70
+    # dword bumped per copied node, LIST1_HEADER/
+    # LIST1_COUNT and LIST2_HEADER/LIST2_COUNT the
+    # two list headers and counts, SCALAR_DWORD/
+    # SCALAR_QWORD the copied +0x30/+0x38 fields,
+    # REFCOUNT the zeroed +0x40 count,
+    # STORED_POINTER the +0x48 rsi store and
+    # OBJECT_SIZE the 0x50 object extent: rebound,
+    # fields were written/copied/bumped at other
+    # offsets or nodes sized another way.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('NODE_SIZE', 0x18)
+    _pinned('PAYLOAD_COUNTER_OFFSET', 0x70)
+    _pinned('LIST1_HEADER', 0x00)
+    _pinned('LIST1_COUNT', 0x10)
+    _pinned('LIST2_HEADER', 0x18)
+    _pinned('LIST2_COUNT', 0x28)
+    _pinned('SCALAR_DWORD', 0x30)
+    _pinned('SCALAR_QWORD', 0x38)
+    _pinned('REFCOUNT', 0x40)
+    _pinned('STORED_POINTER', 0x48)
+    _pinned('OBJECT_SIZE', 0x50)
+
+
+
 
 def _addr(mem, addr, width, label="address"):
     # Addresses are qwords into the model memory: bool/float/wide
@@ -187,6 +219,7 @@ def list_unhook(mem, node):
     """The _List_node_base::_M_unhook contract: splice the node
     out of its circular list by joining its neighbours. The
     node's own +0x00/+0x08 fields are left as they were."""
+    _pinned_constants()
     node = _addr(mem, node, 0x10, "node")
     nxt = _rd64(mem, node)
     prv = _rd64(mem, node + 8)
@@ -204,6 +237,7 @@ def list_copy_range(mem, dest_base, dest_header, src_first, src_header,
     deep-copy the source range [src_first, src_header) onto the
     tail of the destination list headed at dest_header, and add
     the copied count to the qword at dest_base + 0x10."""
+    _pinned_constants()
     dest_base = _addr(mem, dest_base, 0x18, "dest base")
     dest_header = _addr(mem, dest_header, 0x10, "dest header")
     src_header = _addr(mem, src_header, 0x10, "source header")
@@ -270,6 +304,7 @@ def cow_move_helper(mem, this, refs, old, alloc):
     """
     # Pointer arguments are qwords, validated before the first
     # prologue store so a refused spelling writes nothing.
+    _pinned_constants()
     this = _addr(mem, this, OBJECT_SIZE, "this")
     old = _addr(mem, old, OBJECT_SIZE, "old")
     refs = _exact(refs, "stored pointer")
