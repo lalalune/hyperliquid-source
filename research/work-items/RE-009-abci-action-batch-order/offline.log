@@ -1,0 +1,85 @@
+b1e0337861c129329c9cf49917152598f8aa444a
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+90357979aa60e378f06bb5ea62739c80deda068b4467600b5df5f261520b039b  src/node115-abci/src/actions.rs
+db5d5fe7454c553a96ebbb52e4b80ab8c7b8c2577c59c966692258b5b459a43a  src/node115-abci/tests/checkpoint_execution.rs
+2dce4fb4ed7b0afa3439f447e7bbe8aa2402f167c2df2234122d328d1157d89a  src/node115-abci/tests/action_batch_order.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Capstone 5.0.7
+Input-order checkpoint regression before execute_batch
+running 1 test
+test batch_index_controls_execution_but_replies_keep_their_original_positions ... FAILED
+
+failures:
+
+---- batch_index_controls_execution_but_replies_keep_their_original_positions stdout ----
+
+thread 'batch_index_controls_execution_but_replies_keep_their_original_positions' (1051396) panicked at tests/checkpoint_execution.rs:1253:13:
+assertion `left == right` failed
+  left: [Continued(0), Continued(1), InnerRejected(21), Continued(3), Continued(4)]
+ right: [Continued(4), InnerRejected(21), Continued(0), Continued(1), Continued(3)]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    batch_index_controls_execution_but_replies_keep_their_original_positions
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test checkpoint_execution`
+After, four focused integration files
+running 2 tests
+test refusal_and_input_errors_keep_partition_and_counter_effects ... ok
+test stable_buckets_on_both_sides_of_the_native_sort_threshold ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test group_rejection_keeps_only_the_attempted_precheck_store ... ok
+test distinct_keys_short_circuit_at_the_correct_gate_and_all_items_consume_an_index ... ok
+test precheck_and_item_increment_both_saturating_counters_independently ... ok
+test reply_keys_follow_group_admission_and_input_tag_even_on_handler_errors ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 28 tests
+test both_legacy_paths_stop_before_the_round_check_at_or_past_freeze ... ok
+test batch_index_controls_execution_but_replies_keep_their_original_positions ... ok
+test checkpoint_queue::empty_block_pushes_linked_record_before_consuming_wake ... ok
+test both_publications_evict_on_the_fifty_first_distinct_key ... ok
+test checkpoint_queue::notification_reads_after_push_and_only_zero_takes_the_slot ... ok
+test checkpoint_queue::interrupted_push_never_reaches_notification ... ok
+test checkpoint_queue::odd_guard_reverses_increment_but_overflow_stops_at_failure_call ... ok
+test empty_batches_reuse_maxima_and_saturating_successors_keep_max_key ... ok
+test filtered_rows_do_not_advance_the_raw_watermark ... ok
+test freeze_overrides_interval_and_selects_the_token_even_at_fixed_height ... ok
+test mismatch_preserves_both_histories_after_observing_the_entire_batch ... ok
+test missing_clock_input_state_is_an_error_before_begin ... ok
+test guards_use_the_materialized_pair_and_actual_rows_before_any_mutation ... ok
+test raw_hash_line_preserves_nested_empty_arrays_and_unsigned_indices ... ok
+test mode_two_drains_without_sinking_comparing_pruning_or_publishing ... ok
+test serialization_failure_leaves_only_the_raw_publication ... ok
+test validator_recheck_uses_promoted_height_for_seal_and_cutoff ... ok
+test mode_two_wraps_the_shared_height_after_finalizing_a_saturated_state ... ok
+test standalone_replay_preflights_all_tags_and_carries_the_highest_reference ... ok
+test restored_h_and_successor_compare_before_pruning_and_hash_the_exact_serialization ... ok
+test compact_begin_action_counts_use_the_stored_dates_only_on_a_new_bucket ... ok
+test compact_state_rotates_clocks_before_actions_and_publishes_updated_state ... ok
+test compact_begin_empty_and_duplicate_rows_use_incoming_time_even_if_clock_stays_ahead ... ok
+test compact_begin_resets_action_counts_before_the_first_group ... ok
+test compact_begin_empty_block_cannot_complete_with_zero_period ... ok
+test nested_prefix_drives_compact_replay_to_periodic_checkpoint ... ok
+test compact_begin_bucket_precedes_duplicate_rows_and_respects_count_guard ... ok
+test restored_chain_controls_admission_before_begin ... ok
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 5 tests
+test iterator_returns_each_borrow_and_consumes_only_the_failed_group ... ok
+test mixed_rows_keep_action_reference_index_and_first_error ... ok
+test no_check_for_empty_or_rejected_groups ... ok
+test unwind_releases_written_and_unconsumed_rows ... ok
+test unequal_lengths_fail_before_checking_any_item ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Full offline release run
+72 test binaries and doctest groups 274 passed 0 failed 1 ignored
+test real_checkpoint_roundtrip_requires_preflight_and_returns_output_only_on_success ... ignored, explicit host LZ4 test on synthetic files: lz4 must be on PATH
