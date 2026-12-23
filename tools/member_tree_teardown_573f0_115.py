@@ -85,6 +85,14 @@ def _dispose_string(node_id, string, depth):
     # spelling was accepted and disposed as if it were the text.
     if type(text) is not str:
         raise ValueError("string text is not exact text: %r" % (text,))
+    try:
+        text.encode()
+    except UnicodeEncodeError:
+        # The modelled +0x20 string is a native std::string: a
+        # lone surrogate has no UTF-8 byte spelling, so it cannot
+        # be the text either disposal idiom frees. Refuse it on
+        # both arms instead of disposing a string nobody modelled.
+        raise ValueError("string text must be UTF-8 encodable") from None
     if _idiom(depth) == "manual":
         if heap_cap is None:
             return ("dispose_string", node_id, "manual", "short")
