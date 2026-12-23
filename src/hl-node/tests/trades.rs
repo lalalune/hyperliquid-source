@@ -395,6 +395,27 @@ fn set_referrer_connects_a_new_code_to_the_fee_reader_after_restart() {
 }
 
 #[test]
+fn claim_rewards_rejects_an_empty_ledger_and_consumes_the_nonce() {
+    let dir = Dir::new("empty-reward");
+    let mut engine = dir.open();
+    let body = L1Action::ClaimRewards {}.encode(ContainerMode::Map).unwrap();
+    let action = signed(&body, NOW);
+    let user = signer(&action);
+    engine.credit_spot_user_balance(user, 0, 0).unwrap();
+    let tx_payload = encode_payload(NOW, &[action, signed(&body, NOW)]).unwrap();
+    let block = NodeBlock { height: 1, round: 1, proposer_id: 0, tx_payload, evm_kvs_writes: vec![] };
+    let root = engine.apply_block(block).unwrap();
+    assert_eq!(engine.last_action_results(), [ActionResult::Rejected(0xaa), ActionResult::Rejected(0xcd)]);
+    engine.persist_checkpoint().unwrap();
+    drop(engine);
+    let mut restored = dir.open();
+    assert_eq!(restored.abci_state_root(), root);
+    let tx_payload = encode_payload(NOW + 1, &[signed(&body, NOW)]).unwrap();
+    restored.apply_block(NodeBlock { height: 2, round: 2, proposer_id: 0, tx_payload, evm_kvs_writes: vec![] }).unwrap();
+    assert_eq!(restored.last_action_results(), [ActionResult::Rejected(0xcd)]);
+}
+
+#[test]
 fn a_scheduled_cancel_is_the_same_after_a_restart() {
     let schedule = L1Action::ScheduleCancel { time: Some(NOW + 16_000) }.encode(ContainerMode::Map).unwrap();
     let record = signed(&schedule, NOW + 10_000);
