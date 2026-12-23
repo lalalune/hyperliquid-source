@@ -129,7 +129,7 @@ class Obj:
         if p and size in (16, 24) and self.names[p[0]].startswith('.rodata'):
             t = self.text(*p, struct.unpack_from('<Q', b, 8)[0])
             if t is not None and size == 24:
-                return dict(kind='location', file=t.rstrip('\0'), line=struct.unpack_from('<I', b, 16)[0], column=struct.unpack_from('<I', b, 20)[0])
+                return dict(kind='location', file=t.rstrip('\0').removeprefix(f'{ROOT}/'), line=struct.unpack_from('<I', b, 16)[0], column=struct.unpack_from('<I', b, 20)[0])
             if t is not None:
                 return dict(kind='text', text=t)
         if size >= 24 and (not p or self.sh[p[0]][2] & 4):

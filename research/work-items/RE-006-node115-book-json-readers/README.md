@@ -2,7 +2,7 @@
 
 - Component: orderbook; dependencies: none. Issues: #3915.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `f3a22efe1c`.
+- Base: `origin/main` `1242e6728e`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -44,7 +44,7 @@ The two copies of each reader are the same code. They differ only in the callees
 
 ## Verifier
 
-`verify.py` differs from the common template in one rule. The empty hash table that the default of `cloid_tracker` starts from is one 32-byte constant (node `0x6422a30`: a pointer to 16 bytes of 0xff at `0x450150`, then three zero words; the compiled constant has the same content), and the readers load it in two halves. The template binds a symbol to the place that is read, so one symbol would need two addresses. Here such a constant is bound by its start, and the second half must be 16 bytes after it.
+`verify.py` differs from the common template in two rules. It stores the source paths of compiled panic locations relative to the repository. And it binds a constant by its start: the empty hash table that the default of `cloid_tracker` starts from is one 32-byte constant (node `0x6422a30`: a pointer to 16 bytes of 0xff at `0x450150`, then three zero words; the compiled constant has the same content), and the readers load it in two halves. The template binds a symbol to the place that is read, so one symbol would need two addresses. With the start as the bound address, the second half must be 16 bytes after it.
 
 ## Names
 
