@@ -18,7 +18,7 @@ Linux x86-64 node #115 (SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f
   4. All `#115` FDEs cited across the 4 declared `info-api` `implementation_paths` plus the
      3 path-dependency crates (`node115-replica-response-json`, `node115-json-string-scanner`,
      `node115-json-error-position`)
-  5. All strictly `info-api`-bracketed residual `.eh_frame` FDEs + static `E8` call-graph xrefs.
+  5. All strictly `info-api`-bracketed residual `.eh_frame` FDEs that an info-api E8 chain reaches + static `E8` call-graph xrefs.
 
 Cleanly separates any FDEs already owned by sibling components into `registered_elsewhere`
 (zero-inflation ownership split; `total_function_windows` for `identity` stays `null`).
@@ -117,6 +117,30 @@ def _scan_e8_calls(image, start: int, end: int, fde_starts: set[int]) -> list[in
                 callees.add(tgt)
         i += 1
     return sorted(callees)
+
+
+def _reach_from(image, strong, pending, fde_map, va_to_comp):
+    """FDEs in pending that a direct E8 call chain from strong reaches; one foundation hop allowed."""
+    fde_starts_all = set(fde_map)
+    reached = set()
+    passed = set()
+    hop = {va: 0 for va in strong}
+    frontier = set(strong)
+    while frontier:
+        nxt = set()
+        for va in frontier:
+            for c in _scan_e8_calls(image, va, fde_map[va], fde_starts_all):
+                if c in pending and c not in reached:
+                    reached.add(c)
+                    hop[c] = 0
+                    nxt.add(c)
+                elif (va_to_comp.get(c) == "foundation" and hop.get(va, 0) == 0
+                      and c not in passed and c not in strong):
+                    passed.add(c)
+                    hop[c] = 1
+                    nxt.add(c)
+        frontier = nxt
+    return reached
 
 
 def _read_rela_dyn(image) -> dict[int, int]:
@@ -339,6 +363,15 @@ def _collect_sources(image, fde_map: dict[int, int]):
                 bracketed.add(sorted_fdes[k])
         i = j
 
+    # Address adjacency is not owner evidence on its own (lead review 2026-12-22): 10 of 22 bracketed
+    # FDEs were evm-rpc, consensus and node-runtime lock-scope closures. Keep a bracketed FDE only when
+    # a direct E8 call chain from the other info-api-owned FDEs reaches it (one foundation hop allowed,
+    # the same rule as for src-cited FDEs). The rest are reported as bracketed_unreached.
+    base_owned = {va for va in owned_seed if va in fde_map}
+    bracketed_kept = _reach_from(image, base_owned, bracketed, fde_map, va_to_comp)
+    bracketed_unreached = sorted(bracketed - bracketed_kept)
+    bracketed = bracketed_kept
+
     unified_all = sorted(candidate_vas | bracketed)
     owned_vas = sorted(va for va in unified_all if va not in va_to_comp or va_to_comp[va] == "info-api")
     elsewhere_vas = sorted(va for va in unified_all if va in va_to_comp and va_to_comp[va] != "info-api")
@@ -357,6 +390,7 @@ def _collect_sources(image, fde_map: dict[int, int]):
         "src_cited": src_cited,
         "src_unreached": src_unreached,
         "bracketed": bracketed,
+        "bracketed_unreached": bracketed_unreached,
         "owned_vas": owned_vas,
         "elsewhere_vas": elsewhere_vas,
         "all_crate_paths": all_crate_paths,
@@ -571,6 +605,8 @@ def _build_inventory():
             "src_cited_unreached_fdes": len(src["src_unreached"]),
             "src_cited_unreached": [hex(va) for va in src["src_unreached"]],
             "bracketed_residual_fdes": len(src["bracketed"]),
+            "bracketed_unreached_fdes": len(src["bracketed_unreached"]),
+            "bracketed_unreached": [hex(va) for va in src["bracketed_unreached"]],
             "unified_owned_fdes": len(owned_set),
             "unified_owned_bytes": owned_bytes,
             "owned_nonpanic_fdes": nonpanic_owned,

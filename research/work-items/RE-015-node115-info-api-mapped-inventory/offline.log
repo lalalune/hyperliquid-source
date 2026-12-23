@@ -26,3 +26,69 @@ exit=0
 $ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --generate --self-test   (2026-12-22, one foundation pass-through hop allowed)
 PASS: owned=696 FDEs (532995 B, nonpanic=565), elsewhere=89 FDEs (124565 B), registered=595, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected registered_after_snapshot=0
 exit=0
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --generate --self-test   (2026-12-22, bracketed residuals need a direct call chain from the info-api set)
+PASS: owned=683 FDEs (512818 B, nonpanic=552), elsewhere=89 FDEs (124565 B), registered=594, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected registered_after_snapshot=0
+exit=0
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/caller_walk.py <22 bracketed FDEs, the lock-scope wrappers they hang off, and those wrappers callers>
+0x297b8c0 - callers: [('0x2a44610', 'call', '-')] ptrs: []
+0x297bcb0 - callers: [('0x2a52620', 'call', '-')] ptrs: []
+0x29e8830 - callers: [('0x29eab90', 'call', 'evm-rpc'), ('0x2a2cb70', 'call', '-')] ptrs: []
+0x2a38440 - callers: [('0x2a24be0', 'call', 'evm-rpc')] ptrs: []
+0x2a389f0 - callers: [('0x29d3de0', 'call', 'foundation')] ptrs: []
+0x2a39b80 - callers: [('0x2a1f3b0', 'call', 'evm-rpc')] ptrs: []
+0x2a42560 - callers: [('0x29b8740', 'call', 'foundation'), ('0x29b8740', 'jmp', 'foundation')] ptrs: []
+0x2a436e0 - callers: [('0x29c0280', 'call', 'foundation')] ptrs: []
+0x2a44610 - callers: [('0x29c3bc0', 'call', 'foundation')] ptrs: []
+0x2a45950 - callers: [('0x29c61c0', 'call', 'foundation')] ptrs: []
+0x2a4dc20 - callers: [('0x29c1ee0', 'call', 'foundation')] ptrs: []
+0x2a4ea20 - callers: [('0x29d5120', 'call', 'foundation')] ptrs: []
+0x2a4fc50 - callers: [('0x29d80f0', 'call', 'foundation'), ('0x29d80f0', 'jmp', 'foundation')] ptrs: []
+0x2a50930 - callers: [('0x29c0bf0', 'call', 'foundation')] ptrs: []
+0x2a51460 - callers: [('0x29d0dd0', 'call', 'foundation')] ptrs: []
+0x2a51d10 - callers: [('0x29b4ca0', 'call', 'foundation')] ptrs: []
+0x2a54c40 - callers: [('0x29cae70', 'call', 'foundation'), ('0x29cae70', 'jmp', 'foundation')] ptrs: []
+0x2a55500 - callers: [('0x29c4580', 'call', 'foundation')] ptrs: []
+0x2a56b40 - callers: [('0x29da6e0', 'call', 'foundation')] ptrs: []
+0x2a59160 - callers: [('0x29b4360', 'call', 'foundation'), ('0x29b4360', 'jmp', 'foundation')] ptrs: []
+0x2a59e90 - callers: [('0x29d2af0', 'call', 'foundation'), ('0x29d2af0', 'jmp', 'foundation')] ptrs: []
+0x2a5ac50 - callers: [('0x29be600', 'call', 'foundation'), ('0x29be600', 'jmp', 'foundation')] ptrs: []
+0x29d3de0 foundation callers: [('0x29780e0', 'call', 'info-api')] ptrs: []
+0x29b8740 foundation callers: [('0x2969340', 'call', 'info-api')] ptrs: []
+0x29c0280 foundation callers: [('0x2969e50', 'call', 'info-api')] ptrs: []
+0x29c3bc0 foundation callers: [('0x29789a0', 'call', 'info-api')] ptrs: []
+0x29c61c0 foundation callers: [('0x2af0660', 'call', '-'), ('0x2cbbbe0', 'call', '-')] ptrs: []
+0x29c1ee0 foundation callers: [('0x2b215d0', 'call', '-')] ptrs: []
+0x29d5120 foundation callers: [('0x2979f50', 'call', 'info-api')] ptrs: []
+0x29d80f0 foundation callers: [('0x2af0660', 'call', '-'), ('0x2cbbbe0', 'call', '-')] ptrs: []
+0x29c0bf0 foundation callers: [('0x2979680', 'call', 'info-api')] ptrs: []
+0x29d0dd0 foundation callers: [('0x2ad7140', 'call', '-'), ('0x2cad9b0', 'call', '-')] ptrs: []
+0x29b4ca0 foundation callers: [('0x297a7d0', 'call', 'info-api')] ptrs: []
+0x29cae70 foundation callers: [('0x2af8be0', 'call', '-')] ptrs: []
+0x29c4580 foundation callers: [('0x2978580', 'call', 'info-api')] ptrs: []
+0x29da6e0 foundation callers: [('0x2979b40', 'call', 'info-api')] ptrs: []
+0x29b4360 foundation callers: [('0x2af8be0', 'call', '-')] ptrs: []
+0x29d2af0 foundation callers: [('0x29738e0', 'call', 'info-api')] ptrs: []
+0x29be600 foundation callers: [('0x2af7150', 'call', '-')] ptrs: []
+0x29bdc90 foundation callers: [('0x297a670', 'call', 'info-api')] ptrs: []
+0x29eab90 evm-rpc callers: [('0x2d06f90', 'call', '-')] ptrs: ['0x68fb0']
+0x2a2cb70 - callers: [] ptrs: ['0x68fc8']
+0x2a52620 - callers: [('0x29bdc90', 'call', 'foundation')] ptrs: []
+0x2af0660 - callers: [('0x2aeaef0', 'call', '-')] ptrs: []
+0x2cbbbe0 - callers: [('0x2cb6500', 'call', '-')] ptrs: []
+0x2b215d0 - callers: [] ptrs: ['0x6db70']
+0x2ad7140 - callers: [('0x2af45f0', 'call', '-')] ptrs: []
+0x2cad9b0 - callers: [('0x2cc1120', 'call', '-')] ptrs: []
+0x2af8be0 - callers: [('0x2b242d0', 'call', 'foundation'), ('0x2b2c500', 'call', 'foundation')] ptrs: []
+0x2af7150 - callers: [('0x2b1df60', 'call', '-')] ptrs: []
+exit=0
+
+$ zcat research/work-items/RE-001-node115-function-owners/owners.tsv.gz | grep -E "^0x(2af0660|2cbbbe0|2b215d0|2ad7140|2cad9b0|2af8be0|2af7150)\b" | cut -f1,3,5-8
+0x2ad7140	23802	lead	component:node-runtime	inlined-location	most Locations; they can be inlined
+0x2af0660	16257	lead	component:node-runtime	inlined-location	most Locations; they can be inlined
+0x2af7150	1694	proved	component:consensus	own-location	node/src/consensus/execution_state.rs:128
+0x2af8be0	4137	proved	component:consensus	own-location	node/src/consensus/server.rs:530
+0x2b215d0	2614	proved	component:evm-rpc	own-location	evm_rpc/src/evm_rpc.rs:466
+0x2cad9b0	17487	lead	component:node-runtime	inlined-location	most Locations; they can be inlined
+0x2cbbbe0	16479	lead	component:node-runtime	inlined-location	most Locations; they can be inlined
