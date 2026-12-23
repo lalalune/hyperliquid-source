@@ -7,7 +7,7 @@ const HIGH: u64 = 1 << 63;
 
 // A one-field list gives the exact projection of a field on its own.
 // No visits means no child, including for nested maps and options.
-fn column(
+pub(super) fn column(
     reader: &mut Reader<'_>,
     rows: &[&[u8]],
     at: usize,
