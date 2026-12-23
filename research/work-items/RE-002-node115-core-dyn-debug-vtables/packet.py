@@ -14,7 +14,11 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 TARGET_SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 SHARD = "research/data-windows/dep-rust-core-dyn-debug-vtables.json"
 NAMES = [("3numy", "u64"), ("3numx", "i64"), ("3numh", "u8"), ("3numm", "u32"),
-         ("fmtuNtB5_5Debug", "()"), ("fmtNtB5_5ErrorNtB5_5Debug", "core::fmt::Error")]
+         ("fmtuNtB5_5Debug", "()"), ("fmtNtB5_5ErrorNtB5_5Debug", "core::fmt::Error"), ("5floatd", "f64"),
+         ("fmtcNtB5_5Debug", "char"), ("15TryFromIntError", "core::num::TryFromIntError"),
+         ("11LayoutError", "core::alloc::LayoutError")]
+ALIASES = {"core::num::TryFromIntError": "<core::num::error::TryFromIntError as core::fmt::Debug>::fmt",
+           "core::alloc::LayoutError": "<core::alloc::layout::LayoutError as core::fmt::Debug>::fmt"}
 
 
 def sha(b):
@@ -36,19 +40,23 @@ def probe_vtables():
             continue
         r = rels[0]
         sy = syms.get_symbol(r["r_info_sym"])
-        if (r["r_offset"], r["r_info_type"], r["r_addend"]) != (24, 1, 0) or sy["st_info"]["type"] != "STT_SECTION":
+        if (r["r_offset"], r["r_info_type"], r["r_addend"]) != (24, 1, 0):
             continue
-        fsec = elf.get_section(sy["st_shndx"])
-        name = fsec.name[len(".text."):]
+        fsec = None
+        if sy["st_info"]["type"] == "STT_SECTION":
+            fsec = elf.get_section(sy["st_shndx"])
+            name = fsec.name[len(".text."):]
+        else:
+            name = sy.name
         kind = [t for k, t in NAMES if k in name]
         if not name.startswith("_RNv") or len(kind) != 1:
             continue
         mask = set()
-        frel = elf.get_section_by_name(".rela" + fsec.name)
+        frel = elf.get_section_by_name(".rela" + fsec.name) if fsec else None
         for fr in (frel.iter_relocations() if frel else []):
             mask |= set(range(fr["r_offset"], fr["r_offset"] + 4))
         out.append({"symbol": name, "type": kind[0], "section": tgt.name, "file_offset": tgt["sh_offset"],
-                    "bytes": tgt.data(), "fn_body": fsec.data(), "fn_mask": mask})
+                    "bytes": tgt.data(), "fn_body": fsec.data() if fsec else None, "fn_mask": mask})
     return raw, out
 
 
@@ -106,20 +114,21 @@ def compute():
     xref = lea_xrefs(blob[to:to + tsz], ta, ra, ra + rsz)
     log, checks, good = [], {}, {}
     for pv in probes:
-        n = len(pv["fn_body"])
+        n = len(pv["fn_body"]) if pv["fn_body"] is not None else None
         rows = []
         for w in ws:
             label = w.get("label", "")
-            if pv["symbol"] in label and "unmatched" not in label.lower():
+            named = pv["symbol"] in label or (pv["type"] in ALIASES and label.startswith(ALIASES[pv["type"]]))
+            if named and "unmatched" not in label.lower():
                 d = None
-                if w["end"] - w["start"] == n:
+                if n is not None and w["end"] - w["start"] == n:
                     d = len(masked_diff(blob[to + w["start"] - ta: to + w["start"] - ta + n], pv["fn_body"], pv["fn_mask"]))
                 rows.append({"address": hex(w["start"]), "window": w["id"], "size": w["end"] - w["start"],
                              "masked_differences_to_probe_body": d})
                 good[w["start"]] = pv
         checks[pv["symbol"]] = rows
-        log.append("probe %s: header %s, method %s (%d B, %d relocation bytes masked); #115 windows naming this symbol %d, of probe size %d, masked-equal to the probe body %d"
-                   % (pv["type"], pv["bytes"][:24].hex(), pv["symbol"], n, len(pv["fn_mask"]), len(rows),
+        log.append("probe %s: header %s, method %s (%s B, %d relocation bytes masked); #115 windows naming this symbol %d, of probe size %d, masked-equal to the probe body %d"
+                   % (pv["type"], pv["bytes"][:24].hex(), pv["symbol"], "external" if n is None else n, len(pv["fn_mask"]), len(rows),
                       sum(r["size"] == n for r in rows), sum(r["masked_differences_to_probe_body"] == 0 for r in rows)))
     found, rejected = [], []
     for slot, (kind, addend) in sorted(dyn.items()):
