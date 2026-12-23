@@ -43,3 +43,12 @@ All 734 non-relocation bytes in registration match. Stock registration is 784 by
 ## Results and limitations
 
 All 1,267 individual byte mutations and 15 one-byte placement shifts fail. Six focused Rust tests exercise error precedence, failed-call non-mutation, tree and wrapped deque lookups, exact name, both orientations, growth, last allowed index, cap rejection and missing-base panic. Three existing map tests also run. These controls complement the static comparison. This covers only the one specified registration extent.
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads the panic Location `l1/src/spot_meta.rs:125:37` in 0x3c484f0; the harness had that code in `register.rs`.
+It is now `spot_meta::token_mut` in `l1/src/spot_meta.rs` (a `[path]` module, placed on that line and column) and
+`replay.sh` passes `--remap-path-prefix PACKET/=` so rustc writes the file name as node 115 does.
+The replay passes without --write: bodies.bin and census.json are unchanged. offline.log differs in the register.rs digest and in the digest of src/node115-base/src/l1_map.rs, which main changed after this packet landed (the replay still passes with it).
+After the change `tools/panic_locations_115.py` reports 0 first-party Locations without harness code.

@@ -1,0 +1,104 @@
+{
+ "records": [
+  {
+   "start": 48547440,
+   "end": 48547443,
+   "source_offset": 0,
+   "source_body_sha256": "251447ee91a9067dcd6ab96703133f617565974cd6c4819021760c4688c91abf",
+   "body_sha256": "251447ee91a9067dcd6ab96703133f617565974cd6c4819021760c4688c91abf",
+   "raw_equal": true,
+   "relocations": [],
+   "vtable": "0x6451398",
+   "slots": [
+    {
+     "slot": "drop",
+     "at": "0x6451398",
+     "value": "0x0",
+     "relative": false
+    },
+    {
+     "slot": "size",
+     "at": "0x64513a0",
+     "value": "0x0",
+     "relative": false
+    },
+    {
+     "slot": "align",
+     "at": "0x64513a8",
+     "value": "0x1",
+     "relative": false
+    },
+    {
+     "slot": "poll_ready",
+     "at": "0x64513b0",
+     "value": "0x2e4c670",
+     "relative": true
+    },
+    {
+     "slot": "call",
+     "at": "0x64513b8",
+     "value": "0x2e4c7d0",
+     "relative": true
+    },
+    {
+     "slot": "clone_box",
+     "at": "0x64513c0",
+     "value": "0x2e332d0",
+     "relative": true
+    }
+   ],
+   "label": "tower 0.4.13 <MapFuture<MapResponse<ServiceFn<axum MethodRouter default 405 fallback closure>, into_response>, BoxCloneService::new closure> as Service<Request<Body>>>::poll_ready (0x2e4c670), slot +24 of the ZST BoxCloneService vtable 0x6451398 (tower 0.4 BoxCloneService, so axum 0.6/0.7; harness axum 0.6.20, minor version not fixed by these bytes)",
+   "source_kind": "Rust 1.95.0 ThinLTO probe: axum 0.6.20 MethodRouter::new + tower 0.4.13 from crates.io source (harness/); compiled body of the same generic instance"
+  },
+  {
+   "start": 48547456,
+   "end": 48547459,
+   "source_offset": 0,
+   "source_body_sha256": "251447ee91a9067dcd6ab96703133f617565974cd6c4819021760c4688c91abf",
+   "body_sha256": "251447ee91a9067dcd6ab96703133f617565974cd6c4819021760c4688c91abf",
+   "raw_equal": true,
+   "relocations": [],
+   "vtable": "0x6451368",
+   "slots": [
+    {
+     "slot": "drop",
+     "at": "0x6451368",
+     "value": "0x2deb7d0",
+     "relative": true
+    },
+    {
+     "slot": "size",
+     "at": "0x6451370",
+     "value": "0x20",
+     "relative": false
+    },
+    {
+     "slot": "align",
+     "at": "0x6451378",
+     "value": "0x8",
+     "relative": false
+    },
+    {
+     "slot": "poll_ready",
+     "at": "0x6451380",
+     "value": "0x2e4c680",
+     "relative": true
+    },
+    {
+     "slot": "call",
+     "at": "0x6451388",
+     "value": "0x2e4c690",
+     "relative": true
+    },
+    {
+     "slot": "clone_box",
+     "at": "0x6451390",
+     "value": "0x2e332e0",
+     "relative": true
+    }
+   ],
+   "label": "tower 0.4.13 <MapFuture<MapResponse<S, into_response>, BoxCloneService::new closure> as Service<Request<Body>>>::poll_ready (0x2e4c680), S = the 32-byte RPC route service of BoxCloneService vtable 0x6451368 (S not rebuilt; its poll_ready is Ready(Ok(())))",
+   "source_kind": "compiled body of tower 0.4.13 MapFuture::poll_ready (harness/, 405 fallback instance) reused for a sibling instance whose inner service S was not rebuilt"
+  }
+ ]
+}

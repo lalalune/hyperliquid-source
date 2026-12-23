@@ -1,0 +1,17 @@
+[
+ {
+  "role": "[U256; 2]::map with a saturating multiply by 100: per element, U256::from(100) times the element through the out-of-line overflowing multiply 0x15511c0, retried once, all ones on a second overflow",
+  "rust_type": "core::array::<impl [ruint::Uint<256, 4>; 2]>::try_map, closure |x| 100 * x saturating (rustc 1.95.0 core, ruint 1.21.1 Uint)",
+  "codegen_units": 16,
+  "symbol": "try_map",
+  "bytes": 571,
+  "addresses": [
+   {
+    "start": "0x4f360f0",
+    "component": "assets",
+    "dependency": "rust-core",
+    "owner_evidence": "only callers 0x5600254 (in 0x55ffc90) and 0x56010c4 (in 0x5600b00), two 3,689-byte functions that cite panic Locations in l1/src/qtys/mod.rs (line 835) and l1/src/qtys/impl_wei.rs; l1/src/qtys is assets code in the registry (17 assets windows cite it). The body is a core array map instance, hence the rust-core dependency tag"
+   }
+  ]
+ }
+]

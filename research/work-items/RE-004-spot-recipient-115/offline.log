@@ -6,7 +6,7 @@ host: x86_64-unknown-linux-gnu
 release: 1.95.0
 LLVM version: 22.1.2
 3.12.3 5.0.7 0.33
-2a8fc37afc7a54ebc492c228e002fc3948736889850a3d99796dc181fa8ca7a4  research/work-items/RE-004-spot-recipient-115/spot.rs
+4c6b322715d97fce32933e16ff0dfb5190bb7b8d31890ead26cb63b16ea5d12a  research/work-items/RE-004-spot-recipient-115/spot.rs
 da5da21768d661ef7ee4deda3541216967697a08a7ff70a725ad3a8a1623231d  research/work-items/RE-004-spot-recipient-115/controls.rs
 92e1b4a9fc789ac6f75a1f50d034b079959c85fdbf2395e54ac895dcf24ac1e2  src/node115-base/src/l1_map.rs
 acaddf18eabbb364cb9d28d208dce2dd1b84cbcfd74d69945e7f8a7debf4394f  research/work-items/RE-004-spot-recipient-115/rate.rs
@@ -49,18 +49,18 @@ Checked RELATIVE slots {'0x64768d8': '0x432b6f', '0x64df830': '0x1680c10', '0x64
 0x4556d70 289 / 289 raw, 0 placed, CFI checked, 11 matches among 150 FDEs, 289 mutations and 0 shifts rejected
 0x3ef2dc0 342 / 389 raw, 12 placed, CFI checked, 8 matches among 139 FDEs, 389 mutations and 12 shifts rejected
 Adjacent usize visitor 0x3ef3110 matches mask, rejected by diagnostic and call site
-.text._ZN10serde_core2de5impls61_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$u64$GT$11deserialize17h5d15d02bcbae61eaE.llvm.10184978640464371839
-_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17h160106f6a1e0b514E.llvm.10184978640464371839
-.text._ZN10serde_json2de21Deserializer$LT$R$GT$13parse_integer17h0ef3489fb37ca2eeE
-.text._ZN10serde_json2de21Deserializer$LT$R$GT$13parse_integer17h0ef3489fb37ca2eeE
-anon.0f3cd15a02a2e0604c3e66aeae05bbe4.0.llvm.5638368232524541182
-_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$12invalid_type17he7dc7c5d6ff3efe3E
-.data.rel.ro..Lanon.c1cc3bc0c0adda52a5e7e2ad473ed083.8
-.text.unlikely._ZN10serde_json2de21Deserializer$LT$R$GT$17peek_invalid_type17hba0520421d0ed70eE
-_ZN10serde_json5error5Error12fix_position17h0f13248893c80974E
-.data.rel.ro..Lanon.c1cc3bc0c0adda52a5e7e2ad473ed083.8
-_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$13invalid_value17h89f9ccb02f851bb2E
-.data.rel.ro..Lanon.c1cc3bc0c0adda52a5e7e2ad473ed083.14
+.text._ZN10serde_core2de5impls61_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$u64$GT$11deserialize17h4f652cd277d3da34E.llvm.4572829505115831139
+_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha1a482d562e577beE.llvm.4572829505115831139
+.text._ZN10serde_json2de21Deserializer$LT$R$GT$13parse_integer17hac5c332fbb63a205E
+.text._ZN10serde_json2de21Deserializer$LT$R$GT$13parse_integer17hac5c332fbb63a205E
+anon.71f674e0afcbb300c40e3e23e02da9dd.0.llvm.2978800065989387259
+_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$12invalid_type17h5d080dccac963aceE
+.data.rel.ro..Lanon.e1895b53600ff327260c56349387295a.8
+.text.unlikely._ZN10serde_json2de21Deserializer$LT$R$GT$17peek_invalid_type17h7853285d9133019aE
+_ZN10serde_json5error5Error12fix_position17h7e3c259a4f7b0436E
+.data.rel.ro..Lanon.e1895b53600ff327260c56349387295a.8
+_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$13invalid_value17h0fa04d97116763b9E
+.data.rel.ro..Lanon.e1895b53600ff327260c56349387295a.14
 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
 bodies.bin c42ba900f852ac5157c704f85245d077dd37f4537d7ecb338c55a4ea2191ad46
 census.json c1a299993790c2f9d72f695ba2123f438a798cb74e511237f018e73dc11ead33

@@ -112,3 +112,68 @@ pub enum Act {
     U84, U85, U86, U87, U88, U89, U90, U91, U92, U93, U94, U95, U96, U97,
     U98,
 }
+
+// 0x5619a90: three generic groups. A generic group keeps its derived clone field-wise (MIR inlining cannot fold the
+// field copies of an unresolved generic into one aggregate copy), its fields are laid out by alignment and cloned in
+// declaration order. This gives the #115 load order u8 0x10, u16 0x38, u8 0x3a, f64 0x28, u64 0x30, u64 0x40.
+#[derive(Clone)]
+pub struct GenK<W, U> { w: W, a: U }
+#[derive(Clone)]
+pub struct GenG<B, D, E, F, C> { b: B, d: D, e: E, f: F, c: C }
+#[derive(Clone)]
+pub struct GenT<X, Z> { x: X, z: Z }
+#[derive(Clone)]
+#[repr(C)]
+pub struct S1 { k: GenK<(u64, u64), u8>, g: GenG<(u64, u64), u16, u8, f64, u64>, t: GenT<u64, A> }
+
+// 0x561d8a0: rows ActRow. Same 0xf0-byte action stand-in as Act, but no variant puts a field in bytes 4..8, so the
+// tag is stored as a full word (#115 writes the None tag 0x86 as a qword). Only that and the size matter.
+#[derive(Clone)]
+pub enum ActW {
+    T0([u64; 29]),
+    TM(M1),
+    TN(M2, M1),
+    S0(String, Vec<u32>, Option<String>, u64),
+    S1(String, Vec<u32>, Option<String>, u64),
+    S2(String, Vec<u32>, Option<String>, u64),
+    S3(String, Vec<u32>, Option<String>, u64),
+    S4(String, Vec<u32>, Option<String>, u64),
+    S5(String, Vec<u32>, Option<String>, u64),
+    S6(String, Vec<u32>, Option<String>, u64),
+    S7(String, Vec<u32>, Option<String>, u64),
+    S8(String, Vec<u32>, Option<String>, u64),
+    S9(String, Vec<u32>, Option<String>, u64),
+    S10(String, Vec<u32>, Option<String>, u64),
+    S11(String, Vec<u32>, Option<String>, u64),
+    S12(String, Vec<u32>, Option<String>, u64),
+    S13(String, Vec<u32>, Option<String>, u64),
+    S14(String, Vec<u32>, Option<String>, u64),
+    S15(String, Vec<u32>, Option<String>, u64),
+    S16(String, Vec<u32>, Option<String>, u64),
+    S17(String, Vec<u32>, Option<String>, u64),
+    S18(String, Vec<u32>, Option<String>, u64),
+    S19(String, Vec<u32>, Option<String>, u64),
+    V0(Vec<[u64; 2]>, u64),
+    V1(Vec<[u64; 3]>, u64),
+    V2(Vec<[u64; 4]>, u64),
+    V3(Vec<[u64; 5]>, u64),
+    V4(Vec<[u64; 6]>, u64),
+    V5(Vec<[u64; 7]>, u64),
+    V6(Vec<[u64; 8]>, u64),
+    V7(Vec<[u64; 9]>, u64),
+    V8(Vec<[u64; 10]>, u64),
+    V9(Vec<[u64; 11]>, u64),
+    V10(Vec<[u64; 12]>, u64),
+    V11(Vec<[u64; 13]>, u64),
+    U0, U1, U2, U3, U4, U5, U6, U7, U8, U9, U10, U11, U12, U13,
+    U14, U15, U16, U17, U18, U19, U20, U21, U22, U23, U24, U25, U26, U27,
+    U28, U29, U30, U31, U32, U33, U34, U35, U36, U37, U38, U39, U40, U41,
+    U42, U43, U44, U45, U46, U47, U48, U49, U50, U51, U52, U53, U54, U55,
+    U56, U57, U58, U59, U60, U61, U62, U63, U64, U65, U66, U67, U68, U69,
+    U70, U71, U72, U73, U74, U75, U76, U77, U78, U79, U80, U81, U82, U83,
+    U84, U85, U86, U87, U88, U89, U90, U91, U92, U93, U94, U95, U96, U97,
+    U98,
+}
+#[derive(Clone)]
+#[repr(C)]
+pub struct ActRow(Option<ActW>, M1);

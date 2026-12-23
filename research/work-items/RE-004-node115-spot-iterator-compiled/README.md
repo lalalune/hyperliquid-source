@@ -141,3 +141,12 @@ well-formed unique keys and does not model corrupt table behavior.
 Next reconstruct the owner-to-order-ID converter's circular-buffer
 lookup and compare both branches at `0x23e0c90`. The component denominator,
 remaining helpers and global placement remain open.
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads the panic Location `l1/src/spot_meta.rs:590:25` in 0x22b3d40; the harness had that code in `probe.rs`.
+It is now `spot_meta::spot` in `l1/src/spot_meta.rs` (a `[path]` module, placed on that line and column) and
+`replay.sh` passes `--remap-path-prefix PACKET/=` so rustc writes the file name as node 115 does.
+census.json records the Location: it was (probe.rs, 94, 24) and is now (l1/src/spot_meta.rs, 590, 25), the values node 115 holds. The helper takes &Vec<T>: indexing a Vec reports the column of the bracket, indexing a slice the start of the expression (a slice parameter gave 590:6). The wrong-stride, reversed-side and fused controls copy l1/ next to their edited sources. bodies.bin is byte-identical; census.json was regenerated with check.sh --generate (Location values and one anonymous symbol index); the object digests in offline.log change with the Location bytes. rustfmt --check passes.
+After the change `tools/panic_locations_115.py` reports 0 first-party Locations without harness code.
