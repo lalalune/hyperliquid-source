@@ -152,6 +152,10 @@ class FailExactTests(_ut.TestCase):
             with self.assertRaisesRegex(ValueError, "exact str message"):
                 TOOL_MOD.fail(message)
         self.assertIs(TOOL_MOD.fail("checked fact"), False)
+    def test_fail_refuses_lone_surrogate_message(self):
+        for message in ("bad \ud800", "bad \udfff tail"):
+            with self.assertRaisesRegex(ValueError, "utf-8 encodable"):
+                TOOL_MOD.fail(message)
 
 if __name__ == "__main__":
     unittest.main()
