@@ -58,7 +58,7 @@ gives a byte-identical ours.elf.
 ## Limits
 
 Only `dyn Expected` vtables with one method and a null drop are covered. 41 vtables of the same shape have slots that no
-registered window starts; some may hold consensus texts and wait for their slot functions to be registered.
+registered window starts; none of their slot bodies loads an `expecting` text with a length in `edx` (the same `shape` check), so none is a visitor vtable of this kind.
 
 ## Reproduce
 
