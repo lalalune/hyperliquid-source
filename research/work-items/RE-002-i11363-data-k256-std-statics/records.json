@@ -1,0 +1,84 @@
+{
+  "target_path": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiled_bin_sha256": "71f605deca46ff41260e6d267017af2a4ac4fbd39b909e172ef4f2a0a91d8add",
+  "summary": {
+    "objects": 5,
+    "bytes": 34141,
+    "relocations": 1
+  },
+  "records": [
+    {
+      "id": "node115-data-k256-gen-lookup-table-64f3cd8",
+      "name": "k256::arithmetic::mul::GEN_LOOKUP_TABLE",
+      "symbol": "_ZN4k25610arithmetic3mul16GEN_LOOKUP_TABLE17hb61eb86f4396bf05E",
+      "section": ".data",
+      "address": 105856216,
+      "address_hex": "0x64f3cd8",
+      "size": 31704,
+      "source_offset": 0,
+      "sha256": "0609d7118389f2086afa1ea564d1baaebdf2d68f58e9502036b14721d157e772",
+      "dependency": "vendored-crates",
+      "relocations": [
+        {
+          "offset": 31696,
+          "width": 8,
+          "kind": 8,
+          "addend": 49440224
+        }
+      ]
+    },
+    {
+      "id": "node115-data-std-first-panic-64fe400",
+      "name": "std::panicking::default_hook::FIRST_PANIC",
+      "symbol": "_RNvNCNvNtCsjrHSEGnQ3l9_3std9panicking12default_hook011FIRST_PANIC",
+      "section": ".data",
+      "address": 105899008,
+      "address_hex": "0x64fe400",
+      "size": 1,
+      "source_offset": 31704,
+      "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+      "dependency": "rust-std",
+      "relocations": []
+    },
+    {
+      "id": "node115-data-std-stdout-64fe408",
+      "name": "std::io::stdio::STDOUT",
+      "symbol": "_RNvNtNtCsjrHSEGnQ3l9_3std2io5stdio6STDOUT",
+      "section": ".data",
+      "address": 105899016,
+      "address_hex": "0x64fe408",
+      "size": 64,
+      "source_offset": 31705,
+      "sha256": "50a483646a59ecbfb1428d718db586c557c40516f2383c33a05902b238818c53",
+      "dependency": "rust-std",
+      "relocations": []
+    },
+    {
+      "id": "node115-data-std-gimli-mappings-cache-64fe450",
+      "name": "std::backtrace_rs::symbolize::gimli::Cache::with_global::MAPPINGS_CACHE",
+      "symbol": "_RNvNvMs0_NtNtNtCsjrHSEGnQ3l9_3std12backtrace_rs9symbolize5gimliNtB7_5Cache11with_global14MAPPINGS_CACHE",
+      "section": ".data",
+      "address": 105899088,
+      "address_hex": "0x64fe450",
+      "size": 2368,
+      "source_offset": 31769,
+      "sha256": "6fbdc8bf4b03445f48728977b6f09dbd075e2c9e6066dc76ed85819a28ac3c8d",
+      "dependency": "rust-std",
+      "relocations": []
+    },
+    {
+      "id": "node115-data-std-rt-cleanup-64fed90",
+      "name": "std::rt::cleanup::CLEANUP",
+      "symbol": "_RNvNvNtCsjrHSEGnQ3l9_3std2rt7cleanup7CLEANUP",
+      "section": ".data",
+      "address": 105901456,
+      "address_hex": "0x64fed90",
+      "size": 4,
+      "source_offset": 34137,
+      "sha256": "9d9f290527a6be626a8f5985b26e19b237b44872b03631811df4416fc1713178",
+      "dependency": "rust-std",
+      "relocations": []
+    }
+  ]
+}
