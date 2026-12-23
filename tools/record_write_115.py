@@ -380,8 +380,8 @@ def record_write(out, owner, key, tag, options, direct, virt,
     None (the product-1 lookup reads the key from the
     built key's data pointer: varint prefix + key +
     trailer); check_a10(found_payload, slice_150) ->
-    proceed bool (slice_150 is the built key minus its
-    trailer: varint prefix + user key); bucket_for(slice_150)
+    proceed bool (slice_150 is the user key inside the built
+    key, without varint prefix or trailer); bucket_for(slice_150)
     -> bucket token dict {"rc": int, "locked": bool};
     dispatch(value, reported_len, options, direct) ->
     (code, reported_len, out_string_bytes);
@@ -430,14 +430,13 @@ def record_write(out, owner, key, tag, options, direct, virt,
                   else "key_build:heap")
     buf = built["bytes"]
     n = built["varint_len"]
-    # The -0x150 slice: the built key minus its 8-byte
-    # trailer (varint prefix + user key). It is the slice
-    # the bucket projection, the product-2 check, the
-    # arm-1 fold's fourth hash and the resolve's second
-    # slice all read. The -0x150 record is an out-parameter
-    # of the product-1 slot-0x30 call, overwritten with
-    # {data, total - 8} before any read.
-    slice_150 = buf[:n + len(key)]
+    # The -0x150 slice {-0x118, (-0x110) - (-0x118) - 8}: the
+    # builder stores the pointer past the varint prefix at +0x8
+    # (0x5eab118), so this is the bare user key. The product-2
+    # check (0x5f0fa65/0x5f0fa88) and the bucket projection
+    # (0x5f0fbd1/0x5f0fbd8) read it; arm 1 overwrites -0x150
+    # with the value slice before its own reads.
+    slice_150 = buf[n:n + len(key)]
     # The product-1 lookup reads the key from the built
     # key's data pointer: the whole built key.
     slice_full = bytes(buf)
@@ -557,6 +556,10 @@ def record_write(out, owner, key, tag, options, direct, virt,
             once()
             events.append("once")
             value_end = value_at + reported_len
+            # 0x5f0fd16/0x5f0fd08 rewrite the -0x150 slice to
+            # {value pointer, reported length} ahead of the fold
+            # and both resolve calls (rcx = &-0x150).
+            value_slice = bytes(record[value_at:value_end])
             if direct is not None:
                 _pinned("MASK64", (1 << 64) - 1)
                 fold = direct
@@ -565,12 +568,12 @@ def record_write(out, owner, key, tag, options, direct, virt,
                         ((trailer >> 8).to_bytes(8, "little"),
                          SEED_SHIFTED_TRAILER),
                         (bytes(options), SEED_VALUE),
-                        (bytes(slice_150), SEED_VALUE)):
+                        (value_slice, SEED_VALUE)):
                     fold ^= hash64(bytes(data), seed)
                 fold &= MASK64
                 events.append("fold")
                 resolved, _stored = resolve_value(
-                    fold, key, slice_150, 1, trailer >> 8,
+                    fold, key, value_slice, 1, trailer >> 8,
                     owner["width"],
                     memoryview(record)[value_end:value_end + 8],
                     hash64)
@@ -587,7 +590,7 @@ def record_write(out, owner, key, tag, options, direct, virt,
             # Direct pointer null: the resolve helper runs its
             # own four-way fold (value pointer null).
             resolved, _stored = resolve_value(
-                None, key, slice_150, 1, trailer >> 8,
+                None, key, value_slice, 1, trailer >> 8,
                 owner["width"],
                 memoryview(record)[value_end:value_end + 8],
                 hash64)
