@@ -18,7 +18,7 @@ keys and derive strings), the central owners table
 [RE-001-node115-function-owners](../RE-001-node115-function-owners/README.md) `owners.tsv.gz`, and the window registry.
 Each function gets the first owner that applies:
 
-1. [decisions.tsv](decisions.tsv): 15 explicit rows, each with its reason;
+1. [decisions.tsv](decisions.tsv): 19 explicit rows, each with its reason;
 2. the owner ledger, when its owner is definite (no `?`, not `unsettled`);
 3. the registered component;
 4. the owners table.
@@ -32,13 +32,14 @@ Result
 
 | | Functions | Bytes |
 | --- | ---: | ---: |
-| Universe | 288 | |
-| **vaults** | **222** | **340,964** |
+| Universe | 293 | |
+| **vaults** | **224** | **342,148** |
 | raw-equal window | 185 | 266,991 |
-| equal outside relocation fields | 29 | 39,513 |
-| not compared | 8 | 34,460 |
+| equal outside relocation fields | 35 | 59,951 |
+| registered as extent-mismatch (0x44ae810) | 1 | 2,769 |
+| not compared | 3 | 12,437 |
 
-By rule: ledger 207, registered 10, decision 5. Elsewhere: action-wire 60, sysroot:core 3, orderbook 2, dex-registry 1.
+By rule: ledger 207, registered 12, decision 5. Elsewhere: action-wire 60, dependency 3, sysroot:core 3, orderbook 2, dex-registry 1.
 States are read from research/catalogue/byte-coverage.json of main a2810ac4bb: raw-equal when raw_equal_bytes equals bytes;
 some raw-equal windows have relocation fields filled from values decoded out of #115, as their own packets say.
 
@@ -47,6 +48,21 @@ Those count only windows registered under vaults: 213 after the moves below. The
 0x4515ea0 (VaultSpotMode reader, relocation-only), keeps its registered component action-wire, because copy windows
 take their component from the copy-registration records (tests/test_exact_copy_registration_115.py). --moves prints
 that one row as the only pending move; the copy job should place it once the owners table says vaults.
+
+Revision 3 (main e0d932db31)
+---------------------------
+
+- Refreshed against the live registry and catalogue: 0x366b0d0, 0x3feb630, 0x44ab4a0 and 0x44ad030 are now registered
+  vaults windows, equal outside relocation fields (registered by other packets; no window is added here). 0x44ae810 is
+  registered with comparison_mode extent-mismatch and gets that state instead of a relocation-only state.
+- New state values: differs (non-relocation bytes unequal) and extent-mismatch. No vaults row is in differs.
+- Universe grew by 5 registry rows: 0x2263f50 (exact copy of the rmp-serde collect_seq 0x21f9730; new decision: dependency,
+  as the ledger files the original), 0x3dda220 (Follower iterator to amount Vec, tagged rust-alloc, component vaults kept),
+  0x5b064c0 (pvs pretty JSON field), and the ledger's dependency rows 0x21f9730 0x415d040 now carry vaults windows tagged
+  vendored-crates:rmp-serde. --moves no longer reports a dependency-owned row whose window carries a dependency tag.
+- `progress.json` vaults: total_function_windows 224, raw_equal_bodies 185, normalized_only_bodies 34
+  (registered under vaults; 0x4515ea0 is still registered under action-wire). Identity stays false: 3 functions are
+  uncompared (0x44a97b0 distribute, 0x44ad9e0 share update, 0x44af2f0 share split settlement) and 0x44ae810 differs in extent.
 
 Revision 2 (main a2810ac4bb)
 ---------------------------
@@ -88,7 +104,7 @@ Kept against a weaker lead: the four rmp `serialize_field` clones 0x44f9110 0x44
 Closure check
 -------------
 
-[closure.py](closure.py) disassembles the 222 functions, takes every direct `call`/`jmp` target outside them (762), and
+[closure.py](closure.py) disassembles the 224 functions, takes every direct `call`/`jmp` target outside them (763), and
 for each target without an owner in the owners table (9) collects every rel32 caller in `.text`. None of the 10 is
 called only from vaults functions (the fewest outside callers is 1 of 2, `0x3002060`), so no unowned direct callee is
 missing from the set. Output in [offline.log](offline.log).
@@ -101,8 +117,7 @@ Limits
   it is registered.
 - 0x3694920, 0x44fa140 and 0x44fa1f0 enter through the owners table only (one caller / one mapped inventory): leads.
 - ChildVaults serializers 0x27690d0 0x53cde80 keep their registered vaults owner; the ledger leaves them `action-wire?`.
-- The 11 uncompared are seven core bodies of the issue, 0x44a97b0 0x44ab4a0 0x44ad030 0x44ad9e0 0x44ae810 0x44af2f0
-  0x366b0d0, the 13,315-byte Vault serde_core decoder 0x3feb630, and the three owners-table leads.
+- Revision 2 listed 11 uncompared (seven core bodies, 0x3feb630 and three owners-table leads); after revision 3 three remain, 0x44a97b0 0x44ad9e0 0x44af2f0.
 
 Reproduce
 ---------

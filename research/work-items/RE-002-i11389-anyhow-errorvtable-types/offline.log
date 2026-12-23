@@ -224,3 +224,7 @@ $ objdump ... 0x16bfab0..0x16bfadd (object_drop_rest 0x16bfab0)
  16bfad4:	pop    rbx
  16bfad5:	pop    r14
  16bfad7:	jmp    QWORD PTR [rip+0x4e1f9c3]        # 64df4a0 <__register_atfork@plt+0xed910>
+
+== 2026-12-23 constants-lead: object_ref dcopy labels put in RE-001 search.label NAMED form ==
+$ python3 -B research/work-items/RE-002-i11389-anyhow-errorvtable-types/relabel.py --check | tail -1
+11 labels verified

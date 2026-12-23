@@ -1,0 +1,18 @@
+$ python3 research/work-items/RE-007-i3916-risk-vtables/vtables.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ours.elf fff330285bc7afbf8f3e878b2b25f6ddc96ea9ed7a5f4b17e9bf039daaa902a2 rebuilt vtables 12
+0x6424790 0x2773ed0 Expected UserState          words [0, 0, 1] dyn {'24': '0x2773ed0'} fmt 25 masked [14, 15, 16, 17] texts ['struct UserState']
+0x6425fd0 0x2773210 Expected FundingTracker     words [0, 0, 1] dyn {'24': '0x2773210'} fmt 25 masked [14, 15, 16, 17] texts ['struct FundingTracker']
+0x642cab8 0x22f5ae0 Expected OracleKindMap      words [0, 0, 1] dyn {'24': '0x22f5ae0'} fmt 25 masked [14, 15, 16, 17] texts ['tuple struct OracleKindMap']
+0x642cc18 0x22f5b60 Expected OracleKind         words [0, 0, 1] dyn {'24': '0x22f5b60'} fmt 25 masked [14, 15, 16, 17] texts ['enum OracleKind']
+0x647fae0 0x4229440 Expected Leverage::Isolated words [0, 0, 1] dyn {'24': '0x4229440'} fmt 25 masked [14, 15, 16, 17] texts ['struct variant Leverage::Isolated']
+0x64816a0 0x44dc650 Expected FundingTracker     words [0, 0, 1] dyn {'24': '0x44dc650'} fmt 25 masked [14, 15, 16, 17] texts ['struct FundingTracker']
+0x64848c0 0x4305a20 Debug    PositionIndex      words [0, 16, 8] dyn {'24': '0x4305a20'} fmt 214 masked [29, 30, 31, 32, 64, 65, 66, 67, 71, 72, 73, 74, 92, 93, 94, 95, 141, 142, 143, 144, 173, 174, 175, 176, 194, 195, 196, 197] texts ['I', 'a', '\x00', 'C', ' ', '}']
+0x648c668 0x3c4cda0 Debug    &PositionIndex     words [0, 8, 8] dyn {'24': '0x3c4cda0'} fmt 217 masked [32, 33, 34, 35, 67, 68, 69, 70, 74, 75, 76, 77, 95, 96, 97, 98, 144, 145, 146, 147, 176, 177, 178, 179, 197, 198, 199, 200] texts ['I', 'a', '\x00', 'C', ' ', '}']
+0x648ce08 0x44e87a0 Debug    RawLeverage        words [0, 4, 4] dyn {'24': '0x44e87a0'} fmt 293 masked [35, 36, 37, 38, 82, 83, 84, 85, 110, 111, 112, 113, 137, 138, 139, 140, 203, 204, 205, 206, 223, 224, 225, 226, 248, 249, 250, 251, 271, 272, 273, 274] texts ['R', '(', '(', '\x00', ',', ')']
+0x648ce68 0x44e7cc0 Debug    Leverage           words [0, 16, 8] dyn {'24': '0x44e7cc0'} fmt 499 masked [46, 47, 48, 49, 75, 76, 77, 78, 82, 83, 84, 85, 89, 90, 91, 92, 115, 116, 117, 118, 122, 123, 124, 125, 193, 194, 195, 196, 229, 230, 231, 232, 261, 262, 263, 264, 301, 302, 303, 304, 318, 319, 320, 321, 384, 385, 386, 387, 404, 405, 406, 407, 426, 427, 428, 429, 445, 446, 447, 448, 473, 474, 475, 476] texts ['I', 'l', '\x00', 'r', '\x00', 'C', '(', ' ', '(', '\x00', '}', ',', ')']
+0x648ce88 0x44eaf00 Debug    MarginTableId      words [0, 4, 4] dyn {'24': '0x44eaf00'} fmt 293 masked [35, 36, 37, 38, 82, 83, 84, 85, 110, 111, 112, 113, 137, 138, 139, 140, 203, 204, 205, 206, 223, 224, 225, 226, 248, 249, 250, 251, 271, 272, 273, 274] texts ['M', '(', '(', '\x00', ',', ')']
+0x648cea8 0x44e85c0 Debug    CumFunding         words [0, 24, 8] dyn {'24': '0x44e85c0'} fmt 260 masked [42, 43, 44, 45, 71, 72, 73, 74, 78, 79, 80, 81, 85, 86, 87, 88, 114, 115, 116, 117, 138, 139, 140, 141, 145, 146, 147, 148, 211, 212, 213, 214, 232, 233, 234, 235] texts ['C', 'a', '\x00', 's', 's', '\x00', ' ', '}']
+0x649b778 0x4d9c690 Expected ReferenceOracleMode words [0, 0, 1] dyn {'24': '0x4d9c690'} fmt 25 masked [14, 15, 16, 17] texts ['enum ReferenceOracleMode']
+vtables 13 equal with matching slot 13 bytes 416
+registered 13 bytes 416 by component {'risk': 13}

@@ -1,0 +1,84 @@
+== 2026-12-23T10:13Z rustc 1.95.0 (59807616e 2026-04-14)
+$ env CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$T cargo +1.95.0 rustc --release --lib --offline --locked --manifest-path research/work-items/RE-017-node115-voted-stake-sum/harness/Cargo.toml -- -C save-temps -C link-arg=-Wl,--unresolved-symbols=ignore-all
+   Compiling node115-staking-error-text v0.1.0 (src/node115-staking-error-text)
+   Compiling node115-link-staking-state v0.1.0 (src/node115-link-staking-state)
+   Compiling node115-validator-snapshot-publication v0.1.0 (src/node115-validator-snapshot-publication)
+   Compiling node115-staking-projection v0.1.0 (src/node115-staking-projection)
+   Compiling node115-token-id-permutation-adapter v0.1.0 (src/node115-token-id/permutation-adapter)
+   Compiling node115-spot-mark-codec v0.1.0 (src/node115-spot-mark-codec)
+   Compiling node115-vote-choice-weight v0.1.0 (src/node115-vote-choice-weight)
+   Compiling node115-staking-weight-comparison v0.1.0 (src/node115-staking-weight-comparison)
+   Compiling node115-validator-epoch-ring v0.1.0 (src/node115-validator-epoch-ring)
+   Compiling node115-governance-vote-state v0.1.0 (src/node115-governance-vote-state)
+   Compiling node115-bridge-permutation v0.1.0 (src/node115-bridge-preimage/permutation-adapter)
+   Compiling node115-validator-unregister v0.1.0 (src/node115-validator-unregister)
+   Compiling node115-chain-name-codec v0.1.0 (src/node115-chain-name-codec)
+   Compiling node115-governance-codec v0.1.0 (src/node115-governance-codec)
+   Compiling node115-staking v0.1.0 (src/node115-staking)
+   Compiling global-constants v0.1.0 (src/global-constants)
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+   Compiling node115-bridge-preimage v0.1.0 (src/node115-bridge-preimage)
+   Compiling node115-token-id v0.1.0 (src/node115-token-id)
+   Compiling node115-bridge-request-abi v0.1.0 (src/node115-bridge-request-abi)
+   Compiling node115-bridge-word-flatten v0.1.0 (src/node115-bridge-word-flatten)
+   Compiling node115-bridge-request-mutation v0.1.0 (src/node115-bridge-request-mutation)
+   Compiling node115-bridge-event-name-decoder v0.1.0 (src/node115-bridge-event-name-decoder)
+   Compiling bridge v0.1.0 (src/bridge)
+   Compiling staking-voted-stake-probe v0.1.0 (research/work-items/RE-017-node115-voted-stake-sum/harness)
+    Finished `release` profile [optimized] target(s) in 7.11s
+exit 0
+$ python3 research/work-items/RE-017-node115-voted-stake-sum/census.py --generate $T/release/deps
+Generated 1 windows (418 B, raw_equal=403 B, unique_bodies=1, bodies.bin=418 B)
+exit 0
+$ python3 research/work-items/RE-017-node115-voted-stake-sum/census.py --verify --rebuild
+   Compiling node115-validator-unregister v0.1.0 (src/node115-validator-unregister)
+   Compiling node115-chain-name-codec v0.1.0 (src/node115-chain-name-codec)
+   Compiling node115-link-staking-state v0.1.0 (src/node115-link-staking-state)
+   Compiling node115-staking-error-text v0.1.0 (src/node115-staking-error-text)
+   Compiling node115-vote-choice-weight v0.1.0 (src/node115-vote-choice-weight)
+   Compiling node115-spot-mark-codec v0.1.0 (src/node115-spot-mark-codec)
+   Compiling node115-validator-epoch-ring v0.1.0 (src/node115-validator-epoch-ring)
+   Compiling node115-bridge-permutation v0.1.0 (src/node115-bridge-preimage/permutation-adapter)
+   Compiling node115-staking-projection v0.1.0 (src/node115-staking-projection)
+   Compiling node115-governance-codec v0.1.0 (src/node115-governance-codec)
+   Compiling node115-validator-snapshot-publication v0.1.0 (src/node115-validator-snapshot-publication)
+   Compiling node115-token-id-permutation-adapter v0.1.0 (src/node115-token-id/permutation-adapter)
+   Compiling node115-staking-weight-comparison v0.1.0 (src/node115-staking-weight-comparison)
+   Compiling node115-governance-vote-state v0.1.0 (src/node115-governance-vote-state)
+   Compiling node115-token-id v0.1.0 (src/node115-token-id)
+   Compiling node115-bridge-preimage v0.1.0 (src/node115-bridge-preimage)
+   Compiling global-constants v0.1.0 (src/global-constants)
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+   Compiling node115-staking v0.1.0 (src/node115-staking)
+   Compiling node115-bridge-event-name-decoder v0.1.0 (src/node115-bridge-event-name-decoder)
+   Compiling node115-bridge-word-flatten v0.1.0 (src/node115-bridge-word-flatten)
+   Compiling node115-bridge-request-abi v0.1.0 (src/node115-bridge-request-abi)
+   Compiling node115-bridge-request-mutation v0.1.0 (src/node115-bridge-request-mutation)
+   Compiling bridge v0.1.0 (src/bridge)
+   Compiling staking-voted-stake-probe v0.1.0 (research/work-items/RE-017-node115-voted-stake-sum/harness)
+    Finished `release` profile [optimized] target(s) in 6.74s
+Verified 1 complete FDEs, 1 first-party (418 B, raw_equal=403 B / 96.41%)
+exit 0
+$ readelf -rW $T/release/deps/staking_voted_stake_probe.staking_voted_stake_probe*.rcgu.o (voted_stake_helper section)
+Relocation section '.rela.text._ZN25staking_voted_stake_probe18voted_stake_helper17h11f6af6443536822E' at offset 0x8a30 contains 4 entries:
+ Offset Info Type Symbol's Value Symbol's Name + Addend
+0000000000000018 0000001300000004 R_X86_64_PLT32 0000000000000000 .text._ZN25staking_voted_stake_probe9bset_next17hcd47012adb6bf38cE - 4
+0000000000000059 0000001300000004 R_X86_64_PLT32 0000000000000000 .text._ZN25staking_voted_stake_probe9bset_next17hcd47012adb6bf38cE - 4
+00000000000000c3 0000007b00000009 R_X86_64_GOTPCREL 0000000000000000 memcmp - 4
+0000000000000137 0000000e00000004 R_X86_64_PLT32 0000000000000000 .text._ZN25staking_voted_stake_probe13bsearch_stake17h76629a7d15e5de6fE - 4
+
+$ objdump -d -M intel --start-address=0x4351520 --stop-address=0x43516c2 artifacts/node/115/hl-node | grep call
+ 4351537:	e8 54 7f 47 ff       	call   37c9490 
+ 4351578:	e8 13 7f 47 ff       	call   37c9490 
+ 43515e1:	ff 15 69 e5 18 02    	call   QWORD PTR [rip+0x218e569]        # 64dfb50 
+ 4351656:	e8 55 95 20 00       	call   455abb0 
+$ nm -S (callee wrapper sizes)
+ 00000000000001ec t _ZN25staking_voted_stake_probe13bsearch_stake17h76629a7d15e5de6fE
+ 00000000000001a2 t _ZN25staking_voted_stake_probe18voted_stake_helper17h11f6af6443536822E
+ 000000000000020a t _ZN25staking_voted_stake_probe9bset_next17hcd47012adb6bf38cE
+$ python3 research/work-items/RE-017-node115-voted-stake-sum/controls.py
+this harness, codegen-units=1 (registered build): 418 B (target 418 B), 106 vs 106 instructions, 0 differing normalized instructions
+this harness, codegen-units=16: 458 B (target 418 B), 114 vs 106 instructions, 51 differing normalized instructions
+RE-011 batch-24 probe (lookup inline in the while loop), codegen-units=1: 423 B (target 418 B), 109 vs 106 instructions, 39 differing normalized instructions
+RE-011 batch-24 probe (lookup inline in the while loop), codegen-units=16: 429 B (target 418 B), 109 vs 106 instructions, 63 differing normalized instructions
+exit 0

@@ -86,3 +86,10 @@ The same source is close for further members of the family. 0x4fc1660 and
 0x2a59e90 clone one shared counter and differ in the spill of the clone.
 0x2a4e390 captures a 20-byte user by value and differs only in the order in
 which the two halves of the site are copied. Linked placement is open.
+
+## Owner correction (info-api lead, issue 3921, 2026-12-23)
+
+0x4fc7980 moves to consensus and 0x4fc1160 to node-runtime (cases.json, records.json and the registry shard). The component first came from an older
+info-api inventory. The caller walk in RE-001-node115-function-owners/info_api_moves.py (HOP_MOVES) shows that each
+closure is called only from a generic foundation lock wrapper, whose callers have proved own-Location owners outside
+info-api. Bytes, relocations and records are otherwise unchanged; the replay below still verifies.

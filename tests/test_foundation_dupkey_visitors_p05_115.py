@@ -1,4 +1,4 @@
-"""Offline checks of the duplicate-key IndexMap visitors at 0x2b5d5d0 and 0x2b5f7b0 (RE-001 3906)."""
+"""Offline checks of the duplicate-key IndexMap visitors at 0x2b5d5d0, 0x2b5f7b0, 0x2b4fbe0 and 0x4704120 (RE-001 3906)."""
 import hashlib
 import importlib.util
 import json
@@ -20,8 +20,8 @@ class DupkeyVisitorsP05(unittest.TestCase):
 
     def test_census(self):
         c = json.loads((PACKET / "census.json").read_text())
-        self.assertEqual([w["start"] for w in c["windows"]], [0x2b5d5d0, 0x2b5f7b0])
-        self.assertEqual((c["total_bytes"], c["total_raw_equal_bytes"]), (1862, 1661))
+        self.assertEqual([w["start"] for w in c["windows"]], [0x2b4fbe0, 0x2b5d5d0, 0x2b5f7b0, 0x4704120])
+        self.assertEqual((c["total_bytes"], c["total_raw_equal_bytes"]), (4382, 3965))
         self.assertTrue(all(w["relocation_qualified"] for w in c["windows"]))
 
     def test_bodies_and_shard(self):
@@ -36,7 +36,7 @@ class DupkeyVisitorsP05(unittest.TestCase):
             self.assertEqual(hashlib.sha256(tb).hexdigest(), w["target_body_sha256"])
 
     def test_registered_once(self):
-        for va in (0x2b5d5d0, 0x2b5f7b0):
+        for va in (0x2b4fbe0, 0x2b5d5d0, 0x2b5f7b0, 0x4704120):
             rows = [w for p in sorted((ROOT / "research/byte-windows").glob("*.json"))
                     for w in json.loads(p.read_text())["windows"] if w["start"] == va and w["target"] == "node115"]
             self.assertEqual(len(rows), 1)

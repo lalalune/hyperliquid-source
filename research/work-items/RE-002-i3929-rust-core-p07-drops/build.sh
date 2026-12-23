@@ -27,3 +27,10 @@ rustc +1.95.0 --edition 2021 --crate-type bin --crate-name drops -Copt-level=3 -
 find . -maxdepth 1 -type f ! -name "drops.drops.*.rcgu.o" ! -name drops_sort48.rs -delete
 find . -maxdepth 1 -mindepth 1 -type d -exec rm -rf {} +
 sha256sum drops.drops.*.rcgu.o | sed "s#  #  sort48/#"
+: ws304 is a cargo workspace, library crate l linked into binary b, ThinLTO and codegen-units 16 from its Cargo.toml.
+: It is built into OUT/ws304t, and the post-ThinLTO objects of crate l are kept as OUT/ws304/l-cgu.NN.o
+mkdir -p "$OUT/ws304"
+CARGO_INCREMENTAL=0 RUSTFLAGS=-Csave-temps cargo +1.95.0 build --release --offline --locked --quiet --manifest-path "$HERE/ws304/Cargo.toml" --target-dir "$OUT/ws304t"
+for f in "$OUT"/ws304t/release/deps/b-*.l-*.rcgu.o.rcgu.o; do n=$(basename "$f" | grep -o "cgu\.[0-9][0-9]*" | head -1); cp "$f" "$OUT/ws304/l-$n.o"; done
+rm -rf "$OUT/ws304t"
+cd "$OUT"; sha256sum ws304/l-cgu.*.o

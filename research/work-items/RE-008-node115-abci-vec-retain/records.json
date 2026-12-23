@@ -1,0 +1,115 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--edition=2024",
+  "--crate-type=rlib",
+  "--crate-name=p",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Ccodegen-units=16",
+  "-Crelocation-model=pic"
+ ],
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "name": "vec_retain_row148",
+   "start": 64587072,
+   "end": 64587352,
+   "source_offset": 0,
+   "source_body_sha256": "da2b41a24e48394a66cfb43c1688990294fd58f64e98fe6f3eaa2ea520aa4372",
+   "target_body_sha256": "49c341cc36bba90c1a58fa2735fa4f28f2101446e7d8423b8da0f4abfe850c04",
+   "relocations": [
+    {
+     "offset": 110,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 137,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 193,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 261,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 276,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 110,
+     "target": "0x3d8e910",
+     "role": "drop_in_place of the removed element enum (first pass)"
+    },
+    {
+     "offset": 137,
+     "target": "0x64df508",
+     "role": "memcpy of a kept 0x148-byte row into the hole"
+    },
+    {
+     "offset": 193,
+     "target": "0x3d8e910",
+     "role": "drop_in_place of the removed element enum (shifting pass)"
+    },
+    {
+     "offset": 261,
+     "target": "0x64df568",
+     "role": "memmove of the unprocessed tail on unwind (BackshiftOnDrop)"
+    },
+    {
+     "offset": 276,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    }
+   ],
+   "comparison": {
+    "bytes": 280,
+    "raw_equal_bytes": 260,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 260,
+    "equal_non_relocation_bytes": 260,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     110,
+     111,
+     112,
+     113,
+     137,
+     138,
+     139,
+     140,
+     193,
+     194,
+     195,
+     196,
+     261,
+     262,
+     263,
+     264,
+     276,
+     277,
+     278,
+     279
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}
