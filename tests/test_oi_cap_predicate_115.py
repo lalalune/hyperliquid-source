@@ -243,5 +243,58 @@ class Surrogate0415Test(unittest.TestCase):
         self.assertIsNone(tool.lookup({10001: 5}, 10002))
 
 
+
+class Surrogate0815Test(unittest.TestCase):
+    def test_refuses_malformed_input_0815(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        class _Img:
+            def __init__(self):
+                self.blob = tool.struct.pack("<dddd", 0.9, 0.0, 2.0 ** 63, 2.0 ** 63 - 1024)
+                self.mapped = []
+            def relocations(self):
+                return [(tool.PREDICATE_SLOT, 8, tool.PREDICATE, 0)]
+            def location(self, slot, relative):
+                return "src.rs", 1, 2
+            def fde(self, va):
+                return va, va
+            def text_bytes(self):
+                return 0, b""
+            def offset(self, va):
+                return {tool.CAP_FACTOR: 0, tool.INF_WORD: 8, tool.CLAMP_TOP: 16, tool.CLAMP_LOW: 24}[va]
+        _state = {"functions": [], "cases": 0, "mismatches": 0, "first_mismatch": "",
+                   "instructions_stepped": 0, "outcomes": {}, "controls": [],
+                   "results": [], "samples": []}
+        with self.assertRaisesRegex(ValueError, "evidence_for"):
+            tool.evidence_for(_Img(), '\ud800')
+        with self.assertRaisesRegex(ValueError, "evidence_for"):
+            tool.evidence_for('\ud800', _state)
+        with self.assertRaisesRegex(ValueError, "render"):
+            tool.render(_Img(), dict(_state, samples=['\ud800']))
+        with self.assertRaisesRegex(ValueError, "render"):
+            tool.render(_Img(), dict(_state, results=['\ud800']))
+        with self.assertRaisesRegex(ValueError, "write_outputs"):
+            tool.write_outputs('\ud800', {})
+        with self.assertRaisesRegex(ValueError, "write_outputs"):
+            tool.write_outputs('', {})
+        with self.assertRaisesRegex(ValueError, "write_outputs"):
+            tool.write_outputs('.', {'\ud800': 'x'})
+        with self.assertRaisesRegex(ValueError, "write_outputs"):
+            tool.write_outputs('.', {'a.txt': '\ud800'})
+        with self.assertRaisesRegex(ValueError, "main"):
+            tool.main(['\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            tool.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            tool.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            tool.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        _evidence, _rows = tool.evidence_for(_Img(), _state)
+        self.assertEqual(_rows, [])
+        self.assertEqual(_evidence["doubles"]["cap_factor"], 0.9)
+        self.assertIn("evidence.json", tool.render(_Img(), _state))
+        self.assertIsNone(tool.write_outputs('.', {}))
 if __name__ == "__main__":
     unittest.main()
