@@ -236,5 +236,44 @@ class TagIndexDomainControls(unittest.TestCase):
         self.assertEqual(t.tag_index(0xe1), 91)
 
 
+
+class PinnedConstants2345Test(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2345(self):
+        # DIGEST rebound spelled the image check against
+        # another binary; TAG_BASE=0x87 sent tag 0x86 to the
+        # default arm; TAG_COUNT=1 refused tag 0x87;
+        # DEFAULT_INDEX=0 sent low tags to arm 0;
+        # EMPTY_WORD/VEC_STRIDE/NEST_FIELD=0 spelled the
+        # reconstruction knobs zero.
+        saved = {name: getattr(t, name) for name in (
+            'DIGEST', 'TAG_BASE', 'TAG_COUNT', 'DEFAULT_INDEX',
+            'EMPTY_WORD', 'VEC_STRIDE', 'NEST_FIELD')}
+        try:
+            for field, bad, call in (
+                    ('DIGEST', '0' * 64, lambda: t.Image()),
+                    ('TAG_BASE', 0x87, lambda: t.tag_index(0x86)),
+                    ('TAG_COUNT', 1, lambda: t.tag_index(0x87)),
+                    ('DEFAULT_INDEX', 0, lambda: t.tag_index(0)),
+                    ('EMPTY_WORD', 0, t.Knobs),
+                    ('VEC_STRIDE', 0, t.Knobs),
+                    ('NEST_FIELD', 0, t.Knobs)):
+                setattr(t, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        call()
+                finally:
+                    setattr(t, field, saved[field])
+        finally:
+            for name, value in saved.items():
+                setattr(t, name, value)
+        self.assertEqual(t.tag_index(0x86), 0)
+        self.assertEqual(t.tag_index(0), 0x14)
+        self.assertEqual(t.tag_index(0xe1), 91)
+        knobs = t.Knobs()
+        self.assertEqual((knobs.base, knobs.default, knobs.empty,
+                          knobs.stride, knobs.nest, knobs.count),
+                         (0x86, 0x14, 0x1a2, 0x38, 0x20, 92))
+
 if __name__ == '__main__':
     unittest.main()
