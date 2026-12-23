@@ -17,15 +17,16 @@ import byte_progress  # noqa: E402
 REL = HERE.relative_to(ROOT).as_posix()
 SHARD = ROOT / "research/byte-windows/foundation-dupkey-visitors-p05.json"
 MARK = "MapVisitor"
-TARGETS = {0x2b5d5d0: ("serde_json", 0x1e3a352), 0x2b5f7b0: ("rmp_serde", 0x19f4f59)}
+TARGETS = {0x2b5d5d0: ("serde_json", 0x1e3a352), 0x2b5f7b0: ("rmp_serde", 0x19f4f59),
+           0x2b4fbe0: ("rmp_serde", 0x19744b9), 0x4704120: ("rmp_serde", 0x30b0019)}
 
 
 def build(out):
     env = {**os.environ, "CARGO_INCREMENTAL": "0", "RUSTFLAGS": "-C save-temps", "CARGO_TARGET_DIR": out}
-    subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--locked"], check=True,
+    subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--locked", "--workspace"], check=True,
                    cwd=HERE / "harness", env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     found, shared = [], {}
-    for path in sorted(Path(out, "release/deps").glob("hl_node115_p05_dupkey-*.rcgu.o")):
+    for path in sorted(Path(out, "release/deps").glob("hl_node115_p05_dupkey*-*.rcgu.o")):
         raw = path.read_bytes()
         if raw[:4] != b"\x7fELF":
             continue
@@ -76,12 +77,19 @@ def census(found, img):
                 bodies_sha256=hashlib.sha256(pool).hexdigest(), windows=windows), pool
 
 
+LAYOUT = {0x2b5d5d0: "[u8; 20], 200-byte plain value", 0x2b5f7b0: "[u8; 20], 200-byte plain value",
+          0x2b4fbe0: "20-byte two-field key, 64-byte plain value ending in bool + u8",
+          0x4704120: "20-byte two-field key, 64-byte plain value ending in bool + u8"}
+
+
 def shard(c):
-    out = []
+    out, first = [], {}
     for i, w in enumerate(c["windows"]):
+        twin = first.setdefault(w["body_sha256"], w["start"])
+        note = "" if twin == w["start"] else "; same compiled body as %#x, a copy in another unit" % twin
         out.append(dict(id="node115-foundation-dupkey-p05-%x" % w["start"], target="node115", component="foundation",
-                        label=("MapVisitor::visit_seq (duplicate-key IndexMap<[u8; 20], 200-byte plain value>, %s SeqAccess) (%#x) "
-                               "[layout stand-in types]" % (w["deserializer"], w["start"])),
+                        label=("MapVisitor::visit_seq (duplicate-key IndexMap<%s>, %s SeqAccess called from %#x) (%#x) "
+                               "[layout stand-in types%s]" % (LAYOUT[w["start"]], w["deserializer"], w["call_site"], w["start"], note)),
                         source_kind="Independent Rust 1.95.0 rebuild (harness/, cargo --release, thin LTO, jemalloc)",
                         start=w["start"], end=w["end"], target_body_sha256=w["target_body_sha256"],
                         boundary_basis="Complete #115 .eh_frame FDE and compiled function of equal length",

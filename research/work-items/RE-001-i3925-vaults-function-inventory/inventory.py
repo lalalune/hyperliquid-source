@@ -45,13 +45,21 @@ def live_registry():
     return reg
 
 
+STATES = ('raw-equal', 'relocation-only', 'differs', 'extent-mismatch', 'uncompared')
+
+
 def catalogue_states():
     p = ROOT / 'research/catalogue/byte-coverage.json'
     out = {}
     for w in json.loads(p.read_text())['windows']:
         if w.get('target') != 'node115':
             continue
-        out[w['id']] = 'raw-equal' if w['raw_equal_bytes'] == w['bytes'] else 'relocation-only'
+        if w['raw_equal_bytes'] == w['bytes']:
+            out[w['id']] = 'raw-equal'
+        elif w['equal_non_relocation_bytes'] == w['non_relocation_bytes']:
+            out[w['id']] = 'relocation-only'
+        else:
+            out[w['id']] = 'differs'
     return out
 
 
@@ -100,7 +108,7 @@ def summary(rows):
     inv = [r for r in rows if r['owner'] == 'vaults']
     c = collections.Counter(r['state'] for r in inv)
     print(f'universe {len(rows)} functions; vaults {len(inv)} functions {sum(int(r["bytes"]) for r in inv)} B')
-    for k in ('raw-equal', 'relocation-only', 'uncompared'):
+    for k in STATES:
         sel = [r for r in inv if r['state'] == k]
         print(f'  {k}: {len(sel)} functions {sum(int(r["bytes"]) for r in sel)} B')
     print('  by rule:', dict(collections.Counter(r['rule'] for r in inv)))
@@ -121,7 +129,12 @@ def main(argv):
         for s, r in rows.items():
             ws = [w for w in reg.get(s, []) if w['component'] == r['registered']]
             r['window_id'] = ws[0]['id'] if ws else ''
-            r['state'] = states.get(r['window_id'], 'unknown') if ws else 'uncompared'
+            if not ws:
+                r['state'] = 'uncompared'
+            elif ws[0].get('comparison_mode') == 'extent-mismatch':
+                r['state'] = 'extent-mismatch'
+            else:
+                r['state'] = states.get(r['window_id'], 'unknown')
             out.append(r)
         text = '\t'.join(COLS) + '\n' + ''.join('\t'.join(str(r[c]) for c in COLS) + '\n' for r in out)
         path.write_text(text)
@@ -138,7 +151,7 @@ def main(argv):
         d = rows.get(s)
         if d is None or any(str(d[c]) != r[c] for c in ('end', 'bytes', 'owner', 'rule')):
             print('mismatch', r['start'], d and d['owner'], r['owner']); bad += 1
-        if r['state'] not in ('raw-equal', 'relocation-only', 'uncompared'):
+        if r['state'] not in STATES:
             print('bad state', r['start'], r['state']); bad += 1
         if (r['state'] == 'uncompared') != (r['window_id'] == ''):
             print('state/window disagree', r['start']); bad += 1
@@ -148,6 +161,8 @@ def main(argv):
         for r in stored:
             s = int(r['start'], 16)
             for w in live.get(s, []):
+                if r['owner'] == 'dependency' and w.get('dependency'):
+                    continue
                 if w['component'] != r['owner'] and (w['component'] == 'vaults' or r['owner'] == 'vaults'):
                     print('move', r['start'], w['id'], w['component'], '->', r['owner'])
                     pending += 1

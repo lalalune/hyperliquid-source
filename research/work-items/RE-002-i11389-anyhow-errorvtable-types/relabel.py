@@ -21,7 +21,9 @@ def wanted():
         s = r["slots"]
         ids = r["slot_windows"]
         why = f"ErrorVTable {t}; its dyn Error vtable {r['dyn_error_vtable']} carries the registered {e} Debug/Display methods; {REF}"
-        out[ids["object_ref"]] = f"anyhow object_ref::<{e}> {s['object_ref']} (slot 1 of {why}; same compiled body as node115-foundation-anyhow-14cb650 (0x14cb650), only the dyn Error vtable referent at +0x7 differs)"
+        out[ids["object_ref"]] = (f"anyhow object_ref::<{e}> {s['object_ref']} (slot 1 of {why}). Same compiled body as "
+                                  f"node115-foundation-anyhow-14cb650 (0x14cb650), but 1 of 1 callee/data referents differ: "
+                                  f"+0x7 0x63f9a38->{r['dyn_error_vtable']}")  # form of RE-001 search.label (NAMED)
         out[ids["object_boxed"]] = f"anyhow object_boxed::<{e}> {s['object_boxed']} (slot 2 of {why})"
         out[ids["object_downcast"]] = f"anyhow object_downcast::<{e}> {s['object_downcast']} (slot 3 of {why}) [FDE twin of 0x14cba20; relocation destinations unverified]"
     by_slot = {}

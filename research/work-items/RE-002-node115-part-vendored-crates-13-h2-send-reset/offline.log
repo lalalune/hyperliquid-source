@@ -1,0 +1,31 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit 0
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+$ bash research/work-items/RE-002-node115-part-vendored-crates-13-h2-send-reset/build.sh WORK/sr   (cargo output: tail -6)
+   Compiling bitflags v1.3.2
+   Compiling log v0.4.35
+   Compiling tikv-jemallocator v0.6.0
+   Compiling hl_ax_probe v0.1.0 (/home/user/tmp/vendored-crates-p13/b/sr/h)
+    Finished `release` profile [optimized] target(s) in 52.50s
+0000000000000000 00000000000005b7 T _ZN2h25proto7streams7streams19DynStreams$LT$B$GT$10send_reset17hc69df6e0b0edcb6bE
+exit 0
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-h2-send-reset/census.py WORK/sr/target/release/deps --write
+0x170c820..0x170cdd7 1463 bytes, raw-equal 1275 relocation fields 50 relocation bytes 200 differing outside relocation fields 0
+0x24939b0..0x2493f67 1463 bytes, raw-equal 1268 relocation fields 50 relocation bytes 200 differing outside relocation fields 0
+0x2493f70..0x2494527 1463 bytes, raw-equal 1268 relocation fields 50 relocation bytes 200 differing outside relocation fields 0
+distinct relocation destinations per copy: [35, 35, 35] shared by all three: 24
+exit 0
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-h2-send-reset/census.py
+0x170c820..0x170cdd7 1463 bytes, raw-equal 1275 relocation fields 50 relocation bytes 200 differing outside relocation fields 0
+0x24939b0..0x2493f67 1463 bytes, raw-equal 1268 relocation fields 50 relocation bytes 200 differing outside relocation fields 0
+0x2493f70..0x2494527 1463 bytes, raw-equal 1268 relocation fields 50 relocation bytes 200 differing outside relocation fields 0
+distinct relocation destinations per copy: [35, 35, 35] shared by all three: 24
+exit 0
+$ direct callers of each copy in #115 (rel32 call scan)
+0x170c820 0x16ecf3c e8
+0x24939b0 0x2a7f099 e8
+0x2493f70 0x2b4a574 e8
+exit 0

@@ -28,7 +28,10 @@ import ownership  # noqa: E402
 REL = HERE.relative_to(ROOT).as_posix()
 SHARD = ROOT / 'research/data-windows/fp-orderbook-expected-vtables.json'
 R_X86_64_64, R_X86_64_PC32, R_RELATIVE = 1, 2, 8
-REGISTERED = ('orderbook', 'action-wire')  # slot window owners whose vtables this packet registers
+REGISTERED = ('orderbook', 'action-wire', 'foundation', 'assets')  # slot window owners whose vtables this packet registers
+# vtables that another lane registered first (node115-core-ref-debug-vtable-<address> and one l1-shared window): left to that lane.
+ELSEWHERE = ('0x642d938', '0x642fd00', '0x64335f0', '0x6452880', '0x64a1aa0', '0x64a3858',
+             '0x64b6c60')  # last: &Vec<SubBuilder>, registered as node115-l1-shared-builder-64b6c60
 LABELS = {'Expected': '<%sVisitor as serde_core::de::Expected> vtable (%s)', 'Debug': '<%s as core::fmt::Debug> vtable (%s)'}
 CS = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 CS.detail = True
@@ -186,7 +189,7 @@ def registered_slots():
     out = {}
     for w in byte_progress.load_registry(ROOT)['windows']:
         if w.get('target') == 'node115':
-            out.setdefault(w['start'], (w['id'], w['component']))
+            out.setdefault(w['start'], (w['id'], w['component'], w.get('dependency')))
     return out
 
 
@@ -266,14 +269,19 @@ def build():
             vtable_bytes_equal=True, fmt_length=len(o['body']), fmt_masked_offsets=sorted(o['mask']),
             fmt_equal_outside_relocation=True, fmt_callees=callees, source_offset=32 * k,
             slot_window=slot[0] if slot else None, component=slot[1] if slot else None,
-            referenced_vtables_texts_equal=refs_equal[k], relocations=relocs, **extra))
+            referenced_vtables_texts_equal=refs_equal[k], relocations=relocs,
+            **({'slot_dependency': slot[2]} if slot and slot[2] else {}), **extra))
     return rows, blob, [o['fmt'] for o in mine]
+
+
+def kept(r):
+    return r['component'] in REGISTERED and r['address'] not in ELSEWHERE
 
 
 def shard(rows):
     windows = []
     for i, r in enumerate(rows):
-        if r['component'] not in REGISTERED:
+        if not kept(r):
             continue
         windows.append({
             'id': 'node115-ob-%s-vtable-%s' % (r['trait'].lower(), r['address'][2:]), 'target': 'node115', 'component': r['component'],
@@ -287,6 +295,8 @@ def shard(rows):
                 'drop_in_place slot' if 'drop_target' in r else 'null drop', r['trait']),
             'evidence': REL + '/records.json',
             'relocations': {'path': REL + '/records.json', 'pointer': ['vtables', i, 'relocations']}})
+        if 'slot_dependency' in r:
+            windows[-1]['dependency'] = r['slot_dependency']
     return {'schema_version': 1, 'windows': [], 'data_windows': windows}
 
 
@@ -320,10 +330,11 @@ def main():
                r['node_dynamic_relocations'] == dict(([('0', r['drop_target'])] if 'drop_target' in r else []) +
                                                      [('24', r['slot_target'])]) for r in rows)
     print('vtables', len(rows), 'equal with matching slot', good, 'bytes', 32 * len(rows))
-    kept = [r for r in rows if r['component'] in REGISTERED]
-    print('registered', len(kept), 'bytes', 32 * len(kept), 'by component', {c: sum(r['component'] == c for r in kept) for c in REGISTERED})
+    kept_rows = [r for r in rows if kept(r)]
+    print('registered', len(kept_rows), 'bytes', 32 * len(kept_rows), 'by component', {c: sum(r['component'] == c for r in kept_rows) for c in REGISTERED},
+          'library', sum('slot_dependency' in r for r in kept_rows))
     for r in rows:
-        if r['component'] not in REGISTERED:
+        if not kept(r):
             print('not registered', r['address'], r['type'], 'slot window', r['slot_window'], r['component'])
     if good != len(rows):
         raise ValueError('a vtable differs')
