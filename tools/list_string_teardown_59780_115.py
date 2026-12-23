@@ -98,7 +98,18 @@ def list_string_teardown(holder):
     nodes = _field(holder, "nodes")
     if type(nodes) is not list:
         raise ValueError("nodes is not a list")
+    seen_heap = set()
     for index, field in enumerate(nodes):
+        # Each list entry is a distinct node with its own string
+        # field: the same heap field object spelled twice is one
+        # string (and node) freed twice, a double-free the drain
+        # never performs. Distinct equal heap fields, and reused
+        # short fields (which free no string), stay valid.
+        if type(field) is tuple and len(field) == 2 and \
+                type(field[0]) is str and field[0] == "heap":
+            if id(field) in seen_heap:
+                raise ValueError("heap string field aliases another node")
+            seen_heap.add(id(field))
         op = dispose_string(field)
         if isinstance(op, tuple):
             ops.append((index, op[0], op[1]))
