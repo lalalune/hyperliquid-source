@@ -1,0 +1,17 @@
+part	input	result
+startup	mode 2	1
+spawn	flag 0	plain,-,0x5a820d0;plain,-,0x5a82670
+spawn	flag 1	watched,nv_stream_apply_execution_state,0x5a820d0;watched,nv_stream_forward_client_blocks,0x5a82670
+gap	1-1	query
+gap	1-30000	query
+gap	1-30001	query
+gap	1-30002	panic
+gap	2-1	query
+gap	18446744073709521615-18446744073709551615	query
+gap	0-18446744073709551615	panic
+fork	1,0 against 1,0	same
+fork	2,0 against 1,0	panic
+fork	1,7 against 1,0	panic
+fork	0,1 against 1,0	panic
+gap	too many blocks to request	node/src/nv_stream.rs:412:17
+fork	left == right, Hardfork { version, round }	node/src/nv_stream.rs:237:37

@@ -48,6 +48,8 @@ pub mod spot_pairs;
 mod spot_send;
 pub mod spot_state;
 pub mod sub_accounts;
+#[cfg(target_os = "linux")]
+pub mod http_client;
 pub mod tls_client;
 pub mod trades;
 pub mod user_fees;
