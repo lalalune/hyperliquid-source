@@ -41,3 +41,18 @@ With each actual 34-byte interval supplied alone, main counts 34. In-memory pref
 The synthetic defect reproduces at real branch boundaries. Its observed denominator impact on both snapshots is zero bytes. Hold the tooling change until a legitimate partial registration needs it. The issue does not justify splitting these bodies. Next check the linked data and tail destinations lost by that hypothetical cut.
 
 Offline checks on the base passed make doctor, make reproduce and 12 tests in tests.test_catalogue_inventory_packets. make catalogue-check failed at tools/byte_progress.py:390 with "Comparison evidence must be hash-pinned" before module_code. census.log identifies both affected entries. No shared files changed.
+
+## Follow-up — linked references beyond the cut
+
+Base `0baceb816959f532781166554d11f07c4201d9ce`, same node digest and tools. From the repository root with d set as above, run `PYTHONPATH=tools python3 "$d/links.py" | diff -u "$d/links.log" -` with pipefail. The earlier base's make verify passed signatures and imports then failed packet verification on a digest mismatch for src/node115-frame-stream/src/lib.rs. No attempt to repin unrelated evidence.
+
+The visitor-only prefix preserves the length decision but loses both error-path references. links.log replays the existing RE-010-alt-action-deserializers compiled Rust body (comparison.json sources[1796], bodies.bin offset 1291343) against each full FDE. Both have 27/34 bytes raw equal, including 6/6 in the prefix and 21/28 after it. Excluding PC32 [20,24) and PLT32 [30,34) leaves 26/26 equal per body. No new build or comparison credit.
+
+| Visitor VA | RIP-relative descriptor | Tail FDE | Downstream direct call |
+| --- | --- | --- | --- |
+| 0x2888ab0 | 0x643ff18 | [0x2cf1270,0x2cf12fb) | 0x2e31fb0 |
+| 0x445c3e0 | 0x648b1a8 | [0x45a8ef0,0x45a8f7b) | 0x46f32c0 |
+
+Both descriptors have length four and an R_X86_64_RELATIVE pointer to 0x459e8c, the same "time" bytes tested at visitor +6. On mismatch ECX is set to one. Each helper tests RCX at +14 and branches to +63, using the expected-list "unknown field" format at 0x443106. The zero-count arm instead uses the no-fields format at 0x444c91. These are direct static observations. The existing Rust source record refers to unknown_field. Both generated helper labels say unknown_variant. Recommend reviewing the two dependency candidate attributions against their linked literals before relying on those labels. The observed templates support unknown-field behavior on these edges. Original symbol identity, downstream formatter behavior, indirect targets and whole-ELF equivalence remain unresolved.
+
+Low-bit flips at +5 (branch displacement) and +8 (literal) fail comparison. Flips at +20 and +30 remain mask-qualified but decode to a missing relocation slot and a non-entry VA respectively. The linked checks distinguish those corruptions. No new registrations or gate changes. Next question for the controller is whether the two dependency candidates used an equivalent instruction layout with distinct format data.
