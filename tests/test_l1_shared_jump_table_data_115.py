@@ -27,9 +27,9 @@ class L1SharedJumpTableData115(unittest.TestCase):
     def test_shard(self):
         rows = json.loads((PACKET / "records.json").read_text())["tables"]
         shard = json.loads((ROOT / jt.SHARD).read_text())["data_windows"]
-        self.assertEqual(len(shard), 10)
+        self.assertEqual(len(shard), 15)
         self.assertEqual({w["component"] for w in shard}, {"l1-shared"})
-        self.assertEqual(sum(w["size"] for w in shard), 8696)
+        self.assertEqual(sum(w["size"] for w in shard), 11928)
         self.assertTrue(all(r["equal"] and r["consumer_bytes_differing_outside_relocations"] == 0 for r in rows))
         reg = json.loads((ROOT / "research/data-windows.json").read_text())
         self.assertIn(jt.SHARD, reg["shards"])
