@@ -260,5 +260,45 @@ class ImageOffsetGuard(unittest.TestCase):
                 img.offset(va)
 
 
+
+class PinnedConstants0145Tests(unittest.TestCase):
+    def test_pinned_constants_refused_0145(self):
+        # E14=1 scaled 2e14 instead of 2; YEAR_MS=86400000
+        # divided the span by a day; EPOCH_ORDINAL=0 put
+        # 1970-01-01 719163 days after the epoch; a byte
+        # MASK[8] truncated wide(256, 1) to 0; SIGN[8]=0
+        # read the sign bit as a positive qword.
+        saved = {name: getattr(tool, name) for name in (
+            'E14', 'YEAR_MS', 'EPOCH_ORDINAL', 'MASK', 'SIGN')}
+        try:
+            for field, bad, call in (
+                    ('E14', 1, lambda: tool.scaled(10 ** 14, 2)),
+                    ('YEAR_MS', 86400000,
+                     lambda: tool.accrue_spec({}, 0, 0)),
+                    ('EPOCH_ORDINAL', 0,
+                     lambda: tool.unix_millis(
+                         *tool.time_word(1970, 1, 0, 0))),
+                    ('MASK', {1: 255, 2: 65535, 4: 4294967295,
+                              8: 255},
+                     lambda: tool.wide(256, 1)),
+                    ('SIGN', {1: 128, 2: 32768, 4: 2147483648,
+                              8: 0},
+                     lambda: tool.to_signed(1 << 63))):
+                setattr(tool, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        call()
+                finally:
+                    setattr(tool, field, saved[field])
+        finally:
+            for name, value in saved.items():
+                setattr(tool, name, value)
+        self.assertEqual(tool.scaled(10 ** 14, 2), 2)
+        self.assertEqual(
+            tool.unix_millis(*tool.time_word(1970, 1, 0, 0)), 0)
+        self.assertEqual(tool.wide(256, 1), 256)
+        self.assertEqual(tool.to_signed(1 << 63), -(1 << 63))
+
 if __name__ == "__main__":
     unittest.main()
