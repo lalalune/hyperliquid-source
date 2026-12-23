@@ -310,6 +310,7 @@ def verify(rustc,output):
         ('null_branch',0x61da8bf,1,0x85,b'abc',0)):
         changed=bytearray(data);offset=native.image.off(va,width)
         changed[offset:offset+width]=value.to_bytes(width,'little')
+        changed=bytes(changed)
         expected=native.hash(payload,seed);actual=NativeFormula(changed,strict=False).hash(payload,seed)
         if actual==expected:raise ValueError('Operative original operand did not change the result')
         try:NativeFormula(changed)

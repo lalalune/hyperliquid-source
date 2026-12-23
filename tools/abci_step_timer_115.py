@@ -433,7 +433,15 @@ def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
 
-    def check(value, active=()):
+    # These are the floating-point constants decoded by bind for #115.
+    # Reject floats at every other location, including nested records.
+    measured = {
+        ('recorder', 'difference', 'nanos_divisor'): 1_000_000_000.0,
+    }
+
+    def check(value, active=(), path=()):
+        if type(value) is float and measured.get(path) == value:
+            return
         # The recursive check had no cycle guard, so a cyclic exact
         # dict/list recursed until RecursionError instead of
         # refusing with ValueError. Track only the containers on
@@ -444,8 +452,8 @@ def render(result):
         if type(value) is list:
             if id(value) in active:
                 raise ValueError('render requires exact evidence values')
-            for item in value:
-                check(item, active + (id(value),))
+            for index, item in enumerate(value):
+                check(item, active + (id(value),), path + (index,))
             return
         if type(value) is dict:
             if id(value) in active:
@@ -453,7 +461,7 @@ def render(result):
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires exact text keys')
-                check(item, active + (id(value),))
+                check(item, active + (id(value),), path + (key,))
             return
         raise ValueError('render requires exact evidence values')
 

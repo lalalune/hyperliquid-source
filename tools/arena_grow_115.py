@@ -549,6 +549,9 @@ class ArenaGrow:
                 raise ValueError(
                     "map slot %d chunk spells no descriptor "
                     "contents" % index)
+            # Use the native-width offsets that elements and _install
+            # use. Reject duplicate low words before looking up a slot.
+            contents = self._canonical_contents(contents)
             for offset in range(lo, hi, DESCRIPTOR_BYTES):
                 if offset not in contents:
                     raise ValueError(

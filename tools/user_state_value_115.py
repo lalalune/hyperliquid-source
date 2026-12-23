@@ -140,7 +140,7 @@ def read_va(data, va, size):
     size = _bounded(size, "read size")
     if size == 0:
         raise ValueError("read size must be positive")
-    hits = [s for s in sections(data)
+    hits = [s for s in sections(bytes(data))
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')

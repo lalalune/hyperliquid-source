@@ -101,7 +101,9 @@ class ExactTypeControls(unittest.TestCase):
             pass
         class Frozen(frozenset):
             pass
-        self.assertEqual(packet.rip_target(b'\x48\x8d\x05\x01\x00\x00\x00', 0, b'\x48\x8d\x05', 7), 8)
+        # read_va resolves a virtual address in an ELF image.
+        self.assertEqual(packet.rip_target(packet.TARGET.read_bytes(), 0x5a6ce51,
+                                           b'\x48\x8d\x3d', 7), 0x93afe8)
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
         from pathlib import Path as _P
         class _SubPath(_P):

@@ -127,7 +127,7 @@ class GatedByteConsume(unittest.TestCase):
 
 class RequireExactTests(unittest.TestCase):
     def test_require_exact_bool_and_str(self):
-        import node115_gated_byte_consume as mod
+        from tools import node115_gated_byte_consume as mod
         for condition in (1, 0, 'false', '', None, [1]):
             with self.assertRaisesRegex(ValueError, 'exact bool'):
                 mod.require(condition, 'checked fact')

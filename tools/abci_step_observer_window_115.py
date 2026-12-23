@@ -510,7 +510,20 @@ def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
 
-    def check(value, active=()):
+    # These are the floating-point constants decoded by bind for #115.
+    # Reject floats at every other location, including nested records.
+    measured = {
+        ('constructor', 'initial', '+0x220', 'value'): 30.0,
+        ('flag_25c', 'set_to_1_after_constructor', 0, 'field_8', 'value'): 0.5,
+        ('flag_25c', 'set_to_1_after_constructor', 1, 'field_8', 'value'): 0.5,
+        ('flag_25c', 'set_to_1_after_constructor', 2, 'field_8', 'value'): 0.5,
+        ('flag_25c', 'set_to_1_after_constructor', 4, 'field_8', 'value'): 0.5,
+        ('observer_window', 'mean', 'epsilon', 'value'): -1e-15,
+    }
+
+    def check(value, active=(), path=()):
+        if type(value) is float and measured.get(path) == value:
+            return
         # No exactness check ran, so fabricated
         # nested values (floats, tuples, bytes, non-text keys,
         # subclass values) were emitted as if they were evidence,
@@ -523,8 +536,8 @@ def render(result):
         if type(value) is list:
             if id(value) in active:
                 raise ValueError('render requires an exact dict result')
-            for item in value:
-                check(item, active + (id(value),))
+            for index, item in enumerate(value):
+                check(item, active + (id(value),), path + (index,))
             return
         if type(value) is dict:
             if id(value) in active:
@@ -532,7 +545,7 @@ def render(result):
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires an exact dict result')
-                check(item, active + (id(value),))
+                check(item, active + (id(value),), path + (key,))
             return
         raise ValueError('render requires an exact dict result')
 

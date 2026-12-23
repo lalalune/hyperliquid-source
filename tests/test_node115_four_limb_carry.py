@@ -17,7 +17,7 @@ class FourLimbCarry(unittest.TestCase):
     def setUpClass(cls):
         cls.file = b.TARGET.open('rb')
         cls.data = mmap.mmap(cls.file.fileno(), 0, access=mmap.ACCESS_COPY)
-        cls.sec = b.sections(cls.data)
+        cls.sec = b.sections(cls.data[:])
         cls.record = b.extract(cls.data)
 
     @classmethod
@@ -139,7 +139,7 @@ class RequireExactTests(unittest.TestCase):
 class SectionsExactGuardTests(unittest.TestCase):
     def test_sections_rejects_non_exact_bytes(self):
         import struct
-        import node115_four_limb_carry as mod
+        from tools import node115_four_limb_carry as mod
         class SubBytes(bytes):
             pass
         shstr = b'\0.shstrtab\0'

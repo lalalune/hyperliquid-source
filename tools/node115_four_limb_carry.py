@@ -152,7 +152,7 @@ def scan_calls(data, text):
 def extract(data, authenticate=True):
     if authenticate:
         require(hashlib.sha256(data).hexdigest() == DIGEST, 'node #115 digest mismatch')
-    sec = sections(data)
+    sec = sections(data[:] if type(data) is mmap.mmap else data)
     fde = decode_fde(data, sec['.eh_frame'])
     body = read_va(data, sec['.text'], START, END - START)
     instructions = decode_body(body)
