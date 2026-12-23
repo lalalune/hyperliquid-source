@@ -1507,7 +1507,10 @@ RIPEMD_IV = (0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0)
 
 
 def rol32(value, count):
-    count %= 32
+    if type(value) is not int or not 0 <= value <= M32:
+        raise ValueError("rol32 value must be an exact int in u32 range")
+    if type(count) is not int or not 0 <= count < 32:
+        raise ValueError("rol32 count must be an exact int in 0..31")
     return ((value << count) | (value >> (32 - count))) & M32 if count else value
 
 
