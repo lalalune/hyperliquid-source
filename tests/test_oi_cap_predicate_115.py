@@ -243,5 +243,21 @@ class Surrogate0415Test(unittest.TestCase):
         self.assertIsNone(tool.lookup({10001: 5}, 10002))
 
 
+
+class Surrogate0745Test(unittest.TestCase):
+    def test_refuses_malformed_input_0745(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "make_far"):
+            tool.make_far(tool.Lcg(1), '\ud800')
+        with self.assertRaisesRegex(ValueError, "make_far"):
+            tool.make_far('\ud800', 'pred')
+        with self.assertRaisesRegex(ValueError, "input_controls"):
+            tool.input_controls('\ud800')
+        with self.assertRaisesRegex(ValueError, "mutation_targets_for"):
+            tool.mutation_targets_for(None, '\ud800')
+        self.assertEqual(tool.make_far(tool.Lcg(3), 'fold')['kind'], 'fold')
+        self.assertEqual(tool.mutation_targets_for(None, []), [])
 if __name__ == "__main__":
     unittest.main()
