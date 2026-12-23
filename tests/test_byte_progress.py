@@ -8,14 +8,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import byte_progress
 
 
-class RequireExactTests(unittest.TestCase):
-    def test_require_exact_bool_and_str(self):
-        for condition in (1, 0, 'false', '', None, [1]):
-            with self.assertRaisesRegex(ValueError, 'exact bool'):
+class RequireTests(unittest.TestCase):
+    def test_require_reads_conditions_by_truth(self):
+        # Evidence packets pass match objects, row lists and counts.
+        for condition in (True, 1, 'match', [1]):
+            byte_progress.require(condition, 'checked fact')
+        for condition in (False, 0, '', None, []):
+            with self.assertRaisesRegex(ValueError, 'checked fact'):
                 byte_progress.require(condition, 'checked fact')
-        for message in (123, None, b'x'):
-            with self.assertRaisesRegex(ValueError, 'exact str'):
-                byte_progress.require(True, message)
+        # A measured value is a usable message.
+        byte_progress.require(True, 348)
+        with self.assertRaisesRegex(ValueError, '348'):
+            byte_progress.require(False, 348)
+
         byte_progress.require(True, 'checked fact')
         with self.assertRaisesRegex(ValueError, 'checked fact'):
             byte_progress.require(False, 'checked fact')

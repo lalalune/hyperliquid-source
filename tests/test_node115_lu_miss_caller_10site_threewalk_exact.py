@@ -1,30 +1,26 @@
 """Exact-shape controls for toff() in tools/node115_lu_miss_caller_10site_threewalk.py.
 
-Importing the verifier is avoided: the test extracts the top-level
-toff() definition via AST.
+The functions call module helpers, so the module is imported; its main()
+runs only under __main__.
 """
-import ast
+import importlib.util
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def load_toff():
-    source = (ROOT / 'tools' / 'node115_lu_miss_caller_10site_threewalk.py').read_text(encoding='utf-8')
-    tree = ast.parse(source)
-    for node in tree.body:
-        if isinstance(node, ast.FunctionDef) and node.name == 'toff':
-            namespace = {}
-            exec(compile(ast.Module(body=[node], type_ignores=[]),
-                         'node115_lu_miss_caller_10site_threewalk.py', 'exec'), namespace)
-            return namespace['toff']
-    raise AssertionError('toff() not found')
+def load_tool():
+    spec = importlib.util.spec_from_file_location(
+        'node115_lu_miss_caller_10site_threewalk_under_test', ROOT / 'tools' / 'node115_lu_miss_caller_10site_threewalk.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 class ToffExactTests(unittest.TestCase):
     def test_toff_exact_int_va(self):
-        toff = load_toff()
+        toff = load_tool().toff
         # Bool/below-base va returned a negative offset before the
         # fix (slices wrap from the end); float va returned float.
         for va in [True, float(0x1010), '0x1010', None]:

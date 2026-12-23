@@ -133,6 +133,12 @@ def main():
         w = reg.get(a, {})
         if w.get("component") == "action-wire" and not w.get("dependency") and w["end"] == END[a]:
             withdrawn.discard(a)
+    # serde_core (T0, T1)::serialize copies attributed to vendored-crates in a9461e383c.
+    for a in (0x228a860, 0x2290380, 0x41c1df0, 0x41c33f0, 0x5315a00, 0x531a7a0):
+        w = reg.get(a, {})
+        if (w.get("component") == "dex-registry" and w.get("dependency") == "vendored-crates"
+                and w["end"] == END[a] == a + 453):
+            withdrawn.discard(a)
     if token_info_transfer(reg, callers):
         withdrawn.discard(0x5ab0840)
     if withdrawn:
@@ -150,6 +156,7 @@ def main():
                 0x2369600: (0x2d2e980, "assets"), 0x2d32af0: (0x2d2e980, "assets"),
                 0x5a17dd0: (0x5a10db0, "orderbook"), 0x5a18190: (0x5a110a0, "orderbook"),
                 0x5a18550: (0x5a11390, "orderbook"), 0x5a18840: (0x5a11680, "orderbook"),
+                0x3d9b0c0: (0x3bcb6c0, "foundation"),
             }.get(a, (None, None))
             w = reg.get(parent, {})
             if not (parent is not None and w.get("component") == owner and not w.get("dependency")

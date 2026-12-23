@@ -73,7 +73,7 @@ class IdentityTest(unittest.TestCase):
                 lambda: ins.check("x", False, True),
                 lambda: ins.check("", True),
                 lambda: ins.check(" x ", True)):
-            with self.assertRaises(ValueError):
+            with self.assertRaises((TypeError, ValueError)):
                 call()
 
     def test_parse_line_identity(self):

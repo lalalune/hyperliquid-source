@@ -752,7 +752,12 @@ def parse_memory(operand):
     else:
         # x86-64 base/index displacements are disp8/disp32, sign-extended;
         # anything outside i32 cannot be encoded in the instruction.
-        _int(disp, "memory displacement", -(1 << 31), (1 << 31) - 1)
+        # objdump prints a negative rip displacement as its 64-bit two's
+        # complement ([rip+0xffffffffff01b690]); check the value it encodes.
+        encoded = disp
+        if base == "rip" and 1 << 63 <= disp < 1 << 64:
+            encoded = disp - (1 << 64)
+        _int(encoded, "memory displacement", -(1 << 31), (1 << 31) - 1)
     return {"size": size, "base": base, "index": index, "disp": disp}
 
 

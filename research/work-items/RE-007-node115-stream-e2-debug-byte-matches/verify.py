@@ -227,8 +227,8 @@ RATES = "RE-001-node115-l1shared-high-rate-unwind"
 VAULTS = "RE-001-i3925-upper-residual-census"
 TABLES = "research/work-items/RE-010-i3925-vaults-debug-tables/"
 CITATIONS = {
-    FLOAT: ("95d14009fc727fec42546d9cc5fb9466d51179a9c066030b25b933f32e942e63", {0: 0x44DB400}),
-    RATES: ("ac4af46fd461b9e7c4e2bd9b423377c4aa193b331f259f3d29f5fe2f731c3a83",
+    FLOAT: ("680e6b81ed9fff8ccc9eb5c2e31a7bd7a751f90af1b00fa76f0a755373e071fc", {0: 0x44DB400}),
+    RATES: ("0c4ad7de9860f603dec5c08100af0332b09a53ac9f4514a04c55421421dac188",
             {0: 0x50D8A20, 1: 0x51F5840, 2: 0x53D4CE0, 3: 0x5960B20}),
     VAULTS: ("53c3a15502005f088ff27edc3f99d96dad47dcc793a950a7749f1e6ab729e7e7",
              {41: 0x44DBAB0, 47: 0x44E5C60}),

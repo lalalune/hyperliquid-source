@@ -1,15 +1,16 @@
 {
  "big_trait_layout": {
-  "debug_display": "delegation shims: load Self's first word, call through [word+8], then tail-dispatch on the third argument's vtable - the wrappers forward their Error formatting to an inner object",
+  "debug_display": "delegation shims: load Self's first word, call through [word+8], then tail-dispatch on the third argument's vtable - the wrappers forward their Error formatting to an inner object; the Debug slot jumps to 0x14566a0, which loads the anyhow fmt.rs:54 and error.rs:939 Locations",
   "group_slots": [
+   "62-183 byte worker body (drop glue)",
    "field accessor: returns (self+0x38, per-group vtable)",
    "pair return: returns (self, per-group sibling vtable)",
    "33-byte keyed lookup: compares a 16-byte key against a per-group constant; returns self+0x38 on equality, null otherwise",
    "72-141 byte worker body (drop glue)",
-   "3-byte body returning 0",
-   "72-141 byte worker body (drop glue)"
+   "3-byte body returning 0"
   ],
   "group_stride": "0x30",
+  "groups_start": "0x58",
   "instances": [
    {
     "groups": 8,
@@ -42,7 +43,6 @@
     "vtable": "0x63fa140"
    }
   ],
-  "own_method_at_0x58": "one method (114-183 bytes across instances) whose body is drop glue over the Self layout",
   "prefix": "the std::error::Error vtable layout above (offsets 0x18..0x50)"
  },
  "binary": {
@@ -51,34 +51,37 @@
   "size": 105896032
  },
  "boundary": [
-  "The Error-subtrait behind the six field-accessor parents is not named anywhere in the binary: no string or panic Location names it, and its method bodies are generic glue (delegation shims, a TypeId-keyed field lookup, drop glue). Its vtable layout, group structure and construction neighbourhood (vendored hyper/tokio-openssl connect stack) are pinned; its source-level name is not recoverable.",
+  "The six field-accessor parents are vtables of the vendored anyhow error box (their Debug slot reaches the body carrying the anyhow fmt.rs:54 and error.rs:939 Locations). The payload type boxed behind each of the six vtables is not named here, and none of the six is the box of the io error itself: the group holding the io accessor names a different vtable in its pair return.",
   "For the native-tls enum parents the variant-to-arm correspondence of the source() slots is pinned only at the level of the observed words: word 0x8000000000000000 yields (self+8, io vtable), a small/pointer word yields (self+0, ErrorStack vtable), 0x8000000000000001 and words >= 0x8000000000000002 yield None.  Which named variant owns the small-word arm is not asserted: the Debug jump table maps the small-word arm to Ssl (formatting the value at +0x20) while the accessor returns the word at +0 as an ErrorStack.",
-  "The pair-store and pair-clone bodies are large functions (215-3229 bytes) with no panic Location of their own except 0x2e7db50 (socket2 socket.rs:105 and the hyper-fork HTTP connect code); their argument/return shapes and the two construction xrefs into the field-parent family are pinned, their source-level identities are not.",
-  "Three slot bodies are shared between the io vtables of the census packet and these parents (the +0x38 TypeId writer 0x14c5950, the +0x40 description body 0x14c5750, the +0x50 provide body 0x14c58a0).  They appear here only as slot-role evidence for the parents; the io-vtable census itself is PR #3141's subject and is not re-claimed."
+  "The pair-store and pair-clone bodies (215-3229 bytes) carry no panic Location of their own except 0x2e7db50 (socket2 socket.rs:105 and the hyper-fork HTTP connect code); their stores and vtables are pinned, their source-level identities are not.",
+  "Two slot bodies are shared between the io vtable 0x63f8f58 of the census packet and the parents of the same codegen unit (the +0x40 description body 0x14c5750 and the +0x50 provide body 0x14c58a0); the +0x38 TypeId writers are per type. They appear here only as slot-role evidence for the parents; the io-vtable census itself is PR #3141's subject and is not re-claimed."
  ],
  "clone_bodies": [
   {
    "body": "0x15aea00",
    "body_bytes": 215,
-   "pattern": "takes the destination pair slot and the source pair among its first arguments and produces a fresh (data, vtable) pair; at each census call site the returned pair is consumed in rax:rdx",
+   "io_vtable": "0x63f8f58",
+   "pattern": "copies the byte string (rsi, rdx) into a new allocation, boxes the io error passed in rcx, and writes string ptr, len, boxed error and vtable at +0, +0x8, +0x10, +0x18 of the out pointer in rdi; no existing pair is cloned",
    "sites": [
-    "0x15aebcf"
+    "0x15aea60"
    ]
   },
   {
    "body": "0x1750fb0",
    "body_bytes": 224,
-   "pattern": "takes the destination pair slot and the source pair among its first arguments and produces a fresh (data, vtable) pair; at each census call site the returned pair is consumed in rax:rdx",
+   "io_vtable": "0x640e4e0",
+   "pattern": "copies the byte string (rsi, rdx) into a new allocation, boxes the io error passed in rcx, and writes string ptr, len, boxed error and vtable at +0, +0x8, +0x10, +0x18 of the out pointer in rdi; no existing pair is cloned",
    "sites": [
-    "0x17511b1"
+    "0x1751024"
    ]
   },
   {
    "body": "0x2b11b80",
    "body_bytes": 215,
-   "pattern": "takes the destination pair slot and the source pair among its first arguments and produces a fresh (data, vtable) pair; at each census call site the returned pair is consumed in rax:rdx",
+   "io_vtable": "0x644e600",
+   "pattern": "copies the byte string (rsi, rdx) into a new allocation, boxes the io error passed in rcx, and writes string ptr, len, boxed error and vtable at +0, +0x8, +0x10, +0x18 of the out pointer in rdi; no existing pair is cloned",
    "sites": [
-    "0x2b11d64"
+    "0x2b11be0"
    ]
   }
  ],
@@ -108,6 +111,10 @@
     },
     "0x30": {
      "body_bytes": 52,
+     "returns": {
+      "error_stack_vtable": "0x63f8fd0",
+      "io_vtable": "0x63f8f58"
+     },
      "target": "0x14cb1c0"
     },
     "0x38": {
@@ -122,6 +129,10 @@
     },
     "0x48": {
      "body_bytes": 52,
+     "returns": {
+      "error_stack_vtable": "0x63f8fd0",
+      "io_vtable": "0x63f8f58"
+     },
      "target": "0x14c5800"
     },
     "0x50": {
@@ -157,6 +168,10 @@
     },
     "0x30": {
      "body_bytes": 67,
+     "returns": {
+      "error_stack_vtable": "0x63f8fd0",
+      "io_vtable": "0x63f8f58"
+     },
      "target": "0x14ca740"
     },
     "0x38": {
@@ -171,6 +186,10 @@
     },
     "0x48": {
      "body_bytes": 67,
+     "returns": {
+      "error_stack_vtable": "0x63f8fd0",
+      "io_vtable": "0x63f8f58"
+     },
      "target": "0x14c57a0"
     },
     "0x50": {
@@ -206,6 +225,10 @@
     },
     "0x30": {
      "body_bytes": 67,
+     "returns": {
+      "error_stack_vtable": "0x640e558",
+      "io_vtable": "0x640e4e0"
+     },
      "target": "0x1741790"
     },
     "0x38": {
@@ -220,6 +243,10 @@
     },
     "0x48": {
      "body_bytes": 67,
+     "returns": {
+      "error_stack_vtable": "0x640d6f0",
+      "io_vtable": "0x640d678"
+     },
      "target": "0x1727190"
     },
     "0x50": {
@@ -255,6 +282,10 @@
     },
     "0x30": {
      "body_bytes": 67,
+     "returns": {
+      "error_stack_vtable": "0x644e678",
+      "io_vtable": "0x644e600"
+     },
      "target": "0x2cc9a20"
     },
     "0x38": {
@@ -269,6 +300,10 @@
     },
     "0x48": {
      "body_bytes": 67,
+     "returns": {
+      "error_stack_vtable": "0x644e678",
+      "io_vtable": "0x644e600"
+     },
      "target": "0x2cac600"
     },
     "0x50": {
@@ -304,6 +339,10 @@
     },
     "0x30": {
      "body_bytes": 52,
+     "returns": {
+      "error_stack_vtable": "0x64c7568",
+      "io_vtable": "0x64c74f0"
+     },
      "target": "0x5d01820"
     },
     "0x38": {
@@ -318,6 +357,10 @@
     },
     "0x48": {
      "body_bytes": 52,
+     "returns": {
+      "error_stack_vtable": "0x64c73c0",
+      "io_vtable": "0x64c7348"
+     },
      "target": "0x5d00f40"
     },
     "0x50": {
@@ -417,11 +460,13 @@
     "body": "0x2a01800",
     "body_bytes": 12,
     "field_offset": "0x38",
-    "returns_vtable": "0x63f8f58",
+    "group": 3,
+    "group_pair_return_vtable": "0x6444890",
+    "returns_vtable": "0x64445c0",
     "slot_offset": "0xf0"
    },
    "groups": 8,
-   "identity": "one concrete type implementing the shared Error-subtrait (see big_trait_layout); the trait's source name is not in the binary",
+   "identity": "one instance of the vendored anyhow error box (see big_trait_layout); its payload type is not named here",
    "self_align": 8,
    "self_size": 64,
    "slots": {
@@ -468,11 +513,13 @@
     "body": "0x4302f80",
     "body_bytes": 12,
     "field_offset": "0x38",
-    "returns_vtable": "0x63f8f58",
+    "group": 3,
+    "group_pair_return_vtable": "0x6484548",
+    "returns_vtable": "0x64842f0",
     "slot_offset": "0xf0"
    },
    "groups": 4,
-   "identity": "one concrete type implementing the shared Error-subtrait (see big_trait_layout); the trait's source name is not in the binary",
+   "identity": "one instance of the vendored anyhow error box (see big_trait_layout); its payload type is not named here",
    "self_align": 8,
    "self_size": 80,
    "slots": {
@@ -519,11 +566,13 @@
     "body": "0x4747120",
     "body_bytes": 12,
     "field_offset": "0x38",
-    "returns_vtable": "0x63f8f58",
+    "group": 1,
+    "group_pair_return_vtable": "0x6494f08",
+    "returns_vtable": "0x6494e90",
     "slot_offset": "0x90"
    },
    "groups": 2,
-   "identity": "one concrete type implementing the shared Error-subtrait (see big_trait_layout); the trait's source name is not in the binary",
+   "identity": "one instance of the vendored anyhow error box (see big_trait_layout); its payload type is not named here",
    "self_align": 8,
    "self_size": 72,
    "slots": {
@@ -570,11 +619,13 @@
     "body": "0x4775a10",
     "body_bytes": 12,
     "field_offset": "0x38",
-    "returns_vtable": "0x63f8f58",
+    "group": 3,
+    "group_pair_return_vtable": "0x6496a08",
+    "returns_vtable": "0x6496828",
     "slot_offset": "0xf0"
    },
    "groups": 4,
-   "identity": "one concrete type implementing the shared Error-subtrait (see big_trait_layout); the trait's source name is not in the binary",
+   "identity": "one instance of the vendored anyhow error box (see big_trait_layout); its payload type is not named here",
    "self_align": 8,
    "self_size": 72,
    "slots": {
@@ -621,11 +672,13 @@
     "body": "0x4ecdca0",
     "body_bytes": 12,
     "field_offset": "0x38",
-    "returns_vtable": "0x63f8f58",
+    "group": 3,
+    "group_pair_return_vtable": "0x649e300",
+    "returns_vtable": "0x649e030",
     "slot_offset": "0xf0"
    },
    "groups": 7,
-   "identity": "one concrete type implementing the shared Error-subtrait (see big_trait_layout); the trait's source name is not in the binary",
+   "identity": "one instance of the vendored anyhow error box (see big_trait_layout); its payload type is not named here",
    "self_align": 8,
    "self_size": 64,
    "slots": {
@@ -672,11 +725,13 @@
     "body": "0x14cb640",
     "body_bytes": 12,
     "field_offset": "0x38",
+    "group": 11,
+    "group_pair_return_vtable": "0x63f9c18",
     "returns_vtable": "0x63f8f58",
     "slot_offset": "0x270"
    },
    "groups": 15,
-   "identity": "one concrete type implementing the shared Error-subtrait (see big_trait_layout); the trait's source name is not in the binary",
+   "identity": "one instance of the vendored anyhow error box (see big_trait_layout); its payload type is not named here",
    "self_align": 8,
    "self_size": 64,
    "slots": {
@@ -721,91 +776,116 @@
   {
    "body": "0x15e12a0",
    "body_bytes": 234,
-   "pattern": "saves (rdi, rsi) on the stack, allocates 8 bytes, then stores the (data, vtable) pair with one MOVAPS store; six of the seven sites' instruction streams also free a previous pair's contents through the shared dealloc slot",
+   "io_vtable": "0x63f8f58",
+   "pattern": "boxes the io error passed in rsi (8-byte allocation), drops and frees the pair already held at rdi when it is non-null, then writes data at +0 and the vtable at +0x8 with two 8-byte moves; the second site is the same write on the unwind path",
    "sites": [
-    "0x15e143f",
-    "0x15e15db"
+    "0x15e1315",
+    "0x15e1354"
    ]
   },
   {
    "body": "0x1741d30",
    "body_bytes": 269,
-   "pattern": "saves (rdi, rsi) on the stack, allocates 8 bytes, then stores the (data, vtable) pair with one MOVAPS store; six of the seven sites' instruction streams also free a previous pair's contents through the shared dealloc slot",
+   "io_vtable": "0x640e4e0",
+   "pattern": "boxes the io error passed in rsi (8-byte allocation), drops and frees the pair already held at rdi when it is non-null, then writes data at +0 and the vtable at +0x8 with two 8-byte moves; the second site is the same write on the unwind path",
    "sites": [
-    "0x1741f47",
-    "0x174201b"
+    "0x1741da9",
+    "0x1741e07"
    ]
   },
   {
    "body": "0x2cca8d0",
    "body_bytes": 269,
-   "pattern": "saves (rdi, rsi) on the stack, allocates 8 bytes, then stores the (data, vtable) pair with one MOVAPS store; six of the seven sites' instruction streams also free a previous pair's contents through the shared dealloc slot",
+   "io_vtable": "0x644e600",
+   "pattern": "boxes the io error passed in rsi (8-byte allocation), drops and frees the pair already held at rdi when it is non-null, then writes data at +0 and the vtable at +0x8 with two 8-byte moves; the second site is the same write on the unwind path",
    "sites": [
-    "0x2cca9a6",
-    "0x2ccaa71"
+    "0x2cca949",
+    "0x2cca9a7"
    ]
   },
   {
    "body": "0x2ccaaf0",
    "body_bytes": 269,
-   "pattern": "saves (rdi, rsi) on the stack, allocates 8 bytes, then stores the (data, vtable) pair with one MOVAPS store; six of the seven sites' instruction streams also free a previous pair's contents through the shared dealloc slot",
+   "io_vtable": "0x644e600",
+   "pattern": "boxes the io error passed in rsi (8-byte allocation), drops and frees the pair already held at rdi when it is non-null, then writes data at +0 and the vtable at +0x8 with two 8-byte moves; the second site is the same write on the unwind path",
    "sites": [
-    "0x2ccaba3",
-    "0x2ccac83"
+    "0x2ccab69",
+    "0x2ccabc7"
    ]
   },
   {
    "body": "0x2e73c80",
    "body_bytes": 269,
-   "pattern": "saves (rdi, rsi) on the stack, allocates 8 bytes, then stores the (data, vtable) pair with one MOVAPS store; six of the seven sites' instruction streams also free a previous pair's contents through the shared dealloc slot",
+   "io_vtable": "0x6455a88",
+   "pattern": "boxes the io error passed in rsi (8-byte allocation), drops and frees the pair already held at rdi when it is non-null, then writes data at +0 and the vtable at +0x8 with two 8-byte moves; the second site is the same write on the unwind path",
    "sites": [
-    "0x2e73d64",
-    "0x2e73e3b"
+    "0x2e73cf9",
+    "0x2e73d57"
    ]
   },
   {
    "body": "0x2e7db50",
    "body_bytes": 3229,
-   "pattern": "saves (rdi, rsi) on the stack, allocates 8 bytes, then stores the (data, vtable) pair with one MOVAPS store; six of the seven sites' instruction streams also free a previous pair's contents through the shared dealloc slot",
+   "io_vtable": "0x645b320",
+   "pattern": "fills a failed result at the out pointer: 1 at +0, the message (ptr, len) at +0x8, the boxed io error at +0x18 and its vtable at +0x20; no previous pair is freed",
    "sites": [
-    "0x2e7dc9e",
-    "0x2e7dd73"
+    "0x2e7dcf5",
+    "0x2e7e063"
    ]
   },
   {
    "body": "0x2e86150",
    "body_bytes": 265,
-   "pattern": "saves (rdi, rsi) on the stack, allocates 8 bytes, then stores the (data, vtable) pair with one MOVAPS store; six of the seven sites' instruction streams also free a previous pair's contents through the shared dealloc slot",
+   "io_vtable": "0x645b320",
+   "pattern": "boxes the io error passed in rsi (8-byte allocation), drops and frees the pair already held at rdi when it is non-null, then writes data at +0 and the vtable at +0x8 with two 8-byte moves; the second site is the same write on the unwind path",
    "sites": [
-    "0x2e86177",
-    "0x2e86271"
+    "0x2e861c5",
+    "0x2e86223"
    ]
   }
  ],
  "xref_evidence": [
   {
-   "inside_body": "0x2e7db50",
-   "note": "the hyper-fork connect pair-store body also constructs this trait object",
-   "site": "0x2e7e54a",
+   "group": 6,
+   "inside_body": "0x2a01c30",
+   "note": "pair-return body of this group; the only rip-relative reference to the vtable",
+   "site": "0x2a01c33",
    "vtable": "0x6444b60"
   },
   {
-   "inside_body": "0x2e7db50",
-   "note": "second construction site in the same body",
-   "site": "0x2e7e6c2",
-   "vtable": "0x6444b60"
+   "group": 1,
+   "inside_body": "0x4302ff0",
+   "note": "pair-return body of this group; the only rip-relative reference to the vtable",
+   "site": "0x4302ff3",
+   "vtable": "0x64845c0"
   },
   {
-   "inside_body": "0x2e86150",
-   "note": "the 0x2e86150 pair-store body also constructs this trait object",
-   "site": "0x2e861ec",
-   "vtable": "0x6444b60"
+   "group": 0,
+   "inside_body": "0x4747150",
+   "note": "pair-return body of this group; the only rip-relative reference to the vtable",
+   "site": "0x4747153",
+   "vtable": "0x6494f80"
   },
   {
-   "inside_body": "0x3f8bba0",
-   "note": "sibling vtable (same delegation-shim prefix, 80-byte Self) constructed in a body whose panic Location is z_vendor/tokio-openssl/src/lib.rs:752",
-   "site": "0x3f8bd8e",
-   "vtable": "0x6444980"
+   "group": 0,
+   "inside_body": "0x4775a70",
+   "note": "pair-return body of this group; the only rip-relative reference to the vtable",
+   "site": "0x4775a73",
+   "vtable": "0x6496a80"
+  },
+  {
+   "group": 4,
+   "inside_body": "0x4ecdf50",
+   "note": "pair-return body of this group; the only rip-relative reference to the vtable",
+   "site": "0x4ecdf53",
+   "vtable": "0x649e3f0"
+  },
+  {
+   "group": 9,
+   "inside_body": "0x14cb9b0",
+   "note": "pair-return body of this group; the only rip-relative reference to the vtable",
+   "site": "0x14cb9b3",
+   "vtable": "0x63fa140"
   }
  ]
 }

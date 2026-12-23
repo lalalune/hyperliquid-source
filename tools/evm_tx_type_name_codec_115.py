@@ -592,7 +592,8 @@ def inner_stub(mark, err, fail):
                 machine.store(out + 8 * k, v, 8)
             return out
         cap, ptr, ln = machine.load(vec, 8), machine.load(vec + 8, 8), machine.load(vec + 16, 8)
-        machine.store(vec, appended_cap(cap, ln, mark), 8)
+        # A damaged image can leave len > cap here; the comparison reports it.
+        machine.store(vec, max(cap, ln + len(mark)), 8)
         for k, b in enumerate(mark):
             machine.store(ptr + ln + k, b, 1)
         machine.store(vec + 16, ln + len(mark), 8)
