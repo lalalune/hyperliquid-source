@@ -181,6 +181,16 @@ fn variant_table_matches_the_derived_arms() {
             // later VTG replays bind previously unknown
             // descriptors to their visit and create methods.
             let kind = match (parts[1], kind) {
+                ("0x6493f88", PFieldKind::Unmapped) => PFieldKind::InlineChoice,
+                ("0x6493e70", PFieldKind::Unmapped) => PFieldKind::ThreeWay,
+                ("0x648f8d8", PFieldKind::Unmapped) => PFieldKind::InnerVote,
+                ("0x64940f0", PFieldKind::Unmapped) => PFieldKind::OptionalVote,
+
+                ("0x6493f60", PFieldKind::Unmapped) => PFieldKind::BalanceChoice,
+                ("0x6494050", PFieldKind::Unmapped) => PFieldKind::Group48,
+                ("0x6494078", PFieldKind::Unmapped) => PFieldKind::MapBytesGroup,
+                ("0x64940a0", PFieldKind::Unmapped) => PFieldKind::MapTagGroup,
+
                 ("0x6493dd0", PFieldKind::Unmapped) => PFieldKind::Group104,
                 ("0x6493df8", PFieldKind::Unmapped) => PFieldKind::Group56,
                 ("0x6494028", PFieldKind::Unmapped) => PFieldKind::Group168,
@@ -215,9 +225,8 @@ fn variant_table_matches_the_derived_arms() {
                 table_kinds[index], kind,
                 "variant {variant:#x} field {index}"
             );
-            if kind.is_mapped() {
-                assert_eq!(Some(parse_hex(parts[3])), kind.size(), "{field}");
-            }
+            assert!(kind.is_mapped(), "{field}");
+            assert_eq!(Some(parse_hex(parts[3])), kind.size(), "{field}");
             if let Some(width) = kind.width() {
                 assert_eq!(parse_hex(parts[3]), width);
             }
@@ -257,11 +266,11 @@ fn slot32_trackers_with_p_match_the_emulated_oracle() {
 }
 
 #[test]
-fn unmapped_and_malformed_values_are_rejected() {
+fn invalid_variants_and_malformed_values_are_rejected() {
     assert_eq!(VtgP::new(114, vec![]), Err(VtgPError::UnknownVariant(114)));
     assert_eq!(
         VtgP::new(P_DATAFUL_VARIANT, values(vec![vec![0; 0xf0]])),
-        Err(VtgPError::Unmapped {
+        Err(VtgPError::FieldShape {
             variant: 0x4d,
             field: 0
         })
@@ -587,4 +596,89 @@ fn nested_lists_check_count_and_inner_type() {
             .is_err()
         );
     }
+}
+
+#[test]
+fn choice_fields_have_disjoint_shapes() {
+    for index in [3, 4] {
+        assert!(VtgP::new(0x4b, vec![PField::Alternative(index, vec![])]).is_ok());
+        assert!(
+            VtgP::new(
+                0x4b,
+                vec![PField::Alternative(index, vec![PField::Value(vec![1])])]
+            )
+            .is_err()
+        );
+    }
+    for index in [0, 1, 2, 5, 6, 255] {
+        assert!(VtgP::new(0x4b, vec![PField::Alternative(index, vec![])]).is_err());
+    }
+    assert!(
+        VtgP::new(
+            0x4b,
+            vec![PField::Alternative(2, vec![PField::Map(vec![])])]
+        )
+        .is_ok()
+    );
+    assert!(
+        VtgP::new(
+            0x4b,
+            vec![PField::Alternative(2, vec![PField::Value(vec![0; 32])])]
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn inner_votes_require_checked_vote_streams() {
+    use node115_abci::abci_hash::{validator_vote_key::VoteKey, vtg_tracker::VoteProjection};
+    let vote = PField::Vote(VoteProjection::new(&VoteKey::V4(42, "a")).unwrap());
+    assert!(VtgP::new(0x54, vec![vote.clone()]).is_ok());
+    assert!(VtgP::new(0x5e, vec![vote.clone()]).is_err());
+    assert!(VtgP::new(0x54, vec![PField::Value(vec![0; 176])]).is_err());
+    assert!(
+        VtgP::new(
+            0x5e,
+            vec![PField::Alternative(
+                1,
+                vec![PField::Alternative(5, vec![vote])]
+            )]
+        )
+        .is_ok()
+    );
+    assert!(VtgP::new(0x5e, vec![PField::Alternative(1, vec![])]).is_err());
+}
+
+#[test]
+fn low_word_switch_defines_every_payload_child_exactly_once() {
+    let mut children = Vec::new();
+    for tag in 0..18 {
+        let arm = PFieldKind::InlineChoice.alternative(tag).unwrap();
+        assert_eq!(arm.discriminant, 38);
+        for &(child, offset, kind) in arm.fields {
+            children.push(child);
+            assert!(offset + kind.size().unwrap() <= 240);
+        }
+        assert!(VtgP::new(P_DATAFUL_VARIANT, vec![PField::Alternative(tag, vec![])]).is_err());
+    }
+    assert_eq!(children, (0..38).collect::<Vec<_>>());
+    assert!(PFieldKind::InlineChoice.alternative(18).is_none());
+}
+
+#[test]
+fn list_visitors_reject_incomplete_or_invalid_columns_before_reduction() {
+    use PFieldKind::{Address, Tag4};
+    use node115_abci::abci_hash::vtg_tracker::reduce_field_lists;
+    let address = Some(PField::Value(vec![3; 20]));
+    let ordinal = Some(PField::Value(vec![2]));
+    let good = [address.clone(), ordinal.clone()];
+    for bad in [
+        [address.clone(), None],
+        [None, ordinal.clone()],
+        [Some(PField::Value(vec![0; 19])), ordinal],
+        [address, Some(PField::Value(vec![4]))],
+    ] {
+        assert!(reduce_field_lists([Address, Tag4], [good.clone(), bad]).is_none());
+    }
+    assert!(reduce_field_lists([Address, Tag4], [good]).is_some());
 }

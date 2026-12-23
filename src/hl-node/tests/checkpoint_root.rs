@@ -1396,34 +1396,35 @@ fn signature_tracker_rejects_a_partial_corrupt_or_aliased_allocation() {
     check_missing(tracker_report(&image, &buffers));
 }
 
+fn tracker_leaf(
+    raw: &mut Vec<u8>,
+    stride: usize,
+    head: usize,
+    count_at: usize,
+    size: usize,
+    columns: [(usize, usize, usize); 2],
+) {
+    let n = raw.len() / stride;
+    let mut node = vec![0; size];
+    node[count_at..count_at + 2].copy_from_slice(&(n as u16).to_le_bytes());
+    for i in 0..n {
+        let r = &raw[((i + head) % n) * stride..];
+        for (src, start, width) in columns {
+            let dst = start + i * width;
+            node[dst..dst + width].copy_from_slice(&r[src..src + width]);
+        }
+    }
+    *raw = node;
+}
+
 // Repack the preserved ring oracle into the distinct #115 leaf columns,
 // from the innermost map outwards. Addresses also appear in two quorum
 // records, with ownership independent of the vote's address collection.
 fn signature_trees(image: &mut [u8], base: usize, mask: u8) -> Vec<Vec<u8>> {
     let mut b = signature_inputs(image, base);
-    fn leaf(
-        raw: &mut Vec<u8>,
-        stride: usize,
-        head: usize,
-        count_at: usize,
-        size: usize,
-        columns: [(usize, usize, usize); 2],
-    ) {
-        let n = raw.len() / stride;
-        let mut node = vec![0; size];
-        node[count_at..count_at + 2].copy_from_slice(&(n as u16).to_le_bytes());
-        for i in 0..n {
-            let r = &raw[((i + head) % n) * stride..];
-            for (src, start, width) in columns {
-                let dst = start + i * width;
-                node[dst..dst + width].copy_from_slice(&r[src..src + width]);
-            }
-        }
-        *raw = node;
-    }
     let tag = 1 << 63;
     if mask & 1 != 0 {
-        leaf(
+        tracker_leaf(
             &mut b[3],
             104,
             0,
@@ -1439,7 +1440,7 @@ fn signature_trees(image: &mut [u8], base: usize, mask: u8) -> Vec<Vec<u8>> {
         (8, 8, 5, 144, 0, 1),
     ] {
         if mask & flag != 0 {
-            leaf(
+            tracker_leaf(
                 &mut b[id - 1],
                 96,
                 head,
@@ -1451,7 +1452,7 @@ fn signature_trees(image: &mut [u8], base: usize, mask: u8) -> Vec<Vec<u8>> {
         }
     }
     if mask & 16 != 0 {
-        leaf(
+        tracker_leaf(
             &mut b[2],
             96,
             0,
@@ -1462,11 +1463,11 @@ fn signature_trees(image: &mut [u8], base: usize, mask: u8) -> Vec<Vec<u8>> {
         map_descriptor(&mut b[1], 88, tag, 3, 0, 1);
     }
     if mask & 32 != 0 {
-        leaf(&mut b[1], 80, 1, 0x37a, 0x380, [(0, 8, 8), (8, 0x60, 72)]);
+        tracker_leaf(&mut b[1], 80, 1, 0x37a, 0x380, [(0, 8, 8), (8, 0x60, 72)]);
         map_descriptor(image, base + 24, tag, 2, 0, 2);
     }
     if mask & 64 != 0 {
-        leaf(&mut b[8], 24, 1, 0xe6, 0xe8, [(0, 8, 8), (8, 0x60, 12)]);
+        tracker_leaf(&mut b[8], 24, 1, 0xe6, 0xe8, [(0, 8, 8), (8, 0x60, 12)]);
         map_descriptor(image, base + 96, tag, 9, 0, 2);
     }
     b
@@ -1851,62 +1852,68 @@ mod vtg_fixture {
     }
 
     #[test]
-    fn unavailable_vtg_variants_and_short_outer_buffers_keep_the_tracker_missing() {
+    fn action_child_twenty_matches_all_119_preserved_p_cases() {
+        let mut checked = 0;
+        for line in VARIANTS.lines().filter(|l| l.starts_with("p\t")) {
+            let row: Vec<_> = line.split('\t').collect();
+            let mut inputs = Inputs {
+                tree: false,
+                parts: vec![],
+            };
+            let mut rows = vec![];
+            for spec in row[1].split(';') {
+                let mut b = [0; 328];
+                candidate(&mut b[16..256], spec, &mut inputs);
+                rows.extend_from_slice(&b);
+            }
+            let n = (rows.len() / 328) as u64;
+            inputs.parts.push(rows);
+            let mut schedule = vec![0; 40];
+            set_descriptor(&mut schedule, 16, n, inputs.parts.len() as u64, n);
+            inputs.parts.push(schedule);
+            let mut image = compact_image();
+            map_descriptor(&mut image, 0x40c0, 1, inputs.parts.len() as u64, 0, 1);
+            let report = tracker_report(&image, &inputs.parts);
+            let mut node = captured(&report, 41);
+            for idx in [0, 1, 0, 1, 20] {
+                let ReductionNode::Nested(children) = node else {
+                    panic!("missing delayed P branch")
+                };
+                node = &children.iter().find(|c| c.index == idx).unwrap().value;
+            }
+            check(node, &row[2..]);
+            checked += 1;
+        }
+        assert_eq!(checked, 119);
+    }
+
+    #[test]
+    fn low_word_vtg_variants_and_invalid_outer_inputs_are_distinguished() {
         let mut image = compact_image();
         map_descriptor(&mut image, BASE + 24, 1, 7, 0, 1);
         let mut record = vec![0; 0x110];
-        let mut unmapped = 0;
-        for (tag, arm) in ARMS.lines().skip(1).enumerate() {
-            // The newer VTG oracles cover these table gaps
-            // both as candidates and as keys, including invalid tags.
-            if matches!(
-                tag,
-                0x02 | 0x06
-                    | 0x20
-                    | 0x22
-                    | 0x57
-                    | 0x1e
-                    | 0x56
-                    | 0x0a
-                    | 0x16
-                    | 0x24
-                    | 0x07
-                    | 0x08
-                    | 0x0c
-                    | 0x0e
-                    | 0x10
-                    | 0x11
-                    | 0x46
-                    | 0x47
-                    | 0x5c
-                    | 0x3a
-                    | 0x48
-                    | 0x50
-                    | 0x52
-                    | 0x5d
-                    | 0x63
-                    | 0x68
-                    | 0x6a
-                    | 0x6e
-            ) {
-                assert!(arm.contains(":unmapped:"));
-                continue;
-            }
-            if arm.contains(":unmapped:") {
-                named(&mut record, 0, &(0x14 + tag as u64).to_le_bytes());
-                assert!(
-                    with_buffers(&image, &[(7, &record)])
-                        .slots()
-                        .nth(32)
-                        .unwrap()
-                        .capture
-                        .is_none()
-                );
-                unmapped += 1;
-            }
+        // The later oracle packets supply positive cases for every
+        // historical gap, including the below-0x14 alternative.
+        assert_eq!(
+            ARMS.lines()
+                .skip(1)
+                .filter(|line| line.contains(":unmapped:"))
+                .count(),
+            34
+        );
+        for tag in 0u64..0x14 {
+            named(&mut record, 0, &tag.to_le_bytes());
+            assert!(
+                with_buffers(&image, &[(7, &record)])
+                    .slots()
+                    .nth(32)
+                    .unwrap()
+                    .capture
+                    .is_some(),
+                "word {tag:#x}"
+            );
         }
-        assert_eq!(unmapped, 6);
-        for tag in [0u64, 0x13, 0x87, u64::MAX] {
+        for tag in [0x61u64, 0x87, u64::MAX] {
             named(&mut record, 0, &tag.to_le_bytes());
             assert!(
                 with_buffers(&image, &[(7, &record)])
@@ -3168,6 +3175,61 @@ fn delayed_actions_mix_supported_variants_without_renumbering_or_reordering_tags
         (5, word(bits)),
     ]);
     assert_eq!(captured(&report, 41), &expected);
+    for mask in 1..8 {
+        let mut tree_image = image.clone();
+        let mut data = vec![
+            schedule.to_vec(),
+            amounts.to_vec(),
+            dates.to_vec(),
+            records.clone(),
+        ];
+        for (i, (stride, count, size, slots)) in [
+            (40, 0x196, 0x198, [(0, 0x110, 12), (16, 8, 24)]),
+            (32, 0x13e, 0x140, [(0, 0x60, 20), (24, 8, 8)]),
+            (32, 0x16a, 0x170, [(0, 8, 20), (20, 0xe4, 12)]),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            if mask & (1 << i) != 0 {
+                tracker_leaf(&mut data[i], stride, 1, count, size, slots);
+                map_descriptor(&mut tree_image, base + i * 32, 1 << 63, i as u64 + 1, 0, 2);
+                let mut short = data.clone();
+                short[i].pop();
+                assert!(
+                    tracker_report(&tree_image, &short)
+                        .slots()
+                        .nth(41)
+                        .unwrap()
+                        .capture
+                        .is_none()
+                );
+                let mut wrong = data.clone();
+                wrong[i][count] = 3;
+                assert!(
+                    tracker_report(&tree_image, &wrong)
+                        .slots()
+                        .nth(41)
+                        .unwrap()
+                        .capture
+                        .is_none()
+                );
+                let mut duplicate = data.clone();
+                let (_, start, width) = slots[0];
+                duplicate[i].copy_within(start..start + width, start + width);
+                assert!(
+                    tracker_report(&tree_image, &duplicate)
+                        .slots()
+                        .nth(41)
+                        .unwrap()
+                        .capture
+                        .is_none()
+                );
+            }
+        }
+        let mixed = tracker_report(&tree_image, &data);
+        assert_eq!(captured(&mixed, 41), &expected, "mask {mask}");
+    }
     for bad in [
         read(&schedule[..79], &amounts, &dates, &records),
         read(&schedule, &amounts[..63], &dates, &records),
@@ -3188,9 +3250,53 @@ fn delayed_actions_mix_supported_variants_without_renumbering_or_reordering_tags
                 .is_none()
         );
     }
+    let supported = [
+        0, 1, 5, 6, 7, 8, 11, 15, 19, 22, 26, 29, 31, 32, 33, 34, 38, 40, 42, 44, 47, 48, 49, 51,
+        53, 54, 55, 57, 58, 61, 62, 63, 64, 69, 70, 72, 73, 74, 76, 80, 81, 82, 85, 88,
+    ];
+    let supported = [
+        0, 1, 5, 6, 7, 8, 11, 15, 19, 22, 23, 26, 29, 31, 32, 33, 34, 38, 40, 42, 43, 44, 45, 47,
+        48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 60, 61, 62, 63, 64, 66, 67, 69, 70, 71, 72, 73, 74,
+        76, 77, 78, 80, 81, 82, 83, 85, 88,
+    ];
+    let supported = [
+        0, 1, 5, 6, 7, 8, 11, 15, 16, 19, 22, 23, 26, 29, 30, 31, 32, 33, 34, 38, 40, 41, 42, 43,
+        44, 45, 46, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 60, 61, 62, 63, 64, 66, 67, 69, 70,
+        71, 72, 73, 74, 76, 77, 78, 80, 81, 82, 83, 85, 86, 87, 88,
+    ];
+    let supported = [
+        0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 16, 19, 22, 23, 26, 29, 30, 31, 32, 33, 34, 38,
+        40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 60, 61, 62, 63, 64,
+        66, 67, 69, 70, 71, 72, 73, 74, 76, 77, 78, 80, 81, 82, 83, 85, 86, 87, 88,
+    ];
+    let supported = [
+        0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 16, 19, 22, 23, 24, 25, 26, 29, 30, 31, 32, 33,
+        34, 36, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 60, 61,
+        62, 63, 64, 66, 67, 69, 70, 71, 72, 73, 74, 76, 77, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88,
+        89,
+    ];
+    let supported = [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 19, 22, 23, 24, 25, 26, 29, 30,
+        31, 32, 33, 34, 36, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57,
+        58, 60, 61, 62, 63, 64, 66, 67, 69, 70, 71, 72, 73, 74, 76, 77, 78, 79, 80, 81, 82, 83, 85,
+        86, 87, 88, 89,
+    ];
+    let supported = [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 19, 22, 23, 24, 25, 26, 29, 30,
+        31, 32, 33, 34, 36, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56,
+        57, 58, 60, 61, 62, 63, 64, 66, 67, 69, 70, 71, 72, 73, 74, 76, 77, 78, 79, 80, 81, 82, 83,
+        85, 86, 87, 88, 89,
+    ];
+    // Other actions with independent positive collector fixtures.
+    let supported = [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 19, 22, 23, 24, 25, 26, 29,
+        30, 31, 32, 33, 34, 36, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55,
+        56, 57, 58, 60, 61, 62, 63, 64, 66, 67, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81,
+        82, 83, 85, 86, 87, 88, 89,
+    ];
     for raw in (0x86..0x86 + 92)
-        .filter(|n| !tags.contains(&(n - 0x86)))
-        .chain([0u64, 0x85, 0x86 + 92, u64::MAX])
+        .filter(|n| !tags.contains(&(n - 0x86)) && !supported.contains(&(n - 0x86)))
+        .chain([0x61u64, 0x86 + 92, u64::MAX])
     {
         records[16..24].copy_from_slice(&raw.to_le_bytes());
         assert!(

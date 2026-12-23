@@ -1,0 +1,20 @@
+control first Reserves 4023 c0bb5e94f22ffb22
+0x1f79e50 4023 struct Reserves
+  only here 0x2c7cf30 <<at_1f79e50::Reserves as Deserialize>::__Visitor as Expected>::fmt
+  only here 0x1d772e0 <Deserializer<StrRead>>::deserialize_number::<<u64 as Deserialize>::PrimitiveVisitor>
+  only here 0x2446d20 <IntoIter<u64, [u64; 22: usize]>>::dying_next
+  only here 0x2d86d50 <SmallMap<u64, [u64; 22: usize]> as Deserialize>::deserialize::<&mut Deserializer<StrRead>>
+  only here 0x1d93090 drop_in_place::<Result<at_1f79e50::Reserves, Error>>
+  only here 0x1d95980 drop_in_place::<SmallMap<u64, [u64; 22: usize]>>
+  calls and tables 63 agree with the older packet 20
+  raw 3718 outside 3699 of 81 fields; unwind and LSDA equal; moved operands 79
+control second Reserves 4037 cda8f7e7b6a1f85c
+0x40fc190 4021 struct Reserves
+  only here 0x36cd490 <<at_40fc190::Reserves as Deserialize>::__Visitor as Expected>::fmt
+  only here 0x3ef2dc0 <Deserializer<StrRead>>::deserialize_number::<<u64 as Deserialize>::PrimitiveVisitor>
+  only here 0x390e540 <IntoIter<u64, [u64; 22: usize]>>::dying_next
+  only here 0x3c75e50 <SmallMap<u64, [u64; 22: usize]> as Deserialize>::deserialize::<&mut Deserializer<StrRead>>
+  only here 0x3f1b810 drop_in_place::<Result<at_40fc190::Reserves, Error>>
+  only here 0x3f1e9b0 drop_in_place::<SmallMap<u64, [u64; 22: usize]>>
+  calls and tables 63 agree with the older packet 20
+  raw 3709 outside 3697 of 81 fields; unwind and LSDA equal; moved operands 79
