@@ -31,7 +31,7 @@ run("python3", "-B", rel+"/rebuild.py", "--build", DIR/"probe")
 run("python3", "-B", rel+"/rebuild.py")
 run("python3", "-B", "-m", "unittest", "tests.test_node115_alloc_p04_tree_remove")
 
-print("== codegen-unit sweep: length of BTreeMap::remove per row (node: c104 630 bytes at 0x51d5130 and 0x51d5d20; c168 444 bytes at 0x51d6870)")
+print("== codegen-unit sweep: length of BTreeMap::remove per row (node: c104 630 bytes at 0x51d5130 and 0x51d5d20; c168 444 bytes at 0x51d6870; u272 398 bytes at 0x51d58b0)")
 for units in (1, 2, 3, 4, 5, 6, 7, 8, 16):
     copy = DIR/f"cgu{units}"
     shutil.rmtree(copy, ignore_errors=True)
@@ -43,12 +43,12 @@ for units in (1, 2, 3, 4, 5, 6, 7, 8, 16):
     env = {**os.environ, "CARGO_TARGET_DIR": str(copy/"t"), "RUSTFLAGS": "-Csymbol-mangling-version=v0 -Csave-temps"}
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--locked", "--bins"], cwd=copy, env=env, check=True,
                    capture_output=True)
-    for row in ("c104", "c168"):
+    for row in ("c104", "c168", "u272"):
         sizes = set()
         for obj in sorted((copy/"t/release/deps").glob(f"l1map_operations_{row}-*.o")):
             for line in subprocess.run(["nm", "-S", "--defined-only", obj], capture_output=True, text=True).stdout.splitlines():
                 f = line.split()
-                if len(f) == 4 and "8BTreeMapy" in f[3] and "E6remove" in f[3] and "OccupiedEntry" not in f[3]:
+                if len(f) == 4 and "8BTreeMap" in f[3] and "E6remove" in f[3] and "OccupiedEntry" not in f[3]:
                     sizes.add(int(f[1], 16))
         print("codegen-units", units, row, "BTreeMap::remove", *sorted(sizes) or ["inlined"])
     shutil.rmtree(copy)
