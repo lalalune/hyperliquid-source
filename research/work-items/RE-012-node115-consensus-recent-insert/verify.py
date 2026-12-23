@@ -1,9 +1,9 @@
 """Check the committed compiled functions against node #115 (offline, no build).
 
-verify.py          compare with hashes/records.json and small/records.json
+verify.py          compare with hashes/, small/ and addrs/records.json
 verify.py --write  regenerate them
 
-Each instance is a separate bin crate of one cargo build (hashes, small), extracted
+Each instance is a separate bin crate of one cargo build (hashes, small, addrs), extracted
 into its own directory, because the two crates share symbol names (std, jemalloc).
 """
 import collections, hashlib, json, sys
@@ -74,8 +74,8 @@ def one(T, sub):
 
 def main():
     T = Target()
-    got = [r for sub in ('hashes', 'small') for r in one(T, sub)]
-    print('functions', len(got), 'of 2 bytes', sum(r['end'] - r['start'] for r in got))
+    got = [r for sub in ('hashes', 'small', 'addrs') for r in one(T, sub)]
+    print('functions', len(got), 'of 3 bytes', sum(r['end'] - r['start'] for r in got))
     print('ok')
 
 

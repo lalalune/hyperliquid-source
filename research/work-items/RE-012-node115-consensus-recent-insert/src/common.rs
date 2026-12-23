@@ -1,12 +1,11 @@
 // Recent<K, V>: a bounded insertion-ordered cache over the node L1Map (consensus).
 // Node #115 instances: Recent::insert 0x2cacdb0 (K = u64, V = [u64; 4]; called with
-// Location node/src/consensus/mempool.rs:826:44) and 0x2cad590 (K = u64, V = [u32; 3];
-// node/src/consensus/state.rs:682:39). Each bin crate builds one instance.
+// Location node/src/consensus/mempool.rs:826:44), 0x2cad590 (K = u64, V = [u32; 3];
+// node/src/consensus/state.rs:682:39) and 0x2cad030 (K = ([u8; 20], u64), V = [u64; 4];
+// node/src/consensus/mempool.rs:517:47). Each bin crate builds one instance.
 use std::collections::VecDeque;
 use std::hint::black_box;
-#[path = "l1_map.rs"]
-mod l1_map;
-use l1_map::{Entry, L1Map};
+use up::l1_map::{Entry, L1Map};
 
 #[global_allocator]
 static ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
@@ -18,8 +17,9 @@ pub struct Recent<K, V> {
 }
 
 impl<K: Ord + Clone, V> Recent<K, V> {
-    fn put(&mut self, k: K, v: V) -> bool {
-        match self.map.entry(k) {
+    #[track_caller]
+    pub fn insert(&mut self, k: K, v: V) {
+        let fresh = match self.map.entry(k.clone()) {
             Entry::Occupied(e) => {
                 *e.into_mut() = v;
                 false
@@ -28,12 +28,8 @@ impl<K: Ord + Clone, V> Recent<K, V> {
                 e.insert(v);
                 true
             }
-        }
-    }
-
-    #[track_caller]
-    pub fn insert(&mut self, k: K, v: V) {
-        if self.put(k.clone(), v) {
+        };
+        if fresh {
             self.keys.push_back(k);
             self.trim();
         } else {
@@ -44,14 +40,14 @@ impl<K: Ord + Clone, V> Recent<K, V> {
     fn trim(&mut self) {
         while self.keys.len() > self.limit {
             let k = self.keys.pop_front().unwrap();
-            self.map.remove(&k);
+            self.map.remove(&{ k });
         }
     }
 }
 
 // Build device: the probe roots. entry/remove keep their own users (as in the node, where
-// other consensus code uses the same map types), and up::push instantiates
-// VecDeque<u64>::grow in an upstream crate, which the node calls through the GOT.
+// other consensus code uses the same map types). up::push and up::push2 instantiate
+// VecDeque::push_back (and grow) in the upstream crate; the node calls grow through the GOT.
 macro_rules! inst {
     ($name:ident: $k:ty, $v:ty) => {
         #[allow(non_snake_case)]
