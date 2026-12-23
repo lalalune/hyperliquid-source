@@ -101,7 +101,7 @@ pub mod sub {
 pub mod w {
     use serde::Serialize;
     macro_rules! plain { ($($n:ident: $($f:ident)*;)*) => { $(#[derive(Serialize, Default, Clone, PartialEq, Eq, PartialOrd, Ord)] pub struct $n { $(pub $f: u64),* })* } }
-    plain! { W1: a; W2: a b; W5: a b c d e; W10: a b c d e f g h i j; W11: a b c d e f g h i j k; W16: a b c d e f g h i j k l m n o p; W3: a b c; W4: a b c d; W6: a b c d e f; W8: a b c d e f g h; W13: a b c d e f g h i j k l m;
+    plain! { W9: a b c d e f g h i; W12: a b c d e f g h i j k l; W14: a b c d e f g h i j k l m n; W1: a; W2: a b; W5: a b c d e; W10: a b c d e f g h i j; W11: a b c d e f g h i j k; W16: a b c d e f g h i j k l m n o p; W3: a b c; W4: a b c d; W6: a b c d e f; W8: a b c d e f g h; W13: a b c d e f g h i j k l m;
              W18: a b c d e f g h i j k l m n o p q r; W22: a b c d e f g h i j k l m n o p q r s t u v; W25: a b c d e f g h i j k l m n o p q r s t u v w x y; }
     macro_rules! named { ($($n:ident: $($f:ident)*;)*) => { $(#[derive(Serialize, Default, Clone, PartialEq, Eq, PartialOrd, Ord)] pub struct $n { pub name: String, $(pub $f: u64),* })* } }
     named! { S7: a b c d; S10: a b c d e f g; S16: a b c d e f g h i j k l m; S4: a; S6: a b c; S8: a b c d e; S13: a b c d e f g h i j; S18: a b c d e f g h i j k l m n o; S22: a b c d e f g h i j k l m n o p q r s; S25: a b c d e f g h i j k l m n o p q r s t u v; }
