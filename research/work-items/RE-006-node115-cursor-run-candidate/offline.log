@@ -1,0 +1,29 @@
+$ python3 verify.py --rebuild --self-test --listing
+rebuild: 1 bodies identical
+control rejected: flipped body byte: differing bytes changed at 0x22e81c0
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x22e81d0
+control rejected: dropped relocation: differing bytes changed at 0x22e81c0
+control rejected: wrong callee size: callee at 0x22e82aa
+control rejected: wrong callee: destination at 0x22e82aa
+control rejected: duplicate window: duplicate window
+listing 0x22e81c0: 58 differing bytes
+  +0x8b  node115: movaps xmmword ptr [rsp + 0x30], xmm1    build: movaps xmmword ptr [rsp + 0x20], xmm0
+  +0x90  node115: movaps xmmword ptr [rsp + 0x40], xmm2    build: movaps xmmword ptr [rsp + 0x30], xmm1
+  +0x95  node115: movaps xmmword ptr [rsp + 0x50], xmm3    build: movaps xmmword ptr [rsp + 0x40], xmm2
+  +0x9a  node115: movups xmm1, xmmword ptr [r15 + 0x40]    build: movaps xmmword ptr [rsp + 0x50], xmm3
+  +0x9f  node115: movaps xmmword ptr [rsp + 0x60], xmm1    build: movups xmm0, xmmword ptr [r15 + 0x40]
+  +0xa4  node115: mov rdx, qword ptr [r15 + 0x50]          build: movaps xmmword ptr [rsp + 0x60], xmm0
+  +0xa8  node115: mov qword ptr [rsp + 0x70], rdx          build: no instruction boundary here
+  +0xad  node115: movaps xmmword ptr [rsp + 0x20], xmm0    build: mov qword ptr [rsp + 0x70], rdx
+  +0x183  node115: je 0x1a1                                 build: je 0x1a7
+  +0x192  node115: jmp 0x1a1                                build: jmp 0x1a7
+  +0x194  node115: mov rbx, rax                             build: call qword ptr [rip]
+  +0x197  node115: lea rdi, [rsp + 8]                       build: no instruction boundary here
+  +0x19c  node115: call 0x1a110                             build: no instruction boundary here
+  +0x1a1  node115: mov rdi, rbx                             build: no instruction boundary here
+  +0x1a4  node115: call 0x4108890                           build: no instruction boundary here
+  +0x1a9  node115: call qword ptr [rip + 0x41f7151]         build: no instruction boundary here
+exchange: 1 windows, 450 bytes, 372 raw-equal, 58 bytes differ outside relocation fields (same extent, not byte-identical)
+calls: 4, of which 0 reach a callee this build also reproduces
+callees not reproduced here: 0x22feeb0/69 0x2308120/479 0x241a3c0/3287 0x2d36860/3564
