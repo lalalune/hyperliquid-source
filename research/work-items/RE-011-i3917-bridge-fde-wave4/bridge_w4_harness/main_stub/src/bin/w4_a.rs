@@ -21,30 +21,38 @@ impl Align8Bytes32 {
     }
 }
 
-#[inline(never)]
-fn vote_inner_bool(
-    t: &mut TrackerStub,
-    k: u64,
-    v: &Val32,
-    validator: &[u8; 32],
-    validators: &ValidatorsStub,
-) -> Option<VoterSetsA> {
-    black_box((t, k, v, validator, validators));
-    None
-}
+// The two voting callees get a module, and so a codegen unit, of their own. The wrappers then call them
+// without seeing that these stubs cannot unwind, as the #115 exception tables of 0x3f0e920 and 0x3f0eb10
+// require: their first call-site row covers the call at +0x32 (#11364).
+mod inner {
+    use super::*;
 
-#[inline(never)]
-fn vote_inner_val(
-    t: &mut TrackerStub,
-    k: &Align8Bytes32,
-    v: &Val32,
-    validator: &[u8; 32],
-    validators: &ValidatorsStub,
-    extra: u64,
-) -> Option<VoteDecisionWithVal> {
-    black_box((t, k, v, validator, validators, extra));
-    None
+    #[inline(never)]
+    pub(super) fn vote_inner_bool(
+        t: &mut TrackerStub,
+        k: u64,
+        v: &Val32,
+        validator: &[u8; 32],
+        validators: &ValidatorsStub,
+    ) -> Option<VoterSetsA> {
+        black_box((t, k, v, validator, validators));
+        None
+    }
+
+    #[inline(never)]
+    pub(super) fn vote_inner_val(
+        t: &mut TrackerStub,
+        k: &Align8Bytes32,
+        v: &Val32,
+        validator: &[u8; 32],
+        validators: &ValidatorsStub,
+        extra: u64,
+    ) -> Option<VoteDecisionWithVal> {
+        black_box((t, k, v, validator, validators, extra));
+        None
+    }
 }
+use inner::{vote_inner_bool, vote_inner_val};
 
 // 0x3f0e920 (488 B)
 #[inline(never)]
