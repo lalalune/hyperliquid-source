@@ -26,8 +26,8 @@ class DependencyLocations115(unittest.TestCase):
         locations.verify()
         doc = json.loads((PACKET / "records.json").read_text())
         self.assertEqual(len(doc["records"]), 157)
-        self.assertEqual(doc["probe_records"], 47)
-        self.assertEqual(len({(r["file"], r["line"], r["column"]) for r in doc["records"]}), 47)
+        self.assertEqual(doc["probe_records"], 49)
+        self.assertEqual(len({(r["file"], r["line"], r["column"]) for r in doc["records"]}), 49)
 
     def test_probe_source_places_calls(self):
         doc = json.loads((PACKET / "records.json").read_text())
@@ -38,7 +38,7 @@ class DependencyLocations115(unittest.TestCase):
     def test_dependency_tags(self):
         doc = json.loads((PACKET / "records.json").read_text())
         tags = collections.Counter(r["dependency"] for r in doc["records"])
-        self.assertEqual(tags, {"vendored-crates": 113, "rust-std": 18, "rust-alloc": 17, "rust-core": 9})
+        self.assertEqual(tags, {"vendored-crates": 112, "rust-std": 17, "rust-alloc": 17, "rust-core": 11})
         self.assertFalse(any("/base/src/" in r["file"] for r in doc["records"]))
 
     def test_data_windows(self):

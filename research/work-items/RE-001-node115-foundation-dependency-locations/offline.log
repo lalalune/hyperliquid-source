@@ -1,7 +1,10 @@
 $ git rev-parse --short HEAD
-8f6bf19672
+f124689073
 $ rustc +1.95.0 --version
 rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-001-node115-foundation-data-closure/verify.py   (closure before this registration: open targets plus targets covered by these windows)
+o pointer array": 3, ".data.rel.ro str slice array": 98, ".data.rel.ro unrelocated words": 5, ".data.rel.ro vtable-shaped, no drop, not listed": 157, ".got got slot, dynamic symbol": 4, ".got got slot, relative to unregistered code": 9, ".rodata binary": 364, ".rodata text": 709, ".text .text": 2}}
+
 $ python3 research/work-items/RE-001-node115-foundation-dependency-locations/locations.py --scan   (DIR = a new scratch directory)
 0x63f85b0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 621 17
 0x63f85c8 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 569 17
@@ -13,7 +16,6 @@ $ python3 research/work-items/RE-001-node115-foundation-dependency-locations/loc
 0x63fc678 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2022 9
 0x63fd730 rust-std /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/functions.rs 131 29
 0x63fdad0 rust-std /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
-0x63fe278 rust-std /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
 0x63ff260 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
 0x6400090 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/url/src/lib.rs 2865 11
 0x64001a8 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 664 42
@@ -22,6 +24,8 @@ $ python3 research/work-items/RE-001-node115-foundation-dependency-locations/loc
 0x6401bd8 rust-core /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/time.rs 962 23
 0x6402e28 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/subtle/src/lib.rs 701 9
 0x6407830 rust-core /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/fmt/builders.rs 1201 13
+0x6407ac8 rust-core /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/slice/memchr.rs 160 9
+0x6407ae0 rust-core /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/slice/memchr.rs 132 30
 0x6411248 rust-std /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
 0x641f9b0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 621 17
 0x641f9c8 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 569 17
@@ -87,7 +91,6 @@ $ python3 research/work-items/RE-001-node115-foundation-dependency-locations/loc
 0x6473f88 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs 1096 17
 0x6473fa0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs 1716 31
 0x6478240 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
-0x64787c8 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2032 9
 0x64787e0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2022 9
 0x6479740 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1434 17
 0x6479758 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1445 17
@@ -163,7 +166,7 @@ $ python3 research/work-items/RE-001-node115-foundation-dependency-locations/loc
 157 dependency Location records referenced by registered foundation code
 $ python3 research/work-items/RE-001-node115-foundation-dependency-locations/locations.py --build DIR   (DIR = a new scratch directory)
 $ python3 research/work-items/RE-001-node115-foundation-dependency-locations/locations.py --objects DIR   (DIR = a new scratch directory)
-probe Location sections 47 for 157 #115 records
+probe Location sections 49 for 157 #115 records
 $ python3 research/work-items/RE-001-node115-foundation-dependency-locations/locations.py --verify   (DIR = a new scratch directory)
 0x63f85b0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 621 17
 0x63f85c8 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 569 17
@@ -175,7 +178,6 @@ $ python3 research/work-items/RE-001-node115-foundation-dependency-locations/loc
 0x63fc678 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2022 9
 0x63fd730 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/functions.rs 131 29
 0x63fdad0 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
-0x63fe278 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
 0x63ff260 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
 0x6400090 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/url/src/lib.rs 2865 11
 0x64001a8 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 664 42
@@ -184,6 +186,8 @@ $ python3 research/work-items/RE-001-node115-foundation-dependency-locations/loc
 0x6401bd8 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/time.rs 962 23
 0x6402e28 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/subtle/src/lib.rs 701 9
 0x6407830 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/fmt/builders.rs 1201 13
+0x6407ac8 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/slice/memchr.rs 160 9
+0x6407ae0 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/slice/memchr.rs 132 30
 0x6411248 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
 0x641f9b0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 621 17
 0x641f9c8 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 569 17
@@ -249,7 +253,6 @@ $ python3 research/work-items/RE-001-node115-foundation-dependency-locations/loc
 0x6473f88 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs 1096 17
 0x6473fa0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs 1716 31
 0x6478240 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
-0x64787c8 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2032 9
 0x64787e0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2022 9
 0x6479740 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1434 17
 0x6479758 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1445 17
@@ -330,9 +333,7 @@ $ python3 - $P/records.json  (count records by crate directory):
     r = json.load(open(sys.argv[1]))['records']
     c = collections.Counter(x['file'].split('/z_vendor/')[1].split('/')[0] if '/z_vendor/' in x['file'] else x['file'].split('/library/')[1].split('/')[0] for x in r)
     print(sorted(c.items(), key=lambda kv: -kv[1]), sum(c.values()))
-[('serde_json', 73), ('rmp-serde', 18), ('std', 18), ('alloc', 17), ('core', 9), ('serde_core', 7), ('hashbrown-0.15.2', 4), ('serde', 3), ('tokio', 3), ('url', 2), ('chrono', 1), ('subtle', 1), ('parking_lot', 1)] 157
-$ python3 research/work-items/RE-001-node115-foundation-data-closure/verify.py   (closure refreshed after --register)
-$ python3 research/work-items/RE-001-node115-foundation-dependency-locations/locations.py --scan   (rescan: targets now covered by these windows)
-157 dependency Location records referenced by registered foundation code
-$ python3 research/work-items/RE-001-node115-foundation-dependency-locations/locations.py --verify
-157 of 157 records raw-equal, 3768 B
+[('serde_json', 72), ('rmp-serde', 18), ('std', 17), ('alloc', 17), ('core', 11), ('serde_core', 7), ('hashbrown-0.15.2', 4), ('serde', 3), ('tokio', 3), ('url', 2), ('chrono', 1), ('subtle', 1), ('parking_lot', 1)] 157
+$ python3 research/work-items/RE-001-node115-foundation-data-closure/verify.py   (closure after --register)
+": 320, ".data.rel.ro open": 305, ".data.rel.ro vtable": 357, ".got got slot of registered code": 86, ".got open": 13, ".rodata data": 825, ".rodata open": 1073, ".text code": 107, ".text open": 2}, "open_by_kind": {".bss .bss": 5, ".data .data": 33, ".data.rel.ro pointer and word": 42, ".data.rel.ro pointer array": 3, ".data.rel.ro str slice array": 98, ".data.rel.ro unrelocated words": 5, ".data.rel.ro vtable-shaped, no drop, not listed": 157, ".got got slot, dynamic symbol": 4, ".got got slot, relative to unregistered code": 9, ".rodata binary": 364, ".rodata text": 709, ".text .text": 2}}
+
