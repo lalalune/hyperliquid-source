@@ -353,5 +353,40 @@ class Surrogate0645Test(unittest.TestCase):
         self.assertEqual(tool.label_for(_w), 'pred caps asset=1')
 
 
+
+class Surrogate0715Test(unittest.TestCase):
+    def test_refuses_malformed_input_0715(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        class _Harness:
+            def run(self, w):
+                return ('ret', 0)
+        class _Img:
+            blob = bytes(32)
+            def exact_fde(self, va):
+                return va, va
+            def offset(self, va):
+                return 0
+        with self.assertRaisesRegex(ValueError, "make_world"):
+            tool.make_world(tool.Lcg(1), '\ud800')
+        with self.assertRaisesRegex(ValueError, "make_world"):
+            tool.make_world('\ud800', 'pred')
+        with self.assertRaisesRegex(ValueError, "make_edge"):
+            tool.make_edge('\ud800')
+        with self.assertRaisesRegex(ValueError, "run_case"):
+            tool.run_case(_Harness(), '\ud800')
+        with self.assertRaisesRegex(ValueError, "run_case"):
+            tool.run_case(_Harness(), {'kind': '\ud800'})
+        with self.assertRaisesRegex(ValueError, "group_rows"):
+            tool.group_rows(_Img(), '\ud800')
+        with self.assertRaisesRegex(ValueError, "group_rows"):
+            tool.group_rows(_Img(), -1)
+        self.assertEqual(tool.make_world(tool.Lcg(1), 'pred')['kind'], 'pred')
+        self.assertEqual(tool.make_edge(tool.Lcg(2))['kind'], 'pred')
+        self.assertEqual(tool.run_case(_Harness(), {'kind': 'pred'}), ('ret', 0))
+        self.assertEqual(tool.group_rows(_Img(), 5), (5, 5, []))
+
+
 if __name__ == "__main__":
     unittest.main()
