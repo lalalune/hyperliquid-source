@@ -558,6 +558,13 @@ pub enum UnexpectedNumber {
 /// Continue Unexpected::NumberReader on the same input, including whitespace.
 /// Like the native wrong-type path this stops before unrelated trailing bytes.
 pub fn read_unexpected_number(input: &[u8]) -> Result<UnexpectedNumber, Syntax> {
+    number_prefix(input, |_, index, _| Ok(UnexpectedNumber::Fraction(index)))
+}
+
+fn number_prefix(
+    input: &[u8],
+    fraction: impl FnOnce(&[u8], usize, u64) -> Result<UnexpectedNumber, Syntax>,
+) -> Result<UnexpectedNumber, Syntax> {
     use UnexpectedNumber::*;
     let token = skip_space(input);
     let negative = token.starts_with(b"-");
@@ -569,7 +576,7 @@ pub fn read_unexpected_number(input: &[u8]) -> Result<UnexpectedNumber, Syntax> 
     let mut magnitude = u64::from(first - b'0');
     for (index, &byte) in token.iter().enumerate().skip(start + 1) {
         match byte {
-            b'.' => return Ok(Fraction(index)),
+            b'.' => return fraction(token, index, magnitude),
             b'e' | b'E' => return Ok(Exponent(index)),
             b'0'..=b'9' => {
                 if first == b'0' {
@@ -612,4 +619,65 @@ fn unexpected_number_boundaries() {
     assert_eq!(parse(b"18446744073709551616"), Ok(LongInteger(19)));
     assert_eq!(parse(b" -20."), Ok(Fraction(3)));
     assert_eq!(parse(b"0E"), Ok(Exponent(1)));
+}
+
+/// Resolve fractional payloads after NumberReader, stopping at exponents
+/// and long integer continuations. Offsets exclude leading whitespace.
+pub fn read_decimal_payload(input: &[u8]) -> Result<UnexpectedNumber, Syntax> {
+    number_prefix(input, |token, dot, mut magnitude| {
+        let mut end = dot + 1;
+        if !token.get(end).ok_or(Syntax::EofInValue)?.is_ascii_digit() {
+            return Err(Syntax::InvalidNumber);
+        }
+        let mut scale = 0i32;
+        while let Some(&digit) = token.get(end).filter(|b| b.is_ascii_digit()) {
+            let Some(next) = magnitude
+                .checked_mul(10)
+                .and_then(|n| n.checked_add(u64::from(digit - b'0')))
+            else {
+                // 0x5c52460 skips the entire tail without rounding or rescaling.
+                end += token[end..]
+                    .iter()
+                    .take_while(|b| b.is_ascii_digit())
+                    .count();
+                break;
+            };
+            magnitude = next;
+            scale = scale.checked_sub(1).expect("fraction scale overflow");
+            end += 1;
+        }
+        if matches!(token.get(end), Some(b'e' | b'E')) {
+            return Ok(UnexpectedNumber::Exponent(end));
+        }
+        Ok(scaled_decimal(magnitude, scale, token[0] == b'-'))
+    })
+}
+
+fn scaled_decimal(magnitude: u64, mut scale: i32, negative: bool) -> UnexpectedNumber {
+    let mut value = magnitude as f64;
+    while scale < -308 && value != 0.0 {
+        value /= 1e308;
+        scale += 308;
+    }
+    if value != 0.0 {
+        // Round the divisor separately, as in the table at 0x945558.
+        let divisor = format!("1e{}", -scale).parse::<f64>().unwrap();
+        value /= divisor;
+    }
+    UnexpectedNumber::FloatBits((if negative { -value } else { value }).to_bits())
+}
+
+#[test]
+fn fractional_digits_and_scale() {
+    use UnexpectedNumber::*;
+    let parse = read_decimal_payload;
+    assert_eq!(parse(b"-0."), Err(Syntax::EofInValue));
+    assert_eq!(parse(b"1.e1"), Err(Syntax::InvalidNumber));
+    assert_eq!(parse(b" -1.25]"), Ok(FloatBits((-1.25f64).to_bits())));
+    assert_eq!(parse(b"18446744073709551615.999E"), Ok(Exponent(24)));
+    assert_eq!(parse(b"-0.00"), Ok(FloatBits(1 << 63)));
+    assert_eq!(
+        parse(format!("0.{}5", "0".repeat(323)).as_bytes()),
+        Ok(FloatBits(1))
+    );
 }
