@@ -1,0 +1,79 @@
+Linux x86_64. Offline replay. Crate inputs from 9b25ee500eeeebe0d5d031207b3dcd80fe94f855.
+Candidate inputs
+84250ea89ee0088c30585b66a113d2c0e6443e96346ed310200afeb5ea12831e  research/work-items/RE-009-node115-vtg-nested-maps/oracle.json
+39344cbb74adf62fc98a066bdf29601adc6deaff2eb374fa72a3bbee6b9023ad  research/work-items/RE-009-node115-vtg-nested-maps/replay.py
+f368a034865fce8ad22f2aec01e4a147695500f546cd80857a2c2cbd5e1f5453  src/hl-node/src/checkpoint_root/signature_trackers/columns.rs
+d13338617e78c57510965895b527a5f04f0f89be7aa0c3d8698b8b5d4461df4a  src/hl-node/src/checkpoint_root/vtg.rs
+8754a0fab78daadd2431c7a98c9f52cd70306c0f1234473f4319c7b5b9b12e9c  src/hl-node/tests/checkpoint_root.rs
+462b994253a2782a1aaf3605e4fdc0b0670b7058a5eed07dcdf28a28c4954d9e  src/hl-node/tests/checkpoint_vtg.rs
+a60243ff80d80a234c3f3915ffb5a035960c52eab3a35b334c44e109bb523f5a  src/node115-abci/src/abci_hash/vtg_tracker.rs
+f375ea985ab1a7222fd9b758fdd4a5482e57b953e828029baf569a3e097ce85a  src/node115-abci/tests/vtg_p_root.rs
+
+Before, with new tests.
+prev75.tar.gz: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+ec03b69f3a9fa861f2c3bc5167998262f25faf9cd33d68df111de1baa4484b48  src/hl-node/Cargo.lock
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+2 arms, 42 FDEs, 27 images, 29 cases, 720 ring handoffs and 12 tree traversals
+test nested_map_values_and_six_way_choice_match_the_collector ... FAILED
+test invalid_record_tags_reject_both_projection_paths ... ok
+test sequence_lengths_allocations_and_tree_links_are_checked ... ok
+test invalid_inner_discriminants_leave_the_tracker_unavailable ... ok
+test damaged_inner_buffers_and_unknown_ordinals_drop_the_entire_slot ... ok
+test malformed_map_fields_invalidate_the_tracker ... ok
+test malformed_nested_records_trees_and_choice_tags_leave_no_capture ... ok
+test name_pairs_vectors_and_native_sets_match_the_collector ... ok
+test fixed_tags_and_word_pairs_match_the_interpreted_collector ... ok
+test nested_optional_words_match_the_collector ... ok
+test ten_map_arms_match_the_collector_for_ring_and_tree_inputs ... ok
+test nested_descriptors_preserve_the_list_runner_order ... ok
+missing slot 32
+test result: FAILED. 11 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.96s
+
+After, focused tests and static replay.
+nested75.tar.gz: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+ec03b69f3a9fa861f2c3bc5167998262f25faf9cd33d68df111de1baa4484b48  src/hl-node/Cargo.lock
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+2 arms, 42 FDEs, 27 images, 29 cases, 720 ring handoffs and 12 tree traversals
+test unmapped_and_malformed_values_are_rejected ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test vtg_fixture::complete_vtg_subtrees_match_both_preserved_oracles ... ok
+test vtg_fixture::unavailable_vtg_variants_and_short_outer_buffers_keep_the_tracker_missing ... ok
+test vtg_fixture::materialized_candidate_streams_match_all_119_preserved_p_cases ... ok
+test vtg_fixture::vtg_tree_cases_preserve_all_record_and_candidate_oracles ... ok
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.85s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+test invalid_inner_discriminants_leave_the_tracker_unavailable ... ok
+test fixed_tags_and_word_pairs_match_the_interpreted_collector ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.69s
+
+Full offline --no-fail-fast. Totals are passed, failed, ignored. EXPLICIT runs ignored tests separately.
+full75.tar.gz: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+ec03b69f3a9fa861f2c3bc5167998262f25faf9cd33d68df111de1baa4484b48  src/hl-node/Cargo.lock
+node115-abci
+TOTAL 232 0 1
+test real_checkpoint_roundtrip_requires_preflight_and_returns_output_only_on_success ... ok
+EXPLICIT 1 0 0
+hl-node
+TOTAL 670 0 0

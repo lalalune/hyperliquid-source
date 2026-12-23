@@ -1,0 +1,33 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x48398b0 +223 -> 0x4e17580
+0x4e17580 320 raw 246 fixed 244 / 280
+0x1680cab 20 raw 12 fixed 12 / 12
+0x4df44d0 351 raw 308 fixed 303 / 303
+0x4dfe280 extent mismatch 109 108
+0x5859b30 extent mismatch 278 632
+0x524cbb0 extent mismatch 206 985
+0x51db960 938 raw 145 fixed 140 / 906
+0x1681da0 25 raw 17 fixed 17 / 17
+0x141e251 19 raw 15 fixed 15 / 15
+0x549df20 131 raw 113 fixed 111 / 111
+0x4892290 154 raw 138 fixed 138 / 138
+0x141e264 21 raw 13 fixed 13 / 13
+0x141e3a0 408 raw 364 fixed 364 / 364
+0x57a6f70 16 raw 16 fixed 16 / 16
+0x5c4f380 705 raw 603 fixed 593 / 593
+0x5616770 25 raw 21 fixed 21 / 21
+stores [[0, 1], [1, 4], [4, 4], [8, 8], [16, 16]] copy 4c89f74188068b4424088b4c240b4189460141894e0449895e080f28442410410f114610
+stores [[4, 4], [1, 4], [16, 16], [0, 1], [8, 8]] copy 8b4c24088b54240b4c89f74189560441894e010f28442410410f11461041880649895e08
+two schedules, 32/32 byte origins, 12 rejected mutations
+0x51db960 938 raw 906 fixed 906 swaps {'0x51dc470': 40, '0x51e4170': 76}
+0x51dc470 938 raw 906 fixed 906 swaps {'0x51db960': 40, '0x51e4170': 76}
+0x51e4170 938 raw 906 fixed 906 swaps {'0x51db960': 76, '0x51dc470': 76}
+0x57dfa10 276 raw 262 fixed 260 swaps {}
+0x5242510 139 raw 135 fixed 135 swaps {}
+from_unique_rows consumer
+0x51dc470 938 raw 906 fixed 906 swaps {'0x51e4170': 76}
+0x51e4170 938 raw 906 fixed 906 swaps {'0x51dc470': 76}
+0x57dfa10 276 raw 262 fixed 260 swaps {}
+0x5242510 139 raw 135 fixed 135 swaps {}
+0x4dfe280 108 raw 90 fixed 88 swaps {}
+0x524cbb0 985 raw 961 fixed 961 swaps {}
+0x5859b30 632 raw 600 fixed 596 swaps {}

@@ -1,0 +1,12 @@
+$ python3 -B verify.py --build
+0x5b743c0 FDE 1168 B raw-equal 1117 relocation bytes 64 non-relocation equal 1104/1104 LSDA rows 8 mutations rejected 1104
+negative controls [{"change": "filter then map", "bytes": 1619}, {"change": "16 codegen units for the model crate", "bytes": 1707}]
+OK
+$ python3 -B verify.py
+0x5b743c0 FDE 1168 B raw-equal 1117 relocation bytes 64 non-relocation equal 1104/1104 LSDA rows 8 mutations rejected 1104
+negative controls [{"change": "filter then map", "bytes": 1619}, {"change": "16 codegen units for the model crate", "bytes": 1707}]
+OK
+
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+pyelftools 0.33
