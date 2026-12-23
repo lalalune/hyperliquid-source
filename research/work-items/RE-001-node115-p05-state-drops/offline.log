@@ -1,0 +1,31 @@
+host: Linux x86-64; target hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+registry+ entries in harness/Cargo.lock: 0
+$ python3 research/work-items/RE-001-node115-p05-state-drops/replay.py --build BUILD/b2
+built json features [json]   (build already done before this log; written below)
+$ python3 research/work-items/RE-001-node115-p05-state-drops/replay.py --write BUILD/b2
+('foundation', 'rust-core') 3 3825
+windows 3 bytes 3825 {}
+$ python3 research/work-items/RE-001-node115-p05-state-drops/replay.py --build BUILD/b3
+built json features ['json']
+$ python3 research/work-items/RE-001-node115-p05-state-drops/replay.py --verify --rebuild BUILD/b3
+verified 3 windows 3825 bytes 3319 raw-equal
+$ python3 -c "import json; ..."  (windows in census.json)
+0x3029af0 1275 raw-equal 1107 {'function': 9, 'got-function': 23, 'plt-or-data': 11} core::ptr::drop_in_place::<alt_state_decode::trackers::AgentTracker>
+0x3d0d280 1275 raw-equal 1107 {'function': 9, 'got-function': 23, 'plt-or-data': 11} core::ptr::drop_in_place::<alt_state_decode::trackers::AgentTracker>
+0x3f3c7e0 1275 raw-equal 1105 {'function': 9, 'got-function': 23, 'plt-or-data': 11} core::ptr::drop_in_place::<alt_state_decode::trackers::AgentTracker>
+## Negative control: the unmodified bole-pool-drops harness (fifth AgentTracker field SeqMap<User, (Address, Time)>), built into BUILD/b1
+$ size of drop_in_place::<AgentTracker> in BUILD/b1 (STT_FUNC st_size; inline pyelftools read, same as for BUILD/b2 below)
+1194 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCs92gi5Fp3NlV_16alt_state_decode8trackers12AgentTrackerEBK_.l
+$ same in BUILD/b2 (this packet)
+1275 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCs92gi5Fp3NlV_16alt_state_decode8trackers12AgentTrackerEBK_.l
+BUILD/b1 census over the same 66 targets (replay.py --write, plan.json targets) gave: windows 0 bytes 0 {}
