@@ -292,9 +292,15 @@ def wrapper(value, n, flag, scale):
     rounded to a multiple of the selector's scale. The object
     and second argument are not modelled; they only reach the
     selector, whose return value is `scale`."""
+    if _u64("scale", scale) == 0:
+        raise ValueError("scale 0 would fault the binary's division; "
+                         "the pinned selector never returns it")
     return round_to_scale(reference(flag, value, n), scale, flag)
 
 
 def wrapper_closed(value, n, flag, scale):
     """Closed form of wrapper()."""
+    if _u64("scale", scale) == 0:
+        raise ValueError("scale 0 would fault the binary's division; "
+                         "the pinned selector never returns it")
     return round_to_scale_spec(reference_closed(flag, value, n), scale, flag)
