@@ -80,5 +80,19 @@ fn main() {
     #[cfg(f5)] fill5::fill(bb(1));
     #[cfg(f6)] fill6::fill(bb(1));
     #[cfg(f7)] fill7::fill(bb(1));
+    #[cfg(o1)] bb(option_unit::Weight::weight(Some(option_unit::Mark), bb(1)));
     bb(v);
+}
+
+/// Build device: weight for the codegen unit of `core::option`. rustc puts a method into the unit of its self type, so these
+/// statements, which compile to nothing, keep the `Option` readers in a unit of their own when small units are merged.
+#[cfg(o1)]
+pub mod option_unit {
+    macro_rules! x8 { ($($t:tt)*) => { $($t)* $($t)* $($t)* $($t)* $($t)* $($t)* $($t)* $($t)* } }
+    pub struct Mark;
+    pub trait Weight { fn weight(self, x: u64) -> u64; }
+    impl Weight for Option<Mark> {
+        #[inline(never)]
+        fn weight(self, x: u64) -> u64 { let mut x = x; x8! { x8! { x8! { x8! { x ^= 1; x ^= 1; x ^= 1; } } } } x }
+    }
 }
