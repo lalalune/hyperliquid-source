@@ -2,7 +2,7 @@
 
 - Component: orderbook; dependencies: none. Issues: #3915.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `1242e6728e`.
+- Base: `origin/main` `80579d9dc7`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -61,12 +61,12 @@ Callees whose harness body is not the one in the node (the harness types are lay
 | Symbol | Node address | What the registry has there | Harness body |
 | --- | --- | --- | --- |
 | `serde_json::de::Deserializer<R>::peek_error` | `0x1d75420` | serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17hc9bdd91bd5c87 (RE-002-node115-json-reader-error-copies-link) | different body: 207 bytes built, 102 in the node |
-| `fam_a_decode::spot_qty::_::<impl serde_core::de::Deserialize for fam_a_decode::spot_qty::P` | `0x269c160` | JSON nonzero price reader via PxPriv, public wrapper unresolved (RE-002-i3929-elf-price-readers) | different body: 1589 bytes built, 1598 in the node |
-| `fam_a_decode::spot_qty::_::<impl serde_core::de::Deserialize for fam_a_decode::spot_qty::P` | `0x269c7a0` | JSON nonzero price reader via PxPriv, public wrapper unresolved (RE-002-i3929-elf-price-readers) | different body: 1589 bytes built, 1598 in the node |
-| `fam_a_decode::spot_qty::_::<impl serde_core::de::Deserialize for fam_a_decode::spot_qty::S` | `0x269d730` | SzPriv JSON quantity reader via (RE-001-node115-l1-quantity-json) | different body: 1705 bytes built, 1544 in the node |
-| `fam_a_decode::spot_qty::_::<impl serde_core::de::Deserialize for fam_a_decode::spot_qty::S` | `0x269de40` | SzPriv JSON quantity reader via (RE-001-node115-l1-quantity-json) | different body: 1705 bytes built, 1544 in the node |
-| `core::ptr::drop_in_place<[fam_a_decode::book::Half<fam_a_decode::book::SpotMarket>; 2]>` | `0x1d97200` | core drop_in_place, array of two L1Map layouts with 136-byte entries (RE-001-node115-paired-level-maps) | different body: 503 bytes built, 417 in the node |
-| `core::ptr::drop_in_place<[fam_a_decode::book::Half<fam_a_decode::book::SpotMarket>; 2]>` | `0x1d9b6b0` | exact copy of node115-paired-level-map-1d97200; every callee and data referent i (RE-001-node115-exact-copy-registration) | different body: 503 bytes built, 417 in the node |
+| `fam_a_decode::_::<impl serde_core::de::Deserialize for fam_a_decode::Px>::deserialize` | `0x269c160` | JSON nonzero price reader via PxPriv, public wrapper unresolved (RE-002-i3929-elf-price-readers) | different body: 1589 bytes built, 1598 in the node |
+| `fam_a_decode::_::<impl serde_core::de::Deserialize for fam_a_decode::Px>::deserialize` | `0x269c7a0` | JSON nonzero price reader via PxPriv, public wrapper unresolved (RE-002-i3929-elf-price-readers) | different body: 1589 bytes built, 1598 in the node |
+| `fam_a_decode::_::<impl serde_core::de::Deserialize for fam_a_decode::Sz>::deserialize` | `0x269d730` | SzPriv JSON quantity reader via (RE-001-node115-l1-quantity-json) | different body: 1705 bytes built, 1544 in the node |
+| `fam_a_decode::_::<impl serde_core::de::Deserialize for fam_a_decode::Sz>::deserialize` | `0x269de40` | SzPriv JSON quantity reader via (RE-001-node115-l1-quantity-json) | different body: 1705 bytes built, 1544 in the node |
+| `core::ptr::drop_in_place<[fam_a_decode::book::Half<fam_a_decode::book::PerpMarket>; 2]>` | `0x1d97200` | core drop_in_place, array of two L1Map layouts with 136-byte entries (RE-001-node115-paired-level-maps) | different body: 503 bytes built, 417 in the node |
+| `core::ptr::drop_in_place<[fam_a_decode::book::Half<fam_a_decode::book::PerpMarket>; 2]>` | `0x1d9b6b0` | exact copy of node115-paired-level-map-1d97200; every callee and data referent i (RE-001-node115-exact-copy-registration) | different body: 503 bytes built, 417 in the node |
 | `<serde_json::read::StrRead as serde_json::read::Read>::parse_str` | `0x5c56b60` | serde_json 1.0.140/1.0.154 (overflow-checks): one of 3 identical bodies, e.g. _Z (RE-002-node115-serde-json-reserve-link) | different body: 1069 bytes built, 619 in the node |
 | `<fam_a_decode::L1Map<K,V> as serde_core::de::Deserialize>::deserialize` | `0x2d63b70` | JSON reader of the 64-entry pair map (SmallMap::deserialize, (RE-002-node115-elf-json-small-map) | different body: 2835 bytes built, 1801 in the node |
 | `<fam_a_decode::L1Map<K,V> as serde_core::de::Deserialize>::deserialize` | `0x2d85190` | JSON reader of the 64-entry pair map (SmallMap::deserialize, (RE-001-i3906-foundation-relocations-wave3) | different body: 2835 bytes built, 1801 in the node |

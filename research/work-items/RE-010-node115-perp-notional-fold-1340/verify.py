@@ -129,7 +129,7 @@ class Obj:
         if p and size in (16, 24) and self.names[p[0]].startswith('.rodata'):
             t = self.text(*p, struct.unpack_from('<Q', b, 8)[0])
             if t is not None and size == 24:
-                return dict(kind='location', file=t.rstrip('\0'), line=struct.unpack_from('<I', b, 16)[0], column=struct.unpack_from('<I', b, 20)[0])
+                return dict(kind='location', file=t.rstrip('\0').removeprefix(f'{ROOT}/'), line=struct.unpack_from('<I', b, 16)[0], column=struct.unpack_from('<I', b, 20)[0])
             if t is not None:
                 return dict(kind='text', text=t)
         if size >= 24 and (not p or self.sh[p[0]][2] & 4):
@@ -291,6 +291,14 @@ def bindings(case):
     return {**DOC.get('bindings', {}), **case.get('bindings', {})}
 
 
+def bound(case, symbol):
+    """(node addresses a symbol may have, the pattern if it is bound to several local copies).
+    A function that each codegen unit keeps for itself has several bodies whose names differ only in the `.llvm.N` suffix, in the build and in the node.
+    Such a pattern lists the node's copies: every copy of the build must be one of them, and no two copies the same one."""
+    hit = {p: a for p, a in bindings(case).items() if re.search(p, symbol)}
+    return sorted({x for a in hit.values() for x in (a if isinstance(a, list) else [a])}), next((p for p, a in hit.items() if isinstance(a, list)), None)
+
+
 def resolve(node, va, body, r):
     """(destination, slot) of an ordinary field."""
     v, = struct.unpack_from('<i', body, r['offset'])
@@ -317,7 +325,7 @@ def compare(node, case, f, loose=False):
          [hex(x) for x in cmp['non_relocation_difference_offsets'][:8]])
     need((cfi, aug) == (f['cfi'], f['augmentation']), case['address'], 'unwind program')
     need(lsda == f['lsda'], case['address'], 'exception table')
-    fields, seen, todo, by = [], {}, [], {r['offset']: r for r in rel}
+    fields, seen, owner, todo, by = [], {}, {}, [], {r['offset']: r for r in rel}
     for r in rel:
         e = {k: r[k] for k in ('offset', 'kind', 'addend', 'symbol', 'place', 'relaxation', 'tls_offset') if k in r}
         paired = by.get(r['offset'] - 8)
@@ -332,8 +340,11 @@ def compare(node, case, f, loose=False):
             e['target'] = t = d if isinstance(d, str) else hex(d)
             if slot:
                 e['slot'] = hex(slot)
+        # an unnamed constant with pointers has a section of its own: a field that reads its middle is bound by the constant's start
+        if r.get('place') and r['addend'] != -4 and not e.get('slot') and r['symbol'].startswith('.data.rel.ro..Lanon.'):
+            e['start'] = t = hex(d - r['addend'] - 4)
         # local read-only data is numbered per codegen unit and is compared by content below
-        want = [] if {'data', 'table', 'object'} & set(r) else sorted({a for p, a in bindings(case).items() if re.search(p, r['symbol'])})
+        want, copies = ([], None) if {'data', 'table', 'object'} & set(r) else bound(case, r['symbol'])
         if 'data' in r:
             c = bytes.fromhex(r['data'])
             need(slot is None and node.read(d, len(c)) == c, case['address'], 'constant', t)
@@ -349,7 +360,7 @@ def compare(node, case, f, loose=False):
             e['object'] = r['object']
             if x != r['object']:
                 e['node_object'] = x
-        elif want != [t]:
+        elif want != [t] and not (copies and t in want and owner.setdefault((copies, t), r['symbol']) == r['symbol']):
             need(loose, case['address'], 'unbound' if not want else 'binding', r['symbol'], want, t)
             todo.append((r['symbol'], want, t))
         # one compiler symbol is one address; .rodata/.data section symbols name a section, not an object
@@ -479,7 +490,8 @@ def controls(node):
             elif name == 'binding':
                 named = [r for r in f['rel'] if not {'data', 'table', 'object'} & set(r) and r['kind'] in (2, 4, 9, 41, 42)]
                 a = named[0] if named else None
-                b = next((r for r in named if r['symbol'] != a['symbol'] and r['target'] != a['target']), None) if a else None
+                same = bound(DOC['cases'][i], a['symbol'])[1] if a else None  # exchanging two copies of one function is no error
+                b = next((r for r in named if r['symbol'] != a['symbol'] and r['target'] != a['target'] and not (same and re.search(same, r['symbol']))), None) if a else None
                 if b is None:
                     skipped += 1
                     continue
