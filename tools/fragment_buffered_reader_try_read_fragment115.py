@@ -336,7 +336,29 @@ class FragmentBufferedReader:
     def __init__(self, buffer=b"", end_of_buffer_offset=0, log_number=0,
                  recycled=False, checksum=False, uncompress=0,
                  uncompressed_buffer=0):
-        self.buffer = bytes(buffer)
+        # Native #115 field widths: buffer_ is a Slice over exact
+        # bytes, end_of_buffer_offset_/log_number_ and the
+        # uncompress_/uncompressed_buffer_ pointer tokens are qwords,
+        # recycled_/checksum_ are single-byte bools. Reject coercible
+        # aliases (bytes(5) zero-fill, bytearray/list buffers,
+        # bool/int-subclass/negative/over-qword scalars, truthy
+        # non-bool flags) instead of silently modelling a state the
+        # native object cannot hold.
+        if type(buffer) is not bytes:
+            raise ValueError("buffer must be exact bytes")
+        for name, value in (("end_of_buffer_offset",
+                             end_of_buffer_offset),
+                            ("log_number", log_number),
+                            ("uncompress", uncompress),
+                            ("uncompressed_buffer",
+                             uncompressed_buffer)):
+            if type(value) is not int or not 0 <= value < 1 << 64:
+                raise ValueError(name + " must be an exact qword int")
+        for name, value in (("recycled", recycled),
+                            ("checksum", checksum)):
+            if type(value) is not bool:
+                raise ValueError(name + " must be an exact bool")
+        self.buffer = buffer
         self.end_of_buffer_offset = end_of_buffer_offset
         self.log_number = log_number
         self.recycled = recycled
