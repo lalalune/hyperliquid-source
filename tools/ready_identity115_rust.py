@@ -137,7 +137,16 @@ def verify(rustc,output):
  if rustc.is_relative_to(ROOT/'artifacts') or hashlib.sha256(rustc.read_bytes()).hexdigest() in {SHA256,'3b7179cd967d1b13b683e05debfc685ad4c750e918226402d5d575eff1c0459f','89338207c793d80ac2fba75bb0d36c659e2cabc87a94e61a57ba532b8d212e31'}:raise ValueError('Captured artifact cannot be a compiler')
  version=subprocess.run([str(rustc),'-Vv'],check=True,capture_output=True,text=True).stdout;require(version.startswith('rustc 1.94.1 '),'Pinned Rust1.94.1 required')
  data=(ROOT/BINARY).read_bytes();original=native_record(data);code=engine.Image(data).read(0x154cd10,299)
- output.mkdir(parents=True,exist_ok=False);source=(CRATE/'src/lib.rs').read_text(encoding='utf8')
+ source=(CRATE/'src/lib.rs').read_text(encoding='utf8')
+ # Validate every mutation binding before creating the output
+ # directory: mkdir is exist_ok=False and the count check ran inside
+ # the mutant loop after the first builds, so a drifted binding
+ # stranded a partial output and every retry failed with
+ # FileExistsError even after the source was fixed.
+ changes=[('enabled','enabled != 1','enabled == 1'),('borrow_bound','counter >= (1u64 << 63) - 1','counter > (1u64 << 63) - 1'),('token','row.token != key.token','row.token == key.token'),('word','row.word != key.word','row.word == key.word'),('byte_equality','read_volatile() != key.bytes','read_volatile() == key.bytes'),('match_result','if equal { return Some(true); }','if equal { return Some(false); }'),('raw_word_offset','(row.add(16) as *const u32)','(row.add(20) as *const u32)')]
+ for _name,_before,_after in changes:
+  require(source.count(_before)==1,'Mutation anchor changed')
+ output.mkdir(parents=True,exist_ok=False)
  flags=['--crate-name','node115_ready_identity','--edition=2024','--crate-type=lib','--emit=obj','--target=x86_64-unknown-linux-gnu','-C','opt-level=3','-C','panic=abort','-C','codegen-units=1','-C','debuginfo=0','-C','lto=off','-C','no-vectorize-loops','-C','no-vectorize-slp']
  def build(name,text):
   d=output/name;d.mkdir();s=d/'lib.rs';s.write_text(text,encoding='utf8',newline='\n');obj=d/'own.o';subprocess.run([str(rustc),*flags,str(s),'-o',str(obj)],check=True,capture_output=True);return obj
@@ -154,7 +163,6 @@ def verify(rustc,output):
   require(evaluate(m,[],(b'',0,0),counter,1)==[0],'Own domain refusal changed');refusals.append(dict(counter=counter,scope='Own API refusal only; native failure route unqualified'))
  k=(b'abc',0x89abcdef,0xfedcba9876543210);no=(b'abx',k[1],k[2]);wrongword=(b'abc',k[1]^1,k[2]);wrongtag=(b'abc',k[1],k[2]^1)
  cases=[([],k,0,1),([k],k,0,1),([no,k],k,(1<<63)-2,1),([no],k,0,1),([wrongword],k,0,1),([wrongtag],k,0,1),([k],k,(1<<63)-1,1),([k],k,0,0)]
- changes=[('enabled','enabled != 1','enabled == 1'),('borrow_bound','counter >= (1u64 << 63) - 1','counter > (1u64 << 63) - 1'),('token','row.token != key.token','row.token == key.token'),('word','row.word != key.word','row.word == key.word'),('byte_equality','read_volatile() != key.bytes','read_volatile() == key.bytes'),('match_result','if equal { return Some(true); }','if equal { return Some(false); }'),('raw_word_offset','(row.add(16) as *const u32)','(row.add(20) as *const u32)')]
  controls=[]
  for name,before,after in changes:
   require(source.count(before)==1,'Mutation anchor changed');obj=build(name,source.replace(before,after));cm,cb,_=own_machine(obj);witness=None
