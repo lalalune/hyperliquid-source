@@ -1,0 +1,372 @@
+{
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "capstone": "5.0.7",
+  "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.42",
+  "relocation": "00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30",
+  "allocator": {
+    "path": "research/work-items/RE-002-node115-jemalloc-source-link/linked-code.bin",
+    "encoding": "binary",
+    "offset": 84307,
+    "length": 165,
+    "body_sha256": "714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61"
+  },
+  "allocator_hex": "f30f1efa4881fe001000000f878f00000085d20f8587000000f7c7ff0f0000747f488d0d68993c00488d460749c7c058efffff48c1e8034c8d15929b3c00440fb60c014f8b1cca644d039848030000644d3b9850030000734764488b0425000000004b8d0c494c8d14c84d01c24d8b8a600300006645398a720300007422498d51f849899260030000498979f8644d899848030000c3662e0f1f840000000000e9fbe7ffff",
+  "records": [
+    {
+      "start": "0x5252bc0",
+      "end": "0x5252d10",
+      "native": "554157415641554154534883ec684889fb488d7c24084889dee8d206f9ff488b4424084885c00f84d90000004531ed4c8d7424204c8d7c2408488b2da0c82801eb7d66666666662e0f1f840000000000498b4c24084885c90f84a1000000498b542410498b44241848c74424280000000048894c2430488954243848c74424480000000048894c24504889542458b90100000048894c242048894c244048894424604c89f7e886d9ffff4c89ff4889dee83b06f9ff488b4424084885c07446488b4c2418488d0cc94c8d24c84983c4604c3b6cc8600f8075ffffff4c89e7e83d9a6000498b04244885c074be498b7c240848c1e005488d344031d2ffd5ebab31c931c0eb8e4883c4685b415c415d415e415f5dc34989c6498b04244885c0741a498b7c240848c1e005488d344031d2ff15abc72801eb034989c64889dfe8feddf6ff4c89f7e846dd1901ff15b0c72801",
+      "source": {
+        "path": "research/work-items/RE-002-node115-harness-rematch-05/bodies.bin",
+        "encoding": "binary",
+        "offset": 43517,
+        "length": 336,
+        "body_sha256": "39b53aa09715b1662e3d24a19c783666ead14aa296a4689944657a2de3a8ccc0"
+      },
+      "load": [
+        "0x5252bf9",
+        "488b2da0c82801",
+        "rbp, qword ptr [rip + 0x128c8a0]"
+      ],
+      "states": 77,
+      "tails": [
+        [
+          "0x5252ca7 test rax, rax",
+          "0x5252caa je 0x5252c6a",
+          "0x5252cac mov rdi, qword ptr [r12 + 8]",
+          "0x5252cb1 shl rax, 5",
+          "0x5252cb5 lea rsi, [rax + rax*2]",
+          "0x5252cb9 xor edx, edx",
+          "0x5252cbb call rbp"
+        ],
+        [
+          "0x5252cdb test rax, rax",
+          "0x5252cde je 0x5252cfa",
+          "0x5252ce0 mov rdi, qword ptr [r12 + 8]",
+          "0x5252ce5 shl rax, 5",
+          "0x5252ce9 lea rsi, [rax + rax*2]",
+          "0x5252ced xor edx, edx",
+          "0x5252cef call qword ptr [rip + 0x128c7ab]"
+        ]
+      ],
+      "rejected": [
+        60,
+        252,
+        305,
+        250
+      ]
+    },
+    {
+      "start": "0x52546f0",
+      "end": "0x5254840",
+      "native": "554157415641554154534883ec684889fb488d7c24084889dee8a2ebf8ff488b4424084885c00f84d90000004531ed4c8d7424204c8d7c2408488b2d70ad2801eb7d66666666662e0f1f840000000000498b4c24084885c90f84a1000000498b542410498b44241848c74424280000000048894c2430488954243848c74424480000000048894c24504889542458b90100000048894c242048894c244048894424604c89f7e856beffff4c89ff4889dee80bebf8ff488b4424084885c07446488b4c2418488d0cc94c8d24c84983c4604c3b6cc8600f8075ffffff4c89e7e80d7f6000498b04244885c074be498b7c240848c1e005488d344031d2ffd5ebab31c931c0eb8e4883c4685b415c415d415e415f5dc34989c6498b04244885c0741a498b7c240848c1e005488d344031d2ff157bac2801eb034989c64889dfe8eec5f6ff4c89f7e816c21901ff1580ac2801",
+      "source": {
+        "path": "research/work-items/RE-002-node115-harness-rematch-05/bodies.bin",
+        "encoding": "binary",
+        "offset": 43517,
+        "length": 336,
+        "body_sha256": "39b53aa09715b1662e3d24a19c783666ead14aa296a4689944657a2de3a8ccc0"
+      },
+      "load": [
+        "0x5254729",
+        "488b2d70ad2801",
+        "rbp, qword ptr [rip + 0x128ad70]"
+      ],
+      "states": 77,
+      "tails": [
+        [
+          "0x52547d7 test rax, rax",
+          "0x52547da je 0x525479a",
+          "0x52547dc mov rdi, qword ptr [r12 + 8]",
+          "0x52547e1 shl rax, 5",
+          "0x52547e5 lea rsi, [rax + rax*2]",
+          "0x52547e9 xor edx, edx",
+          "0x52547eb call rbp"
+        ],
+        [
+          "0x525480b test rax, rax",
+          "0x525480e je 0x525482a",
+          "0x5254810 mov rdi, qword ptr [r12 + 8]",
+          "0x5254815 shl rax, 5",
+          "0x5254819 lea rsi, [rax + rax*2]",
+          "0x525481d xor edx, edx",
+          "0x525481f call qword ptr [rip + 0x128ac7b]"
+        ]
+      ],
+      "rejected": [
+        60,
+        252,
+        305,
+        250
+      ]
+    },
+    {
+      "start": "0x51c0b00",
+      "end": "0x51c0c3d",
+      "native": "554157415641554154534883ec684889fb488d7c24084889dee892270200488b4424084885c00f84d90000004531ed4c8d7424204c8d7c2408488b2d60e93101eb7d66666666662e0f1f840000000000498b4c24084885c90f84a1000000498b542410498b44241848c74424280000000048894c2430488954243848c74424480000000048894c24504889542458b90100000048894c242048894c244048894424604c89f7e846fa08004c89ff4889dee8fb260200488b4424084885c07446488b4c2418488d0cc94c8d24c84983c4604c3b6cc8600f8075ffffff4c89e7e8fdba6900498b04244885c074be498b7c240848c1e005488d344031d2ffd5ebab31c931c0eb8e4883c4685b415c415d415e415f5dc34889c3498b04244885c07415498b7c240848c1e005488d344031d2ff156be831014889dfe813fe2201",
+      "source": {
+        "path": "research/work-items/RE-002-node115-harness-rematch-05/bodies.bin",
+        "encoding": "binary",
+        "offset": 40185,
+        "length": 317,
+        "body_sha256": "5dc88464659971ca8dd7f7adec99c7122595f120e241468addd64c34990b109e"
+      },
+      "load": [
+        "0x51c0b39",
+        "488b2d60e93101",
+        "rbp, qword ptr [rip + 0x131e960]"
+      ],
+      "states": 77,
+      "tails": [
+        [
+          "0x51c0be7 test rax, rax",
+          "0x51c0bea je 0x51c0baa",
+          "0x51c0bec mov rdi, qword ptr [r12 + 8]",
+          "0x51c0bf1 shl rax, 5",
+          "0x51c0bf5 lea rsi, [rax + rax*2]",
+          "0x51c0bf9 xor edx, edx",
+          "0x51c0bfb call rbp"
+        ],
+        [
+          "0x51c0c1b test rax, rax",
+          "0x51c0c1e je 0x51c0c35",
+          "0x51c0c20 mov rdi, qword ptr [r12 + 8]",
+          "0x51c0c25 shl rax, 5",
+          "0x51c0c29 lea rsi, [rax + rax*2]",
+          "0x51c0c2d xor edx, edx",
+          "0x51c0c2f call qword ptr [rip + 0x131e86b]"
+        ]
+      ],
+      "rejected": [
+        60,
+        252,
+        305,
+        250
+      ]
+    },
+    {
+      "start": "0x51c0e20",
+      "end": "0x51c0f5d",
+      "native": "554157415641554154534883ec684889fb488d7c24084889dee872240200488b4424084885c00f84d90000004531ed4c8d7424204c8d7c2408488b2d40e63101eb7d66666666662e0f1f840000000000498b4c24084885c90f84a1000000498b542410498b44241848c74424280000000048894c2430488954243848c74424480000000048894c24504889542458b90100000048894c242048894c244048894424604c89f7e826f708004c89ff4889dee8db230200488b4424084885c07446488b4c2418488d0cc94c8d24c84983c4604c3b6cc8600f8075ffffff4c89e7e8ddb76900498b04244885c074be498b7c240848c1e005488d344031d2ffd5ebab31c931c0eb8e4883c4685b415c415d415e415f5dc34889c3498b04244885c07415498b7c240848c1e005488d344031d2ff154be531014889dfe8f3fa2201",
+      "source": {
+        "path": "research/work-items/RE-002-node115-harness-rematch-05/bodies.bin",
+        "encoding": "binary",
+        "offset": 40185,
+        "length": 317,
+        "body_sha256": "5dc88464659971ca8dd7f7adec99c7122595f120e241468addd64c34990b109e"
+      },
+      "load": [
+        "0x51c0e59",
+        "488b2d40e63101",
+        "rbp, qword ptr [rip + 0x131e640]"
+      ],
+      "states": 77,
+      "tails": [
+        [
+          "0x51c0f07 test rax, rax",
+          "0x51c0f0a je 0x51c0eca",
+          "0x51c0f0c mov rdi, qword ptr [r12 + 8]",
+          "0x51c0f11 shl rax, 5",
+          "0x51c0f15 lea rsi, [rax + rax*2]",
+          "0x51c0f19 xor edx, edx",
+          "0x51c0f1b call rbp"
+        ],
+        [
+          "0x51c0f3b test rax, rax",
+          "0x51c0f3e je 0x51c0f55",
+          "0x51c0f40 mov rdi, qword ptr [r12 + 8]",
+          "0x51c0f45 shl rax, 5",
+          "0x51c0f49 lea rsi, [rax + rax*2]",
+          "0x51c0f4d xor edx, edx",
+          "0x51c0f4f call qword ptr [rip + 0x131e54b]"
+        ]
+      ],
+      "rejected": [
+        60,
+        252,
+        305,
+        250
+      ]
+    },
+    {
+      "start": "0x57ddf80",
+      "end": "0x57de0a4",
+      "native": "4157415641554154534883ec504885f60f84b40000004889f34989fe4983c6504c8d7c24084c8b25f414d000eb626690498b4ec04885c90f8487000000498b56c8498b46d048c74424100000000048894c2418488954242048c74424300000000048894c24384889542440b90100000048894c240848894c242848894424484c89ffe8e925a7ff4983c65048ffcb743a4d8b6eb84c89e848f7d87094498d7eb8e8bbe607004d85ed74dd498b7ec049c1e5054a8d346d000000004c01ee31d241ffd4ebc331c931c0eba64883c4505b415c415d415e415fc34989c74d85ed7420498b7ec049c1e5054a8d346d000000004c01ee31d2ff152514d000eb034989c748ffcb74114d8d66504c89f7e8afefffff4d89e6ebea4c89ffe8b229c100ff151c14d000",
+      "source": {
+        "path": "research/work-items/RE-002-node115-harness-rematch-05/bodies.bin",
+        "encoding": "binary",
+        "offset": 43889,
+        "length": 292,
+        "body_sha256": "17e8dd8f6b1d90bbacc0c737f9f3707223b4a1022193116e310ee3194044f7ed"
+      },
+      "load": [
+        "0x57ddfa5",
+        "4c8b25f414d000",
+        "r12, qword ptr [rip + 0xd014f4]"
+      ],
+      "states": 62,
+      "tails": [
+        [
+          "0x57de025 test r13, r13",
+          "0x57de028 je 0x57de007",
+          "0x57de02a mov rdi, qword ptr [r14 - 0x40]",
+          "0x57de02e shl r13, 5",
+          "0x57de032 lea rsi, [r13*2]",
+          "0x57de03a add rsi, r13",
+          "0x57de03d xor edx, edx",
+          "0x57de03f call r12"
+        ],
+        [
+          "0x57de05b test r13, r13",
+          "0x57de05e je 0x57de080",
+          "0x57de060 mov rdi, qword ptr [r14 - 0x40]",
+          "0x57de064 shl r13, 5",
+          "0x57de068 lea rsi, [r13*2]",
+          "0x57de070 add rsi, r13",
+          "0x57de073 xor edx, edx",
+          "0x57de075 call qword ptr [rip + 0xd01425]"
+        ]
+      ],
+      "rejected": [
+        40,
+        193,
+        247,
+        190
+      ]
+    },
+    {
+      "start": "0x57df480",
+      "end": "0x57df5a4",
+      "native": "4157415641554154534883ec504885f60f84b40000004889f34989fe4983c6504c8d7c24084c8b25f4ffcf00eb626690498b4ec04885c90f8487000000498b56c8498b46d048c74424100000000048894c2418488954242048c74424300000000048894c24384889542440b90100000048894c240848894c242848894424484c89ffe8e910a7ff4983c65048ffcb743a4d8b6eb84c89e848f7d87094498d7eb8e8bbd107004d85ed74dd498b7ec049c1e5054a8d346d000000004c01ee31d241ffd4ebc331c931c0eba64883c4505b415c415d415e415fc34989c74d85ed7420498b7ec049c1e5054a8d346d000000004c01ee31d2ff1525ffcf00eb034989c748ffcb74114d8d66504c89f7e86ff6ffff4d89e6ebea4c89ffe8b214c100ff151cffcf00",
+      "source": {
+        "path": "research/work-items/RE-002-node115-harness-rematch-05/bodies.bin",
+        "encoding": "binary",
+        "offset": 43889,
+        "length": 292,
+        "body_sha256": "17e8dd8f6b1d90bbacc0c737f9f3707223b4a1022193116e310ee3194044f7ed"
+      },
+      "load": [
+        "0x57df4a5",
+        "4c8b25f4ffcf00",
+        "r12, qword ptr [rip + 0xcffff4]"
+      ],
+      "states": 62,
+      "tails": [
+        [
+          "0x57df525 test r13, r13",
+          "0x57df528 je 0x57df507",
+          "0x57df52a mov rdi, qword ptr [r14 - 0x40]",
+          "0x57df52e shl r13, 5",
+          "0x57df532 lea rsi, [r13*2]",
+          "0x57df53a add rsi, r13",
+          "0x57df53d xor edx, edx",
+          "0x57df53f call r12"
+        ],
+        [
+          "0x57df55b test r13, r13",
+          "0x57df55e je 0x57df580",
+          "0x57df560 mov rdi, qword ptr [r14 - 0x40]",
+          "0x57df564 shl r13, 5",
+          "0x57df568 lea rsi, [r13*2]",
+          "0x57df570 add rsi, r13",
+          "0x57df573 xor edx, edx",
+          "0x57df575 call qword ptr [rip + 0xcfff25]"
+        ]
+      ],
+      "rejected": [
+        40,
+        193,
+        247,
+        190
+      ]
+    },
+    {
+      "start": "0x5b4ba30",
+      "end": "0x5b4bb64",
+      "native": "554157415641554154534883ec484c8b67104d85e40f84b2000000488b5f084883c3504531ed4989e6488b2d403a9900eb6966666666662e0f1f840000000000488b4bc04885c9747e488b53c8488b43d048c74424080000000048894c2410488954241848c74424280000000048894c24304889542438b90100000048890c2448894c242048894424404c89f7e82e4b70ff4883c35049ffcc74324c3b6bb8709f4c8d7bb84c89ffe8030cd1ff498b074885c074dd488b7bc048c1e005488d344031d2ffd5ebcb31c931c0ebaf4883c4485b415c415d415e415f5dc34989c6488b43b84885c07428488b7bc048c1e005488d344031d2ff1574399900eb124989c66666666666662e0f1f84000000000049ffcc74114c8d7b504889dfe80fbffcff4c89fbebea4c89f7e8f24e8a00ff155c399900",
+      "source": {
+        "path": "research/work-items/RE-002-node115-harness-rematch-05/bodies.bin",
+        "encoding": "binary",
+        "offset": 36902,
+        "length": 308,
+        "body_sha256": "851a3a14f8b33e773f141de1e43cece92703f0767cb0425ac2ff5e3226110f4b"
+      },
+      "load": [
+        "0x5b4ba59",
+        "488b2d403a9900",
+        "rbp, qword ptr [rip + 0x993a40]"
+      ],
+      "states": 68,
+      "tails": [
+        [
+          "0x5b4bae0 test rax, rax",
+          "0x5b4bae3 je 0x5b4bac2",
+          "0x5b4bae5 mov rdi, qword ptr [rbx - 0x40]",
+          "0x5b4bae9 shl rax, 5",
+          "0x5b4baed lea rsi, [rax + rax*2]",
+          "0x5b4baf1 xor edx, edx",
+          "0x5b4baf3 call rbp"
+        ],
+        [
+          "0x5b4bb13 test rax, rax",
+          "0x5b4bb16 je 0x5b4bb40",
+          "0x5b4bb18 mov rdi, qword ptr [rbx - 0x40]",
+          "0x5b4bb1c shl rax, 5",
+          "0x5b4bb20 lea rsi, [rax + rax*2]",
+          "0x5b4bb24 xor edx, edx",
+          "0x5b4bb26 call qword ptr [rip + 0x993974]"
+        ]
+      ],
+      "rejected": [
+        44,
+        196,
+        248,
+        194
+      ]
+    },
+    {
+      "start": "0x5b4dcf0",
+      "end": "0x5b4de24",
+      "native": "554157415641554154534883ec484c8b67104d85e40f84b2000000488b5f084883c3504531ed4989e6488b2d80179900eb6966666666662e0f1f840000000000488b4bc04885c9747e488b53c8488b43d048c74424080000000048894c2410488954241848c74424280000000048894c24304889542438b90100000048890c2448894c242048894424404c89f7e86e2870ff4883c35049ffcc74324c3b6bb8709f4c8d7bb84c89ffe843e9d0ff498b074885c074dd488b7bc048c1e005488d344031d2ffd5ebcb31c931c0ebaf4883c4485b415c415d415e415f5dc34989c6488b43b84885c07428488b7bc048c1e005488d344031d2ff15b4169900eb124989c66666666666662e0f1f84000000000049ffcc74114c8d7b504889dfe8ffb0fcff4c89fbebea4c89f7e8322c8a00ff159c169900",
+      "source": {
+        "path": "research/work-items/RE-002-node115-harness-rematch-05/bodies.bin",
+        "encoding": "binary",
+        "offset": 36902,
+        "length": 308,
+        "body_sha256": "851a3a14f8b33e773f141de1e43cece92703f0767cb0425ac2ff5e3226110f4b"
+      },
+      "load": [
+        "0x5b4dd19",
+        "488b2d80179900",
+        "rbp, qword ptr [rip + 0x991780]"
+      ],
+      "states": 68,
+      "tails": [
+        [
+          "0x5b4dda0 test rax, rax",
+          "0x5b4dda3 je 0x5b4dd82",
+          "0x5b4dda5 mov rdi, qword ptr [rbx - 0x40]",
+          "0x5b4dda9 shl rax, 5",
+          "0x5b4ddad lea rsi, [rax + rax*2]",
+          "0x5b4ddb1 xor edx, edx",
+          "0x5b4ddb3 call rbp"
+        ],
+        [
+          "0x5b4ddd3 test rax, rax",
+          "0x5b4ddd6 je 0x5b4de00",
+          "0x5b4ddd8 mov rdi, qword ptr [rbx - 0x40]",
+          "0x5b4dddc shl rax, 5",
+          "0x5b4dde0 lea rsi, [rax + rax*2]",
+          "0x5b4dde4 xor edx, edx",
+          "0x5b4dde6 call qword ptr [rip + 0x9916b4]"
+        ]
+      ],
+      "rejected": [
+        44,
+        196,
+        248,
+        194
+      ]
+    }
+  ]
+}
