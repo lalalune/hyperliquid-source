@@ -582,8 +582,14 @@ def run_real(image, tag, flag, nows, ptrs):
     return res, emu.visited
 
 
-def load():
-    data = Path(TARGET).read_bytes()
+def load(path=TARGET):
+    if not (type(path) is str or isinstance(path, Path)) or not str(path):
+        raise ValueError("load requires an exact path")
+    try:
+        str(path).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("load requires an exact path")
+    data = Path(path).read_bytes()
     if hashlib.sha256(data).hexdigest() != DIGEST:
         raise SystemExit('input binary digest mismatch')
     return Image(data)
@@ -721,10 +727,18 @@ def verify_arms(image):
             raise SystemExit('arm %d lies outside the router FDE' % i)
 
 
-def main():
+def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise ValueError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("main requires an exact argv list of strings")
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True)
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     image = load()
