@@ -9,6 +9,7 @@ use action_wire::user::orders::OrderId;
 pub(crate) use exchange::action_dispatch::schedule_cancel::Tracker;
 use exchange::action_dispatch::schedule_cancel::{self, Entry, Moment, Outcome};
 use node115_assets::PerpAsset;
+use node115_assets::qtys::NoopOverflowSink;
 use node115_orderbook::Books;
 
 use crate::ledgers::{put, take};
@@ -60,24 +61,52 @@ pub(crate) fn request(
 pub(crate) fn expire(
     tracker: &mut Tracker,
     venue: &mut Venue,
-    books: &Books<u32>,
+    books: &mut Books<u32>,
     previous_ms: u64,
     now_ms: u64,
 ) -> Result<(), String> {
     let now = Moment::from_unix_millis(now_ms).expect("block times are checked in `plan`");
-    for user in schedule_cancel::collect_due(tracker, now) {
-        if books.iter().any(|(_, book)| book.open_order_count(&user) != 0) {
-            return Err("a scheduled cancel of spot orders is not implemented".into());
+    // Plan every due account before collecting any deadline or cancelling
+    // anything: a linked order refuses the block, and that refusal must not
+    // consume the schedules (or the orders) of the other due accounts.
+    let due: Vec<Address> = tracker
+        .entries
+        .iter()
+        .filter(|(_, entry)| entry.deadline.is_some_and(|deadline| deadline <= now))
+        .map(|(user, _)| *user)
+        .collect();
+    let mut plans = Vec::new();
+    for user in &due {
+        // The books of the other markets hold the spot orders. They are
+        // open orders of the account, so the scheduled cancel removes
+        // them like the perpetual ones below.
+        let mut spot_orders = Vec::new();
+        for (asset, book) in books.iter() {
+            for order in book.open_orders_for_user(user) {
+                if order.parent_oid.is_some() || order.peer_oid.is_some() || !order.child_oids.is_empty() {
+                    return Err("a scheduled cancel of linked spot orders is not implemented".into());
+                }
+                spot_orders.push((*asset, order.oid));
+            }
         }
         // The stored trigger orders stay: the last argument at `0x2be2411` is 0.
         let mut orders = Vec::new();
         for (asset, book) in venue.perp_books.iter() {
-            for order in book.open_orders().into_iter().filter(|order| order.user == user) {
+            for order in book.open_orders().into_iter().filter(|order| order.user == *user) {
                 if order.parent_oid.is_some() || order.peer_oid.is_some() || !order.child_oids.is_empty() {
                     return Err("a scheduled cancel of linked orders is not implemented".into());
                 }
                 orders.push((*asset, order.oid));
             }
+        }
+        plans.push((*user, spot_orders, orders));
+    }
+    schedule_cancel::collect_due(tracker, now);
+    for (user, spot_orders, orders) in plans {
+        for (asset, oid) in spot_orders {
+            books
+                .cancel_order(&asset, &user, oid, &mut NoopOverflowSink)
+                .map_err(|error| format!("order not removed: {error:?}"))?;
         }
         for (PerpAsset(asset), oid) in orders {
             perp_ledger::cancel(venue, &user, asset as u32, OrderId::Numeric(oid))?
@@ -111,5 +140,42 @@ mod tests {
         let rows: Vec<Row> = vec![([1; 20], (0, Some((739_000, (86_400, 0)))))];
         put(&mut bytes, rows);
         assert!(decode(&mut &bytes[..]).is_err());
+    }
+
+    #[test]
+    fn a_due_schedule_cancels_spot_orders_too() {
+        use crate::trades::Live;
+        use exchange::orchestrator::Exchange;
+        use node115_assets::Side;
+        use node115_assets::qtys::{Px, Sz};
+        use node115_orderbook::matching::{InsertOrderRequest, UnboundedRiskOracle};
+        use node115_orderbook::tif_name_codec::Tif;
+
+        let (user, other) = ([1; 20], [2; 20]);
+        let mut books = Books::new();
+        for (oid, owner) in [(50, user), (51, other)] {
+            let request = InsertOrderRequest {
+                oid,
+                user: owner,
+                side: Side::Bid,
+                limit_px: Px(8_000),
+                sz: Sz(2_000),
+                tif: Tif::Gtc,
+                reduce_only: false,
+                timestamp: 0,
+                cloid: None,
+                builder: None,
+            };
+            let (risk, sink) = (&mut UnboundedRiskOracle::default(), &mut NoopOverflowSink);
+            books.insert_order(10_000, request, risk, sink).unwrap();
+        }
+        let deadline = Moment::from_unix_millis(10_000);
+        let mut tracker = Tracker { entries: [(user, Entry { fired_count: 0, deadline })].into() };
+        let mut venue = Venue { ex: Exchange::new(), live: Live::default() };
+        expire(&mut tracker, &mut venue, &mut books, 0, 10_000).unwrap();
+        let book = books.get(&10_000).unwrap();
+        assert_eq!(book.open_order_count(&user), 0);
+        assert_eq!(book.open_order_count(&other), 1);
+        assert_eq!(tracker.entries[&user], Entry { fired_count: 1, deadline: None });
     }
 }
