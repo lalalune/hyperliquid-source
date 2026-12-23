@@ -56,14 +56,17 @@ Then three probe packets with their own `build.sh` (`RE-008-node115-error-debug`
 (a `--remap-path-prefix` for the rust-src paths) is in that packet's build.sh now. Last, five packets whose build.sh takes an
 output folder (`RE-008-i3926-quorum-count-595bc40` and the four `RE-008-i3926-heartbeat-*` packets) were built and added.
 
+Then `RE-008-i3926-stake-members-595c270` (same build.sh convention) was added. A window can bind several compiled
+records (two variants); [summary.py](summary.py) counts each window once, by its best record:
+
 | Before | Now | Windows | Bytes |
 | --- | --- | ---: | ---: |
-| `not-built` | `equal` | 35 | 7,126 |
-| `not-in-bulk` | `equal` | 11 | 20,823 |
+| `not-built` | `equal` | 39 | 10,673 |
+| `not-in-bulk` | `equal` | 12 | 21,127 |
 | `build-failed` | `equal` | 3 | 215 |
 | `padding` | `equal` | 2 | 398 |
 | `not-built` | `padding` | 2 | 779 |
 
-With the supplement, 305 of 656 consensus windows (137,027 of 304,009 bytes) have an equal unwind record; 4 (1,487 bytes)
-differ only in end-of-object padding. The 347 others need a compiled object first. The verdicts are only as current as the
+With the supplement, 310 of 656 consensus windows (140,878 of 304,009 bytes) have an equal unwind record; 4 (1,487 bytes)
+differ only in end-of-object padding. The 342 others need a compiled object first. The verdicts are only as current as the
 bulk packet's `compare.py`; supplement.tsv keeps its record digests (first 16 hex digits), not the raw records.

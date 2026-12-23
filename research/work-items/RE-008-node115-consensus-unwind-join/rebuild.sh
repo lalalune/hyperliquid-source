@@ -11,7 +11,7 @@ for p in error-debug:error-debug consensus-error-ref-debug:error-ref-debug certi
 done
 # Packets whose build.sh takes an output folder as its first argument.
 out=work/unwind-join-builds
-for n in RE-008-i3926-quorum-count-595bc40 RE-008-i3926-heartbeat-init-5a71aa0 RE-008-i3926-heartbeat-pair-5a71d90 RE-008-i3926-heartbeat-setup-5a71ee0 RE-008-i3926-heartbeat-joint-5a327a0; do
+for n in RE-008-i3926-quorum-count-595bc40 RE-008-i3926-stake-members-595c270 RE-008-i3926-heartbeat-init-5a71aa0 RE-008-i3926-heartbeat-pair-5a71d90 RE-008-i3926-heartbeat-setup-5a71ee0 RE-008-i3926-heartbeat-joint-5a327a0; do
     rm -rf "$out/$n"; mkdir -p "$out"
     bash research/work-items/$n/build.sh "$PWD/$out/$n"
     python3 research/work-items/RE-002-node115-unwind-comparison/compare.py --objects research/work-items/$n "$out/$n"

@@ -153,3 +153,14 @@ $ python3 research/work-items/RE-008-node115-consensus-unwind-join/supplement.py
 ('padding', 'equal') 2 windows 398 bytes
 ('not-built', 'padding') 2 windows 779 bytes
 ('not-in-bulk', 'equal') 11 windows 20823 bytes
+
+$ bash research/work-items/RE-008-i3926-stake-members-595c270/build.sh <out>; compare.py --objects research/work-items/RE-008-i3926-stake-members-595c270 <out>
+{"name": "research/work-items/RE-008-i3926-stake-members-595c270", "functions": 1944, "bound": 1502, "new_windows": 158, "new_equal": 147, "seconds": 0, "note": ""}
+$ python3 research/work-items/RE-008-node115-consensus-unwind-join/supplement.py --write
+$ python3 research/work-items/RE-008-node115-consensus-unwind-join/summary.py   (one row per window; earlier summaries above counted rows)
+('build-failed', 'equal') 3 windows 215 bytes
+('not-built', 'equal') 39 windows 10673 bytes
+('not-built', 'padding') 2 windows 779 bytes
+('not-in-bulk', 'equal') 12 windows 21127 bytes
+('padding', 'equal') 2 windows 398 bytes
+equal windows 56 bytes 32413
