@@ -172,6 +172,16 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
                 self.assertNotIn(row['id'], splits)
                 splits[row['id']] = (row, str((packet / 'linked-comparison.json').relative_to(ROOT)))
         for w in self.registry['windows']:
+            if w['id'] == 'node115-rsc-458c2b0':
+                # Replay the exact voter-map deque drop and the earlier partial import placement.
+                self.assertEqual(w['evidence'], 'research/work-items/RE-010-node115-i3917-step2-b/records.json')
+                prior = w['prior_candidate']
+                for key in ('id', 'start', 'end', 'target', 'dependency', 'component', 'target_body_sha256'):
+                    self.assertEqual(w[key], prior[key])
+                self.assertIsNone(w['relocations'])
+                self.assertTrue(self.check_placement(w))
+                self.assertFalse(self.check_placement(prior, raw_bytes=242))
+                w = prior
             if w['id'] == 'node115-gossip-dep-child-status-5135900':
                 # The queue iterator completed the intermediate gossip candidate.
                 self.assertEqual(w['evidence'], 'research/work-items/'
