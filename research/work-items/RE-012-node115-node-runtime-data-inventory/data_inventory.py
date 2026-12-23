@@ -30,6 +30,7 @@ INVENTORY = ROOT / 'research/work-items/RE-012-node115-node-runtime-function-inv
 LINK_DATA = ROOT / 'research/work-items/RE-010-i3919-exchange-data-inventory/link-data.json'
 NODE = ROOT / 'artifacts/node/115/hl-node'
 JUMP_TABLES = ROOT / 'research/work-items/RE-012-node115-node-runtime-jump-tables/tables.json'
+JUMP_TABLES_WINDOWS = JUMP_TABLES.with_name('tables-windows.json')
 TEXT_KINDS = ('text, referenced', 'text, length from a slice')
 ME = 'node-runtime'
 TAB, NL = chr(9), chr(10)
@@ -127,9 +128,10 @@ def build():
     node = NODE.read_bytes()
     source = b''.join(p.read_bytes() for p in sorted((ROOT / 'src').rglob('*.rs')))
     jump_equal = set()
-    if JUMP_TABLES.exists():
-        jump_equal = {int(o['address'], 16) for o in json.loads(JUMP_TABLES.read_text())['objects']
-                      if o['covered'] == 'whole'}
+    for path in (JUMP_TABLES, JUMP_TABLES_WINDOWS):
+        if path.exists():
+            jump_equal |= {int(o['address'], 16) for o in json.loads(path.read_text())['objects']
+                           if o['covered'] == 'whole'}
     rows = []
     for i, fn in sorted(users.items()):
         who = [owner[f] for f in fn]

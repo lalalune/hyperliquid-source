@@ -2,8 +2,9 @@
 
 - Component: node-runtime. Target: Linux x86-64 `artifacts/node/115/hl-node` #115, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. The captured node is read, never run.
-- Status: **partial**. 11 data objects (5,704 B of `.rodata` jump tables) that only node-runtime code uses now
-  compare equal to a build. No window is registered and no gate is changed.
+- Status: **partial**. 22 data objects (6,096 B of `.rodata` jump tables) that only node-runtime code uses now
+  compare equal to a build: 11 (5,704 B) of three RE-008 decoders and 11 (392 B) of five windows of three other
+  packets (window mode, 2026-12-22). No window is registered and no gate is changed.
 
 ## Method
 
@@ -38,6 +39,31 @@ All 11 objects are exclusive to node-runtime and were open (0 B equal) in the da
   the union, not a sum.
 - Unknown: why the unset build partitions like 2 codegen units on this host (cargo's release default is 16).
 
+## Window mode: five windows of three other packets (tables-windows.json)
+
+Their compiled body hash is not in one census, so `--window=START:OBJECT_DIR` takes every function of every `*.o`
+below the build directory whose length equals the registered window and whose bytes equal the node bytes outside its
+relocation fields (4 bytes each; also the 3 bytes before a GOTPCREL(X), TLSGD, TLSLD or GOTTPOFF field, which the linker
+may relax). Exactly one distinct body must qualify; the table check above then runs on it unchanged.
+
+| Window | Packet build | Tables | Objects wholly equal | Bytes |
+| --- | --- | ---: | --- | ---: |
+| 0x40fb430 | RE-002-node115-elf-json-struct-readers | 1 | 0x7c1550 | 200 |
+| 0x526b810 | RE-002-node115-elf-json-struct-readers | 1 | 0x9200f4 | 36 |
+| 0x2e071c0 | RE-012-node115-channel-forwarder-workers | 3 | 0x616080, 0x616094, 0x6160a4 | 52 |
+| 0x2e075f0 | RE-012-node115-channel-forwarder-workers | 3 | 0x6160b4, 0x6160c8, 0x6160d8 | 52 |
+| 0x5a71040 | RE-012-node115-channel-forwarder-inlined | 3 | 0x93970c, 0x939720, 0x939730 | 52 |
+
+No cell differs. Running the RE-008 mode again after the refactor gives a byte-identical tables.json (offline.log).
+
+Negative results (offline.log):
+- `0x5654bf0` (RE-012-node115-cli-structopt-derive build): no compiled body qualifies; not followed further.
+- `0x5a645e0` (RE-012-node115-node-runtime-rejection-poll): no body qualifies, and that packet's own
+  `rebuild.py --objects OUT --check` fails ("Fresh compiler functions differ") with today's tree. Its probe builds
+  `src/net-utils` and `src/bincode-fork` from the live tree, which changed after the packet (96 files since
+  3e2f23bec8). Built against the sources of 3e2f23bec8 (`git archive`), the packet check passes and both jump tables
+  (0x939578, 0x939588, 32 B) are equal. They are not counted here: that reproduction needs the old commit.
+
 ## Reproduce
 
     P=research/work-items/RE-008-alt-state-type-decoders
@@ -46,4 +72,12 @@ All 11 objects are exclusive to node-runtime and were open (0 B equal) in the da
     D=x86_64-unknown-linux-gnu/release/deps
     python3 research/work-items/RE-012-node115-node-runtime-jump-tables/jumptables.py misc-alerts=work/b/misc-alerts/$D rmp-full=work/b/rmp-full/$D
 
-Test: `tests/test_node_runtime_jump_tables_115.py` checks tables.json against the node bytes without a build.
+    W=research/work-items
+    bash $W/RE-002-node115-elf-json-struct-readers/build.sh work/b/ejsr
+    bash $W/RE-012-node115-channel-forwarder-workers/build.sh work/b/cfw
+    bash $W/RE-012-node115-channel-forwarder-inlined/build.sh work/b/cfi
+    python3 $W/RE-012-node115-node-runtime-jump-tables/jumptables.py --json --window=0x40fb430:work/b/ejsr \
+      --window=0x526b810:work/b/ejsr --window=0x2e071c0:work/b/cfw --window=0x2e075f0:work/b/cfw --window=0x5a71040:work/b/cfi
+
+Test: `tests/test_node_runtime_jump_tables_115.py` checks tables.json and tables-windows.json against the node bytes
+without a build.
