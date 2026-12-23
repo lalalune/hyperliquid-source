@@ -1,0 +1,33 @@
+   Compiling node115-fee-trial v0.1.0 (/var/lib/ascii-lazy/retired/home/project/src/node115-fee-trial)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.05s
+     Running tests/contract.rs (target/debug/deps/contract-16590fd6800247a6)
+
+running 2 tests
+test fractional_fallback_selection ... FAILED
+test fractional_fallback_bits ... FAILED
+
+failures:
+
+---- fractional_fallback_selection stdout ----
+
+thread 'fractional_fallback_selection' (83786) panicked at tests/contract.rs:625:5:
+assertion `left == right` failed
+  left: UnsupportedString { field: 0 }
+ right: Status(330)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- fractional_fallback_bits stdout ----
+
+thread 'fractional_fallback_bits' (83785) panicked at tests/contract.rs:604:13:
+assertion `left == right` failed: 1e-3 0
+  left: UnsupportedString { field: 0 }
+ right: Status(418)
+
+
+failures:
+    fractional_fallback_bits
+    fractional_fallback_selection
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test contract`

@@ -114,6 +114,11 @@ pub fn rate_decimal(text: &str) -> Option<f64> {
     if digits == 0 {
         return None;
     }
+    Some(decimal_value(n, scale, negative))
+}
+
+#[inline(always)]
+fn decimal_value(n: u128, scale: u32, negative: bool) -> f64 {
     let magnitude = if scale == 0 {
         (n as i128) as f64
     } else {
@@ -140,12 +145,49 @@ pub fn rate_decimal(text: &str) -> Option<f64> {
         }
     };
     // Native parsing normalizes all zero coefficients to positive zero.
-    Some(if negative && n != 0 {
+    if negative && n != 0 {
         -magnitude
     } else {
         magnitude
-    })
+    }
 }
+
+// 5c43c60 with both precision switches enabled. Nonintegral finite
+// binary64 values always have a negative power of two here.
+fn fractional_fallback(x: f64) -> f64 {
+    let bits = x.to_bits();
+    let biased = ((bits >> 52) & 0x7ff) as u32;
+    let mut n = u128::from(bits & ((1 << 52) - 1));
+    if biased != 0 {
+        n |= 1 << 52;
+    }
+    let mut scale = 0;
+    for _ in 0..1075 - biased.max(1) {
+        // An odd limb can preserve the half as 5/10 unless the
+        // multiply would exceed the three native words.
+        if n & 1 != 0 && n * 5 < 1 << 96 {
+            n *= 5;
+            scale += 1;
+        } else {
+            n >>= 1;
+        }
+    }
+    // First cap scale, then precision. Both passes round one digit
+    // at a time. The scale pass exits on zero before rounding.
+    while scale > 28 || (scale > 0 && n >= 1 << 52) {
+        if n < 10 {
+            return 0.0;
+        }
+        n = (n + 5) / 10;
+        scale -= 1;
+    }
+    while scale > 0 && n.is_multiple_of(10) {
+        n /= 10;
+        scale -= 1;
+    }
+    decimal_value(n, scale, x.is_sign_negative())
+}
+
 fn minimum(base: f64, adjusted: f64) -> f64 {
     if adjusted.is_nan() || base < adjusted {
         base
@@ -189,11 +231,12 @@ pub fn start(
             // which rounds back to 2^96. The next binary64 overflows.
             match text.parse::<f64>() {
                 Ok(x) if x.is_finite() && x.abs() <= (1u128 << 96) as f64 => {
-                    if (x as i128) as f64 != x {
-                        return Outcome::UnsupportedString { field };
+                    let integer = (x as i128) as f64;
+                    if integer == x {
+                        integer
+                    } else {
+                        fractional_fallback(x)
                     }
-                    // Scale zero returns via signed integer conversion.
-                    (x as i128) as f64
                 }
                 _ => return Outcome::Status(0xb0),
             }

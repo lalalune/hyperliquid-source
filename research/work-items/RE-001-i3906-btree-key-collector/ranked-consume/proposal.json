@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-foundation-ranked-consume-3913ec0",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "label": "Rayon 1.10.0 ranked folder consume_iter, direct vs indirect growth (0x3913ec0)",
+      "start": 59850432,
+      "end": 59850815,
+      "target_body_sha256": "005fc98dc94696222d8f17d880cbb11203d19e0e13f2ed22c93e79f7c9914b75",
+      "source_kind": "Rust 1.95.0 ThinLTO Rayon 1.10.0",
+      "boundary_basis": "Complete readelf FDE and ELF consume_iter symbol",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-btree-key-collector/ranked-consume/consumer.hex",
+        "encoding": "hex",
+        "length": 382,
+        "offset": 0,
+        "body_sha256": "ba4bb5cd2cd0f41dbba334c210d0eb4c6e0c5450796392e1918b9c09753e2ecb"
+      },
+      "evidence": "research/work-items/RE-001-i3906-btree-key-collector/ranked-consume/records.json",
+      "comparison_mode": "extent-mismatch"
+    }
+  ]
+}
