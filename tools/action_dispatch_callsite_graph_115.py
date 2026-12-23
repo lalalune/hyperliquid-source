@@ -22,6 +22,15 @@ def _require_fields(*names):
         if name not in globals():
             raise ValueError("state is missing field %r" % name)
 
+def _pinned(name, expected):
+    # DIGEST is the node binary digest, FOCAL/EXPECTED
+    # the pinned decoder/router census (read-only maps,
+    # but rebindable names) and FIELDS the TSV schema:
+    # rebound, another binary/census/schema verified.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 TASK = ROOT / "research/work-items/action-dispatch-callsite-graph-115"
 TARGET = ROOT / "artifacts/node/115/hl-node"
 DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -54,6 +63,7 @@ def direct_calls(binary: bytes) -> dict[int, list[tuple[int, bytes]]]:
     if type(binary) is not bytes:
         raise ValueError('direct-call scan requires exact bytes binary')
     """Find E8 rel32 references to the focal addresses in the executable .text."""
+    _pinned('DIGEST', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
     digest = hashlib.sha256(binary).hexdigest()
     if digest != DIGEST:
         raise EvidenceError(f"target digest mismatch: {digest}")
@@ -63,6 +73,7 @@ def direct_calls(binary: bytes) -> dict[int, list[tuple[int, bytes]]]:
         raise EvidenceError("expected one file-backed .text section")
     text = texts[0]
     data = binary[text["offset"]:text["offset"] + text["size"]]
+    _pinned('FOCAL', MappingProxyType({'action_decoder': 45619152, 'action_router': 45983680, 'action_envelope': 34537648, 'nested_action_parser': 34639952}))
     found: dict[int, list[tuple[int, bytes]]] = {address: [] for address in FOCAL.values()}
     for offset, opcode in enumerate(data[:-4]):
         if opcode != 0xE8:
@@ -96,6 +107,8 @@ def build_rows(binary: bytes) -> tuple[list[dict[str, str]], dict[str, object]]:
     _require_fields('DIGEST', 'EXPECTED', 'EvidenceError', 'FOCAL', 'direct_calls', 'fde_extents', 'sections', 'verify_direct_call')
     if type(binary) is not bytes:
         raise ValueError('row build requires exact bytes binary')
+    _pinned('FOCAL', MappingProxyType({'action_decoder': 45619152, 'action_router': 45983680, 'action_envelope': 34537648, 'nested_action_parser': 34639952}))
+    _pinned('EXPECTED', MappingProxyType({45619152: (34539219, 34540073), 45983680: (40913932, 40914004, 46568820, 46569284, 46602691), 34537648: (34641559, 34643473), 34639952: (45628149, 45963927)}))
     found = direct_calls(binary)
     _, fdes, _ = fde_extents(binary)
     # Site lookup uses indexed FDE ranges, not assumed function symbols.
@@ -156,6 +169,7 @@ def write_outputs(binary: bytes, out_dir: Path = TASK) -> dict[str, object]:
     # Path() builds a PosixPath, so no value has the exact type Path.
     if type(binary) is not bytes or not isinstance(out_dir, Path):
         raise ValueError('output write requires exact bytes binary and Path out_dir')
+    _pinned('FIELDS', ('target_name', 'target_va', 'call_site_va', 'call_site_file_offset', 'caller_fde_start', 'caller_fde_end', 'instruction_hex'))
     rows, summary = build_rows(binary)
     out_dir.mkdir(parents=True, exist_ok=True)
     with (out_dir / "call-sites.tsv").open("w", newline="") as handle:
