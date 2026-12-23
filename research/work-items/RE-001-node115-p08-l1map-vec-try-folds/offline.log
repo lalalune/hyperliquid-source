@@ -19,3 +19,26 @@ binaries identical
 f4beba227913cbc9f97fa994668242258240b5e1dc1532614553a795dde2c728
 $ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/register.py --write
 windows 2 shard ok
+
+=== 2026-12-23: two Copy-row probes added (l1map_copies_f64_row_folds.rs, l1map_copies_two_b12_row_folds.rs)
+$ git rev-parse HEAD  (tree the search ran against)
+c8ef567173886f885cc54c381332310523888218
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/rebuild.py --build $TMPDIR/vtf --write --discover
+{"functions": 5, "windows": 6, "bytes": 2334, "relocation_fields": 16, "fold": {"windows": 2, "bytes": 737}, "try_fold": {"windows": 4, "bytes": 1597}}
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/rebuild.py   (stored bodies compared with the node again)
+{"functions": 5, "windows": 6, "bytes": 2334, "relocation_fields": 16, "fold": {"windows": 2, "bytes": 737}, "try_fold": {"windows": 4, "bytes": 1597}}
+(A first control run built with --target and without -Csave-temps; it left no objects in DIR/release/deps, so its
+ zero result was vacuous and is not evidence. Rerun with the flags of compile_probe:)
+$ RUSTFLAGS="-Csymbol-mangling-version=v0 -Csave-temps" CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 and =2 cargo +1.95.0 build --release --locked --bins (into $TMPDIR/vtc1, vtc2), then rebuild.run(..., discover=True) without writing (controls)
+    Finished `release` profile [optimized] target(s) in 1m 01s
+cu=1 objects=91
+{"functions": 2, "windows": 2, "bytes": 737, "relocation_fields": 4} ['0x4fcf190', '0x4fd5f00']
+    Finished `release` profile [optimized] target(s) in 1m 12s
+cu=2 objects=98
+{"functions": 4, "windows": 4, "bytes": 1416, "relocation_fields": 8} ['0x4fcf190', '0x4fd5f00', '0x4fde630', '0x4fdfc90']
+$ path test: copy RE-001-node115-alt-l1map-ops, RE-001-node115-alt-l1map-insert and this packet to $TMPDIR/px/research/work-items, build there with the RUSTFLAGS of compile_probe, cmp each binary with the $TMPDIR/vtf build
+l1map_copies_f64_row_folds identical ba6513d11fbfa4d628b2663627a54f7ef722b64a2b0f5287cc9f5c832beee8fb
+l1map_copies_two_b12_row_folds identical f9ecb6005e916ce6e4eb5c9510820049320ac9df923e13c482914779999c8d6a
+l1map_copies_vec_try_folds identical f4beba227913cbc9f97fa994668242258240b5e1dc1532614553a795dde2c728
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/register.py --write
+windows 6 shard ok

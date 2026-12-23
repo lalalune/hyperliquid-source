@@ -10,8 +10,13 @@ from pathlib import Path
 
 ITEM = 'research/work-items/RE-001-node115-p08-l1map-vec-try-folds'
 SHARD = 'research/byte-windows/dep-rust-core-l1map-vec-try-folds.json'
-LABEL = ('core (rustc 1.95.0 sysroot) Cloned<vec_deque::Iter>::try_fold into VecDeque::write_iter_wrapping, '
-         'from VecDeque::clone inside L1Map::clone [stand-in row types]')
+LABELS = {
+    'try_fold': 'core (rustc 1.95.0 sysroot) Cloned<vec_deque::Iter>::try_fold into VecDeque::write_iter_wrapping, from VecDeque::clone',
+    'fold': 'core (rustc 1.95.0 sysroot) Cloned<vec_deque::Iter>::fold into VecDeque::write_iter_wrapping, from VecDeque::clone',
+}
+ROWS = {0x4fe0900: 'inside L1Map::clone, (12-byte key, Vec) row', 0x4fdf070: 'inside L1Map::clone, (12-byte key, Vec) row',
+        0x4fde630: 'Copy row (24-byte value, f64, 12-byte value)', 0x4fcf190: 'Copy row (24-byte value, f64, 12-byte value)',
+        0x4fdfc90: 'Copy row (16-byte value, f64, two 12-byte values)', 0x4fd5f00: 'Copy row (16-byte value, f64, two 12-byte values)'}
 BASIS = ('Complete .eh_frame FDE equals the Rust 1.95.0 ThinLTO function (codegen-units = 6) of the probe program '
          'outside its relocation fields; the exception table and the referenced panic location are equal and every '
          'operand resolves consistently')
@@ -25,7 +30,7 @@ def windows(root=Path('.')):
         f = report['functions'][r['function']]
         code = blob[f['source_offset']:f['source_offset']+f['length']]
         assert hashlib.sha256(code).hexdigest() == r['source_body_sha256']
-        out.append({'id': 'node115-p08-vec-try-fold-%x' % r['start'], 'label': LABEL+' (0x%x)' % r['start'],
+        out.append({'id': 'node115-p08-vec-%s-%x' % (f['kind'].replace('_', '-'), r['start']), 'label': '%s [stand-in row types: %s] (0x%x)' % (LABELS[f['kind']], ROWS[r['start']], r['start']),
                     'component': 'foundation', 'dependency': 'rust-core', 'target': 'node115',
                     'start': r['start'], 'end': r['end'], 'target_body_sha256': r['target_body_sha256'],
                     'source': {'path': ITEM+'/bodies.bin', 'encoding': 'binary', 'offset': f['source_offset'],
