@@ -1,0 +1,42 @@
+python3 -B - <<'PY'
+import json, subprocess
+from pathlib import Path
+base='724f3d16415d4a506ae8443035b59711a1751aa5'
+def git(*args):
+ return subprocess.check_output(['git',*args],text=True).strip()
+head=git('rev-parse','HEAD')
+print('base',base,'live',head,'local origin/main',git('rev-parse','origin/main'))
+print('seed count',len(json.load(open('research/catalogue/seed-candidates.json'))['items']))
+print('gates',json.load(open('research/progress.json'))['components']['evm']['gates'])
+root=json.load(open('research/byte-windows.json'))
+print('root SHA',root['targets']['node115']['sha256'],'shards',len(root['shards']))
+aligned=set()
+mismatch=set()
+for f in [None]+root['shards']:
+ for row in (json.load(open(f)) if f else root)['windows']:
+  if row['target']!='node115': continue
+  a,b=row['start'],row['end']
+  if any(a<y and b>x for x,y in [(0x38e41f0,0x38e487c),(0x38e1060,0x38e1756),(0x38bebf0,0x38bee7b),(0x38f9750,0x38f9825)]):
+   print('overlap',hex(a),hex(b),f,row['id'],row['source']['body_sha256'])
+  if row['component']=='evm' and not row.get('dependency'):
+   if row.get('comparison_mode')=='extent-mismatch': mismatch.add(hex(a))
+   else: aligned.add((a,b))
+print('unique first-party EVM aligned',len(aligned),'extent mismatches',sorted(mismatch))
+for ref in (base,head,git('rev-parse','origin/main')):
+ old=json.loads(git('show',ref+':research/byte-windows/dep-vendored-crates-06.json'))
+ print(ref,'drop at 0x38f9750',[(x['id'],x['source']['body_sha256']) for x in old['windows'] if x['start']==0x38f9750])
+print('intervening tasks',sorted({p.split('/')[2] for p in git('diff','--name-only',base,head,'--','research/work-items/RE-011*').splitlines()}))
+print('end of scan',git('rev-parse','HEAD'))
+PY
+base 724f3d16415d4a506ae8443035b59711a1751aa5 live 3483a634ba9cdf32ecf21f2831f5073bf8270604 local origin/main c05915cee0ae106b02661af28914fac5ade2bdd4
+seed count 0
+gates {'mapped': True, 'built': True, 'behavior': True, 'identity': False}
+root SHA a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 shards 1184
+overlap 0x38f9750 0x38f9825 research/byte-windows/dep-vendored-crates-06.json node115-dep-alloy-sol-types-error-drop-38f9750 46e36bc902a58ef61e5cd3dfe44ed87cdf2912367aec57d656c9c160de585ce9
+overlap 0x38bebf0 0x38bee7b research/byte-windows/fp-evm.json node115-evm-position-38bebf0 2ae17dabc5b4530728da70711def979388763cc4526f9804f04f63326a388053
+unique first-party EVM aligned 613 extent mismatches ['0x3d48af0', '0x3d49270', '0x3d49a60']
+724f3d16415d4a506ae8443035b59711a1751aa5 drop at 0x38f9750 [('node115-dep-alloy-sol-types-error-drop-38f9750', '46e36bc902a58ef61e5cd3dfe44ed87cdf2912367aec57d656c9c160de585ce9')]
+3483a634ba9cdf32ecf21f2831f5073bf8270604 drop at 0x38f9750 [('node115-dep-alloy-sol-types-error-drop-38f9750', '46e36bc902a58ef61e5cd3dfe44ed87cdf2912367aec57d656c9c160de585ce9')]
+c05915cee0ae106b02661af28914fac5ade2bdd4 drop at 0x38f9750 [('node115-dep-alloy-sol-types-error-drop-38f9750', '46e36bc902a58ef61e5cd3dfe44ed87cdf2912367aec57d656c9c160de585ce9')]
+intervening tasks ['RE-011-i3917-bridge-expected-strs', 'RE-011-i3917-bridge-fde-wave4', 'RE-011-i3917-bridge-function-inventory', 'RE-011-i3922-evm-rpc-function-inventory']
+end of scan 3483a634ba9cdf32ecf21f2831f5073bf8270604

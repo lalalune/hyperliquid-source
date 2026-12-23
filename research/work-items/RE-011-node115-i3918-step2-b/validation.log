@@ -1,0 +1,45 @@
++ p=research/work-items/RE-011-node115-i3918-step2-b
++ python3 -B -c 'import platform,capstone,elftools;print(platform.python_version(), platform.system(),platform.machine(),capstone.__version__,elftools.__version__)'
+3.14.10 Linux x86_64 5.0.7 0.33
++ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ llvm-dis --version
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+  Optimized build.
++ sha256sum artifacts/node/115/hl-node /usr/lib/libjemalloc.so
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+a3ba8139eebaa5bec5ff2185d2688a8552e8014a397ef130af523be09b239909  /usr/lib/libjemalloc.so
++ rustfmt +1.95.0 --edition 2021 --check research/work-items/RE-011-node115-i3918-step2-b/position.rs research/work-items/RE-011-node115-i3918-step2-b/store.rs research/work-items/RE-011-node115-i3918-step2-b/check.rs
++ python3 -B research/work-items/RE-011-node115-i3918-step2-b/verify.py
+RE-011-node115-i3918-step2-b #3918 724f3d16415d4a506ae8443035b59711a1751aa5 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+input {"research/work-items/RE-004-bole-user-reply-115/rust-vectors.tsv": "8f72daa42f64abf9ef92c3a02e612d2dfc147ebdd1523e52a580374afe0050f9", "research/work-items/RE-011-node115-evm-identity-batch-6/harness/Cargo.lock": "61298a0fc4b0ecee8f33ddb92f8ef8217923bed77b3d5e0d364f1613c7b467d0", "research/work-items/RE-011-node115-evm-identity-batch-6/harness/Cargo.toml": "b0ff526152117e14ed862b4939d7f449b38472359e0dd236999c4ec7e369e775", "research/work-items/RE-011-node115-evm-identity-batch-6/harness/balances/src/lib.rs": "4fc7593bbb72bfcceb11c7958332622b846ae8b365d4f1db91aa1c9253d9769f", "research/work-items/RE-011-node115-evm-identity-batch-6/harness/src/main.rs": "e34b13d8753f314009d8d121d1eb1b92f9c0bd5f7e37284d1234a0a6baf84bc6", "research/work-items/RE-011-node115-evm-identity-batch-6/harness/state/src/lib.rs": "7517819765352798206ec19f9852a495630d264abc19005c06c7521054e57ad4", "research/work-items/RE-011-node115-evm-identity-batch-6/harness/vendor/alloy-sol-types-1.6.1/Cargo.toml": "6b884419d991aa4d5119cb6fd0808fbade1437165be2231b33c85c11b67ae3d4", "research/work-items/RE-011-node115-i3918-step2-b/check.rs": "d870157ac2774ede8d3482b7645a8746baa6e7a0a14f2d62590a41dc51278f2c", "research/work-items/RE-011-node115-i3918-step2-b/position.rs": "7747aec348fd1d625c84de4be9bcc61a1206973961fbbf25cfd7eccad7e19afa", "research/work-items/RE-011-node115-i3918-step2-b/store.rs": "7c6922b26ff5f79d142efd6f3d6411a442abe46e42cea5bb44e0703276eeed58", "research/work-items/RE-011-node115-reserve-read-0812-partial/harness/bole/src/lib.rs": "73a69ae74f586c6bc6ef24840ca9e9d96e4eb29b833742fb7d50c6d974fa954d", "research/work-items/RE-011-node115-reserve-read-0812-partial/harness/errors/src/lib.rs": "c4b268db7c434293c4be3b75991f71eb845642452794eb9e7dc1abe8fd42798d", "research/work-items/RE-011-node115-reserve-read-0812-partial/harness/src/main.rs": "cad90c3b6ec1d44e44282de027b00636e60cadf55f6efe54c1f0fe8a67a586db"}
+STORE_UNWIND=0 cargo +1.95.0 rustc --manifest-path test/harness/Cargo.toml --offline --locked --release -j1 --quiet -- -Csave-temps
+  FUNC=1974 LSDA=92 fields=34 reserve_nounwind=True
+STORE_UNWIND=1 cargo +1.95.0 rustc --manifest-path test/harness/Cargo.toml --offline --locked --release -j1 --quiet -- -Csave-temps
+  FUNC=1974 LSDA=96 fields=34 reserve_nounwind=False
+STORE_UNWIND=1 cargo +1.95.0 rustc --manifest-path test/harness/Cargo.toml --offline --locked --release -j1 --quiet -- -Csave-temps
+  FUNC=1974 LSDA=96 fields=34 reserve_nounwind=False
+STORE_UNWIND=1 cargo +1.95.0 build --manifest-path test/harness/Cargo.toml --offline --locked --release -j1 --quiet
+target rows x 4 layouts {"code_f1": 47, "code_fa": 1, "invalid_input": 1, "out_of_gas": 19, "reply": 140}
+four layouts passed short inputs, cap, exact gas, underpayment, overflow and 64 single-byte changes before and at input gas
+normal raw and placed extent mismatch 1974 1964 call routes 31 /32, differing indices [4]
+candidate raw and placed extent mismatch 1974 1964 call routes 32 /32, differing indices []
+cleanup 207 bytes, differing offsets before and after placement 64 18
+ring search witnesses 308/308 and 284/284 raw, no new credit
+rejected 34 placed operand flips, omitted field, wrong user GOT addend, both ring bodies flipped separately, truncated body, truncated LSDA, two wrong error references, wrong but valid cleanup pad
+Rechecking archived compiler records
+normal raw and placed extent mismatch 1974 1964 call routes 31 /32, differing indices [4]
+candidate raw and placed extent mismatch 1974 1964 call routes 32 /32, differing indices []
+cleanup 207 bytes, differing offsets before and after placement 64 18
+ring search witnesses 308/308 and 284/284 raw, no new credit
+rejected 34 placed operand flips, omitted field, wrong user GOT addend, both ring bodies flipped separately, truncated body, truncated LSDA, two wrong error references, wrong but valid cleanup pad
+PASS two sequential candidate objects identical, no aligned window or gate
