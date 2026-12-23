@@ -1,9 +1,10 @@
 # RE-002: drop glue and an iterator closure on the rust-core-p04 list, rebuilt from layout-equivalent Rust types
 
 - Component: `foundation` (allocation only), dependency `rust-core` (issue #11390); 0x2ac4d80, 0x2ac4e20 and 0x2ca8240
-  are registered under `node-runtime` without a dependency tag (owner table: node-runtime leads, first-party callers)
+  are registered under `node-runtime` without a dependency tag (owner table: node-runtime leads, first-party callers); 0x2a97d80 and 0x2c86020
+  likewise (owner table: unknown; the caller chain 0x2ca902c in 0x2ca8ff0 is node-runtime, all-first-party callers)
 - Target: Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
-- Claim status: 5 complete compiler functions equal outside their relocation fields. In 0x2c9d810 and 0x29e5e80 one callee is not reproduced, in 0x2ac4d80 and in each of 0x2ac4e20 / 0x2ca8240 three.
+- Claim status: 7 complete compiler functions equal outside their relocation fields. In 0x2c9d810 and 0x29e5e80 one callee is not reproduced, in 0x2ac4d80 and in each of 0x2ac4e20 / 0x2ca8240 three, in each of 0x2a97d80 / 0x2c86020 eight.
   Not linked. Addresses are ELF VAs. The captured binary is read, never executed.
 
 ## Result
@@ -15,7 +16,9 @@
 | 0x2ac4d80 | 145 | 123 | the calls to 0x2ac6e40, 0x2ac0500 (twice) and 0x2a991a0 (drops of stand-in futures and values) are not reproduced |
 | 0x2ac4e20 | 455 | 387 | the awaitee glue 0x2aab8c0, the RouterInner glue 0x2ab04c0 and Arc<store>::drop_slow 0x1697b60 (GOT 0x64e20f0) are not reproduced; db_router::Table glue 0x2ac5080, Arc<()>::drop_slow and sdallocx are equal |
 | 0x2ca8240 | 455 | 387 | the same with 0x2c939d0 and 0x2c96a50 in place of the first two |
-| **5** | **1,220** | **1,046** | |
+| 0x2a97d80 | 693 | 596 | five stand-in field glues (0x2a93d90, 0x2a93f30, 0x2a96b10, 0x2abb930, 0x2ac6260), BTreeMap IntoIter::dying_next 0x2447f90, BTreeMap::drop 0x24726c0 and Arc::drop_slow (GOT 0x64e6f20) are not reproduced; every other reference is equal (packet.py --list in offline.log) |
+| 0x2c86020 | 693 | 594 | the same with the copies 0x2c82910, 0x2c82ab0, 0x2c84ac0, 0x2c9f120, 0x2ca8ca0 of the five field glues |
+| **7** | **2,606** | **2,236** | |
 
 0x29dff80 (134 bytes) is no longer registered here: RE-001-i3929-row-budget-counter registered the same extent from its own
 compiled source first, so `--trim` dropped it (raw log in offline.log). `harness/src/bin/deq.rs` still builds it.
