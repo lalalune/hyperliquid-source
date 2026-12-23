@@ -56,13 +56,22 @@ def main():
     if {k: summary[k] for k in recount} != recount:
         bad.append(('summary differs', recount))
     controls = {}
-    c_callers = set().union(*(callers[int(r['start_va'], 16)] for r in rows if r['set'] == 'C'))
-    seed = next(r for r in rows if r['set'] in ('B', 'M') and int(r['start_va'], 16) in c_callers)
-    dropped = [r for r in rows if r is not seed]
-    controls['drop_one_seed_breaks_C'] = any(k[0].startswith('C') for k in check(dropped, F, callers))
-    c = next(r for r in rows if r['set'] == 'C')
-    shifted = [dict(r, start_va=hex(int(r['start_va'], 16) + 4)) if r is c else r for r in rows]
-    controls['shift_C_start_rejected'] = bool(check(shifted, F, callers))
+    c_rows = [r for r in rows if r['set'] == 'C']
+    if c_rows:
+        c_callers = set().union(*(callers[int(r['start_va'], 16)] for r in c_rows))
+        seed = next(r for r in rows if r['set'] in ('B', 'M') and int(r['start_va'], 16) in c_callers)
+        dropped = [r for r in rows if r is not seed]
+        controls['drop_one_seed_breaks_C'] = any(k[0].startswith('C') for k in check(dropped, F, callers))
+        c = c_rows[0]
+        shifted = [dict(r, start_va=hex(int(r['start_va'], 16) + 4)) if r is c else r for r in rows]
+        controls['shift_C_start_rejected'] = bool(check(shifted, F, callers))
+    else:
+        b = next(r for r in rows if r['set'] in ('B', 'M'))
+        shifted = [dict(r, start_va=hex(int(r['start_va'], 16) + 4)) if r is b else r for r in rows]
+        controls['shift_seed_start_rejected'] = bool(check(shifted, F, callers))
+        a = next(r for r in rows if r['set'] == 'A' and int(r['start_va'], 16) not in SEEDS)
+        as_m = [dict(r, set='M') if r is a else r for r in rows]
+        controls['non_seed_as_M_rejected'] = bool(check(as_m, F, callers))
     out = {'rows': len(rows), 'counted': recount, 'failures': bad[:20], 'failure_count': len(bad), 'negative_controls': controls}
     print(json.dumps(out, indent=1))
     return 0 if not bad and all(controls.values()) else 1
