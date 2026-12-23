@@ -1,9 +1,5 @@
-"""Exact-shape controls for toff() in tools/node115_leaf_write_next.py.
-
-Extracts only the toff() definition via AST instead of importing
-the verifier module.
-"""
-import ast
+"""Exact-shape controls for toff() in tools/node115_leaf_write_next.py."""
+import runpy
 import unittest
 from pathlib import Path
 
@@ -11,15 +7,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def load_toff():
-    source = (ROOT / 'tools' / 'node115_leaf_write_next.py').read_text(encoding='utf-8')
-    tree = ast.parse(source)
-    for node in ast.walk(tree):
-        if isinstance(node, ast.FunctionDef) and node.name == 'toff':
-            namespace = {}
-            exec(compile(ast.Module(body=[node], type_ignores=[]),
-                         'node115_leaf_write_next.py', 'exec'), namespace)
-            return namespace['toff']
-    raise AssertionError('toff() not found')
+    # The guarded verifier defines BASE_SIZE alongside the converter.
+    return runpy.run_path(str(ROOT / 'tools' / 'node115_leaf_write_next.py'))['toff']
 
 
 class ToffExactTests(unittest.TestCase):

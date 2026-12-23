@@ -143,6 +143,53 @@ class TestLeafWriteClass(unittest.TestCase):
         self.assertEqual(self.data[0x63c41a0 - 0x1000: 0x63c41a0 - 0x1000 + 7],
                          bytes([0xC6, 0x05, 0x5F, 0xF4, 0x34, 0x00, 0x01]))
 
+    def test_profbyte_writer_sites(self):
+        # The census indexes RIP references. The write records index stores.
+        pb = self.rec["census"]["profbyte_0x6713606"]
+        refs = {row["site"]: row["class"] for row in pb["sites"]}
+        clear, set_bit, latch = pb["writes"]
+        for row, address_op, store_op in (
+                (clear, "4c 8d 05", "41 c6 00 00"),   # lea r8, movb $0,(r8)
+                (set_bit, "48 8d 1d", "c6 03 01")):   # lea rbx, movb $1,(rbx)
+            lea, site = int(row["lea"], 16), int(row["site"], 16)
+            self.assertEqual(refs[row["lea"]], "WRITE-via-reg@" + row["site"])
+            self.assertEqual(site, lea + 14)
+            off = lea - 0x1000
+            code = self.data[off:off + 14 + len(bytes.fromhex(store_op))]
+            self.assertEqual(code[:3], bytes.fromhex(address_op))
+            self.assertEqual(lea + 7 + int.from_bytes(code[3:7], "little", signed=True),
+                             0x6713606)
+            self.assertEqual(code[7:9] + code[13:14], bytes.fromhex("80 3d 00"))
+            self.assertEqual(site + int.from_bytes(code[9:13], "little", signed=True),
+                             0x651174B)
+            self.assertEqual(code[14:], bytes.fromhex(store_op))
+        self.assertEqual(latch["site"], "0x63c41a0")
+        self.assertEqual(refs[latch["site"]], "WRITE-direct")
+
+    def test_tls_state_six_before_key_creation(self):
+        # Flagged state 6 selects mode 3 before the key check. Otherwise
+        # a zero key-created byte skips the mode-0 call and returns ctx.
+        def code(start, end):
+            return self.data[start - 0x1000:end - 0x1000]
+
+        self.assertEqual(code(0x63EF968, 0x63EF976),
+                         bytes.fromhex("80 fa 06 75 a0 40 84 f6 0f 85 22 02 00 00"))
+        self.assertEqual(code(0x63EFB98, 0x63EFBA2),
+                         bytes.fromhex("be 03 00 00 00 e9 b3 fe ff ff"))
+        guard = code(0x63EF976, 0x63EF986)
+        self.assertEqual(guard[:2], bytes.fromhex("80 3d"))
+        self.assertEqual(0x63EF97D + int.from_bytes(guard[2:6], "little", signed=True),
+                         0x6728918)
+        self.assertEqual(guard[6:8], bytes.fromhex("00 74"))
+        self.assertEqual(0x63EF97F + int.from_bytes(guard[8:9], "little", signed=True),
+                         0x63EF90D)
+        self.assertEqual(guard[9:12], bytes.fromhex("31 f6 e8"))
+        self.assertEqual(0x63EF986 + int.from_bytes(guard[12:], "little", signed=True),
+                         0x63EF640)
+        self.assertEqual(code(0x63EF90D, 0x63EF912), bytes.fromhex("48 89 d8 5b c3"))
+        self.assertEqual(code(0x63EFBF1, 0x63EFBF8),
+                         bytes.fromhex("c6 05 20 8d 33 00 01"))
+
     def test_leaf_inventory(self):
         entries = self.rec["census"]["leaf_handler_direct_entries"]
         self.assertEqual(len(entries), 8)
