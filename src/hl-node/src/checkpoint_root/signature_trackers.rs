@@ -1,6 +1,8 @@
 //! #115 0x5ad0690 and 0x5ad07c0. The existing tracker reducer accepts
 //! collections in logical iteration order. Here the caller supplies the
 //! backing images and the descriptor words determine that order.
+mod columns;
+pub(super) use columns::Collection;
 use node115_abci::abci_hash::{
     ReductionRow,
     signature_tracker::{
@@ -37,14 +39,10 @@ impl<'a> Reader<'a> {
         if size == 0 {
             return Some(&[]);
         }
-        self.allocation(id)?.get(..size)
-    }
-
-    pub(super) fn allocation(&mut self, id: u64) -> Option<&'a [u8]> {
         if id == 0 || !self.used.insert(id) {
             return None;
         }
-        self.inputs.get(&id).copied()
+        self.inputs.get(&id)?.get(..size)
     }
 
     pub(super) fn vector(&mut self, field: &[u8], width: usize) -> Option<&'a [u8]> {

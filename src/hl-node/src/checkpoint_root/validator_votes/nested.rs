@@ -1,11 +1,8 @@
 //! Child 9 of 0x459d000. Nested vote-key dispatch at 0x43d10f0.
 //! All descriptors refer to the caller's allocation table.
-use super::{Reader, word};
-use node115_abci::abci_hash::{
-    signature_tracker::NATIVE_MAP_TREE_TAG,
-    validator_vote_key::{
-        Choice, Fields0, Fields2, Fields7, Fields9, Member, NamedMap, Pair, Pairs, VoteKey,
-    },
+use super::{Collection, Reader, word};
+use node115_abci::abci_hash::validator_vote_key::{
+    Choice, Fields0, Fields2, Fields7, Fields9, Member, NamedMap, Pair, Pairs, VoteKey,
 };
 
 const HIGH: u64 = 1 << 63;
@@ -26,88 +23,6 @@ fn text<'a>(r: &mut Reader<'a>, b: &[u8]) -> Option<&'a str> {
 
 fn pair<'a>(r: &mut Reader<'a>, b: &[u8]) -> Option<Pair<'a>> {
     Some([text(r, b)?, text(r, &b[24..])?])
-}
-
-// (key stride, value column, value stride, count, first child).
-// The key array starts at +8 in all three layouts. The 152-byte
-// members form a set. The other two layouts are maps of text keys.
-#[derive(Clone, Copy)]
-enum Collection {
-    Members,
-    Names,
-    Tags,
-}
-
-impl Collection {
-    fn walk<'a>(
-        self,
-        r: &mut Reader<'a>,
-        id: u64,
-        height: u64,
-        parent: u64,
-        edge: usize,
-        remaining: &mut usize,
-        out: &mut Vec<(&'a [u8], &'a [u8])>,
-    ) -> Option<()> {
-        let (width, values, stride, at, edges) = match self {
-            Self::Members => (152, 0, 0, 0x692, 0x698),   // 0x4507490
-            Self::Names => (24, 0x110, 24, 0x21a, 0x220), // 0x37c3fe0
-            Self::Tags => (24, 0x114, 1, 0x112, 0x120),   // 0x37c50e0
-        };
-        let b = r.allocation(id)?;
-        b.get(..edges)?;
-        let half = |pos| u16::from_le_bytes([b[pos], b[pos + 1]]) as usize;
-        let n = half(at);
-        if !(1..=11).contains(&n) || word(b, 0) != parent || (parent != 0 && half(at - 2) != edge) {
-            return None;
-        }
-        *remaining = remaining.checked_sub(n)?;
-        if height != 0 {
-            b.get(..edges + (n + 1) * 8)?;
-        }
-        for i in 0..=n {
-            if height != 0 {
-                self.walk(r, word(b, edges + 8 * i), height - 1, id, i, remaining, out)?;
-            }
-            if i < n {
-                let k = 8 + i * width;
-                let v = values + i * stride;
-                out.push((b.get(k..k + width)?, b.get(v..v + stride)?));
-            }
-        }
-        Some(())
-    }
-
-    fn rows<'a>(self, r: &mut Reader<'a>, field: &[u8]) -> Option<Vec<(&'a [u8], &'a [u8])>> {
-        let tree = match self {
-            Self::Members => field,
-            Self::Names | Self::Tags if word(field, 0) == NATIVE_MAP_TREE_TAG => &field[8..],
-            Self::Names | Self::Tags => {
-                let stride = if matches!(self, Self::Names) { 48 } else { 32 };
-                return Some(
-                    r.records(field, stride)?
-                        .into_iter()
-                        .map(|b| b.split_at(24))
-                        .collect(),
-                );
-            }
-        };
-        let mut count = usize::try_from(word(tree, 16)).ok()?;
-        let mut entries = Vec::new();
-        if count != 0 {
-            let height = word(tree, 8);
-            // Bound recursion by the minimum number of nodes at this
-            // height. Never preallocate from the untrusted count.
-            if height > u64::from(count.ilog2()) {
-                return None;
-            }
-            self.walk(r, word(tree, 0), height, 0, 0, &mut count, &mut entries)?;
-            if count != 0 {
-                return None;
-            }
-        }
-        Some(entries)
-    }
 }
 
 fn names<'a>(r: &mut Reader<'a>, field: &[u8]) -> Option<Pairs<'a>> {
