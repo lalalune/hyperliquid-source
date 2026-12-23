@@ -1,9 +1,9 @@
 $ git rev-parse --short HEAD  (working tree: HEAD plus this commit)
-a6231c7da0
+fffb7793dd
 $ python3 -B research/work-items/RE-011-i3922-evm-rpc-call-targets/calltargets.py
-{"counted_functions": 200, "counted_bytes": 305027, "edges": 4693, "edges_by_kind": {"call": 2148, "got": 2309, "lea": 203, "jmp": 33}, "distinct_targets": 671, "got_slots": 139, "got_sites": 2602, "got_slots_relative_to_function": 131, "got_imports": ["bcmp", "memcpy", "memmove"], "by_class": {"counted": {"targets": 106, "bytes": 92073}, "registered": {"targets": 538, "bytes": 279251}, "unregistered": {"targets": 27, "bytes": 92649}}, "by_compare_state": {"differs": 2, "raw-equal": 187, "relocation-only": 438, "uncompared": 44}}
+{"counted_functions": 199, "counted_bytes": 304387, "edges": 4683, "edges_by_kind": {"call": 2147, "got": 2302, "lea": 201, "jmp": 33}, "distinct_targets": 668, "got_slots": 137, "got_sites": 2595, "got_slots_relative_to_function": 129, "got_imports": ["bcmp", "memcpy", "memmove"], "by_class": {"counted": {"targets": 104, "bytes": 90576}, "registered": {"targets": 536, "bytes": 278562}, "unregistered": {"targets": 28, "bytes": 93289}}, "by_compare_state": {"differs": 2, "raw-equal": 187, "relocation-only": 435, "uncompared": 44}}
 $ python3 -B research/work-items/RE-011-i3922-evm-rpc-call-targets/verify.py
-functions decoded 200, edges 2379, targets 671, got slots 139 (imports bcmp,memcpy,memmove), disagreements 0
+functions decoded 199, edges 2369, targets 668, got slots 137 (imports bcmp,memcpy,memmove), disagreements 0
 control drop caller of 0x141ca00: detected
 control move 0x141ca00 by 1: detected
 control drop got slot 0x64df480: detected
@@ -21,7 +21,7 @@ $ python3: summary.json registered_by_component
   evm-rpc/rust-std                         1     1002
   evm-rpc/vendored-crates                 73    33396
   evm/vendored-crates                      1       57
-  foundation                              24    20626
+  foundation                              23    20353
   foundation/native-libraries              4    20516
   foundation/rust-alloc                   40    10512
   foundation/rust-core                   106    19115
@@ -35,7 +35,7 @@ $ python3: summary.json registered_by_component
   storage/rust-alloc                       1      173
   storage/rust-core                        9     2259
   storage/vendored-crates                  1      454
-  transport                                2     1049
+  transport                                1      633
   transport/rust-alloc                     1       30
   transport/rust-core                      1       96
   transport/rust-std                       2      540
@@ -64,17 +64,18 @@ $ python3: summary.json unregistered (target, size, how, RE-001 owners row)
   0x1548bb0     909 got   crate:chrono
   0x29e8830     833 call  component:info-api
   0x1508b00     767 got   sysroot:alloc
+  0x16e5ba0     640 call  sysroot:std
   0x2e4af00     524 call  crate:tokio
   0x2f1dfe0     498 got   crate:jsonrpsee_core
   0x2f1e1e0     351 got   crate:jsonrpsee_core
   0x17094b0     299 call  component:evm-rpc
 $ python3: summary.json by_compare_state
-  {"differs": 2, "raw-equal": 187, "relocation-only": 438, "uncompared": 44}
+  {"differs": 2, "raw-equal": 187, "relocation-only": 435, "uncompared": 44}
 $ python3: registered targets that are not equal outside relocations
   0x298d2f0 1719 registered foundation/vendored-crates differs
   0x298e150 1710 registered foundation/vendored-crates differs
 $ python3: summary.json by_class
-  {"counted": {"targets": 106, "bytes": 92073}, "registered": {"targets": 538, "bytes": 279251}, "unregistered": {"targets": 27, "bytes": 92649}}
+  {"counted": {"targets": 104, "bytes": 90576}, "registered": {"targets": 536, "bytes": 278562}, "unregistered": {"targets": 28, "bytes": 93289}}
 $ python3: unregistered targets by inventory set (library/open = rows the inventory reached but does not count)
   0x2962aa0   19117 library
   0x26e6df0   11831 not-in-inventory
@@ -99,11 +100,12 @@ $ python3: unregistered targets by inventory set (library/open = rows the invent
   0x1548bb0     909 not-in-inventory
   0x29e8830     833 not-in-inventory
   0x1508b00     767 not-in-inventory
+  0x16e5ba0     640 open
   0x2e4af00     524 library
   0x2f1dfe0     498 not-in-inventory
   0x2f1e1e0     351 not-in-inventory
   0x17094b0     299 library
-  totals {"library": [11, 40611], "not-in-inventory": [16, 52038]}
+  totals {"library": [11, 40611], "not-in-inventory": [16, 52038], "open": [1, 640]}
 $ python3 -B research/work-items/RE-011-i3922-evm-rpc-call-targets/leads.py
 0x26e6df0 size 11831
   string 0x5f3e66 'cannot specify both blockHash and fromBlock/toBl'

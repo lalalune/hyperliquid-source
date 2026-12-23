@@ -24,26 +24,14 @@ pub fn decode_lockup_duration(bytes: &[u8]) -> Result<(f64, usize), GuardError> 
     Ok((f64::from_bits(bits), cursor.at))
 }
 
+use std::collections::BTreeSet;
+
 use node115_checkpoint_clock_text::time_producer::DateTime;
 
 use super::state_guards::{Guard, body, decode};
 use super::state_maps::{UserMap, record};
 use super::state_records::{User, Value, refuse_byte, utf8};
 use super::state_trackers::{Float, Seconds, UsdcNtl, amount, fields};
-
-// The projection requires the enclosing fields but only interprets the
-// selected values. Other fields are skipped as complete MessagePack values.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-struct Skipped;
-
-impl Value for Skipped {
-    fn read(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<Self, GuardError> {
-        if byte.is_none() {
-            cursor.skip()?;
-        }
-        Ok(Self)
-    }
-}
 
 impl Value for bool {
     fn read(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<Self, GuardError> {
@@ -65,45 +53,200 @@ pub enum VaultStatus {
     U,
 }
 
+/// Vault.s and the relationship discriminant both accept an index or a
+/// name, optionally wrapped in a one-entry map to nil.
+fn unit_variant(cursor: &mut Cursor<'_>, names: &[&[u8]]) -> Result<usize, GuardError> {
+    let (mut marker, mut token) = cursor.token()?;
+    let wrapped = matches!(token, Token::Map);
+    if wrapped {
+        let count = cursor.map_len(marker)?;
+        if count != 1 {
+            return Err(ScalarError::LengthMismatch(count as u32).into());
+        }
+        (marker, token) = cursor.token()?;
+    }
+    let index = match token {
+        Token::Unsigned(n) if n < names.len() as u64 => n as usize,
+        Token::Unsigned(n) => return Err(ScalarError::InvalidValue(Unexpected::Unsigned(n)).into()),
+        Token::Str | Token::Bin => {
+            let bytes = body(cursor, marker)?;
+            if matches!(token, Token::Str) {
+                utf8(bytes)?;
+            }
+            names
+                .iter()
+                .position(|&s| s == bytes)
+                .ok_or(GuardError::UnknownVariant)?
+        }
+        _ => return super::state_records::refuse(cursor, marker, token),
+    };
+    if wrapped {
+        match cursor.bytes.get(cursor.at) {
+            Some(0xc0) => cursor.at += 1,
+            Some(&other) => return Err(ScalarError::Marker(other).into()),
+            None => return Err(ScalarError::MarkerEof.into()),
+        }
+    }
+    Ok(index)
+}
+
 impl Value for VaultStatus {
     fn read(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<Self, GuardError> {
         refuse_byte::<Self>(byte)?;
-        let (mut marker, mut token) = cursor.token()?;
-        let wrapped = matches!(token, Token::Map);
-        if wrapped {
-            let count = cursor.map_len(marker)?;
-            if count != 1 {
-                return Err(ScalarError::LengthMismatch(count as u32).into());
-            }
-            (marker, token) = cursor.token()?;
+        Ok([Self::D, Self::U][unit_variant(cursor, &[b"D", b"U"])?])
+    }
+}
+
+/// Adjacently tagged Vault field 10 at 0x1994cc0. The native tag is
+/// distinct from the status byte at +0xb7. See
+/// RE-010-node115-vault-withdrawal/vault-relationship.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum VaultRelationship {
+    Normal,
+    Child,
+    Parent { child_addresses: BTreeSet<User> },
+}
+
+fn field_index(cursor: &mut Cursor<'_>, names: &[&[u8]]) -> Result<Option<usize>, GuardError> {
+    let (marker, token) = cursor.token()?;
+    match token {
+        Token::Unsigned(n) => Ok(usize::try_from(n).ok().filter(|i| *i < names.len())),
+        Token::Str | Token::Bin => {
+            let key = body(cursor, marker)?;
+            Ok(names.iter().position(|&s| key == s))
         }
-        let status = match token {
-            Token::Unsigned(0) => Self::D,
-            Token::Unsigned(1) => Self::U,
-            Token::Unsigned(n) => {
-                return Err(ScalarError::InvalidValue(Unexpected::Unsigned(n)).into());
+        _ => super::state_records::refuse(cursor, marker, token),
+    }
+}
+
+/// With data before type, 0x1fc9c30 reads a buffered sequence of
+/// addresses. A bin cannot stand for the list, or an array for an address.
+fn children(cursor: &mut Cursor<'_>, buffered: bool) -> Result<BTreeSet<User>, GuardError> {
+    if !buffered {
+        return BTreeSet::read(cursor, None);
+    }
+    let (marker, token) = cursor.token()?;
+    if !matches!(token, Token::Array) {
+        return super::state_records::refuse(cursor, marker, token);
+    }
+    (0..cursor.array_len(marker)?)
+        .map(|_| {
+            if matches!(cursor.bytes.get(cursor.at), Some(0x90..=0x9f | 0xdc | 0xdd)) {
+                return Err(ScalarError::InvalidType(Unexpected::Seq).into());
             }
-            Token::Str | Token::Bin => {
+            User::read(cursor, None)
+        })
+        .collect()
+}
+
+impl VaultRelationship {
+    const NAMES: &'static [&'static [u8]] = &[b"normal", b"child", b"parent"];
+
+    fn without_data(tag: usize) -> Result<Self, GuardError> {
+        match tag {
+            0 => Ok(Self::Normal),
+            1 => Ok(Self::Child),
+            _ => Err(GuardError::MissingField("data")),
+        }
+    }
+
+    fn data(cursor: &mut Cursor<'_>, tag: usize, buffered: bool) -> Result<Self, GuardError> {
+        let (marker, token) = cursor.token()?;
+        if tag != 2 && matches!(token, Token::Nil) {
+            return Self::without_data(tag);
+        }
+        if tag != 2 || !matches!(token, Token::Map) {
+            return super::state_records::refuse(cursor, marker, token);
+        }
+        let mut addresses = None;
+        for _ in 0..cursor.map_len(marker)? {
+            if field_index(cursor, &[b"childAddresses"])?.is_none() {
+                cursor.skip()?;
+            } else if addresses.is_some() {
+                return Err(GuardError::DuplicateField("childAddresses"));
+            } else {
+                addresses = Some(children(cursor, buffered)?);
+            }
+        }
+        Ok(Self::Parent {
+            child_addresses: addresses.ok_or(GuardError::MissingField("childAddresses"))?,
+        })
+    }
+
+    fn map(cursor: &mut Cursor<'_>, n: u64) -> Result<Self, GuardError> {
+        let mut tag = None;
+        let mut pending = None;
+        let mut result = None;
+        for _ in 0..n {
+            match field_index(cursor, &[b"type", b"data"])? {
+                Some(0) => {
+                    if tag.is_some() {
+                        return Err(GuardError::DuplicateField("type"));
+                    }
+                    let index = unit_variant(cursor, Self::NAMES)?;
+                    tag = Some(index);
+                    if let Some(mut value) = pending.take() {
+                        result = Some(Self::data(&mut value, index, true)?);
+                    }
+                }
+                Some(1) => {
+                    if result.is_some() || pending.is_some() {
+                        return Err(GuardError::DuplicateField("data"));
+                    }
+                    if let Some(index) = tag {
+                        result = Some(Self::data(cursor, index, false)?);
+                    } else {
+                        let start = cursor.at;
+                        cursor.skip()?;
+                        pending = Some(Cursor {
+                            bytes: &cursor.bytes[start..cursor.at],
+                            at: 0,
+                        });
+                    }
+                }
+                _ => cursor.skip()?,
+            }
+        }
+        let index = tag.ok_or(GuardError::MissingField("type"))?;
+        result.map_or_else(|| Self::without_data(index), Ok)
+    }
+}
+
+impl Value for VaultRelationship {
+    fn read(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<Self, GuardError> {
+        refuse_byte::<Self>(byte)?;
+        let (marker, token) = cursor.token()?;
+        match token {
+            Token::Map => {
+                let count = cursor.map_len(marker)?;
+                Self::map(cursor, count)
+            }
+            Token::Array => {
+                let count = cursor.array_len(marker)?;
+                if count == 0 {
+                    return Err(ScalarError::InvalidLength(0).into());
+                }
+                let tag = unit_variant(cursor, Self::NAMES)?;
+                if count == 1 {
+                    return Err(ScalarError::InvalidLength(1).into());
+                }
+                let item = Self::data(cursor, tag, false)?;
+                if count > 2 {
+                    return Err(ScalarError::LengthMismatch(2).into());
+                }
+                Ok(item)
+            }
+            Token::Bin => {
                 let bytes = body(cursor, marker)?;
-                if matches!(token, Token::Str) {
-                    utf8(bytes)?;
+                let tag = *bytes.first().ok_or(ScalarError::InvalidLength(0))?;
+                if usize::from(tag) >= Self::NAMES.len() {
+                    return Err(ScalarError::InvalidValue(Unexpected::Unsigned(tag.into())).into());
                 }
-                match bytes {
-                    b"D" => Self::D,
-                    b"U" => Self::U,
-                    _ => return Err(GuardError::UnknownVariant),
-                }
+                let data = *bytes.get(1).ok_or(ScalarError::InvalidLength(1))?;
+                Err(ScalarError::InvalidType(Unexpected::Unsigned(data.into())).into())
             }
-            _ => return super::state_records::refuse(cursor, marker, token),
-        };
-        if wrapped {
-            match cursor.bytes.get(cursor.at) {
-                Some(0xc0) => cursor.at += 1,
-                Some(&other) => return Err(ScalarError::Marker(other).into()),
-                None => return Err(ScalarError::MarkerEof.into()),
-            }
+            _ => super::state_records::refuse(cursor, marker, token),
         }
-        Ok(status)
     }
 }
 
@@ -174,7 +317,7 @@ fields!(FollowerClocks {
 /// Persisted balances, clocks and policy fields from one Vault.
 /// Bytes +0xb4..+0xb8 are the closed, allow, always-close and status
 /// fields. See RE-010-node115-vault-withdrawal/vault-policy.
-/// The relationship value remains opaque.
+/// The relationship tag occupies the first word.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct VaultLockups {
     pub name: String,
@@ -187,7 +330,7 @@ pub struct VaultLockups {
     pub is_closed: bool,
     pub lockup_duration: Seconds,
     pub allow_deposits: bool,
-    _relationship: Skipped,
+    pub relationship: VaultRelationship,
     pub always_close_on_withdraw: bool,
     pub status: VaultStatus,
 }
@@ -203,14 +346,13 @@ fields!(VaultLockups {
     "is_closed" is_closed: bool,
     "lockup_duration" lockup_duration: Seconds,
     "allow_deposits" allow_deposits: bool = true,
-    "relationship" _relationship: Skipped,
+    "relationship" relationship: VaultRelationship,
     "always_close_on_withdraw" always_close_on_withdraw: bool = false,
     "s" status: VaultStatus = VaultStatus::D,
 } aliases ["pool_user" => 3]);
 
-/// Read the lockup projection of one map or array followed by any trailing
-/// bytes. This checks the selected fields only. Success does not establish
-/// validity of the rest of the vault or checkpoint.
+/// Read one persisted Vault map or array and return its consumed length.
+/// Unknown keys are skipped. This does not validate a complete checkpoint.
 ///
 /// See RE-010-node115-vault-withdrawal/vault-rows for the #115 paths
 /// 0x1aec430 → 0x195d050 → 0x1949fc0 and subsequent 0x44acdc0 lookup.

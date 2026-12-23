@@ -109,7 +109,7 @@
     "research/work-items/RE-001-node115-foundation-expected-str-objects/records.json": "00140d508c3ef96127ff131202e0d989cd8784ac86e59734cc1df955913d7d71",
     "research/work-items/RE-001-node115-foundation-expected-vtables/records.json": "72b91585a3593c168eee86ef4e84672813e3c0d639b30cf148dc1946b86ee5f5",
     "research/work-items/RE-001-node115-foundation-expected-vtables/vtables.bin": "9d6ccea27144230d50bfe7a428c042fa861fa0667a46717f08d277fd8f49a65a",
-    "research/work-items/RE-001-node115-foundation-single-slot-vtables/records.json": "708f49d98765b4b49c570e224b938a66eaeae825336b3ccf55e3131f2ba2f803",
+    "research/work-items/RE-001-node115-foundation-single-slot-vtables/records.json": "a93ebcd80489a65a0ebaabdf1c805bac865fd8074c14ae104da1200dc4235426",
     "research/work-items/RE-001-node115-foundation-single-slot-vtables/vtables.bin": "ecb15a6aada1e3ef4474c08d12386d05788d1681b6c29010dfee1495a0ffc2c5",
     "research/work-items/RE-001-node115-foundation-once-vtables/records.json": "086ef72c7786213b4d99679f8ef7e7960b0d7e3a46c7911c505a225484491cc7",
     "research/work-items/RE-001-node115-foundation-once-vtables/vtables.bin": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
@@ -208,7 +208,7 @@
     "research/work-items/RE-009-node115-abci-serde-name-arrays/probe.bin": "01c84f606ffe38ee77bd47a06e5aaca8182c5ba6a3d4e6084c2ea05a0d7d4892",
     "research/work-items/RE-009-node115-abci-serde-name-arrays/records.json": "d82fc8e369416849c8af77b6522d2d025b1aae197bd80b43fc1d6af4147862e0",
     "research/work-items/RE-001-i3925-vaults-relro/relro.bin": "0f36ac6bc32f864cddbda0c17cc3940f32a2078a8e5b47596fcb66e08ebfb073",
-    "research/work-items/RE-001-i3925-vaults-relro/records.json": "8724136610904bd8b413d74b6dde7ff8ef75503774f889ddd8926f3993fbc9df",
+    "research/work-items/RE-001-i3925-vaults-relro/records.json": "a4b924ba4f003a7bdb4b7df3802b694eed9c2541a0a75861ba1f6da13efed31b",
     "research/work-items/RE-002-node115-lib-multi-method-vtables/records.json": "257b9697d8a412544dbccc44b555a24e70196826dad636a5bb7f5d50e2b66089",
     "research/work-items/RE-002-node115-lib-multi-method-vtables/probe.o": "fb8d91040f7e3b04a78403a8f82d539aa734fc227726ff99b1058a2f92e37afa",
     "research/work-items/RE-002-node115-lib-multi-method-vtables/probe-cgu1.o": "8bd63f1d4007dd794e0628896c64660ccc0e7587415d1027e518086dd893ffd6",
@@ -320,7 +320,13 @@
     "research/work-items/RE-012-node115-i3921-step2-b/records.json": "bac339a96ae3a5a4126233c247b0581e38da63669d1628b63066c4da7331d5ed",
     "research/work-items/RE-012-node115-i3921-step2-b/placed.bin": "1042fb4cd77f20a8d92a6aa805e30861a3d0e0aa9896f191281e402c16ee6806",
     "research/work-items/RE-010-node115-action-wire-serde-name-arrays/probe.bin": "aa0ee78dd43090e2537cc8a489e457f62b19eb7fc72b812f6658f28664985f1f",
-    "research/work-items/RE-010-node115-action-wire-serde-name-arrays/records.json": "cbc04760ae7e2a0e7eecfeecf0705a04e51ad30c81790a4091f47a10d2304fcd"
+    "research/work-items/RE-010-node115-action-wire-serde-name-arrays/records.json": "cbc04760ae7e2a0e7eecfeecf0705a04e51ad30c81790a4091f47a10d2304fcd",
+    "research/work-items/RE-012-node115-i3921-snapshot-unwind/records.json": "ec8416321f67cf88e879bf34c3e8216cb161d8c3ce1d2fb96c68173f89c78ced",
+    "research/work-items/RE-012-node115-i3921-snapshot-unwind/unwind.bin": "325858d9d2126af452379576a90bb3795caa5c7371addb32d13305698106ddc3",
+    "research/work-items/RE-011-node115-i3922-archive-placements/placed.bin": "c9b54d51e313860e453d9a7ceffe9acc90135b6e1fe7e7108a28874240c601e4",
+    "research/work-items/RE-011-node115-i3922-archive-placements/records.json": "d147b23d8a3932837df844aa42a2718d1be978dc050fd28596d069074ae1f2c4",
+    "research/work-items/RE-011-node115-i3922-lookup-placements/placed.bin": "77d729e130412c78ff3d07cfc0a6fa6bacf5b576276b91dffaaf44346034b1a5",
+    "research/work-items/RE-011-node115-i3922-lookup-placements/records.json": "deda7c63b1073ebb5cc163b8d89a8cfda0c6a100cca3b507b99963124a4d44af"
   },
   "data_windows": [
     {
@@ -738,6 +744,220 @@
       "source_kind": "Independent Rust 1.95.0 ThinLTO, explicit ELF placement",
       "target": "node115",
       "target_body_sha256": "c9f435a0121f0a1a0a38d1c70424ef59d6080c2abcb164a556b50320de349867"
+    },
+    {
+      "id": "node115-i3922-archive-table-6012a4",
+      "target": "node115",
+      "component": "evm-rpc",
+      "label": "Archive dispatch tables for 0x2a0bf50 (0x6012a4)",
+      "section": ".rodata",
+      "address": 6296228,
+      "size": 40,
+      "target_body_sha256": "faf6c27929cf33d57812b267c840ba04d047227a2e99864c4192ed81a8115f95",
+      "source": {
+        "path": "research/work-items/RE-011-node115-i3922-archive-placements/placed.bin",
+        "encoding": "binary",
+        "offset": 2241,
+        "length": 40,
+        "body_sha256": "faf6c27929cf33d57812b267c840ba04d047227a2e99864c4192ed81a8115f95"
+      },
+      "source_kind": "Rust 1.95.0 post-LTO object from the #3922 A archive probes",
+      "boundary_basis": "Complete pair of compiler PC32 tables bounded by disjoint neighboring dispatch references",
+      "evidence": "research/work-items/RE-011-node115-i3922-archive-placements/records.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-i3922-archive-table-6012fc",
+      "target": "node115",
+      "component": "storage",
+      "label": "Archive dispatch tables for 0x2a191e0 (0x6012fc)",
+      "section": ".rodata",
+      "address": 6296316,
+      "size": 32,
+      "target_body_sha256": "a46fa888b2a279f4ffc2a70049fb62ea4fc224c7e972e0524b750c3a2ecf3d79",
+      "source": {
+        "path": "research/work-items/RE-011-node115-i3922-archive-placements/placed.bin",
+        "encoding": "binary",
+        "offset": 2281,
+        "length": 32,
+        "body_sha256": "a46fa888b2a279f4ffc2a70049fb62ea4fc224c7e972e0524b750c3a2ecf3d79"
+      },
+      "source_kind": "Rust 1.95.0 post-LTO object from the #3922 A archive probes",
+      "boundary_basis": "Complete pair of compiler PC32 tables bounded by disjoint neighboring dispatch references",
+      "evidence": "research/work-items/RE-011-node115-i3922-archive-placements/records.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-i3922-archive-lsda-24ec60",
+      "target": "node115",
+      "component": "evm-rpc",
+      "label": "Archive LSDA for 0x2a0bf50 (0x24ec60)",
+      "section": ".gcc_except_table",
+      "address": 2419808,
+      "size": 64,
+      "target_body_sha256": "964785ffa23583929a861ec0918cfd8e454d88a2465e17812ced144c94424a17",
+      "source": {
+        "path": "research/work-items/RE-011-node115-i3922-archive-placements/placed.bin",
+        "encoding": "binary",
+        "offset": 2313,
+        "length": 64,
+        "body_sha256": "964785ffa23583929a861ec0918cfd8e454d88a2465e17812ced144c94424a17"
+      },
+      "source_kind": "Rust 1.95.0 post-LTO object from the #3922 A archive probes",
+      "boundary_basis": "Complete compiler LSDA with no relocation, placed after the preceding FDE\u2019s typed LSDA",
+      "evidence": "research/work-items/RE-011-node115-i3922-archive-placements/records.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-i3922-archive-fde-11695cc",
+      "target": "node115",
+      "component": "evm-rpc",
+      "label": "Archive FDE for 0x2a0bf50 (0x11695cc)",
+      "section": ".eh_frame",
+      "address": 18257356,
+      "size": 84,
+      "target_body_sha256": "2eb5def079bfb584076dc2f9d6c1c9b9fed3dd65b7cce05fb57c148b5b08620e",
+      "source": {
+        "path": "research/work-items/RE-011-node115-i3922-archive-placements/placed.bin",
+        "encoding": "binary",
+        "offset": 2377,
+        "length": 84,
+        "body_sha256": "2eb5def079bfb584076dc2f9d6c1c9b9fed3dd65b7cce05fb57c148b5b08620e"
+      },
+      "source_kind": "Rust 1.95.0 post-LTO object from the #3922 A archive probes",
+      "boundary_basis": "Complete compiler FDE between independently indexed neighboring FDEs, with CIE and PC-relative fields placed",
+      "evidence": "research/work-items/RE-011-node115-i3922-archive-placements/records.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-i3922-archive-lsda-2502f8",
+      "target": "node115",
+      "component": "storage",
+      "label": "Archive LSDA for 0x2a191e0 (0x2502f8)",
+      "section": ".gcc_except_table",
+      "address": 2425592,
+      "size": 84,
+      "target_body_sha256": "55be593d8781ee520961ad88073cf94d3d61aafd01d5472894f816b3f35596cd",
+      "source": {
+        "path": "research/work-items/RE-011-node115-i3922-archive-placements/placed.bin",
+        "encoding": "binary",
+        "offset": 2461,
+        "length": 84,
+        "body_sha256": "55be593d8781ee520961ad88073cf94d3d61aafd01d5472894f816b3f35596cd"
+      },
+      "source_kind": "Rust 1.95.0 post-LTO object from the #3922 A archive probes",
+      "boundary_basis": "Complete compiler LSDA with no relocation, placed after the preceding FDE\u2019s typed LSDA",
+      "evidence": "research/work-items/RE-011-node115-i3922-archive-placements/records.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-i3922-archive-lsda-24c408",
+      "target": "node115",
+      "component": "storage",
+      "label": "Archive LSDA for 0x29e6c90 (0x24c408)",
+      "section": ".gcc_except_table",
+      "address": 2409480,
+      "size": 24,
+      "target_body_sha256": "16b0b705bcc0c59660f221feb7557e706ee0f079fb1928a05c32e4f7e4be6475",
+      "source": {
+        "path": "research/work-items/RE-011-node115-i3922-archive-placements/placed.bin",
+        "encoding": "binary",
+        "offset": 2545,
+        "length": 24,
+        "body_sha256": "16b0b705bcc0c59660f221feb7557e706ee0f079fb1928a05c32e4f7e4be6475"
+      },
+      "source_kind": "Rust 1.95.0 post-LTO object from the #3922 A archive probes",
+      "boundary_basis": "Complete compiler LSDA with no relocation, placed after the preceding FDE\u2019s typed LSDA",
+      "evidence": "research/work-items/RE-011-node115-i3922-archive-placements/records.json",
+      "relocations": null,
+      "dependency": "rust-core"
+    },
+    {
+      "id": "node115-i3922-archive-fde-11649b0",
+      "target": "node115",
+      "component": "storage",
+      "label": "Archive FDE for 0x29e6c90 (0x11649b0)",
+      "section": ".eh_frame",
+      "address": 18237872,
+      "size": 72,
+      "target_body_sha256": "6356dac1cb9d2d7df10842656dac357af1a0d3f223dfad22b88e7a6834b5fecc",
+      "source": {
+        "path": "research/work-items/RE-011-node115-i3922-archive-placements/placed.bin",
+        "encoding": "binary",
+        "offset": 2569,
+        "length": 72,
+        "body_sha256": "6356dac1cb9d2d7df10842656dac357af1a0d3f223dfad22b88e7a6834b5fecc"
+      },
+      "source_kind": "Rust 1.95.0 post-LTO object from the #3922 A archive probes",
+      "boundary_basis": "Complete compiler FDE between independently indexed neighboring FDEs, with CIE and PC-relative fields placed",
+      "evidence": "research/work-items/RE-011-node115-i3922-archive-placements/records.json",
+      "relocations": null,
+      "dependency": "rust-core"
+    },
+    {
+      "id": "node115-i3922-archive-fde-d76f40",
+      "target": "node115",
+      "component": "storage",
+      "label": "Archive FDE for 0x29ec2f0 (0xd76f40)",
+      "section": ".eh_frame",
+      "address": 14118720,
+      "size": 40,
+      "target_body_sha256": "0a930e4f35fb66e2a26a0ffec089dc8e376cbf08217bb3047fa45f222a9efda3",
+      "source": {
+        "path": "research/work-items/RE-011-node115-i3922-archive-placements/placed.bin",
+        "encoding": "binary",
+        "offset": 2641,
+        "length": 40,
+        "body_sha256": "0a930e4f35fb66e2a26a0ffec089dc8e376cbf08217bb3047fa45f222a9efda3"
+      },
+      "source_kind": "Rust 1.95.0 post-LTO object from the #3922 A archive probes",
+      "boundary_basis": "Complete compiler FDE between independently indexed neighboring FDEs, with CIE and PC-relative fields placed",
+      "evidence": "research/work-items/RE-011-node115-i3922-archive-placements/records.json",
+      "relocations": null,
+      "dependency": "rust-core"
+    },
+    {
+      "id": "node115-i3922-archive-fde-d779dc",
+      "target": "node115",
+      "component": "storage",
+      "label": "Archive FDE for 0x29f5570 (0xd779dc)",
+      "section": ".eh_frame",
+      "address": 14121436,
+      "size": 32,
+      "target_body_sha256": "e355883501e6e6a7ffebfe603d49e2dd17e54dc611a1718822c7a2bd3476a1e2",
+      "source": {
+        "path": "research/work-items/RE-011-node115-i3922-archive-placements/placed.bin",
+        "encoding": "binary",
+        "offset": 2681,
+        "length": 32,
+        "body_sha256": "e355883501e6e6a7ffebfe603d49e2dd17e54dc611a1718822c7a2bd3476a1e2"
+      },
+      "source_kind": "Rust 1.95.0 post-LTO object from the #3922 A archive probes",
+      "boundary_basis": "Complete compiler FDE between independently indexed neighboring FDEs, with CIE and PC-relative fields placed",
+      "evidence": "research/work-items/RE-011-node115-i3922-archive-placements/records.json",
+      "relocations": null,
+      "dependency": "rust-core"
+    },
+    {
+      "source": {
+        "path": "research/work-items/RE-011-node115-i3922-lookup-placements/placed.bin",
+        "encoding": "binary",
+        "offset": 1950,
+        "length": 76,
+        "body_sha256": "4c345ca027d84e47d35d8fc748d99a63ff6b79cff8fee356415d5971ec6c953e"
+      },
+      "component": "evm-rpc",
+      "target": "node115",
+      "evidence": "research/work-items/RE-011-node115-i3922-lookup-placements/records.json",
+      "source_kind": "Independent Rust 1.95.0 ThinLTO with explicit reference placement",
+      "relocations": null,
+      "target_body_sha256": "4c345ca027d84e47d35d8fc748d99a63ff6b79cff8fee356415d5971ec6c953e",
+      "section": ".gcc_except_table",
+      "address": 2431736,
+      "size": 76,
+      "id": "node115-evm-rpc-sender-lsda-251af8",
+      "label": "EVM RPC system sender lookup exception table (0x2a35640)",
+      "boundary_basis": "Complete compiler section between adjacent indexed exception tables"
     }
   ],
   "shards": [
@@ -1099,6 +1319,7 @@
     "research/data-windows/fp-bridge-expected-strs.json",
     "research/data-windows/fp-evm-expected-vtables.json",
     "research/data-windows/action-wire-l1-src-locations.json",
-    "research/data-windows/fp-action-wire-serde-name-arrays.json"
+    "research/data-windows/fp-action-wire-serde-name-arrays.json",
+    "research/work-items/RE-012-node115-i3921-snapshot-unwind/candidates.json"
   ]
 }

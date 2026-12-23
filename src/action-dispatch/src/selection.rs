@@ -658,6 +658,18 @@ pub fn tracks_cancel_time(user: &[u8; 20]) -> bool {
     l1_shared::nonce_set::EXPANDED_WINDOW_ADDRESSES[..16].contains(user)
 }
 
+/// Arm 85 (0x2cfe960, 0x58c3680, 0x58c3830) checks only the submitted
+/// trader's link. The signing account must be its staking peer.
+pub fn check_trading_link(
+    link: Option<&node115_staking::link_staking_state::Link>,
+    original: Address,
+) -> Result<(), DispatchError> {
+    match link {
+        Some(row) if row.tag == 1 && row.peer == original => Ok(()),
+        _ => Err(DispatchError::TradingUserNotLinked),
+    }
+}
+
 pub struct Admission<'a> {
     pub overrides: Overrides<'a>,
     pub aliases: AliasTable<'a>,
@@ -680,10 +692,7 @@ impl Admission<'_> {
         original: Address,
         trading: Address,
     ) -> Result<(), DispatchError> {
-        let link = self.accounts.staking_links.get(&trading);
-        if !link.is_some_and(|row| row.tag == 1 && row.peer == original) {
-            return Err(DispatchError::TradingUserNotLinked);
-        }
+        check_trading_link(self.accounts.staking_links.get(&trading), original)?;
         if !self.restricted.contains(&trading) {
             self.accounts.added_restrictions.insert(trading);
         }

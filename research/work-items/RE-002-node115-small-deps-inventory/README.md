@@ -1,6 +1,6 @@
 # RE-002-node115-small-deps-inventory
 
-Function inventory (denominator input) for two small dependencies of node 115, issue 11390.
+Function inventory (denominator input) for three small dependencies of node 115, issue 11390.
 Observation only: no window is added or changed by this packet; it counts what the registry already holds.
 
 Command: `python3 research/work-items/RE-002-node115-small-deps-inventory/inventory.py verify` (output in offline.log).
@@ -22,4 +22,17 @@ Command: `python3 research/work-items/RE-002-node115-small-deps-inventory/invent
 - Inference: socket2 has 2 out-of-line bodies, both compared. A socket2 function without a panic Location and without a call to these
   helpers would not be seen by this scan (unknown, none known).
 
-Not covered here: rust-std (routed in RE-001-node115-rust-std-lead-routing), zstd (tag split zstandard vs native-libraries is open), other native libraries.
+## zstd (zstd-sys 2.0.13+zstd.1.5.6)
+- Block `0x620dd50..0x62e5072` of .text, after the snappy/rocksdb tail (`node115-rocksdb-link-620dd30`) and before lz4
+  (`node115-native-w2-1054`): 485 unwind-table functions whose start lies in the block, plus two FDE-less bodies
+  `0x62e4700..0x62e4b7d` and `0x62e4b7d..0x62e5072` (no FDE starts inside them; their windows `node115-zstd-A`/`-B` were
+  rebuilt from `lib/decompress/huf_decompress_amd64.S`, see RE-002-node115-dependency-windows/zstd-REPORT.json): 487 functions, 877,557 B.
+- All 487 are covered by a window of exactly that extent tagged `native-libraries` (already registered). The 487 windows are
+  the only windows in the block. The 445 gaps between them (3,885 B) are all alignment padding (int3 / nop bytes).
+- Tag: the two HUF windows carried dependency `zstandard` until 2026-12-23 while the other 485 zstd windows carried
+  `native-libraries`; commit 67918664ba retagged the two, so zstd counts under `native-libraries` with the other C libraries.
+- Inference: zstd-sys contributes 487 out-of-line functions to #115 and all are compared. rocksdb's own ZSTD wrappers
+  (`rocksdb::ZSTDStreaming*`, near `0x5f014f0` and `0x61c1a20`) are rocksdb code and are not counted here; the Rust `zstd`/`zstd-safe`
+  crates are vendored-crates. Data objects (zstd tables in .rodata) are not inventoried here (open).
+
+Not covered here: rust-std (routed in RE-001-node115-rust-std-lead-routing), other native libraries.

@@ -9,7 +9,7 @@
   provisional (see "Limits").
 - Method: the rules and code of [RE-004 fees function inventory](../RE-004-node115-fees-function-inventory/README.md)
   (itself from the staking and node-runtime inventories), with `ME = "action-wire"` and the action-wire seed set M.
-  Built on main da792a156e; the compared counts read `research/catalogue/byte-coverage.json` as committed there.
+  Built on main 124a8de286; the compared counts read `research/catalogue/byte-coverage.json` as committed there.
   Every number below is in [offline.log](offline.log).
 
 ## Rules
@@ -30,24 +30,26 @@ holding the function.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 4,546 | 4,483,152 | 4,546: 1,000 raw-equal, 3,545 equal outside relocations, 1 differs |
+| A registered | 4,559 | 4,606,133 | 4,553: 998 raw-equal, 3,554 equal outside relocations, 1 differs |
 | B own-location | 0 | 0 | 0 |
-| M owner-inventory | 13 | 148,225 | 0 |
-| C private callee | 17 | 24,582 | 0 |
-| **Counted** | **4,576** | **4,655,959** | **4,546** |
+| M owner-inventory | 9 | 30,659 | 0 |
+| C private callee | 10 | 19,677 | 0 |
+| **Counted** | **4,578** | **4,656,469** | **4,553** |
 | library, only action-wire callers | 23 | 31,650 | not counted |
 | open, location minority | 3 | 135,006 | not counted |
 | open, sysroot Locations only | 2 | 12,442 | not counted |
 
-`total_function_windows` for action-wire is 4,576 (1,000 raw-equal, 3,545 equal only outside relocations, 1 differing,
-30 not compared). `research/progress.json` stores 1,000 and 3,545 by the rule of 450df4700d (catalogue windows without
+`total_function_windows` for action-wire is 4,578 (998 raw-equal, 3,554 equal only outside relocations, 1 differing,
+25 not compared). `research/progress.json` stores 998 and 3,554 by the rule of 450df4700d (catalogue windows without
 a dependency tag: raw-equal, and relocation-qualified but not raw-equal).
 
 - B is empty: the two earlier B rows `0x36aa9a0`, `0x3c267e0` (`l1/src/action/rmp_signable.rs`) are registered now (A).
-- M (1): 2 type-string rows, 3,370 B (`0x28c0b10`, `0x28c1180`). M (2): 7 own-type rows, 126,473 B, among them the
-  nested `SpotDeployAction` decoders `0x3b3a5a0` (62,386 B) and `0x3b2db30` (51,810 B). M (3): 4 type-fields rows,
-  18,382 B, `ValidatorL1VoteAction` serializer bodies not yet registered: `0x46d1dd0` (issue list), `0x290e590`,
-  `0x290fc40`, `0x46cf1e0`.
+- M (1): no type-string rows are left (`0x28c0b10`, `0x28c1180` are registered now). M (2): 5 own-type rows, 12,277 B:
+  `0x20f00b0`, `0x399b640`, `0x3a14ee0` and the `DelayedAction` visit_seq variants `0x18138b0` and `0x47eafa0`
+  (called only by the DelayedAction `any_inner` copies `0x18edd30` and `0x4acfff0`). The nested `SpotDeployAction`
+  decoders `0x3b3a5a0` and `0x3b2db30` are registered now (A). M (3): 4 type-fields rows, 18,382 B,
+  `ValidatorL1VoteAction` serializer bodies not yet registered: `0x46d1dd0` (issue list), `0x290e590`, `0x290fc40`,
+  `0x46cf1e0`.
 - C includes the VoteGlobalAction serializer `0x46bd4e0`.
 - No B or M row is a direct caller of a C row on this main; verify.py's drop-one-seed control therefore drops an A
   caller of a C row (`seed_set` in [offline.log](offline.log)).
@@ -93,6 +95,18 @@ three was in the action-wire inventory, so the counts above do not change.
 
 Not changed (open for the abci and foundation leads): about 30 other `QuorumStatus<V>` derive windows (for example
 `0x2889930`-`0x288a010`, `0x535ace0`-`0x535b520`, `0x289aae0`-`0x289bb10`) are registered `foundation` without a tag.
+
+## UserAbstraction visitors moved to exchange (2026-12-23)
+
+`0x4d6ae30` (enum `visit_bytes`, 808 B) and `0x4d6b160` (enum `visit_str`, 263 B) were registered `action-wire`.
+Both load the `.data.rel.ro` name array `0x649c238`, whose 11 names are the serde names and aliases of
+`UserAbstraction` (`d, default, dexAbstraction, e, disabled, i, z, u, unifiedAccount, p, portfolioMargin`). RE-001
+`type-owners.tsv` gives `UserAbstraction` to `exchange` (reviewed), and the same visitors in other units are already
+registered `exchange` (`0x23c5330`, `0x3bdd050`). [user_abstraction_moves.py](user_abstraction_moves.py) checks this,
+and `--apply` set component `exchange` and the labels and appended the rows to RE-001 `moved-windows.tsv`
+([user-abstraction-moves.log](user-abstraction-moves.log)). Ids, extents, sources and evidence are unchanged. Both were A
+windows; the counts above are from the rerun after the move. The name array `0x649c238` itself is left unregistered
+(see [RE-010-node115-action-wire-serde-name-arrays](../RE-010-node115-action-wire-serde-name-arrays/README.md)).
 
 ## Checks
 

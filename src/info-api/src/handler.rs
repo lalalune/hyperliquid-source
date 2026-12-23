@@ -789,8 +789,20 @@ impl InfoApiServer {
                         PerpClearinghouseSummary::empty(self.snapshot.exchange_time_ms)
                     });
                 // Rows are read only for a stored account, as before.
+                // `dex` selects that DEX's positions, as in
+                // `openOrders`: the empty name is the main DEX and a
+                // registered name keeps only its `dex:COIN` rows.
+                // The arm used to validate `dex` and then list every
+                // position, so a main-DEX request also listed HIP-3
+                // positions and a named-DEX request listed the main
+                // DEX's.
                 let positions = if self.snapshot.clearinghouse_states.contains_key(&user) {
-                    self.snapshot.asset_positions.get(&user).cloned()
+                    self.snapshot.asset_positions.get(&user).map(|rows| {
+                        rows.iter()
+                            .filter(|row| coin_in_dex(&row.coin, &dex))
+                            .cloned()
+                            .collect()
+                    })
                 } else {
                     None
                 };
@@ -955,9 +967,14 @@ impl InfoApiServer {
                     Ok(dex) => dex,
                     Err(resp) => return resp,
                 };
+                // Slot 31 takes the registry error path at 0x297531c before it builds
+                // the set. Even ALL_DEXS is looked up (RE-012-i3921-cap-dex-lookup).
+                if dex_name_refused(&self.snapshot.perp_dexs, &dex) {
+                    return InfoHttpResponse::service_error();
+                }
                 // #115 builds this set from one DEX row (0x2eed380, 0x2eec960). The snapshot keeps
                 // the coins of all DEXs, so select the `dex:COIN` names of the requested one, or the
-                // unprefixed names of the main DEX. The reply to an unknown DEX is not recovered.
+                // unprefixed names of the main DEX.
                 let coins = (self.snapshot.perps_at_oi_cap.iter())
                     .filter(|coin| coin.split_once(':').map_or("", |(name, _)| name) == dex)
                     .cloned()
@@ -1041,10 +1058,22 @@ impl InfoApiServer {
                 if dex_name_refused(&self.snapshot.perp_dexs, &dex) {
                     return InfoHttpResponse::service_error();
                 }
-                let rows = self.snapshot.sub_accounts.get(&user).map(Vec::as_slice);
+                // Same `dex` selection as `clearinghouseState` for
+                // each row's nested clearinghouse positions.
+                let rows = self.snapshot.sub_accounts.get(&user).map(|rows| {
+                    rows.iter()
+                        .map(|row| {
+                            let mut row = row.clone();
+                            row.clearinghouse_state
+                                .asset_positions
+                                .retain(|pos| coin_in_dex(&pos.coin, &dex));
+                            row
+                        })
+                        .collect::<Vec<_>>()
+                });
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
-                    body: sub_accounts_json(rows),
+                    body: sub_accounts_json(rows.as_deref()),
                 }
             }
             InfoRequestKind::SubAccounts2 => {

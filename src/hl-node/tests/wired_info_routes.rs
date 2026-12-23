@@ -380,6 +380,19 @@ fn file_snapshot_l4_snapshots_writes_json_and_enforces_node115_guards() {
 }
 
 #[test]
+fn cap_lookup_refuses_missing_dex_before_market_state() {
+    let dir = Dir::new("cap-dex");
+    let engine = Arc::new(RwLock::new(dir.open()));
+    let server = start_server(Arc::clone(&engine));
+    for dex in ["ABC", "ALL_DEXS", &"x".repeat(100), &"é".repeat(51)] {
+        let body = format!(r#"{{"type":"perpsAtOpenInterestCap","dex":"{dex}"}}"#);
+        let out = http_post(server.local_addr(), "/info", &body).unwrap();
+        assert_eq!((out.status_code, out.body.as_str()), (500, "null"), "{dex}");
+    }
+    server.stop();
+}
+
+#[test]
 fn ungrounded_info_routes_remain_http_500() {
     let dir = Dir::new("ungrounded");
     let mut engine = dir.open();

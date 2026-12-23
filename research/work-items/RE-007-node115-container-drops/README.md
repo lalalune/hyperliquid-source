@@ -73,3 +73,10 @@ Reproduce
 
 The build needs the locked crates in the cargo cache and downloads nothing. tools/ is copied unchanged from
 RE-007-node115-clearinghouse-tail-drop.
+
+Owner correction (2026-12-23, issue 11390)
+------------------------------------------
+
+The windows whose compiled items are defined in alloc (vec::IntoIter::drop at 0x282abb0 and 0x59d1420, Arc::drop_slow at 0x2ee4040) carry dependency rust-alloc, the crate that defines the
+item; the drop_in_place glue windows keep rust-core. packet.json and the shard changed only in that tag; bytes, extents,
+labels and components are unchanged. The rerun of packet.py --check after the change is appended to offline.log.

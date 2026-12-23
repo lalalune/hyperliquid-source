@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "source": {
+        "path": "research/work-items/RE-011-node115-i3922-lookup-placements/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1950,
+        "body_sha256": "15af29e1b71e1be15991613b21b3640196886a8af12cee823ce6e8f864abd397"
+      },
+      "component": "evm-rpc",
+      "target": "node115",
+      "evidence": "research/work-items/RE-011-node115-i3922-lookup-placements/records.json",
+      "source_kind": "Independent Rust 1.95.0 ThinLTO with explicit reference placement",
+      "relocations": null,
+      "target_body_sha256": "15af29e1b71e1be15991613b21b3640196886a8af12cee823ce6e8f864abd397",
+      "start": 44258880,
+      "end": 44260830,
+      "id": "node115-fp-i3922-system-sender-read-2a35640",
+      "label": "EVM RPC profiled read for system transaction sender by token contract (0x2a35640)",
+      "prior_candidate": {
+        "id": "node115-fp-i3922-system-sender-read-2a35640",
+        "label": "EVM RPC profiled read for system transaction sender by token contract (0x2a35640)",
+        "component": "evm-rpc",
+        "target": "node115",
+        "start": 44258880,
+        "end": 44260830,
+        "target_body_sha256": "15af29e1b71e1be15991613b21b3640196886a8af12cee823ce6e8f864abd397",
+        "source": {
+          "path": "research/work-items/RE-011-node115-i3922-step2-b/body.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1950,
+          "body_sha256": "cb8d0f1771004c217b5632a8c0a4abd252b262eb17684c4a9ce247fa056c1d2c"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 ThinLTO STT_FUNC with 46 checked RELA fields",
+        "evidence": "research/work-items/RE-011-node115-i3922-step2-b/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-011-node115-i3922-step2-b/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      },
+      "boundary_basis": "Complete #115 FDE and ThinLTO STT_FUNC"
+    }
+  ],
+  "data_windows": [
+    {
+      "source": {
+        "path": "research/work-items/RE-011-node115-i3922-lookup-placements/placed.bin",
+        "encoding": "binary",
+        "offset": 1950,
+        "length": 76,
+        "body_sha256": "4c345ca027d84e47d35d8fc748d99a63ff6b79cff8fee356415d5971ec6c953e"
+      },
+      "component": "evm-rpc",
+      "target": "node115",
+      "evidence": "research/work-items/RE-011-node115-i3922-lookup-placements/records.json",
+      "source_kind": "Independent Rust 1.95.0 ThinLTO with explicit reference placement",
+      "relocations": null,
+      "target_body_sha256": "4c345ca027d84e47d35d8fc748d99a63ff6b79cff8fee356415d5971ec6c953e",
+      "section": ".gcc_except_table",
+      "address": 2431736,
+      "size": 76,
+      "id": "node115-evm-rpc-sender-lsda-251af8",
+      "label": "EVM RPC system sender lookup exception table (0x2a35640)",
+      "boundary_basis": "Complete compiler section between adjacent indexed exception tables"
+    }
+  ]
+}

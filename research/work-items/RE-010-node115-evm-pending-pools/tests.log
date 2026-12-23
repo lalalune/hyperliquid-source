@@ -1,0 +1,32 @@
+RE-010-node115-evm-pending-pools
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+base ccf81fd68176fdb3efb3989558d2a8f3b96d4642
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+b916e77fec26230ac346af3954c71773d6b0842729675085eb9ca6bdecce36c8  research/work-items/RE-010-node115-dispatch-arm-emulation/emulate.py
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+f3953b7475bc06055fed4ea9e1ce9ac2f120b374852f639217a7d06ae79af84e  research/work-items/RE-010-node115-i3924-step2-b/paths.py
+b51d671c79089334c86e326f1bd2910a491dc4d66c15fb5301dec8e778766328  research/work-items/RE-010-node115-i3924-step2-b/paths.tsv
+831c4db9095fa23a5e8dbab9b90e771e528880562e75f9fbff94f0c07049b2c9  src/action-dispatch/src/evm_pending.rs
+5dd399a5badf93778cdabe834ccc27993081cfcd2b791e576a9ed01bf9c270e4  src/action-dispatch/tests/evm_pending_115.rs
+61eec52a6066acde0d5b32160734fa222f046c3b2078ee8641ba105e77a7bab8  src/action-dispatch/src/lib.rs
+debug
+     Running tests/evm_pending_115.rs (work/build/debug/deps/evm_pending_115-a4ccacd28085b631)
+
+running 2 tests
+test modified_user_row_selects_pool_and_retains_original_flag ... ok
+test matches_all_three_pending_guard_paths ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+380 passed, 0 failed, 0 ignored
+release
+     Running tests/evm_pending_115.rs (work/build/release/deps/evm_pending_115-7f9a081aa0899ec9)
+
+running 2 tests
+test modified_user_row_selects_pool_and_retains_original_flag ... ok
+test matches_all_three_pending_guard_paths ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+380 passed, 0 failed, 0 ignored
+clippy
+    Finished `dev` profile [unoptimized] target(s) in 22.96s

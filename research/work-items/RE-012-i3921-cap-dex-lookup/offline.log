@@ -1,0 +1,72 @@
+Before changes on 5e09e34247a06be993baef4bfcd5468daff1801d
+running 1 test
+test cap_lookup_requires_the_registered_name ... FAILED
+
+failures:
+
+---- cap_lookup_requires_the_registered_name stdout ----
+
+thread 'cap_lookup_requires_the_registered_name' (1004458) panicked at tests/perps_at_oi_cap_dex_115.rs:48:9:
+assertion `left == right` failed: nope
+  left: (200, "[]")
+ right: (500, "null")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    cap_lookup_requires_the_registered_name
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test perps_at_oi_cap_dex_115`
+running 1 test
+test cap_lookup_refuses_missing_dex_before_market_state ... FAILED
+
+failures:
+
+---- cap_lookup_refuses_missing_dex_before_market_state stdout ----
+
+thread 'cap_lookup_refuses_missing_dex_before_market_state' (1005421) panicked at tests/wired_info_routes.rs:390:9:
+assertion `left == right` failed: ABC
+  left: (500, "{\"error\":\"perpsAtOpenInterestCap requires state that is not loaded\"}")
+ right: (500, "null")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    cap_lookup_refuses_missing_dex_before_market_state
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `--test wired_info_routes`
+After changes
+89acc84fd6456d9e2c9f818745c6e536d984332e
+Python 3.12.3
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+running 4 tests
+test node115_error_reply_is_status_500_with_json_null ... ok
+test dex_name_rule_controls ... ok
+test absent_null_and_mistyped_dex ... ok
+test node115_dex_refusal_matches_handler ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test perps_at_oi_cap_dex_selects_coins ... ok
+test cap_lookup_requires_the_registered_name ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test unknown_coin_is_refused_with_null_not_an_error_object ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+running 2 tests
+test null_dex_never_selects_the_main_dex ... ok
+test omitting_dex_defaults_only_seven_request_types ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test cap_lookup_refuses_missing_dex_before_market_state ... ok
+test empty_vault_summaries_returns_empty_array_and_rejects_bad_leader ... ok
+test ungrounded_info_routes_remain_http_500 ... ok
+test file_snapshot_l4_snapshots_writes_json_and_enforces_node115_guards ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test node115_clearinghouse_positions_match_writer_and_handler ... FAILED
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+error: test failed, to rerun pass `--test asset_positions_115`

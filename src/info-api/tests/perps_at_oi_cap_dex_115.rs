@@ -1,10 +1,5 @@
-//! `perpsAtOpenInterestCap` selects capped perps by its `dex` field:
-//! the empty name is the main DEX (unprefixed coins) and a named DEX
-//! keeps only its `dex:COIN` rows, as `meta` selects that DEX's
-//! universe. The handler arm used to read `dex` only to type-check it
-//! and then list every capped perp. An unknown name is not refused
-//! (no `perpsAtOpenInterestCap` refusal in `hl-node`
-//! `http_server/refused_writers.rs`); it answers an empty list.
+//! Each request selects one DEX's capped markets. Failed lookups use
+//! the #115 error reply in RE-012-i3921-cap-dex-lookup.
 
 use std::net::{IpAddr, Ipv4Addr};
 
@@ -37,8 +32,28 @@ fn perps_at_oi_cap_dex_selects_coins() {
     let out = post(Some("abc"));
     assert_eq!(out.status, 200, "abc: {}", out.body);
     assert_eq!(out.body, r#"["abc:FOO"]"#);
-    // An unknown name matches no coin prefix: empty list, not every coin.
-    let out = post(Some("nope"));
-    assert_eq!(out.status, 200, "nope: {}", out.body);
-    assert_eq!(out.body, "[]");
+}
+
+#[test]
+fn cap_lookup_requires_the_registered_name() {
+    for name in [
+        "nope",
+        "ab",
+        "ABC",
+        "ALL_DEXS",
+        &"é".repeat(50),
+        &"x".repeat(101),
+    ] {
+        let out = post(Some(name));
+        assert_eq!((out.status, out.body.as_str()), (500, "null"), "{name}");
+    }
+    // A registered DEX with no capped markets still succeeds.
+    let mut snapshot = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+    snapshot.perp_dexs = vec![String::new(), "ABC".into()];
+    let out = InfoApiServer::new(snapshot).handle_post(
+        IpAddr::V4(Ipv4Addr::LOCALHOST),
+        br#"{"type":"perpsAtOpenInterestCap","dex":"ABC"}"#,
+        0.001,
+    );
+    assert_eq!((out.status, out.body.as_str()), (200, "[]"));
 }

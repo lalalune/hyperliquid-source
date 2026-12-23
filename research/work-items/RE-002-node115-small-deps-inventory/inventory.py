@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Function inventory of two small dependencies of node 115: compiler-builtins and socket2.
+"""Function inventory of three small dependencies of node 115: compiler-builtins, socket2 and zstd (zstd-sys).
 
 verify   recompute the inventory from the captured binary and the registry shards and check inventory.json
 build    write inventory.json
@@ -8,6 +8,8 @@ compiler-builtins: every unwind-table function whose start lies in the compiler_
 (after the four jemalloc link thunks, before the CRT tail) plus the FDE-less __popcountdi2 body.
 socket2: functions that reference a socket2 panic Location, and the two keepalive helpers of
 RE-002-node115-socket2-version-callers. Each row says which registered window covers it.
+zstd: every unwind-table function whose start lies in the zstd-sys block of .text (after the snappy tail, before
+lz4) plus the two FDE-less HUF assembly bodies; every byte of the block outside windows must be padding.
 """
 import bisect, hashlib, importlib.util, json, sys
 from pathlib import Path
@@ -20,6 +22,9 @@ from elf_index import unwind_index  # noqa: E402
 TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 CB_BLOCK = (0x63efd60, 0x63f09d0)
 POPCOUNT = (0x63f0960, 0x63f09c2)
+ZSTD_BLOCK = (0x620dd50, 0x62e5072)
+ZSTD_ASM = ((0x62e4700, 0x62e4b7d), (0x62e4b7d, 0x62e5072))
+PAD = set(b"\x90\xcc\x66\x0f\x1f\x2e\x84\x00\x40\x44\x80")
 OUT = HERE / "inventory.json"
 
 
@@ -79,6 +84,30 @@ def compute():
             refs.setdefault(f, set()).add("%s:%d" % (locs[tgt][1].split("z_vendor/")[-1], locs[tgt][2]))
     s2rows = [row(ws, h, h + 227, "keepalive helper") for h in s2.HELPERS]
     loc_fns = [dict(start=hex(f), locations=sorted(v)) for f, v in sorted(refs.items())]
+    zrows = []
+    for e in sorted(entries, key=lambda e: e["start"]):
+        s = e["start"]
+        if ZSTD_BLOCK[0] <= s < ZSTD_BLOCK[1]:
+            c = [w for w in ws if w[0] == s]
+            zrows.append(row(ws, s, c[0][1] if c else e["next_index_upper_bound"], "fde"))
+    for a, b in ZSTD_ASM:
+        assert not any(a <= e["start"] < b for e in entries)
+        zrows.append(row(ws, a, b, "fde-less asm body"))
+    zrows.sort(key=lambda r: int(r["start"], 16))
+    text_sec = [x for x in secs if x["name"] == ".text"][0]
+    inb = sorted(w for w in ws if w[0] < ZSTD_BLOCK[1] and ZSTD_BLOCK[0] < w[1])
+    gaps, prev = [], ZSTD_BLOCK[0]
+    for w in inb:
+        if w[0] > prev:
+            gaps.append((prev, w[0]))
+        prev = max(prev, w[1])
+    nonpad = []
+    for a, b in gaps:
+        o = a - text_sec["address"] + text_sec["offset"]
+        if not set(data[o:o + b - a]) <= PAD:
+            nonpad.append(hex(a))
+    zb = [w for w in ws if w[1] <= ZSTD_BLOCK[0]][-1]
+    za = [w for w in ws if w[0] >= ZSTD_BLOCK[1]][0]
     return dict(target_sha256=TARGET,
                 compiler_builtins=dict(block=[hex(x) for x in CB_BLOCK], functions=rows,
                                        count=len(rows), bytes=sum(r["bytes"] for r in rows),
@@ -88,7 +117,14 @@ def compute():
                                        tagged_outside_block=tagged_elsewhere),
                 socket2=dict(helpers=s2rows, count=len(s2rows), bytes=sum(r["bytes"] for r in s2rows),
                              registered=sum(1 for r in s2rows if r["exact"] and all(w["dependency"] == "socket2" for w in r["windows"])),
-                             functions_referencing_socket2_locations=loc_fns))
+                             functions_referencing_socket2_locations=loc_fns),
+                zstd=dict(block=[hex(x) for x in ZSTD_BLOCK], functions=zrows, count=len(zrows),
+                          bytes=sum(r["bytes"] for r in zrows),
+                          registered=sum(1 for r in zrows if r["exact"] and all(w["dependency"] == "native-libraries" for w in r["windows"])),
+                          windows_in_block=len(inb), padding_gaps=len(gaps), padding_bytes=sum(b - a for a, b in gaps),
+                          non_padding_gaps=nonpad,
+                          neighbour_before=dict(id=zb[2], dependency=zb[3], end=hex(zb[1])),
+                          neighbour_after=dict(id=za[2], dependency=za[3], start=hex(za[0]))))
 
 
 def verify():
@@ -98,6 +134,8 @@ def verify():
     assert cb["registered"] == cb["count"] and not cb["tagged_outside_block"]
     assert cb["neighbour_before"]["dependency"] != "compiler-builtins" and cb["neighbour_after"]["dependency"] != "compiler-builtins"
     assert s2["registered"] == s2["count"] == 2
+    z = inv["zstd"]
+    assert z["registered"] == z["count"] == z["windows_in_block"] and not z["non_padding_gaps"]
     return inv
 
 
@@ -115,6 +153,13 @@ def main():
     print("socket2: %d helpers, %d B, %d registered exact" % (s2["count"], s2["bytes"], s2["registered"]))
     for f in s2["functions_referencing_socket2_locations"]:
         print("  location-ref", f["start"], ";".join(f["locations"]))
+    z = inv["zstd"]
+    print("zstd: %d functions (%d fde-less asm), %d B, %d registered exact; %d windows in block; %d padding gaps (%d B), non-padding gaps: %d; before %s (%s), after %s (%s)" % (
+        z["count"], sum(1 for r in z["functions"] if r["kind"] != "fde"), z["bytes"], z["registered"], z["windows_in_block"],
+        z["padding_gaps"], z["padding_bytes"], len(z["non_padding_gaps"]), z["neighbour_before"]["id"], z["neighbour_before"]["dependency"],
+        z["neighbour_after"]["id"], z["neighbour_after"]["dependency"]))
+    for r in z["functions"]:
+        print(" ", r["start"], r["end"], r["bytes"], r["kind"], ",".join(w["id"] for w in r["windows"]))
     print("OK")
 
 
