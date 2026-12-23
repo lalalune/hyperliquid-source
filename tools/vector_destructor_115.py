@@ -48,7 +48,7 @@ MASK64 = (1 << 64) - 1
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
@@ -84,14 +84,14 @@ class StringField:
 
     def __init__(self, kind, capacity=0):
         if type(kind) is not str or kind not in ("inline", "heap"):
-            raise ValueError("bad string kind %r" % (kind,))
+            raise ValueError("bad string kind")
         self.kind = kind
         self.capacity = capacity
 
     def delete_size(self):
         kind = _field(self, "kind")
         if type(kind) is not str or kind not in ("inline", "heap"):
-            raise ValueError("bad string kind %r" % (kind,))
+            raise ValueError("bad string kind")
         if kind != "heap":
             return None
         return (_qword("capacity", _field(self, "capacity")) + 1) & MASK64
@@ -110,7 +110,7 @@ class Node:
 
 def _check_string(field, seen_strings):
     if type(field) is not StringField:
-        raise ValueError("bad string field %r" % (field,))
+        raise ValueError("bad string field")
     field.delete_size()
     if _field(field, "kind") == "heap":
         # One heap field object is one owned buffer at one
@@ -130,8 +130,7 @@ def _check_list(head, seen, seen_strings):
         if type(node) is not Node:
             raise ValueError("dangling node reference")
         if id(node) in seen:
-            raise ValueError("cyclic tree at node %r"
-                             % (_field(node, "label"),))
+            raise ValueError("cyclic tree at node")
         if type(_field(node, "label")) is not str:
             raise ValueError("node label must be a string")
         seen.add(id(node))
@@ -166,8 +165,7 @@ def _destroy_list(head, deletes, seen):
         if type(node) is not Node:
             raise ValueError("dangling node reference")
         if id(node) in seen:
-            raise ValueError("cyclic tree at node %r"
-                             % (_field(node, "label"),))
+            raise ValueError("cyclic tree at node")
         seen.add(id(node))
         _destroy_list(_field(node, "child"), deletes, seen)
         size = _field(node, "str_b").delete_size()
