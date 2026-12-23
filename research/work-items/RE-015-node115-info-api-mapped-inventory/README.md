@@ -28,12 +28,12 @@ This packet unifies all binary-backed `info-api` inventories directly against ra
 | Query-chain FDEs (outer/inner polls, locked wrappers, timed closures) | 184 |
 | State-pointer reader FDEs | 21 |
 | `InfoResponse::serialize` wrapper / inner serializer FDEs (`0x2f00c30`, 55 jt entries) | 53 / 53 |
-| `src/`-cited FDEs across 7 crate paths, reached by a direct call from the info-api set | 131 (6 more cited but unreached, excluded) |
+| `src/`-cited FDEs across 7 crate paths, reached by a direct or GOT call from the info-api set | 132 (5 more cited but unreached, excluded) |
 | Strictly `info-api`-bracketed residual `.eh_frame` FDEs, reached by a direct call from the info-api set | 12 (10 more bracketed but unreached, excluded) |
-| **Unified `info-api`-owned `.eh_frame` FDEs** | **683 (`512,818 B`)** |
-| Owned non-panicking FDEs (outside 131 panic-Location FDEs) | 552 |
+| **Unified `info-api`-owned `.eh_frame` FDEs** | **684 (`514,660 B`)** |
+| Owned non-panicking FDEs (outside 131 panic-Location FDEs) | 553 |
 | Sibling-owned FDEs cleanly excluded (`registered_elsewhere`) | 89 (`124,565 B`) |
-| Total inventory rows (`inventory.tsv`) | 772 |
+| Total inventory rows (`inventory.tsv`) | 773 |
 | Verified `.data.rel.ro` Locations / `InfoRequest` variants | 43/43 / 55/55 |
 | Verified `.rodata` literals / `.text` instruction anchors | 14/14 / 4/4 |
 | Verified `.rodata` jump tables (`0x5f45d0`, `0x5fff80`, `0x600060`, `0x600a70`, `0x642598`) | 5/5 (277 entries) |
@@ -106,8 +106,7 @@ helpers sit between an info caller and its callee: 0x2f16170 -> 0x2ec5180 -> 0x2
 0x2a88650, 0x2ebafd0, 0x2f01c60, 0x2f063f0) are listed in records.json source_counts.src_cited_unreached
 and are not owned. 0x2ebafd0 is reached from 0x2f18c00 through 0x2f19990 by a tail jump, and 0x2f01c60
 only from dex-registry 0x2f16b80/0x2f16d90 through 0x2ebe140.
-Indirect calls and tail jumps are not followed, so an FDE such as 0x2f063f0 (Leverage serializer)
-may still be info-api; it needs caller evidence of its own. The bracketed-residual rule was tightened
+Register-indirect calls and tail jumps are not followed (GOT calls are, since the GOT-call section below). The bracketed-residual rule was tightened
 the same way afterwards (next section).
 
 `--generate` now gives 595 registered windows (`291,705 B`), 696 owned FDEs (`532,995 B`, 565
@@ -145,4 +144,15 @@ non-panicking), 89 registered elsewhere and 772 rows (offline.log). Ten owned ro
 bracketed FDEs above. Three more changed because of registry changes on main since the previous snapshot:
 0x2ebed90 (now registered under risk, fp-p14-risk-health), 0x231a970 and 0x474dde0 (now registered under foundation).
 The caller walk behind the table is caller_walk.py; its output is in offline.log.
+
+## GOT calls (2026-12-22, later)
+
+The reach rule also follows `call/jmp [rip+disp32]` (FF 15 / FF 25) when the slot carries an
+R_X86_64_RELATIVE relocation whose addend is an FDE start. One FDE is added that way: 0x2f063f0 (1,842 B).
+Its .rela.dyn entry at file offset 0x14e3b0 fills GOT slot 0x64e7f28. The only rip-relative uses of that slot are
+`call [rip]` sites at 0x514d4c4, in the registered info-api Position row builder 0x514d080, and at 0x2c80135,
+in its unregistered twin 0x2c7fd80. src/info-api/src/position.rs and src/node115-risk-candidate-scan describe it as the
+info_server f_types/position.rs liquidation-price candidate scan. An earlier line here called it a Leverage
+serializer; that was wrong. owners.tsv lists it as an assets lead from inlined Locations only. No bracketed FDE
+comes back under the GOT rule. Refresh: 684 owned FDEs (514,660 B, 553 non-panicking), 594 registered, 773 rows.
 
