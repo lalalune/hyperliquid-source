@@ -14,6 +14,7 @@ from decimal_index_group_count_115 import (  # noqa: E402
     decimal_index_group_count,
     parse_decimal_u64,
 )
+import decimal_index_group_count_115 as _mod0615
 
 PACKET_DIR = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-decimal-index-group-count-115"
 
@@ -218,6 +219,48 @@ def test_text_buffer_must_be_exact_bytes_like():
     assert parse_decimal_u64(memoryview(b"42")) == (True, 42, b"")
 
 
+
+def test_pinned_constants_refused_0615():
+    # OVERFLOW_THRESHOLD rebound let an index past
+    # u64 parse (truncating onto group 0), and a
+    # narrowed U64_MAX masked the group span at
+    # another width, spelling another count.
+    names = ('U64_MAX', 'OVERFLOW_THRESHOLD')
+    saved = {name: getattr(_mod0615, name) for name in names}
+    try:
+        for field in names:
+            setattr(_mod0615, field, 0)
+            try:
+                parse_decimal_u64(b"7")
+            except ValueError as exc:
+                assert "not the pinned value" in str(exc), field
+            else:
+                raise AssertionError(
+                    "tampered %s accepted" % field)
+            finally:
+                setattr(_mod0615, field, saved[field])
+        del _mod0615.U64_MAX
+        try:
+            decimal_index_group_count(10, [(0, 264)], b"0")
+        except ValueError as exc:
+            assert "not the pinned value" in str(exc)
+        else:
+            raise AssertionError("deleted U64_MAX accepted")
+    finally:
+        for name, value in saved.items():
+            setattr(_mod0615, name, value)
+    assert parse_decimal_u64(b"18446744073709551615") == (
+        True, (1 << 64) - 1, b"")
+    assert parse_decimal_u64(b"18446744073709551616") == (
+        False, None, b"6")
+    assert decimal_index_group_count(
+        10, [(0, 264), (2000, 2040)], b"1") == (True, "5")
+    assert decimal_index_group_count(
+        10, [(0, 264)], b"0") == (True, "33")
+    assert decimal_index_group_count(
+        1, [(0, 264)], b"1") == (False, None)
+
+
 TESTS = [
     test_parse_plain_index,
     test_parse_leading_zeros,
@@ -239,6 +282,7 @@ TESTS = [
     test_native_width_exactness,
     test_groups_and_pair_shapes_refused,
     test_text_buffer_must_be_exact_bytes_like,
+    test_pinned_constants_refused_0615,
 ]
 
 
