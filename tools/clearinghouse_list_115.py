@@ -92,6 +92,74 @@ REFERENCES = (
 )
 CALLEES = (0x5582180, 0x55817e0, 0x558b730, 0x5588d90)
 
+def _pinned(name, expected):
+    # RELATIVE/TARGET/PACKET/SHA256 pin the captured
+    # node #115 image and evidence packet, LOCATIONS
+    # the three panic Location records, UNWRAP_MSG
+    # the Result::unwrap text, FIXED the lookup/
+    # ctr-flag operand bytes, REFERENCES the panic
+    # and call references and CALLEES the four
+    # direct-caller targets bind() checks: rebound
+    # or emptied, bind() skipped the asset-id
+    # division, element-stride or ctr-flag checks
+    # or spelled another layout as this one.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('RELATIVE', 'artifacts/node/115/hl-node')
+    _pinned('TARGET', ROOT / 'artifacts/node/115/hl-node')
+    _pinned('PACKET', ROOT / 'research/work-items/RE-008-clearinghouse-list-115')
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('LOCATIONS', {105429392: (b'l1/src/dex_registry/clearinghouses.rs', 11, 29),
+ 105429416: (b'l1/src/dex_registry/clearinghouses.rs', 17, 33),
+ 105343144: (b'l1/src/perp_meta.rs', 163, 38)})
+    _pinned('UNWRAP_MSG', (8204818, b'called `Result::unwrap()` on an `Err` value'))
+    _pinned('FIXED', {92053424: '488b5e38',
+ 92053428: '48ba4b598638d6c56d34',
+ 92053441: '48f7e2',
+ 92053447: '49c1ec0b',
+ 92053451: '4c3ba1d0070000',
+ 92053458: '0f83da040000',
+ 92053497: '4c8bb9c8070000',
+ 92053504: '4d69f410050000',
+ 92053528: '4f3b643750',
+ 92053533: '0f8582040000',
+ 92053539: '4969c410270000',
+ 92053549: '4929c5',
+ 92053555: '4d3b6f10',
+ 92053559: '0f8368040000',
+ 92053565: '498b4708',
+ 92053572: '48c1e105',
+ 92053576: '0fb654081d',
+ 92054706: '66c74424305601',
+ 92054739: 'be2b000000',
+ 89664692: 'c744242800000000',
+ 89666096: 'c744242800000000',
+ 89665752: '0fb6442423',
+ 89665757: '0a442428',
+ 89665761: 'a801',
+ 89665763: '7541',
+ 89665824: 'b001',
+ 89665826: '89442428',
+ 89666134: '48837c245800',
+ 89666140: '0f95c0',
+ 89666143: '84442428',
+ 89666163: '498b85b00a0000',
+ 89666170: '48ffc0',
+ 89666180: '480f44c1',
+ 89666184: '498985b00a0000'})
+    _pinned('REFERENCES', ((92054693, b'H\x8d=', 7, 105343144),
+ (92054700, b'\xff\x15', 6, 105773104),
+ (92054713, b'H\x8d=', 7, 8204818),
+ (92054727, b'L\x8d\x05', 7, 105429392),
+ (92054744, b'\xff\x15', 6, 105772704),
+ (89665815, b'\xe8', 5, 89659360)))
+    _pinned('CALLEES', (89661824, 89659360, 89700144, 89689488))
+
+
+
 
 def fixed(data, va, expect):
     if type(data) is not bytes or type(va) is not int or type(expect) is not str:
@@ -133,6 +201,7 @@ def lea_census(data, target):
 
 
 def bind(data, fdes):
+    _pinned_constants()
     if type(data) is not bytes:
         raise ValueError('bind requires exact bytes data')
     if type(data) is not bytes or type(fdes) is not list:
@@ -249,6 +318,7 @@ def render(result):
 
 
 def generate(binary=TARGET, output=PACKET):
+    _pinned_constants()
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:
@@ -262,6 +332,7 @@ def generate(binary=TARGET, output=PACKET):
 
 
 def main(argv=None):
+    _pinned_constants()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, default=PACKET)
     parser.add_argument('--check', action='store_true')
