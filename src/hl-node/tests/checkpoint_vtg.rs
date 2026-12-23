@@ -740,3 +740,33 @@ fn delayed_set_rejects_invalid_counts_ownership_and_parent_links() {
         reject(cycle);
     }
 }
+
+const ACTION_MAPS: &str =
+    include_str!("../../../research/work-items/RE-009-node115-delayed-map-columns/oracle.json");
+
+#[test]
+fn delayed_vector_set_and_map_columns_match_single_and_interleaved_visits() {
+    assert_eq!(compare_action(ACTION_MAPS, false), 37);
+}
+
+#[test]
+fn short_nested_action_allocations_discard_the_capture() {
+    let doc: Value = serde_json::from_str(ACTION_MAPS).unwrap();
+    let mut checked = 0;
+    for sample in doc["samples"].as_array().unwrap() {
+        for i in 0..sample[1].as_array().unwrap().len() {
+            let mut changed = sample.clone();
+            changed[1][i][1] = Value::String(String::new());
+            assert!(
+                action_report(&[changed])
+                    .slots()
+                    .nth(41)
+                    .unwrap()
+                    .capture
+                    .is_none()
+            );
+            checked += 1;
+        }
+    }
+    assert_eq!(checked, 32);
+}
