@@ -89,6 +89,37 @@ fn address_read<const N: usize>(
     fixed_read(input, gas_limit, decode_address, |user| Ok(read(user)))
 }
 
+/// 0x080f (0x38e2e10). A missing account uses the shared fallback
+/// before calling the summary helper. The two outer words are signed.
+/// The caller supplies state lookup, the calculation at 0x3beb980 and
+/// the error text formatter at 0x46de430.
+pub fn execute_margin_summary_precompile<'a, D, A>(
+    input: &[u8],
+    gas_limit: u64,
+    dexes: &'a [D],
+    fallback: &'a A,
+    lookup: impl FnOnce(&'a D, &[u8; 20]) -> Option<&'a A>,
+    summary: impl FnOnce(&D, &A) -> (i64, u64, u64, i64),
+    describe: impl FnOnce(u16) -> String,
+) -> ReadPrecompileOutput {
+    fn push_signed(bytes: &mut Vec<u8>, value: i64) {
+        bytes.extend_from_slice(&[if value < 0 { 0xff } else { 0 }; 24]);
+        bytes.extend_from_slice(&value.to_be_bytes());
+    }
+
+    encoded_read(input, gas_limit, decode_margin_input, |(index, user)| {
+        let dex = dexes.get(index as usize).ok_or_else(|| describe(0x156))?;
+        let account = lookup(dex, &user).unwrap_or(fallback);
+        let (first, second, third, fourth) = summary(dex, account);
+        let mut bytes = Vec::with_capacity(128);
+        push_signed(&mut bytes, first);
+        push_word(&mut bytes, second);
+        push_word(&mut bytes, third);
+        push_signed(&mut bytes, fourth);
+        Ok(bytes)
+    })
+}
+
 /// Asset resolved by `0x46aac00`.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Market {

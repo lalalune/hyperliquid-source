@@ -1,0 +1,14 @@
+error[E0432]: unresolved import `evm::address_reads::execute_margin_summary_precompile`
+ --> tests/margin_summary.rs:1:5
+  |
+1 | use evm::address_reads::execute_margin_summary_precompile as execute;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no `execute_margin_summary_precompile` in `address_reads`
+  |
+help: a similar name exists in the module
+  |
+1 - use evm::address_reads::execute_margin_summary_precompile as execute;
+1 + use evm::address_reads::execute_delegator_summary_precompile as execute;
+  |
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `evm` (test "margin_summary") due to 1 previous error
