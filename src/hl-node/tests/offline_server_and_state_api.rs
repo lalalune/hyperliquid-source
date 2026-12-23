@@ -145,15 +145,15 @@ fn domain_state_persists_across_restart_and_serves_info_and_evm_rpc() {
         assert_eq!(bf.status_code, 200);
         assert_eq!(bf.body, "50");
 
-        // /evm eth_getBlockByNumber: historical block 0x1, tip latest, and the out-of-range error
+        // /evm eth_getBlockByNumber: an L1 block is not an EVM block
         let blk1 = http_post(
             addr,
             "/evm",
             r#"{"jsonrpc":"2.0","id":1,"method":"eth_getBlockByNumber","params":["0x1",false]}"#,
         )
         .expect("blk 1");
-        assert!(blk1.body.contains(r#""number":"0x1""#));
-        assert!(blk1.body.contains(&blk1_digest_hex));
+        assert!(blk1.body.contains(r#""message":"invalid block height: 1""#), "{}", blk1.body);
+        assert!(!blk1.body.contains(&blk1_digest_hex));
 
         let future = http_post(
             addr,
@@ -311,7 +311,7 @@ fn compiled_hl_node_live_http_server_clean_shutdown_and_offline_inspection() {
         r#"{"jsonrpc":"2.0","id":1,"method":"eth_blockNumber","params":[]}"#,
     )
     .expect("POST /evm");
-    assert_eq!(evm.body, r#"{"jsonrpc":"2.0","id":1,"result":"0x1"}"#);
+    assert_eq!(evm.body, r#"{"jsonrpc":"2.0","id":1,"result":"0x0"}"#);
 
     // 3. Trigger clean loopback shutdown -> verifies exit 0 + checkpoint persisted
     let bye = http_post(addr, "/shutdown", "").expect("POST /shutdown");

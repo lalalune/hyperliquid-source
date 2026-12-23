@@ -1,0 +1,32 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# eth_blockNumber: 0x2a3eb60 returns the word at state+0x39d8
+0 -> 0
+1 -> 1
+21 -> 21
+1099511627776 -> 1099511627776
+18446744073709551615 -> 18446744073709551615
+# direct calls of the two head functions
+0x2a3eb60: 0x2a067c5 0x2a06ef5 0x2a21d2d 0x2a22463
+0x2a06710: 0x2a235ce 0x2a23b66 0x2a24a70 0x2a26a07 0x2a2856e 0x2a28ab6 0x2a28ed0 0x2a294dc 0x2a299d8 0x2a29f33 0x2a2ce79
+0x2a21c70: 0x2a1fed0 0x2d00849
+# number of a new block, stored at rsp+0xf78 = block+0x220 (0x29a9231)
+latest 0 -> 1
+latest 1 -> 2
+latest 20 -> 21
+latest 18446744073709551614 -> 18446744073709551615
+latest 18446744073709551615 -> 18446744073709551615
+# commit of a new block: kept copies replaced, block-hash map
+flag 0 number 1: latest and small; insert 1, split at 0
+flag 0 number 255: latest and small; insert 255, split at 0
+flag 0 number 256: latest and small; insert 256, split at 0
+flag 0 number 257: latest and small; insert 257, split at 1
+flag 0 number 1000: latest and small; insert 1000, split at 744
+flag 1 number 1: latest and big; insert 1, split at 0
+flag 1 number 255: latest and big; insert 255, split at 0
+flag 1 number 256: latest and big; insert 256, split at 0
+flag 1 number 257: latest and big; insert 257, split at 1
+flag 1 number 1000: latest and big; insert 1000, split at 744
+# controls
+control reader offset 0x39d8 -> 0x39d0: rejected
+control inc -> dec: rejected
+control pruning distance 0x100 -> 0x200: rejected

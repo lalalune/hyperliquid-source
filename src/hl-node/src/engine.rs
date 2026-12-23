@@ -2000,6 +2000,13 @@ impl NodeEngine {
         &self.evm_blocks
     }
 
+    /// Number of the latest HyperEVM block, 0 before the first one. #115 keeps this block in the
+    /// EVM state (+0x1b40) and numbers EVM blocks from it, apart from the L1 height
+    /// (RE-012-i11361-evm-head).
+    pub fn evm_head(&self) -> u64 {
+        self.evm_blocks.blocks().last_key_value().map_or(0, |(&number, _)| number)
+    }
+
     pub fn has_evm_blocks(&self) -> bool {
         !self.evm_blocks.is_empty()
     }
@@ -2057,7 +2064,7 @@ impl NodeEngine {
         spec_id: HyperEvmSpecId,
     ) -> HyperEvmBlockEnv {
         HyperEvmBlockEnv::build(
-            self.latest_height(),
+            self.evm_head().saturating_add(1),
             timestamp,
             EvmBlockKind::from_using_big_blocks(self.ledgers.using_big_blocks),
             raw_base_fee_wei,
@@ -2114,7 +2121,7 @@ impl NodeEngine {
         is_core_writer_action_disabled: &dyn Fn(u8, u32) -> bool,
         sink: &mut dyn evm::L1EffectSink,
     ) -> Result<evm::BlockOutput, evm::ExecError> {
-        let height = self.latest_height();
+        let height = self.evm_head().saturating_add(1);
         let res = evm::build_small_evm_block_and_apply_l1_effects(
             &mut self.ledgers.evm,
             height,
@@ -2146,7 +2153,7 @@ impl NodeEngine {
         is_core_writer_action_disabled: &dyn Fn(u8, u32) -> bool,
         sink: &mut dyn evm::L1EffectSink,
     ) -> Result<evm::BlockOutput, evm::ExecError> {
-        let height = self.latest_height();
+        let height = self.evm_head().saturating_add(1);
         let res = evm::build_big_evm_block_and_apply_l1_effects(
             &mut self.ledgers.evm,
             height,

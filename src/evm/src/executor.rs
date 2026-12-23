@@ -379,7 +379,7 @@ impl Precompiles for HyperEvmPrecompiles<'_> {
                 }
                 ReadPrecompileOutput::OutOfGas => PrecompileResult::OutOfGas,
                 ReadPrecompileOutput::Error(_) | ReadPrecompileOutput::UnexpectedError(_) => {
-                    PrecompileResult::Failed
+                    PrecompileResult::Failed(None)
                 }
             });
         }
@@ -502,7 +502,9 @@ impl Precompiles for ScaledHyperEvmPrecompiles<'_> {
                         gas_used: gas_used.saturating_mul(divisor),
                         output,
                     },
-                    other => other,
+                    // This route leaves the reason out (0x2a6b15d).
+                    PrecompileResult::Failed(_) => PrecompileResult::Failed(None),
+                    PrecompileResult::OutOfGas => PrecompileResult::OutOfGas,
                 });
             }
         }

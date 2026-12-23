@@ -19,6 +19,9 @@ const ENV: &str =
 const OVERRIDES: &str =
     include_str!("../../../research/work-items/RE-012-i11361-simulation-context/override-vectors.tsv");
 
+const REFUSED: &str = include_str!(
+    "../../../research/work-items/RE-012-i11361-precompile-failure-texts/vectors.tsv"
+);
 const OUT_OF_GAS: &str =
     include_str!("../../../research/work-items/RE-012-i11361-out-of-gas-kinds/vectors.tsv");
 
@@ -155,10 +158,13 @@ fn next_big_block_rules_of_115() {
 
 #[test]
 fn simulations_run_in_the_next_big_block() {
-    for (label, parent, fee) in [("none", None, 100_000_000), ("big", Some(400_000_000), 350_000_000)] {
+    // The L1 height is 3 in both nodes; the EVM head is 0 in the first and 1 in the second.
+    for (label, parent, head, fee) in
+        [("none", None, 0, 100_000_000), ("big", Some(400_000_000), 1, 350_000_000)]
+    {
         let node = Node::start(label, parent);
-        let got = node.probe("null", "null", 3).unwrap();
-        assert_eq!(got[0], word(4), "number: head 3 + 1");
+        let got = node.probe("null", "null", head).unwrap();
+        assert_eq!(got[0], word(head + 1), "number: EVM head + 1");
         assert_eq!(got[1], word(TIME_MS / 1000), "timestamp: the state's block time");
         assert_eq!(got[2], word(0));
         assert_eq!(got[3], word(30_000_000));
@@ -364,6 +370,8 @@ fn simulations_read_the_core_state() {
     }
     let bad_token = call(&read("0801"), &format!("{of_user}{}", word(9_999)));
     assert_eq!(bad_token["error"]["code"], -32003, "{bad_token}");
+    // No reason, unlike a standard precompile (`0x2a6b20e`).
+    assert_eq!(bad_token["error"]["message"], "EVM error: PrecompileError");
     // `0x0810` reads the users table, which this node does not keep.
     for method in ["eth_call", "eth_estimateGas"] {
         let reply = node.rpc(method, &format!(r#"[{{"to":"{}","data":"0x{of_user}"}}]"#, read("0810")));
@@ -440,6 +448,24 @@ fn out_of_gas_kinds_match_115() {
             format!("out of gas: gas exhausted during precompiled contract execution: {}", gas - 1)
         );
     }
+}
+
+#[test]
+fn refused_precompile_inputs_match_115() {
+    let node = Node::start("refused", None);
+    let mut compared = 0;
+    for row in rows(REFUSED) {
+        let to = format!("0x{}{}", "0".repeat(38), &row[0][2..]);
+        let input = row[3].trim_matches('-');
+        for method in ["eth_call", "eth_estimateGas"] {
+            let reply = node.rpc(method, &format!(r#"[{{"to":"{to}","data":"0x{input}"}}]"#));
+            assert_eq!(reply["error"]["code"], -32003, "{method} {} {}", row[0], row[1]);
+            let want = format!("EVM error: PrecompileErrorWithContext(\"{}\")", row[2]);
+            assert_eq!(reply["error"]["message"], want, "{method} {} {}", row[0], row[1]);
+        }
+        compared += 1;
+    }
+    assert_eq!(compared, 96);
 }
 
 /// A decimal number below 2^256 as a word. The vectors use small numbers and powers of two.

@@ -1048,7 +1048,7 @@ fn evm_result(
         "eth_chainId" => format!("\"0x{chain_id:x}\""),
         "net_version" => format!("\"{chain_id}\""),
         "web3_clientVersion" => format!("\"hyperliquid evm {}\"", eng.chain_display()),
-        "eth_blockNumber" => format!("\"0x{:x}\"", eng.latest_height()),
+        "eth_blockNumber" => format!("\"0x{:x}\"", eng.evm_head()),
         "eth_syncing" => "false".to_string(),
         "eth_gasPrice" | "eth_bigBlockGasPrice" => {
             let parent = eng.latest_evm_parent_gas(method == "eth_bigBlockGasPrice");
@@ -1076,18 +1076,11 @@ fn evm_result(
             // #115 0x2a0bf50: pending is null without a read (0x2a0c265); every other height
             // is read without a head comparison and a missing block is -32603
             // (RE-011-i3922-block-number-missing).
-            let Some(height) = evm_rpc_views::resolve_number_selector_height(selector, eng.latest_height()) else {
+            let Some(height) = evm_rpc_views::resolve_number_selector_height(selector, eng.evm_head()) else {
                 return Ok("null".to_string());
             };
             if let Some(block) = eng.evm_block_at(height) {
                 evm_rpc_views::format_block_json(block, full_txs)
-            } else if let Some(digest) = eng.block_digest_at_height(height) {
-                // Unexecuted local block fallback: digest of the local block, no EVM header.
-                format!(
-                    "{{\"number\":\"0x{height:x}\",\"hash\":\"{}\",\"gasLimit\":\"0x{:x}\",\"transactions\":[]}}",
-                    format_hex_32(&digest),
-                    eng.evm_block_gas_limit(),
-                )
             } else {
                 return Err(RpcError::Log(evm_rpc::invalid_block_height(height)));
             }
@@ -1101,7 +1094,7 @@ fn evm_result(
         }
         "eth_getBlockTransactionCountByNumber" => {
             let selector = evm_rpc_views::parse_single_block_number(params)?;
-            let Some(height) = evm_rpc_views::resolve_number_selector_height(selector, eng.latest_height()) else {
+            let Some(height) = evm_rpc_views::resolve_number_selector_height(selector, eng.evm_head()) else {
                 return Ok("null".to_string());
             };
             match eng.evm_block_at(height) {
@@ -1125,7 +1118,7 @@ fn evm_result(
         }
         "eth_getTransactionByBlockNumberAndIndex" => {
             let (selector, tx_index) = evm_rpc_views::parse_tx_by_number_and_index(params)?;
-            let Some(height) = evm_rpc_views::resolve_number_selector_height(selector, eng.latest_height()) else {
+            let Some(height) = evm_rpc_views::resolve_number_selector_height(selector, eng.evm_head()) else {
                 return Ok("null".to_string());
             };
             let Some(block) = eng.evm_block_at(height) else {
@@ -1163,7 +1156,7 @@ fn evm_result(
                     None => "null".to_string(),
                 },
                 evm_rpc_views::BlockIdSpec::Latest => {
-                    let height = eng.latest_height();
+                    let height = eng.evm_head();
                     match eng.evm_block_at(height) {
                         Some(block) => evm_rpc_views::format_block_receipts_json(eng.chain(), block)?,
                         None => return Err(RpcError::Log(evm_rpc::invalid_block_height(height))),
@@ -1201,7 +1194,7 @@ fn evm_result(
         "eth_getLogs" => {
             let (raw_filter, query) = rpc_params::log_admission_with_hash_lookup(
                 params,
-                eng.latest_height(),
+                eng.evm_head(),
                 |hash| eng.evm_block_number_by_hash(hash),
             )?;
             // #115 also charges spans of 10 or more to a per-client range limiter
@@ -1258,7 +1251,7 @@ fn evm_result(
             // #115 `0x2a288e0` -> `0x2a0b970` -> `0x2a0bf50`: `pending` returns `null`,
             // missing height returns `-32603 invalid block height: <h>`, existing block projects
             // its system transactions via `0x232dff0` -> `0x255bc60`.
-            let Some(height) = evm_rpc_views::resolve_number_selector_height(selector, eng.latest_height()) else {
+            let Some(height) = evm_rpc_views::resolve_number_selector_height(selector, eng.evm_head()) else {
                 return Ok("null".to_string());
             };
             match eng.evm_block_at(height) {
@@ -1282,7 +1275,7 @@ fn evm_result(
 
 fn fee_history_response(params: Option<&[u8]>, state: &ServerState, id_json: &str) -> String {
     let eng = state.engine.read().expect("engine read lock");
-    let history = match fee_history::admit(params, || eng.latest_height()) {
+    let history = match fee_history::admit(params, || eng.evm_head()) {
         Err(error) => return error.response(id_json),
         Ok(fee_history::Admission::Empty) => FeeHistoryResult::default(),
         Ok(fee_history::Admission::History { range, rewards }) => {
@@ -1669,7 +1662,7 @@ mod tests {
             st.set_contract(emitter, keccak256(&code), code);
         }
 
-        // Execute 6 consecutive EVM blocks at heights 0..=5.
+        // Execute EVM blocks 1 to 6.
         let mut sink: Vec<L1Effect> = Vec::new();
         for h in 0u64..=5 {
             if h > 0 {
@@ -1738,8 +1731,8 @@ mod tests {
         let short_val: serde_json::Value = serde_json::from_str(&short_reply).unwrap();
         assert_eq!(short_val["result"].as_array().unwrap().len(), 5);
 
-        // Span == 5 (blocks 0..=5) DOES require FilterLogs permit -> -32005 rate limited.
-        let long_req = r#"{"jsonrpc":"2.0","id":2,"method":"eth_getLogs","params":[{"fromBlock":"0x0","toBlock":"0x5"}]}"#;
+        // Span == 5 (blocks 1..=6) DOES require FilterLogs permit -> -32005 rate limited.
+        let long_req = r#"{"jsonrpc":"2.0","id":2,"method":"eth_getLogs","params":[{"fromBlock":"0x1","toBlock":"0x6"}]}"#;
         let (status, _, long_reply) = handle_evm_rpc(long_req.as_bytes(), &state);
         assert_eq!(status, 200);
         assert_eq!(
@@ -1763,8 +1756,8 @@ mod tests {
         let ok_val: serde_json::Value = serde_json::from_str(&ok_long).unwrap();
         assert_eq!(ok_val["result"].as_array().unwrap().len(), 6);
 
-        // Span == 5 into missing block 6 returns -32602 "invalid block range" and releases permit.
-        let missing_req = r#"{"jsonrpc":"2.0","id":4,"method":"eth_getLogs","params":[{"fromBlock":"0x1","toBlock":"0x6"}]}"#;
+        // Span == 5 into missing block 7 returns -32602 "invalid block range" and releases permit.
+        let missing_req = r#"{"jsonrpc":"2.0","id":4,"method":"eth_getLogs","params":[{"fromBlock":"0x2","toBlock":"0x7"}]}"#;
         let (_, _, missing_reply) = handle_evm_rpc(missing_req.as_bytes(), &state);
         assert_eq!(
             missing_reply,
