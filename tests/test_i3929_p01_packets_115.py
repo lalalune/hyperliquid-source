@@ -41,6 +41,9 @@ class P01Packets(unittest.TestCase):
             for r in doc["records"]:
                 masked = {r2["offset"] + i for r2 in r["relocations"] for i in range(-4, 12)}
                 free = [i for i in range(r["bytes"]) if i not in masked]
+                if not free:  # bodies shorter than the margin: bytes outside the 4-byte fields themselves
+                    exact = {r2["offset"] + i for r2 in r["relocations"] for i in range(4)}
+                    free = [i for i in range(r["bytes"]) if i not in exact]
                 for at in (free[0], free[len(free) // 2], free[-1]):
                     body = bytearray(bodies[r["source_offset"]:][:r["bytes"]])
                     body[at] ^= 1
