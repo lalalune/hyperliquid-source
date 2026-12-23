@@ -251,6 +251,33 @@ def test_respelled_subobject_field_keys_refuse_and_unread_arm_stays_unread():
                       1, 2) == 35
 
 
+def test_exact_qword_refusal_never_renders_refused_value():
+    # A refused operand whose __repr__ raises must still refuse
+    # with the documented ValueError, on every _exact_qword arm.
+    class Boom:
+        def __repr__(self):
+            raise RuntimeError("repr exploded")
+
+    cases = (
+        lambda: pair_total(Subobject(OTHER, Boom()),
+                           Subobject(SENTINEL), 1, 2),
+        lambda: pair_total(Subobject(OTHER, 20),
+                           Subobject(SENTINEL), Boom(), 2),
+        lambda: scaled_total(Subobject(OTHER, 20),
+                             Subobject(SENTINEL), 100, Boom(), 1, 2),
+        lambda: pair_total(Subobject(Boom(), 20),
+                           Subobject(SENTINEL), 1, 2),
+    )
+    for case in cases:
+        try:
+            case()
+            raise AssertionError("exploding-repr operand did not raise")
+        except ValueError:
+            pass
+    assert pair_total(Subobject(OTHER, 20), Subobject(SENTINEL),
+                      1, 2) == 20
+
+
 def _run():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
