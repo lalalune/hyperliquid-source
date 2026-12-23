@@ -390,6 +390,9 @@ class IdentityTests(unittest.TestCase):
 
     def test_read_file_symlink_refusal(self):
         with tempfile.TemporaryDirectory() as tmp:
+            # macOS temp folders sit below the symlink /var, which the
+            # reader must refuse; start from the real path.
+            tmp = os.path.realpath(tmp)
             real = Path(tmp) / "real.txt"
             real.write_bytes(b"packet")
             self.assertEqual(ins._read_file(real), b"packet")
