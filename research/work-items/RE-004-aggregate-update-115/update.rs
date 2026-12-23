@@ -118,7 +118,7 @@ fn bounded(a: u64, b: u64) -> Option<u64> {
 }
 fn double(a: u64) -> u64 {
     a.checked_mul(2).unwrap_or_else(|| {
-        alert(0, Location::caller());
+        qtys::impl_sz::double_alert();
         a.saturating_mul(2)
     })
 }
@@ -150,9 +150,9 @@ impl Row {
         result / divisor
     }
 }
-fn total_alert() {
-    alert(0, Location::caller())
-}
+#[path = "l1/src/qtys/mod.rs"]
+mod qtys;
+use qtys::impl_ntl::total_alert;
 #[unsafe(no_mangle)]
 pub fn update(u: &mut Users, a: &Address, key: usize, new: i64) {
     let Some(user) = lookup(u, a) else { return };
