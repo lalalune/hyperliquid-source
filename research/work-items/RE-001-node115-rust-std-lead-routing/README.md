@@ -21,6 +21,10 @@ not inside any node115 window of the registry (shards and `research/byte-windows
   `R_X86_64_RELATIVE` entry, each mapped to the owners.tsv.gz row that contains the site. This is a byte scan,
   not a disassembly, so a match inside another instruction would be a false caller. Data slots: `R_X86_64_RELATIVE` entries of `.rela.dyn` whose addend is
   the lead's start (vtable and function-pointer slots).
+- Vtable referents (only for a lead with no direct caller): for each data slot, the nearest address at most 8
+  slots before it that a rip-relative `lea` in `.text` loads is taken as the vtable start, and the functions holding
+  those `lea` sites stand in for callers. This is a heuristic: a `lea` of another object just before the vtable
+  would be a false referent, so the route basis names the vtable and the referent functions.
 - Route: walk up the callers for at most 4 levels. A caller is terminal when its owners.tsv.gz owner is not
   `sysroot:*`, or when a registry window covering it has a dependency other than rust-std, rust-core or rust-alloc
   (shown as `window:<component>/<dependency>`). One terminal owner gives that route; several give `mixed`.
@@ -30,16 +34,17 @@ not inside any node115 window of the registry (shards and `research/byte-windows
 | Route | Functions | Bytes |
 | --- | ---: | ---: |
 | one first-party component (`component:*`, first-party `window:*`) | 90 | 147,163 |
-| one vendored crate (`crate:*`, `window:*/vendored-crates`) | 9 | 7,117 |
+| one vendored crate (`crate:*`, `window:*/vendored-crates`) | 10 | 7,287 |
 | mixed owners | 21 | 36,609 |
 | only std, core or alloc callers within 4 levels | 5 | 5,718 |
-| no direct caller | 2 | 202 |
+| no caller (rel32, `.got` or vtable referent) | 1 | 32 |
 
 The first version of this packet (commit 389713f1d3) counted rel32 calls only and left 13 leads (19,350 B)
 without a caller; 11 of them are called through `.got` slots. Four of those route to one component
 (`0x1506840`, `0x15880c0`, `0x15a20a0` node-runtime, `0x1547310` foundation); seven have callers in several
 components (`mixed`), which makes them shared helpers rather than one component's code. The two left are `0x474a790` (a vtable method; the vtable is loaded by the anyhow
-function `0x47472b0`) and `0x54a4470` (32 B).
+function `0x47472b0`) and `0x54a4470` (32 B). With vtable referents (second revision) `0x474a790` routes to
+crate:anyhow through vtable `0x6495008`, loaded at `0x47472b5` in `0x47472b0`; only `0x54a4470` is left.
 
 Observations (`route.py --callers` lines in offline.log):
 
@@ -56,6 +61,13 @@ Observations (`route.py --callers` lines in offline.log):
   (`0x238fbd0`), converts u64 fields to f64 and divides by a power-of-ten table at `0x7cab68`, indexed by a
   byte at +0x49 of a 0x158-byte record. That is first-party code, not std.
 
+- `0x5a34440` (3,935 B, small-deps part list, labelled as a `Once::call_once_force` closure, not a std lead in
+  leads.tsv) has no direct caller. Its only data slot is `0x64b8a18`, the call_once entry of the vtable at
+  `0x64b8a00` (drop `0x5a579d0`), which `0x5a6cbc0` (999 B) loads at `0x5a6ce58`. `0x5a6cbc0` is called from the
+  node-runtime functions `0x2aeaef0` and `0x2cb6500`. The vtable is drop, size 0xb8, align 8, call_once
+  ([vtable.py](vtable.py)), and the object right after it is the Location `node/src/node.rs:652:42`. The drop `0x5a579d0` is also called twice from `0x5a34440` itself. So the closure body is the
+  initializer of a node-runtime once-cell (inference); it is not a std function.
+
 Inference and limits:
 
 - A route names the component that calls, and so instantiates, the code. It does not decide the dependency tag:
@@ -69,4 +81,6 @@ Inference and limits:
 
     python3 research/work-items/RE-001-node115-rust-std-lead-routing/route.py            rewrite routes.tsv
     python3 research/work-items/RE-001-node115-rust-std-lead-routing/route.py --check    compare with the committed file
+    python3 research/work-items/RE-001-node115-rust-std-lead-routing/totals.py           category totals of the table above
+    python3 research/work-items/RE-001-node115-rust-std-lead-routing/vtable.py 0x64b8a00 0x64b8a40
     python3 research/work-items/RE-001-node115-rust-std-lead-routing/route.py --callers 0x2bee670
