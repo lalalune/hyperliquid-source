@@ -29,6 +29,7 @@ pub mod state_records;
 pub mod state_scalars;
 pub mod state_times;
 pub mod state_trackers;
+pub mod state_vaults;
 
 use node115_db::db_home::find_checkpoint;
 

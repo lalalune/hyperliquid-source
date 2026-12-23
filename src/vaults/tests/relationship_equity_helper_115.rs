@@ -184,3 +184,33 @@ fn lockup_converts_seconds_before_the_signed_nanosecond_cap() {
         }
     );
 }
+
+#[test]
+fn lockup_after_native_vault_readback() {
+    // The #115 reader can reject a duration before the time conversion.
+    // For accepted values the evaluator adds one epoch follower at +0x50,
+    // retaining the original decoded binary64 word at +0x78.
+    let user = [0; 20];
+    let follower = FollowerLockup {
+        lockup_start: NaiveTimestamp::UNIX_EPOCH,
+    };
+    let followers = FollowerMap::Small(VecDeque::from([(user, follower)]));
+    let rows = include_str!(
+        "../../../research/work-items/RE-010-node115-vault-withdrawal/lockup-wire/writers.tsv"
+    );
+    let mut accepted = 0;
+    for row in rows.lines().skip(1) {
+        let parts: Vec<_> = row.split('\t').collect();
+        if parts[3] != "-" {
+            let seconds = f64::from_bits(hex_u64(parts[0]));
+            let t = followers.lockup_until(&user, seconds);
+            assert_eq!(
+                format!("{}:{}:{}", t.date_raw, t.secs, t.nanos),
+                parts[3],
+                "{row}"
+            );
+            accepted += 1;
+        }
+    }
+    assert_eq!(accepted, 14);
+}
