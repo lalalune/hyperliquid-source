@@ -165,6 +165,15 @@
    "component": "risk",
    "role": "Open-order tracker PerpData pretty JSON writer, second instance",
    "attribution": "Second instance of the same writer (same shape, 819 B), calling the same callee kinds at other addresses: serialize_key 0x510d230, serialize_i64 0x51325f0, entries 0x508dce0, 0x5096e90, 0x5079bc0, 0x5086250. Only caller 0x50004ec in 0x50001f0."
+  },
+  {
+   "id": "node115-staking-row-cme-pretty-4222950",
+   "function": "<StakeRow as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> (type name inferred)",
+   "symbol": "_RINvXNvNtCs_4book3stks0_1__NtB5_8StakeRowNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1K_15PrettyFormatterEEB7_",
+   "start": "0x4222950",
+   "component": "staking",
+   "role": "Staking sequence element pretty JSON writer (keys c, m, e; type name not established)",
+   "attribution": "Writes the keys c (+0) and m (+8) through the shared entry 0x46505b0 and e (+0x10) in place through the argument-promoted serialize_u64 0x4504e20, then ends the object inline (extend_from_slice 0x3d984d0); serialize_key 0x4713ba0. Only caller: the collect_seq 0x4622c10, reached from the entry 0x466aac0 of the staking writer 0x4223ef0 (registered under staking)."
   }
  ]
 }
