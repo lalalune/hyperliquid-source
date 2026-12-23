@@ -1,7 +1,7 @@
-"""Extent-mismatch comparisons of three assets rebuilds with node #115.
+"""Extent-mismatch comparisons of assets rebuilds with node #115.
 
   python3 census.py            verify the committed bodies against node #115 and print the instruction diff
-  python3 census.py --rebuild  build the three harnesses offline (rustc 1.95.0) and rewrite bodies.bin / records.json
+  python3 census.py --rebuild  build the harnesses offline (rustc 1.95.0) and rewrite bodies.bin / records.json
 """
 import difflib
 import hashlib
@@ -28,6 +28,7 @@ BUILDS = [
     {'dir': 'owner', 'bin': 'hl_i3908_p02t_bin', 'symbol': '6deploy11check_owner17h'},
     {'dir': 'ptoken', 'bin': 'hl_i3908_p02q_bin', 'symbol': '10pair_check5check17h'},
     {'dir': 'summarize', 'bin': 'hl_qa_bin', 'symbol': '9perp_meta9summarize17h'},
+    {'dir': 'spot', 'bin': 'hl_qa_bin', 'symbol': '9spot_meta9summarize17h'},
 ]
 SPECS = json.loads((HERE / 'specs.json').read_text())
 

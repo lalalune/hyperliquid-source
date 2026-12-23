@@ -1,4 +1,4 @@
-RE-004 (#3908) assets-p02: four near-miss rebuilds registered as extent-mismatch comparisons
+RE-004 (#3908) assets-p02: five near-miss rebuilds registered as extent-mismatch comparisons
 
 Status: partial. None of these windows is byte-equal; each is registered in `comparison_mode: extent-mismatch`, which
 records both complete extents and no aligned-byte credit (tools/byte_progress.py).
@@ -8,6 +8,7 @@ records both complete extents and no aligned-byte credit (tools/byte_progress.py
 | 0x55cee20..0x55cf132 | 786 | 759 | 84 | owner |
 | 0x55cf140..0x55cf452 | 786 | 759 (same body) | 86 | owner |
 | 0x5a22c10..0x5a22ef0 | 736 | 749 | 55 | summarize |
+| 0x5a22910..0x5a22c0b | 763 | 780 | 60 | spot |
 | 0x46dfe20..0x46dff23 | 259 | 207 | 45 | ptoken |
 
 Numbers come from `python3 census.py` (capstone; branch targets, rip displacements and large constants masked); the
@@ -21,13 +22,18 @@ Observations (from #115 disassembly):
 - 0x5a22c10: Locations l1/src/perp_meta.rs:163:38 (unwrap), :287:28 (sub overflow), l1/src/qtys/mod.rs:831/833. Aggregates
   fill rows (stride 0x278), looks up the PerpMeta asset szDecimals, returns Ok{coin, sz, px, x} or Fail{coin, x}.
   owners.tsv: lead component:assets.
+- 0x5a22910 (spot twin of 0x5a22c10, rows 0x288, triple at +0x258): Locations l1/src/spot_meta.rs:590:25 (universe
+  index, panic_bounds_check), :119:33 (token unwrap, used for both pair tokens), :1055:9 (sub overflow: quote token +0x49
+  minus base token +0x48), plus the same qtys alerts. SpotMeta: universe Vec<0x20-byte pair> at +0, tokens Vec<0x158-byte
+  token> at +0x18. The power-of-ten table at 0x91b7c0 has 256 f64 entries built by repeated *10.0, so a u8 index needs no
+  bounds check; both summarize models use that table as a const. owners.tsv: lead component:assets.
 - 0x46dfe20: per pair token (base +0x18, quote +0x38) inserts into an IndexMap (hash 0x47172c0, insert_full 0x3ec9fe0) and
   removes from a BTreeSet (0x3902c90); result kinds 0x1b / 0x1c. owners.tsv has no owner for it; assets is an inference from
   the spot pair/token data it reads. Its caller 0x3c07980 is unregistered.
 
 Known residuals (inferences from the diffs, not proved):
 - owner: #115 calls exchange_malloc (0x543bf40) out of line in the pair arm; the rebuild inlines it, which renames r14/r15.
-- summarize: #115 merges the tag store and the +0x18 store into one exit block, so its two u64->f64 conversions stay
+- summarize, spot: #115 merges the tag store and the +0x18 store into one exit block, so its two u64->f64 conversions stay
   scalar; the rebuild SLP-vectorizes them.
 - ptoken: #115 calls IndexMap::hash out of line (promoted .llvm. symbol); the rebuild inlines it.
 
