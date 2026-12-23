@@ -129,8 +129,22 @@ pub(crate) fn staking_time(context: &HandlerContext) -> Result<JailingTime, Disp
     Ok(JailingTime::new(days, seconds, nanos))
 }
 
+pub mod market_users;
 pub mod markets;
 pub mod scheduled;
+
+impl markets::Visit {
+    /// Resolve a market event against its book. Trigger visits use a separate map.
+    pub fn market_user<'a>(
+        self,
+        book: &[market_users::MarketUsers<'a>],
+    ) -> Option<&'a market_users::MarketValue> {
+        match self {
+            Self::Market(index, user, _) => book.get(index)?.lookup(&user),
+            Self::Triggers(..) => None,
+        }
+    }
+}
 
 impl AccountState {
     pub(crate) fn link_staking<R>(
