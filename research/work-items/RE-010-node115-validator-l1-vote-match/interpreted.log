@@ -1,0 +1,18 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE extents: 0x285c300, 0x50a4f80, 0x50a53b0 each 1071 bytes
+RELATIVE slots: 0x64e4e58->0x4308890, 0x64df480->0x6355830, 0x64df498->0x141e264, 0x64df520->0x1681da0 ; token check FDE 0x4308890..0x4308aaf, one indirect call (panic slot 0x64df520)
+witness instructions: 15
+jump tables: central 0x5f7a1c, 0x5f7a38; timed 0x919ce8, 0x919d04; recording 0x919d20, 0x919d3c (targets equal relative to each start)
+first table (variant -> +offset): D:+0x70, Q:+0x48, C:+0x8a, P:+0x103, G:+0x70, O:+0x48, E:+0x48
+second table (variant -> +offset): D:+0x18a, Q:+0x58, C:+0xb5, P:+0x133, G:+0x13c, O:+0x11e, E:+0x58
+instructions per copy: 239; equal outside call targets and rip displacements
+control dataful_bound_0x1a: 9 rows change
+control dg_limit_101: 2 rows change
+control dg_limit_21: 2 rows change
+control p_limit_101: 1 rows change
+control p_limit_21: 1 rows change
+control token_ok_word: 12 rows change
+control c_tag_0x1b: 12 rows change
+control error_tag_0xe: 34 rows change
+cases.tsv: 62 scenarios x 3 copies agree; 8 controls change it
+OK
