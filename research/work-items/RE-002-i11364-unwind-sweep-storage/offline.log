@@ -1,0 +1,78 @@
+$ (registry at a2114cac76) UNWIND_SWEEP_WORK=$TMPDIR/uws python3 -B research/work-items/RE-002-i11364-unwind-sweep-storage/verify.py --open   (rerun after the sweep, so windows the sweep made equal are no longer open; first 12 lines)
+206 open storage windows
+76 RE-009-i3910-storage-relocations-wave4
+27 RE-001-node115-exact-copy-registration
+15 RE-009-i3910-storage-relocations-wave2
+7 RE-009-i3910-a-snapshot-vectors
+6 RE-009-i3910-checkpoint-rayon
+5 RE-008-node115-three-table-drop
+3 RE-009-i3910-storage-key-builders-wave1
+3 RE-009-i3910-archive-cleanup
+3 RE-009-i3910-home-scan
+3 RE-009-i3910-account-visitor
+3 RE-009-i3910-checkpoint-scans
+$ UNWIND_SWEEP_WORK=$TMPDIR/uws python3 -B research/work-items/RE-002-i11364-unwind-sweep-storage/verify.py --rustc-open --cargo-open --jobs 3
+rustc-open: 48 standalone .rs files across open packets (jobs=3)
+  rustc progress: 48/48 (compiled=12, new_windows=2, new_equal=0)
+cargo-open: 18 unbuilt Cargo.toml crates (min_open=1, jobs=3)
+  [1/18] (7w RE-009-i3910-a-snapshot-vectors) research/work-items/RE-009-i3910-a-snapshot-vectors: fn=3432 bound=4 +win=43 +eq=35 47s 
+  [2/18] (5w RE-008-node115-three-table-drop) research/work-items/RE-008-node115-three-table-drop/harness: fn=413 bound=6 +win=5 +eq=0 4s 
+  [3/18] (4w RE-009-i3910-a-tracker-name) research/work-items/RE-009-i3910-a-tracker-name: fn=470 bound=5 +win=5 +eq=5 4s 
+  [4/18] (2w RE-009-i3910-archive-row-drop) research/work-items/RE-009-i3910-archive-row-drop: fn=3517 bound=10 +win=14 +eq=13 74s 
+  [5/18] (2w RE-009-i3910-a-root-release) research/work-items/RE-009-i3910-a-root-release: fn=453 bound=5 +win=6 +eq=6 4s 
+  [6/18] (2w RE-009-i3910-b-hub-owners) research/work-items/RE-009-i3910-b-hub-owners: fn=3952 bound=11 +win=14 +eq=11 57s 
+  [7/18] (2w RE-009-i3910-evm-hub-owners) research/work-items/RE-009-i3910-evm-hub-owners: fn=571 bound=12 +win=3 +eq=1 4s 
+  [8/18] (1w RE-009-node115-native-block-reads) research/work-items/RE-009-node115-native-block-reads: fn=25764 bound=11 +win=7 +eq=11 375s 
+  [9/18] (1w RE-009-i3910-storage-residual-rebuilds) research/work-items/RE-009-i3910-storage-residual-rebuilds/harness: fn=4114 bound=16 +win=1 +eq=0 47s 
+  [10/18] (1w RE-015-node115-db-hub-dir) research/work-items/RE-015-node115-db-hub-dir/harness: fn=3468 bound=4 +win=1 +eq=1 45s 
+  [11/18] (1w RE-009-node115-db-prefix-key) research/work-items/RE-009-node115-db-prefix-key: fn=446 bound=4 +win=1 +eq=1 4s 
+  [12/18] (1w RE-015-node115-evm-db-table-helpers) research/work-items/RE-015-node115-evm-db-table-helpers/harness: fn=1239 bound=21 +win=12 +eq=12 22s 
+  [13/18] (1w RE-009-i3910-a-leaf-buffer) research/work-items/RE-009-i3910-a-leaf-buffer: fn=440 bound=5 +win=1 +eq=1 4s 
+  [14/18] (1w RE-009-i3910-a-root-dispatch) research/work-items/RE-009-i3910-a-root-dispatch: fn=812 bound=21 +win=22 +eq=19 9s 
+  [15/18] (1w RE-009-i3910-a-root-scalars) research/work-items/RE-009-i3910-a-root-scalars: fn=461 bound=4 +win=0 +eq=0 4s 
+  [16/18] (1w RE-009-i3910-archive-pair-drop) research/work-items/RE-009-i3910-archive-pair-drop: fn=525 bound=9 +win=1 +eq=1 4s 
+  [17/18] (1w RE-009-i3910-b-root-dispatch) research/work-items/RE-009-i3910-b-root-dispatch: fn=799 bound=21 +win=0 +eq=0 7s 
+  [18/18] (1w RE-009-node115-db-table-delete) research/work-items/RE-009-node115-db-table-delete: fn=615 bound=10 +win=1 +eq=1 13s 
+$ UNWIND_SWEEP_WORK=$TMPDIR/uws python3 -B research/work-items/RE-002-i11364-unwind-sweep-storage/verify.py --report  (see summary.json)
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "1.95.0 (59807616e 2026-04-14)",
+ "harnesses_attempted": 66,
+ "harnesses_with_functions": 28,
+ "totals": {
+  "open.equal": {
+   "windows": 54,
+   "fde_bytes": 3664,
+   "lsda_bytes": 2102,
+   "under_8_literal_bytes": 0
+  },
+  "open.padding": {
+   "windows": 7,
+   "fde_bytes": 436,
+   "lsda_bytes": 227,
+   "under_8_literal_bytes": 0
+  }
+ }
+}
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-storage/verify.py
+61 windows rechecked against #115 (0 no longer registered storage)
+{
+ "open.equal": {
+  "windows": 54,
+  "fde_bytes": 3664,
+  "lsda_bytes": 2102,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 7,
+  "fde_bytes": 436,
+  "lsda_bytes": 227,
+  "under_8_literal_bytes": 0
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior already equal: rejected
+control: one equal window dropped: rejected
+control: duplicate window row: rejected
+control: differing window claimed equal: rejected

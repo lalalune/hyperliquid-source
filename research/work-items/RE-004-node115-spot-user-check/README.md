@@ -135,3 +135,12 @@ state layouts beyond the read offsets, and every name remain open.
 Names and the halved capacity are inferred from use. Next question:
 which source copy produced the third body's callers 0x22e5c90 and
 0x2894fa0, which also reach the spot minimum 0x22f0470?
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads the panic Location `l1/src/spot_meta.rs:590:25` in 0x22e7f80, 0x5af1960 and 0x5af1ba0; the harness had that code in `probe.rs`.
+It is now `SpotMeta::base_token` in `l1/src/spot_meta.rs` (a `[path]` module, placed on that line and column) and
+`replay.sh` passes `--remap-path-prefix PACKET/=` so rustc writes the file name as node 115 does.
+replay.sh also remaps the local rust-src to /rustc/COMMIT. bodies.bin and census.json are unchanged (verify.py checks them unchanged).
+After the change `tools/panic_locations_115.py` reports 0 first-party Locations without harness code.
