@@ -30,7 +30,7 @@ use exchange::trading::OrderError;
 use action_dispatch::accounts::builder_fee;
 use action_dispatch::builder_approval::{self, Status};
 use action_dispatch::display_name_state::{self, Status as NameStatus};
-use action_dispatch::referral_code;
+use action_dispatch::{referral_code, set_referrer};
 use action_dispatch::selection::DispatchError;
 use bridge::{Bridge2State, canonical_bridge2_address};
 use chrono::{DateTime, Datelike, Timelike};
@@ -141,6 +141,7 @@ enum Step {
     BigBlocks(bool),
     DisplayName(String),
     RegisterReferrer(String),
+    SetReferrer(String),
     DustingOptOut(bool),
     ApproveAgent { agent: Address, name: Option<String> },
     Leverage(leverage::Request),
@@ -432,6 +433,10 @@ pub(crate) fn plan(
                 Some(L1Action::RegisterReferrer { code }) => Step::RegisterReferrer(code.to_owned()),
                 _ => return Err(refuse("malformed")),
             },
+            ("setReferrer", _) => match body.l1_action() {
+                Some(L1Action::SetReferrer { code }) => Step::SetReferrer(code.to_owned()),
+                _ => return Err(refuse("malformed")),
+            },
             ("setDisplayName", _) => match body.l1_action() {
                 Some(L1Action::SetDisplayName { display_name }) => Step::DisplayName(display_name.to_owned()),
                 _ => return Err(refuse("malformed")),
@@ -649,7 +654,7 @@ impl Plan {
             })
             .collect::<Result<Vec<_>, String>>()?;
         let native_token = native_token(&ledgers.spot);
-        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, .. } = ledgers;
+        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, .. } = ledgers;
         perps.with_exchange(books, |venue, perps, books| {
             let time_ms = replay.time_ms;
             if let Some(funding) = perps.trading.as_ref().and_then(|trading| trading.funding.as_ref()) {
@@ -661,6 +666,7 @@ impl Plan {
             }
             // A registration sees fee credits from earlier fills in this very block.
             std::mem::swap(venue.live.referrals(), referrals);
+            referral_links.load(venue, chain_to_staking_chain(self.chain) as u8);
             let mut state = State {
                 time_ms,
                 replay,
@@ -696,6 +702,7 @@ impl Plan {
             };
             let results = actions.into_iter().enumerate().map(run).collect::<Result<_, _>>();
             std::mem::swap(state.venue.live.referrals(), referrals);
+            referral_links.store(state.venue);
             let results = results?;
             // #115 cancels those of the market. Stored ones do not name it.
             if triggers.iter().any(|order| state.venue.live.closed.contains(&order.user)) {
@@ -970,6 +977,7 @@ impl Planned {
             | Step::BigBlocks(_)
             | Step::DisplayName(_)
             | Step::RegisterReferrer(_)
+            | Step::SetReferrer(_)
             | Step::DustingOptOut(_)
             | Step::ApproveAgent { .. }
             | Step::Leverage(_)
@@ -1142,6 +1150,14 @@ impl Planned {
                 let reply = referral_code::register(state.venue.live.referrals(), signer, &code);
                 reply.error.map_or(ActionResult::Applied, ActionResult::Rejected)
             }
+            Step::SetReferrer(code) if code.len() > MAX_TEXT => ActionResult::Rejected(TAG_TOO_LONG),
+            Step::SetReferrer(code) => {
+                let now = sub_accounts::moment(state.time_ms).ok_or("referral time out of range")?;
+                match state.venue.live.assign_referrer(signer, &code, now) {
+                    set_referrer::Status::Accepted => ActionResult::Applied,
+                    error => ActionResult::Rejected(error as u16),
+                }
+            }
             Step::DisplayName(name) if name.len() > MAX_TEXT => ActionResult::Rejected(TAG_TOO_LONG),
             Step::DisplayName(name) => {
                 match display_name_state::set_name(&mut state.settings.names, signer, name) {
@@ -1308,6 +1324,7 @@ impl ReplayLedger {
 #[cfg(test)]
 mod tests {
     mod register_referrer;
+    mod set_referrer;
 
     use super::*;
     use crate::fee_tiers::FeeTiers;
@@ -1417,7 +1434,7 @@ mod tests {
                 expires_after: None,
             },
             signer: Ok(signer),
-            known_user: matches!(step, Step::BigBlocks(_) | Step::RegisterReferrer(_)),
+            known_user: matches!(step, Step::BigBlocks(_) | Step::RegisterReferrer(_) | Step::SetReferrer(_)),
             named: None,
             step,
         };

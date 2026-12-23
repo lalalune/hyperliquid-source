@@ -45,7 +45,7 @@ use crate::perp_ledger::PerpLedger;
 use crate::fee_tiers::FeeTiers;
 use crate::funding::Funding;
 use crate::schedule_cancel::{self, Tracker};
-use crate::trades::Trading;
+use crate::trades::{ReferralLinks, Trading};
 use crate::spot_send::TokenIds;
 use crate::sub_accounts::SubAccounts;
 use crate::user_vaults::Vaults;
@@ -114,6 +114,7 @@ pub(crate) struct Ledgers {
     pub settings: AccountSettings,
     /// Per-quote fee credits, referrer rows and the independent code index.
     pub referrals: referral_code::State,
+    pub referral_links: ReferralLinks,
     pub agents: Agents,
     /// Validators, and the stake that users gave them.
     pub delegations: DelegationState,
@@ -438,6 +439,7 @@ impl Ledgers {
             token_ids: TokenIds::new(),
             settings: AccountSettings::default(),
             referrals: referral_code::State::default(),
+            referral_links: ReferralLinks::default(),
             agents: Agents::new(),
             delegations: DelegationState::default(),
             validators: ValidatorLifecycleState::default(),
@@ -573,6 +575,7 @@ impl Ledgers {
             quote_tokens,
             bridge_ledger::encode_statistics(&self.bridge),
             encode_referrals(&self.referrals),
+            self.referral_links.encode(),
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -748,6 +751,9 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.referrals = decode_referrals(input)?;
+        }
+        if !input.is_empty() {
+            out.referral_links = ReferralLinks::decode(input)?;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {

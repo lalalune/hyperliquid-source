@@ -1143,7 +1143,11 @@ impl NodeEngine {
         let tiers = trading.fee_tiers.as_ref().ok_or("no fee schedule")?;
         let subs = self.ledgers.sub_accounts.addresses_of(user);
         let today = crate::fee_tiers::day(self.exchange_time_ms());
-        Ok(tiers.user_fees(trading.base_rates(), user, &subs, today)?.json())
+        let mut fees = tiers.user_fees(trading.base_rates(), user, &subs, today)?;
+        fees.active_referral_discount = self.ledgers.referral_links.active_discount(
+            user, &self.ledgers.referrals, tiers.referral_discount,
+        );
+        Ok(fees.json())
     }
 
     pub fn display_name(&self, user: &[u8; 20]) -> Option<&str> {
@@ -1737,6 +1741,11 @@ impl NodeEngine {
     /// `bridge2_withdraw_fee` in 10^-6 USD. Blocks take no `withdraw3` without it.
     pub fn withdraw_fee_mut(&mut self) -> LedgerMut<'_, Option<u64>> {
         LedgerMut { engine: self, get: |l| &l.withdraw_fee, get_mut: |l| &mut l.withdraw_fee }
+    }
+
+    /// Quota period and fee share from the local fee tracker.
+    pub fn referral_terms_mut(&mut self) -> LedgerMut<'_, crate::trades::ReferralTerms> {
+        LedgerMut { engine: self, get: |l| &l.referral_links.terms, get_mut: |l| &mut l.referral_links.terms }
     }
 
     pub fn l1_validators(&self) -> &L1Validators {
