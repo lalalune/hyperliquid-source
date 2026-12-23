@@ -113,7 +113,26 @@ s2 = CachedTombstoneState(max_seqnum=0, covering_key=None)
 check("raise with null string slot still raises",
       s2.raise_max(7, b"e") is True)
 check("null string slot stays null", s2.covering_key is None)
-check("flag still set on null-string raise", s2.has_covering_key is True)
+check("flag stays unset on null-string raise (0x5f40574/0x5f3d5cd)",
+      s2.has_covering_key is False)
+# Verify both consumers preserve has_covering_key=False when +0x190 is null.
+_null_frags = [Fragment(0, 100, [90], [b"e90"])]
+_st_get = CachedTombstoneState(max_seqnum=10, covering_key=None)
+_c_get, _r_get = table_cache_get_tombstone_gate(
+    _st_get, 10, False,
+    lambda r, o: FragmentedTombstoneIterator(_null_frags, 100),
+    object(), None)
+check("gate null-string raise keeps flag False",
+      _c_get is True and _r_get is True and _st_get.max_seqnum == 90
+      and _st_get.covering_key is None and _st_get.has_covering_key is False)
+_st_upd = CachedTombstoneState(max_seqnum=10, covering_key=None)
+_u_cnt, _u_built = update_range_tombstone_seqnums(
+    [(0, _st_upd, 10)], 0,
+    lambda r, o: FragmentedTombstoneIterator(_null_frags, 100),
+    object(), None)
+check("update_seqnums null-string raise keeps flag False",
+      _u_cnt == 1 and _u_built is True and _st_upd.max_seqnum == 90
+      and _st_upd.covering_key is None and _st_upd.has_covering_key is False)
 s3 = CachedTombstoneState(max_seqnum=0, covering_key=b"k")
 s3.raise_max(9, None)
 check("raise with no positioned entry keeps string",
