@@ -499,6 +499,25 @@ pub fn dex_name_refused(perp_dexs: &[String], dex: &str) -> bool {
         || (!dex.is_empty() && !perp_dexs.iter().any(|name| !name.is_empty() && name == dex))
 }
 
+/// Whether the #115 order collector refuses `dex` for `openOrders` /
+/// `frontendOpenOrders`: only `ALL_DEXS` bypasses the registry lookup
+/// (`0x2b7c502`; see `hl-node` `http_server/refused_writers.rs`), every other
+/// name goes through the same lookup as `clearinghouseState`, so an unknown
+/// or over-long name is answered 500 `null`, not the user's orders.
+pub fn open_orders_dex_refused(perp_dexs: &[String], dex: &str) -> bool {
+    dex != "ALL_DEXS" && dex_name_refused(perp_dexs, dex)
+}
+
+/// Whether an order row belongs to the DEX an `openOrders` /
+/// `frontendOpenOrders` request selected: `ALL_DEXS` keeps every row, the
+/// empty name keeps only main-DEX coins, and a named DEX keeps only its
+/// `dex:COIN` rows (the prefix split `perp_coin_refused` uses). The arms used
+/// to ignore `dex` entirely, so a main-DEX request also listed HIP-3 orders
+/// and a named-DEX request listed the main DEX's.
+fn coin_in_dex(coin: &str, dex: &str) -> bool {
+    dex == "ALL_DEXS" || coin.split_once(':').map_or("", |(prefix, _)| prefix) == dex
+}
+
 /// Whether the #115 `perpAnnotation` query `0x297bfa0` refuses `coin` (500 `null`): a coin of
 /// more than 100 bytes (0x158), a DEX name (the bytes before the first `:`, else the main DEX)
 /// that `dex_name_refused` refuses (0x156), or a coin that DEX does not list, compared whole
@@ -811,8 +830,12 @@ impl InfoApiServer {
                     Ok(u) => u,
                     Err(resp) => return resp,
                 };
-                if let Err(resp) = extract_optional_string_field(body, "dex") {
-                    return resp;
+                let dex = match extract_optional_string_field(body, "dex") {
+                    Ok(dex) => dex.unwrap_or_default(),
+                    Err(resp) => return resp,
+                };
+                if open_orders_dex_refused(&self.snapshot.perp_dexs, &dex) {
+                    return InfoHttpResponse::service_error();
                 }
                 let projected: Vec<OpenOrderSnapshot> = self
                     .snapshot
@@ -820,6 +843,7 @@ impl InfoApiServer {
                     .get(&user)
                     .map(|rows| {
                         rows.iter()
+                            .filter(|row| coin_in_dex(&row.coin, &dex))
                             .map(FrontendOpenOrderSnapshot::to_open_order)
                             .collect()
                     })
@@ -834,18 +858,27 @@ impl InfoApiServer {
                     Ok(u) => u,
                     Err(resp) => return resp,
                 };
-                if let Err(resp) = extract_optional_string_field(body, "dex") {
-                    return resp;
+                let dex = match extract_optional_string_field(body, "dex") {
+                    Ok(dex) => dex.unwrap_or_default(),
+                    Err(resp) => return resp,
+                };
+                if open_orders_dex_refused(&self.snapshot.perp_dexs, &dex) {
+                    return InfoHttpResponse::service_error();
                 }
-                let rows = self
+                let rows: Vec<FrontendOpenOrderSnapshot> = self
                     .snapshot
                     .open_orders
                     .get(&user)
-                    .map(Vec::as_slice)
-                    .unwrap_or(&[]);
+                    .map(|rows| {
+                        rows.iter()
+                            .filter(|row| coin_in_dex(&row.coin, &dex))
+                            .cloned()
+                            .collect()
+                    })
+                    .unwrap_or_default();
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
-                    body: frontend_open_orders_json(rows),
+                    body: frontend_open_orders_json(&rows),
                 }
             }
             InfoRequestKind::DelegatorSummary => {
