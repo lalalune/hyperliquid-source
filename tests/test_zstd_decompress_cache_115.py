@@ -275,6 +275,20 @@ def main():
     else:
         raise AssertionError("deleted cache.built accepted")
 
+    # teardown-61c1d60.objdump.txt 0x61c1da2: cmpq $0xffffffffffffffff, 0x8(%rbx)
+    # tests the 64-bit qword representation of -1.
+    t_qword = build_table(8)
+    t_qword.entries[0].obj = "u64_owned"
+    t_qword.entries[0].marker = 0xFFFFFFFFFFFFFFFF
+    t_qword.entries[1].obj = "wrapped_owned"
+    t_qword.entries[1].marker = -(1 << 64) - 1
+    t_qword.entries[2].obj = "dword_only_not_owned"
+    t_qword.entries[2].marker = 0xFFFFFFFF
+    freed_q = []
+    out_q = teardown(t_qword, freed_q.append)
+    n += check("teardown qword marker -1 matches 0xffffffffffffffff and wraps mod 2^64",
+               out_q == ["wrapped_owned", "u64_owned"] and freed_q == out_q)
+
     print("all %d tests passed" % n)
     return 0
 
