@@ -2,9 +2,10 @@
 
 - Component: `foundation` (allocation only), dependency `rust-core` (issue #11390); 0x2ac4d80, 0x2ac4e20 and 0x2ca8240
   are registered under `node-runtime` without a dependency tag (owner table: node-runtime leads, first-party callers); 0x2a97d80 and 0x2c86020
-  likewise (owner table: unknown; the caller chain 0x2ca902c in 0x2ca8ff0 is node-runtime, all-first-party callers)
+  likewise (owner table: unknown; the caller chain 0x2ca902c in 0x2ca8ff0 is node-runtime, all-first-party callers); 0x2abfeb0
+  likewise (owner table: unknown; four of its six calls are in 0x2ae27c0, which the owner table proves is node/src/evm_kvs.rs)
 - Target: Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
-- Claim status: 7 complete compiler functions equal outside their relocation fields. In 0x2c9d810 and 0x29e5e80 one callee is not reproduced, in 0x2ac4d80 and in each of 0x2ac4e20 / 0x2ca8240 three, in each of 0x2a97d80 / 0x2c86020 eight.
+- Claim status: 7 complete compiler functions equal outside their relocation fields. In 0x2c9d810 and 0x29e5e80 one callee is not reproduced, in 0x2ac4d80 and in each of 0x2ac4e20 / 0x2ca8240 three, in each of 0x2a97d80 / 0x2c86020 eight, in 0x2abfeb0 one.
   Not linked. Addresses are ELF VAs. The captured binary is read, never executed.
 
 ## Result
@@ -21,7 +22,8 @@
 | 0x29deff0 | 259 | 235 | the call to BTreeMap clone_subtree 0x24668a0 (20-byte key stand-in, 1,145 vs 1,137 bytes) is not reproduced; the VecDeque clone 0x24ee360 is equal |
 | 0x29df330 | 273 | 250 | the same call to 0x24668a0 is not reproduced |
 | 0x561f860 | 259 | 240 | the same with clone_subtree 0x52133e0 |
-| **10** | **3,397** | **2,961** | |
+| 0x2abfeb0 | 375 | 345 | the call to 0x2ac5520 (glue of the innermost 0x2e8-byte future, a stand-in here) is not reproduced |
+| **11** | **3,772** | **3,306** | |
 
 0x29dff80 (134 bytes) is no longer registered here: RE-001-i3929-row-budget-counter registered the same extent from its own
 compiled source first, so `--trim` dropped it (raw log in offline.log). `harness/src/bin/deq.rs` still builds it.
@@ -101,6 +103,12 @@ compiled source first, so `--trim` dropped it (raw log in offline.log). `harness
   2-byte value sorts before the tag, the byte after it) and a 0xe18-byte opaque awaitee. `harness/up` (from
   RE-008-node115-three-table-drop, plus Arc<()>) instantiates both drop_slow functions upstream so the calls go through
   the GOT as in #115. `-Zprint-type-sizes` (RUSTC_BOOTSTRAP=1) shows the coroutine layout and was used to fit it.
+- harness/src/bin/kv.rs builds the 0x2abfeb0 future: outer takes the key/value list (async fn parameters are moved
+  into a body local, which is the copy at +0x20, so no extra let and no drop flag) and awaits m; m holds [u64; 4],
+  a String and [u64; 5] across its single await (a second suspend point would move its state byte to the front),
+  pins n with pin! and keeps a u64, which puts the 16 bytes after N; n awaits W, a 0x2e8-byte Leaf whose glue
+  stays out of line through a kept drop_in_place pointer. A first version with the String in outer differed in one
+  short branch: #115 drops the String only when m is suspended, so it belongs to m.
 - Since 2026-12-23 the shared 1.95.0 toolchain has rust-src installed, which makes rustc embed std panic paths as
   local rust-src paths. `packet.py` passes `--remap-path-prefix=<sysroot>/lib/rustlib/src/rust=/rustc/<commit>` so
   the std locations stay as shipped (0x29dff80 depends on one).
