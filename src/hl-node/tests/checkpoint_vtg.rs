@@ -309,3 +309,83 @@ fn damaged_inner_buffers_and_unknown_ordinals_drop_the_entire_slot() {
         invalid_sample(&sample);
     }
 }
+
+const NESTED_MAPS: &str =
+    include_str!("../../../research/work-items/RE-009-node115-vtg-nested-maps/oracle.json");
+
+#[test]
+fn nested_map_values_and_six_way_choice_match_the_collector() {
+    compare(NESTED_MAPS, 29);
+}
+
+#[test]
+fn malformed_nested_records_trees_and_choice_tags_leave_no_capture() {
+    let doc: Value = serde_json::from_str(NESTED_MAPS).unwrap();
+    for index in [5, 6, 23, 24, 25, 26] {
+        let sample = &doc["samples"][index];
+        for i in 0..sample[1].as_array().unwrap().len() {
+            let mut lost = sample.clone();
+            lost[1].as_array_mut().unwrap().remove(i);
+            invalid_sample(&lost);
+        }
+    }
+    for bad in [7, u64::MAX] {
+        let mut b = [0; 240];
+        put(&mut b, 0, 0x14 + 0x4b);
+        put(&mut b, 8, (1 << 63) | bad);
+        reject(&b);
+    }
+    let mut choice = doc["samples"][23].clone();
+    let mut raw = bytes(choice[0].as_str().unwrap());
+    raw[50] = 4;
+    choice[0] = hex_bytes(&raw);
+    invalid_sample(&choice);
+    for v in [1, 2] {
+        let mut bad = doc["samples"][23].clone();
+        let values = bad[1].as_array_mut().unwrap().last_mut().unwrap();
+        let mut bytes = bytes(values[1].as_str().unwrap());
+        // A wrapped ring of two one-byte keys in 56-byte entries.
+        assert_eq!(bytes.len(), 3 * 56);
+        bytes[0] = if v == 1 { 2 } else { bytes[112] };
+        values[1] = hex_bytes(&bytes);
+        invalid_sample(&bad);
+    }
+}
+
+const VOTE_P: &str =
+    include_str!("../../../research/work-items/RE-009-node115-vtg-vote-projections/oracle.json");
+
+#[test]
+fn inner_votes_and_optional_outer_votes_accumulate_before_hashing() {
+    compare(VOTE_P, 104);
+}
+
+#[test]
+fn vote_inputs_reject_unavailable_buffers_and_reserved_arms() {
+    let doc: Value = serde_json::from_str(VOTE_P).unwrap();
+    let samples = doc["samples"].as_array().unwrap();
+    assert_eq!(samples.len(), 65);
+    for sample in samples {
+        let allocation = sample[1].as_array().unwrap();
+        if !allocation.is_empty() {
+            let mut bad = sample.clone();
+            bad[1].as_array_mut().unwrap().pop();
+            invalid_sample(&bad);
+        }
+    }
+    const HIGH: u64 = 1 << 63;
+    for (index, word) in [
+        (0x54, HIGH + 8),
+        (0x54, HIGH + 13),
+        (0x54, u64::MAX),
+        (0x5e, HIGH + 8),
+        (0x5e, HIGH + 18),
+        (0x5e, HIGH + 21),
+        (0x5e, u64::MAX),
+    ] {
+        let mut raw = [0; 240];
+        put(&mut raw, 0, 0x14 + index);
+        put(&mut raw, 8, word);
+        reject(&raw);
+    }
+}

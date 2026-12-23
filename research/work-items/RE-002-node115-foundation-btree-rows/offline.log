@@ -1,0 +1,49 @@
+$ python3 -B research/work-items/RE-002-node115-foundation-btree-rows/rebuild.py --build DIR/probe
+{"functions": 13, "windows": 14, "bytes": 33930, "relocation_fields": 476, "bulk_push": {"windows": 6, "bytes": 16465}, "remove_leaf_kv": {"windows": 5, "bytes": 10420}, "split_off": {"windows": 3, "bytes": 7045}}
+exit 0
+
+$ python3 -B research/work-items/RE-002-node115-foundation-btree-rows/rebuild.py --compare-builds DIR/probe
+0x1cd2110  2438  split_off  units256 equal  units4 equal
+0x1d4cab0  941  remove_leaf_kv  units256 equal  units4 equal
+0x1d57bd0  1059  remove_leaf_kv  units256 equal  units4 equal
+0x3536100  2407  split_off  units256 equal  units4 equal
+0x3536a70  2200  split_off  units256 equal  units4 equal
+0x3545ff0  2989  bulk_push  units256 equal  units4 equal
+0x35a0ed0  3111  remove_leaf_kv  units256 equal  units4 equal
+0x35abe60  3111  remove_leaf_kv  units256 equal  units4 equal
+0x35b1eb0  2198  remove_leaf_kv  units256 equal  units4 equal
+0x4cae7e0  2506  bulk_push  units256 equal  units4 differs (2479 bytes)
+0x4ce10b0  2653  bulk_push  units256 equal  units4 differs (2642 bytes)
+0x4cf7010  2652  bulk_push  units256 equal  units4 differs (2641 bytes)
+0x4cfa140  2732  bulk_push  units256 equal  units4 differs (2721 bytes)
+0x4d0aab0  2933  bulk_push  units256 equal  units4 differs (2861 bytes)
+exit 0
+
+$ python3 -B research/work-items/RE-002-node115-foundation-btree-rows/rebuild.py
+{"functions": 13, "windows": 14, "bytes": 33930, "relocation_fields": 476, "bulk_push": {"windows": 6, "bytes": 16465}, "remove_leaf_kv": {"windows": 5, "bytes": 10420}, "split_off": {"windows": 3, "bytes": 7045}}
+exit 0
+
+$ python3 -B -m unittest tests.test_node115_foundation_btree_rows
+.....
+----------------------------------------------------------------------
+OK
+exit 0
+
+== controls: one change each, body length and first difference outside relocation fields
+0x4cfa140 2732 one-byte integer key instead of the nested enums
+    2660 differs, first at +0x15
+0x4d0aab0 2933 no second key for the 176-byte value
+    2948 differs, first at +0x16
+0x3536100 2407 signed second and third key field
+    2407 differs, first at +0x146
+    1684 differs, first at +0xb
+0x3536a70 2200 array value instead of a pair
+    2219 differs, first at +0xb
+0x35b1eb0 2198 no split caller
+    3114 differs, first at +0x13
+0x1d57bd0 1059 byte-array key instead of four words
+    1059 EQUAL
+    941 differs, first at +0x1b
+0x1d57bd0 1059 two more words in the value
+    870 differs, first at +0xd
+    745 differs, first at +0xd

@@ -86,7 +86,7 @@ fn members(r: &mut Reader<'_>, field: &[u8]) -> Option<Vec<Member>> {
 
 /// The untagged form (capacity below 2^63) is V8. Its payload starts
 /// at the leading word. Every explicitly tagged payload starts at +8.
-pub(super) fn decode<'a>(r: &mut Reader<'a>, b: &[u8]) -> Option<VoteKey<'a>> {
+pub(in crate::checkpoint_root) fn decode<'a>(r: &mut Reader<'a>, b: &[u8]) -> Option<VoteKey<'a>> {
     use VoteKey::*;
     let key = b.get(..176)?;
     let v = &key[8..];

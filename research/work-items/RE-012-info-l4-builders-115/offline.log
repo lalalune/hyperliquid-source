@@ -1,0 +1,69 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f29563ed3c8f65166c85be7f60ee25aea833e93a442315133cb59577021e55a9  research/work-items/RE-006-i3915-perp-rows/row.rs
+8b9830bb7c43bc61b5f6c9dbdd86c39bcac36f02c25f5614f7f8f6dd40823415  build.sh
+dfebebdf58809de89f4fb9605440a3a1a20aff4a7f550ce01fa1a837deccbdbc  snapshot.rs
+bb3b641a2553a2104b059067ec241bf6be1e0ef86c75de03bce3799ff7eabcec  verify.py
+1eecc3ecce9d82f2f512e9dee60054674426c170f1153469106e46ee816c2635  comparison.json
+54a316788c1657a324b605911d8b0223d41265696fd095d37e88cd176cd2e888  edges.py
+173a53c183dcdc0d53bfce5d5761d7f9b0d5fb74d9ac128c80525785839eb5d0  edges.json
+32f260df05d22fb837f924ed3cf1e100c33f025d4385acd5a14a27873636c905  main/snapshot.snapshot.a35a507bdbc16166-cgu.0.rcgu.o
+d609622f8d9b9fe57d2108c7b17e378e6c6fa3951e2b70d6c58432fc606def7f  main/snapshot.snapshot.a35a507bdbc16166-cgu.1.rcgu.o
+32f260df05d22fb837f924ed3cf1e100c33f025d4385acd5a14a27873636c905  control/snapshot.snapshot.a35a507bdbc16166-cgu.0.rcgu.o
+23f7e442a8a83dbef3ae5e1017a7baaf96907b5eecf22e2b1994714f5b4ca7a0  control/snapshot.snapshot.a35a507bdbc16166-cgu.1.rcgu.o
+62f397c9a3ca4ac7484a8984440478e248b53eaf59a1fb409c8c529b31e41120  placement/snapshot.snapshot.a35a507bdbc16166-cgu.0.rcgu.o
+2316978ea5942c277ec79da4d3c640a44b48275b052e52035e8df49a2f78b9ae  placement/snapshot.snapshot.a35a507bdbc16166-cgu.1.rcgu.o
+34303382b19db92e3bbfea401cc7a0f049942d2a3b17efe824a81ee822b5fa56  split/snapshot.snapshot.a35a507bdbc16166-cgu.0.rcgu.o
+6dc9356544515159edf8d9e2dec17ba3714c08c9988083ac8735ad23df57dbfe  split/snapshot.snapshot.a35a507bdbc16166-cgu.1.rcgu.o
+7bfa788761cc14cf7e1486be602b2aa03ad21e0f364bd55aeaff316b2c592ac3  split/snapshot.snapshot.a35a507bdbc16166-cgu.2.rcgu.o
+f65183b1d6739b21baeace14125590366e639276ce2ee7503982ee914b1a0787  wrong/snapshot.snapshot.a35a507bdbc16166-cgu.0.rcgu.o
+6dc9356544515159edf8d9e2dec17ba3714c08c9988083ac8735ad23df57dbfe  wrong/snapshot.snapshot.a35a507bdbc16166-cgu.1.rcgu.o
+7bfa788761cc14cf7e1486be602b2aa03ad21e0f364bd55aeaff316b2c592ac3  wrong/snapshot.snapshot.a35a507bdbc16166-cgu.2.rcgu.o
+spot placement control 2191 tag tests 0 unmatched
+0x23dc4e0 spot symbol 2207 FDE 2205 17 object calls, 18 target sites, rejected 9 changes, unmatched
+perp placement control 2264 tag tests 1 unmatched
+0x23dcd80 perp symbol 2263 FDE 2260 18 object calls, 19 target sites, rejected 10 changes, unmatched
+8 unwrap sites, 2 shared Locations, path /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs
+48 corrupt records and two shifted path bindings rejected
+spot split 2202 bytes, 18 calls, 95 raw equal of 156 16 placements, 0 residual, 156/156 cleanup, unmatched body
+perp split 2260 bytes, 19 calls, 1462 raw equal of 2260 23 placements, 713 residual, 156/156 cleanup, unmatched body
+8 unwrap sites, 2 shared Locations, path /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs
+48 corrupt records and two shifted path bindings rejected
+0x2314e30 170/194 raw, 6 fields, 194/194 placed
+0x243acd0 170/194 raw, 6 fields, 194/194 placed
+0x2437740 253/297 raw, 11 fields, 297/297 placed
+0x230af10 253/297 raw, 11 fields, 297/297 placed
+32f260df05d22fb837f924ed3cf1e100c33f025d4385acd5a14a27873636c905  main/snapshot.snapshot.a35a507bdbc16166-cgu.0.rcgu.o
+d609622f8d9b9fe57d2108c7b17e378e6c6fa3951e2b70d6c58432fc606def7f  main/snapshot.snapshot.a35a507bdbc16166-cgu.1.rcgu.o
+32f260df05d22fb837f924ed3cf1e100c33f025d4385acd5a14a27873636c905  control/snapshot.snapshot.a35a507bdbc16166-cgu.0.rcgu.o
+23f7e442a8a83dbef3ae5e1017a7baaf96907b5eecf22e2b1994714f5b4ca7a0  control/snapshot.snapshot.a35a507bdbc16166-cgu.1.rcgu.o
+62f397c9a3ca4ac7484a8984440478e248b53eaf59a1fb409c8c529b31e41120  placement/snapshot.snapshot.a35a507bdbc16166-cgu.0.rcgu.o
+2316978ea5942c277ec79da4d3c640a44b48275b052e52035e8df49a2f78b9ae  placement/snapshot.snapshot.a35a507bdbc16166-cgu.1.rcgu.o
+34303382b19db92e3bbfea401cc7a0f049942d2a3b17efe824a81ee822b5fa56  split/snapshot.snapshot.a35a507bdbc16166-cgu.0.rcgu.o
+6dc9356544515159edf8d9e2dec17ba3714c08c9988083ac8735ad23df57dbfe  split/snapshot.snapshot.a35a507bdbc16166-cgu.1.rcgu.o
+7bfa788761cc14cf7e1486be602b2aa03ad21e0f364bd55aeaff316b2c592ac3  split/snapshot.snapshot.a35a507bdbc16166-cgu.2.rcgu.o
+f65183b1d6739b21baeace14125590366e639276ce2ee7503982ee914b1a0787  wrong/snapshot.snapshot.a35a507bdbc16166-cgu.0.rcgu.o
+6dc9356544515159edf8d9e2dec17ba3714c08c9988083ac8735ad23df57dbfe  wrong/snapshot.snapshot.a35a507bdbc16166-cgu.1.rcgu.o
+7bfa788761cc14cf7e1486be602b2aa03ad21e0f364bd55aeaff316b2c592ac3  wrong/snapshot.snapshot.a35a507bdbc16166-cgu.2.rcgu.o
+spot placement control 2191 tag tests 0 unmatched
+0x23dc4e0 spot symbol 2207 FDE 2205 17 object calls, 18 target sites, rejected 9 changes, unmatched
+perp placement control 2264 tag tests 1 unmatched
+0x23dcd80 perp symbol 2263 FDE 2260 18 object calls, 19 target sites, rejected 10 changes, unmatched
+8 unwrap sites, 2 shared Locations, path /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs
+48 corrupt records and two shifted path bindings rejected
+spot split 2202 bytes, 18 calls, 95 raw equal of 156 16 placements, 0 residual, 156/156 cleanup, unmatched body
+perp split 2260 bytes, 19 calls, 1462 raw equal of 2260 23 placements, 713 residual, 156/156 cleanup, unmatched body
+8 unwrap sites, 2 shared Locations, path /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs
+48 corrupt records and two shifted path bindings rejected
+0x2314e30 170/194 raw, 6 fields, 194/194 placed
+0x243acd0 170/194 raw, 6 fields, 194/194 placed
+0x2437740 253/297 raw, 11 fields, 297/297 placed
+0x230af10 253/297 raw, 11 fields, 297/297 placed
+All twelve object pairs identical.
