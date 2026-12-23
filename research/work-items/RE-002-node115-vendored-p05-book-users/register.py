@@ -40,8 +40,30 @@ def windows():
     return {"schema_version": 1, "windows": out}
 
 
+def registered():
+    """Reproduce the active comparisons with both original one-byte misses attached."""
+    first = HERE.parent / "RE-002-node115-harness-rematch-01"
+    batch = HERE.parent / "RE-002-node115-harness-rematch-07"
+    sys.path.insert(0, str(first / "rematch"))
+    try:
+        import packet
+    finally:
+        sys.path.pop(0)
+    doc = json.loads((batch / "census.json").read_bytes())
+    packet.verify(batch, doc)
+    prior = windows()
+    updates = {w["id"]: w for w in packet.windows(batch, doc)}
+    for i, old in enumerate(prior["windows"]):
+        new = updates[old["id"]]
+        for key in ("target", "start", "end", "target_body_sha256", "component", "dependency"):
+            if old[key] != new[key]:
+                raise ValueError(f"rematch changed {key} for {old['id']}")
+        prior["windows"][i] = dict(new, prior_candidate=old)
+    return prior
+
+
 if __name__ == "__main__":
-    text = json.dumps(windows(), indent=1) + "\n"
+    text = json.dumps(registered(), indent=1) + "\n"
     if sys.argv[1:] == ["--write"]:
         SHARD.write_text(text)
     elif SHARD.read_text() != text:

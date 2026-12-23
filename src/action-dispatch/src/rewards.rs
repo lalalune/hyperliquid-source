@@ -16,6 +16,9 @@ pub struct RewardLedger {
     pub rows: BTreeMap<Address, Vec<Row>>,
     /// Token metadata and the user -> token -> balance map at +0x3f0.
     pub spot: SpotClearinghouse,
+    /// +0x648. An empty opt-out set may retain its leaf after removal.
+    /// When restoring an empty set, this bit comes from the root pointer.
+    pub spot_dusting_empty_root: bool,
     /// +0x610. Credit also inserts the token into this user's set.
     pub credited_tokens: BTreeMap<Address, BTreeSet<usize>>,
     /// +0x318. An absent entry takes the metadata-derived fallback. A

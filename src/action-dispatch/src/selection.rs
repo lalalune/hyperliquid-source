@@ -1012,17 +1012,19 @@ impl Admission<'_> {
                 if self.selector.sends_disabled {
                     return Err(Rejected(0x108));
                 }
-                let users = &mut self.accounts.rewards.spot.spot_dusting_opted_out_users;
+                let ledger = &mut self.accounts.rewards;
+                let users = &mut ledger.spot.spot_dusting_opted_out_users;
                 let flag = action.bytes[8];
                 if users.contains(&original) {
                     if flag & 1 != 0 {
                         return Err(Rejected(0x147));
                     }
                     users.remove(&original);
+                    ledger.spot_dusting_empty_root = users.is_empty();
                 } else {
-                    // The empty-root branch at 0x2ceb7c5 compares the
-                    // whole byte. A miss in a nonempty tree tests bit 0.
-                    let enabled = if users.is_empty() {
+                    // Only a null root takes the byte comparison at 0x2ceb7c5.
+                    // A miss in a retained leaf takes the bit test at 0x2ceb81f.
+                    let enabled = if users.is_empty() && !ledger.spot_dusting_empty_root {
                         flag == 1
                     } else {
                         flag & 1 != 0
@@ -1031,6 +1033,7 @@ impl Admission<'_> {
                         return Err(Rejected(0x148));
                     }
                     users.insert(original);
+                    ledger.spot_dusting_empty_root = false;
                 }
                 return Ok(HandlerResult::Success);
             }
