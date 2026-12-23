@@ -41,6 +41,7 @@ pub mod register_asset_fee;
 mod schedule_cancel;
 pub mod send_signed;
 mod signers;
+pub mod spot_deploy;
 pub mod spot_pairs;
 mod spot_send;
 pub mod spot_state;
