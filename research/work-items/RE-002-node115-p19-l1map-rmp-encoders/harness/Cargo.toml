@@ -6,3 +6,6 @@ resolver = "2"
 opt-level = 3
 overflow-checks = true
 lto = "thin"
+
+[patch.crates-io]
+rmp = { path = "../../../../src/node-runtime/vendor/rmp-0.8.15" }
