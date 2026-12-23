@@ -8,7 +8,9 @@ and the breakage only surfaced in the full suite on main. The same held
 for a test that loads the changed module through another tool or helper
 (test_foundation_millis loads elf_index through foundation_millis, and
 test_decimal96 loads elf_index and fde_extents through decimal96), and
-for a change to the workflow or the Makefile itself.
+for a change to the workflow or the Makefile itself, and for a data file
+a tool loads (config/rea.json, the catalogue inputs, the artifacts
+manifest), which matched no rule at all.
 """
 import unittest
 from pathlib import Path
@@ -47,6 +49,23 @@ class VerifyWorkflowSelection(unittest.TestCase):
             workflow,
         )
         self.assertIn("echo tests/test_run_tests.py >> changed.txt", workflow)
+
+    def test_data_file_changes_seed_the_loading_tool(self):
+        workflow = (ROOT / ".github/workflows/verify.yml").read_text()
+        # Each data file seeds the importer queue with the tool that
+        # loads it, so that tool's tests run on a data-only change.
+        for data, tool in [
+            ("config/rea.json", "tools/rea.py"),
+            (
+                "research/components.json research/progress.json",
+                "tools/catalogue.py",
+            ),
+            ("provenance/artifacts.json", "tools/artifacts.py"),
+        ]:
+            self.assertIn(
+                f"git diff --name-only HEAD^1 HEAD -- {data}", workflow
+            )
+            self.assertIn(tool, workflow)
 
     def test_helpers_exist_to_be_selected(self):
         helpers = [
