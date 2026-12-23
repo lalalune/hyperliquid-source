@@ -212,3 +212,7 @@ regeneration of all 7 excerpts, the 8 FDE ranges, raw-binary spot
 bytes, the literals, the caller census (including the 654/484 shared
 helper counts and the 44 base-predicate relocs), semantic-only
 records, and the 24 model tests.
+
+## Model update
+
+- `SharedPtr.release_after_copy()` in `tools/options_map_host_e510_115.py` now zeroes both `use_count` and `weak_count` on the `0x100000001` fast path, matching `fn-609e510-host.objdump.txt` `0x609ef4f: movq $0x0, 0x8(%rbp)`.

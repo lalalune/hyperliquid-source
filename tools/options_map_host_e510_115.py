@@ -171,6 +171,10 @@ class SharedPtr:
         decrement to zero calls the release helper.
         """
         if self.combined() == COMBINED_ONE_ONE:
+            # 0x609ef4f: movq $0x0, 0x8(%rbp) zeroes both use_count and
+            # weak_count before calling dispose (*0x10) and destroy (*0x18).
+            self.use_count = 0
+            self.weak_count = 0
             return ["dispose", "destroy"]
         old_use = self.use_count
         self.use_count = (self.use_count - 1) & MASK32
