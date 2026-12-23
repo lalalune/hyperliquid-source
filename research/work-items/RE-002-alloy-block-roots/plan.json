@@ -1,0 +1,39 @@
+{
+ "id": "node115-alloy-block-roots",
+ "shard": "research/byte-windows/dep-vendored-alloy-block-roots.json",
+ "builds": [
+  {
+   "name": "units-4",
+   "units": 4
+  },
+  {
+   "name": "units-5",
+   "units": 5
+  },
+  {
+   "name": "units-12",
+   "units": 12
+  }
+ ],
+ "ownership": [
+  {
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "source_kind": "published-crate rebuild (alloy-trie 0.9.5, alloy-consensus 2.1.1, ThinLTO, chosen codegen units)",
+   "symbol": "HashBuilder",
+   "label": "alloy-trie 0.9.5 {name}, proof retention inlined"
+  },
+  {
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "source_kind": "published-crate rebuild (alloy-trie 0.9.5, alloy-consensus 2.1.1, ThinLTO, chosen codegen units)",
+   "symbol": "ordered_trie_root_with_encoder",
+   "label": "alloy-trie 0.9.5 {name}, block root of a slice of EIP-2718 items"
+  }
+ ],
+ "targets": [
+  "0x430d990",
+  "0x43140f0",
+  "0x43144e0"
+ ]
+}
