@@ -1,0 +1,30 @@
+$ git rev-parse HEAD
+c46f43fc0e5afb0a7209083e0039c82aabd73194
+$ sha256sum artifacts/node/115/hl-node src/bincode-fork/src/error.rs
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+78a3352d27cea656c234c04656d846ee7ddfa31b4011b072e61ba5a71040f066  src/bincode-fork/src/error.rs
+$ rustfmt +1.95.0 --edition 2021 --config skip_children=true --check research/work-items/RE-012-node115-i3911-pair-a/probe.rs
+$ python3 -B research/work-items/RE-012-node115-i3911-pair-a/verify.py --registry
+RE-012-node115-i3911-pair-a Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --target x86_64-unknown-linux-gnu --edition=2021 --crate-type=staticlib --emit=obj -Copt-level=3 -Coverflow-checks=true -Clto=thin -Ccodegen-units=1 -Csave-temps -Cllvm-args=-threads=1 probe.rs
+Python 3.14.10 Capstone 5.0.7
+GNU readelf (GNU Binutils) 2.47
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+registry 0x635de30 node115-native-w3-tls-0320
+registry 0x26ae520 node115-w20-unattributed-a-26ae520
+registry 0x26b7430 node115-state-json-readers-26b7430
+registry 0x26b1a50 node115-rejection-task-26b1a50
+registry 0x26fe940 node115-i3911-limited-decode-26fe940
+registry 0x26a97a0 node115-i3911-consensus-decode-26a97a0
+902 registry files checked, zero overlaps
+two identical objects, CIE and FDE program match {'length': 267, 'raw_equal': 251, 'outside_fields': 247, 'placed_equal': 267, 'mutations_rejected': 267, 'wrong_referents_rejected': 5, 'truncations_rejected': 1}
+controls: five variants change byte 20 only, no tree root gives 311 bytes
+PASS 0x26aa030 0x26aa13b 9738d8f658a6de57e4440e91912970da7dfd28672de8ba3efaa9232732ae027a
+$ git rev-parse HEAD
+c46f43fc0e5afb0a7209083e0039c82aabd73194
