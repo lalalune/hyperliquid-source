@@ -147,5 +147,33 @@ class ReplicaCmdsLastHeightRenderExactTest(unittest.TestCase):
             packet.render({'a': loop})
 
 
+
+class QwordBoundControls(unittest.TestCase):
+    def test_slot_va_targets_slots_must_be_qwords(self):
+        # Exact-int checks alone accepted negative / wider-than-qword
+        # addresses: glob_dat_symbol silently returned None and
+        # call_census returned empty census entries for addresses no
+        # ELF64 qword slot/target can hold.
+        from unittest import mock
+        data = b'\x90' * 16
+        secs = [{'name': '.dynsym', 'type': 0, 'offset': 0},
+                {'name': '.dynstr', 'type': 0, 'offset': 0}]
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertIsNone(packet.glob_dat_symbol(data, 0xFFFFFFFFFFFFFFFF))
+            for bad in (-1, 0x10000000000000000):
+                with self.assertRaisesRegex(ValueError, 'exact qword'):
+                    packet.glob_dat_symbol(data, bad)
+        with mock.patch.object(packet, 'text', lambda data: (0, data)):
+            self.assertEqual(
+                packet.call_census(data, [0], [0xFFFFFFFFFFFFFFFF]),
+                ({0: []}, {0xFFFFFFFFFFFFFFFF: []}))
+            for targets, slots in (([-1], []), ([0x10000000000000000], []),
+                                   ([], [-1]), ([], [0x10000000000000000])):
+                with self.assertRaisesRegex(ValueError, 'exact qword'):
+                    packet.call_census(data, targets, slots)
+        for bad in (-1, 0x10000000000000000):
+            with self.assertRaisesRegex(ValueError, 'exact qword'):
+                packet.location(data, bad)
+
 if __name__ == '__main__':
     unittest.main()
