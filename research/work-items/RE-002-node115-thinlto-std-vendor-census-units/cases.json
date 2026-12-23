@@ -1,0 +1,36 @@
+{
+ "auto_readme": {
+  "title": "RE-002 #11389 #3929: functions of node #115 from the thinlto-std-vendor-census harness at other codegen-unit counts",
+  "issues": "#11389, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "thinlto_sv1-u2": {
+   "manifest": "../RE-002-node115-thinlto-std-vendor-census/sv1/Cargo.toml",
+   "package": "thinlto_sv1",
+   "target": "thinlto_sv1",
+   "cargo": [
+    "--bin",
+    "thinlto_sv1"
+   ],
+   "units": 2
+  }
+ },
+ "bindings": {
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint9write_u16QNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_11thinlto_sv1(\\.llvm\\.\\d+)?$": "0x3d51d10",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint9write_u32QNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_11thinlto_sv1(\\.llvm\\.\\d+)?$": "0x3d51f40",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint9write_u64QNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_11thinlto_sv1(\\.llvm\\.\\d+)?$": "0x3d520d0",
+  "^_RNvMs4_NtCs[0-9A-Za-z]+_5alloc7raw_vecNtB5_11RawVecInner11finish_growCs[0-9A-Za-z]+_11thinlto_sv1(\\.llvm\\.\\d+)?$": "0x43bd550",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_11thinlto_sv1(\\.llvm\\.\\d+)?$": "0x43bd910"
+ },
+ "cases": [
+  {
+   "address": "0x3d517e0",
+   "build": "thinlto_sv1-u2",
+   "symbol": "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint10write_uintQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_11thinlto_sv1(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rmp::encode::uint::write_uint::<&mut rmp_serde::encode::FallibleWriter>",
+   "dependency": "vendored-crates"
+  }
+ ]
+}
