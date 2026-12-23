@@ -282,7 +282,7 @@ def create_dctx(max_leaf, leaf7_ebx):
         0x75C0: 0, 0x75D8: 0, 0x74D8: 0, 0x75FC: 0,
         0x7620: 0, 0x7628: 0, 0x7648: 0, 0x761C: 0,
         0x7668: 0, 0x7670: 0, 0x767C: 0, 0x176E8: 0,
-        0x75E0: 1, 0x75B0: 0, 0x75E8: 0, 0x7608: 0,
+        0x75E0: 1, 0x75B0: 0, 0x75B8: 0, 0x75E8: 0, 0x75F0: 0, 0x7608: 0,
         0x7638: 0x8000001, 0x7680: 0, 0x7598: 0,
         0x7610: 0, 0x7614: 0,
         0x75E4: cpu_feature_flag(max_leaf, leaf7_ebx),
@@ -338,6 +338,7 @@ def make_holder(kind, arg_a, arg_b, create):
         "dctx": create(),
         "field_20": 0,
         "field_28": 0,
+        "field_30": 0,
     }
 
 

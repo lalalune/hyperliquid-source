@@ -1,0 +1,123 @@
+research/work-items/RE-008-node115-foundation-eth-api-error-display offline log. Commands run from the repository root on 2026-12-23. No captured binary was executed.
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ readelf -rW artifacts/node/115/hl-node | grep -E "^00000000064ec258|^00000000064ec260|^00000000064df6f0"
+00000000064df6f0  0000000000000008 R_X86_64_RELATIVE                         1680500
+00000000064ec258  0000000000000008 R_X86_64_RELATIVE                         5bd8880
+00000000064ec260  0000000000000008 R_X86_64_RELATIVE                         5bd8670
+
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x5bd7df0 --stop-address=0x5bd7e06 artifacts/node/115/hl-node | tail -n 6
+ 5bd7df0:	sub    rsp,0x58
+ 5bd7df4:	movzx  eax,BYTE PTR [rdi]
+ 5bd7df7:	lea    rcx,[rip+0xfffffffffad69066]        # 940e64 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x54075cc>
+ 5bd7dfe:	movsxd rax,DWORD PTR [rcx+rax*4]
+ 5bd7e02:	add    rax,rcx
+ 5bd7e05:	.byte 0xff
+
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x5bd8295 --stop-address=0x5bd82a9 artifacts/node/115/hl-node | tail -n 5
+ 5bd8295:	movzx  eax,BYTE PTR [rdi+0x1]
+ 5bd8299:	lea    rcx,[rip+0xfffffffffad68c58]        # 940ef8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5407538>
+ 5bd82a0:	movsxd rax,DWORD PTR [rcx+rax*4]
+ 5bd82a4:	add    rax,rcx
+ 5bd82a7:	jmp    rax
+
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x5bd7f2e --stop-address=0x5bd7f38 artifacts/node/115/hl-node | tail -n 2
+ 5bd7f2e:	cmp    DWORD PTR [rdi+0x8],0xa
+ 5bd7f32:	jne    5bd83e9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x170047>
+
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x5bd8076 --stop-address=0x5bd8084 artifacts/node/115/hl-node | tail -n 3
+ 5bd8076:	lea    rax,[rdi+0x10]
+ 5bd807a:	cmp    DWORD PTR [rdi+0x8],0x1
+ 5bd807e:	jne    5bd8426 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x17000a>
+
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x5bd7eba --stop-address=0x5bd7ed0 artifacts/node/115/hl-node | tail -n 5
+ 5bd7eba:	lea    rax,[rdi+0x8]
+ 5bd7ebe:	lea    rcx,[rdi+0x10]
+ 5bd7ec2:	mov    QWORD PTR [rsp+0x50],rax
+ 5bd7ec7:	mov    QWORD PTR [rsp+0x48],rcx
+ 5bd7ecc:	movups xmm0,XMMWORD PTR [rdi+0x38]
+
+$ bash $P/build.sh 2>&1 | grep -c Finished
+2
+
+$ python3 research/work-items/RE-008-node115-foundation-eth-api-error-display/check.py
+RE-008 eth-api-error-display node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+work/eae-a size 1763 fields 70 field bytes 280 raw equal 1519 equal outside fields 1483 rejected flips 1483
+work/eae-b size 1763 fields 70 field bytes 280 raw equal 1519 equal outside fields 1483 rejected flips 1483
+OK
+
+$ python3 research/work-items/RE-008-node115-foundation-eth-api-error-display/bindings.py
+0x2d fmt-fn '_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17ha0acb79717cfc437E' 0x5bd9960
+0x41 literal 'Block access list not available for pre-Amsterdam blocks' 0x0
+0x66 fmt-fn '_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h71f4c41819b58d59E' 0x5bdb6a0
+0x79 template '{}' 0x0
+0x84 got-call '0x64df6f0' 0x0
+0xa3 fmt-fn '_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17ha502e00ee53dc21bE' 0x5bdb0b0
+0xb6 template 'execution aborted (timeout = {})' 0x0
+0xc1 got-call '0x64df6f0' 0x0
+0xf2 fmt-fn '_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h4c7892a4ee822d8bE' 0x5bdb5a0
+0x117 fmt-fn '_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h29751f0506cb4b5bE' 0x5bdb6b0
+0x12a template 'call_many error in bundle {} and transaction {}: {}' 0x0
+0x135 got-call '0x64df6f0' 0x0
+0x156 literal 'transaction failed sender recovery' 0x0
+0x173 literal 'Batch transaction sender channel closed' 0x0
+0x190 literal 'both gasPrice and (maxFeePerGas or maxPriorityFeePerGas) specified' 0x0
+0x1ad literal 'distance to target block exceeds maximum proof window' 0x0
+0x1ca literal 'header not found' 0x0
+0x1e7 literal 'internal blocking task error' 0x0
+0x204 literal 'invalid reward percentiles' 0x0
+0x221 literal "prevrandao not in the EVM's environment after merge" 0x0
+0x23e literal 'invalid block range' 0x0
+0x25b literal 'invalid transaction signature' 0x0
+0x274 got-jmp '0x64ec258' 0x0
+0x282 got-jmp '0x64ec260' 0x0
+0x2a6 fmt-fn '_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h11f347e25faf9642E' 0x5bd72e0
+0x2b9 template '{}' 0x0
+0x2c4 got-call '0x64df6f0' 0x0
+0x2db literal 'receipts not found' 0x0
+0x2f8 literal 'empty transaction data' 0x0
+0x315 literal 'failed to decode signed transaction' 0x0
+0x339 fmt-fn '_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h72278c7ea8b0a20cE' 0x5bd97f0
+0x34c template "account {} has both 'state' and 'stateDiff'" 0x0
+0x357 got-call '0x64df6f0' 0x0
+0x36e literal 'unsupported' 0x0
+0x39c fmt-fn '_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h0dbd0ad03ca4f72fE' 0x5bdb590
+0x3be template 'header range not found, start block {}, end block {}' 0x0
+0x3c9 got-call '0x64df6f0' 0x0
+0x3e0 literal "excess blob gas missing in the EVM's environment after Cancun" 0x0
+0x405 fmt-fn '_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17ha0acb79717cfc437E' 0x5bd9960
+0x418 template 'Invalid bytecode: {}' 0x0
+0x423 got-call '0x64df6f0' 0x0
+0x44b fmt-fn '_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hb6bd60c99399742cE' 0x5bda6f0
+0x461 fmt-fn '_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17ha502e00ee53dc21bE' 0x5bdb0b0
+0x474 template "Transaction {} was added to the mempool but wasn't confirmed within {}." 0x0
+0x47f got-call '0x64df6f0' 0x0
+0x496 literal 'pruned history unavailable' 0x0
+0x4c7 literal 'could not sign' 0x0
+0x4f5 fmt-fn '_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h4c7892a4ee822d8bE' 0x5bdb5a0
+0x517 template 'request beyond head block: requested {}, head {}' 0x0
+0x522 got-call '0x64df6f0' 0x0
+0x539 literal 'unknown block or tx index' 0x0
+0x556 literal 'invalid tracer config' 0x0
+0x573 literal 'transaction not found' 0x0
+0x590 literal 'both "data" and "input" are set and not equal. Please use "input" to pass transaction call data' 0x0
+0x5b5 fmt-fn '_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17ha0acb79717cfc437E' 0x5bd9960
+0x5c8 template 'Revm error: {}' 0x0
+0x5d3 got-call '0x64df6f0' 0x0
+0x5ea literal 'internal eth error' 0x0
+0x60f fmt-fn '_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h2dd1bea13baac976E' 0x1452510
+0x622 template 'failed to decode raw block {}' 0x0
+0x62d got-call '0x64df6f0' 0x0
+0x648 fmt-fn '_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h11f347e25faf9642E' 0x5bd72e0
+0x65b template 'Failed to convert transaction into RPC response: {}' 0x0
+0x666 got-call '0x64df6f0' 0x0
+0x67d literal 'no chainid' 0x0
+0x69a literal 'given typed data is not valid' 0x0
+0x6b7 literal 'invalid transaction request' 0x0
+0x6d4 literal 'unknown account' 0x0
+
+$ overlaps.py | tail -1
+191464 windows 0 overlaps
+

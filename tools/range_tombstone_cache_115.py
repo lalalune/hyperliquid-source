@@ -383,8 +383,14 @@ class TombstoneList:
         self.field_48 = owner["field_10"]
         self.field_50 = owner["vtable_slot_90"]()
         self.field_58 = 0
-        self.field_5a = owner["field_31"] ^ 1
-        self.field_60 = owner["field_6c"]
+        # 0x5f0abaf..0x5f0abbd: movzbl 0x31(%rbx),%eax; xor $1,%eax;
+        # mov %al,0x5a(%r14), and mov 0x6c(%rbx),%eax; mov %rax,0x60(%r14)
+        # (32->64 zero-extension of the dword at owner+0x6c).
+        field_31 = owner["field_31"]
+        self.field_5a = ((field_31 & 0xFF) ^ 1) & 0xFF
+        field_6c = owner["field_6c"]
+        self.field_60 = (field_6c & 0xFFFFFFFF
+                         if type(field_6c) is int else field_6c)
         self.field_68 = 0
         self.field_6c = 0
         self.field_70 = 0
@@ -463,11 +469,14 @@ def teardown_cache(cache):
         if off not in buffers:
             raise ValueError("cache buffers missing %r" % off)
         buffer_values[off] = buffers[off]
-    if flag_b8:
+    # 0x5f0ac2d: cmpb $0x0,0xb8(%r13) tests only the low byte.
+    flag_b8_set = ((flag_b8 & 0xFF) != 0
+                   if type(flag_b8) is int else bool(flag_b8))
+    if flag_b8_set:
         _require_field(cleanable, "head", "cleanable")
         _require_field(cleanable, "next", "cleanable")
     steps = []
-    if flag_b8:
+    if flag_b8_set:
         steps.append("array_fixup")
         cleanable.do_cleanup()
         # The host's inlined fixup, not generic DoCleanup, zeroes the
@@ -523,7 +532,7 @@ def iterator_from_list(lst, comparator, seq, slice_arg, arg6):
         "field_30": comparator["plus8"],
         "field_38": comparator,
         "field_40": comparator["plus8"],
-        "field_48": 0, "field_58": 0,
+        "field_48": 0, "field_50": 0, "field_58": 0, "field_60": 0,
         "shared_ptr": None,
         "list": lst, "cache": None,
         "field_68": lst,
@@ -560,7 +569,7 @@ def iterator_from_cache(shared, comparator, seq, slice_arg, arg6):
         ctrl.add_ref()
     if _is_null_qword(slice_arg):
         slice_arg = None
-    elif slice_arg.get("plus8", 1) == 0:
+    elif _is_null_qword(slice_arg.get("plus8", 1)):
         slice_arg = None
     it = {
         "vtable": ITER_VTABLE,
@@ -570,7 +579,8 @@ def iterator_from_cache(shared, comparator, seq, slice_arg, arg6):
         "field_30": comparator["plus8"],
         "field_38": comparator,
         "field_40": comparator["plus8"],
-        "field_48": 0, "field_58": 0,
+        "field_48": 0, "field_50": 0,
+        "field_58": ptr, "field_60": ctrl,
         "shared_ptr": (ptr, ctrl),
         "list": None, "cache": cache,
         "field_68": cache,
@@ -652,7 +662,10 @@ class Owner:
         trace.append("locker_claim")
         if ctrl is not None:
             ctrl.add_ref()
-        if obj.ready:
+        # 0x5f0aab6..0x5f0aabc: movzbl 0x30(%rax),%eax; test %al,%al
+        ready_set = ((obj.ready & 0xFF) != 0
+                     if type(obj.ready) is int else bool(obj.ready))
+        if ready_set:
             trace.append("ready_ctor_b")
             it = iterator_from_cache((obj, ctrl), comparator, seq,
                                      slice_arg, arg6)

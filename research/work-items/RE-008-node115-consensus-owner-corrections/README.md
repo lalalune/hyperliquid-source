@@ -7,8 +7,8 @@
 
 ## Result
 
-192 windows (119,829 bytes) registered under `consensus` move to the component that owns the type. Their bytes,
-sources and relocation records are unchanged. 183 go to `l1-shared`, 4 to `abci`, 5 (`BlsRSBytes`, moved on 2026-12-23, see below) to `action-wire`. The last three (`0x28a01e0`, `0x3682aa0`, `0x536b400`,
+201 windows (123,318 bytes) registered under `consensus` move to the component that owns the type. Their bytes,
+sources and relocation records are unchanged. 184 go to `l1-shared` (183 + `UserUsd`), 4 to `abci`, 8 to `action-wire` (5 `BlsRSBytes`, moved on 2026-12-23, and 3 clone helpers, see below), 5 to `staking` (3 `RetiredSigner` visit_seq, 2 `EpochValues` serialize). The last three (`0x28a01e0`, `0x3682aa0`, `0x536b400`,
 `UniqueKeyState<VoteGlobalAction, ...>::serialize`, registered later by the vote-tracker packet) were added on
 2026-12-17; their only callers are l1-shared windows.
 
@@ -25,6 +25,10 @@ sources and relocation records are unchanged. 183 go to `l1-shared`, 4 to `abci`
 | `ConsensusTxHash` Debug | 5 | l1-shared | type path `l1::node_types::abci_block::ConsensusTxHash` |
 | `NRounds` visitor `expecting` and one deserialize copy | 4 | l1-shared | string `tuple struct NRounds` (3) or `NRounds` (the copy `0x535eac0`) in `.rodata`; see below |
 | `BlsRSBytes` {R_bytes, s_bytes} serialize | 5 | action-wire | both keys in every body; 3 are called only by `Serialize for RegisterValidatorAction` (action-wire), 2 by vendored `serialize_entry`; see below |
+| `RetiredSigner` visit_seq, 3 copies | 3 | staking | no key strings; the only caller of each is a `RetiredSigner` `any_inner` reader registered to staking (checked like `HardQuorumPolicy`) |
+| clone helpers of l1 actions | 3 | action-wire | no key strings; only caller `<Action as Clone>::clone` `0x5b3ea20` or `<VoteGlobalAction as Clone>::clone` `0x5b5a120` (action-wire) |
+| `EpochValues` {initial_round, round_to_val} serialize | 2 | staking | both keys in every body; labelled `RoundMap`, a name not in #115 (`EpochValues` is in `.rodata`) |
+| `UserUsd` {user, usd} MessagePack writer `0x5afce10` | 1 | l1-shared | callers `0x536c740` (`UniqueKeyState<UserUsd, ...>` writer) and `0x527f770`, both l1-shared; other first-party `UserUsd` windows are l1-shared or bridge |
 | `HashSignatureTracker` | 4 | abci | keys `tracker`, `qrs`, `highest_quorum_height`; source path `l1/src/abci/hash_signature_tracker.rs` |
 
 `research/components.json` gives `node/consensus/*` to consensus, `l1/abci/*` to abci and the rest of `l1/*` to
@@ -54,6 +58,26 @@ every old label.
   `node::consensus`. File unknown; first registered with the `l1-shared` default (81cebd6367).
   2026-12-23: moved on to `action-wire` by l1-shared-lead (owner from callers, agreed with consensus-lead and action-wire-lead;
   see RE-001-node115-function-owners moved-windows.tsv, commit ae9525e864); families.json and windows.tsv now say action-wire.
+- `RetiredSigner` (added 2026-12-23): `0x1837850`, `0x2fbd7e0`, `0x480fc60` (361 B each, labelled `RetiredSigner::visit_seq`,
+  compiled from a stand-in) are called only by `0x1b0f2b0`, `0x305bdf0`, `0x4b36ab0`, the `RetiredSigner` `any_inner` readers
+  registered to staking. Every other `RetiredSigner` window (expecting, field visitor, writer, pretty JSON) is staking. Inference:
+  the type is `l1/c_staking` state, not `node::consensus`.
+- Clone helpers (added 2026-12-23): `0x5b5b5f0`, `0x5b5c100` (commit 2d8930701c) and `0x5b5b7e0` (73da49a8f1) were moved to
+  action-wire without rows here, so `RE-008-i3926-consensus-relocations-wave3-115` (which rebuilds its rows through
+  [corrections.py](corrections.py)) lost `0x5b5c100` and failed. Their rows now restore the earlier view for it.
+- `EpochValues` (added 2026-12-23): `0x274c9c0` and `0x274cc00` (573 B each) were labelled `RoundMap`; #115 has no such
+  string but has `EpochValues` five times. Both bodies reference `initial_round` and `round_to_val`. `0x274c9c0` is called only
+  by `EpochTracker<CValidatorStakes>` writer `0x2753f90` (staking); its two differing-callee copies `0x420af50`, `0x4d74af0` call
+  `0x3be68f0` (staking `EpochValues` serialize) and `0x5aeafe0` at the same site. `0x274cc00` is called only by foundation
+  `0x2754910`. Inference: the type is staking state (`EpochTracker`), so both move to staking with the label corrected.
+- Checked and left: `ClientBlock` Debug `0x4f0dd90` (only caller l1-shared `<&Unverified as Debug>::fmt`): `.rodata` has the type
+  path `node::consensus::client_block::ClientBlock`, so it stays. Derived `Ord::cmp` for {String, u8, String, u32, enum}
+  (`0x5828f80` and FDE twins `0x24e8a80`, `0x1d69f90`, `0x26e6b80`): two are called from l1-shared vote-deque code, two from
+  action-wire `VoteGlobalAction::cmp`; no type path, so not moved here.
+- Checked and left: `Hardfork` `any_inner` readers `0x1a32fa0`, `0x32b03e0`, `0x4b74ab0` (5,194 B each). The body loads
+  `struct Hardfork with 2 elements` and the keys `version`, `round`; the only callers are `agents::Context` readers (l1-shared). But
+  `Hardfork` windows sit in several lanes (consensus Serialize `0x4d522c0` and mismatch Display, exchange, node-runtime), and no type
+  path places the type, so one caller does not decide it.
 - Checked and left: `MakeQuorumState` (8 windows, 3,714 B). Its readers are reached only through `L1Map<Round, _>` readers
   whose labels come from stand-in types, and the node crate can use l1's `L1Map` too, so this does not place the type.
 - Not decided here: `ColdHardVoter`, `MakeQuorumState`, `VoteChoice`, `ProposalCategory` and

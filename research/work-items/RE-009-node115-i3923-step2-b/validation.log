@@ -1,0 +1,109 @@
+RE-009-node115-i3923-step2-b  lalalune/hyperliquid-source#3923
+Original base 81c2cd1ca70fb5a73e6bc1c83bfb6599384b1445
+Offline build. Working directory redacted as .
+$ bash research/work-items/RE-009-node115-i3923-step2-b/run.sh --emit
+RE-009 #3923 step2-b offline Linux x86-64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+GNU nm (GNU Binutils) 2.47
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+0d93dc24e13c3e08c68a49538b361d5c0f0cdb4c9bc9ff3e851b78108c03712e  research/work-items/RE-001-node115-foundation-blocking/Cargo.lock
+3ba754cd9df4108d41abbe80b7326e60f1b9b4445e03a8d6f9dcbb14a4391a31  research/work-items/RE-001-node115-foundation-blocking/Cargo.toml
+274a4351186453c98a46bb15e985c93243acad4aa8d90e50de9e4fd5529475d2  research/work-items/RE-001-node115-foundation-blocking/lib.rs
+e662ee5558f722a39d253667a9d448494c99499a127b18f6c62c3b13ab853152  src/node115-base/src/blocking.rs
+79ee85bda133117739cac9d7405e5902a6c265612c602d44dca1bb5dcdb812ba  src/node115-abci-blake3/src/lib.rs
+752d1db3a11799aff2f2272491382d70c692bb780c968fd9bf3c5c178b2b1011  src/node115-abci/src/abci_hash.rs
+fa158b93edb2ef8c3ee15855a264b5784b68ddda5ecfc3c1da13295b5a11dfa2  research/work-items/RE-009-node115-i3923-step2-b/checkpoint.rs
+f9f528a525cb3b38af43e7d298a432e03c40a25b6f1c94787655f7c569ec21a1  research/work-items/RE-009-node115-i3923-step2-b/driver.rs
+7cd043e7264f623e77c3b3c80a46d6ca57a25f6dc8339eb6edb7632b446c9a18  research/work-items/RE-009-node115-i3923-step2-b/tests.rs
+5c8a76987e38d8b6bc6c1f808a567c9c8f0b5dc2aa61719575f32c60fa8688e5  work/i3923-step2-b/linked.rs
+Serial offline build first
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling parking_lot_core v0.9.12
+   Compiling smallvec v1.16.6
+   Compiling scopeguard v1.2.0
+   Compiling cfg-if v1.0.5
+   Compiling lock_api v0.4.14
+   Compiling syn v3.0.10
+   Compiling errno v0.3.15
+   Compiling signal-hook-registry v1.4.9
+   Compiling tokio-macros v2.7.2
+   Compiling parking_lot v0.12.5
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling bytes v1.12.2
+   Compiling pin-project-lite v0.2.19
+   Compiling tokio v1.53.1
+   Compiling blocking v0.1.0 (./research/work-items/RE-001-node115-foundation-blocking)
+    Finished `release` profile [optimized] target(s) in 1m 22s
+Inlining _ZN5tokio7runtime9scheduler12multi_thread5queue14Local$LT$T$GT$21push_back_or_overflow17h74e658ebb0a3604fE
+
+running 3 tests
+test tests::outside_and_nested_calls ... ok
+test tests::single_thread_refuses_before_work ... ok
+test tests::worker_reentry_then_unwind_and_reuse ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Serial offline build second
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling parking_lot_core v0.9.12
+   Compiling scopeguard v1.2.0
+   Compiling smallvec v1.16.6
+   Compiling cfg-if v1.0.5
+   Compiling lock_api v0.4.14
+   Compiling syn v3.0.10
+   Compiling errno v0.3.15
+   Compiling signal-hook-registry v1.4.9
+   Compiling tokio-macros v2.7.2
+   Compiling parking_lot v0.12.5
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.5
+   Compiling pin-project-lite v0.2.19
+   Compiling bytes v1.12.2
+   Compiling tokio v1.53.1
+   Compiling blocking v0.1.0 (./research/work-items/RE-001-node115-foundation-blocking)
+    Finished `release` profile [optimized] target(s) in 4m 25s
+Inlining _ZN5tokio7runtime9scheduler12multi_thread5queue14Local$LT$T$GT$21push_back_or_overflow17h74e658ebb0a3604fE
+capstone 5.0.7 pyelftools 0.33
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two compiler sections, RELA roles and LSDAs agree
+selectors 0x5a080b9 0x5a08919 mode 1 to 0x452aab0 operation 0x457cf60
+raw 1093 7adb2b0448f81161a78d515ca3b2a06e66a47205855c2f2cf945a71b58b0779d placed 1093 4a8796a9b8fc24c19972b4876cc5d5ad72fc585a0a527234376745c9fe2b19b5
+target 1033 cf60e97bab0d2aa5e4a948071e08336a582cec9f214f372f7188c8571b2d50d4 extent mismatch both times, zero aligned credit
+placed/read back 49 {22: 1, 2: 19, 9: 17, 4: 12}
+paired instructions 197 branch pairs 36 LSDA entries 19 18
+CFA states checked 15 15 rejected CFA advance
+controls {'rejected': ['mode arm', 'current thread refusal', 'queue capacity', 'direct input', 'suspended state', 'entered input', 'runtime restoration', 'digest / scheduler swap', 'native refusal arm', 'native capture input', 'landing pad +1', 'landing pad +3'], 'field_mutations': 49, 'extent_mutations': 2}
+emitted to scratch
+$ cmp work/i3923-step2-b/first/driver.adapter.*1.rcgu.o.rcgu.o work/i3923-step2-b/second/driver.adapter.*1.rcgu.o.rcgu.o
+Selected object identical
+b87c4d6cc94854fe17a56ae86a8bc55a03ec02acc8d86ebee40d783ca0c02928  work/i3923-step2-b/first/driver.adapter.adapter.48eb709b71f7df4b-cgu.1.rcgu.o.rcgu.o
+b87c4d6cc94854fe17a56ae86a8bc55a03ec02acc8d86ebee40d783ca0c02928  work/i3923-step2-b/second/driver.adapter.adapter.48eb709b71f7df4b-cgu.1.rcgu.o.rcgu.o
+$ python3 -B -O research/work-items/RE-009-node115-i3923-step2-b/verify.py
+capstone 5.0.7 pyelftools 0.33
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two compiler sections, RELA roles and LSDAs agree
+selectors 0x5a080b9 0x5a08919 mode 1 to 0x452aab0 operation 0x457cf60
+raw 1093 7adb2b0448f81161a78d515ca3b2a06e66a47205855c2f2cf945a71b58b0779d placed 1093 4a8796a9b8fc24c19972b4876cc5d5ad72fc585a0a527234376745c9fe2b19b5
+target 1033 cf60e97bab0d2aa5e4a948071e08336a582cec9f214f372f7188c8571b2d50d4 extent mismatch both times, zero aligned credit
+placed/read back 49 {22: 1, 2: 19, 9: 17, 4: 12}
+paired instructions 197 branch pairs 36 LSDA entries 19 18
+CFA states checked 15 15 rejected CFA advance
+controls {'rejected': ['mode arm', 'current thread refusal', 'queue capacity', 'direct input', 'suspended state', 'entered input', 'runtime restoration', 'digest / scheduler swap', 'native refusal arm', 'native capture input', 'landing pad +1', 'landing pad +3'], 'field_mutations': 49, 'extent_mutations': 2}
+packet reproduces
+$ git rev-parse HEAD
+724f3d16415d4a506ae8443035b59711a1751aa5
+$ python3 -B research/work-items/RE-009-node115-i3923-step2-b/verify.py --survey
+live registry files 1145 windows 131752 intersections []

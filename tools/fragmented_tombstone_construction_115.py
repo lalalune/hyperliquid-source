@@ -52,7 +52,7 @@ OFF_SEQ = 0x90
 
 # Offsets within the List (0xe8) and Cache structs.
 LIST_FRAG_END = 0x08    # iterator +0x88/+0x98 copy this
-LIST_SEQ_BASE = 0x18    # iterator +0x90/+0xa0 copy this (ctor A / List)
+LIST_SEQ_BASE = 0x20    # iterator +0x90/+0xa0 copy list+0x20 (movdqu 0x18 + movlpd 0x8)
 CACHE_SEQ_BASE = 0x20   # iterator +0x90/+0xa0 copy this (ctor Cache)
 CACHE_LIST_PTR = 0x28   # iterator +0x68 copies this (ctor Cache)
 LIST_ONCE_FLAG = 0x48  # pthread_once_t for the seqnum index
@@ -119,14 +119,21 @@ class SharedPtr:
                          _count(self.weak_count, "weak_count"))
 
     def release(self):
-        """Returns 'dispose' when this release destroys the object,
-        else 'decrement'."""
+        """Mutate counts per _M_release (0x5d350c0) / last-use (0x5d35070)
+        and return 'dispose' when this release destroys the object,
+        else 'decrement' (or 'noop' for null ctrl)."""
         _require_fields('PACKED_COUNTS', '_count')
         if self.ctrl is None:
             return "noop"
         if self.packed() == PACKED_COUNTS:
+            self.use_count = 0
+            self.weak_count = 0
             return "dispose"
-        if _count(self.use_count, "use_count") == 1:
+        old_use = _count(self.use_count, "use_count")
+        self.use_count = (old_use - 1) & 0xFFFFFFFF
+        if old_use == 1:
+            self.weak_count = (
+                _count(self.weak_count, "weak_count") - 1) & 0xFFFFFFFF
             return "dispose"
         return "decrement"
 
@@ -135,7 +142,8 @@ class FragmentList:
     """The 0xe8 FragmentedRangeTombstoneList as the ctors see it.
 
     frag_end: the value at list+0x08 (iterator frag pointer source).
-    seq_base: the value at list+0x18 (iterator seq pointer source).
+    seq_base: the value at list+0x20 (iterator +0x90/+0xa0 seq end source,
+    loaded as the high qword of movdqu 0x18(%rax),%xmm0 + movlpd 0x8(%rax),%xmm0).
     seqs: the u64 seqnum array at list+0x18..+0x20 (the per-fragment
     seqnums the once-initializer indexes). index: the lazily built
     sorted deduped set of seqs, or None before the first probe.

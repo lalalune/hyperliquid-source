@@ -23,3 +23,88 @@ pub fn decode_lockup_duration(bytes: &[u8]) -> Result<(f64, usize), GuardError> 
     let bits = read_duration(&mut cursor, None)?;
     Ok((f64::from_bits(bits), cursor.at))
 }
+
+use node115_checkpoint_clock_text::time_producer::DateTime;
+
+use super::state_guards::{Guard, decode};
+use super::state_maps::{UserMap, record};
+use super::state_records::{User, Value};
+use super::state_trackers::{Seconds, fields};
+
+// The projection requires the enclosing fields but only interprets the
+// selected values. Other fields are skipped as complete MessagePack values.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+struct Skipped;
+
+impl Value for Skipped {
+    fn read(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<Self, GuardError> {
+        if byte.is_none() {
+            cursor.skip()?;
+        }
+        Ok(Self)
+    }
+}
+
+/// The two packed clocks in the follower row at +0x18 and +0x24.
+/// A successful top-up changes the latter.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct FollowerClocks {
+    _ownership: Skipped,
+    _net: Skipped,
+    pub vault_entry_time: DateTime,
+    pub last_deposit_time: DateTime,
+}
+
+fields!(FollowerClocks {
+    "o" _ownership: Skipped,
+    "n" _net: Skipped,
+    "v" vault_entry_time: DateTime,
+    "l" last_deposit_time: DateTime,
+} aliases [
+    "ownership" => 0, "net_ledger_change" => 1, "vault_entry_time" => 2, "last_deposit_time" => 3
+]);
+
+/// Lockup inputs from a single persisted Vault, including both user clocks
+/// and the original binary64 seconds at +0x78.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct VaultLockups {
+    _name: Skipped,
+    _description: Skipped,
+    pub create_time: DateTime,
+    pub vault_user: User,
+    pub leader: User,
+    pub user_states: UserMap<FollowerClocks>,
+    _commission: Skipped,
+    _closed: Skipped,
+    pub lockup_duration: Seconds,
+    _allowed: Skipped,
+    _relationship: Skipped,
+    _always_close: Skipped,
+    _status: Skipped,
+}
+
+fields!(VaultLockups {
+    "name" _name: Skipped,
+    "description" _description: Skipped,
+    "create_time" create_time: DateTime,
+    "vault_user" vault_user: User,
+    "leader" leader: User,
+    "user_states" user_states: UserMap<FollowerClocks>,
+    "leader_commission" _commission: Skipped,
+    "is_closed" _closed: Skipped,
+    "lockup_duration" lockup_duration: Seconds,
+    "allow_deposits" _allowed: Skipped = Skipped,
+    "relationship" _relationship: Skipped,
+    "always_close_on_withdraw" _always_close: Skipped = Skipped,
+    "s" _status: Skipped = Skipped,
+} aliases ["pool_user" => 3]);
+
+/// Read the lockup projection of one map or array followed by any trailing
+/// bytes. This checks the selected fields only. Success does not establish
+/// validity of the rest of the vault or checkpoint.
+///
+/// See RE-010-node115-vault-withdrawal/vault-rows for the #115 paths
+/// 0x1aec430 → 0x195d050 → 0x1949fc0 and subsequent 0x44acdc0 lookup.
+pub fn decode_vault_lockups(bytes: &[u8]) -> Result<(VaultLockups, usize), GuardError> {
+    decode(bytes)
+}

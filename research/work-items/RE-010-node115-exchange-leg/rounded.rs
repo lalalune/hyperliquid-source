@@ -1,8 +1,11 @@
 //! Probe the metadata layout consumed at 0x4217e60.
 //! Token fields and access pattern follow the #115 claim-settlement packet.
 #![forbid(unsafe_code)]
-use exchange::token_scaling::{scale_div_rounded, TokenDecimals};
+use exchange::token_scaling::scale_div_rounded;
 use std::num::NonZeroU64;
+
+#[path = "l1/src/spot_meta.rs"]
+mod spot_meta;
 
 #[repr(C)]
 pub struct Metadata<'a> {
@@ -17,12 +20,7 @@ pub fn rounded(
     up: bool,
     meta: &Metadata<'_>,
 ) -> Option<u64> {
-    let row = meta.rows.get(token as usize).unwrap();
-    let scale = TokenDecimals {
-        sz_decimals: row[0x48],
-        wei_decimals: row[0x49],
-    }
-    .checked_scale()
-    .unwrap();
+    let row = spot_meta::token_row(meta.rows, token as usize);
+    let scale = spot_meta::token_scale(row);
     scale_div_rounded(amount, scale, price, up)
 }

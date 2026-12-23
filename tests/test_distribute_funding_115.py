@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PKT = ROOT / "research/work-items/RE-008-node115-begin-block-distribute-funding"
 BINARY = ROOT / "artifacts/node/115/hl-node"
 VECTORS = ROOT / "src/exchange/tests/data/distribute_funding_115.tsv"
+THROUGH = ROOT / "src/exchange/tests/data/distribute_funding_through_115.tsv"
 
 
 class DistributePacket(unittest.TestCase):
@@ -22,6 +23,8 @@ class DistributePacket(unittest.TestCase):
         self.assertIn("cases 49 with inserts 49 missing keys 31", log)
         self.assertIn("vectors sha256 " + hashlib.sha256(VECTORS.read_bytes()).hexdigest(), log)
         self.assertIn("control 0x54aa0d5 je key found in the excluded set: 2/9", log)
+        self.assertIn("through cases 49 settle calls 49 after calls 49 all lengths zero True", log)
+        self.assertIn("through vectors sha256 " + hashlib.sha256(THROUGH.read_bytes()).hexdigest(), log)
 
 
 @unittest.skipUnless(BINARY.is_file() and BINARY.stat().st_size > 1 << 20, "node #115 binary absent")
@@ -40,6 +43,14 @@ class DistributeReplay(unittest.TestCase):
         self.assertEqual(len(cases), len(lines))
         for case, want in list(zip(cases, lines))[::7]:
             self.assertEqual(self.d.line(case, *self.d.run(self.image, case)), want)
+
+    def test_through_rerun(self):
+        # Cases 1 and 2 run on to 0x54aa9df with the settlement cut.
+        lines = THROUGH.read_text().splitlines()
+        cases = list(self.d.cases())
+        for i in (0, 2):
+            got = self.d.through_line(cases[i], self.d.run(self.image, cases[i], through=True))
+            self.assertEqual(got, lines[i])
 
     def test_inverted_exclusion_jump(self):
         # Case 3: keys 0..2, samples for key 1 only, key 2 excluded. With

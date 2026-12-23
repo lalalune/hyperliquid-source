@@ -499,6 +499,25 @@ pub fn dex_name_refused(perp_dexs: &[String], dex: &str) -> bool {
         || (!dex.is_empty() && !perp_dexs.iter().any(|name| !name.is_empty() && name == dex))
 }
 
+/// Whether the #115 order collector refuses `dex` for `openOrders` /
+/// `frontendOpenOrders`: only `ALL_DEXS` bypasses the registry lookup
+/// (`0x2b7c502`; see `hl-node` `http_server/refused_writers.rs`), every other
+/// name goes through the same lookup as `clearinghouseState`, so an unknown
+/// or over-long name is answered 500 `null`, not the user's orders.
+pub fn open_orders_dex_refused(perp_dexs: &[String], dex: &str) -> bool {
+    dex != "ALL_DEXS" && dex_name_refused(perp_dexs, dex)
+}
+
+/// Whether an order row belongs to the DEX an `openOrders` /
+/// `frontendOpenOrders` request selected: `ALL_DEXS` keeps every row, the
+/// empty name keeps only main-DEX coins, and a named DEX keeps only its
+/// `dex:COIN` rows (the prefix split `perp_coin_refused` uses). The arms used
+/// to ignore `dex` entirely, so a main-DEX request also listed HIP-3 orders
+/// and a named-DEX request listed the main DEX's.
+fn coin_in_dex(coin: &str, dex: &str) -> bool {
+    dex == "ALL_DEXS" || coin.split_once(':').map_or("", |(prefix, _)| prefix) == dex
+}
+
 /// Whether the #115 `perpAnnotation` query `0x297bfa0` refuses `coin` (500 `null`): a coin of
 /// more than 100 bytes (0x158), a DEX name (the bytes before the first `:`, else the main DEX)
 /// that `dex_name_refused` refuses (0x156), or a coin that DEX does not list, compared whole
@@ -704,13 +723,9 @@ impl InfoApiServer {
                 }
             }
             InfoRequestKind::VaultSummaries => {
-                let leader = match top_level_value(body, "leader") {
-                    None => None,
-                    Some(value) if value.starts_with(b"null") => None,
-                    Some(_) => match extract_required_address_field(body, "leader") {
-                        Ok(address) => Some(address),
-                        Err(response) => return response,
-                    },
+                let leader = match extract_optional_address_field(body, "leader") {
+                    Ok(address) => address,
+                    Err(response) => return response,
                 };
                 // 0x29694b4 skips both compute and update on equal counts,
                 // even if the supplied vault fields or equity have changed.
@@ -811,8 +826,12 @@ impl InfoApiServer {
                     Ok(u) => u,
                     Err(resp) => return resp,
                 };
-                if let Err(resp) = extract_optional_string_field(body, "dex") {
-                    return resp;
+                let dex = match extract_optional_string_field(body, "dex") {
+                    Ok(dex) => dex.unwrap_or_default(),
+                    Err(resp) => return resp,
+                };
+                if open_orders_dex_refused(&self.snapshot.perp_dexs, &dex) {
+                    return InfoHttpResponse::service_error();
                 }
                 let projected: Vec<OpenOrderSnapshot> = self
                     .snapshot
@@ -820,6 +839,7 @@ impl InfoApiServer {
                     .get(&user)
                     .map(|rows| {
                         rows.iter()
+                            .filter(|row| coin_in_dex(&row.coin, &dex))
                             .map(FrontendOpenOrderSnapshot::to_open_order)
                             .collect()
                     })
@@ -834,18 +854,27 @@ impl InfoApiServer {
                     Ok(u) => u,
                     Err(resp) => return resp,
                 };
-                if let Err(resp) = extract_optional_string_field(body, "dex") {
-                    return resp;
+                let dex = match extract_optional_string_field(body, "dex") {
+                    Ok(dex) => dex.unwrap_or_default(),
+                    Err(resp) => return resp,
+                };
+                if open_orders_dex_refused(&self.snapshot.perp_dexs, &dex) {
+                    return InfoHttpResponse::service_error();
                 }
-                let rows = self
+                let rows: Vec<FrontendOpenOrderSnapshot> = self
                     .snapshot
                     .open_orders
                     .get(&user)
-                    .map(Vec::as_slice)
-                    .unwrap_or(&[]);
+                    .map(|rows| {
+                        rows.iter()
+                            .filter(|row| coin_in_dex(&row.coin, &dex))
+                            .cloned()
+                            .collect()
+                    })
+                    .unwrap_or_default();
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
-                    body: frontend_open_orders_json(rows),
+                    body: frontend_open_orders_json(&rows),
                 }
             }
             InfoRequestKind::DelegatorSummary => {
@@ -1507,30 +1536,11 @@ pub(crate) fn validate_request_fields(
     use InfoRequestKind::*;
     match kind {
         FileSnapshot => validate_file_snapshot_fields(body),
-        // #115 map visitors 0x1fd11d0 and 0x1fd8330. Only WebData2
-        // defaults an absent or null user to None.
-        WebData2 | WebData3 => {
-            let Some(text) = extract_optional_string_field(body, "user")? else {
-                return if kind == WebData2 {
-                    Ok(())
-                } else {
-                    Err(invalid_deserialize_request())
-                };
-            };
-            // 0x26fa2a0 checks width before 0x2eabce0 skips whitespace.
-            // Admission can check the alphabet without building an address.
-            let payload = text.strip_prefix("0x").unwrap_or(&text);
-            if payload.len() == 40
-                && payload
-                    .bytes()
-                    .all(|b| b.is_ascii_hexdigit() || matches!(b, b' ' | b'\t' | b'\n' | b'\r'))
-            {
-                Ok(())
-            } else {
-                Err(invalid_deserialize_request())
-            }
-        }
-        ExtraAgents
+        // Only these two keys use the optional address visitor at 0x200a240.
+        WebData2 => extract_optional_address_field(body, "user").map(|_| ()),
+        VaultSummaries => extract_optional_address_field(body, "leader").map(|_| ()),
+        WebData3
+        | ExtraAgents
         | LeadingVaults
         | DelegatorSummary
         | UserAbstraction
@@ -1554,11 +1564,6 @@ pub(crate) fn validate_request_fields(
             extract_required_string_field(body, "dex").map(|_| ())
         }
         SpotMeta => extract_optional_bool_field(body, "includeDebugDetails").map(|_| ()),
-        VaultSummaries => match top_level_value(body, "leader") {
-            None => Ok(()),
-            Some(value) if value.starts_with(b"null") => Ok(()),
-            Some(_) => extract_required_address_field(body, "leader").map(|_| ()),
-        },
         ClearinghouseState | OpenOrders | FrontendOpenOrders | SubAccounts => {
             extract_required_user_address(body)?;
             extract_optional_string_field(body, "dex").map(|_| ())
@@ -1724,16 +1729,17 @@ fn extract_required_user_address(body: &[u8]) -> Result<[u8; 20], InfoHttpRespon
 }
 
 fn extract_required_address_field(body: &[u8], field: &str) -> Result<[u8; 20], InfoHttpResponse> {
-    let Some(raw) = extract_top_level_string_field(body, field) else {
-        return Err(InfoHttpResponse {
-            status: 422,
-            body: format!(r#"{{"error":"missing required address field `{field}`"}}"#),
-        });
+    extract_optional_address_field(body, field)?.ok_or_else(invalid_deserialize_request)
+}
+
+fn extract_optional_address_field(
+    body: &[u8],
+    field: &str,
+) -> Result<Option<[u8; 20]>, InfoHttpResponse> {
+    let Some(text) = extract_optional_string_field(body, field)? else {
+        return Ok(None);
     };
-    parse_0x_addr(&raw).ok_or_else(|| InfoHttpResponse {
-        status: 422,
-        body: format!(r#"{{"error":"invalid 20-byte hex address in field `{field}`"}}"#),
-    })
+    parse_info_address(&text).map(Some).ok_or_else(invalid_deserialize_request)
 }
 
 /// Extract a required top-level JSON string field (`coin`, `venue`,
@@ -1924,16 +1930,25 @@ fn top_level_value<'a>(body: &'a [u8], target_key: &str) -> Option<&'a [u8]> {
     None
 }
 
-fn parse_0x_addr(s: &str) -> Option<[u8; 20]> {
-    let hex = s.strip_prefix("0x").or_else(|| s.strip_prefix("0X"))?;
-    if hex.len() != 40 {
+// 0x26fa2a0 checks the byte width before 0x2eabce0 skips whitespace.
+// Only complete pairs are stored in the zeroed destination.
+fn parse_info_address(text: &str) -> Option<[u8; 20]> {
+    let payload = text.strip_prefix("0x").unwrap_or(text);
+    if payload.len() != 40 {
         return None;
     }
     let mut out = [0u8; 20];
-    for (dst, pair) in out.iter_mut().zip(hex.as_bytes().chunks_exact(2)) {
-        let hi = hex_nibble(pair[0])?;
-        let lo = hex_nibble(pair[1])?;
-        *dst = (hi << 4) | lo;
+    let mut high = 0;
+    let digits = payload
+        .bytes()
+        .filter(|b| !matches!(b, b' ' | b'\t' | b'\n' | b'\r'));
+    for (i, byte) in digits.enumerate() {
+        let nibble = hex_nibble(byte)?;
+        if i % 2 == 0 {
+            high = nibble << 4;
+        } else {
+            out[i / 2] = high | nibble;
+        }
     }
     Some(out)
 }

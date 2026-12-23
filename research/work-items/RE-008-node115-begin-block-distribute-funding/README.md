@@ -60,19 +60,52 @@ keys) 2/9. The Rust test also requires a changed exclusion set and a
 changed rate bit to fail. `tests/test_distribute_funding_115.py` checks the
 manifest and log, reruns every 7th case and the `0x54aa0d5` control.
 
+## Through the end of the phase (`--through`)
+
+The same 49 cases run on from the settlement to `0x54aa9df` (end of the
+distribute_funding phase). What is cut, by assumption:
+
+* `0x44770f0` (GOT `0x64e78a8`) and `0x51fc8f0` (GOT `0x64ebc58`) are cut
+  at their entries: the arguments are recorded and they return at once,
+  so whatever they write is absent. Running `0x44770f0` reaches the rayon
+  pool set-up (`getenv("RAYON_NUM_THREADS")` from `0x5c8198d`).
+* The phase timer `0x51eaff0` and the record through GOT `0x64e1010`
+  (`0x54aa9a2..0x54aa9c2`) are skipped: the metric handle's one-time
+  set-up also reaches `getenv`. The byte lock around them is executed.
+
+Result (`distribute.log`, vectors
+`src/exchange/tests/data/distribute_funding_through_115.tsv`): in all 49
+cases the target calls `0x44770f0` once, with the clearinghouse of dex 0
+and byte 0, then `0x51fc8f0` once, with exchange `+0x7c0` as its first
+argument. Afterwards every sample entry of the row has length 0. This
+includes keys the row never queried. Capacity and pointer are kept (the
+capacity is the one the world built). The run passes the lock sites
+`0x54aa79d` and `0x54aa9c6`. The lock at `0x54aa712` is not passed. Inferred,
+not traced: in a fresh world the one-time initialisation path runs first.
+`distribute_funding_phase_end_matches_the_target` checks this against
+`Exchange::begin_block_with_funding`: one settlement call per paired row,
+and `funding_samples` keeps its keys with every vector empty.
+`edited_through_vectors_are_detected` changes one length to 1, then adds
+a second settlement call, and each edit makes one line fail. Controls
+(`distribute.log`): inverting `0x54aa2da` (ring capacity 0) changes 7 of
+the 9 cases with samples, `0x54aa366` (ring kind) 9/9, `0x54aa376` (end of
+ring entries) 9/9 and `0x54aa293` (map word against 1<<63) 7/9.
+
+Not compared: the contents of the settlement (`0x44770f0` and
+`0x51fc8f0` are not run), the B-tree form of the sample map (only the
+ring form is built), more than one dex, and the timing table.
+
 ## Limits
 
 * Inferred, not proved: where the samples live. The target reads them from
   the funding row (`rdi = row+0x18`); Rust keeps them on the clearinghouse.
   With one dex and one row the two are the same input.
-* Not run: the settlement `0x44770f0`, `0x51fc8f0`, the sample reset at
-  `0x54aa27f`, and the rest of the phase (the `lock cmpxchg` sites
-  `0x54aa712`, `0x54aa79d`, `0x54aa9c6` come after it); see the static
-  reading below. Only one dex and one
+* Not run: the settlement `0x44770f0` and `0x51fc8f0`, which are cut in
+  the `--through` run, and the phase timer record. Only one dex and one
   row; the length mismatch diagnostics and the key overflow paths are not
   reached. Maps with two or more entries (hashed lookup) are not used.
 
-## Static reading of the rest of the phase (not executed)
+## Static reading of the rest of the phase (written before the `--through` run)
 
 Read from the capstone disassembly of `0x54aa129..0x54aa9df` (the commands
 are in `static.sh`, its output in `static.txt`). These are observations of
@@ -106,7 +139,7 @@ the instructions, not of a run:
 ## Reproduce
 
 ```sh
-python3 -B research/work-items/RE-008-node115-begin-block-distribute-funding/distribute.py --check --controls
+python3 -B research/work-items/RE-008-node115-begin-block-distribute-funding/distribute.py --check --through --controls
 python3 -m unittest tests.test_distribute_funding_115
 cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --test distribute_funding_115
 ```

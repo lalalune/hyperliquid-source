@@ -40,7 +40,7 @@ jobs:
       fail-fast: false
       matrix:
         # A pull request runs, on one runner, the test files it changes and those
-        # that load a tool it changes.
+        # that load a tool or test helper it changes.
         shard: ${{ fromJSON(github.event_name == 'pull_request' && '[1]' || '[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]') }}
     steps:
       - uses: actions/checkout@v6
@@ -107,7 +107,10 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             git diff --name-only --diff-filter=d HEAD^1 HEAD -- 'tests/test*.py' > changed.txt
             # A tool change that breaks its callers used to pass here and fail on main.
-            for tool in $(git diff --name-only --no-renames HEAD^1 HEAD -- 'tools/*.py'); do
+            # Test helpers (tests/*.py that are not test files) are loaded the same
+            # way, so a helper-only change must select its importers too.
+            for tool in $(git diff --name-only --no-renames HEAD^1 HEAD -- 'tools/*.py' 'tests/*.py'); do
+              case "$tool" in tests/test*.py) continue ;; esac
               name=$(basename "$tool" .py)
               grep -lE "\b(import|from)\b.*\b$name\b|\b$name\.py\b" tests/test*.py >> changed.txt || true
             done

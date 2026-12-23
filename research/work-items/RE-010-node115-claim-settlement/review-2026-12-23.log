@@ -1,0 +1,12 @@
+== Review fix, 2026-12-23 (assets lead)
+python3 -B research/work-items/RE-010-node115-claim-settlement/verify.py
+16 complete FDEs, 13 call targets, 24 corruption controls, [('entry', 297, 283), ('value', 369, 349)]
+rustc +1.95.0 --edition=2021 -O -Coverflow-checks=yes --emit=obj --crate-type=lib native.rs  (in the packet directory); Location operands:
+_ZN6native5entry17h82eca5cabd802a4fE 229 ../../../src/action-dispatch/src/rewards/scale.rs 11 10
+_ZN6native5entry17h82eca5cabd802a4fE 264 l1/src/spot_meta.rs 119 33
+_ZN6native5value17h5cdf3f298148a8acE 346 ../../../src/action-dispatch/src/rewards/scale.rs 11 10
+_ZN6native5value17h5cdf3f298148a8acE 359 l1/src/spot_meta.rs 119 33
+python3 tools/panic_locations_115.py research/work-items/RE-010-node115-claim-settlement
+RE-010-node115-claim-settlement 0x434f660 MISSING l1/src/spot_meta.rs:1206:57
+RE-010-node115-claim-settlement 0x434f790 MISSING l1/src/spot_meta.rs:1206:57
+RE-010-node115-claim-settlement first-party locations 4 without harness code 2

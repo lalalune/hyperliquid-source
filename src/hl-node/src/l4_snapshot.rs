@@ -203,7 +203,10 @@ pub fn save(engine: &NodeEngine, options: &L4SnapshotOptions, path: &str) -> Res
 /// Honors node #115's overlong-coin drop (`0x22b7148`: >100 bytes writes nothing
 /// and succeeds with `null`), optional single-market selection, optional height
 /// wrapper (`0x22b711c` -> `0x26a5890`), and `/dev/null` discard (`0x26a58bd`).
-/// Any unrepresented state fails closed before writing.
+/// An unknown coin is dropped the same way (`collect_books`: an overlong or
+/// unknown name writes nothing and reports no error), and a discarded path
+/// succeeds without building rows, as in `save`. Any other unrepresented
+/// state fails closed before writing.
 pub(crate) fn save_http(
     engine: &NodeEngine,
     options: &L4SnapshotOptions,
@@ -216,11 +219,19 @@ pub(crate) fn save_http(
     if coin.is_some_and(|name| !name_is_accepted(name)) {
         return Ok(());
     }
-    let file = build_rows(engine, options, coin)?;
+    // `collect_books` drops an unknown name without an error; building the
+    // rows first turned that drop into a "market is not loaded" failure and
+    // made the `None` arm of `build_rows` unreachable.
+    if coin.is_some_and(|name| {
+        !engine.perps().markets.iter().any(|market| market.name == name)
+    }) {
+        return Ok(());
+    }
     match file_format(path) {
         FileFormat::Discard => Ok(()),
         FileFormat::Rmp => Err("MessagePack output is not implemented".into()),
         FileFormat::Json => {
+            let file = build_rows(engine, options, coin)?;
             let text = if include_height {
                 serde_json::to_string_pretty(&(engine.latest_height(), file))
             } else {
@@ -250,5 +261,28 @@ mod tests {
         ] {
             assert_eq!(decimal(value), text);
         }
+    }
+
+    #[test]
+    fn unknown_coin_and_discard_write_nothing_and_succeed() {
+        let dir = std::env::temp_dir().join(format!("hl-l4-unknown-coin-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir(&dir).unwrap();
+        let engine =
+            NodeEngine::open_or_restore(global_constants::ChainName::Local, &dir).unwrap();
+        let options = L4SnapshotOptions::default();
+        // No market is loaded, so "NOPE" is an unknown coin: dropped with no
+        // error and no file, like an overlong name in `collect_books`.
+        let out = dir.join("snapshot.json");
+        save_http(&engine, &options, Some("NOPE"), false, out.to_str().unwrap()).unwrap();
+        assert!(!out.exists());
+        // A discarded path succeeds without building rows, unknown coin or not.
+        save_http(&engine, &options, Some("NOPE"), false, "/dev/null").unwrap();
+        save_http(&engine, &options, None, false, "/dev/null").unwrap();
+        // The all-markets JSON path still writes.
+        save_http(&engine, &options, None, false, out.to_str().unwrap()).unwrap();
+        assert_eq!(std::fs::read_to_string(&out).unwrap(), "[]");
+        drop(engine);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

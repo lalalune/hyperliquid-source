@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 WI, ROOT = HERE.parent, HERE.parents[2]
@@ -49,6 +50,12 @@ def packet(name):
     return WI / ("RE-005-node115-serialization-" + name)
 
 
+def linux_rustc(cmd, **options):
+    # The recorded recipes ran on a Linux x86-64 host. Name that target so another host emits the same objects.
+    require(cmd[:2] == ["rustc", "+1.95.0"], "unexpected compiler")
+    return subprocess.run(cmd[:2] + ["--target", "x86_64-unknown-linux-gnu"] + cmd[2:], **options)
+
+
 def octet(out):
     # Same two compiler invocations as the octet packet's build.sh, without
     # a shared output directory or the independent Rust test link.
@@ -57,12 +64,12 @@ def octet(out):
     code = code.replace("fn malloc(sz", "fn _rjem_malloc(sz").replace("{ malloc(", "{ _rjem_malloc(")
     (out / "allocator.rs").write_text(code)
     cmd = ["rustc", "+1.95.0", "--edition=2021", "-Copt-level=3", "-Coverflow-checks=yes"]
-    subprocess.run(cmd + ["--crate-name=tikv_jemallocator", "--crate-type=rlib", "-Cembed-bitcode=yes",
-                           "allocator.rs"], cwd=out, check=True)
+    linux_rustc(cmd + ["--crate-name=tikv_jemallocator", "--crate-type=rlib", "-Cembed-bitcode=yes",
+                       "allocator.rs"], cwd=out, check=True)
     wire = WI / "RE-005-node115-resolve-serialization-58235d0-proof/wire.rs"
-    subprocess.run(cmd + ["-Clto=thin", "-Csave-temps", "-Ldependency=.",
-                           "--extern", "tikv_jemallocator=libtikv_jemallocator.rlib",
-                           "--emit=obj", wire], cwd=out, check=True)
+    linux_rustc(cmd + ["-Clto=thin", "-Csave-temps", "-Ldependency=.",
+                       "--extern", "tikv_jemallocator=libtikv_jemallocator.rlib",
+                       "--emit=obj", wire], cwd=out, check=True)
 
 
 def build(name, out):
@@ -76,7 +83,9 @@ def build(name, out):
     elif key == "tcp":
         load(WI / "RE-005-i3907-tcp-greeting-writer/verify.py").build(out)
     elif key == "heartbeat-bindings":
-        load(packet(key) / "join.py").build(out, 5)
+        m = load(packet(key) / "join.py")
+        m.subprocess = SimpleNamespace(run=linux_rustc)
+        m.build(out, 5)
     elif key == "client":
         (out / "work").mkdir()
         src = packet("codec-wave6") / "harness"

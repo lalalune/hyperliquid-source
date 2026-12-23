@@ -154,6 +154,10 @@ native-tls = "=0.2.12"
 tokio = { version = "=1.53.1", default-features = false, features = ["net", "io-util", "rt"] }
 tokio-native-tls = "=0.3.1"
 
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+# Certificates of the loopback server in tests/http_client.rs.
+openssl = "=0.10.73"
+
 [features]
 # Off in normal builds and releases. Wraps the live EVM store in a test double
 # whose next reset fails, for tests/supervised_follower_fault.rs only.

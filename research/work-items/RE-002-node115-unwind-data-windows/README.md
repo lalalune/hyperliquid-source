@@ -11,31 +11,33 @@
 
 | | Records | Windows | Bytes | Filled link-field bytes | Compiled bytes |
 |---|---:|---:|---:|---:|---:|
-| `.eh_frame`, registered | 60,406 | 15,427 | 2,831,264 | 541,616 | 2,289,648 |
-| `.gcc_except_table`, checked, not registered | 14,592 | (8,948) | 599,727 | 8 | 599,719 |
+| `.eh_frame`, registered | 89,973 | 23,246 | 4,683,400 | 831,928 | 3,851,472 |
+| `.gcc_except_table`, checked, not registered | 28,036 | (20,533) | 1,171,178 | 8 | 1,171,170 |
 
-Extracted from 17 harness builds of the 502 (see `extract.py --plan`). Left out after extraction: none.
+From 57 of the 502 harnesses. Left out after extraction: none.
 
 [summary.json](summary.json) has these numbers, per section and per owner. [records.tsv](records.tsv) has one line per record:
 its address, size, function, owner, and every filled field with its referent and its value in the object.
 
 **Filled bytes are not compiled content.** The windows have `relocations: null`, so the catalogue counts every filled
-byte as an equal non-relocation byte. In `.eh_frame` these are 541,616 bytes of 2,831,264.
+byte as an equal non-relocation byte. In `.eh_frame` these are 831,928 bytes of 4,683,400.
 
 ## Linux rebuilds and registry growth
 
 All crate, file and RocksDB records were extracted from builds on the Linux x86-64 box. Many of them had first been
 compared on the arm64 Mac. A window counts only if the Linux build gives its record again; windows that no Linux build
-gave again are not registered. Batch 1 has 52 of them:
-- alt-action-deserializers: 41 of the 40,588 left to it;
-- the RocksDB probe: 4 of 10,151;
-- alt-l1map-ops: 2 of 1,412;
-- the 16-unit build of alt-l1map-ops: 5, because the build failed on a sparse checkout. It is tried again.
+gave again are not registered. Of the windows assigned to the harnesses built so far, 382 are left out this way:
+- alt-action-serializers: 267 of 5,152;
+- the jemalloc probe: 44 of 598;
+- the EVM core writer decoders: 21, because the build found no Cargo.toml in the sparse checkout. It is tried again;
+- alt-l1map-rmp-visitors: 13;
+- 37 spread over 11 other harnesses. Five of them come from the 16-unit build of alt-l1map-ops, which failed for the
+  same reason and is tried again.
 
 The sysroot records were read from the x86-64 Linux rlibs of rustc 1.95.0. These rlibs are byte-identical on the two
 hosts; all 27 SHA-256 values were compared.
 
-Registry growth for batch 1, measured in the full tree on the box at `3c365f29c4`, which had 15,431 windows. That was
+Registry growth for the first batch (15,431 windows), measured in the full tree on the box at `3c365f29c4`, which had 15,431 windows. That was
 before a rebase onto a later main. Main then changed the owners of some `.text` windows, so four window boundaries
 became merges:
 
@@ -45,7 +47,7 @@ became merges:
 | Registry files | 196.6 MB | 207.6 MB (+5.6%) |
 | `make verify` | 131.6 s | 107.1 s |
 
-At `3c365f29c4`, `load_coverage` and `tools/catalogue.py --check` stopped with "Comparison evidence must be hash-pinned". The cause is nine code windows of RE-012-node115-profiled-locks-02, which are not part of this packet; current main pins them. The checks of the rebased commit are in [offline.log](offline.log): the packet test, `register.py --check`, the manifest, and `load_coverage` on a scratch root that holds only this shard. The last one gives 15,427 windows, all raw-equal. `make verify` in the full tree ran after landing.
+At `3c365f29c4`, `load_coverage` and `tools/catalogue.py --check` stopped with "Comparison evidence must be hash-pinned". The cause is nine code windows of RE-012-node115-profiled-locks-02, which are not part of this packet; current main pins them. The checks of the rebased commit are in [offline.log](offline.log): the packet test, `register.py --check`, the manifest, and `load_coverage` on a scratch root that holds only this shard. The last one gives 23,246 windows, all raw-equal. `make verify` runs in the full tree after each landing.
 
 ## Method
 
@@ -76,7 +78,7 @@ equal. In the object the CIE pointer holds the distance to the object's own CIE,
 
 L is read from the node's FDE, so the LSDA pointer only repeats the node. It is accepted only if the compiled table
 equals the node's table at L, byte for byte, with each type entry computed as D − P from the DW.ref slot D that the
-node's dynamic relocations name for the compiled entry's symbol. 2,532 of the 14,592 checked tables have contents
+node's dynamic relocations name for the compiled entry's symbol. 3,299 of the 28,036 checked tables have contents
 that occur nowhere else in `.gcc_except_table`.
 
 Adjacent FDEs form one window when their functions have the same owner, that is the component and dependency of

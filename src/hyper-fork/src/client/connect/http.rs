@@ -7,12 +7,14 @@ use std::net::SocketAddr;
 use std::time::Duration;
 
 /// Error returned by the non-panicking override resolver when two patterns match
-/// the same destination URL.
+/// the same destination URL. The text has the arguments of `0x2e7d3e7`: the first
+/// pattern as an `Option`, the second one, and the whole map
+/// (RE-012-i11360-https-client).
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct AmbiguousUrlOverride {
     pub first_pattern: String,
-    pub dst_url: String,
     pub second_pattern: String,
+    pub url_to_socket_addr: BTreeMap<String, SocketAddr>,
 }
 
 impl fmt::Display for AmbiguousUrlOverride {
@@ -20,7 +22,9 @@ impl fmt::Display for AmbiguousUrlOverride {
         write!(
             f,
             "two matching urls {:?} {} {:?}",
-            self.first_pattern, self.dst_url, self.second_pattern
+            Some(&self.first_pattern),
+            self.second_pattern,
+            Some(&self.url_to_socket_addr)
         )
     }
 }
@@ -82,10 +86,10 @@ impl ConnectingTcpRemote {
 
     /// Execute `#115` `ConnectingTcpRemote::connect` state 0 (`0x15aeae0`, `http.rs:558:85`):
     /// when `override_addr` is `Some(addr)`, format `"hyper-fork only trying {} on {}\n"`
-    /// and replace the DNS list with the 1-element vector `[addr]`.
+    /// with the address first (`0x15aec3e`) and replace the DNS list with the 1-element vector `[addr]`.
     pub fn plan_connect(&self) -> ConnectPlan {
         if let Some(addr) = self.override_addr {
-            let notice = format!("hyper-fork only trying {} on {}\n", self.dst_url, addr);
+            let notice = format!("hyper-fork only trying {} on {}\n", addr, self.dst_url);
             ConnectPlan {
                 addrs: vec![addr],
                 override_notice: Some(notice),
@@ -121,8 +125,8 @@ impl ConnectingTcp {
                 if let Some(first) = matching_url {
                     return Err(AmbiguousUrlOverride {
                         first_pattern: first.to_string(),
-                        dst_url: dst_url.to_string(),
                         second_pattern: pattern.clone(),
+                        url_to_socket_addr: map.clone(),
                     });
                 }
                 matching_url = Some(pattern.as_str());
@@ -247,7 +251,7 @@ mod tests {
         assert_eq!(plan.addrs, vec![v4(3001)]);
         assert_eq!(
             plan.override_notice.as_deref(),
-            Some("hyper-fork only trying https://api.hyperliquid.xyz/info on 127.0.0.1:3001\n")
+            Some("hyper-fork only trying 127.0.0.1:3001 on https://api.hyperliquid.xyz/info\n")
         );
     }
 
@@ -266,7 +270,7 @@ mod tests {
         .unwrap_err();
         assert_eq!(
             err.to_string(),
-            "two matching urls \"api.\" https://api.hyperliquid.xyz/info \"hyperliquid\""
+            "two matching urls Some(\"api.\") hyperliquid Some({\"api.\": 127.0.0.1:3001, \"hyperliquid\": 127.0.0.1:3002})"
         );
 
         let panic_res = std::panic::catch_unwind(|| {

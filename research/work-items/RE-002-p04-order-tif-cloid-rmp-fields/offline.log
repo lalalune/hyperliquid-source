@@ -1,0 +1,42 @@
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+[exit 0]
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+$ (cd research/work-items/RE-002-p04-order-tif-cloid-rmp-fields && sha256sum harness/Cargo.toml harness/Cargo.lock harness/src/main.rs)
+15b4d387a2068c9a16bcac8d57948396300c0d43de7d5530082db48527841501  harness/Cargo.toml
+d11f2e67c687c35dd889f99c1fa77b0a737ded0d4810c77bef84a89367d81fc5  harness/Cargo.lock
+909a37dcfe998139cd2590c9c6defb0fdd4913102cbec714578f9b303cbc37d4  harness/src/main.rs
+[exit 0]
+$ rm -rf $TMPDIR/ot && CARGO_TARGET_DIR=$TMPDIR/ot RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu --manifest-path research/work-items/RE-002-p04-order-tif-cloid-rmp-fields/harness/Cargo.toml 2>&1 | grep -v Compiling | tail -2
+    Finished `release` profile [optimized] target(s) in 1m 06s
+[exit 0]
+$ python3 -B research/work-items/RE-002-p04-order-tif-cloid-rmp-fields/census.py --generate $TMPDIR/ot/x86_64-unknown-linux-gnu/release/deps
+{'window_count': 2, 'total_bytes': 650, 'raw_equal_bytes': 614, 'unique_bodies': 2, 'callee_rows': {'different length': 2, 'equal outside relocations': 5}}
+[exit 0]
+$ python3 -B research/work-items/RE-002-p04-order-tif-cloid-rmp-fields/census.py --verify
+VERIFIED: 2 FDEs, 650 B (614 raw-equal)
+[exit 0]
+# control: the unmodified RE-002-i11389-book-order-rmp-fields harness (no frontend order, no key-c struct) has no 304 B or 346 B field writer: its tif writer is the 264 B inline-key body
+$ CARGO_TARGET_DIR=$TMPDIR/ctl cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-002-i11389-book-order-rmp-fields/harness/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 1m 09s
+[exit 0]
+$ nm -S $TMPDIR/ctl/release/hl_i11389_book_order_rmp | grep serialize_field | awk '{print strtonum("0x"$2)}' | sort -n | tr "\n" " "; echo
+92 145 167 224 264 310 
+[exit 0]
+$ CARGO_TARGET_DIR=$TMPDIR/ot python3 -B research/work-items/RE-002-p04-order-tif-cloid-rmp-fields/census.py --verify --rebuild
+    Finished `release` profile [optimized] target(s) in 0.49s
+VERIFIED: 2 FDEs, 650 B (614 raw-equal), every body rebuilt
+# all out-of-line serialize_field sizes of this build, and the owned-serializer (+0x1b) writers among them
+$ nm -S $TMPDIR/ot/x86_64-unknown-linux-gnu/release/hl_p04_order_rmp | grep serialize_field | sizes
+92 96 120 120 133 133 152 167 175 196 214 214 228 285 304 346 
+$ objdump: serialize_field bodies testing [rsi+0x1b]
+0x0000000000038e80 133
+0x0000000000038ff0 120
+0x0000000000039070 196
+0x0000000000039140 152
+0x00000000000391e0 228
+0x00000000000392d0 167
+0x0000000000039570 214
+0x0000000000039650 175

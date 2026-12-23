@@ -1,4 +1,4 @@
-# RE-007 / 3916 · Clearinghouse, UserStates, CumFunding and perp UserState and outcome spec pretty JSON writers (0x4482170, 0x446b620, 0x448b410, 0x3beac00, 0x4d6fee0, 0x4490790, 0x547c280), and the outcome deployer row pretty JSON writer (0x3c0ab30, 0x275af60, 0x4d7b7d0)
+# RE-007 / 3916 · Clearinghouse, UserStates, CumFunding and perp UserState and outcome spec pretty JSON writers (0x4482170, 0x446b620, 0x448b410, 0x3beac00, 0x4d6fee0, 0x4490790, 0x547c280), the outcome deployer row pretty JSON writer (0x3c0ab30, 0x275af60, 0x4d7b7d0) the ReserveAccumulator pretty JSON writer (0x420f0c0) and the PerpMeta pretty JSON writer (0x3c40400)
 
 Linux x86-64 node 115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 Addresses are ELF virtual addresses in hex, ends exclusive. Static analysis only. No gate change.
@@ -15,12 +15,15 @@ Addresses are ELF virtual addresses in hex, ends exclusive. Static analysis only
 | 3c0ab30..3c0ad26 outcome deployer row writer (exchange) | 502 | see offline.log | all equal | relocation-qualified |
 | 275af60..275b156 outcome deployer row writer, second instance (exchange) | 502 | see offline.log | all equal | relocation-qualified |
 | 4d7b7d0..4d7b9c6 outcome deployer row writer, third instance (exchange) | 502 | see offline.log | all equal | relocation-qualified |
+| 420f0c0..420f2ea ReserveAccumulator writer (exchange) | 554 | 483 | all equal | relocation-qualified |
+| 3c40400..3c405ec PerpMeta (Clearinghouse meta) writer | 492 | see offline.log | all equal | relocation-qualified |
 
 The two outcome spec rows are compared here but NOT registered: RE-002-node115-state-sequence-writers
 registered both extents from compiled source first (see [withdrawn.json](withdrawn.json)). This packet
-registers the other eight windows; the three outcome deployer windows are registered under
+registers the other ten windows; the three outcome deployer windows are registered under
 exchange, which owns the deployer row (its MessagePack writer 0x3c0ad30 is exchange
-RE-010-i3919-outcome-deployer-serialize).
+RE-010-i3919-outcome-deployer-serialize), and so is the ReserveAccumulator window (its
+MessagePack writers are exchange RE-008-node115-reserve-accumulator-serialize).
 
 [verify.py](verify.py) builds [src/node115-risk-user-states-pretty](../../../src/node115-risk-user-states-pretty)
 offline (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 16 codegen units and 256 for the
@@ -28,10 +31,10 @@ book crate, v0 symbols,
 -C save-temps; serde 1.0.229, serde_json 1.0.154 with raw_value and unbounded_depth, indexmap
 2.10.0, itoa 1.0.11, chrono 0.4.38, impl-serde 0.4.0, tikv-jemallocator 0.6.0, all from repository paths), takes the six compiled functions
 from the post-ThinLTO objects and compares them with the complete .eh_frame FDE extents of node 115
-using tools/byte_progress.compare (the PerpUserState body against both 0x3beac00 and 0x4d6fee0, the OutcomeSpec body against both 0x4490790 and 0x547c280, the DeployerState body against 0x3c0ab30, 0x275af60 and 0x4d7b7d0).
+using tools/byte_progress.compare (the PerpUserState body against both 0x3beac00 and 0x4d6fee0, the OutcomeSpec body against both 0x4490790 and 0x547c280, the DeployerState body against 0x3c0ab30, 0x275af60 and 0x4d7b7d0, the ReserveAccumulator body against 0x420f0c0, the PerpMeta body against 0x3c40400).
 Relocation fields are masked and then checked one by one: the key literals and serde_json ser.rs
-Locations hold the same bytes in node 115 (67 data fields over the ten windows), each symbol
-selects a single target address, and 30 corrupted inputs are rejected. The raw
+Locations hold the same bytes in node 115 (78 data fields over the twelve windows), each symbol
+selects a single target address, and 36 corrupted inputs are rejected. The raw
 output is [offline.log](offline.log); verify.py --rebuild rebuilt the packet identically.
 tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies without building.
 
@@ -97,6 +100,22 @@ tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies withou
   other addresses, listed in packet.json; only callers 256264d and 505457d) with the same key
   literals; the compiled DeployerState body matches all three outside relocation fields. A scan of
   every 502-byte function in RE-001 owners.tsv against the compiled body found only these three.
+* 0x420f0c0 (554 bytes) writes the keys spot, order_ntl, max_px and ema in that order: spot (+0x30)
+  in place (serialize_key 4713ba0, ': ', then 4504e20 called with the writer and the value, an
+  argument-promoted u64 writer with the itoa loop inlined and 21 direct callers), order_ntl (+0x38)
+  through the u64 entry 4649110, max_px (+0x40) through the f64 entry 4643ed0, ema (+0) in place
+  through the out-of-line EmaTrackerCompact writer 3bf10b0 (registered by
+  RE-001-i3906-foundation-relocations); the struct ends through 4308380. Its only caller is
+  45ff33d in 45fef80. A scan of every 554-byte function in RE-001 owners.tsv against the compiled
+  body found only this one.
+* 0x3c40400 (492 bytes) writes the keys universe, pdi, marginTableIdToMarginTable, collateralToken
+  and collateralTokenName in that order: universe (+0) through the Vec entry 4642890, pdi (+0x50) in
+  place (serialize_key, ': ', then the argument-promoted serialize_u64 4504e20 with the writer and
+  the value), marginTableIdToMarginTable (+0x30) through the map entry 46495e0, collateralToken
+  (+0x58) through the shared entry 4646890, collateralTokenName (+0x18) through the String entry
+  4647370; the struct ends through 3d2dd80. Its only caller is 4482213 in the Clearinghouse writer
+  0x4482170 (key meta). A scan of every 492-byte function in RE-001 owners.tsv against the compiled
+  body found only this one.
 
 ## Inferences
 
@@ -127,6 +146,32 @@ tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies withou
   String, a a bool and sd an L1Map<OutcomeSubDeployerActionVariant, BTreeSet<User>> (the RE-001
   readers' DeployerState field set). The type and field names are guesses; only the serde keys are
   linked. The first build of this model matched; no harness device was added for it.
+* 0x420f0c0 is the derived Serialize of struct ReserveAccumulator { spot, order_ntl, max_px, ema }
+  (the key order of the MessagePack writers of RE-008-node115-reserve-accumulator-serialize, which
+  name the type). In the model (module book::reserve) spot is a u64 newtype Units, order_ntl a u64, max_px an
+  f64 and ema a derived EmaTracker stand-in of 0x30 bytes; only the keys, the offsets and the callee
+  kinds are observed. Harness devices, found in scratch builds (not archived): (1) a second u64
+  newtype Lots in a companion struct UnitsCompanion gives serialize_u64 a second caller (with one
+  caller it is inlined into an out-of-line Units::serialize, giving a 550-byte body that calls
+  Units::serialize with the field pointer and the serializer); (2) the companion also holds an
+  EmaTracker, so its derived writer stays out of line (an inline(never) hand-written stand-in is
+  called through the GOT: 555 bytes); (3) a second user of ReserveAccumulator (write_reserve_vec),
+  otherwise its writer is inlined into the map writer. Defining the types in a separate crate gives
+  the same 554-byte body, so it is not needed.
+  The same structure (out-of-line argument-promoted serialize_u64 reached from a newtype field)
+  is a candidate explanation for the in-place u64 fields of RE-010-i3919-exchange-hardfork-serialize,
+  which uses an inline(never) helper instead; not tested here.
+* 0x3c40400 is the derived Serialize of the perp meta, declared { universe, pdi, margin table map,
+  collateral_token, collateral_token_name } with rename_all camelCase and pdi renamed; in the model
+  pdi is a u64 newtype PerpDexIndex. serde_json's serialize_u64 is #[inline], so every codegen
+  unit that calls it gets its own local copy, which is inlined when it has a single caller. Node
+  115 keeps two such copies out of line (4504e20 with 21 direct callers, 37be790 with 40). The
+  harness companion MetaCompanion (a second u64 newtype in the meta module) gives the meta unit's
+  copy a second caller. Scratch builds (not archived): with a plain u64 pdi the body is 501 bytes
+  (pdi through the shared u64 entry), with the derived newtype alone 485 bytes (PerpDexIndex::serialize
+  out of line with serialize_u64 inlined into it, called with the field pointer), and an
+  inline(never) generic helper gave 489 bytes. The same reading explains the Units/Lots devices of
+  0x420f0c0.
 * They are registered as risk: Clearinghouse state is l1/src/clearinghouse code. RE-001 owners.tsv
   only gives crate:serde_json as a lead, from the serde_json Locations that the derive inlines.
   0x4482170 was allocated to the assets part lists by address proximity.
@@ -153,7 +198,7 @@ tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies withou
 
 ## Unknowns
 
-* The real types behind PerpMeta, Oracle, MainOrHip3, DailyScaledVlms, Time and MaxLeverage, and
+* The real types behind the PerpMeta field types (universe, margin tables), Oracle, MainOrHip3, DailyScaledVlms, Time and MaxLeverage, and
   the field types inside Position, ScaledAndRawVlm and the D map. They are layout stand-ins with the observed sizes and only shape callees.
 * The callees themselves are not claimed by this packet; most are registered by other packets.
 * The real Leverage writer shape (420a0d0) and why node 115 keeps serialize_key out of line

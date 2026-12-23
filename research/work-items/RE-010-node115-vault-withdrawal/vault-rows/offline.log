@@ -1,0 +1,161 @@
+23dcddd9790a7cdbdf0b8de3fc1bec89d0b1d6bf
+Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+4258cc02061af8c3c670b6e5dd3a31cfc25b43deccdc330bcf36198495918df8  research/work-items/RE-010-node115-vault-withdrawal/lockup-wire/replay.py
+7914d92b477b3893a92034ca7d8962e61a87bbd2dca47f54c1f71c887e873dd4  src/node115-abci/Cargo.lock
+40d63fb7993b119e200d736e8c026bd46ae809a8cb6c29fa8ddedbdd80d0b501  src/node115-abci/src/state/state_trackers.rs
+9229cdd20cb2204e918ed0fb4c86eab028115927b1d2d2ec7d5025c4ecac9b3f  src/node115-abci/src/state/state_vaults.rs
+ec05d332889e39fd64ca11e057402e7253b895f4a04d668f1cfa65a3427b27c7  src/node115-abci/tests/vault_lockups.rs
+c09d3eafd58ff34ac2a685bd555a195e1b36f1dd17334323b11fef75c3c9fd02  src/vaults/Cargo.lock
+9510b04f053305614b04eaedf7ba5cb3f0a9d0c1623e2827450e11c6653d923c  src/vaults/tests/persisted_lockups_115.rs
+Decoded VA calls and clock reads
+ 1aed2b5:	e8 96 fd e6 ff       	call   195d050
+ 1aef037:	e8 14 e0 e6 ff       	call   195d050
+ 195d185:	e8 46 74 e5 00       	call   27b45d0
+ 195d233:	e8 48 3e e8 00       	call   27e1080
+ 27e1152:	e8 39 e1 19 ff       	call   197f290
+ 197f7c2:	e8 f9 a7 fc ff       	call   1949fc0
+ 194a204:	e8 97 cd 2f 00       	call   1c46fa0
+ 194a810:	e8 8b c7 2f 00       	call   1c46fa0
+ 44acf02:	8b 43 2c             	mov    eax,DWORD PTR [rbx+0x2c]
+ 44acf05:	89 44 24 28          	mov    DWORD PTR [rsp+0x28],eax
+ 44acf09:	48 8b 43 24          	mov    rax,QWORD PTR [rbx+0x24]
+ 44acf0d:	48 89 44 24 20       	mov    QWORD PTR [rsp+0x20],rax
+ 44acf12:	f2 41 0f 10 46 78    	movsd  xmm0,QWORD PTR [r14+0x78]
+ 44acf18:	ff 15 52 40 03 02    	call   QWORD PTR [rip+0x2034052]        # 64e0f70
+ 1aef545:	48 8d 05 47 92 ad fe 	lea    rax,[rip+0xfffffffffead9247]        # 5c8793
+ 1aef54c:	48 89 44 24 70       	mov    QWORD PTR [rsp+0x70],rax
+ 1aef551:	48 c7 44 24 78 0f 00 00 00 	mov    QWORD PTR [rsp+0x78],0xf
+ 1aef55a:	48 8d 44 24 70       	lea    rax,[rsp+0x70]
+ 1aef55f:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+ 1aef564:	48 8d 05 e5 86 9b 00 	lea    rax,[rip+0x9b86e5]        # 24a7c50
+ 1aef56b:	48 89 44 24 18       	mov    QWORD PTR [rsp+0x18],rax
+ 1aef570:	48 8d 35 a3 3f 94 fe 	lea    rsi,[rip+0xfffffffffe943fa3]        # 43351a
+ 1aef577:	48 8d bc 24 f8 00 00 00 	lea    rdi,[rsp+0xf8]
+ 1aef57f:	48 8d 54 24 10       	lea    rdx,[rsp+0x10]
+ 1aef584:	4c 8b 7c 24 48       	mov    r15,QWORD PTR [rsp+0x48]
+ 1aef589:	e8 92 eb dc ff       	call   18be120
+ 1aee080:	48 8d 35 0c a7 ad fe 	lea    rsi,[rip+0xfffffffffeada70c]        # 5c8793
+ 1aee087:	48 8d bc 24 f8 00 00 00 	lea    rdi,[rsp+0xf8]
+ 1aee08f:	ba 0f 00 00 00       	mov    edx,0xf
+ 1aee094:	e8 87 9b c9 00       	call   2787c20
+Before reader at c59ef10dfee36ec3dbecb2e02300d1e4a8099f72
+error[E0432]: unresolved import `node115_abci::state::state_vaults::decode_vault_lockups`
+ --> tests/vault_lockups.rs:6:5
+  |
+6 | use node115_abci::state::state_vaults::decode_vault_lockups;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no `decode_vault_lockups` in `state::state_vaults`
+Swapped v and l clock destinations
+running 2 tests
+test invalid_duration_is_not_an_absent_field ... ok
+test lockup_inputs_survive_the_enclosing_record ... FAILED
+
+failures:
+
+---- lockup_inputs_survive_the_enclosing_record stdout ----
+
+thread 'lockup_inputs_survive_the_enclosing_record' (799260) panicked at tests/vault_lockups.rs:41:9:
+assertion `left == right` failed
+  left: "16138266:0:15"
+ right: "16138266:0:7"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    lockup_inputs_survive_the_enclosing_record
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test vault_lockups`
+Restored
+test invalid_duration_is_not_an_absent_field ... ok
+test lockup_inputs_survive_the_enclosing_record ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+profile dev
+     Running tests/state_guards.rs
+test bucket_millis_is_non_zero_and_extra_bin_bytes_are_ignored ... ok
+test a_whole_state_file_yields_its_guards ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/state_maps.rs
+test earlier_fields_share_the_corrected_refusals ... ok
+test a_whole_state_file_yields_its_maps ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/state_times.rs
+test range_checks_happen_while_scanning ... ok
+test a_whole_state_file_yields_its_times ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test a_changed_record_is_caught ... ok
+test the_checkpoint_clock_parser_agrees_on_every_text ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_trackers.rs
+test a_whole_state_file_yields_its_trackers ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/state_vaults.rs
+test writer_preserves_bits_before_reader_validation ... ok
+test field_matches_map_and_sequence_readers ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vault_lockups.rs
+test invalid_duration_is_not_an_absent_field ... ok
+test lockup_inputs_survive_the_enclosing_record ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/persisted_lockups_115.rs
+test expiry_uses_the_persisted_last_deposit ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/relationship_equity_helper_115.rs
+test lockup_after_native_vault_readback ... ok
+test lockup_converts_seconds_before_the_signed_nanosecond_cap ... ok
+test relationship_equity_helper_matches_interpreted_binary_rows ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+profile release
+     Running tests/state_guards.rs
+test bucket_millis_is_non_zero_and_extra_bin_bytes_are_ignored ... ok
+test a_whole_state_file_yields_its_guards ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_maps.rs
+test earlier_fields_share_the_corrected_refusals ... ok
+test a_whole_state_file_yields_its_maps ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_times.rs
+test a_whole_state_file_yields_its_times ... ok
+test range_checks_happen_while_scanning ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test a_changed_record_is_caught ... ok
+test the_checkpoint_clock_parser_agrees_on_every_text ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_trackers.rs
+test a_whole_state_file_yields_its_trackers ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/state_vaults.rs
+test writer_preserves_bits_before_reader_validation ... ok
+test field_matches_map_and_sequence_readers ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vault_lockups.rs
+test invalid_duration_is_not_an_absent_field ... ok
+test lockup_inputs_survive_the_enclosing_record ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/persisted_lockups_115.rs
+test expiry_uses_the_persisted_last_deposit ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/relationship_equity_helper_115.rs
+test lockup_converts_seconds_before_the_signed_nanosecond_cap ... ok
+test lockup_after_native_vault_readback ... ok
+test relationship_equity_helper_matches_interpreted_binary_rows ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+warning: `node115-abci` (lib) generated 10 warnings (run `cargo clippy --fix --lib -p node115-abci -- --no-deps` to apply 5 suggestions)

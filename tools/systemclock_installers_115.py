@@ -111,13 +111,23 @@ class SharedPtr:
         return SharedPtr(self.obj, self.control)
 
     def release(self):
-        """The last-use helper 0x5d35070: when the use count reaches
-        0, dispose the object (slot 0x10); then decrement the weak
-        count, and when the old weak count was 1, destroy the
-        control block (slot 0x18). Returns the events, in order."""
+        """Release the wrapped-clock shared_ptr as in 0x6029110/0x6029230:
+        fast path on packed (1, 1) zeroes both counts before dispose/destroy;
+        otherwise decrement use_count and call 0x5d35070 when old use was 1."""
         events = []
         ctrl = self.control
         if ctrl is None:
+            return events
+        if ctrl.use == 1 and ctrl.weak == 1:
+            # 0x60291ee: movq $0x0,0x8(%rbx) before slot 0x10 and slot 0x18.
+            ctrl.use = 0
+            ctrl.weak = 0
+            ctrl.dispose()
+            events.append("dispose")
+            ctrl.destroy()
+            events.append("destroy")
+            self.obj = None
+            self.control = None
             return events
         ctrl.use -= 1
         if ctrl.use == 0:
@@ -188,15 +198,16 @@ class OptionsVector:
 
     def grow(self):
         """0x6099790: double the capacity (0xaaaaaaaaaaaaaaab
-        divide-by-48), bounded by the max check; move-construct the
-        records (SSO strings copied inline, heap strings moved with
-        the source nulled) and free the old buffer."""
+        divide-by-48), throwing length_error only at MAX_CAPACITY and
+        otherwise capping 2 * capacity at MAX_CAPACITY (0x6099c00..0x6099c0d);
+        move-construct the records (SSO strings copied inline, heap strings
+        moved with the source nulled) and free the old buffer."""
+        if self.capacity >= self.MAX_CAPACITY:
+            raise OverflowError("options-vector capacity overflow")
         if self.capacity == 0:
             new_capacity = 1
         else:
-            new_capacity = self.capacity * 2
-        if new_capacity > self.MAX_CAPACITY:
-            raise OverflowError("options-vector capacity overflow")
+            new_capacity = min(self.capacity * 2, self.MAX_CAPACITY)
         moved = []
         for record in self.records:
             if record["heap"]:

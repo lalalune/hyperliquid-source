@@ -1,6 +1,8 @@
 //! Rust layout probe for the metadata reads at 0x434f660 and 0x434f790.
 #[path = "../../../src/action-dispatch/src/rewards/scale.rs"]
 mod scale;
+#[path = "l1/src/spot_meta.rs"]
+mod spot_meta;
 
 #[repr(C)]
 pub struct Token {
@@ -16,7 +18,7 @@ pub struct Meta {
 }
 impl Meta {
     fn decimals(&self, index: usize) -> (u8, u8) {
-        let row = self.tokens.get(index).unwrap();
+        let row = self.token(index);
         (row.size, row.wei)
     }
 }

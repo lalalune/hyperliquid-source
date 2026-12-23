@@ -227,7 +227,17 @@ def main():
     n += check("factory kind", h["kind_byte"] == 7)
     n += check("factory template", h["template"] == TEMPLATE_QWORDS)
     n += check("factory fields", h["field_40"] == 2 and h["field_48"] == 0x7FF5)
-    n += check("factory zeroes", h["field_58"] == 0 and h["field_60"] == 0)
+    n += check("factory zeroes",
+               h["field_58"] == 0 and h["field_60"] == 0 and h["field_68"] == 0)
+
+    # --- reset_cctx reloads 0xe68(%rbx) after workspace free (0x62188c5).
+    cd_later = CDict()
+    ctx_reload = {0xE48: "ws", 0xE68: 0}
+    def free_installs_cdict(ptr):
+        ctx_reload[0xE68] = cd_later
+    freed_reload = reset_cctx(ctx_reload, free=free_installs_cdict)
+    n += check("reset reloads +0xe68 after workspace free",
+               freed_reload == ["ws", cd_later] and cd_later.freed)
     n += check("factory cctx flag", h["cctx"][0x08] == 1)
     n += check("factory cctx 0x30", h["cctx"][0x30] == 1)
     n += check("factory sets param 201", h["cctx"]["params"][0x24] == 1)

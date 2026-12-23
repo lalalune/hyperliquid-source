@@ -5,7 +5,7 @@ build   write records.json from the shard as it stood before the correction
 apply   write the corrected label and dependency into the shard
 verify  derive everything again and compare with records.json and the shard
 """
-import collections, hashlib, json, struct, sys
+import collections, hashlib, importlib.util, json, struct, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -16,6 +16,7 @@ RELA, RELA_SIZE = 0x6be8, 0x163cc8
 TEXT = range(0x1419300, 0x63f0a00)
 RELRO = range(0x63f3c20, 0x64df248)
 TYPE_ID = (bytes.fromhex("4889f80f1005"), bytes.fromhex("0f1107c3"))
+TYPES = HERE.parent / "RE-002-i11389-anyhow-errorvtable-types"
 UPCAST = (bytes.fromhex("4889f8488d15"), b"\xc3")
 OBJECT_REF = (bytes.fromhex("488d4738488d15"), b"\xc3")
 
@@ -130,12 +131,29 @@ def build():
     (HERE / "records.json").write_text(json.dumps(dict(target_sha256=TARGET, records=out), indent=1) + "\n")
 
 
+def current_label(record):
+    """RE-002-i11389-anyhow-errorvtable-types later named E for three object_boxed rows, from the same tables."""
+    named = [t for t in json.loads((TYPES / "types.json").read_text())
+             if "E" in t and t["slot_windows"]["object_boxed"] == record["id"]]
+    if not named:
+        return record["label"]
+    (table,), proof = named, record["proof"]
+    assert proof["kind"] == "anyhow-object-boxed"
+    assert [int(x, 16) for x in (table["error_vtable"], table["dyn_error_vtable"], table["slots"]["object_ref"],
+                                 table["slots"]["object_boxed"])] == [
+        proof["record_slot"] - 16, proof["error_vtable"], proof["object_ref"], record["start"]]
+    spec = importlib.util.spec_from_file_location("anyhow_errorvtable_relabel", TYPES / "relabel.py")
+    packet = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(packet)
+    return packet.wanted()[record["id"]]
+
+
 def apply():
     rows = {r["id"]: r for r in json.loads((HERE / "records.json").read_text())["records"]}
     top = shard()
     for w in top["windows"]:
         if w["id"] in rows:
-            w["label"], w["dependency"] = rows[w["id"]]["label"], rows[w["id"]]["dependency"]
+            w["label"], w["dependency"] = current_label(rows[w["id"]]), rows[w["id"]]["dependency"]
     SHARD.write_text(json.dumps(top, separators=(",", ":")) + "\n")
 
 
@@ -149,7 +167,7 @@ def verify():
         proof, label, dependency = classify(node, r["start"], known)
         assert proof == r["proof"] and label + " (" + hex(r["start"]) + ")" == r["label"] and dependency == r["dependency"]
         w = windows[r["id"]]
-        assert (w["start"], w["end"], w["label"], w["dependency"]) == (r["start"], r["end"], r["label"], dependency)
+        assert (w["start"], w["end"], w["label"], w["dependency"]) == (r["start"], r["end"], current_label(r), dependency)
         count[proof["kind"], dependency, r["end"] - r["start"]] += 1
     for key, n in sorted(count.items()):
         print(n, *key)

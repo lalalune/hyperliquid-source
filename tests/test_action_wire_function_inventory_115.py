@@ -31,6 +31,11 @@ class ActionWireFunctionInventory115Test(unittest.TestCase):
         self.assertEqual(out["failure_count"], 0)
         self.assertTrue(all(out["negative_controls"].values()))
 
+    @unittest.skipUnless(TARGET.is_file() and TARGET.stat().st_size > 1 << 20, "node #115 binary not present")
+    def test_quorum_status_owner_moves(self) -> None:
+        proc = subprocess.run([sys.executable, str(PKT / "quorum_moves.py")], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stdout[-2000:] + proc.stderr[-2000:])
+        self.assertIn("windows 3 failed 0", proc.stdout)
 
 if __name__ == "__main__":
     unittest.main()

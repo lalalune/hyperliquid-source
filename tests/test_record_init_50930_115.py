@@ -111,3 +111,32 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def test_tampered_write_table_refused_1945():
+    # A rebound WRITES wrote constants the routine never
+    # writes, a shrunken RECORD_SIZE let a short buffer take
+    # partial writes, and a rebound RETURN_RAX lied about rax.
+    import record_init_50930_115 as subject
+    saved = (subject.WRITES, subject.RECORD_SIZE, subject.RETURN_RAX)
+    try:
+        for name, bad in (("WRITES", ((0x00, 8, 0x4141),)),
+                          ("RECORD_SIZE", 0),
+                          ("RETURN_RAX", 0)):
+            setattr(subject, name, bad)
+            record = bytearray(b"\xAB" * 0x100)
+            try:
+                subject.initialize_record(record)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("tampered %s accepted" % name)
+            assert bytes(record) == b"\xAB" * 0x100
+            setattr(subject, name, saved[("WRITES", "RECORD_SIZE",
+                                          "RETURN_RAX").index(name)])
+    finally:
+        subject.WRITES, subject.RECORD_SIZE, subject.RETURN_RAX = saved
+    record = bytearray(b"\xAB" * 0x100)
+    assert subject.initialize_record(record) == 0x00FFFFFFFFFFFFFF
+    assert record[0x0C:0x10] == b"\x04\x00\x00\x00"
+    assert record[0x0B] == 0xAB

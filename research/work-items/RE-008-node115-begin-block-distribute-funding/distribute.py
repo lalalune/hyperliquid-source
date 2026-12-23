@@ -35,19 +35,52 @@ class Stop(Exception):
     pass
 
 
+AFTER,END=0x51fc8f0,0x54aa9df
+LOCKS=(0x54aa712,0x54aa79d,0x54aa9c6)
+TIMER,TIMER_RESUME=0x54aa9a2,0x54aa9c2
+THROUGH=ROOT/"src/exchange/tests/data/distribute_funding_through_115.tsv"
+
+
 class Distribute(g.Begin):
+    through=False
+
+    def stub_settlement(self):
+        """--through: 0x44770f0 and 0x51fc8f0 (called through GOT slots
+        0x64e78a8 and 0x64ebc58) record their arguments and return
+        without running, and the run goes on to the end of the phase at
+        0x54aa9df."""
+        self.through=True; self.settled=[]; self.locks=[]; self.timers=0
+
     def step(self,row):
+        if self.through:
+            if row.va==END: raise Stop
+            if row.va in LOCKS: self.locks.append(row.va)
+            # Both callees are reached through GOT slots that hold real
+            # code, so they are cut at their entries and return at once.
+            if row.va==SETTLE:
+                self.settled.append(("settle",self.regs[x.RSI],self.regs[x.RDX]&255,self.regs[x.R8]))
+                return self.pop()
+            if row.va==TIMER:
+                # 0x51eaff0 (metric handle for the phase timer) and the
+                # record through GOT 0x64e1010 are not run: the handle's
+                # one-time set-up reaches getenv. The run resumes at the
+                # lock release 0x54aa9c2.
+                self.timers+=1
+                return TIMER_RESUME
+            if row.va==AFTER:
+                self.settled.append(("after",self.regs[x.RDI],self.regs[x.RDX],self.regs[x.RCX]))
+                return self.pop()
         if row.va==INSERT:
             self.inserts.append((self.regs[x.RSI],self.xmm[0]&(2**64-1)))
         elif row.va==LOOP_END:
             mv=self.regs[x.RSP]+0x2f0
             self.missing=[self.q(self.q(mv+8)+8*i) for i in range(self.q(mv+16))]
-        elif row.va==SETTLE:
+        elif row.va==SETTLE and not self.through:
             raise Stop
         return super().step(row)
 
 
-def run(image,case,patches=None):
+def run(image,case,patches=None,through=False):
     dex,count,samples,interest,clamp,mult,default,excluded=case
     w=Distribute(image,{}) if patches is None else None
     if w is None:
@@ -56,6 +89,7 @@ def run(image,case,patches=None):
                 g.copy_replay.Copy.__init__(s,image,patches); s.stops=stops; s.slots[g.CLOCK_SLOT]=s.clock_gettime
         w=P(image,{})
     w.inserts=[]
+    if through: w.stub_settlement()
     w.build([g.r.USERS["A"]])
     S=w.S; CH=w.q(S+0x1338)
     w.words(S+0x60,DATE|(SEC<<32)); w.memory.write(S+0x68,4,0)
@@ -81,6 +115,10 @@ def run(image,case,patches=None):
     try: w.call(g.BEGIN,(ctx,))
     except Stop: pass
     else: raise AssertionError("settlement not reached")
+    if through:
+        # Each ring entry is (key, capacity, pointer, length).
+        rows=[tuple(w.q(RING+32*i+8*k) for k in range(4)) for i in range(len(samples))]
+        return dict(settled=w.settled,locks=w.locks,timers=w.timers,rows=rows,S=S,CH=CH,ROW=ROW)
     return w.inserts,w.missing
 
 
@@ -117,6 +155,22 @@ def cases():
         yield (dex,count,samples,pick(),pick(),mult,rng.choice((0.0005,0.0001,0.004)),excluded)
 
 
+def through_line(case,out):
+    """Calls in order (settle: clearinghouse is the dex row, byte argument;
+    after: first argument relative to the exchange, third is settle's
+    output), then each sample entry as key:capacity:length, then the lock
+    sites passed."""
+    S,CH=out["S"],out["CH"]; calls=[]; settle_out=None
+    for c in out["settled"]:
+        if c[0]=="settle":
+            calls.append(f"settle:+{c[1]-CH:#x}:{c[2]}")
+        else:
+            calls.append(f"after:+{c[1]-S:#x}")
+    entries=",".join(f"{k}:{cap}:{n}" for k,cap,_,n in sorted(out["rows"])) or "-"
+    return " ".join([line(case,[],[]).split(" =>")[0],"=>",";".join(calls),entries,
+                     ",".join(hex(a) for a in out["locks"])])
+
+
 def main():
     image=x.load_image()
     require(hashlib.sha256(image.blob).hexdigest()=="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301","node #115")
@@ -127,6 +181,27 @@ def main():
     n=sum(1 for l in lines if l.split("=> ")[1].split()[0]!="-")
     print(f"cases {len(lines)} with inserts {n} missing keys {sum(len(l.split()[-1].split(',')) for l in lines if not l.endswith(' -'))}")
     print("vectors sha256",hashlib.sha256(text.encode()).hexdigest())
+    if "--through" in sys.argv:
+        rows=[through_line(c,run(image,c,through=True)) for c in cases()]
+        t="\n".join(rows)+"\n"
+        if "--save" in sys.argv: THROUGH.write_text(t)
+        elif "--check" in sys.argv: require(THROUGH.read_text()==t,"through vectors drift")
+        print(f"through cases {len(rows)} settle calls {sum(r.count('settle:') for r in rows)} "
+              f"after calls {sum(r.count('after:') for r in rows)} "
+              f"all lengths zero {all(e.endswith(':0') for r in rows for e in r.split()[-2].split(',') if e!='-')}")
+        print("through vectors sha256",hashlib.sha256(t.encode()).hexdigest())
+        if "--controls" in sys.argv:
+            sys.path.insert(0,str(HERE.parent/"RE-006-node115-whole-match-call"))
+            from verify import inverted
+            directed=[c for c in cases() if c[2]][:9]
+            want={id(c):through_line(c,run(image,c,through=True)) for c in directed}
+            for at,what in THROUGH_CONTROLS:
+                changed=0
+                for c in directed:
+                    try: got=through_line(c,run(image,c,inverted(image,at),through=True))
+                    except Exception as e: got=type(e).__name__
+                    changed+=got!=want[id(c)]
+                print(f"through control {at:#x} {what}: {changed}/{len(directed)} cases with samples change")
     if "--controls" in sys.argv:
         sys.path.insert(0,str(HERE.parent/"RE-006-node115-whole-match-call"))
         from verify import inverted
@@ -140,6 +215,10 @@ def main():
             print(f"control {at:#x} {what}: {changed}/{len(directed)} directed cases change")
 
 
+THROUGH_CONTROLS=((0x54aa2da,"je on capacity 0 of the sample ring"),
+                  (0x54aa366,"jne kind 2 (ring) of the sample map"),
+                  (0x54aa376,"je end of the ring entries"),
+                  (0x54aa293,"jne word +0x138 differs from 1<<63"))
 CONTROLS=((0x54aa06c,"je after the rate call (rate present)"),
           (0x54aa07f,"ja key > 0x270f (no missing entry)"),
           (0x54aa0d5,"je key found in the excluded set"),

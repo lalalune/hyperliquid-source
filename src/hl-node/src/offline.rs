@@ -81,7 +81,7 @@ impl OfflineNode {
                     .map(GossipStartup::Fixed)
                     .map_err(|e| e.to_string())?,
                 };
-                follower.follow_live(ip, relay, config);
+                follower.follow_live(ip, relay, config, self.subcommand == "run-non-validator");
             }
         }
         let server = LocalHttpServer::start(

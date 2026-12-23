@@ -1,18 +1,18 @@
 $ git rev-parse HEAD   (base: main; make catalogue run locally first so byte-coverage.json includes the latest registrations; refreshes inventory.tsv, summary.json, README counts and progress.json)
-6a0a89e5bf62f675fbd744c6b33a5d8fb1630951
+3483a634ba9cdf32ecf21f2831f5073bf8270604
 $ python3 inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 739,
-   "bytes": 459107,
-   "compared": 737,
+   "functions": 743,
+   "bytes": 467043,
+   "compared": 741,
    "raw_equal": 195,
-   "compared_bytes": 453658
+   "compared_bytes": 461594
   },
   "B own-location": {
-   "functions": 41,
-   "bytes": 203751,
+   "functions": 40,
+   "bytes": 199612,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -39,50 +39,48 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "C private-callee": {
-   "functions": 63,
-   "bytes": 46642,
+   "functions": 61,
+   "bytes": 46238,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "library only-node-runtime-callers": {
-   "functions": 7,
-   "bytes": 6213,
+   "functions": 5,
+   "bytes": 3912,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "open only-node-runtime-callers": {
-   "functions": 22,
-   "bytes": 63494,
+   "functions": 21,
+   "bytes": 63050,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   }
  },
  "total_function_windows": {
-  "functions": 869,
-  "bytes": 987283,
-  "compared": 737,
+  "functions": 870,
+  "bytes": 990676,
+  "compared": 741,
   "raw_equal": 195,
-  "normalized_only": 542,
-  "compared_bytes": 453658
+  "normalized_only": 546,
+  "compared_bytes": 461594
  }
 }
-
 $ python3 checks.py
-closure FDEs 99 {'A': 32, 'B': 66, 'absent': 1}
+closure FDEs 99 {'A': 33, 'B': 65, 'absent': 1}
   closure FDE outside A/B 0x564a680 101 absent  ['node/src/hl_node.rs']
 A windows whose owners.tsv proved owner is not node-runtime 15 842
   13 572 ('component:foundation', 'copy')
   2 270 ('sysroot:core', 'copy')
-
 $ python3 verify.py
 {
- "rows": 898,
+ "rows": 896,
  "counted": {
-  "functions": 869,
-  "bytes": 987283
+  "functions": 870,
+  "bytes": 990676
  },
  "failures": [],
  "failure_count": 0,
@@ -92,4 +90,3 @@ $ python3 verify.py
   "shift_C_start_rejected": true
  }
 }
-

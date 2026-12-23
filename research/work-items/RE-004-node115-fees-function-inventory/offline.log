@@ -346,3 +346,23 @@ $ verify.py
   "non_seed_as_M_rejected": true
  }
 }
+
+=== run 19 (2026-12-23) main: 26198ad034
+$ python3 research/work-items/RE-004-node115-fees-function-inventory/inventory.py --write
+ },
+ "total_function_windows": {
+  "functions": 418,
+  "bytes": 446118,
+  "compared": 411,
+  "raw_equal": 77,
+  "normalized_only": 334,
+  "compared_bytes": 414934
+ }
+}
+$ verify.py
+ "negative_controls": {
+  "shift_seed_start_rejected": true,
+  "non_seed_as_M_rejected": true
+ }
+}
+exit 0

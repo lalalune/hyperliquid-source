@@ -83,3 +83,15 @@ diagnostic payloads in the rebuild, helper linkage and whole ELF remain
 open. No vtable operand in this body. No gate requested. The companion
 RE-004-account-credits-115 packet compares 0x4477930 separately,
 including the key copies before hashing and both membership probes.
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads `l1/src/qtys/impl_ntl.rs:70:1` at the add and sub alerts (operands +797 and +1098) and
+`l1/src/qtys/mod.rs:834:1` at the accumulated-total alert (+1132) of 0x4479590; both are macro invocation sites.
+The harness had both `report(0, Location::caller())` calls in `credit.rs`. They now come from `overflow_alert!`
+invocations at those lines and columns (`[path]` modules `l1/src/qtys/mod.rs` and `impl_ntl.rs`; names provisional);
+the arithmetic stays at the call sites. `replay.sh` passes `--remap-path-prefix PACKET/l1=l1`. In the built object the
+three operands resolve to impl_ntl.rs:70:1, impl_ntl.rs:70:1 and mod.rs:834:1, as in #115. bodies.bin is unchanged;
+records.json changed only in anon constant indices. `tools/panic_locations_115.py` reports 0 first-party Locations
+without harness code.

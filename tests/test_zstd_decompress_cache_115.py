@@ -117,6 +117,10 @@ def main():
     n += check("dctx size", d["size"] == 0x176F8)
     n += check("dctx 0x7638", d["fields"][0x7638] == 0x8000001)
     n += check("dctx 0x75e0", d["fields"][0x75E0] == 1)
+    n += check("dctx movups 0x75b0/0x75b8",
+               d["fields"][0x75B0] == 0 and d["fields"][0x75B8] == 0)
+    n += check("dctx movups 0x75e8/0x75f0",
+               d["fields"][0x75E8] == 0 and d["fields"][0x75F0] == 0)
     n += check("dctx last qword", d["fields"][0x176E8] == 0)
     n += check("dctx feature leaf<=6", d["fields"][0x75E4] == 0)
     n += check("unsigned maximum CPUID leaf", cpu_feature_flag(0x80000000, 0x108) == 1)
@@ -134,7 +138,8 @@ def main():
     n += check("factory vtable", h["vtable"] == 0x64D7438 + 0x10)
     n += check("factory fields", h["field_c"] == 0x2 and h["field_10"] == 0x8000)
     n += check("factory dctx", h["dctx"] is made[0])
-    n += check("factory zeroes", h["field_20"] == 0 and h["field_28"] == 0)
+    n += check("factory zeroes",
+               h["field_20"] == 0 and h["field_28"] == 0 and h["field_30"] == 0)
     n += check("factory size", h["size"] == 0x38)
     n += check("factory rejects 6", make_holder(6, 0, 0, lambda: None) is None)
     n += check("factory rejects 0x40", make_holder(0x40, 0, 0, lambda: None) is None)

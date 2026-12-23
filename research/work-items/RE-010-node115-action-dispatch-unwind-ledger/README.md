@@ -43,11 +43,25 @@ it reports registry windows added or removed since, without failing.
 
 | Status | Windows | Text bytes |
 | --- | ---: | ---: |
-| Unwind record equal | 713 | 685,517 |
-| Equal except end-of-object padding | 37 | 24,659 |
+| Unwind record equal | 725 | 695,693 |
+| Equal except end-of-object padding | 42 | 29,703 |
 | Other differences | 0 | 0 |
-| No compared unwind record | 0 | 0 |
-| **All registered action-dispatch windows including dependencies** | **750** | **710,176** |
+| No compared unwind record | 3 | 5,570 |
+| **All registered action-dispatch windows including dependencies** | **770** | **730,966** |
+
+2026-12-23 extension (last section of offline.log): the registry had 21 action-dispatch windows more and one fewer
+(0x2d55d30, now owned elsewhere) than ledger.tsv. collect.py gained --packets: it collects and compares only the named
+packets.txt lines and merges the result into the committed objects.tsv (a committed row is replaced only by a better
+result), so the 96 earlier packets need not be rebuilt. Nine packets were added to packets.txt. Of the 21 windows, 13
+have an equal record (0x285c300, 0x50a4f80, 0x50a53b0, 0x2c697a0, 0x55f52d0, 0x55f56a0, 0x2ceb570, 0x2c506f0,
+0x41d5c40, 0x3d4f490, 0x2c32660, 0x5575080, 0x5575380) and five differ only by trailing CFA nops (agent_send_asset
+0x2c33240, 0x5576840, 0x5576c90; cdeposit rate gate 0x55fbc70, 0x55fbfe0). The three dcopies 0x277eab0 (body of
+action-wire 0x26aede0) and 0x55883a0 / 0x5588670 (body of dex-registry 0x2a88380) are open: their source packets
+(RE-005-node115-action-drop-partitions, RE-007-i3920-pdi-refresh) build through external dependency and object
+directories that collect.py does not provide yet. Two packet checks fail inside collect.py and their objects were still
+compared, because binding needs a body equal to the registered window outside relocation fields:
+RE-026-i3924-two-map-wrapper --build prints FAIL: committed records.json (also outside collect.py on this main), and
+RE-006-node115-indexed-item-step --rebuild prints rebuild differs for 0x2c32660 under the -Csave-temps shim.
 
 At `f43d954ab3a8ef2b46ae7274ebef8d4aa866a83e` all 750 windows have a comparison.
 The [router cleanup experiment](../RE-010-node115-router-cleanup-ranges/) reproduces the
@@ -99,7 +113,7 @@ body equality only, so a failed packet check cannot make a record equal.
 ## Inference and next step
 
 The registered-window set is smaller in scope than the complete handler and dependency graph.
-The remaining 37 padding differences still matter for byte identity. A next check is to
+The remaining 42 padding differences and the three open dcopies still matter for byte identity. A next check is to
 compare object grouping for these copies while preserving the instruction and relocation
 checks. No behavior, identity or overall progress gate is advanced.
 
@@ -111,5 +125,6 @@ checks. No behavior, identity or overall progress gate is advanced.
     python3 research/work-items/RE-010-node115-action-dispatch-unwind-ledger/ledger.py            # check ledger.tsv
     python3 research/work-items/RE-010-node115-action-dispatch-unwind-ledger/ledger.py --refresh  # rewrite from registry
     python3 research/work-items/RE-010-node115-action-dispatch-unwind-ledger/collect.py           # compile, compare, objects.tsv (then --refresh)
+    python3 research/work-items/RE-010-node115-action-dispatch-unwind-ledger/collect.py --packets NAME...  # only those lines, merged
     make fde-index                                                                                # event-unwind needs it
     python3 tools/run_tests.py --only tests/test_action_dispatch_unwind_ledger_115.py

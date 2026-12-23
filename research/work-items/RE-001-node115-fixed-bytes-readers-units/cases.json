@@ -1,0 +1,50 @@
+{
+ "auto_readme": {
+  "title": "RE-001 #11389 #3929: functions of node #115 from the fixed-bytes-readers harness at other codegen-unit counts",
+  "issues": "#11389, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "stream-u2": {
+   "manifest": "../RE-001-node115-fixed-bytes-readers/harness/Cargo.toml",
+   "package": "fixed_bytes",
+   "target": "stream",
+   "cargo": [
+    "--bin",
+    "stream"
+   ],
+   "units": 2
+  }
+ },
+ "bindings": {
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE10peek_errorCs[0-9A-Za-z]+_6stream(\\.llvm\\.\\d+)?$": "0x3ef1a90",
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE13parse_integerCs[0-9A-Za-z]+_6stream(\\.llvm\\.\\d+)?$": "0x3ef2440",
+  "^_RINvXNvXs_NtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5serdeINtNtBa_5fixed10FixedBytesKpENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeINtB3_12FixedVisitorKj14_ENtB1o_7Visitor9visit_seqINtNtCs[0-9A-Za-z]+_10serde_json2de9SeqAccessNtNtB3c_4read7StrReadEECs[0-9A-Za-z]+_6stream(\\.llvm\\.\\d+)?$": "0x3d466a0",
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE7end_seqCs[0-9A-Za-z]+_6stream(\\.llvm\\.\\d+)?$": "0x3ef3560",
+  "^_ZN68_\\$LT\\$serde_json\\.\\.read\\.\\.StrRead\\$u20\\$as\\$u20\\$serde_json\\.\\.read\\.\\.Read\\$GT\\$9parse_str17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c56b60",
+  "^_RINvXNvXs_NtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5serdeINtNtBa_5fixed10FixedBytesKpENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeINtB3_12FixedVisitorKj14_ENtB1o_7Visitor9visit_strNtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorECs[0-9A-Za-z]+_6stream(\\.llvm\\.\\d+)?$": "0x3d47750",
+  "^_RINvYINtNvXs_NtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5serdeINtNtBd_5fixed10FixedBytesKpENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserialize12FixedVisitorKj14_ENtB1r_7Visitor18visit_borrowed_strNtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorECs[0-9A-Za-z]+_6stream(\\.llvm\\.\\d+)?$": "0x3d3c370",
+  "^_ZN66_\\$LT\\$serde_json\\.\\.error\\.\\.Error\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Error\\$GT\\$12invalid_type17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c54bd0",
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE7end_mapCs[0-9A-Za-z]+_6stream(\\.llvm\\.\\d+)?$": "0x3ef34a0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorECs[0-9A-Za-z]+_6stream(\\.llvm\\.\\d+)?$": "0x3d580e0",
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE5errorCs[0-9A-Za-z]+_6stream(\\.llvm\\.\\d+)?$": "0x3ef3450",
+  "^_rjem_je_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvMs0_NtCs[0-9A-Za-z]+_10serde_json5errorNtB6_5Error12fix_positionNCNvMs3_NtB8_2deINtB1b_12DeserializerNtNtB8_4read7StrReadE12fix_position0ECs[0-9A-Za-z]+_6stream(\\.llvm\\.\\d+)?$": "0x4671240",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtNtCs[0-9A-Za-z]+_3std2io5error5ErrorECs[0-9A-Za-z]+_6stream(\\.llvm\\.\\d+)?$": "0x3d57fc0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultINtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5fixed10FixedBytesKj100_ENtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorEECs[0-9A-Za-z]+_6stream(\\.llvm\\.\\d+)?$": "0x3d54c70",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x3d41ee0",
+   "build": "stream-u2",
+   "symbol": "^_RINvXs_NtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5serdeINtNtB7_5fixed10FixedBytesKj14_ENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB2p_4read7StrReadEECs[0-9A-Za-z]+_6stream(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloy_primitives::bits::fixed::FixedBytes<20> as serde_core::de::Deserialize>::deserialize::<&mut serde_",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

@@ -16,6 +16,11 @@ use exchange::{
 use std::collections::{BTreeMap, BTreeSet};
 
 const VECTORS: &str = include_str!("data/distribute_funding_115.tsv");
+/// The same cases run on to the end of the phase 0x54aa9df with the
+/// settlement 0x44770f0 and 0x51fc8f0 cut at their entries: the inputs,
+/// `=>`, the calls in order, each sample entry as key:capacity:length
+/// after the phase, and the byte-lock sites passed.
+const THROUGH: &str = include_str!("data/distribute_funding_through_115.tsv");
 
 fn hex(s: &str) -> u64 {
     u64::from_str_radix(s, 16).unwrap()
@@ -157,4 +162,99 @@ fn edited_distribute_vectors_are_detected() {
     let mut case = parse(VECTORS.lines().next().unwrap());
     case.rates[0].1 ^= 1;
     assert_ne!(run(&case).0, case.rates);
+}
+
+/// Settlement calls and the sample vectors after the phase.
+fn run_through(case: &Case) -> (usize, BTreeMap<u64, usize>) {
+    let mut ex = Exchange::new();
+    let main = DexMetadata::Main {
+        asset_to_recent_oi: vec![],
+        override_max_oi_per_second: vec![],
+        reset_recent_oi_bucket_guard: Default::default(),
+        assets_at_open_interest_cap: Default::default(),
+    };
+    let ch = PerpDexClearinghouse {
+        funding_samples: case.samples.clone(),
+        ..Default::default()
+    };
+    ex.dex_registry.register_main(main, ch).unwrap();
+    let mut bucket = Bucket {
+        interval_ms: 1000.try_into().unwrap(),
+        last_bucket: 0,
+    };
+    let rows = [FundingRow {
+        group: Group(case.dex),
+        item_count: case.count,
+        exclusions: &case.excluded,
+        config: Config {
+            baselines: &case.interest,
+            correction_bounds: &case.clamp,
+            default_correction_bound: case.default,
+            multipliers: &case.mult,
+        },
+    }];
+    let mut calls = 0;
+    ex.begin_block_with_funding(1, 43_200_000, &mut bucket, &rows, |_, _, _| {
+        calls += 1;
+        Ok::<_, ()>(())
+    })
+    .unwrap()
+    .unwrap();
+    let ch = &ex.dex_registry.get(Pdi(0)).unwrap().clearinghouse;
+    let lengths = ch.funding_samples.iter().map(|(k, v)| (*k, v.len())).collect();
+    (calls, lengths)
+}
+
+/// Through lines whose settlement count or sample vectors differ from Rust.
+fn through_failures(text: &str) -> (usize, Vec<String>) {
+    let mut cases = 0;
+    let mut failed = vec![];
+    for line in text.lines() {
+        let f: Vec<&str> = line.split(' ').collect();
+        assert_eq!((f.len(), f[8]), (12, "=>"), "{line}");
+        let case = parse(&format!("{} => - -", f[..8].join(" ")));
+        // One dex row: the target settles it once (dex row +0x0), then
+        // calls 0x51fc8f0 once.
+        let settles = f[9].split(';').filter(|c| c.starts_with("settle:")).count();
+        let mut target = BTreeMap::new();
+        if f[10] != "-" {
+            for e in f[10].split(',') {
+                let p: Vec<&str> = e.split(':').collect();
+                let key: u64 = p[0].parse().unwrap();
+                // The capacity is the one the world built (input length, at least 1).
+                let cap: usize = p[1].parse().unwrap();
+                assert_eq!(cap, case.samples[&key].len().max(1), "capacity {line}");
+                target.insert(key, p[2].parse::<usize>().unwrap());
+            }
+        }
+        if run_through(&case) != (settles, target) {
+            failed.push(line.to_owned());
+        }
+        cases += 1;
+    }
+    (cases, failed)
+}
+
+#[test]
+fn distribute_funding_phase_end_matches_the_target() {
+    let (cases, failed) = through_failures(THROUGH);
+    assert_eq!(cases, 49);
+    assert!(failed.is_empty(), "{failed:#?}");
+    // Every case with samples had nonzero input lengths somewhere.
+    assert!(THROUGH.lines().filter(|l| l.split(' ').nth(10) != Some("-")).count() > 40);
+}
+
+#[test]
+fn edited_through_vectors_are_detected() {
+    // A sample length left at 1, and a second settlement call.
+    let row = THROUGH.lines().position(|l| l.split(' ').nth(10) != Some("-")).unwrap();
+    for (from, to) in [(":0 0x54aa", ":1 0x54aa"), (";after:", ";settle:+0x0:0;after:")] {
+        let edited: Vec<String> = THROUGH
+            .lines()
+            .enumerate()
+            .map(|(i, l)| if i == row { l.replacen(from, to, 1) } else { l.to_owned() })
+            .collect();
+        let (_, failed) = through_failures(&(edited.join("\n") + "\n"));
+        assert_eq!(failed.len(), 1, "{from}");
+    }
 }

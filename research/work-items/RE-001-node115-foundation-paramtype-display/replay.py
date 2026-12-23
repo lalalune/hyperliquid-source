@@ -7,6 +7,7 @@ replay.py --control BUILD         the by-value <ParamType as Display>::fmt contr
 """
 from pathlib import Path
 import argparse
+from copy import deepcopy
 import hashlib
 import importlib.util
 import json
@@ -50,13 +51,15 @@ def record(model, models, image, start, end):
     fixed = {f["offset"] + j for f in model["fields"] for j in range(4)}
     return dict(start=start, end=end, role=ROLE, target_body_sha256=digest(code), source_body_sha256=digest(body),
                 raw_equal=sum(a == b for a, b in zip(code, body)), outside=len(body) - len(fixed), callees=callees,
-                relocations=[dict(offset=f["offset"], type=f["kind"], addend=f["addend"]) for f in model["fields"]])
+                relocations=[dict(offset=f["offset"], type=f["kind"], addend=f["addend"]) for f in model["fields"]],
+                source_offset=0)
 
 
 def recheck(proof, image):
     m = proof["model"]
     require([(r["start"], r["end"]) for r in proof["records"]] == WINDOWS, "windows")
     for r in proof["records"]:
+        require(r.get("source_offset") == 0, "shared body offset")
         start, end = r["start"], r["end"]
         code = image.read(start, end - start, ".text")
         edges = match(m, code, start, image)
@@ -64,6 +67,29 @@ def recheck(proof, image):
         require({(a, b) for a, b in edges} == {(c["role"], c["target"]) for c in r["callees"]}, "callees")
         require((digest(code), digest(bytes.fromhex(m["body"]))) == (r["target_body_sha256"], r["source_body_sha256"]),
                 "digests")
+
+
+WRITER = "<Writer>::write_for_abi"
+WRITER_START = 0x169d050
+
+
+def writer_matches(model, image):
+    """The writer changes with the codegen partition even when the caller does not."""
+    code = image.read(WRITER_START, image.fdes[WRITER_START] - WRITER_START, ".text")
+    require(model["role"] == WRITER and len(code) == 1137, "writer FDE")
+    return len(model["body"]) == 2 * len(code) and match(model, code, WRITER_START, image) is not None
+
+
+def writer_check(proof, model, writers, image):
+    # records.json was written last by the single-unit build. Keep that observation intact.
+    units, = [k for k, v in writers.items() if v == model]
+    hit = writer_matches(model, image)
+    require(hit == (units == "16"), "writer comparison")
+    expected = deepcopy(proof)
+    edge, = [c for c in expected["records"][0]["callees"] if c["role"] == WRITER]
+    require(edge["target"] == WRITER_START and edge["equal"] is False, "recorded writer edge")
+    edge["equal"] = hit
+    return expected
 
 
 def main():
@@ -88,14 +114,27 @@ def main():
             print("control", build.name, "length", len(body), "bytes differing outside relocations", len(diff),
                   "first at", hex(diff[0]) if diff else None)
         return
-    for build in args.builds:
+    writers = json.loads((HERE / "writer-models.json").read_bytes())
+    require(set(writers) == {"1", "16"}, "writer partitions")
+    if args.write:
+        require(len(args.builds) == 2, "supply the 16-unit and single-unit builds")
+    retained = None if args.write else json.loads(records.read_bytes())
+    for units, writer in writers.items():
+        require(writer_matches(writer, image) == (units == "16"), "writer comparison")
+        print("writer", units, "CGUs", len(writer["body"]) // 2, "bytes, match", writer_matches(writer, image))
+    for build in reversed(args.builds):
         m, models = model_of(build)
         proof = dict(target_sha256=SHA, model=m, records=[record(m, models, image, a, b) for a, b in WINDOWS])
         print(build.name, "length", len(bytes.fromhex(m["body"])), "matches", len(WINDOWS), "windows")
+        writer, = [x for x in models if x["role"] == WRITER]
         if args.write:
-            records.write_text(json.dumps(proof, separators=(",", ":")) + "\n")
-            bodies.write_bytes(bytes.fromhex(m["body"]))
-        require(json.loads(records.read_bytes()) == proof, "packet drift")
+            require(writer == writers["1" if retained is None else "16"], "build order")
+            if retained is None:
+                retained = proof
+        require(proof == writer_check(retained, writer, writers, image), "packet drift")
+    if args.write:
+        records.write_text(json.dumps(retained, separators=(",", ":")) + "\n")
+        bodies.write_bytes(bytes.fromhex(retained["model"]["body"]))
     proof = json.loads(records.read_bytes())
     require(bodies.read_bytes() == bytes.fromhex(proof["model"]["body"]), "bodies drift")
     recheck(proof, image)

@@ -33,18 +33,19 @@ owners-table verdict, and [summary.json](summary.json) holds the totals.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 167 | 190,211 | 167 (10 raw-equal) |
+| A registered | 168 | 190,369 | 168 (10 raw-equal) |
 | B own-location | 15 | 82,642 | 0 |
 | B closure-body | 2 | 15,472 | 0 |
 | C private callee | 12 | 12,223 | 0 |
-| **Counted** | **196** | **300,548** | **167** |
+| **Counted** | **197** | **300,706** | **168** |
 | library, only evm-rpc callers | 12 | 43,112 | not counted |
 | open | 3 | 4,321 | not counted |
 
-`total_function_windows` for evm-rpc is 196. 167 are compared (190,211 B): 10 raw-equal and 157 equal
+`total_function_windows` for evm-rpc is 197. 168 are compared (190,369 B): 10 raw-equal and 158 equal
 outside relocation fields. 29 functions (110,337 B) are not compared; on the third rerun the 6 registered
 windows 0x173fb60, 0x1740070, 0x17404d0, 0x1740580, 0x17433f0 and 0x2dd79c0 became compared after the
-catalogue byte-coverage.json listed them. Registered windows with a
+catalogue byte-coverage.json listed them. The fourth rerun adds 0x16bff00 (158 B, registered by
+[RE-012 agy transport evmrpc b1](../RE-012-node115-agy-transport-evmrpc-b1/README.md) as an evm-rpc window). Registered windows with a
 `dependency` tag are not counted (on 2026-12-23 the alloy/ruint readers 0x1e5e8e0, 0x29a0530, 0x29aec70
 and 0x29fee40 got the tag `vendored-crates`, and the revm-database CacheDB windows 0x294e890 and
 0x2950340 got it on the second rerun). The 15 B rows are the uncompared

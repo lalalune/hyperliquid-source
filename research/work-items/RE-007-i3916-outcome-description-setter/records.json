@@ -1,0 +1,181 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "outcome_description_setter",
+      "component": "risk",
+      "start": 62949648,
+      "end": 62949983,
+      "symbol": "set_outcome_description",
+      "source_sha256": "e1d3fbbe41821b5447ed8e1be4cb9baf6f556ddb5c3dfc686658189699aa68e2",
+      "target_body_sha256": "f61dc89cfae4ddb04a9e805e6cafdcbabedba79ebb81a58a5fdb0b3b957639fe",
+      "raw_equal": 293,
+      "non_relocation_equal": 290,
+      "differing_offsets": [
+        92,
+        93,
+        94,
+        109,
+        110,
+        183,
+        184,
+        185,
+        186,
+        187,
+        188,
+        189,
+        190,
+        191,
+        192,
+        193,
+        194,
+        195,
+        219,
+        220,
+        221,
+        222,
+        242,
+        243,
+        244,
+        245,
+        283,
+        284,
+        285,
+        286,
+        298,
+        299,
+        300,
+        301,
+        323,
+        324,
+        325,
+        326,
+        331,
+        332,
+        333,
+        334
+      ],
+      "callers": [],
+      "caller_fdes": [
+        [
+          46504288,
+          46512832
+        ],
+        [
+          89980560,
+          89989104
+        ],
+        [
+          89989104,
+          89997648
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 108,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 183,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 219,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 242,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 283,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 298,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 323,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 331,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 92,
+          "source": "<indexmap::map::IndexMap<u64, exch::Outcome>>::hash::<u64>",
+          "target": "direct call to FDE 47172c0..4717433"
+        },
+        {
+          "offset": 108,
+          "source": "<indexmap::map::core::IndexMapCore<u64, exch::Outcome>>::get_index_of::<u64>",
+          "target": "direct call to FDE 3ed2280..3ed2374"
+        },
+        {
+          "offset": 183,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 219,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 242,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 283,
+          "source": "loc:/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+          "target": "Location 6493b48: /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:820:30"
+        },
+        {
+          "offset": 298,
+          "source": "core::panicking::panic_bounds_check",
+          "target": "GOT 64df620 -> RELATIVE 1680cbf (FDE start)"
+        },
+        {
+          "offset": 323,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 331,
+          "source": "_Unwind_Resume",
+          "target": "PLT stub 63f0a50 -> GOT 64ee178 JUMP_SLOT _Unwind_Resume"
+        }
+      ],
+      "data_hex": {
+        "283": "3900000000000000340300001e000000"
+      }
+    }
+  ]
+}

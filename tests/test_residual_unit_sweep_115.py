@@ -65,5 +65,13 @@ class BulkPushLayouts(Packet, unittest.TestCase):
     name = "RE-001-node115-btree-bulk-push-layouts"
 
 
+class ServerCrates(Packet, unittest.TestCase):
+    name = "RE-001-node115-server-crate-bodies"
+
+
+class CloneLayouts(Packet, unittest.TestCase):
+    name = "RE-001-node115-btree-clone-layouts"
+
+
 if __name__ == "__main__":
     unittest.main()

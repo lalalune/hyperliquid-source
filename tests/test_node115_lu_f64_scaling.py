@@ -53,8 +53,7 @@ class LuF64ScalingTests(unittest.TestCase):
 
     def test_corrupt_body_table_record_and_calls_rejected(self):
         with tempfile.TemporaryDirectory() as folder:
-            # The verifier takes only its own packet name, on a real path.
-            packet = Path(folder).resolve() / subject.SLUG
+            packet = Path(folder) / subject.SLUG
             shutil.copytree(subject.PACKET, packet)
             with patch.object(subject, 'PACKET', packet):
                 records = packet / 'records.json'

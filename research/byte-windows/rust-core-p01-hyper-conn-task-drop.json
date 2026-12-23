@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-p01hconntask-2abe9d0",
+   "label": "core::ptr::drop_in_place::<futures_util Map<MapErr<hyper 0.14 client::conn::Connection<MaybeHttpsStream<TcpStream>, Body>, Client::connect_to closure>, closure>> drop glue: tag <= 2 tail-calls the ProtoClient drop 0x2aa35a0; drop slot of the 504-byte dyn Future vtable 0x64491a0 whose poll is the outer Map::poll 0x2b73060",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 44820944,
+   "end": 44820954,
+   "target_body_sha256": "06fb4d370334fa98fe5ccfbdf39eb1f2f1ff64c19defd67aff8f317df976e21a",
+   "source": {
+    "path": "research/work-items/RE-002-i11390-p01-hyper-conn-task-drop/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 10,
+    "body_sha256": "ea9d68a03cb084a5c3f21886e3a86652745124d434dbdb3be43a4df9d4edae1a"
+   },
+   "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (RE-002-node115-part-vendored-crates-13-hyper-conn-map harness, codegen-units 16)",
+   "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with a compiled body; the relocation field resolves equal",
+   "evidence": "research/work-items/RE-002-i11390-p01-hyper-conn-task-drop/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11390-p01-hyper-conn-task-drop/windows.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

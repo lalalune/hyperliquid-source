@@ -729,6 +729,9 @@ pub struct HandlerContext {
     pub trailing_stop_enabled: bool,
     /// Native token supply inputs for the proposal gate at 0x2484923.
     pub proposal_supply: Option<crate::governance::ProposalSupply>,
+    /// Kind-zero report at 0x3c48404 when the final staking deduction
+    /// exceeds the remaining proposal supply. Earlier floors are silent.
+    pub report_proposal_supply_underflow: Option<fn()>,
     /// Exchange +0x28 and +8 when the event tag is 1, absent for other tags.
     pub event_words: Option<[u64; 2]>,
     /// Per-user category counts from 0x2c58c70 with its fourth argument zero.
