@@ -36,12 +36,9 @@ pub fn apply(q: &Quote, asset: usize) -> Result<(usize, NonZeroU64), L1Err> {
     record(q, asset)
 }
 
-fn digits(m: &PerpMeta, asset: usize) -> u8 {
-    let row = (asset / 10_000 == m.pdi && asset % 10_000 < m.infos.len())
-        .then(|| &m.infos[asset % 10_000])
-        .unwrap();
-    6 - row.sz_decimals
-}
+#[path = "l1/src/perp_meta.rs"]
+mod perp_meta;
+use perp_meta::digits;
 
 #[cfg(test)]
 mod controls;
