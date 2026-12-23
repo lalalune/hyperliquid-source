@@ -24,7 +24,7 @@ class SpotStateDrop(unittest.TestCase):
     def test_records(self):
         data = json.loads((PACKET / "records.json").read_text())
         self.assertEqual((data["target_sha256"], data["captured_binary_executed"]), (TARGET, False))
-        self.assertEqual((len(data["records"]), sum(r["end"] - r["start"] for r in data["records"])), (3, 10806))
+        self.assertEqual((len(data["records"]), sum(r["end"] - r["start"] for r in data["records"])), (5, 14782))
         for record in data["records"]:
             self.assertLessEqual({f["outcome"] for f in record["resolution"]}, {"equal", "stand-in", "registered"})
 
@@ -32,7 +32,7 @@ class SpotStateDrop(unittest.TestCase):
         run = subprocess.run([sys.executable, "-B", str(PACKET / "tools/packet.py"), str(PACKET), "--check"],
                              capture_output=True, text=True, cwd=ROOT)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-        self.assertIn("3 functions, 10806 bytes", run.stdout)
+        self.assertIn("5 functions, 14782 bytes", run.stdout)
         self.assertIn("0 differences outside", run.stdout)
 
 
