@@ -45,11 +45,18 @@ impl<E, C, N, F: FnMut(N)> Drop for Pending<'_, E, C, N, F> {
         let Some(release) = &mut self.release else {
             return;
         };
-        for descriptor in core::mem::take(&mut self.prepared.descriptors) {
-            drop(descriptor.name);
-            release(descriptor.native);
-            drop(descriptor.retained);
-        }
+        release_descriptors(core::mem::take(&mut self.prepared.descriptors), release);
+    }
+}
+
+fn release_descriptors<E, C, N>(
+    descriptors: Vec<FamilyDescriptor<E, C, N>>,
+    mut release: impl FnMut(N),
+) {
+    for descriptor in descriptors {
+        drop(descriptor.name);
+        release(descriptor.native);
+        drop(descriptor.retained);
     }
 }
 
@@ -82,6 +89,52 @@ impl<E, C, N> PreparedFamilies<E, C, N> {
         release: impl FnMut(N),
     ) -> Self {
         let retained = base.clone().into_family_records(&descriptors).collect();
+        Self::finish(retained, descriptors, create_options, release)
+    }
+
+    /// #115 open_cf before the plain/named split. Directory creation sees
+    /// original Unix path bytes. Pass the returned C string to native open,
+    /// and the original path to open_database for the result's path copy.
+    /// The directory callback supplies a displayed error on failure.
+    /// Directory and release callbacks must not unwind.
+    pub fn prepare_at(
+        base: &RetainedOptions<E, C>,
+        descriptors: Vec<FamilyDescriptor<E, C, N>>,
+        path: &[u8],
+        directory: impl FnOnce(&[u8], u32, bool) -> Result<(), String>,
+        create_options: impl FnOnce() -> Option<N>,
+        release: impl FnMut(N),
+    ) -> Result<(CString, Self), String> {
+        let retained = base.clone().into_family_records(&descriptors).collect();
+        let converted = CString::new(String::from_utf8_lossy(path).as_bytes())
+            .map_err(|error| alloc::format!("Failed to convert path to CString: {error}"))
+            .and_then(|name| {
+                directory(path, 0o777, true).map_err(|error| {
+                    alloc::format!("Failed to create RocksDB directory: `{error}`.")
+                })?;
+                Ok(name)
+            });
+        match converted {
+            Ok(name) => Ok((
+                name,
+                Self::finish(retained, descriptors, create_options, release),
+            )),
+            Err(error) => {
+                // Both early returns reach 0x3d5f03f after the saved
+                // records have been released, before default insertion.
+                drop(retained);
+                release_descriptors(descriptors, release);
+                Err(error)
+            }
+        }
+    }
+
+    fn finish(
+        retained: Vec<RetainedOptions<E, C>>,
+        descriptors: Vec<FamilyDescriptor<E, C, N>>,
+        create_options: impl FnOnce() -> Option<N>,
+        release: impl FnMut(N),
+    ) -> Self {
         if !descriptors.is_empty() && !descriptors.iter().any(|d| d.name == "default") {
             let mut prepared = Self {
                 retained,
