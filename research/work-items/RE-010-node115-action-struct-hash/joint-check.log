@@ -1,0 +1,158 @@
+RE-010 #3912, base c5bc43f2b609d47851be37a82bf578df5a773cb6
+python3 -B research/work-items/RE-010-node115-action-struct-hash/compare_signers.py
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x14cef90 493/561 raw, 493 fixed, 17 RELA, 64 LSDA, 8abd98f35c4972133eb1f240cfa1ef84d0b3fcb614089a748387fb5628d1a974
+0x1536a90 1183/1247 raw, 1183 fixed, 16 RELA, 0 LSDA, f2d0c48fdb6424ab2a498f9929b530b108103d1d819108d57298f0544e74ea37
+0x36aadf0 259/286 raw, 258 fixed, 7 RELA, 20 LSDA, 1f336a5d99cd928767e36391ecea1faf73b658e3b31fead2146bbd1d2eb408d2
+0x3bc9b20 1196/1326 raw, 1190 fixed, 34 RELA, 112 LSDA, 0a88543eaddc39f02111a88acd76fccd52dbb2e4d6288f8182b1983491149990
+SendMultiSig literals (section offset, length) [(0, 23), (199, 15), (0, 16), (0, 21), (0, 5)]
+0x3bca050 556/636 raw, 548 fixed, 22 RELA, 68 LSDA, bbef4fe32a11c666bfcb5d45543064d9519327f6def2001d8a9d2579e71658f5
+0x3d38530 311/325 raw, 309 fixed, 4 RELA, 0 LSDA, 001d91da61b812b2d78c4cbb427869a7f898dcb5bafde1e004ec980bf4fc9dd4
+0x41c5490 838/852 raw, 836 fixed, 4 RELA, 16 LSDA, a5714730744ca9b5db8faf9e66d4484a6ca98b80cd5ae915e7dbb59c576fce90
+0x421bb70 1202/1300 raw, 1196 fixed, 26 RELA, 76 LSDA, 17689cb7b678be3c0a4da38f8a42415a5e70b22e337993b3a49e8a2d2b773d39
+0x46e1cb0 1226/1380 raw, 1220 fixed, 40 RELA, 88 LSDA, ed94250917d3f17056f3be26e8c839a107eacfcdb134a81110759b83851fe40d
+0x46e2460 480/564 raw, 476 fixed, 22 RELA, 48 LSDA, b43380b9bd79d3c5e34dc74dd2211b3438ba9341b32dc552761712f57854eda9
+0x14cef90 493/561 raw, 493 fixed, 17 RELA, 64 LSDA, 8abd98f35c4972133eb1f240cfa1ef84d0b3fcb614089a748387fb5628d1a974
+0x1536a90 1183/1247 raw, 1183 fixed, 16 RELA, 0 LSDA, f2d0c48fdb6424ab2a498f9929b530b108103d1d819108d57298f0544e74ea37
+0x36aadf0 259/286 raw, 258 fixed, 7 RELA, 20 LSDA, 1f336a5d99cd928767e36391ecea1faf73b658e3b31fead2146bbd1d2eb408d2
+0x3bc9b20 1196/1326 raw, 1190 fixed, 34 RELA, 112 LSDA, 0a88543eaddc39f02111a88acd76fccd52dbb2e4d6288f8182b1983491149990
+SendMultiSig literals (section offset, length) [(0, 23), (199, 15), (0, 16), (0, 21), (0, 5)]
+0x3bca050 556/636 raw, 548 fixed, 22 RELA, 68 LSDA, bbef4fe32a11c666bfcb5d45543064d9519327f6def2001d8a9d2579e71658f5
+0x3d38530 311/325 raw, 309 fixed, 4 RELA, 0 LSDA, 001d91da61b812b2d78c4cbb427869a7f898dcb5bafde1e004ec980bf4fc9dd4
+0x41c5490 838/852 raw, 836 fixed, 4 RELA, 16 LSDA, a5714730744ca9b5db8faf9e66d4484a6ca98b80cd5ae915e7dbb59c576fce90
+0x421bb70 1202/1300 raw, 1196 fixed, 26 RELA, 76 LSDA, 17689cb7b678be3c0a4da38f8a42415a5e70b22e337993b3a49e8a2d2b773d39
+0x46e1cb0 1226/1380 raw, 1220 fixed, 40 RELA, 88 LSDA, ed94250917d3f17056f3be26e8c839a107eacfcdb134a81110759b83851fe40d
+0x46e2460 480/564 raw, 476 fixed, 22 RELA, 48 LSDA, b43380b9bd79d3c5e34dc74dd2211b3438ba9341b32dc552761712f57854eda9
+field link 1 0x36aadf0 rejected 270 vs 286
+field link 1 0x421bb70 rejected 1288 vs 1300
+field link 1 0x46e1cb0 rejected 1354 vs 1380
+field link 1 0x14cef90 rejected 555 vs 561
+field link 1 0x41c5490 rejected 788 vs 852
+field link 2 0x36aadf0 rejected 270 vs 286
+field link 2 0x421bb70 rejected 1288 vs 1300
+field link 2 0x46e1cb0 rejected 1354 vs 1380
+field link 2 0x14cef90 rejected 555 vs 561
+field link 2 0x41c5490 rejected 788 vs 852
+Two standard links, 10 first-party bodies, all 192 shifted destinations rejected per link
+Compared the default build results with the two fresh links from registry-check.log. Identical output.
+Initial failure with a uniform -4 addend
+FAIL: test_relocation_destinations_and_complete_callees (tests.test_action_wire_signer_entries_115.SignerEntries.test_relocation_destinations_and_complete_callees)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_action_wire_signer_entries_115.py", line 105, in test_relocation_destinations_and_complete_callees
+    self.assertEqual(f['addend'], -4)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 4 != -4
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.187s
+
+FAILED (failures=1)
+make catalogue before the missing runtime pins (excerpt)
+  File "tools/byte_progress.py", line 390, in load_coverage
+    require(item['evidence'] in pinned, 'Comparison evidence must be hash-pinned')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tools/byte_progress.py", line 19, in require
+    raise ValueError(message)
+ValueError: Comparison evidence must be hash-pinned
+make: *** [Makefile:30: catalogue] Error 1
+(cd research/work-items/RE-012-node115-small-bodies-03 && sha256sum -c MANIFEST.sha256)
+python3 -B research/work-items/RE-012-node115-small-bodies-03/verify.py --controls
+README.md: OK
+bodies.bin: OK
+cases.json: OK
+harness/Cargo.lock: OK
+harness/Cargo.toml: OK
+harness/src/main.rs: OK
+harness/src/reserved.rs: OK
+harness/src/serve.rs: OK
+harness/src/tests.rs: OK
+offline.log: OK
+records.json: OK
+verify.py: OK
+0x421a740 362 bytes 338 raw equal 6 fields 0 lsda
+0x2a9fee0 122 bytes 109 raw equal 5 fields 16 lsda
+verified 2 functions 484 bytes
+controls rejected: 11
+make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+python3 -B -m unittest -v tests/test_action_wire_i3912_remaining_relocations_115.py tests/test_action_wire_i3912_relocations_wave1_115.py tests/test_action_wire_low_wave1_withdrawal_115.py tests/test_action_wire_owned_inventory_115.py tests/test_action_wire_function_inventory_115.py tests/test_revm_borrow_probe_scan_115.py
+test_committed_artifacts_match_fresh_blind_derivation (tests.test_action_wire_i3912_remaining_relocations_115.ActionWireRemainingRelocationsTests.test_committed_artifacts_match_fresh_blind_derivation) ... ok
+test_negative_controls_shift_bitflip_and_wrong_digest (tests.test_action_wire_i3912_remaining_relocations_115.ActionWireRemainingRelocationsTests.test_negative_controls_shift_bitflip_and_wrong_digest) ... ok
+test_staged_byte_progress_load_coverage_passes (tests.test_action_wire_i3912_remaining_relocations_115.ActionWireRemainingRelocationsTests.test_staged_byte_progress_load_coverage_passes) ... ok
+test_live_replay_rejects_withdrawn_placed_source (tests.test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_live_replay_rejects_withdrawn_placed_source) ... ok
+test_manifest_and_hygiene (tests.test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_manifest_and_hygiene) ... ok
+test_post_promotion_safe_staged_byte_progress_coverage (tests.test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_post_promotion_safe_staged_byte_progress_coverage) ... ok
+test_schema_zero_peeking_and_negative_controls (tests.test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_schema_zero_peeking_and_negative_controls) ... ok
+test_empty_placement_claim (tests.test_action_wire_low_wave1_withdrawal_115.WithdrawalTests.test_empty_placement_claim) ... ok
+test_extent (tests.test_action_wire_low_wave1_withdrawal_115.WithdrawalTests.test_extent) ... ok
+test_mutated_operand_even_with_rehashed_source (tests.test_action_wire_low_wave1_withdrawal_115.WithdrawalTests.test_mutated_operand_even_with_rehashed_source) ... ok
+test_partition (tests.test_action_wire_low_wave1_withdrawal_115.WithdrawalTests.test_partition) ... ok
+test_replay (tests.test_action_wire_low_wave1_withdrawal_115.WithdrawalTests.test_replay) ... ok
+test_count_only_independently_classified_functions (tests.test_action_wire_owned_inventory_115.OwnedInventory.test_count_only_independently_classified_functions) ... ok
+test_payload_field_visitors_moved (tests.test_action_wire_owned_inventory_115.OwnedInventory.test_payload_field_visitors_moved) ... ok
+test_rebuild_and_controls (tests.test_action_wire_owned_inventory_115.OwnedInventory.test_rebuild_and_controls) ... ok
+test_manifest (tests.test_action_wire_function_inventory_115.ActionWireFunctionInventory115Test.test_manifest) ... ok
+test_progress_denominator_matches_inventory (tests.test_action_wire_function_inventory_115.ActionWireFunctionInventory115Test.test_progress_denominator_matches_inventory) ... ok
+test_verify_against_binary (tests.test_action_wire_function_inventory_115.ActionWireFunctionInventory115Test.test_verify_against_binary) ... ok
+test_comparison (tests.test_revm_borrow_probe_scan_115.RevmBorrowProbeTests.test_comparison) ... ok
+test_registered_rows (tests.test_revm_borrow_probe_scan_115.RevmBorrowProbeTests.test_registered_rows) ... ok
+test_tampering_is_rejected (tests.test_revm_borrow_probe_scan_115.RevmBorrowProbeTests.test_tampering_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 374.051s
+
+OK
+PASS #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301: 74 withdrawn windows / 100206 bytes / 879 placed fields
+Initial first-party census failure before checking six new residuals (5c2044a8b61)
+FAIL: test_registry_registers_first_party_windows_separately_from_dependencies (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_first_party_byte_census_115.py", line 282, in test_registry_registers_first_party_windows_separately_from_dependencies
+    self.assertTrue(all(r['relocation_qualified'] for r in fp_rows
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        if r is not greeting and r['start'] not in ip_failures
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        and r['start'] not in near_misses and r['start'] not in risk_candidates
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        and r['start'] not in later_partials and r['start'] not in other_partials))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 17 tests in 133.113s
+
+FAILED (failures=1)
+First-party rows checked against node #115 (residual SHA-256 and first twelve positions)
+0x2c51ab0 node115-re006-oblink4-2c51ab0 assets 1132 1080 52 5 c79f61ba9052c32d5c2c22ba3fb6cc3bff73d7fff0e183574bcac83d2d24a6c1 [13, 645, 699, 706, 708]
+0x55c1110 node115-re006-oblink4-55c1110 assets 1132 1082 52 5 c79f61ba9052c32d5c2c22ba3fb6cc3bff73d7fff0e183574bcac83d2d24a6c1 [13, 645, 699, 706, 708]
+0x55c1580 node115-re006-oblink4-55c1580 assets 1132 1082 52 5 c79f61ba9052c32d5c2c22ba3fb6cc3bff73d7fff0e183574bcac83d2d24a6c1 [13, 645, 699, 706, 708]
+0x55a22c0 node115-exchange-user-state-snapshot-55a22c0 exchange 655 605 48 11 62241c2b5004f0f28f05bdd2aca2ea8208eabdb58bb99328233d8f20e7ab87db [12, 300, 301, 422, 430, 438, 439, 446, 564, 591, 601]
+0x55a2550 node115-exchange-user-state-snapshot-55a2550 exchange 655 605 48 11 62241c2b5004f0f28f05bdd2aca2ea8208eabdb58bb99328233d8f20e7ab87db [12, 300, 301, 422, 430, 438, 439, 446, 564, 591, 601]
+0x38cca40 node115-dex-book-ctor-38cca40 dex-registry 477 408 43 29 3019579e4d38d7847d84632cb5f7f93616895d0e7491f0d8dd36b755304db00f [13, 16, 349, 350, 351, 352, 353, 356, 357, 358, 359, 360]
+python3 -B -m unittest -v tests/test_first_party_byte_census_115.py tests/test_action_wire_signer_entries_115.py
+test_btree_ancestor_repair_and_cleanup_calls (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_btree_ancestor_repair_and_cleanup_calls) ... ok
+test_btree_removal_layouts_and_disjoint_references (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_btree_removal_layouts_and_disjoint_references) ... ok
+test_btree_strides_and_separate_drop_witness (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_btree_strides_and_separate_drop_witness) ... ok
+test_btree_tracking_layouts_and_caller_collisions (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_btree_tracking_layouts_and_caller_collisions) ... ok
+test_committed_packet_verifies_against_authenticated_node115 (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_committed_packet_verifies_against_authenticated_node115) ... ok
+test_map_entry_pairs_and_collection_helpers (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_map_entry_pairs_and_collection_helpers) ... ok
+test_map_recursive_insert_placements_and_search_exclusions (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_map_recursive_insert_placements_and_search_exclusions) ... ok
+test_negative_controls_reject_non_relocation_byte_mutation (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_negative_controls_reject_non_relocation_byte_mutation) ... ok
+test_nested_map_drops_and_rejected_iterator_predictions (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_nested_map_drops_and_rejected_iterator_predictions) ... ok
+test_occupied_replacement_cleanup_and_bindings (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_occupied_replacement_cleanup_and_bindings) ... ok
+test_registry_registers_first_party_windows_separately_from_dependencies (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies) ... ok
+test_rejected_map_drops_with_alternate_iterator_layouts (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_rejected_map_drops_with_alternate_iterator_layouts) ... ok
+test_visitor_literal_addresses_and_negative_controls (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_visitor_literal_addresses_and_negative_controls) ... ok
+test_outer_signer_and_distinct_send_hash_slots (tests.test_action_wire_signer_entries_115.SignerEntries.test_outer_signer_and_distinct_send_hash_slots) ... ok
+test_placed_operands_are_diagnostics_only (tests.test_action_wire_signer_entries_115.SignerEntries.test_placed_operands_are_diagnostics_only) ... ok
+test_recovery_context_pointer_and_state (tests.test_action_wire_signer_entries_115.SignerEntries.test_recovery_context_pointer_and_state) ... ok
+test_recovery_jump_table_points_inside_the_shared_body (tests.test_action_wire_signer_entries_115.SignerEntries.test_recovery_jump_table_points_inside_the_shared_body) ... ok
+test_relocation_destinations_and_complete_callees (tests.test_action_wire_signer_entries_115.SignerEntries.test_relocation_destinations_and_complete_callees) ... ok
+test_unlinked_signer_registry (tests.test_action_wire_signer_entries_115.SignerEntries.test_unlinked_signer_registry) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 190.592s
+
+OK

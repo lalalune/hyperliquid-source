@@ -10,6 +10,7 @@ pub mod append;
 pub mod cache;
 pub mod consume;
 pub mod flat;
+pub mod prune;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {

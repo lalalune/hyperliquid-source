@@ -181,3 +181,32 @@ pub fn drain_dated_credits(
         on_overflow,
     )
 }
+
+/// Logical variants of the dated credit queue at 0x2dcfda0 and 0x4de3d10.
+/// For valid packed dates, supply the tree in chronological (signed) order.
+/// The deque stores the same bits without interpreting them as a sort key.
+#[derive(Debug)]
+pub enum CreditQueue {
+    Tree(std::collections::BTreeMap<i32, u64>),
+    Ring(std::collections::VecDeque<(u32, u64)>),
+}
+
+impl CreditQueue {
+    /// Remove the first pair. Even a miss on an empty tree converts it.
+    /// The threshold applies to the remainder, including during a batch.
+    pub fn pop_credit(&mut self) -> Option<(u32, u64)> {
+        let tree = match self {
+            Self::Tree(tree) => tree,
+            Self::Ring(ring) => return ring.pop_front(),
+        };
+        let first = tree.pop_first();
+        if tree.len() < 32 {
+            let remaining = std::mem::take(tree)
+                .into_iter()
+                .map(|(date, value)| (date as u32, value))
+                .collect();
+            *self = Self::Ring(remaining);
+        }
+        first.map(|(date, value)| (date as u32, value))
+    }
+}

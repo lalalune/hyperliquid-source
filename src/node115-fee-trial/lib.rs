@@ -182,7 +182,12 @@ pub fn start(
             return Outcome::Status(0x158);
         }
         let Some(value) = rate_decimal(text) else {
-            return Outcome::UnsupportedString { field };
+            // 43099f0 retries the original bytes as binary64. Only a finite
+            // result reaches the unresolved binary-to-decimal conversion.
+            return match text.parse::<f64>() {
+                Ok(x) if x.is_finite() => Outcome::UnsupportedString { field },
+                _ => Outcome::Status(0xb0),
+            };
         };
         requested[field] = value;
     }

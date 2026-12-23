@@ -13,6 +13,7 @@
 //! and `research/work-items/RE-004-bole-user-reply-115`.
 
 pub mod vault_index;
+pub mod vault_rows;
 pub mod vault_time;
 
 use crate::precompiles::{

@@ -1,4 +1,4 @@
-//! Recurring POSIX transition classification, without TZ strings, files or locale state.
+//! POSIX recurrence and timezone text parsing without filesystem or locale state.
 
 const DAY: i64 = 86_400;
 
@@ -373,5 +373,34 @@ impl PosixOffset {
             Self::Fixed(offset) => Some(LocalOffset::Unique(offset)),
             Self::Recurring(rule) => rule.offset_at_local(civil_seconds),
         }
+    }
+}
+
+/// Failure stage when decoding the bytes following a TZif wide data block.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FooterError {
+    Encoding,
+    Framing,
+    Rule,
+}
+
+impl PosixOffset {
+    /// The second header selects extended syntax. A blank footer leaves the
+    /// table in control. Even a single LF satisfies both boundary checks.
+    pub fn from_tzif_footer(bytes: &[u8], extended: bool) -> Result<Option<Self>, FooterError> {
+        let text = std::str::from_utf8(bytes).map_err(|_| FooterError::Encoding)?;
+        if !text.starts_with('\n') || !text.ends_with('\n') {
+            return Err(FooterError::Framing);
+        }
+        let rule = bytes.trim_ascii();
+        if rule.starts_with(b":") || rule.contains(&0) {
+            return Err(FooterError::Framing);
+        }
+        if rule.is_empty() {
+            return Ok(None);
+        }
+        Self::parse(rule, extended)
+            .map(Some)
+            .ok_or(FooterError::Rule)
     }
 }
