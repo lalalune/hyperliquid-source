@@ -133,5 +133,33 @@ class NeedExactTests(unittest.TestCase):
             rust.need(False, 'checked fact')
 
 
+class PinnedConstants2145Tests(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2145(self):
+        # A rebound SHA spelled another binary as the node
+        # #115 target beside the range verdict; LOW aliased
+        # onto STATE so the lower word overwrote the state
+        # role. Pins are checked before the image is read.
+        saved = (subject.SHA, subject.LOW, subject.TARGET_WORD)
+        fields = ('SHA', 'LOW', 'TARGET_WORD')
+        try:
+            for field, bad, call in (
+                    ('SHA', '0' * 64, lambda: subject.model(0, 0)),
+                    ('LOW', subject.STATE,
+                     lambda: subject.evaluate(object(), 0, 0)),
+                    ('TARGET_WORD', subject.LOW,
+                     lambda: subject.evaluate(object(), 0, 0))):
+                setattr(subject, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        call()
+                finally:
+                    setattr(subject, field,
+                            saved[fields.index(field)])
+        finally:
+            subject.SHA, subject.LOW, subject.TARGET_WORD = saved
+        self.assertEqual(subject.model(0, 0), 'W\t0\t0')
+        self.assertEqual(subject.model(0, 30001), 'S')
+
 if __name__ == '__main__':
     unittest.main()
