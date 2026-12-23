@@ -572,6 +572,16 @@ begin with the new one.
   `collect_seq` instances (foundation/vendored-crates), which say nothing about the owner. `0x5afdc80` (labelled
   FinishedDeposit, "type name not confirmed", from RE-002-node115-harness-rematch-features) is left as it is.
   `bridge_moves.py` checks label, harness type and keys (`SERDE_MOVES`); `RE-001-node115-unit-sweep/recipes.tsv` carries the new owner.
+- bridge-lead review (issue 3917, 2026-12-23): six rmp-serde decoder bodies of bridge types from
+  [RE-008-alt-global-votes](../RE-008-alt-global-votes/README.md) move from foundation/vendored-crates to bridge and from
+  `dep-vendored-crates-06.json` to `fp-bridge.json` (labels unchanged): the EthEventId `any_inner` bodies `0x1b18ec0`,
+  `0x31e8440`, `0x48fc5f0` (7,037 B each) and the BridgeEvent `__Visitor::visit_enum` bodies `0x2860910`, `0x443f030`,
+  `0x5ae1a80` (789 B each). The `any_inner` bodies are rmp-serde functions, so they keep the `vendored-crates` dependency tag
+  (component bridge, no first-party credit); the `visit_enum` bodies are serde-derive code of the bridge type and become first-party bridge. Each
+  `any_inner` body loads the field keys `t e i h` that sit just before the text `struct EthEventId with 5 elements`
+  and calls the registered bridge EthEventId visitors; each `visit_enum` body has one rmp unit-variant marker check per
+  variant (6, as BridgeEvent in the harness). Their callers are rmp-serde and L1Map instances, which say nothing about the
+  owner. `bridge_moves.py` checks this (`DECODER_MOVES`).
 
 Three label-only `Chain` candidates were checked through their specialized `variant_seed` callees and relocated variant-name tables (issue #11362). Only `0x268fe60` is `Chain` and moves to constants. `0x23c1930` is `GovCategory` and stays in action-wire; `0x2690710` is `BoleOperation` and moves to exchange. The two mislabels are corrected. The shared 643-byte outer body is only a shape match and is not used as type evidence. See [RE-001-node115-chain-decoder-owners](../RE-001-node115-chain-decoder-owners/README.md).
 
