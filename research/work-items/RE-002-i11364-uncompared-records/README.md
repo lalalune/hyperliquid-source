@@ -4,7 +4,7 @@
 - Target: Linux x86-64 `hl-node` #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
 - Source commit / reference commit: none; registry input is `research/catalogue/byte-coverage.json` SHA-256
-  `ce2bf64f9382d3c4b30cab4522db41f6a7870a3334745cb52afcc0dc72918ae6` (catalogue commit `8775aef30d`), the same file and
+  `6f9bde5c78524c3cd3b364d36f8a5bc11c31fc299b3ee4524912f233b2f6b4db` (catalogue commit `35d79be11c`), the same file and
   rule [compare.py](../RE-002-node115-unwind-comparison/compare.py) uses
 - Claim status: observation (every row: FDE range, record sizes, CIE, why it is not compared, all read from the node's
   `.eh_frame` / `.gcc_except_table` and the catalogue); no inference about the functions themselves
@@ -30,37 +30,37 @@ that function's result). [uncompared.tsv](uncompared.tsv) lists every other FDE:
 | Group | Functions | FDE bytes | Exception tables | Table bytes |
 | --- | ---: | ---: | ---: | ---: |
 | All of #115 | 135,313 | 7,803,680 | 52,682 | 2,667,338 |
-| Compared (catalogue `ce2bf64f`) | 128,006 | 7,197,052 | 47,448 | 2,154,539 |
-| **Not compared** | **7,307** | **606,628** | **5,234** | **512,799** |
+| Compared (catalogue `6f9bde5c`) | 129,690 | 7,323,664 | 48,565 | 2,233,595 |
+| **Not compared** | **5,623** | **480,016** | **4,117** | **433,743** |
 
-The bulk comparison counted 120,961 compared functions at its snapshot; the catalogue now lists 7,045 more. (The
-list written from catalogue `9c18d6e5` two hours earlier had 7,384 rows; 77 have been compared since: 75 `no-window`,
-2 `not-qualified`.)
+The bulk comparison counted 120,961 compared functions at its snapshot; the catalogue now lists 8,729 more. History of
+this list: 7,384 rows at catalogue `9c18d6e5` and 7,307 at `ce2bf64f` (2026-12-19); 5,623 at `6f9bde5c`
+(2026-12-23). Between the last two, 1,684 `no-window` rows, 5 `not-qualified` and the one `partial` row
+(`0x141b1e0`) became compared, 30 `no-window` rows got a window that is not relocation-qualified, and 6 compared FDEs
+lost their window and are listed again (`0x21d8d70`, `0x275dbc0`, `0x3b627f0`, `0x3b62920`, `0x434af20`, `0x518d280`;
+the catalogue no longer lists a window at those starts).
 
 Not compared, by reason (`code bytes` is the sum of the FDE ranges):
 
 | `why` | Functions | FDE bytes | Tables | Table bytes | Code bytes |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `no-window`: no catalogue window overlaps the range | 7,228 | 601,124 | 5,170 | 509,282 | 13,310,861 |
-| `not-qualified`: a window spans the range, but code differs outside relocation fields | 78 | 5,456 | 63 | 3,464 | 60,187 |
-| `partial`: windows overlap the range, none spans it | 1 | 48 | 1 | 53 | 451 |
+| `no-window`: no catalogue window overlaps the range | 5,520 | 472,636 | 4,029 | 429,441 | 11,359,529 |
+| `not-qualified`: a window spans the range, but code differs outside relocation fields | 103 | 7,380 | 88 | 4,302 | 76,004 |
+| `partial`: windows overlap the range, none spans it | 0 | 0 | 0 | 0 | 0 |
 
-By CIE: 2,073 use CIE 0 (no personality, no table; 141,744 FDE bytes) and 5,234 use CIE 1 (`zPLR`, every one with
-a table; 464,884 FDE bytes). None uses CIE 2: every FDE of the third CIE is compared.
+By CIE: 1,506 use CIE 0 (no personality, no table; 106,464 FDE bytes) and 4,117 use CIE 1 (`zPLR`, every one with
+a table; 373,552 FDE bytes). None uses CIE 2: every FDE of the third CIE is compared.
 
 Observations from the list:
 
-- The `no-window` functions are large: median code size 944 bytes, six over 60 KB; together 13.3 MB of code, against
-  601,124 FDE bytes. Their records follow when their code is matched (the `[hard]` item of #11364); the largest
+- The `no-window` functions are large: median code size 1,087 bytes, six over 60 KB; together 11.4 MB of code,
+  against 472,636 FDE bytes. Their records follow when their code is matched (the `[hard]` item of #11364); the largest
   tables are at `0x3b2db30` (2,817 bytes), `0x3b3a5a0` (2,693), `0x55ea030` (2,353).
-- The 78 `not-qualified` windows belong to 12 packets: RE-002-i3929-harness-same-extent-wave2 (39),
-  -census (26), -wave3 (4), and one each of RE-002-i3929-hyper-itoa-census, RE-007-risk-oracle-special-duration,
-  RE-010-p15-bookflags-abci-copy, RE-007-risk-margin-vec-writer, RE-007-risk-builtin-tier-aligned,
-  RE-007-risk-spot-price-route, RE-001-node115-l1-ust-row, RE-007-risk-oracle-bin,
-  RE-012-i3911-writer-iterator-cleanup. Their code is registered with non-relocation differences, so compare.py's
-  binding rule cannot bind a compiled record to them.
-- The one `partial` FDE is `0x141b1e0..0x141b3a3`; window `node115-fp-abci-low-root-timestamp-suffix-141b1ff`
-  covers `0x141b1ff..0x141b3a3`, its tail.
+- The 103 `not-qualified` windows come from 30 packets, most from RE-002-i3929-harness-same-extent-wave2 (27) and
+  -census (17), RE-002-hyper-executor-spawn (4), RE-006-node115-orderbook-p03-user-sweep-58f9f90 (4) and
+  RE-002-rayon-root-joins (3); for 18 of them the registry no longer lists the catalogue's window id (the catalogue is
+  generated and lags the registry). Their code is registered with non-relocation differences, so compare.py's binding
+  rule cannot bind a compiled record to them.
 
 ## Reproduce
 
@@ -78,5 +78,5 @@ its FDE must make it `partial`; a committed list with one size changed must not 
 
 ## Next
 
-Rewrite the list after each catalogue regeneration, so that it shrinks with the registry; give the 78 `not-qualified`
+Rewrite the list after each catalogue regeneration, so that it shrinks with the registry; give the 103 `not-qualified`
 windows' packets a relocation-qualified body or leave them listed here.
