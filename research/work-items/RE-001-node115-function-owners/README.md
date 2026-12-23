@@ -547,6 +547,18 @@ begin with the new one.
   both; `0x3f0e460` calls the l1-shared raw signature tracker add `0x368eeb0` (`raw_signature_tracker.rs:231`) with the object
   `0x3f0e380` built (String at +0, L1Map at +0x18, the RawSignatureTracker serializer layout). No bridge function calls either.
   `bridge_moves.py` checks caller, text and callee (`TRACKER_MOVES`); the packets' own README sections give the details.
+- bridge-lead review (issue 3917, 2026-12-23): eight `derive(Serialize)` bodies of Bridge2 field types, rebuilt by
+  [RE-001-node115-unit-sweep](../RE-001-node115-unit-sweep/README.md) from the bridge module of the
+  RE-004-i3908-p02g-order-core-pretty harness, move from foundation/vendored-crates to bridge without a dependency tag:
+  `FinishedDeposit` `0x44d4c50`, `0x44d4e00`, `0x5afda20`; `DepositStats` `0x44d54a0`, `0x44d5af0`, `0x5afe610`;
+  `EthEventId` `0x5afc930`, `0x5afca70` (labels unchanged). The other `Serialize` bodies of the same types
+  (`0x44d50e0`, `0x44d5790`) were already bridge. Six of the eight load the type's serde field keys in order
+  (`u s t`, `ms nv ne`, `b t e i`); `0x44d4e00` and `0x44d54a0` load no key text this way and rest on the compiled
+  symbol alone. `type-owners.tsv` gives FinishedDeposit and EthEventId to bridge; DepositStats has no serde expecting text,
+  so it is not in that table, and the check uses its place as a Bridge2 field in the harness source. The callers are serde
+  `collect_seq` instances (foundation/vendored-crates), which say nothing about the owner. `0x5afdc80` (labelled
+  FinishedDeposit, "type name not confirmed", from RE-002-node115-harness-rematch-features) is left as it is.
+  `bridge_moves.py` checks label, harness type and keys (`SERDE_MOVES`); `RE-001-node115-unit-sweep/recipes.tsv` carries the new owner.
 
 Three label-only `Chain` candidates were checked through their specialized `variant_seed` callees and relocated variant-name tables (issue #11362). Only `0x268fe60` is `Chain` and moves to constants. `0x23c1930` is `GovCategory` and stays in action-wire; `0x2690710` is `BoleOperation` and moves to exchange. The two mislabels are corrected. The shared 643-byte outer body is only a shape match and is not used as type evidence. See [RE-001-node115-chain-decoder-owners](../RE-001-node115-chain-decoder-owners/README.md).
 
