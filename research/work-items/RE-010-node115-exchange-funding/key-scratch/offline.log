@@ -1,0 +1,172 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+0e5f733f65b46e750eb6e9f77ff84ca84818e178722651caaf53a1ebd66d9c80  research/work-items/RE-010-node115-exchange-funding/key-scratch/trace.py
+4a4b06aee6eac3a2ccf872f4600158e6f0d5e5db473fc875af7ad36d2f16fff3  research/work-items/RE-010-node115-exchange-funding/key-scratch/../key-vector/vector.py
+3a56432e2e6f18f87124fa96ea8656df2ded202ab22bdb382ae3d347174797e2  research/work-items/RE-010-node115-exchange-funding/key-scratch/../auxiliary-set/compare.rs
+fc7c9c8ee82474997cc7be629583fce38be67b4664566e85cef79f6d13d2b862  research/work-items/RE-010-node115-exchange-funding/key-scratch/../read-frontier/probe.py
+33c766c81b50bdb9f2561add49976b5132be3f84cdbb584c2b1916292030154f  research/work-items/RE-010-node115-exchange-transitions/periodic.py
+6d46fe7597aee0426bc2fb0b96bfec218a8b09851ac7ad813790c8cf81daaf27  tools/bole_rate115.py
+5420af1dc6e32b7ec179be2222bcf7ca048e7bc881865345d79a9873c262c6ef  tools/funding_rate115.py
+dc5de26ee854ef8aadc865ad32ece0f07bec7814c4721cc0e1107d3b1e3c7dce  src/node115-funding-read-reset/Cargo.lock
+2c98131c24e373e5131e760f98a0df4b4e6ada3575b960866a4c0d546000dbe8  src/node115-funding-read-reset/Cargo.toml
+dc0de6480b6bcef112fbf4515a475161b4fcd7e4fd606ae3a05163c457afda39  src/node115-funding-read-reset/distribution.rs
+5abfdb31657b2bf578671094adfb1bd11fbe2bb722447f9dacaa6fb1cab34424  src/node115-funding-read-reset/lib.rs
+5fbcf77283c98a3233dcf13f2140c18c21158472f0ae263c4e12a2ee0c63a997  src/node115-funding-read-reset/producer.rs
+f586bc2bdaaeca74b5accadae7f9462e2d7ea9fae7846f0951c10a22ed08977b  src/node115-funding-read-reset/sampling.rs
+cf56aed24e6189e2943902aa5e501d5055094ef5bc7fcf4903f8dcb3a10a3298  src/node115-packed-date-difference/Cargo.lock
+a3a7cc9a41982249d1a3d9af4be0d9341c7590ff08c6e8686b07b4e30b04f0ab  src/node115-packed-date-difference/Cargo.toml
+15a2a4626d8dea5454d1b1990cad476b203ff63f2f1fdf1e06f804ece3365bd5  src/node115-packed-date-difference/src/lib.rs
+RE-010 #3919 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+caller 0x54b66b0 0x54c2ae8 0x54b79ee 488dbc2420010000488d742460e8d0f3e8ff488dbc2420010000e803b5d8ff
+caller 0x2bdf8f0 0x2beafa1 0x2be0c1e 488dbc2430010000488d742460e880fa6dff488dbc2430010000e8831689ff
+FDE 0x5346dd0 0x5346edc 202a50dee9785bbe287d4e2aa489dc0feeb9fe5598ffc52a6f7e28fae2731b19
+FDE 0x22c06b0 0x22c08e8 b5d3a9f4409e97cd4f42e29282b154335e8a8fdf9035b2d23d664123688acf6b
+FDE 0x4f3a3e0 0x4f3a4f5 734315e81a30c3822e7d9b04feed73e8c960db90707a83466b1ba13615810f9f
+wrapper 4157415641554154534881ec001000004989d64889f148d1e94889f04829c84881fe40420f00bb40420f00480f42de4839c3480f46d84881fb01020000730a4989e7b900020000eb4e4c8d24dd0000000048c1e83d0f95c048b9f8ffffffffffff7f4939cc0f97c108c1740b31ff4c89e6ff1541505a014989ff4c89e74989f5ff151a505a014c89ff4c89ee4989c74889d94885c074424531c04883fe41410f92c04c89fa4d89f1e8637502004881fb00020000761248c1e3034c89ff4889de31d2ff15f84f5a014881c4001000005b415c415d415e415fc3bf080000004c89e6ff15d14f5a014989c64881fb0102000073084c89f7e875654b0148c1e3034c89ff4889de31d2ff15b34f5a014c89f7e85b654b01
+FDE 0x4f619f0 0x4f6206f fa630e376b3528e512c7814b31d99364d8a196d5f966de99a1e489f104073c73
+released 0x5346dd0 63 1 7
+path 0x5346dd0 63 0 [('alloc', 32), ('sort', 'stack', 512, 1), ('build', 64, 63)]
+released 0x5346dd0 63 1 7
+path 0x5346dd0 63 2 [('alloc', 32), ('sort', 'stack', 512, 1), ('build', 64, 63)]
+released 0x5346dd0 64 1 7
+path 0x5346dd0 64 0 [('alloc', 32), ('sort', 'stack', 512, 1), ('build', 64, 64)]
+released 0x5346dd0 64 1 7
+path 0x5346dd0 64 2 [('alloc', 32), ('sort', 'stack', 512, 1), ('build', 64, 64)]
+released 0x5346dd0 65 1 7
+path 0x5346dd0 65 0 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 128, 65)]
+released 0x5346dd0 65 1 7
+path 0x5346dd0 65 2 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 128, 65)]
+released 0x5346dd0 66 1 7
+path 0x5346dd0 66 0 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 128, 66)]
+released 0x5346dd0 66 1 7
+path 0x5346dd0 66 2 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 128, 66)]
+released 0x5346dd0 143 1 13
+path 0x5346dd0 143 0 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 256, 143)]
+released 0x5346dd0 141 1 13
+path 0x5346dd0 143 2 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 256, 141)]
+released 0x5346dd0 144 2 16
+path 0x5346dd0 144 0 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 256, 144)]
+released 0x5346dd0 142 1 13
+path 0x5346dd0 144 2 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 256, 142)]
+released 0x5346dd0 145 2 16
+path 0x5346dd0 145 0 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 256, 145)]
+released 0x5346dd0 143 1 13
+path 0x5346dd0 145 2 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 256, 143)]
+released 0x5346dd0 146 2 16
+path 0x5346dd0 146 0 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 256, 146)]
+released 0x5346dd0 144 2 16
+path 0x5346dd0 146 2 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 256, 144)]
+released 0x5346dd0 147 2 16
+path 0x5346dd0 147 0 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 256, 147)]
+released 0x5346dd0 145 2 16
+path 0x5346dd0 147 2 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 256, 145)]
+released 0x5346dd0 511 2 48
+path 0x5346dd0 511 0 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 512, 511)]
+released 0x5346dd0 509 2 48
+path 0x5346dd0 511 2 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 512, 509)]
+released 0x5346dd0 512 2 48
+path 0x5346dd0 512 0 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 512, 512)]
+released 0x5346dd0 510 2 48
+path 0x5346dd0 512 2 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 512, 510)]
+null 0x5346dd0 513 0 [('alloc', 32), ('alloc', 4104), ('error', 8, 4104)]
+released 0x5346dd0 513 2 48
+path 0x5346dd0 513 0 [('alloc', 32), ('alloc', 4104), ('sort', 25769885696, 513, 0), ('free', 25769885696, 4104, 0), ('build', 1024, 513)]
+released 0x5346dd0 511 2 48
+path 0x5346dd0 513 2 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 512, 511)]
+null 0x5346dd0 514 0 [('alloc', 32), ('alloc', 4112), ('error', 8, 4112)]
+released 0x5346dd0 514 2 48
+path 0x5346dd0 514 0 [('alloc', 32), ('alloc', 4112), ('sort', 25769885696, 514, 0), ('free', 25769885696, 4112, 0), ('build', 1024, 514)]
+released 0x5346dd0 512 2 48
+path 0x5346dd0 514 2 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 512, 512)]
+null 0x5346dd0 515 0 [('alloc', 32), ('alloc', 4120), ('error', 8, 4120)]
+released 0x5346dd0 515 2 48
+path 0x5346dd0 515 0 [('alloc', 32), ('alloc', 4120), ('sort', 25769885696, 515, 0), ('free', 25769885696, 4120, 0), ('build', 1024, 515)]
+null 0x5346dd0 515 2 [('alloc', 32), ('alloc', 4104), ('error', 8, 4104)]
+released 0x5346dd0 513 2 48
+path 0x5346dd0 515 2 [('alloc', 32), ('alloc', 4104), ('sort', 25769885696, 513, 0), ('free', 25769885696, 4104, 0), ('build', 1024, 513)]
+released 0x22c06b0 63 1 7
+path 0x22c06b0 63 0 [('alloc', 32), ('sort', 'stack', 512, 1), ('build', 64, 63)]
+released 0x22c06b0 63 1 7
+path 0x22c06b0 63 2 [('alloc', 32), ('sort', 'stack', 512, 1), ('build', 64, 63)]
+released 0x22c06b0 64 1 7
+path 0x22c06b0 64 0 [('alloc', 32), ('sort', 'stack', 512, 1), ('build', 64, 64)]
+released 0x22c06b0 64 1 7
+path 0x22c06b0 64 2 [('alloc', 32), ('sort', 'stack', 512, 1), ('build', 64, 64)]
+released 0x22c06b0 65 1 7
+path 0x22c06b0 65 0 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 128, 65)]
+released 0x22c06b0 65 1 7
+path 0x22c06b0 65 2 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 128, 65)]
+released 0x22c06b0 66 1 7
+path 0x22c06b0 66 0 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 128, 66)]
+released 0x22c06b0 66 1 7
+path 0x22c06b0 66 2 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 128, 66)]
+released 0x22c06b0 143 1 13
+path 0x22c06b0 143 0 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 256, 143)]
+released 0x22c06b0 141 1 13
+path 0x22c06b0 143 2 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 256, 141)]
+released 0x22c06b0 144 2 16
+path 0x22c06b0 144 0 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 256, 144)]
+released 0x22c06b0 142 1 13
+path 0x22c06b0 144 2 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 256, 142)]
+released 0x22c06b0 145 2 16
+path 0x22c06b0 145 0 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 256, 145)]
+released 0x22c06b0 143 1 13
+path 0x22c06b0 145 2 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 256, 143)]
+released 0x22c06b0 146 2 16
+path 0x22c06b0 146 0 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 256, 146)]
+released 0x22c06b0 144 2 16
+path 0x22c06b0 146 2 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 256, 144)]
+released 0x22c06b0 147 2 16
+path 0x22c06b0 147 0 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 256, 147)]
+released 0x22c06b0 145 2 16
+path 0x22c06b0 147 2 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 256, 145)]
+released 0x22c06b0 511 2 48
+path 0x22c06b0 511 0 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 512, 511)]
+released 0x22c06b0 509 2 48
+path 0x22c06b0 511 2 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 512, 509)]
+released 0x22c06b0 512 2 48
+path 0x22c06b0 512 0 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 512, 512)]
+released 0x22c06b0 510 2 48
+path 0x22c06b0 512 2 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 512, 510)]
+null 0x22c06b0 513 0 [('alloc', 32), ('alloc', 4104), ('error', 8, 4104)]
+released 0x22c06b0 513 2 48
+path 0x22c06b0 513 0 [('alloc', 32), ('alloc', 4104), ('sort', 25769885696, 513, 0), ('free', 25769885696, 4104, 0), ('build', 1024, 513)]
+released 0x22c06b0 511 2 48
+path 0x22c06b0 513 2 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 512, 511)]
+null 0x22c06b0 514 0 [('alloc', 32), ('alloc', 4112), ('error', 8, 4112)]
+released 0x22c06b0 514 2 48
+path 0x22c06b0 514 0 [('alloc', 32), ('alloc', 4112), ('sort', 25769885696, 514, 0), ('free', 25769885696, 4112, 0), ('build', 1024, 514)]
+released 0x22c06b0 512 2 48
+path 0x22c06b0 514 2 [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 512, 512)]
+null 0x22c06b0 515 0 [('alloc', 32), ('alloc', 4120), ('error', 8, 4120)]
+released 0x22c06b0 515 2 48
+path 0x22c06b0 515 0 [('alloc', 32), ('alloc', 4120), ('sort', 25769885696, 515, 0), ('free', 25769885696, 4120, 0), ('build', 1024, 515)]
+null 0x22c06b0 515 2 [('alloc', 32), ('alloc', 4104), ('error', 8, 4104)]
+released 0x22c06b0 513 2 48
+path 0x22c06b0 515 2 [('alloc', 32), ('alloc', 4104), ('sort', 25769885696, 513, 0), ('free', 25769885696, 4104, 0), ('build', 1024, 513)]
+released 0x5346dd0 64 1 7
+released 0x5346dd0 64 1 7
+detected 0x4f3a47d [('alloc', 32), ('sort', 'stack', 512, 1), ('build', 64, 64)] [('alloc', 32), ('sort', 'stack', 512, 0), ('build', 64, 64)]
+released 0x5346dd0 513 2 48
+released 0x5346dd0 513 2 48
+detected 0x4f3a419 [('alloc', 32), ('alloc', 4104), ('sort', 25769885696, 513, 0), ('free', 25769885696, 4104, 0), ('build', 1024, 513)] [('alloc', 32), ('sort', 'stack', 512, 0), ('free', 34342952768, 4104, 0), ('build', 1024, 513)]
+released 0x5346dd0 513 2 48
+released 0x5346dd0 513 2 48
+detected 0x4f3a490 [('alloc', 32), ('alloc', 4104), ('sort', 25769885696, 513, 0), ('free', 25769885696, 4104, 0), ('build', 1024, 513)] [('alloc', 32), ('alloc', 4104), ('sort', 25769885696, 513, 0), ('build', 1024, 513)]
+detected 0x4f3a4ba [('alloc', 32), ('alloc', 4104), ('error', 8, 4104)] [('alloc', 32), ('alloc', 4104), ('error', 4, 4104)]
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+24f7b4851df832f444076ba680cf6a66ba1fd606f32a8cbaa35b6317f7bac36b  target
+24f7b4851df832f444076ba680cf6a66ba1fd606f32a8cbaa35b6317f7bac36b  actual
