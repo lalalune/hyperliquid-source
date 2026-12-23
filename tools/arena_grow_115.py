@@ -102,6 +102,18 @@ OFF_USED = 0x8E0
 OFF_NOTIFY = 0x8E8
 
 
+
+def _pinned(name, expected):
+    # U64 is the qword width, DESCRIPTOR_BYTES/
+    # NODE_BYTES the deque node geometry, DEQUE_MAX_
+    # SIZE/LENGTH_ERROR_MESSAGE the length guard and
+    # MMAP_PROT/FLAGS/MAP_FAILED the region mapping:
+    # rebound, words truncated, geometry/guard spelled
+    # another shape, or mmap called/recognised wrong.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 class LengthError(Exception):
     """std::length_error thrown by the deque size guard."""
 
@@ -115,6 +127,7 @@ class BadArrayNewLength(Exception):
 
 
 def _u64(value):
+    _pinned('U64', 18446744073709551615)
     return value & U64
 
 
@@ -123,6 +136,7 @@ def _qword(value, name):
     width: exact integers only. A bool/float/duck spelling must
     not alias a region address, a dormancy qword or a counter
     the binary reads as a qword."""
+    _pinned('U64', 18446744073709551615)
     if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & U64
@@ -263,6 +277,9 @@ class ArenaGrow:
         """0x60d5000 via the 0x60d5050 wrapper (flag byte 1)."""
         if size == 0:
             return (0, 0)
+        _pinned('MMAP_PROT', 3)
+        _pinned('MMAP_FLAGS', 262178)
+        _pinned('MAP_FAILED', 18446744073709551615)
         addr = _qword(_hook(_slot(self, "hooks"), "mmap")(
             size, MMAP_PROT, MMAP_FLAGS), "mmap result")
         if addr == MAP_FAILED:
@@ -593,6 +610,7 @@ class ArenaGrow:
         """Whether the auxiliary path throws from the fields
         alone (max_size, then the map-growth size check) before
         any map slot is dereferenced."""
+        _pinned('DEQUE_MAX_SIZE', 576460752303423487)
         if self._deque_size() == DEQUE_MAX_SIZE:
             return True
         span_count = _sar(_field(self, "finish_node")
@@ -676,7 +694,9 @@ class ArenaGrow:
         Returns (slot_after, new_finish_cur).  Raises LengthError,
         BadAlloc or BadArrayNewLength with the object unchanged.
         """
+        _pinned('DEQUE_MAX_SIZE', 576460752303423487)
         if self._deque_size() == DEQUE_MAX_SIZE:
+            _pinned('LENGTH_ERROR_MESSAGE', 'cannot create std::deque larger than max_size()')
             raise LengthError(LENGTH_ERROR_MESSAGE)
         span_count = _sar(_field(self, "finish_node")
                           - _field(self, "start_node"), 3)
@@ -815,6 +835,9 @@ class ArenaGrow:
         deque-append failures; the produced region is unmapped by
         the cleanup pad in that case and the object is unchanged.
         """
+        _pinned('U64', 18446744073709551615)
+        _pinned('DESCRIPTOR_BYTES', 16)
+        _pinned('NODE_BYTES', 512)
         if type(size) is not int or not 0 <= size <= U64:
             raise ValueError("size must be an exact qword")
         slot = self._create_region(size)
