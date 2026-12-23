@@ -1,0 +1,215 @@
+cwd research/work-items/RE-007-node115-dex-registry-st1-cancel-twins
+$ python3 verify.py
+0x55ac2e0..0x55ac671 913 B: 844 raw equal, 80 relocation, 833 single-byte changes rejected
+0x2c472c0..0x2c47651 913 B: 834 raw equal, 80 relocation, 833 single-byte changes rejected
+0x54dcfe0..0x54dd4ea 1290 B: 1184 raw equal, 128 relocation, 1162 single-byte changes rejected
+0x2bf9910..0x2bf9e1a 1290 B: 1166 raw equal, 128 relocation, 1162 single-byte changes rejected
+0x5aedc50..0x5aedf84 820 B: 729 raw equal, 108 relocation, 712 single-byte changes rejected
+0x2753b90..0x2753ec4 820 B: 717 raw equal, 108 relocation, 712 single-byte changes rejected
+0x50f9920..0x50f9a8a 362 B: 344 raw equal, 20 relocation, 342 single-byte changes rejected
+0x50fb0e0..0x50fb24a 362 B: 344 raw equal, 20 relocation, 342 single-byte changes rejected
+0x2784e50..0x2784fba 362 B: 342 raw equal, 20 relocation, 342 single-byte changes rejected
+0x5b302c0..0x5b304c3 515 B: 483 raw equal, 40 relocation, 475 single-byte changes rejected
+0x5b30620..0x5b30823 515 B: 482 raw equal, 40 relocation, 475 single-byte changes rejected
+PASS 11 windows, 8162 B, 7469 raw equal, 772 relocation
+exit 0
+
+$ python3 verify.py --rebuild
+rebuild reproduces bodies.bin and the relocation lists
+control --cfg st_a: 0x55ac2e0 lengths [913] against 913, not qualified
+control --cfg st_a: 0x2c472c0 lengths [913] against 913, not qualified
+control --cfg st_a: 0x54dcfe0 lengths [1290] against 1290, not qualified
+control --cfg st_a: 0x2bf9910 lengths [1290] against 1290, not qualified
+control --cfg st_a: 0x5aedc50 lengths [820] against 820, not qualified
+control --cfg st_a: 0x2753b90 lengths [820] against 820, not qualified
+control --cfg st_a: 0x50f9920 does not depend on this control (qualified: True)
+control --cfg st_a: 0x50fb0e0 does not depend on this control (qualified: True)
+control --cfg st_a: 0x2784e50 does not depend on this control (qualified: True)
+control --cfg st_a: 0x5b302c0 does not depend on this control (qualified: True)
+control --cfg st_a: 0x5b30620 does not depend on this control (qualified: True)
+control --cfg cancel_nounwind: 0x55ac2e0 lengths [897] against 913, not qualified
+control --cfg cancel_nounwind: 0x2c472c0 lengths [897] against 913, not qualified
+control --cfg cancel_nounwind: 0x54dcfe0 does not depend on this control (qualified: True)
+control --cfg cancel_nounwind: 0x2bf9910 does not depend on this control (qualified: True)
+control --cfg cancel_nounwind: 0x5aedc50 does not depend on this control (qualified: True)
+control --cfg cancel_nounwind: 0x2753b90 does not depend on this control (qualified: True)
+control --cfg cancel_nounwind: 0x50f9920 does not depend on this control (qualified: True)
+control --cfg cancel_nounwind: 0x50fb0e0 does not depend on this control (qualified: True)
+control --cfg cancel_nounwind: 0x2784e50 does not depend on this control (qualified: True)
+control --cfg cancel_nounwind: 0x5b302c0 does not depend on this control (qualified: True)
+control --cfg cancel_nounwind: 0x5b30620 does not depend on this control (qualified: True)
+control --cfg plain_target: 0x55ac2e0 does not depend on this control (qualified: True)
+control --cfg plain_target: 0x2c472c0 does not depend on this control (qualified: True)
+control --cfg plain_target: 0x54dcfe0 lengths [1296] against 1290, not qualified
+control --cfg plain_target: 0x2bf9910 lengths [1296] against 1290, not qualified
+control --cfg plain_target: 0x5aedc50 does not depend on this control (qualified: True)
+control --cfg plain_target: 0x2753b90 does not depend on this control (qualified: True)
+control --cfg plain_target: 0x50f9920 does not depend on this control (qualified: True)
+control --cfg plain_target: 0x50fb0e0 does not depend on this control (qualified: True)
+control --cfg plain_target: 0x2784e50 does not depend on this control (qualified: True)
+control --cfg plain_target: 0x5b302c0 does not depend on this control (qualified: True)
+control --cfg plain_target: 0x5b30620 does not depend on this control (qualified: True)
+control --cfg fill_plain: 0x55ac2e0 does not depend on this control (qualified: False)
+control --cfg fill_plain: 0x2c472c0 does not depend on this control (qualified: False)
+control --cfg fill_plain: 0x54dcfe0 does not depend on this control (qualified: False)
+control --cfg fill_plain: 0x2bf9910 does not depend on this control (qualified: False)
+control --cfg fill_plain: 0x5aedc50 lengths [820] against 820, not qualified
+control --cfg fill_plain: 0x2753b90 lengths [820] against 820, not qualified
+control --cfg fill_plain: 0x50f9920 does not depend on this control (qualified: True)
+control --cfg fill_plain: 0x50fb0e0 does not depend on this control (qualified: True)
+control --cfg fill_plain: 0x2784e50 does not depend on this control (qualified: True)
+control --cfg fill_plain: 0x5b302c0 does not depend on this control (qualified: True)
+control --cfg fill_plain: 0x5b30620 does not depend on this control (qualified: True)
+0x55ac2e0..0x55ac671 913 B: 844 raw equal, 80 relocation, 833 single-byte changes rejected
+0x2c472c0..0x2c47651 913 B: 834 raw equal, 80 relocation, 833 single-byte changes rejected
+0x54dcfe0..0x54dd4ea 1290 B: 1184 raw equal, 128 relocation, 1162 single-byte changes rejected
+0x2bf9910..0x2bf9e1a 1290 B: 1166 raw equal, 128 relocation, 1162 single-byte changes rejected
+0x5aedc50..0x5aedf84 820 B: 729 raw equal, 108 relocation, 712 single-byte changes rejected
+0x2753b90..0x2753ec4 820 B: 717 raw equal, 108 relocation, 712 single-byte changes rejected
+0x50f9920..0x50f9a8a 362 B: 344 raw equal, 20 relocation, 342 single-byte changes rejected
+0x50fb0e0..0x50fb24a 362 B: 344 raw equal, 20 relocation, 342 single-byte changes rejected
+0x2784e50..0x2784fba 362 B: 342 raw equal, 20 relocation, 342 single-byte changes rejected
+0x5b302c0..0x5b304c3 515 B: 483 raw equal, 40 relocation, 475 single-byte changes rejected
+0x5b30620..0x5b30823 515 B: 482 raw equal, 40 relocation, 475 single-byte changes rejected
+PASS 11 windows, 8162 B, 7469 raw equal, 772 relocation
+warning: unexpected `cfg` condition name: `st_a`
+  --> src/clearinghouses.rs:14:11
+   |
+14 |     #[cfg(st_a)]
+   |           ^^^^
+   |
+   = help: expected names are: `cancel_nounwind`, `docsrs`, `feature`, `fee_plain`, `fill_plain`, `len_in_arm`, `loop_inline`, `no_company`, `plain_target`, `sys_alloc`, and `test` and 31 more
+   = help: consider using a Cargo feature instead
+   = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+            [lints.rust]
+            unexpected_cfgs = { level = "warn", check-cfg = ['cfg(st_a)'] }
+   = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(st_a)");` to the top of the `build.rs`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: requested on the command line with `-W unexpected-cfgs`
+
+warning: unexpected `cfg` condition name: `st_a`
+  --> src/clearinghouses.rs:16:15
+   |
+16 |     #[cfg(not(st_a))]
+   |               ^^^^
+   |
+   = help: consider using a Cargo feature instead
+   = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+            [lints.rust]
+            unexpected_cfgs = { level = "warn", check-cfg = ['cfg(st_a)'] }
+   = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(st_a)");` to the top of the `build.rs`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `st_a`
+  --> src/clearinghouses.rs:14:11
+   |
+14 |     #[cfg(st_a)]
+   |           ^^^^
+   |
+   = help: expected names are: `cancel_nounwind`, `docsrs`, `feature`, `fee_plain`, `fill_plain`, `len_in_arm`, `loop_inline`, `no_company`, `plain_target`, `sys_alloc`, and `test` and 31 more
+   = help: consider using a Cargo feature instead
+   = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+            [lints.rust]
+            unexpected_cfgs = { level = "warn", check-cfg = ['cfg(st_a)'] }
+   = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(st_a)");` to the top of the `build.rs`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: requested on the command line with `-W unexpected-cfgs`
+
+warning: unexpected `cfg` condition name: `st_a`
+  --> src/clearinghouses.rs:16:15
+   |
+16 |     #[cfg(not(st_a))]
+   |               ^^^^
+   |
+   = help: consider using a Cargo feature instead
+   = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+            [lints.rust]
+            unexpected_cfgs = { level = "warn", check-cfg = ['cfg(st_a)'] }
+   = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(st_a)");` to the top of the `build.rs`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `st_a`
+  --> src/clearinghouses.rs:14:11
+   |
+14 |     #[cfg(st_a)]
+   |           ^^^^
+   |
+   = help: expected names are: `cancel_nounwind`, `docsrs`, `feature`, `fee_plain`, `fill_plain`, `len_in_arm`, `loop_inline`, `no_company`, `plain_target`, `sys_alloc`, and `test` and 31 more
+   = help: consider using a Cargo feature instead
+   = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+            [lints.rust]
+            unexpected_cfgs = { level = "warn", check-cfg = ['cfg(st_a)'] }
+   = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(st_a)");` to the top of the `build.rs`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: requested on the command line with `-W unexpected-cfgs`
+
+warning: unexpected `cfg` condition name: `st_a`
+  --> src/clearinghouses.rs:16:15
+   |
+16 |     #[cfg(not(st_a))]
+   |               ^^^^
+   |
+   = help: consider using a Cargo feature instead
+   = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+            [lints.rust]
+            unexpected_cfgs = { level = "warn", check-cfg = ['cfg(st_a)'] }
+   = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(st_a)");` to the top of the `build.rs`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `st_a`
+  --> src/clearinghouses.rs:14:11
+   |
+14 |     #[cfg(st_a)]
+   |           ^^^^
+   |
+   = help: expected names are: `cancel_nounwind`, `docsrs`, `feature`, `fee_plain`, `fill_plain`, `len_in_arm`, `loop_inline`, `no_company`, `plain_target`, `sys_alloc`, and `test` and 31 more
+   = help: consider using a Cargo feature instead
+   = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+            [lints.rust]
+            unexpected_cfgs = { level = "warn", check-cfg = ['cfg(st_a)'] }
+   = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(st_a)");` to the top of the `build.rs`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: requested on the command line with `-W unexpected-cfgs`
+
+warning: unexpected `cfg` condition name: `st_a`
+  --> src/clearinghouses.rs:16:15
+   |
+16 |     #[cfg(not(st_a))]
+   |               ^^^^
+   |
+   = help: consider using a Cargo feature instead
+   = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+            [lints.rust]
+            unexpected_cfgs = { level = "warn", check-cfg = ['cfg(st_a)'] }
+   = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(st_a)");` to the top of the `build.rs`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `st_a`
+  --> src/clearinghouses.rs:14:11
+   |
+14 |     #[cfg(st_a)]
+   |           ^^^^
+   |
+   = help: expected names are: `cancel_nounwind`, `docsrs`, `feature`, `fee_plain`, `fill_plain`, `len_in_arm`, `loop_inline`, `no_company`, `plain_target`, `sys_alloc`, and `test` and 31 more
+   = help: consider using a Cargo feature instead
+   = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+            [lints.rust]
+            unexpected_cfgs = { level = "warn", check-cfg = ['cfg(st_a)'] }
+   = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(st_a)");` to the top of the `build.rs`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: requested on the command line with `-W unexpected-cfgs`
+
+warning: unexpected `cfg` condition name: `st_a`
+  --> src/clearinghouses.rs:16:15
+   |
+16 |     #[cfg(not(st_a))]
+   |               ^^^^
+   |
+   = help: consider using a Cargo feature instead
+   = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+            [lints.rust]
+            unexpected_cfgs = { level = "warn", check-cfg = ['cfg(st_a)'] }
+   = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(st_a)");` to the top of the `build.rs`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+exit 0
