@@ -8,9 +8,9 @@
   `[C, Cross, I, Isolated]`, `[normal, noCross, strictIsolated]`, `[Oracle, ReferenceOracle]`, `[proxy, setOracle]`,
   `[e, a, d]`, `[d, v, l, a]`, `[m, n, r, k, c]`, `[d, D, r, w, e, b, m, a, A]` (three copies each) and
   `[usdtUsdcPx, nativePx]` (two). A rustc 1.95.0 probe emits each list as one `.data.rel.ro` input section, and all
-  32 #115 arrays are raw-equal to the probe array with the same names. They are registered as 32 data windows
+  32 #115 arrays are raw-equal to the probe array with the same names. They were registered as 32 data windows
   (1,840 B, 115 relocation words) in [fp-risk-serde-name-arrays.json](../../data-windows/fp-risk-serde-name-arrays.json).
-- No code window and no gate changes. All 32 are newly registered; the scan skips any array that overlaps a
+- No code window and no gate changes. 15 remain registered after the correction below; the scan skips any array that overlaps a
   registered data window.
 
 ## Method
@@ -47,3 +47,17 @@ python3 tools/run_tests.py --only tests/test_risk_serde_name_arrays_3916_115.py
 
 `--scan` rewrites `target.json` from the live registry, `--build DIR` and `--objects DIR` rebuild the probe
 (rustc 1.95.0), `--register` writes the shard. `offline.log` holds the output of every step.
+
+## Correction, 2026-12-23: 17 extents were already registered
+
+Observation: `node115-vaults-relro-*` windows from `RE-001-i3925-vaults-relro` (commit 14305685f3, landed 15 minutes
+before this packet's commit 94210e0174) already covered 17 of the 32 objects. This packet had scanned main before
+they landed, so both packets credited the same bytes. `--register` now skips every record whose extent overlaps a data
+window in another shard and prints it (see offline.log). This packet registers 15 data windows (624 B). The 32 records
+in records.json still verify raw-equal; only the duplicate registrations are removed (main withdrew them in f188e18675; this script now reproduces that shard byte for byte).
+
+Unknown, owner: the vaults packet tags 11 of the 17 as `foundation`/`vendored-crates`, after their current readers, which
+are serde_json `VariantAccess` and generic deserializer instances (for example 0x1df0a50 and 0x3f7cef0). The arrays are the
+FIELDS/VARIANTS constants of first-party risk types (`[Oracle, ReferenceOracle]`, `[normal, noCross, strictIsolated]`,
+`[e, a, d]`, `[d, v, l, a]`). This packet does not change that tag.
+
