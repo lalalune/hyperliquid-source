@@ -21,6 +21,7 @@ from arena_allocate_aligned_115 import (
     Hooks,
     TempString,
 )
+import arena_allocate_aligned_115 as tool
 
 
 def make_arena(**kw):
@@ -502,6 +503,54 @@ def test_install_block_must_hold_the_allocation():
     assert arena.end == (1 << 64) - 1
     assert arena.remaining == 0x4000 - 0x100
 
+
+
+def test_pinned_constants_refused_0015():
+    # MASK64=255 read a 0x100 size as 0; ALIGNMENT=1 handed
+    # out the misaligned cursor itself; REPORT_LEVEL=0 /
+    # REPORT_FORMAT='' / REPORT_FILE='' spelled the huge-TLB
+    # failure report at another level/format/file.
+    saved = {name: getattr(tool, name) for name in (
+        'MASK64', 'ALIGNMENT', 'REPORT_LEVEL', 'REPORT_FORMAT',
+        'REPORT_FILE')}
+    try:
+        cases = []
+        arena, _ = make_arena(cursor=0x1000, remaining=0x1000)
+        cases.append(('MASK64', 255,
+                      lambda: arena.allocate_aligned(0x100, 0, None)))
+        arena, _ = make_arena(cursor=0x1003, remaining=0x100)
+        cases.append(('ALIGNMENT', 1,
+                      lambda: arena.allocate_aligned(0x30, 0, None)))
+        for field, bad in (('REPORT_LEVEL', 0),
+                           ('REPORT_FORMAT', ''),
+                           ('REPORT_FILE', '')):
+            arena, _ = make_arena(cursor=0x1000, remaining=0x100,
+                                  gate=0x2000)
+            cases.append((field, bad, (
+                lambda arena=arena:
+                arena.allocate_aligned(0x30, 0x1000, "logger"))))
+        for field, bad, call in cases:
+            setattr(tool, field, bad)
+            try:
+                try:
+                    call()
+                except ValueError as exc:
+                    assert "not the pinned value" in str(exc), exc
+                else:
+                    raise AssertionError(
+                        "tampered %s accepted" % field)
+            finally:
+                setattr(tool, field, saved[field])
+    finally:
+        for name, value in saved.items():
+            setattr(tool, name, value)
+    arena, _ = make_arena(cursor=0x1003, remaining=0x100)
+    assert arena.allocate_aligned(0x30, 0, None) == 0x1010
+    arena, calls = make_arena(cursor=0x1000, remaining=0x100,
+                              gate=0x2000)
+    assert arena.allocate_aligned(0x30, 0x1000, "logger") == 0x1000
+    assert ("report", REPORT_LEVEL, "logger", REPORT_FORMAT,
+            REPORT_FILE, "No space") in calls
 
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
