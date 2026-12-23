@@ -1,0 +1,259 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "resting_fee_rate",
+      "component": "risk",
+      "start": 71860128,
+      "end": 71860653,
+      "symbol": "<resting_fee::PerpDex>::resting_fee_rate",
+      "source_sha256": "c1081b63621e10cfad52648b2441dbc27ac758fc880d926342cf0f857da2a6f0",
+      "target_body_sha256": "346857c683e30e7217d4a3a958c3684a77cb2d4042a6a0c6316354062256d83f",
+      "raw_equal": 468,
+      "non_relocation_equal": 466,
+      "differing_offsets": [
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        141,
+        142,
+        143,
+        144,
+        225,
+        226,
+        227,
+        228,
+        274,
+        275,
+        276,
+        277,
+        287,
+        288,
+        289,
+        290,
+        295,
+        296,
+        297,
+        298,
+        315,
+        316,
+        317,
+        318,
+        380,
+        381,
+        382,
+        398,
+        399,
+        400,
+        401,
+        418,
+        419,
+        420,
+        421,
+        494,
+        495,
+        496,
+        497,
+        506,
+        507,
+        509,
+        521,
+        522,
+        523,
+        524
+      ],
+      "callers": [],
+      "caller_fdes": [
+        [
+          37704800,
+          37708988
+        ],
+        [
+          37704800,
+          37708988
+        ],
+        [
+          93396432,
+          93398847
+        ],
+        [
+          93396432,
+          93398847
+        ],
+        [
+          93398848,
+          93401263
+        ],
+        [
+          93398848,
+          93401263
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 95,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 141,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 274,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 287,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 295,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 315,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 380,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 398,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 418,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 494,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 506,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 521,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 95,
+          "source": "data:.rodata.cst8",
+          "target": "data:.rodata.cst8 bytes 000000000000f03f at 4592b0 equal"
+        },
+        {
+          "offset": 141,
+          "source": "data:.rodata.cst8",
+          "target": "data:.rodata.cst8 bytes 0000000000001440 at 4593d0 equal"
+        },
+        {
+          "offset": 225,
+          "source": "<resting_fee::FeeTracker>::perp_fee_breakdown",
+          "target": "direct call to FDE 3c15ba0..3c16675"
+        },
+        {
+          "offset": 274,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 287,
+          "source": "data:.rodata.cst16",
+          "target": "data:.rodata.cst16 bytes 00003043000030450000000000000000 at 451210 equal"
+        },
+        {
+          "offset": 295,
+          "source": "data:.rodata.cst16",
+          "target": "data:.rodata.cst16 bytes 00000000000030430000000000003045 at 450170 equal"
+        },
+        {
+          "offset": 315,
+          "source": "data:.rodata.cst8",
+          "target": "data:.rodata.cst8 bytes 0000000065cdcd41 at 458d50 equal"
+        },
+        {
+          "offset": 380,
+          "source": "<indexmap::map::IndexMap<u64, resting_fee::AssetSetting>>::hash::<u64>",
+          "target": "direct call to FDE 47172c0..4717433"
+        },
+        {
+          "offset": 398,
+          "source": "<indexmap::map::core::IndexMapCore<u64, resting_fee::AssetSetting>>::get_index_of::<u64>",
+          "target": "direct call to FDE 3ed2910..3ed2a04"
+        },
+        {
+          "offset": 418,
+          "source": "data:.rodata.cst8",
+          "target": "data:.rodata.cst8 bytes 000000000000f03f at 4592b0 equal"
+        },
+        {
+          "offset": 494,
+          "source": "data:.rodata.cst8",
+          "target": "data:.rodata.cst8 bytes 000000000000f03f at 4592b0 equal"
+        },
+        {
+          "offset": 506,
+          "source": "loc:/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+          "target": "Location 6493b30: /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762:26"
+        },
+        {
+          "offset": 521,
+          "source": "core::panicking::panic_bounds_check",
+          "target": "GOT 64df620 -> RELATIVE 1680cbf (FDE start)"
+        }
+      ],
+      "data_hex": {
+        "95": "000000000000f03f",
+        "141": "0000000000001440",
+        "287": "00003043000030450000000000000000",
+        "295": "00000000000030430000000000003045",
+        "315": "0000000065cdcd41",
+        "418": "000000000000f03f",
+        "494": "000000000000f03f",
+        "506": "3900000000000000fa0200001a000000"
+      }
+    }
+  ]
+}

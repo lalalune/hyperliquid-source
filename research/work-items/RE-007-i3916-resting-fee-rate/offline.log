@@ -1,0 +1,277 @@
+$ python3 research/work-items/RE-007-i3916-resting-fee-rate/verify.py
+RE-007-i3916-resting-fee-rate a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean cargo +1.95.0 build --release --offline --locked
+clean cargo +1.95.0 build --release --offline --locked
+rejected resting_fee_rate opcode +0 - difference outside relocation fields
+rejected resting_fee_rate target +100 - data bytes at +95
+rejected resting_fee_rate target end - difference outside relocation fields
+rejected resting_fee_rate short - extent
+rejected resting_fee_rate placed - unplaced field at +95
+rejected resting_fee_rate missing relocation - difference outside relocation fields
+rejected resting_fee_rate other callee - call at +225
+rejected resting_fee_rate other GOT symbol - GOT slot 64df4a0
+rejected resting_fee_rate other string - data bytes at +95
+rejected resting_fee_rate other line - location fields at +506
+rejected resting_fee_rate other file - location file at +506
+resting_fee_rate object 554157415641554154534881ece80000004889f00fb66e2d4c8b3e488b5608440fb6662c488b7610488954246031c9483b8f78030000710631c931d2eb6148b9000000000000008048ffc148398f080400007535488b9fd0030000f20f100d0000000041b5014885db74294883fb010f85dc000000488b8fc8030000483b5128751231d2e937010000f20f100d000000004531ed4584ed0f94c1ba010000008b7828897c24580f1040180f1144244848c744243800ca9a3b40886c245c4c897c2440448864245d4889542420f20f114c2428884c2430488d7c2460488d542420e800000000488bb42488000000488b9c24c0000000488d0475000000004885c07414488bbc249000000048c1e60531d2ff150000000066480f6ecb660f620d00000000660f5c0d00000000660f28c1660f15c1f20f58c1f20f5e05000000004881c4e80000005b415c415d415e415f5dc348894424084989f6488d87c00300004889442418488b87f803000048897c2410488bb7000400004889c7e800000000488d542460488b7c24184889c6e800000000a801744c4839da488b442408f20f100d00000000734f4c89f6488b4c2410488b89c80300004885c90f84d4feffff488d145248c1e204440fb66c11084180fd030f8460fefffff20f100c11e9b2feffff4c89f6488b442408f20f100d00000000e99dfeffff488d05000000004889d74889de4889c2ff1500000000
+resting_fee_rate target 554157415641554154534881ece80000004889f00fb66e2d4c8b3e488b5608440fb6662c488b7610488954246031c9483b8f78030000710631c931d2eb6148b9000000000000008048ffc148398f080400007535488b9fd003000041b501f20f100daa12fdfb4885db74294883fb010f85dc000000488b8fc8030000483b5128751231d2e937010000f20f100d9f13fdfb4531ed4584ed0f94c1ba010000008b7828897c24580f1040180f1144244848c744243800ca9a3b40886c245c4c897c2440448864245d4889542420f20f114c2428884c2430488d7c2460488d542420e81bdb78ff488bb42488000000488b9c24c0000000488d0475000000004885c07414488bbc249000000048c1e60531d2ff15ea73050266480f6ecb660f620d4d91fcfb660f5c0da580fcfb660f28c1660f15c1f20f58c1f20f5e05710cfdfb4881c4e80000005b415c415d415e415f5dc348894424084989f6488d87c00300004889442418488b87f803000048897c2410488bb7000400004889c7e8a0f12800488d542460488b7c24184889c6e8dea7a4ffa801744c4839da488b442408f20f100d6a11fdfb734f4c89f6488b4c2410488b89c80300004885c90f84d4feffff488d145248c1e204440fb66c11084180fd030f8460fefffff20f100c11e9b2feffff4c89f6488b442408f20f100d1e11fdfbe99dfeffff488d0592b900024889d74889de4889c2ff1573740502
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "resting_fee_rate",
+      "component": "risk",
+      "start": 71860128,
+      "end": 71860653,
+      "symbol": "<resting_fee::PerpDex>::resting_fee_rate",
+      "source_sha256": "c1081b63621e10cfad52648b2441dbc27ac758fc880d926342cf0f857da2a6f0",
+      "target_body_sha256": "346857c683e30e7217d4a3a958c3684a77cb2d4042a6a0c6316354062256d83f",
+      "raw_equal": 468,
+      "non_relocation_equal": 466,
+      "differing_offsets": [
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        141,
+        142,
+        143,
+        144,
+        225,
+        226,
+        227,
+        228,
+        274,
+        275,
+        276,
+        277,
+        287,
+        288,
+        289,
+        290,
+        295,
+        296,
+        297,
+        298,
+        315,
+        316,
+        317,
+        318,
+        380,
+        381,
+        382,
+        398,
+        399,
+        400,
+        401,
+        418,
+        419,
+        420,
+        421,
+        494,
+        495,
+        496,
+        497,
+        506,
+        507,
+        509,
+        521,
+        522,
+        523,
+        524
+      ],
+      "callers": [],
+      "caller_fdes": [
+        [
+          37704800,
+          37708988
+        ],
+        [
+          37704800,
+          37708988
+        ],
+        [
+          93396432,
+          93398847
+        ],
+        [
+          93396432,
+          93398847
+        ],
+        [
+          93398848,
+          93401263
+        ],
+        [
+          93398848,
+          93401263
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 95,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 141,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 274,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 287,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 295,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 315,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 380,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 398,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 418,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 494,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 506,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 521,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 95,
+          "source": "data:.rodata.cst8",
+          "target": "data:.rodata.cst8 bytes 000000000000f03f at 4592b0 equal"
+        },
+        {
+          "offset": 141,
+          "source": "data:.rodata.cst8",
+          "target": "data:.rodata.cst8 bytes 0000000000001440 at 4593d0 equal"
+        },
+        {
+          "offset": 225,
+          "source": "<resting_fee::FeeTracker>::perp_fee_breakdown",
+          "target": "direct call to FDE 3c15ba0..3c16675"
+        },
+        {
+          "offset": 274,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 287,
+          "source": "data:.rodata.cst16",
+          "target": "data:.rodata.cst16 bytes 00003043000030450000000000000000 at 451210 equal"
+        },
+        {
+          "offset": 295,
+          "source": "data:.rodata.cst16",
+          "target": "data:.rodata.cst16 bytes 00000000000030430000000000003045 at 450170 equal"
+        },
+        {
+          "offset": 315,
+          "source": "data:.rodata.cst8",
+          "target": "data:.rodata.cst8 bytes 0000000065cdcd41 at 458d50 equal"
+        },
+        {
+          "offset": 380,
+          "source": "<indexmap::map::IndexMap<u64, resting_fee::AssetSetting>>::hash::<u64>",
+          "target": "direct call to FDE 47172c0..4717433"
+        },
+        {
+          "offset": 398,
+          "source": "<indexmap::map::core::IndexMapCore<u64, resting_fee::AssetSetting>>::get_index_of::<u64>",
+          "target": "direct call to FDE 3ed2910..3ed2a04"
+        },
+        {
+          "offset": 418,
+          "source": "data:.rodata.cst8",
+          "target": "data:.rodata.cst8 bytes 000000000000f03f at 4592b0 equal"
+        },
+        {
+          "offset": 494,
+          "source": "data:.rodata.cst8",
+          "target": "data:.rodata.cst8 bytes 000000000000f03f at 4592b0 equal"
+        },
+        {
+          "offset": 506,
+          "source": "loc:/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+          "target": "Location 6493b30: /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762:26"
+        },
+        {
+          "offset": 521,
+          "source": "core::panicking::panic_bounds_check",
+          "target": "GOT 64df620 -> RELATIVE 1680cbf (FDE start)"
+        }
+      ],
+      "data_hex": {
+        "95": "000000000000f03f",
+        "141": "0000000000001440",
+        "287": "00003043000030450000000000000000",
+        "295": "00000000000030430000000000003045",
+        "315": "0000000065cdcd41",
+        "418": "000000000000f03f",
+        "494": "000000000000f03f",
+        "506": "3900000000000000fa0200001a000000"
+      }
+    }
+  ]
+}
+resting_fee_rate: 468/525 raw equal, 466/473 outside 13 relocation fields (unmatched same-extent candidate)
