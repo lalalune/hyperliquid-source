@@ -143,3 +143,50 @@ fn crossing_then_flat_hit_on_wrapped_ring() {
     assert_eq!(map.len(), 28);
     assert_eq!(map.front(), Some(&(Key(6, 0), 6)));
 }
+
+impl Levels {
+    /// Insert or replace at 0x4dbe910. Flat keys must be unique and sorted.
+    /// The old payload is returned even when it is zero.
+    #[inline(never)]
+    pub fn insert(&mut self, key: Key, value: u64) -> Option<u64> {
+        if let Self::Tree(tree) = self {
+            if tree.len() >= 32 {
+                return tree.insert(key, value);
+            }
+            *self = Self::Flat(collect_rows(core::mem::take(tree).into_iter()).into());
+        }
+        let Self::Flat(rows) = self else {
+            unreachable!()
+        };
+        match locate(rows, &key) {
+            Ok(i) => Some(core::mem::replace(&mut rows[i].1, value)),
+            Err(i) if rows.len() < 64 => {
+                rows.insert(i, (key, value));
+                None
+            }
+            Err(_) => {
+                let mut tree: Tree = core::mem::take(rows).into_iter().collect();
+                let old = tree.insert(key, value);
+                *self = Self::Tree(tree);
+                old
+            }
+        }
+    }
+}
+
+#[test]
+fn promotion_requires_a_new_key() {
+    let mut levels = Levels::Flat(Map::new());
+    for i in 0..64 {
+        assert_eq!(levels.insert(Key(i, 0), i), None);
+    }
+    assert_eq!(levels.insert(Key(0, 0), 77), Some(0));
+    assert!(matches!(levels, Levels::Flat(_)));
+    assert_eq!(levels.insert(Key(64, 0), 0), None);
+    assert_eq!(levels.insert(Key(0, 0), 8), Some(77));
+    assert!(matches!(levels, Levels::Tree(_)));
+    levels.expire(Key(33, 0));
+    let Levels::Flat(rows) = levels else { panic!() };
+    assert_eq!(rows.len(), 31);
+    assert_eq!(rows.front(), Some(&(Key(34, 0), 34)));
+}
