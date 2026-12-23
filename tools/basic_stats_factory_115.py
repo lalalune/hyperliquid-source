@@ -99,24 +99,31 @@ def _text(value, name):
 
 
 def shard_bits_for(hardware_concurrency):
-    """Shard-bit count chosen by 0x60716d0.
+    """Shard-bit count chosen by 0x60716d0 (0x60716fc..0x6071713).
 
-    hardware_concurrency <= 8 -> 3 bits (8 shards, the 0x607187c
-    default). Above 8, the smallest bit count >= 4 with
-    2**bits >= hardware_concurrency. A count above the
-    0x9ee009ee009e sanity bound throws bad_array_new_length.
+    hardware_concurrency() returns an unsigned 32-bit dword in %eax, which
+    0x60716fc..0x6071713 compares as a signed int32:
+    - int32(%eax) <= 8 (including 0x80000000..0xffffffff) takes
+      jle 0x607187c -> 3 bits (8 shards).
+    - 9..0x40000000 -> smallest bits in 4..30 with (1 << bits) >= int32.
+    - 0x40000001..0x7fffffff -> 32-bit shl/jl loop never terminates
+      (1 << 31 is negative in signed int32 and %cl wraps mod 32);
+      raises ValueError.
     """
-    # hardware_concurrency is an exact unsigned count.
-    if type(hardware_concurrency) is not int \
-            or hardware_concurrency < 0:
+    if type(hardware_concurrency) is not int or hardware_concurrency < 0:
         raise ValueError("hardware concurrency must be an exact count")
-    if hardware_concurrency <= 8:
+    hw32 = hardware_concurrency & 0xFFFFFFFF
+    signed = hw32 - (1 << 32) if hw32 >= 0x80000000 else hw32
+    if signed <= 8:
         return 3
+    if signed > 0x40000000:
+        raise ValueError(
+            "hardware concurrency %#x does not terminate in 0x6071708..0x6071713"
+            % hw32
+        )
     bits = 4
-    while (1 << bits) < hardware_concurrency:
+    while (1 << bits) < signed:
         bits += 1
-    if (1 << bits) > SHARD_ALLOC_LIMIT:
-        raise OverflowError("bad_array_new_length: shard count %d" % (1 << bits))
     return bits
 
 

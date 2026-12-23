@@ -93,10 +93,18 @@ def cpuid_logical_count(max_leaf, leaf1_ebx):
 
 
 def pick_shard(source_value, exponent):
-    """Shard index: source & ((1 << exponent) - 1)."""
+    """Shard index as computed at 0x606fbd2..0x606fbde / 0x606ff1c..0x606ff28 /
+    0x6070011..0x607001d: 32-bit `shl %cl,%edx; lea -1(%rdx),%eax; and %esi,%eax`.
+
+    The x86-64 32-bit shift masks the count mod 32 (`exponent & 31`), so
+    `mask = ((1 << (exponent & 31)) - 1) & 0xffffffff`, and the 32-bit `and`
+    reads only the low 32 bits of `source_value` (never setting bit 31).
+    """
     if type(exponent) is not int or not 0 <= exponent <= 63:
         raise ValueError("exponent must be an exact count 0..63")
-    return _exact(source_value, "shard source") & ((1 << exponent) - 1)
+    edx = (1 << (exponent & 31)) & 0xFFFFFFFF
+    mask = (edx - 1) & 0xFFFFFFFF
+    return _exact(source_value, "shard source", 0xFFFFFFFF) & mask
 
 
 # ---------------------------------------------------------------------------

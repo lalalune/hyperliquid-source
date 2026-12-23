@@ -117,10 +117,34 @@ DECODE_OK = 0x1A2  # 0x2e21659: the decoder's u16 result word that 0x2e215f0 acc
 VEC_ACTION = 0x88
 ACTION = 0x168  # action stride (0x2e216ac; 0x57bbff8)
 SOURCE = x.HEAP_BASE + 0x63000  # add_tx's third argument: 20 bytes copied into its event-log record
+# Trace J (more than 64 transactions): the representation changes into the B-tree forms and the tree
+# insertions and removals they lead to (direct callers in parentheses; each extent is its FDE).
+J_HELPERS = (
+    # First map state+0x280, ring -> tree at its 65th insertion (0x2e1b026: cmp $0x3f, length):
+    # 0x23b39d0 with 0x237e3b0, the sort 0x4f42210 -> 0x4f870d0 (slot 0x64e57d8) and the bulk build
+    # 0x1cfdaf0 -> 0x2825770, 0x1cc1140; tree insertion 0x2424d90 -> 0x26d7800 -> 0x1c862c0; tree
+    # removal 0x2dcc970 -> 0x26e06a0 -> 0x1d5fa50 -> 0x1d4cab0 -> 0x1c61c30, 0x1ccb3e0, 0x1cc1df0;
+    # 0x244ba90 (from 0x234cae0 and 0x247d530).
+    0x237E3B0, 0x4F42210, 0x4F870D0, 0x1CFDAF0, 0x2825770, 0x1CC1140, 0x26D7800, 0x1C862C0, 0x26E06A0,
+    0x1D5FA50, 0x1D4CAB0, 0x1C61C30, 0x1CCB3E0, 0x1CC1DF0, 0x244BA90,
+    # Committed-hash set state+0xd8 (upsert 0x2dbcdb0, cmp $0x3f at 0x2dbceff): 0x23b6620 with
+    # 0x2374d40, the sort 0x4f38080 -> 0x4f848d0 (slot 0x64e58b0), the bulk build 0x1cec4a0 ->
+    # 0x1cba850; tree insertion 0x26d96c0 (from 0x2cad330) -> 0x1c6b630.
+    0x23B6620, 0x2374D40, 0x4F38080, 0x4F848D0, 0x1CEC4A0, 0x1CBA850, 0x26D96C0, 0x1C6B630,
+    # (broadcaster, nonce) map state+0x128 (upsert 0x2db54f0, cmp $0x3f at 0x2db5683): 0x23a99d0
+    # with 0x235b270, the sort 0x4f398c0 -> 0x4f59330 (slot 0x64e54c0), the bulk build 0x1d19e60 ->
+    # 0x266d260, 0x1cbd3f0; tree insertion 0x26dd170 (from 0x2cad030) -> 0x1c70010.
+    0x23A99D0, 0x235B270, 0x4F398C0, 0x4F59330, 0x1D19E60, 0x266D260, 0x1CBD3F0, 0x26DD170, 0x1C70010,
+    # The pruning 0x22bc9a0's sort through slot 0x64e4e20 (0x4f3ffb0 -> 0x4f56a50 -> 0x4e6c470,
+    # recursive, with 0x4e68d20 and 0x5421cd0 through slot 0x64eb330), reached once 65 hashes commit.
+    0x4F3FFB0, 0x4F56A50, 0x4E6C470, 0x4E68D20, 0x5421CD0,
+)
+# RELATIVE slots of the trace J calls above (targets executed).
+J_SLOTS = (0x64E57D8, 0x64E58B0, 0x64E54C0, 0x64E4E20, 0x64EB330)
 ENTRIES = (PROCESS_QC, ADVANCE, LOCAL_TIMEOUT, VOTE, REGISTER, COMMIT, ADD_TX)
 REAL = frozenset((PROCESS_QC, RECORD, SEARCH, UPSERT, ADVANCE, LOCAL_TIMEOUT, VOTE, REGISTER, COMMIT, ADD_TX)
                  + DATE_HELPERS + FIFO_HELPERS + VOTE_HELPERS + REGISTER_HELPERS + COMMIT_HELPERS + TX_HELPERS
-                 + ADD_TX_HELPERS)
+                 + ADD_TX_HELPERS + J_HELPERS)
 
 # Direct-call stubs.
 DYING_NEXT, DROP_TC, DROP_TIMEOUTS, NOW = 0x2448AA0, 0x2DF8F70, 0x2DFBD90, 0x5C842E0
@@ -189,6 +213,11 @@ BATCH_CHECK = 0x2E1F740  # per-transaction check (executed; trace H)
 # ring element size (32-byte key, then the value) and the offset of the 0x48-byte batch value
 # 0x2e1f740 returns inside the element's value (+0x38 the backing Arc, +0x40 the auxiliary word).
 BATCH_MAPS = {"first": (0x280, 0x78, 0x10), "second": (0x2A0, 0x68, 0x0)}
+# Trace J: B-tree node layouts (key size, value offset, value size, length offset, edge offset).
+FIRST_TREE = (32, 0x168, 0x58, 0x532, 0x538)  # first map state+0x280: hash -> 0x58-byte batch
+COMMITTED_TREE = (32, 0x160, 0, 0x16A, 0x170)  # committed-hash set state+0xd8: hash -> ()
+NONCE_TREE = (32, 0x160, 32, 0x2CA, 0x2D0)  # state+0x128: (broadcaster, pad, nonce) -> hash
+TX_MAP_FORMS = (("first", 0x280), ("second", 0x2A0), ("committed", 0xD8), ("nonces", 0x128))
 BATCH_HEADERS = (0x280, 0x2C0)  # both map headers; written by the `batch` step and the commit
 # Broadcaster addresses of the batches (value +0x20) and the harness-written set of state+0x300
 # that 0x57bbfd0 searches first (B-tree of 20-byte keys at node+0x8, length u16 +0xe6).
@@ -506,7 +535,7 @@ class Trace:
         for slot, target in SLOTS.items():
             require(rel.get(slot) == target, f"slot {slot:#x}")
             m.memory.statics[slot] = target
-        for slot in FIFO_SLOTS + TX_SLOTS + ADD_TX_SLOTS + (GROW_SLOT,):
+        for slot in FIFO_SLOTS + TX_SLOTS + ADD_TX_SLOTS + J_SLOTS + (GROW_SLOT,):
             m.memory.statics[slot] = rel[slot]
         m.memory.statics[MEMCPY_SLOT] = MEMCPY_MARK
         m.memory.statics[MEMMOVE_SLOT] = MEMMOVE_MARK
@@ -978,11 +1007,39 @@ class Trace:
             put_block(mem, at + 0x20, q, ph, t)
         mem.write(STATE + 0x2D8, 8, len(self.pending))
 
-    def batch_rows(self, which):
-        """(key, value bytes) of one batch map in ring form, in ring order."""
+    def tree_rows(self, root, height, length, layout):
+        """(key address, value address) of a B-tree in key order. `layout` = (key size, value
+        offset, value size, length offset, edge offset) of its nodes, as the trace J dumps show."""
+        mem = self.m.memory
+        ksize, voff, vsize, loff, eoff = layout
+        rows = []
+
+        def walk(node, depth):
+            size = mem.read(node + loff, 2)
+            require(size <= 11, "B-tree node length")
+            for i in range(size):
+                if depth:
+                    walk(mem.read(node + eoff + 8 * i, 8), depth - 1)
+                rows.append((node + ksize * i, node + voff + vsize * i))
+            if depth:
+                walk(mem.read(node + eoff + 8 * size, 8), depth - 1)
+
+        if root:
+            walk(root, height)
+        require(len(rows) == length, "B-tree length")
+        return rows
+
+    def batch_rows(self, which, tree_ok=False):
+        """(key, value bytes) of one batch map in ring order, or (trace J) of the first map in its
+        B-tree form in key order when `tree_ok` (header +0x00 niche, root +0x08, height +0x10,
+        length +0x18; nodes: 11 keys at +0x00, values from +0x168, length u16 +0x532, edges +0x538)."""
         mem = self.m.memory
         off, elem, _ = BATCH_MAPS[which]
         at = STATE + off
+        if tree_ok and which == "first" and mem.read(at, 8) == NICHE:
+            root, height, length = (mem.read(at + 8 * i, 8) for i in (1, 2, 3))
+            return [(mem.bytes_at(k, 32), mem.bytes_at(v, elem - 0x20))
+                    for k, v in self.tree_rows(root, height, length, FIRST_TREE)]
         require(mem.read(at, 8) != NICHE, f"{which} batch map in ring form")
         cap, buf, head, count = (mem.read(at + 8 * i, 8) for i in range(4))
         rows = [buf + elem * ((head + i) % cap) for i in range(count)]
@@ -1037,6 +1094,17 @@ class Trace:
         for i, word in enumerate((node, 0, len(keys))):
             mem.write(STATE + ALLOWED + 8 * i, 8, word)
 
+    def set_rows(self, off, elem, ksize, layout):
+        """(key address, value address) of the set or map at state+off after a FIFO (the FIFO's
+        +0x20): ring form (capacity, buffer, head, length; key, then value, in one element) in
+        ring order, or B-tree form (niche, root, height, length) in key order (trace J)."""
+        mem = self.m.memory
+        at = STATE + off
+        if mem.read(at, 8) == NICHE:
+            root, height, length = (mem.read(at + 8 * i, 8) for i in (1, 2, 3))
+            return self.tree_rows(root, height, length, layout)
+        return [(e, e + ksize) for e in self.ring(at, elem)]
+
     def ring(self, at, elem):
         """Element addresses of a VecDeque header (capacity, buffer, head, length) in ring order."""
         mem = self.m.memory
@@ -1051,7 +1119,7 @@ class Trace:
         mem = self.m.memory
         parts = []
         for which, (_, _, inner) in BATCH_MAPS.items():
-            rows = self.batch_rows(which)
+            rows = self.batch_rows(which, tree_ok=True)
             if rows:
                 keys = [k for k, _ in rows]
                 require(keys == sorted(set(keys)), f"{which} batch keys not strictly ascending")
@@ -1060,15 +1128,14 @@ class Trace:
                     arc = struct.unpack_from("<Q", value, inner + 0x38)[0]
                     cells.append(f"{self.name(key)}/{mem.read(arc, 8)}")
                 parts.append(f"{which}:" + ",".join(cells))
-        require(mem.read(STATE + 0xD8, 8) != NICHE and mem.read(STATE + 0x128, 8) != NICHE, "FIFO sets in ring form")
         order = [mem.bytes_at(e, 32) for e in self.ring(STATE + 0xB8, 32)]
-        keys = [mem.bytes_at(e, 32) for e in self.ring(STATE + 0xD8, 32)]
+        keys = [mem.bytes_at(e, 32) for e, _ in self.set_rows(0xD8, 32, 32, COMMITTED_TREE)]
         require(keys == sorted(set(order)), "committed-hash set equals its FIFO")
         if order:
             parts.append("committed:" + ",".join(self.name(k) for k in order))
         owner = {v: k for k, v in BROADCASTERS.items()}
-        rows = [(mem.bytes_at(e, 20), mem.read(e + 0x18, 8), mem.bytes_at(e + 0x20, 32))
-                for e in self.ring(STATE + 0x128, 0x40)]
+        rows = [(mem.bytes_at(k, 20), mem.read(k + 0x18, 8), mem.bytes_at(v, 32))
+                for k, v in self.set_rows(0x128, 0x40, 0x20, NONCE_TREE)]
         fifo = sorted((mem.bytes_at(e, 20), mem.read(e + 0x18, 8)) for e in self.ring(STATE + 0x108, 0x20))
         require([(a, n) for a, n, _ in rows] == sorted(set(fifo)), "nonce map equals its FIFO")
         if rows:
@@ -1188,7 +1255,7 @@ class Trace:
         now = mem.read(STATE + 0x3D0, 8)
         self.record_vote(ident, al, now - 1 if al == "vote" else now)
         if ("add_tx", "ok", label) in self.events:
-            rows = dict(self.batch_rows("first"))
+            rows = dict(self.batch_rows("first", tree_ok=True))
             require(key in rows, f"{ident}: inserted into the first map")
             v = rows[key]
             arrival = struct.unpack_from("<iII", v, 0)
@@ -1340,6 +1407,15 @@ class Trace:
             stray = [i for i in range(STATE_SIZE) if before[i] != after[i] and i not in covered]
             require(not stray, f"{ident}: untracked state writes at {[hex(i) for i in stray[:4]]}")
         require(mem.read(CELL_LOCK + 0x10, 1) == 0 and mem.read(METRIC_LOCK + 0x10, 1) == 0, f"{ident}: lock held")
+        if before is not None:
+            # Trace J: a ring <-> B-tree change of a transaction map is an effect `form:<map>:<form>`
+            # (tree<height> or ring<capacity>); the model has no representation, like the frees.
+            for name, off in TX_MAP_FORMS:
+                was = struct.unpack_from("<Q", before, off)[0] == NICHE
+                now = mem.read(STATE + off, 8) == NICHE
+                if was != now:
+                    word = mem.read(STATE + off + (0x10 if now else 0), 8)
+                    self.events.append(("form", name, f"tree{word}" if now else f"ring{word}"))
         return self.row(ident, action, arg, al, before, after)
 
     def out_tag(self, msg):
@@ -1754,7 +1830,50 @@ def trace_i():
     ]
 
 
-TRACES = (trace_a, trace_b, trace_c, trace_d, trace_e, trace_f, trace_g, trace_h, trace_i)
+def trace_j():
+    """More than 64 transactions (trace J): 65 admissions from one broadcaster move the first map
+    from its ring to its B-tree form; a duplicate is then found in the tree; a block carrying all
+    65 is registered, voted, certified and committed (by add_tx's trailing commit), which moves the
+    committed-hash set and the (broadcaster, nonce) map to their tree forms; the committed and
+    (broadcaster, nonce) refusals and the vote's second batch loop then search those trees."""
+    n = 65
+    labels = [f"n{i}" for i in range(1, n + 1)]
+    rows = [("J00", "construct", LIMIT), ("J01", "clock", t(100)), ("J02", "allow", ("p",))]
+    rows += [(f"J{i + 2:02d}", "addtx", (lab, 100, (i, "p", ()))) for i, lab in enumerate(labels, 1)]
+    k = n + 3
+    def nxt():
+        nonlocal k
+        k += 1
+        return f"J{k - 1:02d}"
+    rows += [
+        (nxt(), "addtx", ("n65", 100, (65, "p", ()))),                             # duplicate: 35 (tree)
+        (nxt(), "register", ("b1", 0, None, t(99, 900_000_000), tuple(labels))),
+        (nxt(), "vote", None),                                                     # votes b1
+        (nxt(), "qc", (1, "b1")),                                                  # 1 -> 2
+        (nxt(), "clock", t(100, 50_000_000)),
+        (nxt(), "register", ("b2", 1, "b1", t(100, 50_000_000))),
+        (nxt(), "qc", (2, "b2")),                                                  # 2 -> 3
+        (nxt(), "register", ("b3", 2, "b2", t(100, 100_000_000))),
+        (nxt(), "qc", (3, "b3")),                                                  # 3 -> 4
+        (nxt(), "addtx", ("m1", 100, (100, "p", ()))),                             # then commits b1, b2
+        (nxt(), "addtx", ("n7", 100, (7, "p", ()))),                               # committed: 36 (tree)
+        (nxt(), "addtx", ("m2", 100, (40, "p", ()))),                              # p/40 is n40's: 39 (tree)
+        (nxt(), "addtx", ("m3", 100, (101, "p", ()))),
+        (nxt(), "register", ("b4", 3, "b3", t(100, 150_000_000), ("m1", "m3"))),
+        (nxt(), "clock", t(100, 150_000_000)),
+        (nxt(), "vote", None),                                                     # votes b4
+        (nxt(), "qc", (4, "b4")),                                                  # 4 -> 5
+        (nxt(), "txbatch", ("second", (("w1", 100, 1, 30, "p"), ("n9", 100, 1, 201, "p")))),  # p/30 is n30's
+        (nxt(), "register", ("b5", 4, "b4", t(100, 200_000_000), ("w1", "n9"))),
+        (nxt(), "clock", t(100, 200_000_000)),
+        (nxt(), "vote", None),                                                     # w1: 39 (tree)
+        (nxt(), "txbatch", ("second", (("w1", 100, 1, 200, "p"),))),
+        (nxt(), "vote", None),                                                     # n9 is committed (tree)
+    ]
+    return rows
+
+
+TRACES = (trace_a, trace_b, trace_c, trace_d, trace_e, trace_f, trace_g, trace_h, trace_i, trace_j)
 COLUMNS = ("id", "step", "input", "al", "round", "voted", "highest", "replaced", "fifo", "certified",
            "flags", "counter", "last_tc", "timers", "min_vote", "cell", "outbound", "effects", "pending",
            "committed", "batches")
@@ -1833,6 +1952,13 @@ CONTROLS = [
     ("K46", 0x2E216D6, "4901c7", "4989c7", "add->mov: the batch weight is the last action's, not the sum"),
     ("K47", 0x2E21109, "0f84", "0f85", "je->jne: 0x2e210f0 returns at once for a non-empty second map"),
     ("K48", 0x2E17B6F, "e83c7e0000", "9090909090", "call->nop: 0x2e1f9b0 does not run after the committed-hash loop"),
+    # More than 64 transactions (trace J).
+    ("K49", 0x2E081BA, "7423", "7523", "je->jne: the vote's (broadcaster, nonce) tree search 0x243cac0 result read inverted"),
+    ("K50", 0x2E1A429, "7458", "7558", "je->jne: add_tx's inline committed-set tree search takes a smaller key as found"),
+    ("K51", 0x2E1B026, "4983bf980200003f", "4983bf980200003e", "first-map ring->tree threshold 63 -> 62"),
+    ("K52", 0x2DBCEFF, "49837f183f", "49837f183e", "committed-hash set ring->tree threshold 63 -> 62"),
+    ("K53", 0x2DB5683, "49837f183f", "49837f183e", "(broadcaster, nonce) map ring->tree threshold 63 -> 62"),
+    ("K54", 0x2DCCBFE, "4883f820", "4883f800", "first-map removal never returns a tree below 32 entries to the ring form"),
 ]
 
 
@@ -1875,6 +2001,9 @@ def static_facts(img, seen):
     for slot in ADD_TX_SLOTS:
         require(rel[slot] in REAL, f"{slot:#x} target executed")
         rows.append(("slot", f"{slot:#x}", f"{rel[slot]:#x}", "R_X86_64_RELATIVE", "add_tx growth"))
+    for slot in J_SLOTS:
+        require(rel[slot] in REAL, f"{slot:#x} target executed")
+        rows.append(("slot", f"{slot:#x}", f"{rel[slot]:#x}", "R_X86_64_RELATIVE", "trace J tree path"))
     for slot in (MEMCPY_SLOT, MEMMOVE_SLOT, MEMCMP_SLOT):
         require(slot not in rel, f"{slot:#x} is an import")
     for va in (SEND_VTABLE, SEND_LOCATION_ADD_TX):
