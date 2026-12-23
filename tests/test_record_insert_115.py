@@ -408,9 +408,30 @@ def main():
           owner["a68"] == model.key_total(b"key", b"val", 8),
           "flag 0 updates the owner counters")
     check(owner["a78"] == 0, "owner a78 not bumped for type 3")
-    check(owner["c18"] == 42 and
-          owner["c20"] == model.C20_SENTINEL,
+    # 0x5f0f1a0..0x5f0f1b0: +0xc20 still holds the sentinel, so
+    # the flag==0 first install copies the key-part there too.
+    check(owner["c18"] == 42 and owner["c20"] == 42,
           "end-to-end first install of the keypart")
+    # The two paths install differently. flag==0 tests +0xc18 for
+    # zero (0x5f0ef3a/0x5f0ef3d) and otherwise leaves both fields
+    # alone; flag!=0 runs the CAS loops (0x5f0ec22..0x5f0ec64),
+    # which lower +0xc18 and never write +0xc20.
+    sentinel = model.C20_SENTINEL
+    for flag, before, keypart, after in (
+            (0, (100, 100), 42, (100, 100)),
+            (0, (0, 7), 42, (42, 7)),
+            (0, (0, sentinel), 0, (0, 0)),
+            (1, (0, sentinel), 42, (42, sentinel)),
+            (1, (100, sentinel), 42, (42, sentinel)),
+            (1, (1, sentinel), 0, (0, sentinel))):
+        owner_m = model.fresh_owner()
+        owner_m["products"][0xA50] = canonical_product()
+        owner_m["c18"], owner_m["c20"] = before
+        model.record_insert(
+            owner_m, bytearray(16),
+            **insert_args(flag=flag, context=object(), keypart=keypart))
+        check((owner_m["c18"], owner_m["c20"]) == after,
+              "flag %d install of %d over %r" % (flag, keypart, before))
 
     # End to end, flag 1: the caller counters move and the
     # owner counter fields do not.
