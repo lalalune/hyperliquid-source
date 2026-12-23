@@ -27,6 +27,7 @@ pub mod deposit_filter;
 pub mod fork_state;
 pub mod gas;
 pub mod lt_hash;
+pub mod precompile_error;
 pub mod precompiles;
 pub mod result_hex;
 pub mod result_human;
@@ -70,6 +71,7 @@ pub use node115_transient_rollback_branches::{
     InvalidControls as TransientInvalidControls, Journal as TransientJournal,
     Transient as TransientStorage,
 };
+pub use precompile_error::PrecompileError;
 pub use precompiles::{
     execute_l1_block_number_precompile, is_scaled_precompile_active, read_precompile_address,
     read_precompile_fixed_output_len, read_precompile_preflight_gas, read_precompile_total_gas,

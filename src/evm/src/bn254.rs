@@ -18,6 +18,7 @@
 
 use crate::field256::{FieldParams, Fp, JacobianPoint};
 use crate::interpreter::PrecompileResult;
+use crate::precompile_error::PrecompileError;
 
 /// EIP-1108 Istanbul gas cost of BN254 `ecAdd` (`#115` `0x46e8793: mov $0x96, %ecx`).
 pub const BN254_ADD_GAS: u64 = 150;
@@ -61,31 +62,36 @@ pub const BN254_R_BE: [u8; 32] = [
 ];
 
 /// Decode a 64-byte big-endian BN254 G1 point (`#115` `0x5beaf10`):
-/// returns `None` if `x >= p`, `y >= p`, or non-zero `(x, y)` fails `y^2 == x^3 + 3 (mod p)`;
-/// returns `Some(None)` for the point at infinity `(0, 0)`, or `Some(Some((x, y)))` otherwise.
-pub(crate) fn decode_g1_affine(bytes: &[u8; 64]) -> Option<Option<(Fp, Fp)>> {
+/// an error if `x >= p`, `y >= p`, or non-zero `(x, y)` fails `y^2 == x^3 + 3 (mod p)`;
+/// `Ok(None)` for the point at infinity `(0, 0)`, or `Ok(Some((x, y)))` otherwise.
+pub(crate) fn decode_g1_affine(bytes: &[u8; 64]) -> Result<Option<(Fp, Fp)>, PrecompileError> {
     let x_bytes: &[u8; 32] = bytes[0..32].try_into().expect("32-byte slice");
     let y_bytes: &[u8; 32] = bytes[32..64].try_into().expect("32-byte slice");
-    let x = Fp::from_be_bytes_strict(x_bytes, &BN254_P)?;
-    let y = Fp::from_be_bytes_strict(y_bytes, &BN254_P)?;
+    let x = field(x_bytes)?;
+    let y = field(y_bytes)?;
     if x.is_zero() && y.is_zero() {
-        return Some(None);
+        return Ok(None);
     }
     let three = Fp::from_u64(3, &BN254_P);
     let lhs = y.square(&BN254_P);
     let rhs = x.square(&BN254_P).mul(x, &BN254_P).add(three, &BN254_P);
     if lhs != rhs {
-        return None;
+        return Err(PrecompileError::Bn254AffineGFailedToCreate);
     }
-    Some(Some((x, y)))
+    Ok(Some((x, y)))
+}
+
+/// A coordinate below `p`.
+pub(crate) fn field(bytes: &[u8; 32]) -> Result<Fp, PrecompileError> {
+    Fp::from_be_bytes_strict(bytes, &BN254_P).ok_or(PrecompileError::Bn254FieldPointNotAMember)
 }
 
 /// Decode a 64-byte big-endian BN254 G1 point into Jacobian coordinates.
-fn decode_g1(bytes: &[u8; 64]) -> Option<JacobianPoint> {
-    match decode_g1_affine(bytes)? {
-        None => Some(JacobianPoint::INFINITY),
-        Some((x, y)) => Some(JacobianPoint::from_affine(x, y, &BN254_P)),
-    }
+fn decode_g1(bytes: &[u8; 64]) -> Result<JacobianPoint, PrecompileError> {
+    Ok(match decode_g1_affine(bytes)? {
+        None => JacobianPoint::INFINITY,
+        Some((x, y)) => JacobianPoint::from_affine(x, y, &BN254_P),
+    })
 }
 
 /// Encode a BN254 G1 point as 64 big-endian bytes (`[0u8; 64]` for infinity `O`).
@@ -98,18 +104,18 @@ fn encode_g1(pt: &JacobianPoint) -> [u8; 64] {
     out
 }
 
-/// Pure BN254 G1 point addition (`p1 + p2`); returns `None` if either point is invalid.
-pub fn bn254_g1_add(p1: &[u8; 64], p2: &[u8; 64]) -> Option<[u8; 64]> {
+/// Pure BN254 G1 point addition (`p1 + p2`); an error if either point is invalid.
+pub fn bn254_g1_add(p1: &[u8; 64], p2: &[u8; 64]) -> Result<[u8; 64], PrecompileError> {
     let a = decode_g1(p1)?;
     let b = decode_g1(p2)?;
-    Some(encode_g1(&a.add(&b, &BN254_P)))
+    Ok(encode_g1(&a.add(&b, &BN254_P)))
 }
 
 /// Pure BN254 G1 scalar multiplication (`scalar * point`); validates `point` before
-/// scalar multiplication and returns `None` if `point` is invalid.
-pub fn bn254_g1_mul(point: &[u8; 64], scalar_be: &[u8; 32]) -> Option<[u8; 64]> {
+/// scalar multiplication and returns an error if `point` is invalid.
+pub fn bn254_g1_mul(point: &[u8; 64], scalar_be: &[u8; 32]) -> Result<[u8; 64], PrecompileError> {
     let p = decode_g1(point)?;
-    Some(encode_g1(&p.scalar_mul(scalar_be, &BN254_P)))
+    Ok(encode_g1(&p.scalar_mul(scalar_be, &BN254_P)))
 }
 
 /// Execute precompile `0x06` (`ecAdd`) matching `#115` `0x46e8790 -> 0x5c15e20 -> 0x5beb3d0`.
@@ -123,11 +129,11 @@ pub fn run_bn254_add(input: &[u8], gas_limit: u64) -> PrecompileResult {
     let p1: &[u8; 64] = padded[0..64].try_into().expect("64-byte slice");
     let p2: &[u8; 64] = padded[64..128].try_into().expect("64-byte slice");
     match bn254_g1_add(p1, p2) {
-        Some(out) => PrecompileResult::Ok {
+        Ok(out) => PrecompileResult::Ok {
             gas_used: BN254_ADD_GAS,
             output: out.to_vec(),
         },
-        None => PrecompileResult::Failed,
+        Err(error) => PrecompileResult::Failed(Some(error)),
     }
 }
 
@@ -142,11 +148,11 @@ pub fn run_bn254_mul(input: &[u8], gas_limit: u64) -> PrecompileResult {
     let pt: &[u8; 64] = padded[0..64].try_into().expect("64-byte slice");
     let scalar: &[u8; 32] = padded[64..96].try_into().expect("32-byte slice");
     match bn254_g1_mul(pt, scalar) {
-        Some(out) => PrecompileResult::Ok {
+        Ok(out) => PrecompileResult::Ok {
             gas_used: BN254_MUL_GAS,
             output: out.to_vec(),
         },
-        None => PrecompileResult::Failed,
+        Err(error) => PrecompileResult::Failed(Some(error)),
     }
 }
 
@@ -165,27 +171,27 @@ mod tests {
     fn bn254_g1_group_order_and_identity_laws() {
         let g = g1_generator();
         let inf = [0u8; 64];
-        assert_eq!(bn254_g1_add(&inf, &inf), Some(inf));
-        assert_eq!(bn254_g1_add(&g, &inf), Some(g));
-        assert_eq!(bn254_g1_add(&inf, &g), Some(g));
+        assert_eq!(bn254_g1_add(&inf, &inf), Ok(inf));
+        assert_eq!(bn254_g1_add(&g, &inf), Ok(g));
+        assert_eq!(bn254_g1_add(&inf, &g), Ok(g));
         // r * G == O and (r + 1) * G == G.
-        assert_eq!(bn254_g1_mul(&g, &BN254_R_BE), Some(inf));
+        assert_eq!(bn254_g1_mul(&g, &BN254_R_BE), Ok(inf));
         let mut r_plus_1 = BN254_R_BE;
         r_plus_1[31] += 1;
-        assert_eq!(bn254_g1_mul(&g, &r_plus_1), Some(g));
+        assert_eq!(bn254_g1_mul(&g, &r_plus_1), Ok(g));
         // 0 * G == O, but 0 * invalid_point MUST fail (point validated first).
-        assert_eq!(bn254_g1_mul(&g, &[0u8; 32]), Some(inf));
+        assert_eq!(bn254_g1_mul(&g, &[0u8; 32]), Ok(inf));
         let mut bad = g;
         bad[63] = 3; // (1, 3) is not on y^2 = x^3 + 3
-        assert_eq!(bn254_g1_mul(&bad, &[0u8; 32]), None);
+        assert_eq!(bn254_g1_mul(&bad, &[0u8; 32]), Err(PrecompileError::Bn254AffineGFailedToCreate));
     }
 
     #[test]
     fn gas_boundaries_fail_with_oog_before_point_validation() {
         let bad = [0xffu8; 128];
         assert_eq!(run_bn254_add(&bad, BN254_ADD_GAS - 1), PrecompileResult::OutOfGas);
-        assert_eq!(run_bn254_add(&bad, BN254_ADD_GAS), PrecompileResult::Failed);
+        assert!(matches!(run_bn254_add(&bad, BN254_ADD_GAS), PrecompileResult::Failed(Some(_))));
         assert_eq!(run_bn254_mul(&bad, BN254_MUL_GAS - 1), PrecompileResult::OutOfGas);
-        assert_eq!(run_bn254_mul(&bad, BN254_MUL_GAS), PrecompileResult::Failed);
+        assert!(matches!(run_bn254_mul(&bad, BN254_MUL_GAS), PrecompileResult::Failed(Some(_))));
     }
 }

@@ -1071,7 +1071,8 @@ fn sustained_multi_block_sync_checkpoint_pruning_evm_blocks_and_restart_converge
         assert_eq!(seed.evm_kv_count(), 136);
         assert_eq!(seed.evm_blocks().len(), 12);
 
-        let last_tx_hash = seed.evm_block_at(120).expect("evm block 120").transactions[0].hash;
+        // Every tenth L1 block has an EVM block: 12 of them, numbered 1 to 12.
+        let last_tx_hash = seed.evm_block_at(12).expect("evm block 12").transactions[0].hash;
         (seed.abci_state_root(), last_tx_hash, final_cp_bytes)
     };
 
@@ -1134,7 +1135,7 @@ fn sustained_multi_block_sync_checkpoint_pruning_evm_blocks_and_restart_converge
     .expect("receipt");
     assert_eq!(receipt.status_code, 200);
     assert!(receipt.body.contains("\"status\":\"0x1\""), "{}", receipt.body);
-    assert!(receipt.body.contains("\"blockNumber\":\"0x78\""), "{}", receipt.body);
+    assert!(receipt.body.contains("\"blockNumber\":\"0xc\""), "{}", receipt.body);
 
     let storage = http_post(
         addr,
@@ -1149,18 +1150,18 @@ fn sustained_multi_block_sync_checkpoint_pruning_evm_blocks_and_restart_converge
     // Final big block at height 120 sent value = 120 * 100 = 12_000 = 0x2ee0 into slot 0.
     assert!(storage.body.contains("00002ee0\""), "{}", storage.body);
 
-    let b120_hash = format_hex_32(
+    let b12_hash = format_hex_32(
         &shared
             .read()
             .unwrap()
-            .evm_block_at(120)
-            .expect("evm block 120")
+            .evm_block_at(12)
+            .expect("evm block 12")
             .hash,
     );
     let logs = http_post(
         addr,
         "/evm",
-        &format!(r#"{{"jsonrpc":"2.0","id":3,"method":"eth_getLogs","params":[{{"blockHash":"{b120_hash}"}}]}}"#),
+        &format!(r#"{{"jsonrpc":"2.0","id":3,"method":"eth_getLogs","params":[{{"blockHash":"{b12_hash}"}}]}}"#),
     )
     .expect("logs");
     assert_eq!(logs.status_code, 200);

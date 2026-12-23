@@ -30,6 +30,7 @@ use node115_orderbook::Books;
 use node115_orderbook::trigger::{Tpsl, TriggerBook, TriggerCondition, TriggerOrder};
 use node115_staking::delegation::DelegationState;
 use node115_staking::jailing::JailingTime;
+use node115_staking::link_staking_state::Link;
 use node115_staking::validator_lifecycle::ValidatorLifecycleState;
 use node115_staking::withdrawal_queue::{
     PendingWithdrawalSummary, QueuedWithdrawal, WithdrawalQueueState,
@@ -116,6 +117,7 @@ pub(crate) struct Ledgers {
     pub referrals: referral_code::State,
     pub referral_links: ReferralLinks,
     pub claims: crate::block_actions::Claims,
+    pub staking_links: BTreeMap<Address, Link>,
     pub agents: Agents,
     /// Validators, and the stake that users gave them.
     pub delegations: DelegationState,
@@ -442,6 +444,7 @@ impl Ledgers {
             referrals: referral_code::State::default(),
             referral_links: ReferralLinks::default(),
             claims: Default::default(),
+            staking_links: BTreeMap::new(),
             agents: Agents::new(),
             delegations: DelegationState::default(),
             validators: ValidatorLifecycleState::default(),
@@ -579,6 +582,12 @@ impl Ledgers {
             encode_referrals(&self.referrals),
             self.referral_links.encode(),
             self.claims.encode(),
+            {
+                let rows: Vec<_> = self.staking_links.iter().map(|(&key, row)| (key, row.tag, row.peer)).collect();
+                let mut links = Vec::new();
+                put(&mut links, rows);
+                links
+            },
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -760,6 +769,20 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.claims = crate::block_actions::Claims::decode(input)?;
+        }
+        if !input.is_empty() {
+            for (key, tag, peer) in take::<Vec<(Address, u8, Address)>>(input)? {
+                if tag > 2 || key == peer {
+                    return Err("invalid staking link".into());
+                }
+                out.staking_links.insert(key, Link { tag, peer });
+            }
+            // Requests may compete for one peer. Only finalized links are reciprocal.
+            for (&key, &Link { tag, peer }) in &out.staking_links {
+                if tag != 0 && out.staking_links.get(&peer) != Some(&Link { tag: 3 - tag, peer: key }) {
+                    return Err("incomplete staking link".into());
+                }
+            }
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {

@@ -722,7 +722,7 @@ fn eth_get_logs_filtering_limits_and_oversized_response_budget() {
     }
 
     let mut sink: Vec<L1Effect> = Vec::new();
-    // Execute block 0 (small): emitter_a emits 5 logs (LOG0..LOG4).
+    // Execute block 1 (small): emitter_a emits 5 logs (LOG0..LOG4).
     let tx0 = Transaction::legacy(alice, TxKind::Call(emitter_a), 0, U256::ZERO, vec![], 500_000, U256::from_u64(100_000_000));
     eng.build_small_evm_block_and_apply_l1_effects(
         1_700_000_000,
@@ -736,7 +736,7 @@ fn eth_get_logs_filtering_limits_and_oversized_response_budget() {
     )
     .unwrap();
 
-    // Execute block 1 (small): emitter_b emits 1 log (LOG2(TOPIC_ALT, TOPIC_1)).
+    // Execute block 2 (small): emitter_b emits 1 log (LOG2(TOPIC_ALT, TOPIC_1)).
     advance_height(&mut eng, 1);
     let tx1 = Transaction::legacy(alice, TxKind::Call(emitter_b), 1, U256::ZERO, vec![], 200_000, U256::from_u64(100_000_000));
     eng.build_small_evm_block_and_apply_l1_effects(
@@ -751,7 +751,7 @@ fn eth_get_logs_filtering_limits_and_oversized_response_budget() {
     )
     .unwrap();
 
-    // Execute block 2 (big): 17 x 32 KiB LOG0 events -> 17 * 65,792 = 1,118,464 > 1,048,576 budget!
+    // Execute block 3 (big): 17 x 32 KiB LOG0 events -> 17 * 65,792 = 1,118,464 > 1,048,576 budget!
     advance_height(&mut eng, 2);
     let big_txs: Vec<Transaction> = (0u64..17)
         .map(|i| {
@@ -780,8 +780,8 @@ fn eth_get_logs_filtering_limits_and_oversized_response_budget() {
         .unwrap();
     assert_eq!(out_big.receipts.len(), 17);
 
-    let b0_hash = eng.evm_block_at(0).unwrap().hash;
     let b1_hash = eng.evm_block_at(1).unwrap().hash;
+    let b2_hash = eng.evm_block_at(2).unwrap().hash;
     let (_, server) = start_server(eng);
     let addr = server.local_addr();
 
@@ -789,19 +789,19 @@ fn eth_get_logs_filtering_limits_and_oversized_response_budget() {
     let by_addr = post_rpc(
         addr,
         &format!(
-            r#"{{"jsonrpc":"2.0","id":1,"method":"eth_getLogs","params":[{{"fromBlock":"0x0","toBlock":"0x1","address":"{}"}}]}}"#,
+            r#"{{"jsonrpc":"2.0","id":1,"method":"eth_getLogs","params":[{{"fromBlock":"0x1","toBlock":"0x2","address":"{}"}}]}}"#,
             format_hex_20(&emitter_b)
         ),
     );
     assert_eq!(by_addr["result"].as_array().unwrap().len(), 1);
     assert_eq!(by_addr["result"][0]["data"], "0x1122");
 
-    // Positional topics with wildcard + OR-list: `[ [TOPIC_0, TOPIC_ALT], TOPIC_1 ]` across 0..=1:
-    // Matches LOG2, LOG3, LOG4 in block 0 (3 logs) + LOG2 in block 1 (1 log) = 4 logs!
+    // Positional topics with wildcard + OR-list: `[ [TOPIC_0, TOPIC_ALT], TOPIC_1 ]` across 1..=2:
+    // Matches LOG2, LOG3, LOG4 in block 1 (3 logs) + LOG2 in block 2 (1 log) = 4 logs!
     let by_topics = post_rpc(
         addr,
         &format!(
-            r#"{{"jsonrpc":"2.0","id":2,"method":"eth_getLogs","params":[{{"fromBlock":"0x0","toBlock":"0x1","topics":[["{}","{}"],"{}"]}}]}}"#,
+            r#"{{"jsonrpc":"2.0","id":2,"method":"eth_getLogs","params":[{{"fromBlock":"0x1","toBlock":"0x2","topics":[["{}","{}"],"{}"]}}]}}"#,
             format_hex_32(&TOPIC_0),
             format_hex_32(&TOPIC_ALT),
             format_hex_32(&TOPIC_1),
@@ -809,11 +809,11 @@ fn eth_get_logs_filtering_limits_and_oversized_response_budget() {
     );
     assert_eq!(by_topics["result"].as_array().unwrap().len(), 4);
 
-    // 4th topic slot filter `[null, null, null, TOPIC_3]` matches ONLY LOG4 in block 0!
+    // 4th topic slot filter `[null, null, null, TOPIC_3]` matches ONLY LOG4 in block 1!
     let only_log4 = post_rpc(
         addr,
         &format!(
-            r#"{{"jsonrpc":"2.0","id":3,"method":"eth_getLogs","params":[{{"fromBlock":"0x0","toBlock":"0x1","topics":[null,null,null,"{}"]}}]}}"#,
+            r#"{{"jsonrpc":"2.0","id":3,"method":"eth_getLogs","params":[{{"fromBlock":"0x1","toBlock":"0x2","topics":[null,null,null,"{}"]}}]}}"#,
             format_hex_32(&TOPIC_3),
         ),
     );
@@ -827,28 +827,28 @@ fn eth_get_logs_filtering_limits_and_oversized_response_budget() {
         addr,
         &format!(
             r#"{{"jsonrpc":"2.0","id":4,"method":"eth_getLogs","params":{{"filter":{{"blockHash":"{}"}}}}}}"#,
-            format_hex_32(&b1_hash)
+            format_hex_32(&b2_hash)
         ),
     );
     assert_eq!(by_bhash["result"].as_array().unwrap().len(), 1);
-    assert_eq!(by_bhash["result"][0]["blockNumber"], "0x1");
+    assert_eq!(by_bhash["result"][0]["blockNumber"], "0x2");
 
-    // #115 `0x16bffa0`: `toBlock: "earliest"` skips every block (even when block 0 has logs).
+    // Block 0 is read before `toBlock: "earliest"` is looked at, and this node does not store it.
     let to_earliest = post_rpc(
         addr,
         r#"{"jsonrpc":"2.0","id":5,"method":"eth_getLogs","params":[{"fromBlock":"earliest","toBlock":"earliest"}]}"#,
     );
-    assert_eq!(to_earliest["result"], serde_json::json!([]));
+    assert_eq!(to_earliest["error"]["message"], "invalid block range");
 
-    // Block 0 via blockHash DOES return its 5 logs.
-    let b0_by_hash = post_rpc(
+    // Block 1 via blockHash DOES return its 5 logs.
+    let b1_by_hash = post_rpc(
         addr,
         &format!(
             r#"{{"jsonrpc":"2.0","id":6,"method":"eth_getLogs","params":[{{"blockHash":"{}"}}]}}"#,
-            format_hex_32(&b0_hash)
+            format_hex_32(&b1_hash)
         ),
     );
-    assert_eq!(b0_by_hash["result"].as_array().unwrap().len(), 5);
+    assert_eq!(b1_by_hash["result"].as_array().unwrap().len(), 5);
 
     // Unknown blockHash -> -32001 `block not found: hash 0x...`.
     let unknown_bh = format_hex_32(&[0xfe; 32]);
@@ -864,23 +864,23 @@ fn eth_get_logs_filtering_limits_and_oversized_response_budget() {
         addr,
         &format!(
             r#"{{"jsonrpc":"2.0","id":8,"method":"eth_getLogs","params":[{{"blockHash":"{}","fromBlock":"0x0"}}]}}"#,
-            format_hex_32(&b0_hash)
+            format_hex_32(&b1_hash)
         ),
     );
     assert_eq!(conflict["error"]["code"], -32602);
 
-    // Missing block in scan range (block 3 does not exist) -> -32602 `invalid block range`.
+    // Missing block in scan range (block 4 does not exist) -> -32602 `invalid block range`.
     let missing_blk = post_rpc(
         addr,
-        r#"{"jsonrpc":"2.0","id":9,"method":"eth_getLogs","params":[{"fromBlock":"0x1","toBlock":"0x3"}]}"#,
+        r#"{"jsonrpc":"2.0","id":9,"method":"eth_getLogs","params":[{"fromBlock":"0x2","toBlock":"0x4"}]}"#,
     );
     assert_eq!(missing_blk["error"]["code"], -32602);
     assert_eq!(missing_blk["error"]["message"], "invalid block range");
 
-    // Block 2's 17 x 32 KiB LOG0 events overflow the 1 MiB response budget -> -32008 + exact data!
+    // Block 3's 17 x 32 KiB LOG0 events overflow the 1 MiB response budget -> -32008 + exact data!
     let oversized = post_rpc(
         addr,
-        r#"{"jsonrpc":"2.0","id":10,"method":"eth_getLogs","params":[{"fromBlock":"0x2","toBlock":"0x2"}]}"#,
+        r#"{"jsonrpc":"2.0","id":10,"method":"eth_getLogs","params":[{"fromBlock":"0x3","toBlock":"0x3"}]}"#,
     );
     assert_eq!(oversized["error"]["code"], -32008);
     assert_eq!(oversized["error"]["message"], "Response is too big");
@@ -894,7 +894,7 @@ fn negative_controls_ignored_block_argument_missing_heights_and_strict_param_val
     let dir = TempDir::new("negative-controls");
     let mut eng = NodeEngine::open_or_restore(ChainName::Testnet, &dir.0).unwrap();
 
-    // Advance height 1 & 2, executing an EVM block ONLY at height 2 (height 0 & 1 have NO executed EVM block).
+    // L1 heights 1 and 2 with one EVM block at height 2: it is EVM block 1, and 0 and 2 are missing.
     advance_height(&mut eng, 1);
     advance_height(&mut eng, 2);
     let mut sink: Vec<L1Effect> = Vec::new();
@@ -939,13 +939,13 @@ fn negative_controls_ignored_block_argument_missing_heights_and_strict_param_val
         assert_eq!(resp, want, "{method} {params}");
     }
 
-    // 2. Unexecuted heights (0, 1, 99) on executed-block-only by-number methods MUST fail closed (-32603).
+    // 2. Missing blocks (0, 2, 99) on executed-block-only by-number methods MUST fail closed (-32603).
     for (method, rest) in [
         ("eth_getBlockTransactionCountByNumber", ""),
         ("eth_getTransactionByBlockNumberAndIndex", r#","0x0""#),
         ("eth_getBlockReceipts", ""),
     ] {
-        for (tag, expected_h) in [("earliest", 0u64), ("0x1", 1), ("0x63", 99)] {
+        for (tag, expected_h) in [("earliest", 0u64), ("0x2", 2), ("0x63", 99)] {
             let resp = post_rpc(
                 addr,
                 &format!(r#"{{"jsonrpc":"2.0","id":2,"method":"{method}","params":["{tag}"{rest}]}}"#),
@@ -982,10 +982,10 @@ fn negative_controls_ignored_block_argument_missing_heights_and_strict_param_val
         assert_eq!(resp["result"], Value::Null, "{method} {params} -> {resp}");
     }
 
-    // 4. eth_feeHistory: block 2 alone succeeds; requesting 2 blocks (1..=2) refuses with
-    // #115 `0x2a205d0` `-32602 "invalid block range"` because block 1 has no EVM header!
+    // 4. eth_feeHistory: block 1 alone succeeds; two blocks (0..=1) are refused with
+    // #115 `0x2a205d0` `-32602 "invalid block range"` because block 0 is not stored.
     let fh_ok = post_rpc(addr, r#"{"jsonrpc":"2.0","id":5,"method":"eth_feeHistory","params":[1,"latest",[]]}"#);
-    assert_eq!(fh_ok["result"]["oldestBlock"], "0x2");
+    assert_eq!(fh_ok["result"]["oldestBlock"], "0x1");
     let fh_missing = post_rpc(addr, r#"{"jsonrpc":"2.0","id":6,"method":"eth_feeHistory","params":[2,"latest",[]]}"#);
     assert_eq!(fh_missing["error"]["code"], -32602);
     assert_eq!(fh_missing["error"]["message"], "invalid block range");
@@ -1027,11 +1027,11 @@ fn negative_controls_ignored_block_argument_missing_heights_and_strict_param_val
     // 6. System-tx methods match #115 (`0x2a288e0` -> `0x2a0b970` -> `0x2a0bf50`, `0x2a28c80`):
     // existing block -> `[]`, missing height -> `-32603`, `pending` / unknown hash -> `null`,
     // named `eth_usingBigBlocks` accepts `{"address": ...}` and rejects duplicates.
-    let sys_ok = post_rpc(addr, r#"{"jsonrpc":"2.0","id":8,"method":"eth_getSystemTxsByBlockNumber","params":["0x2"]}"#);
+    let sys_ok = post_rpc(addr, r#"{"jsonrpc":"2.0","id":8,"method":"eth_getSystemTxsByBlockNumber","params":["0x1"]}"#);
     assert_eq!(sys_ok["result"], serde_json::json!([]));
-    let sys_missing = post_rpc(addr, r#"{"jsonrpc":"2.0","id":9,"method":"eth_getSystemTxsByBlockNumber","params":["0x1"]}"#);
+    let sys_missing = post_rpc(addr, r#"{"jsonrpc":"2.0","id":9,"method":"eth_getSystemTxsByBlockNumber","params":["0x2"]}"#);
     assert_eq!(sys_missing["error"]["code"], -32603);
-    assert_eq!(sys_missing["error"]["message"], "invalid block height: 1");
+    assert_eq!(sys_missing["error"]["message"], "invalid block height: 2");
     let sys_pending = post_rpc(addr, r#"{"jsonrpc":"2.0","id":10,"method":"eth_getSystemTxsByBlockNumber","params":["pending"]}"#);
     assert_eq!(sys_pending["result"], Value::Null);
     let sys_unk_hash = post_rpc(
