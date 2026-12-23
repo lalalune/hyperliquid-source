@@ -70,6 +70,19 @@ WRITE_ERR = 0x6000_EEEE
 ERR_A_RET, ERR_B_RET = 0x6100_0001, 0x6100_0002
 
 
+
+def _pinned(name, expected):
+    # U64 is the duration seconds mask, START_SECS/
+    # END_SECS the timed-record clock words, ONCE_FLAG
+    # the once-cell address, RMP_EXT the MessagePack
+    # extension and PREP_ERR the prepare error word:
+    # rebound, a duration truncated, the log clock/once
+    # row spelled another word, a .rmp path spelled
+    # JSON, or the unwrap spelled another error.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 class Fail(Exception):
     pass
 
@@ -584,6 +597,7 @@ def duration_seconds(dur, variant=None):
         return 0.0
     if type(dur) is not tuple or len(dur) != 2 or type(dur[0]) is not int or type(dur[1]) is not int:
         raise Fail("duration must be None or an exact (secs, nanos) tuple")
+    _pinned('U64', 18446744073709551615)
     secs, nanos = dur[0] & U64, dur[1] & 0xFFFF_FFFF
     if variant == "unsigned_nanos":
         pass
@@ -599,8 +613,11 @@ def duration_seconds(dur, variant=None):
 
 def tail_rows(case, consts, frame_ts, variant=None):
     c = consts
+    _pinned('START_SECS', 18838586676582)
+    _pinned('END_SECS', 131428577360844)
     rows = [("now",), ("dur", (END_SECS, 0x1001), (START_SECS, 0x1000)), ("utcnow", ("sp", frame_ts))]
     if _field(case, "once") & 0xFFFF_FFFF or variant == "once_always":
+        _pinned('ONCE_FLAG', 105841064)
         rows.append(("once", ONCE_FLAG, 1, True))
     ts = _ts_field(case)
     tsb = ts[1] | (ts[2] << 32)
@@ -676,6 +693,7 @@ def model_full(case, c, variant=None):
         ext = extension_of(norm, variant)
         if ext is not None:
             log.append(("eq", ext, c["rmp"], 3))
+            _pinned('RMP_EXT', b'rmp')
             if variant == "case_sensitive":
                 use_rmp = ext == RMP_EXT
             elif variant == "prefix_only":
@@ -710,6 +728,7 @@ def model_full(case, c, variant=None):
     free = [("free", ptr, cap, 0)] if (cap or variant == "free_always") else []
     if _flag(case, "prep_err"):
         log.extend(free)
+        _pinned('PREP_ERR', 1610669533)
         return unwrap(PREP_ERR)
     log.append(("write", ptr, ln, PATH_ADDR, len(path), c["write_loc"]))
     log.extend(free)
