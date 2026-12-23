@@ -1,0 +1,59 @@
+{
+ "component": "foundation",
+ "components": {
+  "0x173b210": "evm-rpc",
+  "0x2b115e0": "node-runtime"
+ },
+ "matcher": "match.py",
+ "window_prefix": "node115-i3922-tlssweep-",
+ "owners": [
+  {
+   "crate": "core (rustc-1.95.0-sysroot)",
+   "license": "MIT OR Apache-2.0",
+   "dependency": "rust-core",
+   "symbol": "drop_in_place"
+  },
+  {
+   "first_crate": "hashbrown",
+   "crate": "hashbrown 0.16.1 (rustc 1.95.0 std deps)",
+   "license": "MIT OR Apache-2.0",
+   "dependency": "rust-std",
+   "symbol": "."
+  },
+  {
+   "first_crate": "hyper",
+   "crate": "hyper 0.14.16 (node fork)",
+   "license": "MIT",
+   "dependency": "vendored-crates",
+   "symbol": "."
+  },
+  {
+   "first_crate": "openssl",
+   "crate": "openssl 0.10.73",
+   "license": "Apache-2.0",
+   "dependency": "vendored-crates",
+   "symbol": "."
+  },
+  {
+   "first_crate": "futures_util",
+   "crate": "futures-util 0.3",
+   "license": "MIT OR Apache-2.0",
+   "dependency": "vendored-crates",
+   "symbol": "."
+  }
+ ],
+ "only": [
+  "0x1557260",
+  "0x1557920",
+  "0x1558b60",
+  "0x15597c0",
+  "0x15c8150",
+  "0x16d42e0",
+  "0x16d79c0",
+  "0x173b210",
+  "0x2312a80",
+  "0x29f4b00",
+  "0x2aa6ae0",
+  "0x2b115e0"
+ ]
+}
