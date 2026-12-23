@@ -9,7 +9,7 @@ rm -rf "$out"; mkdir -p "$out"
 rustc +1.95.0 -Vv
 src="$(rustc +1.95.0 --print sysroot)/lib/rustlib/src/rust"
 mkdir "$out/objects"
-for h in harness harness-b; do
+for h in harness harness-b harness-c; do
   cp -r "$p/$h" "$out/$h"
   RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0 --remap-path-prefix=$src=/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860" \
     CARGO_TARGET_DIR="$out/target-$h" cargo +1.95.0 build --release --locked --target x86_64-unknown-linux-gnu --manifest-path "$out/$h/Cargo.toml"

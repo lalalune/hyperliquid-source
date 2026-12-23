@@ -15,11 +15,19 @@ class UserNameDequeFoldTest(unittest.TestCase):
         self.assertEqual(census["verify"](doc, blob)["windows"], len(doc["records"]))
         self.assertEqual(census["self_test"](doc, blob), 5)
 
-    def test_five_windows(self):
+    def test_seven_windows(self):
         doc = json.loads((PACKET / "census.json").read_text())
-        self.assertEqual([r["start"] for r in doc["records"]], [0x4fcfc60, 0x4fd2870, 0x4fd8460, 0x4fde0d0, 0x4fe05c0])
-        self.assertEqual(doc["totals"]["bytes"], 3685)
-        self.assertEqual([r["callee_differences"] for r in doc["records"]], [[]] * 5)
+        starts = [0x4fcfc60, 0x4fd2870, 0x4fd6d30, 0x4fd8460, 0x4fd8ae0, 0x4fde0d0, 0x4fe05c0]
+        self.assertEqual([r["start"] for r in doc["records"]], starts)
+        self.assertEqual(doc["totals"]["bytes"], 5439)
+        standins = {0x4fd6d30, 0x4fd8ae0}
+        for r in doc["records"]:
+            diffs = r["callee_differences"]
+            if r["start"] in standins:
+                self.assertEqual(len(diffs), 4)
+                self.assertTrue(all(d.startswith("callee ") for d in diffs))
+            else:
+                self.assertEqual(diffs, [])
 
     def test_shard_follows_the_census(self):
         doc = json.loads((PACKET / "census.json").read_text())
