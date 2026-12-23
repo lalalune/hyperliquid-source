@@ -1,0 +1,39 @@
+{
+ "builds": {
+  "main-u3": {
+   "manifest": "harness/Cargo.toml",
+   "units": 3
+  }
+ },
+ "auto_readme": {
+  "title": "Display record of a running perpetual TWAP: both copies",
+  "issues": "#3908",
+  "notes": "**What the function does.** `fn(out: *mut Record, running: &Running, meta: &Meta) -> Record`: a running TWAP of a perpetual asset becomes the\n0x78-byte record that is shown to its user. 0x2a81a70 and 0x5182b60 are the copies of two crates.\n\n1. Eight numbers and three flags are copied out of the 0x68-byte running TWAP: asset +0, size +8, seconds (f64) +0x10, limit price +0x18,\n   reduce-only +0x20, randomize +0x21, side +0x22, time +0x28, executed size +0x30, executed notional +0x38; the user is at +0x54.\n2. Coin name: asset / 10000 must equal the dex index at metadata +0x50, asset % 10000 selects a 0x20-byte row (`Vec` at +0). The name is\n   cloned; an unknown asset gives an empty string and no error.\n3. Size and executed size: zero gives 0.0 and reads no metadata. Otherwise `n as f64 / 10^sz_decimals` (row byte +0x1d), and an unknown asset\n   panics in `unwrap` at `l1/src/perp_meta.rs:163:38`.\n4. Minutes: seconds * 1000 rounded, not finite gives 0, clamped to the u64 range, divided by 60000.\n5. Executed notional / 1e6. Trigger is always absent (tag 2 at +0x30).\n6. Limit price: zero means absent, otherwise `n as f64 / 10^(6 - sz_decimals)`; more than 6 size decimals panic in the subtraction at\n   `l1/src/perp_meta.rs:287:28`.\n\nRecord offsets: limit price tag +0 and value +8, coin +0x10, trigger +0x28, size +0x38, executed size +0x40, executed notional +0x48, minutes\n+0x50, time +0x58, user +0x60, side +0x74, reduce-only +0x75, randomize +0x76.\n\nThis completes the function that RE-004-node115-perp-twap-trigger left as a near miss (1192 of 1202 bytes) and agrees with the behaviour\ndescribed there. The callers are 0x2d32de0, 0x5a17dd0 and 0x5a18190 (RE-006-node115-twap-removal-event) among others.\n\n**Observed**: offsets, constants, order of evaluation, panic locations. **Inferred**: the names of all fields (from the callers, the spot twin\n0x2a81550 and the shape of the values).\n\n**What the source shape shows.**\n- The zero test stands outside of the conversion: `if sz == 0 { 0. } else { meta.sz_to_f64(asset, sz) }`. With the test inside, the zero of the\n  size is written before the executed size is tested; the node writes it in both successors. The conversion is inlined from a function with\n  `&Meta`, whose `noalias` scope declaration keeps the edge a block of its own until instruction selection.\n- Minutes come before the notional, through a value type for the duration. The order of the fields copied out of the request is\n  asset, size, side, reduce-only, seconds, randomize, limit price; this fixes the stack slots.\n\n**Build devices**: 3 or more codegen units (6 are used here); `#[inline(never)]` on the function; `#[repr(C)]` on the inputs, whose real field\norder in memory is what is compared. The padding words of the metadata and of the running TWAP are not used by this function."
+ },
+ "bindings": {
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^round(\\.llvm\\.\\d+)?$": "0x63efe40",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x2a81a70",
+   "build": "main-u3",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_32node115_perp_running_twap_record4twap14running_record(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "node115_perp_running_twap_record::twap::running_record [probe names]"
+  },
+  {
+   "address": "0x5182b60",
+   "build": "main-u3",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_32node115_perp_running_twap_record4twap14running_record(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "node115_perp_running_twap_record::twap::running_record [probe names]"
+  }
+ ]
+}
