@@ -1,13 +1,21 @@
 # Node #115 reverse engineering
 
-Start with a bounded #115 question and the [scope](SCOPE.md). Then run:
+Start with a bounded #115 question and the [scope](SCOPE.md). From a fresh
+clone, run setup first: it pulls the Git LFS artifacts and submodules that
+`verify`, `catalogue-check`, the indexes and the target checks authenticate
+(a fresh clone otherwise holds only LFS pointers for `hl-node`), and installs
+the pinned Rust toolchains. Then run:
 
 ```sh
+./scripts/setup.sh
 make doctor verify catalogue-check
 make index fde-index
 python3 tools/rea.py target 115
 python3 tools/ghidra_plan.py --release 115
 ```
+
+The last command additionally needs a Ghidra installation; see
+[REA setup](REA.md).
 
 The index lists unwind starts, not complete functions. FDE ranges, control flow,
 called helpers, data, relocations and error behavior must be checked for every
