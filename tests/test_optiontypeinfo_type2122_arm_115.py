@@ -349,7 +349,16 @@ class TestNativeWidthExactness(unittest.TestCase):
                          object_options=b"a=1"),
                      lambda: serialize_type22(
                          "comparator", True,
-                         object_options=["="])):
+                         object_options=["="]),
+                     lambda: serialize_type22(
+                         "table_factory", True, object_name=123),
+                     lambda: serialize_type22(
+                         "table_factory", True, object_name=b"factory"),
+                     lambda: serialize_type22(
+                         "table_factory", True, object_name=None),
+                     lambda: serialize_type22(
+                         "table_factory", True,
+                         object_name=type("S", (str,), {})("factory"))):
             with self.assertRaises(ValueError):
                 make()
         # Wide byte/dword spellings wrap; config byte unread on
@@ -358,6 +367,10 @@ class TestNativeWidthExactness(unittest.TestCase):
                                      config_byte3=0x100)[0], "ok")
         self.assertEqual(equals_path("a=1", config_byte3=True)[0],
                          "delegate")
+        # Object name unread when config byte +0x4 suppresses it.
+        self.assertEqual(serialize_type22("table_factory", True,
+                                          config_byte4=1,
+                                          object_name=123), ("ok", ""))
 
 
 if __name__ == "__main__":
