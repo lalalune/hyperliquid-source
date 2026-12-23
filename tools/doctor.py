@@ -148,13 +148,14 @@ def locate_llvm():
         (str(p) for p in fallback_paths if _executable_file(p)), None)
 
 
-def probe(name, command):
+def probe(name, command, env=None):
     if (not isinstance(command, (list, tuple)) or not command
             or not all(isinstance(part, str) for part in command)
             or not command[0]):
         return {'name': name, 'available': False}
     try:
-        p = subprocess.run(command, text=True, capture_output=True, timeout=10, encoding='utf-8', errors='replace')
+        p = subprocess.run(command, text=True, capture_output=True, timeout=10, encoding='utf-8', errors='replace',
+                           env={**os.environ, **env} if env else None)
         text = p.stdout + p.stderr
         return {'name': name,
                 'available': p.returncode == 0 and _identified(name, text),
@@ -223,7 +224,16 @@ def report():
     optional = [probe('llvm-objdump', [locate_llvm(), '--version']), probe('java', [shutil.which('java'), '-version'])]
     rustup = shutil.which('rustup')
     for version in ['1.94.1', '1.95.0']:
-        optional.append(probe('rust-' + version, [rustup, 'run', version, 'rustc', '--version']))
+        # This preflight is read-only, but `rustup run <version> ...`
+        # auto-installs a missing toolchain by default
+        # (RUSTUP_AUTO_INSTALL defaults to 1): `make doctor` on a host
+        # without the pinned toolchain would download and write it into
+        # ~/.rustup -- and the 10s probe timeout would kill that install
+        # partway. Report a missing toolchain as unavailable instead;
+        # installing it stays setup.sh's explicit job.
+        optional.append(probe('rust-' + version,
+                              [rustup, 'run', version, 'rustc', '--version'],
+                              env={'RUSTUP_AUTO_INSTALL': '0'}))
     ghidra = locate_ghidra()
     return {'analysis_ready': all(t['available'] for t in required) and sys.version_info >= (3, 10),
             'exact_rebuild_ready': False,
