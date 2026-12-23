@@ -19,7 +19,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x1ee94c0	0x1ee9db9	2297	A	registered	node115-fp-elf-json-struct-reader-1ee94c0	component:bridge	proved	own-type
 0x1f56230	0x1f569d3	1955	A	registered	node115-fp-elf-json-struct-reader-1f56230	component:bridge	proved	own-type
 0x1f92800	0x1f93129	2345	A	registered	node115-fp-elf-json-struct-reader-1f92800	component:bridge	proved	own-type
-0x224c300	0x224c88b	1419	library	only-bridge-callers;call	rmp-serde	crate:rmp_serde	lead	library-location
 0x238d3e0	0x238d4f4	276	A	registered	node115-dcopy-238d3e0	component:bridge	lead	registered-claim
 0x2390ab0	0x2390bec	316	A	registered	node115-dcopy-2390ab0	component:bridge	lead	registered-claim
 0x239d0b0	0x239d3a8	760	A	registered	node115-dcopy-239d0b0	component:bridge	lead	registered-claim
@@ -48,7 +47,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2864e60	0x2864fd1	369	A	registered	node115-fp-bridge-event-json-2864e60	component:bridge	lead	registered-claim
 0x28657c0	0x28658bb	251	A	registered	node115-fp-w4-28657c0	component:bridge	proved	registered-component
 0x28658c0	0x28659bb	251	A	registered	node115-fp-w4-28658c0	component:bridge	proved	registered-component
-0x2867660	0x2867727	199	A	registered	serde-family-b-2867660	component:bridge	lead	registered-claim
 0x288a550	0x288a652	258	A	registered	node115-fp-serde3-bridge-288a550	component:bridge	lead	registered-claim
 0x288a660	0x288a770	272	A	registered	node115-fp-serde2-bridge-288a660	component:bridge	lead	registered-claim
 0x28a05e0	0x28a0856	630	A	registered	node115-dcopy-28a05e0	component:bridge	lead	registered-claim
@@ -65,6 +63,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x29200f0	0x2920314	548	A	registered	node115-i3917-bridge-buffered-votes-29200f0	component:bridge	proved	registered-component
 0x2920320	0x29205e3	707	A	registered	node115-xcopy-2920320	component:bridge	proved	registered-component
 0x29205f0	0x2920722	306	A	registered	node115-i3917-bridge-stream-votes-29205f0	component:bridge	proved	registered-component
+0x29209a0	0x2920c4f	687	A	registered	node115-alt-action-deserialize-29209a0	component:action-wire	lead	registered-claim
 0x2920cd0	0x2920dff	303	A	registered	node115-i3917-bridge-withdrawal-key-2920cd0	component:bridge	lead	registered-claim
 0x2920e00	0x292100a	522	A	registered	node115-i3917-bridge-withdrawal-key-2920e00	component:bridge	lead	registered-claim
 0x2921360	0x2921694	820	A	registered	node115-p12-state-encode-2921360	crate:serde_json	lead	library-location
@@ -83,14 +82,13 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x292d4d0	0x292d4e9	25	A	registered	node115-fp-dbg-w1-bridge-292d4d0	component:bridge	proved	own-type
 0x292d810	0x292d829	25	A	registered	node115-fp-w3-exp-041-struct-etheventid-292d810	component:bridge	proved	own-type
 0x292d990	0x292d9a9	25	A	registered	node115-fp-dbg-w1-bridge-292d990	component:bridge	proved	own-type
-0x292dd50	0x292dd69	25	A	registered	node115-fp-w3-exp-166-struct-voteethdepositaction-292dd50	component:action-wire	lead	type-unsettled
 0x29a01b0	0x29a02f4	324	A	registered	node115-fp-serde2-bridge-29a01b0	component:bridge	lead	registered-claim
 0x29a0300	0x29a0436	310	A	registered	node115-fp-serde3-bridge-29a0300	component:bridge	lead	registered-claim
 0x29a0680	0x29a0766	230	A	registered	node115-fp-serde2-bridge-29a0680	component:bridge	lead	registered-claim
 0x29a0770	0x29a083c	204	A	registered	node115-fp-serde3-bridge-29a0770	component:bridge	lead	registered-claim
 0x2dce370	0x2dce719	937	A	registered	node115-dcopy-2dce370	component:bridge	lead	registered-claim
 0x2decb90	0x2decc08	120	A	registered	node115-xcopy-2decb90	component:bridge	lead	registered-claim
-0x2f84690	0x2f85665	4053	M	owner-inventory	own-type	component:bridge	proved	own-type
+0x2f84690	0x2f85665	4053	A	registered	node115-bridge2-third-2f84690	component:bridge	proved	own-type
 0x2f86dd0	0x2f87181	945	A	registered	node115-i3917-bridge-eth-event-id-visit-seq-2f86dd0	component:bridge	proved	own-type
 0x2f87190	0x2f872f7	359	A	registered	node115-fp-wst-w1-bridge-2f87190	component:bridge	proved	own-type
 0x2f8cea0	0x2f8d0bc	540	A	registered	elf-rmp-message-readers-2f8cea0	component:foundation	lead	inventory
@@ -102,7 +100,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x301cac0	0x301cb8c	204	A	registered	node115-fde-comptwin-301cac0	component:bridge	lead	registered-claim
 0x301df60	0x301e02a	202	A	registered	node115-xcopy-301df60	component:bridge	lead	registered-claim
 0x301f8b0	0x301f97c	204	A	registered	node115-fde-comptwin-301f8b0	component:bridge	lead	registered-claim
-0x30f5f90	0x30fab79	19433	M	owner-inventory	own-type	component:bridge	proved	own-type
+0x30f5f90	0x30fab79	19433	A	registered	node115-bridge2-third-30f5f90	component:bridge	proved	own-type
 0x3220960	0x3222583	7203	A	registered	node115-fp-elf-rmp-struct-reader-3220960	component:bridge	proved	own-type
 0x329c120	0x329dc95	7029	A	registered	node115-fp-elf-rmp-struct-reader-329c120	component:bridge	proved	own-type
 0x3362cd0	0x3364b92	7874	A	registered	node115-fp-elf-rmp-struct-reader-3362cd0	component:bridge	proved	own-type
@@ -172,6 +170,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x3cfff90	0x3d0005c	204	A	registered	node115-upper-twin-3cfff90	sysroot:core	proved	drop-slot
 0x3d00060	0x3d0013a	218	A	registered	node115-i3917-bridge-w2-3d00060	component:bridge	lead	registered-claim
 0x3d02a90	0x3d02b65	213	A	registered	node115-i3917-bridge-w2-3d02a90	component:bridge	lead	registered-claim
+0x3d3a240	0x3d3a35f	287	A	registered	node115-i3923-bridge-token-fold-3d3a240	component:bridge	lead	callers-first-party
 0x3d56560	0x3d5662a	202	A	registered	node115-dcopy-3d56560	component:bridge	lead	registered-claim
 0x3d56900	0x3d569cc	204	A	registered	node115-upper-twin-3d56900	component:bridge	lead	registered-claim
 0x3d56e10	0x3d56eda	202	A	registered	node115-xcopy-3d56e10	component:bridge	lead	registered-claim
@@ -185,7 +184,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x3f0e920	0x3f0eb08	488	A	registered	node115-i3917-bridge-epoch-vote-decision-3f0e920	component:bridge	lead	registered-claim
 0x3f0eb10	0x3f0ed7a	618	A	registered	node115-i3917-bridge-withdrawal-vote-decision-3f0eb10	component:bridge	lead	registered-claim
 0x3f312a0	0x3f3136a	202	A	registered	node115-upper-twin-3f312a0	sysroot:core	proved	copy
-0x3f80c30	0x3f81d30	4352	library	only-bridge-callers;call	serde_json	component:l1-shared	proved	own-type
 0x3ff0460	0x3ff0fa3	2883	A	registered	node115-fp-elf-json-struct-reader-3ff0460	component:bridge	proved	own-type
 0x403eab0	0x403f412	2402	A	registered	node115-fp-elf-json-struct-reader-403eab0	component:bridge	proved	own-type
 0x4053540	0x4053e72	2354	A	registered	node115-fp-elf-json-struct-reader-4053540	component:bridge	proved	own-type
@@ -278,7 +276,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x454fe50	0x4550058	520	A	registered	node115-i3917-bridge-b24-454fe50	component:bridge	lead	registered-claim
 0x455a430	0x455a713	739	A	registered	node115-i3917-bridge-key-flat-lookup-455a430	component:bridge	lead	registered-claim
 0x457cf20	0x457cf52	50	A	registered	node115-fp-w8-bridge-457cf20	component:bridge	lead	registered-claim
-0x4692c80	0x4692c99	25	A	registered	node115-fp-w3-exp-166-struct-voteethdepositaction-4692c80	component:action-wire	lead	type-unsettled
 0x46953d0	0x46954d2	258	A	registered	node115-fp-serde3-bridge-46953d0	component:bridge	lead	registered-claim
 0x46954e0	0x46955f0	272	A	registered	node115-fp-serde2-bridge-46954e0	component:bridge	lead	registered-claim
 0x46ef6d0	0x46ef70a	58	A	registered	node115-i3917-bridge-b25-46ef6d0	component:bridge	lead	registered-claim
@@ -327,7 +324,6 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x5941db0	0x5941dc9	25	A	registered	node115-fp-w3-exp-128-struct-totalwithdrawal-5941db0	component:bridge	proved	own-type
 0x59420d0	0x59420e9	25	A	registered	node115-fp-dbg-w1-bridge-59420d0	component:bridge	proved	own-type
 0x59425b0	0x59425c9	25	A	registered	node115-fp-w3-exp-094-struct-pendingwithdrawals-59425b0	component:bridge	lead	type-unsettled
-0x5942670	0x5942689	25	A	registered	node115-fp-w3-exp-166-struct-voteethdepositaction-5942670	component:action-wire	lead	type-unsettled
 0x5ae3260	0x5ae3b63	2307	A	registered	node115-fp-w4-5ae3260	component:bridge	proved	registered-component
 0x5ae3b70	0x5ae3e0e	670	A	registered	node115-fp-w4-5ae3b70	component:bridge	proved	registered-component
 0x5ae4080	0x5ae4615	1429	A	registered	node115-fp-serde2-bridge-5ae4080	component:bridge	lead	registered-claim

@@ -38,23 +38,27 @@ verdict, and [summary.json](summary.json) holds the totals.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 321 | 304,052 | 321 (131 raw-equal) |
+| A registered | 321 | 328,238 | 321 (128 raw-equal) |
 | B own-location | 2 | 5,018 | 0 |
-| M owner-inventory | 3 | 40,298 | 0 |
+| M owner-inventory | 1 | 16,812 | 0 |
 | E dispatch-entry | 3 | 4,332 | 0 |
 | C private callee | 2 | 3,672 | 0 |
-| **Counted** | **331** | **357,372** | **321** |
-| library, only bridge callers | 17 | 23,109 | not counted |
+| **Counted** | **329** | **358,072** | **321** |
+| library, only bridge callers | 15 | 17,338 | not counted |
 | open | 3 | 2,601 | not counted |
 
-`total_function_windows` for bridge is 331 in `research/progress.json`; `raw_equal_bodies` 131 and
-`normalized_only_bodies` 190 are the compared A rows. 10 functions (53,320 B) are not compared:
+`total_function_windows` for bridge is 329 in `research/progress.json`; `raw_equal_bodies` 128 and
+`normalized_only_bodies` 193 are the compared A rows. 8 functions (29,834 B) are not compared:
 
 - B: the statistics pair `0x5afedf0`, `0x5aff7c0` (2,509 B each).
-- M: the rmp Bridge2 `any_inner` reader `0x30f5f90` (19,433 B), the Bridge2 `visit_seq` copy `0x2f84690` (4,053 B)
-  and the second JSON Bridge2 reader `0x40b5b20` (16,812 B).
+- M: the second JSON Bridge2 reader `0x40b5b20` (16,812 B). The rmp Bridge2 `any_inner` reader `0x30f5f90` and the
+  Bridge2 `visit_seq` copy `0x2f84690`, M rows before, are now registered bridge windows (ids `node115-bridge2-third-*`).
 - E: `0x44d6400` (636 B), `0x44d69f0` (2,080 B), `0x44d7210` (1,616 B).
 - C: `0x368a570` (1,884 B, called by `0x44d7f10`) and `0x53758a0` (1,788 B, called by the statistics pair).
+
+Changes in this rerun besides those two: `0x29209a0` (687 B) joins A after its owner move from action-wire
+(RE-001 function owners, `bridge_moves.py`), the three `VoteEthDepositAction` expecting bodies leave A for action-wire,
+`0x3d3a240` (287 B) joins A, and `0x2867660` (199 B) left for vaults.
 
 The compared counts read `research/catalogue/byte-coverage.json` after a local `make catalogue` on the commit in
 [offline.log](offline.log); the committed catalogue is regenerated on main by the central job.
@@ -69,8 +73,8 @@ the seed a C row is called from, and moving a C start by 4 bytes, are both rejec
 [checks.py](checks.py) uses the registry and earlier packets:
 
 - Every caller of the three E rows is a registered action-dispatch window.
-- The 365 rows of [RE-011 bridge mapped inventory](../RE-011-node115-bridge-mapped-inventory/README.md): 232 are A
-  here; 61 are registered under bridge with a dependency tag; 37 are registered under other components; 13 (21,500 B)
+- The 365 rows of [RE-011 bridge mapped inventory](../RE-011-node115-bridge-mapped-inventory/README.md): 209 are A
+  here; 61 are registered under bridge with a dependency tag; 59 are registered under other components; 13 (21,500 B)
   are bridge leads in owners.tsv that no rule here admits; the others are proved or led elsewhere (for example the
   tracker inserts `0x368c5b0` and `0x368d380`, proved `l1-shared` by the Location `l1/src/raw_signature_tracker.rs:231`).
 - Every open function of issue #3917, and where it is now.
