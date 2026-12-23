@@ -31,7 +31,9 @@ Question: what do the tagged MessagePack and JSON serializers of `VoteGlobalActi
 Eighteen functions, 51,232 bytes. 0x50d0cc0 (5,085 bytes, the owned MessagePack copy in the last crate),
 0x50cee10 (5,483 bytes, the pretty JSON copy there), 0x472f400 (1,300 bytes, the pretty field of
 `GasAuctionChange`) and 0x472c910 (882 bytes, the pretty tagged variant of `Vec<Index>`) also match. They are
-compared as well and are not registered here because other lanes work on them.
+compared as well and are not registered here because other lanes work on them; 0x50d0cc0 is registered by
+`RE-005-i3912-vote-owned-50d0cc0` and 0x50cee10 in the shard `fp-action-wire-vl1v-pretty-json`, both from these
+records. `register.py` moves their offsets when the records are extracted again.
 
 ## What is compared
 

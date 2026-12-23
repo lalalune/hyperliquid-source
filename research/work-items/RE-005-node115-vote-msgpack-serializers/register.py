@@ -9,7 +9,7 @@ sys.path[:0] = [str(ROOT / "tools"), str(HERE)]
 from replay import PLACES, SHA, digest, require
 from vaults_registry_i3925 import load, upsert_windows
 
-# Compared here, claimed by another lane.
+# Compared here, claimed by another lane. A window that a later packet took from these records follows them.
 OTHERS = {0x472c910, 0x472f400, 0x50cee10, 0x50d0cc0}
 proof, code = json.loads((HERE / "records.json").read_bytes()), HERE / "bodies.bin"
 require(proof["target_sha256"] == SHA, "target")
@@ -23,6 +23,12 @@ registry, count = load()["windows"], 0
 for r in proof["records"]:
     start, body = r["start"], bytes.fromhex(proof["models"][r["model"]]["body"])
     if start in OTHERS:
+        for w in registry:
+            if (w["target"], w["start"], w.get("evidence")) == ("node115", start, path(HERE / "records.json")):
+                require(w["source"]["body_sha256"] == digest(body), "body of another packet's window")
+                w["source"]["offset"], w["relocations"]["pointer"][1] = offsets[r["model"]], r["model"]
+                upsert_windows([w], shard="research/byte-windows/fp-action-wire.json",
+                               evidence={path(p): digest(p.read_bytes()) for p in (HERE / "records.json", code)})
         continue
     entry = "serialize_entry" in roles[start]
     if entry:
