@@ -18,7 +18,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 4,630,153 | 4,575 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 701,211 | 702 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 1,759,624 | 1,118 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,953,488 | 1,570 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,958,603 | 1,576 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 661,565 | 924 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 1,004,696 | 976 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 435,659 | 417 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **71/92**.
 
-**400 active Rust implementation areas · 399 top-level Cargo manifests · 15176 #115 research work items.**
+**400 active Rust implementation areas · 399 top-level Cargo manifests · 15177 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 2/23 | 8.70% |
-| Target .text bytes compared | 75,158,529/83,719,936 | 89.77375% |
-| Target .text bytes raw-equal | 71,913,319/83,719,936 | 85.89748% |
-| Target .text bytes relocation-qualified | 75,085,908/83,719,936 | 89.68701% |
+| Target .text bytes compared | 75,163,644/83,719,936 | 89.77986% |
+| Target .text bytes raw-equal | 71,918,111/83,719,936 | 85.90321% |
+| Target .text bytes relocation-qualified | 75,091,023/83,719,936 | 89.69312% |
 | Non-.text file-backed bytes compared | 12,380,459/22,176,096 | 55.82795% |
 | Non-.text file-backed bytes raw-equal | 12,380,459/22,176,096 | 55.82795% |
-| Whole-ELF bytes compared | 87,538,988/105,896,032 | 82.66503% |
-| Whole-ELF bytes raw-equal | 84,293,778/105,896,032 | 79.60051% |
-| First-party .text bytes compared | 22,734,051/83,719,936 | 27.15488% |
-| Indexed unwind starts with a comparison window at the same address | 132,284/135,313 | 97.76149% |
+| Whole-ELF bytes compared | 87,544,103/105,896,032 | 82.66986% |
+| Whole-ELF bytes raw-equal | 84,298,570/105,896,032 | 79.60503% |
+| First-party .text bytes compared | 22,739,166/83,719,936 | 27.16099% |
+| Indexed unwind starts with a comparison window at the same address | 132,290/135,313 | 97.76592% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 400/400 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 15,048/15,176 | 99.16% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 15,049/15,177 | 99.16% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -186,11 +186,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 75,158,529/83,719,936 bytes (89.77375%). Raw-equal positions: 71,913,319/83,719,936 (85.89748%). Whole ELF reproduced: no.
+Compared .text: 75,163,644/83,719,936 bytes (89.77986%). Raw-equal positions: 71,918,111/83,719,936 (85.90321%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 12,380,459/22,176,096 bytes (55.82795%). Raw-equal positions: 12,380,459/22,176,096 (55.82795%).
 
-Of 135,313 node #115 unwind-index entries, 132,284 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 132,290 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -127259,6 +127259,12 @@ Of 135,313 node #115 unwind-index entries, 132,284 start at the address of a com
 | [<json_records::records::UserEvmState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut a (0x55fdc10)](../research/work-items/RE-002-node115-json-record-writers/records.json) | `0x55fdc10..0x55fe055` | Independent Rust 1.95.0 probe | 1,011/1,093 (92.50%) |
 | [<json_records::records::StateCounts as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut al (0x55fe4c0)](../research/work-items/RE-002-node115-json-record-writers/records.json) | `0x55fe4c0..0x55fea8d` | Independent Rust 1.95.0 probe | 1,355/1,485 (91.25%) |
 | [<json_records::records::LendPool as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc (0x5a0a6a0)](../research/work-items/RE-002-node115-json-record-writers/records.json) | `0x5a0a6a0..0x5a0a923` | Independent Rust 1.95.0 probe | 585/643 (90.98%) |
+| [node115_twap_removal::removal::finish_spot::<node115_twap_removal::state::ShortState> [probe names] (0x2d32af0)](../research/work-items/RE-006-node115-twap-removal-event/records.json) | `0x2d32af0..0x2d32dde` | Independent Rust 1.95.0 probe | 704/750 (93.87%) |
+| [node115_twap_removal::removal::finish::<node115_twap_removal::state::ShortState> [probe names] (0x2d32de0)](../research/work-items/RE-006-node115-twap-removal-event/records.json) | `0x2d32de0..0x2d3319b` | Independent Rust 1.95.0 probe | 882/955 (92.36%) |
+| [node115_twap_removal::removal::finish::<node115_twap_removal::state::ShortState> [probe names] (0x5a17dd0)](../research/work-items/RE-006-node115-twap-removal-event/records.json) | `0x5a17dd0..0x5a1818b` | Independent Rust 1.95.0 probe | 892/955 (93.40%) |
+| [node115_twap_removal::removal::finish::<node115_twap_removal::state::LongState> [probe names] (0x5a18190)](../research/work-items/RE-006-node115-twap-removal-event/records.json) | `0x5a18190..0x5a1854b` | Independent Rust 1.95.0 probe | 892/955 (93.40%) |
+| [node115_twap_removal::removal::finish_spot::<node115_twap_removal::state::ShortState> [probe names] (0x5a18550)](../research/work-items/RE-006-node115-twap-removal-event/records.json) | `0x5a18550..0x5a1883e` | Independent Rust 1.95.0 probe | 711/750 (94.80%) |
+| [node115_twap_removal::removal::finish_spot::<node115_twap_removal::state::ShortState> [probe names] (0x5a18840)](../research/work-items/RE-006-node115-twap-removal-event/records.json) | `0x5a18840..0x5a18b2e` | Independent Rust 1.95.0 probe | 711/750 (94.80%) |
 | [<rayon_core::job::StackJob<rayon_core::latch::SpinLatch, rayon_core::join::join_context::call_b<core::result::Result<(), (0x54456c0)](../research/work-items/RE-002-node115-timeout-verify-jobs/records.json) | `0x54456c0..0x5445858` | Independent Rust 1.95.0 probe | 364/408 (89.22%) |
 | [<rayon_core::job::StackJob<rayon_core::latch::SpinLatch, rayon_core::join::join_context::call_b<core::result::Result<(), (0x54468a0)](../research/work-items/RE-002-node115-timeout-verify-jobs/records.json) | `0x54468a0..0x5446a40` | Independent Rust 1.95.0 probe | 372/416 (89.42%) |
 | [<rayon_core::job::StackJob<rayon_core::latch::SpinLatch, rayon_core::join::join_context::call_b<core::result::Result<(), (0x5447ff0)](../research/work-items/RE-002-node115-timeout-verify-jobs/records.json) | `0x5447ff0..0x54481a8` | Independent Rust 1.95.0 probe | 397/440 (90.23%) |
