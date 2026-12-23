@@ -145,6 +145,19 @@ def build(binary, rustc, output, controls=False):
     need(linker is not None, 'host linker driver required')
     paths = (SOURCE, FIXTURE, Path(__file__), rustc, Path(linker))
     before = [digest(path.read_bytes()) for path in paths]
+    # Validate every mutation binding before creating the output
+    # directory: the output must be new and the count check ran
+    # inside the mutant loop after the first builds, so a drifted
+    # binding stranded a partial output and every retry failed
+    # with 'output must be new' even after the source was fixed.
+    source = SOURCE.read_text() if controls else ''
+    mutations = [
+        ('zero-scale', 'scale: 0,', 'scale: 8,'),
+        ('seven-place-cap', 'let mut scale = 8;', 'let mut scale = 7;'),
+        ('low-word-truncation', 'self.coefficient as u32', '(self.coefficient as u16) as u32')]
+    if controls:
+        for _name, _old, _new in mutations:
+            need(source.count(_old) == 1, 'ambiguous Rust mutation site')
     output.mkdir(parents=True)
     (output/'inputs.txt').write_bytes(expected['inputs'])
     (output/'policy-inputs.txt').write_bytes(expected['policy_inputs'])
@@ -201,11 +214,7 @@ def build(binary, rustc, output, controls=False):
     need(repeat['library_sha256'] == profiles[1]['library_sha256'], 'own library is not reproducible')
     mutants = []
     if controls:
-        source = SOURCE.read_text()
-        for name, old, new in [
-            ('zero-scale', 'scale: 0,', 'scale: 8,'),
-            ('seven-place-cap', 'let mut scale = 8;', 'let mut scale = 7;'),
-            ('low-word-truncation', 'self.coefficient as u32', '(self.coefficient as u16) as u32')]:
+        for name, old, new in mutations:
             need(source.count(old) == 1, 'ambiguous Rust mutation site')
             folder = output/('source-'+name)
             folder.mkdir()
