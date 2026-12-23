@@ -172,21 +172,6 @@ type Model = fn(
     &mut dyn FnMut(&mut TrackedVote, &Address) -> bool,
 ) -> Result<bool, DispatchError>;
 
-fn model(
-    tracked: &mut BTreeMap<Key, TrackedVote>,
-    key: Key,
-    word: u64,
-    voter: &Address,
-    time: TrackerTime,
-    signer_fraction: f64,
-    active: &mut dyn FnMut() -> BTreeSet<Address>,
-    signer_of: &mut dyn FnMut(&Address) -> Option<Address>,
-    weights: &mut dyn FnMut() -> BTreeMap<Address, u64>,
-    add: &mut dyn FnMut(&mut TrackedVote, &Address) -> bool,
-) -> Result<bool, DispatchError> {
-    tracker_record(tracked, key, word, voter, time, signer_fraction, active, signer_of, weights, add)
-}
-
 /// Disagreements of `m` with the table, as scenario names.
 fn disagreements(m: Model) -> Vec<String> {
     let mut bad = vec![];
@@ -231,7 +216,18 @@ fn disagreements(m: Model) -> Vec<String> {
         let created = (!row.tracked.contains_key(&row.key))
             .then(|| entry.map(|e| (e.fraction, e.expires)))
             .flatten();
-        let ok = result == row.result
+        // The interpreter checks the initial tracker at +0x18, its first
+        // fraction at +0x38 and both weight keys at +0x48 before returning.
+        // The add stub only returns a flag, so the new round stays empty.
+        let initialized = row.new_entry.is_none() || entry.is_some_and(|e| {
+            let mut other = voter();
+            other[0] = 0x30;
+            e.round.is_none()
+                && e.signer_fraction.to_bits() == 0.25f64.to_bits()
+                && e.weights.keys().copied().eq([other, voter()])
+        });
+        let ok = initialized
+            && result == row.result
             && (add_calls.get() == 1) == row.add_called
             && add_calls.get() <= 1
             && tracked.len() == row.entries
@@ -250,7 +246,10 @@ fn disagreements(m: Model) -> Vec<String> {
 fn tracker_record_matches_interpreted_node() {
     let rows = rows();
     assert_eq!(rows.len(), 80);
-    assert_eq!(disagreements(model), Vec::<String>::new());
+    let actual: Model = |t, k, w, v, time, sf, a, s, ws, add| {
+        tracker_record(t, k, w, v, time, sf, a, s, ws, add)
+    };
+    assert_eq!(disagreements(actual), Vec::<String>::new());
     let count = |p: &str| rows.iter().filter(|r| r.result == p).count();
     assert_eq!((count("ok:1"), count("ok:0"), count("err:0x98"), count("err:0x95")), (53, 13, 12, 2));
 }
@@ -287,6 +286,15 @@ fn model_controls_are_detected() {
         let r = tracker_record(t, k.clone(), w, v, time, sf, a, s, ws, add);
         wrap(|e| if fresh && w < NICHE_BASE { e.fraction = 2.0 / 3.0 }, t, k, r)
     };
+    // Corrupt only the new record, leaving the reply and finished flag intact.
+    let missing_weight: Model = |t, k, w, v, time, sf, a, s, ws, add| {
+        let fresh = !t.contains_key(&k);
+        let r = tracker_record(t, k.clone(), w, v, time, sf, a, s, ws, add);
+        wrap(|e| if fresh { e.weights.remove(v); }, t, k, r)
+    };
+    let wrong_signer_fraction: Model = |t, k, w, v, time, _, a, s, ws, add| {
+        tracker_record(t, k, w, v, time, 1.75, a, s, ws, add)
+    };
     // Expiry without saturation at NaiveDateTime::MAX.
     let unsaturated: Model = |t, k, w, v, time, sf, a, s, ws, add| {
         let fresh = !t.contains_key(&k);
@@ -298,12 +306,12 @@ fn model_controls_are_detected() {
         if !t.contains_key(&k) && s(v).is_none() {
             return Err(DispatchError::Rejected(TRACKER_NO_PROFILE));
         }
-        tracker_record(t, k, w, v, time, sf, a, &mut |_: &Address| Some(signer()), ws, add)
+        tracker_record(t, k, w, v, time, sf, a, |_: &Address| Some(signer()), ws, add)
     };
     // The voter itself (not its signer) must be active.
     let voter_active: Model = |t, k, w, v, time, sf, a, s, ws, add| {
         let voter = *v;
-        tracker_record(t, k, w, v, time, sf, a, &mut |x: &Address| s(x).map(|_| voter), ws, add)
+        tracker_record(t, k, w, v, time, sf, a, |x: &Address| s(x).map(|_| voter), ws, add)
     };
     // A tracked vote also needs the signer in the active map.
     let existing_checks_active: Model = |t, k, w, v, time, sf, a, s, ws, add| {
@@ -313,7 +321,7 @@ fn model_controls_are_detected() {
                 return Err(DispatchError::Rejected(TRACKER_NOT_ADMITTED));
             }
         }
-        tracker_record(t, k, w, v, time, sf, &mut || BTreeSet::from([signer()]), &mut |_: &Address| Some(signer()), ws, add)
+        tracker_record(t, k, w, v, time, sf, || BTreeSet::from([signer()]), |_: &Address| Some(signer()), ws, add)
     };
     // A false add clears the finished flag.
     let add_clears: Model = |t, k, w, v, time, sf, a, s, ws, add| {
@@ -323,6 +331,8 @@ fn model_controls_are_detected() {
     };
     for (name, m) in [
         ("o_two_thirds", o_two_thirds),
+        ("missing_weight", missing_weight),
+        ("wrong_signer_fraction", wrong_signer_fraction),
         ("unsaturated", unsaturated),
         ("profile_first", profile_first),
         ("voter_active", voter_active),

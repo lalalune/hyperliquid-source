@@ -25,6 +25,8 @@ use crate::http_server::{HttpServerConfig, LocalHttpServer};
 use crate::loopback_sync::{self, Follower};
 
 const LOCK_FILE: &str = "hl-node.lock";
+/// Our name for the loopback block follower; it is not a #115 service name.
+pub const FOLLOWER_THREAD: &str = "loopback follower";
 
 pub struct OfflineNode {
     pub chain: ChainName,
@@ -91,17 +93,30 @@ impl OfflineNode {
                 }
             });
         }
+        // A long-lived thread that ends is handled as #115 thread_spawn_forever
+        // (RE-012-worker-completion-115): a warning, 20 s, then exit status 1.
+        let runtime = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(1)
+            .enable_time()
+            .build()
+            .map_err(|e| format!("cannot start the task runtime: {e}"))?;
+        let _runtime = runtime.enter();
         let mut follower = Follower::new(Arc::clone(&engine), self.loopback_peers);
-        thread::spawn(move || {
-            loop {
-                if let Err(error) = follower.poll() {
-                    // The stored checkpoint is valid, and a restart resumes from it.
-                    eprintln!("error: {error}");
-                    process::exit(4);
+        node115_base::supervision::spawn_thread(
+            FOLLOWER_THREAD,
+            Box::new(move || {
+                loop {
+                    if let Err(error) = follower.poll() {
+                        // The stored checkpoint is valid, and a restart resumes from it.
+                        eprintln!("error: {error}");
+                        return;
+                    }
+                    thread::sleep(Duration::from_secs(1));
                 }
-                thread::sleep(Duration::from_secs(1));
-            }
-        });
+            }),
+            |message| eprintln!("WARN {message}"),
+            |code| process::exit(code),
+        );
         server.wait_until_shutdown();
         let engine = engine.read().unwrap();
         engine

@@ -38,11 +38,80 @@ class Re010ReplyDispatcherPacketTest(unittest.TestCase):
         self.assertEqual(result["fixtures"], 12)
         self.assertEqual(result["not_run"], 12)
         self.assertFalse(result["execution_authorized"])
-        self.assertEqual(result["evidence_files_checked"], 14)
-        self.assertEqual(result["byte_window_files_checked"], 363)
-        self.assertEqual(result["registry_overlaps"], 0)
-        self.assertEqual(result["artifact_kind"], "git_lfs_pointer")
-        self.assertFalse(result["artifact_available"])
+        self.assertEqual(result["evidence_files_checked"], 11)
+        self.assertEqual(result["snapshot_evidence_files"], 3)
+        self.assertIn(result["snapshot_evidence_verified"], (0, 3))
+        self.assertEqual(result["byte_window_files_checked"],
+                         1 + len(list((REPO_ROOT / "research/byte-windows").glob("*.json"))))
+        # An LFS pointer where LFS was not fetched; the authenticated target ELF where it was (CI).
+        self.assertIn(result["artifact_kind"], ("git_lfs_pointer", "elf"))
+        self.assertEqual(result["artifact_available"], result["artifact_kind"] == "elf")
+        if result["artifact_available"]:
+            self.assertEqual(len(result["target_bytes"]["call_sites"]), 12)
+
+    def test_snapshots_are_pinned_to_the_census_commit(self) -> None:
+        census = json.loads((PACKET / "census.json").read_text(encoding="utf-8"))
+        original = verify.snapshot_blob
+        try:
+            # Shallow clone: no history, so the snapshot digests are reported as not verified.
+            verify.snapshot_blob = lambda *args: None
+            self.assertEqual(verify.verify_repo_evidence(REPO_ROOT, census)["snapshot_evidence_verified"], 0)
+            verify.snapshot_blob = lambda *args: b"other bytes\n"
+            with self.assertRaisesRegex(verify.VerificationError, "snapshot evidence hash mismatch"):
+                verify.verify_repo_evidence(REPO_ROOT, census)
+        finally:
+            verify.snapshot_blob = original
+        census["evidence_files"][1]["snapshot_commit"] = "0" * 40
+        with self.assertRaisesRegex(verify.VerificationError, "must name the census commit"):
+            verify.verify_repo_evidence(REPO_ROOT, census)
+
+    def test_window_snapshot_counts_are_recomputed(self) -> None:
+        census = json.loads((PACKET / "census.json").read_text(encoding="utf-8"))
+        registered = census["registered_window_census"]
+        other = {"start": 0x1000, "end": 0x1010}
+        index = json.dumps({"windows": [other] * registered["main_windows"]}).encode()
+        shards = [[] for _ in range(registered["shard_files"] - 1)] + [[other] * registered["shard_windows"]]
+        verify.verify_window_snapshot(census, index, shards)
+        shards[-1][0] = {"start": 0x36AEC00, "end": 0x36AEC10}
+        with self.assertRaisesRegex(verify.VerificationError, "registry_overlaps_for_36aec00: 0 != 1"):
+            verify.verify_window_snapshot(census, index, shards)
+        with self.assertRaisesRegex(verify.VerificationError, "mismatch for shard_files"):
+            verify.verify_window_snapshot(census, index, shards[1:])
+
+    def test_live_window_must_keep_the_recorded_extent(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shard = root / "research/byte-windows/exchange.json"
+            shard.parent.mkdir(parents=True)
+            (root / "research/byte-windows.json").write_text('{"windows": []}', encoding="utf-8")
+            for start, end in ((0x36AEC00, 0x36AEF60), (0x36AEF00, 0x36AF000)):
+                shard.write_text(json.dumps({"windows": [{"id": "x", "start": start, "end": end}]}), encoding="utf-8")
+                with self.assertRaisesRegex(verify.VerificationError, "contradicts the FDE"):
+                    verify.verify_live_windows(root)
+            shard.write_text(json.dumps({"windows": [{"id": "x", "start": 0x36AEC00, "end": 0x36AEF61}]}),
+                             encoding="utf-8")
+            self.assertEqual(verify.verify_live_windows(root), (2, 1))
+
+    def test_target_byte_corruptions_rejected(self) -> None:
+        target = REPO_ROOT / verify.TARGET_REL
+        if verify.inspect_artifact(target)["kind"] != "elf":
+            self.skipTest("the target is an LFS pointer in this checkout")
+        data = bytearray(target.read_bytes())
+        derived = verify.verify_target_bytes(data)
+        self.assertEqual(derived["fde_extent"], [0x36AEC00, 0x36AEF61])
+        self.assertEqual(sorted(set(derived["call_sites"].values())), [
+            0x27048A0, 0x2705280, 0x2C70FE0, 0x2C71250, 0x5601970, 0x5601BE0,
+            0x5601E50, 0x5605EE0, 0x5863AB0, 0x5865D80, 0x5866CB0, 0x5867480])
+        for offset, message in ((verify.FDE_FILE_OFFSET + 0x100, "body bytes changed"),
+                                (verify.JUMP_TABLE + 4 * 14, "table word 14"),
+                                (verify.NEXT_TABLE_LEA - 0x1000 + 3, "next function's table"),
+                                (verify.NEXT_TABLE, "last byte of the call"),
+                                (verify.CALL_SLOT_RELA_OFFSET + 16, "slot 0x64e6420"),
+                                (0x2704C7E - 0x1000 + 2, "11 call sites")):
+            data[offset] ^= 1
+            with self.subTest(offset=hex(offset)), self.assertRaisesRegex(verify.VerificationError, message):
+                verify.verify_target_bytes(data)
+            data[offset] ^= 1
 
     def test_standalone_copy_verifies(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -14,5 +14,5 @@ class ArcByteOption(unittest.TestCase):
         self.assertEqual(log.splitlines(), [
             b'0x457c3f0 0x64e6ec8 0x392e540 0',
             b'0x5a8e530 0x64ebc10 0x524ea80 5',
-            b'registered 2 247 211 207',
+            b'compared 2 registered 1 247 211 207',
         ])

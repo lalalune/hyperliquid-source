@@ -1,0 +1,53 @@
+"""RE-010 #3917: saved comparison of the block event recorders and their end-of-block drain 0x51fd0d0."""
+import importlib.util
+from pathlib import Path
+import struct
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / 'research/work-items/RE-010-i3917-block-event-drain'
+START = 0x51fd0d0
+# Call offset of each batch writer, in recorder slot order, with the writer that RE-012-i3927-block-event-lines found.
+WRITERS = [(0x262, 0x4e3cf00), (0x500, 0x4e3ad40), (0x7c4, 0x4e3a3e0), (0xa5a, 0x4e3d0e0), (0xd06, 0x4e398a0),
+           (0xfc3, 0x4e3d4a0), (0x1241, 0x4e3c3c0), (0x14c1, 0x4e39c60)]
+
+
+class BlockEventDrain(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        saved = list(sys.path)
+        spec = importlib.util.spec_from_file_location('block_event_drain', PACKET / 'census.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        sys.path[:] = saved
+        cls.census = module.census
+        cls.doc = cls.census.verify()
+        cls.target = cls.census.Target()
+
+    def test_window(self):
+        self.assertEqual([(w['start'], w['end']) for w in self.doc['windows']],
+                         [(0x51ca170, 0x51ca4d8), (0x51ca4e0, 0x51ca7c4), (0x51ca7d0, 0x51cab05), (0x51cab10, 0x51cae90),
+                          (0x51cae90, 0x51cb28f), (START, 0x51fe96d)])
+
+    def test_send_element_widths(self):
+        # The by-block arm scales the length by the element size: imul reg, reg, size, or 5 * 64 for the fill.
+        for start, end, size in ((0x51ca170, 0x51ca4d8, 0x58), (0x51ca4e0, 0x51ca7c4, 0xf8), (0x51ca7d0, 0x51cab05, 0x128),
+                                 (0x51cae90, 0x51cb28f, 0xe8)):
+            raw = self.target.read(start, end - start)
+            wide = [struct.unpack_from('<i', raw, i + 3)[0] for i in range(len(raw) - 7) if raw[i + 1] == 0x69 and raw[i] in (0x48, 0x49, 0x4c, 0x4d)]
+            narrow = [raw[i + 3] for i in range(len(raw) - 4) if raw[i + 1] == 0x6b and raw[i] in (0x48, 0x49, 0x4c, 0x4d)]
+            self.assertIn(size, wide + narrow)
+
+    def test_writers_in_slot_order(self):
+        for slot, (offset, writer) in enumerate(WRITERS):
+            raw = self.target.read(START + offset, 5)
+            self.assertEqual(raw[0], 0xe8)
+            self.assertEqual(START + offset + 5 + struct.unpack('<i', raw[1:])[0], writer)
+            # lea rdi, [rbx + 0x3b0 + 0xc8 * slot] precedes the call
+            lea = b'\x48\x8d\xbb' + struct.pack('<i', 0x3b0 + 0xc8 * slot)
+            self.assertIn(lea, self.target.read(START + offset - 0x60, 0x60))
+
+
+if __name__ == '__main__':
+    unittest.main()

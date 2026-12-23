@@ -1,0 +1,143 @@
+RE-010-node115-i3917-pair-b / bridge / #3917
+$ git rev-parse HEAD main
+c46f43fc0e5afb0a7209083e0039c82aabd73194
+772049a10d1925b4c925109b0d0f71f8fe8ca642
+$ uname -sm && python3 --version && rustc +1.95.0 -vV && cargo +1.95.0 --version && readelf --version | head -1
+Linux x86_64
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU readelf (GNU Binutils) 2.47
+$ sha256sum artifacts/node/115/hl-node src/bridge/Cargo.lock src/bridge/src/state.rs research/work-items/RE-011-node115-bridge-identity-batch-{1/probe.rs,2/records.json}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+0381fcbbda738b06ac051b5f3b6405f4d5ad7f4945404cc8a5cbe3f77707df5b  src/bridge/Cargo.lock
+e46cdb2a25ea4bd16d3c69f873ca04e00b28ed73e0c7c2ae4cb2440c02a203d8  src/bridge/src/state.rs
+0325c009739b7d2317caa1a5f841d546bdc80b35698c345b5419bad0d66062d7  research/work-items/RE-011-node115-bridge-identity-batch-1/probe.rs
+813f9576e9e08c25dd87da2d4fb1eeb0e0a92253570b3a16083385aeebfe3f3c  research/work-items/RE-011-node115-bridge-identity-batch-2/records.json
+$ grep 44d83f0 research/work-items/RE-002-node115-unwind-comparison/open.tsv
+RE-011-node115-bridge-identity-batch-2	not-built	1	60	37	44d83f0
+$ bash research/work-items/RE-010-node115-i3917-pair-b/build.sh
+warning: unused import: `read_aws_name_fallback`
+ --> src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+3dc34c67d4b518679057990d33f60067b4f710ee505e752a9d9b14b2cf3b9934  work/i3917-pair-b/first/probe.o
+63d776f92fea4c14b9a71f7a69353c2cc102e0e5f7317623bb1411b9bc633f69  work/i3917-pair-b/first/with_caller.o
+warning: unused import: `read_aws_name_fallback`
+ --> src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+3dc34c67d4b518679057990d33f60067b4f710ee505e752a9d9b14b2cf3b9934  work/i3917-pair-b/second/probe.o
+63d776f92fea4c14b9a71f7a69353c2cc102e0e5f7317623bb1411b9bc633f69  work/i3917-pair-b/second/with_caller.o
+exit 0 (checkout prefix removed)
+$ cmp work/i3917-pair-b/{first,second}/probe.o && cmp work/i3917-pair-b/{first,second}/with_caller.o
+identical
+python3 -B tools/unwind_compare_115.py work/i3917-pair-b/first/probe.o withdraw 0x44d83f0
+symbol withdraw
+code outside relocation fields True
+range equal
+cfa differs
+  compiled 0400000000420e10420e18410e20470ec00283048e038f0202840e20410e18420e10420e08410ec00200000000000000
+  target   0400000000420e10420e18410e20470ec00283048e038f0202840e20410e18420e10420e08410ec002000000
+cie equal
+personality equal
+lsda equal
+types equal
+result padding
+exit 1
+python3 -B tools/unwind_compare_115.py work/i3917-pair-b/first/with_caller.o withdraw 0x44d83f0
+symbol withdraw
+code outside relocation fields True
+range equal
+cfa equal
+cie equal
+personality equal
+lsda equal
+types equal
+result equal
+exit 0
+$ python3 -B research/work-items/RE-010-node115-i3917-pair-b/verify.py | cmp - research/work-items/RE-010-node115-i3917-pair-b/records.json
+exit 0
+$ python3 -B -O research/work-items/RE-010-node115-i3917-pair-b/verify.py | cmp - research/work-items/RE-010-node115-i3917-pair-b/records.json
+exit 0
+$ sha256sum research/work-items/RE-010-node115-i3917-pair-b/records.json
+71ced22461d55f8a3fc6a6b9de5aac32d12676a2a35a12015b0a72ee4b1765d9  research/work-items/RE-010-node115-i3917-pair-b/records.json
+$ readelf -wf work/i3917-pair-b/first/with_caller.o | sed -n '/^00000158 /,/^$/p'
+00000158 0000000000000038 00000024 FDE cie=00000138 pc=0000000000000000..0000000000000193
+  Augmentation data:     97 fe ff ff
+  DW_CFA_advance_loc: 2 to 0000000000000002
+  DW_CFA_def_cfa_offset: 16
+  DW_CFA_advance_loc: 2 to 0000000000000004
+  DW_CFA_def_cfa_offset: 24
+  DW_CFA_advance_loc: 1 to 0000000000000005
+  DW_CFA_def_cfa_offset: 32
+  DW_CFA_advance_loc: 7 to 000000000000000c
+  DW_CFA_def_cfa_offset: 320
+  DW_CFA_offset: r3 (rbx) at cfa-32
+  DW_CFA_offset: r14 (r14) at cfa-24
+  DW_CFA_offset: r15 (r15) at cfa-16
+  DW_CFA_advance_loc1: 132 to 0000000000000090
+  DW_CFA_def_cfa_offset: 32
+  DW_CFA_advance_loc: 1 to 0000000000000091
+  DW_CFA_def_cfa_offset: 24
+  DW_CFA_advance_loc: 2 to 0000000000000093
+  DW_CFA_def_cfa_offset: 16
+  DW_CFA_advance_loc: 2 to 0000000000000095
+  DW_CFA_def_cfa_offset: 8
+  DW_CFA_advance_loc: 1 to 0000000000000096
+  DW_CFA_def_cfa_offset: 320
+  DW_CFA_nop
+  DW_CFA_nop
+  DW_CFA_nop
+
+$ readelf -rW work/i3917-pair-b/first/with_caller.o | grep -E 'withdraw|personality'
+Relocation section '.rela.text.withdraw' at offset 0x1230 contains 17 entries:
+Relocation section '.rela.text.withdraw_many' at offset 0x13c8 contains 4 entries:
+0000000000000087  0000003900000004 R_X86_64_PLT32         0000000000000000 withdraw - 4
+Relocation section '.rela.data.DW.ref.rust_eh_personality' at offset 0x1530 contains 1 entry:
+0000000000000000  0000004200000001 R_X86_64_64            0000000000000000 rust_eh_personality + 0
+000000000000014b  0000004100000002 R_X86_64_PC32          0000000000000000 DW.ref.rust_eh_personality + 0
+0000000000000160  0000001500000002 R_X86_64_PC32          0000000000000000 .text.withdraw + 0
+0000000000000169  0000001700000002 R_X86_64_PC32          0000000000000000 .gcc_except_table.withdraw + 0
+000000000000019c  0000001900000002 R_X86_64_PC32          0000000000000000 .text.withdraw_many + 0
+00000000000001a5  0000001a00000002 R_X86_64_PC32          0000000000000000 .gcc_except_table.withdraw_many + 0
+$ objdump -d -Mintel --start-address=0x44d83f0 --stop-address=0x44d8583 artifacts/node/115/hl-node | sed -E "s/ <.*$//" | grep -E "call|44d8568:|44d856b:|44d8575:"
+ 44d8443:	e8 08 0d 1b ff       	call   3689150
+ 44d8509:	ff 15 91 71 00 02    	call   QWORD PTR [rip+0x2007191]        # 64df6a0
+ 44d8524:	ff 15 46 72 00 02    	call   QWORD PTR [rip+0x2007246]        # 64df770
+ 44d855d:	ff 15 8d 74 00 02    	call   QWORD PTR [rip+0x200748d]        # 64df9f0
+ 44d8568:	48 89 c3             	mov    rbx,rax
+ 44d856b:	48 8d 7c 24 40       	lea    rdi,[rsp+0x40]
+ 44d8570:	e8 9b 82 00 00       	call   44e0810
+ 44d8575:	48 89 df             	mov    rdi,rbx
+ 44d8578:	e8 d3 84 f1 01       	call   63f0a50
+ 44d857d:	ff 15 3d 6f 00 02    	call   QWORD PTR [rip+0x2006f3d]        # 64df4c0
+
+$ python3 -B - <<'PY'
+import json, sys
+from pathlib import Path
+sys.path.insert(0, 'tools')
+import unwind_registry as u
+p = Path('research/work-items/RE-010-node115-i3917-pair-b/records.json')
+r = json.loads(p.read_bytes())
+record = dict(result='equal', record=r['frame_digest'], fde_bytes=60, lsda_bytes=37,
+              evidence=str(p), symbol='withdraw')
+print(record)
+print('validate_unwind_record', u.validate_unwind_record(record, 0x44d83f0, u.uc.load_target()))
+PY
+{'result': 'equal', 'record': '7d1af78e1ddeb24f', 'fde_bytes': 60, 'lsda_bytes': 37, 'evidence': 'research/work-items/RE-010-node115-i3917-pair-b/records.json', 'symbol': 'withdraw'}
+validate_unwind_record True

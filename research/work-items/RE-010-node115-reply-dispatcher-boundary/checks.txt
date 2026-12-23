@@ -9,17 +9,22 @@ manifest:
 schema and pinned-state checks:
 - target digest and size pinned in plan/cases/records/census/README
 - FDE 0x36aec00..0x36aef61, 865 bytes, 199 instructions, file offset 57334784 and body hash 774a96...55a1 pinned in plan/census/records/README
-- 15-word table at 0x799db0, word-15 landing 0x36aef5b, tag store 0x36aef1f (+0x31f), 12 direct callers and first-level owners 0x27048a0/0x2705280/0x2c70fe0 pinned
+- 15-word table at 0x799db0, next table at 0x799dec (read as word 15 it gives 0x36aef5a), tag store 0x36aef1f (+0x31f), 12 direct callers and first-level owners 0x27048a0/0x2705280/0x2c70fe0 pinned
 - unresolved success tags 3/4/6/12/13 and caller ABI conflict pinned as unresolved
 - 12 frozen fixture IDs match across plan/cases/records
 - all 12 fixtures and records remain not_run with zero outputs/observations
 - plan target_execution remains not_authorized; approval required; hydration not_done
 - GitHub issues/comments/reviews/PRs: none; gate effect: none
 - census counts: 7510 RE-010 progress rows, 143983 total rows, 0 naming 0x36aec00, 892 RE-010 work items, 10/25 dirs and 21/52 files referencing 0x36aec00, 0 dedicated packets, 0 overlapping open PRs (#12249/#12250)
-- registered byte windows: 0 overlaps with 0x36aec00..0x36aef61 across main registry and 362 shards
-- repository evidence files: 14/14 SHA-256 and byte sizes match
+- registered byte windows at census commit 52be661f01: 0 overlaps with 0x36aec00..0x36aef61 across main registry and 362 shards;
+  a live window over the FDE is accepted only at exactly that extent
+- repository evidence files: 11/11 live SHA-256 and byte sizes match; docs/PROGRESS.md, research/byte-windows.json and the
+  action-wire owned inventory candidates.tsv are pinned as blobs of the census commit (3/3 match) and the progress and window
+  counts are recomputed from them; without git history they are reported as not verified
 - residual.tsv, action-wire-mapped-inventory, action-wire-owned-inventory, seven-component-closure, router-callers records and success-arms.tsv reconcile FDE size, hash, arms and caller count
-- artifact: pinned 134-byte Git LFS pointer; hydrated=false; target_execution_performed=false
+- artifact: pinned 134-byte Git LFS pointer at authoring; hydrated=false; target_execution_performed=false
+- hydrated checkout: ELF accepted only at the pinned size and SHA-256; FDE extent, body hash, tag load/store, 15 table words, the
+  next function's table at 0x799dec and 12 call sites through slot 0x64e6420 re-derived from its bytes
 - target execution: not_run (execution_authorized=false)
 
 offline mutation/negative controls (unittest):
@@ -36,5 +41,8 @@ offline mutation/negative controls (unittest):
 - arm-table evidence mutation with refreshed manifest: rejected
 - target digest mutation with refreshed manifest: rejected
 - fake ELF and wrong LFS pointer: rejected
+- snapshot with other bytes or another commit: rejected
+- live window over part of the FDE: rejected
+- target body, table word, slot relocation and call site corruptions: rejected
 - standalone packet verification outside repository: OK
 - current-repository evidence and artifact verification: OK

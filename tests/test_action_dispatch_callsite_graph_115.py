@@ -56,8 +56,9 @@ class ActionDispatchCallsiteGraphTests(unittest.TestCase):
         raw = bytearray(self.binary[offset:offset + 5])
         verify_direct_call(raw, site, 0x2B817D0)
         raw[1] ^= 1
-        with self.assertRaises(EvidenceError):
-            verify_direct_call(bytes(raw), site, 0x2B817D0)
+        for damaged in (raw, bytes(raw)):
+            with self.assertRaisesRegex(EvidenceError, "call target mismatch"):
+                verify_direct_call(damaged, site, 0x2B817D0)
 
     def test_router_caller_fde_boundary_is_recorded(self):
         rows, _ = build_rows(self.binary)
@@ -71,11 +72,14 @@ class ExactTypeControls(unittest.TestCase):
         import struct
         class Site(int):
             pass
+        class Raw(bytes):
+            pass
         raw = b"\xe8" + struct.pack("<i", 0x200 - 0x105)
         verify_direct_call(raw, 0x100, 0x200)
         with self.assertRaises(EvidenceError):
             build_rows(b"not the node binary")
-        for fn, args in ((verify_direct_call, (bytearray(raw), 0x100, 0x200)),
+        for fn, args in ((verify_direct_call, (Raw(raw), 0x100, 0x200)),
+                         (verify_direct_call, (memoryview(raw), 0x100, 0x200)),
                          (verify_direct_call, (raw, True, 0x200)),
                          (verify_direct_call, (raw, Site(0x100), 0x200)),
                          (verify_direct_call, (raw, 0x100, 512.0)),
@@ -83,7 +87,8 @@ class ExactTypeControls(unittest.TestCase):
                          (build_rows, (bytearray(b"x"),)),
                          (write_outputs, (bytearray(b"x"),)),
                          (write_outputs, (b"x", "out"))):
-            with self.assertRaises(ValueError):
+            with self.subTest(fn=fn.__name__, args=repr(args)), \
+                    self.assertRaisesRegex(ValueError, "requires exact"):
                 fn(*args)
 
     def test_direct_call_qword_bounds(self):
