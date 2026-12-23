@@ -650,7 +650,7 @@ def bsl_reserve(cap, ln, add, bad=None):
     """
     for v in (cap, ln, add):
         if type(v) is not int or not 0 <= v <= MASK:
-            raise Reject('reserve argument is not an exact u64: %r' % (v,))
+            raise Reject('reserve argument is not an exact u64')
     if bad == 'reserve_min4':
         out = max(2 * cap, ln + add, 4)
     elif bad == 'reserve_nodouble':
@@ -658,7 +658,7 @@ def bsl_reserve(cap, ln, add, bad=None):
     else:
         out = max(2 * cap, ln + add, 8)
     if out > MASK:
-        raise Reject('reserve growth overflows u64: %r' % (out,))
+        raise Reject('reserve growth overflows u64')
     return out
 
 
