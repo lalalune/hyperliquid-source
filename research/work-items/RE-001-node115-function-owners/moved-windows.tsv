@@ -1221,3 +1221,5 @@ start_va	window_id	old_component	old_dependency	new_component	new_dependency	old
 0x402b240	node115-p07-json2b-402b240	foundation		foundation	vendored-crates	
 0x40da1f0	node115-p07-json2b-40da1f0	foundation		foundation	vendored-crates	
 0x411e5d0	node115-p07-json2b-411e5d0	foundation		foundation	vendored-crates	
+0x3f0e380	node115-i3917-bridge-vote-tracker-new-3f0e380	bridge		l1-shared		l1_vote_tracker state constructor: { name: String (from &str), two f64, L1Map::default() }, map built first and dropped on unwind; called once by 0x3691520 with the name l1_vote_tracker (0x3f0e380)
+0x3f0e460	node115-i3917-bridge-signature-accept-3f0e460	bridge		l1-shared		signature vote accept wrapper: match add(t, signers, weights, set) { Some(_votes) => true, None => false } around the two-kind signature tracker add 0x368eeb0, dropping both vote maps inline; called by 0x3691520 (0x3f0e460)
