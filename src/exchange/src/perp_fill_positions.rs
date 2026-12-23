@@ -144,7 +144,11 @@ impl PerpDexClearinghouse {
             } else {
                 &mut cash
             };
-            *balance = balance.saturating_sub(charge.net);
+            // 0x4202443 reports before the fee-only size update.
+            *balance = balance.checked_sub(charge.net).unwrap_or_else(|| {
+                reports.push(Report::Accumulator);
+                balance.saturating_sub(charge.net)
+            });
             // 0x4202384 updates the size sum even with two identical sizes.
             absolute_size = replace_size(absolute_size, old_abs, old_abs, reports);
         }
