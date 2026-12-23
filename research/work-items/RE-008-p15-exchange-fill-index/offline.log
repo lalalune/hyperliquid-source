@@ -1,0 +1,16 @@
+$ (cd harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/fia RUSTFLAGS='-C save-temps -C symbol-mangling-version=v0' cargo +1.95.0 build --release --offline --locked)
+warning: variants `A` and `B` are never constructed
+
+warning: `exchange` (lib) generated 1 warning
+warning: unexpected `cfg` condition value: `mipsel`
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 45.31s
+$ python3 compare.py --build $TMPDIR/fia --write
+verified {"windows": 1, "bytes": 284, "raw_equal_bytes": 257, "equal_outside_relocations": 252, "constants_equal": 0}
+0x369b650 add_fills 284 bytes, relocation bytes 32 differing [] constants equal 0 of 0
+$ python3 compare.py
+verified {"windows": 1, "bytes": 284, "raw_equal_bytes": 257, "equal_outside_relocations": 252, "constants_equal": 0}
+0x369b650 add_fills 284 bytes, relocation bytes 32 differing [] constants equal 0 of 0
