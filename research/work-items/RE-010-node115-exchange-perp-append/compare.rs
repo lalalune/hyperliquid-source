@@ -46,7 +46,7 @@ fn main() {
         if reuse {
             let book = ex.perp_books.entry_or_default(asset);
             for oid in [1, 2] {
-                let pending = PerpBookOrder { oid, order: base };
+                let pending = PerpBookOrder { oid, order: base, builder: None };
                 book.insert_order(
                     pending.as_book_request(),
                     &mut UnboundedRiskOracle::default(),
@@ -69,7 +69,7 @@ fn main() {
                 ..base
             };
             let entry = PerpMatchEntry {
-                pending: PerpBookOrder { oid, order },
+                pending: PerpBookOrder { oid, order, builder: None },
                 price: Px(price),
                 requested_lots: original + i,
             };
