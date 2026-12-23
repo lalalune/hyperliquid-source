@@ -50,7 +50,32 @@ def ref_split(keys, snapshots):
     return out
 
 
+
+def test_deleted_module_fields():
+    cases = [
+        ('MASK64', lambda: m._qword(1, "x")),
+        ('_count', lambda: m.SharedPtr(None, None)),
+        ('OFF_ARG6', lambda: m.Iterator({}).arg6),
+        ('SharedPtr', lambda: m._exact_shared(None, object, "x")),
+        ('MAX_SEQNUM', lambda: m.compaction_new_iterator(None, 0x1000)),
+    ]
+    for field, call in cases:
+        saved = getattr(m, field)
+        delattr(m, field)
+        try:
+            try:
+                call()
+            except ValueError as exc:
+                check("missing field" in str(exc),
+                      "deleted %s refused with ValueError" % field)
+            else:
+                check(False, "deleted %s refused" % field)
+        finally:
+            setattr(m, field, saved)
+
+
 def main():
+    test_deleted_module_fields()
     # -- layout constants -------------------------------------------------
     check(m.ITERATOR_SIZE == 0xC8, "iterator is 0xc8 bytes")
     check(m.LIST_SIZE == 0xE8, "list is 0xe8 bytes")
