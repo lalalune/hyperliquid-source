@@ -45,10 +45,22 @@ KeyError, mirroring the native code's unchecked dereferences.
 MASK = (1 << 64) - 1
 MAX_STRING_SIZE = 0x3FFFFFFFFFFFFFFF  # movabs $0x3fffffffffffffff,%rax (0x5ef086d)
 
+def _pinned(name, expected):
+    # MASK is the wrapping qword width of the leaf
+    # and both sums, MAX_STRING_SIZE the append
+    # guard's max_size(): rebound, sizes truncated
+    # at a byte mask or the append room spelled
+    # past the native string maximum.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 
 def _exact(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
+    _pinned('MASK', 18446744073709551615)
     return value & MASK
 
 
@@ -133,6 +145,7 @@ def check_append_room(existing_len, append_len):
       cmp    %rdx,%rax
       jb     0x5ef09f9  (__throw_length_error)
     """
+    _pinned('MAX_STRING_SIZE', 4611686018427387903)
     if type(existing_len) is not int or existing_len < 0 or existing_len > MAX_STRING_SIZE:
         raise ValueError("existing_len must be an exact int in 0..MAX_STRING_SIZE")
     if type(append_len) is not int or append_len < 0:
