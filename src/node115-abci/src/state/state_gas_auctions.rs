@@ -57,7 +57,7 @@ pub fn gas_auction_code(g: &Option<GasAuction>) -> String {
 /// A `Wei` (0x2f782f0): the `Ntl` rule of the scalars packet, with its own
 /// `invalid value {} for WeiPriv when visiting i64` (0x448f62). A bin byte
 /// is the value itself.
-fn read_wei(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<u64, GuardError> {
+pub(super) fn read_wei(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<u64, GuardError> {
     if let Some(b) = byte {
         return Ok(u64::from(b));
     }

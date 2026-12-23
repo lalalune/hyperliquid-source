@@ -22,6 +22,7 @@ use std::num::NonZeroU64;
 use node115_checkpoint_clock_text::time_producer::DateTime;
 
 use super::state_file::{EXCHANGE_FIELDS, StateFile};
+use super::state_records::utf8;
 use super::state_scalars::{
     Cursor, ScalarError, Token, Unexpected, duration_ok, number, unexpected, unsigned,
 };
@@ -63,6 +64,23 @@ pub enum GuardError {
     /// `invalid value {} for WeiPriv when visiting i64` (0x448f62), from the
     /// `Wei` reader 0x2f782f0 of the gas auction fields.
     WeiNegative(i64),
+    /// `unknown variant `{}`, expected {}` (0x4365be).
+    UnknownVariant,
+    /// `invalid hex character: {}, at {}` (`User` text): the byte as a char
+    /// and its position in the whole text.
+    UserHexChar(char, usize),
+    /// `Invalid character {:?} at position {}` (`Address` text): the byte as
+    /// a char and its position after an optional `0x`.
+    HexChar(char, usize),
+    /// `Odd number of digits` (`Address` text).
+    HexOddLength,
+    /// `Invalid string length` (`Address` text).
+    HexLength,
+    /// `could not convert slice to array` (`Address` bin).
+    SliceLength,
+    /// Not an error of #115: it accepts the value but leaves this many of
+    /// its bytes unread, so what follows in the file is misread.
+    Desync(usize),
 }
 
 impl fmt::Display for GuardError {
@@ -74,6 +92,13 @@ impl fmt::Display for GuardError {
             Self::MissingField(name) => write!(f, "missing_field:{name}"),
             Self::DuplicateField(name) => write!(f, "duplicate_field:{name}"),
             Self::WeiNegative(v) => write!(f, "wei_i64:{v}"),
+            Self::UnknownVariant => f.write_str("unknown_variant"),
+            Self::UserHexChar(c, i) => write!(f, "custom:invalid hex character: {c}, at {i}"),
+            Self::HexChar(c, i) => write!(f, "custom:Invalid character {c:?} at position {i}"),
+            Self::HexOddLength => f.write_str("custom:Odd number of digits"),
+            Self::HexLength => f.write_str("custom:Invalid string length"),
+            Self::SliceLength => f.write_str("custom:could not convert slice to array"),
+            Self::Desync(n) => write!(f, "desync:{n}"),
         }
     }
 }
@@ -134,11 +159,19 @@ pub(super) trait Guard: Sized {
         byte: Option<u8>,
     ) -> Result<(), GuardError>;
     fn is_set(partial: &Self::Partial, index: usize) -> bool;
+    /// Whether a sequence that ends before field `index` leaves it to
+    /// `finish`; otherwise that is `invalid length index`.
+    fn seq_default(_index: usize) -> bool {
+        false
+    }
     fn finish(partial: Self::Partial) -> Result<Self, GuardError>;
 }
 
 /// The next element as a token: from the stream, or a bin byte.
-fn element(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<(u8, Token), ScalarError> {
+pub(super) fn element(
+    cursor: &mut Cursor<'_>,
+    byte: Option<u8>,
+) -> Result<(u8, Token), ScalarError> {
     match byte {
         Some(b) => Ok((0xcc, Token::Unsigned(u64::from(b)))),
         None => cursor.token(),
@@ -162,7 +195,7 @@ pub(super) fn read_nonzero(
     })))
 }
 
-fn read_duration(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<u64, GuardError> {
+pub(super) fn read_duration(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<u64, GuardError> {
     let (marker, token) = element(cursor, byte)?;
     let bits = number(marker, token)?;
     if !duration_ok(bits) {
@@ -272,7 +305,7 @@ impl Guard for ErrDurGuard {
 }
 
 /// A str or bin length field, then its body.
-fn body<'a>(cursor: &mut Cursor<'a>, marker: u8) -> Result<&'a [u8], GuardError> {
+pub(super) fn body<'a>(cursor: &mut Cursor<'a>, marker: u8) -> Result<&'a [u8], GuardError> {
     let len = match marker {
         0xa0..=0xbf => u64::from(marker & 31),
         0xd9 | 0xc4 => cursor.be(1)?,
@@ -345,7 +378,7 @@ pub(super) fn decode<G: Guard>(bytes: &[u8]) -> Result<(G, usize), GuardError> {
             (data.len() as u64, Elements::Bytes(data))
         }
         Token::Str => {
-            body(&mut cursor, marker)?;
+            utf8(body(&mut cursor, marker)?)?;
             return refuse(Unexpected::Str);
         }
         Token::Ext => {
@@ -359,6 +392,9 @@ pub(super) fn decode<G: Guard>(bytes: &[u8]) -> Result<(G, usize), GuardError> {
     let arity = G::NAMES.len();
     for index in 0..arity {
         if (index as u64) >= count {
+            if G::seq_default(index) {
+                continue;
+            }
             return Err(ScalarError::InvalidLength(index as u64).into());
         }
         let byte = match elements {
