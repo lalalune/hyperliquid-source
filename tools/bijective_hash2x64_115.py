@@ -323,6 +323,8 @@ def _transfer_target(data, secs, va):
 
 def verify(data):
     """Authenticate the binary and check every pinned byte of the packet."""
+    if type(data) not in (bytes, bytearray):
+        raise ValueError('verify requires exact bytes data')
     authenticate(data)
     secs = unique_sections(data)
     if secs['.text']['address'] != 0x1419300 or secs['.rodata']['address'] != 0x430400:
@@ -409,6 +411,12 @@ def case_aggregate(rows):
 
 def generate(data, dest):
     """Write the evidence packet files into dest (deterministic)."""
+    if type(data) not in (bytes, bytearray) or type(dest) not in (str, Path):
+        raise ValueError('generate requires exact bytes data and an exact dest path')
+    try:
+        str(dest).encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('generate requires exact bytes data and an exact dest path')
     checked = verify(data)
     dest = Path(dest)
     dest.mkdir(parents=True, exist_ok=True)
@@ -545,6 +553,8 @@ def _objdump_text(data, secs, start, end):
     """Whole-function objdump text for the packet excerpt files."""
     import subprocess
     import tempfile
+    if type(data) not in (bytes, bytearray) or type(secs) is not dict or type(start) is not int or type(end) is not int or not 0 <= start <= end:
+        raise ValueError('objdump text requires exact bytes data, dict secs and an exact start <= end extent')
     off = file_offset(secs, start, end - start)
     body = data[off:off + (end - start)]
     with tempfile.TemporaryDirectory() as tmp:
