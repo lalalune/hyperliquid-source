@@ -46,7 +46,7 @@ all six +8 typeinfo references, names and single-inheritance descriptors.
 Each descriptor refers to the same imported thread base and ABI vtable.
 D1 aliases D2. D0 calls the base destructor and tail-jumps to sized delete
 with sizes 40, 32 or 24. Four identical member invokers adjust the receiver
-at +8 by +24 and test bit zero of the member pointer at +16 for virtual
+at +24 by the adjustment stored at +8 and test bit zero of the member pointer at +16 for virtual
 dispatch. Compaction shifts these fields eight bytes and passes +8 as the
 argument. The background state jumps through +16 with +8 as argument.
 
