@@ -315,6 +315,28 @@ def _run():
     print("all", len(tests), "tests passed")
 
 
+
+def test_reloads_next_node_after_callee_call():
+    # 0x5f130cf (`mov (%rbx),%rbx`) executes AFTER `call 5f09a50` (0x5f130ca),
+    # so a callee mutating node.next_node redirects the next iteration.
+    header = ListHeader()
+    n3 = ListNode("c", header)
+    n2 = ListNode("b", n3)
+    n1 = ListNode("a", n2)
+    header.first = n1
+    visited = []
+
+    def pair_total(payload, arg1, arg2):
+        visited.append(payload)
+        if payload == "a":
+            n1.next_node = n3
+            return (10, 2)
+        return (5, 3)
+
+    assert list_scaled_pair_sum(header, pair_total, 0, 0) == (15, 5)
+    assert visited == ["a", "c"]
+
+
 if __name__ == "__main__":
     _run()
 
