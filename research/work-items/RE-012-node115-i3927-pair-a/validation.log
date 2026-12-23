@@ -1,0 +1,33 @@
+$ git rev-parse HEAD
+e66749bc19166b3e5412517ffb857d91c98f686a
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ uname -sm
+Linux x86_64
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ c++filt --version | head -1
+GNU c++filt (GNU Binutils) 2.47
+$ python3 -V
+Python 3.14.10
+$ python3 -B -c "import capstone; print(capstone.__version__)"
+5.0.7
+$ python3 -B -O research/work-items/RE-012-node115-i3927-pair-a/verify.py --base
+RE-012 #3927 node-runtime Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+repeat build identical f2a20a8853702120d60db66a38e88c6bf95e7fa697989238602a57aeb2659a78
+0x2aac810 raw=81/97 outside=81 placed=97 LSDA=16 controls=7
+0x2aace80 raw=81/97 outside=81 placed=97 LSDA=16 controls=7
+0x2aace10 raw=81/97 outside=81 placed=97 LSDA=16 controls=7
+0x2a9fee0 raw=109/122 outside=102 placed=122 LSDA=16 controls=8
+same-layout helper swap rejected
+base registry: inline and 998 shards, no overlaps
+{'length': 413, 'raw_equal': 352, 'outside_equal': 345, 'rejected': 29, 'swapped_pair_rejected': True, 'windows': 4, 'placed_equal': 413, 'relocations': 17}
+records 737ea9805fbd4ef714bb99d03cec574529149c177d3277f746f826ce59e3c7ce
+$ cmp work/i3927-pair-a/records.json research/work-items/RE-012-node115-i3927-pair-a/records.json
+PASS
