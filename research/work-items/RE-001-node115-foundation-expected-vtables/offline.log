@@ -2,7 +2,6 @@ $ python3 research/work-items/RE-001-node115-foundation-expected-vtables/vtables
 target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 ours.elf b644da2770991f6785a1ac9dff44fec95d38b0ea9deb101fcdd49fdabfb89288 rebuilt vtables 27
 0x6424ef0 0x2c7cd20 Expected risk           words [0, 0, 1] dyn {'24': '0x2c7cd20'} fmt 25 masked [14, 15, 16, 17] texts ['struct UserState']
-0x64257f0 0x292d990 Expected bridge         words [0, 0, 1] dyn {'24': '0x292d990'} fmt 25 masked [14, 15, 16, 17] texts ['struct DepositVoteStats']
 0x6425e50 0x2c7d310 Expected evm            words [0, 0, 1] dyn {'24': '0x2c7d310'} fmt 25 masked [14, 15, 16, 17] texts ['struct EvmUserState']
 0x6426850 0x24208e0 Expected orderbook      words [0, 0, 1] dyn {'24': '0x24208e0'} fmt 25 masked [14, 15, 16, 17] texts ['struct ScheduledCancel']
 0x6433540 0x2505ca0 Expected action-wire/rust-core words [0, 0, 1] dyn {'24': '0x2505ca0'} fmt 25 masked [14, 15, 16, 17] texts ['Error']
@@ -11,7 +10,6 @@ ours.elf b644da2770991f6785a1ac9dff44fec95d38b0ea9deb101fcdd49fdabfb89288 rebuil
 0x647fe40 0x3c4d410 Expected node-runtime   words [0, 0, 1] dyn {'24': '0x3c4d410'} fmt 25 masked [14, 15, 16, 17] texts ['struct PriorityGasPaid']
 0x647ff40 0x38db6e0 Expected risk           words [0, 0, 1] dyn {'24': '0x38db6e0'} fmt 25 masked [14, 15, 16, 17] texts ['struct UserStateSerde']
 0x64801c0 0x3c4d7f0 Expected node-runtime   words [0, 0, 1] dyn {'24': '0x3c4d7f0'} fmt 25 masked [14, 15, 16, 17] texts ['struct ValidatorL1StreamTracker']
-0x6480440 0x44dca70 Expected bridge         words [0, 0, 1] dyn {'24': '0x44dca70'} fmt 25 masked [14, 15, 16, 17] texts ['struct DepositVoteStats']
 0x64804a0 0x36cd2d0 Expected exchange       words [0, 0, 1] dyn {'24': '0x36cd2d0'} fmt 25 masked [14, 15, 16, 17] texts ['struct UserTokenLegState']
 0x6480580 0x38db6e0 Expected risk           words [0, 0, 1] dyn {'24': '0x38db6e0'} fmt 25 masked [14, 15, 16, 17] texts ['struct UserStateSerde']
 0x64806e0 0x3c4d750 Expected fees           words [0, 0, 1] dyn {'24': '0x3c4d750'} fmt 25 masked [14, 15, 16, 17] texts ['struct ReferralState']
@@ -29,4 +27,4 @@ ours.elf b644da2770991f6785a1ac9dff44fec95d38b0ea9deb101fcdd49fdabfb89288 rebuil
 0x6489740 0x44dc950 Expected risk           words [0, 0, 1] dyn {'24': '0x44dc950'} fmt 25 masked [14, 15, 16, 17] texts ['struct UserState']
 0x649a9b8 0x4d9c610 Expected risk           words [0, 0, 1] dyn {'24': '0x4d9c610'} fmt 25 masked [14, 15, 16, 17] texts ['struct UserState']
 0x64a19b0 0x4fcd370 Expected foundation/vendored-crates words [0, 0, 1] dyn {'24': '0x4fcd370'} fmt 25 masked [14, 15, 16, 17] texts ['Error']
-vtables 28 equal with matching slot 28 bytes 896
+vtables 26 equal with matching slot 26 bytes 832
