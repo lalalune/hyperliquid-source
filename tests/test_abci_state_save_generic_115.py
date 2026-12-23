@@ -408,5 +408,64 @@ class DeletedFieldControls(unittest.TestCase):
         with self.assertRaises(tool.cpu.Done):
             self._machine().call(0x1000, 0x2000)
 
+
+class PinnedConstants2315Test(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2315(self):
+        # RMP_EXT=b'xyz' spelled a .rmp path as JSON;
+        # NONE_CAP=0 wrote the capacity marker out instead of
+        # the JSON error; SER_ERR_WORDS=(0, 0) / JSON_ERR=0
+        # spelled the error rows with zero words; ARG4=0
+        # spelled the writer's fourth argument 0.
+        consts = {'rmp': 0x1111, 'indent': 0x2222}
+        saved = {name: getattr(tool, name) for name in (
+            'RMP_EXT', 'NONE_CAP', 'SER_ERR_WORDS', 'JSON_ERR',
+            'ARG4')}
+        try:
+            for field, bad, call in (
+                    ('RMP_EXT', b'xyz', lambda: tool.model_save(
+                        tool.SAVE_A, tool.save_case(b'p', b'a.rmp'),
+                        consts)),
+                    ('NONE_CAP', 0, lambda: tool.model_save(
+                        tool.SAVE_A,
+                        tool.save_case(b'p', b'a.json', cap=1 << 63),
+                        consts)),
+                    ('SER_ERR_WORDS', (0, 0), lambda: tool.model_save(
+                        tool.SAVE_A,
+                        tool.save_case(b'p', b'a.rmp', fmt_err=1,
+                                       cap=0),
+                        consts)),
+                    ('JSON_ERR', 0, lambda: tool.model_save(
+                        tool.SAVE_A,
+                        tool.save_case(b'p', b'a.json', fmt_err=1),
+                        consts)),
+                    ('ARG4', 0, lambda: tool.model_save(
+                        tool.SAVE_A, tool.save_case(b'p', b'a.rmp'),
+                        consts))):
+                setattr(tool, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        call()
+                finally:
+                    setattr(tool, field, saved[field])
+        finally:
+            for name, value in saved.items():
+                setattr(tool, name, value)
+        got = tool.model_save(tool.SAVE_A,
+                              tool.save_case(b'p', b'a.rmp'), consts)
+        self.assertIn('ser_rmp', [row[0] for row in got[1]])
+        self.assertEqual(got[1][-1], ('write', tool.BUF, 7,
+                                      tool.PATH_ADDR, 1, 1583218692))
+        got = tool.model_save(
+            tool.SAVE_A, tool.save_case(b'p', b'a.json', cap=1 << 63),
+            consts)
+        self.assertEqual(got[2], tool.ERR_A_RET)
+        self.assertEqual(got[1][-1][-1], tool.BUF)
+        got = tool.model_save(
+            tool.SAVE_A,
+            tool.save_case(b'p', b'a.rmp', fmt_err=1, cap=0), consts)
+        self.assertEqual(got[1][-1][-2:], (1610656426, 1610660795))
+        self.assertEqual(got[2], tool.ERR_B_RET)
+
 if __name__ == "__main__":
     unittest.main()
