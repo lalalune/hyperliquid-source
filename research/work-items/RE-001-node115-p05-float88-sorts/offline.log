@@ -1,0 +1,20 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash build.sh $TMPDIR/f88   (units 5 and 8, companion none)
+rustc 1.95.0 (59807616e 2026-04-14)
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+    Finished `release` profile [optimized] target(s) in 7.98s
+    Finished `release` profile [optimized] target(s) in 5.17s
+$ python3 census.py record $TMPDIR/f88/u5-none
+objects 27 functions 519; free FDEs 5419; hits 6 / 6733 B ; no contradicted reference 6 / 6733 B ; every reference equal 6 / 6733 B
+recorded {'windows': 6, 'bytes': 6733, 'equal_bytes_before_relocation': 6625, 'relocations': 27}
+$ python3 census.py rebuild $TMPDIR/f88/u8-none
+rebuilt 6 of 6 recorded bodies with the same relocations, all references equal
+$ python3 census.py self-test
+self-test passed: 5 corrupted records rejected
+$ negative control: same harness with an ascending key (sort_by_key(|r| r.value)), 5 units, matched against the part list
+objects 27 functions 519; free FDEs 474; hits 0 / 0 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
+$ GOT callers (R_X86_64_RELATIVE addend = function start, then ff 15/ff 25 rip-relative calls to the slot)
+0x2eeeee0 slot 0x64e8b90 callers ['0x2f10a63']
+0x2ef1b80 slot 0x64e8b10 callers ['0x2ed2fb3', '0x2ed33c3', '0x2ed3425', '0x2ed3686', '0x2ef1fc4']
