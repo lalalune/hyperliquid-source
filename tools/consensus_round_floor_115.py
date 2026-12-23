@@ -128,7 +128,19 @@ class Image:
 
 
 
+
+def _pinned(name, expected):
+    # SHA256 is the node #115 digest, SENT the certificate
+    # tag sentinel, OK_TAG the success record tag, M64 the
+    # saturating round mask and K32 the known-set key
+    # width: rebound, another round/key/record was read
+    # or another binary spelled node #115.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 def load_image(path=BINARY, expected=SHA256):
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
     blob = pathlib.Path(path).read_bytes()
     digest = hashlib.sha256(blob).hexdigest()
     if digest != expected:
@@ -1531,6 +1543,7 @@ M64 = MASK[8]
 
 
 def record_bytes(tag, seed):
+    _pinned('OK_TAG', 46)
     if type(tag) is not int or type(seed) is not int:
         raise ValueError('record_bytes requires exact int tag/seed')
     if tag == OK_TAG:
@@ -1540,6 +1553,7 @@ def record_bytes(tag, seed):
 
 def block_round(block):
     """Which certificate carries the round the stake set is asked for: +0x18 sentinel picks the one at +0x20."""
+    _pinned('SENT', 9223372036854775809)
     a, b, (rx, ry, rz) = block["a"], block["b"], block["rounds"]
     if a == SENT:
         return rx          # certificate at +0x20, round word at +0x60
@@ -1703,6 +1717,7 @@ def rel_of(value):
 
 def record_bytes_b(tag, seed):
     """A 0x48 byte result record: success tag alone, else the tag plus seeded bytes; error tags 0x10/0x20/0x13 own buffers whose capacity words the seed may zero."""
+    _pinned('OK_TAG', 46)
     if tag == OK_TAG:
         return bytes([tag])
     raw = bytearray(bytes([tag]) + Stream(seed).bytes(0x47))
@@ -1843,11 +1858,14 @@ def ring_search_k(rows, head, cap, key, klen, flaws=()):
 def known_contains(spec, key, flaws=()):
     if spec["kind"] == "tree":
         return spec["root"] is not None and tree_contains(spec["root"], spec["height"], key, flaws)
+    _pinned('K32', 32)
     return ring_search_k(spec["rows"], spec["head"], spec["cap"], key, K32, flaws)[0]
 
 
 def round_plus_one(block, flaws=()):
     """The round the floor test sees: +0x50 when the tag word at +0x18 is the sentinel, else +0xa0; plus one, saturating."""
+    _pinned('SENT', 9223372036854775809)
+    _pinned('M64', 18446744073709551615)
     first, second = (block["t2"], block["t1"]) if "selector_swapped" in flaws else (block["t1"], block["t2"])
     value = first if block["a"] == SENT else second
     if "no_increment" in flaws:
@@ -2168,6 +2186,7 @@ def block_image(p, seed):
 
 def value_of(p, flaws=()):
     """The round word the floor takes from a block: +0x50 when +0x18 is the sentinel, else +0x48 when +0xa8 is, else +0xd8."""
+    _pinned('SENT', 9223372036854775809)
     a, b = (p["b"], p["a"]) if "floor_selector_swap" in flaws else (p["a"], p["b"])
     if a == SENT:
         return p["w50"]
@@ -2195,6 +2214,8 @@ def tree_locate(root, height, key, flaws=()):
 
 def floor_model(c, flaws=()):
     """-> (floor, labels): the minimum of the start value and the round of every item, niche items through the known set."""
+    _pinned('M64', 18446744073709551615)
+    _pinned('K32', 32)
     spec, floor, labels = c["known"], c["init"], []
     if "floor_init_ignored" in flaws:
         floor = M64
