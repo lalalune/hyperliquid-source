@@ -193,15 +193,25 @@ class SubDeployerTests(unittest.TestCase):
 
 class DeletedModuleFieldTests(unittest.TestCase):
     def test_deleted_module_fields_refused(self):
-        cases = [('MASK', lambda: tool.Rng()), ('HEAP_BASE', lambda: tool.Machine()), ('NICHE', lambda: tool.gen_cases()), ('COPIES', lambda: tool.range_controls(None, None)), ('hashlib', lambda: tool.check_input(b'')), ('gen_cases', lambda: tool.control_cases())]
+        # Supply the required constructor arguments. Advance the generator
+        # once so its module checks execute before the field is restored.
+        cases = [
+            ('MASK', lambda: tool.Rng(1)),
+            ('HEAP_BASE', lambda: tool.Machine(None, {}, {}, {}, set())),
+            ('NICHE', lambda: next(tool.gen_cases())),
+            ('COPIES', lambda: tool.range_controls(None, None)),
+            ('hashlib', lambda: tool.check_input(b'')),
+            ('gen_cases', lambda: tool.control_cases()),
+        ]
         for field, call in cases:
-            saved = getattr(tool, field)
-            delattr(tool, field)
-            try:
-                with self.assertRaisesRegex(ValueError, 'missing field'):
-                    call()
-            finally:
-                setattr(tool, field, saved)
+            with self.subTest(field=field):
+                saved = getattr(tool, field)
+                delattr(tool, field)
+                try:
+                    with self.assertRaisesRegex(ValueError, f"missing field '{field}'"):
+                        call()
+                finally:
+                    setattr(tool, field, saved)
 
 if __name__ == '__main__':
     unittest.main()
