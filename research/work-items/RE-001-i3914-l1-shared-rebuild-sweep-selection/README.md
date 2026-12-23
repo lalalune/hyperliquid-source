@@ -15,6 +15,7 @@
 ```sh
 python3 -B research/work-items/RE-001-i3914-l1-shared-rebuild-sweep-selection/verify.py           # target facts
 python3 -B research/work-items/RE-001-i3914-l1-shared-rebuild-sweep-selection/verify.py --build   # + probe
+python3 -B research/work-items/RE-001-i3914-l1-shared-rebuild-sweep-selection/variants.py           # second attempt
 (cd research/work-items/RE-001-i3914-l1-shared-rebuild-sweep-selection && sha256sum -c MANIFEST.sha256)
 ```
 
@@ -67,6 +68,45 @@ function plus a 257 B closure, whose body does reproduce the copy-once / copy-ag
 `if .. { Some } else { None }`, the bucket computed from the reference before the copy, a `keep` taking the key by
 value, an opaque dispatcher (`black_box`), with and without the jemalloc allocator, and codegen units 1 (the
 callback disappears into the bridge), 4 and 256. None gave the target's inlining together with its copies.
+
+## Second attempt: source forms and crate split (negative, recorded)
+
+A second time-boxed run (45 min) tested whether the key copies and the inlining can be had together.
+`variants.py` rebuilds every source in `probe-variants/` from a copy of `probe/` under
+`work/sweep-selection-variants/` (about 3 GB of build trees; delete it afterwards) and writes or checks
+`variants.json`. The vx* variants put the dispatcher and lookup stand-ins in the path crate `probe-variants/ext`,
+whose bodies write a static atomic, so the caller cannot see that they leave memory alone.
+
+| Variant | Source form | consume_iter | Equal of 144 |
+|---|---|---|---:|
+| `probe/` (recorded) | `value(ex, tag, *user)`, `lookup(&l, user)` | 515 B, closure inlined | 90 |
+| `v2` | `let u = *user; value(ex, tag, &u)`, `lookup(&l, *user)` | 301 B + outlined closure 257 B | 40 |
+| `va` | v2 with one filter_map closure, no `keep` | 301 B + 255 B | 40 |
+| `vb`, `vc` | v2 with `keep` as `#[inline]` / `#[inline(always)]` fn | 305 B + 258 B | 40 |
+| `ve` | v2, lookup gets the local copy | 301 B + 257 B | 40 |
+| `vg` | v2, `let user = *user` at the top of one closure | 305 B + 253 B | 40 |
+| `vf` | `par_keys().copied().filter_map(..)`, key by value | 517 B, inlined | 71 |
+| `vx2`, `vxg`, `vxf` | v2, vg, vf with opaque callees in `ext` | 301 B + 267 B; none + 263 B; 533 B inlined | 40, -, 65 |
+
+`v2` was also built with 2, 3, 6, 8, 12, 14, 24 and 32 codegen units. With 6, 14, 24 and 32 the result is the same as
+the default build. With 2 the closure is outlined (279 B) and no consume_iter instance remains. With 3, 8 and 12 the
+consume_iter is folded into the bridge, as with 1 unit in the first attempt.
+
+Findings (observation for the probe builds; what they imply for the source is inference):
+
+- Every form that gives the target's copy pattern takes the key by reference and copies it into a local that is
+  passed by reference to the five dispatcher calls. These are `v2`, `va`, `vb`, `vc`, `ve`, `vg` and `vx2`. The
+  pattern is one copy shared by the five calls, a second copy from the row for the lookup and a third for the push.
+  In each of these variants rustc 1.95.0 outlines the filter_map closure (253-279 B) under ThinLTO. That holds with
+  opaque callees too, and for every unit count tried. The target inlines it.
+- Taking the key by value (`vf`, `vxf`) inlines the closure. It then copies the item once into two locals and passes
+  those, unlike the target, and scores 65-71 of 144, below the recorded probe.
+- `par_keys().filter(..).copied()` (development run, not in `variants.json`) moves the loop into the bridge helper.
+  The target keeps a separate consume_iter, so its folder is not `Filter` + `Copied`.
+
+Nothing beat 90/144. The remaining lever is the inline cost: something in the real closure makes it cheaper than
+the stand-ins, or the real `keep` is a method whose body is in another crate. The probe cannot tell these apart
+without the real dispatcher signature. No window, credit or gate change.
 
 ## Results and limitations
 
