@@ -87,3 +87,7 @@ the verification that ran here.
 - The remaining RegisterOptions clusters from #4372's census (2-site
   hosts 0x6029390 / 0x6086e00 / 0x6202a10 / 0x6205790) -- still
   unanalysed.
+
+## Model update
+
+- `ControlBlock.release()` in `tools/provider_dispatch_factory_115.py` now models `0x5d350c0` (`fn-5ffae10.objdump.txt` `0x5ffae81`, `fn-5ffbde0.objdump.txt` `0x5ffbe51`): the `(1, 1)` fast path zeroes both `use_count` and `weak_count` and destroys the control block, while `use == 1, weak != 1` decrements `weak_count` mod `2**32` and destroys the control block only when old `weak_count == 1`.
