@@ -10,3 +10,5 @@ serde = { version = "=1.0.229", features = ["derive"] }
 serde_json = { version = "=1.0.154", features = ["raw_value", "unbounded_depth"] }
 indexmap = "=2.10.0"
 seqmap = { path = "../seqmap" }
+chrono = { path = "../../node115-base/vendor/chrono-0.4.38", default-features = false, features = ["serde"] }
+impl-serde = "=0.4.0"
