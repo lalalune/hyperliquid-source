@@ -381,5 +381,18 @@ class LiveEngineTests(unittest.TestCase):
         self.assertEqual(m.live_engine_check(), (True, True, True))
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('K_BLOCK_SIZE', lambda: m.unmark_eof_internal(None, None, [])), ('Status', lambda: m.make_file_reader([])), ('unmark_eof_internal', lambda: m.fragment_unmark_eof(None, None, [])), ('K_EOF', lambda: m.try_read_more(None, [0], [None], None)), ('json', lambda: m.generate_cases()), ('generate_cases', lambda: m.cases_tsv_rows())]
+        for field, call in cases:
+            saved = getattr(m, field)
+            delattr(m, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(m, field, saved)
+
 if __name__ == "__main__":
     unittest.main()
