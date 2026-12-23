@@ -31,6 +31,12 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-line-writer-owners-115'
@@ -44,6 +50,7 @@ FLUSH_BYTE = 0xaa
 
 
 def read_va(data, va, size):
+    _require_fields('sections')
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read_va requires exact bytes data and int va/size')
     matches = [s for s in sections(data)
@@ -55,6 +62,7 @@ def read_va(data, va, size):
 
 
 def fixed(data, va, expect):
+    _require_fields('read_va')
     if type(data) is not bytes or type(va) is not int or type(expect) is not str:
         raise ValueError('fixed requires exact bytes data, int va and str expect')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
@@ -62,6 +70,7 @@ def fixed(data, va, expect):
 
 
 def rip_target(data, va, prefix, length):
+    _require_fields('read_va', 'struct')
     if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes or type(length) is not int:
         raise ValueError('rip_target requires exact bytes data/prefix and int va/length')
     raw = read_va(data, va, length)
@@ -71,6 +80,7 @@ def rip_target(data, va, prefix, length):
 
 
 def relative_relocations(data):
+    _require_fields('sections', 'struct')
     if type(data) is not bytes:
         raise ValueError('relative_relocations requires exact bytes data')
     rel = {}
@@ -86,6 +96,7 @@ def relative_relocations(data):
 
 
 def text(data):
+    _require_fields('sections')
     if type(data) is not bytes:
         raise ValueError('text requires exact bytes data')
     sec = next(s for s in sections(data) if s['name'] == '.text')
@@ -93,6 +104,7 @@ def text(data):
 
 
 def slot_calls(data, slot):
+    _require_fields('re', 'struct', 'text')
     if type(data) is not bytes or type(slot) is not int:
         raise ValueError('slot_calls requires exact bytes data and int slot')
     base, code = text(data)
@@ -107,6 +119,7 @@ def slot_calls(data, slot):
 
 
 def _disp(raw, at, width):
+    _require_fields('struct')
     if type(raw) is not bytes or type(at) is not int or type(width) is not int:
         raise ValueError('_disp requires exact bytes raw and int at/width')
     # A displacement is a signed byte or a signed dword at a real
@@ -119,6 +132,7 @@ def _disp(raw, at, width):
 
 
 def decode(raw):
+    _require_fields('_disp', 'struct')
     if type(raw) is not bytes:
         raise ValueError('decode requires exact bytes raw')
     """Decode one of the argument-setting shapes at the start of raw; return (kind, value, length) or None."""
@@ -159,6 +173,7 @@ def decode(raw):
 
 
 def args_before(data, call):
+    _require_fields('decode', 'read_va')
     if type(data) is not bytes or type(call) is not int:
         raise ValueError('args_before requires exact bytes data and int call')
     """Walk back over up to four decodable instructions that end at the call."""
@@ -182,6 +197,7 @@ def args_before(data, call):
 
 
 def args_after(data, start, limit=3):
+    _require_fields('decode', 'read_va')
     if type(data) is not bytes or type(start) is not int or type(limit) is not int:
         raise ValueError('args_after requires exact bytes data and int start/limit')
     """Decode up to `limit` instructions forward; return (args, address of the first undecoded byte)."""
@@ -196,6 +212,7 @@ def args_after(data, start, limit=3):
 
 
 def slot_call_at(data, va, slot):
+    _require_fields('read_va', 'struct')
     if type(data) is not bytes or type(va) is not int or type(slot) is not int:
         raise ValueError('slot_call_at requires exact bytes data and int va/slot')
     raw = read_va(data, va, 6)
@@ -203,6 +220,7 @@ def slot_call_at(data, va, slot):
 
 
 def site(data, call):
+    _require_fields('FLUSH_BYTE', 'HOURLY_SLOT', '_disp', 'args_after', 'args_before', 'read_va', 'slot_call_at')
     if type(data) is not bytes or type(call) is not int:
         raise ValueError('site requires exact bytes data and int call')
     before = args_before(data, call)
@@ -277,6 +295,7 @@ MOVES = {
 
 
 def bind(data):
+    _require_fields('CONSUMER', 'CONSUMER_SLOT', 'DAILY', 'DAILY_SLOT', 'FIXED', 'HOURLY', 'HOURLY_SLOT', 'MOVES', 'REFERENCES', 'RELATIVE', 'SHA256', 'fixed', 'relative_relocations', 'rip_target', 'site', 'slot_calls')
     if type(data) is not bytes:
         raise ValueError('bind requires exact bytes data')
     for va, expect in FIXED.items():
@@ -322,6 +341,7 @@ def bind(data):
 
 
 def render(result):
+    _require_fields('json')
     if type(result) is not dict:
         raise ValueError('render requires exact dict result')
 
@@ -357,6 +377,7 @@ def render(result):
 
 
 def generate(binary=TARGET, output=PACKET):
+    _require_fields('RELATIVE', 'ROOT', 'SHA256', 'bind', 'check', 'manifest_item', 'render')
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:
