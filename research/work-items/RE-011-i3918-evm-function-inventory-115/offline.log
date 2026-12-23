@@ -1,16 +1,16 @@
 $ git rev-parse HEAD
-e2d6621f9133c1cc03c491c58ed00af1ce162688
+174a773c6766bf44463d5f658a0bce9cd38b6eb6
 $ git log -1 --format=%H -- research/catalogue/byte-coverage.json
-9ec0e185e3955972209d1d5195274ba339e11c86
+567260a37e5796ba4dbb063dd587cff854666a1f
 $ python3 inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 585,
-   "bytes": 954169,
-   "compared": 579,
-   "raw_equal": 171,
-   "compared_bytes": 946245
+   "functions": 564,
+   "bytes": 906483,
+   "compared": 561,
+   "raw_equal": 165,
+   "compared_bytes": 900621
   },
   "B own-location-travelling": {
    "functions": 1,
@@ -63,20 +63,20 @@ $ python3 inventory.py --write
   }
  },
  "total_function_windows": {
-  "functions": 661,
-  "bytes": 1193961,
-  "compared": 579,
-  "raw_equal": 171,
-  "normalized_only": 408,
-  "compared_bytes": 946245
+  "functions": 640,
+  "bytes": 1146275,
+  "compared": 561,
+  "raw_equal": 165,
+  "normalized_only": 396,
+  "compared_bytes": 900621
  }
 }
 $ python3 verify.py
 {
- "rows": 690,
+ "rows": 669,
  "counted": {
-  "functions": 661,
-  "bytes": 1193961
+  "functions": 640,
+  "bytes": 1146275
  },
  "failures": [],
  "failure_count": 0,
@@ -86,10 +86,10 @@ $ python3 verify.py
  }
 }
 $ python3 checks.py
-mapped inventory evm_owned rows 1130 {'A': 266, 'B': 1, 'M': 15, 'V': 1, 'absent': 842, 'open': 5}
-absent evm_owned rows by sources {'registered_evm_window': 809, 'src_cited': 26, 'fork_boundary:reth_fork': 4, 'src_cited,fork_boundary:revm_interpreter': 1, 'read_precompile_cluster': 1, 'registered_evm_window,src_cited': 1}
-A windows whose owners.tsv owner is not evm 118 114342
-  65 71243 ('lead', 'crate')
+mapped inventory evm_owned rows 1130 {'A': 254, 'B': 1, 'M': 15, 'V': 1, 'absent': 854, 'open': 5}
+absent evm_owned rows by sources {'registered_evm_window': 821, 'src_cited': 26, 'fork_boundary:reth_fork': 4, 'src_cited,fork_boundary:revm_interpreter': 1, 'read_precompile_cluster': 1, 'registered_evm_window,src_cited': 1}
+A windows whose owners.tsv owner is not evm 112 97701
+  59 54602 ('lead', 'crate')
   25 29365 ('lead', 'component')
   23 11097 ('unknown', '')
   3 2062 ('proved', 'crate')
