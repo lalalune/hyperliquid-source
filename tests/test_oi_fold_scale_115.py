@@ -410,5 +410,51 @@ class ImageOffsetGuard(unittest.TestCase):
                 img.offset(va)
 
 
+
+class Surrogate0845Test(unittest.TestCase):
+    def test_refuses_malformed_input_0845(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "counts_table"):
+            tool.counts_table('\ud800')
+        with self.assertRaisesRegex(ValueError, "counts_table"):
+            tool.counts_table({'\ud800': 1})
+        with self.assertRaisesRegex(ValueError, "counts_table"):
+            tool.counts_table({('fold', '\ud800'): 1})
+        with self.assertRaisesRegex(ValueError, "counts_table"):
+            tool.counts_table({'fold': '\ud800'})
+        with self.assertRaisesRegex(ValueError, "write_rows"):
+            tool.write_rows('\ud800', [])
+        with self.assertRaisesRegex(ValueError, "write_rows"):
+            tool.write_rows('', [])
+        with self.assertRaisesRegex(ValueError, "write_rows"):
+            tool.write_rows('rows.tsv', [('a', '\ud800')])
+        with self.assertRaisesRegex(ValueError, "write_rows"):
+            tool.write_rows('rows.tsv', [('a', ['\ud800'])])
+        with self.assertRaisesRegex(ValueError, "build"):
+            tool.build(pathlib.Path('\ud800'), 0, 0, 0, 0, 0, 1)
+        with self.assertRaisesRegex(ValueError, "build"):
+            tool.build('', 0, 0, 0, 0, 0, 1)
+        with self.assertRaisesRegex(ValueError, "build"):
+            tool.build(pathlib.Path('.'), '\ud800', 0, 0, 0, 0, 1)
+        with self.assertRaisesRegex(ValueError, "build"):
+            tool.build(pathlib.Path('.'), 0, 0, 0, 0, 0, '\ud800')
+        with self.assertRaisesRegex(ValueError, "build"):
+            tool.build(pathlib.Path('.'), 0, 0, 0, 0, 0, 0)
+        with self.assertRaisesRegex(ValueError, "main"):
+            tool.main(['\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            tool.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            tool.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            tool.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        self.assertEqual(tool.counts_table({('fold', 'ok'): 2}), [(('fold', 'ok'), 2)])
+        with tempfile.TemporaryDirectory() as _folder:
+            _path = pathlib.Path(_folder) / "rows.tsv"
+            tool.write_rows(_path, [("a", 1), ("b", [2])])
+            self.assertEqual(_path.read_text(encoding="utf-8"), "a\t1\nb\t[2]\n")
 if __name__ == "__main__":
     unittest.main()
