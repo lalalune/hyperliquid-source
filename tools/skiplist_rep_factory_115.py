@@ -38,12 +38,12 @@ The pinned behaviour, end to end:
   * The arena at owner+0xa0 is a rocksdb::ConcurrentArena (vtable
     0x64cc5d8, 0x9b0 bytes per the sized deleting dtor 0x5f10d00):
     init 0x605e010 sets +0x40 = block size (rsi/8, capped at
-    0x20000 when rsi >= 0x100000), +0x50 = shard bits (3 when
-    hardware_concurrency <= 8, else the smallest ecx >= 4 with
-    2**ecx >= hw), a 0x40-byte-per-shard array at +0x48 with each
+    0x20000 when rsi >= 0x100000), +0x50 = shard bits (3 for
+    s32(hw) <= 8, otherwise ceil(log2(s32(hw))) through 2**30.
+    Larger signed counts never exit the 32-bit shift loop), a 0x40-byte-per-shard array at +0x48 with each
     shard's +0x28 byte and +0x30/+0x38 qwords zeroed, then calls
-    the +0x60 sub-init 0x605dd90 and copies the +0x918/+0x930/
-    +0x940 stat triple into the +0x958/+0x960/+0x968 shadow,
+    the +0x60 sub-init 0x605dd90 and copies the +0x930/+0x940/
+    +0x918 stat triple into the +0x958/+0x960/+0x968 shadow,
     clearing the +0x950 lock byte.
   * The +0x60 sub-init installs the rocksdb::Arena vtable
     0x64d1fb8 and builds two block pairs: a 0x40-byte block A whose
