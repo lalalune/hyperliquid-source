@@ -326,7 +326,11 @@
     "research/work-items/RE-011-node115-i3922-archive-placements/placed.bin": "c9b54d51e313860e453d9a7ceffe9acc90135b6e1fe7e7108a28874240c601e4",
     "research/work-items/RE-011-node115-i3922-archive-placements/records.json": "d147b23d8a3932837df844aa42a2718d1be978dc050fd28596d069074ae1f2c4",
     "research/work-items/RE-011-node115-i3922-lookup-placements/placed.bin": "77d729e130412c78ff3d07cfc0a6fa6bacf5b576276b91dffaaf44346034b1a5",
-    "research/work-items/RE-011-node115-i3922-lookup-placements/records.json": "deda7c63b1073ebb5cc163b8d89a8cfda0c6a100cca3b507b99963124a4d44af"
+    "research/work-items/RE-011-node115-i3922-lookup-placements/records.json": "deda7c63b1073ebb5cc163b8d89a8cfda0c6a100cca3b507b99963124a4d44af",
+    "research/work-items/RE-009-node115-i3910-step2-b/records.json": "d0e6f50ad6514dda3e8730dc8305a5b719fb88daaecf07372523e6a5f9f35534",
+    "research/work-items/RE-009-node115-i3910-step2-b/placed.bin": "c61b48f803607aaeb91e7a3ed7fa7cf1b486108a5ca1dbc666eeb0968a29718e",
+    "research/work-items/RE-009-node115-i3910-point-unwind/records.json": "712773579905a9573f14a5fdac021617a91b5e156d8859d261146c164bb458c9",
+    "research/work-items/RE-009-node115-i3910-point-unwind/unwind.bin": "3e75506ee3e78ab1689f62a6bbd7ed1b31fdbc4611785726d88b25bee5a34f1e"
   },
   "data_windows": [
     {
@@ -958,6 +962,243 @@
       "id": "node115-evm-rpc-sender-lsda-251af8",
       "label": "EVM RPC system sender lookup exception table (0x2a35640)",
       "boundary_basis": "Complete compiler section between adjacent indexed exception tables"
+    },
+    {
+      "target": "node115",
+      "component": "evm-rpc",
+      "target_body_sha256": "2209608b44bf9796e277da7fc207cd2026d197ba029beef26ccab08dc30929bc",
+      "source": {
+        "path": "research/work-items/RE-009-node115-i3910-step2-b/placed.bin",
+        "encoding": "binary",
+        "offset": 2254,
+        "length": 48,
+        "body_sha256": "2209608b44bf9796e277da7fc207cd2026d197ba029beef26ccab08dc30929bc"
+      },
+      "source_kind": "Rust 1.95.0 post-ThinLTO archive range probe with placed fields",
+      "evidence": "research/work-items/RE-009-node115-i3910-step2-b/records.json",
+      "relocations": null,
+      "id": "node115-i3910-range-table-601254",
+      "label": "Archive range table for 0x2a0acc0 (0x601254)",
+      "address": 6296148,
+      "size": 48,
+      "section": ".rodata",
+      "boundary_basis": "Three contiguous compiler PC32 tables immediately before the next poll dispatch"
+    },
+    {
+      "target": "node115",
+      "component": "storage",
+      "target_body_sha256": "eb2c909620d4d18803d349242360c894b1fa5e2e1131fd5916e261673277c392",
+      "source": {
+        "path": "research/work-items/RE-009-node115-i3910-step2-b/placed.bin",
+        "encoding": "binary",
+        "offset": 2302,
+        "length": 40,
+        "body_sha256": "eb2c909620d4d18803d349242360c894b1fa5e2e1131fd5916e261673277c392"
+      },
+      "source_kind": "Rust 1.95.0 post-ThinLTO archive range probe with placed fields",
+      "evidence": "research/work-items/RE-009-node115-i3910-step2-b/records.json",
+      "relocations": null,
+      "dependency": "rust-core",
+      "id": "node115-i3910-range-fde-d76f04",
+      "label": "Archive range fde for 0x29ec150 (0xd76f04)",
+      "address": 14118660,
+      "size": 40,
+      "section": ".eh_frame",
+      "boundary_basis": "Whole compiler FDE bounded by header index and neighbors with matching CIE"
+    },
+    {
+      "target": "node115",
+      "component": "storage",
+      "target_body_sha256": "16b0b705bcc0c59660f221feb7557e706ee0f079fb1928a05c32e4f7e4be6475",
+      "source": {
+        "path": "research/work-items/RE-009-node115-i3910-step2-b/placed.bin",
+        "encoding": "binary",
+        "offset": 2342,
+        "length": 24,
+        "body_sha256": "16b0b705bcc0c59660f221feb7557e706ee0f079fb1928a05c32e4f7e4be6475"
+      },
+      "source_kind": "Rust 1.95.0 post-ThinLTO archive range probe with placed fields",
+      "evidence": "research/work-items/RE-009-node115-i3910-step2-b/records.json",
+      "relocations": null,
+      "dependency": "rust-core",
+      "id": "node115-i3910-range-lsda-24c42c",
+      "label": "Archive range lsda for 0x29e7380 (0x24c42c)",
+      "address": 2409516,
+      "size": 24,
+      "section": ".gcc_except_table",
+      "boundary_basis": "Complete unrelocated compiler LSDA preceding the next indexed exception table"
+    },
+    {
+      "target": "node115",
+      "component": "storage",
+      "target_body_sha256": "a3367d8fe0971eb6dc50b6b7f5c2f86b068b0252de17c2cd5d26db48ffb26ca8",
+      "source": {
+        "path": "research/work-items/RE-009-node115-i3910-step2-b/placed.bin",
+        "encoding": "binary",
+        "offset": 2366,
+        "length": 72,
+        "body_sha256": "a3367d8fe0971eb6dc50b6b7f5c2f86b068b0252de17c2cd5d26db48ffb26ca8"
+      },
+      "source_kind": "Rust 1.95.0 post-ThinLTO archive range probe with placed fields",
+      "evidence": "research/work-items/RE-009-node115-i3910-step2-b/records.json",
+      "relocations": null,
+      "dependency": "rust-core",
+      "id": "node115-i3910-range-fde-1164a34",
+      "label": "Archive range fde for 0x29e7380 (0x1164a34)",
+      "address": 18238004,
+      "size": 72,
+      "section": ".eh_frame",
+      "boundary_basis": "Whole compiler FDE bounded by header index and neighbors with matching CIE"
+    },
+    {
+      "target": "node115",
+      "component": "evm-rpc",
+      "target_body_sha256": "c02eb83f01b8ee4890ab2371ce0d7661d2cfd41dcc4a0bda60d3f25abe771a58",
+      "source": {
+        "path": "research/work-items/RE-009-node115-i3910-step2-b/placed.bin",
+        "encoding": "binary",
+        "offset": 2438,
+        "length": 124,
+        "body_sha256": "c02eb83f01b8ee4890ab2371ce0d7661d2cfd41dcc4a0bda60d3f25abe771a58"
+      },
+      "source_kind": "Rust 1.95.0 post-ThinLTO archive range probe with placed fields",
+      "evidence": "research/work-items/RE-009-node115-i3910-step2-b/records.json",
+      "relocations": null,
+      "id": "node115-i3910-range-lsda-24eafc",
+      "label": "Archive range lsda for 0x2a0acc0 (0x24eafc)",
+      "address": 2419452,
+      "size": 124,
+      "section": ".gcc_except_table",
+      "boundary_basis": "Complete unrelocated compiler LSDA preceding the next indexed exception table"
+    },
+    {
+      "target": "node115",
+      "component": "evm-rpc",
+      "target_body_sha256": "fc8026923e49f46618207f956c4bc18a729c111ad3615a24e932614d81a0e721",
+      "source": {
+        "path": "research/work-items/RE-009-node115-i3910-step2-b/placed.bin",
+        "encoding": "binary",
+        "offset": 2562,
+        "length": 84,
+        "body_sha256": "fc8026923e49f46618207f956c4bc18a729c111ad3615a24e932614d81a0e721"
+      },
+      "source_kind": "Rust 1.95.0 post-ThinLTO archive range probe with placed fields",
+      "evidence": "research/work-items/RE-009-node115-i3910-step2-b/records.json",
+      "relocations": null,
+      "id": "node115-i3910-range-fde-11694c8",
+      "label": "Archive range fde for 0x2a0acc0 (0x11694c8)",
+      "address": 18257096,
+      "size": 84,
+      "section": ".eh_frame",
+      "boundary_basis": "Whole compiler FDE bounded by header index and neighbors with matching CIE"
+    },
+    {
+      "target": "node115",
+      "component": "foundation",
+      "target_body_sha256": "b0911e8ee9196e196a506f41663fafd77e8534b556c20b129a811985407172b6",
+      "source": {
+        "path": "research/work-items/RE-009-node115-i3910-step2-b/placed.bin",
+        "encoding": "binary",
+        "offset": 2646,
+        "length": 36,
+        "body_sha256": "b0911e8ee9196e196a506f41663fafd77e8534b556c20b129a811985407172b6"
+      },
+      "source_kind": "Rust 1.95.0 post-ThinLTO archive range probe with placed fields",
+      "evidence": "research/work-items/RE-009-node115-i3910-step2-b/records.json",
+      "relocations": null,
+      "dependency": "vendored-crates",
+      "id": "node115-i3910-range-fde-d78c84",
+      "label": "Archive range fde for 0x2a02770 (0xd78c84)",
+      "address": 14126212,
+      "size": 36,
+      "section": ".eh_frame",
+      "boundary_basis": "Whole compiler FDE bounded by header index and neighbors with matching CIE"
+    },
+    {
+      "target": "node115",
+      "component": "storage",
+      "target_body_sha256": "3982e6e5e3cdba1ab9714cf7ab22f0192f0f64143354eb7bafec1d7a0164a33d",
+      "source": {
+        "path": "research/work-items/RE-009-node115-i3910-step2-b/placed.bin",
+        "encoding": "binary",
+        "offset": 2682,
+        "length": 36,
+        "body_sha256": "3982e6e5e3cdba1ab9714cf7ab22f0192f0f64143354eb7bafec1d7a0164a33d"
+      },
+      "source_kind": "Rust 1.95.0 post-ThinLTO archive range probe with placed fields",
+      "evidence": "research/work-items/RE-009-node115-i3910-step2-b/records.json",
+      "relocations": null,
+      "id": "node115-i3910-range-lsda-248b70",
+      "label": "Archive range lsda for 0x29b0880 (0x248b70)",
+      "address": 2394992,
+      "size": 36,
+      "section": ".gcc_except_table",
+      "boundary_basis": "Complete unrelocated compiler LSDA preceding the next indexed exception table"
+    },
+    {
+      "target": "node115",
+      "component": "storage",
+      "target_body_sha256": "12ecfc63f4cdaaf2a99599aa03dfd585444cdfb8f1ce92e0dcde733955eda485",
+      "source": {
+        "path": "research/work-items/RE-009-node115-i3910-step2-b/placed.bin",
+        "encoding": "binary",
+        "offset": 2718,
+        "length": 56,
+        "body_sha256": "12ecfc63f4cdaaf2a99599aa03dfd585444cdfb8f1ce92e0dcde733955eda485"
+      },
+      "source_kind": "Rust 1.95.0 post-ThinLTO archive range probe with placed fields",
+      "evidence": "research/work-items/RE-009-node115-i3910-step2-b/records.json",
+      "relocations": null,
+      "id": "node115-i3910-range-fde-1161288",
+      "label": "Archive range fde for 0x29b0880 (0x1161288)",
+      "address": 18223752,
+      "size": 56,
+      "section": ".eh_frame",
+      "boundary_basis": "Whole compiler FDE bounded by header index and neighbors with matching CIE"
+    },
+    {
+      "address": 18288636,
+      "boundary_basis": "Complete compiler record bounded by adjacent indexed frames",
+      "component": "storage",
+      "dependency": "rust-core",
+      "evidence": "research/work-items/RE-009-node115-i3910-point-unwind/records.json",
+      "id": "node115-storage-point-result-fde-1170ffc",
+      "label": "Archive point result drop FDE (0x2a978d0)",
+      "relocations": null,
+      "section": ".eh_frame",
+      "size": 120,
+      "source": {
+        "body_sha256": "bed02d403dfee29eb5806a18b8895ea497ebd3d6f402812308daee24f87dca28",
+        "encoding": "binary",
+        "length": 120,
+        "offset": 0,
+        "path": "research/work-items/RE-009-node115-i3910-point-unwind/unwind.bin"
+      },
+      "source_kind": "Rust 1.95.0 post-ThinLTO archive point result drop glue",
+      "target": "node115",
+      "target_body_sha256": "bed02d403dfee29eb5806a18b8895ea497ebd3d6f402812308daee24f87dca28"
+    },
+    {
+      "address": 2451768,
+      "boundary_basis": "Complete compiler section between neighboring exception tables",
+      "component": "storage",
+      "dependency": "rust-core",
+      "evidence": "research/work-items/RE-009-node115-i3910-point-unwind/records.json",
+      "id": "node115-storage-point-result-lsda-256938",
+      "label": "Archive point result drop LSDA (0x2a978d0)",
+      "relocations": null,
+      "section": ".gcc_except_table",
+      "size": 92,
+      "source": {
+        "body_sha256": "01e0cc21c97ff21a614cb1fd94f25a3afd00d88bdd3e264bf48fe2d238d2ed26",
+        "encoding": "binary",
+        "length": 92,
+        "offset": 120,
+        "path": "research/work-items/RE-009-node115-i3910-point-unwind/unwind.bin"
+      },
+      "source_kind": "Rust 1.95.0 post-ThinLTO archive point result drop glue",
+      "target": "node115",
+      "target_body_sha256": "01e0cc21c97ff21a614cb1fd94f25a3afd00d88bdd3e264bf48fe2d238d2ed26"
     }
   ],
   "shards": [
