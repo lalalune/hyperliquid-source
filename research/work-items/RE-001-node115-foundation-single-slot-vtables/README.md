@@ -1,10 +1,10 @@
-# RE-001 #3906: 50 single-method `Debug` and `Expected` vtables that foundation code references, compared with compiled ones
+# RE-001 #3906: 46 single-method `Debug` and `Expected` vtables that foundation code references, compared with compiled ones
 
 - Component: `foundation` (issue #3906), data closure. Target: Linux x86-64 node #115, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`, read as data and never run. Addresses are ELF virtual addresses.
 - Claim status: observation for the 24 header bytes and the relocation layout of each vtable. Inference for the trait
   and the method, taken from the label of the registered code window that the method word points at, and for the owner,
-  taken from that window's component. Registers 50 `.data.rel.ro` data windows (1,600 bytes). No code window,
+  taken from that window's component. Registers 46 `.data.rel.ro` data windows (1,472 bytes). No code window,
   denominator or gate change. Partial: the data closure stays open.
 
 ## Method
@@ -31,12 +31,13 @@ A node vtable pairs with the rebuilt vtable of the same trait, size and align wh
 Both traits have exactly one method and no supertrait, so a vtable of either is 32 bytes. The method bodies are not
 compared here: the method identity rests on the registered slot windows.
 
-## Result: 50 vtables pair, 1 refused
+## Result: 46 vtables pair, 1 refused
 
-[offline.log](offline.log) lists every row. By rebuilt type: `&Local` 24, `L32` 9, `&str` 6, `L64` 4, `L56` 4, `bool` 1, `Zst` 1, `L24` 1. Owners, from the slot window: foundation 33, orderbook 14, consensus 1, action-wire 1, staking 1.
+[offline.log](offline.log) lists every row. By rebuilt type: `&Local` 23, `L32` 9, `&str` 3, `L64` 4, `L56` 4, `bool` 1, `Zst` 1, `L24` 1. Owners, from the slot window: foundation 29, orderbook 14, consensus 1, action-wire 1, staking 1.
 Rows of the first run (79 pairs) whose extents main registered first were dropped before landing: `&T` Debug vtables now in
 `dep-core-ref-debug-vtables.json`, 11 format-args `Expected` vtables in `fp-assets-quantity-expected.json`, and a few in the
-sysroot-data and vaults-relro shards. `--write` skips targets that another data window overlaps.
+sysroot-data and vaults-relro shards. `--write` skips targets that another data window overlaps. Revision 2026-12-23 (b): four more dropped the same way
+(0x64278d8, 0x646fb08, 0x64ac240 `&str as Expected`, now in `i11363-data-objects-harnesses-w1.json`; 0x6433260 `&&User` Debug).
 
 Refused: `0x63ffe60`, whose slot window is labelled `<AddrParseError as Debug>::fmt` while the vtable says size 0 and
 `AddrParseError` is one byte; the label or the slot is shared, so it stays open.
