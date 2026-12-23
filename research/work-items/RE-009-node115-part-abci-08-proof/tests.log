@@ -1,0 +1,73 @@
+   Compiling node115-context-encoder v0.1.0 (/var/tmp/hl115/part-abci-08/tree/src/node115-context-encoder)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running unittests src/lib.rs (src/node115-context-encoder/target/debug/deps/node115_context_encoder-c2f7d19256fba8dd)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint.rs (src/node115-context-encoder/target/debug/deps/checkpoint-c89e4e962947b0dd)
+
+running 2 tests
+test invalid_second_timestamp_returns_no_fragment ... ok
+test checkpoint_stops_before_cls ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/frozen_cases.rs (src/node115-context-encoder/target/debug/deps/frozen_cases-bf55fedacaa0f455)
+
+running 34 tests
+test boundary_0_map ... ok
+test boundary_0_sequence ... ok
+test boundary_10_map ... ok
+test boundary_10_sequence ... ok
+test boundary_11_map ... ok
+test boundary_11_sequence ... ok
+test boundary_12_map ... ok
+test boundary_12_sequence ... ok
+test boundary_13_sequence ... ok
+test boundary_13_map ... ok
+test boundary_14_sequence ... ok
+test boundary_14_map ... ok
+test boundary_15_map ... ok
+test boundary_15_sequence ... ok
+test boundary_1_map ... ok
+test boundary_1_sequence ... ok
+test boundary_2_map ... ok
+test boundary_2_sequence ... ok
+test boundary_3_map ... ok
+test boundary_3_sequence ... ok
+test boundary_4_map ... ok
+test boundary_4_sequence ... ok
+test boundary_5_map ... ok
+test boundary_5_sequence ... ok
+test boundary_6_map ... ok
+test boundary_6_sequence ... ok
+test boundary_7_map ... ok
+test boundary_7_sequence ... ok
+test boundary_8_map ... ok
+test boundary_8_sequence ... ok
+test boundary_9_map ... ok
+test boundary_9_sequence ... ok
+test captured_low_three_date_flags_do_not_affect_text ... ok
+test raw_timestamp_validation_is_not_a_native_error_claim ... ok
+
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_context_encoder
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test_calendar_and_integer_proofs_regenerate (test_node115_context_encoder.ContextEncoderEvidenceTests.test_calendar_and_integer_proofs_regenerate) ... ok
+test_changed_calendar_cell_rejected (test_node115_context_encoder.ContextEncoderEvidenceTests.test_changed_calendar_cell_rejected) ... ok
+test_changed_decimal_pair_rejected (test_node115_context_encoder.ContextEncoderEvidenceTests.test_changed_decimal_pair_rejected) ... ok
+test_changed_nested_key_reference_rejected (test_node115_context_encoder.ContextEncoderEvidenceTests.test_changed_nested_key_reference_rejected) ... ok
+test_changed_year_shift_rejected_even_with_updated_body_hash (test_node115_context_encoder.ContextEncoderEvidenceTests.test_changed_year_shift_rejected_even_with_updated_body_hash) ... ok
+test_entire_selected_contexts_regenerate_from_node115 (test_node115_context_encoder.ContextEncoderEvidenceTests.test_entire_selected_contexts_regenerate_from_node115) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.477s
+
+OK

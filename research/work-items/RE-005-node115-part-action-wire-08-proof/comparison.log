@@ -1,0 +1,72 @@
+RE-005 #3912 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+capstone 5.0.7 pyelftools 0.32
+FDE 36aa9a0..36aade6 235 18c066ea3b97c2de167b8e7557d1e3e3cdbbd2f757dd83a00eafc827718eca9d
+FDE 36aadf0..36aaf0e 68 d334db07754d3444527141f0c43ec5316b25cef9dac35cfdb48a6728d6052127
+FDE 36aaf10..36aaff6 58 98513eb74d9449bf469425940d4ae673921f4494e34133e938a9f4f37f324582
+FDE 36b1600..36b3f7d 1936 7724c009fab41f48fdbcdb5c12dc5e3d4419846270bbec2bb6df83ff5ba4c9df
+table 799f5c[0] -> 36b162a b'type' b'noop'
+36aae0d e88efbffff call 0x36aa9a0
+36aae1a e8916e0301 call 0x46e1cb0
+36aaf2a e871faffff call 0x36aa9a0
+36aaf37 e8746d0301 call 0x46e1cb0
+36aa9af 4989cf mov r15, rcx
+36aa9b2 89d5 mov ebp, edx
+36aa9b4 4889fb mov rbx, rdi
+36aa9f6 e8056c0000 call 0x36b1600
+36b1605 488b06 mov rax, qword ptr [rsi]
+36b1608 482d86000000 sub rax, 0x86
+36b1613 480f43c8 cmovae rcx, rax
+36b1621 48630c88 movsxd rcx, dword ptr [rax + rcx*4]
+36b1625 4801c1 add rcx, rax
+36b1628 ffe1 jmp rcx
+36b1694 e9e2230000 jmp 0x36b3a7b
+36aaa26 4d8b6710 mov r12, qword ptr [r15 + 0x10]
+36aaa3e 490fcc bswap r12
+36aaa46 4e892431 mov qword ptr [rcx + r14], r12
+36aaa53 41807f1801 cmp byte ptr [r15 + 0x18], 1
+36aaa58 755d jne 0x36aaab7
+36aaa6d 42c644310801 mov byte ptr [rcx + r14 + 8], 1
+36aaa8d 498d4719 lea rax, [r15 + 0x19]
+36aaa96 8b5010 mov edx, dword ptr [rax + 0x10]
+36aaa99 4289543110 mov dword ptr [rcx + r14 + 0x10], edx
+36aaa9e 0f1000 movups xmm0, xmmword ptr [rax]
+36aaaa1 420f110431 movups xmmword ptr [rcx + r14], xmm0
+36aaaa6 4983c614 add r14, 0x14
+36aaaaf 41833f01 cmp dword ptr [r15], 1
+36aaab3 742a je 0x36aaadf
+36aaab5 eb73 jmp 0x36aab2a
+36aaaca 42c644310800 mov byte ptr [rcx + r14 + 8], 0
+36aaad9 41833f01 cmp dword ptr [r15], 1
+36aaadd 754b jne 0x36aab2a
+36aaaf3 42c6043000 mov byte ptr [rax + r14], 0
+36aab00 4d8b7f08 mov r15, qword ptr [r15 + 8]
+36aab15 490fcf bswap r15
+36aab1d 4e893c30 mov qword ptr [rax + r14], r15
+36aabe3 ba20000000 mov edx, 0x20
+36aabf1 0f28442420 movaps xmm0, xmmword ptr [rsp + 0x20]
+36aabf6 0f284c2430 movaps xmm1, xmmword ptr [rsp + 0x30]
+36aabfb 0f29842420010000 movaps xmmword ptr [rsp + 0x120], xmm0
+36aac03 0f298c2430010000 movaps xmmword ptr [rsp + 0x130], xmm1
+36aac32 4080fd03 cmp bpl, 3
+36aac36 0f94c1 sete cl
+36aac39 b262 mov dl, 0x62
+36aac3b 28ca sub dl, cl
+36aac3d 8810 mov byte ptr [rax], dl
+36aac55 48894308 mov qword ptr [rbx + 8], rax
+36aac59 48c7431001000000 mov qword ptr [rbx + 0x10], 1
+36aac61 0f28842420010000 movaps xmm0, xmmword ptr [rsp + 0x120]
+36aac69 0f288c2430010000 movaps xmm1, xmmword ptr [rsp + 0x130]
+36aac71 0f114318 movups xmmword ptr [rbx + 0x18], xmm0
+36aac75 0f114b28 movups xmmword ptr [rbx + 0x28], xmm1
+36aac79 48c7433839050000 mov qword ptr [rbx + 0x38], 0x539
+rejected 745d 36aaa58 je 0x36aaab7 != jne 0x36aaab7
+rejected 752a 36aaab3 jne 0x36aaadf != je 0x36aaadf
+rejected 744b 36aaadd je 0x36aab2a != jne 0x36aab2a
+rejected 4080fd02 36aac32 cmp bpl, 2 != cmp bpl, 3
+rejected 48c7433839050001 36aac79 mov qword ptr [rbx + 0x38], 0x1000539 != mov qword ptr [rbx + 0x38], 0x539
+Rust rows 2048 distinct vectors 64 mismatches 0
+2 00000000cefaedfe2a000000000000000000000000000000000b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b -> 81a474797065a46e6f6f70000000000000000000 a2ee76b34dea5a2a8c6619db63efd46b60a928fa373789478a401bc62852f69e 98 1337
+4294967043 01000000cefaedfeffffffffffffffffefcdab896745230101ffffffffffffffffffffffffffffffffffffffff -> 81a474797065a46e6f6f700123456789abcdef01ffffffffffffffffffffffffffffffffffffffff00ffffffffffffffff 74ec294169edbc499a400197fec8b6e31c94e74eb316fa170b4807a75044d639 97 1337
+256 000000000100000001000000000000000100000000000000008080808080808080808080808080808080808080 -> 81a474797065a46e6f6f70000000000000000100 5dd9d48e783ecc1e3654bece7c024c126c39ba385d2e160484af01bcb48f6559 98 1337
+257 010100000100000001000000000000000100000000000000018080808080808080808080808080808080808080 -> 81a474797065a46e6f6f700000000000000001018080808080808080808080808080808080808080 75d0c52f24ca1eaefe091588fc9226b1bda026be35b9f4eedc227552d248a501 98 1337
+259 010000000100000001000000000000000100000000000000038080808080808080808080808080808080808080 -> 81a474797065a46e6f6f70000000000000000100000000000000000001 a1dcc29363e60263036898a9d15cd81b3c8377c2b04325cb0294a112d15da0d5 97 1337

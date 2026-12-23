@@ -1,0 +1,119 @@
++ s=src/node115-noop-preimage
++ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
++ cargo +1.95.0 fmt --manifest-path src/node115-noop-preimage/Cargo.toml --check
++ for m in "$s/Cargo.toml" "$s/permutation-adapter/Cargo.toml"
++ cargo +1.95.0 test --locked --offline -j2 --target-dir work/test08 --manifest-path src/node115-noop-preimage/Cargo.toml
+   Compiling node115-noop-preimage v0.1.0 (/var/tmp/hl115/part-action-wire-08/tree/src/node115-noop-preimage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.89s
+     Running unittests src/lib.rs (work/test08/debug/deps/node115_noop_preimage-7aa3b7a2d9603370)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/native.rs (work/test08/debug/deps/native-9b8a6b3138936e29)
+
+running 3 tests
+test native_integer_fields_reverse_but_the_unaligned_vault_does_not ... ok
+test last_vault_byte_is_required_only_on_the_present_path ... ok
+test absent_fields_ignore_stale_storage_and_high_selector_bits ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/preimage.rs (work/test08/debug/deps/preimage-515cd7c625532387)
+
+running 4 tests
+test all_suffix_shapes_keep_exact_byte_order_and_markers ... ok
+test present_zero_values_remain_distinct_from_absent_values ... ok
+test full_zero_vector_includes_a_map_and_absent_vault_marker ... ok
+test sixty_four_complete_digests_match_independent_openssl_vectors ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests node115_noop_preimage
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cargo +1.95.0 test --release --locked --offline -j2 --target-dir work/test08 --manifest-path src/node115-noop-preimage/Cargo.toml
+   Compiling node115-noop-preimage v0.1.0 (/var/tmp/hl115/part-action-wire-08/tree/src/node115-noop-preimage)
+    Finished `release` profile [optimized] target(s) in 2.23s
+     Running unittests src/lib.rs (work/test08/release/deps/node115_noop_preimage-11b1ac4ffce9e2d9)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/native.rs (work/test08/release/deps/native-4334437bc7ff89ed)
+
+running 3 tests
+test native_integer_fields_reverse_but_the_unaligned_vault_does_not ... ok
+test absent_fields_ignore_stale_storage_and_high_selector_bits ... ok
+test last_vault_byte_is_required_only_on_the_present_path ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/preimage.rs (work/test08/release/deps/preimage-bedc7c033d2969fe)
+
+running 4 tests
+test all_suffix_shapes_keep_exact_byte_order_and_markers ... ok
+test sixty_four_complete_digests_match_independent_openssl_vectors ... ok
+test full_zero_vector_includes_a_map_and_absent_vault_marker ... ok
+test present_zero_values_remain_distinct_from_absent_values ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_noop_preimage
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ for m in "$s/Cargo.toml" "$s/permutation-adapter/Cargo.toml"
++ cargo +1.95.0 test --locked --offline -j2 --target-dir work/test08 --manifest-path src/node115-noop-preimage/permutation-adapter/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running unittests ../../node115-sponge-permutation/lib.rs (work/test08/debug/deps/node115_noop_permutation_adapter-fda20cba406e38f1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/node115.rs (work/test08/debug/deps/node115-ffdfbd35d7ce224f)
+
+running 1 test
+test full_state_matches_frozen_node115_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+   Doc-tests node115_noop_permutation_adapter
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cargo +1.95.0 test --release --locked --offline -j2 --target-dir work/test08 --manifest-path src/node115-noop-preimage/permutation-adapter/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 0.04s
+     Running unittests ../../node115-sponge-permutation/lib.rs (work/test08/release/deps/node115_noop_permutation_adapter-2633527cfe3d3991)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/node115.rs (work/test08/release/deps/node115-6b450381dd6d4265)
+
+running 1 test
+test full_state_matches_frozen_node115_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests node115_noop_permutation_adapter
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cargo +1.95.0 clippy --locked --offline -j2 --target-dir work/test08 --manifest-path src/node115-noop-preimage/Cargo.toml --all-targets -- -D warnings
+    Checking node115-noop-preimage v0.1.0 (/var/tmp/hl115/part-action-wire-08/tree/src/node115-noop-preimage)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.99s

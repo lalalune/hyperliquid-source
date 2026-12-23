@@ -72,6 +72,22 @@ impl Tif {
         }
     }
 
+    /// Append the optional `tif` field from the #115 caller at 0x25de2ff.
+    /// The caller owns the enclosing map or array header. A missing value
+    /// still occupies a slot and emits nil even in named mode.
+    pub fn write_optional_field(value: Option<Self>, named: bool, output: &mut Vec<u8>) -> u64 {
+        if named {
+            output.extend_from_slice(b"\xa3tif");
+        }
+        match value {
+            Some(tif) => tif.write_msgpack(output),
+            None => {
+                output.push(0xc0);
+                SERIALIZE_OK_WORD
+            }
+        }
+    }
+
     /// Append this name as a MessagePack fixstr and return the observed Ok word.
     ///
     /// This models the emitted wire bytes. It deliberately leaves the target's

@@ -1,0 +1,177 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+ea495171be4ec763267fc274399fb75f7be87ca82fc7081f7ac7585875095087  src/node115-twap-action-wire/lib.rs
+f24cf2eb69d913a7584be245a6b336662f95c623713580c9c5f238ef7c5e82c6  src/node115-twap-action-wire/native_string.rs
+3f4cb4881580ccd866432443451338421c701b7d34dd0c2a063213e96b2c1c8e  src/node115-twap-action-wire/tests/native_lengths.rs
+ed2e71345c61e4ee4eb1daa6431afe602f2b24b35a95ae486a61e15103350217  src/node115-twap-action-wire/examples/twap_string.rs
+664324eca5b6a578d058533d866e6e44af497306645f04a25625bd739afe47e7  src/node115-twap-action-wire/Cargo.lock
+4e64f474f099239a02ec78f842d5254a55147c1df413e37d2b35d57a78684fd7  src/node115-quantity-preparation/lib.rs
+RE-005 #3912 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 12438b4 [3c213c0,3c2198e) 1486 bytes
+FDE e5461c [3c4baf0,3c4bd54) 612 bytes
+FDE e546ac [3c4bfa0,3c4c19c) 508 bytes
+FDE e7d35c [41c6610,41c6824) 532 bytes
+FDE e5e7b4 [3d52310,3d5235e) 78 bytes
+GLOB_DAT 64df508 memcpy
+3c2177d 4c89f6 mov rsi, r14
+3c21783 e868a30200 call 0x3c4baf0
+3c4bb72 711a jno 0x3c4bb8e
+3c4bb99 e802040000 call 0x3c4bfa0
+3c4bbe8 751e jne 0x3c4bc08
+3c4bc08 498b7728 mov rsi, qword ptr [r15 + 0x28]
+3c4bc0c 498b5730 mov rdx, qword ptr [r15 + 0x30]
+3c4bc13 e8f8a95700 call 0x41c6610
+3c4c019 498b7708 mov rsi, qword ptr [r15 + 8]
+3c4c01d 498b5710 mov rdx, qword ptr [r15 + 0x10]
+3c4c024 e8e7a55700 call 0x41c6610
+41c661b 4889d3 mov rbx, rdx
+41c661e 4989f7 mov r15, rsi
+41c6624 4189dd mov r13d, ebx
+41c6627 83fb20 cmp ebx, 0x20
+41c662a 735c jae 0x41c6688
+41c662c 40b5a0 mov bpl, 0xa0
+41c6640 0fb6f3 movzx esi, bl
+41c6645 e8c6bcb8ff call 0x3d52310
+3d52315 8d9140ffffff lea edx, [rcx - 0xc0]
+3d5231b 83fa20 cmp edx, 0x20
+3d5231e 7301 jae 0x3d52321
+3d52331 81f9a0000000 cmp ecx, 0xa0
+3d52339 4080e61f and sil, 0x1f
+3d5233d 4080cea0 or sil, 0xa0
+41c664e 42880427 mov byte ptr [rdi + r12], al
+41c6659 4080fddb cmp bpl, 0xdb
+41c665d 7468 je 0x41c66c7
+41c665f 81fdda000000 cmp ebp, 0xda
+41c6665 757f jne 0x41c66e6
+41c6669 66c1c508 rol bp, 8
+41c667d 6642892c27 mov word ptr [rdi + r12], bp
+41c6688 4181fd00010000 cmp r13d, 0x100
+41c668f 0f838d000000 jae 0x41c6722
+41c66a9 42c60427d9 mov byte ptr [rdi + r12], 0xd9
+41c66be 42881c27 mov byte ptr [rdi + r12], bl
+41c66c7 410fcd bswap r13d
+41c66da 46892c27 mov dword ptr [rdi + r12], r13d
+41c6722 4181fd00000100 cmp r13d, 0x10000
+41c6729 400f92c5 setb bpl
+41c672d 4080f5db xor bpl, 0xdb
+41c6738 0f85fefeffff jne 0x41c663c
+41c66ec 4839c3 cmp rbx, rax
+41c66ef 7771 ja 0x41c6762
+41c66f1 4885db test rbx, rbx
+41c66f4 740f je 0x41c6705
+41c6773 4889da mov rdx, rbx
+41c6776 e895711f00 call 0x43bd910
+41c6783 e96effffff jmp 0x41c66f6
+41c66f9 4c89fe mov rsi, r15
+41c66fc 4889da mov rdx, rbx
+41c66ff ff15038e3102 call qword ptr [rip + 0x2318e03]
+41c6705 4901dc add r12, rbx
+41c6708 4d896610 mov qword ptr [r14 + 0x10], r12
+rejected mutated writer ('41c6627', 'cmp ebx, 0x21')
+rejected mutated writer ('41c66fc', 'mov rbx, rbx')
+cargo +1.95.0 run --offline --locked -j2 -q --manifest-path src/node115-twap-action-wire/Cargo.toml --target-dir work/aw09/build --example twap_string -- 0 1 30 31 32 33 254 255 256 257 4660 65534 65535 65536 65537 305419896 4294967295 4294967296 4294967297 4294967326 4294967327 4294967328 4294967329 4294967550 4294967551 4294967552 4294967553 4294971956 4295032830 4295032831 4295032832 4295032833 4600387192 8589934591 9223372032559808512 9223372032559808513 9223372032559808542 9223372032559808543 9223372032559808544 9223372032559808545 9223372032559808766 9223372032559808767 9223372032559808768 9223372032559808769 9223372032559813172 9223372032559874046 9223372032559874047 9223372032559874048 9223372032559874049 9223372032865228408 9223372036854775807
+0 a0 ok
+1 a1 ok
+30 be ok
+31 bf ok
+32 d920 ok
+33 d921 ok
+254 d9fe ok
+255 d9ff ok
+256 da0100 ok
+257 da0101 ok
+4660 da1234 ok
+65534 dafffe ok
+65535 daffff ok
+65536 db00010000 ok
+65537 db00010001 ok
+305419896 db12345678 ok
+4294967295 dbffffffff ok
+4294967296 a0 reject
+4294967297 a1 reject
+4294967326 be reject
+4294967327 bf reject
+4294967328 d920 reject
+4294967329 d921 reject
+4294967550 d9fe reject
+4294967551 d9ff reject
+4294967552 da0100 reject
+4294967553 da0101 reject
+4294971956 da1234 reject
+4295032830 dafffe reject
+4295032831 daffff reject
+4295032832 db00010000 reject
+4295032833 db00010001 reject
+4600387192 db12345678 reject
+8589934591 dbffffffff reject
+9223372032559808512 a0 reject
+9223372032559808513 a1 reject
+9223372032559808542 be reject
+9223372032559808543 bf reject
+9223372032559808544 d920 reject
+9223372032559808545 d921 reject
+9223372032559808766 d9fe reject
+9223372032559808767 d9ff reject
+9223372032559808768 da0100 reject
+9223372032559808769 da0101 reject
+9223372032559813172 da1234 reject
+9223372032559874046 dafffe reject
+9223372032559874047 daffff reject
+9223372032559874048 db00010000 reject
+9223372032559874049 db00010001 reject
+9223372032865228408 db12345678 reject
+9223372036854775807 dbffffffff reject
+51 plans passed; 30 order tails passed
+cargo +1.95.0 test --offline --locked -j2 --manifest-path src/node115-twap-action-wire/Cargo.toml --target-dir work/aw09/build
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test signing_preimage_action_oracle_vectors ... ok
+test detail_string_width_boundaries ... ok
+test fixed_examples_and_quantity_domain ... ok
+test independent_object_packer_cases ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+
+running 1 test
+test prefix_wrap_preserves_copy_count ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests node115_twap_action_wire
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo +1.95.0 test --offline --locked -j2 --manifest-path src/node115-twap-action-wire/Cargo.toml --target-dir work/aw09/build --release
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test signing_preimage_action_oracle_vectors ... ok
+test fixed_examples_and_quantity_domain ... ok
+test detail_string_width_boundaries ... ok
+test independent_object_packer_cases ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 1 test
+test prefix_wrap_preserves_copy_count ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_twap_action_wire
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

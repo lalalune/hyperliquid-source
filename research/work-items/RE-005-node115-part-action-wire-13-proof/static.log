@@ -1,0 +1,34 @@
+RE-005 #3912 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+000626b4 000000000000004c 000626b8 FDE cie=00000000 pc=0000000002408af0..0000000002408f76
+000f7f5c 0000000000000018 000f7f60 FDE cie=00000000 pc=0000000002eabb50..0000000002eabcde
+RELATIVE [('0x64df620', '0x1680cbf'), ('0x64df730', '0x1680e60'), ('0x64e4d08', '0x2eabb50')]
+0x6408a6 b'assertion failed: v.len() > 1 + bytes.len() * 2'
+223 records Counter({'call': 240, 'mov': 16})
+0x2408d05 4889e7 mov rdi, rsp
+0x2408d08 be2a000000 mov esi, 0x2a
+0x2408d0d b914000000 mov ecx, 0x14
+0x2408d12 4531c0 xor r8d, r8d
+0x2408d15 ff15edbf0d04 call qword ptr [rip + 0x40dbfed]
+0x2eabb50 50 push rax
+0x2eabb51 488d044d01000000 lea rax, [rcx*2 + 1]
+0x2eabb59 4839c6 cmp rsi, rax
+0x2eabb5c 0f8622010000 jbe 0x2eabc84
+0x2eabb62 66c7073078 mov word ptr [rdi], 0x7830
+0x2eabb67 4885c9 test rcx, rcx
+0x2eabb6a 0f844d010000 je 0x2eabcbd
+0x2eabb70 440fb60a movzx r9d, byte ptr [rdx]
+0x2eabb74 4589ca mov r10d, r9d
+0x2eabb77 41c1ea04 shr r10d, 4
+0x2eabb7b 410f94c3 sete r11b
+0x2eabb7f b802000000 mov eax, 2
+0x2eabb84 4584d8 test r8b, r11b
+0x2eabb87 7514 jne 0x2eabb9d
+0x2eabc84 488d3d1b4c79fd lea rdi, [rip - 0x286b3e5]
+0x2eabc8b 488d153e4e5b03 lea rdx, [rip + 0x35b4e3e]
+0x2eabc92 be2f000000 mov esi, 0x2f
+0x2eabc97 ff15933a6303 call qword ptr [rip + 0x3633a93]
+0x2eabcbd 488d15244e5b03 lea rdx, [rip + 0x35b4e24]
+0x2eabcc4 31ff xor edi, edi
+0x2eabcc6 31f6 xor esi, esi
+0x2eabcc8 ff1552396303 call qword ptr [rip + 0x3633952]
+Rejected mutated jb, expected jbe 0x2eabc84

@@ -1,0 +1,146 @@
+RE-005 #3912 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+3.12.3 x86_64 pyelftools 0.32
+FDE 0x1b38990..0x1b39268
+table 0x574374 ca..d3 -> 0x1b38a28
+1b389ae 7563 jne 0x1b38a13
+1b389c7 4c894e10 mov qword ptr [rsi + 0x10], r9
+1b389cb 4c894618 mov qword ptr [rsi + 0x18], r8
+1b38a17 4c8d1556b9a3fe lea r10, [rip - 0x15c46aa]
+1b38a1e 4f631c82 movsxd r11, dword ptr [r10 + r8*4]
+1b38a25 41ffe3 jmp r11
+1b38a28 4189c2 mov r10d, eax
+1b38a2e 410fb6ca movzx ecx, r10b
+1b38a39 ff1559b79a04 call qword ptr [rip + 0x49ab759]
+FDE 0x32a6050..0x32a6928
+table 0x714ab4 ca..d3 -> 0x32a60e8
+32a606e 7563 jne 0x32a60d3
+32a6087 4c894e10 mov qword ptr [rsi + 0x10], r9
+32a608b 4c894618 mov qword ptr [rsi + 0x18], r8
+32a60d7 4c8d15d6e946fd lea r10, [rip - 0x2b9162a]
+32a60de 4f631c82 movsxd r11, dword ptr [r10 + r8*4]
+32a60e5 41ffe3 jmp r11
+32a60e8 4189c2 mov r10d, eax
+32a60ee 410fb6ca movzx ecx, r10b
+32a60f9 ff1599e02303 call qword ptr [rip + 0x323e099]
+FDE 0x491de60..0x491e738
+table 0x82903c ca..d3 -> 0x491def8
+491de7e 7563 jne 0x491dee3
+491de97 4c894e10 mov qword ptr [rsi + 0x10], r9
+491de9b 4c894618 mov qword ptr [rsi + 0x18], r8
+491dee7 4c8d154eb1f0fb lea r10, [rip - 0x40f4eb2]
+491deee 4f631c82 movsxd r11, dword ptr [r10 + r8*4]
+491def5 41ffe3 jmp r11
+491def8 4189c2 mov r10d, eax
+491defe 410fb6ca movzx ecx, r10b
+491df09 ff158962bc01 call qword ptr [rip + 0x1bc6289]
+FDE 0x3475c70..0x3476083
+3475c7c 418db940ffffff lea edi, [r9 - 0xc0]
+3475c83 83ff20 cmp edi, 0x20
+3475c8c 4c8d0d494e31fd lea r9, [rip - 0x2ceb1b7]
+3475c93 49633cb9 movsxd rdi, dword ptr [r9 + rdi*4]
+3475c97 4c01cf add rdi, r9
+3475c9a ffe7 jmp rdi
+3475f2c 4801f9 add rcx, rdi
+3475d5c 4801d1 add rcx, rdx
+3475f2f 48894e10 mov qword ptr [rsi + 0x10], rcx
+3475f33 48c7461800000000 mov qword ptr [rsi + 0x18], 0
+3475f3b c6400801 mov byte ptr [rax + 8], 1
+3475f3f 488d0daac3fe02 lea rcx, [rip + 0x2fec3aa]
+3475f46 48894810 mov qword ptr [rax + 0x10], rcx
+3475f4a 48c70001000000 mov qword ptr [rax], 1
+RELATIVE 0x64e4198 -> 0x3475c70, EOF 0x64622f0 -> 0x7930c4
+ca -> 0x3475c9c
+3475cb4 4883fa04 cmp rdx, 4
+3475cb8 0f829e000000 jb 0x3475d5c
+3475cbe 4883c2fc add rdx, -4
+3475cc4 4883c104 add rcx, 4
+3475cc8 0fcf bswap edi
+3475cca 48894e10 mov qword ptr [rsi + 0x10], rcx
+3475cce 48895618 mov qword ptr [rsi + 0x18], rdx
+3475cd2 660f6ec7 movd xmm0, edi
+3475cdf e8bc5d6b00 call 0x3b2baa0
+cb -> 0x3475d3a
+3475d52 4883fa08 cmp rdx, 8
+3475d56 0f839d020000 jae 0x3475ff9
+3475ff9 4883c2f8 add rdx, -8
+3476000 480fcf bswap rdi
+3476003 4883c108 add rcx, 8
+3476007 48894e10 mov qword ptr [rsi + 0x10], rcx
+347600b 48895618 mov qword ptr [rsi + 0x18], rdx
+347600f 66480f6ec7 movq xmm0, rdi
+347601d e84e5c6b00 call 0x3b2bc70
+cc -> 0x3475e04
+3475e18 4885c9 test rcx, rcx
+3475e1b 0f841a010000 je 0x3475f3b
+3475e25 48ffc9 dec rcx
+3475e2b 48ffc7 inc rdi
+3475e2e 48897e10 mov qword ptr [rsi + 0x10], rdi
+3475e32 48894e18 mov qword ptr [rsi + 0x18], rcx
+3476075 e8a6596b00 call 0x3b2ba20
+cd -> 0x3475db4
+3475dcc 4883ff02 cmp rdi, 2
+3475dd0 0f8256010000 jb 0x3475f2c
+3475dd6 4883c7fe add rdi, -2
+3475ddd 4883c102 add rcx, 2
+3475de1 66c1c208 rol dx, 8
+3475de5 48894e10 mov qword ptr [rsi + 0x10], rcx
+3475de9 48897e18 mov qword ptr [rsi + 0x18], rdi
+3475df6 e815676b00 call 0x3b2c510
+ce -> 0x3475ced
+3475d05 4883ff04 cmp rdi, 4
+3475d09 0f821d020000 jb 0x3475f2c
+3475d0f 4883c7fc add rdi, -4
+3475d15 4883c104 add rcx, 4
+3475d19 0fca bswap edx
+3475d1b 48894e10 mov qword ptr [rsi + 0x10], rcx
+3475d1f 48897e18 mov qword ptr [rsi + 0x18], rdi
+3475d2c e83f696b00 call 0x3b2c670
+cf -> 0x3475e72
+3475e8a 4883ff08 cmp rdi, 8
+3475e8e 0f8298000000 jb 0x3475f2c
+3475e94 4883c7f8 add rdi, -8
+3475e9b 4883c108 add rcx, 8
+3475e9f 480fca bswap rdx
+3475ea2 48894e10 mov qword ptr [rsi + 0x10], rcx
+3475ea6 48897e18 mov qword ptr [rsi + 0x18], rdi
+3475eb3 e8a8686b00 call 0x3b2c760
+d0 -> 0x3475e3b
+3475e4f 4885c9 test rcx, rcx
+3475e52 0f84e3000000 je 0x3475f3b
+3475e5c 48ffc9 dec rcx
+3475e62 48ffc7 inc rdi
+3475e65 48897e10 mov qword ptr [rsi + 0x10], rdi
+3475e69 48894e18 mov qword ptr [rsi + 0x18], rcx
+3475feb e840596b00 call 0x3b2b930
+d1 -> 0x3475d64
+3475d7c 4883ff02 cmp rdi, 2
+3475d80 0f82a6010000 jb 0x3475f2c
+3475d86 4883c7fe add rdi, -2
+3475d8d 4883c102 add rcx, 2
+3475d91 66c1c208 rol dx, 8
+3475d95 48894e10 mov qword ptr [rsi + 0x10], rcx
+3475d99 48897e18 mov qword ptr [rsi + 0x18], rdi
+3475da6 e8b55f6b00 call 0x3b2bd60
+d2 -> 0x3475ec1
+3475ed9 4883ff04 cmp rdi, 4
+3475edd 724d jb 0x3475f2c
+3475edf 4883c7fc add rdi, -4
+3475ee5 4883c104 add rcx, 4
+3475ee9 0fca bswap edx
+3475eeb 48894e10 mov qword ptr [rsi + 0x10], rcx
+3475eef 48897e18 mov qword ptr [rsi + 0x18], rdi
+3475efc e89f606b00 call 0x3b2bfa0
+d3 -> 0x3475f0a
+3475f22 4883ff08 cmp rdi, 8
+3475f26 0f83ff000000 jae 0x347602b
+347602b 4883c7f8 add rdi, -8
+3476032 4883c108 add rcx, 8
+3476036 480fca bswap rdx
+3476039 48894e10 mov qword ptr [rsi + 0x10], rcx
+347603d 48897e18 mov qword ptr [rsi + 0x18], rdi
+347604a e8d15f6b00 call 0x3b2c020
+rustc 1.95.0 (59807616e 2026-04-14)
+Original boundary ca Outcome { result: CalleeOut("any", Ok), input_position: 1, peek_consumed: true, depth: 7 }
+rows=992 truncated=672 complete=320 mismatches=0
+short ca: 1 7 true Io { kind: 1, code: 105259760 } None full ca: 5 7 true CalleeOut("any", Ok) Some(F32Bits(2147483648))
+ca/cb swapped: 4-byte ca now short, rejected 5 7 true Io { kind: 1, code: 105259760 } None
