@@ -254,8 +254,8 @@ def initial_once_byte(image):
 # ---------------------------------------------------------------- lookup world
 
 def hash_of(key, k0, k1):
-    if type(key) is not bytes or type(k0) is not int or type(k1) is not int:
-        raise ValueError('hash_of requires exact bytes key and int k0/k1')
+    if type(key) is not bytes or type(k0) is not int or not 0 <= k0 <= U64 or type(k1) is not int or not 0 <= k1 <= U64:
+        raise ValueError('hash_of requires exact bytes key and int u64 k0/k1')
     return ((int.from_bytes(key, "little") * 0x9e3779b97f4a7c15) ^ (k0 * 3) ^ k1) & U64
 
 
@@ -606,15 +606,25 @@ def total_case(rng):
     return Box(first=first, second=second, key=key)
 
 
+def _exact_pairs(box):
+    pairs = getattr(box, 'pairs', None)
+    if type(pairs) is not list or any(type(pair) is not tuple or len(pair) != 2 or type(pair[0]) is not bytes or type(pair[1]) is not int or not 0 <= pair[1] <= U64 for pair in pairs):
+        raise ValueError('container requires exact list of (bytes key, u64 value) pairs')
+    return pairs
+
+
 def sorted_ok(box):
-    keys = [k for k, _ in box.pairs]
+    keys = [k for k, _ in _exact_pairs(box)]
     return keys == sorted(keys) and len(set(keys)) == len(keys)
 
 
 def container_value(box, key):
     if type(key) is not bytes:
         raise ValueError('container_value requires exact bytes key')
-    return dict(box.pairs).get(key, 0)
+    pairs = _exact_pairs(box)
+    if len({k for k, _ in pairs}) != len(pairs):
+        raise ValueError('container requires exact list of (bytes key, u64 value) pairs without duplicate keys')
+    return dict(pairs).get(key, 0)
 
 
 def total_expected(case, flaw=None):

@@ -457,5 +457,27 @@ class ExactStoredFieldControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             T.ring_expected(ring)
 
+
+class Surrogate0515Test(unittest.TestCase):
+    def test_refuses_malformed_input_0515(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "u64 k0/k1"):
+            T.hash_of(b'\x01' * 20, '\ud800', 2)
+        with self.assertRaisesRegex(ValueError, "u64 k0/k1"):
+            T.hash_of(b'\x01' * 20, -1, 2)
+        _bad = type('Box', (), {'pairs': [('\ud800', 7)]})()
+        with self.assertRaisesRegex(ValueError, "pairs"):
+            T.sorted_ok(_bad)
+        with self.assertRaisesRegex(ValueError, "pairs"):
+            T.container_value(_bad, b'k')
+        _dup = type('Box', (), {'pairs': [(b'k', 7), (b'k', 9)]})()
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            T.container_value(_dup, b'k')
+        _box = type('Box', (), {'pairs': [(b'a', 1), (b'k', 7)]})()
+        self.assertTrue(T.sorted_ok(_box))
+        self.assertEqual(T.container_value(_box, b'k'), 7)
+        self.assertEqual(T.hash_of(b'\x01' * 20, 1, 2), T.hash_of(b'\x01' * 20, 1, 2))
 if __name__ == "__main__":
     unittest.main()
