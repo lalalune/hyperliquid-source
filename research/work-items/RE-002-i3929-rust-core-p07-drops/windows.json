@@ -4,9 +4,9 @@
  "target": "node115",
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "summary": {
-  "windows": 24,
-  "bytes": 10921,
-  "raw_equal_bytes": 10288
+  "windows": 26,
+  "bytes": 11569,
+  "raw_equal_bytes": 10884
  },
  "records": [
   {
@@ -3056,6 +3056,328 @@
      "fde_start": false,
      "relmatch": "equal",
      "detail": "plt _Unwind_Resume"
+    }
+   ]
+  },
+  {
+   "component": "action-wire",
+   "dependency": "rust-core",
+   "stand_in_callees": [
+    "drops::t50f9f80::L1Map<K,V>::from_vec",
+    "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter",
+    "core::result::Result<core::convert::Infallible,drops::t50f9f80::",
+    "alloc::collections::btree::map::BTreeMap"
+   ],
+   "id": "node115-p07drop-50f9f80",
+   "start": 84909952,
+   "end": 84910276,
+   "body": "_ZN4core4iter8adapters11try_process17hc1731dc928358a49E",
+   "demangled": "core::iter::adapters::try_process",
+   "label": "core (rustc 1.95.0) core::iter::try_process for collect::<Result<L1Map<K, V>, Error>>() with 16-byte rows and a 112-byte error (no-error tag 0x1a2); iterator, row types and the Vec -> L1Map builder are layout stand-ins, the callees are stand-in bodies checked only to start complete FDEs; caller 0x53c3901",
+   "source_offset": 8646,
+   "source_body_sha256": "531fa439c036c49c9a8c59ce2e4da76b022d5480051642275af423b8d3bdf4c1",
+   "target_body_sha256": "2bb2804f41780dbebc88cdff21e7d05e91d8dc0a596d2ab65bd7f1a78477b3f0",
+   "comparison": {
+    "bytes": 324,
+    "raw_equal_bytes": 298,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 296,
+    "equal_non_relocation_bytes": 296,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     83,
+     84,
+     85,
+     99,
+     100,
+     101,
+     102,
+     241,
+     242,
+     243,
+     272,
+     273,
+     274,
+     275,
+     306,
+     307,
+     308,
+     309,
+     314,
+     315,
+     316,
+     317,
+     320,
+     321,
+     322,
+     323
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 83,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 99,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 272,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 306,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 314,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 320,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 83,
+     "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17hca2c83c7afc590eaE",
+     "field_target": "0x5b9f8a0",
+     "fde_start": true,
+     "relmatch": "differs",
+     "detail": "callee <alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter: length 607 vs 903"
+    },
+    {
+     "offset": 99,
+     "symbol": "_ZN5drops8t50f9f8018L1Map$LT$K$C$V$GT$8from_vec17h7e65ba17865320eaE",
+     "field_target": "0x4dbfbb0",
+     "fde_start": true,
+     "relmatch": "differs",
+     "detail": "callee drops::t50f9f80::L1Map<K,V>::from_vec: length 439 vs 240"
+    },
+    {
+     "offset": 241,
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h21211b7013460409E",
+     "field_target": "0x524d1a0",
+     "fde_start": true,
+     "relmatch": "differs",
+     "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 730 vs 139"
+    },
+    {
+     "offset": 272,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "got_target": "0x635de30"
+    },
+    {
+     "offset": 306,
+     "symbol": "_ZN4core3ptr99drop_in_place$LT$core..result..Result$LT$core..convert..Infallible$C$drops..t50f9f80..Error$GT$$GT$17h65aa8155aa391382E",
+     "field_target": "0x50f0280",
+     "fde_start": true,
+     "relmatch": "differs",
+     "detail": "callee core::ptr::drop_in_place<core::result::Result<core::convert::Infallible,drops::t50f9f80::E: length 755 vs 424"
+    },
+    {
+     "offset": 314,
+     "symbol": "_Unwind_Resume",
+     "field_target": "0x63f0a50",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "plt _Unwind_Resume"
+    },
+    {
+     "offset": 320,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": "0x64df4c0",
+     "fde_start": false,
+     "relmatch": "unverified",
+     "detail": "undefined _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "got_target": "0x1680cab"
+    }
+   ]
+  },
+  {
+   "component": "action-wire",
+   "dependency": "rust-core",
+   "stand_in_callees": [
+    "drops::t50f9f80::L1Map<K,V>::from_vec",
+    "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter",
+    "core::result::Result<core::convert::Infallible,drops::t50f9f80::",
+    "alloc::collections::btree::map::BTreeMap"
+   ],
+   "id": "node115-p07drop-50faf90",
+   "start": 84914064,
+   "end": 84914388,
+   "body": "_ZN4core4iter8adapters11try_process17hc1731dc928358a49E",
+   "demangled": "core::iter::adapters::try_process",
+   "label": "core (rustc 1.95.0) core::iter::try_process for collect::<Result<L1Map<K, V>, Error>>() with 16-byte rows and a 112-byte error (no-error tag 0x1a2); iterator, row types and the Vec -> L1Map builder are layout stand-ins, the callees are stand-in bodies checked only to start complete FDEs; caller 0x53c3cd1",
+   "source_offset": 8646,
+   "source_body_sha256": "531fa439c036c49c9a8c59ce2e4da76b022d5480051642275af423b8d3bdf4c1",
+   "target_body_sha256": "ff66b92fd35b5d8fa0ba5f5a12ec0750d4f9e3fb86d532dd898582adee34b094",
+   "comparison": {
+    "bytes": 324,
+    "raw_equal_bytes": 298,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 296,
+    "equal_non_relocation_bytes": 296,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     83,
+     84,
+     85,
+     99,
+     100,
+     101,
+     102,
+     241,
+     242,
+     243,
+     272,
+     273,
+     274,
+     275,
+     306,
+     307,
+     308,
+     309,
+     314,
+     315,
+     316,
+     317,
+     320,
+     321,
+     322,
+     323
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 83,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 99,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 272,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 306,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 314,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 320,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 83,
+     "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17hca2c83c7afc590eaE",
+     "field_target": "0x5b9e440",
+     "fde_start": true,
+     "relmatch": "differs",
+     "detail": "callee <alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter: length 607 vs 903"
+    },
+    {
+     "offset": 99,
+     "symbol": "_ZN5drops8t50f9f8018L1Map$LT$K$C$V$GT$8from_vec17h7e65ba17865320eaE",
+     "field_target": "0x4dbfbb0",
+     "fde_start": true,
+     "relmatch": "differs",
+     "detail": "callee drops::t50f9f80::L1Map<K,V>::from_vec: length 439 vs 240"
+    },
+    {
+     "offset": 241,
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h21211b7013460409E",
+     "field_target": "0x524d1a0",
+     "fde_start": true,
+     "relmatch": "differs",
+     "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 730 vs 139"
+    },
+    {
+     "offset": 272,
+     "symbol": "_rjem_sdallocx",
+     "field_target": "0x64df4a0",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "got_target": "0x635de30"
+    },
+    {
+     "offset": 306,
+     "symbol": "_ZN4core3ptr99drop_in_place$LT$core..result..Result$LT$core..convert..Infallible$C$drops..t50f9f80..Error$GT$$GT$17h65aa8155aa391382E",
+     "field_target": "0x50f0280",
+     "fde_start": true,
+     "relmatch": "differs",
+     "detail": "callee core::ptr::drop_in_place<core::result::Result<core::convert::Infallible,drops::t50f9f80::E: length 755 vs 424"
+    },
+    {
+     "offset": 314,
+     "symbol": "_Unwind_Resume",
+     "field_target": "0x63f0a50",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "plt _Unwind_Resume"
+    },
+    {
+     "offset": 320,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": "0x64df4c0",
+     "fde_start": false,
+     "relmatch": "unverified",
+     "detail": "undefined _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "got_target": "0x1680cab"
     }
    ]
   },
