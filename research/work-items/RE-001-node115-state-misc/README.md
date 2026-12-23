@@ -82,3 +82,7 @@ make verify reproduce catalogue-check
 
 Initial export appends --write to check.py and --register to
 register.py before make catalogue. All three go to dep-rust-core-02.
+
+Main registered 0x302a250 first (RE-002-node115-harness-rematch-features). Its comparison stays here without a window.
+Main registered 0x3d0daa0 first (RE-002-node115-harness-rematch-features). Its comparison stays here without a window.
+Main registered 0x3f3cf40 first (RE-002-node115-harness-rematch-features). Its comparison stays here without a window.

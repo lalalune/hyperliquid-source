@@ -14,6 +14,10 @@ PLAN = [(v,415,0,13,'rust-core','core drop_in_place of 248-byte state misc layou
         for v in (0x302a250,0x3d0daa0,0x3f3cf40)]
 
 
+# Compared here, but another packet registered the extent first: one window per extent.
+ELSEWHERE = {0x302a250, 0x3d0daa0, 0x3f3cf40}
+
+
 def build_delta(records, bodies_sha, census_sha):
     body, doc = D+'bodies.bin', D+'census.json'
     windows = []
@@ -32,4 +36,5 @@ def build_delta(records, bodies_sha, census_sha):
             source_kind=f'Rust 1.95.0 sysroot drop over nested row layout, ThinLTO {profile}',
             source=dict(path=body,encoding='binary',offset=offset,length=size,body_sha256=r['source_body_sha256']),
             evidence=doc,relocations=dict(path=doc,pointer=['records',i,'relocations'])))
+    windows = [w for w in windows if w['start'] not in ELSEWHERE]
     return dict(windows=windows,evidence_sha256={body:bodies_sha,doc:census_sha})

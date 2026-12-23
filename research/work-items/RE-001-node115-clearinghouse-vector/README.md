@@ -81,6 +81,8 @@ proposal stays at 10040 starts, 9795 aligned and 245 outside.
 Next test the three 1299-byte parents at 0x3031ba0, 0x3d13b50
 and 0x3f44450 that call the same row drop.
 
+Main registered 0x3f28f40 first (RE-008-staking-json-newtype-readers). Its comparison stays here without a window.
+
 ## Reproduce
 
 Bash from repository root on Linux x86-64 with Python 3.12,
