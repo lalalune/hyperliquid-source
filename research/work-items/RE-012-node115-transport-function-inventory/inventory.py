@@ -16,6 +16,8 @@ COMPONENT = 'transport'
 
 def registry_rows():
     files = sorted((ROOT / 'research/byte-windows').glob('*.json')) + [ROOT / 'research/byte-windows.json']
+    files += [ROOT / s for s in json.loads((ROOT / 'research/byte-windows.json').read_text()).get('shards', [])
+              if (ROOT / s) not in files]
     for f in files:
         d = json.loads(f.read_text())
         rows = d if isinstance(d, list) else d.get('windows', [])
