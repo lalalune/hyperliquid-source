@@ -15,6 +15,12 @@ OWN = re.compile(r"_R(?:INv|NvMs[0-9A-Za-z]*_Nt|INvMs[0-9A-Za-z]*_Nt)15alloc_p03
 COMPONENT = {0x35be0b0: "dex-registry"}
 
 
+# Extents registered on main by source rebuilds that carry the node type names (RE-010-i3919-exchange-state-readers:
+# 0x3651d70, 0x36537b0; RE-008-staking-json-newtype-readers: 0x36571a0). They stay in records.json as reproduced
+# bodies but are not registered from this packet, so no extent is credited twice.
+ELSEWHERE = {0x3651d70, 0x36537b0, 0x36571a0}
+
+
 PATHS = (("5btree17dedup_sorted_iter", "DedupSortedIter"), (r"5btree3mapINt\w{1,4}_8IntoIter", "btree_map::IntoIter"),
          ("9vec_deque9into_iter", "vec_deque::IntoIter"), ("9vec_deque", "VecDeque"), ("5btree", "BTreeMap"),
          ("3vec9into_iter", "vec::IntoIter"), ("3vec", "Vec"), ("6option6Option", "Option"), ("5L1Map", "L1Map"),
@@ -46,6 +52,8 @@ def windows(root=Path(".")):
     report = json.loads((root / ITEM / "records.json").read_text())
     out = []
     for i, r in enumerate(report["records"]):
+        if r["start"] in ELSEWHERE:
+            continue
         f = report["functions"][r["function"]]
         crate, label = attribution(f)
         row = {"id": "node115-alloc-p03-nexts-%x" % r["start"], "label": label + " (0x%x)" % r["start"],

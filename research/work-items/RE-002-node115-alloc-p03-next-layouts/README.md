@@ -14,14 +14,20 @@ function name in the records starts with the build that emitted it, for example 
 <!-- table -->
 | Attribution | Function | Bodies | Windows | Bytes | Bytes outside relocation fields |
 | --- | --- | ---: | ---: | ---: | ---: |
-| rust-alloc | `DedupSortedIter::next` | 8 | 12 | 8,588 | 8,424 |
+| rust-alloc | `DedupSortedIter::next` | 5 | 9 | 6,427 | 6,287 |
 | rust-alloc | `BTreeMap::bulk_push` | 1 | 1 | 2,446 | 2,314 |
 | rust-alloc | `vec::IntoIter::drop` | 3 | 4 | 1,781 | 1,649 |
 | rust-alloc | `BTreeMap::search_tree` | 2 | 2 | 1,120 | 1,104 |
 | rust-alloc | `Vec::dedup_by` | 1 | 1 | 554 | 542 |
 | rust-core | `drop_in_place of DedupSortedIter` | 1 | 3 | 684 | 612 |
-| Total | | 16 | 23 | 15,173 | 14,645 |
+| Total | | 16 | 20 | 13,012 | 12,508 |
 <!-- /table -->
+
+**Registered elsewhere (2026-12-23):** 0x3651d70, 0x36537b0 and 0x36571a0 are reproduced by this packet (records.json keeps
+them) but are not registered from it: main registers the same extents from source rebuilds that carry the node type names
+(RE-010-i3919-exchange-state-readers for 0x3651d70 and 0x36537b0, RE-008-staking-json-newtype-readers for 0x36571a0).
+`register.py` skips them (ELSEWHERE) and the table above leaves them out.
+
 
 All windows are dependency code (`rust-alloc`, `rust-core`) and no first-party credit. The `dedup_by` window 0x2eea240
 is registered under the component `info-api`, whose margin-table builder calls it; the others under `foundation`. Fifteen windows are on the `rust-alloc-p03` part list: 0x28279e0,
