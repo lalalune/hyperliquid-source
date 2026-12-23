@@ -15,14 +15,8 @@ output. Each entry has its own caller and pair of resolved
 callees. The two callees remain opaque. The layout does
 not establish the type or meaning of the payload.
 
-This packet registers only 0x5918260 and 0x5918400.
-The other entries, 0x23fade0, 0x23faf80,
-0x38d03a0 and 0x38d0540, are already registered by
-research/byte-windows/fp-orderbook.json.
-They stay here as a checked comparison without a record.
-
 Run python3 research/work-items/RE-001-i3929-sentinel-payload-forwarding/verify.py
 from the root with Rust 1.95.0 for Linux x86-64. ThinLTO uses 16 units,
 inline threshold 450 and loop rotation header limit two.
-[Records](records.json) show 152/168 raw, 152/152 fixed, 4 placements
-and 168 mutations. No captured code runs.
+[Records](records.json) show 456/504 raw, 456/456 fixed, 12 placements
+and 504 mutations. No captured code runs.
