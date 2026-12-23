@@ -27,6 +27,7 @@ from hash_merge_accs_61c27f0_115 import (  # noqa: E402
     avalanche,
     merge_accs,
 )
+import hash_merge_accs_61c27f0_115 as m  # noqa: E402
 
 CHECKS = [0]
 
@@ -283,5 +284,24 @@ def main():
     print("%d checks pass" % CHECKS[0])
 
 
+
+def test_deleted_module_fields_refused():
+    cases = [('MASK64', lambda: m._fold64(1, 2)), ('PRIME64_2', lambda: m.avalanche(1)), ('_exact', lambda: m.avalanche(1)), ('SECRET_BYTES', lambda: m.merge_accs([0] * 8, bytes(64), 0))]
+    for field, call in cases:
+        saved = getattr(m, field)
+        delattr(m, field)
+        try:
+            try:
+                call()
+            except ValueError as exc:
+                assert "missing field" in str(exc), exc
+            else:
+                raise AssertionError(
+                    "deleted %s was not refused" % field)
+        finally:
+            setattr(m, field, saved)
+    check(True, "deleted module fields refused")
+
 if __name__ == "__main__":
     main()
+    test_deleted_module_fields_refused()

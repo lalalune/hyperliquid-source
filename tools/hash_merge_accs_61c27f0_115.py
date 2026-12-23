@@ -73,6 +73,12 @@ RE-001-hash-callee-61c3530-115, PR #3486), so the runtime
 reachability of this body runs through them.
 """
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 MASK64 = 0xFFFFFFFFFFFFFFFF
 PRIME64_1 = 0x9E3779B185EBCA87
 PRIME64_2 = 0x165667B19E3779F9
@@ -85,6 +91,7 @@ SECRET_BYTES = 64
 
 
 def _exact(value, name):
+    _require_fields('MASK64')
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
     return value & MASK64
@@ -93,6 +100,7 @@ def _exact(value, name):
 def _fold64(a, b):
     """lo64(a * b) XOR hi64(a * b), the one mul per lane
     pair."""
+    _require_fields('MASK64')
     product = a * b
     return ((product & MASK64) ^ (product >> 64)) & MASK64
 
@@ -100,6 +108,7 @@ def _fold64(a, b):
 def avalanche(x):
     """The closing avalanche: xor-shift 37, multiply by
     PRIME64_2, xor-shift 32 (all mod 2^64)."""
+    _require_fields('MASK64', 'PRIME64_2', '_exact')
     x = _exact(x, "avalanche input")
     x ^= x >> 37
     x = (x * PRIME64_2) & MASK64
@@ -123,6 +132,7 @@ def merge_accs(acc, secret, start):
     # qword as a single byte. Identity, not membership: a
     # metaclass __eq__ can lie and pass a `type(acc) in
     # (list, tuple)` check for a class that is neither.
+    _require_fields('MASK64', 'SECRET_BYTES', '_exact', '_fold64', 'avalanche')
     if (type(acc) is not list and type(acc) is not tuple) or \
             len(acc) != 8:
         raise ValueError("merge body reads exactly 8 accumulators")
