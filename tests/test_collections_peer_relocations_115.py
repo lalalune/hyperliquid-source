@@ -26,6 +26,8 @@ def digest(data):
 
 def band(a):
     return 0 if a < 0x2e00000 else 1 if a < 0x4700000 else 2
+# RE-002-node115-tokio-alloy-trie-link identified the owner of this window.
+RELABELLED = {0x144BD00: "HashBuilder drop glue from alloy-genesis (0x144bd00)"}
 
 
 class CollectionReferences(unittest.TestCase):
@@ -86,13 +88,13 @@ class CollectionReferences(unittest.TestCase):
             if prior.get("evidence") != str(PACKET / "comparison.json"):
                 continue
             for key in ("id", "start", "end", "component", "dependency", "label", "target_body_sha256"):
-                self.assertEqual(w[key], prior[key])
+                self.assertEqual(w[key], RELABELLED.get(a, prior[key]) if key == "label" else prior[key])
             self.assertTrue(prior["relocations"])
             self.assertIsNone(w["relocations"])
             self.assertEqual(w["source"]["body_sha256"], w["target_body_sha256"])
             superseded.append(a)
             live[a] = prior
-        self.assertEqual(len(superseded), 835)
+        self.assertEqual(len(superseded), 836)
         self.assertTrue({0x243A180, 0x243AB00, 0x26B56D0, 0x29F2270, 0x29F48D0, 0x2ABDA90, 0x2AC6F60}
                         <= set(superseded))
         self.assertTrue({0x1C64F90, 0x34B0ED0, 0x1CB9350, 0x34C8530, 0x351B730, 0x4C7F7F0,
@@ -175,6 +177,13 @@ class CollectionReferences(unittest.TestCase):
             self.assertEqual(len(owners), 1)
             self.assertEqual(owners[0], original[a])
             w, peer = original[a], original[donor]
+            if w["relocations"] is None:
+                # A linked body replaced this copy and keeps its row as the prior candidate.
+                self.assertEqual(w["source"]["body_sha256"], w["target_body_sha256"])
+                prior = w["prior_candidate"]
+                for k in ("id", "start", "end", "target_body_sha256"):
+                    self.assertEqual(w[k], prior[k])
+                w = prior
             self.assertEqual((w["id"], w["evidence"]), (f"node115-xcopy-{a:x}", strict))
             self.assertEqual(w["relocations"], dict(path=strict, pointer=["records", index, "relocations"]))
             self.assertEqual((row["start"], row["end"], row["twin_start"], row["twin"]),
