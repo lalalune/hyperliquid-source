@@ -69,11 +69,11 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(len(self.components), 23)
         self.assertEqual({c['artifact'] for c in self.components}, {'node115'})
         catalogue.validate_progress(self.components, self.progress, ROOT)
-        self.assertEqual(catalogue.progress_totals(self.components, self.progress), (70, 92))
+        self.assertEqual(catalogue.progress_totals(self.components, self.progress), (71, 92))
         for comp_id, row in self.progress['components'].items():
             self.assertEqual(
                 row['gates'],
-                {'mapped': True, 'built': True, 'behavior': True, 'identity': comp_id == 'constants'},
+                {'mapped': True, 'built': True, 'behavior': True, 'identity': comp_id in {'constants', 'serialization'}},
                 f'unexpected gates on {comp_id}',
             )
 
