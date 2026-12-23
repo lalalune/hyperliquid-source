@@ -2235,6 +2235,14 @@ def callee_rows(image, lay):
 
 
 def generate(out, scale=1.0):
+    if not isinstance(out, pathlib.Path) or not str(out):
+        raise ToolError("generate requires an exact out path")
+    try:
+        str(out).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ToolError("generate requires an exact out path")
+    if type(scale) not in (int, float) or scale != scale or scale in (float("inf"), float("-inf")) or scale < 0:
+        raise ToolError("generate requires an exact non-negative scale")
     global HELPER_CASES
     data = BINARY.read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA256:
@@ -2356,6 +2364,14 @@ def generate(out, scale=1.0):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+        raise ToolError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ToolError("main requires an exact argv list of strings")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", required=True, type=pathlib.Path)
     a = ap.parse_args(argv)
