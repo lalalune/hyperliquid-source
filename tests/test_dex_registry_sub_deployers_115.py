@@ -112,6 +112,20 @@ class SubDeployerTests(unittest.TestCase):
         self.assertEqual(tool.bsl_reserve(8, 8, 1), 16)
         self.assertEqual(tool.bsl_reserve(8, 8, 40), 48)
 
+    def test_reserve_rejects_non_u64_arguments(self):
+        class IntSubclass(int):
+            pass
+
+        for args in ((True, 0, 1), (IntSubclass(8), 8, 1), (-1, 0, 1),
+                     (8, -5, 1), (0, 0, -1), (1 << 64, 0, 1),
+                     (0, 1 << 64, 0), (0, 0, 1 << 64),
+                     (1 << 63, 0, 1), (0, (1 << 64) - 1, 1)):
+            with self.assertRaises(tool.Reject, msg=args):
+                tool.bsl_reserve(*args)
+        # boundary controls still pass
+        self.assertEqual(tool.bsl_reserve((1 << 63) - 1, 0, 1), (1 << 64) - 2)
+        self.assertEqual(tool.bsl_reserve(0, (1 << 64) - 1, 0), (1 << 64) - 1)
+
     def test_wrong_reconstructions_are_caught(self):
         subset = tool.control_cases()
         for name in ('name_swap', 'hex_upper', 'addr_reverse', 'reserve_nodouble', 'no_memcpy_log'):
