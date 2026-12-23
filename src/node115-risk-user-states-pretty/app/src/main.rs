@@ -2,6 +2,14 @@
 static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 
 fn main() {
+    let k1 = std::hint::black_box(0usize) as *const Vec<book::stk::StakeRow>;
+    if !k1.is_null() {
+        println!("{}", book::write_stake_rows(unsafe { &*k1 }));
+    }
+    let k2 = std::hint::black_box(0usize) as *const book::stk::StkCompany;
+    if !k2.is_null() {
+        println!("{}", book::write_stk_company(unsafe { &*k2 }));
+    }
     let p1 = std::hint::black_box(0usize) as *const Vec<book::prio::PriorityKey>;
     if !p1.is_null() {
         println!("{}", book::write_prio(unsafe { &*p1 }));
