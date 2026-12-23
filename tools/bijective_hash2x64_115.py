@@ -558,6 +558,14 @@ def _objdump_text(data, secs, start, end):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise ValueError('main requires an exact argv list of strings')
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('main requires an exact argv list of strings')
     parser = argparse.ArgumentParser(
         description='Reconstruct node #115 BijectiveHash2x64.')
     parser.add_argument('--verify', action='store_true',
