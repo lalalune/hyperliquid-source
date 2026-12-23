@@ -1,0 +1,9 @@
+RE-007 #3916 risk literal sections: commands and outputs, Linux x86-64, rustc/cargo 1.95.0, 2026-12-23. OBJDIR holds the consumer objects built by the commands in ../RE-007-i3916-risk-jump-tables/offline.log (same consumers.json).
+$ python3 research/work-items/RE-007-i3916-risk-literals/lit.py OBJDIR
+sections 36 equal 36 covered 0 shared or unread 2 registered 34 registered bytes 676
+not risk-only 0x7c1986 11 [None, 'dependency', 'risk', 'vaults']
+not risk-only 0x7c3e82 34 [None, 'risk']
+exit 0
+$ python3 research/work-items/RE-007-i3916-risk-literals/lit.py
+registered sections 34 bytes 676 equal to #115
+exit 0
