@@ -1,0 +1,21 @@
+$ git rev-parse HEAD
+f99127f2335c41f4879c8a06b5c75289c1d0cfc0
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-001-agent-seq-180fd00/build.sh jt1 && bash research/work-items/RE-001-hyperliquidity-1a5d780/build.sh jt1   (run from a tree whose top-level entries link to this checkout; work/jt1 under $TMPDIR)
+BUILD-OK
+$ mkdir -p OBJDIR/agent-seq OBJDIR/hyperliquidity; cp work/jt1/full/seq_bin.libseq.seq.*-cgu.0.rcgu.o.rcgu.o OBJDIR/agent-seq/; cp work/jt1/hyper/hyp_bin.libhyp.hyp.*-cgu.00.rcgu.o.rcgu.o OBJDIR/hyperliquidity/
+2556f24d045caa65a1caf5a5006dae61f6337fd707780c87d6bf6c68a6511bc5  OBJDIR/agent-seq/seq_bin.libseq.seq.9e20c91a94c6815f-cgu.0.rcgu.o.rcgu.o
+b6def29e4b3eb84d86a46aa96f8ee684cd4edd7a7e342c1439b2a0540b2a0731  OBJDIR/hyperliquidity/hyp_bin.libhyp.hyp.50286411bec988a0-cgu.00.rcgu.o.rcgu.o
+$ python3 research/work-items/RE-001-i3914-l1-shared-jump-table-data/jt.py OBJDIR
+0x1a59020 _RINvMsi_NtCsjbu4i3Z5qfZ_9rmp_serde6decodeINtB6_12Deserializ lea 158 table 0x534534 cells 492 equal True consumer non-reloc diffs 0
+0x1a5d780 _RINvMsi_NtCsjbu4i3Z5qfZ_9rmp_serde6decodeINtB6_12Deserializ lea 158 table 0x53547c cells 468 equal True consumer non-reloc diffs 0
+0x3090750 _RINvMsi_NtCsjbu4i3Z5qfZ_9rmp_serde6decodeINtB6_12Deserializ lea 158 table 0x677764 cells 468 equal True consumer non-reloc diffs 0
+0x4a22f10 _RINvMsi_NtCsjbu4i3Z5qfZ_9rmp_serde6decodeINtB6_12Deserializ lea 158 table 0x872588 cells 468 equal True consumer non-reloc diffs 0
+tables 4 equal 4 bytes 7584
+$ python3 research/work-items/RE-001-i3914-l1-shared-jump-table-data/jt.py
+0x534534 cells 492 placed from case offsets equals #115 True
+0x53547c cells 468 placed from case offsets equals #115 True
+0x677764 cells 468 placed from case offsets equals #115 True
+0x872588 cells 468 placed from case offsets equals #115 True
+tables 4 bytes 7584
