@@ -1,0 +1,67 @@
+offline log: commands and outputs for research/work-items/RE-002-node115-vendored-p16-p05-patched-readers (node #115 a6e2897c...5301). No captured code was run.
+== patches applied by build.sh (plan.json builds[0].patch) to a copy of the vendored-p05 JSON harness
+-- l/src/votes.rs
+132c132,137
+< pub fn run(b: &[u8]) { use_it::<VoteGlobalAction>(b); use_it::<Option<VoteGlobalAction>>(b); }
+---
+> /// Key order is not exercised: the row reader never compares keys. These impls only let the action key an L1Map.
+> impl PartialEq for VoteGlobalAction { fn eq(&self, _: &Self) -> bool { true } }
+> impl Eq for VoteGlobalAction {}
+> impl PartialOrd for VoteGlobalAction { fn partial_cmp(&self, o: &Self) -> Option<std::cmp::Ordering> { Some(self.cmp(o)) } }
+> impl Ord for VoteGlobalAction { fn cmp(&self, _: &Self) -> std::cmp::Ordering { std::cmp::Ordering::Equal } }
+> pub fn run(b: &[u8]) { use_it::<L1Map<VoteGlobalAction, ValueState<User, Validator, ()>>>(b); use_it::<VoteGlobalAction>(b); use_it::<Option<VoteGlobalAction>>(b); }
+-- l/src/oracle_hip3.rs
+273a274,275
+> #[derive(De)] pub struct OracleSnapshot { pub pxs2: Vec<OracleKindMap<OraclePx>> }
+> 
+279a282
+>     use_it::<VecDeque<(Time, OracleSnapshot)>>(b);
+== $ bash research/work-items/RE-002-node115-vendored-p16-p05-patched-readers/build.sh DIR   (DIR = scratch build directory)
+DIR/p05_json/release/deps@p05_json
+== $ python3 research/work-items/RE-002-node115-vendored-p16-p05-patched-readers/census.py --write DIR/p05_json/release/deps@p05_json   (0x3f536d0 is now held by node115-re010-signature-tracker-json-3f536d0, so it is counted under already registered)
+('foundation', 'vendored-crates') 1 2613
+windows 1 bytes 2613 {'already registered': 12461}
+== $ EXTRA_RUSTFLAGS="-C symbol-mangling-version=v0" bash research/work-items/RE-002-node115-vendored-p16-p05-patched-readers/build.sh VDIR; python3 research/work-items/RE-002-node115-vendored-p16-p05-patched-readers/census.py --names VDIR/p05_json/release/deps@p05_json
+named 1 of 1
+== $ python3 research/work-items/RE-002-node115-vendored-p16-p05-patched-readers/census.py --register
+registered research/byte-windows/vendored-crates-p16-p05-patched-readers.json 1 windows
+== $ python3 research/work-items/RE-002-node115-vendored-p16-p05-patched-readers/census.py --verify --rebuild DIR/p05_json/release/deps@p05_json
+verified 1 windows 2613 bytes 2392 raw-equal
+== registry entry now holding 0x3f536d0
+   node115-re010-signature-tracker-json-3f536d0 <serde_json::de::SeqAccess<serde_json::read::StrRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker::PhantomData<(signature_tracker_json::Glob
+== direct calls of the target function 0x3fcae20 and the registered window at each callee (scratch helper: capstone call operands, registry lookup)
+  0x3ef1a90 dep-vendored-crates-05.json serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17hc9bdd91bd5c8706dE
+  0x3f4cb30 dep-vendored-crates-05.json serde_json (1.0.154) _ZN80_$LT$serde_json..de..SeqAccess$LT$R$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17ne
+  0x3fd2100 dep-vendored-crates-01.json serde_json (1.0.154) _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..De
+  0x3ff4870 fp-foundation.json JSON struct reader of OracleSnapshot (0x3ff4870)
+  0x45a8f80 dep-vendored-crates-05.json serde_core (1.0.229) _ZN10serde_core2de5Error14invalid_length17hdcf7413dea69d3eeE
+  0x3ef3560 dep-vendored-crates-05.json serde_json (1.0.154) _ZN10serde_json2de21Deserializer$LT$R$GT$7end_seq17h22f5fe9ef0f9a8feE
+  0x3f38b20 dep-rust-core-02.json core (rustc-1.95.0-sysroot) _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h741de73791df3b10E [layo
+  0x4671240 dep-vendored-crates-05.json serde_json (1.0.154) _ZN10serde_json5error5Error12fix_position17h7945cb37fc4edd5cE
+  0x3ef2ab0 dep-vendored-crates-05.json serde_json (1.0.154) _ZN10serde_json2de21Deserializer$LT$R$GT$17peek_invalid_type17h06c70e1bdef48907E
+  0x63f0a50 unregistered
+  0x3f309f0 unregistered
+  0x3f29ba0 risk-oracle-result-drop.json oracle history result cleanup model, original type unknown (third)
+  0x3f27e40 exact-copies.json exact copy of node115-nr-w9-2c8c5e0 (0x2c8c5e0); every callee and data referent is equivalent. Source window: 
+== direct calls of the target function 0x3f536d0 and the registered window at each callee (scratch helper: capstone call operands, registry lookup)
+  0x3f4cb30 dep-vendored-crates-05.json serde_json (1.0.154) _ZN80_$LT$serde_json..de..SeqAccess$LT$R$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17ne
+  0x3ef1a90 dep-vendored-crates-05.json serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17hc9bdd91bd5c8706dE
+  0x4730610 alt-trading-state-json-decoders.json <&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_enum::h686cdec0cdca61c9 (0
+  0x4105ad0 vendored-crates-p16.json JSON reader of struct ValueState (0x4105ad0)
+  0x45a8f80 dep-vendored-crates-05.json serde_core (1.0.229) _ZN10serde_core2de5Error14invalid_length17hdcf7413dea69d3eeE
+  0x3f3ee20 exact-copies-differing-callees.json same compiled body as node115-aw-vote-drop-options-36ddf40 (0x36ddf40), but 2 of 32 callee/data referents diff
+  0x3ef3560 dep-vendored-crates-05.json serde_json (1.0.154) _ZN10serde_json2de21Deserializer$LT$R$GT$7end_seq17h22f5fe9ef0f9a8feE
+  0x3f29320 exact-copies.json exact copy of node115-foundation-value-seq-1888ac0 (0x1888ac0); every callee and data referent is equivalent. 
+  0x3f38b20 dep-rust-core-02.json core (rustc-1.95.0-sysroot) _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h741de73791df3b10E [layo
+  0x4671240 dep-vendored-crates-05.json serde_json (1.0.154) _ZN10serde_json5error5Error12fix_position17h7945cb37fc4edd5cE
+  0x3ef2ab0 dep-vendored-crates-05.json serde_json (1.0.154) _ZN10serde_json2de21Deserializer$LT$R$GT$17peek_invalid_type17h06c70e1bdef48907E
+  0x63f0a50 unregistered
+  0x3f35760 foundation-vote-reader-tags.json vote reader cleanup model, original type unknown (second)
+== negative control: the unpatched harness, same feature second build: nearest bodies (scratch: capstone mnemonic ratio, length, symbol hash; name filter deserialize_seq / next_element)
+2613 []
+1115 [(0.8701, 992, 'seed17he46bf5863babee24E'), (0.8534, 997, 'seed17h7187d00950ac1636E'), (0.8534, 997, 'seed17h017699c9305d8498E'), (0.8522, 1010, 'seed17h3128be2d8256b67fE')]
+== same scratch comparison on the patched build
+2613 [(1.0, 2613, '_seq17h5d51bff7183c8126E')]
+1115 [(1.0, 1115, 'seed17hac372a626ca8e172E'), (0.8701, 992,
+== $ overlaps.py
+149359 windows 0 overlaps

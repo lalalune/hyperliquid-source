@@ -1,0 +1,64 @@
+rustc:
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+$ matchit ParamsIter::next called through GOT 0x64dfcd8 (registered as matchit 0.7.3) and the axum Location paths
+00000000064dfcd8 R_X86_64_RELATIVE 47559b0
+/home/ubuntu/hl/code_Mainnet/z_vendor/axum/src/routing/url_params.rs
+$ sh research/work-items/RE-002-i3929-p01-axum-url-params-next/build.sh WORK/b
+    Finished `release` profile [optimized] target(s) in 37.00s
+exit 0
+$ mkdir WORK/out
+exit 0
+$ env PYTHONPATH=research/work-items/RE-002-i3929-p01-axum-url-params-next python3 -B research/work-items/RE-002-i3929-p01-axum-url-params-next/extract.py WORK/b/code_Mainnet/probe/target/release/deps/axprobe-*.rcgu.o WORK/out 0x14643c0
+objects 166 nodes 550 code 211 bytes 70926
+exit 0
+$ cmp WORK/out/objects.bin research/work-items/RE-002-i3929-p01-axum-url-params-next/objects.bin
+exit 0
+$ objects.json equal with symbol and section names dropped (names carry hashes of the absolute path of the path crate)
+equal
+$ python3 -B research/work-items/RE-002-i3929-p01-axum-url-params-next/verify.py
+functions 1 of 1 bytes 672
+relocations 24 {'equal': 18, 'open': 6} | functions without any 0
+functions with every reference equal 0 bytes 0
+functions with more than one equal instance 0
+control: panic line number changed by one -> functions lost 1
+control: one character of a source path changed -> functions lost 1
+control: one code byte changed in 0x14643c0 -> functions lost 1
+control: two data references swapped -> functions lost 1
+ok
+exit 0
+$ sizes of the neighbouring axum functions in this build (insert_url_params, GenericShunt next, Vec from_iter)
+1207 _ZN4axum7routing10url_params17insert_url_params
+672 _ZN106_$LT$core..iter..adapters..GenericShunt$LT$I$C$R$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next
+422 _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter
+$ node #115 FDE sizes of the same three functions
+0x1464660 1417
+0x14643c0 672
+0x1468b40 459
+--- negative control: the same build without the [profile.release.package.axum] codegen-units = 24 lines (default units)
+$ diff research/work-items/RE-002-i3929-p01-axum-url-params-next/Cargo.toml WORK/n/Cargo.toml
+22,24d21
+< 
+< [profile.release.package.axum]
+< codegen-units = 24
+exit 1
+$ sh WORK/n/build.sh WORK/nb
+    Finished `release` profile [optimized] target(s) in 26.93s
+exit 0
+$ env PYTHONPATH=WORK/n python3 -B WORK/n/extract.py WORK/nb/code_Mainnet/probe/target/release/deps/axprobe-*.rcgu.o WORK/n 0x14643c0
+objects 158 nodes 0 code 0 bytes 0
+exit 0
+$ python3 -B WORK/n/verify.py --write
+functions 0 of 1 bytes 0
+relocations 0 {} | functions without any 0
+functions with every reference equal 0 bytes 0
+functions with more than one equal instance 0
+ok
+exit 0
+$ size of the GenericShunt next instance in the negative-control axum objects
+669
+$ overlaps.py
+149362 windows 0 overlaps
+exit 0

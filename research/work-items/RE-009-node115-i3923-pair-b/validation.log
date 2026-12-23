@@ -1,0 +1,21 @@
+RE-009 #3923 pair b | abci | Linux x86-64 #115
+bash research/work-items/RE-009-node115-i3923-pair-b/run.sh
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+779584c2ff95f7db3b8c03af58a35ded802ac72847cc0dc679fa75e80c4efe8b  research/work-items/RE-009-node115-i3923-pair-b/ctr.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+rustc +1.95.0 --edition=2024 -O -Coverflow-checks=true -Clto=thin -Ccodegen-units=3 -Cllvm-args=-threads=1 -Csave-temps -Clink-arg=-Wl,--emit-relocs,--no-relax --out-dir DIR [--cfg reversed] research/work-items/RE-009-node115-i3923-pair-b/ctr.rs
+Two fresh PIEs and post-LTO crate objects identical
+No overlaps in 33149 data windows
+Ctr: 0x64794c0 -> 0x3d2e000, 0x3d251d0 | reversed raw pass, bindings rejected
+Activity: 0x6479650 -> 0x3b83280, 0x3b83200 | reversed raw pass, bindings rejected
+Five: 0x6474178 -> 0x3b83490, 0x3b83430 | reversed raw pass, bindings rejected
+Timed: 0x64741a0 -> 0x4306a30, 0x41f7be0 | reversed raw pass, bindings rejected
+{'tables': 4, 'raw_relro': 160, 'placed_relative': 8, 'reversed_rejected': 4, 'boundary_rejections': 8, 'mutations': 352, 'methods_and_groups': 12, 'text_bytes': 5477, 'fields': 48, 'raw_text': 5312, 'fixed': 5285, 'placed_fde_bytes': 564, 'cleanup_sites': 24, 'raw_lsda_bytes': 306}
+records.json replay identical

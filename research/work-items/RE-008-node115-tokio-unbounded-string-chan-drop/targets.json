@@ -1,0 +1,25 @@
+{
+ "objects": "*.o",
+ "targets": [
+  {
+   "start": "0x2c8dca0",
+   "size": 227,
+   "symbol": "ArcInner$LT$tokio..sync..mpsc..chan..Chan$LT$alloc..string..String$C$tokio..sync..mpsc..unbounded..Semaphore",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "tokio 1.53.1 drop_in_place<ArcInner<tokio::sync::mpsc::chan::Chan<String, tokio::sync::mpsc::unbounded::Semaphore>>>: drains the list::Rx (pop 0x2cce7a0), frees the 0x320-byte blocks, drops the rx AtomicWaker (0x2c8dca0)",
+   "context": "only caller 0x2cee240 (514 B, node-runtime constructor that inlines tokio::sync::mpsc::unbounded_channel::<String>; landing pad at +0x1ea)",
+   "shard": "research/byte-windows/dep-vendored-tokio-string-chan-drop.json",
+   "call_sites": []
+  }
+ ],
+ "controls": [
+  {
+   "why": "no unbounded String channel (drop glue for Chan<String, unbounded::Semaphore> never instantiated)",
+   "file": "src/main.rs",
+   "old": "let (a, mut r) = hl_tk_probe::ub(); a.send(String::from(\"x\")).unwrap(); bb(r.try_recv().ok()); drop(bb(a)); drop(bb(r)); ",
+   "new": "",
+   "min_lost": 1
+  }
+ ]
+}

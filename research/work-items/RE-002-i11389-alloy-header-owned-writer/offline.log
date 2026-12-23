@@ -1,0 +1,38 @@
+$ bash research/work-items/RE-002-i11389-alloy-header-owned-writer/build.sh $TMPDIR/hwa
+rustc 1.95.0 (59807616e 2026-04-14)
+   Compiling thiserror v2.0.21 (src/node115-db/vendor/thiserror-2.0.21)
+   Compiling thiserror-impl v2.0.21 (src/node115-db/vendor/thiserror-impl-2.0.21)
+    Finished `release` profile [optimized] target(s) in 59.48s
+   Compiling thiserror v2.0.21 (src/node115-db/vendor/thiserror-2.0.21)
+   Compiling thiserror-impl v2.0.21 (src/node115-db/vendor/thiserror-impl-2.0.21)
+    Finished `release` profile [optimized] target(s) in 55.03s
+   Compiling thiserror v2.0.21 (src/node115-db/vendor/thiserror-2.0.21)
+   Compiling thiserror-impl v2.0.21 (src/node115-db/vendor/thiserror-impl-2.0.21)
+    Finished `release` profile [optimized] target(s) in 50.54s
+$ bash research/work-items/RE-002-i11389-alloy-header-owned-writer/build.sh $TMPDIR/hwb
+rustc 1.95.0 (59807616e 2026-04-14)
+   Compiling thiserror v2.0.21 (src/node115-db/vendor/thiserror-2.0.21)
+   Compiling thiserror-impl v2.0.21 (src/node115-db/vendor/thiserror-impl-2.0.21)
+    Finished `release` profile [optimized] target(s) in 1m 02s
+   Compiling thiserror v2.0.21 (src/node115-db/vendor/thiserror-2.0.21)
+   Compiling thiserror-impl v2.0.21 (src/node115-db/vendor/thiserror-impl-2.0.21)
+    Finished `release` profile [optimized] target(s) in 53.93s
+   Compiling thiserror v2.0.21 (src/node115-db/vendor/thiserror-2.0.21)
+   Compiling thiserror-impl v2.0.21 (src/node115-db/vendor/thiserror-impl-2.0.21)
+    Finished `release` profile [optimized] target(s) in 57.89s
+$ python3 research/work-items/RE-002-i11389-alloy-header-owned-writer/census.py --write $TMPDIR/hwa $TMPDIR/hwb
+2 identical builds; excluded {}
+verified {"fdes": 4, "bytes": 5570, "raw_equal_bytes": 5024, "shapes": 3}
+0x22a2650 756 raw_equal 678 masked fields 23 _ZN10alloy_eips7eip48951_88_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_eips..eip4895..Withdrawal$GT$9serialize17h90ac43fc573b77ceE
+0x22da880 1661 raw_equal 1522 masked fields 43 _ZN15alloy_consensus5block6header1_95_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_consensus..block..header..Header$GT$9serialize17h8dc3edf052d502f9E
+0x22db3b0 1492 raw_equal 1317 masked fields 52 _ZN15alloy_consensus5block6header1_95_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_consensus..block..header..Header$GT$9serialize17hcc239477c6ac32a4E
+0x5adfd60 1661 raw_equal 1507 masked fields 43 _ZN15alloy_consensus5block6header1_95_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_consensus..block..header..Header$GT$9serialize17h8dc3edf052d502f9E
+$ python3 research/work-items/RE-002-i11389-alloy-header-owned-writer/census.py --control $TMPDIR/as   (all8 = the parent build.sh all8 settings)
+control all8: {"fdes": 0, "bytes": 0, "raw_equal_bytes": 0, "shapes": 0} excluded {}
+$ python3 research/work-items/RE-002-i11389-alloy-header-owned-writer/census.py --register
+verified {"fdes": 4, "bytes": 5570, "raw_equal_bytes": 5024, "shapes": 3}
+0x22a2650 756 raw_equal 678 masked fields 23 _ZN10alloy_eips7eip48951_88_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_eips..eip4895..Withdrawal$GT$9serialize17h90ac43fc573b77ceE
+0x22da880 1661 raw_equal 1522 masked fields 43 _ZN15alloy_consensus5block6header1_95_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_consensus..block..header..Header$GT$9serialize17h8dc3edf052d502f9E
+0x22db3b0 1492 raw_equal 1317 masked fields 52 _ZN15alloy_consensus5block6header1_95_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_consensus..block..header..Header$GT$9serialize17hcc239477c6ac32a4E
+0x5adfd60 1661 raw_equal 1507 masked fields 43 _ZN15alloy_consensus5block6header1_95_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_consensus..block..header..Header$GT$9serialize17h8dc3edf052d502f9E
+wrote research/byte-windows/dep-vendored-crates-p08.json 4 windows

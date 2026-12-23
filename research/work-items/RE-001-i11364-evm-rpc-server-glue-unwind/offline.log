@@ -1,0 +1,71 @@
+$ python3 unwind.py   (rebuild into a temporary CARGO_TARGET_DIR)
+warning: field `pad` is never read
+  --> src/lib.rs:83:26
+   |
+83 | pub struct ChainConfig { pad: [u64; 113], chain_id: U64 }
+   |            -----------   ^^^
+   |            |
+   |            field in this struct
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `0` is never read
+  --> src/lib.rs:86:15
+   |
+86 | pub struct SA(u64);
+   |            -- ^^^
+   |            |
+   |            field in this struct
+   |
+   = help: consider removing this field
+
+warning: field `0` is never read
+  --> src/lib.rs:87:15
+   |
+87 | pub struct SB(u64);
+   |            -- ^^^
+   |            |
+   |            field in this struct
+   |
+   = help: consider removing this field
+
+warning: fields `v1`, `v2`, `v3`, and `w` are never read
+  --> src/lib.rs:89:12
+   |
+89 | struct X { v1: Vec<String>, v2: Vec<String>, v3: Vec<String>, w: [u64; 6] }
+   |        -   ^^               ^^               ^^               ^
+   |        |
+   |        fields in this struct
+
+warning: fields `v` and `w` are never read
+  --> src/lib.rs:91:12
+   |
+91 | struct Y { v: [Vec<String>; 4], w: [[u64; 32]; 3] }
+   |        -   ^                    ^
+   |        |
+   |        fields in this struct
+
+records 19 compared 19
+FDE equal after masks 19 CIE equal after masks 19 records with an equal object copy 19
+LSDAs 19 raw equal 19 bytes 1204 with relocations 0
+  0x2d0bee0 0x2d0d282 fde 0x119ad2c cie 0x103d604 lsda 0x27a1bc object copies 1 equal 1
+  0x2cff780 0x2cffb34 fde 0x1199e44 cie 0x103d604 lsda 0x2791a4 object copies 1 equal 1
+  0x2cffb40 0x2cffd4c fde 0x1199e98 cie 0x103d604 lsda 0x2791e4 object copies 1 equal 1
+  0x2cffd50 0x2d0028b fde 0x1199eec cie 0x103d604 lsda 0x279218 object copies 1 equal 1
+  0x2d00290 0x2d00804 fde 0x1199f40 cie 0x103d604 lsda 0x279260 object copies 1 equal 1
+  0x2d00810 0x2d009ef fde 0x1199f94 cie 0x103d604 lsda 0x2792a8 object copies 3 equal 3
+  0x2d009f0 0x2d00f79 fde 0x1199fe8 cie 0x103d604 lsda 0x2792d4 object copies 1 equal 1
+  0x2d00f80 0x2d0108c fde 0x119a03c cie 0x103d604 lsda 0x27931c object copies 1 equal 1
+  0x2d01090 0x2d011ae fde 0x119a080 cie 0x103d604 lsda 0x279344 object copies 1 equal 1
+  0x2d011b0 0x2d0138f fde 0x119a0c4 cie 0x103d604 lsda 0x27936c object copies 3 equal 3
+  0x2d01390 0x2d01516 fde 0x119a118 cie 0x103d604 lsda 0x279398 object copies 1 equal 1
+  0x2d016d0 0x2d018af fde 0x119a1c0 cie 0x103d604 lsda 0x2793f0 object copies 3 equal 3
+  0x2d01520 0x2d016c2 fde 0x119a16c cie 0x103d604 lsda 0x2793c4 object copies 1 equal 1
+  0x2d018b0 0x2d024d5 fde 0x119a214 cie 0x103d604 lsda 0x27941c object copies 1 equal 1
+  0x2d0e8b0 0x2d0e97c fde 0x119ae28 cie 0x103d604 lsda 0x27a420 object copies 2 equal 2
+  0x2d0e980 0x2d0ea4c fde 0x119ae60 cie 0x103d604 lsda 0x27a444 object copies 2 equal 2
+  0x2d0ea50 0x2d0eb57 fde 0x119ae98 cie 0x103d604 lsda 0x27a468 object copies 1 equal 1
+  0x2d0f2e0 0x2d0f597 fde 0x119af8c cie 0x103d604 lsda 0x27a528 object copies 1 equal 1
+  0x2d0f5a0 0x2d0f8f0 fde 0x119afe0 cie 0x103d604 lsda 0x27a54c object copies 1 equal 1
+negative controls (one-byte FDE flip, FDE of the next record with another size) rejected 38/38
+measurements.json reproduced
