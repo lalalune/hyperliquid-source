@@ -50,6 +50,8 @@ pub struct GlobalSettings {
     pub oaw: bool, // +0xd84
     /// Bridge2 `dvpd`: how many seconds a finished deposit waits for its statistics.
     pub dvpd: f64, // +0xd60
+    /// `scheduled_freeze_height`. The block at this height is the last one.
+    pub freeze_height: Option<u64>, // +0x10e8
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -91,6 +93,22 @@ fn checked(value: u64) -> Result<u64, GlobalActionError> {
         })
     } else {
         Ok(value)
+    }
+}
+
+/// `G` at 0x28cf27a, then 0x2bee670: schedule the last height, at most 50,000
+/// blocks ahead of `height`, that of the block in which the vote decides. A
+/// height that is set can only be moved down.
+pub fn schedule_freeze(scheduled: &mut Option<u64>, height: u64, freeze: u64) -> Result<(), GlobalActionError> {
+    let refuse = |status, detail| Err(GlobalActionError::Rejected { status, detail: Some(detail) });
+    checked(freeze)?;
+    match *scheduled {
+        Some(before) if freeze >= before => refuse(0x77, before),
+        _ if !(height..=height.saturating_add(50_000)).contains(&freeze) => refuse(0x76, freeze),
+        _ => {
+            *scheduled = Some(freeze);
+            Ok(())
+        }
     }
 }
 
@@ -172,6 +190,7 @@ impl Exchange {
             V::C((who, present)) => membership(&mut settings.allowed_liquidators, who, present),
             V::D((who, present)) => membership(&mut settings.upper_d, who, present),
             V::Z((who, present)) => membership(&mut settings.upper_z, who, present),
+            V::G(v) => schedule_freeze(&mut settings.freeze_height, self.height, v)?,
             V::b(0) => return Err(reject(0xa1)),
             V::b(v) => settings.b = checked(v)?,
             V::o(v) => settings.o = checked(v)?,

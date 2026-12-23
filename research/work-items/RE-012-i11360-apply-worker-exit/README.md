@@ -56,9 +56,6 @@ with status 1 after 20 s.
 
 Still different:
 
-- `hl-node` does not store a freeze height, so it cannot reach the sleep.
-- Blocks that a peer serves on request and that cannot be applied are refused, and the node goes on.
-- A failure to store a checkpoint stops the stream only. #115 has no such step here.
 - The panic text of a refused block is ours.
 
 ## Reproduce
@@ -74,4 +71,5 @@ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --t
 
 ## Next
 
-Keep the scheduled freeze height in the state of `hl-node`, and stop applying blocks there.
+The [freeze packet](../RE-012-i11360-scheduled-freeze/README.md) has the scheduled height, and failures to store a
+checkpoint or to apply a requested block.

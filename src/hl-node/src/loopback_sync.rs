@@ -40,6 +40,7 @@ use node_runtime::peer_sync::{
     BlockSink, ConsensusHook, NvExecution, NvExecutionPublisher, NvProposers, ReplayInput,
 };
 use node115_client_block_success::Client;
+use node115_db::db_home::publish::Staging;
 
 use crate::client_block_sync::{
     MAX_UNCONFIRMED_CLIENTS, client_block_digest, client_block_round, client_parent_hash,
@@ -392,9 +393,35 @@ fn replay(mut next: NodeEngine, blocks: Vec<ByteVec>, root: [u8; 32]) -> Result<
     Ok(next)
 }
 
+/// Why the state did not change. A peer that claims something else is asked
+/// again later. The other two end the node, as in #115: blocks that a peer serves
+/// on request go through the same queue as those of its stream, and the thread
+/// that applies them stores the checkpoints, with an `unwrap` (`0x54860a9`).
 enum Refusal {
+    Claim(String),
     Blocks(String),
     Storage(String),
+}
+
+/// `0x59ec3e1` writes this file under the data directory.
+const FREEZE_FILE: &str = "hyperliquid_data/freeze_abci_height";
+/// `0x5a6e4e4`.
+const FREEZE_WAIT: Duration = Duration::from_secs(10_000_000_000);
+
+/// What the second engine of #115 does after the block at the scheduled freeze
+/// height (`0x59ec389`): the height as decimal text.
+fn write_freeze_height(engine: &NodeEngine) -> Result<(), String> {
+    let base = engine.data_dir();
+    let path = base.join(FREEZE_FILE);
+    let height = engine.latest_height().to_string();
+    Staging::new(base.to_string_lossy())
+        .write_bytes_to_file(height.as_bytes(), &path, &mut |mut command| {
+            match command.status()? {
+                status if status.success() => Ok(()),
+                status => Err(std::io::Error::other(format!("mv: {status}"))),
+            }
+        })
+        .map_err(|e| format!("cannot write {}: {e}", path.display()))
 }
 
 /// Follows a fixed set of loopback peers.
@@ -501,6 +528,13 @@ impl Follower {
             engine.verified_clients().values().try_for_each(|client| relay.block(client))?;
         }
         println!("synced to height={height} abci_root={} from {ip}", format_hex_32(&root));
+        if self.engine.read().unwrap().is_frozen() {
+            println!("frozen at height={height}: no more blocks are applied");
+            // Only this thread stops. The ports are served, and `/shutdown` works.
+            loop {
+                thread::sleep(FREEZE_WAIT);
+            }
+        }
         Ok(())
     }
 
@@ -509,6 +543,7 @@ impl Follower {
     /// # Panics
     /// If a verified block of the stream cannot be applied, as in #115. There it
     /// is an assertion of the worker (`0x5a6e3e2`) or of the engine (`0x5a06600`).
+    /// Also if the new checkpoint cannot be stored.
     pub fn wait(&mut self, duration: Duration) -> Result<(), String> {
         let end = Instant::now() + duration;
         while let Some(live) = &mut self.live {
@@ -530,7 +565,9 @@ impl Follower {
 
     /// Relay the input and all that has arrived since, and then apply the blocks
     /// up to the last commit proof. #115 also relays a block before it applies
-    /// it (`0x5a6e1e0`), but applies each one before it reads the next.
+    /// it (`0x5a6e1e0`), but applies each one before it reads the next. The blocks
+    /// up to a commit proof arrive with it, so this shows only at the scheduled
+    /// freeze height: nothing behind that block may be relayed.
     fn receive(&mut self, first: ReplayInput) -> Result<(), String> {
         let (Some(live), Some(relay), Some(quorum)) =
             (&mut self.live, &self.relay, &mut self.quorum)
@@ -538,39 +575,41 @@ impl Follower {
             return Ok(());
         };
         let ip = live.current().1;
+        let proof = |client: &Client| client.block.commit_proof.is_some();
+        let (own, before_freeze) = {
+            let engine = self.engine.read().unwrap();
+            (engine.latest_round(), engine.blocks_before_freeze())
+        };
+        // The first blocks may be known from an answer to `poll`.
+        let unknown = |client: &Client| client_block_round(&client.block.header.parent) > own;
+        self.pending.retain(&unknown);
         let mut next = Some(first);
         while let Some(input) = next.take() {
             match input {
                 ReplayInput::Tx(bytes) => relay.transaction(bytes.as_bytes())?,
                 ReplayInput::Block(client) => {
                     relay.block(&client)?;
-                    self.pending.push(*client);
+                    if unknown(&client) {
+                        self.pending.push(*client);
+                    }
                 }
             }
-            if self.pending.len() < MAX_UNCONFIRMED_CLIENTS && live.inbox.pending() > 0 {
+            let last = before_freeze.is_some_and(|left| self.pending.len() as u64 >= left)
+                && self.pending.last().is_some_and(&proof);
+            if !last && self.pending.len() < MAX_UNCONFIRMED_CLIENTS && live.inbox.pending() > 0 {
                 next = live.inbox.blocking_recv();
             }
         }
-        // The first blocks may be known from an answer to `poll`.
-        let own = self.engine.read().unwrap().latest_round();
-        self.pending.retain(|client| client_block_round(&client.block.header.parent) > own);
-        let proof = |client: &Client| client.block.commit_proof.is_some();
         let Some(last) = self.pending.iter().rposition(proof) else {
             return Ok(());
         };
         let clients = self.pending.drain(..=last).collect();
         match quorum.execute(clients, None)? {
             Ok(()) => self.after_blocks(ip.unwrap_or(Ipv4Addr::UNSPECIFIED)),
-            Err(Refusal::Blocks(error)) => {
+            Err(Refusal::Blocks(error) | Refusal::Claim(error)) => {
                 panic!("cannot apply a block of the live stream: {error}")
             }
-            Err(Refusal::Storage(error)) => {
-                // The next block of the stream could not follow. Peers are
-                // asked in turn again.
-                eprintln!("live stream stopped: cannot apply its blocks: {error}");
-                (self.live, self.pending) = (None, Vec::new());
-                Ok(())
-            }
+            Err(Refusal::Storage(error)) => panic!("cannot store the checkpoint: {error}"),
         }
     }
 
@@ -615,12 +654,13 @@ impl Follower {
                 println!("synced to height={height} abci_root={} from {ip}", format_hex_32(&root));
                 Ok("in sync".into())
             }
-            Err(Refusal::Blocks(error)) => {
+            // These blocks carry no certificates, so they are only a claim.
+            Err(Refusal::Blocks(error) | Refusal::Claim(error)) => {
                 let state = format!("refused: {error}");
                 self.refused.insert(ip, (claim, state.clone()));
                 Ok(state)
             }
-            Err(Refusal::Storage(error)) => Ok(format!("checkpoint failed: {error}")),
+            Err(Refusal::Storage(error)) => Err(format!("cannot store the checkpoint: {error}")),
         }
     }
 }
@@ -1164,12 +1204,13 @@ impl QcFollower {
         };
         match self.execute(clients, Some((target_height, target_root)))? {
             Ok(()) => Ok("in sync".into()),
-            Err(Refusal::Blocks(error)) => {
+            Err(Refusal::Claim(error)) => {
                 let state = format!("refused: {error}");
                 self.refused.insert(peer, (claim, state.clone()));
                 Ok(state)
             }
-            Err(Refusal::Storage(error)) => Ok(format!("checkpoint failed: {error}")),
+            Err(Refusal::Blocks(error)) => Err(format!("cannot apply a requested block: {error}")),
+            Err(Refusal::Storage(error)) => Err(format!("cannot store the checkpoint: {error}")),
         }
     }
 
@@ -1191,15 +1232,19 @@ impl QcFollower {
                 next.apply_verified_clients(clients, &consensus)
                     .map_err(|e| Refusal::Blocks(e.to_string()))?;
                 drop(consensus);
-                if let Some((height, root)) = claim {
+                // A peer cannot know of a later state than the frozen one.
+                let frozen_early = |height| next.is_frozen() && next.latest_height() < height;
+                if let Some((height, root)) = claim
+                    && !frozen_early(height)
+                {
                     if next.latest_height() != height {
-                        return Err(Refusal::Blocks(format!(
+                        return Err(Refusal::Claim(format!(
                             "blocks give height {}, not the stated {height}",
                             next.latest_height()
                         )));
                     }
                     if next.abci_state_root() != root {
-                        return Err(Refusal::Blocks(format!(
+                        return Err(Refusal::Claim(format!(
                             "blocks give state root {}, not the stated {}",
                             next.abci_state_root_hex(),
                             format_hex_32(&root)
@@ -1208,6 +1253,9 @@ impl QcFollower {
                 }
                 next.persist_checkpoint()
                     .map_err(|e| Refusal::Storage(e.to_string()))?;
+                if next.is_frozen() {
+                    write_freeze_height(&next).map_err(Refusal::Storage)?;
+                }
                 Ok(next)
             });
         let next = match replayed {

@@ -981,6 +981,7 @@ impl NodeEngine {
             });
         }
         engine.abci_state_root = computed;
+        engine.abci_state.hardfork_height = engine.ledgers.freeze.height;
 
         // Cross-check companion `lt_hashes.json` written by `DbHome::lt_hashes_path`
         // including exact node #115 `accounts_hash`, `contracts_hash`, `storage_hash` checksums.
@@ -1048,7 +1049,28 @@ impl NodeEngine {
     }
 
     pub fn set_hardfork_height(&mut self, height: Option<u64>) {
+        self.ledgers.freeze.height = height;
         self.abci_state.hardfork_height = height;
+        self.refresh_state_root();
+    }
+
+    pub(crate) fn data_dir(&self) -> &Path {
+        self.db_home.root()
+    }
+
+    /// The last height of the chain, once validators have scheduled it.
+    pub fn freeze_height(&self) -> Option<u64> {
+        self.ledgers.freeze.height
+    }
+
+    /// How many blocks can still be applied, when a freeze is scheduled.
+    pub(crate) fn blocks_before_freeze(&self) -> Option<u64> {
+        self.abci_state.hardfork_height.map(|height| height.saturating_sub(self.latest_height()))
+    }
+
+    /// The scheduled freeze height was reached. No block can follow.
+    pub fn is_frozen(&self) -> bool {
+        self.abci_state.is_frozen()
     }
 
     pub fn set_feature_version(&mut self, version: u8) {
@@ -2335,7 +2357,7 @@ impl NodeEngine {
                 let mut before = Ledgers::decode(self.chain, &self.ledgers.encode())
                     .map_err(EngineError::BlockActions)?;
                 self.ledgers.epochs.begin_block(block.round);
-                let results = match plan.run_with_claims(&mut self.ledgers, block.round, &mut reward_claims) {
+                let results = match plan.run_with_claims(&mut self.ledgers, (block.height, block.round), &mut reward_claims) {
                     Ok(results) => results,
                     Err(err) => {
                         // Actions do not reach the adapter, and a copy lacks its warm slots.
@@ -2377,6 +2399,7 @@ impl NodeEngine {
         self.lt_hashes.accounts_hash.mix_in(&self.blocks_digest);
 
         self.abci_state.advance_block(block.round);
+        self.abci_state.hardfork_height = self.ledgers.freeze.height;
         self.state_time = (self.latest_height(), 0);
         self.applied_blocks.push(block);
 
@@ -2407,6 +2430,7 @@ impl NodeEngine {
         }
         let cp_root = self.db_home.checkpoint_subdir();
         self.abci_state = new_abci_state(cp_root, 0, round);
+        self.abci_state.hardfork_height = self.ledgers.freeze.height;
         self.commit_store = TwoChainCommitStore::new(round, round);
         self.commit_store.zero_hash_round = round;
         Ok(())
@@ -2543,6 +2567,25 @@ impl NodeEngine {
         let mut sim_round = self.latest_round();
         let mut prepared = Vec::with_capacity(clients.len());
 
+        // A state past or at the freeze height takes no block.
+        if let Some(hf) = self.abci_state.hardfork_height {
+            if hf < base_height {
+                return Err(EngineError::AbciPrecondition(
+                    ApplyBlockPreconditionError::HardforkHeightBelowCurrent {
+                        hardfork_height: hf,
+                        current_height: base_height,
+                    },
+                )
+                .into());
+            }
+            if hf == base_height {
+                return Err(EngineError::AbciPrecondition(
+                    ApplyBlockPreconditionError::StateFrozen { height: base_height },
+                )
+                .into());
+            }
+        }
+
         // Pre-validate every ABCI precondition and block translation BEFORE any state mutation.
         for (offset, client) in clients.iter().enumerate() {
             let current_h = base_height
@@ -2559,22 +2602,8 @@ impl NodeEngine {
             let header_actions = client.block.header.hashes.len() as u64;
             let payload_actions = client.attachments.len() as u64;
 
-            if let Some(hf) = self.abci_state.hardfork_height {
-                if hf < current_h {
-                    return Err(EngineError::AbciPrecondition(
-                        ApplyBlockPreconditionError::HardforkHeightBelowCurrent {
-                            hardfork_height: hf,
-                            current_height: current_h,
-                        },
-                    )
-                    .into());
-                }
-                if hf == current_h {
-                    return Err(EngineError::AbciPrecondition(
-                        ApplyBlockPreconditionError::StateFrozen { height: current_h },
-                    )
-                    .into());
-                }
+            if self.abci_state.hardfork_height == Some(current_h) {
+                break;
             }
             if round <= parent_round {
                 return Err(EngineError::AbciPrecondition(
@@ -2629,8 +2658,13 @@ impl NodeEngine {
         let mut iter = clients.into_iter().zip(prepared);
         let mut applied = 0usize;
         let mut last_digest = self.last_verified_block_digest.unwrap_or([0u8; 32]);
-        for batch in verified_batches {
+        'batches: for batch in verified_batches {
             for _ in 0..batch.count {
+                // The #115 worker reads no block after this one (`0x5a6e4e4`).
+                // A vote in the last block may have set the height.
+                if self.is_frozen() {
+                    break 'batches;
+                }
                 let (
                     client,
                     (

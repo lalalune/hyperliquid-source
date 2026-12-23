@@ -68,7 +68,7 @@ impl Support {
     }
 }
 
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct GlobalVotes {
     // One round at +0x3d40 + 0x18. The Rust keys own a deterministic encoding
     // of each typed vote so that actions can outlive their input buffers.
@@ -78,6 +78,41 @@ pub struct GlobalVotes {
 impl GlobalVotes {
     pub fn is_empty(&self) -> bool {
         self.candidates.is_empty()
+    }
+
+    /// Every proposal of the round in its encoded form, with its support.
+    pub fn proposals(&self) -> impl Iterator<Item = (&[u8], &Support)> {
+        self.candidates.iter().map(|(key, support)| (key.as_slice(), support))
+    }
+
+    /// A round from the rows of [`Self::proposals`].
+    pub fn from_proposals(rows: impl IntoIterator<Item = (Vec<u8>, Support)>) -> Self {
+        Self { candidates: rows.into_iter().collect() }
+    }
+
+    /// Record an admitted vote. On the first transition to quorum the entire
+    /// round is removed and the result is true: the action must then run.
+    pub fn select(
+        &mut self,
+        chain: u8,
+        snapshots: &SnapshotStore,
+        caller: Address,
+        action: &GlobalVote<'_>,
+    ) -> Result<bool, VoteError> {
+        let listed = listed_addresses(chain);
+        let address = listed.contains(&caller).then_some(caller);
+        let validator = snapshots
+            .snapshot_for_epoch(snapshots.active_epoch)
+            .ok()
+            .and_then(|epoch| epoch.key_for_signer(&caller));
+        if validator.is_none() && address.is_none() {
+            return Err(VoteError::Unauthorized);
+        }
+        if !self.record(action, snapshots, listed, validator, address)? {
+            return Ok(false);
+        }
+        self.candidates.clear();
+        Ok(true)
     }
 
     pub fn pending(&self, action: &GlobalVote<'_>) -> Result<Option<&Support>, VoteError> {
@@ -181,22 +216,6 @@ impl Exchange {
         caller: Address,
         action: &GlobalVote<'_>,
     ) -> Result<bool, VoteError> {
-        let listed = listed_addresses(chain);
-        let address = listed.contains(&caller).then_some(caller);
-        let validator = snapshots
-            .snapshot_for_epoch(snapshots.active_epoch)
-            .ok()
-            .and_then(|epoch| epoch.key_for_signer(&caller));
-        if validator.is_none() && address.is_none() {
-            return Err(VoteError::Unauthorized);
-        }
-        if !self
-            .global_votes
-            .record(action, snapshots, listed, validator, address)?
-        {
-            return Ok(false);
-        }
-        self.global_votes.candidates.clear();
-        Ok(true)
+        self.global_votes.select(chain, snapshots, caller, action)
     }
 }
