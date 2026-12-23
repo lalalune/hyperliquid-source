@@ -481,7 +481,8 @@ $ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/descriptors.py
 registered 74 data windows 2960 B
 
 
-u64 descriptor copies (2026-12-23):
+
+u64 descriptor copies (2026-12-23, inventory owner rule added):
 $ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/copies.py --scan
 0x642e330 raw_equal True code refs 1 owners [('abci', None)] data refs 0 covered by - kept
 0x6433a58 raw_equal True code refs 1 owners [('abci', None)] data refs 0 covered by - kept
@@ -511,14 +512,14 @@ $ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/copies.py --sc
 0x649a740 raw_equal True code refs 3 owners [('abci', None)] data refs 0 covered by - kept
 0x649cfa0 raw_equal True code refs 1 owners [('abci', None)] data refs 0 covered by - kept
 0x64a3d60 raw_equal True code refs 1 owners [('abci', None)] data refs 0 covered by - kept
-0x64a8390 raw_equal True code refs 1 owners [(None, None)] data refs 0 covered by - dropped
-0x64a8480 raw_equal True code refs 1 owners [(None, None)] data refs 0 covered by - dropped
+0x64a8390 raw_equal True code refs 1 owners [('abci', None)] data refs 0 covered by - kept
+0x64a8480 raw_equal True code refs 1 owners [('abci', None)] data refs 0 covered by - kept
 0x64b11c8 raw_equal True code refs 1 owners [('abci', None)] data refs 0 covered by - kept
 0x64bace8 raw_equal True code refs 2 owners [('abci', None)] data refs 0 covered by - kept
 0x64bb3a0 raw_equal True code refs 2 owners [('abci', None)] data refs 0 covered by - kept
-33 u64 descriptor objects in .data.rel.ro; {'covered': 6, 'dropped': 5, 'kept': 22}
-22 kept, 880 B
+33 u64 descriptor objects in .data.rel.ro; {'covered': 6, 'dropped': 3, 'kept': 24}
+24 kept, 960 B
 $ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/copies.py --verify
-22 of 33 copies kept, 880 B; all records match #115
+24 of 33 copies kept, 960 B; all records match #115
 $ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/copies.py --register
-registered 22 data windows 880 B
+registered 24 data windows 960 B

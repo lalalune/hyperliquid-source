@@ -8,7 +8,9 @@ several .data.rel.ro addresses. A copy is a 40-byte object whose only relocation
   copies.py --verify     check copies.json against #115 (default)
   copies.py --register   write the data-window shard and pin the evidence
 A copy is kept when its bytes are raw-equal, it has at least one code referrer, every code referrer (REX.W RIP-relative
-lea/mov) lies in an untagged abci code window, and no registered data window overlaps it. The capture is read as data.
+lea/mov) lies in an untagged abci code window or, outside every window, in a row of RE-009-node115-abci-function-inventory
+whose owners column is component:abci (the rule of RE-009-node115-abci-expected-strs), and no registered data window
+overlaps it. The capture is read as data.
 """
 import argparse, bisect, collections, json, re, struct, sys
 from pathlib import Path
@@ -79,6 +81,19 @@ def scan():
     for o, t, a in node.rela:
         if a in want:
             data[a].append(hex(o))
+    inv = []
+    for line in (HERE.parent / "RE-009-node115-abci-function-inventory/inventory.tsv").read_text().splitlines()[1:]:
+        row = line.split(chr(9))
+        inv.append((int(row[0], 16), int(row[1], 16), row[6]))
+    inv.sort()
+    istarts = [x[0] for x in inv]
+    for va in cands:
+        for r in refs[va]:
+            if r["window"] is None:
+                at = int(r["site"], 16)
+                k = bisect.bisect_right(istarts, at) - 1
+                if k >= 0 and inv[k][0] <= at < inv[k][1] and inv[k][2] == "component:abci":
+                    r["window"], r["component"] = "inventory-%x" % inv[k][0], "abci"
     spans = taken()
     out = []
     for va in cands:

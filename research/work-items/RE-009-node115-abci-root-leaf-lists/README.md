@@ -1,4 +1,4 @@
-# RE-009 #3923: u64 leaf descriptor, the two static one-leaf lists, 74 item descriptors and 22 u64 descriptor copies of the abci state-root visitors, as data windows
+# RE-009 #3923: u64 leaf descriptor, the two static one-leaf lists, 74 item descriptors and 24 u64 descriptor copies of the abci state-root visitors, as data windows
 
 - Component: `abci`. Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`, read as data, never executed. Addresses are ELF
@@ -37,9 +37,12 @@
   +0x20 -> 0x14196d0, the two slots of 0x648e1f0, and compares its bytes with the same model object in probe.bin.
 - Result ([offline.log](offline.log), [copies.json](copies.json)): 33 such objects, all raw-equal to the model. 6 are already
   covered (0x648e1f0 above, and 0x64652c8, 0x646aa78, 0x6482968, 0x6488138, 0x648f680, which descriptors.py registered as
-  item descriptors of a matched visitor). 5 are dropped because a code referrer lies outside every registered window
-  (0x644b500, 0x644b5f0, 0x6473ff8, 0x64a8390, 0x64a8480). 22 are kept: every code referrer is in an untagged abci window.
-  They are registered as 22 data windows (880 B, 16 relocation bytes each) in
+  item descriptors of a matched visitor). 3 are dropped because a code referrer lies outside every registered window and outside
+  every abci inventory row: 0x644b500 and 0x644b5f0 (referrer 0x2b7f5b0, owners lead info-api) and 0x6473ff8 (one of
+  154 referrers in 0x3b82f10, no owner). 24 are kept: every code referrer is in an untagged abci window, or (0x64a8390,
+  0x64a8480) in the root capture job 0x54423c0, a row of RE-009-node115-abci-function-inventory with owners
+  `component:abci`, the rule of RE-009-node115-abci-expected-strs. They are registered as 24 data windows (960 B,
+  16 relocation bytes each) in
   [fp-abci-root-leaf-copies.json](../../data-windows/fp-abci-root-leaf-copies.json).
 - Inference, not observation: the copies are the same Rust vtable (same size, alignment, drop and methods); the model type
   is the stand-in `u64` of the root-shapes packet. Raw equality of the 16 relocation bytes says nothing (RELA placeholders);
