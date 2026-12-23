@@ -3,7 +3,7 @@
 
 Usage, from the repository root: python3 variants.py NEW_SCRATCH_DIRECTORY
 Each variant copies the probe into NEW_SCRATCH_DIRECTORY/NAME (which must not exist yet),
-applies its text replacements, builds it with cargo (offline, locked) and runs compare.py --quiet.
+applies its text replacements (or replaces the file by one from src-variants/), builds it with cargo (offline, locked) and runs compare.py --quiet.
 Nothing is executed.
 """
 import os
@@ -26,6 +26,12 @@ VARIANTS = [
     ("vec-from-elem", "src/lib.rs", [(COLLECT, "Ok(vec![bucket; count.get()])")]),
     ("bucket-72-bytes", "src/lib.rs", [("    tail: Option<[u8; 10]>,", "    flag: bool,"), ("mark: None, tail: None", "mark: None, flag: false")]),
     ("no-overflow-checks", "Cargo.toml", [("overflow-checks = true", "overflow-checks = false")]),
+    ("gas-auction-question-mark", "src/lib.rs", "src-variants/gas_auction_question_mark.rs"),
+    ("gas-auction-flat-enum", "src/lib.rs", "src-variants/gas_auction_flat_enum.rs"),
+    ("gas-auction-flat-enum-below-reordered", "src/lib.rs", "src-variants/gas_auction_flat_enum_below_reordered.rs"),
+    ("gas-auction-flat-enum-repr-u16", "src/lib.rs", "src-variants/gas_auction_flat_enum_repr_u16.rs"),
+    ("gas-auction-flat-enum-struct-variant", "src/lib.rs", "src-variants/gas_auction_flat_enum_struct_variant.rs"),
+    ("gas-auction-flat-enum-repeat-take", "src/lib.rs", "src-variants/gas_auction_flat_enum_repeat_take.rs"),
 ]
 
 
@@ -37,6 +43,8 @@ def main():
         shutil.copytree(HERE, work)
         f = work / path
         text = f.read_text()
+        if isinstance(edits, str):
+            text, edits = (HERE / edits).read_text(), []
         for old, new in edits:
             assert text.count(old) == 1, (name, "edit not found")
             text = text.replace(old, new)
