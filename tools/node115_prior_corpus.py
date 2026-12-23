@@ -190,8 +190,30 @@ def is_documented(root, lo, hi):
     return False
 
 
+def _exact_json_equal(expected, actual):
+    # Identity is exact: a dict/str subclass can lie through __eq__
+    # (reflected comparison runs first for subclasses), and bool
+    # aliases int 1, so neither may spell the pinned record.
+    if type(actual) is not type(expected):
+        return False
+    if type(expected) is dict:
+        return (len(actual) == len(expected)
+                and all(type(key) is str for key in actual)
+                and all(key in actual
+                        and _exact_json_equal(value, actual[key])
+                        for key, value in expected.items()))
+    if type(expected) is list:
+        return (len(actual) == len(expected)
+                and all(_exact_json_equal(item, other)
+                        for item, other in zip(expected, actual)))
+    return expected == actual
+
+
 def is_reference_packet(root, slug, record):
     """A committed copy of the exact pinned packet is not a slug collision."""
+    if type(slug) is not str:
+        return False
     _, found = _reference(root)
     matching = [p for p in found if p.parent.name == slug]
-    return len(matching) == 1 and json.loads(matching[0].read_bytes()) == record
+    return (len(matching) == 1
+            and _exact_json_equal(json.loads(matching[0].read_bytes()), record))
