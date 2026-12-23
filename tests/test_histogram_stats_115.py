@@ -270,7 +270,7 @@ def main():
           (dest.count, dest.min_value(), dest.max_value()), (1, 10, 10))
 
     # Bucket-list identity survives add/merge; int percentile is
-    # exact, NaN refuses; a bool bucket in the destination refuses
+    # exact; a bool bucket in the destination refuses
     # a merge without mutating it.
     h = Histogram(); ref = h.buckets; h.add(10)
     check("add keeps bucket identity", h.buckets is ref, True)
@@ -278,12 +278,20 @@ def main():
     h.merge(other)
     check("merge keeps bucket identity", h.buckets is ref, True)
     check("int percentile exact", h.percentile(50) > 0, True)
-    try:
-        h.percentile(float("nan"))
-    except ValueError:
-        check("NaN percentile refused", True, True)
-    else:
-        check("NaN percentile refused", False, True)
+    # 0x606b260 has no finiteness check: NaN and +inf thresholds never
+    # satisfy comisd/jae (0x606b2a9, 0x606b2f7) and return max, -inf
+    # stops at bucket 0 and clamps to min.
+    wide = Histogram()
+    for sample in (1, 10, 1000):
+        wide.add(sample)
+    for hist, low, high in ((wide, 1.0, 1000.0), (h, 10.0, 20.0)):
+        check("NaN percentile is max", hist.percentile(float("nan")), high)
+        check("+inf percentile is max", hist.percentile(float("inf")), high)
+        check("-inf percentile is min", hist.percentile(float("-inf")), low)
+    # inf * 0.0 is NaN, so an empty histogram walks off to max == 0.
+    for pct in ("nan", "inf", "-inf"):
+        check("empty non-finite percentile",
+              Histogram().percentile(float(pct)), 0.0)
     dest = Histogram(); dest.add(10); dest.buckets[0] = True
     try:
         dest.merge(other)
