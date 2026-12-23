@@ -21,8 +21,8 @@ class OrderbookExpectedStrs115(unittest.TestCase):
     def test_records_against_target(self):
         strs.verify()
         doc = json.loads((PACKET / "records.json").read_text())
-        self.assertEqual(len(doc["records"]), 60)
-        self.assertEqual(doc["probe_records"], 18)
+        self.assertEqual(len(doc["records"]), 102)
+        self.assertEqual(doc["probe_records"], 25)
         self.assertTrue(all(strs.TEXT.match(r["text"]) for r in doc["records"]))
 
     def test_probe_source_has_each_text(self):
@@ -45,8 +45,8 @@ class OrderbookExpectedStrs115(unittest.TestCase):
         components = json.loads((ROOT / "research/components.json").read_text())["components"]
         coverage = byte_progress.load_coverage(ROOT, "research/byte-windows.json", components)
         mine = [r for r in coverage["data_windows"] if r["id"].startswith("node115-ob-expected-str-")]
-        self.assertEqual(len(mine), 60)
-        self.assertEqual(sum(r["bytes"] for r in mine), 960)
+        self.assertEqual(len(mine), 102)
+        self.assertEqual(sum(r["bytes"] for r in mine), 1632)
         self.assertTrue(all(r["raw_equal"] and r["relocation_bytes"] == 8 and r["component"] == "orderbook"
                             and not r.get("dependency") and r["section"] == ".data.rel.ro" for r in mine))
 
