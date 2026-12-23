@@ -1,0 +1,40 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ control: harness with only the EmptyDBTyped<Infallible> NoOpInspector EVM calling inspect_one_tx (first lib.rs change only), sh build.sh C1; python3 -B census.py --survey C1/x86_64-unknown-linux-gnu/release/deps
+4328f00 428 bytes: qualified False, raw-equal 390, closest body length 428
+5adf700 428 bytes: qualified False, raw-equal 399, closest body length 428
+$ control C1: the two instructions that differ (objdump of C1 inspect_log body vs #115 0x4328f00, displacements stripped; same two lines for 0x5adf700)
+13c13
+< mov    rax,QWORD PTR [rsi+0x2a0]
+---
+> mov    rax,QWORD PTR [rsi+0x280]
+16c16
+< mov    r15,QWORD PTR [rsi+0x298]
+---
+> mov    r15,QWORD PTR [rsi+0x278]
+$ sh build.sh A; sh build.sh B   (fresh target directories; harness = this lib.rs: adds the &mut CacheDB<EmptyDB> NoOpInspector EVM with inspect_one_tx)
+$ python3 -B census.py --survey A/x86_64-unknown-linux-gnu/release/deps
+4328f00 428 bytes: qualified True, raw-equal 392, closest body length 428
+5adf700 428 bytes: qualified True, raw-equal 401, closest body length 428
+$ python3 -B census.py --generate A/x86_64-unknown-linux-gnu/release/deps B/x86_64-unknown-linux-gnu/release/deps
+2 windows, 856 bytes, 793 raw-equal, 1 compiled bodies, 7 relocation symbols consistent (1 of them resolve to per-copy addresses), 2 same-name same-length bodies rejected
+$ python3 -B census.py --rebuild B/x86_64-unknown-linux-gnu/release/deps
+fresh build contains all 1 bodies
+2 windows, 856 bytes, 793 raw-equal, 1 compiled bodies, 7 relocation symbols consistent (1 of them resolve to per-copy addresses), 2 same-name same-length bodies rejected
+$ readelf -rW artifacts/node/115/hl-node | grep -E " (4328f00|5adf700)$"   (each copy is reached through one GOT slot)
+00000000064e4e48  0000000000000008 R_X86_64_RELATIVE                         5adf700
+00000000064ea6e8  0000000000000008 R_X86_64_RELATIVE                         4328f00
+$ objdump -d -M intel --start-address=0x4340b45 --stop-address=0x4340b51 artifacts/node/115/hl-node; objdump -d -M intel --start-address=0x22d92a1 --stop-address=0x22d92b2 artifacts/node/115/hl-node   (the only instructions that use those slots; found by scanning .text for rip-relative operands)
+ 4340b45:	48 89 ef             	mov    rdi,rbp
+ 4340b48:	4c 89 f6             	mov    rsi,r14
+ 4340b4b:	ff 15 97 9b 1a 02    	call   QWORD PTR [rip+0x21a9b97]        # 64ea6e8 <__regis
+ 22d92a1:	4c 89 ff             	mov    rdi,r15
+ 22d92a4:	4c 89 f6             	mov    rsi,r14
+ 22d92a7:	48 8d 54 24 10       	lea    rdx,[rsp+0x10]
+ 22d92ac:	ff 15 96 bb 20 04    	call   QWORD PTR [rip+0x420bb96]        # 64e4e48 <__regis
+$ git fetch origin; git merge origin/main   (main now registers 0x5adf700 as node115-agy-evm-inspector-log-hook-5adf700, research/byte-windows/agy-evm-b1.json, a compiled rebuild: 0x5adf700 removed from TARGETS and listed in withdrawn.json)
+$ python3 -B census.py --generate A/x86_64-unknown-linux-gnu/release/deps B/x86_64-unknown-linux-gnu/release/deps
+1 windows, 428 bytes, 392 raw-equal, 1 compiled bodies, 7 relocation symbols consistent (0 of them resolve to per-copy addresses), 1 same-name same-length bodies rejected
+$ python3 -B census.py --rebuild B/x86_64-unknown-linux-gnu/release/deps
+fresh build contains all 1 bodies
+1 windows, 428 bytes, 392 raw-equal, 1 compiled bodies, 7 relocation symbols consistent (0 of them resolve to per-copy addresses), 1 same-name same-length bodies rejected

@@ -1,0 +1,34 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-revm-inspect-log-4328f00",
+   "label": "revm-inspector (41.0.0) _ZN14revm_inspector7handler11inspect_log",
+   "component": "evm",
+   "dependency": "vendored-crates",
+   "dependency_identity": "vendored-crates:revm-inspector",
+   "target": "node115",
+   "start": 70422272,
+   "end": 70422700,
+   "target_body_sha256": "ab4594dd567387a16fc607cceeb0f6765d7988fed7b423fe30fa547b017a367e",
+   "source": {
+    "path": "research/work-items/RE-002-i11389-revm-inspect-log/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 428,
+    "body_sha256": "8cedafe9fb181a8a24212f72f02281e8a36a578b33c8ee2a388930c1347babaa"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; rustc 1.95.0 ThinLTO build (codegen-units = 3) of unmodified revm 41.0.0 with ruint 1.20.0 (the only cached release that fits all 32 z_vendor/ruint panic locations of node 115) and revm features optional_block_gas_limit, optional_eip3607, optional_no_base_fee, alloy-primitives feature rand; harness also runs InspectEvm::inspect_one_tx with NoOpInspector",
+   "evidence": "research/work-items/RE-002-i11389-revm-inspect-log/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11389-revm-inspect-log/records.json",
+    "pointer": [
+     "models",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}
