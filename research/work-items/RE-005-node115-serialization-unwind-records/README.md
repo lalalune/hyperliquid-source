@@ -25,12 +25,21 @@
    (`same_code` and `relaxed` of [tools/unwind_compare_115.py](../../../tools/unwind_compare_115.py)). Each
    candidate record is compared with the #115 record by that tool's `differences()` and `cause()`. A codec is
    `equal` when any candidate is equal, else `padding` when any candidate differs only by the four `DW_CFA_nop`
-   bytes that the last FDE of an object gets, else it takes the first candidate's result.
+   bytes that the last FDE of an object can get (it is padded to 8 bytes, the others to 4), else it takes the
+   first candidate's result.
 3. `unwind.py --write` stores the chosen compiled record of each codec in [records.json](records.json) and one row
    per codec in [results.tsv](results.tsv) (result, harness packet, object hash, symbol).
    `unwind.py --check` needs no compiler: it re-compares records.json with #115 and requires results.tsv.
    Control: a one-bit change to the #115 call frame program of `0x16087a0` is detected.
 4. [bulk.py](bulk.py) compares the results with RE-002's for the codecs both cover.
+5. [variant.py](variant.py) rebuilds a harness with one source file replaced by a file in [variants/](variants/),
+   so that a padding codec is no longer the only instance at the end of its object, and with --write stores the
+   records that are then equal (results.tsv harness column `RE-005-node115-serialization-unwind-records@variant.py:<name>`).
+   One variant: `encode-to-vec-val` copies `RE-005-i3929-serialization-encode-to-vec-and-u8x20` and adds a third
+   type `Opaque3` (same encode body, own panic message) with an `encode_to_vec_val::<&Opaque3>` instance. Both
+   compiled `encode_to_vec_val` instances are then FDE 22 and 23 of 24, and both records equal #115 for the five
+   327-byte copies `0x232bc10 0x5822f70 0x58230c0 0x5823480 0x58241f0` (the last FDE happens to end 8-aligned with no
+   extra nop). The added type changes only the harness, not the codec source.
 
 All output is in [offline.log](offline.log).
 
@@ -38,14 +47,14 @@ All output is in [offline.log](offline.log).
 
 | Result | Codecs | Code bytes |
 | --- | ---: | ---: |
-| **equal** | **159** | **81,037** |
-| equal except end-of-object padding | 22 | 13,495 |
+| **equal** | **164** | **82,672** |
+| equal except end-of-object padding | 17 | 11,860 |
 | call-site ranges differ (same landing pads) | 11 | 6,897 |
 | total | 192 | 101,429 |
 
 Every codec has at least one compiled candidate with its code.
 
-- 148 of the 192 had no RE-002 result; here 122 of them are equal, 18 differ only by padding and 8 in
+- 148 of the 192 had no RE-002 result; here 127 of them are equal, 13 differ only by padding and 8 in
   call-site ranges.
 - Of the 44 with an RE-002 result, 41 agree. The other three differ only between `equal` and `padding`
   (`0x2cd7ca0` and `0x5821430` equal here, `0x5821940` equal in RE-002): which FDE is last in its object
@@ -62,19 +71,20 @@ Every codec has at least one compiled candidate with its code.
 
 ## Open for the gate
 
-- 22 padding rows: equal records in the wrong position in their object. [padding.py](padding.py) (table in
-  [padding.tsv](padding.tsv)) shows the direction for all 22: the compiled program is the #115 program plus four
+- 17 padding rows (22 before the encode-to-vec-val variant): equal records in the wrong position in their
+  object. [padding.py](padding.py) (table in [padding.tsv](padding.tsv)) shows the direction for all 17: the compiled program is the #115 program plus four
   `DW_CFA_nop` bytes and every other field is equal, so each codec was the last FDE of its harness object. In
-  node #115 none of the 22 is last in its object: between 3 and 13,970 FDEs of the same object follow it (counted
+  node #115 none of the 17 is last in its object: between 3 and 13,970 FDEs of the same object follow it (counted
   up to the next #115 FDE that has the end-of-object padding). Observation: the padding is a property of where
   the harness object ends, not of the record. [lastfde.py](lastfde.py) is a toolchain control for that mechanism:
   with the installed rustc 1.95.0 one function compiled alone and compiled followed by a second function has equal
   code and equal unwind fields except the program, which is exactly four `DW_CFA_nop` bytes longer when its FDE is
   last; in both objects every FDE but the last ends 4-aligned in `.eh_frame` and the last ends 8-aligned. The
-  control shows the rule. [position.py](position.py) shows it holds in the 22 harnesses: in the 17 objects that
+  control shows the rule. [position.py](position.py) shows it holds in the 17 harness rows: in the 16 objects that
   collect.py rebuilt (same SHA-256 prefixes as results.tsv), the FDE of each padding codec is the last FDE of its
-  object and the only padded one ([positions.tsv](positions.tsv)). Rebuilding each harness with a later function
-  in the same object, which would show the records equal directly, was not done. Whether such rows count as equal stays a gate decision.
+  object and the only padded one ([positions.tsv](positions.tsv)). For these 17, a variant harness with a later
+  function in the same object, which would show the records equal directly (as variant.py does for five), was
+  not built yet. Whether such rows count as equal stays a gate decision.
 - 11 call-site-range rows.
 
 Reproduce: `python3 -B research/work-items/RE-005-node115-serialization-unwind-records/unwind.py --check`
