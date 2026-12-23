@@ -144,7 +144,11 @@ def _exact_field(record, name):
 
 
 def extents(fdes):
-    if type(fdes) not in (list, tuple):
+    # Identity, not membership: a list/tuple subclass whose metaclass
+    # lies in __eq__ passes a `type(fdes) in (list, tuple)` check, then
+    # spells different FDE records through its own iteration than the
+    # records it holds, so the lookup binds extents no record names.
+    if type(fdes) is not list and type(fdes) is not tuple:
         raise ValueError('fdes is not a list or tuple of records')
     for fde in fdes:
         if type(fde) is not dict:
@@ -173,7 +177,7 @@ def bind(data, fdes):
     # refused as changed evidence.
     if type(data) is not bytes:
         raise ValueError('image is not exact bytes')
-    if type(fdes) not in (list, tuple):
+    if type(fdes) is not list and type(fdes) is not tuple:
         raise ValueError('fdes is not a list or tuple of records')
     for fde in fdes:
         if type(fde) is not dict:
