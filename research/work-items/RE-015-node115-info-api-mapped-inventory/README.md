@@ -207,8 +207,11 @@ Inference: rows of the first kind are dependency code (`rust-alloc`, `rust-core`
 compiles in. When they are registered under info-api they must carry the dependency tag (not first-party
 credit). Counting them makes the denominator larger, not smaller.
 
-Not covered (unknowns): calls through vtables and other indirect calls without a GOT slot, and `E9` tail calls
-(the byte scan does not follow them). When a callee-only row is later registered under another component, the
+Not covered (unknowns): calls through vtables and other indirect calls without a GOT slot. `E9` tail calls are
+checked by `tailcalls.py` (capstone decode of every scope FDE): one unregistered target lies outside the scope,
+`0x25dd560` (from `0x22b89c0`). It is a JSON order-row serializer (keys `coin`, `side`, `limitPx`, `oid`,
+`triggerPx`, `tif`, `cloid`; the owners table names `component:node-runtime`, and the reviewed order-row renderers
+went to orderbook), so the rule leaves it out. When a callee-only row is later registered under another component, the
 self-test fails, and `--generate` moves it out of the scope.
 
 Registry drift folded in by this run: 11 windows registered under info-api since the last snapshot,

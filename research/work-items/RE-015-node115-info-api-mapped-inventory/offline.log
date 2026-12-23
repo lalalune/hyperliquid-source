@@ -146,3 +146,8 @@ $ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/caller
 0x2eea240 - callers: [('0x2eed5f0', 'call', 'info-api')] ptrs: []
 0x420db30 - callers: [] ptrs: ['0x14b7c8']
 exit=0
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/tailcalls.py   (2026-12-22, decoded jmp targets; capstone 5.0.7)
+scope FDEs: 720 unregistered out-of-scope tail-call targets: 1
+0x25dd560 from 0x22b89c0
+exit=0
