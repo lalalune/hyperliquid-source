@@ -460,5 +460,36 @@ class SaturatingCounterGuard(unittest.TestCase):
                 T.sat_dec0(bad)
 
 
+
+class PinnedConstants0145Tests(unittest.TestCase):
+    def test_pinned_constants_refused_0145(self):
+        # M64=255 saturated sat_inc(255) at 255 instead of
+        # 256 and truncated stored words at a byte;
+        # ENT=0 spelled entry 1 at entry 0; H=0 / OFF_S=0
+        # read the slab base from another heap offset.
+        buf = bytearray(0x2000)
+        T.setq(buf, T.OFF_S + 8, T.H)
+        saved = {name: getattr(T, name)
+                 for name in ('M64', 'ENT', 'H', 'OFF_S')}
+        try:
+            for field, bad, call in (
+                    ('M64', 255, lambda: T.sat_inc(255)),
+                    ('ENT', 0, lambda: T.entry_at(buf, 1)),
+                    ('H', 0, lambda: T.entry_at(buf, 1)),
+                    ('OFF_S', 0, lambda: T.entry_at(buf, 1))):
+                setattr(T, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        call()
+                finally:
+                    setattr(T, field, saved[field])
+        finally:
+            for name, value in saved.items():
+                setattr(T, name, value)
+        self.assertEqual(T.sat_inc(255), 256)
+        self.assertEqual(T.sat_inc(T.M64), T.M64)
+        self.assertEqual(T.entry_at(buf, 1), 0x110)
+
 if __name__ == "__main__":
     unittest.main()
