@@ -178,3 +178,7 @@ records ok (census, relocations, callers, vtable, typeinfo, excerpts, model)
 model tests ok (31 tests)
 ALL CHECKS PASSED
 ```
+
+## Model update
+
+- `ControlBlock.release_use()` in `tools/objectregistry_lifecycle_115.py` now zeroes both `use` and `weak` counts before calling `_dispose(owner)` and `_destroy()` on the `(1, 1)` fast path, matching `vec-sp-destroy-61f89e0.objdump.txt` `0x61f8a97: movq $0x0, 0x8(%rbp)`.
