@@ -31,27 +31,29 @@ unsafe extern "Rust" {
 }
 #[unsafe(no_mangle)]
 pub fn display(out: &mut u16, s: &mut State, k: Key, v: Name) -> *mut u16 {
-    if v.0.is_empty() {
+    let code = if v.0.is_empty() {
         erase(&mut s.names, &k);
-        *out = 0x1a2;
+        0x1a2
     } else if v.0.len() > 20 {
-        *out = 0xe2;
+        0xe2
     } else if v.0.len() < 3 {
-        *out = 0xe3;
+        0xe3
     } else {
-        let it = match &s.names {
-            Names::Flat(q) => Cursor::Flat(q.iter()),
-            Names::Tree(t) => Cursor::Tree(t.iter()),
-        };
-        for (_, existing) in it {
-            if existing.0.as_str() == v.0.as_str() {
-                *out = 0xe4;
-                return out;
+        'scan: {
+            let it = match &s.names {
+                Names::Flat(q) => Cursor::Flat(q.iter()),
+                Names::Tree(t) => Cursor::Tree(t.iter()),
+            };
+            for (_, existing) in it {
+                if existing.0.as_str() == v.0.as_str() {
+                    break 'scan 0xe4;
+                }
             }
+            upsert(&mut s.names, k, v);
+            0x1a2
         }
-        upsert(&mut s.names, k, v);
-        *out = 0x1a2;
-    }
+    };
+    *out = code;
     out
 }
 #[inline(never)]
