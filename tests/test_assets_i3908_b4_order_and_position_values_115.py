@@ -33,8 +33,8 @@ class AssetsI3908B4OrderAndPositionTest(unittest.TestCase):
 
     def test_verifier_passes(self):
         n, total, raw = self.census.verify(quiet=True)
-        self.assertEqual(n, 6)
-        self.assertEqual(total, 1736)
+        self.assertEqual(n, 8)
+        self.assertEqual(total, 2579)
         self.assertEqual(n, self.doc['summary']['windows'])
         self.assertEqual(total, self.doc['summary']['bytes'])
         self.assertEqual(raw, self.doc['summary']['raw_equal_bytes'])

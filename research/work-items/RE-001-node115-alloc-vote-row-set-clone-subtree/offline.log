@@ -1,0 +1,5 @@
+$ cd harness; CARGO_INCREMENTAL=0 cargo +1.95.0 rustc --release --offline --locked --lib -q -- -Csave-temps -Csymbol-mangling-version=v0
+0x521b040 1158 B  clone13clone_subtreeNtCsdcqgt4EWcA5_2cv3RowuNtNtBe_5alloc6GlobalEB2a_@01  non-relocation diffs 0  raw-equal 1023/1158  relocations 34
+0x521b040: 4 distinct targets are FDE starts
+0x521b040 relocations: 34 fields, 19 distinct symbols, each reaching one node address: 0x4585c0, 0x9133ab, 0x4c2c400, 0x5152bb0, 0x51ba980, 0x51beeb0, 0x63f0a50, 0x649a4b0, 0x649a4c8, 0x649a4e0, 0x649a4f8, 0x64a3ea0, 0x64df480, 0x64df490, 0x64df4a0, 0x64df4c0, 0x64df508, 0x64df730, 0x64df830
+functions 1, bytes 1158, raw-equal 1023, non-relocation diffs 0

@@ -1,0 +1,59 @@
+== before the table-owner move (registry at a341890c66) ==
+$ python3 research/work-items/RE-008-i3928-staking-data-referents-115/census.py
+{"referents": 1364, "covered": 540, "staking_only": 896, "staking_only_covered": 443, "staking_only_covered_by_staking": 435, "staking_only_covered_by_other": 8}
+{"staking_windows": 470, "staking_windows_bytes": 139736, "referenced_by_staking": 262, "referenced_by_staking_bytes": 126439, "referenced_by_others_only": 208, "referenced_by_others_only_bytes": 13297}
+
+== after RE-008-i3928-staking-table-owners (65 data windows re-pointed; registry at c2665a4992) ==
+$ python3 research/work-items/RE-008-i3928-staking-data-referents-115/census.py --write
+{
+ "by_section": {
+  ".data": {
+   "referents": 4,
+   "covered": 0,
+   "staking_only": 0,
+   "staking_only_covered": 0,
+   "staking_only_covered_by_staking": 0,
+   "staking_only_covered_by_other": 0
+  },
+  ".data.rel.ro": {
+   "referents": 237,
+   "covered": 79,
+   "staking_only": 98,
+   "staking_only_covered": 21,
+   "staking_only_covered_by_staking": 21,
+   "staking_only_covered_by_other": 0
+  },
+  ".got": {
+   "referents": 111,
+   "covered": 0,
+   "staking_only": 58,
+   "staking_only_covered": 0,
+   "staking_only_covered_by_staking": 0,
+   "staking_only_covered_by_other": 0
+  },
+  ".rodata": {
+   "referents": 1012,
+   "covered": 461,
+   "staking_only": 740,
+   "staking_only_covered": 422,
+   "staking_only_covered_by_staking": 422,
+   "staking_only_covered_by_other": 0
+  }
+ },
+ "total": {
+  "referents": 1364,
+  "covered": 540,
+  "staking_only": 896,
+  "staking_only_covered": 443,
+  "staking_only_covered_by_staking": 443,
+  "staking_only_covered_by_other": 0
+ },
+ "staking_data_windows": {
+  "staking_windows": 413,
+  "staking_windows_bytes": 134927,
+  "referenced_by_staking": 266,
+  "referenced_by_staking_bytes": 130231,
+  "referenced_by_others_only": 147,
+  "referenced_by_others_only_bytes": 4696
+ }
+}

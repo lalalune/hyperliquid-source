@@ -1,0 +1,578 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "name": "<Vec<(u64, u64)> as SpecFromIterNested<_, FlatMap<vec::IntoIter<(usize, &Book)>, Sided<..>, _>>>::from_iter",
+   "section": ".text._ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter",
+   "start": 95959232,
+   "end": 95959886,
+   "bytes": 654,
+   "source_offset": 0,
+   "source_body_sha256": "add332cde3e68bac7134e6497a80e10324890178be8a1e9e26b6e097d88a3497",
+   "target_body_sha256": "61eab1885456502d1f71bab5f9d08736fe63a6fad35e75de5ad24231dcec3974",
+   "raw_equal_bytes": 575,
+   "masked_bytes": 92,
+   "unmasked_equal": true,
+   "relocations_bound": 21,
+   "relocations": [
+    {
+     "offset": 29,
+     "type": 4,
+     "addend": -4,
+     "symbol": ".text._ZN114_$LT$core..iter..adapters..flatten..FlatMap$LT$I$C$U$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17hb95663661fc489f9E",
+     "destination": "0x5acf660",
+     "bound": false,
+     "resolution": "unbound: no registered node115 window starts at the destination"
+    },
+    {
+     "offset": 66,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "destination": "0x64df480",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0315"
+    },
+    {
+     "offset": 131,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "destination": "0x64df508",
+     "bound": true,
+     "resolution": ".rela.dyn GLOB_DAT memcpy"
+    },
+    {
+     "offset": 189,
+     "type": 4,
+     "addend": -4,
+     "symbol": ".text._ZN114_$LT$core..iter..adapters..flatten..FlatMap$LT$I$C$U$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17hb95663661fc489f9E",
+     "destination": "0x5acf660",
+     "bound": false,
+     "resolution": "unbound: no registered node115 window starts at the destination"
+    },
+    {
+     "offset": 244,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h75fa9f727a1dc25eE",
+     "destination": "0x5963a10",
+     "bound": true,
+     "resolution": "registered window node115-coll-w12-5963a10"
+    },
+    {
+     "offset": 310,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 324,
+     "type": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr335drop_in_place$LT$user_side_flatmap..sided..Sided$LT$core..iter..adapters..flatten..Flatten$LT$core..option..IntoIter$LT$core..iter..adapters..filter_map..FilterMap$LT$alloc..collections..btree..map..IntoIter$LT$u64$C$$LP$$RP$$GT$$C$user_side_flatmap..lookup..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$$GT$$GT$$GT$17h9771470c12c44b77E",
+     "destination": "0x5b1b100",
+     "bound": true,
+     "resolution": "record drop_in_place::<Sided<Flatten<option::IntoIter<FilterMap<btree_map::IntoIter<u64, ()>, _>>>>> of this packet"
+    },
+    {
+     "offset": 349,
+     "type": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr335drop_in_place$LT$user_side_flatmap..sided..Sided$LT$core..iter..adapters..flatten..Flatten$LT$core..option..IntoIter$LT$core..iter..adapters..filter_map..FilterMap$LT$alloc..collections..btree..map..IntoIter$LT$u64$C$$LP$$RP$$GT$$C$user_side_flatmap..lookup..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$$GT$$GT$$GT$17h9771470c12c44b77E",
+     "destination": "0x5b1b100",
+     "bound": true,
+     "resolution": "record drop_in_place::<Sided<Flatten<option::IntoIter<FilterMap<btree_map::IntoIter<u64, ()>, _>>>>> of this packet"
+    },
+    {
+     "offset": 389,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 411,
+     "type": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr335drop_in_place$LT$user_side_flatmap..sided..Sided$LT$core..iter..adapters..flatten..Flatten$LT$core..option..IntoIter$LT$core..iter..adapters..filter_map..FilterMap$LT$alloc..collections..btree..map..IntoIter$LT$u64$C$$LP$$RP$$GT$$C$user_side_flatmap..lookup..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$$GT$$GT$$GT$17h9771470c12c44b77E",
+     "destination": "0x5b1b100",
+     "bound": true,
+     "resolution": "record drop_in_place::<Sided<Flatten<option::IntoIter<FilterMap<btree_map::IntoIter<u64, ()>, _>>>>> of this packet"
+    },
+    {
+     "offset": 434,
+     "type": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr335drop_in_place$LT$user_side_flatmap..sided..Sided$LT$core..iter..adapters..flatten..Flatten$LT$core..option..IntoIter$LT$core..iter..adapters..filter_map..FilterMap$LT$alloc..collections..btree..map..IntoIter$LT$u64$C$$LP$$RP$$GT$$C$user_side_flatmap..lookup..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$$GT$$GT$$GT$17h9771470c12c44b77E",
+     "destination": "0x5b1b100",
+     "bound": true,
+     "resolution": "record drop_in_place::<Sided<Flatten<option::IntoIter<FilterMap<btree_map::IntoIter<u64, ()>, _>>>>> of this packet"
+    },
+    {
+     "offset": 488,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": "0x64df498",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-141e264"
+    },
+    {
+     "offset": 521,
+     "type": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr335drop_in_place$LT$user_side_flatmap..sided..Sided$LT$core..iter..adapters..flatten..Flatten$LT$core..option..IntoIter$LT$core..iter..adapters..filter_map..FilterMap$LT$alloc..collections..btree..map..IntoIter$LT$u64$C$$LP$$RP$$GT$$C$user_side_flatmap..lookup..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$$GT$$GT$$GT$17h9771470c12c44b77E",
+     "destination": "0x5b1b100",
+     "bound": true,
+     "resolution": "record drop_in_place::<Sided<Flatten<option::IntoIter<FilterMap<btree_map::IntoIter<u64, ()>, _>>>>> of this packet"
+    },
+    {
+     "offset": 529,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-1680cab"
+    },
+    {
+     "offset": 557,
+     "type": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr335drop_in_place$LT$user_side_flatmap..sided..Sided$LT$core..iter..adapters..flatten..Flatten$LT$core..option..IntoIter$LT$core..iter..adapters..filter_map..FilterMap$LT$alloc..collections..btree..map..IntoIter$LT$u64$C$$LP$$RP$$GT$$C$user_side_flatmap..lookup..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$$GT$$GT$$GT$17h9771470c12c44b77E",
+     "destination": "0x5b1b100",
+     "bound": true,
+     "resolution": "record drop_in_place::<Sided<Flatten<option::IntoIter<FilterMap<btree_map::IntoIter<u64, ()>, _>>>>> of this packet"
+    },
+    {
+     "offset": 565,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-1680cab"
+    },
+    {
+     "offset": 578,
+     "type": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr521drop_in_place$LT$core..iter..adapters..flatten..FlatMap$LT$alloc..vec..into_iter..IntoIter$LT$$LP$usize$C$$RF$user_side_flatmap..Book$RP$$GT$$C$user_side_flatmap..sided..Sided$LT$core..iter..adapters..flatten..Flatten$LT$core..option..IntoIter$LT$core..iter..adapters..filter_map..FilterMap$LT$alloc..collections..btree..map..IntoIter$LT$u64$C$$LP$$RP$$GT$$C$user_side_flatmap..lookup..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$$GT$$GT$$C$user_side_flatmap..rows..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$17h38edc3e4f0dbc6a6E",
+     "destination": "0x5b0e280",
+     "bound": true,
+     "resolution": "record drop_in_place::<FlatMap<vec::IntoIter<(usize, &Book)>, Sided<..>, _>> of this packet"
+    },
+    {
+     "offset": 586,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-1680cab"
+    },
+    {
+     "offset": 601,
+     "type": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr521drop_in_place$LT$core..iter..adapters..flatten..FlatMap$LT$alloc..vec..into_iter..IntoIter$LT$$LP$usize$C$$RF$user_side_flatmap..Book$RP$$GT$$C$user_side_flatmap..sided..Sided$LT$core..iter..adapters..flatten..Flatten$LT$core..option..IntoIter$LT$core..iter..adapters..filter_map..FilterMap$LT$alloc..collections..btree..map..IntoIter$LT$u64$C$$LP$$RP$$GT$$C$user_side_flatmap..lookup..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$$GT$$GT$$C$user_side_flatmap..rows..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$17h38edc3e4f0dbc6a6E",
+     "destination": "0x5b0e280",
+     "bound": true,
+     "resolution": "record drop_in_place::<FlatMap<vec::IntoIter<(usize, &Book)>, Sided<..>, _>> of this packet"
+    },
+    {
+     "offset": 619,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "bound": true,
+     "resolution": ".plt stub of JUMP_SLOT _Unwind_Resume"
+    },
+    {
+     "offset": 636,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 644,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "bound": true,
+     "resolution": ".plt stub of JUMP_SLOT _Unwind_Resume"
+    },
+    {
+     "offset": 650,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-1680cab"
+    }
+   ]
+  },
+  {
+   "name": "core::iter::adapters::flatten::and_then_or_clear::<Sided<..>, (u64, u64), Sided::next>",
+   "section": ".text._ZN4core4iter8adapters7flatten17and_then_or_clear",
+   "start": 95589328,
+   "end": 95590605,
+   "bytes": 1277,
+   "source_offset": 654,
+   "source_body_sha256": "ba36fe0f75fe98f05f0fce273a1af4f268a311168aafbf85b821aa7f568306ab",
+   "target_body_sha256": "0d910187309fcc9d7f9c0d6be53969cb7ed57ddc1856193e9114ab8599317e9f",
+   "raw_equal_bytes": 1207,
+   "masked_bytes": 76,
+   "unmasked_equal": true,
+   "relocations_bound": 19,
+   "relocations": [
+    {
+     "offset": 57,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17ha54154f6a58bbc67E.llvm.17769193518129402650",
+     "destination": "0x51e1590",
+     "bound": true,
+     "resolution": "registered window node115-w20-sysroot-mono-51e1590"
+    },
+    {
+     "offset": 103,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17ha54154f6a58bbc67E.llvm.17769193518129402650",
+     "destination": "0x51e1590",
+     "bound": true,
+     "resolution": "registered window node115-w20-sysroot-mono-51e1590"
+    },
+    {
+     "offset": 157,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$12get_index_of17h58d90309b74a8883E.llvm.5658991302361929741",
+     "destination": "0x4ef4010",
+     "bound": true,
+     "resolution": "registered window node115-re006-slot-map-4ef4010"
+    },
+    {
+     "offset": 343,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17ha54154f6a58bbc67E.llvm.17769193518129402650",
+     "destination": "0x51e1590",
+     "bound": true,
+     "resolution": "registered window node115-w20-sysroot-mono-51e1590"
+    },
+    {
+     "offset": 492,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17ha54154f6a58bbc67E.llvm.17769193518129402650",
+     "destination": "0x51e1590",
+     "bound": true,
+     "resolution": "registered window node115-w20-sysroot-mono-51e1590"
+    },
+    {
+     "offset": 535,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17ha54154f6a58bbc67E.llvm.17769193518129402650",
+     "destination": "0x51e1590",
+     "bound": true,
+     "resolution": "registered window node115-w20-sysroot-mono-51e1590"
+    },
+    {
+     "offset": 589,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$12get_index_of17h58d90309b74a8883E.llvm.5658991302361929741",
+     "destination": "0x4ef4010",
+     "bound": true,
+     "resolution": "registered window node115-re006-slot-map-4ef4010"
+    },
+    {
+     "offset": 791,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17ha54154f6a58bbc67E.llvm.17769193518129402650",
+     "destination": "0x51e1590",
+     "bound": true,
+     "resolution": "registered window node115-w20-sysroot-mono-51e1590"
+    },
+    {
+     "offset": 831,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17ha54154f6a58bbc67E.llvm.17769193518129402650",
+     "destination": "0x51e1590",
+     "bound": true,
+     "resolution": "registered window node115-w20-sysroot-mono-51e1590"
+    },
+    {
+     "offset": 871,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17ha54154f6a58bbc67E.llvm.17769193518129402650",
+     "destination": "0x51e1590",
+     "bound": true,
+     "resolution": "registered window node115-w20-sysroot-mono-51e1590"
+    },
+    {
+     "offset": 926,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$12get_index_of17h58d90309b74a8883E.llvm.5658991302361929741",
+     "destination": "0x4ef4010",
+     "bound": true,
+     "resolution": "registered window node115-re006-slot-map-4ef4010"
+    },
+    {
+     "offset": 1127,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17ha54154f6a58bbc67E.llvm.17769193518129402650",
+     "destination": "0x51e1590",
+     "bound": true,
+     "resolution": "registered window node115-w20-sysroot-mono-51e1590"
+    },
+    {
+     "offset": 1159,
+     "type": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr335drop_in_place$LT$user_side_flatmap..sided..Sided$LT$core..iter..adapters..flatten..Flatten$LT$core..option..IntoIter$LT$core..iter..adapters..filter_map..FilterMap$LT$alloc..collections..btree..map..IntoIter$LT$u64$C$$LP$$RP$$GT$$C$user_side_flatmap..lookup..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$$GT$$GT$$GT$17h9771470c12c44b77E",
+     "destination": "0x5b1b100",
+     "bound": true,
+     "resolution": "record drop_in_place::<Sided<Flatten<option::IntoIter<FilterMap<btree_map::IntoIter<u64, ()>, _>>>>> of this packet"
+    },
+    {
+     "offset": 1201,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.427cf021cd6308f718531cd1d93e630e.3.llvm.5658991302361929741",
+     "location": {
+      "file": "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+      "line": 762,
+      "col": 26
+     },
+     "destination": "0x649e918",
+     "bound": true,
+     "resolution": "Location /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762:26 (file pointer .rela.dyn RELATIVE)"
+    },
+    {
+     "offset": 1213,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "destination": "0x64df620",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-1680cbf"
+    },
+    {
+     "offset": 1228,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "bound": true,
+     "resolution": ".plt stub of JUMP_SLOT _Unwind_Resume"
+    },
+    {
+     "offset": 1243,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "bound": true,
+     "resolution": ".plt stub of JUMP_SLOT _Unwind_Resume"
+    },
+    {
+     "offset": 1258,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "bound": true,
+     "resolution": ".plt stub of JUMP_SLOT _Unwind_Resume"
+    },
+    {
+     "offset": 1273,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "bound": true,
+     "resolution": ".plt stub of JUMP_SLOT _Unwind_Resume"
+    }
+   ]
+  },
+  {
+   "name": "drop_in_place::<Sided<Flatten<option::IntoIter<FilterMap<btree_map::IntoIter<u64, ()>, _>>>>>",
+   "section": ".text._ZN4core3ptr335drop_in_place$LT$user_side_flatmap..sided..Sided$LT$core..iter..adapters..flatten..Flatten$LT$core..option..IntoIter$LT$core..iter..adapters..filter_map..FilterMap$LT$alloc..collections..btree..map..IntoIter$LT$u64$C$$LP$$RP$$GT$$C$user_side_flatmap..lookup..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$$GT$$GT$$GT$",
+   "start": 95531264,
+   "end": 95531494,
+   "bytes": 230,
+   "source_offset": 1931,
+   "source_body_sha256": "2cc5cff1b1e252648af26dfef63087c052ae40c9634ba2cd27d579d7a16991e6",
+   "target_body_sha256": "8ae2b0744211349a02ef409b24ff7b836d862112d7ba3c11379f067c29bc2b9d",
+   "raw_equal_bytes": 201,
+   "masked_bytes": 32,
+   "unmasked_equal": true,
+   "relocations_bound": 8,
+   "relocations": [
+    {
+     "offset": 55,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17ha54154f6a58bbc67E.llvm.17769193518129402650",
+     "destination": "0x51e1590",
+     "bound": true,
+     "resolution": "registered window node115-w20-sysroot-mono-51e1590"
+    },
+    {
+     "offset": 87,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17ha54154f6a58bbc67E.llvm.17769193518129402650",
+     "destination": "0x51e1590",
+     "bound": true,
+     "resolution": "registered window node115-w20-sysroot-mono-51e1590"
+    },
+    {
+     "offset": 119,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17ha54154f6a58bbc67E.llvm.17769193518129402650",
+     "destination": "0x51e1590",
+     "bound": true,
+     "resolution": "registered window node115-w20-sysroot-mono-51e1590"
+    },
+    {
+     "offset": 167,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17ha54154f6a58bbc67E.llvm.17769193518129402650",
+     "destination": "0x51e1590",
+     "bound": true,
+     "resolution": "registered window node115-w20-sysroot-mono-51e1590"
+    },
+    {
+     "offset": 199,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17ha54154f6a58bbc67E.llvm.17769193518129402650",
+     "destination": "0x51e1590",
+     "bound": true,
+     "resolution": "registered window node115-w20-sysroot-mono-51e1590"
+    },
+    {
+     "offset": 214,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "bound": true,
+     "resolution": ".plt stub of JUMP_SLOT _Unwind_Resume"
+    },
+    {
+     "offset": 220,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-1680cab"
+    },
+    {
+     "offset": 226,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-1680cab"
+    }
+   ]
+  },
+  {
+   "name": "drop_in_place::<FlatMap<vec::IntoIter<(usize, &Book)>, Sided<..>, _>>",
+   "section": ".text._ZN4core3ptr521drop_in_place$LT$core..iter..adapters..flatten..FlatMap$LT$alloc..vec..into_iter..IntoIter$LT$$LP$usize$C$$RF$user_side_flatmap..Book$RP$$GT$$C$user_side_flatmap..sided..Sided$LT$core..iter..adapters..flatten..Flatten$LT$core..option..IntoIter$LT$core..iter..adapters..filter_map..FilterMap$LT$alloc..collections..btree..map..IntoIter$LT$u64$C$$LP$$RP$$GT$$C$user_side_flatmap..lookup..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$$GT$$GT$$C$user_side_flatmap..rows..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$",
+   "start": 95478400,
+   "end": 95478536,
+   "bytes": 136,
+   "source_offset": 2161,
+   "source_body_sha256": "0c2a67e2b8c61603b06b483c1e8e5f0a928a4a6fe2cdd980671c58f9c2e4942a",
+   "target_body_sha256": "085eabb1c4e1efaa64a5cf479a0d1c0808ff038a6bc50feb74186483ee700988",
+   "raw_equal_bytes": 121,
+   "masked_bytes": 24,
+   "unmasked_equal": true,
+   "relocations_bound": 6,
+   "relocations": [
+    {
+     "offset": 39,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 52,
+     "type": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr335drop_in_place$LT$user_side_flatmap..sided..Sided$LT$core..iter..adapters..flatten..Flatten$LT$core..option..IntoIter$LT$core..iter..adapters..filter_map..FilterMap$LT$alloc..collections..btree..map..IntoIter$LT$u64$C$$LP$$RP$$GT$$C$user_side_flatmap..lookup..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$$GT$$GT$$GT$17h9771470c12c44b77E",
+     "destination": "0x5b1b100",
+     "bound": true,
+     "resolution": "record drop_in_place::<Sided<Flatten<option::IntoIter<FilterMap<btree_map::IntoIter<u64, ()>, _>>>>> of this packet"
+    },
+    {
+     "offset": 91,
+     "type": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr335drop_in_place$LT$user_side_flatmap..sided..Sided$LT$core..iter..adapters..flatten..Flatten$LT$core..option..IntoIter$LT$core..iter..adapters..filter_map..FilterMap$LT$alloc..collections..btree..map..IntoIter$LT$u64$C$$LP$$RP$$GT$$C$user_side_flatmap..lookup..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$$GT$$GT$$GT$17h9771470c12c44b77E",
+     "destination": "0x5b1b100",
+     "bound": true,
+     "resolution": "record drop_in_place::<Sided<Flatten<option::IntoIter<FilterMap<btree_map::IntoIter<u64, ()>, _>>>>> of this packet"
+    },
+    {
+     "offset": 118,
+     "type": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr335drop_in_place$LT$user_side_flatmap..sided..Sided$LT$core..iter..adapters..flatten..Flatten$LT$core..option..IntoIter$LT$core..iter..adapters..filter_map..FilterMap$LT$alloc..collections..btree..map..IntoIter$LT$u64$C$$LP$$RP$$GT$$C$user_side_flatmap..lookup..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$$GT$$GT$$GT$17h9771470c12c44b77E",
+     "destination": "0x5b1b100",
+     "bound": true,
+     "resolution": "record drop_in_place::<Sided<Flatten<option::IntoIter<FilterMap<btree_map::IntoIter<u64, ()>, _>>>>> of this packet"
+    },
+    {
+     "offset": 126,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "bound": true,
+     "resolution": ".plt stub of JUMP_SLOT _Unwind_Resume"
+    },
+    {
+     "offset": 132,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-1680cab"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit 0
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+$ diff research/work-items/RE-009-i3910-point-task/build.sh research/work-items/RE-002-node115-part-vendored-crates-13-tokio-cancel-task/build.sh
+5c5
+< t="$PWD/work/point-task-${1:?supply a fresh suffix}"
+---
+> t="$(realpath -m "${1:?usage: build.sh NEW_DIRECTORY}")"
+38c38
+< cargo +1.95.0 rustc --bin block-join --offline --locked --release \
+---
+> cargo +1.95.0 rustc --bin block-join --locked --release \
+40a41
+> nm -S "$t/target/release/block-join" | grep harness11cancel_task
+exit 1
+$ bash research/work-items/RE-002-node115-part-vendored-crates-13-tokio-cancel-task/build.sh WORK/pt   (cargo output: tail -4)
+exit 0
+00000000000a0aa0 0000000000000681 t tokio::runtime::task::raw::poll
+00000000000a1d80 0000000000000233 t _ZN5tokio7runtime4task7harness11cancel_task17h530a09bfebe90e5cE
+00000000000a1fc0 0000000000000223 t _ZN5tokio7runtime4task7harness11cancel_task17hba2ac8e27c85003aE
+00000000000a21f0 000000000000006f t _ZN5tokio7runtime4task7harness11cancel_task17hc6655a0641d4cb6aE
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-tokio-cancel-task/census.py WORK/pt/target/release/deps
+0x2b31de0..0x2b32003 547 bytes, raw-equal 440 relocation fields 26 relocation bytes 107 differing outside relocation fields 0
+raw differences at [34, 35, 36, 37, 38, 39, 40, 77, 78, 79, 80, 86] ...
+exit 0
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-tokio-cancel-task/census.py
+0x2b31de0..0x2b32003 547 bytes, raw-equal 440 relocation fields 26 relocation bytes 107 differing outside relocation fields 0
+raw differences at [34, 35, 36, 37, 38, 39, 40, 77, 78, 79, 80, 86] ...
+exit 0
+--- control: the same body against the target with the three IE->LE opcode bytes unrecorded (kind 22 without relaxation) is refused
+refused: TLSGD/GOTTPOFF sites require a named psABI TLS relaxation
+one flipped code byte at +100: relocation_qualified False
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-tokio-cancel-task/census.py --register
+0x2b31de0..0x2b32003 547 bytes, raw-equal 440 relocation fields 26 relocation bytes 107 differing outside relocation fields 0
+raw differences at [34, 35, 36, 37, 38, 39, 40, 77, 78, 79, 80, 86] ...
+registered node115-vc13-cancel-task-2b31de0 in research/byte-windows/dep-vendored-crates-p13.json
+exit 0
+$ overlaps.py
+149361 windows 0 overlaps
+exit 0

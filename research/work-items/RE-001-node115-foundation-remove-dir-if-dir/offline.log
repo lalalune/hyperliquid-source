@@ -1,0 +1,19 @@
+$ python3 research/work-items/RE-001-node115-foundation-remove-dir-if-dir/replay.py BUILD/rd16
+rd16 length 85 matches
+RE-001-node115-foundation-remove-dir-if-dir a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 1
+window 0x1502770 0x15027c5 bytes 85 outside relocations 73 raw equal 74 relocation fields 3
+referenced functions 2 defined by the build 2 with the body of the compiled function 0
+  0x1500a60 False is_dir
+  0x1561530 False sleep_retry::<(), remove_dir::{closure#0}>
+$ python3 research/work-items/RE-001-node115-foundation-remove-dir-if-dir/replay.py --control BUILD/rdc BUILD/rd1
+control rdc length 59 bytes differing outside relocations 46 first at 0x3
+control rd1 length 59 bytes differing outside relocations 46 first at 0x3
+$ python3 research/work-items/RE-001-node115-foundation-remove-dir-if-dir/replay.py
+RE-001-node115-foundation-remove-dir-if-dir a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 0
+window 0x1502770 0x15027c5 bytes 85 outside relocations 73 raw equal 74 relocation fields 3
+referenced functions 2 defined by the build 2 with the body of the compiled function 0
+  0x1500a60 False is_dir
+  0x1561530 False sleep_retry::<(), remove_dir::{closure#0}>
+$ python3 research/work-items/RE-001-node115-foundation-remove-dir-if-dir/replay.py --callees BUILD/rd16
+callee 0x1500a60 is_dir length 91 target 291 differing outside relocations None
+callee 0x1561530 sleep_retry::<(), remove_dir::{closure#0}> length 1080 target 1080 differing outside relocations 0

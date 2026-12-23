@@ -63,7 +63,8 @@ class AssetsP02Packets(unittest.TestCase):
         # prior_candidate is registry metadata (archived copies the compiled window replaced), not packet output.
         shard = [{k: v for k, v in w.items() if k != "prior_candidate"}
                  for w in json.loads((ROOT / "research/byte-windows/assets-p02.json").read_text())["windows"]]
-        expected = [w for packet in PACKETS for w in json.loads((packet_dir(packet) / "windows.json").read_text())["windows"]]
+        expected = [{k: v for k, v in w.items() if k != "prior_candidate"}
+                    for packet in PACKETS for w in json.loads((packet_dir(packet) / "windows.json").read_text())["windows"]]
         self.assertEqual(shard, sorted(expected, key=lambda w: w["start"]))
 
 

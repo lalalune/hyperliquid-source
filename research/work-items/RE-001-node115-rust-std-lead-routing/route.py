@@ -42,6 +42,7 @@ def scan(data, secs):
             calls[va + i + 5 + rel].append(va + i)
             i = t.find(bytes([op]), i + 1)
     slots = collections.Counter()
+    slotaddr = collections.defaultdict(list)
     got = secs['.got']
     gotslots = collections.defaultdict(list)
     rela = secs['.rela.dyn']
@@ -49,6 +50,7 @@ def scan(data, secs):
         r_off, info, add = struct.unpack_from('<QQq', data, rela[4] + 24 * j)
         if info & 0xffffffff == 8:
             slots[add] += 1
+            slotaddr[add].append(r_off)
             if got[3] <= r_off < got[3] + got[5]:
                 gotslots[r_off].append(add)
     b = np.frombuffer(t, dtype=np.uint8).astype(np.int64)
@@ -62,7 +64,20 @@ def scan(data, secs):
         if t[p - 2] == 0xFF and t[p - 1] in (0x15, 0x25):
             for fn in gotslots.get(int(dest[k]), []):
                 calls[fn].append(va + p - 2)
-    return calls, slots
+    leas = collections.defaultdict(list)
+    rex = (b[:-6] & 0xFB) == 0x48
+    for k in np.nonzero(rex & (b[1:-5] == 0x8D) & ((b[2:-4] & 0xC7) == 0x05))[0]:
+        p = int(k) + 3
+        d, = struct.unpack_from('<i', t, p)
+        leas[va + p + 4 + d].append(va + int(k))
+    vrefs = collections.defaultdict(list)
+    for fn, offs in slotaddr.items():
+        for so in offs:
+            for k in range(0, 9):
+                if so - 8 * k in leas:
+                    vrefs[fn] += [(so - 8 * k, site) for site in leas[so - 8 * k]]
+                    break
+    return calls, slots, vrefs
 
 
 def load_rows():
@@ -85,7 +100,7 @@ def compute():
     if hashlib.sha256(data).hexdigest() != SHA256:
         raise SystemExit('wrong binary')
     secs = elf(data)
-    calls, slots = scan(data, secs)
+    calls, slots, vrefs = scan(data, secs)
     rows, starts = load_rows()
     ws, wst = registry()
 
@@ -97,9 +112,12 @@ def compute():
         i = bisect.bisect_right(wst, x) - 1
         return ws[i] if i >= 0 and x < ws[i][1] else None
 
-    def callers(x):
+    def callers(x, via_vtable=False):
         out = []
-        for site in calls.get(x, []):
+        sites = calls.get(x, [])
+        if via_vtable:
+            sites = [site for _, site in vrefs.get(x, [])]
+        for site in sites:
             r = row(site)
             if r and int(r[0], 16) != x and r not in out:
                 out.append(r)
@@ -117,9 +135,10 @@ def compute():
     for L in [l.rstrip('\n').split('\t') for l in open(LEADS)][1:]:
         x = int(L[0], 16)
         direct = callers(x)
+        vt = [] if direct else callers(x, via_vtable=True)
         found = collections.Counter()
         seen = set([x])
-        frontier = direct
+        frontier = direct or vt
         depth = 0
         while frontier and depth < DEPTH:
             depth += 1
@@ -135,14 +154,15 @@ def compute():
                 else:
                     nxt += callers(a)
             frontier = nxt
-        if not direct:
+        via = ' (via vtable %s referenced from %s)' % (','.join(sorted(set(hex(v) for v, _ in vrefs[x]))), ','.join(r[0] for r in vt)) if vt else ''
+        if not direct and not vt:
             route, basis = 'unresolved', 'no direct caller' + ('; %d data slots' % slots[x] if slots[x] else '')
         elif len(found) == 1:
-            route, basis = next(iter(found)), 'all %d owned callers within depth %d' % (sum(found.values()), DEPTH)
+            route, basis = next(iter(found)), 'all %d owned callers within depth %d' % (sum(found.values()), DEPTH) + via
         elif found:
-            route, basis = 'mixed', ';'.join('%s=%d' % kv for kv in sorted(found.items()))
+            route, basis = 'mixed', ';'.join('%s=%d' % kv for kv in sorted(found.items())) + via
         else:
-            route, basis = 'sysroot', 'callers stay in std, core or alloc within depth %d' % DEPTH
+            route, basis = 'sysroot', 'callers stay in std, core or alloc within depth %d' % DEPTH + via
         lines.append('\t'.join([L[0], L[1], L[2], str(len(direct)), str(slots[x]), route, basis]))
     return '\n'.join(lines) + '\n'
 
@@ -154,7 +174,7 @@ def main():
     a = ap.parse_args()
     if a.callers:
         data = BINARY.read_bytes()
-        calls, slots = scan(data, elf(data))
+        calls, slots, vrefs = scan(data, elf(data))
         rows, starts = load_rows()
         for x in a.callers:
             v = int(x, 16)
@@ -162,6 +182,9 @@ def main():
                 r = rows[bisect.bisect_right(starts, site) - 1]
                 print(x, hex(site), 'in', r[0], r[2], r[5] or '-', r[6])
             print(x, 'data slots', slots[v])
+            for vt, site in vrefs.get(v, []):
+                r = rows[bisect.bisect_right(starts, site) - 1]
+                print(x, 'vtable', hex(vt), 'lea at', hex(site), 'in', r[0], r[2], r[5] or '-', r[6])
         return
     text = compute()
     if a.check:

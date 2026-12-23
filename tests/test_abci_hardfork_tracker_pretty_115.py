@@ -33,7 +33,7 @@ class AbciHardforkTrackerPrettyTests(unittest.TestCase):
 
     def test_windows(self):
         self.assertEqual([(r["start"], r["end"]) for r in self.doc["records"]],
-                         [(0x5af9cf0, 0x5af9e01), (0x5af9e10, 0x5af9f21)])
+                         [(0x5af9cf0, 0x5af9e01), (0x5af9e10, 0x5af9f21), (0x5af9660, 0x5af988d), (0x5af9890, 0x5af9abd)])
         for r, code, target in self.cases():
             result = compare(code, target, r["relocations"])
             self.assertTrue(result["relocation_qualified"], r["id"])
@@ -58,6 +58,8 @@ class AbciHardforkTrackerPrettyTests(unittest.TestCase):
     def test_field_names(self):
         self.assertEqual(self.image.read(0x93eafb, 1), b"q")
         self.assertEqual(self.image.read(0x93e6fc, 1), b"l")
+        self.assertEqual(self.image.read(0x93e8f6, 34), b"trackerqrshighest_quorum_heighthtm")
+        self.assertEqual(self.image.read(0x93e918, 3), b"adu")
 
 
 if __name__ == "__main__":

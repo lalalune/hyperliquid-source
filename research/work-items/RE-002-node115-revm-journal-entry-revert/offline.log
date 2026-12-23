@@ -1,0 +1,26 @@
+$ bash research/work-items/RE-002-node115-revm-journal-entry-revert/exe-control.sh $TMPDIR/exe
+rustc 1.95.0 (59807616e 2026-04-14)
+executable: JournalEntry::revert is 1854 bytes; its thread-local accesses:
+    xor    rax,QWORD PTR fs:0xffffffffffffff80
+    mov    QWORD PTR fs:0xffffffffffffff80,rax
+    movzx  ecx,BYTE PTR [rcx+0x30]
+cdylib: JournalEntry::revert is 1865 bytes; its thread-local accesses:
+    call   4002a0 <__tls_get_addr@plt>
+    xor    rax,QWORD PTR [rcx+0xaa0]
+    mov    QWORD PTR [rcx+0xaa0],rax
+    movzx  ecx,BYTE PTR [rcx+0x30]
+
+$ objdump -d -M intel --no-show-raw-insn --start-address=0x5be3400 --stop-address=0x5be3b49 artifacts/node/115/hl-node (target TLS site)
+    data16 data16 data16 mov rax,QWORD PTR fs:0x0
+    xor    rax,QWORD PTR [rcx-0x578]
+    mov    QWORD PTR [rcx-0x578],rax
+    movzx  ecx,BYTE PTR [rcx+0x30]
+
+$ python3 research/work-items/RE-002-node115-revm-journal-entry-revert/verify.py --rebuild
+PASS 0x5be3400..0x5be3b49: 1865 bytes, 1665 raw-equal, 59 relocations, 1 relaxed TLS sequence(s), 0 other differences
+PASS 1 FDE, 7 controls, rebuilt
+
+== 2026-12-23 re-attribution of 0x5be3340: python3 verify.py --register
+PASS 0x5be3400..0x5be3b49: 1865 bytes, 1665 raw-equal, 59 relocations, 1 relaxed TLS sequence(s), 0 other differences
+PASS 0x5be3340..0x5be33fd: 189 bytes, 174 raw-equal, 4 relocations, 0 relaxed TLS sequence(s), 0 other differences
+PASS 2 FDE, 7 controls
