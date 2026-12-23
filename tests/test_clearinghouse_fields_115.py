@@ -156,5 +156,33 @@ class ClearinghouseFieldsSurrogateRender1815Test(unittest.TestCase):
             with self.assertRaises(ValueError):
                 packet.render(bad)
 
+
+class ClearinghouseFieldsPinnedConstants0345Test(unittest.TestCase):
+    def test_pinned_constants_refused_0345(self):
+        # A rebound field row spelled meta at another
+        # offset, HELPER_CALLS={} skipped the four helper
+        # call checks, PERP_META=() skipped the five
+        # PerpMeta fields, and a rewritten serializer
+        # address/digest was spelled as this binding.
+        names = ('RELATIVE', 'TARGET', 'PACKET', 'SHA256', 'CH_SERIALIZER', 'CH_MATCHER', 'META_SERIALIZER', 'CLEARINGHOUSE', 'HELPER_CALLS', 'UNKNOWN_STORE', 'PERP_META', 'META_CALL')
+        saved = {name: getattr(packet, name) for name in names}
+        try:
+            for field in names:
+                setattr(packet, field, 0)
+                with self.assertRaisesRegex(
+                        ValueError, 'not the pinned value'):
+                    packet.bind(b'')
+                setattr(packet, field, saved[field])
+            del packet.RELATIVE
+            with self.assertRaisesRegex(
+                    ValueError, 'not the pinned value'):
+                packet.bind(b'')
+        finally:
+            for name, value in saved.items():
+                setattr(packet, name, value)
+        self.assertEqual(packet.render({'a': 'x'}),
+                         b'{\n  "a": "x"\n}\n')
+
+
 if __name__ == '__main__':
     unittest.main()
