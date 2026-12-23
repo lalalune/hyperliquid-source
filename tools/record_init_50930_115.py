@@ -74,6 +74,31 @@ def initialize_record(record):
     """
     if type(record) is not bytearray:
         raise TypeError("record must be an exact bytearray")
+    # The write table, record size and rax value are the
+    # routine's pinned constants: a rebound WRITES issued
+    # writes the routine never makes, a shrunken RECORD_SIZE
+    # let a short buffer take partial writes before crashing
+    # raw, and a rebound RETURN_RAX reported a rax the routine
+    # never leaves. Refused before any byte is written; bool
+    # entries cannot alias the exact integer table.
+    writes = globals().get("WRITES")
+    if type(globals().get("RECORD_SIZE")) is not int or \
+            globals().get("RECORD_SIZE") != 0x100 or \
+            type(globals().get("RETURN_RAX")) is not int or \
+            globals().get("RETURN_RAX") != 0x00FFFFFFFFFFFFFF or \
+            type(writes) is not tuple or \
+            any(type(entry) is not tuple or len(entry) != 3 or
+                any(type(part) is not int for part in entry)
+                for entry in writes) or \
+            writes != (
+                (0x00, 8, 0), (0x08, 2, 0), (0x0A, 1, 0),
+                (0x0C, 4, 4), (0x10, 1, 0), (0x18, 16, 0),
+                (0x28, 16, 0), (0x38, 16, 0), (0x48, 8, 0),
+                (0x50, 2, 0x100), (0x58, 8, 0),
+                (0x60, 8, 0x00FFFFFFFFFFFFFF), (0x68, 4, 0),
+                (0x6C, 2, 0), (0x70, 8, 0), (0x78, 4, 0),
+                (0x7C, 2, 0), (0x80, 8, 0), (0xF0, 16, 0)):
+        raise ValueError("record constants are not the pinned writes")
     if len(record) < RECORD_SIZE:
         raise ValueError("record must be at least 0x100 bytes")
     for offset, width, value in WRITES:
