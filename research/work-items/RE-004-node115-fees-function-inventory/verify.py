@@ -5,6 +5,7 @@
 3. Every C row has no panic Location and every direct, address-taken or vtable caller is a counted row.
 4. summary.json totals equal a recount of inventory.tsv.
 5. Negative controls: dropping the B or M row that a C row is called from, or shifting a C row, must fail checks 1 or 3.
+   Without C rows: shifting the start of a seed row (a B or M row, else the first A row) and relabelling a non-seed A row as M must fail.
 """
 import collections, csv, json, sys
 from pathlib import Path
@@ -66,7 +67,7 @@ def main():
         shifted = [dict(r, start_va=hex(int(r['start_va'], 16) + 4)) if r is c else r for r in rows]
         controls['shift_C_start_rejected'] = bool(check(shifted, F, callers))
     else:
-        b = next(r for r in rows if r['set'] in ('B', 'M'))
+        b = next((r for r in rows if r['set'] in ('B', 'M')), None) or next(r for r in rows if r['set'] == 'A')
         shifted = [dict(r, start_va=hex(int(r['start_va'], 16) + 4)) if r is b else r for r in rows]
         controls['shift_seed_start_rejected'] = bool(check(shifted, F, callers))
         a = next(r for r in rows if r['set'] == 'A' and int(r['start_va'], 16) not in SEEDS)
