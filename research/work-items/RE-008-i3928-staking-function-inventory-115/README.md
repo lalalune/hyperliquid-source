@@ -55,9 +55,10 @@ raw-equal, so raw-equal falls from 334 to 252. Eleven windows newly registered a
 (`0x2754580`, `0x36908d0`, `0x36c6ba0`, `0x36c7110`, `0x36c74d0`, `0x3be6b90`, `0x422e0f0`, `0x4d97d30`,
 `0x4d98410`, `0x5612de0`, plus `0x3be68f0`, formerly a library row), and five counted rows moved into A when they were
 registered (`0x3c374e0` and `0x3c3ae00` from M; `0x3d5dfb0`, `0x3d6e9d0` and `0x3daca10` from C). New rows outside A:
-`0x4351520` (C, counted; its note names caller `0x422e0f0`) and `0x2236e50` (rmp-serde, library, not counted). Owner review: 115 rows, 114 keep,
-one open: `0x422e0f0` `has_bridge_quorum` is registered as staking but the owners table names bridge (registered claim);
-it stays where it is until the bridge lead settles it. None of the 16 new A rows is raw-equal in the
+`0x4351520` (C, counted; its note names caller `0x422e0f0`) and `0x2236e50` (rmp-serde, library, not counted). Owner review: 115 rows. The one row the
+first pass left open: `0x422e0f0` `has_bridge_quorum` is registered as staking but the owners table names bridge (registered claim);
+its only caller is the staking `has_quorum` 0x36c7f70, so a new owner_review.py rule (every caller is a registered
+staking window) keeps it: 115 rows, all keep. None of the 16 new A rows is raw-equal in the
 catalogue (15 compared). Earlier, 767. Rerun of 2026-12-22 on main 30cf03250a: five windows registered as staking by
 staking-p01 joined A (`0x3be64e0`, `0x3be66e0` epoch_values MessagePack writers; `0x5aeafe0`, `0x5aeb300` epoch_values
 pretty JSON serializers, the first previously a library row; `0x5363c20` user_to_staking_link2 pretty JSON field). Two
