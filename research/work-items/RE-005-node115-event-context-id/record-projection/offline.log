@@ -1,0 +1,32 @@
+RE-010 #3914 #115
+rustc 1.95.0 (59807616e 2026-04-14)
+0000000000018b70 0000000000000158 t linked::events::log_51fbe10
+0000000000018cd0 000000000000017a t linked::events::log_51fc5d0
+0000000000018e50 0000000000000195 t linked::events::log_51fc750
+00000000000191a0 0000000000000126 t linked::events::record::event_hash
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+e8441908182b2b0935073e4ac830429dca3bb3c0109504b7c7b2a0c2c99d14e8  src/node115-event-context-id/tests/cases.tsv
+076c7902297c3030a01e88347e86891ab2c73d0558ecdbbc1588f1d32ecae2e6  src/node115-event-context-id/ledger_record.rs
+PASS 24576 records, all 256 target scale entries, 8 amounts, 2 tags, 2 flags, 3 layouts
+assertion `left == right` failed
+  left: 4607182418800017408
+ right: 4607182418800017406
+PASS changed first divisor rejected
+debug
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test disabled_before_bounds_and_no_send_on_bad_index ... ok
+test frozen_identifiers_and_defined_writes ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+release
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test disabled_before_bounds_and_no_send_on_bad_index ... ok
+test frozen_identifiers_and_defined_writes ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
