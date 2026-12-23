@@ -66,7 +66,7 @@ def _is_null_pointer(value, name):
 def _snapshot(node):
     """Snapshot one node's slots exactly once, or refuse it."""
     if type(node) is not Node58:
-        raise ValueError("node must be an exact Node58: %r" % (node,))
+        raise ValueError("node must be an exact Node58")
     slots = node.__dict__
     if type(slots) is not dict or set(slots) != {
             "name", "child", "next", "nested"} or any(
@@ -76,7 +76,7 @@ def _snapshot(node):
         return (slots["name"], slots["child"], slots["next"],
                 slots["nested"])
     except KeyError:
-        raise ValueError("node is missing a slot: %r" % (node,))
+        raise ValueError("node is missing a slot")
 
 
 class Node58:
@@ -115,10 +115,10 @@ def _destroy_chain(head, events, seen):
     node = head
     while not _is_null_pointer(node, "next"):
         if type(node) is int:
-            raise ValueError("dangling node pointer: %r" % (node,))
+            raise ValueError("dangling node pointer")
         name, child, next_node, nested = _snapshot(node)
         if id(node) in seen:
-            raise ValueError("cycle: node %r revisited" % (name,))
+            raise ValueError("cycle: node revisited")
         seen.add(id(node))
         if not _is_null_pointer(child, "child"):
             _destroy_chain(child, events, seen)
