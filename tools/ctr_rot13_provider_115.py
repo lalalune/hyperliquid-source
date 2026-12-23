@@ -96,16 +96,35 @@ class SharedPtr:
         return SharedPtr(self.ptr, self.control)
 
     def release(self):
-        """Release one reference; returns True when the control dies."""
+        """Release one reference (0x5d350c0 / 0x5d35070); returns True when the
+        control block itself is destroyed."""
         if self.control is None:
             return False
         use = _exact(self.control.use_count, "use count", 0xFFFFFFFF)
         weak = _exact(self.control.weak_count, "weak count", 0xFFFFFFFF)
-        self.control.weak_count = weak
-        self.control.use_count = (use - 1) & 0xFFFFFFFF
-        if self.control.use_count == 0:
+        # Fast path at 0x5d350c4..0x5d35137: (use_count, weak_count) == (1, 1)
+        # stores qword 0 at +0x08 (zeroing both counts), calls _M_dispose()
+        # (*0x10(%rax)), then tail-jumps _M_destroy() (*0x18(%rax)).
+        if use == 1 and weak == 1:
+            self.control.use_count = 0
+            self.control.weak_count = 0
+            if hasattr(self.control, "dispose"):
+                self.control.dispose()
             self.control.destroy()
             return True
+        # Slow path at 0x5d350e3..0x5d35140: decrement 32-bit use_count; only
+        # when pre-decrement use_count == 1 jump to 0x5d35070, which calls
+        # _M_dispose(), decrements 32-bit weak_count at +0x0c, and calls
+        # _M_destroy() only when pre-decrement weak_count == 1.
+        self.control.weak_count = weak
+        self.control.use_count = (use - 1) & 0xFFFFFFFF
+        if use == 1:
+            if hasattr(self.control, "dispose"):
+                self.control.dispose()
+            self.control.weak_count = (weak - 1) & 0xFFFFFFFF
+            if weak == 1:
+                self.control.destroy()
+                return True
         return False
 
 
@@ -122,6 +141,9 @@ class InplaceRot13Control:
             "block_size": _exact(block_size, "block size"),
         }
         self.destroyed = False
+
+    def dispose(self):
+        self.cipher = None
 
     def destroy(self):
         self.destroyed = True
@@ -208,10 +230,14 @@ def destroy_provider(provider):
             or type(group.get("name")) is not str
             for group in provider.groups):
         raise ValueError("groups must be exact named group dicts")
+    provider.vtable = VTABLE_CTR
     trace.append(("vtable_reset", VTABLE_CTR))
-    if provider.cipher is not None:
+    # 0x5ff6b62..0x5ff6b74 / 0x5ff6eac..0x5ff6ebe / 0x5ff6fb9..0x5ff6fcb /
+    # 0x5ff30c9..0x5ff30d2: load +0x28 control and skip 0x5d350c0 when null.
+    if provider.cipher is not None and provider.cipher.control is not None:
         provider.cipher.release()
         trace.append(("release_cipher_shared_ptr", True))
+    provider.vtable = VTABLE_CONFIG
     trace.append(("vtable_reset", VTABLE_CONFIG))
     for group in provider.groups:
         trace.append(("destroy_group", group["name"]))
@@ -242,10 +268,15 @@ def create_provider_1_test(out_slot):
     wrapper, group = build_rot13_wrapper()
     mine = SharedPtr(wrapper.cipher, wrapper)
     provider = init_provider(mine.copy())
-    mine.release()
     provider.rot13_group = group
     provider.wrapper = wrapper
-    return _replace(out_slot, provider)
+    # 0x5ff6b35..0x5ff6bf7 (0x5ff6a00) and 0x5ff6e7f..0x5ff6f3f (0x5ff6d60):
+    # swap out_slot and destroy the old provider BEFORE calling 0x5d350c0 on
+    # the factory's own shared_ptr (and release on unwind at 0x5ff6c4c/0x5ff706b).
+    try:
+        return _replace(out_slot, provider)
+    finally:
+        mine.release()
 
 
 def ends_with_test(spec):
