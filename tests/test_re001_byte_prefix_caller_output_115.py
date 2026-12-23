@@ -37,5 +37,34 @@ class TestBytePrefixCallerOutput(unittest.TestCase):
             module.extract(b'not the pinned artifact')
 
 
+class TamperedPinnedConstantsTests(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2045(self):
+        # COMMON_COPY={} reported no copy instructions beside the
+        # 32-byte copy effect; a rebound CALLS constant was
+        # reported beside store bytes encoding another value; a
+        # deleted HELPER crashed the census raw.
+        data = module.TARGET.read_bytes()
+        saved = (module.COMMON_COPY, module.CALLS, module.HELPER)
+        try:
+            module.COMMON_COPY = {}
+            with self.assertRaisesRegex(ValueError, 'not the pinned value'):
+                module.extract(data)
+            module.COMMON_COPY = saved[0]
+            module.CALLS = [dict(row) for row in saved[1]]
+            module.CALLS[0]['constant'] = 0
+            with self.assertRaisesRegex(
+                    ValueError, 'does not match the verified store'):
+                module.extract(data)
+            module.CALLS = saved[1]
+            del module.HELPER
+            with self.assertRaisesRegex(ValueError, 'not the pinned value'):
+                module.extract(data)
+        finally:
+            module.COMMON_COPY, module.CALLS, module.HELPER = saved
+        # Intact constants keep the original outcome.
+        with self.assertRaisesRegex(ValueError, 'target digest mismatch'):
+            module.extract(b'not the pinned artifact')
+
+
 if __name__ == '__main__':
     unittest.main()
