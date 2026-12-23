@@ -325,3 +325,24 @@ seeds counted under another component: 0x4816260 risk
   twin of caller 0x1a212f0 risk same extent length True
   call slot 14 of 46 -> 0x183e180 risk visit_seq of the perp clearinghouse's UserState over a byte sequence
 exit 0
+
+=== run 18 (2026-12-23) main: 0a51eee16e
+$ python3 research/work-items/RE-004-node115-fees-function-inventory/inventory.py --write
+   "compared_bytes": 0
+  }
+ },
+ "total_function_windows": {
+  "functions": 418,
+  "bytes": 446118,
+  "compared": 406,
+  "raw_equal": 77,
+  "normalized_only": 329,
+  "compared_bytes": 405387
+ }
+}
+$ verify.py
+ "negative_controls": {
+  "shift_seed_start_rejected": true,
+  "non_seed_as_M_rejected": true
+ }
+}
