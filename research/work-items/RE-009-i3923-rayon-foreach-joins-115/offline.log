@@ -1,0 +1,28 @@
+== two clean builds (compiler, LLVM and result lines of the cargo output)
+$ build.sh $TMPDIR/oa; build.sh $TMPDIR/ob
+rustc 1.95.0 (59807616e 2026-04-14)
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 10.62s
+rustc 1.95.0 (59807616e 2026-04-14)
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 12.66s
+
+$ python3 research/work-items/RE-009-i3923-rayon-foreach-joins-115/census.py --write $TMPDIR/oa $TMPDIR/ob
+2 identical builds; excluded {}
+verified {"checked_data_fields": 21, "locations": 18, "calls": 72, "callees_matching_this_build": 18, "functions": 3, "bytes": 3657, "raw_equal_bytes": 3261, "shapes": 1, "named_callees": 12}
+
+$ python3 research/work-items/RE-009-i3923-rayon-foreach-joins-115/census.py --register
+verified {"checked_data_fields": 21, "locations": 18, "calls": 72, "callees_matching_this_build": 18, "functions": 3, "bytes": 3657, "raw_equal_bytes": 3261, "shapes": 1, "named_callees": 12}
+registered 3 windows, 3657 bytes
+
+$ python3 research/work-items/RE-009-i3923-rayon-foreach-joins-115/census.py
+verified {"checked_data_fields": 21, "locations": 18, "calls": 72, "callees_matching_this_build": 18, "functions": 3, "bytes": 3657, "raw_equal_bytes": 3261, "shapes": 1, "named_callees": 12}
+
+== negative: the same source at codegen-units 4 (scratch scan of every #115 FDE of equal size, relocation-qualified hits only)
+$ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4 cargo build ...; scan
+0
+(count of new qualified hits at codegen-units 4)
+
+$ python3 tools/run_tests.py --only tests/test_rayon_foreach_joins_115.py
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
