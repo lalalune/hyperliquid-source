@@ -775,25 +775,25 @@ def single_item_cases(stream):
         yield Case((Item(NUMERIC, 6), Item(ERROR)), text.encode())
         yield Case((), text.encode(), crit=True)
 
-    _require_fields('lcg', 'main_case', 'single_item_cases')
 
 def raw_cases(scale=1):
+    _require_fields('lcg', 'main_case', 'single_item_cases')
     stream = lcg(0x115)
     yield from single_item_cases(stream)
     for _ in range(11000 * scale):
         yield main_case(stream)
 
-    _require_fields('admissible', 'raw_cases')
 
 def all_cases(scale=1):
+    _require_fields('admissible', 'raw_cases')
     for case in raw_cases(scale):
         if admissible(case):
             yield case
 
 
-    _require_fields('Case', 'FIXED', 'F_MONTH', 'F_YEAR', 'Item', 'LITERAL', 'NUMERIC', 'SPACE', 'admissible', 'word')
 def named_cases():
     """Hand-written item lists shaped like the format strings chrono feeds the interpreter."""
+    _require_fields('Case', 'FIXED', 'F_MONTH', 'F_YEAR', 'Item', 'LITERAL', 'NUMERIC', 'SPACE', 'admissible', 'word')
     year, month, day, hour, minute, second = (Item(NUMERIC, k) for k in (0, 6, 7, 14, 16, 17))
     dash, colon, space, tee = (Item(LITERAL, 0, c) for c in (b"-", b":", b" ", b"T"))
     rows = [
@@ -815,16 +815,16 @@ def named_cases():
 
 
 # ---------------------------------------------------------------- checking
-    _require_fields('hashlib')
 
 def digest(outcome):
+    _require_fields('hashlib')
     if type(outcome) is not tuple:
         raise ValueError('digest requires exact tuple outcome')
     return hashlib.sha256(repr(outcome).encode()).hexdigest()[:12]
 
-    _require_fields('WORD_FIELDS', 'struct')
 
 def classify(case, outcome):
+    _require_fields('WORD_FIELDS', 'struct')
     if outcome[0] == "panic":
         return "panic-" + outcome[1], 0
     blob = outcome[1]
@@ -834,9 +834,9 @@ def classify(case, outcome):
     return "ok", stage
 
 
-    _require_fields('EvidenceError', 'classify', 'digest')
 def check_stream(harness, cases, spec, tally, samples, sample_every, chosen=None, shapes=None):
     """Run each case, compare at once, keep only counts, every `sample_every`-th row and a class-picked subset for the edit controls."""
+    _require_fields('EvidenceError', 'classify', 'digest')
     count = 0
     taken = {}
     for case in cases:
@@ -858,9 +858,9 @@ def check_stream(harness, cases, spec, tally, samples, sample_every, chosen=None
         count += 1
     return count
 
-    _require_fields('EvidenceError', 'Halt', 'struct')
 
 def first_failure(harness, cases, spec):
+    _require_fields('EvidenceError', 'Halt', 'struct')
     for case in cases:
         try:
             if harness.run(case) != spec.run(case):
@@ -869,9 +869,9 @@ def first_failure(harness, cases, spec):
             return case
     return None
 
-    _require_fields('ALL_BODIES', 'cpu')
 
 def edit_rows(image):
+    _require_fields('ALL_BODIES', 'cpu')
     rows = {}
     for target in ALL_BODIES:
         start, end = image.exact_fde(target)
@@ -880,16 +880,16 @@ def edit_rows(image):
 
 
 # ---------------------------------------------------------------- evidence tables read from file bytes
-    _require_fields('U64', 'struct')
 
 def table_targets(image, table, count):
+    _require_fields('U64', 'struct')
     base = image.offset(table)
     return [(table + struct.unpack_from("<i", image.blob, base + 4 * index)[0]) & U64 for index in range(count)]
 
 
-    _require_fields('FIXED_TABLE', 'INTERNAL_TABLE', 'NUMERIC_TABLE', 'TAG_TABLE', 'table_targets')
 def dispatch_rows(image):
     """The four jump tables the interpreter indexes: item tag, numeric kind, fixed kind and internal fixed kind, as relative 32 bit entries."""
+    _require_fields('FIXED_TABLE', 'INTERNAL_TABLE', 'NUMERIC_TABLE', 'TAG_TABLE', 'table_targets')
     rows = []
     for label, table, count in (("tag", TAG_TABLE, 7), ("numeric-kind", NUMERIC_TABLE, 20), ("fixed-kind", FIXED_TABLE, 19), ("internal-fixed-kind", INTERNAL_TABLE, 4)):
         for index, target in enumerate(table_targets(image, table, count)):
@@ -897,9 +897,9 @@ def dispatch_rows(image):
     return rows
 
 
-    _require_fields('FIELD_NAMES', 'SETTERS', 're', 'struct')
 def setter_rows(image):
     """For each setter the record offset of its present flag, found as the first `cmp dword [rdi+disp], 1` (or the byte compare against zero in set_hour12)."""
+    _require_fields('FIELD_NAMES', 'SETTERS', 're', 'struct')
     rows = []
     for target in sorted(SETTERS):
         start, end = image.exact_fde(target)
@@ -923,9 +923,9 @@ def setter_rows(image):
     return rows
 
 
-    _require_fields('ALL_BODIES', 'U64', 're', 'struct')
 def text_calls(image):
     """(call site, callee, kind) for every direct near call or jump in .text and every call through a slot to one of the bodies, by byte patterns."""
+    _require_fields('ALL_BODIES', 'U64', 're', 'struct')
     section = image.named[".text"]
     base, address, size = section["offset"], section["address"], section["size"]
     blob = bytes(image.blob[base:base + size])
@@ -954,9 +954,9 @@ def owner_of(image, va):
     index = max(0, len([s for s in image.starts if s <= va]) - 1)
     return image.starts[index]
 
-    _require_fields('INTERNAL', 'NAMES', 'owner_of', 'text_calls')
 
 def caller_rows(image):
+    _require_fields('INTERNAL', 'NAMES', 'owner_of', 'text_calls')
     rows = []
     for site, target, kind in sorted(text_calls(image)):
         if owner_of(image, site) == INTERNAL and target != INTERNAL or target == INTERNAL:
@@ -964,9 +964,9 @@ def caller_rows(image):
     rows.sort(key=lambda row: (row[1], row[3]))
     return rows
 
-    _require_fields('ALL_BODIES', 'NAMES', 'SLOT_RFC2822', 'SLOT_RFC3339')
 
 def slot_rows(image):
+    _require_fields('ALL_BODIES', 'NAMES', 'SLOT_RFC2822', 'SLOT_RFC3339')
     relative = image.relative()
     rows = []
     for slot, target in sorted(relative.items()):
@@ -976,9 +976,9 @@ def slot_rows(image):
         rows.append(("%#x" % slot, "%#x" % relative[slot], label))
     return rows
 
-    _require_fields('ALL_BODIES', 'NAMES')
 
 def render_functions(image, rows):
+    _require_fields('ALL_BODIES', 'NAMES')
     lines = ["function\tstart\tend\tsize\tinstructions\tconditionals\tcalls"]
     for target in ALL_BODIES:
         start, end = image.exact_fde(target)
@@ -987,9 +987,9 @@ def render_functions(image, rows):
                                  str(sum(1 for row in body if row.op == "jcc")), str(sum(1 for row in body if row.op in ("call", "calli", "jmpi"))))))
     return lines
 
-    _require_fields('ALL_BODIES', 'NAMES')
 
 def render_reach(rows, seen):
+    _require_fields('ALL_BODIES', 'NAMES')
     lines = ["function\tinsns\treached\tunreached\tfirst_unreached"]
     for target in ALL_BODIES:
         body = rows[target]
@@ -999,9 +999,9 @@ def render_reach(rows, seen):
 
 
 # ---------------------------------------------------------------- mutants
-    _require_fields('ALL_BODIES', 'Harness', 'NAMES', 'Spec', 'cpu', 'first_failure')
 
 def run_byte_mutants(image, rows, seen, chosen):
+    _require_fields('ALL_BODIES', 'Harness', 'NAMES', 'Spec', 'cpu', 'first_failure')
     results = []
     spec = Spec()
     for target in ALL_BODIES:
@@ -1014,9 +1014,9 @@ def run_byte_mutants(image, rows, seen, chosen):
                 results.append((NAMES[target], va, kind, "survived", "result unchanged on the subset"))
     return results
 
-    _require_fields('Harness', 'SPEC_MUTANTS', 'Spec')
 
 def spec_mutant_rows(image, cases):
+    _require_fields('Harness', 'SPEC_MUTANTS', 'Spec')
     rows = []
     harness = Harness(image)
     outcomes = [(case, harness.run(case)) for case in cases]
@@ -1030,9 +1030,9 @@ def spec_mutant_rows(image, cases):
         rows.append((name, "detected" if found is not None else "MISSED", found.label() if found is not None else "-"))
     return rows
 
-    _require_fields('Case', 'EvidenceError', 'FIXED', 'Halt', 'Harness', 'INTERNAL', 'Item', 'LITERAL', 'LMONTH', 'MONTH', 'NANOFIX', 'NUMERIC', 'SHA256', 'SLOT_LMONTH', 'SLOT_MONTH', 'SLOT_NANOFIX', 'SLOT_WEEK', 'SLOT_WS_TABLE', 'Spec', 'TAG_TABLE', 'TRIM', 'WEEK', 'hashlib', 'table_targets', 'text_calls')
 
 def structural_rows(image):
+    _require_fields('Case', 'EvidenceError', 'FIXED', 'Halt', 'Harness', 'INTERNAL', 'Item', 'LITERAL', 'LMONTH', 'MONTH', 'NANOFIX', 'NUMERIC', 'SHA256', 'SLOT_LMONTH', 'SLOT_MONTH', 'SLOT_NANOFIX', 'SLOT_WEEK', 'SLOT_WS_TABLE', 'Spec', 'TAG_TABLE', 'TRIM', 'WEEK', 'hashlib', 'table_targets', 'text_calls')
     rows = []
     blob = bytearray(image.blob)
     blob[1000] ^= 1
@@ -1069,9 +1069,9 @@ def structural_rows(image):
 
 
 # ---------------------------------------------------------------- driver
-    _require_fields('Harness', 'Spec', 'all_cases', 'caller_rows', 'check_stream', 'dispatch_rows', 'edit_rows', 'named_cases', 'run_byte_mutants', 'setter_rows', 'slot_rows', 'spec_mutant_rows', 'structural_rows')
 
 def analyse(image, mutate=True):
+    _require_fields('Harness', 'Spec', 'all_cases', 'caller_rows', 'check_stream', 'dispatch_rows', 'edit_rows', 'named_cases', 'run_byte_mutants', 'setter_rows', 'slot_rows', 'spec_mutant_rows', 'structural_rows')
     harness = Harness(image)
     spec = Spec()
     tally, samples = {}, []
@@ -1103,9 +1103,9 @@ def write_lines(path, lines):
         raise ValueError('write_lines requires exact list lines')
     path.write_text("\n".join(lines) + "\n")
 
-    _require_fields('ERROR', 'FIXED', 'FIXED_KINDS', 'LITERAL', 'NUMERIC', 'NUMERIC_KINDS', 'OWNED_LITERAL', 'OWNED_SPACE', 'SPACE')
 
 def first_name(first):
+    _require_fields('ERROR', 'FIXED', 'FIXED_KINDS', 'LITERAL', 'NUMERIC', 'NUMERIC_KINDS', 'OWNED_LITERAL', 'OWNED_SPACE', 'SPACE')
     if type(first) is not tuple:
         raise ValueError('first_name requires exact tuple first')
     tag, sub = first
@@ -1115,9 +1115,9 @@ def first_name(first):
         return "Fixed." + FIXED_KINDS[sub]
     return {LITERAL: "Literal", OWNED_LITERAL: "OwnedLiteral", SPACE: "Space", OWNED_SPACE: "OwnedSpace", ERROR: "Error", 9: "(no items)"}[tag]
 
-    _require_fields('SHA256', 'first_name', 'json', 'render_functions', 'render_reach', 'tsv')
 
 def render(result, image):
+    _require_fields('SHA256', 'first_name', 'json', 'render_functions', 'render_reach', 'tsv')
     files = {}
     files["functions.tsv"] = render_functions(image, result["rows"])
     files["reach.tsv"] = render_reach(result["rows"], result["seen"])
