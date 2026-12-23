@@ -7,28 +7,28 @@
   denominator changes. `total_function_windows` stays null. Partial: this measures the open data work, it closes none.
 
 The identity gate needs the component's data, vtables and relocations as well as its functions.
-[verify.py](verify.py) disassembles all 6,325 registered first-party foundation windows (4,597,766 bytes; component
+[verify.py](verify.py) disassembles all 6,389 registered first-party foundation windows (4,669,591 bytes; component
 `foundation`, no dependency tag) and collects every distinct rip-relative operand target that is not a direct call
-or jump: 3,017 targets. Each is looked up in the data-window registry (`research/data-windows.json` and shards, any
+or jump: 3,070 targets. Each is looked up in the data-window registry (`research/data-windows.json` and shards, any
 component), in the [vtable closure](../RE-001-node115-foundation-vtable-closure/README.md), in the code windows and,
 for `.got` slots, through the slot's `R_X86_64_RELATIVE` value. Numbers below are for the registry on 2026-12-23
 (first run 2026-12-18: 6,015 windows, 2,966 targets, 1,364 covered; see [offline.log](offline.log)), refreshed after
 [RE-001-node115-foundation-expected-vtables](../RE-001-node115-foundation-expected-vtables/README.md) registered 50 `Expected` vtables, and again after
 [RE-001-node115-foundation-single-slot-vtables](../RE-001-node115-foundation-single-slot-vtables/README.md) registered 50 single-method vtables and
 [RE-001-node115-foundation-once-vtables](../RE-001-node115-foundation-once-vtables/README.md) 15 `Once` closure vtables
-(the scanned set is smaller because 64 serde monomorph windows now carry the `vendored-crates` tag), and again on main after the parts registered 101 more foundation windows and other sessions added `.rodata` data windows (open `.rodata` 916 -> 690; vtable-shaped objects not in the vtable list rose 9 -> 17 because the new windows reference them).
+(the scanned set is smaller because 64 serde monomorph windows now carry the `vendored-crates` tag), and again on main after the parts registered 101 more foundation windows and other sessions added `.rodata` data windows (open `.rodata` 916 -> 690; vtable-shaped objects not in the vtable list rose 9 -> 17 because the new windows reference them). Last refresh 2026-12-23 (run 16) after main registered 64 more foundation windows, after [RE-001-node115-foundation-empty-hash-tables](../RE-001-node115-foundation-empty-hash-tables/README.md) registered six empty `HashMap` tables (two rows each: start and +16 half, the +16 half was counted as vtable-shaped), and after the once-vtables packet took four more `Once` closure vtables (15 -> 19): vtable-shaped 17 -> 9, total open 856 -> 872 (`.rodata` open rose 690 -> 722 with the new referrers).
 
 ## Result
 
 | Section | Covered | How | Open |
 | --- | ---: | --- | ---: |
-| `.rodata` | 1,062 | registered data window | 690 |
-| `.data.rel.ro` | 902 | registered data window (867) or listed foundation vtable (35) | 110 |
-| `.got` | 88 | slot holds the address of a registered code window | 13 |
-| `.text` | 109 | registered code window | 2 |
+| `.rodata` | 1,066 | registered data window | 722 |
+| `.data.rel.ro` | 932 | registered data window (897) or listed foundation vtable (35) | 92 |
+| `.got` | 89 | slot holds the address of a registered code window | 15 |
+| `.text` | 111 | registered code window | 2 |
 | `.data` | 0 | | 36 |
 | `.bss` | 0 | | 5 |
-| total | 2,161 | | 856 |
+| total | 2,198 | | 872 |
 
 All panic `Location` targets are now covered: the 247 `base/src` records by
 [RE-001-node115-foundation-base-src-locations](../RE-001-node115-foundation-base-src-locations/README.md) and the 157
@@ -38,20 +38,20 @@ Open targets by kind (`open_by_kind` in [summary.json](summary.json)):
 
 | Kind | Targets |
 | --- | ---: |
-| `.rodata` starting with eight printable bytes (log templates, messages, field names) | 473 |
-| `.rodata` other bytes (tables, constants) | 217 |
-| `.data.rel.ro` vtable-shaped (zero drop word, relocated word at +24), not in the vtable list | 17 |
+| `.rodata` starting with eight printable bytes (log templates, messages, field names) | 489 |
+| `.rodata` other bytes (tables, constants) | 233 |
+| `.data.rel.ro` vtable-shaped (zero drop word, relocated word at +24), not in the vtable list | 9 |
 | `.data.rel.ro` array of `&str` | 52 |
-| `.data.rel.ro` other pointer-and-length words | 33 |
-| `.data.rel.ro` other (pointer arrays 3, unrelocated words 5) | 8 |
-| `.got` slot holding unregistered code | 9 |
+| `.data.rel.ro` other pointer-and-length words | 27 |
+| `.data.rel.ro` other (pointer arrays) | 4 |
+| `.got` slot holding unregistered code | 11 |
 | `.got` slot with a dynamic-symbol relocation | 4 |
 | `.data` / `.bss` statics | 36 / 5 |
 | `.text` address of unregistered code | 2 |
 
 Examples: `0x4315c3` and `0x432625` hold `... SingletonSet could not register ...` and
 `... Error updating FileModTimeTracker for ...`; panic Location `0x63f8d58` (std `sync/once.rs`) is used by
-`node115-i3906-liner-new-14c3b30`; `.got` slot `0x64df4a0` is used by 654 foundation windows. Full list:
+`node115-i3906-liner-new-14c3b30`; `.got` slot `0x64df4a0` is used by 674 foundation windows. Full list:
 [refs.tsv](refs.tsv) (target, section, status, kind, covering id, number of referring windows, first referrer).
 
 ## What this does not show
