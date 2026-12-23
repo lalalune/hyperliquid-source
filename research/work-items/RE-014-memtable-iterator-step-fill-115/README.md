@@ -70,9 +70,9 @@ Dispatch: the +0x38 slot of the object at this+0x00 is compared
 against the relocated GOT slot 0x64ed7e0 (value 0x5f08600, the known
 step implementation, 391 bytes, excerpted whole). Unequal calls the
 slot with (this) and rejoins at the shared predicate check,
-skipping the perf block and the inline inner advance — the called
-slot performs the step itself, so valid and status arrive preset by
-it. Equal runs the perf block, then the inline inner advance.
+skipping the perf block, inline inner advance and width test.
+The called slot supplies validity and status. Equal runs the perf
+block, then the inline inner advance and width test.
 
 Perf (dispatch-equal path only): the perf_level GLOB_DAT slot
 0x64ed2b0 gates only the TLS getter calls; when the TLS perf byte
@@ -85,36 +85,27 @@ Inner advance: the object at this+0x50 is advanced through its
 to this+0x58 (valid). Its +0x18 virtual supplies the buffer used by
 the reader and by the default-provider inline parse.
 
-Predicate gate: the +0x10 slot of the object at this+0x00 is
-compared against the known predicate 0x5f04de0 (20 bytes). Unknown
-predicate True continues, False returns False — the same direction
-the seek-loop packet verified for node #115. Width (this+0x60)
-decides the arm:
+The predicate check compares the +0x10 slot against 0x5f04de0.
+Only the inline step reads width at this+0x60. Zero width joins
+the shared check at 0x5f08812, as does the step override.
 
-- Width nonzero: known predicate plus valid True runs the reader;
-  known predicate plus valid False returns False at once; unknown
-  predicate True runs the reader; unknown predicate False rejoins
-  the shared check, which calls the predicate a second time and
-  returns False unless that call is True (in which case it goes
-  straight to the provider, skipping the reader).
-- Width zero: the reader is skipped. Known predicate goes to the
-  fill gate; unknown predicate True goes to the provider gate;
-  unknown predicate False returns False at once.
+For nonzero width, the known predicate requires both a valid inner
+and a zero status byte at this+0x68 before entering the reader.
+Either failure returns False. A virtual predicate instead selects
+the reader on True or rejoins the shared check on False.
 
-Reader: called with (stack record, inner +0x18 buffer, width
-this+0x60, flag 0) at 0x5f0896f, installing code -> this+0x68,
-subcode -> this+0x6c, detail -> this+0x70; the previous detail is
-freed with array delete AFTER the install. Code zero rejoins the
-shared check and proceeds to the fill gate; code nonzero is
-reported at level 3 via 0x5fceda0 with context this+0x78, format
-`[%s:538] In MemtableIterator: %s`, file `db/memtable.cc`, detail
-this+0x70, then rejoins the shared check, whose fill gate fails on
-the nonzero code — so a reader failure reports once and returns
-False.
+The reader call at 0x5f0896f receives the stack record, inner +0x18
+buffer, width and zero. The caller installs the first dword at
+this+0x68, the following word at this+0x6c and detail at this+0x70,
+then frees the old detail if present. A nonzero low status byte
+triggers a level 3 report through 0x5fceda0 with context this+0x78,
+format `[%s:538] In MemtableIterator: %s`, file `db/memtable.cc`
+and detail this+0x70. Both paths rejoin the shared predicate check.
 
-Fill gate: valid nonzero AND code zero, else return False. On the
-unknown-predicate path the +0x10 virtual is called again here and
-must be True.
+The shared check reloads the predicate slot. The known predicate
+tests validity and the low status byte again. The virtual predicate
+alone chooses whether to enter the provider gate. See the
+[conditional path comparison](re001-18083-buffer-dispatch/README.md).
 
 Provider gate: the +0x50 slot of the object at this+0x00 is
 compared against the relocated GOT slot 0x64ed7b0 (value 0x5f05e10,
@@ -127,10 +118,8 @@ past the varint. Unequal calls the +0x50 slot with (this) and its
 (pointer, length) return is the filled slice. Either way out+0x10
 is set to 0x100 and the function returns True.
 
-Return values: True when a key was filled into out_slice, False
-when no key is available — predicate False, valid False, fill
-gate failed, or the reader installed a nonzero code (after
-reporting).
+A successful fill returns True. A failed known-predicate gate or
+a False result from the shared virtual predicate returns False.
 
 ## Unresolved
 

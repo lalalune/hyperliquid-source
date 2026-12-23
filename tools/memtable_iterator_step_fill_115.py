@@ -99,11 +99,14 @@ class StepFill:
       inner_valid(): the inner +0x10 virtual; returns a bool.
       predicate(): the +0x10 virtual when it is not the known one;
         returns a bool.
-      reader(): installs a status; returns (code, subcode, detail).
-      report(): the levelled report on a nonzero reader code.
+      reader(): includes the input buffer fetch at 0x5f08961 and
+        returns (code dword, subcode word, detail). Only the low
+        byte of the code dword controls the report and fill gates.
+      report(): the levelled report on a nonzero reader code byte.
       provider(): the +0x50 slot when it is not the default one;
         returns (pointer, length).
-      default_buffer(): the inner +0x18 buffer for the inline parse.
+      default_buffer(): the inner +0x18 call at 0x5f08851 for the
+        inline parse, separate from the reader's input fetch.
     Fixed inputs: known_step (bool), predicate_known (bool),
     provider_default (bool), width (this+0x60), perf_byte (the TLS
     perf byte), plus counters for the perf block.
@@ -133,7 +136,7 @@ class StepFill:
                 "initial_status must be a (code, subcode, detail) triple")
         _code, _sub, _detail = _status
         self.status = (_exact(_code, "status code", 0xFFFFFFFF),
-                       _exact(_sub, "status subcode", 0xFFFFFFFF),
+                       _exact(_sub, "status subcode", 0xFFFF),
                        _detail)
         self.valid = _flag(kw.get("initial_valid", False), "initial_valid")
         self.cfg = kw
@@ -183,41 +186,25 @@ class StepFill:
                     perf_counter() + 1) & ((1 << 64) - 1)
             self._call("inner_advance")
             self.valid = _flag(self._call("inner_valid"), "inner_valid")
-        width = _exact(cfg.get("width", 0), "width")
-        if width:
-            if _flag(cfg.get("predicate_known", True), "predicate_known"):
-                if not self.valid:
-                    return False, None
-                self._reader()
-            else:
-                pred = _flag(self._call("predicate"), "predicate")
-                if not pred:
-                    # Rejoin the shared check: the predicate is
-                    # called a second time and must be True.
-                    if not _flag(self._call("predicate"), "predicate"):
+            # Only the inline step tests width (0x5f08802). The
+            # override jumps straight to the shared check at 0x5f08812.
+            if _exact(cfg.get("width", 0), "width"):
+                if _flag(cfg.get("predicate_known", True), "predicate_known"):
+                    if not self.valid or self.status[0] & 0xFF:
                         return False, None
-                    return self._provider()
-                if not self.valid:
-                    return False, None
-                self._reader()
-            # After the reader: shared check, then the fill gate.
-            if _flag(cfg.get("predicate_known", True), "predicate_known"):
-                if not (self.valid and self.status[0] == 0):
-                    return False, None
-            else:
-                if not _flag(self._call("predicate"), "predicate"):
-                    return False, None
-                if not (self.valid and self.status[0] == 0):
-                    return False, None
-            return self._provider()
-        # Width zero: no reader. Known predicate -> fill gate;
-        # unknown predicate True -> provider, False -> False.
+                    self._reader()
+                elif _flag(self._call("predicate"), "predicate"):
+                    # True jumps straight to 0x5f0895a. False rejoins
+                    # the shared predicate check without reading.
+                    self._reader()
+        # At 0x5f08819 the predicate slot is loaded again. The virtual
+        # predicate's True edge reaches the provider without the two
+        # byte comparisons used by the known predicate.
         if _flag(cfg.get("predicate_known", True), "predicate_known"):
-            if not (self.valid and self.status[0] == 0):
+            if not self.valid or self.status[0] & 0xFF:
                 return False, None
-        else:
-            if not _flag(self._call("predicate"), "predicate"):
-                return False, None
+        elif not _flag(self._call("predicate"), "predicate"):
+            return False, None
         return self._provider()
 
     def _reader(self):
@@ -226,24 +213,21 @@ class StepFill:
             raise ValueError(
                 "reader must return a (code, subcode, detail) triple")
         code, sub, detail = result
-        # Status code/subcode are dwords, validated before the
-        # status slot is overwritten or a report fires.
+        # Copy the dword and word at 0x5f08986 and 0x5f0898e.
+        # Validate both before installing the new status.
         code = _exact(code, "status code", 0xFFFFFFFF)
-        sub = _exact(sub, "status subcode", 0xFFFFFFFF)
+        sub = _exact(sub, "status subcode", 0xFFFF)
         old_detail = self.status[2]
         self.status = (code, sub, detail)
         if old_detail is not None:
             self.events.append("free_old_detail")
-        if code != 0:
+        if code & 0xFF:
             self._call("report")
             self.reported.append(detail)
 
     def _provider(self):
         if _flag(self.cfg.get("provider_default", True), "provider_default"):
-            default_buffer = self.cfg.get("default_buffer")
-            if not callable(default_buffer):
-                raise ValueError("default_buffer callee is required")
-            buf = default_buffer()
+            buf = self._call("default_buffer")
             offset, length = parse_length_prefix(buf)
             out = (offset, length, 0x100)
         else:
