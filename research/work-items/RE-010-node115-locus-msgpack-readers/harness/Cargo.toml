@@ -5,6 +5,9 @@ edition = "2021"
 license = "MIT"
 publish = false
 
+[features]
+fees_drop_known = ["state_shell/fees_drop_known"]
+
 [dependencies]
 tikv-jemallocator = "=0.6.0"
 state_shell = { path = "shell" }

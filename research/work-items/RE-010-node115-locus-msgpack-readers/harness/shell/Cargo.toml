@@ -5,6 +5,10 @@ edition = "2021"
 license = "MIT"
 publish = false
 
+[features]
+# The drop glue of the fee tracker is made of parts that the link phase imports.
+fees_drop_known = []
+
 [dependencies]
 serde = { version = "=1.0.228", features = ["derive"] }
 serde_core = "=1.0.228"

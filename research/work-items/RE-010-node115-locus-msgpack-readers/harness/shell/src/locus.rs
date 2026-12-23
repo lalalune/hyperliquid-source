@@ -7,7 +7,10 @@ use std::num::NonZeroI32;
 // Nested records: size, alignment, first word and drop are those of the node, the other fields are not modelled.
 #[derive(De, Clone, Copy)] #[repr(C)] pub struct Context { pub tx_index: Option<u64>, pub rest: Fill<14> }
 owning_record!(SpotClearinghouse, Option<u64>, 174);
+#[cfg(not(feature = "fees_drop_known"))]
 owning_record!(FeeTracker, Cap, 33);
+#[cfg(feature = "fees_drop_known")]
+#[derive(De)] #[repr(C)] pub struct FeeTracker { pub first: Cap, pub a: L1Map<u64, Fill<22>>, pub b: SeqMap<u64, Fill<4>>, pub c: L1Map<User, BoleRow>, pub rest: Fill<30> }
 #[derive(De)] #[repr(C)] pub struct BolePool { pub first: Option<u64>, pub pmv: L1Map<u64, Fill<22>>, pub r: SeqMap<u64, Fill<4>>, pub u: L1Map<User, BoleRow>, pub rest: Fill<23> }
 #[derive(De)] #[repr(C)] pub struct BoleRow { pub list: Vec<u64>, pub rest: Fill<4> }
 owning_record!(ClsItem, u64, 147);
