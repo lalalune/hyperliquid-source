@@ -709,6 +709,12 @@ ANCHORS = (
 )
 
 def build(out_dir):
+    if not (type(out_dir) is str or isinstance(out_dir, pathlib.Path)) or not str(out_dir):
+        raise ToolError("build requires an exact out_dir path")
+    try:
+        str(out_dir).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ToolError("build requires an exact out_dir path")
     img = new_image()
     tab = derive_tables(img)
     for name, start in FUNCTIONS:
@@ -765,6 +771,12 @@ def tsv(path, header, rows):
 
 
 def write_outputs(out, img, tab, stats, samples, control_rows, cases, controls, detected):
+    if not isinstance(out, pathlib.Path) or not str(out):
+        raise ToolError("write_outputs requires an exact out path")
+    try:
+        str(out).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ToolError("write_outputs requires an exact out path")
     out.mkdir(parents=True, exist_ok=True)
     tsv(out / "functions.tsv", ("role", "entry", "fde_start", "fde_end", "length", "sha256"), function_rows(img))
     tsv(out / "tables.tsv", ("table", "index", "bytes_value", "expected_value", "match"), table_rows(img, tab))
@@ -778,6 +790,14 @@ def write_outputs(out, img, tab, stats, samples, control_rows, cases, controls, 
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise ToolError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ToolError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, help="evidence folder to (re)generate")
     args = parser.parse_args(argv)
