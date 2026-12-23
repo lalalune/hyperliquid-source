@@ -58,6 +58,29 @@ DELETE_CALLEE = 0x63F0D80
 
 MASK64 = (1 << 64) - 1
 
+def _pinned(name, expected):
+    # DESTROY_CALLEE/DELETE_CALLEE are the member
+    # destroy 0x5d8d820 and operator delete
+    # 0x63f0d80 the events stand for,
+    # MEMBER_DELETE_SIZE the 0x290 member delete,
+    # ELEMENT_STRIDE the 0x30 array element stride
+    # and MASK64 the qword mask: rebound, the
+    # member delete spelled another size or a
+    # capacity+1/count was masked at another
+    # width.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('DESTROY_CALLEE', 0x5D8D820)
+    _pinned('MEMBER_DELETE_SIZE', 0x290)
+    _pinned('ELEMENT_STRIDE', 0x30)
+    _pinned('DELETE_CALLEE', 0x63F0D80)
+    _pinned('MASK64', (1 << 64) - 1)
+
+
+
 
 def _qword(name, value):
     """Read a field at native qword width (exact integers only).
@@ -189,6 +212,7 @@ def teardown_composite(obj):
     with no null check; a nonzero first count with no first
     buffer, or a second buffer size without a second buffer,
     likewise raises instead of inventing a layout."""
+    _pinned_constants()
     if type(obj) is not CompositeObject:
         raise ValueError("null object" if obj is None
                          else "not a CompositeObject")
