@@ -22,25 +22,25 @@ Yes for a non-validator, no for a validator. That packet said "ends the process"
    `exit(1)`.
 3. **The argument.** The startup future `0x2af0660` sets it to 1 in mode 2, which is
    [`run-non-validator`](../RE-012-node115-nonvalidator-mode2-startup-route/README.md). The other startup `0x2b41b70`
-   sets it to 0. `verify.py` pins the 11 instructions that carry the byte. The twin startup `0x2cbbbe0` was not
-   followed.
+   sets it to 0. `verify.py` pins the 11 instructions that carry the byte. The twin startup `0x2cbbbe0` does
+   [the same](../RE-012-i11360-apply-worker-exit/README.md).
 
 ## What the node does now
 
 `hl-node run-non-validator` prints the panic text, then
-`WARN tokio_spawn_forever crashing process name=nv_stream_forward_client_blocks:` and `Err(RecvError(()))`, goes on
-for 20 s, and exits with status 1. Before, only the stream stopped. Other subcommands still only stop the stream.
+`WARN tokio_spawn_forever crashing process name=nv_stream_forward_client_blocks:` and a report of the panic, goes on
+for 20 s, and exits with status 1. An earlier version printed `Err(RecvError(()))` instead of the report, which was
+wrong. See the [correction](../RE-012-i11360-apply-worker-exit/README.md#correction). Before, only the stream stopped. Other subcommands still only stop the stream.
 
-The test `live_stream_exit` starts two processes and sends each one block over a real loopback stream. Both print the
-expected lines and exit with status 1 after 20 s.
+The test `live_stream_exit` starts a process for each of the two panics and sends it one block over a real loopback
+stream. Both print the expected lines and exit with status 1 after 20 s.
 
 ## What was checked
 
 14 cases: the startup byte in mode 2, both values of the argument, 7 round ranges and 4 hard fork pairs. The two cold
 calls give the texts and source positions. 4 byte patches each change a result.
 
-Still different: #115 has a second watched task, `nv_stream_apply_execution_state`. Here a block that cannot be
-applied stops the stream only.
+A block that cannot be applied is the subject of the [next packet](../RE-012-i11360-apply-worker-exit/README.md).
 
 ## Reproduce
 
@@ -52,7 +52,3 @@ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --t
 ```
 
 [offline.log](offline.log) has the output.
-
-## Next
-
-Which failures end `nv_stream_apply_execution_state` (`0x5a820d0`).

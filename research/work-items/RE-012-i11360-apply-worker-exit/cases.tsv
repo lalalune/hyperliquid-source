@@ -1,0 +1,48 @@
+part	input	result
+receive	0	return
+receive	1	input
+parent	8, expected 8	apply
+parent	7, expected 8	panic
+parent	9, expected 8	panic
+parent	0, expected 0	apply
+parent	18446744073709551615, expected 0	panic
+parent	0, expected 18446744073709551615	panic
+pause	0	next
+pause	1	sleep 10000000000 s, clock 1
+freeze	height 7, freeze None	pause=0
+freeze	height 7, freeze 8	pause=0
+freeze	height 7, freeze 7	pause=1
+freeze	height 7, freeze 6	panic
+freeze	height 0, freeze 0	pause=1
+freeze	height 18446744073709551615, freeze 18446744073709551615	pause=1
+freeze	height 18446744073709551615, freeze 0	panic
+before	-	run
+before	freeze=8	run
+before	freeze=7	frozen
+before	freeze=6	freeze passed
+before	round=8	round order
+before	round=7	round order
+before	round=20	run
+before	state_round=7	state round
+before	state_time=6	state time
+before	header=2	action count
+before	chain=2	features
+before	freeze=7 round=8	frozen
+before	round=8 state_round=7	round order
+before	state_round=7 state_time=6	state round
+twin	mode 0	shared startup 0x2b41b70
+twin	mode 1	shared startup 0x2b41b70
+twin	mode 2	0x5a81ed0 with 1
+twin	mode 3	shared startup 0x2b41b70
+panic	parent	left == right	node/src/node.rs:367:25
+panic	freeze after a block	assertion failed: freeze_height >= self.locus.context.height()	l1/src/exchange/exchange.rs:607:17
+panic	freeze passed	assertion failed: freeze_height >= self.locus.context.height()	l1/src/exchange/exchange.rs:607:17
+panic	frozen	assertion failed: !self.state.is_frozen()	l1/src/abci/engine.rs:168:13
+panic	round order	assertion failed: round > parent_round	l1/src/abci/engine.rs:169:13
+panic	state round	left == right	l1/src/abci/engine.rs:170:13
+panic	state time	left == right	l1/src/abci/engine.rs:171:13
+panic	action count	left == right	l1/src/abci/engine.rs:172:13
+panic	features	assertion failed: features_ok	l1/src/abci/engine.rs:175:17
+text	task report	\x1atokio_spawn_forever error \xc0
+text	join error	\x05task \xc0\x17 panicked with message \xc0
+text	task name for the join	initial_slow_state_for_join

@@ -25,3 +25,10 @@ test a_split_stream_brings_transactions_first_and_is_passed_on ... FAILED
 thread 'a_split_stream_brings_transactions_first_and_is_passed_on' (514259) panicked at tests/live_stream_processes.rs:197:13:
 assertion `left == right` failed: split
 test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.67s
+# parallel runs of the whole test binary live_stream_processes, 8 at a time, 16 cores
+main at 6994357f94: 7 of 80 failed, all at the greeting after the settings changed
+with the later file time only: 2 of 80 failed, both on an old block sent to a new peer
+with the relay before the report as well: 0 of 80 failed
+# controls: 8 runs each of the first test
+same second forced for both files: 8 of 8 failed
+300 ms between report and relay: 8 of 8 failed in the old order, 0 of 8 in the new order

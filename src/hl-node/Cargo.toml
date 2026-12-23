@@ -39,7 +39,7 @@ node115-locus-scalar-root = { path = "../node115-locus-scalar-root" }
 node115-assets = { path = "../node115-assets" }
 # Long-lived tasks end through the #115 supervision path (RE-012-worker-completion-115).
 node115-base = { path = "../node115-base", features = ["tokio-supervision"] }
-tokio = { version = "=1.53.1", default-features = false, features = ["rt", "rt-multi-thread", "time"] }
+tokio = { version = "=1.53.1", default-features = false, features = ["rt", "rt-multi-thread", "sync", "time"] }
 node115-certificate-caller = { path = "../node115-certificate-caller" }
 node115-cli-validators = { path = "../node115-cli-validators" }
 node115-client-block-success = { path = "../node115-client-block-success" }

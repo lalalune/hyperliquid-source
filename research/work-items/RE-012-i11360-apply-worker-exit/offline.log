@@ -1,0 +1,24 @@
+# offline checks on Linux x86_64, Python 3.12.3, rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B verify.py
+control round_check: 6 of 35 cases change
+control closed_queue: 2 of 35 cases change
+control pause_test: 2 of 35 cases change
+control pause_time: 1 of 35 cases change
+control freeze_reached: 4 of 35 cases change
+control freeze_passed: 3 of 35 cases change
+control frozen_state: 3 of 35 cases change
+control round_order: 2 of 35 cases change
+control twin_flag: 1 of 35 cases change
+control twin_mode: 2 of 35 cases change
+control state_round: 8 of 35 cases change
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cases=35 constants=12 carry_instructions=19 calls=7 functions=11 controls=11
+$ cargo test --offline --locked --test live_stream_exit
+     Running tests/live_stream_exit.rs
+running 1 test
+test a_broken_stream_or_a_block_that_cannot_be_applied_ends_the_process ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.37s
+$ cargo test --offline --locked --features fault-injection --test supervised_follower_fault
+running 1 test
+test an_ended_follower_warns_waits_twenty_seconds_and_exits_1 ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.24s

@@ -26,8 +26,8 @@ use crate::http_server::{HttpServerConfig, LocalHttpServer};
 use crate::loopback_sync::{self, Follower};
 
 const LOCK_FILE: &str = "hl-node.lock";
-/// Our name for the loopback block follower; it is not a #115 service name.
-pub const FOLLOWER_THREAD: &str = "loopback follower";
+/// The #115 thread that applies blocks, `0x5a6e1e0`. Here it also asks the peers.
+pub const FOLLOWER_THREAD: &str = "node handle client blocks";
 
 pub struct OfflineNode {
     pub chain: ChainName,
@@ -66,6 +66,13 @@ impl OfflineNode {
         let (chain, height, root) =
             (engine.chain_display(), engine.latest_height(), engine.abci_state_root_hex());
         let engine = Arc::new(RwLock::new(engine));
+        // For the tasks and threads whose end is the end of the node.
+        let runtime = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(1)
+            .enable_time()
+            .build()
+            .map_err(|e| format!("cannot start the task runtime: {e}"))?;
+        let _runtime = runtime.enter();
         let mut follower = Follower::new(Arc::clone(&engine), self.loopback_peers.clone());
         if let Some(ip) = self.loopback_listen {
             let relay = loopback_sync::serve(ip, &engine)?;
@@ -111,12 +118,6 @@ impl OfflineNode {
         }
         // A long-lived thread that ends is handled as #115 thread_spawn_forever
         // (RE-012-worker-completion-115): a warning, 20 s, then exit status 1.
-        let runtime = tokio::runtime::Builder::new_multi_thread()
-            .worker_threads(1)
-            .enable_time()
-            .build()
-            .map_err(|e| format!("cannot start the task runtime: {e}"))?;
-        let _runtime = runtime.enter();
         node115_base::supervision::spawn_thread(
             FOLLOWER_THREAD,
             Box::new(move || {

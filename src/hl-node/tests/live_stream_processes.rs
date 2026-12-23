@@ -7,6 +7,7 @@
 
 use std::io::{Read, Write};
 use std::net::{IpAddr, SocketAddrV4, TcpListener, TcpStream};
+use std::path::Path;
 use std::sync::mpsc::{Receiver, channel};
 use std::sync::{Arc, RwLock};
 use std::thread;
@@ -99,7 +100,17 @@ fn configure(dir: &Dir, root: u8, split: bool) {
         r#"{{"root_node_ips":[{{"Ip":"{}"}}],"try_new_peers":false,"chain":"Testnet","reserved_peer_ips":[],"split_client_blocks":{split}}}"#,
         ip(root)
     );
-    std::fs::write(dir.0.join("override_gossip_config.json"), text).unwrap();
+    let path = dir.0.join("override_gossip_config.json");
+    let modified = |path: &Path| std::fs::metadata(path).and_then(|file| file.modified());
+    let before = modified(&path);
+    std::fs::write(&path, text).unwrap();
+    // #115 reads the time of the file in whole seconds and wants a later one
+    // (`0x15027d0`, `0x57d3009`). It never sees a second change in the same second.
+    if let Ok(before) = before {
+        let later = before + Duration::from_secs(1);
+        let file = std::fs::File::options().append(true).open(&path).unwrap();
+        file.set_modified(later.max(modified(&path).unwrap())).unwrap();
+    }
 }
 
 #[test]

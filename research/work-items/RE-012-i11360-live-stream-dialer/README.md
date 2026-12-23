@@ -64,6 +64,15 @@ A node with `--loopback-listen` and `--loopback-peers` and a stake history follo
 Controls: with `KNOWN_TRANSACTIONS = 0` test 1 fails, because the split peer gets a whole block. Two byte patches of
 the #115 writers change rows ([controls.json](controls.json)).
 
+Test 1 was unstable until round 6: it failed in 7 of 80 runs, 8 at a time. There were two causes.
+
+- The test could write the override file twice in one second. #115 compares that time in
+  [whole seconds](../RE-012-node115-gossip-mtime-precision/README.md), so no reload was due and the next greeting
+  kept the old setting. The test now gives the second file a later time. With the same second forced, 8 of 8 runs fail.
+- `hl-node` printed `synced to height=...` before it relayed the blocks that it had synced. A peer that subscribed in
+  between was sent old blocks. Now it relays first. #115 also relays a block before it applies it. With 300 ms
+  between the two steps, 8 of 8 runs fail in the old order and 0 of 8 in the new one.
+
 ## Differences from #115 that remain
 
 - A transaction is relayed once. This is a local rule. Without it two nodes that follow each other would send one
