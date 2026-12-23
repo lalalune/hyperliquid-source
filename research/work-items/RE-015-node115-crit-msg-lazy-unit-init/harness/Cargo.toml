@@ -1,0 +1,12 @@
+[package]
+name = "crit_lazy_app"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
