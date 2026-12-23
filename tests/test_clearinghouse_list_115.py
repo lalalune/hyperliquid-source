@@ -226,5 +226,34 @@ class BindFrameEntryExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 packet.bind(bytes(64), fdes)
 
+
+class ClearinghouseListPinnedConstants0345Test(unittest.TestCase):
+    def test_pinned_constants_refused_0345(self):
+        # FIXED={} skipped the asset-id division,
+        # 0x510 element stride and ctr-flag operand
+        # checks, REFERENCES/LOCATIONS/CALLEES emptied
+        # skipped the panic references, Location records
+        # and caller census, and a rewritten digest was
+        # spelled as this binding.
+        names = ('RELATIVE', 'TARGET', 'PACKET', 'SHA256', 'LOCATIONS', 'UNWRAP_MSG', 'FIXED', 'REFERENCES', 'CALLEES')
+        saved = {name: getattr(packet, name) for name in names}
+        try:
+            for field in names:
+                setattr(packet, field, 0)
+                with self.assertRaisesRegex(
+                        ValueError, 'not the pinned value'):
+                    packet.bind(b'', [])
+                setattr(packet, field, saved[field])
+            del packet.RELATIVE
+            with self.assertRaisesRegex(
+                    ValueError, 'not the pinned value'):
+                packet.bind(b'', [])
+        finally:
+            for name, value in saved.items():
+                setattr(packet, name, value)
+        self.assertEqual(packet.render({'a': 'x'}),
+                         b'{\n  "a": "x"\n}\n')
+
+
 if __name__ == '__main__':
     unittest.main()
