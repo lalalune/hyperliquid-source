@@ -1606,6 +1606,15 @@ def facts_with_name(image, ext, at):
 
 
 def generate(out, per=None):
+    if not (type(out) is str or isinstance(out, pathlib.Path)) or not str(out):
+        raise ToolError("generate requires an exact out path")
+    try:
+        str(out).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ToolError("generate requires an exact out path")
+    if per is not None and (type(per) is not dict or set(per) != {"vec", "pair-b", "pair-a"}
+            or any(type(count) is not int or count < 0 for count in per.values())):
+        raise ToolError("generate requires an exact per-role case count")
     image = Image(BINARY.read_bytes())
     ext = extents(image)
     facts = facts_of(image, ext)
@@ -1663,6 +1672,14 @@ def hexs(b):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+        raise ToolError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ToolError("main requires an exact argv list of strings")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
