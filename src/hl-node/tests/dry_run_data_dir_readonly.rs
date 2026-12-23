@@ -1,4 +1,6 @@
 //! `--dry-run --data-dir <dir>` only reports height/root, so it must not
+//! (Local chain: Mainnet requires an override gossip config, see
+//! gossip_missing_override_chain.rs)
 //! create or mutate the data directory (open_or_restore creates the
 //! checkpoint dir, recovers interrupted publishes, and resets the live
 //! EVM store; inspect() is the read-only reader).
@@ -16,7 +18,7 @@ fn dry_run_with_data_dir_creates_nothing() {
     let out = Command::new(env!("CARGO_BIN_EXE_hl-node"))
         .args([
             "--chain",
-            "Mainnet",
+            "Local",
             "run-non-validator",
             "--dry-run",
             "--data-dir",
