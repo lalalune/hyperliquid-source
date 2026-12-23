@@ -1,0 +1,17 @@
+$ python3 -B verify.py --build
+0x15ae7f0 522 B, non-relocation 506/506, 4 relocations: ecdsa (0.16.9) SigningKey<Secp256k1>::from_bytes (k256 0.13.4; range check against the curve order, PublicKey::from_secret_scalar 0x15b5d00) (0x15ae7f0)
+    +0x84 got _ZN6subtle9black_box17h51d3e4fcd23eae54E -> slot 0x64e0bb0 RELATIVE 0x168be60 (11 B)
+    +0xa0 got _ZN6subtle9black_box17h51d3e4fcd23eae54E -> slot 0x64e0bb0 RELATIVE 0x168be60 (11 B)
+    +0xee code _ZN14elliptic_curve10public_key18PublicKey$LT$C$GT$18from_secret_scalar17hdb549a119fad11a1E -> 0x15b5d00 (1683 B)
+    +0x206 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+PASS 1 windows, 522 B, 1 distinct bodies, 506 non-relocation bytes equal, every relocation destination decoded; harness rebuilt
+$ python3 -B verify.py --controls
+committed harness: 1/1 windows match
+control: no ThinLTO (lto = false): 0/1 windows still match; lost: 0x15ae7f0
+$ python3 -B verify.py
+0x15ae7f0 522 B, non-relocation 506/506, 4 relocations: ecdsa (0.16.9) SigningKey<Secp256k1>::from_bytes (k256 0.13.4; range check against the curve order, PublicKey::from_secret_scalar 0x15b5d00) (0x15ae7f0)
+    +0x84 got _ZN6subtle9black_box17h51d3e4fcd23eae54E -> slot 0x64e0bb0 RELATIVE 0x168be60 (11 B)
+    +0xa0 got _ZN6subtle9black_box17h51d3e4fcd23eae54E -> slot 0x64e0bb0 RELATIVE 0x168be60 (11 B)
+    +0xee code _ZN14elliptic_curve10public_key18PublicKey$LT$C$GT$18from_secret_scalar17hdb549a119fad11a1E -> 0x15b5d00 (1683 B)
+    +0x206 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+PASS 1 windows, 522 B, 1 distinct bodies, 506 non-relocation bytes equal, every relocation destination decoded
