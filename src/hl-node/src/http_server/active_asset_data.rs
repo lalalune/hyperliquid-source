@@ -487,6 +487,42 @@ mod tests {
     }
 
     #[test]
+    fn isolated_excess_margin_funds_increasing_the_position() {
+        let user = [0x66; 20];
+        let mut perps = ledger_with_market("SOL", 2, 10, 10_000);
+        perps.balances.insert(user, 0);
+        perps.leverages.insert(
+            (user, 0),
+            Choice { is_cross: false, leverage: 10, margin_table: 10 },
+        );
+        let mut trading = sample_trading();
+        // Long 150 lots (1.50 SOL) at mark 1.0 USD, isolated equity
+        // 8.50 + 1.50 = 10.00 USD, of which 0.15 USD is required margin.
+        // The 9.85 USD excess funds 98.5 more units at 10x, just as the
+        // full 10.00 USD equity funds the closing/reversal side.
+        trading.hold(
+            user,
+            0,
+            Held {
+                size: 150,
+                isolated_balance: 8_500_000,
+                funding: [0; 3],
+                entry_value: 1_500_000,
+            },
+        );
+        perps.trading = Some(trading);
+
+        let reply = json(&perps, user, "SOL").unwrap();
+        let v: serde_json::Value = serde_json::from_str(&reply).unwrap();
+        assert_eq!(
+            v["leverage"],
+            serde_json::json!({"type": "isolated", "value": 10, "rawUsd": "8.5"})
+        );
+        assert_eq!(v["maxTradeSzs"], serde_json::json!(["98.5", "101.5"]));
+        assert_eq!(v["availableToTrade"], serde_json::json!(["9.85", "10.15"]));
+    }
+
+    #[test]
     fn custom_tier_cap_clamps_max_trade_sz_but_keeps_available_to_trade() {
         let user = [0x33; 20];
         let mut perps = ledger_with_market("DOGE", 2, 50, 10_000);
