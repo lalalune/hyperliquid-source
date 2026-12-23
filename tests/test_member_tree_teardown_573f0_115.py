@@ -247,3 +247,31 @@ def test_string_text_must_be_exact_text():
     # Exact text still disposes on both idiom arms.
     assert run_teardown("a", {"a": _node(string=("hi", None))})[1] == (
         "dispose_string", "a", "manual", "short")
+
+
+def test_string_text_must_be_utf8_encodable():
+    # The +0x20 string is a native std::string: a lone surrogate
+    # is exact str yet has no UTF-8 byte spelling, so neither the
+    # manual nor the _M_dispose idiom can be freeing it.
+    for string in [("\ud800", None), ("ok\udfff", 0x20)]:
+        try:
+            run_teardown("a", {"a": _node(string=string)})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("lone-surrogate string text accepted")
+    # Same refusal at an m_dispose level (depth 5).
+    nodes = {}
+    for i in range(6):
+        nodes["n%d" % i] = _node(
+            child_id="n%d" % (i + 1) if i < 5 else None,
+            string=("\ud800", None) if i == 5 else ("s", None))
+    try:
+        run_teardown("n0", nodes)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("lone-surrogate text accepted at m_dispose")
+    # Encodable non-ASCII text still disposes.
+    assert run_teardown("a", {"a": _node(string=("héllo", None))})[1] == (
+        "dispose_string", "a", "manual", "short")
