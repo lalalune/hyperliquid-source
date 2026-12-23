@@ -15,7 +15,7 @@ use std::collections::{BTreeMap, BTreeSet};
 pub struct SpotVolumes {
     /// Clearinghouse +0x350. Quote zero always uses the trade notional.
     pub priced_quotes: BTreeSet<Token>,
-    /// +0x338. Fallback to base price times lots for these base tokens.
+    /// +0x338. Fallback to base price times fill price for these base tokens.
     pub priced_bases: BTreeSet<Token>,
     /// Spot user +0x20 by native date word, maker then taker.
     pub daily: BTreeMap<(Address, u32), [u64; 2]>,
@@ -89,7 +89,7 @@ impl Exchange {
         let amount = if quote == Token(0) || state.volumes.priced_quotes.contains(&quote) {
             self.priority_quote(quote, product(fill.price, trade.lots))?
         } else if state.volumes.priced_bases.contains(&base) {
-            product(self.priority_price(base)?, trade.lots)
+            product(self.priority_price(base)?, fill.price)
         } else {
             0
         };
