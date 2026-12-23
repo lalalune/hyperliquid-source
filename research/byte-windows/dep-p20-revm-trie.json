@@ -31,7 +31,7 @@
   },
   {
    "id": "node115-i3929-p20-revm-trie-5bd62b0",
-   "label": "alloy-trie (0.9.5) _ZN10alloy_trie5proof8retainer22ProofRetainer$LT$K$GT$21maybe_track_nontarget",
+   "label": "alloy-trie 0.9.5 ProofRetainer::maybe_track_nontarget (0x5bd62b0)",
    "component": "evm",
    "dependency": "vendored-crates",
    "target": "node115",
@@ -39,22 +39,43 @@
    "end": 96297888,
    "target_body_sha256": "245b55b56ddcfcc50baaf49712a369ccd0669682f9f234acf47b349ef457f6a5",
    "source": {
-    "path": "research/work-items/RE-002-i3929-p20-revm-trie/bodies.bin",
-    "encoding": "binary",
-    "offset": 1624,
+    "path": "research/work-items/RE-002-node115-tokio-alloy-trie-display/linked.bin",
+    "offset": 7157,
     "length": 240,
-    "body_sha256": "b5f8226f4fba62ed90be6aaa3773a1c2cf4b7568d7935e5b10fa05ebca1f43c8"
+    "encoding": "binary",
+    "body_sha256": "245b55b56ddcfcc50baaf49712a369ccd0669682f9f234acf47b349ef457f6a5"
    },
-   "source_kind": "published-crate rebuild",
-   "boundary_basis": "Complete .eh_frame .text FDE; rustc 1.95.0 ThinLTO build of unmodified revm 41.0.0 (3 optional_* features) with alloy-primitives 1.6.1 + rand (foldhash address maps)",
-   "evidence": "research/work-items/RE-002-i3929-p20-revm-trie/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-i3929-p20-revm-trie/records.json",
-    "pointer": [
-     "models",
-     1,
-     "relocations"
-    ]
+   "source_kind": "rustc 1.95.0 ThinLTO, rust-lld 22.1.2 target-layout link",
+   "boundary_basis": "Complete Linux node 115 .eh_frame FDE. All linked bytes agree without exclusions. Compiler fields withheld for candidate selection. Placement depends on the observed ELF layout and source locations, dynamic tables and existing helper anchors. Original source identity unresolved.",
+   "evidence": "research/work-items/RE-002-node115-tokio-alloy-trie-display/links.json",
+   "relocations": null,
+   "prior_candidate": {
+    "id": "node115-i3929-p20-revm-trie-5bd62b0",
+    "label": "alloy-trie (0.9.5) _ZN10alloy_trie5proof8retainer22ProofRetainer$LT$K$GT$21maybe_track_nontarget",
+    "component": "evm",
+    "dependency": "vendored-crates",
+    "target": "node115",
+    "start": 96297648,
+    "end": 96297888,
+    "target_body_sha256": "245b55b56ddcfcc50baaf49712a369ccd0669682f9f234acf47b349ef457f6a5",
+    "source": {
+     "path": "research/work-items/RE-002-i3929-p20-revm-trie/bodies.bin",
+     "encoding": "binary",
+     "offset": 1624,
+     "length": 240,
+     "body_sha256": "b5f8226f4fba62ed90be6aaa3773a1c2cf4b7568d7935e5b10fa05ebca1f43c8"
+    },
+    "source_kind": "published-crate rebuild",
+    "boundary_basis": "Complete .eh_frame .text FDE; rustc 1.95.0 ThinLTO build of unmodified revm 41.0.0 (3 optional_* features) with alloy-primitives 1.6.1 + rand (foldhash address maps)",
+    "evidence": "research/work-items/RE-002-i3929-p20-revm-trie/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-002-i3929-p20-revm-trie/records.json",
+     "pointer": [
+      "models",
+      1,
+      "relocations"
+     ]
+    }
    }
   },
   {
