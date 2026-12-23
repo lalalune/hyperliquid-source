@@ -74,3 +74,14 @@ $ zcat research/work-items/RE-001-node115-function-owners/owners.tsv.gz | grep -
 0x2a66330	0x2a6a65c	17196	0	lead	crate:hyper	callers-dependency	all 1 callers		
 0x433e7a0	0x434403c	22684	0	unknown		none	only Locations of several libraries		
 0x4345480	0x434ab9a	22298	0	unknown		none	only Locations of several libraries		
+$ python3 -B research/work-items/RE-002-i11389-revm-h2-lead-owners/owners.py --caller-functions
+0x4345480 site 0x2962151 fn 0x29620e0 984 owners.tsv lead component:assets first-party -
+0x4345480 site 0x2c73778 fn 0x2c71eb0 11193 owners.tsv lead sysroot:std first-party base/src/bucket_guard.rs l1/src/evm/hyper_evm.rs l1/src/exchange/exchange.rs l1/src/qtys/impl_wei.rs l1/src/qtys/mod.rs l1/src/simulate_panic.rs l1/src/spot_meta.rs
+0x4345480 site 0x434c72d fn 0x434bda0 4678 owners.tsv lead component:evm first-party -
+0x4345480 site 0x4353a74 fn 0x4353990 1332 owners.tsv lead component:assets first-party l1/src/spot_meta.rs
+0x4345480 site 0x4353adc fn 0x4353990 1332 owners.tsv lead component:assets first-party l1/src/spot_meta.rs
+0x4345480 site 0x54881a9 fn 0x5486720 12480 owners.tsv lead component:abci first-party base/src/bucket_guard.rs l1/src/evm/hyper_evm.rs l1/src/exchange/exchange.rs l1/src/qtys/impl_wei.rs l1/src/qtys/mod.rs l1/src/simulate_panic.rs l1/src/spot_meta.rs
+0x4345480 site 0x548b2e9 fn 0x54897e0 12544 owners.tsv lead component:abci first-party base/src/bucket_guard.rs l1/src/evm/hyper_evm.rs l1/src/exchange/exchange.rs l1/src/qtys/impl_wei.rs l1/src/qtys/mod.rs l1/src/simulate_panic.rs l1/src/spot_meta.rs
+0x4345480 site 0x5ace3a1 fn 0x5ace330 984 owners.tsv lead component:assets first-party -
+0x151d0f0 site 0x1604d5e fn 0x1604c90 419 owners.tsv proved crate:h2 first-party -
+0x2a66330 site 0x2a64c66 fn 0x2a64be0 571 owners.tsv lead crate:hyper first-party -
