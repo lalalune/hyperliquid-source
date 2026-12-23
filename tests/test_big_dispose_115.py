@@ -825,6 +825,87 @@ def test_sort_helper_range_spellings():
     check(m.sort_pairs([]) == [], "sort_pairs empty still works")
 
 
+def test_big_dispose_reloads_cleanable_next_and_pair_bounds():
+    # 0x61bd115 (cleanable_drain) and 0x5f06445 (big_dispose virtual phase)
+    # read node->next (+0x18) AFTER calling node->fn; 0x5f063ef/0x5f06458/
+    # 0x5f061e7 reload pair begin (+0xc0) and cap (+0xd0) after callbacks.
+    mem = m.Memory()
+    seen_nodes = []
+
+    def head_fn(a1, a2):
+        seen_nodes.append(("head", a1))
+
+    n1 = mem.alloc(m.CLEANABLE_NODE_SIZE)
+    n2 = mem.alloc(m.CLEANABLE_NODE_SIZE)
+    mem.write_qword(n2, 0xD0002)
+    mem.write_qword(n2 + 0x08, 22)
+    mem.write_qword(n2 + 0x10, 0)
+    mem.write_qword(n2 + 0x18, 0)
+
+    def n1_fn(a1, a2):
+        seen_nodes.append(("n1", a1))
+        # Mutate n1->next during the callback; binary reads +0x18 after call.
+        mem.write_qword(n1 + 0x18, n2)
+
+    def n2_fn(a1, a2):
+        seen_nodes.append(("n2", a1))
+
+    mem.write_qword(n1, 0xD0001)
+    mem.write_qword(n1 + 0x08, 11)
+    mem.write_qword(n1 + 0x10, 0)
+    mem.write_qword(n1 + 0x18, 0)
+
+    head = mem.alloc(0x20)
+    mem.write_qword(head, 0xD0000)
+    mem.write_qword(head + 0x08, 1)
+    mem.write_qword(head + 0x10, 0)
+    mem.write_qword(head + 0x18, n1)
+    trace = {"cleanable_calls": [], "freed": [], "cleanable_drain_noop": 0}
+    m.cleanable_drain(mem, head, {0xD0000: head_fn, 0xD0001: n1_fn, 0xD0002: n2_fn}, trace)
+    check(seen_nodes == [("head", 1), ("n1", 11), ("n2", 22)],
+          "cleanable_drain reloads node->next after callback")
+
+    # big_dispose virtual phase: reload +0x18 after node callback and reload
+    # +0xc0/+0xd0 after virtual phase before freeing pair buffer.
+    mem2 = m.Memory()
+    v_calls = []
+    alt_buf = mem2.alloc(0x30)
+
+    def v_n2(a1, a2):
+        v_calls.append(("n2", a1))
+        # Point +0xc0/+0xd0 to alt_buf so 0x5f06458/0x5f061e7 frees alt_buf.
+        mem2.write_qword(state2 + m.STATE_PAIRS_BEGIN, alt_buf)
+        mem2.write_qword(state2 + m.STATE_PAIRS_CAP, alt_buf + 0x30)
+
+    vn2 = mem2.alloc(m.CLEANABLE_NODE_SIZE)
+    mem2.write_qword(vn2, 0xD1002)
+    mem2.write_qword(vn2 + 0x08, 99)
+    mem2.write_qword(vn2 + 0x10, 0)
+    mem2.write_qword(vn2 + 0x18, 0)
+
+    def v_n1(a1, a2):
+        v_calls.append(("n1", a1))
+        mem2.write_qword(vn1 + 0x18, vn2)
+
+    state2 = _build_state(
+        mem2, flag=1, pairs=[],
+        head_fn=0xD1000, head_args=(7, 8),
+        chain=[], strings=[], nodes=[], vectors=(None, None, None))
+    vn1 = mem2.alloc(m.CLEANABLE_NODE_SIZE)
+    mem2.write_qword(vn1, 0xD1001)
+    mem2.write_qword(vn1 + 0x08, 88)
+    mem2.write_qword(vn1 + 0x10, 0)
+    mem2.write_qword(vn1 + 0x18, 0)
+    mem2.write_qword(state2 + m.STATE_CLEANABLE_NEXT, vn1)
+    ctl2 = _build_control(mem2, state2)
+    tr2 = m.big_dispose(mem2, ctl2, {0xD1000: lambda a, b: v_calls.append(("head", a)),
+                                     0xD1001: v_n1, 0xD1002: v_n2})
+    check(v_calls == [("head", 7), ("n1", 88), ("n2", 99)],
+          "big_dispose virtual phase reloads node->next after callback")
+    check((alt_buf, 0x30) in tr2["freed"],
+          "big_dispose reloads +0xc0/+0xd0 after virtual phase before free")
+
+
 def main():
     test_pair_less_and_depth()
     test_sort_helper_range_spellings()
@@ -839,6 +920,7 @@ def main():
     test_big_dispose_flag_clear()
     test_big_dispose_flag_set()
     test_big_dispose_reloads_next_pair()
+    test_big_dispose_reloads_cleanable_next_and_pair_bounds()
     test_big_dispose_flag_set_null_head()
     test_big_dispose_flag_set_empty_pairs()
     test_big_dispose_lists_and_vectors()

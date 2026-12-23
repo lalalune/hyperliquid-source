@@ -138,8 +138,12 @@ model tests (154 checks, run directly).
 The two stores at 0x5f06518 and 0x5f06520 compact distinct pairs into
 successive 16-byte slots. The remaining sorted suffix stays in place.
 The loop at 0x5f063e0 loads each argument and calls the function pointer
-at +8 before advancing. Only after the loop does 0x5f06401 reset the
-end. One control inspects all six slots during the first call. Another
+at +8 before advancing. Only after the loop does 0x5f063ef reload
+`+0xc0` and 0x5f06401 reset the end. Similarly, the Cleanable chain
+walks (`0x61bd115` in `cleanable_drain` and `0x5f06445` in `big_dispose`)
+load `node->next` (`+0x18`) after calling `*(node)`, and `0x5f06458`/
+`0x5f061e7` reload `+0xc0`/`+0xd0` before freeing the pair-array buffer.
+One control inspects all six slots during the first call. Another
 changes both words of the next slot to distinguish a fresh load from
 iteration over a saved list. The mutation is synthetic. Actual callback
 behavior remains unknown. [Offline controls](pair-replay.log) retain the
