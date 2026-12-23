@@ -1,0 +1,18 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3, Capstone 5.0.7, rustc 1.95.0 (59807616e 2026-04-14)
+
+$ python3 -B research/work-items/RE-012-i11361-referrer-states-file/verify.py | diff -u research/work-items/RE-012-i11361-referrer-states-file/observations.txt - && echo same
+same
+
+$ cargo test --offline --locked --no-fail-fast --manifest-path src/hl-node/Cargo.toml   (all targets: 873 passed, 0 failed)
+test engine::referrer_states::tests::the_date_word_gives_its_day_from_the_first_to_the_last_year ... ok
+test engine::referrer_states::tests::a_failed_write_answers_null_and_a_missing_token_is_refused ... ok
+test engine::referrer_states::tests::files_equal_the_bytes_of_node115 ... ok
+
+$ bash research/work-items/RE-012-i11361-referrer-states-file/controls.sh
+control the credit as the referrer's fees: rejected
+control the smallest fees first: rejected
+control a user without a fee row is listed: rejected
+control only ten users of a code: rejected
+control a time before 1970: rejected
+control a failed write is an error: rejected

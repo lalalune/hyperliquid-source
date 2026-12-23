@@ -797,7 +797,7 @@ fn handle_info_request(
         }
         // Localhost was verified above (`0x2976aaf`). #115 checks `outPath.len() <= 100`
         // next (`0x29739f3`, error tag 344 -> HTTP 500) before invoking `save_l4_snapshots`
-        // (`0x273bd20` -> `0x22b6cd0`). `referrerStates` stays on the unsupported path.
+        // (`0x273bd20` -> `0x22b6cd0`).
         InfoRequest::FileSnapshot {
             request:
                 FileSnapshot::L4Snapshots {
@@ -824,6 +824,17 @@ fn handle_info_request(
                 *include_height_in_output,
                 out_path,
             ) {
+                Ok(()) => "null".to_owned(),
+                Err(reason) => return unanswered(wire_name, &reason),
+            }
+        }
+        // The other arm of `0x273bd20`, which has no options. See
+        // RE-012-i11361-referrer-states-file.
+        InfoRequest::FileSnapshot { request: FileSnapshot::ReferrerStates, out_path, include_height_in_output } => {
+            if !name_is_accepted(out_path) {
+                return unanswered(wire_name, "output path exceeds 100 bytes");
+            }
+            match eng.save_referrer_states_http(*include_height_in_output, out_path) {
                 Ok(()) => "null".to_owned(),
                 Err(reason) => return unanswered(wire_name, &reason),
             }
@@ -877,7 +888,7 @@ fn handle_info_request(
         InfoRequest::MaxBuilderFee { user: User(user), builder: User(builder) } => {
             eng.approved_builder_fee(user, builder).unwrap_or(0).to_string()
         }
-        // Ungrounded /info variants (including webData2, webData3 and fileSnapshot referrerStates)
+        // Ungrounded /info variants (including webData2 and webData3)
         // stay on the unsupported path until their backing state is loaded.
         // #115 answers a failed request with 500 (`0x2e3fdeb`, `0x2e4082b`).
         _ => {
@@ -2123,11 +2134,20 @@ mod spot_meta_tests {
         let r3 = dispatch_request(&req(r#"{"type":"exchangeStatus"}"#), ip("198.51.100.11"), &state).unwrap();
         assert_eq!(r3.0, 200);
         // A client that is not local gets the reply of a written file, and no file.
-        let snapshot = r#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"outPath":"a","includeHeightInOutput":false}"#;
-        let r4 = dispatch_request(&req(snapshot), ip("198.51.100.12"), &state).unwrap();
+        let out = dir.join("referrers.json");
+        let snapshot = serde_json::json!({
+            "type": "fileSnapshot",
+            "request": {"type": "referrerStates"},
+            "outPath": out,
+            "includeHeightInOutput": false,
+        })
+        .to_string();
+        let r4 = dispatch_request(&req(&snapshot), ip("198.51.100.12"), &state).unwrap();
         assert_eq!((r4.0, r4.2.as_str()), (200, "null"));
-        let r5 = dispatch_request(&req(snapshot), ip("127.0.0.1"), &state).unwrap();
-        assert_eq!(r5.0, HTTP_STATUS_INTERNAL_ERROR);
+        assert!(!out.exists());
+        let r5 = dispatch_request(&req(&snapshot), ip("127.0.0.1"), &state).unwrap();
+        assert_eq!((r5.0, r5.2.as_str()), (200, "null"));
+        assert_eq!(std::fs::read_to_string(&out).unwrap(), "[]");
         drop(state);
         let _ = std::fs::remove_dir_all(&dir);
     }

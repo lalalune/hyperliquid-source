@@ -48,7 +48,8 @@ use node115_staking::stake_requirement::{
 };
 use node115_staking::withdrawal_queue::WithdrawalQueueError;
 
-const FILE_SNAPSHOT: &str = r#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"outPath":"a","includeHeightInOutput":false}"#;
+/// No referrer is stored, so no file is needed to see the reply (`0x26a4970`).
+const FILE_SNAPSHOT: &str = r#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"outPath":"/dev/null","includeHeightInOutput":false}"#;
 
 fn unique_temp_dir(label: &str) -> PathBuf {
     let nanos = SystemTime::now()
@@ -164,15 +165,14 @@ fn e2e_localhost_http_info_and_evm_rpc_across_restart() {
         let status: serde_json::Value = serde_json::from_str(&health.body).unwrap();
         assert_eq!(status["subsystems"], hl_node::wiring::startup_crates().len());
 
-        // POST /info (exchangeStatus, fileSnapshot unavailable locally, unknown rejected)
+        // POST /info (exchangeStatus, fileSnapshot, unknown rejected)
         let info_ok =
             http_post(addr, "/info", r#"{"type":"exchangeStatus"}"#).expect("POST /info");
         assert_eq!(info_ok.status_code, 200);
         assert_eq!(info_ok.body, r#"{"specialStatuses":null,"time":0}"#);
 
         let snapshot = http_post(addr, "/info", FILE_SNAPSHOT).expect("fileSnapshot");
-        assert_eq!(snapshot.status_code, 500);
-        assert_eq!(snapshot.body, r#"{"error":"fileSnapshot requires state that is not loaded"}"#);
+        assert_eq!((snapshot.status_code, snapshot.body.as_str()), (200, "null"));
 
         let info_bad =
             http_post(addr, "/info", r#"{"type":"notARealVariant"}"#).expect("bad /info");
@@ -262,8 +262,7 @@ fn e2e_localhost_http_info_and_evm_rpc_across_restart() {
 
         let info_after =
             http_post(addr, "/info", FILE_SNAPSHOT).expect("info after restart");
-        assert_eq!(info_after.status_code, 500);
-        assert!(!info_after.body.contains(&expected_root_hex));
+        assert_eq!((info_after.status_code, info_after.body.as_str()), (200, "null"));
         let health = http_get(addr, "/health").expect("health after restart");
         assert_eq!(health.status_code, 200);
         assert!(health.body.contains("\"height\":3"));
@@ -619,8 +618,7 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
     assert_eq!(exchange.status_code, 200);
     assert!(exchange.body.contains("\"specialStatuses\""));
     let snapshot = http_post(addr, "/info", FILE_SNAPSHOT).unwrap();
-    assert_eq!(snapshot.status_code, 500);
-    assert!(!snapshot.body.contains("storageHashChecksum"));
+    assert_eq!((snapshot.status_code, snapshot.body.as_str()), (200, "null"));
     assert_eq!(shared.read().unwrap().lt_hashes().checksums().2, expected_storage_cs);
 
     let spot_meta = http_post(addr, "/info", r#"{"type":"spotMeta"}"#).expect("POST spotMeta");
