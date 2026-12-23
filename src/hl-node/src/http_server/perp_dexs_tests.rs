@@ -9,6 +9,7 @@ fn perp_dexs_matches_the_configured_exchange_and_never_counts_markets() {
     std::fs::create_dir(&dir).unwrap();
     let engine = NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap();
     let state = ServerState {
+        vault_summaries: VaultSummaries::default(),
         engine: Arc::new(RwLock::new(engine)),
         serve_info: true,
         serve_evm_rpc: false,
