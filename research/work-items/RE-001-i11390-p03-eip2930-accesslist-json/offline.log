@@ -1,0 +1,36 @@
+$ bash rebuild.sh $TMPDIR/p8   (run from the repository root)
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `release` profile [optimized] target(s) in 28.95s
+verified 1 windows 275 bytes 248 raw-equal; 247 one-bit changes rejected
+rebuild gives the same 1 bodies
+3 _ZN13alloy_eip29301_86_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_eip2930..AccessListItem$GT$9serialize
+275 _ZN13alloy_eip29301_86_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_eip2930..AccessListItem$GT$9serialize
+334 _ZN13alloy_eip29301_86_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_eip2930..AccessListItem$GT$9serialize
+406 _ZN13alloy_eip29301_86_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_eip2930..AccessListItem$GT$9serialize
+452 _ZN13alloy_eip29301_86_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_eip2930..AccessListItem$GT$9serialize
+489 _ZN13alloy_eip29301_86_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_eip2930..AccessListItem$GT$9serialize
+490 _ZN13alloy_eip29301_86_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_eip2930..AccessListItem$GT$9serialize
+593 _ZN13alloy_eip29301_86_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_eip2930..AccessListItem$GT$9serialize
+696 _ZN13alloy_eip29301_86_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_eip2930..AccessListItem$GT$9serialize
+$ objdump mnemonic diff (addresses and comments blanked), rebuilt vs #115 0x5adf360..0x5adf473
+instructions 72
+no instruction differs
+
+$ sweep of the same harness (sizes of AccessListItem serialize symbols, hex, count): only enc8 gives 0x113
+== all8 $TMPDIR/asb/all8/release/alloy_codecs
+      1 00000000000000ed       1 0000000000000119       1 000000000000018b       2 00000000000001e8       1 00000000000001e9       3 0000000000000202       1 0000000000000279       1 00000000000002e2 
+== all4 $TMPDIR/asb/all4/release/alloy_codecs
+      1 0000000000000191       1 00000000000001a2       1 00000000000001ab       1 00000000000001da       1 00000000000001db       1 00000000000001e1       2 00000000000001ea       3 0000000000000258 
+== all16 $TMPDIR/asb/all16/release/alloy_codecs
+      1 00000000000000ed       1 000000000000018b       1 000000000000019e       1 00000000000001c0       1 00000000000001e9       2 00000000000001ea       3 0000000000000258       1 00000000000002e2 
+== all32 $TMPDIR/asb/all32/release/alloy_codecs
+      1 0000000000000119       1 000000000000014c       1 0000000000000196       1 00000000000001e9       2 00000000000001ea       3 0000000000000258       1 00000000000002b8       1 00000000000002e2 
+== enc8 $TMPDIR/asb/enc8/release/alloy_codecs
+      1 0000000000000113       1 000000000000014e       1 0000000000000196       1 00000000000001c4       1 00000000000001e9       2 00000000000001ea       3 0000000000000251       1 00000000000002b8 
+== enc4 $TMPDIR/asb/enc4/release/alloy_codecs
+      1 0000000000000119       1 000000000000013d       1 000000000000017b       1 000000000000018b       1 000000000000019e       1 00000000000001e9       2 00000000000001ea       3 0000000000000258 
+== js8 $TMPDIR/asb/js8/release/alloy_codecs
+
+== js4 $TMPDIR/asb/js4/release/alloy_codecs
+
+ALLDONE

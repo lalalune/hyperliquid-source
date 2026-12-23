@@ -241,3 +241,14 @@ $ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/caller
 0x2ebdee0 info-api callers: [('0x2f13e00', 'call', 'info-api')] ptrs: []
 0x2f175e0 info-api callers: [] ptrs: ['0x14b7e0']
 0x2eea240 info-api callers: [('0x2eed5f0', 'call', 'info-api')] ptrs: []
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --generate --self-test   (2026-12-23 at f99127f233)
+PASS: owned=714 FDEs (488396 B, nonpanic=585), elsewhere=86 FDEs (123522 B), registered=648, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected callee_only=21 (21237 B) vtable_slot=1 (738 B) total_function_windows_for_identity=736 registered_after_snapshot=0 moved_after_snapshot=0
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/caller_walk.py 0x29e9260 0x29e9a40 0x2a50930 0x29c0bf0 0x2a51d10 0x29b4ca0   (2026-12-23 at f99127f233)
+0x29e9260 info-api callers: [('0x2a36bc0', 'call', 'info-api')] ptrs: []
+0x29e9a40 info-api callers: [('0x2a59830', 'call', 'info-api')] ptrs: []
+0x2a50930 - callers: [('0x29c0bf0', 'call', 'foundation')] ptrs: []
+0x29c0bf0 foundation callers: [('0x2979680', 'call', 'info-api')] ptrs: []
+0x2a51d10 - callers: [('0x29b4ca0', 'call', 'foundation')] ptrs: []
+0x29b4ca0 foundation callers: [('0x297a7d0', 'call', 'info-api')] ptrs: []

@@ -151,6 +151,20 @@ its six unregistered callers are orderbook and dex-registry leads.
 Result: 711 owned (490,516 B) + 24 callee-only (23,822 B) + 1 vtable-slot (738 B) = **736 FDEs (515,076 B)**, 636 registered
 windows.
 
+## Refresh at f99127f233 (2026-12-23)
+
+Twelve more windows are registered under info-api. Most are FDEs that were already owned (query-chain, src-cited and
+bracketed rows such as 0x2a3af70, 0x2a3c600, 0x2a4a560, 0x2a58040, 0x2a588d0). Three callee-only rows are now registered
+(0x237b7f0, 0x2a389f0, 0x2b91db0). Two new owned FDEs are rust-core drop glue registered under info-api with the rust-core
+dependency tag: 0x29e9260 (ArcInner of Vec of 64-byte rows, sole caller info-api 0x2a36bc0) and 0x29e9a40 (ArcInner of Vec of
+224-byte rows, sole caller info-api 0x2a59830). 0x2313e10 (callee-only before) was registered by foundation as rust-core map
+drop glue, so it leaves the scope. 0x2a50930 (2,855 B) is no longer bracketed by info-api windows; its owners.tsv lead is
+sysroot:std (open double claim node-runtime / info-api), so the callee-only rule does not take it either and it leaves the
+scope. 0x2a51d10 changes class from bracketed residual to callee-only (sole caller foundation 0x29b4ca0, called from info-api
+0x297a7d0). Caller walks are in offline.log.
+Result: 714 owned (488,396 B) + 21 callee-only (21,237 B) + 1 vtable-slot (738 B) = **736 FDEs (510,371 B)**, 648 registered
+windows. The count is unchanged, so progress.json keeps total_function_windows 736.
+
 ## Reproduce & Verify
 
 ```sh
