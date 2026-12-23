@@ -71,9 +71,11 @@ Every codec has at least one compiled candidate with its code.
   with the installed rustc 1.95.0 one function compiled alone and compiled followed by a second function has equal
   code and equal unwind fields except the program, which is exactly four `DW_CFA_nop` bytes longer when its FDE is
   last; in both objects every FDE but the last ends 4-aligned in `.eh_frame` and the last ends 8-aligned. The
-  control shows the rule, not the 22 harnesses: rebuilding each harness with a later function in the same object
-  was not done. Whether such rows count as equal stays a gate decision.
+  control shows the rule. [position.py](position.py) shows it holds in the 22 harnesses: in the 17 objects that
+  collect.py rebuilt (same SHA-256 prefixes as results.tsv), the FDE of each padding codec is the last FDE of its
+  object and the only padded one ([positions.tsv](positions.tsv)). Rebuilding each harness with a later function
+  in the same object, which would show the records equal directly, was not done. Whether such rows count as equal stays a gate decision.
 - 11 call-site-range rows.
 
 Reproduce: `python3 -B research/work-items/RE-005-node115-serialization-unwind-records/unwind.py --check`
-(seconds), `padding.py` for the padding direction (seconds) and `lastfde.py` for the toolchain control (seconds, runs rustc). Full rebuild: `collect.py OUTDIR` (about 25 min), then `unwind.py --write OUTDIR/*`.
+(seconds), `padding.py` for the padding direction (seconds) `lastfde.py` for the toolchain control (seconds, runs rustc) and `position.py --check` (from positions.tsv; `position.py --write OUTDIR/*` after collect.py). Full rebuild: `collect.py OUTDIR` (about 25 min), then `unwind.py --write OUTDIR/*`.
