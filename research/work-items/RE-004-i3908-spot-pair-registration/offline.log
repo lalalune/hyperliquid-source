@@ -1,0 +1,44 @@
+$ python3 research/work-items/RE-004-i3908-spot-pair-registration/emulate.py --verify
+verify: ok
+$ python3 research/work-items/RE-004-i3908-spot-pair-registration/emulate.py --self-test
+cases.tsv: 1503 rows re-derived
+patch 0x2c53897=0x85 (has-a-pair test inverted (je -> jne at 0x2c53896)): changes 956 rows
+patch 0x2c53a07=0x85 (deployer test inverted (je -> jne at 0x2c53a06)): changes 134 rows
+patch 0x2c53b84=0x48 (quote wei decimals +0x49 -> +0x48 (0x2c53b80)): changes 322 rows
+patch 0x2c53ba7=0x02 (price rounding mode 1 -> 2 (0x2c53ba6)): changes 7 rows
+patch 0x2c53bdf=0x85 (zero units accepted (je -> jne at 0x2c53bde)): changes 418 rows
+patch 0x2c53e13=0xc0 (refused pair kept (dec -> inc at 0x2c53e11)): halts (pair time)
+patch 0x2c53c5f=0x85 (payment skipped (je -> jne at 0x2c53c5e)): changes 368 rows
+patch 0x2c53ecf=0x00 (auction tag 1 -> 0 (0x2c53ec8)): changes 147 rows
+patch 0x2c53f0a=0x00 (debit flag 1 -> 0 (0x2c53f09)): halts (exchange +0x610 changed)
+patch 0x3c48502=0x9d (pair cap 99998 -> 99997 (0x3c484fe)): changes 2 rows
+patch 0x3c4866e=0x00 (status test against 0 (0x3c4866b)): changes 526 rows
+patch 0x3c486f6=0x85 (other orientation not a duplicate (je -> jne at 0x3c486f5)): changes 485 rows
+patch 0x2c4e308=0x75 (zero address pays (je -> jne at 0x2c4e307)): changes 207 rows
+$ bash research/work-items/RE-004-i3908-spot-pair-registration/mutations.sh
+mutation: a paid pair needs the deployer: detected (test fails)
+mutation: a validator lists as its own address: detected (test fails)
+mutation: the zero address pays: detected (test fails)
+mutation: a disabled quote token is enough: detected (test fails)
+mutation: the first pair can be any: detected (test fails)
+mutation: the other orientation is a new pair: detected (test fails)
+mutation: one pair fewer: detected (test fails)
+mutation: digits from the base's wei decimals: detected (test fails)
+mutation: any price rounds: detected (test fails)
+mutation: a refused price keeps the pair: detected (test fails)
+mutation: a refused price keeps the listing: detected (test fails)
+mutation: a failed payment takes the book back: detected (test fails)
+mutation: the auction stays open: detected (test fails)
+mutation: the balance is not checked first: detected (test fails)
+mutation: the index is checked after USDC: detected (test fails)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 247 filtered out; finished in 0.05s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib
+test register_asset_fee::tests::a_failed_reservation_keeps_the_entry_it_created ... ok
+test register_asset_fee::tests::dispatcher_returns_the_transfer_failure_with_the_record_kept ... ok
+test register_asset_fee::tests::handler_with_the_real_transfer_matches_node115 ... ok
+test register_asset_fee::tests::registration_fee_transfer_matches_node115 ... ok
+test quote_tokens::tests::enable_arm_checks_as_0x2c52d30 ... ok
+test quote_tokens::tests::quote_token_status_is_written_as_0x3c497c0_and_0x2c53550 ... ok
+test quote_tokens::tests::post_enable_runs_as_0x2c5315d ... ok
+test spot_pairs::tests::pairs_register_as_0x2c53850 ... ok
+test result: ok. 248 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.81s
