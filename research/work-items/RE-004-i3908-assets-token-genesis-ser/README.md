@@ -21,7 +21,7 @@ The relocation fields are masked, not linked: the compiled object leaves them un
 
 **Inferred.** `L1Map::serialize` is marked `#[inline]`; without it the rebuilt body is 1004 bytes and does not match (trial not logged here). The type names `TokenGenesis`, `L1Map`, `User`, `Token`, `Wei` follow the deserializer reconstructions already in the repository (src/node115-alt-trading-action-deserialize); the address and wei layouts are our models.
 
-**Negative result.** The twin at 0x2759150 (same length and shape) is not matched by this build: `twin.py` shows 4 differing bytes, two `cmp byte [r15+0x1b], 0` / `je` where the target has `cmp ..., 1` / `jne`, at the struct-map checks of the first two fields. It stays unregistered. Codegen units 256, `#[inline(always)]`, a swapped variant order and a zero-sized `Cell` field gave the same 4 bytes; those trials are not logged in this packet.
+**Negative result.** The twin at 0x2759150 (same length and shape) is not matched by this build: `twin.py` shows 4 differing bytes, two `cmp byte [r15+0x1b], 0` / `je` where the target has `cmp ..., 1` / `jne`, at the struct-map checks of the first two fields. This build does not match it; the module variant in RE-004-i3916-assets-token-genesis-ser-mod does and registers it. Codegen units 256, `#[inline(always)]`, a swapped variant order and a zero-sized `Cell` field gave the same 4 bytes; those trials are not logged in this packet.
 
 **Also matched.** serde_json `Compound<&mut Vec<u8>, PrettyFormatter>::serialize_key::<str>` at 0x1742e90, a dependency instance (vendored-crates) registered under foundation.
 
