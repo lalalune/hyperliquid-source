@@ -69,6 +69,14 @@ not compared; `offline.log` lists them.
   `offline.log` holds the objdump destinations.
 - Inference: the 145 storage functions (proved plus lead) are an upper estimate of the first-party set
   among these candidates. The 118 lead rows rest on registry claims or RE-001 lead rules, not proofs.
+- Observation (`--callees`, `offline.log`): the direct `call`/`jmp` targets of the proved and lead
+  functions that are not candidates are 193 functions (84,106 B). 179 have a registry window, all of
+  another component or with a dependency tag; 11 more have an RE-001 lead owner outside storage (8 of
+  them crates or sysroot). Three (2,018 B) have neither: `0x18a49a0` (696 B, from `0x1968f20`), `0x2781840`
+  (696 B, from `0x231bc30`) and `0x3d517e0` (626 B, from `0x422f320`). Their bodies call only
+  `sysroot:core`/`sysroot:alloc`/`crate:rmp` functions and the allocator, the shape of drop glue or
+  generic code; inference, not proved: none of them is first-party storage. So one call level adds no
+  first-party storage function to the candidates.
 - Unknown: storage functions that cite no `db/src` Location, are not registered and are not given to
   storage by RE-001 are not candidates here. `total_function_windows` therefore stays `null`.
 
