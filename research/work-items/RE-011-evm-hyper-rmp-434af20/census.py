@@ -14,7 +14,7 @@ ITEMS = ROOT / "research/work-items"
 tx = runpy.run_path(str(ITEMS / "RE-011-evm-tx-collect-1768fe0/census.py"))
 dispatch = runpy.run_path(str(ITEMS / "RE-011-i3918-evm-tx-write-2331bf0/verify.py"))
 check, v = tx["check"], tx["v"]
-WINDOW_PREFIX = "node115-evm-hyper-rmp-"
+WINDOW_PREFIX = "node115-evm-hyper-write-rmp-"
 SITES = {
     0x434AF20: (0x3D33000, 0x3D3303C, dict(
         map=0x3D4F6D0, array=0x3D50270, key=0x41C6110, variant=0x41A7750,

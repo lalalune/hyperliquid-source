@@ -1,0 +1,37 @@
+RE-011 #3918 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+tests test tests::early_exit ... ok test tests::layout ... ok test tests::order ... ok test tests::unnamed_tree ... ok
+reject header(s, 3)? text differs
+reject "NoEvmDB" unexpected data mismatch
+reject [u64; 112] text differs
+reject header(s, 14)? text differs
+reject latest(s, &v.latest) text differs
+reject s.named text differs
+Two builds 0x434af20 0x434b432 via 0x3d3303c raw equal 1159 / 1298 masked 152 unmasked differences [] literals [['0x7ca9af', '737461746532'], ['0x7caadd', '65766d5f6462'], ['0x7a1452', '45766d44625365726465'], ['0x7a0323', '4e6f45766d4462'], ['0x7caae3', '626c6f636b5f686173686573'], ['0x7ca9b5', '6c61746573745f626c6f636b32'], ['0x7ca9c2', '736d616c6c5f626c6f636b5f636f6e74657874'], ['0x7ca9d5', '6269675f626c6f636b5f636f6e74657874'], ['0x7ca9e6', '69735f696e697469616c697a6564'], ['0x7caa25', '6c315f7472616e73666572735f656e61626c6564'], ['0x7caa58', '756c'], ['0x7caa5a', '7562'], ['0x7caa61', '6474']]
+reject short: length differs at 434af20
+reject long: length differs at 434af20
+reject changed opcode: text differs
+reject missing relocation: text differs
+reject duplicate relocation: overlapping masks
+bodies.bin f06241b43c95bd593796fbb41f93e9ea03512af2bdc5a2c5649464572e86c7a1
+census.json ac42a95182c4f0f7891b764bd095d4323fcf2eb73d9f2679fc3f2d73c591c670
+RE-011 #3918 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+outlined True test tests::boundaries ... ok test tests::fields_and_failures ... ok
+outlined False test tests::boundaries ... ok test tests::fields_and_failures ... ok
+reject header(s, 3)? text differs
+reject "NoEvmDB" unexpected data mismatch
+reject [u64; 869] text differs
+reject s.named text differs
+Two builds 0x275dbc0 0x275ddf4 via 0x29a6868 raw equal 525 / 564 masked 40 unmasked differences [] literals [['0x5f6fbb', '65766d5f6462'], ['0x5f17e8', '45766d44625365726465'], ['0x5f14a6', '4e6f45766d4462'], ['0x5f6fc1', '626c6f636b5f686173686573']]
+reject short: length differs at 275dbc0
+reject long: length differs at 275dbc0
+reject changed opcode: text differs
+reject missing relocation: text differs
+reject duplicate relocation: overlapping masks
+Two builds 0x518d280 0x518d4e2 via 0x56740bd raw equal 571 / 610 masked 48 unmasked differences [] literals [['0x91f38a', '65766d5f6462'], ['0x91b410', '4e6f45766d4462'], ['0x91f390', '626c6f636b5f686173686573']]
+reject short: length differs at 518d280
+reject long: length differs at 518d280
+reject changed opcode: text differs
+reject missing relocation: text differs
+reject duplicate relocation: overlapping masks
+bodies.bin 152f90f62383cda065eefafb2e32a25a56c89336a8ca18010b7fa1cdbb519a70
+census.json f42cbc27b6396bec61e95370f2a8a6a37dcd768105c7b6527b3d6ab7877cdc0b
