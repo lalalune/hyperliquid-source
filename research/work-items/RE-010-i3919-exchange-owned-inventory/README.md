@@ -2,43 +2,52 @@
 
 Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses.
-Partial: every row is decided after rules 15 and 16, but 48 functions (178,603 B) that call owned exchange code from
-outside the rows and candidates have no single owner by their callers, their own Locations or the owner table
-([boundary.tsv](boundary.tsv), rules 17 and 18). Some of them may be exchange code, so the inventory is a lower bound,
-`total_function_windows` stays null and the identity gate stays false. Rule 18 shows that three lending bodies listed
+Every row is decided. The owned rows give the exchange denominator: 1,335 functions (3,104,416 B), recorded as
+`total_function_windows` in research/progress.json (rule 19). 49 functions (174,483 B) that call owned exchange code
+from outside the rows and candidates have no single owner by their callers, their own Locations or the owner table
+([boundary.tsv](boundary.tsv), rules 17 and 18). None of them loads an exchange Location, so they are not counted
+for exchange, in the way the node-runtime inventory leaves its open rows out (rule 19). The identity gate stays false:
+234 owned functions (1,426,968 B) are still uncompared. Rule 18 shows that three lending bodies listed
 in issue 3919 (0x2c62820, 0x55e16d0, 0x5491190) are proved l1-shared (`bole/user_state.rs:239`) by
 RE-001-node115-function-owners, not exchange.
 
 ## Result
 
-Rerun on 2026-12-23 (after rule 18), main 1f0bc1d972:
+Rerun on 2026-12-23 (rule 19 run), main ef454c50bb:
 
 | State | Functions | Bytes | Already compared |
 | --- | ---: | ---: | ---: |
 | owned, own source Location | 35 | 390,091 | 0 |
-| owned, reviewed first-party window | 1,045 | 1,563,262 | 1,045 |
+| owned, reviewed first-party window | 1,092 | 1,609,150 | 1,092 |
 | owned, type proved by the owner table (rule 6) | 32 | 415,879 | 9 (68,298 B) |
 | owned, derived map visitor of `Exchange` (rule 8) | 5 | 338,954 | 0 |
 | owned, loads an exchange message no other code loads (rule 10) | 9 | 20,251 | 0 |
 | owned, loads its own question, outcome or template message (rule 11) | 11 | 18,712 | 0 |
-| owned, every caller owned and the body shows first-party code (rule 12) | 130 | 259,110 | 0 |
+| owned, every caller owned and the body shows first-party code (rule 12) | 132 | 265,286 | 0 |
 | owned, shared exchange line and every caller owned or an exchange generic (rule 13) | 5 | 21,621 | 0 |
 | owned, instance of one generic exchange frame (rule 14) | 12 | 20,804 | 0 |
-| owned, whole code copies of a two-instance generic (rule 15) | 6 | 10,941 | 0 |
-| **owned, total** | **1,290** | **3,059,625** | **1,054 (1,631,560 B)** |
+| owned, whole code copies of a two-instance generic (rule 15) | 2 | 3,668 | 0 |
+| **owned, total** | **1,335** | **3,104,416** | **1,101 (1,677,448 B)** |
 | open, only a source line that is inlined in many functions | 0 | 0 | 0 |
 | not exchange: only another component's code reaches it (rule 16) | 3 | 14,538 | 0 |
-| not exchange: only shared exchange lines, plus specific Locations of one other component (rule 5) | 13 | 127,334 | 0 |
+| not exchange: only shared exchange lines, plus specific Locations of one other component (rule 5) | 13 | 127,334 | 2 (4,280 B) |
 
-[inventory.tsv](inventory.tsv) lists all 1,306 rows. 1,290 functions is a lower bound for the component.
+[inventory.tsv](inventory.tsv) lists all 1,351 rows. 1,335 functions are the denominator (rule 19).
 "Reviewed window" counts every registry window with component exchange and no dependency tag, including
 exact and differing-callee copies (xcopy, dcopy), so it is larger than the catalogue component row.
-Of the 236 uncompared owned functions (1,428,065 B), 23 (347,581 B) are type-proved, mostly the exchange state decoders.
-[candidates.tsv](candidates.tsv) lists the 96 functions (205,262 B) whose every direct caller is owned and that no rule
-owns. Column decision says what each one is: other-component (14, 119,689 B; rule 5 names another component in 9 of
-them and rule 7 proves another owner for 13, 106,690 B, so some rows have both), dependency (1, rule 9, 135 B),
-dependency-generic (75, 72,540 B, rule 12) or closure-of-caller (6, 12,898 B, rule 14). None of them is counted for
-exchange.
+Of the 234 uncompared owned functions (1,426,968 B), 23 (347,581 B) are type-proved, mostly the exchange state decoders.
+[candidates.tsv](candidates.tsv) lists the 91 functions (182,194 B) whose every direct caller is owned and that no rule
+owns. Column decision says what each one is: other-component (13, 102,332 B; rule 5 names another component in 9 of
+them and rule 7 proves another owner for 12, 89,333 B, so some rows have both), dependency-generic (72, 66,964 B,
+rule 12) or closure-of-caller (6, 12,898 B, rule 14). None of them is counted for exchange.
+
+Differences from the rule 18 run (main 1f0bc1d972): 45 more owned rows (+44,791 B net), mostly windows registered with
+component exchange meanwhile; four of the six rule 15 copies (0x2c6b3b0, 0x55f7e00, 0x55f8b70, 0x55f9290) now have
+exchange windows; seven candidates got windows (0x52a7fc0 exchange, now a reviewed row; 0x1dcfff0 exchange with a dependency tag;
+0x1ed4320 fees; 0x18bcb50, 0x4493ec0, 0x4ef4150, 0x51d3e30 foundation), 0x4653f00 and 0x5b00ae0 became rule 12 rows,
+and four dependency-generic candidates are new; boundary
+rows went from 149 to 143 (open from 48 to 49: 0x38cf7b0, 0x38d01e0, 0x55a03c0, 0x55a05d0 are new callers,
+0x1e7f640 and 0x4490790 got windows, 0x2c80a40 is now info-api by its caller chain).
 
 Differences from the rule 15-16 run (main df9ae0852a) other than rule 18: 36 owned functions are new rows (78,468 B; 34
 with an exchange window registered on main meanwhile, and two more rule 12 rows, 0x235f5f0 and 0x44da080); six
@@ -246,6 +255,14 @@ decoders of exchange types inside action payloads; this packet does not move the
    `UserStates` MessagePack readers (they load `struct UserStates with 6 elements`), called only from the unregistered
    clearinghouse readers 0x1beb080 / 0x4b04cf0, which the risk window node115-clearinghouse-visitor-2680850 and the
    copy 0x58c4080 call; every registered `UserStates` field visitor and serializer is risk.
+19. Counting (run of 2026-12-23, main ef454c50bb). `total_function_windows` for exchange is the number of owned rows,
+   1,335. Boundary rows still open after rule 18 (49, 174,483 B) are not counted: calling an owned function is what a
+   dispatcher, executor or shared helper does, not evidence that the caller is exchange code, and none of the 49 loads
+   a Location under an exchange path (checked in tests/test_exchange_owned_inventory_115.py, which scans each body
+   again). 27 of them load Locations of other components only (mostly shared `spot_meta.rs` and `qtys` lines of
+   assets), 22 load none. This is the convention of RE-012-node115-node-runtime-function-inventory (its open rows are
+   "not counted"). If a later rule or match shows that a boundary row is exchange code, it becomes a row and the
+   number grows; the identity gate does not change with this number.
 
 Callers are taken from direct calls, jumps, address loads and GOT slots. Functions that a data pointer reaches are
 left out of the candidates, because their callers are not all visible. Address order is not used.
@@ -309,8 +326,9 @@ Callers come from the same graph as the candidates; owners of callers are from
 
 ## Next
 
-1. Decide the 48 open rows of [boundary.tsv](boundary.tsv), largest first: the UserStates readers 0x1929ae0 /
-   0x4b21510 (12,631 B, risk side by their callers' callers), 0x2bfd360 / 0x54e6510 / 0x54e9610 (12,5xx B, called by
-   owned, action-dispatch and action-wire code), 0x296a390 (11,270 B), 0x55788e0 / 0x557ac40 (9,046 B). Then record
-   `total_function_windows`.
-2. Recheck the 75 dependency-generic rows that call only serde functions (limit (b) of rule 12).
+1. Match the 234 uncompared owned functions (1,426,968 B), largest families first (state decoders, begin_block,
+   global handlers, end_block, the state clone).
+2. Decide the 49 open rows of [boundary.tsv](boundary.tsv) where evidence allows (the UserStates readers 0x1929ae0 /
+   0x4b21510 look risk-side; 0x2bfd360 / 0x54e6510 / 0x54e9610 are spot transfer helpers with assets Locations); a row
+   proved exchange joins the count.
+3. Recheck the 72 dependency-generic rows that call only serde functions (limit (b) of rule 12).
