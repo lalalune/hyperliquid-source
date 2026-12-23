@@ -303,7 +303,7 @@ where
     let mut subcommand: Option<Subcommand> = None;
     let mut flags = BTreeSet::new();
     let mut values = BTreeMap::new();
-    let mut missing_value = None;
+    let mut interrupted = Vec::new();
     let mut repeated_flag = None;
     let mut earlier_values = Vec::new();
     let mut trailing = false;
@@ -437,8 +437,10 @@ where
                     idx += 1;
                     // The classifier returns short and long options to the scanner
                     // (0x162ce1d..0x162ce55). Scan errors precede finalization.
-                    let next = items.get(idx)
-                        .ok_or_else(|| CliError::MissingOptionValue(name.to_string()))?;
+                    let Some(next) = items.get(idx) else {
+                        interrupted.push(name);
+                        break;
+                    };
                     // Local run values (--data-dir/--http-bind/--loopback-*)
                     // follow the same pending-value rule as the captured
                     // options: a following switch is not their value, so
@@ -450,7 +452,7 @@ where
                         return Ok(action);
                     }
                     if node_runtime::cli::starts_option_token(next) {
-                        missing_value.get_or_insert(name);
+                        interrupted.push(name);
                         continue;
                     }
                     next.clone()
@@ -470,8 +472,13 @@ where
 
     let sub = subcommand.ok_or(CliError::MissingSubcommand)?;
 
-    if let Some(name) = missing_value {
-        return Err(CliError::MissingOptionValue(name.to_string()));
+    // The pending EOF check at 0x164eefb reads this key's entire
+    // value vector. Bare occurrences still count at 0x1651a06.
+    for &name in &interrupted {
+        let local = matches!(name, "data-dir" | "http-bind" | "loopback-listen" | "loopback-peers");
+        if local || !values.contains_key(name) {
+            return Err(CliError::MissingOptionValue(name.to_string()));
+        }
     }
 
     for req in required_options_for(sub) {
@@ -526,14 +533,19 @@ where
 
     // The style callback runs for each value before the occurrence limit.
     // A single style is checked by OutputSettings::read below.
-    if earlier_values.iter().any(|(key, _)| *key == "replica-cmds-style") {
+    if interrupted.contains(&"replica-cmds-style")
+        || earlier_values.iter().any(|(key, _)| *key == "replica-cmds-style")
+    {
         for value in occurrences("replica-cmds-style") {
             ReplicaStyle::parse_bytes(value.as_bytes())
                 .map_err(|_| CliError::InvalidReplicaStyle(value.clone()))?;
         }
     }
 
-    if let Some(name) = repeated_flag.or_else(|| earlier_values.first().map(|&(name, _)| name)) {
+    if let Some(name) = repeated_flag
+        .or_else(|| earlier_values.first().map(|&(name, _)| name))
+        .or_else(|| interrupted.first().copied())
+    {
         return Err(CliError::RepeatedOption(name.to_string()));
     }
 

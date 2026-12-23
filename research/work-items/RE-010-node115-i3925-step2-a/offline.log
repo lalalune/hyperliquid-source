@@ -1,0 +1,43 @@
+$ python3 -B research/work-items/RE-010-node115-i3925-step2-a/verify.py
+RE-010-node115-i3925-step2-a node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 base 847db11145576bce72a6d590773ac9ff9b2f2e98
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+first z.as_str().to_owned() 1362 bytes 0e7e82af0125c7cca20f457844c5c467d624cbcbf67316bf7a0203b87987d3d4
+
+running 3 tests
+test cases::caller_with_interpreted_cases ... ok
+test cases::distinct_sender_and_effective_user ... ok
+test cases::projection ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.01s
+
+Wrong-sender Rust control rejected: duplicate 0xe6 instead of success 0x1a2
+second z.as_str().to_owned() 1362 bytes 0e7e82af0125c7cca20f457844c5c467d624cbcbf67316bf7a0203b87987d3d4
+clone z.clone() 1426 bytes c624f601d8766cb1dbc5cb63e64911cbd088460f0ee259a6b8351c154a0464cd
+boxed String::from(Box::<str>::from(z.as_str())) 1456 bytes eac79c1501e7d88b7f3bd8d1a669f163a8f326434eba196af9861aef6b0e2a12
+caller [0x2c03970,0x2c03ec2) 290 instructions, file offset 0x2c02970
++1175 at 0x2c03e05 -> 0x64e6a58 -> 0x366b0d0
++1299 at 0x2c03e80 -> 0x6493b30 -> 0x449ca9
++1328 at 0x2c03e9e -> 0x64df498 -> 0x141e264
+object 1296/1362, outside relocations 1294/1294, prior 1354/1362, placed 1362/1362
+placed SHA-256 e4a2be82a9959c28d391d7c794964b82cce9a916d3e6eced244b68e0b9492443
+caller LSDA matches, no local pad at writer call, writer pads 0x366b329 and 0x366b324
+rejected 1362 text flips, 4 boundary changes, 23 redirects, 2 unequal compiler extents
+PASS
+
+Separate check at 73eb63e2fdfedda0ee6f19f0279163ceaad502af
+$ python3 -B tools/verify_packets.py research/work-items/RE-010-node115-i3925-step2-a
+verify_packets: Packet file digest mismatch: ../../../src/exchange/src/perp_trade_limits.rs
+Exit 1. This tool ignores the packet argument and checks the repository.
+RE-008-i3919-order-batch-emulation-115/MANIFEST.sha256 line 10 pins the original base hash.
+$ git show 847db111455:src/exchange/src/perp_trade_limits.rs | sha256sum
+5cdc9d1c3186b64eef6f613da149bcdaba4c56dea072c9f42669effdd77571e6  -
+$ sha256sum src/exchange/src/perp_trade_limits.rs
+be244ebe4c1052a057481dbea45f6ca9bc51510e9ce848aeb26df9609d1d5b14  src/exchange/src/perp_trade_limits.rs
+$ git log --oneline 847db111455..73eb63e2fdf -- src/exchange/src/perp_trade_limits.rs
+20cf92482aa RE-010 #115 exchange: report cross value overflow and margin underflow before position updates
