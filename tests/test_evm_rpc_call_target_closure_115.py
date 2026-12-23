@@ -18,7 +18,7 @@ def stable(path):
 class EvmRpcCallTargetClosure115Tests(unittest.TestCase):
     def test_manifest(self):
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
-        self.assertEqual(len(lines), 8)
+        self.assertEqual(len(lines), 11)
         for line in lines:
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
@@ -38,6 +38,16 @@ class EvmRpcCallTargetClosure115Tests(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stderr[-2000:])
         self.assertIn(out.stdout, (PACKET / "offline.log").read_text())
         self.assertIn("alloy-rpc-types-eth/src/filter.rs:1072:21", out.stdout)
+
+    def test_vtable_slots_reproduce(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = subprocess.run([sys.executable, "-B", str(PACKET / "vtables.py"), "--out", tmp],
+                                 cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(out.returncode, 0, out.stderr[-2000:])
+            self.assertIn("objects examined 168, code-pointer slots 54, distinct targets 40", out.stdout)
+            for name in ("vtable-targets.tsv", "vtable-gaps.tsv"):
+                self.assertEqual([l.split("\t")[:5] for l in (Path(tmp) / name).read_text().splitlines()],
+                                 [l.split("\t")[:5] for l in (PACKET / name).read_text().splitlines()])
 
     def test_objdump_readelf_agree(self):
         out = subprocess.run([sys.executable, "-B", str(PACKET / "verify.py")], cwd=ROOT, capture_output=True, text=True)

@@ -134,3 +134,10 @@ $ python3 -B research/work-items/RE-011-i3922-evm-rpc-call-targets/leads.py
 0x171fb30 size 2097
 0x16bffa0 size 1526
   string 0x47c3cd 'Response is too big$serde_json::private::RawValu'
+$ git rev-parse --short HEAD
+c6bc81c9bb
+$ python3 -B research/work-items/RE-011-i3922-evm-rpc-call-targets/vtables.py
+data.rel.ro destinations 192, covered by a data window 65, gaps 127
+objects examined 168, code-pointer slots 54, distinct targets 40, data-pointer slots {'.rodata': 119}
+targets by class {'counted': 18, 'registered': 22}
+targets by compare state {'raw-equal': 18, 'relocation-only': 22}
