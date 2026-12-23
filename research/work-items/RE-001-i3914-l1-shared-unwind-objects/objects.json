@@ -38,5 +38,10 @@
   "objdir": "json-agent",
   "packet": "RE-001-json-agent-1ed1180",
   "build": "bash research/work-items/RE-001-agent-seq-180fd00/build.sh NAME; bash research/work-items/RE-001-agent-pending-3029af0/build.sh NAME; bash research/work-items/RE-001-json-agent-1ed1180/build.sh NAME; mkdir -p OBJDIR/json-agent; cp work/NAME/json_agent/owned/seq_bin.libseq.seq.*-cgu.1.rcgu.o.rcgu.o OBJDIR/json-agent/"
+ },
+ {
+  "objdir": "trading",
+  "packet": "RE-010-alt-trading-state-json-decoders",
+  "build": "cd research/work-items/RE-010-alt-trading-state-json-decoders/harness; CARGO_TARGET_DIR=TARGET RUSTFLAGS=\"-C save-temps -C symbol-mangling-version=v0\" cargo +1.95.0 build --release --offline --locked -p alt_trading_json_decode_bin; mkdir -p OBJDIR/trading; cp TARGET/release/deps/*alt_trading_json_decode.*-cgu.00.rcgu.o.rcgu.o OBJDIR/trading/"
  }
 ]
