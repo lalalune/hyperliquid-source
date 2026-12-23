@@ -26,7 +26,8 @@ PACKETS = {"RE-009-node115-abci-config-readers": (10, 5968),
            "RE-009-node115-abci-nm-pair-json": (3, 1785),
            "RE-009-node115-abci-delayed-action-json": (3, 2136),
            "RE-009-node115-abci-tail-const-key-fields": (4, 730),
-           "RE-009-node115-abci-locus-msc-field": (1, 978)}
+           "RE-009-node115-abci-locus-msc-field": (1, 978),
+           "RE-009-node115-l1-create-vault-tuple-writer": (1, 574)}
 
 
 class AbciObjectPackets115(unittest.TestCase):
