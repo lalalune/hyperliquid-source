@@ -43,14 +43,15 @@ the function returns.
 
 Shard refill (remaining short): the global lock is acquired, then
 - snapshot remaining (this + 0x958) at least the size AND the
-  member field pair (this + 0x888, this + 0x8a8) equal: the direct
-  path — AllocateAligned(member, rounded, 0, logger), then the
-  callee 0x5f07200(this) (by contract), the global lock cleared,
+  member field pair (this + 0x888, this + 0x8a8) equal AND the
+  second member field pair (this + 0x8d8, this + 0x8f8) equal: the
+  direct path — AllocateAligned(member, rounded, 0, logger), then
+  the callee 0x5f07200(this) (by contract), the global lock cleared,
   the shard lock cleared, and the AllocateAligned result returned
   with the shard cursor/remaining untouched;
 - otherwise the grow path — grow size g from field + 0x40 (F) and
   snapshot remaining (S): g = F when S < F >> 1, g = S when
-  F >> 1 <= S < 2 * F, g = 2 * F otherwise; a fresh block is taken
+  F >> 1 <= S < 2 * F, g = F otherwise (cmovb at 0x5f11a46 keeps F); a fresh block is taken
   with AllocateAligned(member, g, 0, 0) and stored as the shard
   cursor; the three snapshot fields are refreshed from the member
   fields; the global lock is cleared; the bump then runs from the
@@ -120,7 +121,7 @@ def grow_size(field40, snapshot_remaining):
         return field40
     if snapshot_remaining < ((2 * field40) & MASK64):
         return snapshot_remaining
-    return (2 * field40) & MASK64
+    return field40
 
 
 def bump_allocate(cursor, remaining, size):
@@ -210,9 +211,11 @@ class ShardAllocator:
         self.snap_remaining = 0
         self.snap_940 = 0
         self.snap_counter = 0
-        # Member gate pair (this + 0x888, this + 0x8a8).
+        # Member gate pairs (this + 0x888/+0x8a8 and +0x8d8/+0x8f8).
         self.gate_a = 0
         self.gate_b = 0
+        self.gate_c = 0
+        self.gate_d = 0
         self.global_locked = False
         self.calls = []
 
@@ -291,13 +294,17 @@ class ShardAllocator:
                                 "snapshot remaining")
         gate_a = _exact(self.gate_a, "gate field +0x888")
         gate_b = _exact(self.gate_b, "gate field +0x8a8")
-        if not (snap_remaining >= size and gate_a == gate_b):
+        gate_c = _exact(self.gate_c, "gate field +0x8d8")
+        gate_d = _exact(self.gate_d, "gate field +0x8f8")
+        direct = (snap_remaining >= size and gate_a == gate_b
+                  and gate_c == gate_d)
+        if not direct:
             # Grow arm refreshes the snapshots: refuse a bad
             # member spelling before the lock/allocation.
             self._snapshot_values()
         self.global_locked = True
         try:
-            if snap_remaining >= size and gate_a == gate_b:
+            if direct:
                 # Refuse a non-callable post-direct callee before
                 # the allocation is recorded, not after it.
                 _callee(self.post_direct, "post_direct")
@@ -309,6 +316,8 @@ class ShardAllocator:
                 self.snap_remaining = snap_remaining
                 self.gate_a = gate_a
                 self.gate_b = gate_b
+                self.gate_c = gate_c
+                self.gate_d = gate_d
                 try:
                     self.post_direct(self)
                 except Exception as error:
@@ -332,6 +341,8 @@ class ShardAllocator:
             raise
         self.gate_a = gate_a
         self.gate_b = gate_b
+        self.gate_c = gate_c
+        self.gate_d = gate_d
         shard.cursor = block
         shard.remaining = grow
         self.global_locked = False
