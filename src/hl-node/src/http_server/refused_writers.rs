@@ -28,8 +28,9 @@ use crate::sub_accounts::{ABSTRACTIONS, abstraction};
 
 /// Whether #115 answers `request` with status 500 and the body `null`: a DEX name that
 /// `0x446af70` does not find (Main is the only DEX here, and its name is empty), a custom
-/// margin table that Main does not have, a coin that `0x297bfa0` does not resolve, or a token
-/// without a borrow-lend reserve (`0x2a40cc0`; no reserve exists here).
+/// margin table that Main does not have, a coin that `0x297bfa0` (`perpAnnotation`) or the
+/// `activeAssetData` query `0x2b7ca30` does not resolve, or a token without a borrow-lend
+/// reserve (`0x2a40cc0`; no reserve exists here).
 pub(super) fn refused(request: &InfoRequest, chain: ChainName, perps: &PerpLedger) -> bool {
     match request {
         InfoRequest::Meta { dex }
@@ -47,6 +48,17 @@ pub(super) fn refused(request: &InfoRequest, chain: ChainName, perps: &PerpLedge
                 || (*id >= FIRST_CUSTOM_MARGIN_TABLE_ID && !perps.margin_tables.contains_key(id))
         }
         InfoRequest::PerpAnnotation { coin } => {
+            let mut snapshot = InfoStateSnapshot::new(chain, 0, 0);
+            snapshot.perp_dexs = vec![String::new()];
+            snapshot.perp_universe = super::main_perp_meta_snapshot(perps).universe;
+            perp_coin_refused(&snapshot, coin)
+        }
+        // Arm 12 splits `dex:coin`, looks the DEX up and resolves the coin
+        // (`0x2b7ca30`, coin lookup `0x421a8b0` as in `perpAnnotation`), so an
+        // unknown or over-long coin reaches the same error join: 500 `null`,
+        // not an error object. With no markets loaded the arm stays on the
+        // state-not-loaded reply, as before.
+        InfoRequest::ActiveAssetData { coin, .. } if !perps.markets.is_empty() => {
             let mut snapshot = InfoStateSnapshot::new(chain, 0, 0);
             snapshot.perp_dexs = vec![String::new()];
             snapshot.perp_universe = super::main_perp_meta_snapshot(perps).universe;

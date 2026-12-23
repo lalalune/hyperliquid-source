@@ -9,6 +9,11 @@ TRACKER_MOVES must have one caller FDE, TRACKER_CALLER, which is no bridge windo
 them; at least one of them calls TRACKER_ADD, a registered l1-shared window.
 TYPE_MOVES are expecting bodies: each must load the text of one type (lea of .rodata, length in edx), and
 type-owners.tsv must give that type to the new component.
+SERDE_MOVES are derive(Serialize) bodies of bridge state types (Bridge2 fields), rebuilt by RE-001-node115-unit-sweep
+from a harness whose bridge module defines the type: the window label must name the Serialize impl for that bridge type,
+the type must be a field type of Bridge2 in that harness source, and where keys are given the body must load exactly
+those serde field keys (lea of .rodata, then the length as an immediate), in order. FinishedDeposit and EthEventId must
+also be bridge types in type-owners.tsv (DepositStats has no serde expecting text, so it is not in that table).
 """
 import bisect
 import capstone
@@ -28,6 +33,12 @@ MOVES = [0x29209a0]
 TRACKER_MOVES = [0x3f0e380, 0x3f0e460]  # RawSignatureTracker constructor / accept wrapper, bridge -> l1-shared
 TRACKER_CALLER, TRACKER_TEXT, TRACKER_ADD = 0x3691520, b"l1_vote_tracker", 0x368eeb0
 TYPE_MOVES = dict([(0x292dd50, "VoteEthDepositAction"), (0x4692c80, "VoteEthDepositAction"), (0x5942670, "VoteEthDepositAction")])
+SERDE_HARNESS = "research/work-items/RE-004-i3908-p02g-order-core-pretty/harness/l/src/bridge.rs"
+SERDE_MOVES = dict([
+    (0x44d4c50, ("FinishedDeposit", ["u", "s", "t"])), (0x44d4e00, ("FinishedDeposit", None)),
+    (0x5afda20, ("FinishedDeposit", ["u", "s", "t"])), (0x44d54a0, ("DepositStats", None)),
+    (0x44d5af0, ("DepositStats", ["ms", "nv", "ne"])), (0x5afe610, ("DepositStats", ["ms", "nv", "ne"])),
+    (0x5afc930, ("EthEventId", ["b", "t", "e", "i"])), (0x5afca70, ("EthEventId", ["b", "t", "e", "i"]))])
 CALL = re.compile(rb"[\xe8\xe9]", re.S)
 IDENT = re.compile(rb"[A-Za-z_][A-Za-z0-9_]*")
 
@@ -170,6 +181,33 @@ def main():
         ok = text is not None and text.split()[-1] == typ and owner == "component:" + new
         print("%#x %s->%s: expecting text %r; type-owners %s %s (%s): %s" % (
             start, row["old_component"], new, text, typ, owner, types[typ]["basis"], ok))
+        assert ok
+
+    source = (ROOT / SERDE_HARNESS).read_text()
+    bridge2 = source[source.index("pub struct Bridge2 {"):]
+    bridge2 = bridge2[:bridge2.index("\n}")]
+    for start, (typ, keys) in sorted(SERDE_MOVES.items()):
+        row = moved[start]
+        w = windows[start]
+        assert w["component"] == row["new_component"] == "bridge" and w.get("dependency", "") == row["new_dependency"] == "", hex(start)
+        assert ("Serialize for trading_state_encoders::bridge::%s>::serialize" % typ) in w["label"], hex(start)
+        assert re.search(r"pub struct %s \{" % typ, source) and re.search(r"\b%s\b" % typ, bridge2), typ
+        found, last = [], None
+        for i in md.disasm(read(start, w["end"] - start), start):
+            if i.mnemonic == "lea" and "rip" in i.op_str:
+                last = i.address + i.size + i.disp
+                continue
+            m = re.fullmatch(r"[a-z0-9]+, (0x[0-9a-f]+|[0-9]+)", i.op_str) if i.mnemonic == "mov" else None
+            if last and m and 0 < int(m.group(1), 0) < 40:
+                t = read(last, int(m.group(1), 0))
+                if t and IDENT.fullmatch(t):
+                    found.append(t.decode())
+                last = None
+        ok = keys is None or found == keys
+        tok = types.get(typ, dict()).get("owner")
+        assert typ == "DepositStats" or tok == "component:bridge", (typ, tok)
+        print("%#x %s/%s to bridge: Serialize for %s, a Bridge2 field type in %s; type-owners %s; keys loaded %s (expected %s): %s" % (
+            start, row["old_component"], row["old_dependency"], typ, SERDE_HARNESS.split("/")[2], tok, found, keys, ok))
         assert ok
 
 

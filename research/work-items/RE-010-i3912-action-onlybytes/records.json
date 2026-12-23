@@ -1,0 +1,129 @@
+{
+ "target": "artifacts/node/115/hl-node",
+ "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "source": "bodies.bin",
+ "records": [
+  {
+   "start": 57349488,
+   "end": 57349631,
+   "va": "0x36b1570",
+   "symbol": "_ZN36node115_alt_trading_action_serialize1_101_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..Action$GT$9serialize17h2e3dde7a1277227bE",
+   "source_offset": 0,
+   "source_body_sha256": "3270d2398c28680041dd1b773f21836a1da669dfbbeaed54c31531b52551d960",
+   "target_body_sha256": "e83253dfd81af400ef014b5c13d44c6dcdda2618b14a1d007314da55393003f5",
+   "relocations": [
+    {
+     "offset": 47,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 68,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 89,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 110,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 134,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 47,
+     "type": "R_X86_64_PC32",
+     "target": "0x79d5a6",
+     "referent": "Action"
+    },
+    {
+     "offset": 68,
+     "type": "R_X86_64_PC32",
+     "target": "0x79d6bf",
+     "referent": "SpotDeploy"
+    },
+    {
+     "offset": 89,
+     "type": "R_X86_64_PC32",
+     "target": "0x45a144",
+     "referent": "type"
+    },
+    {
+     "offset": 110,
+     "type": "R_X86_64_PC32",
+     "target": "0x79c82d",
+     "referent": "spotDeploy"
+    },
+    {
+     "offset": 134,
+     "type": "R_X86_64_PLT32",
+     "target": "0x3b5a620",
+     "referent": "SpotDeployAction OnlyBytes probe"
+    }
+   ],
+   "bytes": 143,
+   "raw_equal_bytes": 124,
+   "relocation_bytes": 20,
+   "non_relocation_bytes": 123,
+   "equal_non_relocation_bytes": 123,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "raw_difference_offsets": [
+    47,
+    48,
+    49,
+    50,
+    68,
+    69,
+    70,
+    71,
+    89,
+    90,
+    91,
+    92,
+    110,
+    111,
+    112,
+    113,
+    134,
+    135,
+    136
+   ],
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "start": 62236192,
+   "end": 62236195,
+   "va": "0x3b5a620",
+   "symbol": "_ZN36node115_alt_trading_action_serialize6deploy11spot_deploy1_132_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..deploy..spot_deploy..SpotDeployAction$GT$9serialize17h98417bf2c894875fE",
+   "source_offset": 143,
+   "source_body_sha256": "e18aacce29affcdddaa5f641ac1ec12552e0fe9d066e6408941b1792818b8619",
+   "target_body_sha256": "e18aacce29affcdddaa5f641ac1ec12552e0fe9d066e6408941b1792818b8619",
+   "relocations": [],
+   "destinations": [],
+   "bytes": 3,
+   "raw_equal_bytes": 3,
+   "relocation_bytes": 0,
+   "non_relocation_bytes": 3,
+   "equal_non_relocation_bytes": 3,
+   "raw_equal": true,
+   "relocation_qualified": true,
+   "raw_difference_offsets": [],
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}
