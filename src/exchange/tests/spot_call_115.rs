@@ -21,6 +21,8 @@ use exchange::{
 use std::fmt::Write;
 
 const VECTORS: &str = include_str!("data/spot_call_115.tsv");
+/// RE-010-node115-spot-whole-call-fees: the same world with spot fee rates.
+const FEE_VECTORS: &str = include_str!("data/spot_fees_call_115.tsv");
 const ASSET: SpotAsset = SpotAsset(0);
 const EPOCH_DAY: u32 = 0xf6401a;
 
@@ -107,6 +109,17 @@ impl Replay {
             let rows = accounts.rewards.spot.user_states.entry(who).or_default();
             rows.entry(0).or_default().total = quote;
             rows.entry(1).or_default().total = base;
+        }
+        // `rates=taker,maker,reduced`: the fee tracker words +0x78/+0x80
+        // (the perpetual pair at +0x68 is the world's fixed 0.00045/0.00015)
+        // and whether the base token is also in the quote table +0x378.
+        if let Some(v) = extra.iter().find_map(|e| e.strip_prefix("rates=")) {
+            let f: Vec<&str> = v.split(',').collect();
+            let bits = |s: &str| f64::from_bits(u64::from_str_radix(s, 16).unwrap());
+            accounts.sub_accounts.default_rates = [0.00045, 0.00015, bits(f[0]), bits(f[1])];
+            if f[2] == "1" {
+                ex.spot_orders.quote_halted.insert(Token(1), false);
+            }
         }
         let now = ExchangeTime::from_words([EPOCH_DAY, 25, 0]).unwrap();
         let mut replay = Self {
@@ -316,6 +329,34 @@ fn place_spot_limit_prints_the_target_lines() {
     let (operations, failed) = differences(VECTORS);
     assert!(operations > 100, "{operations}");
     assert!(failed.is_empty(), "{} of {operations} differ:\n{}", failed.len(), failed.join("\n"));
+}
+
+#[test]
+fn place_spot_limit_charges_the_target_fees() {
+    let (operations, failed) = differences(FEE_VECTORS);
+    assert!(operations > 100, "{operations}");
+    assert!(failed.is_empty(), "{} of {operations} differ:\n{}", failed.len(), failed.join("\n"));
+}
+
+#[test]
+fn edited_fee_vectors_are_detected() {
+    // The maker and the taker fee of maker_partial+ordinary, and the
+    // reduced class rejection.
+    let edits = [
+        ("balance B 0 1000999300000 0 0", "1000999300000", "1000999300001"),
+        ("balance A 1 1019992000000 0 0", "1019992000000", "1020000000000"),
+        ("reply reason 19", "reason 19", "reason 18"),
+    ];
+    for (line, from, to) in edits {
+        let row = FEE_VECTORS.lines().position(|l| l.starts_with(line)).expect(line);
+        let edited: Vec<String> = FEE_VECTORS
+            .lines()
+            .enumerate()
+            .map(|(i, l)| if i == row { l.replacen(from, to, 1) } else { l.to_owned() })
+            .collect();
+        let (_, failed) = differences(&(edited.join("\n") + "\n"));
+        assert_eq!(failed.len(), 1, "{line}: {failed:?}");
+    }
 }
 
 #[test]
