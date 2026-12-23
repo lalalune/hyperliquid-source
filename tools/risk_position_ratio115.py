@@ -1680,6 +1680,10 @@ def container_rows(harness, locs, floor):
 
 
 def analyse(image, vectors=10500, mutate=True):
+    if type(vectors) is not int or vectors < 0:
+        raise EvidenceError("analyse requires an exact vectors operand")
+    if type(mutate) is not bool:
+        raise EvidenceError("analyse requires an exact mutate operand")
     locs = Locations(image)
     floor = min_ratio(image)
     harness = Harness(image)
@@ -1756,6 +1760,14 @@ def render(result):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+        raise EvidenceError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise EvidenceError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("--out", required=True, type=pathlib.Path)
     args = parser.parse_args(argv)
