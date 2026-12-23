@@ -243,5 +243,54 @@ class Surrogate0415Test(unittest.TestCase):
         self.assertIsNone(tool.lookup({10001: 5}, 10002))
 
 
+
+class Surrogate0815Test(unittest.TestCase):
+    def test_refuses_malformed_input_0815(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        class _Machine:
+            def __init__(self):
+                self.step_limit = 0
+                self.patches = {}
+                self.cache = {}
+        class _Harness:
+            def __init__(self):
+                self.machine = _Machine()
+        class _Img:
+            def __init__(self):
+                self.blob = tool.struct.pack("<d", 1.5)
+                self.mapped = []
+            def text_bytes(self):
+                return 0, b""
+            def exact_fde(self, start):
+                return start, start
+            def offset(self, va):
+                return 0
+        _img = _Img()
+        with self.assertRaisesRegex(ValueError, "analyse"):
+            tool.analyse('\ud800')
+        with self.assertRaisesRegex(ValueError, "analyse"):
+            tool.analyse(_img, full='\ud800')
+        with self.assertRaisesRegex(ValueError, "run_mutants"):
+            tool.run_mutants(_img, _Harness(), '\ud800')
+        with self.assertRaisesRegex(ValueError, "run_mutants"):
+            tool.run_mutants(_img, _Harness(), {1: ['\ud800']})
+        with self.assertRaisesRegex(ValueError, "run_mutants"):
+            tool.run_mutants(_img, '\ud800', {})
+        with self.assertRaisesRegex(ValueError, "slot_loads"):
+            tool.slot_loads(_img, '\ud800')
+        with self.assertRaisesRegex(ValueError, "slot_loads"):
+            tool.slot_loads(_img, -1)
+        with self.assertRaisesRegex(ValueError, "step_name_sites"):
+            tool.step_name_sites('\ud800')
+        with self.assertRaisesRegex(ValueError, "read_double"):
+            tool.read_double(_img, '\ud800')
+        with self.assertRaisesRegex(ValueError, "read_double"):
+            tool.read_double('\ud800', 0)
+        self.assertEqual(tool.run_mutants(_img, _Harness(), {}), [])
+        self.assertEqual(tool.slot_loads(_img, 0x123), [])
+        self.assertEqual(tool.step_name_sites(_img), [])
+        self.assertEqual(tool.read_double(_img, 0), 1.5)
 if __name__ == "__main__":
     unittest.main()
