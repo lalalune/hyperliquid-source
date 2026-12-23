@@ -1,0 +1,15 @@
+[package]
+name = "rt"
+version = "0.0.0"
+edition = "2024"
+[workspace]
+[dependencies]
+chrono = { path = "SRC/node115-base/vendor/chrono-0.4.38", default-features = false }
+base = { path = "PROBE/base" }
+support = { path = "PROBE/support" }
+tikv-jemallocator = "0.6"
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 2
