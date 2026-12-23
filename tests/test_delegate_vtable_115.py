@@ -146,13 +146,13 @@ def test_is_instance_of_mockenv_compositeenv():
 
 
 def test_is_instance_of_empty_name():
-    # Env's Name() and NickName() are both "": the empty string
-    # matches by length 0 then a zero-length memcmp.
-    assert m.is_instance_of("Env", "") == 1
-    assert m.is_instance_of("CompositeEnv", "") == 1
-    # SystemClockWrapper's Name() is NULL, so only its NickName ""
-    # can match -- the empty string still matches.
-    assert m.is_instance_of("SystemClockWrapper", "") == 1
+    # 0x5d2e774 cmpq $0x0,0x8(%rsi) / je 0x5d2e810 (xor eax; ret):
+    # an empty input is rejected before Name() or NickName() runs,
+    # even where both are "".
+    assert m.is_instance_of("Env", "") == 0
+    assert m.is_instance_of("CompositeEnv", "") == 0
+    assert m.is_instance_of("SystemClockWrapper", "") == 0
+    assert m.is_instance_of("MockEnv", "") == 0
     assert m.is_instance_of("SystemClockWrapper", "x") == 0
 
 
@@ -219,6 +219,10 @@ def test_dotted_name_no_prefix_falls_back():
     assert m.dotted_name("PosixEnv", "log_level") is None
     assert m.dotted_name("PosixEnv", "PosixEnvX.log") is None
     assert m.dotted_name("PosixEnv", "PosixEnv") is None
+    # 0x609da14 lea 0x1(%rcx),%r9 / cmp %r8,%r9 / jae: a bare prefix
+    # with nothing after the dot falls back too.
+    assert m.dotted_name("PosixEnv", "PosixEnv.") is None
+    assert m.dotted_name("Env", ".") is None
     assert m.dotted_name("Env", "log_level") is None
 
 
@@ -293,29 +297,36 @@ def test_set_option():
     assert m.set_option(1, 3, "x") == ("forward",)
 
 
-def test_validate_always_one():
+def test_validate():
     assert m.validate(True, False, "log_level") == (1, "log_level")
-    assert m.validate(False, True, "log_level") == (1, "log_level")
+    # The first check fails, the by-name fallback accepts: the
+    # name is blanked (0x6095793) and 1 is returned.
+    assert m.validate(False, True, "log_level") == (1, "")
     assert m.validate(True, True, "log_level") == (1, "log_level")
-    # Both validators reject: the name is blanked, still returns 1.
-    assert m.validate(False, False, "log_level") == (1, "")
+    # Both reject: 0x609577e returns the fallback's zero al and the
+    # name stays as it was.
+    assert m.validate(False, False, "log_level") == (0, "log_level")
 
 
 def test_serialize_id():
-    assert m.serialize_id("opts", "PosixEnv", "val", 1) == \
-        "optsid=PosixEnvval"
-    # An empty delegate name composes the id form at any kind.
-    assert m.serialize_id("opts", "", "val", 2) == "optsid=val"
-    assert m.serialize_id("opts", "", "val", 0) == "optsid=val"
-    # Kind != 1 with a non-empty delegate name forwards.
-    assert m.serialize_id("opts", "PosixEnv", "val", 2) is None
-    assert m.serialize_id("opts", "PosixEnv", "val", 0) is None
-    # The +0x28 kind is compared as a dword (cmpl $1): bits above
-    # bit 31 are invisible, so 2**32 + 1 composes and 2**32 + 2
-    # still forwards.
-    assert m.serialize_id("opts", "PosixEnv", "val", 2**32 + 1) == \
-        "optsid=PosixEnvval"
-    assert m.serialize_id("opts", "PosixEnv", "val", 2**32 + 2) is None
+    # Kind 1 or an empty id skips 0x60985e0, leaves the value string
+    # empty and assigns the bare id to out (0x609df09).
+    assert m.serialize_id("opts.", "PosixEnv", "val", 1, ";") == "PosixEnv"
+    assert m.serialize_id("opts.", "", "val", 2, ";") == ""
+    assert m.serialize_id("opts.", "", "val", 0, ";") == ""
+    # Otherwise an empty serialization still yields the bare id ...
+    assert m.serialize_id("opts.", "PosixEnv", "", 2, ";") == "PosixEnv"
+    # ... and a non-empty one composes prefix + "id=" + id +
+    # delimiter + value (0x609df78..0x609e069).
+    assert m.serialize_id("opts.", "PosixEnv", "a=1", 2, ";") == \
+        "opts.id=PosixEnv;a=1"
+    assert m.serialize_id("", "PosixEnv", "a=1", 0, "; ") == \
+        "id=PosixEnv; a=1"
+    # The +0x28 kind is compared as a dword (cmpl $1).
+    assert m.serialize_id("opts.", "PosixEnv", "val", 2**32 + 1, ";") == \
+        "PosixEnv"
+    assert m.serialize_id("opts.", "PosixEnv", "val", 2**32 + 2, ";") == \
+        "opts.id=PosixEnv;val"
 
 
 def test_parse_gate_28():
@@ -364,6 +375,9 @@ def test_posix_clock_now():
     assert m.posix_clock_now(0, 999999) == 999999
     # 2026-11-06 20:00 KST ~= 1794000000 s: a realistic epoch value.
     assert m.posix_clock_now(1794000000, 123456) == 1794000000123456
+    # 0x5fe1562 imul / 0x5fe156a add on rax: the result is a qword.
+    assert m.posix_clock_now(-1, 0) == 2**64 - 1000000
+    assert m.posix_clock_now(-1, 1000000) == 0
 
 
 def test_emulated_clock_now():
@@ -490,7 +504,7 @@ class ExactTypeControls(unittest.TestCase):
         self.assertEqual(m.configure_option(0, None, 'a', 'b'), ('return', 1, None))
         self.assertEqual(m.set_option(0, 0, 'x'), ('forward',))
         self.assertEqual(m.validate(True, False, 'x'), (1, 'x'))
-        self.assertEqual(m.serialize_id('opt', 'del', 'val', 1), 'optid=delval')
+        self.assertEqual(m.serialize_id('opt', 'del', 'val', 1, ';'), 'del')
         self.assertTrue(m.parse_gate_28(6 << 32, True, True))
         self.assertTrue(m.parse_gate_30(6 << 32, True))
         self.assertEqual(m.posix_clock_now(2, 3), 2000003)
@@ -519,8 +533,8 @@ class ExactTypeControls(unittest.TestCase):
                          (m.validate, (1, False, 'x')),
                          (m.validate, (True, 0, 'x')),
                          (m.validate, (True, False, Text('x'))),
-                         (m.serialize_id, (Text('opt'), 'del', 'val', 1)),
-                         (m.serialize_id, ('opt', 'del', 'val', True)),
+                         (m.serialize_id, (Text('opt'), 'del', 'val', 1, ';')),
+                         (m.serialize_id, ('opt', 'del', 'val', True, ';')),
                          (m.parse_gate_28, (True, True, True)),
                          (m.parse_gate_28, (6 << 32, 1, True)),
                          (m.parse_gate_30, (Va(6 << 32), True)),
