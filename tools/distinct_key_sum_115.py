@@ -64,7 +64,7 @@ def _ptr(value, name="pointer"):
         masked = value & MASK64
         return masked if masked else None
     if isinstance(value, numbers.Number):
-        raise ValueError("%s is not a pointer value: %r" % (name, value))
+        raise ValueError("%s is not a pointer value" % name)
     return value
 
 
@@ -150,11 +150,9 @@ def _lookup(mapping, target, name):
         if key_canon != _canon(target):
             continue
         if aliasing:
-            raise ValueError("%s is not a pointer value: %r"
-                             % (name, key))
+            raise ValueError("%s is not a pointer value" % name)
         if found is not missing:
-            raise ValueError("%s keys collide at %r"
-                             % (name, target))
+            raise ValueError("%s keys collide" % name)
         found = value
     if found is missing:
         raise KeyError(target)
@@ -168,7 +166,7 @@ def _u64(value):
         # qword through __and__ than its face value when masked
         # below, so the seen-set key / summed field would not be
         # the value the caller wrote.
-        raise ValueError("field value %r is not an integer qword" % (value,))
+        raise ValueError("field value is not an integer qword")
     # The key at F + 0x0 and the field at F + 0x10 are qwords: read
     # them at 64-bit width instead of rejecting a representation
     # whose bits above bit 63 the binary never sees.
