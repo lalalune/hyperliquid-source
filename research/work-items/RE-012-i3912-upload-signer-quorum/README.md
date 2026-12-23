@@ -1,4 +1,4 @@
-# RE-012: signer checks of a signed upload, 0x14c2d90 and 0x1506e40
+# RE-012: signer checks of a signed upload, 0x14c2d90, 0x1506e40 and 0x1507680
 
 [#3912](https://github.com/lalalune/hyperliquid-source/issues/3912), component foundation. Linux x86-64 node
 #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
@@ -10,9 +10,11 @@ Static work only. The harness is compiled, never run, and has no shell, file or 
 | --- | ---: | ---: | ---: | --- |
 | 0x14c2d90, signers in the second list | 1,491 | 1,427 of 1,427 | 16 | equal |
 | 0x1506e40, first signature check | 2,110 | 1,970 of 1,970 | 35 | equal |
+| 0x1507680, second signature check | 2,040 | 1,872 of 1,872 | 42 | equal, see below |
 
 [The harness](harness/src/main.rs) is built by an ordinary `cargo build --release` (Rust 1.95.0, ThinLTO, 16
-units, overflow checks), without forced compiler decisions. Only these two functions are claimed.
+units, overflow checks), without diagnostic flags. Only these three functions are claimed. The
+record of 0x1507680 has four more padding bytes here, because it is the last one of its object file.
 
 ## What the functions do
 
@@ -31,9 +33,14 @@ whether the count is at least the number stored next to that set. The only call 
    and the first bad signature. Every value in the text is limited to 10,000 bytes.
 5. The result is whether three times the signers is more than two times the list, in 128 bits.
 
+0x1507680 has the same steps with the second list: a signer has to be in the record that 0x14c2d90 uses, and at the
+end the collected signers are passed to 0x14c2d90. It is called at 0x1585fa1, after the first check.
+
 The chain policies are in [the earlier packet](../RE-012-node115-gossip-signer-quorum/).
 
 ## What the source form decides
+
+Sizes measured before the branch of the next section was added.
 
 | Change from the harness | Bytes of 0x1506e40 | Observation |
 | --- | ---: | --- |
@@ -45,22 +52,30 @@ The chain policies are in [the earlier packet](../RE-012-node115-gossip-signer-q
 
 For 0x14c2d90 the record is borrowed before the loop and the signer is passed to the lookup by value.
 
-## The second check is not matched
+## Inferred: the warning had a second part that was optimised away
 
-`second_quorum` in the harness stands for 0x1507680 and gives 0x14c2d90 its caller. It is not equal and not
-registered: 2,051 bytes in place of 2,040, mnemonics 0.987 alike. The node keeps the failure count in one stack
-slot (+0x16c to +0x17f), the harness also has a copy of it.
+Without `warn_to_stderr` in the harness, 0x1506e40 and 0x14c2d90 are equal, but 0x1507680 has 2,051 bytes in place of
+2,040. The node keeps the failure count in one stack slot, that build also keeps a copy. LLVM makes the copy
+when it can show that the print does not lead back into the loop, and it gives up after 32 blocks. 25 blocks
+followed the print in that build.
 
-The cause was narrowed by a diagnostic build only. With `-dom-tree-reachability-max-bbs-to-explore=24` (default 32)
-the harness gives all 2,040 bytes outside the fields. LLVM then does not see that the print cannot reach the
-loop. So the node probably had more blocks after the warning when that pass ran. Which source gives them is open.
+| Added after the print | Bytes of 0x1507680 |
+| --- | ---: |
+| up to 6 calls of a function of another crate that does nothing | 2,051 |
+| 7 to 12 such calls | 2,040, equal |
+| the same line on standard error, or only the time, under a flag that nothing sets | 2,040, equal |
+| `exit(1)` under that flag | 2,051 |
+
+So the node had at least seven more blocks there when that pass ran, and whole-program optimisation removed them.
+What they did is unknown: several sources give the same bytes. The harness uses the copy on standard error under an
+unset flag. That text is not evidence that the node can write to standard error.
 
 ## Check
 
 [check.py](check.py) compares every byte outside the relocation fields and the complete unwind record, and
-resolves each field: lazy records, texts, vtables, Locations by file, line and column, and callees. 17 of the 20
-functions compiled here that are called equal the node body outside their fields. The other three are
-placeholders (0x14cd400, 0x150d0c0, 0x1536a90). See [offline.log](offline.log). All 55 controls (changed bytes,
+resolves each field: lazy records, texts, vtables, Locations by file, line and column, and callees. The
+functions compiled here that are called equal the node body outside their fields, except three
+placeholders (0x14cd400, 0x150d0c0, 0x1536a90). See [offline.log](offline.log). All 93 controls (changed bytes,
 exchanged callees, changed operands) are rejected.
 
 ```sh
