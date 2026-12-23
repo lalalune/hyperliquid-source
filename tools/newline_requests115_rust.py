@@ -83,7 +83,7 @@ def evaluate(m,data,initial,actions,offset=0):
 def short_projection(image,data,initial,actions):
  require(type(data) is bytes,'short projection data must be exact bytes')
  require(type(initial) is int and 0<=initial<=255,'short projection initial flag must be exact u8 int')
- require(type(actions) in (list,tuple),'short projection actions must be exact list or tuple')
+ require((type(actions) is list or type(actions) is tuple),'short projection actions must be exact list or tuple')
  for action in actions:
   require(type(action) in (list,tuple) and len(action)==3,'short projection action must be an exact 3-item list or tuple')
   require(all(type(value) is int and 0<=value<=255 for value in action),'short projection action values must be exact u8 int')
