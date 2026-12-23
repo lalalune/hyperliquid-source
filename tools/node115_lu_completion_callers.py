@@ -29,8 +29,9 @@ their stored objdump rows tile the ranges exactly and their byte
 columns match the single-line lowercase hex exhibits.  .rela.dyn
 is read in-process (60723 entries, duplicate slots refused; no
 addend names the completion or cell-resolver entry, and the three
-recorded GOT slots resolve by addend exactly), both FDE ranges are
-required in .eh_frame exactly, the direct-E8 caller census for
+recorded GOT slots resolve by addend exactly), both windows are
+required to be one .eh_frame range plus their int3 padding
+(0x4fac7db + 5 and 0x4da6d6c + 4 bytes), the direct-E8 caller census for
 all six recorded targets keeps the old every-position scan
 semantics bounds-safe with the recorded sites pinned exactly
 (completion 1 caller and 0 E9 tail jumps), and the shared panic
@@ -1951,10 +1952,19 @@ def verify(root, packet_dir, binary_path):
             if lo in fde_map:
                 raise ValueError("duplicate FDE start: %#x" % lo)
             fde_map[lo] = hi
-        if fde_map.get(ACQUIRE_START) != ACQUIRE_END:
-            fail("acquire FDE bounds in .eh_frame mismatch")
-        if fde_map.get(CELLRES_START) != CELLRES_END:
-            fail("cell-resolver FDE bounds in .eh_frame mismatch")
+        # Both recorded windows run to the next 16-byte boundary, so
+        # they hold the unwind range and then its int3 padding.
+        for start, end, pad, label in (
+                (ACQUIRE_START, ACQUIRE_END, ACQUIRE_INT3, "acquire"),
+                (CELLRES_START, CELLRES_END, CELLRES_INT3,
+                 "cell-resolver")):
+            if fde_map.get(start) != end - pad:
+                fail(f"{label} FDE bounds in .eh_frame mismatch")
+            off = _mapped_offset(sections, end - pad, pad, 0x1000,
+                                 "FDE padding")
+            if end % 16 or pad >= 16 \
+                    or image[off:off + pad] != b"\xcc" * pad:
+                fail(f"{label} padding after the FDE mismatch")
         # Stored objdumps regenerate exactly from the binary.
         for name, (lo, hi, _nb, _strict) in EXHIBITS.items():
             stored = [(int(a, 16), b.split(),

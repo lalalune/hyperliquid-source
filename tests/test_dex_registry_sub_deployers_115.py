@@ -193,7 +193,15 @@ class SubDeployerTests(unittest.TestCase):
 
 class DeletedModuleFieldTests(unittest.TestCase):
     def test_deleted_module_fields_refused(self):
-        cases = [('MASK', lambda: tool.Rng()), ('HEAP_BASE', lambda: tool.Machine()), ('NICHE', lambda: tool.gen_cases()), ('COPIES', lambda: tool.range_controls(None, None)), ('hashlib', lambda: tool.check_input(b'')), ('gen_cases', lambda: tool.control_cases())]
+        cases = [
+            ('MASK', lambda: tool.Rng(1)),
+            ('HEAP_BASE', lambda: tool.Machine(None, None, None, None, None)),
+            # A generator reads its fields at the first next().
+            ('NICHE', lambda: next(tool.gen_cases())),
+            ('COPIES', lambda: tool.range_controls(None, None)),
+            ('hashlib', lambda: tool.check_input(b'')),
+            ('gen_cases', lambda: tool.control_cases()),
+        ]
         for field, call in cases:
             saved = getattr(tool, field)
             delattr(tool, field)

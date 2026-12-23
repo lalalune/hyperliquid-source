@@ -208,6 +208,16 @@ def windows(doc):
     return dict(schema_version=1, windows=out)
 
 
+def registered():
+    """The shard without prior_candidate: the registry's archive of an earlier row for the same function."""
+    shard = json.loads((ROOT / SHARD).read_text())
+    for w in shard['windows']:
+        prior = w.pop('prior_candidate', None)
+        if prior is not None:
+            require(all(prior[k] == w[k] for k in ('start', 'end', 'target_body_sha256')), 'archived row ' + w['id'])
+    return shard
+
+
 def check(image, blob, doc):
     require(doc['target_sha256'] == SHA, 'records target')
     for m in doc['models']:
@@ -263,7 +273,7 @@ def main():
         (HERE / 'records.json').write_text(json.dumps(doc, indent=1) + '\n')
         (ROOT / SHARD).write_text(json.dumps(windows(doc), indent=1) + '\n')
     blob, doc = (HERE / 'bodies.bin').read_bytes(), json.loads((HERE / 'records.json').read_text())
-    require(json.loads((ROOT / SHARD).read_text()) == windows(doc), 'shard differs from records')
+    require(registered() == windows(doc), 'shard differs from records')
     n, size, raw, count, split = check(image, blob, doc)
     if a.rebuild:
         rows = compiled(a.rebuild)

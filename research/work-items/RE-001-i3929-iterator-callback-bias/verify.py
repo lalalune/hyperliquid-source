@@ -78,7 +78,11 @@ def register(s, name, key, expected, context):
     body, rel = funcs[name]
     dst = data(s)
     ident = f"node115-iterator-callback-bias-{s:x}"
-    check(not any(w["start"] < ends[s] and s < w["end"] and w["id"] != ident for w in windows), hex(s))
+    # A window of another packet may cover the same complete function; it must be the
+    # same extent and body, and then this packet records the bytes without registering them.
+    others = [w for w in windows if w["start"] < ends[s] and s < w["end"] and w["id"] != ident]
+    check(all(w["start"] == s and w["end"] == ends[s] and w["target_body_sha256"] == sha(dst)
+              for w in others), hex(s))
     check(all(r["width"] == 4 and r["addend"] == -4 and body[r["offset"]:r["offset"]+4] == bytes(4)
               for r in rel), rel)
     check(slots(dst, s, rel) == expected, key)
@@ -95,6 +99,8 @@ def register(s, name, key, expected, context):
     records.append(dict(start=s, end=ends[s], source_offset=offset, symbol=name, relocations=rel,
                         key=key, comparison=result, edges=expected, context=context, branches=branches(dst),
                         source_body_sha256=sha(body), target_body_sha256=sha(dst)))
+    if others:
+        return
     selected.append(dict(id=ident, target="node115", component="foundation", dependency="rust-alloc",
                          label=f"Cleanup: {key}",
                          source_kind="rustc 1.95.0 ThinLTO unplaced compiler section",

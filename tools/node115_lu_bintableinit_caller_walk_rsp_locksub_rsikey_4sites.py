@@ -151,7 +151,8 @@ def _json_value(value, what, exact, seen, depth):
         for key, item in value.items():
             if type(key) is not str:
                 raise ValueError("%s keys must be exact strings" % what)
-            _text(key, what + " key")
+            if exact:
+                _text(key, what + " key")
             _json_value(item, what, exact, seen, depth + 1)
     elif isinstance(value, list):
         if id(value) in seen:
@@ -160,9 +161,14 @@ def _json_value(value, what, exact, seen, depth):
         for item in value:
             _json_value(item, what, exact, seen, depth + 1)
     elif type(value) is str:
-        _text(value, what + " string")
+        # Other packets' records (exact=False) hold control characters
+        # in recorded literals and integers wider than u64.  Only their
+        # claimed ranges are read, and parse_int()/_range_pair() bound
+        # those, so this spelling is required only of our own records.
+        if exact:
+            _text(value, what + " string")
     elif type(value) is int:
-        if not -(1 << 63) <= value <= _U64:
+        if exact and not -(1 << 63) <= value <= _U64:
             raise ValueError("%s int out of range: %r" % (what, value))
     elif exact and value is None:
         # This packet records exactly one null fact (the unclaimed
@@ -762,7 +768,7 @@ def main(argv=()):
         collect_ranges(_parse_json(_read_file(path, "prior records"),
                                    "prior records"),
                        priors, False, prior_skipped)
-    check("priors scanned", prior_corpus.is_verified(ROOT), f"{len(priors)} ranges")
+    check("priors scanned", prior_corpus.is_verified(ROOT), f"{len(priors)} ranges, {len(prior_skipped)} unreadable")
     bad = [(START, END, p) for p in priors
            if START < p[1] and p[0] < END and p != (START, END)]
     check("disjointness NONE", not bad, f"{bad[:3]}")

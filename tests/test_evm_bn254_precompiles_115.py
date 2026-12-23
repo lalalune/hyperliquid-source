@@ -357,6 +357,10 @@ class SpecDomainsTest(unittest.TestCase):
         self.assertEqual(t.byte_candidates({0x1000: [(0x1000, {"op": 0xb8, "rex": 0x48,
                                                                 "bytes": b"\x48\xb8" + bytes(8)})]}),
                          [(0x1002, 1, "0x1000 mov imm64 low byte 0x0 ^ 1")])
+        # The decoder stores rex 0 when an instruction has no prefix.
+        self.assertEqual(t.byte_candidates({0x1000: [(0x1000, {"op": 0xb8, "rex": 0,
+                                                                "bytes": b"\xb8" + bytes(4)})]}),
+                         [(0x1001, 1, "0x1000 mov imm32 low byte 0x0 ^ 1")])
         bad = [
             {True: [(0x1000, good)]}, {Va(0x1000): [(0x1000, good)]}, {1 << 64: [(0x1000, good)]},
             {0x1000: ((0x1000, good),)}, {0x1000: [Row((0x1000, good))]},
@@ -374,6 +378,7 @@ class SpecDomainsTest(unittest.TestCase):
             {0x1000: [(0x1000, {"op": 0xb8, "rex": True, "bytes": b"\xb8" + bytes(4)})]},
             {0x1000: [(0x1000, {"op": 0xb8, "rex": 0x48, "bytes": b"\x48\xb8" + bytes(7)})]},
             {0x1000: [(0x1000, {"op": 0xb8, "rex": 0x40, "bytes": b"\x40\xb8" + bytes(3)})]},
+            {0x1000: [(0x1000, {"op": 0xb8, "rex": 0, "bytes": b"\xb8" + bytes(3)})]},
             {0x1000: [(0x1000, {"op": 0x81, "bytes": b"\x81\xc0" + bytes(3)})]},
             {0x1000: [(0x1000, {"op": 0xc7, "bytes": b"\xc7\xc0" + bytes(3)})]},
         ]

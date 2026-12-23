@@ -88,6 +88,7 @@ def main():
     # in the temp merged tree so the overlap check fires for the
     # right reason, not via a side-effect failure.
     with tempfile.TemporaryDirectory() as tmp:
+        tmp = os.path.realpath(tmp)  # the verifier refuses symlinked paths
         tools_dir = os.path.join(tmp, "tools")
         tests_dir = os.path.join(tmp, "tests")
         os.makedirs(tools_dir)
@@ -134,8 +135,8 @@ def main():
              run_tmp_verifier().returncode != 0)
         shutil.rmtree(tampered)
         shutil.copytree(PACKET, tampered)
-        # 4c. Injected overlap: extend bin_cleanup's claimed range into
-        # the following bin_remove FDE (the fake prior's range).
+        # 4c. Extended range: bin_cleanup's claim runs into the
+        # following bin_remove FDE (the fake prior's range).
         rpath = os.path.join(tampered, "records.json")
         rj = json.load(open(rpath))
         for ex in rj["exhibits"]:
@@ -145,10 +146,24 @@ def main():
                 ex["size"] = 0x63ec800 - 0x63ec690
         json.dump(rj, open(rpath, "w"), indent=1)
         rr = run_tmp_verifier()
+        test("tamper extended-range fails verifier",
+             rr.returncode != 0)
+        test("tamper extended-range cites records",
+             "records.json values are not exact" in rr.stdout)
+        shutil.rmtree(tampered)
+        shutil.copytree(PACKET, tampered)
+        # 4d. The records pin refuses 4c before the overlap check, so
+        # reach that check with the real packet and a prior that claims
+        # the last byte of bin_cleanup.
+        json.dump({"exhibits": [{"name": "fake",
+                                  "start": 0x63ec796, "end": 0x63ec900}]},
+                  open(os.path.join(fake, "records.json"), "w"))
+        rr = run_tmp_verifier()
         test("tamper injected-overlap fails verifier",
              rr.returncode != 0)
         test("tamper injected-overlap cites overlap",
-             "overlap" in rr.stdout)
+             "overlap with RE-001-node115-fake-prior range "
+             "0x63ec796..0x63ec900" in rr.stdout)
 
     print("%d passed, %d failed" % (passed, failed))
     return 1 if failed else 0

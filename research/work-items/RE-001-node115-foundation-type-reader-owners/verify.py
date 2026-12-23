@@ -3,7 +3,7 @@
 Reads the #115 ELF as data (never runs it). Without --apply it only writes review.tsv and summary.json.
 With --apply it also sets component and label of the verified windows in research/byte-windows/*.json.
 """
-import csv, hashlib, json, re, struct, sys
+import csv, hashlib, importlib.util, json, re, struct, sys
 from pathlib import Path
 import capstone
 from elftools.elf.elffile import ELFFile
@@ -13,6 +13,12 @@ ROOT = PACKET.parents[2]
 OWNERS = ROOT / 'research/work-items/RE-001-node115-function-owners'
 ELF = ROOT / 'artifacts/node/115/hl-node'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+# RE-012-node115-transport-owner-corrections later moved the GossipPriorityGasAuctionChange readers to action-wire on
+# caller evidence the type table does not have. restore() gives the registry view this review was made for.
+_spec = importlib.util.spec_from_file_location(
+    'corrections', ROOT / 'research/work-items/RE-012-node115-transport-owner-corrections/corrections.py')
+corrections = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(corrections)
 KIND = r'(?:tuple struct|unit struct|newtype struct|struct variant|tuple variant|newtype variant|unit variant|struct|enum)'
 COUNTED = re.compile(KIND + r' ([A-Z]\w*)(?:::\w+)? with \d+ elements?')
 WRONG_TYPE_OWNER = {
@@ -74,7 +80,7 @@ def main():
         row = {'start_va': m['start_va'], 'window_id': m['window_id'], 'proposed_owner': m['proposed_owner']}
         if not loc:
             rows.append({**row, 'verdict': 'not in registry', 'types': '', 'registered': ''}); continue
-        w = shards[loc[0]]['windows'][loc[1]]
+        w, = corrections.restore([shards[loc[0]]['windows'][loc[1]]])
         row['registered'] = w['component'] + ('/' + w['dependency'] if w.get('dependency') else '')
         target_owner = m['proposed_owner'].split(':', 1)[1]
         if w['component'] not in ('foundation', target_owner) or w.get('dependency') or w['start'] != start:

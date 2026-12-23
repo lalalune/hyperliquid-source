@@ -36,11 +36,16 @@ def windows(root=Path('.')):
 
 
 def main():
-    shard = json.dumps({'schema_version': 1, 'windows': windows()}, separators=(',', ':'), ensure_ascii=False)+'\n'
+    # Later packets keep rows for neighbouring functions in this shard; only this packet's rows are checked or rewritten.
+    stored = json.loads(Path(SHARD).read_text())['windows'] if Path(SHARD).exists() else []
+    others = [w for w in stored if w['evidence'] != ITEM+'/records.json']
+    mine = [w for w in stored if w['evidence'] == ITEM+'/records.json']
     digests = {ITEM+'/records.json': hashlib.sha256(Path(ITEM, 'records.json').read_bytes()).hexdigest(),
                ITEM+'/bodies.bin': hashlib.sha256(Path(ITEM, 'bodies.bin').read_bytes()).hexdigest()}
     if '--write' in sys.argv:
-        Path(SHARD).write_text(shard)
+        mine = windows()
+        Path(SHARD).write_text(json.dumps({'schema_version': 1, 'windows': mine+others}, separators=(',', ':'),
+                                          ensure_ascii=False)+'\n')
         text = Path('research/byte-windows.json').read_text()
         reg = json.loads(text)
         if SHARD not in reg['shards']:
@@ -49,9 +54,9 @@ def main():
         style = {'indent': 2} if text.startswith('{\n') else {'separators': (',', ':')}
         Path('research/byte-windows.json').write_text(json.dumps(reg, ensure_ascii=False, **style)+'\n')
     reg = json.loads(Path('research/byte-windows.json').read_text())
-    assert Path(SHARD).read_text() == shard, 'shard is stale'
+    assert mine == windows(), 'shard is stale'
     assert SHARD in reg['shards'] and all(reg['evidence_sha256'].get(k) == v for k, v in digests.items())
-    print('windows', len(json.loads(shard)['windows']), 'shard ok')
+    print('windows', len(mine), 'shard ok')
 
 
 if __name__ == '__main__':

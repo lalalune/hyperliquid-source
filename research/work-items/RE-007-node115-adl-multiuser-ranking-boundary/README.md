@@ -61,7 +61,9 @@ wrong LFS oid/size, or other bytes.
 `census.json` pins it as the snapshot of the census commit (`snapshot_commit`,
 `25c55fd3c2`), not as the live file. When git history is available the verifier checks the
 digest against that commit's blob and recomputes every progress count from it. Against the
-live file it checks the fact the boundary relies on: 0 RE-007 rows name `446c200`.
+live file and the byte registry it checks the fact the boundary relies on: no window covers any
+part of `0x446c200..0x4472001`. Two later windows (`0x3ec1350`, `0x3d70750`) name the function only
+as a caller.
 
 ## Evidence
 

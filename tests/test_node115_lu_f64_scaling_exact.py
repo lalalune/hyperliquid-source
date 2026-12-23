@@ -1,26 +1,25 @@
 """Exact-shape controls for _va_to_offset() in tools/node115_lu_f64_scaling.py.
 
-Importing the verifier is avoided: the test extracts the top-level
-_va_to_offset() definition via AST.
+The verifier runs its checks only under __main__, so the test imports it
+and calls _va_to_offset() together with the module validators it uses.
 """
-import ast
+import importlib.util
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SECS = [{'type': 1, 'address': 0x1000, 'size': 0x100, 'offset': 0x200}]
+# Long enough to back the section: mapped offsets must be inside the image.
+IMAGE = bytes(0x300)
 
 
 def load_va_to_offset():
-    source = (ROOT / 'tools' / 'node115_lu_f64_scaling.py').read_text(encoding='utf-8')
-    tree = ast.parse(source)
-    for node in tree.body:
-        if isinstance(node, ast.FunctionDef) and node.name == '_va_to_offset':
-            namespace = {}
-            exec(compile(ast.Module(body=[node], type_ignores=[]),
-                         'node115_lu_f64_scaling.py', 'exec'), namespace)
-            return namespace['_va_to_offset']
-    raise AssertionError('_va_to_offset() not found')
+    spec = importlib.util.spec_from_file_location(
+        'node115_lu_f64_scaling',
+        ROOT / 'tools' / 'node115_lu_f64_scaling.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module._va_to_offset
 
 
 class VaToOffsetExactTests(unittest.TestCase):
@@ -32,11 +31,11 @@ class VaToOffsetExactTests(unittest.TestCase):
         for va in [True, float(0x1010), float(0x9999), '0x1010', None]:
             with self.subTest(va=va):
                 with self.assertRaisesRegex(TypeError, 'exact int va'):
-                    va_to_offset(b'', SECS, va)
+                    va_to_offset(IMAGE, SECS, va)
         with self.assertRaisesRegex(ValueError, 'No file mapping'):
-            va_to_offset(b'', SECS, 0x9999)
-        self.assertEqual(va_to_offset(b'', SECS, 0x1000), 0x200)
-        self.assertEqual(va_to_offset(b'', SECS, 0x1010), 0x210)
+            va_to_offset(IMAGE, SECS, 0x9999)
+        self.assertEqual(va_to_offset(IMAGE, SECS, 0x1000), 0x200)
+        self.assertEqual(va_to_offset(IMAGE, SECS, 0x1010), 0x210)
 
 
 if __name__ == '__main__':

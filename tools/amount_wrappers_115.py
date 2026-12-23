@@ -59,7 +59,12 @@ def lcg(seed):
     _require_fields('cpu')
     if type(seed) is not int or seed < 0:
         raise Error('lcg requires exact non-negative int seed')
-    state = seed & cpu.U64
+    return _lcg_stream(seed & cpu.U64)
+
+
+def _lcg_stream(state):
+    # Separate generator, so lcg() itself refuses a malformed seed instead of
+    # leaving the check to the first next().
     while True:
         state = (state * 6364136223846793005 + 1442695040888963407) & cpu.U64
         yield state >> 17
@@ -511,7 +516,7 @@ def byte_mutants(image):
 
 def run(out_dir):
     _require_fields('Error', 'MODEL_MUTANTS', 'OK', 'Path', 'SHA', 'SLOT', 'TARGET', 'WRAPPERS', 'battery', 'byte_mutants', 'cases', 'cpu', 'execute', 'execute_counted', 'hashlib', 'json', 'model', 'patch_bytes', 'range_controls', 'sample_row')
-    if type(out_dir) not in (str, Path) or not str(out_dir):
+    if not (type(out_dir) is str or isinstance(out_dir, Path)) or not str(out_dir):
         raise Error('run requires an exact non-empty out_dir path')
     try:
         str(out_dir).encode('utf-8')
@@ -679,7 +684,8 @@ def patch_bytes(data, image, edits):
             raise Error('patch_bytes requires exact (va, old byte, new byte) edit tuples')
         va, old, new = edit
         off = va - text_va + text_off
-        if not 0 <= off < len(buf):
+        # An address below .text maps to file bytes that are not code.
+        if va < text_va or not 0 <= off < len(buf):
             raise Error('patch offset outside image at %#x' % va)
         if buf[off] != old:
             raise Error('patch precondition failed at %#x' % va)

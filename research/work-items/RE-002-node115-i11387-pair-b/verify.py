@@ -234,7 +234,7 @@ def check(b):
 
 
 pub = load(TABLE/'published.json', '1ff104a3a3532d87821d0edc7715086f6bdb67b221fd0e9ee16d082e07ca31d8')
-table = load(TABLE/'table.json', '345415ac4988282dd0157b370c1eb4589277cb1b97fa37c6f677eb6b77a89ac2')
+table = load(TABLE/'table.json', '6e4938fb705d5ccb9985f774c235dc7e8d0d27d272ef3104520925a5eb8c0cdb')
 fresh = len(sys.argv) == 2
 if fresh:
     records = extract(Path(sys.argv[1]))

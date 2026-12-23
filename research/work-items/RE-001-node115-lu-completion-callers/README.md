@@ -57,7 +57,8 @@ acquire 0 → 1 → 2 (fail at `>= 2`), release 2 → 1 → 0
 (removal at 0, #194).
 
 **4. The entry-cell resolver converts flag-out into a count cell.**
-The FDE at `0x4da6c80` (240 bytes, 71 instructions) takes the
+The function at `0x4da6c80` (a 236-byte FDE in a 240-byte
+window, 71 instructions) takes the
 flag-out struct and returns a pointer to the entry's count cell,
 on all four flag/shape combinations:
 - Flag `== 1`, node pointer nonzero (tree hit): return
@@ -98,10 +99,12 @@ API, not two unrelated callers that happen to share a helper.
 
 Included:
 
-- The full FDE `0x4fac710..0x4fac7e0` (208 bytes; 67
+- The window `0x4fac710..0x4fac7e0`: the full FDE, which ends at
+  `0x4fac7db`, plus `int3` padding to 16 bytes (208 bytes; 67
   instructions: 41 body through `ret` at `0x4fac78f` + 26 tail;
   5 `int3` padding, 1 `ud2` guard, 0 nops).
-- The full FDE `0x4da6c80..0x4da6d70` (240 bytes; 71
+- The window `0x4da6c80..0x4da6d70`: the full FDE, which ends at
+  `0x4da6d6c`, plus `int3` padding to 16 bytes (240 bytes; 71
   instructions: 37 body through `ret` at `0x4da6cf7` + 34 tail;
   4 `int3` padding, 0 nops; 1 objdump byte-continuation line at
   `0x4da6d02` excluded from the strict count).

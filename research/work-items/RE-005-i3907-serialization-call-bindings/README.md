@@ -150,3 +150,10 @@ owner or acceptance gate is claimed. Full image linking, data and vtable
 coverage, end-to-end behavior and the serialization identity review
 remain open. A next check is whether the second-option set reader and
 the prefix can match in the same build.
+
+## Earlier candidates
+
+`prior.bin` holds the three earlier copy bodies of `0x26e2c30`, `0x2dd2980` and `0x4f353a0` (1,273 B) as they stood
+in `placed-strict.bin` and `placed-differing.bin` of RE-001-node115-exact-copy-registration at `ee3ee1205c`. A later
+rerun of that packet dropped them from its archives, so each `prior_candidate` now reads its body here and carries
+its own relocation list.

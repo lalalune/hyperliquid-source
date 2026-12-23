@@ -20,3 +20,7 @@ from the root with Rust 1.95.0 for Linux x86-64. ThinLTO uses 16 units,
 inline threshold 450 and loop rotation header limit two.
 [Records](records.json) show 143/176 raw, 140/140 fixed, 9 placements
 and 176 mutations. No captured code runs.
+
+Registry note (2026-12-23). RE-002-node115-hyper-h2-instances registers 0x2a92c60, so this packet's shard is empty.
+verify.py still compares and records the function, requires the registered window to
+have the same extent and target body, and adds no second window.

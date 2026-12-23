@@ -744,6 +744,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         r = w.get("relocations")
         if not r:
             return []
+        if isinstance(r, list):  # exact-copy registrations carry their relocations inline
+            return r
         v = load_json_ev(r["path"])
         for k in r["pointer"]:
             v = v[k]

@@ -2,6 +2,7 @@
 import hashlib
 import json
 import re
+import runpy
 from pathlib import Path
 import sys
 import unittest
@@ -33,6 +34,8 @@ class ExactCopyRegistration115(unittest.TestCase):
         from moved import restore  # owners the copies were registered with (moved-windows.tsv)
         node = [w for w in restore(registry['windows']) if w['target'] == 'node115']
         current = {w['id']: w for w in registry['windows'] if w['target'] == 'node115'}
+        # Copies whose type RE-002-i11389 read from their own vtables, with that packet's label.
+        retyped = runpy.run_path(str(ROOT / 'research/work-items/RE-002-i11389-anyhow-errorvtable-types/relabel.py'))['wanted']()
         prefixes = tuple(search.PREFIX.values())
         active = [w for w in node if w['id'].startswith(prefixes)]
         by_id = {w['id']: w for w in active}
@@ -79,6 +82,12 @@ class ExactCopyRegistration115(unittest.TestCase):
                     self.assertEqual(w[key], r[key], w['id'])
                 self.assertEqual(w.get('dependency'), r.get('dependency'))
                 self.assertEqual(w['relocations'], {'path': rel, 'pointer': ['records', i, 'relocations']})
+                if ident in retyped:
+                    self.assertEqual(w['label'], retyped[ident])
+                    self.assertIn(f"same compiled body as {r['twin']} ({r['twin_start']:#x})", w['label'])
+                    self.assertEqual([[o, y] for o, _, y in r['differing_fields']],
+                                     [[7, int(re.search(r'dyn Error vtable (0x[0-9a-f]+)', w['label'])[1], 16)]])
+                    continue
                 self.assertEqual(w['label'], search.label(r, group))
         spans = sorted((w['start'], w['end'], w['id']) for w in node)
         for a, b in zip(spans, spans[1:]):

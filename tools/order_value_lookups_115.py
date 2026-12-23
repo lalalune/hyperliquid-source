@@ -998,7 +998,7 @@ def digest(blob):
 
 
 def generate(out):
-    if type(out) is not pathlib.Path or not str(out):
+    if not isinstance(out, pathlib.Path) or not str(out):
         raise ValueError('generate requires an exact out path')
     try:
         str(out).encode('utf-8')

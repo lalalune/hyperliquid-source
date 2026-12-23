@@ -162,6 +162,26 @@ def build_records(found, data):
     return recs
 
 
+def later_bound(old, new):
+    """Relocations of new that only registry growth changed since old. Everything else in the records must be equal.
+
+    Allowed: a destination recorded as unbound is now the start of a registered window, or its window has another id."""
+    word, plain, out = "registered window ", dict(relocations=0, relocations_bound=0), []
+    if len(old) != len(new) or any(dict(a, **plain) != dict(b, **plain) or len(a["relocations"]) != len(b["relocations"])
+                                   for a, b in zip(old, new)):
+        return None
+    for a, b in ((x, y) for r, s in zip(old, new) for x, y in zip(r["relocations"], s["relocations"])):
+        if a == b:
+            continue
+        same = all(a.get(k) == b.get(k) for k in set(a) | set(b) if k not in ("bound", "resolution"))
+        how, now = a["resolution"], b["resolution"]
+        if not (same and b["bound"] and word in now
+                and (not a["bound"] or word in how and how.split(word)[0] == now.split(word)[0])):
+            return None
+        out.append(b)
+    return out
+
+
 def select(deps, data):
     text = next(s for s in sections(data) if s["name"] == ".text")
     objs, found = list(objects(deps)), []
@@ -203,15 +223,19 @@ def main():
     found = [(r["section"], blob[r["source_offset"]:][:r["bytes"]],
               [{k: v for k, v in x.items() if k not in drop} for x in r["relocations"]]) for r in doc["records"]]
     again = {"target_sha256": sha(data), "records": build_records(found, data)}
-    for r in again["records"]:
+    later = later_bound(doc["records"], again["records"]) if again["target_sha256"] == doc["target_sha256"] else None
+    # The report is the recorded one, so that it stays equal to offline.log; bindings that other packets added go to stderr.
+    for x in later or []:
+        print("since the record: +%#x -> %s %s" % (x["offset"], x["destination"], x["resolution"]), file=sys.stderr)
+    for r in (again if later is None else doc)["records"]:
         print("%s %#x..%#x: %d B, raw equal %d, masked %d, unmasked equal %s, relocations bound %d/%d" % (
             r["name"], r["start"], r["end"], r["bytes"], r["raw_equal_bytes"], r["masked_bytes"],
             r["unmasked_equal"], r["relocations_bound"], len(r["relocations"])))
         for x in r["relocations"]:
             if not x["bound"]:
                 print("  UNBOUND +%#x %s -> %s %s" % (x["offset"], x["symbol"][-60:], x["destination"], x["resolution"]))
-    print("match.json reproduces:", again == doc)
-    return 0 if again == doc and all(r["unmasked_equal"] for r in again["records"]) else 1
+    print("match.json reproduces:", later is not None)
+    return 0 if later is not None and all(r["unmasked_equal"] for r in again["records"]) else 1
 
 
 if __name__ == "__main__":
