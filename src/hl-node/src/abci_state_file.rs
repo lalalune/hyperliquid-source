@@ -9,7 +9,10 @@
 //! ([`read_scalars`], `RE-012-i11358-state-file-scalars`) and its three
 //! `Time` fields ([`read_times`], `RE-012-i11358-state-file-times`) and its
 //! seven guard records ([`read_guards`], `RE-012-i11358-state-file-guards`) and its
-//! three gas auctions ([`read_gas_auctions`], `RE-012-i11358-state-file-gas-auctions`);
+//! three gas auctions ([`read_gas_auctions`], `RE-012-i11358-state-file-gas-auctions`)
+//! and seven more records and address values ([`read_records`],
+//! `RE-012-i11358-state-file-small-records`) and five address-keyed maps
+//! ([`read_user_maps`], `RE-012-i11358-state-file-address-maps`);
 //! a value #115 refuses is reported with its field. The other value codecs are not
 //! reconstructed, so a framed file is reported and then refused: no local
 //! state is built from it (`RE-012-i11358-state-file-framing`).
@@ -20,6 +23,8 @@ use node115_abci::state::restore::CheckpointFormat;
 use node115_abci::state::state_file::{Layout, StateFile, read_state_file};
 use node115_abci::state::state_gas_auctions::read_gas_auctions;
 use node115_abci::state::state_guards::read_guards;
+use node115_abci::state::state_maps::read_user_maps;
+use node115_abci::state::state_records::read_records;
 use node115_abci::state::state_scalars::read_scalars;
 use node115_abci::state::state_times::read_times;
 
@@ -48,7 +53,7 @@ fn summary(state: &StateFile<'_>, size: usize) -> String {
     let present = |fields: &[Option<&[u8]>]| fields.iter().filter(|f| f.is_some()).count();
     let defaulted = state.defaulted();
     format!(
-        "#115 state framed: bytes={size} exchange={} fields={}/58 locus={} fields={}/16 ignored_keys={} defaulted={} chain={} trailing={} scalars={} times={} guards={} auctions={}",
+        "#115 state framed: bytes={size} exchange={} fields={}/58 locus={} fields={}/16 ignored_keys={} defaulted={} chain={} trailing={} scalars={} times={} guards={} auctions={} records={} maps={}",
         layout(state.exchange.layout),
         present(&state.exchange.fields[1..]),
         layout(state.locus.layout),
@@ -75,6 +80,14 @@ fn summary(state: &StateFile<'_>, size: usize) -> String {
         },
         match read_gas_auctions(state) {
             Ok(values) => format!("{}/3", values.iter().flatten().count()),
+            Err((field, error)) => format!("refused:{field}:{error}"),
+        },
+        match read_records(state) {
+            Ok(records) => format!("{}/7", records.count()),
+            Err((field, error)) => format!("refused:{field}:{error}"),
+        },
+        match read_user_maps(state) {
+            Ok(maps) => format!("{}/5", maps.count()),
             Err((field, error)) => format!("refused:{field}:{error}"),
         },
     )
