@@ -20,14 +20,16 @@ SPEC.loader.exec_module(join)
 require, digest = join.require, join.digest
 REL = HERE.relative_to(join.ROOT).as_posix()
 GROUP = "release/deps/app-*.app.*.rcgu.o"
-KINDS = dict([(GROUP, "rustc 1.95.0 ThinLTO build (3 codegen units) of L1Map<Unval<String>, [u64; 2]>::keys().collect() "
+KINDS = dict([(GROUP, "rustc 1.95.0 ThinLTO build (3 codegen units) of L1Map<Unval<String>, [u64; N]>::keys().collect(), N = 2, 3, 4 "
                       "(RE-010 map-single-dex sources plus size_hint and a reserve company function), jemalloc")])
 PREFIX = "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h"
 LABEL = ("alloc <Vec<&K> as SpecFromIter<_, Map<L1MapIter<K, V>, keys closure>>>::from_iter, L1Map keys collected into a Vec "
          "(40-byte (K, V) rows; btree Iter::next out of line)")
 LABEL3 = LABEL + "; caller 0x446c200 not identified, K and V unverified beyond the 40-byte row"
+LABEL48, LABEL56 = (LABEL.replace("40-byte", "48-byte"), LABEL.replace("40-byte", "56-byte"))
 SDALLOCX_GOT, MALLOC_GOT, HANDLE_ERROR_GOT = 0x64DF4A0, 0x64DF480, 0x64DF498
-COMPONENT = dict([(0x23810D0, "action-dispatch"), (0x3D70750, "foundation"), (0x5B97C30, "action-dispatch")])
+COMPONENT = dict((start, "action-dispatch") for start in (0x23810D0, 0x5B97C30, 0x236FC70, 0x5B84AD0, 0x2360840, 0x5BA1990))
+COMPONENT[0x3D70750] = "foundation"
 
 
 def checks(next_va, reserve_va):
@@ -35,9 +37,11 @@ def checks(next_va, reserve_va):
             (6, SDALLOCX_GOT), (7, "_Unwind_Resume"))
 
 
-# copy start -> (label, btree Iter::next, do_reserve_and_handle); all callees are registered (dep-rust-alloc-01/02)
+# copy start -> (label, btree Iter::next, do_reserve_and_handle); every named callee is a registered window
 TARGETS = dict((start, (GROUP, PREFIX, label, "rust-alloc", checks(nxt, res))) for start, label, nxt, res in [
-    (0x23810D0, LABEL, 0x238C050, 0x231E050), (0x3D70750, LABEL3, 0x37CB5F0, 0x43BD910), (0x5B97C30, LABEL, 0x5139C70, 0x5963A10)])
+    (0x23810D0, LABEL, 0x238C050, 0x231E050), (0x3D70750, LABEL3, 0x37CB5F0, 0x43BD910), (0x5B97C30, LABEL, 0x5139C70, 0x5963A10),
+    (0x236FC70, LABEL48, 0x238B800, 0x231E050), (0x5B84AD0, LABEL48, 0x5137A30, 0x5963A10),
+    (0x2360840, LABEL56, 0x238D720, 0x231E050), (0x5BA1990, LABEL56, 0x51382D0, 0x5963A10)])
 
 
 def imports(data):
