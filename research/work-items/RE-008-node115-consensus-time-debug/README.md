@@ -10,7 +10,7 @@ The binary is only read, never executed.
 the body matches #115 instruction for instruction: all 352 bytes outside the 40 relocation bytes are equal
 (357 of 392 raw-equal), and every relocation field resolves to the matching target object (below).
 
-#H Source
+## Source
 
 ```rust
 #[derive(Debug, Clone, Copy)]
@@ -21,7 +21,7 @@ pub struct Time(pub NaiveDateTime);
 takes the `Time` vtable, as in #115. The harness profile is opt-level 3, overflow checks, thin LTO,
 **codegen-units = 1**, jemalloc.
 
-#H Observations (target)
+## Observations (target)
 
 - `0x5960990` is only reached through a vtable at `0x64b6b40` (drop null, size 12, align 4, `fmt` at `+0x18`).
   The only code that takes that vtable is `<&Block as Debug>::fmt` at `0x5941bb0` (already registered, `consensus`,
@@ -32,7 +32,7 @@ takes the `Time` vtable, as in #115. The harness profile is opt-level 3, overflo
 - The `PadAdapter` vtable it uses (`0x64078f8`) holds the same size/align words as the harness, and its slots point
   to the registered `PadAdapter` `write_str`, `write_char` and `write_fmt`.
 
-#H Build observations (offline.log)
+## Build observations (offline.log)
 
 - rustc 1.95.0 with codegen-units = 1 gives 392 bytes and the match above.
 - rustc 1.95.0 with codegen-units 2, 3, 4, 5, 8, 16, 32 and 256 gives 293 bytes: `<&NaiveDateTime as Debug>::fmt`
@@ -40,12 +40,12 @@ takes the `Time` vtable, as in #115. The harness profile is opt-level 3, overflo
   crate is far larger, so codegen-units = 1 is a build device for this harness, not a claim about how the node was built.
 - rustc 1.97.1 (not the recorded toolchain) with codegen-units = 16 also gives 293 bytes for this harness.
 
-#H Unknowns
+## Unknowns
 
 - The module path of `Time` in the consensus crate, and whether `Clone`/`Copy` are derived (they do not change the bytes).
 - Unwind records are left to the bulk unwind comparison.
 
-#H Reproduce
+## Reproduce
 
 ```bash
 python3 research/work-items/RE-008-node115-consensus-time-debug/verify.py
