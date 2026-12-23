@@ -44,6 +44,17 @@ import numbers
 
 MASK64 = (1 << 64) - 1
 
+def _pinned(name, expected):
+    # MASK64 is the qword width of the head/link
+    # pointer slots at +0x1028: rebound wider, a
+    # spelling past 64 bits named a distinct node
+    # instead of wrapping to the null qword; deleted,
+    # the walk crashed raw with NameError.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 
 def _ptr(value, name="pointer"):
     # Pointer slots are qwords: an integer spelling reads masked
@@ -145,6 +156,7 @@ def chain_length(head, chain):
     without ever returning to head (model-only guard; the binary
     would loop forever), and KeyError for a missing link.
     """
+    _pinned('MASK64', (1 << 64) - 1)
     _exact_shape(chain, dict, "node address")
     head = _ptr(head, "head")
     # The counter's first read is [head + 0x1028] with no null
@@ -185,6 +197,7 @@ def forwarding_stub(member, chain):
     Loads the chain head at [member + 0x28] and returns the
     counter's result unchanged.
     """
+    _pinned('MASK64', (1 << 64) - 1)
     _exact_shape(member, dict, "member object")
     return chain_length(_field(member, "field28"), chain)
 
@@ -197,6 +210,7 @@ def chain_length_getter(outer, out, chain):
     1 unconditionally. There is no null check anywhere in this
     behavior; a missing field raises KeyError, mirroring a fault.
     """
+    _pinned('MASK64', (1 << 64) - 1)
     _exact_shape(outer, dict, "outer object")
     member = _field(outer, "field788")
     result = forwarding_stub(member, chain)
