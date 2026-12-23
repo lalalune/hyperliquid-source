@@ -75,6 +75,32 @@ FIRST_CHUNK_SLOTS = 8
 
 MASK64 = (1 << 64) - 1
 
+def _pinned(name, expected):
+    # SENTINEL_SLOT is the skipped vtable slot,
+    # DELETE_ENTRY/DESTROY_CALLEE the operator
+    # delete and destroy callees, POINTER_DELETE_
+    # SIZE/ELEMENT_SIZE the 0x290 pointer delete
+    # and 0x30 element stride, FIRST_CHUNK_SLOTS
+    # the 8 first-chunk slots and MASK64 the qword
+    # mask: rebound, a sentinel entry was called
+    # (or a live one skipped), the walk split the
+    # chunks at another slot, or a delete spelled
+    # another size.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('SENTINEL_SLOT', 0x5D48450)
+    _pinned('DELETE_ENTRY', 0x63F0D80)
+    _pinned('DESTROY_CALLEE', 0x5D8D820)
+    _pinned('POINTER_DELETE_SIZE', 0x290)
+    _pinned('ELEMENT_SIZE', 0x30)
+    _pinned('FIRST_CHUNK_SLOTS', 8)
+    _pinned('MASK64', (1 << 64) - 1)
+
+
+
 
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
@@ -252,6 +278,7 @@ def destroy_composite(obj):
     phases half-reported. Slots the walk never reads are not
     validated here (the constructors already checked them).
     """
+    _pinned_constants()
     if type(obj) is not CompositeObject:
         raise TypeError("destroy_composite takes a CompositeObject")
     _exact_name(_field(obj, "name", "object"), "object")
