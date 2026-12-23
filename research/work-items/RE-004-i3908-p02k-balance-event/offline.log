@@ -1,0 +1,23 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 census.py --verify
+0x51fcab0   640 B raw-equal   608 relocations   8 assets: log spot balances of users converted by token wei decimals, when the event log is open
+functions 1, bytes 640, raw-equal 608, differences outside relocation fields 0
+$ python3 census.py --operands
+0x51fcab0
+  +0xe4 _ZN6chrono6offset3utc3Utc3now17h52a1f2455ce1e989E | 0x64e0990 .got -> 0x1629690
+  +0x139 _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0x19f .text._ZN128_$LT$hl_i3908_p02k_bin..events..L1Map$LT$K$C$V$GT$$u20$as$u20$core..iter..trai | 0x4d541f0 function of 363 B
+  +0x20e .text._ZN17hl_i3908_p02k_bin6events4Sink4send17heb0a6d0693966d79E | 0x51ca4e0 function of 740 B
+  +0x247 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h31900ee28857465c | 0x51e8020 function of 938 B
+  +0x26e .text._ZN4core3ptr93drop_in_place$LT$hl_i3908_p02k_bin..events..balances_51fcab0..$u7b$$u7 | 0x51b8430 function of 171 B
+  +0x276 _Unwind_Resume | 0x63f0a50 .plt b'\xff%"\xd7\x0f\x00h\x01\x00\x00\x00\xe9\xd0\xff\xff\xff\xff%\x1a\xd7\x0f\x00h\x02'
+  +0x27c _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup | 0x64df4c0 .got -> 0x1680cab
+$ python3 census.py --rebuild  (cargo warnings about vendored chrono and tikv-jemallocator cfg values omitted)
+clean rebuild gives all 1 bodies
+$ python3 (closure drop control: compiled drop of the writer closure against 0x51b8430, already registered elsewhere, not claimed)
+0x51b8430 171 B, non-relocation bytes equal 163 of 163 relocation_qualified True
+$ objdump: size of the from_iter callee
+0x16b 363 B at 0x4d541f0 (FDE end 0x4d5435b)

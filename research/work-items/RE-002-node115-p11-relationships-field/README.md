@@ -35,8 +35,8 @@ with `Relationships::serialize` inlined into it and the key folded in.
 
 ## Source and the one change
 
-`rebuild.py` copies `research/work-items/RE-002-node115-trading-state-encoders/harness` (its digest is pinned in
-`HARNESS_SHA`) and removes one line from `l/src/book.rs`: `all::<Relationships>();`, the harness's own direct use of
+`harness/` is a frozen copy of `research/work-items/RE-002-node115-trading-state-encoders/harness` as of commit
+14735f5a6e (that harness keeps changing; its digest is pinned in `HARNESS_SHA`). `rebuild.py` copies it and removes one line from `l/src/book.rs`: `all::<Relationships>();`, the harness's own direct use of
 `Relationships`. Without that line `Relationships::serialize` has one caller per serializer, gets inlined into the field
 writer, and the field writer becomes too large to inline into `OrderCore::serialize`. With the line (control
 `CONTROL=unpatched`) no FDE matches. This is a build device about callers in the harness, not a claim about the node

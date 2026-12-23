@@ -1,0 +1,31 @@
+$ git rev-parse --short HEAD
+d1e9c86045
+$ python3 research/work-items/RE-012-node115-exchange-drop-owner/verify.py
+window node115-fp-transport-exchange-5a41000 component node-runtime fp-transport.json
+caller 0x5a3c390 call unregistered
+caller 0x5a3da78 jmp node115-gossip-exchange-5a3da50 node-runtime fp-node-runtime.json
+caller 0x5a3da95 jmp node115-gossip-exchange-5a3da50 node-runtime fp-node-runtime.json
+caller 0x5a443c4 jmp node115-gossip-exchange-5a44390 node-runtime fp-node-runtime.json
+caller 0x5a443e1 jmp node115-gossip-exchange-5a44390 node-runtime fp-node-runtime.json
+caller 0x5a4499b call node115-dcopy-5a44990 node-runtime exact-copies-differing-callees.json
+caller 0x5a45c61 call node115-gated-handle-join-5a45c10 foundation foundation-gated-handle-join.json
+caller 0x5a48749 jmp node115-nested-timeout-5a48720 node-runtime fp-node-runtime.json
+caller 0x5a48755 jmp node115-nested-timeout-5a48720 node-runtime fp-node-runtime.json
+caller 0x5a4897e jmp node115-nested-timeout-5a48950 node-runtime fp-node-runtime.json
+caller 0x5a4a3d1 jmp node115-nested-owner-transfer-5a4a380 foundation foundation-nested-owner-transfer.json
+caller 0x5a4a3ee jmp node115-nested-owner-transfer-5a4a380 foundation foundation-nested-owner-transfer.json
+caller 0x5a4a68c jmp node115-shared-return-distance-5a4a630 foundation foundation-shared-return-distance.json
+caller 0x5a4a6a9 jmp node115-shared-return-distance-5a4a630 foundation foundation-shared-return-distance.json
+caller 0x5a5bda8 jmp node115-p01-probe-5a5bd80 node-runtime fp-node-runtime.json
+caller 0x5a5bdc5 jmp node115-p01-probe-5a5bd80 node-runtime fp-node-runtime.json
+caller 0x5a5cddf jmp node115-nested-timeout-5a5cdc0 node-runtime fp-node-runtime.json
+caller 0x5a5cdfc jmp node115-nested-timeout-5a5cdc0 node-runtime fp-node-runtime.json
+caller 0x5a6b00c call unregistered
+caller 0x5a6b06c call unregistered
+caller 0x5a8379f call unregistered
+caller 0x5a85aef call unregistered
+direct callers 22 registered caller components foundation,node-runtime
+model defines exchange in user crate gossip_rpc_client.rs: True
+exchange poll 0x5a6a640 reviewed as node-runtime: True
+verdict: node-runtime
+exit 0
