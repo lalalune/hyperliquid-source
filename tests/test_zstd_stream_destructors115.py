@@ -321,5 +321,40 @@ class RespelledFieldTests(unittest.TestCase):
         self.assertEqual(registry.live_count(), 0)
 
 
+
+class StaticRefusalTests(unittest.TestCase):
+    def test_family_and_ctx_live_refusals_are_static(self):
+        # Both refusals rendered the refused value with %r, so a
+        # value whose __repr__ raises replaced the ValueError
+        # with its own exception before any holder existed.
+        class Boom(str):
+            calls = [0]
+
+            def __repr__(self):
+                Boom.calls[0] += 1
+                raise RuntimeError("repr boom")
+
+        class BoomObj:
+            def __repr__(self):
+                Boom.calls[0] += 1
+                raise RuntimeError("repr boom")
+
+        registry = m.CtxRegistry()
+        with self.assertRaises(ValueError) as caught:
+            m.Holder(Boom("compress"), registry, ctx_live=False)
+        self.assertEqual(
+            str(caught.exception),
+            "family must be 'compress' or 'uncompress'")
+        with self.assertRaises(ValueError) as caught:
+            m.Holder("compress", registry, ctx_live=BoomObj())
+        self.assertEqual(str(caught.exception),
+                         "ctx_live must be a bool")
+        with self.assertRaises(ValueError):
+            m.Holder("nope", registry, ctx_live=False)
+        self.assertEqual(Boom.calls[0], 0)
+        self.assertEqual(registry.live_count(), 0)
+        holder = m.Holder("compress", registry, ctx_live=False)
+        self.assertEqual(holder.ctx, 0)
+
 if __name__ == "__main__":
     unittest.main()
