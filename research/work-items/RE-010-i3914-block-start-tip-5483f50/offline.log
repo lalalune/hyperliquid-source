@@ -1,0 +1,32 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+dbcf0e0c2b26f856ee8cbe98723a935787821a3af224556447eae22e68e46d1c  research/work-items/RE-010-i3914-block-start-tip-5483f50/probe/Cargo.lock
+$ python3 research/work-items/RE-010-i3914-block-start-tip-5483f50/verify.py
+[1, 1811, 1655, 1655]
+exit 0
+$ python3 research/work-items/RE-010-i3914-block-start-tip-5483f50/register.py
+Verified block-start tip window 0x5483f50
+exit 0
+
+Negative control: the same probe with the compiler_fence line deleted (copy built outside the repository)
+$ sed -i /compiler_fence/d probe/src/main.rs && cargo +1.95.0 rustc --offline --release (CARGO_INCREMENTAL=0)
+build exit 0
+probe bytes 1811 target bytes 1811
+--- target
++++ probe
+@@ -54,6 +54,6 @@
+ mov qword ptr [r13 + X], rdx
++mov rcx, qword ptr [r9]
++mov qword ptr [r13 + X], rcx
+ mov ecx, dword ptr [r9 + 8]
+ mov dword ptr [r13 + X], ecx
+-mov rcx, qword ptr [r9]
+-mov qword ptr [r13 + X], rcx
+ mov ecx, dword ptr [r9 + 4]
