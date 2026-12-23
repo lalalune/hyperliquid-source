@@ -436,6 +436,8 @@ def generate_cases(seed=20261109):
     """Return the 2,400 cases: 400 create, 400 reset, 800 compress,
     800 uncompress. Each case is a dict of inputs only; the expected
     outcomes are the stable wrapper-level values the tests assert."""
+    if type(seed) is not int:
+        raise ValueError("generate_cases requires an exact seed")
     rng = random.Random(seed)
     cases = []
     for i in range(400):
@@ -634,6 +636,14 @@ def _ledger_uncompress(case):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+        raise ValueError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("main requires an exact argv list of strings")
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("--write-cases", default=None,
