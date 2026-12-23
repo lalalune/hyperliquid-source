@@ -1862,6 +1862,8 @@ mod vtg_fixture {
             if matches!(
                 tag,
                 0x02 | 0x06
+                    | 0x1e
+                    | 0x56
                     | 0x0a
                     | 0x16
                     | 0x24
@@ -1900,7 +1902,7 @@ mod vtg_fixture {
                 unmapped += 1;
             }
         }
-        assert_eq!(unmapped, 11);
+        assert_eq!(unmapped, 9);
         for tag in [0u64, 0x13, 0x87, u64::MAX] {
             named(&mut record, 0, &tag.to_le_bytes());
             assert!(

@@ -181,6 +181,10 @@ fn variant_table_matches_the_derived_arms() {
             // later VTG replays bind previously unknown
             // descriptors to their visit and create methods.
             let kind = match (parts[1], kind) {
+                ("0x6493d80", PFieldKind::Unmapped) => PFieldKind::Tag3,
+                ("0x6493da8", PFieldKind::Unmapped) => PFieldKind::OptionalRecord,
+                ("0x6494000", PFieldKind::Unmapped) => PFieldKind::RecordChoice,
+
                 ("0x6493c18", PFieldKind::Unmapped) => PFieldKind::NamedPairs,
                 ("0x6491580", PFieldKind::Unmapped) => PFieldKind::Dwords,
                 ("0x6493d30", PFieldKind::Unmapped) => PFieldKind::Words,

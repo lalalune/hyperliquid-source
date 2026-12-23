@@ -108,6 +108,10 @@ pub enum PFieldKind {
     /// 0x4507910 and 0x45079b0 enumerate contiguous elements.
     Words,
     Addresses,
+    /// 0x4719400. A dword of 2 selects no record.
+    OptionalRecord,
+    /// 0x471b7f0. A dword of 3 selects a single word instead.
+    RecordChoice,
     /// A descriptor whose visitor is not mapped.
     Unmapped,
 }
@@ -121,6 +125,8 @@ impl PFieldKind {
             Self::U8 | Self::Tag3 | Self::Tag4 => Some(1),
             Self::WordChoice | Self::OptionalReversePair => Some(16),
             Self::TaggedPair => Some(24),
+            Self::OptionalRecord => Some(40),
+            Self::RecordChoice => Some(48),
             Self::U64 | Self::Raw8 => Some(8),
             Self::Raw4 | Self::Tagged4 => Some(4),
             Self::Address => Some(20),
@@ -154,6 +160,8 @@ impl PFieldKind {
             Self::U8 | Self::OptionU8 | Self::Tag3 | Self::Tag4 | Self::OptionTag3 => Some(1),
             Self::WordChoice | Self::OptionalReversePair => Some(16),
             Self::TaggedPair => Some(24),
+            Self::OptionalRecord => Some(40),
+            Self::RecordChoice => Some(48),
             Self::U64 | Self::Raw8 | Self::OptionRaw8 | Self::OptionRaw4 => Some(8),
             Self::Raw4 | Self::Tagged4 => Some(4),
             Self::Address => Some(20),
@@ -223,8 +231,9 @@ use PFieldKind::{
     Address as A, Addresses, Bytes as S, Dwords, MapAddressU8, MapBytes as M,
     MapBytesOptionBytes as MO, MapBytesRaw4, MapBytesU8, MapBytesU64, MapRaw32U8, MapU64U8,
     NamedPairs, OptionBytes as OS, OptionRaw4 as OR4, OptionRaw8 as OR8, OptionTag3,
-    OptionU8 as OU8, OptionU64 as OU64, OptionalReversePair, Raw4 as R4, Raw8 as R8, Tag3, Tag4,
-    Tagged4 as T4, TaggedPair, U8, U64, Unmapped as X, WordChoice, Words,
+    OptionU8 as OU8, OptionU64 as OU64, OptionalRecord, OptionalReversePair, Raw4 as R4,
+    Raw8 as R8, RecordChoice, Tag3, Tag4, Tagged4 as T4, TaggedPair, U8, U64, Unmapped as X,
+    WordChoice, Words,
 };
 
 /// First child and field kinds of each variant, in the order the variant's
@@ -261,7 +270,7 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x1c, &[A, U8]),
     (0x1e, &[A, U8]),
     (0x20, &[U8]),
-    (0x21, &[X, X]),
+    (0x21, &[Tag3, OptionalRecord]),
     (0x23, &[U64]),
     (0x24, &[X]),
     (0x25, &[R4, U8]),
@@ -317,7 +326,7 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x70, &[U8]),
     (0x71, &[X]),
     (0x72, &[S]),
-    (0x73, &[X]),
+    (0x73, &[RecordChoice]),
     (0x74, &[X]),
     (0x75, &[U64]),
     (0x76, &[X, X, X]),
@@ -414,6 +423,12 @@ fn check_width(kind: PFieldKind, bytes: &[u8]) -> Result<(), Mismatch> {
         _ => match kind {
             Tag3 if bytes[0] > 2 => Err(Mismatch::Shape),
             Tag4 if bytes[0] > 3 => Err(Mismatch::Shape),
+            OptionalRecord if u32::from_le_bytes(bytes[..4].try_into().unwrap()) > 2 => {
+                Err(Mismatch::Shape)
+            }
+            RecordChoice if u32::from_le_bytes(bytes[..4].try_into().unwrap()) > 3 => {
+                Err(Mismatch::Shape)
+            }
             TaggedPair if u32::from_le_bytes(bytes[..4].try_into().unwrap()) > 1 => {
                 Err(Mismatch::Shape)
             }
@@ -462,6 +477,26 @@ impl From<Vec<u8>> for PField {
 }
 
 /// Appends the bytes of a value of a kind without options or entries to
+// 0x4734a70 supplies four lists to 0x41ad9a0. The two zero-niche
+// fields surround a dword-tagged word in the logical order.
+fn put_record(node: &mut Node, child: usize, bytes: &[u8]) {
+    let fields = node.sub(child, 4);
+    for (index, offset) in [(0, 16), (1, 8), (2, 24)] {
+        let value = &bytes[offset..offset + 8];
+        let present = if index == 1 {
+            bytes[..4] == 1u32.to_le_bytes()
+        } else {
+            value != [0; 8]
+        };
+        let option = fields.sub(index, 2);
+        if present {
+            option.put(0, value);
+        }
+        option.put(1, &u64::from(present).to_le_bytes());
+    }
+    fields.put(3, &bytes[32..40]);
+}
+
 /// `child`.
 fn put_value(node: &mut Node, child: usize, kind: PFieldKind, bytes: &[u8]) {
     match kind {
@@ -495,6 +530,31 @@ fn put_value(node: &mut Node, child: usize, kind: PFieldKind, bytes: &[u8]) {
                 pair.put(1, &bytes[..8]);
             }
             option.put(1, &u64::from(present).to_le_bytes());
+        }
+        OptionalRecord => {
+            let option = node.sub(child, 2);
+            let present = bytes[..4] != 2u32.to_le_bytes();
+            if present {
+                put_record(option, 0, bytes);
+            }
+            option.put(1, &u64::from(present).to_le_bytes());
+        }
+        RecordChoice => {
+            let choice = node.sub(child, 3);
+            let single = bytes[..4] == 3u32.to_le_bytes();
+            if single {
+                choice.put(1, &bytes[8..16]);
+            } else {
+                // 0x45a45a0 emits the trailing word before the record.
+                let option = choice.sub(0, 3);
+                let present = bytes[..4] != 2u32.to_le_bytes();
+                if present {
+                    option.put(0, &bytes[40..48]);
+                    put_record(option, 1, bytes);
+                }
+                option.put(2, &u64::from(present).to_le_bytes());
+            }
+            choice.put(2, &u64::from(single).to_le_bytes());
         }
         PFieldKind::Tagged4 => {
             let tagged = node.sub(child, 2);

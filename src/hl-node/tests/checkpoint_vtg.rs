@@ -251,3 +251,23 @@ fn sequence_lengths_allocations_and_tree_links_are_checked() {
     alias[0] = hex_bytes(&raw);
     invalid_sample(&alias);
 }
+
+const RECORDS: &str =
+    include_str!("../../../research/work-items/RE-009-node115-vtg-record-fields/oracle.json");
+
+#[test]
+fn nested_optional_words_match_the_collector() {
+    compare(RECORDS, 40);
+}
+
+#[test]
+fn invalid_record_tags_reject_both_projection_paths() {
+    for (arm, offset, first_invalid) in [(0x1e, 8, 3), (0x1e, 48, 3), (0x56, 8, 4)] {
+        for bad in [first_invalid, u64::MAX] {
+            let mut raw = [0; 240];
+            put(&mut raw, 0, 0x14 + arm);
+            put(&mut raw, offset, bad);
+            reject(&raw);
+        }
+    }
+}

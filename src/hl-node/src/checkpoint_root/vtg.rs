@@ -95,6 +95,7 @@ fn p_value(reader: &mut Reader<'_>, b: &[u8]) -> Option<VtgP> {
     let offsets: &[usize] = match variant {
         0x19 | 0x1b | 0x1c | 0x25 | 0x30 | 0x31 | 0x38 => &[9, 8],
         0x1a | 0x37 => &[16, 8],
+        0x1e => &[48, 8],
         0x21 => &[8, 12],
         0x24 => &[56, 8, 32],
         0x23 => &[24, 8, 48],
