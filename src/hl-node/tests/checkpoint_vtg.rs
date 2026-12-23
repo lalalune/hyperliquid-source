@@ -309,3 +309,45 @@ fn damaged_inner_buffers_and_unknown_ordinals_drop_the_entire_slot() {
         invalid_sample(&sample);
     }
 }
+
+const NESTED_MAPS: &str =
+    include_str!("../../../research/work-items/RE-009-node115-vtg-nested-maps/oracle.json");
+
+#[test]
+fn nested_map_values_and_six_way_choice_match_the_collector() {
+    compare(NESTED_MAPS, 29);
+}
+
+#[test]
+fn malformed_nested_records_trees_and_choice_tags_leave_no_capture() {
+    let doc: Value = serde_json::from_str(NESTED_MAPS).unwrap();
+    for index in [5, 6, 23, 24, 25, 26] {
+        let sample = &doc["samples"][index];
+        for i in 0..sample[1].as_array().unwrap().len() {
+            let mut lost = sample.clone();
+            lost[1].as_array_mut().unwrap().remove(i);
+            invalid_sample(&lost);
+        }
+    }
+    for bad in [7, u64::MAX] {
+        let mut b = [0; 240];
+        put(&mut b, 0, 0x14 + 0x4b);
+        put(&mut b, 8, (1 << 63) | bad);
+        reject(&b);
+    }
+    let mut choice = doc["samples"][23].clone();
+    let mut raw = bytes(choice[0].as_str().unwrap());
+    raw[50] = 4;
+    choice[0] = hex_bytes(&raw);
+    invalid_sample(&choice);
+    for v in [1, 2] {
+        let mut bad = doc["samples"][23].clone();
+        let values = bad[1].as_array_mut().unwrap().last_mut().unwrap();
+        let mut bytes = bytes(values[1].as_str().unwrap());
+        // A wrapped ring of two one-byte keys in 56-byte entries.
+        assert_eq!(bytes.len(), 3 * 56);
+        bytes[0] = if v == 1 { 2 } else { bytes[112] };
+        values[1] = hex_bytes(&bytes);
+        invalid_sample(&bad);
+    }
+}

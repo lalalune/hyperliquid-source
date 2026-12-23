@@ -181,6 +181,11 @@ fn variant_table_matches_the_derived_arms() {
             // later VTG replays bind previously unknown
             // descriptors to their visit and create methods.
             let kind = match (parts[1], kind) {
+                ("0x6493f60", PFieldKind::Unmapped) => PFieldKind::BalanceChoice,
+                ("0x6494050", PFieldKind::Unmapped) => PFieldKind::Group48,
+                ("0x6494078", PFieldKind::Unmapped) => PFieldKind::MapBytesGroup,
+                ("0x64940a0", PFieldKind::Unmapped) => PFieldKind::MapTagGroup,
+
                 ("0x6493dd0", PFieldKind::Unmapped) => PFieldKind::Group104,
                 ("0x6493df8", PFieldKind::Unmapped) => PFieldKind::Group56,
                 ("0x6494028", PFieldKind::Unmapped) => PFieldKind::Group168,
@@ -587,4 +592,35 @@ fn nested_lists_check_count_and_inner_type() {
             .is_err()
         );
     }
+}
+
+#[test]
+fn choice_fields_have_disjoint_shapes() {
+    for index in [3, 4] {
+        assert!(VtgP::new(0x4b, vec![PField::Alternative(index, vec![])]).is_ok());
+        assert!(
+            VtgP::new(
+                0x4b,
+                vec![PField::Alternative(index, vec![PField::Value(vec![1])])]
+            )
+            .is_err()
+        );
+    }
+    for index in [0, 1, 2, 5, 6, 255] {
+        assert!(VtgP::new(0x4b, vec![PField::Alternative(index, vec![])]).is_err());
+    }
+    assert!(
+        VtgP::new(
+            0x4b,
+            vec![PField::Alternative(2, vec![PField::Map(vec![])])]
+        )
+        .is_ok()
+    );
+    assert!(
+        VtgP::new(
+            0x4b,
+            vec![PField::Alternative(2, vec![PField::Value(vec![0; 32])])]
+        )
+        .is_err()
+    );
 }

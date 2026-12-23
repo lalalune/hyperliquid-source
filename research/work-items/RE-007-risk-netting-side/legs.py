@@ -111,13 +111,17 @@ def allocation(row, raw, t):
     need(y[0x134].op_str == "r13, 0x7fffffffffffffff", "positive saturation bound")
 
 
-def panics(row, raw, t, dyn):
+def panics(row, raw, t, dyn, *, share_credit=False, offsets=None):
     _, code, refs, _, data = row
     obj = ELFFile(BytesIO(data))
     x, y = decode(code), decode(raw)
     by_offset = {r["offset"]:r for r in refs}
     used = set()
-    for left, right, loc, line in [(0x584, 0x522, 0x648ba38, 847), (0xce0, 0xcd0, 0x648b9f0, 848)]:
+    fee, close = (0x581, 0xcc3) if share_credit else (0x584, 0xce0)
+    if offsets is not None:
+        need(share_credit, "unexpected panic offsets")
+        fee, close = offsets
+    for left, right, loc, line in [(fee, 0x522, 0x648ba38, 847), (close, 0xcd0, 0x648b9f0, 848)]:
         placed = bytearray(code[left:left+37])
         fields = []
         for off, dest in [(0, 0x7d3212), (7, 0x648c598), (14, loc), (31, 0x64df6a0)]:
@@ -149,9 +153,16 @@ def panics(row, raw, t, dyn):
              elf.rodata(t,loc+8,16) == struct.pack("<QII",18,line,1), "target Location")
         target = raw[right:right+37]
         diff = [i for i,(a,b) in enumerate(zip(placed,target,strict=True)) if a != b]
-        need(diff == [25] and (placed[25],target[25]) == (0x17,0x1f), "panic scratch slot")
+        if share_credit:
+            need(not diff and placed[25] == 0x1f, "placed panic")
+            print("raw equal", sum(a == b for a, b in zip(code[left:left+37], target)),
+                  "placed", placed.hex())
+        else:
+            need(diff == [25] and (placed[25],target[25]) == (0x17,0x1f), "panic scratch slot")
         print("panic",hex(left),hex(MOVE+right),"source",src_line,col,"target",line,1,
               "unplaced",code[left:left+37].hex(),"target",target.hex(),"placed diff",diff)
+    if share_credit:
+        return used
     # events.callers and allocation checked the referents of the other fields.
     for left, _, _ in events.EDGES[MOVE]:
         branch = {0x1d4:"jno",0x27d:"jno",0x1b1:"jne"}.get(left,"jo")
@@ -210,13 +221,14 @@ def extent(x, y):
               [(len(g),sum(code[p].size for p in g)) for g in groups])
 
 
-def formatter(archive, row, t, dyn):
+def formatter(archive, row, t, dyn, *, share_credit=False):
     # Bind this transition's local definition, not the same-named one
     # in another codegen unit or the older transition from link.py.
     data = row[4]
     obj = ELFFile(BytesIO(data))
     funcs = elf.functions(data)
-    vt, = {r["symbol"] for r in row[2] if r["offset"] in (0x58e, 0xcea)}
+    vt_fields = (0x58b, 0xccd) if share_credit else (0x58e, 0xcea)
+    vt, = {r["symbol"] for r in row[2] if r["offset"] in vt_fields}
     (_, method), = convert.pointers(obj, obj.get_section_by_name(vt))
     helper = funcs[method][1][2]["symbol"]
     units = {"transition": (data, obj, funcs)}
@@ -237,7 +249,17 @@ def formatter(archive, row, t, dyn):
     node = events.uw.load_target()
     print("same archive, existing formatter and unit targets", method)
     names = {link.METHOD: method}
-    convert.check_methods(t, node, units, dyn, names, edges, {link.METHOD: "transition"})
+    if share_credit:
+        body, fields = funcs[method]
+        target = t.read(link.METHOD, t.fde_extent(link.METHOD))
+        need((len(body), len(fields), len(target)) == (307, 8, 293), "formatter mismatch")
+        need([r["symbol"] for r in fields if r["kind"] == 4] == [helper, helper], "unit calls")
+        print("unmatched formatter", hex(link.METHOD), elf.sha(body), fields)
+        print("object", body.hex())
+        print("target", target.hex())
+        names[convert.UNIT] = helper
+    else:
+        convert.check_methods(t, node, units, dyn, names, edges, {link.METHOD: "transition"})
     va = convert.UNIT
     need(names[va] == helper, "unit binding")
     unit, obj, definitions = units["unit"]
