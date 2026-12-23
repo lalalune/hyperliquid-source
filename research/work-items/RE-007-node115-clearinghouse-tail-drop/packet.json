@@ -1,0 +1,27 @@
+{
+ "id_prefix": "node115-clearinghouse-tail-drop-",
+ "shard": "research/byte-windows/dep-rust-core-clearinghouse-tail-drop.json",
+ "source_kind": "Rust drop glue (core::ptr::drop_in_place) of a layout-equivalent probe struct, rustc 1.95.0",
+ "min_bytes": 10,
+ "symbol": "",
+ "any_registered_callee": true,
+ "label": "%(instance)s (%(start)s)",
+ "targets": {
+  "0x230d930": {
+   "instance": "core (rustc 1.95.0) drop_in_place of the 0x190-byte value at +0x148 of the 0x510-byte clearinghouse element: a vector and ten ring-or-B-tree maps (layout stand-ins)",
+   "component": "risk",
+   "dependency": "rust-core"
+  },
+  "0x5954a10": {
+   "instance": "core (rustc 1.95.0) drop_in_place, placement copy, of the 0x190-byte value at +0x148 of the 0x510-byte clearinghouse element: a vector and ten ring-or-B-tree maps (layout stand-ins)",
+   "component": "risk",
+   "dependency": "rust-core"
+  },
+  "0x26b26d0": {
+   "instance": "core (rustc 1.95.0) drop_in_place of the same 0x190-byte clearinghouse value in another inlining context, 16 codegen units (layout stand-ins)",
+   "component": "risk",
+   "dependency": "rust-core"
+  }
+ },
+ "flip_step": 17
+}
