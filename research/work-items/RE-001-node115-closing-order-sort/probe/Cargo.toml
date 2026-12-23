@@ -6,16 +6,21 @@ license = "MIT"
 publish = false
 
 [workspace]
-members = ["state", "sorts"]
+members = ["state", "sorts", "shared", "uses"]
 
 [dependencies]
+shared = { path = "shared" }
 sorts = { path = "sorts" }
 state = { path = "state" }
+uses = { path = "uses" }
 
 [profile.release]
 opt-level = 3
 overflow-checks = true
 lto = "thin"
+
+[profile.release.package.uses]
+codegen-units = 256
 
 [profile.release.package.state]
 codegen-units = 256

@@ -11,6 +11,7 @@ fn main() {
     black_box(State::entry as fn(&mut State, Address, fn() -> Account) -> &mut Account);
     black_box([State::remove as fn(&mut State, Address) -> Option<Account>, State::shift]);
     black_box(state::lookup as fn(&_, &_) -> Option<u64>);
+    black_box([shared::sorted as fn(&[sorts::Order], &State, &Address) -> Vec<sorts::Order>, uses::marked]);
     black_box(State::has as fn(&State, Address) -> bool);
     black_box(State::put as fn(&mut State, Address, Account) -> Option<Account>);
 }

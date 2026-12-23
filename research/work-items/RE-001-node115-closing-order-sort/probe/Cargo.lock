@@ -22,6 +22,16 @@ dependencies = [
 name = "probe"
 version = "0.0.0"
 dependencies = [
+ "shared",
+ "sorts",
+ "state",
+ "uses",
+]
+
+[[package]]
+name = "shared"
+version = "0.0.0"
+dependencies = [
  "sorts",
  "state",
 ]
@@ -38,4 +48,13 @@ name = "state"
 version = "0.0.0"
 dependencies = [
  "indexmap",
+]
+
+[[package]]
+name = "uses"
+version = "0.0.0"
+dependencies = [
+ "shared",
+ "sorts",
+ "state",
 ]
