@@ -1,16 +1,16 @@
 $ git rev-parse HEAD
-4fb15359183c697058aabb2596ec300a004aec62
+f331a4468b4112c1826fdce1dea0547d390794bc
 $ git log -1 --format=%H -- research/catalogue/byte-coverage.json
-7bcdb5940c886edabdae1fe7f84757cc2c3ce917
+ceb1f96966c0da26ad83b1f0316793862cc9992c
 $ python3 inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 575,
-   "bytes": 937837,
-   "compared": 570,
+   "functions": 587,
+   "bytes": 954577,
+   "compared": 580,
    "raw_equal": 171,
-   "compared_bytes": 931697
+   "compared_bytes": 945733
   },
   "B own-location-travelling": {
    "functions": 1,
@@ -20,8 +20,8 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "C private-callee": {
-   "functions": 32,
-   "bytes": 23285,
+   "functions": 30,
+   "bytes": 22452,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -34,15 +34,15 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "V ownership-verdict": {
-   "functions": 37,
-   "bytes": 169089,
+   "functions": 30,
+   "bytes": 160476,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "library only-evm-callers": {
-   "functions": 20,
-   "bytes": 34353,
+   "functions": 17,
+   "bytes": 32177,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -63,20 +63,20 @@ $ python3 inventory.py --write
   }
  },
  "total_function_windows": {
-  "functions": 660,
-  "bytes": 1187075,
-  "compared": 570,
+  "functions": 663,
+  "bytes": 1194369,
+  "compared": 580,
   "raw_equal": 171,
-  "normalized_only": 399,
-  "compared_bytes": 931697
+  "normalized_only": 409,
+  "compared_bytes": 945733
  }
 }
 $ python3 verify.py
 {
  "rows": 692,
  "counted": {
-  "functions": 660,
-  "bytes": 1187075
+  "functions": 663,
+  "bytes": 1194369
  },
  "failures": [],
  "failure_count": 0,
@@ -86,10 +86,11 @@ $ python3 verify.py
  }
 }
 $ python3 checks.py
-mapped inventory evm_owned rows 1130 {'A': 265, 'B': 1, 'C': 1, 'M': 15, 'V': 2, 'absent': 841, 'open': 5}
-absent evm_owned rows by sources {'registered_evm_window': 809, 'src_cited': 25, 'fork_boundary:reth_fork': 4, 'src_cited,fork_boundary:revm_interpreter': 1, 'read_precompile_cluster': 1, 'registered_evm_window,src_cited': 1}
-A windows whose owners.tsv owner is not evm 112 108224
-  62 69155 ('lead', 'crate')
-  25 27684 ('lead', 'component')
-  23 10810 ('unknown', '')
+mapped inventory evm_owned rows 1130 {'A': 266, 'B': 1, 'M': 15, 'V': 1, 'absent': 842, 'open': 5}
+absent evm_owned rows by sources {'registered_evm_window': 809, 'src_cited': 26, 'fork_boundary:reth_fork': 4, 'src_cited,fork_boundary:revm_interpreter': 1, 'read_precompile_cluster': 1, 'registered_evm_window,src_cited': 1}
+A windows whose owners.tsv owner is not evm 120 114750
+  65 71243 ('lead', 'crate')
+  25 11505 ('unknown', '')
+  25 29365 ('lead', 'component')
+  3 2062 ('proved', 'crate')
   2 575 ('lead', 'sysroot')
