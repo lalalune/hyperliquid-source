@@ -1,5 +1,5 @@
-//! DelayedAction JSON sequence branch at node #115 VA 0x1f5b362.
-//! The caller supplies the six child readers and handles recursion limits.
+//! DelayedAction JSON framing at node #115 VA 0x1f5ab90.
+//! The caller supplies key and child readers.
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Field {
@@ -25,10 +25,15 @@ const ORDER: [Field; 6] = [
 #[repr(u8)]
 pub enum Syntax {
     EofInList = 2,
+    EofInObject = 3,
     EofInValue = 5,
+    ExpectedColon = 6,
     ExpectedComma = 7,
+    ExpectedObjectComma = 8,
+    KeyMustBeString = 0x11,
     TrailingComma = 0x15,
     TrailingCharacters = 0x16,
+    RecursionLimit = 0x18,
 }
 
 #[derive(Debug, Eq, PartialEq)]
@@ -251,5 +256,221 @@ mod tests {
                 Err(Error::Syntax(code))
             );
         }
+    }
+}
+
+#[derive(Debug, Eq, PartialEq)]
+pub enum ObjectError<E> {
+    Syntax(Syntax),
+    Key(E),
+    Duplicate(Field),
+    Value(Option<Field>, E),
+    Missing(Field),
+    InvalidKeyWidth,
+    InvalidValueWidth(Option<Field>),
+}
+
+/// Start after '{'. Decode a complete quoted key (including both quotes
+/// in its width). The value reader receives everything immediately after
+/// the colon, including whitespace, and must skip one value for None.
+/// Return the unread suffix after '}'. Stop at the first visitor error.
+pub fn read_map<'a, E>(
+    mut input: &'a [u8],
+    mut key: impl FnMut(&'a [u8]) -> Result<(std::borrow::Cow<'a, [u8]>, usize), E>,
+    mut value: impl FnMut(Option<Field>, &'a [u8]) -> Result<usize, E>,
+) -> Result<&'a [u8], ObjectError<E>> {
+    use ObjectError::{InvalidKeyWidth, InvalidValueWidth, Syntax as Bad};
+    let mut fields = MapFields::default();
+    let mut first = true;
+    loop {
+        input = skip_space(input);
+        match input {
+            [] => return Err(Bad(Syntax::EofInObject)),
+            [b'}', tail @ ..] => {
+                fields.finish().map_err(ObjectError::Missing)?;
+                return Ok(tail);
+            }
+            _ if first => first = false,
+            [b',', tail @ ..] => {
+                input = skip_space(tail);
+                match input.first() {
+                    None => return Err(Bad(Syntax::EofInValue)),
+                    Some(b'}') => return Err(Bad(Syntax::TrailingComma)),
+                    _ => {}
+                }
+            }
+            _ => return Err(Bad(Syntax::ExpectedObjectComma)),
+        }
+        if !input.starts_with(b"\"") {
+            return Err(Bad(Syntax::KeyMustBeString));
+        }
+        let (name, width) = key(input).map_err(ObjectError::Key)?;
+        if width < 2 || input.get(width - 1) != Some(&b'"') {
+            return Err(InvalidKeyWidth);
+        }
+        input = &input[width..];
+        fields
+            .visit(&name, |field| {
+                let rest = match skip_space(input) {
+                    [b':', tail @ ..] => tail,
+                    [] => return Err(Bad(Syntax::EofInObject)),
+                    _ => return Err(Bad(Syntax::ExpectedColon)),
+                };
+                let width = value(field, rest).map_err(|e| ObjectError::Value(field, e))?;
+                if width == 0 || width > rest.len() {
+                    return Err(InvalidValueWidth(field));
+                }
+                input = &rest[width..];
+                Ok(())
+            })
+            .map_err(|err| match err {
+                MapError::Duplicate(field) => ObjectError::Duplicate(field),
+                MapError::Reader(err) => err,
+            })?;
+    }
+}
+
+#[cfg(test)]
+mod object_tests {
+    use super::*;
+    use std::borrow::Cow;
+
+    #[test]
+    fn escaped_duplicate_precedes_missing_colon() {
+        let mut count = 0;
+        let result = read_map(
+            br#""id": 1,"\u0069d"}"#,
+            |s| {
+                let width = if s[1] == b'i' { 4 } else { 9 };
+                Ok::<_, ()>((Cow::Owned(b"id".to_vec()), width))
+            },
+            |field, s| {
+                count += 1;
+                assert_eq!(field, Some(Field::Id));
+                assert!(s.starts_with(b" 1"));
+                Ok(2)
+            },
+        );
+        assert_eq!(result, Err(ObjectError::Duplicate(Field::Id)));
+        assert_eq!(count, 1);
+    }
+
+    #[test]
+    fn invalid_adapter_widths_stop() {
+        for width in [0, 1, 2, usize::MAX] {
+            assert_eq!(
+                read_map(
+                    br#""x":0}"#,
+                    |_| Ok::<_, ()>((Cow::Borrowed(b"x"), width)),
+                    |_, _| panic!()
+                ),
+                Err(ObjectError::InvalidKeyWidth)
+            );
+        }
+        for width in [0, 3, usize::MAX] {
+            assert_eq!(
+                read_map(
+                    br#""x":0}"#,
+                    |_| Ok::<_, ()>((Cow::Borrowed(b"x"), 3)),
+                    |_, _| Ok(width)
+                ),
+                Err(ObjectError::InvalidValueWidth(None))
+            );
+        }
+    }
+}
+
+/// None disables depth checks. A zero counter at entry is outside the
+/// normal reader contract (checked subtraction failure in the target).
+pub type Depth = Option<std::num::NonZeroU8>;
+
+#[derive(Debug, Eq, PartialEq)]
+pub enum EnvelopeError<E> {
+    Syntax(Syntax),
+    /// Native invalid-type handling is delegated at 0x1f5be96.
+    UnexpectedInput(u8),
+    Sequence(Error<E>),
+    Object(ObjectError<E>),
+}
+
+/// Read one DelayedAction container. Pass the reduced budget by value so
+/// siblings share the same allowance. Values in arrays start at the first
+/// non-space byte, while map values start immediately after the colon.
+/// The caller decodes quoted keys and consumes or skips one value per call.
+pub fn read_envelope<'a, E>(
+    input: &'a [u8],
+    depth: Depth,
+    key: impl FnMut(&'a [u8]) -> Result<(std::borrow::Cow<'a, [u8]>, usize), E>,
+    mut value: impl FnMut(Option<Field>, &'a [u8], Depth) -> Result<usize, E>,
+) -> Result<&'a [u8], EnvelopeError<E>> {
+    use EnvelopeError::{Syntax as Bad, UnexpectedInput};
+    let (opener, rest) = skip_space(input)
+        .split_first()
+        .ok_or(Bad(Syntax::EofInValue))?;
+    if !matches!(opener, b'[' | b'{') {
+        return Err(UnexpectedInput(*opener));
+    }
+    let nested = match depth {
+        None => None,
+        Some(n) => Some(std::num::NonZeroU8::new(n.get() - 1).ok_or(Bad(Syntax::RecursionLimit))?),
+    };
+    if *opener == b'[' {
+        read_sequence(rest, |field, s| value(Some(field), s, nested))
+            .map_err(EnvelopeError::Sequence)
+    } else {
+        read_map(rest, key, |field, s| value(field, s, nested)).map_err(EnvelopeError::Object)
+    }
+}
+
+#[cfg(test)]
+mod envelope_tests {
+    use super::*;
+    use std::{borrow::Cow, num::NonZeroU8};
+
+    #[test]
+    fn siblings_keep_the_same_budget_and_return_suffix() {
+        for s in [
+            &b" \t[0,0,0,0,0,0]!"[..],
+            &br#"{"user":0,"action":0,"id":0,"is_frontend":0,"expires_after":0,"broadcaster":0}!"#
+                [..],
+        ] {
+            let mut seen = Vec::new();
+            let tail = read_envelope(
+                s,
+                NonZeroU8::new(2),
+                |s| {
+                    let end = 1 + s[1..].iter().position(|b| *b == b'"').unwrap();
+                    Ok::<_, ()>((Cow::Borrowed(&s[1..end]), end + 1))
+                },
+                |field, rest, depth| {
+                    assert_eq!(depth, NonZeroU8::new(1));
+                    assert_eq!(rest[0], b'0');
+                    seen.push(field.unwrap());
+                    Ok(1)
+                },
+            );
+            assert_eq!(tail, Ok(&b"!"[..]));
+            assert_eq!(seen, ORDER);
+        }
+    }
+
+    #[test]
+    fn nested_limit_reaches_parent_as_child_error() {
+        let result = read_envelope(
+            b"[[]]",
+            NonZeroU8::new(2),
+            |_| panic!(),
+            |_, s, depth| {
+                read_envelope::<()>(s, depth, |_| panic!(), |_, _, _| panic!())
+                    .map(|tail| s.len() - tail.len())
+            },
+        );
+        assert_eq!(
+            result,
+            Err(EnvelopeError::Sequence(Error::Child(
+                Field::User,
+                EnvelopeError::Syntax(Syntax::RecursionLimit)
+            )))
+        );
     }
 }

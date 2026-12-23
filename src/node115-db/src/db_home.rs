@@ -192,13 +192,15 @@ impl DbHome {
         let checkpoint = self.checkpoint_dir_for_height(selected.height);
         let marker =
             crate::rocks_db::RocksDbShard::EvmState.checkpoint_complete_marker_path(&checkpoint);
-        if marker.is_file() {
+        let initialize = crate::owned_db_home::OwnedDbDir::initialize_build_mode;
+        // 0x4468494 and 0x1502920 decide the kind on a second lookup.
+        if metadata_probe::is_file(&marker, initialize) {
             return Ok(None);
         }
 
         let mut source = selected.path.as_os_str().to_os_string();
         source.push("/EvmState");
-        if !Path::new(&source).is_dir() {
+        if !metadata_probe::is_dir(Path::new(&source), initialize) {
             return Err(io::Error::new(
                 io::ErrorKind::NotADirectory,
                 "checkpoint EvmState directory unavailable",
@@ -219,7 +221,7 @@ impl DbHome {
             Err(error) => return Err(error),
         }
 
-        fs::create_dir_all(&checkpoint)?;
+        node115_restore_copy::ensure_parent(&destination, initialize)?;
         let mut command = Command::new("cp");
         command.arg("-al").arg(source).arg(destination);
         Ok(Some(command))

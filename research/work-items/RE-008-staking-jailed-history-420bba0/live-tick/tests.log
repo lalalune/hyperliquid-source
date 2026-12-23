@@ -1,0 +1,53 @@
+   Compiling node115-staking v0.1.0 (src/node115-staking)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.58s
+     Running tests/history_membership.rs (src/node115-staking/target/debug/deps/history_membership-d7b39d1d4d8da5f0)
+
+running 8 tests
+test allowlist_names_owners_and_resolves_current_signer_before_manual_errors ... ok
+test captured_minima_and_limit_drive_admission_until_replacement_or_eviction ... ok
+test fallback_admits_self_but_cannot_manufacture_a_peer_vote ... ok
+test historical_limit_overrides_live_and_zero_weight_is_a_member ... ok
+test pending_vote_across_history_wrap_and_signer_removal ... ok
+test reward_snapshot_distinguishes_missing_empty_and_overflow ... ok
+test reward_snapshot_uses_the_pre_capture_row_and_its_own_cap ... ok
+test rotation_and_unregister_use_the_tail_but_release_only_on_a_newer_resolved_key ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/jailed_history.rs (src/node115-staking/target/debug/deps/jailed_history-401cf1b1e414af33)
+
+running 2 tests
+test capture_precedes_release_and_has_its_own_clock ... ok
+test saturated_deadline_replaces_at_max_and_compacts_after_eviction ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/live_membership.rs (src/node115-staking/target/debug/deps/live_membership-9ae47fb5a6b6b49b)
+
+running 5 tests
+test live_total_precedes_profile_and_removal_precedes_next_capture ... ok
+test moving_stake_rechecks_destination_profile_after_source_unlock ... ok
+test profile_changes_gate_new_stake_without_revoking_eligible_owners ... ok
+test registration_publishes_before_delegation_and_uses_live_balance ... ok
+test registration_resolves_history_after_publication_without_epoch_fallback ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/self_exit.rs (src/node115-staking/target/debug/deps/self_exit-1c6343050ae4db6a)
+
+running 3 tests
+test removing_only_self_row_blocks_even_when_another_delegation_survives ... ok
+test surviving_self_row_compares_unsigned_and_equality_does_not_disable ... ok
+test full_exit_blocks_redelegation_but_signer_uses_live_profile_over_lagged_stake ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-staking v0.1.0 (src/node115-staking)
+    Finished `release` profile [optimized] target(s) in 7.75s
+     Running tests/jailed_history.rs (src/node115-staking/target/release/deps/jailed_history-937dc58f0125204c)
+
+running 2 tests
+test saturated_deadline_replaces_at_max_and_compacts_after_eviction ... ok
+test capture_precedes_release_and_has_its_own_clock ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -109,3 +109,25 @@ pub fn credit_account(
     *account = account.saturating_add((value / 10_000) as i64);
     Ok(())
 }
+
+/// The handler indexes this table directly with the full width byte.
+/// Rounding each multiplication matters from width 25 onward.
+const EVENT_SCALES: [f64; 256] = {
+    let mut scales = [1.0; 256];
+    let mut i = 1;
+    while i < scales.len() {
+        scales[i] = scales[i - 1] * 10.0;
+        i += 1;
+    }
+    scales
+};
+
+/// Quantity passed to the event sink after account credit. The argument is
+/// the original writer pair, including when its account conversion failed.
+pub fn event_quantity((key, amount): (u64, u64), metadata: &[Metadata]) -> Result<f64, Fault> {
+    let token = metadata.get(key as usize).ok_or(Fault::MissingMetadata)?;
+    Ok(amount as f64 / EVENT_SCALES[token.width as usize])
+}
+
+mod label;
+pub use label::{LabelContext, TokenLabel, event_label};

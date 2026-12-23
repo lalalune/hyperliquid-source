@@ -106,19 +106,55 @@ pub enum HistoryMapRepr {
 }
 
 impl HistoryMapRepr {
+    fn packed(entries: Vec<(u64, Digest)>) -> Self {
+        Self::VecDeque {
+            cap: entries.len() as u64,
+            head: 0,
+            entries,
+        }
+    }
+
+    /// Split valid history descriptors whose output heights are determined.
+    /// Return None without mutation if additional tree topology is required.
+    pub fn split_known_shape(&mut self, cutoff: u64) -> Option<SplitOffHookOutput> {
+        let Self::BTree {
+            has_root: true,
+            height: 1,
+            entries,
+        } = self
+        else {
+            return self.split_to_deques(cutoff);
+        };
+
+        // 0x4ca3ca0 only collapses empty roots. A leaf holds at most
+        // eleven rows, so neither retained tree can collapse to a leaf.
+        fn side(entries: BTreeMap<u64, Digest>) -> HistoryMapRepr {
+            if entries.len() < 32 {
+                HistoryMapRepr::packed(entries.into_iter().collect())
+            } else {
+                HistoryMapRepr::BTree {
+                    has_root: true,
+                    height: 1,
+                    entries,
+                }
+            }
+        }
+
+        let kept = side(entries.split_off(&cutoff));
+        let left = entries.len();
+        *self = side(std::mem::take(entries));
+        Some(SplitOffHookOutput {
+            kept,
+            // The null result ending the 0x51e06d0 loop is excluded.
+            btree_drain_steps: if left >= 32 { left as u64 } else { 0 },
+        })
+    }
+
     /// Split in logical key order when both resulting descriptors are rings.
     /// The caller drops the mutated prefix and installs the returned suffix.
     /// For trees with either side >= 32, leave the input intact for the tree
     /// hook, which must supply the resulting native tree shape.
     pub fn split_to_deques(&mut self, cutoff: u64) -> Option<SplitOffHookOutput> {
-        fn packed(entries: Vec<(u64, Digest)>) -> HistoryMapRepr {
-            HistoryMapRepr::VecDeque {
-                cap: entries.len() as u64,
-                head: 0,
-                entries,
-            }
-        }
-
         let suffix = match self {
             Self::VecDeque { entries, .. } => {
                 let at = entries.partition_point(|&(height, _)| height < cutoff);
@@ -134,12 +170,12 @@ impl HistoryMapRepr {
                     return None;
                 }
                 let right = entries.split_off(&cutoff);
-                *self = packed(std::mem::take(entries).into_iter().collect());
+                *self = Self::packed(std::mem::take(entries).into_iter().collect());
                 right.into_iter().collect()
             }
         };
         Some(SplitOffHookOutput {
-            kept: packed(suffix),
+            kept: Self::packed(suffix),
             btree_drain_steps: 0,
         })
     }

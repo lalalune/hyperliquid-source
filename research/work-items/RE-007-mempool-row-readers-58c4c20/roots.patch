@@ -1,0 +1,11 @@
+--- a/l/src/lib.rs
++++ b/l/src/lib.rs
+@@ -206,6 +206,8 @@
+     use_it::<VecDeque<L1ToEvmErc20Transfer>>(b);
+     use_it::<Vec<L1ToEvmErc20Transfer>>(b);
+     use_it::<BuildBlockContext>(b);
++    use_it::<node::TransactionSigned>(b);
++    use_it::<Vec<node::TransactionSigned>>(b);
+     state::walk::<U256, B256>(std::hint::black_box(Default::default()));
+     use_it::<HyperEvm>(b);
+     use_it::<EvmArchiveBlock>(b);
