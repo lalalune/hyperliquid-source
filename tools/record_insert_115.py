@@ -29,7 +29,8 @@ table. The phases, in order:
    the product slot dispatch (slots 0x30/0x28/0x38, or slot
    0x40 when the context pointer is null) against the GOT
    canonicals and then updates the caller's counters struct
-   (count +1, total += key total, typed +1 when type != 0);
+   (count +1, total += key total, typed +1 when the type byte
+   is 0, 0x5f0eb1c);
    flag == 0 runs the +0xc78 filter gate, the map
    find-or-insert 0x5f0e660 and the product slot dispatch
    (slots 0x20/0x18/0x8), or the direct slot-0x10/slot-0x8
