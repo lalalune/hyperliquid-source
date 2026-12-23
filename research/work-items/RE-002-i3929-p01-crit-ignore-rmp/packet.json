@@ -1,0 +1,25 @@
+{
+ "component": "foundation",
+ "matcher": "match.py",
+ "window_prefix": "node115-i11389-p01cr-",
+ "only": [
+  "0x151ac80",
+  "0x151b530",
+  "0x151c160",
+  "0x151c470"
+ ],
+ "owners": [
+  {
+   "crate": "serde_core 1.0.229 / rmp-serde 1.3.0",
+   "license": "MIT OR Apache-2.0",
+   "dependency": "vendored-crates",
+   "symbol": "."
+  }
+ ],
+ "notes": {
+  "0x151c470": "VecVisitor<Ignore>::visit_seq over rmp_serde SeqAccess<ReadRefReader<[u8]>>, elements via the registered any_inner<Ignore visitor> 0x14aaab0 (first-party CritMsgIgnores(Vec<Ignore>) MessagePack reader)",
+  "0x151b530": "VecVisitor<Ignore>::visit_seq over rmp_serde ExtDeserializer<ReadRefReader<[u8]>> (MessagePack ext payload as a sequence)",
+  "0x151ac80": "VecVisitor<Ignore>::visit_seq over serde value::SeqDeserializer<Copied<slice::Iter<u8>>> (MessagePack bin as a byte sequence)",
+  "0x151c160": "VecVisitor<BugAlertAck>::visit_seq over rmp_serde ExtDeserializer<ReadRefReader<[u8]>> (first-party BugAlertAcks(Vec<BugAlertAck>))"
+ }
+}
