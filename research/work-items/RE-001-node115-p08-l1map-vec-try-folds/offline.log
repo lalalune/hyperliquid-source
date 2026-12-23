@@ -62,3 +62,15 @@ $ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/rebuild.
 {"functions": 7, "windows": 9, "bytes": 4687, "relocation_fields": 40, "fold": {"windows": 2, "bytes": 737}, "try_fold": {"windows": 7, "bytes": 3950}}
 $ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/register.py --write
 windows 9 shard ok
+
+=== 2026-12-23: probe l1map_copies_w6_pair_f64_row_folds.rs added (0x50 Copy row)
+$ git rev-parse HEAD
+f47858f9439ca243e424d85a3ae37a66eb945404
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/rebuild.py --build $TMPDIR/tf --write --discover
+{"functions": 9, "windows": 11, "bytes": 5439, "relocation_fields": 44, "fold": {"windows": 3, "bytes": 1119}, "try_fold": {"windows": 8, "bytes": 4320}}
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/rebuild.py   (stored bodies compared with the node again)
+{"functions": 9, "windows": 11, "bytes": 5439, "relocation_fields": 44, "fold": {"windows": 3, "bytes": 1119}, "try_fold": {"windows": 8, "bytes": 4320}}
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/register.py
+windows 11 shard ok
+$ overlaps.py
+199352 windows 0 overlaps
