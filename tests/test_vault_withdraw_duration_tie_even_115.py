@@ -21,14 +21,25 @@ class DurationTieEvenTests(unittest.TestCase):
         self.assertEqual(T.model_duration(T.bits64(3600 + 1 / 1024)),
                          (3600, 976562))
 
-    def test_ordinary_and_panic_cases_unchanged(self):
+    def test_ordinary_and_carry(self):
         self.assertEqual(T.model_duration(T.bits64(0.0)), (0, 0))
         self.assertEqual(T.model_duration(T.bits64(3600.25)),
                          (3600, 250000000))
         self.assertEqual(T.model_duration(T.bits64(0.999999999501)), (1, 0))
-        for bad in (-0.5, math.nan, math.inf, 2.0 ** 64):
-            with self.assertRaises(T.Panicked):
-                T.model_duration(T.bits64(bad))
+
+    def test_exact_half_and_each_neighbor(self):
+        # k/1024 seconds is k*1953125/2 ns. Odd k makes an exact tie.
+        for whole in (0, 1, 3600, 1 << 20):
+            for k in range(1, 1024, 2):
+                tie = whole + k / 1024
+                low = k * 1_953_125 // 2
+                for value, expected in (
+                    (math.nextafter(tie, 0), low),
+                    (tie, low + (low & 1)),
+                    (math.nextafter(tie, math.inf), low + 1),
+                ):
+                    self.assertEqual(T.model_duration(T.bits64(value)),
+                                     (whole, expected), (whole, k, value))
 
 
 if __name__ == "__main__":

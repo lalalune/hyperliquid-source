@@ -1099,25 +1099,20 @@ def constant_values(image):
 # --- models of the helpers that are recording stubs (contracts, not claims about their bodies) ---------------------------------------
 
 def model_duration(bits):
-    """Duration::from_secs_f64 contract: a finite non-negative f64 below 2**64 becomes (secs, nanos), anything else panics."""
+    """Slot 0x64e0f70, helper 0x15ed960. Return seconds and nanoseconds."""
     value = f64(bits)
-    if not (0.0 <= value < 18446744073709551616.0):
-        raise Panicked("duration")
-    # Duration::from_secs_f64 rounds to the nearest nanosecond
-    # with ties to even (core::time try_from_secs): exactly
-    # 976562.5 ns becomes 976562, not the 976563 that
-    # int(frac * 1e9 + 0.5) gave, so a lock of 3600 + 1/1024 s
-    # unlocked one nanosecond late in this model. Round the
-    # exact binary value, not a float product of its fraction.
-    total = fractions.Fraction(value) * 10 ** 9
-    rounded = total.numerator // total.denominator
-    rem = total - rounded
-    if rem > fractions.Fraction(1, 2) or (rem == fractions.Fraction(1, 2) and rounded % 2):
-        rounded += 1
-    secs, nanos = divmod(rounded, 10 ** 9)
-    if secs >= 1 << 64:
-        raise Panicked("duration")
-    return secs, nanos
+    if 0.0 <= value < 2.0 ** 64:
+        # 0x15edacd and 0x15edb4d use the retained low bit on an
+        # exact tie. Scaling in binary64 first can introduce false ties.
+        return divmod(round(fractions.Fraction(value) * 10 ** 9), 10 ** 9)
+
+    # 0x15ed96e retries in rounded microseconds. On this branch every
+    # finite positive product already exceeds u64::MAX. Negative and
+    # nonfinite products, including overflow in the multiply, yield zero.
+    micros = value * 1_000_000.0
+    count = MASK[8] if math.isfinite(micros) and micros > 0 else 0
+    secs, rest = divmod(count, 1_000_000)
+    return secs, rest * 1000
 
 
 def model_time_add(tsecs, tfrac, secs, nanos):
