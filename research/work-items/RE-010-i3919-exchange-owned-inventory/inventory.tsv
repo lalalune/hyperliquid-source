@@ -36,7 +36,6 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x1874630	0x1874825	501	owned-reviewed-window	exchange				
 0x1876890	0x187696c	220	owned-reviewed-window	exchange				
 0x1876970	0x1876a44	212	owned-reviewed-window	exchange				
-0x18bb8b0	0x18bb995	229	owned-reviewed-window	exchange				
 0x18d5760	0x18d8422	11458	owned-type	uncompared				own-type: SettledOutcomeHistory (reviewed)
 0x190d4f0	0x190f0c2	7122	owned-reviewed-window	exchange				
 0x1910830	0x19119f0	4544	owned-reviewed-window	exchange				
@@ -264,6 +263,7 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x2c26590	0x2c267a9	537	owned-reviewed-window	exchange	exchange/impl_outcome.rs:355			
 0x2c267b0	0x2c269a6	502	owned-reviewed-window	exchange	exchange/impl_outcome.rs:355			
 0x2c269b0	0x2c26b7a	458	owned-reviewed-window	exchange	exchange/impl_outcome.rs:355			
+0x2c26b80	0x2c26c91	273	owned-reviewed-window	exchange				
 0x2c2cf50	0x2c2d6e6	1942	open-location-shared-line	uncompared	exchange/impl_abstraction.rs:279	dex-registry		
 0x2c2d6f0	0x2c2de60	1904	open-location-shared-line	uncompared	exchange/impl_abstraction.rs:279	dex-registry		
 0x2c2f930	0x2c30093	1891	open-location-shared-line	uncompared	exchange/impl_abstraction.rs:279	dex-registry		
@@ -417,7 +417,6 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x2ffbdd0	0x2ffbfc5	501	owned-reviewed-window	exchange				
 0x2ffe110	0x2ffe1fb	235	owned-reviewed-window	exchange				
 0x2ffe200	0x2ffe2d4	212	owned-reviewed-window	exchange				
-0x3041e40	0x3041f25	229	owned-reviewed-window	exchange				
 0x30865f0	0x30883be	7630	owned-type	dependency vendored-crates				own-type: UnvalidatedNamedOutcomeTemplateInstance (reviewed)
 0x3089400	0x308c192	11666	owned-reviewed-window	exchange				
 0x3098940	0x3099b00	4544	owned-reviewed-window	exchange				
@@ -515,6 +514,7 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x3bdd720	0x3bdd846	294	owned-reviewed-window	exchange				
 0x3be9d50	0x3be9ebd	365	owned-reviewed-window	exchange				
 0x3bf09c0	0x3bf0e78	1208	owned-reviewed-window	exchange				
+0x3bf0e80	0x3bf10a4	548	owned-reviewed-window	exchange				
 0x3bf1f50	0x3bf21fd	685	owned-reviewed-window	exchange				
 0x3bf2200	0x3bf2343	323	owned-reviewed-window	exchange				
 0x3bf2350	0x3bf256b	539	owned-reviewed-window	exchange				
@@ -607,6 +607,7 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x420de90	0x420e14b	699	owned-reviewed-window	exchange				
 0x420e470	0x420e75d	749	owned-reviewed-window	exchange				
 0x420eb90	0x420eefd	877	owned-reviewed-window	exchange				
+0x420ef00	0x420f0c0	448	owned-reviewed-window	exchange				
 0x421d730	0x421da5c	812	owned-reviewed-window	exchange				
 0x42290a0	0x42290b9	25	owned-reviewed-window	exchange				
 0x42291e0	0x42291f9	25	owned-reviewed-window	exchange				
@@ -692,7 +693,6 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x48492d0	0x48494c5	501	owned-reviewed-window	exchange				
 0x484b530	0x484b61b	235	owned-reviewed-window	exchange				
 0x484b620	0x484b6f4	212	owned-reviewed-window	exchange				
-0x488f670	0x488f755	229	owned-reviewed-window	exchange				
 0x489fc10	0x48a1cb5	8357	owned-reviewed-window	exchange				
 0x48aa150	0x48ab20d	4285	owned-reviewed-window	exchange				
 0x48f2e00	0x48f4ef3	8435	owned-reviewed-window	exchange				
@@ -870,6 +870,8 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x5554e80	0x555569e	2078	owned-reviewed-window	exchange	exchange/impl_outcome.rs:355			
 0x555d0a0	0x555d14d	173	owned-reviewed-window	exchange	exchange/impl_outcome.rs:355			
 0x555d150	0x555d1fd	173	owned-reviewed-window	exchange	exchange/impl_outcome.rs:355			
+0x555d200	0x555d311	273	owned-reviewed-window	exchange				
+0x555d320	0x555d431	273	owned-reviewed-window	exchange				
 0x5570660	0x5571e6f	6159	owned-location	uncompared	exchange/impl_trading.rs:903	assets dex-registry orderbook		
 0x5571e70	0x557367a	6154	owned-location	uncompared	exchange/impl_trading.rs:903	assets dex-registry orderbook		
 0x5594f60	0x5597261	8961	owned-location	uncompared	exchange/impl_vault.rs:314 exchange/impl_vault.rs:349	assets orderbook risk		
