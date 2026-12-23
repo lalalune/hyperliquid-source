@@ -513,7 +513,11 @@ pub fn open_orders_dex_refused(perp_dexs: &[String], dex: &str) -> bool {
 /// empty name keeps only main-DEX coins, and a named DEX keeps only its
 /// `dex:COIN` rows (the prefix split `perp_coin_refused` uses). The arms used
 /// to ignore `dex` entirely, so a main-DEX request also listed HIP-3 orders
-/// and a named-DEX request listed the main DEX's.
+/// and a named-DEX request listed the main DEX's. Static basis in #115
+/// (research/work-items/RE-012-info-dex-orders-115): a named DEX calls the
+/// per-DEX reader `0x2c6f300` once (`0x2b7c55e`) with that DEX's index, only
+/// index 0 (main) also chains the spot books, and `ALL_DEXS` iterates every DEX
+/// (`0x23477a0`). Assumes snapshot rows carry the `dex:COIN` name of their DEX.
 fn coin_in_dex(coin: &str, dex: &str) -> bool {
     dex == "ALL_DEXS" || coin.split_once(':').map_or("", |(prefix, _)| prefix) == dex
 }
