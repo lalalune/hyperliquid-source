@@ -23,6 +23,7 @@ PREFIX = "node115-i3928-exchange-user-known-"
 WINDOWS = [
     (0x2C6EB00, 0x2C6ECA7, 0x7C8, "Exchange<A> layout 1 (clearinghouses Vec at +0x7c0)"),
     (0x55FF610, 0x55FF7B7, 0x1338, "Exchange<A> layout 2 (clearinghouses Vec at +0x1330, 0xb70 bytes later)"),
+    (0x55FF7C0, 0x55FF967, 0x7C8, "Exchange<A> layout 1, second copy (clearinghouses Vec at +0x7c0)"),
 ]
 # The harness callee in each call field must name the same #115 function in every window.
 CALLEES = {"hash": 0x4717440, "find_user_states": 0x3EE6740, "find_spot_users": 0x3EE69C0}

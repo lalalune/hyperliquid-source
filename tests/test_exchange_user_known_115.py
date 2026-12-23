@@ -31,7 +31,7 @@ class ExchangeUserKnown(unittest.TestCase):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             self.mod.check()
-        self.assertEqual(out.getvalue().count("unmasked one-bit flips rejected"), 2)
+        self.assertEqual(out.getvalue().count("unmasked one-bit flips rejected"), 3)
 
     def test_registry_rows_equal_the_packet(self):
         rows = {w["id"]: w for w in byte_progress.load_registry(ROOT)["windows"] if w["id"].startswith(self.mod.PREFIX)}
