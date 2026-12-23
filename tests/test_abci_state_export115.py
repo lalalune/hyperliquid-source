@@ -417,5 +417,18 @@ class SectionExactStoredFieldsTest(unittest.TestCase):
                 m.file_offset([respell(good, field)], 0x1010, 8)
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('hashlib', lambda: m.digest(b'')), ('DIGEST', lambda: m.authenticate(b'')), ('WINDOWS', lambda: m.selected_windows(b'', [])), ('TABLES', lambda: m.selected_tables(b'', [])), ('csv', lambda: m.rows_tsv([], [])), ('io', lambda: m.rows_tsv([], [])), ('json', lambda: m.generate(b'', '/tmp'))]
+        for field, call in cases:
+            saved = getattr(m, field)
+            delattr(m, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(m, field, saved)
+
 if __name__ == '__main__':
     unittest.main()
