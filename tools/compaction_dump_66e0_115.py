@@ -146,13 +146,14 @@ def level_label(index):
 
 def priority_name(index):
     """The priority name assigned by priority_name 0x5fcebc0."""
-    # The native index is an exact integer word: True/int-subclass
-    # spellings aliased "Low" and 1.0 crashed raw on the tuple index,
-    # while an exact out-of-range index still maps to "Invalid".
+    # The native index is an exact 32-bit dword (%esi at 0x5fcebc8..0x5fcebeb):
+    # True/int-subclass spellings aliased "Low" and 1.0 crashed raw on the
+    # tuple index, while exact integers wrap at 32 bits before matching 0..3.
     if type(index) is not int:
         raise ValueError("priority index is not an exact integer")
-    if 0 <= index <= 3:
-        return PRIORITY_NAMES[index]
+    idx32 = index & 0xFFFFFFFF
+    if idx32 <= 3:
+        return PRIORITY_NAMES[idx32]
     return "Invalid"
 
 
@@ -329,11 +330,14 @@ def blob_line(count, total, garbage):
     """The blob totals line (format 0x957c88):
     "\\nBlob file count: %zu, total size: %.1f GB, garbage size: %.1f GB,
     space amp: %.1f\\n\\n".  space amp is total/(total-garbage) when
-    garbage < total, else 0.0."""
+    u64(garbage) < u64(total), else 0.0."""
+    count = u64(count)
+    total = u64(total)
+    garbage = u64(garbage)
     total_gb = u64_to_double(total) * 2.0 ** -30
     garbage_gb = u64_to_double(garbage) * 2.0 ** -30
     if garbage < total:
-        space_amp = u64_to_double(total) / u64_to_double(total - garbage)
+        space_amp = u64_to_double(total) / u64_to_double(u64(total - garbage))
     else:
         space_amp = 0.0
     return ("\nBlob file count: %d, total size: %.1f GB, "
@@ -344,8 +348,9 @@ def blob_line(count, total, garbage):
 def uptime_line(now_us, prev_total_us, owner700):
     """The uptime line (format 0x9621a8):
     "Uptime(secs): %.1f total, %.1f interval\\n".  total_secs is
-    (now - prev_total) / 1e6; interval_secs is total_secs - owner+0x700."""
-    total_secs = i64(now_us - prev_total_us) / 1e6
+    u64_to_double(u64(now - prev_total)) / 1e6 (0x5ef7451..0x5ef7468 +
+    0x5ef7c6e unsigned fixup); interval_secs is total_secs - owner+0x700."""
+    total_secs = u64_to_double(u64(now_us - prev_total_us)) / 1e6
     interval_secs = total_secs - owner700
     return "Uptime(secs): %.1f total, %.1f interval\n" % (total_secs, interval_secs)
 
@@ -377,24 +382,27 @@ def addfile_count_line(kind, cum, prev):
 def compaction_lines(write_total, read_total, secs_total, uptime_total,
                      write_prev, read_prev, secs_prev, interval_secs):
     """The cumulative and interval compaction lines (formats 0x964aa8
-    and 0x964b10).  Each MB/s divisor is max(uptime, 0.001): when the
-    uptime is below 0.001 the binary divides by 0.001 instead."""
-    cum_div = uptime_total if uptime_total >= 0.001 else 0.001
-    int_div = interval_secs if interval_secs >= 0.001 else 0.001
+    and 0x964b10).  Each MB/s divisor uses `comisd %xmm0, 0.001; ja`
+    (0x5ef773f / 0x5ef77f9), substituting 0.001 only when 0.001 > uptime
+    so NaN propagates rather than clamping to 0.001.  Both cumulative and
+    interval microsecond totals convert via unsigned u64->double
+    (0x5ef76cd/0x5ef7c99 and 0x5ef7788/0x5ef7b98)."""
+    cum_div = 0.001 if 0.001 > uptime_total else uptime_total
+    int_div = 0.001 if 0.001 > interval_secs else interval_secs
     cumulative = ("Cumulative compaction: %.2f GB write, %.2f MB/s write, "
                   "%.2f GB read, %.2f MB/s read, %.1f seconds\n"
                   % (u64_to_double(write_total) * 2.0 ** -30,
                      (u64_to_double(write_total) * 2.0 ** -20) / cum_div,
                      u64_to_double(read_total) * 2.0 ** -30,
                      (u64_to_double(read_total) * 2.0 ** -20) / cum_div,
-                     secs_total / 1e6))
+                     u64_to_double(secs_total) / 1e6))
     interval = ("Interval compaction: %.2f GB write, %.2f MB/s write, "
                 "%.2f GB read, %.2f MB/s read, %.1f seconds\n"
                 % (u64_to_double(u64(write_total - write_prev)) * 2.0 ** -30,
                    (u64_to_double(u64(write_total - write_prev)) * 2.0 ** -20) / int_div,
                    u64_to_double(u64(read_total - read_prev)) * 2.0 ** -30,
                    (u64_to_double(u64(read_total - read_prev)) * 2.0 ** -20) / int_div,
-                   i64(secs_total - secs_prev) / 1e6))
+                   u64_to_double(u64(secs_total - secs_prev)) / 1e6))
     return cumulative, interval
 
 
@@ -464,7 +472,9 @@ def stall_sum(stops_text, delays_text):
 
 def stall_interval_line(total, prev):
     """The sibling 0x5ef6280 interval line, appended only when the
-    stall total is nonzero: "interval: <total - prev> total count\\n"."""
+    64-bit stall total is nonzero (0x5ef63c6..0x5ef63cc):
+    "interval: <total - prev> total count\\n"."""
+    total = u64(total)
     if total == 0:
         return ""
     return "interval: %d total count\n" % u64(total - prev)
