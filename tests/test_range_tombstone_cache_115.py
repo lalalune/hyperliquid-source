@@ -665,6 +665,20 @@ def main():
                it_b["field_48"] == 0 and it_b["field_50"] == 0
                and it_b["field_58"] is obj and it_b["field_60"] is ctrl_b)
 
+    # Exact-int native width validation for CountedBase, atomic_rmw, ShardTable40.
+    for bad in (True, False, 1.0, "1"):
+        for label, call in (
+            ("CountedBase use", lambda b=bad: CountedBase(use=b, weak=1)),
+            ("CountedBase weak", lambda b=bad: CountedBase(use=1, weak=b)),
+            ("atomic_rmw", lambda b=bad: atomic_rmw(b)),
+            ("ShardTable40 source_value", lambda b=bad: ShardTable40(2, 4).shard_pointer(b, None, b"\x00" * 8)),
+        ):
+            try:
+                call()
+                n += check("%s refuses %r" % (label, bad), False)
+            except ValueError:
+                n += check("%s refuses %r" % (label, bad), True)
+
     print("all %d tests passed" % n)
     return 0
 

@@ -216,11 +216,17 @@ def mersenne_step(seed):
 ATOMIC_FLAG_ADDR = 0x64ED290
 
 
+def _exact_int(value, label):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact int" % label)
+    return value
+
+
 def atomic_rmw(global_flag):
     """True iff the global flag byte selects the locked RMW (flag == 0)."""
     # The selector at 0x64ed290 is a flag byte: only its low
     # 8 bits decide, so 0x100/-0x100 read as the clear byte 0.
-    return global_flag & 0xFF == 0
+    return _exact_int(global_flag, "global_flag") & 0xFF == 0
 
 
 # ---------------------------------------------------------------------------
@@ -236,17 +242,17 @@ class CountedBase:
     (use=1, weak=1), i.e. the qword 0x100000001."""
 
     def __init__(self, use=1, weak=1):
-        self.use = use & 0xFFFFFFFF
-        self.weak = weak & 0xFFFFFFFF
+        self.use = _exact_int(use, "use count") & 0xFFFFFFFF
+        self.weak = _exact_int(weak, "weak count") & 0xFFFFFFFF
 
     def packed(self):
-        return ((_field(self, "weak", "counted base") & 0xFFFFFFFF) << 32) \
-            | (_field(self, "use", "counted base") & 0xFFFFFFFF)
+        return ((_exact_int(_field(self, "weak", "counted base"), "weak count") & 0xFFFFFFFF) << 32) \
+            | (_exact_int(_field(self, "use", "counted base"), "use count") & 0xFFFFFFFF)
 
     def add_ref(self):
         """The host/ctor-B increment: plain or locked by the global
         flag (32-bit addl / lock addl); wraps mod 2**32."""
-        self.use = (_field(self, "use", "counted base") + 1) & 0xFFFFFFFF
+        self.use = (_exact_int(_field(self, "use", "counted base"), "use count") + 1) & 0xFFFFFFFF
 
     def release(self):
         """_M_release. Returns True when the object must be disposed
@@ -263,10 +269,10 @@ class CountedBase:
             self.use = 0
             self.weak = 0
             return True
-        old = _field(self, "use", "counted base") & 0xFFFFFFFF
+        old = _exact_int(_field(self, "use", "counted base"), "use count") & 0xFFFFFFFF
         self.use = (old - 1) & 0xFFFFFFFF
         if old == 1:
-            self.weak = (_field(self, "weak", "counted base") - 1) & 0xFFFFFFFF
+            self.weak = (_exact_int(_field(self, "weak", "counted base"), "weak count") - 1) & 0xFFFFFFFF
             return True
         return False
 
@@ -728,7 +734,7 @@ class ShardTable40:
         %eax < 0 (test %eax,%eax; js 0x605e1d0); mask to the shard;
         bts the exponent bit (mod 64) into the index; record it in TLS;
         return the slot pointer."""
-        src = source_value & 0xFFFFFFFF
+        src = _exact_int(source_value, "source_value") & 0xFFFFFFFF
         if src & 0x80000000:
             if thread_seed is None:
                 thread_seed = ThreadSeed(tid_bytes)
