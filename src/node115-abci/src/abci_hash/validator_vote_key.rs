@@ -176,6 +176,12 @@ fn members(node: &mut Node, entries: &[Member]) -> Option<()> {
 /// Reduce the successive key-5 payloads into child 9 of the outer key
 /// visitor. The caller leaves child 9 absent when no such key was seen.
 pub fn reduce(keys: &[VoteKey<'_>]) -> Option<ReductionNode> {
+    collect(keys)?.reduce()
+}
+
+// Slot 32 needs the unreduced children. Several P values can contribute
+// to a single leaf, including across separate optional outer keys.
+pub(super) fn collect(keys: &[VoteKey<'_>]) -> Option<Node> {
     use VoteKey::*;
     if keys.is_empty() {
         return None;
@@ -276,5 +282,5 @@ pub fn reduce(keys: &[VoteKey<'_>]) -> Option<ReductionNode> {
         };
         node.put(18, &count(tag));
     }
-    node.reduce()
+    Some(node)
 }

@@ -1,0 +1,22 @@
+--- a/src/common/buf.rs
++++ b/src/common/buf.rs
+@@ -1,7 +1,6 @@
++use bytes::{Buf, BufMut, Bytes, BytesMut};
+ use std::collections::VecDeque;
+ use std::io::IoSlice;
+-
+-use bytes::{Buf, BufMut, Bytes, BytesMut};
+ 
+ pub(crate) struct BufList<T> {
+     bufs: VecDeque<T>,
+@@ -9,9 +8,7 @@
+ 
+ impl<T: Buf> BufList<T> {
+     pub(crate) fn new() -> BufList<T> {
+-        BufList {
+-            bufs: VecDeque::new(),
+-        }
++        BufList { bufs: VecDeque::new() }
+     }
+ 
+     #[inline]

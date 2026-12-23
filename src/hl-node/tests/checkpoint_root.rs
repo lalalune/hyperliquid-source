@@ -1851,53 +1851,32 @@ mod vtg_fixture {
     }
 
     #[test]
-    fn unavailable_vtg_variants_and_short_outer_buffers_keep_the_tracker_missing() {
+    fn low_word_vtg_variants_and_invalid_outer_inputs_are_distinguished() {
         let mut image = compact_image();
         map_descriptor(&mut image, BASE + 24, 1, 7, 0, 1);
         let mut record = vec![0; 0x110];
-        let mut unmapped = 0;
-        for (tag, arm) in ARMS.lines().skip(1).enumerate() {
-            // The small-field and map oracles cover these table gaps
-            // both as candidates and as keys, including invalid tags.
-            if matches!(
-                tag,
-                0x02 | 0x07
-                    | 0x08
-                    | 0x0c
-                    | 0x0e
-                    | 0x10
-                    | 0x11
-                    | 0x46
-                    | 0x47
-                    | 0x5c
-                    | 0x3a
-                    | 0x48
-                    | 0x50
-                    | 0x52
-                    | 0x5d
-                    | 0x63
-                    | 0x68
-                    | 0x6a
-                    | 0x6e
-            ) {
-                assert!(arm.contains(":unmapped:"));
-                continue;
-            }
-            if arm.contains(":unmapped:") {
-                named(&mut record, 0, &(0x14 + tag as u64).to_le_bytes());
-                assert!(
-                    with_buffers(&image, &[(7, &record)])
-                        .slots()
-                        .nth(32)
-                        .unwrap()
-                        .capture
-                        .is_none()
-                );
-                unmapped += 1;
-            }
+        // The later oracle packets supply positive cases for every
+        // historical gap, including the below-0x14 alternative.
+        assert_eq!(
+            ARMS.lines()
+                .skip(1)
+                .filter(|line| line.contains(":unmapped:"))
+                .count(),
+            34
+        );
+        for tag in 0u64..0x14 {
+            named(&mut record, 0, &tag.to_le_bytes());
+            assert!(
+                with_buffers(&image, &[(7, &record)])
+                    .slots()
+                    .nth(32)
+                    .unwrap()
+                    .capture
+                    .is_some(),
+                "word {tag:#x}"
+            );
         }
-        assert_eq!(unmapped, 15);
-        for tag in [0u64, 0x13, 0x87, u64::MAX] {
+        for tag in [0x61u64, 0x87, u64::MAX] {
             named(&mut record, 0, &tag.to_le_bytes());
             assert!(
                 with_buffers(&image, &[(7, &record)])

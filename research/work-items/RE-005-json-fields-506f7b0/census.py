@@ -152,27 +152,43 @@ def mutations(im, row, code):
         assert not accepted(b)
 
 
+def checked_body(im, w, target):
+    src = w['source']
+    data = (ROOT/src['path']).read_bytes()
+    if src['encoding'] == 'hex':
+        data = bytes.fromhex(data.decode())
+    start = src.get('offset', 0)
+    code = data[start:start+len(target)]
+    assert w['end'] == im.ends[w['start']] and len(target) == w['end'] - w['start'] and digest(code) == src['body_sha256']
+    if w.get('relocations'):
+        ref = w['relocations']
+        fields = json.loads((ROOT/ref['path']).read_bytes())
+        for step in ref['pointer']:
+            fields = fields[step]
+        assert compare(code, target, fields)['relocation_qualified']
+    else:
+        assert code == target
+    return code
+
+
+def witness_body(im, windows, dest, originals):
+    target = im.body(dest)
+    code = checked_body(im, windows[dest], target)
+    if dest in originals:
+        # Compare the compiler output before any operand placement as well.
+        original = windows[originals[dest]]
+        assert original['target'] == 'node115'
+        checked_body(im, original, im.body(original['start']))
+        code = checked_body(im, original, target)
+    return code
+
+
 def witnesses(im):
 
     windows = {w['start']: w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'}
     for dest in (DATA, BYTES, ESC, RAW, FORMATTED, KEY, NUM, RESERVE, SLOTS[PANIC], *(c[1] for c in CASES.values())):
         w = windows[dest]
-        src = w['source']
-        target = im.body(dest)
-        data = (ROOT/src['path']).read_bytes()
-        if src['encoding'] == 'hex':
-            data = bytes.fromhex(data.decode())
-        start = src.get('offset', 0)
-        code = data[start:start+len(target)]
-        assert w['end'] == im.ends[dest] and digest(code) == src['body_sha256']
-        if w.get('relocations'):
-            ref = w['relocations']
-            fields = json.loads((ROOT/ref['path']).read_bytes())
-            for step in ref['pointer']:
-                fields = fields[step]
-            assert compare(code, target, fields)['relocation_qualified']
-        else:
-            assert code == target
+        code = witness_body(im, windows, dest, {DATA: 0x507a4c0, BYTES: 0x25ce7e0})
         print('independent witness', w['id'], len(code), digest(code))
 
 

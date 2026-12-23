@@ -1,0 +1,19 @@
+{
+ "id_prefix": "node115-ledger-delta-json-",
+ "shard": "research/byte-windows/fp-exchange-ledger-delta-json.json",
+ "source_kind": "Independently authored serde model compiled with Rust 1.95.0",
+ "min_bytes": 200,
+ "symbol": "ledger_delta",
+ "any_registered_callee": true,
+ "label": "%(instance)s (%(start)s)",
+ "targets": {
+  "0x53d2ff0": {
+   "instance": "LedgerDelta::serialize into serde_json (Vec<u8>, compact), 25 internally tagged variants",
+   "component": "exchange"
+  },
+  "0x53d4870": {
+   "instance": "GasAuctionDetails::serialize through serde's TaggedSerializer into serde_json (Vec<u8>, compact)",
+   "component": "exchange"
+  }
+ }
+}

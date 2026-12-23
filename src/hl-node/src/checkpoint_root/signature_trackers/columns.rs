@@ -22,6 +22,9 @@ pub(in crate::checkpoint_root) enum Collection {
     VtgRecords,
     VtgEntries,
     Hashes,
+    NameGroups,
+    TagGroups,
+    Dwords,
     NameWords,
     NameDwords,
     HashTags,
@@ -44,6 +47,7 @@ impl Collection {
             Self::Pairs => (64, 0, 0, (0x2c0, 0x2cc, 0, 64, 0x2ca, 0x2d0)),       // 0x37c7030
             Self::Balances => (32, 24, 20, (0, 0x60, 8, 8, 0x13e, 0x140)),        // 0x37c4430
             Self::Addresses => (20, 20, 20, (0, 8, 0xe8, 0, 0xe6, 0xe8)),         // 0x37c5980
+            Self::Dwords => (0, 0, 4, (0, 8, 0, 0, 0x36, 0x38)),                  // 0x45070f0
             Self::Members => (0, 0, 152, (0, 8, 0, 0, 0x692, 0x698)),             // 0x4507490
             Self::Names => (48, 24, 24, (0, 8, 0x110, 24, 0x21a, 0x220)),         // 0x37c3fe0
             Self::Tags => (32, 24, 24, (0, 8, 0x114, 1, 0x112, 0x120)),           // 0x37c50e0
@@ -62,6 +66,8 @@ impl Collection {
             Self::HashTags => (33, 32, 32, (0x160, 0, 0x16c, 1, 0x16a, 0x178)), // 0x37c8be0
             Self::AddressTags => (21, 20, 20, (0, 8, 0xe8, 1, 0xe6, 0xf8)),  // 0x37c3350
             Self::WordTags => (16, 8, 8, (0, 8, 0x64, 1, 0x62, 0x70)),       // 0x37c3570
+            Self::NameGroups => (72, 24, 24, (0x210, 0x218, 0, 48, 0x322, 0x328)), // 0x37cc510
+            Self::TagGroups => (56, 8, 1, (0x210, 0x21c, 0, 48, 0x21a, 0x228)), // 0x37c96c0
             Self::Hashes => (32, 32, 32, (0x160, 0, 0x16c, 0, 0x16a, 0x170)), // 0x513ba50
         };
         let tree = if stride == 0 {
