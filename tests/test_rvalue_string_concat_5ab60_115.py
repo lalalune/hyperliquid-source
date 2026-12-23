@@ -272,3 +272,24 @@ def test_strided_memoryview_string_refused():
         pass
     else:
         raise AssertionError("multi-dimensional string view accepted")
+
+def test_wide_element_string_view_refused_1845():
+    # A wide-element view expands each unit through bytes()
+    # into characters nobody stored: refuse it on both concat
+    # arms and in make_string, as the sibling string models do.
+    wide = memoryview(b"abcd").cast("I")
+    for fn in (lambda: make_string(wide),
+               lambda: concat({"bytes": wide, "capacity": 0,
+                               "sso": True}, empty_sso()),
+               lambda: concat(empty_sso(),
+                              {"bytes": wide, "capacity": 0,
+                               "sso": True})):
+        try:
+            fn()
+        except ValueError:
+            continue
+        raise AssertionError("wide-element string view accepted")
+    assert make_string(memoryview(b"ab").cast("B"))["bytes"] == b"ab"
+    result, path, _la, _ra = concat(
+        make_string(memoryview(b"ab")), make_string(b"cd"))
+    assert (result["bytes"], path) == (b"abcd", "append")
