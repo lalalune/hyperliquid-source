@@ -4,7 +4,7 @@
 - Target: Linux x86-64 node #115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301, read as
   data and never executed.
 - Claim status: inventory only. No window is registered, moved or retagged; no gate changes.
-- Inputs: the registry at b309127586 (refreshed 2026-12-23; first run ee5c059493) and RE-001 `owners.tsv.gz`, pinned in [projection.tsv](projection.tsv);
+- Inputs: the registry at a928db3458 (refreshed 2026-12-23 twice, last at a928db3458; earlier b309127586; first run ee5c059493) and RE-001 `owners.tsv.gz`, pinned in [projection.tsv](projection.tsv);
   `.eh_frame` through `tools/fde_extents.py`; Capstone 5.0.7.
 
 ## Question
@@ -58,6 +58,37 @@ Unregistered destinations by the RE-001 owner table:
   windows depend on directly; [callees.tsv](callees.tsv) ranks them by caller count for the part workers.
 - First-party destinations are expected: library generics call out-of-line closures and element drops of the crate types
   they are instantiated for. They are not alloc work.
+
+## Refresh at a928db3458 (2026-12-23)
+
+replay.sh was rerun on a928db3458; its output is appended to [offline.log](offline.log). All five checks print OK
+against the new projections. The tables above give the b309127586 numbers; the current ones are:
+
+| Measure | b309127586 | a928db3458 |
+| --- | ---: | ---: |
+| rust-alloc windows | 10,696 (6,930,175 B) | 11,068 (7,333,440 B) |
+| direct destinations | 8,417 | 8,899 |
+| unregistered FDE destinations | 345 (417,898 B) | 112 (194,573 B) |
+| of these sysroot:alloc | 187 (263,549 B) | 32 (61,978 B) |
+| of these sysroot:core | 61 (33,990 B) | 16 (12,061 B) |
+| of these unknown | 64 (61,548 B) | 18 (32,464 B) |
+| of these first-party components | 30 (53,204 B) | 43 (81,722 B) |
+| data objects referenced | 931 (27,566 B, 10,155 equal) | 946 (27,901 B, 10,177 equal) |
+| GOT RELATIVE functions (unregistered) | 887 (8) | 903 (4, 9,148 B) |
+| vtable slots / alloc functions named | 236 / 190 | 227 / 180 |
+| unwind equal | 8,570 windows | 8,451 windows |
+
+xcheck.py on a928db3458 gives 14 callers / 30 sites (0x2309b80), 12 / 28 (0x3d8e910) and 4 / 8 (0x29f5860), equal to
+callees.tsv. The rest of the unregistered destinations: rayon 1 (1,182 B), sysroot:std 2 (5,166 B). The direct closure is 98.7%
+registered by target count (8,787 of 8,899 including the PLT stub). The three most called unregistered destinations
+are 0x2309b80 (unknown, 14 alloc callers), 0x3d8e910 (unknown, 12) and 0x5b1d0f0 (unknown, 10); all three are
+allocated to other modules (rust-core and foundation part lists), so they are not on the alloc list.
+
+Unwind: the survey files are unchanged (same digests), so the equal count can only move when windows are added or
+retagged. Between the two projections 120 window starts left the rust-alloc set (retagged, withdrawn or replaced) and
+492 joined it; equal fell by 119 (not traced per window), and
+1,488 windows (1,038,750 B) were registered after the survey. The data-object equal counts still come from the
+same objects.tsv.xz, whose harness list predates most alloc windows (see Data references).
 
 ## Data references ([data.py](data.py), [data-summary.json](data-summary.json), [data-refs.tsv](data-refs.tsv))
 

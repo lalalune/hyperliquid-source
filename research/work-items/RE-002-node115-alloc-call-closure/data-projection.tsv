@@ -131,6 +131,7 @@ start	size	kind	equal	owners
 0x4afdc4	28	jump table	0	(uncompared function)
 0x4aff4c	28	jump table	0	(uncompared function)
 0x5cd390	20	jump table	0	rust-alloc
+0x5cd3a4	16	jump table	0	(uncompared function)
 0x5cd3b4	16	jump table	0	rust-alloc
 0x5cd3c4	16	jump table	0	rust-alloc
 0x5cd3d4	16	jump table	0	rust-alloc
@@ -166,6 +167,7 @@ start	size	kind	equal	owners
 0x5ef578	16	jump table	16	rust-alloc
 0x5ef588	16	jump table	16	rust-alloc
 0x5ef598	16	jump table	16	rust-alloc
+0x5f174d	11	text, referenced	11	6 owners
 0x5f34dc	20	jump table	20	rust-alloc
 0x5f3c25	13	text, referenced	13	rust-alloc
 0x5f3c32	5	text, referenced	5	rust-alloc
@@ -173,6 +175,7 @@ start	size	kind	equal	owners
 0x5f4314	9	text, referenced	9	rust-alloc
 0x5f4423	53	text, referenced	53	rust-alloc
 0x602708	60	text, referenced	60	(uncompared function)+rust-alloc+rust-core+vendored-crates
+0x60eba0	41	text, referenced	0	(uncompared function)
 0x6247d0	43	text, referenced	43	rust-alloc
 0x6409f1	25	text, referenced	25	rust-alloc
 0x640a0a	48	text, referenced	0	rust-alloc
@@ -278,7 +281,10 @@ start	size	kind	equal	owners
 0x659a2c	28	jump table	0	(uncompared function)
 0x797be8	20	jump table	0	rust-alloc
 0x797c4c	16	jump table	0	bridge
+0x797c5c	16	jump table	0	(uncompared function)
+0x797c6c	16	jump table	0	(uncompared function)
 0x797c7c	16	jump table	0	(uncompared function)
+0x797c8c	16	jump table	0	(uncompared function)
 0x797c9c	16	jump table	0	bridge
 0x797cac	16	jump table	0	rust-alloc
 0x797cbc	16	jump table	0	rust-alloc
@@ -312,6 +318,7 @@ start	size	kind	equal	owners
 0x7c94a0	1	constant loaded by code	0	(uncompared function)
 0x7cb40e	60	text, referenced	0	(uncompared function)+rust-alloc
 0x7d3dad	19	text, referenced	0	(uncompared function)+rust-alloc
+0x7db279	11	text, referenced	11	6 owners
 0x7df31c	1	text, referenced	0	rust-alloc
 0x7e0470	25	text, referenced	25	rust-alloc
 0x7e0489	48	text, referenced	0	rust-alloc
@@ -345,8 +352,10 @@ start	size	kind	equal	owners
 0x7f5bd0	28	jump table	0	(uncompared function)
 0x7f5d3c	28	jump table	0	(uncompared function)
 0x912fb0	20	jump table	0	rust-alloc
+0x912fc4	16	jump table	0	(uncompared function)
 0x912fd4	16	jump table	0	(uncompared function)
 0x912fe4	16	jump table	0	(uncompared function)
+0x912ff4	16	jump table	0	(uncompared function)
 0x913004	16	jump table	0	rust-alloc
 0x913014	16	jump table	0	rust-alloc
 0x913024	16	jump table	0	rust-alloc
@@ -376,6 +385,9 @@ start	size	kind	equal	owners
 0x913651	54	text, referenced	0	rust-alloc
 0x913687	49	text, referenced	0	rust-alloc
 0x91dd6c	20	jump table	0	(uncompared function)
+0x91dd80	16	jump table	0	(uncompared function)
+0x928e78	7	text, referenced	0	(uncompared function)
+0x92a700	41	text, referenced	0	(uncompared function)
 0x92ae0c	60	text, referenced	0	rust-alloc+rust-core
 0x935eb4	17	text, referenced	0	(uncompared function)+rust-alloc
 0x9362ba	9	text, referenced	0	(uncompared function)
@@ -624,6 +636,7 @@ start	size	kind	equal	owners
 0x6431d20	48	Rust vtable	0	rust-alloc+vendored-crates
 0x6432860	24	panic location	0	rust-alloc
 0x6432fd0	48	Rust vtable	0	rust-alloc+vendored-crates
+0x6433038	64	Rust vtable	0	(uncompared function)
 0x6433320	32	Rust vtable	0	(uncompared function)+orderbook+rust-alloc
 0x64333e0	32	Rust vtable	32	rust-alloc
 0x6433500	32	Rust vtable	0	rust-alloc
@@ -643,6 +656,7 @@ start	size	kind	equal	owners
 0x644a7b0	48	Rust vtable	0	(uncompared function)+rust-alloc
 0x644a810	8	string pointer table	8	(uncompared function)+foundation+rust-alloc+vendored-crates
 0x644a820	16	zero words, referenced	16	(uncompared function)+foundation+rust-alloc+vendored-crates
+0x644dca0	24	panic location	0	(uncompared function)
 0x644eb40	88	Rust vtable	0	(uncompared function)+rust-alloc
 0x644f260	24	panic location	24	(uncompared function)+rust-alloc+vendored-crates
 0x644f290	24	panic location	0	(uncompared function)+rust-alloc+vendored-crates
@@ -829,6 +843,7 @@ start	size	kind	equal	owners
 0x64a61c0	24	panic location	0	rust-alloc
 0x64a9878	24	panic location	0	(uncompared function)+rust-alloc+rust-core
 0x64aa638	24	panic location	0	(uncompared function)+risk+rust-alloc
+0x64aad28	24	panic location	0	(uncompared function)
 0x64ab618	24	panic location	0	rust-alloc+rust-core
 0x64b0b28	48	Rust vtable	48	rust-alloc+vendored-crates
 0x64b0cd8	24	panic location	24	rust-alloc
