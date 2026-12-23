@@ -1,0 +1,18 @@
+Commands run from research/work-items/RE-002-node115-p11-trading-state-extra on 2026-12-22 (rustc 1.95.0, CARGO_INCREMENTAL=0 set by the script).
+Compiler warnings and Compiling lines removed; every other output line kept.
+
+$ python3 rebuild.py --build $TMPDIR/te1 --write
+    Finished `release` profile [optimized] target(s) in 3m 01s
+compiled functions 27921 matched FDEs 1
+{"functions": 1, "bytes": 403, "raw_equal": 352, "checked_literals": 3, "callee_extent_equal": 2, "callee_extent_differs": 6, "negative_controls_failed_as_expected": 2, "distinct_bodies": 1}
+registered functions, bytes: 1 403
+
+$ python3 rebuild.py --build $TMPDIR/te2   (second build in a new directory)
+    Finished `release` profile [optimized] target(s) in 3m 25s
+compiled functions 27921 matched FDEs 1
+build reproduces the stored result
+{"functions": 1, "bytes": 403, "raw_equal": 352, "checked_literals": 3, "callee_extent_equal": 2, "callee_extent_differs": 6, "negative_controls_failed_as_expected": 2, "distinct_bodies": 1}
+
+$ python3 rebuild.py   (replay, no build)
+{"functions": 1, "bytes": 403, "raw_equal": 352, "checked_literals": 3, "callee_extent_equal": 2, "callee_extent_differs": 6, "negative_controls_failed_as_expected": 2, "distinct_bodies": 1}
+
