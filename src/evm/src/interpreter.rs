@@ -12,6 +12,7 @@ use std::rc::Rc;
 use crate::db_adapter::{EvmDatabase, KECCAK_EMPTY};
 use crate::fork_state::HyperEvmSpecId;
 use crate::journal::{Journal, Log, TransferError};
+use crate::precompile_error::PrecompileError;
 use crate::u256::U256;
 use crate::{keccak256, Address, B256};
 
@@ -77,7 +78,8 @@ pub enum Halt {
     CreateInitCodeSizeLimit,
     CreateContractStartingWithEF,
     NonceOverflow,
-    PrecompileFailure,
+    /// A precompile refused its input. The reason is known only for the transaction's own call.
+    PrecompileFailure(Option<PrecompileError>),
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -116,7 +118,8 @@ impl From<Fatal> for Stop {
 pub enum PrecompileResult {
     Ok { gas_used: u64, output: Vec<u8> },
     OutOfGas,
-    Failed,
+    /// The input was refused, with the reason if #115 reports one (`0x2a6aef2`).
+    Failed(Option<PrecompileError>),
 }
 
 /// Precompile routing (`revm` `PrecompileProvider` role).
@@ -447,9 +450,9 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
                     self.journal.revert(cp);
                     CallOutcome::halt(Halt::PrecompileOutOfGas)
                 }
-                PrecompileResult::Failed => {
+                PrecompileResult::Failed(error) => {
                     self.journal.revert(cp);
-                    CallOutcome::halt(Halt::PrecompileFailure)
+                    CallOutcome::halt(Halt::PrecompileFailure(error.filter(|_| inp.depth == 0)))
                 }
             });
         }

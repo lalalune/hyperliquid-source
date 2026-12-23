@@ -855,7 +855,8 @@ fn decimal(mut value: U256) -> String {
 }
 
 /// #115's text of a halt: the kind of out of gas (`RE-012-i11361-out-of-gas-kinds`) or the halt's
-/// name (`0x5bd8880`, `RE-012-i11361-simulation-errors`).
+/// name (`0x5bd8880`, `RE-012-i11361-simulation-errors`), with the reason of a precompile
+/// (`RE-012-i11361-precompile-failure-texts`).
 fn halt_message(halt: Halt, gas: u64) -> String {
     let name = match halt {
         Halt::OutOfGas => return format!("out of gas: gas required exceeds: {gas}"),
@@ -878,7 +879,10 @@ fn halt_message(halt: Halt, gas: u64) -> String {
         Halt::CreateInitCodeSizeLimit => "CreateInitCodeSizeLimit",
         Halt::CreateContractStartingWithEF => "CreateContractStartingWithEF",
         Halt::NonceOverflow => return "nonce has max value".to_string(),
-        Halt::PrecompileFailure => "PrecompileError",
+        Halt::PrecompileFailure(None) => "PrecompileError",
+        Halt::PrecompileFailure(Some(error)) => {
+            return format!("EVM error: PrecompileErrorWithContext({:?})", error.text());
+        }
     };
     format!("EVM error: {name}")
 }
@@ -909,7 +913,7 @@ mod tests {
             (6, Halt::StackOverflow),
             (7, Halt::OutOfOffset),
             (8, Halt::CreateCollision),
-            (9, Halt::PrecompileFailure),
+            (9, Halt::PrecompileFailure(None)),
             (11, Halt::NonceOverflow),
             (12, Halt::CreateContractSizeLimit),
             (13, Halt::CreateContractStartingWithEF),
