@@ -191,5 +191,68 @@ class DeletedModuleFieldTests(unittest.TestCase):
             finally:
                 setattr(tool, field, saved)
 
+
+class PinnedConstants2245Test(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2245(self):
+        # MASK=255 truncated the Rng seed state to 22; NICHE=0
+        # spelled the pending state word 0; SEQ_ELEM=1 spelled
+        # the wrapper end 102 instead of 164; MAP_ELEM=32
+        # counted 1 map entry in a 32-byte span instead of 2
+        # (header 0x91); OK_WORD=0 spelled the loop result 0;
+        # HEAP_BASE/STACK_TOP/CLOBBER rebound moved the heap,
+        # the stack-garbage window and the stub clobber word.
+        def clobbered():
+            machine = tool.Machine(None, set(), {}, {}, set())
+            machine.call_stub(lambda m, a: None)
+            return machine.regs[0]
+        def map_buf():
+            vec = tool.Vec(64, b'')
+            tool.m_loop('map', (2, 0, 32, 0, 0, 0, 0, 0, 0), vec,
+                        (0, 0, 0), [(1, 2), (3, 4)], None, None)
+            return bytes(vec.buf)
+        saved = {name: getattr(tool, name) for name in (
+            'MASK', 'NICHE', 'SEQ_ELEM', 'MAP_ELEM', 'OK_WORD',
+            'HEAP_BASE', 'STACK_TOP', 'CLOBBER')}
+        try:
+            for field, bad, call in (
+                    ('MASK', 255, lambda: tool.Rng(1)),
+                    ('NICHE', 0,
+                     lambda: tool.state_tuple((0, 0, 0), 7)),
+                    ('SEQ_ELEM', 1,
+                     lambda: tool.m_wrapper((10, 100, 0, 2))),
+                    ('MAP_ELEM', 32, map_buf),
+                    ('OK_WORD', 0, lambda: tool.m_loop(
+                        'seq', (0,) * 9, tool.Vec(64, b''),
+                        (0, 0, 0), [], None, None)),
+                    ('HEAP_BASE', 0, lambda: tool.Machine(
+                        None, set(), {}, {}, set())),
+                    ('STACK_TOP', 0x1000, lambda: tool.Machine(
+                        None, set(), {}, {}, set())),
+                    ('CLOBBER', 0, clobbered)):
+                setattr(tool, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        call()
+                finally:
+                    setattr(tool, field, saved[field])
+        finally:
+            for name, value in saved.items():
+                setattr(tool, name, value)
+        self.assertEqual(tool.state_tuple((0, 0, 0), 7)[0],
+                         9223372036854775808)
+        self.assertEqual(tool.m_wrapper((10, 100, 0, 2))[2], 164)
+        self.assertEqual(map_buf(), b'\x92\x92\x92')
+        self.assertEqual(tool.m_loop(
+            'seq', (0,) * 9, tool.Vec(64, b''), (0, 0, 0), [],
+            None, None)[0], (9223372036854775812, None, None))
+
+        self.assertEqual(tool.Rng(1).s, 0x9E3779B97F4A7C16)
+        machine = tool.Machine(None, set(), {}, {}, set())
+        self.assertEqual(machine.heap, 805306368)
+        self.assertEqual(max(machine.mem), 2130706432 - 1)
+        machine.call_stub(lambda m, a: None)
+        self.assertEqual(machine.regs[0], 6655295901103053916)
+
 if __name__ == '__main__':
     unittest.main()
