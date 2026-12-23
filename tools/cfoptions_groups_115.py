@@ -28,6 +28,18 @@ MUTABLE_ENTRIES = 62
 IMMUTABLE_MAP = 0x6506AE0
 IMMUTABLE_ENTRIES = 31
 
+def _pinned(name, expected):
+    # SSO_LIMIT is the 15-char libstdc++ SSO bound,
+    # ELEMENT_SIZE the 0x30-byte record, MAX_SIZE
+    # the growth cap, and the map addresses/entry
+    # counts the two registered groups: rebound,
+    # heap-backed/byte-size/growth/groups spelled
+    # another layout.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 def _exact(value, bits, name):
     """Read a native field at exact width: bool/float spellings refuse,
     wide values wrap to the field width."""
@@ -98,11 +110,13 @@ class OptionGroup:
     def heap_backed(self) -> bool:
         """libstdc++ SSO: names longer than 15 chars live on the heap."""
         _require_fields('SSO_LIMIT', '_field', '_name')
+        _pinned('SSO_LIMIT', 15)
         return len(_name(_field(self, "name")).encode()) > SSO_LIMIT
 
     @property
     def element_bytes(self) -> int:
         _require_fields('ELEMENT_SIZE')
+        _pinned('ELEMENT_SIZE', 0x30)
         return ELEMENT_SIZE
 
     def __repr__(self) -> str:  # pragma: no cover - debugging aid
@@ -142,6 +156,7 @@ class GroupVector:
     @property
     def byte_size(self) -> int:
         _require_fields('ELEMENT_SIZE')
+        _pinned('ELEMENT_SIZE', 0x30)
         return self.size * ELEMENT_SIZE
 
     def register(self, name: str, base_offset: int, map_addr: int,
@@ -156,6 +171,8 @@ class GroupVector:
         # mutation: a refused spelling grows nothing and appends
         # nothing.
         _require_fields('MAX_SIZE', 'OptionGroup', '_exact', '_field')
+        _pinned('MAX_SIZE', (2**63 - 1) // 48)
+        _pinned('ELEMENT_SIZE', 0x30)
         group = OptionGroup(name, base_offset, map_addr, map_entries)
         self._check_groups()
         capacity = _exact(_field(self, "capacity"), 64, "capacity")
@@ -180,6 +197,10 @@ def build_cfoptions_configurable() -> GroupVector:
     take the growth path.
     """
     _require_fields('GroupVector', 'IMMUTABLE_ENTRIES', 'IMMUTABLE_MAP', 'MUTABLE_ENTRIES', 'MUTABLE_MAP')
+    _pinned('MUTABLE_MAP', 0x6506B20)
+    _pinned('MUTABLE_ENTRIES', 62)
+    _pinned('IMMUTABLE_MAP', 0x6506AE0)
+    _pinned('IMMUTABLE_ENTRIES', 31)
     vec = GroupVector()
     vec.register("MutableCFOptions", 0x20, MUTABLE_MAP, MUTABLE_ENTRIES)
     vec.register("ImmutableCFOptions", 0x218, IMMUTABLE_MAP, IMMUTABLE_ENTRIES)
