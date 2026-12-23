@@ -1,6 +1,6 @@
 $ git rev-parse HEAD
-4d8fba684c6f98c481e5f8927a14e9dbeb70c63e
-$ bash research/work-items/RE-002-node115-p05-user-name-deque-fold/build.sh $TMPDIR/ud/b7
+c6bc81c9bb602ca6283437b4cc7e655d55d01832
+$ bash research/work-items/RE-002-node115-p05-user-name-deque-fold/build.sh $TMPDIR/ud/b8
 rustc 1.95.0 (59807616e 2026-04-14)
 binary: rustc
 commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
@@ -8,11 +8,11 @@ commit-date: 2026-04-14
 host: x86_64-unknown-linux-gnu
 release: 1.95.0
 LLVM version: 22.1.2
-$ python3 research/work-items/RE-002-node115-p05-user-name-deque-fold/census.py rebuild $TMPDIR/ud/b7/objects
-objects 75 functions 1684; free FDEs 131587; hits 1257 / 264953 B ; no contradicted reference 898 / 236900 B ; every reference equal 873 / 226261 B
-rebuilt 7 of 7 recorded bodies with the same relocations; every reference equal except the callee differences listed in census.json
+$ python3 research/work-items/RE-002-node115-p05-user-name-deque-fold/census.py rebuild $TMPDIR/ud/b8/objects
+objects 150 functions 3529; free FDEs 131587; hits 1276 / 286853 B ; no contradicted reference 904 / 242528 B ; every reference equal 879 / 231889 B
+rebuilt 10 of 10 recorded bodies with the same relocations; every reference equal except the callee differences listed in census.json
 $ python3 research/work-items/RE-002-node115-p05-user-name-deque-fold/census.py verify
-verified {'windows': 7, 'bytes': 5439, 'equal_bytes_before_relocation': 5239, 'relocations': 52}
+verified {'windows': 10, 'bytes': 8173, 'equal_bytes_before_relocation': 7889, 'relocations': 76}
 $ python3 research/work-items/RE-002-node115-p05-user-name-deque-fold/census.py self-test
 self-test passed: 5 corrupted records rejected
 $ python3 -c "import json;d=json.load(open(\"research/work-items/RE-002-node115-p05-user-name-deque-fold/census.json\"));[print(hex(r[\"start\"]),c) for r in d[\"records\"] for c in r[\"callee_differences\"]]"
@@ -20,7 +20,15 @@ $ python3 -c "import json;d=json.load(open(\"research/work-items/RE-002-node115-
 0x4fd6d30 callee _RINvNvXs0_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCsgEmfK: length 1302 vs 1323
 0x4fd6d30 callee _RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTNtNtCs8t2xg5f1mbW_10hl: length 1216 vs 1020
 0x4fd6d30 callee _RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTNtNtCs8t2xg5f1mbW_10hl: length 1216 vs 1020
+0x4fd73d0 callee _RINvNvXs0_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCsgEmfK: length 1302 vs 1323
+0x4fd73d0 callee _RINvNvXs0_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCsgEmfK: length 1302 vs 1323
+0x4fd73d0 callee _RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTNtNtCs8t2xg5f1mbW_10hl: length 1216 vs 1020
+0x4fd73d0 callee _RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTNtNtCs8t2xg5f1mbW_10hl: length 1216 vs 1020
 0x4fd8ae0 callee _RINvNvXs0_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCsgEmfK: length 1302 vs 1323
 0x4fd8ae0 callee _RINvNvXs0_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCsgEmfK: length 1302 vs 1323
 0x4fd8ae0 callee _RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTNtNtCs8t2xg5f1mbW_10hl: length 1216 vs 1020
 0x4fd8ae0 callee _RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTNtNtCs8t2xg5f1mbW_10hl: length 1216 vs 1020
+0x4fdae40 callee _RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTAmj8_NtNtCs8t2xg5f1mbW: length 1216 vs 1020
+0x4fdae40 callee _RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTAmj8_NtNtCs8t2xg5f1mbW: length 1216 vs 1020
+0x4fe0ad0 callee _RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTAyj4_NtNtCs8t2xg5f1mbW: length 1216 vs 1020
+0x4fe0ad0 callee _RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTAyj4_NtNtCs8t2xg5f1mbW: length 1216 vs 1020
