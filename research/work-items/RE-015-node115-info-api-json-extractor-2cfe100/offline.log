@@ -154,7 +154,7 @@ diff lines 74
 +mov    rsi,rbp
 +call
 
-$ python3 research/work-items/RE-015-node115-info-api-json-extractor-2cfe100/research/work-items/RE-015-node115-info-api-json-extractor-2cfe100/classify.py COMPARE_OUTPUT_FILE   (the output above)
+$ python3 research/work-items/RE-015-node115-info-api-json-extractor-2cfe100/classify.py COMPARE_OUTPUT_FILE   (the output above)
 <axum_extra::extract::with_rejection::WithRejection<E,R> as  node-lines 22 built-lines 13 after register canonicalisation: node-only 12 built-only 3
   node-only: ['mov    rax,QWORD PTR [R+0x0]', 'mov    rsi,QWORD PTR [R+0x8]', 'test   rsi,rsi', 'je', 'mov    rax,QWORD PTR [R+0x10]', 'tzcnt  rcx,rax', 'xor    edx,edx', 'cmp    rax,rsi', 'cmova  edx,ecx', 'cmp    rax,0x11', 'cmovae edx,ecx', 'call   QWORD PTR [rip+]']
   built-only: ['mov    rax,QWORD PTR [R]', 'mov    rsi,R', 'call']
