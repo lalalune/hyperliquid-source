@@ -277,6 +277,75 @@ pub fn debug_keys(k: usize, d: &Keys) -> &dyn fmt::Debug {
     }
 }
 
+/// Market quantities of the assets lane, copied from RE-001-node115-market-quantity-debug/qty.rs (MIT): the slots
+/// of the #115 Px/Sz Debug vtables are its direct (196 B) and reference (199 B) bodies, registered under assets.
+pub mod mkt {
+    use std::fmt::{self, Debug, Formatter};
+    pub trait Market {
+        const NAME: &'static str;
+    }
+    pub struct Spot;
+    pub struct Perp;
+    impl Market for Spot {
+        const NAME: &'static str = "Spot";
+    }
+    impl Market for Perp {
+        const NAME: &'static str = "Perp";
+    }
+    struct Word(std::num::NonZeroU64);
+    impl fmt::Display for Word {
+        fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+            fmt::Display::fmt(&self.0, f)
+        }
+    }
+    pub struct Px<M>(pub std::num::NonZeroU64, pub std::marker::PhantomData<M>);
+    impl<M: Market> Debug for Px<M> {
+        #[inline(always)]
+        fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+            let name = "Px";
+            write!(f, "{}({}", name, Word(self.0))?;
+            write!(f, ", {}", M::NAME)?;
+            f.write_str(")")
+        }
+    }
+    pub struct Sz<M>(pub u64, pub std::marker::PhantomData<M>);
+    impl<M: Market> Debug for Sz<M> {
+        #[inline(always)]
+        fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+            let name = "Sz";
+            write!(f, "{}({}", name, self.0.to_owned())?;
+            write!(f, ", {}", M::NAME)?;
+            f.write_str(")")
+        }
+    }
+    pub struct Qtys {
+        pub perp_px: Px<Perp>,
+        pub spot_px: Px<Spot>,
+        pub perp_sz: Sz<Perp>,
+        pub spot_sz: Sz<Spot>,
+    }
+    #[inline(never)]
+    pub fn debug_qtys(k: usize, d: &Qtys) -> &dyn Debug {
+        match k {
+            0 => &d.perp_px,
+            1 => &d.spot_px,
+            2 => &d.perp_sz,
+            _ => &d.spot_sz,
+        }
+    }
+    pub struct PxRefs<'a> {
+        pub perp: &'a Px<Perp>,
+        pub spot: &'a Px<Spot>,
+    }
+    #[inline(never)]
+    pub fn debug_px_refs<'a>(k: usize, r: &'a PxRefs<'a>) -> &'a dyn Debug {
+        match k {
+            0 => &r.perp,
+            _ => &r.spot,
+        }
+    }
+}
+
 fn main() {
     let all: [fn() -> &'static dyn Expected; 29] = [expected_0, expected_1, expected_2, expected_3, expected_4, expected_5, expected_6, expected_7, expected_8, expected_9, expected_10, expected_11, expected_12, expected_13, expected_14, expected_15, expected_16, expected_17, expected_18, expected_19, expected_20, expected_21, expected_22, expected_23, expected_24, expected_25, expected_26, expected_27, expected_28];
     for f in all {
@@ -314,6 +383,20 @@ fn main() {
     let keys = Keys { key: std::hint::black_box(Some(BookOrderKey(7))), rate: std::hint::black_box(Some(PriorityRate(3))) };
     for k in 0..2 {
         println!("{:?}", std::hint::black_box(debug_keys)(std::hint::black_box(k), &keys));
+    }
+    let one = core::num::NonZeroU64::MIN;
+    let qtys = mkt::Qtys {
+        perp_px: mkt::Px(std::hint::black_box(one), std::marker::PhantomData),
+        spot_px: mkt::Px(std::hint::black_box(one), std::marker::PhantomData),
+        perp_sz: mkt::Sz(std::hint::black_box(5), std::marker::PhantomData),
+        spot_sz: mkt::Sz(std::hint::black_box(6), std::marker::PhantomData),
+    };
+    for k in 0..4 {
+        println!("{:?}", std::hint::black_box(mkt::debug_qtys)(std::hint::black_box(k), &qtys));
+    }
+    let refs = mkt::PxRefs { perp: &qtys.perp_px, spot: &qtys.spot_px };
+    for k in 0..2 {
+        println!("{:?}", std::hint::black_box(mkt::debug_px_refs)(std::hint::black_box(k), &refs));
     }
 }
 
