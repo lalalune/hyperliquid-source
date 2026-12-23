@@ -55,9 +55,13 @@ bytes), different tables and different callees.
   100..202, `0x980fbc` for params 1000..1016) plus special arms.
   Every arm is decoded in `records.json`: the cParams block
   (+0x04..+0x1c, windowLog/chainLog/hashLog/searchLog/minMatch/
-  targetLength/strategy), the level at +0x2c (clamped to
-  (-131072, 22); 0 means the default level 3), the boolean arms
-  (200/201 store `(value != 0)`, 202 stores `(value == 0)`), the
+  targetLength/strategy — where 101..105, 107 as well as LDM params
+  161..164 and 1004 bypass `range_ok` on `value == 0` via
+  `test %r8d,%r8d; je` to reset to default), the level at +0x2c
+  (clamped to (-131072, 22); 0 means the default level 3), the
+  boolean arms (200/201 store and return `(value != 0)`, while 202
+  at `0x6211d49..0x6211d5a` stores `(value == 0)` via `sete` at
+  `+0x28` and returns `(value != 0)` via `setne`), the
   64-bit size arms (130, 1015), and the 1000..1016 block. Unlisted
   params return -40; a failed range check returns -42.
 - **Bounds** (`0x62117e0`) and **range check** (`0x62119e0`): the
