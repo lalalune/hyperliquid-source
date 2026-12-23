@@ -47,7 +47,21 @@ pub struct ES { v: L1Map<[u8; 32], VS>, t: Tm }
 #[derive(Clone, Copy)]
 pub struct BE(u64);
 #[inline(never)] pub fn oes(m: &BTreeMap<BE, ES>) -> BTreeMap<BE, ES> { m.clone() }
+#[derive(Clone)]
+pub struct R1 { s: BTreeSet<[u8; 20]>, n: u64 }
+#[inline(never)] pub fn or1(m: &BTreeMap<[u8; 20], R1>) -> BTreeMap<[u8; 20], R1> { m.clone() }
+pub struct PW { a: Vec<u8>, b: Vec<u8>, c: L1Map<u64, [u64; 4]>, d: [u64; 6] }
+impl Clone for PW { #[inline(never)] fn clone(&self) -> Self { PW { a: self.a.clone(), b: self.b.clone(), c: self.c.clone(), d: self.d } } }
+#[inline(never)] pub fn opw(m: &BTreeMap<[u8; 32], PW>) -> BTreeMap<[u8; 32], PW> { m.clone() }
+#[derive(Clone)]
+pub enum Rel { Normal, Child, Parent(BTreeSet<[u8; 20]>) }
+pub struct VT { rel: Rel, name: String, desc: String, us: L1Map<[u8; 20], [u64; 6]>, tail: [u64; 9] }
+impl Clone for VT { #[inline(never)] fn clone(&self) -> Self { VT { rel: self.rel.clone(), name: self.name.clone(), desc: self.desc.clone(), us: self.us.clone(), tail: self.tail } } }
+#[inline(never)] pub fn ovt(m: &BTreeMap<[u8; 20], VT>) -> BTreeMap<[u8; 20], VT> { m.clone() }
 fn main() {
+    black_box(or1(black_box(&BTreeMap::new())));
+    black_box(opw(black_box(&BTreeMap::new())));
+    black_box(ovt(black_box(&BTreeMap::new())));
     black_box(oes(black_box(&BTreeMap::new())));
     black_box(oc32(black_box(&BTreeMap::new())));
     black_box(ow32(black_box(&BTreeMap::new())));

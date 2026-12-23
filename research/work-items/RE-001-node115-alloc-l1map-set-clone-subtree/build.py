@@ -73,6 +73,21 @@ PROBES = [
                "t: Tm {d: i32, s: u32, f: u32}} after the EpochState of RE-001-node115-p06-epochstate-collect; inner clones and drops are calls]",
          anchor_note="drop callees carry the registered alt_state_decode EpochState / BTreeMap<BridgeEpoch, EpochState> labels (0x51c1a00, "
                      "0x51b2b80); inner clone_subtree 0x523c910 and VecDeque clone 0x5842a30 (both registered)"),
+    dict(key="clone_subtree_a20_r1", tokens=("13clone_subtreeAhj14_", "2R1NtNt"), anchor=0x5228440,
+         label="alloc (rustc 1.95.0) BTreeMap<[u8; 20], V>::clone::clone_subtree, V = 32 bytes {BTreeSet<[u8; 20]> at +0, u64 at +0x18} "
+               "[layout-equivalent stand-in V = R1 {s: BTreeSet<[u8; 20]>, n: u64}; the inner set clone_subtree and drops are calls]",
+         anchor_note="inner key-only clone_subtree 0x521b4d0 (registered); a (BTreeSet, u64) tuple gives 1,349 B"),
+    dict(key="clone_subtree_a32_pw", tokens=("13clone_subtreeAhj20_", "2PWNtNt"), anchor=0x5235990,
+         label="alloc (rustc 1.95.0) BTreeMap<[u8; 32], V>::clone::clone_subtree, V = 128 bytes cloned and dropped out of line, whose drop "
+               "frees two byte buffers (+0, +0x18) and a ring-or-tree map of 40-byte rows (+0x30) [layout-equivalent stand-in V = PW {a: Vec<u8>, "
+               "b: Vec<u8>, c: L1Map<u64, [u64; 4]>, d: [u64; 6]} with a never-inlined Clone and compiler drop glue]",
+         anchor_note="V clone 0x51f9480 (not registered), V drops 0x51c41a0 / 0x4c32ee0, BTreeMap drop 0x51b3990 (registered label: alt_state_decode "
+                     "BTreeMap<User, Proposal>)"),
+    dict(key="clone_subtree_a20_vt", tokens=("13clone_subtreeAhj14_", "2VTNtNt"), anchor=0x5232E10,
+         label="alloc (rustc 1.95.0) BTreeMap<[u8; 20], V>::clone::clone_subtree, V = 184 bytes cloned and dropped out of line, whose drop "
+               "frees an enum with a set variant (+0), two byte buffers and a ring-or-tree map of 72-byte rows (+0x50) [layout-equivalent stand-in "
+               "V = VT {rel: Rel, name: String, desc: String, us: L1Map<[u8; 20], [u64; 6]>, tail: [u64; 9]} with a never-inlined Clone]",
+         anchor_note="V clone 0x51d10d0 (not registered); its drops 0x4c30c00 / 0x51c1320 carry registered alt_state_decode trackers::Vault labels"),
 ]
 
 

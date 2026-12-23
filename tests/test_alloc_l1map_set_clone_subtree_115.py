@@ -21,11 +21,12 @@ EXPECTED = {0x521F930: ("clone_subtree_p2", 1125), 0x52273C0: ("clone_subtree_p2
             0x5210640: ("clone_subtree_v72", 1771), 0x5230E20: ("clone_subtree_v72", 1771),
             0x5227DB0: ("clone_subtree_vb", 1674), 0x5213F40: ("clone_subtree_a20_v40", 1674),
             0x521BDC0: ("clone_subtree_a32_v72", 1961), 0x5220460: ("clone_subtree_a32_w8", 1958), 0x5223AE0: ("clone_subtree_a64_w8b", 2083),
-            0x52346E0: ("clone_subtree_epoch", 1625)}
+            0x52346E0: ("clone_subtree_epoch", 1625),
+            0x5228440: ("clone_subtree_a20_r1", 1445), 0x5235990: ("clone_subtree_a32_pw", 1486), 0x5232E10: ("clone_subtree_a20_vt", 1336)}
 CONTROLS = {}
 INNER = {0x521E020: 0x522D510, 0x521E620: 0x521F930, 0x5213F40: 0x52273C0}
 INNER_REGISTERED = {0x5210640: 0x522AFE0, 0x5230E20: 0x522AFE0, 0x5227DB0: 0x523B5B0, 0x521BDC0: 0x521A4F0,
-                    0x5220460: 0x5226870, 0x5223AE0: 0x5225E10, 0x52346E0: 0x523C910}
+                    0x5220460: 0x5226870, 0x5223AE0: 0x5225E10, 0x52346E0: 0x523C910, 0x5228440: 0x521B4D0}
 
 
 def load_build():
