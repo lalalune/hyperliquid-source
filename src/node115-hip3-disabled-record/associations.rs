@@ -103,3 +103,50 @@ pub fn write_asset_caps(
     }
     Some(())
 }
+
+/// Encode the first member of a sub_deployers pair (0x2255d5c).
+/// Pass the native row returned by sub_deployers. Only its first byte
+/// is examined. The outer schema mode does not affect this key.
+/// Reject tags outside the observed tables before indexing either one.
+pub fn encode_sub_deployer_key(row: &[u8; 32]) -> Option<Encoded> {
+    const STAR: [&[u8]; 8] = [
+        b"modifyApproval",
+        b"modifyBackstopLiquidatorApproval",
+        b"setReduceOnly",
+        b"cancel",
+        b"cancelAll",
+        b"order",
+        b"sendAsset",
+        b"setOracle",
+    ];
+    const DIRECT: [&[u8]; 15] = [
+        b"registerAsset",
+        b"setOracle",
+        b"insertMarginTable",
+        b"setFeeRecipient",
+        b"haltTrading",
+        b"setMarginTableIds",
+        b"setOpenInterestCaps",
+        b"setFundingMultipliers",
+        b"setMarginModes",
+        b"setDeployerFees",
+        b"setFundingInterestRates",
+        b"disableDex",
+        b"setPerpAnnotation",
+        b"migrateDexQuoteToken",
+        b"setFundingClamps",
+    ];
+    let mut out = Encoded {
+        bytes: [0; 192],
+        len: 0,
+    };
+    let index = usize::from(row[0]);
+    if let Some(name) = STAR.get(index) {
+        out.append(&[0x81]);
+        out.string(b"hip3Star");
+        out.string(name);
+    } else {
+        out.string(DIRECT.get(index - STAR.len())?);
+    }
+    Some(out)
+}
