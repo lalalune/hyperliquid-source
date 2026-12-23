@@ -37,13 +37,20 @@ class RevmJournalEntryRevertTest(unittest.TestCase):
         self.assertEqual(shard["windows"], packet.windows(self.recorded))
         index = json.loads((ROOT / "research/byte-windows.json").read_text())
         self.assertIn(packet.SHARD.relative_to(ROOT).as_posix(), index["shards"])
-        self.assertEqual([w["start"] for w in shard["windows"]], [0x5BE3400])
+        self.assertEqual([w["start"] for w in shard["windows"]], [0x5BE3400, 0x5BE3340])
 
-    def test_same_extent_body_is_not_registered_twice(self):
+    def test_replaced_window_is_gone_and_not_registered_twice(self):
         starts = [r["start"] for r in self.recorded["records"]]
         self.assertEqual(starts, [0x5BE3400, 0x5BE3340])
         self.assertEqual(self.recorded["records"][1]["comparison"]["raw_equal_bytes"], 174)
-        self.assertEqual(set(packet.SAME_EXTENT_REGISTERED), {0x5BE3340})
+        self.assertEqual(packet.SAME_EXTENT_REGISTERED, {})
+        self.assertEqual(set(packet.REPLACES), {0x5BE3340})
+        hits = []
+        for path in sorted((ROOT / "research/byte-windows").glob("*.json")):
+            for w in json.loads(path.read_text())["windows"]:
+                if w["start"] < 0x5BE33FD and 0x5BE3340 < w["end"]:
+                    hits.append(w["id"])
+        self.assertEqual(hits, ["node115-revm-transient-remove-value-5be3340"])
 
 
 if __name__ == "__main__":

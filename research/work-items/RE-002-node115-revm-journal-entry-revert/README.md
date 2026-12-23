@@ -8,18 +8,21 @@ packets (RE-002-i11389-revm-foldhash-journal). Static comparison only. No gate c
 
 The complete FDE 0x5be3400..0x5be3b49 (1,865 bytes) matches outside its relocation fields after the linker
 LD-to-LE TLS relaxation is applied to the compiled body: 1,665 bytes raw-equal, the rest in 59 four-byte relocation
-fields. Newly registered: 1 window, 1,865 bytes (component evm, dependency vendored-crates).
+fields. Registered: 2 windows, 2,054 bytes (component evm, dependency vendored-crates); 0x5be3340 replaces an earlier window.
 
 | Start | End | Bytes | Raw-equal | Function |
 |---|---|---:|---:|---|
 | 0x5be3400 | 0x5be3b49 | 1,865 | 1,665 | revm-context-interface 41.0.0 <JournalEntry as JournalEntryTr>::revert |
-| 0x5be3340 | 0x5be33fd | 189 | 174 | revm-state 41.0.0 TransientStorage::remove_value (reproduced, not registered here) |
+| 0x5be3340 | 0x5be33fd | 189 | 174 | revm-state 41.0.0 TransientStorage::remove_value (replaces node115-evm-cache-storage-5be3340) |
 
 The same build also gives 0x5be3340, the TransientStorage arm callee of revert, outside its 4 relocation fields
-(189 bytes, 174 raw-equal). That extent is already registered as node115-evm-cache-storage-5be3340, a first-party
-clean-room body of RE-011-node115-evm-identity-batch-8 labelled as a CacheState::storage foldhash lookup. The
-compiled upstream body shows the label names other code; re-attributing that window is left to a separate change
-and nothing is credited for it here.
+(189 bytes, 174 raw-equal). That extent was registered as node115-evm-cache-storage-5be3340, a first-party
+clean-room body of RE-011-node115-evm-identity-batch-8 labelled as a revm CacheState::storage foldhash lookup. The
+compiled upstream body shows the label names other code (revm-state TransientStorage::remove_value, a published
+crate), so this packet now registers the compiled body as node115-revm-transient-remove-value-5be3340 (dependency
+vendored-crates) and the old window is removed from research/byte-windows/fp-evm.json. The batch-8 packet files are
+unchanged; its hand-written body for that extent is no longer a registry source. Net new bytes: 0 (same extent,
+re-attributed, not new credit).
 
 ## What the code is
 

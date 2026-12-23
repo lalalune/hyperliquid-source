@@ -46,8 +46,10 @@ BODIES = [  # id, label, start, end, feature (unused), symbol substrings
      0x5be3340, 0x5be33fd, None, "10revm_state5types16TransientStorage12remove_value"],
 ]
 
-SAME_EXTENT_REGISTERED = {  # reproduced here, not registered: main holds this extent as a first-party clean-room
-    0x5be3340: "node115-evm-cache-storage-5be3340",  # window whose label (CacheState::storage lookup) names other code
+SAME_EXTENT_REGISTERED = {  # extents reproduced here but left to another registry entry (none since the 0x5be3340 move)
+}
+REPLACES = {  # this packet registers the compiled body in place of the first-party clean-room window, whose label
+    0x5be3340: "node115-evm-cache-storage-5be3340",  # (revm CacheState::storage foldhash lookup) named other code
 }
 
 TLSLD, PLT32, DTPOFF32, TPOFF32 = 20, 4, 21, 23

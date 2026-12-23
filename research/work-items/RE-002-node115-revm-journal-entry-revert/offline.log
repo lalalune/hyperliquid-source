@@ -19,3 +19,8 @@ $ objdump -d -M intel --no-show-raw-insn --start-address=0x5be3400 --stop-addres
 $ python3 research/work-items/RE-002-node115-revm-journal-entry-revert/verify.py --rebuild
 PASS 0x5be3400..0x5be3b49: 1865 bytes, 1665 raw-equal, 59 relocations, 1 relaxed TLS sequence(s), 0 other differences
 PASS 1 FDE, 7 controls, rebuilt
+
+== 2026-12-23 re-attribution of 0x5be3340: python3 verify.py --register
+PASS 0x5be3400..0x5be3b49: 1865 bytes, 1665 raw-equal, 59 relocations, 1 relaxed TLS sequence(s), 0 other differences
+PASS 0x5be3340..0x5be33fd: 189 bytes, 174 raw-equal, 4 relocations, 0 relaxed TLS sequence(s), 0 other differences
+PASS 2 FDE, 7 controls
