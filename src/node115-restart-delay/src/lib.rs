@@ -58,3 +58,33 @@ pub async fn wait<T: Future<Output = ()>>(
         start(Duration::from_secs_f64(seconds)).await;
     }
 }
+
+/// From ready receive through the message cleanup at 0x2af01fc.
+/// Supply a non-panicking release effect for the formatted message.
+/// A timer panic unwinds through the live message guard at 0x2af04ef.
+pub async fn restart_after_receive<T: Future<Output = ()>>(
+    counters: &mut node115_restart_threshold::Counters,
+    input: node115_restart_threshold::ReadyInputs,
+    cap: f64,
+    release: impl FnOnce(),
+    start: impl FnOnce(Duration) -> T,
+) {
+    struct Message<F: FnOnce()>(Option<F>);
+    impl<F: FnOnce()> Message<F> {
+        fn release(&mut self) {
+            if let Some(release) = self.0.take() {
+                release();
+            }
+        }
+    }
+    impl<F: FnOnce()> Drop for Message<F> {
+        fn drop(&mut self) {
+            self.release();
+        }
+    }
+
+    let mut message = Message(input.message_allocated.then_some(release));
+    let live = counters.begin_wait(input, || message.release());
+    debug_assert_eq!(message.0.is_some(), live && input.message_allocated);
+    wait(counters.at_b0, cap, start).await;
+}

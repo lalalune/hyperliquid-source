@@ -1,0 +1,243 @@
+RE-012 #3927 #115
+artifacts/node/115/hl-node: OK
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+004d56c0 0000000000000064 0013ef98 FDE cie=0039672c pc=0000000002aeaef0..0000000002af0654
+00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30
+00000000064e1200  0000000000000008 R_X86_64_RELATIVE                         1562300
+00000000064e7460  0000000000000008 R_X86_64_RELATIVE                         63f0080
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002aeffc2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x325846e>:
+ 2aeffc2:	66 0f 2e 0d 9e 95 96 fd 	ucomisd xmm1,QWORD PTR [rip+0xfffffffffd96959e]        # 459568 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58eeec8>
+ 2aeffca:	77 15                	ja     2aeffe1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x325844f>
+ 2aeffcc:	48 8b 8b b0 00 00 00 	mov    rcx,QWORD PTR [rbx+0xb0]
+ 2aeffd3:	48 ff c1             	inc    rcx
+ 2aeffd6:	48 c7 c0 ff ff ff ff 	mov    rax,0xffffffffffffffff
+ 2aeffdd:	48 0f 45 c1          	cmovne rax,rcx
+ 2aeffe1:	48 89 83 b0 00 00 00 	mov    QWORD PTR [rbx+0xb0],rax
+ 2aeffe8:	48 8b 8b b8 00 00 00 	mov    rcx,QWORD PTR [rbx+0xb8]
+ 2aeffef:	48 ff c1             	inc    rcx
+ 2aefff2:	48 c7 c2 ff ff ff ff 	mov    rdx,0xffffffffffffffff
+ 2aefff9:	48 0f 45 d1          	cmovne rdx,rcx
+ 2aefffd:	48 89 93 b8 00 00 00 	mov    QWORD PTR [rbx+0xb8],rdx
+ 2af0004:	48 3d ff ff ff 7f    	cmp    rax,0x7fffffff
+ 2af000a:	bf ff ff ff 7f       	mov    edi,0x7fffffff
+ 2af000f:	48 0f 42 f8          	cmovb  rdi,rax
+ 2af0013:	f2 0f 10 83 a8 00 00 00 	movsd  xmm0,QWORD PTR [rbx+0xa8]
+ 2af001b:	f2 0f 11 44 24 30    	movsd  QWORD PTR [rsp+0x30],xmm0
+ 2af0021:	f2 0f 10 05 87 8e 96 fd 	movsd  xmm0,QWORD PTR [rip+0xfffffffffd968e87]        # 458eb0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58ef580>
+ 2af0029:	ff 15 31 74 9f 03    	call   QWORD PTR [rip+0x39f7431]        # 64e7460 <__register_atfork@plt+0xf58d0>
+ 2af002f:	f2 0f 10 5c 24 30    	movsd  xmm3,QWORD PTR [rsp+0x30]
+ 2af0035:	66 0f 28 cb          	movapd xmm1,xmm3
+ 2af0039:	f2 0f c2 cb 03       	cmpunordsd xmm1,xmm3
+ 2af003e:	66 0f 28 d1          	movapd xmm2,xmm1
+ 2af0042:	66 0f 54 d0          	andpd  xmm2,xmm0
+ 2af0046:	f2 0f 5d c3          	minsd  xmm0,xmm3
+ 2af004a:	66 0f 55 c8          	andnpd xmm1,xmm0
+ 2af004e:	66 0f 56 ca          	orpd   xmm1,xmm2
+ 2af0052:	f2 0f 58 0d 6e 8d 96 fd 	addsd  xmm1,QWORD PTR [rip+0xfffffffffd968d6e]        # 458dc8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58ef668>
+ 2af005a:	66 48 0f 7e c9       	movq   rcx,xmm1
+ 2af005f:	48 8d 83 30 01 00 00 	lea    rax,[rbx+0x130]
+ 2af0066:	48 c1 e9 34          	shr    rcx,0x34
+ 2af006a:	81 f9 ff 07 00 00    	cmp    ecx,0x7ff
+ 2af0070:	72 04                	jb     2af0076 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x32583ba>
+ 2af0072:	66 0f 57 c9          	xorpd  xmm1,xmm1
+ 2af0076:	f2 0f 11 8b 30 01 00 00 	movsd  QWORD PTR [rbx+0x130],xmm1
+ 2af007e:	48 8d 8b d8 00 00 00 	lea    rcx,[rbx+0xd8]
+ 2af0085:	48 8b 54 24 50       	mov    rdx,QWORD PTR [rsp+0x50]
+ 2af008a:	48 89 94 24 e0 03 00 00 	mov    QWORD PTR [rsp+0x3e0],rdx
+ 2af0092:	48 8d 15 b7 7b 9b ff 	lea    rdx,[rip+0xffffffffff9b7bb7]        # 24a7c50 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x38a07e0>
+ 2af0099:	48 89 94 24 e8 03 00 00 	mov    QWORD PTR [rsp+0x3e8],rdx
+ 2af00a1:	48 89 84 24 f0 03 00 00 	mov    QWORD PTR [rsp+0x3f0],rax
+ 2af00a9:	48 8b 05 38 18 9f 03 	mov    rax,QWORD PTR [rip+0x39f1838]        # 64e18e8 <__register_atfork@plt+0xefd58>
+ 2af00b0:	48 89 84 24 f8 03 00 00 	mov    QWORD PTR [rsp+0x3f8],rax
+ 2af00b8:	48 89 8c 24 00 04 00 00 	mov    QWORD PTR [rsp+0x400],rcx
+ 2af00c0:	48 8d 05 49 e2 f6 ff 	lea    rax,[rip+0xfffffffffff6e249]        # 2a5e310 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x32ea120>
+ 2af00c7:	48 89 84 24 08 04 00 00 	mov    QWORD PTR [rsp+0x408],rax
+ 2af00cf:	48 8d 35 b2 5c 95 fd 	lea    rsi,[rip+0xfffffffffd955cb2]        # 445d88 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x59026a8>
+ 2af00d6:	48 8d bc 24 10 32 00 00 	lea    rdi,[rsp+0x3210]
+ 2af00de:	48 8d 94 24 e0 03 00 00 	lea    rdx,[rsp+0x3e0]
+ 2af00e6:	ff 15 fc f5 9e 03    	call   QWORD PTR [rip+0x39ef5fc]        # 64df6e8 <__register_atfork@plt+0xedb58>
+ 2af00ec:	48 8b 84 24 20 32 00 00 	mov    rax,QWORD PTR [rsp+0x3220]
+ 2af00f4:	48 89 83 48 01 00 00 	mov    QWORD PTR [rbx+0x148],rax
+ 2af00fb:	66 0f 10 84 24 10 32 00 00 	movupd xmm0,XMMWORD PTR [rsp+0x3210]
+ 2af0104:	66 0f 11 83 38 01 00 00 	movupd XMMWORD PTR [rbx+0x138],xmm0
+ 2af010c:	c6 83 1e 01 00 00 01 	mov    BYTE PTR [rbx+0x11e],0x1
+ 2af0113:	48 8b 9b b8 00 00 00 	mov    rbx,QWORD PTR [rbx+0xb8]
+ 2af011a:	ff 15 e0 10 9f 03    	call   QWORD PTR [rip+0x39f10e0]        # 64e1200 <__register_atfork@plt+0xef670>
+ 2af0120:	48 39 c3             	cmp    rbx,rax
+ 2af0123:	48 8b 5c 24 10       	mov    rbx,QWORD PTR [rsp+0x10]
+ 2af0128:	72 2d                	jb     2af0157 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x32582d9>
+ 2af012a:	c6 83 1e 01 00 00 00 	mov    BYTE PTR [rbx+0x11e],0x0
+ 2af0131:	48 8b b3 38 01 00 00 	mov    rsi,QWORD PTR [rbx+0x138]
+ 2af0138:	48 85 f6             	test   rsi,rsi
+ 2af013b:	74 0f                	je     2af014c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x32582e4>
+ 2af013d:	48 8b bb 40 01 00 00 	mov    rdi,QWORD PTR [rbx+0x140]
+ 2af0144:	31 d2                	xor    edx,edx
+ 2af0146:	ff 15 54 f3 9e 03    	call   QWORD PTR [rip+0x39ef354]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 2af014c:	48 c7 83 b8 00 00 00 00 00 00 00 	mov    QWORD PTR [rbx+0xb8],0x0
+ 2af0157:	f2 0f 10 83 30 01 00 00 	movsd  xmm0,QWORD PTR [rbx+0x130]
+ 2af015f:	f2 0f 11 83 50 01 00 00 	movsd  QWORD PTR [rbx+0x150],xmm0
+ 2af0167:	c6 83 e0 01 00 00 00 	mov    BYTE PTR [rbx+0x1e0],0x0
+ 2af016e:	4c 8d bb 50 01 00 00 	lea    r15,[rbx+0x150]
+ 2af0175:	4c 89 ff             	mov    rdi,r15
+ 2af0178:	48 8b 74 24 18       	mov    rsi,QWORD PTR [rsp+0x18]
+ 2af017d:	e8 ce 08 fa ff       	call   2a90a50 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x32b79e0>
+ 2af0182:	84 c0                	test   al,al
+ 2af0184:	0f 85 a3 00 00 00    	jne    2af022d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3258203>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002af01d8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3258258>:
+ 2af01d8:	80 bb 1e 01 00 00 00 	cmp    BYTE PTR [rbx+0x11e],0x0
+ 2af01df:	74 1b                	je     2af01fc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3258234>
+ 2af01e1:	48 8b b3 38 01 00 00 	mov    rsi,QWORD PTR [rbx+0x138]
+ 2af01e8:	48 85 f6             	test   rsi,rsi
+ 2af01eb:	74 0f                	je     2af01fc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3258234>
+ 2af01ed:	48 8b bb 40 01 00 00 	mov    rdi,QWORD PTR [rbx+0x140]
+ 2af01f4:	31 d2                	xor    edx,edx
+ 2af01f6:	ff 15 a4 f2 9e 03    	call   QWORD PTR [rip+0x39ef2a4]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 2af01fc:	66 c7 83 1e 01 00 00 00 00 	mov    WORD PTR [rbx+0x11e],0x0
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002af04dc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3257f54>:
+ 2af04dc:	48 89 c3             	mov    rbx,rax
+ 2af04df:	4c 89 ff             	mov    rdi,r15
+ 2af04e2:	e8 09 c8 fc ff       	call   2abccf0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328b740>
+ 2af04e7:	49 89 df             	mov    r15,rbx
+ 2af04ea:	48 8b 44 24 10       	mov    rax,QWORD PTR [rsp+0x10]
+ 2af04ef:	80 b8 1e 01 00 00 00 	cmp    BYTE PTR [rax+0x11e],0x0
+ 2af04f6:	74 25                	je     2af051d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3257f13>
+ 2af04f8:	48 8b 44 24 10       	mov    rax,QWORD PTR [rsp+0x10]
+ 2af04fd:	48 8b b0 38 01 00 00 	mov    rsi,QWORD PTR [rax+0x138]
+ 2af0504:	48 85 f6             	test   rsi,rsi
+ 2af0507:	74 14                	je     2af051d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3257f13>
+ 2af0509:	48 8b 44 24 10       	mov    rax,QWORD PTR [rsp+0x10]
+ 2af050e:	48 8b b8 40 01 00 00 	mov    rdi,QWORD PTR [rax+0x140]
+ 2af0515:	31 d2                	xor    edx,edx
+ 2af0517:	ff 15 83 ef 9e 03    	call   QWORD PTR [rip+0x39eef83]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 2af051d:	48 8b 44 24 10       	mov    rax,QWORD PTR [rsp+0x10]
+ 2af0522:	c6 80 1e 01 00 00 00 	mov    BYTE PTR [rax+0x11e],0x0
+0x459568 0000000000c08240 600.0
+0x458eb0 0000000000000040 2.0
+0x458dc8 000000000000f0bf -1.0
+0x2aeffca 7715 0x2aeffe1 16 mutations rejected
+0x2af0128 722d 0x2af0157 16 mutations rejected
+0x2af013b 740f 0x2af014c 16 mutations rejected
+0x2af01df 741b 0x2af01fc 16 mutations rejected
+0x2af01eb 740f 0x2af01fc 16 mutations rejected
+0x2af04f6 7425 0x2af051d 16 mutations rejected
+0x2af0507 7414 0x2af051d 16 mutations rejected
+0x2af0146 ff1554f39e03 0x64df4a0
+0x2af01f6 ff15a4f29e03 0x64df4a0
+0x2af0517 ff1583ef9e03 0x64df4a0
+61e705b32c89443669cc775a4143d1ef432e50953459bd56d459e29cd05c389d  src/node115-restart-threshold/Cargo.toml
+7dcdd16a14a3c405f13dcbb3f3e501892e823bf06a9a6294b1f446e6a25990a0  src/node115-restart-threshold/Cargo.lock
+7cd048a779cbe4b7324978a8eb0b55f98876e8c5bdbfa8651faaac09b2842ea1  src/node115-restart-threshold/src/elapsed.rs
+8c61e4ea1b87ebaa041f0347cf04cd1a71eb7212b6e4f80ffd2b2548cdc17780  src/node115-restart-threshold/src/lib.rs
+58723869238aa94922eef79676a7726d5779f2ce1688e13b93a914d267cf4dda  src/node115-restart-threshold/tests/transitions.rs
+src/node115-restart-threshold dev
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 9 tests
+.........
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+src/node115-restart-threshold release
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 9 tests
+.........
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+71befe166fa016be9ef34432115d41b76eade5e2370643a9b40e9ca3964c975a  src/node115-restart-delay/Cargo.toml
+0aa33cc738d1970f85570f09af2ec2adc01bf8e6e9e25f2d5ea13eecfb112217  src/node115-restart-delay/Cargo.lock
+40ba1347c23b5769e191663b9c298c029f44abc5d4314c0123ddab06da3d15aa  src/node115-restart-delay/src/lib.rs
+5b35e7480aa64325d4aed405941673cfa9a2d4da0eb89ee90dce752fabebd208  src/node115-restart-delay/tests/decisions.rs
+04c7ed792958eb87b87d725c9b1ffc0b64b66a66ac17c522ec41e95e61465574  src/node115-restart-delay/tests/poll.rs
+2c67af3b6eed8dc24b5c1d1aa5ca7105e0fdd499763053977f2ba6b030a93f58  src/node115-restart-delay/tests/restart.rs
+src/node115-restart-delay dev
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+src/node115-restart-delay release
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
