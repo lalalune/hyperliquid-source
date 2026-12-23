@@ -21,6 +21,7 @@ Result
 | 0x45339a0 | 180 | 160 | drop of the `DropGuard` of `LinkedList<Vec<X>>::drop`, X = `([u8; 20], Map<u64, u64>)` (dependency rust-alloc) | 5: 4 equal, 1 to the declared stand-in callee |
 | 0x43756c0 | 189 | 189 | `insertion_sort_shift_left` for 32-byte `([u64; 2], Option<u64>)` elements keyed by `unwrap_or(0)` (component assets, dependency rust-core) | none |
 | 0x4f38ef0 | 293 | 251 | `driftsort_main` for 0xf8-byte elements that need drop, stand-in element (built at codegen-units 8) | 11: 6 equal, 3 unverified, 2 to declared stand-in callees (`drift::sort`, `Vec` `Drop::drop`) |
+| 0x435a270, 0x43672a0, 0x438af30, 0x4363500 | 531 + 858 + 2,084 + 377 = 3,850 | 3,754 | stable `slice::sort` helpers `median3_rec`, `sort4_stable`, `small_sort_general_with_scratch`, `insert_tail` for 48-byte elements with a derived `Ord` (drops_sort48.rs; component assets, dependency rust-core) | 24: 23 equal (memcmp, memcpy, `_Unwind_Resume`, the sibling helpers), 1 unverified (`panic_on_ord_violation`) |
 
 Each window equals one rustc 1.95.0 body outside its 4-byte relocation fields. For the JobResult drops
 `tools/relmatch.py` resolves all 7 fields equal (GOT loads of `_rjem_sdallocx` and the `_Unwind_Resume` call).
@@ -83,6 +84,15 @@ Observations
   and frees the buffer; the unwind path calls 0x4f2fc30 (registered as the drop of a Vec of 0xf8-byte tuples). drops.rs built
   at codegen-units 8 reproduces it; the codegen-units 16 objects alone give no relocation-qualified body (control in offline.log).
 
+- 0x435a270, 0x43672a0, 0x438af30 and 0x4363500 compare 48-byte elements field by field: `memcmp` of 20 bytes at
+  +0x18, then the word at +0x0 as a two-variant tag (ordering by tag subtraction, a u64 payload at +0x8 compared
+  only when both tags are set), then a signed i64 at +0x10. The source is a derived `Ord` on
+  `K { user: [u8; 20] newtype, a: enum { A, B(u64) }, b: i64 }` sorted with `sort()`; the names are stand-ins.
+  0x438af30 calls 0x43672a0; 0x4363500 is called from 0x451e9b0 (collect, then sort; no owner row), whose only
+  direct caller is the assets account selector 0x4479a20 (RE-004-account-selector-115). Hence component assets,
+  dependency rust-core. The sibling `quicksort` 0x4279160 (2,401 B) and `drift::sort` 0x3de6820 are not registered
+  by this packet.
+
 Inference
 ---------
 
@@ -112,6 +122,8 @@ Method
    at codegen-units 1 to 8, never 176 B.
    For 0x4df7d90 the `btree_map::IntoIter::next` of both drop-free entry types is address-taken (the device of
    RE-001-i3929-rust-core-p06-userstates-drop), so the map drops are inlined around a shared `dying_next`.
+   drops_sort48.rs (the 48-byte sort helpers) is built alone at codegen-units 16 into `sort48/`, so that it does
+   not move the codegen-unit split of drops.rs.
 3. pack.py runs tools/relmatch.py (copied from RE-002-i3929-rust-core-drop-layouts/tools, the rust-core lane
    matcher) and keeps each start in select.json whose best body is the selected type with no contradicted
    relocation. It writes bodies.bin, bodies.json, windows.json and the shard

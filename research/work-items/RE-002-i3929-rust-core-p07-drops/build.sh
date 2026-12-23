@@ -20,3 +20,10 @@ rustc +1.95.0 --edition 2021 --crate-type bin --crate-name drops -Copt-level=3 -
 find . -maxdepth 1 -type f ! -name "drops.drops.*.rcgu.o" ! -name drops.rs -delete
 find . -maxdepth 1 -mindepth 1 -type d -exec rm -rf {} +
 sha256sum drops.drops.*.rcgu.o | sed "s#  #  cgu8/#"
+: drops_sort48.rs is built with the same flags at codegen-units 16, into OUT/sort48
+cd "$OUT"; mkdir sort48; cp "$HERE/drops_sort48.rs" sort48/drops_sort48.rs
+cd sort48
+rustc +1.95.0 --edition 2021 --crate-type bin --crate-name drops -Copt-level=3 -Coverflow-checks=yes -Clto=thin -Ccodegen-units=16 -Csave-temps -Clinker=/bin/true -Awarnings --out-dir . drops_sort48.rs
+find . -maxdepth 1 -type f ! -name "drops.drops.*.rcgu.o" ! -name drops_sort48.rs -delete
+find . -maxdepth 1 -mindepth 1 -type d -exec rm -rf {} +
+sha256sum drops.drops.*.rcgu.o | sed "s#  #  sort48/#"
