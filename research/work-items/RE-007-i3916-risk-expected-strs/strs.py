@@ -185,8 +185,13 @@ def verify():
 def register():
     doc = json.loads((HERE / 'records.json').read_text())
     windows = []
+    held, skipped = registered(), []
     for i, r in enumerate(doc['records']):
-        va = int(r['address'], 16)
+        va, size = int(r['address'], 16), 16
+        hit = [w for lo, hi, w in held if lo < va + size and va < hi]
+        if hit:
+            skipped.append((r['address'], hit))
+            continue
         windows.append(dict(
             id='node115-risk-expected-str-%x' % va, target='node115', component="risk",
             label='&str %s, serde invalid-length message (%#x)' % (json.dumps(r['text']), va),
@@ -205,6 +210,8 @@ def register():
     for name in ('probe.bin', 'records.json'):
         reg['evidence_sha256'][REL + '/' + name] = digest((HERE / name).read_bytes())
     path.write_text(json.dumps(reg, indent=2) + NL)
+    for a, hit in skipped:
+        print(a, 'skipped: already registered by', ','.join(hit))
     print('registered', len(windows), 'data windows', 16 * len(windows), 'B')
 
 

@@ -189,3 +189,15 @@ target data and is not a raw match of the compiler's source location.
 No full map provenance, panic implementation, caller, unrelated vtables
 or whole-component identity is claimed. Next check whether post-decode
 metadata validation imposes a tighter bound before installation.
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads the panic Location `l1/src/spot_meta.rs:119:33` in 0x3d4e900 (token lookup
+unwrap); the harness had the unwrap in `spot.rs`. The lookup is now `Meta::token` in
+`l1/src/spot_meta.rs` (a `[path]` module, unwrap on line 119, column 33) and `replay.sh` passes
+`--remap-path-prefix PACKET/=` so rustc writes the file name as node 115 does. `verify.py` passes
+without `--write`: `bodies.bin` and `census.json` are unchanged. In `offline.log` only the
+`spot.rs` digest and symbol hash suffixes of the serde_json helper objects (`rate.rs`, unchanged)
+differ from the earlier log. After the change `tools/panic_locations_115.py` reports 1
+first-party Location, 0 without harness code.

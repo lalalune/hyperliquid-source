@@ -30,7 +30,7 @@ class P04Drops(unittest.TestCase):
         self.assertEqual(set(rows), {r["id"] for r in doc["records"]})
         for r in doc["records"]:
             w = rows[r["id"]]
-            self.assertEqual((w["start"], w["end"], w["dependency"]), (r["start"], r["end"], r["dependency"]))
+            self.assertEqual((w["start"], w["end"], w.get("dependency")), (r["start"], r["end"], r["dependency"]))
             self.assertEqual("not reproduced" in w["label"], r["references"] == "open")
 
     def test_contradicted_references_are_refused(self):

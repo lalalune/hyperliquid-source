@@ -5,9 +5,6 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import registered_owner  # noqa: E402
-
 ROOT = Path(__file__).resolve().parent.parent
 PACKET = ROOT / "research/work-items/RE-001-i11390-p03-l1map-record-drops"
 
@@ -21,19 +18,17 @@ class L1MapRecordDrops(unittest.TestCase):
     def test_saved_windows_and_one_bit_controls(self):
         self.assertIn("verified 6 windows 1980 bytes 1830 raw-equal", self.run_script(PACKET / "packet.py", "--verify"))
 
-    def test_registered_windows_are_the_packet_windows(self):
-        shard = json.loads((ROOT / "research/byte-windows/dep-rust-core-p03.json").read_text())
+    def test_extents_are_registered_once_elsewhere(self):
+        "Main dropped these windows as duplicates (merge 855a03e3e8); other compiled packets register the same extents."
         doc = json.loads((PACKET / "census.json").read_text())
-        mine = [w for w in shard["windows"] if w["evidence"].startswith(PACKET.relative_to(ROOT).as_posix() + "/")]
-        # Shard rows are packet windows; a window missing from the shard must be
-        # registered once by another packet over the same extent and body.
-        spans = {(w["start"], w["end"]): w for w in doc["windows"]}
-        self.assertTrue(all((w["start"], w["end"]) in spans for w in mine))
-        registry = registered_owner.registry_windows(ROOT)
+        rows = []
+        for p in sorted((ROOT / "research/byte-windows").glob("*.json")):
+            rows += [w for w in json.loads(p.read_text()).get("windows", []) if w.get("target") == "node115"]
+        mine = PACKET.relative_to(ROOT).as_posix() + "/"
+        self.assertFalse([w for w in rows if w["evidence"].startswith(mine)])
         for w in doc["windows"]:
-            row = registered_owner.owner(registry, w["start"], w["end"], w["target_body_sha256"])
-            if row in mine:
-                self.assertEqual(row["component"], w["component"])
+            same = [r for r in rows if (r["start"], r["end"]) == (w["start"], w["end"])]
+            self.assertEqual(len(same), 1, hex(w["start"]))
 
 
 if __name__ == "__main__":

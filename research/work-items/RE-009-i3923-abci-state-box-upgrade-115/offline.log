@@ -1,0 +1,26 @@
+$ python3 -B research/work-items/RE-009-i3923-abci-state-box-upgrade-115/verify.py --rebuild --self-test
+rebuild: 1 bodies identical
+control rejected: flipped body byte: bytes or extent differ at 0x3c13610
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x3c13620
+control rejected: dropped relocation: bytes or extent differ at 0x3c13610
+control rejected: wrong GOT slot: destination at 0x3c13667
+control rejected: PLT call renamed: plt call at 0x3c136e3
+control rejected: wrong callee: destination at 0x3c136cb
+control rejected: duplicate window: duplicate window
+abci: 1 windows, 221 bytes, 186 raw-equal, 0 differences outside relocation fields
+calls: 1, of which 0 reach a callee this build also reproduces
+callees not reproduced here: 0x3d14c80/3627
+
+$ python3 -B research/work-items/RE-009-i3923-abci-state-box-upgrade-115/variant.py
+variant: old value passed by value (convert(*a, ..)), not by reference: 296 bytes, matches none
+variant: new value without an unwinding drop (no Box<dyn Any> field): 215 bytes, matches none
+
+$ python3 -B research/work-items/RE-009-i3923-abci-state-box-upgrade-115/callers.py
+
+$ python3 -B research/work-items/RE-009-i3923-abci-state-box-upgrade-115/refs.py
+0x3c13610: slot 0x64e73a0 in .got
+  call through the slot at 0x2add95b in 0x2adce40 (12984 B)
+  call through the slot at 0x2cc19ea in 0x2cc1120 (34299 B)
+  call through the slot at 0x3c135c2 in 0x3c13520 (233 B)
+  call through the slot at 0x5646ba2 in 0x56467d0 (2520 B)

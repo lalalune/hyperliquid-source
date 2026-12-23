@@ -23,6 +23,7 @@ name = "p04_drops"
 version = "0.0.0"
 dependencies = [
  "tikv-jemallocator",
+ "up",
 ]
 
 [[package]]
@@ -44,6 +45,10 @@ dependencies = [
  "libc",
  "tikv-jemalloc-sys",
 ]
+
+[[package]]
+name = "up"
+version = "0.1.0"
 
 [[patch.unused]]
 name = "autocfg"

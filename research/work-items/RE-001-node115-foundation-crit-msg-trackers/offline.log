@@ -1,0 +1,63 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-001-node115-foundation-crit-msg-trackers/rebuild.py --build WORK1 --write --callees   (first build; registers the windows)
+registered 2 windows, 2682 bytes
+{"bytes": 2682, "callees_equal_size": 16, "callees_other_size": 8, "callees_unsized": 10, "functions": 2, "literal_operands_equal": 10, "raw_equal_bytes": 2316}
+negative controls rejected: 5
+0x1549e20 1341 units16 _ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$7tracked
+    _ZN4base13static_config13STATIC_CONFIG None -> 0x64f06c0 None no window
+    _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner 408 -> 0x141e3a0 408 alloc (rustc-1.95.0-sysroot) _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner
+    _ZN4base8boundary7is_file 256 -> 0x1500d20 291 foundation is_file (0x1500d20)
+    _rjem_malloc None -> 0x6355830 194 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc
+    _ZN4base1u13write_to_file 297 -> 0x1504330 1127 no window
+    _ZN12node115_base4time13modified_time 273 -> 0x15027d0 273 foundation whole-second file timestamp (0x15027d0)
+    _ZN4base1u14read_from_file 869 -> 0x1503670 869 base::fu read_typed::<string list newtype> (0x1503670)
+    _rjem_sdallocx None -> 0x635de30 165 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+    _ZN6anyhow5error62_$LT$impl$u20$core..fmt..Display$u20$for$u20$anyhow..Error$GT$3fmt 8 -> 0x1457050 8 anyhow Error Display for multiplier load (0x1457050)
+    _ZN4base8boundary6report 37 -> 0x150b310 1951 no window
+    _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call 540 -> 0x5c87d50 540 rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+    _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed 82 -> 0x1680c30 82 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed
+    _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 21 -> 0x141e264 21 rustc 1.95.0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    _ZN4core3ptr50drop_in_place$LT$tracker_harness..BugAlertAcks$GT$ 120 -> 0x154f600 124 core (rustc-1.95.0-sysroot) _ZN4core3ptr71drop_in_place$LT$alloc..vec..Vec$LT$hl_node115_ser_w14_lib..NS2$GT$$GT$17h09c1681c4f5a958dE
+    _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20 -> 0x1680cab 20 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    _Unwind_Resume None -> 0x63f0a50 None no window
+0x154a360 1341 units16 _ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$7tracked
+    _ZN4base13static_config13STATIC_CONFIG None -> 0x64f06c0 None no window
+    _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner 408 -> 0x141e3a0 408 alloc (rustc-1.95.0-sysroot) _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner
+    _ZN4base8boundary7is_file 256 -> 0x1500d20 291 foundation is_file (0x1500d20)
+    _rjem_malloc None -> 0x6355830 194 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc
+    _ZN4base1u13write_to_file 297 -> 0x1504c10 1127 no window
+    _ZN12node115_base4time13modified_time 273 -> 0x15027d0 273 foundation whole-second file timestamp (0x15027d0)
+    _ZN4base1u14read_from_file 869 -> 0x15039e0 869 base::fu::read_typed: CritMsgIgnores
+    _rjem_sdallocx None -> 0x635de30 165 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+    _ZN6anyhow5error62_$LT$impl$u20$core..fmt..Display$u20$for$u20$anyhow..Error$GT$3fmt 8 -> 0x1457050 8 anyhow Error Display for multiplier load (0x1457050)
+    _ZN4base8boundary6report 37 -> 0x150b310 1951 no window
+    _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call 540 -> 0x5c87d50 540 rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+    _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed 82 -> 0x1680c30 82 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed
+    _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 21 -> 0x141e264 21 rustc 1.95.0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    _ZN4core3ptr50drop_in_place$LT$tracker_harness..BugAlertAcks$GT$ 120 -> 0x154f680 236 indexmap relocation-qualified match: _ZN4core3ptr118drop_in_place$LT$alloc..vec..Vec$LT$indexmap..Bucket$LT$u32$C$alloc..vec..Vec$LT$
+    _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20 -> 0x1680cab 20 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    _Unwind_Resume None -> 0x63f0a50 None no window
+$ python3 -B research/work-items/RE-001-node115-foundation-crit-msg-trackers/sweep.py WORK2
+packet: tracked 1341 B 276 insns vs 0x1549e20 1341 B 276 insns, mnemonic LCS 276, normalized-equal 276, frame 0xc8 vs 0xc8
+packet: tracked 1341 B 276 insns vs 0x1549e20 1341 B 276 insns, mnemonic LCS 276, normalized-equal 276, frame 0xc8 vs 0xc8
+final-no-inline-never: no out-of-line tracked() (inlined into its caller)
+inline-format-create-first: tracked 1289 B 274 insns vs 0x1549e20 1341 B 276 insns, mnemonic LCS 271, normalized-equal 168, frame 0xb8 vs 0xc8
+inline-format-create-first: tracked 1289 B 274 insns vs 0x1549e20 1341 B 276 insns, mnemonic LCS 271, normalized-equal 168, frame 0xb8 vs 0xc8
+inline-format: tracked 1289 B 274 insns vs 0x1549e20 1341 B 276 insns, mnemonic LCS 271, normalized-equal 168, frame 0xb8 vs 0xc8
+inline-format: tracked 1289 B 274 insns vs 0x1549e20 1341 B 276 insns, mnemonic LCS 271, normalized-equal 168, frame 0xb8 vs 0xc8
+open-layer: tracked 1289 B 274 insns vs 0x1549e20 1341 B 276 insns, mnemonic LCS 271, normalized-equal 168, frame 0xb8 vs 0xc8
+open-layer: tracked 1289 B 274 insns vs 0x1549e20 1341 B 276 insns, mnemonic LCS 271, normalized-equal 168, frame 0xb8 vs 0xc8
+path-helper-inline-always: tracked 1283 B 274 insns vs 0x1549e20 1341 B 276 insns, mnemonic LCS 271, normalized-equal 168, frame 0xa8 vs 0xc8
+path-helper-inline-always: tracked 1283 B 274 insns vs 0x1549e20 1341 B 276 insns, mnemonic LCS 271, normalized-equal 168, frame 0xa8 vs 0xc8
+tuple-path: tracked 1289 B 274 insns vs 0x1549e20 1341 B 276 insns, mnemonic LCS 271, normalized-equal 168, frame 0xb8 vs 0xc8
+tuple-path: tracked 1289 B 274 insns vs 0x1549e20 1341 B 276 insns, mnemonic LCS 271, normalized-equal 168, frame 0xb8 vs 0xc8
+$ python3 -B research/work-items/RE-001-node115-foundation-crit-msg-trackers/rebuild.py --build WORK3   (second fresh build, compared with the stored result)
+build reproduces the stored result
+{"bytes": 2682, "callees_equal_size": 16, "callees_other_size": 8, "callees_unsized": 10, "functions": 2, "literal_operands_equal": 10, "raw_equal_bytes": 2316}
+negative controls rejected: 5
+$ python3 -B research/work-items/RE-001-node115-foundation-crit-msg-trackers/rebuild.py   (replay)
+{"bytes": 2682, "callees_equal_size": 16, "callees_other_size": 8, "callees_unsized": 10, "functions": 2, "literal_operands_equal": 10, "raw_equal_bytes": 2316}
+negative controls rejected: 5

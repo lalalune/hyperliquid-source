@@ -2,6 +2,8 @@
 #[path = "../../../src/node115-base/src/l1_map.rs"]
 mod map;
 use map::L1Map;
+#[path = "l1/src/spot_meta.rs"]
+mod spot_meta;
 type Address = [u8; 20];
 #[repr(C)]
 struct Token {
@@ -36,7 +38,7 @@ fn payout(rate: f64, amount: u64) -> u64 {
 }
 #[unsafe(no_mangle)]
 pub fn recipient(m: &Meta, token: usize, amount: u64) -> Option<(Address, u64)> {
-    let row = m.tokens.get(token).unwrap();
+    let row = m.token(token);
     row.address.map(|address| {
         let key = token;
         let found = match &m.classes {

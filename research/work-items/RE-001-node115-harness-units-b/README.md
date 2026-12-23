@@ -6,13 +6,13 @@ allocation, dependencies vendored-crates and rust-core. Static comparison only.
 
 This continues [RE-001-node115-harness-units](../RE-001-node115-harness-units/), which
 explains the method: harnesses of earlier packets, unchanged, with another
-codegen-unit count for their own package. [plan.tsv](plan.tsv) lists the four settings.
+codegen-unit count for their own package. [plan.tsv](plan.tsv) lists the eight settings.
 
 ## Observations
 
 <!-- table -->
-16 whole FDEs, 12,080 bytes. All 10,972 bytes outside 277 four-byte
-relocation fields are equal and 10,985 are raw equal. 16 unwind records are
+20 whole FDEs, 14,713 bytes. All 13,287 bytes outside 355 four-byte
+relocation fields are equal and 13,309 are raw equal. 20 unwind records are
 equal.
 
 | FDE | Bytes | Compiled function | Build | Unwind |
@@ -20,6 +20,8 @@ equal.
 | 0x21d8d70 | 48 | `core::ptr::drop_in_place<deps_requests::payloads::MultiSigAction>` | content16 | equal |
 | 0x2611ac0 | 811 | `<serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_tuple_variant` | pair4 | equal |
 | 0x2612010 | 806 | `<serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_struct_variant` | pair2 | equal |
+| 0x3d17070 | 1,364 | `tokio::runtime::task::raw::poll` | transport2 | equal |
+| 0x3ddbda0 | 151 | `<<rayon::iter::zip::Zip<A,B> as rayon::iter::IndexedParallelIterator>::with_producer::CallbackB<CB,A> as rayon::iter::plumbing::ProducerCallback<ITEM>>::callback` | root4 | equal |
 | 0x45a5850 | 508 | `<serde::private::ser::content::SerializeStruct<E> as serde_core::ser::SerializeStruct>::serialize_field` | pair4 | equal |
 | 0x466fe10 | 1,012 | `serde_core::ser::impls::<impl serde_core::ser::Serialize for core::option::Option<T>>::serialize` | pair2 | equal |
 | 0x47200c0 | 882 | `<serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_newtype_variant` | pair2 | equal |
@@ -32,6 +34,8 @@ equal.
 | 0x47299f0 | 882 | `<serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_newtype_variant` | pair2 | equal |
 | 0x472a2b0 | 882 | `<serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_newtype_variant` | pair2 | equal |
 | 0x472f200 | 511 | `<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeTupleVariant>::serialize_field` | pair2 | equal |
+| 0x4ef4150 | 413 | `indexmap::map::IndexMap<K,V,S>::get_index_of` | approve2 | equal |
+| 0x51d3e30 | 705 | `alloc::collections::btree::map::BTreeMap<K,V,A>::insert` | btree2 | equal |
 | 0x562d7d0 | 353 | `core::ptr::drop_in_place<core::cell::UnsafeCell<rayon_core::job::JobResult<rayon::iter::collect::consumer::CollectResult<m::r2::Elem136>>>>` | glue2 | equal |
 <!-- table -->
 
@@ -41,8 +45,10 @@ tables and jump tables agree, and a symbol has one address within a function. Fo
 `TaggedSerializer` functions that includes the variant name, so 0x47200c0, 0x4721110,
 0x4722230 and the other copies of one body are told apart by their name. A called
 function is marked "equal compiled body" when the same build's body of that symbol
-equals the FDE at the called address outside its fields. The 28 marked "other function"
-are listed with symbol, address and size only.
+equals the FDE at the called address outside its fields. The 37 marked "other function"
+are listed with symbol, address and size only. 0x3d17070, a tokio task poll, reads the
+panic counter of its thread directly; the four fields give one block, at -0x460
+from the thread pointer.
 
 ## Inferences and limits
 

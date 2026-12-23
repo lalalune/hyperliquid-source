@@ -1,0 +1,426 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "0a95bcad4d5b153ccc4d13b833e6010015a0819fa722ffe596e26a1e5c33436b",
+ "records": [
+  {
+   "id": "node115-i3923-hyperliquidity-ensure-orders-2d1d600",
+   "label": "Hyperliquidity::ensure_orders gate: spot user state of the all-0xff user via IndexMap get 0x4716cc0 with a LazyLock default, its token-0 balance lookup, direct work when forced, else BucketGuard decide on unix millis named hyperliquidity_ensure_orders with 0.03 and 0.05 and the timed run; callees are stand-ins (0x2d1d600)",
+   "dependency": null,
+   "start": 47306240,
+   "end": 47306870,
+   "symbol": "_ZN6ensure14Hyperliquidity13ensure_orders17h1ed1a95bc5572503E",
+   "source_offset": 0,
+   "source_body_sha256": "0a95bcad4d5b153ccc4d13b833e6010015a0819fa722ffe596e26a1e5c33436b",
+   "raw_equal_bytes": 580,
+   "relocations": [
+    {
+     "offset": 57,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN6ensure10user_state17hcbf5a8d0302837b6E",
+     "destination": 74542272,
+     "section": ".text",
+     "callee_bytes": 205,
+     "callee_equal": false
+    },
+    {
+     "offset": 63,
+     "width": 4,
+     "kind": 2,
+     "addend": 76,
+     "symbol": ".data._ZN6ensure16EMPTY_USER_STATE17h1e0769a91bc8dd67E",
+     "destination": 105896360,
+     "section": ".data"
+    },
+    {
+     "offset": 81,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data._ZN6ensure16EMPTY_USER_STATE17h1e0769a91bc8dd67E",
+     "destination": 105896280,
+     "section": ".data"
+    },
+    {
+     "offset": 215,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN6ensure11ring_search17h7ef59270ec44e7edE",
+     "destination": 72713392,
+     "section": ".text",
+     "callee_bytes": 289,
+     "callee_equal": false
+    },
+    {
+     "offset": 237,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN6ensure14Hyperliquidity18ensure_orders_work17he23448c2fb9ec587E",
+     "destination": 47306880,
+     "section": ".text",
+     "callee_bytes": 4570,
+     "callee_equal": false
+    },
+    {
+     "offset": 460,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.f6722e0e55c50e62aeefd35f64a2861b.4",
+     "destination": 6384289,
+     "section": ".rodata",
+     "constant": "hyperliquidity_ensure_orders"
+    },
+    {
+     "offset": 487,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI9_0",
+     "destination": 4532960,
+     "section": ".rodata",
+     "constant": "\u00b8\u001e\u0085\u00ebQ\u00b8\u009e?\u009a\u0099\u0099\u0099\u0099\u0099\u00a9?"
+    },
+    {
+     "offset": 525,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN6ensure5timed14BucketDecision3run17h79a6c604133103dcE",
+     "destination": 46653616,
+     "section": ".text",
+     "callee_bytes": 1055,
+     "callee_equal": false
+    },
+    {
+     "offset": 563,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data._ZN6ensure16EMPTY_USER_STATE17h1e0769a91bc8dd67E",
+     "destination": 105896280,
+     "section": ".data"
+    },
+    {
+     "offset": 585,
+     "width": 4,
+     "kind": 2,
+     "addend": 76,
+     "symbol": ".data._ZN6ensure16EMPTY_USER_STATE17h1e0769a91bc8dd67E",
+     "destination": 105896360,
+     "section": ".data"
+    },
+    {
+     "offset": 592,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.f6722e0e55c50e62aeefd35f64a2861b.0",
+     "destination": 105343776,
+     "section": ".data.rel.ro"
+    },
+    {
+     "offset": 599,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.f6722e0e55c50e62aeefd35f64a2861b.2",
+     "destination": 105343816,
+     "section": ".data.rel.ro"
+    },
+    {
+     "offset": 618,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+     "destination": 105773552,
+     "section": ".got"
+    }
+   ]
+  },
+  {
+   "id": "node115-i3923-hyperliquidity-ensure-orders-5185200",
+   "label": "Hyperliquidity::ensure_orders gate: spot user state of the all-0xff user via IndexMap get 0x4716cc0 with a LazyLock default, its token-0 balance lookup, direct work when forced, else BucketGuard decide on unix millis named hyperliquidity_ensure_orders with 0.03 and 0.05 and the timed run; callees are stand-ins (0x5185200)",
+   "dependency": null,
+   "start": 85479936,
+   "end": 85480566,
+   "symbol": "_ZN6ensure14Hyperliquidity13ensure_orders17h1ed1a95bc5572503E",
+   "source_offset": 0,
+   "source_body_sha256": "0a95bcad4d5b153ccc4d13b833e6010015a0819fa722ffe596e26a1e5c33436b",
+   "raw_equal_bytes": 581,
+   "relocations": [
+    {
+     "offset": 57,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN6ensure10user_state17hcbf5a8d0302837b6E",
+     "destination": 74542272,
+     "section": ".text",
+     "callee_bytes": 205,
+     "callee_equal": false
+    },
+    {
+     "offset": 63,
+     "width": 4,
+     "kind": 2,
+     "addend": 76,
+     "symbol": ".data._ZN6ensure16EMPTY_USER_STATE17h1e0769a91bc8dd67E",
+     "destination": 105896360,
+     "section": ".data"
+    },
+    {
+     "offset": 81,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data._ZN6ensure16EMPTY_USER_STATE17h1e0769a91bc8dd67E",
+     "destination": 105896280,
+     "section": ".data"
+    },
+    {
+     "offset": 215,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN6ensure11ring_search17h7ef59270ec44e7edE",
+     "destination": 72713392,
+     "section": ".text",
+     "callee_bytes": 289,
+     "callee_equal": false
+    },
+    {
+     "offset": 237,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN6ensure14Hyperliquidity18ensure_orders_work17he23448c2fb9ec587E",
+     "destination": 85485216,
+     "section": ".text",
+     "callee_bytes": 3992,
+     "callee_equal": false
+    },
+    {
+     "offset": 460,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.f6722e0e55c50e62aeefd35f64a2861b.4",
+     "destination": 9564809,
+     "section": ".rodata",
+     "constant": "hyperliquidity_ensure_orders"
+    },
+    {
+     "offset": 487,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI9_0",
+     "destination": 4532960,
+     "section": ".rodata",
+     "constant": "\u00b8\u001e\u0085\u00ebQ\u00b8\u009e?\u009a\u0099\u0099\u0099\u0099\u0099\u00a9?"
+    },
+    {
+     "offset": 525,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN6ensure5timed14BucketDecision3run17h79a6c604133103dcE",
+     "destination": 90274720,
+     "section": ".text",
+     "callee_bytes": 1055,
+     "callee_equal": false
+    },
+    {
+     "offset": 563,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data._ZN6ensure16EMPTY_USER_STATE17h1e0769a91bc8dd67E",
+     "destination": 105896280,
+     "section": ".data"
+    },
+    {
+     "offset": 585,
+     "width": 4,
+     "kind": 2,
+     "addend": 76,
+     "symbol": ".data._ZN6ensure16EMPTY_USER_STATE17h1e0769a91bc8dd67E",
+     "destination": 105896360,
+     "section": ".data"
+    },
+    {
+     "offset": 592,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.f6722e0e55c50e62aeefd35f64a2861b.0",
+     "destination": 105343776,
+     "section": ".data.rel.ro"
+    },
+    {
+     "offset": 599,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.f6722e0e55c50e62aeefd35f64a2861b.2",
+     "destination": 105343816,
+     "section": ".data.rel.ro"
+    },
+    {
+     "offset": 618,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+     "destination": 105773552,
+     "section": ".got"
+    }
+   ]
+  },
+  {
+   "id": "node115-i3923-hyperliquidity-ensure-orders-5185480",
+   "label": "Hyperliquidity::ensure_orders gate: spot user state of the all-0xff user via IndexMap get 0x4716cc0 with a LazyLock default, its token-0 balance lookup, direct work when forced, else BucketGuard decide on unix millis named hyperliquidity_ensure_orders with 0.03 and 0.05 and the timed run; callees are stand-ins (0x5185480)",
+   "dependency": null,
+   "start": 85480576,
+   "end": 85481206,
+   "symbol": "_ZN6ensure14Hyperliquidity13ensure_orders17h1ed1a95bc5572503E",
+   "source_offset": 0,
+   "source_body_sha256": "0a95bcad4d5b153ccc4d13b833e6010015a0819fa722ffe596e26a1e5c33436b",
+   "raw_equal_bytes": 581,
+   "relocations": [
+    {
+     "offset": 57,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN6ensure10user_state17hcbf5a8d0302837b6E",
+     "destination": 74542272,
+     "section": ".text",
+     "callee_bytes": 205,
+     "callee_equal": false
+    },
+    {
+     "offset": 63,
+     "width": 4,
+     "kind": 2,
+     "addend": 76,
+     "symbol": ".data._ZN6ensure16EMPTY_USER_STATE17h1e0769a91bc8dd67E",
+     "destination": 105896360,
+     "section": ".data"
+    },
+    {
+     "offset": 81,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data._ZN6ensure16EMPTY_USER_STATE17h1e0769a91bc8dd67E",
+     "destination": 105896280,
+     "section": ".data"
+    },
+    {
+     "offset": 215,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN6ensure11ring_search17h7ef59270ec44e7edE",
+     "destination": 72713392,
+     "section": ".text",
+     "callee_bytes": 289,
+     "callee_equal": false
+    },
+    {
+     "offset": 237,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN6ensure14Hyperliquidity18ensure_orders_work17he23448c2fb9ec587E",
+     "destination": 85481216,
+     "section": ".text",
+     "callee_bytes": 3992,
+     "callee_equal": false
+    },
+    {
+     "offset": 460,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.f6722e0e55c50e62aeefd35f64a2861b.4",
+     "destination": 9564809,
+     "section": ".rodata",
+     "constant": "hyperliquidity_ensure_orders"
+    },
+    {
+     "offset": 487,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI9_0",
+     "destination": 4532960,
+     "section": ".rodata",
+     "constant": "\u00b8\u001e\u0085\u00ebQ\u00b8\u009e?\u009a\u0099\u0099\u0099\u0099\u0099\u00a9?"
+    },
+    {
+     "offset": 525,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN6ensure5timed14BucketDecision3run17h79a6c604133103dcE",
+     "destination": 90273664,
+     "section": ".text",
+     "callee_bytes": 1055,
+     "callee_equal": false
+    },
+    {
+     "offset": 563,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data._ZN6ensure16EMPTY_USER_STATE17h1e0769a91bc8dd67E",
+     "destination": 105896280,
+     "section": ".data"
+    },
+    {
+     "offset": 585,
+     "width": 4,
+     "kind": 2,
+     "addend": 76,
+     "symbol": ".data._ZN6ensure16EMPTY_USER_STATE17h1e0769a91bc8dd67E",
+     "destination": 105896360,
+     "section": ".data"
+    },
+    {
+     "offset": 592,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.f6722e0e55c50e62aeefd35f64a2861b.0",
+     "destination": 105343776,
+     "section": ".data.rel.ro"
+    },
+    {
+     "offset": 599,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.f6722e0e55c50e62aeefd35f64a2861b.2",
+     "destination": 105343816,
+     "section": ".data.rel.ro"
+    },
+    {
+     "offset": 618,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+     "destination": 105773552,
+     "section": ".got"
+    }
+   ]
+  }
+ ]
+}

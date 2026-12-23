@@ -1,0 +1,58 @@
+RE-008 #3926 pair a
+7e3a3e2f96ee21726add273531791fe1555c8eb8
+Linux x86_64
+sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+python3 -B research/work-items/RE-008-node115-i3926-pair-a/verify.py > work/i3926-pair-a/records.json
+RE-008-node115-i3926-pair-a 3.14.10 rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU ar (GNU Binutils) 2.47
+GNU objdump (GNU Binutils) 2.47
+GNU readelf (GNU Binutils) 2.47
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 registry {'0x2387b20': 'node115-w20-sysroot-mono-2387b20', '0x28aa050': 'node115-re008-vote-quorum-28aa050'}
+Per-run vote archive SHA256 (includes scratch-dependent metadata) 1434f95eec04e9cf9ba9d4162977bb79804e0e6f08fc94f30eddc5613c42e5fa
+Two identical builds including base, probe and extracted objects
+Rejected alternate call target 0x28aa2b1 -> 0x2738c80
+0x28aa050 raw 758 outside 758 placed 798 rejected flips 798
+Rejected alternate call target 0x2738b30 -> 0x37c5980
+0x2738a80 raw 487 outside 487 placed 511 rejected flips 511
+0x2387b20 raw 518 outside 518 placed 534 rejected flips 534
+8-unit control: same predicate, rejected iterator extent 502 vs 534
+running 2 tests
+test ordered_and_empty ... ok
+test strict_fraction_across_tree_levels ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+python3 -O -B research/work-items/RE-008-node115-i3926-pair-a/verify.py > work/i3926-pair-a/repeat.json
+RE-008-node115-i3926-pair-a 3.14.10 rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU ar (GNU Binutils) 2.47
+GNU objdump (GNU Binutils) 2.47
+GNU readelf (GNU Binutils) 2.47
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 registry {'0x2387b20': 'node115-w20-sysroot-mono-2387b20', '0x28aa050': 'node115-re008-vote-quorum-28aa050'}
+Per-run vote archive SHA256 (includes scratch-dependent metadata) b66f77afc8f3fdac5cea6e1fb652969bd1e93da39ad172828a24cb6f51ca10ef
+Two identical builds including base, probe and extracted objects
+Rejected alternate call target 0x28aa2b1 -> 0x2738c80
+0x28aa050 raw 758 outside 758 placed 798 rejected flips 798
+Rejected alternate call target 0x2738b30 -> 0x37c5980
+0x2738a80 raw 487 outside 487 placed 511 rejected flips 511
+0x2387b20 raw 518 outside 518 placed 534 rejected flips 534
+8-unit control: same predicate, rejected iterator extent 502 vs 534
+running 2 tests
+test ordered_and_empty ... ok
+test strict_fraction_across_tree_levels ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+495e480fcad62581554e21f7edf8a976e6e60a6e16ac5ff5f74ada3a1aec18ef  work/i3926-pair-a/records.json
+495e480fcad62581554e21f7edf8a976e6e60a6e16ac5ff5f74ada3a1aec18ef  work/i3926-pair-a/repeat.json
+cmp passed

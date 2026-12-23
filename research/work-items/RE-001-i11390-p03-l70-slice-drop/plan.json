@@ -1,0 +1,20 @@
+{
+ "prefix": "node115-i11390-p03-",
+ "shard": "research/byte-windows/dep-rust-core-p03.json",
+ "windows": [
+  {
+   "start": "0x24b2fa0",
+   "symbol": "411drop_in_place.LT..u5b..LP.u64.C.slice..common..S3",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "core::ptr::drop_in_place::<[E]> for the 0x60-byte element E = (u64, S3<Option<u64>, [u64; 5], L1<[u64; 6], Pair>>) of RE-002-node115-rust-core-p02-state-drops (element drop 0x24b26a0 in the cleanup pad; the L1Map at +0x40 dropped inline: VecDeque drop 0x24fd330 and B-tree IntoIter drop 0x24822a0); layout-equivalent stand-in types"
+  },
+  {
+   "start": "0x24fd330",
+   "symbol": "VecDeque.LT.T.C.A.GT..u20.as.u20.core..ops..drop..Drop.GT.4drop",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "label": "alloc 1.95.0 <VecDeque<([u64; 6], Pair)> as Drop>::drop, Pair = two L1Map<[u8; 20], [u64; 9]> (the 0x70-byte rows of the L1Map in the element of 0x24b2fa0; layout-equivalent stand-in types)"
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0",
+ "note": "bodies.bin holds harness bodies with every relocation field zeroed; no #115 bytes are copied into it",
+ "records": [
+  {
+   "start": 46718112,
+   "end": 46718339,
+   "start_va": "0x2c8dca0",
+   "label": "tokio 1.53.1 drop_in_place<ArcInner<tokio::sync::mpsc::chan::Chan<String, tokio::sync::mpsc::unbounded::Semaphore>>>: drains the list::Rx (pop 0x2cce7a0), frees the 0x320-byte blocks, drops the rx AtomicWaker (0x2c8dca0)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "shard": "research/byte-windows/dep-vendored-tokio-string-chan-drop.json",
+   "context": "only caller 0x2cee240 (514 B, node-runtime constructor that inlines tokio::sync::mpsc::unbounded_channel::<String>; landing pad at +0x1ea)",
+   "call_sites": [],
+   "source_symbol": "_ZN4core3ptr150drop_in_place$LT$alloc..sync..ArcInner$LT$tokio..sync..mpsc..chan..Chan$LT$alloc..string..String$C$tokio..sync..mpsc..unbounded..Semaphore$GT$$GT$$GT$17h77c54acde1160b37E.llvm.1590451301052374835",
+   "source_offset": 0,
+   "source_body_sha256": "96901e79db420c0fbc7287905ee7089a8d72c7c881b209f9ca234f7f343e3f34",
+   "target_body_sha256": "bb32831091929d036d7786c5b12b0e117d2635af55e1fbba98d09898d166ab04",
+   "comparison": {
+    "bytes": 227,
+    "raw_equal_bytes": 212,
+    "relocation_bytes": 16,
+    "non_relocation_bytes": 211,
+    "equal_non_relocation_bytes": 211,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x2f got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x4a code _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop17h67bf30dc43cca229E.llvm.1590451301052374835 -> 0x2cce7a0 (447 B)",
+    "+0xd9 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol",
+    "+0xdf got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)"
+   ],
+   "relocations": [
+    {
+     "offset": 47,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 74,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop17h67bf30dc43cca229E.llvm.1590451301052374835",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 217,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 223,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "addend": -4
+     }
+    }
+   ]
+  }
+ ]
+}

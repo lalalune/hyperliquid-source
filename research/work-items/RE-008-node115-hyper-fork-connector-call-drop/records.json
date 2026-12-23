@@ -1,0 +1,523 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0",
+ "note": "bodies.bin holds harness bodies with every relocation field zeroed; no #115 bytes are copied into it",
+ "records": [
+  {
+   "start": 22715472,
+   "end": 22715729,
+   "start_va": "0x15a9c50",
+   "label": "hyper 0.14.16 fork (z_forks/hyper-fork) drop_in_place of the <HttpConnector as Service<Uri>>::call future, with the HttpConnector::call_async future drop inlined; the fork builds dst_url after DNS resolution, so no String is live across the resolve await (0x15a9c50)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "shard": "research/byte-windows/dep-vendored-hyper-fork-call-drop.json",
+   "context": "only caller 0x15d0660 (node115-dcopy-15d0660, a differing-callee copy of the hyper-tls HttpsConnector::call body)",
+   "call_sites": [],
+   "source_symbol": "_ZN4core3ptr163drop_in_place$LT$$LT$hyper..client..connect..http..HttpConnector$u20$as$u20$tower_service..Service$LT$http..uri..Uri$GT$$GT$..call..$u7b$$u7b$closure$u7d$$u7d$$GT$17h51cd9f3ca68608d3E.llvm.7781042038533167286",
+   "source_offset": 0,
+   "source_body_sha256": "f90dd2951ad9d5e6d2e720b5854f7dfb6ef6b6d2847b28b1745bfb59129065b6",
+   "target_body_sha256": "3c1e4a9ba97e0b7859a45d813f7ae4f463b45613470020a16faae33d2c87803f",
+   "comparison": {
+    "bytes": 257,
+    "raw_equal_bytes": 217,
+    "relocation_bytes": 48,
+    "non_relocation_bytes": 209,
+    "equal_non_relocation_bytes": 209,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x46 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE -> slot 0x64dfd80 RELATIVE 0x2e8a280 (107 B)",
+    "+0x55 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x15ab130 (179 B)",
+    "+0x61 code _ZN4core3ptr134drop_in_place$LT$hyper..client..connect..dns..resolve$LT$hyper..client..connect..dns..GaiResolver$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h39653109ba2386a9E -> 0x15a9730 (375 B)",
+    "+0x6f code _ZN4core3ptr102drop_in_place$LT$hyper..client..connect..http..ConnectingTcp..connect..$u7b$$u7b$closure$u7d$$u7d$$GT$17h058023d793c71f0dE -> 0x15a8900 (533 B)",
+    "+0x82 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x15ab130 (179 B)",
+    "+0xa0 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE -> slot 0x64dfd80 RELATIVE 0x2e8a280 (107 B)",
+    "+0xc0 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x15ab130 (179 B)",
+    "+0xc8 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)",
+    "+0xd3 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x15ab130 (179 B)",
+    "+0xef got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE -> slot 0x64dfd80 RELATIVE 0x2e8a280 (107 B)",
+    "+0xf7 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol",
+    "+0xfd got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)"
+   ],
+   "relocations": [
+    {
+     "offset": 70,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 85,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 97,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr134drop_in_place$LT$hyper..client..connect..dns..resolve$LT$hyper..client..connect..dns..GaiResolver$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h39653109ba2386a9E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 111,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr102drop_in_place$LT$hyper..client..connect..http..ConnectingTcp..connect..$u7b$$u7b$closure$u7d$$u7d$$GT$17h058023d793c71f0dE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 130,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 160,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 192,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 200,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 211,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 239,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 247,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 253,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 24435136,
+   "end": 24435393,
+   "start_va": "0x174d9c0",
+   "label": "hyper 0.14.16 fork (z_forks/hyper-fork) drop_in_place of the <HttpConnector as Service<Uri>>::call future, with the HttpConnector::call_async future drop inlined; the fork builds dst_url after DNS resolution, so no String is live across the resolve await (0x174d9c0)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "shard": "research/byte-windows/dep-vendored-hyper-fork-call-drop.json",
+   "context": "only caller 0x16d7df0 (node115-tls-override-call-16d7df0, hyper-tls 0.5.0 HttpsConnector::call)",
+   "call_sites": [],
+   "source_symbol": "_ZN4core3ptr163drop_in_place$LT$$LT$hyper..client..connect..http..HttpConnector$u20$as$u20$tower_service..Service$LT$http..uri..Uri$GT$$GT$..call..$u7b$$u7b$closure$u7d$$u7d$$GT$17h51cd9f3ca68608d3E.llvm.7781042038533167286",
+   "source_offset": 0,
+   "source_body_sha256": "f90dd2951ad9d5e6d2e720b5854f7dfb6ef6b6d2847b28b1745bfb59129065b6",
+   "target_body_sha256": "a4f5db3c0e81fc801b868012e25d30df42aeafc6c99e5a5fabfe19fdc43bc464",
+   "comparison": {
+    "bytes": 257,
+    "raw_equal_bytes": 217,
+    "relocation_bytes": 48,
+    "non_relocation_bytes": 209,
+    "equal_non_relocation_bytes": 209,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x46 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE -> slot 0x64dfd80 RELATIVE 0x2e8a280 (107 B)",
+    "+0x55 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x174dd00 (179 B)",
+    "+0x61 code _ZN4core3ptr134drop_in_place$LT$hyper..client..connect..dns..resolve$LT$hyper..client..connect..dns..GaiResolver$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h39653109ba2386a9E -> 0x174d750 (375 B)",
+    "+0x6f code _ZN4core3ptr102drop_in_place$LT$hyper..client..connect..http..ConnectingTcp..connect..$u7b$$u7b$closure$u7d$$u7d$$GT$17h058023d793c71f0dE -> 0x174ccc0 (533 B)",
+    "+0x82 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x174dd00 (179 B)",
+    "+0xa0 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE -> slot 0x64dfd80 RELATIVE 0x2e8a280 (107 B)",
+    "+0xc0 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x174dd00 (179 B)",
+    "+0xc8 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)",
+    "+0xd3 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x174dd00 (179 B)",
+    "+0xef got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE -> slot 0x64dfd80 RELATIVE 0x2e8a280 (107 B)",
+    "+0xf7 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol",
+    "+0xfd got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)"
+   ],
+   "relocations": [
+    {
+     "offset": 70,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 85,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 97,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr134drop_in_place$LT$hyper..client..connect..dns..resolve$LT$hyper..client..connect..dns..GaiResolver$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h39653109ba2386a9E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 111,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr102drop_in_place$LT$hyper..client..connect..http..ConnectingTcp..connect..$u7b$$u7b$closure$u7d$$u7d$$GT$17h058023d793c71f0dE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 130,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 160,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 192,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 200,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 211,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 239,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 247,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 253,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 44708272,
+   "end": 44708529,
+   "start_va": "0x2aa31b0",
+   "label": "hyper 0.14.16 fork (z_forks/hyper-fork) drop_in_place of the <HttpConnector as Service<Uri>>::call future, with the HttpConnector::call_async future drop inlined; the fork builds dst_url after DNS resolution, so no String is live across the resolve await (0x2aa31b0)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "shard": "research/byte-windows/dep-vendored-hyper-fork-call-drop.json",
+   "context": "only caller 0x294f1a0 (node115-tls-override-call-294f1a0, hyper-tls 0.5.0 HttpsConnector::call)",
+   "call_sites": [],
+   "source_symbol": "_ZN4core3ptr163drop_in_place$LT$$LT$hyper..client..connect..http..HttpConnector$u20$as$u20$tower_service..Service$LT$http..uri..Uri$GT$$GT$..call..$u7b$$u7b$closure$u7d$$u7d$$GT$17h51cd9f3ca68608d3E.llvm.7781042038533167286",
+   "source_offset": 0,
+   "source_body_sha256": "f90dd2951ad9d5e6d2e720b5854f7dfb6ef6b6d2847b28b1745bfb59129065b6",
+   "target_body_sha256": "a959b24bf70b0036e55eb86b7a162ad4427c00c3c5863cae3d261ede0362f414",
+   "comparison": {
+    "bytes": 257,
+    "raw_equal_bytes": 217,
+    "relocation_bytes": 48,
+    "non_relocation_bytes": 209,
+    "equal_non_relocation_bytes": 209,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x46 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE -> slot 0x64dfd80 RELATIVE 0x2e8a280 (107 B)",
+    "+0x55 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x2aae2f0 (179 B)",
+    "+0x61 code _ZN4core3ptr134drop_in_place$LT$hyper..client..connect..dns..resolve$LT$hyper..client..connect..dns..GaiResolver$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h39653109ba2386a9E -> 0x2a9ded0 (375 B)",
+    "+0x6f code _ZN4core3ptr102drop_in_place$LT$hyper..client..connect..http..ConnectingTcp..connect..$u7b$$u7b$closure$u7d$$u7d$$GT$17h058023d793c71f0dE -> 0x2a938c0 (533 B)",
+    "+0x82 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x2aae2f0 (179 B)",
+    "+0xa0 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE -> slot 0x64dfd80 RELATIVE 0x2e8a280 (107 B)",
+    "+0xc0 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x2aae2f0 (179 B)",
+    "+0xc8 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)",
+    "+0xd3 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x2aae2f0 (179 B)",
+    "+0xef got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE -> slot 0x64dfd80 RELATIVE 0x2e8a280 (107 B)",
+    "+0xf7 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol",
+    "+0xfd got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)"
+   ],
+   "relocations": [
+    {
+     "offset": 70,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 85,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 97,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr134drop_in_place$LT$hyper..client..connect..dns..resolve$LT$hyper..client..connect..dns..GaiResolver$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h39653109ba2386a9E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 111,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr102drop_in_place$LT$hyper..client..connect..http..ConnectingTcp..connect..$u7b$$u7b$closure$u7d$$u7d$$GT$17h058023d793c71f0dE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 130,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 160,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 192,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 200,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 211,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 239,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 247,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 253,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "addend": -4
+     }
+    }
+   ]
+  }
+ ]
+}

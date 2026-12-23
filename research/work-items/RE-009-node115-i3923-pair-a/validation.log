@@ -1,0 +1,114 @@
+$ git rev-parse HEAD
+7e3a3e2f96ee21726add273531791fe1555c8eb8
+$ git rev-parse origin/main
+9c8238245076173cb64643b9d5e19dc931df79d1
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ uname -sm
+Linux x86_64
+$ python3 -B -c "import capstone, platform; print(platform.python_version(), capstone.__version__)"
+3.14.10 5.0.7
+$ objdump --version | head -1
+GNU objdump (GNU Binutils) 2.47
+$ p=research/work-items/RE-009-node115-i3923-pair-a
+$ w=work/i3923-pair-a
+$ bash "$p/build.sh"
+src/node-runtime/vendor/rmp-serde-1.3.0/src/encode.rs: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+clean build a passed
+clean build b passed
+$ grep -hE "^warning:|Finished .release" "$w/a.log" "$w/b.log"
+warning: struct `MarkerWriteError` is never constructed
+warning: `rmp` (lib) generated 1 warning
+warning: unused import: `std::num::NonZeroU64`
+warning: `deps_pc` (lib) generated 1 warning (run `cargo fix --lib -p deps_pc` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 29.67s
+warning: struct `MarkerWriteError` is never constructed
+warning: `rmp` (lib) generated 1 warning
+warning: unused import: `std::num::NonZeroU64`
+warning: `deps_pc` (lib) generated 1 warning (run `cargo fix --lib -p deps_pc` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 39.46s
+$ for run in a b; do objdump -r "$w"/"$run"/release/deps/pc-*.deps_pc-*-cgu.02.rcgu.o.rcgu.o | sed -n '/^RELOCATION RECORDS FOR \[.text/,/^$/p' > "$w/$run.rela"; done
+$ cmp "$w/a.rela" "$w/b.rela" && cmp "$w/a.rela" "$p/compiler.rela"
+$ sha256sum "$w/a.rela" "$w/b.rela" "$p/compiler.rela"
+8a7d54f4c44b5892cba6ddf8d36c92cb607d2236d1e7441a738cec97c7c159e8  work/i3923-pair-a/a.rela
+8a7d54f4c44b5892cba6ddf8d36c92cb607d2236d1e7441a738cec97c7c159e8  work/i3923-pair-a/b.rela
+8a7d54f4c44b5892cba6ddf8d36c92cb607d2236d1e7441a738cec97c7c159e8  research/work-items/RE-009-node115-i3923-pair-a/compiler.rela
+$ python3 -B "$p/verify.py" --emit
+RE-009-node115-i3923-pair-a node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds agree. Outside xrefs: 75 fully matched archived callees: 16
+0x2bbb0b0: raw 359/403, fixed 359, placed 403/403, no masks
+0x2bbb250: raw 636/680, fixed 636, placed 680/680, no masks
+0x537ebf0: raw 367/403, fixed 359, placed 403/403, no masks
+0x537e940: raw 647/680, fixed 636, placed 680/680, no masks
+0x25e8750 str fresh/target unequal extents 1270 1184
+0x25e9c70 uint fresh/target unequal extents 1966 658
+0x25e9f10 uint fresh/target unequal extents 926 901
+0x57ce100 map_len fresh/target unequal extents 713 735
+0x57ceba0 array_len fresh/target unequal extents 713 735
+0x57cf860 str fresh/target unequal extents 1270 1201
+0x57d00b0 uint fresh/target unequal extents 1966 405
+0x57cfd20 uint fresh/target unequal extents 926 901
+38 calls, 6 keys. 2009 -> 2166 equal bytes of 2166.
+Rejected {'marker': 4, 'redirect': 44, 'shift': 44, 'omit': 44, 'flip': 2166, 'truncate': 8}
+linked-code.bin 80b76ee30d942cf37e8848dab6545955602963a20e5c14b8fa0b28cb282e00dc
+records.json 642302070aee3e24f5d4aa7478719d8d6712e3b2d7041260f3bde2f027cdb3ca
+$ cmp "$w/linked-code.bin" "$p/linked-code.bin" && cmp "$w/records.json" "$p/records.json"
+$ python3 -B -O "$p/verify.py"
+RE-009-node115-i3923-pair-a node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds agree. Outside xrefs: 75 fully matched archived callees: 16
+0x2bbb0b0: raw 359/403, fixed 359, placed 403/403, no masks
+0x2bbb250: raw 636/680, fixed 636, placed 680/680, no masks
+0x537ebf0: raw 367/403, fixed 359, placed 403/403, no masks
+0x537e940: raw 647/680, fixed 636, placed 680/680, no masks
+0x25e8750 str fresh/target unequal extents 1270 1184
+0x25e9c70 uint fresh/target unequal extents 1966 658
+0x25e9f10 uint fresh/target unequal extents 926 901
+0x57ce100 map_len fresh/target unequal extents 713 735
+0x57ceba0 array_len fresh/target unequal extents 713 735
+0x57cf860 str fresh/target unequal extents 1270 1201
+0x57d00b0 uint fresh/target unequal extents 1966 405
+0x57cfd20 uint fresh/target unequal extents 926 901
+38 calls, 6 keys. 2009 -> 2166 equal bytes of 2166.
+Rejected {'marker': 4, 'redirect': 44, 'shift': 44, 'omit': 44, 'flip': 2166, 'truncate': 8}
+linked-code.bin 80b76ee30d942cf37e8848dab6545955602963a20e5c14b8fa0b28cb282e00dc
+records.json 642302070aee3e24f5d4aa7478719d8d6712e3b2d7041260f3bde2f027cdb3ca
+$ python3 -B - <<'PY'
+import json,hashlib,subprocess
+from pathlib import Path
+p=Path("research/work-items/RE-009-node115-i3923-pair-a")
+pins=json.loads((p/'records.json').read_bytes())['inputs']
+name='RE-002-i3929-rmp-map-seqs'
+for rev in ('ad09a43daae7968257e53642b9a83bf38569deaf','7e3a3e2f96ee21726add273531791fe1555c8eb8'):
+    def at(f):
+        return subprocess.check_output(['git','show',f'{rev}:research/work-items/{name}/{f}'])
+    d=json.loads(at('records.json'))
+    b=at('bodies.bin')
+    for a in (0x223a070,0x52a53b0):
+        r,=[r for r in d['records'] if r['start']==a]
+        o=r.pop('source_offset')
+        for file,raw in [('records.json',json.dumps(r,sort_keys=True).encode()),('bodies.bin',b[o:o+r['end']-a])]:
+            digest=hashlib.sha256(raw).hexdigest()
+            if pins[f'{name}/{file}#{a:#x}']!=digest: raise ValueError('pin mismatch')
+            print(rev,hex(a),o,file,digest,'OK')
+PY
+ad09a43daae7968257e53642b9a83bf38569deaf 0x223a070 11469 records.json ec1d11fb7612210f8570ab68ee4f4912121861016b42217aa07889431b35d56f OK
+ad09a43daae7968257e53642b9a83bf38569deaf 0x223a070 11469 bodies.bin 0b964174f7ec98cab4181d1333b29bf745f6d6aece9df137883c6cbce7891116 OK
+ad09a43daae7968257e53642b9a83bf38569deaf 0x52a53b0 53409 records.json e224d8074b1bdf2737cd29e955f6766dcb289b4f1d6c6a704674896abdc7c0f7 OK
+ad09a43daae7968257e53642b9a83bf38569deaf 0x52a53b0 53409 bodies.bin 03197bca690eee1f95a6b49003f9aab6f577727e58ca409792a7b62a7d574373 OK
+7e3a3e2f96ee21726add273531791fe1555c8eb8 0x223a070 17107 records.json ec1d11fb7612210f8570ab68ee4f4912121861016b42217aa07889431b35d56f OK
+7e3a3e2f96ee21726add273531791fe1555c8eb8 0x223a070 17107 bodies.bin 0b964174f7ec98cab4181d1333b29bf745f6d6aece9df137883c6cbce7891116 OK
+7e3a3e2f96ee21726add273531791fe1555c8eb8 0x52a53b0 64939 records.json e224d8074b1bdf2737cd29e955f6766dcb289b4f1d6c6a704674896abdc7c0f7 OK
+7e3a3e2f96ee21726add273531791fe1555c8eb8 0x52a53b0 64939 bodies.bin 03197bca690eee1f95a6b49003f9aab6f577727e58ca409792a7b62a7d574373 OK
+$ for spec in 0x2bbb0b0,403,0 0x2bbb250,680,403 0x537ebf0,403,1083 0x537e940,680,1486; do IFS=, read -r va n at <<< "$spec"; cmp -n "$n" "$p/linked-code.bin" artifacts/node/115/hl-node "$at" "$((va-4096))"; echo "$va $n bytes agree"; done
+0x2bbb0b0 403 bytes agree
+0x2bbb250 680 bytes agree
+0x537ebf0 403 bytes agree
+0x537e940 680 bytes agree

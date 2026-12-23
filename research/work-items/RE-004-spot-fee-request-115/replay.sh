@@ -11,7 +11,7 @@ RUSTFLAGS=-Cembed-bitcode=yes cargo +1.95.0 build --release --locked --offline -
 d=work/pair-totals-deps/release/deps
 maps=("$d"/libindexmap-*.rlib)
 test "${#maps[@]}" = 1
-flags=(--edition 2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 --crate-name spot
+flags=(--remap-path-prefix "$p/=" --edition 2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 --crate-name spot
        -L "dependency=$d" --extern "indexmap=${maps[0]}")
 for pass in first second; do
     mkdir "$out/$pass"

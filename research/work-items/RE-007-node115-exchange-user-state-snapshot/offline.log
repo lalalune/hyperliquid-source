@@ -1,0 +1,24 @@
+$ python3 -B research/work-items/RE-007-node115-exchange-user-state-snapshot/verify.py --rebuild
+rebuild reproduces bodies.bin and the relocation lists
+control --cfg derive_clone: 0x55a22c0 lengths [655] against 655, further from the target than the probe
+control --cfg derive_clone: 0x55a2550 lengths [655] against 655, further from the target than the probe
+control --cfg nounwind: 0x55a22c0 lengths [628] against 655, further from the target than the probe
+control --cfg nounwind: 0x55a2550 lengths [628] against 655, further from the target than the probe
+control --cfg no_sinks: 0x55a22c0 lengths [517] against 655, further from the target than the probe
+control --cfg no_sinks: 0x55a2550 lengths [517] against 655, further from the target than the probe
+0x55a22c0..0x55a254f 655 B: 605 raw equal, 48 relocation, 596 single-byte changes rejected, unmatched same-extent candidate: 11 bytes differ outside relocations at [12, 300, 301, 422, 430, 438, 439, 446, 564, 591, 601]
+0x55a2550..0x55a27df 655 B: 605 raw equal, 48 relocation, 596 single-byte changes rejected, unmatched same-extent candidate: 11 bytes differ outside relocations at [12, 300, 301, 422, 430, 438, 439, 446, 564, 591, 601]
+PASS 2 windows, 1310 B, 1210 raw equal, 96 relocation
+[exit 0]
+$ python3 -B research/work-items/RE-007-node115-exchange-user-state-snapshot/sweep.py
+probe as committed: snapshot length/raw-equal [(655, 605)] against 655
+--cfg derive_clone: snapshot length/raw-equal [(655, 161)] against 655
+--cfg nounwind: snapshot length/raw-equal [(628, None)] against 655
+--cfg no_sinks: snapshot length/raw-equal [(517, None)] against 655
+[exit 0]
+$ python3 tests/test_exchange_user_state_snapshot_115.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 4.318s
+OK
+[exit 0]

@@ -92,3 +92,12 @@ saturation and the out-of-range panic. These tests exercise the reconstruction.
 This establishes one update function. Caller completeness, transitive helpers,
 global data and vtables, the full component denominator and whole-ELF identity
 remain open. Next check the neighbouring paired quote computation at 0x3c4a9b0.
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads the panic Location `l1/src/spot_meta.rs:125:37` in 0x3c4a260; the harness had that code in `annotation.rs`.
+It is now `spot_meta::token_mut` in `l1/src/spot_meta.rs` (a `[path]` module, placed on that line and column) and
+`replay.sh` passes `--remap-path-prefix PACKET/=` so rustc writes the file name as node 115 does.
+bodies.bin is byte-identical. census.json was regenerated with replay.sh --generate: it differs only in five symbol names of dependency code (node115_base cadence, chrono NaiveTime/NaiveDate helpers, one anonymous constant), whose hashes moved because src/node115-base changed on main after this packet landed (for example 59acb350b5, bef071ec92); the committed census would not have reproduced on current main either.
+After the change `tools/panic_locations_115.py` reports 0 first-party Locations without harness code.

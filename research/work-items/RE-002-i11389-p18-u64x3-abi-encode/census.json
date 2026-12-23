@@ -1,0 +1,125 @@
+{
+ "schema_version": 1,
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "window_count": 1,
+ "total_bytes": 324,
+ "raw_equal_bytes": 280,
+ "unique_bodies": 1,
+ "bodies_sha256": "4434ccc7e36593239f116b872f8ffafeac045ddb4f498a8d0e91829834e7d3c3",
+ "callee_rows": {
+  "equal outside relocations": 2,
+  "not compared": 1
+ },
+ "records": [
+  {
+   "id": "node115-i11389-u64x3-abi-44e6af0",
+   "start": 72248048,
+   "end": 72248372,
+   "bytes": 324,
+   "target_body_sha256": "72e56c4c4eec3f3d7fb53ca89b0b432096e616f8e5088c9925d59a192eeb4a64",
+   "harness_crate": "hl_i11389_u64x3_abi",
+   "source_symbol": "_ZN72_$LT$$LP$A$C$B$C$C$RP$$u20$as$u20$ethers_core..abi..codec..AbiEncode$GT$6encode17hcaf7f4bf09a3315eE",
+   "source_body_sha256": "4434ccc7e36593239f116b872f8ffafeac045ddb4f498a8d0e91829834e7d3c3",
+   "source_offset": 0,
+   "raw_equal_bytes": 280,
+   "locations": [],
+   "calls": [
+    {
+     "callee": "_ZN4core3ptr48drop_in_place$LT$ethabi..token..token..Token$GT$",
+     "destination": 64551648,
+     "body": "equal outside relocations",
+     "sites": [
+      190,
+      285
+     ]
+    },
+    {
+     "callee": "_ZN4core3ptr71drop_in_place$LT$alloc..vec..Vec$LT$ethabi..token..token..Token$GT$$GT$",
+     "destination": 72234240,
+     "body": "equal outside relocations",
+     "sites": [
+      257
+     ]
+    },
+    {
+     "callee": "_Unwind_Resume",
+     "destination": 104794704,
+     "body": "not compared",
+     "sites": [
+      314
+     ]
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 26,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 151,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 190,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 244,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 257,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 265,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 285,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 306,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 314,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 320,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  }
+ ]
+}
