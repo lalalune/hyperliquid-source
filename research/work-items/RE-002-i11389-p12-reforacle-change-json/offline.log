@@ -1,0 +1,108 @@
+$ python3 -B research/work-items/RE-002-i11389-p12-reforacle-change-json/verify.py --write
+0x2753090 415 B, non-relocation 355/355, 15 relocations: ReferenceOracleConfigChange{m, n, r, k and c skipped when None}::serialize (serde_json Serializer<&mut Vec<u8>, PrettyFormatter>) (0x2753090)
+    +0x63 data 'm', 1 B, 0 pointer fields not compared, at 0x5f6d13: equal
+    +0x72 code _ZN10serde_core3ser12SerializeMap15serialize_entry17hd4a8ca7ed7e98048E -> 0x25ac140 (233 B)
+    +0x8d data 'n', 1 B, 0 pointer fields not compared, at 0x5f66ce: equal
+    +0x9f code _ZN10serde_core3ser12SerializeMap15serialize_entry17h48a85de52ff32c8eE -> 0x259b800 (354 B)
+    +0xbe data 'r', 1 B, 0 pointer fields not compared, at 0x5f66cc: equal
+    +0xcd code _ZN10serde_core3ser12SerializeMap15serialize_entry17h1d685d9932db4759E -> 0x259b670 (400 B)
+    +0xee data 'k', 1 B, 0 pointer fields not compared, at 0x5f67b3: equal
+    +0xfd code _ZN10serde_core3ser12SerializeMap15serialize_entry17hc488b2b5742ab13dE -> 0x25baf20 (371 B)
+    +0x11a data 'c', 1 B, 0 pointer fields not compared, at 0x5f679a: equal
+    +0x12c code _ZN10serde_core3ser12SerializeMap15serialize_entry17hc488b2b5742ab13dE -> 0x25baf20 (371 B)
+    +0x13b code _ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$3end17h0dd1c3c21c950bc9E.llvm.9217846480312400970 -> 0x282d950 (330 B)
+    +0x157 got _ZN10serde_json5error5Error6syntax17h2a8a6d7d118044bfE -> slot 0x64e0b08 RELATIVE 0x5c54800 (121 B)
+    +0x182 code _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hd9d054e3580aae8dE -> 0x231e050 (142 B)
+    +0x195 data '00000000000000003b00000000000000e607000009000000', 24 B, 1 pointer fields not compared, at 0x643b6d0: equal
+    +0x19b got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+0x4209210 415 B, non-relocation 355/355, 15 relocations: ReferenceOracleConfigChange{m, n, r, k and c skipped when None}::serialize (serde_json Serializer<&mut Vec<u8>, PrettyFormatter>) (0x4209210)
+    +0x63 data 'm', 1 B, 0 pointer fields not compared, at 0x7c8a30: equal
+    +0x72 code _ZN10serde_core3ser12SerializeMap15serialize_entry17hd4a8ca7ed7e98048E -> 0x4664dd0 (233 B)
+    +0x8d data 'n', 1 B, 0 pointer fields not compared, at 0x7c89f4: equal
+    +0x9f code _ZN10serde_core3ser12SerializeMap15serialize_entry17h48a85de52ff32c8eE -> 0x4653d90 (354 B)
+    +0xbe data 'r', 1 B, 0 pointer fields not compared, at 0x7c8432: equal
+    +0xcd code _ZN10serde_core3ser12SerializeMap15serialize_entry17h1d685d9932db4759E -> 0x46676a0 (400 B)
+    +0xee data 'k', 1 B, 0 pointer fields not compared, at 0x7c8a31: equal
+    +0xfd code _ZN10serde_core3ser12SerializeMap15serialize_entry17hc488b2b5742ab13dE -> 0x4651d20 (371 B)
+    +0x11a data 'c', 1 B, 0 pointer fields not compared, at 0x7c8a32: equal
+    +0x12c code _ZN10serde_core3ser12SerializeMap15serialize_entry17hc488b2b5742ab13dE -> 0x4651d20 (371 B)
+    +0x13b code _ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$3end17h0dd1c3c21c950bc9E.llvm.9217846480312400970 -> 0x4308380 (330 B)
+    +0x157 got _ZN10serde_json5error5Error6syntax17h2a8a6d7d118044bfE -> slot 0x64e0b08 RELATIVE 0x5c54800 (121 B)
+    +0x182 code _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hd9d054e3580aae8dE -> 0x43bd910 (142 B)
+    +0x195 data '00000000000000003b00000000000000e607000009000000', 24 B, 1 pointer fields not compared, at 0x6484888: equal
+    +0x19b got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+0x4d74500 415 B, non-relocation 355/355, 15 relocations: ReferenceOracleConfigChange{m, n, r, k and c skipped when None}::serialize (serde_json Serializer<&mut Vec<u8>, PrettyFormatter>) (0x4d74500)
+    +0x63 data 'm', 1 B, 0 pointer fields not compared, at 0x916814: equal
+    +0x72 code _ZN10serde_core3ser12SerializeMap15serialize_entry17hd4a8ca7ed7e98048E -> 0x5098000 (233 B)
+    +0x8d data 'n', 1 B, 0 pointer fields not compared, at 0x9160e2: equal
+    +0x9f code _ZN10serde_core3ser12SerializeMap15serialize_entry17h48a85de52ff32c8eE -> 0x509b5b0 (354 B)
+    +0xbe data 'r', 1 B, 0 pointer fields not compared, at 0x9169d6: equal
+    +0xcd code _ZN10serde_core3ser12SerializeMap15serialize_entry17h1d685d9932db4759E -> 0x507a7b0 (400 B)
+    +0xee data 'k', 1 B, 0 pointer fields not compared, at 0x916a25: equal
+    +0xfd code _ZN10serde_core3ser12SerializeMap15serialize_entry17hc488b2b5742ab13dE -> 0x509bcd0 (371 B)
+    +0x11a data 'c', 1 B, 0 pointer fields not compared, at 0x9166b7: equal
+    +0x12c code _ZN10serde_core3ser12SerializeMap15serialize_entry17hc488b2b5742ab13dE -> 0x509bcd0 (371 B)
+    +0x13b code _ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$3end17h0dd1c3c21c950bc9E.llvm.9217846480312400970 -> 0x4e0b200 (330 B)
+    +0x157 got _ZN10serde_json5error5Error6syntax17h2a8a6d7d118044bfE -> slot 0x64e0b08 RELATIVE 0x5c54800 (121 B)
+    +0x182 code _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hd9d054e3580aae8dE -> 0x5963a10 (142 B)
+    +0x195 data '00000000000000003b00000000000000e607000009000000', 24 B, 1 pointer fields not compared, at 0x649cec8: equal
+    +0x19b got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+PASS 3 windows, 1245 B, 1 distinct bodies, 1065 non-relocation bytes equal, every relocation destination decoded; harness rebuilt
+
+$ python3 -B research/work-items/RE-002-i11389-p12-reforacle-change-json/verify.py --controls
+committed harness: 3/3 windows match
+control: k and c skipped through is_default instead of Option::is_none: 0/3 windows still match; lost: 0x2753090 0x4209210 0x4d74500
+control: every field skipped through is_default, as in RE-002-node115-trading-state-encoders: 0/3 windows still match; lost: 0x2753090 0x4209210 0x4d74500
+control: c not skipped: 0/3 windows still match; lost: 0x2753090 0x4209210 0x4d74500
+control: codegen at opt-level 2: 0/3 windows still match; lost: 0x2753090 0x4209210 0x4d74500
+
+$ python3 -B research/work-items/RE-002-i11389-p12-reforacle-change-json/verify.py
+0x2753090 415 B, non-relocation 355/355, 15 relocations: ReferenceOracleConfigChange{m, n, r, k and c skipped when None}::serialize (serde_json Serializer<&mut Vec<u8>, PrettyFormatter>) (0x2753090)
+    +0x63 data 'm', 1 B, 0 pointer fields not compared, at 0x5f6d13: equal
+    +0x72 code _ZN10serde_core3ser12SerializeMap15serialize_entry17hd4a8ca7ed7e98048E -> 0x25ac140 (233 B)
+    +0x8d data 'n', 1 B, 0 pointer fields not compared, at 0x5f66ce: equal
+    +0x9f code _ZN10serde_core3ser12SerializeMap15serialize_entry17h48a85de52ff32c8eE -> 0x259b800 (354 B)
+    +0xbe data 'r', 1 B, 0 pointer fields not compared, at 0x5f66cc: equal
+    +0xcd code _ZN10serde_core3ser12SerializeMap15serialize_entry17h1d685d9932db4759E -> 0x259b670 (400 B)
+    +0xee data 'k', 1 B, 0 pointer fields not compared, at 0x5f67b3: equal
+    +0xfd code _ZN10serde_core3ser12SerializeMap15serialize_entry17hc488b2b5742ab13dE -> 0x25baf20 (371 B)
+    +0x11a data 'c', 1 B, 0 pointer fields not compared, at 0x5f679a: equal
+    +0x12c code _ZN10serde_core3ser12SerializeMap15serialize_entry17hc488b2b5742ab13dE -> 0x25baf20 (371 B)
+    +0x13b code _ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$3end17h0dd1c3c21c950bc9E.llvm.9217846480312400970 -> 0x282d950 (330 B)
+    +0x157 got _ZN10serde_json5error5Error6syntax17h2a8a6d7d118044bfE -> slot 0x64e0b08 RELATIVE 0x5c54800 (121 B)
+    +0x182 code _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hd9d054e3580aae8dE -> 0x231e050 (142 B)
+    +0x195 data '00000000000000003b00000000000000e607000009000000', 24 B, 1 pointer fields not compared, at 0x643b6d0: equal
+    +0x19b got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+0x4209210 415 B, non-relocation 355/355, 15 relocations: ReferenceOracleConfigChange{m, n, r, k and c skipped when None}::serialize (serde_json Serializer<&mut Vec<u8>, PrettyFormatter>) (0x4209210)
+    +0x63 data 'm', 1 B, 0 pointer fields not compared, at 0x7c8a30: equal
+    +0x72 code _ZN10serde_core3ser12SerializeMap15serialize_entry17hd4a8ca7ed7e98048E -> 0x4664dd0 (233 B)
+    +0x8d data 'n', 1 B, 0 pointer fields not compared, at 0x7c89f4: equal
+    +0x9f code _ZN10serde_core3ser12SerializeMap15serialize_entry17h48a85de52ff32c8eE -> 0x4653d90 (354 B)
+    +0xbe data 'r', 1 B, 0 pointer fields not compared, at 0x7c8432: equal
+    +0xcd code _ZN10serde_core3ser12SerializeMap15serialize_entry17h1d685d9932db4759E -> 0x46676a0 (400 B)
+    +0xee data 'k', 1 B, 0 pointer fields not compared, at 0x7c8a31: equal
+    +0xfd code _ZN10serde_core3ser12SerializeMap15serialize_entry17hc488b2b5742ab13dE -> 0x4651d20 (371 B)
+    +0x11a data 'c', 1 B, 0 pointer fields not compared, at 0x7c8a32: equal
+    +0x12c code _ZN10serde_core3ser12SerializeMap15serialize_entry17hc488b2b5742ab13dE -> 0x4651d20 (371 B)
+    +0x13b code _ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$3end17h0dd1c3c21c950bc9E.llvm.9217846480312400970 -> 0x4308380 (330 B)
+    +0x157 got _ZN10serde_json5error5Error6syntax17h2a8a6d7d118044bfE -> slot 0x64e0b08 RELATIVE 0x5c54800 (121 B)
+    +0x182 code _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hd9d054e3580aae8dE -> 0x43bd910 (142 B)
+    +0x195 data '00000000000000003b00000000000000e607000009000000', 24 B, 1 pointer fields not compared, at 0x6484888: equal
+    +0x19b got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+0x4d74500 415 B, non-relocation 355/355, 15 relocations: ReferenceOracleConfigChange{m, n, r, k and c skipped when None}::serialize (serde_json Serializer<&mut Vec<u8>, PrettyFormatter>) (0x4d74500)
+    +0x63 data 'm', 1 B, 0 pointer fields not compared, at 0x916814: equal
+    +0x72 code _ZN10serde_core3ser12SerializeMap15serialize_entry17hd4a8ca7ed7e98048E -> 0x5098000 (233 B)
+    +0x8d data 'n', 1 B, 0 pointer fields not compared, at 0x9160e2: equal
+    +0x9f code _ZN10serde_core3ser12SerializeMap15serialize_entry17h48a85de52ff32c8eE -> 0x509b5b0 (354 B)
+    +0xbe data 'r', 1 B, 0 pointer fields not compared, at 0x9169d6: equal
+    +0xcd code _ZN10serde_core3ser12SerializeMap15serialize_entry17h1d685d9932db4759E -> 0x507a7b0 (400 B)
+    +0xee data 'k', 1 B, 0 pointer fields not compared, at 0x916a25: equal
+    +0xfd code _ZN10serde_core3ser12SerializeMap15serialize_entry17hc488b2b5742ab13dE -> 0x509bcd0 (371 B)
+    +0x11a data 'c', 1 B, 0 pointer fields not compared, at 0x9166b7: equal
+    +0x12c code _ZN10serde_core3ser12SerializeMap15serialize_entry17hc488b2b5742ab13dE -> 0x509bcd0 (371 B)
+    +0x13b code _ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$3end17h0dd1c3c21c950bc9E.llvm.9217846480312400970 -> 0x4e0b200 (330 B)
+    +0x157 got _ZN10serde_json5error5Error6syntax17h2a8a6d7d118044bfE -> slot 0x64e0b08 RELATIVE 0x5c54800 (121 B)
+    +0x182 code _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hd9d054e3580aae8dE -> 0x5963a10 (142 B)
+    +0x195 data '00000000000000003b00000000000000e607000009000000', 24 B, 1 pointer fields not compared, at 0x649cec8: equal
+    +0x19b got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)
+PASS 3 windows, 1245 B, 1 distinct bodies, 1065 non-relocation bytes equal, every relocation destination decoded
