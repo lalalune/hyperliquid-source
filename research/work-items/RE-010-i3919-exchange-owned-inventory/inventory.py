@@ -207,12 +207,16 @@ def build():
         owned.add(start)
         rows.append([hex(start), hex(ENDS[start]), ENDS[start] - start, "owned-derived-visitor", "uncompared",
                      "", "", "", evidence])
-    rows.sort(key=lambda r: int(r[0], 16))
     candidates = []
     elsewhere = proved_elsewhere()
     uncalled = [s for s in sorted(code) if s not in windows and s not in pointed and s not in owned
                 and incoming[s] and incoming[s] <= owned]
     specialized, control = dependency_specializations(uncalled, windows)
+    messages = shared_messages([s for s in uncalled if s not in specialized], data, where, set(owned))
+    for start, evidence in sorted(messages.items()):
+        owned.add(start)
+        rows.append([hex(start), hex(ENDS[start]), ENDS[start] - start, "owned-shared-message", "uncompared",
+                     "", "", "", evidence])
     for start in sorted(code):
         if start in windows or start in pointed or start in owned:
             continue
@@ -224,6 +228,7 @@ def build():
                                " ".join(hex(c) for c in sorted(incoming[start])[:4]), " ".join(kinds),
                                " ".join(sorted(specific)), elsewhere.get(start, ""),
                                "vendored-crates rmp_serde SeqAccess::next_element" if start in specialized else ""])
+    rows.sort(key=lambda r: int(r[0], 16))
     shared = sorted((x[0].split("/src/")[-1], x[1], n) for x, n in copies.items()
                     if n > CODE_COPIES and component_of(x[0], patterns) == "exchange")
     callers = {r[0]: sorted(incoming[int(r[0], 16)]) for r in rows if r[3].startswith(("open", "other"))}
@@ -310,6 +315,42 @@ def dependency_specializations(candidates, windows):
         if start in ENDS and next_element_like(start):
             control[(window["component"], window.get("dependency") or "NONE")] += 1
     return matched, control
+
+
+MESSAGE_MIN = 16  # printable bytes with a space among the first 16: a message, not a field-name block
+
+
+def shared_messages(candidates, data, where, owned):
+    """Rule 10: a candidate that loads a message string which owned functions also load, and which no function
+    outside the owned ones and the candidates loads, carries the same first-party message as owned exchange code.
+    It is owned. One pass: functions it calls are not re-examined."""
+    low, high, at = section(".rodata")
+    rodata = BLOB[at:at + high - low]
+    users = collections.defaultdict(set)
+    for start, targets in data.items():
+        for t in targets:
+            users[t].add(start)
+
+    def text(t):
+        o = e = t - low
+        while e < len(rodata) and e - o < 200 and 32 <= rodata[e] < 127:
+            e += 1
+        return rodata[o:e].decode()
+
+    out = {}
+    for start in candidates:
+        found = []
+        for t in sorted(data[start]):
+            if t in where or not low <= t < high:
+                continue
+            message = text(t)
+            others = users[t] - {start}
+            if (len(message) >= MESSAGE_MIN and " " in message[:MESSAGE_MIN] and users[t] <= owned | set(candidates)
+                    and others & owned):
+                found.append("0x%x %r also in %s" % (t, message[:40], " ".join(hex(x) for x in sorted(others & owned))))
+        if found:
+            out[start] = "shared-message: " + "; ".join(found)
+    return out
 
 
 def render(header, rows):
