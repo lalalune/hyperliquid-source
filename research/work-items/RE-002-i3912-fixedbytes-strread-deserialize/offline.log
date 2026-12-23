@@ -1,0 +1,154 @@
+$ python3 research/work-items/RE-002-i3912-fixedbytes-strread-deserialize/verify.py --write
+RE-002-i3912-fixedbytes-strread-deserialize a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean RUSTFLAGS='-Csymbol-mangling-version=v0 -Clink-arg=-Wl,--emit-relocs' cargo +1.95.0 build --release --offline --locked --quiet
+clean RUSTFLAGS='-Csymbol-mangling-version=v0 -Clink-arg=-Wl,--emit-relocs' cargo +1.95.0 build --release --offline --locked --quiet
+direct calls 0x3d41860: 2, 0x3d41ee0: 27, 0x3d42560: 2
+rejected opcode +0 - difference outside relocation fields at [0]
+rejected target +100 - difference outside relocation fields at [100]
+rejected target +3 - difference outside relocation fields at [3]
+rejected short - extent
+rejected body against the FixedBytes<32> neighbour - difference outside relocation fields at [7, 9, 10, 11]
+rejected missing relocations - difference outside relocation fields at [123, 124, 125, 126]
+rejected wrong addend - relocation kind at +123
+0x3d41860 1658 B: 1496 raw equal, 1494/1494 outside 41 relocation fields equal
+   +123 type 4 <serde_json::de::Deserializer<serde_json::read::StrRead>>::peek_error -> 0x3ef1a90
+   +188 type 4 <serde_json::de::Deserializer<serde_json::read::StrRead>>::parse_integer -> 0x3ef2440
+   +233 type 2 .rodata+16600 -> 0x7bc79c (.rodata)
+   +310 type 4 <<alloy_primitives::bits::fixed::FixedBytes<_> as serde_core::de::Deserialize>::deserialize::FixedVisitor<256> as serde_ -> 0x3d45670
+   +354 type 4 <serde_json::de::Deserializer<serde_json::read::StrRead>>::end_seq -> 0x3ef3560
+   +421 type 9 memcpy -> GOT 0x64df508 -> import memcpy
+   +466 type 4 <serde_json::de::Deserializer<serde_json::read::StrRead>>::parse_integer -> 0x3ef2440
+   +537 type 9 <serde_json::read::StrRead as serde_json::read::Read>::parse_str -> GOT 0x64e08f8 -> 0x5c56b60
+   +585 type 4 .text+158320 -> 0x3d47830
+   +592 type 4 .text+188880 -> 0x3d3c450
+   +629 type 9 memcpy -> GOT 0x64df508 -> import memcpy
+   +949 type 2 anon.25db0909adc86dcdad17590ff969e08d.28.llvm.7006657707201437979 -> 0x64799a8 (.data.rel.ro)
+   +965 type 9 <serde_json::error::Error as serde_core::de::Error>::invalid_type -> GOT 0x64e0900 -> 0x5c54bd0
+   +1002 type 4 <serde_json::de::Deserializer<serde_json::read::StrRead>>::end_map -> 0x3ef34a0
+   +1027 type 4 .text+156976 -> 0x3d580e0
+   +1190 type 4 <serde_json::de::Deserializer<serde_json::read::StrRead>>::error -> 0x3ef3450
+   +1262 type 9 _rjem_je_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +1335 type 2 anon.25db0909adc86dcdad17590ff969e08d.28.llvm.7006657707201437979 -> 0x64799a8 (.data.rel.ro)
+   +1351 type 9 <serde_json::error::Error as serde_core::de::Error>::invalid_type -> GOT 0x64e0900 -> 0x5c54bd0
+   +1375 type 4 <serde_json::error::Error>::fix_position::<<serde_json::de::Deserializer<serde_json::read::StrRead>>::fix_position::{clo -> 0x4671240
+   +1401 type 4 core::ptr::drop_in_place::<std::io::error::Error> -> 0x3d57fc0
+   +1417 type 9 _rjem_je_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +1441 type 4 <serde_json::de::Deserializer<serde_json::read::StrRead>>::peek_error -> 0x3ef1a90
+   +1481 type 2 anon.25db0909adc86dcdad17590ff969e08d.67.llvm.7006657707201437979 -> 0x6479d30 (.data.rel.ro)
+   +1487 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +1494 type 2 .data.rel.ro+3072 -> 0x6479da8 (.data.rel.ro)
+   +1500 type 9 core::panicking::panic_const::panic_const_sub_overflow -> GOT 0x64df848 -> 0x1681e40
+   +1507 type 2 .data.rel.ro+3096 -> 0x6479dc0 (.data.rel.ro)
+   +1513 type 9 core::panicking::panic_const::panic_const_sub_overflow -> GOT 0x64df848 -> 0x1681e40
+   +1520 type 2 .data.rel.ro+3072 -> 0x6479da8 (.data.rel.ro)
+   +1526 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +1535 type 2 .data.rel.ro+3096 -> 0x6479dc0 (.data.rel.ro)
+   +1541 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +1562 type 9 _rjem_je_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +1570 type 4 _Unwind_Resume -> 0x63f0a50 (.plt)
+   +1586 type 4 .text+156272 -> 0x3d54c70
+   +1605 type 4 .text+156272 -> 0x3d54c70
+   +1623 type 4 .text+156272 -> 0x3d54c70
+   +1640 type 4 .text+156272 -> 0x3d54c70
+   +1648 type 4 _Unwind_Resume -> 0x63f0a50 (.plt)
+   +1654 type 9 core::panicking::panic_in_cleanup -> GOT 0x64df4c0 -> 0x1680cab
+0x3d41ee0 1650 B: 1494 raw equal, 1494/1494 outside 39 relocation fields equal
+   +123 type 4 <serde_json::de::Deserializer<serde_json::read::StrRead>>::peek_error -> 0x3ef1a90
+   +188 type 4 <serde_json::de::Deserializer<serde_json::read::StrRead>>::parse_integer -> 0x3ef2440
+   +233 type 2 .rodata+16864 -> 0x7bc820 (.rodata)
+   +310 type 4 <<alloy_primitives::bits::fixed::FixedBytes<_> as serde_core::de::Deserialize>::deserialize::FixedVisitor<20> as serde_c -> 0x3d466a0
+   +359 type 4 <serde_json::de::Deserializer<serde_json::read::StrRead>>::end_seq -> 0x3ef3560
+   +452 type 4 <serde_json::de::Deserializer<serde_json::read::StrRead>>::parse_integer -> 0x3ef2440
+   +523 type 9 <serde_json::read::StrRead as serde_json::read::Read>::parse_str -> GOT 0x64e08f8 -> 0x5c56b60
+   +568 type 4 .text+162032 -> 0x3d47750
+   +575 type 4 .text+189056 -> 0x3d3c370
+   +953 type 2 anon.25db0909adc86dcdad17590ff969e08d.29.llvm.7006657707201437979 -> 0x6479968 (.data.rel.ro)
+   +969 type 9 <serde_json::error::Error as serde_core::de::Error>::invalid_type -> GOT 0x64e0900 -> 0x5c54bd0
+   +1006 type 4 <serde_json::de::Deserializer<serde_json::read::StrRead>>::end_map -> 0x3ef34a0
+   +1028 type 4 .text+156976 -> 0x3d580e0
+   +1191 type 4 <serde_json::de::Deserializer<serde_json::read::StrRead>>::error -> 0x3ef3450
+   +1260 type 9 _rjem_je_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +1333 type 2 anon.25db0909adc86dcdad17590ff969e08d.29.llvm.7006657707201437979 -> 0x6479968 (.data.rel.ro)
+   +1349 type 9 <serde_json::error::Error as serde_core::de::Error>::invalid_type -> GOT 0x64e0900 -> 0x5c54bd0
+   +1367 type 4 <serde_json::error::Error>::fix_position::<<serde_json::de::Deserializer<serde_json::read::StrRead>>::fix_position::{clo -> 0x4671240
+   +1393 type 4 core::ptr::drop_in_place::<std::io::error::Error> -> 0x3d57fc0
+   +1409 type 9 _rjem_je_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +1433 type 4 <serde_json::de::Deserializer<serde_json::read::StrRead>>::peek_error -> 0x3ef1a90
+   +1473 type 2 anon.25db0909adc86dcdad17590ff969e08d.67.llvm.7006657707201437979 -> 0x6479d30 (.data.rel.ro)
+   +1479 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +1486 type 2 .data.rel.ro+3072 -> 0x6479da8 (.data.rel.ro)
+   +1492 type 9 core::panicking::panic_const::panic_const_sub_overflow -> GOT 0x64df848 -> 0x1681e40
+   +1499 type 2 .data.rel.ro+3096 -> 0x6479dc0 (.data.rel.ro)
+   +1505 type 9 core::panicking::panic_const::panic_const_sub_overflow -> GOT 0x64df848 -> 0x1681e40
+   +1512 type 2 .data.rel.ro+3072 -> 0x6479da8 (.data.rel.ro)
+   +1518 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +1527 type 2 .data.rel.ro+3096 -> 0x6479dc0 (.data.rel.ro)
+   +1533 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +1554 type 9 _rjem_je_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +1562 type 4 _Unwind_Resume -> 0x63f0a50 (.plt)
+   +1578 type 4 .text+156272 -> 0x3d54c70
+   +1597 type 4 .text+156272 -> 0x3d54c70
+   +1615 type 4 .text+156272 -> 0x3d54c70
+   +1632 type 4 .text+156272 -> 0x3d54c70
+   +1640 type 4 _Unwind_Resume -> 0x63f0a50 (.plt)
+   +1646 type 9 core::panicking::panic_in_cleanup -> GOT 0x64df4c0 -> 0x1680cab
+0x3d42560 1651 B: 1495 raw equal, 1495/1495 outside 39 relocation fields equal
+   +123 type 4 <serde_json::de::Deserializer<serde_json::read::StrRead>>::peek_error -> 0x3ef1a90
+   +188 type 4 <serde_json::de::Deserializer<serde_json::read::StrRead>>::parse_integer -> 0x3ef2440
+   +233 type 2 .rodata+17392 -> 0x7bc8a4 (.rodata)
+   +310 type 4 <<alloy_primitives::bits::fixed::FixedBytes<_> as serde_core::de::Deserialize>::deserialize::FixedVisitor<8> as serde_co -> 0x3d44760
+   +378 type 4 <serde_json::de::Deserializer<serde_json::read::StrRead>>::end_seq -> 0x3ef3560
+   +484 type 4 <serde_json::de::Deserializer<serde_json::read::StrRead>>::parse_integer -> 0x3ef2440
+   +552 type 9 <serde_json::read::StrRead as serde_json::read::Read>::parse_str -> GOT 0x64e08f8 -> 0x5c56b60
+   +597 type 4 .text+165008 -> 0x3d476e0
+   +604 type 4 .text+189280 -> 0x3d3c3e0
+   +945 type 2 anon.25db0909adc86dcdad17590ff969e08d.31.llvm.7006657707201437979 -> 0x6479928 (.data.rel.ro)
+   +961 type 9 <serde_json::error::Error as serde_core::de::Error>::invalid_type -> GOT 0x64e0900 -> 0x5c54bd0
+   +998 type 4 <serde_json::de::Deserializer<serde_json::read::StrRead>>::end_map -> 0x3ef34a0
+   +1020 type 4 .text+156976 -> 0x3d580e0
+   +1183 type 4 <serde_json::de::Deserializer<serde_json::read::StrRead>>::error -> 0x3ef3450
+   +1260 type 9 _rjem_je_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +1333 type 2 anon.25db0909adc86dcdad17590ff969e08d.31.llvm.7006657707201437979 -> 0x6479928 (.data.rel.ro)
+   +1349 type 9 <serde_json::error::Error as serde_core::de::Error>::invalid_type -> GOT 0x64e0900 -> 0x5c54bd0
+   +1367 type 4 <serde_json::error::Error>::fix_position::<<serde_json::de::Deserializer<serde_json::read::StrRead>>::fix_position::{clo -> 0x4671240
+   +1393 type 4 core::ptr::drop_in_place::<std::io::error::Error> -> 0x3d57fc0
+   +1409 type 9 _rjem_je_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +1433 type 4 <serde_json::de::Deserializer<serde_json::read::StrRead>>::peek_error -> 0x3ef1a90
+   +1473 type 2 anon.25db0909adc86dcdad17590ff969e08d.67.llvm.7006657707201437979 -> 0x6479d30 (.data.rel.ro)
+   +1479 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +1486 type 2 .data.rel.ro+3072 -> 0x6479da8 (.data.rel.ro)
+   +1492 type 9 core::panicking::panic_const::panic_const_sub_overflow -> GOT 0x64df848 -> 0x1681e40
+   +1499 type 2 .data.rel.ro+3096 -> 0x6479dc0 (.data.rel.ro)
+   +1505 type 9 core::panicking::panic_const::panic_const_sub_overflow -> GOT 0x64df848 -> 0x1681e40
+   +1512 type 2 .data.rel.ro+3072 -> 0x6479da8 (.data.rel.ro)
+   +1518 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +1527 type 2 .data.rel.ro+3096 -> 0x6479dc0 (.data.rel.ro)
+   +1533 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +1554 type 9 _rjem_je_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +1562 type 4 _Unwind_Resume -> 0x63f0a50 (.plt)
+   +1578 type 4 .text+156272 -> 0x3d54c70
+   +1597 type 4 .text+156272 -> 0x3d54c70
+   +1615 type 4 .text+156272 -> 0x3d54c70
+   +1633 type 4 .text+156272 -> 0x3d54c70
+   +1641 type 4 _Unwind_Resume -> 0x63f0a50 (.plt)
+   +1647 type 9 core::panicking::panic_in_cleanup -> GOT 0x64df4c0 -> 0x1680cab
+ok 3 windows 4959 bytes
+
+$ codegen-units sweep (scratch copy of harness/ with the [patch] paths made absolute; same lib.rs; sizes of the StrRead deserialize instances, key j100_=256, j14_=20, j20_=32, j8_=8; N=1 inlines them)
+N=1
+N=2 j100_=1658 j14_E=1650 j20_E=1692 j8_EN=1651
+N=3 j100_=1732 j14_E=1719 j20_E=1710 j8_EN=1738
+N=4 j100_=1644 j14_E=1631 j20_E=1628 j8_EN=1674
+N=6 j100_=1589 j14_E=1578 j20_E=1573 j8_EN=1583
+N=8 j100_=1589 j14_E=1578 j20_E=1573 j8_EN=1583
+N=12 j100_=1589 j14_E=1578 j20_E=1573 j8_EN=1583
+N=16 j100_=1589 j14_E=1578 j20_E=1573 j8_EN=1583
+
+$ exploratory builds before the sweep (scratch, not rerun by verify.py), sizes from nm -S of the linked binary:
+  unmodified RE-002-node115-vendored-p16-fixedbytes-seq harness, codegen-units 5: FixedBytes<N> deserialize for SliceRead
+    1644 (256), 1631 (20), 1628 (32), 1674 (8) B; the 256 SliceRead body reads remaining_depth at [r14+0x38], the target
+    0x3d41860 at [r14+0x48] (StrRead with raw_value is 16 bytes larger), so the target instances read from &str.
+  same harness plus module c2 (this lib.rs), codegen-units 5: StrRead and SliceRead instances both 1644/1631/1628/1674 B.
+
+$ overlaps.py
+164225 windows 0 overlaps
