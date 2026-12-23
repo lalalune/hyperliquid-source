@@ -1745,7 +1745,21 @@ def read_double(image, va):
     return struct.unpack_from("<d", image.blob, image.offset(va))[0]
 
 
+def _exact_state(state, name):
+    if type(state) is not dict or type(state.get("results")) is not list or type(state.get("controls")) is not list or type(state.get("functions")) is not list or type(state.get("samples")) is not list or any(type(sample) is not str for sample in state.get("samples", [])) or type(state.get("cases")) is not int or state.get("cases", -1) < 0 or type(state.get("outcomes")) is not dict or type(state.get("mismatches")) is not int or type(state.get("first_mismatch")) is not str or type(state.get("instructions_stepped")) is not int:
+        raise ValueError(name + " requires an exact analysis state")
+    try:
+        state["first_mismatch"].encode("utf-8")
+        for sample in state["samples"]:
+            sample.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError(name + " requires an exact analysis state")
+
+
 def evidence_for(image, state):
+    _exact_state(state, "evidence_for")
+    if not all(callable(getattr(image, name, None)) for name in ("relocations", "location", "fde", "text_bytes", "offset")) or type(getattr(image, "blob", None)) is not bytes or type(getattr(image, "mapped", None)) not in (list, tuple):
+        raise ValueError("evidence_for requires an exact image")
     relative = {slot: addend for slot, kind, addend, _ in image.relocations() if kind == 8}
     if relative.get(PREDICATE_SLOT) != PREDICATE:
         raise EvidenceError("predicate slot")
@@ -1779,6 +1793,9 @@ def evidence_for(image, state):
 
 
 def render(image, state):
+    _exact_state(state, "render")
+    if any(type(row) is not dict or type(row.get("va")) is not int or type(row.get("kind")) is not str or type(row.get("result")) is not str for row in state["results"]):
+        raise ValueError("render requires an exact analysis state")
     evidence, sites = evidence_for(image, state)
     files = {"evidence.json": (json.dumps(evidence, indent=2, sort_keys=True) + "\n").replace("\x40", "[at]")}
     lines = ["target\tsite\tcall\tcaller_fde\tcaller_fde_end"] + ["%#x\t%#x\t%s\t%#x\t%#x" % row for row in sites]
@@ -1795,6 +1812,15 @@ def render(image, state):
 
 
 def write_outputs(folder, files):
+    if type(folder) not in (str, pathlib.Path) or not str(folder) or type(files) is not dict or any(type(name) is not str or not name or "/" in name or type(text) is not str for name, text in files.items()):
+        raise ValueError("write_outputs requires an exact folder and files map")
+    try:
+        str(folder).encode("utf-8")
+        for name, text in files.items():
+            name.encode("utf-8")
+            text.encode("ascii")
+    except UnicodeEncodeError:
+        raise ValueError("write_outputs requires an exact folder and files map")
     folder = pathlib.Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     for name, text in sorted(files.items()):
@@ -1802,6 +1828,14 @@ def write_outputs(folder, files):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise ValueError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", required=True, help="output folder")
     options = parser.parse_args(argv)
