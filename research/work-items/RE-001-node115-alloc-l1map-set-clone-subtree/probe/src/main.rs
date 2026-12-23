@@ -38,7 +38,17 @@ pub struct W8 { o: Result<[u64; 4], ()>, a: L1Map<[u64; 4], P2> }
 #[derive(Clone)]
 pub struct W8b { o: Result<[u64; 4], ()>, a: L1Map<[u32; 8], P2> }
 #[inline(never)] pub fn ow64(m: &BTreeMap<[u8; 64], W8b>) -> BTreeMap<[u8; 64], W8b> { m.clone() }
+#[derive(Clone)]
+pub struct VS { delegations: L1Map<[u8; 20], (Vec<u8>, L1Map<u64, Vec<u64>>)>, hot: [u8; 20], cold: [u8; 20] }
+#[derive(Clone)]
+pub struct Tm { d: i32, s: u32, f: u32 }
+#[derive(Clone)]
+pub struct ES { v: L1Map<[u8; 32], VS>, t: Tm }
+#[derive(Clone, Copy)]
+pub struct BE(u64);
+#[inline(never)] pub fn oes(m: &BTreeMap<BE, ES>) -> BTreeMap<BE, ES> { m.clone() }
 fn main() {
+    black_box(oes(black_box(&BTreeMap::new())));
     black_box(oc32(black_box(&BTreeMap::new())));
     black_box(ow32(black_box(&BTreeMap::new())));
     black_box(ow64(black_box(&BTreeMap::new())));

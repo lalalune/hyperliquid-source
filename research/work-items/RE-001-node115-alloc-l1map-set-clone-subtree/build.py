@@ -67,6 +67,12 @@ PROBES = [
                "8-aligned 32-byte payload at +8, L1Map<K2, V2> with 96-byte entries at +0x28} [layout-equivalent stand-in K = [u8; 64], "
                "V = W8b {o: Result<[u64; 4], ()>, a: L1Map<[u32; 8], P2>}; inner clones and drops are calls]",
          anchor_note="inner clone_subtree 0x5225e10 and VecDeque clone 0x5848700 (both registered)"),
+    dict(key="clone_subtree_epoch", tokens=("13clone_subtree", "2BENtB", "2ESNtNt"), anchor=0x52346E0,
+         label="alloc (rustc 1.95.0) BTreeMap<BridgeEpoch, EpochState>::clone::clone_subtree layout: u64 keys, 48-byte values {L1Map<[u8; 32], "
+               "V2> at +0, 12-byte time (i32, u32, u32) at +0x20} [layout-equivalent stand-in K = BE(u64), V = ES {v: L1Map<[u8; 32], VS>, "
+               "t: Tm {d: i32, s: u32, f: u32}} after the EpochState of RE-001-node115-p06-epochstate-collect; inner clones and drops are calls]",
+         anchor_note="drop callees carry the registered alt_state_decode EpochState / BTreeMap<BridgeEpoch, EpochState> labels (0x51c1a00, "
+                     "0x51b2b80); inner clone_subtree 0x523c910 and VecDeque clone 0x5842a30 (both registered)"),
 ]
 
 

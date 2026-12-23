@@ -37,8 +37,13 @@ Static only: the captured binary is read, never executed. Raw log of every numbe
   VecDeque 0x5849e20 / 0x5848700). Stand-ins W8 {o: Result<[u64; 4], ()>, a: L1Map<[u64; 4], P2>} and
   W8b {o: Result<[u64; 4], ()>, a: L1Map<[u32; 8], P2>}. In scratch builds (not in offline.log) the inner map key type
   and the set of other instances in the probe changed only the register allocation of the first loop (rbp / r13
-  swapped, 214 and 424 differing bytes); the committed probe is one in which all thirteen windows compare equal, so
+  swapped, 214 and 424 differing bytes); the committed probe is one in which all fourteen windows compare equal, so
   the inner key types are probe choices, not recovered types.
+- 0x52346e0 (1,625 B): u64 keys and 48-byte values (leaf 0x278) {L1Map<[u8; 32], V2> at +0, a 12-byte (i32, u32, u32) time at
+  +0x20}; the unwind drops it calls carry registered alt_state_decode EpochState labels (0x51c1a00, 0x51b2b80), so this is
+  the BridgeEpoch -> EpochState map layout. Stand-in ES {v: L1Map<[u8; 32], VS>, t: Tm} with the ValidatorState and Time
+  layouts of RE-001-node115-p06-epochstate-collect and key BE(u64). The probe's inner clone_subtree of L1Map<[u8; 32], VS>
+  (1,859 B) also compares equal with 0x523c910 and 0x39221a0, both registered elsewhere (not claimed here).
 - owners.tsv.gz: all six are lead sysroot:alloc (library-location); their callers are sysroot generics as well.
 - probe/ (src/main.rs) declares stand-ins with these layouts: `L1Map<K, V>` as in RE-010-i3919-exchange-l1map-row-clones
   (ring or tree, tag in the ring capacity), `P2 { a: L1Map<u64, u64>, b: L1Map<u64, [u64; 3]> }` and
@@ -49,8 +54,8 @@ Static only: the captured binary is read, never executed. Raw log of every numbe
   v0 symbols) gives a 1,125-byte clone_subtree for `<P2, ()>`, a 1,522-byte one for `<u64, V40>` and a 1,771-byte
   one for `<u64, V72>`.
   build.py --register: each compares relocation-qualified (every byte outside relocation fields equal) with
-  exactly the copies above and no other FDE of that length: 13 windows, 20,436 bytes, 18,547 raw-equal (8 of them,
-  11,086 bytes, were registered by this packet before VB was added; 0x5227db0 next, then the four above).
+  exactly the copies above and no other FDE of that length: 14 windows, 22,061 bytes, 20,022 raw-equal (8 of them,
+  11,086 bytes, were registered by this packet before VB was added; 0x5227db0 next, then the four above, then 0x52346e0).
 - Relocation destinations (windows.json) resolve to FDE starts. Inside every copy each compiled symbol reaches one
   address and each copy reaches its own clone / drop copies; the outer copies reach their inner clone_subtree
   (test_inner_clone_subtree_binding).

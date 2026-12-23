@@ -1,16 +1,16 @@
-RE-001 L1Map set clone_subtree: raw log (2026-12-23, rerun with the vb, a20_v40, a32_v72, a32_w8 and a64_w8b probes)
+RE-001 L1Map set clone_subtree: raw log (2026-12-23, rerun with the vb, a20_v40, a32_v72, a32_w8, a64_w8b and epoch probes)
 $ rustc +1.95.0 -V
 rustc 1.95.0 (59807616e 2026-04-14)
 $ sha256sum artifacts/node/115/hl-node
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
 $ python3 research/work-items/RE-001-node115-alloc-l1map-set-clone-subtree/build.py --build
-    Finished `release` profile [optimized] target(s) in 49.09s
-bodies 8 bytes 13768 lengths {'clone_subtree_p2': 1125, 'clone_subtree_v40': 1522, 'clone_subtree_v72': 1771, 'clone_subtree_vb': 1674, 'clone_subtree_a20_v40': 1674, 'clone_subtree_a32_v72': 1961, 'clone_subtree_a32_w8': 1958, 'clone_subtree_a64_w8b': 2083}
+    Finished `release` profile [optimized] target(s) in 50.64s
+bodies 9 bytes 15393 lengths {'clone_subtree_p2': 1125, 'clone_subtree_v40': 1522, 'clone_subtree_v72': 1771, 'clone_subtree_vb': 1674, 'clone_subtree_a20_v40': 1674, 'clone_subtree_a32_v72': 1961, 'clone_subtree_a32_w8': 1958, 'clone_subtree_a64_w8b': 2083, 'clone_subtree_epoch': 1625}
 $ python3 research/work-items/RE-001-node115-alloc-l1map-set-clone-subtree/build.py --register
 {
- "windows": 13,
- "bytes": 20436,
- "raw_equal_bytes": 18547,
+ "windows": 14,
+ "bytes": 22061,
+ "raw_equal_bytes": 20022,
  "by_probe": {
   "clone_subtree_p2": 4,
   "clone_subtree_v40": 2,
@@ -19,15 +19,16 @@ $ python3 research/work-items/RE-001-node115-alloc-l1map-set-clone-subtree/build
   "clone_subtree_a20_v40": 1,
   "clone_subtree_a32_v72": 1,
   "clone_subtree_a32_w8": 1,
-  "clone_subtree_a64_w8b": 1
+  "clone_subtree_a64_w8b": 1,
+  "clone_subtree_epoch": 1
  },
  "already_registered_controls": 0
 }
 $ python3 research/work-items/RE-001-node115-alloc-l1map-set-clone-subtree/build.py --units-control   (codegen-units 1 negative control)
-    Finished `release` profile [optimized] target(s) in 50.68s
+    Finished `release` profile [optimized] target(s) in 46.58s
 probe clone_subtree_p2: 0 symbols match ('13clone_subtree', '2P2uNtNt')
 $ overlaps.py
-149363 windows 0 overlaps
+149364 windows 0 overlaps
 $ python3 tools/run_tests.py --only tests/test_alloc_l1map_set_clone_subtree_115.py
 
 [1/1] test_alloc_l1map_set_clone_subtree_115.py
@@ -37,7 +38,7 @@ test_pins (test_alloc_l1map_set_clone_subtree_115.AllocL1mapSetCloneSubtree.test
 test_recompare_and_negative_control (test_alloc_l1map_set_clone_subtree_115.AllocL1mapSetCloneSubtree.test_recompare_and_negative_control) ... ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 2.584s
+Ran 4 tests in 2.759s
 
 OK
 
