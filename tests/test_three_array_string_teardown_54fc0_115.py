@@ -152,3 +152,27 @@ def test_holder_must_carry_exactly_a_b_c_fields():
         else:
             raise AssertionError(label + " did not raise")
     assert run_teardown(empty_holder()) == []
+
+def test_buffer_capacity_must_cover_elements_1845():
+    # capacity_bytes is the allocation for 32-byte elements: a
+    # partial element or a buffer smaller than its elements
+    # freed storage that could never have held them.
+    for vector in [(True, [(True, 10)], 16),
+                   (True, [(False, 0), (False, 0)], 48),
+                   (True, [], 48),
+                   (True, [(True, 10), (True, 10)], 32)]:
+        holder = empty_holder()
+        holder["A"] = vector
+        try:
+            run_teardown(holder)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "uncovering capacity_bytes accepted: %r" % (vector,))
+    holder = empty_holder()
+    holder["A"] = (True, [(True, 10)], 32)
+    holder["B"] = (True, [], 96)
+    assert run_teardown(holder) == [
+        ("elem", "A", 0, 11), ("buffer", "A", 32),
+        ("buffer", "B", 96)]
