@@ -78,10 +78,10 @@ class Case:
 
 
 def _pinned(name, expected):
-    # MONTHS/WEEKDAYS/LONG_MONTHS are the scan name tables
-    # and I64_MAX the number/nanosecond ceiling: dropped,
-    # Sep/sun spelled invalid, September crashed raw, or
-    # every scanned number spelled out of range.
+    # MONTHS/WEEKDAYS/LONG_MONTHS are the scan name tables:
+    # dropped, Sep/sun spelled invalid or September crashed raw.
+    # I64_MAX is not pinned, because Wrong.number rebinds it on
+    # purpose to show that the cases notice a wrong ceiling.
     if type(globals().get(name)) is not type(expected) or \
             globals().get(name) != expected:
         raise ValueError("%s constant is not the pinned value" % name)
@@ -117,7 +117,6 @@ class Spec:
 
     def number(self, case):
         _require_fields('I64_MAX', 'INVALID', 'OUT_OF_RANGE', 'TOO_SHORT')
-        _pinned('I64_MAX', 9223372036854775807)
         data, low, high = case.data, case.a, case.b
         size = len(data)
         if low > high:
@@ -150,7 +149,6 @@ class Spec:
 
     def nano(self, case):
         _require_fields('I64_MAX', 'INVALID', 'OUT_OF_RANGE', 'TOO_SHORT')
-        _pinned('I64_MAX', 9223372036854775807)
         data, digits = case.data, case.a
         size = len(data)
         if size < digits:

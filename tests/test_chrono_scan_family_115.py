@@ -183,10 +183,9 @@ class PinnedConstants2215Test(unittest.TestCase):
     def test_tampered_pinned_constants_refused_2215(self):
         # MONTHS=() spelled Sep invalid, WEEKDAYS=() spelled
         # sun invalid, LONG_MONTHS=() crashed September raw
-        # with IndexError, I64_MAX=0 spelled 1 out of range.
-        saved = (tool.MONTHS, tool.WEEKDAYS, tool.LONG_MONTHS,
-                 tool.I64_MAX)
-        fields = ('MONTHS', 'WEEKDAYS', 'LONG_MONTHS', 'I64_MAX')
+        # with IndexError.
+        saved = (tool.MONTHS, tool.WEEKDAYS, tool.LONG_MONTHS)
+        fields = ('MONTHS', 'WEEKDAYS', 'LONG_MONTHS')
         try:
             for field, bad, call in (
                     ('MONTHS', (), lambda: tool.Spec().month(
@@ -194,9 +193,7 @@ class PinnedConstants2215Test(unittest.TestCase):
                     ('WEEKDAYS', (), lambda: tool.Spec().weekday(
                         tool.Case(tool.WEEKDAY, b'sun'))),
                     ('LONG_MONTHS', (), lambda: tool.Spec().long_month(
-                        tool.Case(tool.LONG_MONTH, b'September'))),
-                    ('I64_MAX', 0, lambda: tool.Spec().number(
-                        tool.Case(tool.NUMBER, b'1', 1, 1)))):
+                        tool.Case(tool.LONG_MONTH, b'September')))):
                 setattr(tool, field, bad)
                 try:
                     with self.assertRaisesRegex(
@@ -205,8 +202,7 @@ class PinnedConstants2215Test(unittest.TestCase):
                 finally:
                     setattr(tool, field, saved[fields.index(field)])
         finally:
-            (tool.MONTHS, tool.WEEKDAYS, tool.LONG_MONTHS,
-             tool.I64_MAX) = saved
+            tool.MONTHS, tool.WEEKDAYS, tool.LONG_MONTHS = saved
         spec = tool.Spec()
         self.assertEqual(spec.month(
             tool.Case(tool.MONTH, b'Sep'))[1][0x10], 8)
