@@ -1853,6 +1853,16 @@ def equivalent_reason(address, kind, outcome_map):
 
 
 def build(out, counts, sample):
+    if type(out) not in (pathlib.PosixPath, pathlib.WindowsPath) or str(out) == ".":
+        raise EvidenceError("build requires an exact out path operand")
+    try:
+        str(out).encode("utf-8")
+    except UnicodeEncodeError:
+        raise EvidenceError("build requires an exact out path operand")
+    if type(counts) not in (list, tuple) or any(type(count) is not int or count < 0 for count in counts):
+        raise EvidenceError("build requires an exact counts operand")
+    if type(sample) is not int or sample < 1:
+        raise EvidenceError("build requires an exact sample operand")
     image = load_image()
     out.mkdir(parents=True, exist_ok=True)
     harness = Harness(image)
@@ -1936,6 +1946,14 @@ SAMPLE = 3
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+        raise EvidenceError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise EvidenceError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", required=True, type=pathlib.Path)
     args = parser.parse_args(argv)
