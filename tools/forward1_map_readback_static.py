@@ -461,14 +461,16 @@ def resolve_slot(body, base, va, length):
     _require_exact_body(body)
     _require_qword('base', base)
     _require_qword('va', va)
-    if type(length) is not int or length < 6:
+    if type(length) is not int or length != 6:
         raise ValueError(
-            'slot instruction length must be an exact int >= 6')
+            'slot instruction length must be the exact int 6')
     offset = va - base
     require(0 <= offset and offset + length <= len(body),
             'slot instruction is outside the exact body')
     require(body[offset] == 0xFF,
             'slot instruction opcode changed')
+    require(body[offset + 1] in (0x15, 0x25),
+            'slot instruction is not a RIP-relative disp32 slot')
     disp = struct.unpack_from('<i', body, offset + length - 4)[0]
     target = va + length + disp
     _require_qword('slot target', target)
