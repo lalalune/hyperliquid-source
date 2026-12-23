@@ -29,7 +29,8 @@ class BlockEventDrain(unittest.TestCase):
         self.assertEqual([(w['start'], w['end']) for w in self.doc['windows']],
                          [(0x51affa0, 0x51b04b3), (0x51b0ea0, 0x51b13a3), (0x51b2500, 0x51b2a13), (0x51b3c20, 0x51b4123),
                           (0x51ca170, 0x51ca4d8), (0x51ca4e0, 0x51ca7c4), (0x51ca7d0, 0x51cab05), (0x51cab10, 0x51cae90),
-                          (0x51cae90, 0x51cb28f), (0x51ce9b0, 0x51cee15), (0x51cee20, 0x51cf35c), (START, 0x51fe96d)])
+                          (0x51cae90, 0x51cb28f), (0x51ce9b0, 0x51cee15), (0x51cee20, 0x51cf35c),
+                          (0x51f9c70, 0x51fa79a), (START, 0x51fe96d)])
 
     def test_send_element_widths(self):
         # The by-block arm scales the length by the element size: imul reg, reg, size, or 5 * 64 for the fill.
@@ -51,6 +52,13 @@ class BlockEventDrain(unittest.TestCase):
             raw = self.target.read(site, 6)
             self.assertEqual(raw[:2], b'\xff\x25')
             self.assertEqual(self.target.rel[site + 6 + struct.unpack('<i', raw[2:])[0]], entry)
+
+    def test_dispatcher_slots(self):
+        # The perpetual markets' dispatcher: book diff, order, TWAP, three slots that only release, then one side of a match.
+        code = self.target.read(0x51f9c70, 0x2e)
+        table = 0x51f9c70 + 0x2e + struct.unpack('<i', code[0x2a:0x2e])[0]
+        self.assertEqual([table + d - 0x51f9c70 for d in struct.unpack('<7i', self.target.read(table, 28))],
+                         [0x226, 0x320, 0x50, 0x37, 0x37, 0x37, 0x71])
 
     def test_record_drop_slots(self):
         # tag - 2 selects the slot, words 0 and 1 the last one: return, order change, text, vector, then the plain matches
