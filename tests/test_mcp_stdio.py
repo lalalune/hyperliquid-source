@@ -1,5 +1,7 @@
 """Transport tests use real subprocess pipes, without a REA/Ghidra fixture."""
+import io
 import json
+import math
 from pathlib import Path
 import subprocess
 import sys
@@ -86,6 +88,20 @@ class PipeTests(unittest.TestCase):
         _, reader = self.start("print('{\"id\":1}')")
         with self.assertRaisesRegex(RuntimeError, 'neither result nor error'):
             reader.receive(1, 5)
+
+    def test_timeout_must_be_a_finite_exact_number(self):
+        # Deadline-bound reads: bool aliased 1, str crashed raw, and
+        # NaN/infinity spell no deadline (infinity waits forever).
+        for bad in (True, '5', None, math.nan, math.inf, -math.inf):
+            reader = JsonLineReader(
+                io.BytesIO(b'{"id":1,"result":7}\n'))
+            with self.assertRaisesRegex(
+                    ValueError, 'finite exact number'):
+                reader.receive(1, bad)
+            reader.join()
+        reader = JsonLineReader(io.BytesIO(b'{"id":1,"result":7}\n'))
+        self.assertEqual(reader.receive(1, 5), 7)
+        reader.join()
 
     def test_server_error_is_not_a_success(self):
         _, reader = self.start("print('{\"id\":1,\"error\":{\"code\":-1}}')")
