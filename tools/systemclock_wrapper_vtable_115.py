@@ -420,14 +420,15 @@ class EmulatedSystemClock(SystemClockWrapper):
     extra state is the emulated offset at +0x40, the sleep counter
     at +0x38, the CPU counter at +0x3c and the flags at +0x48/+0x49."""
 
-    def __init__(self, target=None):
+    def __init__(self, target=None, base_epoch_seconds=0):
         super().__init__(target)
         self.name = "TimeEmulatedSystemClock"
-        self.emulated_offset = 0  # +0x40
-        self.sleep_count = 0  # +0x38
-        self.cpu_count = 0  # +0x3c
+        self.base_epoch_seconds = base_epoch_seconds  # +0x30
+        self.emulated_offset = 0  # +0x40 (microseconds)
+        self.sleep_count = 0  # +0x38 (u32)
+        self.cpu_count = 0  # +0x3c (u32)
         self.frozen = False  # flag +0x48: emulated time is frozen
-        self.sleep_advances = False  # flag +0x49
+        self.sleep_advances = False  # flag +0x49: skip real sleep and advance +0x40
         self.vtable.update({
             14: lambda: self.name,
             19: self._emu_now_micros,
@@ -441,45 +442,59 @@ class EmulatedSystemClock(SystemClockWrapper):
             self.slot_fn[slot] = entry
 
     def _emu_now_micros(self):
-        """Slot 19: flag +0x48 set -> return *(node+0x40); else the
-        wrapped slot 19 plus *(node+0x40)."""
+        """Slot 19 (0x60259e0): flag +0x48 set -> return *(node+0x40);
+        else the wrapped slot 19 plus *(node+0x40)."""
         if self.frozen:
             return self.emulated_offset
         return self.target.call_slot(19) + self.emulated_offset
 
     def _emu_now_nanos(self):
-        """Slot 20: same, but the offset is scaled by 1000."""
+        """Slot 20 (0x60259a0): same, but the offset is scaled by 1000."""
         if self.frozen:
             return self.emulated_offset * 1000
         return self.target.call_slot(20) + self.emulated_offset * 1000
 
     def _emu_cpu_micros(self):
-        """Slot 21: lock addl $1, +0x3c, then forward to wrapped
-        slot 21."""
-        self.cpu_count += 1
+        """Slot 21 (0x6025a30): lock addl $1, +0x3c (32-bit), then
+        forward to wrapped slot 21."""
+        self.cpu_count = (self.cpu_count + 1) & 0xFFFFFFFF
         return self.target.call_slot(21)
 
     def _emu_cpu_nanos(self):
-        """Slot 22: lock addl $1, +0x3c, then forward to wrapped
-        slot 22."""
-        self.cpu_count += 1
+        """Slot 22 (0x6025a10): lock addl $1, +0x3c (32-bit), then
+        forward to wrapped slot 22."""
+        self.cpu_count = (self.cpu_count + 1) & 0xFFFFFFFF
         return self.target.call_slot(22)
 
     def _emu_sleep(self, micros):
-        """Slot 23: lock addl $1, +0x38 and lock add %rax, +0x40
-        (the slept time accumulates into the emulated offset), then
-        the wrapped slot 23 runs. The +0x48/+0x49 flags are also
-        read here; their exact role in Sleep is open, so the model
-        accumulates unconditionally and records the flags as an
-        open unknown."""
-        self.sleep_count += 1
-        self.emulated_offset += micros
+        """Slot 23 (0x6025b40): lock addl $1, +0x38 (32-bit).
+        When flag +0x49 (sleep_advances) or +0x48 (frozen) is nonzero,
+        sign-extend 32-bit micros (movslq %esi,%rax at 0x6025b70) and
+        lock add %rax, +0x40. Then check +0x49 again (0x6025b78): if
+        +0x49 is nonzero, return without calling wrapped slot 23;
+        otherwise tail-call wrapped slot 23."""
+        self.sleep_count = (self.sleep_count + 1) & 0xFFFFFFFF
+        if self.sleep_advances or self.frozen:
+            # movslq %esi,%rax sign-extends 32-bit int micros to 64-bit.
+            s32 = ((micros + 0x80000000) & 0xFFFFFFFF) - 0x80000000
+            self.emulated_offset += s32
+        if self.sleep_advances:
+            return None
         return self.target.call_slot(23, micros)
 
     def _emu_get_current_time(self):
-        """Slot 24: the emulated GetCurrentTime (315 B); it reads
-        the emulated offset and the flags the same way slot 19
-        does and otherwise follows the wrapped slot 24."""
+        """Slot 24 (0x6025eb0): when flag +0x48 (frozen) is nonzero,
+        load base seconds from *(this+0x30) (0x6025ef1); otherwise
+        call wrapped slot 24. On OK status (0x6025f92..0x6025fae),
+        add signed truncating quotient *(this+0x40) / 1_000_000
+        (magic multiplier 0x431bde82d7b634db, sar $0x12) to the
+        seconds value."""
         if self.frozen:
-            return self.emulated_offset
-        return self.target.call_slot(24) + self.emulated_offset
+            base = self.base_epoch_seconds
+        else:
+            base = self.target.call_slot(24)
+        # Signed trunc-toward-zero division by 1_000_000 matching
+        # 0x6025f92..0x6025fab (imul 0x431bde82d7b634db; sar $18; sub sign).
+        off = self.emulated_offset
+        delta_sec = (off // 1_000_000) if off >= 0 else -((-off) // 1_000_000)
+        return base + delta_sec
