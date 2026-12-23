@@ -57,9 +57,9 @@ class InfoApiDataObjects115Test(unittest.TestCase):
         self.assertEqual(got['mismatches'], [])
         new = {(g['kind'], g['verdict']): g for g in got['groups'] if g['status'] == 'new'}
         vt = new[('Rust vtable', 'callee')]
-        self.assertEqual((vt['objects'], vt['bytes'], vt['plain_bytes_rechecked'], vt['pointer_slots']), (48, 1536, 768, 96))
-        self.assertEqual(vt['pointer_slots_at_registered_window_start'], 96)
-        self.assertEqual(sum(g['bytes'] for k, g in new.items() if k[1] == 'equal'), 150)
+        self.assertEqual((vt['objects'], vt['bytes'], vt['plain_bytes_rechecked'], vt['pointer_slots']), (51, 1632, 816, 102))
+        self.assertEqual(vt['pointer_slots_at_registered_window_start'], 101)
+        self.assertEqual(sum(g['bytes'] for k, g in new.items() if k[1] == 'equal'), 3092)
         data = json.loads((PKT / 'harness_rerun.json').read_text())
         data['objects'][0]['compiled_normal_sha256'] = '0' * 64
         with tempfile.NamedTemporaryFile('w', suffix='.json') as fh:

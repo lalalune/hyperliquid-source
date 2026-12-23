@@ -1,0 +1,24 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/packet.py
+2 functions, 1389 bytes, 1253 raw-equal, from 2 compiled bodies
+operands: 5 constants and jump tables equal, 37 recorded only
+callee sizes: 15 equal, 1 different
+negative controls rejected: 4/4
+$ python3 research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/packet.py --rebuild BUILD
+31017 functions compiled, 2 of 6 targets matched, missing: ['0x2d110d0', '0x2f1b5f0', '0x2f1b8e0', '0x2f1e760']
+rebuilt bodies equal the stored ones
+2 functions, 1389 bytes, 1253 raw-equal, from 2 compiled bodies
+operands: 5 constants and jump tables equal, 37 recorded only
+callee sizes: 15 equal, 1 different
+negative controls rejected: 4/4
+$ python3 research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/packet.py --rebuild BUILD --plain   (control: itoa 1.0.19)
+31020 functions compiled, 1 of 6 targets matched, missing: ['0x2d110d0', '0x2f1b5f0', '0x2f1b8e0', '0x2f1c480', '0x2f1e760']
+compiled sizes, serialize_entry: [177, 195, 196, 201, 210, 238, 241, 265, 290, 354, 421, 424]
+compiled sizes, append: [995]
+compiled sizes, serialize_u64: []
+$ overlaps.py | grep -v data-windows   (byte-window overlaps; pre-existing data-window overlaps on main omitted)
+200067 windows 0 overlaps
+exit: done

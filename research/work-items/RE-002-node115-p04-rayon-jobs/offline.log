@@ -1,0 +1,12 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-002-node115-p04-rayon-jobs/census.py --build $TMPDIR/rj/a && python3 -B research/work-items/RE-002-node115-p04-rayon-jobs/census.py --build $TMPDIR/rj/b
+built codegen-units 16 objects 55
+built codegen-units 4 objects 43
+built codegen-units 16 objects 55
+built codegen-units 4 objects 43
+$ python3 -B research/work-items/RE-002-node115-p04-rayon-jobs/census.py --write $TMPDIR/rj/a $TMPDIR/rj/b   (on origin/main 08c5d38d43)
+2 identical builds; excluded {}
+verified {"fdes": 3, "bytes": 2508, "raw_equal_bytes": 2340, "shapes": 1, "by_crate": {"rayon_core": [3, 2508]}}
+$ python3 -B research/work-items/RE-002-node115-p04-rayon-jobs/census.py
+verified {"fdes": 3, "bytes": 2508, "raw_equal_bytes": 2340, "shapes": 1, "by_crate": {"rayon_core": [3, 2508]}}

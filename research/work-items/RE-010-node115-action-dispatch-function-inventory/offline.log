@@ -1,18 +1,18 @@
 $ git rev-parse --short HEAD
-94668045e8
+a928db3458
 $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 697,
-   "bytes": 697827,
-   "compared": 697,
-   "raw_equal": 36,
-   "compared_bytes": 697827
+   "functions": 703,
+   "bytes": 702540,
+   "compared": 702,
+   "raw_equal": 37,
+   "compared_bytes": 701211
   },
   "C private-callee": {
-   "functions": 42,
-   "bytes": 45161,
+   "functions": 39,
+   "bytes": 42817,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -32,8 +32,8 @@ $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/
    "compared_bytes": 0
   },
   "open only-action-dispatch-callers": {
-   "functions": 18,
-   "bytes": 39705,
+   "functions": 16,
+   "bytes": 38223,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -47,21 +47,21 @@ $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/
   }
  },
  "total_function_windows": {
-  "functions": 776,
-  "bytes": 842243,
-  "compared": 697,
-  "raw_equal": 36,
-  "normalized_only": 661,
+  "functions": 779,
+  "bytes": 844612,
+  "compared": 702,
+  "raw_equal": 37,
+  "normalized_only": 665,
   "differs_outside_relocations": 0,
-  "compared_bytes": 697827
+  "compared_bytes": 701211
  }
 }
 $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/verify.py
 {
- "rows": 798,
+ "rows": 799,
  "counted": {
-  "functions": 776,
-  "bytes": 842243
+  "functions": 779,
+  "bytes": 844612
  },
  "failures": [],
  "failure_count": 0,
@@ -139,16 +139,17 @@ issue 3924 items
   0x2962aa0 not in inventory | unregistered
   0x296e2b0 not in inventory | unregistered
   0x2a2ffe0 not in inventory | unregistered
-A windows whose owners.tsv owner is not action-dispatch 50 32655
+A windows whose owners.tsv owner is not action-dispatch 55 36039
   14 5292 ('lead', 'component:abci')
-  11 9974 ('unknown', '')
+  13 11362 ('unknown', '')
   10 6321 ('lead', 'component:exchange')
   5 3628 ('lead', 'component:assets')
+  3 1303 ('lead', 'component:action-wire')
   3 1848 ('lead', 'crate:indexmap')
   2 3072 ('lead', 'crate:serde_core')
   2 686 ('lead', 'component:orderbook')
   1 249 ('lead', 'component:node-runtime')
-  1 130 ('lead', 'component:action-wire')
+  1 823 ('lead', 'component:foundation')
   1 1455 ('proved', 'sysroot:alloc')
 router-entry functions registered under another owner 23 21148
   9 8727 action-wire

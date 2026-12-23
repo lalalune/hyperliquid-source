@@ -31,18 +31,26 @@ function (rule `got`).
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 697 | 697,827 | 697: 36 raw-equal, 661 equal outside relocations |
+| A registered | 703 | 702,540 | 702: 37 raw-equal, 665 equal outside relocations |
 | B own-location | 0 | 0 | 0 |
 | M owner-inventory | 37 | 99,255 | 0 |
-| C private callee | 42 | 45,161 | 0 |
-| **Counted** | **776** | **842,243** | **697** |
+| C private callee | 39 | 42,817 | 0 |
+| **Counted** | **779** | **844,612** | **702** |
 | library, only action-dispatch callers | 2 | 1,544 | not counted |
-| open, sysroot Locations only | 18 | 39,705 | not counted |
+| open, sysroot Locations only | 16 | 38,223 | not counted |
 | open, router caller elsewhere | 2 | 32,654 | not counted |
 
-`total_function_windows` for action-dispatch is 776: 36 raw-equal, 661 equal only outside relocations, 0 differing
-outside relocations, 79 not compared in the committed catalogue (37 M, 42 C). `research/progress.json` stores 36 and
-661, the compared A counts of this table.
+`total_function_windows` for action-dispatch is 779: 37 raw-equal, 665 equal only outside relocations, 0 differing
+outside relocations, 77 not compared in the committed catalogue (1 A extent-mismatch row 0x4210fa0, 37 M, 39 C).
+`research/progress.json` stores 37 and 665, the compared A counts of this table.
+
+Seventh refresh of 2026-12-23, on main `a928db3458` (offline.log): 776 + 3 = 779. Joined A from C: 0x36c3030
+(delay selector), 0x4210fa0 (pending guard; registered as an extent-mismatch row, so not compared), 0x4ddd750
+(display hybrid remove). Joined A from open: 0x25e3c50 (net child groups, 981 B, +1 to the total). New A rows:
+dcopies 0x55be990 / 0x55bec50 (694 B each, body of the two-map wrapper 0x2c506f0; callers 0x54ce5a0 / 0x55b2720 and
+0x54cd990 / 0x55aca20, the other-router copies of its callers 0x2bf1e90 / 0x2c47660, which are reached only from
+action-dispatch handlers such as hip3_deploy 0x29467e0). Left the open set: 0x51d7a30 (sysroot:alloc, registered
+elsewhere).
 
 Sixth refresh of 2026-12-23, on main `94668045e8` (offline.log): total unchanged at 776 / 842,243 B. The catalogue now
 compares all 697 A windows (was 691; the 6 windows registered after the previous catalogue run are in it), and one

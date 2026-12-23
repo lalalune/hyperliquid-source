@@ -1,0 +1,409 @@
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+[exit 0]
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+[exit 0]
++ diff research/work-items/RE-002-node115-revm-bytecode-default/Cargo.lock research/work-items/RE-001-node115-rust-core-p02-bytecode-debug/Cargo.lock
+7c7
+< version = "1.8.1"
+---
+> version = "1.7.3"
+9c9
+< checksum = "bd254868e6760bcd7f113827296e1e8a0172c3c54940b84f0e206713c233891c"
+---
+> checksum = "d5e9dbd49258ac3ab893a481d46be29b58be7f734dcac46cd80b6b13ee36566c"
+22a23
+>  "paste",
+511c512
+< version = "1.20.0"
+---
+> version = "1.14.1"
+513c514
+< checksum = "dec64a10a1f3012c9950a1759c99e09444a61087441a9b1ced0039c21365f859"
+---
+> checksum = "83e22e0ed40b96a48d3db274f72fd365bd78f67af39b6bbd47e8a15e1c6207ff"
+516c517,518
+<  "cpufeatures 0.3.2",
+---
+>  "cpufeatures 0.2.17",
+>  "hex",
+518c520
+<  "serde_core",
+---
+>  "serde",
+1711c1713
+< name = "revm_bytecode_default_probe"
+---
+> name = "revm_bytecode_debug_probe"
+[exit 1]
++ diff research/work-items/RE-002-node115-revm-bytecode-default/uses/src/lib.rs research/work-items/RE-001-node115-rust-core-p02-bytecode-debug/uses/src/lib.rs
+8a9
+>     println!("{:?}", a);
+[exit 1]
++ bash research/work-items/RE-001-node115-rust-core-p02-bytecode-debug/build.sh work/p02-bcd-a
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling typenum v1.20.1
+   Compiling cpufeatures v0.3.2
+   Compiling unicode-segmentation v1.14.0
+   Compiling cfg-if v1.0.5
+   Compiling syn v2.0.119
+   Compiling convert_case v0.10.0
+   Compiling hybrid-array v0.4.16
+   Compiling bytes v1.11.1
+   Compiling block-buffer v0.12.2
+   Compiling crypto-common v0.2.2
+   Compiling paste v1.0.15
+   Compiling siphasher v1.0.5
+   Compiling ruint v1.21.1
+   Compiling foldhash v0.2.0
+   Compiling unicode-xid v0.2.6
+   Compiling hashbrown v0.17.2
+   Compiling digest v0.11.3
+   Compiling phf_shared v0.13.1
+   Compiling alloy-rlp v0.3.17
+   Compiling keccak v0.2.4
+   Compiling radium v0.7.0
+   Compiling fastrand v2.5.0
+   Compiling cpufeatures v0.2.17
+   Compiling ruint-macro v1.2.1
+   Compiling equivalent v1.0.3
+   Compiling indexmap v2.15.0
+   Compiling const-hex v1.14.1
+   Compiling phf_generator v0.13.1
+   Compiling sha3 v0.11.0
+   Compiling itoa v1.0.19
+   Compiling tap v1.0.1
+   Compiling wyz v0.5.1
+   Compiling funty v2.0.0
+   Compiling once_cell v1.21.4
+   Compiling jem_abi v0.0.0 (/home/user/w/rust-core-p02/research/work-items/RE-002-node115-deps-wave-join/jem)
+   Compiling derive_more-impl v2.1.1
+   Compiling phf_macros v0.13.1
+   Compiling bitvec v1.1.1
+   Compiling phf v0.13.1
+   Compiling derive_more v2.1.1
+   Compiling alloy-primitives v1.7.3
+   Compiling revm-primitives v41.0.0
+   Compiling revm-bytecode v41.0.0
+   Compiling uses v0.0.0 (/home/user/w/rust-core-p02/research/work-items/RE-001-node115-rust-core-p02-bytecode-debug/uses)
+   Compiling revm_bytecode_debug_probe v0.0.0 (/home/user/w/rust-core-p02/research/work-items/RE-001-node115-rust-core-p02-bytecode-debug)
+    Finished `release` profile [optimized] target(s) in 13.41s
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling typenum v1.20.1
+   Compiling cpufeatures v0.3.2
+   Compiling unicode-segmentation v1.14.0
+   Compiling cfg-if v1.0.5
+   Compiling syn v2.0.119
+   Compiling hybrid-array v0.4.16
+   Compiling convert_case v0.10.0
+   Compiling bytes v1.11.1
+   Compiling block-buffer v0.12.2
+   Compiling crypto-common v0.2.2
+   Compiling ruint v1.21.1
+   Compiling foldhash v0.2.0
+   Compiling paste v1.0.15
+   Compiling siphasher v1.0.5
+   Compiling unicode-xid v0.2.6
+   Compiling phf_shared v0.13.1
+   Compiling digest v0.11.3
+   Compiling hashbrown v0.17.2
+   Compiling alloy-rlp v0.3.17
+   Compiling keccak v0.2.4
+   Compiling ruint-macro v1.2.1
+   Compiling fastrand v2.5.0
+   Compiling radium v0.7.0
+   Compiling equivalent v1.0.3
+   Compiling cpufeatures v0.2.17
+   Compiling const-hex v1.14.1
+   Compiling indexmap v2.15.0
+   Compiling phf_generator v0.13.1
+   Compiling sha3 v0.11.0
+   Compiling itoa v1.0.19
+   Compiling tap v1.0.1
+   Compiling wyz v0.5.1
+   Compiling funty v2.0.0
+   Compiling once_cell v1.21.4
+   Compiling bitvec v1.1.1
+   Compiling jem_abi v0.0.0 (/home/user/w/rust-core-p02/research/work-items/RE-002-node115-deps-wave-join/jem)
+   Compiling derive_more-impl v2.1.1
+   Compiling phf_macros v0.13.1
+   Compiling phf v0.13.1
+   Compiling derive_more v2.1.1
+   Compiling alloy-primitives v1.7.3
+   Compiling revm-primitives v41.0.0
+   Compiling revm-bytecode v41.0.0
+   Compiling uses v0.0.0 (/home/user/w/rust-core-p02/research/work-items/RE-001-node115-rust-core-p02-bytecode-debug/uses)
+   Compiling revm_bytecode_debug_probe v0.0.0 (/home/user/w/rust-core-p02/research/work-items/RE-001-node115-rust-core-p02-bytecode-debug)
+    Finished `release` profile [optimized] target(s) in 11.46s
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling typenum v1.20.1
+   Compiling cpufeatures v0.3.2
+   Compiling cfg-if v1.0.5
+   Compiling unicode-segmentation v1.14.0
+   Compiling convert_case v0.10.0
+   Compiling syn v2.0.119
+   Compiling hybrid-array v0.4.16
+   Compiling paste v1.0.15
+   Compiling unicode-xid v0.2.6
+   Compiling foldhash v0.2.0
+   Compiling block-buffer v0.12.2
+   Compiling crypto-common v0.2.2
+   Compiling ruint v1.21.1
+   Compiling bytes v1.11.1
+   Compiling siphasher v1.0.5
+   Compiling alloy-rlp v0.3.17
+   Compiling phf_shared v0.13.1
+   Compiling digest v0.11.3
+   Compiling hashbrown v0.17.2
+   Compiling keccak v0.2.4
+   Compiling cpufeatures v0.2.17
+   Compiling ruint-macro v1.2.1
+   Compiling radium v0.7.0
+   Compiling fastrand v2.5.0
+   Compiling equivalent v1.0.3
+   Compiling phf_generator v0.13.1
+   Compiling indexmap v2.15.0
+   Compiling const-hex v1.14.1
+   Compiling sha3 v0.11.0
+   Compiling itoa v1.0.19
+   Compiling tap v1.0.1
+   Compiling wyz v0.5.1
+   Compiling funty v2.0.0
+   Compiling once_cell v1.21.4
+   Compiling jem_abi v0.0.0 (/home/user/w/rust-core-p02/research/work-items/RE-002-node115-deps-wave-join/jem)
+   Compiling bitvec v1.1.1
+   Compiling derive_more-impl v2.1.1
+   Compiling phf_macros v0.13.1
+   Compiling phf v0.13.1
+   Compiling derive_more v2.1.1
+   Compiling alloy-primitives v1.7.3
+   Compiling revm-primitives v41.0.0
+   Compiling revm-bytecode v41.0.0
+   Compiling uses v0.0.0 (/home/user/w/rust-core-p02/research/work-items/RE-001-node115-rust-core-p02-bytecode-debug/uses)
+   Compiling revm_bytecode_debug_probe v0.0.0 (/home/user/w/rust-core-p02/research/work-items/RE-001-node115-rust-core-p02-bytecode-debug)
+    Finished `release` profile [optimized] target(s) in 13.10s
+[exit 0]
++ bash research/work-items/RE-001-node115-rust-core-p02-bytecode-debug/build.sh work/p02-bcd-b
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling typenum v1.20.1
+   Compiling cpufeatures v0.3.2
+   Compiling unicode-segmentation v1.14.0
+   Compiling hybrid-array v0.4.16
+   Compiling cfg-if v1.0.5
+   Compiling convert_case v0.10.0
+   Compiling syn v2.0.119
+   Compiling siphasher v1.0.5
+   Compiling paste v1.0.15
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.2
+   Compiling unicode-xid v0.2.6
+   Compiling foldhash v0.2.0
+   Compiling bytes v1.11.1
+   Compiling ruint v1.21.1
+   Compiling alloy-rlp v0.3.17
+   Compiling digest v0.11.3
+   Compiling hashbrown v0.17.2
+   Compiling phf_shared v0.13.1
+   Compiling keccak v0.2.4
+   Compiling ruint-macro v1.2.1
+   Compiling equivalent v1.0.3
+   Compiling fastrand v2.5.0
+   Compiling radium v0.7.0
+   Compiling cpufeatures v0.2.17
+   Compiling const-hex v1.14.1
+   Compiling phf_generator v0.13.1
+   Compiling indexmap v2.15.0
+   Compiling sha3 v0.11.0
+   Compiling tap v1.0.1
+   Compiling itoa v1.0.19
+   Compiling wyz v0.5.1
+   Compiling derive_more-impl v2.1.1
+   Compiling phf_macros v0.13.1
+   Compiling funty v2.0.0
+   Compiling once_cell v1.21.4
+   Compiling bitvec v1.1.1
+   Compiling phf v0.13.1
+   Compiling jem_abi v0.0.0 (/home/user/w/rust-core-p02/research/work-items/RE-002-node115-deps-wave-join/jem)
+   Compiling derive_more v2.1.1
+   Compiling alloy-primitives v1.7.3
+   Compiling revm-primitives v41.0.0
+   Compiling revm-bytecode v41.0.0
+   Compiling uses v0.0.0 (/home/user/w/rust-core-p02/research/work-items/RE-001-node115-rust-core-p02-bytecode-debug/uses)
+   Compiling revm_bytecode_debug_probe v0.0.0 (/home/user/w/rust-core-p02/research/work-items/RE-001-node115-rust-core-p02-bytecode-debug)
+    Finished `release` profile [optimized] target(s) in 14.79s
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling typenum v1.20.1
+   Compiling cpufeatures v0.3.2
+   Compiling unicode-segmentation v1.14.0
+   Compiling hybrid-array v0.4.16
+   Compiling syn v2.0.119
+   Compiling cfg-if v1.0.5
+   Compiling convert_case v0.10.0
+   Compiling block-buffer v0.12.2
+   Compiling crypto-common v0.2.2
+   Compiling foldhash v0.2.0
+   Compiling paste v1.0.15
+   Compiling siphasher v1.0.5
+   Compiling unicode-xid v0.2.6
+   Compiling ruint v1.21.1
+   Compiling bytes v1.11.1
+   Compiling phf_shared v0.13.1
+   Compiling digest v0.11.3
+   Compiling hashbrown v0.17.2
+   Compiling alloy-rlp v0.3.17
+   Compiling keccak v0.2.4
+   Compiling cpufeatures v0.2.17
+   Compiling fastrand v2.5.0
+   Compiling radium v0.7.0
+   Compiling equivalent v1.0.3
+   Compiling ruint-macro v1.2.1
+   Compiling indexmap v2.15.0
+   Compiling phf_generator v0.13.1
+   Compiling sha3 v0.11.0
+   Compiling const-hex v1.14.1
+   Compiling itoa v1.0.19
+   Compiling tap v1.0.1
+   Compiling wyz v0.5.1
+   Compiling derive_more-impl v2.1.1
+   Compiling phf_macros v0.13.1
+   Compiling once_cell v1.21.4
+   Compiling funty v2.0.0
+   Compiling phf v0.13.1
+   Compiling bitvec v1.1.1
+   Compiling jem_abi v0.0.0 (/home/user/w/rust-core-p02/research/work-items/RE-002-node115-deps-wave-join/jem)
+   Compiling derive_more v2.1.1
+   Compiling alloy-primitives v1.7.3
+   Compiling revm-primitives v41.0.0
+   Compiling revm-bytecode v41.0.0
+   Compiling uses v0.0.0 (/home/user/w/rust-core-p02/research/work-items/RE-001-node115-rust-core-p02-bytecode-debug/uses)
+   Compiling revm_bytecode_debug_probe v0.0.0 (/home/user/w/rust-core-p02/research/work-items/RE-001-node115-rust-core-p02-bytecode-debug)
+    Finished `release` profile [optimized] target(s) in 14.69s
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling typenum v1.20.1
+   Compiling cpufeatures v0.3.2
+   Compiling cfg-if v1.0.5
+   Compiling unicode-segmentation v1.14.0
+   Compiling hybrid-array v0.4.16
+   Compiling syn v2.0.119
+   Compiling convert_case v0.10.0
+   Compiling ruint v1.21.1
+   Compiling unicode-xid v0.2.6
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.2
+   Compiling siphasher v1.0.5
+   Compiling paste v1.0.15
+   Compiling foldhash v0.2.0
+   Compiling bytes v1.11.1
+   Compiling digest v0.11.3
+   Compiling hashbrown v0.17.2
+   Compiling alloy-rlp v0.3.17
+   Compiling phf_shared v0.13.1
+   Compiling keccak v0.2.4
+   Compiling cpufeatures v0.2.17
+   Compiling equivalent v1.0.3
+   Compiling ruint-macro v1.2.1
+   Compiling radium v0.7.0
+   Compiling fastrand v2.5.0
+   Compiling phf_generator v0.13.1
+   Compiling sha3 v0.11.0
+   Compiling indexmap v2.15.0
+   Compiling const-hex v1.14.1
+   Compiling itoa v1.0.19
+   Compiling tap v1.0.1
+   Compiling wyz v0.5.1
+   Compiling once_cell v1.21.4
+   Compiling funty v2.0.0
+   Compiling jem_abi v0.0.0 (/home/user/w/rust-core-p02/research/work-items/RE-002-node115-deps-wave-join/jem)
+   Compiling bitvec v1.1.1
+   Compiling derive_more-impl v2.1.1
+   Compiling phf_macros v0.13.1
+   Compiling phf v0.13.1
+   Compiling derive_more v2.1.1
+   Compiling alloy-primitives v1.7.3
+   Compiling revm-primitives v41.0.0
+   Compiling revm-bytecode v41.0.0
+   Compiling uses v0.0.0 (/home/user/w/rust-core-p02/research/work-items/RE-001-node115-rust-core-p02-bytecode-debug/uses)
+   Compiling revm_bytecode_debug_probe v0.0.0 (/home/user/w/rust-core-p02/research/work-items/RE-001-node115-rust-core-p02-bytecode-debug)
+    Finished `release` profile [optimized] target(s) in 13.70s
+[exit 0]
++ python3 research/work-items/RE-001-node115-rust-core-p02-bytecode-debug/census.py --write work/p02-bcd-a work/p02-bcd-b
+2 identical builds
+verified {"fdes": 2, "bytes": 1826, "raw_equal_bytes": 1654}
+[exit 0]
++ for n in 16 1 2; do echo cgu$n; nm -S -C work/p02-bcd-a/cgu$n/release/revm_bytecode_debug_probe | grep -E "<&T as core::fmt::Debug>::fmt|Bytecode as core::fmt::Debug"; done
+cgu16
+0000000000054830 00000000000000c3 t <&T as core::fmt::Debug>::fmt
+0000000000053880 0000000000000391 t <&T as core::fmt::Debug>::fmt
+0000000000054380 0000000000000125 t <revm_bytecode::bytecode::Bytecode as core::fmt::Debug>::fmt
+cgu1
+00000000000537f0 0000000000000387 t <&T as core::fmt::Debug>::fmt
+00000000000542d0 000000000000026f t <revm_bytecode::bytecode::Bytecode as core::fmt::Debug>::fmt
+cgu2
+00000000000543b0 0000000000000391 t <&T as core::fmt::Debug>::fmt
+0000000000053df0 000000000000026f t <revm_bytecode::bytecode::Bytecode as core::fmt::Debug>::fmt
+[exit 0]
++ rm -rf work/p02-bcd-ctl && mkdir -p work/p02-bcd-ctl && cp -r research/work-items/RE-001-node115-rust-core-p02-bytecode-debug/Cargo.toml research/work-items/RE-001-node115-rust-core-p02-bytecode-debug/src research/work-items/RE-001-node115-rust-core-p02-bytecode-debug/uses work/p02-bcd-ctl/ && sed s/revm_bytecode_default_probe/revm_bytecode_debug_probe/ research/work-items/RE-002-node115-revm-bytecode-default/Cargo.lock > work/p02-bcd-ctl/Cargo.lock && sed -i s@../RE-002-node115-deps-wave-join/jem@../../research/work-items/RE-002-node115-deps-wave-join/jem@ work/p02-bcd-ctl/Cargo.toml && grep -A1 -E "name = .(const-hex|alloy-primitives)." work/p02-bcd-ctl/Cargo.lock
+name = "alloy-primitives"
+version = "1.8.1"
+--
+name = "const-hex"
+version = "1.20.0"
+[exit 0]
++ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 CARGO_TARGET_DIR=work/p02-bcd-ctl/t cargo +1.95.0 build --release --locked --manifest-path work/p02-bcd-ctl/Cargo.toml 2>&1 | tail -1; nm -S -C work/p02-bcd-ctl/t/release/revm_bytecode_debug_probe | grep -E "<&T as core::fmt::Debug>::fmt"
+    Finished `release` profile [optimized] target(s) in 13.62s
+0000000000053ce0 0000000000000280 t <&T as core::fmt::Debug>::fmt
+0000000000054a30 00000000000000c3 t <&T as core::fmt::Debug>::fmt
+[exit 0]
++ objdump -d --no-show-raw-insn -M intel --start-address=0x2a8d4f0 --stop-address=0x2a8d5b3 artifacts/node/115/hl-node | grep -E "lea +r(14|bx|si|cx|13),|call" | cut -c1-80
+ 2a8d520:	lea    r14,[rip+0x39bd389]        # 644a8b0 <__register_atfork@plt+0x5
+ 2a8d52c:	lea    r13,[rip+0xfffffffffd9cc981]        # 459eb4 <_ZNKSt5ctypeIcE8d
+ 2a8d53a:	lea    rbx,[rip+0xfffffffffdb796d1]        # 606c12 <_ZNKSt5ctypeIcE8d
+ 2a8d541:	lea    rsi,[rip+0xfffffffffdb796b1]        # 606bf9 <_ZNKSt5ctypeIcE8d
+ 2a8d548:	lea    rcx,[rip+0xfffffffffd9cc9d1]        # 459f20 <_ZNKSt5ctypeIcE8d
+ 2a8d59b:	call   QWORD PTR [rip+0x3a5494f]        # 64e1ef0 <__register_atfork@p
+[exit 0]
++ python3 -c "d=open('artifacts/node/115/hl-node','rb').read(); print([d[a:a+n] for a,n in [(0x606bf9,13),(0x459f20,4),(0x459118,8),(0x606c06,12),(0x606c12,10),(0x459eb4,4),(0x459ae0,8),(0x458fd0,8)]])"
+[b'BytecodeInner', b'kind', b'bytecode', b'original_len', b'jump_table', b'hash', b'OnceLock', b'<uninit>']
+[exit 0]
++ python3 -c "import struct,re; d=open('artifacts/node/115/hl-node','rb').read(); [print(hex(t), [hex(struct.unpack_from('<Q', d, m.start()-16)[0]) for m in re.finditer(re.escape(struct.pack('<Q', t)), d)]) for t in (0x22f4170, 0x4350900)]"
+0x22f4170 ['0x644a8c8']
+0x4350900 ['0x648f4d8']
+[exit 0]
++ objdump -d --no-show-raw-insn -M intel --start-address=0x4529a30 --stop-address=0x4529af3 artifacts/node/115/hl-node | grep -E "lea +r14," | cut -c1-80
+ 4529a60:	lea    r14,[rip+0x1f65a59]        # 648f4c0 <__register_atfork@plt+0x9
+[exit 0]
++ rm -rf work/p02-bcd-a work/p02-bcd-b work/p02-bcd-ctl
+[exit 0]

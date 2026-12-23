@@ -1,0 +1,58 @@
+{
+ "id": "node115-p14-jsonrpsee-batch",
+ "shard": "research/byte-windows/fp-p14-jsonrpsee-batch.json",
+ "builds": [
+  {
+   "name": "j",
+   "harness": "research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/harness",
+   "units": 10,
+   "objects": [
+    ""
+   ],
+   "rustflags": []
+  }
+ ],
+ "targets": [
+  "0x2f1c480",
+  "0x2f1cec0",
+  "0x2f1b8e0",
+  "0x2f1b5f0",
+  "0x2f1e760",
+  "0x2d110d0"
+ ],
+ "control_edit": [
+  [
+   "Cargo.toml",
+   "itoa = \"=1.0.11\"",
+   "itoa = \"=1.0.19\""
+  ]
+ ],
+ "report": {
+  "serialize_entry": "serialize_entry",
+  "append": "BatchResponseBuilder.*append",
+  "serialize_u64": "serialize_u64"
+ },
+ "ownership": [
+  {
+   "symbol": "BatchResponseBuilder.*append",
+   "label": "jsonrpsee-core 0.26.1 BatchResponseBuilder::append",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "source_kind": "rustc 1.95.0 ThinLTO build of published crates (jsonrpsee-core/-types 0.26.1, serde_json 1.0.154, itoa 1.0.11) through a probe binary at 10 codegen units; the probe call sites are a build device"
+  },
+  {
+   "symbol": "serialize_entry",
+   "label": "serde_core 1.0.228 SerializeMap::serialize_entry::<str, jsonrpsee_types::params::Id> for serde_json Compound<&mut Vec<u8>, CompactFormatter> (Id::serialize inlined; the id field of jsonrpsee Response)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "source_kind": "rustc 1.95.0 ThinLTO build of published crates (jsonrpsee-core/-types 0.26.1, serde_json 1.0.154, itoa 1.0.11) through a probe binary at 10 codegen units; the probe call sites are a build device"
+  },
+  {
+   "symbol": ".",
+   "label": "{name}",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "source_kind": "rustc 1.95.0 ThinLTO build of published crates (jsonrpsee-core/-types 0.26.1, serde_json 1.0.154, itoa 1.0.11) through a probe binary at 10 codegen units; the probe call sites are a build device"
+  }
+ ]
+}

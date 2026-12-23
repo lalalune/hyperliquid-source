@@ -26,6 +26,58 @@ ZSTD_BLOCK = (0x620dd50, 0x62e5072)
 ZSTD_ASM = ((0x62e4700, 0x62e4b7d), (0x62e4b7d, 0x62e5072))
 PAD = set(b"\x90\xcc\x66\x0f\x1f\x2e\x84\x00\x40\x44\x80")
 OUT = HERE / "inventory.json"
+NATIVE_BLOCK = (0x5d0ed60, 0x63efd60)
+KECCAK = (0x633a000, ROOT / "research/work-items/RE-002-node115-keccak-native-link/linked-text.bin")
+
+
+def native(data, secs, entries, ws):
+    """Every unwind-table start and every window in the native-library block before compiler-builtins."""
+    a, b = NATIVE_BLOCK
+    text = [x for x in secs if x["name"] == ".text"][0]
+    at = lambda va, n: data[va - text["address"] + text["offset"]:va - text["address"] + text["offset"] + n]
+    fde = sorted(e["start"] for e in entries if a <= e["start"] < b)
+    inb = sorted(w for w in ws if a <= w[0] < b)
+    starts = {w[0] for w in inb}
+    assert inb[-1][1] <= b
+    gaps, prev = [], a
+    for w in inb:
+        assert w[0] >= prev, "overlap"
+        if w[0] > prev:
+            gaps.append((prev, w[0]))
+        prev = w[1]
+    keccak = KECCAK[1].read_bytes()
+    nonpad = []
+    for g0, g1 in gaps:
+        raw = at(g0, g1 - g0)
+        if set(raw) <= PAD:
+            continue
+        k0, k1 = KECCAK[0], KECCAK[0] + len(keccak)
+        lo, hi = max(g0, k0), min(g1, k1)
+        explained = lo < hi and raw[lo - g0:hi - g0] == keccak[lo - k0:hi - k0] and set(raw[:lo - g0] + raw[hi - g0:]) <= PAD
+        nonpad.append(dict(start=hex(g0), end=hex(g1), bytes=g1 - g0,
+                           explained_by="RE-002-node115-keccak-native-link linked-text.bin %#x..%#x" % (lo, hi) if explained else None))
+    deps = {}
+    for w in inb:
+        deps[w[3]] = deps.get(w[3], 0) + 1
+    libs = {}
+    for w in inb:
+        k = LABEL_CRATE.get(w[6], w[6])
+        n, nb = libs.get(k, (0, 0))
+        libs[k] = (n + 1, nb + w[1] - w[0])
+    libs = {k: dict(windows=v[0], bytes=v[1]) for k, v in sorted(libs.items(), key=lambda kv: -kv[1][1])}
+    comps = {}
+    for w in inb:
+        comps[w[4]] = comps.get(w[4], 0) + 1
+    outside = [dict(id=w[2], start=hex(w[0]), bytes=w[1] - w[0]) for w in ws
+               if w[3] == "native-libraries" and not a <= w[0] < b]
+    return dict(block=[hex(a), hex(b)], fde_starts=len(fde), fde_starts_without_window_start=[hex(x) for x in fde if x not in starts],
+                windows=len(inb), bytes=sum(w[1] - w[0] for w in inb), fde_less_windows=[dict(id=w[2], start=hex(w[0]), bytes=w[1] - w[0]) for w in inb if w[0] not in set(fde)],
+                dependencies=deps, components=comps, label_crates=libs, padding_gaps=len(gaps) - len(nonpad),
+                padding_bytes=sum(g1 - g0 for g0, g1 in gaps) - sum(r["bytes"] for r in nonpad),
+                non_padding_gaps=nonpad, native_windows_outside_block=outside)
+
+
+LABEL_CRATE = {"BLST": "blst", "libbzip2": "bzip2-sys", "Zstandard": "zstd-sys"}
 
 
 def windows():
@@ -35,7 +87,8 @@ def windows():
         ws = d.get("windows", []) if isinstance(d, dict) else d
         for w in ws:
             if w.get("target") == "node115" and isinstance(w.get("start"), int):
-                out.append((w["start"], w["end"], w["id"], w.get("dependency"), w.get("component"), f.name))
+                out.append((w["start"], w["end"], w["id"], w.get("dependency"), w.get("component"), f.name,
+                            str(w.get("label") or "").split(" ")[0]))
     return sorted(out)
 
 
@@ -124,7 +177,8 @@ def compute():
                           windows_in_block=len(inb), padding_gaps=len(gaps), padding_bytes=sum(b - a for a, b in gaps),
                           non_padding_gaps=nonpad,
                           neighbour_before=dict(id=zb[2], dependency=zb[3], end=hex(zb[1])),
-                          neighbour_after=dict(id=za[2], dependency=za[3], start=hex(za[0]))))
+                          neighbour_after=dict(id=za[2], dependency=za[3], start=hex(za[0]))),
+                native_block=native(data, secs, entries, ws))
 
 
 def verify():
@@ -136,6 +190,9 @@ def verify():
     assert s2["registered"] == s2["count"] == 2
     z = inv["zstd"]
     assert z["registered"] == z["count"] == z["windows_in_block"] and not z["non_padding_gaps"]
+    n = inv["native_block"]
+    assert not n["fde_starts_without_window_start"] and set(n["dependencies"]) == {"native-libraries"}
+    assert all(r["explained_by"] for r in n["non_padding_gaps"])
     return inv
 
 
@@ -160,6 +217,16 @@ def main():
         z["neighbour_after"]["id"], z["neighbour_after"]["dependency"]))
     for r in z["functions"]:
         print(" ", r["start"], r["end"], r["bytes"], r["kind"], ",".join(w["id"] for w in r["windows"]))
+    n = inv["native_block"]
+    print("native block %s..%s: %d fde starts, %d without a window starting there; %d windows, %d B, dependencies %s, components %s" % (
+        n["block"][0], n["block"][1], n["fde_starts"], len(n["fde_starts_without_window_start"]), n["windows"], n["bytes"],
+        n["dependencies"], n["components"]))
+    print("  by label crate:", "; ".join("%s %d w %d B" % (k, v["windows"], v["bytes"]) for k, v in n["label_crates"].items()))
+    print("  %d padding gaps (%d B); fde-less windows %d: %s" % (n["padding_gaps"], n["padding_bytes"], len(n["fde_less_windows"]),
+        " ".join("%s(%s,%d)" % (r["id"], r["start"], r["bytes"]) for r in n["fde_less_windows"])))
+    for r in n["non_padding_gaps"]:
+        print("  non-padding gap", r["start"], r["end"], r["bytes"], "explained by", r["explained_by"])
+    print("  native-libraries windows outside the block:", " ".join("%s(%s,%d)" % (r["id"], r["start"], r["bytes"]) for r in n["native_windows_outside_block"]))
     print("OK")
 
 

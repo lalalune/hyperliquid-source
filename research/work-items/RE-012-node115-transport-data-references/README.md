@@ -17,28 +17,27 @@ pointer to a `.rs` path followed by its length, the panic Location (path, line, 
 
 | Section | Distinct targets | In a registered data window |
 | --- | ---: | ---: |
-| `.rodata` | 251 | 27 |
-| `.data.rel.ro`, panic Locations | 127 | 67 |
-| `.data.rel.ro`, other | 50 | 3 |
+| `.rodata` | 254 | 59 |
+| `.data.rel.ro`, panic Locations | 131 | 108 |
+| `.data.rel.ro`, other | 51 | 14 |
 | `.data` | 25 | 0 |
-| **Total** | **453** | **97** |
+| **Total** | **461** | **181** |
 
-240 consumer windows; numbers from [offline.log](offline.log).
+237 consumer windows; numbers from [offline.log](offline.log), rerun at fd27d668f3 (2026-12-23).
 
 Observations:
 
 - All 37 `net_utils` panic Locations that transport code references are registered under transport (the 68 `net_utils`
   Location records and 12 file-name strings of [RE-012-node115-m-transport-b](../RE-012-node115-m-transport-b/README.md)).
-  The other 30 covered Locations belong to foundation (16, the `base` crate) and to dependency-tagged windows of
-  foundation, bridge, serialization and storage.
-- The 127 Locations name `net_utils` 37 times, vendored tokio 21, lz4_flex 20, `base` 16, the Rust sysroot 15,
-  serde_json 11, rmp-serde 4, `z_forks` 2 and serde_core 1. A Location shows where code was written; generic code
+- The 131 Locations name `net_utils` 37 times, vendored tokio 21, lz4_flex 20, `base` 16, the Rust sysroot 15,
+  serde_json 11, rmp-serde 8, `z_forks` 2 and serde_core 1. A Location shows where code was written; generic code
   instantiated in transport functions carries its crate's path.
-- Of the 27 covered `.rodata` targets, 7 are in transport windows (literals and the dispatch table at `0x8f5f14`);
-  the rest are pooled constants or literals of foundation (`native-libraries`, `vendored-crates`), serialization and vaults.
+- 27 covered `.rodata` targets are in transport windows: 7 literals and the dispatch table at `0x8f5f14` registered
+  earlier, and 20 literals of [RE-012-node115-transport-literal-rodata](../RE-012-node115-transport-literal-rodata/README.md).
+  The others are pooled constants or literals of foundation, serialization and vaults.
 - `.data` slots `0x64f01c0` and `0x64f01d8` are each read by 27 transport functions (the `limited_decode` and
   `maybe_block_in_place` family); `0x64f0190`..`0x64f01a8` only by the two frame readers `0x2b788e0` and `0x5ab4390`.
-- 356 targets (224 `.rodata`, 107 `.data.rel.ro`, 25 `.data`) have no data window.
+- 280 targets (195 `.rodata`, 60 `.data.rel.ro`, 25 `.data`) have no data window.
 
 Limits:
 

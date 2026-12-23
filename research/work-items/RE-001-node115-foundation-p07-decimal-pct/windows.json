@@ -1,0 +1,139 @@
+{
+ "schema_version": 1,
+ "work_item": "research/work-items/RE-001-node115-foundation-p07-decimal-pct",
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "summary": {
+  "windows": 1,
+  "bytes": 669,
+  "raw_equal_bytes": 651
+ },
+ "records": [
+  {
+   "component": "action-dispatch",
+   "dependency": null,
+   "stand_in_callees": [
+    "errm::parse_decimal",
+    "drop_in_place<errm::Error>"
+   ],
+   "id": "node115-p07bfee-421e240",
+   "start": 69329472,
+   "end": 69330141,
+   "body": "_ZN8fd_probe4usea11builder_fee17h28c149040841fc87E",
+   "demangled": "fd_probe::usea::builder_fee",
+   "label": "action-dispatch ApproveBuilderFee maxFeeRate reader: strip the trailing percent sign, parse the Decimal (0x43099f0), checked_mul by Decimal::new(1000, 0), require a zero fract, to_u64 below i64::MAX, every failure mapped to error tag 0x13b (inner conversion error 0xac dropped); shared Error enum and the decimal parser are layout-equivalent stand-ins declared as stand-in callees; GOT slot 0x64e50c8 is used by 12 call sites in approve_builder_fee dispatch handlers",
+   "source_offset": 0,
+   "source_body_sha256": "864c9551f8a3ec5b93aa49c4a88cb0812e76892c3e964d85ebc85b417ba9eeb6",
+   "target_body_sha256": "b7976704106b8fce879881cd3d97a05e5b601026561028a371a52ae34523f074",
+   "comparison": {
+    "bytes": 669,
+    "raw_equal_bytes": 651,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 649,
+    "equal_non_relocation_bytes": 649,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     54,
+     55,
+     56,
+     57,
+     121,
+     122,
+     123,
+     124,
+     158,
+     159,
+     160,
+     273,
+     274,
+     275,
+     406,
+     407,
+     408,
+     409
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 54,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 121,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 158,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 273,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 406,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 54,
+     "symbol": "_ZN4errm13parse_decimal17h7d06bb3f8e3c1c9dE",
+     "field_target": "0x64e4e60",
+     "fde_start": false,
+     "relmatch": "unverified",
+     "detail": "undefined _ZN4errm13parse_decimal17h7d06bb3f8e3c1c9dE",
+     "got_target": "0x43099f0"
+    },
+    {
+     "offset": 121,
+     "symbol": "_ZN12rust_decimal3ops3mul8mul_impl17h54b19702c71a3315E",
+     "field_target": "0x64ea6a0",
+     "fde_start": false,
+     "relmatch": "unverified",
+     "detail": "undefined _ZN12rust_decimal3ops3mul8mul_impl17h54b19702c71a3315E",
+     "got_target": "0x5c457a0"
+    },
+    {
+     "offset": 158,
+     "symbol": "",
+     "field_target": "0x42320d0",
+     "fde_start": true,
+     "relmatch": "differs",
+     "detail": "callee core::ptr::drop_in_place<errm::Error>: 5 bytes differ"
+    },
+    {
+     "offset": 273,
+     "symbol": "",
+     "field_target": "0x42320d0",
+     "fde_start": true,
+     "relmatch": "differs",
+     "detail": "callee core::ptr::drop_in_place<errm::Error>: 5 bytes differ"
+    },
+    {
+     "offset": 406,
+     "symbol": "_ZN12rust_decimal7decimal7Decimal5fract17ha3b3207601e8826fE",
+     "field_target": "0x64ea6a8",
+     "fde_start": false,
+     "relmatch": "unverified",
+     "detail": "undefined _ZN12rust_decimal7decimal7Decimal5fract17ha3b3207601e8826fE",
+     "got_target": "0x5c448a0"
+    }
+   ]
+  }
+ ],
+ "rejected": [],
+ "captured_binary_executed": false
+}

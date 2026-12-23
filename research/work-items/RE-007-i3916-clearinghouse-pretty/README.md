@@ -1,4 +1,4 @@
-# RE-007 / 3916 · Clearinghouse, UserStates, CumFunding and perp UserState and outcome spec pretty JSON writers (0x4482170, 0x446b620, 0x448b410, 0x3beac00, 0x4d6fee0, 0x4490790, 0x547c280), the outcome deployer row pretty JSON writer (0x3c0ab30, 0x275af60, 0x4d7b7d0) the ReserveAccumulator pretty JSON writer (0x420f0c0) the PerpMeta pretty JSON writer (0x3c40400) two pretty JSON u64 deque element writers (0x3d53640, 0x3d534c0) the order-book PriorityKey pretty JSON writer (0x4494d10) the open-order tracker PerpData pretty JSON writer (0x4484470, 0x517d8b0) and a staking row pretty JSON writer (0x4222950)
+# RE-007 / 3916 · Clearinghouse, UserStates, CumFunding and perp UserState and outcome spec pretty JSON writers (0x4482170, 0x446b620, 0x448b410, 0x3beac00, 0x4d6fee0, 0x4490790, 0x547c280), the outcome deployer row pretty JSON writer (0x3c0ab30, 0x275af60, 0x4d7b7d0) the ReserveAccumulator pretty JSON writer (0x420f0c0) the PerpMeta pretty JSON writer (0x3c40400) two pretty JSON u64 deque element writers (0x3d53640, 0x3d534c0) the order-book PriorityKey pretty JSON writer (0x4494d10) the open-order tracker PerpData pretty JSON writer (0x4484470, 0x517d8b0) a staking row pretty JSON writer (0x4222950) and the order-book Book pretty JSON writer (0x38ccce0, 0x38cd8c0)
 
 Linux x86-64 node 115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 Addresses are ELF virtual addresses in hex, ends exclusive. Static analysis only. No gate change.
@@ -23,6 +23,8 @@ Addresses are ELF virtual addresses in hex, ends exclusive. Static analysis only
 | 4484470..44847a3 open-order PerpData writer | 819 | see offline.log | all equal | relocation-qualified |
 | 517d8b0..517dbe3 open-order PerpData writer, second instance | 819 | see offline.log | all equal | relocation-qualified |
 | 4222950..4222bf1 staking row writer (staking; type name inferred) | 673 | see offline.log | all equal | relocation-qualified |
+| 38ccce0..38ccfcc order-book Book writer (orderbook; registered first by RE-006-i3912-book-pretty-json, not registered here) | 748 | see offline.log | all equal | relocation-qualified |
+| 38cd8c0..38cdbac order-book Book writer, second instance (orderbook; registered first by RE-006-i3912-book-pretty-json, not registered here) | 748 | see offline.log | all equal | relocation-qualified |
 
 The two outcome spec rows are compared here but NOT registered: RE-002-node115-state-sequence-writers
 registered both extents from compiled source first (see [withdrawn.json](withdrawn.json)). This packet
@@ -38,7 +40,7 @@ book crate, v0 symbols,
 -C save-temps; serde 1.0.229, serde_json 1.0.154 with raw_value and unbounded_depth, indexmap
 2.10.0, itoa 1.0.11, chrono 0.4.38, impl-serde 0.4.0, tikv-jemallocator 0.6.0, all from repository paths), takes the six compiled functions
 from the post-ThinLTO objects and compares them with the complete .eh_frame FDE extents of node 115
-using tools/byte_progress.compare (the PerpUserState body against both 0x3beac00 and 0x4d6fee0, the OutcomeSpec body against both 0x4490790 and 0x547c280, the DeployerState body against 0x3c0ab30, 0x275af60 and 0x4d7b7d0, the ReserveAccumulator body against 0x420f0c0, the PerpMeta body against 0x3c40400, the deque element closure against 0x3d53640 and 0x3d534c0, the PriorityKey body against 0x4494d10, the PerpData body against 0x4484470 and 0x517d8b0, the staking row body against 0x4222950).
+using tools/byte_progress.compare (the PerpUserState body against both 0x3beac00 and 0x4d6fee0, the OutcomeSpec body against both 0x4490790 and 0x547c280, the DeployerState body against 0x3c0ab30, 0x275af60 and 0x4d7b7d0, the ReserveAccumulator body against 0x420f0c0, the PerpMeta body against 0x3c40400, the deque element closure against 0x3d53640 and 0x3d534c0, the PriorityKey body against 0x4494d10, the PerpData body against 0x4484470 and 0x517d8b0, the staking row body against 0x4222950, the two Book bodies against 0x38ccce0 and 0x38cd8c0).
 Relocation fields are masked and then checked one by one: the key literals and serde_json ser.rs
 Locations hold the same bytes in node 115 (110 data fields over the eighteen windows), each symbol
 selects a single target address, and 54 corrupted inputs are rejected. The raw
@@ -153,6 +155,19 @@ tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies withou
   inline. Its only caller is 4622ffd in the collect_seq 4622c10, called from the entry 466aac0 of the
   staking writer 0x4223ef0 (registered under staking), so it is registered under staking. A scan of
   every 673-byte function in RE-001 owners.tsv against the compiled body found only this one.
+* 0x38ccce0 (748 bytes) writes the keys halfs, oid_to_key, cloid_tracker, bod, asset, user_states,
+  last_trade_px and total_sz in that order: halfs through the [Levels; 2] entry 4654660, oid_to_key
+  through the SeqMap entry 4669a80, cloid_tracker through the CloidTracker writer 434e0d0 (after an
+  inline serialize_key 4713ba0), bod through the BookOrders writer 4217f90, asset through the entry
+  46459a0, user_states through the L1Map serialize_field 3918370 (the user_states key text is not among this body's data references), last_trade_px through the shared
+  price entry 464a3c0 and total_sz through the u64 entry 4646890; SerializeStruct::end 3918430. Its
+  only caller is 45f7d5f in the serialize_entry 45f7bf0. 0x38cd8c0 is a second body of the same
+  shape calling 464be20, 4218880, 464cc40 and 39183f0 at those places (only caller 461591f in
+  46157b0). A scan of every 748-byte function in RE-001 owners.tsv against the compiled body found
+  only these two. Both belong to orderbook (the field set is the order book of
+  RE-007-node115-dex-book-ctor-match, and the BookOrders callees are registered under orderbook).
+  Both extents were registered first by RE-006-i3912-book-pretty-json from its own compiled
+  rebuild; this packet reproduces them independently and takes no credit for them.
 
 ## Inferences
 
@@ -236,6 +251,15 @@ tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies withou
   e a u64 newtype Epoch, with the companion StkCompany (a second u64 newtype Epoch2 and a second
   StakeRow user). The first build of this model matched. The real type and field types are not
   established.
+* The two Book bodies are modelled as two instances of a generic derived Book<K, V, O, A, U>
+  (module obook of the book crate; layout from RE-007-node115-dex-book-ctor-match, Entry, Order,
+  PKey and Level stand-ins after RE-006-node115-orderbook-serde-types). halfs is a plain
+  [Levels<K, V>; 2] array, not a newtype, so that the [T; 2] entry forms out of line. The companion
+  BookCompany (second users of the asset, price, u64 and Levels entries) keeps those entries shared.
+  Both instances compile to the same bytes, so which concrete book (perp or spot) each target copy
+  serves is not established; the instance named for each window is a choice. The Order stand-ins
+  carry Option<u64>: with Option<u32> the extra u32 formatter user makes the shared u32 entry
+  4648d30 inline into the PerpData writer (893 instead of 819 bytes), so this is a harness device.
 * They are registered as risk: Clearinghouse state is l1/src/clearinghouse code. RE-001 owners.tsv
   only gives crate:serde_json as a lead, from the serde_json Locations that the derive inlines.
   0x4482170 was allocated to the assets part lists by address proximity.
