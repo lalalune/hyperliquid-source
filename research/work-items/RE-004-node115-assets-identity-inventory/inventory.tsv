@@ -2,8 +2,8 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 17bfc70	17bfef0	640	lead-no-direct-caller	registered	foundation/vendored-crates	0	
 17f9250	17f9363	275	lead-assets-lead-callers	registered	foundation/vendored-crates	1	17bfc70:assets
 18039c0	1803ef8	1336	proved	registered	assets	0	
-1803f00	180409f	415	proved	open	-	0	
-18040a0	18051fc	4444	proved	open	-	0	
+1803f00	180409f	415	proved	registered	assets	0	
+18040a0	18051fc	4444	proved	registered	assets	0	
 1805380	1806075	3317	proved	registered	assets	0	
 1806080	18062b5	565	proved	registered	assets	0	
 180a540	180a7f8	696	lead-proved-assets-callers	registered	foundation/vendored-crates	2	1c3a7f0:assets
@@ -23,12 +23,12 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 1a6a150	1a6bdb5	7269	proved	registered	assets	0	
 1a83670	1a86f3f	14543	proved	registered	assets	0	
 1b39a90	1b3c0cd	9789	proved	registered	assets	0	
-1c14a50	1c19bd5	20869	proved	open	-	0	
+1c14a50	1c19bd5	20869	proved	registered	assets	0	
 1c29280	1c2a826	5542	lead-other-callers	registered	assets	2	1a776e0:rmp_serde,27bd990:foundation
 1c3a7f0	1c3d1e9	10745	proved	registered	assets	0	
 1d66a60	1d66bb2	338	lead-assets-lead-callers	registered	assets/rust-alloc	1	2d193f0:assets
-1e4ae40	1e4d375	9525	proved	open	-	0	
-1e54850	1e58f97	18247	proved	open	-	0	
+1e4ae40	1e4d375	9525	proved	registered	assets	0	
+1e54850	1e58f97	18247	proved	registered	assets	0	
 1ead490	1eb1647	16823	proved	registered	assets	0	
 1ebd300	1ebee2a	6954	proved	registered	assets	0	
 1ee5190	1ee5cf0	2912	proved	registered	assets	0	
@@ -61,11 +61,11 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 22f56c0	22f56d9	25	proved	registered	assets	0	
 22f5c80	22f5ddd	349	proved	registered	assets	0	
 22f5de0	22f5f48	360	proved	registered	assets	0	
-22f6090	22f6366	726	lead-other-callers	open	-	1	2c300a0:dex-registry
+22f6090	22f6366	726	lead-other-callers	registered	assets	1	2c300a0:dex-registry
 22f6d50	22f71d2	1154	lead-other-callers	open	-	1	23ebea0:orderbook
 22fe930	22fe999	105	lead-assets-lead-callers	registered	assets/rust-core	2	2359710:assets
 2307c30	2307c92	98	lead-assets-lead-callers	registered	exchange/rust-core	1	231be40:assets
-2307f50	2308049	249	lead-assets-lead-callers	open	-	1	236c710:assets
+2307f50	2308049	249	lead-assets-lead-callers	registered	foundation/rust-core	1	236c710:assets
 2315400	2315465	101	lead-assets-lead-callers	registered	info-api	2	2379dc0:assets
 2317530	2317654	292	lead-assets-lead-callers	registered	foundation/rust-alloc	1	2c47660:assets
 2317810	2317b04	756	lead-other-callers	open	-	1	2c71250:exchange
@@ -84,7 +84,7 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 2358cb0	2358e72	450	lead-assets-lead-callers	registered	assets	1	2c57b00:assets
 2359710	2359969	601	lead-assets-lead-callers	registered	assets	1	2bb33a0:assets
 235e200	235e647	1095	lead-assets-lead-callers	open	-	1	296a390:assets
-235e980	235ed58	984	lead-assets-lead-callers	open	-	1	2a918f0:assets
+235e980	235ed58	984	lead-assets-lead-callers	registered	assets	1	2a918f0:assets
 235feb0	2360043	403	lead-other-callers	registered	assets	1	2c53550:orderbook
 23646e0	2364cac	1484	lead-other-callers	open	-	1	2b7c2b0:info-api
 236a120	236a2d3	435	lead-assets-lead-callers	registered	assets	1	2c509b0:assets
@@ -97,7 +97,7 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 2378490	2378622	402	lead-assets-lead-callers	registered	foundation/rust-alloc	1	2c509b0:assets
 2379dc0	237a1b7	1015	lead-other-callers	open	-	2	2a5b8c0:info-api
 237c590	237c6e4	340	lead-assets-lead-callers	open	-	1	297b000:assets
-2380b20	2380f4a	1066	lead-assets-lead-callers	open	-	1	2a918f0:assets
+2380b20	2380f4a	1066	lead-assets-lead-callers	registered	assets	1	2a918f0:assets
 2384360	23848ac	1356	lead-assets-lead-callers	open	-	1	2cfb930:assets
 23ba050	23ba1d4	388	lead-assets-lead-callers	registered	foundation/rust-alloc	1	2cfb930:assets
 23bb560	23bb616	182	lead-other-callers	registered	assets	1	25e0f30:serde_json
@@ -115,12 +115,12 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 23ca740	23ca81a	218	lead-other-callers	registered	assets	2	209d8c0:action-wire
 23db9b0	23dbe85	1237	lead-other-callers	registered	orderbook	7	22ef4c0:alloc,2367170:alloc,23ce3e0:orderbook,23dafd0:unknown,23ebea0:orderbook,2427800:indexmap
 23dbe90	23dc4db	1611	lead-other-callers	registered	orderbook	7	22ef790:alloc,2362850:alloc,23d0600:orderbook,23da5f0:unknown,23f0a80:orderbook,2427470:exchange
-23ddd90	23de35b	1483	lead-other-callers	registered	info-api	7	2367170:alloc,23ce3e0:orderbook,23dcd80:alloc,23e0ef0:dex-registry,23fcd50:dex-registry,2427800:indexmap
+23ddd90	23de35b	1483	lead-other-callers	registered	orderbook	7	2367170:alloc,23ce3e0:orderbook,23dcd80:alloc,23e0ef0:dex-registry,23fcd50:dex-registry,2427800:indexmap
 23de360	23de9e7	1671	lead-mixed-callers	registered	orderbook	2	23da5f0:unknown,23e02c0:assets
 23de9f0	23def69	1401	lead-other-callers	registered	orderbook	7	2367170:alloc,23ce3e0:orderbook,23dafd0:unknown,23dcd80:alloc,23e0ef0:dex-registry,2427800:indexmap
-23e02c0	23e0a22	1890	lead-other-callers	open	-	5	2362850:alloc,23d0600:orderbook,23dc4e0:alloc,2427470:exchange
+23e02c0	23e0a22	1890	lead-other-callers	registered	info-api	5	2362850:alloc,23d0600:orderbook,23dc4e0:alloc,2427470:exchange
 23e0c90	23e0ee9	601	lead-assets-lead-callers	registered	assets	1	22b3d40:assets
-23e6390	23e656d	477	lead-assets-lead-callers	open	-	1	2c53850:assets
+23e6390	23e656d	477	lead-assets-lead-callers	registered	dex-registry	1	2c53850:assets
 241b0a0	241b117	119	lead-assets-lead-callers	registered	exchange/rust-alloc	1	2c22790:assets
 241b120	241b1d2	178	lead-assets-lead-callers	registered	exchange/rust-alloc	1	2c5d4b0:assets
 241e280	241e3a8	296	proved	registered	assets	0	
@@ -169,7 +169,7 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 26a1cb0	26a1cc9	25	proved	registered	assets	0	
 26b6270	26b6316	166	lead-assets-lead-callers	registered	foundation/rust-alloc	1	2667140:assets
 2703da0	27044e2	1858	lead-other-callers	open	-	1	231bad0:exchange
-27058e0	2705aed	525	lead-assets-lead-callers	open	-	1	231be40:assets
+27058e0	2705aed	525	lead-assets-lead-callers	registered	assets/rust-alloc	1	231be40:assets
 2758bb0	2758ea8	760	lead-other-callers	registered	assets	1	2216e70:rmp_serde
 275b820	275bcc9	1193	lead-no-direct-caller	registered	assets	0	
 2762570	2762876	774	lead-assets-lead-callers	open	-	1	2c62590:assets
@@ -248,7 +248,7 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 293fde0	293ff0b	299	lead-other-callers	registered	assets	1	2927020:rmp_serde
 2940990	2940add	333	lead-other-callers	registered	assets	1	2927020:rmp_serde
 294cb00	294cc5f	351	proved	registered	assets	0	
-294cc60	294cea8	584	lead-assets-lead-callers	open	-	2	236b500:assets
+294cc60	294cea8	584	lead-assets-lead-callers	registered	assets	2	236b500:assets
 29620e0	29624b8	984	lead-assets-lead-callers	open	-	3	29a9e60:assets,29aa110:assets
 296a390	296cf96	11270	lead-other-callers	open	-	5	2a3af70:info-api,2b7d0a0:dex-registry,2cfa630:info-api,2cfa800:foundation
 297b000	297b758	1880	lead-other-callers	open	-	2	2a41e60:info-api
@@ -300,7 +300,7 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 2bba100	2bbad77	3191	lead-mixed-callers	open	-	4	2bb2ec0:assets,2bb48c0:assets,2bb52a0:l1-shared,2bb68e0:assets
 2bbbb40	2bbbb96	86	lead-assets-lead-callers	registered	exchange	1	2bb2ec0:assets
 2bbbba0	2bbc74d	2989	lead-other-callers	open	-	3	2bb7270:l1-shared
-2bbc750	2bbd0a3	2387	lead-mixed-callers	open	-	9	2a8a000:exchange,2a8a360:exchange,2bb98a0:l1-shared,2bba100:assets,2bbbb40:assets,2bdf8f0:exchange
+2bbc750	2bbd0a3	2387	lead-mixed-callers	registered	assets	9	2a8a000:exchange,2a8a360:exchange,2bb98a0:l1-shared,2bba100:assets,2bbbb40:assets,2bdf8f0:exchange
 2bbd0b0	2bbdb9a	2794	lead-other-callers	open	-	3	2c62820:l1-shared
 2bbf970	2bbfd4c	988	lead-other-callers	open	-	3	2bb7270:l1-shared,2bb98a0:l1-shared,2c62820:l1-shared
 2bbfd50	2bc0044	756	lead-mixed-callers	open	-	2	22efa60:assets,2c2de60:orderbook
@@ -334,7 +334,7 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 2c4e550	2c4eec4	2420	lead-assets-lead-callers	open	-	1	2c47660:assets
 2c4fe30	2c506e1	2225	lead-other-callers	open	-	2	2bdf8f0:exchange,2c4d2f0:dex-registry
 2c509b0	2c51aa8	4344	lead-mixed-callers	open	-	2	2c4fe30:assets,2c506f0:unknown
-2c51ab0	2c51f1c	1132	lead-other-callers	open	-	1	2913750:unknown
+2c51ab0	2c51f1c	1132	lead-other-callers	registered	assets	1	2913750:unknown
 2c51f20	2c52474	1364	lead-other-callers	open	-	2	2948700:action-dispatch,2c56db0:exchange
 2c52480	2c52d24	2212	lead-other-callers	open	-	2	2948700:action-dispatch,2c5cce0:exchange
 2c52d30	2c53543	2067	lead-other-callers	open	-	2	28cd7a0:dex-registry,2948700:action-dispatch
@@ -354,12 +354,12 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 2c61630	2c619a9	889	lead-assets-lead-callers	open	-	1	296a390:assets
 2c619b0	2c61b23	371	proved	registered	assets	0	
 2c61b30	2c622e7	1975	lead-assets-lead-callers	open	-	2	2c61630:assets
-2c622f0	2c62585	661	lead-mixed-callers	open	-	5	234b000:assets,296a390:assets,2c61b30:assets,2c65980:dex-registry
+2c622f0	2c62585	661	lead-mixed-callers	registered	assets	5	234b000:assets,296a390:assets,2c61b30:assets,2c65980:dex-registry
 2c62590	2c6281a	650	lead-assets-lead-callers	open	-	2	2c622f0:assets
-2c697a0	2c69b6a	970	lead-other-callers	open	-	2	2bdbaa0:action-dispatch,2c16460:action-dispatch
+2c697a0	2c69b6a	970	lead-other-callers	registered	action-dispatch	2	2bdbaa0:action-dispatch,2c16460:action-dispatch
 2c6eed0	2c6f0a3	467	proved	registered	assets	0	
 2c6f0b0	2c6f283	467	proved	registered	assets	0	
-2c6f290	2c6f2f4	100	proved	registered	assets	0	
+2c6f290	2c6f2f4	100	proved	registered	orderbook	0	
 2c70160	2c70fd9	3705	lead-other-callers	open	-	2	28cd7a0:dex-registry,2c71250:exchange
 2c767d0	2c774c0	3312	lead-other-callers	open	-	10	2399630:action-dispatch,23997d0:action-dispatch,2399970:action-dispatch,2399a10:action-dispatch,2668e80:action-dispatch,2c048a0:action-dispatch,2c0e420:action-dispatch,2c15660:action-dispatch
 2c7cd80	2c7ce0d	141	lead-no-direct-caller	registered	assets	0	
@@ -390,7 +390,7 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 2d30eb0	2d3152e	1662	lead-assets-lead-callers	open	-	2	2d301b0:assets,2dd4530:assets
 2d39480	2d39aca	1610	lead-assets-lead-callers	registered	orderbook	1	23ddd90:assets
 2d39ad0	2d3a15b	1675	lead-assets-lead-callers	registered	orderbook	1	23e02c0:assets
-2d3ab40	2d3abb1	113	lead-assets-lead-callers	open	-	1	2c22790:assets
+2d3ab40	2d3abb1	113	lead-assets-lead-callers	registered	foundation/rust-alloc	1	2c22790:assets
 2d3abc0	2d3aea7	743	lead-other-callers	open	-	3	2703230:dex-registry,2c26ca0:exchange,2c28f20:action-dispatch
 2d3aeb0	2d3b1ab	763	lead-mixed-callers	open	-	3	2703da0:assets,2c26ca0:exchange,2c28f20:action-dispatch
 2d3b1b0	2d3b38e	478	proved	registered	assets	0	
@@ -419,7 +419,7 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 2f0f090	2f0f3a6	790	lead-mixed-callers	open	-	3	296a390:assets,2eeb140:alloc
 2f0f3b0	2f0f93a	1418	lead-other-callers	open	-	4	2373760:foundation,2a40cc0:info-api
 2f0fee0	2f1063c	1884	lead-other-callers	open	-	2	2ee5e70:info-api
-2f145c0	2f14856	662	lead-assets-lead-callers	open	-	1	51fbf70:assets
+2f145c0	2f14856	662	lead-assets-lead-callers	registered	assets	1	51fbf70:assets
 2f18430	2f186aa	634	lead-proved-assets-callers	open	-	1	2eddfa0:assets
 2f18e80	2f18f99	281	lead-other-callers	registered	assets	1	2ebafd0:serde_json
 2f18fa0	2f190ef	335	lead-other-callers	registered	assets	2	2ec8ec0:serde_core
@@ -428,7 +428,7 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 2f7db20	2f7dc33	275	lead-assets-lead-callers	registered	foundation/vendored-crates	1	2f42ab0:assets
 2f88180	2f8874d	1485	proved	open	-	0	
 2f88750	2f88885	309	proved	registered	assets	0	
-2f88890	2f89a8c	4604	proved	open	-	0	
+2f88890	2f89a8c	4604	proved	registered	assets	0	
 2f89c10	2f8a905	3317	proved	registered	assets	0	
 2f8a910	2f8ab45	565	proved	registered	assets	0	
 2f8f0f0	2f8f3a8	696	lead-proved-assets-callers	registered	foundation/vendored-crates	2	30e94a0:assets
@@ -462,8 +462,8 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 369d2a0	369d2b1	17	lead-assets-lead-callers	registered	assets	1	320b510:assets
 369d2c0	369dc7c	2492	lead-mixed-callers	open	-	15	2c31c70:exchange,2c38bc0:exchange,2f0eeb0:unknown,36961e0:assets,3876b80:exchange,5573d40:std,55746e0:std,558b2e0:unknown
 369f730	369f950	544	lead-other-callers	open	-	3	369a480:unknown
-36cd840	36cd948	264	lead-assets-lead-callers	open	-	2	36961e0:assets
-36df160	36df25b	251	lead-assets-lead-callers	open	-	1	3695880:assets
+36cd840	36cd948	264	lead-assets-lead-callers	registered	foundation/rust-alloc	2	36961e0:assets
+36df160	36df25b	251	lead-assets-lead-callers	registered	foundation/rust-alloc	1	3695880:assets
 3703f00	3704061	353	lead-assets-lead-callers	open	-	1	36961e0:assets
 37bf240	37bf538	760	lead-other-callers	open	-	1	3d73330:unknown
 37bf640	37bf82b	491	lead-assets-lead-callers	registered	assets	1	3d6edd0:assets
@@ -526,7 +526,7 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 3c0dc30	3c0de16	486	proved	registered	assets	0	
 3c0dea0	3c0e4fb	1627	lead-other-callers	open	-	3	241a3c0:exchange,593be40:unknown,593cad0:unknown
 3c0f570	3c0f662	242	proved	registered	assets	0	
-3c0f840	3c0fb01	705	lead-other-callers	open	-	3	2894fa0:exchange,517af50:unknown,517c040:orderbook
+3c0f840	3c0fb01	705	lead-other-callers	registered	assets	3	2894fa0:exchange,517af50:unknown,517c040:orderbook
 3c0fb10	3c0fe7c	876	lead-assets-lead-callers	open	-	1	545eaf0:assets
 3c0fe80	3c0fffb	379	proved	registered	assets	0	
 3c10000	3c1128e	4750	lead-other-callers	open	-	3	241a3c0:exchange,593be40:unknown,593cad0:unknown
@@ -616,7 +616,7 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 3d6edd0	3d6eed1	257	lead-other-callers	registered	assets	1	4201850:unknown
 3d72dd0	3d7332d	1373	lead-other-callers	open	-	3	2bdf8f0:exchange,54a9c70:exchange,54b66b0:exchange
 3d992b0	3d995b6	774	lead-assets-lead-callers	registered	assets/rust-alloc	1	3c6d940:assets
-3d9a700	3d9a9bb	699	lead-assets-lead-callers	open	-	1	3bcc710:assets
+3d9a700	3d9a9bb	699	lead-assets-lead-callers	registered	foundation/rust-alloc	1	3bcc710:assets
 3db7410	3db76b1	673	lead-assets-lead-callers	registered	foundation/rust-alloc	1	3c37ae0:assets
 3dbda80	3dbdf6d	1261	lead-assets-lead-callers	open	-	1	366d200:assets
 3dcc920	3dcce0d	1261	lead-assets-lead-callers	open	-	1	366d200:assets
@@ -629,10 +629,10 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 3ffee60	3fffa4a	3050	proved	registered	assets	0	
 40149d0	401650b	6971	proved	registered	assets	0	
 4021c60	4023a36	7638	proved	open	-	0	
-405e090	4060772	9954	proved	open	-	0	
+405e090	4060772	9954	proved	registered	assets	0	
 4061e10	40630c4	4788	proved	open	-	0	
 40726e0	4072e51	1905	proved	registered	assets	0	
-40a9490	40b0d7e	30958	proved	open	-	0	
+40a9490	40b0d7e	30958	proved	registered	assets/vendored-crates	0	
 4109400	410d5e5	16869	proved	registered	assets	0	
 4125410	4125710	768	proved	registered	foundation/vendored-crates	0	
 41a5600	41a5764	356	lead-assets-lead-callers	open	-	1	3c43780:assets
@@ -713,7 +713,7 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 434f910	434fad5	453	lead-other-callers	registered	assets	5	2c71eb0:std,42100c0:evm,5486720:abci,54897e0:abci
 43514a0	43514b9	25	proved	registered	assets	0	
 4353990	4353ec4	1332	lead-other-callers	open	-	2	3d6bc30:evm
-43756c0	437577d	189	lead-assets-lead-callers	open	-	1	36961e0:assets
+43756c0	437577d	189	lead-assets-lead-callers	registered	foundation/rust-core	1	36961e0:assets
 43be060	43be091	49	lead-assets-lead-callers	registered	assets	2	4353990:assets
 4453740	4453844	260	lead-other-callers	registered	assets	2	3950010:serde
 4453850	445393a	234	lead-other-callers	registered	assets	2	39471c0:serde
@@ -746,7 +746,7 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 4483bb0	448446f	2239	lead-other-callers	open	-	2	44875a0:risk,4487db0:risk
 44889f0	4488dfb	1035	lead-assets-lead-callers	open	-	1	545fa30:assets
 44896f0	448a362	3186	lead-other-callers	open	-	3	2419810:dex-registry,593a7a0:dex-registry,593b2f0:dex-registry
-448b9d0	448bc2c	604	lead-other-callers	open	-	1	4205f50:risk
+448b9d0	448bc2c	604	lead-other-callers	registered	risk	1	4205f50:risk
 448bc30	448c925	3317	lead-other-callers	open	-	2	42040f0:risk,469b990:risk
 449bbc0	449bd41	385	lead-assets-lead-callers	registered	assets	1	3d19aa0:assets
 449bd50	449bf26	470	lead-other-callers	registered	assets	4	2c80670:exchange,3bf2be0:risk,5a31270:exchange
@@ -757,7 +757,7 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 44d9060	44d9504	1188	lead-other-callers	open	-	3	24e5d00:risk,5b34d90:abci,5b39440:abci
 44dc350	44dc369	25	proved	registered	assets	0	
 44e0770	44e07f4	132	lead-assets-lead-callers	registered	foundation/rust-alloc	1	44770f0:assets
-4525b70	4525f8e	1054	lead-other-callers	open	-	1	4479c90:orderbook
+4525b70	4525f8e	1054	lead-other-callers	registered	assets	1	4479c90:orderbook
 4525f90	4526181	497	proved	registered	assets	0	
 45274c0	4527573	179	proved	registered	assets	0	
 4527830	4527bf2	962	lead-assets-lead-callers	open	-	3	2c509b0:assets,55bef10:assets,55c0010:assets
@@ -809,19 +809,19 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 47d0320	47d0433	275	lead-assets-lead-callers	registered	foundation/vendored-crates	1	47bb580:assets
 47dad40	47db407	1735	proved	open	-	0	
 47db410	47db545	309	proved	registered	assets	0	
-47db550	47dc6ac	4444	proved	open	-	0	
+47db550	47dc6ac	4444	proved	registered	assets	0	
 47dc830	47dd5d6	3494	proved	open	-	0	
 47dd5e0	47dd887	679	proved	registered	assets	0	
 47e1c50	47e1f08	696	lead-proved-assets-callers	registered	foundation/vendored-crates	2	4be2cc0:assets
 47e2760	47e2ffe	2206	proved	registered	assets	0	
 47ea220	47ea58d	877	lead-assets-lead-callers	registered	assets	1	4ab6930:assets
-4801c00	4801d37	311	proved	open	-	0	
+4801c00	4801d37	311	proved	registered	foundation/vendored-crates	0	
 4814520	4814846	806	proved	registered	assets	0	
 4815a90	4815ead	1053	proved	registered	assets	0	
 4817f90	48180e9	345	lead-proved-assets-callers	registered	foundation/vendored-crates	2	49097c0:assets
 4818e00	481920a	1034	proved	registered	assets	0	
 481f990	481fb6e	478	lead-proved-assets-callers	registered	foundation/vendored-crates	2	4abd210:assets
-48b9160	48be2e5	20869	proved	open	-	0	
+48b9160	48be2e5	20869	proved	registered	assets	0	
 48eaea0	48ec21b	4987	proved	registered	assets	0	
 49097c0	490b406	7238	proved	registered	assets	0	
 49fabc0	49fb50a	2378	proved	registered	risk/vendored-crates	0	
@@ -864,12 +864,12 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 4e36d20	4e36fad	653	lead-assets-lead-callers	open	-	1	547e630:assets
 4e39740	4e39759	25	proved	registered	assets	0	
 4e4bc20	4e4bda5	389	lead-assets-lead-callers	open	-	2	545eaf0:assets,545fa30:assets
-4ef4860	4ef49da	378	lead-assets-lead-callers	open	-	4	5560d60:assets,5561370:assets
-4f00a90	4f00c2f	415	lead-assets-lead-callers	open	-	1	547e630:assets
-4f00f10	4f012ef	991	lead-assets-lead-callers	open	-	1	547e630:assets
+4ef4860	4ef49da	378	lead-assets-lead-callers	registered	foundation/vendored-crates	4	5560d60:assets,5561370:assets
+4f00a90	4f00c2f	415	lead-assets-lead-callers	registered	assets/vendored-crates	1	547e630:assets
+4f00f10	4f012ef	991	lead-assets-lead-callers	registered	assets/vendored-crates	1	547e630:assets
 4f31150	4f31285	309	lead-assets-lead-callers	open	-	1	4f00f10:assets
 4f33780	4f338b5	309	lead-assets-lead-callers	open	-	1	4f00a90:assets
-4f360f0	4f3632b	571	lead-assets-lead-callers	open	-	2	55ffc90:assets,5600b00:assets
+4f360f0	4f3632b	571	lead-assets-lead-callers	registered	assets/rust-core	2	55ffc90:assets,5600b00:assets
 50b3780	50b3908	392	lead-other-callers	registered	assets	1	47bf840:rmp_serde
 50b3910	50b3a98	392	lead-other-callers	registered	assets	1	47c4420:rmp_serde
 50b5fd0	50b6158	392	lead-other-callers	registered	assets	1	47bb800:rmp_serde
@@ -897,7 +897,7 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 50e9d40	50e9ea8	360	proved	registered	assets	0	
 50e9eb0	50ea206	854	lead-assets-lead-callers	registered	assets	1	51f9c70:assets
 50ea210	50ea567	855	lead-assets-lead-callers	registered	assets	1	51fa7a0:assets
-50ea830	50eab06	726	lead-other-callers	open	-	2	5570660:dex-registry,5571e70:dex-registry
+50ea830	50eab06	726	lead-other-callers	registered	assets	2	5570660:dex-registry,5571e70:dex-registry
 50ebc20	50ebe32	530	lead-other-callers	registered	assets	2	5901dd0:orderbook,5909b30:orderbook
 51700a0	5170228	392	lead-other-callers	registered	assets	1	47983d0:rmp_serde
 5170b60	5170ce8	392	lead-other-callers	registered	assets	1	479bdb0:rmp_serde
@@ -913,16 +913,16 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 518e370	518e68e	798	lead-other-callers	open	-	2	514a080:action-dispatch,514ac50:action-dispatch
 51ad530	51ad5bd	141	lead-no-direct-caller	registered	assets	0	
 51ada40	51adacd	141	lead-no-direct-caller	registered	assets	0	
-51affa0	51b04b3	1299	lead-no-direct-caller	open	-	0	
-51b2500	51b2a13	1299	lead-no-direct-caller	open	-	0	
+51affa0	51b04b3	1299	lead-no-direct-caller	registered	foundation/rust-core	0	
+51b2500	51b2a13	1299	lead-no-direct-caller	registered	foundation/rust-core	0	
 51b6c20	51b6c50	48	lead-assets-lead-callers	registered	action-dispatch/rust-core	1	51fb310:assets
 51c32d0	51c3882	1458	lead-assets-lead-callers	registered	foundation/rust-core	7	51fb4a0:assets
 51c44d0	51c451b	75	lead-assets-lead-callers	registered	foundation/rust-alloc	3	51f9c70:assets,51fa7a0:assets,51fbf70:assets
 51c4ee0	51c514c	620	lead-assets-lead-callers	registered	storage/rust-core	2	51fc3e0:assets
 51c55c0	51c5b80	1472	lead-assets-lead-callers	registered	foundation/rust-core	1	51c32d0:assets
-51ca170	51ca4d8	872	lead-assets-lead-callers	open	-	2	51f9c70:assets,51fa7a0:assets
-51cab10	51cae90	896	lead-assets-lead-callers	open	-	3	51f9c70:assets,51fa7a0:assets,51fbf70:assets
-51cae90	51cb28f	1023	lead-assets-lead-callers	open	-	2	51f9c70:assets,51fa7a0:assets
+51ca170	51ca4d8	872	lead-assets-lead-callers	registered	assets	2	51f9c70:assets,51fa7a0:assets
+51cab10	51cae90	896	lead-assets-lead-callers	registered	assets	3	51f9c70:assets,51fa7a0:assets,51fbf70:assets
+51cae90	51cb28f	1023	lead-assets-lead-callers	registered	assets	2	51f9c70:assets,51fa7a0:assets
 51f9c70	51fa79a	2858	lead-other-callers	open	-	1	593b2f0:dex-registry
 51fa7a0	51fb303	2915	lead-other-callers	open	-	2	5486720:abci,593be40:unknown
 51fb310	51fb49a	394	lead-mixed-callers	registered	assets	26	537d340:assets,5479b60:assets,54a53c0:dex-registry,54a9c70:exchange,54e21b0:assets,54e3030:assets,54e6510:assets,54ed5f0:dex-registry
@@ -934,8 +934,8 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 51fc750	51fc8e5	405	proved	registered	assets	0	
 527f580	527f766	486	lead-no-direct-caller	registered	foundation/vendored-crates	0	
 528cb60	528cd46	486	lead-assets-lead-callers	registered	foundation/vendored-crates	1	5b00700:assets
-52f7640	52f7839	505	lead-assets-lead-callers	open	-	1	5a27f30:assets
-5347de0	5347fd8	504	lead-assets-lead-callers	open	-	2	55cd8a0:assets,55cdd30:assets
+52f7640	52f7839	505	lead-assets-lead-callers	registered	foundation/vendored-crates	1	5a27f30:assets
+5347de0	5347fd8	504	lead-assets-lead-callers	registered	assets/rust-alloc	2	55cd8a0:assets,55cdd30:assets
 53541d0	5354280	176	lead-other-callers	registered	assets	4	5334ba0:serde_core,5729ad0:action-wire
 5354280	53542bc	60	lead-other-callers	registered	assets	2	5729ad0:action-wire
 53565b0	53570ca	2842	lead-other-callers	registered	assets	2	56862b0:serde
@@ -959,8 +959,8 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 5460930	54631d8	10408	lead-assets-lead-callers	open	-	2	54647c0:assets
 5463860	5463973	275	lead-assets-lead-callers	open	-	2	54647c0:assets
 54647c0	5468e73	18099	lead-assets-lead-callers	open	-	1	547e630:assets
-5469110	5469305	501	lead-assets-lead-callers	open	-	1	54647c0:assets
-5469310	54693fb	235	lead-assets-lead-callers	open	-	1	4e36d20:assets
+5469110	5469305	501	lead-assets-lead-callers	registered	evm/vendored-crates	1	54647c0:assets
+5469310	54693fb	235	lead-assets-lead-callers	registered	foundation/rust-alloc	1	4e36d20:assets
 5479b60	5479de5	645	proved	registered	assets	0	
 5479df0	547a075	645	proved	registered	assets	0	
 547d430	547d90f	1247	lead-other-callers	open	-	2	5af0760:risk,5af1060:risk
@@ -976,7 +976,7 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 5493020	5493076	86	lead-assets-lead-callers	registered	exchange	2	547d430:assets,547d910:assets
 5493080	5493c2d	2989	lead-other-callers	open	-	3	55defd0:l1-shared
 5493c30	549471a	2794	lead-other-callers	open	-	3	55e16d0:l1-shared
-5494720	5495073	2387	lead-mixed-callers	open	-	14	548ebd0:l1-shared,548f430:assets,5493020:assets,54a9c70:exchange,54b66b0:exchange,55a1de0:unknown,55a2050:unknown,55a22c0:alloc
+5494720	5495073	2387	lead-mixed-callers	registered	assets	14	548ebd0:l1-shared,548f430:assets,5493020:assets,54a9c70:exchange,54b66b0:exchange,55a1de0:unknown,55a2050:unknown,55a22c0:alloc
 54a70a0	54a7153	179	lead-other-callers	registered	assets	2	5594f60:exchange,55988f0:exchange
 54c5f30	54c6497	1383	lead-mixed-callers	open	-	2	54b66b0:exchange,54c8980:assets
 54c64a0	54c6a07	1383	lead-mixed-callers	open	-	2	54a9c70:exchange,54c8710:assets
@@ -1043,8 +1043,8 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 55be0d0	55be981	2225	lead-other-callers	open	-	2	54b66b0:exchange,55b8420:dex-registry
 55bef10	55c0008	4344	lead-mixed-callers	open	-	2	55bd810:assets,55bec50:unknown
 55c0010	55c1108	4344	lead-mixed-callers	open	-	2	55be0d0:assets,55be990:unknown
-55c1110	55c157c	1132	lead-other-callers	open	-	1	50d3f40:unknown
-55c1580	55c19ec	1132	lead-other-callers	open	-	1	50d3530:unknown
+55c1110	55c157c	1132	lead-other-callers	registered	assets	1	50d3f40:unknown
+55c1580	55c19ec	1132	lead-other-callers	registered	assets	1	50d3530:unknown
 55c19f0	55c1f75	1413	lead-other-callers	open	-	2	5439d70:action-dispatch,55cb9e0:exchange
 55c1f80	55c2505	1413	lead-other-callers	open	-	2	5439240:action-dispatch,55cb700:exchange
 55c2510	55c2dac	2204	lead-other-callers	open	-	2	5439d70:action-dispatch,55d6720:exchange
@@ -1071,16 +1071,16 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 55ce720	55cec72	1362	lead-other-callers	open	-	2	534bc00:action-dispatch,5544ab0:action-dispatch
 55cec80	55ced47	199	proved	registered	assets	0	
 55ced50	55cee17	199	proved	registered	assets	0	
-55cee20	55cf132	786	lead-other-callers	open	-	1	5439240:action-dispatch
-55cf140	55cf452	786	lead-other-callers	open	-	1	5439d70:action-dispatch
+55cee20	55cf132	786	lead-other-callers	registered	assets	1	5439240:action-dispatch
+55cf140	55cf452	786	lead-other-callers	registered	assets	1	5439d70:action-dispatch
 55cf5d0	55cfa2b	1115	lead-mixed-callers	open	-	8	50a57e0:action-dispatch,55a72e0:dex-registry,55aa140:std,55bd010:exchange,55c3680:assets,55cdd30:assets,55daa20:exchange
 55cfa30	55cfe8b	1115	lead-mixed-callers	open	-	8	50a5a00:action-dispatch,55a8820:dex-registry,55ab210:std,55bd0d0:exchange,55c3ea0:assets,55cd8a0:assets,55da6f0:exchange
 55d7010	55d8806	6134	lead-other-callers	open	-	4	55db650:exchange,55dd690:exchange,55dde10:exchange,58683b0:abci
 55d8810	55da006	6134	lead-other-callers	open	-	4	55dc2b0:exchange,55dcf10:exchange,55de450:exchange,5867d20:abci
 55debb0	55ded23	371	lead-other-callers	registered	assets	2	55e3770:exchange
-55ded30	55defc5	661	lead-other-callers	open	-	1	55e4ad0:dex-registry
-55f52d0	55f569a	970	lead-other-callers	open	-	2	553c1d0:action-dispatch,55f99b0:action-dispatch
-55f56a0	55f5aeb	1099	lead-other-callers	open	-	2	5547b70:action-dispatch,55faa80:action-dispatch
+55ded30	55defc5	661	lead-other-callers	registered	assets	1	55e4ad0:dex-registry
+55f52d0	55f569a	970	lead-other-callers	registered	action-dispatch	2	553c1d0:action-dispatch,55f99b0:action-dispatch
+55f56a0	55f5aeb	1099	lead-other-callers	registered	action-dispatch	2	5547b70:action-dispatch,55faa80:action-dispatch
 55ff970	55ff9d4	100	proved	registered	assets	0	
 55ff9e0	55ffa44	100	proved	registered	assets	0	
 55ffc90	5600af9	3689	lead-other-callers	open	-	2	538cd30:dex-registry,5605ee0:abci
@@ -1120,9 +1120,9 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 58eb380	58eb9c4	1604	lead-other-callers	registered	orderbook	6	58e1400:orderbook,58e1f40:orderbook,58e9e20:orderbook,5905cf0:orderbook,590da50:orderbook,5944560:indexmap
 58eb9d0	58ebe9e	1230	lead-other-callers	registered	orderbook	6	58e2a80:dex-registry,58e36c0:dex-registry,58ea8d0:orderbook,5901dd0:orderbook,5909b30:orderbook,59448b0:indexmap
 58ec4f0	58ecabb	1483	lead-other-callers	registered	orderbook	7	58e2a80:dex-registry,58e36c0:dex-registry,58ef750:dex-registry,58f1c20:dex-registry,5919780:dex-registry,5919fc0:dex-registry,59448b0:indexmap
-58ecac0	58ed0e1	1569	lead-mixed-callers	open	-	2	58e9e20:orderbook,58eeb20:assets
+58ecac0	58ed0e1	1569	lead-mixed-callers	registered	orderbook	2	58e9e20:orderbook,58eeb20:assets
 58ed0f0	58ed65d	1389	lead-other-callers	registered	orderbook	6	58e2a80:dex-registry,58e36c0:dex-registry,58ea8d0:orderbook,58ef750:dex-registry,58f1c20:dex-registry,59448b0:indexmap
-58eeb20	58ef281	1889	lead-other-callers	open	-	3	58e1400:orderbook,58e1f40:orderbook,5944560:indexmap
+58eeb20	58ef281	1889	lead-other-callers	registered	orderbook	3	58e1400:orderbook,58e1f40:orderbook,5944560:indexmap
 591e620	591e88d	621	lead-assets-lead-callers	open	-	2	55c4cc0:assets,55c5530:assets
 5939610	5939ba6	1430	lead-other-callers	open	-	1	560b7f0:exchange
 5939bb0	593a146	1430	lead-other-callers	open	-	1	560b5f0:exchange
@@ -1145,16 +1145,16 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 5a01110	5a0130b	507	lead-mixed-callers	registered	assets	24	517a670:assets,517b760:assets,543e990:risk,58ef750:dex-registry,58f1c20:dex-registry,58f4c70:dex-registry,58f5060:dex-registry,58f5450:dex-registry
 5a01310	5a015b0	672	lead-mixed-callers	registered	assets	15	517af50:unknown,517c040:orderbook,54a9c70:exchange,54b66b0:exchange,58dd1e0:assets,58ddbc0:assets,58fabd0:orderbook,58fe4d0:orderbook
 5a090d0	5a09428	856	lead-other-callers	open	-	2	54a9c70:exchange,54b66b0:exchange
-5a0b300	5a0b6de	990	lead-other-callers	open	-	3	548ebd0:l1-shared,55defd0:l1-shared,55e16d0:l1-shared
-5a0b6e0	5a0b987	679	lead-other-callers	open	-	1	5491190:l1-shared
+5a0b300	5a0b6de	990	lead-other-callers	registered	l1-shared	3	548ebd0:l1-shared,55defd0:l1-shared,55e16d0:l1-shared
+5a0b6e0	5a0b987	679	lead-other-callers	registered	l1-shared	1	5491190:l1-shared
 5a124d0	5a12b49	1657	lead-other-callers	open	-	1	54b66b0:exchange
 5a12b50	5a131c9	1657	lead-other-callers	open	-	1	54a9c70:exchange
 5a13f70	5a145c9	1625	lead-assets-lead-callers	open	-	2	5a124d0:assets,5a31640:assets
 5a14c30	5a15289	1625	lead-assets-lead-callers	open	-	2	5a12b50:assets,5a32be0:assets
 5a20830	5a20e7a	1610	lead-assets-lead-callers	registered	orderbook	1	58ec4f0:assets
 5a20e80	5a2150b	1675	lead-assets-lead-callers	registered	orderbook	1	58eeb20:assets
-5a22910	5a22c0b	763	lead-mixed-callers	open	-	6	555d440:unknown,555f0d0:node-runtime,5561980:action-dispatch,55650b0:action-dispatch,5864c60:assets,58655d0:assets
-5a22c10	5a22ef0	736	lead-other-callers	open	-	6	555d440:unknown,555f0d0:node-runtime,5561980:action-dispatch,55650b0:action-dispatch,5862ea0:dex-registry,5864200:dex-registry
+5a22910	5a22c0b	763	lead-mixed-callers	registered	assets	6	555d440:unknown,555f0d0:node-runtime,5561980:action-dispatch,55650b0:action-dispatch,5864c60:assets,58655d0:assets
+5a22c10	5a22ef0	736	lead-other-callers	registered	assets	6	555d440:unknown,555f0d0:node-runtime,5561980:action-dispatch,55650b0:action-dispatch,5862ea0:dex-registry,5864200:dex-registry
 5a22ef0	5a2301b	299	proved	registered	assets	0	
 5a26740	5a268bc	380	lead-other-callers	registered	assets	1	5aebca0:serde_json
 5a268c0	5a26b9e	734	lead-other-callers	registered	assets	1	5aec940:rmp_serde
@@ -1197,12 +1197,12 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 5af1ba0	5af1dd6	566	lead-other-callers	registered	assets	2	517c040:orderbook,57caa40:dex-registry
 5af60d0	5af62e5	533	lead-assets-lead-callers	registered	evm	2	5828a30:assets
 5afb3b0	5afb59a	490	proved	registered	assets	0	
-5b00700	5b00adb	987	lead-other-callers	registered	assets	1	535ef10:rmp_serde
+5b00700	5b00adb	987	lead-other-callers	registered	exchange	1	535ef10:rmp_serde
 5b00f70	5b0104f	223	lead-assets-lead-callers	registered	assets	2	517a670:assets,517b760:assets
 5b01050	5b01298	584	lead-other-callers	registered	assets	4	517af50:unknown,517c040:orderbook,5905cf0:orderbook,590da50:orderbook
 5b04130	5b04fd6	3750	lead-assets-lead-callers	open	-	2	55556a0:assets,55581e0:assets
 5b0e280	5b0e308	136	lead-assets-lead-callers	registered	assets/rust-core	2	5b838c0:assets
-5b15e20	5b15fe3	451	lead-assets-lead-callers	open	-	2	5b222f0:assets
+5b15e20	5b15fe3	451	lead-assets-lead-callers	registered	foundation/rust-core	2	5b222f0:assets
 5b222f0	5b2251b	555	lead-assets-lead-callers	registered	foundation/rust-core	1	5b57860:assets
 5b225a0	5b227a8	520	lead-assets-lead-callers	registered	foundation/rust-core	2	5b222f0:assets
 5b2bee0	5b2c004	292	lead-assets-lead-callers	registered	foundation/rust-alloc	2	55aca20:assets,55b2720:assets
@@ -1223,7 +1223,7 @@ start	end	size	class	state	registered_as	direct_callers	callers(first 8)
 5b7b0e0	5b7b16b	139	lead-assets-lead-callers	registered	assets/rust-alloc	1	5480650:assets
 5b7c5a0	5b7c72e	398	proved	registered	assets	0	
 5b83370	5b83584	532	lead-assets-lead-callers	registered	orderbook	2	58eb380:assets,58ecac0:assets
-5b838c0	5b83b4e	654	lead-assets-lead-callers	open	-	2	547ddf0:assets,547e210:assets
+5b838c0	5b83b4e	654	lead-assets-lead-callers	registered	assets/rust-alloc	2	547ddf0:assets,547e210:assets
 5b85800	5b859f5	501	proved	registered	assets	0	
 5b883e0	5b885bf	479	lead-assets-lead-callers	registered	assets/rust-alloc	1	5480200:assets
 5b89610	5b89b72	1378	lead-assets-lead-callers	open	-	1	5347de0:assets

@@ -20,26 +20,28 @@ registry state comes from the checkout.
 
 | Class | Open | Open bytes | Registered | Registered bytes |
 | --- | --- | --- | --- | --- |
-| proved (own type or own Location) | 19 | 155,038 | 373 | 503,248 |
+| proved (own type or own Location) | 8 | 30,398 | 384 | 627,888 |
 | lead, every direct caller is a proved assets function | 2 | 990 | 28 | 22,047 |
-| lead, every direct caller is assets, some only as leads | 114 | 179,322 | 121 | 63,736 |
-| lead, callers mixed | 38 | 99,062 | 24 | 20,835 |
-| lead, no direct or GOT caller | 3 | 3,356 | 36 | 10,089 |
-| lead, no caller owned by assets | 214 | 525,239 | 260 | 143,505 |
+| lead, every direct caller is assets, some only as leads | 89 | 165,263 | 146 | 77,795 |
+| lead, callers mixed | 33 | 91,295 | 29 | 28,602 |
+| lead, no direct or GOT caller | 1 | 758 | 38 | 12,687 |
+| lead, no caller owned by assets | 195 | 506,572 | 279 | 162,172 |
 
-In total there are 1,232 functions (1,726,467 B). Of the 373 registered proved rows, 351 are registered as assets.
-The other 22 are serde and rmp-serde generics instantiated on assets types, registered as foundation (19) and
-risk (3) with the `vendored-crates` dependency tag.
+In total there are 1,232 functions (1,726,467 B). Of the 384 registered proved rows, 359 are registered as assets and 24 carry the `vendored-crates` dependency
+tag (serde and rmp-serde generics on assets types: foundation 20, risk 3, assets 1). One, the exact copy 0x2c6f290 of
+the assets window 0x55ff9e0, is registered as orderbook by the caller rule of RE-001-node115-exact-copy-registration;
+its four direct callers are dex-registry, assets and exchange leads, so that owner is open (left unchanged here).
 
 ## Observations
 
 - **Strong set:** the proved rows and the leads whose every direct caller is proved assets give 422 functions
-  (681,323 B). Of these, 401 are registered and 21 are open (156,028 B). The open leads are 0x2271760, the serde
-  newtype helper called by the SpotInfo writer 0x2925e40, and 0x2f18430.
-- With the leads whose callers are only assets leads added, the total is 657 functions (924,381 B), 135 of them open
-  (335,350 B). That evidence is circular: those callers are leads by inlined Location too.
-- 21 leads whose direct callers are all assets are registered under another first-party component without a
-  dependency tag. The last command in `offline.log` lists them. Every one of them has only lead callers, and the
+  (681,323 B). Of these, 412 are registered and 10 are open (31,388 B); `summary.py` lists them. All ten are in
+  other lanes part lists (vendored-crates, exchange, l1-shared, risk, foundation, evm) except 0x38d9ee0 (assets-p01).
+  0x2271760 is the rmp-serde newtype helper called by the SpotInfo writer 0x2925e40.
+- With the leads whose callers are only assets leads added, the total is 657 functions (924,381 B), 99 of them open
+  (196,651 B). That evidence is circular: those callers are leads by inlined Location too.
+- 22 leads whose direct callers are all assets are registered under another first-party component without a
+  dependency tag. The next-to-last summary in `offline.log` lists them (0x23e6390, dex-registry, is new since the first run). Every one of them has only lead callers, and the
   labels name orderbook trailing orders, exchange BOLE classes, EVM queries, archive storage, foundation L1Map
   collectors and similar. The owner table does not overturn those registrations, so they stay.
 - 0x4473d10, a bracketed row of the mapped inventory, is proved risk in the owner table. This inventory leaves it out.
@@ -65,4 +67,8 @@ risk (3) with the `vendored-crates` dependency tag.
 ```
 git lfs pull --include research/work-items/RE-001-node115-function-owners/owners.tsv.gz
 python3 research/work-items/RE-004-node115-assets-identity-inventory/inventory.py
+python3 research/work-items/RE-004-node115-assets-identity-inventory/summary.py
 ```
+
+`offline.log` is the output of both commands (rerun 2026-12-23 on main 7d23605f72 plus this commit; the first run
+used awk one-liners, now `summary.py`).
