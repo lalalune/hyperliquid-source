@@ -1,0 +1,89 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0",
+ "note": "bodies.bin holds harness bodies with every relocation field zeroed; no #115 bytes are copied into it",
+ "records": [
+  {
+   "start": 22734832,
+   "end": 22735354,
+   "start_va": "0x15ae7f0",
+   "label": "ecdsa (0.16.9) SigningKey<Secp256k1>::from_bytes (k256 0.13.4; range check against the curve order, PublicKey::from_secret_scalar 0x15b5d00) (0x15ae7f0)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "context": "six direct callers in #115 (0x1588553, 0x2a45b3b, 0x2a45e2f, 0x2aeb79c, 0x2cb6dbc, 0x564a478); the part list had it as Arc::make_mut",
+   "call_sites": [
+    "0x1588553",
+    "0x2a45b3b",
+    "0x2a45e2f",
+    "0x2aeb79c",
+    "0x2cb6dbc",
+    "0x564a478"
+   ],
+   "source_symbol": "_ZN5ecdsa7signing19SigningKey$LT$C$GT$10from_bytes17h2f6312895c3573baE",
+   "source_offset": 0,
+   "source_body_sha256": "b50df8438ccd2f281b5a3d896c96a036098de81c4ae02ad5ab13be290aa3fe3b",
+   "target_body_sha256": "9c429f8236e52ae8ce452701eb0b31673a00aea1886192a4b7410f94bb89f2eb",
+   "comparison": {
+    "bytes": 522,
+    "raw_equal_bytes": 508,
+    "relocation_bytes": 16,
+    "non_relocation_bytes": 506,
+    "equal_non_relocation_bytes": 506,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x84 got _ZN6subtle9black_box17h51d3e4fcd23eae54E -> slot 0x64e0bb0 RELATIVE 0x168be60 (11 B)",
+    "+0xa0 got _ZN6subtle9black_box17h51d3e4fcd23eae54E -> slot 0x64e0bb0 RELATIVE 0x168be60 (11 B)",
+    "+0xee code _ZN14elliptic_curve10public_key18PublicKey$LT$C$GT$18from_secret_scalar17hdb549a119fad11a1E -> 0x15b5d00 (1683 B)",
+    "+0x206 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol"
+   ],
+   "relocations": [
+    {
+     "offset": 132,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN6subtle9black_box17h51d3e4fcd23eae54E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 160,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN6subtle9black_box17h51d3e4fcd23eae54E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 238,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN14elliptic_curve10public_key18PublicKey$LT$C$GT$18from_secret_scalar17hdb549a119fad11a1E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 518,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    }
+   ]
+  }
+ ]
+}
