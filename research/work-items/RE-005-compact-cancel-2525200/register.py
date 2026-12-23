@@ -1,4 +1,4 @@
-"""Register the pretty setOpenInterestCaps collector as a dependency."""
+"""Register compact cancellation sequences as dependencies."""
 import json
 from census import HERE, NEW, ROOT, digest
 import sys
@@ -17,7 +17,7 @@ for i, r in enumerate(json.loads(proof.read_text())["records"]):
     va = r["start"]
     if va not in NEW:
         continue
-    w = dict(id="node115-aw-hip3-caps-%x" % va, target="node115", start=va, end=r["end"],
+    w = dict(id="node115-aw-compact-cancel-seq-%x" % va, target="node115", start=va, end=r["end"],
              component="action-wire", label=f"{NEW[va]} ({hex(va)})",
              target_body_sha256=r["target_body_sha256"], evidence=evidence,
              source=dict(path=str(code.relative_to(ROOT)), encoding="binary",

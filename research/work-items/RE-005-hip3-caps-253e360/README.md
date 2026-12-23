@@ -48,8 +48,9 @@ objdump -d -Mintel --start-address=0x253e360 --stop-address=0x253eb5b artifacts/
 ```
 
 Use fresh output directories. Add `--write` to the paired comparison to
-regenerate the body and report. To register on a base without the row,
-run `python3 -B "$p/register.py"` followed by `make catalogue`.
+regenerate the body and report. This packet registers no window: the
+registered candidate for 0x253e360 is
+`node115-json-pretty-l1map-optu64-253e360`, landed independently first.
 
 ## Implementation and comparison
 
