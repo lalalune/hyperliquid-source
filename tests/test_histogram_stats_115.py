@@ -15,7 +15,8 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
-from histogram_stats_115 import (  # noqa: E402
+from histogram_stats_115 import (
+    LengthError,  # noqa: E402
     BOUNDARIES, BUCKET_COUNT, CEILING, FIRST_BOUNDARY, Histogram,
     _truncate_boundary, bucket_index, generate_boundaries,
     u64_to_f64,
@@ -372,6 +373,27 @@ def main():
             check("duck/subclass merge refused", dest.count, 1)
         else:
             check("duck/subclass merge refused", False, True)
+
+    # 0x606ba1f..0x606ba56 / 0x606bb30..0x606bb42:
+    # (1) 2**62 <= bar_f < 2**64 exceeds max_size (0x3fffffffffffffff) -> LengthError
+    # (2) bar_f >= 2**64 produces cvttsd2si 0x8000000000000000 -> btc $0x3f -> 0 '#'
+    bar_ovf = Histogram()
+    bar_ovf.count = 1
+    bar_ovf.min = 1
+    bar_ovf.max = 1
+    bar_ovf.sum = 1
+    bar_ovf.sum_sq = 1
+    bar_ovf.buckets[0] = 1 << 58  # bar_f = 5 * 2**60 > 0x3fffffffffffffff
+    try:
+        bar_ovf.render()
+    except LengthError:
+        check("oversized render hash bar raises LengthError", True, True)
+    else:
+        check("oversized render hash bar raises LengthError", False, True)
+    bar_ovf.buckets[0] = (1 << 64) - 1  # bar_f >= 2**64 -> btc(indefinite) == 0
+    rendered_indef = bar_ovf.render()
+    check("bar_f >= 2**64 renders 0 '#' via cvttsd2si+btc without OOM",
+          rendered_indef.splitlines()[-1].endswith(" "), True)
 
     print("%d checks, %d failed" % (CHECKS, len(FAILURES)))
     for failure in FAILURES:
