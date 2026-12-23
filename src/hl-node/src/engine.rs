@@ -686,8 +686,29 @@ impl NodeEngine {
     }
 
     fn load_checkpoint(chain: ChainName, db_home: DbHome) -> Result<Self, EngineError> {
+        // `inspect`/`detached` load without `checkpoint_dir::recover` (they
+        // must not mutate a directory a running node owns), so a publish
+        // killed after the old directory moved to `.replaced-<height>` is
+        // still the newest complete checkpoint here. Without this, the
+        // sole checkpoint reads as fabricated genesis and a replaced newer
+        // height reads as the older live one.
+        let interrupted =
+            checkpoint_dir::interrupted_replacement(&db_home.checkpoint_subdir());
         match db_home.load_latest_checkpoint_with_payload_file("checkpoint.bin") {
-            Ok(candidate) => Self::restore_checkpoint(chain, db_home, candidate.height),
+            Ok(candidate) => match interrupted {
+                Some((height, dir)) if height > candidate.height => {
+                    Self::restore_checkpoint(chain, db_home, height, dir)
+                }
+                _ => Self::restore_checkpoint(chain, db_home, candidate.height, candidate.path),
+            },
+            Err(
+                LoadLatestCheckpointError::OuterDirDoesNotExist { .. }
+                | LoadLatestCheckpointError::NoCheckpointsToLoad { .. }
+                | LoadLatestCheckpointError::UnableToLoadAnyCurrentCheckpoint { .. },
+            ) if interrupted.is_some() => {
+                let (height, dir) = interrupted.expect("checked above");
+                Self::restore_checkpoint(chain, db_home, height, dir)
+            }
             Err(
                 LoadLatestCheckpointError::OuterDirDoesNotExist { .. }
                 | LoadLatestCheckpointError::NoCheckpointsToLoad { .. },
@@ -728,10 +749,10 @@ impl NodeEngine {
         chain: ChainName,
         db_home: DbHome,
         height: u64,
+        cp_dir: PathBuf,
     ) -> Result<Self, EngineError> {
-        let cp_dir = db_home.checkpoint_dir_for_height(height);
         let cp_path = cp_dir.join("checkpoint.bin");
-        let lt_path = db_home.lt_hashes_path(height);
+        let lt_path = cp_dir.join("lt_hashes.json");
         let meta_path = cp_dir.join("abci_state_meta.json");
 
         let committed_round = match fs::read(&meta_path) {
