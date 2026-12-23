@@ -20,12 +20,25 @@ is well-formed, with the capacity end at or above the buffer begin.
 INNER_SIZE = 0x18
 MASK64 = (1 << 64) - 1
 
+def _pinned(name, expected):
+    # INNER_SIZE is the fixed 0x18-byte inner object
+    # and MASK64 the qword width of the buffer
+    # pointers: rebound, the inner freed at another
+    # size, or a live buffer pointer masked to null
+    # so its sized delete was skipped.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 
 def buffer_inner_teardown(holder):
     """holder: None (inner null), or {"buffer_begin": int|None,
     "buffer_cap_end": int}. None or integer zero means a null buffer
     pointer (buffer free skipped, inner free still runs).
     Returns the ordered op list."""
+    _pinned('INNER_SIZE', 0x18)
+    _pinned('MASK64', (1 << 64) - 1)
     if holder is None or (type(holder) is int
                           and holder & MASK64 == 0):
         return []
