@@ -1,0 +1,34 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-alloy-blob-excess-432a680",
+   "label": "alloy-consensus (2.1.1) _ZN15alloy_consensus5block6header11BlockHeader32maybe_next_block_excess_blob_gas",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "dependency_identity": "vendored-crates:alloy-consensus",
+   "target": "node115",
+   "start": 70428288,
+   "end": 70428653,
+   "target_body_sha256": "3df9b88b368b6018f0b6ea3f66fc563f81f46370073a3c1833d61b3423de83d4",
+   "source": {
+    "path": "research/work-items/RE-002-i11389-alloy-blob-excess/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 365,
+    "body_sha256": "80f322684afa9fef59f8ea85dbaae58bdb6cbc362b55311ec165bbcdbdbc7144"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; rustc 1.95.0 ThinLTO build (codegen-units = 16) of unmodified alloy-consensus 2.1.1 / alloy-eips 2.1.1 with alloy-primitives 1.7.3 and ruint 1.20.0; harness implements BlockHeader for a one-field reference wrapper and takes maybe_next_block_excess_blob_gas by address; fake_exponential and calc_blob_fee get extra callers so they stay out of line",
+   "evidence": "research/work-items/RE-002-i11389-alloy-blob-excess/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11389-alloy-blob-excess/records.json",
+    "pointer": [
+     "models",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}
