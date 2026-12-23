@@ -156,7 +156,12 @@ RECORD_SITES = (
 
 
 def read_va(data, va, size):
-    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+    # Exact types alone let a negative size slice backwards from the
+    # offset (read_va(data, 5, -10) returned most of the image) and a
+    # va/size pair wrap past the qword address space.  A VA is a
+    # qword and a read length is non-negative without wrapping.
+    if type(data) is not bytes or type(va) is not int or type(size) is not int \
+            or not 0 <= va < 1 << 64 or size < 0 or va + size > 1 << 64:
         raise ValueError('read requires exact bytes data and int va/size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
@@ -168,12 +173,17 @@ def read_va(data, va, size):
 
 def rip_target(data, va, prefix, length):
     if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes \
-            or type(length) is not int:
+            or type(length) is not int or length < len(prefix) + 4:
+        # A length that leaves no room for the disp32 after the prefix
+        # leaked struct.error instead of refusing.
         raise ValueError('rip target requires exact bytes data/prefix and int va/length')
     _, raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
-    return va + length + struct.unpack_from('<i', raw, len(prefix))[0]
+    target = va + length + struct.unpack_from('<i', raw, len(prefix))[0]
+    if not 0 <= target < 1 << 64:
+        raise ValueError(f'rip target at {va:#x} left the qword address space')
+    return target
 
 
 def relative_addends(data):
@@ -192,12 +202,18 @@ def relative_addends(data):
 
 
 def frame(fdes, va):
-    if type(va) is not int:
+    if type(va) is not int or not 0 <= va < 1 << 64:
         raise ValueError('frame lookup requires an exact int va')
     if type(fdes) not in (list, tuple) or type(va) is not int:
         raise ValueError('frame lookup requires exact list/tuple fdes and int va')
     if any(type(f) is not dict for f in fdes):
         raise ValueError('frame lookup requires exact dict FDE entries')
+    # The bounds themselves were unchecked: float/bool bounds were
+    # returned as the frame, a missing bound leaked KeyError, and
+    # bounds past the qword address space matched a va beyond it.
+    if any(type(f.get('start')) is not int or type(f.get('end')) is not int
+           or not 0 <= f['start'] < f['end'] <= 1 << 64 for f in fdes):
+        raise ValueError('frame lookup requires exact qword FDE bounds')
     rows = [(f['start'], f['end']) for f in fdes if f['start'] <= va < f['end']]
     if len(rows) != 1:
         raise ValueError(f'expected one FDE at {va:#x}')
@@ -205,7 +221,10 @@ def frame(fdes, va):
 
 
 def slot_calls(data, slot):
-    if type(data) is not bytes or type(slot) is not int:
+    # A negative or over-qword slot can never be a call target; it
+    # silently produced an empty census instead of refusing.
+    if type(data) is not bytes or type(slot) is not int \
+            or not 0 <= slot < 1 << 64:
         raise ValueError('slot-call census requires exact bytes data and int slot')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
@@ -228,12 +247,18 @@ def decode_template(data, va):
     _, raw = read_va(data, va, 256)
     i = 0
     while True:
+        # A template with no terminator, or a piece running past the
+        # 256-byte window, leaked IndexError instead of refusing.
+        if i >= len(raw):
+            raise ValueError(f'template at {va:#x} is truncated')
         b = raw[i]
         i += 1
         if b == 0:
             return text, raw[:i]
         if b == 0xc0:
             text += '{}'
+            if i >= len(raw):
+                raise ValueError(f'template at {va:#x} is truncated')
             n = raw[i]
             i += 1
             if n == 0:
@@ -242,12 +267,18 @@ def decode_template(data, va):
             n = b
         else:
             raise ValueError(f'template at {va:#x} has an unknown byte {b:#x}')
+        if i + n > len(raw):
+            raise ValueError(f'template at {va:#x} is truncated')
         text += raw[i:i + n].decode()
         i += n
 
 
 def esi_ok(data, va, value):
-    if type(data) is not bytes or type(va) is not int or type(value) is not int:
+    # The compared operand is the imm32 of mov esi, imm32: a negative
+    # or over-dword value silently compared unequal instead of
+    # refusing as outside the native width.
+    if type(data) is not bytes or type(va) is not int or type(value) is not int \
+            or not 0 <= value < 1 << 32:
         raise ValueError('esi check requires exact bytes data and int va/value')
     _, raw = read_va(data, va, 5)
     if value == 0:
@@ -256,7 +287,12 @@ def esi_ok(data, va, value):
 
 
 def location(data, relocs, va):
-    if type(data) is not bytes or type(relocs) is not dict or type(va) is not int:
+    # Relocation keys are qword VAs: a bool key aliased va 1 through
+    # hash equality, and a negative va matched a fabricated key.
+    if type(data) is not bytes or type(relocs) is not dict or type(va) is not int \
+            or not 0 <= va < 1 << 64 \
+            or any(type(key) is not int or not 0 <= key < 1 << 64
+                   for key in relocs):
         raise ValueError('location lookup requires exact bytes data, dict relocs and int va')
     if va not in relocs:
         raise ValueError(f'Location at {va:#x} has no relative file pointer')
