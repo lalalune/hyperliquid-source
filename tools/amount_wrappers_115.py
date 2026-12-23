@@ -642,10 +642,18 @@ def range_controls():
     return rows
 
 
-def main():
+def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise Error('main requires an exact argv list of strings')
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode('utf-8')
+        except UnicodeEncodeError:
+            raise Error('main requires an exact argv list of strings')
     parser = argparse.ArgumentParser()
     parser.add_argument('--out', required=True)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     print(run(args.out))
 
 
