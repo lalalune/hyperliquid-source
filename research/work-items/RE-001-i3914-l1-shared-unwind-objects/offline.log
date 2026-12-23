@@ -1,0 +1,216 @@
+$ git rev-parse HEAD (base)
+6f2ec18bae054bb1498a9833923563c7be45ee9d
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ objects (OBJDIR=$TMPDIR/jtobj, built by the objects.json recipes, the same as RE-001-i3914-l1-shared-jump-table-data/consumers.json); sha256 and path relative to OBJDIR
+2556f24d045caa65a1caf5a5006dae61f6337fd707780c87d6bf6c68a6511bc5  agent-seq/seq_bin.libseq.seq.9e20c91a94c6815f-cgu.0.rcgu.o.rcgu.o
+b6def29e4b3eb84d86a46aa96f8ee684cd4edd7a7e342c1439b2a0540b2a0731  hyperliquidity/hyp_bin.libhyp.hyp.50286411bec988a0-cgu.00.rcgu.o.rcgu.o
+a4ed41cc881b0f077c414837a1592f0fa2f38d0ec62832169aa0b4de23ae6a2c  json-agent/seq_bin.libseq.seq.9e20c91a94c6815f-cgu.1.rcgu.o.rcgu.o
+805ed1265e512c7f3c8667966bd76aaf5f7a264e7dc550d2194392ea9d02304c  p02/alt_state_decode_bin-786c639c66f2c79e.alt_state_decode-d72606f740645f89.alt_state_decode.8a90843415935fcc-cgu.00.rcgu.o.rcgu.o
+ce31e8d6c736467ef89aee5e3d87ac4c995f9af1150dfcdee886a74915f4455a  p07/p05_json_bin-ed7df3a5beb16798.p05_json-abca275c69d70ec1.p05_json.e34094b822048be5-cgu.00.rcgu.o.rcgu.o
+987d3d1e71b881fe80a670f4175e4a037fb58e1c51661de26ec14a97bfff7601  p07/p05_json_bin-ed7df3a5beb16798.p05_json-abca275c69d70ec1.p05_json.e34094b822048be5-cgu.02.rcgu.o.rcgu.o
+3d4d334afa14975ededd2c236c23ac98458b0c5f986e69cb8be796cf98619bef  p07/p05_json_bin-ed7df3a5beb16798.p05_json-abca275c69d70ec1.p05_json.e34094b822048be5-cgu.13.rcgu.o.rcgu.o
+be93db0ca59feae54eb6387d9415f9dfb5b15ac68cb2d9939db29866712f3bf2  std-logic/std_logic.action_logic_std.5e690b67c3c10109-cgu.0.rcgu.o
+b8b87869494dbd7ca72459e122c9fda9a7a1d41015048678d53a194da91ad4f4  stream-e2/e2.o
+caa5c26f2ce14c32c8257be8c693b88a8bb549699c4ff86b9d8bc6437429e1a3  vote/search.round.dd4953e604b3bb6c-cgu.1.rcgu.o
+$ python3 research/work-items/RE-001-i3914-l1-shared-unwind-objects/ue.py OBJDIR --write
+191/191 records equal in CIE, CFA instructions and exception call sites
+$ python3 research/work-items/RE-001-i3914-l1-shared-unwind-objects/ue.py OBJDIR   (recheck against records.json)
+191/191 records equal in CIE, CFA instructions and exception call sites
+$ control: one object call-site landing pad +1 and one object FDE byte flipped are seen as unequal
+0x17c1b80 unaltered equal: True
+0x17c1b80 landing pad +1 equal: False
+0x17c1b80 FDE byte flipped equal: False
+$ python3 research/work-items/RE-001-i3914-l1-shared-unwind-objects/ue.py   (no objects; what the test runs)
+0x1543ce0    234 stream-e2       cie=True fde_instructions=True lsda=True sites=0 node115-fp-w4-1543ce0
+0x1553730    106 stream-e2       cie=True fde_instructions=True lsda=True sites=0 node115-fp-w4-1553730
+0x17c1b80   7029 p02             cie=True fde_instructions=True lsda=True sites=36 node115-alt-decode3-17c1b80
+0x17c5510   7029 p02             cie=True fde_instructions=True lsda=True sites=36 node115-alt-decode3-17c5510
+0x17d0dc0   7379 p02             cie=True fde_instructions=True lsda=True sites=36 node115-alt-decode3-17d0dc0
+0x17d7ad0   7029 p02             cie=True fde_instructions=True lsda=True sites=36 node115-alt-decode3-17d7ad0
+0x17d9650   7387 p02             cie=True fde_instructions=True lsda=True sites=36 node115-alt-decode3-17d9650
+0x17dbc30   7035 p02             cie=True fde_instructions=True lsda=True sites=36 node115-alt-decode7-17dbc30
+0x17e1440   7387 p02             cie=True fde_instructions=True lsda=True sites=36 node115-alt-decode3-17e1440
+0x17f1820   7379 p02             cie=True fde_instructions=True lsda=True sites=36 node115-alt-decode3-17f1820
+0x17f5f80   7385 p02             cie=True fde_instructions=True lsda=True sites=36 node115-p02-decode-17f5f80
+0x18012a0   1408 p02             cie=True fde_instructions=True lsda=True sites=0 node115-harness-rematch-03-18012a0
+0x18037c0    361 p02             cie=True fde_instructions=True lsda=True sites=0 node115-fp-wst-w1-l1-shared-18037c0
+0x180cf50    378 agent-seq       cie=True fde_instructions=True lsda=True sites=0 node115-fp-elf-rmp-struct-reader-180cf50
+0x180df90    808 agent-seq       cie=True fde_instructions=True lsda=True sites=4 node115-harness-rematch-03-180df90
+0x1811ab0    171 agent-seq       cie=True fde_instructions=True lsda=True sites=0 node115-fp-elf-rmp-struct-reader-1811ab0
+0x1826cd0    975 hyperliquidity  cie=True fde_instructions=True lsda=True sites=6 serde-family-b-1826cd0
+0x1834120    524 p02             cie=True fde_instructions=True lsda=True sites=6 node115-seqnames-1834120
+0x1834330    206 p02             cie=True fde_instructions=True lsda=True sites=0 node115-w20-serde-core-1834330
+0x1838730    412 p02             cie=True fde_instructions=True lsda=True sites=0 elf-rmp-message-readers-1838730
+0x18388d0    181 p02             cie=True fde_instructions=True lsda=True sites=0 elf-rmp-message-readers-18388d0
+0x1877b70    621 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-1877b70
+0x1877de0    621 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-1877de0
+0x1878050    621 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-1878050
+0x18782c0    653 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-18782c0
+0x1878550    653 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-1878550
+0x18787e0    621 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-18787e0
+0x1878a50    621 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-1878a50
+0x1878cc0    653 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-1878cc0
+0x1878f50    653 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-1878f50
+0x18791e0    621 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-18791e0
+0x187c200    383 hyperliquidity  cie=True fde_instructions=True lsda=True sites=3 serde-family-b-187c200
+0x18d8430   6873 agent-seq       cie=True fde_instructions=True lsda=True sites=21 node115-alt-decode7-18d8430
+0x195f500   6816 p02             cie=True fde_instructions=True lsda=True sites=29 elf-rmp-message-readers-195f500
+0x19cd8d0   4846 p02             cie=True fde_instructions=True lsda=True sites=26 elf-rmp-message-readers-19cd8d0
+0x1a43270   6937 agent-seq       cie=True fde_instructions=True lsda=True sites=10 node115-fp-elf-rmp-struct-reader-1a43270
+0x1a59020  14105 agent-seq       cie=True fde_instructions=True lsda=True sites=65 node115-agent-seq84-1a59020
+0x1a5d780   6325 hyperliquidity  cie=True fde_instructions=True lsda=True sites=32 node115-hyperliquidity-default-1a5d780
+0x1aa4410   5984 p02             cie=True fde_instructions=True lsda=True sites=28 node115-alt-decode3-1aa4410
+0x1b3e730   8839 p02             cie=True fde_instructions=True lsda=True sites=10 node115-alt-decode7-1b3e730
+0x1ed1180  11662 json-agent      cie=True fde_instructions=True lsda=True sites=72 node115-agent-json-147-1ed1180
+0x1f53530   3189 json-agent      cie=True fde_instructions=True lsda=True sites=31 alt-trading-json-1f53530
+0x1f5c340   2258 json-agent      cie=True fde_instructions=True lsda=True sites=14 node115-fp-elf-json-struct-reader-1f5c340
+0x24a8b30   3696 vote            cie=True fde_instructions=True lsda=True sites=0 node115-xcopy-24a8b30
+0x27738f0     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-27738f0
+0x2773990     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-2773990
+0x2773c50     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-w4-2773c50
+0x2773df0     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-2773df0
+0x2773f90     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-2773f90
+0x292c870     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-consensus-292c870
+0x292ce10     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-292ce10
+0x292d210     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-235-tuple-struct-noncesetde-292d210
+0x292d510     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-292d510
+0x292dcd0     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-292dcd0
+0x292de90     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-292de90
+0x2c7d010     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-234-tuple-struct-fpdecimal-2c7d010
+0x2c7d210     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-2c7d210
+0x2c7d290     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-2c7d290
+0x2d4a040     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-w4-2d4a040
+0x2d4a550     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-066-struct-hyperliquidity-2d4a550
+0x2d4a750     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-w4-2d4a750
+0x2f46800   7029 p02             cie=True fde_instructions=True lsda=True sites=36 node115-alt-decode3-2f46800
+0x2f4b550   7029 p02             cie=True fde_instructions=True lsda=True sites=36 node115-alt-decode3-2f4b550
+0x2f51000   7387 p02             cie=True fde_instructions=True lsda=True sites=36 node115-alt-decode3-2f51000
+0x2f55980   7029 p02             cie=True fde_instructions=True lsda=True sites=36 node115-alt-decode3-2f55980
+0x2f5a430   7035 p02             cie=True fde_instructions=True lsda=True sites=36 node115-alt-decode7-2f5a430
+0x2f5c2b0   7379 p02             cie=True fde_instructions=True lsda=True sites=36 node115-alt-decode3-2f5c2b0
+0x2f5df90   7379 p02             cie=True fde_instructions=True lsda=True sites=36 node115-alt-decode3-2f5df90
+0x2f633a0   7387 p02             cie=True fde_instructions=True lsda=True sites=36 node115-alt-decode3-2f633a0
+0x2f7b110   7385 p02             cie=True fde_instructions=True lsda=True sites=36 node115-p02-decode-2f7b110
+0x2f85670   1408 p02             cie=True fde_instructions=True lsda=True sites=0 node115-harness-rematch-03-2f85670
+0x2f87c90    361 p02             cie=True fde_instructions=True lsda=True sites=0 node115-fp-wst-w1-l1-shared-2f87c90
+0x2f91d00    378 agent-seq       cie=True fde_instructions=True lsda=True sites=0 node115-fp-elf-rmp-struct-reader-2f91d00
+0x2f92f70    808 agent-seq       cie=True fde_instructions=True lsda=True sites=4 node115-harness-rematch-03-2f92f70
+0x2f96b80    171 agent-seq       cie=True fde_instructions=True lsda=True sites=0 node115-fp-elf-rmp-struct-reader-2f96b80
+0x2fab5b0    975 hyperliquidity  cie=True fde_instructions=True lsda=True sites=6 serde-family-b-2fab5b0
+0x2fba3c0    524 p02             cie=True fde_instructions=True lsda=True sites=6 node115-seqnames-2fba3c0
+0x2fba5d0    206 p02             cie=True fde_instructions=True lsda=True sites=0 node115-w20-serde-core-2fba5d0
+0x2fbe970    412 p02             cie=True fde_instructions=True lsda=True sites=0 elf-rmp-message-readers-2fbe970
+0x2fbeb10    181 p02             cie=True fde_instructions=True lsda=True sites=0 elf-rmp-message-readers-2fbeb10
+0x2fff3a0    653 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-2fff3a0
+0x2fff630    621 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-2fff630
+0x2fff8a0    653 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-2fff8a0
+0x2fffb30    621 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-2fffb30
+0x2fffda0    621 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-2fffda0
+0x3000010    621 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-3000010
+0x3000280    621 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-3000280
+0x30004f0    621 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-30004f0
+0x3000760    653 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-3000760
+0x30009f0    653 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-30009f0
+0x302f6c0    222 p07             cie=True fde_instructions=True lsda=True sites=2 node115-xcopy-302f6c0
+0x3090750   6325 hyperliquidity  cie=True fde_instructions=True lsda=True sites=32 node115-dcopy-3090750
+0x30d1c60   8839 p02             cie=True fde_instructions=True lsda=True sites=10 node115-alt-decode7-30d1c60
+0x31215b0   6937 agent-seq       cie=True fde_instructions=True lsda=True sites=10 node115-fp-elf-rmp-struct-reader-31215b0
+0x31448a0   6873 agent-seq       cie=True fde_instructions=True lsda=True sites=21 node115-alt-decode7-31448a0
+0x31c5780   5984 p02             cie=True fde_instructions=True lsda=True sites=28 node115-alt-decode3-31c5780
+0x33a5080   6816 p02             cie=True fde_instructions=True lsda=True sites=29 elf-rmp-message-readers-33a5080
+0x34ae5d0    222 p07             cie=True fde_instructions=True lsda=True sites=2 node115-seven-cleanup-34ae5d0
+0x36ccfb0     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-consensus-36ccfb0
+0x38bcb80    110 std-logic       cie=True fde_instructions=True lsda=True sites=0 node115-fp-w8-l1-shared-38bcb80
+0x38db740     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-066-struct-hyperliquidity-38db740
+0x3c4cf90     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-3c4cf90
+0x3c4cfb0     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-3c4cfb0
+0x3c4d070     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-3c4d070
+0x3c4d090     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-3c4d090
+0x3c4d270     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-3c4d270
+0x3c4d730     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-3c4d730
+0x3fe4f20   4210 p07             cie=True fde_instructions=True lsda=True sites=37 node115-p07-json2b-3fe4f20
+0x3fe72a0   2659 p07             cie=True fde_instructions=True lsda=True sites=27 node115-p07-json2b-3fe72a0
+0x4016510   4248 p07             cie=True fde_instructions=True lsda=True sites=40 alt-trading-json-4016510
+0x4024250   4248 p07             cie=True fde_instructions=True lsda=True sites=40 alt-trading-json-4024250
+0x4084aa0   4055 p07             cie=True fde_instructions=True lsda=True sites=38 alt-trading-json-4084aa0
+0x409c990   5890 p07             cie=True fde_instructions=True lsda=True sites=13 alt-trading-json-409c990
+0x40c4210   4106 p07             cie=True fde_instructions=True lsda=True sites=37 alt-trading-json-40c4210
+0x40f88e0   4195 p07             cie=True fde_instructions=True lsda=True sites=37 node115-p07-json2-40f88e0
+0x4102670   2355 p07             cie=True fde_instructions=True lsda=True sites=14 node115-fp-elf-json-struct-reader-4102670
+0x4106b30   3237 p07             cie=True fde_instructions=True lsda=True sites=31 alt-trading-json-4106b30
+0x421a3c0    347 std-logic       cie=True fde_instructions=True lsda=True sites=0 node115-fp-w8-l1-shared-421a3c0
+0x421a520    347 std-logic       cie=True fde_instructions=True lsda=True sites=0 node115-fp-w8-l1-shared-421a520
+0x4228ed0     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-4228ed0
+0x4228f30     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-4228f30
+0x4229420     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-234-tuple-struct-fpdecimal-4229420
+0x42296d0     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-w4-42296d0
+0x4229910     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-4229910
+0x4229930     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-235-tuple-struct-noncesetde-4229930
+0x44dcb30     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-44dcb30
+0x44dcc90     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-44dcc90
+0x452a0a0     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-w4-452a0a0
+0x452a1c0     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-w4-452a1c0
+0x46f3fc0    240 std-logic       cie=True fde_instructions=True lsda=True sites=0 node115-fp-w8-l1-shared-46f3fc0
+0x4796540   7029 p02             cie=True fde_instructions=True lsda=True sites=36 node115-alt-decode3-4796540
+0x479d3c0   7379 p02             cie=True fde_instructions=True lsda=True sites=36 node115-alt-decode3-479d3c0
+0x47a2380   7029 p02             cie=True fde_instructions=True lsda=True sites=36 node115-alt-decode3-47a2380
+0x47aace0   7387 p02             cie=True fde_instructions=True lsda=True sites=36 node115-alt-decode3-47aace0
+0x47b06b0   7387 p02             cie=True fde_instructions=True lsda=True sites=36 node115-alt-decode3-47b06b0
+0x47b54b0   7379 p02             cie=True fde_instructions=True lsda=True sites=36 node115-alt-decode3-47b54b0
+0x47bc1d0   7029 p02             cie=True fde_instructions=True lsda=True sites=36 node115-alt-decode3-47bc1d0
+0x47c72d0   7035 p02             cie=True fde_instructions=True lsda=True sites=36 node115-alt-decode7-47c72d0
+0x47cbfd0   7385 p02             cie=True fde_instructions=True lsda=True sites=36 node115-p02-decode-47cbfd0
+0x47e4700    378 agent-seq       cie=True fde_instructions=True lsda=True sites=0 node115-fp-elf-rmp-struct-reader-47e4700
+0x47e58b0    808 agent-seq       cie=True fde_instructions=True lsda=True sites=4 node115-harness-rematch-03-47e58b0
+0x47e9390    171 agent-seq       cie=True fde_instructions=True lsda=True sites=0 node115-fp-elf-rmp-struct-reader-47e9390
+0x47fea80    975 hyperliquidity  cie=True fde_instructions=True lsda=True sites=6 serde-family-b-47fea80
+0x480c410    524 p02             cie=True fde_instructions=True lsda=True sites=6 node115-seqnames-480c410
+0x480c620    206 p02             cie=True fde_instructions=True lsda=True sites=0 node115-w20-serde-core-480c620
+0x4810b40    412 p02             cie=True fde_instructions=True lsda=True sites=0 elf-rmp-message-readers-4810b40
+0x4810ce0    181 p02             cie=True fde_instructions=True lsda=True sites=0 elf-rmp-message-readers-4810ce0
+0x484c7c0    621 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-484c7c0
+0x484ca30    653 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-484ca30
+0x484ccc0    653 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-484ccc0
+0x484cf50    621 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-484cf50
+0x484d1c0    653 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-484d1c0
+0x484d450    621 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-484d450
+0x484d6c0    621 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-484d6c0
+0x484d930    653 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-484d930
+0x484dbc0    621 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-484dbc0
+0x484de30    621 p02             cie=True fde_instructions=True lsda=True sites=9 node115-harness-rematch-01-484de30
+0x4850f00    383 hyperliquidity  cie=True fde_instructions=True lsda=True sites=3 serde-family-b-4850f00
+0x4975380   8839 p02             cie=True fde_instructions=True lsda=True sites=10 node115-alt-decode7-4975380
+0x49c78f0   6937 agent-seq       cie=True fde_instructions=True lsda=True sites=10 node115-fp-elf-rmp-struct-reader-49c78f0
+0x49d5ac0   4846 p02             cie=True fde_instructions=True lsda=True sites=26 elf-rmp-message-readers-49d5ac0
+0x4a22f10   6325 hyperliquidity  cie=True fde_instructions=True lsda=True sites=32 node115-dcopy-4a22f10
+0x4a7f510   6873 agent-seq       cie=True fde_instructions=True lsda=True sites=21 node115-alt-decode7-4a7f510
+0x4bc2770   6816 p02             cie=True fde_instructions=True lsda=True sites=29 elf-rmp-message-readers-4bc2770
+0x4bc7760   5984 p02             cie=True fde_instructions=True lsda=True sites=28 node115-alt-decode3-4bc7760
+0x4c2c720     66 p02             cie=True fde_instructions=True lsda=True sites=4 node115-dcopy-4c2c720
+0x4d9bee0     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-4d9bee0
+0x4d9bfa0     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-4d9bfa0
+0x4d9c040     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-4d9c040
+0x4d9c2f0     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-4d9c2f0
+0x4d9c470     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-4d9c470
+0x4d9c650     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-4d9c650
+0x4df0a30     66 p02             cie=True fde_instructions=True lsda=True sites=4 node115-dcopy-4df0a30
+0x4dfa750     52 p02             cie=True fde_instructions=True lsda=True sites=0 node115-i3914-l1-w1-4dfa750
+0x51ad740     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-51ad740
+0x51ada20     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-51ada20
+0x51add50     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-066-struct-hyperliquidity-51add50
+0x51c6bc0     52 p02             cie=True fde_instructions=True lsda=True sites=0 node115-i3914-l1-w1-51c6bc0
+0x53d5a90     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-consensus-53d5a90
+0x53d5c50     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-53d5c50
+0x53d61b0     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-w4-53d61b0
+0x53d6250     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-234-tuple-struct-fpdecimal-53d6250
+0x53d64d0     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-w4-53d64d0
+0x57c3c90    234 stream-e2       cie=True fde_instructions=True lsda=True sites=0 node115-fp-w4-57c3c90
+0x57d5580   3696 vote            cie=True fde_instructions=True lsda=True sites=0 node115-i3914-vote-deque-57d5580
+0x57dc360     66 p02             cie=True fde_instructions=True lsda=True sites=4 node115-dcopy-57dc360
+0x5942150     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-w4-5942150
+0x594e900     66 p02             cie=True fde_instructions=True lsda=True sites=4 node115-dcopy-594e900
+0x5b08df0     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-w3-exp-235-tuple-struct-noncesetde-5b08df0
+0x5b09290     25 p07             cie=True fde_instructions=True lsda=True sites=0 node115-fp-dbg-w1-l1-shared-5b09290
+0x5b16d00     66 p02             cie=True fde_instructions=True lsda=True sites=4 node115-i3914-l1-w1-5b16d00
+191/191 records equal in CIE, CFA instructions and exception call sites
