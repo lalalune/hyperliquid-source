@@ -1,0 +1,32 @@
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-011-i3921-revm-evm-drop-29f0bd0/verify.py --rebuild --self-test
+rebuild: identical bodies and records
+rejected: target digest (target identity)
+rejected: flipped body byte (bytes differ outside relocations)
+rejected: dropped relocation (bytes differ outside relocations)
+rejected: moved relocation (bytes differ outside relocations)
+rejected: shorter extent (FDE bounds)
+rejected: changed source (source digests)
+rejected: missing record (claimed FDEs)
+rejected: callee renamed (one address per symbol, constants and anchors)
+8 negative controls rejected
+0x29f0bd0..0x29f0cd4 260 B, 214 raw-equal, 48 relocation bytes, _ZN20re11_host_sstore_1152de8drop_evm17h7daacbe68361a2baE
+symbol 0x2325a00 _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8dc377a6ad9939d8E
+symbol 0x29e8ec0 .text._ZN4core3ptr387drop_in_place$LT$revm_context..context..Context$LT$revm_context..block..BlockEnv$C$revm_context..tx..TxEnv$C$revm_context..cfg..CfgEnv$C$$RF$mut$u20$revm_database_interface..empty_db..EmptyDBTyped$LT$up..DbErr40$GT$$C$revm_context..journal..Journal$LT$$RF$mut$u20$revm_database_interface..empty_db..EmptyDBTyped$LT$up..DbErr40$GT$$GT$$C$$LP$$RP$$C$re11_host_sstore_115..LazyLocal$GT$$GT$17h0e2bb80c6a2076f0E
+symbol 0x29ef520 .text._ZN4core3ptr46drop_in_place$LT$re11_host_sstore_115..HlP$GT$17h706f987dbf76620bE
+symbol 0x29f0bd0 _ZN20re11_host_sstore_1152de8drop_evm17h7daacbe68361a2baE
+symbol 0x29f55b0 .text._ZN4core3ptr99drop_in_place$LT$revm_context_interface..local..FrameStack$LT$revm_handler..frame..EthFrame$GT$$GT$17h1a1cc9379e7f4d21E
+symbol 0x63f0a50 _Unwind_Resume
+symbol 0x64df4a0 _rjem_sdallocx
+symbol 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+constants compared: 0
+PASS: 1 FDEs, 260 B compared, 214 raw-equal, 48 relocation bytes, 0 other differences
+exit 0
+
+$ python3 -B research/work-items/RE-011-i3921-revm-evm-drop-29f0bd0/control_cgu16.py
+253 B, relocation-qualified False: _ZN20re11_host_sstore_1152de8drop_evm17h7daacbe68361a2baE
+control: 1 drop_evm bodies at codegen-units=16
+exit 0
