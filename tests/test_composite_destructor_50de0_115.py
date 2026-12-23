@@ -21,6 +21,7 @@ from composite_destructor_50de0_115 import (
     SENTINEL_SLOT,
     destroy_composite,
 )
+import composite_destructor_50de0_115 as _mod0415
 
 CHECKS = [0]
 
@@ -324,6 +325,39 @@ def main():
         ("reset_elem_count", 0), ("reset_elem_end",),
         ("clear_ptr_count", 0), ("reset_ptr_end",),
     ], "respelled unread element fields stay unread")
+
+
+    # Tampered pinned constants refused before any event:
+    # SENTINEL_SLOT=0 called the sentinel entry (and
+    # skipped a live slot-0 entry), FIRST_CHUNK_SLOTS=0
+    # split the chunk walk at another slot,
+    # POINTER_DELETE_SIZE=0x10 spelled another pointer
+    # delete size, and MASK64 truncated capacity+1.
+    _names0415 = ('SENTINEL_SLOT', 'DELETE_ENTRY',
+                  'DESTROY_CALLEE', 'POINTER_DELETE_SIZE',
+                  'ELEMENT_SIZE', 'FIRST_CHUNK_SLOTS', 'MASK64')
+    _saved0415 = {n: getattr(_mod0415, n) for n in _names0415}
+    try:
+        for _field in _names0415:
+            setattr(_mod0415, _field, 0)
+            try:
+                expect_raises(
+                    lambda: destroy_composite(
+                        CompositeObject("empty")),
+                    "tampered %s refused" % _field)
+            finally:
+                setattr(_mod0415, _field, _saved0415[_field])
+        del _mod0415.SENTINEL_SLOT
+        expect_raises(
+            lambda: destroy_composite(CompositeObject("empty")),
+            "deleted SENTINEL_SLOT refused")
+    finally:
+        for _n, _v in _saved0415.items():
+            setattr(_mod0415, _n, _v)
+    check(destroy_composite(CompositeObject("empty")) == [
+        ("reset_elem_count", 0), ("reset_elem_end",),
+        ("clear_ptr_count", 0), ("reset_ptr_end",),
+    ], "intact constants still destroy")
 
     print("%d checks pass" % CHECKS[0])
 
