@@ -1,0 +1,18 @@
+$ python3 -B research/work-items/RE-008-node115-l1map-row128-dedup/verify.py 
+0x2318d90 721 B, non-relocation 713/713, 2 relocations: alloc Vec<(u64, Row128)>::dedup_by (keep last of equal keys) from an L1Map builder (0x2318d90)
+    +0x165 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x17c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+PASS 1 windows, 721 B, 1 distinct bodies, 713 non-relocation bytes equal, every relocation destination decoded
+exit: 0
+$ python3 -B research/work-items/RE-008-node115-l1map-row128-dedup/verify.py --build
+0x2318d90 721 B, non-relocation 713/713, 2 relocations: alloc Vec<(u64, Row128)>::dedup_by (keep last of equal keys) from an L1Map builder (0x2318d90)
+    +0x165 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x17c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+PASS 1 windows, 721 B, 1 distinct bodies, 713 non-relocation bytes equal, every relocation destination decoded; harness rebuilt
+exit: 0
+$ python3 -B research/work-items/RE-008-node115-l1map-row128-dedup/verify.py --controls
+committed harness: 1/1 windows match
+control: rows of 136 bytes (one more u64 in the value): 0/1 windows still match; lost: 0x2318d90
+control: dedup without the swap (keep first of equal keys): 0/1 windows still match; lost: 0x2318d90
+control: String field moved to the end of the row: 0/1 windows still match; lost: 0x2318d90
+exit: 0

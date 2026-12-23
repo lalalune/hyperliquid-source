@@ -1,0 +1,40 @@
+{
+ "objects": "set_probe-*.rcgu.o",
+ "targets": [
+  {
+   "start": "0x2318d90",
+   "size": 721,
+   "symbol": "dedup_by",
+   "component": "consensus",
+   "dependency": "rust-alloc",
+   "label": "alloc Vec<(u64, Row128)>::dedup_by (keep last of equal keys) from an L1Map builder (0x2318d90)",
+   "context": "called by the L1Map builder 0x2dafe60 (sort, dedup, then BTreeMap bulk build or VecDeque); 128-byte rows, String at row+0x18",
+   "call_sites": [
+    "0x2dafe8c"
+   ]
+  }
+ ],
+ "controls": [
+  {
+   "why": "rows of 136 bytes (one more u64 in the value)",
+   "file": "roots.rs",
+   "old": "pub c: [u64; 10],",
+   "new": "pub c: [u64; 11],",
+   "min_lost": 1
+  },
+  {
+   "why": "dedup without the swap (keep first of equal keys)",
+   "file": "roots.rs",
+   "old": "            std::mem::swap(a, b);\n",
+   "new": "",
+   "min_lost": 1
+  },
+  {
+   "why": "String field moved to the end of the row",
+   "file": "roots.rs",
+   "old": "    pub name: String,\n    pub c: [u64; 10],",
+   "new": "    pub c: [u64; 10],\n    pub name: String,",
+   "min_lost": 1
+  }
+ ]
+}
