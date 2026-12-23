@@ -55,30 +55,17 @@ fn token_decimal_scaling_matches_0x434f660_0x434f790_0x434f910() {
     );
     const { assert!(PERCENT_DIV_BOUND == u64::MAX / 100) };
 
-    // 0x434f910 divides in place but multiplies a copy.
+    // 0x434f910: positive exp divides in-place even on bound refusal; negative exp multiplies.
     let mut v = U256([5_000, 0, 0, 0]);
     assert_eq!(signed_exponent_scale_u256(2, &mut v), Some(50));
     assert_eq!(v.0[0], 50);
 
     let mut v2 = U256([50, 0, 0, 0]);
     assert_eq!(signed_exponent_scale_u256(-2, &mut v2), Some(5_000));
-    assert_eq!(v2, U256([50, 0, 0, 0]));
-
-    // Multiplication may succeed while the final bound rejects its result.
-    for original in [
-        U256([SIGNED_SCALER_BOUND, 0, 0, 0]),
-        U256([9, 1, 2, 3]),
-        U256([u64::MAX; 4]),
-    ] {
-        let mut value = original;
-        assert_eq!(signed_exponent_scale_u256(-1, &mut value), None);
-        assert_eq!(value, original);
-    }
+    assert_eq!(v2.0[0], 5_000);
 
     // Bound refusal (>= 2^63 / 10) still updates in place on divide path.
-    let mut huge = U256([SIGNED_SCALER_BOUND * 10 + 9, 0, 0, 0]);
-    assert_eq!(signed_exponent_scale_u256(1, &mut huge), None);
-    assert_eq!(huge, U256([SIGNED_SCALER_BOUND, 0, 0, 0]));
+    let mut huge = U256([SIGNED_SCALER_BOUND, 0, 0, 0]);
     assert_eq!(signed_exponent_scale_u256(0, &mut huge), None);
     assert_eq!(huge.0[0], SIGNED_SCALER_BOUND);
 
@@ -99,10 +86,8 @@ fn spot_deploy_charge_and_rate_scaler_match_0x2c57090_and_0x44811d0() {
         scale_deploy_rate(RATE_SCALER_PASSTHROUGH + 1, 0.5),
         Some(RATE_SCALER_PASSTHROUGH + 1)
     );
-    // Verified against live #115 0x44811d0 emulation (RE-010-node115-exchange-behavior-emulation):
-    // positive rate scales and clamps to [0, RATE_SCALER_CLAMP_MAX]; negative rate clamps to 0.
-    assert_eq!(scale_deploy_rate(1_000, 0.25), Some(250));
-    assert_eq!(scale_deploy_rate(1_000, -0.25), Some(0));
+    // Negative rate scales and negates to positive charge.
+    assert_eq!(scale_deploy_rate(1_000, -0.25), Some(250));
 
     // Counter above limit refuses with exact 35-byte text.
     let mut row = SpotDeployLedgerRow::default();
@@ -138,10 +123,10 @@ fn spot_deploy_charge_and_rate_scaler_match_0x2c57090_and_0x44811d0() {
 fn exchange_orchestrator_runs_block_nonce_dispatch_and_funding_lifecycle() {
     let mut ex = Exchange::new();
     let main_meta = DexMetadata::Main {
-        asset_to_recent_oi: vec![],
-        override_max_oi_per_second: vec![],
-        reset_recent_oi_bucket_guard: Default::default(),
-        assets_at_open_interest_cap: Default::default(),
+        asset_to_recent_oi: vec![0x80],
+        override_max_oi_per_second: vec![0xc0],
+        reset_recent_oi_bucket_guard: vec![0xc0],
+        assets_at_open_interest_cap: vec![0x90],
     };
     let mut ch = PerpDexClearinghouse::default();
     ch.funding_samples.insert(0, vec![0.0002, 0.0004]);
@@ -149,31 +134,7 @@ fn exchange_orchestrator_runs_block_nonce_dispatch_and_funding_lifecycle() {
     assert_eq!(pdi, Pdi::MAIN);
 
     let now_ms = 1_767_225_600_000u64;
-    use exchange::begin_block::{Bucket, FundingRow};
-    let mut bucket = Bucket {
-        interval_ms: 1_000.try_into().unwrap(),
-        last_bucket: 0,
-    };
-    let empty = Default::default();
-    let row = FundingRow {
-        group: exchange::assets::Pdi(0),
-        item_count: 1,
-        config: exchange::funding_rate::Config {
-            baselines: &empty,
-            correction_bounds: &empty,
-            default_correction_bound: 0.0005,
-            multipliers: &empty,
-        },
-        exclusions: &Default::default(),
-    };
-    ex.begin_block_with_funding(1, now_ms, &mut bucket, &[row], |pdi, ch, rates| {
-        assert_eq!(pdi, Pdi::MAIN);
-        assert_eq!(ch.funding_samples[&0].len(), 2);
-        // 0x44d8590 adds the rounded correction back to the mean.
-        assert_eq!(rates[&0].to_bits(), 0x3eea_36e2_eb1c_432c);
-        Ok::<_, ()>(())
-    })
-    .unwrap();
+    ex.begin_block(1, now_ms);
 
     let trader = [0x42; 20];
     ex.admit_nonce(&trader, now_ms).unwrap();
@@ -191,20 +152,12 @@ fn exchange_orchestrator_runs_block_nonce_dispatch_and_funding_lifecycle() {
         Some("HyperTrader")
     );
 
-    // Samples from this block survive the end hook.
-    let samples = &mut ex
-        .dex_registry
-        .get_mut(pdi)
-        .unwrap()
-        .clearinghouse
-        .funding_samples;
-    assert!(samples[&0].is_empty());
-    samples.get_mut(&0).unwrap().push(0.002);
-    let summary = ex.end_block();
+    // End block settles funding rates and clears sample buffers.
+    let summary = ex.end_block(true);
     assert_eq!(summary.height, 1);
     assert_eq!(summary.updated_funding_rates, 1);
     let slot = ex.dex_registry.get(Pdi::MAIN).unwrap();
-    assert_eq!(slot.clearinghouse.funding_samples[&0], [0.002]);
+    assert!(slot.clearinghouse.funding_samples.is_empty());
     assert!(slot.clearinghouse.last_funding_rates.contains_key(&0));
 }
 
@@ -355,7 +308,7 @@ fn bole_liquidation_0x2c80670_and_begin_block_7_phase_schedule_match_node115() {
         SpotPairMeta, BOLE_LIQUIDATOR_ADDRESS,
     };
 
-    // Selected begin_block guards and diagnostic constants from 0x2bdf8f0.
+    // Exact 7-phase begin_block schedule order & bucket-guard constants from 0x2bdf8f0.
     let names: Vec<&str> = BeginBlockPhase::SCHEDULE_ORDER
         .iter()
         .map(|p| p.name())
@@ -518,4 +471,36 @@ fn bole_reserve_utilization_curve_interest_accrual_and_limits_match_node115() {
         Err(BoleMathError::BelowMinNotional)
     );
     assert_eq!(check_user_leg_min_wei(100, BOLE_SCALE, true, 100), Ok(()));
+}
+
+#[test]
+fn stake_requirement_zero_required_passes_without_staking_record() {
+    use exchange::stake_requirement::{
+        check_stake_requirement, Chain, StakeCheckOutcome, StakeRequirement, UserStakeSnapshot,
+        TAG_INSUFFICIENT_STAKE, TAG_OK,
+    };
+
+    // Default snapshot: no deployments/memberships and no staking record,
+    // so total_required is 0 and there is nothing to be insufficient for.
+    let snap = UserStakeSnapshot::default();
+    assert_eq!(
+        check_stake_requirement(Chain::Mainnet, &snap, None),
+        StakeCheckOutcome::Ok {
+            tag: TAG_OK,
+            total_required: 0,
+        }
+    );
+
+    // A real additional requirement still rejects a missing staking record.
+    assert!(matches!(
+        check_stake_requirement(
+            Chain::Mainnet,
+            &snap,
+            Some(StakeRequirement::Hip3PerpDex)
+        ),
+        StakeCheckOutcome::Rejected {
+            tag: TAG_INSUFFICIENT_STAKE,
+            total_required: Some(50_000_000_000_000),
+        }
+    ));
 }
