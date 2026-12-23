@@ -225,10 +225,11 @@ def unique_ptr_list_dtor(cache, flag_set):
 
 
 class WriteBufferManager:
-    """WriteBufferManager with the two counters and the cache gate."""
+    """WriteBufferManager with +0x00 gate, +0x10 memory_used, +0x18 second, and +0x20 cache gate."""
 
-    def __init__(self, first=0, second=0, has_cache=False):
+    def __init__(self, first=0, second=0, has_cache=False, memory_used=None):
         self.first = first
+        self.memory_used = first if memory_used is None else memory_used
         self.second = second
         self.has_cache = has_cache
         self.cache_freed = False
@@ -240,11 +241,15 @@ class WriteBufferManager:
             self.cache_freed = True
             self.stall_checked = True
             return "free_mem_with_cache"  # amount unread on this arm
+        # 0x606a8b0..0x606a8b8: mov (%rdi),%rax; test %rax,%rax; je 0x606a8a4;
+        # lock sub %rsi,0x10(%rdi) -- checks +0x00 gate, subtracts from +0x10.
         first = _qword("first counter",
                        _field(self, "first", "manager"))
         if first != 0:
+            used = _qword("memory_used counter",
+                          _field(self, "memory_used", "manager"))
             # Atomic sub at qword width; amount read only here.
-            self.first = (first - _qword("amount", amount)) & MASK64
+            self.memory_used = (used - _qword("amount", amount)) & MASK64
         self.stall_checked = True
         return "atomic_sub_first"
 
