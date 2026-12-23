@@ -1,18 +1,18 @@
 $ git rev-parse HEAD   (base: main; make catalogue run locally first so byte-coverage.json includes the latest registrations; refreshes inventory.tsv, summary.json, README counts and progress.json)
-12d6f2762619aa0ac93f05d340c25d831abd5c47
+3483a634ba9cdf32ecf21f2831f5073bf8270604
 $ python3 inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 742,
-   "bytes": 462904,
-   "compared": 740,
+   "functions": 743,
+   "bytes": 467043,
+   "compared": 741,
    "raw_equal": 195,
-   "compared_bytes": 457455
+   "compared_bytes": 461594
   },
   "B own-location": {
-   "functions": 41,
-   "bytes": 203751,
+   "functions": 40,
+   "bytes": 199612,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -63,14 +63,14 @@ $ python3 inventory.py --write
  "total_function_windows": {
   "functions": 870,
   "bytes": 990676,
-  "compared": 740,
+  "compared": 741,
   "raw_equal": 195,
-  "normalized_only": 545,
-  "compared_bytes": 457455
+  "normalized_only": 546,
+  "compared_bytes": 461594
  }
 }
 $ python3 checks.py
-closure FDEs 99 {'A': 32, 'B': 66, 'absent': 1}
+closure FDEs 99 {'A': 33, 'B': 65, 'absent': 1}
   closure FDE outside A/B 0x564a680 101 absent  ['node/src/hl_node.rs']
 A windows whose owners.tsv proved owner is not node-runtime 15 842
   13 572 ('component:foundation', 'copy')
