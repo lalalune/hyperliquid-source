@@ -24,3 +24,20 @@ pub unsafe fn drop_errvec(e: *mut Vec<Error>) { core::ptr::drop_in_place(e) } }
 pub type Row = Option<Error>;
 const _: () = assert!(std::mem::size_of::<Error>() == 0x70);
 const _: () = assert!(std::mem::size_of::<Row>() == 0x70);
+// Stand-in for rayon_core::job::JobResult<CollectResult<Vec<Row>>> (rayon 1.x layout: tag word, then start,
+// total_len, initialized_len; the panic arm holds Box<dyn Any + Send>). Its drop glue is #115 0x36d5b50.
+// drop_errvec3 is a build device like drop_errvec.
+pub mod j { use super::*;
+use std::any::Any;
+pub struct SendPtr<T>(pub *mut T);
+pub struct CollectResult<T> { pub start: SendPtr<T>, pub total_len: usize, pub initialized_len: usize }
+impl<T> Drop for CollectResult<T> {
+    fn drop(&mut self) {
+        unsafe { core::ptr::drop_in_place(core::ptr::slice_from_raw_parts_mut(self.start.0, self.initialized_len)); }
+    }
+}
+pub enum JobResult<T> { None, Ok(T), Panic(Box<dyn Any + Send>) }
+#[no_mangle]
+pub unsafe fn drop_job(p: *mut JobResult<CollectResult<Vec<Row>>>) { core::ptr::drop_in_place(p) }
+#[no_mangle]
+pub unsafe fn drop_errvec3(e: *mut Vec<Error>) { core::ptr::drop_in_place(e) } }
