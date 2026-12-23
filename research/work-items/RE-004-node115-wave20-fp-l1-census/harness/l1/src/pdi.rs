@@ -12,14 +12,14 @@ impl PerpDexInfo {
     /// pdi.rs:32 — global asset ids for a local index range.
     #[inline(never)]
     pub fn asset_ids(&self, locals: std::ops::Range<usize>) -> Vec<usize> {
-        locals.map(move |i| self.pdi * 10_000 + i).collect()
+        locals.map(move |i| crate::asset::pdi::encode(self.pdi, i)).collect()
     }
 
     /// Two ranges collected through the same closure type (the node collects
     /// these id ranges from several call sites, keeping `from_iter` out of line).
     #[inline(never)]
     pub fn asset_ids2(&self, a: std::ops::Range<usize>, b: std::ops::Range<usize>) -> (Vec<usize>, Vec<usize>) {
-        let f = move |i| self.pdi * 10_000 + i;
+        let f = move |i| crate::asset::pdi::encode(self.pdi, i);
         (a.map(f).collect(), b.map(f).collect())
     }
 }
