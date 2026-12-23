@@ -131,5 +131,35 @@ class ExactTypeControls(unittest.TestCase):
                 T.verify_marker(data, bad, 0x1005, b"\xc6\x00\x0f",
                                 "0x0f tag")
 
+
+class PinnedConstants2315Test(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2315(self):
+        # DIGEST rebound spelled the digest check against
+        # another binary; FIRST_CALLS=() / GATES=() spelled
+        # the shared admission sequence empty, so the pinned
+        # first-call/gate evidence verified nothing.
+        data = T.TARGET.read_bytes()
+        rows = T.load_rows()
+        saved = {name: getattr(T, name) for name in (
+            'DIGEST', 'FIRST_CALLS', 'GATES')}
+        try:
+            for field, bad in (('DIGEST', '0' * 64),
+                               ('FIRST_CALLS', ()),
+                               ('GATES', ())):
+                setattr(T, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        T.verify_records(data, rows)
+                finally:
+                    setattr(T, field, saved[field])
+        finally:
+            for name, value in saved.items():
+                setattr(T, name, value)
+        result = T.verify_records(data, rows)
+        self.assertEqual(result['handlers'], 92)
+        self.assertEqual(result['common_first_calls'], 92)
+        self.assertEqual(result['both_check_calls'], 92)
+
 if __name__ == '__main__':
     unittest.main()
