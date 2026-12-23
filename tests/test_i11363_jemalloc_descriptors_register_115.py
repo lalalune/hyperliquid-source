@@ -1,5 +1,6 @@
 """Tests for RE-001-i11363-jemalloc-descriptors-register (#11363): 81 jemalloc .data.rel.ro windows."""
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import sys
@@ -10,8 +11,9 @@ PACKET = ROOT / "research/work-items/RE-001-i11363-jemalloc-descriptors-register
 SHARD = ROOT / "research/data-windows/dep-native-libraries-jemalloc-descriptors.json"
 DATA_REG = ROOT / "research/data-windows.json"
 
-sys.path.insert(0, str(PACKET))
-import verify as jdesc_verify  # noqa: E402
+_SPEC = importlib.util.spec_from_file_location("_i11363_jemalloc_desc_verify", PACKET / "verify.py")
+jdesc_verify = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(jdesc_verify)
 
 
 class TestJemallocDescriptorsRegister115(unittest.TestCase):

@@ -1,5 +1,6 @@
 """Tests for RE-002-i11363-cpp-vtables-typeinfo (#11363): RocksDB/Snappy C++ vtables & type_info."""
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import sys
@@ -10,8 +11,9 @@ PACKET = ROOT / "research/work-items/RE-002-i11363-cpp-vtables-typeinfo"
 SHARD = ROOT / "research/data-windows/dep-native-libraries-cpp-vtables.json"
 DATA_REG = ROOT / "research/data-windows.json"
 
-sys.path.insert(0, str(PACKET))
-import verify as cpp_verify  # noqa: E402
+_SPEC = importlib.util.spec_from_file_location("_i11363_cpp_vtables_verify", PACKET / "verify.py")
+cpp_verify = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(cpp_verify)
 
 
 class TestCppVtablesTypeinfo115(unittest.TestCase):

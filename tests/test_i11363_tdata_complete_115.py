@@ -1,5 +1,6 @@
 """Tests for RE-001-i11363-tdata-complete (#11363): complete .tdata comparison and data windows."""
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import sys
@@ -10,9 +11,10 @@ PACKET = ROOT / "research/work-items/RE-001-i11363-tdata-complete"
 SHARD = ROOT / "research/data-windows/i11363-tdata-complete.json"
 DATA_REG = ROOT / "research/data-windows.json"
 
-sys.path.insert(0, str(PACKET))
 sys.path.insert(0, str(ROOT / "tools"))
-import verify as tdata_verify  # noqa: E402
+_SPEC = importlib.util.spec_from_file_location("_i11363_tdata_complete_verify", PACKET / "verify.py")
+tdata_verify = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(tdata_verify)
 import byte_progress  # noqa: E402
 from elf_index import sections  # noqa: E402
 
