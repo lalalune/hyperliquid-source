@@ -46,6 +46,49 @@ POISON = 0xA5A5A5A5A5A5A5A5
 STEP_LIMIT = 200000
 MUTANT_STEP_LIMIT = 120000
 
+def _pinned(name, expected):
+    # SHA256 pins the captured node #115 image spelled
+    # into the evidence, BATCH/SEARCH the 0x2705af0
+    # filter and 0x24c5ba0 ring search, GOT_ARC the
+    # Arc slot, ITEM/SEARCH_ROW the 0x1b0 item and
+    # 0x198 search row, K32/KEY/ROW the hash/key/
+    # row widths, OK_TAG the success tag, CAP the
+    # tree leaf capacity, MAX_ITEMS the batch cap
+    # and MASK/SIGN/GROUP1/SHIFTS plus the stack/
+    # heap windows the evaluator's arithmetic:
+    # rebound or mutated in place, another image,
+    # entry, item size, tag or width was spelled
+    # or run as this binding. (MASK/SIGN/SHIFTS are
+    # plain mutable dicts; the names were not
+    # checked either.)
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('BATCH', 0x2705AF0)
+    _pinned('SEARCH', 0x24C5BA0)
+    _pinned('GOT_ARC', 0x64E4CB8)
+    _pinned('ITEM', 0x1B0)
+    _pinned('SEARCH_ROW', 0x198)
+    _pinned('K32', 32)
+    _pinned('OK_TAG', 0x2E)
+    _pinned('CAP', 11)
+    _pinned('KEY', 20)
+    _pinned('ROW', 32)
+    _pinned('MAX_ITEMS', 6)
+    _pinned('MASK', {1: 255, 2: 65535, 4: 4294967295, 8: 18446744073709551615})
+    _pinned('SIGN', {1: 128, 2: 32768, 4: 2147483648, 8: 9223372036854775808})
+    _pinned('STACK_TOP', 0x7FF000000)
+    _pinned('STACK_SIZE', 0x10000)
+    _pinned('HEAP_BASE', 0x600000000)
+    _pinned('HEAP_SIZE', 0x400000)
+    _pinned('GROUP1', ('add', 'or', 'adc', 'sbb', 'and', 'sub', 'xor', 'cmp'))
+    _pinned('SHIFTS', {0: 'rol', 1: 'ror', 4: 'shl', 5: 'shr', 7: 'sar'})
+
+
+
 
 class EvidenceError(Exception):
     pass
@@ -126,6 +169,7 @@ class Image:
 
 
 def load_image(path=BINARY, expected=SHA256):
+    _pinned_constants()
     if not (type(path) is str or isinstance(path, pathlib.Path)) or not str(path):
         raise EvidenceError("load_image requires an exact path")
     try:
@@ -1684,6 +1728,7 @@ def u64(data, at):
 
 
 def hash_of(value):
+    _pinned_constants()
     if type(value) is not int:
         raise ValueError('hash_of requires exact int value')
     if not 0 <= value < (1 << 32):
@@ -1693,6 +1738,7 @@ def hash_of(value):
 
 
 def rel_of(value):
+    _pinned_constants()
     if type(value) is not int:
         raise ValueError('rel_of requires exact int value')
     if STACK_TOP - STACK_SIZE <= value < STACK_TOP:
@@ -2595,6 +2641,7 @@ def render(result, image):
 
 
 def main(argv=None):
+    _pinned_constants()
     if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
         raise EvidenceError("main requires an exact argv list of strings")
     if argv is not None:
