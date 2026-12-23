@@ -917,3 +917,49 @@ fn delayed_indirect_actions_reject_missing_short_and_repeated_allocations() {
     reject(&[boxed_chain(1), other]);
     reject(&[boxed_chain(33)]);
 }
+
+const INLINE_ACTIONS: &str =
+    include_str!("../../../research/work-items/RE-009-node115-delayed-inline-lists/oracle.json");
+
+#[test]
+fn delayed_three_way_and_eleven_list_actions_match_the_native_visitors() {
+    assert_eq!(compare_action(INLINE_ACTIONS, false), 47);
+}
+#[test]
+fn inline_delayed_actions_reject_unknown_tags_and_missing_text() {
+    let doc: Value = serde_json::from_str(INLINE_ACTIONS).unwrap();
+    let mut count = 0;
+    for sample in doc["samples"].as_array().unwrap() {
+        for (i, pair) in sample[1].as_array().unwrap().iter().enumerate() {
+            if pair[1].as_str().unwrap().is_empty() {
+                continue;
+            }
+            let mut missing = sample.clone();
+            missing[1].as_array_mut().unwrap().remove(i);
+            assert!(
+                action_report(&[missing])
+                    .slots()
+                    .nth(41)
+                    .unwrap()
+                    .capture
+                    .is_none()
+            );
+            count += 1;
+        }
+    }
+    assert_eq!(count, 64);
+    for (i, off) in [(34, 8), (35, 188)] {
+        let mut input = doc["samples"][i as usize].clone();
+        let mut raw = input[0].as_str().unwrap().to_owned();
+        raw.replace_range(off * 2..off * 2 + 2, "02");
+        input[0] = Value::String(raw);
+        assert!(
+            action_report(&[input])
+                .slots()
+                .nth(41)
+                .unwrap()
+                .capture
+                .is_none()
+        );
+    }
+}
