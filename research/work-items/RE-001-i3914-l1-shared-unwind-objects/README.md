@@ -1,8 +1,8 @@
-# RE-001 #3914: unwind and exception records of 191 l1-shared windows against compiled objects
+# RE-001 #3914: unwind and exception records of 202 l1-shared windows against compiled objects
 
 - Component: l1-shared. Issue: #3914 (unwind and exception records of registered windows).
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-- Claim status: a comparison of non-code records for 191 registered l1-shared code windows. No window, credit or gate change.
+- Claim status: a comparison of non-code records for 202 registered l1-shared code windows. No window, credit or gate change.
 
 ## Method
 
@@ -25,12 +25,12 @@ values (personality, LSDA, type table entries) are not compared.
 
 | | Windows | Bytes | Exception tables | Call sites | Equal |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| all pairs | 191 | | | | 191 of 191 |
-| not in RE-001-i3914-l1-shared-unwind-rebuilt | 184 | 444,401 | 109 | 2,258 | 184 of 184 |
+| all pairs | 202 | | | | 202 of 202 |
+| not in RE-001-i3914-l1-shared-unwind-rebuilt | 195 | 489,354 | 120 | 2,637 | 195 of 195 |
 
-Objects by recipe: p02 91, p07 64, agent-seq 16, hyperliquidity 8, std-logic 4, stream-e2 3, json-agent 3, vote 2.
-Together with RE-001-i3914-l1-shared-unwind-rebuilt (31 windows), 215 distinct l1-shared windows now have their unwind
-and exception records compared, all equal. [offline.log](offline.log) holds the object digests, both runs and a
+Objects by recipe: p02 91, p07 64, agent-seq 16, trading 11, hyperliquidity 8, std-logic 4, stream-e2 3, json-agent 3, vote 2.
+Together with RE-001-i3914-l1-shared-unwind-rebuilt (31 windows), 226 distinct l1-shared windows now have their unwind
+and exception records compared, all equal. [offline.log](offline.log) holds the object digests, a fresh rerun of the trading recipe with the same object digest, both runs and a
 control: a landing pad changed by one and one flipped FDE byte are both reported unequal.
 
 ## Inferences and limits

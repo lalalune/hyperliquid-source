@@ -9,7 +9,7 @@ pub enum ActionError {
     Token(u64) = 0xfa,
     Halted = 0x108,
     Range(u64) = 0x154,
-    TooLong(usize) = 0x158,
+    TooLong = 0x158,
     Class = 0x185,
     Other([u128; 6]) = 417,
 }
