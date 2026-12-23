@@ -1,0 +1,71 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+RELATIVE pair @0x6479550 -> 0x44ebe70, 0x44ebfc0
+RELATIVE pair @0x6493ff0 -> 0x44ebe70, 0x44ebfc0
+node115-fp-elf-root-enum-44e6df0 FDE 0x12a8740 [0x44e6df0,0x44e6fe5) a7aaaa7672b20acb11d4a09d6c269d36b11f039ef39e5bed7e07b555991cb09e
+peer 44e6e4a ff151087ff01 call 0x64df560
+peer 44e6e53 e87802ceff call 0x41c70d0
+peer 44e6e9f ff15bb86ff01 call 0x64df560
+peer 44e6ea8 e82302ceff call 0x41c70d0
+peer 44e6ef4 ff156686ff01 call 0x64df560
+peer 44e6efd e8ce01ceff call 0x41c70d0
+peer 44e6f45 ff151586ff01 call 0x64df560
+peer 44e6f4e e87d01ceff call 0x41c70d0
+peer 44e6f8b ff15cf85ff01 call 0x64df560
+peer 44e6f94 e83701ceff call 0x41c70d0
+peer 44e6fb0 ff158285ff01 call 0x64df538
+peer 44e6fe0 e86b9af001 call 0x63f0a50
+node115-abci-leaf-constructor-14196d0 FDE 0x103d688 [0x14196d0,0x14198f8) 0538641beb8319caf9c1fde291d1c1b7fed8d7942f328ba8e8a3ddb9bbebd9ce
+node115-fp-abci-root-node-drop-41c70d0 FDE 0x1296228 [0x41c70d0,0x41c720c) f6731b2e072158d92d445010d97a0fa9bf7844d136de271db49fc4bd37f39116
+node115-fp-abci-low-root-14199b0 FDE 0x103d6ec [0x14199b0,0x1419a59) 55f7009672ff7238a48723f4ff111f96378a7577f3f211a394440bb0aaa60d9d
+test all_native_enum_and_boolean_combinations_project ... ok
+test default_hcm_is_a_present_zero_word_child_and_narrow_flags_stay_narrow ... ok
+test each_compact_scalar_changes_only_its_own_root_row ... ok
+test independent_oracle_covers_enum_width_and_qword_boundaries ... ok
+test invalid_tags_fail_closed_at_each_enum_boundary ... ok
+test truncated_and_trailing_images_are_rejected_before_scalar_reads ... ok
+rustc 1.95.0 (59807616e 2026-04-14)
+root.rs c43fff0c8c6db093f71787076cdf37a1d846d1f45e933e4637de351159c5935a
+compact_to_slot ok: 3 tags x (leaf, empty, vacant, occupied)
+two identical objects 4f8b6a58454800c63f8a04111559f21bea75343d1511be241bccec000b6b35d0
+visit_hcm.o 534883ec200fb60785c0745e83f8010f85a300000048c7042401000000b00131c9483b0e0f80ef00000048837e10000f84ea00000048b80000000000000080488b5e0848ffc04839030f85be000000488d7c24084889e6ff15000000004889dfe800000000e99200000048c7042400000000b00131c9483b0e0f809a00000048837e10000f849500000048b80000000000000080488b5e0848ffc0483903756d488d7c24084889e6ff15000000004889dfe800000000eb4448c7042402000000b00131c9483b0e705048837e1000744f48b80000000000000080488b5e0848ffc04839037527488d7c24084889e6ff15000000004889dfe800000000488b442418488943100f104424080f11034889e74889deff15000000004883c4205bc3b0024883c4205bc3eb02eb00488b4c241848894b100f104424080f11034889c7e800000000
++0x59 type=9 A=-4 _RNvXCs6mtTfBKAhMb_4rootyNtB2_5Visit8children constructor=0x64df560 predicts=0x1ff3693
++0x61 type=4 A=-4 .text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_6option6OptionNtCs6mtTfBKAhMb_4root4NodeEECs561hIaptHzV_7visitor drop=0x41c70d0 predicts=-0x324e05
++0xaa type=9 A=-4 _RNvXCs6mtTfBKAhMb_4rootyNtB2_5Visit8children constructor=0x64df560 predicts=0x1ff3642
++0xb2 type=4 A=-4 .text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_6option6OptionNtCs6mtTfBKAhMb_4root4NodeEECs561hIaptHzV_7visitor drop=0x41c70d0 predicts=-0x324e56
++0xf0 type=9 A=-4 _RNvXCs6mtTfBKAhMb_4rootyNtB2_5Visit8children constructor=0x64df560 predicts=0x1ff35fc
++0xf8 type=4 A=-4 .text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_6option6OptionNtCs6mtTfBKAhMb_4root4NodeEECs561hIaptHzV_7visitor drop=0x41c70d0 predicts=-0x324e9c
++0x115 type=9 A=-4 _RNvXCs6mtTfBKAhMb_4rootyNtB2_5Visit5visit writer=0x64df538 predicts=0x1ff35af
++0x140 type=4 A=-4 _Unwind_Resume resume=0x63f0a50 predicts=0x1f04a9c
+node115-fp-elf-root-enum-44ebe70 FDE 0x12a8ae4 [0x44ebe70,0x44ebfb4) 0e627329cd2bb48c4a74242be7d8249fd5d4a92e8c436e8fef896cd9323bef16
+44ebe7a 745e je 0x44ebeda
+44ebe7f 0f85a3000000 jne 0x44ebf28
+44ebe85 48c7042401000000 mov qword ptr [rsp], 1
+44ebe94 0f80ef000000 jo 0x44ebf89
+44ebe9f 0f84ea000000 je 0x44ebf8f
+44ebeb9 0f85be000000 jne 0x44ebf7d
+44ebec7 ff159336ff01 call qword ptr [rip + 0x1ff3693]
+44ebed0 e8fbb1cdff call 0x41c70d0
+44ebed5 e992000000 jmp 0x44ebf6c
+44ebeda 48c7042400000000 mov qword ptr [rsp], 0
+44ebee9 0f809a000000 jo 0x44ebf89
+44ebef4 0f8495000000 je 0x44ebf8f
+44ebf0e 756d jne 0x44ebf7d
+44ebf18 ff154236ff01 call qword ptr [rip + 0x1ff3642]
+44ebf21 e8aab1cdff call 0x41c70d0
+44ebf26 eb44 jmp 0x44ebf6c
+44ebf28 48c7042402000000 mov qword ptr [rsp], 2
+44ebf37 7050 jo 0x44ebf89
+44ebf3e 744f je 0x44ebf8f
+44ebf54 7527 jne 0x44ebf7d
+44ebf5e ff15fc35ff01 call qword ptr [rip + 0x1ff35fc]
+44ebf67 e864b1cdff call 0x41c70d0
+44ebf83 ff15af35ff01 call qword ptr [rip + 0x1ff35af]
+44ebf8e c3 ret
+44ebf96 c3 ret
+44ebf97 eb02 jmp 0x44ebf9b
+44ebf99 eb00 jmp 0x44ebf9b
+44ebfaf e89c4af001 call 0x63f0a50
+registered differences [89, 90, 91, 92, 97, 98, 99, 100, 170, 171, 172, 173, 178, 179, 180, 181, 240, 241, 242, 243, 248, 249, 250, 251, 277, 278, 279, 280]
+reject same-helper GOT 0x64df4d8 at +0x115
+reject inverted je +0xa
+324 bytes: object 292, registered 296, predicted 324 (292 fixed + 32 RELA), masks 0

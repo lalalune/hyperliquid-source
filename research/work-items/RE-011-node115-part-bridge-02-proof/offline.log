@@ -1,0 +1,72 @@
+node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x12990f4 0x4302cd0+369 a3050583df31eedb58c42d4efeb36ce097d84e1e4d49baa291d8fe88fb967385
+4302d85 ff15b5d31d02 call qword ptr [rip + 0x21dd3b5]
+bridge slot 0x64e0140 -> 0x169e350
+FDE 0x106a884 0x169e350+587 0c19d15c4278d0951eb299052687fe0583fd8c601c1463aebff1df12d95c9a48
+169e3b3 e898020000 call 0x169e650
+169e3c4 e807030000 call 0x169e6d0
+FDE 0xcc574c 0x169e1d0+370 635aec4280187d5946c35732d6b09ca9cd1dfe10da55648f599cbf4025d0fb22
+169e205 e846040000 call 0x169e650
+169e232 e899040000 call 0x169e6d0
+rustc 1.95.0 (59807616e 2026-04-14)
+bridge_and_limits ok, five overflow cases
+table RELA 0 2 .text._ZN7encoder7Mediate8tail_len17ha29115332e8f169bE 188
+table RELA 4 2 .text._ZN7encoder7Mediate8tail_len17ha29115332e8f169bE 192
+table RELA 8 2 .text._ZN7encoder7Mediate8tail_len17ha29115332e8f169bE 35
+table RELA 12 2 .text._ZN7encoder7Mediate8tail_len17ha29115332e8f169bE 131
+table RELA 16 2 .text._ZN7encoder7Mediate8tail_len17ha29115332e8f169bE 66
+table 0x47b784 0000000000000000000000000000000000000000 0830220108302201672f2201c32f22017e2f2201 corrupt third entry rejected
+accum candidates 27 nearest distances 264 10888
+.data.rel.ro..Lanon.33c9b363aa666f43190fa83fce543646.1 0x6408d58 00000000000000005500000000000000cc00000001000000 RELA 0 1 .rodata.str1.1 0 0x43dae7 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/traits/accum.rs 204 1 bad-column rejected
+.data.rel.ro..Lanon.33c9b363aa666f43190fa83fce543646.3 0x6408e60 00000000000000003b000000000000003f00000025000000 RELA 0 1 .rodata.str1.1 86 0x441145 /home/ubuntu/hl/code_Mainnet/z_vendor/ethabi/src/encoder.rs 63 37 bad-column rejected
+.data.rel.ro..Lanon.33c9b363aa666f43190fa83fce543646.4 0x6408e78 00000000000000003b00000000000000480000002a000000 RELA 0 1 .rodata.str1.1 86 0x441145 /home/ubuntu/hl/code_Mainnet/z_vendor/ethabi/src/encoder.rs 72 42 bad-column rejected
+.data.rel.ro..Lanon.33c9b363aa666f43190fa83fce543646.5 0x6408ea8 00000000000000003b000000000000004b00000033000000 RELA 0 1 .rodata.str1.1 86 0x441145 /home/ubuntu/hl/code_Mainnet/z_vendor/ethabi/src/encoder.rs 75 51 bad-column rejected
+.data.rel.ro..Lanon.33c9b363aa666f43190fa83fce543646.6 0x6408e90 00000000000000003b000000000000004900000056000000 RELA 0 1 .rodata.str1.1 86 0x441145 /home/ubuntu/hl/code_Mainnet/z_vendor/ethabi/src/encoder.rs 73 86 bad-column rejected
+FDE 0xcc3294 0x1681da0+25 e1cd56206ba06a2e8b10aee1d66a6e7e8b17d1ab1226d2710a72e512ba163b54
+_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow 0x64df520 -> 0x1681da0
+FDE 0xcc32b0 0x1681dc0+25 488afecb60b49b1c2deb8ae50f0b3b7aa71773ba4cdf26c6d9a5ab92f97e89a1
+_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow 0x64df870 -> 0x1681dc0
+FDE 0xcc57e8 0x169e650+122 945ae576e02fc57c1078272b7584d8d8381572d82f0f07ec401bec04474475a3
+.text._ZN7encoder7Mediate8head_len17hb38325478344b3b4E object 554156538b0fb8200000008d51fe83fa0373055b415e5dc385c975128b47043dffffff077747c1e0055b415e5dc34c8b77184d85f67422488b5f1031c00f1f0089c54889dfe8b6ffffff01e872124883c32049ffce75e9ebba31c05b415e5dc3488d3d00000000ff1500000000488d3d00000000ff1500000000
+placed 554156538b0fb8200000008d51fe83fa0373055b415e5dc385c975128b47043dffffff077747c1e0055b415e5dc34c8b77184d85f67422488b5f1031c00f1f0089c54889dfe8b6ffffff01e872124883c32049ffce75e9ebba31c05b415e5dc3488d3da1a6d604ff15630ee404488d3d9ca7d604ff15a611e404
+RELA 99 2 .data.rel.ro..Lanon.33c9b363aa666f43190fa83fce543646.1 -4 0x6408d58
+169e6b0 488d3da1a6d604 lea rdi, [rip + 0x4d6a6a1]
+RELA 105 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -4 0x64df520
+169e6b7 ff15630ee404 call qword ptr [rip + 0x4e40e63]
+RELA 112 2 .data.rel.ro..Lanon.33c9b363aa666f43190fa83fce543646.3 -4 0x6408e60
+169e6bd 488d3d9ca7d604 lea rdi, [rip + 0x4d6a79c]
+RELA 118 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow -4 0x64df870
+169e6c4 ff15a611e404 call qword ptr [rip + 0x4e411a6]
+duplicate accum rejected 0x64063d8
+raw differences 16 placed equal 122 wrong multiply GOT rejected
+FDE 0xcc582c 0x169e6d0+240 ea9825b2ff867dabd7e35c0cade7e48c85183f4a837df8a36a0a05da479f315d
+.text._ZN7encoder7Mediate8tail_len17ha29115332e8f169bE object 554157415653508b0731db488d0d00000000486304814801c8ffe08b5f0481fbffffff070f87b9000000c1e305e98a0000004c8b7f184d85ff747c4c8b7710bb200000006666662e0f1f84000000000089dd4c89f7e80000000089c301eb72694c89f7e898ffffff01c3725d4983c62049ffcf75dbeb454c8b7f184d85ff743c4c8b771031db662e0f1f84000000000089dd4c89f7e80000000089c301eb72364c89f7e858ffffff01c3722a4983c62049ffcf75dbeb05bb2000000089d84883c4085b415e415f5dc3488d3d00000000ff1500000000488d3d00000000ff1500000000488d3d00000000ff1500000000
+placed 554157415653508b0731db488d0da2d0ddfe486304814801c8ffe08b5f0481fbffffff070f87b9000000c1e305e98a0000004c8b7f184d85ff747c4c8b7710bb200000006666662e0f1f84000000000089dd4c89f7e826ffffff89c301eb72694c89f7e898ffffff01c3725d4983c62049ffcf75dbeb454c8b7f184d85ff743c4c8b771031db662e0f1f84000000000089dd4c89f7e8e6feffff89c301eb72364c89f7e858ffffff01c3722a4983c62049ffcf75dbeb05bb2000000089d84883c4085b415e415f5dc3488d3d08a7d604ff157a0de404488d3de3a6d604ff156d0de404488d3dbea6d604ff15b010e404
+RELA 14 2 .rodata._ZN7encoder7Mediate8tail_len17ha29115332e8f169bE -4 0x47b784
+169e6db 488d0da2d0ddfe lea rcx, [rip - 0x1222f5e]
+RELA 86 4 .text._ZN7encoder7Mediate8head_len17hb38325478344b3b4E -4 0x169e650
+169e725 e826ffffff call 0x169e650
+RELA 150 4 .text._ZN7encoder7Mediate8head_len17hb38325478344b3b4E -4 0x169e650
+169e765 e8e6feffff call 0x169e650
+RELA 204 2 .data.rel.ro..Lanon.33c9b363aa666f43190fa83fce543646.5 -4 0x6408ea8
+169e799 488d3d08a7d604 lea rdi, [rip + 0x4d6a708]
+RELA 210 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -4 0x64df520
+169e7a0 ff157a0de404 call qword ptr [rip + 0x4e40d7a]
+RELA 217 2 .data.rel.ro..Lanon.33c9b363aa666f43190fa83fce543646.6 -4 0x6408e90
+169e7a6 488d3de3a6d604 lea rdi, [rip + 0x4d6a6e3]
+RELA 223 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -4 0x64df520
+169e7ad ff156d0de404 call qword ptr [rip + 0x4e40d6d]
+RELA 230 2 .data.rel.ro..Lanon.33c9b363aa666f43190fa83fce543646.4 -4 0x6408e78
+169e7b3 488d3dbea6d604 lea rdi, [rip + 0x4d6a6be]
+RELA 236 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow -4 0x64df870
+169e7ba ff15b010e404 call qword ptr [rip + 0x4e410b0]
+169e6e9 ffe0 jmp rax
+raw differences 36 placed equal 240 wrong multiply GOT rejected
+src/node115-bridge-preimage/Cargo.toml
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+src/node115-bridge-preimage/permutation-adapter/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out

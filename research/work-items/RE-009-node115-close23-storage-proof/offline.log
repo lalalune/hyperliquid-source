@@ -1,0 +1,53 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7 pyelftools 0.32
+table +0 PC32 .text.ReaderError +0x1b
+table +4 PC32 .text.ReaderError +0xf7
+table +8 PC32 .text.ReaderError +0x8f
+table +c PC32 .text.ReaderError +0xc9
+table +10 PC32 .text.ReaderError +0x61
+writer node115-std-1680500 0x1680500
+template 0x44112c b'\x16invalid block height: \xc0\x00'
+template 0x43ef2c b' could not deserialize db value: \xc0\x00'
+template 0x431809 b'\x1bTokio spawn_blocking join: \xc0\x00'
+template 0x447e15 b'\x10rocks db error: \xc0\x00'
+template 0x44e538 b'\nMore than \xc0# archived blocks queried in one day\x00'
+FDE 0xcc4a40 0x16940b0+297
+FDE 0xcca080 0x1725fe0+9
+0x16940b0 object 4883ec18488b074883c708488d0d00000000486304814801c8ffe048893c244889e04889442408488d05000000004889442410488b3e488b7608488d1500000000488d4c2408ff15000000004883c418c348893c244889e04889442408488d05000000004889442410488b3e488b7608488d1500000000488d4c2408ff15000000004883c418c348893c244889e04889442408488d05000000004889442410488b3e488b7608488d1500000000488d4c2408ff15000000004883c418c348893c244889e04889442408488d05000000004889442410488b3e488b7608488d1500000000488d4c2408ff15000000004883c418c348893c244889e04889442408488d05000000004889442410488b3e488b7608488d1500000000488d4c2408ff15000000004883c418c3
+ +00e PC32 .rodata._ZN58_$LT$reader..ReaderError$u20$as$u20$core..fmt..Display$GT$3fmt17h83ac4549743be552E -4 0x47b390 ce72defe
+ +02a PC32 .text._ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h44ffda4c4bbcfd2eE -4 open
+ +03d PC32 .Lanon.92ff26d80f1a0e345da81990722a6285.0 -4 0x44112c 3bd0dafe
+ +048 GOTPCREL _RNvNtCsgEmfK2I1SDS_4core3fmt5write -4 0x64df6f0 f4b5e404
+ +060 PC32 .text._ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hf919ec2393a37bebE -4 open
+ +073 PC32 .Lanon.92ff26d80f1a0e345da81990722a6285.4 -4 0x43ef2c 05aedafe
+ +07e GOTPCREL _RNvNtCsgEmfK2I1SDS_4core3fmt5write -4 0x64df6f0 beb5e404
+ +096 PC32 .text._ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17ha43243cab1ff9e5dE -4 open
+ +0a9 PC32 .Lanon.92ff26d80f1a0e345da81990722a6285.2 -4 0x431809 acd6d9fe
+ +0b4 GOTPCREL _RNvNtCsgEmfK2I1SDS_4core3fmt5write -4 0x64df6f0 88b5e404
+ +0cc PC32 .text._ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hf919ec2393a37bebE -4 open
+ +0df PC32 .Lanon.92ff26d80f1a0e345da81990722a6285.3 -4 0x447e15 823cdbfe
+ +0ea GOTPCREL _RNvNtCsgEmfK2I1SDS_4core3fmt5write -4 0x64df6f0 52b5e404
+ +102 PC32 .text._ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h44ffda4c4bbcfd2eE -4 open
+ +115 PC32 .Lanon.92ff26d80f1a0e345da81990722a6285.1 -4 0x44e538 6fa3dbfe
+ +120 GOTPCREL _RNvNtCsgEmfK2I1SDS_4core3fmt5write -4 0x64df6f0 1cb5e404
+bytes 297 raw 243 with predictions 287 fields 11 / 16 remaining differing offsets [42, 43, 96, 97, 150, 151, 204, 205, 258, 259]
+0x1725fe0 object 488b3fff2500000000
+ +005 GOTPCREL _ZN58_$LT$reader..ReaderError$u20$as$u20$core..fmt..Display$GT$3fmt17h83ac4549743be552E -4 0x64e2088 9fc0db04
+bytes 9 raw 5 with predictions 9 fields 1 / 1 remaining differing offsets []
+tag 0 +0x1b template 0x44112c observed helper 0x1699b10 ret 0x1694100
+tag 1 +0xf3 template 0x44e538 observed helper 0x1699b10 ret 0x16941d8
+tag 2 +0x87 template 0x431809 observed helper 0x1695cd0 ret 0x169416c
+tag 3 +0xbd template 0x447e15 observed helper 0x1698d10 ret 0x16941a2
+tag 4 +0x51 template 0x43ef2c observed helper 0x1696d50 ret 0x1694136
+helper 0x1695cd0 node115-i3910-resid-1695cd0
+helper 0x1696d50 node115-sysroot-storage-shard-1696d50
+helper 0x1698d10 node115-i3910-resid-1698d10
+helper 0x1699b10 node115-w20-unattributed-a-1699b10
+FDE 0xcc4f10 0x1698d10+23
+FDE 0xcc4d98 0x1696d50+23
+shared pad 0x64df720 -> 0x167fa70 prefix 4889f0488b0f488b7108488b51104889c7ff25
+FDE 0x107e8d8 0x174c930+653
+message 0x174c9e7 -> 0x1725fe0 -> 0x16940b0
+rejected dispatch
+rejected GOT
+PASS

@@ -1,0 +1,54 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 1304100 4e4a1e0+1368 insns=307
+FDE f942a4 57d7770+51 insns=17
+FDE f9c404 5821150+243 insns=73
+FDE f9c43c 5821250+229 insns=69
+FDE f9c6ac 5822490+293 insns=88
+FDE f9c6ec 58225c0+316 insns=95
+FDE f9c728 5822700+14 insns=5
+timed FDE 50000000086a340060c94d041a01000004bb0105ff LSDA 0x3d41d4 ff9b19011500640000649b018102008402089402018c020e0000
+FDE 1384008 5860970+282 insns=73
+FDE fc6088 5aac6a0+279 insns=76
+5821150 writes 5821171=2 58211df=18 calls 0x5822490 0x5822700 0x5822700 0x5822700
+5821250 writes 5821271=2 58212e9=18 calls 0x58225c0 0x5822700 0x5822700
+5822490 writes 58224bd=18 58224c5=0 5822512=0 5822565=18 calls 0x5822700 0x5822700 0x5822700
+58225c0 writes 58225ed=18 58225f5=0 582264f=0 58226c4=18 calls 0x5822700 0x5822700
+5822700 writes 5822703=3 calls
+request 4e4a2bd success=4e4a300 error=4e4a35f
+request 4e4a3c5 success=4e4a408 error=4e4a467
+request 4e4a560 success=4e4a5a3 error=4e4a602
+rel +37 type=4 add=-4 00000000 47394200
+rel +77 type=4 add=-4 00000000 1f985eff
+rel +106 type=4 add=-4 00000000 02394200
+rel +148 type=4 add=-4 00000000 08384200
+rel +159 type=2 add=20 00000000 c5f7c800
+rel +204 type=2 add=-4 00000000 80f7c800
+rel +221 type=2 add=20 00000000 87f7c800
+rel +228 type=2 add=-4 00000000 f8d7b900
+rel +235 type=2 add=-4 00000000 19d8b900
+rel +251 type=9 add=-4 00000000 81efc700
+rel +264 type=4 add=-4 00000000 f46cf7ff
+rel +272 type=4 add=-4 00000000 ccffb800
+rel +278 type=9 add=-4 00000000 36eac700
+timed raw differences 41 outside fields 0
+LSDA relative start/end/pad/action [(0, 100, 0, 0), (100, 255, 257, 0), (260, 268, 276, 1), (268, 282, 0, 0)]
+5860994->5c842e0 landing=0 action=0
+58609bc->4e4a1e0 landing=0 action=0
+58609d9->5c842e0 landing=5860a71 action=0
+5860a03->5c84210 landing=5860a71 action=0
+5860a69->5c87d50 landing=5860a71 action=0
+5860a77->57d7770 landing=5860a84 action=1
+5860a7f->63f0a50 landing=0 action=0
+5860a84->1680cab landing=0 action=0
+rejected LSDA+12 81->84
+rejected LSDA+14 00->01
+tag=0 57d7773 57d7776 57d7778 57d777b 57d777d exit 0x57d777d
+tag=2 57d7773 57d7776 57d7778 57d777b 57d777d exit 0x57d777d
+tag=3 57d7773 57d7776 57d7778 57d777b 57d777d exit 0x57d777d
+tag=5 57d7773 57d7776 57d7778 57d777b 57d777d exit 0x57d777d
+tag=15 57d7773 57d7776 57d7778 57d777b 57d777e exit 0x57d779a
+tag=17 57d7773 57d7776 57d7778 57d777b 57d777e 57d7780 57d7783 exit 0x57d7785
+tag=18 57d7773 57d7776 57d777d exit 0x57d777d
+PASS fresh_limited_rows_from_frozen_request_relation
+PASS physical_count_and_logical_limit_are_independent
+limited cases per raw tag [(0, 38), (2, 68), (3, 36), (5, 8), (18, 40)]
