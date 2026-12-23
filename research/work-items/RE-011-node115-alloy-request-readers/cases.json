@@ -1,0 +1,75 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "Cargo.toml",
+   "package": "evm_rpc_api",
+   "units": 14
+  }
+ },
+ "auto_readme": {
+  "title": "node #115: JSON reader of the alloy log filter (eth_getLogs)",
+  "issues": "#11389, #3922",
+  "notes": "\n### What the node code shows\n\n`0x26e6df0` (11831 bytes, frame `0x7a8`) reads one `Filter` value from a `serde_json` string reader. Its callers are the\nparameter reader of `eth_getLogs` (`0x1f66f60`, two sites) and the stream iterator over `Filter` values (`0x1d6bdb0`).\nObserved in the body: the key names `fromBlock`, `toBlock`, `blockHash`, `address`, `topics`, the messages `cannot specify both\nblockHash and fromBlock/toBlock, choose one or the other` and `exceeded maximum topics len`, one address set and four\ntopic sets, and the per-hasher seed of foldhash at 18 places (two constants `0x13198a2e03707344` and\n`0xa4093822299f31d0`, thread-local at `fs:-0x578`). The types and names are those of the published crate\n(alloy-rpc-types-eth 2.1.1, alloy-primitives 1.6.1, foldhash 0.2.0, serde_json 1.0.152); 2.3.0 has the same source for this reader.\n\n### Harness\n\n`src/main.rs` is the `#[rpc(server, namespace = \"eth\")]` trait with a stub server that RE-011-i3922-evm-rpc-server-macro and\nRE-001-node115-rust-core-p02-state-override use. Build devices:\n\n- One binary crate, as in the state-override packet, whose README compares it with a library and a binary.\n- `[profile.release.package.foldhash] codegen-units = 1`, also from that packet. With 16 units the hasher seed stays a call and the body is\n  752 bytes shorter.\n- 14 codegen units for the crate. Of the counts 9 to 24 only 14 and 23 give this body.\n- `impl Keep for Filter`: a second user of `drop_in_place::<std::io::Error>` in the unit of the filter module. Without it LLVM merges that\n  glue into the drop glue of `serde_json::Error`, which then is too large to be inlined at `+0x1127`.\n\nWhich other function shares the unit in the real build is unknown; the last device only stands for it.\n\n### Verifier\n\nDifferences from the template, none of which accepts a fixed byte that differs:\n\n- 36 fields are `R_X86_64_TPOFF32` displacements of `mov rax, fs:[disp32]` and `mov fs:[disp32], reg`. The shared\n  `check_tpoff32` lists only the instruction forms of earlier packets and refuses this one, so `verify.py` checks it: same\n  instruction bytes on both sides, an empty field in the object, a negative displacement, and one value for every use, bound\n  as `tls:-1400`. The registered readers `0x1e24360` and `0x1e24a40` and `Cache::default` (`0x5be62f0`) use the same offset for\n  the same variable. The control `thread` shifts one such field and must be rejected. The shared registry check treats these fields as ordinary\n  four-byte relocation fields.\n- A constant that is read in the middle is bound by its start, and built source paths in panic locations are stored without the directories of the build machine.\n\n`0x2cf1270` is bound to `Error::unknown_field`: the built function equals it including its text `unknown field`; an older record\nnames that address `unknown_variant`.\n"
+ },
+ "bindings": {
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE10peek_errorCs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x1d75420",
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE13parse_integerCs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x1d76380",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvXs9_NtCs[0-9A-Za-z]+_10serde_json2deINtB6_9MapAccessNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de9MapAccess13next_key_seedINtNtCs[0-9A-Za-z]+_4core6marker11PhantomDataNtNtCs[0-9A-Za-z]+_5alloc6string6StringEECs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x1db9650",
+  "^_RINvXse_NtNtCs[0-9A-Za-z]+_10serde_core2de5implsINtNtCs[0-9A-Za-z]+_4core6option6OptionINtNtCs[0-9A-Za-z]+_5alloc3vec3VecIBK_INtNtCs[0-9A-Za-z]+_19alloy_rpc_types_eth6filter12ValueOrArrayIBK_INtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5fixed10FixedBytesKj20_EEEEEENtB8_11Deserialize11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB4L_4read7StrReadEECs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x22a4dc0",
+  "^_RINvXse_NtNtCs[0-9A-Za-z]+_10serde_core2de5implsINtNtCs[0-9A-Za-z]+_4core6option6OptionINtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5fixed10FixedBytesKj20_EENtB8_11Deserialize11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB33_4read7StrReadEECs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x22ac4a0",
+  "^_RINvXse_NtNtCs[0-9A-Za-z]+_10serde_core2de5implsINtNtCs[0-9A-Za-z]+_4core6option6OptionINtNtCs[0-9A-Za-z]+_19alloy_rpc_types_eth6filter12ValueOrArrayIBK_NtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits7address7AddressEEENtB8_11Deserialize11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB3Z_4read7StrReadEECs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x22a68d0",
+  "^_RINvXse_NtNtCs[0-9A-Za-z]+_10serde_core2de5implsINtNtCs[0-9A-Za-z]+_4core6option6OptionNtNtCs[0-9A-Za-z]+_10alloy_eips7eip189816BlockNumberOrTagENtB8_11Deserialize11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB2R_4read7StrReadEECs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x22a3570",
+  "^_ZN68_\\$LT\\$serde_json\\.\\.read\\.\\.StrRead\\$u20\\$as\\$u20\\$serde_json\\.\\.read\\.\\.Read\\$GT\\$9parse_str17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c56b60",
+  "^_ZN8foldhash4seed19gen_per_hasher_seed25PER_HASHER_NONDETERMINISM29_\\$u7b\\$\\$u7b\\$constant\\$u7d\\$\\$u7d\\$28_\\$u7b\\$\\$u7b\\$closure\\$u7d\\$\\$u7d\\$23__RUST_STD_INTERNAL_VAL17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "tls:-1400",
+  "^_ZN8foldhash4seed6global19GLOBAL_SEED_STORAGE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64ffe90",
+  "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.63(\\.llvm\\.\\d+)?$": "0x64371f8",
+  "^_ZN66_\\$LT\\$serde_json\\.\\.error\\.\\.Error\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Error\\$GT\\$12invalid_type17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c54bd0",
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE7end_seqCs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x1d77cf0",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultNtNtCs[0-9A-Za-z]+_19alloy_rpc_types_eth5index5IndexNtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorEECs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x26ae8e0",
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE5errorCs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x1d77b20",
+  "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecNtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits7address7AddressEINtB2_12SpecFromIterBU_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters7flatten7FlattenINtNtB4_9into_iter8IntoIterINtNtB2o_6option6OptionBU_EEEE9from_iterCs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x2359e10",
+  "^_RINvXs8_NtCs[0-9A-Za-z]+_9hashbrown3setINtB6_7HashSetNtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits7address7AddressNtNtNtBU_3map6hasher18DefaultHashBuilderEINtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits7collect6ExtendBO_E6extendINtNtNtCs[0-9A-Za-z]+_5alloc3vec9into_iter8IntoIterBO_EECs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x296dd10",
+  "^_RNvXsg_NtCs[0-9A-Za-z]+_9hashbrown3rawINtB5_8RawTableTNtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits7address7AddressuEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x2a03450",
+  "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.49(\\.llvm\\.\\d+)?$": "0x6437248",
+  "^_RNvYNtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorNtNtCs[0-9A-Za-z]+_10serde_core2de5Error13unknown_fieldCs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x2cf1270",
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE7end_mapCs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x1d77b70",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_19alloy_rpc_types_eth6filter6FilterECs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x26b10b0",
+  "^_RINvXs8_NtCs[0-9A-Za-z]+_9hashbrown3setINtB6_7HashSetNtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits7address7AddressNtNtNtBU_3map6hasher18DefaultHashBuilderEINtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits7collect6ExtendBO_E6extendINtNtNtB2x_7sources4once4OnceBO_EECs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x2707750",
+  "^_RINvXs6_NtCs[0-9A-Za-z]+_10serde_json5errorNtB6_5ErrorNtNtCs[0-9A-Za-z]+_10serde_core2de5Error6customReECs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x2e322d0",
+  "^_RINvMs0_NtCs[0-9A-Za-z]+_10serde_json5errorNtB6_5Error12fix_positionNCNvMs3_NtB8_2deINtB1b_12DeserializerNtNtB8_4read7StrReadE12fix_position0ECs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x2cf8390",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtNtCs[0-9A-Za-z]+_3std2io5error5ErrorECs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x26ae520",
+  "^_RNvXso_NtCs[0-9A-Za-z]+_5alloc3vecINtB5_3VecINtNtCs[0-9A-Za-z]+_4core6option6OptionINtNtCs[0-9A-Za-z]+_19alloy_rpc_types_eth6filter12ValueOrArrayIBG_INtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5fixed10FixedBytesKj20_EEEEENtNtNtBK_3ops4drop4Drop4dropCs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x2329920",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_19alloy_rpc_types_eth6filter9FilterSetNtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits7address7AddressEECs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x26a8920",
+  "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecINtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5fixed10FixedBytesKj20_EEINtB2_12SpecFromIterBU_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters7flatten7FlattenINtNtB4_9into_iter8IntoIterINtNtB2x_6option6OptionBU_EEEE9from_iterCs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x23683f0",
+  "^_RINvXs8_NtCs[0-9A-Za-z]+_9hashbrown3setINtB6_7HashSetINtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5fixed10FixedBytesKj20_ENtNtNtBV_3map6hasher18DefaultHashBuilderEINtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits7collect6ExtendBO_E6extendINtNtNtCs[0-9A-Za-z]+_5alloc3vec9into_iter8IntoIterBO_EECs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x296d840",
+  "^_RINvXs8_NtCs[0-9A-Za-z]+_9hashbrown3setINtB6_7HashSetINtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5fixed10FixedBytesKj20_ENtNtNtBV_3map6hasher18DefaultHashBuilderEINtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits7collect6ExtendBO_E6extendINtNtNtB2G_7sources4once4OnceBO_EECs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x27077d0",
+  "^_RNvXsg_NtCs[0-9A-Za-z]+_9hashbrown3rawINtB5_8RawTableTINtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5fixed10FixedBytesKj20_EuEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x2a03410",
+  "^_ZN8foldhash4seed6global10GlobalSeed9init_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1770b40",
+  "^_RNvXse_NtNtCs[0-9A-Za-z]+_5alloc3vec9into_iterINtB5_8IntoIterINtNtCs[0-9A-Za-z]+_4core6option6OptionINtNtCs[0-9A-Za-z]+_19alloy_rpc_types_eth6filter12ValueOrArrayIBX_INtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5fixed10FixedBytesKj20_EEEEENtNtNtB11_3ops4drop4Drop4dropCs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x2826a20",
+  "^_RNvXs1i_NtCs[0-9A-Za-z]+_4core3fmtReNtB6_7Display3fmtCs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x24a7c50",
+  "^_RINvXs6_NtCs[0-9A-Za-z]+_10serde_json5errorNtB6_5ErrorNtNtCs[0-9A-Za-z]+_10serde_core2de5Error6customNtNtCs[0-9A-Za-z]+_4core3fmt9ArgumentsECs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x2e31fb0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking9panic_fmt(\\.llvm\\.\\d+)?$": "0x1680e80",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking18panic_bounds_check(\\.llvm\\.\\d+)?$": "0x1680cbf",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_19alloy_rpc_types_eth6filter9FilterSetINtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5fixed10FixedBytesKj20_EEECs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x26aa710",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecINtNtB4_6option6OptionINtNtCs[0-9A-Za-z]+_19alloy_rpc_types_eth6filter12ValueOrArrayIB1e_INtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5fixed10FixedBytesKj20_EEEEEECs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x26acd40",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultNtNtCs[0-9A-Za-z]+_19alloy_rpc_types_eth6filter6FilterNtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorEECs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x26a9460",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6option6OptionIBH_INtNtCs[0-9A-Za-z]+_5alloc3vec3VecIBH_INtNtCs[0-9A-Za-z]+_19alloy_rpc_types_eth6filter12ValueOrArrayIBH_INtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5fixed10FixedBytesKj20_EEEEEEEECs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x26adc00",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeAINtNtCs[0-9A-Za-z]+_19alloy_rpc_types_eth6filter9FilterSetINtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5fixed10FixedBytesKj20_EEj4_ECs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$": "0x26ab3c0"
+ },
+ "cases": [
+  {
+   "address": "0x26e6df0",
+   "build": "main",
+   "symbol": "^_RINvXsq_NtCs[0-9A-Za-z]+_19alloy_rpc_types_eth6filterNtB6_6FilterNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB23_4read7StrReadEECs[0-9A-Za-z]+_11evm_rpc_api(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloy_rpc_types_eth::filter::Filter as serde_core::de::Deserialize>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>>",
+   "dependency": "vendored-crates"
+  }
+ ]
+}
