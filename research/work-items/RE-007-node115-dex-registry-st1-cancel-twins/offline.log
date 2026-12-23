@@ -213,3 +213,11 @@ warning: unexpected `cfg` condition name: `st_a`
    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
 
 exit 0
+
+== 2026-12-23 owner fix (rust-core -> rust-alloc for alloc::vec items): python3 -B verify.py
+0x50f9920..0x50f9a8a 362 B: 344 raw equal, 20 relocation, 342 single-byte changes rejected
+0x50fb0e0..0x50fb24a 362 B: 344 raw equal, 20 relocation, 342 single-byte changes rejected
+0x2784e50..0x2784fba 362 B: 342 raw equal, 20 relocation, 342 single-byte changes rejected
+0x5b302c0..0x5b304c3 515 B: 483 raw equal, 40 relocation, 475 single-byte changes rejected
+0x5b30620..0x5b30823 515 B: 482 raw equal, 40 relocation, 475 single-byte changes rejected
+PASS 11 windows, 8162 B, 7469 raw equal, 772 relocation
