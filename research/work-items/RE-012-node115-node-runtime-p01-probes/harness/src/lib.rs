@@ -362,3 +362,54 @@ pub mod k1058 {
     #[inline(never)]
     pub fn keep() -> usize { glue(f) ^ pin::<Unw<7901, 20>>() ^ pin::<Unw<7909, 30>>() ^ pin::<Unw<7910, 4>>() ^ pin::<Unw<7902, 84>>() ^ pin::<Unw<7905, 2>>() ^ pin::<Unw<7906, 90>>() ^ pin::<Unw<7907, 3>>() ^ pin::<Unw<7908, 5>>() ^ pin::<super::a280::Leaf<7903, 343>>() ^ pin::<super::a280::Leaf<7904, 553>>() ^ pin::<S>() }
 }
+/// 0x2a973a0 / 0x2c85400: drop glue of an async fn future (state byte +0x21, three suspend points). Probe y913.
+pub mod y913 {
+    use std::hint::black_box;
+    use std::sync::Arc;
+    use super::a280::{leaf, unw};
+    use super::g438::Jh;
+    use super::k1058::{Big, S};
+    use dep::{P0, P1};
+    #[inline(never)]
+    pub fn sp(k: usize) -> Jh { black_box(k); unsafe { std::mem::transmute::<usize, Jh>(black_box(8usize)) } }
+    pub async fn inner(s: String) {
+        black_box(s);
+        let z: [u64; 4] = black_box([0; 4]);
+        sp(1).await;
+        black_box(z);
+    }
+    pub async fn w(k: u64, j: u64) {
+        black_box((k, j));
+        inner(black_box(String::new())).await;
+    }
+    pub async fn f1(p: Arc<P0>, q: Arc<P1>) {
+        leaf::<7911, 540>().await;
+        black_box((&p, &q));
+    }
+    pub async fn y(x: std::time::Duration, p: Arc<P0>, q: Arc<P1>, b: bool) {
+        black_box((x, b));
+        {
+            let m: u64 = black_box(0);
+            let bx: Box<Big> = black_box(Box::new(Big(unw(), unw(), Vec::new())));
+            let v1: String = black_box(String::new());
+            let v2: String = black_box(String::new());
+            let v3: String = black_box(String::new());
+            w(0, 0).await;
+            black_box((&m, &bx, &v1, &v2, &v3));
+        }
+        f1(p, q).await;
+        {
+            let bx2: Box<Big> = black_box(Box::new(Big(unw(), unw(), Vec::new())));
+            let o: Option<S> = black_box(None);
+            let v4: String = black_box(String::new());
+            let v5: String = black_box(String::new());
+            w(1, 1).await;
+            black_box((&bx2, &o, &v4, &v5));
+        }
+    }
+    fn pin<T>() -> usize { black_box(std::ptr::drop_in_place::<T> as *const () as usize) }
+    fn glue<A, B, C, D, F>(_: fn(A, B, C, D) -> F) -> usize { pin::<F>() }
+    fn gl2<A, B, F>(_: fn(A, B) -> F) -> usize { pin::<F>() }
+    #[inline(never)]
+    pub fn keep() -> usize { glue(y) ^ gl2(f1) ^ pin::<S>() ^ pin::<super::a280::Leaf<7911, 540>>() }
+}
