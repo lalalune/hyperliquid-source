@@ -1,0 +1,21 @@
+# RE-001-node115-p08-l1map-wrapped-maps-clone offline log (2026-12-23T12:34Z); commands run from the repository root, TMPDIR is scratch
+# rustc: rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-wrapped-maps-clone/rebuild.py
+{"functions": 2, "windows": 2, "bytes": 790, "relocation_fields": 22, "call_mut": {"windows": 1, "bytes": 458}, "clone": {"windows": 1, "bytes": 332}}
+(exit 0)
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-wrapped-maps-clone/rebuild.py --build $TMPDIR/wrapped-maps-fresh 2>&1 | tail -1
+{"functions": 2, "windows": 2, "bytes": 790, "relocation_fields": 22, "call_mut": {"windows": 1, "bytes": 458}, "clone": {"windows": 1, "bytes": 332}}
+(exit 0)
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-wrapped-maps-clone/register.py
+windows 2 shard ok
+(exit 0)
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-wrapped-maps-clone/controls.py $TMPDIR/wrapped-maps-ctl
+{"variant": "packet", "length": 332, "node_length": 332, "differing_bytes_outside_relocations": 0}
+{"variant": "plain_map", "length": 319, "node_length": 332, "differing_bytes_outside_relocations": null}
+{"variant": "plain_tree", "length": 332, "node_length": 332, "differing_bytes_outside_relocations": 50}
+{"variant": "plain_both", "length": 319, "node_length": 332, "differing_bytes_outside_relocations": null}
+(exit 0)
+$ overlaps.py
+175872 windows 0 overlaps
+(exit 0)
+(end)
