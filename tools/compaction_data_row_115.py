@@ -138,6 +138,18 @@ INT64_MIN = -(1 << 63)
 INT64_MAX = (1 << 63) - 1
 
 
+
+def _pinned(name, expected):
+    # INT64_MIN is the cvttsd2si indefinite value,
+    # INTFMT_MAXLEN the integer formatter buffer, MAXLEN
+    # the row snprintf budget and ROW_FORMAT/
+    # DOUBLE_COLUMNS the row layout: rebound, a NaN
+    # spelled 0, a long integer truncated early, the row
+    # truncated short, or rendering crashed raw.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 def _c_string(text):
     """The part of `text` a C ``%s`` conversion reads: up to the NUL.
 
@@ -174,6 +186,7 @@ def cvttsd2si(value):
     NaN, infinities and out-of-range values yield INT64_MIN (the
     instruction's indefinite value).
     """
+    _pinned('INT64_MIN', -9223372036854775808)
     value = _double(value)
     if math.isnan(value) or math.isinf(value):
         return INT64_MIN
@@ -219,6 +232,8 @@ def int_format(n):
     ("-92233720368547758").
     """
     # The formatter argument is a signed 64-bit long.
+    _pinned('INT64_MIN', -9223372036854775808)
+    _pinned('INTFMT_MAXLEN', 19)
     n = _exact(n, "integer value")
     if n >= (1 << 63):
         n -= 1 << 64
@@ -280,6 +295,7 @@ def format_double(value, width, prec):
     C does; only NaN needs care: C prints "-nan" when the sign bit is
     set and "nan" otherwise, while Python prints "nan" for both.
     """
+    _pinned('MAXLEN', 2000)
     value = _double(value)
     # printf width/precision are signed ints: sign-extend the
     # dword, so -1 width left-justifies and negative precision is
@@ -316,6 +332,9 @@ def format_row_bytes(label, metrics):
     # per-key reads below), and a list/str/None died raw on
     # .items instead of refusing cleanly. Snapshot once so every
     # key reads the same stored map.
+    _pinned('ROW_FORMAT', '%4s %6d/%-3d %8s %5.1f %8.1f %7.1f %8.1f %9.1f %8.1f %9.1f %5.1f %8.1f %8.1f %9.2f %17.2f %9d %8.3f %7s %6s %9.1f %9.1f\n')
+    _pinned('DOUBLE_COLUMNS', [(4, 5, 1), (5, 8, 1), (6, 7, 1), (7, 8, 1), (8, 9, 1), (9, 8, 1), (10, 9, 1), (11, 5, 1), (12, 8, 1), (13, 8, 1), (14, 9, 2), (15, 17, 2), (17, 8, 3), (20, 9, 1), (21, 9, 1)])
+    _pinned('MAXLEN', 2000)
     if type(metrics) is not dict:
         raise ValueError("metrics must be an exact dict")
     metrics = dict(metrics)
