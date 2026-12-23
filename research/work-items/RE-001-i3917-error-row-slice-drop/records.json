@@ -125,6 +125,44 @@
      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
     }
    ]
+  },
+  {
+   "name": "reply",
+   "offset": 807,
+   "length": 287,
+   "body_sha256": "65e3adeb378fca47cc6f444c1019fa13992f76af3bc65dfa7c9a1bf71518c49d",
+   "operands": [
+    {
+     "offset": 176,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN18node115_error_drop1r8describe17hE"
+    },
+    {
+     "offset": 207,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr46drop_in_place$LT$node115_error_drop..Error$GT$17hE"
+    },
+    {
+     "offset": 269,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr46drop_in_place$LT$node115_error_drop..Error$GT$17hE"
+    },
+    {
+     "offset": 277,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 283,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
   }
  ],
  "records": [
@@ -300,10 +338,64 @@
      "role": "0x1680cab"
     }
    ]
+  },
+  {
+   "start": 69257856,
+   "end": 69258143,
+   "component": "action-wire",
+   "name": "reply",
+   "label": "order status result to reply status: Ok variants copied, Err(e) -> Error(describe(&e, flag)), 112-byte error [stand-in names]",
+   "source_offset": 807,
+   "source_body_sha256": "65e3adeb378fca47cc6f444c1019fa13992f76af3bc65dfa7c9a1bf71518c49d",
+   "target_body_sha256": "0cc0bdf3be62e614ff8787e5c33782fba070d1115e91f426de81b41e4f65096a",
+   "bytes": 287,
+   "equal_outside_operands": 267,
+   "relocations": [
+    {
+     "offset": 176,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x46de430",
+     "role": "0x46de430"
+    },
+    {
+     "offset": 207,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x42320d0",
+     "role": "0x42320d0"
+    },
+    {
+     "offset": 269,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x42320d0",
+     "role": "0x42320d0"
+    },
+    {
+     "offset": 277,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x63f0a50",
+     "role": "PLT stub of _Unwind_Resume"
+    },
+    {
+     "offset": 283,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df4c0",
+     "role": "0x1680cab"
+    }
+   ]
   }
  ],
  "controls": {
-  "byte_flips_rejected": 807,
-  "omitted_operands_rejected": 18
+  "byte_flips_rejected": 1094,
+  "omitted_operands_rejected": 23
  }
 }
