@@ -71,6 +71,16 @@ class TwapSigningPreimageRowTests(unittest.TestCase):
             subject.expected_suffix(row(vaultAddress=vault, expiry=None)),
             (42).to_bytes(8, "big") + b"\x01" + bytes.fromhex(vault))
 
+    def test_selector_must_be_exact_qword(self):
+        self.assertEqual(subject._exact_selector(row(selector=5)), 5)
+        self.assertEqual(
+            subject._exact_selector(row(selector=(1 << 64) - 1)),
+            (1 << 64) - 1)
+        for selector in (True, 1.0, "1", -1, 1 << 64, None):
+            with self.assertRaises(subject.VerificationError,
+                                   msg=repr(selector)):
+                subject._exact_selector(row(selector=selector))
+
 
 class RequireExactTests(unittest.TestCase):
     def test_require_exact_bool_and_str(self):
