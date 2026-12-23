@@ -67,9 +67,41 @@ manifest and log, reruns every 7th case and the `0x54aa0d5` control.
   With one dex and one row the two are the same input.
 * Not run: the settlement `0x44770f0`, `0x51fc8f0`, the sample reset at
   `0x54aa27f`, and the rest of the phase (the `lock cmpxchg` sites
-  `0x54aa712`, `0x54aa79d`, `0x54aa9c6` come after it). Only one dex and one
+  `0x54aa712`, `0x54aa79d`, `0x54aa9c6` come after it); see the static
+  reading below. Only one dex and one
   row; the length mismatch diagnostics and the key overflow paths are not
   reached. Maps with two or more entries (hashed lookup) are not used.
+
+## Static reading of the rest of the phase (not executed)
+
+Read from the capstone disassembly of `0x54aa129..0x54aa9df` (the commands
+are in `static.sh`, its output in `static.txt`). These are observations of
+the instructions, not of a run:
+
+* `0x54aa129..0x54aa13e` moves the 32-byte rate map from stack `+0x60` to
+  `+0x250` (the `r8` of the settlement). `0x54aa162` frees the missing-key
+  vector (size capacity times 8) before any settlement.
+* `0x54aa16d..0x54aa1a5` compares the row count `+0x4640` with the dex count
+  `+0x1340` again, calls the diagnostic `0x4524e40` (level 5) if they
+  differ, and continues with the smaller count.
+* Per dex `i`: `0x44770f0(rsp+0x470, CH_i, byte [rsp+0x3b8], 12-byte time
+  copy, rate map)` at `0x54aa241`, then `0x51fc8f0(exchange+0x7c0, time,
+  rsp+0x470, CH_i)` at `0x54aa26d`. Then (`0x54aa27f..0x54aa560`) every
+  sample vector of funding row `i` gets length 0: ring entries (key,
+  capacity, pointer, length) through both ring slices, or B-tree values
+  (capacity, pointer, length at node `+0x60`, stride 24) in key order;
+  capacity and pointer are kept. This is the order Rust uses (settle, then
+  clear the sample vectors of that row) and its "length only" reset.
+* After the loop `0x54aa564..0x54aa664` drops the rate map. `0x54aa66b`
+  (`Instant::now`) and `0x5c84210` give the phase's elapsed time as a
+  double. `0x54aa6fe..0x54aa9c6` takes a byte lock (`lock cmpxchg` at
+  `0x54aa712`, slow path `0x5bb59d0` with 1e9 ns at `0x54aa7bb`; after the
+  one-time initialisation `0x5c87d50` the same lock at `0x54aa79d`), copies
+  the phase name, finds or inserts it in a B-tree of names (node keys at
+  `+0x1a28`, count `+0x1b32`, edges `+0x1b38`; compare `0x64dfb50`),
+  records the elapsed time through `0x1547530`, and releases the lock at
+  `0x54aa9c6`. Inferred: a process-wide timing table per phase name. It
+  writes no exchange field, so Rust has nothing to match there.
 
 ## Reproduce
 
