@@ -1,0 +1,398 @@
+{
+  "work_item": "RE-007-node115-i3920-pair-b",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "probe_manifest": "1115998c1e75a8e9ea1360155d89f7b0e2943773841d73cac97d0e2c26df9c8f",
+  "command": "cargo +1.95.0 rustc --release --offline --locked -j1 -q -- -Csave-temps",
+  "clean_builds": 2,
+  "object_sha256": "915254b7cfd496893cc5a0ec2367424db5fa98723f6b53d999465d37c0d52f6d",
+  "personality_sha256": "fc2600274388c9ee5a7c1aec72fae9aebbb6dffb18ee91059e8b3679ec92d677",
+  "blocks": {
+    "cie": {
+      "section": ".eh_frame",
+      "va": "0x103d604",
+      "object_hex": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+      "placed_hex": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+      "target_hex": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+      "raw_differences": [
+        19,
+        20,
+        21,
+        22
+      ],
+      "byte_controls": 32
+    },
+    "slot": {
+      "section": ".data",
+      "va": "0x64efa28",
+      "object_hex": "0000000000000000",
+      "placed_hex": "0000000000000000",
+      "target_hex": "0000000000000000",
+      "raw_differences": [],
+      "byte_controls": 8
+    },
+    "relative": {
+      "section": ".rela.dyn",
+      "va": "0x15f798",
+      "object_hex": null,
+      "placed_hex": "28fa4e06000000000800000000000000b0d7ca0500000000",
+      "target_hex": "28fa4e06000000000800000000000000b0d7ca0500000000",
+      "raw_differences": null,
+      "byte_controls": 24
+    },
+    "header_55f5af0": {
+      "section": ".eh_frame_hdr",
+      "va": "0xc704bc",
+      "object_hex": null,
+      "placed_hex": "b070a504c0017c00",
+      "target_hex": "b070a504c0017c00",
+      "raw_differences": null,
+      "byte_controls": 8
+    },
+    "fde_55f5af0": {
+      "section": ".eh_frame",
+      "va": "0x135ec00",
+      "object_hex": "500000007800000000000000c50100000400000000410e10420e18420e20420e28420e30410e38470ee00183078c068d058e048f0386020359010e38410e30420e28420e20420e18420e10410e08410ee0010000",
+      "placed_hex": "5000000000163200e86e2904c5010000048b7605ff410e10420e18420e20420e28420e30410e38470ee00183078c068d058e048f0386020359010e38410e30420e28420e20420e18420e10410e08410ee0010000",
+      "target_hex": "5000000000163200e86e2904c5010000048b7605ff410e10420e18420e20420e28420e30410e38470ee00183078c068d058e048f0386020359010e38410e30420e28420e20420e18420e10410e08410ee0010000",
+      "raw_differences": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11,
+        17,
+        18,
+        19,
+        20
+      ],
+      "byte_controls": 84
+    },
+    "lsda_55f5af0": {
+      "section": ".gcc_except_table",
+      "va": "0x3b629c",
+      "object_hex": "ff9b1d01160083030000830325aa0300ad030abf0301b7030e00007f0000000000000000",
+      "placed_hex": "ff9b1d01160083030000830325aa0300ad030abf0301b7030e00007f0000000000000000",
+      "target_hex": "ff9b1d01160083030000830325aa0300ad030abf0301b7030e00007f0000000000000000",
+      "raw_differences": [],
+      "byte_controls": 36
+    },
+    "header_55f5cc0": {
+      "section": ".eh_frame_hdr",
+      "va": "0xc704c4",
+      "object_hex": null,
+      "placed_hex": "8072a50414027c00",
+      "target_hex": "8072a50414027c00",
+      "raw_differences": null,
+      "byte_controls": 8
+    },
+    "fde_55f5cc0": {
+      "section": ".eh_frame",
+      "va": "0x135ec54",
+      "object_hex": "500000002400000000000000c50100000400000000410e10420e18420e20420e28420e30410e38470ee00183078c068d058e048f0386020359010e38410e30420e28420e20420e18420e10410e08410ee0010000",
+      "placed_hex": "500000005416320064702904c5010000045b7605ff410e10420e18420e20420e28420e30410e38470ee00183078c068d058e048f0386020359010e38410e30420e28420e20420e18420e10410e08410ee0010000",
+      "target_hex": "500000005416320064702904c5010000045b7605ff410e10420e18420e20420e28420e30410e38470ee00183078c068d058e048f0386020359010e38410e30420e28420e20420e18420e10410e08410ee0010000",
+      "raw_differences": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11,
+        17,
+        18,
+        19,
+        20
+      ],
+      "byte_controls": 84
+    },
+    "lsda_55f5cc0": {
+      "section": ".gcc_except_table",
+      "va": "0x3b62c0",
+      "object_hex": "ff9b1d01160083030000830325aa0300ad030abf0301b7030e00007f0000000000000000",
+      "placed_hex": "ff9b1d01160083030000830325aa0300ad030abf0301b7030e00007f0000000000000000",
+      "target_hex": "ff9b1d01160083030000830325aa0300ad030abf0301b7030e00007f0000000000000000",
+      "raw_differences": [],
+      "byte_controls": 36
+    }
+  },
+  "records": [
+    {
+      "start": "0x55f5af0",
+      "prefix": "0x1330",
+      "symbol": "_ZN11dex_reserve7reserve17hdf60b264e68f27a6E",
+      "header_index": 107342,
+      "object_eh_pc32_offsets": [
+        107,
+        212,
+        221
+      ],
+      "code": {
+        "id": "node115-fp-dexreg-reserve-weight-55f5af0",
+        "caller": "0x58c23a0",
+        "call": "0x58c23ca",
+        "xref": "e82137d3ff",
+        "object_sha256": "1f8de6376fc695a729aefbe73f0f434a2c0af6a96718a55c1755433da060ac14",
+        "target_sha256": "856c4c233be9987d3911dcea145e75fccaf9fbf478320a655a3ebb9abcc5ed11",
+        "raw_differences": [
+          68,
+          69,
+          70,
+          71,
+          114,
+          115,
+          116,
+          117,
+          143,
+          144,
+          145,
+          182,
+          183,
+          184,
+          229,
+          230,
+          231,
+          251,
+          252,
+          253,
+          291,
+          292,
+          293,
+          315,
+          316,
+          317,
+          390,
+          391,
+          392,
+          393,
+          397,
+          398,
+          399,
+          404,
+          405,
+          406,
+          420,
+          421,
+          422,
+          435,
+          436,
+          437,
+          438,
+          443,
+          444,
+          445,
+          449,
+          450,
+          451
+        ],
+        "rela_count": 15,
+        "calls_by_site": [
+          [
+            67,
+            113,
+            142,
+            181,
+            227,
+            250,
+            289,
+            313
+          ],
+          [
+            418
+          ],
+          [
+            434
+          ],
+          [
+            442,
+            447
+          ]
+        ],
+        "error_tail": "66c74424305601488d3d98d51dfb488d0d7769e9004c8d05205de900488d542430be2b000000ff15089aee000f0b4889c3488d7c2430e869abeefe4889dfe8a1addf00ff150b98ee00"
+      },
+      "sites": [
+        [
+          0,
+          387,
+          0,
+          0
+        ],
+        [
+          387,
+          37,
+          426,
+          0
+        ],
+        [
+          429,
+          10,
+          447,
+          1
+        ],
+        [
+          439,
+          14,
+          0,
+          0
+        ]
+      ],
+      "result": "equal",
+      "fde_bytes": 84,
+      "lsda_bytes": 33,
+      "filters": {
+        "1": [
+          -1
+        ]
+      },
+      "record": "5e8e08beebfe44db"
+    },
+    {
+      "start": "0x55f5cc0",
+      "prefix": "0x7c0",
+      "symbol": "_ZN11dex_reserve7reserve17h254f442ce64303d0E",
+      "header_index": 107343,
+      "object_eh_pc32_offsets": [
+        107,
+        128,
+        137
+      ],
+      "code": {
+        "id": "node115-fp-dexreg-reserve-weight-55f5cc0",
+        "caller": "0x58c2300",
+        "call": "0x58c232a",
+        "xref": "e89139d3ff",
+        "object_sha256": "3d303974fafde76a3fef04ec98f15ee80f2e708b0e5c9c9dffa5c5e6ebfece31",
+        "target_sha256": "e1e0d4b7e611608fdfc34f38795f2cf0fd56460ccd9cbd622c1b7f8fb5949c37",
+        "raw_differences": [
+          68,
+          69,
+          70,
+          71,
+          114,
+          115,
+          116,
+          117,
+          143,
+          144,
+          145,
+          182,
+          183,
+          184,
+          229,
+          230,
+          231,
+          251,
+          252,
+          253,
+          291,
+          292,
+          293,
+          315,
+          316,
+          317,
+          390,
+          391,
+          392,
+          393,
+          397,
+          398,
+          399,
+          404,
+          405,
+          406,
+          420,
+          421,
+          422,
+          435,
+          436,
+          437,
+          438,
+          443,
+          444,
+          445,
+          449,
+          450,
+          451
+        ],
+        "rela_count": 15,
+        "calls_by_site": [
+          [
+            67,
+            113,
+            142,
+            181,
+            227,
+            250,
+            289,
+            313
+          ],
+          [
+            418
+          ],
+          [
+            434
+          ],
+          [
+            442,
+            447
+          ]
+        ],
+        "error_tail": "66c74424305601488d3dc8d31dfb488d0da767e9004c8d05505be900488d542430be2b000000ff153898ee000f0b4889c3488d7c2430e899a9eefe4889dfe8d1abdf00ff153b96ee00"
+      },
+      "sites": [
+        [
+          0,
+          387,
+          0,
+          0
+        ],
+        [
+          387,
+          37,
+          426,
+          0
+        ],
+        [
+          429,
+          10,
+          447,
+          1
+        ],
+        [
+          439,
+          14,
+          0,
+          0
+        ]
+      ],
+      "result": "equal",
+      "fde_bytes": 84,
+      "lsda_bytes": 33,
+      "filters": {
+        "1": [
+          -1
+        ]
+      },
+      "record": "5e8e08beebfe44db"
+    }
+  ],
+  "wrong_lsda_symbol": {
+    "r_info_offset": "0xfc8",
+    "original": "020000000c000000",
+    "replacement": "0200000009000000",
+    "rejected_by": "LSDA binding"
+  },
+  "totals": {
+    "unwind_equal": 2,
+    "physical_comparisons": 9,
+    "object_bytes": 280,
+    "raw_object_equal": 254,
+    "placed_equal": 320,
+    "compared": 320,
+    "byte_controls": 320,
+    "twin_redirects": 6,
+    "object_redirects": 1
+  }
+}

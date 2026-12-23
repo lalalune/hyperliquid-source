@@ -1,0 +1,42 @@
+research/work-items/RE-007-node115-i3920-pair-a
+ad09a43daae7968257e53642b9a83bf38569deaf
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+capstone 5.0.7
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash "$P/build.sh" a
+$ bash "$P/build.sh" cleanB
+$ bash "$P/build.sh" control control
+$ python3 -B "$P/verify.py" a cleanB control
+RE-007-node115-i3920-pair-a Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Both builds agree: fd24981a8cb482901f72f1352b33c77852ba3bf1215a1c18c744d657221f8306 TLS helper 5d783f49b9e3d4ec190d1dddbfbb41bbaa240a67eae022acde56170b7000329d
+0x54cf1b0 existing setter qualified
+0x2bf2a60 existing setter qualified
+Previous PerpDex candidate 476 vs 477, unaligned
+0x38cca40 aggregate default rejected, differences outside fields 46
+0x38cca40 raw 437/477, outside fields 434/434, rejected 954 flips
+0x3f11000 raw 79/83, outside fields 79/79, rejected 166 flips
+rejected valid alternate init 0x26a0430 drop extents object/target [154, 254] [180, 78]
+0x23e6390 aggregate default rejected, differences outside fields 46
+0x23e6390 raw 438/477, outside fields 434/434, rejected 954 flips
+0x26a0430 raw 79/83, outside fields 79/79, rejected 166 flips
+rejected valid alternate init 0x3f11000 drop extents object/target [154, 254] [180, 428]
+Verified two constructors and their two TLS initializers. No gate change.
+fd24981a8cb482901f72f1352b33c77852ba3bf1215a1c18c744d657221f8306  research/work-items/RE-007-node115-i3920-pair-a/book.bin
+ae628e2dcf280921e5a6841cf1c7bac328eb5f622eeb0e4d11d5601e7670cada  research/work-items/RE-007-node115-i3920-pair-a/book.rs
+f8b2432e288adf43002fae6102647b5458836fd3ddbdac657a71dd9655189c98  research/work-items/RE-007-node115-i3920-pair-a/records.json
+9ffbecd1c55d45b78eb91269c299a2081a48ae9c9623693466f71f705832c4ee  research/work-items/RE-007-node115-i3920-pair-a/verify.py
+a13758cf857c2afaa6384554ddd8711da122881b957496bb6d1a1d7ea9880746  research/work-items/RE-007-node115-i3920-pair-a/build.sh
+92e1b4a9fc789ac6f75a1f50d034b079959c85fdbf2395e54ac895dcf24ac1e2  src/node115-base/src/l1_map.rs
+6fb976a2ad2daf0c8ae5d74f4ee4c9d7c6da5dff2d17f674e2d26ce7757d772b  research/work-items/RE-001-node115-l1map-sampler/jem.rs
+41b74445445eb2ad4fda5f7699042ac06dae9cfa1a6262ef96b15fda7d8c4777  tools/elf_index.py
+a29e766ea5a54284e84f0ce173593f92564bb27319b6037d627f9d174b18570f  tools/byte_progress.py
+26cf8a1f90cab39a6d309a53acdd31a275736ce0e860af8064175e2f647e5b73  tools/fde_extents.py
