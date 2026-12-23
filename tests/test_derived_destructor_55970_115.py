@@ -18,6 +18,7 @@ from derived_destructor_55970_115 import (
     complete_destroy,
     deleting_destroy,
 )
+import derived_destructor_55970_115 as _mod0645
 
 
 def test_deleting_adds_self_free_only():
@@ -352,3 +353,67 @@ def test_ref_destroyed_deleted_flags_must_be_exact_bools():
     r38 = Ref("r38", strong=2)
     complete_destroy(Obj((True, [], 0), ptr38=r38))
     assert r38.strong == 1 and not r38.destroyed and not r38.deleted
+
+
+def test_pinned_constants_refused_0645():
+    # Vptr tables rebound spelled another stage
+    # table, OBJECT_SIZE rebound sized the self-free
+    # another way, SPECIAL_PACKED rebound sent the
+    # strong-1/weak-1 count down the generic arm
+    # (destroy sink sees weak still 1 instead of
+    # both halves zeroed), a narrowed MASK32 wrapped
+    # each refcount half at another width, and a
+    # narrowed MASK64 masked capacities/buffer size.
+    # A refused destruction destroys nothing.
+    names = ('DERIVED_VPTR', 'MIDDLE_VPTR', 'BASE_VPTR',
+             'OBJECT_SIZE', 'SPECIAL_PACKED', 'MASK64', 'MASK32')
+    saved = {name: getattr(_mod0645, name) for name in names}
+    try:
+        for field in names:
+            obj = Obj((True, [], 0))
+            setattr(_mod0645, field, object())
+            try:
+                deleting_destroy(obj)
+            except ValueError as exc:
+                assert "not the pinned value" in str(exc), field
+            else:
+                raise AssertionError(
+                    "tampered %s accepted" % field)
+            finally:
+                setattr(_mod0645, field, saved[field])
+            assert obj.frees == [] and obj.vptr is None
+            assert not obj.self_freed
+        ref = Ref("r", strong=1, weak=1)
+        _mod0645.SPECIAL_PACKED = 0
+        try:
+            ref.release([])
+        except ValueError as exc:
+            assert "not the pinned value" in str(exc)
+        else:
+            raise AssertionError("tampered SPECIAL_PACKED released")
+        finally:
+            _mod0645.SPECIAL_PACKED = saved['SPECIAL_PACKED']
+        assert (ref.strong, ref.weak) == (1, 1)
+        assert not ref.destroyed and not ref.deleted
+        del _mod0645.OBJECT_SIZE
+        obj = Obj((True, [], 0))
+        try:
+            deleting_destroy(obj)
+        except ValueError as exc:
+            assert "not the pinned value" in str(exc)
+        else:
+            raise AssertionError("deleted OBJECT_SIZE accepted")
+        assert obj.frees == [] and obj.vptr is None
+    finally:
+        for name, value in saved.items():
+            setattr(_mod0645, name, value)
+    obj = deleting_destroy(Obj((True, [(True, 0x100)], 0x100)))
+    assert obj.frees == [("elem", 0, 0x101), ("buffer", 0x100),
+                         ("self", 0x48)]
+    assert obj.vptr == BASE_VPTR and obj.self_freed
+    ref = Ref("r", strong=1, weak=1)
+    frees = []
+    ref.release(frees)
+    assert frees == [("destroy", "r")]
+    assert (ref.strong, ref.weak) == (0, 0)
+    assert ref.destroyed and ref.deleted
