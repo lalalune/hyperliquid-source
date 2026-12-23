@@ -219,6 +219,10 @@ class NativeWidthGuardTest(unittest.TestCase):
         self.assertEqual(
             readback.parse_memory("QWORD PTR [rax-0x80000000]")["disp"],
             -0x80000000)
+        # Absolute [0x<va>] form keeps the full printed VA.
+        self.assertEqual(
+            readback.parse_memory("QWORD PTR [0x555555554000]")["disp"],
+            0x555555554000)
 
     def test_word_widths_are_exact_ints(self):
         class Name(str):
