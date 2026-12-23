@@ -210,3 +210,46 @@ def test_native_width_exactness_2300():
     assert format_levels(0, ["unread"]) == HEADER_TEXT
     # A wide size_field wraps at qword width.
     assert leaf_sum(group([(1 << 64) + 5])) == 5
+
+
+def test_append_into_out_and_max_string_size_guard():
+    # 0x5eecbb6 / 0x5eecc35..0x5eecc4b / 0x5eeccc4..0x5eecce1 / 0x5eecd5a..0x5eecd74:
+    # appends header and lines into caller's *out, throwing length_error when
+    # 0x3fffffffffffffff - out.size() < chunk_len.
+    from tools.level_stats_formatter_115 import MAX_STRING_SIZE
+    assert MAX_STRING_SIZE == 0x3FFFFFFFFFFFFFFF
+    assert format_levels(0, [], out="prefix:") == "prefix:" + HEADER_TEXT
+    one = group([1048576])
+    line0 = "%3d %8d %8.0f\n" % (0, 1, 1)
+    assert format_levels(1, [one], out="prefix:") == "prefix:" + HEADER_TEXT + line0
+    # Header append overflow (0x5eecc35..0x5eecc3f -> 0x5eecd5a)
+    try:
+        format_levels(0, [], out_len=MAX_STRING_SIZE - len(HEADER_TEXT) + 1)
+    except OverflowError:
+        pass
+    else:
+        raise AssertionError("header append past MAX_STRING_SIZE did not raise OverflowError")
+    # Exact fit on header succeeds
+    assert format_levels(0, [], out_len=MAX_STRING_SIZE - len(HEADER_TEXT)) == HEADER_TEXT
+    # Line append overflow after header succeeds (0x5eeccc4..0x5eeccce -> 0x5eecd5a)
+    try:
+        format_levels(1, [one], out_len=MAX_STRING_SIZE - len(HEADER_TEXT) - len(line0) + 1)
+    except OverflowError:
+        pass
+    else:
+        raise AssertionError("line append past MAX_STRING_SIZE did not raise OverflowError")
+    # Non-exact out / out_len rejected
+    for bad_out in (123, b"x"):
+        try:
+            format_levels(0, [], out=bad_out)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"accepted bad out {bad_out!r}")
+    for bad_len in (True, -1, MAX_STRING_SIZE + 1, "0"):
+        try:
+            format_levels(0, [], out_len=bad_len)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"accepted bad out_len {bad_len!r}")
