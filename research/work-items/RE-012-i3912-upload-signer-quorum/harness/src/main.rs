@@ -1,17 +1,13 @@
 //! Signer checks of a signed upload, read from node #115 0x14c2d90, 0x1506e40 and 0x1507680. MIT.
-//! Compiled only. `has_quorum` equals 0x14c2d90. The two callers are close but not equal, see the README.
+//! Compiled only. `has_quorum` equals 0x14c2d90 and `first_quorum` equals 0x1506e40. `second_quorum` is close to
+//! 0x1507680 but not equal, see the README.
 use anyhow::anyhow;
-use base::{Address, Chain, Hash, LISTED, Limited, Listed, MAINNET_LISTED, Signature, Signer};
+use base::{Address, Chain, Hash, Limited, Signature, Signer, is_listed, listed, program};
 use chrono::format::{DelayedFormat, StrftimeItems};
-use std::{collections::BTreeSet, hint::black_box, sync::LazyLock};
+use std::{collections::BTreeSet, hint::black_box};
 
 #[global_allocator]
 static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
-
-/// Stands for 0x15689d0.
-static PROGRAM: LazyLock<String> = LazyLock::new(|| black_box(String::new as fn() -> String)());
-
-fn program() -> &'static str { PROGRAM.as_str() }
 
 fn now() -> DelayedFormat<StrftimeItems<'static>> {
     chrono::Utc::now().naive_utc().format("%Y-%m-%dT%H:%M:%S%.3fZ")
@@ -38,7 +34,7 @@ fn check(
     signatures: &[Signature],
     hash: Hash,
     listed: impl Fn(Address) -> bool,
-    enough: impl FnOnce(BTreeSet<Address>) -> bool,
+    enough: &impl Fn(BTreeSet<Address>) -> bool,
 ) -> bool {
     let mut voters = BTreeSet::new();
     let mut n_failed_signatures = 0usize;
@@ -47,14 +43,13 @@ fn check(
         match voter(signature, hash, &listed) {
             Ok(voter) => { voters.insert(voter); }
             Err(error) => {
+                let is_first = first_error.is_none();
                 n_failed_signatures = n_failed_signatures.saturating_add(1);
-                first_error = match first_error.take() {
-                    None => Some((error, signature)),
-                    first => {
-                        drop(error);
-                        first
-                    }
-                };
+                if is_first {
+                    first_error = Some((error, signature));
+                } else {
+                    drop(error);
+                }
             }
         }
     }
@@ -64,7 +59,7 @@ fn check(
     enough(voters)
 }
 
-/// Stands for 0x1506e40: more than two thirds of the first list.
+/// 0x1506e40: more than two thirds of the first list.
 #[inline(never)]
 fn first_quorum(chain: Chain, signatures: &[Signature], hash: Hash) -> bool {
     let listed = base::first_list(chain);
@@ -72,15 +67,8 @@ fn first_quorum(chain: Chain, signatures: &[Signature], hash: Hash) -> bool {
         signatures,
         hash,
         |voter| listed.contains(&voter),
-        |voters| voters.len() as u128 * 3 > listed.len() as u128 * 2,
+        &|voters| voters.len() as u128 * 3 > listed.len() as u128 * 2,
     )
-}
-
-fn listed(chain: Chain) -> &'static LazyLock<Listed> {
-    match chain {
-        Chain::Mainnet => &MAINNET_LISTED,
-        _ => &LISTED,
-    }
 }
 
 /// 0x14c2d90: at least the configured number of voters is in the second list.
@@ -95,12 +83,11 @@ fn has_quorum(chain: Chain, voters: &BTreeSet<Signer>) -> bool {
 /// Stands for 0x1507680.
 #[inline(never)]
 fn second_quorum(chain: Chain, signatures: &[Signature], hash: Hash) -> bool {
-    let contains = |voter: Signer| listed(chain).signers.contains(&voter);
     check(
         signatures,
         hash,
-        |voter| contains(Signer(voter)),
-        |voters| has_quorum(chain, &voters.into_iter().map(Signer).collect()),
+        |voter| is_listed(chain, Signer(voter)),
+        &|voters| has_quorum(chain, &voters.into_iter().map(Signer).collect()),
     )
 }
 

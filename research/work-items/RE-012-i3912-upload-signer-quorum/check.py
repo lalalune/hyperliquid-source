@@ -1,8 +1,9 @@
-"""RE-012 #3912. Compare the signer count of a signed upload with node #115 0x14c2d90.
+"""RE-012 #3912. Compare two signer checks of a signed upload with node #115
+0x14c2d90 and 0x1506e40.
 
 check.py                        replay records.json and body.bin against the target
 check.py --build DIR [--write]  compile harness/ in a new DIR, compare, then replay
-check.py --register             write the window
+check.py --register             write the two windows
 """
 import argparse
 import json
@@ -20,10 +21,11 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import unwind_compare_115 as U  # noqa: E402
 
 require = U.require
-NAME = 'signer_quorum10has_quorum17h'
 SHARD = 'research/byte-windows/fp-foundation.json'
-# start: extent, call in 0x1507680
-TARGETS = {0x14c2d90: (1491, 0x1507d6e)}
+# start: extent, function in the harness, caller, call, label
+TARGETS = {
+    0x14c2d90: (1491, 'signer_quorum10has_quorum17h', 0x1507680, 0x1507d6e, 'Signers of an upload in the second list'),
+    0x1506e40: (2110, 'signer_quorum12first_quorum17h', 0x1585990, 0x1585f7f, 'First signature check of an upload')}
 PC32, PLT32, GOTPCREL = 2, 4, 9
 
 
@@ -82,11 +84,11 @@ def pointed(o, shndx, at):
 def collect(folder):
     objects = cargo(folder)
     rows = [(o, n, i, a, s) for o in objects for n, i, a, s in o.functions()]
-    ours = {r[4]: r for r in rows if any(NAME in x for x in r[1])}
-    require(sorted(ours) == sorted(size for size, *_ in TARGETS.values()), f'extents {sorted(ours)}')
+    ours = {start: [r for r in rows if any(name in x for x in r[1])] for start, (_, name, *_) in TARGETS.items()}
+    require(all([r[4] for r in ours[start]] == [size] for start, (size, *_) in TARGETS.items()), 'extents')
     docs, code = {}, b''
     for start, (size, *_) in TARGETS.items():
-        docs[f'{start:#x}'], body = function(objects, rows, ours[size])
+        docs[f'{start:#x}'], body = function(objects, rows, ours[start][0])
         code += body
     return dict(target_sha256=U.SHA256, functions=docs), code
 
@@ -175,7 +177,7 @@ def crate_path(path):
 
 
 def check(START, doc, body, node, quiet=False):
-    SIZE, site = TARGETS[START]
+    SIZE, _, caller, site, _ = TARGETS[START]
     require(len(body) == SIZE == doc['size'], 'identity')
     require(node.image.fdes[START] is not None and node.image.frame(START)['range'] == SIZE, 'extent')
     code, placed, masked = node.image.body(START, SIZE), bytearray(body), set()
@@ -251,9 +253,11 @@ def check(START, doc, body, node, quiet=False):
     for title, rows in ('equal', equal), ('not compared', other):
         for dest, size, sizes, name in sorted(rows):
             print(f"  {title} {dest:#x} {size} here {'/'.join(map(str, sizes))} {name[:100]}")
+    require(caller < site < caller + node.image.frame(caller)['range'], 'caller')
     op, near = struct.unpack('<Bi', node.at(site, 5))
-    require(op == 0xe8 and site + 5 + near == START, 'caller')
-    print(f'called at {site:#x} in 0x1507680')
+    slot, = struct.unpack('<i', node.at(site + 2, 4))
+    require(site + 5 + near == START if op == 0xe8 else node.at(site, 2) == b'\xff\x15' and node.relative[site + 6 + slot] == START, 'call')
+    print(f'called at {site:#x} in {caller:#x}')
 
 
 def controls(START, doc, body, node):
@@ -304,9 +308,9 @@ def register(doc, code, node):
     from vaults_registry_i3925 import load, upsert_windows
     js, binary = ((HERE / n).relative_to(ROOT).as_posix() for n in ('records.json', 'body.bin'))
     windows, taken, at = [], load()['windows'], 0
-    for start, (size, _) in TARGETS.items():
-        window = dict(id=f'node115-upload-signer-count-{start:x}', component='foundation', target='node115', start=start, end=start + size,
-                      label=f'Signers of an upload in the second list ({start:#x})',
+    for start, (size, *_, label) in TARGETS.items():
+        window = dict(id=f'node115-upload-signer-{"count" if start == 0x14c2d90 else "check"}-{start:x}', component='foundation', target='node115', start=start, end=start + size,
+                      label=f'{label} ({start:#x})',
                       target_body_sha256=U.hashlib.sha256(node.image.body(start, size)).hexdigest(),
                       source=dict(path=binary, encoding='binary', offset=at, length=size,
                                   body_sha256=U.hashlib.sha256(code[at:at+size]).hexdigest()),
