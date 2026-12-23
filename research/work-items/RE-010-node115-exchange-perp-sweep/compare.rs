@@ -41,8 +41,8 @@ fn main() {
                 DexMetadata::Main {
                     asset_to_recent_oi: vec![],
                     override_max_oi_per_second: vec![],
-                    reset_recent_oi_bucket_guard: vec![],
-                    assets_at_open_interest_cap: vec![],
+                    reset_recent_oi_bucket_guard: Default::default(),
+                    assets_at_open_interest_cap: Default::default(),
                 },
                 Default::default(),
             )
@@ -105,6 +105,7 @@ fn main() {
         for i in 0..2 * depth {
             book.insert_order(
                 InsertOrderRequest {
+                    builder: None,
                     oid: 111 - i as u64,
                     user: if self_mask & (1 << i) != 0 {
                         taker
@@ -141,7 +142,7 @@ fn main() {
             bid: 0,
         };
         let entry = PerpMatchEntry {
-            pending: PerpBookOrder { oid: 456, order },
+            pending: PerpBookOrder { oid: 456, order, builder: None },
             price: price(0),
             requested_lots: lots as u64,
         };
