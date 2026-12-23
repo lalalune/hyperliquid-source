@@ -41,15 +41,15 @@ it reports registry windows added or removed since, without failing.
 
 | Status | Windows | Text bytes |
 | --- | ---: | ---: |
-| Unwind record equal | 679 | 657,779 |
+| Unwind record equal | 682 | 660,359 |
 | Equal except end-of-object padding | 33 | 22,611 |
 | Compared, differs (call-site-ranges 1, cfa-and-table 2) | 3 | 9,625 |
-| No compared unwind record | 21 | 11,318 |
-| **All action-dispatch windows** | **736** | **701,333** |
+| No compared unwind record | 23 | 11,726 |
+| **All action-dispatch windows** | **741** | **704,321** |
 
 Equal or padding by source: bulk survey 45 windows (37,652 B), dispatch-unwind 83 (113,559 B), wrapper-unwind 180
-(371,988 B, 5 padding), packet frame pairs 11 (8,270 B, 2 padding), collect.py 393 (148,921 B, 26 padding, from 71
-of the 91 packets).
+(371,988 B, 5 padding), packet frame pairs 11 (8,270 B, 2 padding), collect.py 396 (151,501 B, 26 padding, from 72
+of the 92 packets).
 
 The 3 differing windows are router copies: timed-second 0x55faa80 (call-site-ranges) and the outer routers 0x54a2f90 /
 0x54a3a00 (cfa-and-table). Their only compiled candidate is the roots::dispatch probe of
@@ -66,11 +66,15 @@ source. Against the 2026-12-19 ledger: 44 open windows now have an equal (40, 12
 record and one padding window became equal (486 B). The registry moved 0x283c9b0 to action-wire and added 4 windows
 since (0x2c76380, 0x4d8e0a0, 0x55f3d50, 0x59227c0), all open.
 
-Open: 21 windows (11,318 B). 16 not-built (5,962 B): relocations-wave1 and peer-relocations placements whose body was
+Later on 2026-12-22: packets.txt gained RE-010-node115-m-action-dispatch-a (replay.py), whose display core now
+matches outside relocation fields; its object gives an equal record for 0x2c76380 and the new copies 0x560d850 and
+0x560d4f0 (3 windows, 2,580 B). The registry also added 0x44b6f90, 0x44daf80 and 0x4e0c590 (open, no record).
+
+Open: 23 windows (11,726 B). 16 not-built (5,962 B): relocations-wave1 and peer-relocations placements whose body was
 compiled elsewhere (0x1506710, 0x5349d90, 0x5349ec0, 0x55e8d30), linked-dispatch referrer inners (0x23853b0,
 0x285c730, 0x532ec80, 0x5342cd0), five dispatch-low-asset-scopes bodies and the group router 0x2bdb920 (their builds
-bind other functions, not these), multisig-layout 0x41d5cb0 and system-spot-send 0x5869130. 5 no-record (5,356 B):
-0x2cfe960 l1-direct-link, 0x2c76380, 0x4d8e0a0, 0x55f3d50, 0x59227c0.
+bind other functions, not these), multisig-layout 0x41d5cb0 and system-spot-send 0x5869130. 7 no-record (5,764 B):
+0x2cfe960 l1-direct-link, 0x4d8e0a0, 0x55f3d50, 0x59227c0, 0x44b6f90, 0x44daf80, 0x4e0c590.
 
 Separate finding from the collect.py runs (the raw log of each verifier goes to work/action-dispatch-unwind/logs; exit
 codes are in offline.log): verifiers that exit non-zero under their rebuild flag on this host include evm-handlers,
