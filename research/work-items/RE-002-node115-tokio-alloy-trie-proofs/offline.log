@@ -1,0 +1,71 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10 Capstone 5.0.7 pyelftools 0.33
+GNU assembler (GNU Binutils) 2.47
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+7b1be2529a0a09d4c4a3f75ed63ff3768122aa7653db140312aa06f97916ab07  Cargo.lock
+9459d222d7560bea10afac1cfa80d3ba2808882e26e5b4a7d5cc1e0b070a671a  Cargo.toml
+41495d031ddcb428190436e46cb05d69aae7c6b99e944638aa95abe92352c5d0  src/main.rs
+ed5e17d64d2080a8a094c1cd8237499b81d02d75ad3113e62dd42fab4b3a2cfa  trie_dep/Cargo.toml
+5d35a472a3d7d34aa5d4293b5f52ba12c277b5c1a69f969ea0a6c69ecd147b46  trie_dep/src/lib.rs
+Two independent CFLAGS=-g0 CARGO_INCREMENTAL=0 RUSTFLAGS="-C save-temps" cargo +1.95.0 build -j2 --release --locked --offline runs
+   Compiling bytes v1.11.1
+   Compiling const-hex v1.14.0
+   Compiling hashbrown v0.17.2
+   Compiling nybbles v0.4.8
+   Compiling alloy-trie v0.9.5
+    Finished `release` profile [optimized] target(s) in 2m 08s
+   Compiling bytes v1.11.1
+   Compiling hashbrown v0.17.2
+   Compiling const-hex v1.14.0
+   Compiling nybbles v0.4.8
+   Compiling alloy-trie v0.9.5
+    Finished `release` profile [optimized] target(s) in 2m 03s
+Original unmodified Cargo.lock control
+unit retainer22ProofRetainer$LT$K$GT$16retain_unchecked 965 22 hl_hf_probe-6c775defcb88da02.hl_hf_probe.c544e10adb7ac4ce-cgu.2.rcgu.o
+hits []
+Initial link with incorrect dispatcher specialization
+trie_unchecked_1433770 752 -> 823 / 825 fields 19 remaining [653, 654]
+Repeated placement from the pinned proof graph
+trie_unchecked_1433770 752 -> 825 / 825 fields 19 remaining []
+trie_leaf_1433ab0 365 -> 399 / 399 fields 9 remaining []
+trie_branch_1433c40 1753 -> 1883 / 1883 fields 33 remaining []
+trie_maybe_14343a0 206 -> 218 / 218 fields 3 remaining []
+trie_extension_1434480 1551 -> 1675 / 1675 fields 31 remaining []
+trie_unchecked_1447e00 753 -> 825 / 825 fields 19 remaining []
+trie_leaf_1448140 365 -> 399 / 399 fields 9 remaining []
+trie_branch_14482d0 1753 -> 1883 / 1883 fields 33 remaining []
+trie_maybe_1448a30 206 -> 218 / 218 fields 3 remaining []
+trie_extension_1448b10 1551 -> 1675 / 1675 fields 31 remaining []
+trie_insert_1454470 749 -> 771 / 771 fields 6 remaining []
+trie_track_1454780 525 -> 585 / 585 fields 16 remaining []
+trie_nontarget_14549d0 527 -> 587 / 587 fields 16 remaining []
+trie_prefix_1455b70 258 -> 262 / 262 fields 1 remaining []
+trie_mask_1455c80 410 -> 418 / 418 fields 2 remaining []
+trie_unchecked_4315280 750 -> 825 / 825 fields 19 remaining []
+trie_ends_5baad70 274 -> 286 / 286 fields 4 remaining []
+trie_unchecked_5bd5680 764 -> 825 / 825 fields 19 remaining []
+trie_leaf_5bd59c0 372 -> 399 / 399 fields 9 remaining []
+trie_branch_5bd5b50 1781 -> 1883 / 1883 fields 33 remaining []
+trie_extension_5bd63a0 1577 -> 1675 / 1675 fields 31 remaining []
+Original 17242 linked 18516 / 18516 no exclusions
+RELA types [(2, 98), (4, 52), (9, 196)] same candidates under 00 and ff
+Rejected 18516 byte flips, 42 shifted starts, 346 displaced fields, 71 alternative destinations
+bbb359b39352200ac5b0b127a72fe5daeabb2770b32da8adbeef01fdbfd1b39b input.bin
+7e8eff2e771beb77eddc9ed52c83d5c26c2994ddb210a321dd1d009ef0fac966 linked.bin
+5a27ab73636847bcb08cb425de0d330d8383518b7e00895338296b8c873575b7 links.json
+5b6de2c3de3b1f6e0a702842c637c4ebc9db7612b0302dca131ae3922c4270e5  placed/normal
+e4f9c4ce8311c53637956258fc72f2dcb5d4a3d952939dad735afc53df1dc904  placed/shift
+a8a82ac63e981ef11776367ba6f5b245cd37bdf44e879334491c6efc9467de5d  pool/normal
+617a206f2e35164641a4d1c9e6bb2191e2ca6028fbccf1978233c58ba0466201  raw-symbols.json
+Isolated byte_progress.load_coverage and census_evidence._placement_sources for this proposal and all five link packets
+proofs {'bytes': 17899, 'raw_equal_bytes': 17899, 'relocation_bytes': 0, 'non_relocation_bytes': 17899, 'equal_non_relocation_bytes': 17899, 'windows': 19, 'raw_equal_windows': 19, 'relocation_qualified_windows': 19}
+Archive chains [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2, 2]
+five {'bytes': 106144, 'raw_equal_bytes': 106144, 'relocation_bytes': 0, 'non_relocation_bytes': 106144, 'equal_non_relocation_bytes': 106144, 'windows': 75, 'raw_equal_windows': 75, 'relocation_qualified_windows': 75}
+Archive chains [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 2, 3, 4, 2, 2, 2, 2, 2, 2, 4, 2, 3, 4, 2, 2, 2, 2, 2, 3, 2, 2, 2, 3, 2, 3, 2, 2, 2, 2, 3, 2, 2, 2, 3, 3, 2, 2, 2, 3, 2, 3, 2, 2, 2, 2]
