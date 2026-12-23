@@ -1,0 +1,147 @@
+{
+ "builds": {
+  "o-u2": {
+   "manifest": "harness/Cargo.toml",
+   "units": 2,
+   "target": "o",
+   "cargo": [
+    "--bin",
+    "o"
+   ]
+  },
+  "one-u64_vu64-u4": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4,
+   "target": "one",
+   "cargo": [
+    "--bin",
+    "one"
+   ],
+   "flags": [
+    "--cfg",
+    "row=\"u64_vu64\""
+   ]
+  },
+  "one-a20_bt-caps-rows-u3": {
+   "manifest": "harness/Cargo.toml",
+   "units": 3,
+   "target": "one",
+   "cargo": [
+    "--bin",
+    "one"
+   ],
+   "flags": [
+    "--cfg",
+    "row=\"a20_bt\"",
+    "--cfg",
+    "caps",
+    "--cfg",
+    "rows"
+   ]
+  },
+  "one-a20_ss112-caps-norec-nodem-u8": {
+   "manifest": "harness/Cargo.toml",
+   "units": 8,
+   "target": "one",
+   "cargo": [
+    "--bin",
+    "one"
+   ],
+   "flags": [
+    "--cfg",
+    "row=\"a20_ss112\"",
+    "--cfg",
+    "caps",
+    "--cfg",
+    "norec",
+    "--cfg",
+    "nodem"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "node #115: vectors collected from ring and tree rows when a ring-or-tree map changes its form",
+  "issues": "#11390 #3929",
+  "notes": "All seven functions are `Vec::from_iter` bodies of the Rust library over owning iterators.\n\nWhat the node code shows:\n\n- `0x2367f50` moves 16-byte rows (one word and a byte) out of a `VecDeque`, `0x2373ea0` moves 16-byte rows (a 32-bit value and a word).\n  Both walk the two halves of the ring with an unrolled copy loop and free the ring's buffer.\n- `0x2350ef0` and `0x235cf90` move 48-byte rows (20-byte key and a value of three words with drop glue) out of a `VecDeque` and drop the\n  rows that are left. They are two instances of one body: only the drop glue they call differs (`0x2303e20` and `0x24fba40` against\n  `0x2300ab0` and `0x2500360`).\n- `0x3dc38f0` moves 112-byte rows with drop glue out of a `VecDeque`; the drop of what is left in the ring is a call to `0x458e950`.\n- `0x2345470` and `0x23692f0` have the same bytes and the same callees. They take 32-byte rows out of a `BTreeMap` through\n  `IntoIter::dying_next` (`0x2441210`).\n\nThe harness models one place where such vectors arise: a map that keeps few rows in a ring and many rows in a tree is promoted\n(`VecDeque` to `BTreeMap`, which collects into a vector first) and demoted (`BTreeMap` to `VecDeque`, which does the same). That these\nseven bodies belong to such a map is inferred from the row layouts, not from their callers.\n\nBuild devices: binary `o` instantiates 27 row types next to 48 plain integer functions, so that the callers form one unit and the library\ncode the other; binary `one` has one row type per build (`--cfg row=\"...\"`). The switches `caps` (vectors of four alignments keep the\nlayout argument of the shared allocation helper), `rows` (one more caller), `norec` and `nodem` (fewer callers) and the unit count select\nwhat is inlined. Row types are layout stand-ins; the names are descriptive."
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIteryINtNtBb_3vec3VecyEE10dying_nextCs[0-9A-Za-z]+_3one(\\.llvm\\.\\d+)?$": "0x2441210",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_3one(\\.llvm\\.\\d+)?$": "0x231e050",
+  "^_RNvXsy_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIteryINtNtBb_3vec3VecyEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_3one(\\.llvm\\.\\d+)?$": "0x2483250",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTyIBH_yEEEECs[0-9A-Za-z]+_3one(\\.llvm\\.\\d+)?$": "0x22f9d20",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB4_8VecDequeTAhj14_TNtNtB8_6string6StringB1c_Ayj5_EEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_3one(\\.llvm\\.\\d+)?$": "0x458e950",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTAhj14_TNtNtBL_6string6StringB1l_Ayj5_EEEECs[0-9A-Za-z]+_3one(\\.llvm\\.\\d+)?$": "0x3d86c00",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque9into_iter8IntoIterTAhj14_TNtNtBP_6string6StringB1X_Ayj5_EEEECs[0-9A-Za-z]+_3one(\\.llvm\\.\\d+)?$": "0x3d89220"
+ },
+ "cases": [
+  {
+   "address": "0x2345470",
+   "build": "one-u64_vu64-u4",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTyIBL_yEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections5btree3map8IntoIteryBW_EE9from_iterCs[0-9A-Za-z]+_3one(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(u64, alloc::vec::Vec<u64>)> as alloc::vec::spec_from_iter::SpecFromIter<(u64, alloc::vec::Vec<u64>), alloc::collections::btree::map::IntoIter<u64, alloc [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x2350ef0",
+   "build": "one-a20_bt-caps-rows-u3",
+   "symbol": "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB6_3VecTAhj14_INtNtNtNtB8_11collections5btree3map8BTreeMapyyEEEINtB4_18SpecFromIterNestedB13_INtNtNtB1h_9vec_deque9into_iter8IntoIterB13_EE9from_iterCs[0-9A-Za-z]+_3one(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<([u8; 20], alloc::collections::btree::map::BTreeMap<u64, u64>)> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<([u8; 20], alloc::collections::b [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB4_8VecDequeTAhj14_INtNtNtB6_5btree3map8BTreeMapyyEEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_3one(\\.llvm\\.\\d+)?$": "0x24fba40",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTAhj14_INtNtNtNtBL_11collections5btree3map8BTreeMapyyEEEECs[0-9A-Za-z]+_3one(\\.llvm\\.\\d+)?$": "0x2303e20"
+   }
+  },
+  {
+   "address": "0x235cf90",
+   "build": "one-a20_bt-caps-rows-u3",
+   "symbol": "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB6_3VecTAhj14_INtNtNtNtB8_11collections5btree3map8BTreeMapyyEEEINtB4_18SpecFromIterNestedB13_INtNtNtB1h_9vec_deque9into_iter8IntoIterB13_EE9from_iterCs[0-9A-Za-z]+_3one(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<([u8; 20], alloc::collections::btree::map::BTreeMap<u64, u64>)> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<([u8; 20], alloc::collections::b [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB4_8VecDequeTAhj14_INtNtNtB6_5btree3map8BTreeMapyyEEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_3one(\\.llvm\\.\\d+)?$": "0x2500360",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTAhj14_INtNtNtNtBL_11collections5btree3map8BTreeMapyyEEEECs[0-9A-Za-z]+_3one(\\.llvm\\.\\d+)?$": "0x2300ab0"
+   }
+  },
+  {
+   "address": "0x2367f50",
+   "build": "o-u2",
+   "symbol": "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB6_3VecTybEEINtB4_18SpecFromIterNestedB13_INtNtNtNtB8_11collections9vec_deque9into_iter8IntoIterB13_EE9from_iterCs[0-9A-Za-z]+_1o(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(u64, bool)> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<(u64, bool), alloc::collections::vec_deque::into_iter::IntoIter<(u64, bool)>>>::fro [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x23692f0",
+   "build": "one-u64_vu64-u4",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTyIBL_yEEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections5btree3map8IntoIteryBW_EE9from_iterCs[0-9A-Za-z]+_3one(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(u64, alloc::vec::Vec<u64>)> as alloc::vec::spec_from_iter::SpecFromIter<(u64, alloc::vec::Vec<u64>), alloc::collections::btree::map::IntoIter<u64, alloc [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x2373ea0",
+   "build": "o-u2",
+   "symbol": "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB6_3VecTINtNtNtCs[0-9A-Za-z]+_4core3num7nonzero7NonZerolEyEEINtB4_18SpecFromIterNestedB13_INtNtNtNtB8_11collections9vec_deque9into_iter8IntoIterB13_EE9from_iterCs[0-9A-Za-z]+_1o(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(core::num::nonzero::NonZero<i32>, u64)> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<(core::num::nonzero::NonZero<i32>, u64), alloc::collect [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x3dc38f0",
+   "build": "one-a20_ss112-caps-norec-nodem-u8",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTAhj14_TNtNtB6_6string6StringB12_Ayj5_EEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterCs[0-9A-Za-z]+_3one(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<([u8; 20], (alloc::string::String, alloc::string::String, [u64; 5]))> as alloc::vec::spec_from_iter::SpecFromIter<([u8; 20], (alloc::string::String, allo [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  }
+ ]
+}
