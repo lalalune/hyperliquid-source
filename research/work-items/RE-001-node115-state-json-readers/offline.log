@@ -228,3 +228,75 @@ $ python3 -c (one line per census window: start, bytes, raw-equal, dependency or
 0x57dad10 276 raw-equal 252 rust-core core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, alt_state_decode::Signature>>
 0x5b12710 255 raw-equal 234 rust-core core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, ()>>
 0x5b14c80 276 raw-equal 252 rust-core core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, alt_state_decode::Signature>>
+
+2026-12-22 (#3906, foundation-p03): WeiPriv/Wei declared in exch next to Share; target 0x1f56fa0 (UserTokenLegState JSON reader) added
+Harness change: unsigned_qty!(WeiPriv, Wei) moves from lib.rs to exch.rs (lib.rs re-exports it). No other source change. With it the harness emits a UserTokenLegState JSON reader equal to #115 0x1f56fa0 outside relocation fields (window list below). Inference, not measured here: moving the declaration changes the codegen-unit split around the reader. Callers in #115: deserialize_tuple 0x1e409f0 (LegMap pair), twice.
+$ python3 research/work-items/RE-001-node115-state-json-readers/replay.py --build BUILD/w1
+built json features []
+$ python3 research/work-items/RE-001-node115-state-json-readers/replay.py --write BUILD/w1
+('action-wire', '') 1 1758
+('assets', '') 2 4286
+('bridge', '') 1 5115
+('exchange', '') 2 14461
+('foundation', '') 4 16709
+('foundation', 'rust-core') 36 9817
+('orderbook', '') 1 3044
+('staking', '') 2 11221
+('vaults', '') 2 5632
+windows 51 bytes 72043 {}
+$ python3 research/work-items/RE-001-node115-state-json-readers/replay.py --build BUILD/w2
+built json features []
+$ python3 research/work-items/RE-001-node115-state-json-readers/replay.py --verify --rebuild BUILD/w2
+verified 51 windows 72043 bytes 66282 raw-equal
+$ python3 -c (one line per census window: start, bytes, raw-equal, dependency or component, symbol)
+0x187e6d0 264 raw-equal 240 rust-core core::ptr::drop_in_place::<alt_state_decode::HashHardQuorum<alt_state_decode::AbciDigest>>
+0x1886970 255 raw-equal 234 rust-core core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, ()>>
+0x188c0f0 276 raw-equal 250 rust-core core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, alt_state_decode::Signature>>
+0x1c55120 255 raw-equal 236 rust-core core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, ()>>
+0x1c55eb0 276 raw-equal 250 rust-core core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, alt_state_decode::Signature>>
+0x1d977d0 264 raw-equal 240 rust-core core::ptr::drop_in_place::<alt_state_decode::HashHardQuorum<alt_state_decode::AbciDigest>>
+0x1d98190 246 raw-equal 228 rust-core core::ptr::drop_in_place::<core::result::Result<alt_state_decode::votes::SetUsdcEvmContract, serde_json::error::Error>>
+0x1d9eb80 255 raw-equal 234 rust-core core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, ()>>
+0x1da1fe0 360 raw-equal 312 rust-core core::ptr::drop_in_place::<core::result::Result<alt_state_decode::exch::SeqMap<alt_state_decode::User, alt_state_decode::book::SpotUserState>, serde_json::error::Error>>
+0x1da2280 276 raw-equal 250 rust-core core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, alt_state_decode::Signature>>
+0x1da5530 172 raw-equal 133 rust-core core::ptr::drop_in_place::<core::result::Result<(alt_state_decode::exch::Question, alt_state_decode::exch::QuestionSpec), serde_json::error::Error>>
+0x1e096c0 1758 raw-equal 1579 action-wire <serde_json::de::VariantAccess<serde_json::read::StrRead> as serde_core::de::VariantAccess>::struct_variant::<<<alt_state_decode::votes::SetUsdcEvmContract as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::__Visitor>
+0x1eaa1c0 4190 raw-equal 3890 foundation <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::ValueState<_, _, _> as serde_core::de::Deserialize>::deserialize::__Visitor<alt_state_decode::Validator, alt_state_decode::CValidator, ()>>
+0x1eb6b60 6496 raw-equal 5998 staking <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::EpochTracker<_> as serde_core::de::Deserialize>::deserialize::__Visitor<alt_state_decode::CValidatorStakes>>
+0x1eb9d50 2429 raw-equal 2158 assets <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::oracle_hip3::OraclePx as serde_core::de::Deserialize>::deserialize::__Visitor>
+0x1ee2080 5878 raw-equal 5451 exchange <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::exch::LocusMisc as serde_core::de::Deserialize>::deserialize::__Visitor>
+0x1ee7330 8583 raw-equal 8082 exchange <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::trackers::PerpDex as serde_core::de::Deserialize>::deserialize::__Visitor>
+0x1ee9dc0 3044 raw-equal 2753 orderbook <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::book::OpenOrderTracker as serde_core::de::Deserialize>::deserialize::__Visitor>
+0x1eed360 4175 raw-equal 3879 foundation <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::ValueState<_, _, _> as serde_core::de::Deserialize>::deserialize::__Visitor<alt_state_decode::Validator, alt_state_decode::NoVoter, ()>>
+0x1f33910 5115 raw-equal 4673 bridge <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::spot_evm::SendToEvmData as serde_core::de::Deserialize>::deserialize::__Visitor>
+0x1f45980 4154 raw-equal 3853 foundation <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::ValueState<_, _, _> as serde_core::de::Deserialize>::deserialize::__Visitor<alt_state_decode::Validator, alt_state_decode::NoVoter, alt_state_decode::Signature>>
+0x1f56fa0 1857 raw-equal 1684 assets <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::exch::UserTokenLegState as serde_core::de::Deserialize>::deserialize::__Visitor>
+0x1f74a20 4190 raw-equal 3889 foundation <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::ValueState<_, _, _> as serde_core::de::Deserialize>::deserialize::__Visitor<alt_state_decode::Validator, alt_state_decode::CValidator, alt_state_decode::Signature>>
+0x1f97ac0 4725 raw-equal 4404 staking <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::CValidatorStakes as serde_core::de::Deserialize>::deserialize::__Visitor>
+0x24298f0 264 raw-equal 240 rust-core core::ptr::drop_in_place::<(u64, alt_state_decode::HashHardQuorum<alt_state_decode::AbciDigest>)>
+0x242da80 255 raw-equal 234 rust-core core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, ()>>
+0x242fee0 276 raw-equal 250 rust-core core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, alt_state_decode::Signature>>
+0x24aabb0 264 raw-equal 238 rust-core core::ptr::drop_in_place::<(u64, alt_state_decode::HashHardQuorum<alt_state_decode::AbciDigest>)>
+0x24ac790 255 raw-equal 231 rust-core core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, ()>>
+0x24adcc0 276 raw-equal 248 rust-core core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, alt_state_decode::Signature>>
+0x26aaa20 264 raw-equal 236 rust-core core::ptr::drop_in_place::<(u64, alt_state_decode::HashHardQuorum<alt_state_decode::AbciDigest>)>
+0x26b7430 264 raw-equal 236 rust-core core::ptr::drop_in_place::<alt_state_decode::HashHardQuorum<alt_state_decode::AbciDigest>>
+0x2779010 255 raw-equal 231 rust-core core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, ()>>
+0x277a5c0 276 raw-equal 248 rust-core core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, alt_state_decode::Signature>>
+0x2863220 2816 raw-equal 2543 vaults <<alt_state_decode::trackers::VaultRelationship as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_map::<serde_json::de::MapAccess<serde_json::read::StrRead>>
+0x2ac9060 264 raw-equal 236 rust-core core::ptr::drop_in_place::<alt_state_decode::HashHardQuorum<alt_state_decode::AbciDigest>>
+0x2cabdf0 264 raw-equal 236 rust-core core::ptr::drop_in_place::<alt_state_decode::HashHardQuorum<alt_state_decode::AbciDigest>>
+0x3d560d0 362 raw-equal 334 rust-core core::ptr::drop_in_place::<(alt_state_decode::UserUsd, alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::CValidator, ()>)>
+0x3d89580 362 raw-equal 334 rust-core core::ptr::drop_in_place::<(alt_state_decode::UserUsd, alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::CValidator, ()>)>
+0x4443c50 2816 raw-equal 2549 vaults <<alt_state_decode::trackers::VaultRelationship as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_map::<serde_json::de::MapAccess<serde_json::read::StrRead>>
+0x452fc60 362 raw-equal 334 rust-core core::ptr::drop_in_place::<(alt_state_decode::UserUsd, alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::CValidator, ()>)>
+0x485b2d0 255 raw-equal 234 rust-core core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, ()>>
+0x4860a20 276 raw-equal 250 rust-core core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, alt_state_decode::Signature>>
+0x4c2a720 255 raw-equal 234 rust-core core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, ()>>
+0x4c2b7c0 276 raw-equal 250 rust-core core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, alt_state_decode::Signature>>
+0x51b69c0 255 raw-equal 234 rust-core core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, ()>>
+0x51b89b0 276 raw-equal 250 rust-core core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, alt_state_decode::Signature>>
+0x57d9c10 255 raw-equal 234 rust-core core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, ()>>
+0x57dad10 276 raw-equal 252 rust-core core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, alt_state_decode::Signature>>
+0x5b12710 255 raw-equal 234 rust-core core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, ()>>
+0x5b14c80 276 raw-equal 252 rust-core core::ptr::drop_in_place::<alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, alt_state_decode::Signature>>
