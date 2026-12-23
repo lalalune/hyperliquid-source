@@ -139,6 +139,40 @@ class ExactTypeControls(unittest.TestCase):
             subject.check_window(good + b'\x90', 0x1000, 0x1003, 'r12')
 
 
+class PinnedConstants0045Tests(unittest.TestCase):
+    def test_pinned_constants_refused_0045(self):
+        # A rebound SHA certified other bytes at the digest
+        # gate; SIBLING/TAIL_RELEASE/RESUME_*/DTOR_SLOTS/
+        # CLEANUP_SHIM*/PANIC_STRING* spelled the census,
+        # slot resolutions and cleanup string at other
+        # addresses/values; START/END spelled another FDE.
+        saved = {name: getattr(subject, name) for name in (
+            'SHA', 'START', 'END', 'SIBLING', 'TAIL_RELEASE',
+            'RESUME_PLT', 'RESUME_SLOT', 'DTOR_SLOTS',
+            'CLEANUP_SHIM_SLOT', 'CLEANUP_SHIM',
+            'PANIC_STRING_VA', 'PANIC_STRING')}
+        try:
+            for field in saved:
+                setattr(subject, field,
+                        {} if field == 'DTOR_SLOTS' else
+                        b'' if field == 'PANIC_STRING' else
+                        '' if field == 'SHA' else 0)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        subject.produce(b'not node115')
+                finally:
+                    setattr(subject, field, saved[field])
+        finally:
+            for name, value in saved.items():
+                setattr(subject, name, value)
+        with self.assertRaisesRegex(ValueError, 'digest mismatch'):
+            subject.produce(b'not node115')
+        good = bytes.fromhex('4c89e7' 'e88817a505')
+        self.assertEqual(
+            len(subject.check_window(good, 0x1000, 0x1003, 'r12')), 2)
+
+
 class DeletedModuleFieldTests(unittest.TestCase):
     def test_deleted_module_fields_refused(self):
         cases = [('Cs', lambda: subject.check_body(b'')),
