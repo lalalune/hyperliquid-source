@@ -181,11 +181,12 @@ def type_name(sym):
 
 def registered_slots():
     """node115 code windows by start: (id, component)."""
+    sys.path.insert(0, str(ROOT / 'tools'))
+    import byte_progress
     out = {}
-    for path in sorted((ROOT / 'research/byte-windows').glob('*.json')):
-        for w in json.loads(path.read_text()).get('windows', []):
-            if w.get('target') == 'node115':
-                out.setdefault(w['start'], (w['id'], w['component']))
+    for w in byte_progress.load_registry(ROOT)['windows']:
+        if w.get('target') == 'node115':
+            out.setdefault(w['start'], (w['id'], w['component']))
     return out
 
 
