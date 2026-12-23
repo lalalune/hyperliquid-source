@@ -1,0 +1,59 @@
+//! Compact column locations from the #115 map iterators. Tree nodes
+//! may put the values before the keys and the parent after both.
+use super::super::ring_maps::trees;
+use super::{Reader, word};
+use node115_abci::abci_hash::signature_tracker::NATIVE_MAP_TREE_TAG;
+
+#[derive(Clone, Copy)]
+pub(in crate::checkpoint_root) enum Collection {
+    Votes,
+    Groups,
+    Pairs,
+    Balances,
+    Addresses,
+    Members,
+    Names,
+    Tags,
+}
+
+impl Collection {
+    pub(in crate::checkpoint_root) fn rows<'a>(
+        self,
+        reader: &mut Reader<'a>,
+        field: &[u8],
+    ) -> Option<Vec<(&'a [u8], &'a [u8])>> {
+        // Ring stride and value offset, key width, then the tree tuple
+        // (parent, keys, values, value width, count, edges). A zero
+        // stride denotes the native 24-byte set header, with no tag.
+        let (stride, offset, key, slots) = match self {
+            Self::Votes => (304, 176, 176, (0xd10, 0x580, 0, 128, 0xd1a, 0xd20)), // 0x37cb3c0
+            Self::Groups => (40, 0, 0, (0, 0x1c4, 8, 40, 0x1c2, 0x1c8)),          // 0x37cc960
+            Self::Pairs => (64, 0, 0, (0x2c0, 0x2cc, 0, 64, 0x2ca, 0x2d0)),       // 0x37c7030
+            Self::Balances => (32, 24, 20, (0, 0x60, 8, 8, 0x13e, 0x140)),        // 0x37c4430
+            Self::Addresses => (20, 20, 20, (0, 8, 0xe8, 0, 0xe6, 0xe8)),         // 0x37c5980
+            Self::Members => (0, 0, 152, (0, 8, 0, 0, 0x692, 0x698)),             // 0x4507490
+            Self::Names => (48, 24, 24, (0, 8, 0x110, 24, 0x21a, 0x220)),         // 0x37c3fe0
+            Self::Tags => (32, 24, 24, (0, 8, 0x114, 1, 0x112, 0x120)),           // 0x37c50e0
+        };
+        let tree = if stride == 0 {
+            field.get(..24)?
+        } else if word(field.get(..32)?, 0) == NATIVE_MAP_TREE_TAG {
+            &field[8..32]
+        } else {
+            let width = slots.3;
+            return reader
+                .records(field, stride)?
+                .into_iter()
+                .map(|row| Some((row.get(..key)?, row.get(offset..offset + width)?)))
+                .collect();
+        };
+        let mut out = vec![];
+        if word(tree, 16) != 0 {
+            trees::owned(tree, slots, key, reader.inputs, &mut reader.used, |k, v| {
+                out.push((k, v));
+                Some(())
+            })?;
+        }
+        Some(out)
+    }
+}

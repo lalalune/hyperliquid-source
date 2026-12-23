@@ -444,3 +444,151 @@ fn nonempty_ten_and_eleven_visit_records_and_each_map_length() {
         absent(&data, &bad);
     }
 }
+
+// All 32 independent choices of ring or tree for votes, groups,
+// pairs, balances and address sets should give the same complete root.
+fn tracker_image(mask: u8) -> (Vec<u8>, Store) {
+    let mut image = vec![0; 0x42c8];
+    put(&mut image, 0x28, &[41]);
+    put(&mut image, 0x4270, &[37]);
+    let mut a = Store::new();
+    let map = |flag: u8, id: u64, n: u64| {
+        if mask & flag != 0 {
+            [HIGH, id, 0, n]
+        } else {
+            [n, id, 0, n]
+        }
+    };
+    let mut raw = rows(&[4, 4, 4]);
+    for (i, row) in raw.chunks_exact_mut(ROW).enumerate() {
+        put(row, 32, &[i as u64 + 1]);
+        put(row, 176 + 56, &[i as u64 + 31]);
+    }
+    put(&mut raw, 176 + 24, &map(2, 20, 2));
+    put(&mut raw, 176 + 72, &map(8, 40, 2));
+    // The root's middle item is visited after the left leaf. The 128-byte
+    // values precede the key array, and the parent pointer follows both.
+    if mask & 1 == 0 {
+        put(&mut image, 0x4058, &[3, 10, 0, 3]);
+        a.insert(10, raw);
+    } else {
+        put(&mut image, 0x4058, &[HIGH, 10, 1, 3]);
+        for (id, r) in [(11, 0), (10, 1), (12, 2)] {
+            let row = &raw[r * ROW..(r + 1) * ROW];
+            let mut node = vec![0; if id == 10 { 0xd30 } else { 0xd20 }];
+            node[..128].copy_from_slice(&row[176..]);
+            node[0x580..0x630].copy_from_slice(&row[..176]);
+            half(&mut node, 0xd1a, 1);
+            if id == 10 {
+                put(&mut node, 0xd20, &[11, 12]);
+            } else {
+                put(&mut node, 0xd10, &[10]);
+                half(&mut node, 0xd18, (id - 11) as u16);
+            }
+            a.insert(id, node);
+        }
+    }
+    let mut groups = vec![0; 80];
+    put(&mut groups, 0, &map(4, 30, 2));
+    groups[32] = 1;
+    let mut pairs = vec![0; 128];
+    put(&mut pairs, 0, &map(16, 50, 2));
+    put(&mut pairs, 32, &map(16, 51, 1));
+    let mut balance = vec![0; 64];
+    balance[..20].fill(13);
+    balance[32..52].fill(14);
+    put(&mut balance, 24, &[998]);
+    put(&mut balance, 56, &[999]);
+    for (flag, id, record, offset, at, size) in [
+        (2, 20, groups, 8, 0x1c2, 0x1c8),
+        (4, 30, pairs, 0, 0x2ca, 0x2d0),
+    ] {
+        if mask & flag == 0 {
+            a.insert(id, record);
+        } else {
+            let mut node = vec![0; size];
+            node[offset..offset + record.len()].copy_from_slice(&record);
+            half(&mut node, at, 2);
+            a.insert(id, node);
+        }
+    }
+    if mask & 8 == 0 {
+        a.insert(40, balance);
+    } else {
+        let mut node = vec![0; 0x140];
+        half(&mut node, 0x13e, 2);
+        node[0x60..0x74].fill(13);
+        node[0x74..0x88].fill(14);
+        put(&mut node, 8, &[998, 999]);
+        a.insert(40, node);
+    }
+    for (id, keys) in [(50, [[15; 20], [16; 20]].concat()), (51, vec![17; 20])] {
+        if mask & 16 == 0 {
+            a.insert(id, keys);
+        } else {
+            let mut node = vec![0; 0xe8];
+            half(&mut node, 0xe6, (keys.len() / 20) as u16);
+            node[8..8 + keys.len()].copy_from_slice(&keys);
+            a.insert(id, node);
+        }
+    }
+    (image, a)
+}
+
+fn slot39(image: &[u8], a: &Store) -> Node115RootReport {
+    let inputs = a.iter().map(|(k, v)| (*k, v.as_slice())).collect();
+    Node115RootReport::from_compact_exchange_with_allocations(image, 41, &inputs).unwrap()
+}
+
+#[test]
+fn all_five_tree_layouts_mix_with_ring_arms() {
+    let (image, a) = tracker_image(0);
+    let reference = slot39(&image, &a);
+    let root = reference.compute_state_root().unwrap();
+    for mask in 1..32 {
+        let (image, a) = tracker_image(mask);
+        let report = slot39(&image, &a);
+        assert_eq!(outer(&report), outer(&reference));
+        assert_eq!(report.compute_state_root().unwrap(), root, "mask {mask:#x}");
+    }
+}
+
+#[test]
+fn every_tree_allocation_must_be_present_distinct_and_complete() {
+    let (image, a) = tracker_image(31);
+    let reject = |a: &Store| {
+        let report = slot39(&image, a);
+        assert!(report.slots().nth(39).unwrap().capture.is_none());
+        assert_eq!(report.missing_slots().count(), 1);
+        assert!(report.compute_state_root().is_err());
+    };
+    assert!(slot39(&image, &a).compute_state_root().is_ok());
+    for id in a.keys() {
+        let mut bad = a.clone();
+        bad.remove(id);
+        reject(&bad);
+        let mut bad = a.clone();
+        bad.get_mut(id).unwrap().pop();
+        reject(&bad);
+    }
+    // False parent, wrong separator, repeated child, cycle, zero length,
+    // overfull leaf, alias between owned sets, duplicate address and balance.
+    for (id, at, val) in [
+        (11, 0xd10, 12),
+        (12, 0xd18, 0),
+        (10, 0xd28, 11),
+        (10, 0xd20, 10),
+        (20, 0x1c2, 0),
+        (30, 0x2ca, 12),
+        (30, 40, 50),
+    ] {
+        let mut bad = a.clone();
+        half(bad.get_mut(&id).unwrap(), at, val);
+        reject(&bad);
+    }
+    for (id, at, byte) in [(50, 28, 15), (40, 0x74, 13)] {
+        let mut bad = a.clone();
+        bad.get_mut(&id).unwrap()[at..at + 20].fill(byte);
+        reject(&bad);
+    }
+}
