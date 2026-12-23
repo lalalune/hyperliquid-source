@@ -59,7 +59,12 @@ fn main() -> ExitCode {
                     return code;
                 }
                 if let Some(dir) = cmd.values.get("data-dir") {
-                    match NodeEngine::open_or_restore(cmd.chain, Path::new(dir)) {
+                    // A dry run only reports height/root: inspect() reads the
+                    // checkpoint without changing data_dir, unlike
+                    // open_or_restore(), which creates the checkpoint dir,
+                    // recovers interrupted publishes, and resets the live
+                    // EVM store under a possibly running node.
+                    match NodeEngine::inspect(cmd.chain, Path::new(dir)) {
                         Ok(eng) => {
                             println!(
                                 "hl-node {} dry-run ok: chain={} subcommand={} replica_style={} serve_evm_rpc={} serve_info={} subsystems={} height={} abci_root={}",
