@@ -1,0 +1,249 @@
+Selected archived probe
+03ed2761 488d1c7f                 lea rbx, [rdi + rdi*2]
+03ed2765 48c1e305                 shl rbx, 5
+03ed2769 f30f6f1a                 movdqu xmm3, xmmword ptr [rdx]
+03ed276d f3410f6f641848           movdqu xmm4, xmmword ptr [r8 + rbx + 0x48]
+03ed2774 660f74e3                 pcmpeqb xmm4, xmm3
+03ed2778 660f6e5a10               movd xmm3, dword ptr [rdx + 0x10]
+03ed277d 66410f6e6c1858           movd xmm5, dword ptr [r8 + rbx + 0x58]
+Outside hash/probe
+02d3d3af 488b5c2410               mov rbx, qword ptr [rsp + 0x10]
+02d3d3b4 488bbba0090000           mov rdi, qword ptr [rbx + 0x9a0]
+02d3d3bb 488bb3a8090000           mov rsi, qword ptr [rbx + 0x9a8]
+02d3d3c2 4889ea                   mov rdx, rbp
+02d3d3c5 e876a09d01               call 0x4717440
+02d3d3ca 488d942480000000         lea rdx, [rsp + 0x80]
+02d3d3d2 488dbb68090000           lea rdi, [rbx + 0x968]
+02d3d3d9 4889c6                   mov rsi, rax
+02d3d3dc e8ff521901               call 0x3ed26e0
+CoreWriter call
+038c01f9 488b7b38                 mov rdi, qword ptr [rbx + 0x38]
+038c01fd 488db424e0010000         lea rsi, [rsp + 0x1e0]
+038c0205 e846c2e100               call 0x46dc450
+038c020a 84c0                     test al, al
+038c020c 0f84b4000000             je 0x38c02c6
+Outside hash/probe
+03be8845 4883fb01                 cmp rbx, 1
+03be8849 7435                     je 0x3be8880
+03be884b 4885db                   test rbx, rbx
+03be884e 7463                     je 0x3be88b3
+03be8850 488b7c2478               mov rdi, qword ptr [rsp + 0x78]
+03be8855 488b742470               mov rsi, qword ptr [rsp + 0x70]
+03be885a 4c89ea                   mov rdx, r13
+03be885d e8deebb200               call 0x4717440
+03be8862 488b7c2408               mov rdi, qword ptr [rsp + 8]
+03be8867 4889c6                   mov rsi, rax
+03be886a 4c89ea                   mov rdx, r13
+03be886d e86e9e2e00               call 0x3ed26e0
+Outside hash/probe
+04d91145 4c8da968090000           lea r13, [rcx + 0x968]
+04d9114c 488bb9a0090000           mov rdi, qword ptr [rcx + 0x9a0]
+04d91153 488bb1a8090000           mov rsi, qword ptr [rcx + 0x9a8]
+04d9115a 4c89e2                   mov rdx, r12
+04d9115d e8de6298ff               call 0x4717440
+04d91162 488d542470               lea rdx, [rsp + 0x70]
+04d91167 4c89ef                   mov rdi, r13
+04d9116a 4889c6                   mov rsi, rax
+04d9116d e86e1514ff               call 0x3ed26e0
+Outside hash/probe
+04d91825 4c8da9d8140000           lea r13, [rcx + 0x14d8]
+04d9182c 488bb910150000           mov rdi, qword ptr [rcx + 0x1510]
+04d91833 488bb118150000           mov rsi, qword ptr [rcx + 0x1518]
+04d9183a 4c89e2                   mov rdx, r12
+04d9183d e8fe5b98ff               call 0x4717440
+04d91842 488d542470               lea rdx, [rsp + 0x70]
+04d91847 4c89ef                   mov rdi, r13
+04d9184a 4889c6                   mov rsi, rax
+04d9184d e88e0e14ff               call 0x3ed26e0
+Selected archived hash
+047174a0 48c744244000000000       mov qword ptr [rsp + 0x40], 0
+047174a9 4889e7                   mov rdi, rsp
+047174ac ba14000000               mov edx, 0x14
+047174b1 4889c6                   mov rsi, rax
+047174b4 e8e7b2e7ff               call 0x45927a0
+047174b9 488b7c2430               mov rdi, qword ptr [rsp + 0x30]
+047174be 48c1e738                 shl rdi, 0x38
+Unlinked Rust
+00000000 488b4710                 mov rax, qword ptr [rdi + 0x10]
+00000004 4885c0                   test rax, rax
+00000007 7436                     je 0x3f
+00000009 4883f801                 cmp rax, 1
+0000000d 7533                     jne 0x42
+0000000f 488b4708                 mov rax, qword ptr [rdi + 8]
+00000013 f30f6f06                 movdqu xmm0, xmmword ptr [rsi]
+00000017 f30f6f4848               movdqu xmm1, xmmword ptr [rax + 0x48]
+0000001c 660f74c8                 pcmpeqb xmm1, xmm0
+00000020 660f6e4610               movd xmm0, dword ptr [rsi + 0x10]
+00000025 660f6e5058               movd xmm2, dword ptr [rax + 0x58]
+0000002a 660f74d0                 pcmpeqb xmm2, xmm0
+0000002e 660fdbd1                 pand xmm2, xmm1
+00000032 660fd7c2                 pmovmskb eax, xmm2
+00000036 3dffff0000               cmp eax, 0xffff
+0000003b 0f94c0                   sete al
+0000003e c3                       ret
+0000003f 31c0                     xor eax, eax
+00000041 c3                       ret
+00000042 4156                     push r14
+00000044 53                       push rbx
+00000045 50                       push rax
+00000046 488b4738                 mov rax, qword ptr [rdi + 0x38]
+0000004a 488b4f40                 mov rcx, qword ptr [rdi + 0x40]
+0000004e 4889fb                   mov rbx, rdi
+00000051 4889c7                   mov rdi, rax
+00000054 4989f6                   mov r14, rsi
+00000057 4889ce                   mov rsi, rcx
+0000005a 4c89f2                   mov rdx, r14
+0000005d e800000000               call 0x62
+00000062 4889df                   mov rdi, rbx
+00000065 4889c6                   mov rsi, rax
+00000068 4c89f2                   mov rdx, r14
+0000006b e800000000               call 0x70
+00000070 4883f801                 cmp rax, 1
+00000074 0f94c0                   sete al
+00000077 4883c408                 add rsp, 8
+0000007b 5b                       pop rbx
+0000007c 415e                     pop r14
+0000007e c3                       ret
+Node 115 / GNU ld (identical)
+046dc450 488b4710                 mov rax, qword ptr [rdi + 0x10]
+046dc454 4885c0                   test rax, rax
+046dc457 7436                     je 0x46dc48f
+046dc459 4883f801                 cmp rax, 1
+046dc45d 7533                     jne 0x46dc492
+046dc45f 488b4708                 mov rax, qword ptr [rdi + 8]
+046dc463 f30f6f06                 movdqu xmm0, xmmword ptr [rsi]
+046dc467 f30f6f4848               movdqu xmm1, xmmword ptr [rax + 0x48]
+046dc46c 660f74c8                 pcmpeqb xmm1, xmm0
+046dc470 660f6e4610               movd xmm0, dword ptr [rsi + 0x10]
+046dc475 660f6e5058               movd xmm2, dword ptr [rax + 0x58]
+046dc47a 660f74d0                 pcmpeqb xmm2, xmm0
+046dc47e 660fdbd1                 pand xmm2, xmm1
+046dc482 660fd7c2                 pmovmskb eax, xmm2
+046dc486 3dffff0000               cmp eax, 0xffff
+046dc48b 0f94c0                   sete al
+046dc48e c3                       ret
+046dc48f 31c0                     xor eax, eax
+046dc491 c3                       ret
+046dc492 4156                     push r14
+046dc494 53                       push rbx
+046dc495 50                       push rax
+046dc496 488b4738                 mov rax, qword ptr [rdi + 0x38]
+046dc49a 488b4f40                 mov rcx, qword ptr [rdi + 0x40]
+046dc49e 4889fb                   mov rbx, rdi
+046dc4a1 4889c7                   mov rdi, rax
+046dc4a4 4989f6                   mov r14, rsi
+046dc4a7 4889ce                   mov rsi, rcx
+046dc4aa 4c89f2                   mov rdx, r14
+046dc4ad e88eaf0300               call 0x4717440
+046dc4b2 4889df                   mov rdi, rbx
+046dc4b5 4889c6                   mov rsi, rax
+046dc4b8 4c89f2                   mov rdx, r14
+046dc4bb e820627fff               call 0x3ed26e0
+046dc4c0 4883f801                 cmp rax, 1
+046dc4c4 0f94c0                   sete al
+046dc4c7 4883c408                 add rsp, 8
+046dc4cb 5b                       pop rbx
+046dc4cc 415e                     pop r14
+046dc4ce c3                       ret
+Archived Rust 0x0810
+038e3e99 498b4610                 mov rax, qword ptr [r14 + 0x10]
+038e3e9d 4885c0                   test rax, rax
+038e3ea0 0f8499000000             je 0x38e3f3f
+038e3ea6 4883f801                 cmp rax, 1
+038e3eaa 0f8594000000             jne 0x38e3f44
+038e3eb0 498b4608                 mov rax, qword ptr [r14 + 8]
+038e3eb4 f30f6f4048               movdqu xmm0, xmmword ptr [rax + 0x48]
+038e3eb9 660f6e4c2410             movd xmm1, dword ptr [rsp + 0x10]
+038e3ebf 660f6e5058               movd xmm2, dword ptr [rax + 0x58]
+038e3ec4 660f74d1                 pcmpeqb xmm2, xmm1
+038e3ec8 660f740424               pcmpeqb xmm0, xmmword ptr [rsp]
+038e3ecd 660fdbc2                 pand xmm0, xmm2
+038e3ed1 660fd7c0                 pmovmskb eax, xmm0
+038e3ed5 3dffff0000               cmp eax, 0xffff
+038e3eda e98a000000               jmp 0x38e3f69
+Archived Rust 0x0810 calls
+038e3f44 498b7e38                 mov rdi, qword ptr [r14 + 0x38]
+038e3f48 498b7640                 mov rsi, qword ptr [r14 + 0x40]
+038e3f4c 4989e7                   mov r15, rsp
+038e3f4f 4c89fa                   mov rdx, r15
+038e3f52 e800000000               call 0x38e3f57
+038e3f57 4c89f7                   mov rdi, r14
+038e3f5a 4889c6                   mov rsi, rax
+038e3f5d 4c89fa                   mov rdx, r15
+038e3f60 e800000000               call 0x38e3f65
+038e3f65 4883f801                 cmp rax, 1
+038e3f69 410f94c7                 sete r15b
+Predicted 0x0810
+038e3e99 498b4610                 mov rax, qword ptr [r14 + 0x10]
+038e3e9d 4885c0                   test rax, rax
+038e3ea0 0f8499000000             je 0x38e3f3f
+038e3ea6 4883f801                 cmp rax, 1
+038e3eaa 0f8594000000             jne 0x38e3f44
+038e3eb0 498b4608                 mov rax, qword ptr [r14 + 8]
+038e3eb4 f30f6f4048               movdqu xmm0, xmmword ptr [rax + 0x48]
+038e3eb9 660f6e4c2410             movd xmm1, dword ptr [rsp + 0x10]
+038e3ebf 660f6e5058               movd xmm2, dword ptr [rax + 0x58]
+038e3ec4 660f74d1                 pcmpeqb xmm2, xmm1
+038e3ec8 660f740424               pcmpeqb xmm0, xmmword ptr [rsp]
+038e3ecd 660fdbc2                 pand xmm0, xmm2
+038e3ed1 660fd7c0                 pmovmskb eax, xmm0
+038e3ed5 3dffff0000               cmp eax, 0xffff
+038e3eda e98a000000               jmp 0x38e3f69
+Predicted 0x0810 calls
+038e3f44 498b7e38                 mov rdi, qword ptr [r14 + 0x38]
+038e3f48 498b7640                 mov rsi, qword ptr [r14 + 0x40]
+038e3f4c 4989e7                   mov r15, rsp
+038e3f4f 4c89fa                   mov rdx, r15
+038e3f52 e8e934e300               call 0x4717440
+038e3f57 4c89f7                   mov rdi, r14
+038e3f5a 4889c6                   mov rsi, rax
+038e3f5d 4c89fa                   mov rdx, r15
+038e3f60 e87be75e00               call 0x3ed26e0
+038e3f65 4883f801                 cmp rax, 1
+038e3f69 410f94c7                 sete r15b
+Node 115 0x0810
+038e3e99 498b4610                 mov rax, qword ptr [r14 + 0x10]
+038e3e9d 4885c0                   test rax, rax
+038e3ea0 0f8499000000             je 0x38e3f3f
+038e3ea6 4883f801                 cmp rax, 1
+038e3eaa 0f8594000000             jne 0x38e3f44
+038e3eb0 498b4608                 mov rax, qword ptr [r14 + 8]
+038e3eb4 f30f6f4048               movdqu xmm0, xmmword ptr [rax + 0x48]
+038e3eb9 660f6e4c2410             movd xmm1, dword ptr [rsp + 0x10]
+038e3ebf 660f6e5058               movd xmm2, dword ptr [rax + 0x58]
+038e3ec4 660f74d1                 pcmpeqb xmm2, xmm1
+038e3ec8 660f740424               pcmpeqb xmm0, xmmword ptr [rsp]
+038e3ecd 660fdbc2                 pand xmm0, xmm2
+038e3ed1 660fd7c0                 pmovmskb eax, xmm0
+038e3ed5 3dffff0000               cmp eax, 0xffff
+038e3eda e98a000000               jmp 0x38e3f69
+Node 115 0x0810 calls
+038e3f44 498b7e38                 mov rdi, qword ptr [r14 + 0x38]
+038e3f48 498b7640                 mov rsi, qword ptr [r14 + 0x40]
+038e3f4c 4989e7                   mov r15, rsp
+038e3f4f 4c89fa                   mov rdx, r15
+038e3f52 e8e934e300               call 0x4717440
+038e3f57 4c89f7                   mov rdi, r14
+038e3f5a 4889c6                   mov rsi, rax
+038e3f5d 4c89fa                   mov rdx, r15
+038e3f60 e87be75e00               call 0x3ed26e0
+038e3f65 4883f801                 cmp rax, 1
+038e3f69 410f94c7                 sete r15b
+
+Symbol table '.symtab' contains 6 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND
+     1: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS gate.a76119ee3d339197-cgu.0
+     2: 0000000000000000     0 SECTION LOCAL  DEFAULT    3 .text.contains_user
+     3: 0000000000000000   127 FUNC    GLOBAL DEFAULT    3 contains_user
+     4: 0000000000000000     0 NOTYPE  GLOBAL DEFAULT  UND address_hash
+     5: 0000000000000000     0 NOTYPE  GLOBAL DEFAULT  UND get_index_of
+
+Relocation section '.rela.text.contains_user' at offset 0x1c8 contains 2 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+000000000000005e  0000000400000004 R_X86_64_PLT32         0000000000000000 address_hash - 4
+000000000000006c  0000000500000004 R_X86_64_PLT32         0000000000000000 get_index_of - 4
+
+Relocation section '.rela.eh_frame' at offset 0x1f8 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000020  0000000200000002 R_X86_64_PC32          0000000000000000 .text.contains_user + 0
