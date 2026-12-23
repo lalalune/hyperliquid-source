@@ -1,0 +1,128 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-004-i3908-p02i-perp-scale",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "f82e41a8a50e8e476a630c6ef36c5c78c3c033564cd58efa0023e1043fd02037",
+ "windows": [
+  {
+   "id": "node115-fp-i3908-p02i-50e9eb0",
+   "label": "scale two perp records by asset size decimals (asset / 10000 must equal the dex) and release their owned buffers (0x50e9eb0)",
+   "component": "assets",
+   "target": "node115",
+   "start": 84844208,
+   "end": 84845062,
+   "target_body_sha256": "f1e043ccf28475ccc1d3db0f2321dbb618a954b3057e1b7006410bed2c38be46",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-p02i-perp-scale/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "f82e41a8a50e8e476a630c6ef36c5c78c3c033564cd58efa0023e1043fd02037"
+   },
+   "source_kind": "independent Rust rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+   "evidence": "research/work-items/RE-004-i3908-p02i-perp-scale/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-p02i-perp-scale/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  }
+ ],
+ "relocations": [
+  [
+   {
+    "offset": 137,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".rodata..Lanon.43951fffd9dee41b8cc1d007c2efbd6e.2"
+   },
+   {
+    "offset": 194,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 262,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 439,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".rodata..Lanon.43951fffd9dee41b8cc1d007c2efbd6e.2"
+   },
+   {
+    "offset": 556,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 645,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 778,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon.43951fffd9dee41b8cc1d007c2efbd6e.1"
+   },
+   {
+    "offset": 784,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+   },
+   {
+    "offset": 803,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon.43951fffd9dee41b8cc1d007c2efbd6e.1"
+   },
+   {
+    "offset": 809,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+   },
+   {
+    "offset": 827,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN4core3ptr42drop_in_place$LT$hl_i3908_p02i_l1..Rec$GT$17he8abf9e788131d32E"
+   },
+   {
+    "offset": 842,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN4core3ptr42drop_in_place$LT$hl_i3908_p02i_l1..Rec$GT$17he8abf9e788131d32E"
+   },
+   {
+    "offset": 850,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_Unwind_Resume"
+   }
+  ]
+ ]
+}
