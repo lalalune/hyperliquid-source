@@ -1,0 +1,45 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+$ diff research/work-items/RE-002-i11389-revm-foldhash-journal/harness/lib_revm/Cargo.toml research/work-items/RE-002-i11389-p12-ruint-wrapping-pow/harness/lib_revm/Cargo.toml
+14c14
+< ruint = { version = "=1.18.0", features = ["std", "serde", "rlp"] }
+---
+> ruint = { version = "=1.20.1", features = ["std", "serde", "rlp"] }
+exit 1
+$ grep -A1 -E "^name = .ruint.$" research/work-items/RE-002-i11389-p12-ruint-wrapping-pow/harness/Cargo.lock
+name = "ruint"
+version = "1.20.1"
+exit 0
+$ sh research/work-items/RE-002-i11389-p12-ruint-wrapping-pow/build.sh OUT1
+    Finished `release` profile [optimized] target(s) in 1m 28s
+exit 0
+$ sh research/work-items/RE-002-i11389-p12-ruint-wrapping-pow/build.sh OUT2
+    Finished `release` profile [optimized] target(s) in 1m 24s
+exit 0
+$ sh research/work-items/RE-002-i11389-revm-foldhash-journal/build.sh CTL   (control: same harness with ruint 1.18.0)
+    Finished `release` profile [optimized] target(s) in 1m 12s
+exit 0
+$ python3 research/work-items/RE-002-i11389-p12-ruint-wrapping-pow/census.py --generate OUT1/x86_64-unknown-linux-gnu/release/deps OUT2/x86_64-unknown-linux-gnu/release/deps
+2 windows, 1310 bytes, 1310 raw-equal, 1 compiled bodies, 0 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+exit 0
+$ python3 research/work-items/RE-002-i11389-p12-ruint-wrapping-pow/census.py
+2 windows, 1310 bytes, 1310 raw-equal, 1 compiled bodies, 0 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+exit 0
+$ python3 research/work-items/RE-002-i11389-p12-ruint-wrapping-pow/census.py --rebuild OUT2/x86_64-unknown-linux-gnu/release/deps
+fresh build contains all 1 bodies
+2 windows, 1310 bytes, 1310 raw-equal, 1 compiled bodies, 0 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+exit 0
+$ python3 research/work-items/RE-002-i11389-p12-ruint-wrapping-pow/census.py --survey CTL/x86_64-unknown-linux-gnu/release/deps
+29fcfb0 655 bytes: qualified False, raw-equal -1, closest body length 705
+43bec00 655 bytes: qualified False, raw-equal -1, closest body length 705
+exit 0
+$ overlaps.py | tail -1
+147873 windows 0 overlaps
+exit 0

@@ -7,7 +7,7 @@
 - Question: how many functions make up `transport`, so that `total_function_windows` in `research/progress.json`
   is a count with a list behind it?
 - Claim status: the list is an observation of the registry and the owner table at the commit in [offline.log](offline.log).
-  The 5 lead rows are inferences of the owner table and are provisional.
+  The 3 lead rows are inferences of the owner table and are provisional.
 
 ## Rule
 
@@ -29,18 +29,17 @@ counted; they are listed in [excluded.tsv](excluded.tsv) with the registered own
 | State | Functions | Bytes |
 | --- | ---: | ---: |
 | Compared, raw-equal | 85 | 48,741 |
-| Compared, equal outside relocation fields | 145 | 70,712 |
+| Compared, equal outside relocation fields | 147 | 71,346 |
 | Extent mismatch | 5 | 17,796 |
-| Registered after the committed catalogue | 2 | 634 |
 | Uncompared, owner proved | 1 | 2,760 |
-| Uncompared, owner lead | 5 | 4,066 |
-| **Total** | **243** | **144,709** |
+| Uncompared, owner lead | 3 | 1,371 |
+| **Total** | **241** | **142,014** |
 
 61 owner-table rows (80,640 B) are registered under another component or as dependency code and are excluded.
 They include the 24 `GossipPriorityGasAuction`
 and `GossipPriorityGasAuctionChange` windows that
 [RE-012-node115-transport-owner-corrections](../RE-012-node115-transport-owner-corrections/README.md) moved to orderbook
-and action-wire. 11 more owner-table rows (22,275 B) were reviewed and reassigned; they are listed in
+and action-wire. 13 more owner-table rows (24,970 B) were reviewed and reassigned; they are listed in
 [reassigned.tsv](reassigned.tsv) and excluded (see below).
 
 The exact copies `0x422eac0` and `0x422ecc0` (278 B) are counted above because the registry now places them in
@@ -58,6 +57,12 @@ decoder whose sole callers are action-wire windows, is reassigned to action-wire
 All 19 owner-table leads and the proved row `0x5649680` were checked against their callers, callees and referenced strings
 ([review_refs.py](review_refs.py), [review_windows.py](review_windows.py); raw output in [offline.log](offline.log)).
 Observations and the inference drawn from them:
+- `0x26b0c40` (907 B) is called only by `limited_decode` `0x27005e0` (3 sites). It switches on a niche discriminant
+  through a jump table, decrements an Arc and tail-calls core/alloc drops only: compiler drop glue for the decoded
+  enum. `0x477cb30` (1,788 B), sole caller the writer delay table `0x476be20`, scans hashbrown control groups
+  (`pmovmskb`, 48-byte buckets) and grows a Vec through `RawVec::reserve`: a std collect or extend instance.
+  Both are reassigned as dependency code (rust-core, rust-alloc) and are not first-party transport
+  ([review_shape.py](review_shape.py)). Inference from shape and callers; no rebuild.
 
 - `0x2b67e50`, `0x2b69d20` and `0x5a6a640` reference `node` crate strings ("could not establish abci stream from",
   "abci_stream send tcp greeting", "send gossip rpc request") and are called only by node-runtime functions. The
@@ -81,7 +86,7 @@ Observations and the inference drawn from them:
 ## Limits
 
 - The owner table assigns only functions with some evidence. A transport function whose owner is `unknown` there is
-  missing from this list, so 243 is not proven to be closed. Generic `net_utils` code instantiated with another
+  missing from this list, so 241 is not proven to be closed. Generic `net_utils` code instantiated with another
   crate's types is counted only when the registry or the owner table puts it here.
 - Direct-call check of that gap ([unknown_callers.py](unknown_callers.py), output in [offline.log](offline.log)): of the
   owner-table functions with owner `unknown` and no window, 6 (4,854 B) have any direct caller owned by transport, and
