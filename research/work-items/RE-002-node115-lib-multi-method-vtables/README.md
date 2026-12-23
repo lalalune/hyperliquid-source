@@ -42,6 +42,11 @@ Rejected candidates and their reasons are listed in [offline.log](offline.log). 
 0x64c3270 whose drop windows differ from the probe. The rest are Error vtables of other Self types, slices starting inside another
 vtable (the 16-byte-shifted Display candidates), or a String vtable at 0x6405d98 with relocations at every word; their relocation offsets differ.
 
+
+Rerun note (2026-12-23): rows in the `*vaults-relro*` data shards are ignored when the packet decides what is
+already registered (`WITHDRAWN` in packet.py), because their owner is withdrawing every vaults-relro row that
+doubles a library window; without that, the check counted 27 of these windows as theirs.
+
 ## Owner
 
 The dependency is the library that defines the impl. As in RE-002-node115-core-dyn-debug-vtables, the component is that of the
