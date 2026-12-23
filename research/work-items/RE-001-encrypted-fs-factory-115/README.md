@@ -86,3 +86,7 @@ configured later through those two options.
   no inserts binary-wide.
 - The small host 0x5ffabd0's full dispatch (the non-"ROT13" path via
   0x60bb890 / 0x5ffa710) -- still open from #4395.
+
+## Model update
+
+- `ControlBlock.release()` in `tools/encrypted_fs_factory_115.py` now models `0x5d350c0` (`fn-5ff3000.objdump.txt` `0x5ff301b`/`0x5ff3037`, `fn-5ff3050.objdump.txt` `0x5ff306b`/`0x5ff3087`, `fn-5ff6690.objdump.txt` `0x5ff67fb`): the `(1, 1)` fast path zeroes both `use_count` and `weak_count` and destroys the control block, while `use == 1, weak != 1` decrements `weak_count` mod `2**32` and destroys the control block only when old `weak_count == 1`.
