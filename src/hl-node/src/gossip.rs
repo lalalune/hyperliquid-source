@@ -2,6 +2,9 @@
 //! The context, historical stake sets and proposer schedule must belong to
 //! the same execution snapshot.
 
+mod checkpoint;
+pub use checkpoint::NativeEvmCheckpointStore;
+
 use node_runtime::{
     gossip_rpc::wire::Client,
     peer_sync::{self, ClientBatchError},

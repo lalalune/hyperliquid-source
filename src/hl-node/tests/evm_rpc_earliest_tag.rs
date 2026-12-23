@@ -58,7 +58,7 @@ fn earliest_tag_resolves_to_block_zero_not_chain_tip() {
     .unwrap();
     let addr = server.local_addr();
 
-    // eth_getBlockByNumber("earliest") must return genesis block 0x0, identical to "0x0".
+    // Earliest reads height 0. The local genesis digest is not an EVM header.
     let earliest_blk = post_evm(
         addr,
         r#"{"jsonrpc":"2.0","id":1,"method":"eth_getBlockByNumber","params":["earliest",false]}"#,
@@ -67,9 +67,9 @@ fn earliest_tag_resolves_to_block_zero_not_chain_tip() {
         addr,
         r#"{"jsonrpc":"2.0","id":1,"method":"eth_getBlockByNumber","params":["0x0",false]}"#,
     );
-    assert!(
-        body_of(&earliest_blk).contains(r#""number":"0x0""#),
-        "expected genesis block 0x0 for earliest, got: {earliest_blk}"
+    assert_eq!(
+        body_of(&earliest_blk),
+        r#"{"jsonrpc":"2.0","id":1,"error":{"code":-32603,"message":"invalid block height: 0"}}"#
     );
     assert_eq!(body_of(&earliest_blk), body_of(&zero_blk));
 

@@ -1,0 +1,35 @@
+RE-002 #11391 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python3 -B "$p/replay.py" "$cache" "$d/second" > "$d/second.json"
+second.json sha256 1c5fec9601921151e600f6810af948c75cf171418ed995395a70b5425c7720e1
+000 210e78b06107bb26fce0465810290f1d6f32c5348173e4655967899f9a0c13db  different different different
+001 09f0ceab5c07fc85b3af7a369e45b13323892e0facbc40e40f8ec69bd99b49a2  different different equal
+010 1fb709f28ed6f478d33ea702f23010ac01b8095e2547b3c81f2874c3437d233e  different equal different
+011 3c47da4707adecb927a17d920f5e551d9b662cc3d8fd707c6f338f5222f70095  different equal equal
+100 75d46d1865c581b90023eda51eba4b5e49d1f466667e4d91f80e88de19a39605  equal different different
+101 ea7e093c24c0b6d78a11adbdb95b614953e374ee9d3ec0e27c81c4c37cf9ba0d  equal different equal
+110 8293602d42f4f4bb102feddf8acb8643ef944c7503c331b6363fea33e58ac714  equal equal different
+111 7a734b381947e7e79e85e67a6f5ed8c252d0e7294499fdfc081fe60456567ab4  equal equal equal
+211 7f0d8d24cdba3a6798db23cb871684bd5114cc49be398d138756bde1944a4f28  different equal equal
+311 7f0d8d24cdba3a6798db23cb871684bd5114cc49be398d138756bde1944a4f28  different equal equal
+411 7a734b381947e7e79e85e67a6f5ed8c252d0e7294499fdfc081fe60456567ab4  equal equal equal
+RE-002 #11391 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python3 -B "$p/replay.py" "$cache" "$d/third" > "$d/third.json"
+third.json sha256 1c5fec9601921151e600f6810af948c75cf171418ed995395a70b5425c7720e1
+000 210e78b06107bb26fce0465810290f1d6f32c5348173e4655967899f9a0c13db  different different different
+001 09f0ceab5c07fc85b3af7a369e45b13323892e0facbc40e40f8ec69bd99b49a2  different different equal
+010 1fb709f28ed6f478d33ea702f23010ac01b8095e2547b3c81f2874c3437d233e  different equal different
+011 3c47da4707adecb927a17d920f5e551d9b662cc3d8fd707c6f338f5222f70095  different equal equal
+100 75d46d1865c581b90023eda51eba4b5e49d1f466667e4d91f80e88de19a39605  equal different different
+101 ea7e093c24c0b6d78a11adbdb95b614953e374ee9d3ec0e27c81c4c37cf9ba0d  equal different equal
+110 8293602d42f4f4bb102feddf8acb8643ef944c7503c331b6363fea33e58ac714  equal equal different
+111 7a734b381947e7e79e85e67a6f5ed8c252d0e7294499fdfc081fe60456567ab4  equal equal equal
+211 7f0d8d24cdba3a6798db23cb871684bd5114cc49be398d138756bde1944a4f28  different equal equal
+311 7f0d8d24cdba3a6798db23cb871684bd5114cc49be398d138756bde1944a4f28  different equal equal
+411 7a734b381947e7e79e85e67a6f5ed8c252d0e7294499fdfc081fe60456567ab4  equal equal equal
+cmp "$d/second.json" "$d/third.json" passed
+python3 -B "$p/native.py" > "$d/native.log"
+python3 -B "$p/native.py" > "$d/native-repeated.log"
+cmp "$d/native.log" "$d/native-repeated.log" passed
+RE-002 #11391 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw native code windows 12353 bytes 7132888 pinned files 48
+no masks or internal overlaps, sorted (u64le start, u64le end, bytes) 2551fce15781299da63b45872d13b00346ffa576a2413ca7b74ac887acc3a0e3

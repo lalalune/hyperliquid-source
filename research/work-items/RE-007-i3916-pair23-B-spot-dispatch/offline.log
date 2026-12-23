@@ -1,0 +1,37 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+compiled one/baseline
+compiled one/slice
+compiled one/fixed
+compiled two/baseline
+compiled two/slice
+compiled two/fixed
+compiled one/vendor
+compiled two/vendor
+RE-007-i3916-pair23-B-spot-dispatch a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.14 pyelftools 0.33 capstone 5.0.7
+0x38dfb50 bytes 1450 raw 1379 outside fields 1375 / 1394
+0x38b60e0 bytes 1263 raw 1089 outside fields 1074 / 1167
+0x483cdf0 bytes 1064 raw 376 outside fields 376 / 1064
+0x3bf61d0 bytes 836 raw 754 outside fields 747 / 760
+0x366f900 bytes 740 raw 464 outside fields 464 / 740
+0x366cc80 bytes 412 raw 372 outside fields 372 / 372
+0x4487fa0 bytes 525 raw 468 outside fields 466 / 473
+two builds agree baseline
+two builds agree slice
+two builds agree fixed
+two builds agree vendor
+hashbrown 0.15.2 helper locations 4 coordinate pairs agree, file bytes differ
+negative controls {'swapped_lookup_residuals': {'0x3ed2180': [122, 123, 124, 130, 131], '0x3ed2b10': [122, 123, 124, 130, 131]}, 'rejected_one_byte_edits': 1330}
+0x3bf61d0 bytes 836 raw 754 fixed residual [447, 451, 464, 476, 481, 607, 623, 624, 628, 629, 633, 642, 648] CIE and FDE program equal
+0x47172c0 bytes 371 raw 367 fixed residual [] CIE and FDE program equal
+0x3ed2180 bytes 244 raw 212 fixed residual [] CIE and FDE program equal
+0x3ed2b10 bytes 244 raw 212 fixed residual [] CIE and FDE program equal
+0x45927a0 bytes 471 raw 471 fixed residual [] CIE and FDE program equal
+records.json 2e0794e8300ec4d98ae6f66ae34d92edf51996e129a3f92520f4191145b6cdb9

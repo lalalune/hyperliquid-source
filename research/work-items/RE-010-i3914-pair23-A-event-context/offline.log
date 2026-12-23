@@ -1,0 +1,24 @@
+RE-010-i3914-pair23-A-event-context
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+cargo:rustc-env=CRUNCHY_LIB_SUFFIX=/lib.rs
+
+running 3 tests
+test tests::frozen_emulation ... retained #115 emulation cases 20
+ok
+test tests::independent_oracle ... oracle cases by branch [arithmetic, ABI, MessagePack] [274, 123, 216]
+2.1.1 first arithmetic lanes changed 274/274
+ok
+test tests::thresholds_and_all_overlay_widths ... model comparisons 8505
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.19s
+
+cargo:rustc-env=CRUNCHY_LIB_SUFFIX=/lib.rs
+Two independent codegen runs agree with the recorded comparison.

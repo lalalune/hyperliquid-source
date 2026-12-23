@@ -1,7 +1,9 @@
 //! Differential integration tests cross-checking every emulated node #115 vector
 //! of `AbciEngine::apply_block` (`0x5a04e40..0x5a065f8`) in
 //! `research/work-items/RE-009-i3923-apply-block-emulation-115/vectors.jsonl`
-//! directly against `node115_abci::apply_block_115`.
+//! directly against `node115_abci::apply_block_115`. Additional differential
+//! traces for 0x5a06600 use the same inputs and shared fields, plus native
+//! sample positions and checkpoint words from the sampled-apply packet.
 #![forbid(unsafe_code)]
 
 use std::collections::BTreeMap;
@@ -10,13 +12,15 @@ use std::path::PathBuf;
 use node115_abci::apply_block_115::{
     ACTION_ARC_DATA_OFFSET, ActionMapState, ApplyBlockCallEvent115, ApplyBlockEngine115,
     ApplyBlockHooks115, ApplyBlockInput115, ApplyBlockPanic115, ApplyBlockReturn115,
-    BAD_ABCI_STATE_PATH, BAD_EVM_DB_PATH, EndBlockHookOutput, EngineWatermarkMode, HeaderActionRow,
-    HistoryMapRepr, IndexedHeaderRow, LINE_ENGINE_ACTION_COUNT_EQ, LINE_ENGINE_DIGEST_MISMATCH,
-    LINE_ENGINE_FEATURES_OK, LINE_ENGINE_NOT_FROZEN, LINE_ENGINE_PARENT_ROUND_EQ,
-    LINE_ENGINE_PARENT_TIME_EQ, LINE_ENGINE_REPLAY_HEIGHT_EQ, LINE_ENGINE_ROUND_ADVANCES,
-    LINE_EXCHANGE_FREEZE_INVARIANT, MergedActionEntry, PreparedActionInput, QUORUM_TIME_FORMAT,
-    QUORUM_WARN_MESSAGE, QuorumEntry115, REPLAY_CONTEXT_MODE, REQUIRED_CHAIN_TAG,
-    ReplacedActionVec, SplitOffHookOutput, VecDequeSearchResult, apply_block_115,
+    ApplyBlockStep115, BAD_ABCI_STATE_PATH, BAD_EVM_DB_PATH, EndBlockHookOutput,
+    EngineWatermarkMode, HeaderActionRow, HistoryMapRepr, IndexedHeaderRow,
+    LINE_ENGINE_ACTION_COUNT_EQ, LINE_ENGINE_DIGEST_MISMATCH, LINE_ENGINE_FEATURES_OK,
+    LINE_ENGINE_NOT_FROZEN, LINE_ENGINE_PARENT_ROUND_EQ, LINE_ENGINE_PARENT_TIME_EQ,
+    LINE_ENGINE_REPLAY_HEIGHT_EQ, LINE_ENGINE_ROUND_ADVANCES, LINE_EXCHANGE_FREEZE_INVARIANT,
+    MergedActionEntry, PreparedActionInput, QUORUM_TIME_FORMAT, QUORUM_WARN_MESSAGE,
+    QuorumEntry115, REPLAY_CONTEXT_MODE, REQUIRED_CHAIN_TAG, ReplacedActionVec,
+    SampledApplyBlockHooks115, SplitOffHookOutput, StepCheckpoint115, VecDequeSearchResult,
+    apply_block_115, apply_block_sampled_115,
 };
 use node115_abci::state::ClockWords;
 
@@ -366,6 +370,7 @@ fn parse_post_history_map(val: &JsonVal) -> HistoryMapRepr {
 
 #[derive(Debug, Eq, PartialEq)]
 enum RecordedHookCall {
+    SampleStep(ApplyBlockStep115, StepCheckpoint115),
     BeginBlock {
         clock_words: ClockWords,
         round: u64,
@@ -420,6 +425,43 @@ struct VectorHooks<'a> {
     alloc_idx: u64,
     insert_idx: usize,
     recorded: Vec<RecordedHookCall>,
+    sampler_mask: u64,
+    present_word: u64,
+    clock_read: bool,
+}
+
+impl SampledApplyBlockHooks115 for VectorHooks<'_> {
+    fn entry_clock(&mut self, clock_id: u32) -> StepCheckpoint115 {
+        assert_eq!(clock_id, 1);
+        assert!(!self.clock_read && self.recorded.is_empty());
+        self.clock_read = true;
+        StepCheckpoint115 {
+            seconds: 0x100000013,
+            nanos: 123456789,
+        }
+    }
+
+    fn sampler_word(&self) -> u64 {
+        let bit = match self.recorded.last().unwrap() {
+            RecordedHookCall::BeginBlock { .. } => 0,
+            RecordedHookCall::ApplyActions { .. } => 1,
+            RecordedHookCall::EndBlock { .. } => 2,
+            RecordedHookCall::PostApplyBlock => 3,
+            other => panic!("unexpected sampler read after {other:?}"),
+        };
+        if self.sampler_mask & (1 << bit) != 0 {
+            self.present_word
+        } else {
+            0x8000000000000001
+        }
+    }
+
+    fn sample_step(&mut self, step: ApplyBlockStep115, checkpoint: &mut StepCheckpoint115) {
+        self.recorded
+            .push(RecordedHookCall::SampleStep(step, *checkpoint));
+        checkpoint.seconds = 0x100000013 + step as u64;
+        checkpoint.nanos = 123456789 + step as u32;
+    }
 }
 
 impl ApplyBlockHooks115 for VectorHooks<'_> {
@@ -628,6 +670,9 @@ fn expected_hook_calls_from_events(
     let mut out = Vec::new();
     for ev in events {
         match ev {
+            ApplyBlockCallEvent115::SampleStep { step, checkpoint } => {
+                out.push(RecordedHookCall::SampleStep(*step, *checkpoint));
+            }
             ApplyBlockCallEvent115::BeginBlock {
                 clock_words,
                 round,
@@ -920,6 +965,15 @@ fn parse_expected_return(val: &JsonVal) -> ApplyBlockReturn115 {
 #[test]
 fn apply_block_emulation_115_vectors_match_rust_reconstruction() {
     let raw = std::fs::read_to_string(vectors_path()).expect("read vectors.jsonl");
+    let supplemental = vectors_path()
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap()
+        .join("RE-009-i3923-pair23-A-sampled-apply/samples.jsonl");
+    let sampled = std::fs::read_to_string(supplemental).expect("read sampled traces");
+    let mut sampled = sampled.lines().map(parse_json);
+    let mut sampled_count = 0;
     let mut checked = 0usize;
     let mut ok_count = 0usize;
     let mut panic_count = 0usize;
@@ -1002,7 +1056,11 @@ fn apply_block_emulation_115_vectors_match_rust_reconstruction() {
             alloc_idx: 0,
             insert_idx: 0,
             recorded: Vec::new(),
+            sampler_mask: 0,
+            present_word: 0,
+            clock_read: false,
         };
+        let before = engine.clone();
         let outcome = apply_block_115(&mut engine, &input, &mut hooks);
 
         // Verify result or exact panic
@@ -1109,9 +1167,65 @@ fn apply_block_emulation_115_vectors_match_rust_reconstruction() {
             "hook callback args mismatch on {cid}"
         );
 
+        // The second FDE has the same non-sampler results in all 76 cases.
+        // Include every per-phase mask on the empty normal block to catch
+        // cached sampler state, skipped refreshes and spurious timer resets.
+        let masks: &[u64] = if cid == "b01_empty_block_normal" {
+            &[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+        } else {
+            &[0, 15]
+        };
+        for &mask in masks {
+            let trace = sampled.next().expect("missing sampled trace");
+            assert_eq!(trace.get("id").as_str(), cid);
+            assert_eq!(trace.get("mask").as_u64(), mask);
+            let mut sampled_engine = before.clone();
+            let mut sampled_hooks = VectorHooks {
+                case,
+                alloc_idx: 0,
+                insert_idx: 0,
+                recorded: Vec::new(),
+                sampler_mask: mask,
+                present_word: trace.get("present").as_u64(),
+                clock_read: false,
+            };
+            let got = apply_block_sampled_115(&mut sampled_engine, &input, &mut sampled_hooks);
+            let mut events = expected_events.clone();
+            for sample in trace.get("samples").as_arr() {
+                let row = sample.as_arr();
+                assert_eq!(row.len(), 4);
+                let step = match row[1].as_u64() {
+                    1 => ApplyBlockStep115::BeginBlock,
+                    2 => ApplyBlockStep115::DeliverSignedActions,
+                    3 => ApplyBlockStep115::EndBlock,
+                    4 => ApplyBlockStep115::Commit,
+                    other => panic!("unexpected sampler tag {other}"),
+                };
+                let checkpoint = StepCheckpoint115 {
+                    seconds: row[2].as_u64(),
+                    nanos: u32::try_from(row[3].as_u64()).unwrap(),
+                };
+                events.insert(
+                    row[0].as_u64() as usize,
+                    ApplyBlockCallEvent115::SampleStep { step, checkpoint },
+                );
+            }
+            assert!(sampled_hooks.clock_read, "{cid} mask {mask}");
+            assert_eq!(sampled_engine, engine, "{cid} mask {mask}");
+            assert_eq!(got.result, outcome.result, "{cid} mask {mask}");
+            assert_eq!(got.events, events, "{cid} mask {mask}");
+            assert_eq!(
+                sampled_hooks.recorded,
+                expected_hook_calls_from_events(&events, &init_raw_history, &init_digest_history),
+                "{cid} mask {mask}"
+            );
+            sampled_count += 1;
+        }
         checked += 1;
     }
 
+    assert!(sampled.next().is_none());
+    assert_eq!(sampled_count, 166);
     assert_eq!(checked, EXPECTED_VECTORS, "vector count mismatch");
     assert_eq!(ok_count, EXPECTED_OK, "ok count mismatch");
     assert_eq!(panic_count, EXPECTED_PANICKED, "panicked count mismatch");

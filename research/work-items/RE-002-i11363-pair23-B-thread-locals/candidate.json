@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "targets": {
+    "node115": {
+      "path": "artifacts/node/115/hl-node",
+      "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+    }
+  },
+  "windows": [],
+  "evidence_sha256": {
+    "research/work-items/RE-002-i11363-pair23-B-thread-locals/tdata.bin": "3a3c3472fbb12b91dc0f2b0ea7e01917a9d6879f53fe59cbd79c17a5a6cb137c",
+    "research/work-items/RE-002-i11363-pair23-B-thread-locals/evidence.json": "817efc7f1dee65d3c6e4b71afe1a8f64cdefc21140a9f1d8bcadf7cf5a08d229"
+  },
+  "data_windows": [
+    {
+      "id": "node115-tdata-63f2ba0",
+      "target": "node115",
+      "component": "foundation",
+      "section": ".tdata",
+      "address": 104803232,
+      "size": 40,
+      "target_body_sha256": "79e89d33565659a842d9869ca27bc21dd199ea2b26be8adeb4b0c79bb5de9477",
+      "source_kind": "LLD link of isolated compiled TLS initializers",
+      "label": "held::HELD",
+      "boundary_basis": "STT_TLS symbol extent",
+      "evidence": "research/work-items/RE-002-i11363-pair23-B-thread-locals/evidence.json",
+      "relocations": null,
+      "source": {
+        "path": "research/work-items/RE-002-i11363-pair23-B-thread-locals/tdata.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 40,
+        "body_sha256": "79e89d33565659a842d9869ca27bc21dd199ea2b26be8adeb4b0c79bb5de9477"
+      }
+    },
+    {
+      "id": "node115-tdata-63f2bc8",
+      "target": "node115",
+      "component": "foundation",
+      "section": ".tdata",
+      "address": 104803272,
+      "size": 1,
+      "target_body_sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+      "source_kind": "LLD link of isolated compiled TLS initializers",
+      "label": "std::sync::mpmc::waker::current_thread_id::DUMMY",
+      "boundary_basis": "STT_TLS symbol extent",
+      "evidence": "research/work-items/RE-002-i11363-pair23-B-thread-locals/evidence.json",
+      "relocations": null,
+      "source": {
+        "path": "research/work-items/RE-002-i11363-pair23-B-thread-locals/tdata.bin",
+        "encoding": "binary",
+        "offset": 40,
+        "length": 1,
+        "body_sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+      },
+      "dependency": "rust-std"
+    },
+    {
+      "id": "node115-tdata-63f2bc9",
+      "target": "node115",
+      "component": "foundation",
+      "section": ".tdata",
+      "address": 104803273,
+      "size": 7,
+      "target_body_sha256": "837885c8f8091aeaeb9ec3c3f85a6ff470a415e610b8ba3e49f9b33c9cf9d619",
+      "source_kind": "LLD link of isolated compiled TLS initializers",
+      "label": "LLD alignment before std::sys::thread_local::destructors::list::DTORS",
+      "boundary_basis": "LLD gap before 8-aligned STT_TLS symbol",
+      "evidence": "research/work-items/RE-002-i11363-pair23-B-thread-locals/evidence.json",
+      "relocations": null,
+      "source": {
+        "path": "research/work-items/RE-002-i11363-pair23-B-thread-locals/tdata.bin",
+        "encoding": "binary",
+        "offset": 41,
+        "length": 7,
+        "body_sha256": "837885c8f8091aeaeb9ec3c3f85a6ff470a415e610b8ba3e49f9b33c9cf9d619"
+      },
+      "dependency": "rust-std"
+    },
+    {
+      "id": "node115-tdata-63f2bd0",
+      "target": "node115",
+      "component": "foundation",
+      "section": ".tdata",
+      "address": 104803280,
+      "size": 32,
+      "target_body_sha256": "59e7addb5e068640de3f8fb015017e7aa7495430d2533f87d4ece9f7ee548fa3",
+      "source_kind": "LLD link of isolated compiled TLS initializers",
+      "label": "std::sys::thread_local::destructors::list::DTORS",
+      "boundary_basis": "STT_TLS symbol extent",
+      "evidence": "research/work-items/RE-002-i11363-pair23-B-thread-locals/evidence.json",
+      "relocations": null,
+      "source": {
+        "path": "research/work-items/RE-002-i11363-pair23-B-thread-locals/tdata.bin",
+        "encoding": "binary",
+        "offset": 48,
+        "length": 32,
+        "body_sha256": "59e7addb5e068640de3f8fb015017e7aa7495430d2533f87d4ece9f7ee548fa3"
+      },
+      "dependency": "rust-std"
+    },
+    {
+      "id": "node115-tdata-63f2bf0",
+      "target": "node115",
+      "component": "foundation",
+      "section": ".tdata",
+      "address": 104803312,
+      "size": 80,
+      "target_body_sha256": "356e1ec87f9f054aa60ef6d8a19f65327c4a85fb28def313bf8cd05e6b23b1a8",
+      "source_kind": "LLD link of isolated compiled TLS initializers",
+      "label": "tokio::runtime::context::CONTEXT",
+      "boundary_basis": "STT_TLS symbol extent",
+      "evidence": "research/work-items/RE-002-i11363-pair23-B-thread-locals/evidence.json",
+      "relocations": null,
+      "source": {
+        "path": "research/work-items/RE-002-i11363-pair23-B-thread-locals/tdata.bin",
+        "encoding": "binary",
+        "offset": 80,
+        "length": 80,
+        "body_sha256": "356e1ec87f9f054aa60ef6d8a19f65327c4a85fb28def313bf8cd05e6b23b1a8"
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-tdata-63f2c40",
+      "target": "node115",
+      "component": "foundation",
+      "section": ".tdata",
+      "address": 104803392,
+      "size": 48,
+      "target_body_sha256": "1ce7e07225a7986e772563bef5e4141758903769c844eb49a73a7fb401dda143",
+      "source_kind": "LLD link of isolated compiled TLS initializers",
+      "label": "tracing_core::dispatcher::CURRENT_STATE",
+      "boundary_basis": "STT_TLS symbol extent",
+      "evidence": "research/work-items/RE-002-i11363-pair23-B-thread-locals/evidence.json",
+      "relocations": null,
+      "source": {
+        "path": "research/work-items/RE-002-i11363-pair23-B-thread-locals/tdata.bin",
+        "encoding": "binary",
+        "offset": 160,
+        "length": 48,
+        "body_sha256": "1ce7e07225a7986e772563bef5e4141758903769c844eb49a73a7fb401dda143"
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-tdata-63f2c70",
+      "target": "node115",
+      "component": "foundation",
+      "section": ".tdata",
+      "address": 104803440,
+      "size": 1,
+      "target_body_sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+      "source_kind": "LLD link of isolated compiled TLS initializers",
+      "label": "rocksdb::perf_level",
+      "boundary_basis": "STT_TLS symbol extent",
+      "evidence": "research/work-items/RE-002-i11363-pair23-B-thread-locals/evidence.json",
+      "relocations": null,
+      "source": {
+        "path": "research/work-items/RE-002-i11363-pair23-B-thread-locals/tdata.bin",
+        "encoding": "binary",
+        "offset": 208,
+        "length": 1,
+        "body_sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+      },
+      "dependency": "native-libraries"
+    },
+    {
+      "id": "node115-tdata-63f2c71",
+      "target": "node115",
+      "component": "foundation",
+      "section": ".tdata",
+      "address": 104803441,
+      "size": 7,
+      "target_body_sha256": "837885c8f8091aeaeb9ec3c3f85a6ff470a415e610b8ba3e49f9b33c9cf9d619",
+      "source_kind": "LLD link of isolated compiled TLS initializers",
+      "label": "LLD alignment before _rjem_je_tsd_tls",
+      "boundary_basis": "LLD gap before 8-aligned STT_TLS symbol",
+      "evidence": "research/work-items/RE-002-i11363-pair23-B-thread-locals/evidence.json",
+      "relocations": null,
+      "source": {
+        "path": "research/work-items/RE-002-i11363-pair23-B-thread-locals/tdata.bin",
+        "encoding": "binary",
+        "offset": 209,
+        "length": 7,
+        "body_sha256": "837885c8f8091aeaeb9ec3c3f85a6ff470a415e610b8ba3e49f9b33c9cf9d619"
+      },
+      "dependency": "native-libraries"
+    },
+    {
+      "id": "node115-tdata-63f2c78",
+      "target": "node115",
+      "component": "foundation",
+      "section": ".tdata",
+      "address": 104803448,
+      "size": 2632,
+      "target_body_sha256": "ec2736ce5e82ecfa3243a39ed99f7f132a629fc4fbb44dca647d70afca48d8b0",
+      "source_kind": "LLD link of isolated compiled TLS initializers",
+      "label": "_rjem_je_tsd_tls",
+      "boundary_basis": "STT_TLS symbol extent",
+      "evidence": "research/work-items/RE-002-i11363-pair23-B-thread-locals/evidence.json",
+      "relocations": null,
+      "source": {
+        "path": "research/work-items/RE-002-i11363-pair23-B-thread-locals/tdata.bin",
+        "encoding": "binary",
+        "offset": 216,
+        "length": 2632,
+        "body_sha256": "ec2736ce5e82ecfa3243a39ed99f7f132a629fc4fbb44dca647d70afca48d8b0"
+      },
+      "dependency": "native-libraries"
+    }
+  ]
+}

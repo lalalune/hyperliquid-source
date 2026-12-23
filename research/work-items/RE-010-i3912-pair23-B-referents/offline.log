@@ -1,0 +1,19 @@
+python3 -B research/work-items/RE-010-i3912-pair23-B-referents/audit.py
+Darwin 25.6.0 arm64
+Python 3.12.14
+git version 2.55.0
+capstone 5.0.7
+RE-010-i3912-pair23-B-referents node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 baseline 979e2fa219541d989738686f494d3d5c00d0d557
+controls OK: extent, same-length code, same address, shortened body, opcode flip, out-of-bounds field, overlap, masked displacement changes destination
+direct-action-serializers 77 43013 {'extent': 69, 'code': 8}
+direct-action-decoders-wave2 24 9243 {'extent': 18, 'code': 6}
+action-serializers-rmp0814 12 6695 {'code': 1, 'extent': 11}
+action-traits-clone-debug 6 1748 {'extent': 5, 'code': 1}
+original candidate bytes 56693 / 60699 symbol sites 823 changes {'extent': 182, 'displacements': 494, 'code': 25, 'same-bytes': 2}
+alternate-twin 12 2040 bytes
+different-callee 76 46684 bytes
+different-grandchild 1 181 bytes
+separate-source 20 6410 bytes
+all 109 {'different-callee': 76, 'separate-source': 20, 'alternate-twin': 12, 'different-grandchild': 1} {'size': 55315, 'raw': 52343, 'compiled_raw': 51664, 'fields': 1018, 'filled': 173} raw windows 0 non-field differences 0
+action-wire 14 {'separate-source': 3, 'different-callee': 9, 'alternate-twin': 2} {'size': 17345, 'raw': 15847, 'compiled_raw': 15736, 'fields': 438, 'filled': 28} raw windows 0 non-field differences 0
+decisions.json verified 2b9c4cb7003bf1b91fe8918b3043f2a3cdd296d008360579ce5d365280453d61

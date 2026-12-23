@@ -1,0 +1,158 @@
+RE-012-i11358-pair23-B-state-array-excess a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+GNU objdump (GNU Binutils) 2.47.20260726
+Exchange 16 inline + 43 helper, Locus 8 inline + 8 helper, 36 distinct helpers
+counts.tsv 73 records verified
+branches.tsv 73 records verified
+control 0x32671ad rejected (0x32671ad mov DWORD PTR [rsp+0x8c],0x2 != mov DWORD PTR [rsp+0x8c],0x1)
+control 0x32ccb2c rejected (0x32ccb2c add ecx,eax != sub ecx,eax)
+control 0x33316ac rejected (0x33316ac mov BYTE PTR [rsp+0xc78],0x3 != mov BYTE PTR [rsp+0xc78],0x4)
+control 0x3040874 rejected (0x3040860)
+Base with state_file_excess only
+running 3 tests
+test bytes_outside_an_exact_root_are_not_excess_array_elements ... ok
+test child_errors_precede_the_outer_length_check ... FAILED
+test excess_reports_consumed_fields_without_reading_another_marker ... FAILED
+
+failures:
+
+---- child_errors_precede_the_outer_length_check stdout ----
+
+thread 'child_errors_precede_the_outer_length_check' (144307694) panicked at tests/state_file_excess.rs:67:9:
+assertion `left == right` failed
+  left: Err(Unrecovered("root array longer than one element"))
+ right: Err(InvalidType { expected: "struct Exchange", unexpected: Unit })
+
+---- excess_reports_consumed_fields_without_reading_another_marker stdout ----
+
+thread 'excess_reports_consumed_fields_without_reading_another_marker' (144307695) panicked at tests/state_file_excess.rs:37:9:
+unexpected error Unrecovered("root array longer than one element")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    child_errors_precede_the_outer_length_check
+    excess_reports_consumed_fields_without_reading_another_marker
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test state_file_excess`
+Patched state tests
+     Running tests/state_file.rs (work/paired23/tasks/11358-B/abci/debug/deps/state_file-cefa802f855409d3)
+
+running 13 tests
+test aliases_unknown_keys_and_defaulted_fields ... ok
+test absent_field_tables_match_the_115_site_counts ... ok
+test depth_budget_is_the_decoder_budget ... ok
+test duplicates_are_rejected_including_through_an_alias ... ok
+test chain_and_values_of_any_shape_are_framed ... ok
+test root_errors_come_from_the_root_visitor ... ok
+test reader_names_match_writer_order ... ok
+test fixture_splits_into_every_child_and_ignores_aux ... ok
+test each_absent_locus_field_is_rejected_or_defaulted ... ok
+test the_first_rejected_field_in_field_order_is_reported ... ok
+test each_absent_exchange_field_is_rejected_or_defaulted ... ok
+test array_records_and_their_lengths ... ok
+test truncation_and_corruption_never_pass ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/state_file_excess.rs (work/paired23/tasks/11358-B/abci/debug/deps/state_file_excess-03569930306e5ace)
+
+running 3 tests
+test bytes_outside_an_exact_root_are_not_excess_array_elements ... ok
+test child_errors_precede_the_outer_length_check ... ok
+test excess_reports_consumed_fields_without_reading_another_marker ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/state_file_forms.rs (work/paired23/tasks/11358-B/abci/debug/deps/state_file_forms-2695bf2e4f8a9145)
+
+running 3 tests
+test mutated_rows_are_refused ... ok
+test values_that_are_not_records_fail_as_in_115 ... ok
+test bin_records_are_byte_sequences ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/state_gas_auctions.rs (work/paired23/tasks/11358-B/abci/debug/deps/state_gas_auctions-63a54a0164db6581)
+
+running 4 tests
+test a_whole_state_file_yields_its_gas_auctions ... ok
+test focused_cases ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/state_guards.rs (work/paired23/tasks/11358-B/abci/debug/deps/state_guards-786ed1a08fc2353e)
+
+running 4 tests
+test bucket_millis_is_non_zero_and_extra_bin_bytes_are_ignored ... ok
+test a_whole_state_file_yields_its_guards ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/state_scalars.rs (work/paired23/tasks/11358-B/abci/debug/deps/state_scalars-7e0372a532c5a5f8)
+
+running 4 tests
+test codecs_differ_where_the_records_say ... ok
+test a_changed_record_is_caught ... ok
+test a_whole_state_file_yields_its_scalars ... ok
+test every_record_matches_the_interpreted_reader ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/state_times.rs (work/paired23/tasks/11358-B/abci/debug/deps/state_times-51b498b631d3b7ca)
+
+running 5 tests
+test range_checks_happen_while_scanning ... ok
+test a_whole_state_file_yields_its_times ... ok
+test a_changed_record_is_caught ... ok
+test the_checkpoint_clock_parser_agrees_on_every_text ... ok
+test every_record_matches_the_interpreted_reader ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Isolated file reader
+
+running 1 test
+test file_diagnostics_follow_the_innermost_incomplete_record ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+Linux cross-check
+    Checking node115-abci v0.1.0 (work/paired23/tasks/11358-B/probe/src/node115-abci)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 16s
+Paired run with named projection
+75314990e1a8726f3644bbab8d4ebab9e5ec8393f424d0b9a8b0cb8d7f52b34e  src/node115-abci/src/state.rs
+a7c61b71452ebbfe9333b1ea1a0bd86b398267fa00e77126a84b8c3131c0ebba  src/node115-abci/src/state/state_file.rs
+9b4d53e807fd9bdea1deceabd7e1966b9e2d9dc0472362627b6b7e33b16eb7f0  src/node115-abci/src/state/state_file_inputs.rs
+69b5d1999b693305906b65038e8a47d7e188bc7644e8c371c8a5c23f1fa168af  src/hl-node/src/abci_state_file.rs
+     Running tests/state_file_excess.rs (work/paired23/tasks/11358-B/combo-target/debug/deps/state_file_excess-9aff8a24c705e5b4)
+
+running 3 tests
+test child_errors_precede_the_outer_length_check ... ok
+test excess_reports_consumed_fields_without_reading_another_marker ... ok
+test bytes_outside_an_exact_root_are_not_excess_array_elements ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/state_file_inputs.rs (work/paired23/tasks/11358-B/combo-target/debug/deps/state_file_inputs-dba1f06beb3e8175)
+
+running 5 tests
+test projection_requires_one_object_and_map_records ... ok
+test unknown_is_not_nil_and_nil_is_not_zero ... ok
+test signed_zero_address_order_and_nested_context_keys_matter ... ok
+test corrupt_values_stop_projection ... ok
+test named_subtrees_match_the_independent_serialized_oracle ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 1 test
+test file_diagnostics_follow_the_innermost_incomplete_record ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+

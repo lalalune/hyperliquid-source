@@ -631,9 +631,11 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
         r#"{"jsonrpc":"2.0","id":10,"method":"eth_getBlockByNumber","params":["latest",false]}"#,
     )
     .expect("eth_getBlockByNumber");
-    // The state root is not a block hash: it would change for the same block.
-    assert!(block_rpc.body.contains(r#""number":"0x3""#), "{}", block_rpc.body);
-    assert!(!block_rpc.body.contains(&expected_root_hex));
+    // The checkpoint contains a local block digest but no EVM archive row.
+    assert_eq!(
+        block_rpc.body,
+        r#"{"jsonrpc":"2.0","id":10,"error":{"code":-32603,"message":"invalid block height: 3"}}"#
+    );
 
     let fee_hist = http_post(
         addr,
@@ -649,7 +651,10 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
         r#"{"jsonrpc":"2.0","id":12,"method":"eth_getLogs","params":[{}]}"#,
     )
     .expect("eth_getLogs");
-    assert!(logs.body.contains("\"result\":[]"));
+    assert_eq!(
+        logs.body,
+        r#"{"jsonrpc":"2.0","id":12,"error":{"code":-32602,"message":"invalid block range"}}"#
+    );
 
     let tx_unsent = http_post(
         addr,

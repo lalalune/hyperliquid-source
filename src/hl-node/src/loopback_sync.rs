@@ -52,6 +52,8 @@ use crate::engine::{MAX_CHECKPOINT_BYTES, NodeEngine, StrictConsensusHook, forma
 use crate::nv_state;
 use crate::peer_loopback::block_ranges;
 
+mod client_rpc;
+
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(2);
 /// Longest silence accepted from either side of a connection.
 const READ_TIMEOUT: Duration = Duration::from_secs(5);
@@ -125,14 +127,11 @@ fn blocks_in_range(
 }
 
 fn answer_rpc(
-    mut stream: FramedTcpStream,
+    request: GossipRpcRequest,
     engine: &SharedEngine,
     limits: &GossipLimits,
     ip: Ipv4Addr,
-) -> Result<(), String> {
-    let request: GossipRpcRequest = stream
-        .recv_limited_bincode(REQUEST_LIMIT)
-        .map_err(|e| e.to_string())?;
+) -> Result<Vec<u8>, String> {
     let reply = {
         let engine = engine.read().unwrap();
         match request {
@@ -155,7 +154,7 @@ fn answer_rpc(
             )),
         }
     };
-    stream.send_bincode(reply).map_err(|e| e.to_string())
+    encode_to_vec(reply, standard()).map_err(|e| e.to_string())
 }
 
 fn answer_greeting(mut stream: FramedTcpStream, engine: &SharedEngine) -> Result<(), String> {
@@ -331,11 +330,11 @@ pub fn serve(ip: Ipv4Addr, engine: &SharedEngine) -> Result<(), String> {
                     }
                     let _permit = permit;
                     if let Some(limits) = rpc {
-                        framed(stream, REQUEST_LIMIT).map_err(|e| e.to_string()).and_then(|s| {
+                        client_rpc::serve(stream, addr.port(), READ_TIMEOUT, |request| {
                             if has_stakes {
-                                answer_client_blocks_rpc(s, &engine, &limits, &peers, peer)
+                                answer_client_blocks_rpc(request, &engine, &limits, &peers, peer)
                             } else {
-                                answer_rpc(s, &engine, &limits, peer)
+                                answer_rpc(request, &engine, &limits, peer)
                             }
                         })
                     } else {
@@ -603,12 +602,15 @@ impl ClientBlocksServer {
                             let _ = thread::Builder::new().spawn(move || {
                                 let _permit = permit;
                                 if let Some(limits) = rpc {
-                                    framed(stream, REQUEST_LIMIT)
-                                        .map_err(|e| e.to_string())
-                                        .and_then(|s| {
+                                    client_rpc::serve(
+                                        stream,
+                                        gossip_addr.port(),
+                                        READ_TIMEOUT,
+                                        |request| {
                                             let peers = GossipRpc::default();
-                                            answer_client_blocks_rpc(s, &engine, &limits, &peers, peer)
-                                        })
+                                            answer_client_blocks_rpc(request, &engine, &limits, &peers, peer)
+                                        },
+                                    )
                                 } else {
                                     framed(stream, SMALL_MESSAGE)
                                         .map_err(|e| e.to_string())
@@ -658,15 +660,12 @@ pub fn serve_client_blocks(ip: Ipv4Addr, engine: &SharedEngine) -> Result<Client
 }
 
 fn answer_client_blocks_rpc(
-    mut stream: FramedTcpStream,
+    request: GossipRpcRequest,
     engine: &SharedEngine,
     limits: &GossipLimits,
     peers: &GossipRpc,
     ip: Ipv4Addr,
-) -> Result<(), String> {
-    let request: GossipRpcRequest = stream
-        .recv_limited_bincode(REQUEST_LIMIT)
-        .map_err(|e| e.to_string())?;
+) -> Result<Vec<u8>, String> {
     let body = {
         let engine = engine.read().unwrap();
         match request {
@@ -702,9 +701,7 @@ fn answer_client_blocks_rpc(
             }
         }
     };
-    stream
-        .send_bytes(&body, None, None)
-        .map_err(|e| e.to_string())
+    Ok(body)
 }
 
 fn dial_addr(addr: SocketAddrV4, limit: u64) -> Result<FramedTcpStream, String> {

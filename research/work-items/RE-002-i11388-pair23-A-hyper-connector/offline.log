@@ -1,0 +1,92 @@
+RE-002-i11388-pair23-A-hyper-connector, #11388
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Host Darwin arm64 Python 3.12.14 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Output excerpts with checkout paths omitted. See README.md for environment and replay.
+export CARGO_BUILD_JOBS=1
+
+$ cargo +1.95.0 test --manifest-path src/hyper-fork/Cargo.toml --offline --locked --features full --test connector
+warning: `hyper` (lib) generated 6 warnings (run `cargo fix --lib -p hyper` to apply 1 suggestion)
+Finished `test` profile [unoptimized + debuginfo] target(s) in 5m 16s
+running 4 tests
+test no_match_preserves_empty_dns_and_cloned_configuration ... ok
+test path_and_query_conflict_even_when_addresses_agree - should panic ... ok
+test resolution_failure_precedes_override_lookup ... ok
+test scheme_check_precedes_resolution ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hyper-tls-fork/Cargo.toml --test guard
+warning: `hyper` (lib) generated 10 warnings (run `cargo fix --lib -p hyper` to apply 1 suggestion)
+Finished `test` profile [unoptimized + debuginfo] target(s) in 6m 50s
+running 1 test
+test https_only_dispatch ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+$ python3 -B "$p/vectors.py"
+Excluded malformed or OOM control: override_v4_oom_triggers_alloc_error
+Excluded malformed or OOM control: no_override_sentinel_only
+Excluded malformed or OOM control: no_override_stops_at_sentinel
+Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 34s
+running 35 tests
+test budgets_and_override ... ok
+test dup_panic_among_four - should panic ... ok
+test dup_panic_empty_and_nonempty - should panic ... ok
+test dup_panic_prefix_and_full - should panic ... ok
+test dup_panic_two_substr - should panic ... ok
+test empty_family_with_timeout - should panic ... ok
+test empty_map ... ok
+test empty_pattern_matches ... ok
+test exact_match_v4 ... ok
+test exact_miss_same_len ... ok
+test five_entries_v6_hit ... ok
+test multi_entries_first ... ok
+test multi_entries_last ... ok
+test multi_entries_middle ... ok
+test multi_entries_miss ... ok
+test no_match_1 ... ok
+test no_match_2 ... ok
+test no_override_empty_dns ... ok
+test no_override_five_grows_vec ... ok
+test no_override_one_v4 ... ok
+test no_override_three_mixed ... ok
+test no_override_two_v4 ... ok
+test none_map ... ok
+test override_v4_ignores_empty_dns ... ok
+test override_v4_replaces_multi_dns ... ok
+test override_v6_loopback ... ok
+test override_v6_replaces_v4_dns ... ok
+test single_char_long_hit ... ok
+test single_char_short_hit ... ok
+test single_char_short_miss ... ok
+test substr_mid_v4 ... ok
+test substr_prefix_v4 ... ok
+test substr_suffix_v6 ... ok
+test utf8_substr_hit ... ok
+test utf8_substr_miss ... ok
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+$ RUSTFLAGS=-Csave-temps cargo +1.95.0 rustc --manifest-path "$p/probe/Cargo.toml" --offline --locked --release --target x86_64-unknown-linux-gnu
+warning: `hyper` (lib) generated 6 warnings (run `cargo fix --lib -p hyper` to apply 1 suggestion)
+Finished `release` profile [optimized] target(s) in 10m 26s
+
+$ touch "$p/probe/src/lib.rs" && RUSTFLAGS=-Csave-temps cargo +1.95.0 rustc --manifest-path "$p/probe/Cargo.toml" --offline --locked --release --target x86_64-unknown-linux-gnu
+warning: `hyper` (lib) generated 6 warnings (run `cargo fix --lib -p hyper` to apply 1 suggestion)
+Finished `release` profile [optimized] target(s) in 1m 50s
+
+$ cargo +1.95.0 check --target x86_64-unknown-linux-gnu --manifest-path src/hyper-tls-fork/Cargo.toml --locked --offline
+error: failed to run custom build command for `openssl-sys v0.9.118`
+pkg-config has not been configured to support cross-compilation.
+Install a sysroot for the target platform and configure it via
+$HOST = aarch64-apple-darwin
+$TARGET = x86_64-unknown-linux-gnu
+openssl-sys = 0.9.118
+
+$ python3 -B "$p/check.py" "$first" "$obj" > records.json
+Output preserved in records.json

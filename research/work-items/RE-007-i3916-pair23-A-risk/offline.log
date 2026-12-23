@@ -1,0 +1,32 @@
+$ python3 compare.py --crate "$c" --target-dir "$w/linux"
+RE-007-i3916-pair23-A-risk #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+verified 4 FDEs and 27 sites
+    Finished `release` profile [optimized] target(s) in 0.93s
+3 CGUs, two identical extractions: [('fold', 636), ('fold_with', 51), ('join', 1161), ('join', 1202), ('split', 811), ('with_producer', 268)]
+2 CGUs, two identical extractions: [('fold_with', 608), ('join', 1602), ('split', 661), ('with_producer', 260)]
+0/3 equal extents at fold, split and join. No byte masks or credit.
+$ cargo +1.95.0 fmt --check --manifest-path "$c/Cargo.toml"
+exit 0
+$ cargo +1.95.0 test --offline --locked --target-dir "$w/host" --manifest-path "$c/Cargo.toml" --test owned -- --test-threads=1
+running 3 tests
+test both_pricing_modes_preserve_order_and_exact_bits ... ok
+test invalid_indices_and_metadata_unwind_without_fallback ... ok
+test skips_precede_indexing_and_oracle_fallback_is_bit_preserving ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.57s
+
+$ python3 controls.py "$c" "$w/host"
+baseline passed
+local_skip rejected by both_pricing_modes_preserve_order_and_exact_bits, skips_precede_indexing_and_oracle_fallback_is_bit_preserving
+wrong_row rejected by both_pricing_modes_preserve_order_and_exact_bits
+wrong_reference rejected by both_pricing_modes_preserve_order_and_exact_bits, skips_precede_indexing_and_oracle_fallback_is_bit_preserving
+lost_bits rejected by both_pricing_modes_preserve_order_and_exact_bits, skips_precede_indexing_and_oracle_fallback_is_bit_preserving
+lost_premium rejected by both_pricing_modes_preserve_order_and_exact_bits
+$ cargo +1.95.0 test --offline --locked --features comparison --target-dir "$w/allocator" --manifest-path "$c/Cargo.toml" --test owned -- --test-threads=1
+running 3 tests
+test both_pricing_modes_preserve_order_and_exact_bits ... ok
+test invalid_indices_and_metadata_unwind_without_fallback ... ok
+test skips_precede_indexing_and_oracle_fallback_is_bit_preserving ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+

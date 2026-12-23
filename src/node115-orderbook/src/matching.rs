@@ -63,6 +63,13 @@ pub trait BookRiskOracle {
     /// Returns the user's current signed position (`*0x64e4e80` in `0x5911f6e`).
     fn signed_position(&self, user: &UserAddress) -> Szi;
 
+    /// The perp price check at #115 0x4488e00. Called once per crossing
+    /// level, then again at the original limit if a remainder can rest.
+    /// Oracles without a configured market band remain permissive.
+    fn perp_price_allowed(&self, _side: Side, _px: Px) -> bool {
+        true
+    }
+
     /// #115 0x23f56e0 and 0x23f57c5 quote the maker and taker with
     /// their own optional builders before each margin limit.
     fn max_trade_sz(
@@ -180,6 +187,8 @@ pub enum InsertError {
     /// No fill before a strict taker bound. The oracle exposes only the
     /// first limit, so the two raw rejection reasons cannot be distinguished.
     TakerLimit,
+    /// No fill before the perp price check failed (raw reason 19).
+    PriceBand,
     TooManyOpenOrders,
     OpenInterestCapExceeded,
     Slab(SlabError),
@@ -193,6 +202,8 @@ pub enum OrderStatus {
     IocRemainderCancelled { filled: Sz, cancelled: Sz },
     /// A strict taker bound closed the order after at least one fill.
     TakerLimit { filled: Sz, cancelled: Sz },
+    /// A later level or the resting limit failed the perp price check.
+    PriceBand { filled: Sz, cancelled: Sz },
 }
 
 /// Full outcome of `Book::insert_order`.
@@ -780,10 +791,24 @@ impl Book {
         let mut removals = Vec::new();
         let mut maker = self.best_order(opp_side).cloned();
         let mut taker_limited = false;
+        let mut checked_level = None;
+        let mut price_limited = false;
         while let Some(resting) = maker {
             let best_px = resting.limit_px;
             if !would_cross(req.side, req.limit_px, Some(best_px)) {
                 break;
+            }
+            // 0x5902edc precedes the level head lookup. With no fills,
+            // 0x590387a rejects before consuming any queued removals.
+            if self.kind == BookKind::Perp && checked_level != Some(best_px) {
+                if !risk.perp_price_allowed(req.side, best_px) {
+                    if fills.is_empty() {
+                        return Err(InsertError::PriceBand);
+                    }
+                    price_limited = true;
+                    break;
+                }
+                checked_level = Some(best_px);
             }
             maker = self.next_resting_order(&resting, false).cloned();
 
@@ -913,7 +938,27 @@ impl Book {
             return Err(InsertError::IocCancel);
         }
 
-        let mut status = if taker_limited {
+        // The resting check at 0x5903cfb follows the unlinks, even on
+        // a zero-fill rejection. A blocked sweep never retries the limit.
+        if self.kind == BookKind::Perp
+            && !price_limited
+            && !is_ioc
+            && !taker_limited
+            && !remaining.is_zero()
+            && !risk.perp_price_allowed(req.side, req.limit_px)
+        {
+            if fills.is_empty() {
+                return Err(InsertError::PriceBand);
+            }
+            price_limited = true;
+        }
+
+        let mut status = if price_limited {
+            OrderStatus::PriceBand {
+                filled: Sz(req.sz.raw() - remaining.raw()),
+                cancelled: remaining,
+            }
+        } else if taker_limited {
             OrderStatus::TakerLimit {
                 filled: Sz(req.sz.raw() - remaining.raw()),
                 cancelled: remaining,

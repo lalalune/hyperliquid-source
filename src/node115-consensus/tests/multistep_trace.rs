@@ -548,8 +548,18 @@ fn highest(vote: &HotStuffVoteState) -> QcSummary {
 
 #[test]
 fn multistep_traces_match_node115() {
-    let rows = table(TRACE);
-    assert_eq!(rows.len(), 412);
+    check_trace(TRACE, 412);
+}
+
+#[test]
+fn restricted_admission_and_commit_reclassification() {
+    let trace = include_str!("../../../research/work-items/RE-008-i3926-pair23-A-mempool/trace.tsv");
+    check_trace(trace, 23);
+}
+
+fn check_trace(trace: &str, count: usize) {
+    let rows = table(trace);
+    assert_eq!(rows.len(), count);
     let mut state: Option<(HotStuffVoteState, RoundState)> = None;
     let mut labels: BTreeMap<[u8; 32], String> = BTreeMap::new();
     // Trace I: the Keccak-256 key of each transaction add_tx saw, and those it sent on its channel.
@@ -722,6 +732,10 @@ fn multistep_traces_match_node115() {
                 }
             }
             "committed" => vote.committed_round = num(row["input"]),
+            "restricted" => {
+                vote.restricted_broadcasters.insert(broadcaster(row["input"]));
+                vote.broadcaster_fast_path = None;
+            }
             "allow" => {
                 for name in row["input"].split(',') {
                     vote.allowed_broadcasters.insert(broadcaster(name));
@@ -762,6 +776,7 @@ fn multistep_traces_match_node115() {
                             // The aux word +0x40 is the weight 0x2e215f0 stores (trace I).
                             weight: num(f[2]),
                             fast_path: None,
+                            secondary_eligible: false,
                         },
                     );
                 }
@@ -1036,7 +1051,7 @@ fn multistep_traces_match_node115() {
         assert_eq!(row["batches"], batch_view(vote, &labels, &sent), "{id}: batch state");
         checked += 1;
     }
-    assert_eq!(checked, 412);
+    assert_eq!(checked, count);
 }
 
 /// verify.py `tx_bytes`: the label, then '/' up to the size.
@@ -1059,6 +1074,7 @@ fn actions(text: &str) -> Vec<TxAction> {
             let (kind, count) = item.split_once('x').unwrap_or((item, "0"));
             TxAction {
                 kind: u64::from_str_radix(kind, 16).unwrap(),
+                subtype: 0,
                 list_len: num(count),
                 word_38: 0,
             }

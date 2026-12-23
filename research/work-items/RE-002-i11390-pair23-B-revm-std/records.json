@@ -1,0 +1,1097 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "bodies_sha256": "f5489392032084d97b05aa95bc183299793955f8bfe3c6cd6f0663508e5433b4",
+  "records": [
+    {
+      "start": 43708256,
+      "end": 43709022,
+      "fde_va": "0x116123c",
+      "lsda_va": "0x248b30",
+      "target_body_sha256": "afbedd23f819590d394f82aeb7c01a973700664b2f8aa800b5264d01e7e92aa6",
+      "source_symbol": "_ZN3std11collections4hash3map18Entry$LT$K$C$V$GT$10or_default17h4f3e572c70a23dc8E",
+      "source_offset": 0,
+      "source_body_sha256": "8c0dcfb00bfad149086667ae4ef3d5855ea0cbb7a5c63e18b93222f9e5ad3ed7",
+      "relocations": [
+        {
+          "offset": 51,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 115,
+          "width": 4,
+          "kind": 2,
+          "addend": 12
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "kind": 23,
+          "addend": 0
+        },
+        {
+          "offset": 175,
+          "width": 4,
+          "kind": 23,
+          "addend": 0
+        },
+        {
+          "offset": 201,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 2,
+          "addend": 12
+        },
+        {
+          "offset": 326,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 581,
+          "width": 4,
+          "kind": 2,
+          "addend": -5
+        },
+        {
+          "offset": 663,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 668,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 694,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 748,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 756,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 762,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "symbols": [
+        "_ZN13revm_bytecode8bytecode8Bytecode11default_ref7DEFAULT17ha607be4853504197E",
+        ".Lanon.f1ea6f2e8407ec689b4594a11657a1ee.0",
+        ".Lanon.f1ea6f2e8407ec689b4594a11657a1ee.0",
+        "_ZN8foldhash4seed19gen_per_hasher_seed25PER_HASHER_NONDETERMINISM29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17h1aaa36fda98cf192E.llvm.11623905257209581416",
+        "_ZN8foldhash4seed19gen_per_hasher_seed25PER_HASHER_NONDETERMINISM29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17h1aaa36fda98cf192E.llvm.11623905257209581416",
+        "_ZN8foldhash4seed6global19GLOBAL_SEED_STORAGE17h0f6ba52ccd54eb19E",
+        ".data.rel.ro..Lanon.f1ea6f2e8407ec689b4594a11657a1ee.2",
+        ".data.rel.ro..Lanon.f1ea6f2e8407ec689b4594a11657a1ee.2",
+        ".LCPI4_0",
+        "_ZN13revm_bytecode8bytecode8Bytecode11default_ref7DEFAULT17ha607be4853504197E",
+        "_ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17hb877447ea88c7ce1E",
+        "_ZN8foldhash4seed6global10GlobalSeed9init_slow17h77ab1f518a296054E",
+        "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h1f7a7f950be285b9E",
+        "_Unwind_Resume",
+        "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+      ],
+      "lsda": "ff9b1d011600af050000af050bd40500e70509f80501f0050e00007f0000000000000000",
+      "target_referents": {
+        "51": "0x64e6c78",
+        "103": "0x4585a0",
+        "115": "0x4585b0",
+        "152": "-0x578",
+        "175": "-0x578",
+        "201": "0x64dfa78",
+        "314": "0x6441bd8",
+        "326": "0x6441bc8",
+        "581": "0x450790",
+        "663": "0x64e6c78",
+        "668": "0x22f39c5",
+        "694": "0x64e22e8",
+        "748": "0x64e4fa8",
+        "756": "0x63f0a50",
+        "762": "0x64df4c0"
+      },
+      "old_id": "node115-i3929-hse2-29aef60",
+      "before": {
+        "raw_equal_bytes": 691,
+        "raw_difference_offsets": [
+          51,
+          52,
+          53,
+          54,
+          103,
+          104,
+          105,
+          106,
+          115,
+          116,
+          117,
+          118,
+          152,
+          153,
+          154,
+          155,
+          175,
+          176,
+          177,
+          178,
+          201,
+          202,
+          203,
+          204,
+          294,
+          295,
+          296,
+          297,
+          298,
+          299,
+          300,
+          301,
+          302,
+          303,
+          306,
+          307,
+          308,
+          309,
+          310,
+          314,
+          315,
+          316,
+          317,
+          326,
+          327,
+          328,
+          329,
+          581,
+          582,
+          583,
+          584,
+          663,
+          664,
+          665,
+          666,
+          668,
+          669,
+          670,
+          671,
+          694,
+          695,
+          696,
+          697,
+          748,
+          749,
+          750,
+          751,
+          756,
+          757,
+          758,
+          759,
+          762,
+          763,
+          764,
+          765
+        ],
+        "equal_non_relocation_bytes": 691,
+        "non_relocation_bytes": 706,
+        "non_relocation_difference_offsets": [
+          294,
+          295,
+          296,
+          297,
+          298,
+          299,
+          300,
+          301,
+          302,
+          303,
+          306,
+          307,
+          308,
+          309,
+          310
+        ],
+        "relocation_qualified": false,
+        "differing_non_relocation_bytes": [
+          [
+            294,
+            139,
+            15
+          ],
+          [
+            295,
+            68,
+            40
+          ],
+          [
+            296,
+            36,
+            68
+          ],
+          [
+            297,
+            112,
+            36
+          ],
+          [
+            298,
+            137,
+            96
+          ],
+          [
+            299,
+            68,
+            15
+          ],
+          [
+            300,
+            36,
+            41
+          ],
+          [
+            301,
+            16,
+            4
+          ],
+          [
+            302,
+            15,
+            36
+          ],
+          [
+            303,
+            40,
+            139
+          ],
+          [
+            306,
+            96,
+            112
+          ],
+          [
+            307,
+            15,
+            137
+          ],
+          [
+            308,
+            41,
+            68
+          ],
+          [
+            309,
+            4,
+            36
+          ],
+          [
+            310,
+            36,
+            16
+          ]
+        ]
+      },
+      "after": {
+        "raw_equal_bytes": 706,
+        "raw_difference_offsets": [
+          51,
+          52,
+          53,
+          54,
+          103,
+          104,
+          105,
+          106,
+          115,
+          116,
+          117,
+          118,
+          152,
+          153,
+          154,
+          155,
+          175,
+          176,
+          177,
+          178,
+          201,
+          202,
+          203,
+          204,
+          314,
+          315,
+          316,
+          317,
+          326,
+          327,
+          328,
+          329,
+          581,
+          582,
+          583,
+          584,
+          663,
+          664,
+          665,
+          666,
+          668,
+          669,
+          670,
+          671,
+          694,
+          695,
+          696,
+          697,
+          748,
+          749,
+          750,
+          751,
+          756,
+          757,
+          758,
+          759,
+          762,
+          763,
+          764,
+          765
+        ],
+        "equal_non_relocation_bytes": 706,
+        "non_relocation_bytes": 706,
+        "non_relocation_difference_offsets": [],
+        "relocation_qualified": true,
+        "differing_non_relocation_bytes": []
+      }
+    },
+    {
+      "start": 36647264,
+      "end": 36647799,
+      "fde_va": "0x10efc24",
+      "lsda_va": "0x20c460",
+      "target_body_sha256": "220dc3b0bd0e501946d8866d46010be41c18e45421af0d2d9e19877821c237d0",
+      "source_symbol": "_ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17hef763f307f824f1eE.llvm.3091307801767312508",
+      "source_offset": 766,
+      "source_body_sha256": "9a70b1f711a461b2ce601d045bb324550ddebdf4c384825b31125e73d97d06b6",
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 46,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 2,
+          "addend": 12
+        },
+        {
+          "offset": 99,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 268,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 375,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 381,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 404,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 425,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 478,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 485,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 496,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 504,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 517,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 525,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 531,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "symbols": [
+        ".data.rel.ro..Lanon.0b06982ebd21abe0a925c91c5c3aee59.1",
+        ".Lanon.0b06982ebd21abe0a925c91c5c3aee59.0",
+        ".Lanon.0b06982ebd21abe0a925c91c5c3aee59.2",
+        ".Lanon.0b06982ebd21abe0a925c91c5c3aee59.2",
+        "_rjem_je_malloc",
+        ".data.rel.ro..Lanon.0b06982ebd21abe0a925c91c5c3aee59.8",
+        "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+        ".text.unlikely._ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17hb4b49ca88d51aea3E",
+        "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+        ".rodata..Lanon.0b06982ebd21abe0a925c91c5c3aee59.11",
+        ".data.rel.ro..Lanon.0b06982ebd21abe0a925c91c5c3aee59.13",
+        "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+        "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+        ".text._ZN4core3ptr88drop_in_place$LT$alloc..sync..ArcInner$LT$revm_bytecode..bytecode..BytecodeInner$GT$$GT$17h7bc02c2579ae02bdE",
+        "_Unwind_Resume",
+        "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+      ],
+      "lsda": "ff9b2901220081030000810317af03009d0310fc0300d30321f60301ff030a91040189040e00007f0000000000000000",
+      "target_referents": {
+        "35": "0x642cd68",
+        "46": "0x4376fd",
+        "87": "0x4585b0",
+        "99": "0x4585a0",
+        "268": "0x64df480",
+        "375": "0x642d640",
+        "381": "0x64df830",
+        "404": "0x22f38ea",
+        "425": "0x64df490",
+        "478": "0x5eb26c",
+        "485": "0x642de88",
+        "496": "0x64df6b8",
+        "504": "0x64df4c0",
+        "517": "0x2312bb0",
+        "525": "0x63f0a50",
+        "531": "0x64df4c0"
+      },
+      "old_id": "node115-i3929-hse2-22f3160",
+      "before": {
+        "raw_equal_bytes": 446,
+        "raw_difference_offsets": [
+          35,
+          36,
+          37,
+          38,
+          46,
+          47,
+          48,
+          49,
+          87,
+          88,
+          89,
+          90,
+          99,
+          100,
+          101,
+          102,
+          236,
+          237,
+          238,
+          239,
+          240,
+          241,
+          242,
+          243,
+          244,
+          245,
+          246,
+          248,
+          253,
+          254,
+          255,
+          256,
+          257,
+          258,
+          259,
+          260,
+          268,
+          269,
+          270,
+          271,
+          375,
+          376,
+          377,
+          378,
+          381,
+          382,
+          383,
+          384,
+          404,
+          405,
+          425,
+          426,
+          427,
+          428,
+          455,
+          457,
+          458,
+          459,
+          460,
+          461,
+          464,
+          466,
+          478,
+          479,
+          480,
+          481,
+          485,
+          486,
+          487,
+          488,
+          496,
+          497,
+          498,
+          499,
+          504,
+          505,
+          506,
+          507,
+          517,
+          518,
+          519,
+          525,
+          526,
+          527,
+          528,
+          531,
+          532,
+          533,
+          534
+        ],
+        "equal_non_relocation_bytes": 443,
+        "non_relocation_bytes": 471,
+        "non_relocation_difference_offsets": [
+          236,
+          237,
+          238,
+          239,
+          240,
+          241,
+          242,
+          243,
+          244,
+          245,
+          246,
+          248,
+          253,
+          254,
+          255,
+          256,
+          257,
+          258,
+          259,
+          260,
+          455,
+          457,
+          458,
+          459,
+          460,
+          461,
+          464,
+          466
+        ],
+        "relocation_qualified": false,
+        "differing_non_relocation_bytes": [
+          [
+            236,
+            72,
+            15
+          ],
+          [
+            237,
+            199,
+            87
+          ],
+          [
+            238,
+            68,
+            192
+          ],
+          [
+            239,
+            36,
+            15
+          ],
+          [
+            240,
+            112,
+            17
+          ],
+          [
+            241,
+            0,
+            68
+          ],
+          [
+            242,
+            0,
+            36
+          ],
+          [
+            243,
+            0,
+            64
+          ],
+          [
+            244,
+            0,
+            72
+          ],
+          [
+            245,
+            198,
+            199
+          ],
+          [
+            246,
+            132,
+            68
+          ],
+          [
+            248,
+            156,
+            112
+          ],
+          [
+            253,
+            15,
+            198
+          ],
+          [
+            254,
+            87,
+            132
+          ],
+          [
+            255,
+            192,
+            36
+          ],
+          [
+            256,
+            15,
+            156
+          ],
+          [
+            257,
+            17,
+            0
+          ],
+          [
+            258,
+            68,
+            0
+          ],
+          [
+            259,
+            36,
+            0
+          ],
+          [
+            260,
+            64,
+            0
+          ],
+          [
+            455,
+            4,
+            84
+          ],
+          [
+            457,
+            72,
+            16
+          ],
+          [
+            458,
+            139,
+            72
+          ],
+          [
+            459,
+            116,
+            139
+          ],
+          [
+            460,
+            36,
+            4
+          ],
+          [
+            461,
+            8,
+            36
+          ],
+          [
+            464,
+            84,
+            116
+          ],
+          [
+            466,
+            16,
+            8
+          ]
+        ]
+      },
+      "after": {
+        "raw_equal_bytes": 454,
+        "raw_difference_offsets": [
+          35,
+          36,
+          37,
+          38,
+          46,
+          47,
+          48,
+          49,
+          87,
+          88,
+          89,
+          90,
+          99,
+          100,
+          101,
+          102,
+          236,
+          237,
+          238,
+          239,
+          240,
+          241,
+          242,
+          243,
+          244,
+          245,
+          246,
+          248,
+          253,
+          254,
+          255,
+          256,
+          257,
+          258,
+          259,
+          260,
+          268,
+          269,
+          270,
+          271,
+          375,
+          376,
+          377,
+          378,
+          381,
+          382,
+          383,
+          384,
+          404,
+          405,
+          425,
+          426,
+          427,
+          428,
+          478,
+          479,
+          480,
+          481,
+          485,
+          486,
+          487,
+          488,
+          496,
+          497,
+          498,
+          499,
+          504,
+          505,
+          506,
+          507,
+          517,
+          518,
+          519,
+          525,
+          526,
+          527,
+          528,
+          531,
+          532,
+          533,
+          534
+        ],
+        "equal_non_relocation_bytes": 451,
+        "non_relocation_bytes": 471,
+        "non_relocation_difference_offsets": [
+          236,
+          237,
+          238,
+          239,
+          240,
+          241,
+          242,
+          243,
+          244,
+          245,
+          246,
+          248,
+          253,
+          254,
+          255,
+          256,
+          257,
+          258,
+          259,
+          260
+        ],
+        "relocation_qualified": false,
+        "differing_non_relocation_bytes": [
+          [
+            236,
+            72,
+            15
+          ],
+          [
+            237,
+            199,
+            87
+          ],
+          [
+            238,
+            68,
+            192
+          ],
+          [
+            239,
+            36,
+            15
+          ],
+          [
+            240,
+            112,
+            17
+          ],
+          [
+            241,
+            0,
+            68
+          ],
+          [
+            242,
+            0,
+            36
+          ],
+          [
+            243,
+            0,
+            64
+          ],
+          [
+            244,
+            0,
+            72
+          ],
+          [
+            245,
+            198,
+            199
+          ],
+          [
+            246,
+            132,
+            68
+          ],
+          [
+            248,
+            156,
+            112
+          ],
+          [
+            253,
+            15,
+            198
+          ],
+          [
+            254,
+            87,
+            132
+          ],
+          [
+            255,
+            192,
+            36
+          ],
+          [
+            256,
+            15,
+            156
+          ],
+          [
+            257,
+            17,
+            0
+          ],
+          [
+            258,
+            68,
+            0
+          ],
+          [
+            259,
+            36,
+            0
+          ],
+          [
+            260,
+            64,
+            0
+          ]
+        ]
+      }
+    }
+  ],
+  "edges": [
+    [
+      "0x22f3160",
+      "0x22f32f3",
+      "e8f2050000",
+      "call",
+      "0x22f38ea"
+    ],
+    [
+      "0x22f3160",
+      "0x22f3364",
+      "e847f80100",
+      "call",
+      "0x2312bb0"
+    ],
+    [
+      "0x22f39c5",
+      "0x22f39ee",
+      "488d0dab9b1304",
+      "lea",
+      "0x642d5a0"
+    ],
+    [
+      "0x22f39c5",
+      "0x22f39ff",
+      "ff15ebbf1e04",
+      "call",
+      "0x64df9f0"
+    ],
+    [
+      "0x22f9380",
+      "0x22f938b",
+      "e8d09dffff",
+      "call",
+      "0x22f3160"
+    ],
+    [
+      "0x2950340",
+      "0x295088e",
+      "e8cde60500",
+      "call",
+      "0x29aef60"
+    ],
+    [
+      "0x2950340",
+      "0x2950bdb",
+      "e880e30500",
+      "call",
+      "0x29aef60"
+    ],
+    [
+      "0x29aef60",
+      "0x29af1fb",
+      "e8c54794ff",
+      "call",
+      "0x22f39c5"
+    ]
+  ],
+  "relative": {
+    "0x64e6c78": "0x64fdfc0",
+    "0x64dfa78": "0x64ffe90",
+    "0x64e22e8": "0x1770b40",
+    "0x64e4fa8": "0x5bde820",
+    "0x64df4c0": "0x1680cab",
+    "0x64df480": "0x6355830",
+    "0x64df830": "0x1680c10",
+    "0x64df490": "0x141e251",
+    "0x64df6b8": "0x1680e80",
+    "0x64df9f0": "0x5c87d50",
+    "0x642d5b8": "0x22f9380",
+    "0x642d5c0": "0x22f3160",
+    "0x6441bc8": "0x450150",
+    "0x642cd68": "0x231e0f0",
+    "0x642cd70": "0x161be20",
+    "0x642cd78": "0x161bd80",
+    "0x642cd80": "0x231e110",
+    "0x642cd88": "0x231e0e0"
+  }
+}

@@ -1,0 +1,40 @@
+RE-004-i3908-pair23-A-spot
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Darwin 25.6.0 arm64, rustc 1.95.0 (59807616e 2026-04-14), CARGO_BUILD_JOBS=1
+Isolated src/node115-assets copy. Local roots and target directory replaced by <src> and <build>.
+698cbdf3bc82b1530f77b543b3440cdfa30389236d60f4f91cf56c7b5691c585  Cargo.lock
+78cba852d329ad1022c6f63e0759e5fdb5bfe3d7b2bf9c5099a9a484538df2b7  src/lib.rs
+b43152a4c343beff258e025837f53f5d4515a6ada439f8ab0462a95ea22fb727  src/spot_fee.rs
+28e9175c8097b56c8c8ed1b342f76e3b62690dbbb3bd2902b6fd279c61bf92f0  tests/spot_fee_115.rs
+
+cargo +1.95.0 test --test spot_fee_115 --manifest-path <src>/node115-assets/Cargo.toml --locked --offline --target-dir <build>
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 20.11s
+     Running tests/spot_fee_115.rs (<build>/debug/deps/spot_fee_115-996b3f7ffa6a3850)
+test compare_fee_sources_to_node_115 ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo +1.95.0 test --release --test spot_fee_115 --manifest-path <src>/node115-assets/Cargo.toml --locked --offline --target-dir <build>
+    Finished `release` profile [optimized] target(s) in 1m 06s
+     Running tests/spot_fee_115.rs (<build>/release/deps/spot_fee_115-ed31bee41f7e15f8)
+test compare_fee_sources_to_node_115 ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+cargo +1.95.0 check --target x86_64-unknown-linux-gnu --manifest-path <src>/node115-assets/Cargo.toml --locked --offline --target-dir <build>
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.73s
+
+cargo +1.95.0 clippy --no-deps --test spot_fee_115 --manifest-path <src>/node115-assets/Cargo.toml --locked --offline --target-dir <build>
+warning: redundant field names in struct initialization
+  --> src/pdi_collect.rs:15:33
+warning: manual implementation of `.is_multiple_of()`
+  --> src/perp_grid.rs:31:22
+warning: manual implementation of `.is_multiple_of()`
+  --> src/perp_grid.rs:57:12
+warning: manual implementation of `.is_multiple_of()`
+  --> src/perp_notional/tier.rs:75:16
+warning: this `if` statement can be collapsed
+  --> src/perp_notional.rs:68:9
+warning: this seems like a manual implementation of the non-exhaustive pattern
+  --> src/perp_notional/native.rs:5:1
+  --> src/perp_notional/native.rs:7:5
+warning: `node115-assets` (lib) generated 6 warnings (run `cargo clippy --fix --lib -p node115-assets -- --no-deps` to apply 5 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 22.44s

@@ -1,7 +1,13 @@
-//! Node #115 `AbciEngine::apply_block` core body (`0x5a04e40..0x5a065f8`, 6,072 B).
+//! Node #115 `AbciEngine::apply_block` (`0x5a04e40` and sampled copy `0x5a06600`).
 //!
 //! Independently authored from offline `#115` machine-code emulation in
-//! `research/work-items/RE-009-i3923-apply-block-emulation-115`.
+//! `research/work-items/RE-009-i3923-apply-block-emulation-115` and
+//! `research/work-items/RE-009-i3923-pair23-A-sampled-apply`.
+//! State fields are logical values. The sampled copy reads the feature
+//! byte at +0x170a and optional freeze height at +0x1c58, versus +0xb9a
+//! and +0x10e8 in the first copy. In both, the historical fixture names
+//! `raw_history` and `digest_history` refer to +0x3e0 (linked L1 history)
+//! and +0x400 (local ABCI roots), respectively.
 
 use std::collections::BTreeMap;
 
@@ -341,11 +347,50 @@ pub enum ApplyBlockPanic115 {
     },
 }
 
-/// Ordered side-effect trace corresponding 1-for-1 to `#115` `0x5a04e40` callee calls.
+/// The four ESI discriminants passed to 0x5b2a130 by the sampled copy.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u8)]
+pub enum ApplyBlockStep115 {
+    BeginBlock = 1,
+    DeliverSignedActions = 2,
+    EndBlock = 3,
+    Commit = 4,
+}
+
+/// Entry clock words at rsp+0x1b8 and rsp+0x1c0. The sampler refreshes
+/// these same words for the next observed step.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct StepCheckpoint115 {
+    pub seconds: u64,
+    pub nanos: u32,
+}
+
+/// A missing sampler is a distinct niche from the action vector sentinel.
+pub const ABSENT_STEP_SAMPLER: u64 = (1 << 63) + 1;
+
+/// Additional calls at 0x5a06600. The common hooks in this copy stand for
+/// 0x5483f50 (begin), 0x54864a0 (actions), 0x5486720 (end), 0x5a08720
+/// (post-apply) and 0x4e46e40 (diagnostic save).
+pub trait SampledApplyBlockHooks115: ApplyBlockHooks115 {
+    fn entry_clock(&mut self, clock_id: u32) -> StepCheckpoint115;
+
+    /// Re-read the word at state + 0x12a0 after each completed phase.
+    fn sampler_word(&self) -> u64;
+
+    /// 0x5b2a130 receives the tag and a pointer to the running checkpoint.
+    fn sample_step(&mut self, step: ApplyBlockStep115, checkpoint: &mut StepCheckpoint115);
+}
+
+/// Ordered effects at the reconstructed call boundaries.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum ApplyBlockCallEvent115 {
     /// `0x5c842e0(1)`: entry monotonic clock sample.
     EntryClock { clock_id: u32 },
+    /// Sampler argument values on entry, before it replaces the clock words.
+    SampleStep {
+        step: ApplyBlockStep115,
+        checkpoint: StepCheckpoint115,
+    },
     /// `0x150bfd0`: TLS block-depth increment (`before -> after`).
     TlsDepthInc { before: u64, after: u64 },
     /// `0x5483850`: `begin_block`.
@@ -568,6 +613,31 @@ pub fn apply_block_115<H: ApplyBlockHooks115>(
     input: &ApplyBlockInput115,
     hooks: &mut H,
 ) -> ApplyBlockOutcome115 {
+    apply_block_inner(engine, input, hooks, |_, _, _| {})
+}
+
+/// Sampled copy at 0x5a06600. The entry clock precedes even a failed
+/// guard. Each reached step checks the current sampler independently.
+pub fn apply_block_sampled_115<H: SampledApplyBlockHooks115>(
+    engine: &mut ApplyBlockEngine115,
+    input: &ApplyBlockInput115,
+    hooks: &mut H,
+) -> ApplyBlockOutcome115 {
+    let mut checkpoint = hooks.entry_clock(1);
+    apply_block_inner(engine, input, hooks, |hooks, step, events| {
+        if hooks.sampler_word() != ABSENT_STEP_SAMPLER {
+            events.push(ApplyBlockCallEvent115::SampleStep { step, checkpoint });
+            hooks.sample_step(step, &mut checkpoint);
+        }
+    })
+}
+
+fn apply_block_inner<H: ApplyBlockHooks115>(
+    engine: &mut ApplyBlockEngine115,
+    input: &ApplyBlockInput115,
+    hooks: &mut H,
+    mut on_step: impl FnMut(&mut H, ApplyBlockStep115, &mut Vec<ApplyBlockCallEvent115>),
+) -> ApplyBlockOutcome115 {
     let mut events = Vec::new();
 
     // Stage 0: Entry monotonic clock sample (0x5a04e5f: mov edi, 1; call 0x5c842e0).
@@ -657,6 +727,7 @@ pub fn apply_block_115<H: ApplyBlockHooks115>(
     });
     let begin_block_out =
         hooks.begin_block(engine, input.clock_words, input.round, begin_is_replay);
+    on_step(hooks, ApplyBlockStep115::BeginBlock, &mut events);
 
     // Stage 3: Pre-allocate vec_a (n << 5) & vec_b (n * 40), zip header/payload rows (0x5a04fee..0x5a052f2).
     let action_count = input.header_action_count;
@@ -708,6 +779,7 @@ pub fn apply_block_115<H: ApplyBlockHooks115>(
         inputs: vec_a.clone(),
     });
     let action_result_len = hooks.apply_actions(&vec_a);
+    on_step(hooks, ApplyBlockStep115::DeliverSignedActions, &mut events);
 
     // Stage 4: Zip vec_b with action results, accumulate into map_c, call after_actions (0x5a052f2..0x5a05596).
     events.push(ApplyBlockCallEvent115::ZipActionResults {
@@ -762,6 +834,7 @@ pub fn apply_block_115<H: ApplyBlockHooks115>(
         engine.tls_block_depth = after;
         events.push(ApplyBlockCallEvent115::TlsDepthDec { before, after });
     }
+    on_step(hooks, ApplyBlockStep115::EndBlock, &mut events);
 
     // Stage 6: Replay-mode height assertion vs normal quorum/digest/prune (0x5a055de..0x5a05fc1).
     let post_end_height = engine.state_height;
@@ -938,6 +1011,7 @@ pub fn apply_block_115<H: ApplyBlockHooks115>(
     events.push(ApplyBlockCallEvent115::PostApplyBlock);
     let post_apply_out = hooks.post_apply_block(engine);
     let freeze_changed = initial_freeze != engine.freeze_height;
+    on_step(hooks, ApplyBlockStep115::Commit, &mut events);
 
     ApplyBlockOutcome115 {
         result: Ok(ApplyBlockReturn115 {

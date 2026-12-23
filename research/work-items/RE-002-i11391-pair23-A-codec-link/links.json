@@ -1,0 +1,737 @@
+{
+  "archives": {
+    "libz-sys": [
+      "1.1.22",
+      "8b70e7a7df205e92a1a4cd9aaae7898dac0aa555503cc0a649494d0d60e7651d"
+    ],
+    "lz4-sys": [
+      "1.9.4",
+      "57d27b317e207b10f69f5e75494119e391a96f48861ae870d1da6edac98ca900"
+    ],
+    "zstd-sys": [
+      "2.0.13+zstd.1.5.6",
+      "38ff0f21cfee8f97d94cef41359e0c89aa6113028ab0291aa8ca0038995a95aa"
+    ]
+  },
+  "builds": [
+    {
+      "headers": {
+        "lz4hc.h": "e43824e8a9ba16f54100c4ccbccfa5782a858ca9ab83c48aac303fea3e76e21e",
+        "zlib.h": "2c404dcaa08709c2a129aea18f3dad4fb5acc5cb52ef12b6223bf8e78c195801",
+        "zstd.h": "cad5fadfeea9087daa99d72e9533810dc2dd7b96c6cf5efc4b4be0b49a307af2"
+      },
+      "objects": {
+        "full.o": "ba7c48af8aec1111d4ba4c5a44fd66cf52ef86cbd840f9c86f8980049df20660",
+        "inflate.o": "6bace198ee33b2bc151d99c575dc4a986493d115d74c515324da97661703d40d",
+        "lz4.o": "21c6ab4b76ab0b66e0a0c8ef3c5a4f9b52d30f9982cb83080e84209f2a5cab56",
+        "lz4hc.o": "e280de29fc25138cd60bb5d67bc8ab9d096aca7285a1a84c45442e4892c3027e",
+        "none.o": "52e24e639d5321cdcecf4e2e55c2a88425c784645d7f81563496e48ccfc8442f",
+        "probe.o": "56b18972acb49f110d27c944a1ff11f79277bc9284a84d925a440a2f7eda2263",
+        "return.o": "0619ee6f134444d8b988f0a66498a9de159e8ffed70b1c9a98afccb87106e12a",
+        "zstd_common.o": "934202ea81faf3d79b42fdef0e7c0a094a6991cd73dc49af1ca8bccbfdca7cb0",
+        "zutil.o": "ba85fd093eddc09b1309177f96c20231ddccf28c84acd93ed4723af791390755"
+      },
+      "sources": {
+        "inflate.c": "c91ab7595ba8ef11030af76a614fc3138d0ec4cf995f171a9f435e19b1e6d7bc",
+        "lz4.c": "9396f7de527bc8435de9c7569fb7998e56545a84b4f3c2d808c0235c01774539",
+        "lz4hc.c": "126cafafdb91767e6e55238298a910903851b35b2cee27ce80ae2280469ee232",
+        "probe.c": "010c9bc2c7bd2cb98c72e1e501ecfeca014cf54354cd5d1b685b60c935c9d17d",
+        "zstd_common.c": "e85829d25434d841c96491bc9d8bb2d73c0ee80319e3d59e9ca6e2951d9592cf",
+        "zutil.c": "c195fe0ff472545b231542ab6a633a97117710cea64f98c5d468775ed89eff55"
+      }
+    },
+    {
+      "headers": {
+        "lz4hc.h": "6bc1efeb79571807da2ca084809de1760e0cd87064e40eccf9624d95088dce7d",
+        "zlib.h": "8a5579af72ea4f427ff00a4150f0ccb3fc5c1e4379f726e101133b1ab9fc600c",
+        "zstd.h": "4fab9cf39160cd15fbd9fbc2fd637ee300002fa70e307f85e8a7e45c1e057906"
+      },
+      "objects": {
+        "full.o": "b95601aeab624c818da4e4908ac9ae5761b48d7bdf5233f2d6913f35360b7ea2",
+        "inflate.o": "95c18f45fa564329030367d467a06d40aeeba06c7dbfb3fedf6a1cecf3bb464e",
+        "lz4.o": "cf4866dbbfc3596a3c1d9e64d9efcf7b36bd8d70615be66ad6561e20378c17a3",
+        "lz4hc.o": "2c9d1e42a33372b2c60f16844e82726d6a1c39c57c24ebb0290a163a53e96aac",
+        "none.o": "abd383a59f1990d8ec0e431922a13c507354aa76d3ff9ca2ac03795c4744ea13",
+        "probe.o": "8f98ad83964959b2dd8eee5d50a4d16a6d001f3b97644e08b7e9ace5f20b7adb",
+        "return.o": "e0a4b9338038671cd606867a20457c8382f9dd7b61727960cddbfa8350585406",
+        "zstd_common.o": "f040f3afb12556bde7891bbdfa5e63a118887ffadec3e1f0dcaedd496060b36d",
+        "zutil.o": "8aa2d1ea23e463c1a4cf52110740edfa8242b02ba437d4ce0138c3a62aa911c5"
+      },
+      "sources": {
+        "inflate.c": "34c998ce0037c0537c04b03b276f680b945f9b2c9d1e01b287605bd6879f7fd2",
+        "lz4.c": "b6a85fd8f9be0fedb568abd1338719b23b999583ccda6f3404d5ae11e4ce7b8e",
+        "lz4hc.c": "bca2cf3a014b21919da4fa92db5adbfbfc9aee2f0938107885a3a8f49a750aa8",
+        "probe.c": "010c9bc2c7bd2cb98c72e1e501ecfeca014cf54354cd5d1b685b60c935c9d17d",
+        "zstd_common.c": "f49eb8023a90d3de925373bd9ee0d36ed46b26c529840b64220397446cd73795",
+        "zutil.c": "8ced40d8c88588811edd2bdb35b7439983d5e1f8e9e32b8a3b244731f3c317b7"
+      }
+    }
+  ],
+  "inputs": {
+    "alternate": {
+      "hl-node": [
+        "0.1.0",
+        []
+      ],
+      "librocksdb-sys": [
+        "0.11.0+8.1.1",
+        [
+          "bzip2",
+          "bzip2-sys",
+          "default",
+          "libz-sys",
+          "lz4",
+          "lz4-sys",
+          "snappy",
+          "static",
+          "zlib",
+          "zstd",
+          "zstd-sys"
+        ]
+      ],
+      "libz-sys": [
+        "1.1.22",
+        [
+          "static"
+        ]
+      ],
+      "lz4-sys": [
+        "1.9.4",
+        []
+      ],
+      "node115-rocksdb-checkpoint": [
+        "0.1.0",
+        []
+      ],
+      "rocksdb": [
+        "0.21.0",
+        [
+          "bzip2",
+          "default",
+          "lz4",
+          "snappy",
+          "zlib",
+          "zstd"
+        ]
+      ],
+      "zstd-sys": [
+        "2.0.13+zstd.1.5.6",
+        [
+          "default",
+          "legacy",
+          "zdict_builder"
+        ]
+      ]
+    },
+    "alternate_lock": "bf850846e250cc33c5460ce5ae7facf05f1e4213fe6223bd056a130bdd8e7c35",
+    "alternate_manifest": "9cbb1b1af7b2be1668f03097935efde5ff04499faf9600efb918cb2789ddfee0",
+    "stock": {
+      "hl-node": [
+        "0.1.0",
+        []
+      ],
+      "librocksdb-sys": [
+        "0.11.0+8.1.1",
+        [
+          "bzip2",
+          "bzip2-sys",
+          "default",
+          "libz-sys",
+          "lz4",
+          "lz4-sys",
+          "snappy",
+          "static",
+          "zlib",
+          "zstd",
+          "zstd-sys"
+        ]
+      ],
+      "libz-sys": [
+        "1.1.33",
+        [
+          "static"
+        ]
+      ],
+      "lz4-sys": [
+        "1.11.1+lz4-1.10.0",
+        []
+      ],
+      "node115-rocksdb-checkpoint": [
+        "0.1.0",
+        []
+      ],
+      "rocksdb": [
+        "0.21.0",
+        [
+          "bzip2",
+          "default",
+          "lz4",
+          "snappy",
+          "zlib",
+          "zstd"
+        ]
+      ],
+      "zstd-sys": [
+        "2.2.0+zstd.1.6.0",
+        [
+          "default",
+          "legacy",
+          "zdict_builder"
+        ]
+      ]
+    },
+    "stock_lock": "ec03b69f3a9fa861f2c3bc5167998262f25faf9cd33d68df111de1baa4484b48",
+    "stock_manifest": "5727b5bfb446eda067b60fd2020889e19fdc2b926335c9c6c4c4c95d055bffeb"
+  },
+  "links": {
+    "000": {
+      "bytes": [
+        "f30f1efab868290000c3",
+        "000000000200000010000000000000000200000010000000000000000200000010000000010000000400000010000000010000000800000010000000010000001000000010000000010000002000000010000000010000004000000010000000010000008000000010000000010000000001000010000000020000006000000040000000020000000002000080000000020000000040000000100000",
+        "312e3400"
+      ],
+      "imports": [
+        "memcpy",
+        "memset"
+      ],
+      "inflate_va": "0x10e40",
+      "lz4hc_va": "0x3c0",
+      "lz4hc_xrefs": {
+        "0x18a5": [
+          "4c8d3514ebffff",
+          "LZ4HC_compress_generic"
+        ],
+        "0x1935": [
+          "488d1584eaffff",
+          "LZ4HC_compress_generic"
+        ],
+        "0x6951": [
+          "488d0d689affff",
+          "LZ4_loadDictHC"
+        ],
+        "0x6e11": [
+          "4c8d0da895ffff",
+          "LZ4_compressHC_continue_generic"
+        ],
+        "0x7053": [
+          "488d356693ffff",
+          "LZ4HC_compress_generic_noDictCtx"
+        ],
+        "0xb418": [
+          "488d35a14fffff",
+          "LZ4MID_compress"
+        ]
+      },
+      "probe_hex": "f30f1efa488d15c1f7feffbef2ffffffb970000000e996010000",
+      "probe_va": "0x10c90",
+      "raw_equal": [
+        false,
+        false,
+        false
+      ],
+      "sha256": "210e78b06107bb26fce0465810290f1d6f32c5348173e4655967899f9a0c13db",
+      "zlib_va": "0x45c",
+      "zstd_va": "0x1460"
+    },
+    "001": {
+      "bytes": [
+        "f30f1efab868290000c3",
+        "000000000200000010000000000000000200000010000000000000000200000010000000010000000400000010000000010000000800000010000000010000001000000010000000010000002000000010000000010000004000000010000000010000008000000010000000010000000001000010000000020000006000000040000000020000000002000080000000020000000040000000100000",
+        "312e332e3100"
+      ],
+      "imports": [
+        "memcpy",
+        "memset"
+      ],
+      "inflate_va": "0x10e70",
+      "lz4hc_va": "0x3c0",
+      "lz4hc_xrefs": {
+        "0x18b5": [
+          "4c8d3504ebffff",
+          "LZ4HC_compress_generic"
+        ],
+        "0x1945": [
+          "488d1574eaffff",
+          "LZ4HC_compress_generic"
+        ],
+        "0x6961": [
+          "488d0d589affff",
+          "LZ4_loadDictHC"
+        ],
+        "0x6e21": [
+          "4c8d0d9895ffff",
+          "LZ4_compressHC_continue_generic"
+        ],
+        "0x7063": [
+          "488d355693ffff",
+          "LZ4HC_compress_generic_noDictCtx"
+        ],
+        "0xb428": [
+          "488d35914fffff",
+          "LZ4MID_compress"
+        ]
+      },
+      "probe_hex": "f30f1efa488d15b1f7feffbef2ffffffb970000000e9b6010000",
+      "probe_va": "0x10ca0",
+      "raw_equal": [
+        false,
+        false,
+        true
+      ],
+      "sha256": "09f0ceab5c07fc85b3af7a369e45b13323892e0facbc40e40f8ec69bd99b49a2",
+      "zlib_va": "0x45c",
+      "zstd_va": "0x1470"
+    },
+    "010": {
+      "bytes": [
+        "f30f1efab868290000c3",
+        "000000000200000010000000000000000200000010000000000000000200000010000000000000000400000010000000000000000800000010000000000000001000000010000000000000002000000010000000000000004000000010000000000000008000000010000000000000000001000010000000010000006000000040000000010000000002000080000000010000000040000000100000",
+        "312e3400"
+      ],
+      "imports": [
+        "memcpy",
+        "memset"
+      ],
+      "inflate_va": "0xf080",
+      "lz4hc_va": "0x3c0",
+      "lz4hc_xrefs": {
+        "0x15b1": [
+          "488d3d08eeffff",
+          "LZ4HC_compress_generic"
+        ],
+        "0x684a": [
+          "488d356f9bffff",
+          "LZ4HC_compress_generic_noDictCtx"
+        ]
+      },
+      "probe_hex": "f30f1efa488d158115ffffbef2ffffffb970000000e996010000",
+      "probe_va": "0xeed0",
+      "raw_equal": [
+        false,
+        true,
+        false
+      ],
+      "sha256": "1fb709f28ed6f478d33ea702f23010ac01b8095e2547b3c81f2874c3437d233e",
+      "zlib_va": "0x45c",
+      "zstd_va": "0x1460"
+    },
+    "011": {
+      "bytes": [
+        "f30f1efab868290000c3",
+        "000000000200000010000000000000000200000010000000000000000200000010000000000000000400000010000000000000000800000010000000000000001000000010000000000000002000000010000000000000004000000010000000000000008000000010000000000000000001000010000000010000006000000040000000010000000002000080000000010000000040000000100000",
+        "312e332e3100"
+      ],
+      "imports": [
+        "memcpy",
+        "memset"
+      ],
+      "inflate_va": "0xf0b0",
+      "lz4hc_va": "0x3c0",
+      "lz4hc_xrefs": {
+        "0x15c1": [
+          "488d3df8edffff",
+          "LZ4HC_compress_generic"
+        ],
+        "0x685a": [
+          "488d355f9bffff",
+          "LZ4HC_compress_generic_noDictCtx"
+        ]
+      },
+      "probe_hex": "f30f1efa488d157115ffffbef2ffffffb970000000e9b6010000",
+      "probe_va": "0xeee0",
+      "raw_equal": [
+        false,
+        true,
+        true
+      ],
+      "sha256": "3c47da4707adecb927a17d920f5e551d9b662cc3d8fd707c6f338f5222f70095",
+      "zlib_va": "0x45c",
+      "zstd_va": "0x1470"
+    },
+    "100": {
+      "bytes": [
+        "f30f1efab80a290000c3",
+        "000000000200000010000000000000000200000010000000000000000200000010000000010000000400000010000000010000000800000010000000010000001000000010000000010000002000000010000000010000004000000010000000010000008000000010000000010000000001000010000000020000006000000040000000020000000002000080000000020000000040000000100000",
+        "312e3400"
+      ],
+      "imports": [
+        "memcpy",
+        "memset"
+      ],
+      "inflate_va": "0x10e40",
+      "lz4hc_va": "0x3c0",
+      "lz4hc_xrefs": {
+        "0x18a5": [
+          "4c8d3514ebffff",
+          "LZ4HC_compress_generic"
+        ],
+        "0x1935": [
+          "488d1584eaffff",
+          "LZ4HC_compress_generic"
+        ],
+        "0x6951": [
+          "488d0d689affff",
+          "LZ4_loadDictHC"
+        ],
+        "0x6e11": [
+          "4c8d0da895ffff",
+          "LZ4_compressHC_continue_generic"
+        ],
+        "0x7053": [
+          "488d356693ffff",
+          "LZ4HC_compress_generic_noDictCtx"
+        ],
+        "0xb418": [
+          "488d35a14fffff",
+          "LZ4MID_compress"
+        ]
+      },
+      "probe_hex": "f30f1efa488d15c1f7feffbef2ffffffb970000000e996010000",
+      "probe_va": "0x10c90",
+      "raw_equal": [
+        true,
+        false,
+        false
+      ],
+      "sha256": "75d46d1865c581b90023eda51eba4b5e49d1f466667e4d91f80e88de19a39605",
+      "zlib_va": "0x45c",
+      "zstd_va": "0x1460"
+    },
+    "101": {
+      "bytes": [
+        "f30f1efab80a290000c3",
+        "000000000200000010000000000000000200000010000000000000000200000010000000010000000400000010000000010000000800000010000000010000001000000010000000010000002000000010000000010000004000000010000000010000008000000010000000010000000001000010000000020000006000000040000000020000000002000080000000020000000040000000100000",
+        "312e332e3100"
+      ],
+      "imports": [
+        "memcpy",
+        "memset"
+      ],
+      "inflate_va": "0x10e70",
+      "lz4hc_va": "0x3c0",
+      "lz4hc_xrefs": {
+        "0x18b5": [
+          "4c8d3504ebffff",
+          "LZ4HC_compress_generic"
+        ],
+        "0x1945": [
+          "488d1574eaffff",
+          "LZ4HC_compress_generic"
+        ],
+        "0x6961": [
+          "488d0d589affff",
+          "LZ4_loadDictHC"
+        ],
+        "0x6e21": [
+          "4c8d0d9895ffff",
+          "LZ4_compressHC_continue_generic"
+        ],
+        "0x7063": [
+          "488d355693ffff",
+          "LZ4HC_compress_generic_noDictCtx"
+        ],
+        "0xb428": [
+          "488d35914fffff",
+          "LZ4MID_compress"
+        ]
+      },
+      "probe_hex": "f30f1efa488d15b1f7feffbef2ffffffb970000000e9b6010000",
+      "probe_va": "0x10ca0",
+      "raw_equal": [
+        true,
+        false,
+        true
+      ],
+      "sha256": "ea7e093c24c0b6d78a11adbdb95b614953e374ee9d3ec0e27c81c4c37cf9ba0d",
+      "zlib_va": "0x45c",
+      "zstd_va": "0x1470"
+    },
+    "110": {
+      "bytes": [
+        "f30f1efab80a290000c3",
+        "000000000200000010000000000000000200000010000000000000000200000010000000000000000400000010000000000000000800000010000000000000001000000010000000000000002000000010000000000000004000000010000000000000008000000010000000000000000001000010000000010000006000000040000000010000000002000080000000010000000040000000100000",
+        "312e3400"
+      ],
+      "imports": [
+        "memcpy",
+        "memset"
+      ],
+      "inflate_va": "0xf080",
+      "lz4hc_va": "0x3c0",
+      "lz4hc_xrefs": {
+        "0x15b1": [
+          "488d3d08eeffff",
+          "LZ4HC_compress_generic"
+        ],
+        "0x684a": [
+          "488d356f9bffff",
+          "LZ4HC_compress_generic_noDictCtx"
+        ]
+      },
+      "probe_hex": "f30f1efa488d158115ffffbef2ffffffb970000000e996010000",
+      "probe_va": "0xeed0",
+      "raw_equal": [
+        true,
+        true,
+        false
+      ],
+      "sha256": "8293602d42f4f4bb102feddf8acb8643ef944c7503c331b6363fea33e58ac714",
+      "zlib_va": "0x45c",
+      "zstd_va": "0x1460"
+    },
+    "111": {
+      "bytes": [
+        "f30f1efab80a290000c3",
+        "000000000200000010000000000000000200000010000000000000000200000010000000000000000400000010000000000000000800000010000000000000001000000010000000000000002000000010000000000000004000000010000000000000008000000010000000000000000001000010000000010000006000000040000000010000000002000080000000010000000040000000100000",
+        "312e332e3100"
+      ],
+      "imports": [
+        "memcpy",
+        "memset"
+      ],
+      "inflate_va": "0xf0b0",
+      "lz4hc_va": "0x3c0",
+      "lz4hc_xrefs": {
+        "0x15c1": [
+          "488d3df8edffff",
+          "LZ4HC_compress_generic"
+        ],
+        "0x685a": [
+          "488d355f9bffff",
+          "LZ4HC_compress_generic_noDictCtx"
+        ]
+      },
+      "probe_hex": "f30f1efa488d157115ffffbef2ffffffb970000000e9b6010000",
+      "probe_va": "0xeee0",
+      "raw_equal": [
+        true,
+        true,
+        true
+      ],
+      "sha256": "7a734b381947e7e79e85e67a6f5ed8c252d0e7294499fdfc081fe60456567ab4",
+      "zlib_va": "0x45c",
+      "zstd_va": "0x1470"
+    },
+    "211": {
+      "bytes": [
+        "b80a290000c3",
+        "000000000200000010000000000000000200000010000000000000000200000010000000000000000400000010000000000000000800000010000000000000001000000010000000000000002000000010000000000000004000000010000000000000008000000010000000000000000001000010000000010000006000000040000000010000000002000080000000010000000040000000100000",
+        "312e332e3100"
+      ],
+      "imports": [
+        "memcpy",
+        "memset"
+      ],
+      "inflate_va": "0xf020",
+      "lz4hc_va": "0x330",
+      "lz4hc_xrefs": {
+        "0x1531": [
+          "488d3df8edffff",
+          "LZ4HC_compress_generic"
+        ],
+        "0x67ca": [
+          "488d355f9bffff",
+          "LZ4HC_compress_generic_noDictCtx"
+        ]
+      },
+      "probe_hex": "f30f1efa488d157115ffffbef2ffffffb970000000e9b6010000",
+      "probe_va": "0xee50",
+      "raw_equal": [
+        false,
+        true,
+        true
+      ],
+      "sha256": "7f0d8d24cdba3a6798db23cb871684bd5114cc49be398d138756bde1944a4f28",
+      "zlib_va": "0x3cc",
+      "zstd_va": "0x13e0"
+    },
+    "311": {
+      "bytes": [
+        "b80a290000c3",
+        "000000000200000010000000000000000200000010000000000000000200000010000000000000000400000010000000000000000800000010000000000000001000000010000000000000002000000010000000000000004000000010000000000000008000000010000000000000000001000010000000010000006000000040000000010000000002000080000000010000000040000000100000",
+        "312e332e3100"
+      ],
+      "imports": [
+        "memcpy",
+        "memset"
+      ],
+      "inflate_va": "0xf020",
+      "lz4hc_va": "0x330",
+      "lz4hc_xrefs": {
+        "0x1531": [
+          "488d3df8edffff",
+          "LZ4HC_compress_generic"
+        ],
+        "0x67ca": [
+          "488d355f9bffff",
+          "LZ4HC_compress_generic_noDictCtx"
+        ]
+      },
+      "probe_hex": "f30f1efa488d157115ffffbef2ffffffb970000000e9b6010000",
+      "probe_va": "0xee50",
+      "raw_equal": [
+        false,
+        true,
+        true
+      ],
+      "sha256": "7f0d8d24cdba3a6798db23cb871684bd5114cc49be398d138756bde1944a4f28",
+      "zlib_va": "0x3cc",
+      "zstd_va": "0x13e0"
+    },
+    "411": {
+      "bytes": [
+        "f30f1efab80a290000c3",
+        "000000000200000010000000000000000200000010000000000000000200000010000000000000000400000010000000000000000800000010000000000000001000000010000000000000002000000010000000000000004000000010000000000000008000000010000000000000000001000010000000010000006000000040000000010000000002000080000000010000000040000000100000",
+        "312e332e3100"
+      ],
+      "imports": [
+        "memcpy",
+        "memset"
+      ],
+      "inflate_va": "0xf0b0",
+      "lz4hc_va": "0x3c0",
+      "lz4hc_xrefs": {
+        "0x15c1": [
+          "488d3df8edffff",
+          "LZ4HC_compress_generic"
+        ],
+        "0x685a": [
+          "488d355f9bffff",
+          "LZ4HC_compress_generic_noDictCtx"
+        ]
+      },
+      "probe_hex": "f30f1efa488d157115ffffbef2ffffffb970000000e9b6010000",
+      "probe_va": "0xeee0",
+      "raw_equal": [
+        true,
+        true,
+        true
+      ],
+      "sha256": "7a734b381947e7e79e85e67a6f5ed8c252d0e7294499fdfc081fe60456567ab4",
+      "zlib_va": "0x45c",
+      "zstd_va": "0x1470"
+    }
+  },
+  "target": {
+    "bytes": [
+      "f30f1efab80a290000c3",
+      "000000000200000010000000000000000200000010000000000000000200000010000000000000000400000010000000000000000800000010000000000000001000000010000000000000002000000010000000000000004000000010000000000000008000000010000000000000000001000010000000010000006000000040000000010000000002000080000000010000000040000000100000",
+      "312e332e3100"
+    ],
+    "fdes": {
+      "0x5d85480": [
+        "0x5d85480",
+        "0x5d878e2"
+      ],
+      "0x5d8dcc0": [
+        "0x5d8dcc0",
+        "0x5d8e356"
+      ],
+      "0x5db13b2": [
+        "0x5db0df0",
+        "0x5db1f15"
+      ],
+      "0x60e5610": [
+        "0x60e5610",
+        "0x60e5a39"
+      ],
+      "0x616c010": [
+        "0x616c010",
+        "0x616d021"
+      ],
+      "0x616c60a": [
+        "0x616c010",
+        "0x616d021"
+      ],
+      "0x620dd50": [
+        "0x620dd50",
+        "0x620dd5a"
+      ],
+      "0x62f3fbc": [
+        "0x62f3f50",
+        "0x62f9d41"
+      ],
+      "0x62f9e2d": [
+        "0x62f9d50",
+        "0x6300638"
+      ],
+      "0x6305810": [
+        "0x6305810",
+        "0x630593e"
+      ]
+    },
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "xrefs": {
+      "0x5d874a7": [
+        "e8a4684800",
+        "0x620dd50"
+      ],
+      "0x5d8de20": [
+        "e82bff4700",
+        "0x620dd50"
+      ],
+      "0x5d8de66": [
+        "e8e5fe4700",
+        "0x620dd50"
+      ],
+      "0x5d8e0c0": [
+        "e88bfc4700",
+        "0x620dd50"
+      ],
+      "0x5d8e210": [
+        "e83bfb4700",
+        "0x620dd50"
+      ],
+      "0x5d8e26a": [
+        "e8e1fa4700",
+        "0x620dd50"
+      ],
+      "0x5db13c1": [
+        "488d15682b68fa",
+        "0x433f30"
+      ],
+      "0x5db13d3": [
+        "e838445500",
+        "0x6305810"
+      ],
+      "0x60e580a": [
+        "e841851200",
+        "0x620dd50"
+      ],
+      "0x60e580f": [
+        "e83c851200",
+        "0x620dd50"
+      ],
+      "0x616c43a": [
+        "e811190a00",
+        "0x620dd50"
+      ],
+      "0x616c619": [
+        "488d1510792cfa",
+        "0x433f30"
+      ],
+      "0x616c62b": [
+        "e8e0911900",
+        "0x6305810"
+      ],
+      "0x62f3fbc": [
+        "488d0ddd2269fa",
+        "0x9862a0"
+      ],
+      "0x62f9e2d": [
+        "488d0d6cc468fa",
+        "0x9862a0"
+      ]
+    }
+  },
+  "task": "RE-002 #11391 #115",
+  "toolchain": [
+    "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: aarch64-apple-darwin\nrelease: 1.95.0\nLLVM version: 22.1.2",
+    "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+    "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+    "LLD 22.1.2 (https://github.com/rust-lang/llvm-project.git 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)",
+    "3.12.14",
+    "0.33",
+    "5.0.7"
+  ]
+}

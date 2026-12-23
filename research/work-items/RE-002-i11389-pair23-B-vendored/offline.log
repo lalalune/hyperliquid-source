@@ -1,0 +1,104 @@
+RE-002-i11389-pair23-B-vendored, Linux x86-64 node #115
+reference 979e2fa219541d989738686f494d3d5c00d0d557
+workspace revision at verification
+dc3762c37f1a9d3f19940c5e6920c6e19b5dfe07
+P=work/paired23/tasks/11389-B/overlay/research/work-items/RE-002-i11389-pair23-B-vendored
+D=work/paired23/tasks/11389-B
+python3 --version
+Python 3.12.14
+capstone 5.0.7 pyelftools 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bb2dc2ed0f9871d854460d4ea04b8b9c8a7512b91e5b5dd5ee319f20ef566447  work/index/node-115-fde.tsv
+6f9bde5c78524c3cd3b364d36f8a5bc11c31fc299b3ee4524912f233b2f6b4db  research/catalogue/byte-coverage.json
+d2b22ba578e540717c021a0949aaff54abbca9e03b162812b5c86bf77403ff8f  research/byte-windows.json
+a29e766ea5a54284e84f0ce173593f92564bb27319b6037d627f9d174b18570f  tools/byte_progress.py
+python3 -B "$P/audit.py"
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+qualified False count 63 bytes 48484 raw_equal 42489 non_reloc_diff 1287
+qualified True count 17 bytes 7497 raw_equal 6733 non_reloc_diff 0
+negative controls 97
+comparisons.json 5bc0cbe83241aa35616937af1dbbe62425067adb42cb6b4b20db00a7d582dfc3
+python3 -B "$P/xrefs.py"
+helpers.tsv 20872df63728e33f397854f4fb383616ebdc204f5d621ce21d6334ac9c9d2348
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 extents 109 direct caller sites 1033 GOT callers 9 source locations 700
+xrefs.json 415ba810202774d7cb8bfb90d7da7f236b67ae07c4b0f396d1e1a596efc63341
+python3 -B "$P/versions.py"
+0x141ff10 alloy-trie 37 0.9.4=37 0.9.5=37 0.9.9=5
+0x430d990 alloy-trie 40 0.9.4=40 0.9.5=40 0.9.9=7
+0x151d0f0 h2 34 0.3.26=34 0.3.27=25 0.4.11=14 0.4.14=14
+0x2a66330 h2 17 0.3.26=17 0.3.27=17 0.4.11=6 0.4.14=2
+0x2a7c890 h2 21 0.3.26=21 0.3.27=12 0.4.11=8 0.4.14=8
+0x2b47cc0 h2 21 0.3.26=21 0.3.27=12 0.4.11=8 0.4.14=8
+0x2a66330 hyper 13 0.14.16=2 0.14.29=13 0.14.32=13
+0x433e7a0 revm-inspector 2 21.0.3=2 41.0.0=2 43.0.3=1
+0x433e7a0 revm-handler 10 20.0.3=10 41.0.0=10 43.0.3=0
+0x4345480 revm-handler 10 20.0.3=10 41.0.0=10 43.0.3=0
+0x433e7a0 revm-context 1 18.0.3=1 41.0.0=1 43.0.3=1
+0x4345480 revm-context 2 18.0.3=2 41.0.0=2 43.0.3=2
+0x433e7a0 revm-context-interface 4 19.0.3=4 41.0.0=4 43.0.2=1
+0x4345480 revm-context-interface 4 19.0.3=4 41.0.0=4 43.0.2=1
+0x433e7a0 revm-interpreter 4 37.0.3=4 41.0.0=4 43.0.2=4
+0x4345480 revm-interpreter 4 37.0.3=4 41.0.0=4 43.0.2=4
+0x433e7a0 revm-bytecode 1 11.0.1=1 41.0.0=1 43.0.0=1
+0x4345480 revm-bytecode 1 11.0.1=1 41.0.0=1 43.0.0=1
+versions.json 1c11d19255caf671d70b7bbefa08af1d3bba1d333edb5ff4aec5eaebccae196f
+python3 -B "$P/check_probe.py"
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+3-6Record 0x4ed3490 source 637 target 441 no aligned comparison
+3-StringAyj4_ 0x4ed3490 395 / 441 raw, fixed differences [275, 279, 280]
+3-finish_grow 0x5963650 221 / 233 raw, fixed differences []
+5-Clone5clone 0x4ecf350 380 / 436 raw, fixed differences []
+5-finish_grow 0x5963650 221 / 233 raw, fixed differences []
+probe.json da3c25c5c151cca2f58461766c846a77d13640a264ed42100ad6fb2f6255823a
+sh "$P/build.sh" "$D/final"
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+post-ThinLTO objects, codegen units 3
+warning: field `0` is never read
+  --> src/main.rs:17:20
+   |
+17 | struct SeqMap<K,V>(IndexMap<K,V>);
+   |        ------      ^^^^^^^^^^^^^
+   |        |
+   |        field in this struct
+   |
+   = help: consider removing this field
+   = note: `SeqMap` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+post-ThinLTO objects, codegen units 5
+warning: field `0` is never read
+  --> src/main.rs:17:20
+   |
+17 | struct SeqMap<K,V>(IndexMap<K,V>);
+   |        ------      ^^^^^^^^^^^^^
+   |        |
+   |        field in this struct
+   |
+   = help: consider removing this field
+   = note: `SeqMap` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+python3 -B "$P/check_probe.py" "$D/final/objects"
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+3-6Record 0x4ed3490 source 637 target 441 no aligned comparison
+3-StringAyj4_ 0x4ed3490 395 / 441 raw, fixed differences [275, 279, 280]
+3-finish_grow 0x5963650 221 / 233 raw, fixed differences []
+5-Clone5clone 0x4ecf350 380 / 436 raw, fixed differences []
+5-finish_grow 0x5963650 221 / 233 raw, fixed differences []
+probe.json da3c25c5c151cca2f58461766c846a77d13640a264ed42100ad6fb2f6255823a
+python3 -B "$P/check_probe.py" "$D/recheck/objects"
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+3-6Record 0x4ed3490 source 637 target 441 no aligned comparison
+3-StringAyj4_ 0x4ed3490 395 / 441 raw, fixed differences [275, 279, 280]
+3-finish_grow 0x5963650 221 / 233 raw, fixed differences []
+5-Clone5clone 0x4ecf350 380 / 436 raw, fixed differences []
+5-finish_grow 0x5963650 221 / 233 raw, fixed differences []
+probe.json da3c25c5c151cca2f58461766c846a77d13640a264ed42100ad6fb2f6255823a
+both build trees contain identical selected symbols, bytes and relocation records

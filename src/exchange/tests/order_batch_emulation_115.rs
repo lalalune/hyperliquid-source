@@ -31,7 +31,7 @@ use exchange::{
     perp_batch::{PerpBatchError, PerpOrderReply},
     perp_fill_priority::PerpBatchContext,
     perp_match_entry::MatchBands,
-    perp_modify::{ModifyTarget, PerpModifyError},
+    perp_modify::{ModifyRemovalEvent, ModifyTarget, PerpModifyError},
     perp_pretrade::PerpPretrade,
     perp_remainder::PerpExecutionContext,
     perp_stored_status::PerpTriggerRule,
@@ -796,7 +796,8 @@ impl TestWorld {
             mode: 0,
             maker_builders: &self.maker_builders,
         };
-        match self.ex.modify_perp_limit(
+        let mut removals = Vec::new();
+        let result = self.ex.modify_perp_limit_with_removals(
             target,
             &row,
             always,
@@ -804,7 +805,25 @@ impl TestWorld {
             exec_ctx,
             &mut NoopOverflowSink,
             |e| panic!("unexpected RestOverflow in modify: {e:?}"),
-        ) {
+            |event| {
+                let record = match event {
+                    ModifyRemovalEvent::Level(level) => {
+                        let word = |offset: usize| {
+                            u64::from_le_bytes(std::array::from_fn(|i| {
+                                level.prefix[offset + i].expect("initialized level field")
+                            }))
+                        };
+                        [word(0), word(8), word(48)]
+                    }
+                    ModifyRemovalEvent::Status { oid, code } => [3, u64::from(code), oid],
+                };
+                removals.push(Json::Arr(record.map(|v| Json::Int(v as i64)).to_vec()));
+            },
+        );
+        if let Some(expected) = op.get("expected").opt("removals") {
+            assert_eq!(Json::Arr(removals), *expected, "modify removal journal");
+        }
+        match result {
             Ok(_) => json_obj([("status", Json::Str("0x1a2".into()))]),
             Err(err) => {
                 let st = err.status().expect("PerpModifyError missing status");
@@ -1370,4 +1389,36 @@ fn tampered_vector_is_detected() {
         }
     }
     TestWorld::replay_scenario(&scen);
+}
+
+const LINKED_MODIFY: &str =
+    include_str!("../../../research/work-items/RE-010-i3919-pair23-A-exchange/vectors.jsonl");
+
+/// Whole #115 calls from linked NormalTpsl and PositionTpsl batches. Check
+/// every intermediate reply, book, stored links, client IDs and account state.
+#[test]
+fn linked_modify_matches_node115_after_each_operation() {
+    let mut names = BTreeSet::new();
+    let mut modifies = 0;
+    for line in LINKED_MODIFY.lines() {
+        let scenario = Json::parse(line).expect("valid linked-order scenario");
+        assert!(names.insert(scenario.get("scenario").as_str().to_owned()));
+        for op in scenario.get("ops").as_arr() {
+            if op.get("op").as_str() == "modify" {
+                op.get("expected").get("removals").as_arr();
+                modifies += 1;
+            }
+        }
+        TestWorld::replay_scenario(&scenario);
+    }
+    assert_eq!((names.len(), modifies), (19, 27));
+}
+
+#[test]
+#[should_panic(expected = "modify removal journal")]
+fn linked_modify_detects_only_a_changed_status_code() {
+    let row = LINKED_MODIFY.lines().next().unwrap();
+    let tampered = row.replacen("[3,2,100]", "[3,9,100]", 1);
+    let scenario = Json::parse(&tampered).unwrap();
+    TestWorld::replay_scenario(&scenario);
 }

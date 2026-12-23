@@ -556,7 +556,9 @@ fn open_orders_are_answered_in_the_json_of_node_115() {
             assert_eq!(ask(name, user, dex), (500, body));
         }
     };
-    fails(user, r#","dex":"other""#, "unknown dex");
+    for name in ["openOrders", "frontendOpenOrders"] {
+        assert_eq!(ask(name, user, r#","dex":"other""#), (500, "null".into()));
+    }
 
     // State that the rows need and that is not stored.
     insert(&mut engine.write().unwrap(), 2, 60, [7; 20], Side::Bid, false, 1);

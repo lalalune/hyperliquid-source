@@ -1,0 +1,18 @@
+[package]
+name = "entry_probe"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+[lib]
+name = "entry_probe"
+path = "layout.rs"
+[workspace]
+[dependencies]
+revm-database = { version = "=41.0.0", features = ["map-foldhash"] }
+bytes = "=1.11.1"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

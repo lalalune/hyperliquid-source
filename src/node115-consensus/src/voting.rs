@@ -384,10 +384,10 @@ pub struct HotStuffVoteState {
     /// State+0x128 (FIFO at +0x108, limit 100,000 from 0x2e1c069): (broadcaster, nonce) of each
     /// committed batch -> its hash (`0x2cad030`).
     pub committed_nonces: BTreeMap<(Address, u64), [u8; 32]>,
-    /// The first address set of the broadcaster check `0x57bbfd0` (state+0x300): a batch whose
-    /// broadcaster is in it passes. The second set (+0x318, passing only some action kinds) is not
-    /// modeled: it holds nothing.
+    /// First address set of `0x57bbfd0` (state+0x300). Membership suffices for any batch.
     pub allowed_broadcasters: BTreeSet<Address>,
+    /// Second set (state+0x318). Membership requires a nonempty eligible action list.
+    pub restricted_broadcasters: BTreeSet<Address>,
     /// The check's action fast path, tried first (`0x57bbfe1..0x57bc024`): when the byte at
     /// state+0x338 is zero (`Some`), a batch with at least one action, every action of kind 0xdc
     /// (dword +0x10) whose qword +0x38 equals the qword at state+0x330 (the value held here),
@@ -406,6 +406,9 @@ pub struct BatchMeta {
     pub arrival: Option<PackedDateTime>,
     pub weight: u64,
     pub fast_path: Option<u64>,
+    /// Policy-independent action test at 0x57bc1a6. Membership is checked afresh
+    /// on admission, on vote, and after committed nonces change.
+    pub secondary_eligible: bool,
 }
 
 /// The commit drops a first-map batch whose arrival is more than 20 s (`.rodata 0x459b70`,

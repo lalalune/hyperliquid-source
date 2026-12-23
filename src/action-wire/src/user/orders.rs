@@ -11,6 +11,7 @@ use crate::{
     variants::{ActionVariantInfo, ACTION_VARIANTS},
     ActionContext, Address,
 };
+use l1_shared::agent_wire::{AgentWireError, PrettyJsonState};
 
 /// Price or size in units of 10^-8. 0x41c57fe leaves the normal formatting
 /// path when the high bit is set. Keep that case out of the writer.
@@ -470,6 +471,65 @@ impl<'a> OrderAction<'a> {
             Self::TwapOrder { .. } => 36,
             Self::TrailingStop { .. } => 89,
         }]
+    }
+
+    /// Append the tagged pretty JSON written by #115 at 0x46d4190 for variant 89.
+    /// Other orders leave the writer untouched and return `Ok(false)`.
+    /// As for agent records, a depth overflow returns an error in place of a panic.
+    /// An overflow entering the nested object leaves the already written prefix.
+    pub fn write_trailing_stop_pretty_json(
+        &self,
+        state: &mut PrettyJsonState<'_>,
+        out: &mut Vec<u8>,
+    ) -> Result<bool, AgentWireError> {
+        use l1_shared::agent_wire::{finish_json_object, write_json_key, write_json_string};
+        use std::io::Write;
+
+        let Self::TrailingStop {
+            asset,
+            is_buy,
+            size,
+            reduce_only,
+            retracement,
+            activation_px,
+        } = self
+        else {
+            return Ok(false);
+        };
+        let (kind, value) = match retracement {
+            Retracement::Pct(v) => ("pct", v),
+            Retracement::Px(v) => ("px", v),
+        };
+
+        state.begin_json_object(out)?;
+        let mut first = true;
+        write_json_key(out, state, &mut first, b"type");
+        write_json_string(out, self.variant().wire_name);
+        state.has_value = true;
+        write_json_key(out, state, &mut first, b"asset");
+        write!(out, "{asset}").expect("writing to Vec<u8>");
+        write_json_key(out, state, &mut first, b"isBuy");
+        out.extend_from_slice(if *is_buy { b"true" } else { b"false" });
+        write_json_key(out, state, &mut first, b"sz");
+        write_json_string(out, size);
+        write_json_key(out, state, &mut first, b"reduceOnly");
+        out.extend_from_slice(if *reduce_only { b"true" } else { b"false" });
+        write_json_key(out, state, &mut first, b"retracement");
+        state.begin_json_object(out)?;
+        let mut inner_first = true;
+        write_json_key(out, state, &mut inner_first, kind.as_bytes());
+        write_json_string(out, value);
+        state.has_value = true;
+        finish_json_object(out, state);
+
+        // 0x46d475f writes the key before 0x46d479e tests the Option niche.
+        write_json_key(out, state, &mut first, b"activationPx");
+        match activation_px {
+            Some(price) => write_json_string(out, price),
+            None => out.extend_from_slice(b"null"),
+        }
+        finish_json_object(out, state);
+        Ok(true)
     }
 
     pub fn encode(&self, mode: ContainerMode) -> Result<Vec<u8>, LengthOverflow> {

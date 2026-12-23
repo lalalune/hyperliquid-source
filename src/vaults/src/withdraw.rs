@@ -159,7 +159,7 @@ pub fn evaluate_withdraw_gate<E>(
 where
     E: FnMut(Address) -> i64,
 {
-    let (base, sum_overflows) = equity(req, req.vault_tag == 2, |key| {
+    let (base, sum_overflows) = equity(req, req.vault_tag == 2, &mut |_| {}, |key, _| {
         Ok::<_, std::convert::Infallible>(equity_of(key))
     })
     .unwrap();
@@ -178,6 +178,9 @@ use crate::weight_update::{
 #[derive(Debug, PartialEq, Eq)]
 pub enum WithdrawDiagnostic {
     Equity(Address, IndexedOverflow),
+    /// The child whose addition saturated in the gate or the subsequent cap walk.
+    ChildSum(Address),
+    Leader(crate::lifecycle::LeaderOverflow),
     Base(BaseOverflow),
 }
 
@@ -196,27 +199,36 @@ pub fn evaluate_ledger_withdrawal(
     inputs: &LedgerInputs<'_>,
     mut report: impl FnMut(WithdrawDiagnostic),
 ) -> Result<WithdrawGateOutcome, WithdrawStop> {
-    let mut read = |children| {
-        equity(req, children, |key| {
-            ledger
-                .amount(key, inputs, |event| {
-                    report(WithdrawDiagnostic::Equity(key, event))
-                })
-                .map_err(|e| WithdrawStop::Equity(key, e))
-        })
-    };
-    let (base, sum_overflows) = read(req.vault_tag == 2)?;
+    let (base, sum_overflows) =
+        ledger_equity(req, req.vault_tag == 2, ledger, inputs, &mut report)?;
     let entry = match eligible(req, depositors, base) {
         Ok(entry) => entry,
         Err(code) => return Ok(WithdrawGateOutcome::Rejected { code }),
     };
-    // 0x44abfdb compares a dword. The same stable depositor map is
-    // searched again after this walk, so reuse the successful lookup.
-    let (total, _) = read(req.vault_tag as u32 == 2)?;
-    let share = crate::lifecycle::max_withdrawable_for_user(
+    let available = max_ledger_withdrawable(req, depositors, ledger, inputs, report)?;
+    Ok(decide(req, entry, base, sum_overflows, available))
+}
+
+/// Ledger-backed 0x44abfb0 before admission checks. Only the vault,
+/// relationship, children and depositor identities from the request apply.
+/// A missing depositor skips conversion but still reads vault equity.
+pub fn max_ledger_withdrawable(
+    req: &WithdrawGateRequest,
+    depositors: &BTreeMap<Address, WithdrawDepositor>,
+    ledger: &BaseLedger,
+    inputs: &LedgerInputs<'_>,
+    mut report: impl FnMut(WithdrawDiagnostic),
+) -> Result<u64, WithdrawStop> {
+    // 0x44abfdb checks a dword, unlike the gate at 0x44ab4f6.
+    let (total, _) = ledger_equity(req, req.vault_tag as u32 == 2, ledger, inputs, &mut report)?;
+    let Some(entry) = depositors.get(&req.depositor) else {
+        return Ok(0);
+    };
+    let share = crate::lifecycle::max_withdrawable_reporting(
         total,
         entry.share_fraction,
         req.depositor == req.self_leader_key,
+        |event| report(WithdrawDiagnostic::Leader(event)),
     );
     // 0x44ac532 uses mode one even when the share is zero. No held
     // or third-store credit enters the signed minimum at 0x44ac53d.
@@ -228,21 +240,38 @@ pub fn evaluate_ledger_withdrawal(
                 .total
         }
     };
-    let available = share.min(converted.max(0) as u64);
-    Ok(decide(req, entry, base, sum_overflows, available))
+    Ok(share.min(converted.max(0) as u64))
 }
 
-fn equity<E>(
+fn ledger_equity(
     req: &WithdrawGateRequest,
     children: bool,
-    mut read: impl FnMut(Address) -> Result<i64, E>,
+    ledger: &BaseLedger,
+    inputs: &LedgerInputs<'_>,
+    report: &mut impl FnMut(WithdrawDiagnostic),
+) -> Result<(i64, usize), WithdrawStop> {
+    equity(req, children, report, |key, report| {
+        ledger
+            .amount(key, inputs, |e| report(WithdrawDiagnostic::Equity(key, e)))
+            .map_err(|e| WithdrawStop::Equity(key, e))
+    })
+}
+
+fn equity<E, R: FnMut(WithdrawDiagnostic)>(
+    req: &WithdrawGateRequest,
+    children: bool,
+    report: &mut R,
+    mut read: impl FnMut(Address, &mut R) -> Result<i64, E>,
 ) -> Result<(i64, usize), E> {
-    let mut total = read(req.vault_leader_key)?;
+    let mut total = read(req.vault_leader_key, report)?;
     let mut overflows = 0;
     if children {
         for &child in &req.child_vaults {
-            let (next, overflow) = sat_add_i64(total, read(child)?);
-            overflows += usize::from(overflow);
+            let (next, overflow) = sat_add_i64(total, read(child, report)?);
+            if overflow {
+                report(WithdrawDiagnostic::ChildSum(child));
+                overflows += 1;
+            }
             total = next;
         }
     }

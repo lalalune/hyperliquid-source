@@ -1,0 +1,36 @@
+--- a/net-utils/src/tcp/asynchronous.rs
++++ b/net-utils/src/tcp/asynchronous.rs
+@@ -585,11 +585,23 @@
+     type Roots = (*const (), *const ());
+     fn roots<F: Future>(_: &F) -> Roots {
+         (F::poll as *const (), std::ptr::drop_in_place::<F> as *const ())
++    }
++    async fn read(stream: &mut Stream, timed: bool, desc: &str, limit: u64) -> Result<Vec<u8>> {
++        TcpRead(stream, timed).read_bytes(limit, desc).await
++    }
++    async fn length(stream: &mut Stream, timed: bool, desc: &str, limit: u64) -> Result<usize> {
++        Ok(TcpRead(stream, timed).read_bytes(limit, desc).await?.len())
++    }
++    fn header(stream: &mut Stream) -> Roots { roots(&stream.read_header()) }
++    fn timed_body(stream: &mut Stream, buf: &mut [u8]) -> Roots {
++        roots(&tokio::time::timeout(Duration::from_secs(20), stream.read_exact(buf)))
+     }
+     #[cfg(not(feature = "roots-connect"))]
+     #[inline(never)]
+     pub fn frame(stream: &mut Stream, timed: bool, desc: &str, limit: u64) -> Roots {
+-        roots(&TcpRead(stream, timed).read_bytes(limit, desc))
++        let a = roots(&read(stream, timed, desc, limit));
++        let b = roots(&length(stream, timed, desc, limit));
++        (a.0,b.0)
+     }
+     #[cfg(feature = "roots-connect")]
+     async fn peer(address: std::net::SocketAddr) -> Option<std::net::SocketAddr> {
+@@ -615,7 +627,7 @@
+     #[inline(never)]
+     pub fn keep() {
+         #[cfg(not(feature = "roots-connect"))]
+-        black_box((frame as *const (), other as *const ()));
++        black_box((timed_body as *const (), header as *const (), frame as *const (), other as *const ()));
+         #[cfg(feature = "roots-connect")]
+         black_box((dial as *const (), dial2 as *const (), connect as *const (), other as *const ()));
+     }

@@ -1,0 +1,60 @@
+RE-009-i3923-pair23-A-sampled-apply #115 sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cargo test --offline --locked --manifest-path src/node115-abci/Cargo.toml --test apply_block_emulation_115
+    Blocking waiting for file lock on artifact directory
+warning: field `sse42` is never read
+  --> src/node115-db/vendor/snap-1.1.1/src/crc32.rs:13:5
+   |
+12 | pub struct CheckSummer {
+   |            ----------- field in this struct
+13 |     sse42: bool,
+   |     ^^^^^
+   |
+   = note: `CheckSummer` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `snap` (lib) generated 1 warning
+   Compiling node115-abci v0.1.0 (src/node115-abci)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 36.93s
+     Running tests/apply_block_emulation_115.rs (target/debug/deps/apply_block_emulation_115-7bb59c88a4c0f936)
+
+running 2 tests
+test apply_block_115_constants_and_helpers_match_binary_anchors ... ok
+test apply_block_emulation_115_vectors_match_rust_reconstruction ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+cargo check --offline --locked --manifest-path src/node115-abci/Cargo.toml --target x86_64-unknown-linux-gnu --test apply_block_emulation_115
+    Checking node115-abci v0.1.0 (src/node115-abci)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.84s
+
+Rust controls (see README.md)
+niche expected failure: 101 assertion `left == right` failed: a04_guard_freeze_above_passes mask 0
+refresh expected failure: 101 assertion `left == right` failed: a04_guard_freeze_above_passes mask 15
+end_before_cleanup expected failure: 101 assertion `left == right` failed: a04_guard_freeze_above_passes mask 15
+restored: 0 2 passed
+
+cargo test --offline --locked --manifest-path src/node115-abci/Cargo.toml --test apply_block_emulation_115
+warning: field `sse42` is never read
+  --> src/node115-db/vendor/snap-1.1.1/src/crc32.rs:13:5
+   |
+12 | pub struct CheckSummer {
+   |            ----------- field in this struct
+13 |     sse42: bool,
+   |     ^^^^^
+   |
+   = note: `CheckSummer` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `snap` (lib) generated 1 warning
+   Compiling node115-abci v0.1.0 (src/node115-abci)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 25.96s
+     Running tests/apply_block_emulation_115.rs (target/debug/deps/apply_block_emulation_115-7bb59c88a4c0f936)
+
+running 2 tests
+test apply_block_115_constants_and_helpers_match_binary_anchors ... ok
+test apply_block_emulation_115_vectors_match_rust_reconstruction ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+

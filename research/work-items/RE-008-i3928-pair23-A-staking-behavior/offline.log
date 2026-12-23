@@ -1,0 +1,84 @@
+RE-008-i3928-pair23-A-staking-behavior
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.14
+RE-008-i3928-pair23-A-staking-behavior a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cases 21
+entered 0x34d3d80..0x34d4d38
+entered 0x3517560..0x3518940
+entered 0x3518940..0x3519590
+entered 0x35a48a0..0x35a50e8
+entered 0x35a7830..0x35a84f8
+entered 0x35aec60..0x35af4b8
+entered 0x35b7200..0x35b75bd
+entered 0x35bbdf0..0x35bc0b1
+entered 0x35bc320..0x35bc616
+entered 0x3708660..0x37087ad
+entered 0x37087b0..0x37088fa
+entered 0x370bed0..0x370bfe5
+entered 0x3711030..0x3711219
+entered 0x3712d20..0x3712e76
+entered 0x37c8560..0x37c877c
+entered 0x3902540..0x39026fc
+entered 0x3903310..0x3903565
+entered 0x3c36ba0..0x3c374dd
+entered 0x3c3a700..0x3c3adf5
+entered 0x3c3d480..0x3c3f412
+entered 0x3cca750..0x3ccabaf
+entered 0x3cdd700..0x3cddd4a
+entered 0x3ce5780..0x3ce5a1c
+entered 0x3d08df0..0x3d0913a
+entered 0x3f1a500..0x3f1a591
+entered 0x4225b80..0x4225c74
+entered 0x4548f00..0x4549009
+entered 0x4554e80..0x455504b
+entered 0x455a9e0..0x455aba7
+entered 0x4577220..0x4577456
+entered 0x469b540..0x469b725
+anchor 0x3c3d5d3 4881bee8000000e7030000 cmp
+anchor 0x3c3d5de 0f865b020000 jcc
+anchor 0x3c3d5f0 6641c704249600 mov
+anchor 0x3c3d85f e89cceffff call
+anchor 0x3c3aaf3 e868dab8ff call
+anchor 0x3c3d911 e86a825e00 call
+anchor 0x3c3d96f e88cfd0900 call
+anchor 0x3c3d9c0 48c78424dc0100001a40f600 mov
+anchor 0x3c3ef96 e865b52d00 call
+anchor 0x3c3efef e86c96acff call
+anchor 0x3c3dad2 7414 jcc
+anchor 0x3c3dadc 6641c704244401 mov
+anchor 0x3c3df4e e82d780a00 call
+anchor 0x3c3e28c e88f4aadff call
+anchor 0x3c3e5a4 e8674dccff call
+anchor 0x3c3e77b e82084ffff call
+anchor 0x3c3e788 6641c70424a201 mov
+anchor 0x3518c8c 49894c0500 mov
+anchor 0x3518cc5 488b82b0000000 mov
+anchor 0x3518d27 0fb7aa94010000 movzx
+anchor 0x3518d2e 440fb79096010000 movzx
+control under_split_low 0x3c3d5df: 86 -> 82 0x1a2 -> 0x96
+control cap 0x3c3d5da: e7 -> e8 0x96 -> 0x1a2
+control cap_before_profile 0x3c3d5f5: 96 -> 97 0x96 -> 0x97
+control under_conflicting_active 0x3c3d5d6: e8 -> 28 0x97 -> 0x96
+control remove_blocked 0x3c3dad2: 74 -> 75 0x144 -> 0x1a2
+vectors.tsv matches
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+inclusive_cap rejected at cap tag
+skip_active_removal rejected at remove_first active
+stale_registration_time rejected at full_root_split lifecycle poststate
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+

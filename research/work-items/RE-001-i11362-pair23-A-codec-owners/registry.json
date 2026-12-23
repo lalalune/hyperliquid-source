@@ -1,0 +1,58 @@
+{
+  "baseline": "979e2fa219541d989738686f494d3d5c00d0d557",
+  "codec": {
+    "aligned": 337
+  },
+  "codec_allocations": {
+    "consensus": 70,
+    "dependency:rust-core": 14,
+    "dependency:vendored-crates": 32,
+    "node-runtime": 14,
+    "serialization": 192,
+    "transport": 15
+  },
+  "doubles": {
+    "aligned": 314,
+    "extent-mismatch": 12,
+    "no window at start": 312,
+    "offset-aligned": 1
+  },
+  "node115_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "proposals_by_current_allocation": {
+    "dependency tag on derived code of a first-party type": {
+      "allocation agrees": 165,
+      "dependency": 1277
+    },
+    "drop glue counted as a component": {
+      "dependency": 35,
+      "other allocation": 67
+    },
+    "label and component disagree": {
+      "allocation agrees": 12,
+      "dependency": 1,
+      "other allocation": 261
+    },
+    "other component, type table": {
+      "other allocation": 3
+    },
+    "unsettled type": {
+      "allocation agrees": 40,
+      "other allocation": 288
+    }
+  },
+  "reviewed_windows": 4464,
+  "selected_ids_allocations_modes_sha256": "675134bb6a1a387772ef104840cb1cb1740e63e0121949edcf834bb39ad56965",
+  "serialization_bytes": 101429,
+  "serialization_count": 192,
+  "unknown": {
+    "aligned": 1701,
+    "extent-mismatch": 7,
+    "no window at start": 649
+  },
+  "unknown_without_start_window": {
+    "bytes": 764392,
+    "data_rel_ro": 74,
+    "inferred_by_this_packet": 2,
+    "with_relative_pointer": 216
+  }
+}

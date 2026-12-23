@@ -20,12 +20,12 @@ use std::net::IpAddr;
 use global_constants::ChainName;
 use node115_json_string_scanner::{scan as scan_json_string, Output as ScanOutput};
 
-use crate::request::{parse_info_request_kind, InfoRequestKind, RequestParseError};
+use crate::request::{scan_info_request, InfoRequestKind, RequestParseError};
 use crate::response::vault_summaries::{
     creation_cutoff, write_vault_summaries, VaultRelationship, VaultSummary, VaultSummaryCache,
     VaultSummarySource,
 };
-use crate::response::spot::SpotStateReply;
+use crate::response::spot::{BalanceReply, SpotStateReply};
 use crate::response::spot_meta::SpotMetaSnapshot;
 use crate::response::extended::{
     all_borrow_lend_reserve_states_json, annotation_opt_json, aqav2_interest_history_json,
@@ -334,6 +334,11 @@ pub struct InfoStateSnapshot {
     /// The arm-9 `spotClearinghouseState` value per user; a user without one gets
     /// `{"balances":[]}`.
     pub spot_states: BTreeMap<[u8; 20], SpotStateReply>,
+    /// The balance rows from before the margin calculation (0x296a4c6).
+    /// Supply a row list, even an empty one, whenever those rows differ
+    /// from the corresponding spot_states entry. Otherwise both views
+    /// share its balances. Escrows and account mode are common to both.
+    pub spot_balances_without_margin: BTreeMap<[u8; 20], Vec<BalanceReply>>,
     /// Open orders per user; `openOrders` projects each row to the arm-10 layout (`#115` `0x2f143b0`)
     /// via [`FrontendOpenOrderSnapshot::to_open_order`], and `frontendOpenOrders` emits the full
     /// 16-field arm-12 row (`0x2f15790`).
@@ -409,6 +414,7 @@ impl InfoStateSnapshot {
             clearinghouse_states: BTreeMap::new(),
             asset_positions: BTreeMap::new(),
             spot_states: BTreeMap::new(),
+            spot_balances_without_margin: BTreeMap::new(),
             open_orders: BTreeMap::new(),
             delegator_summaries: BTreeMap::new(),
             max_builder_fees: BTreeMap::new(),
@@ -557,8 +563,9 @@ impl InfoApiServer {
     ) -> InfoHttpResponse {
         self.total_requests = self.total_requests.saturating_add(1);
 
-        let kind = match parse_info_request_kind(body) {
-            Ok(k) => k,
+        let kind = match scan_info_request(body) {
+            Ok((kind, None)) => kind,
+            Ok((_, Some(_))) => return invalid_deserialize_request(),
             Err(err) => {
                 let msg = format_parse_error(&err);
                 return InfoHttpResponse {
@@ -783,14 +790,24 @@ impl InfoApiServer {
                     Ok(u) => u,
                     Err(resp) => return resp,
                 };
-                if let Err(resp) = extract_optional_bool_field(body, "ignorePortfolioMargin") {
-                    return resp;
-                }
-                let body = self
-                    .snapshot
-                    .spot_states
-                    .get(&user)
-                    .map_or_else(|| SpotStateReply::default().to_json(), SpotStateReply::to_json);
+                let ignore = match ignore_portfolio_margin(body) {
+                    Ok(flag) => flag,
+                    Err(resp) => return resp,
+                };
+                // At 0x296a535 the flag bypasses the calculation, even for a
+                // portfolio margin account. The mode is still emitted at 0x296aa62.
+                let body = match self.snapshot.spot_states.get(&user) {
+                    None => SpotStateReply::default().to_json(),
+                    Some(state) if ignore => {
+                        let balances = self
+                            .snapshot
+                            .spot_balances_without_margin
+                            .get(&user)
+                            .unwrap_or(&state.balances);
+                        state.to_json_for_query(Some(balances))
+                    }
+                    Some(state) => state.to_json(),
+                };
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
                     body,
@@ -1524,7 +1541,7 @@ pub(crate) fn validate_request_fields(
         }
         SpotClearinghouseState => {
             extract_required_user_address(body)?;
-            extract_optional_bool_field(body, "ignorePortfolioMargin").map(|_| ())
+            ignore_portfolio_margin(body).map(|_| ())
         }
         MaxBuilderFee => {
             extract_required_user_address(body)?;
@@ -1737,8 +1754,19 @@ fn extract_optional_string_field(
         .ok_or_else(invalid_deserialize_request)
 }
 
+/// The spot request defaults an absent flag to false (0x1fbf3da).
+/// A present value must be a boolean (0x1fbf1bb), even for null.
+fn ignore_portfolio_margin(body: &[u8]) -> Result<bool, InfoHttpResponse> {
+    match top_level_value(body, "ignorePortfolioMargin") {
+        None => Ok(false),
+        Some(value) if is_exact_json_token(value, b"false") => Ok(false),
+        Some(value) if is_exact_json_token(value, b"true") => Ok(true),
+        Some(_) => Err(invalid_deserialize_request()),
+    }
+}
+
 /// Validate an optional top-level JSON boolean field
-/// (`includeDebugDetails`, `ignorePortfolioMargin`, `only_use_db`).
+/// (`includeDebugDetails`, `only_use_db`).
 /// Absent and `null` keep the default; a present value that is not
 /// `true`/`false` (`"true"`, `1`, `{...}`) is a deserialize failure,
 /// not a flag to silently ignore while answering 200.

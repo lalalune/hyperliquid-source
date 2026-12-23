@@ -1,0 +1,15 @@
+RE-011-i3922-pair23-B-estimate-search #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.14 Capstone 5.0.7
+25 FDE digests, 65 binding records, 1253 distinct instruction addresses, 7527 bytes interpreted
+6 lookup prefixes, 59 search vectors, 206 synthetic driver calls
+22 error replies passed through delegated conversion
+8 mutation controls passed. Prepared limit masks cap mutation on initial control.
+rustc 1.95.0 (59807616e 2026-04-14)
+rustc +1.95.0 --edition=2021 -C overflow-checks=yes estimate.rs -o <scratch>/probe
+rustc +1.95.0 --edition=2021 -C overflow-checks=yes estimate.rs --target=x86_64-unknown-linux-gnu --emit=obj -o <scratch>/probe.o
+first 59 probe sequences and internal replies agree, Linux object 82449f3e69f9943700a12ccbd6f32f2487df24df6af808987720d000986a99b7
+second 59 probe sequences and internal replies agree, Linux object 82449f3e69f9943700a12ccbd6f32f2487df24df6af808987720d000986a99b7
+Rust strictness mutant rejected by ratio_equal
+836dd24bd4e8fcca4d058e79b369b9bb6a29d1a95a51ab8b18c04bc01abe1f0a records.json
+71955c70bcb7e796cd0418012a748d7a018fa47ccdb4b02e809da447b1552cc2 vectors.jsonl
+PASS. Static interpretation only. No captured executable run.

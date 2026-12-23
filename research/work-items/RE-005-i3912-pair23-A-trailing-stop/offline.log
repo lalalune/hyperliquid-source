@@ -1,0 +1,51 @@
+RE-005-i3912-pair23-A-trailing-stop a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+vectors.tsv a391b8e5445532e4318a7d7cb4ba8ae25dce5574e32b9181adc83aff0b3d15ec
+pairs.tsv 3c9e2e96e67171a3c96fa4da02adc569fbbbdb6ea563ed71955f18c0103b967c
+report.json 6fd4e32d915a5c75d6219f426c8c6802ac7f1791af30ff1d7fd2c37d434c3c8a
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.14
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+6d4b11ca00d2fac6f1d79052c10a33afc7738101b51e1fb4e2f50302824d4e24  src/action-wire/Cargo.lock
+f95b3d157cce77eb60937ede6b0648067526fa3cbfd2ba7305efff30594ce22e  src/l1-shared/Cargo.lock
+5ee34dac66b931157d14adae2498931e09f1b2c16e9eed01ecd5718872327557  work/paired23/tasks/3912-A/scratch/src/action-wire/src/user/orders.rs
+b9d62e6a0510e1f1cc164e2bccf5124ef931729c0ab5912ebdc98ba055373051  work/paired23/tasks/3912-A/scratch/src/l1-shared/src/agent_wire.rs
+92eb55d23044a5c29e105a6a4a14d138fa601bfa8dab925970b64e28d6f94e68  work/paired23/tasks/3912-A/overlay/src/action-wire/tests/trailing_stop_pretty_115.rs
+   Compiling l1-shared v0.1.0 (work/paired23/tasks/3912-A/scratch/src/l1-shared)
+   Compiling action-wire v0.1.0 (work/paired23/tasks/3912-A/scratch/src/action-wire)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 31.47s
+     Running tests/trailing_stop_pretty_115.rs (work/paired23/tasks/3912-A/target/debug/deps/trailing_stop_pretty_115-c5aa8c585de058eb)
+
+running 3 tests
+test depth_failure_preserves_the_observed_prefix ... ok
+test unrelated_order_does_not_start_a_record ... ok
+test replay_dispatch_on_both_messagepack_forms ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s
+
+
+running 3 tests
+test from_ymd_hms_nano_boundary_years_and_validation ... ok
+test integration_with_agent_erase_and_hex_address ... ok
+test replay_all_node115_emulated_vectors ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+    Checking node115-daycount-date v0.1.0 (work/paired23/tasks/3912-A/scratch/src/node115-daycount-date)
+    Checking node115-agent-erase-state v0.1.0 (work/paired23/tasks/3912-A/scratch/src/node115-agent-erase-state)
+    Checking node115-vault-address-permutation-adapter v0.1.0 (work/paired23/tasks/3912-A/scratch/src/node115-vault-address/permutation-adapter)
+    Checking node115-certificate-long-sort v0.1.0 (work/paired23/tasks/3912-A/scratch/src/node115-certificate-long-sort)
+    Checking node115-stake-predicate v0.1.0 (work/paired23/tasks/3912-A/scratch/src/node115-stake-predicate)
+    Checking node115-varint-buffer-writer v0.1.0 (work/paired23/tasks/3912-A/scratch/src/node115-varint-buffer-writer)
+    Checking node115-nested-certificate-decision v0.2.0 (work/paired23/tasks/3912-A/scratch/src/node115-nested-certificate-decision)
+    Checking node115-vault-address v0.1.0 (work/paired23/tasks/3912-A/scratch/src/node115-vault-address)
+    Checking l1-shared v0.1.0 (work/paired23/tasks/3912-A/scratch/src/l1-shared)
+    Checking node115-action-msgpack-identifier v0.1.0 (work/paired23/tasks/3912-A/scratch/src/node115-action-msgpack-identifier)
+    Checking node115-action-admission-binding v0.1.0 (work/paired23/tasks/3912-A/scratch/src/node115-action-admission-binding)
+    Checking node115-action-enum-variant-matchers v0.1.0 (work/paired23/tasks/3912-A/scratch/src/node115-action-enum-variant-matchers)
+    Checking node115-date-time-display v0.1.0 (work/paired23/tasks/3912-A/scratch/src/node115-date-time-display)
+    Checking node115-action-any-reader v0.1.0 (work/paired23/tasks/3912-A/scratch/src/node115-action-any-reader)
+    Checking node115-usd-class-transfer v0.1.0 (work/paired23/tasks/3912-A/scratch/src/node115-usd-class-transfer)
+    Checking node115-signed-action-four-field v0.1.0 (work/paired23/tasks/3912-A/scratch/src/node115-signed-action-four-field)
+    Checking action-wire v0.1.0 (work/paired23/tasks/3912-A/scratch/src/action-wire)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 45.84s

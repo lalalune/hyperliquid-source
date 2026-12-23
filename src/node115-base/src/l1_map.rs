@@ -318,6 +318,25 @@ impl<K: Ord, V> L1Map<K, V> {
     }
 }
 
+impl<K: Ord, V> L1Map<K, V> {
+    /// Remove the least key and return its row. At #115 0x4de3d10, even
+    /// an empty tree goes through the size check after the pop.
+    pub fn pop_first(&mut self) -> Option<(K, V)> {
+        let row = match self {
+            Self::Small(rows) => rows.pop_front(),
+            Self::Large(tree) => tree.pop_first(),
+        };
+        self.demote_if_small(Self::ENTRY_LIMIT / 2);
+        row
+    }
+
+    /// Release both the rows and their backing storage. The cache reset at
+    /// #115 0x4dc0950 also installs an empty ring on the unwind path.
+    pub fn clear(&mut self) {
+        *self = Self::default();
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

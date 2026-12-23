@@ -1,0 +1,197 @@
+{
+  "aligned_elsewhere_in_counted": {
+    "action-wire": 2,
+    "foundation": 20,
+    "node-runtime": 3
+  },
+  "allocated_in_counted": {
+    "bytes": 400665,
+    "count": 690
+  },
+  "allocated_outside_counted": {
+    "bytes": 1179,
+    "count": 4
+  },
+  "call_sites": 4342,
+  "calls_per_body": {
+    "0x2accee0": 336,
+    "0x2ad0db0": 342,
+    "0x2ad7140": 361,
+    "0x2ae41e0": 178,
+    "0x2aeaef0": 368,
+    "0x2af0660": 267,
+    "0x2cad9b0": 271,
+    "0x2cb6500": 365,
+    "0x2cbbbe0": 262,
+    "0x2cc1120": 457,
+    "0x2cde430": 176,
+    "0x5a35f50": 239,
+    "0x5a64aa0": 327,
+    "0x5a82670": 393
+  },
+  "closure": {
+    "absent": {
+      "bytes": 484207,
+      "count": 67
+    },
+    "different": {
+      "bytes": 0,
+      "count": 0
+    },
+    "extent-mismatch": {
+      "bytes": 5449,
+      "count": 2
+    },
+    "qualified": {
+      "bytes": 20794,
+      "count": 22
+    },
+    "raw": {
+      "bytes": 1124,
+      "count": 8
+    }
+  },
+  "closure_without_aligned": {
+    "bytes": 489656,
+    "count": 69
+  },
+  "counted_inventory": {
+    "absent": {
+      "bytes": 543964,
+      "count": 160
+    },
+    "different": {
+      "bytes": 0,
+      "count": 0
+    },
+    "extent-mismatch": {
+      "bytes": 5449,
+      "count": 2
+    },
+    "qualified": {
+      "bytes": 374734,
+      "count": 522
+    },
+    "raw": {
+      "bytes": 31945,
+      "count": 193
+    }
+  },
+  "counted_sampler_without_aligned": {
+    "bytes": 3628,
+    "count": 1
+  },
+  "coverage_sha256": "6f9bde5c78524c3cd3b364d36f8a5bc11c31fc299b3ee4524912f233b2f6b4db",
+  "direct_calls": 1482,
+  "dynamic_symbol_calls": {
+    "__errno_location": 5,
+    "clock_gettime": 5,
+    "clock_nanosleep": 1,
+    "memcpy": 177,
+    "pthread_detach": 4
+  },
+  "inputs_sha256": {
+    "research/work-items/RE-009-node115-abci-closure/records.json": "fc605a8c8673f9c798f9ae23cb765f9b2fc9caa3504135fb9f100385df7c650d",
+    "research/work-items/RE-012-node115-node-runtime-closure/records.json": "e8e80eb37dfeb6a211d5ed38cf5b6800bb920208a6b620630c3a2cdf7343375d",
+    "research/work-items/RE-012-node115-node-runtime-function-inventory/inventory.tsv": "17894f679e02badcf3694e5c7c1be0dade4ae18cb3cfce8208d899b9d542a960",
+    "research/work-items/RE-012-node115-node-runtime-mapped-inventory/inventory.tsv": "cd97465b13469488816a43f9aab93f62f274296d3e1640b6042856e7bef2051b"
+  },
+  "outer_dispatch_entries": 86,
+  "relative_calls": 2347,
+  "sampler": {
+    "bytes": 278127,
+    "count": 151
+  },
+  "sampler_groups": {
+    "0x1547530": {
+      "all": {
+        "bytes": 837,
+        "count": 1
+      },
+      "inventory_without_aligned": {
+        "bytes": 0,
+        "count": 0
+      },
+      "without_aligned": {
+        "bytes": 0,
+        "count": 0
+      }
+    },
+    "0x47718a0+0x5bb59d0": {
+      "all": {
+        "bytes": 18667,
+        "count": 14
+      },
+      "inventory_without_aligned": {
+        "bytes": 3531,
+        "count": 2
+      },
+      "without_aligned": {
+        "bytes": 8586,
+        "count": 6
+      }
+    },
+    "0x4771f70": {
+      "all": {
+        "bytes": 212984,
+        "count": 107
+      },
+      "inventory_without_aligned": {
+        "bytes": 82595,
+        "count": 41
+      },
+      "without_aligned": {
+        "bytes": 192658,
+        "count": 94
+      }
+    },
+    "0x5bb59d0": {
+      "all": {
+        "bytes": 7651,
+        "count": 12
+      },
+      "inventory_without_aligned": {
+        "bytes": 0,
+        "count": 0
+      },
+      "without_aligned": {
+        "bytes": 3825,
+        "count": 6
+      }
+    },
+    "0x5bb59d0+0x1547530": {
+      "all": {
+        "bytes": 1404,
+        "count": 2
+      },
+      "inventory_without_aligned": {
+        "bytes": 0,
+        "count": 0
+      },
+      "without_aligned": {
+        "bytes": 306,
+        "count": 1
+      }
+    },
+    "other": {
+      "all": {
+        "bytes": 36584,
+        "count": 15
+      },
+      "inventory_without_aligned": {
+        "bytes": 0,
+        "count": 0
+      },
+      "without_aligned": {
+        "bytes": 10941,
+        "count": 6
+      }
+    }
+  },
+  "sampler_without_aligned": {
+    "bytes": 216316,
+    "count": 113
+  },
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "unresolved_calls": 321
+}

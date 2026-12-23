@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3920-large-perp-fold-54413e0",
+      "component": "exchange",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 88347616,
+      "end": 88348071,
+      "label": "Map::try_fold for perp order notional with Exchange+0x1340 length (0x54413e0)",
+      "target_body_sha256": "b6ee6737514019ec17b17e510eb0eb97e9c2dd7e238a74df0785932122552563",
+      "source_kind": "Rust 1.95.0 core with independent closure projection",
+      "boundary_basis": "Complete #115 FDE and Rust Map::try_fold STT_FUNC",
+      "source": {
+        "path": "research/work-items/RE-007-i3920-pair23-A-notional-layout/fold.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 455,
+        "body_sha256": "897729ad6a840b6580d12aebcde112fb1f610762d79c3bc94116ea077afaf083"
+      },
+      "evidence": "research/work-items/RE-007-i3920-pair23-A-notional-layout/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-007-i3920-pair23-A-notional-layout/comparison.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,369 @@
+RE-012-i3921-pair23-A-spot-margin | hl-node Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Darwin arm64, isolated copy of src/info-api, local dependency paths, CARGO_BUILD_JOBS=1 CARGO_PROFILE_TEST_DEBUG=0
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+$ cargo +1.95.0 test --locked --offline --manifest-path src/info-api/Cargo.toml --test spot_margin_115
+warning: unused import: `read_aws_name_fallback`
+ --> src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling info-api v0.1.0 (src/info-api)
+    Finished `test` profile [unoptimized] target(s) in 32.75s
+     Running tests/spot_margin_115.rs (build/debug/deps/spot_margin_115-83eea9b082999a02)
+
+running 5 tests
+test shared_rows_and_escrows_survive_the_bypass ... ok
+test duplicate_decoded_flags_fail_deserialization_only_in_their_own_object ... ok
+test a_present_flag_requires_a_boolean_before_charging_the_request ... ok
+test bypass_uses_precalculation_rows_including_an_explicit_empty_list ... ok
+test ignore_skips_four_fields_but_does_not_change_the_account_mode ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo +1.95.0 check --offline --locked --manifest-path src/info-api/Cargo.toml --target x86_64-unknown-linux-gnu --tests
+warning: unused import: `read_aws_name_fallback`
+ --> src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+    Checking info-api v0.1.0 (src/info-api)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 29.70s
+$ cargo +1.95.0 test --locked --offline --manifest-path src/info-api/Cargo.toml
+warning: unused import: `read_aws_name_fallback`
+ --> src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling info-api v0.1.0 (src/info-api)
+    Finished `test` profile [unoptimized] target(s) in 1m 38s
+     Running unittests src/lib.rs (build/debug/deps/info_api-2b6eaf4a912f7b92)
+
+running 91 tests
+test follow_up_query::tests::body_without_follow_up_is_returned_alone ... ok
+test follow_up_query::tests::empty_second_reply_keeps_the_body ... ok
+test follow_up_query::tests::follow_up_replaces_only_the_id ... ok
+test follow_up_query::tests::missing_first_reply_or_body_skips_the_second_query ... ok
+test handler::file_snapshot_field_tests::duplicate_nested_file_snapshot_keys_are_deserialize_errors ... ok
+test handler::format_parse_error_tests::syntax_error_reports_the_parser_position_not_the_end_of_the_body ... ok
+test handler::optional_field_tests::mistyped_dex_on_the_remaining_dex_kinds_is_a_deserialize_error ... ok
+test handler::file_snapshot_field_tests::missing_or_mistyped_file_snapshot_fields_are_deserialize_errors ... ok
+test handler::required_string_field_tests::missing_or_non_string_coin_and_venue_are_deserialize_errors ... ok
+test handler::web_data_user_tests::missing_or_mistyped_web_data_user_is_a_deserialize_error ... ok
+test handler::optional_field_tests::mistyped_optional_dex_is_a_deserialize_error_not_the_empty_dex ... ok
+test handler::optional_field_tests::mistyped_optional_bool_is_a_deserialize_error_not_an_ignored_flag ... ok
+test named_request::tests::inner_replies_pass_through ... ok
+test named_request::tests::limit_is_inclusive_and_counts_bytes ... ok
+test named_request::tests::rejected_names_never_reach_the_inner_request ... ok
+test outcome_refresh::tests::readers_keep_the_value_they_already_hold ... ok
+test outcome_refresh::tests::waits_before_the_first_value_and_between_values ... ok
+test position::asset::tests::position_scan_order ... ok
+test position::caller::tests::bypass_and_early_boundaries ... ok
+test position::cross::tests::rejects_nonzero_root_with_zero_count ... ok
+test position::cross::tests::rejects_null_root_with_nonzero_count ... ok
+test position::cross::tests::rejects_tree_with_more_entries_than_count ... ok
+test position::descriptor::tests::empty_ring_skips_storage_and_asset_resolution ... ok
+test position::margin::tests::exact_unsigned_key_and_deduction ... ok
+test position::row::tests::flat_and_zero_entry_rows ... ok
+test position::row::tests::overflow_saturates_or_panics ... ok
+test position::row::tests::signs_and_margin_modes ... ok
+test position::row::tests::tier_bounds ... ok
+test request::tests::empty_object_rejects_trailing_tokens_as_syntax_error ... ok
+test position::store::tests::unsigned_separator_and_rightmost_child ... ok
+test request::tests::base_weights_match_the_node_table ... ok
+test request::tests::duplicate_payload_field_is_a_syntax_error ... ok
+test request::tests::duplicate_type_tag_is_a_syntax_error ... ok
+test request::tests::deeply_nested_skipped_fields_are_syntax_errors_not_stack_overflows ... ok
+test request::tests::invalid_utf8_in_keys_and_skipped_strings_is_a_syntax_error ... ok
+test request::tests::log_names_have_the_node_lengths ... ok
+test request::tests::malformed_primitive_fields_are_syntax_errors ... ok
+test request_run::tests::encoding_error_skips_metric_service_and_record ... ok
+test request_run::tests::service_error_is_recorded_with_status_500 ... ok
+test request_run::tests::success_records_only_the_service_time ... ok
+test response::spot_meta::tests::writes_supplied_markets_and_tokens_with_native_wire_types ... ok
+test response::staking_tests::preserves_wire_types_and_order ... ok
+test response::staking_tests::rounds_before_normalizing ... ok
+test response::vault_summaries::tests::builder_copies_fields_and_scales_equity ... ok
+test response::vault_summaries::tests::creation_cutoff_saturates_at_zero ... ok
+test response::vault_summaries::tests::empty_vector_is_an_empty_array ... ok
+test response::vault_summaries::tests::equal_vault_count_keeps_stale_records ... ok
+test response::vault_summaries::tests::escapes_names_like_the_native_string_writer ... ok
+test response::vault_summaries::tests::writes_one_record_with_native_order_and_types ... ok
+test response::vault_summaries::tests::keeps_leading_zero_nibbles ... ok
+test response::vault_summaries::tests::leader_filter_ignores_creation_time ... ok
+test response::vault_summaries::tests::leaderless_filter_keeps_records_at_or_after_the_cutoff ... ok
+test response::vault_summaries::tests::relationship_variants_and_sorted_children ... ok
+test response::vault_summaries::tests::separates_records_and_trims_amounts ... ok
+test role_cache::tests::busy_entry_is_reused_across_midnight ... ok
+test role_cache::tests::count_is_kept_only_within_the_same_date_and_hour ... ok
+test role_cache::tests::entry_expires_exactly_two_minutes_after_it_was_written ... ok
+test role_cache::tests::future_dated_entry_is_refreshed_not_reused ... ok
+test role_cache::tests::missing_entry_refreshes_from_zero ... ok
+test role_cache::tests::reuse_needs_more_than_sixty_requests ... ok
+test role_cache::tests::stored_count_saturates ... ok
+test role_cache::tests::unrepresentable_expiry_counts_as_the_last_time ... ok
+test router::tests::a_future_dated_charge_does_not_block_after_a_clock_step_back ... ok
+test router::tests::a_deserialize_failure_is_not_charged_to_the_rate_limiter ... ok
+test router::tests::drained_or_unseen_ips_leave_no_rate_limiter_entry ... ok
+test router::tests::expired_charge_behind_a_newer_one_is_pruned_after_a_clock_step_back ... ok
+test router::tests::expired_entries_of_absent_ips_are_swept_once_the_map_is_large ... ok
+test router::tests::ipv4_compatible_and_plain_ipv4_share_one_rate_limit_bucket ... ok
+test router::tests::ipv4_mapped_and_plain_ipv4_share_one_rate_limit_bucket ... ok
+test router::tests::isatap_spelling_shares_the_plain_ipv4_bucket ... ok
+test router::tests::local_nat64_slash96_suffix_and_isatap_do_not_collapse_to_zero ... ok
+test router::tests::local_nat64_spelling_shares_the_plain_ipv4_bucket ... ok
+test router::tests::six_to_four_spelling_shares_the_plain_ipv4_bucket ... ok
+test router::tests::nat64_and_translated_spellings_share_the_plain_ipv4_bucket ... ok
+test router::tests::sixover4_and_plain_ipv4_share_one_rate_limit_bucket ... ok
+test router::tests::teredo_spelling_shares_the_plain_ipv4_bucket ... ok
+test save_l4_snapshots::tests::named_book_failures_write_nothing ... ok
+test router::tests::the_localhost_gate_and_rate_limiter_see_the_socket_peer ... ok
+test save_l4_snapshots::tests::container_switches_after_64_unique_rows ... ok
+test save_l4_snapshots::tests::flags_select_users_and_triggers ... ok
+test save_l4_snapshots::tests::height_leads_the_pair_only_when_requested ... ok
+test save_l4_snapshots::tests::insert_moves_between_containers_at_the_observed_counts ... ok
+test save_l4_snapshots::tests::last_duplicate_wins_in_address_order ... ok
+test save_l4_snapshots::tests::name_limit_is_bytes_and_inclusive ... ok
+test save_l4_snapshots::tests::path_selects_format ... ok
+test save_l4_snapshots::tests::selection_routes_to_the_observed_producer ... ok
+test service::tests::a_record_without_a_question_is_none ... ok
+test service::tests::long_paths_fail_only_for_local_requests ... ok
+test service::tests::only_the_two_localhost_addresses_write ... ok
+test save_l4_snapshots::tests::assets_are_perps_by_dex_then_spot ... ok
+test router::tests::the_expired_entry_sweep_runs_at_most_once_per_window ... ok
+
+test result: ok. 91 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+     Running tests/active_asset_data_115.rs (build/debug/deps/active_asset_data_115-49144eaeb6c4a72a)
+
+running 2 tests
+test node115_default_payload_is_the_handler_default ... ok
+test node115_active_asset_data_matches_writer_and_handler ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/asset_positions_115.rs (build/debug/deps/asset_positions_115-9134ababeb397556)
+
+running 3 tests
+test node115_position_vectors_cover_both_leverage_kinds_and_null_prices ... ok
+test node115_flat_row_is_written_by_the_node_writer_and_dropped_by_info_api ... ok
+test node115_clearinghouse_positions_match_writer_and_handler ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/behavior_emulation_115.rs (build/debug/deps/behavior_emulation_115-565015ca8edc4488)
+
+running 1 test
+test replay_all_130_emulated_node115_info_api_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/builder_approvals.rs (build/debug/deps/builder_approvals-1a82f2cf11a73e60)
+
+running 4 tests
+test three_distinct_owners_and_a_miss_use_the_256_byte_probe ... ok
+test tree_keys_and_fee_words_include_every_internal_separator ... ok
+test malformed_reachable_data_never_publishes_partial_results ... ok
+test compact_read_covers_all_heads_and_the_native_eleventh_key ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/clearinghouse_positions.rs (build/debug/deps/clearinghouse_positions-231ef2f5a3a2cd30)
+
+running 2 tests
+test ordered_cross_and_isolated_rows_precede_time ... ok
+test absent_user_empty_vector_and_present_zero_prices ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/dex_refusal_115.rs (build/debug/deps/dex_refusal_115-ee1badc0ca4499dc)
+
+running 4 tests
+test node115_error_reply_is_status_500_with_json_null ... ok
+test dex_name_rule_controls ... ok
+test absent_null_and_mistyped_dex ... ok
+test node115_dex_refusal_matches_handler ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/extended_variants_and_router.rs (build/debug/deps/extended_variants_and_router-bb2dbbc2a9b40cfb)
+
+running 3 tests
+test user_ip_rate_limiter_and_http_router_enforce_node115_weights_and_isolation ... ok
+test zero_placeholder_type_chain_height_responses_across_all_55_variants ... ok
+test all_32_extended_variants_emit_node115_wire_schemas ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/handler_and_variants.rs (build/debug/deps/handler_and_variants-01239e65db27d09f)
+
+running 12 tests
+test approved_builders_requires_a_top_level_address_before_lookup ... ok
+test approved_builders_reads_only_the_requested_owner_in_key_order ... ok
+test perp_universe_preserves_unsigned_widths_and_independent_flags ... ok
+test max_market_order_ntls_preserves_pair_order_and_amount_strings ... ok
+test perp_metadata_renders_the_snapshot_token_as_an_unsigned_number ... ok
+test wide_token_does_not_alias_a_low_snapshot_key ... ok
+test required_numeric_fields_do_not_default_to_zero ... ok
+test adversarial_localhost_gate_json_errors_and_elapsed_sanitization ... ok
+test top_level_u64_field_rejects_non_integer_numbers ... ok
+test spot_meta_preserves_wire_order_for_empty_and_supplied_snapshots ... ok
+test state_backed_info_responses_match_expected_wire_shapes ... ok
+test all_55_info_request_variants_dispatch_cleanly_with_guard_balance ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (build/debug/deps/integration-83a5378db321b1e6)
+
+running 7 tests
+test all_55_info_request_variants_round_trip_and_match_field_counts ... ok
+test position_boundary_overflow_and_request_corruption_cases ... ok
+test projected_position_values_match_the_documented_account_example ... ok
+test position_projection_and_replica_response_json_integration ... ok
+test projection_observes_integer_division_flat_rows_and_signed_word_boundaries ... ok
+test request_parser_uses_strict_scanner_and_error_position ... ok
+test router_timing_localhost_future_and_snapshot_guard_invariants ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/margin_table_refusal_115.rs (build/debug/deps/margin_table_refusal_115-240834475e3d8b57)
+
+running 3 tests
+test node115_name_bound_of_the_outer_future ... ok
+test builtin_tables ... ok
+test node115_margin_table_vectors_match_handler ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/outcome_fees.rs (build/debug/deps/outcome_fees-f2fd7134d2b19deb)
+
+running 1 test
+test outcome_fee_presence_before_formatting ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/perp_annotation_115.rs (build/debug/deps/perp_annotation_115-a28a10cc92a005de)
+
+running 2 tests
+test node115_rule_anchors ... ok
+test node115_perp_annotation_vectors_match_handler ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/perp_categories_115.rs (build/debug/deps/perp_categories_115-45985dd2aaf399b0)
+
+running 2 tests
+test perp_categories_lists_only_annotated_coins ... ok
+test node115_perp_category_and_concise_vectors_match_handler ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/reply_bytes_115.rs (build/debug/deps/reply_bytes_115-497318c28e2f5bc4)
+
+running 9 tests
+test node115_escapes_backspace_and_form_feed_by_name ... ok
+test borrow_lend_user_and_reserve_edge_cases ... ok
+test open_orders_and_frontend_open_orders_edge_cases ... ok
+test outcome_meta_star_vaults_agents_edge_cases ... ok
+test clearinghouse_spot_active_vault_subaccounts_and_user_fees_edge_cases ... ok
+test settled_outcome_and_question_edge_cases ... ok
+test meta_all_perp_metas_spot_meta_and_concise_annotations_edge_cases ... ok
+test exchange_status_and_perp_dexs_edge_cases ... ok
+test node115_reply_bodies_match_the_writers ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/spot_margin_115.rs (build/debug/deps/spot_margin_115-83eea9b082999a02)
+
+running 5 tests
+test a_present_flag_requires_a_boolean_before_charging_the_request ... ok
+test duplicate_decoded_flags_fail_deserialization_only_in_their_own_object ... ok
+test shared_rows_and_escrows_survive_the_bypass ... ok
+test bypass_uses_precalculation_rows_including_an_explicit_empty_list ... ok
+test ignore_skips_four_fields_but_does_not_change_the_account_mode ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/spot_state.rs (build/debug/deps/spot_state-4e381e0e71ce2d6f)
+
+running 3 tests
+test a_writer_failure_preserves_only_the_written_prefix ... ok
+test empty_standard_and_documented_balances ... ok
+test preserve_field_sequence_portfolio_presence_empty_maps_and_escaping ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/sub_accounts_115.rs (build/debug/deps/sub_accounts_115-49545eaab66e403a)
+
+running 5 tests
+test abstraction_bytes_above_four_are_not_names ... ok
+test node115_spot_state_values_match_the_handler ... ok
+test node115_clearinghouse_state_values_match_the_handler ... ok
+test node115_sub_accounts_replies_match_the_writer_and_the_handler ... ok
+test node115_sub_accounts2_replies_match_the_writer_and_the_handler ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/token_annotation_115.rs (build/debug/deps/token_annotation_115-69048288655e0a4e)
+
+running 2 tests
+test node115_rule_anchors ... ok
+test node115_token_annotation_vectors_match_handler ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/token_concise_annotations_115.rs (build/debug/deps/token_concise_annotations_115-50f159f412cdd42e)
+
+running 1 test
+test node115_token_concise_annotation_vectors_match_handler ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/user_fees_115.rs (build/debug/deps/user_fees_115-2e4cefee32b7899a)
+
+running 3 tests
+test node115_user_fees_served_by_the_handler ... ok
+test empty_fields_are_written_as_null ... ok
+test node115_user_fees_bodies_match_the_writer ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vault_summaries.rs (build/debug/deps/vault_summaries-8feb98b6f214c666)
+
+running 10 tests
+test builder_matches_the_emulated_cache_builder ... ok
+test request_tag_and_variant_index_match_the_deserializer ... ok
+test request_selects_by_the_requested_leader_or_the_wall_clock_cutoff ... ok
+test request_serves_the_startup_build_while_the_vault_count_is_unchanged ... ok
+test selection_matches_the_emulated_cache_read ... ok
+test startup_build_is_served_until_the_vault_count_changes ... ok
+test cutoff_matches_the_emulated_handler_window ... ok
+test record_keys_follow_the_native_writer_order ... ok
+test relationship_tags_match_the_variant_records ... ok
+test parent_children_follow_the_btree_walk_order ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests info_api
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

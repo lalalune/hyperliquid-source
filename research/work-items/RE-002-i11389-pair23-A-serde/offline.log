@@ -1,0 +1,35 @@
+bash "$p/check-host.sh" "$d/host"
+PASS 256 unsigned visitor errors, signed control diverges for 128 high bytes
+for i in a b; do bash "$p/build.sh" "$d/$i" "$d/target"; done
+RE-002-i11389-pair23-A-serde a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python3 -B "$p/replay.py" "$d/a" "$d/b"
+prior 0x1d73fc0 fixed differences 72
+prior 0x58ca280 fixed differences 9
+prior 0x58cd140 fixed differences 9
+prior 0x3b6a760 fixed differences 5
+prior 0x298d2f0 fixed differences 4
+prior 0x298e150 fixed differences 4
+_ZN10serde_json2de10from_trait17h8f640b76a3e16d81E: 0x1d73fc0 full 315 raw 284 fixed 279 placed 315 fields 9
+support 0x1e41c80 equal outside fields 7605 of 8213
+support 0x1d75420 equal outside fields 74 of 102
+support 0x1daf420 equal outside fields 187 of 215
+reject_unsigned: 0x3b6a760 full 120 raw 101 fixed 100 placed 120 fields 5
+signed alternative differing fixed offsets [8, 10, 21]
+support 0x3b5f020 equal outside fields 24 of 24
+support 0x452a050 equal outside fields 16 of 16
+support 0x5c4f380 equal outside fields 593 of 705
+support 0x3046740 unmatched extent 157 vs 154
+_ZN10serde_json2de10from_trait17h8f640b76a3e16d81E: 0x1d73fc0 full 315 raw 284 fixed 279 placed 315 fields 9
+support 0x1e41c80 equal outside fields 7605 of 8213
+support 0x1d75420 equal outside fields 74 of 102
+support 0x1daf420 equal outside fields 187 of 215
+reject_unsigned: 0x3b6a760 full 120 raw 101 fixed 100 placed 120 fields 5
+signed alternative differing fixed offsets [8, 10, 21]
+support 0x3b5f020 equal outside fields 24 of 24
+support 0x452a050 equal outside fields 16 of 16
+support 0x5c4f380 equal outside fields 593 of 705
+support 0x3046740 unmatched extent 157 vs 154
+archived alternate Error::custom: 154 placed at 0x3046740
+bodies.bin dd041a40846c61abd7e5e6167cada5eb5700ae9cad0f26e0d007406238e86f81
+comparison.json 6563a2a3802560868e7c0f4228154a1faeb1736ce5020b2d74d36db2ec1ab24b
+PASS 2 post-LTO codegen runs, 435 single-byte mutations, 42 field metadata controls, 14 shifted destinations, 8 extent changes, 4 field count changes

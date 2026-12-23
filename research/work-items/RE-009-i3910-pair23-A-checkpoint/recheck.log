@@ -1,0 +1,31 @@
+RE-009 #3910 pair 23 A, target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Darwin arm64
+Apple clang version 21.0.0 (clang-2100.4.1.1)
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.14
+dc3762c37f1a9d3f19940c5e6920c6e19b5dfe07
+Baseline touched files and manifest match
+clang++ -std=c++17 -O2 -arch x86_64 -fsyntax-only -I"$V/include" "$E/write-options.cc"
+macOS x86-64 header layout OK
+Second native probe consistent
+Trace identical on second replay
+rustfmt passed on three files
+Patch applies
+62cd05d70bee55526ef5fbcede625f3e3c70a7573ca0b17c24d07e2532f157a5  src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/include/rocksdb/options.h
+7908f0307c6e4d7b8ddee6e897d9ddadeeef623e5f8ec06e54d90d0162754496  src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/db/c.cc
+57960f02327e171cac428fd55bca320d4a4dcae0f7ed09b547c0735a4f3bbca7  src/node115-db/vendor/rocksdb-0.21.0/src/db.rs
+c9c7a8bc0f81b2b06519e3ede4d13e7c229f6ec82fc23bfcdd6f874e2c9d549d  src/node115-db/vendor/rocksdb-0.21.0/src/db_options.rs
+bfaf6982dbecbfbfe28b5d22a9c1d458de32ab7a4272fc2e2576bafd5f024c63  src/node-runtime/src/connections/checkpoint.rs
+a4163d107ba261fb3cdd87d5db8ef3e39a8920123eaee522e0574235f2cead14  src/node-runtime/src/connections/startup.rs
+97d10f5ef31712532a84c3458f4692372d25cf4ec55fbe2b7182b91e6e91c7ba  src/node-runtime/src/connections/evm_kvs.rs
+ec03b69f3a9fa861f2c3bc5167998262f25faf9cd33d68df111de1baa4484b48  src/hl-node/Cargo.lock
+82512abc12e2bc93d302f792ce5049a81672a84424a182cbdf8cddad5b64ffd4  src/hl-node/src/gossip.rs
+f73e3e812739570f743a114d91c77728c3271352aa1d89353f0aca7e411fb2b3  src/hl-node/src/gossip/checkpoint.rs
+6c29f171b2140027c405f0ed2b858bb0bd7dd2947de34fc628e17ee54099a68e  src/node115-db/rocksdb-checkpoint/kv.rs
+5a16f8247c3ffdaca11b78560db175cc140a596994f88626a73c6bf55fd56905  src/hl-node/tests/native_gossip_checkpoint.rs

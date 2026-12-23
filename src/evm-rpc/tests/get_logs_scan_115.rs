@@ -9,21 +9,16 @@ use evm_rpc::{
     RpcLog,
 };
 use global_constants::ChainName;
+use std::time::{Duration, Instant};
 
 const VECTORS: &str =
     include_str!("../../../research/work-items/RE-011-i3922-get-logs-scan/scan_vectors.jsonl");
 
-/// Vectors whose inputs the in-memory store cannot express: header blooms, a terminating row,
-/// a pending archive read, the permit's time budget and a receipt without a transaction.
-const NOT_EXPRESSIBLE: [&str; 7] = [
-    "zero-bloom-skips-block",
-    "terminator-row-ends-chunk",
-    "store-pending",
-    "timeout-second-chunk",
-    "timeout-just-below",
-    "timeout-first-chunk-zero-budget",
-    "receipt-without-tx",
-];
+const BOUNDARIES: &str =
+    include_str!("../../../research/work-items/RE-011-i3922-pair23-A-get-logs/vectors.jsonl");
+
+/// The synchronous archive has no terminator rows or suspension.
+const NOT_EXPRESSIBLE: [&str; 2] = ["terminator-row-ends-chunk", "store-pending"];
 
 fn number(value: &JsonVal) -> u64 {
     value.as_u64_strict().expect("integer")
@@ -95,15 +90,32 @@ fn server(input: &JsonVal) -> EvmRpcServer {
             let hash = spec.get_field("hash").and_then(JsonVal::as_str).map_or(block_hash(n), unhex32);
             // scan.py puts the header timestamp (row +0x238) at 1_700_000_000 + n unless given.
             let timestamp = spec.get_field("timestamp").map_or(1_700_000_000 + n, number);
-            backend.insert_block(block(n, hash, timestamp));
+            let mut header = block(n, hash, timestamp);
             let receipts = spec.get_field("receipts").and_then(JsonVal::as_array).unwrap();
+            let txs = spec.get_field("txs").map_or(receipts.len() as u64, number);
+            header.tx_hashes = (0..txs).map(|i| tx_hash(n, i)).collect();
+            backend.insert_block(header);
+            if let Some(bloom) = spec.get_field("bloom").and_then(JsonVal::as_str) {
+                let bytes = match bloom {
+                    "empty" => [0; 256],
+                    "full" => [255; 256],
+                    value => {
+                        assert_eq!(value.len(), 512);
+                        std::array::from_fn(|i| {
+                            u8::from_str_radix(&value[i * 2..i * 2 + 2], 16).unwrap()
+                        })
+                    }
+                };
+                backend.header_blooms.insert(hash, bytes);
+            }
             let mut log_index = 0;
             for (tx_index, receipt) in receipts.iter().enumerate() {
                 for log in receipt.as_array().unwrap() {
                     logs.push(RpcLog {
                         block_number: n,
-                        block_hash: hash,
-                        tx_hash: Some(tx_hash(n, tx_index as u64)),
+                        // Corrupt cached metadata. #115 derives both from the archive row.
+                        block_hash: [0xde; 32],
+                        tx_hash: Some([0xad; 32]),
                         tx_index: tx_index as u64,
                         log_index,
                         address: address(number(log.get_field("address").unwrap())),
@@ -126,7 +138,8 @@ fn server(input: &JsonVal) -> EvmRpcServer {
         }
     }
     let permits = usize::from(input.get_field("permit").and_then(JsonVal::as_str) != Some("rejected"));
-    EvmRpcServer::new(backend, ExpensiveCallLimiter::new(1, permits, 1.0, 1.0))
+    let timeout = input.get_field("budget").map_or(10.0, |n| n.as_f64_strict().unwrap());
+    EvmRpcServer::new(backend, ExpensiveCallLimiter::new(1, permits, 1.0, timeout))
 }
 
 fn bound(value: &JsonVal) -> String {
@@ -169,6 +182,7 @@ fn text(value: Option<&JsonVal>) -> String {
     match value {
         Some(JsonVal::Str(s)) => s.clone(),
         Some(JsonVal::Number(n)) => n.clone(),
+        Some(JsonVal::Null) => "null".to_owned(),
         other => format!("{other:?}"),
     }
 }
@@ -202,14 +216,18 @@ fn vector_log(log: &JsonVal) -> String {
     let field = |key| text(log.get_field(key));
     let topics: Vec<String> = log.get_field("topics").and_then(JsonVal::as_array).unwrap().iter().map(|t| format!("0x{}", text(Some(t)))).collect();
     format!(
-        "0x{} {:?} {} {} {} {} 0x{} 0x{} {} {}",
+        "0x{} {:?} {} {} {} {} {} 0x{} {} {}",
         field("address"),
         topics,
         field("data_len"),
         field("block_number"),
         field("log_index"),
         field("transaction_index"),
-        field("transaction_hash"),
+        match log.get_field("transaction_hash") {
+            Some(JsonVal::Null) => "null".to_owned(),
+            Some(JsonVal::Str(hash)) => format!("0x{hash}"),
+            other => panic!("transaction_hash: {other:?}"),
+        },
         field("block_hash"),
         field("block_timestamp"),
         field("removed") != "0",
@@ -220,7 +238,7 @@ fn vector_log(log: &JsonVal) -> String {
 fn get_logs_results_match_the_interpreted_scan() {
     let mut replayed = 0;
     let mut differences = Vec::new();
-    for line in VECTORS.lines() {
+    for line in VECTORS.lines().chain(BOUNDARIES.lines()) {
         let row = parse_json(line).expect("vector JSON");
         let name = row.get_field("name").and_then(JsonVal::as_str).unwrap().to_owned();
         if NOT_EXPRESSIBLE.contains(&name.as_str()) {
@@ -228,12 +246,47 @@ fn get_logs_results_match_the_interpreted_scan() {
         }
         let input = row.get_field("input").unwrap();
         let mut srv = server(input);
-        let body = format!(
-            r#"{{"jsonrpc":"2.0","id":1,"method":"eth_getLogs","params":[{}]}}"#,
-            filter_json(input)
-        );
-        let (_, reply) = srv.handle_http_body(body.as_bytes());
-        let reply = parse_json(&reply).expect("reply JSON");
+        let reply = if let Some(ticks) = input.get_field("clock").and_then(JsonVal::as_array) {
+            let origin = Instant::now();
+            let mut reads = 0;
+            let filter = parse_json(&filter_json(input)).unwrap();
+            let result = srv.get_logs_with_clock(&filter, || {
+                let tick = &ticks[reads.min(ticks.len() - 1)];
+                reads += 1;
+                origin + Duration::from_secs_f64(tick.as_f64_strict().unwrap())
+            });
+            if let Some(expected) = row.get_field("clock_reads") {
+                assert_eq!(reads as u64, number(expected), "{name}");
+            }
+            match result {
+                Ok(logs) => {
+                    let logs = logs.iter().map(|log| parse_json(&evm_rpc::format_log_json(log)).unwrap());
+                    JsonVal::Object(vec![("result".into(), JsonVal::Array(logs.collect()))])
+                }
+                Err(error) => {
+                    assert!(error.data.is_none(), "{name}");
+                    let fields = vec![
+                        ("code".into(), JsonVal::Number(error.code.to_string())),
+                        ("message".into(), JsonVal::Str(error.message)),
+                    ];
+                    JsonVal::Object(vec![("error".into(), JsonVal::Object(fields))])
+                }
+            }
+        } else {
+            let body = format!(
+                r#"{{"jsonrpc":"2.0","id":1,"method":"eth_getLogs","params":[{}]}}"#,
+                filter_json(input)
+            );
+            let (_, reply) = srv.handle_http_body(body.as_bytes());
+            parse_json(&reply).expect("reply JSON")
+        };
+        if row.get_field("released").and_then(JsonVal::as_array).is_some_and(|r| !r.is_empty()) {
+            assert_eq!(
+                srv.limiter.try_acquire(evm_rpc::LimiterSelector::FilterLogs),
+                evm_rpc::PermitOutcome::Acquired,
+                "{name}: filter permit leaked"
+            );
+        }
         match row.get_field("outcome").and_then(JsonVal::as_str).unwrap() {
             "logs" => {
                 let got: Vec<String> = match reply.get_field("result").and_then(JsonVal::as_array) {
@@ -260,5 +313,16 @@ fn get_logs_results_match_the_interpreted_scan() {
         replayed += 1;
     }
     assert!(differences.is_empty(), "{differences:#?}");
-    assert_eq!(replayed, 27);
+    assert_eq!(replayed, 32 + 36);
+}
+
+#[test]
+fn zero_budget_precedes_archive_error_and_releases_permit_for_next_request() {
+    let backend = InMemoryEvmRpcBackend::new(ChainName::Mainnet);
+    let mut srv = EvmRpcServer::new(backend, ExpensiveCallLimiter::new(1, 1, 1.0, 0.0));
+    let request = br#"{"jsonrpc":"2.0","id":1,"method":"eth_getLogs","params":[{"fromBlock":"0x6","toBlock":"0xb"}]}"#;
+    let expected = r#"{"jsonrpc":"2.0","id":1,"error":{"code":-32000,"message":"execution aborted (timeout = 0ns)"}}"#;
+    for _ in 0..2 {
+        assert_eq!(srv.handle_http_body(request), (200, expected.to_owned()));
+    }
 }

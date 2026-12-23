@@ -454,6 +454,17 @@ impl<'a> PrettyJsonState<'a> {
         }
     }
 
+    /// Open an object, checking indentation before emitting any bytes.
+    pub fn begin_json_object(&mut self, out: &mut Vec<u8>) -> Result<(), AgentWireError> {
+        self.current_indent = self
+            .current_indent
+            .checked_add(1)
+            .ok_or(AgentWireError::IndentOverflow)?;
+        self.has_value = false;
+        out.push(b'{');
+        Ok(())
+    }
+
     /// Creates a pretty JSON state with explicit `indent` slice and nesting `current_indent`.
     pub const fn with_indent(indent: &'a [u8], current_indent: usize) -> Self {
         Self {
@@ -521,7 +532,15 @@ fn write_json_escaped_bytes(out: &mut Vec<u8>, bytes: &[u8]) {
     }
 }
 
-fn write_json_key(
+/// Append a quoted UTF-8 string using the shared #115 escape rules.
+pub fn write_json_string(out: &mut Vec<u8>, value: &str) {
+    out.push(b'"');
+    write_json_escaped_bytes(out, value.as_bytes());
+    out.push(b'"');
+}
+
+/// Write one UTF-8 key and the separator. Start each object with `first = true`.
+pub fn write_json_key(
     out: &mut Vec<u8>,
     state: &PrettyJsonState<'_>,
     first: &mut bool,
@@ -544,8 +563,12 @@ fn write_json_key(
     out.extend_from_slice(b": ");
 }
 
-fn finish_json_object(out: &mut Vec<u8>, state: &mut PrettyJsonState<'_>) {
-    state.current_indent -= 1;
+/// Close a nonempty object opened by [`PrettyJsonState::begin_json_object`].
+pub fn finish_json_object(out: &mut Vec<u8>, state: &mut PrettyJsonState<'_>) {
+    state.current_indent = state
+        .current_indent
+        .checked_sub(1)
+        .expect("closing a JSON object at depth zero");
     out.push(b'\n');
     if !state.indent.is_empty() {
         for _ in 0..state.current_indent {
@@ -564,13 +587,7 @@ pub fn serialize_main_agent_pretty_json_into(
     state: &mut PrettyJsonState<'_>,
     out: &mut Vec<u8>,
 ) -> Result<(), AgentWireError> {
-    let next_indent = state
-        .current_indent
-        .checked_add(1)
-        .ok_or(AgentWireError::IndentOverflow)?;
-    state.current_indent = next_indent;
-    state.has_value = false;
-    out.push(b'{');
+    state.begin_json_object(out)?;
 
     let mut first = true;
     if let Some(valid_until) = agent.valid_until {
@@ -611,13 +628,7 @@ pub fn serialize_extra_agent_pretty_json_into(
     state: &mut PrettyJsonState<'_>,
     out: &mut Vec<u8>,
 ) -> Result<(), AgentWireError> {
-    let next_indent = state
-        .current_indent
-        .checked_add(1)
-        .ok_or(AgentWireError::IndentOverflow)?;
-    state.current_indent = next_indent;
-    state.has_value = false;
-    out.push(b'{');
+    state.begin_json_object(out)?;
 
     let mut first = true;
     if !agent.name.is_empty() {

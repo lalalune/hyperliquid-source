@@ -1,0 +1,81 @@
+RE-002-i11388-pair23-B-fork-callers | #11388 | Linux x86-64 #115
+Reference dc3762c37f1a9d3f19940c5e6920c6e19b5dfe07
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.14 Capstone 5.0.7 pyelftools 0.33
+python3 -B research/work-items/RE-002-i11388-pair23-B-fork-callers/audit.py
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "frames": 66,
+  "bytes": 298751,
+  "input_hashes": {
+    "research/work-items/RE-002-i3929-zforks-closure-and-license-audit/zforks_audit.json": "3deed1da2804d870c081b952767b1cea837d4c020f03af6563c2f854311a199a",
+    "research/work-items/RE-002-node115-private-forks-provenance/records.json": "95bed92b1ed954070d0a39d27807a35aabf0591807d786ea0136927ba283e13f",
+    "tools/byte_progress.py": "a29e766ea5a54284e84f0ce173593f92564bb27319b6037d627f9d174b18570f",
+    "tools/foundation_lsda_call_site.py": "9db76a46aa18247f4673ea061dc840a855ff162e10263a874681a22d56920b3f"
+  },
+  "counts": {
+    "different extents": 11,
+    "no registered sibling": 32,
+    "existing qualified body": 22,
+    "fixed byte mismatch": 1
+  },
+  "bytes_by_status": {
+    "different extents": 19012,
+    "no registered sibling": 221765,
+    "existing qualified body": 50957,
+    "fixed byte mismatch": 7017
+  },
+  "rejected_xref_candidates": [],
+  "all_code_xrefs": 134,
+  "relative_slots": 11,
+  "negative_controls_rejected": [
+    "short by one",
+    "shifted start",
+    "corrupt fixed byte",
+    "missing field",
+    "duplicate field",
+    "same-size alternate checkout",
+    "0x294f520 jump into instruction",
+    "0x2a1fd20 jump into instruction",
+    "0x294f43f altered operand",
+    "0x2a206eb altered operand"
+  ]
+}
+Verified all 66 full FDE extents and inbound references.
+Earlier attempts in the isolated scratch directory (selected diagnostics)
+error: linking with `cc` failed: exit status: 1
+error: declaration of a `no_mangle` function
+Staticlib ThinLTO attempt terminated with exit 137 before archive creation.
+ValueError: ELF type
+The first rlib emission yielded LLVM IR bitcode. Direct rustc could not resolve the cached Cargo dependency graph.
+Corrected selected-object compilation with cargo +1.95.0 rustc --lib --crate-type rlib --locked --release --target x86_64-unknown-linux-gnu -- --emit=obj=... -Ccodegen-units=1 -Clto=off -Clinker-plugin-lto=no
+Full flags in probe.sh. Selected compiler output, absolute scratch paths removed.
+warning: `hyper` (lib) generated 6 warnings (run `cargo fix --lib -p hyper` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 1m 00s
+warning: `hyper` (lib) generated 6 warnings (run `cargo fix --lib -p hyper` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 31.92s
+fb2f3dcbbf33c1976457c3925e5c1071fa3566f1cdbf3aed0d7e986884d5d3c4  override.o
+patching file 'src/client/client.rs'
+patching file 'src/client/connect/http.rs'
+warning: `hyper` (lib) generated 6 warnings (run `cargo fix --lib -p hyper` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 57.45s
+warning: `hyper` (lib) generated 6 warnings (run `cargo fix --lib -p hyper` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 33.48s
+26824494eda4c0d624910d01f2e158a838c93df28cf9e7605bad1ccce7fd5b86  stock.o
+warning: `hyper` (lib) generated 6 warnings (run `cargo fix --lib -p hyper` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 47.36s
+warning: `hyper` (lib) generated 6 warnings (run `cargo fix --lib -p hyper` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 27.68s
+6b532dd70f6a4ffd30016c0942314280292d2d8ccb91a6d2ce0649b77f5e40d1  hyper.o
+python3 -B research/work-items/RE-002-i11388-pair23-B-fork-callers/probe.py <scratch>
+stock 64 STT_FUNC candidates, 59 targets, {'different extents': 14, 'different source locations': 35, 'no common source location': 10}
+override 64 STT_FUNC candidates, 59 targets, {'different extents': 14, 'different source locations': 41, 'no common source location': 4}
+hyper 58 STT_FUNC candidates, 59 targets, {'no common source location': 54, 'different source locations': 3, 'different extents': 2}
+Companion packet target pin cross-check
+companion records.json 1fb037cf11f4d15176eba79e90a467f19c9a1ae6e23e9d2a524f78ee057d7fe0
+0x159d600 5303 10227 extent-mismatch a37934916d21c1758a453f6829eb9591892fb79faed7ec518de4fa4d96a9233e
+0x15aeae0 3820 4342 extent-mismatch b369010a321398f63f5088f200c4a0e7c262a1ac436dbb7a6dd8555f3e11c972
+0x16f6f90 3878 4342 extent-mismatch e4192aaae8a0b24bc3d57fbd32192f239fe022e4aaa91802c8c650fd324e135e
+0x2a64e20 5380 10227 extent-mismatch 5430a4371ac21fd0b882c6333d719807fb9c7935cff4402a9b0e7d9def8824c4
+0x2b11c60 3820 4342 extent-mismatch 74fec476a51ce4e2cbfede3dc38ee7e080d24503fda6c2983e72620a5e6fba1a

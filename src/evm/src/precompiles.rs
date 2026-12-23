@@ -9,6 +9,8 @@
 //! - Scaled precompile selector `0x46a0eb0` + gas scaler `0x2a6b07d..0x2a6b6e6`.
 //! - Activation predicate `0x433dc40` (`tag == 1 && counter + 1 >= threshold`).
 
+mod position;
+
 use node115_evm_precompile_outcome_names::ReadPrecompileOutcomeName;
 
 /// Maximum admitted input length for all 21 HyperEVM read precompiles (`cmp rcx, 0x7d0`).
@@ -264,50 +266,6 @@ pub fn dispatch_snapshot_read(
 }
 
 impl SpotSnapshot<'_> {
-    // 0x4716be0 compares the full key inline for a singleton IndexMap.
-    // Larger maps and default construction on a miss still need the provider.
-    fn position_record(&self, row: u64, address: [u8; 20], asset: u64) -> Option<Option<[u8; 64]>> {
-        if self.word(row, 0x70)? != 1 {
-            return Some(None);
-        }
-        let user = self.word(row, 0x68)?;
-        if self.read::<20>(user, 0x80)? != address {
-            return Some(None);
-        }
-        if self.word(user, 0)? != 1 << 63 {
-            return Some(None);
-        }
-        // 0x4205210: eleven 64-byte values, eleven u64 keys, then
-        // the node length. Only internal nodes have edges.
-        let mut node = self.word(user, 8)?;
-        if node == 0 {
-            return Some(None);
-        }
-        let mut height = self.word(user, 16)?;
-        if height >= 64 {
-            return None;
-        }
-        loop {
-            let len = usize::from(u16::from_le_bytes(self.read(node, 0x322)?));
-            if len > 11 {
-                return None;
-            }
-            let mut i = 0;
-            while i < len {
-                match asset.cmp(&self.word(node, 0x2c8 + 8 * i)?) {
-                    std::cmp::Ordering::Equal => return Some(Some(self.read(node, i * 64)?)),
-                    std::cmp::Ordering::Less => break,
-                    std::cmp::Ordering::Greater => i += 1,
-                }
-            }
-            if height == 0 {
-                return Some(None);
-            }
-            node = self.word(node, 0x328 + 8 * i)?;
-            height -= 1;
-        }
-    }
-
     // Position helper 0x38bebf0 and price callbacks 0x38e76f0 and
     // 0x38e8e40 check the same group and market lengths.
     fn perp_read(
@@ -1047,15 +1005,27 @@ impl SpotSnapshot<'_> {
             }
             return Some(found);
         }
-        let capacity = mask.checked_add(1)?;
-        if ctrl == 0 || capacity < 4 || !capacity.is_power_of_two() {
-            return None;
-        }
         let hash = spot_hash(
             self.word(self.state, field + 48)?,
             self.word(self.state, field + 56)?,
             key,
         );
+        self.probe_index(ctrl, mask, hash, matches)
+    }
+
+    // Also used by the perp user lookup (0x3ee6740). Only the
+    // hash, entry stride and equality predicate depend on the map.
+    fn probe_index(
+        &self,
+        ctrl: u64,
+        mask: u64,
+        hash: u64,
+        matches: impl Fn(u64) -> Option<Option<u64>>,
+    ) -> Option<Option<u64>> {
+        let capacity = mask.checked_add(1)?;
+        if ctrl == 0 || capacity < 4 || !capacity.is_power_of_two() {
+            return None;
+        }
         let tag = (hash >> 57) as u8;
         let mut start = hash & mask;
         // Triangular offsets visit each group once in a power-of-two table.

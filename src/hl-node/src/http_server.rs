@@ -2,6 +2,8 @@
 //! and `/evm` EVM JSON-RPC (`evm-rpc`).
 
 mod active_asset_data;
+#[cfg(test)]
+mod archive_tests;
 mod evm_call;
 mod evm_rpc_views;
 mod fee_history;
@@ -11,6 +13,8 @@ mod fee_history_rpc_tests;
 mod perp_dex_limits_tests;
 #[cfg(test)]
 mod perp_dexs_tests;
+#[cfg(test)]
+mod refusal_tests;
 mod refused_writers;
 mod rpc_params;
 
@@ -48,7 +52,6 @@ use info_api::router::{
     HANDLE_REQUEST_RATE_LIMITER, HTTP_STATUS_INTERNAL_ERROR, HTTP_STATUS_TOO_MANY_REQUESTS,
     INFO_HTTP_PATH, InfoRequestRateLimiter, RequestAccess, UserIp, check_request_access,
 };
-use info_api::save_l4_snapshots::name_is_accepted;
 use info_api::service::SNAPSHOT_SKIPPED_PREFIX;
 use node115_base::address_text::parse_address20;
 
@@ -792,9 +795,8 @@ fn handle_info_request(
                 Err(reason) => return unanswered(wire_name, reason),
             }
         }
-        // Localhost was verified above (`0x2976aaf`). #115 checks `outPath.len() <= 100`
-        // next (`0x29739f3`, error tag 344 -> HTTP 500) before invoking `save_l4_snapshots`
-        // (`0x273bd20` -> `0x22b6cd0`). `referrerStates` stays on the unsupported path.
+        // Peer and path checked above. #115 calls save_l4_snapshots
+        // (0x273bd20 -> 0x22b6cd0). Referrer states remain unsupported.
         InfoRequest::FileSnapshot {
             request:
                 FileSnapshot::L4Snapshots {
@@ -806,9 +808,6 @@ fn handle_info_request(
             out_path,
             include_height_in_output,
         } => {
-            if !name_is_accepted(out_path) {
-                return unanswered(wire_name, "output path exceeds 100 bytes");
-            }
             if *include_l4_details {
                 return unanswered(wire_name, "includeL4Details is not implemented");
             }
@@ -1075,17 +1074,10 @@ fn evm_result(
             let Some(height) = evm_rpc_views::resolve_number_selector_height(selector, eng.latest_height()) else {
                 return Ok("null".to_string());
             };
-            if let Some(block) = eng.evm_block_at(height) {
-                evm_rpc_views::format_block_json(block, full_txs)
-            } else if let Some(digest) = eng.block_digest_at_height(height) {
-                // Unexecuted local block fallback: digest of the local block, no EVM header.
-                format!(
-                    "{{\"number\":\"0x{height:x}\",\"hash\":\"{}\",\"gasLimit\":\"0x{:x}\",\"transactions\":[]}}",
-                    format_hex_32(&digest),
-                    eng.evm_block_gas_limit(),
-                )
-            } else {
-                return Err(RpcError::Log(evm_rpc::invalid_block_height(height)));
+            // A local consensus digest does not supply an EVM archive row.
+            match eng.evm_block_at(height) {
+                Some(block) => evm_rpc_views::format_block_json(block, full_txs),
+                None => return Err(RpcError::Log(evm_rpc::invalid_block_height(height))),
             }
         }
         "eth_getBlockByHash" => {

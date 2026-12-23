@@ -1,0 +1,43 @@
+# Licensed hyper-tls 0.5.0 adapted to the node #115 connector. See FORK.md.
+[package]
+edition = "2018"
+name = "hyper-tls"
+version = "0.5.0"
+authors = ["Sean McArthur <sean@seanmonstar.com>"]
+description = "Default TLS implementation for use with hyper"
+homepage = "https://hyper.rs"
+documentation = "https://docs.rs/hyper-tls"
+keywords = ["hyper", "tls", "http", "https", "ssl"]
+license = "MIT OR Apache-2.0"
+readme = "FORK.md"
+publish = false
+repository = "https://github.com/hyperium/hyper-tls"
+[dependencies.bytes]
+version = "1"
+
+[dependencies.hyper]
+version = "=0.14.16"
+path = "../hyper-fork"
+features = ["tcp", "client"]
+default-features = false
+
+[dependencies.native-tls]
+version = "=0.2.14"
+
+[dependencies.tokio]
+version = "1"
+
+[dependencies.tokio-native-tls]
+version = "0.3"
+[dev-dependencies.hyper]
+version = "=0.14.16"
+path = "../hyper-fork"
+features = ["http1"]
+default-features = false
+
+[features]
+vendored = ["native-tls/vendored"]
+
+[profile.release]
+overflow-checks = true
+lto = "thin"

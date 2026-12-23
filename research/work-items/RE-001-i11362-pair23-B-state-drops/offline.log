@@ -1,0 +1,27 @@
+RE-001-i11362-pair23-B-state-drops, #115 sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+dc3762c37f1a9d3f19940c5e6920c6e19b5dfe07
+Darwin arm64
+Python 3.12.14
+Capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+bbd9d8f806a948eb1778774a47f0aeddd6a27794aba7ccc0e10a8432fd9e7579  research/work-items/RE-002-node115-perpdex-owner-drop/records.json
+fa602498a7244e3d4d581915475b24015845e310912721822ae610e53fa892c0  research/work-items/RE-002-node115-perpdex-owner-drop/probe/main.rs
+dbf501c5bf360ece0fe75d6019c971c70db70f5f9bf73d80e83b2bcda2cd4d94  research/work-items/RE-002-node115-perpdex-owner-drop/probe/dep.rs
+37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798  research/work-items/RE-001-node115-function-owners/owners.tsv.gz
+26cf8a1f90cab39a6d309a53acdd31a275736ce0e860af8064175e2f647e5b73  tools/fde_extents.py
+41b74445445eb2ad4fda5f7699042ac06dae9cfa1a6262ef96b15fda7d8c4777  tools/elf_index.py
+python3 -B "$P/replay.py"
+RE-001-i11362-pair23-B-state-drops a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{'functions': 11, 'bytes': 13269, 'decoded_direct_sites': 81, 'caller_count': 21, 'probe': {'raw_equal_bytes': 3258, 'unmasked_bytes': 3247, 'normalized_body_equal': True, 'sibling_destinations_equal': 93, 'changed_field_offsets': [1144, 3410], 'compiled_body_sha256': '550c493bb66d06f3a36da90ff9d7981b48a3fc9e49aef989450e91ce99323a40', 'placed_body_sha256': '62c9da85c835c2f6a8a27c60eaab820d6441a85b36d1b63732d71f2bf68cf398', 'single_bit_controls': 3627, 'extent_controls': 2, 'smaller_variant_control': 1}}
+de48b13ceac39a4fe708b5e4ed8fa8d8c96888fb94eb9165b36828ed284e6a43 observations.json
+826f69d85aa87fa58d84c6d64e9c8a83febb5bc680cbf0b53ca60a730b0ab3d5 proposed-owners.tsv
+python3 -B "$P/build.py"
+ThinLTO _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCscAEuU5ehQ2G_3app5OuterNtBJ_3F13NtBJ_2GsEEBJ_ 3627 bytes 95 fields
+ThinLTO _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCscAEuU5ehQ2G_3app5OuterNtBJ_3F13NtBJ_2GsEEBJ_ 3627 bytes 95 fields
+Two isolated builds agree on source, symbol, full body and relocation rows.

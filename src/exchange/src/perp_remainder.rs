@@ -357,6 +357,17 @@ impl Exchange {
                     .map_or(0, |p| p.size)
             },
         )?;
+        // A close or flip can remove triggers while a modified parent is
+        // being replaced. Drop a removed trigger's client ID only if it
+        // still names that trigger. The remainder may already own the ID.
+        if let Some(book) = ex.perp_books.get_mut(&order.asset) {
+            for row in &stored_removals {
+                let removed = &row.removed.order;
+                if let Some(cloid) = removed.cloid {
+                    book.untrack_cloid(removed.user, cloid, removed.oid);
+                }
+            }
+        }
         let stored_statuses = stored_removals
             .iter()
             .map(|row| {

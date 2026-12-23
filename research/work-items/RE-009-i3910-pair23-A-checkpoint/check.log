@@ -1,0 +1,13 @@
+RE-009 #3910 pair 23 A, target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Offline metadata check only, no link. Root-relative input list, redacted scratch path.
+cargo +1.95.0 check --locked --offline --manifest-path "$D/src/hl-node/Cargo.toml" --test native_gossip_checkpoint
+    Checking node115-db v0.1.0 (src/node115-db)
+   Compiling librocksdb-sys v0.11.0+8.1.1 (src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1)
+    Checking rocksdb v0.21.0 (src/node115-db/vendor/rocksdb-0.21.0)
+    Checking node-runtime v0.1.0 (src/node-runtime)
+    Checking node115-rocksdb-checkpoint v0.1.0 (src/node115-db/rocksdb-checkpoint)
+    Checking hl-node v0.1.0 (src/hl-node)
+    Finished `dev` profile [unoptimized] target(s) in 13m 23s
+check/debug/.fingerprint/hl-node-da226c86b6353d15/test-integration-test-native_gossip_checkpoint.json
+exit=0
+Stopped local native build by coordinator request. A separate Linux build is in progress. Local RocksDB objects before stop: 36

@@ -1,0 +1,42 @@
+RE-010-i3919-pair23-A-exchange target=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x555d66f e88cc23900 call 0x58f9900
+0x555dce0 e89b4d3800 call 0x58e2a80
+0x555dd26 e875ca3d00 call 0x593a7a0
+0x555df7a e891580300 call 0x5593810
+0x555e0d9 e812a73900 call 0x58f87f0
+0x555e1f0 e8abf53800 call 0x58ed7a0
+0x555e226 e875c53d00 call 0x593a7a0
+0x58ed7fb e8802affff call 0x58e0280
+0x58f8893 e8f838ffff call 0x58ec190
+0x58f88f1 e89a38ffff call 0x58ec190
+0x58f8969 e8b251ffff call 0x58edb20
+0x58f8c43 e898bcfeff call 0x58e48e0
+0x58f8c6e e8ad4effff call 0x58edb20
+rest steps=61769 modify=1
+partial steps=106789 modify=1
+full steps=93774 modify=1
+post_only steps=63003 modify=1
+low_notional steps=51110 modify=1
+risk steps=53962 modify=1
+ioc steps=52270 modify=2
+child_restrictions steps=48050 modify=3
+child_cloids steps=66554 modify=2
+child_cap steps=48063 modify=1
+peer_cap steps=20754 modify=1
+peer_only steps=25651 modify=1
+peer_limit_failure steps=20085 modify=1
+peer_rest steps=91569 modify=2
+one_child steps=59776 modify=1
+stored_parent steps=76204 modify=2
+mixed steps=83137 modify=3
+flat steps=155498 modify=1
+flat_reuse steps=156326 modify=1
+rejected allow_limit_child 0x58f9f0c 75->eb different output
+rejected skip_relink 0x555e094 74->75 different output
+rejected skip_cleanup 0x555e1aa 74->75 different output
+rejected skip_child_loop 0x58ed7cb 74->75 different output
+rejected child_status 0x58ed7f7 02->03 different output
+rejected skip_parent 0x58f8922 75->74 different output
+rejected skip_peer 0x58f8974 84->85 different output
+rejected retain_absent 0x58f889b 74->75 different output
+verified scenarios=19 {'batch': 30, 'modify': 27, 'cancel': 11, 'set_cash': 1, 'set_opened': 2} steps=1334344 vectors=0d1fd427349451020ed884f134fc7731fd1f30d4ca3ab9a4f338bb90abe9fe15

@@ -1019,14 +1019,8 @@ pub(super) fn scan_logs_for_engine(
     raw_filter: &JsonVal,
     query: &LogAdmission,
 ) -> Result<String, RpcError> {
-    if !engine.has_evm_blocks() {
-        if query.to_block > engine.latest_height() {
-            return Err(RpcError::Log(evm_rpc::RpcError::invalid_params(
-                "invalid block range",
-            )));
-        }
-        return Ok("[]".to_string());
-    }
+    // Apply the inclusive row count check at 0x2a0b0ec even for an empty
+    // archive. Only a complete scan with no matches can return an empty list.
     let filter_block_hash = match raw_filter.get_field("blockHash") {
         Some(JsonVal::Str(text)) => Some(parse_hash32_str(text)?),
         _ => None,

@@ -1,0 +1,61 @@
+RE-010-i3924-pair23-A-validator-l1-vote node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+Restoring action.validate()? reproduces the original unplaced body.
+96-byte stack slot lifetime starts/ends [0, 0] -> [1, 1]
+central 0x285c300 raw 1013/1071, outside fields 993 -> 1011/1011, placed 1071/1071, tables 56/56, FDE 80/80, CIE 24/24, rejected 36/36
+timed 0x50a4f80 raw 1013/1071, outside fields 993 -> 1011/1011, placed 1071/1071, tables 56/56, FDE 80/80, CIE 24/24, rejected 36/36
+recording 0x50a53b0 raw 1013/1071, outside fields 993 -> 1011/1011, placed 1071/1071, tables 56/56, FDE 80/80, CIE 24/24, rejected 36/36
+Two new builds identical. Three entry bodies, six tables and three FDEs verified.
+python3 -BO verify.py reproduced the verifier output.
+python3 -B research/work-items/RE-010-node115-validator-l1-vote-behaviour/verify.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE extents: 0x285c300, 0x50a4f80, 0x50a53b0 each 1071 bytes
+RELATIVE slots: 0x64e4e58->0x4308890, 0x64df480->0x6355830, 0x64df498->0x141e264, 0x64df520->0x1681da0 ; token check FDE 0x4308890..0x4308aaf, one indirect call (panic slot 0x64df520)
+witness instructions: 15
+jump tables: central 0x5f7a1c, 0x5f7a38; timed 0x919ce8, 0x919d04; recording 0x919d20, 0x919d3c (targets equal relative to each start)
+first table (variant -> +offset): D:+0x70, Q:+0x48, C:+0x8a, P:+0x103, G:+0x70, O:+0x48, E:+0x48
+second table (variant -> +offset): D:+0x18a, Q:+0x58, C:+0xb5, P:+0x133, G:+0x13c, O:+0x11e, E:+0x58
+instructions per copy: 239; equal outside call targets and rip displacements
+control dataful_bound_0x1a: 9 rows change
+control dg_limit_101: 2 rows change
+control dg_limit_21: 2 rows change
+control p_limit_101: 1 rows change
+control p_limit_21: 1 rows change
+control token_ok_word: 12 rows change
+control c_tag_0x1b: 12 rows change
+control error_tag_0xe: 34 rows change
+cases.tsv: 62 scenarios x 3 copies agree; 8 controls change it
+OK
+rustc +1.95.0 --edition=2021 --test entry.rs and native test
+
+running 1 test
+test tests::target_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+Negative control, threshold 20 -> 21 (expected failure)
+
+running 1 test
+test tests::target_rows ... FAILED
+
+failures:
+
+---- tests::target_rows stdout ----
+
+thread 'tests::target_rows' (144881189) panicked at tests.rs:106:18:
+reply differs for D_len21
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::target_rows
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+Input checks at recheck revision
+dc3762c37f1a9d3f19940c5e6920c6e19b5dfe07
+3ec88b3524373d10c99fe0002eabe0b4a7f336286a73cddc56f938ac359dca12  research/work-items/RE-010-node115-validator-l1-vote-entry/l1vote.rs
+af15bbcf83b2c862d361d190027d907a13dbd4f9c81ca611aed1b3c1107dc089  research/work-items/RE-010-i3917-bridge-rebuild-word-collector/allocator.rs
+56e80cfeac666454fd020445439e00c342b746483f923221dfacc053191e77f0  research/work-items/RE-010-node115-validator-l1-vote-behaviour/cases.tsv
+102e2a149416cd9ed95b2b3b04bcd4a590171afb792ceea8e916777ee5f465e1  research/work-items/RE-010-node115-validator-l1-vote-behaviour/verify.py
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py

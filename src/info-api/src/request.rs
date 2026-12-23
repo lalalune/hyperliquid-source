@@ -569,6 +569,18 @@ fn valid_json_primitive(token: &[u8]) -> bool {
 /// node #115's strict string scanner (`node115-json-string-scanner`) and line/column
 /// locator (`node115-json-error-position`).
 pub fn parse_info_request_kind(json_body: &[u8]) -> Result<InfoRequestKind, RequestParseError> {
+    let (kind, duplicate) = scan_info_request(json_body)?;
+    if let Some(pos) = duplicate {
+        return Err(syntax_err(json_body, pos, None));
+    }
+    Ok(kind)
+}
+
+/// Preserve the location of a repeated declared field for parser diagnostics.
+/// The HTTP handler treats that case as a deserialization failure (0x1fbf17a).
+pub(crate) fn scan_info_request(
+    json_body: &[u8],
+) -> Result<(InfoRequestKind, Option<usize>), RequestParseError> {
     let mut cursor = 0usize;
     skip_ws(json_body, &mut cursor);
     if json_body.get(cursor) != Some(&b'{') {
@@ -677,13 +689,11 @@ pub fn parse_info_request_kind(json_body: &[u8]) -> Result<InfoRequestKind, Requ
     // node refuses, e.g. {"type":"meta","dex":null,"dex":"perp"}.
     // A repeat of a name this variant does not declare is an unknown
     // field, which serde ignores, so it stays accepted.
-    if let Some((_, dup_pos)) = duplicate_payload_keys
+    let duplicate = duplicate_payload_keys
         .iter()
         .find(|(k, _)| kind.payload_fields().iter().any(|f| f.as_bytes() == k.as_slice()))
-    {
-        return Err(syntax_err(json_body, *dup_pos, None));
-    }
-    Ok(kind)
+        .map(|(_, pos)| *pos);
+    Ok((kind, duplicate))
 }
 
 #[cfg(test)]

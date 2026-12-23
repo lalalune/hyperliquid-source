@@ -1,0 +1,617 @@
+RE-001-i3929-pair23-B-register #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+selected commands 46
+$ python3 -B research/work-items/RE-001-node115-foundation-behavior-emulation/emulate.py
+OK: 140 emulated #115 foundation vectors match across 12 #115 functions
+exit 0
+$ python3 -B research/work-items/RE-004-node115-assets-behavior-differential/emulate.py
+OK: 243 emulated #115 assets vectors match across 14 functions (10/10 byte-patch controls rejected)
+exit 0
+$ python3 -B research/work-items/RE-005-node115-serialization-behavior-emulation/emulate.py
+OK: 268 emulated #115 serialization vectors match
+exit 0
+$ python3 -B research/work-items/RE-006-node115-orderbook-behavior-emulation/emulate.py
+OK: 426 emulated #115 orderbook vectors match across 20 FDEs / 8 subsystems, controls=6/6 rejected
+exit 0
+$ python3 -B research/work-items/RE-007-node115-dex-registry-behavior-emulation/emulate.py
+OK: 672 emulated #115 dex-registry vectors match (schema_record=130, index=375, name_sym=29, scan=124, slot_apply=14)
+exit 0
+$ python3 -B research/work-items/RE-007-node115-risk-behavior-differential/emulate.py
+PASS: vectors=240 across 13 entrypoints (22 live #115 FDEs, 41,807 emulated insns), mutation_controls=13/13 rejected
+exit 0
+$ python3 -B research/work-items/RE-008-node115-consensus-behavior-emulation/emulate.py
+OK: 161 emulated #115 consensus vectors match
+exit 0
+$ python3 -B research/work-items/RE-008-node115-staking-behavior-emulation/emulate.py
+OK: 269 emulated #115 staking vectors match (8/8 corruption controls rejected)
+exit 0
+$ python3 -B research/work-items/RE-009-node115-abci-behavior-emulation/emulate.py
+OK: 140 emulated #115 abci vectors match (lt_hash_blake3_xof=18, lt_hash_serialize=17, tracker_watermark=24, engine_end_root=19, engine_evm_maintenance=6, state_zip_exact_slices=16, state_restore_unwrap=5, state_loader_l123=6, state_restore_height=9, abci_hash_live=5, state_exec_0x1a2_gate=6, state_serialize_opts=1, state_elapsed_f64=8)
+exit 0
+$ python3 -B research/work-items/RE-009-node115-storage-behavior-emulation/emulate.py
+OK: 137 emulated #115 storage vectors match across 16 #115 functions
+exit 0
+$ python3 -B research/work-items/RE-010-node115-action-wire-behavior-emulation/emulate.py
+OK: 772 emulated #115 action-wire vectors match (9 FDEs, real #115 Keccak-256)
+exit 0
+$ python3 -B research/work-items/RE-010-node115-exchange-behavior-emulation/emulate.py
+OK: 222 emulated #115 exchange vectors match across 13 FDEs
+exit 0
+$ python3 -B research/work-items/RE-010-node115-l1-shared-behavior-emulation/emulate.py
+OK: 255 emulated #115 l1-shared vectors match
+exit 0
+$ python3 -B research/work-items/RE-011-node115-evm-behavior-emulation/emulate.py --verify
+OK: 208 emulated #115 evm vectors match across 9 FDEs (+ 2 native callees; 0/8 byte-patch controls rejected)
+exit 0
+$ python3 -B research/work-items/RE-011-node115-evm-rpc-behavior-emulation/emulate.py
+OK: 153 emulated #115 evm-rpc vectors match across 18 FDEs / 6 subsystems, controls=8/8 rejected
+exit 0
+$ python3 -B research/work-items/RE-012-node115-node-runtime-behavior-emulation/emulate.py
+OK: 190 emulated #115 node-runtime vectors match
+exit 0
+$ python3 -B research/work-items/RE-012-node115-transport-behavior-emulation/emulate.py
+PASS: 115 live #115 emulated transport vectors across 11 entrypoints (12 FDEs), 10/10 byte-patch controls rejected, sha256=7cc6e834fd04.
+exit 0
+$ python3 -B research/work-items/RE-015-node115-constants-behavior-emulation/emulate.py
+OK: 314 emulated #115 constants vectors match
+exit 0
+$ python3 -B research/work-items/RE-015-node115-info-api-behavior-emulation/emulate.py
+OK: 130 emulated #115 info-api vectors match across 13 FDEs
+exit 0
+$ python3 -B research/work-items/RE-001-node115-vaults-behavior-followers/verify.py
+follower_equity_projection: 574 rows, 263/276 insns, 13 controls
+follower_state_summary: 460 rows, 393/423 insns, 16 controls
+relationship_equity_helper: 327 rows, 153/154 insns, 13 controls
+exit 0
+$ python3 -B research/work-items/RE-001-node115-vaults-behavior-gates/verify.py
+withdraw_gate: 217 rows, 558/622 insns, 17 controls (0x44ab4a0..0x44abfaf)
+deposit_move_core: 200 rows, 554/606 insns, 16 controls (0x44ae810..0x44af2e1)
+vault_modify: 148 rows, 473/509 insns, 20 controls (0x44ad030..0x44ad9d4)
+exit 0
+$ python3 -B research/work-items/RE-001-node115-vaults-behavior-subaccount/verify.py
+is_sub_account: 200 rows, 13 controls (0x366b040..0x366b0c6)
+master_lookup: 216 rows, 16 controls (0x366af60..0x366b035)
+new_sub_account_user: 51 rows, 14 controls (0x366aca0..0x366af57)
+exit 0
+$ python3 -B research/work-items/RE-001-node115-vaults-behavior-vectors/verify.py
+checked_ratio: 3121 rows, 38/38 reachable insns, 9 controls (0x14ca350..0x14ca3e4)
+vault_new: 189 rows, 233/233 reachable insns, 10 controls (0x44ae320..0x44ae805)
+share_split: 226 rows, 905/954 reachable insns, 12 controls (0x44af2f0..0x44b04b6)
+distribute: 61 rows, 535/1130 reachable insns, 10 controls (0x44a97b0..0x44aad40)
+max_withdrawable: 134 rows, 147/382 reachable insns, 7 controls (0x44abfb0..0x44ac60e)
+protected_vault_set_a: 58 rows, 66/66 reachable insns, 7 controls (0x421a3c0..0x421a51b)
+protected_vault_set_b: 58 rows, 66/66 reachable insns, 7 controls (0x421a520..0x421a67b)
+exit 0
+$ python3 -B research/work-items/RE-011-node115-bridge-request-abi-emulation/verify.py
+PASS: 24 inner_hash vectors (all 8 tags 0..=7), 24 to_agent_payload vectors (all 4 chains), missing-contract panic 0x648f278 verified, 10/10 byte-patch controls alter output
+exit 0
+$ python3 -B research/work-items/RE-010-node115-dispatch-arm-emulation/emulate.py --check
+G guard vectors 66
+P populated wrapper vectors 68
+A vectors 1520, B wrappers 276 (complete 276, residual 0), controls 16
+sha256 vectors.tsv a3f97867d5a9b862b3bccbf7c67ac35eacd0d24204f256691740b3a3779a9dce
+exit 0
+$ python3 -B research/work-items/RE-004-node115-fee-tier-selection-115/verify.py
+{
+  "issue": "#3913",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "windows": 60,
+  "window_instructions": 1580,
+  "window_bytes": 7528,
+  "facts": 273,
+  "direct_xrefs": {
+    "0x3674670": 6,
+    "0x3c15ba0": 2,
+    "0x54c2af0": 1,
+    "0x54c4510": 1,
+    "0x54c7b10": 5,
+    "0x5b33d50": 1,
+    "0x5b359e0": 5
+  },
+  "twin": {
+    "identical": 1127,
+    "branch_target": 163,
+    "field_displacement": 42,
+    "table": 6,
+    "callee": 1
+  },
+  "model": {
+    "vip_division": {
+      "magic": "0x346dc5d63886594b",
+      "shift": 11,
+      "error": 432
+    },
+    "boundary_cases": {
+      "vip": 4,
+      "mm_threshold": 9,
+      "quote": 13,
+      "stake_level": 2
+    }
+  },
+  "state_reader": {
+    "function": "0x3c18260..0x3c18389",
+    "cases": 9,
+    "instructions_interpreted": "71 of 71",
+    "outputs_sha256": "79fae4499fca3759d17f8527bd6a12c629a536e38c6eae36a46e55c8c7ad8510",
+    "controls_detected": 10
+  },
+  "selection_emulation": {
+    "functions": [
+      "0x54c2af0",
+      "0x54c4510"
+    ],
+    "cases": 20,
+    "gate_instructions": "41 of 41",
+    "local_sites": 24,
+    "outputs_sha256": "057b154260c71bd02ea152be7c6e94d014a6b83dff0f93649e43d1ea0bee152f",
+    "controls_detected": 24
+  },
+  "controls_rejected": 38,
+  "controls": [
+    "spot window 13 days",
+    "perp window 15 days",
+    "exchange window 13 days",
+    "window shifted back one day",
+    "day range compare altered",
+    "spot weighting reads +0x885",
+    "VIP divisor shift 10",
+    "VIP magic altered",
+    "VIP scan continues on equality",
+    "VIP total excludes lane 0",
+    "VIP factor from +0x20",
+    "VIP lane 0 max",
+    "MM compares lane 1",
+    "MM strict threshold",
+    "MM perp add max",
+    "MM threshold sign clamp removed",
+    "stake discount on nonnegative rates",
+    "stake first threshold inclusive",
+    "stake level scale 1000",
+    "jump table lane 1 redirected",
+    "record active word zero",
+    "tag 3 not skipped",
+    "quote reads base +0x70",
+    "quote add lane swapped",
+    "quote active test byte 1",
+    "quote debit condition strict",
+    "quote rebate strict",
+    "quote rebate cap 0.25",
+    "caller charge adds rebate",
+    "default factor 2.0",
+    "leaf calls the twin",
+    "date subtraction slot redirected",
+    "current-state slot redirected",
+    "index length read at +0x3cb8",
+    "one-key match branch inverted",
+    "lookup hit result two",
+    "lookup key compared at entry +0x10",
+    "instantiation index length unshifted"
+  ],
+  "scope": "selected static windows, derived arithmetic and interpreted 0x3c18260, 0x54c2af0 and 0x54c4510 cases; not runtime or whole-component equivalence"
+}
+exit 0
+$ python3 -B research/work-items/RE-004-node115-fee-trial-gate-115/verify.py
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "function": "0x3c18390..0x3c18a7e",
+ "instructions": 382,
+ "interpreted_instructions": 285,
+ "gate_instructions": 64,
+ "cases": 23,
+ "statuses": {
+  "0x14b": 5,
+  "0x1a2": 11,
+  "0x14c": 2,
+  "0x149": 1,
+  "0x14d": 2,
+  "0x14a": 2
+ },
+ "local_sites": [
+  "0x3c18764 cmppd/1",
+  "0x3c1879c cmppd/1",
+  "0x3c187cf cmppd/4",
+  "0x3c187d4 cmppd/4",
+  "0x3c187d9 shufps",
+  "0x3c187dd movmskps",
+  "0x3c187fd minpd",
+  "0x3c18801 cmppd/3",
+  "0x3c18823 minpd",
+  "0x3c18827 cmppd/3"
+ ],
+ "controls_detected": "15 of 15",
+ "static_facts": [
+  "FDE 0x3c18390..0x3c18a7e (1774 B)",
+  "0x3c187b1 movapd xmm3, [rsp+0x60]",
+  "0x3c187b7 movapd xmm1, xmm3",
+  "0x3c187bb subpd xmm1, xmm6",
+  "0x3c187bf movapd xmm2, xmm4",
+  "0x3c187c3 subpd xmm2, xmm5",
+  "0x3c187c7 maxpd xmm1, xmm0",
+  "0x3c187cb maxpd xmm2, xmm0",
+  "0x3c187cf cmpneqpd xmm2, xmm0",
+  "0x3c187d4 cmpneqpd xmm1, xmm0",
+  "0x3c187d9 shufps xmm1, xmm2, 0x88",
+  "0x3c187dd movmskps eax, xmm1",
+  "0x3c187e2 cmove esi, eax",
+  "0x3c187eb je 0x3c18a5c",
+  "0x3c18a5c mov cx, 0x14b",
+  "slots 0x64e0aa8 -> 0x1506a00, 0x64e0aa0 -> 0x16290d0; overflow panic chrono/src/naive/date/mod.rs:1909:38",
+  "linked-user stores 0x3c188b0..0x3c1891b equal the caller's 0x3c189e0..0x3c18a4b (107 B)"
+ ],
+ "outputs_sha256": "a44e941f5f51b124bb00044d33af297b1fb394f48f2d51437d9f16c9b285c8fb",
+ "cases_tsv_sha256": "0256f9a4a1f0db5d26b3ac3b3506424e930b66b55bfe0f677bb914665c659e68"
+}
+exit 0
+$ python3 -B research/work-items/RE-004-node115-volume-maker-lane-115/verify.py
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "fdes_checked": 16,
+ "byte_facts": 114,
+ "slot_call_sites": 13,
+ "writer_instructions_scanned": 680,
+ "cases": {
+  "writer": 12,
+  "perp quote": 6,
+  "spot quote": 6
+ },
+ "interpreted_instructions": {
+  "0x44896f0": 297,
+  "0x44859a0": 145,
+  "0x3c0e500": 68,
+  "0x3cd6230": 48,
+  "0x4551c20": 55,
+  "0x3f18230": 27,
+  "0x3cd2dd0": 48,
+  "0x3f163b0": 27,
+  "0x3674670": 88,
+  "0x5b015a0": 80,
+  "0x57f8750": 44
+ },
+ "controls_detected": "10 of 10",
+ "outputs_sha256": "e65ecd620c241cf4526e25460f9ba2d1c21fc803d3febc8912920ce185623a13",
+ "cases_tsv_sha256": "f1fddad22949a8d8ef091e6f47431d4bd714e10f3d4259fb9c97c798d5d6a36a"
+}
+exit 0
+$ python3 -B research/work-items/RE-004-node115-spot-fill-marker-115/verify.py
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x23f0a80..0x23f5453: 3417 instructions, 580 blocks, jump tables [5, 4, 4]
+fill +0x284 writers: 0x23f1f0d mov byte ptr [rsp + 0x534], bpl, 0x23f1ff4 memcpy
+  rbp at 0x23f1f0d <- 0x23f184a movzx ebp, byte ptr [rsp + 0x714]
+  frame 0x714/1 at 0x23f184a <- 0x23f1497 mov byte ptr [rsp + 0x714], dl
+  rdx at 0x23f1497 <- 0x23f1492 movzx edx, byte ptr [rsp + 0x50]
+  frame 0x50/1 at 0x23f1492 <- 0x23f0d00 mov byte ptr [rsp + 0x50], dil
+  rdi at 0x23f0d00 <- 0x23f0c31 movzx edi, byte ptr [rcx + 0xb2] (load rcx+0xb2/1)
+  rcx at 0x23f0c31 <- 0x23f0b35,0x23f0c13 mov rcx, qword ptr [rsp + 0x20]
+  frame 0x20/8 at 0x23f0b35,0x23f0c13 <- 0x23f0aee mov qword ptr [rsp + 0x20], rdx
+  argument rdx
+frame 0x50 writers 0x23f0b9f 0x23f0d00 0x23f2fa6 0x23f403f 0x23f46dc 0x23f4977; reaching 0x23f1492: 0x23f0d00
+escapes at or below 0x50: 0; pointers into 0x700..0x714: ['0x23f1861 rdi 0x700']; nearest lower escape: ['0x23f1d85 memory 0x6b0']
+0x421a520: 66 instructions, 0 memory writes, 0 calls
+fill escapes between the marker store and its uses: 0x23f174b r9 0x2b0, 0x23f2089 rdx 0x2b0, 0x23f27aa rdi 0x2b0, 0x23f27b7 rdi 0x2b0
+discriminant at the copy-out: 0x23f17e6 imm 2, 0x23f1eae reg r15; copy-out 0x940/0x2b0/0x2b8; copy back 0x2b0/0x940/0x288
+  store path: 0x23f1e69 cmp r15, 2 / 0x23f1e6d je 0x23f2c14 runs when !=; origin frame 0x7f0/8 at 0x23f1de0 <- 0x23f1d9f call 0x22efa60 record +0x0
+  copy back: 0x23f1fb8 cmp rax, 2 / 0x23f1fc4 jne 0x23f1fd8 runs when !=; reload frame 0x940/8 <- 0x23f1f36
+  copied marker <- 0x23f1f36; marker read <- 0x23f1ff4; uses after the copy back True
+twin 0x5905cf0..0x5909b21: 2874 instructions, 464 blocks, jump tables [5, 4, 4]; fill +0x284 writers: 0x5907234 mov byte ptr [rsp + 0x4c4], al, 0x59072fb memcpy
+  rax at 0x5907234 <- 0x590722c movzx eax, byte ptr [rsp + 0xe0]
+  frame 0xe0/1 at 0x590722c <- 0x59070c6 mov byte ptr [rsp + 0xe0], r15b
+  r15 at 0x59070c6 <- 0x5906b74 movzx r15d, byte ptr [rsp + 0x584]
+  frame 0x584/1 at 0x5906b74 <- 0x59067be mov byte ptr [rsp + 0x584], cl
+  rcx at 0x59067be <- 0x59067b9 movzx ecx, byte ptr [rsp + 0x20]
+  frame 0x20/1 at 0x59067b9 <- 0x5906026 mov byte ptr [rsp + 0x20], dil
+  rdi at 0x5906026 <- 0x5905f46 movzx edi, byte ptr [rcx + 0xb2] (load rcx+0xb2/1)
+  rcx at 0x5905f46 <- 0x5905f3e mov rcx, qword ptr [rsp + 0x80]
+  frame 0x80/8 at 0x5905f3e <- 0x5905d41 mov qword ptr [rsp + 0x80], rdx
+  argument rdx
+  fill +0x100 <- 0x59070c1 call 0x50bd800 record +0x100; fill +0x228 <- 0x59070e6 call 0x50bd800 record +0x100; builder edx [0, 1]
+  discriminant at the copy-out: 0x5906b12 imm 2, 0x59071de reg rbx; copy-out 0xb00/0x240/0x2b8; copy back 0x240/0xb00/0x288
+    store path: 0x5907196 cmp rbx, 2 / 0x590719a je 0x5907a37 runs when !=; origin frame 0x1010/8 at 0x590710a <- 0x59070c1 call 0x50bd800 record +0x0
+    copy back: 0x59072c5 cmp rax, 2 / 0x59072ce jne 0x59072e6 runs when !=; reload frame 0xb00/8 <- 0x590725c
+    copied marker <- 0x590725c; marker read <- 0x59072fb; uses after the copy back True
+twin 0x590da50..0x5911881: 2874 instructions, 464 blocks, jump tables [5, 4, 4]; fill +0x284 writers: 0x590ef94 mov byte ptr [rsp + 0x4c4], al, 0x590f05b memcpy
+  rax at 0x590ef94 <- 0x590ef8c movzx eax, byte ptr [rsp + 0xe0]
+  frame 0xe0/1 at 0x590ef8c <- 0x590ee26 mov byte ptr [rsp + 0xe0], r15b
+  r15 at 0x590ee26 <- 0x590e8d4 movzx r15d, byte ptr [rsp + 0x584]
+  frame 0x584/1 at 0x590e8d4 <- 0x590e51e mov byte ptr [rsp + 0x584], cl
+  rcx at 0x590e51e <- 0x590e519 movzx ecx, byte ptr [rsp + 0x20]
+  frame 0x20/1 at 0x590e519 <- 0x590dd86 mov byte ptr [rsp + 0x20], dil
+  rdi at 0x590dd86 <- 0x590dca6 movzx edi, byte ptr [rcx + 0xb2] (load rcx+0xb2/1)
+  rcx at 0x590dca6 <- 0x590dc9e mov rcx, qword ptr [rsp + 0x80]
+  frame 0x80/8 at 0x590dc9e <- 0x590daa1 mov qword ptr [rsp + 0x80], rdx
+  argument rdx
+  fill +0x100 <- 0x590ee21 call 0x50be510 record +0x100; fill +0x228 <- 0x590ee46 call 0x50be510 record +0x100; builder edx [0, 1]
+  discriminant at the copy-out: 0x590e872 imm 2, 0x590ef3e reg rbx; copy-out 0xb00/0x240/0x2b8; copy back 0x240/0xb00/0x288
+    store path: 0x590eef6 cmp rbx, 2 / 0x590eefa je 0x590f797 runs when !=; origin frame 0x1010/8 at 0x590ee6a <- 0x590ee21 call 0x50be510 record +0x0
+    copy back: 0x590f025 cmp rax, 2 / 0x590f02e jne 0x590f046 runs when !=; reload frame 0xb00/8 <- 0x590efbc
+    copied marker <- 0x590efbc; marker read <- 0x590f05b; uses after the copy back True
+builders: 0x22efa60 {'0x22efdc0 frame 0x60': ['0x22efa95'], '0x22efdcc frame 0x70': ['0x22efa8d'], 'word0': {'stores': ['0x22efdd6 mov qword ptr [rbx], 1; rbx <- 0x22efa76 mov rbx, rdi'], 'values': [1], 'all_immediate': True, 'every_return_after_a_store': True}, 'flag_gaps': {'movups': 6}}; 0x50bd800 {'0x50bdbc4 frame 0x70': ['0x50bd838'], '0x50bdbb7 frame 0x80': ['0x50bd82d'], 'word0': {'stores': ['0x50bdbd0 mov qword ptr [rbx], 1; rbx <- 0x50bd816 mov rbx, rdi'], 'values': [1], 'all_immediate': True, 'every_return_after_a_store': True}, 'flag_gaps': {'movups': 5}}; 0x50be510 {'0x50be8d4 frame 0x70': ['0x50be548'], '0x50be8c7 frame 0x80': ['0x50be53d'], 'word0': {'stores': ['0x50be8e0 mov qword ptr [rbx], 1; rbx <- 0x50be526 mov rbx, rdi'], 'values': [1], 'all_immediate': True, 'every_return_after_a_store': True}, 'flag_gaps': {'movups': 5}}
+132 + 101 + 101 instruction facts; controls 25/25 detected
+exit 0
+$ python3 -B research/work-items/RE-004-node115-open-order-cap-emulation-115/verify.py
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "entries": [
+  "0x5495210",
+  "0x5495680",
+  "0x2a82220"
+ ],
+ "cases_per_entry": 46,
+ "heads": {
+  "0x800000000000001b": 54,
+  "0x8000000000000018": 84
+ },
+ "coverage": {
+  "0x5495210": "203 of 245 instructions",
+  "0x5495680": "203 of 245 instructions",
+  "0x2a82220": "187 of 214 instructions"
+ },
+ "controls_detected": "69",
+ "controls": [
+  "0x54952aa count below 1000 test inverted",
+  "0x54955c4 count threshold 1001 (row found)",
+  "0x54955c9 row-found count test inverted",
+  "0x549528c row-found test inverted",
+  "0x54952bf kind one bypass test inverted",
+  "0x54952e6 all-ones test inverted",
+  "0x54952ec kind two test inverted",
+  "0x5495301 kind one reject test inverted",
+  "0x549531a reduce flag test inverted",
+  "0x5495324 tag test inverted",
+  "0x549533c flat-cap test inverted",
+  "0x54953df perp lane reads raw instead of scaled",
+  "0x5495512 spot lane reads raw instead of scaled",
+  "0x5495549 bonus cap 4001",
+  "0x5495554 base limit 1001",
+  "0x5495384 venue stride 0x511",
+  "0x549538b venue map offset 0x61",
+  "0x5495569 limit compare inverted",
+  "0x549552f scaled divisor shifted by 9",
+  "0x5495538 reciprocal constant high byte changed",
+  "0x5495540 post-multiply shift 10",
+  "0x54953ea perp raw overflow test inverted",
+  "0x54953f3 perp scaled overflow test inverted",
+  "0x549551e spot scaled overflow test inverted",
+  "0x5495527 spot raw overflow test inverted",
+  "0x549571a count below 1000 test inverted",
+  "0x5495a34 count threshold 1001 (row found)",
+  "0x5495a39 row-found count test inverted",
+  "0x54956fc row-found test inverted",
+  "0x549572f kind one bypass test inverted",
+  "0x5495756 all-ones test inverted",
+  "0x549575c kind two test inverted",
+  "0x5495771 kind one reject test inverted",
+  "0x549578a reduce flag test inverted",
+  "0x5495794 tag test inverted",
+  "0x54957ac flat-cap test inverted",
+  "0x549584f perp lane reads raw instead of scaled",
+  "0x5495982 spot lane reads raw instead of scaled",
+  "0x54959b9 bonus cap 4001",
+  "0x54959c4 base limit 1001",
+  "0x54957f4 venue stride 0x511",
+  "0x54957fb venue map offset 0x61",
+  "0x54959d9 limit compare inverted",
+  "0x549599f scaled divisor shifted by 9",
+  "0x54959a8 reciprocal constant high byte changed",
+  "0x54959b0 post-multiply shift 10",
+  "0x549585a perp raw overflow test inverted",
+  "0x5495863 perp scaled overflow test inverted",
+  "0x549598e spot scaled overflow test inverted",
+  "0x5495997 spot raw overflow test inverted",
+  "0x2a8227e count threshold 1001",
+  "0x2a82282 count below 1000 test inverted",
+  "0x2a8229a kind one bypass test inverted",
+  "0x2a822c0 all-ones test inverted",
+  "0x2a822c5 kind two test inverted",
+  "0x2a822d7 kind one reject test inverted",
+  "0x2a822fd reduce flag test inverted",
+  "0x2a82303 tag test inverted",
+  "0x2a82316 flat-cap test inverted",
+  "0x2a823ae perp lane reads raw instead of scaled",
+  "0x2a824d1 spot lane reads raw instead of scaled",
+  "0x2a82508 bonus cap 4001",
+  "0x2a82513 base limit 1001",
+  "0x2a82357 venue stride 0x511",
+  "0x2a8235e venue map offset 0x61",
+  "0x2a82525 limit compare inverted",
+  "0x2a824ee scaled divisor shifted by 9",
+  "0x2a824f7 reciprocal constant high byte changed",
+  "0x2a824ff post-multiply shift 10"
+ ],
+ "static_facts": [
+  "FDE 0x5495210..0x5495671 (1121 B)",
+  "FDE 0x5495680..0x5495ae1 (1121 B)",
+  "FDE 0x2a82220..0x2a825b2 (914 B)",
+  "0x453b70 holds ff ff ff ff then 12 zero bytes (the user == [0xff; 20] test)",
+  "slot 0x64e5ae8 -> 0x421a520 (flat-cap predicate, interpreted as target code)",
+  "slot 0x64e71a8 -> 0x64fd9b0 (lazy default count row, Once word at +0x40)"
+ ],
+ "cases_tsv_sha256": "9bf21cf01af1393504986fab39c932e8349df3fc7174dd5af2bee2731af54887"
+}
+exit 0
+$ python3 -B research/work-items/RE-004-node115-approve-builder-fee-emulation-115/verify.py
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "function": "0x3c1a510..0x3c1ae41",
+ "instructions": 457,
+ "interpreted_instructions": 181,
+ "cases": 125,
+ "statuses": {
+  "0x1a2": 108,
+  "0x13c": 17
+ },
+ "controls_detected": "15 of 15",
+ "controls": [
+  "0x3c1a5a3 user found test inverted",
+  "0x3c1a5fb zero-fee test inverted",
+  "0x3c1a603 count read from the head word",
+  "0x3c1a609 refusal status 0x13d",
+  "0x3c1a60e limit eleven",
+  "0x3c1a610 count gate inverted",
+  "0x3c1a61c nonzero fee takes the tree form test inverted",
+  "0x3c1a697 zero fee takes the tree form test inverted",
+  "0x3c1a760 success status 0x1a3 on a missing key",
+  "0x3c1a765 builder found test inverted (zero fee)",
+  "0x3c1a9dd builder found test inverted (nonzero fee)",
+  "0x3c1ab50 replacement indexes from the length",
+  "0x3c1ab5e replacement wrap test inverted",
+  "0x3c1ab6d element size 0x10",
+  "0x3c1ab75 fee stored at element +0x20"
+ ],
+ "static_facts": [
+  "FDE 0x3c1a510..0x3c1ae41 (2353 B)",
+  "deque search 0x4553fd0 is a full FDE 0x4553fd0..0x455419b (interpreted as target code)",
+  "deque slide 0x456fb70 is a full FDE 0x456fb70..0x456fde3 (interpreted as target code)",
+  "slots 0x64dfb50, 0x64df568 resolve outside .rela.dyn RELATIVE entries (GLOB_DAT memcmp / memmove): True"
+ ],
+ "cases_tsv_sha256": "5ca4b75127e17a2d35468ac8c4228a596b8266bfdc2fde5e60ae6e71eb0e25c1"
+}
+exit 0
+$ python3 -B research/work-items/RE-004-node115-referral-rewards-scale-emulation-115/verify.py
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "ref_cases": 14,
+ "claim_cases": 11,
+ "scale_cases": 13,
+ "total_cases": 38,
+ "controls_detected": "28 of 28",
+ "static_facts": [
+  "FDE active_referral_discount 0x3c17390..0x3c17590 (512 B)",
+  "FDE claim_rewards 0x3c17fc0..0x3c18252 (658 B)",
+  "FDE scale_x100 0x46a6860..0x46a69cf (367 B)",
+  "FDE iter_mut_next 0x4506370..0x45065c0 (592 B)",
+  "locations: l1/src/fees/compute.rs:45:42, l1/src/qtys/impl_ntl.rs:682:1, l1/src/qtys/mod.rs:835:1"
+ ],
+ "cases_tsv_sha256": "3ac0592c2428ab50bd13afa85f125a2af6464d3509fb6aabd61cc908fc7ef058"
+}
+exit 0
+$ python3 -B research/work-items/RE-015-node115-constants-crate-identity/verify.py
+{
+ "cgu_fdes": 40,
+ "cgu_fdes_paired": 40,
+ "segments": [
+  {
+   "start": "0x1772f80",
+   "end": "0x1775dd0",
+   "functions": 13,
+   "descents": 0
+  },
+  {
+   "start": "0x1775dd0",
+   "end": "0x1777fb0",
+   "functions": 14,
+   "descents": 0
+  },
+  {
+   "start": "0x1777fb0",
+   "end": "0x1778ad7",
+   "functions": 13,
+   "descents": 0
+  }
+ ],
+ "segments_sorted": "3/3",
+ "inversions_all": 50,
+ "shared_unplaced": 4,
+ "inversions_excluding_shared": 0,
+ "own_in_node_order": "36/36",
+ "positional_equal": "40/40",
+ "intra_cgu_refs_consistent": "85/85",
+ "relative_offsets_equal": "40/40",
+ "padding_gaps_equal": "39/39",
+ "padding_bytes": 333,
+ "identity": {
+  "cgu_fdes_relocation_qualified": "40/40",
+  "code_one_to_one": true,
+  "data_bytes": 3984,
+  "data_mismatches": 0,
+  "location_records_node_path_differs": 0
+ }
+}
+exit 0
+$ python3 -B research/work-items/RE-015-node115-constants-cgu-unwind-identity/verify.py
+{
+ "fdes_rechecked": 44,
+ "cies_rechecked": 2,
+ "fde_pairs": 44,
+ "cfa_equal": 43,
+ "cfa_equal_mod_trailing_nops": 44,
+ "trailing_nop_differences": [
+  "0x1774dd0"
+ ],
+ "pc_range_equal": 44,
+ "lsdas": 19,
+ "lsda_equal": 19,
+ "lsda_bytes": 538,
+ "lsda_presence_mismatch": 0,
+ "cies": 2,
+ "cies_equal_outside_personality": 2
+}
+exit 0
+$ python3 -B research/work-items/RE-015-node115-constants-cgu-data-identity/verify.py
+{
+ "bytes_rechecked": 3984,
+ "jump_table": 1324,
+ "raw": 1820,
+ "reloc_equivalent_body": 32,
+ "reloc_pair": 664,
+ "reloc_string_equal": 144,
+ "cgu_fdes_relocation_qualified": "40/40",
+ "cgu_bytes_relocation_qualified": "23050/23050",
+ "extra_windows": [
+  "0x5c56920:relocation_qualified",
+  "0x1778c60:relocation_qualified",
+  "0x5ca5610:relocation_qualified",
+  "0x5ca7ea0:relocation_qualified"
+ ],
+ "code_one_to_one": true,
+ "location_records": 22,
+ "location_records_node_path_differs": 0,
+ "data_bytes": 3984,
+ "data_bytes_accounted": 3984,
+ "data_mismatches": 0
+}
+exit 0
+$ python3 -B research/work-items/RE-004-node115-assets-behavior-differential/emulate.py --self-test
+OK: 243 emulated #115 assets vectors match across 14 functions (10/10 byte-patch controls rejected)
+exit 0
+$ python3 -B research/work-items/RE-006-node115-orderbook-behavior-emulation/emulate.py --self-test
+OK: 426 emulated #115 orderbook vectors match across 20 FDEs / 8 subsystems, controls=6/6 rejected
+exit 0
+$ python3 -B research/work-items/RE-007-node115-dex-registry-behavior-emulation/emulate.py --self-test
+c01_dex_kind_rmp_tag: rejected (1/130 vectors changed)
+c02_disabled_rmp_m_byte: rejected (1/130 vectors changed)
+c03_disabled_json_na_tag: rejected (1/130 vectors changed)
+c04_hip3_star_rmp_order_tag: rejected (1/130 vectors changed)
+c05_disabled_record_len5: rejected (AssertionError: )
+c06_perp_dexes_get_stride: rejected (12/375 vectors changed)
+c07_clearinghouses_get_tag: rejected (18/375 vectors changed)
+c08_get_by_name_ok_tag: rejected (4/29 vectors changed)
+c09_pdi_by_symbol_colon: rejected (7/29 vectors changed)
+c10_scan_2c774c0_final_cmp: rejected (22/124 vectors changed)
+c11_scan_560f890_diag_arg: rejected (AssertionError: )
+c12_slot_apply_new_guard: rejected (Halt: read outside every mapping: 0x258)
+OK: 672 emulated #115 dex-registry vectors match (schema_record=130, index=375, name_sym=29, scan=124, slot_apply=14), controls=12/12 rejected
+exit 0
+$ python3 -B research/work-items/RE-007-node115-risk-behavior-differential/emulate.py --self-test
+PASS: vectors=240 across 13 entrypoints (22 live #115 FDEs, 41,807 emulated insns), mutation_controls=13/13 rejected
+exit 0
+$ python3 -B research/work-items/RE-008-node115-staking-behavior-emulation/emulate.py --self-test
+OK: 269 emulated #115 staking vectors match (8/8 corruption controls rejected)
+exit 0
+$ python3 -B research/work-items/RE-009-node115-storage-behavior-emulation/emulate.py --self-test
+OK: 137 emulated #115 storage vectors match across 16 #115 functions; 6/6 binary corruption controls rejected
+exit 0
+$ python3 -B research/work-items/RE-010-node115-exchange-behavior-emulation/emulate.py --self-test
+OK: 222 emulated #115 exchange vectors match across 13 FDEs (controls=5/5 rejected)
+exit 0
+$ python3 -B research/work-items/RE-011-node115-evm-behavior-emulation/emulate.py --self-test
+OK: 208 emulated #115 evm vectors match across 9 FDEs (+ 2 native callees; 8/8 byte-patch controls rejected)
+exit 0
+$ python3 -B research/work-items/RE-011-node115-evm-rpc-behavior-emulation/emulate.py --self-test
+OK: 153 emulated #115 evm-rpc vectors match across 18 FDEs / 6 subsystems, controls=8/8 rejected
+exit 0
+$ python3 -B research/work-items/RE-012-node115-transport-behavior-emulation/emulate.py --self-test
+PASS: 115 live #115 emulated transport vectors across 11 entrypoints (12 FDEs), 10/10 byte-patch controls rejected, sha256=7cc6e834fd04.
+exit 0
+$ python3 -B research/work-items/RE-015-node115-info-api-behavior-emulation/emulate.py --self-test
+OK: 130 emulated #115 info-api vectors match across 13 FDEs controls=8/8 rejected
+exit 0
+commands 46 failed 0

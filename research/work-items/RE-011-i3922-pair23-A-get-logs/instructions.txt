@@ -1,0 +1,122 @@
+$ objdump -d -Mintel --start-address=0x2a2cb70 --stop-address=0x2a2f0c7 artifacts/node/115/hl-node
+ 2a2d528:	e8 43 6b fd ff       	call   2a04070
+ 2a2d52d:	0f b6 ac 24 30 02 00 	movzx  ebp,BYTE PTR [rsp+0x230]
+ 2a2d610:	40 80 fd 28          	cmp    bpl,0x28
+ 2a2d614:	0f 85 35 01 00 00    	jne    2a2d74f
+ 2a2d61a:	49 89 9c 24 98 05 00 	mov    QWORD PTR [r12+0x598],rbx
+ 2a2d621:	00 
+ 2a2d622:	48 8b 44 24 10       	mov    rax,QWORD PTR [rsp+0x10]
+ 2a2d627:	49 89 84 24 a0 05 00 	mov    QWORD PTR [r12+0x5a0],rax
+ 2a2d62e:	00 
+ 2a2d62f:	4d 89 b4 24 a8 05 00 	mov    QWORD PTR [r12+0x5a8],r14
+ 2a2d636:	00 
+ 2a2d637:	bf 01 00 00 00       	mov    edi,0x1
+ 2a2d63c:	e8 9f 6c 25 03       	call   5c842e0
+ 2a2d641:	49 89 84 24 30 07 00 	mov    QWORD PTR [r12+0x730],rax
+ 2a2d648:	00 
+ 2a2d649:	41 89 94 24 38 07 00 	mov    DWORD PTR [r12+0x738],edx
+ 2a2d650:	00 
+ 2a2d6ed:	e8 5e 56 a2 fe       	call   1452d50
+ 2a2d6f2:	49 8d b4 24 40 04 00 	lea    rsi,[r12+0x440]
+ 2a2d6f9:	00 
+ 2a2d6fa:	49 8d bc 24 e8 05 00 	lea    rdi,[r12+0x5e8]
+ 2a2d701:	00 
+ 2a2d702:	49 8d 94 24 60 05 00 	lea    rdx,[r12+0x560]
+ 2a2d709:	00 
+ 2a2d70a:	e8 71 50 a2 fe       	call   1452780
+ 2a2dada:	49 83 bc 24 98 05 00 	cmp    QWORD PTR [r12+0x598],0x0
+ 2a2dae1:	00 00 
+ 2a2dae3:	0f 84 c9 00 00 00    	je     2a2dbb2
+ 2a2dae9:	4d 8b b4 24 30 07 00 	mov    r14,QWORD PTR [r12+0x730]
+ 2a2daf0:	00 
+ 2a2daf1:	41 8b ac 24 38 07 00 	mov    ebp,DWORD PTR [r12+0x738]
+ 2a2daf8:	00 
+ 2a2daf9:	bf 01 00 00 00       	mov    edi,0x1
+ 2a2dafe:	e8 dd 67 25 03       	call   5c842e0
+ 2a2db39:	e8 d2 66 25 03       	call   5c84210
+ 2a2db3e:	80 bc 24 30 02 00 00 	cmp    BYTE PTR [rsp+0x230],0x0
+ 2a2db45:	00 
+ 2a2db46:	66 0f 57 c9          	xorpd  xmm1,xmm1
+ 2a2db4a:	66 0f 57 c0          	xorpd  xmm0,xmm0
+ 2a2db4e:	0f 85 a1 0a 00 00    	jne    2a2e5f5
+ 2a2db54:	f2 0f 10 94 24 38 02 	movsd  xmm2,QWORD PTR [rsp+0x238]
+ 2a2db5b:	00 00 
+ 2a2db5d:	0f 57 c0             	xorps  xmm0,xmm0
+ 2a2db60:	f2 0f 2a 84 24 40 02 	cvtsi2sd xmm0,DWORD PTR [rsp+0x240]
+ 2a2db67:	00 00 
+ 2a2db69:	0f 14 15 a0 36 a2 fd 	unpcklps xmm2,XMMWORD PTR [rip+0xfffffffffda236a0]        # 451210
+ 2a2db70:	66 0f 5c 15 f8 25 a2 	subpd  xmm2,XMMWORD PTR [rip+0xfffffffffda225f8]        # 450170
+ 2a2db77:	fd 
+ 2a2db78:	66 0f 28 da          	movapd xmm3,xmm2
+ 2a2db7c:	66 0f 15 da          	unpckhpd xmm3,xmm2
+ 2a2db80:	f2 0f 58 da          	addsd  xmm3,xmm2
+ 2a2db84:	f2 0f 5e 05 c4 b1 a2 	divsd  xmm0,QWORD PTR [rip+0xfffffffffda2b1c4]        # 458d50
+ 2a2db8b:	fd 
+ 2a2db8c:	f2 0f 58 c3          	addsd  xmm0,xmm3
+ 2a2db90:	66 0f 2e 05 78 b4 a2 	ucomisd xmm0,QWORD PTR [rip+0xfffffffffda2b478]        # 459010
+ 2a2db97:	fd 
+ 2a2db98:	0f 85 65 0a 00 00    	jne    2a2e603
+ 2a2db9e:	f2 41 0f 10 84 24 a8 	movsd  xmm0,QWORD PTR [r12+0x5a8]
+ 2a2dba5:	05 00 00 
+ 2a2dba8:	66 0f 2e c8          	ucomisd xmm1,xmm0
+ 2a2dbac:	0f 83 69 0a 00 00    	jae    2a2e61b
+ 2a2dbb2:	48 89 d8             	mov    rax,rbx
+ 2a2dbb5:	48 83 c0 04          	add    rax,0x4
+ 2a2dc3c:	e8 7f d0 fd ff       	call   2a0acc0
+ 2a2dc41:	0f b6 ac 24 30 02 00 	movzx  ebp,BYTE PTR [rsp+0x230]
+ 2a2dc48:	00 
+ 2a2dc49:	40 80 fd 29          	cmp    bpl,0x29
+ 2a2dc4d:	0f 84 4d 0d 00 00    	je     2a2e9a0
+ 2a2ddc7:	48 83 bc 24 30 02 00 	cmp    QWORD PTR [rsp+0x230],0x2
+ 2a2ddce:	00 02 
+ 2a2ddd0:	0f 84 65 08 00 00    	je     2a2e63b
+ 2a2e341:	ff 15 81 3e ab 03    	call   QWORD PTR [rip+0x3ab3e81]        # 64e21c8
+ 2a2e347:	48 83 c4 10          	add    rsp,0x10
+ 2a2e603:	66 0f 28 c8          	movapd xmm1,xmm0
+ 2a2e607:	f2 41 0f 10 84 24 a8 	movsd  xmm0,QWORD PTR [r12+0x5a8]
+ 2a2e60e:	05 00 00 
+ 2a2e611:	66 0f 2e c8          	ucomisd xmm1,xmm0
+ 2a2e615:	0f 82 97 f5 ff ff    	jb     2a2dbb2
+ 2a2e61b:	ff 15 4f 29 ab 03    	call   QWORD PTR [rip+0x3ab294f]        # 64e0f70
+ 2a2e621:	48 89 44 24 40       	mov    QWORD PTR [rsp+0x40],rax
+ 2a2e626:	48 89 54 24 10       	mov    QWORD PTR [rsp+0x10],rdx
+ 2a2e62b:	40 b5 1a             	mov    bpl,0x1a
+ 2a2e62e:	e9 f4 03 00 00       	jmp    2a2ea27
+$ objdump -d -Mintel --start-address=0x16bffa0 --stop-address=0x16c0596 artifacts/node/115/hl-node
+ 16c01c8:	48 8b 44 24 18       	mov    rax,QWORD PTR [rsp+0x18]
+ 16c01cd:	48 3b 83 40 03 00 00 	cmp    rax,QWORD PTR [rbx+0x340]
+ 16c01d4:	73 34                	jae    16c020a
+ 16c01d6:	48 69 f8 50 01 00 00 	imul   rdi,rax,0x150
+ 16c01dd:	48 03 bb 38 03 00 00 	add    rdi,QWORD PTR [rbx+0x338]
+ 16c01e4:	e8 67 6d 09 00       	call   1756f50
+ 16c01e9:	f3 0f 6f 00          	movdqu xmm0,XMMWORD PTR [rax]
+ 16c01ed:	f3 0f 6f 48 10       	movdqu xmm1,XMMWORD PTR [rax+0x10]
+ 16c01f2:	66 0f 7f 8c 24 f0 00 	movdqa XMMWORD PTR [rsp+0xf0],xmm1
+ 16c01f9:	00 00 
+ 16c01fb:	66 0f 7f 84 24 e0 00 	movdqa XMMWORD PTR [rsp+0xe0],xmm0
+ 16c0202:	00 00 
+ 16c0204:	4c 8b 65 e0          	mov    r12,QWORD PTR [rbp-0x20]
+ 16c0208:	eb 08                	jmp    16c0212
+ 16c020a:	c7 44 24 04 00 00 00 	mov    DWORD PTR [rsp+0x4],0x0
+ 16c0211:	00 
+$ objdump -d -Mintel --start-address=0x15ed960 --stop-address=0x15edb81 artifacts/node/115/hl-node
+ 15ed960:	66 0f 57 c9          	xorpd  xmm1,xmm1
+ 15ed964:	66 0f 2e c8          	ucomisd xmm1,xmm0
+ 15ed968:	0f 86 cb 00 00 00    	jbe    15eda39
+ 15ed96e:	50                   	push   rax
+ 15ed96f:	f2 0f 59 05 29 c0 e6 	mulsd  xmm0,QWORD PTR [rip+0xfffffffffee6c029]        # 4599a0
+ 15ed976:	fe 
+ 15ed977:	ff 15 13 3f ef 04    	call   QWORD PTR [rip+0x4ef3f13]        # 64e1890
+ 15ed9a7:	66 0f 57 c9          	xorpd  xmm1,xmm1
+ 15ed9ab:	66 0f 2e c8          	ucomisd xmm1,xmm0
+ 15ed9af:	77 0e                	ja     15ed9bf
+ 15ed9b1:	66 0f 2e 05 d7 b6 e6 	ucomisd xmm0,QWORD PTR [rip+0xfffffffffee6b6d7]        # 459090
+ 15ed9b8:	fe 
+ 15ed9b9:	66 0f 28 d0          	movapd xmm2,xmm0
+ 15ed9bd:	76 10                	jbe    15ed9cf
+ 15ed9bf:	f2 0f 5f c8          	maxsd  xmm1,xmm0
+ 15ed9c3:	f2 0f 10 15 c5 b6 e6 	movsd  xmm2,QWORD PTR [rip+0xfffffffffee6b6c5]        # 459090
+ 15ed9ca:	fe 
+ 15ed9cb:	f2 0f 5d d1          	minsd  xmm2,xmm1
+ 15ed9cf:	f2 48 0f 2c c2       	cvttsd2si rax,xmm2
+

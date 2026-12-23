@@ -8,6 +8,7 @@
 
 pub mod abci;
 pub mod batch;
+pub mod block_rows;
 mod calendar;
 pub mod config;
 pub mod de;

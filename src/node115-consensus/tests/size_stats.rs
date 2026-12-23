@@ -24,6 +24,7 @@ fn local(state: &mut HotStuffVoteState, id: u8, arrival: Option<PackedDateTime>)
             arrival,
             weight: u64::MAX,
             fast_path: None,
+            secondary_eligible: false,
         },
     );
 }

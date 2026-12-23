@@ -1,0 +1,26 @@
+   Compiling node115-orderbook v0.1.0 (work/paired23/tasks/3915-A/sim/src/node115-orderbook)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 23.42s
+     Running tests/baseline.rs (work/paired23/tasks/3915-A/target/debug/deps/baseline-7e47f35c7e259490)
+
+running 1 test
+bid_rest_out/100 base=ok:100:1,1000 target=err:19,0
+bid_first/101 base=ok:101:1,500 target=err:19,500
+bid_fifo/103 base=ok:103:0,0 target=ok:103:0,500
+bid_later/102 base=ok:102:0,0 target=ok:102:0,500
+bid_later_ioc/102 base=ok:102:0,0 target=ok:102:0,500
+bid_self_later/102 base=ok:102:1,500 target=err:19,1000
+bid_self_rest/101 base=ok:101:1,1000 target=err:19,0
+bid_self_fill_later/103 base=ok:103:0,0 target=ok:103:0,500
+bid_rest_after_fill/101 base=ok:101:1,500 target=ok:101:0,0
+ask_rest_out/100 base=ok:100:1,1000 target=err:19,0
+ask_first/101 base=ok:101:1,500 target=err:19,500
+ask_fifo/103 base=ok:103:0,0 target=ok:103:0,500
+ask_later/102 base=ok:102:0,0 target=ok:102:0,500
+ask_later_ioc/102 base=ok:102:0,0 target=ok:102:0,500
+ask_self_later/102 base=ok:102:1,500 target=err:19,1000
+ask_self_rest/101 base=ok:101:1,1000 target=err:19,0
+ask_self_fill_later/103 base=ok:103:0,0 target=ok:103:0,500
+ask_rest_after_fill/101 base=ok:101:1,500 target=ok:101:0,0
+test before_price_callback ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

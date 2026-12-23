@@ -1,0 +1,204 @@
+{
+  "all_rows_sha256": "828cc1306a2c5a0927bd3ee3181416e4698e521d93e2bdb529a986450666db8c",
+  "flags": {
+    "bulk-several-records": 10293,
+    "bulk-weak": 1351,
+    "different-results": 47,
+    "dispatch-alternative": 6,
+    "fresh": 4,
+    "object-recheck": 26,
+    "open-condition": 6,
+    "prior-pointer": 180,
+    "reported-settled": 7,
+    "truncated-lsda": 6,
+    "variants-several-records": 178,
+    "variants-weak": 98
+  },
+  "groups": {
+    "all": {
+      "code": 82661417,
+      "fde": 7803680,
+      "functions": 135313,
+      "lsda": 2667338,
+      "tables": 52682
+    },
+    "catalogue-normalized": {
+      "code": 46958063,
+      "fde": 4016280,
+      "functions": 59441,
+      "lsda": 1773288,
+      "tables": 33879
+    },
+    "catalogue-raw-equal": {
+      "code": 24267821,
+      "fde": 3307384,
+      "functions": 70249,
+      "lsda": 460307,
+      "tables": 14686
+    },
+    "different": {
+      "code": 20288,
+      "fde": 1020,
+      "functions": 13,
+      "lsda": 556,
+      "tables": 13
+    },
+    "equal": {
+      "code": 56056222,
+      "fde": 6040484,
+      "functions": 112037,
+      "lsda": 1624171,
+      "tables": 37643
+    },
+    "missing": {
+      "code": 14952350,
+      "fde": 1261332,
+      "functions": 17264,
+      "lsda": 602270,
+      "tables": 10737
+    },
+    "no-window": {
+      "code": 11359529,
+      "fde": 472636,
+      "functions": 5520,
+      "lsda": 429441,
+      "tables": 4029
+    },
+    "not-qualified": {
+      "code": 76004,
+      "fde": 7380,
+      "functions": 103,
+      "lsda": 4302,
+      "tables": 88
+    },
+    "padding": {
+      "code": 197024,
+      "fde": 20828,
+      "functions": 376,
+      "lsda": 6598,
+      "tables": 172
+    },
+    "qualified": {
+      "code": 71225884,
+      "fde": 7323664,
+      "functions": 129690,
+      "lsda": 2233595,
+      "tables": 48565
+    },
+    "uncompared": {
+      "code": 11435533,
+      "fde": 480016,
+      "functions": 5623,
+      "lsda": 433743,
+      "tables": 4117
+    }
+  },
+  "inputs": {
+    "research/catalogue/byte-coverage.json": "6f9bde5c78524c3cd3b364d36f8a5bc11c31fc299b3ee4524912f233b2f6b4db",
+    "research/work-items/RE-001-i11364-evm-rpc-batch4-unwind/measurements.json": "f903b3db88f34ece1eaf4d68d101e679a05745c2c3645973ebb8ef069a9afd67",
+    "research/work-items/RE-001-i11364-evm-rpc-harness-unwind/measurements.json": "e81aebff1a35688b74beaf3f9fdfa622e3acbd0141b8b6a6f9c67f9018e5fcfd",
+    "research/work-items/RE-001-i11364-w11n13-abci-list-unwind/results.json": "f1572c838123370015f25d337a6ea647f7cd930243a6f3a243194e553dabc3b0",
+    "research/work-items/RE-001-i11364-w11n21-orderbook-family/results.json": "8f1c6715fdc8b7a72649a791cafee464fed69589dbd719d38d2aa16afbcf3267",
+    "research/work-items/RE-001-i11364-w12n13-watch-unwind/results.json": "40599bfb6d3ebe268feb733b198d4ef19d08e6ae45435d7fb1406188f70f448b",
+    "research/work-items/RE-001-i11364-w12n21-order-decoders/measurements.json": "f71a6ee1f202d45ddda552fd8f487fbe91a2b6e8d76d994b283d0b7f1471305e",
+    "research/work-items/RE-001-i11364-w13n13-split-unwind/results.json": "58af172a9a66983eb33a5f6f5c792bd09a477d459c4b7100f5ac7a614d934695",
+    "research/work-items/RE-001-i11364-w13n21-slab-level-serde/results.json": "8bbb49343c4109868efabf96dcae6120d27440d46cb8be248f7b7be23579d95d",
+    "research/work-items/RE-001-node115-i11364-b/candidates.tsv": "ad3e4bee32d7bcad57835eed8e174b263a550bd4106e17fc392d78c0ccdb06b8",
+    "research/work-items/RE-002-i11364-build-variants/results.tsv": "921b4981f9bf2e6770829293d699563fcc878dc7c5da74396aef6943aebf0d74",
+    "research/work-items/RE-002-i11364-callsite-windows/offline.log": "9870e7d328f1faee69dcb5bd42073b233cabe0c51b44f7b615cfa477c558d4a2",
+    "research/work-items/RE-002-i11364-callsite-windows/records.json": "9dbace63fc5f4570d5bd3fd0d5d815277371b86827b84b210de338bb8a9f6001",
+    "research/work-items/RE-002-i11364-fde-object-boundaries/boundaries.tsv": "52dc715f9ce30de7f834b9db59507c45c0a6c4d6680afd47063d8747683c0b2b",
+    "research/work-items/RE-002-i11364-staking-unwind-115/results.tsv": "bae22454452e8799d836af527b8d70dac491a3304f5c702381644139bf30301d",
+    "research/work-items/RE-002-i11364-uncompared-records/uncompared.tsv": "288252e7a30dfc207f4840e26f2aa776f668ee8255ded78ea4a1270086bcf363",
+    "research/work-items/RE-002-node115-pc-field-writers/unwind.json": "d60063da378634dd4c0b80117e088386cff8dc1c141189b9779bdc5ef0b0ce5c",
+    "research/work-items/RE-002-node115-unwind-comparison/compare.py": "b4eeedf82582a4b6835bd9a5e87dc57e1dd9a179199255cbdbc47a1171cc5502",
+    "research/work-items/RE-002-node115-unwind-comparison/open.tsv": "8c4fc9bca78e8ba4a958964b1df00efe143447693caaf762b40aa988ddaad5bd",
+    "research/work-items/RE-002-node115-unwind-comparison/prior.tsv": "9c9b7af659617b7f42784310148e16d4be5d59aa4484f22e53419ed33364bcac",
+    "research/work-items/RE-002-node115-unwind-comparison/results.tsv": "e474c6509506e2889031dcfefa2c6a1b69dff99fe09c06e6360cc1b221734f62",
+    "research/work-items/RE-004-node115-fees-unwind/results.tsv": "635a405ee59e30b98270ec220a07a373492a2e854400f83daae43bae3b0baea2",
+    "research/work-items/RE-005-node115-bincode-fork-container-unwind-records/records.json": "8251bac4182f7d6ef04e17f6f82ed77070b3642b16cad295f41daebbe85751ee",
+    "research/work-items/RE-005-node115-serialization-unwind-records/records.json": "711a02d09706b4a33797210bd3b2ae2f5b5f3dd4ddbcbd2b99f21d6d8ce4996d",
+    "research/work-items/RE-005-node115-serialization-unwind-records/results.tsv": "1f56b6390e7cb631792b060e43d5b14fbd17f1b019def007f736d1fe78fc644e",
+    "research/work-items/RE-005-node115-serialization-unwind-wave1/records.json": "fa744013a421fb18d643ee8e662fd61ce96c4bc047814fbc15ea5cd610f81a7a",
+    "research/work-items/RE-005-node115-serialization-unwind-wave2/records.json": "50459d91d6c8ec1efcaf4c7bc3afc4a4a3faae45d1d23c1e67dc6b1e0282a97b",
+    "research/work-items/RE-005-node115-serialization-unwind-wave3/records.json": "41649c9024e8d600427b9c5fd304413558b5d035125c9bedf7f1ef4c6e5a3a7d",
+    "research/work-items/RE-008-i11364-active-stake-unwind/records.json": "1b14fd084ee3b611cb051e58f69b6947528fc103e3436215efb1085e8fae61aa",
+    "research/work-items/RE-009-i3910-a-snapshot-vectors/Cargo.lock": "db63ff11f38d9a6644dcfcdad0a7fcf560f0547e98de3326b2b2dca07aef5d62",
+    "research/work-items/RE-009-i3910-a-snapshot-vectors/Cargo.toml": "c5306771a6ccec0dcf4a4acddefc2fc6053f19b7cc76089c263a44575b9915fc",
+    "research/work-items/RE-009-i3910-a-snapshot-vectors/probe.rs": "a67c834f061cbaa60dd3e9420141d33b05f5b089501fe3f81acc547340b17dca",
+    "research/work-items/RE-010-node115-action-dispatch-unwind-ledger/ledger.tsv": "cebbe17172eaec537283beb1a3e33ca9ac2ada8961657d0340d6edee2cb10510",
+    "research/work-items/RE-010-node115-action-dispatch-unwind-ledger/objects.tsv": "20b9eccceaa81309ba5ca6568f6fb27ef9c432dcffe402ff59f32f50912b94a4",
+    "research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave9/harness/Cargo.lock": "c9ba264c2e228edd7c8c41142b1287cb84b9d2d3b6c5dc79b6bb499f18f0f9a4",
+    "research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave9/harness/Cargo.toml": "cef0861dc916be2640d58380a3c4d37c066d1780ee02e71387258179d825925b",
+    "research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave9/harness/dep/Cargo.toml": "faa65f0fa7dff39dd263dcda4c96b0fe3b6e1125d78a92c2e47da2caff6d0bad",
+    "research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave9/harness/dep/src/lib.rs": "901cf487b36534755a2c267ffcfc1c2af7eceed0035edd831dab2cf926bb2f11",
+    "research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave9/harness/src/main.rs": "0f3d576db41313adc125b12eda897dd29fb1c772aca58a28504569d6926c119c",
+    "src/node115-db/src/snapshot.rs": "ea53a24b7a600e07859ea66f707cfdafd69c9ddb4f55d2ece0114cf7aa1116c2",
+    "tools/fde_extents.py": "26cf8a1f90cab39a6d309a53acdd31a275736ce0e860af8064175e2f647e5b73",
+    "tools/unwind_compare_115.py": "3a15a9ddb3065cd96e8b01392ad2c00b6390b2575d788ecac8a098e21c4d06ba"
+  },
+  "marked_by_result": {
+    "equal": 331,
+    "missing": 55,
+    "no-window": 20,
+    "not-qualified": 1,
+    "padding": 50
+  },
+  "marked_owner_changes": {
+    "uncompared->rust-alloc": 1,
+    "uncompared->vendored-crates": 5
+  },
+  "missing_by_bulk": {
+    "build-failed": 584,
+    "later": 7815,
+    "native": 7,
+    "not-built": 8336,
+    "other-build": 522
+  },
+  "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "other_windows": {
+    "no-fde-start": 18,
+    "not-qualified": 103
+  },
+  "outside_current_eligible_set": {
+    "equal": 3
+  },
+  "sources": {
+    "123@1": 8,
+    "123@16": 20,
+    "123@8": 19,
+    "172@1": 13,
+    "172@16": 13,
+    "172@8": 13,
+    "RE-001-i11364-evm-rpc-batch4-unwind": 32,
+    "RE-001-i11364-evm-rpc-harness-unwind": 126,
+    "RE-001-i11364-w11n13-abci-list-unwind": 26,
+    "RE-001-i11364-w11n21-orderbook-family": 93,
+    "RE-001-i11364-w12n13-watch-unwind": 6,
+    "RE-001-i11364-w12n21-order-decoders": 103,
+    "RE-001-i11364-w13n13-split-unwind": 4,
+    "RE-001-i11364-w13n21-slab-level-serde": 50,
+    "RE-002-node115-pc-field-writers": 6,
+    "RE-008-i11364-active-stake-unwind": 2,
+    "bincode-fork-container-unwind-records": 25,
+    "bulk": 106143,
+    "callsite-log": 4,
+    "dispatch": 723,
+    "fees": 65,
+    "serialization": 192,
+    "serialization-unwind-wave1": 48,
+    "serialization-unwind-wave2": 47,
+    "serialization-unwind-wave3": 11,
+    "staking": 229,
+    "variants": 4866,
+    "vote": 20
+  },
+  "uncompared_transitions": {
+    "no-window->not-qualified": 30,
+    "no-window->qualified": 1684,
+    "not-qualified->qualified": 5,
+    "partial->qualified": 1,
+    "qualified->no-window": 6
+  },
+  "windows": 129811
+}

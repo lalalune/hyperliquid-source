@@ -1,0 +1,295 @@
+{
+  "schema_version": 1,
+  "targets": {
+    "node115": {
+      "path": "artifacts/node/115/hl-node",
+      "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+    }
+  },
+  "evidence_sha256": {
+    "research/work-items/RE-002-i11390-pair23-A-core-alloc/records.json": "c4fbc091bde9f0a787a9221d01a0b8e834f6e3aa20fe224730cdf66ab7e5a7b3",
+    "research/work-items/RE-002-i11390-pair23-A-core-alloc/bodies.bin": "169f204fdafa8385331db7a284588cf98fc290d754f52eda79fbc49118dca429"
+  },
+  "windows": [
+    {
+      "id": "node115-i3929-hse-15a9c50",
+      "component": "foundation",
+      "target": "node115",
+      "dependency": "rust-core",
+      "label": "core drop_in_place for HTTP connector call future (layout model, 0x15a9c50)",
+      "start": 22715472,
+      "end": 22715729,
+      "target_body_sha256": "3c1e4a9ba97e0b7859a45d813f7ae4f463b45613470020a16faae33d2c87803f",
+      "source": {
+        "path": "research/work-items/RE-002-i11390-pair23-A-core-alloc/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 257,
+        "body_sha256": "f90dd2951ad9d5e6d2e720b5854f7dfb6ef6b6d2847b28b1745bfb59129065b6"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object",
+      "boundary_basis": "Full node #115 .eh_frame FDE, complete STT_FUNC, matching CFI and LSDA",
+      "evidence": "research/work-items/RE-002-i11390-pair23-A-core-alloc/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i11390-pair23-A-core-alloc/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3929-hse-15a9c50",
+        "label": "core unmatched same-extent candidate: _ZN4core3ptr163drop_in_place$LT$$LT$hyper..client..connect..http..HttpConnector$u20$as$u20$tower",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 22715472,
+        "end": 22715729,
+        "target_body_sha256": "3c1e4a9ba97e0b7859a45d813f7ae4f463b45613470020a16faae33d2c87803f",
+        "source": {
+          "path": "research/work-items/RE-002-i3929-harness-same-extent-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 37905,
+          "length": 257,
+          "body_sha256": "ac4764322184dbe70021ea92e743f69395159cf4fff3732202072bd30710c83b"
+        },
+        "source_kind": "published-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE compared with a same-length rustc 1.95.0 ThinLTO function from the committed RE-002-i3929-hyper-fork-tracing-log-census harness rebuild (unmatched same-extent candidate)",
+        "evidence": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+          "pointer": [
+            "records",
+            171,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3929-hse-174d9c0",
+      "component": "foundation",
+      "target": "node115",
+      "dependency": "rust-core",
+      "label": "core drop_in_place for HTTP connector call future (layout model, 0x174d9c0)",
+      "start": 24435136,
+      "end": 24435393,
+      "target_body_sha256": "a4f5db3c0e81fc801b868012e25d30df42aeafc6c99e5a5fabfe19fdc43bc464",
+      "source": {
+        "path": "research/work-items/RE-002-i11390-pair23-A-core-alloc/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 257,
+        "body_sha256": "f90dd2951ad9d5e6d2e720b5854f7dfb6ef6b6d2847b28b1745bfb59129065b6"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object",
+      "boundary_basis": "Full node #115 .eh_frame FDE, complete STT_FUNC, matching CFI and LSDA",
+      "evidence": "research/work-items/RE-002-i11390-pair23-A-core-alloc/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i11390-pair23-A-core-alloc/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3929-hse-174d9c0",
+        "label": "core unmatched same-extent candidate: _ZN4core3ptr163drop_in_place$LT$$LT$hyper..client..connect..http..HttpConnector$u20$as$u20$tower",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 24435136,
+        "end": 24435393,
+        "target_body_sha256": "a4f5db3c0e81fc801b868012e25d30df42aeafc6c99e5a5fabfe19fdc43bc464",
+        "source": {
+          "path": "research/work-items/RE-002-i3929-harness-same-extent-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 37905,
+          "length": 257,
+          "body_sha256": "ac4764322184dbe70021ea92e743f69395159cf4fff3732202072bd30710c83b"
+        },
+        "source_kind": "published-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE compared with a same-length rustc 1.95.0 ThinLTO function from the committed RE-002-i3929-hyper-fork-tracing-log-census harness rebuild (unmatched same-extent candidate)",
+        "evidence": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+          "pointer": [
+            "records",
+            787,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3929-hse-2aa31b0",
+      "component": "foundation",
+      "target": "node115",
+      "dependency": "rust-core",
+      "label": "core drop_in_place for HTTP connector call future (layout model, 0x2aa31b0)",
+      "start": 44708272,
+      "end": 44708529,
+      "target_body_sha256": "a959b24bf70b0036e55eb86b7a162ad4427c00c3c5863cae3d261ede0362f414",
+      "source": {
+        "path": "research/work-items/RE-002-i11390-pair23-A-core-alloc/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 257,
+        "body_sha256": "f90dd2951ad9d5e6d2e720b5854f7dfb6ef6b6d2847b28b1745bfb59129065b6"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object",
+      "boundary_basis": "Full node #115 .eh_frame FDE, complete STT_FUNC, matching CFI and LSDA",
+      "evidence": "research/work-items/RE-002-i11390-pair23-A-core-alloc/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i11390-pair23-A-core-alloc/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3929-hse-2aa31b0",
+        "label": "core unmatched same-extent candidate: _ZN4core3ptr163drop_in_place$LT$$LT$hyper..client..connect..http..HttpConnector$u20$as$u20$tower",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 44708272,
+        "end": 44708529,
+        "target_body_sha256": "a959b24bf70b0036e55eb86b7a162ad4427c00c3c5863cae3d261ede0362f414",
+        "source": {
+          "path": "research/work-items/RE-002-i3929-harness-same-extent-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 37905,
+          "length": 257,
+          "body_sha256": "ac4764322184dbe70021ea92e743f69395159cf4fff3732202072bd30710c83b"
+        },
+        "source_kind": "published-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE compared with a same-length rustc 1.95.0 ThinLTO function from the committed RE-002-i3929-hyper-fork-tracing-log-census harness rebuild (unmatched same-extent candidate)",
+        "evidence": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+          "pointer": [
+            "records",
+            1142,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3929-hse-2c8dca0",
+      "component": "foundation",
+      "target": "node115",
+      "dependency": "rust-core",
+      "label": "core drop_in_place for unbounded channel, 24-byte capacity-niche payload (layout model, 0x2c8dca0)",
+      "start": 46718112,
+      "end": 46718339,
+      "target_body_sha256": "bb32831091929d036d7786c5b12b0e117d2635af55e1fbba98d09898d166ab04",
+      "source": {
+        "path": "research/work-items/RE-002-i11390-pair23-A-core-alloc/bodies.bin",
+        "encoding": "binary",
+        "offset": 257,
+        "length": 227,
+        "body_sha256": "96901e79db420c0fbc7287905ee7089a8d72c7c881b209f9ca234f7f343e3f34"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object",
+      "boundary_basis": "Full node #115 .eh_frame FDE, complete STT_FUNC, matching CFI and LSDA",
+      "evidence": "research/work-items/RE-002-i11390-pair23-A-core-alloc/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i11390-pair23-A-core-alloc/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3929-hse-2c8dca0",
+        "label": "alloc unmatched same-extent candidate: _ZN4core3ptr167drop_in_place$LT$alloc..sync..ArcInner$LT$tokio..sync..mpsc..chan..Chan$LT$hl_i39",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 46718112,
+        "end": 46718339,
+        "target_body_sha256": "bb32831091929d036d7786c5b12b0e117d2635af55e1fbba98d09898d166ab04",
+        "source": {
+          "path": "research/work-items/RE-002-i3929-harness-same-extent-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 112255,
+          "length": 227,
+          "body_sha256": "169ed9e854cdf6a70849f5988dac47d05663054a54493aae482acedef6cf94c7"
+        },
+        "source_kind": "published-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE compared with a same-length rustc 1.95.0 ThinLTO function from the committed RE-002-i3929-tokio-rayon-crossbeam-wave2-census harness rebuild (unmatched same-extent candidate)",
+        "evidence": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+          "pointer": [
+            "records",
+            1235,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i11390-bulk-pair-4cccd80",
+      "component": "foundation",
+      "target": "node115",
+      "dependency": "rust-alloc",
+      "label": "alloc NodeRef::bulk_push, paired maps (layout model, 0x4cccd80)",
+      "start": 80530816,
+      "end": 80534355,
+      "target_body_sha256": "71c5183f723b707be90321a28e685fee1d7b0a9215955b0d4021a7c318bc42ce",
+      "source": {
+        "path": "research/work-items/RE-002-i11390-pair23-A-core-alloc/bodies.bin",
+        "encoding": "binary",
+        "offset": 484,
+        "length": 3539,
+        "body_sha256": "f39db60d1b496d1e338c97cf30ad8ba338eaa2968db59db734edbe0d47c7219c"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object",
+      "boundary_basis": "Full node #115 .eh_frame FDE, complete STT_FUNC, matching CFI and LSDA",
+      "evidence": "research/work-items/RE-002-i11390-pair23-A-core-alloc/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i11390-pair23-A-core-alloc/records.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i11390-bulk-pair-4d12930",
+      "component": "foundation",
+      "target": "node115",
+      "dependency": "rust-alloc",
+      "label": "alloc NodeRef::bulk_push, paired maps (layout model, 0x4d12930)",
+      "start": 80816432,
+      "end": 80819971,
+      "target_body_sha256": "935ebd231bec65f6a0b71d3dcb3ce15ca3d68aba280b5e8b49ea85d4df8c1a34",
+      "source": {
+        "path": "research/work-items/RE-002-i11390-pair23-A-core-alloc/bodies.bin",
+        "encoding": "binary",
+        "offset": 484,
+        "length": 3539,
+        "body_sha256": "f39db60d1b496d1e338c97cf30ad8ba338eaa2968db59db734edbe0d47c7219c"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object",
+      "boundary_basis": "Full node #115 .eh_frame FDE, complete STT_FUNC, matching CFI and LSDA",
+      "evidence": "research/work-items/RE-002-i11390-pair23-A-core-alloc/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i11390-pair23-A-core-alloc/records.json",
+        "pointer": [
+          "records",
+          5,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

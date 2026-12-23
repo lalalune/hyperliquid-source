@@ -1,0 +1,25 @@
+RE-009-i3923-pair23-A-sampled-apply #115 sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x56186c0..0x56187a0 bytes=224 sha256=f1d82f7ecdf50123a236181361cf4db1e579bb2ba549e44b7f64cd1b7966004b
+FDE 0x5a06600..0x5a07eb6 bytes=6326 sha256=72ae4b6f83000868dd11ffa25ebb6737f1a8437a3b8b0e3198f923a6616645fc
+FDE 0x5483f50..0x5484663 bytes=1811 sha256=85252fe6edfb067489a7ed901db30048288157d2e2ef27f4be9a3a3901517f37
+FDE 0x54864a0..0x548660e bytes=366 sha256=6f881f0f2e4962a7ec5c4504204a9d3a2ad1f44b40d1a8316e7e73c32eb7e48c
+FDE 0x5486720..0x54897e0 bytes=12480 sha256=ef292b5036f1a4d4b5e8fa8af5ee4e367edefb44f06c1cae7d6b2325c8541275
+FDE 0x5a08720..0x5a08f7c bytes=2140 sha256=d6ea4dbd983c09a2478b3a0c29e68639713ad28a4af0d62ffeb2767b4803ef82
+FDE 0x5b2a130..0x5b2aa61 bytes=2353 sha256=c85bc4cf1a11d7d4c7ee633b4b30772377032238b08c9c51569ba7b411a4efb6
+FDE 0x4e46e40..0x4e4705a bytes=538 sha256=5fffb9586e7bd5cd6ffb9a9942ad55c252eaef02dea3e6f50d68d6a68b10431e
+distinct inputs=76 traces=166 fills=3 outcomes={'panicked': 40, 'ok': 126}
+sample calls by tag={1: 71, 2: 69, 3: 69, 4: 63}
+unique instructions=1066/1247
+unseen before 0x5a07c12: 0x5a0685b 0x5a06933 0x5a069f9 0x5a06a01 0x5a06a88 0x5a06a90 0x5a06a96 0x5a06c87 0x5a06e79 0x5a06f04 0x5a06f51 0x5a07362 0x5a073b1 0x5a074ff 0x5a075ec 0x5a07607 0x5a07a6d 0x5a07ac5 0x5a07aed 0x5a07b18 0x5a07b3b 0x5a07b5e 0x5a07bfb 0x5a07c10
+unseen from 0x5a07c12: 157
+rejected 0x5a067c1 c0->c1 absent niche increment b01 mask=0: sample count differs
+rejected 0x5a067d6 74->75 begin branch b01 mask=15: sample count differs
+rejected 0x5a06b13 74->75 action branch b01 mask=15: sample count differs
+rejected 0x5a06dfb 74->75 end branch c01 mask=15: sample count differs
+rejected 0x5a07821 75->74 commit both present f10 mask=15: sample count differs
+rejected 0x5a07836 74->75 commit either absent b01 mask=15: sample count differs
+rejected 0x5a06b25 02->03 delivery tag b01 mask=15: wrong tag
+rejected 0x5a06e08 b8->c0 checkpoint pointer b01 mask=15: checkpoint
+rejected 0x5a0671c 0a->0b feature offset b01 mask=15: shared fields differ
+rejected 0x5a06691 58->59 freeze offset a03 mask=15: shared fields differ
+samples.jsonl sha256=2d8d7f7ec6ad98922448b0f43ff70d81393ba2614269f2eca005935c857120e4

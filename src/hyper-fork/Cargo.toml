@@ -1,0 +1,106 @@
+# Licensed Hyper 0.14.16 library for node #115. See FORK.md.
+[package]
+edition = "2018"
+name = "hyper"
+version = "0.14.16"
+authors = ["Sean McArthur <sean@seanmonstar.com>"]
+include = ["Cargo.toml", "LICENSE", "src/**/*"]
+description = "A fast and correct HTTP library."
+homepage = "https://hyper.rs"
+documentation = "https://docs.rs/hyper"
+readme = "FORK.md"
+publish = false
+keywords = ["http", "hyper", "hyperium"]
+categories = ["network-programming", "web-programming::http-client", "web-programming::http-server"]
+license = "MIT"
+repository = "https://github.com/hyperium/hyper"
+[package.metadata.docs.rs]
+features = ["ffi", "full"]
+rustdoc-args = ["--cfg", "docsrs", "--cfg", "hyper_unstable_ffi"]
+
+[package.metadata.playground]
+features = ["full"]
+[lib]
+test = false
+doctest = false
+
+[profile.release]
+overflow-checks = true
+lto = "thin"
+
+[[test]]
+name = "connector"
+required-features = ["client", "tcp", "http1"]
+
+[dependencies.bytes]
+version = "1"
+
+[dependencies.futures-channel]
+version = "0.3"
+
+[dependencies.futures-core]
+version = "0.3"
+default-features = false
+
+[dependencies.futures-util]
+version = "0.3"
+default-features = false
+
+[dependencies.h2]
+version = "0.3.9"
+optional = true
+
+[dependencies.http]
+version = "0.2"
+
+[dependencies.http-body]
+version = "0.4"
+
+[dependencies.httparse]
+version = "1.5.1"
+
+[dependencies.httpdate]
+version = "1.0"
+
+[dependencies.itoa]
+version = "0.4.1"
+
+[dependencies.libc]
+version = "0.2"
+optional = true
+
+[dependencies.pin-project-lite]
+version = "0.2.4"
+
+[dependencies.socket2]
+version = "0.4"
+optional = true
+
+[dependencies.tokio]
+version = "1"
+features = ["sync"]
+
+[dependencies.tower-service]
+version = "0.3"
+
+[dependencies.tracing]
+version = "0.1"
+features = ["std"]
+default-features = false
+
+[dependencies.want]
+version = "0.3"
+
+[features]
+__internal_happy_eyeballs_tests = []
+client = []
+default = []
+ffi = ["libc"]
+full = ["client", "http1", "http2", "server", "stream", "runtime"]
+http1 = []
+http2 = ["h2"]
+nightly = []
+runtime = ["tcp", "tokio/rt", "tokio/time"]
+server = []
+stream = []
+tcp = ["socket2", "tokio/net", "tokio/rt", "tokio/time"]

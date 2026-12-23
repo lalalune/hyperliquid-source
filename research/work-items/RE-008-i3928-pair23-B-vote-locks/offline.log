@@ -1,0 +1,21 @@
+RE-008-i3928-pair23-B-vote-locks a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 python 3.12.14 capstone 5.0.7
+direct call VA, bytes, destination [['0x3c3423d', 'e85eda5e00', '0x4221ca0'], ['0x4221d91', 'e89afb3200', '0x4551930'], ['0x4221ea7', 'e8643b2e00', '0x4505a10'], ['0x4221edf', 'e82c3b2e00', '0x4505a10']]
+0x4221ce0 488b2d69de2b02 0x4221d31 ffd5 -> GLOB_DAT memcmp 0x64dfb50
+0x4221ca0 target 668 ff0c0799766054c61395725e9424b652a812dee7532ae72d05d4580d09c2e823 Rust 667 93bb31658661c5ff46a9e83a56bf83dfb27bdcfbdc70d39d17999b43327023d8
+0x4551930 target 455 a9408c2aef68217ad42a8a7e817c90fe128f534d910432f9e8726fb690a68a11 Rust 455 09b72319595e1d0eee56bb64b8face81bf3d3ac5fcd9c8e7cef1309c29aa26bb
+0x4505a10 target 581 12dadab15da302e9c3fada12aab250ea06f41fe3151b04285f5dc6ad2f15cbfa Rust 581 ca4124beb57a8d1b3900e9f5436beebc8a430213ce7dbacc201546c0e50ea40a
+empty user maps with three #115 deadline reads and zero Rust reads 72
+0x4221ca0 target instruction starts reached 179 / 182
+not reached ['0x4221d5b', '0x4221ebd', '0x4221f17']
+0x4551930 target instruction starts reached 130 / 137
+0x4505a10 target instruction starts reached 108 / 146
+rejected #115 0x4221efb 0f9cc1 0f92c1 day signed to unsigned
+rejected #115 0x4221f05 0f92c1 0f9cc1 second unsigned to signed
+rejected #115 0x4221f13 72ab 7cab fraction below to signed less
+rejected #115 0x4221ec3 4883c208 4883c204 write into stake
+rejected Rust 0x1025a 0f9cc1 0f92c1 day signed to unsigned
+rejected Rust 0x10264 0f92c1 0f9cc1 second unsigned to signed
+rejected Rust 0x10271 72ad 7cad fraction below to signed less
+rejected Rust 0x10223 4883c208 4883c204 write into stake
+234 fixtures, 5776 selected rows, 2452 deadlines raised
+vectors.tsv 3680ae6c9a641562d6a49902b78df6117db2e07ba3c2c0bfa036c4625694d56f
