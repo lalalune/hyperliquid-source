@@ -2,9 +2,15 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+sys.path.insert(0, str(ROOT / "tools"))
+from byte_progress import load_registry
+from replaced_rows import ReplacedRows
+
 PACKET = ROOT / "research/work-items/RE-002-i3929-p20-revm-trie"
 spec = importlib.util.spec_from_file_location("revm_trie_p20", PACKET / "census.py")
 census = importlib.util.module_from_spec(spec)
@@ -26,7 +32,12 @@ class P20RevmTrieTests(unittest.TestCase):
         self.assertEqual(census.check(self.image, self.blob, self.doc), (3, 2526, 2375, 28, 0))
         self.assertEqual(len(self.doc["models"]), 3)
         shard = json.loads((ROOT / census.SHARD).read_text())
-        self.assertEqual(shard, census.windows(self.doc))
+        expected = census.windows(self.doc)
+        self.assertEqual(len(shard["windows"]), len(expected["windows"]))
+        # A later packet may own a window with a better body. It keeps this row.
+        rows = ReplacedRows(ROOT, load_registry(ROOT))
+        shard["windows"] = [rows.pinned(w, old.__eq__) for w, old in zip(shard["windows"], expected["windows"])]
+        self.assertEqual(shard, expected)
 
     def test_symbols_name_the_target(self):
         for record in self.doc["records"]:
