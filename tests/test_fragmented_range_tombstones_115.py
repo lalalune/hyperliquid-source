@@ -322,6 +322,35 @@ def test_native_width():
               "+0xc58": 0}
     check(m.build_iterator(fields, "r")["+0x5a"] == 1,
           "owner +0x31 read as byte before xor")
+    # 0x5f0a4c4..0x5f0a4c7: mov 0x6c(%rbx),%eax; mov %rax,0x60(%rbp)
+    # zero-extends 32-bit owner+0x6c into 64-bit iterator+0x60.
+    fields_wide = dict(fields, **{"+0x6c": (1 << 32) | 0x42})
+    check(m.build_iterator(fields_wide, "r")["+0x60"] == 0x42,
+          "owner +0x6c zero-extended from 32 to 64 bits")
+    # 0x61bd0e4..0x61bd0ea: DoCleanup returns immediately when head fn (+0x0) is null.
+    seen_null_head = []
+    c_null = m.Cleanable()
+    c_null.chain = [(lambda a, b: seen_null_head.append((a, b)), "X", "Y")]
+    c_null.do_cleanup([])
+    check(seen_null_head == [] and len(c_null.chain) == 1,
+          "Cleanable.do_cleanup skips chain when head fn is null")
+    # 0x5f0a6a8 (movb $0, 0xb8(%r12)), 0x5f0a799 (reset end=begin),
+    # 0x5f0a7a1..0x5f0a80b (null head skips chain; zero +0x98/+0xb0 only).
+    seen_td = []
+    td_cache = m.TombstoneCache(index_entries=[(5, 9)], ready=1)
+    td_cache.cleanable.arg1 = "keep-a1"
+    td_cache.cleanable.arg2 = "keep-a2"
+    td_cache.cleanable.chain = [(lambda a, b: seen_td.append((a, b)), "C", "D")]
+    td_trace = []
+    td_cache.teardown({9: lambda arg: seen_td.append(("dtor", arg))}, td_trace)
+    check(td_cache.ready == 0, "teardown clears ready byte +0xb8")
+    check(td_cache.index == [], "teardown resets index end to begin (+0xc8)")
+    check(seen_td == [("dtor", 5)],
+          "teardown skips +0xb0 chain when +0x98 head fn is null")
+    check(td_cache.cleanable.fn is None and td_cache.cleanable.chain == []
+          and td_cache.cleanable.arg1 == "keep-a1"
+          and td_cache.cleanable.arg2 == "keep-a2",
+          "teardown zeroes +0x98/+0xb0 without clearing +0xa0/+0xa8")
     owner = m.Owner(fields, already_built=256, old_cache=None)
     trace, _ = m.construct_fragmented_range_tombstones(
         owner, lambda it: m.TombstoneCache(), {})
