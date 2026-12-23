@@ -52,7 +52,7 @@ from fde_extents import fde_extents  # noqa: E402
 sys.path.insert(0, str(HERE.parent / 'RE-002-node115-wave13-monomorph-census/peer-readers'))
 from dependency_peer_reports import PeerReports  # noqa: E402
 from byte_progress import compare, load_registry  # noqa: E402
-from census_evidence import own_placements  # noqa: E402
+from census_evidence import is_target_disassembly, own_placements, owned_repeat_extents, repeats_owned_window  # noqa: E402
 
 
 def sha(data: bytes) -> str:
@@ -198,6 +198,8 @@ def load_occupied_intervals():
     bw = load_registry(ROOT)
     peers = PeerReports(ROOT, HERE, bw, WINDOW_PREFIX)
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
+    owned = {(w['start'], w['end']): w['id'] for w in bw['windows'] if w.get('id', '').startswith(WINDOW_PREFIX)}
+    owned_bodies = owned_repeat_extents(ROOT, bw, WINDOW_PREFIX)
     for w in bw['windows']:
         if w.get('id', '').startswith(WINDOW_PREFIX):
             continue
@@ -228,7 +230,7 @@ def load_occupied_intervals():
             continue
         repeated = peers.repeats(p, raw, d)
         for index, w in enumerate(rows):
-            if index in repeated:
+            if index in repeated or is_target_disassembly(w):
                 continue
             s = w.get('start', w.get('start_va'))
             e = w.get('end', w.get('end_va'))
@@ -241,6 +243,10 @@ def load_occupied_intervals():
             if isinstance(s, int) and isinstance(e, int) and e > s:
                 digest = w.get('source_body_sha256', w.get('sha256', w.get('target_body_sha256')))
                 if (p, w.get('id'), s, e, digest) in placements:
+                    continue
+                # A later packet archives a row of this census under its own id, with the same extent and target body.
+                if (w.get('id') == owned.get((s, e), '') and 'target_body_sha256' in w
+                        and repeats_owned_window(owned_bodies, w, s, e)):
                     continue
                 intervals.append((s, e))
     intervals.sort()

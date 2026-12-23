@@ -39,12 +39,29 @@ class FoundationVtableClosureTests(unittest.TestCase):
     def test_every_listed_vtable_rederives_from_the_elf(self):
         self.assertEqual(self.summary["vtables_listed_not_rederived"], [])
         listed = list(csv.DictReader((PACKET / "vtables.tsv").open(), delimiter="\t"))
-        self.assertEqual(len(listed), 645)
-        self.assertEqual(self.summary["vtables"], 645)
-        self.assertEqual(self.summary["slots"], 690)
+        self.assertEqual(len(listed), 648)
+        self.assertEqual(self.summary["vtables"], 648)
+        self.assertEqual(self.summary["slots"], 701)
+        self.assertEqual(sum(int(r["slots"]) for r in listed), 701)
+        for r in listed:
+            self.assertEqual(int(r["size"]) % int(r["align"]), 0, r["vtable_va"])
+
+    def test_a_last_method_is_not_read_as_the_next_vtable(self):
+        # 0x643b648: drop 0x2776be0, size 56, align 8, Debug 0x2b47620; then 0x643b668: no drop, size 8, align 8, Debug.
+        slots = {}
+        for r in self.slots:
+            slots.setdefault(r["vtable_va"], []).append((r["slot"], r["target"]))
+        self.assertEqual(slots["0x643b648"], [("drop", "0x2776be0"), ("0", "0x2b47620")])
+        self.assertEqual(slots["0x643b668"], [("0", "0x2a8d5c0")])
+        self.assertNotIn("0x643b660", slots)
 
     def test_no_foundation_window_in_data_rel_ro_outside_a_listed_vtable(self):
-        self.assertEqual(self.summary["first_party_foundation_windows_referenced_from_data_rel_ro"], 141)
+        # The registry grows, so count the first-party foundation targets of the slots instead of pinning a number.
+        reg = registry()
+        first_party = {r["target"] for r in self.slots if reg[int(r["target"], 16)]["component"] == "foundation"
+                       and not reg[int(r["target"], 16)].get("dependency")}
+        self.assertGreaterEqual(len(first_party), 145)
+        self.assertEqual(self.summary["first_party_foundation_windows_referenced_from_data_rel_ro"], len(first_party))
         self.assertEqual(self.summary["of_those_outside_listed_vtables"], [])
 
     def test_slot_targets_match_committed_list(self):

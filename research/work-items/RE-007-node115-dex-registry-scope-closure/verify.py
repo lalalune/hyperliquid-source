@@ -22,6 +22,8 @@ def load(name, packet):
 
 LEDGER = load("ledger", "RE-007-node115-dex-registry-state-index-ledger")
 NAMES = load("names", "RE-007-node115-dex-registry-decode9-attribution")
+sys.path.append(str(ITEMS / "RE-001-node115-function-owners"))
+from moved import restore  # noqa: E402
 NODE, END, CS = LEDGER.NODE, LEDGER.END, LEDGER.CS
 
 # The one registry operation left by the state-index ledger.
@@ -96,15 +98,22 @@ def derive(callers, reg):
                 closure=rows)
 
 
-def token_info_transfer(reg, callers):
+# Copies of 0x44f7850 whose only caller is a Spot TokenInfo serializer: start -> (caller, key address, target body).
+TOKEN_INFO = {
+    0x5ab0840: (0x5a28c40, 0x93a33b, "b33e1e0a17718eba215f84c656b27311946e23972a2b5599becc983cf3d1ad4c"),
+    0x3d30bc0: (0x3c44290, 0x7b99f0, "1ffaff08b8e1df9cf805e59209188638ae2dff0f2d4b62b95bfe8090d1e58cfb"),
+}
+
+
+def token_info_transfer(reg, callers, a=0x5ab0840):
     # RE-010-dex-token-owner: TokenInfo +0x118 has a distinct 26-byte key.
-    a, parent = 0x5ab0840, 0x5a28c40
+    parent, key, body = TOKEN_INFO[a]
     w = reg.get(a, {})
     return (w.get("component") == "assets" and not w.get("dependency")
             and w.get("end") == END[a] == a + 145
-            and w.get("target_body_sha256") == "b33e1e0a17718eba215f84c656b27311946e23972a2b5599becc983cf3d1ad4c"
+            and w.get("target_body_sha256") == body
             and parent in callers.get(a, ()) and reg.get(parent, {}).get("component") == "assets"
-            and NODE[LEDGER.offset(0x93a33b):LEDGER.offset(0x93a33b)+26] == b"deployer_trading_fee_share")
+            and NODE[LEDGER.offset(key):LEDGER.offset(key)+26] == b"deployer_trading_fee_share")
 
 
 def main():
@@ -139,10 +148,22 @@ def main():
         if (w.get("component") == "dex-registry" and w.get("dependency") == "vendored-crates"
                 and w["end"] == END[a] == a + 453):
             withdrawn.discard(a)
-    if token_info_transfer(reg, callers):
-        withdrawn.discard(0x5ab0840)
+    for a in TOKEN_INFO:
+        if token_info_transfer(reg, callers, a):
+            withdrawn.discard(a)
+    # Later owner packets (outcome-owners, subdeployer-owners, deployerstate-owner) moved outcome windows to
+    # action-wire, exchange and info-api and recorded each move in RE-001 moved-windows.tsv. restore() undoes
+    # only those recorded moves; the window must still be registered over the whole FDE.
+    before = {w["start"]: w for w in restore(list(reg.values()))}
+    for a in sorted(withdrawn):
+        w = before.get(a, {})
+        if w.get("component") == "dex-registry" and not w.get("dependency") and w["end"] == END[a]:
+            withdrawn.discard(a)
     if withdrawn:
         bad.append("owned windows withdrawn: %s" % sorted(map(hex, withdrawn))[:8])
+    # A callee reached only through a moved window is still derived under the owners before the move.
+    for r in derive(callers, before)["closure"]:
+        live.setdefault(r["start"], r)
     for r in old["closure"]:
         if r["start"] in live:
             mine = {k: v for k, v in live[r["start"]].items() if k not in ("callers", "registry_only", "level")}
@@ -167,7 +188,7 @@ def main():
     gone = sum(r["start"] in reg for r in old["closure"])
     print("pinned: owned %d, closure %d; since pinning: owned +%d, closure rows now registered %d, new closure rows %d"
           % (len(old["owned"]), len(old["closure"]), len(set(doc["owned"]) - set(old["owned"])), gone,
-             len(set(live) - {r["start"] for r in old["closure"]})))
+             len({r["start"] for r in doc["closure"]} - {r["start"] for r in old["closure"]})))
     if bad:
         print("FAIL", bad)
         return 1

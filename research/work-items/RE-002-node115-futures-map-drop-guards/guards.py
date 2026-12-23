@@ -25,6 +25,7 @@ NAMES = [('tag2', 'drop_in_place$LT$guards..Map$LT$guards..Map$LT$guards..Three'
          ('byte68', 'drop_in_place$LT$guards..Map$LT$guards..Flagged', 11, 6)]
 PAYLOAD = dict(tag2='guards..Three', tag8='guards..Nine', byte68='guards..Flagged')
 CANDIDATES = [(0x15DFB30, 'tag2'), (0x2DFA580, 'tag2'), (0x2ABE9D0, 'tag2'), (0x1731270, 'tag8'), (0x15DDFF0, 'byte68'), (0x2AB3EA0, 'byte68')]
+UNREGISTERED = 'conditional jump target is not a registered drop-glue window'
 sha = base.sha
 
 
@@ -48,6 +49,20 @@ class Node(base.Node):
         return self.rev.get(slot)
 
 
+# Records whose first vtable method had no registered window when records.json was written.
+UNOWNED_FIRST = {0x1731270, 0x15DDFF0}
+
+
+def same_tables(recorded, found, unowned):
+    """Equal vtable slots, sizes, alignments and first methods. A first method that no window covered when the record
+    was written may be registered since; a recorded owner must stay."""
+    def bare(tables):
+        return [{k: v for k, v in t.items() if k not in ('first_method_id', 'first_method_component')} for t in tables]
+    return bare(recorded) == bare(found) and all(
+        (unowned and a['first_method_id'] is None and a['first_method_component'] is None) or (a['first_method_id'], a['first_method_component'])
+        == (b['first_method_id'], b['first_method_component']) for a, b in zip(recorded, found))
+
+
 def fdes(n):
     return {f['start']: f['end'] for f in fde_extents.eh_frame_records(n.data)[1]}
 
@@ -62,7 +77,7 @@ def examine(n, ws, fd, layout, bodies, a, kind):
     dest = a + rel + 4 + struct.unpack('<i', code[rel:rel + 4])[0]
     w = ws.get(dest)
     if w is None or 'drop' not in w['label']:
-        return None, 'conditional jump target is not a registered drop-glue window'
+        return None, UNREGISTERED
     rec = dict(start=a, end=a + size, kind=kind, source_offset=off, dest=dest, dest_id=w['id'], dest_label=w['label'])
     tables = []
     for s in n.slots.get(a, []):
@@ -146,7 +161,8 @@ def verify():
     assert sorted(shard) == sorted(r['start'] for r in top['records'])
     for i, r in enumerate(top['records']):
         rec, why = examine(n, ws, fd, layout, bodies, r['start'], r['kind'])
-        assert rec is not None and rec['dest'] == r['dest'] and rec['vtables'] == r['vtables'], (hex(r['start']), why)
+        assert rec is not None and rec['dest'] == r['dest'] and same_tables(
+            r['vtables'], rec['vtables'], r['start'] in UNOWNED_FIRST), (hex(r['start']), why)
         o, size, rel = layout[r['kind']]
         t = n.code(r['start'], size)
         assert sha(t) == r['target_body_sha256']
@@ -160,7 +176,11 @@ def verify():
             r['start'], r['kind'], tail, v['slot'], v['size'], v['align'], same, size, 4))
     for x in top['rejected']:
         rec, why = examine(n, ws, fd, layout, bodies, x['start'], x['kind'])
-        assert rec is None and why == x['reason']
+        if rec is not None and x['reason'] == UNREGISTERED:
+            # Only the registry changed: the jump target has a drop-glue window now. The candidate stays unregistered here.
+            print(hex(x['start']), 'rejected:', x['reason'], '(registered since: %s)' % rec['dest_id'])
+            continue
+        assert rec is None and why == x['reason'], (hex(x['start']), why)
         print(hex(x['start']), 'rejected:', why)
     total = sum(r['end'] - r['start'] for r in top['records'])
     print(len(top['records']), 'windows,', total, 'bytes, relocation-qualified;', len(top['rejected']), 'rejected')

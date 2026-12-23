@@ -1,6 +1,7 @@
 import csv
 import json
 import re
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -41,8 +42,12 @@ class ReaderCallerOwnersTests(unittest.TestCase):
         self.assertEqual(sum(r["verdict"] == "owner verified" for r in self.review), 150)
 
     def test_verified_windows_sit_with_the_type_owner(self):
+        # Staking later took two kept PendingWithdrawals readers with caller evidence of its own.
+        as_reviewed = runpy.run_path(str(PACKET / "verify.py"))["as_reviewed"]
+        moved = {r["window_id"] for r in self.review if as_reviewed(self.reg[r["window_id"]]) != self.reg[r["window_id"]]}
+        self.assertLessEqual(moved, {"elf-rmp-action-readers-1b9b820", "elf-rmp-action-readers-4936050"})
         for r in self.review:
-            w = self.reg[r["window_id"]]
+            w = as_reviewed(self.reg[r["window_id"]])
             if r["verdict"] != "owner verified":
                 self.assertEqual(w["component"], "foundation", r["window_id"])
                 continue

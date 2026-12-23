@@ -14,21 +14,21 @@ ELF, and checks that every slot target is a registered window.
 
 | Measure | Count |
 | --- | ---: |
-| vtables listed and re-derived from the ELF | 645 |
-| relocated slots (drop + methods) | 690 (49 drop, 641 method) |
-| distinct slot targets | 180 |
+| vtables listed and re-derived from the ELF | 648 |
+| relocated slots (drop + methods) | 701 (24 drop, 677 method) |
+| distinct slot targets | 189 |
 | slot targets without a registered window | 0 |
 
-Slot targets by registered component: foundation 645, foundation/rust-core 8, foundation/rust-alloc 1, abci 30,
-abci/rust-core 6. The abci slots sit in vtables that also hold a foundation method.
+Slot targets by registered component: foundation 649, foundation/rust-core 9, foundation/rust-alloc 1,
+foundation/vendored-crates 2, abci 34, abci/rust-core 6. The abci slots sit in vtables that also hold a foundation method.
 
-567 of the vtables are `size 0, align 1` with no drop function and one method. The two most shared targets,
+568 of the vtables are `size 0, align 1` with no drop function and one method. The two most shared targets,
 `0x2772ff0` (161 vtables) and `0x36cce90` (157), are 25-byte `Visitor::expecting` bodies that pass the 29-byte text
 `a map or a sequence of tuples` to the formatter's `write_str` (slot 3 of its `dyn Write` vtable) (disassembly and string bytes in [offline.log](offline.log)).
 They are the `&dyn Expected` vtables of the zero-sized map visitor of RE-002-node115-elf-json-small-map, one per
 instance.
 
-Negative check: all 141 first-party foundation windows that any `.data.rel.ro` relocation points at lie in a listed
+Negative check: all 145 first-party foundation windows that any `.data.rel.ro` relocation points at lie in a listed
 vtable (none is referenced from `.data.rel.ro` outside one).
 
 Open: two functions that RE-001-node115-function-owners leads to foundation are slot targets in `.data.rel.ro` and have
@@ -63,3 +63,10 @@ from foundation to node-runtime. Fourteen of the moved windows (0x1500a40, 0x158
 the only foundation entry of fifteen `size 0, align 1` one-method vtables (0x63fbe90, 0x63fbeb0, 0x63fbed0, 0x63fbef0, 0x63fbf10, 0x63fbf50, 0x63ff5d0, 0x649b8f8, 0x649b918, 0x649b958, 0x649b978, 0x649b998, 0x649b9b8, 0x64a0020 and 0x64a4548). `verify.py --seed` drops exactly those fifteen (645 vtables, 690 slots,
 141 first-party foundation windows referenced from `.data.rel.ro`, none outside a listed vtable); every slot target
 is still registered. The fifteen vtables are now listed by RE-012-node115-node-runtime-vtable-closure.
+
+Rule corrected and reseeded after a023c2a867 and 17413b316f registered the Debug windows 0x2b47620, 0x4ecf2c0, 0x2e36800
+and 0x4e03d60. The old rule read the words `[method] [0, size, align, method..]` as a vtable that starts at the method,
+with size 0 and drop glue: 28 rows of the earlier table were such readings of a Debug or lock-name method. The word
+after the method is the null drop slot of the next vtable. The corrected rule replaces them with the real headers (31
+new, 28 removed) and adds the last method to five others. Check against the ELF: each of the 648 vtable
+addresses is the target of a rip-relative field in `.text`, and no `lea` targets one of the 28 removed addresses.

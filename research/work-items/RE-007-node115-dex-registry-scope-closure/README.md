@@ -56,6 +56,12 @@ registry field name; their strings are clearinghouse fields (`users_with_positio
 - The 62 callees that also have callers outside the registry are shared helpers. Their owner does not
   follow from registry callers, so they are outside both bounds.
 
+## Later owner moves
+
+`verify.py` accepts an owned window that left `dex-registry` only when RE-001 `moved-windows.tsv` records the move, or when it is
+a `deployer_trading_fee_share` writer (`0x5ab0840`, `0x3d30bc0`: 26-byte key, one Spot `TokenInfo` caller, now `assets`). Closure
+rows reached only through a moved window are derived under the owners before the move. `scope.json` keeps the pinned counts.
+
 ## Limits
 
 - Calls are direct `call`/`jmp` and GOT calls (scanner of the state-index ledger). Vtable and
