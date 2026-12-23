@@ -308,3 +308,25 @@ def test_hash_words_require_u64_range():
             pass
         else:
             raise AssertionError("out-of-range word accepted: %r" % (args,))
+
+
+def test_deleted_module_fields():
+    cases = [
+        ('struct', lambda: m._u64(b"\x00" * 8, 0)),
+        ('M32', lambda: m._rotl32(1, 1)),
+        ('M64', lambda: m._mul128_fold64(1, 2)),
+        ('_xxh3_128', lambda: m.xxh3_128bits(b"a")),
+        ('PRIME64_3', lambda: m._xxh3_avalanche(1)),
+    ]
+    for field, call in cases:
+        saved = getattr(m, field)
+        delattr(m, field)
+        try:
+            try:
+                call()
+            except ValueError as exc:
+                assert "missing field" in str(exc), field
+            else:
+                raise AssertionError("deleted %s accepted" % field)
+        finally:
+            setattr(m, field, saved)
