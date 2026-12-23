@@ -72,6 +72,19 @@ def _double(value, name):
     return float(value)
 
 
+def _exact_text(value, name):
+    # A rendered name/producer string is UTF-8 text: a lone
+    # surrogate spelling can never be written out, and a
+    # non-string spelling died raw in the %s formatting/encode.
+    if type(value) is not str:
+        raise ValueError("%s must be exact UTF-8 text" % name)
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("%s must be exact UTF-8 text" % name)
+    return value
+
+
 def _byte_len(text):
     return len(text.encode("utf-8", errors="surrogateescape"))
 
@@ -110,7 +123,8 @@ def ticker_line(name, count):
     """One ticker line, truncated to 199 UTF-8 bytes as
     snprintf(buf, 0xc8, ...) at 0x60708ad..0x60708cb formats it before
     strlen/_M_append."""
-    line = TICKER_FORMAT % (name, _exact(count, "count"))
+    line = TICKER_FORMAT % (_exact_text(name, "ticker name"),
+                            _exact(count, "count"))
     raw = line.encode("utf-8")
     if len(raw) <= SNPRINTF_MAX:
         return line
@@ -148,7 +162,8 @@ def histogram_line(name, data):
                           "p100", "count", "sum", "min"}):
         raise ValueError("histogram data carries undocumented keys")
     line = HISTOGRAM_FORMAT % (
-        name, _double(data["p50"], "p50"), _double(data["p95"], "p95"),
+        _exact_text(name, "histogram name"),
+        _double(data["p50"], "p50"), _double(data["p95"], "p95"),
         _double(data["p99"], "p99"), _double(data["p100"], "p100"),
         _exact(data["count"], "count"), _exact(data["sum"], "sum"))
     # 0x6070978..0x607097d: cmp $0xc7,%eax; ja 0x60709ac skips _M_append
@@ -186,7 +201,8 @@ def stats_emit(producer, file=EMIT_FILE):
     string the slot-0xe8 callee produced."""
     if producer is None:
         return None
-    return EMIT_FORMAT % (file, producer)
+    return EMIT_FORMAT % (_exact_text(file, "emit file"),
+                          _exact_text(producer, "producer"))
 
 
 def shared_ptr_copy(dst, src):
