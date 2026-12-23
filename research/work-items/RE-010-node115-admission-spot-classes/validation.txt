@@ -86,3 +86,19 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.44s
 warning: `secp256k1` (lib) generated 7 warnings
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 4m 01s
+
+== Review fix, 2026-12-23 (assets lead)
+python3 research/work-items/RE-010-node115-admission-spot-classes/verify.py --rebuild
+error: failed to download hashbrown v0.14.5 (offline; not vendored for this harness)
+deps: copy of the base harness with [patch.crates-io] paths to the vendored copies of the same locked versions (cc 1.12.0, equivalent 1.0.3, find-msvc-tools 0.1.16, hashbrown 0.14.5, indexmap 2.5.0, libc 0.2.191, shlex 2.0.1, tikv-jemallocator 0.6.0, tikv-jemalloc-sys 0.6.1)
+python3 research/work-items/RE-010-node115-admission-spot-classes/verify.py --deps TMPDIR/adtgt/release/deps --write  (original roots.rs)  -> rebuilt.hex identical to committed
+python3 research/work-items/RE-010-node115-admission-spot-classes/verify.py --deps TMPDIR/adtgt/release/deps --write  (this change)
+class_token 0x3c07600 from 0x2c207ab via 0x64e4ec8 raw 388/416, non-relocation 384/384
+class_pair 0x3c49e70 from 0x2c20816 via 0x64e7a08 raw 426/462, non-relocation 422/422
+rebuilt.hex: identical to the original-source build with the same deps and to the committed file
+python3 research/work-items/RE-010-node115-admission-spot-classes/verify.py
+class_token 0x3c07600 from 0x2c207ab via 0x64e4ec8 raw 388/416, non-relocation 384/384
+class_pair 0x3c49e70 from 0x2c20816 via 0x64e7a08 raw 426/462, non-relocation 422/422
+manual build of the same inputs: Location records l1/src/spot_meta.rs:590:25
+python3 tools/panic_locations_115.py research/work-items/RE-010-node115-admission-spot-classes
+RE-010-node115-admission-spot-classes first-party locations 1 without harness code 0
