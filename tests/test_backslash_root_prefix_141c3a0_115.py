@@ -22,6 +22,7 @@ from backslash_root_prefix_141c3a0_115 import (
     backslash_root_prefix,
     _is_continuation,
 )
+import backslash_root_prefix_141c3a0_115 as tool
 
 CHECKS = [0]
 
@@ -130,6 +131,34 @@ def main():
     # A contiguous slice is still the same buffer spelling.
     check(backslash_root_prefix(memoryview(b"xC:\\")[1:]) is True,
           "contiguous memoryview slice is a drive root")
+
+    # Pinned constants 0015: BACKSLASH=0x2f spelled a
+    # leading '/' (and 'C:/') a backslash root while a real
+    # root stopped matching; COLON=0 spelled 'C\x00\\' a
+    # drive root while 'C:\\' stopped matching.
+    saved = {name: getattr(tool, name)
+             for name in ('BACKSLASH', 'COLON')}
+    try:
+        for field, bad, buf in (('BACKSLASH', 0x2F, b"/x"),
+                                ('COLON', 0, b"C\x00\\")):
+            setattr(tool, field, bad)
+            try:
+                backslash_root_prefix(buf)
+                check("tampered %s refused 0015" % field, False)
+            except ValueError as exc:
+                check("tampered %s refused 0015" % field,
+                      "not the pinned value" in str(exc))
+            finally:
+                setattr(tool, field, saved[field])
+    finally:
+        for name, value in saved.items():
+            setattr(tool, name, value)
+    check(backslash_root_prefix(b"\\") is True,
+          "intact leading backslash root 0015")
+    check(backslash_root_prefix(b"C:\\") is True,
+          "intact drive root 0015")
+    check(backslash_root_prefix(b"C:/") is False,
+          "intact forward slash is no backslash root 0015")
 
     print("%d checks pass" % CHECKS[0])
 
