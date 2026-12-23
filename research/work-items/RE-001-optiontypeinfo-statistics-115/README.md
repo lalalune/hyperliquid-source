@@ -114,5 +114,5 @@ caller's terms.
   The installer's raw flags `1` therefore produce a stored `0x401`.
 - `build_record()` in `tools/optiontypeinfo_statistics_115.py` now applies the
   OR. Not updated here: `records.json` names the source register only
-  (`ecx`), and the `+0xb0` check at `verify.py` line 299 still expects the raw
+  (`ecx`), and the `+0xb0` check at `verify.py` line 299 is updated to expect `0x401` instead of the raw
   value `1`; it must become `0x401` before that script passes again.
