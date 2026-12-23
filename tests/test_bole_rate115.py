@@ -581,5 +581,26 @@ class Surrogate0345Test(unittest.TestCase):
         self.assertEqual(tool.to_float(tool.to_bits(1.5)), 1.5)
         self.assertEqual(tool.to_bits(0.0), 0)
 
+
+class Surrogate0445Test(unittest.TestCase):
+    def test_refuses_malformed_input_0445(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "128-bit"):
+            tool.low('\ud800')
+        with self.assertRaisesRegex(ValueError, "128-bit"):
+            tool.low(-1)
+        with self.assertRaisesRegex(ValueError, "128-bit"):
+            tool.high('\ud800')
+        with self.assertRaisesRegex(ValueError, "128-bit"):
+            tool.high(-1)
+        with self.assertRaisesRegex(ValueError, "128-bit"):
+            tool.high(1 << 128)
+        self.assertEqual(tool.low((1 << 64) | 5), 5)
+        self.assertEqual(tool.high((1 << 64) | 5), 1)
+        self.assertEqual(tool.low(tool.TOP128), tool.TOP)
+        self.assertEqual(tool.high(tool.TOP128), tool.TOP)
+
 if __name__ == "__main__":
     unittest.main()
