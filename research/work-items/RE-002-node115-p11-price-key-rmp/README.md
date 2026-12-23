@@ -19,7 +19,9 @@
 ## Source (harness/src/main.rs)
 
 The enum is PriceKey { s(PxSource), p(u64, SpotMarkKind) } with derived Serialize; the variant and value names are
-the wire strings in the target, the Rust type names are ours (src/node115-spot-mark-codec models the same wire form).
+the wire strings in the target; the harness type names are ours. RE-001-node115-p08-book-drop (oracle_hip3.rs) names the same
+enum ReferenceOracleKey {s: Special(SpecialRefOracleKey), p: Perp(Perp, OracleKind)}, the key of the ReferenceOracle maps ktm and
+pxdg; src/node115-spot-mark-codec models the same wire form.
 Each type sits in its own module. That is what reproduces the target: with all three types in one module rustc places
 their serializers in one codegen unit and inlines them (812 B); in separate units ThinLTO does not import the 519-B and
 364-B callees, and PriceKey::serialize compiles to the 659 B of the target. The callee bodies compiled here are also

@@ -234,7 +234,7 @@ def callee_name(symbol):
 
 
 def label(image, r):
-    return ('serde_derive Serialize for the oracle price key enum (type name ours; RE-015 constants caller packet), '
+    return ('serde_derive Serialize for the oracle price key enum (ReferenceOracleKey in RE-001-node115-p08-book-drop; harness name PriceKey), '
             'instantiated for &mut rmp_serde::Serializer<Vec<u8>>: map {"s": usdtUsdcPx|nativePx} or {"p": [u64, Spot|Mark|ExternalPerp]}; '
             'calls ' + ', '.join('%s %s' % (callee_name(n), hex(a)) for n, a in r['callees']))
 
