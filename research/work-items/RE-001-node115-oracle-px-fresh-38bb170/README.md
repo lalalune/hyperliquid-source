@@ -67,5 +67,9 @@ node115-risk-oracle-clamp-38ba5d0 and node115-risk-oracle-batch-38bb870, so it i
 ## Inferences and limits
 
 - The owner type, the field names and the meaning of slow are not established; the names are descriptive.
+- Inferred row layout: each 96-byte row is three 32-byte slots, as in the oracle batch probe
+  (RE-007-risk-oracle-batch, rows Vec<[[u64; 4]; 3]> indexed by kind Spot, Mark, ExternalPerp). The price at +0x40
+  and the time at +0x50 are then the price and update time of the third slot, so this read would return the external
+  perp price while it is fresh. The slot meaning is not checked here.
 - The 60 s / 1800 s ttl constants and the asset mod 10000 row index are observed; what they mean is inferred.
 - The foundation helper 0x15ed960 and the two chrono callees are not reconstructed here.
