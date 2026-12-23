@@ -78,6 +78,8 @@ pub enum GuardError {
     HexLength,
     /// `could not convert slice to array` (`Address` bin).
     SliceLength,
+    /// `duplicate key` (0x79dce8): an address given twice in a map.
+    DuplicateKey,
     /// Not an error of #115: it accepts the value but leaves this many of
     /// its bytes unread, so what follows in the file is misread.
     Desync(usize),
@@ -98,6 +100,7 @@ impl fmt::Display for GuardError {
             Self::HexOddLength => f.write_str("custom:Odd number of digits"),
             Self::HexLength => f.write_str("custom:Invalid string length"),
             Self::SliceLength => f.write_str("custom:could not convert slice to array"),
+            Self::DuplicateKey => f.write_str("custom:duplicate key"),
             Self::Desync(n) => write!(f, "desync:{n}"),
         }
     }
@@ -204,7 +207,10 @@ pub(super) fn read_duration(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result
     Ok(bits)
 }
 
-fn read_time(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<Option<DateTime>, GuardError> {
+pub(super) fn read_time(
+    cursor: &mut Cursor<'_>,
+    byte: Option<u8>,
+) -> Result<Option<DateTime>, GuardError> {
     if let Some(b) = byte {
         return Err(TimeError::InvalidType(Unexpected::Unsigned(u64::from(b))).into());
     }

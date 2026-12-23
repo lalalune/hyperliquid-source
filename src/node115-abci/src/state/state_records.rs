@@ -47,12 +47,16 @@ fn invalid_type<T>(u: Unexpected) -> Result<T, GuardError> {
     Err(ScalarError::InvalidType(u).into())
 }
 
-fn refuse_byte<T>(byte: Option<u8>) -> Result<(), GuardError> {
+pub(super) fn refuse_byte<T>(byte: Option<u8>) -> Result<(), GuardError> {
     byte.map_or(Ok(()), |b| invalid_type(Unexpected::Unsigned(u64::from(b))))
 }
 
 /// A token that the caller does not take: its length field is read first.
-fn refuse<T>(cursor: &mut Cursor<'_>, marker: u8, token: Token) -> Result<T, GuardError> {
+pub(super) fn refuse<T>(
+    cursor: &mut Cursor<'_>,
+    marker: u8,
+    token: Token,
+) -> Result<T, GuardError> {
     match token {
         Token::Array => {
             cursor.array_len(marker)?;
@@ -175,7 +179,13 @@ impl Value for User {
                     0xd4..=0xd8 => 1 << (marker - 0xd4),
                     _ => cursor.ext_len(marker)?,
                 };
-                cursor.be(1)?;
+                // the type is read as the first of 20 integers up to 255
+                let kind = cursor.be(1)? as u8 as i8;
+                if kind < 0 {
+                    return Err(
+                        ScalarError::InvalidValue(Unexpected::Signed(i64::from(kind))).into(),
+                    );
+                }
                 usize::try_from(len)
                     .ok()
                     .and_then(|n| cursor.take(n).ok())
@@ -280,6 +290,9 @@ pub struct ParentVaultState {
 fn read_ntl(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<u64, GuardError> {
     refuse_byte::<u64>(byte)?;
     let (marker, token) = cursor.token()?;
+    if matches!(token, Token::Str | Token::Bin | Token::Map | Token::Ext) {
+        return refuse(cursor, marker, token);
+    }
     Ok(ntl(cursor, marker, token)?)
 }
 

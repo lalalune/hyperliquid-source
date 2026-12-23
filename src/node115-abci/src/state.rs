@@ -24,6 +24,7 @@ pub mod save_link;
 pub mod state_file;
 pub mod state_gas_auctions;
 pub mod state_guards;
+pub mod state_maps;
 pub mod state_records;
 pub mod state_scalars;
 pub mod state_times;
