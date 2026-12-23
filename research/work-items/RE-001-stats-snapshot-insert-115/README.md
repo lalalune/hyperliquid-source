@@ -128,7 +128,11 @@ Arguments: `rdi` node, `rsi` bound, `rdx` upper bound. In order:
    Otherwise read the current key view (slot `0x48`) and parse it
    again with `0x606eb60`; the parsed suffix is moved into the
    saved-key slot (`rsp+0xb8`, a `std::string`: ptr `+0xb8`, len
-   `+0xc0`, inline buffer `+0xc8`).
+   `+0xc0`, inline buffer `+0xc8`). At `0x606f276..0x606f283`, the
+   parsed sequence (`0xb0(%rsp)`) is compared against `node+0x8`
+   (the first entry's sequence); `jne 0x606f615` breaks out of the
+   loop directly to the merge whenever the sequence changes, so one
+   snapshot collects only entries sharing the initial sequence.
 9. Version-key gate: when the saved key is exactly the 35-byte
    `__persistent_stats_format_version__` (memcmp over
    `min(35, len)` equal AND `len == 35`), advance via slot `0x38`

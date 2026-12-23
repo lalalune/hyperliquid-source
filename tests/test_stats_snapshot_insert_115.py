@@ -221,10 +221,11 @@ def test_lower_bound_position():
 def _entries():
     return [
         (b"5#alpha", b"100"),
-        (b"6#beta", b"200"),
-        (b"7#" + FORMAT_VERSION_KEY, b"999"),
-        (b"8#alpha", b"300"),
-        (b"9#gamma", b"1K"),
+        (b"5#beta", b"200"),
+        (b"5#" + FORMAT_VERSION_KEY, b"999"),
+        (b"5#alpha", b"300"),
+        (b"5#gamma", b"1K"),
+        (b"6#next_snapshot", b"unparsed-value"),
     ]
 
 
@@ -270,8 +271,8 @@ def test_insert_version_key_prefix():
     node = SnapshotNode("B", {"flag_4c9": 1}, 0, 100)
     entries = [
         (b"1#k", b"1"),
-        (b"2#" + FORMAT_VERSION_KEY + b"extra", b"2"),
-        (b"3#" + FORMAT_VERSION_KEY[:20], b"3"),
+        (b"1#" + FORMAT_VERSION_KEY + b"extra", b"2"),
+        (b"1#" + FORMAT_VERSION_KEY[:20], b"3"),
     ]
     insert(node, 0, 100, 0, entries)
     check(node.entries == {b"k": 1,
@@ -280,13 +281,39 @@ def test_insert_version_key_prefix():
           "only the exact 35-byte version key is skipped")
 
 
+def test_insert_stops_on_sequence_change():
+    # 0x606f276..0x606f283 breaks out of the loop when seq != first_seq
+    # before checking the version key or parsing the value.
+    node = SnapshotNode("B", {"flag_4c9": 1}, 0, 100)
+    entries = [
+        (b"10#first", b"1"),
+        (b"10#second", b"2"),
+        (b"11#later", b"not-decimal"),
+        (b"10#after_break", b"3"),
+    ]
+    insert(node, 0, 100, 0, entries)
+    check(node.fields["bound"] == 10, "bound keeps first sequence")
+    check(node.entries == {b"first": 1, b"second": 2},
+          "sequence change ends loop without reading later entries")
+    # A key without '#' parses as MAX_U64 != first_seq and also stops.
+    node2 = SnapshotNode("B", {"flag_4c9": 1}, 0, 100)
+    insert(node2, 0, 100, 0, [(b"10#only", b"7"), (b"nohash", b"bad")])
+    check(node2.entries == {b"only": 7},
+          "delimiterless key changes sequence and ends loop")
+
+
 def test_wrapper_and_slot3():
     node = SnapshotNode("B", {"flag_4c9": 1}, 0, 100)
     node.fields["bound"] = 4
-    wrapper_refresh(node, 0, [(b"5#a", b"10"), (b"6#b", b"20")])
+    wrapper_refresh(node, 0, [(b"5#a", b"10"), (b"5#b", b"20"),
+                              (b"6#c", b"30")])
     check(node.fields["bound"] == 5,
           "wrapper passes 1+*(node+0x8) as the bound")
-    check(node.entries == {b"a": 10, b"b": 20}, "wrapper fills the map")
+    check(node.entries == {b"a": 10, b"b": 20},
+          "wrapper fills only the first sequence snapshot")
+    wrapper_refresh(node, 0, [(b"6#c", b"30")])
+    check(node.fields["bound"] == 6 and node.entries == {b"c": 30},
+          "second refresh advances to the next sequence")
     node2 = SnapshotNode("A", {"flag_4c9": 0}, 0, 100)
     node2.fields["bound"] = 4
     tree = [(5, {b"hit": 7})]
@@ -500,6 +527,7 @@ def main():
     test_insert_happy_path()
     test_insert_early_exits()
     test_insert_version_key_prefix()
+    test_insert_stops_on_sequence_change()
     test_wrapper_and_slot3()
     test_node_init_paths()
     test_caller_build()
