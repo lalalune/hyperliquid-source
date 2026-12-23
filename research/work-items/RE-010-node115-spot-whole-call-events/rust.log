@@ -1,0 +1,11 @@
+# cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --test spot_call_115
+# box bx_k799be8p, main 3513cdb4ce plus this change; compile lines and warnings removed
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 50s
+     Running tests/spot_call_115.rs (work/t/debug/deps/spot_call_115-8ece0ba860e8b0a1)
+test place_spot_limit_charges_the_target_fees ... ok
+test place_spot_limit_prints_the_target_lines ... ok
+test place_spot_limit_appends_the_target_events ... ok
+test edited_fee_vectors_are_detected ... ok
+test edited_event_vectors_are_detected ... ok
+test edited_spot_vectors_are_detected ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
