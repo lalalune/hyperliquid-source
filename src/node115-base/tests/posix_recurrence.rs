@@ -144,3 +144,72 @@ fn parse_and_apply_posix_offset() {
         assert!(PosixOffset::parse(bad.as_bytes(), true).is_none());
     }
 }
+
+#[test]
+fn tzif_footer_boundaries_and_rule_mode() {
+    use node115_base::posix_recurrence::{FooterError::*, PosixOffset};
+    let read = |bytes: &[u8]| PosixOffset::from_tzif_footer(bytes, false);
+    for bytes in [b"\n".as_slice(), b"\n\r\x0c \t\n"] {
+        assert!(read(bytes).unwrap().is_none());
+    }
+    for bytes in [
+        b"".as_slice(),
+        b"\nUTC0",
+        b"UTC0\n",
+        b"\n :UTC0\n",
+        b"\nUTC0\0\n",
+    ] {
+        assert_eq!(read(bytes).unwrap_err(), Framing);
+    }
+    assert_eq!(read(b"\xff").unwrap_err(), Encoding);
+    assert_eq!(read(b"\n\x0b\n").unwrap_err(), Rule);
+    assert!(matches!(
+        read(b"\n EST5\r\n"),
+        Ok(Some(PosixOffset::Fixed(-18000)))
+    ));
+    let extended = b"\nEST5EDT,M3.2.0/-1,M11.1.0/26\n";
+    assert_eq!(read(extended).unwrap_err(), Rule);
+    assert!(
+        PosixOffset::from_tzif_footer(extended, true)
+            .unwrap()
+            .is_some()
+    );
+}
+
+#[test]
+fn tzif_width_follows_position_and_syntax_follows_selected_version() {
+    use node115_base::posix_recurrence::{FooterError, TzifBlock};
+    let mut data = vec![0; 44];
+    data[..4].copy_from_slice(b"TZif");
+    data[39] = 1;
+    data[43] = 4;
+    data.extend(b"\0\0\0\0\0\0UTC\0");
+    let narrow = TzifBlock::select(&data).unwrap();
+    assert_eq!(narrow.time_width, 4);
+    assert!(narrow.extra_rule().unwrap().is_none());
+    data.push(10);
+    assert!(TzifBlock::select(&data).is_none());
+    data.pop();
+    data[4] = b'2';
+    let second = data.len();
+    data.extend_from_within(..);
+    for end in 0..data.len() {
+        assert!(TzifBlock::select(&data[..end]).is_none());
+    }
+    let rule = |v: &[u8]| TzifBlock::select(v).unwrap().extra_rule();
+    assert_eq!(rule(&data).unwrap_err(), FooterError::Framing);
+    data.extend(b"\nEST5EDT,J60/-1,J300/26\n");
+    assert_eq!(rule(&data).unwrap_err(), FooterError::Rule);
+    data[second + 4] = b'3';
+    let wide = TzifBlock::select(&data).unwrap();
+    assert_eq!(wide.time_width, 8);
+    assert_eq!(
+        wide.extra_rule()
+            .unwrap()
+            .unwrap()
+            .offset_at_utc(1704067200),
+        Some(-18000)
+    );
+    data[second + 20..second + 24].fill(255);
+    assert!(TzifBlock::select(&data).is_none());
+}

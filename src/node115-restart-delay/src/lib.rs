@@ -1,4 +1,5 @@
 //! Node 115 restart backoff on first entry to the delay future.
+pub mod child;
 use std::time::Duration;
 
 #[derive(Debug, PartialEq, Eq)]
@@ -87,4 +88,22 @@ pub async fn restart_after_receive<T: Future<Output = ()>>(
     let live = counters.begin_wait(input, || message.release());
     debug_assert_eq!(message.0.is_some(), live && input.message_allocated);
     wait(counters.at_b0, cap, start).await;
+}
+
+/// Transfer the formatted value at +0xf0 into the receive child after
+/// sampling +0x110. The child owns it across suspended polls (state 3).
+/// Model the nullable ready word by an optional drop effect. The clock
+/// and child constructor are supplied, as are the later config results.
+/// None denotes the same invalid packed day as ReadyInputs::from_stamps.
+pub async fn timed_receive<P, R, F: Future<Output = Option<R>>>(
+    payload: P,
+    mut clock: impl FnMut() -> node115_restart_threshold::RestartStamp,
+    receive: impl FnOnce(P) -> F,
+    setting: u64,
+    message_allocated: bool,
+) -> Option<node115_restart_threshold::ReadyInputs> {
+    let start = clock();
+    let result = receive(payload).await;
+    drop(result);
+    node115_restart_threshold::ReadyInputs::from_stamps(start, clock(), setting, message_allocated)
 }

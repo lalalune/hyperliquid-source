@@ -27,7 +27,7 @@ def read(va, size):
     return elf.stream.read(size)
 
 
-def body(start, stop):
+def body(start, stop, ranges=()):
     # Header pairs are data-relative. FDE initial_location is PC-relative.
     right, = unpack_from("<I", index, 8)
     left = 0
@@ -55,6 +55,8 @@ def body(start, stop):
     listing = list(decoder.disasm(buf, start))
     assert listing[-1].address + listing[-1].size == stop
     for op in listing:
+        if ranges and not any(a <= op.address < b for a, b in ranges):
+            continue
         print(f"{op.address:x} {op.bytes.hex():22} {op.mnemonic} {op.op_str}".rstrip())
     return va
 

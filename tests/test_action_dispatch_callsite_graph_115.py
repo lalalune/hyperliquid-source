@@ -54,7 +54,7 @@ class ActionDispatchCallsiteGraphTests(unittest.TestCase):
         site = 0x20F06D3
         offset = text["offset"] + site - text["address"]
         raw = bytearray(self.binary[offset:offset + 5])
-        verify_direct_call(raw, site, 0x2B817D0)
+        verify_direct_call(bytes(raw), site, 0x2B817D0)
         raw[1] ^= 1
         for damaged in (raw, bytes(raw)):
             with self.assertRaisesRegex(EvidenceError, "call target mismatch"):

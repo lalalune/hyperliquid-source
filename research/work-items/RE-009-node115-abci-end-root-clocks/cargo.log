@@ -1,0 +1,35 @@
+cargo +1.95.0 test --offline --locked  --manifest-path src/node115-abci/Cargo.toml --test end_root_clocks_115 --test eob_root_selector_115
+   Compiling node115-abci v0.1.0 (src/node115-abci)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.86s
+     Running tests/end_root_clocks_115.rs (src/node115-abci/target/debug/deps/end_root_clocks_115-e48d00c50fc9dea5)
+
+running 1 test
+test separate_clock_reads_match_both_selector_bodies ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/eob_root_selector_115.rs (src/node115-abci/target/debug/deps/eob_root_selector_115-933ae1219d3de646)
+
+running 2 tests
+test all_171_emulated_node115_eob_root_selector_vectors_match_engine_rs ... ok
+test calendar_hour_115_and_cleanup_gate_match_exact_115_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-abci/Cargo.toml --test end_root_clocks_115 --test eob_root_selector_115
+   Compiling node115-abci v0.1.0 (src/node115-abci)
+    Finished `release` profile [optimized] target(s) in 8.61s
+     Running tests/end_root_clocks_115.rs (src/node115-abci/target/release/deps/end_root_clocks_115-85d7a40c1f570c49)
+
+running 1 test
+test separate_clock_reads_match_both_selector_bodies ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/eob_root_selector_115.rs (src/node115-abci/target/release/deps/eob_root_selector_115-d891900b9cbb076f)
+
+running 2 tests
+test all_171_emulated_node115_eob_root_selector_vectors_match_engine_rs ... ok
+test calendar_hour_115_and_cleanup_gate_match_exact_115_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

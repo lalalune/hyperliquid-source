@@ -133,11 +133,8 @@ class ExactTypeControls(unittest.TestCase):
 
 
 import unittest as _ut
-import importlib.util as _ilu
-from pathlib import Path as _Path
-_spec = _ilu.spec_from_file_location("re16_rmp_dispatch115", _Path(__file__).resolve().parents[1] / "tools" / "re16_rmp_dispatch115.py")
-TOOL_MOD = _ilu.module_from_spec(_spec)
-_spec.loader.exec_module(TOOL_MOD)
+# A second load of the tool would wrap base.decode in decode16 twice.
+TOOL_MOD = tool
 
 
 class FailExactTests(_ut.TestCase):

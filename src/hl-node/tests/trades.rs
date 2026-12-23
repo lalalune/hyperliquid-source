@@ -278,6 +278,52 @@ fn a_closed_position_with_trigger_orders_refuses_the_block() {
 }
 
 #[test]
+fn register_referrer_needs_fee_credit_and_preserves_code_ownership_on_restart() {
+    let dir = Dir::new("register-referrer");
+    let mut engine = dir.open();
+    list_market(&mut engine);
+    let body = L1Action::RegisterReferrer { code: "Café" }.encode(ContainerMode::Map).unwrap();
+    let first = signed(&body, NOW + 1);
+    let second = signed(&body, NOW + 2);
+    let trade = orders(vec![order(true, 10_000, 2_000_000)]);
+    let taker = signed(&trade, NOW);
+    // Each resting order earns exactly 1,000,000 units of fee credit.
+    for (oid, user) in [(50, signer(&first)), (51, signer(&second))] {
+        engine.perps_mut().balances.insert(user, 1_000_000_000_000);
+        let ask = InsertOrderRequest {
+            oid,
+            user,
+            side: Side::Ask,
+            limit_px: Px(10_000),
+            sz: Sz(1_000_000),
+            tif: Tif::Gtc,
+            reduce_only: false,
+            timestamp: NOW,
+            cloid: None,
+            builder: None,
+        };
+        let (risk, sink) = (&mut UnboundedRiskOracle::default(), &mut NoopOverflowSink);
+        engine.books_mut().insert_order(0, ask, risk, sink).unwrap();
+    }
+    engine.perps_mut().balances.insert(signer(&taker), 1_000_000_000_000);
+    let block = |height, actions: &[SignedAction<'_>]| NodeBlock {
+        height,
+        round: height,
+        proposer_id: 0,
+        tx_payload: encode_payload(NOW + height, actions).unwrap(),
+        evm_kvs_writes: vec![],
+    };
+    let root = engine.apply_block(block(1, &[taker, first])).unwrap();
+    assert!(matches!(engine.last_action_results(), [ActionResult::Placed(_), ActionResult::Applied]));
+    engine.persist_checkpoint().unwrap();
+    drop(engine);
+    let mut restored = dir.open();
+    assert_eq!(restored.abci_state_root(), root);
+    restored.apply_block(block(2, &[second, signed(&body, NOW + 1)])).unwrap();
+    assert_eq!(restored.last_action_results(), [ActionResult::Rejected(0xa7), ActionResult::Rejected(0xcd)]);
+}
+
+#[test]
 fn a_scheduled_cancel_is_the_same_after_a_restart() {
     let schedule = L1Action::ScheduleCancel { time: Some(NOW + 16_000) }.encode(ContainerMode::Map).unwrap();
     let record = signed(&schedule, NOW + 10_000);

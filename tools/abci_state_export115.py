@@ -320,7 +320,7 @@ def _exact_target(target):
 
 def digest(data):
     _require_fields('hashlib')
-    if type(data) is not bytes:
+    if type(data) not in (bytes, bytearray):
         raise ValueError('digest input must be exact bytes')
     return hashlib.sha256(data).hexdigest()
 
@@ -347,7 +347,7 @@ def file_offset(secs, va, length):
 
 def read(data, secs, va, length):
     _require_fields('file_offset')
-    if type(data) is not bytes:
+    if type(data) not in (bytes, bytearray):
         raise ValueError('read requires exact bytes data')
     pos = file_offset(secs, va, length)
     if pos < 0:
@@ -360,7 +360,7 @@ def read(data, secs, va, length):
 
 def unique_sections(data):
     _require_fields('_exact_section_rows', 'sections')
-    if type(data) is not bytes:
+    if type(data) not in (bytes, bytearray):
         raise ValueError('section lookup requires exact bytes data')
     secs = _exact_section_rows(sections(data))
     for name in ('.text', '.rodata', '.rela.dyn', '.eh_frame', '.eh_frame_hdr', '.dynsym', '.dynstr'):
@@ -372,7 +372,7 @@ def unique_sections(data):
 
 def selected_relocations(data, secs, wanted):
     _require_fields('_exact_section_rows', 'struct')
-    if type(data) is not bytes:
+    if type(data) not in (bytes, bytearray):
         raise ValueError('relocation data must be exact bytes')
     _exact_section_rows(secs)
     if type(wanted) not in (list, tuple, set) or any(
@@ -401,7 +401,7 @@ def selected_relocations(data, secs, wanted):
 def selected_imports(data, secs):
     """Resolve the selected dynamic symbol as context for the parent copy."""
     _require_fields('IMPORT_PINS', '_exact_section_rows', 'struct')
-    if type(data) is not bytes:
+    if type(data) not in (bytes, bytearray):
         raise ValueError('import lookup requires exact bytes data')
     _exact_section_rows(secs)
     named = {}
@@ -767,7 +767,7 @@ def rows_tsv(columns, rows):
     writer.writerow(columns)
     for row in rows:
         if type(row) is not dict or any(
-                col not in row or type(row[col]) not in (str, int) for col in columns):
+                col not in row or type(row[col]) not in (str, int, type(None)) for col in columns):
             raise ValueError('invalid TSV rows')
         writer.writerow([row[col] for col in columns])
     return stream.getvalue()

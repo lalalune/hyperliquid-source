@@ -115,12 +115,18 @@ def main():
     p = {}
     n += check("windowLog", apply_param(p, 101, 10) == 10 and p[0x04] == 10)
     n += check("windowLog low", apply_param(p, 101, 9) == -42)
+    n += check("windowLog 0 resets default", apply_param(p, 101, 0) == 0 and p[0x04] == 0)
     n += check("hashLog", apply_param(p, 102, 6) == 6 and p[0x0C] == 6)
+    n += check("hashLog 0 resets default", apply_param(p, 102, 0) == 0 and p[0x0C] == 0)
     n += check("chainLog", apply_param(p, 103, 30) == 30 and p[0x08] == 30)
+    n += check("chainLog 0 resets default", apply_param(p, 103, 0) == 0 and p[0x08] == 0)
     n += check("searchLog", apply_param(p, 104, 1) == 1 and p[0x10] == 1)
+    n += check("searchLog 0 resets default", apply_param(p, 104, 0) == 0 and p[0x10] == 0)
     n += check("minMatch", apply_param(p, 105, 7) == 7 and p[0x14] == 7)
+    n += check("minMatch 0 resets default", apply_param(p, 105, 0) == 0 and p[0x14] == 0)
     n += check("targetLength", apply_param(p, 106, 0) == 0 and p[0x18] == 0)
     n += check("strategy", apply_param(p, 107, 9) == 9 and p[0x1C] == 9)
+    n += check("strategy 0 resets default", apply_param(p, 107, 0) == 0 and p[0x1C] == 0)
     n += check("strategy high", apply_param(p, 107, 10) == -42)
 
     # --- apply_param: unlisted params -> -40.
@@ -139,8 +145,14 @@ def main():
     n += check("160", apply_param(p, 160, 2) == 2 and p[0x60] == 2)
     n += check("160 high", apply_param(p, 160, 3) == -42)
     n += check("161", apply_param(p, 161, 6) == 6 and p[0x64] == 6)
+    n += check("161 0 resets default", apply_param(p, 161, 0) == 0 and p[0x64] == 0)
+    n += check("161 low", apply_param(p, 161, 5) == -42)
     n += check("162", apply_param(p, 162, 4096) == 4096 and p[0x6C] == 4096)
+    n += check("162 0 resets default", apply_param(p, 162, 0) == 0 and p[0x6C] == 0)
+    n += check("162 low", apply_param(p, 162, 3) == -42)
     n += check("163", apply_param(p, 163, 8) == 8 and p[0x68] == 8)
+    n += check("163 0 resets default", apply_param(p, 163, 0) == 0 and p[0x68] == 0)
+    n += check("163 negative", apply_param(p, 163, -1) == -42)
     n += check("164", apply_param(p, 164, 25) == 25 and p[0x70] == 25)
 
     # --- apply_param: the boolean arms (200..202).
@@ -148,8 +160,10 @@ def main():
     n += check("200 on", apply_param(p, 200, 5) == 1 and p[0x20] == 1)
     n += check("200 off", apply_param(p, 200, 0) == 0 and p[0x20] == 0)
     n += check("201 on", apply_param(p, 201, 1) == 1 and p[0x24] == 1)
-    n += check("202 zero -> 1", apply_param(p, 202, 0) == 1 and p[0x28] == 1)
-    n += check("202 nonzero -> 0", apply_param(p, 202, 3) == 0 and p[0x28] == 0)
+    # Param 202 (0x6211d49..0x6211d5a): stores (value == 0) at +0x28 via sete,
+    # then returns (value != 0) via setne.
+    n += check("202 zero stores 1 returns 0", apply_param(p, 202, 0) == 0 and p[0x28] == 1)
+    n += check("202 nonzero stores 0 returns 1", apply_param(p, 202, 3) == 1 and p[0x28] == 0)
 
     # --- apply_param: param 10 and the 400/500 arms.
     p = {}
@@ -176,11 +190,13 @@ def main():
     n += check("1012 out", apply_param(p, 1012, 7) == -42)
     n += check("1013", apply_param(p, 1013, 0x400) == 0x400 and p[0xB0] == 0x400)
     n += check("1013 low", apply_param(p, 1013, 0x3FF) == -42)
+    n += check("1013 zero rejected", apply_param(p, 1013, 0) == -42)
     n += check("1014", apply_param(p, 1014, 1) == 1 and p[0xB4] == 1)
     n += check("1015 zero", apply_param(p, 1015, 0) == 0 and p[0xC8] == 0)
     n += check("1015", apply_param(p, 1015, 2) == 2 and p[0xC8] == 2)
     n += check("1015 high", apply_param(p, 1015, 3) == -42)
     n += check("1016", apply_param(p, 1016, 0x20000) == 0x20000 and p[0xD0] == 0x20000)
+    n += check("1016 zero rejected", apply_param(p, 1016, 0) == -42)
 
     # --- set_parameter gates.
     ctx = {0xE18: 1, 0x388: 0, "params": {}}

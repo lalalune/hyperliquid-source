@@ -1,0 +1,187 @@
+RE-012 #3927 #115
+artifacts/node/115/hl-node: OK
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+1f452e948cdf023fcc5074bc40fdba9ba94f729d7a2b61652bd33219006d5cb9  src/node115-restart-delay/comparison/receive.rs
+fe43b2e7f6108425cab670946651b512e93ebbf16d505ac39a2eeef7993e5191  research/work-items/RE-015-node115-restart-threshold-source/receive-child-drop/cases.rs
+8b360d7714b3411a80282e6ee63c29017ac86eb3ba01cb4362d9d76952df06b3  research/work-items/RE-015-node115-restart-threshold-source/receive-child-drop/check.py
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+004d2e84 0000000000000038 0013c75c FDE cie=0039672c pc=0000000002ac0140..0000000002ac01f5
+  Augmentation data:     9f 1e 0e ff
+00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002ac0140 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x32882f0>:
+ 2ac0140:	41 56                	push   r14
+ 2ac0142:	53                   	push   rbx
+ 2ac0143:	50                   	push   rax
+ 2ac0144:	48 89 fb             	mov    rbx,rdi
+ 2ac0147:	0f b6 87 a0 00 00 00 	movzx  eax,BYTE PTR [rdi+0xa0]
+ 2ac014e:	83 f8 03             	cmp    eax,0x3
+ 2ac0151:	74 1f                	je     2ac0172 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x32882be>
+ 2ac0153:	85 c0                	test   eax,eax
+ 2ac0155:	75 76                	jne    2ac01cd <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3288263>
+ 2ac0157:	48 8b 33             	mov    rsi,QWORD PTR [rbx]
+ 2ac015a:	48 85 f6             	test   rsi,rsi
+ 2ac015d:	74 6e                	je     2ac01cd <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3288263>
+ 2ac015f:	48 8b 7b 08          	mov    rdi,QWORD PTR [rbx+0x8]
+ 2ac0163:	31 d2                	xor    edx,edx
+ 2ac0165:	48 83 c4 08          	add    rsp,0x8
+ 2ac0169:	5b                   	pop    rbx
+ 2ac016a:	41 5e                	pop    r14
+ 2ac016c:	ff 25 2e f3 a1 03    	jmp    QWORD PTR [rip+0x3a1f32e]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 2ac0172:	80 bb 98 00 00 00 03 	cmp    BYTE PTR [rbx+0x98],0x3
+ 2ac0179:	75 46                	jne    2ac01c1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328826f>
+ 2ac017b:	0f b6 83 90 00 00 00 	movzx  eax,BYTE PTR [rbx+0x90]
+ 2ac0182:	83 f8 03             	cmp    eax,0x3
+ 2ac0185:	74 1b                	je     2ac01a2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328828e>
+ 2ac0187:	85 c0                	test   eax,eax
+ 2ac0189:	75 36                	jne    2ac01c1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328826f>
+ 2ac018b:	48 8b 73 48          	mov    rsi,QWORD PTR [rbx+0x48]
+ 2ac018f:	48 85 f6             	test   rsi,rsi
+ 2ac0192:	74 2d                	je     2ac01c1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328826f>
+ 2ac0194:	48 8b 7b 50          	mov    rdi,QWORD PTR [rbx+0x50]
+ 2ac0198:	31 d2                	xor    edx,edx
+ 2ac019a:	ff 15 00 f3 a1 03    	call   QWORD PTR [rip+0x3a1f300]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 2ac01a0:	eb 1f                	jmp    2ac01c1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328826f>
+ 2ac01a2:	48 8b bb 88 00 00 00 	mov    rdi,QWORD PTR [rbx+0x88]
+ 2ac01a9:	b9 84 00 00 00       	mov    ecx,0x84
+ 2ac01ae:	b8 cc 00 00 00       	mov    eax,0xcc
+ 2ac01b3:	f0 48 0f b1 0f       	lock cmpxchg QWORD PTR [rdi],rcx
+ 2ac01b8:	74 07                	je     2ac01c1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328826f>
+ 2ac01ba:	48 8b 47 10          	mov    rax,QWORD PTR [rdi+0x10]
+ 2ac01be:	ff 50 20             	call   QWORD PTR [rax+0x20]
+ 2ac01c1:	48 83 c3 20          	add    rbx,0x20
+ 2ac01c5:	48 8b 33             	mov    rsi,QWORD PTR [rbx]
+ 2ac01c8:	48 85 f6             	test   rsi,rsi
+ 2ac01cb:	75 92                	jne    2ac015f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x32882d1>
+ 2ac01cd:	48 83 c4 08          	add    rsp,0x8
+ 2ac01d1:	5b                   	pop    rbx
+ 2ac01d2:	41 5e                	pop    r14
+ 2ac01d4:	c3                   	ret
+ 2ac01d5:	49 89 c6             	mov    r14,rax
+ 2ac01d8:	48 8b 73 20          	mov    rsi,QWORD PTR [rbx+0x20]
+ 2ac01dc:	48 85 f6             	test   rsi,rsi
+ 2ac01df:	74 0c                	je     2ac01ed <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3288243>
+ 2ac01e1:	48 8b 7b 28          	mov    rdi,QWORD PTR [rbx+0x28]
+ 2ac01e5:	31 d2                	xor    edx,edx
+ 2ac01e7:	ff 15 b3 f2 a1 03    	call   QWORD PTR [rip+0x3a1f2b3]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 2ac01ed:	4c 89 f7             	mov    rdi,r14
+ 2ac01f0:	e8 5b 08 93 03       	call   63f0a50 <_Unwind_Resume@plt>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002aefee7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3258549>:
+ 2aefee7:	4c 8d ab 28 01 00 00 	lea    r13,[rbx+0x128]
+ 2aefeee:	4c 89 ef             	mov    rdi,r13
+ 2aefef1:	48 8b 74 24 18       	mov    rsi,QWORD PTR [rsp+0x18]
+ 2aefef6:	e8 85 13 fa ff       	call   2a91280 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x32b71b0>
+ 2aefefb:	a8 01                	test   al,0x1
+ 2aefefd:	0f 85 26 03 00 00    	jne    2af0229 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3258207>
+ 2aeff03:	49 89 d7             	mov    r15,rdx
+ 2aeff06:	4c 89 ef             	mov    rdi,r13
+ 2aeff09:	e8 32 02 fd ff       	call   2ac0140 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x32882f0>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002af056a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3257ec6>:
+ 2af056a:	49 89 c7             	mov    r15,rax
+ 2af056d:	4c 89 ef             	mov    rdi,r13
+ 2af0570:	e8 cb fb fc ff       	call   2ac0140 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x32882f0>
+ 2af0575:	eb b2                	jmp    2af0529 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3257f07>
+
+work/i3927/child/drop.o:     file format elf64-x86-64
+
+
+Disassembly of section .text.drop_receive:
+
+0000000000000000 <drop_receive>:
+   0:	41 56                	push   r14
+   2:	53                   	push   rbx
+   3:	50                   	push   rax
+   4:	48 89 fb             	mov    rbx,rdi
+   7:	0f b6 87 a0 00 00 00 	movzx  eax,BYTE PTR [rdi+0xa0]
+   e:	85 c0                	test   eax,eax
+  10:	74 3f                	je     51 <drop_receive+0x51>
+  12:	83 f8 03             	cmp    eax,0x3
+  15:	75 7d                	jne    94 <drop_receive+0x94>
+  17:	80 bb 98 00 00 00 03 	cmp    BYTE PTR [rbx+0x98],0x3
+  1e:	75 66                	jne    86 <drop_receive+0x86>
+  20:	0f b6 83 90 00 00 00 	movzx  eax,BYTE PTR [rbx+0x90]
+  27:	85 c0                	test   eax,eax
+  29:	74 46                	je     71 <drop_receive+0x71>
+  2b:	83 f8 03             	cmp    eax,0x3
+  2e:	75 56                	jne    86 <drop_receive+0x86>
+  30:	48 8b bb 88 00 00 00 	mov    rdi,QWORD PTR [rbx+0x88]
+  37:	b9 84 00 00 00       	mov    ecx,0x84
+  3c:	b8 cc 00 00 00       	mov    eax,0xcc
+  41:	f0 48 0f b1 0f       	lock cmpxchg QWORD PTR [rdi],rcx
+  46:	74 3e                	je     86 <drop_receive+0x86>
+  48:	48 8b 47 10          	mov    rax,QWORD PTR [rdi+0x10]
+  4c:	ff 50 20             	call   QWORD PTR [rax+0x20]
+  4f:	eb 35                	jmp    86 <drop_receive+0x86>
+  51:	48 8b 33             	mov    rsi,QWORD PTR [rbx]
+  54:	b8 08 00 00 00       	mov    eax,0x8
+  59:	48 85 f6             	test   rsi,rsi
+  5c:	74 36                	je     94 <drop_receive+0x94>
+  5e:	48 8b 3c 03          	mov    rdi,QWORD PTR [rbx+rax*1]
+  62:	31 d2                	xor    edx,edx
+  64:	48 83 c4 08          	add    rsp,0x8
+  68:	5b                   	pop    rbx
+  69:	41 5e                	pop    r14
+  6b:	ff 25 00 00 00 00    	jmp    QWORD PTR [rip+0x0]        # 71 <drop_receive+0x71>	6d: R_X86_64_GOTPCREL	release-0x4
+  71:	48 8b 73 48          	mov    rsi,QWORD PTR [rbx+0x48]
+  75:	48 85 f6             	test   rsi,rsi
+  78:	74 0c                	je     86 <drop_receive+0x86>
+  7a:	48 8b 7b 50          	mov    rdi,QWORD PTR [rbx+0x50]
+  7e:	31 d2                	xor    edx,edx
+  80:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 86 <drop_receive+0x86>	82: R_X86_64_GOTPCREL	release-0x4
+  86:	48 8b 73 20          	mov    rsi,QWORD PTR [rbx+0x20]
+  8a:	b8 28 00 00 00       	mov    eax,0x28
+  8f:	48 85 f6             	test   rsi,rsi
+  92:	75 ca                	jne    5e <drop_receive+0x5e>
+  94:	48 83 c4 08          	add    rsp,0x8
+  98:	5b                   	pop    rbx
+  99:	41 5e                	pop    r14
+  9b:	c3                   	ret
+  9c:	49 89 c6             	mov    r14,rax
+  9f:	48 8b 73 20          	mov    rsi,QWORD PTR [rbx+0x20]
+  a3:	48 85 f6             	test   rsi,rsi
+  a6:	74 0c                	je     b4 <drop_receive+0xb4>
+  a8:	48 8b 7b 28          	mov    rdi,QWORD PTR [rbx+0x28]
+  ac:	31 d2                	xor    edx,edx
+  ae:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # b4 <drop_receive+0xb4>	b0: R_X86_64_GOTPCREL	release-0x4
+  b4:	4c 89 f7             	mov    rdi,r14
+  b7:	e8 00 00 00 00       	call   bc <drop_receive+0xbc>	b8: R_X86_64_PLT32	_Unwind_Resume-0x4
+188 work/i3927/child/source.bin
+181 work/i3927/child/target.bin
+369 total
+7d5b115c0e4b0a17c558616b12ad6fdbfcb85556e086c3086369364a4e81a81d  work/i3927/child/source.bin
+bcb2383ef8962f1d081c83b1b2151edc52b0c73601972128178b7a79fac19bfe  work/i3927/child/target.bin
+work/i3927/child/source.bin work/i3927/child/target.bin differ: byte 15, line 1
+capstone 5.0.7
+suspended tags, expected, replacement 3 3 3 204 132
+work/i3927/child/cases0 13824 equal rows 0bb98d009ea48be879eb8dacf9a5e8b9abda420bfa4d3c66bf71aa22988fa178
+mutated CAS (205, 132) mismatches 32
+mutated CAS (204, 133) mismatches 16
+work/i3927/child/cases3 13824 equal rows 0bb98d009ea48be879eb8dacf9a5e8b9abda420bfa4d3c66bf71aa22988fa178
+mutated CAS (205, 132) mismatches 32
+mutated CAS (204, 133) mismatches 16

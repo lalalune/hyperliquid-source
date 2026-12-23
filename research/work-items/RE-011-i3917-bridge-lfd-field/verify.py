@@ -126,9 +126,17 @@ def main():
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         body = build(Path(tmp) / "first", want, sizes)
         require(body == build(Path(tmp) / "second", want, sizes), "build drift")
-    result = compare(body, want, ROWS)
-    require(result["relocation_qualified"], "bytes differ")
     masked = {r["offset"] + i for r in ROWS for i in range(4)}
+    require(compare(body, want, ROWS)["relocation_qualified"], "bytes differ")
+    if not args.write:
+        # Linked field values follow the checkout path and the linker, so only they may
+        # differ from the committed body.
+        kept = (HERE / "body.bin").read_bytes()
+        require(len(body) == len(kept) and all(body[o] == kept[o] for o in range(len(kept)) if o not in masked),
+                "drift in body.bin")
+        body = kept
+    result = compare(body, want, ROWS)
+    require(result["relocation_qualified"], "committed bytes differ")
     rejected = 0
     for off in [o for o in range(len(want)) if o not in masked][::17]:
         bad = bytearray(want)

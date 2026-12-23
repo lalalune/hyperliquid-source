@@ -1,0 +1,33 @@
+   Compiling node115-fee-trial v0.1.0 (project/src/node115-fee-trial)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.08s
+     Running tests/contract.rs (target/debug/deps/contract-16590fd6800247a6)
+
+running 2 tests
+test fallback_status_precedence ... FAILED
+test fallback_status_by_lane ... FAILED
+
+failures:
+
+---- fallback_status_precedence stdout ----
+
+thread 'fallback_status_precedence' (70305) panicked at tests/contract.rs:502:9:
+assertion `left == right` failed
+  left: UnsupportedString { field: 0 }
+ right: Status(176)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- fallback_status_by_lane stdout ----
+
+thread 'fallback_status_by_lane' (70304) panicked at tests/contract.rs:473:13:
+assertion `left == right` failed: 0:
+  left: UnsupportedString { field: 0 }
+ right: Status(176)
+
+
+failures:
+    fallback_status_by_lane
+    fallback_status_precedence
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test contract`

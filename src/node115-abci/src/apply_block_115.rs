@@ -1,7 +1,12 @@
-//! Node #115 `AbciEngine::apply_block` core body (`0x5a04e40..0x5a065f8`, 6,072 B).
+//! Node #115 `AbciEngine::apply_block` bodies at `0x5a04e40` and `0x5a06600`.
 //!
 //! Independently authored from offline `#115` machine-code emulation in
-//! `research/work-items/RE-009-i3923-apply-block-emulation-115`.
+//! `research/work-items/RE-009-i3923-apply-block-emulation-115` and
+//! `research/work-items/RE-009-node115-abci-fast-application`.
+//!
+//! The two monomorphizations share control flow but use distinct state layouts
+//! and five different helper bodies. These typed inputs describe logical fields,
+//! not a cast between the two native representations.
 
 use std::collections::BTreeMap;
 
@@ -123,8 +128,8 @@ impl HistoryMapRepr {
         // At height two a minimal valid tree has 1 + 2*(5 + 6*5)
         // rows. Height one can hold 11 + 12*11. In the overlap we
         // need the original child occupancy, absent from this descriptor.
+        let left = entries.range(..cutoff).count();
         if *height == 2 {
-            let left = entries.range(..cutoff).count();
             if [left, entries.len() - left]
                 .into_iter()
                 .any(|len| (71..=143).contains(&len))
@@ -133,28 +138,126 @@ impl HistoryMapRepr {
             }
         }
 
-        // 0x4ca3ca0 never adds levels. Above 143 rows a survivor
-        // still needs two levels over its leaves.
-        fn side(entries: BTreeMap<u64, Digest>) -> HistoryMapRepr {
+        let levels = |len| if len > 143 { 2 } else { 1 };
+        let heights = [levels(left), levels(entries.len() - left)];
+        Some(self.split_tree(cutoff, heights))
+    }
+
+    /// Resolve a height-two split using pre-split leaf key counts in order.
+    /// The caller supplies the target topology, independent of the host map.
+    /// A single separator (at either internal level) lies between each pair.
+    pub fn split_with_leaf_counts(
+        &mut self,
+        cutoff: u64,
+        leaves: &[u8],
+    ) -> Option<SplitOffHookOutput> {
+        let (before, _) = self.leaf_cut(cutoff, leaves)?;
+        Some(self.split_at_separator(cutoff, before, leaves.len()))
+    }
+
+    /// As for split_with_leaf_counts, but carry the retained history's
+    /// occupancy forward for the next prune. Clear it below height two,
+    /// where split_known_shape is sufficient. Leave both inputs on error.
+    pub fn split_tracking_suffix(
+        &mut self,
+        cutoff: u64,
+        leaves: &mut Vec<u8>,
+    ) -> Option<SplitOffHookOutput> {
+        let (before, removed) = self.leaf_cut(cutoff, leaves)?;
+        let split = self.split_at_separator(cutoff, before, leaves.len());
+        if matches!(split.kept, Self::BTree { height: 2, .. }) {
+            leaves.drain(..before);
+            leaves[0] -= removed;
+            // 0x4ca412a: combine with the next leaf and its separator
+            // if they fit. Otherwise a short edge borrows up to six.
+            let combined = leaves[0] + 1 + leaves[1];
+            if combined < 12 {
+                leaves.remove(0);
+                leaves[0] = combined;
+            } else if leaves[0] < 6 {
+                leaves[1] -= 6 - leaves[0];
+                leaves[0] = 6;
+            }
+        } else {
+            leaves.clear();
+        }
+        Some(split)
+    }
+
+    // Number of earlier separators and keys removed inside the cut leaf.
+    fn leaf_cut(&self, cutoff: u64, leaves: &[u8]) -> Option<(usize, u8)> {
+        let Self::BTree {
+            has_root: true,
+            height: 2,
+            entries,
+        } = self
+        else {
+            return None;
+        };
+        if !(12..=144).contains(&leaves.len()) {
+            return None;
+        }
+        let left = entries.range(..cutoff).count();
+        let mut rank = 0;
+        let mut before = 0;
+        let mut edge = 0;
+        for (index, &count) in leaves.iter().enumerate() {
+            if !(5..=11).contains(&count) {
+                return None;
+            }
+            rank += usize::from(count);
+            if index + 1 < leaves.len() {
+                // Equality follows the left edge at 0x4ca3dad.
+                if rank < left {
+                    before += 1;
+                    edge = rank + 1;
+                }
+                rank += 1;
+            }
+        }
+        if rank != entries.len() {
+            return None;
+        }
+        Some((before, (left - edge) as u8))
+    }
+
+    fn split_at_separator(
+        &mut self,
+        cutoff: u64,
+        before: usize,
+        count: usize,
+    ) -> SplitOffHookOutput {
+        // With two children the border merge consumes the sole root
+        // separator iff the combined key count fits (0x4ca3fef/412a).
+        // Three children already have at least 6 + 6 + 1 leaf slots.
+        let levels = |separators| if separators >= 12 { 2 } else { 1 };
+        self.split_tree(cutoff, [levels(before), levels(count - 1 - before)])
+    }
+
+    fn split_tree(&mut self, cutoff: u64, [prefix, suffix]: [u64; 2]) -> SplitOffHookOutput {
+        let Self::BTree { entries, .. } = self else {
+            unreachable!()
+        };
+        fn side(entries: BTreeMap<u64, Digest>, height: u64) -> HistoryMapRepr {
             if entries.len() < 32 {
                 HistoryMapRepr::packed(entries.into_iter().collect())
             } else {
                 HistoryMapRepr::BTree {
                     has_root: true,
-                    height: if entries.len() > 143 { 2 } else { 1 },
+                    height,
                     entries,
                 }
             }
         }
 
-        let kept = side(entries.split_off(&cutoff));
+        let kept = side(entries.split_off(&cutoff), suffix);
         let left = entries.len();
-        *self = side(std::mem::take(entries));
-        Some(SplitOffHookOutput {
+        *self = side(std::mem::take(entries), prefix);
+        SplitOffHookOutput {
             kept,
             // The null result ending the 0x51e06d0 loop is excluded.
             btree_drain_steps: if left >= 32 { left as u64 } else { 0 },
-        })
+        }
     }
 
     /// Split in logical key order when both resulting descriptors are rings.
@@ -390,11 +493,34 @@ pub enum ApplyBlockPanic115 {
     },
 }
 
-/// Ordered side-effect trace corresponding 1-for-1 to `#115` `0x5a04e40` callee calls.
+/// The four direct calls to the step recorder in `0x5a06600`.
+/// Tag 0 belongs to the nested action helper and uses a separate timer.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u8)]
+pub enum ApplyBlockStep115 {
+    BeginBlock = 1,
+    DeliverSignedActions = 2,
+    EndBlock = 3,
+    Commit = 4,
+}
+
+/// The qword and dword stored by the monotonic clock at `0x5a06629`.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct StepCheckpoint115 {
+    pub seconds: u64,
+    pub nanos: u32,
+}
+
+/// Ordered calls in the two apply bodies. A TLS read/write pair is one event.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum ApplyBlockCallEvent115 {
     /// `0x5c842e0(1)`: entry monotonic clock sample.
     EntryClock { clock_id: u32 },
+    /// `0x5b2a130` with the current tag and checkpoint before the recorder updates it.
+    RecordStep {
+        step: ApplyBlockStep115,
+        checkpoint: StepCheckpoint115,
+    },
     /// `0x150bfd0`: TLS block-depth increment (`before -> after`).
     TlsDepthInc { before: u64, after: u64 },
     /// `0x5483850`: `begin_block`.
@@ -599,6 +725,38 @@ pub trait ApplyBlockHooks115 {
     fn post_apply_block(&mut self, engine: &mut ApplyBlockEngine115) -> [u8; 128];
 }
 
+/// Additional boundaries in the monitored layout (`0x5a06600`).
+///
+/// The base hooks for begin, delivery, end, diagnostic save and post-apply
+/// correspond to `0x5483f50`, `0x54864a0`, `0x5486720`, `0x4e46e40` and
+/// `0x5a08720` in this layout. The feature byte is at +0x170a and the freeze
+/// option at +0x1c58 in the state pointed to by the engine's +0x450 slot.
+pub trait TimedApplyBlockHooks115: ApplyBlockHooks115 {
+    /// `0x5c842e0` at entry, even if the block fails a guard or sampling is off.
+    fn start_clock(&mut self, clock_id: u32) -> StepCheckpoint115;
+
+    /// Reload the first word at state +0x12a0 after the preceding operation.
+    fn observer_word(&self) -> u64;
+
+    /// `0x5b2a130` consumes the previous checkpoint and restarts that timer.
+    fn record_step(&mut self, step: ApplyBlockStep115, checkpoint: &mut StepCheckpoint115);
+}
+
+/// The cleanup pads in both apply bodies call `0x150d9b0` through GOT
+/// `0x64e0ba8` if a helper unwinds before the ordinary depth decrement.
+struct DepthGuard<'a> {
+    engine: &'a mut ApplyBlockEngine115,
+    armed: bool,
+}
+
+impl Drop for DepthGuard<'_> {
+    fn drop(&mut self) {
+        if self.armed {
+            self.engine.tls_block_depth = self.engine.tls_block_depth.saturating_sub(1);
+        }
+    }
+}
+
 /// Compute the unsigned `u64` maximum height over a non-empty `QuorumEntry115` slice, matching
 /// the 4x-unrolled + scalar loops at `0x5a05679..0x5a05787` and `0x5a05abb..0x5a05be7`.
 fn max_quorum_height(entries: &[QuorumEntry115]) -> u64 {
@@ -611,11 +769,36 @@ fn max_quorum_height(entries: &[QuorumEntry115]) -> u64 {
     best
 }
 
-/// Execute the faithful `#115` `AbciEngine::apply_block` core body (`0x5a04e40..0x5a065f8`).
+/// Apply with the monitored `0x5a06600..0x5a07eb6` layout. All four sites
+/// share a checkpoint and each site independently tests for the absent niche.
+pub fn apply_block_timed_115<H: TimedApplyBlockHooks115>(
+    engine: &mut ApplyBlockEngine115,
+    input: &ApplyBlockInput115,
+    hooks: &mut H,
+) -> ApplyBlockOutcome115 {
+    let mut checkpoint = hooks.start_clock(1);
+    apply_with_recorder(engine, input, hooks, |hooks, step, events| {
+        if hooks.observer_word() != 0x8000_0000_0000_0001 {
+            events.push(ApplyBlockCallEvent115::RecordStep { step, checkpoint });
+            hooks.record_step(step, &mut checkpoint);
+        }
+    })
+}
+
+/// Apply with the `0x5a04e40..0x5a065f8` layout, which has no step recorder.
 pub fn apply_block_115<H: ApplyBlockHooks115>(
     engine: &mut ApplyBlockEngine115,
     input: &ApplyBlockInput115,
     hooks: &mut H,
+) -> ApplyBlockOutcome115 {
+    apply_with_recorder(engine, input, hooks, |_, _, _| {})
+}
+
+fn apply_with_recorder<H: ApplyBlockHooks115>(
+    engine: &mut ApplyBlockEngine115,
+    input: &ApplyBlockInput115,
+    hooks: &mut H,
+    mut sample: impl FnMut(&mut H, ApplyBlockStep115, &mut Vec<ApplyBlockCallEvent115>),
 ) -> ApplyBlockOutcome115 {
     let mut events = Vec::new();
 
@@ -698,14 +881,23 @@ pub fn apply_block_115<H: ApplyBlockHooks115>(
         engine.tls_block_depth = after;
         events.push(ApplyBlockCallEvent115::TlsDepthInc { before, after });
     }
-    let begin_is_replay = engine.raw_hash_mode.is_replay();
+    let mut depth = DepthGuard {
+        engine,
+        armed: !entered_replay,
+    };
+    let begin_is_replay = depth.engine.raw_hash_mode.is_replay();
     events.push(ApplyBlockCallEvent115::BeginBlock {
         clock_words: input.clock_words,
         round: input.round,
         is_replay: begin_is_replay,
     });
-    let begin_block_out =
-        hooks.begin_block(engine, input.clock_words, input.round, begin_is_replay);
+    let begin_block_out = hooks.begin_block(
+        depth.engine,
+        input.clock_words,
+        input.round,
+        begin_is_replay,
+    );
+    sample(hooks, ApplyBlockStep115::BeginBlock, &mut events);
 
     // Stage 3: Pre-allocate vec_a (n << 5) & vec_b (n * 40), zip header/payload rows (0x5a04fee..0x5a052f2).
     let action_count = input.header_action_count;
@@ -713,6 +905,8 @@ pub fn apply_block_115<H: ApplyBlockHooks115>(
         let vec_a_bytes = action_count.wrapping_shl(5);
         events.push(ApplyBlockCallEvent115::Alloc { bytes: vec_a_bytes });
         if !hooks.alloc_ok(vec_a_bytes) {
+            // This hook models a diverging allocation failure, prior to any unwind.
+            depth.armed = false;
             return ApplyBlockOutcome115 {
                 result: Err(ApplyBlockPanic115::AllocError {
                     align: 8,
@@ -724,6 +918,8 @@ pub fn apply_block_115<H: ApplyBlockHooks115>(
         let vec_b_bytes = action_count.wrapping_mul(40);
         events.push(ApplyBlockCallEvent115::Alloc { bytes: vec_b_bytes });
         if !hooks.alloc_ok(vec_b_bytes) {
+            // This hook models a diverging allocation failure, prior to any unwind.
+            depth.armed = false;
             return ApplyBlockOutcome115 {
                 result: Err(ApplyBlockPanic115::AllocError {
                     align: 8,
@@ -757,6 +953,7 @@ pub fn apply_block_115<H: ApplyBlockHooks115>(
         inputs: vec_a.clone(),
     });
     let action_result_len = hooks.apply_actions(&vec_a);
+    sample(hooks, ApplyBlockStep115::DeliverSignedActions, &mut events);
 
     // Stage 4: Zip vec_b with action results, accumulate into map_c, call after_actions (0x5a052f2..0x5a05596).
     events.push(ApplyBlockCallEvent115::ZipActionResults {
@@ -800,17 +997,21 @@ pub fn apply_block_115<H: ApplyBlockHooks115>(
     let action_summary_out = hooks.after_actions(map_state);
 
     // Stage 5: end_block & TLS block-depth decrement (0x5a05596..0x5a055de).
-    let end_is_replay = engine.raw_hash_mode.is_replay();
+    let end_is_replay = depth.engine.raw_hash_mode.is_replay();
     events.push(ApplyBlockCallEvent115::EndBlock {
         is_replay: end_is_replay,
     });
-    let end_block_out = hooks.end_block(engine, end_is_replay);
+    let end_block_out = hooks.end_block(depth.engine, end_is_replay);
+    depth.armed = false;
+    drop(depth);
     if !entered_replay {
         let before = engine.tls_block_depth;
         let after = before.saturating_sub(1);
         engine.tls_block_depth = after;
         events.push(ApplyBlockCallEvent115::TlsDepthDec { before, after });
     }
+
+    sample(hooks, ApplyBlockStep115::EndBlock, &mut events);
 
     // Stage 6: Replay-mode height assertion vs normal quorum/digest/prune (0x5a055de..0x5a05fc1).
     let post_end_height = engine.state_height;
@@ -987,6 +1188,7 @@ pub fn apply_block_115<H: ApplyBlockHooks115>(
     events.push(ApplyBlockCallEvent115::PostApplyBlock);
     let post_apply_out = hooks.post_apply_block(engine);
     let freeze_changed = initial_freeze != engine.freeze_height;
+    sample(hooks, ApplyBlockStep115::Commit, &mut events);
 
     ApplyBlockOutcome115 {
         result: Ok(ApplyBlockReturn115 {

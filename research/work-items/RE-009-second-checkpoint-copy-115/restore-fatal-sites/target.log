@@ -1,0 +1,105 @@
+artifacts/node/115/hl-node: OK
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+000000000648b868  0000000000000008 R_X86_64_RELATIVE                         448051
+00000000064df6a0  0000000000000008 R_X86_64_RELATIVE                         1680c30
+00000000064e0928  0000000000000008 R_X86_64_RELATIVE                         1500a60
+00000000064e0940  0000000000000008 R_X86_64_RELATIVE                         5c8f4c0
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000446827f:
+ 446827f:	8b 05 53 7f 08 02    	mov    eax,DWORD PTR [rip+0x2087f53]        # 64f01d8
+ 4468285:	85 c0                	test   eax,eax
+ 4468287:	0f 85 b4 05 00 00    	jne    4468841
+ 446828d:	48 8b 9c 24 98 00 00 	mov    rbx,QWORD PTR [rsp+0x98]
+ 4468294:	00
+ 4468295:	4c 8b a4 24 a0 00 00 	mov    r12,QWORD PTR [rsp+0xa0]
+ 446829c:	00
+ 446829d:	48 89 5c 24 08       	mov    QWORD PTR [rsp+0x8],rbx
+ 44682a2:	4c 89 64 24 10       	mov    QWORD PTR [rsp+0x10],r12
+ 44682a7:	48 89 df             	mov    rdi,rbx
+ 44682aa:	4c 89 e6             	mov    rsi,r12
+ 44682ad:	ff 15 75 86 07 02    	call   QWORD PTR [rip+0x2078675]        # 64e0928
+ 44682b3:	84 c0                	test   al,al
+ 44682b5:	75 27                	jne    44682de
+ 44682b7:	c7 44 24 28 ff 01 00 	mov    DWORD PTR [rsp+0x28],0x1ff
+ 44682be:	00
+ 44682bf:	c6 44 24 2c 01       	mov    BYTE PTR [rsp+0x2c],0x1
+ 44682c4:	48 8d 7c 24 28       	lea    rdi,[rsp+0x28]
+ 44682c9:	48 89 de             	mov    rsi,rbx
+ 44682cc:	4c 89 e2             	mov    rdx,r12
+ 44682cf:	ff 15 6b 86 07 02    	call   QWORD PTR [rip+0x207866b]        # 64e0940
+ 44682d5:	48 85 c0             	test   rax,rax
+ 44682d8:	0f 85 9e 06 00 00    	jne    446897c
+ 44682de:	49 8b 4f 08          	mov    rcx,QWORD PTR [r15+0x8]
+ 44682e2:	49 8b 47 10          	mov    rax,QWORD PTR [r15+0x10]
+ 44682e6:	40 84 ed             	test   bpl,bpl
+ 44682e9:	0f 84 a3 03 00 00    	je     4468692
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000446897c:
+ 446897c:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 4468981:	48 89 c6             	mov    rsi,rax
+ 4468984:	e8 07 82 09 fd       	call   1500b90
+ 4468989:	48 89 44 24 08       	mov    QWORD PTR [rsp+0x8],rax
+ 446898e:	48 8d 3d 7d a8 36 fc 	lea    rdi,[rip+0xfffffffffc36a87d]        # 7d3212
+ 4468995:	48 8d 0d 3c 3c 02 02 	lea    rcx,[rip+0x2023c3c]        # 648c5d8
+ 446899c:	4c 8d 05 c5 2e 02 02 	lea    r8,[rip+0x2022ec5]        # 648b868
+ 44689a3:	48 8d 54 24 08       	lea    rdx,[rsp+0x8]
+ 44689a8:	be 2b 00 00 00       	mov    esi,0x2b
+ 44689ad:	ff 15 ed 6c 07 02    	call   QWORD PTR [rip+0x2076ced]        # 64df6a0
+ 44689b3:	0f 0b                	ud2
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000446851e:
+ 446851e:	ff 15 bc 84 07 02    	call   QWORD PTR [rip+0x20784bc]        # 64e09e0
+ 4468524:	48 85 c0             	test   rax,rax
+ 4468527:	74 08                	je     4468531
+ 4468529:	48 8b 08             	mov    rcx,QWORD PTR [rax]
+ 446852c:	48 89 c7             	mov    rdi,rax
+ 446852f:	ff 11                	call   QWORD PTR [rcx]
+ 4468531:	48 8b 74 24 08       	mov    rsi,QWORD PTR [rsp+0x8]
+ 4468536:	48 85 f6             	test   rsi,rsi
+ 4468539:	74 0b                	je     4468546
+ 446853b:	48 89 df             	mov    rdi,rbx
+ 446853e:	31 d2                	xor    edx,edx
+ 4468540:	ff 15 5a 6f 07 02    	call   QWORD PTR [rip+0x2076f5a]        # 64df4a0
+ 4468546:	8b 05 8c 7c 08 02    	mov    eax,DWORD PTR [rip+0x2087c8c]        # 64f01d8
+ 446854c:	85 c0                	test   eax,eax
+ 446854e:	0f 85 c1 03 00 00    	jne    4468915
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000004468782:
+ 4468782:	48 8d 0d 07 31 02 02 	lea    rcx,[rip+0x2023107]        # 648b890
+ 4468789:	4c 89 ff             	mov    rdi,r15
+ 446878c:	4c 89 ee             	mov    rsi,r13
+ 446878f:	e8 8c 6b dc ff       	call   422f320
+ 4468794:	48 85 c0             	test   rax,rax
+ 4468797:	74 08                	je     44687a1
+ 4468799:	48 8b 08             	mov    rcx,QWORD PTR [rax]
+ 446879c:	48 89 c7             	mov    rdi,rax
+ 446879f:	ff 11                	call   QWORD PTR [rcx]
+ 44687a1:	4d 85 e4             	test   r12,r12
+ 44687a4:	74 0e                	je     44687b4
+ 44687a6:	4c 89 ef             	mov    rdi,r13
+ 44687a9:	4c 89 e6             	mov    rsi,r12
+ 44687ac:	31 d2                	xor    edx,edx
+ 44687ae:	ff 15 ec 6c 07 02    	call   QWORD PTR [rip+0x2076cec]        # 64df4a0
+ 44687b4:	8b 05 1e 7a 08 02    	mov    eax,DWORD PTR [rip+0x2087a1e]        # 64f01d8
+ 44687ba:	85 c0                	test   eax,eax
+ 44687bc:	0f 85 e9 00 00 00    	jne    44688ab

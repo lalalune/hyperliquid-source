@@ -109,10 +109,32 @@ pub fn drain_credits(
     pending: &mut u64,
     entries: &mut std::collections::VecDeque<(u32, u64)>,
     date_check: impl FnOnce(u32, i32) -> bool,
+    on_overflow: impl FnMut(),
+) -> Result<Option<(u64, u64)>, DateOverflow> {
+    drain_batch(
+        asset,
+        mode,
+        pending,
+        (entries.len(), entries.back().map(|pair| pair.0)),
+        || entries.pop_front().unwrap(),
+        date_check,
+        on_overflow,
+    )
+}
+
+// Snapshot the span and last date before mutation. A pop can change the
+// representation, so dispatch on the current queue for every removal.
+fn drain_batch(
+    asset: u64,
+    mode: u8,
+    pending: &mut u64,
+    (len, last): (usize, Option<u32>),
+    mut pop: impl FnMut() -> (u32, u64),
+    date_check: impl FnOnce(u32, i32) -> bool,
     mut on_overflow: impl FnMut(),
 ) -> Result<Option<(u64, u64)>, DateOverflow> {
-    if let Some(&(last, _)) = entries.back() {
-        let span = u32::try_from(entries.len() - 1).unwrap_or(0);
+    if let Some(last) = last {
+        let span = u32::try_from(len - 1).unwrap_or(0);
         if span > 1 << 31 || !date_check(last, span.wrapping_neg() as i32) {
             return Err(DateOverflow);
         }
@@ -120,9 +142,9 @@ pub fn drain_credits(
 
     let mut total = std::mem::take(pending);
     let (threshold, count) = if mode == 2 { (3, 2) } else { (38, 30) };
-    if entries.len() >= threshold {
+    if len >= threshold {
         for _ in 0..count {
-            let (date, value) = entries.pop_front().unwrap();
+            let (date, value) = pop();
             if date != 0 {
                 total = total.checked_add(value).unwrap_or_else(|| {
                     on_overflow();
@@ -180,4 +202,107 @@ pub fn drain_dated_credits(
         |date, delta| shift_credit_date(date, delta).is_some(),
         on_overflow,
     )
+}
+
+/// Logical variants of the dated credit queue at 0x2dcfda0 and 0x4de3d10.
+/// For valid packed dates, supply the tree in chronological (signed) order.
+/// The deque must have unique dates in that same signed order.
+#[derive(Debug)]
+pub enum CreditQueue {
+    Tree(std::collections::BTreeMap<i32, u64>),
+    Ring(std::collections::VecDeque<(u32, u64)>),
+}
+
+impl CreditQueue {
+    /// Remove the first pair. Even a miss on an empty tree converts it.
+    /// The threshold applies to the remainder, including during a batch.
+    pub fn pop_credit(&mut self) -> Option<(u32, u64)> {
+        let tree = match self {
+            Self::Tree(tree) => tree,
+            Self::Ring(ring) => return ring.pop_front(),
+        };
+        let first = tree.pop_first();
+        if tree.len() < 32 {
+            let remaining = std::mem::take(tree)
+                .into_iter()
+                .map(|(date, value)| (date as u32, value))
+                .collect();
+            *self = Self::Ring(remaining);
+        }
+        first.map(|(date, value)| (date as u32, value))
+    }
+
+    /// Post-credit drain for either storage variant, given valid packed dates.
+    /// A short tree retains its representation until a pop actually runs.
+    pub fn drain(
+        &mut self,
+        asset: u64,
+        mode: u8,
+        pending: &mut u64,
+        on_overflow: impl FnMut(),
+    ) -> Result<Option<(u64, u64)>, DateOverflow> {
+        let snapshot = match self {
+            Self::Tree(tree) => (
+                tree.len(),
+                tree.last_key_value().map(|(&date, _)| date as u32),
+            ),
+            Self::Ring(ring) => (ring.len(), ring.back().map(|pair| pair.0)),
+        };
+        drain_batch(
+            asset,
+            mode,
+            pending,
+            snapshot,
+            || self.pop_credit().unwrap(),
+            |date, delta| shift_credit_date(date, delta).is_some(),
+            on_overflow,
+        )
+    }
+}
+
+impl CreditQueue {
+    // Entry selection at 0x2dbbe70 and 0x4dc7560. A large ring can stay
+    // a ring indefinitely on hits. Promote only before a missing insert.
+    fn date_slot(&mut self, date: u32) -> &mut u64 {
+        let key = date as i32;
+        if let Self::Tree(tree) = self {
+            if tree.len() < 32 {
+                *self = Self::Ring(
+                    std::mem::take(tree)
+                        .into_iter()
+                        .map(|(day, value)| (day as u32, value))
+                        .collect(),
+                );
+            }
+        }
+        let index = if let Self::Ring(ring) = self {
+            match ring.binary_search_by_key(&key, |pair| pair.0 as i32) {
+                Ok(i) => Some(i),
+                Err(i) if ring.len() < 64 => {
+                    ring.insert(i, (date, 0));
+                    Some(i)
+                }
+                Err(_) => {
+                    *self = Self::Tree(
+                        ring.drain(..)
+                            .map(|(day, value)| (day as i32, value))
+                            .collect(),
+                    );
+                    None
+                }
+            }
+        } else {
+            None
+        };
+        match self {
+            Self::Tree(tree) => tree.entry(key).or_default(),
+            Self::Ring(ring) => &mut ring[index.unwrap()].1,
+        }
+    }
+
+    /// Apply a published row to its packed date before testing the drain
+    /// threshold. Even a zero adjusted amount creates a missing date.
+    pub fn credit_date(&mut self, date: u32, row: ScaledRow, on_overflow: impl FnOnce()) -> bool {
+        row.credit(|| self.date_slot(date), on_overflow)
+    }
 }

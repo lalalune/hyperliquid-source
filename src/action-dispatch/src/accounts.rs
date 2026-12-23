@@ -129,6 +129,7 @@ pub(crate) fn staking_time(context: &HandlerContext) -> Result<JailingTime, Disp
     Ok(JailingTime::new(days, seconds, nanos))
 }
 
+pub mod cancellation_calls;
 pub mod cancellation_inputs;
 pub mod market_users;
 pub mod markets;
@@ -244,13 +245,22 @@ impl AccountState {
         } else if additional == Some(StakeRequirementCategory::Category3) {
             counts[3] = 0;
         }
-        let mut required = 0u64;
+        // 0x2c69863 returns a partial vector on multiplication error. The
+        // caller discards it before entering the reporting loop at 0x2c698d0.
+        let mut products = [0; StakeRequirementCategory::ALL.len()];
         for category in StakeRequirementCategory::ALL {
-            let part =
-                category_required_stake(chain, category, counts[category.index()], additional)
-                    .map_err(|error| DispatchError::Rejected(error.native_tag()))?;
-            required = required.saturating_add(part);
+            let i = category.index();
+            products[i] = category_required_stake(chain, category, counts[i], additional)
+                .map_err(|error| DispatchError::Rejected(error.native_tag()))?;
         }
+        let required = products.into_iter().fold(0u64, |sum, part| {
+            sum.checked_add(part).unwrap_or_else(|| {
+                if let Some(report) = context.report_stake_sum_overflow {
+                    report();
+                }
+                u64::MAX
+            })
+        });
         Ok((chain, required))
     }
 

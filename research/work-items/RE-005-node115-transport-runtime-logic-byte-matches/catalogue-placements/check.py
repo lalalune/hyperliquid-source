@@ -127,6 +127,11 @@ def check(root, packet, records, image, owners):
 
     for r in records:
         w = owners[r["start"]]
+        while not w["evidence"].endswith(("/census.json", "/comparison.json")) and "prior_candidate" in w:
+            # A later full relink replaced this packet's window; audit the window it kept.
+            require((w["start"], w["end"], w["target_body_sha256"]) == (r["start"], r["end"], r["target_body_sha256"]),
+                    "relinked owner")
+            w = w["prior_candidate"]
         off = r["start"] - text["address"]
         require(0 <= off <= text["size"] - r["size"], ".text bounds")
         start = text["offset"] + off

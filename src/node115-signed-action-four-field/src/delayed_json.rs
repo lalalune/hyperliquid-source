@@ -26,13 +26,17 @@ const ORDER: [Field; 6] = [
 pub enum Syntax {
     EofInList = 2,
     EofInObject = 3,
+    EofInString = 4,
     EofInValue = 5,
     ExpectedColon = 6,
     ExpectedComma = 7,
     ExpectedObjectComma = 8,
     ExpectedIdent = 9,
     ExpectedValue = 10,
+    InvalidEscape = 12,
     InvalidNumber = 13,
+    NumberOutOfRange = 14,
+    ControlInString = 16,
     KeyMustBeString = 0x11,
     TrailingComma = 0x15,
     TrailingCharacters = 0x16,
@@ -558,13 +562,17 @@ pub enum UnexpectedNumber {
 /// Continue Unexpected::NumberReader on the same input, including whitespace.
 /// Like the native wrong-type path this stops before unrelated trailing bytes.
 pub fn read_unexpected_number(input: &[u8]) -> Result<UnexpectedNumber, Syntax> {
-    number_prefix(input, |_, index, _| Ok(UnexpectedNumber::Fraction(index)))
+    number_prefix(input, Stage::Integer)
 }
 
-fn number_prefix(
-    input: &[u8],
-    fraction: impl FnOnce(&[u8], usize, u64) -> Result<UnexpectedNumber, Syntax>,
-) -> Result<UnexpectedNumber, Syntax> {
+#[derive(Clone, Copy)]
+enum Stage {
+    Integer,
+    Decimal,
+    Exponent,
+}
+
+fn number_prefix(input: &[u8], stage: Stage) -> Result<UnexpectedNumber, Syntax> {
     use UnexpectedNumber::*;
     let token = skip_space(input);
     let negative = token.starts_with(b"-");
@@ -576,7 +584,11 @@ fn number_prefix(
     let mut magnitude = u64::from(first - b'0');
     for (index, &byte) in token.iter().enumerate().skip(start + 1) {
         match byte {
-            b'.' => return fraction(token, index, magnitude),
+            b'.' if matches!(stage, Stage::Integer) => return Ok(Fraction(index)),
+            b'.' => return fraction(token, index, magnitude, 0, stage),
+            b'e' | b'E' if matches!(stage, Stage::Exponent) => {
+                return exponent(token, index, magnitude, 0)
+            }
             b'e' | b'E' => return Ok(Exponent(index)),
             b'0'..=b'9' => {
                 if first == b'0' {
@@ -586,6 +598,9 @@ fn number_prefix(
                     .checked_mul(10)
                     .and_then(|n| n.checked_add(u64::from(byte - b'0')))
                 else {
+                    if matches!(stage, Stage::Exponent) {
+                        return long_integer(token, index, magnitude);
+                    }
                     return Ok(LongInteger(index));
                 };
                 magnitude = next;
@@ -624,47 +639,129 @@ fn unexpected_number_boundaries() {
 /// Resolve fractional payloads after NumberReader, stopping at exponents
 /// and long integer continuations. Offsets exclude leading whitespace.
 pub fn read_decimal_payload(input: &[u8]) -> Result<UnexpectedNumber, Syntax> {
-    number_prefix(input, |token, dot, mut magnitude| {
-        let mut end = dot + 1;
-        if !token.get(end).ok_or(Syntax::EofInValue)?.is_ascii_digit() {
-            return Err(Syntax::InvalidNumber);
-        }
-        let mut scale = 0i32;
-        while let Some(&digit) = token.get(end).filter(|b| b.is_ascii_digit()) {
-            let Some(next) = magnitude
-                .checked_mul(10)
-                .and_then(|n| n.checked_add(u64::from(digit - b'0')))
-            else {
-                // 0x5c52460 skips the entire tail without rounding or rescaling.
-                end += token[end..]
-                    .iter()
-                    .take_while(|b| b.is_ascii_digit())
-                    .count();
-                break;
-            };
-            magnitude = next;
-            scale = scale.checked_sub(1).expect("fraction scale overflow");
-            end += 1;
-        }
-        if matches!(token.get(end), Some(b'e' | b'E')) {
-            return Ok(UnexpectedNumber::Exponent(end));
-        }
-        Ok(scaled_decimal(magnitude, scale, token[0] == b'-'))
-    })
+    number_prefix(input, Stage::Decimal)
 }
 
-fn scaled_decimal(magnitude: u64, mut scale: i32, negative: bool) -> UnexpectedNumber {
+/// Resolve NumberReader through integer overflow and exponent scaling.
+/// Returns the wrong-type payload or syntax error, without formatting it.
+pub fn read_number_payload(input: &[u8]) -> Result<UnexpectedNumber, Syntax> {
+    number_prefix(input, Stage::Exponent)
+}
+
+fn long_integer(token: &[u8], index: usize, magnitude: u64) -> Result<UnexpectedNumber, Syntax> {
+    // 0x5c51b90 counts the first digit that would overflow too. Defer
+    // range checks until any explicit exponent has adjusted the scale.
+    let skipped = token[index..]
+        .iter()
+        .take_while(|b| b.is_ascii_digit())
+        .count();
+    let scale = i32::try_from(skipped).expect("integer scale overflow");
+    let end = index + skipped;
+    match token.get(end) {
+        Some(b'.') => fraction(token, end, magnitude, scale, Stage::Exponent),
+        Some(b'e' | b'E') => exponent(token, end, magnitude, scale),
+        _ => scaled_decimal(magnitude, scale, token[0] == b'-'),
+    }
+}
+
+fn fraction(
+    token: &[u8],
+    dot: usize,
+    mut magnitude: u64,
+    mut scale: i32,
+    stage: Stage,
+) -> Result<UnexpectedNumber, Syntax> {
+    let mut end = dot + 1;
+    if !token.get(end).ok_or(Syntax::EofInValue)?.is_ascii_digit() {
+        return Err(Syntax::InvalidNumber);
+    }
+    while let Some(&digit) = token.get(end).filter(|b| b.is_ascii_digit()) {
+        let Some(next) = magnitude
+            .checked_mul(10)
+            .and_then(|n| n.checked_add(u64::from(digit - b'0')))
+        else {
+            // 0x5c52460 skips the entire tail without rounding or rescaling.
+            end += token[end..]
+                .iter()
+                .take_while(|b| b.is_ascii_digit())
+                .count();
+            break;
+        };
+        magnitude = next;
+        scale = scale.checked_sub(1).expect("fraction scale overflow");
+        end += 1;
+    }
+    if matches!(token.get(end), Some(b'e' | b'E')) {
+        if matches!(stage, Stage::Exponent) {
+            return exponent(token, end, magnitude, scale);
+        }
+        return Ok(UnexpectedNumber::Exponent(end));
+    }
+    scaled_decimal(magnitude, scale, token[0] == b'-')
+}
+
+fn exponent(
+    token: &[u8],
+    marker: usize,
+    magnitude: u64,
+    scale: i32,
+) -> Result<UnexpectedNumber, Syntax> {
+    let mut digits = &token[marker + 1..];
+    let subtract = digits.starts_with(b"-");
+    if subtract || digits.starts_with(b"+") {
+        digits = &digits[1..];
+    }
+    if !digits.first().ok_or(Syntax::EofInValue)?.is_ascii_digit() {
+        return Err(Syntax::InvalidNumber);
+    }
+    let negative = token[0] == b'-';
+    let mut power = 0i32;
+    for &digit in digits.iter().take_while(|b| b.is_ascii_digit()) {
+        let Some(next) = power
+            .checked_mul(10)
+            .and_then(|p| p.checked_add(i32::from(digit - b'0')))
+        else {
+            // 0x5c525c0 distinguishes zero significands even for positive overflow.
+            return if subtract || magnitude == 0 {
+                scaled_decimal(0, 0, negative)
+            } else {
+                Err(Syntax::NumberOutOfRange)
+            };
+        };
+        power = next;
+    }
+    let combined = scale.saturating_add(if subtract { -power } else { power });
+    scaled_decimal(magnitude, combined, negative)
+}
+
+fn scaled_decimal(
+    magnitude: u64,
+    mut scale: i32,
+    negative: bool,
+) -> Result<UnexpectedNumber, Syntax> {
     let mut value = magnitude as f64;
     while scale < -308 && value != 0.0 {
         value /= 1e308;
         scale += 308;
     }
     if value != 0.0 {
-        // Round the divisor separately, as in the table at 0x945558.
-        let divisor = format!("1e{}", -scale).parse::<f64>().unwrap();
-        value /= divisor;
+        if scale > 308 {
+            return Err(Syntax::NumberOutOfRange);
+        }
+        // Round the power separately, as in the table at 0x945558.
+        let factor = format!("1e{}", scale.abs()).parse::<f64>().unwrap();
+        if scale < 0 {
+            value /= factor;
+        } else {
+            value *= factor;
+            if value.is_infinite() {
+                return Err(Syntax::NumberOutOfRange);
+            }
+        }
     }
-    UnexpectedNumber::FloatBits((if negative { -value } else { value }).to_bits())
+    Ok(UnexpectedNumber::FloatBits(
+        (if negative { -value } else { value }).to_bits(),
+    ))
 }
 
 #[test]
@@ -680,4 +777,119 @@ fn fractional_digits_and_scale() {
         parse(format!("0.{}5", "0".repeat(323)).as_bytes()),
         Ok(FloatBits(1))
     );
+}
+
+#[test]
+fn exponent_errors_and_signed_underflow() {
+    use UnexpectedNumber::FloatBits;
+    let parse = read_number_payload;
+    assert_eq!(parse(b"1E+"), Err(Syntax::EofInValue));
+    assert_eq!(parse(b"0.1e-]"), Err(Syntax::InvalidNumber));
+    assert_eq!(parse(b" 1.25E+2,"), Ok(FloatBits(125f64.to_bits())));
+    assert_eq!(parse(b"1e308"), Ok(FloatBits(1e308f64.to_bits())));
+    assert_eq!(parse(b"2e308"), Err(Syntax::NumberOutOfRange));
+    assert_eq!(parse(b"1e2147483648"), Err(Syntax::NumberOutOfRange));
+    assert_eq!(parse(b"-0e2147483648"), Ok(FloatBits(1 << 63)));
+    assert_eq!(parse(b"-1.23e-2147483647"), Ok(FloatBits(1 << 63)));
+    assert_eq!(parse(b"-1e-2147483648"), Ok(FloatBits(1 << 63)));
+}
+
+#[test]
+fn long_integer_suffix_precedes_range_check() {
+    use UnexpectedNumber::FloatBits;
+    let parse = read_number_payload;
+    assert_eq!(
+        parse(b"18446744073709551616"),
+        Ok(FloatBits(0x43f0000000000000))
+    );
+    assert_eq!(
+        parse(b"-100000000000000000000.9E-20]"),
+        Ok(FloatBits((-1.0f64).to_bits()))
+    );
+    let huge = format!("1{}", "0".repeat(400));
+    assert_eq!(parse(huge.as_bytes()), Err(Syntax::NumberOutOfRange));
+    assert_eq!(
+        parse(format!("{huge}.").as_bytes()),
+        Err(Syntax::EofInValue)
+    );
+    assert_eq!(
+        parse(format!("{huge}.e1").as_bytes()),
+        Err(Syntax::InvalidNumber)
+    );
+    assert_eq!(
+        parse(format!("{huge}e-400").as_bytes()),
+        Ok(FloatBits(1f64.to_bits()))
+    );
+}
+
+/// String result before wrong-type formatting. The width includes both quotes.
+/// Unicode points just past the escape marker, relative to the quoted token.
+#[derive(Debug, PartialEq, Eq)]
+pub enum StringPrefix<'a> {
+    Complete(std::borrow::Cow<'a, [u8]>, usize),
+    Unicode(Vec<u8>, usize),
+}
+
+/// Continue Unexpected::StringReader. Preserve raw bytes as in the slice reader
+/// at 0x5c56b60. Unescaped input needs no scratch copy.
+pub fn read_string_prefix(input: &[u8]) -> Result<StringPrefix<'_>, Syntax> {
+    use std::borrow::Cow;
+    let token = skip_space(input);
+    if token.first() != Some(&b'"') {
+        return Err(Syntax::ExpectedValue);
+    }
+    let mut start = 1;
+    let mut scratch = Vec::new();
+    loop {
+        let span = &token[start..];
+        let n = span
+            .iter()
+            .position(|&b| b < 32 || matches!(b, b'"' | b'\\'))
+            .ok_or(Syntax::EofInString)?;
+        let end = start + n;
+        match token[end] {
+            b'"' => {
+                let bytes = if scratch.is_empty() {
+                    Cow::Borrowed(&span[..n])
+                } else {
+                    scratch.extend_from_slice(&span[..n]);
+                    Cow::Owned(scratch)
+                };
+                return Ok(StringPrefix::Complete(bytes, end + 1));
+            }
+            b'\\' => {
+                scratch.extend_from_slice(&span[..n]);
+                start = end + 2;
+                scratch.push(match *token.get(end + 1).ok_or(Syntax::EofInString)? {
+                    b @ (b'"' | b'\\' | b'/') => b,
+                    b'b' => 8,
+                    b'f' => 12,
+                    b'n' => 10,
+                    b'r' => 13,
+                    b't' => 9,
+                    b'u' => return Ok(StringPrefix::Unicode(scratch, start)),
+                    _ => return Err(Syntax::InvalidEscape),
+                });
+            }
+            _ => return Err(Syntax::ControlInString),
+        }
+    }
+}
+
+#[test]
+fn wrong_string_escape_precedence() {
+    use std::borrow::Cow;
+    use StringPrefix::*;
+    assert!(matches!(
+        read_string_prefix(b" \"ab\"!"),
+        Ok(Complete(Cow::Borrowed(b"ab"), 4))
+    ));
+    assert_eq!(
+        read_string_prefix(b"\"a\\tb\"x"),
+        Ok(Complete(Cow::Owned(b"a\tb".to_vec()), 6))
+    );
+    assert_eq!(read_string_prefix(b"\"\\n\\u"), Ok(Unicode(vec![10], 5)));
+    assert_eq!(read_string_prefix(b"\"a\\"), Err(Syntax::EofInString));
+    assert_eq!(read_string_prefix(b"\"\\\n"), Err(Syntax::InvalidEscape));
+    assert_eq!(read_string_prefix(b"\"\n\\"), Err(Syntax::ControlInString));
 }

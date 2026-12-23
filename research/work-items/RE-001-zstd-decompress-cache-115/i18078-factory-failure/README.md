@@ -57,3 +57,48 @@ On the unchanged base make doctor passed. make verify failed with
 make catalogue-check failed at tools/byte_progress.py:390 with
 `Comparison evidence must be hash-pinned`. Neither file nor shared
 registry is in this change. Combined checks remain with the coordinator.
+
+## Indexed release after a null result
+
+Second increment based on bab4512ec443b6cd69f1e1b10b6e66bbcd520683.
+Replay with the same d and environment above.
+
+```bash
+python3 -B "$d/release.py" | diff -u "$d/release.log" -
+```
+
+release.log adds three full FDE listings plus two slices of a fourth
+FDE [0x6112be0,0x6113356). The latter is hashed in full. Roles follow
+the existing byte catalogue entries for RocksDB UncompressionContext
+C2/D2 and ReturnCachedZSTDUncompressData. No duplicate body credit.
+
+1. At 0x6112ca0 the caller takes &holder = RBP-0xa0 and spills that
+   address at RBP-0xf0 before calling C2 at 0x6112cc9. The context
+   escapes through the argument at RBP-0x80 to 0x616c010. On normal
+   continuation the status byte at [RBX] selects two paths at 0x6112d40.
+   Nonzero jumps to 0x6112f50. Zero passes through 0x612abb0. Both
+   reload the same saved holder address for D2 at 0x6112f57 or 0x6112d6a.
+2. For kind 7 or 0x40 C2 retains the getter result at holder+0 and
+   copies the returned pointer/index to +8/+16 without a null guard.
+   The compare at 0x60fe7c5 uses the **old** index loaded at 0x60fe7b4.
+3. D2 tests +16 against -1 at 0x60fe82c before reading +8. Shared
+   index 3, including (null,3), calls 0x61c1f10 with the cache and 3.
+   The helper dereferences cache then table and exchanges the entry's
+   own address into entry+16. For base B this writes B+0xc0 to B+0xd0,
+   precisely the self value expected by the next CAS. The object remains
+   null. Absent another winner, the next claim can attempt creation again.
+   Private (null,-1) skips both exchange and free. Private non-null goes
+   to free. A non-null shared object remains cached under an unchanged index.
+
+Before release the shard is busy. After indexed destruction it is claimable.
+This qualifies the parent's “every later claimer” statement and resolves
+the distinction between immediate contention and permanent loss for this
+holder path. Six corrupted operand/branch cases fail independently, including
+a changed holder reload, reversed sentinel branch and shifted exchange.
+Offsets for indices 0, 3 and 7 illustrate an eight-slot table.
+
+This is conditional on normal return, intact holder fields and a live table.
+The two status outcomes are control-flow alternatives, not observed outcomes
+of allocation failure. No claim that all consumers release or that null
+reaches destruction on every path. Next check whether 0x616c010 preserves
+the incoming index and returns with a null context. No implementation change.

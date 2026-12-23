@@ -12,7 +12,10 @@
 //! matching build. Evidence: `research/work-items/RE-011-node115-evm-spot-info-read`
 //! and `research/work-items/RE-004-bole-user-reply-115`.
 
+pub mod vault_index;
+pub mod vault_rows;
 pub mod vault_time;
+pub mod vault_user_index;
 
 use crate::precompiles::{
     read_precompile_preflight_gas, read_precompile_total_gas, ReadPrecompileOutput,

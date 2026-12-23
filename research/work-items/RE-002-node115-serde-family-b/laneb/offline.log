@@ -1,0 +1,43 @@
+$ python3 -B laneb/laneb.py   (Python 3.12, capstone 5.0.7, macOS arm64; reads only the #115 ELF)
+0x538cd30 vs 0x5397b50: 44573 44573 bytes, 8182 instructions
+  branch or rip-relative referent: 1384
+  constant offset: 177
+  same: 6621
+  constant offset deltas: +0xb70 x175, -0x3db x2
+callers of 0x3b3a5a0 (62386 bytes): 0x3b5c2e0 (1087 B) +0x1bb
+callers of 0x3b2db30 (51810 bytes): 0x3b5bf90 (835 B) +0x1bb
+callers of 0x39c76e0 (4607 bytes): 0x3aa3f40 (171 B) +0x30, 0x3aa3f40 (171 B) +0x66, 0x3b3a5a0 (62386 B) +0x1b9, 0x3b3a5a0 (62386 B) +0x45ae, 0x3b3a5a0 (62386 B) +0x478b, 0x3b3a5a0 (62386 B) +0x4de0
+$ python3 -B laneb/variants.py 0x3b516c0
+0 registerToken
+1 registerToken2
+2 userGenesis
+3 genesis
+4 registerSpot
+5 registerHyperliquidity
+6 requestEvmContract
+7 setFullName
+8 setTokenAnnotation
+9 setDeployerTradingFeeShare
+10 setDeployerLabel
+11 enableFreezePrivilege
+12 freezeUser
+13 revokeFreezePrivilege
+14 enableQuoteToken
+15 disableQuoteToken
+$ python3 -B laneb/variants.py 0x3b50bc0
+0 registerToken
+1 registerToken2
+2 userGenesis
+3 genesis
+4 registerSpot
+5 registerHyperliquidity
+6 requestEvmContract
+7 setFullName
+8 setTokenAnnotation
+9 setDeployerTradingFeeShare
+10 setDeployerLabel
+11 enableFreezePrivilege
+12 freezeUser
+13 revokeFreezePrivilege
+14 enableQuoteToken
+15 disableQuoteToken

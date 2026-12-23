@@ -20,6 +20,10 @@ reproduced. The issue found during triage was that the forwarder registry test
 required placed-byte credit forbidden by rule (g). It now requires the original
 compiler sources and relocation masks. Wave 1's original evidence is preserved.
 
+Update: the registry has since made the Wave 1 placed bodies active again and keeps
+each compiler row as `prior_candidate`. The registry test checks both, so the 119 B
+reduction above describes this packet's comparison, not the current registry credit.
+
 | Node #115 ELF VA | Length | Raw equal | Relocations |
 | --- | ---: | ---: | ---: |
 | 0x174d2a0 | 94 | 86 | 2 |

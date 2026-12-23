@@ -14,6 +14,7 @@
 //! and, for the recorder, `.../ledger-recorder-emulation/`.
 
 mod epoch;
+pub use epoch::withdrawal_signer_image;
 
 use std::fmt;
 
@@ -691,5 +692,28 @@ impl FreshWithdrawalState {
         record_decision(input, amount, exchange, result, sink)
             .map_err(crate::state::WithdrawalLookupError::Entry)?;
         Ok(step)
+    }
+}
+
+/// Materialize the action return from a fresh finalization. Supply the
+/// initialized pre-call state scratch (rsp+0x50 at 0x2c02e38) separately
+/// from the caller's output. Inactive bytes have no semantic value.
+pub fn write_finalization_result(
+    result: &Result<crate::raw_signature_tracker::VoteStep, crate::state::WithdrawalLookupError>,
+    mut state_scratch: [u8; 112],
+    output: &mut [u8; 112],
+) {
+    use crate::state::WithdrawalLookupError;
+    match result {
+        Ok(_) => output[..2].copy_from_slice(&BRIDGE2_OK_DISCRIMINANT.to_le_bytes()),
+        // The outer amount check returns before the state call.
+        Err(error @ WithdrawalLookupError::Entry(WithdrawalEntryError::AmountOutOfRange(_))) => {
+            error.write_result(output);
+        }
+        Err(error) => {
+            // Even a two-byte request miss is copied in full at 0x2c02fa9.
+            error.write_result(&mut state_scratch);
+            *output = state_scratch;
+        }
     }
 }

@@ -388,10 +388,11 @@ def _load_require():
 class RequireExactTests(_ut.TestCase):
     def test_require_exact(self):
         ns = _load_require()
-        for args in [(bytearray(b'ab'), [], 0x1000, b'a'), (b'ab', [], True, b'a'), (b'ab', [], 0x1000, bytearray(b'a')), (b'ab', [], 0x1000, b''), (b'ab', [], 0x1000, '61')]:
+        for args in [('ab', [], 0x1000, b'a'), (b'ab', [], True, b'a'), (b'ab', [], 0x1000, bytearray(b'a')), (b'ab', [], 0x1000, b''), (b'ab', [], 0x1000, '61')]:
             with self.assertRaisesRegex(ValueError, "exact"):
                 ns["require"](*args)
         self.assertEqual(ns['require'](b'ab', [], 0x1000, b'a'), b'a')
+        self.assertEqual(ns['require'](bytearray(b'ab'), [], 0x1000, b'a'), b'a')
 
 
 

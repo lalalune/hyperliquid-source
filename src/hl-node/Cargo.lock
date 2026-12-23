@@ -475,6 +475,8 @@ name = "info-api"
 version = "0.1.0"
 dependencies = [
  "global-constants",
+ "node115-checkpoint-clock-text",
+ "node115-date-time-display",
  "node115-json-error-position",
  "node115-json-string-scanner",
  "node115-replica-response-json",
@@ -1900,6 +1902,9 @@ version = "0.1.0"
 [[package]]
 name = "node115-restart-delay"
 version = "0.1.0"
+dependencies = [
+ "node115-restart-threshold",
+]
 
 [[package]]
 name = "node115-restart-threshold"

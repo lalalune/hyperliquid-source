@@ -12,6 +12,32 @@ only; which parent trait or concrete type each body serves was
 left open. This packet answers that, body by body, and marks
 what the binary cannot answer.
 
+## Corrections (2026-12-23)
+
+The first version of this packet recorded values that the pinned
+binary contradicts. Each was re-read from the disassembly of
+a6e2897c... and the generator now checks it against the bytes:
+
+- `returns_vtable` was 0x63f8f58 for all six field accessors. That
+  holds only for 0x63fa140; the other five return their own codegen
+  unit's copy of the io-error vtable (table below). Likewise, only the
+  0x63f9240 and 0x63f9150 enum accessors return 0x63f8f58/0x63f8fd0;
+  the other six bodies return other copies of both vtables.
+- All 14 store sites and 3 clone sites were wrong: most lay outside
+  their function and none was the load of the vtable. They are now the
+  `lea` sites, equal to the ones in RE-005-node115-shared-debug-vtables.
+- The described store and clone behaviour (a 16-byte MOVAPS store, a
+  pair returned in rax:rdx, 0x2ccaaf0 lacking the cleanup) is not in
+  the code. The bodies are described anew below.
+- The four construction xrefs do not exist: none of those addresses
+  references 0x6444b60 or 0x6444980, 0x3f8bba0 is not a function start,
+  and no tokio-openssl source path occurs in the binary.
+- The parents have no separate method at +0x58; the first six-method
+  group starts there. The parents are also not unnamed: their Debug
+  slot leads to the vendored anyhow crate. And they do not hold the io
+  error themselves; the accessor belongs to another box vtable.
+- The +0x38 TypeId writer 0x14c5950 is not shared with any parent.
+
 ## Findings
 
 ### The shared parent layout is std::error::Error
@@ -42,12 +68,20 @@ Error-family vtables (next sections).
 
 Both types wrap the same tagged word: word
 0x8000000000000000 → the value at +8 is an io error (returned
-with the extended io vtable 0x63f8f58); word
+with an extended io vtable); word
 0x8000000000000001 → None; a small/pointer word → the value at
-+0 is an ErrorStack (vtable 0x63f8fd0, itself pinned here as a
-leaf error: its source/cause slots are the shared 3-byte None
++0 is an ErrorStack (vtable 0x63f8fd0 or a copy, itself pinned here
+as a leaf error: its source/cause slots are the shared 3-byte None
 body 0x14c5840, its Debug writes "ErrorStack(", its Display
-writes "OpenSSL error" / ", ").
+writes "OpenSSL error" / ", "). The vtable copies each body returns:
+
+| parent | source() returns io / ErrorStack | cause() returns io / ErrorStack |
+| --- | --- | --- |
+| 0x63f9150 | 0x63f8f58 / 0x63f8fd0 | 0x63f8f58 / 0x63f8fd0 |
+| 0x63f9240 | 0x63f8f58 / 0x63f8fd0 | 0x63f8f58 / 0x63f8fd0 |
+| 0x640e648 | 0x640e4e0 / 0x640e558 | 0x640d678 / 0x640d6f0 |
+| 0x644e7f8 | 0x644e600 / 0x644e678 | 0x644e600 / 0x644e678 |
+| 0x64c7438 | 0x64c74f0 / 0x64c7568 | 0x64c7348 / 0x64c73c0 |
 
 - **openssl::ssl::Error** (32-byte Self; vtables 0x63f9150 and
   0x64c7438). Debug bodies 0x14cafa0 / 0x5d01740 write the
@@ -70,79 +104,90 @@ writes "OpenSSL error" / ", ").
   0x640e648 instance, z_vendor/tokio-native-tls/src/lib.rs
   (line 124).
 
-### The six field-accessor parents are one Error-subtrait
+### The six field-accessor parents are anyhow error-box vtables
 
 Each of the six vtables (0x6444b60, 0x64845c0, 0x6494f80,
 0x6496a80, 0x649e3f0, 0x63fa140; Self sizes 64/80/72/72/64/64)
-is the dyn vtable of one concrete type implementing a single
-trait that extends Error: the Error vtable above forms the
-prefix, one own method follows at +0x58, and the rest of the
-vtable is K identical six-method groups (K = 8, 4, 2, 4, 7, 15
-respectively — the extent is always 0x58 + K·0x30). In each
-group, in slot order:
+has the Error layout above up to +0x50. Its Debug slot is a 6-byte
+jump through .got cell 0x64dfc18 to 0x14566a0, the body that loads
+the panic Locations z_vendor/anyhow/src/fmt.rs:54 and
+error.rs:939, so Self is that crate's error box. From +0x58 on,
+K identical six-method groups follow (K = 8, 4, 2, 4, 7, 15
+respectively — the extent is always 0x58 + K·0x30), one per boxed
+payload type. In each group, in slot order:
 
-1. a field accessor returning a sub-object as a trait object
-   (the census's field accessors are the instances of this slot
-   whose per-group vtable is the extended io vtable: they
-   return (self+0x38, 0x63f8f58) — all six types store the same
-   io::Error field at +0x38),
-2. a pair return (self, per-group sibling vtable),
-3. a 33-byte keyed lookup: byte-compare a 16-byte key against
+1. a 62–183-byte worker body (drop glue),
+2. a field accessor returning (self+0x38, the payload's own
+   vtable); the census's field accessors are the instances of this
+   slot whose payload is the io error,
+3. a pair return (self, the box vtable for that payload),
+4. a 33-byte keyed lookup: byte-compare a 16-byte key against
    a per-group constant; return self+0x38 on equality, null
    otherwise,
-4. a 72–141-byte worker body (drop glue: conditional inner
+5. a 72–141-byte worker body (drop glue: conditional inner
    drop, then free through the shared dealloc slot),
-5. a 3-byte body returning 0,
-6. a second worker body of the same glue shape.
+6. a 3-byte body returning 0.
+
+The io group of each parent, and the group that returns the parent
+itself, are different ones:
+
+| parent | io group (accessor slot) | accessor returns | io group's box vtable (64 bytes) | parent's own group |
+| --- | --- | --- | --- | --- |
+| 0x6444b60 | 3 (+0xf0) | 0x64445c0 | 0x6444890 | 6 |
+| 0x64845c0 | 3 (+0xf0) | 0x64842f0 | 0x6484548 | 1 |
+| 0x6494f80 | 1 (+0x90) | 0x6494e90 | 0x6494f08 | 0 |
+| 0x6496a80 | 3 (+0xf0) | 0x6496828 | 0x6496a08 | 0 |
+| 0x649e3f0 | 3 (+0xf0) | 0x649e030 | 0x649e300 | 4 |
+| 0x63fa140 | 11 (+0x270) | 0x63f8f58 | 0x63f9c18 | 9 |
+
+So the six vtables are the parents of the accessors only by
+position (the groups directly follow them in .data.rel.ro); the io
+error at +0x38 lives in the box whose vtable the io group returns.
 
 The Debug/Display slots of these vtables are delegation shims
 (load Self's first word, call through [word+8], then
 tail-dispatch on the third argument's vtable): the wrappers
-forward their Error formatting to an inner object. Xrefs place
-the family in the vendored HTTP/TLS client stack: the
-pair-store body 0x2e7db50 (panic Locations in socket2 and the
-hyper-fork HTTP connect code) and the pair-store body
-0x2e86150 both construct the 0x6444b60 trait object, and the
-sibling vtable 0x6444980 (same shim prefix, 80-byte Self) is
-constructed in a body whose panic Location is
-z_vendor/tokio-openssl/src/lib.rs:752.
+forward their Error formatting to an inner object. A full .text scan
+finds one rip-relative reference to each of the six vtables: the
+pair-return body of its own group (`xref_evidence`).
 
 ### The store and clone bodies
 
-The seven pair-store bodies are large functions (234–3229
-bytes). At each census site the stored pair is produced in
-rax:rdx and written with one 16-byte MOVAPS store; in six of
-the seven bodies the surrounding stream also frees a previous
-pair's contents through the shared dealloc slot — i.e. these
-are assignment sites that replace a held error trait object
-(the seventh site, in body 0x2ccaaf0, has no such cleanup in
-the pinned window). Two of the bodies (0x2e7db50, 0x2e86150)
-additionally construct field-parent trait objects (above).
-The three pair-clone bodies (215–224 bytes) take the
-destination pair slot and the source pair among their first
-arguments and produce a fresh (data, vtable) pair, consumed
-in rax:rdx at each census call site — the clone path of the
-same held-error representation.
+Each census site is a `lea rax,[io vtable]` followed by one 8-byte
+move that stores it; records.json pins the vtable copy per body.
+
+Six of the seven pair-store bodies (234–269 bytes; all but
+0x2e7db50) are one template: box the io error passed in rsi, drop
+and free the (data, vtable) pair already held at rdi when it is
+non-null, then write the new pair there. The second site of each is
+the same write on the unwind path. The seventh, 0x2e7db50 (3229
+bytes, hyper-fork HTTP connect), builds a failed result with a
+message ("tcp open error", "tcp set_nonblocking error" or "tcp bind
+local error"), the boxed io error and the vtable at +0x20 of its out
+pointer, and frees no previous pair.
+
+The three "pair-clone" bodies (215–224 bytes) clone no pair: they
+copy the byte string (rsi, rdx) into a new allocation, box the io
+error passed in rcx, and write string pointer, length, boxed error
+and vtable to the 32-byte out pointer in rdi.
 
 ## Boundary
 
-- The Error-subtrait behind the six field-accessor parents is
-  not named anywhere in the binary: no string or panic
-  Location names it, and its method bodies are generic glue.
-  Its layout, group structure and construction neighbourhood
-  are pinned; its source-level name is not recoverable.
+- The payload type behind each of the six field-accessor parents is
+  not named here; only the box (vendored anyhow), the group layout
+  and the io group are pinned.
 - For the native-tls enum parents, which named variant owns
   the small-word source() arm is not asserted: the Debug jump
   table maps the small-word arm to Ssl (formatting +0x20)
   while the accessor returns the word at +0 as an ErrorStack.
   The observed word→pair mapping itself is pinned.
 - The pair-store/pair-clone bodies carry no panic Location of
-  their own except 0x2e7db50; their shapes and xref facts are
+  their own except 0x2e7db50; their stores and vtables are
   pinned, their source-level identities are not.
-- Three slot bodies are shared between the io vtables of
-  PR #3141 and these parents (the +0x38 TypeId writer
-  0x14c5950, the +0x40 description body 0x14c5750, the +0x50
-  provide body 0x14c58a0). They appear here only as slot-role
+- Two slot bodies are shared between the io vtable 0x63f8f58 of
+  PR #3141 and the parents of the same codegen unit (the +0x40
+  description body 0x14c5750 and the +0x50 provide body 0x14c58a0).
+  They appear here only as slot-role
   evidence for the parents; the io-vtable census itself is
   PR #3141's subject and is not re-claimed.
 
@@ -157,7 +202,9 @@ body — the same machinery as the census packet.
 from the binary and `check` verifies the retained copy; the
 generator asserts the sibling rule, the description string,
 the type-id body shapes and per-type constancy, the field
-accessor shape and the group stride for every parent it
-records. `tests/test_accessor_parents.py` re-runs the full
+and enum accessor bodies with the vtables they return, the group
+shape, and the vtable load and store at every store and clone site.
+The uniqueness of the xrefs was measured by a separate scan and is
+not re-run by the generator. `tests/test_accessor_parents.py` re-runs the full
 analysis and compares it against the retained records.
 frames.txt indexes the disassembly excerpts in this directory.

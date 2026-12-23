@@ -1,0 +1,107 @@
+RE-002 #11388 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7 0.33
+2a21c84 4c8baed8030000       mov r13, qword ptr [rsi + 0x3d8]
+2a21c8b 498d7d10             lea rdi, [r13 + 0x10]
+2a21c8f 488d053d07befd       lea rax, [rip - 0x241f8c3]
+2a21c96 4889842468010000     mov qword ptr [rsp + 0x168], rax
+2a21c9e 48c78424700100000f000000 mov qword ptr [rsp + 0x170], 0xf
+2a21caa 48c784246001000000000000 mov qword ptr [rsp + 0x160], 0
+2a21cb6 498d8d40010000       lea rcx, [r13 + 0x140]
+2a21cbd 48898c2408010000     mov qword ptr [rsp + 0x108], rcx
+2a21cc5 4180bd6001000000     cmp byte ptr [r13 + 0x160], 0
+2a21ccd 7456                 je 0x2a21d25
+2a21ccf 488d05152da1fd       lea rax, [rip - 0x25ed2eb]
+2a21cd6 4889842410010000     mov qword ptr [rsp + 0x110], rax
+2a21cde 48c784241801000016000000 mov qword ptr [rsp + 0x118], 0x16
+2a21cea c7842420010000c6010000 mov dword ptr [rsp + 0x120], 0x1c6
+2a21cf5 49c7c780eeffff       mov r15, 0xffffffffffffee80
+2a21cfc 644c8b242500000000   mov r12, qword ptr fs:[0]
+2a21d05 4d01fc               add r12, r15
+2a21d08 64410fb64720         movzx eax, byte ptr fs:[r15 + 0x20]
+2a21d0e 83f801               cmp eax, 1
+2a21d11 7446                 je 0x2a21d59
+2a21d13 83f802               cmp eax, 2
+2a21d16 751f                 jne 0x2a21d37
+2a21d18 488d3dd11fa203       lea rdi, [rip + 0x3a21fd1]
+2a21d1f ff1583ecab03         call qword ptr [rip + 0x3abec83]
+2a21d25 488db42460010000     lea rsi, [rsp + 0x160]
+2a21d2d e82ece0100           call 0x2a3eb60
+2a21d32 e94c070000           jmp 0x2a22483
+RELA 0x6443cf0 8 0x438966
+RELA 0x64df6b8 8 0x1680e80
+RELA 0x64e09a8 8 0x5c9d1c0
+RELA 0x64e1838 8 0x5ca9930
+RELA 0x64e1f30 8 0x5c826c0
+RELA 0x64ec5d8 8 0x5c78380
+00000000000000004f00000000000000df01000019000000 b'/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs'
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o ed7c4fbd4b8f6874e87861bbd8c887d53a71384bad51eb78e2e0bc157ff9e87b
+core-120cbae4e86ec454.core.c1f1a4ba060b9bfa-cgu.0.rcgu.o d9de26ab4919f58f58b75e9030a0d3fe3e5e9a249cdb79aa9cfd1ab639b29cba
+0xfe271c 1800000048b833009caacb042f00000000 _RNvNtNtCsjrHSEGnQ3l9_3std6thread5local18panic_access_error 47 47 554889e54883ec204889fa488d45ff488945e8488b0500000000488945f0488d3d00000000488d75e8ff1500000000
+5c9d1c0 55                   push rbp
+5c9d1c1 4889e5               mov rbp, rsp
+5c9d1c4 4883ec20             sub rsp, 0x20
+5c9d1c8 4889fa               mov rdx, rdi
+5c9d1cb 488d45ff             lea rax, [rbp - 1]
+5c9d1cf 488945e8             mov qword ptr [rbp - 0x18], rax
+5c9d1d3 488b055e468400       mov rax, qword ptr [rip + 0x84465e]
+5c9d1da 488945f0             mov qword ptr [rbp - 0x10], rax
+5c9d1de 488d3d0b907afa       lea rdi, [rip - 0x5856ff5]
+5c9d1e5 488d75e8             lea rsi, [rbp - 0x18]
+5c9d1e9 ff15c9248400         call qword ptr [rip + 0x8424c9]
+0x16 9 _RNvXs_NtNtCsjrHSEGnQ3l9_3std6thread5localNtB4_11AccessErrorNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt -4 0x64e1838
+0x21 2 .Lanon.eb89d4395b0ead844ef0b45b8b54da85.435 -4 0x4461f0
+b'Hcannot access a Thread Local Storage value during or after destruction: \xc0\x00'
+0x2b 9 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt -4 0x64df6b8
+placed 554889e54883ec204889fa488d45ff488945e8488b055e468400488945f0488d3d0b907afa488d75e8ff15c9248400
+rejected altered displacement
+0x5c9d1ef cc int3 outside FDE
+0xcc3104 1800000030c2010074dd9b002c00000000 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt 44 44 554889e54883ec3048897df0488975f8488d45f0488945d8488955e066c745e80100488d7dd8ff1500000000
+1680e80 55                   push rbp
+1680e81 4889e5               mov rbp, rsp
+1680e84 4883ec30             sub rsp, 0x30
+1680e88 48897df0             mov qword ptr [rbp - 0x10], rdi
+1680e8c 488975f8             mov qword ptr [rbp - 8], rsi
+1680e90 488d45f0             lea rax, [rbp - 0x10]
+1680e94 488945d8             mov qword ptr [rbp - 0x28], rax
+1680e98 488955e0             mov qword ptr [rbp - 0x20], rdx
+1680e9c 66c745e80100         mov word ptr [rbp - 0x18], 1
+1680ea2 488d7dd8             lea rdi, [rbp - 0x28]
+1680ea6 ff158410e604         call qword ptr [rip + 0x4e61084]
+0x28 9 _RNvCsfLfy6EI15iL_7___rustc17rust_begin_unwind -4 0x64e1f30
+placed 554889e54883ec3048897df0488975f8488d45f0488945d8488955e066c745e80100488d7dd8ff158410e604
+rejected altered displacement
+0x1680eac cc int3 outside FDE
+0xfe1888 18000000b4a93300300eca041d00000000 _RNvCsfLfy6EI15iL_7___rustc17rust_begin_unwind 29 29 554889e54883ec200f10070f1145e848897df8488d7de8ff1500000000
+5c826c0 55                   push rbp
+5c826c1 4889e5               mov rbp, rsp
+5c826c4 4883ec20             sub rsp, 0x20
+5c826c8 0f1007               movups xmm0, xmmword ptr [rdi]
+5c826cb 0f1145e8             movups xmmword ptr [rbp - 0x18], xmm0
+5c826cf 48897df8             mov qword ptr [rbp - 8], rdi
+5c826d3 488d7de8             lea rdi, [rbp - 0x18]
+5c826d7 ff15fb9e8600         call qword ptr [rip + 0x869efb]
+0x19 9 _RINvNtNtCsjrHSEGnQ3l9_3std3sys9backtrace26___rust_end_short_backtraceNCNvNtB6_9panicking13panic_handler0zEB6_ -4 0x64ec5d8
+placed 554889e54883ec200f10070f1145e848897df8488d7de8ff15fb9e8600
+rejected altered displacement
+0x5c826dd cc int3 outside FDE
+0xfe3294 10000000c0c333009466cc041900000000 _RNvXs_NtNtCsjrHSEGnQ3l9_3std6thread5localNtB4_11AccessErrorNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt 50 25 554889e5534883ec18488d1500000000488d5de8b90b0000004889dfff15000000004889dfff15000000004883c4185b5dc3
+5ca9930 488b3e               mov rdi, qword ptr [rsi]
+5ca9933 488b4608             mov rax, qword ptr [rsi + 8]
+5ca9937 488b4018             mov rax, qword ptr [rax + 0x18]
+5ca993b 488d35ca09cafa       lea rsi, [rip - 0x535f636]
+5ca9942 ba0b000000           mov edx, 0xb
+5ca9947 ffe0                 jmp rax
+extent mismatch, target string AccessError
+rejected reader instead of panic
+0x2a21d2d rdi <- 0x2a21c8b 0x2a21d1f
+rejected unpruned RDI
+0x2a21d2d rdi <- 0x2a21c8b
+0x2a21c8b r13 <- 0x2a21c84
+0x2a22463 rdi <- 0x2a22460
+normal reader base = [entry RSI + 0x3d8] + 16
