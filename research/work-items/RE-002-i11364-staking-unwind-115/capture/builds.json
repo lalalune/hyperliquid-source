@@ -446,5 +446,22 @@
    "research/work-items/RE-001-node115-action-tracker-writers/build.sh",
    "work/su-atw"
   ]
+ ],
+ "RE-008-node115-staking-identity-batch-21 take-may-unwind": [
+  [
+   "python3",
+   "research/work-items/RE-002-i11364-staking-unwind-115/capture/variant_b21.py",
+   "apply"
+  ],
+  [
+   "python3",
+   "-B",
+   "research/work-items/RE-008-node115-staking-identity-batch-21/verify.py"
+  ],
+  [
+   "python3",
+   "research/work-items/RE-002-i11364-staking-unwind-115/capture/variant_b21.py",
+   "restore"
+  ]
  ]
 }
