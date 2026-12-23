@@ -76,6 +76,16 @@ class Case:
 
 # ---------------------------------------------------------------- the written rule list
 
+
+def _pinned(name, expected):
+    # MONTHS/WEEKDAYS/LONG_MONTHS are the scan name tables
+    # and I64_MAX the number/nanosecond ceiling: dropped,
+    # Sep/sun spelled invalid, September crashed raw, or
+    # every scanned number spelled out of range.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 class Spec:
     """Chrono scan rules. `mutants` names deliberate mistakes; the empty set is the claim under test."""
 
@@ -107,6 +117,7 @@ class Spec:
 
     def number(self, case):
         _require_fields('I64_MAX', 'INVALID', 'OUT_OF_RANGE', 'TOO_SHORT')
+        _pinned('I64_MAX', 9223372036854775807)
         data, low, high = case.data, case.a, case.b
         size = len(data)
         if low > high:
@@ -139,6 +150,7 @@ class Spec:
 
     def nano(self, case):
         _require_fields('I64_MAX', 'INVALID', 'OUT_OF_RANGE', 'TOO_SHORT')
+        _pinned('I64_MAX', 9223372036854775807)
         data, digits = case.data, case.a
         size = len(data)
         if size < digits:
@@ -168,6 +180,7 @@ class Spec:
 
     def month(self, case):
         _require_fields('INVALID', 'MONTHS', 'TOO_SHORT')
+        _pinned('MONTHS', ('jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'))
         data = case.data
         if len(data) < 3:
             return self.err(TOO_SHORT)
@@ -180,6 +193,7 @@ class Spec:
 
     def weekday(self, case):
         _require_fields('INVALID', 'TOO_SHORT', 'WEEKDAYS')
+        _pinned('WEEKDAYS', ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'))
         data = case.data
         if len(data) < 3:
             return self.pack((0, 1, TOO_SHORT), (0x10, 1, 7))
@@ -192,6 +206,7 @@ class Spec:
 
     def long_month(self, case):
         _require_fields('LONG_MONTHS')
+        _pinned('LONG_MONTHS', ('january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'))
         data = case.data
         short = self.month(case)
         if short[0] == "panic" or short[1][0:8] == bytes(8):
