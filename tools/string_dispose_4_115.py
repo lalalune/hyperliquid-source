@@ -149,6 +149,14 @@ def dispose_record_strings(record):
         pointer = _field(field, "pointer", "StringField")
         if type(pointer) is not str or not pointer:
             raise ValueError("pointer must be a non-empty exact string")
+        try:
+            pointer.encode("utf-8")
+        except UnicodeEncodeError:
+            # A lone surrogate pointer token passed the exact-str
+            # check and was recorded as a freed buffer in text
+            # that cannot be written as UTF-8. Inline pointers
+            # stay unread, as the routine leaves them.
+            raise ValueError("pointer must be exact UTF-8 text")
         capacity = _field(field, "capacity", "StringField")
         plan.append((pointer,
                      (_qword("capacity", capacity) + 1) & MASK64))
