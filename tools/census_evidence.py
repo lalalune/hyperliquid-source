@@ -102,6 +102,18 @@ def _reject_constant(name):
     raise ValueError(f'{name} is not JSON')
 
 
+def _finite_float(text):
+    # An overflowing literal such as 1e999 is valid JSON syntax but
+    # decodes to inf, smuggling the same non-finite value past
+    # _reject_constant into a window row _check_row does not inspect.
+    from math import isfinite
+
+    value = float(text)
+    if not isfinite(value):
+        raise ValueError(f'{text} is not a finite JSON number')
+    return value
+
+
 def _is_digest(value):
     return (isinstance(value, str) and len(value) == 64
             and all(ch in '0123456789abcdef' for ch in value))
@@ -159,7 +171,8 @@ def _windows(root, registry):
             raise ValueError(f'missing census registry shard: {shard}')
         try:
             data = loads(path.read_bytes(), object_pairs_hook=_unique_object,
-                         parse_constant=_reject_constant)
+                         parse_constant=_reject_constant,
+                         parse_float=_finite_float)
         except ValueError as error:
             raise ValueError(f'invalid census registry shard {shard}: {error}') from None
         if not isinstance(data, dict) or not isinstance(data.get('windows'), list):

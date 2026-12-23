@@ -55,6 +55,10 @@ class CensusReaderTests(unittest.TestCase):
             'schema_version': 1, 'windows': [window('mine-40', 0x40, 0x50)]})
         registry = self.registry([window('mine-10', 0x10, 0x20)], [overlap, own])
         self.assertEqual(self.extents(registry), {(0x40, 0x50): DIGEST})
+        finite = self.shard('research/shard-c.json',
+                            '{"schema_version": 1, "windows": [],'
+                            ' "score": 1.5}')
+        self.assertEqual(self.extents(self.registry(shards=[finite])), {})
 
     def test_malformed_shards_are_refused(self):
         cases = {
@@ -69,6 +73,14 @@ class CensusReaderTests(unittest.TestCase):
             'missing schema': {'windows': []},
             'nested shards': {'schema_version': 1, 'windows': [],
                               'shards': ['research/inner.json']},
+            # 1e999 is valid JSON syntax but decodes to inf, bypassing
+            # the NaN/Infinity constant refusal in an uninspected field.
+            'overflowing number': (
+                '{"schema_version": 1, "windows": [%s]}'
+                % json.dumps(window('mine-10', 0x10, 0x20)).replace(
+                    '}', ', "score": 1e999}')),
+            'negative overflowing number': (
+                '{"schema_version": 1, "windows": [], "score": -1e999}'),
         }
         for name, payload in cases.items():
             with self.subTest(name=name):
