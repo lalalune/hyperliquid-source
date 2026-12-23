@@ -494,6 +494,13 @@ def render(result):
 
 
 def generate(binary=TARGET, output=PACKET):
+    if not isinstance(binary, Path) or not isinstance(output, Path) or not str(binary) or not str(output):
+        raise ValueError("generate requires exact binary/output paths")
+    try:
+        str(binary).encode("utf-8")
+        str(output).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("generate requires exact binary/output paths")
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:
@@ -507,6 +514,14 @@ def generate(binary=TARGET, output=PACKET):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise ValueError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, default=PACKET)
     parser.add_argument('--check', action='store_true')
