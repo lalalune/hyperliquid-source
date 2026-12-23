@@ -394,6 +394,41 @@ class Surrogate0445Test(unittest.TestCase):
         self.assertEqual(tool.pattern(0, 3), bytes((7, 20, 33)))
 
 
+
+class Surrogate1445Test(unittest.TestCase):
+    def test_refuses_malformed_input_1445(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(tool.EvidenceError, "analyse"):
+            tool.analyse(None, -1, 1)
+        with self.assertRaisesRegex(tool.EvidenceError, "analyse"):
+            tool.analyse(None, True, 1)
+        with self.assertRaisesRegex(tool.EvidenceError, "analyse"):
+            tool.analyse(None, '\ud800', 1)
+        with self.assertRaisesRegex(tool.EvidenceError, "analyse"):
+            tool.analyse(None, 0, 0)
+        with self.assertRaisesRegex(tool.EvidenceError, "analyse"):
+            tool.analyse(None, 0, -1)
+        with self.assertRaisesRegex(tool.EvidenceError, "build"):
+            tool.build(None, 0, 1, 0)
+        with self.assertRaisesRegex(tool.EvidenceError, "build"):
+            tool.build(None, 0, 1, -1)
+        with self.assertRaisesRegex(tool.EvidenceError, "build"):
+            tool.build(None, 0, 1, '\ud800')
+        with self.assertRaisesRegex(tool.EvidenceError, "main"):
+            tool.main(['\ud800'])
+        with self.assertRaisesRegex(tool.EvidenceError, "main"):
+            tool.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(tool.EvidenceError, "main"):
+            tool.main(['--out', ''])
+        with self.assertRaisesRegex(tool.EvidenceError, "main"):
+            tool.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            tool.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        with self.assertRaisesRegex(tool.EvidenceError, "main"):
+            tool.main(['--out', 'out', '--cases', '\ud800'])
 if __name__ == "__main__":
     unittest.main(argv=[sys.argv[0]])
 
