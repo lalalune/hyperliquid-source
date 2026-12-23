@@ -84,5 +84,52 @@ class ClassifyExactTypeTests(unittest.TestCase):
                     subject.classify(10, duplicate, blocked)
 
 
+class VerifyExactTypeTests(unittest.TestCase):
+    """No materialized node115 needed: exact-type gates run first."""
+
+    def _window_buffer(self):
+        size = max(
+            offset + len(bytes.fromhex(hex_))
+            for _, offset, hex_ in subject.WINDOWS
+        )
+        buf = bytearray(size)
+        for _, offset, hex_ in subject.WINDOWS:
+            window = bytes.fromhex(hex_)
+            buf[offset : offset + len(window)] = window
+        return buf
+
+    def test_verify_windows_requires_exact_bytes(self):
+        buf = self._window_buffer()
+        subject.verify_windows(bytes(buf))
+        for bad in (buf, memoryview(bytes(buf))):
+            with self.subTest(type=type(bad).__name__):
+                with self.assertRaisesRegex(ValueError, "exact bytes"):
+                    subject.verify_windows(bad)
+
+    def test_verify_binary_requires_exact_bytes_and_digest(self):
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            subject.verify_binary(bytearray(subject.TARGET_SIZE))
+
+        class LyingDigest(str):
+            def __eq__(self, other):
+                return True
+
+            def __ne__(self, other):
+                return False
+
+            __hash__ = str.__hash__
+
+        with self.assertRaisesRegex(ValueError, "exact string"):
+            subject.verify_binary(
+                bytes(subject.TARGET_SIZE), LyingDigest("0" * 64)
+            )
+
+    def test_verify_vectors_requires_exact_string(self):
+        for bad in (b"length\tduplicate\n", None, 14):
+            with self.subTest(vectors=bad):
+                with self.assertRaisesRegex(ValueError, "exact string"):
+                    subject.verify_vectors(bad)
+
+
 if __name__ == "__main__":
     unittest.main()
