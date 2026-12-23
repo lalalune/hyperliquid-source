@@ -64,6 +64,18 @@ EIP712_TYPE = ('HyperliquidTransaction:SendToEvmWithData('
                'string address_encoding,uint32 destination_chain_id,uint64 gas_limit,bytes data,uint64 nonce)')
 
 
+
+def _pinned(name, expected):
+    # TARGET_SIZE/TARGET_SHA256 are the node identity,
+    # EXPECTED_FDES/TEXT_WITNESSES/RODATA_WITNESSES
+    # the pinned evidence census and EIP712_TYPE the
+    # typed-data schema: rebound, the size check
+    # spelled another target, the census verified
+    # nothing, or the schema check spelled empty.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 def require(condition, message):
     if type(condition) is not bool or type(message) is not str:
         raise ValueError('require requires exact bool condition and str message')
@@ -112,6 +124,12 @@ def read_at(data, section, va, size):
 def extract(data, *, expected_digest=TARGET_SHA256):
     if type(data) is not bytes or (expected_digest is not None and type(expected_digest) is not str):
         raise ValueError('extract requires exact bytes data and str expected_digest')
+    _pinned('TARGET_SIZE', 105896032)
+    _pinned('TARGET_SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('EXPECTED_FDES', {37809904: 37810794, 38109376: 38109483, 71487488: 71488640, 71468320: 71471284, 71516048: 71516959, 74345776: 74346360})
+    _pinned('TEXT_WITNESSES', {37810565: '4d8b4424504d8b4c2458488d1584e41dfe488d7c2408b9140000004c89f6e868a00400', 37810699: '498d542460488d7c24084c89f6e8a38e0400', 45935929: '4883c608', 45936030: 'e84d0184ff', 57423510: '4883c6084c8934240fb6d2488d7c24204989cd4d89c44d89cfff159357e202', 38109376: '41574156534889d3807e0b007429488d05832000feba040000004989fe4889f74989f74889c6e8650619004c89fe4c89f74883f8027519488d154f9619feb90b0000004989d85b415e415fe9a035e1ff48b9000000000000008048890f48894708488957105b415e415fc3', 71487865: '498b442460498b542468498d742478498b4c2470488d7c2450ff10', 71487892: '0f104424500f104c24600f118c24280100000f11842418010000', 71488266: '488bb424d0010000488d7c2450488d9424b8000000e80c9a2b00', 74345796: '488d7c24604889d6e83fd2d4ff', 71516064: '4989f6', 71516399: '4c89f6ff1580680b02', 71468337: '4989f7', 71469490: '498b4760498b5768498d7778498b4f70488dbc24a0010000ff10', 71469516: '4c8bac24a80100004c8ba424b00100004d85e47910', 71469618: '488b8424a0010000488dbc24b80100004c89ee4c89e2ff5020'})
+    _pinned('RODATA_WITNESSES', {6215194: b'destinationRecipientaddressEncoding', 6231885: b'UnvalidatedBridgeEpoch'})
+    _pinned('EIP712_TYPE', 'HyperliquidTransaction:SendToEvmWithData(string hyperliquidChain,address payload_multi_sig_user,address outer_signer,string token,string amount,string source_dex,string destination_recipient,string address_encoding,uint32 destination_chain_id,uint64 gas_limit,bytes data,uint64 nonce)')
     digest = hashlib.sha256(data).hexdigest()
     if expected_digest is not None:
         require(len(data) == TARGET_SIZE and digest == expected_digest,
