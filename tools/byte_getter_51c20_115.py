@@ -39,6 +39,18 @@ DEFAULT_OFFSET = 0x153
 INT32_MIN = -(2 ** 31)
 INT32_MAX = 2 ** 31 - 1
 
+def _pinned(name, expected):
+    # The offsets are the flag byte, the selector
+    # dword at +0x100, the vector begin/end at
+    # +0x1c8/+0x1d0 and the default byte at +0x153,
+    # and INT32_MIN/MAX the selector range: rebound,
+    # the returned byte was still spelled as read
+    # from the recorded layout and selector width.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 
 def _byte(value, label):
     # Exact int only: an int subclass masks through its own
@@ -70,6 +82,13 @@ class ByteSource:
 
     def __init__(self, flag, selector, vector=b"", default=0):
         _require_fields('_byte', '_selector')
+        _pinned('FLAG_OFFSET', 0x00)
+        _pinned('SELECTOR_OFFSET', 0x100)
+        _pinned('VECTOR_BEGIN_OFFSET', 0x1C8)
+        _pinned('VECTOR_END_OFFSET', 0x1D0)
+        _pinned('DEFAULT_OFFSET', 0x153)
+        _pinned('INT32_MIN', -(2 ** 31))
+        _pinned('INT32_MAX', 2 ** 31 - 1)
         flag = _byte(flag, "flag")
         selector = _selector(selector)
         # Exact bytes/bytearray only: a subclass can lie through
@@ -108,6 +127,13 @@ def byte_getter(source):
     # byte returned would not be a byte of the modelled object
     # (the same reason the fields and vector are exact above).
     _require_fields('ByteSource', '_byte', '_field', '_selector', '_vector_or_default')
+    _pinned('FLAG_OFFSET', 0x00)
+    _pinned('SELECTOR_OFFSET', 0x100)
+    _pinned('VECTOR_BEGIN_OFFSET', 0x1C8)
+    _pinned('VECTOR_END_OFFSET', 0x1D0)
+    _pinned('DEFAULT_OFFSET', 0x153)
+    _pinned('INT32_MIN', -(2 ** 31))
+    _pinned('INT32_MAX', 2 ** 31 - 1)
     if type(source) is not ByteSource:
         raise TypeError("source must be a ByteSource")
     # Re-read each field at native width on the arm that reads
