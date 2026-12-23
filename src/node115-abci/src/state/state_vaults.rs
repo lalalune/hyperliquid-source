@@ -26,9 +26,9 @@ pub fn decode_lockup_duration(bytes: &[u8]) -> Result<(f64, usize), GuardError> 
 
 use node115_checkpoint_clock_text::time_producer::DateTime;
 
-use super::state_guards::{Guard, decode};
+use super::state_guards::{Guard, body, decode};
 use super::state_maps::{UserMap, record};
-use super::state_records::{User, Value};
+use super::state_records::{User, Value, refuse_byte, utf8};
 use super::state_trackers::{Float, Seconds, UsdcNtl, amount, fields};
 
 // The projection requires the enclosing fields but only interprets the
@@ -42,6 +42,68 @@ impl Value for Skipped {
             cursor.skip()?;
         }
         Ok(Self)
+    }
+}
+
+impl Value for bool {
+    fn read(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<Self, GuardError> {
+        refuse_byte::<Self>(byte)?;
+        let (marker, token) = cursor.token()?;
+        match token {
+            Token::Bool(b) => Ok(b),
+            _ => Err(refuse(marker, token).into()),
+        }
+    }
+}
+
+/// The two literal variants of Vault.s at 0x2865780. Their meaning
+/// outside the checkpoint format remains open.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum VaultStatus {
+    #[default]
+    D,
+    U,
+}
+
+impl Value for VaultStatus {
+    fn read(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<Self, GuardError> {
+        refuse_byte::<Self>(byte)?;
+        let (mut marker, mut token) = cursor.token()?;
+        let wrapped = matches!(token, Token::Map);
+        if wrapped {
+            let count = cursor.map_len(marker)?;
+            if count != 1 {
+                return Err(ScalarError::LengthMismatch(count as u32).into());
+            }
+            (marker, token) = cursor.token()?;
+        }
+        let status = match token {
+            Token::Unsigned(0) => Self::D,
+            Token::Unsigned(1) => Self::U,
+            Token::Unsigned(n) => {
+                return Err(ScalarError::InvalidValue(Unexpected::Unsigned(n)).into());
+            }
+            Token::Str | Token::Bin => {
+                let bytes = body(cursor, marker)?;
+                if matches!(token, Token::Str) {
+                    utf8(bytes)?;
+                }
+                match bytes {
+                    b"D" => Self::D,
+                    b"U" => Self::U,
+                    _ => return Err(GuardError::UnknownVariant),
+                }
+            }
+            _ => return super::state_records::refuse(cursor, marker, token),
+        };
+        if wrapped {
+            match cursor.bytes.get(cursor.at) {
+                Some(0xc0) => cursor.at += 1,
+                Some(&other) => return Err(ScalarError::Marker(other).into()),
+                None => return Err(ScalarError::MarkerEof.into()),
+            }
+        }
+        Ok(status)
     }
 }
 
@@ -109,39 +171,41 @@ fields!(FollowerClocks {
     "ownership" => 0, "net_ledger_change" => 1, "vault_entry_time" => 2, "last_deposit_time" => 3
 ]);
 
-/// Lockup inputs from a single persisted Vault, including both user clocks
-/// and the original binary64 seconds at +0x78.
+/// Persisted balances, clocks and policy fields from one Vault.
+/// Bytes +0xb4..+0xb8 are the closed, allow, always-close and status
+/// fields. See RE-010-node115-vault-withdrawal/vault-policy.
+/// The relationship value remains opaque.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct VaultLockups {
-    _name: Skipped,
-    _description: Skipped,
+    pub name: String,
+    pub description: String,
     pub create_time: DateTime,
     pub vault_user: User,
     pub leader: User,
     pub user_states: UserMap<FollowerClocks>,
-    _commission: Skipped,
-    _closed: Skipped,
+    pub leader_commission: Float,
+    pub is_closed: bool,
     pub lockup_duration: Seconds,
-    _allowed: Skipped,
+    pub allow_deposits: bool,
     _relationship: Skipped,
-    _always_close: Skipped,
-    _status: Skipped,
+    pub always_close_on_withdraw: bool,
+    pub status: VaultStatus,
 }
 
 fields!(VaultLockups {
-    "name" _name: Skipped,
-    "description" _description: Skipped,
+    "name" name: String,
+    "description" description: String,
     "create_time" create_time: DateTime,
     "vault_user" vault_user: User,
     "leader" leader: User,
     "user_states" user_states: UserMap<FollowerClocks>,
-    "leader_commission" _commission: Skipped,
-    "is_closed" _closed: Skipped,
+    "leader_commission" leader_commission: Float,
+    "is_closed" is_closed: bool,
     "lockup_duration" lockup_duration: Seconds,
-    "allow_deposits" _allowed: Skipped = Skipped,
+    "allow_deposits" allow_deposits: bool = true,
     "relationship" _relationship: Skipped,
-    "always_close_on_withdraw" _always_close: Skipped = Skipped,
-    "s" _status: Skipped = Skipped,
+    "always_close_on_withdraw" always_close_on_withdraw: bool = false,
+    "s" status: VaultStatus = VaultStatus::D,
 } aliases ["pool_user" => 3]);
 
 /// Read the lockup projection of one map or array followed by any trailing
