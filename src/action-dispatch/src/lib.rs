@@ -18,6 +18,7 @@ mod class_transfer;
 pub mod classifier;
 pub mod digest_vote;
 pub mod dispatch;
+pub mod evm_pending;
 pub mod fees;
 pub mod force_epoch;
 pub mod gossip_bid;
