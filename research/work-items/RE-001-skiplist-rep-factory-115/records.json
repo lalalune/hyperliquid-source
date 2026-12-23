@@ -130,7 +130,7 @@
   },
   "huge_align": {
    "address": "0x605cfa0",
-   "rule": "0x1000 when value <= 0x1000 or value >= 0x1000 + 0x7ffff000, else value rounded up to a 16-byte boundary",
+   "rule": "0x1000 when value <= 0x1000, 0x80000000 when value >= 0x80000000, else value rounded up to a 16-byte boundary",
    "shared_value": "owner+0x78 and arena+0x870 both hold huge_align(*(owner+0x18))"
   },
   "stat_getter": {

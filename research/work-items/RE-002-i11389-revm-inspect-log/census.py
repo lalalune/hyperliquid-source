@@ -31,7 +31,6 @@ PREFIX = "node115-revm-inspect-log-"
 SHARD = "research/byte-windows/dep-revm-inspect-log.json"
 TARGETS = {
     0x4328F00: "7handler11inspect_log",
-    0x5ADF700: "7handler11inspect_log",
 }
 OPCODE = {}
 CRATE = {"revm_inspector": "revm-inspector (41.0.0)"}

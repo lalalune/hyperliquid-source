@@ -21,13 +21,13 @@ pub enum VoteGlobalAction {
     #[serde(rename = "k")]
     K_(bool),
     #[serde(rename = "l")]
-    L_(BTreeSet<u32>),
+    L_(BTreeSet<Asset>),
     #[serde(rename = "m")]
     M_(u64),
     #[serde(rename = "n")]
     N_(L1Map<Text, bool>),
     #[serde(rename = "o")]
-    O_(NonZeroU64),
+    O_(Nz),
     #[serde(rename = "p")]
     P_(L1Map<Text, bool>),
     #[serde(rename = "q")]
@@ -51,7 +51,7 @@ pub enum VoteGlobalAction {
     #[serde(rename = "z")]
     Z_(Text),
     A(User, bool),
-    B(User, Option<Unvalidated<u32>>),
+    B(User, Option<AssetWire>),
     C(User, bool),
     D(User, bool),
     E(bool),
@@ -75,15 +75,15 @@ pub enum VoteGlobalAction {
     },
     M(Broadcaster, bool),
     N {
-        s: Option<Unvalidated<NonZeroU64>>,
-        j: Option<Unvalidated<NonZeroU64>>,
+        s: Option<Unvalidated<Nz>>,
+        j: Option<Unvalidated<Nz>>,
     },
     O {
         a: CValidatorAction,
         c: CValidator,
     },
     P,
-    Q(Option<u64>),
+    Q(Option<Quantity>),
     R {
         o: Unvalidated<u64>,
         d: Decimal,
@@ -100,7 +100,7 @@ pub enum VoteGlobalAction {
     #[serde(rename = "aa")]
     Aa_(NodeIp, bool),
     #[serde(rename = "bb")]
-    Bb_(NonZeroU64),
+    Bb_(Nz),
     #[serde(rename = "cc")]
     Cc_(u64),
     #[serde(rename = "dd")]
@@ -112,7 +112,7 @@ pub enum VoteGlobalAction {
     #[serde(rename = "gg")]
     Gg_ {
         i: bool,
-        s: Unvalidated<NonZeroU64>,
+        s: Unvalidated<Nz>,
     },
     #[serde(rename = "hh")]
     Hh_ {
@@ -155,7 +155,7 @@ pub enum VoteGlobalAction {
     #[serde(rename = "tt")]
     Tt_ {
         d: Option<UnvalidatedString>,
-        r: Unvalidated<NonZeroU64>,
+        r: Unvalidated<Nz>,
     },
     #[serde(rename = "uu")]
     Uu_ {
@@ -255,9 +255,9 @@ pub enum VoteGlobalAction {
     #[serde(rename = "mmm")]
     Mmm_(OtherMode),
     #[serde(rename = "nnn")]
-    Nnn_(Option<Quantity>),
+    Nnn_(Option<u64>),
     #[serde(rename = "ooo")]
-    Ooo_(NonZeroU64),
+    Ooo_(Nz),
     #[serde(rename = "ppp")]
     Ppp_(L1Map<PerpCoin, Option<Text>>),
     #[serde(rename = "qqq")]

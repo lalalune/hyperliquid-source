@@ -4,14 +4,16 @@ RE-002 #11389: revm-inspector 41.0.0 `handler::inspect_log`, two copies in node 
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 - Attribution: dependency-tagged (component `evm`, dependency `vendored-crates:revm-inspector`), not first-party credit.
   Unmodified crates.io source (`revm-inspector-41.0.0/src/handler.rs`, `fn inspect_log`, `#[inline(never)] #[cold]`).
-- Result: 2 node115 windows, each a complete `.eh_frame` FDE and relocation-qualified: 856 bytes, 793 raw-equal, one
+- Result: 1 node115 window, a complete `.eh_frame` FDE and relocation-qualified: 428 bytes, 392 raw-equal, one
   compiled body, identical in two fresh builds (`offline.log`). Relocation values come from the compiler relocation
-  records, not from node #115. One relocation symbol resolves to a different address per copy (counted by `census.py`).
+  records, not from node #115. The second copy, `0x5adf700`, fits the same body (relocation-qualified, 401
+  raw-equal) but main registered it first (`node115-agy-evm-inspector-log-hook-5adf700`), so it is listed in
+  `withdrawn.json` and not registered here.
 
 | FDE start | bytes | raw-equal | reached from |
 | --- | ---: | ---: | --- |
 | `0x4328f00` | 428 | 392 | GOT slot `0x64ea6e8`, one call at `0x4340b4b` |
-| `0x5adf700` | 428 | 401 | GOT slot `0x64e4e48`, one call at `0x22d92ac` |
+| `0x5adf700` (withdrawn, already registered) | 428 | 401 | GOT slot `0x64e4e48`, one call at `0x22d92ac` |
 
 Observed: the body tests the interpreter action tag (`[rdi+0x110]`, returns for a `Return` action), clones the last
 80-byte `Log` of the journal (`[rsi+0x278]` pointer, `[rsi+0x280]` length: topics `Vec<B256>`, `Bytes` through its

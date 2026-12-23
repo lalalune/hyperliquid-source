@@ -88,14 +88,17 @@ fall back to the global lock?
   short, the global lock at this + 0x950 is acquired with the same
   spin shape. Then, if the snapshot remaining (this + 0x958) is at
   least the rounded size AND the member field pair (this + 0x888)
-  equals (this + 0x8a8), the direct path runs: AllocateAligned
-  (member, rounded size, quantum 0, logger) via 0x605d7b0, then
-  the callee 0x5f07200 (called with this), the global lock byte
-  cleared, the shard lock byte cleared, and the AllocateAligned
-  result returned with the shard cursor and remaining untouched.
-  Otherwise the grow path runs: with F = field at this + 0x40 and
-  S = snapshot remaining, the grow size is F when S < F >> 1, S
-  when F >> 1 <= S < 2 * F, and 2 * F otherwise. A fresh block is
+  equals (this + 0x8a8) AND the second member field pair
+  (this + 0x8d8) equals (this + 0x8f8) (0x5f11b41..0x5f11b4f), the
+  direct path runs: AllocateAligned (member, rounded size, quantum
+  0, logger) via 0x605d7b0, then the callee 0x5f07200 (called with
+  this), the global lock byte cleared, the shard lock byte cleared,
+  and the AllocateAligned result returned with the shard cursor and
+  remaining untouched. Otherwise the grow path runs: with F = field
+  at this + 0x40 and S = snapshot remaining, the grow size is F
+  when S < F >> 1, S when F >> 1 <= S < 2 * F, and F again when
+  S >= 2 * F (cmovb at 0x5f11a46 only replaces F with S while
+  S < 2 * F). A fresh block is
   taken with AllocateAligned (member, grow size, 0, 0) and stored
   as the shard cursor; the three snapshot fields are refreshed
   from the member fields; the global lock byte is cleared; the

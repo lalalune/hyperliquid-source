@@ -1,5 +1,6 @@
 //! RE-012 #11360: the messages of one live connection against interpreted #115 readers and writers.
-//! Rows come from research/work-items/RE-012-i11360-live-connection-wire.
+//! Rows come from research/work-items/RE-012-i11360-live-connection-wire, and the longer
+//! certificates and block times from RE-012-i11360-stream-certificates-and-times.
 use bincode_fork::{
     AllowedEnumVariants, Decode, DecodeError, DecoderImpl, SliceReader, de, encode_to_vec, standard,
 };
@@ -16,6 +17,9 @@ use node115_replay_wire_encoder::{encode_client_blocks, encode_replay_payload};
 
 const VECTORS: &str =
     include_str!("../../../research/work-items/RE-012-i11360-live-connection-wire/vectors.tsv");
+const LONG_VECTORS: &str = include_str!(
+    "../../../research/work-items/RE-012-i11360-stream-certificates-and-times/vectors.tsv"
+);
 const TRANSCRIPT: &str =
     include_str!("../../../research/work-items/RE-012-i11360-live-connection-wire/transcript.tsv");
 
@@ -41,6 +45,7 @@ fn diagnostic(error: &DecodeError) -> String {
             allowed: AllowedEnumVariants::Range { min, max },
         } => format!("variant:{found}:{min}:{max}:{type_name}"),
         DecodeError::InvalidBooleanValue(found) => format!("bool:{found}"),
+        DecodeError::OtherString(text) => format!("text:{text}"),
         other => panic!("unexpected diagnostic {other:?}"),
     }
 }
@@ -94,9 +99,19 @@ fn stream(NvWireMessage(value): NvWireMessage) -> (String, Vec<u8>) {
 
 #[test]
 fn readers_and_writers_match_interpreted_node() {
+    assert_eq!(compare(VECTORS), [18, 31, 54]);
+}
+
+#[test]
+fn long_certificates_and_block_times_match_interpreted_node() {
+    assert_eq!(compare(LONG_VECTORS), [0, 0, 79]);
+}
+
+/// Compare every row, and count them by message.
+fn compare(vectors: &str) -> [usize; 3] {
     let mut counts = [0; 3];
     let mut failures = Vec::new();
-    for row in VECTORS.lines().skip(1) {
+    for row in vectors.lines().skip(1) {
         let cols: Vec<_> = row.split('\t').collect();
         let [message, case, input, limit, charged, left, result, encoded] = cols[..] else {
             panic!("bad row {row}");
@@ -141,7 +156,7 @@ fn readers_and_writers_match_interpreted_node() {
         }
     }
     assert_eq!(failures, Vec::<String>::new());
-    assert_eq!(counts, [18, 31, 54]);
+    counts
 }
 
 #[test]

@@ -23,7 +23,7 @@ class RevmInspectLogTests(unittest.TestCase):
         return self.blob[m["offset"]:m["offset"] + m["length"]]
 
     def test_population(self):
-        self.assertEqual(census.check(self.image, self.blob, self.doc), (2, 856, 793, 7, 1))
+        self.assertEqual(census.check(self.image, self.blob, self.doc), (1, 428, 392, 7, 0))
         self.assertEqual(len(self.doc["models"]), 1)
         shard = json.loads((ROOT / census.SHARD).read_text())
         self.assertEqual(shard, census.windows(self.doc))

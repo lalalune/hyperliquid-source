@@ -1,0 +1,24 @@
+$ python3 research/work-items/RE-002-node115-small-deps-inventory/inventory.py verify
+compiler-builtins: 18 functions, 3003 B, 18 registered exact; before node115-jemalloc-link-63efd50 (native-libraries), after node115-crt-63f09d0 (native-libraries); tagged outside block: 0
+  0x63efd60 0x63efd65 5 fde node115-compiler-builtins-sqrt
+  0x63efd70 0x63efe35 197 fde node115-std-63efd70
+  0x63efe40 0x63efeb1 113 fde node115-std-63efe40
+  0x63efec0 0x63eff7e 190 fde node115-std-63efec0
+  0x63eff80 0x63effd5 85 fde node115-std-63eff80
+  0x63effe0 0x63f0074 148 fde node115-std-63effe0
+  0x63f0080 0x63f00c6 70 fde node115-std-63f0080
+  0x63f00d0 0x63f0154 132 fde node115-u128-binary64
+  0x63f0160 0x63f0208 168 fde node115-std-63f0160
+  0x63f0210 0x63f0221 17 fde node115-std-63f0210
+  0x63f0230 0x63f0679 1097 fde node115-std-63f0230
+  0x63f0680 0x63f0686 6 fde node115-compiler-builtins-source-63f0680
+  0x63f0690 0x63f0697 7 fde node115-compiler-builtins-source-63f0690
+  0x63f06a0 0x63f0711 113 fde node115-std-63f06a0
+  0x63f0720 0x63f072d 13 fde node115-compiler-builtins-source-63f0720
+  0x63f0730 0x63f08d9 425 fde node115-std-63f0730
+  0x63f08e0 0x63f0957 119 fde node115-std-63f08e0
+  0x63f0960 0x63f09c2 98 fde-less body node115-crt-63f0960
+socket2: 2 helpers, 454 B, 2 registered exact
+  location-ref 0x2e6ba40 socket2-0.5.7/src/sockref.rs:89
+  location-ref 0x2e7db50 socket2-0.4.10/src/socket.rs:105
+OK

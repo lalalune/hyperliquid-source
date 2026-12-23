@@ -1,14 +1,14 @@
 $ git rev-parse --short HEAD
-558dd7f6df
+0476249acc
 $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 691,
-   "bytes": 692417,
-   "compared": 690,
+   "functions": 697,
+   "bytes": 697827,
+   "compared": 691,
    "raw_equal": 35,
-   "compared_bytes": 691516
+   "compared_bytes": 692417
   },
   "C private-callee": {
    "functions": 31,
@@ -18,8 +18,8 @@ $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/
    "compared_bytes": 0
   },
   "M owner-inventory": {
-   "functions": 40,
-   "bytes": 102561,
+   "functions": 37,
+   "bytes": 99255,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -47,21 +47,21 @@ $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/
   }
  },
  "total_function_windows": {
-  "functions": 762,
-  "bytes": 828026,
-  "compared": 690,
+  "functions": 765,
+  "bytes": 830130,
+  "compared": 691,
   "raw_equal": 35,
-  "normalized_only": 655,
+  "normalized_only": 656,
   "differs_outside_relocations": 0,
-  "compared_bytes": 691516
+  "compared_bytes": 692417
  }
 }
 $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/verify.py
 {
- "rows": 782,
+ "rows": 785,
  "counted": {
-  "functions": 762,
-  "bytes": 828026
+  "functions": 765,
+  "bytes": 830130
  },
  "failures": [],
  "failure_count": 0,
@@ -78,9 +78,9 @@ issue 3924 items
   0x2cf0c40 A registered | registered action-dispatch
   0x532f3a0 A registered | registered action-dispatch
   0x532ef40 A registered | registered action-dispatch
-  0x2c33240 M owner-inventory | unregistered
-  0x5576c90 M owner-inventory | unregistered
-  0x5576840 M owner-inventory | unregistered
+  0x2c33240 A registered | registered action-dispatch
+  0x5576c90 A registered | registered action-dispatch
+  0x5576840 A registered | registered action-dispatch
   0x285c300 A registered | registered action-dispatch
   0x50a4f80 A registered | registered action-dispatch
   0x50a53b0 A registered | registered action-dispatch
@@ -139,10 +139,10 @@ issue 3924 items
   0x2962aa0 not in inventory | unregistered
   0x296e2b0 not in inventory | unregistered
   0x2a2ffe0 not in inventory | unregistered
-A windows whose owners.tsv owner is not action-dispatch 47 30551
+A windows whose owners.tsv owner is not action-dispatch 50 32655
   14 5292 ('lead', 'component:abci')
+  11 9974 ('unknown', '')
   10 6321 ('lead', 'component:exchange')
-  8 7870 ('unknown', '')
   5 3628 ('lead', 'component:assets')
   3 1848 ('lead', 'crate:indexmap')
   2 3072 ('lead', 'crate:serde_core')

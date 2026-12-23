@@ -27,7 +27,7 @@ class SignatureAccept(unittest.TestCase):
 
     def test_record(self):
         r = self.doc["records"][0]
-        self.assertEqual((r["start"], r["end"], r["component"]), (0x3F0E460, 0x3F0E668, "bridge"))
+        self.assertEqual((r["start"], r["end"], r["component"]), (0x3F0E460, 0x3F0E668, "l1-shared"))
         self.assertEqual((r["bytes"], r["equal_outside_operands"], len(r["relocations"])), (520, 488, 8))
         self.assertEqual(self.doc["controls"], dict(byte_flips_rejected=520, omitted_operands_rejected=8))
         callee = [x for x in r["relocations"] if x["destination"] == "0x368eeb0"]

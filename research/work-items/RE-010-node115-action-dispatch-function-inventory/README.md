@@ -30,18 +30,25 @@ holding the function.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 691 | 692,417 | 690: 35 raw-equal, 655 equal outside relocations |
+| A registered | 697 | 697,827 | 691: 35 raw-equal, 656 equal outside relocations |
 | B own-location | 0 | 0 | 0 |
-| M owner-inventory | 40 | 102,561 | 0 |
+| M owner-inventory | 37 | 99,255 | 0 |
 | C private callee | 31 | 33,048 | 0 |
-| **Counted** | **762** | **828,026** | **690** |
+| **Counted** | **765** | **830,130** | **691** |
 | library, only action-dispatch callers | 2 | 1,544 | not counted |
 | open, sysroot Locations only | 16 | 33,041 | not counted |
 | open, router caller elsewhere | 2 | 32,654 | not counted |
 
-`total_function_windows` for action-dispatch is 762: 35 raw-equal, 655 equal only outside relocations, 0 differing
-outside relocations, 72 not compared in the committed catalogue (40 M, 31 C, and 1 A window registered after the
-catalogue was last generated). `research/progress.json` stores 35 and 655, the compared A counts of this table.
+`total_function_windows` for action-dispatch is 765: 35 raw-equal, 656 equal only outside relocations, 0 differing
+outside relocations, 74 not compared in the committed catalogue (37 M, 31 C, and 6 A windows registered after the
+catalogue was last generated). `research/progress.json` stores 35 and 656, the compared A counts of this table.
+
+Fourth refresh of 2026-12-23, on main `0476249acc` (offline.log): 762 + 3 = 765. Three M router-entry handlers were
+registered as action-dispatch by other sessions and moved to A: the agent_send_asset triplet `0x2c33240` / `0x5576c90` /
+`0x5576840` (1,102 B each). Three windows registered as action-dispatch joined A as new rows: `0x2c506f0` (694 B,
+two-map argument wrapper) and the differing-callee copies `0x55883a0` / `0x5588670` (705 B each, body of
+`0x2a88380`; their only catalogued callers are the action-dispatch cdeposit wrappers `0x55fbc70` / `0x55fbfe0`).
+Compared A grew from 690 to 691.
 
 Third refresh of 2026-12-23, on main `e0d932db31` (offline.log): total unchanged at 762. Four M router-entry handlers
 were registered as action-dispatch by other sessions and moved to A: spot_user `0x2ceb570` (901 B) and the cwithdraw

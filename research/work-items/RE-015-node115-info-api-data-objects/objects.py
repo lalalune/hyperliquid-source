@@ -76,6 +76,39 @@ for rel in TABLE_PACKETS:
     if same:
         for r in tables:
             r['equal_in_packet'] = rel
+SOURCE_TABLES = dict(packet='research/work-items/RE-015-node115-info-api-identity-batch-9',
+                     source='harness/myinner/src/request.rs', lengths=0x641928, weights=0x618238, names=0x6460d58)
+def file_read(va, size):
+    h = next(h for h in hdr if h[3] and h[3] <= va < h[3] + h[5])
+    return raw[h[4] + va - h[3]:h[4] + va - h[3] + size]
+def source_tables():
+    import re
+    path = Path(sys.argv[sys.argv.index('--source') + 1]) if '--source' in sys.argv else ROOT / SOURCE_TABLES['packet'] / SOURCE_TABLES['source']
+    src = path.read_text()
+    rows = re.findall(r'^    (\w+) (\d+),$', src, re.M)
+    names = [('InfoRequest::' + n).encode() for n, _ in rows]
+    weights = [int(w) for _, w in rows]
+    count = len(rows)
+    rela = next(h for h in hdr if name(h) == '.rela.dyn')
+    addend = {slot: a for slot, _, a in struct.iter_unpack('<QQq', raw[rela[4]:rela[4] + rela[5]])}
+    want_len = struct.pack(f'<{count}Q', *map(len, names))
+    want_w = struct.pack(f'<{count}Q', *weights)
+    got_names = [file_read(addend[SOURCE_TABLES['names'] + 8 * i], len(n)) for i, n in enumerate(names)
+                 if SOURCE_TABLES['names'] + 8 * i in addend]
+    out = dict(SOURCE_TABLES, entries=count,
+               lengths_equal=file_read(SOURCE_TABLES['lengths'], 8 * count) == want_len,
+               weights_equal=file_read(SOURCE_TABLES['weights'], 8 * count) == want_w,
+               name_pointers_relocated=len(got_names) == count,
+               names_equal=got_names == names,
+               pointer_words_zero=file_read(SOURCE_TABLES['names'], 8 * count) == bytes(8 * count))
+    for k in ('lengths', 'weights', 'names'):
+        out[k] = hex(out[k])
+    return out
+source_check = source_tables()
+if all(source_check[k] for k in ('lengths_equal', 'weights_equal', 'name_pointers_relocated', 'names_equal')):
+    for r in rows:
+        if int(r['va'], 16) in (0x641928, 0x618238, 0x6460d58) and r['size'] == 8 * source_check['entries']:
+            r['source_implied_in_packet'] = SOURCE_TABLES['packet']
 by_kind = collections.defaultdict(lambda: [0, 0, 0, 0, 0])
 for r in rows:
     k = by_kind[r['kind']]; k[0] += 1; k[1] += r['size']; k[2] += r['equal']
@@ -85,7 +118,8 @@ summary = dict(objects=len(rows), bytes=sum(r['size'] for r in rows), equal=sum(
                exclusive_bytes=sum(r['size'] for r in rows if r['owners'] == 'info-api'),
                unequal_bytes_all_code_users_registered=sum(v[4] for v in by_kind.values()),
                unequal_bytes_without_code_user=sum(r['size'] - r['equal'] for r in rows if not r['code_users']),
-               unequal_bytes_equal_in_info_packet=sum(r['size'] - r['equal'] for r in rows if r.get('equal_in_packet')))
+               unequal_bytes_equal_in_info_packet=sum(r['size'] - r['equal'] for r in rows if r.get('equal_in_packet')),
+               unequal_bytes_source_implied=sum(r['size'] - r['equal'] for r in rows if r.get('source_implied_in_packet')))
 uncmp = collections.Counter()
 for r in rows:
     if r['equal'] < r['size']:
@@ -98,6 +132,7 @@ report = dict(target=dict(path='artifacts/node/115/hl-node', sha256=SHA),
               method='objects whose RE-002 owner list names info-api; code users = FDEs with a RIP-relative modrm operand (mod 00, rm 101, disp32 last) that lands inside the object',
               summary=summary,
               jump_tables_checked_against_packets=packet_tables,
+              tables_implied_by_harness_source=source_check,
               by_kind={k: dict(objects=v[0], bytes=v[1], equal=v[2], exclusive_bytes=v[3], unequal_bytes_all_code_users_registered=v[4]) for k, v in sorted(by_kind.items(), key=lambda kv: -kv[1][1])},
               unregistered_code_users=[dict(fde=a, size=s, unequal_object_bytes=b) for (a, s), b in uncmp.most_common()],
               objects=rows)

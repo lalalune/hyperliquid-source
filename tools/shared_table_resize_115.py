@@ -188,10 +188,12 @@ def _control(control):
 
 
 def dispose_helper(control):
-    """The 0x5d35070 helper: dispose, weak decrement, maybe destroy."""
+    """The 0x5d35070 helper: dispose, then read/decrement weak, maybe destroy."""
     _control(control)
-    old_weak = _count(control, "weak")
+    _count(control, "weak")
     control.dispose()
+    # 0x5d3508a / 0x5d350b5 load/decrement 0xc(%rbx) AFTER 0x5d3507b _M_dispose().
+    old_weak = _count(control, "weak")
     control.weak = (old_weak - 1) & MASK32
     if old_weak == 1:
         control.destroy()

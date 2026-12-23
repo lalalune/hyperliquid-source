@@ -1,6 +1,6 @@
 use serde::{Serialize, Serializer};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
-use std::num::{NonZeroU32, NonZeroU64};
+use std::num::NonZeroU32;
 use std::net::Ipv4Addr;
 use chrono::NaiveDateTime;
 use std::{fs::File, io::BufWriter};
@@ -23,8 +23,6 @@ pub struct DurationString(pub DecimalString);
 #[derive(Serialize)]
 pub struct MaxLeverage(pub u8);
 #[derive(Serialize)]
-pub struct MarginTableId(pub u32);
-#[derive(Serialize)]
 pub struct Title(pub String);
 /// Whole number that the target keeps apart from plain `u64`; what it counts is unknown.
 #[derive(PartialEq, Eq, PartialOrd, Ord, Serialize)]
@@ -43,16 +41,16 @@ pub enum GasAuctionName {
 
 #[derive(Serialize)]
 pub struct GasAuctionChangeParams {
-    pub d: Option<Unvalidated<u32>>,
+    pub d: Option<Unvalidated<Nz>>,
     pub s: Option<Unvalidated<u64>>,
-    pub i: Option<Unvalidated<u32>>,
+    pub i: Option<Unvalidated<Nz>>,
     pub m: Unvalidated<u64>,
 }
 
 #[derive(Serialize)]
 pub enum GasAuctionChange {
-    D(GasAuctionChangeParams),
-    E,
+    D,
+    E(GasAuctionChangeParams),
 }
 
 #[derive(Serialize)]
@@ -67,15 +65,6 @@ pub enum SignatureTrackerName {
     A,
 }
 
-#[derive(Serialize)]
-pub enum Hip3BackstopLiquidatorMode {
-    #[serde(rename = "e")]
-    E,
-    #[serde(rename = "x")]
-    X,
-    #[serde(rename = "d")]
-    D,
-}
 
 #[derive(Serialize)]
 pub enum ReferenceOracleMode {
@@ -129,13 +118,6 @@ pub struct VaultChange {
     pub s: Option<Side>,
 }
 
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub enum MarginMode {
-    Normal,
-    NoCross,
-    StrictIsolated,
-}
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -143,7 +125,7 @@ pub struct RegisterAsset {
     pub coin: Text,
     pub sz_decimals: u8,
     pub oracle_px: Text,
-    pub margin_table_id: MarginTableId,
+    pub margin_table_id: Plain<u32>,
     pub margin_mode: MarginMode,
 }
 
@@ -174,7 +156,7 @@ pub enum Hip3CrossMarginTradingMode {
 #[derive(Serialize)]
 pub enum GossipPriorityGasAuctionChange {
     D,
-    E { n: NonZeroU64, p: GasAuctionParams },
+    E { n: Nz, p: GasAuctionChangeParams },
 }
 
 #[derive(Serialize)]
@@ -185,9 +167,9 @@ pub enum SetGossipPriority {
 
 #[derive(Serialize)]
 pub struct GasAuctionParams {
-    pub d: Option<NonZeroU64>,
+    pub d: Option<Nz>,
     pub s: Option<u64>,
-    pub i: Option<NonZeroU64>,
+    pub i: Option<Nz>,
     pub m: Plain<u64>,
 }
 
@@ -253,16 +235,9 @@ pub struct OtherMode(pub Mode);
 #[derive(Serialize)]
 pub struct Window {
     pub n: Plain<u64>,
-    pub m: NonZeroU64,
+    pub m: Nz,
 }
 
-#[derive(Serialize)]
-pub struct RateCurve {
-    pub min_rate: Text,
-    pub max_rate: Text,
-    pub kink_rate: Text,
-    pub kink_utilization: Text,
-}
 
 #[allow(non_snake_case)]
 #[derive(Serialize)]
@@ -313,13 +288,13 @@ pub enum SetBole {
     Pmu(u64),
     #[serde(rename = "rl")]
     Limits {
-        pmdl: Option<u64>,
-        pmln: Option<u64>,
-        pmbm: Option<u32>,
-        ubgln: Option<u64>,
-        ubglm: Option<u32>,
-        ubuln: Option<u64>,
-        ubulm: Option<u32>,
+        pmdl: Option<Quantity>,
+        pmln: Option<Quantity>,
+        pmbm: Option<Nz>,
+        ubgln: Option<Quantity>,
+        ubglm: Option<Nz>,
+        ubuln: Option<Quantity>,
+        ubulm: Option<Nz>,
     },
     #[serde(rename = "mbs")]
     Mbs(u64),
@@ -340,6 +315,13 @@ pub struct BoleAmount {
     pub operation: BoleOperation,
     pub token: Index,
     pub amount: Option<DecimalString>,
+}
+
+/// Nonzero whole number whose serializer the target compiled with this module.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Nz(pub std::num::NonZeroU64);
+impl Serialize for Nz {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> { self.0.get().serialize(s) }
 }
 
 // uv

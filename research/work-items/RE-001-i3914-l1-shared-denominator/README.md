@@ -46,7 +46,7 @@ registered-claim-moved-out and leaves the first-party bounds.
 | --- | ---: | ---: |
 | proved-compared: owner proved l1-shared, window registered | 229 | 557,506 |
 | proved-uncompared: owner proved l1-shared, no window | 29 | 165,690 |
-| packet-proved-compared: not proved by the owner table, an ownership packet ties it here, window registered | 222 | 147,943 |
+| packet-proved-compared: not proved by the owner table, an ownership packet ties it here, window registered | 217 | 145,656 |
 | packet-proved-uncompared: same, no window | 19 | 11,685 |
 | lead-compared: owner is a lead, window registered | 78 | 55,639 |
 | lead-uncompared: owner is a lead, no window | 8 | 6,839 |
@@ -56,8 +56,8 @@ registered-claim-moved-out and leaves the first-party bounds.
 | registered-here-owned-elsewhere (not counted) | 23 | 11,194 |
 | registered-with-dependency-tag (not first-party credit) | 70 | 35,235 |
 
-First-party bounds: lower 499 functions (882,824 B: owner proved, or packet-proved);
-upper 595 functions (961,741 B: plus open leads); open leads 96 functions (78,917 B).
+First-party bounds: lower 494 functions (880,537 B: owner proved, or packet-proved);
+upper 590 functions (959,454 B: plus open leads); open leads 96 functions (78,917 B).
 
 Packet evidence used: RE-008 type family UniqueKeyState 62 (48,255 B), RE-008 type family ValueState 53 (36,592 B), RawSignatureTracker writer 58 (35,073 B), residual-ownership sole-caller-owned 28 (13,972 B), residual-ownership prior-packet 7 (6,460 B), copies of RE-008 type family UniqueKeyState 5 (5,278 B), copies of RE-008 type family ValueState 4 (2,855 B), RE-008 type family HardQuorumPolicy 3 (2,262 B), residual-ownership named-string 6 (1,854 B), residual-ownership own-location 1 (1,811 B), RE-008 type family VoteTrackerItem 3 (1,719 B), RE-008 type family ConsensusTxHash 5 (1,471 B), residual-ownership sole-caller-in-file 1 (212 B).
 

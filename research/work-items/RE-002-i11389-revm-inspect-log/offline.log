@@ -32,3 +32,9 @@ $ objdump -d -M intel --start-address=0x4340b45 --stop-address=0x4340b51 artifac
  22d92a4:	4c 89 f6             	mov    rsi,r14
  22d92a7:	48 8d 54 24 10       	lea    rdx,[rsp+0x10]
  22d92ac:	ff 15 96 bb 20 04    	call   QWORD PTR [rip+0x420bb96]        # 64e4e48 <__regis
+$ git fetch origin; git merge origin/main   (main now registers 0x5adf700 as node115-agy-evm-inspector-log-hook-5adf700, research/byte-windows/agy-evm-b1.json, a compiled rebuild: 0x5adf700 removed from TARGETS and listed in withdrawn.json)
+$ python3 -B census.py --generate A/x86_64-unknown-linux-gnu/release/deps B/x86_64-unknown-linux-gnu/release/deps
+1 windows, 428 bytes, 392 raw-equal, 1 compiled bodies, 7 relocation symbols consistent (0 of them resolve to per-copy addresses), 1 same-name same-length bodies rejected
+$ python3 -B census.py --rebuild B/x86_64-unknown-linux-gnu/release/deps
+fresh build contains all 1 bodies
+1 windows, 428 bytes, 392 raw-equal, 1 compiled bodies, 7 relocation symbols consistent (0 of them resolve to per-copy addresses), 1 same-name same-length bodies rejected

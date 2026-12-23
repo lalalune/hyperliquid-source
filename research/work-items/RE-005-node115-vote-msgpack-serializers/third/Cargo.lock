@@ -8,6 +8,7 @@ version = "0.0.0"
 dependencies = [
  "chrono",
  "const-hex",
+ "impl-serde",
  "serde",
  "serde_json",
 ]
@@ -56,6 +57,13 @@ version = "0.3.1"
 [[package]]
 name = "find-msvc-tools"
 version = "0.1.16"
+
+[[package]]
+name = "impl-serde"
+version = "0.4.0"
+dependencies = [
+ "serde",
+]
 
 [[package]]
 name = "itoa"

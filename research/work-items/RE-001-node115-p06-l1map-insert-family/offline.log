@@ -488,20 +488,28 @@ $ diff research/work-items/RE-001-node115-p06-multisig-set/src/l1_map.rs researc
 <         }
 <         assert_eq!(map.get(&35), None);
 $ bash research/work-items/RE-001-node115-p06-l1map-insert-family/build.sh $TMPDIR/pk
-    Finished `release` profile [optimized] target(s) in 29.99s
+    Finished `release` profile [optimized] target(s) in 30.63s
 43
 $ python3 -B research/work-items/RE-001-node115-p06-l1map-insert-family/tools/packet.py research/work-items/RE-001-node115-p06-l1map-insert-family --write --objects $TMPDIR/pk/objects --lib $TMPDIR/pk/lib
-objects 43 functions 539; free FDEs 1; hits 1 / 1610 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
-wrote 1 windows; superseded 0 ; matched but not taken: []
+objects 43 functions 849; free FDEs 5; hits 5 / 6906 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
+wrote 5 windows; superseded 0 ; matched but not taken: []
 $ python3 -B research/work-items/RE-001-node115-p06-l1map-insert-family/tools/packet.py research/work-items/RE-001-node115-p06-l1map-insert-family --rebuild --objects $TMPDIR/pk/objects
-rebuild: all 1 distinct compiled bodies reproduced
+rebuild: all 5 distinct compiled bodies reproduced
 $ python3 -B research/work-items/RE-001-node115-p06-l1map-insert-family/tools/packet.py research/work-items/RE-001-node115-p06-l1map-insert-family --check
+    1 functions   1294 bytes  foundation base/src/l1_map L1Map<BridgeEpoch, EpochState>::insert (types of RE-001-node115-p06-epochstate-pop-first) [layout stand-in types]; called from the staking snapshot step 0x36cab90
+    1 functions   1461 bytes  foundation base/src/l1_map L1Map<String, String>::insert (48-byte rows; key and value buffers freed with alignment 1) [stand-in types]; called from 0x44c2a75
+    1 functions   1482 bytes  foundation base/src/l1_map L1Map<[u8; 20], V80>::insert, V80 = 80-byte value with an owned buffer at +0 and an L1Map of 32-byte rows at +0x18 (dropped by 0x3d11b20) [layout stand-in value type]; called from 0x420d885
     1 functions   1610 bytes  foundation base/src/l1_map L1Map<[u8; 20], V88>::insert, V88 = 88-byte value with two owned byte buffers at +0 and +0x18 (dropped by 0x3d11330) [layout stand-in value type]; called from staking code 0x3c3d96f, 0x3c3e9bc
-check: 1 functions, 1610 bytes, 1515 raw-equal, 0 differences outside 26 relocation fields
-operands: {'equal': 22, 'registered': 2, 'location': 2} ; controls: 93 one-bit changes and 1 one-byte shifts rejected
+    1 functions   1059 bytes  foundation base/src/l1_map L1Map<u64, BTreeSet<[u8; 20]>>::insert (32-byte rows; value drop 0x392ea10) [layout stand-in types]; called from 0x420b950 (ABCI history record helper 0x420b900) and 0x420bd3b
+check: 5 functions, 6906 bytes, 6477 raw-equal, 0 differences outside 115 relocation fields
+operands: {'equal': 86, 'registered': 19, 'location': 10} ; controls: 387 one-bit changes and 5 one-byte shifts rejected
 superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields
-$ python3 -B research/work-items/RE-001-node115-p06-l1map-insert-family/tools/xrefs.py 3cdd700
+$ python3 -B research/work-items/RE-001-node115-p06-l1map-insert-family/tools/xrefs.py 3cdd700 3cde740 3cdbf10 3cdad90 3ce1720
 0x3cdd700 rel32 call/jmp sites: ['0x3c3d96f', '0x3c3e9bc'] RELATIVE slots: []
+0x3cde740 rel32 call/jmp sites: ['0x44c2a75'] RELATIVE slots: []
+0x3cdbf10 rel32 call/jmp sites: ['0x420d885'] RELATIVE slots: []
+0x3cdad90 rel32 call/jmp sites: ['0x36cae11'] RELATIVE slots: []
+0x3ce1720 rel32 call/jmp sites: ['0x420b950', '0x420bd3b'] RELATIVE slots: []
 
 Source-form search for 0x3cdd700 (scratch builds of this crate with the same build.sh; compiled length of the
 L1Map<Address, Profile>::insert symbol and its instruction diff against #115, rip-relative operands ignored):
@@ -510,3 +518,12 @@ L1Map<Address, Profile>::insert symbol and its instruction diff against #115, ri
       differences (Small vacant key copied 8+8+4 instead of 16+4; Large vacant key tail stored before the value copy)
   key as plain [u8; 20] instead of the Address struct                                                     : same 2 differences
   insert as a direct match on self.entry(key) without the closure, this packet                          : 1610 B, no difference
+
+Source-form search for 0x3cde740, 0x3cdbf10, 0x3cdad90 (same scratch method):
+  These three end with mov rax, <sret register> before ret, i.e. the Option sret pointer is returned; 0x3cdd700 does not.
+  L1Map<String, String>::insert with callers only inside l1_map/mod.rs or lib.rs                                 : 1458 B, only
+      the mov rax,rbp before ret missing
+  same with the insert address taken in keep() (this packet)                                                      : 1461 B, no difference
+  L1Map<Address, V80>::insert and L1Map<BridgeEpoch, EpochState>::insert, address taken (this packet)             : 1482 B / 1294 B,
+      no difference
+  L1Map<u64, BTreeSet<[u8; 20]>>::insert, address taken (0x3ce1720)                                              : 1059 B, no difference

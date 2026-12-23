@@ -19,21 +19,31 @@ Question: what do the tagged MessagePack and JSON serializers of `VoteGlobalActi
 | 0x41b7fb0 | 502 | `serialize_entry::<str, Option<Window>>` | tagged map of 0x46c3d40 |
 | 0x41b8e90 | 535 | `serialize_entry::<str, Option<ValidatorL1VoteAction>>` | tagged map of 0x46c3d40 |
 | 0x50d20a0 | 5,115 | `ValidatorL1VoteAction`, compact JSON | action dispatcher 0x4d89700 |
+| 0x46b2340 | 1,788 | `TokenChange`, pretty JSON | vote variant `QQ`, tagged and untagged |
+| 0x46acb20 | 1,727 | `SetUsdcEvmContract`, pretty JSON | vote variant `BB` |
+| 0x46c6c90 | 1,877 | `SetGossipPriority`, pretty JSON | vote variant `PP` |
+| 0x46af7d0 | 1,160 | `RegisterAsset`, pretty JSON | vote variant `J` |
+| 0x46b10d0 | 1,107 | `GasAuctionChangeParams`, pretty JSON | 0x46c6c90 and 0x472f400 |
+| 0x4718f70 | 427 | `SerializeStruct::serialize_field::<Option<Text>>`, pretty JSON | 0x46b2340 |
+| 0x47325c0 | 374 | `SerializeStructVariant::serialize_field::<Option<Nz>>`, pretty JSON | `SetBole` 0x46b68e0 and `VoteGlobalAction` 0x46b9320 |
 | 0x262a280 | 688 | `serialize_newtype_variant::<Title>`, compact JSON | `ValidatorL1VoteAction` serializer 0x2911730 |
 
-Eleven functions, 42,772 bytes. 0x50d0cc0 (5,085 bytes, the owned MessagePack copy in the last crate) and
-0x50cee10 (5,483 bytes, the pretty JSON copy there) also match. They are compared as well and are not
-registered here because other lanes work on them.
+Eighteen functions, 51,232 bytes. 0x50d0cc0 (5,085 bytes, the owned MessagePack copy in the last crate),
+0x50cee10 (5,483 bytes, the pretty JSON copy there), 0x472f400 (1,300 bytes, the pretty field of
+`GasAuctionChange`) and 0x472c910 (882 bytes, the pretty tagged variant of `Vec<Index>`) also match. They are
+compared as well and are not registered here because other lanes work on them; 0x50d0cc0 is registered by
+`RE-005-i3912-vote-owned-50d0cc0` and 0x50cee10 in the shard `fp-action-wire-vl1v-pretty-json`, both from these
+records. `register.py` moves their offsets when the records are extracted again.
 
 ## What is compared
 
 `replay.py` requires, for each function:
 
-- the size of the complete FDE, and every byte outside the relocation fields (47,444 of 53,340);
-- the exception table, all bytes, and the frame record after the pointers (the four entries and 0x262a280 have no exception table);
+- the size of the complete FDE, and every byte outside the relocation fields (57,010 of 63,982);
+- the exception table, all bytes, and the frame record after the pointers (some functions have no exception table);
 - for every relocation the referent: strings by content, the jump table entry by entry, panic locations by
   file, line and column, imported functions by name;
-- for every called function that all functions agree on one address within a crate: 209 callees, one
+- for every called function that all functions agree on one address within a crate: 229 callees, one
   address each. The two copies of `VoteGlobalAction` have equal bytes outside the fields; their callees tell
   them apart, and an exchange fails;
 - the JSON serializers call two copies of `drop_in_place::<Content>`, 16 and 10 times each. The build has two
@@ -52,6 +62,12 @@ These changes were needed for equal bytes, exception tables and callees:
 - `SetMarginTableIds` holds a map of text to `u32`; `SetFundingMultipliers`, `SetFundingInterestRates` and
   `SetFundingClamps` hold maps of text to text;
 - the signer of `CSignerAction::VoteJail` is an address type distinct from the `CSigner` action.
+- `GasAuctionChange` is `D` without a value or `E` with the parameters, and `SetGossipPriority::G::E` holds the
+  same parameter type; before, `D` held the parameters and the two parameter types differed;
+- `SetBole::Limits` holds `pmbm`, `ubglm` and `ubulm` as `Option` of a nonzero `u64`, not of a `u32`, and its other
+  four limits as the wrapped quantity type;
+- addresses and hashes are written by `impl_serde::serialize::serialize_raw` (0x3ee7590), as in primitive-types;
+- `VoteGlobalAction::L` holds a set of `Asset`; variants `Q` and `nnn` hold `Option<Quantity>` and `Option<u64>`.
 
 The shared crate is not changed: other packets pin it.
 
@@ -68,14 +84,21 @@ The shared crate is not changed: other packets pin it.
   map header into 0x50cd9b0. This does not show that the target has 0.8.15, and its 0x57ce100 differs in one test.
 - The four `serialize_entry` functions are in the crate at 0x3000000 but compiled in the second build, so their
   crate placement in the reconstruction is not that of the target.
-- 203 callees are compiled here, 181 with the size of the target. The others, such as `write_str`, are inlined
+- 223 callees are compiled here, 209 with the size of the target. The others, such as `write_str`, are inlined
   differently here; `records.json` lists both sizes. Callee bodies are not credited by this packet.
 - The jemalloc functions are compared by address only, through the agreement of all callers.
+- `Nz` is a nonzero `u64` whose serializer is in the module of the votes. In the target it is probably the
+  serializer of `core::num::NonZero` in a unit shared with that module.
+- `RegisterAsset::margin_table_id` is a plain `u32` here. A `NonZeroU32` gives the same bytes; a derived wrapper
+  does not.
+- `MarginMode`, `MarginTableId`, `Hip3BackstopLiquidatorMode` and `RateCurve` are in the module of the other actions,
+  because the target loads their values after they are inlined at link time.
 - The build `json` moves the string type of `ValidatorL1VoteAction::D` out of the module of the action and adds
   two users of the string writer. Both were found by search. It uses rmp 0.8.14 and the partition of `third`.
 - 0x262a280 is in the crate at 0x2000000, but is compiled in the build for the crate at 0x5000000.
 - The pretty JSON copies in the crate at 0x3000000 do not match: 0x46d1dd0 (5,480 bytes) has two result slots
-  where the closest build has one, and 0x46bd4e0 (7,861 bytes) calls some map serializers that are inlined here.
+  where the closest build has one. For 0x46bd4e0 (7,861 bytes) the closest build has 7,864 bytes and 1,734 of 1,757
+  instructions in common; which callees return a value differs. `SetBole` 0x46b68e0 (2,683) has 2,673 bytes here.
 
 ## Reproduce
 
@@ -91,4 +114,5 @@ python3 tools/run_tests.py --only tests/test_vote_msgpack_serializers_115.py
 
 Tools: rustc 1.95.0 (ThinLTO, four codegen units, overflow checks), pyelftools, GNU c++filt. All crates are vendored
 in this repository. The controls in the test change every seventh byte outside the fields, move each operand,
-change the exception table and the frame record, and exchange the two copies of each action and the copies of `drop_in_place`.
+change the exception table and the frame record, and exchange the
+two copies of each action and the copies of `drop_in_place`.

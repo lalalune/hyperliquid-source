@@ -4,7 +4,7 @@ Component `dex-registry`, Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Pinned against main `fc455d12b6` (plus this commit).
 
 This packet decides **every** candidate function of the registry by fixed rules and **narrows**
-`total_function_windows` to exactly **579** (no undecided row left). It compares no bodies, registers no window, and does not
+`total_function_windows` to exactly **592** (no undecided row left). It compares no bodies, registers no window, and does not
 set `total_function_windows` or any gate in `research/progress.json`.
 
 ## Why a new inventory
@@ -54,22 +54,30 @@ Rules, in order:
 
 | Decision | Functions | Bytes |
 | --- | ---: | ---: |
-| registered `dex-registry` first-party | 574 | 686,545 |
-| registered `dex-registry` dependency | 132 | 72,051 |
-| registered under another component (18 classes in the log) | 256 | 234,535 |
-| open, registry | 5 | 35,148 |
-| open, other components (callers or body) | 261 | 797,106 |
+| registered `dex-registry` first-party | 582 | 695,533 |
+| registered `dex-registry` dependency | 134 | 72,871 |
+| registered under another component (18 classes in the log) | 264 | 247,038 |
+| open, registry | 10 | 41,852 |
+| open, other components (callers or body) | 253 | 784,434 |
 | open, dependency | 16 | 22,482 |
 | open, undecided | 0 | 0 |
 
-Open registry rows (5, 35,148 B):
+Open registry rows (10, 41,852 B):
 
 | Function | Bytes | Rule |
 | --- | ---: | --- |
 | `0x1c31270`, `0x4ae7bd0` | 12,322 each | own-type `MainOrHip3` (RE-001 proved, reviewed) |
 | `0x1e14ba0` | 8,281 | own-type `MainOrHip3` |
 | `0x3c48b40` | 1,746 | deploy checks (scope split, reviewed) |
-| `0x23e6390` | 477 | copy of registered window `0x38cca40` (masked bytes, registry names and lea string bytes equal) |
+| `0x4469de0` | 2,681 | indirect-slot operation (`SLOT_OPS`): perp DEX creation |
+| `0x469e2e0` | 2,196 | indirect-slot operation: sub-deployer change loop |
+| `0x448cad0` | 634 | indirect-slot operation: sub-deployer row apply step |
+| `0x45294a0` | 260 | indirect-slot operation: reserve admission check |
+| `0x55883a0`, `0x5588670` | 705 each | copies of registered window `0x2a88380` (masked bytes, registry names and lea string bytes equal) |
+
+**Indirect-slot operations.** [RE-007-i3920-dex-ownership-review](../RE-007-i3920-dex-ownership-review/README.md) found four registry operations that this inventory missed because they have no direct caller: `0x4469de0` (called through slot `0x64e7c28`), `0x45294a0` (slot `0x64e7c50`), `0x448cad0` (slot `0x64e7c68`) and `0x469e2e0` (direct call from `0x448cad0` at `0x448cb46`). `verify.py` now carries them in `SLOT_OPS` and `check_slot_ops()` re-decodes, in #115, every cited call site (`call qword ptr [rip+slot]` resolving to the cited slot) and every cited string load (a rip-relative `movups` whose 16 source bytes are `too many perp DE`, `Collateral asset`, `duplicate perp D`, `reserve deployme`, `no reserve deplo`, `duplicate sub-de`, `cannot set deplo`, `too many sub-dep`). Inference: these are DEX registry operations. Not checked here: the slot to destination binding, which is that packet's relocation reading. That review keeps `0x448cd50`, `0x44d9510` and `0x447edf0` unassigned, and so does this inventory.
+
+`0x23e6390` (477 B, copy of `0x38cca40`) was registered by [RE-007-node115-dex-book-ctor-match](../RE-007-node115-dex-book-ctor-match/README.md) after the previous pin and now counts as registered.
 
 `0x4042ae0` (8,695 B, own-type `PerpDex`) was registered after the previous pin and now counts as registered.
 
@@ -98,7 +106,7 @@ with `assets` by their `perp_meta.rs` Locations although their callers are regis
 
 ## Inference
 
-`total_function_windows` = 574 registered + 5 open registry = **579**. It was 645 before
+`total_function_windows` = 582 registered + 10 open registry = **592**. It was 645 before
 [RE-007-node115-dex-registry-outcome-owners](../RE-007-node115-dex-registry-outcome-owners/README.md) moved 83
 first-party outcome windows (and [RE-007-node115-dex-registry-subdeployer-owners](../RE-007-node115-dex-registry-subdeployer-owners/README.md) 17 sub-deployer serializers) to `exchange`, `action-wire` and `info-api` (the last 2, `0x2f17210` and `0x2f173b0`, by
 its rule R reference chains to `info_server/src/abci_state_info_handler.rs`). The owned term grows when parts register the open rows; copies

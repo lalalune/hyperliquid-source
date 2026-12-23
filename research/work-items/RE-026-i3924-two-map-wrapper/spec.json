@@ -1,0 +1,13 @@
+{
+ "id": "i3924-two-map-wrapper",
+ "component": "action-dispatch",
+ "source_kind": "first-party clean-room rebuild (rustc 1.95.0, node115-base L1Map, jemalloc ABI shim)",
+ "windows": [
+  {
+   "start": "0x2c506f0",
+   "end": "0x2c509a6",
+   "symbol": "_ZN2wp4wrap",
+   "label": "action-dispatch two-map argument wrapper: parses two L1Map<u64, 16-byte value> arguments through 0x4528e00 (GOT; u16-tagged error, Ok niche 0x1a2) and passes both to 0x2c509b0; the first map is dropped inline when the second parse fails"
+  }
+ ]
+}

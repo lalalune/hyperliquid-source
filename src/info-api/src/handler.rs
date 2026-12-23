@@ -568,12 +568,14 @@ impl InfoApiServer {
             }
         };
 
-        // Deserialization precedes the handler (and its localhost
-        // gate) in the node: a `fileSnapshot` body missing or
-        // mistyping its declared fields is a 422 even from a
-        // non-local peer, not the written-file reply below.
-        if kind == InfoRequestKind::FileSnapshot {
-            if let Err(resp) = validate_file_snapshot_fields(body) {
+        // These variants can return before reading any state. Decode them
+        // before the localhost gate or the missing-state reply, just as the
+        // router does before charging the peer.
+        if matches!(
+            kind,
+            InfoRequestKind::FileSnapshot | InfoRequestKind::WebData2 | InfoRequestKind::WebData3
+        ) {
+            if let Err(resp) = validate_request_fields(kind, body) {
                 return resp;
             }
         }
@@ -599,21 +601,7 @@ impl InfoApiServer {
     fn dispatch_kind(&mut self, kind: InfoRequestKind, body: &[u8]) -> InfoHttpResponse {
         match kind {
             // The file, and most members of the web data, need state that the snapshot does not have.
-            InfoRequestKind::FileSnapshot => InfoHttpResponse {
-                status: HTTP_STATUS_INTERNAL_ERROR,
-                body: format!(
-                    r#"{{"error":"{} requires state that is not loaded"}}"#,
-                    kind.as_wire_name()
-                ),
-            },
-            InfoRequestKind::WebData2 | InfoRequestKind::WebData3 => {
-                // Deserialization precedes the handler in the node:
-                // a missing or mistyped `user` is a 422 even though
-                // a well-formed web-data request cannot be served
-                // from this snapshot and answers 500.
-                if let Err(resp) = extract_required_user_address(body) {
-                    return resp;
-                }
+            InfoRequestKind::FileSnapshot | InfoRequestKind::WebData2 | InfoRequestKind::WebData3 => {
                 InfoHttpResponse {
                     status: HTTP_STATUS_INTERNAL_ERROR,
                     body: format!(
@@ -1497,9 +1485,21 @@ pub(crate) fn validate_request_fields(
     use InfoRequestKind::*;
     match kind {
         FileSnapshot => validate_file_snapshot_fields(body),
-        WebData2
-        | WebData3
-        | ExtraAgents
+        // #115 map visitors 0x1fd11d0 and 0x1fd8330. Only WebData2
+        // defaults an absent or null user to None.
+        WebData2 | WebData3 => {
+            if kind == WebData2 {
+                match top_level_value(body, "user") {
+                    None => return Ok(()),
+                    Some(value) if is_exact_json_token(value, b"null") => return Ok(()),
+                    Some(_) => {}
+                }
+            }
+            extract_required_user_address(body)
+                .map(|_| ())
+                .map_err(|_| invalid_deserialize_request())
+        }
+        ExtraAgents
         | LeadingVaults
         | DelegatorSummary
         | UserAbstraction
@@ -1986,26 +1986,21 @@ mod web_data_user_tests {
     use super::*;
 
     #[test]
-    fn missing_or_mistyped_web_data_user_is_a_deserialize_error() {
-        // `webData2`/`webData3` declare a required `user` address
-        // like `clearinghouseState`; dispatch used to answer the
-        // state-not-loaded 500 without ever reading it, so a body
-        // the node refuses at deserialization got the same reply
-        // as a well-formed one.
+    fn web_data_3_requires_a_user_address() {
         for body in [
-            &br#"{"type":"webData2"}"#[..],
+            &br#"{"type":"webData3"}"#[..],
             br#"{"type":"webData3","user":123}"#,
-            br#"{"type":"webData2","user":null}"#,
+            br#"{"type":"webData3","user":null}"#,
             br#"{"type":"webData3","user":"0x1234"}"#,
         ] {
-            let err = extract_required_user_address(body).unwrap_err();
+            let err = validate_request_fields(InfoRequestKind::WebData3, body).unwrap_err();
             assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
         }
         let mut expected = [0u8; 20];
         expected[19] = 1;
         assert_eq!(
             extract_required_user_address(
-                br#"{"type":"webData2","user":"0x0000000000000000000000000000000000000001"}"#
+                br#"{"type":"webData3","user":"0x0000000000000000000000000000000000000001"}"#
             )
             .unwrap(),
             expected

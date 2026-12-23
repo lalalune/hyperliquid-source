@@ -1,0 +1,28 @@
+[package]
+name = "agy-bridge-b1-cache"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+parking_lot = { path = "../../../../src/net-utils/vendor/parking_lot-0.12.3" }
+
+[patch.crates-io]
+parking_lot_core = { path = "../../../../src/net-utils/vendor/parking_lot_core-0.9.12" }
+lock_api = { path = "../../../../src/net-utils/vendor/lock_api-0.4.14" }
+scopeguard = { path = "../../../../src/net-utils/vendor/scopeguard-1.2.0" }
+smallvec = { path = "../../../../src/net-utils/vendor/smallvec-1.16.6" }
+cfg-if = { path = "../../../../src/net-utils/vendor/cfg-if-1.0.5" }
+libc = { path = "../../../../src/net-utils/vendor/libc-0.2.191" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16

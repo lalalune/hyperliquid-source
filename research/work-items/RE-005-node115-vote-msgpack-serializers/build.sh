@@ -13,4 +13,5 @@ for kind in second third json; do
     for object in "$out/$kind"/release/deps/vote_msgpack-*.rcgu.o; do
         if [[ $object != *no-opt* ]]; then cp "$object" "$out/$kind/objects/"; fi
     done
+    rm -rf "${out:?}/$kind/release"
 done

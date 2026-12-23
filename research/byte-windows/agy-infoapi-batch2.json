@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-agy-infoapi-b2-2a436e0",
+      "label": "profiled read closure on Lock<State6f0> returning Option<Val48>",
+      "component": "info-api",
+      "target": "node115",
+      "start": 44316384,
+      "end": 44318054,
+      "target_body_sha256": "9c04335f66fcd476f44694faab555b1e8bdd27495ce3428eff8e4d4fe0415f7d",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-infoapi-batch2/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1670,
+        "body_sha256": "1ba355a9b95b218357d85bb01e37a9e89b6637016d6118ba546ca2ed3b800808"
+      },
+      "source_kind": "Rust clean-room info-api reconstruction (rustc 1.95.0 ThinLTO)",
+      "boundary_basis": "Complete .eh_frame FDE matched outside relocation fields with exact CFI unwind program, byte-identical LSDA, constant content and symbol target bindings.",
+      "evidence": "research/work-items/RE-012-node115-agy-infoapi-batch2/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-node115-agy-infoapi-batch2/records.json",
+        "pointer": [
+          "models",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-agy-infoapi-b2-2a3af70",
+      "label": "spotClearinghouseState profiled read closure returning ReplyA8",
+      "component": "info-api",
+      "target": "node115",
+      "start": 44281712,
+      "end": 44283550,
+      "target_body_sha256": "605ba6d5f85ecfd6dfcdd83f025c3e6ed925791dff12b0be36afb4fa5d190117",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-infoapi-batch2/bodies.bin",
+        "encoding": "binary",
+        "offset": 1670,
+        "length": 1838,
+        "body_sha256": "06e7f04ba54d4ae5ddf65e0e307b019d52775ff1fa5c2819f634b825758a07bd"
+      },
+      "source_kind": "Rust clean-room info-api reconstruction (rustc 1.95.0 ThinLTO)",
+      "boundary_basis": "Complete .eh_frame FDE matched outside relocation fields with exact CFI unwind program, byte-identical LSDA, constant content and symbol target bindings.",
+      "evidence": "research/work-items/RE-012-node115-agy-infoapi-batch2/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-node115-agy-infoapi-batch2/records.json",
+        "pointer": [
+          "models",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-agy-infoapi-b2-237b7f0",
+      "label": "alloc Vec::from_iter mapping &[Dex510] to Vec<Out40> with &chain.f90",
+      "component": "info-api",
+      "target": "node115",
+      "start": 37206000,
+      "end": 37206318,
+      "target_body_sha256": "d1a6980118263c73695c2700c17f929120b68c053901931bc6dd97db481f2e24",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-infoapi-batch2/bodies.bin",
+        "encoding": "binary",
+        "offset": 3508,
+        "length": 318,
+        "body_sha256": "130d4ff32d432704008f19ca2b38db0fb7875ec7e2007b6c37c646fb012e332a"
+      },
+      "source_kind": "Rust alloc SpecFromIterNested::from_iter for info-api (rustc 1.95.0 ThinLTO)",
+      "boundary_basis": "Complete .eh_frame FDE matched outside relocation fields with exact CFI unwind program, byte-identical LSDA, constant content and symbol target bindings.",
+      "evidence": "research/work-items/RE-012-node115-agy-infoapi-batch2/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-node115-agy-infoapi-batch2/records.json",
+        "pointer": [
+          "models",
+          2,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-alloc"
+    }
+  ]
+}

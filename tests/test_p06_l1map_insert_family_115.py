@@ -13,8 +13,8 @@ class P06L1mapInsertFamily(unittest.TestCase):
         r = subprocess.run([sys.executable, "-B", str(PACKET / "tools/packet.py"), str(PACKET), "--check"],
                            capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn("check: 1 functions, 1610 bytes, 1515 raw-equal", r.stdout)
-        self.assertIn(", 0 differences outside 26 relocation fields", r.stdout)
+        self.assertIn("check: 5 functions, 6906 bytes, 6477 raw-equal", r.stdout)
+        self.assertIn(", 0 differences outside 115 relocation fields", r.stdout)
 
     def test_manifest(self):
         r = subprocess.run(["sha256sum", "-c", "--quiet", "MANIFEST.sha256"], cwd=PACKET, capture_output=True, text=True)

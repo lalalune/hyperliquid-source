@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-i11389-p20-rayon-execute-bool-5661470",
+   "label": "rayon-core (1.12.1) _ZN83_$LT$rayon_core..job..StackJob$LT$L$C$F$C$R$GT$$u20$as$u20$rayon_core..job..Job$GT$7execute (in_worker_cold job of ThreadPool::install; F captures one reference, R = bool read at *(r+0x450)+0xb9a)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 90575984,
+   "end": 90576360,
+   "target_body_sha256": "d5840850aed6828272b25411a4457515e234f1ce072e2fe879b5c7d294c482f1",
+   "source": {
+    "path": "research/work-items/RE-002-i11389-p20-rayon-execute-bool/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 376,
+    "body_sha256": "f84207f2c6362b0b63f61a6d382ba3d80324ece0d9ee72ed92941bb9137eef3a"
+   },
+   "source_kind": "published-crate rebuild (rayon-core 1.12.1 generic with layout stand-in types)",
+   "boundary_basis": "Complete .eh_frame .text FDE; rustc 1.95.0 ThinLTO build of unmodified rayon-core 1.12.1, overflow checks, 16 codegen units",
+   "evidence": "research/work-items/RE-002-i11389-p20-rayon-execute-bool/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11389-p20-rayon-execute-bool/records.json",
+    "pointer": [
+     "models",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

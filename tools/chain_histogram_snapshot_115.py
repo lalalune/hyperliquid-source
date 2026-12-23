@@ -21,16 +21,17 @@ DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 
 def normalize_block_size(n):
-    """Clamp to [0x1000, 0x80000000) then round up to a multiple of 16.
+    """Clamp to [0x1000, 0x80000000] then round up to a multiple of 16.
 
-    n <= 0x1000 -> 0x1000; n >= 0x80000000 -> 0x1000; otherwise the
-    smallest multiple of 16 >= n.
+    n <= 0x1000 -> 0x1000; n >= 0x80000000 -> 0x80000000 (0x605cfb8 adds
+    0x7ffff000 to %rax before returning); otherwise the smallest multiple
+    of 16 >= n.
     """
     n &= (1 << 64) - 1
     if n <= 0x1000:
         return 0x1000
     if n >= 0x80000000:
-        return 0x1000
+        return 0x80000000
     if n & 0xF:
         return (n & ~0xF) + 0x10
     return n
@@ -404,7 +405,8 @@ class LogGate:
         self.emitted = []
 
     def log(self, fmt, *args):
-        if self.level_fn() > 1:
+        # 0x5fcf006: cmp $0x1,%al; jbe 0x5fcf028 compares unsigned low byte %al.
+        if (self.level_fn() & 0xFF) > 1:
             return False
         rendered = fmt % args if args else fmt
         self.emit_fn(1, rendered)

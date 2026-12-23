@@ -47,7 +47,7 @@
         "mapped": true,
         "built": true,
         "behavior": true,
-        "identity": false
+        "identity": true
       },
       "evidence": [
         "research/work-items/RE-005-node115-bincode-fork-codec/README.md",
@@ -173,7 +173,32 @@
         "tests/test_serialization_behavior_emulation_115.py",
         "research/work-items/RE-005-node115-serialization-codec-closure/counts.py",
         "research/work-items/RE-005-node115-serialization-relocation-fields/README.md",
-        "tests/test_serialization_relocation_fields_115.py"
+        "tests/test_serialization_relocation_fields_115.py",
+        "research/work-items/RE-005-node115-serialization-scope-reconciliation/README.md",
+        "tests/test_serialization_scope_reconciliation_115.py",
+        "research/work-items/RE-005-node115-serialization-data-references/README.md",
+        "tests/test_serialization_data_references_115.py",
+        "research/work-items/RE-005-node115-serialization-fork-cgu-data/README.md",
+        "tests/test_serialization_fork_cgu_data_115.py",
+        "research/work-items/RE-005-i3907-serialization-dispatch-tables/README.md",
+        "research/work-items/RE-005-i3907-serialization-dispatch-tables/records.json",
+        "tests/test_serialization_dispatch_tables_115.py",
+        "research/work-items/RE-005-i3907-serialization-diagnostic-objects/README.md",
+        "research/work-items/RE-005-i3907-serialization-diagnostic-objects/records.json",
+        "tests/test_serialization_diagnostic_objects_115.py",
+        "research/work-items/RE-005-node115-serialization-call-target-closure/README.md",
+        "research/work-items/RE-005-node115-serialization-call-target-closure/summary.json",
+        "tests/test_serialization_call_target_closure_115.py",
+        "research/work-items/RE-005-node115-serialization-relocation-audit/README.md",
+        "research/work-items/RE-005-node115-serialization-relocation-audit/records.json",
+        "tests/test_serialization_relocation_audit_115.py",
+        "research/work-items/RE-005-i3907-serialization-call-bindings/README.md",
+        "tests/test_serialization_call_bindings_115.py",
+        "research/work-items/RE-005-i3907-codec-unwind-replay/README.md",
+        "tests/test_codec_unwind_replay_115.py",
+        "research/work-items/RE-005-node115-agy-serialization-identity-closure/README.md",
+        "research/work-items/RE-005-node115-agy-serialization-identity-closure/records.json",
+        "tests/test_agy_serialization_identity_closure_115.py"
       ],
       "raw_equal_bodies": 192,
       "normalized_only_bodies": 0,
@@ -253,8 +278,8 @@
         "tests/test_transport_behavior_emulation_115.py",
         "research/work-items/RE-012-node115-transport-function-inventory/README.md"
       ],
-      "raw_equal_bodies": 85,
-      "normalized_only_bodies": 147,
+      "raw_equal_bodies": 86,
+      "normalized_only_bodies": 146,
       "total_function_windows": 241
     },
     "consensus": {
@@ -413,9 +438,9 @@
         "research/work-items/RE-010-node115-action-wire-function-inventory/README.md",
         "tests/test_action_wire_function_inventory_115.py"
       ],
-      "raw_equal_bodies": 950,
-      "normalized_only_bodies": 3427,
-      "total_function_windows": 4471
+      "raw_equal_bodies": 1008,
+      "normalized_only_bodies": 3548,
+      "total_function_windows": 4598
     },
     "action-dispatch": {
       "gates": {
@@ -447,8 +472,8 @@
         "research/work-items/RE-010-node115-i3924-b/README.md"
       ],
       "raw_equal_bodies": 35,
-      "normalized_only_bodies": 655,
-      "total_function_windows": 762
+      "normalized_only_bodies": 656,
+      "total_function_windows": 765
     },
     "exchange": {
       "gates": {
@@ -624,7 +649,7 @@
       ],
       "raw_equal_bodies": 77,
       "normalized_only_bodies": 330,
-      "total_function_windows": 416
+      "total_function_windows": 419
     },
     "vaults": {
       "gates": {
@@ -834,9 +859,9 @@
         "research/work-items/RE-007-node115-dex-registry-subdeployer-owners/README.md",
         "tests/test_dex_registry_subdeployer_owners_115.py"
       ],
-      "raw_equal_bodies": 143,
-      "normalized_only_bodies": 422,
-      "total_function_windows": 579
+      "raw_equal_bodies": 144,
+      "normalized_only_bodies": 438,
+      "total_function_windows": 592
     },
     "l1-shared": {
       "gates": {
@@ -938,7 +963,7 @@
         "research/work-items/RE-011-i3922-evm-rpc-function-inventory/README.md"
       ],
       "raw_equal_bodies": 10,
-      "normalized_only_bodies": 151,
+      "normalized_only_bodies": 157,
       "total_function_windows": 196
     },
     "constants": {

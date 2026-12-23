@@ -163,6 +163,45 @@ class TestDestroyProvider(unittest.TestCase):
         self.assertIsNone(wrapper2.cipher)
         self.assertFalse(wrapper2.destroyed)
 
+    def test_release_slow_path_reloads_weak_after_dispose(self):
+        # 0x5d350c0 slow path tail-jumps to 0x5d35070, which calls _M_dispose()
+        # BEFORE loading/decrementing weak_count at 0xc(%rbx).
+        class SelfWeakDrop:
+            def __init__(self):
+                self.use_count = 1
+                self.weak_count = 2
+                self.disposed = False
+                self.destroyed = False
+
+            def dispose(self):
+                self.disposed = True
+                self.weak_count -= 1
+
+            def destroy(self):
+                self.destroyed = True
+
+        c1 = SelfWeakDrop()
+        self.assertTrue(SharedPtr(object(), c1).release())
+        self.assertTrue(c1.disposed and c1.destroyed)
+        self.assertEqual((c1.use_count, c1.weak_count), (0, 0))
+
+        class SelfWeakAdd:
+            def __init__(self):
+                self.use_count = 1
+                self.weak_count = 2
+                self.destroyed = False
+
+            def dispose(self):
+                self.weak_count += 1
+
+            def destroy(self):
+                self.destroyed = True
+
+        c2 = SelfWeakAdd()
+        self.assertFalse(SharedPtr(object(), c2).release())
+        self.assertFalse(c2.destroyed)
+        self.assertEqual((c2.use_count, c2.weak_count), (0, 2))
+
     def test_destroy_empty_holder_skips_null_control_release(self):
         # At 0x5ff6b6f / 0x5ff6eb9 / 0x5ff6fc6 / 0x5ff30cd, test %rdi,%rdi; je
         # skips 0x5d350c0 when +0x28 control is null (empty CTR holder).

@@ -235,9 +235,9 @@ def test_insert_happy_path():
     insert(node, 0, 100, 42, _entries())
     check(node.fields["bound"] == 5, "node+0x8 gets the first sequence")
     check(node.flag == 1, "flag stays set on success")
-    check(node.entries == {b"alpha": 100, b"beta": 200, b"gamma": 1024},
+    check(node.entries == {b"alpha": 300, b"beta": 200, b"gamma": 1024},
           "map holds parsed values, version key skipped, "
-          "first alpha wins")
+          "duplicate alpha overwrites value (0x606f4d4 last occurrence wins)")
     check(b"stale" not in node.entries, "merge replaces the old map")
     check(node.released, "iterator released on the merge path")
 
@@ -336,6 +336,14 @@ def test_node_init_paths():
     check(node2.fields["bound"] == 0 and node2.fields["payload"] is None,
           "miss writes nothing")
     check(node2.flag == 0, "miss clears the flag")
+    # 0x606c688..0x606c6a0: null source (+0x68) skips 0x5d52660, sets flag=0, returns 0.
+    for null_src in (None, 0, 1 << 64):
+        null_node = SnapshotNode("A", null_src, 0, 100)
+        check(node_init(null_node, 15, 25, tree) == 0,
+              "null source skips lookup and returns 0")
+        check(null_node.fields["bound"] == 0 and null_node.fields["payload"] is None,
+              "null source leaves bound and payload untouched")
+        check(null_node.flag == 0, "null source clears flag")
 
 
 def test_caller_build():
@@ -361,7 +369,7 @@ def test_caller_build():
         source_bound=0, entries=_entries())
     check(node2.node_type == "B", "nonzero flag builds type B")
     check(old.released, "the old node is deleted on replace")
-    check(node2.entries == {b"alpha": 100, b"beta": 200,
+    check(node2.entries == {b"alpha": 300, b"beta": 200,
                             b"gamma": 1024},
           "type B path runs the insert")
 

@@ -16,7 +16,9 @@ j=work/address8/x86_64-unknown-linux-gnu/release/deps
 maps=("$d"/libindexmap-*.rlib)
 allocs=("$j"/libtikv_jemallocator-*.rlib)
 test "${#maps[@]}" = 1 && test "${#allocs[@]}" = 1 || exit 1
-flags=(--edition 2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16
+sysroot=$(rustc +1.95.0 --print sysroot)
+commit=$(rustc +1.95.0 -Vv | sed -n "s/^commit-hash: //p")
+flags=(--remap-path-prefix "$p/=" --remap-path-prefix "$sysroot/lib/rustlib/src/rust=/rustc/$commit" --edition 2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16
        -L "dependency=$d" --extern "indexmap=${maps[0]}"
        -L "dependency=$j" --extern "tikv_jemallocator=${allocs[0]}" --crate-name outcome)
 for pass in first second; do

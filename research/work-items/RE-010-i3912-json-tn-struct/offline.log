@@ -1,0 +1,14 @@
+$ python3 verify.py --build
+rebuilt: 3 functions equal the committed bodies
+0x2415a10..0x2415cd9   713 B,  15 relocation fields, 2 unproven: equal outside relocations
+    unproven +0x17d call -> 0x25b0940 (rebuilt: _ZN10serde_core3ser12SerializeMap15serialize_entry17h2bd6ee6c152527dbE)
+    unproven +0x1b7 call -> 0x2590810 (rebuilt: _ZN10serde_core3ser12SerializeMap15serialize_entry17h3f50916f59484c38E)
+0x3c29820..0x3c29ae9   713 B,  15 relocation fields, 2 unproven: equal outside relocations
+    unproven +0x17d call -> 0x46576f0 (rebuilt: _ZN10serde_core3ser12SerializeMap15serialize_entry17h2bd6ee6c152527dbE)
+    unproven +0x1b7 call -> 0x4648c20 (rebuilt: _ZN10serde_core3ser12SerializeMap15serialize_entry17h3f50916f59484c38E)
+0x4d93750..0x4d93a19   713 B,  15 relocation fields, 2 unproven: equal outside relocations
+    unproven +0x17d call -> 0x5069810 (rebuilt: _ZN10serde_core3ser12SerializeMap15serialize_entry17h2bd6ee6c152527dbE)
+    unproven +0x1b7 call -> 0x507d670 (rebuilt: _ZN10serde_core3ser12SerializeMap15serialize_entry17h3f50916f59484c38E)
+OK: 3 functions, 2139 bytes, 45 relocation fields, 6 destinations with unproven content
+$ python3 verify.py
+OK: 3 functions, 2139 bytes, 45 relocation fields, 6 destinations with unproven content

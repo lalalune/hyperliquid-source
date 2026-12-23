@@ -1,0 +1,24 @@
+$ research/work-items/RE-001-node115-foundation-paramtype-display/build.sh BUILD/p16 16
+$ research/work-items/RE-001-node115-foundation-paramtype-display/build.sh BUILD/p1 1
+$ python3 research/work-items/RE-001-node115-foundation-paramtype-display/replay.py --write BUILD/p16 BUILD/p1
+p16 length 139 matches 1 windows
+p1 length 139 matches 1 windows
+RE-001-node115-foundation-paramtype-display a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+window 0x16a1660 0x16a16eb bytes 139 outside relocations 111 raw equal 111 relocation fields 7
+  referenced functions 5 defined by the build 3 with the body of the compiled function 2
+    0x169cb40 True <String as Display>::fmt
+    0x169d050 False <Writer>::write_for_abi
+    0x63f0a50 None _Unwind_Resume
+    0x635de30 None _rjem_sdallocx
+    0x1680500 True write
+$ python3 research/work-items/RE-001-node115-foundation-paramtype-display/replay.py --control BUILD/p16
+control p16 length 139 bytes differing outside relocations 2 first at 0xb
+$ python3 research/work-items/RE-001-node115-foundation-paramtype-display/replay.py
+RE-001-node115-foundation-paramtype-display a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 0
+window 0x16a1660 0x16a16eb bytes 139 outside relocations 111 raw equal 111 relocation fields 7
+  referenced functions 5 defined by the build 3 with the body of the compiled function 2
+    0x169cb40 True <String as Display>::fmt
+    0x169d050 False <Writer>::write_for_abi
+    0x63f0a50 None _Unwind_Resume
+    0x635de30 None _rjem_sdallocx
+    0x1680500 True write

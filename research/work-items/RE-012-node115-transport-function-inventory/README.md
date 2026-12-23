@@ -28,8 +28,8 @@ counted; they are listed in [excluded.tsv](excluded.tsv) with the registered own
 
 | State | Functions | Bytes |
 | --- | ---: | ---: |
-| Compared, raw-equal | 85 | 48,741 |
-| Compared, equal outside relocation fields | 147 | 75,563 |
+| Compared, raw-equal | 86 | 50,143 |
+| Compared, equal outside relocation fields | 146 | 74,161 |
 | Extent mismatch | 5 | 17,796 |
 | Uncompared, owner proved | 1 | 2,760 |
 | Uncompared, owner lead | 3 | 1,371 |

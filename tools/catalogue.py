@@ -383,8 +383,7 @@ def _replaced_packets(root, path):
     records = path.parent / 'records.json'
     if records.is_file():
         try:
-            data = json.loads(records.read_text(encoding='utf-8'),
-                              object_pairs_hook=_unique_object)
+            data = _loads_json(records.read_text(encoding='utf-8'))
         except (ValueError, UnicodeDecodeError) as error:
             raise invalid(f'records.json is not valid duplicate-free JSON ({error})')
         if not isinstance(data, dict):
@@ -595,8 +594,31 @@ def _unique_object(pairs):
     return result
 
 
+def _reject_constant(name):
+    raise ValueError(f'Non-finite number in catalogue input: {name}')
+
+
+def _finite_float(text):
+    value = float(text)
+    if value != value or value in (float('inf'), float('-inf')):
+        raise ValueError(f'Non-finite number in catalogue input: {text}')
+    return value
+
+
+def _loads_json(raw):
+    # Strict catalogue JSON, as in byte_progress.loads_evidence: duplicate
+    # keys, NaN/Infinity constants and overflowing literals such as 1e999
+    # (which float() decodes to inf) are refused. Component rows are copied
+    # verbatim into the generated research/catalogue/components.json, so a
+    # non-finite value accepted here was re-emitted as the invalid JSON
+    # tokens NaN/Infinity in the published catalogue.
+    return json.loads(raw, object_pairs_hook=_unique_object,
+                      parse_constant=_reject_constant,
+                      parse_float=_finite_float)
+
+
 def _load_json(path):
-    return json.loads(Path(path).read_text(encoding='utf-8'), object_pairs_hook=_unique_object)
+    return _loads_json(Path(path).read_text(encoding='utf-8'))
 
 
 def generate(root=ROOT):

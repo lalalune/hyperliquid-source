@@ -51,6 +51,14 @@ class RiskClearinghousePretty115Test(unittest.TestCase):
         parent = next(r for r in self.doc["records"] if r["start"] == 0x4482170)
         self.assertIn("0x446b620", {x["resolved"] for x in parent["relocations"]})
 
+    def test_outcome_spec_writers_load_their_keys(self):
+        rows = [r for r in self.doc["records"] if r["start"] in (0x4490790, 0x547c280)]
+        self.assertEqual(len(rows), 2)
+        for row in rows:
+            texts = [x.get("content") or "" for x in row["relocations"]]
+            for key in ("r", "n", "d", "k"):
+                self.assertIn(repr(key), " ".join(texts))
+
     def test_field_names_are_loaded_by_the_body(self):
         texts = " ".join(x.get("content") or "" for r in self.doc["records"] for x in r["relocations"])
         for key in ("meta", "user_states", "total_net_deposit", "halted_assets", "isolated_oracle", "znfn",

@@ -41,12 +41,13 @@ check("normalizer 0x1010 -> 0x1010", normalize_block_size(0x1010) == 0x1010)
 check("normalizer 0x2000 -> 0x2000", normalize_block_size(0x2000) == 0x2000)
 check("normalizer 0x7fffffff -> 0x80000000",
       normalize_block_size(0x7FFFFFFF) == 0x80000000)
-check("normalizer 0x80000000 -> 0x1000",
-      normalize_block_size(0x80000000) == 0x1000)
-check("normalizer 0x80000001 -> 0x1000",
-      normalize_block_size(0x80000001) == 0x1000)
-check("normalizer 0xffffffffffffffff -> 0x1000",
-      normalize_block_size(0xFFFFFFFFFFFFFFFF) == 0x1000)
+# 0x605cfb8 adds 0x7ffff000 to %rax (0x1000 -> 0x80000000) before cmp/jae ret.
+check("normalizer 0x80000000 -> 0x80000000",
+      normalize_block_size(0x80000000) == 0x80000000)
+check("normalizer 0x80000001 -> 0x80000000",
+      normalize_block_size(0x80000001) == 0x80000000)
+check("normalizer 0xffffffffffffffff -> 0x80000000",
+      normalize_block_size(0xFFFFFFFFFFFFFFFF) == 0x80000000)
 
 # --- mersenne step (0x605f340 hash) ----------------------------------------
 random.seed(20261106)
@@ -190,6 +191,15 @@ g, seen = make_gate(2)
 check("gate level 2 drops", g.log("x") is False and seen == [])
 g, seen = make_gate(255)
 check("gate level 255 drops", g.log("x") is False and seen == [])
+# 0x5fcf006: cmp $0x1,%al; jbe 0x5fcf028 compares the unsigned low byte %al.
+g, seen = make_gate(-1)
+check("gate level -1 (al=0xff) drops", g.log("x") is False and seen == [])
+g, seen = make_gate(0x100)
+check("gate level 0x100 (al=0) logs", g.log("x") is True and seen == [(1, "x")])
+g, seen = make_gate(0x101)
+check("gate level 0x101 (al=1) logs", g.log("x") is True and seen == [(1, "x")])
+g, seen = make_gate(0x102)
+check("gate level 0x102 (al=2) drops", g.log("x") is False and seen == [])
 
 # --- arena (0x605dd90) ------------------------------------------------------
 a = Arena(0x1000, 0, 0)

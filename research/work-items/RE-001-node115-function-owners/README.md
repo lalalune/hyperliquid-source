@@ -377,6 +377,12 @@ begin with the new one.
   type-owners.tsv gives RawSignatureTracker to l1-shared (l1/src/raw_signature_tracker.rs). They go to l1-shared without a tag. The serde_json
   labels name the harness record (VoteTrackerInner<...>) that reproduced the layout; the short field-name loads ("h", "s", "c" slices of a
   string pool) are not a VoteTracker type name. l1_shared_moves.py (check_derived) re-reads the string loads; output in l1-shared-lead-moves.log.
+- l1-shared-lead (issue 3914, 2026-12-23), agreed with consensus-lead and action-wire-lead: the five BlsRSBytes {R_bytes, s_bytes}
+  serializers that RE-008-node115-consensus-owner-corrections had given to l1-shared as a default (0x23bd7e0 0x3663f60 0x534c140,
+  573 B; 0x23bda20 0x534c020, 284 B) move to action-wire. Owner from callers only: the three larger bodies are called only from
+  Serialize for RegisterValidatorAction windows (action-wire; type-owners basis payload), the two smaller only from vendored
+  serialize_entry. The type's file is unknown; if it turns out to be consensus BLS code, they move again. l1_shared_moves.py
+  (check_callers) re-reads the direct calls; rows in moved-windows.tsv; no dependency tag.
 - node-runtime-lead review (issue 3927, 2026-12-18) applied the drop-glue convention to node-runtime: 123 windows (49,294 B) that
   this table proves to be drop glue (31 `drop-slot`, 92 `copy` of a drop slot or a `rust-core` drop window) keep component
   node-runtime and gain `dependency: rust-core`. Rows of `moved-windows.tsv`; see
