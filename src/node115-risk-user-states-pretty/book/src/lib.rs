@@ -369,3 +369,40 @@ pub mod deployer {
 pub fn write_deployers(v: &L1Map<crate::User, deployer::DeployerState>) -> String {
     serde_json::to_string_pretty(v).unwrap()
 }
+
+pub mod reserve {
+    //! RE-007 / 3916 probe (project-authored, MIT): node 115 0x420f0c0 is the derived
+    //! ReserveAccumulator pretty JSON writer (keys spot, order_ntl, max_px, ema; ema at offset 0,
+    //! spot 0x30, order_ntl 0x38, max_px 0x40). Observed there: spot is written in place through an
+    //! out-of-line, argument-promoted serialize_u64 (writer, value), order_ntl and max_px through
+    //! shared serialize_entry calls, ema through an out-of-line Serialize. Lots and UnitsCompanion
+    //! are harness companions that give serialize_u64 and the EmaTracker writer a second caller
+    //! (both have several callers in node 115). The names Units and Lots, the EmaTracker fields and
+    //! the companion are stand-ins; the ReserveAccumulator field names are the target keys (the
+    //! same as in RE-008-node115-reserve-accumulator-serialize).
+    use serde::Serialize;
+    #[derive(Serialize, Clone, Copy, PartialEq, Default)]
+    pub struct Units(pub u64);
+    #[derive(Serialize, Clone, Copy, PartialEq, Default)]
+    pub struct Lots(pub u64);
+    #[derive(Serialize)]
+    pub struct EmaTracker { pub num: f64, pub denom: f64, pub d: u64, pub t: u64, pub n: u64, pub x: u64 }
+    #[derive(Serialize)]
+    pub struct ReserveAccumulator { pub spot: Units, pub order_ntl: u64, pub max_px: f64, pub ema: EmaTracker }
+    #[derive(Serialize)]
+    pub struct UnitsCompanion { pub a: Units, pub b: Lots, pub c: Lots, pub e: EmaTracker }
+}
+
+#[inline(never)]
+pub fn write_reserves(v: &L1Map<u64, reserve::ReserveAccumulator>) -> String {
+    serde_json::to_string_pretty(v).unwrap()
+}
+#[inline(never)]
+pub fn write_units_company(v: &reserve::UnitsCompanion) -> String {
+    serde_json::to_string_pretty(v).unwrap()
+}
+
+#[inline(never)]
+pub fn write_reserve_vec(v: &Vec<reserve::ReserveAccumulator>) -> String {
+    serde_json::to_string_pretty(v).unwrap()
+}
