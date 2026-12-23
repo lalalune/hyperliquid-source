@@ -1,4 +1,4 @@
-# RE-015 node 115 info-api part p01: owners of eight allocated functions that are not info-api code
+# RE-015 node 115 info-api part p01: owners of fifteen allocated functions that are not info-api code
 
 Target: Linux x86-64 node 115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 Issue: 3921 (part list info-api-p01). Static reading only; the captured binary is not executed.
@@ -8,7 +8,9 @@ references each one. It registers no window, changes no gate and claims no byte 
 
 `owners.py` checks the binary digest, finds each target's `.eh_frame` FDE (`tools/fde_extents.py`),
 then lists every `call`/`jmp rel32`, RIP-relative operand and `R_X86_64_RELATIVE` slot that
-points at it. For each referring FDE it gives the registered window (shards plus the top-level
+points at it. Candidate fields come from a byte scan of `.text`; each one is kept only when Capstone decodes an
+instruction there whose target is the function (or its GOT slot). Location crates are counted from
+relocated `core::panic::Location` records referenced from the FDE (byte scan, record fields validated). For each referring FDE it gives the registered window (shards plus the top-level
 registry), the crates of the panic Locations it references, and, when the referrer is itself
 unregistered, its own direct callers. Output: `observations.json`; run log: `offline.log`.
 
@@ -22,8 +24,15 @@ unregistered, its own direct callers. Output: `observations.json`; run log: `off
 | `0x29f0bd0` | 260 | `0x2962aa0` (2) | as above |
 | `0x2972200` | 398 | `0x2962aa0`, `0x29a1290` | as above |
 | `0x29f09e0` | 353 | `0x2a389f0` (4 sites) | `0x2a389f0` has only sysroot Locations; its callers are in registered foundation `0x29d3de0` |
-| `0x2dd6b50` | 127 | RIP-relative operand (function pointer) in `0x2cf9e80` | `0x2cf9e80` is called from `0x2aeaef0` and `0x2cb6500` |
-| `0x2967b00` | 514 | tail `jmp` from `0x25b8400` | registered foundation `node115-i3922-server-macro-25b8400` (serde_json FeeHistory field writer) |
+| `0x2dd6b50` | 127 | RIP-relative `lea` (function pointer) in `0x2cf9e80` | `0x2cf9e80` is called from `0x2aeaef0` and `0x2cb6500` |
+| `0x2967b00` | 514 | tail `jmp` from `0x25b8400` | registered foundation `node115-i3922-server-macro-25b8400` (serde_json FeeHistory field writer); the function itself references one ruint Location |
+| `0x2a66330` | 17,196 | `call` from `0x2a64be0` | its own Locations: h2 18, hyper 13, tokio 2 |
+| `0x2a64be0` | 571 | `call` from registered foundation tokio `raw::poll` windows `0x2b21060`, `0x2b24dd0`; data slot `0x6449250` | its own Locations: hyper 1 |
+| `0x2a64e20` | 5,380 | data slot `0x64462b0` only (no code reference) | its own Locations: hyper-fork 10, futures-util 2, tokio 2, sysroot 1 |
+| `0x2aab980` | 561 | `0x2a66330`; registered foundation hyper drop `0x2aadfc0` (call and tail jmp) | none |
+| `0x29e8830` | 833 | registered evm-rpc `0x29eab90` (eth_getLogs cancellation); `0x2a2cb70` (2 sites) | `0x2a2cb70` references 5 evm_rpc Locations |
+| `0x22b9fe0` | 932 | registered dex-registry `0x2784e50` only | none |
+| `0x2a6ab20` | 3,197 | `0x29837a0` only | `0x29837a0` references revm-context(-interface), revm-handler and revm-inspector Locations; it is called from `0x2962aa0` |
 
 `0x2977910` and `0x2977cd0` are 948 bytes each and differ only at 8 bytes: four 2-byte groups at
 offsets 0x32, 0x19b, 0x1f6 and 0x300, all inside RIP-relative displacements (GOT seed load,
@@ -48,6 +57,11 @@ two grow calls, the storage-load call).
   (`RE-011-i3922-evm-rpc-server-macro` records that relocation with this symbol). Owner: dependency
   alloy_serde, used by evm-rpc.
 - `0x29f09e0`: not info-api; its owner stays open (only sysroot Locations, foundation lock-scope callers).
+- `0x2a66330`, `0x2a64be0`, `0x2a64e20`, `0x2aab980`: hyper / h2 connection code and its tokio task
+  poll and drop glue (dependency hyper, hyper-fork, h2). Not info-api first-party code.
+- `0x29e8830`: drop glue used by evm-rpc (`eth_getLogs` cancellation and an evm_rpc function). Owner evm-rpc.
+- `0x22b9fe0`: a collect helper used only by the registered dex-registry key-set collector. Owner dex-registry.
+- `0x2a6ab20`: called only by the revm inspector code `0x29837a0` (evm, per `RE-015-node115-info-api-core-owners`). Owner evm.
 
 ## Unknowns
 

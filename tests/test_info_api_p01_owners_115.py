@@ -18,7 +18,7 @@ class InfoApiP01Owners(unittest.TestCase):
     def test_facts(self):
         obs = json.loads((PKT / 'observations.json').read_text())
         by = {f['start']: f for f in obs['functions']}
-        self.assertEqual(len(by), 8)
+        self.assertEqual(len(by), 15)
         self.assertEqual({r['fde'][0] for r in by['0x2977910']['referrers']}, {'0x2994990'})
         self.assertEqual(obs['pair']['len'], [948, 948])
         self.assertEqual(len(obs['pair']['differing_offsets']), 8)

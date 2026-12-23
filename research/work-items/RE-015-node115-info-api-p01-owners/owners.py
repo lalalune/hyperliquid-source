@@ -1,13 +1,15 @@
 import bisect, hashlib, json, struct, sys
 from pathlib import Path
 import numpy as np
+import capstone
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'tools'))
 from fde_extents import fde_extents
 BIN = ROOT / 'artifacts/node/115/hl-node'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-TARGETS = [0x2977910, 0x2977cd0, 0x29e8ec0, 0x29f0bd0, 0x2972200, 0x29f09e0, 0x2dd6b50, 0x2967b00]
+TARGETS = [0x2977910, 0x2977cd0, 0x29e8ec0, 0x29f0bd0, 0x2972200, 0x29f09e0, 0x2dd6b50, 0x2967b00,
+           0x2a66330, 0x2a64e20, 0x2a64be0, 0x2aab980, 0x29e8830, 0x22b9fe0, 0x2a6ab20]
 PAIR = (0x2977910, 0x2977cd0)
 raw = BIN.read_bytes()
 assert hashlib.sha256(raw).hexdigest() == SHA
@@ -104,32 +106,62 @@ def site(va, kind):
         up = [{'site': hex(tv + int(q) - 1), 'fde': [hex(g['start']), hex(g['end'])] if g else None, 'window': window_of(g['start']) if g else None} for q in np.nonzero(dest == f['start'])[0] for g in [fde_of(tv + int(q))]]
     return {'callers_of_fde': up, 'site': hex(va), 'kind': kind, 'fde': [hex(f['start']), hex(f['end'])] if f else None,
             'window': window_of(f['start']) if f else None, 'location_crates': profile(f) if f else None}
+md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+_insn_cache = {}
+def insns(f):
+    k = f['start']
+    if k not in _insn_cache:
+        code = raw[to + f['start'] - tv: to + f['end'] - tv]
+        _insn_cache[k] = [(i.address, i.size, i.mnemonic, i.op_str) for i in md.disasm(code, f['start'])]
+    return _insn_cache[k]
+def decoded_target(va_field, t):
+    f = fde_of(va_field)
+    if not f:
+        return None
+    for a, n, mn, ops in insns(f):
+        if a < va_field < a + n:
+            if mn in ('call', 'jmp') and ops.startswith('0x') and int(ops, 16) == t:
+                return 'call rel32' if mn == 'call' else 'jmp rel32'
+            if 'rip' in ops and ('0x%x' % t) in ''.join(c for c in ops):
+                return 'rip-relative ' + mn
+            if 'rip' in ops:
+                import re
+                m = re.search(r'rip ([+-]) (0x[0-9a-f]+)', ops)
+                if m:
+                    d = int(m.group(2), 16) * (1 if m.group(1) == '+' else -1)
+                    if a + n + d == t:
+                        return 'rip-relative ' + mn
+            return None
+    return None
 def referrers(t):
     out = []
     for p in np.nonzero(dest == t)[0]:
-        va = tv + int(p); op = raw[to + int(p) - 1]
-        kind = {0xe8: 'call rel32', 0xe9: 'jmp rel32'}.get(op, 'rip-relative operand')
-        out.append(site(va - (1 if op in (0xe8, 0xe9) else 0), kind))
+        va = tv + int(p)
+        kind = decoded_target(va, t)
+        if kind:
+            out.append(site(va - 1 if kind.endswith('rel32') else va, kind))
     for slot in rel_by_add.get(t, []):
         hits = np.nonzero(dest == slot)[0]
         if not len(hits):
             out.append({'site': hex(slot), 'kind': 'RELATIVE data pointer', 'fde': None, 'window': None})
         for p in hits:
-            out.append(site(tv + int(p), 'via GOT/data slot ' + hex(slot)))
+            va = tv + int(p)
+            if decoded_target(va, slot):
+                out.append(site(va, 'via GOT/data slot ' + hex(slot)))
     return out
 obs = {'target_sha256': SHA, 'functions': []}
 for t in TARGETS:
     f = fde_of(t)
     assert f and f['start'] == t, hex(t)
     obs['functions'].append({'start': hex(t), 'end': hex(f['end']), 'bytes': f['end'] - t,
-                             'registered': window_of(t), 'referrers': referrers(t)})
+                             'registered': window_of(t), 'location_crates': profile(f), 'referrers': referrers(t)})
 a, b = PAIR
 fa, fb = fde_of(a), fde_of(b)
 ba = raw[to + a - tv: to + fa['end'] - tv]; bb = raw[to + b - tv: to + fb['end'] - tv]
 obs['pair'] = {'a': hex(a), 'b': hex(b), 'len': [len(ba), len(bb)],
                'differing_offsets': [hex(i) for i in range(min(len(ba), len(bb))) if ba[i] != bb[i]]}
 for fn in obs['functions']:
-    print(fn['start'], fn['bytes'], 'registered:', fn['registered'])
+    print(fn['start'], fn['bytes'], 'registered:', fn['registered'], 'locations', fn['location_crates'])
     for r in fn['referrers']:
         print('   ', r['kind'], r['site'], 'fde', r['fde'], 'window', r['window'], 'locations', r.get('location_crates'))
         for u in (r.get('callers_of_fde') or []):
