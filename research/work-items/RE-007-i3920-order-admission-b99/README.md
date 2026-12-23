@@ -5,7 +5,10 @@ Status: **matches outside relocation fields**. Two node 115 functions, 554 B eac
 4-byte relocation fields (8 bytes) every byte equals node 115 (546 and 548 raw-equal bytes; 0x5aed270's GOT
 fields happen to share 2 bytes), and every single-byte change outside the fields is rejected. The former 2-byte
 miss at offsets 473/477 (node 115 has cmp r12,0x270f; ja, the earlier rebuild had cmp r12,0x2710; jae) is closed,
-see Inferences. All numbers are in [offline.log](offline.log).
+see Inferences. Not registered: both extents were registered first by
+[RE-007-node115-hip3-order-check-wire-id](../RE-007-node115-hip3-order-check-wire-id/README.md) (a different spelling:
+wire id as a separate crate with a cold +100000 function). This packet is an independent second spelling that
+gives the same bytes; see withdrawn.json. All numbers are in [offline.log](offline.log).
 
 ## Observations (from node 115)
 - The two extents are equal outside the two GOT-relative call fields (check_cross slot 0x64e5a90 and memcmp
