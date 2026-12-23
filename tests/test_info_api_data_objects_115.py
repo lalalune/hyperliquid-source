@@ -49,6 +49,26 @@ class InfoApiDataObjects115Test(unittest.TestCase):
         self.assertEqual(vt['pointer_slots_at_registered_window_start'] + vt['pointer_slots_at_unmatched_candidate']
                          + len(vt['unregistered_targets']), vt['pointer_slots'])
 
+    def test_harness_rerun(self) -> None:
+        import tempfile
+        script = PKT / 'harness_rerun.py'
+        got = json.loads(subprocess.run([sys.executable, '-B', str(script)], cwd=ROOT,
+                                        capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(got['mismatches'], [])
+        new = {(g['kind'], g['verdict']): g for g in got['groups'] if g['status'] == 'new'}
+        vt = new[('Rust vtable', 'callee')]
+        self.assertEqual((vt['objects'], vt['bytes'], vt['plain_bytes_rechecked'], vt['pointer_slots']), (48, 1536, 768, 96))
+        self.assertEqual(vt['pointer_slots_at_registered_window_start'], 96)
+        self.assertEqual(sum(g['bytes'] for k, g in new.items() if k[1] == 'equal'), 150)
+        data = json.loads((PKT / 'harness_rerun.json').read_text())
+        data['objects'][0]['compiled_normal_sha256'] = '0' * 64
+        with tempfile.NamedTemporaryFile('w', suffix='.json') as fh:
+            json.dump(data, fh); fh.flush()
+            run = subprocess.run([sys.executable, '-B', str(script), '--file', fh.name], cwd=ROOT,
+                                 capture_output=True, text=True)
+        self.assertEqual(run.returncode, 1)
+        self.assertEqual(json.loads(run.stdout)['mismatches'], [data['objects'][0]['va']])
+
     def test_source_tables_control(self) -> None:
         import tempfile
         rs = (ROOT / 'research/work-items/RE-015-node115-info-api-identity-batch-9/harness/myinner/src/request.rs').read_text()

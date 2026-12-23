@@ -61,6 +61,38 @@ Unregistered functions that reach the most unequal info-api object bytes:
   and 160 alignments (+0x10). A bound pointer slot is a relocation that lands on a compared function, not a compared data
   byte; the sizes and alignments need the rebuilt types and are not shown equal here.
 
+## Harness rerun (2026-12-23, `harness_rerun.py`)
+
+RE-002 compared only 27 harnesses, none of them an info-api batch. `harness_rerun.py --build` runs the unchanged
+RE-002 `build.py` (rebuild for x86_64-unknown-linux-gnu, then `compare.py`) on four info-api harnesses: identity batch 11,
+JSON responses wave 4 and wave 5, and identity batch 10. Batch 10 does not build under `build.py` (the vendored `http`
+crate fails to compile, offline.log), so it is left out. `--collect` keeps every info-api object whose exact extent a
+build gives the verdict `equal` or `callee` (`harness_rerun.json`, with the compiled object normalised as `compare.py`
+does: pointer words zero). The default mode needs no build: for each object without PC-relative cells it zeroes the
+`.rela.dyn` words in the node bytes, compares the SHA-256 with the compiled one, and checks that every vtable slot names
+a registered window start. A copy with one changed hash (vtable `0x6441a28`) is rejected (offline.log).
+
+Observed (all exact extents, objects RE-002 did not count equal):
+
+| Kind | Objects | Bytes | Verdict | Build |
+| --- | ---: | ---: | --- | --- |
+| Rust vtable (boxed query futures of the service body) | 48 | 1,536 | callee differs | batch 11 |
+| Rust vtable `0x6461528` (null drop, size 0, align 1) | 1 | 32 | equal | wave 4 |
+| constant loaded by code | 3 | 48 | equal | batch 11, wave 4 |
+| text, referenced (`outcome_meta_read`, `false`, `]`, `size overflows MAX_SIZE`) | 4 | 46 | equal | batch 11, wave 4, wave 5 |
+| panic location `0x64614b0` (z_vendor `http-0.2.12/src/header/map.rs` 1228:35) | 1 | 24 | equal | wave 4 |
+
+- 150 bytes in 9 objects are newly equal to a build. The panic location is vendored `http` code, a dependency object
+  that RE-002 also lists under info-api; it is not first-party data.
+- The 48 vtables are equal in their 768 plain bytes (the size and alignment words of the 48 boxed futures, which
+  batch 11's own `verify.py` also checks), and all 96 pointer slots name registered window starts. The verdict stays
+  `callee differs`: the functions the compiled slots name differ from the node functions there, because batch 11
+  builds the query futures as stand-ins. They are not counted as equal.
+- 12 objects that the rerun also finds equal (4 jump tables, 3 function pointer tables, 1 text) were already equal in RE-002.
+
+Inference: with the 150 bytes, 7,183 of 18,757 bytes are shown equal and 1,320 are source-implied. Unknown: whether the
+48 vtables become equal with a build that compiles the real query futures; batch 10's vtables need a build that compiles.
+
 ## Inferences
 
 - The equal counts come from the RE-002 run at registry commit `b4586c2bbd`. Objects whose code users
