@@ -582,5 +582,18 @@ class DeletedFieldControls(unittest.TestCase):
             with self.assertRaises(ValueError):
                 call(img)
 
+
+
+class RequireSurrogate2245Test(unittest.TestCase):
+    def test_require_refuses_surrogate_message_2245(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the message.
+        import re011_storage_read115 as _mod2245
+        for ok in (True, False):
+            with self.assertRaises(_mod2245.EvidenceError):
+                _mod2245.require(ok, '\ud800')
+        _mod2245.require(True, 'checked fact')
+
 if __name__ == '__main__':
     unittest.main()
