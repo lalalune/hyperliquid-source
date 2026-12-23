@@ -131,5 +131,18 @@ class HourlyLineFramingRenderExactTest(unittest.TestCase):
             mod.render({'a': loop})
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('re', lambda: mod.direct_call_sites(b'\xe8\x00\x00\x00\x00', 0x1000, 0x1005)), ('struct', lambda: mod.direct_call_sites(b'\xe8\x00\x00\x00\x00', 0x1000, 0x1005)), ('read_va', lambda: mod.fixed(b'\x90', 0x1000, '90')), ('json', lambda: mod.render({'a': 1}))]
+        for field, call in cases:
+            saved = getattr(mod, field)
+            delattr(mod, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(mod, field, saved)
+
 if __name__ == "__main__":
     unittest.main()
