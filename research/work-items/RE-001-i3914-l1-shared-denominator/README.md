@@ -44,24 +44,24 @@ registered-claim-moved-out and leaves the first-party bounds.
 
 | State | Functions | Bytes |
 | --- | ---: | ---: |
-| proved-compared: owner proved l1-shared, window registered | 223 | 524,287 |
-| proved-uncompared: owner proved l1-shared, no window | 34 | 194,714 |
-| packet-proved-compared: not proved by the owner table, an ownership packet ties it here, window registered | 215 | 145,461 |
-| packet-proved-uncompared: same, no window | 21 | 12,353 |
+| proved-compared: owner proved l1-shared, window registered | 229 | 557,506 |
+| proved-uncompared: owner proved l1-shared, no window | 29 | 165,690 |
+| packet-proved-compared: not proved by the owner table, an ownership packet ties it here, window registered | 217 | 145,656 |
+| packet-proved-uncompared: same, no window | 20 | 12,068 |
 | lead-compared: owner is a lead, window registered | 77 | 54,739 |
-| lead-uncompared: owner is a lead, no window | 11 | 8,404 |
-| owned-here-registered-elsewhere | 9 | 16,059 |
+| lead-uncompared: owner is a lead, no window | 9 | 7,739 |
+| owned-here-registered-elsewhere | 10 | 16,439 |
 | registered-claim-moved-out (not counted) | 25 | 13,467 |
 | reviewed-owned-elsewhere: residual-ownership verdict names another owner (not counted) | 16 | 9,472 |
-| registered-here-owned-elsewhere (not counted) | 20 | 11,119 |
-| registered-with-dependency-tag (not first-party credit) | 68 | 38,477 |
+| registered-here-owned-elsewhere (not counted) | 23 | 11,194 |
+| registered-with-dependency-tag (not first-party credit) | 69 | 34,852 |
 
-First-party bounds: lower 493 functions (876,815 B: owner proved, or packet-proved);
-upper 590 functions (956,017 B: plus open leads); open leads 97 functions (79,202 B).
+First-party bounds: lower 495 functions (880,920 B: owner proved, or packet-proved);
+upper 591 functions (959,837 B: plus open leads); open leads 96 functions (78,917 B).
 
 Packet evidence used: RE-008 type family UniqueKeyState 62 (48,255 B), RE-008 type family ValueState 53 (36,592 B), RawSignatureTracker writer 58 (35,073 B), residual-ownership sole-caller-owned 28 (13,972 B), residual-ownership prior-packet 7 (6,460 B), copies of RE-008 type family UniqueKeyState 5 (5,278 B), copies of RE-008 type family ValueState 4 (2,855 B), RE-008 type family HardQuorumPolicy 3 (2,262 B), residual-ownership named-string 6 (1,854 B), residual-ownership own-location 1 (1,811 B), RE-008 type family VoteTrackerItem 3 (1,719 B), RE-008 type family ConsensusTxHash 5 (1,471 B), residual-ownership sole-caller-in-file 1 (212 B).
 
-Open leads: 97 functions (79,202 B).
+Open leads: 96 functions (78,917 B).
 
 On 2026-12-22 the residual-ownership fifth pass graded the 11 compared Debug formatters of
 RE-007-node115-stream-e2-debug-byte-matches by the type name each loads: 5 (Decibps, Nonce; 1,474 B) are now
@@ -70,6 +70,15 @@ node-runtime, orderbook and fees and are reviewed-owned-elsewhere. Other session
 the last refresh: 0x47e7620 (3,026 B) is now registered (xcopy, proved-compared); 0x30051b0, 0x451de70, 0x5348cf0
 and 0x5349140 are registered with a dependency tag. The 2026-12-19 numbers (489 lower, 598 upper, 109 open leads)
 are in offline.log.
+
+Refresh of 2026-12-22 (later run): the registry gained windows since the last refresh. Three rmp-serde decoders and
+two serde_json decoders of RawSignatureTracker (0x17f5f80, 0x2f7b110, 0x47cbfd0, 0x3fe4f20, 0x40f88e0; 30,560 B),
+proved l1-shared own-type, had been registered under foundation with the vendored-crates tag. They were moved to
+l1-shared under the owners packet's dependency-tag rule (RE-001-node115-function-owners README and
+l1-shared-lead-moves.log) and now count as proved-compared. Other changes from main: 0x3fe72a0 (MultiSigTracker
+JSON decoder, 2,659 B) is registered here; 0x5b2f290 and 0x5b30f30 (285 B each) are registered under foundation
+with rust-alloc; 0x3bcc840 (380 B) is registered under foundation; 0x421a680 and 0x535eac0 are new packet-proved
+windows. The previous numbers (493 lower, 590 upper, 97 open leads) are in offline.log.
 
 Also on 2026-12-19: the three Hyperliquidity visit_seq readers 0x1826cd0, 0x2fab5b0 and 0x47fea80 (proved
 l1-shared own-type) had been put back under exchange by a family-b shard rewrite; they are registered l1-shared again
