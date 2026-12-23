@@ -115,3 +115,15 @@ descriptor content equality with the Rust source, complete dependency
 versions and whole-component identity remain open. No captured execution
 or assertion that the diagnostics actually return. Next compare the
 outer lookup and inner search in one build with the full nested map.
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads `l1/src/qtys/impl_ntl.rs:26:1` (aggregate add/sub alert, operands +623 and +680) and
+`l1/src/qtys/impl_sz.rs:9:1` (doubling alert, +725 and +782) in 0x4483500; both are macro invocation sites. The harness
+had both alert calls in `update.rs`. They now come from `overflow_alert!` invocations at those lines and columns
+(`[path]` modules under `l1/src/qtys/`; names provisional); the arithmetic stays at the call sites, and `replay.sh` passes
+`--remap-path-prefix PACKET/l1=l1`. In the built object the four operands resolve to the same files, lines and columns as
+in node 115. bodies.bin is unchanged (818 / 864 raw equal as before); records.json changed only in symbol names.
+Still different: operand +845 is `indexmap/src/map.rs:820:30` in node 115 (the IndexMap index bounds check) but
+`update.rs:100:25` in this harness, which models that index inline. This is a dependency Location, not first-party.
