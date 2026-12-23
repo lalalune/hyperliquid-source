@@ -1,0 +1,40 @@
+Linux x86_64
+Python 3.14.10
+capstone 5.0.7
+rustfmt +1.95.0 --check --edition 2024 --config skip_children=true "$p"/{cases,partition,split}.rs
+python3 -B "$p/replay.py"
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+ node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=yes -Cllvm-args=-threads=1 --crate-type=rlib --crate-name=ring -Cembed-bitcode=yes -Ccodegen-units=1 research/work-items/RE-009-node115-i3923-step2-a/partition.rs -o work/i3923-step2-a/replay-jv7w836m/one/libring.rlib
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=yes -Cllvm-args=-threads=1 -Ccodegen-units=8 -Clto=thin --crate-name=split --emit=obj,link --out-dir work/i3923-step2-a/replay-jv7w836m/one/split --extern ring=work/i3923-step2-a/replay-jv7w836m/one/libring.rlib -Clinker=work/i3923-step2-a/replay-jv7w836m/one/collect.sh research/work-items/RE-009-node115-i3923-step2-a/split.rs
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=yes -Cllvm-args=-threads=1 --crate-type=rlib --crate-name=ring -Cembed-bitcode=yes -Ccodegen-units=1 research/work-items/RE-009-node115-i3923-step2-a/partition.rs -o work/i3923-step2-a/replay-jv7w836m/two/libring.rlib
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=yes -Cllvm-args=-threads=1 -Ccodegen-units=8 -Clto=thin --crate-name=split --emit=obj,link --out-dir work/i3923-step2-a/replay-jv7w836m/two/split --extern ring=work/i3923-step2-a/replay-jv7w836m/two/libring.rlib -Clinker=work/i3923-step2-a/replay-jv7w836m/two/collect.sh research/work-items/RE-009-node115-i3923-step2-a/split.rs
+prior placed differences [193, 199, 206, 212, 231, 234, 264, 269, 272, 277, 300, 461, 463, 469, 477, 484, 1078]
+two serial builds, raw 1523 fixed 1518 placed 1594 of 1594 unwind padding
+corruptions rejected {'fixed': 1518, 'displacement': 76, 'omitted': 19, 'extent': 3}
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=yes -Cllvm-args=-threads=1 -Ccodegen-units=1 -Adead_code -Aunused_imports --extern ring=work/i3923-step2-a/replay-jv7w836m/one/libring.rlib --cfg test research/work-items/RE-009-node115-i3923-step2-a/cases.rs -o work/i3923-step2-a/replay-jv7w836m/one/observe
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=yes -Cllvm-args=-threads=1 --crate-type=rlib --crate-name=ring -Ccodegen-units=1 work/i3923-step2-a/replay-jv7w836m/one/inclusive.rs -o work/i3923-step2-a/replay-jv7w836m/one/libinclusive.rlib
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=yes -Cllvm-args=-threads=1 -Ccodegen-units=1 -Adead_code -Aunused_imports --extern ring=work/i3923-step2-a/replay-jv7w836m/one/libinclusive.rlib --cfg test research/work-items/RE-009-node115-i3923-step2-a/cases.rs -o work/i3923-step2-a/replay-jv7w836m/one/wrong
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=yes -Cllvm-args=-threads=1 -Ccodegen-units=1 -Adead_code -Aunused_imports --extern ring=work/i3923-step2-a/replay-jv7w836m/one/libring.rlib --test research/work-items/RE-009-node115-i3923-step2-a/split.rs -o work/i3923-step2-a/replay-jv7w836m/one/tests
+work/i3923-step2-a/replay-jv7w836m/one/tests --test-threads=1
+
+running 2 tests
+test cases::tree_partition_both_demotion_boundaries ... ok
+test cases::wrapped_ring_all_cutoffs_and_rotations ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+caller comparisons [{'site': '0x5a0584e', 'present': 700, 'absent': 1, 'wrapped': 499, 'two_nonempty_copies': 237, 'bytes': 1422800, 'inclusive_mutant_differences': 333, 'branch_mutant_lower_counts': [3, 2]}, {'site': '0x5a0707c', 'present': 700, 'absent': 1, 'wrapped': 499, 'two_nonempty_copies': 237, 'bytes': 1422800, 'inclusive_mutant_differences': 333, 'branch_mutant_lower_counts': [3, 2]}]
+compiler.bin d784952a218d1e093019151982f7c8eabcc25d307586d3d949cc8e659c31a4ab
+placed.bin f4293b49d1b3f77d4cdc098a62416dde274b5b1c507382cafbaceca933b94e0f
+records.json d22f9c0bccc5062cd355a992f136b2af491cb90de0f2d87b2662ad715ac1acf3
+candidate.json 47453d02ca89ee8b1a8a2c0f46bd1752f0f6e8957f5c1d145bdfae84ade02d73
+PASS one complete candidate, no registration
+cmp -n 1594 -i 0:0x4de3a60 "$p/placed.bin" artifacts/node/115/hl-node
+independent file-offset comparison passed
