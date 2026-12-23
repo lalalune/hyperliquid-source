@@ -32,8 +32,10 @@ SENTINEL = 0x5F04D70
 
 
 def _exact_qword(value, name):
+    # Static refusal: never render the refused value, whose __repr__
+    # may itself raise instead of the documented ValueError.
     if type(value) is not int:
-        raise ValueError("%s is not an exact integer: %r" % (name, value))
+        raise ValueError("%s is not an exact integer" % name)
     return value & MASK
 
 
