@@ -1,0 +1,31 @@
+$ build.sh work/rdb1 8
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+c8ef1d2f8442854e2e690be35d1163aed160259f4b5ea3717ed194729ac50a92  librocksdb.a
+479bdfdc17a62649070219eb76dda31718c9ee362265f418aa81b78964ee2bf2  libsnappy.a
+real	4m25.517s
+user	30m18.882s
+sys	2m49.454s
+$ build.sh work/rdb2 8
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+c8ef1d2f8442854e2e690be35d1163aed160259f4b5ea3717ed194729ac50a92  librocksdb.a
+479bdfdc17a62649070219eb76dda31718c9ee362265f418aa81b78964ee2bf2  libsnappy.a
+real	6m16.062s
+user	44m27.258s
+sys	3m57.818s
+$ predict.py --build (each build), sha256 of the outputs, equal for both
+3f1c17d3b99c3d65b187a88098b7baa6c6860278a401a56789af57ccee139816  research/work-items/RE-002-i11363-rela-dyn-rocksdb-vtables/sections.tsv
+e7392e096f278f0f85f2b1ccc0442335a57be720c03981245dde0b40032ff53c  research/work-items/RE-002-i11363-rela-dyn-rocksdb-vtables/relocations.tsv
+dac0db5724e59f53826ec7328d5580c05b683ecd1da9bc3b07d9c5ea2752940f  research/work-items/RE-002-i11363-rela-dyn-rocksdb-vtables/rela.bin
+ee227616ba21cd5ad8587806e66167d5494d9c371b17799f9491c5f43e116857  research/work-items/RE-002-i11363-rela-dyn-rocksdb-vtables/summary.json
+ecb02d7d75c8dca709cbf3ad6975c88c985fa19b0750252351210ccd1ae671fe  research/data-windows/pr-triage-a-rela-dyn-rocksdb.json
+$ predict.py --check
+7680 records (184320 B) recomputed and equal to the node in 4 windows; 22 RELATIVE slots of the run are not predicted
+$ predict.py --self-test
+rejected: target address one byte later: record for slot 0x64d0f98 differs
+rejected: slot offset eight bytes later: record for slot 0x64d0fa0 differs
+rejected: two targets exchanged: record for slot 0x64c81a0 differs
+rejected: symbol addend changed: record for slot 0x64d0f98 differs
+rejected: section moved by its alignment: section layout has a gap
+rejected: section size changed: section layout has a gap
+rejected: dropped record: reported as missing
+self-test passed: 7 corruptions rejected, uncorrupted control accepted
