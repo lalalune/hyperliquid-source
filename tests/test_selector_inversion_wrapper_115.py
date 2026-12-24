@@ -242,5 +242,56 @@ def main():
     return 0
 
 
+
+
+import unittest as _unittest_1415
+def _pinned_constants_refused_1415():
+    # MASK32 rebound moved the index width and its zero test, MASK64
+    # rebound moved the qword width of the link add, records and return;
+    # either name deleted passed unchecked.
+    import selector_inversion_wrapper_115 as mod
+    names = ('MASK64', 'MASK32')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.selector_inversion_wrapper(1, lambda *args: 0, link=0x1000, source=(0, 8, 0, 8))
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MASK32 = 0
+        try:
+            refused()
+        finally:
+            mod.MASK32 = saved['MASK32']
+        del mod.MASK64
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.selector_inversion_wrapper(
+        0, lambda *args: 0) == 1
+    assert mod.selector_inversion_wrapper(
+        1, lambda *args: 0, link=0x1000,
+        source=(0, 8, 0, 8)) == 1
+    assert mod.selector_inversion_wrapper(
+        1, lambda *args: 1, link=0x1000,
+        source=(0, 8, 0, 8)) == 0
+
+
+class PinnedConstantsRefused1415(_unittest_1415.TestCase):
+    def test_pinned_constants_refused_1415(self):
+        _pinned_constants_refused_1415()
+
 if __name__ == "__main__":
     sys.exit(main())
