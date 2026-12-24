@@ -1100,9 +1100,13 @@ impl EvmRpcServer {
                 let tx = block
                     .and_then(|b| b.tx_hashes.get(idx))
                     .and_then(|h| self.backend.transactions.get(h));
-                Ok(match tx {
-                    Some(t) => format_tx_json(t, block.map(|b| b.base_fee_per_gas)),
-                    None => "null".to_string(),
+                Ok(match (block, tx) {
+                    // Locator from the containing block and the requested
+                    // index, not the stored row's (possibly stale) fields.
+                    (Some(b), Some(t)) => {
+                        format_tx_at(t, &b.hash, b.number, idx as u64, Some(b.base_fee_per_gas))
+                    }
+                    _ => "null".to_string(),
                 })
             }
             "eth_getTransactionByBlockHashAndIndex" => {
@@ -1119,9 +1123,11 @@ impl EvmRpcServer {
                 let tx = block
                     .and_then(|b| b.tx_hashes.get(idx))
                     .and_then(|h| self.backend.transactions.get(h));
-                Ok(match tx {
-                    Some(t) => format_tx_json(t, block.map(|b| b.base_fee_per_gas)),
-                    None => "null".to_string(),
+                Ok(match (block, tx) {
+                    (Some(b), Some(t)) => {
+                        format_tx_at(t, &b.hash, b.number, idx as u64, Some(b.base_fee_per_gas))
+                    }
+                    _ => "null".to_string(),
                 })
             }
             "eth_getTransactionReceipt" => {
@@ -1535,7 +1541,11 @@ impl EvmRpcServer {
         Ok(())
     }
 
-    fn validate_account_override(value: &JsonVal, apply: bool) -> Result<(), RpcError> {
+    fn validate_account_override(
+        account: &str,
+        value: &JsonVal,
+        apply: bool,
+    ) -> Result<(), RpcError> {
         let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
         // Field order of the array form, as in hl-node AccountOverride.
         let fields: [Option<&JsonVal>; 6] = match value {
@@ -1579,10 +1589,6 @@ impl EvmRpcServer {
         if let Some(code) = present(2) {
             Self::validate_code(code, apply)?;
         }
-        // Likewise the state/stateDiff refusal is apply-stage in hl-node.
-        if apply && present(3).is_some() && present(4).is_some() {
-            return Err(invalid());
-        }
         if let Some(state) = present(3) {
             Self::validate_slots(state)?;
         }
@@ -1591,6 +1597,17 @@ impl EvmRpcServer {
         }
         if let Some(moved) = present(5) {
             Self::validate_fixed(moved, 20)?;
+        }
+        // #115 reads both maps, then refuses to apply them together with
+        // this text (hl-node state_overrides.rs apply); a malformed field
+        // above is refused first, as in its reader. Only the last entry of a
+        // repeated account is applied.
+        if apply && present(3).is_some() && present(4).is_some() {
+            let digits = account.strip_prefix("0x").unwrap_or(account);
+            return Err(RpcError::invalid_params(format!(
+                "account 0x{} has both 'state' and 'stateDiff'",
+                digits.to_ascii_lowercase()
+            )));
         }
         Ok(())
     }
@@ -1605,19 +1622,21 @@ impl EvmRpcServer {
                 // earlier entry, so apply-stage refusals only see the last
                 // entry per account. Reader-stage validation still runs for
                 // every entry, as deserialization does.
-                let normalized: Vec<String> = entries
+                let account_key = |account: &str| {
+                    account
+                        .strip_prefix("0x")
+                        .unwrap_or(account)
+                        .to_ascii_lowercase()
+                };
+                let last_entry: std::collections::HashMap<String, usize> = entries
                     .iter()
-                    .map(|(account, _)| {
-                        account
-                            .strip_prefix("0x")
-                            .unwrap_or(account)
-                            .to_ascii_lowercase()
-                    })
+                    .enumerate()
+                    .map(|(index, (account, _))| (account_key(account), index))
                     .collect();
                 for (index, (account, change)) in entries.iter().enumerate() {
                     Self::validate_fixed(&JsonVal::Str(account.clone()), 20)?;
-                    let apply = !normalized[index + 1..].contains(&normalized[index]);
-                    Self::validate_account_override(change, apply)?;
+                    let apply = last_entry.get(&account_key(account)) == Some(&index);
+                    Self::validate_account_override(account, change, apply)?;
                 }
                 Ok(())
             }
@@ -1866,12 +1885,22 @@ impl EvmRpcServer {
     fn format_block_json(&self, b: &RpcBlock, full_txs: bool) -> String {
         let txs_json = if full_txs {
             let mut s = String::from("[");
-            for h in &b.tx_hashes {
+            for (index, h) in b.tx_hashes.iter().enumerate() {
                 if let Some(tx) = self.backend.transactions.get(h) {
                     if s.len() > 1 {
                         s.push(',');
                     }
-                    s.push_str(&format_tx_json(tx, Some(b.base_fee_per_gas)));
+                    // Locator from the containing block, like the
+                    // eth_getBlockReceipts mapper and system-tx projection:
+                    // a stored row's own blockHash/blockNumber/tx_index can
+                    // be stale after the block at that height is replaced.
+                    s.push_str(&format_tx_at(
+                        tx,
+                        &b.hash,
+                        b.number,
+                        index as u64,
+                        Some(b.base_fee_per_gas),
+                    ));
                 }
             }
             s.push(']');
