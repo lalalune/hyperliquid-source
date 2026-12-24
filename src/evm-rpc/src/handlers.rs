@@ -768,7 +768,14 @@ impl EvmRpcServer {
                 self.backend.chain
             ))),
             "eth_syncing" => Ok(if self.backend.syncing {
-                "true".to_string()
+                // Ethereum JSON-RPC: `false` when not syncing, otherwise a
+                // status object -- never `true`. The backend tracks no sync
+                // range, so report the latest known block as both the
+                // current and highest block.
+                let current = self.backend.latest_block_number();
+                format!(
+                    r#"{{"startingBlock":"0x0","currentBlock":"{current:#x}","highestBlock":"{current:#x}"}}"#
+                )
             } else {
                 "false".to_string()
             }),
