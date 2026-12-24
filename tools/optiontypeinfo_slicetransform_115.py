@@ -199,8 +199,8 @@ def status_move(dst, src):
     """The Status move-assignment 0x5fcdf70, as pinned by #3715.
 
     Copies code and subcode, moves the state string, and zeroes the
-    source's subcode and state (its code byte is left alone).
-    A self-move is a no-op.
+    source's code (0x5fcdf86), subcode (0x5fcdf90) and state
+    (0x5fcdfc0). A self-move is a no-op (0x5fcdf78).
     """
     if not isinstance(dst, Status) or not isinstance(src, Status):
         raise ValueError("status move needs Status values")
@@ -213,6 +213,7 @@ def status_move(dst, src):
     dst.code = code
     dst.subcode = subcode
     dst.state = src.state
+    src.code = 0
     src.subcode = 0
     src.state = None
     return dst
