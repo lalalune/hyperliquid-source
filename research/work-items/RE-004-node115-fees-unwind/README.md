@@ -21,14 +21,14 @@ is compared by `tools/unwind_compare_115.py`. Only the fees rows are reported.
 
 ## Result
 
-| Fees windows (set A, 421 on Dec 24) | Windows | FDE function bytes |
+| Fees windows (set A, 420 on Dec 24) | Windows | FDE function bytes |
 | --- | ---: | ---: |
 | Bulk comparison, unwind record equal | 263 | 253,576 |
-| This packet, unwind record equal | 130 | 166,247 |
-| This packet, equal except end-of-object padding | 4 | 4,375 |
-| Not bound to a compiled function | 24 | 22,605 |
+| This packet, unwind record equal | 132 | 167,889 |
+| This packet, equal except end-of-object padding | 5 | 5,582 |
+| Not bound to a compiled function | 20 | 19,529 |
 
-So 397 of 421 compared fees windows (393 equal, 4 padding-only) now have a compared unwind record. No bound window
+So 400 of 420 compared fees windows (395 equal, 5 padding-only) now have a compared unwind record. No bound window
 differs in the call-frame program, CIE, personality, LSDA or call-site ranges. (Parts one to three, Dec 17-23: 384
 of 408.)
 Per window: [results.tsv](results.tsv); totals: [summary.json](summary.json); all commands and output:
@@ -50,24 +50,24 @@ tracker-drop). The third part of offline.log has every command and its output.
 Fourth part (Dec 24): 15 fees windows registered after the third part had no row. `unwind.py --new` limits
 `--build`, `--objects` and `--report` to windows without a row or with a not-bound row, and keeps the other rows.
 `--build --new` built the four Cargo harnesses of their packets; [collect4.sh](collect4.sh) runs the own build
-scripts of nine more packet builds (state sequence writers at three settings, row prelink, tracker readers, user
-parent, referral sequence, update triplets, schedule acceptance) and feeds their objects. 14 of the 15 are equal:
+scripts of ten more packet builds (state sequence writers at three settings, row prelink, tracker readers, user
+parent, referral sequence, update triplets, schedule acceptance, day parent) and feeds their objects. 14 of the 15 are equal:
 `0x220f5b0` `0x224f760` `0x5279c20` `0x52c45b0` (state sequence writers), `0x273ab80`, `0x28b6ee0` `0x3c1bd60`,
 `0x2f932a0` (FeeTracker visit_seq, second copy, from the tracker-readers build), `0x36a1c20` (FeeSchedule::is_valid),
 `0x3c1dc70`, `0x413d530`, and the three `Exchange::fee_updates` copies `0x2beafb0` `0x54c2af0` `0x54c4510`.
-`0x28b6160` (exact copy of DayRates `0x5497eb0`) is not bound. `0x5ab80d0` left fees set A (re-owned) and its row
+The build of RE-004-node115-agy-fees-day-parent (run `a`, its save-temps objects) binds DayRates `0x5497eb0` and its
+exact copy `0x28b6160` (equal) and DayParent `0x5499f70` (equal except end-of-object padding). `0x5ab80d0` and
+`0x24a5b60` (now info-api) left fees set A (re-owned) and their rows
 is gone; the bulk set also holds one fees window fewer than on Dec 23. The fourth part of offline.log has the
 commands and output, including a first report that wrongly kept four earlier not-bound rows (fixed in unwind.py
 before the final report).
 
-The 24 open windows:
+The 20 open windows:
 
-- 6 have no compiled body bound by this ledger: `0x3c15ba0`, `0x3c16680`, `0x3c193d0`, `0x3c1ae50` (extent
-  mismatches in the catalogue), `0x5497eb0` DayRates and `0x5499f70` DayParent (their packets match them with
-  rustc-direct builds that were not fed here).
+- 4 are extent mismatches in the catalogue with no compiled body: `0x3c15ba0`, `0x3c16680`, `0x3c193d0`, `0x3c1ae50`.
 - `0x46a6860` (owned fill fee scaling) has only a near-miss build, whose landing-pad tail differs.
-- 17 have no compiled source in the repository (placed.bin, placed-operand copies or archived objects):
-  `0x24a5b60` `0x27586c0` `0x2898e50` `0x28b6160` `0x28b7cf0` `0x294bcd0` `0x2a8aa70` `0x3674da0` `0x36752b0`
+- 15 have no compiled source in the repository (placed.bin, placed-operand copies or archived objects):
+  `0x27586c0` `0x2898e50` `0x28b7cf0` `0x294bcd0` `0x2a8aa70` `0x3674da0` `0x36752b0`
   `0x3c17fc0` `0x3c18260` `0x3c1a250` `0x3c1a3f0` `0x4506370` `0x4d766d0` `0x4d77590` `0x5ab7f60`.
 
 ## Limits

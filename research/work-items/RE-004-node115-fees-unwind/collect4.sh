@@ -28,3 +28,5 @@ for x in "fees-update-triplets triplets update" "fees-schedule-acceptance schedu
     bash $W/RE-004-$1/build.sh $O/$2 > $O/$2.log 2>&1; echo "$2 rc=$?"
     feed $2-$3-a $O/$2/$3-a; feed $2-$3-b $O/$2/$3-b
 done
+bash $W/RE-004-node115-agy-fees-day-parent/build.sh > $O/day-parent.log 2>&1; echo "day-parent rc=$?"
+for r in a b; do mkdir -p $O/dp-$r; cp work/agy-fees-day-parent/$r/out/*.o $O/dp-$r/; feed day-parent-$r $O/dp-$r; done
