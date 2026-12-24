@@ -150,8 +150,26 @@ def _qword(value, name):
     return value & MASK64
 
 
+def _pinned(name, expected):
+    # MASK64 is the qword width the cursor and end pointers wrap at, and
+    # SIZE/START/END/CALLERS pin the recorded target size, routine
+    # extent and call sites: rebound or deleted, another width passed as
+    # the recorded cursor scalar.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK64', 0xffffffffffffffff)
+    _pinned('SIZE', 0x64fd860)
+    _pinned('START', 0x1621dc0)
+    _pinned('END', 0x1621e4c)
+    _pinned('CALLERS', (23210060, 23210191, 23210657, 23210797, 23211423, 23211832, 23211957))
+
 def model(data, cursor, end):
     """Return (status, value-or-None, cursor). Only accessed bytes must exist."""
+    _pinned_constants()
     cursor = _qword(cursor, 'cursor')
     end = _qword(end, 'end')
     if cursor == end:
