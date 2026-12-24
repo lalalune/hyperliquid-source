@@ -1,0 +1,39 @@
+{
+ "objects": "delayed_action_json.delayed_action_json.*.rcgu.o",
+ "targets": [
+  {
+   "start": "0x22ec630",
+   "size": 887,
+   "symbol": "DelayedActionBroadcaster",
+   "component": "action-wire",
+   "dependency": "vendored-crates",
+   "label": "action-wire serde_json <DelayedActionBroadcaster as Deserialize>::deserialize (Evm(EvmTxHash(FixedBytes<32>)) | Broadcaster(Address)), StrRead, second copy (0x22ec630)",
+   "context": "the broadcaster field reader of the JSON DelayedAction reader 0x1f5ab90 (RE-010-node115-agy-wire-delayed-action); twin of 0x3c13190 (RE-005-node115-json-broadcaster-reader)",
+   "call_sites": [
+    "0x1f5b2ff",
+    "0x1f5ba5f"
+   ],
+   "data_differs": {
+    "0x331": "panic Location: file path length differs (#115 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/{read,de}.rs; harness the repository vendored path); line and column equal",
+    "0x33e": "panic Location: file path length differs (#115 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/{read,de}.rs; harness the repository vendored path); line and column equal",
+    "0x34b": "panic Location: file path length differs (#115 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/{read,de}.rs; harness the repository vendored path); line and column equal"
+   }
+  }
+ ],
+ "controls": [
+  {
+   "file": "driver.rs",
+   "old": "mod evm {\n    #[derive(serde::Deserialize)]\n    pub struct EvmTxHash(pub alt_evm_primitives::FixedBytes<32>);\n}\nuse evm::EvmTxHash;",
+   "new": "#[derive(Deserialize)]\npub struct EvmTxHash(pub alt_evm_primitives::FixedBytes<32>);",
+   "why": "EvmTxHash in the root module (its reader shares the unit of the broadcaster reader)",
+   "min_lost": 1
+  },
+  {
+   "file": "driver.rs",
+   "old": "    black_box(keep_err_drop as fn());\n",
+   "new": "",
+   "why": "without the address of the serde_json::Error drop glue (the drop is argument-promoted, the result leaves the stack slot)",
+   "min_lost": 1
+  }
+ ]
+}
