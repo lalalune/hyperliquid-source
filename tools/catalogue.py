@@ -475,12 +475,36 @@ def module_code(root, components, coverage):
     paths = sorted((root / 'research/work-items').glob('*-inventory/inventory.tsv'))
     discovered = {path.parent.name for path in paths}
     replaced = set()
+    replaces = {}
     for path in paths:
-        for hidden in _replaced_packets(root, path):
+        hidden_packets = _replaced_packets(root, path)
+        for hidden in hidden_packets:
             if hidden not in discovered:
                 raise ValueError(f'Invalid inventory packet {path.parent.name}: '
                                  f'replaces_scope_of names undiscovered packet {hidden}')
             replaced.add(hidden)
+        replaces[path.parent.name] = hidden_packets
+    # A packet may not replace its own scope, but a cycle of two or more
+    # packets each replacing the next evaded that check: every packet in
+    # the cycle is hidden, so their denominators all vanish from the
+    # module totals with no gate noticing. Refuse the cycle whole, as
+    # with a self-replacement; an acyclic chain still hides each named
+    # packet exactly as before.
+    visiting, visited = [], set()
+    def visit(name):
+        if name in visiting:
+            cycle = visiting[visiting.index(name):] + [name]
+            raise ValueError(f'Invalid inventory packet {name}: '
+                             f'replaces_scope_of cycle {" -> ".join(cycle)}')
+        if name in visited:
+            return
+        visiting.append(name)
+        for hidden in replaces[name]:
+            visit(hidden)
+        visiting.pop()
+        visited.add(name)
+    for name in replaces:
+        visit(name)
     inventoried = {c['id']: {} for c in components}
     inventoried_extents = {c['id']: [] for c in components}
     for path in paths:
