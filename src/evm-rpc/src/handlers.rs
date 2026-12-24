@@ -960,6 +960,35 @@ impl EvmRpcServer {
     }
 
     fn dispatch_method(&mut self, method: &str, params: &[JsonVal]) -> Result<String, RpcError> {
+        // The hl-node typed visitors (http_server/evm_rpc_views.rs) reject
+        // surplus positional arguments ("too many parameters") for every
+        // read method; reading only the needed prefix would silently
+        // succeed on a request the typed parser refuses. Named-object
+        // params resolve to at most the arity below, so they are
+        // unaffected. Zero-argument methods never read params, and
+        // eth_call/eth_estimateGas cap their own arity.
+        let max_params = match method {
+            "eth_usingBigBlocks"
+            | "eth_getBlockTransactionCountByNumber"
+            | "eth_getBlockTransactionCountByHash"
+            | "eth_getTransactionByHash"
+            | "eth_getTransactionReceipt"
+            | "eth_getBlockReceipts"
+            | "eth_getSystemTxsByBlockNumber"
+            | "eth_getSystemTxsByBlockHash" => 1,
+            "eth_getBalance"
+            | "eth_getTransactionCount"
+            | "eth_getCode"
+            | "eth_getBlockByNumber"
+            | "eth_getBlockByHash"
+            | "eth_getTransactionByBlockNumberAndIndex"
+            | "eth_getTransactionByBlockHashAndIndex" => 2,
+            "eth_getStorageAt" => 3,
+            _ => usize::MAX,
+        };
+        if params.len() > max_params {
+            return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+        }
         match method {
             "eth_blockNumber" => Ok(format!(r#""{:#x}""#, self.backend.latest_block_number())),
             "eth_chainId" => Ok(format!(r#""{:#x}""#, evm_chain_id_for(self.backend.chain))),
