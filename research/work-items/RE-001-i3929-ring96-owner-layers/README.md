@@ -29,3 +29,5 @@ from the root with Rust 1.95.0 for Linux x86-64. ThinLTO uses 16 units,
 inline threshold 450, loop rotation header limit and likely weight two.
 [Records](records.json) show 1015/1076 raw, 1008/1008 fixed, 17 placements,
 seven calls and 1076 mutations. No captured code runs.
+
+2026-12-24 owner fix (RE-002-node115-core-owner-corrections-7): verify.py now tags the windows whose compiled symbol is core::ptr::drop_in_place glue rust-core (registry rule, RE-002-node115-alloc-owner-corrections-4); the other windows stay rust-alloc. verify.py --emit was rerun: only the shard tags changed; records, bodies and offline.log are byte-identical.

@@ -1,18 +1,18 @@
 $ git rev-parse HEAD   (base: main; make catalogue run locally first so byte-coverage.json includes the latest registrations; refreshes inventory.tsv, summary.json, README counts and progress.json)
-a928db34582b4af944a7e7fb60ec2a0ef412988e
+a70b19ba3841add13e0acf55ae72b709fafb8cb0
 $ python3 inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 764,
-   "bytes": 504072,
-   "compared": 760,
-   "raw_equal": 195,
-   "compared_bytes": 495355
+   "functions": 777,
+   "bytes": 526563,
+   "compared": 771,
+   "raw_equal": 198,
+   "compared_bytes": 514321
   },
   "B own-location": {
-   "functions": 40,
-   "bytes": 199612,
+   "functions": 39,
+   "bytes": 198811,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -25,8 +25,8 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "B own-location-upward": {
-   "functions": 10,
-   "bytes": 48360,
+   "functions": 6,
+   "bytes": 33589,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -39,48 +39,50 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "C private-callee": {
-   "functions": 61,
-   "bytes": 46178,
+   "functions": 52,
+   "bytes": 41479,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "library only-node-runtime-callers": {
-   "functions": 4,
-   "bytes": 3379,
+   "functions": 3,
+   "bytes": 3080,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "open only-node-runtime-callers": {
-   "functions": 20,
-   "bytes": 61904,
+   "functions": 17,
+   "bytes": 58895,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   }
  },
  "total_function_windows": {
-  "functions": 891,
-  "bytes": 1027645,
-  "compared": 760,
-  "raw_equal": 195,
-  "normalized_only": 565,
-  "compared_bytes": 495355
+  "functions": 890,
+  "bytes": 1029865,
+  "compared": 771,
+  "raw_equal": 198,
+  "normalized_only": 573,
+  "compared_bytes": 514321
  }
 }
 $ python3 checks.py
-closure FDEs 99 {'A': 33, 'B': 65, 'absent': 1}
+closure FDEs 99 {'A': 36, 'B': 60, 'absent': 3}
+  closure FDE outside A/B 0x2b69d20 4479 absent  ['node/src/gossip_rpc_client.rs']
   closure FDE outside A/B 0x564a680 101 absent  ['node/src/hl_node.rs']
+  closure FDE outside A/B 0x5a6a640 6506 absent  ['node/src/gossip_rpc_client.rs']
 A windows whose owners.tsv proved owner is not node-runtime 15 842
   13 572 ('component:foundation', 'copy')
   2 270 ('sysroot:core', 'copy')
 $ python3 verify.py
 {
- "rows": 915,
+ "rows": 910,
  "counted": {
-  "functions": 891,
-  "bytes": 1027645
+  "functions": 890,
+  "bytes": 1029865
  },
  "failures": [],
  "failure_count": 0,

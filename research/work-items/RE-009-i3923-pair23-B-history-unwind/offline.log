@@ -1,0 +1,44 @@
+RE-009-i3923-pair23-B-history-unwind #3923 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Reference dc3762c37f1a9d3f19940c5e6920c6e19b5dfe07
+Python 3.12.14
+Capstone 5.0.7
+GNU objdump (GNU Binutils) 2.47.20260726
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+$ p=research/work-items/RE-009-i3923-pair23-B-history-unwind
+$ python3 -B "$p/verify.py"
+RE-009-i3923-pair23-B-history-unwind node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+two identical Linux x86-64 publish builds 1868 2a5bb8f20dad7f0af19f73e4d8cf0789e5bb864b1d09e8ac87a6ae37eae4204d
+0x2d25620 8099 bytes 1688 instructions 27 LSDA ranges 6 replacement pairs
+0x4dd45c0 1166 bytes 268 instructions 5 LSDA ranges 2 replacement pairs
+0x5a03fa0 1868 bytes 437 instructions 3 LSDA ranges 1 replacement pairs
+0x4dce8b0 1166 bytes 268 instructions 5 LSDA ranges 2 replacement pairs
+0x5a046f0 1868 bytes 437 instructions 3 LSDA ranges 1 replacement pairs
+0x5a07ec0 2140 bytes 434 instructions 17 LSDA ranges 2 caller edges
+0x5a08720 2140 bytes 434 instructions 17 LSDA ranges 2 caller edges
+matched 12 normal/exceptional replacement pairs, 4 selector edges, 2 wrapper-to-insert calls
+two wrapper comparisons, each 1650/1868 raw, 1648/1648 outside RELA, 21/21 LSDA, +4 CFA nops
+40 corruption controls rejected, captured code never executed
+$ python3 -B "$p/inventory.py"
+inventory 2485 aligned 2377 missing 108 (308962 bytes)
+closure missing 14 (68698 bytes)
+first-party abci {'windows': 2334, 'bytes': 898041, 'raw_equal_bytes': 849949, 'raw_equal_windows': 529, 'qualified_windows': 2334}
+$ python3 -B research/work-items/RE-002-node115-pc-field-writers/compare.py
+0x2bbb0b0 length 403 raw 359 fixed 359 operands 11 controls 9
+0x2bbb250 length 680 raw 636 fixed 636 operands 11 controls 9
+0x537ebf0 length 403 raw 367 fixed 359 operands 11 controls 9
+0x537e940 length 680 raw 647 fixed 636 operands 11 controls 9
+0x3694d30 length 403 raw 367 fixed 359 operands 11 controls 9
+0x3695200 length 680 raw 647 fixed 636 operands 11 controls 9
+total 3249 raw 3023 fixed 2985 field bytes 264 mismatches 0 controls rejected 54
+unwind records equal 6 exception tables present 0
+$ rustc +1.95.0 --edition=2024 -Awarnings -Coverflow-checks=yes -Copt-level=3 -Ccodegen-units=16 -Clto=thin -Cllvm-args=-import-instr-limit=70 --target=x86_64-unknown-linux-gnu --emit=obj --out-dir "$out" research/work-items/RE-009-node115-part-abci-07-proof/publish.rs
+$ nm -S "$out"/*.o | grep 6insert17h
+0000000000000000 0000000000000566 T _ZN7publish3map18L1Map$LT$K$C$V$GT$6insert17h62ae161ec09a2c82E
+                 U _ZN7publish3map18L1Map$LT$K$C$V$GT$6insert17h62ae161ec09a2c82E
+0000000000000000 0000000000000005 t _ZN7publish6insert17hda58fbb7ecd4bf24E

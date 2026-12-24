@@ -1,7 +1,7 @@
 """RE-010 #3912: data and vtables referenced by the action-wire functions of node #115.
 
 Input functions are the counted rows (sets A, B, M, C) of RE-010-node115-action-wire-function-inventory/inventory.tsv
-at main 4a693ac630, copied to functions.tsv here, so later inventory or registry changes do not move this result. Script of
+at main 4b32d74e34, copied to functions.tsv here, so later inventory or registry changes do not move this result. Script of
 RE-009-node115-abci-data-inventory (itself from RE-006-i3915-orderbook-data-inventory) with the input changed.
 The capture is read as data only.
 """

@@ -59,6 +59,7 @@ pub mod dex {
     pub enum E58 { M(B22fc050), S(S) }
     const _: () = { assert!(size_of::<E58>() == 0x58); };
     #[no_mangle] pub static K_E58: unsafe fn(*mut E58) = std::ptr::drop_in_place::<E58>;
+    #[no_mangle] pub static K_VEC: unsafe fn(*mut Vec<E58>) = std::ptr::drop_in_place::<Vec<E58>>;
     pub struct Rows(std::vec::IntoIter<(u64, Vec<E58>)>);
     #[no_mangle] pub static K_DEX: unsafe fn(*mut Rows) = std::ptr::drop_in_place::<Rows>;
 }
@@ -71,5 +72,5 @@ users!(a1 a2 u64, u64);
 fn main() {
     keep_users();
     macro_rules! keep { ($($p:path),*) => { $( black_box(std::ptr::read_volatile(&raw const $p)); )* } }
-    unsafe { keep!(dex::K_DEX, dex::K_E58); }
+    unsafe { keep!(dex::K_DEX, dex::K_E58, dex::K_VEC); }
 }

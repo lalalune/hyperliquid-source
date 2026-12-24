@@ -25,3 +25,6 @@ ea07d5a5bb564bf70d12cbe892d69a1c7ea65caeb2a53104d66eab62da6326ce  ours.elf
 $ cp -r crate $TMPDIR/vb15 && cd $TMPDIR/vb15 && CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked && sha256sum target/release/ob_expected_vtables; (cd $P && sha256sum ours.elf)
 6cb2ed1c44bda4581b72a1ba24435eb842a7d540714995d7eab89da5c47a3741  target/release/ob_expected_vtables
 6cb2ed1c44bda4581b72a1ba24435eb842a7d540714995d7eab89da5c47a3741  ours.elf
+$ cp -r crate $TMPDIR/vb16 && cd $TMPDIR/vb16 && CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked && sha256sum target/release/ob_expected_vtables; (cd $P && sha256sum ours.elf)
+ca32b2c1feaac9530d196e6b0037210d92ee36a240ae0a20884c65f7a488d7b9  target/release/ob_expected_vtables
+ca32b2c1feaac9530d196e6b0037210d92ee36a240ae0a20884c65f7a488d7b9  ours.elf

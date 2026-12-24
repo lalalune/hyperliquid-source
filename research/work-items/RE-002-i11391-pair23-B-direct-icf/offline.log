@@ -1,0 +1,221 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+target bytes 4889f84c8b46184d85c0742b488b16488b4e1031ff4839d1480f43fa4829f94989d14929c94c89c74c29cf77104901c831ff4c89c2eb0631c931d231ff488b7608486bc9384801f1486bd2384801f2486bff384801f7488908488950084889701048897818c3 sha256 8eee1c8e0290bb58ad98d136ddf7838edc84ba0a8ee6f9ea5d0f34d2f8a5466e
+text 0x24cda60 0x24cdac6 fde 0xd18a70
+text 0x24cdbc0 0x24cdc26 fde 0xd18aac
+text 0x4561f70 0x4561fd6 fde 0xed2d50
+text 0x5800f40 0x5800fa6 fde 0xf993a4
+R_X86_64_RELATIVE addends to entries 0
+caller 0x2d18590 0x2d18b8f site 0x2d187e3 e878527bff to 0x24cda60
+caller 0x2d18590 0x2d18b8f site 0x2d18932 e889527bff to 0x24cdbc0
+caller 0x2d18e80 0x2d1935b site 0x2d190da e881497bff to 0x24cda60
+caller 0x2d18e80 0x2d1935b site 0x2d19229 e892497bff to 0x24cdbc0
+caller 0x3c154d0 0x3c15802 site 0x3c15671 e8fac89400 to 0x4561f70
+caller 0x4d72ee0 0x4d73516 site 0x4d7327c e8bfdca800 to 0x5800f40
+caller 0x4d737d0 0x4d73ba9 site 0x4d73b06 e835d4a800 to 0x5800f40
+rejected redirect 0x2d187e3 e8d8537bff despite four distinct destinations
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+LLD 22.1.2 (https://github.com/rust-lang/llvm-project.git 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+compile rustc +1.95.0 --target=x86_64-unknown-linux-gnu --crate-name=grouped --crate-type=bin --emit=obj -Copt-level=3 -Coverflow-checks=yes -Cforce-unwind-tables=yes -Csave-temps -Crelocation-model=pie -Ccodegen-units=1 -Clto=thin crate objects 1
+object grouped.a1lmt069nwoupw6zyz942pkvp.rcgu.o ac9057d75e43ab566ef30d9c32719eedd3074ba05988a2187bac95a9bf97b3cc
+object grouped.grouped.47a146d968d739d4-cgu.0.rcgu.o 9986a99f666337af88c8a16409576111d1b36f1cf42ec020fc233c072a121333
+prelink [('view0', 'walka'), ('view1', 'walka'), ('view2', 'walka'), ('view3', 'walka')] walk sections 1
+link default distinct 1 calls ('0x1334', '0x13b0') ('0x1354', '0x13b0') ('0x1374', '0x13b0') ('0x1394', '0x13b0') sha256 0b0d88d943da715ee18c95f36e3cafb17ee6d4cd24ef0c8c6e90afecf21a196c
+link none distinct 1 calls ('0x1334', '0x13b0') ('0x1354', '0x13b0') ('0x1374', '0x13b0') ('0x1394', '0x13b0') sha256 0b0d88d943da715ee18c95f36e3cafb17ee6d4cd24ef0c8c6e90afecf21a196c
+link safe distinct 1 calls ('0x1334', '0x13b0') ('0x1354', '0x13b0') ('0x1374', '0x13b0') ('0x1394', '0x13b0') sha256 0b0d88d943da715ee18c95f36e3cafb17ee6d4cd24ef0c8c6e90afecf21a196c
+link all distinct 1 calls ('0x1334', '0x13b0') ('0x1354', '0x13b0') ('0x1374', '0x13b0') ('0x1394', '0x13b0') sha256 0b0d88d943da715ee18c95f36e3cafb17ee6d4cd24ef0c8c6e90afecf21a196c
+compile rustc +1.95.0 --target=x86_64-unknown-linux-gnu --crate-name=grouped --crate-type=bin --emit=obj -Copt-level=3 -Coverflow-checks=yes -Cforce-unwind-tables=yes -Csave-temps -Crelocation-model=pie -Ccodegen-units=2 -Clto=thin crate objects 2
+object grouped.a1lmt069nwoupw6zyz942pkvp.rcgu.o ac9057d75e43ab566ef30d9c32719eedd3074ba05988a2187bac95a9bf97b3cc
+object grouped.grouped.47a146d968d739d4-cgu.0.rcgu.o 4317776860187a095e05d6eeb747d2c37e48907493ebb23cf629561d3c400ee7
+object grouped.grouped.47a146d968d739d4-cgu.1.rcgu.o ad98e3f8caceaea641a366fdf7de79ca9123c4352a11e5d309aded803f787e0b
+prelink [('view0', 'walka'), ('view1', 'walka'), ('view2', 'walka'), ('view3', 'walka')] walk sections 1
+link default distinct 1 calls ('0x1324', '0x13a0') ('0x1344', '0x13a0') ('0x1364', '0x13a0') ('0x1384', '0x13a0') sha256 d943a9b285ac4f11406345572f44f54d45a7afd508eac570f24d0c37278dde57
+link none distinct 1 calls ('0x1324', '0x13a0') ('0x1344', '0x13a0') ('0x1364', '0x13a0') ('0x1384', '0x13a0') sha256 d943a9b285ac4f11406345572f44f54d45a7afd508eac570f24d0c37278dde57
+link safe distinct 1 calls ('0x1324', '0x13a0') ('0x1344', '0x13a0') ('0x1364', '0x13a0') ('0x1384', '0x13a0') sha256 d943a9b285ac4f11406345572f44f54d45a7afd508eac570f24d0c37278dde57
+link all distinct 1 calls ('0x1324', '0x13a0') ('0x1344', '0x13a0') ('0x1364', '0x13a0') ('0x1384', '0x13a0') sha256 d943a9b285ac4f11406345572f44f54d45a7afd508eac570f24d0c37278dde57
+compile rustc +1.95.0 --target=x86_64-unknown-linux-gnu --crate-name=grouped --crate-type=bin --emit=obj -Copt-level=3 -Coverflow-checks=yes -Cforce-unwind-tables=yes -Csave-temps -Crelocation-model=pie -Ccodegen-units=4 -Clto=thin crate objects 4
+object grouped.a1lmt069nwoupw6zyz942pkvp.rcgu.o ac9057d75e43ab566ef30d9c32719eedd3074ba05988a2187bac95a9bf97b3cc
+object grouped.grouped.47a146d968d739d4-cgu.0.rcgu.o 4317776860187a095e05d6eeb747d2c37e48907493ebb23cf629561d3c400ee7
+object grouped.grouped.47a146d968d739d4-cgu.1.rcgu.o f1f99c666febc17d0db0699044782698666dd2e619a0d15ea5f7175f4989e9f7
+object grouped.grouped.47a146d968d739d4-cgu.2.rcgu.o d2cc70d065068d5cc842fed83ff2d4aeea6209e1c7efb788eb97e371db18f757
+object grouped.grouped.47a146d968d739d4-cgu.3.rcgu.o b499ca54d0d0f78a9cda9c473002316a7239567a67c115f4ed47aeccc6a20443
+prelink [('view0', 'walka'), ('view1', 'walkb'), ('view2', 'walka'), ('view3', 'walkb')] walk sections 2
+link default distinct 2 calls ('0x1354', '0x1390') ('0x1404', '0x1440') ('0x1374', '0x1390') ('0x1424', '0x1440') sha256 8f4cd5a3f3e5ecfb5cc70efe50b3e81924c3c02702c30d8ccac6ad73f1677068
+link none distinct 2 calls ('0x1354', '0x1390') ('0x1404', '0x1440') ('0x1374', '0x1390') ('0x1424', '0x1440') sha256 8f4cd5a3f3e5ecfb5cc70efe50b3e81924c3c02702c30d8ccac6ad73f1677068
+link safe distinct 2 calls ('0x1354', '0x1390') ('0x1404', '0x1440') ('0x1374', '0x1390') ('0x1424', '0x1440') sha256 8f4cd5a3f3e5ecfb5cc70efe50b3e81924c3c02702c30d8ccac6ad73f1677068
+link all distinct 1 calls ('0x1334', '0x1370') ('0x13e4', '0x1370') ('0x1354', '0x1370') ('0x1404', '0x1370') sha256 a9632ee1e11704b72d10b96d08ff6c0b34f6f5409ebcc0de1786c9ebd68b4247
+compile rustc +1.95.0 --target=x86_64-unknown-linux-gnu --crate-name=grouped --crate-type=bin --emit=obj -Copt-level=3 -Coverflow-checks=yes -Cforce-unwind-tables=yes -Csave-temps -Crelocation-model=pie -Ccodegen-units=5 -Clto=thin crate objects 5
+object grouped.a1lmt069nwoupw6zyz942pkvp.rcgu.o ac9057d75e43ab566ef30d9c32719eedd3074ba05988a2187bac95a9bf97b3cc
+object grouped.grouped.47a146d968d739d4-cgu.0.rcgu.o 4317776860187a095e05d6eeb747d2c37e48907493ebb23cf629561d3c400ee7
+object grouped.grouped.47a146d968d739d4-cgu.1.rcgu.o f1f99c666febc17d0db0699044782698666dd2e619a0d15ea5f7175f4989e9f7
+object grouped.grouped.47a146d968d739d4-cgu.2.rcgu.o daf2e100bd61a74e0b28716f7baac7f24190f128c228c55e2eab3005325c70d8
+object grouped.grouped.47a146d968d739d4-cgu.3.rcgu.o ab4a186dd1629727401cd8713a9cac5555e499d99a4806daf9266a420419a51b
+object grouped.grouped.47a146d968d739d4-cgu.4.rcgu.o 952e9310bbac2b6a6429b8068aa23a78b92b2c005bdf0160f1beb049df3130bb
+prelink [('view0', 'walka'), ('view1', 'walka'), ('view2', 'walkc'), ('view3', 'walkd')] walk sections 3
+link default distinct 3 calls ('0x1364', '0x13a0') ('0x1384', '0x13a0') ('0x14a4', '0x14c0') ('0x1414', '0x1430') sha256 c405adf69c63fc45c9ddfe80f9b6713b4b3231e3ca0176297ac7cc8f005e42ff
+link none distinct 3 calls ('0x1364', '0x13a0') ('0x1384', '0x13a0') ('0x14a4', '0x14c0') ('0x1414', '0x1430') sha256 c405adf69c63fc45c9ddfe80f9b6713b4b3231e3ca0176297ac7cc8f005e42ff
+link safe distinct 3 calls ('0x1364', '0x13a0') ('0x1384', '0x13a0') ('0x14a4', '0x14c0') ('0x1414', '0x1430') sha256 c405adf69c63fc45c9ddfe80f9b6713b4b3231e3ca0176297ac7cc8f005e42ff
+link all distinct 1 calls ('0x1334', '0x1370') ('0x1354', '0x1370') ('0x1404', '0x1370') ('0x13e4', '0x1370') sha256 e30be9758b86b38aadbdf20116310e2e051fcb878564b00b75fd8e708c6a5cee
+compile rustc +1.95.0 --target=x86_64-unknown-linux-gnu --crate-name=grouped --crate-type=bin --emit=obj -Copt-level=3 -Coverflow-checks=yes -Cforce-unwind-tables=yes -Csave-temps -Crelocation-model=pie -Ccodegen-units=6 -Clto=thin crate objects 6
+object grouped.a1lmt069nwoupw6zyz942pkvp.rcgu.o ac9057d75e43ab566ef30d9c32719eedd3074ba05988a2187bac95a9bf97b3cc
+object grouped.grouped.47a146d968d739d4-cgu.0.rcgu.o 4317776860187a095e05d6eeb747d2c37e48907493ebb23cf629561d3c400ee7
+object grouped.grouped.47a146d968d739d4-cgu.1.rcgu.o f1f99c666febc17d0db0699044782698666dd2e619a0d15ea5f7175f4989e9f7
+object grouped.grouped.47a146d968d739d4-cgu.2.rcgu.o c541f04c69d6d945d4fee62099f4d1e73b684585f906ad9c6dd5b65f97b03972
+object grouped.grouped.47a146d968d739d4-cgu.3.rcgu.o e1f235dc7e0ce4810ae21b5026147f22d9f970f00fca303b959870d07637aca6
+object grouped.grouped.47a146d968d739d4-cgu.4.rcgu.o 46babf3db4daaac45f9f6bd9f577db34063abcf9ca5458aa33cd57d0fe2d752c
+object grouped.grouped.47a146d968d739d4-cgu.5.rcgu.o 70292a7b98402c0ee698a113c07cddb18d33d96e949807c85fe7386f10f73c6b
+prelink [('view0', 'walka'), ('view1', 'walkb'), ('view2', 'walkc'), ('view3', 'walkd')] walk sections 4
+link default distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+link none distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+link safe distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+link all distinct 1 calls ('0x13d4', '0x1340') ('0x13f4', '0x1340') ('0x13b4', '0x1340') ('0x1324', '0x1340') sha256 69bc5da91de6b976b9cf3ab8c9e633ec943d2681896da308d31d9c9cc6b35987
+compile rustc +1.95.0 --target=x86_64-unknown-linux-gnu --crate-name=grouped --crate-type=bin --emit=obj -Copt-level=3 -Coverflow-checks=yes -Cforce-unwind-tables=yes -Csave-temps -Crelocation-model=pie -Ccodegen-units=8 -Clto=thin crate objects 6
+object grouped.a1lmt069nwoupw6zyz942pkvp.rcgu.o ac9057d75e43ab566ef30d9c32719eedd3074ba05988a2187bac95a9bf97b3cc
+object grouped.grouped.47a146d968d739d4-cgu.0.rcgu.o 4317776860187a095e05d6eeb747d2c37e48907493ebb23cf629561d3c400ee7
+object grouped.grouped.47a146d968d739d4-cgu.1.rcgu.o f1f99c666febc17d0db0699044782698666dd2e619a0d15ea5f7175f4989e9f7
+object grouped.grouped.47a146d968d739d4-cgu.2.rcgu.o c541f04c69d6d945d4fee62099f4d1e73b684585f906ad9c6dd5b65f97b03972
+object grouped.grouped.47a146d968d739d4-cgu.3.rcgu.o e1f235dc7e0ce4810ae21b5026147f22d9f970f00fca303b959870d07637aca6
+object grouped.grouped.47a146d968d739d4-cgu.4.rcgu.o 46babf3db4daaac45f9f6bd9f577db34063abcf9ca5458aa33cd57d0fe2d752c
+object grouped.grouped.47a146d968d739d4-cgu.5.rcgu.o 70292a7b98402c0ee698a113c07cddb18d33d96e949807c85fe7386f10f73c6b
+prelink [('view0', 'walka'), ('view1', 'walkb'), ('view2', 'walkc'), ('view3', 'walkd')] walk sections 4
+link default distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+link none distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+link safe distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+link all distinct 1 calls ('0x13d4', '0x1340') ('0x13f4', '0x1340') ('0x13b4', '0x1340') ('0x1324', '0x1340') sha256 69bc5da91de6b976b9cf3ab8c9e633ec943d2681896da308d31d9c9cc6b35987
+compile rustc +1.95.0 --target=x86_64-unknown-linux-gnu --crate-name=grouped --crate-type=bin --emit=obj -Copt-level=3 -Coverflow-checks=yes -Cforce-unwind-tables=yes -Csave-temps -Crelocation-model=pie -Ccodegen-units=16 -Clto=thin crate objects 6
+object grouped.a1lmt069nwoupw6zyz942pkvp.rcgu.o ac9057d75e43ab566ef30d9c32719eedd3074ba05988a2187bac95a9bf97b3cc
+object grouped.grouped.47a146d968d739d4-cgu.0.rcgu.o 4317776860187a095e05d6eeb747d2c37e48907493ebb23cf629561d3c400ee7
+object grouped.grouped.47a146d968d739d4-cgu.1.rcgu.o f1f99c666febc17d0db0699044782698666dd2e619a0d15ea5f7175f4989e9f7
+object grouped.grouped.47a146d968d739d4-cgu.2.rcgu.o c541f04c69d6d945d4fee62099f4d1e73b684585f906ad9c6dd5b65f97b03972
+object grouped.grouped.47a146d968d739d4-cgu.3.rcgu.o e1f235dc7e0ce4810ae21b5026147f22d9f970f00fca303b959870d07637aca6
+object grouped.grouped.47a146d968d739d4-cgu.4.rcgu.o 46babf3db4daaac45f9f6bd9f577db34063abcf9ca5458aa33cd57d0fe2d752c
+object grouped.grouped.47a146d968d739d4-cgu.5.rcgu.o 70292a7b98402c0ee698a113c07cddb18d33d96e949807c85fe7386f10f73c6b
+prelink [('view0', 'walka'), ('view1', 'walkb'), ('view2', 'walkc'), ('view3', 'walkd')] walk sections 4
+link default distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+link none distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+link safe distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+link all distinct 1 calls ('0x13d4', '0x1340') ('0x13f4', '0x1340') ('0x13b4', '0x1340') ('0x1324', '0x1340') sha256 69bc5da91de6b976b9cf3ab8c9e633ec943d2681896da308d31d9c9cc6b35987
+compile rustc +1.95.0 --target=x86_64-unknown-linux-gnu --crate-name=grouped --crate-type=bin --emit=obj -Copt-level=3 -Coverflow-checks=yes -Cforce-unwind-tables=yes -Csave-temps -Crelocation-model=pie -Ccodegen-units=32 -Clto=thin crate objects 6
+object grouped.a1lmt069nwoupw6zyz942pkvp.rcgu.o ac9057d75e43ab566ef30d9c32719eedd3074ba05988a2187bac95a9bf97b3cc
+object grouped.grouped.47a146d968d739d4-cgu.0.rcgu.o 4317776860187a095e05d6eeb747d2c37e48907493ebb23cf629561d3c400ee7
+object grouped.grouped.47a146d968d739d4-cgu.1.rcgu.o f1f99c666febc17d0db0699044782698666dd2e619a0d15ea5f7175f4989e9f7
+object grouped.grouped.47a146d968d739d4-cgu.2.rcgu.o c541f04c69d6d945d4fee62099f4d1e73b684585f906ad9c6dd5b65f97b03972
+object grouped.grouped.47a146d968d739d4-cgu.3.rcgu.o e1f235dc7e0ce4810ae21b5026147f22d9f970f00fca303b959870d07637aca6
+object grouped.grouped.47a146d968d739d4-cgu.4.rcgu.o 46babf3db4daaac45f9f6bd9f577db34063abcf9ca5458aa33cd57d0fe2d752c
+object grouped.grouped.47a146d968d739d4-cgu.5.rcgu.o 70292a7b98402c0ee698a113c07cddb18d33d96e949807c85fe7386f10f73c6b
+prelink [('view0', 'walka'), ('view1', 'walkb'), ('view2', 'walkc'), ('view3', 'walkd')] walk sections 4
+link default distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+link none distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+link safe distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+link all distinct 1 calls ('0x13d4', '0x1340') ('0x13f4', '0x1340') ('0x13b4', '0x1340') ('0x1324', '0x1340') sha256 69bc5da91de6b976b9cf3ab8c9e633ec943d2681896da308d31d9c9cc6b35987
+compile rustc +1.95.0 --target=x86_64-unknown-linux-gnu --crate-name=grouped --crate-type=bin --emit=obj -Copt-level=3 -Coverflow-checks=yes -Cforce-unwind-tables=yes -Csave-temps -Crelocation-model=pie -Ccodegen-units=64 -Clto=thin crate objects 6
+object grouped.a1lmt069nwoupw6zyz942pkvp.rcgu.o ac9057d75e43ab566ef30d9c32719eedd3074ba05988a2187bac95a9bf97b3cc
+object grouped.grouped.47a146d968d739d4-cgu.0.rcgu.o 4317776860187a095e05d6eeb747d2c37e48907493ebb23cf629561d3c400ee7
+object grouped.grouped.47a146d968d739d4-cgu.1.rcgu.o f1f99c666febc17d0db0699044782698666dd2e619a0d15ea5f7175f4989e9f7
+object grouped.grouped.47a146d968d739d4-cgu.2.rcgu.o c541f04c69d6d945d4fee62099f4d1e73b684585f906ad9c6dd5b65f97b03972
+object grouped.grouped.47a146d968d739d4-cgu.3.rcgu.o e1f235dc7e0ce4810ae21b5026147f22d9f970f00fca303b959870d07637aca6
+object grouped.grouped.47a146d968d739d4-cgu.4.rcgu.o 46babf3db4daaac45f9f6bd9f577db34063abcf9ca5458aa33cd57d0fe2d752c
+object grouped.grouped.47a146d968d739d4-cgu.5.rcgu.o 70292a7b98402c0ee698a113c07cddb18d33d96e949807c85fe7386f10f73c6b
+prelink [('view0', 'walka'), ('view1', 'walkb'), ('view2', 'walkc'), ('view3', 'walkd')] walk sections 4
+link default distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+link none distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+link safe distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+link all distinct 1 calls ('0x13d4', '0x1340') ('0x13f4', '0x1340') ('0x13b4', '0x1340') ('0x1324', '0x1340') sha256 69bc5da91de6b976b9cf3ab8c9e633ec943d2681896da308d31d9c9cc6b35987
+compile rustc +1.95.0 --target=x86_64-unknown-linux-gnu --crate-name=grouped --crate-type=bin --emit=obj -Copt-level=3 -Coverflow-checks=yes -Cforce-unwind-tables=yes -Csave-temps -Crelocation-model=pie -Ccodegen-units=256 -Clto=thin crate objects 6
+object grouped.a1lmt069nwoupw6zyz942pkvp.rcgu.o ac9057d75e43ab566ef30d9c32719eedd3074ba05988a2187bac95a9bf97b3cc
+object grouped.grouped.47a146d968d739d4-cgu.0.rcgu.o 4317776860187a095e05d6eeb747d2c37e48907493ebb23cf629561d3c400ee7
+object grouped.grouped.47a146d968d739d4-cgu.1.rcgu.o f1f99c666febc17d0db0699044782698666dd2e619a0d15ea5f7175f4989e9f7
+object grouped.grouped.47a146d968d739d4-cgu.2.rcgu.o c541f04c69d6d945d4fee62099f4d1e73b684585f906ad9c6dd5b65f97b03972
+object grouped.grouped.47a146d968d739d4-cgu.3.rcgu.o e1f235dc7e0ce4810ae21b5026147f22d9f970f00fca303b959870d07637aca6
+object grouped.grouped.47a146d968d739d4-cgu.4.rcgu.o 46babf3db4daaac45f9f6bd9f577db34063abcf9ca5458aa33cd57d0fe2d752c
+object grouped.grouped.47a146d968d739d4-cgu.5.rcgu.o 70292a7b98402c0ee698a113c07cddb18d33d96e949807c85fe7386f10f73c6b
+prelink [('view0', 'walka'), ('view1', 'walkb'), ('view2', 'walkc'), ('view3', 'walkd')] walk sections 4
+link default distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+link none distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+link safe distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+link all distinct 1 calls ('0x13d4', '0x1340') ('0x13f4', '0x1340') ('0x13b4', '0x1340') ('0x1324', '0x1340') sha256 69bc5da91de6b976b9cf3ab8c9e633ec943d2681896da308d31d9c9cc6b35987
+compile rustc +1.95.0 --target=x86_64-unknown-linux-gnu --crate-name=grouped --crate-type=bin --emit=obj -Copt-level=3 -Coverflow-checks=yes -Cforce-unwind-tables=yes -Csave-temps -Crelocation-model=pie -Ccodegen-units=16 -Clto=thin -Cllvm-args=--addrsig crate objects 6
+object grouped.a1lmt069nwoupw6zyz942pkvp.rcgu.o b283836d9b5674355642ff5420542165948367fc7acca4adbe98ea1ff1d9b23e
+object grouped.grouped.47a146d968d739d4-cgu.0.rcgu.o 28468916fbb3083fb5e20e786534a7808f68bfddf7a74ffe3305eed81ddb8d0a
+object grouped.grouped.47a146d968d739d4-cgu.1.rcgu.o b819bb40ab8a6c89d3e51048e1e1a07eeddd18544080e5e102ee759ae970f338
+object grouped.grouped.47a146d968d739d4-cgu.2.rcgu.o 9fb56d130a6bfb913b24a55d472d88c3b1b1b456890a2b62bb11c5033da45a72
+object grouped.grouped.47a146d968d739d4-cgu.3.rcgu.o 4604e3297777e062432f8ea7b85a25b12a507d45be6df014b7b4acdb91ee44ef
+object grouped.grouped.47a146d968d739d4-cgu.4.rcgu.o aad7bdd2bf08b79c6410797c38e18eccdcbad7d7dfd21cd4e18c38d7e2820710
+object grouped.grouped.47a146d968d739d4-cgu.5.rcgu.o 32eb53e8affff078431e8a1f1ae1f8eb4ceed2d5562483826aafb02a04890946
+prelink [('view0', 'walka'), ('view1', 'walkb'), ('view2', 'walkc'), ('view3', 'walkd')] walk sections 4
+link default distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+link none distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+link safe distinct 1 calls ('0x13d4', '0x1340') ('0x13f4', '0x1340') ('0x13b4', '0x1340') ('0x1324', '0x1340') sha256 69bc5da91de6b976b9cf3ab8c9e633ec943d2681896da308d31d9c9cc6b35987
+link all distinct 1 calls ('0x13d4', '0x1340') ('0x13f4', '0x1340') ('0x13b4', '0x1340') ('0x1324', '0x1340') sha256 69bc5da91de6b976b9cf3ab8c9e633ec943d2681896da308d31d9c9cc6b35987
+compile rustc +1.95.0 --target=x86_64-unknown-linux-gnu --crate-name=grouped --crate-type=bin --emit=obj -Copt-level=2 -Coverflow-checks=yes -Cforce-unwind-tables=yes -Csave-temps -Crelocation-model=pie -Ccodegen-units=16 -Clto=thin crate objects 6
+object grouped.a1lmt069nwoupw6zyz942pkvp.rcgu.o ac9057d75e43ab566ef30d9c32719eedd3074ba05988a2187bac95a9bf97b3cc
+object grouped.grouped.47a146d968d739d4-cgu.0.rcgu.o 7977cad178790e4d3643c3de8371005be4c7a786feb34b5769dca8d7b0a0f6c1
+object grouped.grouped.47a146d968d739d4-cgu.1.rcgu.o f1f99c666febc17d0db0699044782698666dd2e619a0d15ea5f7175f4989e9f7
+object grouped.grouped.47a146d968d739d4-cgu.2.rcgu.o c541f04c69d6d945d4fee62099f4d1e73b684585f906ad9c6dd5b65f97b03972
+object grouped.grouped.47a146d968d739d4-cgu.3.rcgu.o e1f235dc7e0ce4810ae21b5026147f22d9f970f00fca303b959870d07637aca6
+object grouped.grouped.47a146d968d739d4-cgu.4.rcgu.o 46babf3db4daaac45f9f6bd9f577db34063abcf9ca5458aa33cd57d0fe2d752c
+object grouped.grouped.47a146d968d739d4-cgu.5.rcgu.o 70292a7b98402c0ee698a113c07cddb18d33d96e949807c85fe7386f10f73c6b
+prelink [('view0', 'walka'), ('view1', 'walkb'), ('view2', 'walkc'), ('view3', 'walkd')] walk sections 4
+link default distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+link none distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+link safe distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+link all distinct 1 calls ('0x13d4', '0x1340') ('0x13f4', '0x1340') ('0x13b4', '0x1340') ('0x1324', '0x1340') sha256 69bc5da91de6b976b9cf3ab8c9e633ec943d2681896da308d31d9c9cc6b35987
+compile rustc +1.95.0 --target=x86_64-unknown-linux-gnu --crate-name=grouped --crate-type=bin --emit=obj -Copt-level=3 -Coverflow-checks=no -Cforce-unwind-tables=yes -Csave-temps -Crelocation-model=pie -Ccodegen-units=16 -Clto=thin crate objects 6
+object grouped.a1lmt069nwoupw6zyz942pkvp.rcgu.o ac9057d75e43ab566ef30d9c32719eedd3074ba05988a2187bac95a9bf97b3cc
+object grouped.grouped.47a146d968d739d4-cgu.0.rcgu.o 4317776860187a095e05d6eeb747d2c37e48907493ebb23cf629561d3c400ee7
+object grouped.grouped.47a146d968d739d4-cgu.1.rcgu.o f1f99c666febc17d0db0699044782698666dd2e619a0d15ea5f7175f4989e9f7
+object grouped.grouped.47a146d968d739d4-cgu.2.rcgu.o c541f04c69d6d945d4fee62099f4d1e73b684585f906ad9c6dd5b65f97b03972
+object grouped.grouped.47a146d968d739d4-cgu.3.rcgu.o e1f235dc7e0ce4810ae21b5026147f22d9f970f00fca303b959870d07637aca6
+object grouped.grouped.47a146d968d739d4-cgu.4.rcgu.o 46babf3db4daaac45f9f6bd9f577db34063abcf9ca5458aa33cd57d0fe2d752c
+object grouped.grouped.47a146d968d739d4-cgu.5.rcgu.o 70292a7b98402c0ee698a113c07cddb18d33d96e949807c85fe7386f10f73c6b
+prelink [('view0', 'walka'), ('view1', 'walkb'), ('view2', 'walkc'), ('view3', 'walkd')] walk sections 4
+link default distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+link none distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+link safe distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+link all distinct 1 calls ('0x13d4', '0x1340') ('0x13f4', '0x1340') ('0x13b4', '0x1340') ('0x1324', '0x1340') sha256 69bc5da91de6b976b9cf3ab8c9e633ec943d2681896da308d31d9c9cc6b35987
+compile rustc +1.95.0 --target=x86_64-unknown-linux-gnu --crate-name=grouped --crate-type=lib --emit=obj -Copt-level=3 -Coverflow-checks=yes -Cforce-unwind-tables=yes -Csave-temps -Crelocation-model=pie -Ccodegen-units=1 -Clto=thin crate objects 1
+object grouped.grouped.999d776aa6e32db8-cgu.0.rcgu.o 03fa6cbf7ba5a3a79fb4a0f73dcb2d3c9356dd1521fbbe9d97825be423f1dabd
+prelink [('view0', 'walka'), ('view1', 'walkb'), ('view2', 'walkc'), ('view3', 'walkd')] walk sections 4
+link default distinct 4 calls ('0x1384', '0x1400') ('0x13a4', '0x1470') ('0x13c4', '0x14e0') ('0x13e4', '0x1550') sha256 3c33ca808a50bd9c3c4cae07ef8497c063ef82ffcd2ca962d8946f55c450a84f
+link none distinct 4 calls ('0x1384', '0x1400') ('0x13a4', '0x1470') ('0x13c4', '0x14e0') ('0x13e4', '0x1550') sha256 3c33ca808a50bd9c3c4cae07ef8497c063ef82ffcd2ca962d8946f55c450a84f
+link safe distinct 4 calls ('0x1384', '0x1400') ('0x13a4', '0x1470') ('0x13c4', '0x14e0') ('0x13e4', '0x1550') sha256 3c33ca808a50bd9c3c4cae07ef8497c063ef82ffcd2ca962d8946f55c450a84f
+link all distinct 1 calls ('0x1324', '0x13a0') ('0x1344', '0x13a0') ('0x1364', '0x13a0') ('0x1384', '0x13a0') sha256 28cf9cde75043e047ac7209ede80eedf5f10cd615f52eec3c361437f3594fc2a
+addrsig subset 0000
+link safe distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+addrsig subset 0001
+link safe distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+addrsig subset 0010
+link safe distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+addrsig subset 0011
+link safe distinct 3 calls ('0x1484', '0x14a0') ('0x1514', '0x14a0') ('0x13f4', '0x1410') ('0x1364', '0x1380') sha256 00a84cb4adacbdb05d62fe1c068a495b357a9d90dbf24693404996a69e60931c
+addrsig subset 0100
+link safe distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+addrsig subset 0101
+link safe distinct 3 calls ('0x1484', '0x1410') ('0x14a4', '0x14c0') ('0x13f4', '0x1410') ('0x1364', '0x1380') sha256 832beeeea673366d6fac8af36f1b2428abd74b93ec8787f4d56d343fa2d4a462
+addrsig subset 0110
+link safe distinct 3 calls ('0x1484', '0x14a0') ('0x1514', '0x1410') ('0x13f4', '0x1410') ('0x1364', '0x1380') sha256 aee51d7c6ee63a166b81eaf56c8d1ff728c09c4b224ce4c03fde182b16bb70ad
+addrsig subset 0111
+link safe distinct 2 calls ('0x1464', '0x13f0') ('0x1484', '0x13f0') ('0x13d4', '0x13f0') ('0x1344', '0x1360') sha256 43b201f43a37c9511420e25392c4b8e258b9765bca0ee85ca26553d1dac260a7
+addrsig subset 1000
+link safe distinct 4 calls ('0x14a4', '0x14c0') ('0x1534', '0x1550') ('0x1414', '0x1430') ('0x1384', '0x13a0') sha256 af84a0df4f4bbf80846d8c31e24f5f53a2c6653908fa79138c7d81b0693da7b0
+addrsig subset 1001
+link safe distinct 3 calls ('0x1484', '0x1380') ('0x14a4', '0x14c0') ('0x13f4', '0x1410') ('0x1364', '0x1380') sha256 a49e72343fd00b33dd8ffe34d77c381c5b0625703a30e8da545f338dd1eda8e8
+addrsig subset 1010
+link safe distinct 3 calls ('0x1484', '0x14a0') ('0x1514', '0x1380') ('0x13f4', '0x1410') ('0x1364', '0x1380') sha256 2ccc4a9668a1acdcaab7f3a68387ff43f624c9fcf0df992680abf7a263fb43c3
+addrsig subset 1011
+link safe distinct 2 calls ('0x1464', '0x1360') ('0x1484', '0x1360') ('0x13d4', '0x13f0') ('0x1344', '0x1360') sha256 d561933dde008ea6849c1af4ddd52f76f3ef1afb740ab66acbacb1ad945d0ac9
+addrsig subset 1100
+link safe distinct 3 calls ('0x1414', '0x1430') ('0x14a4', '0x14c0') ('0x13f4', '0x1380') ('0x1364', '0x1380') sha256 94efafc3a44e56853fa0b009bf1df20060c63d306b9ffd4e68ca5277cf3c82e7
+addrsig subset 1101
+link safe distinct 2 calls ('0x13f4', '0x1360') ('0x1414', '0x1430') ('0x13d4', '0x1360') ('0x1344', '0x1360') sha256 14c78c0b3ea4c542840bdc3af3be3b002126b332277a447daf0b9e195ea6b738
+addrsig subset 1110
+link safe distinct 2 calls ('0x13f4', '0x1410') ('0x1484', '0x1360') ('0x13d4', '0x1360') ('0x1344', '0x1360') sha256 4c73ed6a3c53d62635c43da73b34202d54af8eaa2a7f9ee8e96e3ac8c6f8496d
+addrsig subset 1111
+link safe distinct 1 calls ('0x13d4', '0x1340') ('0x13f4', '0x1340') ('0x13b4', '0x1340') ('0x1324', '0x1340') sha256 69bc5da91de6b976b9cf3ab8c9e633ec943d2681896da308d31d9c9cc6b35987
+rejected 816/816 one-bit mutations, no masks
+PASS 14 Rust builds, 72 static PIE links, 4 complete target FDEs, 7 rel32 sites

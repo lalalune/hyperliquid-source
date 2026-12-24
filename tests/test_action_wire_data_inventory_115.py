@@ -24,7 +24,7 @@ class ActionWireDataInventory115(unittest.TestCase):
     def test_coverage_rows(self):
         done = subprocess.run([sys.executable, str(PACKET / "coverage.py")], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertIn("addresses 7148", done.stdout)
+        self.assertIn("addresses 7181", done.stdout)
 
 
 if __name__ == "__main__":

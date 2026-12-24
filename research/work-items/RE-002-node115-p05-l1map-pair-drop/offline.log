@@ -1,0 +1,11 @@
+$ bash build.sh OUT
+$ python3 -B tools/packet.py . --write --objects OUT/objects --lib OUT/lib
+objects 13 functions 46; free FDEs 1; hits 1 / 394 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
+wrote 1 windows; superseded 0 ; matched but not taken: []
+$ python3 -B tools/packet.py . --rebuild --objects OUT/objects
+rebuild: all 1 distinct compiled bodies reproduced
+$ python3 -B tools/packet.py . --check
+    1 functions    394 bytes  core (rustc 1.95.0) drop_in_place of an Option of a struct holding two L1Map<[u8; 20], [u64; 9]> values (layout stand-in)
+check: 1 functions, 394 bytes, 366 raw-equal, 0 differences outside 7 relocation fields
+operands: {'equal': 5, 'registered': 2} ; controls: 22 one-bit changes and 1 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields

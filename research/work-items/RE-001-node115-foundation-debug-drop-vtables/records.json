@@ -1,0 +1,584 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "issue": 3906,
+ "ours_elf_sha256": "a01aaea2bc1f47bbbd0665350ba5ec2e66af8711f645f700f82f0c6811f893e6",
+ "rebuilt": [
+  [
+   8,
+   8,
+   "D8 ([u64; 1], Drop)",
+   "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCshaC10LTgWnJ_29foundation_debug_drop_vtables2D8EBI_",
+   "_RNvXs_CshaC10LTgWnJ_29foundation_debug_drop_vtablesNtB4_2D8NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt"
+  ],
+  [
+   16,
+   8,
+   "D16 ([u64; 2], Drop)",
+   "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCshaC10LTgWnJ_29foundation_debug_drop_vtables3D16EBI_",
+   "_RNvXs1_CshaC10LTgWnJ_29foundation_debug_drop_vtablesNtB5_3D16NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt"
+  ],
+  [
+   24,
+   8,
+   "D24 ([u64; 3], Drop)",
+   "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCshaC10LTgWnJ_29foundation_debug_drop_vtables3D24EBI_",
+   "_RNvXs3_CshaC10LTgWnJ_29foundation_debug_drop_vtablesNtB5_3D24NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt"
+  ],
+  [
+   40,
+   8,
+   "D40 ([u64; 5], Drop)",
+   "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCshaC10LTgWnJ_29foundation_debug_drop_vtables3D40EBI_",
+   "_RNvXs5_CshaC10LTgWnJ_29foundation_debug_drop_vtablesNtB5_3D40NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt"
+  ]
+ ],
+ "refused": [],
+ "vtables": [
+  {
+   "address": "0x63f8e80",
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "drop_window": "node115-foundation-stream-open-14c4a40",
+   "drop_target": "0x14c4a40",
+   "slot_window": "node115-cli-dep-runtime-result-1457040",
+   "slot_label": "anyhow error Debug (0x1457040)",
+   "slot_target": "0x1457040",
+   "ours_type": "D8 ([u64; 1], Drop)",
+   "ours_method": "_RNvXs_CshaC10LTgWnJ_29foundation_debug_drop_vtablesNtB4_2D8NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_drop": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCshaC10LTgWnJ_29foundation_debug_drop_vtables2D8EBI_",
+   "ours_vtable": "0x516c0",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "0": "0x14c4a40",
+    "24": "0x1457040"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 0,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 21776960
+    },
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 21327936
+    }
+   ]
+  },
+  {
+   "address": "0x63fddd8",
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "drop_window": "node115-dispatch-slots-raw-154f290",
+   "drop_target": "0x154f290",
+   "slot_window": "node115-cli-dep-runtime-result-1457040",
+   "slot_label": "anyhow error Debug (0x1457040)",
+   "slot_target": "0x1457040",
+   "ours_type": "D8 ([u64; 1], Drop)",
+   "ours_method": "_RNvXs_CshaC10LTgWnJ_29foundation_debug_drop_vtablesNtB4_2D8NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_drop": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCshaC10LTgWnJ_29foundation_debug_drop_vtables2D8EBI_",
+   "ours_vtable": "0x516c0",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "0": "0x154f290",
+    "24": "0x1457040"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 0,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 22344336
+    },
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 21327936
+    }
+   ]
+  },
+  {
+   "address": "0x63fdf08",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "drop_window": "node115-json-allocator-cleanups-154f770",
+   "drop_target": "0x154f770",
+   "slot_window": "node115-fde-twin-1552510",
+   "slot_label": "core (rustc-1.95.0-sysroot) _ZN66_$LT$core..option..Option$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h2034191e68026a2cE [layout-equivalent type parameters; ",
+   "slot_target": "0x1552510",
+   "ours_type": "D24 ([u64; 3], Drop)",
+   "ours_method": "_RNvXs3_CshaC10LTgWnJ_29foundation_debug_drop_vtablesNtB5_3D24NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_drop": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCshaC10LTgWnJ_29foundation_debug_drop_vtables3D24EBI_",
+   "ours_vtable": "0x51700",
+   "node_words": [
+    0,
+    24,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "0": "0x154f770",
+    "24": "0x1552510"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "edee6b2dd2a86427287e1fac6d05ef6f263af4de2cdf19b98264c0959563c510",
+   "ours_sha256": "edee6b2dd2a86427287e1fac6d05ef6f263af4de2cdf19b98264c0959563c510",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 22345584
+    },
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 22357264
+    }
+   ]
+  },
+  {
+   "address": "0x63fe8c0",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "drop_window": "node115-foundation-pool-156a9c0",
+   "drop_target": "0x156a9c0",
+   "slot_window": "node115-zforks-w3-vendored-crates-156f5c0",
+   "slot_label": "rayon-core (1.12.1) _ZN69_$LT$rayon_core..ThreadPoolBuildError$u20$as$u20$core..fmt..Debug$GT$3fmt17he814bd845b66b75",
+   "slot_target": "0x156f5c0",
+   "ours_type": "D16 ([u64; 2], Drop)",
+   "ours_method": "_RNvXs1_CshaC10LTgWnJ_29foundation_debug_drop_vtablesNtB5_3D16NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_drop": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCshaC10LTgWnJ_29foundation_debug_drop_vtables3D16EBI_",
+   "ours_vtable": "0x516e0",
+   "node_words": [
+    0,
+    16,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "0": "0x156a9c0",
+    "24": "0x156f5c0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 32,
+   "node_sha256": "e7684b620669b1b8ddb0858ad2f0e877ba617974b18297f8d31c947b1bc66f96",
+   "ours_sha256": "e7684b620669b1b8ddb0858ad2f0e877ba617974b18297f8d31c947b1bc66f96",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 22456768
+    },
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 22476224
+    }
+   ]
+  },
+  {
+   "address": "0x63fe8e0",
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "drop_window": "node115-foundation-settings-1569d30",
+   "drop_target": "0x1569d30",
+   "slot_window": "node115-cli-dep-runtime-result-1457040",
+   "slot_label": "anyhow error Debug (0x1457040)",
+   "slot_target": "0x1457040",
+   "ours_type": "D8 ([u64; 1], Drop)",
+   "ours_method": "_RNvXs_CshaC10LTgWnJ_29foundation_debug_drop_vtablesNtB4_2D8NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_drop": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCshaC10LTgWnJ_29foundation_debug_drop_vtables2D8EBI_",
+   "ours_vtable": "0x516c0",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "0": "0x1569d30",
+    "24": "0x1457040"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 0,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 22453552
+    },
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 21327936
+    }
+   ]
+  },
+  {
+   "address": "0x63ff158",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "drop_window": "node115-i3922-walleterr-drop-158bca0",
+   "drop_target": "0x158bca0",
+   "slot_window": "node115-ethers-errdbg-158fb90",
+   "slot_label": "ethers-signers 2.0.14 <ethers_signers::wallet::private_key::WalletError as core::fmt::Debug>::fmt (0x158fb90)",
+   "slot_target": "0x158fb90",
+   "ours_type": "D40 ([u64; 5], Drop)",
+   "ours_method": "_RNvXs5_CshaC10LTgWnJ_29foundation_debug_drop_vtablesNtB5_3D40NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_drop": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCshaC10LTgWnJ_29foundation_debug_drop_vtables3D40EBI_",
+   "ours_vtable": "0x51720",
+   "node_words": [
+    0,
+    40,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "0": "0x158bca0",
+    "24": "0x158fb90"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 96,
+   "node_sha256": "6e1eff66d45250b09b40a354434df6feb1f4f15dfa22ae48539ebf1683baca1e",
+   "ours_sha256": "6e1eff66d45250b09b40a354434df6feb1f4f15dfa22ae48539ebf1683baca1e",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 22592672
+    },
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 22608784
+    }
+   ]
+  },
+  {
+   "address": "0x63ffe20",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "drop_window": "node115-w20-unattributed-a-15ab270",
+   "drop_target": "0x15ab270",
+   "slot_window": "node115-thinlto-475bee0",
+   "slot_label": "native-tls (0.2.14) _ZN54_$LT$native_tls..Error$u20$as$u20$core..fmt..Debug$GT$3fmt17h6fbee43b16a32cb4E",
+   "slot_target": "0x475bee0",
+   "ours_type": "D40 ([u64; 5], Drop)",
+   "ours_method": "_RNvXs5_CshaC10LTgWnJ_29foundation_debug_drop_vtablesNtB5_3D40NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_drop": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCshaC10LTgWnJ_29foundation_debug_drop_vtables3D40EBI_",
+   "ours_vtable": "0x51720",
+   "node_words": [
+    0,
+    40,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "0": "0x15ab270",
+    "24": "0x475bee0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 96,
+   "node_sha256": "6e1eff66d45250b09b40a354434df6feb1f4f15dfa22ae48539ebf1683baca1e",
+   "ours_sha256": "6e1eff66d45250b09b40a354434df6feb1f4f15dfa22ae48539ebf1683baca1e",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 22721136
+    },
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 74825440
+    }
+   ]
+  },
+  {
+   "address": "0x64015d0",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "drop_window": "node115-w2-thinlto-15dd590",
+   "drop_target": "0x15dd590",
+   "slot_window": "node115-file-5ca5610",
+   "slot_label": "rustc 1.95.0 _RNvXNtNtCsjrHSEGnQ3l9_3std2io5errorNtB2_5ErrorNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "slot_target": "0x5ca5610",
+   "ours_type": "D8 ([u64; 1], Drop)",
+   "ours_method": "_RNvXs_CshaC10LTgWnJ_29foundation_debug_drop_vtablesNtB4_2D8NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_drop": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCshaC10LTgWnJ_29foundation_debug_drop_vtables2D8EBI_",
+   "ours_vtable": "0x516c0",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "0": "0x15dd590",
+    "24": "0x5ca5610"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 0,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 22926736
+    },
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 97146384
+    }
+   ]
+  },
+  {
+   "address": "0x640b4c8",
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "drop_window": "node115-dispatch-slots-raw-16e69a0",
+   "drop_target": "0x16e69a0",
+   "slot_window": "node115-cli-dep-runtime-result-1457040",
+   "slot_label": "anyhow error Debug (0x1457040)",
+   "slot_target": "0x1457040",
+   "ours_type": "D8 ([u64; 1], Drop)",
+   "ours_method": "_RNvXs_CshaC10LTgWnJ_29foundation_debug_drop_vtablesNtB4_2D8NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_drop": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCshaC10LTgWnJ_29foundation_debug_drop_vtables2D8EBI_",
+   "ours_vtable": "0x516c0",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "0": "0x16e69a0",
+    "24": "0x1457040"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 0,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 24013216
+    },
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 21327936
+    }
+   ]
+  },
+  {
+   "address": "0x644dcd8",
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "drop_window": "node115-cli-dep-runtime-result-2c94df0",
+   "drop_target": "0x2c94df0",
+   "slot_window": "node115-cli-dep-runtime-result-1457040",
+   "slot_label": "anyhow error Debug (0x1457040)",
+   "slot_target": "0x1457040",
+   "ours_type": "D8 ([u64; 1], Drop)",
+   "ours_method": "_RNvXs_CshaC10LTgWnJ_29foundation_debug_drop_vtablesNtB4_2D8NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_drop": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCshaC10LTgWnJ_29foundation_debug_drop_vtables2D8EBI_",
+   "ours_vtable": "0x516c0",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "0": "0x2c94df0",
+    "24": "0x1457040"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 0,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 46747120
+    },
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 21327936
+    }
+   ]
+  },
+  {
+   "address": "0x647dcd0",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "drop_window": "node115-signer-error-drop-3f41600",
+   "drop_target": "0x3f41600",
+   "slot_window": "node115-xcopy-3fb6450",
+   "slot_label": "exact copy of node115-diagnostic-tables-4307640 (0x4307640); every callee and data referent is equivalent. Source window: Eip712Error Debug::fmt 0x4307640",
+   "slot_target": "0x3fb6450",
+   "ours_type": "D24 ([u64; 3], Drop)",
+   "ours_method": "_RNvXs3_CshaC10LTgWnJ_29foundation_debug_drop_vtablesNtB5_3D24NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_drop": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCshaC10LTgWnJ_29foundation_debug_drop_vtables3D24EBI_",
+   "ours_vtable": "0x51700",
+   "node_words": [
+    0,
+    24,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "0": "0x3f41600",
+    "24": "0x3fb6450"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "edee6b2dd2a86427287e1fac6d05ef6f263af4de2cdf19b98264c0959563c510",
+   "ours_sha256": "edee6b2dd2a86427287e1fac6d05ef6f263af4de2cdf19b98264c0959563c510",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 66328064
+    },
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 66806864
+    }
+   ]
+  },
+  {
+   "address": "0x64b0c70",
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "drop_window": "node115-dispatch-slots-raw-57e15f0",
+   "drop_target": "0x57e15f0",
+   "slot_window": "node115-cli-dep-runtime-result-1457040",
+   "slot_label": "anyhow error Debug (0x1457040)",
+   "slot_target": "0x1457040",
+   "ours_type": "D8 ([u64; 1], Drop)",
+   "ours_method": "_RNvXs_CshaC10LTgWnJ_29foundation_debug_drop_vtablesNtB4_2D8NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_drop": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCshaC10LTgWnJ_29foundation_debug_drop_vtables2D8EBI_",
+   "ours_vtable": "0x516c0",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "0": "0x57e15f0",
+    "24": "0x1457040"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 0,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 92149232
+    },
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 21327936
+    }
+   ]
+  },
+  {
+   "address": "0x64b67b0",
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "drop_window": "node115-foundation-cache-path-5951260",
+   "drop_target": "0x5951260",
+   "slot_window": "node115-cli-dep-runtime-result-1457040",
+   "slot_label": "anyhow error Debug (0x1457040)",
+   "slot_target": "0x1457040",
+   "ours_type": "D8 ([u64; 1], Drop)",
+   "ours_method": "_RNvXs_CshaC10LTgWnJ_29foundation_debug_drop_vtablesNtB4_2D8NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_drop": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCshaC10LTgWnJ_29foundation_debug_drop_vtables2D8EBI_",
+   "ours_vtable": "0x516c0",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "0": "0x5951260",
+    "24": "0x1457040"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 0,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 93655648
+    },
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 21327936
+    }
+   ]
+  }
+ ]
+}

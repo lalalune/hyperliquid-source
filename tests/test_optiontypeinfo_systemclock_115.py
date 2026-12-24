@@ -75,6 +75,20 @@ def test_manager_ops():
     for op in (2, 3, 4, 99):
         value, code = m.manager(op, functor_ptr=0xDEAD)
         check("op%d no-op" % op, value is None and code == 0)
+    # 0x5fcc664/0x5fcc668 test %edx only: bits above 31 are unread.
+    check("op reads as a dword (get_type_info)",
+          m.manager(1 << 32) == (0x64CDA00, 0))
+    check("op reads as a dword (get_functor_ptr)",
+          m.manager((1 << 32) + 1, functor_ptr=0xDEAD) == (0xDEAD, 0))
+    check("op reads as a dword (clone no-op)",
+          m.manager((1 << 32) + 2, functor_ptr=0xDEAD) == (None, 0))
+    for op in (False, True, 0.0, 1.0):
+        try:
+            m.manager(op, functor_ptr=0xDEAD)
+        except ValueError:
+            check("non-integer op %r refused" % op, True)
+        else:
+            check("non-integer op %r refused" % op, False)
 
 
 def test_builder_to_copy():

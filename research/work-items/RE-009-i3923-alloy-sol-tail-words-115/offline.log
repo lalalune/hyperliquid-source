@@ -1,0 +1,33 @@
+$ bash research/work-items/RE-002-node115-dep-vendored-crates-alloy-sol-types-proof/build.sh
+    Finished `release` profile [optimized] target(s) in 0.21s
+$ sha256sum work/sol-count/probe.o
+66221af960e7d47dfcf71ed0b44a8bbab7e864747cb6926a6ac1a410c4e29c67  work/sol-count/probe.o
+$ python3 research/work-items/RE-009-i3923-alloy-sol-tail-words-115/check.py --object work/sol-count/probe.o
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0
+source research/work-items/RE-002-node115-dep-vendored-crates-alloy-sol-types-proof/rebuilt.hex 126 bytes sha256 bed40398c3e91aaeed156c251e5e47080097269afd1d793edea5f3c6d802aafa
+object section .text._ZN5probe5count17h8ff2899c133934b1E 126 bytes; equals rebuilt.hex: True
+  reloc +0x5a kind 2 addend -4 .data.rel.ro..Lanon.80aa41a0db7517e379efb2d999bfd02f.1 -> candidate src/abi/token.rs:702:1
+  reloc +0x60 kind 9 addend -4 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+  reloc +0x67 kind 2 addend -4 .data.rel.ro..Lanon.80aa41a0db7517e379efb2d999bfd02f.4 -> candidate src/utils.rs:28:5
+  reloc +0x6d kind 9 addend -4 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+  reloc +0x74 kind 2 addend -4 .data.rel.ro..Lanon.80aa41a0db7517e379efb2d999bfd02f.2 -> candidate src/abi/token.rs:90:9
+  reloc +0x7a kind 9 addend -4 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+candidate locations and callee names equal the expected #115 references
+object relocations equal records.json
+  +0x5a kind 2 -> ['src/abi/token.rs', 702, 1]
+  +0x60 kind 9 -> GOT 0x64df520 -> 0x1681da0 (add overflow)
+  +0x67 kind 2 -> ['src/utils.rs', 28, 5]
+  +0x6d kind 9 -> GOT 0x64df520 -> 0x1681da0 (add overflow)
+  +0x74 kind 2 -> ['src/abi/token.rs', 90, 9]
+  +0x7a kind 9 -> GOT 0x64df520 -> 0x1681da0 (add overflow)
+0x37be710..0x37be78e {"bytes": 126, "equal_non_relocation_bytes": 102, "non_relocation_bytes": 102, "raw_equal_bytes": 102, "relocation_bytes": 24}
+$ python3 research/work-items/RE-009-i3923-alloy-sol-tail-words-115/check.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0
+source research/work-items/RE-002-node115-dep-vendored-crates-alloy-sol-types-proof/rebuilt.hex 126 bytes sha256 bed40398c3e91aaeed156c251e5e47080097269afd1d793edea5f3c6d802aafa
+  +0x5a kind 2 -> ['src/abi/token.rs', 702, 1]
+  +0x60 kind 9 -> GOT 0x64df520 -> 0x1681da0 (add overflow)
+  +0x67 kind 2 -> ['src/utils.rs', 28, 5]
+  +0x6d kind 9 -> GOT 0x64df520 -> 0x1681da0 (add overflow)
+  +0x74 kind 2 -> ['src/abi/token.rs', 90, 9]
+  +0x7a kind 9 -> GOT 0x64df520 -> 0x1681da0 (add overflow)
+0x37be710..0x37be78e {"bytes": 126, "equal_non_relocation_bytes": 102, "non_relocation_bytes": 102, "raw_equal_bytes": 102, "relocation_bytes": 24}

@@ -369,8 +369,12 @@ class BlockBuilder:
         # DataBlockHashIndexBuilder::Add (0x612ca80): a key shorter than the
         # 8-byte internal-key trailer would underflow size_t in the binary and
         # slice key[:len(key) - 8] with a negative Python index here. Refuse
-        # up front before mutating restarts, buffer, or estimate.
-        if self.annex.live() and len(key) < 8:
+        # up front before mutating restarts, buffer, or estimate. The callee
+        # tests the restart index first (0x612ca95: cmp $0xfd,%rdx; jbe) and
+        # above 0xfd clears the flag at 0x612ca9e without reading the key
+        # slice, so a short key is harmless there and is accepted.
+        restart_index = len(self.restarts) - (0 if restart else 1)
+        if self.annex.live() and restart_index <= 0xFD and len(key) < 8:
             raise ValueError("hash annex requires an 8-byte internal-key "
                              "trailer")
         if restart:

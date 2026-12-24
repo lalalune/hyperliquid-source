@@ -109,6 +109,8 @@ class ControlBlock:
         return False
 
     def release_weak(self):
+        # 0x61f87dc / 0x5d35085: cmpb $0x0,(%rax) tests low byte of selector 0x64ed290.
+        self.events.append("lock xadd" if (selector & 0xFF) == 0 else "plain addl")
         old_weak = self.weak & MASK32
         self.weak = (old_weak - 1) & MASK32
         if old_weak == 1:

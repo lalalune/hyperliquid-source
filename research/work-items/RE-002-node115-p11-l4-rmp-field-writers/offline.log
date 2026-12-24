@@ -1,0 +1,24 @@
+$ rustc +1.95.0 -V; cargo +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-002-node115-p11-l4-rmp-field-writers/build.sh work/p11L   (first clean build; cargo output omitted)
+$ python3 -B research/work-items/RE-002-node115-p11-l4-rmp-field-writers/compare.py --build work/p11L --write
+px       0x260e470 153 B equal outside 6 relocation fields: _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h6019e040e117ec80E
+tif      0x260eef0 138 B equal outside 3 relocation fields: _ZN18alt_action_harness7dynamic17h290100a4cd56f9ecE
+cloid    0x260ee30 185 B equal outside 4 relocation fields: _ZN18alt_action_harness7dynamic17hc96e67f4994a60daE
+children 0x260fa80 192 B equal outside 4 relocation fields: _ZN18alt_action_harness8children17h270686694284f0b8E
+{"functions": 4, "bytes": 668, "raw_equal": 600, "negative_controls_failed_as_expected": 604}
+registered 4 windows 668 bytes in research/byte-windows/fp-p11-l4-rmp-field-writers.json
+$ bash research/work-items/RE-002-node115-p11-l4-rmp-field-writers/build.sh work/p11M   (second clean build in another directory)
+build rc=0
+$ python3 -B research/work-items/RE-002-node115-p11-l4-rmp-field-writers/compare.py --build work/p11M
+px       0x260e470 153 B equal outside 6 relocation fields: _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h6019e040e117ec80E
+tif      0x260eef0 138 B equal outside 3 relocation fields: _ZN18alt_action_harness7dynamic17h290100a4cd56f9ecE
+cloid    0x260ee30 185 B equal outside 4 relocation fields: _ZN18alt_action_harness7dynamic17hc96e67f4994a60daE
+children 0x260fa80 192 B equal outside 4 relocation fields: _ZN18alt_action_harness8children17h270686694284f0b8E
+build reproduces the stored result
+{"functions": 4, "bytes": 668, "raw_equal": 600, "negative_controls_failed_as_expected": 604}
+$ python3 -B research/work-items/RE-002-node115-p11-l4-rmp-field-writers/compare.py
+{"functions": 4, "bytes": 668, "raw_equal": 600, "negative_controls_failed_as_expected": 604}

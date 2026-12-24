@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 use action_wire::Address;
 use action_wire::user::orders::{Grouping, Order, OrderId, OrderType, TimeInForce};
 use chrono::{DateTime, Datelike, Timelike};
-use clearinghouse::leverage_aggregate::{Row, User};
+use clearinghouse::leverage_aggregate::{Row, User, Users};
 use clearinghouse::margin_user_state::MarginTier;
 use dex_registry::registry::Pdi;
 use dex_registry::schema::DexMetadata;
@@ -67,7 +67,7 @@ pub struct PerpLedger {
     pub next_order_id: u64,
     pub(crate) counters: PlacementCounters,
     open_orders: BTreeMap<Address, u64>,
-    margin: BTreeMap<Address, User>,
+    margin: Users,
     /// By account and market. Stored in a section of its own.
     pub(crate) leverages: BTreeMap<(Address, u64), Choice>,
     /// Stored in a section of its own.
@@ -269,7 +269,7 @@ impl PerpLedger {
 
     #[cfg(test)]
     pub(crate) fn reserve(&mut self, user: Address, aggregate: u64) {
-        self.margin.insert(user, User { assets: BTreeMap::new(), aggregate });
+        self.margin.insert(user, User { assets: Default::default(), aggregate });
     }
 
     fn first_leverage(&self, market: &PerpMarket) -> Option<u8> {

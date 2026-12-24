@@ -34,21 +34,28 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 764 | 504,072 | 760 (195 raw-equal) |
-| B own-location | 40 | 199,612 | 0 |
+| A registered | 777 | 526,563 | 771 (198 raw-equal) |
+| B own-location | 39 | 198,811 | 0 |
 | B own-location-majority | 15 | 228,510 | 0 |
-| B own-location-upward | 10 | 48,360 | 0 |
-| C private callee | 61 | 46,178 | 0 |
+| B own-location-upward | 6 | 33,589 | 0 |
+| C private callee | 52 | 41,479 | 0 |
 | C own-type-serde | 1 | 913 | 0 |
-| **Counted** | **891** | **1,027,645** | **760** |
-| library, only node-runtime callers | 4 | 3,379 | not counted |
-| open | 20 | 61,904 | not counted |
+| **Counted** | **890** | **1,029,865** | **771** |
+| library, only node-runtime callers | 3 | 3,080 | not counted |
+| open | 17 | 58,895 | not counted |
 
-`total_function_windows` for node-runtime is 891. 760 are compared (495,355 B): 195 raw-equal and 565 equal
-outside relocation fields. 131 functions (532,290 B) are not compared; 65 of them (476,482 B) hold node/src
-Locations. Four A windows have no comparison credit: the listener bind polls `0x2a64130` and `0x2b905a0` are
-registered (fp-node-runtime.json) but have no comparison in research/catalogue/byte-coverage.json, and `0x4fc6ad0` and
-`0x4fcac10` are unmatched same-extent candidates. Fix in this refresh: summarize() counted any same-extent window as
+`total_function_windows` for node-runtime is 890. 771 are compared (514,321 B): 198 raw-equal and 573 equal
+outside relocation fields. 119 functions (515,544 B) are not compared; 60 of them (460,910 B) hold node/src
+Locations. Six A windows have no comparison credit: the listener bind polls `0x2a64130` and `0x2b905a0` and the
+wave34 lock `0x4fc4770` are registered but have no comparison in research/catalogue/byte-coverage.json, and `0x4fc6ad0`,
+`0x4fc92c0` and `0x4fcac10` are unmatched same-extent candidates. Since the 891 refresh (e928f2d3de), A grew by 13 rows
+net: the async future drops 0x2a973a0, 0x2ac67f0, 0x2ca8ff0, the wave34 locks 0x4fc3dc0, 0x4fc4770, 0x4fc92c0, the release record reader 0x15a20a0,
+the former C rows 0x2aa2510, 0x2aa5eb0, 0x2c83b40, 0x2c8e280, 0x2c90c60, the former B row 0x2ae1360 and the two
+gossip_rpc_request polls 0x2ae0100/0x2cb1eb0 (former B rows, moved from transport in 354452a9e5); 0x2a94660 (transport
+dcopy) and 0x5a44990 (consensus dcopy) left A. Rows registered to other components left the table: B 0x2b69d20,
+0x5a6a640 (transport exchange polls), C 0x235ccf0 (foundation), 0x2c8a330 (transport), 0x3dcded0 (l1-shared), 0x51eab50
+(now node-runtime with a rust-alloc tag, so library), 0x5a45720 (rust-core tag), open 0x2c7e9d0, 0x2c7f100, 0x57d27d0
+(foundation FileModTimeTracker instances) and library 0x27400b0 (evm-rpc); 0x57e77f0 is a new C row. Fix in this refresh: summarize() counted any same-extent window as
 compared; it now requires relocation_qualified or raw_equal (the old rule would have said 762). Since the 744 refresh
 (e11f7bf5e5), A grew by 18 rows: the eleven serde_json Map deserialize_any readers of the artifact types
 (b4d96b0914, 0x1578650-0x157bf20 and 0x4e26290-0x4e296b0), the GasPaid JSON writers 0x3bef8c0/0x547a3f0 (f1160baa1a),

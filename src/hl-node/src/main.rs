@@ -296,6 +296,14 @@ fn main() -> ExitCode {
                     }
                     ExitCode::from(3)
                 }
+                sub @ (Subcommand::Delegate | Subcommand::StakingDeposit | Subcommand::StakingWithdrawal) => {
+                    use hl_node::user_signed_cli;
+                    let command = user_signed_cli::from_values(sub, &cmd.values, &cmd.flags)
+                        .expect("validated staking arguments");
+                    let chain = hl_node::send_signed::selector(cmd.chain);
+                    eprintln!("{}", user_signed_cli::run(cmd.key.as_deref(), command, chain));
+                    ExitCode::from(3)
+                }
                 other => {
                     eprintln!(
                         "hl-node: validated arguments for {} (chain={}); offline execution only — live network/signing actions are disabled",

@@ -19,7 +19,13 @@ SYMBOL = r'model10dex_limits(\.llvm\.\d+)?$'
 def listing(body):
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     md.syntax = capstone.CS_OPT_SYNTAX_INTEL
-    return [re.sub(r'0x[0-9a-f]+', 'X', (i.mnemonic + ' ' + i.op_str).strip()) for i in md.disasm(body, 0)]
+    out = []
+    for i in md.disasm(body, 0):
+        t = re.sub(r'rip( [+-] 0x[0-9a-f]+)?\]', 'rip+R]', (i.mnemonic + ' ' + i.op_str).strip())
+        if i.mnemonic in ('call', 'jmp') or i.mnemonic.startswith('j'):
+            t = re.sub(r' 0x[0-9a-f]+$', ' T', t)
+        out.append(re.sub(r'0x[0-9a-f]+', 'X', t))
+    return out
 
 
 def main():

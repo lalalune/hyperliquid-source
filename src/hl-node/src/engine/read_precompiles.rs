@@ -1,6 +1,7 @@
 //! What the HyperEVM read precompiles find during `eth_call` and `eth_estimateGas`: the state of the
 //! node, as in #115 (`0x433dc40`, `RE-012-i11361-simulation-reads`). `0x0801` (`0x38e4880`), `0x0803`
-//! (`0x38df640`), `0x0805` (`0x38e7c90`) and `0x0809` (`0x38e3b40`) are answered here.
+//! (`0x38df640`), `0x0805` (`0x38e7c90`), `0x0806` (`0x38e76f0`), `0x0807` (`0x38e8e40`) and
+//! `0x0809` (`0x38e3b40`) are answered here.
 
 use std::cell::Cell;
 
@@ -39,6 +40,22 @@ impl<'a> ReadPrecompiles<'a> {
         let row = spot.user_states.get(user).and_then(|rows| rows.get(&token));
         Ok(Some(row.map_or([0; 3], |row| [row.total, row.hold, row.entry_ntl])))
     }
+
+    /// Mark (`0x0806`) or oracle (`0x0807`) price of one perp asset of the first
+    /// DEX, in the price units stored on its market row. An asset naming another
+    /// DEX, or past the last market, is out of range, as in the snapshot reader.
+    /// Without any market the perp state is not loaded and there is no answer.
+    fn perp_price(&self, suffix: u16, asset: u32) -> Result<Option<Vec<u64>>, String> {
+        let markets = &self.engine.ledgers.perps.markets;
+        if markets.is_empty() {
+            return Ok(None);
+        }
+        let market = (asset < 10_000)
+            .then(|| markets.get(asset as usize))
+            .flatten()
+            .ok_or_else(|| format!("Asset {asset} is out of range."))?;
+        Ok(Some(vec![if suffix == 0x0806 { market.mark_px } else { market.oracle_px }]))
+    }
 }
 
 impl ReadPrecompileProvider for ReadPrecompiles<'_> {
@@ -57,6 +74,9 @@ impl ReadPrecompileProvider for ReadPrecompiles<'_> {
                 crate::clearinghouse_state::withdrawable_of(&self.engine.ledgers.perps, &user()).ok().map(|wei| vec![wei])
             }
             (0x0805, _) => Some(self.engine.delegator_wei(&user()).into()),
+            (0x0806 | 0x0807, Some(IntegerReadInput::Index(asset))) => {
+                self.perp_price(suffix, asset)?
+            }
             (0x0809, _) => Some(vec![self.engine.latest_height()]),
             _ => None,
         };
@@ -152,6 +172,45 @@ mod tests {
             compared += 1;
         }
         assert_eq!(compared, 178);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn mark_and_oracle_reads_answer_from_the_market_row() {
+        let dir = std::env::temp_dir().join(format!("hl-read-prices-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut engine = engine("full", &dir);
+        for suffix in [0x0806, 0x0807] {
+            let reads = ReadPrecompiles::new(&engine);
+            let got = dispatch_read_precompile(suffix, &[0; 32], 1_000_000, &reads);
+            assert!(matches!(got, ReadPrecompileOutput::Error(_)) && reads.missing(), "{suffix:#x} {got:?}");
+        }
+        engine.ledgers.perps.markets.push(crate::perp_ledger::PerpMarket {
+            name: "BTC".into(),
+            sz_decimals: 5,
+            margin_table: 50,
+            oracle_px: 9_700_000,
+            mark_px: 9_800_000,
+        });
+        let word = |asset: u32| {
+            let mut input = [0; 32];
+            input[28..].copy_from_slice(&asset.to_be_bytes());
+            input
+        };
+        for (suffix, price) in [(0x0806, 9_800_000u64), (0x0807, 9_700_000)] {
+            let reads = ReadPrecompiles::new(&engine);
+            let got = dispatch_read_precompile(suffix, &word(0), 1_000_000, &reads);
+            let bytes = [&[0; 24][..], &price.to_be_bytes()].concat();
+            assert_eq!(got, ReadPrecompileOutput::Ok { gas_used: 3112, bytes }, "{suffix:#x}");
+            assert!(!reads.missing(), "{suffix:#x}");
+            for asset in [1, 10_000] {
+                let reads = ReadPrecompiles::new(&engine);
+                let got = dispatch_read_precompile(suffix, &word(asset), 1_000_000, &reads);
+                let error = format!("Asset {asset} is out of range.");
+                assert_eq!(got, ReadPrecompileOutput::Error(error), "{suffix:#x} {asset}");
+                assert!(!reads.missing(), "{suffix:#x} {asset}");
+            }
+        }
         let _ = std::fs::remove_dir_all(&dir);
     }
 

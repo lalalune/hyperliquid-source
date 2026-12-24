@@ -10,7 +10,8 @@ for a test that loads the changed module through another tool or helper
 test_decimal96 loads elf_index and fde_extents through decimal96), and
 for a change to the workflow or the Makefile itself, for a data file
 a tool loads (config/rea.json, the catalogue inputs, the artifacts
-manifest), and for a change under src/<crate>/, whose source tests
+manifest, the research/questions records), and for a change under
+src/<crate>/, whose source tests
 read by path (ROOT / "src" / "info-api" / ...), which matched no
 rule at all either.
 """
@@ -63,6 +64,7 @@ class VerifyWorkflowSelection(unittest.TestCase):
                 "tools/catalogue.py",
             ),
             ("provenance/artifacts.json", "tools/artifacts.py"),
+            ("'research/questions/*.json'", "tools/question_registry.py"),
         ]:
             self.assertIn(
                 f"git diff --name-only HEAD^1 HEAD -- {data}", workflow

@@ -1,0 +1,123 @@
+$ python3 research/work-items/RE-008-node115-peer-msg-drop-2aba920/verify.py
+0x2aba920 drop_in_place of an outer niche enum {Msg(message enum at +8: Box<0x190-byte value>, Arc, Vec<0x1b0-byte rows>, no-drop), Big (dataful, dropped by 0x2abc3f0), no-drop}; Box payload drop 0x2ab6d40 inlined with its 0x190 free 403 bytes, 357 raw, 12 edges
+PASS #115 outer message enum drop 0x2aba920, 1 FDEs, 403 bytes, 403 corruption controls, two fresh builds, source control differs
+$ objdump -d -M intel --no-show-raw-insn --start-address=0x2aba920 --stop-address=0x2abaab3 artifacts/node/115/hl-node
+ 2aba920:	push   r15
+ 2aba922:	push   r14
+ 2aba924:	push   r13
+ 2aba926:	push   r12
+ 2aba928:	push   rbx
+ 2aba929:	mov    rbx,rdi
+ 2aba92c:	movabs rax,0x8000000000000000
+ 2aba936:	mov    rcx,QWORD PTR [rdi]
+ 2aba939:	mov    rdx,rcx
+ 2aba93c:	xor    rdx,rax
+ 2aba93f:	test   rcx,rcx
+ 2aba942:	mov    ecx,0x1
+ 2aba947:	cmovs  rcx,rdx
+ 2aba94b:	test   rcx,rcx
+ 2aba94e:	je     2aba96b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328dac5>
+ 2aba950:	cmp    rcx,0x1
+ 2aba954:	jne    2abaa2e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328da02>
+ 2aba95a:	mov    rdi,rbx
+ 2aba95d:	pop    rbx
+ 2aba95e:	pop    r12
+ 2aba960:	pop    r13
+ 2aba962:	pop    r14
+ 2aba964:	pop    r15
+ 2aba966:	jmp    2abc3f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328c040>
+ 2aba96b:	mov    rcx,QWORD PTR [rbx+0x8]
+ 2aba96f:	xor    rax,rcx
+ 2aba972:	test   rcx,rcx
+ 2aba975:	mov    ecx,0x2
+ 2aba97a:	cmovs  rcx,rax
+ 2aba97e:	cmp    rcx,0x2
+ 2aba982:	je     2aba9c9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328da67>
+ 2aba984:	cmp    rcx,0x1
+ 2aba988:	je     2aba9a9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328da87>
+ 2aba98a:	test   rcx,rcx
+ 2aba98d:	jne    2abaa2e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328da02>
+ 2aba993:	mov    rbx,QWORD PTR [rbx+0x10]
+ 2aba997:	mov    rdi,rbx
+ 2aba99a:	call   2ab6d40 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x32916f0>
+ 2aba99f:	mov    esi,0x190
+ 2aba9a4:	mov    rdi,rbx
+ 2aba9a7:	jmp    2abaa1d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328da13>
+ 2aba9a9:	mov    rax,QWORD PTR [rbx+0x10]
+ 2aba9ad:	lock dec QWORD PTR [rax]
+ 2aba9b1:	jne    2abaa2e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328da02>
+ 2aba9b3:	add    rbx,0x10
+ 2aba9b7:	mov    rdi,rbx
+ 2aba9ba:	pop    rbx
+ 2aba9bb:	pop    r12
+ 2aba9bd:	pop    r13
+ 2aba9bf:	pop    r14
+ 2aba9c1:	pop    r15
+ 2aba9c3:	jmp    QWORD PTR [rip+0x3a2a2ef]        # 64e4cb8 <__register_atfork@plt+0xf3128>
+ 2aba9c9:	mov    r13,QWORD PTR [rbx+0x10]
+ 2aba9cd:	mov    r14,QWORD PTR [rbx+0x18]
+ 2aba9d1:	data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+ 2aba9e0:	mov    r12,r14
+ 2aba9e3:	sub    r14,0x1
+ 2aba9e7:	jb     2abaa09 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328da27>
+ 2aba9e9:	mov    r15,r13
+ 2aba9ec:	mov    rdi,r13
+ 2aba9ef:	call   2313280 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a351b0>
+ 2aba9f4:	lea    rdi,[r15+0x178]
+ 2aba9fb:	lea    r13,[r15+0x1b0]
+ 2abaa02:	call   22fdb10 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a4a920>
+ 2abaa07:	jmp    2aba9e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328da50>
+ 2abaa09:	mov    rax,QWORD PTR [rbx+0x8]
+ 2abaa0d:	test   rax,rax
+ 2abaa10:	je     2abaa2e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328da02>
+ 2abaa12:	mov    rdi,QWORD PTR [rbx+0x10]
+ 2abaa16:	imul   rsi,rax,0x1b0
+ 2abaa1d:	xor    edx,edx
+ 2abaa1f:	pop    rbx
+ 2abaa20:	pop    r12
+ 2abaa22:	pop    r13
+ 2abaa24:	pop    r14
+ 2abaa26:	pop    r15
+ 2abaa28:	jmp    QWORD PTR [rip+0x3a24a72]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 2abaa2e:	pop    rbx
+ 2abaa2f:	pop    r12
+ 2abaa31:	pop    r13
+ 2abaa33:	pop    r14
+ 2abaa35:	pop    r15
+ 2abaa37:	ret
+ 2abaa38:	mov    r14,rax
+ 2abaa3b:	mov    esi,0x190
+ 2abaa40:	mov    rdi,rbx
+ 2abaa43:	jmp    2abaa9d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328d993>
+ 2abaa45:	mov    r14,rax
+ 2abaa48:	lea    rdi,[r15+0x178]
+ 2abaa4f:	call   22fdb10 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a4a920>
+ 2abaa54:	jmp    2abaa5f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328d9d1>
+ 2abaa56:	call   QWORD PTR [rip+0x3a24a64]        # 64df4c0 <__register_atfork@plt+0xed930>
+ 2abaa5c:	mov    r14,rax
+ 2abaa5f:	add    r15,0x1b0
+ 2abaa66:	cs nop WORD PTR [rax+rax*1+0x0]
+ 2abaa70:	dec    r12
+ 2abaa73:	je     2abaa89 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328d9a7>
+ 2abaa75:	lea    r13,[r15+0x1b0]
+ 2abaa7c:	mov    rdi,r15
+ 2abaa7f:	call   230c050 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a3c3e0>
+ 2abaa84:	mov    r15,r13
+ 2abaa87:	jmp    2abaa70 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328d9c0>
+ 2abaa89:	mov    rax,QWORD PTR [rbx+0x8]
+ 2abaa8d:	test   rax,rax
+ 2abaa90:	je     2abaaa5 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328d98b>
+ 2abaa92:	mov    rdi,QWORD PTR [rbx+0x10]
+ 2abaa96:	imul   rsi,rax,0x1b0
+ 2abaa9d:	xor    edx,edx
+ 2abaa9f:	call   QWORD PTR [rip+0x3a249fb]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 2abaaa5:	mov    rdi,r14
+ 2abaaa8:	call   63f0a50 <_Unwind_Resume@plt>
+ 2abaaad:	call   QWORD PTR [rip+0x3a24a0d]        # 64df4c0 <__register_atfork@plt+0xed930>
+$ direct callers of 0x2aba920 (rel32 scan of .text)
+0x2aba920 0x2af8a5a call
+$ owner rows (owners.tsv.gz)
+0x2ab6d40	0x2ab6e9b	347	1	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees	consensus	consensus
+0x2aba920	0x2abaab3	403	0	lead	component:consensus	callers-first-party	all 1 callers		
+0x2abc3f0	0x2abc7a1	945	1	lead	component:consensus	registered-claim	component of the window; its label names no type or path that agrees	consensus	consensus
+0x2af77f0	0x2af8bd3	5091	0	proved	component:consensus	own-location	node/src/consensus/state.rs:210		consensus node-runtime

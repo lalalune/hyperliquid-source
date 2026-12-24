@@ -25,7 +25,9 @@ _VERSION_PATTERNS = {
     'gpg': r'gpg \(GnuPG[^)]*\) \d+\.\d+',
     'rg': r'ripgrep \d+\.\d+\.\d+\b',
     'java': r'(?:openjdk|java) version "\d',
-    'llvm-objdump': r'(?:Apple |Homebrew )?LLVM version \d+',
+    # Debian/Ubuntu builds brand the banner the same way Apple/Homebrew do:
+    # `Ubuntu LLVM version 18.1.3`, `Debian LLVM version 17.0.6`.
+    'llvm-objdump': r'(?:Apple |Homebrew |Ubuntu |Debian )?LLVM version \d+',
 }
 _GNU_VERSION = r'\ufffd*\s*GNU {name}(?: \(GNU Binutils[^)]*\))? \d+\.\d+'
 
@@ -39,10 +41,30 @@ def _version_pattern(name):
     return _VERSION_PATTERNS.get(name)
 
 
+# A JVM launched with JAVA_TOOL_OPTIONS, _JAVA_OPTIONS or
+# JDK_JAVA_OPTIONS set announces it on stderr ("Picked up
+# JAVA_TOOL_OPTIONS: ...", or "NOTE: Picked up JDK_JAVA_OPTIONS:
+# ..." from the launcher) before the version line, so a working
+# java in such an environment (common in CI) read as unavailable
+# and the announcement was reported as its version. Only those
+# exact launcher lines are skipped, and only for java: the version
+# must still be the first line that remains.
+_JAVA_PICKED_UP = re.compile(
+    r'(?:NOTE: )?Picked up (?:JAVA_TOOL_OPTIONS|_JAVA_OPTIONS|JDK_JAVA_OPTIONS):')
+
+
+def _identity_lines(name, text):
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if name == 'java':
+        while lines and _JAVA_PICKED_UP.match(lines[0]):
+            lines.pop(0)
+    return lines
+
+
 def _identified(name, text):
     """True when `text` carries `name`'s canonical version identity."""
     pattern = _version_pattern(name)
-    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    lines = _identity_lines(name, text)
     if not lines:
         return False
     if pattern is None:
@@ -63,14 +85,14 @@ def _version_line(name, text):
     a rejected tool shows what it actually answered.
     """
     pattern = _version_pattern(name)
-    lines = [line for line in text.splitlines() if line.strip()]
+    lines = _identity_lines(name, text)
     if not lines:
         return ''
     if pattern is not None:
         window = lines[:4] if name == 'llvm-objdump' else lines[:1]
         for line in window:
-            if re.match(pattern, line.strip()):
-                return line.strip()
+            if re.match(pattern, line):
+                return line
     return lines[0]
 
 

@@ -1,0 +1,191 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "dex_user_switch",
+      "component": "dex-registry",
+      "start": 71880016,
+      "end": 71880838,
+      "symbol": "dex_registry_user_switch::set_user",
+      "source_sha256": "2f0e1c5080dbbf30459b92f3ef277bedc6027b7ab88f9aa6d9b23508ef0adb3b",
+      "target_body_sha256": "a934de54bbc4ca69b49bbc3dfe0fde9bc5bb8c1b37c52e7bf53a35cc5203d47d",
+      "raw_equal": 792,
+      "non_relocation_equal": 790,
+      "differing_offsets": [
+        135,
+        136,
+        137,
+        138,
+        419,
+        420,
+        421,
+        422,
+        517,
+        518,
+        519,
+        546,
+        547,
+        548,
+        655,
+        656,
+        657,
+        658,
+        758,
+        759,
+        760,
+        761,
+        766,
+        767,
+        768,
+        769,
+        818,
+        819,
+        820,
+        821
+      ],
+      "got_callers": [
+        46454916,
+        89885108,
+        89889156
+      ],
+      "caller_fdes": [
+        [
+          46453488,
+          46457528
+        ],
+        [
+          89883680,
+          89887720
+        ],
+        [
+          89887728,
+          89891768
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 135,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "start": 71880016,
+          "end": 71880838,
+          "source_offset": 0,
+          "source_body_sha256": "2f0e1c5080dbbf30459b92f3ef277bedc6027b7ab88f9aa6d9b23508ef0adb3b"
+        },
+        {
+          "offset": 419,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "start": 71880016,
+          "end": 71880838,
+          "source_offset": 0,
+          "source_body_sha256": "2f0e1c5080dbbf30459b92f3ef277bedc6027b7ab88f9aa6d9b23508ef0adb3b"
+        },
+        {
+          "offset": 517,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "start": 71880016,
+          "end": 71880838,
+          "source_offset": 0,
+          "source_body_sha256": "2f0e1c5080dbbf30459b92f3ef277bedc6027b7ab88f9aa6d9b23508ef0adb3b"
+        },
+        {
+          "offset": 546,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "start": 71880016,
+          "end": 71880838,
+          "source_offset": 0,
+          "source_body_sha256": "2f0e1c5080dbbf30459b92f3ef277bedc6027b7ab88f9aa6d9b23508ef0adb3b"
+        },
+        {
+          "offset": 655,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "start": 71880016,
+          "end": 71880838,
+          "source_offset": 0,
+          "source_body_sha256": "2f0e1c5080dbbf30459b92f3ef277bedc6027b7ab88f9aa6d9b23508ef0adb3b"
+        },
+        {
+          "offset": 758,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "start": 71880016,
+          "end": 71880838,
+          "source_offset": 0,
+          "source_body_sha256": "2f0e1c5080dbbf30459b92f3ef277bedc6027b7ab88f9aa6d9b23508ef0adb3b"
+        },
+        {
+          "offset": 766,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "start": 71880016,
+          "end": 71880838,
+          "source_offset": 0,
+          "source_body_sha256": "2f0e1c5080dbbf30459b92f3ef277bedc6027b7ab88f9aa6d9b23508ef0adb3b"
+        },
+        {
+          "offset": 818,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "start": 71880016,
+          "end": 71880838,
+          "source_offset": 0,
+          "source_body_sha256": "2f0e1c5080dbbf30459b92f3ef277bedc6027b7ab88f9aa6d9b23508ef0adb3b"
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 135,
+          "source": "memcmp",
+          "target": "GOT 64dfb50 -> GLOB_DAT memcmp"
+        },
+        {
+          "offset": 419,
+          "source": "memcmp",
+          "target": "GOT 64dfb50 -> GLOB_DAT memcmp"
+        },
+        {
+          "offset": 517,
+          "source": "<alloc::collections::vec_deque::VecDeque<([u8; 20], core::option::Option<(bool, bool)>)>>::binary_search_by::<<base::l1_map::L1Map<[u8; 20], core::option::Option<(bool, bool)>>>::contains_key::{closure#0}>",
+          "target": "direct call to FDE 455ada0..455afe1"
+        },
+        {
+          "offset": 546,
+          "source": "<alloc::collections::vec_deque::VecDeque<([u8; 20], core::option::Option<(bool, bool)>)>>::binary_search_by::<<base::l1_map::L1Map<[u8; 20], core::option::Option<(bool, bool)>>>::get_mut::{closure#0}>",
+          "target": "direct call to FDE 455ada0..455afe1"
+        },
+        {
+          "offset": 655,
+          "source": "_rjem_malloc",
+          "target": "GOT 64df480 -> RELATIVE 6355830 (FDE start)"
+        },
+        {
+          "offset": 758,
+          "source": "<base::l1_map::L1Map<[u8; 20], core::option::Option<(bool, bool)>>>::entry",
+          "target": "direct call to FDE 3cd1190..3cd15ef"
+        },
+        {
+          "offset": 766,
+          "source": "<base::l1_map::Entry<[u8; 20], core::option::Option<(bool, bool)>>>::or_default",
+          "target": "direct call to FDE 3f16e60..3f16f67"
+        },
+        {
+          "offset": 818,
+          "source": "alloc::raw_vec::handle_error",
+          "target": "GOT 64df498 -> RELATIVE 141e264 (FDE start)"
+        }
+      ]
+    }
+  ]
+}
