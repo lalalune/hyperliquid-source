@@ -2220,18 +2220,35 @@ impl InMemoryEvmRpcBackend {
                     .ok_or_else(|| RpcError::new(JSONRPC_INTERNAL_ERROR, MSG_INTERNAL_ERROR))?,
             ),
         };
+        // The containing block is the locator authority, as in the
+        // `eth_getBlockReceipts` mapper and the `eth_getLogs` scan (which
+        // overwrite the stored hash from the header): a receipt row whose
+        // stored `block_hash`/`tx_index` is stale (e.g. the block at this
+        // height was replaced) must not report log `blockHash`/
+        // `transactionIndex` values that disagree with those sibling
+        // replies for the same log, or a `blockHash` that is not the hash
+        // of the block at `blockNumber`.
+        let located = RpcReceipt {
+            block_hash: block.hash,
+            tx_index: block
+                .tx_hashes
+                .iter()
+                .position(|h| h == &r.tx_hash)
+                .map_or(r.tx_index, |index| index as u64),
+            ..r.clone()
+        };
         let rows: Vec<(u64, u64)> = block
             .tx_hashes
             .iter()
             .map_while(|h| self.receipts.get(h))
             .map(|row| (row.cumulative_gas_used, row.logs.len() as u64))
             .collect();
-        let (prior_cumulative, first_log_index) = receipt_prefix(r.tx_index, &rows)
+        let (prior_cumulative, first_log_index) = receipt_prefix(located.tx_index, &rows)
             .ok_or_else(|| RpcError::new(JSONRPC_INTERNAL_ERROR, MSG_INTERNAL_ERROR))?;
-        let logs = receipt_rpc_logs(r, block.timestamp, first_log_index);
-        let gas_used = r.cumulative_gas_used.saturating_sub(prior_cumulative);
+        let logs = receipt_rpc_logs(&located, block.timestamp, first_log_index);
+        let gas_used = located.cumulative_gas_used.saturating_sub(prior_cumulative);
         let price = receipt_price(tx, Some(block.base_fee_per_gas));
-        Ok(Some(format_receipt_json(r, &logs, gas_used, price, blob_used, tx)))
+        Ok(Some(format_receipt_json(&located, &logs, gas_used, price, blob_used, tx)))
     }
 }
 
