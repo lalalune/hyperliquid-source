@@ -270,6 +270,54 @@ def test_missing_entry_fields_refuse_only_when_read():
     assert serialize_map([no_name]) == (0, "")
 
 
+
+
+import unittest as _unittest_2245
+def _pinned_constants_refused_2245():
+    # FLAGS_SKIP_BIT rebound to 0 dispatched a skipped entry to block_c;
+    # BLOCK_B deleted was never read on the skip arm.
+    import map_serializer_7630_115 as mod
+    names = ('TYPE_21', 'TYPE_22', 'FLAGS_SKIP_BIT', 'SKIP', 'BLOCK_A',
+             'BLOCK_B', 'BLOCK_C', 'OK',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.dispatch_full(0, 0x2000, 21, 1, 2, False, False)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.FLAGS_SKIP_BIT = 0
+        try:
+            refused()
+        finally:
+            mod.FLAGS_SKIP_BIT = saved['FLAGS_SKIP_BIT']
+        del mod.BLOCK_B
+        try:
+            refused()
+        finally:
+            mod.BLOCK_B = saved['BLOCK_B']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.dispatch_full(0, 0x2000, 21, 1, 2, False, False) == ('skip', 'flags & 0x2000')
+    assert mod.dispatch_full(0, 0, 22, 1, 2, False, False)[0] == 'block_c'
+    assert mod.serialize_map([]) == (0, '')
+    assert mod.emit_entry('', 'k', 'v', '; ') == 'k=v; '
+
+
+
+class PinnedConstantsRefused2245(_unittest_2245.TestCase):
+    def test_pinned_constants_refused_2245(self):
+        _pinned_constants_refused_2245()
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
