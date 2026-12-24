@@ -38,6 +38,21 @@ def _check_exact_offsets(obj):
             raise ValueError("obj is missing field %#x" % offset)
 
 
+def _pinned(name, expected):
+    # MASK64 is the 64-bit width begin/end and both site pointers are
+    # read at, and STEP the 0x180 element stride the 0x5f6eac0 loop
+    # advances by: rebound or deleted, ranges truncated or aliased
+    # empty, a range that is not a whole number of elements was
+    # accepted, and visits landed on pointers inside other elements.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK64', 0xffffffffffffffff)
+    _pinned('STEP', 0x180)
+
 def element_visit_reset(obj, visit):
     """Apply the 0x5f6eac0 rule.
 
@@ -53,6 +68,7 @@ def element_visit_reset(obj, visit):
     # __contains__/__getitem__ about the range and swallow the
     # 0x00/0x10 stores through __setitem__, so the reset would
     # report visits while the object still holds the old range.
+    _pinned_constants()
     if type(obj) is not dict:
         raise ValueError("obj must be an exact dict")
     # Exact offset keys only: False/0.0, 8.0 and 16.0 hash-equal
@@ -99,6 +115,7 @@ def site1_call_arg(loaded_pointer, *, store_byte=None):
     A supplied store_byte(address, value) observes the write at
     0x5f7637d before the caller adds 0x18. Addresses are qwords.
     """
+    _pinned_constants()
     pointer = _exact_int(loaded_pointer, "loaded_pointer") & MASK64
     if pointer == 0:
         return None
@@ -118,6 +135,7 @@ def site2_call_arg(stack_object, *, empty_arm_byte=None):
     The loop exit at 0x5fa15dc goes straight to the qword load at
     0x5fa1791. Omit the byte for this path.
     """
+    _pinned_constants()
     if empty_arm_byte is not None and _exact_int(empty_arm_byte, "empty_arm_byte") & 0xff:
         return None
     return _exact_int(stack_object, "stack_object") & MASK64
