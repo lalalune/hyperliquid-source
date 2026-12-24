@@ -1,0 +1,47 @@
+# RE-002 #11389 harness manifest template (MIT). build.py writes Cargo.toml from it into the work directory,
+# with @SRC@ replaced by a scratch source tree: the repository src/ entries linked, node115-base copied and
+# given the one exported drop site of base-probe.rs (see README).
+[package]
+name = "hl_fsup"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+
+[workspace]
+
+[dependencies]
+node115-base = { path = "@SRC@/node115-base", features = ["tokio-supervision"] }
+tikv-jemallocator = "=0.6.0"
+tokio = { version = "=1.53.1", features = ["full"] }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+# The harness crate, which instantiates handoff and the task drop glue, is partitioned into 4 units.
+[profile.release.package.hl_fsup]
+codegen-units = 4
+
+[patch.crates-io]
+autocfg = { path = "@SRC@/node115-base/../node-runtime/vendor/autocfg-1.5.1" }
+bitflags = { path = "@SRC@/node115-base/../node115-l1-block-number-precompile/vendor/bitflags-2.13.2" }
+cfg-if = { path = "@SRC@/node115-base/../net-utils/vendor/cfg-if-1.0.5" }
+futures-core = { path = "@SRC@/node115-base/../net-utils/vendor/futures-core-0.3.34" }
+futures-task = { path = "@SRC@/node115-base/../net-utils/vendor/futures-task-0.3.34" }
+futures-util = { path = "@SRC@/node115-base/../net-utils/vendor/futures-util-0.3.31" }
+libc = { path = "@SRC@/node115-base/../net-utils/vendor/libc-0.2.191" }
+lock_api = { path = "@SRC@/node115-base/../net-utils/vendor/lock_api-0.4.14" }
+num-traits = { path = "@SRC@/node115-base/../node-runtime/vendor/num-traits-0.2.19" }
+once_cell = { path = "@SRC@/node115-base/../node115-db/vendor/once_cell-1.21.4" }
+parking_lot = { path = "@SRC@/node115-base/../net-utils/vendor/parking_lot-0.12.3" }
+parking_lot_core = { path = "@SRC@/node115-base/../net-utils/vendor/parking_lot_core-0.9.12" }
+pin-project-lite = { path = "@SRC@/node115-base/../net-utils/vendor/pin-project-lite-0.2.19" }
+pin-utils = { path = "@SRC@/node115-base/../net-utils/vendor/pin-utils-0.1.1" }
+rustc-hash = { path = "@SRC@/node115-base/vendor/rustc-hash-2.1.1" }
+scopeguard = { path = "@SRC@/node115-base/../net-utils/vendor/scopeguard-1.2.0" }
+smallvec = { path = "@SRC@/node115-base/../net-utils/vendor/smallvec-1.16.6" }
+tokio = { path = "@SRC@/node115-base/../net-utils/vendor/tokio-1.53.1" }
+tracing = { path = "@SRC@/node115-base/vendor/tracing-0.1.41" }
+tracing-core = { path = "@SRC@/node115-base/../node115-db/vendor/tracing-core-0.1.36" }
