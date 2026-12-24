@@ -31,16 +31,32 @@ def _unique_object(pairs):
     return result
 
 
+def _reject_constant(name):
+    raise ValueError(f'non-JSON constant {name}')
+
+
+def _finite_float(text):
+    value = float(text)
+    if value != value or value in (float('inf'), float('-inf')):
+        raise ValueError(f'non-finite number {text}')
+    return value
+
+
 def _parse(path, raw):
     """One registry file judged by the reader contract (byte_progress).
 
     Duplicate keys must not shadow a whole "windows"/"shards" list, and
-    malformed JSON is a clear exit 2, not a traceback. Schema-less legacy
-    revisions stay readable (this tool takes a revision), but a recorded
-    schema must be the reader's 1.
+    malformed JSON is a clear exit 2, not a traceback. The non-JSON
+    constants NaN/Infinity and overflowing literals such as 1e999 are
+    refused wherever they sit, as byte_progress.loads_evidence refuses
+    them: a registry the reader rejects must not read here as a clean
+    no-overlap report. Schema-less legacy revisions stay readable (this
+    tool takes a revision), but a recorded schema must be the reader's 1.
     """
     try:
-        value = json.loads(raw, object_pairs_hook=_unique_object)
+        value = json.loads(raw, object_pairs_hook=_unique_object,
+                           parse_constant=_reject_constant,
+                           parse_float=_finite_float)
     except ValueError as error:
         malformed(path, f'is not valid JSON: {error}')
     if not isinstance(value, dict):
