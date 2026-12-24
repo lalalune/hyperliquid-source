@@ -211,7 +211,7 @@ fn spot_builder_cap_and_priority_at_exact_balance() {
     s.staking.user_balances.insert(ctx.user, 1_010_009);
     let orders = submit(&ex, &ctx, &s, &batch).unwrap();
     assert_eq!(
-        ex.spot_priority_requirement(&orders, 100_000_000),
+        ex.spot_priority_requirement(&orders, 100_000_000, &s),
         Ok(1_010_009)
     );
     assert_eq!(s.staking.user_balances[&ctx.user], 1_010_009);
@@ -323,6 +323,26 @@ fn spot_indexed_minimum_precedes_tick_and_uses_total_balance() {
     assert!(ex
         .prepare_spot_order(&indexed_row(99_999_000, 2), &ctx, &s)
         .is_ok());
+}
+
+#[test]
+fn spot_indexed_priority_missing_midpoint_keeps_outcome_asset_id() {
+    let (ex, ctx, s) = indexed();
+    // indexed() clears the books, so the priority path has no midpoint.
+    // The rejection must name the submitted outcome id (100_000_000 +
+    // 41 * 10 + side 0), not the spot encoding of pair 0 (10_000).
+    let batch = Batch {
+        first_market: Market::Spot(0),
+        rows: vec![indexed_row(50_000_000, 2)],
+        grouping: Grouping::P(1),
+        builder: None,
+    };
+    assert_eq!(
+        submit(&ex, &ctx, &s, &batch),
+        Err(OrderError::MissingMidpoint {
+            external: 100_000_410
+        })
+    );
 }
 
 #[test]
