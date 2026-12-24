@@ -485,7 +485,16 @@ def module_code(root, components, coverage):
     inventoried_extents = {c['id']: [] for c in components}
     for path in paths:
         packet = INVENTORY_PACKET.fullmatch(path.parent.name)
-        if not packet or packet[1] not in code or path.parent.name in replaced:
+        if packet and packet[1] not in code:
+            # A mapped/owned inventory packet names a module denominator;
+            # an unregistered component (a typo or a rename that missed
+            # the packet) used to be skipped silently, dropping the
+            # whole packet from every denominator and moving the
+            # published percentages with no gate noticing. Non-module
+            # inventory packets do not match the pattern and still skip.
+            raise ValueError(f'Invalid inventory packet {path.parent.name}: '
+                             f'unknown component {packet[1]}')
+        if not packet or path.parent.name in replaced:
             continue
         for start, size, owner_class in _inventory_entries(root, path):
             if start in registered or owner_class.startswith(NOT_OWNED):
