@@ -58,7 +58,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 64 of 102 | **63%** |
-| Node code matched | 23.3 of 26.9 MB | **87%** |
+| Node code matched | 23.4 of 26.9 MB | **87%** |
 | All code matched, including libraries | 76.0 of 83.7 MB | 91% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 2 of 23 | 9% |
@@ -85,15 +85,15 @@ masking linked addresses. Another 4.2 MB is not yet assigned to a module or a ma
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **86%** | 580 of 604 | 975 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **85%** | 699 of 717 | 1,143 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **85%** | 707 of 743 | 831 KB |
-| [Block execution and state](docs/COMPONENTS.md#abci) | **84%** | 2,372 of 2,415 | 1,253 KB |
+| [Block execution and state](docs/COMPONENTS.md#abci) | **84%** | 2,372 of 2,412 | 1,249 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **84%** | 601 of 636 | 1,218 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **80%** | 950 of 1,024 | 921 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **79%** | 1,620 of 1,731 | 2,589 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **74%** | 619 of 676 | 442 KB |
+| [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **73%** | 175 of 186 | 290 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **73%** | 576 of 669 | 927 KB |
-| [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **70%** | 173 of 186 | 290 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **60%** | 1,134 of 1,379 | 3,194 KB |
-| [Consensus](docs/COMPONENTS.md#consensus) | **52%** | 733 of 792 | 643 KB |
+| [Consensus](docs/COMPONENTS.md#consensus) | **52%** | 734 of 792 | 643 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **41%** | 779 of 945 | 1,270 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
