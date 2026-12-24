@@ -272,5 +272,51 @@ def main():
     print("%d checks pass" % CHECKS[0])
 
 
+
+def _pinned_constants_refused_0945():
+    # SIGN_BIT rebound sent a discriminant 1..3 value down the drop
+    # path, MASK64 rebound truncated the tag before the sign flip,
+    # descriptor constants rebound handed the wrap callee a substituted
+    # descriptor/id; any name deleted crashed raw. The names could be
+    # rebound or deleted unchecked.
+    import error_wrap_dispatch_50df400_115 as mod
+    names = ('DESCRIPTOR_ID', 'DESCRIPTOR_THUNK', 'DESCRIPTOR_FN',
+             'SIGN_BIT', 'MASK64')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.discriminant(0x8000000000000001)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MASK64 = 0xffffffff
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+        del mod.SIGN_BIT
+        try:
+            refused()
+        finally:
+            mod.SIGN_BIT = saved['SIGN_BIT']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.discriminant(0x8000000000000001) == 1
+    assert mod.discriminant(0x8000000100000001) == 0x100000001
+    assert mod.discriminant(5) == 4
+    assert mod.build_descriptor(0x2000, 0x4000) == (
+        0x2000, 0x5616320, 0x4000, 0x5c3f000)
+    assert mod.DESCRIPTOR_ID == 0x44e417
+
 if __name__ == "__main__":
+    _pinned_constants_refused_0945()
     main()
