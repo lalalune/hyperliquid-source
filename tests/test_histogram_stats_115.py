@@ -15,10 +15,9 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
-from histogram_stats_115 import (
-    LengthError,  # noqa: E402
+from histogram_stats_115 import (  # noqa: E402
     BOUNDARIES, BUCKET_COUNT, CEILING, FIRST_BOUNDARY, Histogram,
-    _truncate_boundary, bucket_index, generate_boundaries,
+    LengthError, _truncate_boundary, bucket_index, generate_boundaries,
     u64_to_f64,
 )
 

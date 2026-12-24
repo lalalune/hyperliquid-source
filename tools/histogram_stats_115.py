@@ -284,10 +284,10 @@ class Histogram:
                 # binary sees, not a divisor that converts to 0.0.
                 bucket_count = buckets[index]
                 if bucket_count == 0:
-                    value = u64_to_f64(lower)
+                    value = float(lower)
                 else:
                     frac = (threshold - u64_to_f64(previous)) / u64_to_f64(bucket_count)
-                    value = u64_to_f64(lower) + frac * u64_to_f64((upper - lower) & MASK64)
+                    value = float(lower) + frac * float(upper - lower)
                 return min(max(value, u64_to_f64(self.min)),
                            u64_to_f64(self.max))
             previous = cumulative
