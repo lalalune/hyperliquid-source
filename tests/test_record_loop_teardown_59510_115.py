@@ -153,3 +153,57 @@ def test_exact_holder_key_set():
             lambda bad=bad: record_loop_teardown(bad))
     assert record_loop_teardown(
         {"records": [], "buffer_size": None}) == []
+
+
+import unittest as _unittest_2045
+def _pinned_constants_refused_2045():
+    # FIELDS rebound to one pair accepted a one-field record;
+    # RECORD_STRIDE deleted was never read.
+    import record_loop_teardown_59510_115 as mod
+    names = ('RECORD_STRIDE', 'FIELDS', 'MASK64',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.record_loop_teardown({'records': [[('short',)] * 11], 'buffer_size': 0x1D8})
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.FIELDS = [(0, 0x10)]
+        try:
+            refused()
+        finally:
+            mod.FIELDS = saved['FIELDS']
+        del mod.RECORD_STRIDE
+        try:
+            refused()
+        finally:
+            mod.RECORD_STRIDE = saved['RECORD_STRIDE']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    ops = mod.record_loop_teardown(
+        {'records': [[('short',)] * 11],
+         'buffer_size': 0x1D8})
+    assert len(ops) == 12
+    assert ops[0] == (0, 0, 'skip_string')
+    assert ops[10] == (0, 10, 'skip_string')
+    assert ops[-1] == ('free_buffer', 0x1D8)
+    heap = mod.record_loop_teardown({'records': [
+        [('heap', 15)] + [('short',)] * 10],
+        'buffer_size': None})
+    assert len(heap) == 11
+    assert heap[0] == (0, 0, 'free_string', 16)
+
+
+
+class PinnedConstantsRefused2045(_unittest_2045.TestCase):
+    def test_pinned_constants_refused_2045(self):
+        _pinned_constants_refused_2045()
