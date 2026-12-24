@@ -21,7 +21,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 2,043,978 | 1,626 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 736,424 | 952 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 1,017,676 | 983 |
-| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 438,205 | 417 |
+| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 441,549 | 418 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 346,015 | 229 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 389,225 | 362 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 1,022,877 | 604 |
@@ -48,15 +48,15 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 2/23 | 8.70% |
-| Target .text bytes compared | 76,102,855/83,719,936 | 90.90171% |
-| Target .text bytes raw-equal | 72,788,376/83,719,936 | 86.94270% |
-| Target .text bytes relocation-qualified | 76,016,518/83,719,936 | 90.79859% |
+| Target .text bytes compared | 76,106,199/83,719,936 | 90.90571% |
+| Target .text bytes raw-equal | 72,791,458/83,719,936 | 86.94639% |
+| Target .text bytes relocation-qualified | 76,019,862/83,719,936 | 90.80258% |
 | Non-.text file-backed bytes compared | 15,570,608/22,176,096 | 70.21348% |
 | Non-.text file-backed bytes raw-equal | 15,570,608/22,176,096 | 70.21348% |
-| Whole-ELF bytes compared | 91,673,463/105,896,032 | 86.56931% |
-| Whole-ELF bytes raw-equal | 88,358,984/105,896,032 | 83.43937% |
-| First-party .text bytes compared | 23,403,330/83,719,936 | 27.95431% |
-| Indexed unwind starts with a comparison window at the same address | 132,905/135,313 | 98.22042% |
+| Whole-ELF bytes compared | 91,676,807/105,896,032 | 86.57247% |
+| Whole-ELF bytes raw-equal | 88,362,066/105,896,032 | 83.44228% |
+| First-party .text bytes compared | 23,406,674/83,719,936 | 27.95830% |
+| Indexed unwind starts with a comparison window at the same address | 132,906/135,313 | 98.22116% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 402/402 | 100.00% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 15,514/15,642 | 99.18% |
@@ -115,7 +115,6 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: Wire number to spot pair, singleton codegen differs at 0x46aa570 | assets | 483 | 465 | Unmatched; no aligned-byte comparison |
 | node115: Indexed fee distribution, primary and secondary splits | fees | 1,320 | 1,264 | Unmatched; no aligned-byte comparison |
 | node115: FeeTracker register or modify a referral code | fees | 3,707 | 3,697 | Unmatched; no aligned-byte comparison |
-| node115: FeeTracker spot quote and prior-rate branch | fees | 3,344 | 3,346 | Unmatched; no aligned-byte comparison |
 | node115: Startup file line count using the command output wrapper | foundation | 1,083 | 1,093 | Unmatched; no aligned-byte comparison |
 | node115: base build_mode argument summary (LazyLock initializer, base/src/build_mode.rs), unmatched extent-mismatch candidate (0x1568de0) | foundation | 2,364 | 2,399 | Unmatched; no aligned-byte comparison |
 | node115: base latency observer record (Sample and Stats JSON line writers, daily rotation), unmatched extent-mismatch candidate (0x1547530) | foundation | 5,747 | 4,887 | Unmatched; no aligned-byte comparison |
@@ -174,11 +173,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 76,102,855/83,719,936 bytes (90.90171%). Raw-equal positions: 72,788,376/83,719,936 (86.94270%). Whole ELF reproduced: no.
+Compared .text: 76,106,199/83,719,936 bytes (90.90571%). Raw-equal positions: 72,791,458/83,719,936 (86.94639%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 15,570,608/22,176,096 bytes (70.21348%). Raw-equal positions: 15,570,608/22,176,096 (70.21348%).
 
-Of 135,313 node #115 unwind-index entries, 132,905 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 132,906 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -113106,6 +113105,7 @@ Of 135,313 node #115 unwind-index entries, 132,905 start at the address of a com
 | [Referral timestamp MessagePack serializer into owned Vec](../research/work-items/RE-004-fees-time-writers/census.json) | `0x3c1f100..0x3c1f252` | Rust 1.95.0 ThinLTO first-party fees serializer | 319/338 (94.38%) |
 | [Referral timestamp MessagePack serializer into borrowed Vec](../research/work-items/RE-004-fees-time-writers/census.json) | `0x3c1f260..0x3c1f371` | Rust 1.95.0 ThinLTO first-party fees serializer | 253/273 (92.67%) |
 | [FeeTracker perpetual quote including trial, builder and referral](../research/work-items/RE-004-node115-fees-perp-quote-exact/census.json) | `0x3c15ba0..0x3c16675` | first-party model rebuild (harness/fees/src/quote.rs; names inferred) | 2,529/2,773 (91.20%) |
+| [FeeTracker spot quote and prior-rate branch](../research/work-items/RE-004-node115-fees-spot-quote-exact/census.json) | `0x3c16680..0x3c17390` | first-party model rebuild (harness/fees/src/quote.rs; names inferred) | 3,082/3,344 (92.17%) |
 | [UserFeeBucket pretty JSON nonzero fields](../research/work-items/RE-004-fees-bucket-pretty/census.json) | `0x549ac10..0x549b05f` | Rust 1.95.0 ThinLTO | 1,016/1,103 (92.11%) |
 | [FeeTracker user_states row MessagePack Vec](../research/work-items/RE-004-fees-user-row/census.json) | `0x5498990..0x54990da` | Rust 1.95.0 ThinLTO FeeRow::serialize | 1,757/1,866 (94.16%) |
 | [FeeTracker user_states row MessagePack borrowed Vec](../research/work-items/RE-004-fees-user-row/census.json) | `0x54990e0..0x549961f` | Rust 1.95.0 ThinLTO FeeRow::serialize | 1,229/1,343 (91.51%) |

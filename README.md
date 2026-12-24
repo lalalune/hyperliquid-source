@@ -75,8 +75,8 @@ masking linked addresses. Another 4.2 MB is not yet assigned to a module or a ma
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **100%** | 192 of 192 | 101 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 48 of 48 | 39 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **94%** | 4,598 of 4,664 | 4,974 KB |
+| [Fees and volume](docs/COMPONENTS.md#fees) | **93%** | 418 of 431 | 475 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **93%** | 6,436 of 6,619 | 5,113 KB |
-| [Fees and volume](docs/COMPONENTS.md#fees) | **92%** | 417 of 431 | 475 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **91%** | 976 of 1,011 | 1,114 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **90%** | 229 of 237 | 384 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **90%** | 362 of 376 | 433 KB |
