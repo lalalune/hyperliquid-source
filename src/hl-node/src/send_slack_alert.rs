@@ -49,6 +49,7 @@
 //! and RE-012-i3929-send-slack-alert-reentrant.
 use global_constants::ChainName;
 use node115_base::{limited_display::LimitedDisplay, lock_id::CodeLocation};
+use node115_db::db_home::publish::rendered_words;
 use chrono::NaiveDateTime;
 use serde::{Deserialize, Deserializer, de::Error as _};
 use std::{fmt, io, path::Path, time::{Duration, Instant}};
@@ -168,7 +169,9 @@ pub const UNWRAP_MESSAGE: &str = "called `Result::unwrap()` on an `Err` value";
 ///   its `shell_rs_out` directory (0x15020f0 at 0x1536072), then
 ///   `spawn error {cmd}: {io}` (0x43367f), `wait error {cmd}: {io}`
 ///   (0x438878) or `Shell::wait_inner failed, cmd: {cmd}` (0x4345c9), where
-///   `cmd` is `(mv {staged} {path}) > /dev/null 2>&1` (0x44e478).
+///   `cmd` is `(mv {staged} {path}) > /dev/null 2>&1` (0x44e478), with
+///   both paths quoted by shlex 1.3.0 (0x15b0450, quoter 0x5c67050). A
+///   word that contains `2>&1` leaves the rendered text unwrapped.
 ///
 /// `staged` lies below `{cham_dir}/tmp/` or its `/tmp/` fallback, where
 /// `cham_dir` is the staging base and the tracker directory's parent.
@@ -182,10 +185,17 @@ pub fn anyhow_write_error(path: &str, error: &io::Error) -> Option<String> {
             .any(|prefix| s.strip_prefix(prefix.as_str()).is_some_and(|rest| !rest.contains(['/', ' '])))
     };
     let staged = |s: &str| below(s, "fu_write_string_to_file_tmp/");
+    // The runner's text for `mv {staged} {path}`, rendered by 0x15b0450
+    // (shlex 1.3.0) and wrapped unless a word contains `2>&1`.
     let command = |s: &str| {
-        s.strip_prefix("(mv ")
-            .and_then(|s| s.strip_suffix(&format!(" {path}) > /dev/null 2>&1")))
-            .is_some_and(staged)
+        let rendered = match s.strip_prefix('(').and_then(|s| s.strip_suffix(") > /dev/null 2>&1")) {
+            Some(inner) if !inner.contains("2>&1") => inner,
+            _ if s.contains("2>&1") => s,
+            _ => return false,
+        };
+        rendered_words(rendered).is_some_and(|words| {
+            matches!(words.as_slice(), [mv, from, to] if mv == "mv" && to == path && staged(from))
+        })
     };
     let io_after = |prefix: &str| {
         text.strip_prefix(prefix).is_some_and(|rest| {
@@ -847,6 +857,32 @@ mod tests {
         ];
         for text in refused {
             assert_eq!(anyhow_write_error(&path, &io::Error::other(text.clone())), None, "{text}");
+        }
+    }
+
+    /// shlex 1.3.0 quotes a `cham_dir` with a space or `=`. A `2>&1` inside a
+    /// word makes the runner keep the text unwrapped (0x15360e5).
+    #[test]
+    fn quoted_runner_texts_are_grounded_only_when_they_reparse() {
+        for (base, q) in [("/h o", "'/h o"), ("/a=b", "'/a=b")] {
+            let path = tracker_path(base, TRACKERS[0]);
+            let staged = format!("{base}/tmp/fu_write_string_to_file_tmp/n");
+            let text = format!(
+                "Shell::wait_inner failed, cmd: (mv {q}/tmp/fu_write_string_to_file_tmp/n' {q}/file_mod_time_tracker/crit_msg_ignore.json') > /dev/null 2>&1"
+            );
+            assert_eq!(anyhow_write_error(&path, &io::Error::other(text.clone())), Some(text));
+            // Unquoted, the same paths are not what the renderer produces.
+            let raw = format!("Shell::wait_inner failed, cmd: (mv {staged} {path}) > /dev/null 2>&1");
+            assert_eq!(anyhow_write_error(&path, &io::Error::other(raw.clone())), None, "{raw}");
+        }
+        let path = tracker_path("/x2>&1", TRACKERS[1]);
+        let rendered = "mv '/x2>&1/tmp/fu_write_string_to_file_tmp/n' '/x2>&1/file_mod_time_tracker/bug_alert_ack.json'";
+        for (text, want) in [
+            (format!("Shell::wait_inner failed, cmd: {rendered}"), true),
+            (format!("Shell::wait_inner failed, cmd: ({rendered}) > /dev/null 2>&1"), false),
+        ] {
+            let got = anyhow_write_error(&path, &io::Error::other(text.clone()));
+            assert_eq!(got.is_some(), want, "{text}");
         }
     }
 
