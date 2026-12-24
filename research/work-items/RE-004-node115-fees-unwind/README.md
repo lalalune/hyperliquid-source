@@ -24,11 +24,11 @@ is compared by `tools/unwind_compare_115.py`. Only the fees rows are reported.
 | Fees windows (set A, 420 on Dec 24) | Windows | FDE function bytes |
 | --- | ---: | ---: |
 | Bulk comparison, unwind record equal | 263 | 253,576 |
-| This packet, unwind record equal | 144 | 174,294 |
-| This packet, equal except end-of-object padding | 6 | 6,174 |
-| Not bound to a compiled function | 7 | 12,532 |
+| This packet, unwind record equal | 145 | 177,067 |
+| This packet, equal except end-of-object padding | 8 | 13,225 |
+| Not bound to a compiled function | 4 | 2,708 |
 
-So 413 of 420 compared fees windows (407 equal, 6 padding-only) now have a compared unwind record. No bound window
+So 416 of 420 compared fees windows (408 equal, 8 padding-only) now have a compared unwind record. No bound window
 differs in the call-frame program, CIE, personality, LSDA or call-site ranges. (Parts one to three, Dec 17-23: 384
 of 408.)
 Per window: [results.tsv](results.tsv); totals: [summary.json](summary.json); all commands and output:
@@ -80,9 +80,14 @@ Their verify.py builds, run with collect_rustc/rustc first on PATH, bind `0x3c18
 and `0x3c1a250` `0x3c1a3f0` (RE-004-node115-indexed-fee-credit), all equal, and `0x4506370` (RE-004-node115-reward-rows),
 equal except end-of-object padding.
 
-The 7 open windows:
+Three exact packets landed on Dec 24 by others close extent mismatches: one save-temps release build of each harness
+(RE-004-node115-fees-perp-quote-exact, -spot-quote-exact, -register-referrer-exact) binds the perpetual quote
+`0x3c15ba0` (equal), the spot quote `0x3c16680` and register_referrer `0x3c193d0` (both equal except end-of-object
+padding).
 
-- 4 are extent mismatches in the catalogue with no compiled body: `0x3c15ba0`, `0x3c16680`, `0x3c193d0`, `0x3c1ae50`.
+The 4 open windows:
+
+- `0x3c1ae50` (indexed distribution) is an extent mismatch in the catalogue with no compiled body.
 - `0x46a6860` (owned fill fee scaling) has only a near-miss build, whose landing-pad tail differs.
 - `0x3c17fc0` (reward claim writer): the verify.py of RE-004-node115-reward-writer stops with KeyError filenames
   while reading cargo output, so no object was collected.
