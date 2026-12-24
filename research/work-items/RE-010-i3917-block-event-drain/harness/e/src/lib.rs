@@ -53,7 +53,11 @@ const _: () = assert!(std::mem::offset_of!(OrderStatus, order) == 0 && std::mem:
 }
 const EVENT: usize = std::mem::size_of::<Event>() / 8;
 #[derive(Debug)] #[repr(C)] pub struct MiscEvent { inner: Event, rest: [u64; 31 - EVENT] }
-#[derive(Debug)] #[repr(C)] pub struct OracleUpdate { a: Vec<(String, u64)>, b: Vec<(String, u64)>, c: Vec<Vec<(String, u64)>>, d: Delta, rest: [u64; 16 - DELTA] }
+/// Three price inputs, the prices that came out and the class of the update. Names from RE-012-i3927-block-event-lines.
+#[derive(Debug)] pub struct OracleUpdate { pub update_class: u8, pub mark_px_inputs: Prices, pub spot_px_inputs: Prices, pub external_perp_px_inputs: Prices, pub oracle_pxs: OraclePrices }
+const _: () = { use std::mem::offset_of as o; assert!(o!(OracleUpdate, mark_px_inputs) == 0 && o!(OracleUpdate, spot_px_inputs) == 0x20 && o!(OracleUpdate, external_perp_px_inputs) == 0x40 && o!(OracleUpdate, oracle_pxs) == 0x60 && o!(OracleUpdate, update_class) == 0xc0) };
+pub type Prices = l1_map::L1Map<String, f64>;
+#[derive(Debug)] #[repr(C)] pub struct OraclePrices { mark: Prices, oracle: Prices, external: Prices }
 const DELTA: usize = std::mem::size_of::<Delta>() / 8;
 #[derive(Debug)] #[repr(C)] pub struct SystemAction { delta: Delta, order: Order, more: Vec<Delta>, orders: Vec<Order>, rest: [u64; 11 - DELTA] }
 /// Upstream users of the vectors, so that their growth paths are shared with the recorder crate.
@@ -62,6 +66,8 @@ pub fn lists(a: &mut Vec<Trade>, b: &mut Vec<Fill>, c: &mut Vec<BookDiff>, d: &m
     one(a); one(b); one(c); one(d); one(e); one(f); one(g); one(h);
 }
 
+pub mod l1_map;
+pub mod oracle;
 pub mod perp;
 pub mod spot;
 pub mod book {

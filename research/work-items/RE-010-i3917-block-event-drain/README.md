@@ -1,4 +1,4 @@
-# RE-010 #3917: block event recorders, five `send` instances, the TWAP and order entries, the dispatchers of the perpetual markets 0x51f9c70 and the spot markets 0x51fa7a0, four event record drops and the end-of-block drain 0x51fd0d0
+# RE-010 #3917: block event recorders, five `send` instances, the TWAP and order entries, the dispatchers of the perpetual markets 0x51f9c70 and the spot markets 0x51fa7a0, the oracle entry 0x51fb4a0, four event record drops and the end-of-block drain 0x51fd0d0
 
 Target: Linux x86-64 node #115 `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Static comparison; neither ELF is executed.
@@ -16,9 +16,10 @@ Target: Linux x86-64 node #115 `artifacts/node/115/hl-node`, SHA-256
 | `0x51cee20..0x51cf35c` | 1,340 | 1,262 | 20 | order change; tail-called at 0x51f9fab and 0x51faa2a |
 | `0x51f9c70..0x51fa79a` | 2,858 | 2,612 | 62 | perpetual markets: one book event to the recorders that want it; called by 0x593b2f0 (+0x38c) |
 | `0x51fa7a0..0x51fb303` | 2,915 | 2,644 | 68 | spot markets: the same without the market line; called by 0x5486720 (+0x273c) and 0x593be40 (+0xad4) |
+| `0x51fb4a0..0x51fbe08` | 2,408 | 2,192 | 54 | oracle update of one builder-deployed dex, with `Recorder<OracleUpdate>::send` inlined; called by 0x54cfa90 (+0x11e3) |
 | `0x51fd0d0..0x51fe96d` | 6,301 | 5,717 | 148 | drain of all eight recorders, called at 0x5488eab |
 
-Fourteen windows, 24,055 bytes, equal outside relocation fields. They confirm the drain model in `src/bridge/src/finalized_withdrawal.rs`
+Fifteen windows, 26,463 bytes, equal outside relocation fields. They confirm the drain model in `src/bridge/src/finalized_withdrawal.rs`
 (`RecordingLedger::end_block`) and the element widths and writers of `RE-012-i3927-block-event-lines`, with these additions.
 
 ## What the functions do
@@ -113,6 +114,30 @@ The same `match` for the spot markets, with a 648-byte match (`Event7<Wide>`). D
 * The price scale is the quote token's wei decimals (+0x49) minus the base token's size decimals (+0x48).
 * The name is a local that is moved into the record. As a field expression it gives a body of 2,921 bytes with other registers.
 
+## The oracle entry 0x51fb4a0
+
+```rust
+fn oracle(&mut self, time: &Time, dex: &Dex, class: u8, inputs: Inputs) {
+    if dex.name.is_none() { return }                                    // +0x378 of the dex
+    if the market writer is set { market.oracle(time, dex) }            // 0x50feba0
+    if the oracle recorder (+0x860) is not set { return }
+    let (mut mark, mut spot, mut external) = three empty maps;
+    for (kind, asset, px) in the three lists of inputs, with the kinds 0, 1 and 2 {
+        map of the kind .insert(name_of(asset), px as f64 / 10^(6 - size decimals));
+    }
+    send(delay, utc_now(), OracleUpdate { class, mark, spot, external, prices: prices(&dex.state, &dex.meta) }, block)   // 0x38b9f40
+}
+```
+
+* List 0 fills the second map of the record, list 1 the first and list 2 the third. The harness calls the maps by the field names that
+  `RE-012-i3927-block-event-lines` read next to the writer. The names of the kinds follow from that and are inferred.
+* The class is the last field of the record (+0xc0) but is stored first, so it is declared first.
+* The coin comes from the same `name_of` as in the dispatcher, with its empty fallback. This is visible in the bytes: a lookup that panics
+  itself lets GVN merge the two addresses of the metadata row, and the body is two bytes longer (`add rbp, rcx` at +0x32f). With `name_of`
+  the empty path is only removed after GVN, so the row address is computed twice, as in the node.
+* An asset that is not this dex's panics in the price conversion, `l1/src/perp_meta.rs:163:38`, after the maps of earlier rows are built.
+* The three lists are freed on every path, also if nothing is recorded.
+
 ## Checks
 
 `census.py` runs the operand check of `RE-010-alt-trading-state-json-decoders/census.py`. In addition, `--callees` requires that the callees
@@ -141,11 +166,13 @@ registered as rust-core and adds no first-party credit.
   Its line writer prints `Debug`, not JSON. The bodies of the callees are not part of these windows.
 * The element types are stand-ins with the right size and owned parts. Plain words stand for fields without drop glue. Names come
   from the stream names and the earlier packets.
-* `Recorder::send` compiled for `OracleUpdate` and `SystemAction` is not matched here, and no node address is identified for either.
+* `Recorder::send` compiled for `SystemAction` is not matched here, and no node address is identified for it.
 * The names `Pending`, `Done` and `Flush`, `builder`, `hash` and `status`, and the declaration order of the fields, are inferred. The target
   fixes sizes, offsets, owned parts and which fields each arm moves. `Recorders::builder` stands for the line writer's use of the
   builder part and is not a claim about a body.
-* The bodies of `Market::matched`, `perp::fill` and `perp::body` are placeholders behind the right interface. `perp::scale` and
+* `harness/e/src/l1_map` is the source of `RE-001-node115-foundation-l1map-insert-inlined` with `Debug` and `Default` added. Its `insert`
+  is equal to 0x4dd8ec0 outside relocation fields; that address is registered there and not claimed here.
+* The bodies of `Market::matched`, `Market::oracle`, `oracle::prices`, `perp::fill` and `perp::body` are placeholders behind the right interface. `perp::scale` and
   `sz_to_f64` differ from the node here; their exact rebuilds are in RE-004-i3908-p02i-perp-scale and RE-004-i3908-assets-relocations.
 * The harness form of the spot price conversion 0x50be9e0 has two loads in the other order. Taking the token slice before the pair is
   destructured gives the exact 0x50be9e0, but then the copy inside 0x51fa7a0 has these loads in the wrong order. Of the ten
