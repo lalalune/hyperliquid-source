@@ -20,10 +20,18 @@ fn digit(byte: u8) -> Option<u8> {
 /// Decode a string to the big-endian storage slot consumed by the read backend.
 /// A 64-digit unprefixed string is attempted as hex before decimal. Numeric
 /// prefixes accept either case; underscores do not consume digit positions.
+/// Only unprefixed or `0x`-prefixed strings get the fixed-hex attempt:
+/// radix-prefixed strings (`0b`/`0B`/`0o`/`0O`/`0X`) go straight to the
+/// numeric parser, since `b`/`B` is a valid hex digit and a 64-character
+/// binary index would otherwise be read as the fixed hex word `0x0b…`.
 pub fn decode_storage_slot_text(text: &str) -> Result<[u8; 32], SlotTextError> {
     let bytes = text.as_bytes();
+    let radix_prefixed = matches!(
+        bytes.get(..2),
+        Some(b"0b" | b"0B" | b"0o" | b"0O" | b"0X")
+    );
     let fixed = bytes.strip_prefix(b"0x").unwrap_or(bytes);
-    if fixed.len() == 64 {
+    if !radix_prefixed && fixed.len() == 64 {
         let mut result = [0u8; 32];
         let mut valid = true;
         for (out, pair) in result.iter_mut().zip(fixed.chunks_exact(2)) {
@@ -133,4 +141,57 @@ fn decimal(bytes: &[u8]) -> Result<[u64; 4], SlotTextError> {
         mul_add(&mut limbs, 10u64.pow(count), chunk)?;
     }
     Ok(limbs)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{decode_storage_slot_text, SlotTextError};
+
+    #[test]
+    fn binary_index_of_64_chars_decodes_as_binary_not_fixed_hex() {
+        // "0b1" + 61 zeros is 64 characters naming binary 2^61; it must not
+        // be read as the fixed hex word 0x0b1000…000.
+        for prefix in ["0b", "0B"] {
+            let text = format!("{prefix}1{}", "0".repeat(61));
+            assert_eq!(text.len(), 64);
+            let mut expected = [0u8; 32];
+            expected[24] = 0x20; // 2^61 = 0x2000_0000_0000_0000
+            assert_eq!(decode_storage_slot_text(&text), Ok(expected));
+        }
+    }
+
+    #[test]
+    fn binary_index_of_64_chars_with_invalid_digit_is_rejected() {
+        // "0b2" + 61 zeros is not a binary number; it must not slip through
+        // as the fixed hex word 0x0b2000…000.
+        let text = format!("0b2{}", "0".repeat(61));
+        assert_eq!(text.len(), 64);
+        assert_eq!(
+            decode_storage_slot_text(&text),
+            Err(SlotTextError::InvalidDigit)
+        );
+    }
+
+    #[test]
+    fn unprefixed_and_0x_prefixed_64_digit_hex_slots_are_unchanged() {
+        let digits = "ab".repeat(32);
+        assert_eq!(decode_storage_slot_text(&digits), Ok([0xab; 32]));
+        assert_eq!(
+            decode_storage_slot_text(&format!("0x{digits}")),
+            Ok([0xab; 32])
+        );
+        // A 0x-prefixed word whose digits start with "0b" is still hex.
+        let word = format!("0x0b{}", "0".repeat(62));
+        let mut expected = [0u8; 32];
+        expected[0] = 0x0b;
+        assert_eq!(decode_storage_slot_text(&word), Ok(expected));
+    }
+
+    #[test]
+    fn shorter_radix_prefixed_indices_still_decode_numerically() {
+        let mut expected = [0u8; 32];
+        expected[31] = 5;
+        assert_eq!(decode_storage_slot_text("0b101"), Ok(expected));
+        assert_eq!(decode_storage_slot_text("0o5"), Ok(expected));
+    }
 }
