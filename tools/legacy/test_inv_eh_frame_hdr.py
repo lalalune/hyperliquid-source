@@ -78,10 +78,20 @@ def test_truncated_fixed_width_count_omits_count():
     assert "fde_count_eh_frame_hdr" not in run_inv(hdr)
 
 
+def test_short_header_omits_count_and_encodings():
+    # A 1-3 byte .eh_frame_hdr blob has no full 4-byte header: omit both
+    # fde_count and the encodings instead of raising IndexError.
+    for hdr in (b"\x01", bytes([1, 0x1B]), bytes([1, 0x1B, 0x03])):
+        report = run_inv(hdr)
+        assert "fde_count_eh_frame_hdr" not in report
+        assert "eh_frame_hdr_encodings" not in report
+
+
 if __name__ == "__main__":
     test_sdata8_ptr_count()
     test_sdata4_ptr_count_unchanged()
     test_udata8_count()
     test_truncated_uleb128_ptr_omits_count()
     test_truncated_fixed_width_count_omits_count()
+    test_short_header_omits_count_and_encodings()
     print("ok")
