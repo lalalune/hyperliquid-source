@@ -447,6 +447,19 @@ def main():
             for key, label, value in rows:
                 print(sign, key, label, value)
         return
+    # The provenance records are committed files, written in place: a
+    # symlinked or hardlinked record name would let regeneration
+    # overwrite the linked file (the pinned binary included), and
+    # --check would certify bytes the repository does not hold. Refuse
+    # every such target before writing or certifying any record.
+    for release in args.releases:
+        path = OUT / f'provenance-{release}.json'
+        if not path.parent.resolve().is_relative_to(ROOT.resolve()):
+            raise ValueError(f'Provenance output escapes the repository: {path}')
+        if path.is_symlink() or (path.exists()
+                                 and (not path.is_file()
+                                      or path.stat().st_nlink != 1)):
+            raise ValueError(f'Provenance output is not a plain file: {path}')
     stale = []
     for release in args.releases:
         path = OUT / f'provenance-{release}.json'
