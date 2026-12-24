@@ -213,6 +213,32 @@ def _decimal_i64(value):
     return _decimal_u64(value)
 
 
+def _pinned(name, expected):
+    # DIGITS_TABLE is the two-digit table the decimal loop reads pairs
+    # from, ESCAPE_MASK the bit-test mask of bytes needing escapes, the
+    # INT/UINT bounds the native widths values wrap at, and
+    # KIND_COUNT/KIND_MAX/UNSUPPORTED_KINDS/DOUBLE_FORMAT_BUFFER the
+    # recorded kind inventory: rebound or deleted, another table or
+    # width passed as the recorded serialization.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('KIND_COUNT', 0x19)
+    _pinned('KIND_MAX', 0x18)
+    _pinned('UNSUPPORTED_KINDS', frozenset({17, 18, 19, 20, 21, 22}))
+    _pinned('DOUBLE_FORMAT_BUFFER', 0x148)
+    _pinned('DIGITS_TABLE', '00010203040506070809101112131415161718192021222324252627282930313233343536373839404142434445464748495051525354555657585960616263646566676869707172737475767778798081828384858687888990919293949596979899')
+    _pinned('ESCAPE_MASK', 0x200000000800001)
+    _pinned('INT32_MIN', -0x80000000)
+    _pinned('INT32_MAX', 0x7fffffff)
+    _pinned('UINT32_MAX', 0xffffffff)
+    _pinned('INT64_MIN', -0x8000000000000000)
+    _pinned('INT64_MAX', 0x7fffffffffffffff)
+    _pinned('UINT64_MAX', 0xffffffffffffffff)
+
 def int_to_string(value):
     """0x5f06bb0: signed 32-bit decimal (``std::to_string(int)``).
 
@@ -220,6 +246,7 @@ def int_to_string(value):
     argument is the int in edi: read at native width, a raw
     0xffffffff is -1 and bits above the dword never participate.
     """
+    _pinned_constants()
     value = _exact_int(value, "value") & UINT32_MAX
     if value > INT32_MAX:
         value -= 1 << 32
@@ -269,6 +296,7 @@ def escape_letter(byte):
 
 def escape_copy(data):
     """0x61d0f30: backslash-escape a (ptr, len) value into a string."""
+    _pinned_constants()
     if type(data) is not bytes:
         raise ValueError('exact bytes data required')
     out = bytearray()
@@ -317,6 +345,7 @@ def hex_encode(data, uppercase_flag):
 
 def format_double(value):
     """Kind 10: "%f" via vsnprintf into a 328-byte buffer."""
+    _pinned_constants()
     if type(value) is not float:
         raise ValueError("double kind needs an exact float")
     text = "%f" % value
@@ -376,6 +405,7 @@ def serialize(kind, value, enum_maps=None):
     # unhandled kinds leave it unread, like the value on an
     # unhandled kind, instead of refusing a malformed maps
     # argument the binary never consults for those kinds.
+    _pinned_constants()
     kind = _exact_int(kind, "kind") & UINT32_MAX
     if not 0 <= kind <= KIND_MAX or kind in UNSUPPORTED_KINDS:
         return (False, None)
