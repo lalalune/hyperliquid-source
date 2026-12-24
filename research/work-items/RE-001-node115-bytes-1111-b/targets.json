@@ -1,0 +1,37 @@
+{
+ "shard": "research/byte-windows/bytes-1111-b.json",
+ "targets": [
+  {
+   "start": "0x235ccf0",
+   "label": "alloc::vec::Vec<T> as SpecFromIter<T, I>::from_iter, checkpoint hash cache build",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "object": "cache/checkpoint_hash_cache-e61e44058b51d993.checkpoint_hash_cache.f46186298e3d9620-cgu.1.rcgu.o",
+   "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17hef6fb881628f8a9cE"
+  },
+  {
+   "start": "0x2506ac0",
+   "label": "core::iter::adapters::copied::Copied<I>::fold, certificate decision build",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "object": "reader/node115_nested_certificate_decision-df0ff367db56984b.node115_nested_certificate_decision.209ec3d1ef5dffa-cgu.1.rcgu.o",
+   "symbol": "_ZN104_$LT$core..iter..adapters..copied..Copied$LT$I$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4fold17h0a23c8b00e77c2e2E"
+  },
+  {
+   "start": "0x2a9dcd0",
+   "label": "drop of the accept future of the node port listener",
+   "component": "transport",
+   "dependency": "",
+   "object": "accept/node_port_accept-e3e870fc9fe12e38.node_port_accept.e2e8b20ad0366bd9-cgu.00.rcgu.o",
+   "symbol": "_ZN4core3ptr85drop_in_place$LT$node_port_accept..node_port..accept..$u7b$$u7b$closure$u7d$$u7d$$GT$17h29020d96db8052b2E"
+  },
+  {
+   "start": "0x5b270c0",
+   "label": "drop of the net_utils::tcp::asynchronous::Stream::write_body future",
+   "component": "transport",
+   "dependency": "",
+   "object": "connect/connect_poll-301ef2b2fbab7352.connect_poll.27d21ab4225b762e-cgu.0.rcgu.o",
+   "symbol": "_ZN4core3ptr98drop_in_place$LT$net_utils..tcp..asynchronous..Stream..write_body..$u7b$$u7b$closure$u7d$$u7d$$GT$17h1eb7610fe7cfafffE"
+  }
+ ]
+}
