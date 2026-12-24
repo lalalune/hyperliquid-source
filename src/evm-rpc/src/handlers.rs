@@ -1423,6 +1423,99 @@ impl EvmRpcServer {
         }
     }
 
+    /// Access-list entries of a call request as `(addresses, storage slots)`,
+    /// typed as hl-node `http_server/evm_call.rs` `RawAccessListItem`:
+    /// `address` is required and parsed by `parse_address20` (optional `0x`,
+    /// leading zero padding allowed), `storageKeys` defaults to empty and
+    /// each key is an exact `0x` 32-byte hash, unknown or duplicate fields
+    /// are invalid params, and the array form is `[address, storageKeys?]`.
+    /// Counting entries without parsing them charged 2_400/1_900 intrinsic
+    /// gas for entries hl-node rejects (e.g. `accessList:[123]` estimated
+    /// 23_400), and `eth_call` accepted any `accessList` value at all.
+    fn call_request_access_list(obj: &JsonVal) -> Result<(u64, u64), RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        let JsonVal::Object(fields) = obj else {
+            return Err(invalid());
+        };
+        let mut access_list: Option<&JsonVal> = None;
+        for (name, value) in fields {
+            if name == "accessList" && access_list.replace(value).is_some() {
+                return Err(invalid());
+            }
+        }
+        let Some(access_list) = access_list.filter(|v| !matches!(v, JsonVal::Null)) else {
+            return Ok((0, 0));
+        };
+        let JsonVal::Array(entries) = access_list else {
+            return Err(invalid());
+        };
+        let valid_address = |value: &JsonVal| -> bool {
+            let Some(text) = value.as_str() else {
+                return false;
+            };
+            let body = text.strip_prefix("0x").unwrap_or(text);
+            let Some(prefix_len) = body.len().checked_sub(40) else {
+                return false;
+            };
+            let Some((padding, digits)) = body.split_at_checked(prefix_len) else {
+                return false;
+            };
+            padding.bytes().all(|b| b == b'0')
+                && digits.bytes().all(|b| b.is_ascii_hexdigit())
+        };
+        let count_keys = |value: &JsonVal| -> Result<u64, RpcError> {
+            let JsonVal::Array(keys) = value else {
+                return Err(invalid());
+            };
+            for key in keys {
+                let valid = key.as_str().is_some_and(|text| {
+                    text.strip_prefix("0x").is_some_and(|digits| {
+                        digits.len() == 64 && digits.bytes().all(|b| b.is_ascii_hexdigit())
+                    })
+                });
+                if !valid {
+                    return Err(invalid());
+                }
+            }
+            Ok(keys.len() as u64)
+        };
+        let mut slots = 0u64;
+        for entry in entries {
+            match entry {
+                JsonVal::Object(item) => {
+                    let mut address: Option<&JsonVal> = None;
+                    let mut storage_keys: Option<&JsonVal> = None;
+                    for (name, value) in item {
+                        let slot = match name.as_str() {
+                            "address" => &mut address,
+                            "storageKeys" => &mut storage_keys,
+                            _ => return Err(invalid()),
+                        };
+                        if slot.replace(value).is_some() {
+                            return Err(invalid());
+                        }
+                    }
+                    if !address.is_some_and(valid_address) {
+                        return Err(invalid());
+                    }
+                    if let Some(keys) = storage_keys {
+                        slots += count_keys(keys)?;
+                    }
+                }
+                JsonVal::Array(item) => {
+                    if item.is_empty() || item.len() > 2 || !valid_address(&item[0]) {
+                        return Err(invalid());
+                    }
+                    if let Some(keys) = item.get(1) {
+                        slots += count_keys(keys)?;
+                    }
+                }
+                _ => return Err(invalid()),
+            }
+        }
+        Ok((entries.len() as u64, slots))
+    }
+
     /// The #115 simulation visitor caps `eth_call` at request, block,
     /// state overrides and block overrides, and `eth_estimateGas` at
     /// request, block and state override. Override values deserialize into
@@ -1672,6 +1765,7 @@ impl EvmRpcServer {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
         let _ = Self::call_request_data(obj)?;
+        let _ = Self::call_request_access_list(obj)?;
         if let Some(blk) = params.get(1) {
             decode_block_id(blk)?;
         }
@@ -1708,6 +1802,7 @@ impl EvmRpcServer {
             Self::validate_state_overrides(overrides)?;
         }
         let data = Self::call_request_data(obj)?;
+        let (access_addresses, access_slots) = Self::call_request_access_list(obj)?;
         if self.limiter.try_acquire(LimiterSelector::CallOrEstimateGas) != PermitOutcome::Acquired {
             return Err(RpcError::server("expensive call rate limit exceeded"));
         }
@@ -1725,23 +1820,8 @@ impl EvmRpcServer {
                 // using it as the gas limit gets an out-of-gas failure.
                 let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
                 let mut input = Mode13GasInput::from_calldata(&data, is_create);
-                if let Some(access_list) = obj
-                    .get_field("accessList")
-                    .filter(|value| !matches!(value, JsonVal::Null))
-                {
-                    let JsonVal::Array(entries) = access_list else {
-                        return Err(invalid());
-                    };
-                    input.access_addresses = entries.len() as u64;
-                    for entry in entries {
-                        if let Some(keys) = entry.get_field("storageKeys") {
-                            let JsonVal::Array(keys) = keys else {
-                                return Err(invalid());
-                            };
-                            input.access_slots += keys.len() as u64;
-                        }
-                    }
-                }
+                input.access_addresses = access_addresses;
+                input.access_slots = access_slots;
                 if let Some(authorizations) = obj
                     .get_field("authorizationList")
                     .filter(|value| !matches!(value, JsonVal::Null))
