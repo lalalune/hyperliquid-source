@@ -482,6 +482,47 @@ def _main():
     return 0
 
 
+
+def test_pinned_constants_refused_0845():
+    # MASK64 rebound to a 32-bit mask wrapped the count formula total,
+    # selecting a different element range; MASK32 rebound wrapped the
+    # holder counter at 16 bits; either name deleted crashed raw. The
+    # names could be rebound or deleted unchecked.
+    import element_prepare_115 as mod
+    names = ('MASK64', 'MASK32')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.count_total({"field_0x00": 0, "second": []})
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MASK32 = 0xffff
+        try:
+            refused()
+        finally:
+            mod.MASK32 = saved['MASK32']
+        del mod.MASK64
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.MASK64 == 0xffffffffffffffff
+    assert mod.MASK32 == 0xffffffff
+    assert mod.count_total({'field_0x00': 1, 'second': [0, 0]}) == 3
+
+
 if __name__ == "__main__":
     raise SystemExit(_main())
 
