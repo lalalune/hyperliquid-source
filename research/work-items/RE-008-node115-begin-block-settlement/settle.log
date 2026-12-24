@@ -1,0 +1,7 @@
+scenarios 18 records 55 equal across 1/lifo 2/lifo 4/lifo 4/fifo in 18/18
+joins 1/lifo:18 2/lifo:54 4/lifo:80 4/fifo:80; fifo pops that took an older job than lifo would: 54
+vectors sha256 fd14e3f7d5b557493e0a31f384b241fde4bd8426f43be49587854f1e7f772f10
+control 0x3ebf5df bridge: jae split while half the length is at least the minimum: 0/3 cases change (4 threads); joins 0 (unpatched 14)
+control 0x3ebf673 bridge: je no splits left (sequential): 0/3 cases change (4 threads); joins 0 (unpatched 14)
+control 0x3ebf756 reduce: je left list empty: 3/3 cases change (4 threads); joins 14 (unpatched 14)
+control 0x3ebf763 reduce: je right list empty: 3/3 cases change (4 threads); joins 0 (unpatched 14)
