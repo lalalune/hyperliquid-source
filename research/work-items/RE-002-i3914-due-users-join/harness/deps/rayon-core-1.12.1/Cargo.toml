@@ -1,0 +1,14 @@
+# Sources: the tracked vendored copy, unchanged. This manifest only fixes path dependencies and features.
+[package]
+name = "rayon-core"
+version = "1.12.1"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+path = "../../../../../../src/net-utils/vendor/rayon-core-1.12.1/src/lib.rs"
+
+[dependencies]
+crossbeam-deque = { path = "../crossbeam-deque-0.8.5", default-features = false, features = ["std"] }
+crossbeam-utils = { path = "../../../../RE-001-i3914-due-users-collect/harness/deps/crossbeam-utils-0.8.23", default-features = false, features = ["std"] }
