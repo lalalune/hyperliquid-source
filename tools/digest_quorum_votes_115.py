@@ -137,7 +137,110 @@ def call_sites(data, wanted):
     return out
 
 
+
+def _pinned(name, expected):
+    # WALKER is the store walker, STAKE_CHECK the stake predicate
+    # caller, PREDICATE/VOTER_SUM the quorum predicate and its sum,
+    # PREDICATE_VTABLE the vtable spelled in the evidence, RELATIVE the
+    # target it names, and
+    # FIXED/CALLS/REFERENCES/STAKE_CALLS/STAKE_CALLERS the pinned bytes,
+    # calls, references and stake census bind() checks against (FIXED
+    # and the census lists are plain mutable dict/list, and no name was
+    # pinned): rebound, mutated or deleted, checks were skipped or
+    # another routine was censused or spelled in the evidence.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('RELATIVE', 'artifacts/node/115/hl-node')
+    _pinned('WALKER', 0x5374b70)
+    _pinned('STAKE_CHECK', 0x36c7f70)
+    _pinned('PREDICATE', 0x422e0f0)
+    _pinned('VOTER_SUM', 0x4351520)
+    _pinned('PREDICATE_VTABLE', 0x6468cb0)
+    _pinned('FIXED', {95397364: 'e877a587ff',
+ 87509936: '488b4618',
+ 87510172: '498b4758',
+ 87510184: 'f20f104638',
+ 87510361: '807a2000',
+ 87510365: '74e1',
+ 87510476: '4c8d0476',
+ 87510714: '488d4560',
+ 87510726: '488d4520',
+ 87510897: '486bf968',
+ 87510986: '4c89ff',
+ 87510997: '4c89ea',
+ 87511016: '4584f6',
+ 87511019: '0f846ffeffff',
+ 87511279: '660f57c9',
+ 87511283: '660f2ec1',
+ 87511287: 'b301',
+ 87512307: 'f20f599424c0000000',
+ 87512316: '660f2eca',
+ 87512320: '0f97c3',
+ 87512408: '84db',
+ 87512415: '0f84fbf8ffff',
+ 87512456: 'c6402000',
+ 87512470: '0f114021',
+ 87512474: '0f114831',
+ 57442467: '66c74424209b00',
+ 57442484: '31c0',
+ 69394784: '4c036120',
+ 69394977: '4c0322',
+ 69395005: '4983fe01',
+ 69395009: '7520',
+ 69395011: '4c89e1',
+ 69395014: '48c1e93f',
+ 69395018: '4d01e4',
+ 69395021: 'ba03000000',
+ 69395026: '4889d8',
+ 69395029: '48f7e2',
+ 69395032: '4939c4',
+ 69395035: '4819d1',
+ 69395038: '0f92c0',
+ 70587748: '4d033c24',
+ 70587757: '0f823b010000',
+ 70588071: 'b801000000',
+ 70588078: '31c0',
+ 70588080: '4c89fa'})
+    _pinned('CALLS', ((87510344, 81890912),
+ (87510981, 87328176),
+ (87511000, 57442160),
+ (57442479, 57519664),
+ (57443044, 69394672),
+ (69394688, 70587680)))
+    _pinned('REFERENCES', ((57443024, b'H\x8d\x15', 7, 105286832),))
+    _pinned('STAKE_CALLS', ['0x28a9c5b',
+ '0x28a9e9a',
+ '0x28aa7d8',
+ '0x28ab508',
+ '0x3686e72',
+ '0x36873a0',
+ '0x36877f8',
+ '0x3687e04',
+ '0x36ca2b8',
+ '0x53738fa',
+ '0x5373c88',
+ '0x53742a8',
+ '0x5374fd8'])
+    _pinned('STAKE_CALLERS', ['0x28a9b70',
+ '0x28a9db0',
+ '0x28aa370',
+ '0x28ab0a0',
+ '0x3686d90',
+ '0x36872c0',
+ '0x3687710',
+ '0x36879a0',
+ '0x36c93c0',
+ '0x5373810',
+ '0x5373ab0',
+ '0x5373e40',
+ '0x5374b70'])
+
+
 def bind(data, fdes):
+    _pinned_constants()
     if type(data) is not bytes or type(fdes) not in (list, tuple):
         raise ValueError('bind requires exact bytes data and list/tuple fdes')
     if any(type(f) is not dict or type(f.get('start')) is not int
