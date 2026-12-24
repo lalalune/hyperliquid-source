@@ -36,3 +36,10 @@ records.json reproduced 58d666498b3099f946c7c99c2183c13b131c516f67cccfcea2afdb30
 63ac5bdaca9265b021fa7a996198413415dba44e82c8ce0d3809a3ff967176ef  research/work-items/RE-010-node115-i3917-pair-a/take.bin
 58d666498b3099f946c7c99c2183c13b131c516f67cccfcea2afdb30c358bb55  research/work-items/RE-010-node115-i3917-pair-a/records.json
 + set +x
+
+Rerun 2026-12-24T23:58Z (bridge-lead, checkout e047971a36): the box toolchain 1.95.0 now has rust-src, so std
+panic Locations held the local sysroot path (check Location failed). verify.py now passes
+--remap-path-prefix=<sysroot>/lib/rustlib/src/rust=/rustc/<commit> to rustc (remap_std). records.json unchanged.
+$ python3 verify.py
+records.json reproduced 58d666498b3099f946c7c99c2183c13b131c516f67cccfcea2afdb30c358bb55
+exit 0
