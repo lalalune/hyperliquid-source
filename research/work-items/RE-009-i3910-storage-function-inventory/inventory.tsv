@@ -52,6 +52,9 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2dd80f0	0x2dd84a8	952	A	registered	node115-xcopy-2dd80f0	component:storage	lead	registered-claim
 0x2f92360	0x2f9251b	443	A	registered	node115-storage-account-visitor-2f92360	crate:serde_core	lead	library-location
 0x2f96fe0	0x2f970c6	230	A	registered	node115-storage-account-visitor-2f96fe0	component:foundation	lead	inventory
+0x3704210	0x3704873	1635	A	registered	node115-storage-tracker-entry-3704210	crate:rocksdb	lead	library-location
+0x3704880	0x3704e73	1523	A	registered	node115-storage-tracker-entry-3704880	crate:rocksdb	lead	library-location
+0x3704e80	0x3705487	1543	A	registered	node115-storage-tracker-entry-3704e80	crate:rocksdb	lead	library-location
 0x38b3830	0x38b3ac1	657	A	registered	node115-fp-storage-preflight-38b3830	component:storage	lead	registered-claim
 0x38b3ad0	0x38b3f8c	1212	A	registered	node115-fp-storage-evm-hub-38b3ad0	component:storage	proved	own-location
 0x38c2e00	0x38c3231	1073	A	registered	node115-fp-storage-current-38c2e00	component:storage	lead	registered-claim
@@ -100,8 +103,8 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x4e33ef0	0x4e342a5	949	A	registered	node115-fp-storage-core-hub-4e33ef0	component:storage	proved	own-location
 0x51b2d90	0x51b2e29	153	A	registered	node115-xcopy-51b2d90	component:storage	lead	registered-claim
 0x51eb190	0x51eb7e9	1625	library	only-storage-callers;call	rocksdb	crate:rocksdb	lead	library-location
-0x51eb7f0	0x51ebd8e	1438	library	only-storage-callers;call	rocksdb	crate:rocksdb	lead	library-location
-0x51ebd90	0x51ec32e	1438	library	only-storage-callers;call	rocksdb	crate:rocksdb	lead	library-location
+0x51eb7f0	0x51ebd8e	1438	A	registered	node115-storage-tracker-entry-51eb7f0	crate:rocksdb	lead	library-location
+0x51ebd90	0x51ec32e	1438	A	registered	node115-storage-tracker-entry-51ebd90	crate:rocksdb	lead	library-location
 0x57c42d0	0x57c4412	322	A	registered	node115-storage-evm-hub-owners-57c42d0	component:storage	lead	inventory
 0x57c4420	0x57c461c	508	A	registered	node115-storage-db-hub-dir-57c4420	component:storage	lead	registered-claim
 0x57c4620	0x57c4710	240	A	registered	node115-fp-storage-prefix-key-57c4620	component:storage	lead	registered-claim
