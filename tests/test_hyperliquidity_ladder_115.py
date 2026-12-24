@@ -259,5 +259,62 @@ class Surrogate0315Test(unittest.TestCase):
         self.assertEqual(
             T.spec_cost({"take": 1, "size": 2, "levels": [(0, 0, 3)]}),
             (("ok", 1, 6), []))
+
+def _pinned_constants_refused_1215():
+    # COST_LIMIT rebound refused seeded levels, GROWTH rebound respaced
+    # levels, SPECIAL_TICK rebound changed the special tick,
+    # TICK/LADDER/COST/ROUND rebound attested other bodies, LOCATIONS
+    # rebound moved panic sites, U64 rebound moved the price bound,
+    # SHA/ROUND_SHA rebound moved the identities; any name deleted
+    # crashed raw or passed unchecked.
+    import hyperliquidity_ladder_115 as mod
+    names = ('SHA', 'TICK', 'LADDER', 'COST', 'ROUND', 'SIZES',
+             'ROUND_WINDOW', 'U64', 'SPECIAL_TICK', 'GROWTH', 'HASH',
+             'PROBE', 'GROW', 'LOCATIONS', 'COST_LIMIT', 'ROWS', 'TOKS',
+             'ENTS', 'VEC', 'HEAP', 'TOKEN_STRIDE', 'ROW_STRIDE',
+             'ENTRY_STRIDE', 'EDGE_BYTES', 'SPEC_MUTANTS', 'ROUND_SHA',
+             'CASES', 'CONTROL_CASES', 'SAMPLE_EVERY')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.digits_tick(123456)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.LOCATIONS = {}
+        try:
+            refused()
+        finally:
+            mod.LOCATIONS = saved['LOCATIONS']
+        del mod.U64
+        try:
+            refused()
+        finally:
+            mod.U64 = saved['U64']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.digits_tick(123456) == 10
+    assert mod.digits_tick(99999) == 1
+    assert mod.floor_to(123, 10) == 120
+    assert mod.spec_cost({'take': 1, 'size': 2, 'levels': [(0, 0, 3)]}) == (('ok', 1, 6), [])
+    assert mod.trunc_signed(3.7) == 3
+    assert mod.libm_round(2.5) == 3.0
+    assert mod.GROWTH == 1.003
+    assert mod.SPECIAL_TICK == 1000
+
+
+class PinnedConstantsRefused1215(unittest.TestCase):
+    def test_pinned_constants_refused_1215(self):
+        _pinned_constants_refused_1215()
+
 if __name__ == "__main__":
     unittest.main()
