@@ -192,8 +192,29 @@ def _emit_pointer_list(ptrs, dtor, size, events):
         events.append(("delete", ptr, size))
 
 
+def _pinned(name, expected):
+    # NOOP_SLOT is the 0x5d48450 handler slot routine 0x5d511b0 skips in
+    # its notify loop, REC_DTOR, PHASE2_DTOR, PHASE3_DTOR and TAIL_DTOR
+    # the destructors it calls on the record pointers, the two holder
+    # lists and the tail scalar, and MASK64 the qword width pointers and
+    # counts wrap at: rebound or deleted, another callee passed as the
+    # recorded teardown.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('NOOP_SLOT', 0x5d48450)
+    _pinned('REC_DTOR', 0x5d8d820)
+    _pinned('PHASE2_DTOR', 0x5f10d40)
+    _pinned('PHASE3_DTOR', 0x5f04800)
+    _pinned('TAIL_DTOR', 0x5f3c850)
+    _pinned('MASK64', 0xffffffffffffffff)
+
 def teardown_holder(holder):
     """Run the whole routine on a holder dict; return the event list."""
+    _pinned_constants()
     records, phase2, phase3, tail = _holder_plan(holder)
     events = []
     for record, notify, pop, heap, ptrs, ptr_count in records:
