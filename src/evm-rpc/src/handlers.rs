@@ -418,8 +418,43 @@ impl InMemoryEvmRpcBackend {
     }
 
     pub fn insert_tx_and_receipt(&mut self, tx: RpcTransaction, receipt: RpcReceipt) {
-        for log in &receipt.logs {
-            self.logs.push(log.clone());
+        // A receipt's stored logs carry no locator of their own: the receipt reply rebuilds
+        // `blockHash`/`blockNumber`/`transactionHash`/`transactionIndex`/`logIndex` from the
+        // receipt metadata (`receipt_rpc_logs`). The copies `eth_getLogs` scans must carry the
+        // same fields, or the same log reports a placeholder block, a `null` transaction hash
+        // and a stale index there (and is filtered out of its own block's range entirely).
+        // `logIndex` is block-global: the log counts of the receipts before this transaction
+        // in the block, or of the logs already stored for the block when it is not stored.
+        let first_log_index = self
+            .blocks_by_number
+            .get(&receipt.block_number)
+            .and_then(|block| {
+                block
+                    .tx_hashes
+                    .iter()
+                    .position(|hash| *hash == receipt.tx_hash)
+                    .map(|position| {
+                        block.tx_hashes[..position]
+                            .iter()
+                            .filter_map(|hash| self.receipts.get(hash))
+                            .map(|prior| prior.logs.len() as u64)
+                            .sum::<u64>()
+                    })
+            })
+            .unwrap_or_else(|| {
+                self.logs.iter().filter(|log| log.block_number == receipt.block_number).count()
+                    as u64
+            });
+        for (offset, log) in receipt.logs.iter().enumerate() {
+            self.logs.push(RpcLog {
+                block_number: receipt.block_number,
+                block_hash: receipt.block_hash,
+                tx_hash: Some(receipt.tx_hash),
+                tx_index: receipt.tx_index,
+                log_index: first_log_index.saturating_add(offset as u64),
+                removed: false,
+                ..log.clone()
+            });
         }
         self.transactions.insert(tx.hash, tx);
         self.receipts.insert(receipt.tx_hash, receipt);
@@ -1797,8 +1832,15 @@ fn scan_logs(
                 )
             })?;
             // 0x16bffa0 copies the header timestamp (row +0x238) into every log and passes
-            // `removed = false`.
-            out.push(RpcLog { block_timestamp: Some(header.timestamp), removed: false, ..log.clone() });
+            // `removed = false`. The header hash is likewise the containing block's: a stored
+            // log (or receipt) row can carry a stale `blockHash`, which must not contradict
+            // the `blockNumber`/`blockTimestamp` of the block actually scanned.
+            out.push(RpcLog {
+                block_hash: header_hash,
+                block_timestamp: Some(header.timestamp),
+                removed: false,
+                ..log.clone()
+            });
         }
     }
     Ok(out)
