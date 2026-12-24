@@ -1,0 +1,29 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+exit 0
+
+$ python3 -B research/work-items/RE-010-i3914-assets-collect-5960e20/verify.py
+static field +116 -> 91ea50: POW10, 2048 bytes equal
+GOT field +452 -> slot 64df508, imported memcpy
+static field +487 -> 91ea50: POW10, 2048 bytes equal
+Location field +674 -> 64768a8: l1/src/perp_meta.rs:163:38
+collect  5960e20..5961132  786 bytes, raw equal 742, relocation bytes 52, equal outside them 734
+OK: 1 windows, 786 bytes
+exit 0
+
+$ python3 -B research/work-items/RE-010-i3914-assets-collect-5960e20/verify.py
+static field +116 -> 91ea50: POW10, 2048 bytes equal
+GOT field +452 -> slot 64df508, imported memcpy
+static field +487 -> 91ea50: POW10, 2048 bytes equal
+Location field +674 -> 64768a8: l1/src/perp_meta.rs:163:38
+collect  5960e20..5961132  786 bytes, raw equal 742, relocation bytes 52, equal outside them 734
+OK: 1 windows, 786 bytes
+exit 0
+
+$ python3 -B research/work-items/RE-010-i3914-assets-collect-5960e20/cases.py
+recipe (import-instr-limit 160)    786 bytes, 734 of 734 equal outside the relocation fields
+default import limit (100)         728 bytes (target 786)
+import-instr-limit 120             728 bytes (target 786)
+opt-level 2, default limit         770 bytes (target 786)
+exit 0
+
