@@ -24,6 +24,11 @@ harness2 cgu 16   size 3802 insns 714 frame sub    rsp,0x908 leading equal insns
     drop-flag ops equal to target: False (29 vs 30 ops)
 h2 question_tail 4 size 3419 insns 637 frame sub    rsp,0x8f8 leading equal insns   7 normalized diff lines  439 RawTable::drop sizes [54, 224, 344]
     drop-flag ops equal to target: False (33 vs 30 ops)
+harness3 dep cgu 4 size 3477 insns 642 frame sub    rsp,0x8f8 leading equal insns   7 normalized diff lines  146 RawTable::drop sizes [54, 224, 344]
+    drop-flag ops equal to target: True (30 vs 30 ops)
+    helper 0x29ef890 (213 B) vs model _ZN4core3ptr64drop_in_place$LT$alloy_rpc_types_eth..state..A size 237: 15 normalized diff lines
+    helper 0x29ef890 (213 B) vs model _ZN4core3ptr64drop_in_place$LT$alloy_rpc_types_eth..state..A size 213: 0 normalized diff lines
+    helper 0x29e9670 (224 B) vs model _ZN4core3ptr241drop_in_place$LT$core..option..Option$LT$std. size 224: 0 normalized diff lines
 
 $ (cgu 8) normalized diff: model RawTable::drop 0x517f0 size 224 vs node115 0x29e9670 size 224: 35 diff lines
 
