@@ -1,0 +1,29 @@
+# The prefix builder: library and program of RE-009-node115-block-reader-prefix, unchanged.
+[workspace]
+
+[package]
+name = "block-reader-prefix"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+path = "../../../RE-009-node115-block-reader-prefix/bounds.rs"
+
+[[bin]]
+name = "block-reader-prefix"
+path = "../../../RE-009-node115-block-reader-prefix/probe.rs"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 16
+
+[patch.crates-io]
+libc = { path = "../../../../../src/net-utils/vendor/libc-0.2.191" }
+tikv-jemalloc-sys = { path = "../../../RE-012-node115-tcp-write-polls/sys" }
+tikv-jemallocator = { path = "../../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
