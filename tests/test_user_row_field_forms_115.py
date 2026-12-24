@@ -2,7 +2,7 @@
 
 Interprets node #115's MessagePack reader of `UserStates` (0x1929ae0) with
 tools/x86_115.py on one user row in which one number at a time is given in
-42 forms, and compares with the packet's committed vectors and records."""
+45 forms, and compares with the packet's committed vectors and records."""
 import importlib.util
 import json
 import sys
