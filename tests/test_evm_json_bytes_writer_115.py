@@ -175,5 +175,56 @@ class Surrogate1345Test(unittest.TestCase):
         self.assertEqual(_help.exception.code, 0)
         with self.assertRaisesRegex(ValueError, "main"):
             subject.main(['--out', 'out', '--binary', '\ud800'])
+
+def _pinned_constants_refused_1015():
+    # TARGET_SIZE/TARGET_SHA256 rebound moved the binary identity gate,
+    # EXPECTED_FDES rebound accepted other unwind extents, witness
+    # tables rebound checked substituted instruction bytes and digit
+    # table (or nothing), SLOT_TARGETS rebound accepted substituted
+    # relocation addends; any name deleted crashed raw. The names could
+    # be rebound or deleted unchecked.
+    import evm_json_bytes_writer_115 as mod
+    names = ('TARGET_SIZE', 'TARGET_SHA256', 'EXPECTED_FDES',
+             'TEXT_WITNESSES', 'RODATA_WITNESSES', 'SLOT_TARGETS')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.extract(b'')
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.RODATA_WITNESSES = {}
+        try:
+            refused()
+        finally:
+            mod.RODATA_WITNESSES = saved['RODATA_WITNESSES']
+        del mod.TEXT_WITNESSES
+        try:
+            refused()
+        finally:
+            mod.TEXT_WITNESSES = saved['TEXT_WITNESSES']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    _sec = {'address': 0, 'size': 10, 'offset': 0, 'name': 'x'}
+    assert mod.read_at(b'0123456789', _sec, 0, 2) == b'01'
+    assert mod.TARGET_SIZE == 105896032
+    assert mod.EXPECTED_FDES[0x25ce7e0] == 0x25ce8cb
+    assert mod.RODATA_WITNESSES == {0x455d40: b'0123456789abcdef'}
+    assert mod.SLOT_TARGETS[0x64dfa60] == 0x6500098
+
+
+class PinnedConstantsRefused1015(unittest.TestCase):
+    def test_pinned_constants_refused_1015(self):
+        _pinned_constants_refused_1015()
+
 if __name__ == '__main__':
     unittest.main()
