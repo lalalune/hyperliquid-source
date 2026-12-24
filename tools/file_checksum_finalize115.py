@@ -173,12 +173,27 @@ def be32_bswap(crc):
                   (crc >> 8) & 0xFF, crc & 0xFF))
 
 
+def _pinned(name, expected):
+    # POLY is the reflected CRC32C polynomial every _step of
+    # extend_bitwise xors in, and MAX_SIZE is the string max_size the
+    # finalize length guard compares against: rebound or deleted,
+    # another checksum or guard passed as the recorded Finalize.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('POLY', 0x82f63b78)
+    _pinned('MAX_SIZE', 0x3fffffffffffffff)
+
 def guard_allows(length):
     """True iff the binary's length guard lets the 4-byte append run.
 
     The binary throws when (max_size - length) <= 3, i.e. the append
     runs exactly when length <= max_size - 4.
     """
+    _pinned_constants()
     if type(length) is not int:
         raise ValueError('length is not an exact integer: %r'
                          % (length,))
@@ -187,6 +202,7 @@ def guard_allows(length):
 
 def finalize(crc, prior):
     """Model of Finalize: prior checksum bytes + BE32(crc)."""
+    _pinned_constants()
     prior = _exact_prior(prior)
     if not guard_allows(len(prior)):
         raise LengthError('string length would exceed max_size')
@@ -216,6 +232,7 @@ def _step(state):
 
 def extend_bitwise(crc, data):
     """Stored-form CRC32C extend, bit by bit (complement-in/out)."""
+    _pinned_constants()
     crc = _exact_crc(crc) ^ 0xFFFFFFFF
     if type(data) not in (bytes, bytearray):
         raise ValueError('data is not exact bytes: %r' % (data,))
