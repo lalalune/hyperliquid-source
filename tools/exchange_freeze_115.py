@@ -65,20 +65,40 @@ def put(m,a,v,n=8):
  # (or aliased the field) instead of refusing.
  if type(m) is not Machine or type(a) is not int or type(v) is not int or type(n) is not int or n not in (1,2,4,8) or not 0<=v<(1<<(8*n)):raise ValueError('exchange freeze field must be an exact native word')
  for j,b in enumerate(v.to_bytes(n,'little')):m.mem[a+j]=b
+def _pinned(name, expected):
+    # CASES are the three exchange-freeze prelude lanes
+    # (start/end/entry, tag and extra field offsets,
+    # cold/sentinel/prepare/skip sites) evaluate walks and
+    # Machine.bounds admits, and SHA the node #115 identity: rebound or
+    # deleted, another lane extent or tag offset passed as the recorded
+    # freeze prelude.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('SHA', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('CASES', (dict(start=0x2d25620, end=0x2d275c3, entry=0x2d25642, tag=0x10e8, extra=None, cold=(0x2d26226, 0x2d2623f), sentinel=0x2d2569b, prepare=0x2d25712, skip=0x2d257bc), dict(start=0x5a07ec0, end=0x5a0871c, entry=0x5a07ee2, tag=0x10e8, extra=0x39c8, cold=(0x5a08563, 0x5a0857c), sentinel=0x5a07f3b, prepare=0x5a07fce, skip=0x5a08351), dict(start=0x5a08720, end=0x5a08f7c, entry=0x5a08742, tag=0x1c58, extra=0x4538, cold=(0x5a08dc3, 0x5a08ddc), sentinel=0x5a0879b, prepare=0x5a0882e, skip=0x5a08bb1)))
+
 def _word(value,bits,name):
  # Fields are native words (outer/tag dwords, height/target
  # qwords): wide spellings wrap, bool/float/int-subclass
  # spellings refuse instead of aliasing the field value.
+ _pinned_constants()
  if type(value) is not int:raise ValueError(f'exchange freeze {name} must be an exact integer')
  return value&((1<<bits)-1)
 def _lane(which):
+ _pinned_constants()
  if type(which) is not int or which not in (0,1,2):raise ValueError('exchange freeze lane must be 0, 1 or 2')
  return which
 def _cadence(which,cadence):
+ _pinned_constants()
  if which==0:return None
  if type(cadence) is not int or not 1<=cadence<=cpu.U64:raise ValueError('positive secondary cadence required')
  return cadence
 def evaluate(image,which,outer_tag,tag,height,freeze_target,cadence):
+ _pinned_constants()
  which=_lane(which);c=CASES[which]
  outer_tag=_word(outer_tag,32,'outer tag');height=_word(height,64,'height')
  if tag is not None:tag=_word(tag,32,'freeze tag')
@@ -108,6 +128,7 @@ def evaluate(image,which,outer_tag,tag,height,freeze_target,cadence):
   m.step()
  raise ValueError('instruction bound')
 def model(which,outer_tag,tag,height,target,cadence):
+ _pinned_constants()
  which=_lane(which);outer_tag=_word(outer_tag,32,'outer tag');height=_word(height,64,'height')
  if tag is not None:tag=_word(tag,32,'freeze tag')
  # The freeze target is read only on the armed (tag == 1) arm,
