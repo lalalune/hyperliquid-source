@@ -1,0 +1,29 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ sh research/work-items/RE-001-i3925-vaults-staking-deposit/rebuild.sh <empty dir>
+rustc 1.95.0 (59807616e 2026-04-14)
+registry packages in Cargo.lock: 0
+    Finished `release` profile [optimized] target(s) in 8.78s
+_ZN7i3925sv15staking_deposit17h75cefcd33a9b5646E target 946 B/212 mine 946 B/212 ratio 1.000
+_ZN7i3925sw15staking_deposit17h069db0c4315a8ea4E target 1062 B/227 mine 1062 B/227 ratio 1.000
+_ZN7i3925sv15staking_deposit17h75cefcd33a9b5646E target 946 B/212 mine 946 B/212 ratio 1.000
+verified 3 windows 2954 bytes 2764 raw-equal; 2734 one-bit changes rejected
+rebuild gives the same 3 bodies
+
+# control 1: ok_or instead of map_or for the missing token
+_ZN7i3925sv15staking_deposit17h75cefcd33a9b5646E target 946 B/212 mine 948 B/213 ratio 0.988
+_ZN7i3925sw15staking_deposit17h069db0c4315a8ea4E target 1062 B/227 mine 1064 B/228 ratio 0.989
+
+# control 2: ? and Ok(()) instead of map in the second layout
+_ZN7i3925sv15staking_deposit17h75cefcd33a9b5646E target 946 B/212 mine 946 B/212 ratio 1.000
+_ZN7i3925sw15staking_deposit17h069db0c4315a8ea4E target 1062 B/227 mine 1062 B/229 ratio 0.890
+
+# control 3: second sink argument declared in memory order
+_ZN7i3925sv15staking_deposit17h75cefcd33a9b5646E target 946 B/212 mine 946 B/212 ratio 1.000
+_ZN7i3925sw15staking_deposit17h069db0c4315a8ea4E target 1062 B/227 mine 1062 B/227 ratio 0.885
+
+# control 4: token id read after the marker call (no effect: this order is not established by the bytes)
+_ZN7i3925sv15staking_deposit17h75cefcd33a9b5646E target 946 B/212 mine 946 B/212 ratio 1.000
+_ZN7i3925sw15staking_deposit17h069db0c4315a8ea4E target 1062 B/227 mine 1062 B/227 ratio 1.000
+
