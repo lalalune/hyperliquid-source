@@ -46,7 +46,8 @@ product windows, this packet pins everything after 0x5f105a0):
     +0xc88 = 1, +0xc90 = +0xc98 = 0, +0xca0 = 0x3f800000 (1.0f),
     +0xca8 = +0xcb0 = 0, +0xcb8 = ffffffffffffffff00000000
     0000000000, +0xcc8 = ffffffffffffff000000000000000000,
-    +0xcd8 = +0xce8 = +0xcf8 = 0, +0xd08 = 0; then it calls the
+    +0xcd8 = +0xce8 = +0xcf8 = 0 (16 bytes each), +0xd08 = 0;
+    then it calls the
     +0xd10 table init 0x5f0b420 (merged ground, shared-table-
     resize) and the once-flag helper 0x5f07490.
   * The +0xd10 table (built by 0x5f0b420, merged ground) holds
@@ -597,8 +598,10 @@ def tail_init(mem, owner, options, arg4):
     mem.write_qword(owner + 0xCB0, 0)
     mem.write_bytes(owner + 0xCB8, TAIL_CONST_CB8)
     mem.write_bytes(owner + 0xCC8, TAIL_CONST_CC8)
+    # 0x5f108fa, 0x5f10905, 0x5f1090c: movups %xmm0 stores 16 bytes
+    # at each offset, so +0xcd8..+0xd08 is zeroed without gaps.
     for off in (0xCD8, 0xCE8, 0xCF8):
-        mem.write_qword(owner + off, 0)
+        mem.write_bytes(owner + off, bytes(16))
     mem.write_qword(owner + 0xD08, 0)
     return owner
 
