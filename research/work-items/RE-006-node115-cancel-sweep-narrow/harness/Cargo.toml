@@ -1,0 +1,16 @@
+[package]
+name = "book-cancel-sweep"
+version = "0.1.0"
+license = "MIT"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+name = "book"
+path = "book.rs"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 256
