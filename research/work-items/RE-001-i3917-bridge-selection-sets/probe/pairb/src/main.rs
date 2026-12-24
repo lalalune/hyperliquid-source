@@ -6,4 +6,5 @@ fn main() {
     pairl::srt(black_box(&mut Vec::new()));
     black_box(pairl::big_a(pairl::mk2()));
     black_box(pairl::addr_map(black_box(&Default::default())));
+    black_box(pairl::deficit_set(black_box(pairl::Rows::Large(Default::default()))));
 }
