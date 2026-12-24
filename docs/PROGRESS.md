@@ -11,13 +11,13 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,719,334 | 6,417 |
 | [Serialization fork](COMPONENTS.md#serialization) | 4/4 | 100% | 101,429 | 192 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 103,072 | 131 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 139,448 | 243 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 140,357 | 244 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 328,982 | 729 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 522,734 | 776 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 523,916 | 778 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 1,050,210 | 2,372 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 4,690,337 | 4,600 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 703,437 | 704 |
-| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 1,936,863 | 1,141 |
+| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 1,942,302 | 1,144 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 2,033,324 | 1,620 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 736,424 | 952 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 1,017,676 | 983 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **71/92**.
 
-**402 active Rust implementation areas · 401 top-level Cargo manifests · 15542 #115 research work items.**
+**402 active Rust implementation areas · 401 top-level Cargo manifests · 15547 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 2/23 | 8.70% |
-| Target .text bytes compared | 75,951,090/83,719,936 | 90.72043% |
-| Target .text bytes raw-equal | 72,648,048/83,719,936 | 86.77509% |
-| Target .text bytes relocation-qualified | 75,872,026/83,719,936 | 90.62600% |
+| Target .text bytes compared | 75,961,776/83,719,936 | 90.73320% |
+| Target .text bytes raw-equal | 72,657,604/83,719,936 | 86.78650% |
+| Target .text bytes relocation-qualified | 75,877,273/83,719,936 | 90.63226% |
 | Non-.text file-backed bytes compared | 14,611,944/22,176,096 | 65.89052% |
 | Non-.text file-backed bytes raw-equal | 14,611,944/22,176,096 | 65.89052% |
-| Whole-ELF bytes compared | 90,563,034/105,896,032 | 85.52071% |
-| Whole-ELF bytes raw-equal | 87,259,992/105,896,032 | 82.40157% |
-| First-party .text bytes compared | 23,279,351/83,719,936 | 27.80622% |
-| Indexed unwind starts with a comparison window at the same address | 132,778/135,313 | 98.12657% |
+| Whole-ELF bytes compared | 90,573,720/105,896,032 | 85.53080% |
+| Whole-ELF bytes raw-equal | 87,269,548/105,896,032 | 82.41059% |
+| First-party .text bytes compared | 23,286,881/83,719,936 | 27.81522% |
+| Indexed unwind starts with a comparison window at the same address | 132,788/135,313 | 98.13396% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 402/402 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 15,414/15,542 | 99.18% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 15,419/15,547 | 99.18% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -82,7 +82,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,134,788/7,134,788 (100.00%) | 12,349/12,349 (100.00%) | 12,349/12,349 (100.00%) |
 | node115 | rust-alloc | 7,177,731/7,358,208 (97.55%) | 5,699/10,993 (51.84%) | 10,992/10,993 (99.99%) |
-| node115 | rust-core | 7,639,489/7,885,859 (96.88%) | 10,046/21,185 (47.42%) | 21,184/21,185 (100.00%) |
+| node115 | rust-core | 7,642,216/7,889,015 (96.87%) | 10,046/21,189 (47.41%) | 21,188/21,189 (100.00%) |
 | node115 | rust-std | 511,321/531,617 (96.18%) | 567/1,256 (45.14%) | 1,256/1,256 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 28,247,483/29,757,810 (94.92%) | 36,911/61,868 (59.66%) | 61,844/61,868 (99.96%) |
@@ -123,9 +123,6 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: base latency observer record (Sample and Stats JSON line writers, daily rotation), unmatched extent-mismatch candidate (0x1547530) | foundation | 5,747 | 4,887 | Unmatched; no aligned-byte comparison |
 | node115: Listener bind poll (0x2a64130) | node-runtime | 2,727 | 2,429 | Unmatched; no aligned-byte comparison |
 | node115: Listener bind poll (0x2b905a0) | node-runtime | 2,722 | 2,429 | Unmatched; no aligned-byte comparison |
-| node115: Exchange: timed spot order placement (ExM central copy; one_in(50) sampled timing, listed-asset test, place 0x5af0760, observer placed/rejected slots); unequal-extent candidate, partial: build 1799 B vs 1813 B, 327 of 353 instructions equal with registers masked (register allocation differs) (0x2c6b3b0) | exchange | 1,813 | 1,799 | Unmatched; no aligned-byte comparison |
-| node115: Exchange: timed spot order placement (ExL; one_in(50) sampled timing, listed-asset test, place 0x5af0760, observer placed/rejected slots); unequal-extent candidate, partial: build 1799 B vs 1813 B, 327 of 353 instructions equal with registers masked (register allocation differs) (0x55f8b70) | exchange | 1,813 | 1,799 | Unmatched; no aligned-byte comparison |
-| node115: Exchange: timed spot order placement (ExM; one_in(50) sampled timing, listed-asset test, place 0x5af0760, observer placed/rejected slots); unequal-extent candidate, partial: build 1799 B vs 1813 B, 327 of 353 instructions equal with registers masked (register allocation differs) (0x55f9290) | exchange | 1,813 | 1,799 | Unmatched; no aligned-byte comparison |
 | node115: Exchange: timed perp order placement (ExL; one_in(50) sampled timing, dex index asset/10000 with NoDex unwrap, place_perp 0x5591630, observer placed/rejected slots); unequal-extent candidate, partial: build 1736 B vs 1834 B, 195 of 342 instructions equal with registers masked (0x55f7e00) | exchange | 1,834 | 1,736 | Unmatched; no aligned-byte comparison |
 | node115: Book: cancel every waiting user order and slab order with status 10 (users L1Map rows via extend 0x5b6d440, inline slab scan, cancel 0x58e36c0 reason 2, marker event); unequal-extent candidate, partial: build 1203 B vs 1311 B, 156 of 289 instructions equal with registers masked (0x591a800) | orderbook | 1,311 | 1,203 | Unmatched; no aligned-byte comparison |
 | node115: Book: cancel every waiting user order and slab order with status 10 (users L1Map rows via extend 0x5b6d440, inline slab scan, cancel 0x58e2a80 reason 2, marker event); unequal-extent candidate, partial: build 1203 B vs 1311 B, 156 of 289 instructions equal with registers masked (0x591ad20) | orderbook | 1,311 | 1,203 | Unmatched; no aligned-byte comparison |
@@ -187,11 +184,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 75,951,090/83,719,936 bytes (90.72043%). Raw-equal positions: 72,648,048/83,719,936 (86.77509%). Whole ELF reproduced: no.
+Compared .text: 75,961,776/83,719,936 bytes (90.73320%). Raw-equal positions: 72,657,604/83,719,936 (86.78650%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 14,611,944/22,176,096 bytes (65.89052%). Raw-equal positions: 14,611,944/22,176,096 (65.89052%).
 
-Of 135,313 node #115 unwind-index entries, 132,778 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 132,788 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -119643,6 +119640,9 @@ Of 135,313 node #115 unwind-index entries, 132,778 start at the address of a com
 | [TWAP order validation: enabled flag, 5..10080 minutes, size from wire, spot user check, price x size overflow, selection check, per-user open-TWAP limit over all dexes (class-exempt), notional bounds 1e10..5e14, activation (mx_m::validate; state layout ExM; caller 0x556caa0); all non-relocation bytes equal (0x57ca550)](../research/work-items/RE-006-node115-orderbook-p03-twap-validate-57caa40/compiled.json) | `0x57ca550..0x57caa3a` | first-party clean-room rebuild | 1,205/1,258 (95.79%) |
 | [TWAP order validation: enabled flag, 5..10080 minutes, size from wire, spot user check, price x size overflow, selection check, per-user open-TWAP limit over all dexes (class-exempt), notional bounds 1e10..5e14, activation (mx_m::validate; state layout ExM, the copy in the compact-state code whose callees are that copy's own helpers (sz_from_wire 0x29aea00, row lookup 0x2a8a770, activation 0x2c6f290); caller 0x2c2e230; same compiled body as 0x57ca550); all non-relocation bytes equal (0x22e5c90)](../research/work-items/RE-006-node115-orderbook-p03-twap-validate-57caa40/compiled.json) | `0x22e5c90..0x22e617a` | first-party clean-room rebuild | 1,199/1,258 (95.31%) |
 | [Perp TWAP order validation: enabled flag, 5..10080 minutes, perp dex by asset/10000 (ok_or + unwrap), size from wire with sz decimals, HIP-3 order check, oracle price, price x size overflow, selection check, per-user open-TWAP limit (class-exempt), notional at least 1e8 and at most the dex cap, activation (mx_l::validate_perp; state layout ExL; caller 0x556d0b0); all non-relocation bytes equal (0x57caf30)](../research/work-items/RE-006-node115-orderbook-p03-twap-validate-57caa40/compiled.json) | `0x57caf30..0x57cb51e` | first-party clean-room rebuild | 1,426/1,518 (93.94%) |
+| [Exchange: timed spot order placement (ExM layout, central copy; one_in(50) sampled timing, listed-asset test, place 0x5af0760, observer placed/rejected slots); unmatched same-extent candidate: 1813 B, 60 non-relocation bytes differ in one scheduled load/store pair at +0x119..+0x15a (0x2c6b3b0)](../research/work-items/RE-006-node115-orderbook-p03-timed-spot-place-aligned/records.json) | `0x2c6b3b0..0x2c6bac5` | first-party clean-room rebuild | 1,627/1,813 (89.74%) |
+| [Exchange: timed spot order placement (ExL; one_in(50) sampled timing, listed-asset test, place 0x5af0760, observer placed/rejected slots); unmatched same-extent candidate: 1813 B, 60 non-relocation bytes differ in one scheduled load/store pair at +0x119..+0x15a (0x55f8b70)](../research/work-items/RE-006-node115-orderbook-p03-timed-spot-place-aligned/records.json) | `0x55f8b70..0x55f9285` | first-party clean-room rebuild | 1,647/1,813 (90.84%) |
+| [Exchange: timed spot order placement (ExM; one_in(50) sampled timing, listed-asset test, place 0x5af0760, observer placed/rejected slots); unmatched same-extent candidate: 1813 B, 60 non-relocation bytes differ in one scheduled load/store pair at +0x119..+0x15a (0x55f9290)](../research/work-items/RE-006-node115-orderbook-p03-timed-spot-place-aligned/records.json) | `0x55f9290..0x55f99a5` | first-party clean-room rebuild | 1,647/1,813 (90.84%) |
 | [unmatched same-extent candidate: Orderbook spot mapped/trailing order row builder (tag 2 to 0x58ecac0, trailing trigger price from best +0xd0, condition text 0x5a20e80, kind name), partial: same 1889 B extent, 1459 of 1889 bytes equal raw, 367 of 387 instructions equal with registers masked (0x58eeb20)](../research/work-items/RE-006-node115-orderbook-p03-trailing-row-58eeb20/compiled.json) | `0x58eeb20..0x58ef281` | first-party clean-room rebuild | 1,459/1,889 (77.24%) |
 | [orderbook UntriggeredOrder<M>::serialize for serde_json PrettyFormatter (externally tagged: t = TrailingStop with TrailingStopOrder {a, b, c, r} inlined, s = Trigger calling TriggerOrder 0x449ca10), element writer of the pair-store collect_seq 0x4628bc0 (call at 0x4628f7d) (0x38d0970)](../research/work-items/RE-004-p15-untriggered-order-pretty/records.json) | `0x38d0970..0x38d1247` | independent Rust rebuild | 2,082/2,263 (92.00%) |
 | [orderbook UntriggeredOrder<M>::serialize for serde_json PrettyFormatter (externally tagged: t = TrailingStop with TrailingStopOrder {a, b, c, r} inlined, s = Trigger calling TriggerOrder 0x449ca10), element writer of the pair-store collect_seq 0x4619400 (call at 0x46197bd) (0x38d1250)](../research/work-items/RE-004-p15-untriggered-order-pretty/records.json) | `0x38d1250..0x38d1b27` | independent Rust rebuild | 2,083/2,263 (92.05%) |
@@ -127772,6 +127772,13 @@ Of 135,313 node #115 unwind-index entries, 132,778 start at the address of a com
 | [core drop_in_place of a node startup record whose Mutex holds a small-or-large map of guarded Arcs and a BTreeSet of 20-byte keys (layout stand-in) (0x2c8b790)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave3/records.json) | `0x2c8b790..0x2c8ba37` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 590/679 (86.89%) |
 | [core drop_in_place of a node startup record whose Mutex holds a String, a small-or-large map of Strings and an optional boxed error (layout stand-in) (0x2aa6610)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave3/records.json) | `0x2aa6610..0x2aa6975` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 788/869 (90.68%) |
 | [core drop_in_place of a node startup record whose Mutex holds a String, a small-or-large map of Strings and an optional boxed error (layout stand-in) (0x2c90dc0)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave3/records.json) | `0x2c90dc0..0x2c91125` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 789/869 (90.79%) |
+| [Latency observer constructor (0x1548bb0)](../research/work-items/RE-006-i3911-transport-dec24-observer-constructor/records.json) | `0x1548bb0..0x1548f3d` | first-party clean-room rebuild | 845/909 (92.96%) |
+| [core drop_in_place of an async fn future with four suspend points that awaits the open future and then a future taking over its socket and tables (layout stand-in) (0x2abdf30)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave4/records.json) | `0x2abdf30..0x2abe426` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 1,109/1,270 (87.32%) |
+| [core drop_in_place of an async fn future with four suspend points that awaits the open future and then a future taking over its socket and tables (layout stand-in) (0x2ca1ca0)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave4/records.json) | `0x2ca1ca0..0x2ca2196` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 1,108/1,270 (87.24%) |
+| [core drop_in_place of the profiled lock record holding a small-or-large map with plain 40-byte entries (layout stand-in) (0x4e50550)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave5/records.json) | `0x4e50550..0x4e506a2` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 283/338 (83.73%) |
+| [core drop_in_place of a record that owns a tokio mpsc sender, an Arc and two values, with the sender release inlined (layout stand-in) (0x4df68c0)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave5/records.json) | `0x4df68c0..0x4df69d6` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 227/278 (81.65%) |
+| [derived Serialize of the replica message's resps enum (Full, Hash) for a rmp-serde serializer (0x4d6d450)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave6/records.json) | `0x4d6d450..0x4d6d5b2` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 324/354 (91.53%) |
+| [derived Serialize of the replica stream message (abci_block, resps, height) for a rmp-serde serializer, with the six-field block inlined (0x4d6d890)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave6/records.json) | `0x4d6d890..0x4d6dbcc` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 739/828 (89.25%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
