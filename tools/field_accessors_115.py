@@ -71,8 +71,23 @@ def _require(obj, offset):
     return obj[offset]
 
 
+def _pinned(name, expected):
+    # MASK32 is the dword width of the obj+0x70 getter and the unsigned-
+    # max raiser compare/store, and MASK64 the qword width of the
+    # obj+0x18 getter: rebound or deleted, another field width passed as
+    # the recorded 0x5d8d0c0/0xd0/0xe0 leaves.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK32', 0xffffffff)
+    _pinned('MASK64', 0xffffffffffffffff)
+
 def get_field70(obj):
     """Return the dword at obj+0x70, zero-extended (0x5d8d0c0)."""
+    _pinned_constants()
     return _exact(_require(obj, 0x70), "field70") & MASK32
 
 
@@ -82,6 +97,7 @@ def raise_field70(obj, value):
     Returns void in the binary; here it returns None and the
     caller inspects obj[0x70]. (0x5d8d0d0)
     """
+    _pinned_constants()
     current = _exact(_require(obj, 0x70), "field70") & MASK32
     incoming = _exact(value, "value") & MASK32
     if current < incoming:
@@ -93,4 +109,5 @@ def raise_field70(obj, value):
 
 def get_field18(obj):
     """Return the qword at obj+0x18 (0x5d8d0e0)."""
+    _pinned_constants()
     return _exact(_require(obj, 0x18), "field18") & MASK64
