@@ -467,6 +467,23 @@ def test_insert_or_assign():
     assert out["b"] == "3"
 
 
+def test_native_widths_level_skip_tag_index_and_name_builder():
+    zero = zero_level()
+    # 0x5ef219b..0x5ef21aa: qword f00/f08 and signed 32-bit elem_count.
+    assert level_skip({**zero, "f00": 1 << 64, "f08": 1 << 64}, 0)
+    assert level_skip(zero, 0xFFFFFFFF)  # s32 == -1 <= 0
+    assert not level_skip(zero, (1 << 32) + 1)  # s32 == 1 > 0
+    # 0x5fc9eb4 (cmp $0x2,%edi; setbe %al) is unsigned 32-bit: negative i
+    # must fail the gate and return "" rather than crashing in part_a(-1).
+    assert name_builder(-1, 0) == ""
+    assert name_builder(-5, 1) == ""
+    assert name_builder((1 << 32) + 1, (1 << 32) + 1) == "l0-file-count-limit-stops"
+    assert name_builder((1 << 32) + 4, 0) == "write-buffer-manager-limit-delays"
+    # 0x5fc9e24..0x5fc9e86 compares 32-bit %edi and %esi.
+    assert tag_index((1 << 32) + 2, (1 << 32) + 1) == 5
+    assert tag_index(-1, 0) == 0xE
+
+
 def main():
     tests = [test_div100, test_digit_count, test_to_decimal,
              test_digit_table_shape, test_u64_to_double,
@@ -476,7 +493,8 @@ def main():
              test_snapshot_add, test_sum_ratio, test_fill_outer,
              test_label_for, test_emit_compaction_stats,
              test_tag_index_and_names, test_final_summary,
-             test_build_map, test_insert_or_assign, test_exact_operands]
+             test_build_map, test_insert_or_assign, test_exact_operands,
+             test_native_widths_level_skip_tag_index_and_name_builder]
     for fn in tests:
         fn()
         print("PASS", fn.__name__)

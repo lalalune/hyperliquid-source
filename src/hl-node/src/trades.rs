@@ -1040,6 +1040,20 @@ mod tests {
     }
 
     #[test]
+    fn a_table_without_tiers_still_has_maintenance_margin() {
+        let mut s = State::new();
+        s.ok(A, order(false, 10_000, 1_000));
+        s.ok(B, order(true, 10_000, 1_000));
+        // The market moves to a table without tiers, whose largest leverage
+        // is 3. The open position needs its maintenance margin under it.
+        s.perps.markets[0].margin_table = 51;
+        s.perps.margin_tables.insert(51, vec![]);
+        let request = leverage::Request { asset: 0, is_cross: true, leverage: 3 };
+        assert_eq!(s.run(|venue| leverage::update(venue, B, request)), Ok(Ok(())));
+        assert_eq!(s.perps.leverage(&B, 0).map(|c| (c.leverage, c.margin_table)), Some((3, 51)));
+    }
+
+    #[test]
     fn an_isolated_position_holds_no_cash() {
         let mut s = State::new();
         s.run(|venue| leverage::update(venue, B, leverage::Request { asset: 0, is_cross: false, leverage: 2 }))

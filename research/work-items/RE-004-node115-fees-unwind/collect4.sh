@@ -9,6 +9,7 @@ P=research/work-items/RE-004-node115-fees-unwind
 W=research/work-items
 O=${W4:-work/fees-unwind4}
 mkdir -p $O
+O=$(cd "$O" && pwd)
 feed() { python3 -B $P/unwind.py --new --objects "$1" "$2" | tail -n 1; }
 for x in "state 6" "state 16" "exchange 6"; do
     set -- $x
@@ -28,3 +29,22 @@ for x in "fees-update-triplets triplets update" "fees-schedule-acceptance schedu
     bash $W/RE-004-$1/build.sh $O/$2 > $O/$2.log 2>&1; echo "$2 rc=$?"
     feed $2-$3-a $O/$2/$3-a; feed $2-$3-b $O/$2/$3-b
 done
+bash $W/RE-004-node115-agy-fees-day-parent/build.sh > $O/day-parent.log 2>&1; echo "day-parent rc=$?"
+for r in a b; do mkdir -p $O/dp-$r; cp work/agy-fees-day-parent/$r/out/*.o $O/dp-$r/; feed day-parent-$r $O/dp-$r; done
+H=$PWD/$W/RE-002-node115-trading-state-encoders/harness
+(cd $H && CARGO_TARGET_DIR=$O/tse RUSTFLAGS="-C save-temps" CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 \
+    cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu) > $O/tse.log 2>&1
+echo "trading-state rc=$?"; feed trading-state-16 $O/tse/x86_64-unknown-linux-gnu/release
+B=$W/RE-004-node115-open-order-row; D=$O/debit; mkdir -p $D/src $D/o
+cp $B/Cargo.toml $B/Cargo.lock $D/; { cat $B/src/lib.rs; echo; cat $W/RE-009-node115-abci-signer-debit/debit.rs; } > $D/src/lib.rs
+(cd $D && CARGO_TARGET_DIR=$PWD/target cargo +1.95.0 build --release --locked --lib --offline -j 3 && cd o && ar x ../target/release/libopen_order_row.rlib) > $O/debit.log 2>&1
+echo "signer-debit rc=$?"; feed signer-debit $D/o
+E=$W/RE-004-node115-stream-e1-fees-book-logic-wave2-byte-matches; mkdir -p $O/e1
+rustc +1.95.0 --edition=2021 --crate-name e1_stubs --crate-type=rlib -C opt-level=3 $E/stubs.rs -o $O/e1/libe1_stubs.rlib
+rustc +1.95.0 --edition=2021 --crate-name e1_s19_pic --crate-type=lib -C opt-level=3 -C overflow-checks=yes -C lto=thin \
+    --emit=obj --extern e1_stubs=$O/e1/libe1_stubs.rlib -L dependency=$O/e1 $E/lib_pic.rs -o $O/e1/pic.o
+echo "stream-e1 rc=$?"; feed stream-e1-pic $O/e1
+mkdir -p $O/lw6
+rustc +1.95.0 --edition=2021 --target=x86_64-unknown-linux-gnu --crate-type=lib -C opt-level=3 -C overflow-checks=true \
+    -C codegen-units=1 --emit=obj $W/RE-009-i3923-abci-exchange-locus-wave6/exchange_locus_wave6.rs -o $O/lw6/lw6.o
+echo "locus-wave6 rc=$?"; feed locus-wave6 $O/lw6

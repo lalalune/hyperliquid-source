@@ -1,0 +1,35 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+block empty: 0 transactions, size 582, hash 0xf91437063715daa65e856a15cdec50466efdb8e03a794a736103e48e10930205
+  transactionsRoot 0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421
+  receiptsRoot     0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421
+block mixed: 5 transactions, size 1148, hash 0xf2ec3f27038efbb5543736baf0257ed2b33e8121dd2b97180bc1a19ef2dd02f9
+  transactionsRoot 0xa2b8d17c49f2cd0882d3e8aba4600e658cc0b4aa4364437ea4ba69bffa315273
+  receiptsRoot     0xa43843ee45203b460b7dd62fd557e80ae0559573cc639fa79dbc5a2b07138ac3
+block many: 130 transactions, size 7330, hash 0x608524dc95309fef5ced8471d39dbbc9fe8899b7d7a3ffdd55246a269c35d1ac
+  transactionsRoot 0x65b10289d0f6f17370b0e86266ff83522264d8ef12db1c631b881fd256f931e8
+  receiptsRoot     0xcd04375e5321aae8c188ebaaf8806acf92c85ef34b8e159c87da2d6cb17de9f3
+block short: 16 transactions, size 978, hash 0x5061b44a0ca99fa394e572dd96e55aaf77cd1bcf48839a0ecad8c06c8dfc1106
+  transactionsRoot 0x365c19dd50ccb49e486bc7e42353abe73b2dc2fda65539d46b3a5a5d21da99a7
+  receiptsRoot     0x33ff0b8a56ad34963b6bceaeba2a0af00c22df6b76e5e580816c07ee2a6a85f4
+keys of a block: hash parentHash sha3Uncles miner stateRoot transactionsRoot receiptsRoot logsBloom difficulty number gasLimit gasUsed timestamp extraData mixHash nonce baseFeePerGas withdrawalsRoot blobGasUsed excessBlobGas parentBeaconBlockRoot size uncles transactions withdrawals
+keys of a transaction, type 0x0: type chainId nonce gasPrice gas to value input r s v hash blockHash blockNumber transactionIndex from blockTimestamp
+keys of a transaction, type 0x1: type chainId nonce gasPrice gas to value accessList input r s yParity v hash blockHash blockNumber transactionIndex from blockTimestamp
+keys of a transaction, type 0x2: type chainId nonce gas maxFeePerGas maxPriorityFeePerGas to value accessList input r s yParity v hash blockHash blockNumber transactionIndex from gasPrice blockTimestamp
+block environment 0x433dc40:
+  0x433dd30 mov eax, 0x1c9c380                           gas limit of a big block
+  0x433dd35 mov ecx, 0x2dc6c0                            gas limit of a small block
+  0x433e360 xorps xmm0, xmm0                             zero for
+  0x433e377 movups xmmword ptr [rsp + 0x398], xmm0       the beneficiary (+0xa8), 16 bytes
+  0x433e37f mov dword ptr [rsp + 0x3a8], 0               and its last 4
+  0x433e668 xorps xmm0, xmm0                             zero for
+  0x433e679 movups xmmword ptr [rbx + 0x158], xmm0       the mix hash
+  0x433e672 movups xmmword ptr [rbx + 0x168], xmm0       its second half
+  0x433e68a mov byte ptr [rbx + 0x18c], 1                a parent beacon root that is present
+  0x433e698 movups xmmword ptr [rbx + 0x18d], xmm0       and zero
+  0x433e691 movups xmmword ptr [rbx + 0x19d], xmm0       its second half
+interpreted: 12673 instructions of 141 functions
+0x14268e0 0x1426dc0 0x14272b0 0x14275e0 0x14278a0 0x1427910 0x142d420 0x142dc20 0x142faa0 0x14301f0 0x1432060 0x14323d0 0x14326a0 0x14328c0 0x1432a30 0x1433260 0x1433700 0x1437270 0x1437340 0x1439bc0 0x144f4e0 0x144f630 0x14505e0 0x14554b0 0x1455520 0x167e9d0 0x1680500 0x1686260 0x16ef450 0x1718020 0x1718120 0x1718b60 0x1719750 0x171fb30 0x1720370 0x1756750 0x1756f50 0x1769d00 0x176c710 0x176cbb0 0x176ce80 0x176cec0 0x176cf60 0x176d000 0x176d096 0x176d128 0x176d171 0x176d203 0x176d24c 0x176d295 0x176d6c0 0x176f5a0 0x1770320 0x17707c0 0x22b32a0 0x22cf880 0x22d9da0 0x22db990 0x22de4b0 0x22e0590 0x22f2f70 0x22f35e0 0x22f38ea 0x22fb2f0 0x22fb3f0 0x23012b0 0x23013d0 0x23229b0 0x2330840 0x2330b30 0x2330df0 0x2331790 0x250e2a0 0x250e570 0x250e8f0 0x250ebe0 0x250ee50 0x250efb0 0x250f120 0x25383b0 0x2546170 0x255bc60 0x25777e0 0x258ff40 0x2594ab0 0x2595980 0x2595d80 0x25a2fc0 0x25a4460 0x25a8c20 0x25ac080 0x25b3530 0x25b4a80 0x25b65a0 0x25bf160 0x260fbd0 0x262d7e0 0x262d8a0 0x2961fa0 0x2967920 0x2988400 0x2989880 0x298a150 0x298b480 0x298bcd0 0x298c310 0x298c550 0x299df00 0x299e250 0x29a6b90 0x29f8740 0x29fcce0 0x29fcd50 0x29fcf00 0x2a1a0b0 0x2a315b0 0x2b41450 0x2b414c0 0x2b41530 0x3ef37d0 0x430d1b0 0x430d5c0 0x430d830 0x430d990 0x4313ef0 0x43140f0 0x43144e0 0x43290b0 0x43294b0 0x432b940 0x4355da0 0x4356260 0x4357cf0 0x43bd550 0x43bd910 0x43bdc90 0x43c6790 0x5c87d50 0x633a000 0x633a380 0x633a460
+rejected: 0x29a9054 inc -> dec: the number
+rejected: 0x29a913c 1 -> 0: a withdrawals root
+rejected: 0x431483b +0x21 -> +0x20: the type of a receipt
+rejected: 0x1720401 9 -> 8: the length of the header in the size

@@ -384,3 +384,41 @@ def test_respelled_node_field_keys_refuse_and_unread_arms_stay_unread():
             "k": {"kind": 3, "nxt": None, "down": None}}
         refused(lambda bad=bad: walk_chain(bad, "h", "sentinel"),
                 "respelled walk %s accepted" % name)
+
+
+def test_walk_integer_zero_is_null():
+    # 0x5d52498 / 0x5d524b6 / 0x5d524d0 test the pointers as qwords.
+    for null in (None, 0, 1 << 64):
+        # Kind > 2 with a null +0x10 pointer ends on the node itself.
+        assert walk_chain({1: {"kind": 3, "nxt": null, "down": null}},
+                          1, 9) == ("found", 1)
+        # Kind <= 2 with a null +0x18 pointer backs up one step, both
+        # at the outer loop head and inside the inner loop.
+        nodes = {1: {"kind": 3, "nxt": 2, "down": null},
+                 2: {"kind": 0, "nxt": null, "down": null}}
+        assert walk_chain(nodes, 1, 9) == ("found", 1)
+        nodes = {1: {"kind": 3, "nxt": 2, "down": null},
+                 2: {"kind": 0, "nxt": null, "down": 3},
+                 3: {"kind": 0, "nxt": null, "down": null}}
+        assert walk_chain(nodes, 1, 9) == ("found", 1)
+        try:
+            walk_chain({}, null, 9)
+        except OutOfRange:
+            pass
+        else:
+            raise AssertionError("null head %r did not throw" % (null,))
+    for bad in (False, 0.0):
+        try:
+            walk_chain({1: {"kind": 3, "nxt": bad, "down": None}}, 1, 9)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted null spelling %r" % (bad,))
+
+
+if __name__ == "__main__":
+    tests = [v for k, v in sorted(globals().items())
+             if k.startswith("test_")]
+    for test in tests:
+        test()
+    print("%d tests passed" % len(tests))

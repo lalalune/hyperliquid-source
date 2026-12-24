@@ -23,7 +23,7 @@ class MedianStreamTrackerJson(Packet, unittest.TestCase):
     def test_first_party_rows_name_their_record(self):
         # The generic argument hides the symbol from the shared rule, so the node's own text is read here.
         self.assertEqual([(w['start'], w['component'], w['dependency']) for w in self.doc['windows']],
-                         [(0x40d4800, 'dex-registry', None)])
+                         [(0x40d4800, 'foundation', None)])
         text = b'struct MedianStreamTracker with 3 elements'
         self.assertEqual(self.mod.Target().read(0x7c4ea6, len(text)), text)
 

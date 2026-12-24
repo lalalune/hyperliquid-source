@@ -72,7 +72,8 @@ def build():
             *(every["pairb"][callee("pairb", probe("pairb", mark), "8BTreeSet")]
               for mark in ("5pairl4pr_a", "5pairl5big_a", "5pairl8addr_map")),
             every["acopy"][callee("acopy", probe("acopy", "4sets8copy_set"), "8BTreeSet")],
-            every["pairb"][deficit], every["pairb"][callee("pairb", deficit, "14spec_from_iter")]]
+            every["pairb"][deficit], every["pairb"][callee("pairb", deficit, "14spec_from_iter")],
+            every["pairb"][callee("pairb", probe("pairb", "5pairl9token_set"), "8BTreeSet")]]
 
 
 def clean(row):

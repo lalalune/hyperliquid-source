@@ -122,9 +122,12 @@ jobs:
             # A data file a tool loads selects no test by itself either:
             # config/rea.json is read when tools/rea.py is imported,
             # research/components.json and research/progress.json when the
-            # catalogue is built, and provenance/artifacts.json by
-            # tools/artifacts.py, so seed the queue with the loading tool
-            # and its importers are selected the same way.
+            # catalogue is built, provenance/artifacts.json by
+            # tools/artifacts.py, and research/questions/*.json by
+            # tools/question_registry.py (load_questions validates the
+            # qcp-*.json records, schema.json and the ownership snapshot),
+            # so seed the queue with the loading tool and its importers
+            # are selected the same way.
             if git diff --name-only HEAD^1 HEAD -- config/rea.json | grep -q .; then
               queue="$queue
             tools/rea.py"
@@ -136,6 +139,10 @@ jobs:
             if git diff --name-only HEAD^1 HEAD -- provenance/artifacts.json | grep -q .; then
               queue="$queue
             tools/artifacts.py"
+            fi
+            if git diff --name-only HEAD^1 HEAD -- 'research/questions/*.json' | grep -q .; then
+              queue="$queue
+            tools/question_registry.py"
             fi
             # A change under src/<crate>/ selects no test by itself either,
             # although tests read that crate's source by path

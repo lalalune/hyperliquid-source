@@ -147,3 +147,103 @@ equal masked instructions (SequenceMatcher blocks): 105
 -call qword ptr [rip]
 +call qword ptr [rip + X]
  mov rdi, r15
+
+$ python3 -B research/work-items/RE-015-node115-info-api-dex-limits-reader-297b8c0/compare.py $TMPDIR/dl-t   (2026-12-24 at ce87ef4449, rustc 1.95.0; L1Map::iter without an inline hint)
+node 0x297b8c0: 653 bytes, 148 instructions
+built dex_limits: 650 bytes, 149 instructions
+raw equal: False
+masked listing lines only in built: 19, only in node: 18
+equal masked instructions (SequenceMatcher blocks): 130
+--- built
++++ node
+@@ -10,9 +10,9 @@
+ lea rsi, [rdx + X]
+-mov rdi, rsp
++lea rdi, [rsp + X]
+ mov rdx, r14
+-call qword ptr [rip]
+-cmp word ptr [rsp], X
++call qword ptr [rip + X]
++cmp word ptr [rsp + X], X
+ jne X
+ movabs rcx, X
+-mov r12, qword ptr [rsp + 8]
++mov r12, qword ptr [rsp + X]
+ xor eax, eax
+@@ -28,3 +28,3 @@
+ movaps xmmword ptr [r15 + X], xmm0
+-movapd xmm0, xmmword ptr [rsp]
++movapd xmm0, xmmword ptr [rsp + X]
+ movapd xmm1, xmmword ptr [rsp + X]
+@@ -41,4 +41,3 @@
+ xor edx, edx
+-call qword ptr [rip]
+-mov rax, r15
++call qword ptr [rip + X]
+ add rsp, X
+@@ -107,4 +106,4 @@
+ movsd xmm1, qword ptr [r12 + X]
+-unpcklps xmm1, xmmword ptr [rip]
+-subpd xmm1, xmmword ptr [rip]
++unpcklps xmm1, xmmword ptr [rip - X]
++subpd xmm1, xmmword ptr [rip - X]
+ movapd xmm0, xmm1
+@@ -115,13 +114,13 @@
+ punpcklqdq xmm1, xmm2
+-movdqa xmm2, xmmword ptr [rip]
++movdqa xmm2, xmmword ptr [rip - X]
+ pand xmm2, xmm1
+-por xmm2, xmmword ptr [rip]
++por xmm2, xmmword ptr [rip - X]
+ psrlq xmm1, X
+-por xmm1, xmmword ptr [rip]
+-subpd xmm1, xmmword ptr [rip]
++por xmm1, xmmword ptr [rip - X]
++subpd xmm1, xmmword ptr [rip - X]
+ addpd xmm1, xmm2
+-divpd xmm1, xmmword ptr [rip]
++divpd xmm1, xmmword ptr [rip - X]
+ mov rcx, qword ptr [rsp + X]
+ movups xmm2, xmmword ptr [rsp + X]
+-movaps xmmword ptr [rsp + X], xmm2
++movaps xmmword ptr [rsp], xmm2
+ mov rax, qword ptr [rsp + X]
+@@ -129,3 +128,3 @@
+ mov qword ptr [r15 + 8], rcx
+-movaps xmm2, xmmword ptr [rsp + X]
++movaps xmm2, xmmword ptr [rsp]
+ movups xmmword ptr [r15 + X], xmm2
+@@ -133,5 +132,5 @@
+ mov qword ptr [r15 + X], rax
++movhpd qword ptr [r15 + X], xmm1
++movsd qword ptr [r15 + X], xmm0
+ movlpd qword ptr [r15 + X], xmm1
+-movsd qword ptr [r15 + X], xmm0
+-movhpd qword ptr [r15 + X], xmm1
+ mov word ptr [r15], X
+@@ -146,3 +145,3 @@
+ xor edx, edx
+-call qword ptr [rip]
++call qword ptr [rip + X]
+ mov rdi, r15
+
+$ python3 -B research/work-items/RE-015-node115-info-api-dex-limits-reader-297b8c0/compare.py $TMPDIR/dl-t   (2026-12-24 at ce87ef4449, rustc 1.95.0; L1Map::iter without an inline hint, named lookup result, match inside Ok)
+node 0x297b8c0: 653 bytes, 148 instructions
+built dex_limits: 656 bytes, 149 instructions
+raw equal: False
+masked listing lines only in built: 3, only in node: 2
+equal masked instructions (SequenceMatcher blocks): 146
+--- built
++++ node
+@@ -42,3 +42,2 @@
+ call qword ptr [rip+R]
+-mov rax, r15
+ add rsp, X
+@@ -133,5 +132,5 @@
+ mov qword ptr [r15 + X], rax
++movhpd qword ptr [r15 + X], xmm1
++movsd qword ptr [r15 + X], xmm0
+ movlpd qword ptr [r15 + X], xmm1
+-movsd qword ptr [r15 + X], xmm0
+-movhpd qword ptr [r15 + X], xmm1
+ mov word ptr [r15], X

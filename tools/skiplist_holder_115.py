@@ -280,8 +280,9 @@ def build_hashlink_holder(value, rsi=0, rdx=0x1000, rcx=1, r8=0x100):
     Layout: +0x20 = value, +0x28 = r8, +0x30 = rsi, +0x38 = rdx,
     +0x3c = rcx (low byte).
     """
-    # +0x28/+0x30 are qwords, +0x38 a dword, +0x3c a byte.
-    r8 = _exact(r8, "field +0x28")
+    # +0x30 is a qword, +0x28 and +0x38 are dwords, +0x3c a byte.
+    # 0x605f160 mov %r8d,%r14d; 0x605f1d8 mov %r14d,0x28(%rbx).
+    r8 = _exact(r8, "field +0x28", 0xFFFFFFFF)
     rsi = _exact(rsi, "field +0x30")
     rdx = _exact(rdx, "field +0x38", 0xFFFFFFFF)
     rcx = _exact(rcx, "field +0x3c", 0xFF)
