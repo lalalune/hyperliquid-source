@@ -1676,7 +1676,9 @@ pub fn create_address(sender: &[u8; 20], nonce: u64) -> [u8; 20] {
 /// RE-011-i3922-receipt-logs: `type` first, the inner receipt (`0x298a370`: `status`,
 /// `cumulativeGasUsed`, `logs`, `logsBloom`), then `transactionHash`, `transactionIndex`,
 /// `blockHash`, `blockNumber`, `gasUsed`, `effectiveGasPrice`, `blobGasUsed` when present
-/// (`0x299ddf7`), `blobGasPrice` when present (`0x299de29`), `from`, `to` (`null` for a
+/// (`0x299ddf7`), never `blobGasPrice` (the assembler passes the builder a zeroed blob-price
+/// `Option`, so the writer's `0x299de29` arm always skips it and a stored
+/// [`RpcReceipt::blob_gas_price`] must not reach the reply), `from`, `to` (`null` for a
 /// creation) and `contractAddress` (`null` unless a creation).
 /// `effectiveGasPrice` is the u128 the builder stores at output `+0x1c0` ([`receipt_price`]);
 /// `blob_gas_used` is the builder's derived `Option` (`0x16c1a02`), written when `Some`.
@@ -1696,13 +1698,10 @@ fn format_receipt_json(
         logs_json.push_str(&format_log_json(log));
     }
     logs_json.push(']');
-    // #115 0x299ddf7 and 0x299de29 skip these keys for None. The price payload is 128 bits.
+    // #115 0x299ddf7 skips blobGasUsed for None. blobGasPrice is always None from the
+    // assembler (see RpcReceipt::blob_gas_price), so it is never emitted here.
     let blob_used = blob_gas_used
         .map(|used| format!(r#","blobGasUsed":"{used:#x}""#))
-        .unwrap_or_default();
-    let blob_price = r
-        .blob_gas_price
-        .map(|price| format!(r#","blobGasPrice":"{price:#x}""#))
         .unwrap_or_default();
     let bloom = logs_bloom(logs);
     let to = match tx.to {
@@ -1715,7 +1714,7 @@ fn format_receipt_json(
     };
     // #115 0x299dcf7 serializes the inner receipt before transaction metadata.
     format!(
-        r#"{{"type":"{:#x}","status":"{:#x}","cumulativeGasUsed":"{:#x}","logs":{},"logsBloom":"{}","transactionHash":"{}","transactionIndex":"{:#x}","blockHash":"{}","blockNumber":"{:#x}","gasUsed":"{:#x}","effectiveGasPrice":"{:#x}"{blob_used}{blob_price},"from":"{}","to":{to},"contractAddress":{contract}}}"#,
+        r#"{{"type":"{:#x}","status":"{:#x}","cumulativeGasUsed":"{:#x}","logs":{},"logsBloom":"{}","transactionHash":"{}","transactionIndex":"{:#x}","blockHash":"{}","blockNumber":"{:#x}","gasUsed":"{:#x}","effectiveGasPrice":"{:#x}"{blob_used},"from":"{}","to":{to},"contractAddress":{contract}}}"#,
         r.tx_type,
         r.status,
         r.cumulative_gas_used,
