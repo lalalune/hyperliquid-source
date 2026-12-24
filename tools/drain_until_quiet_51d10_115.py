@@ -85,6 +85,31 @@ class DrainTrace:
         self.dword_reads = dword_reads
 
 
+def _pinned(name, expected):
+    # ROUTINE_ADDRESS/ROUTINE_FDE/ROUTINE_SIZE_BYTES and WORKER_ADDRESS
+    # record the routine 0x5d51d10 and worker 0x606ccb0 this model
+    # implements, CALLEE_ARG_OFFSET is the +0xa10 field address handed
+    # to the worker, PENDING_QWORD_OFFSET/PENDING_DWORD_OFFSET the
+    # +0x1430/+0x143c pending fields, and UINT64_MAX/UINT32_MAX the
+    # qword/dword widths they are read at: rebound or deleted, the
+    # worker was called with another field address or pending bits above
+    # the rebound width read as quiet.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('ROUTINE_ADDRESS', 0x5d51d10)
+    _pinned('ROUTINE_FDE', '0x5d51d10..0x5d51d53')
+    _pinned('ROUTINE_SIZE_BYTES', 0x43)
+    _pinned('WORKER_ADDRESS', 0x606ccb0)
+    _pinned('CALLEE_ARG_OFFSET', 0xa10)
+    _pinned('PENDING_QWORD_OFFSET', 0x1430)
+    _pinned('PENDING_DWORD_OFFSET', 0x143c)
+    _pinned('UINT64_MAX', 0xffffffffffffffff)
+    _pinned('UINT32_MAX', 0xffffffff)
+
 def drain_until_quiet(obj, worker):
     """Run the routine's loop over ``obj`` with ``worker``.
 
@@ -100,6 +125,7 @@ def drain_until_quiet(obj, worker):
     # fields through properties, so the loop would read quiet
     # (or pending) values the object never held and return
     # while work is still pending at +0x1430/+0x143c.
+    _pinned_constants()
     if type(obj) is not DrainObject:
         raise TypeError("obj must be a DrainObject")
     if not callable(worker):
