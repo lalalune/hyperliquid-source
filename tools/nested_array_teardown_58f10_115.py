@@ -50,6 +50,22 @@ def _begin_nonnull(holder):
     return value
 
 
+def _pinned(name, expected):
+    # ELEMENT_SIZE is the 0x20 sized-delete size routine 0x5d58f10 frees
+    # every element struct with, INNER_SIZE the 0x18 tail sized delete
+    # of the inner object, and MASK64 the qword width the capacity and
+    # buffer sizes wrap at: rebound or deleted, another free size or
+    # width passed as the recorded teardown.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('ELEMENT_SIZE', 0x20)
+    _pinned('INNER_SIZE', 0x18)
+    _pinned('MASK64', 0xffffffffffffffff)
+
 def nested_array_teardown(holder):
     """holder: None (inner null), or {"elements": [...],
     "begin_nonnull": bool, "buffer_bytes": int}. Each element is
@@ -62,6 +78,7 @@ def nested_array_teardown(holder):
     # (0x5d58ed0) and chunked-array (0x5d58fb0) sibling models
     # already read it. Exact ints only, so an int subclass whose
     # __and__ masks to zero cannot spell the null.
+    _pinned_constants()
     if holder is None or (type(holder) is int
                           and holder & MASK64 == 0):
         return []
