@@ -17,13 +17,13 @@ class UnwindSweepTransportScripts3911(unittest.TestCase):
 
     def test_rows_recheck(self):
         rows, dropped, totals = mod.check(self.target)
-        self.assertEqual(rows, 19)
-        self.assertEqual(totals["open.equal"]["windows"], 19)
+        self.assertEqual(rows, 39)
+        self.assertEqual(totals["open.equal"]["windows"], 37)
         self.assertEqual(sum(v["windows"] for v in totals.values()), rows)
 
     def test_negative_controls_rejected(self):
         results = mod.controls(self.target)
-        self.assertGreaterEqual(len(results), 5)
+        self.assertGreaterEqual(len(results), 6)
         for name, outcome in results:
             self.assertEqual(outcome, "rejected", name)
 
