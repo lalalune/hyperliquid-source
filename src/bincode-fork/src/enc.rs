@@ -681,11 +681,36 @@ impl<W> IoWriter<W> {
 
 impl<W: Write> Writer for IoWriter<W> {
     fn write(&mut self, bytes: &[u8]) -> Result<(), EncodeError> {
-        self.inner.write_all(bytes).map_err(|inner| EncodeError::Io {
-            inner,
-            index: self.bytes_written,
-        })?;
-        self.bytes_written = self.bytes_written.saturating_add(bytes.len());
+        // Track each accepted chunk as it lands: `write_all` hides how much
+        // of `bytes` was written before an error, so the error index and
+        // `bytes_written` would under-report a partial write. `Interrupted`
+        // is retried and a zero write is `WriteZero`, matching `write_all`.
+        let mut offset = 0usize;
+        while offset < bytes.len() {
+            match self.inner.write(&bytes[offset..]) {
+                Ok(0) => {
+                    return Err(EncodeError::Io {
+                        inner: std::io::Error::new(
+                            std::io::ErrorKind::WriteZero,
+                            "failed to write whole buffer",
+                        ),
+                        index: self.bytes_written,
+                    });
+                }
+                Ok(n) => {
+                    let n = n.min(bytes.len() - offset);
+                    offset += n;
+                    self.bytes_written = self.bytes_written.saturating_add(n);
+                }
+                Err(inner) if inner.kind() == std::io::ErrorKind::Interrupted => {}
+                Err(inner) => {
+                    return Err(EncodeError::Io {
+                        inner,
+                        index: self.bytes_written,
+                    });
+                }
+            }
+        }
         Ok(())
     }
 }
