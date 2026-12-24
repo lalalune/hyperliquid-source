@@ -1142,6 +1142,14 @@ impl EvmRpcServer {
         let Some(obj @ JsonVal::Object(_)) = params.first() else {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
+        // The optional block parameter selects the state the estimate
+        // runs against, exactly as in `eth_call` above: a bogus tag, a
+        // non-string value, or an unknown block hash is invalid params,
+        // not an estimate silently taken at the latest block. Resolve
+        // it before charging the expensive-call limiter, like `eth_call`.
+        if let Some(blk) = params.get(1) {
+            let _ = self.backend.resolve_block_param(blk)?;
+        }
         if self.limiter.try_acquire(LimiterSelector::CallOrEstimateGas) != PermitOutcome::Acquired {
             return Err(RpcError::server("expensive call rate limit exceeded"));
         }
