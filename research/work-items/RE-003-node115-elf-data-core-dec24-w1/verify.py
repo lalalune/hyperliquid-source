@@ -32,8 +32,8 @@ def manifest():
 
 
 def disjoint(node, rows):
-    ends = [(r[0], r[0] + len(r[2])) for r in rows]
-    unwind.require(all(a[1] <= b[0] for a, b in zip(ends, ends[1:])), 'records overlap or are not sorted')
+    ends = sorted((r[0], r[0] + len(r[2])) for r in rows)
+    unwind.require(all(a[1] <= b[0] for a, b in zip(ends, ends[1:])), 'records overlap')
     unwind.require(all(node.free(a, b) for a, b in ends), 'a record overlaps another shard')
 
 
@@ -90,8 +90,16 @@ def self_test(node, rows):
             controls['lsda: table of another function'] = refused(check((address, kind, blob, other[3], *row[4:])))
             controls['lsda: one byte short'] = refused(check((address, kind, blob[:-1], *row[3:])))
         if kind == 'jump':
+            start, cases = detail[0]
             controls['jump: one bit in each case offset'] = all(
-                refused(check((*row[:7], (*detail[:i], c ^ 1, *detail[i + 1:])))) for i, c in enumerate(detail))
+                refused(check((*row[:7], ((start, (*cases[:i], c ^ 1, *cases[i + 1:])), *detail[1:]))))
+                for i, c in enumerate(cases))
+            several = max((r for r in rows if r[1] == kind), key=lambda r: len(r[7]))
+            shifted = tuple((s, tuple(c - s for c in cs)) for s, cs in several[7])
+            joined = ((0, tuple(c + s for s, cs in several[7] for c in cs)),)
+            controls['jump: several tables accepted'] = not refused(check(several))
+            controls['jump: cells relative to the section start'] = refused(check((*several[:7], shifted)))
+            controls['jump: several tables recorded as one'] = refused(check((*several[:7], joined)))
             controls['jump: reference field moved by one'] = refused(check((*row[:4], field + 1, *row[5:])))
         if kind == 'section' and any(r[1] == kind and r[7] for r in rows):
             slot = next(r for r in rows if r[1] == kind and r[7])

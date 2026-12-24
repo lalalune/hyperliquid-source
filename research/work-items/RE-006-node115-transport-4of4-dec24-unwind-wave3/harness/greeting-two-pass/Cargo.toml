@@ -1,0 +1,34 @@
+# RE-012-node115-greeting-two-pass with every dependency from this repository.
+[workspace]
+
+[package]
+name = "greeting-two-pass"
+edition = "2021"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+bincode-fork = { path = "@ROOT@/src/bincode-fork", features = ["node115-writers"] }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 12
+
+[profile.release.package."*"]
+codegen-units = 64
+
+[profile.release.package.net-utils]
+codegen-units = 24
+
+[[bin]]
+name = "greeting-two-pass"
+path = "main.rs"
+
+[patch.crates-io]
+libc = { path = "@ROOT@/src/net-utils/vendor/libc-0.2.191" }
+tikv-jemalloc-sys = { path = "@ROOT@/research/work-items/RE-012-node115-tcp-write-polls/sys" }
+tikv-jemallocator = { path = "@ROOT@/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }

@@ -20,7 +20,7 @@ use std::net::IpAddr;
 use global_constants::ChainName;
 use node115_json_string_scanner::{scan as scan_json_string, Output as ScanOutput};
 
-use crate::request::{scan_info_request, InfoRequestKind, RequestParseError};
+use crate::request::{first_json_value, parse_info_request_kind, InfoRequestKind};
 use crate::response::vault_summaries::{
     creation_cutoff, write_vault_summaries, VaultRelationship, VaultSummary, VaultSummaryCache,
     VaultSummarySource,
@@ -152,6 +152,17 @@ impl PerpClearinghouseSummary {
             cross_maintenance_margin_used: "0.0".into(),
             withdrawable: "0.0".into(),
             time,
+        }
+    }
+
+    fn with_positions(self, asset_positions: Vec<AssetPositionSnapshot>) -> ClearinghouseStateReply {
+        ClearinghouseStateReply {
+            margin_summary: self.margin_summary,
+            cross_margin_summary: self.cross_margin_summary,
+            cross_maintenance_margin_used: self.cross_maintenance_margin_used,
+            withdrawable: self.withdrawable,
+            asset_positions,
+            time: self.time,
         }
     }
 }
@@ -329,6 +340,11 @@ pub struct InfoStateSnapshot {
     pub spot_meta: Option<SpotMetaSnapshot>,
     pub spot_meta_json: String,
     pub clearinghouse_states: BTreeMap<[u8; 20], PerpClearinghouseSummary>,
+    /// The `clearinghouseState` reply per registered DEX name and user. #115 computes the whole
+    /// reply from the user's account in the clearinghouse of the selected DEX (`0x2b91fcb`,
+    /// `0x2b91ff5`), so a user without one there gets an empty account. The first DEX, which has
+    /// no name, is `clearinghouse_states` and `asset_positions`.
+    pub dex_clearinghouse_states: BTreeMap<String, BTreeMap<[u8; 20], ClearinghouseStateReply>>,
     /// Ordered rows for the matching owner in clearinghouse_states.
     pub asset_positions: BTreeMap<[u8; 20], Vec<AssetPositionSnapshot>>,
     /// The arm-9 `spotClearinghouseState` value per user; a user without one gets
@@ -415,6 +431,7 @@ impl InfoStateSnapshot {
             spot_meta: None,
             spot_meta_json: r#"{"universe":[],"tokens":[]}"#.to_string(),
             clearinghouse_states: BTreeMap::new(),
+            dex_clearinghouse_states: BTreeMap::new(),
             asset_positions: BTreeMap::new(),
             spot_states: BTreeMap::new(),
             spot_balances_without_margin: BTreeMap::new(),
@@ -580,6 +597,32 @@ impl InfoApiServer {
         self.active_snapshot_readers
     }
 
+    fn empty_clearinghouse_state(&self) -> PerpClearinghouseSummary {
+        PerpClearinghouseSummary::empty(self.snapshot.exchange_time_ms)
+    }
+
+    fn first_dex_clearinghouse_state(&self, user: &[u8; 20]) -> ClearinghouseStateReply {
+        let stored = self.snapshot.clearinghouse_states.get(user);
+        // Rows are read only for a stored account.
+        let rows = stored.and_then(|_| self.snapshot.asset_positions.get(user));
+        let summary = stored.cloned().unwrap_or_else(|| self.empty_clearinghouse_state());
+        summary.with_positions(
+            rows.into_iter()
+                .flatten()
+                .filter(|row| coin_in_dex(&row.coin, ""))
+                .cloned()
+                .collect(),
+        )
+    }
+
+    fn named_dex_clearinghouse_state(&self, dex: &str, user: &[u8; 20]) -> ClearinghouseStateReply {
+        let users = self.snapshot.dex_clearinghouse_states.get(dex);
+        users
+            .and_then(|users| users.get(user))
+            .cloned()
+            .unwrap_or_else(|| self.empty_clearinghouse_state().with_positions(Vec::new()))
+    }
+
     /// Handle one HTTP `POST /info` request from `peer_ip` with raw JSON `body` and
     /// caller-measured `elapsed_secs`.
     pub fn handle_post(
@@ -588,18 +631,20 @@ impl InfoApiServer {
         body: &[u8],
         elapsed_secs: f64,
     ) -> InfoHttpResponse {
-        self.total_requests = self.total_requests.saturating_add(1);
+        self.handle_read_post(peer_ip, read_info_body(body), elapsed_secs)
+    }
 
-        let kind = match scan_info_request(body) {
-            Ok((kind, None)) => kind,
-            Ok((_, Some(_))) => return invalid_deserialize_request(),
-            Err(err) => {
-                let msg = format_parse_error(&err);
-                return InfoHttpResponse {
-                    status: 422,
-                    body: format!(r#"{{"error":{}}}"#, json_quote(&msg)),
-                };
-            }
+    /// The router has already read the request to determine its weight.
+    pub(crate) fn handle_read_post(
+        &mut self,
+        peer_ip: IpAddr,
+        request: Result<(InfoRequestKind, &[u8]), InfoHttpResponse>,
+        elapsed_secs: f64,
+    ) -> InfoHttpResponse {
+        self.total_requests = self.total_requests.saturating_add(1);
+        let (kind, body) = match request {
+            Ok(request) => request,
+            Err(response) => return response,
         };
 
         // These variants can return before reading any state. Decode them
@@ -808,40 +853,12 @@ impl InfoApiServer {
                 if dex_name_refused(&self.snapshot.perp_dexs, &dex) {
                     return InfoHttpResponse::service_error();
                 }
-                let summary = self
-                    .snapshot
-                    .clearinghouse_states
-                    .get(&user)
-                    .cloned()
-                    .unwrap_or_else(|| {
-                        PerpClearinghouseSummary::empty(self.snapshot.exchange_time_ms)
-                    });
-                // Rows are read only for a stored account, as before.
-                // `dex` selects that DEX's positions, as in
-                // `openOrders`: the empty name is the main DEX and a
-                // registered name keeps only its `dex:COIN` rows.
-                // The arm used to validate `dex` and then list every
-                // position, so a main-DEX request also listed HIP-3
-                // positions and a named-DEX request listed the main
-                // DEX's.
-                let positions = if self.snapshot.clearinghouse_states.contains_key(&user) {
-                    self.snapshot.asset_positions.get(&user).map(|rows| {
-                        rows.iter()
-                            .filter(|row| coin_in_dex(&row.coin, &dex))
-                            .cloned()
-                            .collect()
-                    })
+                let reply = if dex.is_empty() {
+                    self.first_dex_clearinghouse_state(&user)
                 } else {
-                    None
+                    self.named_dex_clearinghouse_state(&dex, &user)
                 };
-                let body = clearinghouse_state_json(&ClearinghouseStateReply {
-                    margin_summary: summary.margin_summary,
-                    cross_margin_summary: summary.cross_margin_summary,
-                    cross_maintenance_margin_used: summary.cross_maintenance_margin_used,
-                    withdrawable: summary.withdrawable,
-                    asset_positions: positions.unwrap_or_default(),
-                    time: summary.time,
-                });
+                let body = clearinghouse_state_json(&reply);
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
                     body,
@@ -1118,15 +1135,20 @@ impl InfoApiServer {
                 if dex_name_refused(&self.snapshot.perp_dexs, &dex) {
                     return InfoHttpResponse::service_error();
                 }
-                // Same `dex` selection as `clearinghouseState` for
-                // each row's nested clearinghouse positions.
+                // The row constructor makes the `clearinghouseState` call
+                // for the sub-account and the same DEX (`0x2cfa6c8`).
                 let rows = self.snapshot.sub_accounts.get(&user).map(|rows| {
                     rows.iter()
                         .map(|row| {
                             let mut row = row.clone();
-                            row.clearinghouse_state
-                                .asset_positions
-                                .retain(|pos| coin_in_dex(&pos.coin, &dex));
+                            if dex.is_empty() {
+                                row.clearinghouse_state
+                                    .asset_positions
+                                    .retain(|pos| coin_in_dex(&pos.coin, ""));
+                            } else {
+                                row.clearinghouse_state =
+                                    self.named_dex_clearinghouse_state(&dex, &row.sub_account_user);
+                            }
                             row
                         })
                         .collect::<Vec<_>>()
@@ -1578,32 +1600,25 @@ fn perp_meta_with_tables_json(
     out
 }
 
-fn format_parse_error(err: &RequestParseError) -> String {
-    match err {
-        RequestParseError::NotObject { line, column } => {
-            format!("expected JSON object at line {line} column {column}")
-        }
-        RequestParseError::MissingTypeField => "missing field `type`".to_string(),
-        RequestParseError::UnknownVariant(v) => format!("unknown InfoRequest variant `{v}`"),
-        RequestParseError::InvalidUtf8Type { line, column } => {
-            format!("invalid UTF-8 in `type` at line {line} column {column}")
-        }
-        RequestParseError::Syntax {
-            line,
-            column,
-            scanner_code,
-        } => {
-            // Report where the parser actually failed: `line`/`column`
-            // were located at the error cursor when the error was
-            // built, so recomputing the position at the end of the
-            // body points at the last line even for a syntax error on
-            // the first one, unlike the NotObject/InvalidUtf8 arms
-            // above which report their stored position.
-            format!(
-                "invalid JSON syntax at line {line} column {column} (scanner_code={scanner_code:?})"
-            )
+/// #115 reads one JSON value (0x2e45d58). The HTTP reply carries
+/// only the rejection text, never the scanner's local diagnostics.
+pub(crate) fn read_info_body(body: &[u8]) -> Result<(InfoRequestKind, &[u8]), InfoHttpResponse> {
+    if let Ok(kind) = parse_info_request_kind(body) {
+        return Ok((kind, body));
+    }
+
+    // The strict parser also rejects a second value or trailing text.
+    // In that case dispatch only the first value, including for rate limiting.
+    let value = first_json_value(body).ok_or_else(|| InfoHttpResponse {
+        status: 400, // 0x2f07461
+        body: "Failed to parse the request body as JSON".to_string(),
+    })?;
+    if value.len() < body.len() {
+        if let Ok(kind) = parse_info_request_kind(value) {
+            return Ok((kind, value));
         }
     }
+    Err(invalid_deserialize_request())
 }
 
 /// Node #115 approvedBuilders. Resolve only the requested owner's entries
@@ -1913,6 +1928,15 @@ fn extract_required_bool_field(body: &[u8], field: &str) -> Result<bool, InfoHtt
 
 /// Only an absent flag may use a default. A present flag must be true or false.
 fn extract_optional_bool_field(body: &[u8], field: &str) -> Result<Option<bool>, InfoHttpResponse> {
+    // A repeated declared bool field (`only_use_db` on
+    // `settledOutcome`/`settledQuestion`) is a serde duplicate-field
+    // failure, not a first-value-wins query -- the same rule the
+    // numeric and address extractors above already apply. Without
+    // this, `{"type":"settledOutcome","outcome":1,"only_use_db":true,
+    // "only_use_db":false}` answered 200 for the first flag.
+    if duplicate_object_key(body, field) {
+        return Err(invalid_deserialize_request());
+    }
     let Some(value) = top_level_value(body, field) else {
         return Ok(None);
     };
@@ -2179,24 +2203,6 @@ mod web_data_user_tests {
             )
             .unwrap(),
             expected
-        );
-    }
-}
-
-#[cfg(test)]
-mod format_parse_error_tests {
-    use super::*;
-
-    #[test]
-    fn syntax_error_reports_the_parser_position_not_the_end_of_the_body() {
-        let err = RequestParseError::Syntax {
-            line: 1,
-            column: 9,
-            scanner_code: None,
-        };
-        assert_eq!(
-            format_parse_error(&err),
-            "invalid JSON syntax at line 1 column 9 (scanner_code=None)"
         );
     }
 }
@@ -2497,6 +2503,35 @@ mod duplicate_address_field_tests {
                 "{}",
                 String::from_utf8_lossy(body)
             );
+        }
+    }
+}
+
+#[cfg(test)]
+mod duplicate_bool_field_tests {
+    use super::*;
+
+    #[test]
+    fn duplicate_bool_field_is_a_deserialize_error() {
+        for (kind, body) in [
+            (InfoRequestKind::SettledOutcome, &br#"{"type":"settledOutcome","outcome":1,"only_use_db":true,"only_use_db":false}"#[..]),
+            (InfoRequestKind::SettledQuestion, br#"{"type":"settledQuestion","question":1,"only_use_db":false,"only_use_\u0064b":true}"#),
+            (InfoRequestKind::SpotMeta, br#"{"type":"spotMeta","includeDebugDetails":true,"includeDebugDetails":true}"#),
+        ] {
+            let err = validate_request_fields(kind, body).unwrap_err();
+            assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
+            assert_eq!(
+                err.body,
+                "Failed to deserialize the JSON body into the target type"
+            );
+        }
+        // Single flag, nested repeat, and key-like string value still validate.
+        for (kind, body) in [
+            (InfoRequestKind::SettledOutcome, &br#"{"type":"settledOutcome","outcome":1,"only_use_db":true}"#[..]),
+            (InfoRequestKind::SettledOutcome, br#"{"type":"settledOutcome","outcome":1,"note":{"only_use_db":true,"only_use_db":false}}"#),
+            (InfoRequestKind::SpotMeta, br#"{"type":"spotMeta","note":"includeDebugDetails"}"#),
+        ] {
+            assert!(validate_request_fields(kind, body).is_ok(), "{}", String::from_utf8_lossy(body));
         }
     }
 }

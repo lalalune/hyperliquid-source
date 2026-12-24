@@ -1,0 +1,123 @@
+62203ff0c48a705ab0cfd58aa62748512f4315b2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+3c46cae1822a50c500dd00106b4ac6317a777de1966092fd8585d3cfaac4b1b5  research/work-items/RE-004-node115-fee-tier-selection-115/drift-settlement/cases.txt
+2f730088fc988fe12e9e008afa3b7cc028d960947e177124a72568da9175d283  research/work-items/RE-004-node115-fee-tier-selection-115/drift-settlement/replay.py
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+cmp PASS
+     Running unittests src/lib.rs (work/fee/build/debug/deps/node115_fees-43b09c38621da94e)
+test result: ok. 45 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/adversarial_115.rs (work/fee/build/debug/deps/adversarial_115-f911b3efd346bb4d)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/approve_builder_fee_emulation.rs (work/fee/build/debug/deps/approve_builder_fee_emulation-316f2fcd8879db65)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/base_fee_cap.rs (work/fee/build/debug/deps/base_fee_cap-42551e6f375c6baf)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/builder_balance.rs (work/fee/build/debug/deps/builder_balance-36399e76faddabdc)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/daily_settlement_emulation.rs (work/fee/build/debug/deps/daily_settlement_emulation-3dd85cd48c781df6)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/daily_trial_records_emulation.rs (work/fee/build/debug/deps/daily_trial_records_emulation-33ab7098bd0acc09)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/dex_gate.rs (work/fee/build/debug/deps/dex_gate-8047136ff65077ab)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/exchange_history.rs (work/fee/build/debug/deps/exchange_history-292cd1dfd8fc8780)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/fee_rate_triplets_emulation_115.rs (work/fee/build/debug/deps/fee_rate_triplets_emulation_115-d6afc8ed619a61d0)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/group_settlement.rs (work/fee/build/debug/deps/group_settlement-33c1255da08c2d2c)
+test drift_groups_preserve_ledger_selection_and_credit_order ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/indexed.rs (work/fee/build/debug/deps/indexed-c97160dde51a4e31)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/fee/build/debug/deps/integration-59266a950c7c423d)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/linked_stake.rs (work/fee/build/debug/deps/linked_stake-4a40deab1c6498c2)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/mapped_gate.rs (work/fee/build/debug/deps/mapped_gate-92e9b05675659edb)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/middle.rs (work/fee/build/debug/deps/middle-37cf5f578884ca17)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/open_order_cap_emulation.rs (work/fee/build/debug/deps/open_order_cap_emulation-593cb2a3ceaafcf5)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/owner_reduction.rs (work/fee/build/debug/deps/owner_reduction-125d127a3dcfd462)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/packed_year_rollover.rs (work/fee/build/debug/deps/packed_year_rollover-6d0b1dde46561398)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perp_fill_trial_ledger_emulation.rs (work/fee/build/debug/deps/perp_fill_trial_ledger_emulation-94c5d727d2060e66)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perp_volume_order.rs (work/fee/build/debug/deps/perp_volume_order-bf10f6b5ba76f218)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perp_volume_writer.rs (work/fee/build/debug/deps/perp_volume_writer-c80e1f4e5fd152c5)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/probe.rs (work/fee/build/debug/deps/probe-9201d25e285c1508)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_map.rs (work/fee/build/debug/deps/rate_map-f46ad0289a4346a0)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/referral_ledger_emulation.rs (work/fee/build/debug/deps/referral_ledger_emulation-ec7fae19603fee5f)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/referral_rewards_scale_emulation.rs (work/fee/build/debug/deps/referral_rewards_scale_emulation-c656cb1f549b7488)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/refresh_clock.rs (work/fee/build/debug/deps/refresh_clock-dd67735c9913f2fa)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/refresh_inputs.rs (work/fee/build/debug/deps/refresh_inputs-93fc17d979a03250)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/refresh_worker.rs (work/fee/build/debug/deps/refresh_worker-e865a91458f2adbe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/register_referrer_emulation.rs (work/fee/build/debug/deps/register_referrer_emulation-2c401fa1e9ea351b)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/reward_claim_emulation.rs (work/fee/build/debug/deps/reward_claim_emulation-b11e363c73163e36)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/scale_table_emulation.rs (work/fee/build/debug/deps/scale_table_emulation-91c6c4435383f134)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/scaled_batch.rs (work/fee/build/debug/deps/scaled_batch-2d826526c2aa96d0)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/segments.rs (work/fee/build/debug/deps/segments-76f66e89874f41e5)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/settle_fill_fee_atomicity.rs (work/fee/build/debug/deps/settle_fill_fee_atomicity-66ed3efb408ebe5b)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/shared_maps.rs (work/fee/build/debug/deps/shared_maps-5307530bf1948db1)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/solvency_binding.rs (work/fee/build/debug/deps/solvency_binding-1116d1e89ca5a43f)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/spot_balance.rs (work/fee/build/debug/deps/spot_balance-36001c86da9f3b2e)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/spot_base.rs (work/fee/build/debug/deps/spot_base-8e6d3c0c5b99f6c7)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/spot_books.rs (work/fee/build/debug/deps/spot_books-5e35fce851418b01)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/spot_exclusion.rs (work/fee/build/debug/deps/spot_exclusion-8cbb0cbf76a5844a)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/spot_fee_breakdown_115.rs (work/fee/build/debug/deps/spot_fee_breakdown_115-b391f81d77bd8bb9)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/spot_fill_writer_emulation.rs (work/fee/build/debug/deps/spot_fill_writer_emulation-080a8ab891a7d3b3)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/spot_levels.rs (work/fee/build/debug/deps/spot_levels-9bf355d0eae5a54a)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/spot_members.rs (work/fee/build/debug/deps/spot_members-80b05841438a1a1c)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/spot_ordered.rs (work/fee/build/debug/deps/spot_ordered-a3c679bda2ebd5ef)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/spot_routes.rs (work/fee/build/debug/deps/spot_routes-5390fd6cc4991a0e)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/spot_valuation.rs (work/fee/build/debug/deps/spot_valuation-c5f75b63820841de)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/table_fold.rs (work/fee/build/debug/deps/table_fold-44d062d8cbe0b106)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/table_hash.rs (work/fee/build/debug/deps/table_hash-7591994496776270)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tag_four.rs (work/fee/build/debug/deps/tag_four-35abe6fdc2901f25)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tier_selection.rs (work/fee/build/debug/deps/tier_selection-9a7421206b019fee)
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/token_state_json_emulation.rs (work/fee/build/debug/deps/token_state_json_emulation-970f7506b39c1025)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/traversal_return.rs (work/fee/build/debug/deps/traversal_return-7e662e892f4bd0ca)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/window_shapes_emulation.rs (work/fee/build/debug/deps/window_shapes_emulation-be7b1b8459ab5f59)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/worker_maker_boundaries.rs (work/fee/build/debug/deps/worker_maker_boundaries-0b25a8cb38d54e59)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+PASS

@@ -45,6 +45,23 @@ pub fn wait_deadline(sec: u64, usec: u64, interval_ns: u64) -> Option<(u64, u64)
 
 const MIN_WAIT_NS: u64 = 100_000_000;
 
+/// Projects the entire interval query at #115 0x63c0450. The first
+/// callback has already returned. Read the enable byte only for a nonzero
+/// result, then query the second source only if enabled. Closures allow
+/// the caller to preserve the observed ordering without a native layout.
+#[must_use]
+pub fn paired_interval(
+    first: u64,
+    enabled: impl FnOnce() -> u8,
+    second: impl FnOnce() -> u64,
+) -> u64 {
+    if first == 0 || enabled() == 0 {
+        first
+    } else {
+        first.min(second())
+    }
+}
+
 /// Logical effects of the two wait selections. The stored flag is independent
 /// of whether the condition variable actually receives a deadline.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -97,7 +114,16 @@ pub fn wait_total_ns(total: u64, before: (u64, u64), after: (u64, u64)) -> u64 {
 
 #[cfg(test)]
 mod tests {
-    use super::{remainder, wait_deadline, wait_plan, wait_total_ns};
+    use super::{paired_interval, remainder, wait_deadline, wait_plan, wait_total_ns};
+
+    #[test]
+    fn interval_queries_are_lazy_and_unsigned() {
+        assert_eq!(paired_interval(0, || panic!(), || panic!()), 0);
+        assert_eq!(paired_interval(7, || 0, || panic!()), 7);
+        assert_eq!(paired_interval(u64::MAX, || 128, || 5), 5);
+        assert_eq!(paired_interval(7, || 1, || 0), 0);
+        assert_eq!(paired_interval(7, || 1, || 1 << 63), 7);
+    }
 
     #[test]
     fn stored_sentinel_does_not_cancel_a_timed_wait() {

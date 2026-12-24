@@ -251,3 +251,102 @@ pub fn write_method_header(
     out[64] = 3;
     true
 }
+
+/// Observed disposition of the input value on normal return.
+/// The release labels identify calls through slot +0x20, without invoking them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ValueDisposition {
+    ReleaseInCaller,
+    ReleaseInTextHelper,
+    Transferred,
+}
+
+/// Project the empty-name and colon-prefixed branches at 0x17985c0.
+/// A nonempty ordinary name returns None without touching the output.
+/// As in write_text_header, the descriptor must denote the supplied value
+/// and have a nonzero first word. Method scratch and allocation are as in
+/// write_method_header. Only the output tag and defined stores are modeled.
+pub fn write_pseudo_header(
+    name: &[u8],
+    value: &[u8],
+    descriptor: &[u8; 32],
+    scratch: [u8; 24],
+    allocation: core::num::NonZeroU64,
+    out: &mut [u8; 65],
+) -> Option<ValueDisposition> {
+    use ValueDisposition::*;
+    match name.first() {
+        None => {
+            out[0] = 0;
+            out[64] = 8;
+        }
+        Some(b':') => {
+            if let Some(ok) = write_text_header(name, value, descriptor, out) {
+                return Some(if ok { Transferred } else { ReleaseInTextHelper });
+            }
+            match seven_byte_header(name, value) {
+                Some(SevenByteHeader::Method) => {
+                    write_method_header(value, scratch, allocation, out);
+                }
+                other => other
+                    .unwrap_or(SevenByteHeader::UnknownName)
+                    .write_fields(out),
+            }
+        }
+        Some(_) => return None,
+    }
+    Some(ReleaseInCaller)
+}
+
+/// Normal return after ordinary name parsing. The input value is released
+/// by the caller in all cases. No callbacks or allocations are executed.
+#[derive(Debug, PartialEq, Eq)]
+pub enum OrdinaryResult<'a> {
+    Rejected {
+        release_parsed_name: bool,
+    },
+    /// Bytes copied to the new allocation, empty for the static descriptor.
+    Accepted(&'a [u8]),
+}
+
+/// Project 0x1798696 onward. Supply None for name-helper error or the
+/// 32 bytes at helper output +8 (including any opaque scratch) on success.
+/// The allocation token models successful copying for a nonempty value.
+/// Descriptor tables use linked VAs with zero load bias.
+pub fn write_ordinary_header<'a>(
+    parsed_name: Option<&[u8; 32]>,
+    value: &'a [u8],
+    allocation: core::num::NonZeroU64,
+    out: &mut [u8; 65],
+) -> OrdinaryResult<'a> {
+    let reject = |out: &mut [u8; 65], release_parsed_name| {
+        out[0] = 7;
+        out[64] = 8;
+        OrdinaryResult::Rejected {
+            release_parsed_name,
+        }
+    };
+    let Some(name) = parsed_name else {
+        return reject(out, false);
+    };
+    if value
+        .iter()
+        .any(|&byte| matches!(byte, 0..=8 | 10..=31 | 127))
+    {
+        return reject(out, name[..8] != [0; 8]);
+    }
+    let (table, data, owner): (u64, u64, u64) = if value.is_empty() {
+        (0x6403fc0, 1, 0)
+    } else {
+        let ptr = allocation.get();
+        let table = if ptr & 1 == 0 { 0x64040e8 } else { 0x64040c0 };
+        (table, ptr, ptr | 1)
+    };
+    out[..32].copy_from_slice(name);
+    out[32..40].copy_from_slice(&table.to_le_bytes());
+    out[40..48].copy_from_slice(&data.to_le_bytes());
+    out[48..56].copy_from_slice(&(value.len() as u64).to_le_bytes());
+    out[56..64].copy_from_slice(&owner.to_le_bytes());
+    out[64] = 0;
+    OrdinaryResult::Accepted(value)
+}

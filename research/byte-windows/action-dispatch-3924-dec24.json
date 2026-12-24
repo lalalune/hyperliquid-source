@@ -81,6 +81,110 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-i3924-venue-deactivate-2c5f650",
+   "label": "outcome deployer deactivation (venue arm 88, operation 0): sends/pause gates, row lookup 0x420de90, 183-day minimum after activation (saturating NaiveDateTime add), rayon count of the deployer's outcomes, then clear the row's active flag in the tree/ring map (0x2c5f650)",
+   "component": "action-dispatch",
+   "target": "node115",
+   "start": 46528080,
+   "end": 46529150,
+   "target_body_sha256": "62e540116d718764ddfcf5113f656bdd4c108eb187ae6eca84b99985e2db2f5f",
+   "source": {
+    "path": "research/work-items/RE-010-node115-i3924-venue-deactivate/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "body_sha256": "bf23d7e28a0751ea5014434897682fca1e0ba72c8740556929d7c2201dace6bf"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 1070-byte FDE and the rustc 1.95.0 ThinLTO FUNC symbol; all 11 relocation operands bound to their linked destinations",
+   "evidence": "research/work-items/RE-010-node115-i3924-venue-deactivate/bindings.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-i3924-venue-deactivate/bindings.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-send-asset-prepare-2c36330",
+   "label": "AgentSendAsset preparation, central copy for the direct router: six texts length-checked (<=100, 0x158), sender sub-account/destination addresses (0xbb), disabled 0x108, token look-up (0x107 with jemalloc text copy), amount and two dex look-ups, extra guard moved into the 184-byte order or dropped by tail call (0x2c36330)",
+   "component": "action-dispatch",
+   "target": "node115",
+   "start": 46359344,
+   "end": 46360418,
+   "target_body_sha256": "0cab9343099d7d63d8092e20c55762ee4edbebe244e708054a8df9f39ceb635d",
+   "source": {
+    "path": "research/work-items/RE-010-node115-i3924-send-asset-prepare/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "body_sha256": "e85032b99281aa2f60934d924f0f8715e3f128a2745d56562b9ebf2fd1fc8322"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 1074-byte FDE and the rustc 1.95.0 ThinLTO FUNC symbol; all 11 relocation operands bound to their linked destinations; FDE/CIE/CFA/LSDA unwind record equal",
+   "evidence": "research/work-items/RE-010-node115-i3924-send-asset-prepare/bindings.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-i3924-send-asset-prepare/bindings.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-send-asset-prepare-557cfa0",
+   "label": "AgentSendAsset preparation, timed copy for the timed router: six texts length-checked (<=100, 0x158), sender sub-account/destination addresses (0xbb), disabled 0x108, token look-up (0x107 with jemalloc text copy), amount and two dex look-ups, extra guard moved into the 184-byte order or dropped by tail call (0x557cfa0)",
+   "component": "action-dispatch",
+   "target": "node115",
+   "start": 89640864,
+   "end": 89641938,
+   "target_body_sha256": "3f10ec2b4063bbe79d841e269724e8f4b76dc5cb214f4706ccd5f3d4ee96b890",
+   "source": {
+    "path": "research/work-items/RE-010-node115-i3924-send-asset-prepare/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 1074,
+    "body_sha256": "e85032b99281aa2f60934d924f0f8715e3f128a2745d56562b9ebf2fd1fc8322"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 1074-byte FDE and the rustc 1.95.0 ThinLTO FUNC symbol; all 11 relocation operands bound to their linked destinations; FDE/CIE/CFA/LSDA unwind record equal",
+   "evidence": "research/work-items/RE-010-node115-i3924-send-asset-prepare/bindings.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-i3924-send-asset-prepare/bindings.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-send-asset-prepare-557d3e0",
+   "label": "AgentSendAsset preparation, recording copy for the recording router (state field +0xb70): six texts length-checked (<=100, 0x158), sender sub-account/destination addresses (0xbb), disabled 0x108, token look-up (0x107 with jemalloc text copy), amount and two dex look-ups, extra guard moved into the 184-byte order or dropped by tail call (0x557d3e0)",
+   "component": "action-dispatch",
+   "target": "node115",
+   "start": 89641952,
+   "end": 89643026,
+   "target_body_sha256": "fe70c79335faefefae48851b9c0e4b953e3e6d4f867e027ed6306fa4dfb9ac0e",
+   "source": {
+    "path": "research/work-items/RE-010-node115-i3924-send-asset-prepare/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 2148,
+    "body_sha256": "1cfcc018d1e3366dc1c7d37413584115398e8dced17acf087ed458ac0316a597"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 1074-byte FDE and the rustc 1.95.0 ThinLTO FUNC symbol; all 11 relocation operands bound to their linked destinations; FDE/CIE/CFA/LSDA unwind record equal",
+   "evidence": "research/work-items/RE-010-node115-i3924-send-asset-prepare/bindings.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-i3924-send-asset-prepare/bindings.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   }
   }
  ]
 }

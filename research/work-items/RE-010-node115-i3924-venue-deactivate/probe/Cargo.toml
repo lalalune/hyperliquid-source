@@ -1,0 +1,26 @@
+[workspace]
+members = ["support"]
+[package]
+name = "venue_deactivate"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+[dependencies]
+rayon = "=1.10.0"
+chrono = { version = "=0.4.38", default-features = false, features = ["now"] }
+support = { path = "support" }
+[profile.release]
+codegen-units = 15
+lto = "thin"
+overflow-checks = true
+[patch.crates-io]
+crossbeam-deque = { path = "../../../../src/net-utils/vendor/crossbeam-deque-0.8.8" }
+crossbeam-epoch = { path = "../../../../src/net-utils/vendor/crossbeam-epoch-0.9.21" }
+crossbeam-utils = { path = "../../../../src/net-utils/vendor/crossbeam-utils-0.8.23" }
+either = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/either-1.19.0" }
+rayon = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/rayon-1.10.0" }
+rayon-core = { path = "../../../../src/net-utils/vendor/rayon-core-1.12.1" }
+chrono = { path = "../../../../src/node115-base/vendor/chrono-0.4.38" }
+num-traits = { path = "../../../../src/node-runtime/vendor/num-traits-0.2.19" }
+autocfg = { path = "../../../../src/node-runtime/vendor/autocfg-1.5.1" }

@@ -49,10 +49,22 @@ fn group(i: usize, spec: &str) -> RefreshGroup {
 
 #[test]
 fn ordered_groups_write_record_keys_and_credit_once() {
-    let mut count = 0;
     let cases = include_str!(
         "../../../research/work-items/RE-004-node115-fee-tier-selection-115/group-settlement/cases.txt"
     );
+    check_groups(cases, 24);
+}
+
+#[test]
+fn drift_groups_preserve_ledger_selection_and_credit_order() {
+    let cases = include_str!(
+        "../../../research/work-items/RE-004-node115-fee-tier-selection-115/drift-settlement/cases.txt"
+    );
+    check_groups(cases, 30);
+}
+
+fn check_groups(cases: &str, expected_count: usize) {
+    let mut count = 0;
     for line in cases.lines().filter(|l| !l.starts_with('#')) {
         let f: Vec<_> = line.split_whitespace().collect();
         let groups = f[0]
@@ -77,7 +89,7 @@ fn ordered_groups_write_record_keys_and_credit_once() {
             .collect();
         let mut collected = BTreeMap::from([(0, f[4].parse().unwrap())]);
         let mut reports = Reports::default();
-        RefreshGroup::settle_small(groups, &mut users, &mut collected, &mut reports).unwrap();
+        RefreshGroup::settle(groups, &mut users, &mut collected, &mut reports);
         assert_eq!(collected[&0].to_string(), f[5]);
         assert_eq!(reports.0.to_string(), f[6]);
         assert_eq!(users.len(), f.len() - 7);
@@ -90,7 +102,7 @@ fn ordered_groups_write_record_keys_and_credit_once() {
         }
         count += 1;
     }
-    assert_eq!(count, 24);
+    assert_eq!(count, expected_count);
 }
 
 #[test]

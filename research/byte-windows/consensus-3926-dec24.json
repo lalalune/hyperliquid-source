@@ -5,7 +5,19 @@
     "research/work-items/RE-008-node115-c3926-connection-admission/records.json": "e723e95499707bb9db33674f243ea1d5e953a23729a5ca342981df2e9003a83d",
     "research/work-items/RE-008-node115-c3926-connection-admission/rebuilt.hex": "5239ba25968a44a846ec485b007fb05b3408a2a87e37e99b5063af6880b97daa",
     "research/work-items/RE-008-node115-c3926-connection-task/records.json": "a062a02476cefeda94f0977c0172a3bcbd341945ae832bbb609812320a1c59ff",
-    "research/work-items/RE-008-node115-c3926-connection-task/rebuilt.hex": "fd9e531f660c0a88b866ed416117c58da930e361195ef5bf48a4c2a620b3034b"
+    "research/work-items/RE-008-node115-c3926-connection-task/rebuilt.hex": "fd9e531f660c0a88b866ed416117c58da930e361195ef5bf48a4c2a620b3034b",
+    "research/work-items/RE-008-node115-c3926-rpc-store-task/records.json": "d52b69d4ed31c89cdbfc1719ed0c90aeb56144d745475637263aad2c9c694578",
+    "research/work-items/RE-008-node115-c3926-rpc-store-task/rebuilt.hex": "03e9d6a6e6d1ea3937dbc9506a99392593d7bd0c6ada2619f515f72d834d6205",
+    "research/work-items/RE-008-node115-c3926-execution-publisher/records.json": "e10ec3d3a98bb9d184638e7c2f2bea8c5c5bca4c0c1b232ada09bae1563b0824",
+    "research/work-items/RE-008-node115-c3926-execution-publisher/rebuilt.hex": "6d1467bd6574c49f94863a01500c9246270b46f7bcbf1c8f42eaf3a787357e6e",
+    "research/work-items/RE-008-node115-c3926-home-validator-read/records.json": "be25a2995de3e41d9cf3fedfbf471ffa7205ec86fa217ee9827f13e3b1b3d9ca",
+    "research/work-items/RE-008-node115-c3926-home-validator-read/rebuilt.hex": "42690ff55d32e19a09a8e1d20fd01f273d1422cf2955fca987fdc80bf8e8e789",
+    "research/work-items/RE-008-node115-c3926-round-advance/records.json": "5598f243a91603fdec336ae33257919b8b879990af51fc4f27fc1cbdcb0faa66",
+    "research/work-items/RE-008-node115-c3926-round-advance/rebuilt.hex": "d26492497d2b51862cc0f5bc22d6a1baa971f1e67f2a5c55f990ae25b19b7f72",
+    "research/work-items/RE-008-node115-c3926-timeout-quorum/records.json": "2f5e89cf814a6a07bb4d6c8191856907c8a145e83c29fc97ec7de6bb6cd08e5c",
+    "research/work-items/RE-008-node115-c3926-timeout-quorum/rebuilt.hex": "4dcb75989a8d7c3d8e2dbed535ac37fb9feb9b44520284e8ebc9423343fd0b2f",
+    "research/work-items/RE-008-node115-c3926-outbound-worker/records.json": "694464b2ff157e67cc5bc5e4e652b12bc5453ace46fc67ee324bc98d4ea60d4f",
+    "research/work-items/RE-008-node115-c3926-outbound-worker/rebuilt.hex": "0bd32ec3737d9f0700c5156d60e85865972450b774cc8573614063fb58912a8d"
   },
   "schema_version": 1,
   "windows": [
@@ -110,6 +122,190 @@
       "start": 45063184,
       "target": "node115",
       "target_body_sha256": "bd084f47f2945c86ee05501e64bf903804ed5888330afe182a509b19afff404e"
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
+      "component": "consensus",
+      "end": 83558337,
+      "evidence": "research/work-items/RE-008-node115-c3926-rpc-store-task/records.json",
+      "id": "node115-c3926-rpc-store-task-4faf9c0",
+      "label": "Consensus RPC store: poll the update task (0x4faf9c0)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-rpc-store-task/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "02b4a8d48f012f44787aed3bab69be5e5597bd81aa05d335f6306d69ca245d02",
+        "encoding": "hex",
+        "offset": 0,
+        "path": "research/work-items/RE-008-node115-c3926-rpc-store-task/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 83556800,
+      "target": "node115",
+      "target_body_sha256": "e0c73e45e86e47a1d33f46de67c61aa0ebacf3c6a55f20904cdcabfd3d05621e"
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
+      "component": "consensus",
+      "end": 45053934,
+      "evidence": "research/work-items/RE-008-node115-c3926-execution-publisher/records.json",
+      "id": "node115-c3926-execution-publisher-2af7150",
+      "label": "Consensus execution state: publish the update (0x2af7150)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-execution-publisher/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "d4c3fa7da98955d8437a3da3a1dfd33d63d238f6325ecc44b6fabb0f57336bc3",
+        "encoding": "hex",
+        "offset": 0,
+        "path": "research/work-items/RE-008-node115-c3926-execution-publisher/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 45052240,
+      "target": "node115",
+      "target_body_sha256": "9a3489a933e479e7e732196a69289e100a48c282589953df8468b7af4383e9f7"
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
+      "component": "consensus",
+      "end": 44368671,
+      "evidence": "research/work-items/RE-008-node115-c3926-home-validator-read/records.json",
+      "id": "node115-c3926-home-validator-read-2a4fc50",
+      "label": "Consensus server: read the home validator index (0x2a4fc50)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-home-validator-read/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "02c1ae58d50d24d102cc235332f2f2da321c572ed3d6a77b85afaaea3de40dd2",
+        "encoding": "hex",
+        "offset": 0,
+        "path": "research/work-items/RE-008-node115-c3926-home-validator-read/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 44366928,
+      "target": "node115",
+      "target_body_sha256": "f5a042871eb511cd2ee1ab59071d38cb21fc76259d2f496a7c6bbea57884d346"
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
+      "component": "consensus",
+      "end": 48341272,
+      "evidence": "research/work-items/RE-008-node115-c3926-round-advance/records.json",
+      "id": "node115-c3926-round-advance-2e19920",
+      "label": "Consensus: advance the HotStuff round (0x2e19920)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-round-advance/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "de867782f0f316b9646e2a79a83afad3dbfe461d7587a765037d676db233fd3a",
+        "encoding": "hex",
+        "offset": 0,
+        "path": "research/work-items/RE-008-node115-c3926-round-advance/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 48339232,
+      "target": "node115",
+      "target_body_sha256": "a4c41d059411554f50384f210aac78e6d964e42ca6f2d00c2ef67772b9bc9013"
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
+      "component": "consensus",
+      "end": 48306939,
+      "evidence": "research/work-items/RE-008-node115-c3926-timeout-quorum/records.json",
+      "id": "node115-c3926-timeout-quorum-2e112f0",
+      "label": "Consensus: act on the timeouts of a round (0x2e112f0)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-timeout-quorum/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "5243fd4a597b632e2e8d72f006309d4db513d150e29d10b5812b50ef7efb8745",
+        "encoding": "hex",
+        "offset": 0,
+        "path": "research/work-items/RE-008-node115-c3926-timeout-quorum/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 48304880,
+      "target": "node115",
+      "target_body_sha256": "f22d4fdf92d750805d9f523a25545c90aea547190a0639cfeda91f07b6238f5b"
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+      "component": "consensus",
+      "end": 94896715,
+      "evidence": "research/work-items/RE-008-node115-c3926-outbound-worker/records.json",
+      "id": "node115-c3926-outbound-worker-5a7f6f0",
+      "label": "Consensus: outbound worker poll (0x5a7f6f0)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-outbound-worker/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "cbc6fce9ade8fc17993e18d77dd167ccea9b4c73b9e4eea217540c6e81bbfa26",
+        "encoding": "hex",
+        "length": 2907,
+        "offset": 0,
+        "path": "research/work-items/RE-008-node115-c3926-outbound-worker/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 94893808,
+      "target": "node115",
+      "target_body_sha256": "a3529dd0e4026cf8e314b7efd2b129a475876f374e442716b22cfe383c545733"
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+      "component": "consensus",
+      "end": 94738419,
+      "evidence": "research/work-items/RE-008-node115-c3926-outbound-worker/records.json",
+      "id": "node115-c3926-outbound-worker-drop-5a59630",
+      "label": "Consensus: drop glue of the outbound worker (0x5a59630)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-outbound-worker/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "6515c3d7254657a691c9ca9bd230e76fb3510b4556597ad02824dc006ff545d0",
+        "encoding": "hex",
+        "length": 451,
+        "offset": 2907,
+        "path": "research/work-items/RE-008-node115-c3926-outbound-worker/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 94737968,
+      "target": "node115",
+      "target_body_sha256": "6357f537e8c81a886424c48af52d5690f0cce6ea8c23b00127f78f0693ff10ad"
     }
   ]
 }

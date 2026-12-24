@@ -39,6 +39,7 @@ pub use qtys::{Ntl, Ntli};
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub struct Address(pub [u8; 20]);
 impl Hash for Address {
+    #[inline]
     fn hash<H: Hasher>(&self, h: &mut H) { h.write(&self.0); }
 }
 

@@ -129,7 +129,9 @@ def registry():
 
 def check(case):
     caller,va,header,element,end,msg,uint = case
-    assert va not in reg
+    if va in reg:
+        assert reg[va]['source'] == dict(path=(P/'body.bin').as_posix(), encoding='binary', offset=0, length=356,
+                                         body_sha256=sha(raw))
     target, record = body(va,356)
     parent, parent_rec = body(caller,325)
     assert reg[caller]['target_body_sha256'] == sha(parent)

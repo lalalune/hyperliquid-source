@@ -2,6 +2,60 @@
  "schema_version": 1,
  "windows": [
   {
+   "id": "node115-i3917-bridge-file-name-set-155ca60",
+   "component": "bridge",
+   "target": "node115",
+   "start": 22399584,
+   "end": 22400270,
+   "target_body_sha256": "876a8118b010b795192f35c3f655b31ebea8fb385f37f646b0777062683e1d44",
+   "label": "File names of a set of paths",
+   "source": {
+    "path": "research/work-items/RE-011-i3917-bridge-file-name-set/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 686,
+    "body_sha256": "e37e272dfa40b59f3899b9ece7443a752f81732646524e769f81321f76bbfe69"
+   },
+   "source_kind": "first-party clean-room rebuild (Rust 1.95.0, offline locked)",
+   "boundary_basis": "Complete #115 .eh_frame FDE; all 14 relocation fields checked by type, addend, symbol and exact destination",
+   "evidence": "research/work-items/RE-011-i3917-bridge-file-name-set/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-i3917-bridge-file-name-set/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3917-bridge-ready-votes-3688520",
+   "component": "bridge",
+   "target": "node115",
+   "start": 57181472,
+   "end": 57184140,
+   "target_body_sha256": "f0a9f0f0a47ca602a9151cacb45183fc4bffda4d5d3f23620cc8090d805435ce",
+   "label": "bridge vote tracker: search for votes that became ready",
+   "source": {
+    "path": "research/work-items/RE-011-i3917-bridge-ready-votes/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 2668,
+    "body_sha256": "f5462b19dabcd4448aa407590bc2d44b929a377a3a7570292c79be8841e49e66"
+   },
+   "source_kind": "first-party clean-room rebuild (Rust 1.95.0, offline locked)",
+   "boundary_basis": "Complete #115 .eh_frame FDE; all 31 relocation fields checked by type, addend, symbol and exact destination",
+   "evidence": "research/work-items/RE-011-i3917-bridge-ready-votes/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-i3917-bridge-ready-votes/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
    "id": "node115-i3917-bridge-remove-staking-votes-3689390",
    "component": "bridge",
    "target": "node115",
@@ -51,6 +105,114 @@
     "pointer": [
      "records",
      0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3917-bridge-withdrawal-final-votes-368c5b0",
+   "component": "bridge",
+   "target": "node115",
+   "start": 57198000,
+   "end": 57201529,
+   "target_body_sha256": "af0831585ff05680fd99b47b4ead26da62bb45db8d176e2f5fd5078c16f8a6de",
+   "label": "bridge vote tracker: vote on a final withdrawal",
+   "source": {
+    "path": "research/work-items/RE-011-i3917-bridge-withdrawal-final-votes/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 3529,
+    "body_sha256": "d12d234c8fe8854d6c955155b49e90042587784e41aaf6dc9b2c113a5467cbc1"
+   },
+   "source_kind": "first-party clean-room rebuild (Rust 1.95.0, offline locked)",
+   "boundary_basis": "Complete #115 .eh_frame FDE; all 36 relocation fields checked by type, addend, symbol and exact destination",
+   "evidence": "research/work-items/RE-011-i3917-bridge-withdrawal-final-votes/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-i3917-bridge-withdrawal-final-votes/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3917-bridge-open-vote-counts-4352850",
+   "component": "bridge",
+   "target": "node115",
+   "start": 70592592,
+   "end": 70593481,
+   "target_body_sha256": "717f57eda590ca6c203c6b140fba04547f402ca76a470e5c9a29cd756bfa88ae",
+   "label": "signature tracker: open votes of one voter",
+   "source": {
+    "path": "research/work-items/RE-011-i3917-bridge-open-vote-counts/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 889,
+    "body_sha256": "d22c6bef2944223487161bb6e05dc468fc58523b606b851b2cd00842356a9ccc"
+   },
+   "source_kind": "first-party clean-room rebuild (Rust 1.95.0, offline locked)",
+   "boundary_basis": "Complete #115 .eh_frame FDE; all 9 relocation fields checked by type, addend, symbol and exact destination",
+   "evidence": "research/work-items/RE-011-i3917-bridge-open-vote-counts/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-i3917-bridge-open-vote-counts/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3917-bridge-open-vote-counts-4353290",
+   "component": "bridge",
+   "target": "node115",
+   "start": 70595216,
+   "end": 70596105,
+   "target_body_sha256": "053d553f7746bf659ffc474064256835b8bec5d4c06deb5f6fa2df0d2b483182",
+   "label": "signature tracker: open votes of one voter",
+   "source": {
+    "path": "research/work-items/RE-011-i3917-bridge-open-vote-counts/bodies.bin",
+    "encoding": "binary",
+    "offset": 889,
+    "length": 889,
+    "body_sha256": "d22c6bef2944223487161bb6e05dc468fc58523b606b851b2cd00842356a9ccc"
+   },
+   "source_kind": "first-party clean-room rebuild (Rust 1.95.0, offline locked)",
+   "boundary_basis": "Complete #115 .eh_frame FDE; all 9 relocation fields checked by type, addend, symbol and exact destination",
+   "evidence": "research/work-items/RE-011-i3917-bridge-open-vote-counts/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-i3917-bridge-open-vote-counts/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3917-bridge-open-vote-counts-4353610",
+   "component": "l1-shared",
+   "target": "node115",
+   "start": 70596112,
+   "end": 70597001,
+   "target_body_sha256": "e5fba96938e4493ab47bd1479fcaa422f631c342e432f2152e1149e4bcdba200",
+   "label": "signature tracker: open votes of one voter",
+   "source": {
+    "path": "research/work-items/RE-011-i3917-bridge-open-vote-counts/bodies.bin",
+    "encoding": "binary",
+    "offset": 1778,
+    "length": 889,
+    "body_sha256": "d6faa2f13a1e8e986105b021d270429a90fa30fbe886ddcaf39424614fd687e2"
+   },
+   "source_kind": "first-party clean-room rebuild (Rust 1.95.0, offline locked)",
+   "boundary_basis": "Complete #115 .eh_frame FDE; all 9 relocation fields checked by type, addend, symbol and exact destination",
+   "evidence": "research/work-items/RE-011-i3917-bridge-open-vote-counts/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-i3917-bridge-open-vote-counts/records.json",
+    "pointer": [
+     "records",
+     2,
      "relocations"
     ]
    }
@@ -159,6 +321,60 @@
     "pointer": [
      "records",
      0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3917-bridge-statistics-prune-5afedf0",
+   "component": "bridge",
+   "target": "node115",
+   "start": 95415792,
+   "end": 95418301,
+   "target_body_sha256": "0253545072ca887960b2b44c7b1d187dff8e752f0e965737ed62da55551d3ee0",
+   "label": "Signing statistics of the bridge validators",
+   "source": {
+    "path": "research/work-items/RE-011-i3917-bridge-statistics-prune/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 2509,
+    "body_sha256": "2fcc74a08a97761f7eca575728ed685f0ee0b15b5cd9c11792f812b3fd9c0eb7"
+   },
+   "source_kind": "first-party clean-room rebuild (Rust 1.95.0, offline locked)",
+   "boundary_basis": "Complete #115 .eh_frame FDE; all 23 relocation fields checked by type, addend, symbol and exact destination",
+   "evidence": "research/work-items/RE-011-i3917-bridge-statistics-prune/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-i3917-bridge-statistics-prune/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3917-bridge-statistics-prune-5aff7c0",
+   "component": "bridge",
+   "target": "node115",
+   "start": 95418304,
+   "end": 95420813,
+   "target_body_sha256": "3ac5f5f5a2a9be48077c807f6fa70fe45dfbd81be973236b87a6e44a7eed856c",
+   "label": "Signing statistics of the bridge validators",
+   "source": {
+    "path": "research/work-items/RE-011-i3917-bridge-statistics-prune/bodies.bin",
+    "encoding": "binary",
+    "offset": 2509,
+    "length": 2509,
+    "body_sha256": "edd51e3910b8b8c9f3b1771fc96ff696730006e18768a8b5f2a5e2d09bb87976"
+   },
+   "source_kind": "first-party clean-room rebuild (Rust 1.95.0, offline locked)",
+   "boundary_basis": "Complete #115 .eh_frame FDE; all 23 relocation fields checked by type, addend, symbol and exact destination",
+   "evidence": "research/work-items/RE-011-i3917-bridge-statistics-prune/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-i3917-bridge-statistics-prune/records.json",
+    "pointer": [
+     "records",
+     1,
      "relocations"
     ]
    }

@@ -43,6 +43,16 @@ while IFS= read -r crate; do
         mkdir -p "$out/$name/$(dirname "$file")"
         cp "$crate/$file" "$out/$name/$file"
     done
+    # Compiled files whose own header alone has a notice that binaries must include. The test derives them.
+    case $name in
+        librocksdb-sys-*) sources='rocksdb/util/xxhash.cc rocksdb/util/xxph3.h snappy/snappy-c.cc' ;;
+        zstd-sys-*) sources=zstd/lib/dictBuilder/divsufsort.c ;;
+        *) sources= ;;
+    esac
+    for file in $sources; do
+        mkdir -p "$out/$name/$(dirname "$file")"
+        cp "$crate/$file" "$out/$name/$file"
+    done
 done < "$out/crate-paths"
 
 sed "s|^$root/||" "$out/crate-paths" > "$out/PACKAGES"

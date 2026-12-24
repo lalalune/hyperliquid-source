@@ -1,0 +1,7 @@
+test tests::margin_table_roundtrip_rmp_and_json ... ok
+test tests::margin_table_rejects_scalar_u8_in_rmp ... ok
+test tests::margin_table_tree_conversion_preserves_order ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/node115-agent-erase-state/nonce.rs
+make: *** [Makefile:14: verify] Error 1

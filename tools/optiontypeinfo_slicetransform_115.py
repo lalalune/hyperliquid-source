@@ -259,16 +259,19 @@ class CountedBase:
         return (_exact(self.use, "use count", 0xFFFFFFFF)
                 | (_exact(self.weak, "weak count", 0xFFFFFFFF) << 32))
 
-    def release(self, selector_zero, dispose_helper):
+    def release(self, selector_zero, dispose_helper=None):
         """_M_release 0x5d350c0, as pinned by open PR #3674.
 
         packed == 0x100000001: zero the counts, call dispose
         (vtable slot 0x10) then destroy (vtable slot 0x18).
         Otherwise decrement the use count (lock xadd when the
         0x64ed290 selector byte is 0, plain decrement otherwise);
-        when the old use-count was 1, call the dispose helper
-        (0x5d35070). Returns True when the object was disposed,
-        else False.
+        when the old use-count was 1, call dispose_helper (or the
+        default 0x5d35070 _M_release_last_use_cold path: call
+        _M_dispose via vtable +0x10, then reload/decrement 32-bit
+        weak_count at +0x0c and call _M_destroy via vtable +0x18
+        iff old_weak == 1). Returns True when the object was
+        disposed, else False.
         """
         if type(selector_zero) is not bool:
             _exact(selector_zero, "selector", 0xFF)
@@ -284,16 +287,32 @@ class CountedBase:
             self._dispose()
             self._destroy()
             return True
-        if use == 1 and not callable(dispose_helper):
-            raise ValueError("dispose helper must be callable")
+        if use == 1:
+            if dispose_helper is not None:
+                if not callable(dispose_helper):
+                    raise ValueError("dispose helper must be callable")
+            else:
+                for hook in (self.dispose, self.destroy):
+                    if hook is not None and not callable(hook):
+                        raise ValueError("control hooks must be callable")
         old_use = use
         # selector_zero only chooses the atomic vs plain decrement;
         # the resulting count is the same either way.
         # The count is a dword, so a zero use count wraps.
         self.use = (old_use - 1) & 0xFFFFFFFF
         if old_use == 1:
-            dispose_helper(self)
-            self.disposed = True
+            if dispose_helper is not None:
+                dispose_helper(self)
+                self.disposed = True
+            else:
+                # 0x5d35070 (_M_release_last_use_cold): call _M_dispose
+                # (*0x10), then reload and decrement 32-bit weak_count
+                # (+0x0c) and call _M_destroy (*0x18) iff old_weak == 1.
+                self._dispose()
+                old_weak = _exact(self.weak, "weak count", 0xFFFFFFFF)
+                self.weak = (old_weak - 1) & 0xFFFFFFFF
+                if old_weak == 1:
+                    self._destroy()
             return True
         return False
 
@@ -329,7 +348,7 @@ class SharedPtr:
         self.obj = None
         self.control = None
         if control is not None:
-            control.release(True, lambda c: c._dispose())
+            control.release(True)
 
 
 def invoker(out, config_options, id_string, name_string, dest, host):
@@ -504,7 +523,7 @@ def create_host(out, config_options, name, dest, translator, registry,
     dest.obj = obj_slot["obj"]
     dest.control = CountedBase(use=1, weak=1, table=CONTROL_TABLE)
     if old is not None:
-        old.release(True, lambda c: c._dispose())
+        old.release(True)
     intermediate = Status()
     return _normalize(out, intermediate, config_options, dest,
                       second_translator)

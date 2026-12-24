@@ -1,0 +1,41 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+13.3.0
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+ac08c28f2abf6328cf6f9b586b2dcf8f3929acbd0433ca8c0b1e9117b7c6d9d4  src/node115-fee-trial/tests/discount.rs
+c5be6b23933252a72ad740fea4783d53d01101695bc8f25f3765d9f7e56fe903  src/node115-fee-trial/tests/discount.tsv
+MXCSR 0x1f80
+verified parent, static paths and all 22 SSE2 vectors
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+test discount_benefit_and_active_bits ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test discount_benefit_and_active_bits ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+rejected stop-equal
+assertion `left == right` failed: 8000000000000000	1	3ff0000000000000	0	0000000000000000 lane 0
+  left: [9223372036854775808, 13830554455654793216, 0, 0]
+ right: [0, 13830554455654793216, 0, 0]
+rejected stop-unordered
+assertion `left == right` failed: 8000000000000000	1	3ff0000000000000	0	0000000000000000 lane 0
+  left: [9223372036854775808, 13830554455654793216, 0, 0]
+ right: [0, 13830554455654793216, 0, 0]
+rejected minimum-tie
+assertion `left == right` failed: 8000000000000000	0	0000000000000000	0	0000000000000000 lane 0
+  left: [9223372036854775808, 13830554455654793216, 0, 0]
+ right: [0, 13830554455654793216, 0, 0]
+rejected unordered-adjustment
+assertion `left == right` failed: fff8000000001234	1	7ff8000000000000	0	fff8000000001234 lane 0
+  left: [9221120237041090560, 13830554455654793216, 0, 0]
+ right: [18444492273895871028, 13830554455654793216, 0, 0]
+rejected positive-only
+assertion `left == right` failed: 4000000000000000	0	7ff8000000000000	1	0000000000000000 lane 0 force false
+  left: Status(331)
+ right: Status(418)
+rejected inclusive-benefit
+assertion `left == right` failed: 8000000000000000	0	0000000000000000	0	0000000000000000 lane 0 force false
+  left: Status(418)
+ right: Status(331)

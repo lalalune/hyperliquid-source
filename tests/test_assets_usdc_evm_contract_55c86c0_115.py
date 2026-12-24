@@ -27,18 +27,22 @@ class UsdcEvmContract115(unittest.TestCase):
         off = text["offset"] + START - text["address"]
         native = node[off:off + END - START]
         body = blob[rec["source_offset"]:rec["source_offset"] + rec["source_length"]]
-        self.assertEqual((len(native), len(body)), (1439, 1517))
+        self.assertEqual((len(native), len(body)), (1439, 1450))
         self.assertEqual(hashlib.sha256(native).hexdigest(), rec["target_body_sha256"])
         self.assertEqual(hashlib.sha256(body).hexdigest(), rec["source_body_sha256"])
-        self.assertEqual((rec["target_frame"], rec["built_frame"]), ("0xa8", "0xb8"))
+        bad = bytearray(body)
+        bad[0] ^= 1
+        self.assertNotEqual(hashlib.sha256(bad).hexdigest(), rec["source_body_sha256"])
+        self.assertNotIn("registry+", (PACKET / "harness/Cargo.lock").read_text())
+        self.assertEqual((rec["target_frame"], rec["built_frame"]), ("0xa8", "0x98"))
         masked = rec["instruction_alignment"]["registers_masked"]
-        self.assertEqual((masked["target_instructions"], masked["equal_instructions"]), (312, 217))
+        self.assertEqual((masked["target_instructions"], masked["equal_instructions"]), (312, 231))
         self.assertEqual(rec["raw_equal_bytes"], sum(x == y for x, y in zip(body, native)))
         for s in (b"Address is already used as EVM contract", b"must unset usdc evm contract first",
                   b"unable to unset usdc evm contract", b"l1/src/spot_meta.rs"):
             self.assertIn(s, node)
         log = (PACKET / "offline.log").read_text()
-        self.assertIn("built 1517 frame 0xb8", log)
+        self.assertIn("built 1450 frame 0x98", log)
         self.assertIn(rec["source_body_sha256"], log)
         windows = {w["id"]: w for w in byte_progress.load_registry(REPO)["windows"]}
         w = windows[WID]

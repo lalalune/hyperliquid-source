@@ -303,6 +303,114 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-evm-account-put-38c2a40",
+   "label": "store one account and its code in the EVM state (0x38c2a40)",
+   "component": "evm",
+   "target": "node115",
+   "start": 59517504,
+   "end": 59518457,
+   "target_body_sha256": "3e3838dfbc1151828d8a64eacedb09582f96fe520956c263736fc686d623ace4",
+   "source": {
+    "path": "research/work-items/RE-011-node115-evm-account-put/body.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 953,
+    "body_sha256": "55ebfaa5555fc62f54a8a266f8e391fa02c1053b6fedd6211fe320fe9eedbd52"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO object, relocation fields bound to #115 destinations",
+   "evidence": "research/work-items/RE-011-node115-evm-account-put/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-node115-evm-account-put/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-evm-filtered-rows-3d6bc30",
+   "label": "collect the rows of a hybrid map into a vector (0x3d6bc30)",
+   "component": "evm",
+   "target": "node115",
+   "start": 64404528,
+   "end": 64405642,
+   "target_body_sha256": "d3fdec4e174ef5d5062f7ba88667805a3aaead477e0ffc7054506ac69b4ede04",
+   "source": {
+    "path": "research/work-items/RE-011-node115-evm-row-collectors/body.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1114,
+    "body_sha256": "6b94f62836fd2b4a455bf38c23ee2aae3bf54f68b8070258b495356cd716d085"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO object, relocation fields bound to #115 destinations",
+   "evidence": "research/work-items/RE-011-node115-evm-row-collectors/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-node115-evm-row-collectors/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-evm-stamped-rows-3d6ff90",
+   "label": "collect the rows of a hybrid map into a vector (0x3d6ff90)",
+   "component": "evm",
+   "target": "node115",
+   "start": 64421776,
+   "end": 64422997,
+   "target_body_sha256": "d3e4cc43fee621e49795f9b65c15ba7695ba576693f8b9341b5ab4ae725cbc1d",
+   "source": {
+    "path": "research/work-items/RE-011-node115-evm-row-collectors/body.bin",
+    "encoding": "binary",
+    "offset": 1114,
+    "length": 1221,
+    "body_sha256": "7e8bbd3e2e1dd738733dd9f9282d89b4b29d35c62b7c60180c78295785de28f1"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO object, relocation fields bound to #115 destinations",
+   "evidence": "research/work-items/RE-011-node115-evm-row-collectors/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-node115-evm-row-collectors/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-evm-block-json-4212d60",
+   "label": "StrRead JSON EvmBlock, second copy (0x4212d60)",
+   "component": "evm",
+   "target": "node115",
+   "start": 69283168,
+   "end": 69284188,
+   "target_body_sha256": "a496f93a73e6e579babb294bbd907d576e32ff3d130dfe8d8548df6d10b81268",
+   "source": {
+    "path": "research/work-items/RE-011-node115-evm-block-json-4212d60/body.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1020,
+    "body_sha256": "2cda6f4307b1ec7c72df53089b1753583aff62766d2ffc21946b00c1d431a29a"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE; rustc 1.95.0 ThinLTO object, relocation fields bound to #115 destinations",
+   "evidence": "research/work-items/RE-011-node115-evm-block-json-4212d60/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-node115-evm-block-json-4212d60/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
   }
  ]
 }
