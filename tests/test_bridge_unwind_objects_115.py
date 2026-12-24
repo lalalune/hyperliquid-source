@@ -26,10 +26,10 @@ class BridgeUnwindObjects115(unittest.TestCase):
 
     def test_counts(self):
         rows = json.loads((PACKET / "records.json").read_text())["records"]
-        self.assertEqual(len(rows), 376)
-        self.assertEqual(len({r["window"] for r in rows}), 376)
+        self.assertEqual(len(rows), 396)
+        self.assertEqual(len({r["window"] for r in rows}), 396)
         new = [r for r in rows if r["re002_bulk"] is None]
-        self.assertEqual((len(new), sum(r["size"] for r in new)), (144, 230326))
+        self.assertEqual((len(new), sum(r["size"] for r in new)), (158, 239576))
         self.assertTrue(all(all(r["equal"].values()) and not r["object"] for r in rows))
         odd = next(r for r in rows if r["start"] == "0x3f0e670")
         self.assertEqual(odd["objdir"], "deposit-decision-unwinding-callee")
