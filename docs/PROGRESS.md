@@ -12,7 +12,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Serialization fork](COMPONENTS.md#serialization) | 4/4 | 100% | 101,429 | 192 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 103,072 | 131 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 140,357 | 244 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 330,501 | 730 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 332,947 | 732 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 524,829 | 779 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 1,050,210 | 2,372 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 4,690,337 | 4,600 |
@@ -48,15 +48,15 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 2/23 | 8.70% |
-| Target .text bytes compared | 75,966,238/83,719,936 | 90.73853% |
-| Target .text bytes raw-equal | 72,661,862/83,719,936 | 86.79159% |
-| Target .text bytes relocation-qualified | 75,881,735/83,719,936 | 90.63759% |
+| Target .text bytes compared | 75,968,684/83,719,936 | 90.74145% |
+| Target .text bytes raw-equal | 72,664,120/83,719,936 | 86.79429% |
+| Target .text bytes relocation-qualified | 75,884,181/83,719,936 | 90.64051% |
 | Non-.text file-backed bytes compared | 15,433,056/22,176,096 | 69.59321% |
 | Non-.text file-backed bytes raw-equal | 15,433,056/22,176,096 | 69.59321% |
-| Whole-ELF bytes compared | 91,399,294/105,896,032 | 86.31040% |
-| Whole-ELF bytes raw-equal | 88,094,918/105,896,032 | 83.19001% |
-| First-party .text bytes compared | 23,291,015/83,719,936 | 27.82015% |
-| Indexed unwind starts with a comparison window at the same address | 132,794/135,313 | 98.13839% |
+| Whole-ELF bytes compared | 91,401,740/105,896,032 | 86.31271% |
+| Whole-ELF bytes raw-equal | 88,097,176/105,896,032 | 83.19214% |
+| First-party .text bytes compared | 23,293,461/83,719,936 | 27.82308% |
+| Indexed unwind starts with a comparison window at the same address | 132,796/135,313 | 98.13987% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 402/402 | 100.00% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 15,426/15,554 | 99.18% |
@@ -181,11 +181,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 75,966,238/83,719,936 bytes (90.73853%). Raw-equal positions: 72,661,862/83,719,936 (86.79159%). Whole ELF reproduced: no.
+Compared .text: 75,968,684/83,719,936 bytes (90.74145%). Raw-equal positions: 72,664,120/83,719,936 (86.79429%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 15,433,056/22,176,096 bytes (69.59321%). Raw-equal positions: 15,433,056/22,176,096 (69.59321%).
 
-Of 135,313 node #115 unwind-index entries, 132,794 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 132,796 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -127782,6 +127782,8 @@ Of 135,313 node #115 unwind-index entries, 132,794 start at the address of a com
 | [derived Deserialize visit_seq of VisorTimeLock (time, 32-byte hash, two bools) over a byte sequence of rmp-serde (0x4847fc0)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave7/records.json) | `0x4847fc0..0x4848351` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 859/913 (94.09%) |
 | [Debug::fmt for &L1Map with 24-byte rows (layout representatives) (0x4d9a8d0)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave7/records.json) | `0x4d9a8d0..0x4d9aa18` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 305/328 (92.99%) |
 | [Consensus pending ancestor walk and transaction set (0x2e20b00)](../research/work-items/RE-008-node115-c3926-ancestor-walk-match/records.json) | `0x2e20b00..0x2e210ef` | first-party clean-room rebuild | 1,455/1,519 (95.79%) |
+| [Consensus admission: count and start a consensus connection (0x29f7280)](../research/work-items/RE-008-node115-c3926-connection-admission/records.json) | `0x29f7280..0x29f7780` | first-party clean-room rebuild | 1,178/1,280 (92.03%) |
+| [Consensus admission: count and start an external transaction connection (0x29f7780)](../research/work-items/RE-008-node115-c3926-connection-admission/records.json) | `0x29f7780..0x29f7c0e` | first-party clean-room rebuild | 1,080/1,166 (92.62%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
