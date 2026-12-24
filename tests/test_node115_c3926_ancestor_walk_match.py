@@ -11,6 +11,7 @@ SHARD = ROOT/'research/byte-windows/consensus-3926-dec24.json'
 NODE = ROOT/'artifacts/node/115/hl-node'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 WALK, SIZE = 0x2e20b00, 1519
+WINDOW = 'node115-consensus-ancestor-walk-2e20b00'
 
 
 def sha(b):
@@ -44,7 +45,7 @@ class AncestorWalkMatch(unittest.TestCase):
         self.assertEqual(sha(blob), SHA)
         body = text_bytes(blob, WALK, SIZE)
         self.assertEqual(body.hex(), self.row['target'])
-        (window,) = self.shard['windows']
+        (window,) = [w for w in self.shard['windows'] if w['id'] == WINDOW]
         self.assertEqual((window['start'], window['end']), (WALK, WALK + SIZE))
         self.assertEqual(window['target_body_sha256'], sha(body))
 
@@ -69,7 +70,7 @@ class AncestorWalkMatch(unittest.TestCase):
             self.assertNotEqual(bytes(mutant), target)
 
     def test_window_mask_matches_rela(self):
-        (window,) = self.shard['windows']
+        (window,) = [w for w in self.shard['windows'] if w['id'] == WINDOW]
         self.assertNotIn('comparison_mode', window)
         self.assertEqual(window['relocations']['pointer'], ['walk_relocations'])
         mask = [(r['offset'], r['kind'], r['addend']) for r in self.records['walk_relocations']]

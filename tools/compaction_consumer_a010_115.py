@@ -311,7 +311,9 @@ def metric_values(level, elem_count, flagged_count, s_value, dense,
         6: u64_to_double(f["f10"]) * K2_30,
         7: u64_to_double(f["f18"]) * K2_30,
         8: u64_to_double(f["f28"]) * K2_30,
-        9: u64_to_double((f["f28"] - f["f18"]) & MASK64) * K2_30,
+        # 0x5ef184b..0x5ef1875: sub %r15,%r13; cvtsi2sd %r13,%xmm0 has no
+        # sign test or high-bit fixup, so this difference is signed.
+        9: float(s64(f["f28"] - f["f18"])) * K2_30,
         10: u64_to_double(f["f38"]) * K2_30,
         11: ratio,
         12: div_double(u64_to_double(rdx_total) * K2_20, base),
