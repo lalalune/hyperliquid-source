@@ -39,11 +39,60 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def _pinned(name, expected):
+    # MASK is the qword width model() reads capacity/head/length at,
+    # FORMS the recorded instruction forms decode() matches, START/END
+    # the routine extent those forms must span, and CALLER the recorded
+    # call site: rebound or deleted, another width, form table or extent
+    # passed as the recorded ring offset.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('CALLER', 0x3d6ecb8)
+    _pinned('MASK', 0xffffffffffffffff)
+    _pinned('FORMS', [('488b4f18', 'mov rcx,[rdi+0x18]'),
+         ('4885c9', 'test rcx,rcx'),
+         ('7429', 'je 0x4551502'),
+         ('488b37', 'mov rsi,[rdi]'),
+         ('488b7f10', 'mov rdi,[rdi+0x10]'),
+         ('31c0', 'xor eax,eax'),
+         ('4839f7', 'cmp rdi,rsi'),
+         ('4889f2', 'mov rdx,rsi'),
+         ('480f42d0', 'cmovb rdx,rax'),
+         ('4829fa', 'sub rdx,rdi'),
+         ('4801f2', 'add rdx,rsi'),
+         ('4839ca', 'cmp rdx,rcx'),
+         ('722b', 'jb 0x4551522'),
+         ('4883f901', 'cmp rcx,1'),
+         ('750d', 'jne 0x455150a'),
+         ('31d2', 'xor edx,edx'),
+         ('31c0', 'xor eax,eax'),
+         ('c3', 'ret'),
+         ('b801000000', 'mov eax,1'),
+         ('31d2', 'xor edx,edx'),
+         ('c3', 'ret'),
+         ('31c0', 'xor eax,eax'),
+         ('31d2', 'xor edx,edx'),
+         ('6690', 'nop'),
+         ('4889ce', 'mov rsi,rcx'),
+         ('48d1ee', 'shr rsi,1'),
+         ('4801f2', 'add rdx,rsi'),
+         ('4829f1', 'sub rcx,rsi'),
+         ('4883f901', 'cmp rcx,1'),
+         ('77ee', 'ja 0x4551510'),
+         ('c3', 'ret')])
+    _pinned('START', 0x45514d0)
+    _pinned('END', 0x4551523)
+
 def model(capacity, head, length):
     """Raw register result for valid u64 input words, with wrapping arithmetic."""
     # Exact ints only: an int subclass can override __and__ so the qword
     # masking below reads a different word than the one spelled, aliasing
     # another (capacity, head, length) triple's register result.
+    _pinned_constants()
     if any(type(x) is not int for x in (capacity, head, length)):
         raise ValueError('inputs must be u64')
     # All three inputs are qword fields/registers (mov rcx,[rdi+0x18],
@@ -56,6 +105,7 @@ def model(capacity, head, length):
 
 
 def decode(body):
+    _pinned_constants()
     rows, pos = [], 0
     for raw, mnemonic in FORMS:
         code = bytes.fromhex(raw)
