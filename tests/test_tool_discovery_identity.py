@@ -114,6 +114,21 @@ class ProbeIdentityTests(unittest.TestCase):
             self.assertTrue(probe('llvm-objdump', [str(llvm), '--version'])['available'])
             fake = echo_tool(directory, 'llvm-objdump', 'LLVM (http://llvm.org/):')
             self.assertFalse(probe('llvm-objdump', [str(fake), '--version'])['available'])
+            # Debian/Ubuntu llvm-objdump brands its banner like Apple/Homebrew:
+            # the distro name precedes `LLVM version`, with no llvm.org line.
+            for banner in ('Ubuntu LLVM version 18.1.3',
+                           'Debian LLVM version 17.0.6'):
+                distro = echo_tool(directory, 'llvm-objdump', banner,
+                                   '  Optimized build.')
+                result = probe('llvm-objdump', [str(distro), '--version'])
+                self.assertTrue(result['available'], banner)
+                self.assertEqual(result['version'], banner)
+            for banner in ('Banana LLVM version 18.1.3',
+                           'Ubuntu LLVM version banana'):
+                impostor = echo_tool(directory, 'llvm-objdump', banner)
+                self.assertFalse(
+                    probe('llvm-objdump', [str(impostor), '--version'])['available'],
+                    banner)
 
     def test_rustup_must_answer_as_the_requested_rustc(self):
         with tempfile.TemporaryDirectory() as directory:

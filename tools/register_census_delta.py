@@ -225,14 +225,29 @@ def register(packet):
         if widest is None or w["end"] > widest["end"]:
             widest = w
 
-    # Everything is validated; only now write, shards first as before.
-    for shard_path, doc, rows in shard_docs:
-        if len(rows) != len(doc["windows"]):
-            doc["windows"] = rows
-            shard_path.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    # Serialize every payload before writing any file, as
+    # byte_windows_io.replace_windows does: a delta value JSON cannot
+    # spell (a set, bytes, ...) or a non-finite float -- which the
+    # default encoder writes as the invalid JSON tokens NaN/Infinity
+    # that byte_progress.load_registry refuses -- must refuse the whole
+    # registration, not leave earlier shards rewritten while the index
+    # still describes the old registry.
     registry["windows"] = kept + added
     registry.setdefault("evidence_sha256", {}).update(delta_evidence)
-    path.write_text(json.dumps(registry, separators=(",", ":")) + "\n")
+    payloads = []
+    try:
+        for shard_path, doc, rows in shard_docs:
+            if len(rows) != len(doc["windows"]):
+                doc["windows"] = rows
+                payloads.append((shard_path, json.dumps(
+                    doc, separators=(",", ":"), allow_nan=False) + "\n"))
+        payloads.append((path, json.dumps(
+            registry, separators=(",", ":"), allow_nan=False) + "\n"))
+    except (TypeError, ValueError) as error:
+        _fail("census delta is not JSON-serializable registry data: %s"
+              % error)
+    for target, payload in payloads:
+        target.write_text(payload)
     # The packet may be given by an absolute path outside the repository;
     # registration has already succeeded by here, so reporting it must not
     # fail (and block any following packets) on the display path.

@@ -386,15 +386,18 @@ class Index38:
         while pos < len(chain) and comparator(chain[pos], key) < 0:
             pos += 1
         chain.insert(pos, key)
-        if len(chain) > self.capacity:
-            # Rehash: advance the thread seed, grow the arrays.
-            seed = self.thread_seed.pointer()
-            seed, new_size = advance_seed(seed, self.step, self.count)
-            self.thread_seed.store(seed)
-            if self.capacity < new_size:
-                self.capacity = new_size
-            # 0x605f590: mov %r12d,0x30(%rbx) writes the new height unconditionally.
-            self.size_marker = new_size
+        # Every path of 0x605f340 reaches the seed call at 0x605f4bc: the
+        # scan exit (0x605f425), the +0x30 <= 1 exit (0x605f456) and both
+        # tail-fill exits (0x605f4b1/0x605f4b8, 0x605f6d0). No chain length
+        # is tested, so each insert advances the seed and draws a height.
+        seed = self.thread_seed.pointer()
+        seed, new_size = advance_seed(seed, self.step, self.count)
+        self.thread_seed.store(seed)
+        # 0x605f530..0x605f533: cmp %r12d,%eax; jl grows +0x20 only.
+        if self.capacity < new_size:
+            self.capacity = new_size
+        # 0x605f590: mov %r12d,0x30(%rbx) writes the new height unconditionally.
+        self.size_marker = new_size
         return bucket
 
 

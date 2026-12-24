@@ -161,7 +161,10 @@ class Arena115:
         dispose = _hook(hooks, "dispose")
         tmp = None
         try:
-            tmp = build_string(errno())
+            # 0x605d8c5: mov (%rax),%esi loads a 32-bit dword errno before
+            # calling 0x61d1f30 (build_string).
+            err_val = _exact(errno(), "errno") & 0xFFFFFFFF
+            tmp = build_string(err_val)
             data = _slot(tmp, "data")
             is_sso = _slot(tmp, "is_sso")
             # The temp is a basic_string: its data is exact text

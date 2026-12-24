@@ -25,7 +25,9 @@ _VERSION_PATTERNS = {
     'gpg': r'gpg \(GnuPG[^)]*\) \d+\.\d+',
     'rg': r'ripgrep \d+\.\d+\.\d+\b',
     'java': r'(?:openjdk|java) version "\d',
-    'llvm-objdump': r'(?:Apple |Homebrew )?LLVM version \d+',
+    # Debian/Ubuntu builds brand the banner the same way Apple/Homebrew do:
+    # `Ubuntu LLVM version 18.1.3`, `Debian LLVM version 17.0.6`.
+    'llvm-objdump': r'(?:Apple |Homebrew |Ubuntu |Debian )?LLVM version \d+',
 }
 _GNU_VERSION = r'\ufffd*\s*GNU {name}(?: \(GNU Binutils[^)]*\))? \d+\.\d+'
 

@@ -250,7 +250,19 @@ def main():
             & model.MASK64
     words0 = {}
     model.bloom_insert(words0, 0x1000, 0, b"hello")
-    check(words0 == {}, "bloom zero probes sets nothing")
+    # The probe loop is bottom-tested (0x5f0eed9 enters the body,
+    # 0x5f0ef17 cmp 0x4(%rbp),%esi / jb repeats it), so a zero
+    # count still sets probe 0's two bits.
+    words1 = {}
+    model.bloom_insert(words1, 0x1000, 1, b"hello")
+    check(len(words1) == 1, "bloom one probe sets one word")
+    check(words0 == words1, "bloom zero probes still runs probe 0")
+    # The count is the dword at +0x4: bits above 31 never read.
+    for wide, low in ((1 << 32, 1), ((1 << 32) + 3, 3)):
+        got, want = {}, {}
+        model.bloom_insert(got, 0x1000, wide, b"hello")
+        model.bloom_insert(want, 0x1000, low, b"hello")
+        check(got == want, "bloom probe count %#x reads as a dword" % wide)
 
     # Min-install (0x5f0ec22 / 0x5f0f188). Block A installs
     # rbx when (old-1) >= rbx; block B, gated on C20 being
@@ -408,9 +420,30 @@ def main():
           owner["a68"] == model.key_total(b"key", b"val", 8),
           "flag 0 updates the owner counters")
     check(owner["a78"] == 0, "owner a78 not bumped for type 3")
-    check(owner["c18"] == 42 and
-          owner["c20"] == model.C20_SENTINEL,
+    # 0x5f0f1a0..0x5f0f1b0: +0xc20 still holds the sentinel, so
+    # the flag==0 first install copies the key-part there too.
+    check(owner["c18"] == 42 and owner["c20"] == 42,
           "end-to-end first install of the keypart")
+    # The two paths install differently. flag==0 tests +0xc18 for
+    # zero (0x5f0ef3a/0x5f0ef3d) and otherwise leaves both fields
+    # alone; flag!=0 runs the CAS loops (0x5f0ec22..0x5f0ec64),
+    # which lower +0xc18 and never write +0xc20.
+    sentinel = model.C20_SENTINEL
+    for flag, before, keypart, after in (
+            (0, (100, 100), 42, (100, 100)),
+            (0, (0, 7), 42, (42, 7)),
+            (0, (0, sentinel), 0, (0, 0)),
+            (1, (0, sentinel), 42, (42, sentinel)),
+            (1, (100, sentinel), 42, (42, sentinel)),
+            (1, (1, sentinel), 0, (0, sentinel))):
+        owner_m = model.fresh_owner()
+        owner_m["products"][0xA50] = canonical_product()
+        owner_m["c18"], owner_m["c20"] = before
+        model.record_insert(
+            owner_m, bytearray(16),
+            **insert_args(flag=flag, context=object(), keypart=keypart))
+        check((owner_m["c18"], owner_m["c20"]) == after,
+              "flag %d install of %d over %r" % (flag, keypart, before))
 
     # End to end, flag 1: the caller counters move and the
     # owner counter fields do not.
@@ -471,6 +504,29 @@ def main():
         model.record_insert(owner, out, **insert_args(typ=typ))
         check(owner["a78"] == want,
               "owner a78 for type %#x" % typ)
+
+    # Type and flag are byte operands: cmp $0xf,%r15b (0x5f0e971,
+    # 0x5f0ef4b), cmp $0x14,%r15b (0x5f0ee31) and cmpb
+    # $0x0,0x48(%rsp) (0x5f0eaae) never see the bits above 7.
+    for typ, want in ((0x100, 1), (0x107, 1), (0x114, 1),
+                      (0x103, 0), (-1, 0)):
+        owner = model.fresh_owner()
+        owner["products"][0xA50] = canonical_product()
+        model.record_insert(owner, bytearray(16), **insert_args(typ=typ))
+        check(owner["a78"] == want,
+              "owner a78 reads type %#x as a byte" % typ)
+    owner = model.fresh_owner()
+    owner["products"][0xA58] = canonical_product()
+    events = model.record_insert(
+        owner, bytearray(16), **insert_args(typ=0x10F))[2]
+    check("shared_install" in events and "once_resolver" not in events,
+          "type 0x10f picks +0xa58 and the table tail")
+    owner = model.fresh_owner()
+    owner["products"][0xA50] = canonical_product()
+    events = model.record_insert(
+        owner, bytearray(16), **insert_args(flag=0x100))[2]
+    check("direct:0x8" in events and owner["a70"] == 1,
+          "flag 0x100 takes the flag==0 path")
 
     # End to end, type 0xf installs the shared_ptr table.
     owner = model.fresh_owner(table_bits=1)

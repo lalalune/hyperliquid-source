@@ -301,10 +301,11 @@ class ArenaAllocator:
 # --- Pinned functions -------------------------------------------------------
 
 def huge_align(value):
-    """0x605cfa0: value clamped to 0x1000..0x80000000 and
-    rounded up to a 16-byte boundary. The upper bound is
-    0x1000 + 0x7ffff000, added to rax at 0x605cfb8 before
-    the compare and return."""
+    """0x605cfa0: unsigned 64-bit value clamped to 0x1000..0x80000000
+    (ja at 0x605cfb0, jae at 0x605cfc1) and rounded up to a 16-byte
+    boundary. The upper bound is 0x1000 + 0x7ffff000, added to rax at
+    0x605cfb8 before the compare and return."""
+    value = value & 0xFFFFFFFFFFFFFFFF
     if value <= 0x1000:
         return 0x1000
     if value >= 0x1000 + 0x7FFFF000:
@@ -333,10 +334,12 @@ def shard_bits(hardware_concurrency):
 
 
 def arena_block_size(rsi):
-    """0x605e010: rsi/8, capped at 0x20000 when rsi >= 0x100000."""
+    """0x605e010: unsigned 64-bit shr $3 (0x605e03e), capped at 0x20000
+    when u64(rsi) >= 0x100000 (cmp + cmovae at 0x605e042..0x605e051)."""
+    rsi = rsi & 0xFFFFFFFFFFFFFFFF
     if rsi >= ARENA_BLOCK_CAP_INPUT:
         return ARENA_BLOCK_CAP
-    return rsi // 8
+    return rsi >> 3
 
 
 def arena_init(mem, arena, rsi, rdx, rcx, hardware_concurrency):
@@ -416,10 +419,11 @@ def arena_subinit(mem, sub, rsi, rdx, rcx):
     mem.write_qword(sub + 0x8C0, sub + EMBEDDED_ALIGNED_OFF)
     mem.write_qword(sub + 0x8C8, sub + 0x10)
     mem.write_qword(sub + 0x8D0, ARENA_STAT_VALUE)
-    if 0 < rcx < aligned:
-        rounded = round_up_to(aligned, rcx)
+    rcx_u64 = rcx & 0xFFFFFFFFFFFFFFFF
+    if 0 < rcx_u64 < aligned:
+        rounded = round_up_to(aligned, rcx_u64)
     else:
-        rounded = rcx
+        rounded = rcx_u64
     mem.write_qword(sub + 0x8D8, rounded)
     mem.write_qword(sub + 0x8E0, ARENA_STAT_VALUE)
     mem.write_qword(sub + 0x8E8, rdx)

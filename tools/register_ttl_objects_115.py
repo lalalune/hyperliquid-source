@@ -369,8 +369,9 @@ class PatternEntry:
         query must start with the pattern, every element must
         match in sequence, and the tail is decided by the last
         element's mode (2: reach the end; 3/4: remainder after
-        an optional '-' is digits / dotted digits with at least
-        one digit; other modes accept)."""
+        an optional '-' is digits / digits with at most one '.'
+        and at least one digit; 1: a non-empty remainder; 0:
+        accept)."""
         if not self.elements:
             return name == self.pattern
         if not name.startswith(self.pattern):
@@ -392,14 +393,20 @@ class PatternEntry:
         last_mode = self.elements[-1][1]
         if last_mode == 2:
             return tail == ""
+        # 0x61f85a8..0x61f85b2: with the query exhausted, every
+        # mode other than 0 fails (mode 1 included).
+        if last_mode != 0 and pos >= len(name):
+            return False
         if last_mode in (3, 4):
             if tail.startswith("-"):
                 tail = tail[1:]
             if last_mode == 3:
                 return tail.isascii() and tail.isdigit() and len(tail) > 0
-            parts = tail.split(".")
-            return (len(parts) > 0
-                    and all(p.isascii() and p.isdigit() and p for p in parts))
+            # 0x61f8640..0x61f866e: a second '.' fails, any other
+            # byte must be a digit, and at least one digit is
+            # needed; the '.' may lead or trail.
+            digits = tail.replace(".", "", 1)
+            return digits.isascii() and digits.isdigit()
         return True
 
 

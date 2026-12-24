@@ -83,8 +83,7 @@ def _double(value, name="value"):
         return float(value)
     except OverflowError:
         # An int too wide for a double has no native spelling;
-        # refuse it like the non-finite percentiles below instead
-        # of leaking a raw OverflowError.
+        # refuse it instead of leaking a raw OverflowError.
         raise ValueError("%s must be a finite number" % name) from None
 
 
@@ -265,9 +264,11 @@ class Histogram:
         the result to [min, max]. An empty bucket contributes its
         lower boundary; running past the last bucket returns max.
         """
+        # The routine never checks xmm0: an unordered comisd/jae at
+        # 0x606b2a9 is not taken, so a NaN threshold runs off the
+        # last bucket and returns max (0x606b388), as +inf does;
+        # -inf stops at the first bucket and clamps to min.
         pct = _double(pct, "percentile")
-        if not math.isfinite(pct):
-            raise ValueError("percentile must be finite")
         threshold = u64_to_f64(self.count) * (pct / PCT_DIVISOR)
         # Snapshot bucket qwords once so cumulative and the
         # divisor read the same values.
