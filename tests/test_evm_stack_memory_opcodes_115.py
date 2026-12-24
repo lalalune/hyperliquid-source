@@ -425,5 +425,62 @@ class Surrogate1215Test(unittest.TestCase):
         with self.assertRaises(SystemExit) as _help:
             t.main(['--help'])
         self.assertEqual(_help.exception.code, 0)
+
+def _pinned_constants_refused_1115():
+    # COUNTS rebound returned substituted case counts, ENV rebound read
+    # environment values from other slots, TABLES/expand/panic constants
+    # rebound attested other handler sites, model bases/sizes rebound
+    # shifted the reconstruction, MUTANTS/SWAPS/CORRUPT_OPS rebound
+    # changed the control plan; any name deleted crashed raw. The names
+    # could be rebound or deleted unchecked.
+    import evm_stack_memory_opcodes_115 as mod
+    names = ('TABLES', 'EXPAND_TARGET', 'PANIC_A', 'PANIC_B',
+             'EXPAND_LIMIT', 'EXPAND_FAIL', 'STACK_BYTES', 'BUFSZ',
+             'INTERP', 'HOST', 'STK', 'CODE', 'ANA', 'BITMAP', 'MEMOBJ',
+             'MEMBUF', 'ENV', 'STATUS_ONLY', 'MSG', 'MSG_C', 'COUNTS',
+             'CORRUPT_OPS', 'SWAPS', 'MUTANTS')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.count_for(0x51)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.ENV = {}
+        try:
+            refused()
+        finally:
+            mod.ENV = saved['ENV']
+        del mod.COUNTS
+        try:
+            refused()
+        finally:
+            mod.COUNTS = saved['COUNTS']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.words_for(33) == 2
+    assert mod.words_for(32) == 1
+    assert mod.limbs_ok((1 << 64) - 1) is True
+    assert mod.limbs_ok(1 << 64) is False
+    assert mod.count_for(0x51) == 250
+    assert mod.count_for(0x56) == 180
+    assert mod.TABLES[0] == ('B1', 0x6485ef8)
+    assert mod.ENV[0x30][0] == 'ADDRESS'
+    assert mod.STACK_BYTES == 32768
+
+
+class PinnedConstantsRefused1115(unittest.TestCase):
+    def test_pinned_constants_refused_1115(self):
+        _pinned_constants_refused_1115()
+
 if __name__ == "__main__":
     unittest.main()
