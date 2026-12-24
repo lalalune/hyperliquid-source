@@ -48,3 +48,25 @@ fn eth_call_accepts_eip1898_block_hash_object() {
     assert!(body.contains(r#""error""#), "got {body}");
     assert!(body.contains("unknown block hash"), "got {body}");
 }
+
+#[test]
+fn eth_call_eip1898_block_number_object_and_null_require_canonical() {
+    let mut srv = server();
+    // {"blockNumber":"0x1"} object arm resolves like the string arm.
+    let req = format!(
+        r#"{{"jsonrpc":"2.0","id":3,"method":"eth_call","params":[{{"to":"0x{}"}},{{"blockNumber":"0x1"}}]}}"#,
+        "22".repeat(20)
+    );
+    let (status, body) = srv.handle_http_body(req.as_bytes());
+    assert_eq!(status, 200);
+    assert!(body.contains(r#""result":"0x""#), "got {body}");
+
+    // requireCanonical: null is not a boolean -> -32602, not silently false.
+    let hash = format!("0x{}", "b1".repeat(32));
+    let req = format!(
+        r#"{{"jsonrpc":"2.0","id":4,"method":"eth_call","params":[{{"to":"0x{}"}},{{"blockHash":"{hash}","requireCanonical":null}}]}}"#,
+        "22".repeat(20)
+    );
+    let (_, body) = srv.handle_http_body(req.as_bytes());
+    assert!(body.contains("-32602"), "got {body}");
+}
