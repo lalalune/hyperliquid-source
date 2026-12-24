@@ -18,7 +18,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 4,690,337 | 4,600 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 703,437 | 704 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 1,936,863 | 1,141 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 2,031,972 | 1,618 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 2,036,038 | 1,620 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 735,411 | 951 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 1,014,897 | 980 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 435,432 | 416 |
@@ -48,15 +48,15 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 2/23 | 8.70% |
-| Target .text bytes compared | 75,931,067/83,719,936 | 90.69652% |
-| Target .text bytes raw-equal | 72,630,114/83,719,936 | 86.75367% |
+| Target .text bytes compared | 75,935,133/83,719,936 | 90.70137% |
+| Target .text bytes raw-equal | 72,634,052/83,719,936 | 86.75837% |
 | Target .text bytes relocation-qualified | 75,856,406/83,719,936 | 90.60734% |
 | Non-.text file-backed bytes compared | 13,201,225/22,176,096 | 59.52908% |
 | Non-.text file-backed bytes raw-equal | 13,201,225/22,176,096 | 59.52908% |
-| Whole-ELF bytes compared | 89,132,292/105,896,032 | 84.16962% |
-| Whole-ELF bytes raw-equal | 85,831,339/105,896,032 | 81.05246% |
-| First-party .text bytes compared | 23,268,453/83,719,936 | 27.79320% |
-| Indexed unwind starts with a comparison window at the same address | 132,742/135,313 | 98.09996% |
+| Whole-ELF bytes compared | 89,136,358/105,896,032 | 84.17346% |
+| Whole-ELF bytes raw-equal | 85,835,277/105,896,032 | 81.05618% |
+| First-party .text bytes compared | 23,272,519/83,719,936 | 27.79806% |
+| Indexed unwind starts with a comparison window at the same address | 132,744/135,313 | 98.10144% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 402/402 | 100.00% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 15,403/15,531 | 99.18% |
@@ -137,8 +137,6 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: Book (perp): resolve the order a modify names (oid or cloid), check side/reduce-only/parent/time-in-force and return a Terms clone; unequal-extent candidate, partial: build 1696 B vs 1672 B, 331 of 398 instructions equal with registers masked (0x58f9270) | orderbook | 1,672 | 1,696 | Unmatched; no aligned-byte comparison |
 | node115: Book (spot): resolve the order a modify names (oid or cloid), check side/reduce-only/parent/time-in-force and return a Terms clone; unequal-extent candidate, partial: build 1704 B vs 1672 B, 321 of 398 instructions equal with registers masked (0x58f9900) | orderbook | 1,672 | 1,704 | Unmatched; no aligned-byte comparison |
 | node115: serde_core (1.0.229) VecVisitor<Validator>::visit_seq over rmp_serde SeqAccess (20-byte newtype, size hint 0xcccc); unequal-extent candidate, partial: build 756 B vs 778 B, 135 of 182 instructions equal with registers masked (0x58cfdd0) | vendored-crates | 778 | 756 | Unmatched; no aligned-byte comparison |
-| node115: Book (spot): add child order ids to a parent order (skipping ids already listed) and set the parent link of every child; unequal-extent candidate, partial: build 2055 B vs 2033 B, 398 of 465 instructions equal with registers masked (0x58edb20) | orderbook | 2,033 | 2,055 | Unmatched; no aligned-byte comparison |
-| node115: Book (perp): add child order ids to a parent order (skipping ids already listed) and set the parent link of every child; unequal-extent candidate, partial: build 2055 B vs 2033 B, 398 of 465 instructions equal with registers masked (0x58ee320) | orderbook | 2,033 | 2,055 | Unmatched; no aligned-byte comparison |
 | node115: Book (spot): restore the links of an order from its terms: keep children that still exist, rejoin the parent, re-pair a live peer, adopt the children; unequal-extent candidate, partial: build 1329 B vs 1342 B, 234 of 313 instructions equal with registers masked (0x58f87f0) | orderbook | 1,342 | 1,329 | Unmatched; no aligned-byte comparison |
 | node115: Book (perp): restore the links of an order from its terms: keep children that still exist, rejoin the parent, re-pair a live peer, adopt the children; unequal-extent candidate, partial: build 1329 B vs 1342 B, 234 of 313 instructions equal with registers masked (0x58f8d30) | orderbook | 1,342 | 1,329 | Unmatched; no aligned-byte comparison |
 | node115: Orderbook: spot trigger row builder (PURR/USDC or @/# outcome coin, trigger text 0x5a22ef0, children 0x5b83370, kind name); unmatched same-extent candidate, partial, unequal extent: build 1568 B vs 1569 B, 285 of 313 instructions equal with registers masked (0x58ecac0) | orderbook | 1,569 | 1,568 | Unmatched; no aligned-byte comparison |
@@ -192,11 +190,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 75,931,067/83,719,936 bytes (90.69652%). Raw-equal positions: 72,630,114/83,719,936 (86.75367%). Whole ELF reproduced: no.
+Compared .text: 75,935,133/83,719,936 bytes (90.70137%). Raw-equal positions: 72,634,052/83,719,936 (86.75837%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 13,201,225/22,176,096 bytes (59.52908%). Raw-equal positions: 13,201,225/22,176,096 (59.52908%).
 
-Of 135,313 node #115 unwind-index entries, 132,742 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 132,744 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -119645,6 +119643,8 @@ Of 135,313 node #115 unwind-index entries, 132,742 start at the address of a com
 | [TWAP order validation: enabled flag, 5..10080 minutes, size from wire, spot user check, price x size overflow, selection check, per-user open-TWAP limit over all dexes (class-exempt), notional bounds 1e10..5e14, activation (mx_m::validate; state layout ExM; caller 0x556caa0); all non-relocation bytes equal (0x57ca550)](../research/work-items/RE-006-node115-orderbook-p03-twap-validate-57caa40/compiled.json) | `0x57ca550..0x57caa3a` | first-party clean-room rebuild | 1,205/1,258 (95.79%) |
 | [TWAP order validation: enabled flag, 5..10080 minutes, size from wire, spot user check, price x size overflow, selection check, per-user open-TWAP limit over all dexes (class-exempt), notional bounds 1e10..5e14, activation (mx_m::validate; state layout ExM, the copy in the compact-state code whose callees are that copy's own helpers (sz_from_wire 0x29aea00, row lookup 0x2a8a770, activation 0x2c6f290); caller 0x2c2e230; same compiled body as 0x57ca550); all non-relocation bytes equal (0x22e5c90)](../research/work-items/RE-006-node115-orderbook-p03-twap-validate-57caa40/compiled.json) | `0x22e5c90..0x22e617a` | first-party clean-room rebuild | 1,199/1,258 (95.31%) |
 | [Perp TWAP order validation: enabled flag, 5..10080 minutes, perp dex by asset/10000 (ok_or + unwrap), size from wire with sz decimals, HIP-3 order check, oracle price, price x size overflow, selection check, per-user open-TWAP limit (class-exempt), notional at least 1e8 and at most the dex cap, activation (mx_l::validate_perp; state layout ExL; caller 0x556d0b0); all non-relocation bytes equal (0x57caf30)](../research/work-items/RE-006-node115-orderbook-p03-twap-validate-57caa40/compiled.json) | `0x57caf30..0x57cb51e` | first-party clean-room rebuild | 1,426/1,518 (93.94%) |
+| [Book (spot): add child order ids to a parent order (skipping ids already listed) and set the parent link of every child; equal extent, 10 of 2,033 bytes differ (one shl/load pair in the other order on an unwind path), not a match (0x58edb20)](../research/work-items/RE-006-node115-orderbook-p03-link-adopt-58edb20/adopt.json) | `0x58edb20..0x58ee311` | first-party clean-room rebuild | 1,969/2,033 (96.85%) |
+| [Book (perp): add child order ids to a parent order (skipping ids already listed) and set the parent link of every child; equal extent, 10 of 2,033 bytes differ (one shl/load pair in the other order on an unwind path), not a match (0x58ee320)](../research/work-items/RE-006-node115-orderbook-p03-link-adopt-58edb20/adopt.json) | `0x58ee320..0x58eeb11` | first-party clean-room rebuild | 1,969/2,033 (96.85%) |
 | [unmatched same-extent candidate: Orderbook spot mapped/trailing order row builder (tag 2 to 0x58ecac0, trailing trigger price from best +0xd0, condition text 0x5a20e80, kind name), partial: same 1889 B extent, 1459 of 1889 bytes equal raw, 367 of 387 instructions equal with registers masked (0x58eeb20)](../research/work-items/RE-006-node115-orderbook-p03-trailing-row-58eeb20/compiled.json) | `0x58eeb20..0x58ef281` | first-party clean-room rebuild | 1,459/1,889 (77.24%) |
 | [orderbook UntriggeredOrder<M>::serialize for serde_json PrettyFormatter (externally tagged: t = TrailingStop with TrailingStopOrder {a, b, c, r} inlined, s = Trigger calling TriggerOrder 0x449ca10), element writer of the pair-store collect_seq 0x4628bc0 (call at 0x4628f7d) (0x38d0970)](../research/work-items/RE-004-p15-untriggered-order-pretty/records.json) | `0x38d0970..0x38d1247` | independent Rust rebuild | 2,082/2,263 (92.00%) |
 | [orderbook UntriggeredOrder<M>::serialize for serde_json PrettyFormatter (externally tagged: t = TrailingStop with TrailingStopOrder {a, b, c, r} inlined, s = Trigger calling TriggerOrder 0x449ca10), element writer of the pair-store collect_seq 0x4619400 (call at 0x46197bd) (0x38d1250)](../research/work-items/RE-004-p15-untriggered-order-pretty/records.json) | `0x38d1250..0x38d1b27` | independent Rust rebuild | 2,083/2,263 (92.05%) |
