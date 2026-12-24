@@ -78,8 +78,23 @@ def _exact_qword(value, name):
     return value & MASK64
 
 
+def _pinned(name, expected):
+    # MASK64 is the qword width the field load, pointer slots and getter
+    # sums wrap at, and HEADER the sentinel the list walk ends on:
+    # rebound or deleted, another width or sentinel passed as the
+    # recorded getters.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK64', 0xffffffffffffffff)
+    _pinned('HEADER', 'HEADER')
+
 def field_load(record):
     """The 0x5f13420 window: the qword at argument + 0x18."""
+    _pinned_constants()
     _exact_dict(record, "record", {"field_0x18"})
     return _exact_qword(_field(record, "field_0x18", "record"),
                         "field_0x18")
@@ -91,6 +106,7 @@ def list_sum(header, nodes, per_element):
     per_element(payload) stands in for 0x5f0e2d0, called once per node
     with the node's payload pointer; its return is added into the sum.
     """
+    _pinned_constants()
     nodes = _masked_map(nodes, "node address")
     _exact_dict(header, "header", {"first"})
     total = 0
@@ -125,10 +141,12 @@ def list_sum(header, nodes, per_element):
 
 def getter_list_sum(base, header, nodes, per_element):
     """The 0x5eeb490 getter: (stored_value, return_value)."""
+    _pinned_constants()
     return (list_sum(header, nodes, per_element)
             + _exact_qword(base, "base")) & MASK64, 1
 
 
 def getter_field(base, record):
     """The 0x5eeb4d0 getter: (stored_value, return_value)."""
+    _pinned_constants()
     return (field_load(record) + _exact_qword(base, "base")) & MASK64, 1
