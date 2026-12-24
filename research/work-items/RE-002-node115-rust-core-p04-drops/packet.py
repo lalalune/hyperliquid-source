@@ -48,7 +48,11 @@ def build():
 # Closure bodies whose legacy symbol drops the generic arguments: admitted only at the address named here, with the
 # instance written out (harness/src/bin/deq.rs builds it; the row type is a layout-equivalent stand-in).
 GENERIC = "core::ops::function::impls::<impl core::ops::function::FnMut<A> for &mut F>::call_mut"
-NAMES = {0x29dff80: "<&mut cloned::clone_try_fold<Row, (), ControlFlow<NeverShortCircuit<()>>, <Take<ByRefSized<Cloned<"
+NAMES = {0x2aa2510: "drop_in_place of a node startup struct (callers in node startup futures 0x2af0660 / 0x2cbbbe0): a tail value behind 8 bytes of cell state (std Mutex<P> stand-in) dropped first, then Vec<u8> @0x20, a node115-base lock registration @0x140 (Drop through GOT 0x64e1088), two 0x2a8-byte values @0x168/@0x410, Option of a record with a 48-byte-bucket hash table (None in a nanosecond field) @0x38; P = Option<(Arc<_>, Vec<u8>)> (layout stand-ins; harness/src/bin/eng.rs)",
+         0x2c8e280: "drop_in_place of a node startup struct (callers in node startup futures 0x2af0660 / 0x2cbbbe0): a tail value behind 8 bytes of cell state (std Mutex<P> stand-in) dropped first, then Vec<u8> @0x20, a node115-base lock registration @0x140 (Drop through GOT 0x64e1088), two 0x2a8-byte values @0x168/@0x410, Option of a record with a 48-byte-bucket hash table (None in a nanosecond field) @0x38; P = Option<(Arc<_>, Vec<u8>)> (layout stand-ins; harness/src/bin/eng.rs)",
+         0x2aa5eb0: "drop_in_place of a node startup struct (callers in node startup futures 0x2af0660 / 0x2cbbbe0): a tail value behind 8 bytes of cell state (std Mutex<P> stand-in) dropped first, then Vec<u8> @0x20, a node115-base lock registration @0x140 (Drop through GOT 0x64e1088), two 0x2a8-byte values @0x168/@0x410, Option of a record with a 48-byte-bucket hash table (None in a nanosecond field) @0x38; P = (Vec<u8>, Vec<u32>, 56 B, Option<anyhow-style thin error>) (layout stand-ins; harness/src/bin/eng.rs)",
+         0x2c90c60: "drop_in_place of a node startup struct (callers in node startup futures 0x2af0660 / 0x2cbbbe0): a tail value behind 8 bytes of cell state (std Mutex<P> stand-in) dropped first, then Vec<u8> @0x20, a node115-base lock registration @0x140 (Drop through GOT 0x64e1088), two 0x2a8-byte values @0x168/@0x410, Option of a record with a 48-byte-bucket hash table (None in a nanosecond field) @0x38; P = (Vec<u8>, Vec<u32>, 56 B, Option<anyhow-style thin error>) (layout stand-ins; harness/src/bin/eng.rs)",
+         0x29dff80: "<&mut cloned::clone_try_fold<Row, (), ControlFlow<NeverShortCircuit<()>>, <Take<ByRefSized<Cloned<"
          "vec_deque::Iter<Row>>>>>::try_fold::check<..>>::{closure#0} as FnMut>::call_mut, the take path of "
          "<VecDeque<Row> as Clone>::clone (0x24eca10), Row of 0x38 bytes",
          0x29deff0: "<&mut clone_try_fold closure as FnMut>::call_mut, the take path of <VecDeque<Row> as Clone>::clone for a 0x48-byte row (16 bytes, an enum of VecDeque or BTreeMap with 20-byte keys, 24 bytes; layout stand-in in harness/src/bin/ring48.rs)",
@@ -60,7 +64,7 @@ NAMES = {0x29dff80: "<&mut cloned::clone_try_fold<Row, (), ControlFlow<NeverShor
          0x2ca8240: "drop_in_place of an async fn future owning Option<[db_router::Table; 3]>, an Option<axum RouterInner>, a Vec<[u8; 16]> and an Arc<()> (harness/src/bin/tables.rs)",
          0x2a97d80: "drop_in_place of a 0x2b0-byte state struct (layout stand-ins): a k256 SigningKey, three BTreeSets of 20-byte keys, three Arcs and five out-of-line fields (harness/src/bin/cons.rs)",
          0x2c86020: "drop_in_place of a 0x2b0-byte state struct (layout stand-ins): a k256 SigningKey, three BTreeSets of 20-byte keys, three Arcs and five out-of-line fields (harness/src/bin/cons.rs)"}
-FIRST_PARTY = {0x2abfeb0: "node-runtime", 0x2ac4d80: "node-runtime", 0x2ac4e20: "node-runtime", 0x2ca8240: "node-runtime", 0x2a97d80: "node-runtime", 0x2c86020: "node-runtime"}  # first-party future glue: owning component, no dependency tag
+FIRST_PARTY = {0x2aa2510: "node-runtime", 0x2c8e280: "node-runtime", 0x2aa5eb0: "node-runtime", 0x2c90c60: "node-runtime", 0x2abfeb0: "node-runtime", 0x2ac4d80: "node-runtime", 0x2ac4e20: "node-runtime", 0x2ca8240: "node-runtime", 0x2a97d80: "node-runtime", 0x2c86020: "node-runtime"}  # first-party future glue: owning component, no dependency tag
 
 
 def label(d):
