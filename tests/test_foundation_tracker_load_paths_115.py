@@ -35,5 +35,16 @@ class TrackerLoadPaths(unittest.TestCase):
         self.assertEqual(readers, [["0x26a3cb0"]])
 
 
+    def test_reload_candidates(self):
+        run = subprocess.run([sys.executable, "-B", str(PACKET / "candidate.py")], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        rows = [json.loads(line) for line in run.stdout.splitlines()]
+        self.assertEqual([(r["start"], r["target_bytes"], r["candidate_bytes"], r["equal"], r["equal_mnemonics"]) for r in rows],
+                         [("0x2c7e9d0", 1207, 1176, False, 275), ("0x57d27d0", 1207, 1176, False, 275)])
+        windows = json.loads((ROOT / "research/byte-windows/foundation-tracker-reload-candidate.json").read_text())["windows"]
+        self.assertEqual([w["start"] for w in windows], [0x2c7e9d0, 0x57d27d0])
+        self.assertTrue(all("unmatched same-extent candidate" in w["label"] for w in windows))
+
+
 if __name__ == "__main__":
     unittest.main()

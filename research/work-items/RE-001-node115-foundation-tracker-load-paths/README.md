@@ -6,6 +6,12 @@
 - Result: the 595-byte FDE 0x2c7f100..0x2c7f353 is equal to one compiled body outside the compiler relocation fields
   (1 window, 595 B, 504 B raw-equal, 2 literal operands equal, 5 of 5 negative controls rejected). The value type
   FirewallIps and its reader are layout stand-ins; only the loader body is credited. No gate changes.
+- Unmatched same-extent candidates (registered as such, not raw-equal): reload_if_changed::<FirewallIps> at
+  0x2c7e9d0 and its same-shape copy 0x57d27d0 (1207 B each). The compiled body (candidate.bin, 1176 B) has the same
+  instruction sequence (275 of 277 mnemonics in order; 204 instructions equal with registers) but different register
+  choice and two fewer spill slots (frame 0xd8 vs 0xe8). Root of the difference: the target keeps the ring buffer
+  capacity of the old value in a register across the element frees of the inlined value drop and reuses it for the
+  buffer free; ours reloads it from self.value.
 - Not matched: the sibling loader 0x2c7ee90 (613 B, node_config.json) built from the same harness (loaders::node_config)
   is not equal; it is not registered.
 
@@ -29,5 +35,12 @@
 
     python3 -B research/work-items/RE-001-node115-foundation-tracker-load-paths/rebuild.py            replay + controls
     python3 -B research/work-items/RE-001-node115-foundation-tracker-load-paths/rebuild.py --build DIR --callees
+
+    python3 -B research/work-items/RE-001-node115-foundation-tracker-load-paths/candidate.py --build DIR   (after the build)
+    python3 -B research/work-items/RE-001-node115-foundation-tracker-load-paths/candidate.py               compare
+
+Tried for the candidate, no match: formatting path instead of self.path in the reload error message (changes every
+reload instance, so rejected). Tried for 0x2c7ee90: the path from a helper (inlined or not, local or in base, generic
+TrackedPath), a local TrackedPath, a PathBuf round trip: all 589 B or an outlined load; -Zinline-mir=no (diagnostic) 617 B.
 
 offline.log holds the fresh build of 2026-12-24 and the replay.
