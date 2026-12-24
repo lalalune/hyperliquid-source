@@ -282,6 +282,12 @@ def load_registry(root, registry_path='research/byte-windows.json'):
         require(isinstance(shard, dict), 'Byte shard must be a JSON object: ' + shard_path)
         require(type(shard.get('schema_version')) is int and shard['schema_version'] == 1,
                 'Unknown byte shard schema: ' + shard_path)
+        # Only the index lists shards: a nested list was silently ignored,
+        # so every window in the shards it named stayed outside the
+        # registry (and its denominator) with no error. The census and
+        # overlap readers of the same files already refuse this.
+        require(not shard.get('shards'),
+                'Nested shard list in byte shard: ' + shard_path)
         shard_windows = shard.get('windows')
         shard_data = shard.get('data_windows', [])
         require(isinstance(shard_windows, list), 'Invalid byte shard windows: ' + shard_path)
