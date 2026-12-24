@@ -25,6 +25,11 @@ RECORDS = os.path.join(PACKET, "records.json")
 EXPECT_SIZE = 105896032
 EXPECT_SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 STRICT_PAT = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t\S")
+_OBJDUMP_BANNER_RE = re.compile(
+    r"^\S.*: +file format elf64-x86-64$"
+    r"|^Disassembly of section \.text:$"
+    r"|^[0-9a-f]+ <.+>:$")
+_OBJDUMP_CONT_RE = re.compile(r"^\s*[0-9a-f]+:\t(?:[0-9a-f]{2} )+\s*$")
 
 ok = True
 
@@ -44,10 +49,23 @@ def check(name, cond, detail=""):
 
 def strict_count(path):
     n = 0
+    prev = None
     with open(path) as f:
-        for line in f:
-            if STRICT_PAT.match(line):
-                n += 1
+        for raw in f:
+            line = raw.rstrip("\n")
+            if not line.strip() or _OBJDUMP_BANNER_RE.match(line) \
+                    or _OBJDUMP_CONT_RE.match(line):
+                continue
+            if not STRICT_PAT.match(line):
+                raise ValueError(
+                    "malformed objdump exhibit line: %r" % (line,))
+            addr = int(line.split(":", 1)[0], 16)
+            if prev is not None and addr <= prev:
+                raise ValueError(
+                    "objdump exhibit addresses not strictly increasing: "
+                    "%#x after %#x" % (addr, prev))
+            prev = addr
+            n += 1
     return n
 
 
@@ -131,8 +149,13 @@ def main():
         raw = open(os.path.join(PACKET, name + ".hex"), "rb").read()
         check(f"{name} bytes", raw == data[a - 0x1000: a - 0x1000 + (b - a)] and len(raw) == b - a,
               f"len {len(raw)} want {b - a}")
-        sc = strict_count(os.path.join(PACKET, name + ".objdump.txt"))
-        check(f"{name} strict count", sc == e["strict"], f"got {sc} want {e['strict']}")
+        try:
+            sc = strict_count(os.path.join(PACKET, name + ".objdump.txt"))
+        except ValueError as exc:
+            check(f"{name} strict count", False, str(exc))
+        else:
+            check(f"{name} strict count", sc == e["strict"],
+                  f"got {sc} want {e['strict']}")
         # objdump regeneration with header stripped
         out = subprocess.run(["objdump", "-d", f"--start-address={hex(a)}",
                               f"--stop-address={hex(b)}", BIN],
