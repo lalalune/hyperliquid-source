@@ -576,5 +576,64 @@ class SectionsExactGuardTests(unittest.TestCase):
             self.assertNotIn('exact bytes', str(exc))
 
 
+
+def _pinned_constants_refused_1215():
+    # U64 rebound truncated saturating sums, SPEC rebound moved the
+    # cutoff/divisor, SUBJECTS/helper addresses rebound attested other
+    # bodies, CONST/locations rebound read other pool words and panic
+    # sites, case-plan tables rebound changed the vectors, SHA256
+    # rebound moved the identity; any name deleted crashed raw or passed
+    # unchecked.
+    import fees_credit_distribution_115 as mod
+    names = ('BINARY', 'SHA256', 'I64_MIN', 'I64_MAX', 'U64',
+             'PANIC_SLOTS', 'R', 'NAMES64', 'CC', 'ALU', 'F_CREDIT',
+             'F_EXT', 'F_DIST', 'SUBJECTS', 'S_HASH', 'S_FIND', 'S_ENTRY',
+             'S_ENTRY_KEYED', 'S_INNER', 'S_CELL', 'S_SUB', 'S_SUBROW',
+             'S_SUBINNER', 'S_SCELL', 'HOOK_SLOT', 'LOC_ADD', 'LOC_SUB',
+             'LOC_EXT', 'CONST', 'NONE', 'USERS', 'GROUND', 'ENTRY_BUCKET',
+             'SPEC', 'SEC_AMOUNTS', 'NUMERS', 'KEYS', 'LEDGERS',
+             'INTERESTING', 'TOTALS', 'RANDOM_COUNT', 'WRONG_SPECS')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.sat(1, 2)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.SUBJECTS = ()
+        try:
+            refused()
+        finally:
+            mod.SUBJECTS = saved['SUBJECTS']
+        del mod.U64
+        try:
+            refused()
+        finally:
+            mod.U64 = saved['U64']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.sat(1, 2) == 3
+    assert mod.sat(1000, 1000) == 2000
+    assert mod.sat(mod.U64, 1) == mod.U64
+    assert mod.u64_to_double(3) == 3.0
+    assert mod.double_to_u64(3.0) == 3
+    assert mod.truncate_to_i64(3.7) == 3
+    assert mod.SPEC['cutoff'] == 1.01
+    assert mod.SUBJECTS[2] == mod.F_DIST
+
+
+class PinnedConstantsRefused1215(unittest.TestCase):
+    def test_pinned_constants_refused_1215(self):
+        _pinned_constants_refused_1215()
+
 if __name__ == '__main__':
     unittest.main()
