@@ -53,12 +53,16 @@ class AbciRootLeafLists115(unittest.TestCase):
     def test_descriptors(self):
         doc, kept = descriptors.verify()
         self.assertEqual(len(doc["records"]), 83)
-        self.assertEqual(len(kept), 74)
+        self.assertEqual(len(kept), 75)
         components = json.loads((ROOT / "research/components.json").read_text())["components"]
         coverage = byte_progress.load_coverage(ROOT, "research/byte-windows.json", components)
         mine = [r for r in coverage["data_windows"] if r["id"].startswith("node115-abci-root-descriptor-")]
         self.assertEqual(len(mine), 74)
         self.assertEqual(sum(r["bytes"] for r in mine), 2960)
+        # The kept record without a window here has one in another shard.
+        here = {r["start"] for r in mine}
+        other, = (int(r["address"], 16) for r in kept if int(r["address"], 16) not in here)
+        self.assertEqual([r["component"] for r in coverage["data_windows"] if r["start"] == other and r["bytes"] == 40], ["abci"])
         self.assertTrue(all(r["raw_equal"] and r["component"] == "abci" and not r.get("dependency") for r in mine))
 
 

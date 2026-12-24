@@ -161,11 +161,15 @@ def verify(write=False):
 
 
 
+# Kept here, but already a window of research/data-windows/abci-locus-enum-map.json.
+REGISTERED_ELSEWHERE = {'0x6473ff8'}
+
+
 def register():
     doc, kept = verify()
     out = []
     for i, r in enumerate(doc['records']):
-        if r not in kept:
+        if r not in kept or r['address'] in REGISTERED_ELSEWHERE:
             continue
         va = int(r['address'], 16)
         out.append(dict(

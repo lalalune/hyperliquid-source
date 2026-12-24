@@ -61,8 +61,9 @@
   (2,960 B) in [fp-abci-root-descriptors.json](../../data-windows/fp-abci-root-descriptors.json).
   Dropped: 8 whose #115 descriptor has a drop-glue pointer at +0 where the model has none (0x647ad00, 0x647ada0, 0x647adc8,
   0x647ae40, 0x647ae90, 0x648eb98, 0x648ecd8, 0x648edf0: raw bytes look equal only because the word is a RELA
-  placeholder, so the model type is wrong there and these stay open); 1 with a referrer outside every registered window
-  (0x6473ff8, a copy of the u64 descriptor). 0x6482968 (another u64 descriptor copy) and 0x64884f8 were in that group
+  placeholder, so the model type is wrong there and these stay open), and until 2026-12-24 also 0x6473ff8, a copy of the
+  u64 descriptor, for its referrer 0x3b82f10 outside every registered window. That function is an abci window now, so the rerun keeps
+  the descriptor (75 of 83). It adds no window here, because [abci-locus-enum-map.json](../../data-windows/abci-locus-enum-map.json) already has one for it. 0x6482968 (another u64 descriptor copy) and 0x64884f8 were in that group
   in the first version of this packet (72 windows, 2,880 B); their last unregistered referrers are now registered abci
   windows on main, so the rerun keeps them.
 - Limit: only the drop, size and alignment words are compared as bytes. The method slots are #115 addends and are checked
