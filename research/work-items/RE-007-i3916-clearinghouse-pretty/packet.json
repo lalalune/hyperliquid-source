@@ -219,6 +219,15 @@
    "component": "staking",
    "role": "Staking EpochState pretty JSON writer (validator_states, start_time); registered first by RE-002-i3929-p12-trading-state-rematch, not registered here",
    "attribution": "Callers 0x36c63bb (EpochTracker writer) and 0x463154d (the epoch_states element writer). Writes validator_states (+0, out-of-line entry 0x4661eb0) and start_time (+0x20, chrono NaiveDateTime through collect_str 0x4592eb0)."
+  },
+  {
+   "id": "node115-exchange-pt-state-pretty-3bf00b0",
+   "function": "<GpState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book3gpxs8_1__NtB5_7GpStateNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1J_15PrettyFormatterEEB7_",
+   "start": "0x3bf00b0",
+   "component": "exchange",
+   "role": "Pretty JSON writer of the Exchange state field pt (keys gpa, gpc, pgp, prp, mdb); the type name GpState is a stand-in",
+   "attribution": "Only caller 0x3d2d77a in the serialize_field wrapper 0x3d2d720 (key pt), whose only caller 0x3c2fcf5 is in the registered exchange ExchangeState writer 0x3c2f460 (node115-fp-ser4-exchange-3c2f460), so the window is exchange (it was on the vendored-crates-lead/p16 lists by address). Writes gpa (+0x88, out-of-line entry 0x4663510: null when the first word is i64::MIN, else the sequence writer 0x45fa980), gpc (+0xa0, inline key, writer 0x3bf0420 with key gm through the u64 entry 0x4648c20), pgp (+0x40, out-of-line entry 0x46626a0, a User-keyed sequence), prp (+0, inline key, writer 0x3bef4a0 with keys d, D, r (f64 entry 0x4643ed0), b, A (Option<f64> entry 0x46676a0) and a (bool entry 0x4649840)) and mdb (+0xa8, shared u64 entry 0x46505b0); end 0x3d2dd80. Field types follow the callee kinds; GpaRow and PgpRow are stand-ins and GpxCompany a harness companion."
   }
  ]
 }
