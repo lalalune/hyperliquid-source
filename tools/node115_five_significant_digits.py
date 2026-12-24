@@ -64,7 +64,100 @@ ENCODINGS = {
 PREFIXES = sorted(ENCODINGS, key=len, reverse=True)
 
 
+def _pinned(name, expected):
+    # MASK is the qword bound significant5, run and immediate truncate
+    # inputs to, START/END the leaf extent,
+    # TEXT_START/TEXT_END/TEXT_OFFSET the text mapping, FDE/CIE the
+    # unwind records, BODY_HASH the recorded body,
+    # CALL_SITES/CALLERS/CALL_BEFORE/CALL_AFTER the two direct callers
+    # and their framing bytes, ENCODINGS/PREFIXES the decoder tables and
+    # DIGEST the node #115 identity: rebound or deleted, another bound,
+    # extent or encoding table passed as the recorded five-significant-
+    # digit truncation.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('DIGEST', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('START', 0x269d520)
+    _pinned('END', 0x269d69d)
+    _pinned('TEXT_START', 0x1419300)
+    _pinned('TEXT_END', 0x63f0a00)
+    _pinned('TEXT_OFFSET', 0x1418300)
+    _pinned('FDE', 0xd3f984)
+    _pinned('CIE', 0xca6ed8)
+    _pinned('BODY_HASH', '52ab6e2c5340311df8f90595108139623145a8bd04204779f2abdea5506d622f')
+    _pinned('MASK', 0xffffffffffffffff)
+    _pinned('CALL_SITES', (48053921, 48057956))
+    _pinned('CALLERS', ((48053921, 48051440, 48054182, 18506700, 17028612),
+ (48057956, 48055600, 48058114, 14242320, 13266648)))
+    _pinned('CALL_BEFORE', b'L\x89\xff')
+    _pinned('CALL_AFTER', b'I\x89\xc7')
+    _pinned('ENCODINGS', {'4889f8': ('mov', 'rax', 'rdi', 0, None),
+ '4889c2': ('mov', 'rdx', 'rax', 0, None),
+ 'b9': ('mov', 'rcx', 'imm', 4, 'zx32'),
+ '48c7c0': ('mov', 'rax', 'imm', 4, 'sx32'),
+ '48ba': ('mov', 'rdx', 'imm', 8, 'u64'),
+ '48b9': ('mov', 'rcx', 'imm', 8, 'u64'),
+ '48be': ('mov', 'rsi', 'imm', 8, 'u64'),
+ '4881ff': ('cmp', 'rdi', 'imm', 4, 'sx32'),
+ '483d': ('cmp', 'rax', 'imm', 4, 'sx32'),
+ '4881fa': ('cmp', 'rdx', 'imm', 4, 'sx32'),
+ '4839d0': ('cmp', 'rax', 'rdx', 0, None),
+ '4839c8': ('cmp', 'rax', 'rcx', 0, None),
+ '4839f0': ('cmp', 'rax', 'rsi', 0, None),
+ '48c1ea': ('shr', 'rdx', 'imm', 1, 'u8'),
+ '480f42ca': ('cmovb', 'rcx', 'rdx', 0, None),
+ '48ffc1': ('inc', 'rcx', None, 0, None),
+ '4809ca': ('or', 'rdx', 'rcx', 0, None),
+ '31d2': ('xor32', 'rdx', 'rdx', 0, None),
+ '48f7f1': ('div', 'rcx', None, 0, None),
+ 'f7f1': ('div32', 'rcx', None, 0, None),
+ '48f7e1': ('mul', 'rcx', None, 0, None),
+ '0f82': ('jb', None, None, 4, 'rel32'),
+ '0f86': ('jbe', None, None, 4, 'rel32'),
+ '72': ('jb', None, None, 1, 'rel8'),
+ '76': ('jbe', None, None, 1, 'rel8'),
+ '74': ('je', None, None, 1, 'rel8'),
+ '70': ('jo', None, None, 1, 'rel8'),
+ '71': ('jno', None, None, 1, 'rel8'),
+ 'eb': ('jmp', None, None, 1, 'rel8'),
+ 'c3': ('ret', None, None, 0, None)})
+    _pinned('PREFIXES', ['480f42ca',
+ '4889f8',
+ '4889c2',
+ '48c7c0',
+ '4881ff',
+ '4881fa',
+ '4839d0',
+ '4839c8',
+ '4839f0',
+ '48c1ea',
+ '48ffc1',
+ '4809ca',
+ '48f7f1',
+ '48f7e1',
+ '48ba',
+ '48b9',
+ '48be',
+ '483d',
+ '31d2',
+ 'f7f1',
+ '0f82',
+ '0f86',
+ 'b9',
+ '72',
+ '76',
+ '74',
+ '70',
+ '71',
+ 'eb',
+ 'c3'])
+
 def immediate(raw, kind):
+    _pinned_constants()
     if kind == 'zx32' or kind == 'u8' or kind == 'u64':
         return int.from_bytes(raw, 'little')
     if kind == 'sx32':
@@ -116,6 +209,7 @@ def run(rows, x):
     recorded as (va, c, k): the unsigned compare of x >> k with constant c, so
     the following jb tests x < c << k and jbe tests x < (c + 1) << k.
     """
+    _pinned_constants()
     if type(x) is not int:
         raise ValueError('x is not an integer')
     x &= MASK  # rdi is a qword: bits above 64 never participate
@@ -193,6 +287,7 @@ def run(rows, x):
 
 
 def significant5(x):
+    _pinned_constants()
     if type(x) is not int:
         raise ValueError('x is not an integer')
     x &= MASK
