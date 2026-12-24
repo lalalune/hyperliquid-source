@@ -274,7 +274,11 @@ class Histogram:
 
     def average(self):
         _b, _lo, _hi, count, total, _sq = self._fields()
-        return total / count if count else 0.0
+        # 0x606b540: sum and count convert to double separately
+        # (0x606b55e/0x606b56c) before the divsd at 0x606b571;
+        # exact int/int division rounds the rational instead and
+        # can land 1 ulp away for large qwords.
+        return float(total) / float(count) if count else 0.0
 
     def stddev(self):
         _b, _lo, _hi, count, total, total_sq = self._fields()
