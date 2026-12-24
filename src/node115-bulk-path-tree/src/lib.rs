@@ -239,3 +239,32 @@ mod tests {
         assert!(PathTree::from_sorted(vec!["b".into(), "a".into()]).is_err());
     }
 }
+
+/// Views requested by the per-replica startup lookup, after metadata admission.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Listing {
+    Directories,
+    NonDirectories,
+}
+
+/// Logical failures before filename parsing. Open errors are already translated
+/// by the supplied listing provider.
+#[derive(Debug, Eq, PartialEq)]
+pub enum LookupError<E> {
+    Open(E),
+    NoDirectory,
+    NoFile,
+}
+
+/// Select the path handed to filename parsing at #115 VA 0x595b93c.
+/// The provider returns trees of already joined paths. Only the rightmost
+/// directory is opened, even if it contains no usable file.
+pub fn replica_file<E>(
+    replica: &str,
+    mut list: impl FnMut(Listing, &str) -> Result<PathTree, E>,
+) -> Result<String, LookupError<E>> {
+    let directories = list(Listing::Directories, replica).map_err(LookupError::Open)?;
+    let directory = directories.last().ok_or(LookupError::NoDirectory)?;
+    let files = list(Listing::NonDirectories, directory).map_err(LookupError::Open)?;
+    files.into_last_uncompressed().ok_or(LookupError::NoFile)
+}
