@@ -205,6 +205,12 @@ def load():
     return body, rec["relocations"], rec["literals"]
 
 
+def unwind_record(*args):
+    """Checked unwind data. The offset to the shared CIE depends on function order in the object, so it is blanked."""
+    row = unwind["check_unwind"](*args)
+    return row | {"fde_hex": row["fde_hex"][:8] + "0" * 8 + row["fde_hex"][16:]}
+
+
 def rebuild(nat, write):
     with ThreadPoolExecutor(5) as pool:
         first, second, *others = pool.map(build, [(), (), *CONTROLS.values()])
@@ -222,7 +228,7 @@ def rebuild(nat, write):
         r["width"], r["destination"] = 4, dest
     record = dict(role=ROLE, start=START, end=START + SIZE, source_offset=0, source_size=SIZE,
                   source_body_sha256=sha(body), target_body_sha256=sha(nat.body), relocations=refs, literals=literals,
-                  comparison=result, unwind=unwind["check_unwind"](nat.im.blob, nat.elf, nat.frames[START], uw))
+                  comparison=result, unwind=unwind_record(nat.im.blob, nat.elf, nat.frames[START], uw))
     data = dict(target_sha256=SHA256, build=BUILD, source_control_sizes=control, records=[record],
                 source_sha256={p.name: sha(p.read_bytes()) for p in sorted((HERE / "source").iterdir())})
     for name, text in (("records.json", json.dumps(data, indent=1) + "\n"), ("rebuilt.hex", body.hex() + "\n")):
