@@ -1423,6 +1423,51 @@ impl EvmRpcServer {
         }
     }
 
+    /// `nonce`, `chainId` and `type` of the call request are typed
+    /// `Option<String>` in the hl-node `RawCallRequest`
+    /// (`http_server/evm_call.rs`), whose `parse_sim_params` parses
+    /// `nonce`/`chainId` with `parse_hex_u64` (`0x` plus 1..=16 hex
+    /// digits) and `type` the same way capped at `0xff`; direct struct
+    /// deserialization also rejects a repeated known field, even a
+    /// `null` copy. These handlers never read the three fields, so a
+    /// malformed, non-string or repeated value silently succeeded
+    /// instead of invalid params. `null` stays absent.
+    fn validate_call_request_tx_fields(obj: &JsonVal) -> Result<(), RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        let JsonVal::Object(entries) = obj else {
+            return Ok(());
+        };
+        for (field, max) in [("nonce", u64::MAX), ("chainId", u64::MAX), ("type", 0xff)] {
+            let mut seen = entries
+                .iter()
+                .filter(|(name, _)| name == field)
+                .map(|(_, value)| value);
+            let Some(value) = seen.next() else {
+                continue;
+            };
+            if seen.next().is_some() {
+                return Err(invalid());
+            }
+            let text = match value {
+                JsonVal::Null => continue,
+                JsonVal::Str(text) => text,
+                _ => return Err(invalid()),
+            };
+            let digits = text.strip_prefix("0x").ok_or_else(invalid)?;
+            if digits.is_empty()
+                || digits.len() > 16
+                || !digits.bytes().all(|b| b.is_ascii_hexdigit())
+            {
+                return Err(invalid());
+            }
+            match u64::from_str_radix(digits, 16) {
+                Ok(parsed) if parsed <= max => {}
+                _ => return Err(invalid()),
+            }
+        }
+        Ok(())
+    }
+
     /// The #115 simulation visitor caps `eth_call` at request, block,
     /// state overrides and block overrides, and `eth_estimateGas` at
     /// request, block and state override. Override values deserialize into
@@ -1672,6 +1717,7 @@ impl EvmRpcServer {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
         let _ = Self::call_request_data(obj)?;
+        Self::validate_call_request_tx_fields(obj)?;
         if let Some(blk) = params.get(1) {
             decode_block_id(blk)?;
         }
@@ -1708,6 +1754,7 @@ impl EvmRpcServer {
             Self::validate_state_overrides(overrides)?;
         }
         let data = Self::call_request_data(obj)?;
+        Self::validate_call_request_tx_fields(obj)?;
         if self.limiter.try_acquire(LimiterSelector::CallOrEstimateGas) != PermitOutcome::Acquired {
             return Err(RpcError::server("expensive call rate limit exceeded"));
         }
