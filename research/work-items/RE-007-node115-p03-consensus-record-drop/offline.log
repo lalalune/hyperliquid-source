@@ -1,0 +1,16 @@
+$ build.sh $TMPDIR/crout2   (second build; the first, into $TMPDIR/crout, ran the same command before --write)
+exit 0
+$ python3 -B tools/packet.py . --write --objects $TMPDIR/crout/objects --lib $TMPDIR/crout/lib
+objects 8 functions 22; free FDEs 1; hits 1 / 282 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
+wrote 1 windows; superseded 0 ; matched but not taken: []
+$ python3 -B tools/packet.py . --rebuild --objects $TMPDIR/crout2/objects   (a second, independent build)
+rebuild: all 1 distinct compiled bodies reproduced
+$ python3 -B tools/packet.py . --check
+    1 functions    282 bytes  core (rustc 1.95.0) drop_in_place of a consensus record: a value dropped by 0x24b3f00, a byte vector, a value dropped through the GOT by 0x15516f0, two values dropped by 0x24a9f30 and an optional record with a 48-byte-bucket hash table (0x24b6bb0) (layout stand-ins)
+check: 1 functions, 282 bytes, 233 raw-equal, 0 differences outside 14 relocation fields
+operands: {'stand-in': 8, 'equal': 6} ; controls: 13 one-bit changes and 1 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields
+$ readelf -rW artifacts/node/115/hl-node | grep -E "^0*64e1088 "
+00000000064e1088  0000000000000008 R_X86_64_RELATIVE                         15516f0
+$ objdump -d --no-show-raw-insn --start-address=0x2200000 --stop-address=0x2800000 artifacts/node/115/hl-node | grep -E "(call|jmp) +24ab6a0 "
+ 24b89fc:	call   24ab6a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x389cd90>
