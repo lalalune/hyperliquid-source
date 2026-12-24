@@ -224,9 +224,10 @@ def main():
     cd_cf = CDict(backing="buf", custom_free=lambda op, ptr: cf_calls.append((op, ptr)), opaque="op")
     n += check("free_cdict custom_free ok", free_cdict(cd_cf) == 0)
     n += check("free_cdict custom_free order", cf_calls == [("op", "buf"), ("op", cd_cf)])
-    # 64-bit null pointer masking in reset_cctx (1<<64 treated as null, False is not null).
-    ctx_null64 = {0xE48: 1 << 64, 0xE68: 1 << 64}
-    n += check("reset_cctx 1<<64 treated as null", reset_cctx(ctx_null64) == [])
+    # 0x6218862: a CDict inside its workspace goes with it, one free only.
+    cf_calls.clear()
+    cd_ws = CDict(backing="buf", custom_free=lambda op, ptr: cf_calls.append((op, ptr)), opaque="op", in_workspace=True)
+    n += check("free_cdict in workspace", free_cdict(cd_ws) == 0 and cf_calls == [("op", "buf")])
 
     # --- make_holder: kind gate and the built product.
     def mk_create(max_leaf=7, ebx=0x108):

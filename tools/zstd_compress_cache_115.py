@@ -113,13 +113,17 @@ def create_cctx(max_leaf, leaf7_ebx):
 
 class CDict:
     """A CDict object as the reset sees it: +0x20 backing allocation,
-    +0x28 end marker, +0x17a0 custom-free fn, +0x17a8 opaque."""
+    +0x28 end marker, +0x17a0 custom-free fn, +0x17a8 opaque.
+    in_workspace is the address test +0x20 <= this < +0x28: the CDict
+    itself lies inside its backing allocation."""
 
-    def __init__(self, backing=None, end=None, custom_free=None, opaque=None):
+    def __init__(self, backing=None, end=None, custom_free=None, opaque=None,
+                 in_workspace=False):
         self.backing = backing
         self.end = end
         self.custom_free = custom_free
         self.opaque = opaque
+        self.in_workspace = in_workspace
         self.freed = False
         self.zeroed = False
 
@@ -128,10 +132,10 @@ def free_cdict(cdict):
     """0x62187a0 (catalogue ZSTD_freeCDict): null returns 0 at once.
     Otherwise zeroes +0x20..+0x60 and +0x60, releases the backing
     allocation and the CDict itself through the +0x17a0 custom free
-    (opaque +0x17a8) when set, else plain free, and returns 0. The
-    branch structure (which of the two allocations is freed) depends
-    on whether the +0x20 pointer lies inside the CDict object itself
-    (bounds +0x00..+0x28); see records.json."""
+    (opaque +0x17a8) when set, else plain free, and returns 0. A null
+    backing pointer is not freed (0x6218830), and a CDict that lies
+    inside its backing allocation (0x62187cc jae, then 0x6218835 or
+    0x6218862) is released with it, not freed a second time."""
     if cdict is None:
         return 0
     if type(cdict) is not CDict:
@@ -141,11 +145,12 @@ def free_cdict(cdict):
     if cdict.custom_free is not None and not callable(cdict.custom_free):
         raise ValueError('CDict custom_free must be callable or None')
     cdict.zeroed = True
-    # 0x6218830..0x6218862 / 0x62187fb: invoke custom_free(opaque, ptr) when set.
+    # 0x62187f9/0x6218860 free the backing, 0x6218801 the CDict.
     if cdict.custom_free is not None:
         if cdict.backing is not None:
             cdict.custom_free(cdict.opaque, cdict.backing)
-        cdict.custom_free(cdict.opaque, cdict)
+        if not cdict.in_workspace:
+            cdict.custom_free(cdict.opaque, cdict)
     cdict.freed = True
     return 0
 
@@ -172,10 +177,10 @@ def reset_cctx(ctx, free=_default_free):
     # The zeroed region reads back as 0, which is the null pointer
     # the binary's second reset sees: it must free nothing.
     workspace = ctx.get(0xE48)
-    if type(workspace) is int and (workspace & ((1 << 64) - 1)) == 0:
+    if workspace == 0:
         workspace = None
     cdict = ctx.get(0xE68)
-    if type(cdict) is int and (cdict & ((1 << 64) - 1)) == 0:
+    if cdict == 0:
         cdict = None
     if cdict is not None and (type(cdict) is not CDict or cdict.freed):
         raise ValueError('reset CDict slot must hold a live exact CDict or null')
@@ -192,7 +197,7 @@ def reset_cctx(ctx, free=_default_free):
         freed.append(workspace)
     # 0x62188c5 reloads 0xe68(%rbx) after freeing the workspace.
     cdict = ctx.get(0xE68)
-    if type(cdict) is int and (cdict & ((1 << 64) - 1)) == 0:
+    if cdict == 0:
         cdict = None
     if cdict is not None:
         if type(cdict) is not CDict or cdict.freed:
