@@ -132,8 +132,64 @@ def read_tables(data, secs):
     return tables
 
 
+def _pinned(name, expected):
+    # POLY is the CRC32C polynomial generated_tables and crc32c_bitwise
+    # fold with, TABLES the recorded slicing-table addresses
+    # crc32c_extend is checked against, FUNCTION_START/FUNCTION_END/INIT
+    # IALIZER_START/INITIALIZER_END/FNPTR_SLOT the extend and
+    # initializer extents, WINDOWS the recorded code windows,
+    # CASE_COUNT/CASE_SEED/BOUNDARY_LENGTHS the case plan and DIGEST the
+    # node #115 identity: rebound or deleted, another polynomial or
+    # table set passed as the recorded CRC32C extend.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('DIGEST', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('POLY', 0x82f63b78)
+    _pinned('FUNCTION_START', 0x61c21d0)
+    _pinned('FUNCTION_END', 0x61c23b9)
+    _pinned('INITIALIZER_START', 0x61c26d0)
+    _pinned('INITIALIZER_END', 0x61c26e3)
+    _pinned('FNPTR_SLOT', 0x6508908)
+    _pinned('CASE_COUNT', 0x960)
+    _pinned('CASE_SEED', 0x13528f5)
+    _pinned('TABLES', (('T0', 9951968), ('T1', 9950944), ('T2', 9949920), ('T3', 9948896)))
+    _pinned('WINDOWS', (('entry_complement', 102506960, 102506991),
+ ('head_byte_loop', 102506991, 102507037),
+ ('block16_loop', 102507037, 102507263),
+ ('block8_loop', 102507273, 102507399),
+ ('tail_byte_loop', 102507404, 102507449),
+ ('initializer_fnptr', 102508240, 102508258)))
+    _pinned('BOUNDARY_LENGTHS', (0,
+ 1,
+ 2,
+ 3,
+ 4,
+ 5,
+ 7,
+ 8,
+ 9,
+ 15,
+ 16,
+ 17,
+ 31,
+ 32,
+ 33,
+ 63,
+ 64,
+ 65,
+ 127,
+ 128,
+ 256,
+ 1024,
+ 4096))
+
 def generated_tables():
     """Generate T0 from the polynomial and derive T1..T3 the slicing way."""
+    _pinned_constants()
     t0 = []
     for i in range(256):
         crc = i
@@ -196,6 +252,7 @@ def crc32c_extend(crc, data, tables):
     the single-byte T0 step. The complement-in/out convention makes the
     empty input the identity.
     """
+    _pinned_constants()
     tables = _exact_tables(tables)
     data = _exact_data(data)
     t0, t1, t2, t3 = tables['T0'], tables['T1'], tables['T2'], tables['T3']
@@ -216,6 +273,7 @@ def crc32c_extend(crc, data, tables):
 
 def crc32c_bitwise(crc, data):
     """Independent bit-by-bit reference for the same update."""
+    _pinned_constants()
     data = _exact_data(data)
     crc = _u32(crc, 'crc') ^ 0xFFFFFFFF
     for byte in data:
