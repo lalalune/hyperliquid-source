@@ -38,6 +38,17 @@ def digest(path):
 
 def manifests_under(root):
     packets = root / PACKETS
+    # A symlinked component on the way to the tree (research/ or
+    # research/work-items itself) is followed by is_dir()/os.walk,
+    # so every manifest would be hashed from outside the attested
+    # tree. Refuse it before walking, like a nested link below.
+    component = root
+    for part in Path(PACKETS).parts:
+        component = component / part
+        if component.is_symlink():
+            raise ValueError(
+                'Packet tree contains a symlinked directory: '
+                + str(component.relative_to(root)))
     if not packets.is_dir():
         raise ValueError(f'Missing packet tree: {PACKETS}')
     # rglob does not descend into a symlinked directory, so a packet

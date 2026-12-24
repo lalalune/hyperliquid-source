@@ -216,6 +216,40 @@ class VerifyPacketsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'symlinked directory'):
             self.run_all()
 
+
+    def test_symlinked_packet_tree_rejected(self):
+        # packets itself as a symlink: is_dir()/os.walk follow it, so
+        # every manifest would be hashed from outside the attested
+        # tree with no refusal.
+        outside = self.root.parent / 'outside-tree'
+        room = outside / 'pkt-94'
+        room.mkdir(parents=True)
+        self.manifest(room, self.entry(room, 'kept.txt', b'ok'))
+        (self.root / 'research/work-items').rmdir()
+        try:
+            (self.root / 'research/work-items').symlink_to(
+                outside, target_is_directory=True)
+        except OSError:
+            self.skipTest('symlinks unavailable')
+        with self.assertRaisesRegex(ValueError, 'symlinked directory'):
+            self.run_all()
+
+    def test_symlinked_packet_parent_rejected(self):
+        # Same hole one level up: research/ as a symlink.
+        outside = self.root.parent / 'outside-research'
+        room = outside / 'work-items/pkt-94'
+        room.mkdir(parents=True)
+        self.manifest(room, self.entry(room, 'kept.txt', b'ok'))
+        (self.root / 'research/work-items').rmdir()
+        (self.root / 'research').rmdir()
+        try:
+            (self.root / 'research').symlink_to(
+                outside, target_is_directory=True)
+        except OSError:
+            self.skipTest('symlinks unavailable')
+        with self.assertRaisesRegex(ValueError, 'symlinked directory'):
+            self.run_all()
+
     def test_missing_packet_tree_rejected(self):
         (self.root / 'research/work-items').rmdir()
         with self.assertRaisesRegex(ValueError, 'Missing packet tree'):
