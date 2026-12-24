@@ -2821,7 +2821,7 @@ impl Hip3StarSubDeployerVariant {
 /// Sub-deployer permission variant (`#115` `0x2edf260`, 23 tags `0..=22`:
 /// `0..=7` emit `{"hip3Star":"..."}` via inner jump table `0x641fcc`;
 /// `8..=22` emit plain JSON strings via outer jump table `0x641f8c`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SubDeployerVariant {
     Hip3Star(Hip3StarSubDeployerVariant),
     RegisterAsset,
@@ -2839,6 +2839,44 @@ pub enum SubDeployerVariant {
     SetPerpAnnotation,
     MigrateDexQuoteToken,
     SetFundingClamps,
+}
+
+// The native sub-deployer map compares the outer variant first: the plain
+// variants (tags 8..=22) sort before the eight `hip3Star` variants, which
+// share outer rank 15 and compare by their inner discriminant. This matches
+// `Hip3DeployAction`'s `Ord` in dex-registry; a derived order would put
+// `Hip3Star` first and list `perpDexs` sub-deployers in the wrong order
+// whenever they are collected from a `BTreeMap` keyed by this variant.
+impl Ord for SubDeployerVariant {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        fn rank(variant: SubDeployerVariant) -> (bool, u8) {
+            match variant {
+                SubDeployerVariant::Hip3Star(inner) => (true, inner as u8),
+                SubDeployerVariant::RegisterAsset => (false, 8),
+                SubDeployerVariant::SetOracle => (false, 9),
+                SubDeployerVariant::InsertMarginTable => (false, 10),
+                SubDeployerVariant::SetFeeRecipient => (false, 11),
+                SubDeployerVariant::HaltTrading => (false, 12),
+                SubDeployerVariant::SetMarginTableIds => (false, 13),
+                SubDeployerVariant::SetOpenInterestCaps => (false, 14),
+                SubDeployerVariant::SetFundingMultipliers => (false, 15),
+                SubDeployerVariant::SetMarginModes => (false, 16),
+                SubDeployerVariant::SetDeployerFees => (false, 17),
+                SubDeployerVariant::SetFundingInterestRates => (false, 18),
+                SubDeployerVariant::DisableDex => (false, 19),
+                SubDeployerVariant::SetPerpAnnotation => (false, 20),
+                SubDeployerVariant::MigrateDexQuoteToken => (false, 21),
+                SubDeployerVariant::SetFundingClamps => (false, 22),
+            }
+        }
+        rank(*self).cmp(&rank(*other))
+    }
+}
+
+impl PartialOrd for SubDeployerVariant {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
 }
 
 impl SubDeployerVariant {
