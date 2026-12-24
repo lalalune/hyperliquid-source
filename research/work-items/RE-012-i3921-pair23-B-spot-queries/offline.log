@@ -1,0 +1,56 @@
+RE-012-i3921-pair23-B-spot-queries
+target Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base sources 979e2fa219541d989738686f494d3d5c00d0d557, offline, handler in process only
+Rust runs use CARGO_BUILD_JOBS=1, paths redacted. No captured execution.
+Darwin 25.6.0 arm64
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.14
+Capstone 5.0.7
+sh "$p/probe.sh" > responses.tsv
+   Compiling node115-spot-mark-codec v0.1.0 (src/node115-spot-mark-codec)
+   Compiling node115-chain-name-codec v0.1.0 (src/node115-chain-name-codec)
+   Compiling global-constants v0.1.0 (src/global-constants)
+warning: unused import: `read_aws_name_fallback`
+ --> src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling node115-json-string-scanner v0.1.0 (src/node115-json-string-scanner)
+   Compiling node115-risk-candidate-scan v0.1.0 (src/node115-risk-candidate-scan)
+   Compiling node115-json-error-position v0.1.0 (src/node115-json-error-position)
+   Compiling node115-replica-response-json v0.1.0 (src/node115-replica-response-json)
+   Compiling info-api v0.1.0 (src/info-api)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 29s
+sh "$p/probe.sh" decoder > decoder.tsv
+   Compiling node115-chain-name-codec v0.1.0 (src/node115-chain-name-codec)
+   Compiling node115-spot-mark-codec v0.1.0 (src/node115-spot-mark-codec)
+   Compiling global-constants v0.1.0 (src/global-constants)
+warning: unused import: `read_aws_name_fallback`
+ --> src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling node115-risk-candidate-scan v0.1.0 (src/node115-risk-candidate-scan)
+   Compiling node115-json-string-scanner v0.1.0 (src/node115-json-string-scanner)
+   Compiling node115-replica-response-json v0.1.0 (src/node115-replica-response-json)
+   Compiling node115-json-error-position v0.1.0 (src/node115-json-error-position)
+   Compiling info-api v0.1.0 (src/info-api)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 06s
+python3 -B "$p/check.py" > observations.txt
+Replacement branch checks and all recorded differences are in observations.txt
+src/info-api/Cargo.lock: OK
+src/info-api/Cargo.toml: OK
+src/info-api/src/handler.rs: OK
+src/info-api/src/request.rs: OK
+src/info-api/src/response/spot.rs: OK
+Runtime input hash check
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node

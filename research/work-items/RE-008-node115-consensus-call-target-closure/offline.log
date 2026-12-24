@@ -1,13 +1,13 @@
 $ git rev-parse origin/main
-84b3915bfa98d356a86c142a613cc22a619adf91
+57e7f24b09e531d6cf2ffa9dd92689aefc6f85de
 $ python3 research/work-items/RE-008-node115-consensus-call-target-closure/calltargets.py
-{"counted_functions": 795, "distinct_targets": 1621, "by_class": {"counted": {"targets": 368, "bytes": 246117}, "registered": {"targets": 1213, "bytes": 592102}, "unregistered": {"targets": 40, "bytes": 56542}}, "unregistered_by_inventory_set": {"not listed": {"targets": 15, "bytes": 22393}, "not-counted base-instance": {"targets": 5, "bytes": 5667}, "not-counted caller-only": {"targets": 1, "bytes": 834}, "not-counted lead": {"targets": 3, "bytes": 4423}, "not-counted lead-library": {"targets": 1, "bytes": 1236}, "not-counted library-instance": {"targets": 13, "bytes": 19436}, "not-counted linked-elsewhere": {"targets": 2, "bytes": 2553}}, "unregistered_called_from_a_compared_window": {"targets": 18, "bytes": 24373}}
+{"counted_functions": 804, "distinct_targets": 1658, "by_class": {"counted": {"targets": 377, "bytes": 250256}, "registered": {"targets": 1247, "bytes": 607397}, "unregistered": {"targets": 34, "bytes": 51445}}, "unregistered_by_inventory_set": {"not listed": {"targets": 13, "bytes": 19876}, "not-counted base-instance": {"targets": 5, "bytes": 5667}, "not-counted caller-only": {"targets": 1, "bytes": 834}, "not-counted lead": {"targets": 3, "bytes": 4423}, "not-counted lead-library": {"targets": 1, "bytes": 1236}, "not-counted library-instance": {"targets": 10, "bytes": 17111}, "not-counted linked-elsewhere": {"targets": 1, "bytes": 2298}}, "unregistered_called_from_a_compared_window": {"targets": 16, "bytes": 23322}}
 $ python3 research/work-items/RE-008-node115-consensus-call-target-closure/verify.py
-functions decoded 795, call/jump/lea sites 4513, targets 1621, disagreements 0, class drift since written 0
+functions decoded 804, call/jump/lea sites 4631, targets 1658, disagreements 0, class drift since written 0
 control drop caller of 0x150e1d0: detected
 control move 0x1456ae0 by 1: detected
 $ python3 research/work-items/RE-008-node115-consensus-call-target-closure/unregistered.py
-40 56542 with a compared caller: 18
+34 51445 with a compared caller: 16
 0x514ef40 6032 call not-counted library-instance sysroot:alloc lead 1 0
 0x38f74f0 4108 call - - unknown 1 0
 0x2cc02d0 3659 call - component:node-runtime lead 1 1
@@ -18,33 +18,27 @@ $ python3 research/work-items/RE-008-node115-consensus-call-target-closure/unreg
 0x5943160 1772 call - crate:indexmap lead 1 1
 0x5943850 1772 call - crate:indexmap lead 1 1
 0x595ec00 1751 call not-counted base-instance component:foundation lead 2 0
-0x2a95520 1604 call - - unknown 1 0
 0x4dda030 1526 call not-counted base-instance component:foundation lead 1 1
 0x2c85400 1504 call - - unknown 1 1
 0x5ad0110 1302 call - component:foundation lead 1 0
 0x5ba6950 1271 call not-counted library-instance sysroot:alloc lead 2 1
 0x4ec7b10 1236 call not-counted lead-library - unknown 2 2
-0x2e32e60 1133 call not-counted library-instance sysroot:alloc lead 2 0
 0x5347470 994 call - sysroot:alloc lead 1 0
 0x5acfd40 969 call - component:foundation lead 1 0
 0x57e6d40 948 call not-counted base-instance component:foundation lead 1 1
 0x5a5b3b0 918 call,jmp - - unknown 4 3
-0x2a973a0 913 call - - unknown 1 1
 0x57e69b0 910 call not-counted lead component:foundation lead 1 1
 0x234cae0 899 call - - unknown 2 0
 0x5862980 858 call not-counted library-instance crate:futures_util lead 1 0
 0x235c990 854 call - - unknown 2 1
 0x24240b0 840 call not-counted base-instance component:foundation lead 1 0
 0x234ab40 834 call not-counted caller-only - unknown 1 0
-0x230bc90 775 call - - unknown 1 0
+0x230bc90 775 call - - unknown 2 2
 0x480e170 686 call not-counted library-instance component:consensus proved 1 1
 0x4da74b0 671 call not-counted library-instance component:foundation lead 1 0
 0x2317b10 670 call not-counted library-instance sysroot:std lead 1 0
-0x1835d70 658 call not-counted library-instance component:consensus proved 1 1
 0x2cad330 602 call not-counted base-instance component:foundation lead 1 0
-0x57e71b0 534 call not-counted library-instance component:node-runtime lead 1 0
 0x2cc00c0 525 call not-counted library-instance component:node-runtime lead 1 0
 0x2ca4090 493 jmp not-counted lead - unknown 1 1
 0x5a3ede0 350 call - sysroot:core proved 1 0
 0x29eeed0 304 call not-counted library-instance crate:tokio lead 2 0
-0x5b270c0 255 call not-counted linked-elsewhere - unknown 1 1

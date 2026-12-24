@@ -16,6 +16,8 @@ from features import Features  # noqa: E402
 ME = 'abci'
 SYSROOT = ('/rustc/',)
 LOWER = {'foundation', 'transport'}
+# Location-minority functions whose owner a reviewed lead decision settles (evidence and rule in the named README).
+DECIDED = {0x2d25620: 'lead decision: RE-009-node115-abci-owner-evidence README, catch-up end-of-block step'}
 
 
 def mapped_seeds():
@@ -88,6 +90,8 @@ def build():
             rows[va] = ['B', 'own-location-majority', ' '.join('%s:%d' % kv for kv in sorted(n.items()))]
         elif set(n) - {ME} <= LOWER:
             rows[va] = ['B', 'own-location-upward', ' '.join('%s:%d' % kv for kv in sorted(n.items()))]
+        elif va in DECIDED:
+            rows[va] = ['B', 'lead-decision', DECIDED[va]]
         else:
             rows[va] = ['open', 'location-minority', ' '.join('%s:%d' % kv for kv in sorted(n.items()))]
     for va, label in mapped_seeds():

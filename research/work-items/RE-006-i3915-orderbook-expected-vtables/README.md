@@ -202,6 +202,31 @@ calls the 199-byte `&Sz` body out of line at two sites; trial builds with the sa
 a separate path crate) inlined it into a larger Option body, and attribute changes on `Sz::fmt` did not give 344
 bytes either. Those trial builds are not part of this packet (no log); the 14 stay open.
 
+## Option<Tif> Debug vtables (run 18, 2026-12-24)
+
+Four open single-method vtables (size 1, align 1, null drop) have an `<Option<T> as Debug>::fmt` slot whose None test is
+`cmp byte [rdi], 5`, so T is a one-byte enum with five values. Its Debug body (0x25eacf0, and the copy 0x51ad190) writes
+one name from a length table (0x5f2648 / 0x91fe90) and a pointer table (0x6433d50 / 0x64a3f00) whose RELATIVE words
+name `Alo`, `Ioc`, `Gtc`, `FrontendMarket` and `LiquidationMarket`: the order time in force. The crate now has
+`#[derive(Debug)] pub enum Tif` with those variants, reached as `&dyn Debug` of an `Option<Tif>` field (`Tifs`,
+`debug_tifs`). Rebuilt, the Option fmt is 326 bytes. Two node slots have that length and call the Tif Debug
+body indirectly (0x25fe820, 0x51f7420, registered `foundation` / `rust-core`); their vtables pair:
+0x64336c8 and 0x64a39d8, registered under the slot owner `foundation` with `rust-core` (library code). The other two
+slots are 336 bytes and call the Tif Debug body directly (0x23209b0, not a registered window; 0x51002f0, registered as
+`node115-i3912-traits-51002f0` with an `Action trait generic` label although it is this Option<Tif> fmt): they stay
+open. ours.elf rebuilt as ca32b2c1..., the same sha256 in two fresh builds ([rebuild.log](rebuild.log) holds one).
+Note for other lanes: the dcopy windows 0x25eacf0 and 0x51ad190 (action-wire, labelled as copies of the bincode
+`IntegerType` Debug body) are the `Tif` Debug bodies; the body shape is shared, the name tables differ.
+
+Run 18 also corrected four slot windows of `research/byte-windows/action-wire-i3912-traits-clone-debug.json` that were
+tagged `vendored-crates` with an `Action trait generic` label: 0x5100700, 0x51f7830 and 0x5aa8320 are
+`<Option<Cloid> as Debug>::fmt` (their vtables pair here) and 0x51002f0 is the 336-byte `<Option<Tif> as Debug>::fmt`;
+all four are now `rust-core`, so the three Option<Cloid> vtables registered here carry `rust-core` instead of
+`vendored-crates` (records.json `slot_dependency`). Tried and not kept: `Tif` in a separate path crate gives the
+336-byte Option fmt equal to 0x23209b0 outside displacements, but its 47-byte `<&Tif as Debug>::fmt` callee reads the
+names through an LLVM relative lookup table (`movsxd` + `add`) where the node body 0x25eacf0 reads an 8-byte pointer
+table; that trial build is not part of this packet (no log), and 0x642da20 / 0x64a1bd8 stay open.
+
 ## Limits
 
 The method bodies are compared here only to tie each relocation to its target; they are counted under the code windows

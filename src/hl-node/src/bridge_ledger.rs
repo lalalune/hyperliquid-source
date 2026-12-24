@@ -250,3 +250,52 @@ pub(crate) fn decode_statistics(state: &mut Bridge2State, input: &mut &[u8]) -> 
     state.lfd = take::<Option<Time>>(input)?.map(bridge_time);
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bridge::dvp::encode_dvp_msgpack;
+
+    // RE-011-i3917-pair23-A-bridge-votes. The finished map is empty after pruning, but
+    // the local statistics tail must retain the six pending events in completion order.
+    #[test]
+    fn queue_after_prune_and_recheck_preserves_the_interpreted_bytes() {
+        let chain = ChainName::Testnet;
+        let mut state = empty(chain);
+        assert!(encode_statistics(&state).iter().all(|&byte| byte == 0));
+        state.last_pruned_deposit_block_number = 103;
+        state.bal = 17_000_000;
+        for (block_number, log_index, tick) in [
+            (100, 3, 5), (99, 1, 9), (100, 1, 9), (101, 1, 9), (102, 2, 11), (103, 3, 12),
+        ] {
+            let event = EthEventId {
+                block_number,
+                t: 1000 + log_index,
+                event_type: Node115BridgeEvent::Deposit,
+                log_index,
+                tx_hash: [(block_number + log_index) as u8; 32],
+            };
+            let at = BridgeTime::new(16_581_574, 3600 + tick, tick * 1001);
+            state.dvp.push_back((at, event));
+        }
+        let mut restored = decode(chain, &mut encode(&state).as_slice()).unwrap();
+        assert!(restored.dvp.is_empty());
+        let bytes = encode_statistics(&state);
+        let mut input = bytes.as_slice();
+        decode_statistics(&mut restored, &mut input).unwrap();
+        assert!(input.is_empty());
+        assert_eq!(restored, state);
+
+        let oracle = include_str!("../../../research/work-items/RE-011-i3917-pair23-A-bridge-votes/queue.hex");
+        assert_eq!(oracle.lines().count(), 2);
+        for (named, expected) in [false, true].into_iter().zip(oracle.lines()) {
+            let mut output = Vec::new();
+            encode_dvp_msgpack(&restored.dvp, named, &mut output).unwrap();
+            let hex: String = output.iter().map(|byte| format!("{byte:02x}")).collect();
+            assert_eq!(hex, expected);
+        }
+        state.dvp.back_mut().unwrap().1.event_type = Node115BridgeEvent::FinalizedWithdrawal;
+        assert!(decode_statistics(&mut empty(chain), &mut encode_statistics(&state).as_slice()).is_err());
+        assert!(decode_statistics(&mut empty(chain), &mut &bytes[..bytes.len() - 1]).is_err());
+    }
+}

@@ -4,7 +4,7 @@ Risk, Linux x86-64 node #115, artifacts/node/115/hl-node SHA-256
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 Reference 5f7d912e51. What limits the debit, and in what order are the
 recipient and pool credits made? What does each credit record? Two functions in
-RE-007-node115-risk-mapped-inventory. Debit extent mismatch, tracker qualified. No gate change.
+RE-007-node115-risk-mapped-inventory. Both relocation qualified. No gate change.
 
 ## Evidence
 
@@ -91,31 +91,36 @@ boundaries only. Slot size, padding, row contents beyond accessed fields
 and address validity are assumptions. The fixture uses three fixed rows
 and a controlled metadata response. It never links any captured code.
 
-Two rustc 1.95.0 builds yield identical 909-byte split bodies and
-relocations. An initial build with direct external declarations and
-Option::is_some_and produced 870 bytes. Local non-inlined adapters,
-a combined sign test and Option::map_or recover the four initial direct
-calls and much of the later layout. The target still uses an LEA and
-two comparisons where the object combines carry and comparison flags.
-The zero and negative fee arms share a branch destination in the build.
-There are 24 object jumps versus 28 in the target. The CIE agrees,
-neither FDE has an LSDA, and the CFA programs differ at one advance
-(630 versus 657) plus four object padding bytes.
+Two rustc 1.95.0 builds yield identical 919-byte split bodies, the FDE
+extent. All 779 bytes outside the 35 RELA fields equal the target.
+records.json lists each field with the address observed in the target.
+That is a relocation-qualified match, not independent placement. CIE and
+call frame program agree up to the four DW_CFA_nop bytes that pad an
+object's last FDE. Neither FDE has an LSDA. All 7,352 single-bit
+changes of the target body are rejected, relocated bytes included.
 
-records.json pairs all 35 compiler RELA fields to observed target
-operands, including 26 calls and nine location references. This checks
-call order and encoding, not callee equivalence or independent placement.
-Seven diagnostic ranges cover 181 paired instructions spanning 747 bytes
-on each side. The checker compares instructions at their actual boundaries,
-checks branch conditions with edges recorded separately, and checks external
-operands against observed destinations. At source offsets 140 and 716
-the mov/add pairs commute r15 and rbx. The checker requires those
-specific operands on both sides. These ranges exclude different
-control flow and scheduling. No masks, aligned-byte metric or partial
-registration. All 919 target bytes stay unmatched. Data contents beyond
-the listed locations and GOT slots, helpers, caller ownership, vtables
-and whole-component identity remain open. Next test whether a separate
-checked hold predicate preserves the target's two comparisons.
+An earlier version gave 909 bytes and an extent mismatch. Three source
+changes close it. Each is an inference from code generation:
+
+* The balance is copied as a whole and tested by value with
+  checked_add, filter and is_some, returning early. Loads from the copy
+  carry no noundef fact, so LLVM keeps the capped sum and its overflow
+  as separate tests. This gives the LEA and two comparisons at +106.
+* Each credit takes its tracker key by value. The key loads then precede
+  the amount, as at +269 and +466.
+* The first credit is a helper returning zero early for a zero, negative
+  or unaddressed share. This gives the repeated exits at +412 and +780.
+
+The debit object is compiled with 16 units and -Clto=off. With rustc's
+default local ThinLTO, which the tracker object needs, the extent is also
+919 but three commuted additions differ in 12 bytes (offsets in
+offline.log). The two functions probably sit in different crates of the
+original, which this packet does not establish.
+
+Data contents beyond the listed locations and GOT slots, the six map
+helpers, caller ownership, vtables, raw placement and whole-component
+identity remain open. Next replace the opaque map adapters with the
+reconstructed entries.
 
 ## Reproduce
 
@@ -140,7 +145,5 @@ relocation bytes, and rejects both one-byte shifts. Tests exercise
 duplicates, keys differing in their last byte, inner tree splits,
 maximum token and the two conversion thresholds. Each build tests layout, exact
 capacity, wrap, hold above total, signed limits, absent address, payment
-ordering and saturation. The static checker rejects changes to all 35
-external fields, 28 branch targets and seven other instruction bytes,
-and checks both one-byte shifts. The tests alone establish no target
+ordering and saturation. The tests alone establish no target
 behavior.

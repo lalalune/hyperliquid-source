@@ -321,3 +321,127 @@ control: prior already equal: rejected
 control: one equal window dropped: rejected
 control: duplicate window row: rejected
 control: differing window claimed equal: rejected
+
+== 2026-12-24 --ingest-objects (assets-lead): objects from the RE-001-node115-l1-quantity-json replay script
+$W = copy of the ledger after the previous section
+$ python3 research/work-items/RE-001-node115-l1-quantity-json/build.py size work/q115al-size
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+$ python3 research/work-items/RE-001-node115-l1-quantity-json/build.py signed work/q115al-signed
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+$ python3 research/work-items/RE-001-node115-l1-quantity-json/build.py ntl work/q115al-ntl
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-001-node115-l1-quantity-json/build.py:size work/q115al-size
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-001-node115-l1-quantity-json/build.py:signed work/q115al-signed
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-001-node115-l1-quantity-json/build.py:ntl work/q115al-ntl
+ingest: research/work-items/RE-001-node115-l1-quantity-json/build.py:size: 206 objects, fn=3758 bound=26 +win=5 +eq=5
+ingest: research/work-items/RE-001-node115-l1-quantity-json/build.py:signed: 206 objects, fn=3772 bound=30 +win=7 +eq=3
+ingest: research/work-items/RE-001-node115-l1-quantity-json/build.py:ntl: 206 objects, fn=3758 bound=26 +win=0 +eq=0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --report
+REPORT: {
+ "open.equal": {
+  "windows": 183,
+  "fde_bytes": 12536,
+  "lsda_bytes": 4334,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 23,
+  "fde_bytes": 1712,
+  "lsda_bytes": 769,
+  "under_8_literal_bytes": 0
+ }
+}
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py
+206 windows rechecked against #115 (0 no longer registered assets)
+{
+ "open.equal": {
+  "windows": 183,
+  "fde_bytes": 12536,
+  "lsda_bytes": 4334,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 23,
+  "fde_bytes": 1712,
+  "lsda_bytes": 769,
+  "under_8_literal_bytes": 0
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior already equal: rejected
+control: one equal window dropped: rejected
+control: duplicate window row: rejected
+control: differing window claimed equal: rejected
+
+== 2026-12-24 --ingest-objects, second use (assets-lead). $W = copy of the ledger after the previous section
+$ python3 research/work-items/RE-001-node115-token-info-writers-dual/check.py --check work/tok64al    (exit 0; its output equals the packet offline.log after the cargo lines)
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-001-node115-token-info-writers-dual/check.py work/tok64al
+ingest: research/work-items/RE-001-node115-token-info-writers-dual/check.py: 291 objects, fn=3251 bound=13 +win=8 +eq=8
+$ bash research/work-items/RE-004-pair-checks-115/replay.sh    (exit 0, objects in work/pair-check.J3w8qca6)
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-004-pair-checks-115/replay.sh work/pair-check.J3w8qca6
+ingest: research/work-items/RE-004-pair-checks-115/replay.sh: 80 objects, fn=1616 bound=28 +win=3 +eq=3
+$ bash research/work-items/RE-010-i3919-exchange-state-readers/build.sh work/states/a
+    Finished `release` profile [optimized] target(s) in 1m 33s
+(the first ingest attempt raised ValueError on non-ELF .o files; --ingest-objects now skips files that are not x86-64 relocatable objects)
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-010-i3919-exchange-state-readers/build.sh:lo10 work/states/a-lo10/x86_64-unknown-linux-gnu/release/deps
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-010-i3919-exchange-state-readers/build.sh:hi16 work/states/a-hi16/x86_64-unknown-linux-gnu/release/deps
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-010-i3919-exchange-state-readers/build.sh:rh3p work/states/a-rh3p/x86_64-unknown-linux-gnu/release/deps
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-010-i3919-exchange-state-readers/build.sh:rj6p work/states/a-rj6p/x86_64-unknown-linux-gnu/release/deps
+ingest: skipped 98 files that are not x86-64 relocatable objects
+ingest: research/work-items/RE-010-i3919-exchange-state-readers/build.sh:lo10: 123 objects, fn=25642 bound=139 +win=107 +eq=103
+ingest: skipped 125 files that are not x86-64 relocatable objects
+ingest: research/work-items/RE-010-i3919-exchange-state-readers/build.sh:hi16: 150 objects, fn=26198 bound=127 +win=52 +eq=52
+ingest: skipped 44 files that are not x86-64 relocatable objects
+ingest: research/work-items/RE-010-i3919-exchange-state-readers/build.sh:rh3p: 66 objects, fn=20672 bound=114 +win=109 +eq=109
+ingest: skipped 70 files that are not x86-64 relocatable objects
+ingest: research/work-items/RE-010-i3919-exchange-state-readers/build.sh:rj6p: 95 objects, fn=24930 bound=91 +win=27 +eq=27
+(+win and +eq count every #115 window the objects bind, any component; the report below keeps assets windows only)
+$ CARGO_TARGET_DIR=work/scm RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-spot-claim-and-moves/harness/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 30.44s
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-004-node115-spot-claim-and-moves/census.py work/scm/x86_64-unknown-linux-gnu/release/deps
+ingest: skipped 11 files that are not x86-64 relocatable objects
+ingest: research/work-items/RE-004-node115-spot-claim-and-moves/census.py: 31 objects, fn=544 bound=11 +win=4 +eq=4
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --report
+REPORT: {
+ "open.equal": {
+  "windows": 203,
+  "fde_bytes": 14184,
+  "lsda_bytes": 8256,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 23,
+  "fde_bytes": 1712,
+  "lsda_bytes": 769,
+  "under_8_literal_bytes": 0
+ }
+}
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py
+226 windows rechecked against #115 (0 no longer registered assets)
+{
+ "open.equal": {
+  "windows": 203,
+  "fde_bytes": 14184,
+  "lsda_bytes": 8256,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 23,
+  "fde_bytes": 1712,
+  "lsda_bytes": 769,
+  "under_8_literal_bytes": 0
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior already equal: rejected
+control: one equal window dropped: rejected
+control: duplicate window row: rejected
+control: differing window claimed equal: rejected

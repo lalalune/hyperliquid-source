@@ -122,7 +122,8 @@ def records(models, results):
                       build='cargo +1.95.0 rustc --release --offline --locked (harness/, thin LTO, cg16, jemalloc)',
                       bodies_sha256=hashlib.sha256(blob).hexdigest(),
                       sources=['harness/src/counted.rs', 'harness/src/l1reads.rs', 'harness/src/l1map.rs',
-                               'harness/src/lock.rs', 'harness/sampler/src/lib.rs'],
+                               'harness/src/lock.rs', 'harness/src/chainreads.rs', 'harness/src/installs.rs',
+                               'harness/sampler/src/lib.rs'],
                       records=recs)
 
 

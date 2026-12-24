@@ -63,7 +63,7 @@ fn main() {
                     ledger.leverage_users.insert(
                         user,
                         User {
-                            assets: BTreeMap::from([(0, stale)]),
+                            assets: [(0, stale)].into(),
                             aggregate: 1000,
                         },
                     );

@@ -261,6 +261,28 @@ check("find shadowing", find_factory(reg2, "BasicStatistics").creator
 child = Registry(parent=registry_with(basic_factory))
 check("find parent", find_factory(child, "BasicStatistics").found, True)
 check("find parent miss", find_factory(child, "Other").found, False)
+# A matching entry with a null manager (0x607676f) leaves the result
+# empty: 0x607679e/0x60767ab step to the next vector entry, skipping the
+# other factories of this one, and then to the parent.
+for null in (None, 0, 1 << 64):
+    empty = FactoryEntry(PatternEntry("BasicStatistics"))
+    empty.manager = null
+    shadowed = FactoryEntry(PatternEntry("BasicStatistics"))
+    reg_null = Registry()
+    for factories in ([first], [empty, shadowed]):
+        entry_null = RegistryEntry()
+        entry_null.map.insert(TYPE_KEY, factories)
+        reg_null.add_entry(entry_null)
+    check("find null manager %r steps to the next entry" % null,
+          find_factory(reg_null, "BasicStatistics").creator
+          is first.creator, True)
+    check("find null manager %r falls back to the parent" % null,
+          find_factory(registry_with(empty, parent=registry_with(second)),
+                       "BasicStatistics").creator is second.creator, True)
+    check("find null manager %r alone is not found" % null,
+          find_factory(registry_with(empty), "BasicStatistics").found, False)
+    check("found tests the manager qword %r" % null,
+          FoundFactory(manager=null).found, False)
 # A wrong type key never matches.
 reg3 = Registry()
 e3 = RegistryEntry()

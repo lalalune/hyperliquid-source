@@ -543,8 +543,9 @@ def elem_ctor_ok(rc):
     if type(rc) is not int:
         raise ValueError('elem_ctor_ok requires exact int rc')
     """0x60d5880: pthread_rwlock_init return codes 0, 0x10 and
-    0x6e are accepted; anything else prints and aborts."""
-    return rc in ELEM_RWLOCK_OK
+    0x6e are accepted (0x60d58a1 test $0xffffffef,%eax / 0x60d58a8
+    cmp $0x6e,%eax); anything else prints and aborts."""
+    return (rc & 0xFFFFFFFF) in ELEM_RWLOCK_OK
 
 
 def element_array(mem, owner, count, gate_byte, elem_ctor):
@@ -555,6 +556,9 @@ def element_array(mem, owner, count, gate_byte, elem_ctor):
     address. Returns (begin, end, cap); raises LengthError
     when count exceeds the guard. A zero gate byte or a zero
     count leaves the triple null."""
+    # 0x5f106d8 cmpb $0x0,0x31(%rbx); 0x5f10776 mov 0x38(%rbx),%rax; cmp/jb (u64).
+    gate_byte &= 0xFF
+    count &= 0xFFFFFFFFFFFFFFFF
     if gate_byte == 0 or count == 0:
         mem.write_qword(owner + ARRAY_BEGIN_OFF, 0)
         mem.write_qword(owner + ARRAY_END_OFF, 0)
@@ -602,21 +606,23 @@ def tail_init(mem, owner, options, arg4):
 def small_install_gate(field20, field30, fieldc58):
     if type(field20) is not int or type(field30) is not int or type(fieldc58) is not int:
         raise ValueError('small_install_gate requires exact int fields')
-    """The +0xc60 rebuild gate: small iff (+0x20 != 0) and
-    (+0xc58 != 0 or +0x30 != 0)."""
-    return field20 != 0 and (fieldc58 != 0 or field30 != 0)
+    """The +0xc60 rebuild gate: small iff (+0x20 u32 != 0) and
+    (+0xc58 u64 != 0 or +0x30 u8 != 0) (owner.txt 0x5f10925,
+    0x5f10933, 0x5f10bd0)."""
+    return ((field20 & 0xFFFFFFFF) != 0
+            and ((fieldc58 & 0xFFFFFFFFFFFFFFFF) != 0 or (field30 & 0xFF) != 0))
 
 
 def descriptor_size(value20):
     if type(value20) is not int:
         raise ValueError('descriptor_size requires exact int value20')
-    """0x61c26f0: the arena allocation size and the stored
-    count for a given owner+0x20 input. Returns (n, size)
-    with n = 4*ceil(value20/256) and size = 32*ceil(value20/
-    256) + 31."""
-    ceil = -(-value20 // 256) if value20 > 0 else 0
-    n = 4 * ceil
-    size = 32 * ceil + 31
+    """0x61c26f0 (with ecx=6 -> r10d=256, rbp=32, r11d=31): 32-bit
+    unsigned arithmetic (0x61c26fe mov %edx,%esi; 0x61c273b..0x61c275a)."""
+    u32 = value20 & 0xFFFFFFFF
+    ceil = ((u32 + 255) & 0xFFFFFFFF) // 256
+    alloc_base = (ceil * 32) & 0xFFFFFFFF
+    n = alloc_base >> 3
+    size = (alloc_base + 31) & 0xFFFFFFFF
     return n, size
 
 

@@ -89,8 +89,10 @@ def test_gate_branches():
     f_bad.resolved.slot_c8 = validator
     msg = gate(f_bad, ts, 1).message
     check(msg == READ_TS_PREFIX + "0000000000000000" +
-          READ_TS_SUFFIX + "0102",
-          "gate: validator < 0 -> read-timestamp message, hex uppercase")
+          READ_TS_SUFFIX + "0102\n",
+          "gate: validator < 0 -> read-timestamp message with trailing std::endl newline, hex uppercase")
+    check(msg.endswith("\n"),
+          "gate: 0x5e88e3f..0x5e88e50 appends std::endl ('\\n') before stringbuf::str()")
 
     def validator_ok(_resolved, _ts_slice, _low):
         return 0

@@ -23,12 +23,12 @@ slots run while the next word is relocated, points at an `.eh_frame` function st
 | vtables listed and re-derived from the ELF | 133 |
 | relocated slots | 195 (20 drop, 175 method) |
 | distinct slot targets | 109 |
-| slot targets without a registered window | 15 |
-| first-party node-runtime windows referenced from `.data.rel.ro` | 86, all inside a listed vtable |
-| inventory functions without a window referenced from `.data.rel.ro` | 11: 9 inside a listed vtable, 2 in tokio task vtables |
+| slot targets without a registered window | 14 |
+| first-party node-runtime windows referenced from `.data.rel.ro` | 87, all inside a listed vtable |
+| inventory functions without a window referenced from `.data.rel.ro` | 10: 8 inside a listed vtable, 2 in tokio task vtables |
 
-Slot targets by registered component: node-runtime 172, node-runtime/rust-core 5, foundation/rust-core 3, unregistered
-15. 112 vtables are `size 0, align 1` with one method. The most shared targets are clap validator closures:
+Slot targets by registered component: node-runtime 173, node-runtime/rust-core 5, foundation/rust-core 3, unregistered
+14. 112 vtables are `size 0, align 1` with one method. The most shared targets are clap validator closures:
 `0x564e0f0` (String, 28 vtables), `0x561fb30` (String, 14) and `0x56544b0` (u64, 8), registered as the argument
 validator closures of `node/src/hl_node.rs`.
 
@@ -53,10 +53,10 @@ checked here). If so, rebuilds of these polls must produce futures of these size
 | `0x64b9188` | 96 | 8 | `0x5a5c580` | `0x5a820d0` |
 | `0x64b91a8` | 11,648 | 8 | `0x5a5c610` | `0x5a82670` |
 
-The 15 unregistered slot targets are the nine methods and the six drop slots `0x2a9e0f0`, `0x2a9fca0`,
+The 14 unregistered slot targets are the eight methods and the six drop slots `0x2a9e0f0`, `0x2a9fca0`,
 `0x5a3ede0`, `0x5a579d0`, `0x5a5c3f0` and `0x5a5c610`. Since the 2026-12-22 seed, the drop slots `0x2a98d90`
 (node115-fp-serve-future-drop-2a98d90, node-runtime/rust-core) and `0x5a5c580` (node115-core-future-arc-drop-5a5c580,
-foundation/rust-core) were registered. The drop slots are not in the node-runtime
+foundation/rust-core) were registered, and on 2026-12-24 the method `0x2ae1360` (node115-unit-sweep-2ae1360, node-runtime). The drop slots are not in the node-runtime
 inventory (drop glue is filed under `sysroot:core`), but each must be compared before these vtables are closed.
 
 ## Tokio task vtables

@@ -52,6 +52,15 @@ impl Uri {
             None => (rest, "/".to_string()),
         };
 
+        // Authority is `[userinfo@]host[:port]` (RFC 3986 §3.2): drop any
+        // userinfo so `host()` returns the host, not `user:pass@host`. #115
+        // links http 0.2.12, which rejects an authority ending in `@`.
+        let authority = match authority.rsplit_once('@') {
+            Some((_, "")) => return Err(InvalidUri("empty host after userinfo".to_string())),
+            Some((_, host_port)) => host_port,
+            None => authority,
+        };
+
         let (host, port) = if authority.is_empty() {
             (None, None)
         } else if let Some(after_open) = authority.strip_prefix('[') {
@@ -122,5 +131,39 @@ impl std::str::FromStr for Uri {
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         Self::parse(s)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn userinfo_is_not_part_of_host() {
+        let uri = Uri::parse("https://user:pass@api.hyperliquid.xyz:443/info").unwrap();
+        assert_eq!(uri.host(), Some("api.hyperliquid.xyz"));
+        assert_eq!(uri.port_u16(), Some(443));
+        assert_eq!(uri.path_and_query(), "/info");
+
+        let uri = Uri::parse("https://user@api.hyperliquid.xyz/info").unwrap();
+        assert_eq!(uri.host(), Some("api.hyperliquid.xyz"));
+        assert_eq!(uri.port_u16(), None);
+    }
+
+    #[test]
+    fn empty_host_after_userinfo_is_rejected() {
+        assert!(Uri::parse("https://@/info").is_err());
+        assert!(Uri::parse("https://user:pass@/info").is_err());
+    }
+
+    #[test]
+    fn plain_and_ipv6_hosts_unchanged() {
+        let uri = Uri::parse("https://api.hyperliquid.xyz:443/info").unwrap();
+        assert_eq!(uri.host(), Some("api.hyperliquid.xyz"));
+        assert_eq!(uri.port_u16(), Some(443));
+
+        let uri = Uri::parse("https://user@[::1]:8443/info").unwrap();
+        assert_eq!(uri.host(), Some("::1"));
+        assert_eq!(uri.port_u16(), Some(8443));
     }
 }

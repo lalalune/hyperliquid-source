@@ -328,6 +328,13 @@ def test_native_width_fields():
         check(b.count == 0 and len(b.rep) == 12,
               "refused ts size leaves batch untouched")
     check(Status(code=65536).ok, "status code u16 zero is OK")
+    check(Status(code=0x0100).ok,
+          "status code low byte zero (cmpb $0x0) is OK even when high byte is nonzero")
+    out_hi, b_hi, _rec_hi, path_hi = run_operation(
+        "put", Status(code=0x0100, message="ignored"),
+        CfResolve(ts_size=0, cf_id=0), b"k", b"v")
+    check(out_hi.ok and b_hi is not None and b_hi.count == 1 and path_hi == "tail",
+          "wrapper cmpb $0x0 takes OK path when Status code low byte is zero")
     raw = Status(code=65536, subcode=(1 << 32) + 7).to_bytes(
         msg_ptr=(1 << 64) + 0x1234)
     check(struct.unpack_from("<H", raw, 0)[0] == 0,

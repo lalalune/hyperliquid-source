@@ -1,0 +1,225 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-002",
+ "issue": 11389,
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "config": {
+  "target_dir": "work/i11389-srs-target",
+  "pattern": ".",
+  "min_len": 48,
+  "replace_registered": false,
+  "roles": {
+   "stream_next": "StreamDeserializer\\$LT\\$R\\$C\\$T\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.iter\\.\\.traits\\.\\.iterator\\.\\.Iterator\\$GT\\$4next",
+   "other": "."
+  },
+  "prefix": "node115-i11389-srs-p09-",
+  "shard": "research/byte-windows/vendored-crates-i11389-sendraw-stream-p09.json",
+  "labels": {
+   "stream_next": {
+    "dependency": "vendored-crates",
+    "label": "serde_json (1.0.152) <StreamDeserializer<StrRead, alloy_primitives::Bytes> as Iterator>::next, instantiated by jsonrpsee-types 0.26.1 ParamsSequence::next_inner::<Bytes> (0x173f540) for the evm-rpc write-forwarder eth_sendRawTransaction bytes parameter (request poll 0x16b3dd0); Bytes deserialize 0x1702c60 called out of line, serde_json::Error drop 0x1704430 by reference in the landing pad"
+   },
+   "other": {
+    "dependency": "vendored-crates",
+    "label": "compiled body"
+   }
+  },
+  "bins": [
+   [
+    "evm_rpc",
+    2
+   ]
+  ],
+  "register_roles": [
+   "stream_next"
+  ],
+  "control_window": "0x16fd060",
+  "controls": [
+   1,
+   2,
+   4,
+   8,
+   16
+  ],
+  "callers": {
+   "0x16fd060": [
+    "0x173f540"
+   ]
+  }
+ },
+ "summary": {
+  "windows": 1,
+  "replaced": 0,
+  "new": 1,
+  "bytes": 500,
+  "raw_equal_bytes": 468,
+  "replaced_non_relocation_differences": 0,
+  "by_role_length": {
+   "stream_next/500": 1
+  },
+  "compiled_bodies": 72,
+  "rejected": 0,
+  "callee_conflicts": 0,
+  "relocation_fields": 9
+ },
+ "callee_conflicts": {},
+ "records": [
+  {
+   "id": "node115-i11389-srs-p09-16fd060",
+   "start": 24105056,
+   "end": 24105556,
+   "role": "stream_next",
+   "body": "_ZN106_$LT$serde_json..de..StreamDeserializer$LT$R$C$T$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h062f43951bc75277E@evm_rpc",
+   "codegen_units": 2,
+   "source_offset": 1420,
+   "source_body_sha256": "d02445b488261b69e5364a1943e9d04edb533ac1939b3838dcd99cc74f107d6d",
+   "target_body_sha256": "1694a04d4e445653b9f77653198bbfcee778819609753a05fc47300c835a4d49",
+   "comparison": {
+    "bytes": 500,
+    "raw_equal_bytes": 468,
+    "relocation_bytes": 36,
+    "non_relocation_bytes": 464,
+    "equal_non_relocation_bytes": 464,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "qualifying_bodies": 1,
+   "replaces": null,
+   "relocations": [
+    {
+     "offset": 134,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 259,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 358,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 378,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 433,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 441,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 482,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 490,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 496,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 134,
+     "kind": 4,
+     "callee": "_ZN16alloy_primitives6bytes_5serde89_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloy_primitives..bytes_..Bytes$GT$11deserialize17h8a99e3f8927c7586E",
+     "node": "0x1702c60",
+     "section": ".text",
+     "registered_label": "<core::marker::PhantomData<family_b::spot_evm::AlloyBytes> as serde_core::de::DeserializeSeed>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read"
+    },
+    {
+     "offset": 259,
+     "kind": 2,
+     "callee": ".rodata._ZN106_$LT$serde_json..de..StreamDeserializer$LT$R$C$T$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h062f43951bc75277E",
+     "node": "0x47db98",
+     "section": ".rodata"
+    },
+    {
+     "offset": 358,
+     "kind": 9,
+     "callee": "_ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$13peek_position17hb1356764860e415cE",
+     "node": "0x5c56b30",
+     "got_slot": "0x64e2208",
+     "section": ".text",
+     "registered_label": "serde_json 1.0.152 _ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$13peek_position17h35ada3521a11a3fdE"
+    },
+    {
+     "offset": 378,
+     "kind": 9,
+     "callee": "_ZN10serde_json5error5Error6syntax17h9728d63e5f24a0ceE",
+     "node": "0x5c54800",
+     "got_slot": "0x64e0b08",
+     "section": ".text",
+     "registered_label": "serde_json (1.0.120,1.0.140) _ZN10serde_json5error5Error6syntax17h6c2b17b422dd79f9E"
+    },
+    {
+     "offset": 433,
+     "kind": 2,
+     "callee": ".data.rel.ro..Lanon.b0f5cacf1d05d1a04350a97be42efd86.48",
+     "node": "0x640c0a0",
+     "section": ".data.rel.ro"
+    },
+    {
+     "offset": 441,
+     "kind": 9,
+     "callee": "_RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail",
+     "node": "0x16817e0",
+     "got_slot": "0x64df570",
+     "section": ".text",
+     "registered_label": "rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail"
+    },
+    {
+     "offset": 482,
+     "kind": 4,
+     "callee": "_ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17hedbf95611014c460E",
+     "node": "0x1704430",
+     "section": ".text",
+     "registered_label": "rustc 1.95.0 _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17h2916ffde10f5d345E.llvm.4479313668388654257"
+    },
+    {
+     "offset": 490,
+     "kind": 4,
+     "callee": "_Unwind_Resume",
+     "node": "0x63f0a50",
+     "section": ".plt"
+    },
+    {
+     "offset": 496,
+     "kind": 9,
+     "callee": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "node": "0x1680cab",
+     "got_slot": "0x64df4c0",
+     "section": ".text",
+     "registered_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  }
+ ],
+ "rejected": {},
+ "also_qualified_not_registered": {},
+ "captured_binary_executed": false
+}

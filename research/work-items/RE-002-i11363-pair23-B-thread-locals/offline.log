@@ -1,0 +1,115 @@
+Node #115, RE-002-i11363-pair23-B-thread-locals, offline static comparison from repository root
+Darwin arm64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+LLD 22.1.2 (https://github.com/rust-lang/llvm-project.git 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+Apple clang version 21.0.0 (clang-2100.4.1.1)
+GNU objcopy (GNU Binutils) 2.47.20260726
+3.12.14 capstone 5.0.7 pyelftools 0.33
+python3 -B "$p/rebuild.py" "$out/init" "$cache/librocksdb-sys-0.11.0+8.1.1.crate"
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling parking_lot_core v0.9.12
+   Compiling smallvec v1.16.6
+   Compiling cfg-if v1.0.5
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling syn v3.0.10
+   Compiling errno v0.3.15
+   Compiling signal-hook-registry v1.4.8
+   Compiling tokio-macros v2.7.2
+   Compiling parking_lot v0.12.5
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.5
+   Compiling pin-project-lite v0.2.18
+   Compiling bytes v1.11.1
+   Compiling tokio v1.53.1
+    Finished `release` profile [optimized] target(s) in 3m 30s
+   Compiling once_cell v1.21.4
+   Compiling tracing-core v0.1.34
+    Finished `release` profile [optimized] target(s) in 7.28s
+held held.o b34915ffd9dbf18cbd04e6b5adbba8e4a623f761d17ad179a0b8316c11ee12c2 322c42a8a40e01781fd2f565638a824547b176c6df192fcb19c13e55fab224d9
+std libstd-d1237ef7159db0a2.rlib(std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o) ed7c4fbd4b8f6874e87861bbd8c887d53a71384bad51eb78e2e0bc157ff9e87b 71d3457a4a3dc4dc839e9835779f0fdb4252796fdf379a4ba30e7bba1c04cac4
+rocksdb perf.o b031437d766619c12750124791d9ebe7768c2c203c14c4a0236ad1abc1eb2752 ae55c2fe4810cd9a30d96073222f7d97fb6b98350a38f25ccbc2b14d74a7a79e
+jemalloc tsd.o ccbef65833eae6cce4f1a6a6b0e86995201741c578b74102bfd797f8aee5ed13 d11df3bd3db1512704cf6eec5d68a975c5b49ceee5eb73eae7282a58fa7e6214
+tokio libtokio-c8e67238f7ab8cc4.rlib(tokio-c8e67238f7ab8cc4.tokio.6d3890e0a2d0db99-cgu.10.rcgu.o) b0905f8c5f77181781edcc044abe93089c3904ecff5391ecc90b23963f2508e3 c8d7ec0ab8715847eb3548897781e6a67991178fa00d2bfc01d956ddffa385e0
+tracing libtracing_core-d5b1395aff60abd4.rlib(tracing_core-d5b1395aff60abd4.tracing_core.d09b050a9353dade-cgu.2.rcgu.o) ddc1e3b4cb32b714c50e3ee4fddd82acc31fddc625e7d180628db8e5303ed866 08599e0ae03aca51dcc9ca4daf97b9f8361692d382d81243ea6fd11b20484864
+python3 -B "$p/tbss_inputs.py" "$out/zero" --build "$cache"   # warm Cargo artifacts
+    Finished `release` profile [optimized] target(s) in 0.55s
+    Finished `release` profile [optimized] target(s) in 0.80s
+    Finished `release` profile [optimized] target(s) in 0.13s
+    Finished `release` profile [optimized] target(s) in 0.27s
+    Finished `release` profile [optimized] target(s) in 0.16s
+    Finished `release` profile [optimized] target(s) in 0.50s
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> OUT/arc-swap-1.7.1/src/debt/list.rs:142:27
+    |
+142 |     pub fn reserve_writer(&self) -> NodeReservation {
+    |                           ^^^^^     ^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                           |
+    |                           the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+142 |     pub fn reserve_writer(&self) -> NodeReservation<'_> {
+    |                                                    ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> OUT/arc-swap-1.7.1/src/debt/list.rs:197:30
+    |
+197 |     pub(crate) fn fast_slots(&self) -> Iter<Debt> {
+    |                              ^^^^^     ^^^^^^^^^^ the same lifetime is hidden here
+    |                              |
+    |                              the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+197 |     pub(crate) fn fast_slots(&self) -> Iter<'_, Debt> {
+    |                                             +++
+
+warning: 2 warnings emitted
+
+warning: direct cast of function item into an integer
+   --> OUT/foldhash-0.2.0/src/seed.rs:152:35
+    |
+152 |         seed = mix(seed, func_ptr as usize as u64);
+    |                                   ^^^^^^^^
+    |
+    = note: `#[warn(function_casts_as_integer)]` on by default
+help: first cast to a pointer `as *const ()`
+    |
+152 |         seed = mix(seed, func_ptr as *const () as usize as u64);
+    |                                   ++++++++++++
+
+warning: 1 warning emitted
+
+warning: function `main` is never used
+ --> research/work-items/RE-002-node115-abci-apply-flag-key/key.rs:3:4
+  |
+3 | fn main() { std::hint::black_box(&FLAG); }
+  |    ^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+Rust TLS extents: 21 symbols, 593 bytes
+python3 -B "$p/replay.py"
+RE-002-i11363-pair23-B-thread-locals a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Seven STT_TLS symbols and two alignment gaps. Two links agree.
+Raw .tdata: 2848/2848, 34 nonzero words, 38 nonzero bytes, 3a3c3472fbb12b91dc0f2b0ea7e01917a9d6879f53fe59cbd79c17a5a6cb137c
+No masks. Rejected 2848 bit flips. Swapped inputs differ at [16, 24, 56, 64]
+Excluded 1632 NOBITS bytes.
+python3 -B "$p/tbss.py"
+RE-002-i11363-pair23-B-thread-locals a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 .tbss
+{'file_bytes': 0, 'memory_bytes': 1632, 'symbol_bytes': 1604, 'alignment_bytes': 28, 'rust_operand_witnesses': 21, 'native_fields_verified': 887, 'rejected_shifts': 32}

@@ -150,12 +150,12 @@ fn residual_notifies_zero_leverage_after_size_writes() {
             leverage: 7,
         };
         let secondary = User {
-            assets: BTreeMap::from([(0, row)]),
+            assets: [(0, row)].into(),
             aggregate: 1000,
         };
         let mut ledger = FundingLedger {
             accounts: BTreeMap::from([user(1, 3, 0, 100), user(2, -2, 1, 100)]),
-            leverage_users: BTreeMap::from([(key, secondary)]),
+            leverage_users: [(key, secondary)].into(),
             ..Default::default()
         };
         let mut bypass = ledger.clone();

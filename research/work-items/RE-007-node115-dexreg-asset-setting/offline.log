@@ -1,0 +1,213 @@
+$ python3 -B research/work-items/RE-007-node115-dexreg-asset-setting/verify.py --write
+RE-007-node115-dexreg-asset-setting a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean cargo +1.95.0 build --release --offline --locked
+clean cargo +1.95.0 build --release --offline --locked
+rejected asset_setting opcode +0 - difference outside relocation fields
+rejected asset_setting target +100 - difference outside relocation fields
+rejected asset_setting target end - difference outside relocation fields
+rejected asset_setting short - extent
+rejected asset_setting placed - unplaced field at +65
+rejected asset_setting missing relocation - difference outside relocation fields
+rejected asset_setting other callee - call at +162
+rejected asset_setting other GOT symbol - GOT slot 64df620
+rejected asset_setting other string - data bytes at +65
+rejected asset_setting other line - location fields at +328
+rejected asset_setting other file - location file at +328
+asset_setting object 554157415641554154534883ec18488954241031c0483b067109c6470803e91001000048b8000000000000008048ffc0483986900000007536488b5e58f20f10050000000040b5014531ff4885db0f84b10000004883fb01752f488b4e504531ff483b51280f859a00000031d2eb640f1005000000000f1147100f1005000000000f1107e9aa0000004989fc4c8d7648488bbe800000004989f5488bb688000000e800000000488d5424104c89f74889c6e800000000a801744d4839daf20f100500000000737e4c89e7498b4d504885c97432488d145248c1e204f20f1004110fb66c11088b44110c8944240b8b44110989442408448b7c1110488b4411148b4c111ceb0deb0b4c89e7f20f100500000000f20f110740886f088b5424088b74240b89570989770c44897f1048894714894f1c4889f84883c4185b415c415d415e415f5dc3488d05000000004889d74889de4889c2ff1500000000
+asset_setting target 554157415641554154534883ec18488954241031c0483b067109c6470803e91001000048b8000000000000008048ffc0483986900000007536488b5e58f20f10057bbafbfb40b5014531ff4885db0f84b10000004883fb01752f488b4e504531ff483b51280f859a00000031d2eb640f10056a9ffbfb0f1147100f10054f9ffbfb0f1107e9aa0000004989fc4c8d7648488bbe800000004989f5488bb688000000e82a9a2700488d5424104c89f74889c6e86a50a3ffa801744d4839daf20f1005fbb9fbfb737e4c89e7498b4d504885c97432488d145248c1e204f20f1004110fb66c11088b44110c8944240b8b44110989442408448b7c1110488b4411148b4c111ceb0deb0b4c89e7f20f1005aeb9fbfbf20f110740886f088b5424088b74240b89570989770c44897f1048894714894f1c4889f84883c4185b415c415d415e415f5dc3488d05f461ff014889d74889de4889c2ff15d51c0402
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "asset_setting",
+      "component": "dex-registry",
+      "start": 71948272,
+      "end": 71948619,
+      "symbol": "<dexreg_asset_setting::DexCore>::asset_setting",
+      "source_sha256": "38ca53b5f8d0c6f8bee72b52bb6dfa02c86fbe01e4e375fe8ec730c9107f7504",
+      "target_body_sha256": "5c616dd3506151cacf564d5dec44366d1906bd8707b2ea10cb9d94f9e693a6d1",
+      "raw_equal": 312,
+      "non_relocation_equal": 311,
+      "differing_offsets": [
+        65,
+        66,
+        67,
+        68,
+        114,
+        115,
+        116,
+        117,
+        125,
+        126,
+        127,
+        128,
+        162,
+        163,
+        164,
+        178,
+        179,
+        180,
+        181,
+        193,
+        194,
+        195,
+        196,
+        270,
+        271,
+        272,
+        273,
+        328,
+        329,
+        330,
+        331,
+        343,
+        344,
+        345,
+        346
+      ],
+      "callers": [],
+      "caller_fdes": [
+        [
+          43071312,
+          43073897
+        ],
+        [
+          46409168,
+          46413102
+        ],
+        [
+          49382448,
+          49383082
+        ],
+        [
+          84751664,
+          84754233
+        ],
+        [
+          84754240,
+          84756809
+        ],
+        [
+          89795152,
+          89798942
+        ],
+        [
+          89798944,
+          89802734
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 65,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 114,
+          "width": 4,
+          "kind": 2,
+          "addend": 12
+        },
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 162,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 193,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 328,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 343,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 65,
+          "source": "data:.rodata.cst8",
+          "target": "data:.rodata.cst8 bytes 000000000000f03f at 4592b0 equal"
+        },
+        {
+          "offset": 114,
+          "source": "data:.rodata.cst32",
+          "target": "data:.rodata.cst32 bytes 00000000000000000000000000000000 at 4577d0 equal"
+        },
+        {
+          "offset": 125,
+          "source": "data:.rodata.cst32",
+          "target": "data:.rodata.cst32 bytes 0000000000001440000000000000000000000000000000000000000000000000 at 4577c0 equal"
+        },
+        {
+          "offset": 162,
+          "source": "<indexmap::map::IndexMap<u64, dexreg_asset_setting::AssetSetting>>::hash::<u64>",
+          "target": "direct call to FDE 47172c0..4717433"
+        },
+        {
+          "offset": 178,
+          "source": "<indexmap::map::core::IndexMapCore<u64, dexreg_asset_setting::AssetSetting>>::get_index_of::<u64>",
+          "target": "direct call to FDE 3ed2910..3ed2a04"
+        },
+        {
+          "offset": 193,
+          "source": "data:.rodata.cst8",
+          "target": "data:.rodata.cst8 bytes 000000000000f03f at 4592b0 equal"
+        },
+        {
+          "offset": 270,
+          "source": "data:.rodata.cst8",
+          "target": "data:.rodata.cst8 bytes 000000000000f03f at 4592b0 equal"
+        },
+        {
+          "offset": 328,
+          "source": "loc:/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+          "target": "Location 6493b30: /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762:26"
+        },
+        {
+          "offset": 343,
+          "source": "core::panicking::panic_bounds_check",
+          "target": "GOT 64df620 -> RELATIVE 1680cbf (FDE start)"
+        }
+      ],
+      "data_hex": {
+        "65": "000000000000f03f",
+        "114": "00000000000000000000000000000000",
+        "125": "0000000000001440000000000000000000000000000000000000000000000000",
+        "193": "000000000000f03f",
+        "270": "000000000000f03f",
+        "328": "3900000000000000fa0200001a000000"
+      }
+    }
+  ]
+}
+asset_setting: 312/347 raw equal, 311/311 outside 9 relocation fields (0 bytes differ outside relocation fields)

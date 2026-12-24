@@ -1,4 +1,4 @@
-# RE-011 #3917: unwind and exception records of 376 bridge windows against compiled objects (375 equal)
+# RE-011 #3917: unwind and exception records of 376 bridge windows against compiled objects
 
 - Component: bridge. Issue: #3917 (non-code records of the bridge windows: unwind and exception tables).
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
@@ -28,13 +28,16 @@ for the same start (`re002_bulk`, `null` where that packet has no row).
 
 | | Windows | Bytes | Exception tables | Call sites | Equal |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| all pairs | 376 | 397,105 | 179 | 1,687 | 375 of 376 |
-| not reported by RE-002-node115-unwind-comparison | 144 | 230,326 | 89 | 1,240 | 143 of 144 |
+| all pairs | 376 | 397,105 | 179 | 1,687 | 376 of 376 |
+| not reported by RE-002-node115-unwind-comparison | 144 | 230,326 | 89 | 1,240 | 144 of 144 |
 
-The one unequal record is `0x3f0e670` (682 B, RE-011-i3917-bridge-deposit-decision): CIE and CFA instructions are equal,
-but the #115 call-site table starts with an explicit no-landing-pad entry `[0, 368, 0, 0]` that the compiled object does
-not emit (the object has 4 call sites, #115 has 5; the other 4 are equal). The code bytes are equal outside relocations, so
-the difference is in how the exception table was produced, not in the code. Not explained yet.
+`0x3f0e670` (682 B, RE-011-i3917-bridge-deposit-decision) is equal only with the recipe
+[unwinding_callee.py](unwinding_callee.py). With the deposit-decision packet own objects its CIE, CFA instructions and
+code bytes are equal, but the #115 call-site table starts with a no-landing-pad entry `[0, 368, 0, 0]` that the object
+lacks (offline.log, wave 3 run). That range holds the call at `0x3f0e6a2` to the vote insert `0x368d380`, whose packet
+stand-in `insert_vote` cannot unwind, so LLVM needs no entry there. unwinding_callee.py rebuilds the packet with one
+possible panic added to the stand-in; `decide` keeps its code bytes (0 differing outside relocations) and its call-site
+table then equals #115 (wave 3b run). Inference: in #115 `0x368d380` may unwind. The packet itself is not changed.
 
 Waves 1 and 2 (216 pairs) include the four rmp Bridge2 readers `0x19c7de0`, `0x4c1a1e0` (19,727 B each), `0x1800330`,
 `0x47d7580`, the two from the third reader `0x30f5f90`, `0x2f84690`, both JSON Bridge2 readers `0x1e75780` and

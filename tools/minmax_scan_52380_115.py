@@ -158,6 +158,15 @@ def quotient(min_value):
     return ((MAGIC * rdx) >> 64) >> 2
 
 
+def _is_null(pointer):
+    # The walk tests its three pointers as qwords (0x5d52498 test
+    # %rcx,%rcx; 0x5d524b6 test %rax,%rax; 0x5d524d0 test
+    # %rsi,%rsi), so an integer id that is zero at qword width is
+    # the same null as None. Bool/float zeros stay refused by _token.
+    return pointer is None or (
+        type(pointer) is int and pointer & MASK64 == 0)
+
+
 def _check(node, nodes, sentinel):
     if _token_eq(node, sentinel):
         raise OutOfRange("walk backed up to the sentinel")
@@ -171,10 +180,11 @@ def walk_chain(nodes, head, sentinel):
 
     nodes: id -> {"kind": int, "nxt": id | None, "down": id | None}.
     head: the [H+0x1790] node id, or None for a null head.
+    An integer 0 (at qword width) is the null pointer as well.
     sentinel: the H+0x1788 id (never a node).
     Returns ("found", node_id); raises OutOfRange on the throw paths.
     """
-    if head is None:
+    if _is_null(head):
         raise OutOfRange("null walk head")
     _exact_dict(nodes, "nodes")
     rcx = _token(head, "head")
@@ -193,12 +203,12 @@ def walk_chain(nodes, head, sentinel):
         rax = _field(walk_node, "down")
         if kind > 2:
             # Step via +0x10 (0x5d524d0).
-            if rsi is None:
+            if _is_null(rsi):
                 return _check(rcx, nodes, sentinel)
             rdx = rcx
             rcx = _token(rsi, "nxt")
             continue
-        if rax is None:
+        if _is_null(rax):
             return _check(rdx, nodes, sentinel)
         rcx = _token(rax, "down")
         # Inner loop (0x5d524b6).
@@ -212,12 +222,12 @@ def walk_chain(nodes, head, sentinel):
             rsi = _field(walk_node, "nxt")
             rax = _field(walk_node, "down")
             if kind <= 2:
-                if rax is None:
+                if _is_null(rax):
                     return _check(rdx, nodes, sentinel)
                 rcx = _token(rax, "down")
                 continue
             # Kind > 2: step via +0x10 (0x5d524d0).
-            if rsi is None:
+            if _is_null(rsi):
                 return _check(rcx, nodes, sentinel)
             rdx = rcx
             rcx = _token(rsi, "nxt")

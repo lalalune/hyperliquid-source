@@ -182,9 +182,13 @@ pub fn core_writer_action_json(raw: &[u8], chain: HyperliquidChain) -> Option<St
         12 => format!("\"maxFeeRate\":{},\"builder\":{}", u(0), a(1)),
         13 => {
             let dex = |i: usize| if u(i) == u128::from(u32::MAX) { "null".to_string() } else { u(i).to_string() };
+            // `fromSubAccount` is an `Option<Address>`: the zero address (a send from the main
+            // account, not a sub-account) is its `None`, like the `u32::MAX` dex sentinel above.
+            let from_sub_account =
+                if words[1].iter().all(|&byte| byte == 0) { "null".to_string() } else { a(1) };
             format!(
                 "\"destination\":{},\"fromSubAccount\":{},\"sourceDexOrSpot\":{},\"destinationDexOrSpot\":{},\"token\":{},\"wei\":{}",
-                a(0), a(1), dex(2), dex(3), u(4), u(5)
+                a(0), from_sub_account, dex(2), dex(3), u(4), u(5)
             )
         }
         15 => {

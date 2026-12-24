@@ -1,0 +1,49 @@
+RE-012 #3911 research/work-items/RE-012-i3911-pair23-A-scoped-send
+Offline only, from repository root with the packet staged under overlay/.
+The build directories were fresh and separate. Compiler output paths are redacted.
+Darwin arm64
+26.6.2
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.14 Capstone 5.0.7 pyelftools 0.33
+p=work/paired23/tasks/3911-A/overlay/research/work-items/RE-012-i3911-pair23-A-scoped-send
+d=work/paired23/tasks/3911-A
+bash "$p/build.sh" "$d/run1"
+   Compiling libc v0.2.191 (./src/net-utils/vendor/libc-0.2.191)
+   Compiling parking_lot_core v0.9.12 (./src/net-utils/vendor/parking_lot_core-0.9.12)
+   Compiling smallvec v1.16.6 (./src/net-utils/vendor/smallvec-1.16.6)
+   Compiling scopeguard v1.2.0 (./src/net-utils/vendor/scopeguard-1.2.0)
+   Compiling cfg-if v1.0.5 (./src/net-utils/vendor/cfg-if-1.0.5)
+   Compiling lock_api v0.4.14 (./src/net-utils/vendor/lock_api-0.4.14)
+   Compiling parking_lot v0.12.3 (./src/net-utils/vendor/parking_lot-0.12.3)
+   Compiling pin-project-lite v0.2.19 (./src/net-utils/vendor/pin-project-lite-0.2.19)
+   Compiling tokio v1.53.1 (./src/net-utils/vendor/tokio-1.53.1)
+    Finished `release` profile [optimized] target(s) in 37.48s
+bash "$p/build.sh" "$d/run2" repeat
+   Compiling libc v0.2.191 (./src/net-utils/vendor/libc-0.2.191)
+   Compiling parking_lot_core v0.9.12 (./src/net-utils/vendor/parking_lot_core-0.9.12)
+   Compiling smallvec v1.16.6 (./src/net-utils/vendor/smallvec-1.16.6)
+   Compiling cfg-if v1.0.5 (./src/net-utils/vendor/cfg-if-1.0.5)
+   Compiling scopeguard v1.2.0 (./src/net-utils/vendor/scopeguard-1.2.0)
+   Compiling lock_api v0.4.14 (./src/net-utils/vendor/lock_api-0.4.14)
+   Compiling parking_lot v0.12.3 (./src/net-utils/vendor/parking_lot-0.12.3)
+   Compiling pin-project-lite v0.2.19 (./src/net-utils/vendor/pin-project-lite-0.2.19)
+   Compiling tokio v1.53.1 (./src/net-utils/vendor/tokio-1.53.1)
+    Finished `release` profile [optimized] target(s) in 49.24s
+python3 -B "$p/check.py" "$d/run1" "$d/run2"
+RE-012 #3911 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+5 caller sites and locations, memcpy, abort, panic and resume slots verified
+0x2ceda40 Task size=525 raw=501 unmasked=501/501 fields=6 LSDA=36 CFI=equal rejected=508
+0x2cedc50 PeerView size=424 raw=380 unmasked=380/380 fields=11 LSDA=40 CFI=equal rejected=392
+0x2cedf60 Stored size=422 raw=398 unmasked=398/398 fields=6 LSDA=36 CFI=equal rejected=405
+Two independent scoped builds agree. Three alternatives retained for each sender.
+80d216a7a8172758323dfd6b90a78c360967598a5a78aa9e988d405a62e9f7a6 records.json
+29bf4290d39d5e45fcf62d27516ffc1d535942f6ba652a77e7cf5b652ba55553 rebuilt.hex
+rustfmt +1.95.0 --check --edition 2021 "$p/channel.rs"
+rustfmt PASS

@@ -469,6 +469,18 @@ def main():
     check(weak_held.use == 0 and weak_held.weak == 1
           and weak_held.disposed and not weak_held.control_destroyed,
           "D1 cold path leaves weak=1 and control_destroyed=False")
+    # 0x5d3507b -> 0x5d3508a: cold path reloads weak_count after _M_dispose.
+    def _drop_self_weak(sp):
+        sp.weak -= 1
+    self_weak = m.SharedPtr("self_weak", use=1, weak=2, on_dispose=_drop_self_weak)
+    it13sw = m.FragmentedRangeTombstoneIterator(fl6, bw, 100, cache_ptr=self_weak)
+    trace_sw = it13sw.destroy()
+    check(trace_sw == ["reset_vtable", "dispose('self_weak')", "destroy_control('self_weak')",
+                       "reset_base_vtable", "cleanable_do_cleanup"],
+          "D1 cold path reloads weak_count after _M_dispose and destroys control")
+    check(self_weak.use == 0 and self_weak.weak == 0
+          and self_weak.disposed and self_weak.control_destroyed,
+          "D1 cold path post-dispose self-weak drop reaches (0, 0)")
     # 32-bit dword wrap on use=0: lea -1(%rax),%edx wraps to 0xffffffff without dispose.
     zero_use = m.SharedPtr("zero_use", use=0, weak=1)
     it13z = m.FragmentedRangeTombstoneIterator(fl6, bw, 100, cache_ptr=zero_use)
