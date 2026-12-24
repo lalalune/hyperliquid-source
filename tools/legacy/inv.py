@@ -21,6 +21,18 @@ e_entry, = struct.unpack_from("<Q", data, 0x18)
 shoff, = struct.unpack_from("<Q", data, 0x28)
 shentsize, shnum, shstrndx = struct.unpack_from("<HHH", data, 0x3A)
 
+# Extended section numbering (ELF gABI): e_shnum == 0 with a section
+# header table means the real count is section 0's sh_size, and
+# e_shstrndx == SHN_XINDEX (0xffff) means the real string-table index
+# is section 0's sh_link. Without this, a valid ELF using either
+# escape crashes with IndexError below.
+if shoff and (shnum == 0 or shstrndx == 0xFFFF):
+    first = struct.unpack_from("<IIQQQQIIQQ", data, shoff)
+    if shnum == 0:
+        shnum = first[5]
+    if shstrndx == 0xFFFF:
+        shstrndx = first[6]
+
 secs = []
 for i in range(shnum):
     name, typ, flags, addr, off, size, link, info, align, entsize = struct.unpack_from(
