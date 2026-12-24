@@ -481,5 +481,59 @@ class ExactDecodeOperandTests(unittest.TestCase):
         self.assertEqual(evidence.decode_lea(0x100, bytes.fromhex('488d0509000000')), 0x110)
         self.assertEqual(evidence.decode_branch(0x100, bytes.fromhex('75fc')), ('jne', 0xfe))
 
+
+def _pinned_constants_refused_1015():
+    # DIGEST rebound moved the binary identity gate,
+    # FUNCTIONS/CALLS/TABLES rebound collected rows for substituted
+    # sites, RELATIONS/INDIRECT_CALLS/EXTERNAL_CALLS rebound pinned
+    # other relocation and call slots, LITERALS/FORK_PREFIXES rebound
+    # reported other names and fork paths; any name deleted crashed raw.
+    # The names could be rebound or deleted unchecked.
+    from tools import evm_fee_history115 as mod
+    names = ('DIGEST', 'FUNCTIONS', 'CALLS', 'TABLES', 'RELATIONS',
+             'INDIRECT_CALLS', 'EXTERNAL_CALLS', 'LITERALS',
+             'FORK_PREFIXES')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.collect(b'')
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.FORK_PREFIXES = []
+        try:
+            refused()
+        finally:
+            mod.FORK_PREFIXES = saved['FORK_PREFIXES']
+        del mod.DIGEST
+        try:
+            refused()
+        finally:
+            mod.DIGEST = saved['DIGEST']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.DIGEST == (
+        'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    assert mod.FUNCTIONS[0] == ('registration', 0x2d024e0)
+    assert mod.FUNCTIONS[-1] == ('reward_field', 0x2338940)
+    assert mod.CALLS[0] == ('missing_argument_error', 0x2d0c201, 0x25cd880)
+    assert mod.decode_rel32(0x100, bytes.fromhex('e805000000')) == 0x10a
+    assert mod.local_range(1, 0, 5, 5) == {
+        'route': 'range', 'limited_count': 1, 'oldest': 0, 'newest': 0}
+
+
+class PinnedConstantsRefused1015(unittest.TestCase):
+    def test_pinned_constants_refused_1015(self):
+        _pinned_constants_refused_1015()
+
 if __name__ == '__main__':
     unittest.main()
