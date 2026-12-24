@@ -172,8 +172,54 @@ def evidence(data):
     }
 
 
+def _pinned(name, expected):
+    # OPS are the recorded instruction forms model transliterates (the
+    # count bound, reversal and capacity return), START/END the leaf
+    # extent, FDE/CIE the unwind records and SHA/BODY_SHA the node #115
+    # identities: rebound or deleted, another form table, extent or
+    # identity passed as the recorded 32-byte reversal.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('SHA', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('START', 0x4332f70)
+    _pinned('END', 0x4332fd2)
+    _pinned('BODY_SHA', '2284a6038d49dc3add1dc92b244708a1728b9d88418338a7c63c4ea82f675045')
+    _pinned('FDE', 0xe9cae4)
+    _pinned('CIE', 0xca6ed8)
+    _pinned('OPS', [('488b4730', 'mov rax,[rdi+0x30]'),
+ ('483dff030000', 'cmp rax,0x3ff'),
+ ('7753', 'ja 0x4332fcf'),
+ ('488b8f18010000', 'mov rcx,[rdi+0x118]'),
+ ('488d5001', 'lea rdx,[rax+1]'),
+ ('488b7728', 'mov rsi,[rdi+0x28]'),
+ ('48c1e005', 'shl rax,5'),
+ ('48895730', 'mov [rdi+0x30],rdx'),
+ ('488b5118', 'mov rdx,[rcx+0x18]'),
+ ('480fca', 'bswap rdx'),
+ ('48891406', 'mov [rsi+rax],rdx'),
+ ('488b5110', 'mov rdx,[rcx+0x10]'),
+ ('480fca', 'bswap rdx'),
+ ('4889540608', 'mov [rsi+rax+0x8],rdx'),
+ ('488b5108', 'mov rdx,[rcx+0x8]'),
+ ('480fca', 'bswap rdx'),
+ ('4889540610', 'mov [rsi+rax+0x10],rdx'),
+ ('488b11', 'mov rdx,[rcx]'),
+ ('480fca', 'bswap rdx'),
+ ('4889540618', 'mov [rsi+rax+0x18],rdx'),
+ ('4883c120', 'add rcx,0x20'),
+ ('48898f18010000', 'mov [rdi+0x118],rcx'),
+ ('31c0', 'xor eax,eax'),
+ ('c3', 'ret'),
+ ('b02d', 'mov al,0x2d'),
+ ('c3', 'ret')])
+
 def model(count, source):
     """Rule under valid, nonoverlapping memory and ordinary return assumptions."""
+    _pinned_constants()
     if type(count) is not int or type(source) is not bytes or len(source) != 32:
         raise ValueError('expected u64 count and 32 input bytes')
     count &= 2**64 - 1  # unsigned qword at state +0x30; high bits never participate
