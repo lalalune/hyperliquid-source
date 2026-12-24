@@ -17,8 +17,11 @@ it in `hl-node`, which refused a block with this action until now.
   markets (`0x22f2000`) and then the spot markets (`0x22f2160`).
 - In each book, `0x23e33b0` collects the identifiers of the orders of the user and gives each to
   the cancel of a single order (`0x23ce3e0`).
-- **Stored trigger orders stay.** Their removal (`0x2d34fc0`) depends on the last argument of
-  `0x2bf9910`, and that is 0 here.
+- **Running TWAPs stay.** Their removal (`0x2d34fc0`) depends on the last argument of
+  `0x2bf9910`, and that is 0 here. Stored trigger orders are canceled with the resting ones.
+  Until 2026-12-24 this packet took `0x2d34fc0` for the removal of trigger orders and said that
+  they stay. [`RE-010-node115-scheduled-cancel-triggers`](../RE-010-node115-scheduled-cancel-triggers/README.md)
+  runs the cancel and corrects this.
 - After that, the counts of all users are cleared if the date of this block is later than that of
   the one before.
 - The volume of 1,000,000 USD is checked before anything else, so an account with less cannot
