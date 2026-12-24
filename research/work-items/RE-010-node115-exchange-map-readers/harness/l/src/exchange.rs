@@ -13,7 +13,8 @@ use std::collections::{BTreeSet, VecDeque};
 /// 21-byte value type is a stand-in.
 #[derive(De)] pub struct StakingLinkTracker { #[serde(default)] pub user_to_staking_link2: L1Map<User, StakingLink> }
 #[derive(De)] pub enum StakingLink { Requested { staking_user: User }, Linked { staking_user: User }, Staker { trading_user: User }, None }
-#[derive(De)] pub struct ReserveAccumulators(pub L1Map<u64, records::ReserveAccumulator>);
+#[cfg(not(feature = "bare_reserves"))] #[derive(De, Default)] pub struct ReserveAccumulators(pub L1Map<u64, records::ReserveAccumulator>);
+#[cfg(feature = "bare_reserves")] pub type ReserveAccumulators = L1Map<u64, records::ReserveAccumulator>;
 /// Stand-in for `HyperEvm`: the Exchange map reader 0x1850600 copies the value of the `HyperEvm` reader 0x18d0d90
 /// into the result with one 0xbb8-byte copy (+0x1108), the size of the `HyperEvm` of RE-008-alt-state-type-decoders
 /// (`harness/evm`, a crate whose dependency versions conflict with this one). The leading `Option<u64>` gives it a
@@ -135,7 +136,7 @@ pub struct Exchange {
     #[serde(skip)] pub unread_4278: std::cell::OnceCell<u64>,
 }
 fn no_votes() -> VoteTracker<NoopHardQuorumPolicy, u64, u64, User, NoVoter, ()> { VoteTracker::new("vtg", NoopHardQuorumPolicy) }
-fn no_reserves() -> ReserveAccumulators { ReserveAccumulators(L1Map::default()) }
+fn no_reserves() -> ReserveAccumulators { Default::default() }
 fn guard() -> BucketGuard { BucketGuard::new(std::num::NonZeroU64::new(3_000).unwrap()) }
 fn yes() -> bool { true }
 // The defaults below are not read from the target; they only let a build exercise the readers.

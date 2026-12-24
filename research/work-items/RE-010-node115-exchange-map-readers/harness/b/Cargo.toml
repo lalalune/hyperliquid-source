@@ -4,6 +4,7 @@ version = "0.0.0"
 edition = "2021"
 
 [features]
+bare_reserves = ["fam_a_decode/bare_reserves"]
 queue = ["fam_a_decode/queue"]
 solo = []
 plain = ["fam_a_decode/plain"]
@@ -20,4 +21,4 @@ wb = ["fam_a_decode/wb"]
 [dependencies]
 fam_a_decode = { path = "../l", default-features = false }
 rmp-serde = "=1.3.0"
-serde_json = { version = "=1.0.154", features = ["raw_value", "unbounded_depth"] }
+serde_json = { version = "=1.0.152", features = ["raw_value", "unbounded_depth"] }

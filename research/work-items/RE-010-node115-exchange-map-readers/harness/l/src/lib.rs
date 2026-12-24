@@ -379,8 +379,7 @@ pub mod missing {
     /// 1970-01-01 in chrono's packed year, ordinal and flags.
     #[inline] pub fn unix_epoch() -> Time {
         let (year, ordinal, flags) = (i32::try_from(1970u32).unwrap(), i32::try_from(16u32).unwrap(), i32::try_from(10u32).unwrap());
-        let zero = u32::try_from(0i32).unwrap();
-        Time(InnerTime(DateTime { date: std::num::NonZeroI32::new(year << 13 | ordinal | flags).unwrap(), secs: zero, nanos: zero }))
+        Time(InnerTime(DateTime { date: std::num::NonZeroI32::new(year << 13 | ordinal | flags).unwrap(), secs: 0, nanos: 0 }))
     }
     pub fn one_hour() -> std::num::NonZeroU64 { std::num::NonZeroU64::new(3_600).unwrap() }
     pub fn one_day() -> Duration { Duration(86_400.0) }
