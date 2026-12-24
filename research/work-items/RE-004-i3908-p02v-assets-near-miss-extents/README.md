@@ -10,8 +10,8 @@ Status: partial (updated 2026-12-24).
 
 | #115 extent | bytes | rebuild | normalized diff lines | harness |
 | --- | --- | --- | --- | --- |
-| 0x55cee20..0x55cf132 | 786 | 759 | 84 | owner |
-| 0x55cf140..0x55cf452 | 786 | 759 (same body) | 86 | owner |
+| 0x55cee20..0x55cf132 | 786 | 790 | 32 | owner |
+| 0x55cf140..0x55cf452 | 786 | 790 (same body) | 34 | owner |
 | 0x5a22c10..0x5a22ef0 | 736 | 749 | 55 | summarize |
 | 0x5a22910..0x5a22c0b | 763 | 780 | 60 | spot |
 | 0x46dfe20..0x46dff23 | 259 | 259 | 0 | ptoken |
@@ -19,6 +19,9 @@ Status: partial (updated 2026-12-24).
 | 0x46afc60..0x46b0339 | 1753 | 1751 | 44 | rareq (component action-wire) |
 | 0x54ef2c0..0x54ef7ac | 1260 | 1260 | 4 | close |
 | 0x54ef7b0..0x54efc9c | 1260 | 1260 (own body) | 4 | close |
+
+0x46afc60 is since matched in `RE-005-i3912-register-asset2-content`, which replaces its window. The rebuild here is kept as
+the record of the near miss; its order of the `MarginMode` variants was wrong.
 
 Numbers come from `python3 census.py` (capstone; branch targets, rip displacements and large constants masked); the
 committed run is offline.log.
@@ -68,7 +71,12 @@ Observations (from #115 disassembly):
   The harness extends the b6 harness (same State layout, stand-in call boundaries; their bodies are not claimed).
 
 Known residuals (inferences from the diffs, not proved):
-- owner: #115 calls exchange_malloc (0x543bf40) out of line in the pair arm; the rebuild inlines it, which renames r14/r15.
+- owner: corrected 2026-12-24. The token range check (0xfa) belongs to the direct-token arm only (0x55cee90); the pair arm goes
+  straight to the row lookup, and the pair test is `p < u64::MAX/20` outermost. The earlier source checked both arms in the loop.
+  The out-of-line helper 0x543bf40 (size and align arguments) now stays out of line: `other_rows`, a build device and not
+  recovered code, is a second rarely reached vec! caller with other layouts. Residual: the deployer scan. #115 counts its
+  exit in items and shares that counter with the unwrap check in SpotMeta::token (test/je at 0x55cf000); the rebuild counts
+  the exit in bytes (imul 0x158). Plain index ranges give the item counter but lose the check. The iterator form is inferred.
 - summarize, spot: #115 merges the tag store and the +0x18 store into one exit block, so its two u64->f64 conversions stay
   scalar; the rebuild SLP-vectorizes them.
 - aname: #115 keeps the outcome compare (>= 1e8) after an open-coded saturating add (sub/jb/add/cmovae); the rebuild folds

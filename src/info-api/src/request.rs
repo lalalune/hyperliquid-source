@@ -576,9 +576,18 @@ pub fn parse_info_request_kind(json_body: &[u8]) -> Result<InfoRequestKind, Requ
     Ok(kind)
 }
 
+/// A rejected discriminator can still be a complete JSON value (e.g.
+/// a repeated tag). Use the same scanner as skipped payload fields to
+/// distinguish syntax from data errors and bound the first value.
+pub(crate) fn first_json_value(body: &[u8]) -> Option<&[u8]> {
+    let mut end = 0;
+    skip_json_value(body, &mut end, 0).ok()?;
+    Some(&body[..end])
+}
+
 /// Preserve the location of a repeated declared field for parser diagnostics.
 /// The HTTP handler treats that case as a deserialization failure (0x1fbf17a).
-pub(crate) fn scan_info_request(
+fn scan_info_request(
     json_body: &[u8],
 ) -> Result<(InfoRequestKind, Option<usize>), RequestParseError> {
     let mut cursor = 0usize;

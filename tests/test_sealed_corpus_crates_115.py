@@ -73,6 +73,7 @@ UNIT_CRATES = {
 # Require the comparison itself in both directions, even when the crate
 # also runs unrelated integration tests.
 SEALED_TESTS = {
+    'node115-ipv6-groups': 'groups::tests::native_group_and_memory_effect_rows',
     'node115-packed-millis': 'conversion::tests::frozen_native_rows_across_five_instances',
     'node115-wrapped-u64-search': 'every_sealed_row_matches_for_both_leaves',
 }

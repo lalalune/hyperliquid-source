@@ -532,14 +532,18 @@ class PlainTableIndex:
             while node is not None:
                 _require_fields(node, "arg4", "next")
                 node = node.next
-        count = self.bucket_count
-        total = (varint_len(count) + varint_len(self.total_keys)
-                 + self.suffix_size + count * 4)
+        count = _u32(self.bucket_count)
+        total_keys = _u32(self.total_keys)
+        suffix_size = _u32(self.suffix_size)
+        # 0x6198409..0x6198428: total is computed at 32-bit width then
+        # zero-extended (`mov %esi,%esi`) before calling allocate(total).
+        total = _u32(varint_len(count) + varint_len(total_keys)
+                     + suffix_size + count * 4)
         self._log(0, "[%s:156] Reserving %u bytes for plain table's sub_index"
-                  % (SOURCE_FILE, self.suffix_size))
+                  % (SOURCE_FILE, suffix_size))
         buf = self.allocate(total)
         pos = 0
-        for value in (count, self.total_keys):
+        for value in (count, total_keys):
             encoded = varint_encode(value)
             buf[pos:pos + len(encoded)] = encoded
             pos += len(encoded)
@@ -547,27 +551,32 @@ class PlainTableIndex:
         suffix_base = slot_base + count * 4
         suffix_off = 0
         for index in range(count):
-            if counts[index] == 0:
+            c = _u32(counts[index])
+            if c == 0:
                 slot = EMPTY_BUCKET
-            elif counts[index] == 1:
-                slot = heads[index].arg4
+            elif c == 1:
+                slot = _u32(heads[index].arg4)
             else:
-                slot = suffix_off | MULTI_FLAG
+                slot = _u32(suffix_off) | MULTI_FLAG
                 write_at = suffix_base + suffix_off
-                encoded = varint_encode(counts[index])
+                encoded = varint_encode(c)
                 buf[write_at:write_at + len(encoded)] = encoded
                 write_at += len(encoded)
-                chain = []
+                # 0x61984ee..0x619853f: `neg %edx; jns` skips the chain write
+                # when (-c) is non-negative as int32 (c > 0x80000000);
+                # otherwise walks at most `c` nodes placing node k at slot
+                # `c - 1 - k` down to slot 0 (stopping early on null node).
                 node = heads[index]
-                while node is not None:
-                    chain.append(node)
-                    node = node.next
-                for position, node in enumerate(chain):
-                    slot_pos = write_at + (len(chain) - 1 - position) * 4
-                    buf[slot_pos:slot_pos + 4] = node.arg4.to_bytes(4, "little")
-                suffix_off += varint_len(counts[index]) + counts[index] * 4
+                if c <= 0x80000000 and node is not None:
+                    slot_idx = c - 1
+                    while node is not None and slot_idx >= 0:
+                        slot_pos = write_at + slot_idx * 4
+                        buf[slot_pos:slot_pos + 4] = _u32(node.arg4).to_bytes(4, "little")
+                        node = node.next
+                        slot_idx -= 1
+                suffix_off = _u32(suffix_off + len(encoded) + c * 4)
             buf[slot_base + index * 4: slot_base + index * 4 + 4] = \
                 slot.to_bytes(4, "little")
         self._log(0, "[%s:202] hash table size: %u, suffix_map length %u"
-                  % (SOURCE_FILE, count, self.suffix_size))
+                  % (SOURCE_FILE, count, suffix_size))
         return bytes(buf[:total])

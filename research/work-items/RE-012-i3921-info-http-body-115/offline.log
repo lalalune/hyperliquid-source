@@ -1,0 +1,165 @@
+RE-012, node #115, static and offline only
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-012-i3929-info-request-body/check.py
+64 anchors match, and each rejects a changed byte
+$ objdump -M intel -d --start-address=0x2f07444 --stop-address=0x2f07465 artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002f07444 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e40fec>:
+ 2f07444:	66 bd a6 01          	mov    bp,0x1a6
+ 2f07448:	eb 1b                	jmp    2f07465 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e40fcb>
+ 2f0744a:	66 bd 9f 01          	mov    bp,0x19f
+ 2f0744e:	eb 15                	jmp    2f07465 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e40fcb>
+ 2f07450:	a8 01                	test   al,0x1
+ 2f07452:	b8 90 01 00 00       	mov    eax,0x190
+ 2f07457:	bd 9d 01 00 00       	mov    ebp,0x19d
+ 2f0745c:	0f 45 e8             	cmovne ebp,eax
+ 2f0745f:	eb 04                	jmp    2f07465 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2e40fcb>
+ 2f07461:	66 bd 90 01          	mov    bp,0x190
+Base 55e46269b3 with the changed test file
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test handler_and_variants
+running 14 tests
+test approved_builders_reads_only_the_requested_owner_in_key_order ... ok
+test approved_builders_requires_a_top_level_address_before_lookup ... ok
+test info_http_body_uses_one_json_value_before_charging_the_peer ... FAILED
+test max_market_order_ntls_preserves_pair_order_and_amount_strings ... ok
+test perp_metadata_renders_the_snapshot_token_as_an_unsigned_number ... ok
+test perp_universe_preserves_unsigned_widths_and_independent_flags ... ok
+test required_numeric_fields_do_not_default_to_zero ... ok
+test spot_meta_preserves_wire_order_for_empty_and_supplied_snapshots ... ok
+test all_55_info_request_variants_dispatch_cleanly_with_guard_balance ... ok
+test state_backed_info_responses_match_expected_wire_shapes ... ok
+test syntax_position_stays_in_the_parser_diagnostic ... FAILED
+test top_level_u64_field_rejects_non_integer_numbers ... ok
+test adversarial_localhost_gate_json_errors_and_elapsed_sanitization ... FAILED
+test wide_token_does_not_alias_a_low_snapshot_key ... ok
+
+failures:
+
+---- info_http_body_uses_one_json_value_before_charging_the_peer stdout ----
+
+thread 'info_http_body_uses_one_json_value_before_charging_the_peer' (10115) panicked at tests/handler_and_variants.rs:546:9:
+assertion `left == right` failed: []
+  left: 422
+ right: 400
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- syntax_position_stays_in_the_parser_diagnostic stdout ----
+
+thread 'syntax_position_stays_in_the_parser_diagnostic' (10122) panicked at tests/handler_and_variants.rs:584:5:
+assertion `left == right` failed
+  left: 422
+ right: 400
+
+---- adversarial_localhost_gate_json_errors_and_elapsed_sanitization stdout ----
+
+thread 'adversarial_localhost_gate_json_errors_and_elapsed_sanitization' (10111) panicked at tests/handler_and_variants.rs:400:9:
+assertion `left == right` failed
+  left: "{\"error\":\"expected JSON object at line 1 column 0\"}"
+ right: "Failed to deserialize the JSON body into the target type"
+
+
+failures:
+    adversarial_localhost_gate_json_errors_and_elapsed_sanitization
+    info_http_body_uses_one_json_value_before_charging_the_peer
+    syntax_position_stays_in_the_parser_diagnostic
+
+test result: FAILED. 11 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Changed implementation
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test handler_and_variants
+running 14 tests
+test approved_builders_requires_a_top_level_address_before_lookup ... ok
+test adversarial_localhost_gate_json_errors_and_elapsed_sanitization ... ok
+test approved_builders_reads_only_the_requested_owner_in_key_order ... ok
+test max_market_order_ntls_preserves_pair_order_and_amount_strings ... ok
+test info_http_body_uses_one_json_value_before_charging_the_peer ... ok
+test perp_metadata_renders_the_snapshot_token_as_an_unsigned_number ... ok
+test perp_universe_preserves_unsigned_widths_and_independent_flags ... ok
+test spot_meta_preserves_wire_order_for_empty_and_supplied_snapshots ... ok
+test syntax_position_stays_in_the_parser_diagnostic ... ok
+test top_level_u64_field_rejects_non_integer_numbers ... ok
+test state_backed_info_responses_match_expected_wire_shapes ... ok
+test wide_token_does_not_alias_a_low_snapshot_key ... ok
+test required_numeric_fields_do_not_default_to_zero ... ok
+test all_55_info_request_variants_dispatch_cleanly_with_guard_balance ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml -j 3 (suite summaries)
+     Running unittests src/lib.rs (src/info-api/target/debug/deps/info_api-f9599275d9910306)
+test result: ok. 97 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/active_asset_data_115.rs (src/info-api/target/debug/deps/active_asset_data_115-aa165d7c7e55e468)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/aqav2_interest_days_115.rs (src/info-api/target/debug/deps/aqav2_interest_days_115-b1ad032d5477cac6)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/asset_positions_115.rs (src/info-api/target/debug/deps/asset_positions_115-cb11aba573fb90f0)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/behavior_emulation_115.rs (src/info-api/target/debug/deps/behavior_emulation_115-4c499b955fbe0953)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/builder_approvals.rs (src/info-api/target/debug/deps/builder_approvals-73a996aae49868fb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/clearinghouse_positions.rs (src/info-api/target/debug/deps/clearinghouse_positions-c2036aa120571acc)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/dex_refusal_115.rs (src/info-api/target/debug/deps/dex_refusal_115-6a2c373edf6c701c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/exchange_status_clocks.rs (src/info-api/target/debug/deps/exchange_status_clocks-c543bee34484f2fd)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/extended_variants_and_router.rs (src/info-api/target/debug/deps/extended_variants_and_router-2538eae063184f7c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/handler_and_variants.rs (src/info-api/target/debug/deps/handler_and_variants-d31356086656a3b2)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/hl1_approved_builders_zero_fee.rs (src/info-api/target/debug/deps/hl1_approved_builders_zero_fee-47c9c8d5c3faf8e6)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/info2_clearinghouse_dex_115.rs (src/info-api/target/debug/deps/info2_clearinghouse_dex_115-80c7f2dce75dc310)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (src/info-api/target/debug/deps/integration-edd2e1e5a97e7916)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/leading_vaults_cache_115.rs (src/info-api/target/debug/deps/leading_vaults_cache_115-860b0a628ba96b5f)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/margin_table_refusal_115.rs (src/info-api/target/debug/deps/margin_table_refusal_115-8dbc5909982ac109)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/meta_dex_selection_115.rs (src/info-api/target/debug/deps/meta_dex_selection_115-cde3cfddf4672b5f)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/open_orders_dex_115.rs (src/info-api/target/debug/deps/open_orders_dex_115-9d1c2c0e10c6410b)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/outcome_fees.rs (src/info-api/target/debug/deps/outcome_fees-ede848d07564022f)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perp_annotation_115.rs (src/info-api/target/debug/deps/perp_annotation_115-f92fee383b5987b1)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perp_categories_115.rs (src/info-api/target/debug/deps/perp_categories_115-cc1898ab08bc0185)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perp_dex_required_dex_115.rs (src/info-api/target/debug/deps/perp_dex_required_dex_115-9cc6ab75cfe77482)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perps_at_oi_cap_dex_115.rs (src/info-api/target/debug/deps/perps_at_oi_cap_dex_115-802a2ab961907035)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/reply_bytes_115.rs (src/info-api/target/debug/deps/reply_bytes_115-fb998dc2fe31aac7)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/spot_margin_115.rs (src/info-api/target/debug/deps/spot_margin_115-57ca01ff5eb06600)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/spot_state.rs (src/info-api/target/debug/deps/spot_state-ee9e4ba02db89e11)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/sub_accounts_115.rs (src/info-api/target/debug/deps/sub_accounts_115-e2c5ddf90015ff9b)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/token_annotation_115.rs (src/info-api/target/debug/deps/token_annotation_115-a1d7c2232d8531f5)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/token_concise_annotations_115.rs (src/info-api/target/debug/deps/token_concise_annotations_115-983345220ba21dd6)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/user_fees_115.rs (src/info-api/target/debug/deps/user_fees_115-9084b19b3d803ccc)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/validator_l1_vote_outcome_115.rs (src/info-api/target/debug/deps/validator_l1_vote_outcome_115-2edddedb7cf073cc)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vault_summaries.rs (src/info-api/target/debug/deps/vault_summaries-3e4a0e84672bd4f5)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/web_data_user_115.rs (src/info-api/target/debug/deps/web_data_user_115-848fe0eebca862ae)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests info_api
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ python3 -m unittest discover -s tests -p 'test_info_api_crate_115.py'
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.885s
+
+OK

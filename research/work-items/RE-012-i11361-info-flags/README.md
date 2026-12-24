@@ -37,8 +37,10 @@ actual missing or duplicate field names passed to `0x2e31fb0`.
 Repeating any of the four declared L4 members fails, even when the
 first coin value is null. The three one-bit branch mutations following
 `0x1fba745`, `0x1fba8da` and `0x1fba878` turn valid booleans into
-type errors. `visitors.log` records 47 unmodified trials and these
-three controls.
+type errors. `visitors.log` records 59 unmodified trials and these
+three controls. Twelve of them repeat a top-level flag: each of the four
+visitors refuses the second one with `duplicate field`, also when both
+values are equal.
 
 The interpreter checks the bcmp relocation and compares the referenced
 bytes. One bounded synthetic allocation serves the nested tag's map.
