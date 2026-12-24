@@ -835,7 +835,205 @@ ADDR_UID = {addr_of(u): u for u in range(USERS)}
 ENTRY_BUCKET = 0x6000_0000_0000
 
 
+def _pinned(name, expected):
+    # F_CREDIT/F_EXT/F_DIST/SUBJECTS are the credit, extra-credit and
+    # distribution bodies, S_HASH/S_FIND/S_ENTRY/S_ENTRY_KEYED/S_INNER/S
+    # _CELL/S_SUB/S_SUBROW/S_SUBINNER/S_SCELL the hash/find/entry/cell
+    # helpers, HOOK_SLOT/LOC_ADD/LOC_SUB/LOC_EXT the hook slot and panic
+    # locations, CONST the constant-pool addresses, SPEC the closed-form
+    # rule list (cutoff 1.01, divisor 100000.0),
+    # U64/I64_MIN/I64_MAX/NONE the word bounds sat and the conversions
+    # clamp to, R/NAMES64/CC/ALU the decoder register/condition tables, 
+    # SEC_AMOUNTS/NUMERS/KEYS/LEDGERS/INTERESTING/TOTALS/RANDOM_COUNT/WR
+    # ONG_SPECS/USERS/ENTRY_BUCKET the case plan and
+    # SHA256/BINARY/GROUND/PANIC_SLOTS the node #115 identity: rebound
+    # or deleted, another body, cutoff or bound passed as the recorded
+    # fee distribution.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('BINARY', 'artifacts/node/115/hl-node')
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('I64_MIN', -0x8000000000000000)
+    _pinned('I64_MAX', 0x7fffffffffffffff)
+    _pinned('U64', 0xffffffffffffffff)
+    _pinned('PANIC_SLOTS', ())
+    _pinned('R', {'rax': 0,
+ 'rcx': 1,
+ 'rdx': 2,
+ 'rbx': 3,
+ 'rsp': 4,
+ 'rbp': 5,
+ 'rsi': 6,
+ 'rdi': 7,
+ 'r8': 8,
+ 'r9': 9,
+ 'r10': 10,
+ 'r11': 11,
+ 'r12': 12,
+ 'r13': 13,
+ 'r14': 14,
+ 'r15': 15})
+    _pinned('NAMES64', ['rax',
+ 'rcx',
+ 'rdx',
+ 'rbx',
+ 'rsp',
+ 'rbp',
+ 'rsi',
+ 'rdi',
+ 'r8',
+ 'r9',
+ 'r10',
+ 'r11',
+ 'r12',
+ 'r13',
+ 'r14',
+ 'r15'])
+    _pinned('CC', ('o',
+ 'no',
+ 'b',
+ 'ae',
+ 'e',
+ 'ne',
+ 'be',
+ 'a',
+ 's',
+ 'ns',
+ 'p',
+ 'np',
+ 'l',
+ 'ge',
+ 'le',
+ 'g'))
+    _pinned('ALU', ('add', 'or', 'adc', 'sbb', 'and', 'sub', 'xor', 'cmp'))
+    _pinned('F_CREDIT', 0x3c1a250)
+    _pinned('F_EXT', 0x3c1a3f0)
+    _pinned('F_DIST', 0x3c1ae50)
+    _pinned('SUBJECTS', (63021648, 63022064, 63024720))
+    _pinned('S_HASH', 0x4717440)
+    _pinned('S_FIND', 0x3ee6280)
+    _pinned('S_ENTRY', 0x4717c50)
+    _pinned('S_ENTRY_KEYED', 0x4718060)
+    _pinned('S_INNER', 0x3cd7aa0)
+    _pinned('S_CELL', 0x3f14bc0)
+    _pinned('S_SUB', 0x3cd5840)
+    _pinned('S_SUBROW', 0x3f171d0)
+    _pinned('S_SUBINNER', 0x3cd0da0)
+    _pinned('S_SCELL', 0x3f14f20)
+    _pinned('HOOK_SLOT', 0x64e4ea8)
+    _pinned('LOC_ADD', 0x6487460)
+    _pinned('LOC_SUB', 0x6487478)
+    _pinned('LOC_EXT', 0x6493948)
+    _pinned('CONST', {'one_e5': 4560144,
+ 'cutoff': 4559032,
+ 'two64': 4558992,
+ 'two64_minus_2048': 4558168,
+ 'two63': 4559712,
+ 'inf': 4558864,
+ 'punpck': 4526608,
+ 'subpd': 4522352})
+    _pinned('NONE', 0x8000000000000000)
+    _pinned('USERS', 0xa)
+    _pinned('GROUND', 'artifacts/node/115/hl-node')
+    _pinned('ENTRY_BUCKET', 0x600000000000)
+    _pinned('SPEC', {'cutoff': 1.01,
+ 'divisor': 100000.0,
+ 'skip_over': True,
+ 'sub_hooks': 2,
+ 'order': 'LS',
+ 'gate': 1,
+ 'remainder': True,
+ 'zero_gate': True,
+ 'saturate': True,
+ 'ext_loc': 105462088,
+ 'ledger_order': 'pa'})
+    _pinned('SEC_AMOUNTS', (0,
+ 1,
+ 2,
+ 3,
+ 99,
+ 100,
+ 12345,
+ 100000,
+ 1000000,
+ 9007199254740993,
+ 1000000000000000000,
+ 18446744073709551614,
+ 18446744073709551615))
+    _pinned('NUMERS', ((),
+ (0,),
+ (100000,),
+ (50000, 50000),
+ (60000, 60000),
+ (101000,),
+ (101001,),
+ (1,),
+ (99999, 1),
+ (33333, 33333, 33333),
+ (18446744073709551615,),
+ (100000, 100000, 100000),
+ (25000, 25000, 25000, 25000),
+ (0, 0, 50000),
+ (101000, 101000)))
+    _pinned('KEYS', (0, 5, 18446744073709551615))
+    _pinned('LEDGERS', ((0, 0, 0, 0, 0, 1),
+ (1, 100, 30, 10, 77, 1),
+ (1, 10, 30, 0, 5, 1),
+ (1, 100, 30, 80, 6, 1)))
+    _pinned('INTERESTING', (0,
+ 1,
+ 2,
+ 3,
+ 49999,
+ 50000,
+ 99999,
+ 100000,
+ 100001,
+ 100999,
+ 101000,
+ 101001,
+ 123456,
+ 4294967296,
+ 1099511627776,
+ 9007199254740993,
+ 6148914691236517205,
+ 18446744073709551614,
+ 18446744073709551615))
+    _pinned('TOTALS', (0,
+ 1,
+ 2,
+ 5,
+ 17,
+ 999,
+ 100000,
+ 12345678,
+ 1000000000000,
+ 9007199254740993,
+ 1000000000000000000,
+ 9223372036854775808,
+ 18446744073709547520,
+ 18446744073709551614,
+ 18446744073709551615))
+    _pinned('RANDOM_COUNT', 0x1e14)
+    _pinned('WRONG_SPECS', (('cutoff 1.02', {'cutoff': 1.02}),
+ ('cutoff 1.0', {'cutoff': 1.0}),
+ ('divisor 1e6', {'divisor': 1000000.0}),
+ ('divisor 1e4', {'divisor': 10000.0}),
+ ('credit sees amounts over the remainder', {'skip_over': False}),
+ ('one borrow hook', {'sub_hooks': 1}),
+ ('sub-map credited first', {'order': 'SL'}),
+ ('ledger gate on flag 0', {'gate': 0}),
+ ('remainder not credited', {'remainder': False}),
+ ('zero amounts credited', {'zero_gate': False}),
+ ('wrapping adds', {'saturate': False}),
+ ('wrong hook location for the extra credit', {'ext_loc': 105411680})))
+
 def sat(a, b):
+    _pinned_constants()
     if type(a) is not int or type(b) is not int:
         raise ValueError('sat requires exact int operands')
     return min(a + b, U64)
@@ -1399,6 +1597,7 @@ def double_to_bits(x):
 
 
 def u64_to_double(x):
+    _pinned_constants()
     if type(x) is not int:
         raise ValueError('u64_to_double requires exact int operand')
     if not 0 <= x <= U64:
@@ -1410,6 +1609,7 @@ def u64_to_double(x):
 
 
 def truncate_to_i64(x):
+    _pinned_constants()
     if type(x) is not float:
         raise ValueError('truncate_to_i64 requires exact float operand')
     """cvttsd2si r64, xmm: the indefinite value 0x8000000000000000 for NaN and out-of-range input."""
@@ -1419,6 +1619,7 @@ def truncate_to_i64(x):
 
 
 def double_to_u64(p):
+    _pinned_constants()
     if type(p) is not float:
         raise ValueError('double_to_u64 requires exact float operand')
     """The conversion of the distribution loop, step by step as the instructions do it."""
