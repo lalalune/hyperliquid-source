@@ -936,16 +936,15 @@ impl EvmRpcServer {
                 // 0x2a23cc9) and `pending` (0x6014b4 entry 4) reply null; latest, safe and
                 // finalized take the head, earliest 0, and the read of that height through
                 // 0x2a0bf50 (0x2a23d76) turns a missing block into -32603 (0x2a23ea8).
-                // A BlockId also has the EIP-1898 object arm alloy clients send for a
-                // hash (`{"blockHash": .., "requireCanonical": bool}`) or a number
-                // (`{"blockNumber": ..}`); only the string arm was accepted, so a
-                // by-hash receipts query from such a client got -32602 while the
-                // same hash as a bare string worked. The arms are exclusive and
-                // `requireCanonical` belongs to the hash arm alone.
+                // The BlockId reader 0x26e32c0 also takes an object (0x26e33b7): `blockHash`
+                // with an optional bool `requireCanonical`, or `blockNumber` alone. Repeated
+                // or mixed keys and any other key (0x26e3cec) are errors. The handler never
+                // reads the `requireCanonical` byte (state +0xb1): 0x2a23c63 passes only the
+                // 32 hash bytes from +0xb2 to the lookup.
                 let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
-                let (selector, canonical_hash) = match blk_param {
+                let selector = match blk_param {
                     JsonVal::Str(text) => {
-                        let selector = match parse_block_id_text(text).map_err(|_| invalid())? {
+                        match parse_block_id_text(text).map_err(|_| invalid())? {
                             BlockIdText::Hash(h) => match self.backend.hash_to_number.get(&h) {
                                 Some(&n) => crate::block_read::BlockSelector::Number(n),
                                 None => return Ok("null".to_string()),
@@ -954,8 +953,7 @@ impl EvmRpcServer {
                                 crate::block_read::BlockSelector::from_number(sel)
                                     .ok_or_else(invalid)?
                             }
-                        };
-                        (selector, None)
+                        }
                     }
                     JsonVal::Object(fields) => {
                         let mut block_hash = None;
@@ -966,7 +964,7 @@ impl EvmRpcServer {
                                 "blockHash" => &mut block_hash,
                                 "blockNumber" => &mut block_number,
                                 "requireCanonical" => &mut require_canonical,
-                                _ => continue,
+                                _ => return Err(invalid()),
                             };
                             if slot.replace(value).is_some() {
                                 return Err(invalid());
@@ -974,26 +972,21 @@ impl EvmRpcServer {
                         }
                         match (block_hash, block_number, require_canonical) {
                             (Some(hash), None, require) => {
-                                let require = match require {
-                                    None => false,
-                                    Some(value) => value.as_bool().ok_or_else(invalid)?,
-                                };
-                                let hash = parse_hash32_param(Some(hash))?;
+                                if require.is_some_and(|value| value.as_bool().is_none()) {
+                                    return Err(invalid());
+                                }
+                                // 0x26e3776 reads the hash through 0x298e150.
+                                let hash = parse_single_hash_param(Some(hash))?;
                                 let Some(&n) = self.backend.hash_to_number.get(&hash) else {
                                     return Ok("null".to_string());
                                 };
-                                (
-                                    crate::block_read::BlockSelector::Number(n),
-                                    require.then_some(hash),
-                                )
+                                crate::block_read::BlockSelector::Number(n)
                             }
                             (None, Some(number), None) => {
                                 let text = number.as_str().ok_or_else(invalid)?;
                                 let sel = parse_number_text(text).map_err(|_| invalid())?;
-                                let selector =
-                                    crate::block_read::BlockSelector::from_number(sel)
-                                        .ok_or_else(invalid)?;
-                                (selector, None)
+                                crate::block_read::BlockSelector::from_number(sel)
+                                    .ok_or_else(invalid)?
                             }
                             _ => return Err(invalid()),
                         }
@@ -1003,9 +996,6 @@ impl EvmRpcServer {
                 let Some(blk) = self.backend.read_block_115(selector)? else {
                     return Ok("null".to_string());
                 };
-                if canonical_hash.is_some_and(|hash| hash != blk.hash) {
-                    return Ok("null".to_string());
-                }
                 // #115 0x2a238e0 zips the block's transactions with its receipt rows, enumerates
                 // from 0 and maps each pair through 0x294cfc0, which hands the assembler the
                 // transaction hash, the position as index and the block record's hash, number,

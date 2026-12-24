@@ -85,11 +85,13 @@ fn get_block_receipts_accepts_eip1898_object_block_id() {
     let body = call(&mut srv, &format!(r#"{{"blockHash":"{unknown}"}}"#));
     assert!(body.contains(r#""result":null"#), "got {body}");
 
-    // The arms are exclusive and requireCanonical is a bool on the hash arm.
+    // The arms are exclusive, requireCanonical is a bool on the hash arm, and
+    // #115 rejects any other key (0x26e3cec).
     for param in [
         format!(r#"{{"blockHash":"{hash}","blockNumber":"0x1"}}"#),
         format!(r#"{{"blockHash":"{hash}","requireCanonical":null}}"#),
         r#"{"blockNumber":"0x1","requireCanonical":true}"#.to_string(),
+        r#"{"blockNumber":"0x1","extra":0}"#.to_string(),
         r#"{}"#.to_string(),
     ] {
         let body = call(&mut srv, &param);
