@@ -1,0 +1,27 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "bindings": {},
+ "cases": [
+  {
+   "address": "0x239d3b0",
+   "build": "main",
+   "symbol": "ExtractIf.*4next",
+   "component": "consensus",
+   "dependency": "rust-alloc",
+   "label": "alloc btree_map::ExtractIf::next for the consensus mempool BTreeMap<[u8;32], Pending> 20 s expiry retain [stand-in type arguments]",
+   "bindings": {
+    "^_ZN4base21duration_from_seconds17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x15ed960",
+    "^_ZN6chrono5naive4time9NaiveTime22overflowing_add_signed17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x162a9a0",
+    "^_ZN6chrono5naive4date9NaiveDate8add_days17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x16290d0",
+    "^memcmp(\\.llvm\\.\\d+)?$": "memcmp",
+    "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5962460",
+    "^_RINvMNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree6removeINtNtB5_4node6HandleINtBW_7NodeRefNtNtBW_6marker3MutAhj20_NtCs[0-9A-Za-z]+_14mempool_expiry7PendingNtB1t_14LeafOrInternalENtB1t_2KVE18remove_kv_trackingNCINvMsV_NtB5_3mapINtB3t_14ExtractIfInnerB1J_B1P_NtNtNtCs[0-9A-Za-z]+_4core3ops5range9RangeFullE4nextNCINvMsi_B3t_INtB3t_8BTreeMapB1J_B1P_E6retainNCNvB1R_6expire0E0NtNtB9_5alloc6GlobalE0B5X_EB1R_(\\.llvm\\.\\d+)?$": "0x1d62cb0",
+    "^anon\\.[0-9a-f]{32}\\.\\d+(\\.llvm\\.\\d+)?$": "0x4679d0"
+   }
+  }
+ ]
+}
