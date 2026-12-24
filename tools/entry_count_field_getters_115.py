@@ -64,6 +64,21 @@ def _sign_extend32(value):
     return value - (1 << 32) if value & 0x80000000 else value
 
 
+def _pinned(name, expected):
+    # MASK is the 64-bit width the entry-range begin/end, the plain
+    # fields and the guarded sentinel compare are read at, and SIGN64
+    # the sign bit the wrapped difference is sign-extended by before the
+    # arithmetic shift: rebound or deleted, ranges truncated, a negative
+    # span read as a huge positive count, or the sentinel arm flipped.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK', 0xffffffffffffffff)
+    _pinned('SIGN64', 0x8000000000000000)
+
 def count_getter(member788):
     """Getter A: (1, entry count) for the [sub + 0xb18, sub + 0xb20) range.
 
@@ -74,6 +89,7 @@ def count_getter(member788):
     span that is not a whole number of 16-byte entries is refused,
     as no entry range can spell it.
     """
+    _pinned_constants()
     sub = _exact_dict(_exact_dict(member788, "member788",
                                   {"sub30"})["sub30"],
                       "sub30", {"begin", "end"})
@@ -92,16 +108,19 @@ def count_getter(member788):
 
 def signed_field_getter(obj):
     """Getter B: (1, sign-extended [obj + 0x1438])."""
+    _pinned_constants()
     return 1, _sign_extend32(_exact_dict(obj, "obj", {"f1438"})["f1438"])
 
 
 def field_770_getter(obj):
     """Getter C: (1, [obj + 0x770])."""
+    _pinned_constants()
     return 1, _wrap64(_exact_dict(obj, "obj", {"f770"})["f770"])
 
 
 def field_1228_getter(obj):
     """Getter D: (1, [obj + 0x1228])."""
+    _pinned_constants()
     return 1, _wrap64(_exact_dict(obj, "obj", {"f1228"})["f1228"])
 
 
@@ -114,6 +133,7 @@ def guarded_field_getter(obj):
     """
     # Native cmp %rdx,%rax compares the full qwords, so both sides are
     # read at 64-bit width like every other field in this run.
+    _pinned_constants()
     _exact_dict(obj, "obj", {"ptr", "sentinel", "field30"})
     if _wrap64(obj["ptr"]) == _wrap64(obj["sentinel"]):
         return 1, 0
