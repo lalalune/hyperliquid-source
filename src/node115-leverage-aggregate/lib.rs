@@ -5,7 +5,7 @@ extern crate alloc;
 mod row_map;
 mod user_to_data;
 pub use row_map::{Entry, RowMap};
-pub use user_to_data::write_user_to_data;
+pub use user_to_data::{write_open_order_tracker, write_user_to_data};
 pub type Address = [u8; 20];
 /// The resting-margin index: one row per user, in #115's row order.
 /// `==` on the index, a `User` or its `assets` ignores row order; compare
