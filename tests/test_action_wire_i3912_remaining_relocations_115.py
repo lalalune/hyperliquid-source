@@ -51,10 +51,11 @@ class ActionWireRemainingRelocationsTests(unittest.TestCase):
             self.assertTrue(active[w["id"]]["relocation_qualified"], w["id"])
         failures = [w for w in active.values() if "dependency" not in w and not w["relocation_qualified"]]
         self.assertEqual(aw["relocation_qualified_windows"], aw["windows"] - len(failures))
-        if failures:
-            row, = failures
-            packet = ROOT / "research/work-items/RE-005-node115-m-action-wire-a"
-            candidate = json.loads((packet / "candidate.json").read_bytes())
+        packet = ROOT / "research/work-items/RE-005-node115-m-action-wire-a"
+        candidate = json.loads((packet / "candidate.json").read_bytes())
+        # Other packets may register their own partial comparisons; none may come from this packet.
+        self.assertFalse([w["id"] for w in failures if w["evidence"].startswith(mod.PACKET_REL + "/")])
+        for row in [w for w in failures if w["id"] == candidate["id"]]:
             for key in ("id", "start", "end", "source", "target_body_sha256", "evidence"):
                 self.assertEqual(row[key], candidate[key])
             report = json.loads((packet / "comparison.json").read_bytes())

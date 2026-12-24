@@ -195,3 +195,110 @@ fn local_with_decodable_acknowledgements_is_silent() {
     assert_eq!(fs::read_to_string(dir.join("bug_alert_ack.json")).unwrap(), acks);
     fs::remove_dir_all(home).unwrap();
 }
+
+/// An unwritable `cham_dir`: the writer's inlined `ensure_dirs` of
+/// `file_mod_time_tracker` fails before anything is staged (error 0x1500b90),
+/// and the unwrap at the initializer's Location `crit_msg.rs:766:13` panics
+/// through the std default hook. `lang_start_internal` exits 101 and the
+/// five-second sleep is never reached. A backtrace setting is refused (exit 4)
+/// because backtrace output is not reconstructed.
+/// See RE-012-i3929-send-slack-alert-default-write-panic.
+#[cfg(unix)]
+#[test]
+fn an_unwritable_cham_dir_panics_at_the_ignore_tracker_line_and_exits_101() {
+    use std::os::unix::fs::PermissionsExt;
+    let home = home("panic");
+    let hl = home.join("hl");
+    fs::set_permissions(&hl, fs::Permissions::from_mode(0o555)).unwrap();
+    if fs::create_dir(hl.join("probe")).is_ok() {
+        // Permission bits do not bind this user (root); nothing to observe.
+        fs::set_permissions(&hl, fs::Permissions::from_mode(0o755)).unwrap();
+        fs::remove_dir_all(&home).unwrap();
+        return;
+    }
+    let spawn = |backtrace: Option<&str>| {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_hl-node"));
+        command
+            .args(["--chain", "Local", "send-slack-alert", "disk full"])
+            .env("HOME", &home)
+            .env_remove("RUST_BACKTRACE")
+            .env_remove("RUST_LIB_BACKTRACE")
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::piped());
+        if let Some(value) = backtrace {
+            command.env("RUST_BACKTRACE", value);
+        }
+        let start = Instant::now();
+        let child = command.spawn().unwrap();
+        let pid = child.id();
+        (pid, child.wait_with_output().unwrap(), start.elapsed())
+    };
+    for value in [None, Some("0")] {
+        let (pid, out, elapsed) = spawn(value);
+        assert_eq!(out.status.code(), Some(101), "{out:?}");
+        assert!(elapsed < Duration::from_secs(4), "{elapsed:?}");
+        assert!(out.stdout.is_empty());
+        let dir = hl.join("file_mod_time_tracker");
+        let want = format!(
+            "\nthread 'main' ({pid}) panicked at base/src/crit_msg.rs:766:13:\n\
+             called `Result::unwrap()` on an `Err` value: ensure_dirs {}: Permission denied (os error 13)\n\
+             note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+            dir.display()
+        );
+        assert_eq!(String::from_utf8_lossy(&out.stderr), want);
+    }
+    let (_, out, _) = spawn(Some("1"));
+    assert_eq!(out.status.code(), Some(4), "{out:?}");
+    assert!(String::from_utf8_lossy(&out.stderr).contains("backtrace output is not reconstructed"), "{out:?}");
+    // Nothing was staged, not even at the /tmp fallback of 0x1502f90.
+    let fallback = Path::new("/tmp").join(home.strip_prefix("/").unwrap()).join("hl/tmp");
+    assert!(!fallback.exists(), "{}", fallback.display());
+    fs::set_permissions(&hl, fs::Permissions::from_mode(0o755)).unwrap();
+    assert!(listing(&home).iter().all(|p| p == &hl), "{:?}", listing(&home));
+    fs::remove_dir_all(&home).unwrap();
+}
+
+/// A failed publishing `mv`: 0x1535fd0 runs `/bin/sh -c "(mv {staged}
+/// {tracker}) > /dev/null 2>&1"` (0x44e478) and turns the nonzero status
+/// (127 when `mv` is not on `PATH`) into `Shell::wait_inner failed, cmd: {}`
+/// (0x4345c9). The ignore tracker's unwrap at `crit_msg.rs:766:13` panics,
+/// the staged `[]` stays below `{cham_dir}/tmp/` and the process exits 101.
+/// See RE-012-i3929-send-slack-alert-move-failure.
+#[test]
+fn a_failed_publishing_move_panics_with_the_wrapped_shell_command() {
+    let home = home("mvfail");
+    let mut command = Command::new(env!("CARGO_BIN_EXE_hl-node"));
+    command
+        .args(["--chain", "Local", "send-slack-alert", "disk full"])
+        .env("HOME", &home)
+        .env("PATH", home.join("no-such-bin"))
+        .env_remove("RUST_BACKTRACE")
+        .env_remove("RUST_LIB_BACKTRACE")
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped());
+    let start = Instant::now();
+    let child = command.spawn().unwrap();
+    let pid = child.id();
+    let out = child.wait_with_output().unwrap();
+    assert_eq!(out.status.code(), Some(101), "{out:?}");
+    assert!(start.elapsed() < Duration::from_secs(4));
+    assert!(out.stdout.is_empty());
+    let hl = home.join("hl");
+    let staging = hl.join("tmp/fu_write_string_to_file_tmp");
+    let staged: Vec<PathBuf> = fs::read_dir(&staging).unwrap().map(|e| e.unwrap().path()).collect();
+    assert_eq!(staged.len(), 1, "{staged:?}");
+    assert_eq!(fs::read(&staged[0]).unwrap(), b"[]");
+    let tracker = hl.join("file_mod_time_tracker/crit_msg_ignore.json");
+    assert!(!tracker.exists());
+    assert!(!hl.join("file_mod_time_tracker/bug_alert_ack.json").exists());
+    assert!(hl.join("tmp/shell_rs_out").is_dir());
+    let want = format!(
+        "\nthread 'main' ({pid}) panicked at base/src/crit_msg.rs:766:13:\n\
+         called `Result::unwrap()` on an `Err` value: Shell::wait_inner failed, cmd: (mv {} {}) > /dev/null 2>&1\n\
+         note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        staged[0].display(),
+        tracker.display()
+    );
+    assert_eq!(String::from_utf8_lossy(&out.stderr), want);
+    fs::remove_dir_all(&home).unwrap();
+}

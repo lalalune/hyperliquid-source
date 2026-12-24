@@ -1,0 +1,106 @@
+# RE-012-i3929-send-slack-alert-move-failure offline log, 2026-12-24T19:01:15Z, base ace89237891
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 -V; python3 -c capstone
+rustc 1.95.0 (59807616e 2026-04-14)
+3.12.3 capstone 5.0.7
+$ python3 research/work-items/RE-012-i3929-send-slack-alert-move-failure/check.py
+62 instruction anchors, 11 data records and 9 slots match
+controls: 73 one-bit changes and 9 moved slots each reported once
+exit=0
+$ CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --offline --locked --manifest-path src/node115-db/Cargo.toml --test shell_runner --test file_publication
+     Running tests/file_publication.rs (work/target-db/debug/deps/file_publication-339123c5e983ec51)
+running 12 tests
+test generated_names_follow_the_native_display_shape ... ok
+test a_touch_whose_parent_cannot_be_created_stages_nothing ... ok
+test a_non_utf8_parent_prepares_the_whole_path ... ok
+test a_failed_staged_write_skips_the_parent_and_the_move ... ok
+test a_touched_regular_file_is_not_rewritten ... ok
+test created_directories_use_mode_0777_under_the_umask ... ok
+test an_unprepared_destination_parent_keeps_the_staged_bytes ... ok
+test staging_returns_the_primary_when_both_preparations_fail ... ok
+test the_fallback_prefixes_slash_tmp_to_the_whole_primary_path ... ok
+test a_failing_mv_is_an_error_and_keeps_the_staged_bytes ... ok
+test blocked_runner_parent_preserves_old_height_and_staged_decimal ... ok
+test the_configured_base_holds_the_staged_files ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/shell_runner.rs (work/target-db/debug/deps/shell_runner-515abfad1173364a)
+running 7 tests
+test blank_words_are_dropped_before_the_join ... ok
+test discard_wrapping_follows_the_three_branches ... ok
+test unquoted_words_join_with_one_space ... ok
+test words_shlex_would_quote_are_not_rendered ... ok
+test a_failing_shell_move_names_the_wrapped_command ... ok
+test a_successful_shell_move_publishes_the_file ... ok
+test a_quoted_word_falls_back_without_a_node_text ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib
+running 355 tests
+test send_slack_alert::tests::a_grounded_default_write_failure_panics_at_the_initializer_line ... ok
+test send_slack_alert::tests::an_undecodable_ack_list_reports_once_through_the_reentrant_sink ... ok
+test send_slack_alert::tests::an_undecodable_ignore_list_reports_at_load_and_again_in_the_handler ... ok
+test send_slack_alert::tests::an_undecodable_ignore_list_still_lets_the_ack_default_be_written ... ok
+test send_slack_alert::tests::an_unmapped_default_write_failure_is_refused_and_stops_the_initializer ... ok
+test send_slack_alert::tests::configured_chains_are_refused_before_reading ... ok
+test send_slack_alert::tests::decodable_ignore_lists_stay_silent_whether_or_not_a_rule_matches ... ok
+test send_slack_alert::tests::decodable_ack_lists_are_silent_and_bad_ack_records_are_reported ... ok
+test send_slack_alert::tests::default_bytes_follow_the_writer_branches ... ok
+test send_slack_alert::tests::handler_strings_follow_templates_0x4399ba_and_0x431560 ... ok
+test send_slack_alert::tests::local_with_default_trackers_is_silent_and_sleeps_five_seconds ... ok
+test send_slack_alert::tests::long_messages_are_limited_to_ten_thousand_bytes ... ok
+test send_slack_alert::tests::ignore_records_accept_map_and_sequence_forms_and_reject_bad_fields ... ok
+test send_slack_alert::tests::missing_trackers_get_the_default_in_initializer_order_then_stay_silent ... ok
+test send_slack_alert::tests::report_lines_follow_templates_0x448a8e_0x448b05_and_0x448b64 ... ok
+test send_slack_alert::tests::move_and_runner_texts_are_grounded_only_for_this_tracker ... ok
+test send_slack_alert::tests::reports_made_before_the_ack_panic_are_printed_first ... ok
+test send_slack_alert::tests::the_matcher_needs_a_strictly_later_cutoff_and_every_fragment ... ok
+test send_slack_alert::tests::the_panic_report_follows_the_std_hook_and_note ... ok
+test send_slack_alert::tests::tracker_paths_follow_template_0x43ec01 ... ok
+test send_slack_alert::tests::the_third_report_prints_only_the_lazy_mutex_line ... ok
+test result: ok. 355 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.01s
+$ CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test send_slack_alert
+running 9 tests
+test a_failed_publishing_move_panics_with_the_wrapped_shell_command ... ok
+test configured_chains_are_refused_at_once ... ok
+test an_unwritable_cham_dir_panics_at_the_ignore_tracker_line_and_exits_101 ... ok
+test local_with_default_trackers_is_silent_for_five_seconds ... ok
+test local_with_decodable_acknowledgements_is_silent ... ok
+test a_directory_in_place_of_a_tracker_is_not_a_regular_file ... ok
+test a_matching_ignore_rule_is_as_silent_as_a_miss ... ok
+test a_fresh_home_gets_both_default_trackers_and_stays_silent ... ok
+test undecodable_trackers_print_the_reentrant_reports_and_still_succeed ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.05s
+$ CARGO_HOME=$(mktemp -d) cargo +1.95.0 build --release --offline --locked --manifest-path src/hl-node/Cargo.toml --bin hl-node
+    Finished `release` profile [optimized] target(s) in 0.34s
+exit=0
+$ grep -c 'registry+\|git+' src/hl-node/Cargo.lock src/node115-db/Cargo.lock
+src/hl-node/Cargo.lock:0
+src/node115-db/Cargo.lock:0
+$ bash research/work-items/RE-012-i3929-send-slack-alert-move-failure/cli.sh work/target/release/hl-node
+$ env -u RUST_BACKTRACE -u RUST_LIB_BACKTRACE HOME=$H PATH=/nonexistent hl-node --chain Local send-slack-alert x   # no mv on PATH
+
+thread 'main' (<pid>) panicked at base/src/crit_msg.rs:766:13:
+called `Result::unwrap()` on an `Err` value: Shell::wait_inner failed, cmd: (mv $H/hl/tmp/fu_write_string_to_file_tmp/<name> $H/hl/file_mod_time_tracker/crit_msg_ignore.json) > /dev/null 2>&1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+exit=101 elapsed_ms=15
+$ find $H | sort   # the staged [] stays, shell_rs_out exists, no tracker was published
+$H
+$H/hl
+$H/hl/file_mod_time_tracker
+$H/hl/tmp
+$H/hl/tmp/fu_write_string_to_file_tmp
+$H/hl/tmp/fu_write_string_to_file_tmp/<name>
+$H/hl/tmp/shell_rs_out
+$ cat $H/hl/tmp/fu_write_string_to_file_tmp/*
+[]
+
+$ HOME=$H2 hl-node --chain Local send-slack-alert x   # control: mv available
+exit=0 elapsed_ms=5023
+$ find $H2 -type f | sort
+$H2/hl/file_mod_time_tracker/bug_alert_ack.json
+$H2/hl/file_mod_time_tracker/crit_msg_ignore.json
+
+# Negative control (run earlier in this session): main.rs with the previous publish::execute as the runner
+test a_failed_publishing_move_panics_with_the_wrapped_shell_command ... FAILED
+  left: Some(4)
+ right: Some(101)

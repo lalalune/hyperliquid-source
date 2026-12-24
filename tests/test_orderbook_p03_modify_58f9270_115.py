@@ -12,7 +12,7 @@ import elf_index
 
 IDS = {0x58F9270: "node115-fp-orderbook-p03-modify-58f9270",
        0x58F9900: "node115-fp-orderbook-p03-modify-58f9900"}
-BUILT = {0x58F9270: (1696, 331), 0x58F9900: (1704, 321)}
+BUILT = {0x58F9270: (1688, 394), 0x58F9900: (1685, 391)}
 
 
 class Modify115(unittest.TestCase):
@@ -41,6 +41,10 @@ class Modify115(unittest.TestCase):
                              (rec["start"], rec["end"], "extent-mismatch", "orderbook"))
             self.assertEqual((w["source"]["length"], w["source"]["body_sha256"]),
                              (len(body), rec["source_body_sha256"]))
+            for pos in range(len(body)):  # single-bit corruption control
+                bad = bytearray(body)
+                bad[pos] ^= 1 << pos % 8
+                self.assertNotEqual(hashlib.sha256(bad).hexdigest(), rec["source_body_sha256"])
             hits = [i for i, x in windows.items() if x.get("target") == "node115"
                     and x["start"] < rec["end"] and x["end"] > rec["start"]]
             self.assertEqual(hits, [IDS[rec["start"]]])

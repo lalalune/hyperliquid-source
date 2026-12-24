@@ -24,8 +24,9 @@
 //! (`crit_msg.rs:766/767`). A tracker path that is not a regular file gets
 //! the empty default, written by 0x1504c10 (`CritMsgIgnores`) or 0x1504330
 //! (`BugAlertAcks`): see [`default_tracker_bytes`]. The bytes go to
-//! `write_bytes_to_file` 0x15024a0, and a failure there is unwrapped at the
-//! caller Location (`0x1680c30`). That panic is not reconstructed.
+//! `write_bytes_to_file` 0x15024a0. A failure is a message-only anyhow
+//! error, unwrapped through `unwrap_failed` 0x1680c30 at the Location the
+//! initializer passed in: see [`unwrap_site`] and [`panic_report`].
 //!
 //! A decodable `crit_msg_ignore` list leaves the tracker error word +0x78
 //! zero, so the handler skips the nested "Last load of FileModTimeTracker
@@ -127,6 +128,108 @@ pub enum Plan {
     Silent(Vec<String>),
     /// The path depends on unreconstructed or unauthorized behavior.
     Refused(String),
+    /// A default write failed with a grounded anyhow message. Write `lines`
+    /// (reports made before the failure) to stderr, then the panic at
+    /// `location`. Nothing sleeps and the process exits 101.
+    Panicked { lines: Vec<String>, location: &'static str, error: String },
+}
+
+/// Why [`run`] did not succeed.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Failure {
+    /// Exit 4 with this line: the path is not reconstructed.
+    Refused(String),
+    /// The `unwrap` at `location` panicked on `error` (its anyhow Debug,
+    /// which for a message error is the message alone).
+    Panicked { location: &'static str, error: String },
+}
+
+/// The caller Locations 0x150c020 passes to the two tracker constructors
+/// (`lea rsi` at 0x150c02b and 0x150c03a). Each constructor hands it on to
+/// its writer and to `unwrap_failed` (0x154a7b2, 0x154a272), so the panic
+/// names the initializer line, in [`TRACKERS`] order.
+pub const UNWRAP_SITES: [&str; 2] = ["base/src/crit_msg.rs:766:13", "base/src/crit_msg.rs:767:13"];
+
+/// The 43-byte message 0x467008 passed to `unwrap_failed` 0x1680c30.
+pub const UNWRAP_MESSAGE: &str = "called `Result::unwrap()` on an `Err` value";
+
+/// Whether a failed default write carries one of the writer's anyhow
+/// messages. Each is built by anyhow `format_err` with no source, so its
+/// Debug output is the message alone:
+///
+/// - the inlined `ensure_dirs` of the tracker's parent (0x1504f40,
+///   0x1504660), which comes before any staging: error 0x1500b90,
+///   `ensure_dirs {dir}: {io}` (0x431532);
+/// - the staged write in 0x15024a0: error 0x15026e0,
+///   `write_bytes_to_file {staged}, {path}: {io}` (0x43caba);
+/// - the move 0x1502da0 when the staged file has no metadata: `mv {staged}`
+///   (0x446b0f through `{}` 0x43b857);
+/// - the runner 0x1535fd0 (output tag 0): the same `ensure_dirs` text for
+///   its `shell_rs_out` directory (0x15020f0 at 0x1536072), then
+///   `spawn error {cmd}: {io}` (0x43367f), `wait error {cmd}: {io}`
+///   (0x438878) or `Shell::wait_inner failed, cmd: {cmd}` (0x4345c9), where
+///   `cmd` is `(mv {staged} {path}) > /dev/null 2>&1` (0x44e478).
+///
+/// `staged` lies below `{cham_dir}/tmp/` or its `/tmp/` fallback, where
+/// `cham_dir` is the staging base and the tracker directory's parent.
+pub fn anyhow_write_error(path: &str, error: &io::Error) -> Option<String> {
+    let text = error.to_string();
+    let dir = Path::new(path).parent().filter(|dir| dir.to_str().is_some()).unwrap_or(Path::new(path));
+    let base = dir.parent().and_then(Path::to_str).unwrap_or("");
+    let below = |s: &str, relative: &str| {
+        [format!("{base}/tmp/{relative}"), format!("/tmp/{base}/tmp/{relative}")]
+            .iter()
+            .any(|prefix| s.strip_prefix(prefix.as_str()).is_some_and(|rest| !rest.contains(['/', ' '])))
+    };
+    let staged = |s: &str| below(s, "fu_write_string_to_file_tmp/");
+    let command = |s: &str| {
+        s.strip_prefix("(mv ")
+            .and_then(|s| s.strip_suffix(&format!(" {path}) > /dev/null 2>&1")))
+            .is_some_and(staged)
+    };
+    let io_after = |prefix: &str| {
+        text.strip_prefix(prefix).is_some_and(|rest| {
+            rest.match_indices(": ").any(|(at, _)| command(&rest[..at]))
+        })
+    };
+    let grounded = text.starts_with(&format!("ensure_dirs {}: ", dir.display()))
+        || (text.starts_with("write_bytes_to_file ") && text.contains(&format!(", {path}: ")))
+        || text.strip_prefix("mv ").is_some_and(staged)
+        || text.strip_prefix("ensure_dirs ").and_then(|s| s.split_once(": ")).is_some_and(|(d, _)| {
+            [format!("{base}/tmp/shell_rs_out"), format!("/tmp/{base}/tmp/shell_rs_out")].contains(&d.to_owned())
+        })
+        || io_after("spawn error ")
+        || io_after("wait error ")
+        || text.strip_prefix("Shell::wait_inner failed, cmd: ").is_some_and(command);
+    grounded.then_some(text)
+}
+
+/// The std 1.95.0 default hook (rustc 59807616, no `set_hook` in #115) for
+/// the unwrap at `location`. The template is 0x434fac,
+/// `\nthread '{name}' ({id}) panicked at {location}:\n{msg}\n`, and the note is 0x949141.
+/// `id` is the OS thread id, which is the process id on the main thread.
+/// The model covers only a disabled backtrace: `RUST_BACKTRACE` unset or
+/// `0` (hook style Off, first panic), and `RUST_LIB_BACKTRACE` unset or `0`,
+/// so anyhow captures nothing to append. Otherwise it returns `Err`.
+pub fn panic_report(
+    location: &str,
+    error: &str,
+    thread: &str,
+    id: u64,
+    rust_backtrace: Option<&str>,
+    rust_lib_backtrace: Option<&str>,
+) -> Result<String, String> {
+    let off = |value: Option<&str>| matches!(value, None | Some("0"));
+    if !off(rust_backtrace) || !off(rust_lib_backtrace) {
+        return Err(format!(
+            "send-slack-alert: #115 panics at {location} with a backtrace enabled; the backtrace output \
+             is not reconstructed: {error}"
+        ));
+    }
+    Ok(format!(
+        "\nthread '{thread}' ({id}) panicked at {location}:\n{UNWRAP_MESSAGE}: {error}\n\
+         note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+    ))
 }
 
 /// The lines one report prints when the sink 0x150b310 is entered while this
@@ -182,15 +285,21 @@ pub fn plan(
     }
     let mut lines = Vec::new();
     let mut ignore_error = None;
-    for name in TRACKERS {
+    for (name, location) in TRACKERS.into_iter().zip(UNWRAP_SITES) {
         let path = tracker_path(cham_dir, name);
         let Some(bytes) = read(&path) else {
             if let Some(default) = default_tracker_bytes(&path) {
                 if let Err(error) = write(&path, default) {
-                    return Plan::Refused(format!(
-                        "send-slack-alert: writing the default {path} failed ({error}); #115 unwraps \
-                         this at crit_msg.rs:766/767 and the panic path is not reconstructed"
-                    ));
+                    // Every frame from the unwrap to the executor 0x2ae41e0
+                    // has a cleanup or no row, and the executor unwinds to
+                    // `lang_start_internal` (RE-008-node115-panic-exit-paths).
+                    return match anyhow_write_error(&path, &error) {
+                        Some(error) => Plan::Panicked { lines, location, error },
+                        None => Plan::Refused(format!(
+                            "send-slack-alert: writing the default {path} failed ({error}); #115 unwraps \
+                             this at {location}, but the error text of this step is not mapped"
+                        )),
+                    };
                 }
             }
             continue;
@@ -320,7 +429,7 @@ pub fn run(
     read: impl FnMut(&str) -> Option<Vec<u8>>,
     write: impl FnMut(&str, &[u8]) -> io::Result<()>,
     sleep: impl FnOnce(Duration),
-) -> Result<(), String> {
+) -> Result<(), Failure> {
     run_with(
         chain,
         cham_dir,
@@ -344,7 +453,7 @@ pub fn run_with(
     occurrence: impl FnMut() -> Option<u64>,
     mut stderr: impl FnMut(&str),
     sleep: impl FnOnce(Duration),
-) -> Result<(), String> {
+) -> Result<(), Failure> {
     let _message = alert_message(msg);
     match plan(chain, cham_dir, read, write, occurrence) {
         Plan::Silent(lines) => {
@@ -354,7 +463,13 @@ pub fn run_with(
             sleep(SETTLE);
             Ok(())
         }
-        Plan::Refused(reason) => Err(reason),
+        Plan::Panicked { lines, location, error } => {
+            for line in &lines {
+                stderr(line);
+            }
+            Err(Failure::Panicked { location, error })
+        }
+        Plan::Refused(reason) => Err(Failure::Refused(reason)),
     }
 }
 
@@ -378,7 +493,7 @@ mod tests {
 
     /// Run the case on these files with no writes; return the result, the
     /// stderr lines and whether it slept.
-    fn outcome(map: &HashMap<String, Vec<u8>>) -> (Result<(), String>, Vec<String>, bool) {
+    fn outcome(map: &HashMap<String, Vec<u8>>) -> (Result<(), Failure>, Vec<String>, bool) {
         let mut lines = Vec::new();
         let slept = Cell::new(false);
         let result = run_with(
@@ -642,7 +757,7 @@ mod tests {
     }
 
     #[test]
-    fn a_failed_default_write_is_refused_and_stops_the_initializer() {
+    fn an_unmapped_default_write_failure_is_refused_and_stops_the_initializer() {
         let writes = Cell::new(0);
         let slept = Cell::new(false);
         let result = run(
@@ -656,10 +771,122 @@ mod tests {
             },
             |_| slept.set(true),
         );
-        let err = result.unwrap_err();
+        let Err(Failure::Refused(err)) = result else { panic!("{result:?}") };
         assert!(err.contains("crit_msg_ignore.json") && err.contains("read-only"), "{err}");
+        assert!(err.contains(UNWRAP_SITES[0]), "{err}");
         assert_eq!(writes.get(), 1);
         assert!(!slept.get());
+    }
+
+    #[test]
+    fn a_grounded_default_write_failure_panics_at_the_initializer_line() {
+        let denied = || io::Error::from(io::ErrorKind::PermissionDenied);
+        let ensure = |path: &str| {
+            let dir = Path::new(path).parent().unwrap().display().to_string();
+            io::Error::new(io::ErrorKind::PermissionDenied, format!("ensure_dirs {dir}: {}", denied()))
+        };
+        let staged = |path: &str| {
+            io::Error::other(format!("write_bytes_to_file /c/tmp/fu_write_string_to_file_tmp/n, {path}: {}", denied()))
+        };
+        for (at, make) in [(0usize, &ensure as &dyn Fn(&str) -> io::Error), (1, &staged), (1, &ensure)] {
+            let map = if at == 1 { files(&[("crit_msg_ignore", "[]")]) } else { files(&[]) };
+            let writes = Cell::new(0);
+            let slept = Cell::new(false);
+            let result = run(
+                ChainName::Local,
+                "/c",
+                "x",
+                |p| map.get(p).cloned(),
+                |p, _| {
+                    writes.set(writes.get() + 1);
+                    Err(make(p))
+                },
+                |_| slept.set(true),
+            );
+            let path = tracker_path("/c", TRACKERS[at]);
+            assert_eq!(result, Err(Failure::Panicked { location: UNWRAP_SITES[at], error: make(&path).to_string() }));
+            assert_eq!(writes.get(), 1);
+            assert!(!slept.get());
+        }
+        // Another directory, or another destination, is not the writer's text.
+        let other = io::Error::other("ensure_dirs /c/tmp/other: Permission denied (os error 13)");
+        assert_eq!(anyhow_write_error(&tracker_path("/c", TRACKERS[0]), &other), None);
+        let other = io::Error::other("write_bytes_to_file /s, /elsewhere.json: x");
+        assert_eq!(anyhow_write_error(&tracker_path("/c", TRACKERS[0]), &other), None);
+    }
+
+    #[test]
+    fn move_and_runner_texts_are_grounded_only_for_this_tracker() {
+        let path = tracker_path("/c", TRACKERS[1]);
+        let cmd = |staged: &str, to: &str| format!("(mv {staged} {to}) > /dev/null 2>&1");
+        let staged = "/c/tmp/fu_write_string_to_file_tmp/2024-01-02_03:04:05.5_7";
+        let fallback = "/tmp//c/tmp/fu_write_string_to_file_tmp/n";
+        let grounded = [
+            format!("mv {staged}"),
+            format!("mv {fallback}"),
+            "ensure_dirs /c/tmp/shell_rs_out: Permission denied (os error 13)".to_owned(),
+            "ensure_dirs /tmp//c/tmp/shell_rs_out: Not a directory (os error 20)".to_owned(),
+            format!("spawn error {}: No such file or directory (os error 2)", cmd(staged, &path)),
+            format!("wait error {}: Interrupted system call (os error 4)", cmd(fallback, &path)),
+            format!("Shell::wait_inner failed, cmd: {}", cmd(staged, &path)),
+        ];
+        for text in grounded {
+            let error = io::Error::other(text.clone());
+            assert_eq!(anyhow_write_error(&path, &error), Some(text));
+        }
+        let other = tracker_path("/c", TRACKERS[0]);
+        let refused = [
+            "mv /elsewhere/tmp/fu_write_string_to_file_tmp/n".to_owned(),
+            "mv /c/tmp/fu_write_string_to_file_tmp/a/b".to_owned(),
+            "ensure_dirs /d/tmp/shell_rs_out: x".to_owned(),
+            format!("Shell::wait_inner failed, cmd: {}", cmd(staged, &other)),
+            format!("Shell::wait_inner failed, cmd: {}", cmd("/c/tmp/other/n", &path)),
+            format!("Shell::wait_inner failed, cmd: mv {staged} {path}"),
+            format!("spawn error {}", cmd(staged, &path)),
+            format!("{} exited with exit status: 1", "mv"),
+        ];
+        for text in refused {
+            assert_eq!(anyhow_write_error(&path, &io::Error::other(text.clone())), None, "{text}");
+        }
+    }
+
+    #[test]
+    fn reports_made_before_the_ack_panic_are_printed_first() {
+        let map = files(&[("crit_msg_ignore", "{}")]);
+        let mut lines = Vec::new();
+        let path = tracker_path("/c", TRACKERS[1]);
+        let text = format!("ensure_dirs /c/file_mod_time_tracker: {}", io::Error::from(io::ErrorKind::PermissionDenied));
+        let result = run_with(
+            ChainName::Local,
+            "/c",
+            "x",
+            |p| map.get(p).cloned(),
+            |p, _| {
+                assert_eq!(p, path);
+                Err(io::Error::other(text.clone()))
+            },
+            counter(),
+            |line| lines.push(line.to_string()),
+            |_| panic!("no sleep after a panic"),
+        );
+        assert_eq!(result, Err(Failure::Panicked { location: UNWRAP_SITES[1], error: text }));
+        // The ignore loader's report is made; the handler's never is.
+        assert_eq!(lines.len(), 2, "{lines:?}");
+        assert_eq!(lines[0], LAZY);
+    }
+
+    #[test]
+    fn the_panic_report_follows_the_std_hook_and_note() {
+        let want = "\nthread 'main' (42) panicked at base/src/crit_msg.rs:766:13:\n\
+                    called `Result::unwrap()` on an `Err` value: ensure_dirs /c: e\n\
+                    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n";
+        for (bt, lib) in [(None, None), (Some("0"), None), (None, Some("0")), (Some("0"), Some("0"))] {
+            assert_eq!(panic_report(UNWRAP_SITES[0], "ensure_dirs /c: e", "main", 42, bt, lib).as_deref(), Ok(want));
+        }
+        for (bt, lib) in [(Some("1"), None), (Some("full"), None), (None, Some("1")), (Some(""), None)] {
+            assert!(panic_report(UNWRAP_SITES[0], "e", "main", 42, bt, lib).is_err(), "{bt:?} {lib:?}");
+        }
+        assert_eq!(UNWRAP_MESSAGE.len(), 0x2b);
     }
 
     #[test]

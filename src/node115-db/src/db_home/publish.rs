@@ -134,6 +134,81 @@ pub fn execute(mut command: Command) -> io::Result<()> {
     }
 }
 
+/// Whether shlex 1.3.0 `quote` (behind the renderer 0x15b0450) returns this
+/// nonempty word unchanged: every byte is ASCII alphanumeric or one of
+/// `+-./:@]_`. Other words are quoted, and that quoting is not modelled here.
+fn shlex_unquoted(word: &[u8]) -> bool {
+    !word.is_empty()
+        && word
+            .iter()
+            .all(|&b| b.is_ascii_alphanumeric() || b"+-./:@]_".contains(&b))
+}
+
+/// The text the move 0x1502da0 hands to the runner: 0x15b0450 passes the
+/// nonempty words to `shlex::try_join` and joins them with one space
+/// (0x468cca). `None` when a word would need quoting.
+pub fn rendered_text(command: &Command) -> Option<String> {
+    let mut words = vec![command.get_program().to_str()?];
+    for arg in command.get_args() {
+        words.push(arg.to_str()?);
+    }
+    let words: Vec<&str> = words.into_iter().filter(|w| !w.trim().is_empty()).collect();
+    words
+        .iter()
+        .all(|w| shlex_unquoted(w.as_bytes()))
+        .then(|| words.join(" "))
+}
+
+/// The shell text 0x1535fd0 builds for output tag 0 (the move's tag byte
+/// at `rsp+0xf8`). Text containing `2>&1` (0x45a0f0, test 0x1531e30) is
+/// used unchanged. Otherwise text that starts with `(` or ends with `)`
+/// is refused with `invalid cmd: {}` (0x43cad9), and the rest is wrapped by
+/// template 0x44e478. Unquoted shlex words contain none of `(`, `)`, `>`
+/// and `&`, so rendered text always takes the wrapping branch.
+pub fn discard_wrapped(text: &str) -> Result<String, String> {
+    if text.contains("2>&1") {
+        return Ok(text.to_owned());
+    }
+    if text.starts_with('(') || text.ends_with(')') {
+        return Err(format!("invalid cmd: {text}"));
+    }
+    Ok(format!("({text}) > /dev/null 2>&1"))
+}
+
+/// 0x1535fd0 for output tag 0, after `shell_rs_out` is prepared. #115
+/// spawns `/bin/sh` (0x466adc) with `-c` (0x466ada) and the wrapped text,
+/// using inherited stdio (`spawn_inner` 0x5c84a40 with default 0 and
+/// needs-stdin 1). It waits (0x5c94a80) and treats any nonzero raw status
+/// as failure (0x1536403). The errors are anyhow messages without a
+/// source:
+///
+/// - `spawn error {}: {}` (0x43367f, built by 0x1536620);
+/// - `wait error {}: {}` (0x438878, built by 0x15366a0);
+/// - `Shell::wait_inner failed, cmd: {}` (0x4345c9, at 0x1536511).
+///
+/// Each names the wrapped text. When [`rendered_text`] cannot reproduce
+/// the shlex quoting, this falls back to [`execute`], which has the same
+/// effect for a successful move but an unmapped error text.
+pub fn run_discarding(command: Command) -> io::Result<()> {
+    let Some(text) = rendered_text(&command) else {
+        return execute(command);
+    };
+    let wrapped = discard_wrapped(&text).map_err(io::Error::other)?;
+    let mut child = Command::new("/bin/sh")
+        .arg("-c")
+        .arg(&wrapped)
+        .spawn()
+        .map_err(|error| io::Error::new(error.kind(), format!("spawn error {wrapped}: {error}")))?;
+    let status = child
+        .wait()
+        .map_err(|error| io::Error::new(error.kind(), format!("wait error {wrapped}: {error}")))?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(io::Error::other(format!("Shell::wait_inner failed, cmd: {wrapped}")))
+    }
+}
+
 /// The configured base (global 0x64f06c0 + 0x18) and the name source.
 /// 0x16929b0 renders the slow EVM hub from the same base field as
 /// `{base}/hyperliquid_data/evm_db_hub_slow`.
