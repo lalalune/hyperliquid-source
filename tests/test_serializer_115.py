@@ -305,5 +305,55 @@ test_enum_maps_unread_and_exact()
 test_exact_operands()
 test_exploding_repr_refusal_is_static()
 
+
+
+import unittest as _unittest_2215
+def _pinned_constants_refused_2215():
+    # DIGITS_TABLE rebound to '' formatted 12345 as ''; ESCAPE_MASK
+    # deleted was never read by the decimal loop.
+    import serializer_115 as mod
+    names = ('KIND_COUNT', 'KIND_MAX', 'UNSUPPORTED_KINDS',
+             'DOUBLE_FORMAT_BUFFER', 'DIGITS_TABLE', 'ESCAPE_MASK',
+             'INT32_MIN', 'INT32_MAX', 'UINT32_MAX', 'INT64_MIN',
+             'INT64_MAX', 'UINT64_MAX',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.int_to_string(12345)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.DIGITS_TABLE = ''
+        try:
+            refused()
+        finally:
+            mod.DIGITS_TABLE = saved['DIGITS_TABLE']
+        del mod.ESCAPE_MASK
+        try:
+            refused()
+        finally:
+            mod.ESCAPE_MASK = saved['ESCAPE_MASK']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.int_to_string(12345) == '12345'
+    assert mod.int_to_string(-1) == '-1'
+    assert mod.escape_copy(b'a#b') == b'a\\#b'
+    assert mod.hex_encode(b'\xab', 1) == b'AB'
+
+
+
+class PinnedConstantsRefused2215(_unittest_2215.TestCase):
+    def test_pinned_constants_refused_2215(self):
+        _pinned_constants_refused_2215()
+
 if __name__ == "__main__":
     sys.exit(main())
