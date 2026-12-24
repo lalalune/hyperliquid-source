@@ -309,5 +309,56 @@ class DemandExactTests(_ut.TestCase):
         ns["demand"](True, "checked fact")
 
 
+
+def _pinned_constants_refused_1345():
+    # CONTRACT rebound substituted the instruction contract, U64 rebound
+    # moved the saturation bound, CALL_SITES/CONTEXTS rebound attested
+    # other callers, EXPECTED_FDE rebound moved the unwind record,
+    # SHA/BODY_SHA rebound moved the identities; any name deleted passed
+    # unchecked or crashed raw.
+    import node115_tuple_threshold as mod
+    names = ('SHA', 'BASE', 'START', 'END', 'TEXT_START', 'TEXT_END',
+             'U64', 'BODY_SHA', 'CALL_SITES', 'CONTEXTS', 'SOURCE_CALLER',
+             'SOURCE_LEA', 'LOCATION', 'EXPECTED_FDE', 'DEPENDENCIES',
+             'PACKET_FILES', 'CONTRACT')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.model((1, 0, 0), (0, 0, 0), 10, 5, 0)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.CONTRACT = ()
+        try:
+            refused()
+        finally:
+            mod.CONTRACT = saved['CONTRACT']
+        del mod.U64
+        try:
+            refused()
+        finally:
+            mod.U64 = saved['U64']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.model((1, 0, 0), (0, 0, 0), 10, 5, 0) == 2
+    assert mod.model((0, 0, 0), (1, 0, 0), 6000, 0, 0) == 1
+    assert mod.model((0, 0, 0), (1, 0, 0), 4999, 0, 0) == 0
+    assert mod.U64 == (1 << 64) - 1
+    assert len(mod.CALL_SITES) == 4
+
+
+class PinnedConstantsRefused1345(unittest.TestCase):
+    def test_pinned_constants_refused_1345(self):
+        _pinned_constants_refused_1345()
+
 if __name__ == '__main__':
     unittest.main()
