@@ -2672,9 +2672,12 @@ fn log_filter_bounds(filter: &JsonVal) -> Result<LogBounds, RpcError> {
         Some(_) if from.is_some() || to.is_some() => {
             Err(RpcError::invalid_params(MSG_INVALID_PARAMS))
         }
-        Some(JsonVal::Str(text)) => parse_hash32_str(text)
-            .map(LogBounds::Hash)
-            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS)),
+        // The filter hash is the same B256 the single-hash and BlockId
+        // readers take through 0x298e150, so the 32-byte array form
+        // resolves here too, not only the hex string.
+        Some(value @ (JsonVal::Str(_) | JsonVal::Array(_))) => {
+            parse_single_hash_param(Some(value)).map(LogBounds::Hash)
+        }
         Some(_) => Err(RpcError::invalid_params(MSG_INVALID_PARAMS)),
     }
 }
