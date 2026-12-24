@@ -2228,13 +2228,19 @@ impl InMemoryEvmRpcBackend {
         // `transactionIndex` values that disagree with those sibling
         // replies for the same log, or a `blockHash` that is not the hash
         // of the block at `blockNumber`.
+        // If the transaction is absent from the block now stored at this
+        // height, the receipt belongs to a replaced block: neither the
+        // replacement block's hash nor the stale stored index may be
+        // reported (that hybrid would attribute the receipt and its logs
+        // to a block that does not contain it, disagreeing with
+        // `eth_getBlockReceipts`/`eth_getLogs`, which would not surface it
+        // under that block at all), so the receipt is absent.
+        let Some(tx_index) = block.tx_hashes.iter().position(|h| h == &r.tx_hash) else {
+            return Ok(None);
+        };
         let located = RpcReceipt {
             block_hash: block.hash,
-            tx_index: block
-                .tx_hashes
-                .iter()
-                .position(|h| h == &r.tx_hash)
-                .map_or(r.tx_index, |index| index as u64),
+            tx_index: tx_index as u64,
             ..r.clone()
         };
         let rows: Vec<(u64, u64)> = block
