@@ -139,6 +139,41 @@ def _to_int32(value):
     return value - 0x100000000 if value >= 0x80000000 else value
 
 
+def _pinned(name, expected):
+    # MAGIC is the 16-byte header payload decode_header requires,
+    # HEADER_TYPE the header type byte, K_OK/K_CORRUPTION/K_INCOMPLETE
+    # the rocksdb::Status codes and the MSG_* constants the verbatim
+    # .rodata messages each refusal carries, MAX_STRING_SIZE the
+    # recorded string bound: rebound or deleted, another magic, code or
+    # message passed as the recorded trace codec.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MAX_STRING_SIZE', 0x3fffffffffffffff)
+    _pinned('MAGIC', b'feedcafedeadbeef')
+    _pinned('K_OK', 0x0)
+    _pinned('K_CORRUPTION', 0x2)
+    _pinned('K_INCOMPLETE', 0x7)
+    _pinned('MSG_VERSION_FORMAT', bytes.fromhex(
+            '436f727275707465642074726163652066696c652e20496e'
+            '636f72726563742076657273696f6e20666f726d61742e'))
+    _pinned('MSG_VERSION_FORMAT_NOPERIOD', bytes.fromhex(
+            '436f727275707465642074726163652066696c652e20496e'
+            '636f72726563742076657273696f6e20666f726d6174'))
+    _pinned('MSG_DECODE_TRACE_FAILED', bytes.fromhex(
+            '4465636f646520747261636520737472696e67206661696c'
+            '6564'))
+    _pinned('MSG_INCORRECT_HEADER', bytes.fromhex(
+            '436f727275707465642074726163652066696c652e20496e'
+            '636f7272656374206865616465722e'))
+    _pinned('MSG_INCORRECT_MAGIC', bytes.fromhex(
+            '436f727275707465642074726163652066696c652e20496e'
+            '636f7272656374206d616769632e'))
+    _pinned('HEADER_TYPE', 0x1)
+
 def parse_version_str(s):
     """Model of TracerHelper::ParseVersionStr.
 
@@ -151,6 +186,7 @@ def parse_version_str(s):
     # Exact buffer types only: a bytes/bytearray subclass can
     # override __bytes__ and substitute a different version
     # string than the buffer it was constructed with.
+    _pinned_constants()
     if type(s) not in (bytes, bytearray):
         raise TypeError("parse_version_str takes bytes")
     s = bytes(s)
@@ -210,6 +246,7 @@ def decode_trace(data, trace):
         whose declared length disagrees with the actual trailing bytes
         still decodes, with the whole remainder as the payload.
     """
+    _pinned_constants()
     if len(data) <= 7:
         return Status(K_INCOMPLETE, MSG_DECODE_TRACE_FAILED)
     # Past the no-read arm the record bytes are dereferenced: a
@@ -242,6 +279,7 @@ def decode_header(data, trace):
         the decode failed but the incoming trace already had type 1
         and a magic payload).
     """
+    _pinned_constants()
     status = decode_trace(data, trace)
     if trace.type != HEADER_TYPE:
         return Status(K_CORRUPTION, MSG_INCORRECT_HEADER)
