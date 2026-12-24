@@ -2,7 +2,8 @@
 """records.tsv, data.bin, links.json, summary.json and the data-window shard, from the results of rebuild.py.
 
   register.py                   take work/elf-data-core-dec24-w1/INDEX.json of every harness
-  register.py --refresh-owners  only take the owners of the functions again from the registered .text windows
+  register.py --refresh-owners  no builds: take the owners again from the registered .text windows, and drop records
+                                whose bytes another shard covers by now
 """
 from collections import Counter
 import json
@@ -182,6 +183,7 @@ def collect(node):
 if __name__ == '__main__':
     NODE = Node()
     if '--refresh-owners' in sys.argv:
-        write(NODE, [(*r[:6], NODE.windows[r[3]][1:], r[7]) for r in records()])
+        write(NODE, [(*r[:6], NODE.windows[r[3]][1:], r[7]) for r in records()
+                     if NODE.free(r[0], r[0] + len(r[2]))])
     else:
         write(NODE, collect(NODE))

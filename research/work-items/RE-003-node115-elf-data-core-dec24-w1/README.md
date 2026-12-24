@@ -11,19 +11,19 @@
 
 ## Result
 
-3,072 records in 3,046 windows, 131,929 bytes; 64,350 bytes belong to first-party functions.
+3,070 records in 3,044 windows, 131,897 bytes; 64,318 bytes belong to first-party functions.
 
 | Kind | Records | Bytes | Source of the bytes |
 |---|---:|---:|---|
 | Exception tables (`.gcc_except_table`) | 1,510 | 90,315 | as compiled |
 | Jump tables (`.rodata`) | 160 | 15,416 | case offsets compiled, **cells placed** |
-| Entries of mergeable sections (`.rodata`) | 209 | 3,026 | as compiled |
+| Entries of mergeable sections (`.rodata`) | 207 | 2,994 | as compiled |
 | Complete data sections (`.rodata`, `.data.rel.ro`) | 1,193 | 23,172 | as compiled; 1,568 B are pointer slots recorded as relocations |
 
 | Harness | Units | Objects | Functions bound | Records | Bytes |
 |---|---:|---:|---:|---:|---:|
 | `RE-002-node115-deps-wave-deployments` | - | 77 | 32,697 | 383 | 23,588 |
-| `RE-002-node115-elf-json-struct-readers` | - | 87 | 4,081 | 154 | 3,934 |
+| `RE-002-node115-elf-json-struct-readers` | - | 87 | 4,081 | 152 | 3,902 |
 | `RE-001-node115-foundation-small-map-json-wave4` | - | 48 | 5,238 | 36 | 3,362 |
 | `RE-010-alt-action-serializers/harness` | - | 495 | 6,790 | 237 | 3,145 |
 | `RE-010-i3919-exchange-state-readers/harness` | - | 78 | 46,509 | 966 | 37,491 |
