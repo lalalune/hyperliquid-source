@@ -249,5 +249,55 @@ def main():
     return 1 if failed else 0
 
 
+
+
+import unittest as _unittest_1415
+def _pinned_constants_refused_1415():
+    # MAGIC rebound moved the inverse-of-7 scale,
+    # ENTRY_BYTES/QWORDS_PER_ENTRY rebound moved the entry geometry,
+    # MASK64 rebound moved the qword width; any name deleted passed
+    # unchecked.
+    import hash_bucket_projection_115 as mod
+    names = ('MASK64', 'MAGIC', 'ENTRY_BYTES', 'QWORDS_PER_ENTRY')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.scaled_count(56 * 3)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MAGIC = 0
+        try:
+            refused()
+        finally:
+            mod.MAGIC = saved['MAGIC']
+        del mod.ENTRY_BYTES
+        try:
+            refused()
+        finally:
+            mod.ENTRY_BYTES = saved['ENTRY_BYTES']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.scaled_count(56 * 3) == 3
+    assert (mod.MAGIC * 7) & mod.MASK64 == 1
+    assert mod.bucket_index(0, 56 * 10) == 0
+    assert mod.entry_address(0x1000, 0, 56 * 10) == 0x1000
+    assert mod.project(0x1000, 0x1000 + 56 * 10, b'k',
+                       lambda key: 0) == 0x1000
+
+
+class PinnedConstantsRefused1415(_unittest_1415.TestCase):
+    def test_pinned_constants_refused_1415(self):
+        _pinned_constants_refused_1415()
+
 if __name__ == "__main__":
     sys.exit(main())
