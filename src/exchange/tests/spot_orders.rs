@@ -3273,21 +3273,22 @@ fn spot_outcome_fees_use_the_participant_copy_and_pay_from_available_quote() {
 }
 
 #[test]
-fn spot_indexed_second_side_reference_falls_back_without_side_zero_trade() {
+fn spot_indexed_second_side_reference_counts_missing_side_zero_trade_as_one() {
     use exchange::outcome_orders::SpotPrices;
     let (mut ex, _, s) = indexed();
     insert(&mut ex, 1, Side::Bid, 47_000_000);
     insert(&mut ex, 2, Side::Ask, 52_000_000);
     insert_at(&mut ex, SpotAsset(1), 3, Side::Bid, 49_000_000);
     insert_at(&mut ex, SpotAsset(1), 4, Side::Ask, 51_000_000);
-    // No trade on side zero: the combined bid/ask still apply, but the
-    // reference falls back to the second book's own reference.
+    // 0x3c06980 turns side zero's missing trade into 100_000_000, which passes
+    // the test at 0x3c1178b. The median of 0, 49, 49, 51, 51 and 100 million
+    // is used, not the second book's own reference (49_000_000).
     assert_eq!(
         ex.spot_order_prices(SpotAsset(1), &s).unwrap(),
         SpotPrices {
             bid: 49_000_000,
             ask: 51_000_000,
-            reference: 49_000_000
+            reference: 50_000_000
         }
     );
 }
