@@ -62,5 +62,25 @@ class StrictEvidenceJsonTests(unittest.TestCase):
             registry = byte_progress.load_registry(tmp, 'reg.json')
             self.assertEqual(registry['windows'], [{'x': 1.5}])
 
+class RelocationKindTests(unittest.TestCase):
+    def test_float_kind_is_not_a_recorded_relocation(self):
+        # 2.0 in (2, ...) is True, so a JSON record spelling the kind
+        # as a float used to mask its field exactly like the recorded
+        # integer kind, although no writer emits that shape and every
+        # sibling field already demands an exact int.
+        source = bytes(range(16))
+        target = bytearray(source)
+        target[4:8] = b'\xff' * 4
+        record = {'offset': 4, 'width': 4, 'kind': 2, 'addend': 0}
+        result = byte_progress.compare(source, bytes(target), [record])
+        self.assertTrue(result['relocation_qualified'])
+        for kind in (2.0, 4.0, 23.0, True):
+            with self.subTest(kind=kind):
+                with self.assertRaisesRegex(
+                        ValueError, 'Only recorded four-byte'):
+                    byte_progress.compare(
+                        source, bytes(target), [dict(record, kind=kind)])
+
+
 if __name__ == '__main__':
     unittest.main()
