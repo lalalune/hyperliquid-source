@@ -362,7 +362,8 @@ pub enum L1Err {
     V349 = 349,
     V350 = 350,
     V351 = 351,
-    V352(String) = 352,
+    /// The drop glue 0x2aae850 passes the address of this payload (+0x10) to 0x2ab9db0.
+    V352(Opaque) = 352,
     V353 = 353,
     V354 = 354,
     V355 = 355,
@@ -428,4 +429,17 @@ pub enum L1Err {
     V415 = 415,
     V416 = 416,
     V417 = 417,
+}
+
+/// Stand-in for the payload dropped out of line by 0x2ab9db0; only its position is established.
+#[repr(align(16))]
+pub struct Opaque(u64);
+impl Drop for Opaque {
+    #[inline(never)]
+    fn drop(&mut self) {
+        if std::hint::black_box(false) {
+            panic!()
+        }
+        std::hint::black_box(self);
+    }
 }
