@@ -2726,7 +2726,16 @@ fn parse_index_text(s: &str) -> Option<u64> {
 }
 
 fn parse_address_str(s: &str) -> Option<[u8; 20]> {
-    let bytes = decode_raw_tx_hex(s.as_bytes()).ok()?;
+    // #115's alloy Address reader (0x150d640, modelled by hl-node's
+    // parse_address20) accepts leading zero padding before the 40 hex
+    // digits, e.g. a 32-byte ABI-padded address; only the last 40 digits
+    // are the address and any non-zero leading character is invalid.
+    let body = s.strip_prefix("0x").unwrap_or(s);
+    let prefix_len = body.len().checked_sub(40)?;
+    if body.as_bytes()[..prefix_len].iter().any(|&b| b != b'0') {
+        return None;
+    }
+    let bytes = decode_raw_tx_hex(body[prefix_len..].as_bytes()).ok()?;
     bytes.try_into().ok()
 }
 
