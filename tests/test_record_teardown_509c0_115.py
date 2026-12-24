@@ -160,5 +160,58 @@ def main():
     print("%d checks pass" % CHECKS[0])
 
 
+
+
+import unittest as _unittest_2045
+def _pinned_constants_refused_2045():
+    # FIRST_BUFFER_OFFSET rebound to 0x88 moved the first delete[] to an
+    # unread offset; FLAG_OFFSET deleted was never read.
+    import record_teardown_509c0_115 as mod
+    names = ('FLAG_OFFSET', 'SECOND_BUFFER_OFFSET', 'FIRST_BUFFER_OFFSET',
+             'CONDITION_VARIABLE_OFFSET', 'MASK64',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.teardown_record(mod.Record('a', flag=1, buffer_80='x', buffer_70='y'))
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.FIRST_BUFFER_OFFSET = 0x88
+        try:
+            refused()
+        finally:
+            mod.FIRST_BUFFER_OFFSET = saved['FIRST_BUFFER_OFFSET']
+        del mod.FLAG_OFFSET
+        try:
+            refused()
+        finally:
+            mod.FLAG_OFFSET = saved['FLAG_OFFSET']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.teardown_record(mod.Record(
+        'a', flag=1, buffer_80='x', buffer_70='y')) == [
+        ('condition_variable', 'destroy'),
+        ('delete_array', 0x80, 'x'),
+        ('delete_array', 0x70, 'y')]
+    assert mod.teardown_record(mod.Record('b')) == []
+    assert mod.teardown_record(mod.Record(
+        'c', buffer_70='y')) == [
+        ('delete_array', 0x70, 'y')]
+
+
+
+class PinnedConstantsRefused2045(_unittest_2045.TestCase):
+    def test_pinned_constants_refused_2045(self):
+        _pinned_constants_refused_2045()
+
 if __name__ == "__main__":
     main()
