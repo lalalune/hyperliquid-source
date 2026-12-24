@@ -81,8 +81,8 @@ impl FeeTiers {
 
     /// Select the rates of `users` for this day, whose own volume does not count.
     /// `base` has the rates of the schedule, and `level` is the [`stake_level`]. A
-    /// sub-account gets what its owner gets (`0x54c3f25`). It has no volume here,
-    /// because nothing trades for it.
+    /// sub-account gets what its owner gets (`0x54c3f25`), and its volume counts
+    /// toward the owner's window (`0x54c2af0`), as in `user_fees`.
     pub(crate) fn select(
         &mut self,
         base: [f64; 4],
@@ -99,10 +99,15 @@ impl FeeTiers {
         let tables = TierTables { base, vip: &self.vip, mm: &self.mm, stake: &self.stake };
         let none = BTreeMap::new();
         for user in users {
-            let rows = self.days.get(user).unwrap_or(&none);
-            let lanes = selection::rolling_window(rows, today, WINDOW_DAYS, sink);
-            let lanes = lanes.map_err(|_| "a day out of range")?;
-            map.select_user(*user, &sub_accounts.addresses_of(user), &index, |old| {
+            let subs = sub_accounts.addresses_of(user);
+            let mut windows = Vec::with_capacity(subs.len() + 1);
+            for who in std::iter::once(user).chain(&subs) {
+                let rows = self.days.get(who).unwrap_or(&none);
+                let lanes = selection::rolling_window(rows, today, WINDOW_DAYS, sink);
+                windows.push(lanes.map_err(|_| "a day out of range")?);
+            }
+            let lanes = selection::aggregate_accounts(&windows, sink);
+            map.select_user(*user, &subs, &index, |old| {
                 selection::select_state(&tables, lanes, total, level(user), old, sink)
             })
             .map_err(|refusal| format!("{refusal:?}"))?;
@@ -337,6 +342,22 @@ mod tests {
             assert_eq!(tiers.states.get(&user), selected.then_some(&expected), "{day}");
             assert!(!tiers.states.contains_key(&other));
         }
+    }
+
+    #[test]
+    fn sub_account_volume_counts_toward_the_owner_tier() {
+        let base = [0.5, 0.25, 0.0, 0.0];
+        let vip = VipRow { rates: [0.125, 0.0625, 0.0, 0.0], ntl_cutoff: 70_000, staking_keep_frac_for_referrer: 0.5 };
+        // `sample` gives owner 148 the sub-accounts 151 and 149.
+        let (owner, sub) = ([148; 20], [151; 20]);
+        let mut tiers = FeeTiers::new([0.0; 2], vec![vip], vec![], vec![]);
+        // All of the qualifying volume sits on the sub-account.
+        tiers.add_volume(sub, 100, 1, 0, 3);
+        tiers.add_volume(sub, 100, 0, 0, 4);
+        tiers.select(base, &[owner].into(), &SubAccounts::sample(), |_| 0.0, 101).unwrap();
+        let expected = FeeState { rates: vip.rates, level: 0.0, trial: None, factor: 0.5 };
+        assert_eq!(tiers.states.get(&owner), Some(&expected));
+        assert_eq!(tiers.states.get(&sub), Some(&expected));
     }
 
     const STATES: &str = include_str!("../../../research/work-items/RE-012-i11361-user-fees-state/states.tsv");

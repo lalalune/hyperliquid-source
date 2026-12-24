@@ -400,14 +400,30 @@ class ConfigOptions:
     names resolved by this work item (see #4108 for the rest)."""
 
     def __init__(self):
-        self.flag0, self.flag1, self.flag2, self.flag3 = 0, 1, 1, 1
-        self.invoke_prepare_options = True  # +0x03, default 1
+        self.flag0, self.flag1, self.flag2 = 0, 1, 1
+        self._flag3 = 1  # +0x03 (invoke_prepare_options), default 1
         self.delimiter = ";"  # +0x08
         self.depth = 0  # +0x28
         self.sanity_level = CONFIGOPTIONS_SANITY_LEVEL_DEFAULT  # +0x2c
         self.file_readahead_size = CONFIGOPTIONS_FILE_READAHEAD_SIZE_DEFAULT  # +0x30
         self.env = "Env::Default()"
         self.registry = "ObjectRegistry::NewInstance()"
+
+    @property
+    def flag3(self):
+        return self._flag3
+
+    @flag3.setter
+    def flag3(self, value):
+        self._flag3 = int(value) if type(value) is bool else _byte(value, "flag3")
+
+    @property
+    def invoke_prepare_options(self):
+        return (self._flag3 & MASK8) != 0
+
+    @invoke_prepare_options.setter
+    def invoke_prepare_options(self, value):
+        self._flag3 = int(_bool_byte(value, "invoke_prepare_options"))
 
 
 class DBOptionsConfigurable:

@@ -116,6 +116,24 @@ class TestPatternMatches(unittest.TestCase):
         self.assertFalse(pattern_matches("ROT13", [(":", 3)], "ROT13:abc"))
 
 
+    def test_pattern_matcher_0x61f8430_rules(self):
+        # 0x61f85cc allows one leading '-' for mode 3 integer tails.
+        self.assertTrue(pattern_matches("ROT13", [(":", 3)], "ROT13:-5"))
+        self.assertFalse(pattern_matches("ROT13", [(":", 3)], "ROT13:-"))
+        # 0x61f852e requires every element to match (no partial stop).
+        self.assertFalse(
+            pattern_matches("A", [(":", 1), ("/", 2)], "A:foo"))
+        self.assertTrue(
+            pattern_matches("A", [(":", 1), ("/", 2)], "A:foo/"))
+        # Modes 0 (any), 1 (non-empty), and 4 (decimal).
+        self.assertTrue(pattern_matches("P", [(":", 0)], "P:"))
+        self.assertTrue(pattern_matches("P", [(":", 0)], "P:anything"))
+        self.assertFalse(pattern_matches("P", [(":", 1)], "P:"))
+        self.assertTrue(pattern_matches("P", [(":", 1)], "P:x"))
+        self.assertTrue(pattern_matches("P", [(":", 4)], "P:-1.25"))
+        self.assertFalse(pattern_matches("P", [(":", 4)], "P:abc"))
+
+
 class TestLookup(unittest.TestCase):
     def test_hit(self):
         rec = lookup(registry_with_clock(), "TimeEmulatedSystemClock")

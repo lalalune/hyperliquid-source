@@ -4,6 +4,7 @@
 static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 pub mod chainreads;
 pub mod counted;
+pub mod installs;
 pub mod l1map;
 pub mod l1reads;
 pub mod lock;
@@ -19,4 +20,5 @@ fn main() {
     counted::keep();
     l1reads::keep();
     chainreads::keep();
+    installs::keep();
 }

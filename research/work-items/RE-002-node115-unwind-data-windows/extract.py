@@ -39,6 +39,23 @@ COMPARISON = ROOT / 'research/work-items/RE-002-node115-unwind-comparison'
 OUT = ROOT / 'work/unwind-data/extract'
 TRIPLE = compare.TRIPLE
 JOBS = int(os.environ.get('JOBS', '3'))
+def variant(name):
+    """A harness name and its build variant: 'X@16' is the rematch profile, 'X@N k=v' builds X with N
+    codegen units and --cfg k="v" (the kept builds that amend.py added to the comparison)."""
+    if '@' not in name.rsplit('/', 1)[-1]:
+        return name, None
+    base, tail = name.rsplit('@', 1)
+    return base, tail
+
+
+def variant_env(tail):
+    if tail == '16':
+        return dict(REMATCH)
+    units, *cfgs = tail.split()
+    flags = ''.join(' --cfg {}="{}"'.format(*c.split('=', 1)) if '=' in c else f' --cfg {c}' for c in cfgs)
+    return dict(CARGO_PROFILE_RELEASE_CODEGEN_UNITS=units, EXTRA_RUSTFLAGS=flags)
+
+
 # The rematch run built "@16" harnesses with this profile, set through the environment.
 REMATCH = dict(CARGO_PROFILE_RELEASE_CODEGEN_UNITS='16', CARGO_PROFILE_RELEASE_LTO='thin',
                CARGO_PROFILE_RELEASE_OPT_LEVEL='3', CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS='true',
@@ -65,9 +82,9 @@ def assignments():
 
 def packages(name):
     """Packages a harness build compiles: the entries of its Cargo.lock, 1 for a file or an rlib."""
-    if name.startswith('sysroot/') or name.endswith('.rs') or name.endswith('.rs@16'):
+    if name.startswith('sysroot/') or variant(name)[0].endswith('.rs'):
         return 1
-    lock = name.removesuffix('@16') + '/Cargo.lock'
+    lock = variant(name)[0] + '/Cargo.lock'
     if name == ROCKSDB:
         lock = 'research/work-items/rocksdb-snappy-source-link/rocksdb-zlib131.lock'
     path = ROOT / lock
@@ -182,7 +199,8 @@ def add_packets(missing):
 
 def checkout_needed(folder, names):
     """In a sparse checkout, add the harness's packet and every packet that its files name."""
-    added = set(add_packets([folder.relative_to(ROOT / 'research/work-items').parts[0]]))
+    base = ROOT / 'research/work-items'
+    added = set(add_packets([folder.relative_to(base).parts[0]])) if folder.is_relative_to(base) else set()
     todo = [folder]
     while todo:
         seen = set()
@@ -204,13 +222,12 @@ def build(name, target_dir):
         lib = Path(base.stdout.strip()) / 'lib/rustlib' / TRIPLE / 'lib'
         path = [p for p in lib.glob('*.rlib') if 'sysroot/' + p.name.rsplit('-', 1)[0] + '.rlib' == name]
         return (list(compare.archive(path[0])) if path else []), ('' if path else 'no such rlib')
-    if name.endswith('.rs'):
+    if variant(name)[0].endswith('.rs'):  # a single file; a variant suffix does not change its build here
         with tempfile.TemporaryDirectory(dir=OUT.parent) as folder:
-            blob, note = compare.compile_file(ROOT / name, Path(folder) / 'probe.o')
+            blob, note = compare.compile_file(ROOT / variant(name)[0], Path(folder) / 'probe.o')
         return ([blob] if blob else []), note
-    crate, extra = name, {}
-    if name.endswith('@16'):
-        crate, extra = name[:-3], REMATCH
+    crate, tail = variant(name)
+    extra = variant_env(tail) if tail else {}
     if name == ROCKSDB and not (ROOT / ROCKSDB).exists():
         add_packets(['RE-002-node115-native-libs-wave2-census', 'RE-002-node115-rocksdb-snappy-source-link'])
         shutil.copytree(ROOT / 'research/work-items/RE-002-node115-native-libs-wave2-census/rocksdb0210', ROOT / ROCKSDB)
@@ -219,7 +236,9 @@ def build(name, target_dir):
     crate = ROOT / crate
     if not (crate / 'Cargo.toml').exists():
         return [], 'no Cargo.toml'
-    env = dict(os.environ, CARGO_TARGET_DIR=str(target_dir), RUSTFLAGS=compare.FLAGS, **extra)
+    extra = dict(extra)
+    flags = compare.FLAGS + extra.pop('EXTRA_RUSTFLAGS', '')
+    env = dict(os.environ, CARGO_TARGET_DIR=str(target_dir), RUSTFLAGS=flags, **extra)
     note = cargo_build(crate, env)
     blobs = list(compare.objects(target_dir / TRIPLE))
     for pattern in ('*.o', '*.bc'):
@@ -259,14 +278,16 @@ def run(target, limit, only=None):
         # A rematch build gets its own target directory, so its profile never meets the harness profile.
         # A native probe gets a new one, so that its C and C++ objects are compiled, not reused.
         native = name == ROCKSDB or 'native-libs-wave2-census' in name
-        folder = OUT.parent / ('target16' if name.endswith('@16') else 'target-native' if native else 'target')
-        needed = checkout_needed(ROOT / name.removesuffix('@16'), names) if not name.startswith(('sysroot/', 'work/')) else []
+        tail = variant(name)[1]
+        folder = OUT.parent / ('target16' if tail == '16' else 'target-variant' if tail else
+                               'target-native' if native else 'target')
+        needed = checkout_needed(ROOT / variant(name)[0], names) if not name.startswith(('sysroot/', 'work/')) else []
         try:
             blobs, note = build(name, folder)
         except (OSError, subprocess.CalledProcessError) as error:
             blobs, note = [], f'{type(error).__name__}: {error}'[:160]
         # The box is shared: keep a target folder under CAP, at the cost of rebuilding dependencies.
-        if native or size_of(folder) > CAP:
+        if native or (tail and tail != '16') or size_of(folder) > CAP:
             shutil.rmtree(folder, ignore_errors=True)
         rows = records(blobs, wanted, target)
         found |= rows.keys()

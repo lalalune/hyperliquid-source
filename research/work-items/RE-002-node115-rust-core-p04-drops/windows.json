@@ -4,6 +4,7 @@
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "captured_binary_executed": false,
  "binaries": [
+  "a95",
   "cons",
   "deq",
   "eng",
@@ -15,16 +16,16 @@
   "tables"
  ],
  "summary": {
-  "windows": 15,
-  "bytes": 5208,
-  "raw_equal_bytes": 4505,
+  "windows": 18,
+  "bytes": 10020,
+  "raw_equal_bytes": 8719,
   "every_reference_equal": {
    "windows": 0,
    "bytes": 0
   },
   "some_callee_not_reproduced": {
-   "windows": 15,
-   "bytes": 5208
+   "windows": 18,
+   "bytes": 10020
   },
   "rejected_addresses": {
    "every_candidate_contradicted": 0,
@@ -279,10 +280,768 @@
    "references": "open"
   },
   {
+   "id": "node115-p04-drop-2a95520",
+   "start": 44651808,
+   "end": 44653412,
+   "source_offset": 620,
+   "source_body_sha256": "a78352f9fbc16995298066917c520b20270a53f694b1bb3f9806c4c0bf6e8367",
+   "target_body_sha256": "b9b6e491ee65783229728fcea2260c5bfb197160fd92962d4ed010cdb4912c10",
+   "raw_equal_bytes": 1404,
+   "label": "drop_in_place of a 0xb70-byte consensus state struct (callers in node/src/consensus/state.rs 0x2af77f0 / 0x2e1b6b0 and node startup futures; layout stand-ins): L1Maps of 0x60-, 0x20- and 0x38-byte rows, a Vec of 0x178-byte rows, an Option<Arc> record, a k256 SigningKey, four Arcs, two pointer handles and ten out-of-line fields (harness/src/bin/a95.rs)",
+   "dependency": null,
+   "binary": "a95",
+   "relocations": [
+    {
+     "offset": 137,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 183,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 203,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 257,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 296,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 308,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 320,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 332,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 344,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 365,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 407,
+     "width": 4,
+     "kind": 2,
+     "addend": 12
+    },
+    {
+     "offset": 421,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 454,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 480,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 506,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 518,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 530,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 562,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 669,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 711,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 743,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 830,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 841,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 872,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 884,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 896,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 955,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 982,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1017,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1025,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1145,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1157,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1169,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1193,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1201,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1216,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1224,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1236,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1264,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1303,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1315,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1327,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1339,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1351,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1372,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1416,
+     "width": 4,
+     "kind": 2,
+     "addend": 12
+    },
+    {
+     "offset": 1430,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1489,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1515,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1527,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1539,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1571,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1583,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1594,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1600,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 137,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 183,
+     "outcome": "differs",
+     "detail": "callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h7c6c827485714318E",
+     "field_target": 38046368
+    },
+    {
+     "offset": 203,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<T3,1_usize,94_usize>>: length 1160 vs 297",
+     "symbol": "",
+     "field_target": 44658448
+    },
+    {
+     "offset": 211,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<T1,2_usize,12_usize>>: length 334 vs 297",
+     "symbol": "",
+     "field_target": 44746880
+    },
+    {
+     "offset": 257,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<E178>: length 775 vs 297",
+     "symbol": "_ZN4core3ptr30drop_in_place$LT$a95..E178$GT$17h10ee01d961ab1548E",
+     "field_target": 36748432
+    },
+    {
+     "offset": 296,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 308,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<core::option::Option<N63>,5_usize,15_usize>>: length 354 vs 297",
+     "symbol": "",
+     "field_target": 44808496
+    },
+    {
+     "offset": 320,
+     "outcome": "differs",
+     "detail": "callee release: length 127 vs 42",
+     "symbol": "",
+     "field_target": 44857072
+    },
+    {
+     "offset": 332,
+     "outcome": "differs",
+     "detail": "callee release: length 127 vs 42",
+     "symbol": "",
+     "field_target": 44857072
+    },
+    {
+     "offset": 344,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<core::option::Option<N63>,6_usize,21_usize>>: length 294 vs 297",
+     "symbol": "",
+     "field_target": 44795264
+    },
+    {
+     "offset": 365,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,8_usize,19_usize>>: length 945 vs 297",
+     "symbol": "",
+     "field_target": 44811248
+    },
+    {
+     "offset": 407,
+     "outcome": "equal",
+     "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+     "symbol": ".Lanon.4abecc0e465d677cdc8c72e513f3359b.0",
+     "field_target": 4554016
+    },
+    {
+     "offset": 421,
+     "outcome": "equal",
+     "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+     "symbol": ".Lanon.4abecc0e465d677cdc8c72e513f3359b.0",
+     "field_target": 4554016
+    },
+    {
+     "offset": 454,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: 1 bytes differ",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17he25566bac2bb9a2eE",
+     "field_target": 105803584
+    },
+    {
+     "offset": 480,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 178 vs 60",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h4637d16d0a7948baE",
+     "field_target": 105804304
+    },
+    {
+     "offset": 506,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 272 vs 61",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hff2bd6ad657fd79fE",
+     "field_target": 105804312
+    },
+    {
+     "offset": 518,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,7_usize,19_usize>>: length 161 vs 297",
+     "symbol": "",
+     "field_target": 44779648
+    },
+    {
+     "offset": 530,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,7_usize,19_usize>>: length 161 vs 297",
+     "symbol": "",
+     "field_target": 44779648
+    },
+    {
+     "offset": 562,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 381 vs 57",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h11c4aa5bc46accedE",
+     "field_target": 105804320
+    },
+    {
+     "offset": 669,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 711,
+     "outcome": "differs",
+     "detail": "callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h2ba11c0d0e83680bE",
+     "field_target": 38032208
+    },
+    {
+     "offset": 743,
+     "outcome": "differs",
+     "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 1065 vs 1798",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h958480d5fb43608cE",
+     "field_target": 38262736
+    },
+    {
+     "offset": 830,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<[([u64; 3],L1Map<[u8; 32],()>)]>: length 308 vs 941",
+     "symbol": "_ZN4core3ptr119drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$a95..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$LP$$RP$$GT$$RP$$u5d$$GT$17ha6d2eb6db6d2b2c1E",
+     "field_target": 38462624
+    },
+    {
+     "offset": 841,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<[([u64; 3],L1Map<[u8; 32],()>)]>: length 308 vs 941",
+     "symbol": "_ZN4core3ptr119drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$a95..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$LP$$RP$$GT$$RP$$u5d$$GT$17ha6d2eb6db6d2b2c1E",
+     "field_target": 38462624
+    },
+    {
+     "offset": 872,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 884,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,10_usize,48_usize>>: length 483 vs 297",
+     "symbol": "",
+     "field_target": 44817440
+    },
+    {
+     "offset": 896,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,11_usize,7_usize>>: length 203 vs 297",
+     "symbol": "",
+     "field_target": 44646352
+    },
+    {
+     "offset": 955,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,7_usize,19_usize>>: length 161 vs 297",
+     "symbol": "",
+     "field_target": 44779648
+    },
+    {
+     "offset": 982,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<[([u64; 3],L1Map<[u8; 32],()>)]>: length 308 vs 941",
+     "symbol": "_ZN4core3ptr119drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$a95..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$LP$$RP$$GT$$RP$$u5d$$GT$17ha6d2eb6db6d2b2c1E",
+     "field_target": 38462624
+    },
+    {
+     "offset": 1017,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1025,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1145,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<L1Map<[u64; 3],L1Map<[u8; 32],()>>>",
+     "symbol": "",
+     "field_target": 44730448
+    },
+    {
+     "offset": 1157,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,10_usize,48_usize>>: length 483 vs 297",
+     "symbol": "",
+     "field_target": 44817440
+    },
+    {
+     "offset": 1169,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,11_usize,7_usize>>: length 203 vs 297",
+     "symbol": "",
+     "field_target": 44646352
+    },
+    {
+     "offset": 1193,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,7_usize,19_usize>>: length 161 vs 297",
+     "symbol": "",
+     "field_target": 44779648
+    },
+    {
+     "offset": 1201,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 1216,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<T3,1_usize,94_usize>>: length 1160 vs 297",
+     "symbol": "",
+     "field_target": 44658448
+    },
+    {
+     "offset": 1224,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<T1,2_usize,12_usize>>: length 334 vs 297",
+     "symbol": "",
+     "field_target": 44746880
+    },
+    {
+     "offset": 1236,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<alloc::vec::Vec<E178>>",
+     "symbol": "",
+     "field_target": 44815936
+    },
+    {
+     "offset": 1264,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<E178>: length 775 vs 297",
+     "symbol": "_ZN4core3ptr30drop_in_place$LT$a95..E178$GT$17h10ee01d961ab1548E",
+     "field_target": 36748432
+    },
+    {
+     "offset": 1303,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1315,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<core::option::Option<N63>,5_usize,15_usize>>: length 354 vs 297",
+     "symbol": "",
+     "field_target": 44808496
+    },
+    {
+     "offset": 1327,
+     "outcome": "differs",
+     "detail": "callee release: length 127 vs 42",
+     "symbol": "",
+     "field_target": 44857072
+    },
+    {
+     "offset": 1339,
+     "outcome": "differs",
+     "detail": "callee release: length 127 vs 42",
+     "symbol": "",
+     "field_target": 44857072
+    },
+    {
+     "offset": 1351,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<core::option::Option<N63>,6_usize,21_usize>>: length 294 vs 297",
+     "symbol": "",
+     "field_target": 44795264
+    },
+    {
+     "offset": 1372,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,8_usize,19_usize>>: length 945 vs 297",
+     "symbol": "",
+     "field_target": 44811248
+    },
+    {
+     "offset": 1416,
+     "outcome": "equal",
+     "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+     "symbol": ".Lanon.4abecc0e465d677cdc8c72e513f3359b.0",
+     "field_target": 4554016
+    },
+    {
+     "offset": 1430,
+     "outcome": "equal",
+     "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+     "symbol": ".Lanon.4abecc0e465d677cdc8c72e513f3359b.0",
+     "field_target": 4554016
+    },
+    {
+     "offset": 1463,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: 1 bytes differ",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17he25566bac2bb9a2eE",
+     "field_target": 105803584
+    },
+    {
+     "offset": 1489,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 178 vs 60",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h4637d16d0a7948baE",
+     "field_target": 105804304
+    },
+    {
+     "offset": 1515,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 272 vs 61",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hff2bd6ad657fd79fE",
+     "field_target": 105804312
+    },
+    {
+     "offset": 1527,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,7_usize,19_usize>>: length 161 vs 297",
+     "symbol": "",
+     "field_target": 44779648
+    },
+    {
+     "offset": 1539,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,7_usize,19_usize>>: length 161 vs 297",
+     "symbol": "",
+     "field_target": 44779648
+    },
+    {
+     "offset": 1571,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 381 vs 57",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h11c4aa5bc46accedE",
+     "field_target": 105804320
+    },
+    {
+     "offset": 1583,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<L1Map<[u8; 32],()>>",
+     "symbol": "",
+     "field_target": 44679568
+    },
+    {
+     "offset": 1594,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1600,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ],
+   "references": "open"
+  },
+  {
    "id": "node115-p04-drop-2a97d80",
    "start": 44662144,
    "end": 44662837,
-   "source_offset": 620,
+   "source_offset": 2224,
    "source_body_sha256": "b5c48c4d4fec55e5c1e15c214cc756bcae29cd1265ba6f147a4f85dde3d466ee",
    "target_body_sha256": "066f08b78a8c0e4645a7a349724565c0a969d8e445b8662cc7fa5305b104282d",
    "raw_equal_bytes": 596,
@@ -465,7 +1224,7 @@
     {
      "offset": 97,
      "outcome": "differs",
-     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 847 vs 46",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 847 vs 57",
      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17he25566bac2bb9a2eE",
      "field_target": 105803552
     },
@@ -507,7 +1266,7 @@
     {
      "offset": 180,
      "outcome": "differs",
-     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 395 vs 46",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 395 vs 60",
      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h4637d16d0a7948baE",
      "field_target": 105804368
     },
@@ -535,7 +1294,7 @@
     {
      "offset": 463,
      "outcome": "differs",
-     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 381 vs 46",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 381 vs 61",
      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hff2bd6ad657fd79fE",
      "field_target": 105804320
     },
@@ -591,7 +1350,7 @@
     {
      "offset": 618,
      "outcome": "differs",
-     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 395 vs 46",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 395 vs 60",
      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h4637d16d0a7948baE",
      "field_target": 105804368
     },
@@ -612,7 +1371,7 @@
     {
      "offset": 675,
      "outcome": "differs",
-     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 381 vs 46",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 381 vs 61",
      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hff2bd6ad657fd79fE",
      "field_target": 105804320
     },
@@ -637,7 +1396,7 @@
    "id": "node115-p04-drop-2aa2510",
    "start": 44705040,
    "end": 44705413,
-   "source_offset": 1313,
+   "source_offset": 2917,
    "source_body_sha256": "f4d17680d68fea1e0751411949abdf0078ea40d32155002e76ddbe237fe13012",
    "target_body_sha256": "a61af82c6e7c79ed3243a7478acefb941a9b72eeedd9ccd0043f29ae893d1cbc",
    "raw_equal_bytes": 311,
@@ -862,7 +1621,7 @@
    "id": "node115-p04-drop-2aa5eb0",
    "start": 44719792,
    "end": 44720137,
-   "source_offset": 1686,
+   "source_offset": 3290,
    "source_body_sha256": "c7496b8f701f6a3bc635eb649d891aa3a12611c2654abf16509e818ff8f24d2a",
    "target_body_sha256": "2deb0723ab30fbddc879f255b4aad0b90d04785476746bdb5980e67098716fb3",
    "raw_equal_bytes": 288,
@@ -1074,7 +1833,7 @@
    "id": "node115-p04-drop-2abfeb0",
    "start": 44826288,
    "end": 44826663,
-   "source_offset": 2031,
+   "source_offset": 3635,
    "source_body_sha256": "78e9893bfebfcf4d111331f631bb7a8adc37916bd0ac3f8f79999cb12a1d58df",
    "target_body_sha256": "3c9e01f211d211be12678368d0e94d2b710dd2ac5255fddbe1bc92a799f825a9",
    "raw_equal_bytes": 345,
@@ -1195,7 +1954,7 @@
    "id": "node115-p04-drop-2ac4d80",
    "start": 44846464,
    "end": 44846609,
-   "source_offset": 2406,
+   "source_offset": 4010,
    "source_body_sha256": "0299e489a06176fa28bcd5de70e08ae9e431f904a83d23d98b89e6bc51e738f6",
    "target_body_sha256": "29f90b1f7a7871a626a1c7e84aa2b6d5100e1eb9858f6267dde7f2e5300b2c0a",
    "raw_equal_bytes": 123,
@@ -1290,7 +2049,7 @@
    "id": "node115-p04-drop-2ac4e20",
    "start": 44846624,
    "end": 44847079,
-   "source_offset": 2551,
+   "source_offset": 4155,
    "source_body_sha256": "f7277ede2ac23b519a9803a303e310c82e4c673e09525e22344c0658650e4292",
    "target_body_sha256": "e3bc44198bebd7c6d44e9796bb32134f6fb9c505bd56d2626270d7bd06e6483d",
    "raw_equal_bytes": 387,
@@ -1538,10 +2297,768 @@
    "references": "open"
   },
   {
+   "id": "node115-p04-drop-2c83b40",
+   "start": 46676800,
+   "end": 46678404,
+   "source_offset": 620,
+   "source_body_sha256": "a78352f9fbc16995298066917c520b20270a53f694b1bb3f9806c4c0bf6e8367",
+   "target_body_sha256": "cc59df88489ad522812bdfc5f29d51073fd9cc9301847bc749b99befc58723f3",
+   "raw_equal_bytes": 1406,
+   "label": "drop_in_place of a 0xb70-byte consensus state struct (callers in node/src/consensus/state.rs 0x2af77f0 / 0x2e1b6b0 and node startup futures; layout stand-ins): L1Maps of 0x60-, 0x20- and 0x38-byte rows, a Vec of 0x178-byte rows, an Option<Arc> record, a k256 SigningKey, four Arcs, two pointer handles and ten out-of-line fields (harness/src/bin/a95.rs)",
+   "dependency": null,
+   "binary": "a95",
+   "relocations": [
+    {
+     "offset": 137,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 183,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 203,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 257,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 296,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 308,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 320,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 332,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 344,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 365,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 407,
+     "width": 4,
+     "kind": 2,
+     "addend": 12
+    },
+    {
+     "offset": 421,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 454,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 480,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 506,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 518,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 530,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 562,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 669,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 711,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 743,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 830,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 841,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 872,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 884,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 896,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 955,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 982,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1017,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1025,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1145,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1157,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1169,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1193,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1201,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1216,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1224,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1236,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1264,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1303,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1315,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1327,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1339,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1351,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1372,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1416,
+     "width": 4,
+     "kind": 2,
+     "addend": 12
+    },
+    {
+     "offset": 1430,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1489,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1515,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1527,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1539,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1571,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1583,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1594,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1600,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 137,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 183,
+     "outcome": "differs",
+     "detail": "callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h7c6c827485714318E",
+     "field_target": 38046368
+    },
+    {
+     "offset": 203,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<T3,1_usize,94_usize>>: length 1320 vs 297",
+     "symbol": "",
+     "field_target": 46681808
+    },
+    {
+     "offset": 211,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<T1,2_usize,12_usize>>: length 334 vs 297",
+     "symbol": "",
+     "field_target": 46744320
+    },
+    {
+     "offset": 257,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<E178>: length 775 vs 297",
+     "symbol": "_ZN4core3ptr30drop_in_place$LT$a95..E178$GT$17h10ee01d961ab1548E",
+     "field_target": 36748432
+    },
+    {
+     "offset": 296,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 308,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<core::option::Option<N63>,5_usize,15_usize>>: length 354 vs 297",
+     "symbol": "",
+     "field_target": 46788896
+    },
+    {
+     "offset": 320,
+     "outcome": "differs",
+     "detail": "callee release: length 127 vs 42",
+     "symbol": "",
+     "field_target": 46770528
+    },
+    {
+     "offset": 332,
+     "outcome": "differs",
+     "detail": "callee release: length 127 vs 42",
+     "symbol": "",
+     "field_target": 46770528
+    },
+    {
+     "offset": 344,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<core::option::Option<N63>,6_usize,21_usize>>: length 294 vs 297",
+     "symbol": "",
+     "field_target": 46778592
+    },
+    {
+     "offset": 365,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,8_usize,19_usize>>: length 945 vs 297",
+     "symbol": "",
+     "field_target": 46793632
+    },
+    {
+     "offset": 407,
+     "outcome": "equal",
+     "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+     "symbol": ".Lanon.4abecc0e465d677cdc8c72e513f3359b.0",
+     "field_target": 4554016
+    },
+    {
+     "offset": 421,
+     "outcome": "equal",
+     "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+     "symbol": ".Lanon.4abecc0e465d677cdc8c72e513f3359b.0",
+     "field_target": 4554016
+    },
+    {
+     "offset": 454,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: 1 bytes differ",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17he25566bac2bb9a2eE",
+     "field_target": 105803584
+    },
+    {
+     "offset": 480,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 178 vs 60",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h4637d16d0a7948baE",
+     "field_target": 105804304
+    },
+    {
+     "offset": 506,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 272 vs 61",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hff2bd6ad657fd79fE",
+     "field_target": 105804312
+    },
+    {
+     "offset": 518,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,7_usize,19_usize>>: length 161 vs 297",
+     "symbol": "",
+     "field_target": 46768416
+    },
+    {
+     "offset": 530,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,7_usize,19_usize>>: length 161 vs 297",
+     "symbol": "",
+     "field_target": 46768416
+    },
+    {
+     "offset": 562,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 381 vs 57",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h11c4aa5bc46accedE",
+     "field_target": 105804320
+    },
+    {
+     "offset": 669,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 711,
+     "outcome": "differs",
+     "detail": "callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h2ba11c0d0e83680bE",
+     "field_target": 38032208
+    },
+    {
+     "offset": 743,
+     "outcome": "differs",
+     "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 1065 vs 1798",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h958480d5fb43608cE",
+     "field_target": 38262736
+    },
+    {
+     "offset": 830,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<[([u64; 3],L1Map<[u8; 32],()>)]>: length 308 vs 941",
+     "symbol": "_ZN4core3ptr119drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$a95..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$LP$$RP$$GT$$RP$$u5d$$GT$17ha6d2eb6db6d2b2c1E",
+     "field_target": 38462624
+    },
+    {
+     "offset": 841,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<[([u64; 3],L1Map<[u8; 32],()>)]>: length 308 vs 941",
+     "symbol": "_ZN4core3ptr119drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$a95..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$LP$$RP$$GT$$RP$$u5d$$GT$17ha6d2eb6db6d2b2c1E",
+     "field_target": 38462624
+    },
+    {
+     "offset": 872,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 884,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,10_usize,48_usize>>: length 483 vs 297",
+     "symbol": "",
+     "field_target": 46799248
+    },
+    {
+     "offset": 896,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,11_usize,7_usize>>: length 203 vs 297",
+     "symbol": "",
+     "field_target": 46672720
+    },
+    {
+     "offset": 955,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,7_usize,19_usize>>: length 161 vs 297",
+     "symbol": "",
+     "field_target": 46768416
+    },
+    {
+     "offset": 982,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<[([u64; 3],L1Map<[u8; 32],()>)]>: length 308 vs 941",
+     "symbol": "_ZN4core3ptr119drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$a95..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$LP$$RP$$GT$$RP$$u5d$$GT$17ha6d2eb6db6d2b2c1E",
+     "field_target": 38462624
+    },
+    {
+     "offset": 1017,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1025,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1145,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<L1Map<[u64; 3],L1Map<[u8; 32],()>>>",
+     "symbol": "",
+     "field_target": 46733808
+    },
+    {
+     "offset": 1157,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,10_usize,48_usize>>: length 483 vs 297",
+     "symbol": "",
+     "field_target": 46799248
+    },
+    {
+     "offset": 1169,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,11_usize,7_usize>>: length 203 vs 297",
+     "symbol": "",
+     "field_target": 46672720
+    },
+    {
+     "offset": 1193,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,7_usize,19_usize>>: length 161 vs 297",
+     "symbol": "",
+     "field_target": 46768416
+    },
+    {
+     "offset": 1201,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 1216,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<T3,1_usize,94_usize>>: length 1320 vs 297",
+     "symbol": "",
+     "field_target": 46681808
+    },
+    {
+     "offset": 1224,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<T1,2_usize,12_usize>>: length 334 vs 297",
+     "symbol": "",
+     "field_target": 46744320
+    },
+    {
+     "offset": 1236,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<alloc::vec::Vec<E178>>",
+     "symbol": "",
+     "field_target": 46798160
+    },
+    {
+     "offset": 1264,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<E178>: length 775 vs 297",
+     "symbol": "_ZN4core3ptr30drop_in_place$LT$a95..E178$GT$17h10ee01d961ab1548E",
+     "field_target": 36748432
+    },
+    {
+     "offset": 1303,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1315,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<core::option::Option<N63>,5_usize,15_usize>>: length 354 vs 297",
+     "symbol": "",
+     "field_target": 46788896
+    },
+    {
+     "offset": 1327,
+     "outcome": "differs",
+     "detail": "callee release: length 127 vs 42",
+     "symbol": "",
+     "field_target": 46770528
+    },
+    {
+     "offset": 1339,
+     "outcome": "differs",
+     "detail": "callee release: length 127 vs 42",
+     "symbol": "",
+     "field_target": 46770528
+    },
+    {
+     "offset": 1351,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<core::option::Option<N63>,6_usize,21_usize>>: length 294 vs 297",
+     "symbol": "",
+     "field_target": 46778592
+    },
+    {
+     "offset": 1372,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,8_usize,19_usize>>: length 945 vs 297",
+     "symbol": "",
+     "field_target": 46793632
+    },
+    {
+     "offset": 1416,
+     "outcome": "equal",
+     "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+     "symbol": ".Lanon.4abecc0e465d677cdc8c72e513f3359b.0",
+     "field_target": 4554016
+    },
+    {
+     "offset": 1430,
+     "outcome": "equal",
+     "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+     "symbol": ".Lanon.4abecc0e465d677cdc8c72e513f3359b.0",
+     "field_target": 4554016
+    },
+    {
+     "offset": 1463,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: 1 bytes differ",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17he25566bac2bb9a2eE",
+     "field_target": 105803584
+    },
+    {
+     "offset": 1489,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 178 vs 60",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h4637d16d0a7948baE",
+     "field_target": 105804304
+    },
+    {
+     "offset": 1515,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 272 vs 61",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hff2bd6ad657fd79fE",
+     "field_target": 105804312
+    },
+    {
+     "offset": 1527,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,7_usize,19_usize>>: length 161 vs 297",
+     "symbol": "",
+     "field_target": 46768416
+    },
+    {
+     "offset": 1539,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,7_usize,19_usize>>: length 161 vs 297",
+     "symbol": "",
+     "field_target": 46768416
+    },
+    {
+     "offset": 1571,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 381 vs 57",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h11c4aa5bc46accedE",
+     "field_target": 105804320
+    },
+    {
+     "offset": 1583,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<L1Map<[u8; 32],()>>",
+     "symbol": "",
+     "field_target": 46698752
+    },
+    {
+     "offset": 1594,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1600,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ],
+   "references": "open"
+  },
+  {
    "id": "node115-p04-drop-2c86020",
    "start": 46686240,
    "end": 46686933,
-   "source_offset": 620,
+   "source_offset": 2224,
    "source_body_sha256": "b5c48c4d4fec55e5c1e15c214cc756bcae29cd1265ba6f147a4f85dde3d466ee",
    "target_body_sha256": "3261bce77252efb92629e57a4fb6a7a6b58545a6e2edb1cf4a6342f784803f7c",
    "raw_equal_bytes": 594,
@@ -1724,7 +3241,7 @@
     {
      "offset": 97,
      "outcome": "differs",
-     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 847 vs 46",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 847 vs 57",
      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17he25566bac2bb9a2eE",
      "field_target": 105803552
     },
@@ -1766,7 +3283,7 @@
     {
      "offset": 180,
      "outcome": "differs",
-     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 395 vs 46",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 395 vs 60",
      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h4637d16d0a7948baE",
      "field_target": 105804368
     },
@@ -1794,7 +3311,7 @@
     {
      "offset": 463,
      "outcome": "differs",
-     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 381 vs 46",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 381 vs 61",
      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hff2bd6ad657fd79fE",
      "field_target": 105804320
     },
@@ -1850,7 +3367,7 @@
     {
      "offset": 618,
      "outcome": "differs",
-     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 395 vs 46",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 395 vs 60",
      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h4637d16d0a7948baE",
      "field_target": 105804368
     },
@@ -1871,7 +3388,7 @@
     {
      "offset": 675,
      "outcome": "differs",
-     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 381 vs 46",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 381 vs 61",
      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hff2bd6ad657fd79fE",
      "field_target": 105804320
     },
@@ -1896,7 +3413,7 @@
    "id": "node115-p04-drop-2c8e280",
    "start": 46719616,
    "end": 46719989,
-   "source_offset": 1313,
+   "source_offset": 2917,
    "source_body_sha256": "f4d17680d68fea1e0751411949abdf0078ea40d32155002e76ddbe237fe13012",
    "target_body_sha256": "f04378fff6cbfdb852be60e05ef411c94b1b0d4a50eb9be1e82be87a50808523",
    "raw_equal_bytes": 312,
@@ -2121,7 +3638,7 @@
    "id": "node115-p04-drop-2c90c60",
    "start": 46730336,
    "end": 46730681,
-   "source_offset": 1686,
+   "source_offset": 3290,
    "source_body_sha256": "c7496b8f701f6a3bc635eb649d891aa3a12611c2654abf16509e818ff8f24d2a",
    "target_body_sha256": "08fc24f7dfc2093e1428bd67e057ec318fe3111cbe3af58263d49ddffaec250f",
    "raw_equal_bytes": 288,
@@ -2333,7 +3850,7 @@
    "id": "node115-p04-drop-2c9d810",
    "start": 46782480,
    "end": 46782557,
-   "source_offset": 3006,
+   "source_offset": 4610,
    "source_body_sha256": "76403fa70169b5dbdadf491c80e3aff6dafef231b5e8e31c24dd92d64394bfc0",
    "target_body_sha256": "fbbadfe80e0e5a5d0320a639fd82f5efa8fe6d97262900b4191bff75f5398acd",
    "raw_equal_bytes": 71,
@@ -2376,7 +3893,7 @@
    "id": "node115-p04-drop-2ca8240",
    "start": 46826048,
    "end": 46826503,
-   "source_offset": 2551,
+   "source_offset": 4155,
    "source_body_sha256": "f7277ede2ac23b519a9803a303e310c82e4c673e09525e22344c0658650e4292",
    "target_body_sha256": "de848156fb4bcaf0a617bff93edf2550fc9a61801792722c164cff5336347671",
    "raw_equal_bytes": 387,
@@ -2615,6 +4132,764 @@
     },
     {
      "offset": 451,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ],
+   "references": "open"
+  },
+  {
+   "id": "node115-p04-drop-2dd8f00",
+   "start": 48074496,
+   "end": 48076100,
+   "source_offset": 620,
+   "source_body_sha256": "a78352f9fbc16995298066917c520b20270a53f694b1bb3f9806c4c0bf6e8367",
+   "target_body_sha256": "a89c9e95874e2b24a1838a4b28c0b90113e59bbe7e251048baa8097f0991cc69",
+   "raw_equal_bytes": 1404,
+   "label": "drop_in_place of a 0xb70-byte consensus state struct (callers in node/src/consensus/state.rs 0x2af77f0 / 0x2e1b6b0 and node startup futures; layout stand-ins): L1Maps of 0x60-, 0x20- and 0x38-byte rows, a Vec of 0x178-byte rows, an Option<Arc> record, a k256 SigningKey, four Arcs, two pointer handles and ten out-of-line fields (harness/src/bin/a95.rs)",
+   "dependency": null,
+   "binary": "a95",
+   "relocations": [
+    {
+     "offset": 137,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 183,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 203,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 257,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 296,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 308,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 320,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 332,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 344,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 365,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 407,
+     "width": 4,
+     "kind": 2,
+     "addend": 12
+    },
+    {
+     "offset": 421,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 454,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 480,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 506,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 518,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 530,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 562,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 669,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 711,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 743,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 830,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 841,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 872,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 884,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 896,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 955,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 982,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1017,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1025,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1145,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1157,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1169,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1193,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1201,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1216,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1224,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1236,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1264,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1303,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1315,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1327,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1339,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1351,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1372,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1416,
+     "width": 4,
+     "kind": 2,
+     "addend": 12
+    },
+    {
+     "offset": 1430,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1489,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1515,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1527,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1539,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1571,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1583,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1594,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1600,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 137,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 183,
+     "outcome": "differs",
+     "detail": "callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h7c6c827485714318E",
+     "field_target": 38046368
+    },
+    {
+     "offset": 203,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<T3,1_usize,94_usize>>: length 1160 vs 297",
+     "symbol": "",
+     "field_target": 48077472
+    },
+    {
+     "offset": 211,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<T1,2_usize,12_usize>>: length 334 vs 297",
+     "symbol": "",
+     "field_target": 48181200
+    },
+    {
+     "offset": 257,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<E178>: length 775 vs 297",
+     "symbol": "_ZN4core3ptr30drop_in_place$LT$a95..E178$GT$17h10ee01d961ab1548E",
+     "field_target": 36748432
+    },
+    {
+     "offset": 296,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 308,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<core::option::Option<N63>,5_usize,15_usize>>: length 354 vs 297",
+     "symbol": "",
+     "field_target": 48226880
+    },
+    {
+     "offset": 320,
+     "outcome": "differs",
+     "detail": "callee release: length 127 vs 42",
+     "symbol": "",
+     "field_target": 48211200
+    },
+    {
+     "offset": 332,
+     "outcome": "differs",
+     "detail": "callee release: length 127 vs 42",
+     "symbol": "",
+     "field_target": 48211200
+    },
+    {
+     "offset": 344,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<core::option::Option<N63>,6_usize,21_usize>>: length 294 vs 297",
+     "symbol": "",
+     "field_target": 48217488
+    },
+    {
+     "offset": 365,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,8_usize,19_usize>>: length 945 vs 297",
+     "symbol": "",
+     "field_target": 48228432
+    },
+    {
+     "offset": 407,
+     "outcome": "equal",
+     "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+     "symbol": ".Lanon.4abecc0e465d677cdc8c72e513f3359b.0",
+     "field_target": 4554016
+    },
+    {
+     "offset": 421,
+     "outcome": "equal",
+     "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+     "symbol": ".Lanon.4abecc0e465d677cdc8c72e513f3359b.0",
+     "field_target": 4554016
+    },
+    {
+     "offset": 454,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: 1 bytes differ",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17he25566bac2bb9a2eE",
+     "field_target": 105803584
+    },
+    {
+     "offset": 480,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 178 vs 60",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h4637d16d0a7948baE",
+     "field_target": 105804304
+    },
+    {
+     "offset": 506,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 272 vs 61",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hff2bd6ad657fd79fE",
+     "field_target": 105804312
+    },
+    {
+     "offset": 518,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,7_usize,19_usize>>: length 163 vs 297",
+     "symbol": "",
+     "field_target": 48208960
+    },
+    {
+     "offset": 530,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,7_usize,19_usize>>: length 163 vs 297",
+     "symbol": "",
+     "field_target": 48208960
+    },
+    {
+     "offset": 562,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 381 vs 57",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h11c4aa5bc46accedE",
+     "field_target": 105804320
+    },
+    {
+     "offset": 669,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 711,
+     "outcome": "differs",
+     "detail": "callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h2ba11c0d0e83680bE",
+     "field_target": 38032208
+    },
+    {
+     "offset": 743,
+     "outcome": "differs",
+     "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 1065 vs 1798",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h958480d5fb43608cE",
+     "field_target": 38262736
+    },
+    {
+     "offset": 830,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<[([u64; 3],L1Map<[u8; 32],()>)]>: length 308 vs 941",
+     "symbol": "_ZN4core3ptr119drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$a95..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$LP$$RP$$GT$$RP$$u5d$$GT$17ha6d2eb6db6d2b2c1E",
+     "field_target": 38462624
+    },
+    {
+     "offset": 841,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<[([u64; 3],L1Map<[u8; 32],()>)]>: length 308 vs 941",
+     "symbol": "_ZN4core3ptr119drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$a95..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$LP$$RP$$GT$$RP$$u5d$$GT$17ha6d2eb6db6d2b2c1E",
+     "field_target": 38462624
+    },
+    {
+     "offset": 872,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 884,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,10_usize,48_usize>>: length 483 vs 297",
+     "symbol": "",
+     "field_target": 48231872
+    },
+    {
+     "offset": 896,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,11_usize,7_usize>>: length 203 vs 297",
+     "symbol": "",
+     "field_target": 48071856
+    },
+    {
+     "offset": 955,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,7_usize,19_usize>>: length 163 vs 297",
+     "symbol": "",
+     "field_target": 48208960
+    },
+    {
+     "offset": 982,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<[([u64; 3],L1Map<[u8; 32],()>)]>: length 308 vs 941",
+     "symbol": "_ZN4core3ptr119drop_in_place$LT$$u5b$$LP$$u5b$u64$u3b$$u20$3$u5d$$C$a95..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$LP$$RP$$GT$$RP$$u5d$$GT$17ha6d2eb6db6d2b2c1E",
+     "field_target": 38462624
+    },
+    {
+     "offset": 1017,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1025,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1145,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<L1Map<[u64; 3],L1Map<[u8; 32],()>>>",
+     "symbol": "",
+     "field_target": 48149536
+    },
+    {
+     "offset": 1157,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,10_usize,48_usize>>: length 483 vs 297",
+     "symbol": "",
+     "field_target": 48231872
+    },
+    {
+     "offset": 1169,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,11_usize,7_usize>>: length 203 vs 297",
+     "symbol": "",
+     "field_target": 48071856
+    },
+    {
+     "offset": 1193,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,7_usize,19_usize>>: length 163 vs 297",
+     "symbol": "",
+     "field_target": 48208960
+    },
+    {
+     "offset": 1201,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 1216,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<T3,1_usize,94_usize>>: length 1160 vs 297",
+     "symbol": "",
+     "field_target": 48077472
+    },
+    {
+     "offset": 1224,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<T1,2_usize,12_usize>>: length 334 vs 297",
+     "symbol": "",
+     "field_target": 48181200
+    },
+    {
+     "offset": 1236,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<alloc::vec::Vec<E178>>",
+     "symbol": "",
+     "field_target": 48230864
+    },
+    {
+     "offset": 1264,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<E178>: length 775 vs 297",
+     "symbol": "_ZN4core3ptr30drop_in_place$LT$a95..E178$GT$17h10ee01d961ab1548E",
+     "field_target": 36748432
+    },
+    {
+     "offset": 1303,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1315,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<core::option::Option<N63>,5_usize,15_usize>>: length 354 vs 297",
+     "symbol": "",
+     "field_target": 48226880
+    },
+    {
+     "offset": 1327,
+     "outcome": "differs",
+     "detail": "callee release: length 127 vs 42",
+     "symbol": "",
+     "field_target": 48211200
+    },
+    {
+     "offset": 1339,
+     "outcome": "differs",
+     "detail": "callee release: length 127 vs 42",
+     "symbol": "",
+     "field_target": 48211200
+    },
+    {
+     "offset": 1351,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<core::option::Option<N63>,6_usize,21_usize>>: length 294 vs 297",
+     "symbol": "",
+     "field_target": 48217488
+    },
+    {
+     "offset": 1372,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,8_usize,19_usize>>: length 945 vs 297",
+     "symbol": "",
+     "field_target": 48228432
+    },
+    {
+     "offset": 1416,
+     "outcome": "equal",
+     "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+     "symbol": ".Lanon.4abecc0e465d677cdc8c72e513f3359b.0",
+     "field_target": 4554016
+    },
+    {
+     "offset": 1430,
+     "outcome": "equal",
+     "detail": "data b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+     "symbol": ".Lanon.4abecc0e465d677cdc8c72e513f3359b.0",
+     "field_target": 4554016
+    },
+    {
+     "offset": 1463,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: 1 bytes differ",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17he25566bac2bb9a2eE",
+     "field_target": 105803584
+    },
+    {
+     "offset": 1489,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 178 vs 60",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h4637d16d0a7948baE",
+     "field_target": 105804304
+    },
+    {
+     "offset": 1515,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 272 vs 61",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hff2bd6ad657fd79fE",
+     "field_target": 105804312
+    },
+    {
+     "offset": 1527,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,7_usize,19_usize>>: length 163 vs 297",
+     "symbol": "",
+     "field_target": 48208960
+    },
+    {
+     "offset": 1539,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<St<N63,7_usize,19_usize>>: length 163 vs 297",
+     "symbol": "",
+     "field_target": 48208960
+    },
+    {
+     "offset": 1571,
+     "outcome": "differs",
+     "detail": "callee alloc::sync::Arc<T,A>::drop_slow: length 381 vs 57",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h11c4aa5bc46accedE",
+     "field_target": 105804320
+    },
+    {
+     "offset": 1583,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<L1Map<[u8; 32],()>>",
+     "symbol": "",
+     "field_target": 48089008
+    },
+    {
+     "offset": 1594,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1600,
      "outcome": "equal",
      "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",

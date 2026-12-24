@@ -1,0 +1,85 @@
+RE-010-i3919-pair23-A-exchange target=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+base=979e2fa219541d989738686f494d3d5c00d0d557
+CARGO_BUILD_JOBS=1 CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0
+cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --test order_batch_emulation_115 linked_modify_matches_node115_after_each_operation
+
+Base production source with the state-only fixture test
+running 1 test
+test linked_modify_matches_node115_after_each_operation ... FAILED
+
+failures:
+
+---- linked_modify_matches_node115_after_each_operation stdout ----
+
+thread 'linked_modify_matches_node115_after_each_operation' (144578767) panicked at tests/order_batch_emulation_115.rs:810:39:
+PerpModifyError missing status
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    linked_modify_matches_node115_after_each_operation
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--test order_batch_emulation_115`
+
+Initial linked replacement implementation, before client-ID cleanup
+running 1 test
+test linked_modify_matches_node115_after_each_operation ... FAILED
+
+failures:
+
+---- linked_modify_matches_node115_after_each_operation stdout ----
+
+thread 'linked_modify_matches_node115_after_each_operation' (144647708) panicked at tests/order_batch_emulation_115.rs:1064:21:
+assertion `left == right` failed: scenario flat op[4] modify state diverged from #115
+  left: Obj({"attempts": Int(6), "book": Obj({"last_trade_px": Int(50100), "total_sz": Int(200)}), "cloids": Obj({"A:1112131415161718191a1b1c1d1e1f20": Int(103), "A:2122232425262728292a2b2c2d2e2f30": Int(104)}), "levels": Arr([Obj({"orders": Arr([Obj({"child_oids": Arr([]), "cloid": Null, "oid": Int(106), "orig_sz": Int(500), "parent_oid": Null, "peer_oid": Null, "priority_bid": Int(0), "reduce_only": Bool(false), "sz": Int(200), "tif": Int(2), "user": Str("A")})]), "px": Int(50100), "side": Int(0), "total_sz": Int(200)})]), "next_order_id": Int(107), "priority_totals": Obj({}), "staking_balances": Obj({}), "stored": Arr([]), "successes": Int(6), "users": Arr([Obj({"cross_balance": Int(99956487), "leverage_aggregate": Int(1252500), "open_orders": Int(1), "pos_size": Int(0), "pos_table_id": Int(50), "user": Str("A")}), Obj({"cross_balance": Int(100025496), "leverage_aggregate": Int(0), "open_orders": Int(0), "pos_size": Int(0), "pos_table_id": Int(50), "user": Str("B")}), Obj({"cross_balance": Int(18017), "leverage_aggregate": Int(0), "open_orders": Int(0), "pos_size": Int(0), "pos_table_id": Null, "user": Str("FEE")})])})
+ right: Obj({"attempts": Int(6), "book": Obj({"last_trade_px": Int(50100), "total_sz": Int(200)}), "cloids": Obj({}), "levels": Arr([Obj({"orders": Arr([Obj({"child_oids": Arr([]), "cloid": Null, "oid": Int(106), "orig_sz": Int(500), "parent_oid": Null, "peer_oid": Null, "priority_bid": Int(0), "reduce_only": Bool(false), "sz": Int(200), "tif": Int(2), "user": Str("A")})]), "px": Int(50100), "side": Int(0), "total_sz": Int(200)})]), "next_order_id": Int(107), "priority_totals": Obj({}), "staking_balances": Obj({}), "stored": Arr([]), "successes": Int(6), "users": Arr([Obj({"cross_balance": Int(99956487), "leverage_aggregate": Int(1252500), "open_orders": Int(1), "pos_size": Int(0), "pos_table_id": Int(50), "user": Str("A")}), Obj({"cross_balance": Int(100025496), "leverage_aggregate": Int(0), "open_orders": Int(0), "pos_size": Int(0), "pos_table_id": Int(50), "user": Str("B")}), Obj({"cross_balance": Int(18017), "leverage_aggregate": Int(0), "open_orders": Int(0), "pos_size": Int(0), "pos_table_id": Null, "user": Str("FEE")})])})
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    linked_modify_matches_node115_after_each_operation
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `--test order_batch_emulation_115`
+
+Final isolated exchange source and journal comparison
+cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --test order_batch_emulation_115 --test whole_call_115 --test modify_target_trigger_always
+running 2 tests
+test perp_modify_target_places_trigger_order_when_missing_and_always_is_true ... ok
+test spot_modify_target_rejects_trigger_orders_when_always_is_true ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/order_batch_emulation_115.rs (isolated build path elided)
+
+running 7 tests
+test linked_modify_detects_only_a_changed_status_code - should panic ... ok
+test trigger_orders_use_with_placement_account_and_propagate_internal_errors ... ok
+test execute_perp_batch_accepts_mixed_limit_and_trigger ... ok
+test tampered_vector_is_detected - should panic ... ok
+test perp_trade_limits_resolves_builtin_margin_tables_below_50 ... ok
+test replay_all_node115_order_batch_scenarios ... ok
+test linked_modify_matches_node115_after_each_operation ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/whole_call_115.rs (isolated build path elided)
+
+running 11 tests
+test rust_trigger_modify_matches_target_call_for_call ... ok
+test rust_modify_matches_target_call_for_call ... ok
+test rust_trigger_activation_matches_target_call_for_call ... ok
+test rust_trailing_matches_target_call_for_call ... ok
+test rust_engine_matches_target_call_for_call ... ok
+test edited_modify_vectors_are_detected ... ok
+test edited_trigger_vectors_are_detected ... ok
+test edited_activation_cancel_maps_are_detected ... ok
+test edited_trailing_vectors_are_detected ... ok
+test edited_activation_vectors_are_detected ... ok
+test edited_vectors_are_detected ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.11s
+

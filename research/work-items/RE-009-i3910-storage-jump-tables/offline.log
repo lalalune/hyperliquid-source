@@ -1,0 +1,62 @@
+$ git rev-parse HEAD  (working tree: this commit minus the packet)
+12e3398f7c019b48fb3be9d70f47f8fc045c029b
+$ bash research/work-items/RE-009-i3910-storage-literals/build.sh work/jt   (log tail)
+    Finished `release` profile [optimized] target(s) in 6.80s
+$ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 bash research/work-items/RE-008-alt-state-type-decoders/build.sh misc work/jt/misc-snapshot --features snapshot   (log tail)
+    Finished `release` profile [optimized] target(s) in 17.35s
+$ python3 -B research/work-items/RE-009-i3910-storage-jump-tables/jt.py work/jt
+0x16940b0 _ZN69_$LT$db_cgu_logic..BlockReaderError$u20$as$u20$core..fm lea 11 table 0x47b390 cells 5 equal True consumer non-reloc diffs 0
+0x2f96fe0 _ZN164_$LT$account.._..$LT$impl$u20$serde_core..de..Deserial lea 11 table 0x654650 cells 9 equal True consumer non-reloc diffs 0
+0x1fba100 _RINvXsr_NtNtNtCscCdrCTMmNZG_5serde7private2de7contentINtB6_ lea 23 table 0x5d9214 cells 47 equal True consumer non-reloc diffs 0
+tables 3 equal 3 bytes 244
+rc=0
+$ python3 -B research/work-items/RE-009-i3910-storage-jump-tables/jt.py
+0x47b390 cells 5 placed from case offsets equals #115 True
+0x654650 cells 9 placed from case offsets equals #115 True
+0x5d9214 cells 47 placed from case offsets equals #115 True
+tables 3 bytes 244
+rc=0
+$ overlaps.py  (every node115 code and data window, all registries)
+200528 windows 0 overlaps
+$ python3 -B research/work-items/RE-009-i3910-storage-jump-tables/scan.py   (after registration; .rodata rows only)
+data windows 67791 storage fp windows 131 distinct data refs 222
+covered [(('.data.rel.ro', 'bridge'), 1), (('.data.rel.ro', 'constants'), 1), (('.data.rel.ro', 'foundation'), 34), (('.data.rel.ro', 'serialization'), 1), (('.data.rel.ro', 'storage'), 47), (('.rodata', 'action-wire'), 1), (('.rodata', 'foundation'), 9), (('.rodata', 'info-api'), 2), (('.rodata', 'serialization'), 5), (('.rodata', 'storage'), 64)]
+uncovered [('.data', 5), ('.data.rel.ro', 14), ('.rodata', 38)]
+.rodata 0x434554 users=1 e.g.0x422ebf0
+.rodata 0x43460d users=1 e.g.0x38c51f0
+.rodata 0x434739 users=6 e.g.0x1692ab0
+.rodata 0x43aa84 users=5 e.g.0x1692ab0
+.rodata 0x44d94f users=1 e.g.0x57c6530
+.rodata 0x44e417 users=1 e.g.0x422f670
+.rodata 0x44f3c9 users=1 e.g.0x44681e0
+.rodata 0x451bf0 users=3 e.g.0x25eaba0
+.rodata 0x452d40 users=1 e.g.0x1fba100
+.rodata 0x4585a0 users=1 e.g.0x2f92360
+.rodata 0x459188 users=1 e.g.0x1968f20
+.rodata 0x4595c0 users=2 e.g.0x1696db0
+.rodata 0x459a58 users=2 e.g.0x1696db0
+.rodata 0x4659e5 users=1 e.g.0x422f320
+.rodata 0x4659e8 users=3 e.g.0x1698c00
+.rodata 0x47b363 users=1 e.g.0x1692ca0
+.rodata 0x47b3d9 users=1 e.g.0x16961b0
+.rodata 0x47b3e2 users=1 e.g.0x16961b0
+.rodata 0x47b3f1 users=1 e.g.0x1696b90
+.rodata 0x47b428 users=2 e.g.0x1696db0
+.rodata 0x5ca762 users=1 e.g.0x1968f20
+.rodata 0x5f2b14 users=1 e.g.0x26985d0
+.rodata 0x7a03fb users=1 e.g.0x38dd130
+.rodata 0x7a0454 users=1 e.g.0x38dd130
+.rodata 0x7a0590 users=4 e.g.0x3d4c7c0
+.rodata 0x7a145c users=1 e.g.0x38dd130
+.rodata 0x7a1462 users=1 e.g.0x38c51f0
+.rodata 0x7a15ae users=2 e.g.0x38b3830
+.rodata 0x7a1618 users=1 e.g.0x38b3ad0
+.rodata 0x7cb39e users=1 e.g.0x38dcca0
+.rodata 0x7d3212 users=1 e.g.0x44681e0
+.rodata 0x7d36d0 users=1 e.g.0x44e5d80
+.rodata 0x7d3ca8 users=1 e.g.0x4524660
+.rodata 0x918714 users=3 e.g.0x57c58d0
+.rodata 0x936246 users=2 e.g.0x57c42d0
+.rodata 0x93c678 users=1 e.g.0x5aa7780
+.rodata 0x93e2a0 users=1 e.g.0x5b57740
+.rodata 0x93ed59 users=1 e.g.0x5b57a00

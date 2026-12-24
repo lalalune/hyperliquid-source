@@ -119,6 +119,12 @@ class UnwindDataWindows(unittest.TestCase):
             finally:
                 register.HERE = here
 
+    def test_no_bytes_registered_twice(self):
+        others = register.other_data_windows()
+        shard = json.loads((ROOT / register.SHARDS['.eh_frame']).read_text())['data_windows']
+        self.assertFalse([w['id'] for w in shard if register.overlaps(others, w['address'], w['address'] + w['size'])])
+        self.assertTrue(register.overlaps(([10], [20]), 15, 16) and not register.overlaps(([10], [20]), 20, 30))
+
     def test_summary_counts_filled_bytes(self):
         summary = json.loads((PACKET / 'summary.json').read_text())['sections']
         for section in register.SHARDS:

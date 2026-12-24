@@ -150,6 +150,12 @@ def append_group_element(groups, capacities, index, value, refcounts):
     _exact_shape(refcounts, dict, "refcounts")
     if type(index) is not int:
         raise QwordInsertGrowError("group index must be an exact integer")
+    # 0x5f78065 movslq %esi,%rsi: the index is the signed low dword,
+    # so 2**32 is group 0. A negative dword addresses an entry
+    # before the array and stays refused by the bounds guard.
+    index &= DWORD_MASK
+    if index >> 31:
+        index -= 1 << 32
     if index < 0 or index >= len(groups) or index >= len(capacities):
         raise QwordInsertGrowError("group index outside the entry array")
     elements = _exact_shape(groups[index], list, "group elements")

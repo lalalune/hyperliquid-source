@@ -141,7 +141,10 @@ def hash64(data):
     if n <= 16:
         a = _read64(data, 0) ^ _K1
         b = _read64(data, n - 8) ^ _K2
-        lo, hi = _mum((a + n) & MASK, b)
+        # 0x61c38d3 copies the first lane into rax before 0x61c38d6
+        # adds the length to rcx, so the 0x61c38d9 mul sees the lane
+        # without the length; only the sum carries it.
+        lo, hi = _mum(a, b)
         return _fin((a + n + b + (lo ^ hi)) & MASK)
     seed = (n * _GOLDEN) & MASK
     if n <= 32:

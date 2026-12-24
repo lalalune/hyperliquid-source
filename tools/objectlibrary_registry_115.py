@@ -33,6 +33,8 @@ lands in, never whether it is found.
 # --- constants pinned by the binary -----------------------------------
 
 # ObjectLibrary object: 0x80 bytes; name "default" at +0x60.
+MASK64 = (1 << 64) - 1
+MASK32 = 0xFFFFFFFF
 REGISTRY_SIZE = 0x80
 REGISTRY_NAME = "default"
 # The function-local-static holder (16 bytes: object ptr, control ptr).
@@ -279,9 +281,12 @@ def _elem_match(entry, pos, query, mode, elem):
     like 3, but the gap may contain at most one '.' and must hold
     at least one digit. An empty element in modes 0/1 returns
     pos+1; mode 2 with an empty element returns pos."""
+    # elem-match-61f8280.objdump.txt 0x61f82a0..0x61f82cf: mode is moved/compared
+    # as a 32-bit register (%edx / %r13d: cmp $0x2,%edx; cmp $0x3,%r13d; cmp $0x4,%r13d).
+    mode &= MASK32
     text = elem.text
     qlen = len(query)
-    if pos + len(text) > qlen:
+    if ((pos & MASK64) + len(text)) & MASK64 > qlen:
         return -1
     if mode == 2:
         if pos > qlen:
@@ -332,10 +337,12 @@ def _str_match(entry, pattern, query):
     if not vec:
         return plen == qlen and pattern == query
     if plen == qlen:
-        if not entry.flag:
+        # str-match-61f8430.objdump.txt 0x61f8550: cmpb $0x0,0x48(%rdi); je
+        if (int(entry.flag) & 0xFF) == 0:
             return False
         return pattern == query
-    if qlen < entry.offset + plen:
+    # str-match-61f8430.objdump.txt 0x61f8465..0x61f846f: 64-bit add + unsigned jb
+    if qlen < (((entry.offset & MASK64) + plen) & MASK64):
         return False
     if query[:plen] != pattern:
         return False
@@ -345,7 +352,8 @@ def _str_match(entry, pattern, query):
         pos = _elem_match(entry, pos, query, mode, elem)
         if pos == -1:
             return False
-        mode = elem.mode
+        # str-match-61f8430.objdump.txt 0x61f84f6: mov 0x20(%r12),%edx (32-bit)
+        mode = elem.mode & MASK32
     if mode == 2:
         return pos == qlen
     if qlen < pos:

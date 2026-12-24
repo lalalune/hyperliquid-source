@@ -30,3 +30,5 @@ Default constant hoisting emitted a movabs and separate comparisons.
 Disabling that pass restored the second neg and overflow branch.
 [Records](records.json) show 1684/1810 raw, 1670/1670 fixed, 35 placements,
 53 calls and 1810 mutations. No captured code runs.
+
+2026-12-24 owner fix (RE-002-node115-core-owner-corrections-6): the registered windows of this packet are core::ptr::drop_in_place glue (of probe stand-in types), so verify.py now writes dependency rust-core instead of rust-alloc (registry rule: drop glue is rust-core, RE-002-node115-alloc-owner-corrections-4). verify.py --emit was rerun: only the shard tag changed; records, bodies and offline.log are byte-identical.
