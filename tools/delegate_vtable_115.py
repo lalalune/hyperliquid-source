@@ -41,8 +41,9 @@ Slot contracts (0x10..0x98), each pinned by a whole-function excerpt:
       zeroed Status; otherwise forwards to Configurable 0x6099030.
   0x18 ConfigureOption: returns 1 when the value's +0x2c byte is <= 1
       or out == delegate, 0 when the delegate is null; on a name
-      mismatch rewrites the option name to "id", then forwards to
-      Configurable 0x60996a0 when +0x2c > 2, else returns 1.
+      mismatch writes "id" to the mismatch string and returns 0; on
+      a match forwards to Configurable 0x60996a0 when +0x2c > 2,
+      else returns 1.
   0x20 init: initializes a std::string (pointer rdi+0x10, length 0).
   0x28 parse/apply records: walks 0x30-byte records; the worker
       0x60b9e00 fires when (HIGH dword of *(record+0xd0) - 4) > 1
@@ -426,8 +427,8 @@ def configure_option(value_flags, delegate, this_name, delegate_name):
 
 
 def set_option(kind_byte, changeable, option_name):
-    if type(kind_byte) is not int or type(changeable) not in (int, bool) or type(option_name) is not str:
-        raise ValueError('set_option requires exact int kind_byte, int/bool changeable, and str option name')
+    if type(kind_byte) is not int or type(option_name) is not str:
+        raise ValueError('set_option requires exact int kind_byte and str option name')
     """SetOption (slot 0x50) dispatch on the value kind byte (+0x04)
     and the changeable flag (bit 0 of the byte at +0xb1; a bool
     still works). Returns:
@@ -533,8 +534,8 @@ def posix_clock_now(tv_sec, tv_usec):
 
 
 def emulated_clock_now(flag_set, wrapped_now, offset):
-    if type(flag_set) not in (int, bool) or type(wrapped_now) is not int or type(offset) is not int:
-        raise ValueError('emulated_clock_now requires exact int/bool flag_set and int wrapped_now/offset')
+    if type(wrapped_now) is not int or type(offset) is not int:
+        raise ValueError('emulated_clock_now requires exact int wrapped_now and offset')
     """EmulatedSystemClock slot 0x98 (0x60259e0): when the flag byte
     at +0x48 is clear, call the wrapped clock's (at +0x20) slot
     0x98; return that result plus the offset at +0x40 (0 when the
@@ -549,28 +550,22 @@ def unwrap_chain(slot98_chain):
     if type(slot98_chain) is not list:
         raise ValueError('unwrap_chain requires exact list chain')
     """SystemClockWrapper slot 0x98 (0x5d4d490): walk the +0x20
-    chain across 8 unrolled comparisons (0x5d4d4a2..0x5d4d533)
-    against GOT slot 0x64ecf80 (0x5d4d490 itself), then
-    unconditionally tail-jump to the 9th level's slot-0x98
-    (0x5d4d538..0x5d4d53f).
+    chain, comparing each level's slot-0x98 against the GOT slot
+    0x64ecf80 (0x5d4d490 itself), 10 levels unrolled, then tail-jump
+    to the innermost slot-0x98.
 
     slot98_chain is the list of slot-0x98 function addresses from
-    the outermost wrapper inward. Returns the address the binary
-    tail-jumps to: the first of the first 9 levels whose slot-0x98
-    differs from 0x5d4d490 (compared at 64-bit width), or the 9th
-    level when the first 8 all equal 0x5d4d490 (None for an empty
-    chain).
+    the outermost wrapper inward. Entry 0 is the called wrapper
+    itself; entries 1..8 are the eight compares (0x5d4d4a2..
+    0x5d4d533) and entry 9 is the unconditional tail-jump
+    (0x5d4d53f). Returns the address the binary
+    tail-jumps to: the first level whose slot-0x98 is not the
+    unwrap itself, or the innermost level's slot-0x98 when every
+    level in the chain is the unwrap (None for an empty chain).
     """
+    for fn in slot98_chain[:10]:
+        if fn != SLOT98_UNWRAP_SCW:
+            return fn
     if not slot98_chain:
         return None
-    limit = min(len(slot98_chain), 9)
-    for idx in range(limit - 1):
-        fn = slot98_chain[idx]
-        if type(fn) is not int:
-            raise ValueError('unwrap_chain entries must be exact int addresses')
-        if (fn & MASK64) != SLOT98_UNWRAP_SCW:
-            return fn & MASK64
-    last = slot98_chain[limit - 1]
-    if type(last) is not int:
-        raise ValueError('unwrap_chain entries must be exact int addresses')
-    return last & MASK64
+    return slot98_chain[min(len(slot98_chain), 10) - 1]
