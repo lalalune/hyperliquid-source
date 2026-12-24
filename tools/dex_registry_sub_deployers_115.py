@@ -45,6 +45,23 @@ def _require_fields(*names):
         if name not in globals():
             raise ValueError("state is missing field %r" % name)
 
+def _pinned(name, expected):
+    # MASK is the u64 mask, TABLE_OUTER/
+    # TABLE_INNER the deploy action names in tag
+    # order, WRAP_KEY the b'hip3Star' wrapper key,
+    # OUTER_FIRST the first outer tag, NICHE the
+    # buffered-state sentinel, OK_WORD the success
+    # result word and HEAP_BASE/STACK_TOP/CLOBBER
+    # the machine layout: rebound, a word wrapped
+    # at another width, another action name or
+    # wrapper was written, a buffered state read
+    # as streaming, or the result/layout moved
+    # (deletion was already refused).
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 TARGET = eng.TARGET
 SHA115 = eng.SHA115
 MASK = (1 << 64) - 1
@@ -333,6 +350,8 @@ class Machine:
 
     def __init__(self, image, real, stubs, slots, cover):
         _require_fields('HEAP_BASE', 'STACK_TOP')
+        _pinned('HEAP_BASE', 805306368)
+        _pinned('STACK_TOP', 2130706432)
         self.image, self.real, self.stubs, self.slots, self.cover = image, real, stubs, slots, cover
         self.regs = [0] * 16
         self.xmm = [0] * 16
@@ -470,6 +489,7 @@ class Machine:
 
     def call_stub(self, fn):
         _require_fields('CLOBBER')
+        _pinned('CLOBBER', 6655295901103053916)
         args = tuple(self.regs[r] for r in (7, 6, 2, 1, 8, 9))
         for r in (0, 1, 2, 6, 7, 8, 9, 10, 11):
             self.regs[r] = CLOBBER
@@ -644,10 +664,12 @@ class PatchedImage(Image):
 class Rng:
     def __init__(self, seed):
         _require_fields('MASK')
+        _pinned('MASK', 18446744073709551615)
         self.s = (seed * 0x9E3779B97F4A7C15 + 1) & MASK
 
     def next(self):
         _require_fields('MASK')
+        _pinned('MASK', 18446744073709551615)
         x = self.s
         x ^= (x << 13) & MASK
         x ^= x >> 7
@@ -669,6 +691,7 @@ def bsl_reserve(cap, ln, add, bad=None):
     bool/int-subclass, negative and wider-than-u64 inputs, and a growth
     result that would overflow u64, instead of silently widening them.
     """
+    _pinned('MASK', 18446744073709551615)
     for v in (cap, ln, add):
         if type(v) is not int or not 0 <= v <= MASK:
             raise Reject('reserve argument is not an exact u64')
@@ -850,6 +873,31 @@ class Model:
 
     def name(self, tag):
         _require_fields('OUTER_FIRST', 'TABLE_INNER', 'TABLE_OUTER', 'WRAP_KEY')
+        _pinned('TABLE_OUTER', ('registerAsset',
+ 'setOracle',
+ 'insertMarginTable',
+ 'setFeeRecipient',
+ 'haltTrading',
+ 'setMarginTableIds',
+ 'setOpenInterestCaps',
+ 'setFundingMultipliers',
+ 'setMarginModes',
+ 'setDeployerFees',
+ 'setFundingInterestRates',
+ 'disableDex',
+ 'setPerpAnnotation',
+ 'migrateDexQuoteToken',
+ 'setFundingClamps'))
+        _pinned('TABLE_INNER', ('modifyApproval',
+ 'modifyBackstopLiquidatorApproval',
+ 'setReduceOnly',
+ 'cancel',
+ 'cancelAll',
+ 'order',
+ 'sendAsset',
+ 'setOracle'))
+        _pinned('WRAP_KEY', 'hip3Star')
+        _pinned('OUTER_FIRST', 8)
         v = self.main
         outer = list(TABLE_OUTER)
         inner = list(TABLE_INNER)
@@ -901,6 +949,8 @@ class Model:
 def model_run(case, keys, root, lenword, bad=None):
     """Expected observation of one case."""
     _require_fields('AllocFail', 'Exhausted', 'Model', 'NICHE', 'OK_WORD')
+    _pinned('NICHE', 9223372036854775808)
+    _pinned('OK_WORD', 9223372036854775812)
     cap, data, _flag, _w18, _w1a = case['writer']
     st = Model(cap, data, case.get('alloc_fail'), bad)
     panic = None
