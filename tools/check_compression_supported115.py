@@ -416,9 +416,34 @@ def status_ctor(code, message, msg2="", subcode=0, severity=0,
     return out
 
 
+def _pinned(name, expected):
+    # ZSTD_SUPPORTED_MIN is the 800 version gate the ZSTD arm of
+    # compression_type_supported compares against, and COMPRESSION_NAMES
+    # the byte-to-name table compression_type_to_string renders: rebound
+    # or deleted, another gate or name passed as the recorded check
+    # (only their existence was required before).
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('COMPRESSION_NAMES', {0: 'NoCompression',
+         1: 'Snappy',
+         2: 'Zlib',
+         3: 'BZip2',
+         4: 'LZ4',
+         5: 'LZ4HC',
+         6: 'Xpress',
+         7: 'ZSTD',
+         64: 'ZSTDNotFinal',
+         255: 'DisableOption'})
+    _pinned('ZSTD_SUPPORTED_MIN', 0x320)
+
 def compression_type_to_string(value):
     """CompressionTypeToString 0x5d8b3c0: the name for a byte
     value, or "" for values with no case (the default arm)."""
+    _pinned_constants()
     _require_fields('COMPRESSION_NAMES')
     return COMPRESSION_NAMES.get(value & 0xFF, "")
 
@@ -429,6 +454,7 @@ def compression_type_supported(value, zstd_version):
     0-5 and 0x40 are constant true; 6 Xpress is constant false;
     7 ZSTD is the version gate (>= 800); 0xff and every other
     byte are the default arm (false)."""
+    _pinned_constants()
     _require_fields('ZSTD_SUPPORTED_MIN')
     value &= 0xFF
     if value in (0, 1, 2, 3, 4, 5, 0x40):
