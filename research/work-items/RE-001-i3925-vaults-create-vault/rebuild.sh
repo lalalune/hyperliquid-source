@@ -13,4 +13,5 @@ d=$t/release/deps
 python3 -B $p/insdiff.py 'i3925cv.*State12create_vault17' 2bdd3b0 1794 $d -1
 python3 -B $p/insdiff.py 'i3925cw.*State12create_vault17' 54a45a0 1794 $d -1
 python3 -B $p/insdiff.py 'i3925cv.*State12create_vault17' 54a4cb0 1794 $d -1
+python3 -B $p/insdiff.py 'i3925cv.*5State4with17' 2c3c800 891 $d -1
 python3 -B $p/packet.py --packet $p --verify $d

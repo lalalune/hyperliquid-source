@@ -1,0 +1,20 @@
+[package]
+name = "evm_checked_balance"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[features]
+# Adds a Rust Keccak and a one-slot storage so the closure can be executed. The compared build leaves it off.
+run = []
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.evm_checked_balance]
+codegen-units = 16
+
+[workspace]

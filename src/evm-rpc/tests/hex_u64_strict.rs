@@ -6,11 +6,14 @@ use evm_rpc::{
 use global_constants::ChainName;
 
 #[test]
-fn parse_hex_u64_rejects_leading_plus_sign() {
+fn index_text_takes_a_plus_sign_and_no_other_sign() {
     assert_eq!(JsonVal::Str("0x0".into()).as_u64_strict(), Some(0));
     assert_eq!(JsonVal::Str("0x1a".into()).as_u64_strict(), Some(0x1a));
-    assert_eq!(JsonVal::Str("0x+0".into()).as_u64_strict(), None);
-    assert_eq!(JsonVal::Str("0x+1".into()).as_u64_strict(), None);
+    // #115's decoder 0x26e6440 skips one `+` (0x26e697f) and no `-`.
+    assert_eq!(JsonVal::Str("0x+0".into()).as_u64_strict(), Some(0));
+    assert_eq!(JsonVal::Str("0x+1".into()).as_u64_strict(), Some(1));
+    assert_eq!(JsonVal::Str("0x-0".into()).as_u64_strict(), None);
+    assert_eq!(JsonVal::Str("0X0".into()).as_u64_strict(), None);
 
     let mut backend = InMemoryEvmRpcBackend::new(ChainName::Mainnet);
     let block_hash = [0xb1; 32];
@@ -60,21 +63,30 @@ fn parse_hex_u64_rejects_leading_plus_sign() {
     });
     let mut srv = EvmRpcServer::new(backend, ExpensiveCallLimiter::new(16, 16, 10.0, 10.0));
 
-    let (_, reply_by_num) = srv.handle_http_body(
-        br#"{"jsonrpc":"2.0","id":1,"method":"eth_getTransactionByBlockNumberAndIndex","params":["0x1","0x+0"]}"#,
-    );
-    assert!(
-        reply_by_num.contains("-32602"),
-        "expected -32602 for 0x+0 index, got: {reply_by_num}"
-    );
-
     let hash_hex = format!("0x{}", "b1".repeat(32));
-    let req_by_hash = format!(
-        r#"{{"jsonrpc":"2.0","id":2,"method":"eth_getTransactionByBlockHashAndIndex","params":["{hash_hex}","0x+0"]}}"#
-    );
-    let (_, reply_by_hash) = srv.handle_http_body(req_by_hash.as_bytes());
-    assert!(
-        reply_by_hash.contains("-32602"),
-        "expected -32602 for 0x+0 index by hash, got: {reply_by_hash}"
-    );
+    let tx_hex = format!("0x{}", "c1".repeat(32));
+    for (index, read) in [
+        ("0x0", true),
+        ("0x0000", true),
+        ("0x+0", true),
+        ("0", true),
+        ("+0", true),
+        ("0X0", false),
+        ("0x-0", false),
+        ("-0", false),
+        ("0x", false),
+        ("", false),
+    ] {
+        for (method, block) in [
+            ("eth_getTransactionByBlockNumberAndIndex", "0x1"),
+            ("eth_getTransactionByBlockHashAndIndex", hash_hex.as_str()),
+        ] {
+            let body = format!(
+                r#"{{"jsonrpc":"2.0","id":1,"method":"{method}","params":["{block}","{index}"]}}"#
+            );
+            let (_, reply) = srv.handle_http_body(body.as_bytes());
+            let expected = if read { tx_hex.as_str() } else { "-32602" };
+            assert!(reply.contains(expected), "{method} {index:?}: {reply}");
+        }
+    }
 }

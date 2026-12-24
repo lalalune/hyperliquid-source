@@ -1,7 +1,13 @@
 {
   "evidence_sha256": {
     "research/work-items/RE-008-node115-c3926-ancestor-walk-match/records.json": "28760ddf12a77c6dca79970a33f2955d9f66cf7c6afe51673c7dca72b39bc2f3",
-    "research/work-items/RE-008-node115-c3926-ancestor-walk-match/walk.hex": "9152c4e08f0121745ec98a556e300410169e04913b880f274de5f31a9fb6248a"
+    "research/work-items/RE-008-node115-c3926-ancestor-walk-match/walk.hex": "9152c4e08f0121745ec98a556e300410169e04913b880f274de5f31a9fb6248a",
+    "research/work-items/RE-008-node115-c3926-connection-admission/records.json": "e723e95499707bb9db33674f243ea1d5e953a23729a5ca342981df2e9003a83d",
+    "research/work-items/RE-008-node115-c3926-connection-admission/rebuilt.hex": "5239ba25968a44a846ec485b007fb05b3408a2a87e37e99b5063af6880b97daa",
+    "research/work-items/RE-008-node115-c3926-connection-task/records.json": "a062a02476cefeda94f0977c0172a3bcbd341945ae832bbb609812320a1c59ff",
+    "research/work-items/RE-008-node115-c3926-connection-task/rebuilt.hex": "fd9e531f660c0a88b866ed416117c58da930e361195ef5bf48a4c2a620b3034b",
+    "research/work-items/RE-008-node115-c3926-rpc-store-task/records.json": "d52b69d4ed31c89cdbfc1719ed0c90aeb56144d745475637263aad2c9c694578",
+    "research/work-items/RE-008-node115-c3926-rpc-store-task/rebuilt.hex": "03e9d6a6e6d1ea3937dbc9506a99392593d7bd0c6ada2619f515f72d834d6205"
   },
   "schema_version": 1,
   "windows": [
@@ -28,6 +34,110 @@
       "start": 48368384,
       "target": "node115",
       "target_body_sha256": "8be9594ba9cc594303aeaebc482a21d4e1281cfc2ade9f8f7b5faaf5a9656a83"
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
+      "component": "consensus",
+      "end": 44005248,
+      "evidence": "research/work-items/RE-008-node115-c3926-connection-admission/records.json",
+      "id": "node115-c3926-connection-admission-29f7280",
+      "label": "Consensus admission: count and start a consensus connection (0x29f7280)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-connection-admission/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "fcc29e8e3153100448009929a361df04512973ac9adb3e1d6e2335109fa75c7b",
+        "encoding": "hex",
+        "offset": 0,
+        "path": "research/work-items/RE-008-node115-c3926-connection-admission/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 44003968,
+      "target": "node115",
+      "target_body_sha256": "2447c7305d6e627220d4aa9659970aaca7f23d2d8bfc8505e523f238cedabf7b"
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
+      "component": "consensus",
+      "end": 44006414,
+      "evidence": "research/work-items/RE-008-node115-c3926-connection-admission/records.json",
+      "id": "node115-c3926-connection-admission-29f7780",
+      "label": "Consensus admission: count and start an external transaction connection (0x29f7780)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-connection-admission/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "fc1fb98d7fb7a1b457124814dceddaf7df2ae52e7490b64decce7c2d5740e7e7",
+        "encoding": "hex",
+        "offset": 1280,
+        "path": "research/work-items/RE-008-node115-c3926-connection-admission/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 44005248,
+      "target": "node115",
+      "target_body_sha256": "9da763749d74d681321441f4e33eee99990852aaacfa1370fd1e9972033d02cb"
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
+      "component": "consensus",
+      "end": 45064511,
+      "evidence": "research/work-items/RE-008-node115-c3926-connection-task/records.json",
+      "id": "node115-c3926-connection-task-2af9c10",
+      "label": "Consensus server: poll the task of an external transaction connection (0x2af9c10)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-connection-task/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "788562cb3fe25b0325e587709a85f512b12443a98fc91f4959975eb4caa3b147",
+        "encoding": "hex",
+        "offset": 0,
+        "path": "research/work-items/RE-008-node115-c3926-connection-task/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 45063184,
+      "target": "node115",
+      "target_body_sha256": "bd084f47f2945c86ee05501e64bf903804ed5888330afe182a509b19afff404e"
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations",
+      "component": "consensus",
+      "end": 83558337,
+      "evidence": "research/work-items/RE-008-node115-c3926-rpc-store-task/records.json",
+      "id": "node115-c3926-rpc-store-task-4faf9c0",
+      "label": "Consensus RPC store: poll the update task (0x4faf9c0)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-rpc-store-task/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "02b4a8d48f012f44787aed3bab69be5e5597bd81aa05d335f6306d69ca245d02",
+        "encoding": "hex",
+        "offset": 0,
+        "path": "research/work-items/RE-008-node115-c3926-rpc-store-task/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 83556800,
+      "target": "node115",
+      "target_body_sha256": "e0c73e45e86e47a1d33f46de67c61aa0ebacf3c6a55f20904cdcabfd3d05621e"
     }
   ]
 }
