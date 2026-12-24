@@ -315,5 +315,51 @@ def main():
     return 0
 
 
+
+
+import unittest as _unittest_2245
+def _pinned_constants_refused_2245():
+    # MASK64 rebound to 0 loaded field 5 as 0; HEADER deleted was never
+    # read by the field window.
+    import sibling_getters_115 as mod
+    names = ('MASK64', 'HEADER',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.field_load({'field_0x18': 5})
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MASK64 = 0
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+        del mod.HEADER
+        try:
+            refused()
+        finally:
+            mod.HEADER = saved['HEADER']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.field_load({'field_0x18': 5}) == 5
+    assert mod.getter_field(10, {'field_0x18': 5}) == (15, 1)
+    assert mod.list_sum({'first': 'HEADER'}, {}, lambda p: 1) == 0
+
+
+
+class PinnedConstantsRefused2245(_unittest_2245.TestCase):
+    def test_pinned_constants_refused_2245(self):
+        _pinned_constants_refused_2245()
+
 if __name__ == "__main__":
     raise SystemExit(main())
