@@ -1,7 +1,9 @@
 //! `/evm` transaction-index strings follow the #115 `Index` decoder: the hex
 //! prefix is the two bytes `0x` (`0x26e65fe` compares `0x7830`). Uppercase
 //! `0X` is not that prefix. Leading zeros after `0x` stay accepted, matching
-//! the same decoder and the maintainer review of #18698.
+//! the same decoder and the maintainer review of #18698. Text without the
+//! prefix is decimal, and either form takes one `+`; see
+//! `research/work-items/RE-011-i3922-tx-index-text-115`.
 
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpStream};
@@ -83,6 +85,19 @@ fn tx_index_rejects_uppercase_0x_prefix_and_keeps_leading_zeros() {
         !body_of(&numeric).contains("-32602"),
         "bare JSON number index must still parse, got: {numeric}"
     );
+
+    for index in ["0", "12", "+0", "0x+0", "0x00000000000000000000"] {
+        let resp = post_evm(
+            addr,
+            &format!(
+                r#"{{"jsonrpc":"2.0","id":7,"method":"eth_getTransactionByBlockNumberAndIndex","params":["0x1","{index}"]}}"#
+            ),
+        );
+        assert!(
+            !body_of(&resp).contains("-32602"),
+            "#115 reads the index {index:?}, got: {resp}"
+        );
+    }
 
     for (id, method, params) in [
         (
