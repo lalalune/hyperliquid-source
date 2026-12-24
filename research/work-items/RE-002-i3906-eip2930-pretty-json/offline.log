@@ -1,0 +1,54 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash build.sh $TMPDIR/ep/pk   (first build; cargo output tail)
+   Compiling eip2930_pretty v0.0.0 (/home/user/w/foundation-p03/research/work-items/RE-002-i3906-eip2930-pretty-json/harness)
+    Finished `release` profile [optimized] target(s) in 34.74s
+$ python3 census.py --build $TMPDIR/ep/pk
+build: _ZN13alloy_eip29301_86_$LT$impl$u20$serde_core..ser..Seriali at 0x1aff0, 379 bytes
+compare: 330 / 379 raw-equal, 0 differences outside 52 relocation bytes
+  +85 kind 2 anon.d76e77d5b0a963ce112085f95c37a553.3.llvm.13273 -> 0x5ea883: data: text 'address', 7 bytes
+  +100 kind 4 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u -> 0x26077c0: call to a complete #115 function, 520 bytes
+  +169 kind 4 _ZN16alloy_primitives4bits5serde107_$LT$impl$u20$s -> 0x298b150: call to a complete #115 function, 814 bytes
+  +186 kind 2 anon.d76e77d5b0a963ce112085f95c37a553.4.llvm.13273 -> 0x5ea94d: data: text 'storageKeys', 11 bytes
+  +204 kind 4 _ZN10serde_core3ser12SerializeMap15serialize_entry -> 0x25bab60: call to a complete #115 function, 958 bytes
+  +242 kind 4 _ZN79_$LT$serde_json..ser..PrettyFormatter$u20$as$ -> 0x232b070: call to a complete #115 function, 311 bytes
+  +286 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21d -> 0x231e050: call to a complete #115 function, 142 bytes
+  +305 kind 2 anon.42ef3e403245315646b6a887c4986f1d.10.llvm.1480 -> 0x5f2167: data: text 'internal error: entered unreachable code', 40 bytes
+  +312 kind 2 anon.42ef3e403245315646b6a887c4986f1d.33.llvm.1480 -> 0x6433bb0: data: panic Location line 664 column 42 in both builds (file path not compared)
+  +323 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> 0x1680e60: GOT to a complete #115 function, 18 bytes
+  +350 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21d -> 0x231e050: call to a complete #115 function, 142 bytes
+  +369 kind 2 anon.d76e77d5b0a963ce112085f95c37a553.31.llvm.1327 -> 0x642dc18: data: panic Location line 2022 column 9 in both builds (file path not compared)
+  +375 kind 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const -> 0x1681da0: GOT to a complete #115 function, 25 bytes
+$ bash build.sh $TMPDIR/ep/pk2   (second, independent build directory)
+    Finished `release` profile [optimized] target(s) in 31.87s
+$ python3 census.py --build $TMPDIR/ep/pk2
+build: _ZN13alloy_eip29301_86_$LT$impl$u20$serde_core..ser..Seriali at 0x1aff0, 379 bytes
+compare: 330 / 379 raw-equal, 0 differences outside 52 relocation bytes
+$ python3 census.py --recorded
+recorded: 0x22cf700..0x22cf87b 379 bytes, 330 raw-equal, 0 differences outside 52 relocation bytes
+negative controls: 327 single-bit flips outside relocations rejected, 13 differing fields each needed
+
+Negative results: codegen-unit sweep of the probe crate with this harness (scratch script; normalised-instruction
+similarity of the best AccessListItem::serialize symbol, its size and address). Only codegen-units=3 reproduces the node.
+n=2
+n=3 1.000 379 0x1af80 _ZN13alloy_eip2930
+n=4 0.615 675 0x1bc10 _ZN13alloy_eip2930
+n=5 0.615 675 0x1a960 _ZN13alloy_eip2930
+n=6 0.540 648 0x1cbc0 _ZN13alloy_eip2930
+n=7 0.615 675 0x1a980 _ZN13alloy_eip2930
+n=8 0.540 648 0x1bd50 _ZN13alloy_eip2930
+n=10 0.615 675 0x1c570 _ZN13alloy_eip293
+n=12 0.615 675 0x1d120 _ZN13alloy_eip293
+n=16 0.615 675 0x1cca0 _ZN13alloy_eip293
+n=2: the scratch script printed no matching symbol; the cause was not examined.
+
+Earlier harness without the grow device (reserve helper called with layout constants folded), codegen-units 3..8:
+n=2 
+n=3 0.945 357 0x1a3d0 _ZN13alloy_eip2930
+n=4 0.608 620 0x1b810 _ZN13alloy_eip2930
+n=5 0.608 620 0x1aed0 _ZN13alloy_eip2930
+n=6 0.540 648 0x1c8f0 _ZN13alloy_eip2930
+n=7 0.540 648 0x1c310 _ZN13alloy_eip2930
+n=8 0.615 675 0x1cf30 _ZN13alloy_eip2930

@@ -1,0 +1,19 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 0x23f0a80..0x23f5453 size=18899
+FDE 0x3bf4b00..0x3bf4c25 size=293
+FDE 0x3c0c8b0..0x3c0daee size=4670
+FDE 0x3c0de20..0x3c0de96 size=118
+FDE 0x3c479c0..0x3c47ad5 size=277
+FDE 0x5905cf0..0x5909b21 size=15921
+FDE 0x590da50..0x5911881 size=15921
+peer 0x23f0a80 fill=rsp+0x2b0 result=rsp+0xcb0 flag=+0xb9a 0x23f2029->0x64e4ef8->0x3c479c0 0x23f205a->0x64e5af8->0x3bf4b00 0x23f2089->0x64e5b00->0x3c0c8b0 jne/je->0x23f2918
+peer 0x5905cf0 fill=rsp+0x240 result=rsp+0x820 flag=+0xb9a 0x5907330->0x64e4ef8->0x3c479c0 0x5907364->0x64e5af8->0x3bf4b00 0x5907396->0x64e5b00->0x3c0c8b0 jne/je->0x590791f
+peer 0x590da50 fill=rsp+0x240 result=rsp+0x820 flag=+0x170a 0x590f090->0x64e4ef8->0x3c479c0 0x590f0c4->0x64e5af8->0x3bf4b00 0x590f0f6->0x64e5b00->0x3c0c8b0 jne/je->0x590f67f
+rustc 1.95.0 (59807616e 2026-04-14)
+object 415741564154534883ec184989ce4989f74889fb49bc12000000000000800fb6492c4d8b0e4d8b46104883c61083f1014889e7ff1500000000837c2408017524488b1424488b4c24104983c6184c89ff4c89f6ff1500000000498d4c240984c04c0f45e14c89234889d84883c4185b415c415e415fc3
+raw differences [53, 54, 55, 56, 85, 86, 87, 88]
++0x35 R_X86_64_GOTPCREL _ZN3ext14spot_token_wei17h0aa5ef428bb067d5E A=-4 predicted=0x28d709f observed=0x28d709f
++0x55 R_X86_64_GOTPCREL _ZN3ext15spot_hold_raise17he258049bf7871ed7E A=-4 predicted=0x28d7c7f observed=0x28d7c7f
+rejected first addend -3 displacement mismatch
+rejected swapped symbol indices displacement mismatch
+110/118 raw equal, 8/8 field bytes explained by peer placement

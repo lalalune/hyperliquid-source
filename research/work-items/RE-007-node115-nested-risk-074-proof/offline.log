@@ -1,0 +1,27 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+scaled_value probe 341/351 raw equal, differing offsets [240, 241, 242, 341, 342, 344, 347, 348, 349, 350]
+dispatch=0x2c47660 table=0x60a848 guard=0x24a4e60 resolve=0x2c4efa0 apply=0x2c44900 vector=0x7c0 exits=0x2c4a1b1,0x2c4abc2
+oracle-call=0x2c4f28d GOT 0x64e6a68 0x64e69b8 0x64e7ca0 sha256 e4f997779452541b93575d5bf3e234d0ffb3e517a7a6752c4a57c53e33976dfc
+dispatch=0x55aca20 table=0x926ca8 guard=0x57c8590 resolve=0x55bbaf0 apply=0x55a6f90 vector=0x1330 exits=0x55af571,0x55affa0
+oracle-call=0x55bbddd GOT 0x64e6a68 0x64e69b8 0x64e7ca0 sha256 42417e1cbaa091cb2f8af35dfa36943c5ea449140c5077ca2b8b8bbb59427c56
+vs 0x2c4efa0 raw equal=2525/2691 different bytes {'rip_same': 104, 'literal': 24, 'helper': 36, 'state': 2}
+  direct 0x2448e50->0x51dd330 0x158,0x657,0x6b5,0x7c0,0x815
+  direct 0x43cd290->0x43cd290 0x239
+  direct 0x2dbefa0->0x4dd3d10 0x3a0
+  direct 0x2447830->0x51da3a0 0x906
+  direct 0x2c92ae0->0x562d400 0xa63
+  direct 0x2c8f590->0x562a860 0xa70
+  direct 0x63f0a50->0x63f0a50 0xa78
+dispatch=0x55b2720 table=0x92733c guard=0x57c8590 resolve=0x55bc580 apply=0x55a6f90 vector=0x7c0 exits=0x55b5271,0x55b5ca0
+oracle-call=0x55bc86d GOT 0x64e6a68 0x64e69b8 0x64e7ca0 sha256 3b3a038ff51530e80925d834b44f51d44717d0588c2a3361676dbef213dbb137
+vs 0x2c4efa0 raw equal=2532/2691 different bytes {'rip_same': 104, 'literal': 24, 'helper': 31, 'state': 0}
+  direct 0x2448e50->0x51dd330 0x158,0x657,0x6b5,0x7c0,0x815
+  direct 0x43cd290->0x43cd290 0x239
+  direct 0x2dbefa0->0x4dd3d10 0x3a0
+  direct 0x2447830->0x51da3a0 0x906
+  direct 0x2c92ae0->0x562d400 0xa63
+  direct 0x2c8f590->0x562a860 0xa70
+  direct 0x63f0a50->0x63f0a50 0xa78
+REJECT other layout vector mismatch
+REJECT neighbor table entry tag 7 destination
+REJECT flipped RELATIVE addend GOT target

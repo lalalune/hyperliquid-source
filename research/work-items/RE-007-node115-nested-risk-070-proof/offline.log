@@ -1,0 +1,70 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7 pyelftools 0.32
+FDE 0xec33d4 0x44dcf80+548 instructions=138 local jumps OK
+FDE 0x126bde4 0x3db8470+1299 instructions=293 local jumps OK
+first-row 0x3db8525 call 0x44dcf80
+0x3db861e movabs r15, 0x7fffffffffffffff
+0x3db8691 mov r13, qword ptr [rdx + 0x10]
+0x3db8695 test r13, r13
+0x3db8698 je 0x3db8630
+0x3db869a cmp dword ptr [rdx], 0
+0x3db869d jne 0x3db8630
+0x3db86e4 mov r14, qword ptr [rax + rcx + 0x20]
+0x3db86e9 test r14, r14
+0x3db86ec js 0x3db892c
+0x3db86f2 imul r14, r13
+0x3db86f6 jo 0x3db892c
+0x3db86fc mov rax, qword ptr [rsp + 0x90]
+0x3db8704 mov rax, qword ptr [rax]
+0x3db8707 test rax, rax
+0x3db870a je 0x3db8630
+0x3db8760 mov rax, qword ptr [rsp + 0xa0]
+0x3db8768 xorps xmm0, xmm0
+0x3db876b cvtsi2sd xmm0, qword ptr [rax]
+0x3db8779 and rax, r15
+0x3db878d jg 0x3db87cc
+0x3db879b ja 0x3db87b4
+0x3db87a5 ja 0x3db87b4
+0x3db87ab jmp 0x3db87cc
+0x3db87ad xor eax, eax
+0x3db87af jmp 0x3db8678
+0x3db87cc cvttsd2si rax, xmm1
+0x3db87d9 cmova rax, r15
+0x3db87e1 mov r15d, 0
+0x3db87e7 cmovnp r15, rax
+0x3db87eb mov rax, r15
+0x3db87ee sub rax, r14
+0x3db87f1 jo 0x3db8892
+0x3db880f sub rax, r15
+0x3db8812 jo 0x3db88ca
+outside runs +7d PLT32 .text._ZN5probe8eligible17h5bb8c3e9e41b8a56E -4
++a4 PC32 .LCPI8_0 -4 00003043000030450000000000000000 unique=0x451210
++b0 PC32 .LCPI8_1 -4 00000000000030430000000000003045 unique=0x450170
++116 PC32 .LCPI8_4 -4 ffffffffffffdf43 unique=0x458e50
+outside runs +170 PLT32 .text.unlikely._ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17hbf867b2b20d95447E -4
++17d PC32 .LCPI8_2 -4 000000000000e0c3 unique=0x459808
++18b PC32 .LCPI8_3 -4 000000000000e043 unique=0x459360
++199 PC32 .LCPI8_4 -4 ffffffffffffdf43 unique=0x458e50
++1af PC32 .LCPI8_2 -4 000000000000e0c3 unique=0x459808
++1bb PC32 .LCPI8_3 -4 000000000000e043 unique=0x459360
++1c7 PC32 .LCPI8_4 -4 ffffffffffffdf43 unique=0x458e50
+outside runs +21a PLT32 .text._ZN5probe5alert17h96850a91d077cb9bE -4
+outside runs +24c PLT32 .text._ZN5probe5alert17h96850a91d077cb9bE -4
++91..e1 => 0x3db8710 raw=72/80 object=4c89f148f7d9490f48ce66480f6ec1f30f7e1500000000660f62c2660f281d00000000660f5cc3660f28c8660f15c8f20f58c866480f6ec0660f62c2660f5cc3660f28d0660f15d0f20f58d0f20f5eca
+  P=0x3db8723 predicted=e98a69fc actual=e98a69fc
+  P=0x3db872f predicted=3d7a69fc actual=3d7a69fc
++e9..f2 => 0x3db8770 raw=9/9 object=f20f59c166480f7ec0
++ff..110 => 0x3db877c raw=17/17 object=660f57c948b9ffffffffffffef7f4839c8
++179..185 => 0x3db878f raw=8/12 object=f20f100d00000000660f2ec8
+  P=0x3db8793 predicted=71106afc actual=71106afc
++187..18f => 0x3db879d raw=4/8 object=660f2e0500000000
+  P=0x3db87a1 predicted=bb0b6afc actual=bb0b6afc
++191..195 => 0x3db87a7 raw=4/4 object=660f28c8
++1ab..1c3 => 0x3db87b4 raw=16/24 object=f20f101500000000f20f5fd0f20f100d00000000f20f5dca
+  P=0x3db87b8 predicted=4c106afc actual=4c106afc
+  P=0x3db87c4 predicted=980b6afc actual=980b6afc
++112..11a => 0x3db87d1 raw=4/8 object=660f2e0d00000000
+  P=0x3db87d5 predicted=77066afc actual=77066afc
++12a..12e => 0x3db87dd raw=4/4 object=660f2ec9
+runs=9 raw=138/166 fields=7 placed=166
+rejected 166 individual bit flips and inverted JA

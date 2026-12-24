@@ -59,6 +59,7 @@ def build():
         return found[0]
 
     collect = callee("sets", probe("sets", "4sets5key_a"), "8BTreeSet")
+    deficit = callee("pairb", probe("pairb", "5pairl11deficit_set"), "8BTreeSet")
     address = every["addrs"][callee("addrs", probe("addrs", "4sets7addr_80"), "8BTreeSet")]
     refs = every["refs"][callee("refs", probe("refs", "4sets5ref_a"), "8BTreeSet")]
     quads = every["quads"][callee("quads", probe("quads", "4sets5num_a"), "8BTreeSet")]
@@ -70,7 +71,8 @@ def build():
             every["addrs2"][callee("addrs2", probe("addrs2", "4sets5adr_a"), "8BTreeSet")],
             *(every["pairb"][callee("pairb", probe("pairb", mark), "8BTreeSet")]
               for mark in ("5pairl4pr_a", "5pairl5big_a", "5pairl8addr_map")),
-            every["acopy"][callee("acopy", probe("acopy", "4sets8copy_set"), "8BTreeSet")]]
+            every["acopy"][callee("acopy", probe("acopy", "4sets8copy_set"), "8BTreeSet")],
+            every["pairb"][deficit], every["pairb"][callee("pairb", deficit, "14spec_from_iter")]]
 
 
 def clean(row):

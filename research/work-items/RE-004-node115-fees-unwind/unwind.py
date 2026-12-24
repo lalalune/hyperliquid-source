@@ -5,6 +5,7 @@
   unwind.py --build     build those harnesses with the bulk tool's release build and ledger (work/fees-unwind)
   unwind.py --objects NAME DIR   add the objects below DIR (a packet's own build) to the ledger
   unwind.py --report    write results.tsv and summary.json from the ledger
+  unwind.py --new ...  with --build/--objects/--report: only windows without a results.tsv row or with a not-bound row
   unwind.py --check     recheck results.tsv against the node, the registry and the bulk results (no compiler)
 
 The window set is the A rows (registered, compared) of the fees function inventory. The bulk comparison is
@@ -23,7 +24,7 @@ INVENTORY = ROOT / 'research/work-items/RE-004-node115-fees-function-inventory/i
 spec = importlib.util.spec_from_file_location('bulk_compare', BULK / 'compare.py')
 bulk = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bulk)
-bulk.WORK = ROOT / 'work/fees-unwind'
+bulk.WORK = Path(os.environ.get('FEES_UNWIND_WORK', ROOT / 'work/fees-unwind'))
 unwind = bulk.unwind
 
 
@@ -61,9 +62,16 @@ def harnesses(paths):
     return out
 
 
-def plan():
+def result_rows():
+    return list(csv.DictReader((HERE / 'results.tsv').open(), delimiter='\t'))
+
+
+def plan(new=False):
     done, ev = bulk_results(), evidence_of()
     todo = [s for s in fees_windows() if s not in done]
+    if new:  # windows without a row, and earlier not-bound rows, which a later build may bind
+        have = {int(r['start'], 16) for r in result_rows() if r['result'] != 'not-bound'}
+        todo = [s for s in todo if s not in have]
     crates = {}
     for s in todo:
         for h in harnesses(ev.get(s, ())):
@@ -73,12 +81,12 @@ def plan():
 
 def main():
     ap = argparse.ArgumentParser()
-    for flag in ('--plan', '--build', '--report', '--check'):
+    for flag in ('--plan', '--build', '--report', '--check', '--new'):
         ap.add_argument(flag, action='store_true')
     ap.add_argument('--objects', nargs=2, metavar=('NAME', 'DIR'))
     ap.add_argument('--jobs', type=int, default=int(os.environ.get('CARGO_BUILD_JOBS', '3')))
     a = ap.parse_args()
-    todo, crates = plan()
+    todo, crates = plan(a.new)
     if a.plan:
         print(f'fees windows {len(fees_windows())}, without a bulk result {len(todo)}, harnesses {len(crates)}')
         for h, starts in sorted(crates.items()):
@@ -100,13 +108,21 @@ def main():
         print(a.objects[0], {k: r[k] for k in ('functions', 'bound', 'new_windows', 'new_equal')}, flush=True)
     if a.report:
         rows, counts = [], {}
+        if a.new:
+            keep = set(plan()[0])
+            retry = set(todo)
+            for r in result_rows():
+                if int(r['start'], 16) in keep and int(r['start'], 16) not in retry:
+                    rows.append((r['start'], int(r['bytes']), r['result'], r['harness']))
         for s in todo:
             seen = ledger.rows.get(s, {})
             verdicts = sorted({v[0] for v in seen.values()})
             result = 'equal' if 'equal' in verdicts else 'padding' if 'padding' in verdicts else (verdicts[0] if verdicts else 'not-bound')
             size = target.fdes[s]['end'] - s
             rows.append((f'{s:x}', size, result, ';'.join(sorted({ledger.harnesses[v[1]]['name'] for v in seen.values()}))))
-            c = counts.setdefault(result, [0, 0]); c[0] += 1; c[1] += size
+        rows.sort(key=lambda r: int(r[0], 16))
+        for r in rows:
+            c = counts.setdefault(r[2], [0, 0]); c[0] += 1; c[1] += r[1]
         with (HERE / 'results.tsv').open('w') as f:
             f.write('start\tbytes\tresult\tharness\n')
             for r in rows:
@@ -115,7 +131,7 @@ def main():
         for s in fees_windows():
             if s in b:
                 c = prior.setdefault(b[s], [0, 0]); c[0] += 1; c[1] += target.fdes[s]['end'] - s
-        summary = dict(fees_windows=len(fees_windows()), bulk=prior, without_bulk=len(todo), new=counts,
+        summary = dict(fees_windows=len(fees_windows()), bulk=prior, without_bulk=len(rows), new=counts,
                        harnesses=[{k: x[k] for k in ('name', 'functions', 'bound')} for x in ledger.harnesses])
         (HERE / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
         print(json.dumps(summary, sort_keys=True))

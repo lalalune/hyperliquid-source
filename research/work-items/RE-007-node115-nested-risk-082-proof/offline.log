@@ -1,0 +1,20 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7 0.32
+decoded FDEs 13
+RELATIVE 0x64df480 -> 0x6355830
+RELATIVE 0x64e4e78 -> 0x38d26a0
+RELATIVE 0x64e79e0 -> 0x447f950
+FDE 2bf2ed0..2bf8ad4 slice 2bf410a..2bf42dc state+7c8 time+250 vec+d0 n=0,1,3 PASS
+loop 2bf4160 4c8bab100100004889dfffd54d896ef84989064983c6104881c32001000049ffcf75dd call 2bf42d6 ff1504378f03
+FDE 54cfa90..54d57a4 slice 54d0d5a..54d0f28 state+1338 time+b0 vec+570 n=0,1,3 PASS
+loop 54d0db0 4d8ba7100100004c89ff41ffd54d8966f84989064983c6104981c72001000048ffcd75dc call 54d0f22 ff15b86a0101
+FDE 54d57b0..54db474 slice 54d6a48..54d6bff state+7c8 time+a0 vec+570 n=0,1,3 PASS
+loop 54d6a90 498baf100100004c89ff41ffd548896bf84889034883c3104981c72001000049ffce75dc call 54d6bf9 ff15e10d0101
+rejected RELATIVE 64e79e0->38d26a0 3/3 (batch destination)
+rejected RELATIVE 64e4e78->447f950 3/3 (helper destination)
+child +df type=4 built=00000000 target=cd4b85ff -> 3cd4600
+child +e7 type=4 built=00000000 target=7560a9ff -> 3f15ab0
+child +10f type=4 built=00000000 target=2d650a00 -> 4525f90
+child +12e type=9 built=00000000 target=1efa0502 -> 64df4a0
+child +15c type=9 built=00000000 target=f0f90502 -> 64df4a0
+child +164 type=4 built=00000000 target=980ff701 -> 63f0a50
+registered child 337/360 equal raw, 23 differences in 24 field bytes, 0 outside

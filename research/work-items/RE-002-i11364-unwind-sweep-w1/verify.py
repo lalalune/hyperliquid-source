@@ -44,12 +44,9 @@ unwind = compare.unwind
 RANK = ("equal", "padding")
 
 
-def combined_prior():
+def combined_prior(ledger=None):
     """Best verdict per window across RE-002-node115-unwind-comparison and RE-002-i11364-build-variants."""
-    out = {}
-    for line in (BULK / "results.tsv").read_text().splitlines()[1:]:
-        p = line.split("\t")
-        out[int(p[0], 16)] = p[1]
+    out = {va: row[0] for va, row in (ledger or compare.ledger()).items()}
     for line in (BV / "results.tsv").read_text().splitlines()[1:]:
         p = line.split("\t")
         va, res = int(p[0], 16), p[3]
@@ -59,16 +56,13 @@ def combined_prior():
     return out
 
 
-def later_variant_rows():
+def later_variant_rows(ledger=None):
     """Windows whose build-variants verdict differs from the bulk ledger: start -> (bulk verdict, result, record).
 
     Build-variants kept growing after this supplement was measured, so it may now hold a window that
     this supplement also compared.
     """
-    bulk = {}
-    for line in (BULK / "results.tsv").read_text().splitlines()[1:]:
-        p = line.split("\t")
-        bulk[int(p[0], 16)] = p[1]
+    bulk = {va: row[0] for va, row in (ledger or compare.ledger()).items()}
     out = {}
     for line in (BV / "results.tsv").read_text().splitlines()[1:]:
         p = line.split("\t")
@@ -320,10 +314,11 @@ def report(ledger, target, prior, owners):
     return out
 
 
-def check(target, rows=None, records=None):
+def check(target, rows=None, records=None, ledger=None):
     windows = compare.registry_windows(target)
-    prior = combined_prior()
-    later = later_variant_rows()
+    ledger = ledger or compare.ledger()
+    prior = combined_prior(ledger)
+    later = later_variant_rows(ledger)
     if rows is None:
         rows = [line.split("\t") for line in (HERE / "results.tsv").read_text().splitlines()[1:]]
     if records is None:
@@ -341,8 +336,10 @@ def check(target, rows=None, records=None):
         frame = target.frame(va)
         unwind.require((compare.digest(frame) == ident) == (result == "equal"), f"{start}: verdict {result}")
         # Build-variants may have matched the same window since: then it must hold this very record,
-        # and the prior named here must still be the bulk ledger's verdict.
-        unwind.require(prior.get(va, "-") == before or later.get(va) == (before, result, ident),
+        # and the prior named here must still be the bulk ledger's verdict. The one other allowed change
+        # is a later kept build that closed the window in the bulk ledger (compare.closed_by_kept_build).
+        unwind.require(prior.get(va, "-") == before or later.get(va) == (before, result, ident)
+                       or compare.closed_by_kept_build(target, va, before, ledger),
                        f"{start}: prior verdict changed")
         if result == "padding":
             cfa = bytes.fromhex(kept[start]["cfa"])

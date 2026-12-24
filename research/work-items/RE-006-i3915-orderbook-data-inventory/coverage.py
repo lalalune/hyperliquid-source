@@ -1,7 +1,7 @@
 """RE-006 #3915: which data addresses of data.tsv a registered node #115 data window covers.
 
 Default mode checks that coverage.tsv lists exactly the addresses and kinds of data.tsv; the
-window column is a snapshot of research/data-windows/*.json, and changes since then are counted
+window column is a snapshot of research/data-windows.json and every shard it lists (plus research/data-windows/*.json), and changes since then are counted
 on stderr only. --write regenerates coverage.tsv from the current registry. Only the data window
 that contains the first byte of an address counts; an item's size is not known for .rodata.
 """
@@ -22,7 +22,12 @@ COLUMNS = ["address", "section", "kind", "window", "component"]
 
 def registry():
     spans = []
-    for path in sorted((ROOT / "research/data-windows").glob("*.json")):
+    index = json.loads((ROOT / "research/data-windows.json").read_text())
+    paths = {ROOT / "research/data-windows.json"} | {ROOT / s for s in index.get("shards", [])}
+    paths |= set((ROOT / "research/data-windows").glob("*.json"))
+    for path in sorted(paths):
+        if not path.exists():
+            continue
         doc = json.loads(path.read_text())
         for key in ("windows", "data_windows"):
             for w in doc.get(key, []) if isinstance(doc, dict) else []:
