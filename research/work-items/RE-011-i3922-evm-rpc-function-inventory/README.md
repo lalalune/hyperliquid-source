@@ -34,17 +34,22 @@ owners-table verdict, and [summary.json](summary.json) holds the totals.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 168 | 190,369 | 168 (10 raw-equal) |
+| A registered | 169 | 192,319 | 169 (13 raw-equal) |
 | B own-location | 15 | 82,642 | 0 |
 | B closure-body | 2 | 15,472 | 0 |
 | C private callee | 12 | 12,223 | 0 |
 | C typed callee | 2 | 3,681 | 0 |
-| **Counted** | **199** | **304,387** | **168** |
+| **Counted** | **200** | **306,337** | **169** |
 | library, only evm-rpc callers | 11 | 40,611 | not counted |
 | open | 1 | 640 | not counted |
 
-`total_function_windows` for evm-rpc is 199. 168 are compared (190,369 B): 10 raw-equal and 158 equal
-outside relocation fields. 31 functions (114,018 B) are not compared. The fifth rerun (main `fffb7793dd`) resolves two
+`total_function_windows` for evm-rpc is 200. 169 are compared (192,319 B): 13 raw-equal and 156 equal
+outside relocation fields. 31 functions (114,018 B) are not compared. The sixth rerun (main `f0f08db722`) adds 0x2a35640
+(1,950 B, profiled read of the system transaction sender, registered as an evm-rpc window by
+[RE-011 lookup placements](../RE-011-node115-i3922-lookup-placements/README.md); its inlined panic Locations name the assets source,
+the owner column records that). The same packet replaced the bodies of 0x2a0bf50 (894 B) and 0x2a0acc0 (1,639 B) with
+placed bytes whose relocation fields come from #115, so these two and 0x2a35640 now count raw-equal (13, was 10).
+The fifth rerun (main `fffb7793dd`) resolves two
 of the three `open` rows with the typed-callee rule: 0x2a39b80 (1,856 B, only caller eth_getStorageAt handler 0x2a1f3b0; net_utils
 RwLock read with the blocked-writer delay recorder 0x4771f70, then EVM storage_ref 0x43c89a0) and 0x2a3e430 (1,825 B,
 only caller eth_balance handler 0x2a2b890; same lock, then Table<Address, Account>::get 0x3d48970). The library row
