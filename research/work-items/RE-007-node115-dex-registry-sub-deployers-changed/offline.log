@@ -1,0 +1,47 @@
+tests: 3 passed; two builds give 5 identical objects
+0x469e2e0 changed: 2196 bytes, raw-equal 2065, outside fields 2064/2064, 33 operands, LSDA 76 bytes equal, 2064 bit flips rejected
+  +0x06c -> 0x392aad0 callee 1220/1220 bytes, equal outside fields
+  +0x078 -> 0x4583fd0 callee 895/895 bytes, equal outside fields
+  +0x181 -> 0x3708fc0 callee 277/277 bytes, equal outside fields
+  +0x262 -> 0x35be0b0 callee 568/568 bytes, equal outside fields
+  +0x2b4 -> 0x35be0b0 callee 568/568 bytes, equal outside fields
+  +0x379 -> 0x370c600 callee 274/274 bytes, equal outside fields
+  +0x395 -> 0x3cc80a0 callee 798/798 bytes, equal outside fields
+  +0x39f -> 0x3f195e0 callee 378/377 bytes, DIFFERENT
+  +0x41d -> 0x64dfb50 GOT slot, imported
+  +0x48f -> 0x3cc80a0 callee 798/798 bytes, equal outside fields
+  +0x499 -> 0x3f195e0 callee 378/377 bytes, DIFFERENT
+  +0x4a9 -> 0x3903190 callee 377/377 bytes, equal outside fields
+  +0x4c5 -> 0x3ce9710 callee 1381/1381 bytes, equal outside fields
+  +0x54f -> 0x64df480 GOT slot, RELATIVE 0x6355830
+  +0x569 -> 0x7db37d literal duplicate sub-deployer
+  +0x58b -> 0x64df480 GOT slot, RELATIVE 0x6355830
+  +0x5a5 -> 0x7db323 literal cannot set deployer as sub-deployer
+  +0x5b0 -> 0x7db323 literal cannot set deployer as sub-deployer
+  +0x694 -> 0x37cd990 callee 534/534 bytes, equal outside fields
+  +0x716 -> 0x64df480 GOT slot, RELATIVE 0x6355830
+  +0x726 -> 0x7db367 literal too many sub-deployers
+  +0x7c4 -> 0x4590c70 callee 632/632 bytes, equal outside fields
+  +0x7df -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x7fe -> 0x393fa50 callee 905/905 bytes, equal outside fields
+  +0x80b -> 0x3930870 callee 829/829 bytes, equal outside fields
+  +0x827 -> 0x646f278 unwrap_failed Location in std, not compared
+  +0x82d -> 0x64df830 GOT slot, RELATIVE 0x1680c10
+  +0x83d -> 0x64df498 GOT slot, RELATIVE 0x141e264
+  +0x85d -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x870 -> 0x46ef0f0 callee 200/200 bytes, equal outside fields
+  +0x882 -> 0x3930870 callee 829/829 bytes, equal outside fields
+  +0x88a -> 0x63f0a50 import stub
+  +0x890 -> 0x64df4c0 GOT slot, RELATIVE 0x1680cab
+0x3ce9710 retain: 1381 bytes, raw-equal 1348, outside fields 1345/1345, 9 operands, LSDA 28 bytes equal, 1345 bit flips rejected
+  +0x045 -> 0x35c0f20 callee 697/697 bytes, equal outside fields
+  +0x05d -> 0x454e780 callee 1292/1292 bytes, equal outside fields
+  +0x28b -> 0x35baeb0 callee 689/689 bytes, equal outside fields
+  +0x317 -> 0x39094e0 callee 938/938 bytes, equal outside fields
+  +0x3e8 -> 0x3dd7cd0 callee 557/557 bytes, equal outside fields
+  +0x478 -> 0x3dd7cd0 callee 557/557 bytes, equal outside fields
+  +0x4f9 -> 0x393fa50 callee 905/905 bytes, equal outside fields
+  +0x518 -> 0x393fa50 callee 905/905 bytes, equal outside fields
+  +0x561 -> 0x63f0a50 import stub
+callees equal outside fields: 19 of 20
+packet reproduced
