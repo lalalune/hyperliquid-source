@@ -1,0 +1,24 @@
+{
+ "prefix": "node115-i3925-sd-",
+ "shard": "research/byte-windows/vaults-3925-dec24.json",
+ "windows": [
+  {
+   "start": "0x55976a0",
+   "symbol": "i3925sv15staking_deposit",
+   "component": "vaults",
+   "label": "staking deposit handler: amount and token gates, spot hold check, stake lock check and credit, hold move, StakingTransfer event (staking map at +0xfb0, sink at +0xb9b) (RE-001-i3925 reconstruction)"
+  },
+  {
+   "start": "0x5597270",
+   "symbol": "i3925sw15staking_deposit",
+   "component": "vaults",
+   "label": "staking deposit handler, second state layout (staking map at +0x1b20, sink at +0x7c0) with a second sink call (RE-001-i3925 reconstruction)"
+  },
+  {
+   "start": "0x2c3d2e0",
+   "symbol": "i3925sv15staking_deposit",
+   "component": "exchange",
+   "label": "staking deposit handler, third instance (layout of 0x55976a0, other callees), inner action of 0x2c6bbf0 (RE-001-i3925 reconstruction)"
+  }
+ ]
+}
