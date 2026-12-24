@@ -61,8 +61,24 @@ def _to_signed64(value):
     return value - (1 << 64) if value >= (1 << 63) else value
 
 
+def _pinned(name, expected):
+    # MASK64 is the 64-bit width the count formula subtracts, shifts and
+    # adds at, and MASK32 the dword width the holder counter at +0x10
+    # wraps at: rebound or deleted, the element count wrapped at the
+    # wrong width (selecting a different element range) or the holder
+    # counter wrapped early.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK64', 0xffffffffffffffff)
+    _pinned('MASK32', 0xffffffff)
+
 def count_total(collection):
     """The binary's count formula, exactly as written."""
+    _pinned_constants()
     _exact_dict(collection, "collection")
     span = (len(_exact_list(_field(collection, "second"), "second array")) * 8) & MASK64
     # The binary subtracts end - begin in 64-bit wrapping arithmetic,
@@ -82,6 +98,7 @@ def element_prepare(holder, collection, prepare, *, guard_log=None):
     These input checks are model preconditions. The native loop only
     tests whether the incremented index equals the saved count.
     """
+    _pinned_constants()
     _exact_dict(holder, "holder")
     _exact_dict(collection, "collection")
     if guard_log is not None:
