@@ -1024,8 +1024,130 @@ FIELDS = (
 FIELD_AT = {"u64f": 0x20, "addrf": 0xa8, "guard": 0x28, "optf": 0x28}
 
 
+def _pinned(name, expected):
+    # BODY/ENTRY/CODE/NAME are the l1_transfer_json body and
+    # u64/address/guard/option entry addresses, FIELDS/FIELD_AT the
+    # token/system_address/contract/wei/user/send_to_evm_data layout and
+    # entry field offsets 32/168/40/40, HEXDIG the 0123456789abcdef
+    # escape digit table, ERR_TAG_WORD the failing result word,
+    # RECORD/NREC/BUF_SIZE/JSER_SIZE/ST_SIZE the record and buffer
+    # sizes, ITB_AT/SER_AT the model addresses,
+    # GROUPS/CASES/MODEL_MUTANTS/NAME_POOL/U64_EDGES the case plan and
+    # M64 the word width: rebound or deleted, entry dispatch, field
+    # reads or escaped bytes were substituted silently.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('M64', (1 << 64) - 1)
+    _pinned('RECORD', 0xc0)
+    _pinned('NREC', 0x2)
+    _pinned('BODY', 0x22ea830)
+    _pinned('ENTRY', {'u64f': 39435344,
+ 'addrf': 39452096,
+ 'guard': 36934720,
+ 'optf': 39420224})
+    _pinned('CODE', (36612144,
+ 39435344,
+ 39452096,
+ 36934720,
+ 39420224,
+ 39876544,
+ 39580464,
+ 36876400,
+ 39828032))
+    _pinned('NAME', {36612144: 'l1_transfer_json',
+ 39435344: 'entry_u64',
+ 39452096: 'entry_address',
+ 36934720: 'entry_option_guard',
+ 39420224: 'entry_option_bytes',
+ 39876544: 'serialize_key',
+ 39580464: 'format_escaped_str_contents',
+ 36876400: 'end_object',
+ 39828032: 'u64_itoa'})
+    _pinned('FIELDS', (('token', 'u64', 32, 'u64f'),
+ ('system_address', 'b160', 128, 'inline'),
+ ('contract', 'b160', 148, 'inline'),
+ ('wei', 'u256', 0, 'inline'),
+ ('user', 'b160', 168, 'addrf'),
+ ('send_to_evm_data', 'option_bytes', 40, 'guard')))
+    _pinned('FIELD_AT', {'u64f': 32, 'addrf': 168, 'guard': 40, 'optf': 40})
+    _pinned('HEXDIG', b'0123456789abcdef')
+    _pinned('ERR_TAG_WORD', 0x8000000000000000)
+    _pinned('ITB_AT', 0x71e000000000)
+    _pinned('SER_AT', 0x71a000000000)
+    _pinned('BUF_SIZE', 0x2000)
+    _pinned('JSER_SIZE', 0x28)
+    _pinned('ST_SIZE', 0x180)
+    _pinned('GROUPS', ('body', 'u64f', 'addrf', 'guard', 'optf', 'itoa'))
+    _pinned('CASES', {'body': 6000,
+ 'u64f': 2500,
+ 'addrf': 1500,
+ 'guard': 1500,
+ 'optf': 2000,
+ 'itoa': 3000})
+    _pinned('MODEL_MUTANTS', ('indent-wraps',
+ 'order-wei-first',
+ 'itoa-hex',
+ 'itoa-leading-zero',
+ 'token-u32',
+ 'itoa-reserve-ge',
+ 'null-reserve-lt',
+ 'opt-tag-byte',
+ 'has-on-error',
+ 'end-on-error',
+ 'first-newline-always',
+ 'first-any-nonzero',
+ 'colon-no-space',
+ 'two-reserve-lt',
+ 'byte-no-reserve',
+ 'indent-one-more',
+ 'escape-upper-hex',
+ 'escape-short-tab',
+ 'escape-del',
+ 'escape-reserve-lt6',
+ 'escape-always-reserve',
+ 'guard-state-ignored',
+ 'key-panic-any-nonzero',
+ 'contract-offset-0x80',
+ 'user-offset-0x94',
+ 'kinds-swapped',
+ 'end-keeps-indent',
+ 'end-no-newline',
+ 'has-value-unset',
+ 'opt-has-unset',
+ 'error-code-9'))
+    _pinned('NAME_POOL', (b'token', b'user', b'send_to_evm_data', b'a', b'', b'system_address'))
+    _pinned('U64_EDGES', (0,
+ 1,
+ 9,
+ 10,
+ 99,
+ 100,
+ 999,
+ 1000,
+ 9999,
+ 10000,
+ 99999,
+ 100000,
+ 99999999,
+ 100000000,
+ 999999999999,
+ 9999999999999999,
+ 10000000000000000,
+ 9999999999999999999,
+ 10000000000000000000,
+ 18446744073709551615,
+ 18446744073709551614,
+ 9223372036854775808,
+ 4294967295,
+ 4294967296))
+
 def escape_table():
     """serde_json's ESCAPE table: 'u' for 0x00..0x1f except b/t/n/f/r, '"' and '\\' for themselves, 0 elsewhere."""
+    _pinned_constants()
     t = [0] * 256
     for b in range(0x20):
         t[b] = ord("u")
@@ -1146,6 +1268,7 @@ def itoa_text(v, mut=frozenset()):
     # mutant frozenset: a list/str spelling aliased membership (a
     # str mut even matched by substring), and a str-subclass element
     # hash-equals the mutant name without being it.
+    _pinned_constants()
     if type(v) is not int or not 0 <= v < 1 << 64:
         raise ValueError("itoa value must be an exact u64")
     if type(mut) is not frozenset or any(type(m) is not str for m in mut):
@@ -1364,6 +1487,7 @@ class JsonFlow:
 def model(c, mut=frozenset()):
     """Predict (calls, appended bytes, capacity, length, rax, current_indent, has_value, compound state/first,
     panic) for one case; itoa cases predict (digits, rax offset, rdx)."""
+    _pinned_constants()
     _check_case(c)
     _check_mut(mut)
     if c["group"] == "itoa":
@@ -1404,6 +1528,7 @@ def arg_ptr(m, v):
 
 
 def who(v):
+    _pinned_constants()
     return {SER_AT: "ser"}.get(v, ("ptr", v))
 
 
@@ -1616,6 +1741,7 @@ def fill_plan(stream, c):
 
 
 def u64_value(stream, k):
+    _pinned_constants()
     if k % 4 == 0:
         return stream.pick(U64_EDGES)
     d = 1 + stream.below(20)
@@ -1625,6 +1751,7 @@ def u64_value(stream, k):
 def key_bytes(stream, k):
     """Keys for the direct entry cases: plain names, and every fourth one built to hit the escape arms
     (control bytes, '"', '\\', DEL, high bytes)."""
+    _pinned_constants()
     if k % 4:
         return stream.pick(NAME_POOL) if k % 3 else bytes(0x61 + stream.below(26) for _ in range(stream.below(30)))
     out = bytearray()
