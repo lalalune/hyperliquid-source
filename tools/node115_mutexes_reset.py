@@ -93,13 +93,60 @@ def runtime_value(data, rela, va):
     return struct.unpack("<Q", data[va - 0x2000: va - 0x2000 + 8])[0]
 
 
+_OBJDUMP_BANNERS = (
+    re.compile(r"^\S.*: +file format elf64-x86-64$"),
+    re.compile(r"^Disassembly of section \.text:$"),
+    re.compile(r"^[0-9a-f]+ <.+>:$"),
+)
+_OBJDUMP_CONT_RE = re.compile(
+    r"^\s*([0-9a-f]+):\t((?:[0-9a-f]{2} )+)\s*$")
+
+
 def strict_count(objdump_path):
     pat = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t\S")
     n = 0
+    prev = None
+    prev_end = None
+    prev_full = False
+    banner = 0
     with open(objdump_path) as f:
-        for line in f:
-            if pat.match(line):
-                n += 1
+        for raw in f:
+            line = raw.rstrip("\n")
+            if not line.strip():
+                prev_full = False
+                continue
+            if prev is None and banner < len(_OBJDUMP_BANNERS) \
+                    and _OBJDUMP_BANNERS[banner].match(line):
+                banner += 1
+                continue
+            cont = _OBJDUMP_CONT_RE.match(line)
+            if cont:
+                addr = int(cont.group(1), 16)
+                size = len(cont.group(2).split())
+                if not prev_full or addr != prev_end or size > 7:
+                    raise ValueError(
+                        "objdump continuation line does not continue "
+                        "the preceding instruction: %r" % (line,))
+                prev_end = addr + size
+                prev_full = size == 7
+                continue
+            if not pat.match(line):
+                raise ValueError(
+                    "malformed objdump exhibit line: %r" % (line,))
+            addr = int(line.split(":", 1)[0], 16)
+            if prev is not None and addr <= prev:
+                raise ValueError(
+                    "objdump exhibit addresses not strictly "
+                    "increasing: %#x after %#x" % (addr, prev))
+            if prev_end is not None and addr < prev_end:
+                raise ValueError(
+                    "objdump exhibit address inside preceding "
+                    "instruction: %#x before %#x" % (addr, prev_end))
+            prev = addr
+            size = len(line.split("\t")[1].split())
+            prev_end = addr + size
+            prev_full = size == 7
+            n += 1
     return n
 
 
@@ -159,9 +206,14 @@ def main():
         check("dispatcher.hex bytes", f.read() == disp,
               "%d bytes" % len(disp))
     check("dispatcher entry endbr64", disp[:4] == bytes.fromhex("f30f1efa"))
-    check("dispatcher strict count",
-          strict_count(os.path.join(PACKET, "dispatcher.objdump.txt"))
-          == EXPECT_STRICT, str(EXPECT_STRICT))
+    try:
+        strict = strict_count(
+            os.path.join(PACKET, "dispatcher.objdump.txt"))
+    except ValueError as exc:
+        check("dispatcher strict count", False, str(exc))
+    else:
+        check("dispatcher strict count", strict == EXPECT_STRICT,
+              str(EXPECT_STRICT))
 
     # Tree-node exhibits: file bytes + runtime fields.
     rela = parse_rela(data)
