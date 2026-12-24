@@ -205,5 +205,50 @@ class ExactRol64GuardTests(unittest.TestCase):
                 m.rol64(*args)
 
 
+
+
+import unittest as _unittest_2215
+def _pinned_constants_refused_2215():
+    # P5 rebound to 0 hashed the empty input to 0 instead of the golden
+    # vector; P1 deleted was never read on the short arm.
+    from tools import xxh64_oneshot115 as mod
+    names = ('MASK64', 'P1', 'P2', 'P3', 'P4', 'P5', 'P1_TIMES_P2',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.xxh64_model(b'', 0)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.P5 = 0
+        try:
+            refused()
+        finally:
+            mod.P5 = saved['P5']
+        del mod.P1
+        try:
+            refused()
+        finally:
+            mod.P1 = saved['P1']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.xxh64_model(b'', 0) == 0xEF46DB3751D8E999
+    assert mod.xxh64_null(0, 0) == 0xEF46DB3751D8E999
+
+
+
+class PinnedConstantsRefused2215(_unittest_2215.TestCase):
+    def test_pinned_constants_refused_2215(self):
+        _pinned_constants_refused_2215()
+
 if __name__ == '__main__':
     unittest.main()
