@@ -1145,13 +1145,9 @@ impl EvmRpcServer {
         let Some(obj @ JsonVal::Object(_)) = params.first() else {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
-        // The optional second parameter selects the block to estimate
-        // against, exactly as in `handle_eth_call`. Resolve it before
-        // consuming the expensive-call limiter so a malformed selector or
-        // an unknown block hash errors instead of silently estimating
-        // against the latest block.
-        if let Some(blk) = params.get(1) {
-            let _ = self.backend.resolve_block_param(blk)?;
+        // Decoded before the permit, then ignored: every estimate runs on the current state.
+        if let Some(block) = params.get(1) {
+            decode_block_id(block)?;
         }
         if self.limiter.try_acquire(LimiterSelector::CallOrEstimateGas) != PermitOutcome::Acquired {
             return Err(RpcError::server("expensive call rate limit exceeded"));
@@ -1169,7 +1165,8 @@ impl EvmRpcServer {
                 // below intrinsic for any call carrying data, so a client
                 // using it as the gas limit gets an out-of-gas failure.
                 let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
-                let data = match obj.get_field("data").or_else(|| obj.get_field("input")) {
+                let data = obj.get_field("data").filter(|value| !matches!(value, JsonVal::Null));
+                let data = match data.or_else(|| obj.get_field("input")) {
                     None | Some(JsonVal::Null) => Vec::new(),
                     Some(JsonVal::Str(text)) => {
                         decode_raw_tx_hex(text.as_bytes()).map_err(|_| invalid())?
@@ -2102,6 +2099,29 @@ fn parse_address_param(val: Option<&JsonVal>) -> Result<[u8; 20], RpcError> {
 fn parse_hash32_str(s: &str) -> Option<[u8; 32]> {
     let bytes = decode_raw_tx_hex(s.as_bytes()).ok()?;
     bytes.try_into().ok()
+}
+
+/// Decode an `Option<BlockId>` argument without resolving it. #115 hands the `eth_estimateGas`
+/// block (`0x2a225c0`) to no reader, so a malformed value is invalid params and any well-formed
+/// one is accepted, whether or not the block is known (RE-012-i11361-simulation-context).
+/// The BlockId visitor reads `requireCanonical` as a plain bool (`0x26e372e` -> `0x1e3e5e0`).
+fn decode_block_id(value: &JsonVal) -> Result<(), RpcError> {
+    let valid = match value {
+        JsonVal::Null => true,
+        JsonVal::Str(text) => parse_block_id_text(text).is_ok(),
+        JsonVal::Object(fields) => match fields.as_slice() {
+            [(name, JsonVal::Str(text))] if name == "blockNumber" => parse_number_text(text).is_ok(),
+            _ => {
+                let canonical = value.get_field("requireCanonical");
+                let hash = value.get_field("blockHash").and_then(JsonVal::as_str);
+                fields.len() == 1 + usize::from(canonical.is_some())
+                    && matches!(canonical, None | Some(JsonVal::Bool(_)))
+                    && hash.and_then(parse_hash32_str).is_some()
+            }
+        },
+        _ => false,
+    };
+    valid.then_some(()).ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))
 }
 
 fn parse_hash32_param(val: Option<&JsonVal>) -> Result<[u8; 32], RpcError> {
