@@ -451,10 +451,19 @@ impl InMemoryEvmRpcBackend {
                     && r.tx_index < receipt.tx_index
             })
             .fold(0u64, |sum, r| sum.saturating_add(r.logs.len() as u64));
+        // hl-node fills a block in transaction order: such a receipt replaces
+        // nothing and moves no other log, so it needs no pass over the block.
+        let replaces = self.receipts.contains_key(&receipt.tx_hash);
+        let appends = !replaces
+            && !self.receipts.values().any(|r| {
+                r.block_number == receipt.block_number && r.tx_index >= receipt.tx_index
+            });
         let timestamp = self.blocks_by_number.get(&receipt.block_number).map(|b| b.timestamp);
         // Re-inserting a receipt replaces its scanned copies instead of
         // duplicating them.
-        self.logs.retain(|log| log.tx_hash != Some(receipt.tx_hash));
+        if replaces {
+            self.logs.retain(|log| log.tx_hash != Some(receipt.tx_hash));
+        }
         for (offset, log) in receipt.logs.iter().enumerate() {
             self.logs.push(RpcLog {
                 block_number: receipt.block_number,
@@ -470,6 +479,9 @@ impl InMemoryEvmRpcBackend {
         self.transactions.insert(tx.hash, tx);
         let block_number = receipt.block_number;
         self.receipts.insert(receipt.tx_hash, receipt);
+        if appends {
+            return;
+        }
         // Receipts can land out of tx order: restamp the whole block so
         // every scanned log keeps its block-global logIndex (tx 1 inserted
         // before tx 0 must not leave both starting at 0). A receipt moved
