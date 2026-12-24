@@ -54,6 +54,26 @@ ARMS_SOURCES = ["RE-010-node115-venue-name-handlers/records.json"]
 # records[] named nested_router keep the target table_words; routers.py requires each word == start + jump - table for
 # the jumps of its compiled object (compile_nested), so the words stand for the compiled cells.
 WORDS_SOURCES = ["RE-010-node115-recording-key-pair/census.json"]
+# SUCCESS_TABLE in roles.py keeps (label, block offset from the reader, ...) per arm of the FActionSuccess switch of the
+# line serializer SUCCESS; verify_lines.table() requires every .rodata relocation addend of the compiled offset array to
+# equal these offsets, and the linked and target tables to equal them too. Read statically (roles.py imports a verifier).
+ROLES_SOURCES = ["RE-001-i3906-line-serializer-targets/roles.py"]
+
+
+def roles_table(path):
+    import ast
+    names, offsets = {}, None
+    for node in ast.parse((ITEMS / path).read_text()).body:
+        if not isinstance(node, ast.Assign):
+            continue
+        target, value = node.targets[0], node.value
+        if isinstance(target, ast.Tuple) and isinstance(value, ast.Tuple):
+            for t, v in zip(target.elts, value.elts):
+                if isinstance(t, ast.Name) and isinstance(v, ast.Constant):
+                    names[t.id] = v.value
+        elif isinstance(target, ast.Name) and target.id == "SUCCESS_TABLE":
+            offsets = [e.elts[1].value for e in value.elts]
+    return names["SUCCESS"], offsets
 
 
 def fixed_lists():
@@ -75,6 +95,9 @@ def fixed_lists():
             for r in c["relocations"]:
                 if r.get("label") == "jump_table":
                     out.append((path, c["start"], [int(a, 16) for a in r["arms"]]))
+    for path in ROLES_SOURCES:
+        reader, offsets = roles_table(path)
+        out.append((path, reader, offsets))
     for path in WORDS_SOURCES:
         for r in json.loads((ITEMS / path).read_text())["records"]:
             if r.get("name") == "nested_router":
