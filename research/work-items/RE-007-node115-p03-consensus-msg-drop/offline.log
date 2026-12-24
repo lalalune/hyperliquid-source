@@ -1,0 +1,22 @@
+$ build.sh $TMPDIR/mdout2   (second build; the first, into $TMPDIR/mdout, ran the same command before --write)
+exit 0
+$ python3 -B tools/packet.py . --write --objects $TMPDIR/mdout/objects --lib $TMPDIR/mdout/lib   (output of the run above, copied)
+objects 11 functions 64; free FDEs 1; hits 1 / 907 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
+wrote 1 windows; superseded 0 ; matched but not taken: []
+$ python3 -B tools/packet.py . --rebuild --objects $TMPDIR/mdout2/objects
+rebuild: all 1 distinct compiled bodies reproduced
+$ python3 -B tools/packet.py . --check
+    1 functions    907 bytes  core (rustc 1.95.0) drop_in_place of the consensus message decoded by net_utils::tcp::typed limited_decode 0x27005e0: Arc release, Tc 0x26afee0, block parents and Justification 0x26b1510, Qc rows, and a status of address sets and maps (layout stand-ins)
+check: 1 functions, 907 bytes, 833 raw-equal, 0 differences outside 19 relocation fields
+operands: {'equal': 13, 'stand-in': 1, 'registered': 5} ; controls: 50 one-bit changes and 1 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields
+$ tools/unpinned.sh $TMPDIR/mdun 16 5 1   (negative control: the same probe without PhantomPinned)
+units 16: glue 891 bytes
+units 5: glue 905 bytes
+units 1: glue 1644 bytes
+$ objdump -d --no-show-raw-insn --start-address=0x2600000 --stop-address=0x2c00000 artifacts/node/115/hl-node | grep -E "(call|jmp) +26b0c40 "
+ 2700c2f:	call   26b0c40 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x36977f0>
+ 2700c5d:	call   26b0c40 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x36977f0>
+ 2700c75:	call   26b0c40 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x36977f0>
+$ readelf -rW artifacts/node/115/hl-node | grep -E "^0*64e4cb8 "
+00000000064e4cb8  0000000000000008 R_X86_64_RELATIVE                         5a8e7c0
