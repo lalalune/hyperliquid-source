@@ -111,14 +111,35 @@ def parse_rela(data):
     return rela
 
 
+_OBJDUMP_BANNER_RE = re.compile(
+    r"^\S.*: +file format elf64-x86-64$"
+    r"|^Disassembly of section \.text:$"
+    r"|^[0-9a-f]+ <.+>:$")
+_OBJDUMP_CONT_RE = re.compile(r"^\s*[0-9a-f]+:\t(?:[0-9a-f]{2} )+\s*$")
+_STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t\S")
+
+
 def strict_count(objdump_path):
-    pat = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t\S")
-    n = 0
+    count = 0
+    prev = None
     with open(objdump_path) as f:
         for line in f:
-            if pat.match(line):
-                n += 1
-    return n
+            line = line.rstrip("\n")
+            if not line.strip() or _OBJDUMP_BANNER_RE.match(line):
+                continue
+            if not (_STRICT_RE.match(line)
+                    or _OBJDUMP_CONT_RE.match(line)):
+                raise ValueError(
+                    "malformed objdump exhibit line: %r" % (line,))
+            addr = int(line.split(":", 1)[0], 16)
+            if prev is not None and addr <= prev:
+                raise ValueError(
+                    "objdump exhibit addresses not strictly increasing: "
+                    "%#x after %#x" % (addr, prev))
+            prev = addr
+            if _STRICT_RE.match(line):
+                count += 1
+    return count
 
 
 def rel32_target(data, call_va):
@@ -193,9 +214,14 @@ def main():
             raw = f.read()
         check(name + ".hex bytes",
               raw == data[s - 0x1000: e - 0x1000], "%d bytes" % (e - s))
-        check(name + " strict count",
-              strict_count(os.path.join(PACKET, name + ".objdump.txt"))
-              == expect_n, str(expect_n))
+        try:
+            got_n = strict_count(
+                os.path.join(PACKET, name + ".objdump.txt"))
+        except ValueError as exc:
+            check(name + " strict count", False, str(exc))
+        else:
+            check(name + " strict count", got_n == expect_n,
+                  str(expect_n))
 
     # Resolver entry: pushes + strchr call.
     ent = data[0x636E340 - 0x1000: 0x636E380 - 0x1000]
