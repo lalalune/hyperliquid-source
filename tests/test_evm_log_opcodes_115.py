@@ -157,5 +157,61 @@ class FieldAccessorTests(unittest.TestCase):
         t.put(buf, 0, 4, -1)
         self.assertEqual(t.u(bytes(buf), 0, 4), 0xFFFFFFFF)
         self.assertEqual(len(buf), 16)
+
+def _pinned_constants_refused_1115():
+    # M64/M256 rebound changed memory-gas saturation and limb splitting,
+    # HANDLERS/TABLES rebound dispatched other LOG bodies,
+    # resize/grow/reserve and message witnesses rebound attested other
+    # sites, LOG_SIZES/REC/status words rebound spelled substituted
+    # sizes and results, SHA256 rebound moved the identity gate; any
+    # name deleted crashed raw. The names could be rebound or deleted
+    # unchecked.
+    import evm_log_opcodes_115 as mod
+    names = ('SHA256', 'M32', 'M64', 'M128', 'M256', 'TABLES', 'HANDLERS',
+             'RESIZE', 'LOG_GROW', 'RESERVE', 'EMPTY_VT', 'MSG',
+             'RESIZE_MSG', 'LOG_SIZES', 'REC', 'RET_STATIC',
+             'RET_UNDERFLOW', 'RET_BIG', 'RET_GAS', 'RET_MEMGAS',
+             'WORD_BOUNDS', 'MODES')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.mem_cost(2, 3, 512)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.HANDLERS = {}
+        try:
+            refused()
+        finally:
+            mod.HANDLERS = saved['HANDLERS']
+        del mod.M64
+        try:
+            refused()
+        finally:
+            mod.M64 = saved['M64']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.mem_cost(2, 3, 512) == 6
+    assert mod.mem_cost(1, 0, 0) is None
+    assert mod.u256_limbs(1 + (2 << 64)) == [1, 2, 0, 0]
+    assert mod.LOG_SIZES['AB'][4] == 1337
+    assert mod.RET_STATIC == 0x28
+    assert mod.HANDLERS['AB'][0] == 0x4330700
+    assert mod.REC == 0x50
+
+
+class PinnedConstantsRefused1115(unittest.TestCase):
+    def test_pinned_constants_refused_1115(self):
+        _pinned_constants_refused_1115()
+
 if __name__ == "__main__":
     unittest.main()
