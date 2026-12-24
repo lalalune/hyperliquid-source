@@ -1,4 +1,4 @@
-"""One-operand mul/imul/div and lzcnt in nine #115 emulators.
+"""One-operand mul/imul/div and lzcnt in the #115 emulator copies.
 
 Each row was recorded by executing the instruction on an x86-64 CPU with
 RBX as the source: op, width, RAX, RDX, RBX, then RAX, RDX, CF, ZF, OF
@@ -13,6 +13,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "tools"))
 
 TOOLS = [importlib.import_module(name) for name in (
     "action_timed_router_115", "evm_blake2f_compress115",
+    "node_runtime_clap_arg_display_115", "re007_oracle_dispatch_115",
     "order_price_shape_115", "re004_action_dispatch_115",
     "re19_json_number_tail_115", "re8_quorum_count115",
     "transport_hpack_decode_115", "transport_hpack_encode_115",
