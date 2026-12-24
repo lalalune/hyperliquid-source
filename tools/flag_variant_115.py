@@ -32,6 +32,20 @@ def _require_int(name, value, mask):
     return value & mask
 
 
+def _pinned(name, expected):
+    # MASK32 is the dword width of the obj+0x10 field, the leaf result
+    # and the site ebx/virtual compare, and MASK64 the qword width the
+    # flag arrives in before its low byte is tested: rebound or deleted,
+    # another field or flag width passed as the recorded 0x5f6b740 leaf.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK32', 0xffffffff)
+    _pinned('MASK64', 0xffffffffffffffff)
+
 def flag_variant(obj, flag):
     """Apply the 0x5f6b740 rule.
 
@@ -46,6 +60,7 @@ def flag_variant(obj, flag):
     # __contains__/__getitem__, a list/string crashes raw on the
     # membership read, and a float key (16.0) hash-equals offset
     # 0x10 without being it.
+    _pinned_constants()
     if type(obj) is not dict or not any(
             type(key) is int and key == 0x10 for key in obj):
         raise ValueError("obj is missing field 0x10")
@@ -64,6 +79,7 @@ def site_disposition(leaf_result, ebx, virtual_result):
     the virtual result is positive. ``virtual_result`` is the
     signed 32-bit value the virtual call returned.
     """
+    _pinned_constants()
     leaf_result = _require_int("leaf_result", leaf_result, MASK32)
     ebx = _require_int("ebx", ebx, MASK32)
     if leaf_result != ebx:
