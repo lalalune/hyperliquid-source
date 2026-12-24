@@ -12,8 +12,9 @@
 //! three gas auctions ([`read_gas_auctions`], `RE-012-i11358-state-file-gas-auctions`)
 //! and seven more records and address values ([`read_records`],
 //! `RE-012-i11358-state-file-small-records`) and five address-keyed maps
-//! ([`read_user_maps`], `RE-012-i11358-state-file-address-maps`) and four
-//! trackers ([`read_trackers`], `RE-012-i11358-state-file-trackers`) and
+//! ([`read_user_maps`], `RE-012-i11358-state-file-address-maps`), four
+//! trackers ([`read_trackers`], `RE-012-i11358-state-file-trackers`), four
+//! account fields ([`read_accounts`], `RE-012-i11358-state-file-accounts`) and
 //! the Locus `ust` rows ([`read_locus_ust`], `RE-012-i11358-state-file-locus-ust`);
 //! a value #115 refuses is reported with its field. The other value codecs are not
 //! reconstructed, so a framed file is reported and then refused: no local
@@ -25,6 +26,7 @@ use std::path::Path;
 
 use info_api::handler::InfoStateSnapshot;
 use node115_abci::state::restore::CheckpointFormat;
+use node115_abci::state::state_accounts::read_accounts;
 use node115_abci::state::state_file::{Layout, StateFile, read_state_file};
 use node115_abci::state::state_gas_auctions::read_gas_auctions;
 use node115_abci::state::state_guards::read_guards;
@@ -86,7 +88,7 @@ fn summary(state: &StateFile<'_>, size: usize) -> String {
         Err(_) => "unsupported".to_owned(),
     };
     format!(
-        "#115 state framed: bytes={size} exchange={} fields={}/58 locus={} fields={}/16 ignored_keys={} defaulted={} chain={} trailing={} scalars={} times={} guards={} auctions={} records={} maps={} trackers={} multi_sig_users={} locus_ust={} root_inputs={inputs}",
+        "#115 state framed: bytes={size} exchange={} fields={}/58 locus={} fields={}/16 ignored_keys={} defaulted={} chain={} trailing={} scalars={} times={} guards={} auctions={} records={} maps={} trackers={} multi_sig_users={} accounts={} locus_ust={} root_inputs={inputs}",
         layout(state.exchange.layout),
         present(&state.exchange.fields[1..]),
         layout(state.locus.layout),
@@ -135,6 +137,10 @@ fn summary(state: &StateFile<'_>, size: usize) -> String {
                     MultiSigUsers::from_state(users).len().to_string()
                 }),
             Err(_) => "unread".to_owned(),
+        },
+        match read_accounts(state) {
+            Ok(accounts) => format!("{}/4", accounts.count()),
+            Err((field, error)) => format!("refused:{field}:{error}"),
         },
         match read_locus_ust(state) {
             Ok(Some(ust)) => ust.rows.len().to_string(),

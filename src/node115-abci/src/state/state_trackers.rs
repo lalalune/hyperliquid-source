@@ -388,7 +388,7 @@ pub struct Trackers {
 /// The `Exchange` indices of [`Trackers`], in file order.
 pub const EXCHANGE_TRACKERS: [usize; 4] = [22, 35, 36, 52];
 
-fn join(items: impl Iterator<Item = String>, by: &str) -> String {
+pub(super) fn join(items: impl Iterator<Item = String>, by: &str) -> String {
     let items: Vec<String> = items.collect();
     if items.is_empty() {
         "-".to_owned()
@@ -397,7 +397,7 @@ fn join(items: impl Iterator<Item = String>, by: &str) -> String {
     }
 }
 
-fn rows_code(kind: &str, rows: Vec<String>) -> String {
+pub(super) fn rows_code(kind: &str, rows: Vec<String>) -> String {
     format!("{kind}:{}:{}", rows.len(), rows.join(","))
 }
 

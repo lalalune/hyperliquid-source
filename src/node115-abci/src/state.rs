@@ -22,6 +22,7 @@ mod publication;
 pub use publication::{SnapshotPublisher, publish_snapshot};
 pub mod restore;
 pub mod save_link;
+pub mod state_accounts;
 pub mod state_file;
 pub mod state_file_inputs;
 mod state_file_inputs_books;

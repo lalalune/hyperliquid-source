@@ -5,8 +5,9 @@
 //! (`RE-012-i11358-state-file-guards`) and its gas auctions
 //! (`RE-012-i11358-state-file-gas-auctions`) and seven more records and
 //! addresses (`RE-012-i11358-state-file-small-records`) and five
-//! address-keyed maps (`RE-012-i11358-state-file-address-maps`) and four
-//! trackers (`RE-012-i11358-state-file-trackers`).
+//! address-keyed maps (`RE-012-i11358-state-file-address-maps`), four
+//! trackers (`RE-012-i11358-state-file-trackers`) and four account fields
+//! (`RE-012-i11358-state-file-accounts`).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -457,6 +458,46 @@ fn locus_ust_rows_are_read_as_115_does() {
     let (_, stdout, _) = check(&dir.0, "repeat.rmp", &state(&rows(&[first.clone(), first])));
     assert!(
         stdout.contains(" locus_ust=refused:ust:custom:duplicate key"),
+        "{stdout}"
+    );
+}
+
+#[test]
+fn account_fields_are_read_as_115_does() {
+    let dir = Dir::new("accounts");
+    // one address with the given two nonces
+    let state = |nonces: [u8; 2]| {
+        encode_named_checkpoint(|field, out| {
+            match field {
+                CheckpointField::Exchange { slot: 3, .. } => {
+                    out.extend_from_slice(&[0x94, 0x90, 0x90, 0x90, 0x91, 0x92, 0xc4, 20]);
+                    out.extend_from_slice(&[7; 20]);
+                    out.push(0x92);
+                    out.extend_from_slice(&nonces);
+                }
+                CheckpointField::Exchange { slot: 6, .. } => {
+                    out.extend_from_slice(&[0x92, 0x90, 0x90]);
+                }
+                CheckpointField::Exchange { slot: 18, .. } => {
+                    out.extend_from_slice(&[0x93, 0x90, 0x80, 0x80]);
+                }
+                CheckpointField::Exchange { slot: 48, .. } => {
+                    out.extend_from_slice(&[0x91, 0x93, 0x80, 0xc0, 0x92, 5, 6]);
+                }
+                _ => out.push(0xc0),
+            }
+            Ok::<(), ()>(())
+        })
+        .unwrap()
+    };
+    let (code, stdout, _) = check(&dir.0, "ok.rmp", &state([5, 6]));
+    assert_eq!(code, Some(4));
+    assert!(stdout.contains(" accounts=4/4"), "{stdout}");
+    // #115 panics on a repeated nonce; the node reports it and goes on
+    let (code, stdout, _) = check(&dir.0, "twice.rmp", &state([6, 6]));
+    assert_eq!(code, Some(4));
+    assert!(
+        stdout.contains(" accounts=refused:agent_tracker:panic:nonce invariant"),
         "{stdout}"
     );
 }
