@@ -1,0 +1,2031 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "case": "read_optional",
+   "start": 22025968,
+   "end": 22026987,
+   "symbol": "_ZN4base2fu13read_optional",
+   "source_offset": 0,
+   "source_body_sha256": "68ff957dfeb32195398192233338843c7daad4b575932c186d7f96820a08d76d",
+   "target_body_sha256": "9d1c696feae761e9270cb282abb9b05f2c9b7bf6d8066b8814bf6844e7786e8e",
+   "raw_equal_bytes": 913,
+   "relocation_bytes": 116,
+   "relocations": [
+    {
+     "offset": 33,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base2fu7is_file",
+     "target": "0x1500d20",
+     "check": "NOT PROVEN: compiled callee has [221] bytes, destination 291 (foundation is_file (0x1500d20))"
+    },
+    {
+     "offset": 57,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base2fu12expand_tilde",
+     "target": "0x1500c10",
+     "check": "compiled callee equals the 266-byte destination outside its operands"
+    },
+    {
+     "offset": 73,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base2fu7is_file",
+     "target": "0x1500d20",
+     "check": "NOT PROVEN: compiled callee has [221] bytes, destination 291 (foundation is_file (0x1500d20))"
+    },
+    {
+     "offset": 143,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "target": "memcpy",
+     "check": "same import"
+    },
+    {
+     "offset": 160,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "_RNvXsq_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt",
+     "target": "0x14fcb40",
+     "check": "compiled callee equals the 20-byte destination outside its operands"
+    },
+    {
+     "offset": 172,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:0e6d697373696e672066696c653a20c000",
+     "target": "0x446b15",
+     "check": "the node has the same constant b'\\x0emissing file: \\xc0\\x00' there"
+    },
+    {
+     "offset": 207,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "_ZN77_$LT$base..limited..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt",
+     "target": "0x14ce760",
+     "check": "compiled callee equals the 120-byte destination outside its operands"
+    },
+    {
+     "offset": 222,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:c000",
+     "target": "0x43b857",
+     "check": "the node has the same constant b'\\xc0\\x00' there"
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+     "target": "0x141e3a0",
+     "check": "compiled callee equals the 408-byte destination outside its operands"
+    },
+    {
+     "offset": 251,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$3msg",
+     "target": "0x14cbdd0",
+     "check": "compiled callee equals the 110-byte destination outside its operands"
+    },
+    {
+     "offset": 318,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back",
+     "target": "0x5cab560",
+     "check": "compiled callee equals the 1041-byte destination outside its operands"
+    },
+    {
+     "offset": 419,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:726d70",
+     "target": "0x4659e5",
+     "check": "the node has the same constant b'rmp' there"
+    },
+    {
+     "offset": 429,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3std3ffi6os_str5OsStr20eq_ignore_ascii_case",
+     "target": "0x159fca0",
+     "check": "compiled callee equals the 321-byte destination outside its operands"
+    },
+    {
+     "offset": 457,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNvNtCsjrHSEGnQ3l9_3std2fs4read5inner",
+     "target": "0x5ca4d50",
+     "check": "NOT PROVEN: compiled callee has [928] bytes, destination 951 (std (rustc-1.95.0-sysroot) _RNvNvNtCsjrHSEGnQ3l9_3std2fs4read5inner)"
+    },
+    {
+     "offset": 498,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base2fu10read_typed28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x1504130",
+     "check": "NOT PROVEN: compiled callee has [115] bytes, destination 115 (foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinati)"
+    },
+    {
+     "offset": 524,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNvNtCsjrHSEGnQ3l9_3std2fs14read_to_string5inner",
+     "target": "0x5ca4940",
+     "check": "NOT PROVEN: compiled callee has [1043] bytes, destination 1033 (std (rustc-1.95.0-sysroot) _RNvNvNtCsjrHSEGnQ3l9_3std2fs14read_to_string5inner)"
+    },
+    {
+     "offset": 561,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base2fu10read_typed28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x15040b0",
+     "check": "NOT PROVEN: compiled callee has [115] bytes, destination 115 (foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinati)"
+    },
+    {
+     "offset": 587,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 672,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN10serde_json2de10from_trait",
+     "target": "0x15750f0",
+     "check": "compiled callee equals the 335-byte destination outside its operands"
+    },
+    {
+     "offset": 711,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base2fu10read_typed28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x15041b0",
+     "check": "NOT PROVEN: compiled callee has [198] bytes, destination 198 (exact copy of node115-fp-ip-config-reader-47739c0 (0x47739c0); every callee and data refer)"
+    },
+    {
+     "offset": 737,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 810,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner",
+     "target": "0x14ad7c0",
+     "check": "compiled callee equals the 2100-byte destination outside its operands"
+    },
+    {
+     "offset": 864,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base2fu10read_typed28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x1504280",
+     "check": "NOT PROVEN: compiled callee has [160] bytes, destination 163 (exact copy of node115-fp-ip-config-reader-4773910 (0x4773910); every callee and data refer)"
+    },
+    {
+     "offset": 904,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "target": "memcpy",
+     "check": "same import"
+    },
+    {
+     "offset": 923,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 950,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 979,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 1007,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 1015,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "_Unwind_Resume",
+     "check": "same import"
+    }
+   ]
+  },
+  {
+   "case": "read_or_default",
+   "start": 22027136,
+   "end": 22028086,
+   "symbol": "_ZN4base2fu15read_or_default",
+   "source_offset": 1019,
+   "source_body_sha256": "841fb613e81feaba09f7eda7dcda7f6e61419e2a0b2d454686567c4680ec4a66",
+   "target_body_sha256": "6a5a13f8a678fd63761e50af230f421ed8926b24b8e5ea459f18e70136c3470b",
+   "raw_equal_bytes": 852,
+   "relocation_bytes": 108,
+   "relocations": [
+    {
+     "offset": 28,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base2fu12expand_tilde",
+     "target": "0x1500c10",
+     "check": "compiled callee equals the 266-byte destination outside its operands"
+    },
+    {
+     "offset": 50,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base2fu7is_file",
+     "target": "0x1500d20",
+     "check": "NOT PROVEN: compiled callee has [221] bytes, destination 291 (foundation is_file (0x1500d20))"
+    },
+    {
+     "offset": 79,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "_RNvXsq_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt",
+     "target": "0x14fcb40",
+     "check": "compiled callee equals the 20-byte destination outside its operands"
+    },
+    {
+     "offset": 91,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:0e6d697373696e672066696c653a20c000",
+     "target": "0x446b15",
+     "check": "the node has the same constant b'\\x0emissing file: \\xc0\\x00' there"
+    },
+    {
+     "offset": 132,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "_ZN77_$LT$base..limited..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt",
+     "target": "0x14ce760",
+     "check": "compiled callee equals the 120-byte destination outside its operands"
+    },
+    {
+     "offset": 144,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:c000",
+     "target": "0x43b857",
+     "check": "the node has the same constant b'\\xc0\\x00' there"
+    },
+    {
+     "offset": 163,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+     "target": "0x141e3a0",
+     "check": "compiled callee equals the 408-byte destination outside its operands"
+    },
+    {
+     "offset": 176,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$3msg",
+     "target": "0x14cbdd0",
+     "check": "compiled callee equals the 110-byte destination outside its operands"
+    },
+    {
+     "offset": 225,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back",
+     "target": "0x5cab560",
+     "check": "compiled callee equals the 1041-byte destination outside its operands"
+    },
+    {
+     "offset": 307,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:726d70",
+     "target": "0x4659e5",
+     "check": "the node has the same constant b'rmp' there"
+    },
+    {
+     "offset": 317,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3std3ffi6os_str5OsStr20eq_ignore_ascii_case",
+     "target": "0x159fca0",
+     "check": "compiled callee equals the 321-byte destination outside its operands"
+    },
+    {
+     "offset": 342,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNvNtCsjrHSEGnQ3l9_3std2fs4read5inner",
+     "target": "0x5ca4d50",
+     "check": "NOT PROVEN: compiled callee has [928] bytes, destination 951 (std (rustc-1.95.0-sysroot) _RNvNvNtCsjrHSEGnQ3l9_3std2fs4read5inner)"
+    },
+    {
+     "offset": 377,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base2fu10read_typed28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x1504130",
+     "check": "NOT PROVEN: compiled callee has [115] bytes, destination 115 (foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinati)"
+    },
+    {
+     "offset": 400,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNvNtCsjrHSEGnQ3l9_3std2fs14read_to_string5inner",
+     "target": "0x5ca4940",
+     "check": "NOT PROVEN: compiled callee has [1043] bytes, destination 1033 (std (rustc-1.95.0-sysroot) _RNvNvNtCsjrHSEGnQ3l9_3std2fs14read_to_string5inner)"
+    },
+    {
+     "offset": 431,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base2fu10read_typed28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x15040b0",
+     "check": "NOT PROVEN: compiled callee has [115] bytes, destination 115 (foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinati)"
+    },
+    {
+     "offset": 457,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 523,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN10serde_json2de10from_trait",
+     "target": "0x1574a60",
+     "check": "compiled callee equals the 772-byte destination outside its operands"
+    },
+    {
+     "offset": 552,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base2fu10read_typed28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x15041b0",
+     "check": "NOT PROVEN: compiled callee has [198] bytes, destination 198 (exact copy of node115-fp-ip-config-reader-47739c0 (0x47739c0); every callee and data refer)"
+    },
+    {
+     "offset": 574,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 656,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "message:37:failed to fill whole buffer",
+     "target": "0x63f8470",
+     "check": "the node has the same error message and kind there"
+    },
+    {
+     "offset": 734,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN9rmp_serde6decode7any_num",
+     "target": "0x14b7aa0",
+     "check": "compiled callee equals the 798-byte destination outside its operands"
+    },
+    {
+     "offset": 768,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 801,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 881,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base2fu10read_typed28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x1504280",
+     "check": "NOT PROVEN: compiled callee has [160] bytes, destination 163 (exact copy of node115-fp-ip-config-reader-4773910 (0x4773910); every callee and data refer)"
+    },
+    {
+     "offset": 910,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 938,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 946,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "_Unwind_Resume",
+     "check": "same import"
+    }
+   ]
+  },
+  {
+   "case": "write_acks",
+   "start": 22037296,
+   "end": 22038423,
+   "symbol": "_ZN4base2fu11write_typed",
+   "source_offset": 1969,
+   "source_body_sha256": "ce662268b61f9f720d0735005f984b59d9115e2afa4632c2de6c5be9fe2f3812",
+   "target_body_sha256": "0270e9243aa1beedc4e3ae9bd48db2cff1133092ed69674ff5c87ddcd50f6024",
+   "raw_equal_bytes": 1038,
+   "relocation_bytes": 96,
+   "relocations": [
+    {
+     "offset": 130,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back",
+     "target": "0x5cab560",
+     "check": "compiled callee equals the 1041-byte destination outside its operands"
+    },
+    {
+     "offset": 280,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back",
+     "target": "0x5cab560",
+     "check": "compiled callee equals the 1041-byte destination outside its operands"
+    },
+    {
+     "offset": 379,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:726d70",
+     "target": "0x4659e5",
+     "check": "the node has the same constant b'rmp' there"
+    },
+    {
+     "offset": 389,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3std3ffi6os_str5OsStr20eq_ignore_ascii_case",
+     "target": "0x159fca0",
+     "check": "compiled callee equals the 321-byte destination outside its operands"
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:427567416c65727441636b73",
+     "target": "0x4659cb",
+     "check": "the node has the same constant b'BugAlertAcks' there"
+    },
+    {
+     "offset": 487,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct",
+     "target": "0x159a170",
+     "check": "NOT PROVEN: compiled callee has [931] bytes, destination 931 (unregistered)"
+    },
+    {
+     "offset": 540,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "0x6355830",
+     "check": "registered body node115-native-w3-tls-0315"
+    },
+    {
+     "offset": 588,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:2020",
+     "target": "0x465863",
+     "check": "the node has the same constant b'  ' there"
+    },
+    {
+     "offset": 627,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN10serde_core3ser10Serializer11collect_seq",
+     "target": "0x159b130",
+     "check": "compiled callee equals the 824-byte destination outside its operands"
+    },
+    {
+     "offset": 734,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back",
+     "target": "0x5cab560",
+     "check": "compiled callee equals the 1041-byte destination outside its operands"
+    },
+    {
+     "offset": 754,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs8_NtCsjrHSEGnQ3l9_3std4pathNtB5_10Components7as_path",
+     "target": "0x5c8e8c0",
+     "check": "compiled callee equals the 598-byte destination outside its operands"
+    },
+    {
+     "offset": 771,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core3str8converts9from_utf8",
+     "target": "0x16815e0",
+     "check": "compiled callee equals the 503-byte destination outside its operands"
+    },
+    {
+     "offset": 808,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base2fu6is_dir",
+     "target": "0x1500a60",
+     "check": "NOT PROVEN: compiled callee has [221] bytes, destination 291 (foundation is_dir (0x1500a60))"
+    },
+    {
+     "offset": 842,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMsF_NtCsjrHSEGnQ3l9_3std2fsNtB5_10DirBuilder7__create",
+     "target": "0x5c8f4c0",
+     "check": "compiled callee equals the 3615-byte destination outside its operands"
+    },
+    {
+     "offset": 858,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base2fu11ensure_dirs28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x1500b90",
+     "check": "NOT PROVEN: compiled callee has [115] bytes, destination 115 (foundation ensure_dirs diagnostic (0x1500b90))"
+    },
+    {
+     "offset": 888,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base2fu11write_bytes",
+     "target": "0x15024a0",
+     "check": "NOT PROVEN: compiled callee has [51] bytes, destination 561 (Write bytes to a temporary file and move it to the destination (0x15024a0))"
+    },
+    {
+     "offset": 910,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 969,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 985,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base2fu11write_typed28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x1505980",
+     "check": "NOT PROVEN: compiled callee has [198] bytes, destination 198 (exact copy of node115-i3911-ip-config-reader-4773ef0 (0x4773ef0), compiled body from node1)"
+    },
+    {
+     "offset": 1020,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 1050,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base2fu11write_typed28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x15058c0",
+     "check": "NOT PROVEN: compiled callee has [182] bytes, destination 185 (exact copy of node115-fp-storage-savep-422f740 (0x422f740); every callee and data referent)"
+    },
+    {
+     "offset": 1071,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target": "0x141e264",
+     "check": "compiled callee equals the 21-byte destination outside its operands"
+    },
+    {
+     "offset": 1115,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 1123,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "_Unwind_Resume",
+     "check": "same import"
+    }
+   ]
+  },
+  {
+   "case": "write_ignores",
+   "start": 22039568,
+   "end": 22040695,
+   "symbol": "_ZN4base2fu11write_typed",
+   "source_offset": 3096,
+   "source_body_sha256": "45f1dab9b786ec03f14339a1b26af1f1b5d2a643b56faa466f5925e8d9821932",
+   "target_body_sha256": "00c990b760a1b41714e48acb5128bcbe13d95f361330b5c3f2c6dfc4fe0184da",
+   "raw_equal_bytes": 1038,
+   "relocation_bytes": 96,
+   "relocations": [
+    {
+     "offset": 130,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back",
+     "target": "0x5cab560",
+     "check": "compiled callee equals the 1041-byte destination outside its operands"
+    },
+    {
+     "offset": 280,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back",
+     "target": "0x5cab560",
+     "check": "compiled callee equals the 1041-byte destination outside its operands"
+    },
+    {
+     "offset": 379,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:726d70",
+     "target": "0x4659e5",
+     "check": "the node has the same constant b'rmp' there"
+    },
+    {
+     "offset": 389,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3std3ffi6os_str5OsStr20eq_ignore_ascii_case",
+     "target": "0x159fca0",
+     "check": "compiled callee equals the 321-byte destination outside its operands"
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:437269744d736749676e6f726573",
+     "target": "0x4659d7",
+     "check": "the node has the same constant b'CritMsgIgnores' there"
+    },
+    {
+     "offset": 487,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct",
+     "target": "0x1599dc0",
+     "check": "NOT PROVEN: compiled callee has [931] bytes, destination 931 (unregistered)"
+    },
+    {
+     "offset": 540,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "0x6355830",
+     "check": "registered body node115-native-w3-tls-0315"
+    },
+    {
+     "offset": 588,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:2020",
+     "target": "0x465863",
+     "check": "the node has the same constant b'  ' there"
+    },
+    {
+     "offset": 627,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN10serde_core3ser10Serializer11collect_seq",
+     "target": "0x159acd0",
+     "check": "compiled callee equals the 824-byte destination outside its operands"
+    },
+    {
+     "offset": 734,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back",
+     "target": "0x5cab560",
+     "check": "compiled callee equals the 1041-byte destination outside its operands"
+    },
+    {
+     "offset": 754,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs8_NtCsjrHSEGnQ3l9_3std4pathNtB5_10Components7as_path",
+     "target": "0x5c8e8c0",
+     "check": "compiled callee equals the 598-byte destination outside its operands"
+    },
+    {
+     "offset": 771,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core3str8converts9from_utf8",
+     "target": "0x16815e0",
+     "check": "compiled callee equals the 503-byte destination outside its operands"
+    },
+    {
+     "offset": 808,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base2fu6is_dir",
+     "target": "0x1500a60",
+     "check": "NOT PROVEN: compiled callee has [221] bytes, destination 291 (foundation is_dir (0x1500a60))"
+    },
+    {
+     "offset": 842,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMsF_NtCsjrHSEGnQ3l9_3std2fsNtB5_10DirBuilder7__create",
+     "target": "0x5c8f4c0",
+     "check": "compiled callee equals the 3615-byte destination outside its operands"
+    },
+    {
+     "offset": 858,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base2fu11ensure_dirs28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x1500b90",
+     "check": "NOT PROVEN: compiled callee has [115] bytes, destination 115 (foundation ensure_dirs diagnostic (0x1500b90))"
+    },
+    {
+     "offset": 888,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base2fu11write_bytes",
+     "target": "0x15024a0",
+     "check": "NOT PROVEN: compiled callee has [51] bytes, destination 561 (Write bytes to a temporary file and move it to the destination (0x15024a0))"
+    },
+    {
+     "offset": 910,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 969,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 985,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base2fu11write_typed28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x1505980",
+     "check": "NOT PROVEN: compiled callee has [198] bytes, destination 198 (exact copy of node115-i3911-ip-config-reader-4773ef0 (0x4773ef0), compiled body from node1)"
+    },
+    {
+     "offset": 1020,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 1050,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base2fu11write_typed28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x15058c0",
+     "check": "NOT PROVEN: compiled callee has [182] bytes, destination 185 (exact copy of node115-fp-storage-savep-422f740 (0x422f740); every callee and data referent)"
+    },
+    {
+     "offset": 1071,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target": "0x141e264",
+     "check": "compiled callee equals the 21-byte destination outside its operands"
+    },
+    {
+     "offset": 1115,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 1123,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "_Unwind_Resume",
+     "check": "same import"
+    }
+   ]
+  },
+  {
+   "case": "write_string",
+   "start": 22038432,
+   "end": 22039559,
+   "symbol": "_ZN4base2fu11write_typed",
+   "source_offset": 4223,
+   "source_body_sha256": "d312af56febd3040ac0997e7f0f9be8da8f6e422ed0879407b045511dd73eacd",
+   "target_body_sha256": "bce585ee3df1c4de2114f57306cd9b1f45190972f8111c892e094494ea27b948",
+   "raw_equal_bytes": 1046,
+   "relocation_bytes": 88,
+   "relocations": [
+    {
+     "offset": 140,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back",
+     "target": "0x5cab560",
+     "check": "compiled callee equals the 1041-byte destination outside its operands"
+    },
+    {
+     "offset": 284,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back",
+     "target": "0x5cab560",
+     "check": "compiled callee equals the 1041-byte destination outside its operands"
+    },
+    {
+     "offset": 379,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:726d70",
+     "target": "0x4659e5",
+     "check": "the node has the same constant b'rmp' there"
+    },
+    {
+     "offset": 389,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3std3ffi6os_str5OsStr20eq_ignore_ascii_case",
+     "target": "0x159fca0",
+     "check": "compiled callee equals the 321-byte destination outside its operands"
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str",
+     "target": "0x159f520",
+     "check": "NOT PROVEN: compiled callee has [1270] bytes, destination 1184 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E)"
+    },
+    {
+     "offset": 529,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "0x6355830",
+     "check": "registered body node115-native-w3-tls-0315"
+    },
+    {
+     "offset": 580,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN10serde_json3ser27format_escaped_str_contents",
+     "target": "0x159cbe0",
+     "check": "compiled callee equals the 552-byte destination outside its operands"
+    },
+    {
+     "offset": 693,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back",
+     "target": "0x5cab560",
+     "check": "compiled callee equals the 1041-byte destination outside its operands"
+    },
+    {
+     "offset": 715,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs8_NtCsjrHSEGnQ3l9_3std4pathNtB5_10Components7as_path",
+     "target": "0x5c8e8c0",
+     "check": "compiled callee equals the 598-byte destination outside its operands"
+    },
+    {
+     "offset": 734,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core3str8converts9from_utf8",
+     "target": "0x16815e0",
+     "check": "compiled callee equals the 503-byte destination outside its operands"
+    },
+    {
+     "offset": 773,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base2fu6is_dir",
+     "target": "0x1500a60",
+     "check": "NOT PROVEN: compiled callee has [221] bytes, destination 291 (foundation is_dir (0x1500a60))"
+    },
+    {
+     "offset": 807,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMsF_NtCsjrHSEGnQ3l9_3std2fsNtB5_10DirBuilder7__create",
+     "target": "0x5c8f4c0",
+     "check": "compiled callee equals the 3615-byte destination outside its operands"
+    },
+    {
+     "offset": 825,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base2fu11ensure_dirs28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x1500b90",
+     "check": "NOT PROVEN: compiled callee has [115] bytes, destination 115 (foundation ensure_dirs diagnostic (0x1500b90))"
+    },
+    {
+     "offset": 854,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base2fu11write_bytes",
+     "target": "0x15024a0",
+     "check": "NOT PROVEN: compiled callee has [51] bytes, destination 561 (Write bytes to a temporary file and move it to the destination (0x15024a0))"
+    },
+    {
+     "offset": 877,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 930,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base2fu11write_typed28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x1505980",
+     "check": "NOT PROVEN: compiled callee has [198] bytes, destination 198 (exact copy of node115-i3911-ip-config-reader-4773ef0 (0x4773ef0), compiled body from node1)"
+    },
+    {
+     "offset": 961,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 1010,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base2fu11write_typed28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x15058c0",
+     "check": "NOT PROVEN: compiled callee has [182] bytes, destination 185 (exact copy of node115-fp-storage-savep-422f740 (0x422f740); every callee and data referent)"
+    },
+    {
+     "offset": 1044,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+     "target": "0x14cac50",
+     "check": "compiled callee equals the 142-byte destination outside its operands"
+    },
+    {
+     "offset": 1070,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target": "0x141e264",
+     "check": "compiled callee equals the 21-byte destination outside its operands"
+    },
+    {
+     "offset": 1115,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 1123,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "_Unwind_Resume",
+     "check": "same import"
+    }
+   ]
+  },
+  {
+   "case": "write_unit",
+   "start": 22040704,
+   "end": 22041583,
+   "symbol": "_ZN4base2fu11write_typed",
+   "source_offset": 5350,
+   "source_body_sha256": "5a7b16da9a9500b4366000f50e7b23767736d520df5d89465e79e9d04e38110f",
+   "target_body_sha256": "daff45bcee975d74be46d0423cf00a1045049099ab7eb4cd1f80ed90e2c84574",
+   "raw_equal_bytes": 810,
+   "relocation_bytes": 72,
+   "relocations": [
+    {
+     "offset": 130,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back",
+     "target": "0x5cab560",
+     "check": "compiled callee equals the 1041-byte destination outside its operands"
+    },
+    {
+     "offset": 281,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back",
+     "target": "0x5cab560",
+     "check": "compiled callee equals the 1041-byte destination outside its operands"
+    },
+    {
+     "offset": 371,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:726d70",
+     "target": "0x4659e5",
+     "check": "the node has the same constant b'rmp' there"
+    },
+    {
+     "offset": 381,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3std3ffi6os_str5OsStr20eq_ignore_ascii_case",
+     "target": "0x159fca0",
+     "check": "compiled callee equals the 321-byte destination outside its operands"
+    },
+    {
+     "offset": 402,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "0x6355830",
+     "check": "registered body node115-native-w3-tls-0315"
+    },
+    {
+     "offset": 488,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow",
+     "target": "0x14cab60",
+     "check": "compiled callee equals the 233-byte destination outside its operands"
+    },
+    {
+     "offset": 569,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back",
+     "target": "0x5cab560",
+     "check": "compiled callee equals the 1041-byte destination outside its operands"
+    },
+    {
+     "offset": 589,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs8_NtCsjrHSEGnQ3l9_3std4pathNtB5_10Components7as_path",
+     "target": "0x5c8e8c0",
+     "check": "compiled callee equals the 598-byte destination outside its operands"
+    },
+    {
+     "offset": 606,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core3str8converts9from_utf8",
+     "target": "0x16815e0",
+     "check": "compiled callee equals the 503-byte destination outside its operands"
+    },
+    {
+     "offset": 643,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base2fu6is_dir",
+     "target": "0x1500a60",
+     "check": "NOT PROVEN: compiled callee has [221] bytes, destination 291 (foundation is_dir (0x1500a60))"
+    },
+    {
+     "offset": 677,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMsF_NtCsjrHSEGnQ3l9_3std2fsNtB5_10DirBuilder7__create",
+     "target": "0x5c8f4c0",
+     "check": "compiled callee equals the 3615-byte destination outside its operands"
+    },
+    {
+     "offset": 693,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base2fu11ensure_dirs28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x1500b90",
+     "check": "NOT PROVEN: compiled callee has [115] bytes, destination 115 (foundation ensure_dirs diagnostic (0x1500b90))"
+    },
+    {
+     "offset": 718,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base2fu11write_bytes",
+     "target": "0x15024a0",
+     "check": "NOT PROVEN: compiled callee has [51] bytes, destination 561 (Write bytes to a temporary file and move it to the destination (0x15024a0))"
+    },
+    {
+     "offset": 737,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 827,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base2fu11write_typed28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x15058c0",
+     "check": "NOT PROVEN: compiled callee has [182] bytes, destination 185 (exact copy of node115-fp-storage-savep-422f740 (0x422f740); every callee and data referent)"
+    },
+    {
+     "offset": 848,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target": "0x141e264",
+     "check": "compiled callee equals the 21-byte destination outside its operands"
+    },
+    {
+     "offset": 867,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 875,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "_Unwind_Resume",
+     "check": "same import"
+    }
+   ]
+  },
+  {
+   "case": "write_kind",
+   "start": 22041584,
+   "end": 22042809,
+   "symbol": "_ZN4base2fu11write_typed",
+   "source_offset": 6229,
+   "source_body_sha256": "41a5f740927f2666d6134896d0e88d3483a9a7c49aedf8fd316b917236dabc58",
+   "target_body_sha256": "6f2607aa49f7441794d46773ba4bba47b940fdfeb67160585f9af7a66c5b879f",
+   "raw_equal_bytes": 1112,
+   "relocation_bytes": 124,
+   "relocations": [
+    {
+     "offset": 130,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back",
+     "target": "0x5cab560",
+     "check": "compiled callee equals the 1041-byte destination outside its operands"
+    },
+    {
+     "offset": 280,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back",
+     "target": "0x5cab560",
+     "check": "compiled callee equals the 1041-byte destination outside its operands"
+    },
+    {
+     "offset": 375,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:726d70",
+     "target": "0x4659e5",
+     "check": "the node has the same constant b'rmp' there"
+    },
+    {
+     "offset": 385,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3std3ffi6os_str5OsStr20eq_ignore_ascii_case",
+     "target": "0x159fca0",
+     "check": "compiled callee equals the 321-byte destination outside its operands"
+    },
+    {
+     "offset": 448,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "table:461,743,695,719",
+     "target": "0x4656dc",
+     "check": "the node has a jump table with the same 4 cases there"
+    },
+    {
+     "offset": 464,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:6c726368",
+     "target": "0x45a130",
+     "check": "the node has the same constant b'lrch' there"
+    },
+    {
+     "offset": 479,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str",
+     "target": "0x159f520",
+     "check": "NOT PROVEN: compiled callee has [1270] bytes, destination 1184 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E)"
+    },
+    {
+     "offset": 495,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "0x6355830",
+     "check": "registered body node115-native-w3-tls-0315"
+    },
+    {
+     "offset": 543,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:2020",
+     "target": "0x465863",
+     "check": "the node has the same constant b'  ' there"
+    },
+    {
+     "offset": 582,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base5users1c1_74_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$base..users..c..K$GT$9serialize",
+     "target": "0x15a3ac0",
+     "check": "compiled callee equals the 204-byte destination outside its operands"
+    },
+    {
+     "offset": 670,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 686,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base2fu11write_typed28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x1505980",
+     "check": "NOT PROVEN: compiled callee has [198] bytes, destination 198 (exact copy of node115-i3911-ip-config-reader-4773ef0 (0x4773ef0), compiled body from node1)"
+    },
+    {
+     "offset": 698,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:6862",
+     "target": "0x468ada",
+     "check": "the node has the same constant b'hb' there"
+    },
+    {
+     "offset": 713,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str",
+     "target": "0x159f520",
+     "check": "NOT PROVEN: compiled callee has [1270] bytes, destination 1184 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E)"
+    },
+    {
+     "offset": 722,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:68626d",
+     "target": "0x468adc",
+     "check": "the node has the same constant b'hbm' there"
+    },
+    {
+     "offset": 737,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str",
+     "target": "0x159f520",
+     "check": "NOT PROVEN: compiled callee has [1270] bytes, destination 1184 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E)"
+    },
+    {
+     "offset": 746,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:7673",
+     "target": "0x468ad8",
+     "check": "the node has the same constant b'vs' there"
+    },
+    {
+     "offset": 761,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode3str9write_str",
+     "target": "0x159f520",
+     "check": "NOT PROVEN: compiled callee has [1270] bytes, destination 1184 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E)"
+    },
+    {
+     "offset": 848,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back",
+     "target": "0x5cab560",
+     "check": "compiled callee equals the 1041-byte destination outside its operands"
+    },
+    {
+     "offset": 868,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs8_NtCsjrHSEGnQ3l9_3std4pathNtB5_10Components7as_path",
+     "target": "0x5c8e8c0",
+     "check": "compiled callee equals the 598-byte destination outside its operands"
+    },
+    {
+     "offset": 885,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core3str8converts9from_utf8",
+     "target": "0x16815e0",
+     "check": "compiled callee equals the 503-byte destination outside its operands"
+    },
+    {
+     "offset": 922,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base2fu6is_dir",
+     "target": "0x1500a60",
+     "check": "NOT PROVEN: compiled callee has [221] bytes, destination 291 (foundation is_dir (0x1500a60))"
+    },
+    {
+     "offset": 956,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMsF_NtCsjrHSEGnQ3l9_3std2fsNtB5_10DirBuilder7__create",
+     "target": "0x5c8f4c0",
+     "check": "compiled callee equals the 3615-byte destination outside its operands"
+    },
+    {
+     "offset": 972,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base2fu11ensure_dirs28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x1500b90",
+     "check": "NOT PROVEN: compiled callee has [115] bytes, destination 115 (foundation ensure_dirs diagnostic (0x1500b90))"
+    },
+    {
+     "offset": 1002,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base2fu11write_bytes",
+     "target": "0x15024a0",
+     "check": "NOT PROVEN: compiled callee has [51] bytes, destination 561 (Write bytes to a temporary file and move it to the destination (0x15024a0))"
+    },
+    {
+     "offset": 1024,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 1088,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 1134,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base2fu11write_typed28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x15058c0",
+     "check": "NOT PROVEN: compiled callee has [182] bytes, destination 185 (exact copy of node115-fp-storage-savep-422f740 (0x422f740); every callee and data referent)"
+    },
+    {
+     "offset": 1152,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target": "0x141e264",
+     "check": "compiled callee equals the 21-byte destination outside its operands"
+    },
+    {
+     "offset": 1213,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 1221,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "_Unwind_Resume",
+     "check": "same import"
+    }
+   ]
+  },
+  {
+   "case": "kind_json",
+   "start": 22690496,
+   "end": 22690700,
+   "symbol": "_ZN4base5users1c1_74_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$base..users..c..K$GT$9serialize",
+   "source_offset": 7454,
+   "source_body_sha256": "9612e2049f69226343921c4ddd1306789e3883b73d8885c81e889099044380ed",
+   "target_body_sha256": "21a236c717eddda818e563f2ec2273066d35bc4044541d038da2ee836cee169d",
+   "raw_equal_bytes": 172,
+   "relocation_bytes": 32,
+   "relocations": [
+    {
+     "offset": 38,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "table:51,88,65,74",
+     "target": "0x468674",
+     "check": "the node has a jump table with the same 4 cases there"
+    },
+    {
+     "offset": 54,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:6c726368",
+     "target": "0x45a130",
+     "check": "the node has the same constant b'lrch' there"
+    },
+    {
+     "offset": 68,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:6862",
+     "target": "0x468ada",
+     "check": "the node has the same constant b'hb' there"
+    },
+    {
+     "offset": 77,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:68626d",
+     "target": "0x468adc",
+     "check": "the node has the same constant b'hbm' there"
+    },
+    {
+     "offset": 91,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:7673",
+     "target": "0x468ad8",
+     "check": "the node has the same constant b'vs' there"
+    },
+    {
+     "offset": 104,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN10serde_json3ser27format_escaped_str_contents",
+     "target": "0x159cbe0",
+     "check": "compiled callee equals the 552-byte destination outside its operands"
+    },
+    {
+     "offset": 161,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+     "target": "0x14cac50",
+     "check": "compiled callee equals the 142-byte destination outside its operands"
+    },
+    {
+     "offset": 194,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+     "target": "0x14cac50",
+     "check": "compiled callee equals the 142-byte destination outside its operands"
+    }
+   ]
+  },
+  {
+   "case": "tmp_path",
+   "start": 22032272,
+   "end": 22033187,
+   "symbol": "_ZN4base2fu8tmp_path",
+   "source_offset": 7658,
+   "source_body_sha256": "e467280238a43296f6361c9ef07b4ee363f370d72a404aa5d8a57fe2c73478e5",
+   "target_body_sha256": "89b1360e1f484dacf781433abed03f9cfcd27d9dba1ab871a997c72a626a5f3b",
+   "raw_equal_bytes": 800,
+   "relocation_bytes": 116,
+   "relocations": [
+    {
+     "offset": 39,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:746d70",
+     "target": "0x465a0e",
+     "check": "the node has the same constant b'tmp' there"
+    },
+    {
+     "offset": 66,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base13static_config13STATIC_CONFIG",
+     "target": "0x64f06c0",
+     "check": "the static variable named in plan.json"
+    },
+    {
+     "offset": 94,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "_RNvXsq_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt",
+     "target": "0x14fcb40",
+     "check": "compiled callee equals the 20-byte destination outside its operands"
+    },
+    {
+     "offset": 119,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt",
+     "target": "0x15ebba0",
+     "check": "compiled callee equals the 19-byte destination outside its operands"
+    },
+    {
+     "offset": 149,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:c0012fc0012fc000",
+     "target": "0x440e47",
+     "check": "the node has the same constant b'\\xc0\\x01/\\xc0\\x01/\\xc0\\x00' there"
+    },
+    {
+     "offset": 165,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+     "target": "0x141e3a0",
+     "check": "compiled callee equals the 408-byte destination outside its operands"
+    },
+    {
+     "offset": 251,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back",
+     "target": "0x5cab560",
+     "check": "compiled callee equals the 1041-byte destination outside its operands"
+    },
+    {
+     "offset": 273,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs8_NtCsjrHSEGnQ3l9_3std4pathNtB5_10Components7as_path",
+     "target": "0x5c8e8c0",
+     "check": "compiled callee equals the 598-byte destination outside its operands"
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core3str8converts9from_utf8",
+     "target": "0x16815e0",
+     "check": "compiled callee equals the 503-byte destination outside its operands"
+    },
+    {
+     "offset": 331,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base2fu6is_dir",
+     "target": "0x1500a60",
+     "check": "NOT PROVEN: compiled callee has [221] bytes, destination 291 (foundation is_dir (0x1500a60))"
+    },
+    {
+     "offset": 369,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMsF_NtCsjrHSEGnQ3l9_3std2fsNtB5_10DirBuilder7__create",
+     "target": "0x5c8f4c0",
+     "check": "compiled callee equals the 3615-byte destination outside its operands"
+    },
+    {
+     "offset": 391,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base2fu11ensure_dirs28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x1500b90",
+     "check": "NOT PROVEN: compiled callee has [115] bytes, destination 115 (foundation ensure_dirs diagnostic (0x1500b90))"
+    },
+    {
+     "offset": 416,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "const:052f746d702fc000",
+     "target": "0x438859",
+     "check": "the node has the same constant b'\\x05/tmp/\\xc0\\x00' there"
+    },
+    {
+     "offset": 437,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+     "target": "0x141e3a0",
+     "check": "compiled callee equals the 408-byte destination outside its operands"
+    },
+    {
+     "offset": 510,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back",
+     "target": "0x5cab560",
+     "check": "compiled callee equals the 1041-byte destination outside its operands"
+    },
+    {
+     "offset": 532,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs8_NtCsjrHSEGnQ3l9_3std4pathNtB5_10Components7as_path",
+     "target": "0x5c8e8c0",
+     "check": "compiled callee equals the 598-byte destination outside its operands"
+    },
+    {
+     "offset": 551,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core3str8converts9from_utf8",
+     "target": "0x16815e0",
+     "check": "compiled callee equals the 503-byte destination outside its operands"
+    },
+    {
+     "offset": 590,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base2fu6is_dir",
+     "target": "0x1500a60",
+     "check": "NOT PROVEN: compiled callee has [221] bytes, destination 291 (foundation is_dir (0x1500a60))"
+    },
+    {
+     "offset": 624,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMsF_NtCsjrHSEGnQ3l9_3std2fsNtB5_10DirBuilder7__create",
+     "target": "0x5c8f4c0",
+     "check": "compiled callee equals the 3615-byte destination outside its operands"
+    },
+    {
+     "offset": 642,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base2fu11ensure_dirs28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x1500b90",
+     "check": "NOT PROVEN: compiled callee has [115] bytes, destination 115 (foundation ensure_dirs diagnostic (0x1500b90))"
+    },
+    {
+     "offset": 669,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 761,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 804,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "vtable:0 8 8 &_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$ &_ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$",
+     "target": "0x63fc070",
+     "check": "the node has the same vtable words there, and 2 of 2 functions are equal outside their operands"
+    },
+    {
+     "offset": 811,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20",
+     "target": "0x63fc008",
+     "check": "the node has the same panic location there"
+    },
+    {
+     "offset": 827,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+     "target": "0x5c87d50",
+     "check": "compiled callee equals the 540-byte destination outside its operands"
+    },
+    {
+     "offset": 859,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 877,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target": "0x1680cab",
+     "check": "compiled callee equals the 20-byte destination outside its operands"
+    },
+    {
+     "offset": 903,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "check": "registered body node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 911,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "_Unwind_Resume",
+     "check": "same import"
+    }
+   ]
+  }
+ ]
+}
