@@ -337,6 +337,55 @@ def test_reloads_next_node_after_callee_call():
     assert visited == ["a", "c"]
 
 
+
+
+import unittest as _unittest_1515
+def _pinned_constants_refused_1515():
+    # MASK rebound moved the qword width of both callee components and
+    # both running sums; the name deleted crashed raw.
+    import list_scaled_pair_sum_115 as mod
+    names = ('MASK')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            (lambda h: (setattr(h, 'first', mod.ListNode('a', h)), mod.list_scaled_pair_sum(h, lambda p, a, b: (60, 20), 1, 2))[1])(mod.ListHeader())
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.MASK = 0
+        try:
+            refused()
+        finally:
+            mod.MASK = saved['MASK']
+        del mod.MASK
+        try:
+            refused()
+        finally:
+            mod.MASK = saved['MASK']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    header = mod.ListHeader()
+    header.first = mod.ListNode('a', header)
+    assert mod.list_scaled_pair_sum(
+        header, lambda p, a, b: (60, 20), 1, 2) == (60, 20)
+    assert mod.list_scaled_pair_sum(
+        mod.ListHeader(), lambda p, a, b: (60, 20),
+        1, 2) == (0, 0)
+
+
+class PinnedConstantsRefused1515(_unittest_1515.TestCase):
+    def test_pinned_constants_refused_1515(self):
+        _pinned_constants_refused_1515()
+
 if __name__ == "__main__":
     _run()
 
