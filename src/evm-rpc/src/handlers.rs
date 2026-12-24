@@ -435,10 +435,21 @@ impl InMemoryEvmRpcBackend {
         // placeholder locators filter the log out of its own block and report
         // stale fields (issue #18842). The scan still lets the block header's
         // hash and timestamp win.
+        // Re-inserting under a different block leaves a hole in the old
+        // block's logIndex sequence; capture it so both blocks restamp.
+        let previous_block = self
+            .receipts
+            .get(&receipt.tx_hash)
+            .map(|r| r.block_number)
+            .filter(|b| *b != receipt.block_number);
         let first_log_index = self
             .receipts
             .values()
-            .filter(|r| r.block_number == receipt.block_number && r.tx_index < receipt.tx_index)
+            .filter(|r| {
+                r.tx_hash != receipt.tx_hash
+                    && r.block_number == receipt.block_number
+                    && r.tx_index < receipt.tx_index
+            })
             .fold(0u64, |sum, r| sum.saturating_add(r.logs.len() as u64));
         let timestamp = self.blocks_by_number.get(&receipt.block_number).map(|b| b.timestamp);
         // Re-inserting a receipt replaces its scanned copies instead of
@@ -461,26 +472,30 @@ impl InMemoryEvmRpcBackend {
         self.receipts.insert(receipt.tx_hash, receipt);
         // Receipts can land out of tx order: restamp the whole block so
         // every scanned log keeps its block-global logIndex (tx 1 inserted
-        // before tx 0 must not leave both starting at 0).
-        let mut first_by_tx: BTreeMap<[u8; 32], u64> = BTreeMap::new();
-        let mut block_receipts: Vec<&RpcReceipt> = self
-            .receipts
-            .values()
-            .filter(|r| r.block_number == block_number)
-            .collect();
-        block_receipts.sort_by_key(|r| r.tx_index);
-        let mut next = 0u64;
-        for r in block_receipts {
-            first_by_tx.insert(r.tx_hash, next);
-            next = next.saturating_add(r.logs.len() as u64);
-        }
-        let mut offset_by_tx: BTreeMap<[u8; 32], u64> = BTreeMap::new();
-        for log in self.logs.iter_mut().filter(|log| log.block_number == block_number) {
-            let Some(tx_hash) = log.tx_hash else { continue };
-            let Some(first) = first_by_tx.get(&tx_hash) else { continue };
-            let offset = offset_by_tx.entry(tx_hash).or_insert(0);
-            log.log_index = first.saturating_add(*offset);
-            *offset = offset.saturating_add(1);
+        // before tx 0 must not leave both starting at 0). A receipt moved
+        // to another block also restamps its previous block, whose remaining
+        // logs would otherwise keep a hole at the moved receipt's indices.
+        for restamp_block in std::iter::once(block_number).chain(previous_block) {
+            let mut first_by_tx: BTreeMap<[u8; 32], u64> = BTreeMap::new();
+            let mut block_receipts: Vec<&RpcReceipt> = self
+                .receipts
+                .values()
+                .filter(|r| r.block_number == restamp_block)
+                .collect();
+            block_receipts.sort_by_key(|r| r.tx_index);
+            let mut next = 0u64;
+            for r in block_receipts {
+                first_by_tx.insert(r.tx_hash, next);
+                next = next.saturating_add(r.logs.len() as u64);
+            }
+            let mut offset_by_tx: BTreeMap<[u8; 32], u64> = BTreeMap::new();
+            for log in self.logs.iter_mut().filter(|log| log.block_number == restamp_block) {
+                let Some(tx_hash) = log.tx_hash else { continue };
+                let Some(first) = first_by_tx.get(&tx_hash) else { continue };
+                let offset = offset_by_tx.entry(tx_hash).or_insert(0);
+                log.log_index = first.saturating_add(*offset);
+                *offset = offset.saturating_add(1);
+            }
         }
     }
 
