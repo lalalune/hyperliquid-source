@@ -102,7 +102,75 @@ SLOT_CALLS = (  # (site, slot): call [rip+disp32]
 OK_TAG_CHECKS = (0x5390247, 0x539b067, 0x28d0cca)   # cmp eax, 0x1a2
 
 
+
+def _pinned(name, expected):
+    # BUILDER 0x53779c0 is the quorum entry
+    # builder, EXTRACT 0x51515f0 its caller,
+    # INSERT 0x5afa5d0 the prune caller, PRUNE
+    # 0x5376540, DELAY_SLOT/DELAY_FN the store-
+    # delay slot and its relocation, FIXED the
+    # pinned instruction bytes, SLOT_CALLS the
+    # delay slot call sites and OK_TAG_CHECKS
+    # the 0x1a2 tag checks bind() verifies (the
+    # FIXED table is read-only, its name was not):
+    # rebound or deleted, the fixed-byte, slot-
+    # call or tag checks were skipped, another
+    # routine was censused, or another delay
+    # source was spelled in the evidence.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('BUILDER', 0x53779c0)
+    _pinned('EXTRACT', 0x51515f0)
+    _pinned('INSERT', 0x5afa5d0)
+    _pinned('PRUNE', 0x5376540)
+    _pinned('DELAY_SLOT', 0x64e6ae8)
+    _pinned('DELAY_FN', 0x421e630)
+    _pinned('FIXED', MappingProxyType({87521769: '488b5e18',
+ 87521776: '48f7d8',
+ 87521779: '0f817e000000',
+ 87521802: '410fb7b77a030000',
+ 87521848: '493b54cf10',
+ 87521901: '4d8bbccf80030000',
+ 87521966: '488d0c92',
+ 87521970: '48c1e104',
+ 87521978: '4983c708',
+ 87521982: '41807f2000',
+ 87521987: '0f85e6000000',
+ 87522042: '488db0c0020000',
+ 87522049: '440fb7a02a040000',
+ 87522105: 'ba20000000',
+ 87522192: '488b84e830040000',
+ 87522292: '488d0c52',
+ 87522296: '48c1e105',
+ 87522304: '4983c720',
+ 87522363: '48b80000000000000080',
+ 87522373: '48ffc0',
+ 87522669: '410f1006',
+ 87522673: '410f104e10',
+ 87522678: '410f114c2450',
+ 87522684: '410f11442440',
+ 87522690: '49895c2420',
+ 85269169: '488d7c2418',
+ 85269174: '488b542410',
+ 85269184: '498d4701',
+ 85269188: '4839442418',
+ 95396366: '482de8030000',
+ 95397633: '4981ed50c30000',
+ 87622226: 'f30f7e842438010000',
+ 87622235: '66410fd685203e0000',
+ 87666802: 'f30f7e842438010000',
+ 87666811: '66410fd68590490000',
+ 42798293: 'f30f7e842438010000',
+ 42798302: '66410fd68424203e0000'}))
+    _pinned('SLOT_CALLS', ((0x5390239, 0x64e6ae8), (0x539b059, 0x64e6ae8), (0x28d0cbc, 0x64e6ae8)))
+    _pinned('OK_TAG_CHECKS', (0x5390247, 0x539b067, 0x28d0cca))
+
+
 def bind(data, fdes):
+    _pinned_constants()
     if type(data) is not bytes:
         raise ValueError('bind requires exact bytes data')
     # Every FDE record is an exact start/end record, checked up front:
