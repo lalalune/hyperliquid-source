@@ -115,6 +115,21 @@ class VerifyImportsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify_imports.verify(self.root)
 
+    def test_hardlinked_duplicate_import_rejected(self):
+        # Two entries, two paths, one inode: both hash the same bytes,
+        # so without inode identity the manifest verifies as two
+        # imported files while the second import does not exist.
+        import os
+        good = self.root / 'good.txt'
+        good.write_bytes(b'good')
+        os.link(good, self.root / 'alias.txt')
+        digest = hashlib.sha256(b'good').hexdigest()
+        (self.root / 'provenance/imports.json').write_text(json.dumps(
+            {'files': [{'path': 'good.txt', 'size': 4, 'sha256': digest},
+                       {'path': 'alias.txt', 'size': 4, 'sha256': digest}]}))
+        with self.assertRaisesRegex(ValueError, 'aliases an earlier'):
+            verify_imports.verify(self.root)
+
     def test_duplicate_key_in_sources_rejected(self):
         self.sources.write_text(
             '{"repositories": [{"path": "refs/sub", '
