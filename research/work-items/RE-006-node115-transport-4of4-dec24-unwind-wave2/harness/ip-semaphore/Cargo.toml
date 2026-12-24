@@ -1,0 +1,58 @@
+[workspace]
+
+[package]
+name = "ip-semaphore-constructor"
+edition = "2024"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[features]
+default = ["tokio-permits"]
+tokio-permits = []
+
+[dependencies]
+observer-layout = { path = "../../../../../research/work-items/RE-012-node115-ip-semaphore-constructor/observer-layout" }
+rand = "=0.8.5"
+rayon-core = "=1.12.1"
+tokio = { version = "=1.52.3", features = ["sync", "parking_lot"] }
+parking_lot = "=0.12.3"
+node115-base = { path = "../../../../../src/node115-base" }
+chrono = { path = "../../../../../src/node115-base/vendor/chrono-0.4.38", default-features = false, features = ["now"] }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(node115_observer_layout)"] }
+
+[[bin]]
+name = "ip-semaphore-constructor"
+path = "../../../../../research/work-items/RE-012-node115-ip-semaphore-constructor/src/main.rs"
+
+[patch.crates-io]
+cfg-if = { path = "../../../../../src/net-utils/vendor/cfg-if-1.0.5" }
+crossbeam-deque = { path = "../../../../../src/net-utils/vendor/crossbeam-deque-0.8.8" }
+crossbeam-epoch = { path = "../../../../../src/net-utils/vendor/crossbeam-epoch-0.9.21" }
+crossbeam-utils = { path = "../../../../../src/net-utils/vendor/crossbeam-utils-0.8.23" }
+getrandom = { path = "../../../../../src/net-utils/vendor/getrandom-0.2.17" }
+libc = { path = "../../../../../src/net-utils/vendor/libc-0.2.191" }
+lock_api = { path = "../../../../../src/net-utils/vendor/lock_api-0.4.14" }
+parking_lot = { path = "../../../../../src/net-utils/vendor/parking_lot-0.12.3" }
+parking_lot_core = { path = "../../../../../src/net-utils/vendor/parking_lot_core-0.9.12" }
+pin-project-lite = { path = "../../../../../src/net-utils/vendor/pin-project-lite-0.2.19" }
+ppv-lite86 = { path = "../../../../../src/net-utils/vendor/ppv-lite86-0.2.21" }
+rand = { path = "../../../../../src/net-utils/vendor/rand-0.8.5" }
+rand_chacha = { path = "../../../../../src/net-utils/vendor/rand_chacha-0.3.1" }
+rand_core = { path = "../../../../../src/net-utils/vendor/rand_core-0.6.4" }
+rayon-core = { path = "../../../../../src/net-utils/vendor/rayon-core-1.12.1" }
+scopeguard = { path = "../../../../../src/net-utils/vendor/scopeguard-1.2.0" }
+smallvec = { path = "../../../../../src/net-utils/vendor/smallvec-1.16.6" }
+tikv-jemalloc-sys = { path = "../../../../../research/work-items/RE-012-node115-tcp-write-polls/sys" }
+tikv-jemallocator = { path = "../../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+tokio = { path = "../../../../../src/node115-db/vendor/tokio-1.52.3" }
+zerocopy = { path = "../../../../../src/net-utils/vendor/zerocopy-0.8.66" }
+autocfg = { path = "../../../../../src/node-runtime/vendor/autocfg-1.5.1" }
+num-traits = { path = "../../../../../src/node-runtime/vendor/num-traits-0.2.19" }
