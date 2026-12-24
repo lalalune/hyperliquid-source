@@ -32,6 +32,35 @@
    }
   },
   {
+   "id": "node115-fdc-once-vtable-63f8d70",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "label": "dyn FnMut(&OnceState) vtable (null drop, size 8, align 8; call_once shim 0x14c3fc0, call_mut 0x14c1fd0) of a Once initialiser (0x63f8d70)",
+   "section": ".data.rel.ro",
+   "address": 104828272,
+   "size": 40,
+   "target_body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "source": {
+    "path": "research/work-items/RE-001-node115-foundation-once-vtables/vtables.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 40,
+    "body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133"
+   },
+   "source_kind": "rustc 1.95.0 compiled Once::call_once closure vtable (crate in research/work-items/RE-001-node115-foundation-once-vtables/crate); both method words are zero-filled R_X86_64_RELATIVE slots whose addends come from the #115 .rela.dyn",
+   "boundary_basis": "Complete dyn FnMut(&OnceState) vtable: null drop, size, align, call_once shim and call_mut, each slot the start of a registered code window naming Once or FnOnce",
+   "evidence": "research/work-items/RE-001-node115-foundation-once-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-foundation-once-vtables/records.json",
+    "pointer": [
+     "vtables",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
    "id": "node115-fdc-once-vtable-63fc070",
    "target": "node115",
    "component": "foundation",
@@ -55,7 +84,7 @@
     "path": "research/work-items/RE-001-node115-foundation-once-vtables/records.json",
     "pointer": [
      "vtables",
-     1,
+     2,
      "relocations"
     ]
    }
@@ -84,7 +113,36 @@
     "path": "research/work-items/RE-001-node115-foundation-once-vtables/records.json",
     "pointer": [
      "vtables",
-     2,
+     3,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-fdc-once-vtable-63fdb10",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "label": "dyn FnMut(&OnceState) vtable (null drop, size 8, align 8; call_once shim 0x154d1c0, call_mut 0x1543fb0) of a Once initialiser (0x63fdb10)",
+   "section": ".data.rel.ro",
+   "address": 104848144,
+   "size": 40,
+   "target_body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "source": {
+    "path": "research/work-items/RE-001-node115-foundation-once-vtables/vtables.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 40,
+    "body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133"
+   },
+   "source_kind": "rustc 1.95.0 compiled Once::call_once closure vtable (crate in research/work-items/RE-001-node115-foundation-once-vtables/crate); both method words are zero-filled R_X86_64_RELATIVE slots whose addends come from the #115 .rela.dyn",
+   "boundary_basis": "Complete dyn FnMut(&OnceState) vtable: null drop, size, align, call_once shim and call_mut, each slot the start of a registered code window naming Once or FnOnce",
+   "evidence": "research/work-items/RE-001-node115-foundation-once-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-foundation-once-vtables/records.json",
+    "pointer": [
+     "vtables",
+     4,
      "relocations"
     ]
    }
@@ -113,7 +171,7 @@
     "path": "research/work-items/RE-001-node115-foundation-once-vtables/records.json",
     "pointer": [
      "vtables",
-     3,
+     5,
      "relocations"
     ]
    }
@@ -142,7 +200,36 @@
     "path": "research/work-items/RE-001-node115-foundation-once-vtables/records.json",
     "pointer": [
      "vtables",
-     4,
+     6,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-fdc-once-vtable-63fdbb0",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "label": "dyn FnMut(&OnceState) vtable (null drop, size 8, align 8; call_once shim 0x154d040, call_mut 0x1543dd0) of a Once initialiser (0x63fdbb0)",
+   "section": ".data.rel.ro",
+   "address": 104848304,
+   "size": 40,
+   "target_body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "source": {
+    "path": "research/work-items/RE-001-node115-foundation-once-vtables/vtables.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 40,
+    "body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133"
+   },
+   "source_kind": "rustc 1.95.0 compiled Once::call_once closure vtable (crate in research/work-items/RE-001-node115-foundation-once-vtables/crate); both method words are zero-filled R_X86_64_RELATIVE slots whose addends come from the #115 .rela.dyn",
+   "boundary_basis": "Complete dyn FnMut(&OnceState) vtable: null drop, size, align, call_once shim and call_mut, each slot the start of a registered code window naming Once or FnOnce",
+   "evidence": "research/work-items/RE-001-node115-foundation-once-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-foundation-once-vtables/records.json",
+    "pointer": [
+     "vtables",
+     7,
      "relocations"
     ]
    }
@@ -171,7 +258,7 @@
     "path": "research/work-items/RE-001-node115-foundation-once-vtables/records.json",
     "pointer": [
      "vtables",
-     5,
+     8,
      "relocations"
     ]
    }
@@ -200,7 +287,7 @@
     "path": "research/work-items/RE-001-node115-foundation-once-vtables/records.json",
     "pointer": [
      "vtables",
-     6,
+     9,
      "relocations"
     ]
    }
@@ -229,7 +316,36 @@
     "path": "research/work-items/RE-001-node115-foundation-once-vtables/records.json",
     "pointer": [
      "vtables",
-     7,
+     10,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-fdc-once-vtable-63fef78",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "label": "dyn FnMut(&OnceState) vtable (null drop, size 8, align 8; call_once shim 0x1588950, call_mut 0x1584b90) of a Once initialiser (0x63fef78)",
+   "section": ".data.rel.ro",
+   "address": 104853368,
+   "size": 40,
+   "target_body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "source": {
+    "path": "research/work-items/RE-001-node115-foundation-once-vtables/vtables.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 40,
+    "body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133"
+   },
+   "source_kind": "rustc 1.95.0 compiled Once::call_once closure vtable (crate in research/work-items/RE-001-node115-foundation-once-vtables/crate); both method words are zero-filled R_X86_64_RELATIVE slots whose addends come from the #115 .rela.dyn",
+   "boundary_basis": "Complete dyn FnMut(&OnceState) vtable: null drop, size, align, call_once shim and call_mut, each slot the start of a registered code window naming Once or FnOnce",
+   "evidence": "research/work-items/RE-001-node115-foundation-once-vtables/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-foundation-once-vtables/records.json",
+    "pointer": [
+     "vtables",
+     11,
      "relocations"
     ]
    }
@@ -258,7 +374,7 @@
     "path": "research/work-items/RE-001-node115-foundation-once-vtables/records.json",
     "pointer": [
      "vtables",
-     8,
+     12,
      "relocations"
     ]
    }
@@ -287,7 +403,7 @@
     "path": "research/work-items/RE-001-node115-foundation-once-vtables/records.json",
     "pointer": [
      "vtables",
-     9,
+     13,
      "relocations"
     ]
    }
@@ -316,7 +432,7 @@
     "path": "research/work-items/RE-001-node115-foundation-once-vtables/records.json",
     "pointer": [
      "vtables",
-     10,
+     14,
      "relocations"
     ]
    }
@@ -345,7 +461,7 @@
     "path": "research/work-items/RE-001-node115-foundation-once-vtables/records.json",
     "pointer": [
      "vtables",
-     11,
+     15,
      "relocations"
     ]
    }
@@ -374,7 +490,7 @@
     "path": "research/work-items/RE-001-node115-foundation-once-vtables/records.json",
     "pointer": [
      "vtables",
-     12,
+     16,
      "relocations"
     ]
    }
@@ -403,7 +519,7 @@
     "path": "research/work-items/RE-001-node115-foundation-once-vtables/records.json",
     "pointer": [
      "vtables",
-     13,
+     17,
      "relocations"
     ]
    }
@@ -432,7 +548,7 @@
     "path": "research/work-items/RE-001-node115-foundation-once-vtables/records.json",
     "pointer": [
      "vtables",
-     14,
+     18,
      "relocations"
     ]
    }

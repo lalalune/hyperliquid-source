@@ -14,8 +14,8 @@ ELF, and checks that every slot target is a registered window.
 
 | Measure | Count |
 | --- | ---: |
-| vtables listed and re-derived from the ELF | 649 |
-| relocated slots (drop + methods) | 699 (25 drop, 674 method) |
+| vtables listed and re-derived from the ELF | 652 |
+| relocated slots (drop + methods) | 702 (25 drop, 677 method) |
 | distinct slot targets | 189 |
 | slot targets without a registered window | 0 |
 
@@ -28,7 +28,7 @@ foundation/rust-alloc 1, abci 30, abci/rust-core 6. The abci slots sit in vtable
 They are the `&dyn Expected` vtables of the zero-sized map visitor of RE-002-node115-elf-json-small-map, one per
 instance.
 
-Negative check: all 146 first-party foundation windows that any `.data.rel.ro` relocation points at lie in a listed
+Negative check: all 149 first-party foundation windows that any `.data.rel.ro` relocation points at lie in a listed
 vtable (none is referenced from `.data.rel.ro` outside one).
 
 Open: one function that RE-001-node115-function-owners leads to foundation is a slot target in `.data.rel.ro` and has
@@ -78,3 +78,6 @@ methods), 145 first-party foundation windows referenced, none outside a listed v
 The new drop targets 0x2776be0, 0x4de8a80 (vendored-crates) and 0x5b29190 (rust-core) are registered.
 Second reseed the same day, after main registered 0x15d5b00: 649 vtables, 699 slots, 146 first-party windows, none
 outside a listed vtable, every slot target registered.
+Third reseed the same day, after main registered three `&T` Debug windows (l1map-ref-debug-entries 0x2d49a20,
+0x4d99510, 0x4d9aa20): adds the one-method vtables 0x643ba80, 0x64b6a80 and 0x64bcc60 (size 8, align 8); 652 vtables,
+702 slots, 149 first-party windows, none outside a listed vtable, every slot target registered.

@@ -25,10 +25,10 @@ class FoundationOnceVtables115(unittest.TestCase):
 
     def test_counts(self):
         records = json.loads((PACKET / "records.json").read_text())
-        self.assertEqual(len(records["vtables"]), 15)
+        self.assertEqual(len(records["vtables"]), 19)
         self.assertEqual(records["refused"], [])
         shard = json.loads((ROOT / "research/data-windows/foundation-once-vtables.json").read_text())
-        self.assertEqual(sum(w["size"] for w in shard["data_windows"]), 600)
+        self.assertEqual(sum(w["size"] for w in shard["data_windows"]), 760)
 
     def test_controls(self):
         records = json.loads((PACKET / "records.json").read_text())
