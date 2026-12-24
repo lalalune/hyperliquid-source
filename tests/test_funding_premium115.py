@@ -357,5 +357,68 @@ class Surrogate0445Test(unittest.TestCase):
         self.assertEqual(fp.scale_of(k, -2), 0.01)
         self.assertEqual(fp.one(k, "half"), 0.5)
         self.assertEqual(fp.word(k, "half"), fp.to_bits(0.5))
+
+def _pinned_constants_refused_1215():
+    # MASK rebound truncated f64 patterns and hashes,
+    # PREMIUM/RATE_BODY/HASH/FIND/IMPACT rebound attested other bodies,
+    # SLOT_*/LOC_* rebound moved panic/once sites, layout offsets
+    # rebound read other metadata fields, CONSTANTS/VARIANTS rebound
+    # changed the pool and wrong readings, SHA256 rebound moved the
+    # identity; any name deleted crashed raw or passed unchecked.
+    import funding_premium115 as mod
+    names = ('SHA256', 'MASK', 'SIGN', 'STACK_MARK', 'STACK_TOP',
+             'STACK_SIZE', 'HEAP_BASE', 'HEAP_SIZE', 'RETURN_SENTINEL',
+             'POISON', 'STEP_LIMIT', 'MUTANT_STEP_LIMIT', 'GROUP1',
+             'SHIFTS', 'PREMIUM', 'RATE_BODY', 'HASH', 'FIND', 'IMPACT',
+             'SLOT_LOCAL', 'SLOT_DECIMALS', 'SLOT_BOUNDS', 'SLOT_ONCE',
+             'LOC_LOCAL', 'LOC_DECIMALS', 'LOC_BOUNDS', 'ONCE_WORD',
+             'ONCE_CLOSURE_A', 'ONCE_CLOSURE_B', 'ONCE_CLOSURE_C',
+             'MARK_BASE', 'OUT', 'OUT_SENTINEL', 'BOOK', 'SELF',
+             'SELF_SIZE', 'META', 'META_SIZE', 'ROWS', 'ARENA', 'USED',
+             'SIDE_FIRST', 'SIDE_SECOND', 'T_ENTRIES', 'T_COUNT',
+             'T_HASH_A', 'T_HASH_B', 'T_DEFAULT', 'T_ROOT', 'T_HEIGHT',
+             'T_FLAG', 'M_ROWS', 'M_COUNT', 'M_DEX', 'ROW_STRIDE',
+             'ROW_DECIMALS', 'CONSTANTS', 'VARIANTS', 'U64_SPECIAL')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.to_float(0x3FF0000000000000)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.VARIANTS = ()
+        try:
+            refused()
+        finally:
+            mod.VARIANTS = saved['VARIANTS']
+        del mod.MASK
+        try:
+            refused()
+        finally:
+            mod.MASK = saved['MASK']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.to_float(0x3FF0000000000000) == 1.0
+    assert mod.to_bits(1.0) == 0x3FF0000000000000
+    assert mod.hash_of(0) == 0x1234
+    assert mod.clamp_value(2.0, 0.0, 1.0, False) == 1.0
+    assert mod.clamp_value(-1.0, 0.0, 1.0, False) == 0.0
+    assert mod.PREMIUM == 0x44d9060
+    assert mod.ROW_DECIMALS == 29
+
+
+class PinnedConstantsRefused1215(unittest.TestCase):
+    def test_pinned_constants_refused_1215(self):
+        _pinned_constants_refused_1215()
+
 if __name__ == "__main__":
     unittest.main()
