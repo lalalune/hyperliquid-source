@@ -154,6 +154,24 @@ Inferences and unknowns:
   (risk, or `sysroot:core` / the serde crate as the owners table does) and a review of the 85 registered-only first-party
   windows. Gate effect: none.
 
+## Unwind records of the risk windows (2026-12-24)
+
+[unwind_gap.py](unwind_gap.py) lists the relocation-qualified risk code windows that have no registered
+.eh_frame record in RE-002-node115-unwind-data-windows, with the result of RE-002-node115-unwind-comparison
+for each. Snapshot at main 4db30b8bc9 ([unwind_gap.tsv](unwind_gap.tsv), [offline.log](offline.log)):
+
+| | Windows | Bytes |
+|---|---:|---:|
+| Risk windows with a registered FDE | 475 (474 first-party, 1 dependency) | |
+| Without one | 631 (466 first-party, 165 dependency) | 790,002 |
+| of which never in the unwind comparison | 527 | |
+| of which compared equal, harness not extracted yet | 99 | |
+| of which differing only in padding | 5 | |
+
+Observation only: no window is added and no gate changes. The identity gate needs these records. Most of the 527
+were registered after the unwind comparison ran, so the comparison has to be rerun over their harnesses first;
+the 99 equal ones only need the extraction step of RE-002 #11364.
+
 ## Next
 
 Settle the 85 registered-only first-party windows (start with the 35 that RE-001 owns elsewhere), then settle the

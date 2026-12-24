@@ -106,3 +106,17 @@ denominator ingredients (set, current state or kind, functions, bytes):
   B leads: called only by confirmed risk code, first-party 76 100732
   C registry claims: risk label only, first-party 89 49470
   A 752; A+B 828; A+B+C 917 functions
+
+== 2026-12-24 unwind gap, catalogue at 4db30b8bc9
+$ python3 unwind_gap.py --write
+risk relocation-qualified windows with a registered FDE: {'first-party': 474, 'dependency': 1}
+without one: 631 windows, 790002 bytes
+  by kind: {'first-party': 466, 'dependency': 165}
+  by unwind comparison result: {'not-compared': 527, 'equal': 99, 'padding': 5}
+PASS
+$ python3 unwind_gap.py --check
+risk relocation-qualified windows with a registered FDE: {'first-party': 474, 'dependency': 1}
+without one: 631 windows, 790002 bytes
+  by kind: {'first-party': 466, 'dependency': 165}
+  by unwind comparison result: {'not-compared': 527, 'equal': 99, 'padding': 5}
+PASS
