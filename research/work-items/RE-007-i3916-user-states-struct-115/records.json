@@ -1,0 +1,166 @@
+{
+  "functions": {
+    "0x37c3750": {
+      "end": "0x37c3960",
+      "sha256": "19d77a2031b8c7f0dde83c4233f8c4cbc16b394e8f4c2e039bcd974f46a07f4d"
+    },
+    "0x37c5980": {
+      "end": "0x37c5b96",
+      "sha256": "e2ed1ab052d09db9ea6bbc23934758ac2026e242883c5018e3de5fa98a901821"
+    },
+    "0x3c6e260": {
+      "end": "0x3c6e33a",
+      "sha256": "3f6462e5bf9a7264464241089a77c1c66509594e07a0fbd7f0b1661c19a1c329"
+    },
+    "0x4152580": {
+      "end": "0x4152834",
+      "sha256": "05a217e9511e3c93ed14539d3ca166e45aa5724c6e99dea2282918ce8361d34e"
+    },
+    "0x418c070": {
+      "end": "0x418c38f",
+      "sha256": "9b3bbdceedeb29f0bf1a3b89d411ccc3210972f1cae777665d40d03d34aca366"
+    },
+    "0x4199740": {
+      "end": "0x41997b0",
+      "sha256": "b2dcb2a2216a7fb51e061b35d4b4bdaef4c436fe08e0651b3c7bfe601cad0890"
+    },
+    "0x41c02e0": {
+      "end": "0x41c04f8",
+      "sha256": "bf737940cbc21659dd4b8e7c2042c2abc24e0c81e108156d59c7a09974cb27a9"
+    },
+    "0x44f84f0": {
+      "end": "0x44f85ad",
+      "sha256": "75bbd431ed2e87f08c84a67afb5293bc6c287a04e59b48cb57984c8afe9c4fc2"
+    }
+  },
+  "mutations": [
+    {
+      "at": "0x44814ba",
+      "change": "map header of six fields 0x86 -> 0x85",
+      "original": 134,
+      "outcome": "changed",
+      "replacement": 133
+    },
+    {
+      "at": "0x44814d1",
+      "change": "list header of six fields 0x96 -> 0x95",
+      "original": 150,
+      "outcome": "changed",
+      "replacement": 149
+    },
+    {
+      "at": "0x44814f7",
+      "change": "length byte of the name `user_to_state` 0xad -> 0xac",
+      "original": 173,
+      "outcome": "changed",
+      "replacement": 172
+    },
+    {
+      "at": "0x4481558",
+      "change": "mov edx,20 -> 19: length of the name `users_with_positions`",
+      "original": 20,
+      "outcome": "changed",
+      "replacement": 19
+    },
+    {
+      "at": "0x4481571",
+      "change": "lea rdx,[r15+0x110] -> +0x128: which set is written second",
+      "original": 16,
+      "outcome": "changed",
+      "replacement": 40
+    },
+    {
+      "at": "0x4481591",
+      "change": "movzx ebp,byte [r15+0x140] -> +0x141: the flag",
+      "original": 64,
+      "outcome": "changed",
+      "replacement": 65
+    },
+    {
+      "at": "0x44815a4",
+      "change": "mov edx,33 -> 32: length of the name `check_all_users_for_liquidatables`",
+      "original": 33,
+      "outcome": "changed",
+      "replacement": 32
+    },
+    {
+      "at": "0x44815e5",
+      "change": "mov edx,15 -> 14: length of the name `asset_to_oi_szi`",
+      "original": 15,
+      "outcome": "changed",
+      "replacement": 14
+    },
+    {
+      "at": "0x44815fe",
+      "change": "lea rsi,[r15+0xf0] -> +0xa8: which field is written as the open-interest map",
+      "original": 240,
+      "outcome": "stopped: read outside every mapping: 0x8",
+      "replacement": 168
+    },
+    {
+      "at": "0x44816bd",
+      "change": "lea rdx,[r15+0x128] -> +0x110: which set is written last",
+      "original": 40,
+      "outcome": "changed",
+      "replacement": 16
+    },
+    {
+      "at": "0x41525af",
+      "change": "0x4152580: je -> jne: the test for a set without a root",
+      "original": 116,
+      "outcome": "stopped: unmodelled indirect call at 0x37c5b7f",
+      "replacement": 117
+    },
+    {
+      "at": "0x44f8513",
+      "change": "0x44f84f0: length byte of the name `ar` 0xa2 -> 0xa3",
+      "original": 162,
+      "outcome": "changed",
+      "replacement": 163
+    },
+    {
+      "at": "0x44f8529",
+      "change": "0x44f84f0: name `ar` -> `br`",
+      "original": 97,
+      "outcome": "changed",
+      "replacement": 98
+    },
+    {
+      "at": "0x418c08d",
+      "change": "0x418c070: jne -> je: the test of the walk's first word",
+      "original": 117,
+      "outcome": "changed",
+      "replacement": 116
+    },
+    {
+      "at": "0x419975b",
+      "change": "0x4199740: or edi,0xc2 -> 0xc0: the byte a flag is written as",
+      "original": 194,
+      "outcome": "changed",
+      "replacement": 192
+    },
+    {
+      "at": "0x3c6e271",
+      "change": "0x3c6e260: jno -> jo: the test that tells a tree from a ring",
+      "original": 113,
+      "outcome": "stopped: read outside every mapping: 0xc1",
+      "replacement": 112
+    },
+    {
+      "at": "0x41c031f",
+      "change": "0x41c02e0: pair header 0x92 -> 0x93",
+      "original": 146,
+      "outcome": "changed",
+      "replacement": 147
+    }
+  ],
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "steps": 402560,
+  "vectors": 70,
+  "vectors_sha256": "af4539669c2236851d717521fee00a42d12146be41440e211a8358936cf36453",
+  "window": [
+    "0x448144e",
+    "0x44816d9"
+  ],
+  "writer": "0x4481380"
+}
