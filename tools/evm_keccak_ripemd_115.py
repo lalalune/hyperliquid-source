@@ -161,8 +161,379 @@ def fdiv(left, right):
     return left / right
 
 
+def _pinned(name, expected):
+    # M64/M32 are the lane and word widths rol64/rol32/ripemd_f mask to,
+    # MASK the per-width load mask to_float reads, QUIET_BIT/INDEFINITE
+    # the NaN quieting bit and indefinite result, RHO the Keccak rho
+    # rotations, R_LEFT/R_RIGHT/S_LEFT/S_RIGHT/K_LEFT/K_RIGHT the
+    # RIPEMD-160 message orders, rotations and round constants,
+    # RIPEMD_IV the initial state and SHA256 the node #115 digest:
+    # rebound or deleted, rotations, rounds, digests or the identity
+    # gate were substituted silently.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('M64', (1 << 64) - 1)
+    _pinned('M32', (1 << 32) - 1)
+    _pinned('MASK', {1: 255, 2: 65535, 4: 4294967295, 8: 18446744073709551615})
+    _pinned('QUIET_BIT', 0x8000000000000)
+    _pinned('INDEFINITE', 0xfff8000000000000)
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('RHO', (0,
+ 1,
+ 62,
+ 28,
+ 27,
+ 36,
+ 44,
+ 6,
+ 55,
+ 20,
+ 3,
+ 10,
+ 43,
+ 25,
+ 39,
+ 41,
+ 45,
+ 15,
+ 21,
+ 8,
+ 18,
+ 2,
+ 61,
+ 56,
+ 14))
+    _pinned('R_LEFT', (0,
+ 1,
+ 2,
+ 3,
+ 4,
+ 5,
+ 6,
+ 7,
+ 8,
+ 9,
+ 10,
+ 11,
+ 12,
+ 13,
+ 14,
+ 15,
+ 7,
+ 4,
+ 13,
+ 1,
+ 10,
+ 6,
+ 15,
+ 3,
+ 12,
+ 0,
+ 9,
+ 5,
+ 2,
+ 14,
+ 11,
+ 8,
+ 3,
+ 10,
+ 14,
+ 4,
+ 9,
+ 15,
+ 8,
+ 1,
+ 2,
+ 7,
+ 0,
+ 6,
+ 13,
+ 11,
+ 5,
+ 12,
+ 1,
+ 9,
+ 11,
+ 10,
+ 0,
+ 8,
+ 12,
+ 4,
+ 13,
+ 3,
+ 7,
+ 15,
+ 14,
+ 5,
+ 6,
+ 2,
+ 4,
+ 0,
+ 5,
+ 9,
+ 7,
+ 12,
+ 2,
+ 10,
+ 14,
+ 1,
+ 3,
+ 8,
+ 11,
+ 6,
+ 15,
+ 13))
+    _pinned('R_RIGHT', (5,
+ 14,
+ 7,
+ 0,
+ 9,
+ 2,
+ 11,
+ 4,
+ 13,
+ 6,
+ 15,
+ 8,
+ 1,
+ 10,
+ 3,
+ 12,
+ 6,
+ 11,
+ 3,
+ 7,
+ 0,
+ 13,
+ 5,
+ 10,
+ 14,
+ 15,
+ 8,
+ 12,
+ 4,
+ 9,
+ 1,
+ 2,
+ 15,
+ 5,
+ 1,
+ 3,
+ 7,
+ 14,
+ 6,
+ 9,
+ 11,
+ 8,
+ 12,
+ 2,
+ 10,
+ 0,
+ 4,
+ 13,
+ 8,
+ 6,
+ 4,
+ 1,
+ 3,
+ 11,
+ 15,
+ 0,
+ 5,
+ 12,
+ 2,
+ 13,
+ 9,
+ 7,
+ 10,
+ 14,
+ 12,
+ 15,
+ 10,
+ 4,
+ 1,
+ 5,
+ 8,
+ 7,
+ 6,
+ 2,
+ 13,
+ 14,
+ 0,
+ 3,
+ 9,
+ 11))
+    _pinned('S_LEFT', (11,
+ 14,
+ 15,
+ 12,
+ 5,
+ 8,
+ 7,
+ 9,
+ 11,
+ 13,
+ 14,
+ 15,
+ 6,
+ 7,
+ 9,
+ 8,
+ 7,
+ 6,
+ 8,
+ 13,
+ 11,
+ 9,
+ 7,
+ 15,
+ 7,
+ 12,
+ 15,
+ 9,
+ 11,
+ 7,
+ 13,
+ 12,
+ 11,
+ 13,
+ 6,
+ 7,
+ 14,
+ 9,
+ 13,
+ 15,
+ 14,
+ 8,
+ 13,
+ 6,
+ 5,
+ 12,
+ 7,
+ 5,
+ 11,
+ 12,
+ 14,
+ 15,
+ 14,
+ 15,
+ 9,
+ 8,
+ 9,
+ 14,
+ 5,
+ 6,
+ 8,
+ 6,
+ 5,
+ 12,
+ 9,
+ 15,
+ 5,
+ 11,
+ 6,
+ 8,
+ 13,
+ 12,
+ 5,
+ 12,
+ 13,
+ 14,
+ 11,
+ 8,
+ 5,
+ 6))
+    _pinned('S_RIGHT', (8,
+ 9,
+ 9,
+ 11,
+ 13,
+ 15,
+ 15,
+ 5,
+ 7,
+ 7,
+ 8,
+ 11,
+ 14,
+ 14,
+ 12,
+ 6,
+ 9,
+ 13,
+ 15,
+ 7,
+ 12,
+ 8,
+ 9,
+ 11,
+ 7,
+ 7,
+ 12,
+ 7,
+ 6,
+ 15,
+ 13,
+ 11,
+ 9,
+ 7,
+ 15,
+ 11,
+ 8,
+ 6,
+ 6,
+ 14,
+ 12,
+ 13,
+ 5,
+ 14,
+ 13,
+ 13,
+ 7,
+ 5,
+ 15,
+ 5,
+ 8,
+ 11,
+ 14,
+ 14,
+ 6,
+ 14,
+ 6,
+ 9,
+ 12,
+ 9,
+ 12,
+ 5,
+ 15,
+ 8,
+ 8,
+ 5,
+ 12,
+ 9,
+ 12,
+ 5,
+ 14,
+ 6,
+ 8,
+ 13,
+ 6,
+ 5,
+ 15,
+ 13,
+ 11,
+ 11))
+    _pinned('K_LEFT', (0, 1518500249, 1859775393, 2400959708, 2840853838))
+    _pinned('K_RIGHT', (1352829926, 1548603684, 1836072691, 2053994217, 0))
+    _pinned('RIPEMD_IV', (1732584193, 4023233417, 2562383102, 271733878, 3285377520))
+
 def sse_arith(op, left_bits, right_bits):
     """Scalar double add/sub/mul/div on raw bits: the first NaN operand wins and is quieted, a fresh NaN is the indefinite value."""
+    _pinned_constants()
     for bits in (left_bits, right_bits):
         if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
             return bits | QUIET_BIT
@@ -179,6 +550,7 @@ def sse_arith(op, left_bits, right_bits):
 
 
 def to_float(bits):
+    _pinned_constants()
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
 
@@ -1343,6 +1715,7 @@ class Panic(Exception):
 
 
 def rol64(value, count):
+    _pinned_constants()
     count %= 64
     return ((value << count) | (value >> (64 - count))) & M64 if count else value
 
@@ -1369,6 +1742,7 @@ class KeccakVariant:
 
 
 def keccak_f(lanes, rc, variant=None):
+    _pinned_constants()
     v = variant or KeccakVariant()
     table = tuple(reversed(rc)) if v.rc_reverse else tuple(rc)
     a = list(lanes)
@@ -1519,11 +1893,13 @@ RIPEMD_IV = (0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0)
 
 
 def rol32(value, count):
+    _pinned_constants()
     count %= 32
     return ((value << count) | (value >> (32 - count))) & M32 if count else value
 
 
 def ripemd_f(round_index, x, y, z):
+    _pinned_constants()
     if round_index == 0:
         return x ^ y ^ z
     if round_index == 1:
@@ -1556,6 +1932,7 @@ class RipemdVariant:
 
 
 def ripemd_compress(state, block, variant=None):
+    _pinned_constants()
     v = variant or RipemdVariant()
     x = struct.unpack("<16I", bytes(block))
     h = list(state)
@@ -1578,6 +1955,7 @@ def ripemd_compress(state, block, variant=None):
 
 def ripemd160_digest(data, compress):
     """Full RIPEMD-160 over `data`; `compress(state, block)` is either the model or the emulated target."""
+    _pinned_constants()
     padded = bytes(data) + b"\x80" + bytes((55 - len(data)) % 64) + struct.pack("<Q", 8 * len(data))
     state = RIPEMD_IV
     for at in range(0, len(padded), 64):
@@ -2003,6 +2381,7 @@ def out_of_range_controls(binary, rc, machine):
 
 
 def check_binary_digest(digest_hex):
+    _pinned_constants()
     return digest_hex == SHA256
 
 
