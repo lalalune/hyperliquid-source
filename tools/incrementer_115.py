@@ -70,8 +70,24 @@ def _field70(obj):
     return _native(obj[0x70], MASK32, "field +0x70")
 
 
+def _pinned(name, expected):
+    # MASK32 is the dword width of the obj+0x70 field the 0x5d8d0b0 leaf
+    # increments and stores back, and MASK64 the qword width of the
+    # lookup result whose zero test picks the site arm: rebound or
+    # deleted, another field or lookup width passed as the recorded
+    # incrementer.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MASK32', 0xffffffff)
+    _pinned('MASK64', 0xffffffffffffffff)
+
 def increment_field70(obj):
     """Apply the 0x5d8d0b0 leaf to obj; return the new +0x70 value."""
+    _pinned_constants()
     new_value = (_field70(obj) + 1) & MASK32
     obj[0x70] = new_value
     return new_value
@@ -86,6 +102,7 @@ def site_disposition(obj, lookup_result):
     binary stores it at [rbp-0x540] and never reads it again in
     the caller function.
     """
+    _pinned_constants()
     if _native(lookup_result, MASK64, "lookup result") == 0:
         return increment_field70(obj)
     return None
