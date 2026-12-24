@@ -1,0 +1,6 @@
+$ replay.py --verify (first build)
+verified 5 windows 33921 bytes 31821 raw-equal against fresh objects
+$ replay.py --verify (second build, build.sh)
+verified 5 windows 33921 bytes 31821 raw-equal against fresh objects
+$ replay.py --control (unchanged harness of RE-010-i3919-exchange-state-readers, configuration lo10)
+control reproduces 1 of 5 windows: 0x1eba6d0
