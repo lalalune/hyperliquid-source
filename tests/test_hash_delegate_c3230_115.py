@@ -209,5 +209,56 @@ def test_deleted_module_fields_refused():
         finally:
             setattr(m, field, saved)
 
+
+
+import unittest as _unittest_2115
+def _pinned_constants_refused_2115():
+    # PRIME64_1 rebound to 1 changed the accumulator seed and, the
+    # avalanche being bijective, the digest; PRIME_MIX deleted was only
+    # caught mid-hash by the existence check.
+    import hash_delegate_c3230_115 as mod
+    names = ('MASK', 'PRIME64_1', 'PRIME_MIX', 'SECRET',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.hash_delegate(bytes(
+                (i * 31 + 129) & 0xFF
+                for i in range(129)), 0)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.PRIME64_1 = 1
+        try:
+            refused()
+        finally:
+            mod.PRIME64_1 = saved['PRIME64_1']
+        del mod.PRIME_MIX
+        try:
+            refused()
+        finally:
+            mod.PRIME_MIX = saved['PRIME_MIX']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.hash_delegate(bytes(
+        (i * 31 + 129) & 0xFF for i in range(129)),
+        0) == 0x60630E426FCF92D8
+    assert mod.hash_delegate(bytes(129), 0) == \
+        0x292D4384B39D5C58
+
+
+
+class PinnedConstantsRefused2115(_unittest_2115.TestCase):
+    def test_pinned_constants_refused_2115(self):
+        _pinned_constants_refused_2115()
+
 if __name__ == "__main__":
     sys.exit(_run_all())
