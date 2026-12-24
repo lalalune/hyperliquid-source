@@ -597,3 +597,48 @@ impl DisabledState {
         Err(DiagnosticError::Payload(diagnostic))
     }
 }
+
+/// Continuation of NumberStart in an unexpected HIP-3 unit payload.
+/// Even a well-formed magnitude is diagnostic data, never a valid unit.
+#[derive(Debug, PartialEq, Eq)]
+pub enum UnitMagnitude {
+    Eof,
+    InvalidFirstByte,
+    LeadingZero,
+    Short(u64),
+    /// Prefix before the first digit requiring the long-number helper.
+    Long(u64),
+}
+
+/// Start at the byte cursor returned by NumberStart (sign already handled).
+/// A bad first byte is consumed even if it starts a multibyte character.
+pub fn read_unit_magnitude(input: &str, cursor: &mut usize) -> UnitMagnitude {
+    use UnitMagnitude::*;
+    let bytes = input.as_bytes();
+    let Some(&first) = bytes.get(*cursor) else {
+        return Eof;
+    };
+    *cursor += 1;
+    if first == b'0' {
+        return if bytes.get(*cursor).is_some_and(u8::is_ascii_digit) {
+            LeadingZero
+        } else {
+            Short(0)
+        };
+    }
+    if !first.is_ascii_digit() {
+        return InvalidFirstByte;
+    }
+    let mut value = u64::from(first - b'0');
+    while let Some(&digit @ b'0'..=b'9') = bytes.get(*cursor) {
+        let Some(next) = value
+            .checked_mul(10)
+            .and_then(|v| v.checked_add(u64::from(digit - b'0')))
+        else {
+            return Long(value);
+        };
+        value = next;
+        *cursor += 1;
+    }
+    Short(value)
+}
