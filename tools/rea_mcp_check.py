@@ -165,6 +165,22 @@ def main(argv=None):
     expected = load_expected_version(ROOT / 'config/rea.json')
     work = ROOT / 'work/rea-smoke'
     work.mkdir(parents=True, exist_ok=True)
+    # The diagnostics log is truncated before the server launches and
+    # the evidence JSON is written in place afterwards, so every
+    # target must be a plain scratch file: a symlinked or hardlinked
+    # output name (linked to the pinned binary, say) would overwrite
+    # the linked file, and a symlinked output directory escapes the
+    # repository the same way. Refuse before launching anything.
+    if not work.resolve().is_relative_to(Path(ROOT).resolve()):
+        raise RuntimeError(
+            f'REA MCP check output escapes the repository: {work}')
+    for name in ('mcp-stderr.log', 'mcp-handshake.json',
+                 'visor-native-call.json', 'visor-native-evidence.json'):
+        target = work / name
+        if target.is_symlink() or (target.exists() and (
+                not target.is_file() or target.stat().st_nlink != 1)):
+            raise RuntimeError(
+                f'REA MCP check output is not a plain file: {target}')
     with (work / 'mcp-stderr.log').open('wb') as diagnostics:
         launch = [sys.executable, str(ROOT / 'tools/rea.py')]
         if args.native_smoke:
