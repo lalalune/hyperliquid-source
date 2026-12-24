@@ -956,13 +956,132 @@ class Rng:
 # ---------------------------------------------------------------------------------------------------------
 # Reconstruction 1: SipHash-1-3, as a closed form and as the streaming hasher the node keeps in memory
 # ---------------------------------------------------------------------------------------------------------
+def _pinned(name, expected):
+    # SIP_CONST are the SipHash-1-3 initialisation words siphash and
+    # Hasher xor the keys with, EMPTY/DELETED the hashbrown control
+    # bytes probe_find scans for, SHAPES the probe table shapes,
+    # ENTRY_STRIDE the entry row stride, S_H20/S_H16/S_H8/S_WRITE/S_FA/S
+    # _FB/S_UA/S_UB/S_ENTRY/S_INSERT/SUBJECTS/CALLEES/NAMES the
+    # hasher/write/probe/entry bodies,
+    # LOC_BOUNDS_FIND/LOC_BOUNDS_ENTRY/PANIC_SLOTS the bounds-panic
+    # locations, PAD/GROUPS the case plan, U64/I64_MIN/I64_MAX the word
+    # bounds rotl masks to, R/NAMES64/CC/ALU the decoder tables and
+    # SHA256/BINARY the node #115 identity: rebound or deleted, another
+    # hash, probe or entry passed as the recorded ledger maps.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('BINARY', 'artifacts/node/115/hl-node')
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('I64_MIN', -0x8000000000000000)
+    _pinned('I64_MAX', 0x7fffffffffffffff)
+    _pinned('U64', 0xffffffffffffffff)
+    _pinned('PANIC_SLOTS', (105772320, 105772576))
+    _pinned('R', {'rax': 0,
+ 'rcx': 1,
+ 'rdx': 2,
+ 'rbx': 3,
+ 'rsp': 4,
+ 'rbp': 5,
+ 'rsi': 6,
+ 'rdi': 7,
+ 'r8': 8,
+ 'r9': 9,
+ 'r10': 10,
+ 'r11': 11,
+ 'r12': 12,
+ 'r13': 13,
+ 'r14': 14,
+ 'r15': 15})
+    _pinned('NAMES64', ['rax',
+ 'rcx',
+ 'rdx',
+ 'rbx',
+ 'rsp',
+ 'rbp',
+ 'rsi',
+ 'rdi',
+ 'r8',
+ 'r9',
+ 'r10',
+ 'r11',
+ 'r12',
+ 'r13',
+ 'r14',
+ 'r15'])
+    _pinned('CC', ('o',
+ 'no',
+ 'b',
+ 'ae',
+ 'e',
+ 'ne',
+ 'be',
+ 'a',
+ 's',
+ 'ns',
+ 'p',
+ 'np',
+ 'l',
+ 'ge',
+ 'le',
+ 'g'))
+    _pinned('ALU', ('add', 'or', 'adc', 'sbb', 'and', 'sub', 'xor', 'cmp'))
+    _pinned('S_H20', 0x4717440)
+    _pinned('S_H16', 0x47175b0)
+    _pinned('S_H8', 0x47172c0)
+    _pinned('S_WRITE', 0x45927a0)
+    _pinned('S_FA', 0x3ee6280)
+    _pinned('S_FB', 0x3ee69c0)
+    _pinned('S_UA', 0x3ed2180)
+    _pinned('S_UB', 0x3ed2280)
+    _pinned('S_ENTRY', 0x4717c50)
+    _pinned('S_INSERT', 0x3ec8b70)
+    _pinned('SUBJECTS', (74544192, 74544560, 65954432, 65956288, 65872256, 65872512, 74546256))
+    _pinned('CALLEES', (72951712,))
+    _pinned('NAMES', {74544192: 'hash20',
+ 74544560: 'hash16',
+ 74543808: 'hash8',
+ 72951712: 'write',
+ 65954432: 'find_a',
+ 65956288: 'find_b',
+ 65872256: 'has_a',
+ 65872512: 'has_b',
+ 74546256: 'entry'})
+    _pinned('LOC_BOUNDS_FIND', 0x647a850)
+    _pinned('LOC_BOUNDS_ENTRY', 0x6493b60)
+    _pinned('SIP_CONST', (8317987319222330741,
+ 7237128888997146477,
+ 7816392313619706465,
+ 8387220255154660723))
+    _pinned('SHAPES', {65954432: (256, 232, 20),
+ 65956288: (112, 88, 20),
+ 65872256: (24, 8, 8),
+ 65872512: (160, 152, 8)})
+    _pinned('ENTRY_STRIDE', 0x100)
+    _pinned('EMPTY', 0xff)
+    _pinned('DELETED', 0x80)
+    _pinned('PAD', (b'Zahov}\x84\x8b\x92\x99\xa0\xa7\xae\xb5\xbc\xc3\xca\xd1\xd8\xdf'
+ b'\xe6\xed\xf4\xfb\x02\t\x10\x17\x1e%,3:AHOV]dk'))
+    _pinned('GROUPS', (('hash20', 74544192, 3300),
+ ('hash16', 74544560, 1700),
+ ('find_a', 65954432, 1300),
+ ('find_b', 65956288, 1300),
+ ('has_a', 65872256, 1000),
+ ('has_b', 65872512, 1000),
+ ('entry', 74546256, 600)))
+
 def rotl(x, n):
+    _pinned_constants()
     if type(x) is not int or type(n) is not int:
         raise ValueError('rotl requires exact int x/n')
     return (x << n | x >> (64 - n)) & U64
 
 
 def sip_round(v0, v1, v2, v3):
+    _pinned_constants()
     if type(v0) is not int or type(v1) is not int or type(v2) is not int or type(v3) is not int:
         raise ValueError('sip round requires exact int words')
     v0 = (v0 + v1) & U64
@@ -979,6 +1098,7 @@ def sip_round(v0, v1, v2, v3):
 
 
 def siphash(k0, k1, data, c=1, d=3, length_byte=True, swap_keys=False, xor_ff=0xff):
+    _pinned_constants()
     if swap_keys:
         k0, k1 = k1, k0
     v0, v1, v2, v3 = k0 ^ SIP_CONST[0], k1 ^ SIP_CONST[1], k0 ^ SIP_CONST[2], k1 ^ SIP_CONST[3]
@@ -1099,6 +1219,7 @@ class Bounds(Exception):
 def probe_find(tbl, h, nentries, same, tag_bits=7, stride_step=16, first_group_only=False, stats=None,
                bounds_loc=LOC_BOUNDS_FIND):
     """Index of the bucket holding the entry for which `same(entry_index)` holds, or None."""
+    _pinned_constants()
     tag = h >> (64 - tag_bits)
     pos, stride = h & tbl.mask, 0
     for _ in range(tbl.n + 2):
