@@ -1,4 +1,4 @@
-"""Register this packet's window with the standard census tool, then move it to the foundation-p03 shard."""
+"""Register this packet's windows with the standard census tool, then move them to the foundation-p03 shard."""
 import json
 import sys
 from pathlib import Path
@@ -17,7 +17,7 @@ register(HERE)
 registry = json.loads(index.read_bytes())
 assert str(shard.relative_to(ROOT)) in registry['shards']
 rows = [r for r in registry['windows'] if r['id'].startswith(WINDOW_PREFIX)]
-assert len(rows) == 1 and rows[0]['component'] == 'foundation'
+assert len(rows) == 3 and all(r['component'] == 'foundation' for r in rows)
 doc = json.loads(shard.read_bytes())
 doc['windows'] = [w for w in doc['windows'] if not w['id'].startswith(WINDOW_PREFIX)] + rows
 registry['windows'] = [r for r in registry['windows'] if not r['id'].startswith(WINDOW_PREFIX)]

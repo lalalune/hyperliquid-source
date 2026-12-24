@@ -71,7 +71,9 @@ def reference_hash64(data):
     if n <= 16:
         a = r64(0) ^ 0xBE4BA423396CFEB8
         b = r64(n - 8) ^ 0x1CAD21F72C81017C
-        lo, hi = _mum((a + n) & MASK, b)
+        # 0x61c38d3 (mov rcx,rax) precedes 0x61c38d6 (add rsi,rcx):
+        # the multiplicand excludes the length.
+        lo, hi = _mum(a, b)
         return _fin((a + n + b + (lo ^ hi)) & MASK)
     seed = (n * 0x9E3779B185EBCA87) & MASK
     if n > 96:

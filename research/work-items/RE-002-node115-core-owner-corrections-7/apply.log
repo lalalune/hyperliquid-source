@@ -1,0 +1,11 @@
+$ python3 research/work-items/<packet>/verify.py --emit; cmp stdout <packet>/offline.log
+== RE-001-i3929-ring96-owner-layers
+offline.log same
+== RE-001-i3929-row72-owner-switch
+offline.log same
+== RE-001-i3906-paired-map-cleanup
+offline.log same
+$ git status --short (after emit)
+ M research/byte-windows/foundation-paired-map-cleanup.json
+ M research/byte-windows/foundation-ring96-owner-layers.json
+ M research/byte-windows/foundation-row72-owner-switch.json

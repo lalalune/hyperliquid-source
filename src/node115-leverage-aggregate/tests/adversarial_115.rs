@@ -1,11 +1,11 @@
 use node115_leverage_aggregate::{update, Address, Fault, Row, User};
-use std::collections::BTreeMap;
+use node115_leverage_aggregate::RowMap;
 
-fn make_users(addr: Address, asset: u64, row: Row, aggregate: u64) -> BTreeMap<Address, User> {
-    BTreeMap::from([(
+fn make_users(addr: Address, asset: u64, row: Row, aggregate: u64) -> RowMap<Address, User> {
+    RowMap::from([(
         addr,
         User {
-            assets: BTreeMap::from([(asset, row)]),
+            assets: RowMap::from([(asset, row)]),
             aggregate,
         },
     )])

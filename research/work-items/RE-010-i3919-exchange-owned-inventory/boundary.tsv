@@ -1,13 +1,11 @@
 start	end	bytes	owned_callees	location_owners	decision	caller_chain
 0x1c3f8c0	0x1c41368	6824	0x180bc90 0x1910830 0x2b98e20		open	
-0x22330d0	0x2233e96	3526	0x24165b0 0x2416be0		abci	caller chain abci: 0x2b70f50:abci
-0x2306c20	0x2306d0c	236	0x22fc050		open	
 0x262aa00	0x262bb67	4455	0x2c300a0	dex-registry	action-dispatch	caller chain action-dispatch: 0x2bdbaa0:action-dispatch 0x2c18c40:action-dispatch
 0x2703230	0x27039e1	1969	0x2c6a640	assets dex-registry	action-dispatch	caller chain action-dispatch: 0x2e41890:action-dispatch
 0x2703da0	0x27044e2	1858	0x2c6b3b0	assets	action-dispatch	caller chain action-dispatch: 0x2e41890:action-dispatch
 0x28cd7a0	0x28d8ac4	45860	0x2761c40 0x2c56810 0x369a3d0 0x3be5a00	action-wire assets dex-registry	action-wire	specific Locations action-wire
 0x2913750	0x2914169	2585	0x2c59960		open	
-0x2948700	0x29491c7	2759	0x2c543a0 0x2c57090		action-dispatch	caller chain action-dispatch: 0x2bdbaa0:action-dispatch 0x2c0e9a0:action-dispatch
+0x2948700	0x29491c7	2759	0x2becfd0 0x2c543a0 0x2c57090		action-dispatch	caller chain action-dispatch: 0x2bdbaa0:action-dispatch 0x2c0e9a0:action-dispatch
 0x296a390	0x296cf96	11270	0x2c64870	assets	open	
 0x2a84990	0x2a84e5a	1226	0x369b360		open	
 0x2a89500	0x2a8a000	2816	0x36a0d80	assets	open	
@@ -38,34 +36,21 @@ start	end	bytes	owned_callees	location_owners	decision	caller_chain
 0x2c62820	0x2c64862	8258	0x36939f0 0x36945b0 0x369ff10 0x36a0040	assets l1-shared	l1-shared	proved owner (rule 7) component:l1-shared (own-location)
 0x2c65980	0x2c66554	3028	0x2c64870	assets dex-registry	info-api	caller chain info-api: 0x2979170:info-api 0x2c7fd80:info-api
 0x2c6c800	0x2c6d273	2675	0x2a8b400		abci	caller chain abci: 0x22ebc70:abci
-0x2c6e210	0x2c6e7dd	1485	0x2418120 0x26a1db0		open	
 0x2c767d0	0x2c774c0	3312	0x2c37ee0 0x420e470	assets	action-dispatch	caller chain action-dispatch: 0x2399630:action-dispatch 0x23997d0:action-dispatch 0x2399970:action-dispatch 0x2399a10:action-dispatch 0x2668e80:action-dispatch 0x2c048a0:action-dispatch 0x2c0e420:action-dispatch 0x2c15660:action-dispatch 0x2c1bcb0:action-dispatch 0x2c1e920:action-dispatch
 0x2c77bb0	0x2c78633	2691	0x3bf12b0 0x3bf1740		action-dispatch	caller chain action-dispatch: 0x239ac10:action-dispatch 0x2c08f00:action-dispatch
 0x2c80a40	0x2c80fb9	1401	0x2ce5f60		info-api	caller chain info-api: 0x2b91db0:info-api
-0x2c97a00	0x2c98a60	4192	0x2c9de10		open	
 0x2d44b30	0x2d44eea	954	0x2c6eb00		action-dispatch	caller chain action-dispatch: 0x2e41890:action-dispatch
 0x2f0f3b0	0x2f0f93a	1418	0x36a0d80	assets	info-api	caller chain info-api: 0x297a050:info-api 0x2a3c600:info-api
 0x2f14cd0	0x2f151ac	1244	0x2eeda60		dex-registry	caller chain dex-registry: 0x294b8d0:dex-registry
 0x326d210	0x326ecb8	6824	0x2f90a40 0x3098940 0x3659a40		open	
 0x369be70	0x369cc04	3476	0x36945b0 0x36a0040	assets	action-wire	caller chain action-wire: 0x28cd7a0:action-wire 0x538cd30:action-wire 0x5397b50:action-wire
-0x38cf7b0	0x38cf96d	445	0x4665b40		open	
-0x38d01e0	0x38d039d	445	0x4665b40		open	
-0x3b2db30	0x3b3a592	51810	0x39d1b10		action-wire	caller chain action-wire: 0x36b8c90:action-wire 0x36bf4f0:action-wire
-0x3b3a5a0	0x3b49952	62386	0x3a84520		action-wire	caller chain action-wire: 0x36b6980:action-wire 0x36baef0:action-wire 0x36bd1f0:action-wire
-0x3c2be20	0x3c2c2e4	1220	0x420c6c0		abci	caller chain abci: 0x3d364e0:abci 0x3d36b70:abci
-0x3c30a70	0x3c3103d	1485	0x3c2c2f0 0x452a7a0		open	
-0x3d21090	0x3d222bc	4652	0x3d262b0		action-wire	caller chain action-wire: 0x3d17fc0:action-wire
-0x4140b70	0x4141926	3510	0x3c2a3b0 0x3c2b3c0		abci	caller chain abci: 0x3d34340:abci
-0x41674a0	0x4167a41	1441	0x3c0ad30		assets	caller chain assets: 0x3d34a30:assets
 0x448e650	0x448e890	576	0x4491460		open	
 0x44c0660	0x44c1cea	5770	0x4525870		open	
-0x46441c0	0x4644877	1719	0x3c2c2f0		open	
 0x4b7c150	0x4b7dbf8	6824	0x47e3440 0x4b3ae10 0x59fe8f0		open	
 0x50d3530	0x50d3f39	2569	0x55d1ff0		open	
 0x50d3f40	0x50d4949	2569	0x55cfe90		open	
 0x523d6b0	0x523e70c	4188	0x5570660	dex-registry	action-dispatch	caller chain action-dispatch: 0x5508350:action-dispatch 0x55faa80:action-dispatch
 0x523e710	0x523f76c	4188	0x5571e70	dex-registry	action-dispatch	caller chain action-dispatch: 0x54f9050:action-dispatch 0x55f99b0:action-dispatch
-0x52bab90	0x52bba60	3792	0x4d94160 0x4d95590		abci	caller chain abci: 0x5678ae0:abci
 0x52d2da0	0x52d339e	1534	0x4d7a080 0x4d7a250		assets	caller chain assets: 0x4d7a560:assets
 0x5343700	0x534413d	2621	0x5ab80d0		action-dispatch	caller chain action-dispatch: 0x551eda0:action-dispatch 0x55faa80:action-dispatch
 0x538cd30	0x5397b4d	44573	0x369a3d0 0x3be5a00 0x5490540 0x54a8800	action-wire assets dex-registry	action-wire	specific Locations action-wire
@@ -126,12 +111,10 @@ start	end	bytes	owned_callees	location_owners	decision	caller_chain
 0x55e16d0	0x55e3762	8338	0x36939f0 0x36945b0 0x369ff10 0x36a0040	assets l1-shared	l1-shared	proved owner (rule 7) component:l1-shared (own-location)
 0x55e4ad0	0x55e57d0	3328	0x55e3770	assets dex-registry	info-api	caller chain info-api: 0x514d080:info-api
 0x55ea030	0x55f3d4c	40220	0x56410d0		node-runtime	caller chain node-runtime: 0x5a6bfb0:node-runtime
-0x55fe4c0	0x55fea8d	1485	0x4d96340 0x4e44e10		open	
 0x560dd90	0x560eb10	3456	0x420e470 0x5ab80d0	assets	action-dispatch	caller chain action-dispatch: 0x4e2b170:action-dispatch 0x5344df0:action-dispatch 0x5345130:action-dispatch 0x5509b90:action-dispatch 0x550ce10:action-dispatch 0x5537890:action-dispatch 0x5540380:action-dispatch 0x554a140:action-dispatch 0x58c1c80:action-dispatch 0x58c1fc0:action-dispatch
 0x560eb10	0x560f890	3456	0x420e470	assets	action-dispatch	caller chain action-dispatch: 0x4e2b210:action-dispatch 0x5344f90:action-dispatch 0x53451d0:action-dispatch 0x54fd9b0:action-dispatch 0x5519050:action-dispatch 0x5535f80:action-dispatch 0x553b940:action-dispatch 0x55472f0:action-dispatch 0x58c1e20:action-dispatch 0x58c2160:action-dispatch
 0x5610500	0x5610f83	2691	0x3bf12b0 0x3bf1740		action-dispatch	caller chain action-dispatch: 0x551e560:action-dispatch 0x58c2a80:action-dispatch
 0x5610f90	0x5611a13	2691	0x3bf12b0 0x3bf1740		action-dispatch	caller chain action-dispatch: 0x5535070:action-dispatch 0x58c2ba0:action-dispatch
-0x57c9f60	0x57ca54e	1518	0x55e8c30	assets dex-registry risk	action-dispatch	caller chain action-dispatch: 0x54363a0:action-dispatch
 0x5862ea0	0x58636d2	2098	0x55f7090	assets dex-registry	action-dispatch	caller chain action-dispatch: 0x59d68f0:action-dispatch
 0x5864200	0x5864a32	2098	0x55f7e00	assets dex-registry	action-dispatch	caller chain action-dispatch: 0x59d6660:action-dispatch
 0x5864c60	0x5865404	1956	0x55f8b70	assets	action-dispatch	caller chain action-dispatch: 0x59d6660:action-dispatch

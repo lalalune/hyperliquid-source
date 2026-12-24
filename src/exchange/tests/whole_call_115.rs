@@ -960,8 +960,8 @@ impl Replay {
         }
         let mut index = house.funding.leverage_users.clone();
         index.extend(house.margin.leverage_index.clone());
-        for (who, entry) in &index {
-            for r in entry.assets.values() {
+        for (who, entry) in index.by_key() {
+            for (_, r) in entry.assets.by_key() {
                 let [value_bid, value_ask] = r.side_values;
                 let [lots_bid, lots_ask] = r.side_quantities;
                 out.push(format!(

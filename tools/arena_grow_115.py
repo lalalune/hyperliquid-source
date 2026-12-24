@@ -600,7 +600,8 @@ class ArenaGrow:
         finish_index = _sar(_field(self, "finish_node")
                             - _field(self, "map_address"), 3)
         map_size = _field(self, "map_size")
-        if _i64(map_size) - finish_index > 1:
+        # 0x605d13e: cmp $0x1,%r8; jbe -- the slack is unsigned.
+        if _u64(map_size - finish_index) > 1:
             return False
         new_num_nodes = _u64(span_count + 2)
         if _u64(new_num_nodes * 2) < map_size or map_size == 0:
@@ -682,7 +683,10 @@ class ArenaGrow:
                           - _field(self, "start_node"), 3)
         finish_index = _sar(_field(self, "finish_node")
                             - _field(self, "map_address"), 3)
-        slots_after = _i64(_field(self, "map_size")) - finish_index
+        # 0x605d13b..0x605d142: sub %rax,%r8; cmp $0x1,%r8; jbe
+        # 0x605d1a0. The slack is an unsigned qword, so a finish
+        # index past the map size wraps high and skips the growth.
+        slots_after = _u64(_field(self, "map_size") - finish_index)
         if slots_after <= 1:
             slot = self._grow_map(slot, span_count)
         return self._install_chunk(slot)

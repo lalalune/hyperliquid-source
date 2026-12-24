@@ -20,12 +20,12 @@ use std::net::IpAddr;
 use global_constants::ChainName;
 use node115_json_string_scanner::{scan as scan_json_string, Output as ScanOutput};
 
-use crate::request::{parse_info_request_kind, InfoRequestKind, RequestParseError};
+use crate::request::{scan_info_request, InfoRequestKind, RequestParseError};
 use crate::response::vault_summaries::{
     creation_cutoff, write_vault_summaries, VaultRelationship, VaultSummary, VaultSummaryCache,
     VaultSummarySource,
 };
-use crate::response::spot::SpotStateReply;
+use crate::response::spot::{BalanceReply, SpotStateReply};
 use crate::response::spot_meta::SpotMetaSnapshot;
 use crate::response::extended::{
     all_borrow_lend_reserve_states_json, annotation_opt_json, aqav2_interest_history_json,
@@ -334,6 +334,11 @@ pub struct InfoStateSnapshot {
     /// The arm-9 `spotClearinghouseState` value per user; a user without one gets
     /// `{"balances":[]}`.
     pub spot_states: BTreeMap<[u8; 20], SpotStateReply>,
+    /// The balance rows from before the margin calculation (0x296a4c6).
+    /// Supply a row list, even an empty one, whenever those rows differ
+    /// from the corresponding spot_states entry. Otherwise both views
+    /// share its balances. Escrows and account mode are common to both.
+    pub spot_balances_without_margin: BTreeMap<[u8; 20], Vec<BalanceReply>>,
     /// Open orders per user; `openOrders` projects each row to the arm-10 layout (`#115` `0x2f143b0`)
     /// via [`FrontendOpenOrderSnapshot::to_open_order`], and `frontendOpenOrders` emits the full
     /// 16-field arm-12 row (`0x2f15790`).
@@ -412,6 +417,7 @@ impl InfoStateSnapshot {
             clearinghouse_states: BTreeMap::new(),
             asset_positions: BTreeMap::new(),
             spot_states: BTreeMap::new(),
+            spot_balances_without_margin: BTreeMap::new(),
             open_orders: BTreeMap::new(),
             delegator_summaries: BTreeMap::new(),
             max_builder_fees: BTreeMap::new(),
@@ -584,8 +590,9 @@ impl InfoApiServer {
     ) -> InfoHttpResponse {
         self.total_requests = self.total_requests.saturating_add(1);
 
-        let kind = match parse_info_request_kind(body) {
-            Ok(k) => k,
+        let kind = match scan_info_request(body) {
+            Ok((kind, None)) => kind,
+            Ok((_, Some(_))) => return invalid_deserialize_request(),
             Err(err) => {
                 let msg = format_parse_error(&err);
                 return InfoHttpResponse {
@@ -716,15 +723,32 @@ impl InfoApiServer {
                 };
                 // 0x23703e0 scans the table directly, bypassing the summary cache.
                 // The snapshot models well-formed rows with key == vault_address.
-                let rows = self.snapshot.vaults.as_deref().unwrap_or_default();
-                let entries: Vec<LeadingVaultEntry> = rows
-                    .iter()
-                    .filter(|vault| vault.leader == user && !vault.is_closed)
-                    .map(|vault| LeadingVaultEntry {
-                        address: vault.vault_address,
-                        name: vault.name.clone(),
-                    })
-                    .collect();
+                // A cache-only snapshot (`vaults: None`, see the field doc)
+                // supplies the same leader/name/address/is_closed fields in
+                // its precomputed summaries, as `vaultSummaries` already
+                // serves from them; answering `[]` there hid every vault a
+                // cache-only provider supplied.
+                let entries: Vec<LeadingVaultEntry> = match &self.snapshot.vaults {
+                    Some(rows) => rows
+                        .iter()
+                        .filter(|vault| vault.leader == user && !vault.is_closed)
+                        .map(|vault| LeadingVaultEntry {
+                            address: vault.vault_address,
+                            name: vault.name.clone(),
+                        })
+                        .collect(),
+                    None => self
+                        .snapshot
+                        .vault_cache
+                        .summaries()
+                        .iter()
+                        .filter(|vault| vault.leader == user && !vault.is_closed)
+                        .map(|vault| LeadingVaultEntry {
+                            address: vault.vault_address,
+                            name: vault.name.clone(),
+                        })
+                        .collect(),
+                };
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
                     body: leading_vaults_json(&entries),
@@ -828,14 +852,26 @@ impl InfoApiServer {
                     Ok(u) => u,
                     Err(resp) => return resp,
                 };
-                if let Err(resp) = extract_optional_bool_field(body, "ignorePortfolioMargin") {
-                    return resp;
-                }
-                let body = self
-                    .snapshot
-                    .spot_states
-                    .get(&user)
-                    .map_or_else(|| SpotStateReply::default().to_json(), SpotStateReply::to_json);
+                // Omitted is false (0x1fbf3da). Present must be a boolean,
+                // so null is refused (0x1fbf1bb).
+                let ignore = match extract_optional_bool_field(body, "ignorePortfolioMargin") {
+                    Ok(flag) => flag.unwrap_or(false),
+                    Err(resp) => return resp,
+                };
+                // At 0x296a535 the flag bypasses the calculation, even for a
+                // portfolio margin account. The mode is still emitted at 0x296aa62.
+                let body = match self.snapshot.spot_states.get(&user) {
+                    None => SpotStateReply::default().to_json(),
+                    Some(state) if ignore => {
+                        let balances = self
+                            .snapshot
+                            .spot_balances_without_margin
+                            .get(&user)
+                            .unwrap_or(&state.balances);
+                        state.to_json_for_query(Some(balances))
+                    }
+                    Some(state) => state.to_json(),
+                };
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
                     body,
@@ -1218,6 +1254,15 @@ impl InfoApiServer {
                     Ok(dex) => dex,
                     Err(resp) => return resp,
                 };
+                // The registry lookup refuses an unknown or over-long
+                // name (0x156/0x158) before the limits are read, as in
+                // `meta`/`marginTable` above and the hl-node
+                // `refused_writers` gate: answering 200 `null` (or a
+                // stored row for an unregistered name) served a query
+                // #115 answers 500 `null`.
+                if dex_name_refused(&self.snapshot.perp_dexs, &dex) {
+                    return InfoHttpResponse::service_error();
+                }
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
                     body: perp_dex_limits_json(self.snapshot.perp_dex_limits.get(&dex)),
@@ -1266,6 +1311,12 @@ impl InfoApiServer {
                     Ok(dex) => dex,
                     Err(resp) => return resp,
                 };
+                // Same registry refusal as `perpDexLimits` above: an
+                // unknown or over-long name is 500 `null`, not the
+                // default status of a DEX that does not exist.
+                if dex_name_refused(&self.snapshot.perp_dexs, &dex) {
+                    return InfoHttpResponse::service_error();
+                }
                 let st = self
                     .snapshot
                     .perp_dex_statuses
@@ -2137,6 +2188,7 @@ mod format_parse_error_tests {
 #[cfg(test)]
 mod optional_field_tests {
     use super::*;
+    use crate::request::parse_info_request_kind;
 
     #[test]
     fn mistyped_dex_is_a_deserialize_error() {

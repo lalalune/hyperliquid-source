@@ -19,6 +19,26 @@ invent their internals.
 """
 
 SENTINEL = 0xFFFFFFFF
+MASK32 = 0xFFFFFFFF
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _byte(value, name):
+    return _exact_int(value, name) & 0xFF
+
+
+def _dword(value, name):
+    return _exact_int(value, name) & MASK32
+
+
+def _s32(value, name):
+    v = _dword(value, name)
+    return v - (1 << 32) if v >= (1 << 31) else v
 ROUTINE_START = 0x5D7DFC0
 ROUTINE_STOP = 0x5D7E627
 CLEANUP_START = 0x5D7DEDE
@@ -185,8 +205,9 @@ class VersionRelease:
 
     def __call__(self, node):
         self.calls.append(node)
-        old = node.refcount
-        node.refcount = old - 1
+        # 0x5d911f0: lock xadd %eax, 0x38(%rdi) with %eax=-1 is 32-bit.
+        old = _s32(node.refcount, "refcount")
+        node.refcount = _s32(old - 1, "refcount")
         if old == 1:
             self.teardown(node)
             return 1
@@ -202,13 +223,15 @@ class VersionRelease:
 def mutex_unlock(status):
     """0x60d52f0: pthread_mutex_unlock wrapper.
 
-    Returns silently when the unlock status is 0, 0x10 or 0x6e;
-    any other status prints 'pthread unlock: %s' (format at
+    Returns silently when the 32-bit unlock status (%eax) is 0, 0x10
+    or 0x6e; any other status prints 'pthread unlock: %s' (format at
     0x43742f, 'unlock' at 0x43948f) and aborts.
     """
-    if status in (0, 0x10, 0x6E):
+    # 0x60d530f (test $0xffffffef,%eax) and 0x60d5316 (cmp $0x6e,%eax).
+    code = _dword(status, "status")
+    if code in (0, 0x10, 0x6E):
         return None
-    raise AbortError("pthread unlock: status %#x" % status)
+    raise AbortError("pthread unlock: status %#x" % code)
 
 
 class LoggerSink:
@@ -480,10 +503,10 @@ class StatsEmitCaller:
         and resume at the loop head.
         """
         nxt = cur.next
-        if cur.marker != SENTINEL:
+        if _dword(cur.marker, "marker") != SENTINEL:
             self._release(cur)
-        if nxt.marker != SENTINEL:
-            nxt.refcount += 1
+        if _dword(nxt.marker, "marker") != SENTINEL:
+            nxt.refcount = _s32(nxt.refcount + 1, "refcount")
         return nxt
 
     def _walk(self):
@@ -493,15 +516,16 @@ class StatsEmitCaller:
         cur = head.next
         # Entry refcount protocol: bump cur (and reload the head)
         # when the marker differs from the sentinel.
-        if cur.marker != SENTINEL:
-            cur.refcount += 1
+        if _dword(cur.marker, "marker") != SENTINEL:
+            cur.refcount = _s32(cur.refcount + 1, "refcount")
             head = self._head()
-            if head.marker != SENTINEL:
-                head.refcount += 1
-        elif head.marker != SENTINEL:
-            head.refcount += 1
+            if _dword(head.marker, "marker") != SENTINEL:
+                head.refcount = _s32(head.refcount + 1, "refcount")
+        elif _dword(head.marker, "marker") != SENTINEL:
+            head.refcount = _s32(head.refcount + 1, "refcount")
         while cur is not head:
-            if cur.flag == 0:
+            # 0x5d7e0b9: movzbl 0x3c(%rbx),%eax; test %al,%al.
+            if _byte(cur.flag, "flag") == 0:
                 cur = self._advance(cur)
                 continue
             self._unlock(obj["mutex"])
@@ -520,9 +544,9 @@ class StatsEmitCaller:
         # Head release dance on loop exit (0x5d7e1f8/0x5d7e4a8):
         # release the head while its marker differs, re-testing
         # after each call; the binary shows at most two calls.
-        if head.marker != SENTINEL:
+        if _dword(head.marker, "marker") != SENTINEL:
             self._release(head)
-            if head.marker != SENTINEL:
+            if _dword(head.marker, "marker") != SENTINEL:
                 self._release(head)
 
     def _registry_phase(self):
@@ -538,7 +562,8 @@ class StatsEmitCaller:
         head = self._head()
         cur = head.next
         while cur is not head:
-            if cur.flag != 0:
+            # 0x5d7e29c: movzbl 0x3c(%rbx),%eax; test %al,%al.
+            if _byte(cur.flag, "flag") != 0:
                 trim_invoke(cur.subobject, second,
                             obj["registry_slice_second"],
                             self.dump_string, obj["factories"])
@@ -551,7 +576,8 @@ class StatsEmitCaller:
         self._emit(1, obj["sink"], FORMAT_DUMPING, FILE_NAME)
         self._emit(1, obj["sink"], FORMAT_DUMP,
                    FILE_NAME, self.dump_string.data)
-        if obj["malloc_flag"] != 0:
+        # 0x5d7e328: cmpb $0x0,0x4c1(%r13).
+        if _byte(obj["malloc_flag"], "malloc_flag") != 0:
             # Truncate the dump string, run the hook, emit the
             # malloc stats only when the hook filled the string.
             self.dump_string = StdString()
@@ -571,7 +597,8 @@ class StatsEmitCaller:
     def run(self):
         """The whole routine, in order. Returns the freed nodes."""
         obj = self.obj
-        if obj["skip_flag"] != 0:
+        # 0x5d7e010: movzbl 0x17b4(%rdi),%eax; test %al,%al.
+        if _byte(obj["skip_flag"], "skip_flag") != 0:
             self.dump_string.dispose()
             self.trace.append("skipped")
             return []

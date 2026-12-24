@@ -45,12 +45,12 @@
 //! batches among them (`0x24c1880`, dropping each other batch's value with `0x24b45f0`) and drops
 //! the collected set (trace I of the packet, step I28; before, trace H saw only its set drops).
 //!
+//! Before the first retention pass, `0x2e1f9b0` collects invalid first-map entries,
+//! removes them and offers their batch values to the fallback map. See
+//! RE-008-i3926-pair23-A-mempool for the collector and both admission sets.
+//!
 //! Not modeled: the validator-set change handling (the traces' jailed and stake sets are equal and
-//! empty), the event-log records, the rest of `0x2e1f9b0` (its rdi is `state+0xb8`: the collector
-//! `0x23669d0` walks the first map with the nonce FIFO `state+0x108` and the broadcaster set
-//! `state+0x300`; each row it returns is removed from the first map by `0x2dcc970`, as the
-//! commit's batch removal, and passed with the second map to `0x2db2090`; the traces' collector
-//! returns none), the second map's representation change
+//! empty), the event-log records, the second map's representation change
 //! in `0x2e210f0` (tree form below 32 entries), FIFO eviction at the 100,000 limits, and the body of
 //! the proposal attempt `0x2e13ea0`.
 
@@ -133,7 +133,7 @@ impl HotStuffVoteState {
     ///
     /// # Panics
     ///
-    /// If a committed block carries transaction hashes: that path is not reconstructed.
+    /// First-map entries processed during a commit must include their arrival time.
     pub fn commit_and_vote<P: BlockProposerProvider>(
         &mut self,
         round_state: &mut RoundState,
@@ -258,6 +258,7 @@ impl HotStuffVoteState {
             }
         }
         if !committed_txs.is_empty() {
+            self.reclassify_batches();
             report.tx_loop_second_map_dropped = Some(self.retain_carried_second_map());
         }
         // 0x24c3050: expired first-map batches that no pending block carries.
@@ -303,6 +304,29 @@ impl HotStuffVoteState {
                 .map(|hash| OutboundMessageKind::CommittedBlock(*hash)),
         );
         CommitOutcome::Committed(committed)
+    }
+
+    /// 0x23669d0 collects first-map errors in key order after all nonce updates.
+    /// 0x2dd4310 tests the nonce before the broadcaster, skipping successes (0x2e).
+    /// 0x2e1fbe9 removes each invalid entry and 0x2e1fcae calls Entry::or_insert.
+    fn reclassify_batches(&mut self) {
+        let invalid: Vec<_> = self
+            .local_tx_sizes
+            .keys()
+            .filter(|hash| {
+                let meta = &self.batch_meta[*hash];
+                self.committed_nonces.contains_key(&(meta.broadcaster, meta.nonce))
+                    || !self.broadcaster_admitted(meta)
+            })
+            .copied()
+            .collect();
+        for hash in invalid {
+            let size = self.local_tx_sizes.remove(&hash).unwrap();
+            self.fallback_tx_sizes.entry(hash).or_insert(size);
+            // The arrival prefix belongs only to the first map. Both maps
+            // share one projection of the decoded batch for a given hash.
+            self.batch_meta.get_mut(&hash).unwrap().arrival = None;
+        }
     }
 
     /// `0x2e210f0`: keep the second-map batches a pending block carries.

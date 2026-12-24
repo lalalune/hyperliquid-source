@@ -81,6 +81,30 @@ class RiskClearinghousePretty115Test(unittest.TestCase):
         for key in ("ktm", "utl", "roc", "pxdg"):
             self.assertIn(repr(key), texts)
 
+    def test_epoch_tracker_writer_loads_its_keys(self):
+        rows = [r for r in self.doc["records"] if r["start"] == 0x36c6290]
+        self.assertEqual(len(rows), 1)
+        row = rows[0]
+        self.assertEqual(row["component"], "staking")
+        resolved = {x["resolved"] for x in row["relocations"]}
+        for callee in ("0x4648100", "0x43cdf40", "0x36c6dc0", "0x37ba820", "0x37ba420"):
+            self.assertIn(callee, resolved)
+        texts = " ".join(x.get("content") or "" for x in row["relocations"])
+        for key in ("epoch_states", "active_epoch", "cur_epoch_state", "cur_epoch"):
+            self.assertIn(repr(key), texts)
+
+    def test_exchange_pt_writer_loads_its_keys(self):
+        rows = [r for r in self.doc["records"] if r["start"] == 0x3bf00b0]
+        self.assertEqual(len(rows), 1)
+        row = rows[0]
+        self.assertEqual(row["component"], "exchange")
+        resolved = {x["resolved"] for x in row["relocations"]}
+        for callee in ("0x4663510", "0x3bf0420", "0x46626a0", "0x3bef4a0", "0x46505b0"):
+            self.assertIn(callee, resolved)
+        texts = " ".join(x.get("content") or "" for x in row["relocations"])
+        for key in ("gpa", "gpc", "pgp", "prp", "mdb"):
+            self.assertIn(repr(key), texts)
+
     def test_outcome_deployer_writers_load_their_keys(self):
         rows = [r for r in self.doc["records"] if r["start"] in (0x3c0ab30, 0x275af60, 0x4d7b7d0)]
         self.assertEqual(len(rows), 3)
