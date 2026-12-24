@@ -1,15 +1,16 @@
 $ python3 -B research/work-items/RE-004-node115-usdc-evm-contract-55c86c0/record.py --out $TMPDIR/evrec
 node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-0x55c86c0 target 1439 frame 0xa8 | built 1517 frame 0xb8 raw 179 b82f9cc525f7280e636d6db619c613656f897b620dc971af7d2f196442dd6534 {"operands_exact": {"built_instructions": 326, "equal_instructions": 187, "target_instructions": 312}, "registers_and_stack_masked": {"built_instructions": 326, "equal_instructions": 230, "target_instructions": 312}, "registers_masked": {"built_instructions": 326, "equal_instructions": 217, "target_instructions": 312}}
-bodies.bin b82f9cc525f7280e636d6db619c613656f897b620dc971af7d2f196442dd6534
-compiled.json 8ea450e7faa3c6a9fa18f4cdc39afb69680bc6acbd70b87b767a9bb89c4f68f7
+0x55c86c0 target 1439 frame 0xa8 | built 1450 frame 0x98 raw 193 c63902e70ebe4ba8f878ce73b6a537f511edc8737542a14dbb46fbddaafdb5ea {"operands_exact": {"built_instructions": 314, "equal_instructions": 227, "target_instructions": 312}, "registers_and_stack_masked": {"built_instructions": 314, "equal_instructions": 245, "target_instructions": 312}, "registers_masked": {"built_instructions": 314, "equal_instructions": 231, "target_instructions": 312}}
+bodies.bin c63902e70ebe4ba8f878ce73b6a537f511edc8737542a14dbb46fbddaafdb5ea
+compiled.json 5abf2fd66de7705006d2bb52f6e4ec3cc5e6b860ecadd6bbf25c48dbe4f3ec45
 $ python3 -B research/work-items/RE-004-node115-usdc-evm-contract-55c86c0/record.py --out $TMPDIR/evrec --variants
 node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-(negative) l1 codegen-units=1 | built 1551 frame 0x88 masked 154 stack-masked 157 / 312
-(negative) l1 codegen-units=4 | built 1108 frame 0x98 masked 153 stack-masked 158 / 312
-(negative) l1 codegen-units=16 | built 1517 frame 0xb8 masked 217 stack-masked 230 / 312
-(negative) scan-any-matches | built 1501 frame 0xb8 masked 202 stack-masked 233 / 312
-(negative) scan-filter-map | built 1501 frame 0xb8 masked 202 stack-masked 233 / 312
-(negative) scan-map-eq-some | built 1565 frame 0xb8 masked 207 stack-masked 232 / 312
-(negative) scan-is-some-unwrap | built 1517 frame 0xb8 masked 216 stack-masked 229 / 312
-(negative) zero-literal | built 1461 frame 0x98 masked 210 stack-masked 221 / 312
+(negative) l1 codegen-units=1 | built 1500 frame 0x88 masked 156 stack-masked 159 / 312
+(negative) l1 codegen-units=4 | built 1067 frame 0x98 masked 149 stack-masked 168 / 312
+(negative) l1 codegen-units=16 | built 1450 frame 0x98 masked 231 stack-masked 245 / 312
+(negative) balance-by-reference | built 1456 frame 0x98 masked 222 stack-masked 231 / 312
+(negative) scan-any-matches | built 1437 frame 0xa8 masked 202 stack-masked 248 / 312
+(negative) scan-filter-map | built 1437 frame 0xa8 masked 202 stack-masked 248 / 312
+(negative) scan-map-eq-some | built 1482 frame 0x98 masked 235 stack-masked 246 / 312
+(negative) scan-is-some-unwrap | built 1450 frame 0x98 masked 230 stack-masked 245 / 312
+(negative) zero-literal | built 1396 frame 0x88 masked 227 stack-masked 239 / 312
