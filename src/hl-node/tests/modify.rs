@@ -126,8 +126,11 @@ fn replaced_orders_survive_a_restart() {
         cloid: None,
         peer_oid: None,
     };
-    engine.trigger_book_mut().insert(trigger);
     for body in [modify(row(500, 9_900), true), batch(vec![row(7, 9_900), row(500, 9_900)], true)] {
+        // Only the acting account's own trigger order refuses the block, and
+        // the signer depends on the action.
+        engine.trigger_book_mut().insert(TriggerOrder { user: signer(&body), ..trigger.clone() });
+        engine.perps_mut().balances.insert(signer(&body), 1_500_000);
         let refused = apply(&mut engine, &[body]).unwrap_err().to_string();
         assert_eq!(refused, "block refused: action 0: modifying a trigger order is not implemented");
     }

@@ -65,11 +65,13 @@ table. The phases, in order:
    +0xc18 is 0 is the key-part stored there and, when
    +0xc20 is still the sentinel, copied to +0xc20 too; a
    nonzero +0xc18 is left alone, even above the key-part.
-8. Tail, by type: type 0xf allocates the 0x48-byte control
-   and installs one shared_ptr per table entry (N = 1 <<
-   *(owner+0xd18)), under the +0xce8 mutex when the flag is
-   non-zero; any other type runs the once helper 0x5f07490
-   and the lazy resolver 0x5f074e0 (#3304/#3322) on the owner.
+8. Tail: flag == 0 runs the once helper 0x5f07490 on the
+   owner for every type (0x5f0ef46); flag != 0 never does.
+   Type 0xf then allocates the 0x48-byte control and installs
+   one shared_ptr per table entry (N = 1 << *(owner+0xd18)),
+   under the +0xce8 mutex when the flag is non-zero. Every
+   type, 0xf included (0x5f0f201 jumps to 0x5f0ef58), ends
+   with the lazy resolver 0x5f074e0 (#3304/#3322).
 9. The out status is zeroed (bytes 0..5 and 8..15; bytes
    6..7 are never written by this window).
 
@@ -660,6 +662,11 @@ def record_insert(owner, out, part1, part2, keypart, typ,
         owner["c18"], owner["c20"] = first_install(
             owner["c18"], owner["c20"], keypart)
     events.append("min_install")
+    # Only the flag==0 path passes 0x5f0ef43..0x5f0ef46 (the once
+    # helper), before the type test at 0x5f0ef4b; the CAS loops
+    # exit to 0x5f0ec66 or 0x5f0ef4b, past that call.
+    if flag == 0:
+        events.append("once")
     # Tail by type.
     if typ == TYPE_TABLE:
         if flag != 0:
@@ -667,8 +674,9 @@ def record_insert(owner, out, part1, part2, keypart, typ,
             events.append("mutex_lock")
         install_shared(owner)
         events.append("shared_install")
-    else:
-        events.append("once_resolver")
+    # 0x5f0ef58..0x5f0ef5b: the type-0xf install rejoins here
+    # (jmp at 0x5f0f201), so the resolver runs for every type.
+    events.append("resolver")
     # Zero the out status (bytes 0..5 and 8..15).
     out[0:6] = bytes(6)
     out[8:16] = bytes(8)

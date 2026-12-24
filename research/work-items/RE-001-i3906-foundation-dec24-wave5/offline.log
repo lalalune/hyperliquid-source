@@ -1,0 +1,57 @@
+two builds agree with bodies.bin and records.json
+0x2d2d960..0x2d2e169 2057 bytes, 1972 raw-equal, 0 differences outside 88 operand bytes
+  +357 kind 4 _ZN2up7tracker14running_record -> 0x2a81a70: NOT PROVEN: compiled callee has [207] bytes, destination 1202 (node115_perp_running_twap_record::twap::running_record [probe names] (0x2a81a70))
+  +449 kind 9 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one -> 0x59630a0: compiled callee equals the 100-byte destination outside its operands
+  +479 kind 9 memcpy -> memcpy: same import
+  +553 kind 4 _ZN5alloc11collections11binary_heap23BinaryHeap$LT$T$C$A$GT$ -> 0x24b96e0: compiled callee equals the 446-byte destination outside its operands
+  +579 kind 4 _ZN2up6l1_map18L1Map$LT$K$C$V$GT$5entry -> 0x2db9660: compiled callee equals the 984-byte destination outside its operands
+  +587 kind 4 _ZN2up6l1_map5entry18Entry$LT$K$C$V$GT$10or_default -> 0x2423540: NOT PROVEN: compiled callee has [315] bytes, destination 332 (foundation _ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h0b1f59733e1ccd38E (RE-)
+  +856 kind 4 _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..sp -> 0x23552b0: compiled callee equals the 849-byte destination outside its operands
+  +1031 kind 4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1 -> 0x244ea80: NOT PROVEN: compiled callee has [938] bytes, destination 938 (rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next)
+  +1094 kind 4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin -> 0x24cd630: compiled callee equals the 283-byte destination outside its operands
+  +1189 kind 4 _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V -> 0x23b6b20: NOT PROVEN: compiled callee has [867] bytes, destination 408 (alloc (rustc-1.95.0-sysroot) from_iter for an L1Map row layout [stand-in types] (0x23b6b20)
+  +1447 kind 4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10ins -> 0x24bdee0: compiled callee equals the 289-byte destination outside its operands
+  +1480 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1591 kind 4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1 -> 0x244ea80: NOT PROVEN: compiled callee has [938] bytes, destination 938 (rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next)
+  +1880 kind 4 _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V -> 0x26d9140: compiled callee equals the 356-byte destination outside its operands
+  +1938 kind 2 const:4f7574206f6620626f756e647320616363657373 -> 0x5ee15f: the node has the same constant 'Out of bounds access' there
+  +1945 kind 2 location:base/src/l1_map/entry.rs:64:17 -> 0x642faf0: the node has the same panic location there
+  +1956 kind 9 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x1680bd0: compiled callee equals the 52-byte destination outside its operands
+  +1972 kind 4 _ZN4core3ptr55drop_in_place$LT$up..tracker..Event$LT$86_usiz -> 0x2ddacb0: NOT PROVEN: compiled callee has [213] bytes, destination 1226 (exact copy of node115-i3919-iter-records-2776340 (0x2776340); every callee and data refere)
+  +1980 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+  +1986 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab: compiled callee equals the 20-byte destination outside its operands
+  +2019 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+  +2053 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+0x2d2e170..0x2d2e979 2057 bytes, 1971 raw-equal, 0 differences outside 88 operand bytes
+  +357 kind 4 _ZN2up7tracker12running_spot -> 0x2a81550: NOT PROVEN: compiled callee has [207] bytes, destination 1304 (Spot TWAP running view, key and quantity scaling (0x2a81550))
+  +449 kind 9 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one -> 0x5962310: compiled callee equals the 100-byte destination outside its operands
+  +479 kind 9 memcpy -> memcpy: same import
+  +553 kind 4 _ZN5alloc11collections11binary_heap23BinaryHeap$LT$T$C$A$GT$ -> 0x24b96e0: compiled callee equals the 446-byte destination outside its operands
+  +579 kind 4 _ZN2up6l1_map18L1Map$LT$K$C$V$GT$5entry -> 0x2dba200: compiled callee equals the 984-byte destination outside its operands
+  +587 kind 4 _ZN2up6l1_map5entry18Entry$LT$K$C$V$GT$10or_default -> 0x2423d30: NOT PROVEN: compiled callee has [315] bytes, destination 332 (foundation _ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h0b1f59733e1ccd38E (RE-)
+  +856 kind 4 _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..sp -> 0x237a500: compiled callee equals the 849-byte destination outside its operands
+  +1031 kind 4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1 -> 0x244ea80: NOT PROVEN: compiled callee has [938] bytes, destination 938 (rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next)
+  +1094 kind 4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin -> 0x24cd630: compiled callee equals the 283-byte destination outside its operands
+  +1189 kind 4 _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V -> 0x23a94f0: NOT PROVEN: compiled callee has [867] bytes, destination 408 (alloc (rustc-1.95.0-sysroot) from_iter for an L1Map row layout [stand-in types] (0x23a94f0)
+  +1447 kind 4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10ins -> 0x24bfeb0: compiled callee equals the 289-byte destination outside its operands
+  +1480 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1591 kind 4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1 -> 0x244ea80: NOT PROVEN: compiled callee has [938] bytes, destination 938 (rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next)
+  +1880 kind 4 _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V -> 0x26de500: compiled callee equals the 356-byte destination outside its operands
+  +1938 kind 2 const:4f7574206f6620626f756e647320616363657373 -> 0x5ee15f: the node has the same constant 'Out of bounds access' there
+  +1945 kind 2 location:base/src/l1_map/entry.rs:64:17 -> 0x642faf0: the node has the same panic location there
+  +1956 kind 9 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x1680bd0: compiled callee equals the 52-byte destination outside its operands
+  +1972 kind 4 _ZN4core3ptr55drop_in_place$LT$up..tracker..Event$LT$88_usiz -> 0x2ddd6e0: NOT PROVEN: compiled callee has [213] bytes, destination 1226 (exact copy of node115-i3919-iter-records-2777790 (0x2777790); every callee and data refere)
+  +1980 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+  +1986 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab: compiled callee equals the 20-byte destination outside its operands
+  +2019 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+  +2053 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+rejected: calls moved one byte off an FDE start (34)
+rejected: changed bodies file (1)
+rejected: changed node (1)
+rejected: changed source digest (1)
+rejected: changed target digest (1)
+rejected: moved extent (1)
+rejected: omitted fields (44)
+rejected: one-bit code changes (3938)
+rejected: starts inside an FDE (2)
+rejected: truncated bodies (2)

@@ -124,10 +124,11 @@ impl JsonVal {
         entries.iter().rev().find(|(k, _)| k == key).map(|(_, v)| v)
     }
 
+    /// A transaction index: a JSON number or the text of one.
     pub fn as_u64_strict(&self) -> Option<u64> {
         match self {
             Self::Number(s) => s.parse::<u64>().ok(),
-            Self::Str(s) => parse_hex_u64(s),
+            Self::Str(s) => parse_index_text(s),
             _ => None,
         }
     }
@@ -724,6 +725,8 @@ impl EvmRpcServer {
                         "eth_getBlockTransactionCountByHash" | "eth_getSystemTxsByBlockHash"
                         | "eth_getTransactionByHash" | "eth_getTransactionReceipt" => &["hash"],
                         "eth_getLogs" => &["filter"],
+                        // 0x1f2ab10: the one field is `address`.
+                        "eth_usingBigBlocks" => &["address"],
                         // 0x1e64540: both spellings are one field.
                         "eth_getBlockReceipts" => &["block_id", "blockId"],
                         _ => return error_envelope(&id_json, JSONRPC_INVALID_PARAMS, MSG_INVALID_PARAMS),
@@ -1284,10 +1287,37 @@ impl EvmRpcServer {
         Ok(res.to_string())
     }
 
+    /// Calldata of a call request. `data` and `input` are aliases for the
+    /// same bytes (hl-node `http_server/evm_call.rs` `parse_sim_params`):
+    /// when both are present they must decode to identical bytes, otherwise
+    /// the request is invalid params. Picking one silently would estimate
+    /// (or call with) different calldata than the client also supplied --
+    /// e.g. `data:"0x"` with a full `input` payload estimated as a plain
+    /// 21_000 transfer.
+    fn call_request_data(obj: &JsonVal) -> Result<Vec<u8>, RpcError> {
+        let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        let decode = |value: Option<&JsonVal>| -> Result<Option<Vec<u8>>, RpcError> {
+            match value {
+                None | Some(JsonVal::Null) => Ok(None),
+                Some(JsonVal::Str(text)) => {
+                    decode_raw_tx_hex(text.as_bytes()).map(Some).map_err(|_| invalid())
+                }
+                Some(_) => Err(invalid()),
+            }
+        };
+        match (decode(obj.get_field("data"))?, decode(obj.get_field("input"))?) {
+            (Some(data), Some(input)) if data != input => Err(invalid()),
+            (Some(data), _) => Ok(data),
+            (None, Some(input)) => Ok(input),
+            (None, None) => Ok(Vec::new()),
+        }
+    }
+
     fn handle_eth_call(&mut self, params: &[JsonVal]) -> Result<String, RpcError> {
-        let Some(JsonVal::Object(_)) = params.first() else {
+        let Some(obj @ JsonVal::Object(_)) = params.first() else {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
+        let _ = Self::call_request_data(obj)?;
         if let Some(blk) = params.get(1) {
             let _ = self.backend.resolve_block_param(blk)?;
         }
@@ -1311,6 +1341,7 @@ impl EvmRpcServer {
         if let Some(block) = params.get(1) {
             decode_block_id(block)?;
         }
+        let data = Self::call_request_data(obj)?;
         if self.limiter.try_acquire(LimiterSelector::CallOrEstimateGas) != PermitOutcome::Acquired {
             return Err(RpcError::server("expensive call rate limit exceeded"));
         }
@@ -1327,14 +1358,6 @@ impl EvmRpcServer {
                 // below intrinsic for any call carrying data, so a client
                 // using it as the gas limit gets an out-of-gas failure.
                 let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
-                let data = obj.get_field("data").filter(|value| !matches!(value, JsonVal::Null));
-                let data = match data.or_else(|| obj.get_field("input")) {
-                    None | Some(JsonVal::Null) => Vec::new(),
-                    Some(JsonVal::Str(text)) => {
-                        decode_raw_tx_hex(text.as_bytes()).map_err(|_| invalid())?
-                    }
-                    Some(_) => return Err(invalid()),
-                };
                 let mut input = Mode13GasInput::from_calldata(&data, is_create);
                 if let Some(access_list) = obj
                     .get_field("accessList")
@@ -2311,12 +2334,16 @@ fn json_quote(s: &str) -> String {
     out
 }
 
-fn parse_hex_u64(s: &str) -> Option<u64> {
-    let rest = s.strip_prefix("0x").or_else(|| s.strip_prefix("0X"))?;
-    if rest.is_empty() || rest.len() > 16 || !rest.bytes().all(|b| b.is_ascii_hexdigit()) {
-        return None;
+/// The text of a transaction index, as #115's alloy `Index` decoder
+/// `0x26e6440` reads it: hex after the two bytes `0x` (`0x26e65fe`), decimal
+/// without them. Both arms are Rust's integer parsers, so one leading `+` and
+/// any number of leading zeros are accepted and only a value past `u64` is too
+/// long. `0X1` has no `0x` prefix and is not a decimal number either.
+fn parse_index_text(s: &str) -> Option<u64> {
+    match s.strip_prefix("0x") {
+        Some(digits) => u64::from_str_radix(digits, 16).ok(),
+        None => s.parse().ok(),
     }
-    u64::from_str_radix(rest, 16).ok()
 }
 
 fn parse_address_str(s: &str) -> Option<[u8; 20]> {
