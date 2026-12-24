@@ -265,16 +265,19 @@ class OptionsVector:
         return self.records[-1]
 
     def grow(self):
-        """0x6099790: double the capacity, bounded by the max
-        check; move-construct the records (SSO strings copied
-        inline, heap strings moved with the source nulled) and
-        free the old buffer."""
+        """0x6099790: throw length_error only when already at
+        MAX_CAPACITY (0x60997d6..0x60997e3 -> 0x6099c4f);
+        otherwise double the capacity and clamp to MAX_CAPACITY
+        (0x6099c00..0x6099c0d cmovbe, 0x6099950 overflow clamp),
+        move-construct the records (SSO strings copied inline,
+        heap strings moved with the source nulled) and free the
+        old buffer."""
+        if self.capacity >= self.MAX_CAPACITY:
+            raise OverflowError("options-vector capacity overflow")
         if self.capacity == 0:
             new_capacity = 1
         else:
-            new_capacity = self.capacity * 2
-        if new_capacity > self.MAX_CAPACITY:
-            raise OverflowError("options-vector capacity overflow")
+            new_capacity = min(self.capacity * 2, self.MAX_CAPACITY)
         moved = []
         for record in self.records:
             if record["heap"]:
