@@ -17,9 +17,20 @@ class UserRowsQueryTest(unittest.TestCase):
                              cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertIn("8 negative controls rejected", run.stdout)
-        self.assertIn("PASS: 1 FDEs, 455 B compared, 431 raw-equal, 24 relocation bytes, 0 other differences", run.stdout)
+        self.assertIn("PASS: 2 FDEs, 905 B compared, 846 raw-equal, 60 relocation bytes, 0 other differences", run.stdout)
         self.assertNotIn("unmatched", run.stdout)
         self.assertIn("symbol 0x234e4a0 ", run.stdout)
+        self.assertIn("0x2cfa630..0x2cfa7f2 450 B, 415 raw-equal, 36 relocation bytes, _ZN5state11sub_account17h", run.stdout)
+        self.assertIn("symbol 0x2b91f90 ", run.stdout)
+        self.assertIn("symbol 0x296a390 ", run.stdout)
+
+    def test_registered_row_builder(self):
+        rows = [r for r in load_registry(ROOT)["windows"] if r.get("target") == "node115"
+                and r["start"] < 0x2CFA7F2 and r["end"] > 0x2CFA630]
+        self.assertEqual(len(rows), 1)
+        self.assertEqual((rows[0]["start"], rows[0]["end"], rows[0]["component"]), (0x2CFA630, 0x2CFA7F2, "info-api"))
+        self.assertEqual(rows[0]["source"]["offset"], 455)
+        self.assertEqual(rows[0]["evidence"], str((PACKET / "records.json").relative_to(ROOT)))
 
     def test_registered_window(self):
         rows = [r for r in load_registry(ROOT)["windows"] if r.get("target") == "node115"

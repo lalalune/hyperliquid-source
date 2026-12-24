@@ -1,0 +1,33 @@
+two builds agree with bodies.bin and records.json
+0x2789b10..0x2789fe2 1234 bytes, 1151 raw-equal, 0 differences outside 84 operand bytes
+  +62 kind 9 _rjem_malloc -> 0x6355830: registered body node115-native-w3-tls-0315
+  +81 kind 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264: compiled callee equals the 21-byte destination outside its operands
+  +279 kind 2 const:4356616c696461746f72 -> 0x5ee141: the node has the same constant 'CValidator' there
+  +284 kind 4 _ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$ -> 0x17bf4a0: compiled callee equals the 989-byte destination outside its operands
+  +338 kind 4 _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner -> 0x1c3e1f0: compiled callee equals the 5835-byte destination outside its operands
+  +668 kind 9 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one -> 0x43bbb80: compiled callee equals the 100-byte destination outside its operands
+  +717 kind 4 _ZN4case18L1Map$LT$K$C$V$GT$16from_unique_rows -> 0x2da9a70: NOT PROVEN: compiled callee has [587] bytes, destination 588 (L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x2da9a70))
+  +962 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +980 kind 4 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$ -> 0x2470ac0: NOT PROVEN: compiled callee has [845] bytes, destination 845 (core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equival)
+  +1047 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1075 kind 2 const:6475706c6963617465206b6579 -> 0x5f7454: the node has the same constant 'duplicate key' there
+  +1085 kind 4 _ZN66_$LT$rmp_serde..decode..Error$u20$as$u20$serde_core..de -> 0x18bdb30: compiled callee equals the 122-byte destination outside its operands
+  +1133 kind 4 _ZN4core3ptr68drop_in_place$LT$$LP$case..CValidator$C$case.. -> 0x22fc480: compiled callee equals the 44-byte destination outside its operands
+  +1165 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1173 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+  +1179 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab: compiled callee equals the 20-byte destination outside its operands
+  +1195 kind 4 _ZN4core3ptr62drop_in_place$LT$$LP$case..User$C$case..Valida -> 0x2776000: compiled callee equals the 44-byte destination outside its operands
+  +1203 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab: compiled callee equals the 20-byte destination outside its operands
+  +1216 kind 4 _ZN4core3ptr91drop_in_place$LT$alloc..vec..Vec$LT$$LP$case.. -> 0x2778440: compiled callee equals the 219-byte destination outside its operands
+  +1224 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+  +1230 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab: compiled callee equals the 20-byte destination outside its operands
+rejected: calls moved one byte off an FDE start (12)
+rejected: changed bodies file (1)
+rejected: changed node (1)
+rejected: changed source digest (1)
+rejected: changed target digest (1)
+rejected: moved extent (1)
+rejected: omitted fields (21)
+rejected: one-bit code changes (1150)
+rejected: starts inside an FDE (1)
+rejected: truncated bodies (1)
