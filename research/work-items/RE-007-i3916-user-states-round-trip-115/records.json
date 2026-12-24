@@ -1,0 +1,63 @@
+{
+  "callee_bytes": 127359,
+  "callees": 105,
+  "callees_sha256": "5f1bd100cf28b3a67668e141c065a404e3ab860d095b2ddc5e074f67ba2c9a9a",
+  "inputs": 176,
+  "mutations": [
+    {
+      "at": "0x1929b54",
+      "change": "0x1929ae0: cmp al,0x90 -> 0x97: where a short list marker starts",
+      "original": 144,
+      "outcome": "stopped: call of a function outside the listed ones",
+      "replacement": 151
+    },
+    {
+      "at": "0x27459bd",
+      "change": "0x27458f0: first byte of the name `user_to_` the key is compared with",
+      "original": 117,
+      "outcome": "stopped: unmodelled indirect call at 0x1680666",
+      "replacement": 118
+    },
+    {
+      "at": "0x28140ba",
+      "change": "0x2813f90: je -> jne: the branch to `duplicate key` for open interest",
+      "original": 116,
+      "outcome": "changed: empty named, full named, tracker named, oi,repeat named, oi=64 named, oi=65 named, holders=12,unsorted named, row:n plain",
+      "replacement": 117
+    },
+    {
+      "at": "0x2dad5ce",
+      "change": "0x2dad540: cmp r15,64 -> 65: the largest open-interest map kept as a ring",
+      "original": 64,
+      "outcome": "changed: oi=65 named",
+      "replacement": 65
+    },
+    {
+      "at": "0x1a39657",
+      "change": "0x1a391d0: sets -> setns after memcmp of two 20-byte members in the reader of a set",
+      "original": 152,
+      "outcome": "changed: full named, holders=12,unsorted named",
+      "replacement": 153
+    }
+  ],
+  "outcomes": {
+    "again": 160,
+    "misread": 4,
+    "rejected": 16,
+    "reordered": 32,
+    "same": 124
+  },
+  "reader": [
+    "0x1929ae0",
+    "0x192cc37"
+  ],
+  "reader_sha256": "2edf769d88d3ebd5c7ca281fe2151df1d9f0a8cfc6361a327c76126d6cb9c361",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "steps": 6511413,
+  "vectors_sha256": "7b1eef28f0ceb4b5f9a20cf2bec92323e66f25dbfb62a8839556605578b397a4",
+  "window": [
+    "0x448144e",
+    "0x44816d9"
+  ],
+  "writer": "0x4481380"
+}
