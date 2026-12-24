@@ -420,6 +420,16 @@ begin with the new one.
   windows labelled SpotClearinghouse::<field> 0x3d34a30, 0x3d34b50, 0x3d37710 and 0x5b69840 (0x5b69840 is called from
   0x5aefeb0, so it is a SpotClearinghouse field); 0x5aada00 and 0x5aaf650 are called from the SpotMeta serializer 0x5a28380,
   so assets fits them but their SpotClearinghouse labels do not.
+- Run 15 moved 10 windows (6,077 B) out of abci by type (TYPE_BODIES in abci_moves.py). Each is the derived
+  <T as Serialize>::serialize of a type whose type-owners.tsv row has basis 'reviewed', and each is called exactly once (from a
+  generic rmp-serde helper tagged foundation/vendored-crates, or from an Exchange field writer), so the caller does not decide the
+  owner: ValidatorL1VoteTracker 0x275d1c0, 0x3691250, 0x518c690 (561 B each) and StakingLink 0x46a0530, 0x53645b0 (972 B),
+  0x46a0900, 0x5364340 (614 B) to staking; OracleKindMap 0x29a08e0, 0x517ec20 (353 B) to risk; SpotInfo MessagePack 0x5a27d20
+  (516 B) to assets. The generators RE-002-i11389-p18-staking-link/census.py and RE-001-node115-spot-info-dual/check.py still
+  write component abci for these if rerun with registration; their owners must be taken from moved-windows.tsv. Not moved
+  (field writers serialize_field::<T> follow their Exchange caller, which 3923 keeps in abci): CStaking, Delegations,
+  MultiSigTracker, ActionDelayer, ValidatorL1StreamTracker, Chain, PriorityTracker, BolePool, LocusMisc field writers;
+  the copy-registration windows (exact copies of fees, staking, l1-shared drops) are left to the copier.
 - node-runtime-lead review (issue 3927, 2026-12-18) applied the drop-glue convention to node-runtime: 123 windows (49,294 B) that
   this table proves to be drop glue (31 `drop-slot`, 92 `copy` of a drop slot or a `rust-core` drop window) keep component
   node-runtime and gain `dependency: rust-core`. Rows of `moved-windows.tsv`; see
