@@ -38,16 +38,42 @@ pub fn wait_deadline(sec: u64, usec: u64, interval_ns: u64) -> Option<(u64, u64)
     if interval_ns == u64::MAX {
         return None;
     }
-    let now = sec
-        .wrapping_mul(DIVISOR)
-        .wrapping_add(usec.wrapping_mul(1_000));
+    let now = timeval_ns(sec, usec);
     let end = now.wrapping_add(interval_ns.max(100_000_000));
     Some((seconds(end), remainder(end)))
 }
 
+fn timeval_ns(sec: u64, usec: u64) -> u64 {
+    sec.wrapping_mul(DIVISOR)
+        .wrapping_add(usec.wrapping_mul(1_000))
+}
+
+/// Projects the +0xc8 counter after either wait returns at 0x6368132 or
+/// 0x636876e. Each pair is (seconds, microseconds) from gettimeofday.
+/// Compare the converted words as unsigned before subtracting. A backward
+/// clock or a conversion crossing the word boundary contributes nothing.
+#[must_use]
+pub fn wait_total_ns(total: u64, before: (u64, u64), after: (u64, u64)) -> u64 {
+    let start = timeval_ns(before.0, before.1);
+    let end = timeval_ns(after.0, after.1);
+    total.wrapping_add(end.saturating_sub(start))
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{remainder, wait_deadline};
+    use super::{remainder, wait_deadline, wait_total_ns};
+
+    #[test]
+    fn elapsed_only_advances_on_unsigned_increase() {
+        assert_eq!(wait_total_ns(7, (1, 0), (0, 999_999)), 7);
+        assert_eq!(wait_total_ns(7, (1, 0), (1, 0)), 7);
+        assert_eq!(wait_total_ns(u64::MAX, (0, 999_999), (1, 0)), 999);
+        assert_eq!(wait_total_ns(7, (u64::MAX, 0), (0, 0)), 7);
+        assert_eq!(
+            wait_total_ns(0, (0, 0), (u64::MAX, 0)),
+            0u64.wrapping_sub(1_000_000_000)
+        );
+    }
 
     #[test]
     fn floors_before_splitting_across_a_second() {
