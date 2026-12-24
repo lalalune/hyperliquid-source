@@ -1,0 +1,11 @@
+RE-009-abci-tx-envelope-clone a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x41f8060..0x41f91b6 4438 bytes, raw equal 4176, outside fields 4166/4166, fields 68, changed bytes refused 347
+    <alloy_consensus::transaction::envelope::EthereumTxEnvelope<Eip4844> as core::clone::Clone>::clone
+    calls 0x141e264 equal alloc::raw_vec::handle_error
+    calls 0x1680cab equal core::panicking::panic_in_cleanup
+    calls 0x1680e60 equal core::panicking::panic
+    calls 0x1680e80 equal core::panicking::panic_fmt
+    calls 0x3da08c0 equal <alloc::vec::Vec<T,A> as core::clone::Clone>::clone
+    calls 0x4350673 equal std::sync::once_lock::OnceLock<T>::initialize
+    calls 0x6355830 not in build _rjem_malloc
+    calls 0x635de30 not in build _rjem_sdallocx
