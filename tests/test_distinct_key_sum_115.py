@@ -468,6 +468,49 @@ TESTS = [
 ]
 
 
+def test_pinned_constants_refused_0815():
+    # LEAF_ADDEND rebound to 0 summed every leaf 62 short with no
+    # refusal; MASK64 rebound to a 32-bit mask merged keys differing
+    # only above bit 31 and wrapped the total at 32 bits; either name
+    # deleted crashed raw. The names could be rebound or deleted
+    # unchecked.
+    import distinct_key_sum_115 as mod
+    names = ('MASK64', 'LEAF_ADDEND')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.value_of({"field10": 0})
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.LEAF_ADDEND = 0
+        try:
+            refused()
+        finally:
+            mod.LEAF_ADDEND = saved['LEAF_ADDEND']
+        del mod.MASK64
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.MASK64 == 0xffffffffffffffff
+    assert mod.LEAF_ADDEND == 62
+    assert mod.value_of({'field10': 0}) == 62
+
+TESTS.append(test_pinned_constants_refused_0815)
+
+
 def main():
     for test in TESTS:
         test()
