@@ -24,34 +24,34 @@
 //! (`crit_msg.rs:766/767`). A tracker path that is not a regular file gets
 //! the empty default, written by 0x1504c10 (`CritMsgIgnores`) or 0x1504330
 //! (`BugAlertAcks`): see [`default_tracker_bytes`]. The bytes go to
-//! `write_bytes_to_file` 0x15024a0, and a failure there is unwrapped at the
-//! caller Location (`0x1680c30`). That panic is not reconstructed.
+//! `write_bytes_to_file` 0x15024a0. A failure is a message-only anyhow
+//! error, unwrapped through `unwrap_failed` 0x1680c30 at the Location the
+//! initializer passed in: see [`unwrap_site`] and [`panic_report`].
 //!
 //! A decodable `crit_msg_ignore` list leaves the tracker error word +0x78
 //! zero, so the handler skips the nested "Last load of FileModTimeTracker
 //! failed" report (0x1509eb0) and calls the matcher 0x1507f10 (0x1509f76).
 //! A match (`dl != 0`) goes 0x150a1b8 -> 0x150a399 -> entry 0x15550f0. Both the
 //! occupied (0x150a3e2/0x150a8d5) and the inserted (0x150a7a0) records end at
-//! 0x150a8f1 with `i64::MIN`, the same silent result as a miss. An
-//! undecodable list sets +0x78 and takes that report while the state lock
-//! is held. The report is not reconstructed and is refused, but only after
-//! both trackers are loaded, because a failed read stores its fallback
-//! (8, 0) and the initializer goes on.
+//! 0x150a8f1 with `i64::MIN`, the same silent result as a miss. A decodable
+//! `bug_alert_ack` list fills state +0x90..+0xf0, which nothing on this path
+//! reads.
 //!
-//! The `bug_alert_ack` loader 0x1549e20 fills state +0x90..+0xf0. A decodable
-//! list is stored with the error word clear and no report. The lock holder
-//! 0x1544990, the handler, the sink and the worker never address that
-//! range, so any decodable acknowledgement list is silent too. A failed
-//! read goes to 0x154a077, which sends "could not load file, using default
-//! value. Error: {}" (0x43dc01) through the sink 0x150b310. That report
-//! is not reconstructed and is refused. See
+//! A tracker that does not decode keeps the (8, 0) fallback and its anyhow
+//! error. Its loader (0x154a640, 0x154a100) reports "could not load file,
+//! using default value. Error: {}" through the sink, and the handler reports
+//! a stored ignore error again (0x1509f58). All of these sink calls run
+//! while this thread holds `crit_msg_state`, so they take the re-entrant
+//! branch of [`reentrant_report`]. That branch prints to stderr and never
+//! delivers anything. The case still sleeps and exits 0. See
 //! research/work-items/RE-012-i3929-send-slack-alert,
-//! RE-012-i3929-send-slack-alert-ignores and RE-012-i3929-send-slack-alert-acks.
+//! RE-012-i3929-send-slack-alert-ignores, RE-012-i3929-send-slack-alert-acks
+//! and RE-012-i3929-send-slack-alert-reentrant.
 use global_constants::ChainName;
-use node115_base::limited_display::LimitedDisplay;
+use node115_base::{limited_display::LimitedDisplay, lock_id::CodeLocation};
 use chrono::NaiveDateTime;
 use serde::{Deserialize, Deserializer, de::Error as _};
-use std::{fmt, io, path::Path, time::Duration};
+use std::{fmt, io, path::Path, time::{Duration, Instant}};
 
 /// `movabs rax, 0x4014000000000000` (5.0) at 0x2ae5d67.
 pub const SETTLE: Duration = Duration::from_secs(5);
@@ -109,24 +109,141 @@ pub fn tracker_path(cham_dir: &str, name: &str) -> String {
     format!("{cham_dir}/file_mod_time_tracker/{name}.json")
 }
 
+/// The lazy name 0x465b31 (14 bytes) that `crit_msg_state` (0x64efec0)
+/// holds. The sink prints it when the current thread already holds the lock.
+pub const LAZY_NAME: &str = "crit_msg_state";
+
+/// The occurrence site the sink builds at 0x150b858 for a dropped alert:
+/// `base/src/crit_msg.rs` (0x43fea4, 20 bytes), line 0x60.
+pub const DROP_SITE: CodeLocation = CodeLocation {
+    fln: "base/src/crit_msg.rs",
+    line: 96,
+};
+
 /// What #115 does, as far as it is established.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Plan {
-    /// No output and no delivery. Sleep for [`SETTLE`], then succeed.
-    Silent,
+    /// No delivery. Write these lines to stderr in order, sleep for
+    /// [`SETTLE`], then succeed. With decodable trackers there are none.
+    Silent(Vec<String>),
     /// The path depends on unreconstructed or unauthorized behavior.
     Refused(String),
+    /// A default write failed with a grounded anyhow message. Write `lines`
+    /// (reports made before the failure) to stderr, then the panic at
+    /// `location`. Nothing sleeps and the process exits 101.
+    Panicked { lines: Vec<String>, location: &'static str, error: String },
+}
+
+/// Why [`run`] did not succeed.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Failure {
+    /// Exit 4 with this line: the path is not reconstructed.
+    Refused(String),
+    /// The `unwrap` at `location` panicked on `error` (its anyhow Debug,
+    /// which for a message error is the message alone).
+    Panicked { location: &'static str, error: String },
+}
+
+/// The caller Locations 0x150c020 passes to the two tracker constructors
+/// (`lea rsi` at 0x150c02b and 0x150c03a). Each constructor hands it on to
+/// its writer and to `unwrap_failed` (0x154a7b2, 0x154a272), so the panic
+/// names the initializer line, in [`TRACKERS`] order.
+pub const UNWRAP_SITES: [&str; 2] = ["base/src/crit_msg.rs:766:13", "base/src/crit_msg.rs:767:13"];
+
+/// The 43-byte message 0x467008 passed to `unwrap_failed` 0x1680c30.
+pub const UNWRAP_MESSAGE: &str = "called `Result::unwrap()` on an `Err` value";
+
+/// Whether a failed default write carries one of the writer's anyhow
+/// messages, both built by anyhow `format_err` 0x150d950 with no source:
+///
+/// - the inlined `ensure_dirs` of the tracker's parent (0x1504f40,
+///   0x1504660), which comes before any staging: error 0x1500b90,
+///   `ensure_dirs {dir}: {io}` (0x431532);
+/// - the staged write in 0x15024a0: error 0x15026e0,
+///   `write_bytes_to_file {staged}, {path}: {io}` (0x43caba).
+///
+/// Other failures (the move 0x1502da0 and its runner 0x1535fd0) do not have
+/// mapped texts.
+pub fn anyhow_write_error(path: &str, error: &io::Error) -> Option<String> {
+    let text = error.to_string();
+    let dir = Path::new(path).parent().filter(|dir| dir.to_str().is_some()).unwrap_or(Path::new(path));
+    let grounded = text.starts_with(&format!("ensure_dirs {}: ", dir.display()))
+        || (text.starts_with("write_bytes_to_file ") && text.contains(&format!(", {path}: ")));
+    grounded.then_some(text)
+}
+
+/// The std 1.95.0 default hook (rustc 59807616, no `set_hook` in #115) for
+/// the unwrap at `location`. The template is 0x434fac,
+/// `\nthread '{name}' ({id}) panicked at {location}:\n{msg}\n`, and the note is 0x949141.
+/// `id` is the OS thread id, which is the process id on the main thread.
+/// The model covers only a disabled backtrace: `RUST_BACKTRACE` unset or
+/// `0` (hook style Off, first panic), and `RUST_LIB_BACKTRACE` unset or `0`,
+/// so anyhow captures nothing to append. Otherwise it returns `Err`.
+pub fn panic_report(
+    location: &str,
+    error: &str,
+    thread: &str,
+    id: u64,
+    rust_backtrace: Option<&str>,
+    rust_lib_backtrace: Option<&str>,
+) -> Result<String, String> {
+    let off = |value: Option<&str>| matches!(value, None | Some("0"));
+    if !off(rust_backtrace) || !off(rust_lib_backtrace) {
+        return Err(format!(
+            "send-slack-alert: #115 panics at {location} with a backtrace enabled; the backtrace output \
+             is not reconstructed: {error}"
+        ));
+    }
+    Ok(format!(
+        "\nthread '{thread}' ({id}) panicked at {location}:\n{UNWRAP_MESSAGE}: {error}\n\
+         note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+    ))
+}
+
+/// The lines one report prints when the sink 0x150b310 is entered while this
+/// thread holds `crit_msg_state`. This happens whenever a tracker load fails,
+/// because the loaders and the handler run under the lock.
+///
+/// The worker 0x154bec0 pushes the lazy key and the caller Location onto the
+/// thread-local holder list (0x15d3a10, push at 0x15d3cef..0x15d3d14) before
+/// it locks 0x1544990. A nested sink call finds that entry (0x15d3ff0) and
+/// calls `_eprint` with "lazy mutex: {}\n" (0x448a8e, 0x150b788). It does
+/// not lock. It then asks the occurrence counter 0x1563d10 about
+/// [`DROP_SITE`]. Only on `Some(n)` does it print
+/// "[error] {} n_occurrences={}\n" (0x448b05) around "dropping alert: {}"
+/// (0x448b64), at 0x150b915.
+pub fn reentrant_report(message: &str, occurrences: Option<u64>) -> Vec<String> {
+    let mut lines = vec![format!("lazy mutex: {LAZY_NAME}\n")];
+    if let Some(n) = occurrences {
+        lines.push(format!("[error] dropping alert: {message} n_occurrences={n}\n"));
+    }
+    lines
+}
+
+/// Both loaders (0x154a5f0, 0x154a0b0) send template 0x43dc01 with the
+/// anyhow error inside the `{}` template 0x43b857.
+pub fn loader_report(error: &str) -> String {
+    format!("could not load file, using default value. Error: {error}")
+}
+
+/// The handler sends template 0x443c67 (0x1509f08) when the ignore
+/// tracker's error word +0x78 is set. The argument is the stored anyhow
+/// error (0x14c29f0 -> Display 0x1456ae0).
+pub fn handler_report(error: &str) -> String {
+    format!("Last load of FileModTimeTracker failed: {error}")
 }
 
 /// Decide from the chain and the two tracker files. `read` returns the file
 /// bytes when the path is a regular file (0x1500d20), otherwise `None`.
 /// In that case `write` publishes the default through 0x15024a0, in
 /// initializer order, and the tracker holds the default without rereading.
+/// `occurrence` is the counter 0x1563d10 for [`DROP_SITE`].
 pub fn plan(
     chain: ChainName,
     cham_dir: &str,
     mut read: impl FnMut(&str) -> Option<Vec<u8>>,
     mut write: impl FnMut(&str, &[u8]) -> io::Result<()>,
+    mut occurrence: impl FnMut() -> Option<u64>,
 ) -> Plan {
     if chain != ChainName::Local {
         return Plan::Refused(format!(
@@ -134,48 +251,67 @@ pub fn plan(
              lookup 0x1562670 and enables Slack delivery; live networking is disabled offline"
         ));
     }
-    let mut refused = None;
-    for name in TRACKERS {
+    let mut lines = Vec::new();
+    let mut ignore_error = None;
+    for (name, location) in TRACKERS.into_iter().zip(UNWRAP_SITES) {
         let path = tracker_path(cham_dir, name);
         let Some(bytes) = read(&path) else {
             if let Some(default) = default_tracker_bytes(&path) {
                 if let Err(error) = write(&path, default) {
-                    return Plan::Refused(format!(
-                        "send-slack-alert: writing the default {path} failed ({error}); #115 unwraps \
-                         this at crit_msg.rs:766/767 and the panic path is not reconstructed"
-                    ));
+                    // Every frame from the unwrap to the executor 0x2ae41e0
+                    // has a cleanup or no row, and the executor unwinds to
+                    // `lang_start_internal` (RE-008-node115-panic-exit-paths).
+                    return match anyhow_write_error(&path, &error) {
+                        Some(error) => Plan::Panicked { lines, location, error },
+                        None => Plan::Refused(format!(
+                            "send-slack-alert: writing the default {path} failed ({error}); #115 unwraps \
+                             this at {location}, but the error text of this step is not mapped"
+                        )),
+                    };
                 }
             }
             continue;
         };
-        let reason = if name == TRACKERS[0] {
-            decode_ignores(&bytes).err().map(|error| {
-                format!(
-                    "send-slack-alert: {path} does not decode as CritMsgIgnores ({error}); #115 keeps \
-                     the fallback and reports the load failure while the state lock is held \
-                     (0x1509eb0), which is not reconstructed"
-                )
-            })
+        // A decoded ack list is stored at state +0x90 (tracker +0x18, error
+        // word +0x48 cleared) and is not read again on this path. Neither
+        // the lock holder 0x1544990, the handler 0x1509b70, the sink 0x150b310
+        // nor the worker 0x154bec0 addresses state +0x90..+0xf0.
+        let error = if name == TRACKERS[0] {
+            read_text::<CritMsgIgnores>(&path, &bytes).err()
         } else {
-            // A decoded list is stored at state +0x90 (tracker +0x18, error
-            // word +0x48 cleared) and is not read again on this path. Neither
-            // the lock holder 0x1544990, the handler 0x1509b70, the sink 0x150b310
-            // nor the worker 0x154bec0 addresses state +0x90..+0xf0.
-            decode_acks(&bytes).err().map(|error| {
-                format!(
-                    "send-slack-alert: {path} does not decode as BugAlertAcks ({error}); #115 \
-                     keeps the fallback and reports \"could not load file, using default value\" \
-                     (0x43dc01) through the sink 0x150b310 during initialization, which is not \
-                     reconstructed"
-                )
-            })
+            read_text::<BugAlertAcks>(&path, &bytes).err()
         };
-        refused = refused.or(reason);
+        if let Some(error) = error {
+            // The loader keeps the (8, 0) fallback, stores the error in its
+            // word +0x48 (0x154a692, 0x154a152) and reports it.
+            lines.extend(reentrant_report(&loader_report(&error), occurrence()));
+            if name == TRACKERS[0] {
+                ignore_error = Some(error);
+            }
+        }
     }
-    match refused {
-        Some(reason) => Plan::Refused(reason),
-        None => Plan::Silent,
+    // The handler reports a stored ignore error (0x1509eb0) before the
+    // matcher, which finds no rule in the fallback. Both end at 0x150a8f1.
+    if let Some(error) = ignore_error {
+        lines.extend(reentrant_report(&handler_report(&error), occurrence()));
     }
+    Plan::Silent(lines)
+}
+
+/// The text branch of `read_typed` (0x1503670, 0x15039e0): `read_to_string`
+/// and then serde_json `from_str` (0x1574d70) with its trailing-input check.
+/// The errors are the anyhow messages of closures 0x15040b0 (template
+/// 0x43aa89) and 0x15041b0 (template 0x434554), path first.
+pub fn read_text<T: serde::de::DeserializeOwned>(path: &str, bytes: &[u8]) -> Result<T, String> {
+    let text = match std::str::from_utf8(bytes) {
+        Ok(text) => text,
+        // The same std error as fs::read_to_string::inner 0x5ca4940.
+        Err(_) => {
+            let error = io::read_to_string(bytes).expect_err("invalid UTF-8");
+            return Err(format!("read_to_string: {path}: {error}"));
+        }
+    };
+    serde_json::from_str(text).map_err(|error| format!("serde_json::from_str: {path}: {error}"))
 }
 
 /// One rule of the `crit_msg_ignore` tracker: the `Ignore` record (name
@@ -252,7 +388,8 @@ pub fn read_regular(path: &str) -> Option<Vec<u8>> {
     std::fs::read(path).ok()
 }
 
-/// The whole case. `sleep` is called once on the silent path.
+/// The whole case. `sleep` is called once on the silent path, after the
+/// report lines are written to stderr.
 pub fn run(
     chain: ChainName,
     cham_dir: &str,
@@ -260,14 +397,47 @@ pub fn run(
     read: impl FnMut(&str) -> Option<Vec<u8>>,
     write: impl FnMut(&str, &[u8]) -> io::Result<()>,
     sleep: impl FnOnce(Duration),
-) -> Result<(), String> {
+) -> Result<(), Failure> {
+    run_with(
+        chain,
+        cham_dir,
+        msg,
+        read,
+        write,
+        || node115_base::occurrences::occurrence(DROP_SITE, Instant::now()),
+        |line| eprint!("{line}"),
+        sleep,
+    )
+}
+
+/// [`run`] with the occurrence counter and the stderr writer passed in.
+#[allow(clippy::too_many_arguments)]
+pub fn run_with(
+    chain: ChainName,
+    cham_dir: &str,
+    msg: &str,
+    read: impl FnMut(&str) -> Option<Vec<u8>>,
+    write: impl FnMut(&str, &[u8]) -> io::Result<()>,
+    occurrence: impl FnMut() -> Option<u64>,
+    mut stderr: impl FnMut(&str),
+    sleep: impl FnOnce(Duration),
+) -> Result<(), Failure> {
     let _message = alert_message(msg);
-    match plan(chain, cham_dir, read, write) {
-        Plan::Silent => {
+    match plan(chain, cham_dir, read, write, occurrence) {
+        Plan::Silent(lines) => {
+            for line in &lines {
+                stderr(line);
+            }
             sleep(SETTLE);
             Ok(())
         }
-        Plan::Refused(reason) => Err(reason),
+        Plan::Panicked { lines, location, error } => {
+            for line in &lines {
+                stderr(line);
+            }
+            Err(Failure::Panicked { location, error })
+        }
+        Plan::Refused(reason) => Err(Failure::Refused(reason)),
     }
 }
 
@@ -279,6 +449,35 @@ mod tests {
     fn no_write(path: &str, _: &[u8]) -> io::Result<()> {
         panic!("unexpected write of {path}")
     }
+
+    /// A fresh process: the 0x1563d10 counter returns the powers of two.
+    fn counter() -> impl FnMut() -> Option<u64> {
+        let mut n = 0u64;
+        move || {
+            n += 1;
+            n.is_power_of_two().then_some(n)
+        }
+    }
+
+    /// Run the case on these files with no writes; return the result, the
+    /// stderr lines and whether it slept.
+    fn outcome(map: &HashMap<String, Vec<u8>>) -> (Result<(), Failure>, Vec<String>, bool) {
+        let mut lines = Vec::new();
+        let slept = Cell::new(false);
+        let result = run_with(
+            ChainName::Local,
+            "/c",
+            "x",
+            |p| map.get(p).cloned(),
+            no_write,
+            counter(),
+            |line| lines.push(line.to_string()),
+            |_| slept.set(true),
+        );
+        (result, lines, slept.get())
+    }
+
+    const LAZY: &str = "lazy mutex: crit_msg_state\n";
 
     fn files(entries: &[(&str, &str)]) -> HashMap<String, Vec<u8>> {
         entries
@@ -303,30 +502,80 @@ mod tests {
             let outcome = plan(chain, "/c", |_| {
                 reads.set(reads.get() + 1);
                 Some(b"[]".to_vec())
-            }, no_write);
+            }, no_write, || panic!("counted"));
             assert!(matches!(outcome, Plan::Refused(ref r) if r.contains("0x1562670")), "{chain:?}");
             assert_eq!(reads.get(), 0);
         }
     }
 
     #[test]
-    fn non_default_trackers_are_refused_without_sleeping() {
-        let cases: [&[(&str, &str)]; 3] = [
-            &[("crit_msg_ignore", r#"[{"until":"x","required_matches":[]}]"#), ("bug_alert_ack", "[]")],
-            &[("crit_msg_ignore", "[]"), ("bug_alert_ack", "{")],
-            &[("crit_msg_ignore", "{}"), ("bug_alert_ack", "[]")],
-        ];
-        for entries in cases {
-            let map = files(entries);
-            let slept = Cell::new(false);
-            let result = run(ChainName::Local, "/c", "x", |p| map.get(p).cloned(), no_write, |_| slept.set(true));
-            assert!(result.is_err(), "{entries:?}");
-            assert!(!slept.get());
-        }
+    fn an_undecodable_ack_list_reports_once_through_the_reentrant_sink() {
+        let map = files(&[("crit_msg_ignore", "[]"), ("bug_alert_ack", "{")]);
+        let (result, lines, slept) = outcome(&map);
+        assert_eq!(result, Ok(()));
+        assert!(slept);
+        assert_eq!(
+            lines,
+            [
+                LAZY.to_string(),
+                "[error] dropping alert: could not load file, using default value. Error: \
+                 serde_json::from_str: /c/file_mod_time_tracker/bug_alert_ack.json: invalid type: map, \
+                 expected a sequence at line 1 column 0 n_occurrences=1\n"
+                    .to_string(),
+            ]
+        );
     }
 
     #[test]
-    fn decodable_ack_lists_are_silent_and_bad_ack_records_are_refused() {
+    fn an_undecodable_ignore_list_reports_at_load_and_again_in_the_handler() {
+        let map = files(&[("crit_msg_ignore", "{}"), ("bug_alert_ack", "[]")]);
+        let (result, lines, slept) = outcome(&map);
+        assert_eq!(result, Ok(()));
+        assert!(slept);
+        assert_eq!(lines.len(), 4, "{lines:?}");
+        assert_eq!(lines[0], LAZY);
+        assert_eq!(lines[2], LAZY);
+        let load = lines[1].strip_prefix("[error] dropping alert: could not load file, using default value. Error: ");
+        let load = load.and_then(|rest| rest.strip_suffix(" n_occurrences=1\n")).unwrap();
+        let again = lines[3].strip_prefix("[error] dropping alert: Last load of FileModTimeTracker failed: ");
+        let again = again.and_then(|rest| rest.strip_suffix(" n_occurrences=2\n")).unwrap();
+        assert_eq!(load, again);
+        assert_eq!(Err(load.to_string()), read_text::<CritMsgIgnores>(&tracker_path("/c", "crit_msg_ignore"), b"{}").map(drop));
+        assert!(load.starts_with("serde_json::from_str: /c/file_mod_time_tracker/crit_msg_ignore.json: "), "{load}");
+    }
+
+    #[test]
+    fn the_third_report_prints_only_the_lazy_mutex_line() {
+        // Ignore load (1), ack load (2), handler (3 is not a power of two).
+        let mut map = files(&[("bug_alert_ack", "[] x")]);
+        map.insert(tracker_path("/c", "crit_msg_ignore"), b"[\xff]".to_vec());
+        let (result, lines, _) = outcome(&map);
+        assert_eq!(result, Ok(()));
+        assert_eq!(lines.len(), 5, "{lines:?}");
+        assert_eq!([&lines[0], &lines[2], &lines[4]], [LAZY; 3]);
+        assert_eq!(
+            lines[1],
+            "[error] dropping alert: could not load file, using default value. Error: read_to_string: \
+             /c/file_mod_time_tracker/crit_msg_ignore.json: stream did not contain valid UTF-8 n_occurrences=1\n"
+        );
+        assert_eq!(
+            lines[3],
+            "[error] dropping alert: could not load file, using default value. Error: serde_json::from_str: \
+             /c/file_mod_time_tracker/bug_alert_ack.json: trailing characters at line 1 column 4 n_occurrences=2\n"
+        );
+    }
+
+    #[test]
+    fn report_lines_follow_templates_0x448a8e_0x448b05_and_0x448b64() {
+        assert_eq!(reentrant_report("m", None), [LAZY]);
+        assert_eq!(reentrant_report("m", Some(8)), [LAZY, "[error] dropping alert: m n_occurrences=8\n"]);
+        assert_eq!(loader_report("e"), "could not load file, using default value. Error: e");
+        assert_eq!(handler_report("e"), "Last load of FileModTimeTracker failed: e");
+        assert_eq!(DROP_SITE, CodeLocation { fln: "base/src/crit_msg.rs", line: 0x60 });
+    }
+
+    #[test]
+    fn decodable_ack_lists_are_silent_and_bad_ack_records_are_reported() {
         for acks in [
             r#"[{"code_location":"crit_msg.rs:1:1","last_seen_before":"2024-02-29T00:00:00"}]"#,
             r#"[{"x":1,"last_seen_before":"+12024-03-01T23:59:59.5","code_location":""}]"#,
@@ -355,8 +604,11 @@ mod tests {
         ] {
             assert!(decode_acks(acks.as_bytes()).is_err(), "{acks}");
             let map = files(&[("crit_msg_ignore", "[]"), ("bug_alert_ack", acks)]);
-            let result = run(ChainName::Local, "/c", "x", |p| map.get(p).cloned(), no_write, |_| panic!("slept"));
-            assert!(result.unwrap_err().contains("does not decode as BugAlertAcks"), "{acks}");
+            let (result, lines, slept) = outcome(&map);
+            assert_eq!(result, Ok(()), "{acks}");
+            assert!(slept);
+            assert_eq!(lines.len(), 2, "{acks}");
+            assert!(lines[1].contains("/c/file_mod_time_tracker/bug_alert_ack.json: "), "{acks}");
         }
     }
 
@@ -419,11 +671,12 @@ mod tests {
     }
 
     #[test]
-    fn an_undecodable_ignore_list_is_refused_after_the_ack_default_is_written() {
+    fn an_undecodable_ignore_list_still_lets_the_ack_default_be_written() {
         let map = files(&[("crit_msg_ignore", r#"[{"until":"x","required_matches":[]}]"#)]);
         let written = std::cell::RefCell::new(Vec::new());
+        let mut lines = Vec::new();
         let slept = Cell::new(false);
-        let result = run(
+        let result = run_with(
             ChainName::Local,
             "/c",
             "x",
@@ -432,12 +685,15 @@ mod tests {
                 written.borrow_mut().push((p.to_string(), b.to_vec()));
                 Ok(())
             },
+            counter(),
+            |line| lines.push(line.to_string()),
             |_| slept.set(true),
         );
-        let err = result.unwrap_err();
-        assert!(err.contains("crit_msg_ignore.json") && err.contains("0x1509eb0"), "{err}");
+        assert_eq!(result, Ok(()));
+        assert_eq!(lines.len(), 4, "{lines:?}");
+        assert!(lines[1].contains("crit_msg_ignore.json: input contains invalid characters"), "{lines:?}");
         assert_eq!(*written.borrow(), [(tracker_path("/c", "bug_alert_ack"), b"[]".to_vec())]);
-        assert!(!slept.get());
+        assert!(slept.get());
     }
 
     #[test]
@@ -469,7 +725,7 @@ mod tests {
     }
 
     #[test]
-    fn a_failed_default_write_is_refused_and_stops_the_initializer() {
+    fn an_unmapped_default_write_failure_is_refused_and_stops_the_initializer() {
         let writes = Cell::new(0);
         let slept = Cell::new(false);
         let result = run(
@@ -483,10 +739,87 @@ mod tests {
             },
             |_| slept.set(true),
         );
-        let err = result.unwrap_err();
+        let Err(Failure::Refused(err)) = result else { panic!("{result:?}") };
         assert!(err.contains("crit_msg_ignore.json") && err.contains("read-only"), "{err}");
+        assert!(err.contains(UNWRAP_SITES[0]), "{err}");
         assert_eq!(writes.get(), 1);
         assert!(!slept.get());
+    }
+
+    #[test]
+    fn a_grounded_default_write_failure_panics_at_the_initializer_line() {
+        let denied = || io::Error::from(io::ErrorKind::PermissionDenied);
+        let ensure = |path: &str| {
+            let dir = Path::new(path).parent().unwrap().display().to_string();
+            io::Error::new(io::ErrorKind::PermissionDenied, format!("ensure_dirs {dir}: {}", denied()))
+        };
+        let staged = |path: &str| {
+            io::Error::other(format!("write_bytes_to_file /c/tmp/fu_write_string_to_file_tmp/n, {path}: {}", denied()))
+        };
+        for (at, make) in [(0usize, &ensure as &dyn Fn(&str) -> io::Error), (1, &staged), (1, &ensure)] {
+            let map = if at == 1 { files(&[("crit_msg_ignore", "[]")]) } else { files(&[]) };
+            let writes = Cell::new(0);
+            let slept = Cell::new(false);
+            let result = run(
+                ChainName::Local,
+                "/c",
+                "x",
+                |p| map.get(p).cloned(),
+                |p, _| {
+                    writes.set(writes.get() + 1);
+                    Err(make(p))
+                },
+                |_| slept.set(true),
+            );
+            let path = tracker_path("/c", TRACKERS[at]);
+            assert_eq!(result, Err(Failure::Panicked { location: UNWRAP_SITES[at], error: make(&path).to_string() }));
+            assert_eq!(writes.get(), 1);
+            assert!(!slept.get());
+        }
+        // Another directory, or another destination, is not the writer's text.
+        let other = io::Error::other("ensure_dirs /c/tmp/shell_rs_out: Permission denied (os error 13)");
+        assert_eq!(anyhow_write_error(&tracker_path("/c", TRACKERS[0]), &other), None);
+        let other = io::Error::other("write_bytes_to_file /s, /elsewhere.json: x");
+        assert_eq!(anyhow_write_error(&tracker_path("/c", TRACKERS[0]), &other), None);
+    }
+
+    #[test]
+    fn reports_made_before_the_ack_panic_are_printed_first() {
+        let map = files(&[("crit_msg_ignore", "{}")]);
+        let mut lines = Vec::new();
+        let path = tracker_path("/c", TRACKERS[1]);
+        let text = format!("ensure_dirs /c/file_mod_time_tracker: {}", io::Error::from(io::ErrorKind::PermissionDenied));
+        let result = run_with(
+            ChainName::Local,
+            "/c",
+            "x",
+            |p| map.get(p).cloned(),
+            |p, _| {
+                assert_eq!(p, path);
+                Err(io::Error::other(text.clone()))
+            },
+            counter(),
+            |line| lines.push(line.to_string()),
+            |_| panic!("no sleep after a panic"),
+        );
+        assert_eq!(result, Err(Failure::Panicked { location: UNWRAP_SITES[1], error: text }));
+        // The ignore loader's report is made; the handler's never is.
+        assert_eq!(lines.len(), 2, "{lines:?}");
+        assert_eq!(lines[0], LAZY);
+    }
+
+    #[test]
+    fn the_panic_report_follows_the_std_hook_and_note() {
+        let want = "\nthread 'main' (42) panicked at base/src/crit_msg.rs:766:13:\n\
+                    called `Result::unwrap()` on an `Err` value: ensure_dirs /c: e\n\
+                    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n";
+        for (bt, lib) in [(None, None), (Some("0"), None), (None, Some("0")), (Some("0"), Some("0"))] {
+            assert_eq!(panic_report(UNWRAP_SITES[0], "ensure_dirs /c: e", "main", 42, bt, lib).as_deref(), Ok(want));
+        }
+        for (bt, lib) in [(Some("1"), None), (Some("full"), None), (None, Some("1")), (Some(""), None)] {
+            assert!(panic_report(UNWRAP_SITES[0], "e", "main", 42, bt, lib).is_err(), "{bt:?} {lib:?}");
+        }
+        assert_eq!(UNWRAP_MESSAGE.len(), 0x2b);
     }
 
     #[test]

@@ -115,6 +115,11 @@ class TestActionWireI3912PeerRelocations115(unittest.TestCase):
                 raw_eq += 1
 
             w = by_id[rec["id"]]
+            if w["component"] != "action-wire":
+                # Another packet equals every byte, names the owner and kept the action-wire row.
+                self.assertEqual(w["source"]["body_sha256"], w["target_body_sha256"])
+                self.assertIsNone(w.get("relocations"))
+                w = w["prior_candidate"]
             self.assertEqual((w["component"], w["start"], w["end"]), ("action-wire", start, end))
             self.assertEqual(w["target_body_sha256"], rec["target_body_sha256"])
             if w["evidence"] == comp_rel:

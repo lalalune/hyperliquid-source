@@ -7,6 +7,8 @@ import json
 import unittest
 from pathlib import Path
 
+from registry_history import packet_row
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PACKET = REPO_ROOT / "research/work-items/RE-002-i11389-four-drop-partials"
 TARGET_ELF = REPO_ROOT / "artifacts/node/115/hl-node"
@@ -45,7 +47,7 @@ class TestI11389FourDropPartials115(unittest.TestCase):
             self.assertIn(wid, by_id)
             self.assertIn("prior_candidate", by_id[wid])
             self.assertEqual(
-                by_id[wid]["evidence"],
+                packet_row(self, by_id[wid], PACKET.name)["evidence"],
                 "research/work-items/RE-002-i11389-four-drop-partials/records.json",
             )
 

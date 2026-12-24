@@ -1,0 +1,103 @@
+{
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "window_prefix": "node115-i3906-dec24-w7-",
+ "cases": [
+  {
+   "name": "read_optional",
+   "symbol": "fu13read_optional17",
+   "component": "foundation",
+   "dependency": null,
+   "label": "base file helpers, optional file reader: None for a missing file, else read_typed::<ApiSecrets>",
+   "starts": [
+    "0x15016f0"
+   ]
+  },
+  {
+   "name": "read_or_default",
+   "symbol": "fu15read_or_default17",
+   "component": "foundation",
+   "dependency": null,
+   "label": "base file helpers, file reader for a usize: zero on any error",
+   "starts": [
+    "0x1501b80"
+   ]
+  },
+  {
+   "name": "write_acks",
+   "symbol": "fu11write_typed17",
+   "component": "foundation",
+   "dependency": null,
+   "label": "base file helpers, typed file writer for BugAlertAcks",
+   "starts": [
+    "0x1504330"
+   ]
+  },
+  {
+   "name": "write_ignores",
+   "symbol": "fu11write_typed17",
+   "component": "foundation",
+   "dependency": null,
+   "label": "base file helpers, typed file writer for CritMsgIgnores",
+   "starts": [
+    "0x1504c10"
+   ]
+  },
+  {
+   "name": "write_string",
+   "symbol": "fu11write_typed17",
+   "component": "foundation",
+   "dependency": null,
+   "label": "base file helpers, typed file writer for a String",
+   "starts": [
+    "0x15047a0"
+   ]
+  },
+  {
+   "name": "write_unit",
+   "symbol": "fu11write_typed17",
+   "component": "foundation",
+   "dependency": null,
+   "label": "base file helpers, typed file writer for the unit value",
+   "starts": [
+    "0x1505080"
+   ]
+  },
+  {
+   "name": "write_kind",
+   "symbol": "fu11write_typed17",
+   "component": "foundation",
+   "dependency": null,
+   "label": "base file helpers, typed file writer for the lrch/vs/hb/hbm enum",
+   "starts": [
+    "0x15053f0"
+   ]
+  },
+  {
+   "name": "kind_json",
+   "symbol": "Serialize.*users..c..K.*9serialize17",
+   "component": "foundation",
+   "dependency": null,
+   "label": "base file helpers, JSON serializer of the lrch/vs/hb/hbm enum (serde_derive expansion)",
+   "starts": [
+    "0x15a3ac0"
+   ]
+  },
+  {
+   "name": "tmp_path",
+   "symbol": "fu8tmp_path17",
+   "component": "foundation",
+   "dependency": null,
+   "label": "base file helpers, temporary path with its directory, falling back to /tmp",
+   "starts": [
+    "0x1502f90"
+   ]
+  }
+ ],
+ "replaces": {
+  "research/byte-windows/storage-p01-rebuilds.json": "node115-p01-base-fu-tmp-path-1502f90"
+ },
+ "data": {
+  "_ZN4base13static_config13STATIC_CONFIG": "0x64f06c0"
+ }
+}

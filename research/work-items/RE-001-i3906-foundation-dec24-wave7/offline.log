@@ -1,0 +1,232 @@
+two builds agree with bodies.bin and records.json
+0x15016f0..0x1501aeb 1019 bytes, 913 raw-equal, 0 differences outside 116 operand bytes
+  +33 kind 9 _ZN4base2fu7is_file -> 0x1500d20: NOT PROVEN: compiled callee has [221] bytes, destination 291 (foundation is_file (0x1500d20))
+  +57 kind 9 _ZN4base2fu12expand_tilde -> 0x1500c10: compiled callee equals the 266-byte destination outside its operands
+  +73 kind 9 _ZN4base2fu7is_file -> 0x1500d20: NOT PROVEN: compiled callee has [221] bytes, destination 291 (foundation is_file (0x1500d20))
+  +143 kind 9 memcpy -> memcpy: same import
+  +160 kind 2 _RNvXsq_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK -> 0x14fcb40: compiled callee equals the 20-byte destination outside its operands
+  +172 kind 2 const:0e6d697373696e672066696c653a20c000 -> 0x446b15: the node has the same constant b'\x0emissing file: \xc0\x00' there
+  +207 kind 2 _ZN77_$LT$base..limited..LimitedDisplay$LT$T$GT$$u20$as$u20$ -> 0x14ce760: compiled callee equals the 120-byte destination outside its operands
+  +222 kind 2 const:c000 -> 0x43b857: the node has the same constant b'\xc0\x00' there
+  +241 kind 9 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0: compiled callee equals the 408-byte destination outside its operands
+  +251 kind 4 _ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$3msg -> 0x14cbdd0: compiled callee equals the 110-byte destination outside its operands
+  +318 kind 9 _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCs -> 0x5cab560: compiled callee equals the 1041-byte destination outside its operands
+  +419 kind 2 const:726d70 -> 0x4659e5: the node has the same constant b'rmp' there
+  +429 kind 4 _ZN3std3ffi6os_str5OsStr20eq_ignore_ascii_case -> 0x159fca0: compiled callee equals the 321-byte destination outside its operands
+  +457 kind 9 _RNvNvNtCsjrHSEGnQ3l9_3std2fs4read5inner -> 0x5ca4d50: NOT PROVEN: compiled callee has [928] bytes, destination 951 (std (rustc-1.95.0-sysroot) _RNvNvNtCsjrHSEGnQ3l9_3std2fs4read5inner)
+  +498 kind 4 _ZN4base2fu10read_typed28_$u7b$$u7b$closure$u7d$$u7d$ -> 0x1504130: NOT PROVEN: compiled callee has [115] bytes, destination 115 (foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinati)
+  +524 kind 9 _RNvNvNtCsjrHSEGnQ3l9_3std2fs14read_to_string5inner -> 0x5ca4940: NOT PROVEN: compiled callee has [1043] bytes, destination 1033 (std (rustc-1.95.0-sysroot) _RNvNvNtCsjrHSEGnQ3l9_3std2fs14read_to_string5inner)
+  +561 kind 4 _ZN4base2fu10read_typed28_$u7b$$u7b$closure$u7d$$u7d$ -> 0x15040b0: NOT PROVEN: compiled callee has [115] bytes, destination 115 (foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinati)
+  +587 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +672 kind 4 _ZN10serde_json2de10from_trait -> 0x15750f0: compiled callee equals the 335-byte destination outside its operands
+  +711 kind 4 _ZN4base2fu10read_typed28_$u7b$$u7b$closure$u7d$$u7d$ -> 0x15041b0: NOT PROVEN: compiled callee has [198] bytes, destination 198 (exact copy of node115-fp-ip-config-reader-47739c0 (0x47739c0); every callee and data refer)
+  +737 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +810 kind 4 _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner -> 0x14ad7c0: compiled callee equals the 2100-byte destination outside its operands
+  +864 kind 4 _ZN4base2fu10read_typed28_$u7b$$u7b$closure$u7d$$u7d$ -> 0x1504280: NOT PROVEN: compiled callee has [160] bytes, destination 163 (exact copy of node115-fp-ip-config-reader-4773910 (0x4773910); every callee and data refer)
+  +904 kind 9 memcpy -> memcpy: same import
+  +923 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +950 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +979 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1007 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1015 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+0x1501b80..0x1501f36 950 bytes, 852 raw-equal, 0 differences outside 108 operand bytes
+  +28 kind 9 _ZN4base2fu12expand_tilde -> 0x1500c10: compiled callee equals the 266-byte destination outside its operands
+  +50 kind 9 _ZN4base2fu7is_file -> 0x1500d20: NOT PROVEN: compiled callee has [221] bytes, destination 291 (foundation is_file (0x1500d20))
+  +79 kind 2 _RNvXsq_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK -> 0x14fcb40: compiled callee equals the 20-byte destination outside its operands
+  +91 kind 2 const:0e6d697373696e672066696c653a20c000 -> 0x446b15: the node has the same constant b'\x0emissing file: \xc0\x00' there
+  +132 kind 2 _ZN77_$LT$base..limited..LimitedDisplay$LT$T$GT$$u20$as$u20$ -> 0x14ce760: compiled callee equals the 120-byte destination outside its operands
+  +144 kind 2 const:c000 -> 0x43b857: the node has the same constant b'\xc0\x00' there
+  +163 kind 9 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0: compiled callee equals the 408-byte destination outside its operands
+  +176 kind 4 _ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$3msg -> 0x14cbdd0: compiled callee equals the 110-byte destination outside its operands
+  +225 kind 9 _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCs -> 0x5cab560: compiled callee equals the 1041-byte destination outside its operands
+  +307 kind 2 const:726d70 -> 0x4659e5: the node has the same constant b'rmp' there
+  +317 kind 4 _ZN3std3ffi6os_str5OsStr20eq_ignore_ascii_case -> 0x159fca0: compiled callee equals the 321-byte destination outside its operands
+  +342 kind 9 _RNvNvNtCsjrHSEGnQ3l9_3std2fs4read5inner -> 0x5ca4d50: NOT PROVEN: compiled callee has [928] bytes, destination 951 (std (rustc-1.95.0-sysroot) _RNvNvNtCsjrHSEGnQ3l9_3std2fs4read5inner)
+  +377 kind 4 _ZN4base2fu10read_typed28_$u7b$$u7b$closure$u7d$$u7d$ -> 0x1504130: NOT PROVEN: compiled callee has [115] bytes, destination 115 (foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinati)
+  +400 kind 9 _RNvNvNtCsjrHSEGnQ3l9_3std2fs14read_to_string5inner -> 0x5ca4940: NOT PROVEN: compiled callee has [1043] bytes, destination 1033 (std (rustc-1.95.0-sysroot) _RNvNvNtCsjrHSEGnQ3l9_3std2fs14read_to_string5inner)
+  +431 kind 4 _ZN4base2fu10read_typed28_$u7b$$u7b$closure$u7d$$u7d$ -> 0x15040b0: NOT PROVEN: compiled callee has [115] bytes, destination 115 (foundation ensure_dirs diagnostic (0x1500b90) [FDE twin of 0x1500b90; relocation destinati)
+  +457 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +523 kind 4 _ZN10serde_json2de10from_trait -> 0x1574a60: compiled callee equals the 772-byte destination outside its operands
+  +552 kind 4 _ZN4base2fu10read_typed28_$u7b$$u7b$closure$u7d$$u7d$ -> 0x15041b0: NOT PROVEN: compiled callee has [198] bytes, destination 198 (exact copy of node115-fp-ip-config-reader-47739c0 (0x47739c0); every callee and data refer)
+  +574 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +656 kind 2 message:37:failed to fill whole buffer -> 0x63f8470: the node has the same error message and kind there
+  +734 kind 9 _ZN9rmp_serde6decode7any_num -> 0x14b7aa0: compiled callee equals the 798-byte destination outside its operands
+  +768 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +801 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +881 kind 4 _ZN4base2fu10read_typed28_$u7b$$u7b$closure$u7d$$u7d$ -> 0x1504280: NOT PROVEN: compiled callee has [160] bytes, destination 163 (exact copy of node115-fp-ip-config-reader-4773910 (0x4773910); every callee and data refer)
+  +910 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +938 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +946 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+0x1504330..0x1504797 1127 bytes, 1038 raw-equal, 0 differences outside 96 operand bytes
+  +130 kind 9 _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCs -> 0x5cab560: compiled callee equals the 1041-byte destination outside its operands
+  +280 kind 9 _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCs -> 0x5cab560: compiled callee equals the 1041-byte destination outside its operands
+  +379 kind 2 const:726d70 -> 0x4659e5: the node has the same constant b'rmp' there
+  +389 kind 4 _ZN3std3ffi6os_str5OsStr20eq_ignore_ascii_case -> 0x159fca0: compiled callee equals the 321-byte destination outside its operands
+  +463 kind 2 const:427567416c65727441636b73 -> 0x4659cb: the node has the same constant b'BugAlertAcks' there
+  +487 kind 4 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$ -> 0x159a170: NOT PROVEN: compiled callee has [931] bytes, destination 931 (unregistered)
+  +540 kind 9 _rjem_malloc -> 0x6355830: registered body node115-native-w3-tls-0315
+  +588 kind 2 const:2020 -> 0x465863: the node has the same constant b'  ' there
+  +627 kind 4 _ZN10serde_core3ser10Serializer11collect_seq -> 0x159b130: compiled callee equals the 824-byte destination outside its operands
+  +734 kind 9 _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCs -> 0x5cab560: compiled callee equals the 1041-byte destination outside its operands
+  +754 kind 9 _RNvMs8_NtCsjrHSEGnQ3l9_3std4pathNtB5_10Components7as_path -> 0x5c8e8c0: compiled callee equals the 598-byte destination outside its operands
+  +771 kind 9 _RNvNtNtCsgEmfK2I1SDS_4core3str8converts9from_utf8 -> 0x16815e0: compiled callee equals the 503-byte destination outside its operands
+  +808 kind 9 _ZN4base2fu6is_dir -> 0x1500a60: NOT PROVEN: compiled callee has [221] bytes, destination 291 (foundation is_dir (0x1500a60))
+  +842 kind 9 _RNvMsF_NtCsjrHSEGnQ3l9_3std2fsNtB5_10DirBuilder7__create -> 0x5c8f4c0: compiled callee equals the 3615-byte destination outside its operands
+  +858 kind 4 _ZN4base2fu11ensure_dirs28_$u7b$$u7b$closure$u7d$$u7d$ -> 0x1500b90: NOT PROVEN: compiled callee has [115] bytes, destination 115 (foundation ensure_dirs diagnostic (0x1500b90))
+  +888 kind 9 _ZN4base2fu11write_bytes -> 0x15024a0: NOT PROVEN: compiled callee has [51] bytes, destination 561 (Write bytes to a temporary file and move it to the destination (0x15024a0))
+  +910 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +969 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +985 kind 4 _ZN4base2fu11write_typed28_$u7b$$u7b$closure$u7d$$u7d$ -> 0x1505980: NOT PROVEN: compiled callee has [198] bytes, destination 198 (exact copy of node115-i3911-ip-config-reader-4773ef0 (0x4773ef0), compiled body from node1)
+  +1020 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1050 kind 4 _ZN4base2fu11write_typed28_$u7b$$u7b$closure$u7d$$u7d$ -> 0x15058c0: NOT PROVEN: compiled callee has [182] bytes, destination 185 (exact copy of node115-fp-storage-savep-422f740 (0x422f740); every callee and data referent)
+  +1071 kind 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264: compiled callee equals the 21-byte destination outside its operands
+  +1115 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1123 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+0x1504c10..0x1505077 1127 bytes, 1038 raw-equal, 0 differences outside 96 operand bytes
+  +130 kind 9 _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCs -> 0x5cab560: compiled callee equals the 1041-byte destination outside its operands
+  +280 kind 9 _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCs -> 0x5cab560: compiled callee equals the 1041-byte destination outside its operands
+  +379 kind 2 const:726d70 -> 0x4659e5: the node has the same constant b'rmp' there
+  +389 kind 4 _ZN3std3ffi6os_str5OsStr20eq_ignore_ascii_case -> 0x159fca0: compiled callee equals the 321-byte destination outside its operands
+  +463 kind 2 const:437269744d736749676e6f726573 -> 0x4659d7: the node has the same constant b'CritMsgIgnores' there
+  +487 kind 4 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$ -> 0x1599dc0: NOT PROVEN: compiled callee has [931] bytes, destination 931 (unregistered)
+  +540 kind 9 _rjem_malloc -> 0x6355830: registered body node115-native-w3-tls-0315
+  +588 kind 2 const:2020 -> 0x465863: the node has the same constant b'  ' there
+  +627 kind 4 _ZN10serde_core3ser10Serializer11collect_seq -> 0x159acd0: compiled callee equals the 824-byte destination outside its operands
+  +734 kind 9 _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCs -> 0x5cab560: compiled callee equals the 1041-byte destination outside its operands
+  +754 kind 9 _RNvMs8_NtCsjrHSEGnQ3l9_3std4pathNtB5_10Components7as_path -> 0x5c8e8c0: compiled callee equals the 598-byte destination outside its operands
+  +771 kind 9 _RNvNtNtCsgEmfK2I1SDS_4core3str8converts9from_utf8 -> 0x16815e0: compiled callee equals the 503-byte destination outside its operands
+  +808 kind 9 _ZN4base2fu6is_dir -> 0x1500a60: NOT PROVEN: compiled callee has [221] bytes, destination 291 (foundation is_dir (0x1500a60))
+  +842 kind 9 _RNvMsF_NtCsjrHSEGnQ3l9_3std2fsNtB5_10DirBuilder7__create -> 0x5c8f4c0: compiled callee equals the 3615-byte destination outside its operands
+  +858 kind 4 _ZN4base2fu11ensure_dirs28_$u7b$$u7b$closure$u7d$$u7d$ -> 0x1500b90: NOT PROVEN: compiled callee has [115] bytes, destination 115 (foundation ensure_dirs diagnostic (0x1500b90))
+  +888 kind 9 _ZN4base2fu11write_bytes -> 0x15024a0: NOT PROVEN: compiled callee has [51] bytes, destination 561 (Write bytes to a temporary file and move it to the destination (0x15024a0))
+  +910 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +969 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +985 kind 4 _ZN4base2fu11write_typed28_$u7b$$u7b$closure$u7d$$u7d$ -> 0x1505980: NOT PROVEN: compiled callee has [198] bytes, destination 198 (exact copy of node115-i3911-ip-config-reader-4773ef0 (0x4773ef0), compiled body from node1)
+  +1020 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1050 kind 4 _ZN4base2fu11write_typed28_$u7b$$u7b$closure$u7d$$u7d$ -> 0x15058c0: NOT PROVEN: compiled callee has [182] bytes, destination 185 (exact copy of node115-fp-storage-savep-422f740 (0x422f740); every callee and data referent)
+  +1071 kind 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264: compiled callee equals the 21-byte destination outside its operands
+  +1115 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1123 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+0x15047a0..0x1504c07 1127 bytes, 1046 raw-equal, 0 differences outside 88 operand bytes
+  +140 kind 9 _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCs -> 0x5cab560: compiled callee equals the 1041-byte destination outside its operands
+  +284 kind 9 _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCs -> 0x5cab560: compiled callee equals the 1041-byte destination outside its operands
+  +379 kind 2 const:726d70 -> 0x4659e5: the node has the same constant b'rmp' there
+  +389 kind 4 _ZN3std3ffi6os_str5OsStr20eq_ignore_ascii_case -> 0x159fca0: compiled callee equals the 321-byte destination outside its operands
+  +463 kind 4 _ZN3rmp6encode3str9write_str -> 0x159f520: NOT PROVEN: compiled callee has [1270] bytes, destination 1184 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E)
+  +529 kind 9 _rjem_malloc -> 0x6355830: registered body node115-native-w3-tls-0315
+  +580 kind 4 _ZN10serde_json3ser27format_escaped_str_contents -> 0x159cbe0: compiled callee equals the 552-byte destination outside its operands
+  +693 kind 9 _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCs -> 0x5cab560: compiled callee equals the 1041-byte destination outside its operands
+  +715 kind 9 _RNvMs8_NtCsjrHSEGnQ3l9_3std4pathNtB5_10Components7as_path -> 0x5c8e8c0: compiled callee equals the 598-byte destination outside its operands
+  +734 kind 9 _RNvNtNtCsgEmfK2I1SDS_4core3str8converts9from_utf8 -> 0x16815e0: compiled callee equals the 503-byte destination outside its operands
+  +773 kind 9 _ZN4base2fu6is_dir -> 0x1500a60: NOT PROVEN: compiled callee has [221] bytes, destination 291 (foundation is_dir (0x1500a60))
+  +807 kind 9 _RNvMsF_NtCsjrHSEGnQ3l9_3std2fsNtB5_10DirBuilder7__create -> 0x5c8f4c0: compiled callee equals the 3615-byte destination outside its operands
+  +825 kind 4 _ZN4base2fu11ensure_dirs28_$u7b$$u7b$closure$u7d$$u7d$ -> 0x1500b90: NOT PROVEN: compiled callee has [115] bytes, destination 115 (foundation ensure_dirs diagnostic (0x1500b90))
+  +854 kind 9 _ZN4base2fu11write_bytes -> 0x15024a0: NOT PROVEN: compiled callee has [51] bytes, destination 561 (Write bytes to a temporary file and move it to the destination (0x15024a0))
+  +877 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +930 kind 4 _ZN4base2fu11write_typed28_$u7b$$u7b$closure$u7d$$u7d$ -> 0x1505980: NOT PROVEN: compiled callee has [198] bytes, destination 198 (exact copy of node115-i3911-ip-config-reader-4773ef0 (0x4773ef0), compiled body from node1)
+  +961 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1010 kind 4 _ZN4base2fu11write_typed28_$u7b$$u7b$closure$u7d$$u7d$ -> 0x15058c0: NOT PROVEN: compiled callee has [182] bytes, destination 185 (exact copy of node115-fp-storage-savep-422f740 (0x422f740); every callee and data referent)
+  +1044 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_ -> 0x14cac50: compiled callee equals the 142-byte destination outside its operands
+  +1070 kind 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264: compiled callee equals the 21-byte destination outside its operands
+  +1115 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1123 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+0x1505080..0x15053ef 879 bytes, 810 raw-equal, 0 differences outside 72 operand bytes
+  +130 kind 9 _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCs -> 0x5cab560: compiled callee equals the 1041-byte destination outside its operands
+  +281 kind 9 _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCs -> 0x5cab560: compiled callee equals the 1041-byte destination outside its operands
+  +371 kind 2 const:726d70 -> 0x4659e5: the node has the same constant b'rmp' there
+  +381 kind 4 _ZN3std3ffi6os_str5OsStr20eq_ignore_ascii_case -> 0x159fca0: compiled callee equals the 321-byte destination outside its operands
+  +402 kind 9 _rjem_malloc -> 0x6355830: registered body node115-native-w3-tls-0315
+  +488 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow -> 0x14cab60: compiled callee equals the 233-byte destination outside its operands
+  +569 kind 9 _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCs -> 0x5cab560: compiled callee equals the 1041-byte destination outside its operands
+  +589 kind 9 _RNvMs8_NtCsjrHSEGnQ3l9_3std4pathNtB5_10Components7as_path -> 0x5c8e8c0: compiled callee equals the 598-byte destination outside its operands
+  +606 kind 9 _RNvNtNtCsgEmfK2I1SDS_4core3str8converts9from_utf8 -> 0x16815e0: compiled callee equals the 503-byte destination outside its operands
+  +643 kind 9 _ZN4base2fu6is_dir -> 0x1500a60: NOT PROVEN: compiled callee has [221] bytes, destination 291 (foundation is_dir (0x1500a60))
+  +677 kind 9 _RNvMsF_NtCsjrHSEGnQ3l9_3std2fsNtB5_10DirBuilder7__create -> 0x5c8f4c0: compiled callee equals the 3615-byte destination outside its operands
+  +693 kind 4 _ZN4base2fu11ensure_dirs28_$u7b$$u7b$closure$u7d$$u7d$ -> 0x1500b90: NOT PROVEN: compiled callee has [115] bytes, destination 115 (foundation ensure_dirs diagnostic (0x1500b90))
+  +718 kind 9 _ZN4base2fu11write_bytes -> 0x15024a0: NOT PROVEN: compiled callee has [51] bytes, destination 561 (Write bytes to a temporary file and move it to the destination (0x15024a0))
+  +737 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +827 kind 4 _ZN4base2fu11write_typed28_$u7b$$u7b$closure$u7d$$u7d$ -> 0x15058c0: NOT PROVEN: compiled callee has [182] bytes, destination 185 (exact copy of node115-fp-storage-savep-422f740 (0x422f740); every callee and data referent)
+  +848 kind 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264: compiled callee equals the 21-byte destination outside its operands
+  +867 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +875 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+0x15053f0..0x15058b9 1225 bytes, 1112 raw-equal, 0 differences outside 124 operand bytes
+  +130 kind 9 _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCs -> 0x5cab560: compiled callee equals the 1041-byte destination outside its operands
+  +280 kind 9 _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCs -> 0x5cab560: compiled callee equals the 1041-byte destination outside its operands
+  +375 kind 2 const:726d70 -> 0x4659e5: the node has the same constant b'rmp' there
+  +385 kind 4 _ZN3std3ffi6os_str5OsStr20eq_ignore_ascii_case -> 0x159fca0: compiled callee equals the 321-byte destination outside its operands
+  +448 kind 2 table:461,743,695,719 -> 0x4656dc: the node has a jump table with the same 4 cases there
+  +464 kind 2 const:6c726368 -> 0x45a130: the node has the same constant b'lrch' there
+  +479 kind 4 _ZN3rmp6encode3str9write_str -> 0x159f520: NOT PROVEN: compiled callee has [1270] bytes, destination 1184 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E)
+  +495 kind 9 _rjem_malloc -> 0x6355830: registered body node115-native-w3-tls-0315
+  +543 kind 2 const:2020 -> 0x465863: the node has the same constant b'  ' there
+  +582 kind 4 _ZN4base5users1c1_74_$LT$impl$u20$serde_core..ser..Serialize -> 0x15a3ac0: compiled callee equals the 204-byte destination outside its operands
+  +670 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +686 kind 4 _ZN4base2fu11write_typed28_$u7b$$u7b$closure$u7d$$u7d$ -> 0x1505980: NOT PROVEN: compiled callee has [198] bytes, destination 198 (exact copy of node115-i3911-ip-config-reader-4773ef0 (0x4773ef0), compiled body from node1)
+  +698 kind 2 const:6862 -> 0x468ada: the node has the same constant b'hb' there
+  +713 kind 4 _ZN3rmp6encode3str9write_str -> 0x159f520: NOT PROVEN: compiled callee has [1270] bytes, destination 1184 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E)
+  +722 kind 2 const:68626d -> 0x468adc: the node has the same constant b'hbm' there
+  +737 kind 4 _ZN3rmp6encode3str9write_str -> 0x159f520: NOT PROVEN: compiled callee has [1270] bytes, destination 1184 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E)
+  +746 kind 2 const:7673 -> 0x468ad8: the node has the same constant b'vs' there
+  +761 kind 4 _ZN3rmp6encode3str9write_str -> 0x159f520: NOT PROVEN: compiled callee has [1270] bytes, destination 1184 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E)
+  +848 kind 9 _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCs -> 0x5cab560: compiled callee equals the 1041-byte destination outside its operands
+  +868 kind 9 _RNvMs8_NtCsjrHSEGnQ3l9_3std4pathNtB5_10Components7as_path -> 0x5c8e8c0: compiled callee equals the 598-byte destination outside its operands
+  +885 kind 9 _RNvNtNtCsgEmfK2I1SDS_4core3str8converts9from_utf8 -> 0x16815e0: compiled callee equals the 503-byte destination outside its operands
+  +922 kind 9 _ZN4base2fu6is_dir -> 0x1500a60: NOT PROVEN: compiled callee has [221] bytes, destination 291 (foundation is_dir (0x1500a60))
+  +956 kind 9 _RNvMsF_NtCsjrHSEGnQ3l9_3std2fsNtB5_10DirBuilder7__create -> 0x5c8f4c0: compiled callee equals the 3615-byte destination outside its operands
+  +972 kind 4 _ZN4base2fu11ensure_dirs28_$u7b$$u7b$closure$u7d$$u7d$ -> 0x1500b90: NOT PROVEN: compiled callee has [115] bytes, destination 115 (foundation ensure_dirs diagnostic (0x1500b90))
+  +1002 kind 9 _ZN4base2fu11write_bytes -> 0x15024a0: NOT PROVEN: compiled callee has [51] bytes, destination 561 (Write bytes to a temporary file and move it to the destination (0x15024a0))
+  +1024 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1088 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1134 kind 4 _ZN4base2fu11write_typed28_$u7b$$u7b$closure$u7d$$u7d$ -> 0x15058c0: NOT PROVEN: compiled callee has [182] bytes, destination 185 (exact copy of node115-fp-storage-savep-422f740 (0x422f740); every callee and data referent)
+  +1152 kind 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264: compiled callee equals the 21-byte destination outside its operands
+  +1213 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1221 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+0x15a3ac0..0x15a3b8c 204 bytes, 172 raw-equal, 0 differences outside 32 operand bytes
+  +38 kind 2 table:51,88,65,74 -> 0x468674: the node has a jump table with the same 4 cases there
+  +54 kind 2 const:6c726368 -> 0x45a130: the node has the same constant b'lrch' there
+  +68 kind 2 const:6862 -> 0x468ada: the node has the same constant b'hb' there
+  +77 kind 2 const:68626d -> 0x468adc: the node has the same constant b'hbm' there
+  +91 kind 2 const:7673 -> 0x468ad8: the node has the same constant b'vs' there
+  +104 kind 4 _ZN10serde_json3ser27format_escaped_str_contents -> 0x159cbe0: compiled callee equals the 552-byte destination outside its operands
+  +161 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_ -> 0x14cac50: compiled callee equals the 142-byte destination outside its operands
+  +194 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_ -> 0x14cac50: compiled callee equals the 142-byte destination outside its operands
+0x1502f90..0x1503323 915 bytes, 800 raw-equal, 0 differences outside 116 operand bytes
+  +39 kind 2 const:746d70 -> 0x465a0e: the node has the same constant b'tmp' there
+  +66 kind 9 _ZN4base13static_config13STATIC_CONFIG -> 0x64f06c0: the static variable named in plan.json
+  +94 kind 2 _RNvXsq_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK -> 0x14fcb40: compiled callee equals the 20-byte destination outside its operands
+  +119 kind 2 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt -> 0x15ebba0: compiled callee equals the 19-byte destination outside its operands
+  +149 kind 2 const:c0012fc0012fc000 -> 0x440e47: the node has the same constant b'\xc0\x01/\xc0\x01/\xc0\x00' there
+  +165 kind 9 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0: compiled callee equals the 408-byte destination outside its operands
+  +251 kind 9 _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCs -> 0x5cab560: compiled callee equals the 1041-byte destination outside its operands
+  +273 kind 9 _RNvMs8_NtCsjrHSEGnQ3l9_3std4pathNtB5_10Components7as_path -> 0x5c8e8c0: compiled callee equals the 598-byte destination outside its operands
+  +292 kind 9 _RNvNtNtCsgEmfK2I1SDS_4core3str8converts9from_utf8 -> 0x16815e0: compiled callee equals the 503-byte destination outside its operands
+  +331 kind 9 _ZN4base2fu6is_dir -> 0x1500a60: NOT PROVEN: compiled callee has [221] bytes, destination 291 (foundation is_dir (0x1500a60))
+  +369 kind 9 _RNvMsF_NtCsjrHSEGnQ3l9_3std2fsNtB5_10DirBuilder7__create -> 0x5c8f4c0: compiled callee equals the 3615-byte destination outside its operands
+  +391 kind 4 _ZN4base2fu11ensure_dirs28_$u7b$$u7b$closure$u7d$$u7d$ -> 0x1500b90: NOT PROVEN: compiled callee has [115] bytes, destination 115 (foundation ensure_dirs diagnostic (0x1500b90))
+  +416 kind 2 const:052f746d702fc000 -> 0x438859: the node has the same constant b'\x05/tmp/\xc0\x00' there
+  +437 kind 9 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x141e3a0: compiled callee equals the 408-byte destination outside its operands
+  +510 kind 9 _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCs -> 0x5cab560: compiled callee equals the 1041-byte destination outside its operands
+  +532 kind 9 _RNvMs8_NtCsjrHSEGnQ3l9_3std4pathNtB5_10Components7as_path -> 0x5c8e8c0: compiled callee equals the 598-byte destination outside its operands
+  +551 kind 9 _RNvNtNtCsgEmfK2I1SDS_4core3str8converts9from_utf8 -> 0x16815e0: compiled callee equals the 503-byte destination outside its operands
+  +590 kind 9 _ZN4base2fu6is_dir -> 0x1500a60: NOT PROVEN: compiled callee has [221] bytes, destination 291 (foundation is_dir (0x1500a60))
+  +624 kind 9 _RNvMsF_NtCsjrHSEGnQ3l9_3std2fsNtB5_10DirBuilder7__create -> 0x5c8f4c0: compiled callee equals the 3615-byte destination outside its operands
+  +642 kind 4 _ZN4base2fu11ensure_dirs28_$u7b$$u7b$closure$u7d$$u7d$ -> 0x1500b90: NOT PROVEN: compiled callee has [115] bytes, destination 115 (foundation ensure_dirs diagnostic (0x1500b90))
+  +669 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +761 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +804 kind 2 vtable:0 8 8 &_ZN4core3ops8function6FnOnce40call_once$u7b$$u -> 0x63fc070: the node has the same vtable words there, and 2 of 2 functions are equal outside their operands
+  +811 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x63fc008: the node has the same panic location there
+  +827 kind 9 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4 -> 0x5c87d50: compiled callee equals the 540-byte destination outside its operands
+  +859 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +877 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab: compiled callee equals the 20-byte destination outside its operands
+  +903 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +911 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+rejected: calls moved one byte off an FDE start (98)
+rejected: changed bodies file (1)
+rejected: changed node (1)
+rejected: changed source digest (1)
+rejected: changed target digest (1)
+rejected: moved extent (1)
+rejected: omitted fields (212)
+rejected: one-bit code changes (7725)
+rejected: starts inside an FDE (9)
+rejected: truncated bodies (9)
