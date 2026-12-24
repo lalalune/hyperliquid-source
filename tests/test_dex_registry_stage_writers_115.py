@@ -316,5 +316,75 @@ class DeletedModuleFieldTests(unittest.TestCase):
             finally:
                 setattr(tool, field, saved)
 
+
+class PinnedConstants0715Test(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_0715(self):
+        # MASK=255 truncated the Rng seed state to 22;
+        # NICHE=0 spelled the pending state word 0;
+        # OK_WORD=0 spelled the end-stage result 0;
+        # MAP_ELEM/SEQ_ELEM rebound counted container
+        # entries at another stride; STAGES reversed
+        # indexed error words by another stage order;
+        # HEAP_BASE/STACK_TOP/CLOBBER rebound moved the
+        # heap, stack-garbage window and stub clobber.
+        def clobbered():
+            machine = tool.Machine(None, set(), {}, {}, set())
+            machine.call_stub(lambda m, a: None)
+            return machine.regs[0]
+        def end_result():
+            sink = tool.Sink('real', tool.Vec(64, b''), None, [],
+                             None)
+            return tool.m_end(sink, dict(cap=tool.NICHE, buf=b'',
+                                         hint=2), [])
+        saved = {name: getattr(tool, name) for name in (
+            'MASK', 'NICHE', 'OK_WORD', 'MAP_ELEM', 'SEQ_ELEM',
+            'STAGES', 'HEAP_BASE', 'STACK_TOP', 'CLOBBER')}
+        try:
+            for field, bad, call in (
+                    ('MASK', 255, lambda: tool.Rng(1)),
+                    ('NICHE', 0,
+                     lambda: tool.state_tuple((0, 0, 0), 7)),
+                    ('OK_WORD', 0, end_result),
+                    ('MAP_ELEM', 32, lambda: tool.m_loop2(
+                        'map', (0,) * 9, tool.Vec(64, b''), 0, [],
+                        None)),
+                    ('SEQ_ELEM', 16, lambda: tool.m_loop2(
+                        'seq', (0,) * 9, tool.Vec(64, b''), 0, [],
+                        None)),
+                    ('STAGES', tuple(reversed(saved['STAGES'])),
+                     lambda: tool.err_words2('key', 0)),
+                    ('HEAP_BASE', 0, lambda: tool.Machine(
+                        None, set(), {}, {}, set())),
+                    ('STACK_TOP', 0x1000, lambda: tool.Machine(
+                        None, set(), {}, {}, set())),
+                    ('CLOBBER', 0, clobbered)):
+                setattr(tool, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        call()
+                finally:
+                    setattr(tool, field, saved[field])
+        finally:
+            for name, value in saved.items():
+                setattr(tool, name, value)
+        self.assertEqual(tool.Rng(1).s, 0x9E3779B97F4A7C16)
+        self.assertEqual(tool.state_tuple((0, 0, 0), 7)[0],
+                         saved['NICHE'])
+        self.assertEqual(end_result(), (saved['OK_WORD'], None,
+                                        None))
+        vec = tool.Vec(64, b'')
+        self.assertEqual(tool.m_loop2('map', (0,) * 9, vec, 0, [],
+                                      None)[0],
+                         (saved['OK_WORD'], None, None))
+        self.assertEqual(bytes(vec.buf), b'\x90')
+        self.assertEqual(tool.err_words2('key', 0)[0],
+                         0x0e10000000000000)
+        machine = tool.Machine(None, set(), {}, {}, set())
+        self.assertEqual(machine.heap, saved['HEAP_BASE'])
+        self.assertEqual(max(machine.mem), saved['STACK_TOP'] - 1)
+        machine.call_stub(lambda m, a: None)
+        self.assertEqual(machine.regs[0], saved['CLOBBER'])
+
 if __name__ == '__main__':
     unittest.main()
