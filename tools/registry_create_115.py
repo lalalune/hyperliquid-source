@@ -30,9 +30,9 @@ Behaviour, pinned from the node #115 binary
     +0x01, severity u8 +0x02, msg char* +0x08}; the message is
     msg1, or msg1 + ": " + msg2 when the second string is
     non-empty. The translator reports three failures this way:
-    no factory -> code 3, "Could not load to Statistics";
+    no factory -> code 3, "Could not load Statistics";
     creator returned null with an empty error string -> code 4,
-    "Could not load to Statistics"; creator returned null with
+    "Could not load Statistics"; creator returned null with
     a message -> code 4, that message; creator returned a
     non-null pointer without installing it in the slot ->
     code 4, "Cannot make a shared Statistics from unguarded
@@ -101,7 +101,7 @@ TYPE_KEY_HASH = 0xD971F53C71278410
 NOT_SUPPORTED = 3
 INVALID_ARGUMENT = 4
 
-MSG_COULD_NOT_LOAD = "Could not load to Statistics"
+MSG_COULD_NOT_LOAD = "Could not load Statistics"
 MSG_UNGUARDED = "Cannot make a shared Statistics from unguarded one "
 
 MASK64 = (1 << 64) - 1
@@ -721,7 +721,7 @@ def create_by_name(registry, name, shared_slot):
     exception propagates."""
     found = find_factory(registry, name)
     if not found.found:
-        # No factory: code 3, "Could not load to Statistics".
+        # No factory: code 3, "Could not load Statistics".
         return Status.build(NOT_SUPPORTED, 0, MSG_COULD_NOT_LOAD, name)
     slot = PtrSlot()
     err_string = [""]

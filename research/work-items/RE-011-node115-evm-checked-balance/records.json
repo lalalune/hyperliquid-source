@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-node115-evm-checked-balance",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "operand_targets": {
+    "KECCAK_ASM_SHA3_absorb#1": "0x64df7c8",
+    "KECCAK_ASM_SHA3_squeeze#1": "0x64df7d0",
+    "_ZN19evm_checked_balance12read_balanceE#1": "0x4345480",
+    "literal#1": "0x457580",
+    "literal#2": "0x458560",
+    "read_storage#1": "0x64e6cc8"
+  },
+  "callee_facts": {
+    "read_balance": "0x4345480",
+    "KECCAK_ASM_SHA3_absorb": "0x633a380",
+    "KECCAK_ASM_SHA3_squeeze": "0x633a460",
+    "literal#1": "0x457580",
+    "literal#2": "0x458560",
+    "read_storage": "0x434cff0"
+  },
+  "records": [
+    {
+      "id": "node115-evm-checked-balance-5ace330",
+      "label": "contract balance of an address, checked against its storage slot (0x5ace330)",
+      "component": "evm",
+      "start": 95216432,
+      "end": 95217416,
+      "source_offset": 0,
+      "target_body_sha256": "45004924f88d404816070af59024b70f755fc590e6395ed07d34c1dcb28b5286",
+      "source_body_sha256": "b253e9b1b1866962db7b4829a966582e78369641e2e1d3f3660d15b3fa91fb17",
+      "relocations": [
+        {
+          "offset": 114,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN19evm_checked_balance12read_balanceE#1"
+        },
+        {
+          "offset": 608,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "KECCAK_ASM_SHA3_absorb#1"
+        },
+        {
+          "offset": 632,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "KECCAK_ASM_SHA3_squeeze#1"
+        },
+        {
+          "offset": 678,
+          "width": 4,
+          "kind": 2,
+          "addend": 12,
+          "symbol": "literal#1"
+        },
+        {
+          "offset": 691,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "literal#1"
+        },
+        {
+          "offset": 746,
+          "width": 4,
+          "kind": 2,
+          "addend": 12,
+          "symbol": "literal#2"
+        },
+        {
+          "offset": 759,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "literal#2"
+        },
+        {
+          "offset": 889,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "read_storage#1"
+        }
+      ],
+      "comparison": {
+        "bytes": 984,
+        "raw_equal_bytes": 955,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 952,
+        "equal_non_relocation_bytes": 952,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          114,
+          115,
+          116,
+          117,
+          608,
+          609,
+          610,
+          632,
+          633,
+          634,
+          678,
+          679,
+          680,
+          681,
+          691,
+          692,
+          693,
+          694,
+          746,
+          747,
+          748,
+          749,
+          759,
+          760,
+          761,
+          762,
+          889,
+          890,
+          891
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+# rustc 1.95.0 (59807616e 2026-04-14); capstone 5.0.7
+# target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ env -i HOME=$HOME PATH=$PATH CARGO_HOME=<empty tmp> python3 research/work-items/RE-006-node115-orderbook-p03-timed-perp-place-55f7e00-v3/record.py --out work/perpv3-run1
+0x55f7e00 target 1834 frame 0x268 | built 1834 frame 0x268 relocations 35 raw_equal False non-relocation differences 116 0x10f-0x27b eb69441dac2b0dc25a735ed5ea33d8e900b10468bc203108e689e39599724924
+{"built_instructions": 342, "equal_instructions": 337, "target_instructions": 342}
+bodies.bin eb69441dac2b0dc25a735ed5ea33d8e900b10468bc203108e689e39599724924
+records.json ad47ad6ffaee7f6a3824d29c066a952e5cbfcf8264cabddc987769827fdeede3
+$ env -i HOME=$HOME PATH=$PATH CARGO_HOME=<empty tmp> python3 research/work-items/RE-006-node115-orderbook-p03-timed-perp-place-55f7e00-v3/record.py --out work/perpv3-run2
+0x55f7e00 target 1834 frame 0x268 | built 1834 frame 0x268 relocations 35 raw_equal False non-relocation differences 116 0x10f-0x27b eb69441dac2b0dc25a735ed5ea33d8e900b10468bc203108e689e39599724924
+{"built_instructions": 342, "equal_instructions": 337, "target_instructions": 342}
+bodies.bin eb69441dac2b0dc25a735ed5ea33d8e900b10468bc203108e689e39599724924
+records.json ad47ad6ffaee7f6a3824d29c066a952e5cbfcf8264cabddc987769827fdeede3
+
+# instruction diff from records.json/bodies.bin (T = #115, R = rebuild; branch/call/rip operands masked)
+  = 57 instructions
+T 0x10f mov rax, qword ptr [rcx + 0x30]
+T 0x113 mov qword ptr [rsp + 0x218], rax
+  = 6 instructions
+R 0x136 mov rax, qword ptr [rcx + 0x30]
+R 0x13a mov qword ptr [rsp + 0x218], rax
+R 0x142 mov rax, qword ptr [rbp]
+  = 1 instructions
+T 0x14a mov rax, qword ptr [rbp]
+  = 33 instructions
+T 0x22f lea rax, [rsp + 0xf0]
+T 0x237 mov qword ptr [rsp + 0x1b8], rax
+  = 10 instructions
+R 0x26f lea rax, [rsp + 0xf0]
+R 0x277 mov qword ptr [rsp + 0x1b8], rax
+  = 230 instructions
+
+# source controls (scratch builds of timed.rs, same flags; vv_ body length / frame / equal instructions in place)
+# v2 packet (8-byte kind, no dead parameter)                1825 B  0x248  260/342
+# 24-byte Kind only (no dead parameter)                     1825 B  0x258  212/342
+# dead parameter only (8-byte kind)                         1834 B  0x258  231/342
+# 24-byte Kind + one dead u64 parameter (this packet)       1834 B  0x268  337/342
+# 24-byte Kind + dead (u64,u64)                             1834 B  0x268  337/342 (vv_ body identical)
+# 24-byte Kind + dead (u64,u64) + dead u64 (3 stack slots)  1843 B  0x278  214/342
+# dead (u64,u64) argument value (0,0) vs (7,9)              vv_ body identical (argument is poison at the call)

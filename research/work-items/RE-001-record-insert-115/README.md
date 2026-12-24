@@ -88,9 +88,13 @@ tail install? This packet pins, end to end:
   0x38-byte cache object, then one 0x20-byte control per
   table entry (N = 1 << *(owner+0xd18)); the big control's
   use count ends at N; the +0xce8 mutex is held only when
-  the flag is non-zero; +0xa60 ends at 0. Any other type
-  runs the once helper 0x5f07490 and the lazy resolver
-  0x5f074e0 (#3304/#3322) on the owner instead.
+  the flag is non-zero; +0xa60 ends at 0.
+- the shared tail calls: the once helper 0x5f07490 runs on
+  the flag==0 path for every type (0x5f0ef46, ahead of the
+  type test at 0x5f0ef4b) and never on the flag!=0 path; the
+  lazy resolver 0x5f074e0 (#3304/#3322) runs for every type,
+  the type-0xf install rejoining it at 0x5f0ef58 through the
+  jump at 0x5f0f201.
 - the helpers pinned whole-function: the map find-or-insert
   0x5f0e660 (hash seed 0x18d, bucket = hash % bucket count,
   0x28-byte nodes), the 32-bit hash 0x61c34a0, the varint
