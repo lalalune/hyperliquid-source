@@ -2735,7 +2735,9 @@ fn parse_address_str(s: &str) -> Option<[u8; 20]> {
     if body.as_bytes()[..prefix_len].iter().any(|&b| b != b'0') {
         return None;
     }
-    let bytes = decode_raw_tx_hex(body[prefix_len..].as_bytes()).ok()?;
+    // Slice bytes, not str: a multibyte character straddling prefix_len
+    // must return None, not panic on a non-char-boundary.
+    let bytes = decode_raw_tx_hex(&body.as_bytes()[prefix_len..]).ok()?;
     bytes.try_into().ok()
 }
 
