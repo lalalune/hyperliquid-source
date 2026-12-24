@@ -256,5 +256,52 @@ class TestSubclassSpellingsRefused(unittest.TestCase):
         self.assertIs(returned_old, old_obj)
 
 
+
+
+import unittest as _unittest_2215
+def _pinned_constants_refused_2215():
+    # DEFAULT_BLOCK_SIZE rebound to 0 parsed 'rot13' to 0; VTABLE
+    # deleted was never read by the parser.
+    import rot13_factory_115 as mod
+    names = ('DEFAULT_BLOCK_SIZE', 'MASK64', 'GROUP_NAME', 'GROUP_MAP',
+             'GROUP_BASE_OFFSET', 'OBJECT_SIZE', 'VTABLE', 'MAP_ENTRIES',)
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.parse_block_size('rot13')
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.DEFAULT_BLOCK_SIZE = 0
+        try:
+            refused()
+        finally:
+            mod.DEFAULT_BLOCK_SIZE = saved['DEFAULT_BLOCK_SIZE']
+        del mod.VTABLE
+        try:
+            refused()
+        finally:
+            mod.VTABLE = saved['VTABLE']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.parse_block_size('rot13') == 32
+    assert mod.parse_block_size('rot13:16') == 16
+    assert mod.rot13_block(b'abc', 3) == b'nop'
+
+
+
+class PinnedConstantsRefused2215(_unittest_2215.TestCase):
+    def test_pinned_constants_refused_2215(self):
+        _pinned_constants_refused_2215()
+
 if __name__ == "__main__":
     unittest.main()
