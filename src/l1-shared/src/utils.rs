@@ -265,8 +265,27 @@ pub fn hard_link_and_replace(
         ));
     }
 
-    let stage_dir = temp_root.join(HARD_LINK_TEMP_PREFIX);
-    fs::create_dir_all(&stage_dir)?;
+    // The staging directory itself must not be a symlink either: the
+    // predictable `utils_hard_link_and_replace` name under `temp_root`
+    // could be pre-planted as a link to another directory, and the
+    // `remove_file` below would then delete `unique_id` in that target
+    // directory before staging there. Trim the prefix's trailing slash
+    // so `symlink_metadata` inspects the link itself instead of
+    // following it to its target.
+    let stage_dir = temp_root.join(HARD_LINK_TEMP_PREFIX.trim_end_matches('/'));
+    match fs::symlink_metadata(&stage_dir) {
+        Ok(meta) if meta.file_type().is_symlink() || !meta.is_dir() => {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "staging path is not a plain directory",
+            ));
+        }
+        Ok(_) => {}
+        Err(err) if err.kind() == io::ErrorKind::NotFound => {
+            fs::create_dir_all(&stage_dir)?;
+        }
+        Err(err) => return Err(err),
+    }
     let tmp_path = stage_dir.join(unique_id);
     let _ = fs::remove_file(&tmp_path);
     fs::hard_link(src, &tmp_path)?;
@@ -307,6 +326,43 @@ mod tests {
             HardLinkOutcome::Replaced
         );
         assert_eq!(fs::read(&dst).unwrap(), b"new");
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn a_symlinked_staging_dir_cannot_redirect_the_staging_file() {
+        let root = std::env::temp_dir().join(format!(
+            "hl-hard-link-symlink-stage-test-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(&root).unwrap();
+        let src = root.join("src");
+        let dst = root.join("dst");
+        let victim_dir = root.join("victim");
+        fs::create_dir_all(&victim_dir).unwrap();
+        let victim = victim_dir.join("nonce-1");
+        fs::write(&src, b"new").unwrap();
+        fs::write(&victim, b"keep me").unwrap();
+
+        // Pre-plant the predictable staging name as a symlink into
+        // `victim_dir`; staging must refuse instead of deleting
+        // `victim_dir/nonce-1` and linking there.
+        let stage_link = root.join(HARD_LINK_TEMP_PREFIX.trim_end_matches('/'));
+        std::os::unix::fs::symlink(&victim_dir, &stage_link).unwrap();
+        let err = hard_link_and_replace(&src, &dst, &root, "nonce-1").unwrap_err();
+        assert_eq!(err.kind(), io::ErrorKind::InvalidInput);
+        assert_eq!(fs::read(&victim).unwrap(), b"keep me");
+        assert!(!dst.exists());
+
+        // With the link gone, a plain staging directory works as before.
+        fs::remove_file(&stage_link).unwrap();
+        assert_eq!(
+            hard_link_and_replace(&src, &dst, &root, "nonce-1").unwrap(),
+            HardLinkOutcome::Replaced
+        );
+        assert_eq!(fs::read(&dst).unwrap(), b"new");
+        assert_eq!(fs::read(&victim).unwrap(), b"keep me");
         let _ = fs::remove_dir_all(&root);
     }
 }
