@@ -1,0 +1,13 @@
+$ python3 -B research/work-items/RE-002-node115-btree-bulk-push-pair-prefix/check.py --out work/pair-prefix --register
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x1cfdaf0 RE-002-node115-btree-bulk-push-pair-prefix/harness/pair-list units 8: 2784 B, 2644 of 2644 outside 35 fields equal, 2649 raw; 3 of 3 panic locations equal
+fixed-byte controls passed for 1 functions
+bodies.bin f797661cded62198447339c25c0336ef3c744744bb769c702a9ff5581ffdd19a
+records.json c0db43cbb8a610035f708b1966b21f41b86c2deb0b2db5fd3a8bf63133530bdf
+
+$ python3 -B research/work-items/RE-002-node115-btree-bulk-push-pair-prefix/controls.py --out work/pair-prefix-controls
+as committed               bulk_push sizes [2784]; equal to 0x1cfdaf0 outside relocations: True
+without x_big              bulk_push sizes [2784]; equal to 0x1cfdaf0 outside relocations: True
+without collect0/remove0   bulk_push sizes [2784]; equal to 0x1cfdaf0 outside relocations: False
+without remove             bulk_push sizes [3744]; equal to 0x1cfdaf0 outside relocations: False
+value S2<u128, V0>         bulk_push sizes [2896]; equal to 0x1cfdaf0 outside relocations: False
