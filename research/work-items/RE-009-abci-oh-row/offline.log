@@ -1,0 +1,29 @@
+RE-009 #3923 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+0x4e1a9b0 size 348 raw 316 outside 316 fields 8 unwind equal mutations 348 rejected swapped helpers hits ['0x4e1a9b0']
+control 0x57e5a60 30 30 True equal
+control 0x3d66de0 77 77 True equal
+control 0x4e1a960 77 77 True equal
+control 0x41c70d0 316 316 True equal
+control 0x3d6b420 402 402 False equal
+control 0x41ae280 311 347 False range
+descriptor 0x64b0310 40/40 file bytes, 3 function relocations, rejected 40 flips and swap
+0x4e1a9b0 size 348 raw 316 outside 316 fields 8 unwind equal mutations 348 rejected swapped helpers hits ['0x4e1a9b0']
+control 0x57e5a60 30 30 True equal
+control 0x3d66de0 77 77 True equal
+control 0x4e1a960 77 77 True equal
+control 0x41c70d0 316 316 True equal
+control 0x3d6b420 402 402 False equal
+control 0x41ae280 311 347 False range
+descriptor 0x64b0310 40/40 file bytes, 3 function relocations, rejected 40 flips and swap
+rejected vec![None] -> vec![None, None] 352
+rejected pair(out, [&self.0, &self.1]) -> pair(out, [&self.1, &self.0]) 344
+rejected Error::WrongCount -> Error::Missing 348
+bodies.bin c010d9e5f8eaa51a3ef58faa8dfb3b78c644d582b0c716d24ba99800e9ec2a9f
+census.json c7125c0fcb5cdb923c27223fee3c0d2d0b59d54699186b037321406ece3972d3
