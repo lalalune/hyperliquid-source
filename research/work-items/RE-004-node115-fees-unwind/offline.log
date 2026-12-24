@@ -306,3 +306,16 @@ start	bytes	result	harness
 5499f70	1207	padding	day-parent-a
 54c6c90	637	padding	research/work-items/RE-004-node115-daily-fee-sweep-twins
 5ab7f60	363	not-bound	
+
+=== Fourth part, continued 2026-12-24: 0x5ab7f60 (RE-004-i3913-b-segments, crate src/node115-fees/segments) negative ===
+$ (cd src/node115-fees/segments && CARGO_TARGET_DIR=$W4/seg RUSTFLAGS="-C save-temps -Crelocation-model=static" cargo +1.95.0 build --release --locked --offline -j3)   (the packet verify.py flags)
+    Finished `release` profile [optimized] target(s) in 1m 30s
+$ unwind.py --new --objects b-segments $W4/seg/release
+ValueError: Unsupported personality encoding 0x3   (static relocation model: absolute udata4 pointers in the CIEs)
+$ same build with RUSTFLAGS="-C save-temps" (default PIC relocation model)
+    Finished `release` profile [optimized] target(s) in 1m 11s
+b-segments-pic {'functions': 7922, 'bound': 3077, 'new_windows': 4, 'new_equal': 4}
+$ python3 -B $P/unwind.py --report --new (output as above); grep 5ab7f60 results.tsv
+5ab7f60	363	not-bound	
+#115 frame at 0x5ab7f60: CIE 1400000000000000017a5200017810011b0c070890010000 (augmentation zR, FDE pointer encoding 0x1b pcrel sdata4), no personality, no LSDA
+PIC build objects: _ZN20node115_fee_segments3sum (the fold) 377 B, batch 81 B, main 18 B; no 363-byte segments function, so no binding
