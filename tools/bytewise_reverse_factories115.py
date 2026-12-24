@@ -355,7 +355,24 @@ class SingletonFactory:
         return self.call()
 
 
+def _pinned(name, expected):
+    # OBJECT_SIZE/PRIMARY_OFF/SECONDARY_OFF/ZERO_OFFSETS are the
+    # 0x30-byte comparator layout ComparatorObject builds (vptrs at
+    # +0x00/+0x20, zeros at +0x08/+0x10/+0x18/+0x28): rebound or
+    # deleted, another layout passed as the recorded factory object.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('OBJECT_SIZE', 0x30)
+    _pinned('PRIMARY_OFF', 0x0)
+    _pinned('SECONDARY_OFF', 0x20)
+    _pinned('ZERO_OFFSETS', (8, 16, 24, 40))
+
 def make_factory(family, **kw):
+    _pinned_constants()
     return SingletonFactory(family, **kw)
 
 
