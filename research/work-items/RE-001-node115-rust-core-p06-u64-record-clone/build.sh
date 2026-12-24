@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build probe/ (stand-in map value crate rec with 16 codegen units; ThinLTO, overflow checks, jemalloc) into OUT.
+# Build probe/ (book UntriggeredOrder model crate rec with 16 codegen units; ThinLTO, overflow checks, jemalloc) into OUT.
 # The compared objects are OUT/release/deps/hl-*.rec-*.rcgu.o.rcgu.o. All crates come from path patches (offline).
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
