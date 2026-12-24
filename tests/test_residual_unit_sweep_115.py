@@ -73,5 +73,9 @@ class CloneLayouts(Shared.Packet, unittest.TestCase):
     name = "RE-001-node115-btree-clone-layouts"
 
 
+class InfoServer(Shared.Packet, unittest.TestCase):
+    name = "RE-001-node115-info-server-bodies"
+
+
 if __name__ == "__main__":
     unittest.main()
