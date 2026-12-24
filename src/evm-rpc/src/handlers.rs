@@ -1217,7 +1217,7 @@ impl EvmRpcServer {
         }
         let outcome = match &self.backend.call_result_override {
             Some(Ok(bytes)) => Ok(json_quote(&encode_0x_bytes(bytes))),
-            Some(Err(msg)) => Err(RpcError::server(msg.clone())),
+            Some(Err(msg)) => Err(execution_error(msg)),
             None => Ok(r#""0x""#.to_string()),
         };
         self.limiter.release(LimiterSelector::CallOrEstimateGas);
@@ -1234,7 +1234,7 @@ impl EvmRpcServer {
         }
         let outcome = match &self.backend.estimate_gas_override {
             Some(Ok(gas)) => Ok(format!(r#""{gas:#x}""#)),
-            Some(Err(msg)) => Err(RpcError::server(msg.clone())),
+            Some(Err(msg)) => Err(execution_error(msg)),
             None => {
                 let is_create = obj.get_field("to").is_none()
                     || matches!(obj.get_field("to"), Some(JsonVal::Null));
@@ -1428,6 +1428,47 @@ fn named_sim_params(method: &str, fields: &[(String, JsonVal)]) -> Option<Vec<Js
         out.pop();
     }
     Some(out)
+}
+
+/// JSON-RPC error for a failed `eth_call`/`eth_estimateGas` execution.
+///
+/// A revert is not a server fault: Ethereum clients (geth/reth, EIP-1474
+/// execution errors) report it as code `3`, message `execution reverted`
+/// (plus `: <reason>` for a Solidity `Error(string)`), and the raw revert
+/// bytes in `data` so ethers/viem can decode the reason or custom error.
+/// The backend reports execution failures as text, so a revert arrives as
+/// `execution reverted`, `execution reverted: <reason>`, or
+/// `execution reverted: 0x<revert bytes>`; re-encode a text reason as
+/// `Error(string)` (`0x08c379a0` ++ ABI string) and pass raw bytes through.
+/// Any other execution failure (out of gas, insufficient funds, ...) keeps
+/// the generic `-32000` server-error shape.
+fn execution_error(msg: &str) -> RpcError {
+    const REVERTED: &str = "execution reverted";
+    let Some(rest) = msg.strip_prefix(REVERTED) else {
+        return RpcError::server(msg.to_string());
+    };
+    let Some(reason) = rest.strip_prefix(": ").filter(|r| !r.is_empty()) else {
+        return if rest.is_empty() {
+            RpcError::with_data(3, REVERTED, json_quote("0x"))
+        } else {
+            RpcError::server(msg.to_string())
+        };
+    };
+    if let Some(hex) = reason.strip_prefix("0x") {
+        if hex.len() % 2 == 0 && hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return RpcError::with_data(3, REVERTED, json_quote(reason));
+        }
+    }
+    let mut data = Vec::with_capacity(4 + 64 + reason.len().div_ceil(32) * 32);
+    data.extend_from_slice(&[0x08, 0xc3, 0x79, 0xa0]);
+    data.extend_from_slice(&[0u8; 31]);
+    data.push(0x20);
+    let mut len_word = [0u8; 32];
+    len_word[24..].copy_from_slice(&(reason.len() as u64).to_be_bytes());
+    data.extend_from_slice(&len_word);
+    data.extend_from_slice(reason.as_bytes());
+    data.resize(4 + 64 + reason.len().div_ceil(32) * 32, 0);
+    RpcError::with_data(3, msg.to_string(), json_quote(&encode_0x_bytes(&data)))
 }
 
 fn error_envelope(id_json: &str, code: i32, message: &str) -> String {
