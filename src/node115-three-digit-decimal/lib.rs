@@ -251,3 +251,47 @@ pub fn write_method_header(
     out[64] = 3;
     true
 }
+
+/// Observed disposition of the input value on normal return.
+/// The release labels identify calls through slot +0x20, without invoking them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ValueDisposition {
+    ReleaseInCaller,
+    ReleaseInTextHelper,
+    Transferred,
+}
+
+/// Project the empty-name and colon-prefixed branches at 0x17985c0.
+/// A nonempty ordinary name returns None without touching the output.
+/// As in write_text_header, the descriptor must denote the supplied value
+/// and have a nonzero first word. Method scratch and allocation are as in
+/// write_method_header. Only the output tag and defined stores are modeled.
+pub fn write_pseudo_header(
+    name: &[u8],
+    value: &[u8],
+    descriptor: &[u8; 32],
+    scratch: [u8; 24],
+    allocation: core::num::NonZeroU64,
+    out: &mut [u8; 65],
+) -> Option<ValueDisposition> {
+    use ValueDisposition::*;
+    match name.first() {
+        None => {
+            out[0] = 0;
+            out[64] = 8;
+        }
+        Some(b':') => {
+            if let Some(ok) = write_text_header(name, value, descriptor, out) {
+                return Some(if ok { Transferred } else { ReleaseInTextHelper });
+            }
+            match seven_byte_header(name, value) {
+                Some(SevenByteHeader::Method) => {
+                    write_method_header(value, scratch, allocation, out);
+                }
+                other => other.unwrap_or(SevenByteHeader::UnknownName).write_fields(out),
+            }
+        }
+        Some(_) => return None,
+    }
+    Some(ReleaseInCaller)
+}
