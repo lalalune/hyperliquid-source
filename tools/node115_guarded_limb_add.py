@@ -146,8 +146,51 @@ def collect(data, authenticate=True):
                        'adc_count': sum(row['operation'].startswith('adc ') for row in rows)}}
 
 
+def _pinned(name, expected):
+    # FORMS are the recorded instruction forms model transliterates (the
+    # count guard, limb add chain and 0x2c guard return), START/END the
+    # leaf extent, FDE the unwind record and SHA/BODY_SHA the node #115
+    # identities: rebound or deleted, another form table, extent or
+    # identity passed as the recorded guarded four-limb addition.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('SHA', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('BODY_SHA', '272d95480ebd94fb1aadb38d2f0a3eb1ba4d041b26947a919af5e0cc1d36061f')
+    _pinned('START', 0x298f5b0)
+    _pinned('END', 0x298f5f9)
+    _pinned('FDE', {'fde': 14103248,
+ 'cie': 13266648,
+ 'start': 43578800,
+ 'end': 43578873,
+ 'lsda': None})
+    _pinned('FORMS', (('488b4730', 'mov rax, [rdi+0x30]'),
+ ('4883f802', 'cmp rax, 2'),
+ ('72', 'jb'),
+ ('488b4f28', 'mov rcx, [rdi+0x28]'),
+ ('48ffc8', 'dec rax'),
+ ('4889c2', 'mov rdx, rax'),
+ ('48c1e205', 'shl rdx, 5'),
+ ('488b3411', 'mov rsi, [rcx+rdx]'),
+ ('4c8b441108', 'mov r8, [rcx+rdx+8]'),
+ ('4c8b4c1110', 'mov r9, [rcx+rdx+16]'),
+ ('4c8b541118', 'mov r10, [rcx+rdx+24]'),
+ ('48894730', 'mov [rdi+0x30], rax'),
+ ('48017411e0', 'add [rcx+rdx-32], rsi'),
+ ('4c114411e8', 'adc [rcx+rdx-24], r8'),
+ ('4c114c11f0', 'adc [rcx+rdx-16], r9'),
+ ('4c115411f8', 'adc [rcx+rdx-8], r10'),
+ ('31c0', 'xor eax, eax'),
+ ('c3', 'ret'),
+ ('b02c', 'mov al, 0x2c'),
+ ('c3', 'ret')))
+
 def model(count, lower, upper):
     """Value-level rule, no machine state or captured code execution."""
+    _pinned_constants()
     if any(type(v) is not int for v in (count, lower)):
         raise ValueError('input outside unsigned domain')
     # count is the qword at +0x30; lower/upper are four-limb values.
