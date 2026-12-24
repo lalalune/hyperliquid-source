@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Build harness crates of this repository offline and collect the node data that their functions own.
 
-  rebuild.py INDEX...   the crates on those lines of harnesses.tsv: each is built twice, each time with a new empty
-                        CARGO_HOME and target directory, and must give the same objects. Result: WORK/INDEX.json.
+  rebuild.py INDEX...          the crates on those lines of harnesses.tsv: each is built twice, each time with a new empty
+                               CARGO_HOME and target directory, and must give the same objects. Result: WORK/INDEX.json
+  rebuild.py --match INDEX...  match the objects of earlier builds again
 
 Different indexes are independent and can run side by side. Nothing that is built is executed.
 """
@@ -28,6 +29,26 @@ FLAGS = '-C save-temps --cap-lints allow -C linker=/usr/bin/true'
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def digest(blob):
+    """Digest of an object: name, type, flags and bytes of every section except .debug_* and their relocations.
+
+    C objects of build scripts name the target directory in .debug_line_str, and the assembler orders the strings by
+    their contents. The two builds of a harness run in different directories, so those sections differ; nothing here reads them.
+    """
+    table = struct.unpack_from('<Q', blob, 40)[0]
+    count, names = struct.unpack_from('<HH', blob, 60)
+    heads = [struct.unpack_from('<IIQQQQIIQQ', blob, table + 64 * k) for k in range(count or struct.unpack_from('<Q', blob, table + 32)[0])]
+    base = heads[names if names != 0xffff else heads[0][6]][4]
+    total = hashlib.sha256()
+    for head in heads:
+        name = blob[base + head[0]:blob.index(0, base + head[0])]
+        if name.startswith((b'.debug_', b'.rela.debug_')):
+            continue
+        data = b'' if head[1] == 8 else blob[head[4]:head[4] + head[5]]
+        total.update(name + struct.pack('<BIQQ', 0, head[1], head[2], head[5]) + data)
+    return total.hexdigest()
 
 
 def harnesses():
@@ -63,7 +84,7 @@ def build(crate, units, slot):
     for path in (base / 't').rglob('*.o'):
         blob = path.read_bytes()
         if blob[:4] == b'\x7fELF' and struct.unpack_from('<HH', blob, 16) == (1, 62):
-            blobs[sha(blob)] = blob
+            blobs[digest(blob)] = blob
     shutil.rmtree(base)
     return blobs
 
@@ -94,7 +115,14 @@ def match(index, node, first):
           f'{len(got.found)} data ranges, {sum(size for _, size in got.found)} bytes', flush=True)
 
 
+def again(index, node):
+    """Match the objects that an earlier job kept; for changes of match.py."""
+    keep = WORK / 'objects' / str(index)
+    match(index, node, {digest(blob): blob for blob in map(Path.read_bytes, sorted(keep.iterdir()))})
+
+
 if __name__ == '__main__':
     NODE = Node()
-    for number in sys.argv[1:]:
-        job(int(number), NODE)
+    ACTION, NUMBERS = (again, sys.argv[2:]) if sys.argv[1] == '--match' else (job, sys.argv[1:])
+    for number in NUMBERS:
+        ACTION(int(number), NODE)

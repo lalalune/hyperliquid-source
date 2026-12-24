@@ -1,4 +1,4 @@
-# RE-003 #3929 · Data that registered functions own, from offline builds, wave 1
+# RE-003 #3929 · Data that registered functions own, from offline builds
 
 - **Component**: whole-ELF data coverage. Every window has the owner of the function that refers to it
 - **Target**: Linux x86-64 `hl-node` #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
@@ -11,14 +11,14 @@
 
 ## Result
 
-3,070 records in 3,044 windows, 131,897 bytes; 64,318 bytes belong to first-party functions.
+4,723 records in 4,675 windows, 289,446 bytes; 131,719 bytes belong to first-party functions.
 
 | Kind | Records | Bytes | Source of the bytes |
 |---|---:|---:|---|
-| Exception tables (`.gcc_except_table`) | 1,510 | 90,315 | as compiled |
-| Jump tables (`.rodata`) | 160 | 15,416 | case offsets compiled, **cells placed** |
-| Entries of mergeable sections (`.rodata`) | 207 | 2,994 | as compiled |
-| Complete data sections (`.rodata`, `.data.rel.ro`) | 1,193 | 23,172 | as compiled; 1,568 B are pointer slots recorded as relocations |
+| Exception tables (`.gcc_except_table`) | 2,454 | 144,207 | as compiled |
+| Jump tables (`.rodata`) | 302 | 107,080 | case offsets compiled, **cells placed** |
+| Entries of mergeable sections (`.rodata`) | 250 | 3,705 | as compiled |
+| Complete data sections (`.rodata`, `.data.rel.ro`) | 1,717 | 34,454 | as compiled; 3,032 B are pointer slots recorded as relocations |
 
 | Harness | Units | Objects | Functions bound | Records | Bytes |
 |---|---:|---:|---:|---:|---:|
@@ -26,24 +26,42 @@
 | `RE-002-node115-elf-json-struct-readers` | - | 87 | 4,081 | 152 | 3,902 |
 | `RE-001-node115-foundation-small-map-json-wave4` | - | 48 | 5,238 | 36 | 3,362 |
 | `RE-010-alt-action-serializers/harness` | - | 495 | 6,790 | 237 | 3,145 |
-| `RE-010-i3919-exchange-state-readers/harness` | - | 78 | 46,509 | 966 | 37,491 |
-| `RE-008-alt-token-info-decoders/harness` | - | 51 | 52,846 | 502 | 22,985 |
-| `RE-001-node115-foundation-l1-map-serde-visitors/harness` | - | 324 | 55,077 | 481 | 17,897 |
+| `RE-010-i3919-exchange-state-readers/harness` | - | 78 | 46,509 | 978 | 49,371 |
+| `RE-008-alt-token-info-decoders/harness` | - | 51 | 52,846 | 529 | 55,221 |
+| `RE-001-node115-foundation-l1-map-serde-visitors/harness` | - | 324 | 55,077 | 489 | 25,673 |
 | `RE-002-node115-rayon-bridge-jobs` | - | 53 | 2,847 | 189 | 9,965 |
 | `RE-002-node115-vendored-p16-json-readers` | - | 92 | 5,179 | 62 | 3,274 |
 | `RE-001-node115-alt-vote-ordering` | - | 27 | 1,535 | 62 | 6,288 |
+| `RE-005-node115-vote-msgpack-serializers/third` | - | 264 | 4,732 | 150 | 7,271 |
+| `RE-008-alt-state-type-decoders/harness/evm` | - | 45 | 41,877 | 242 | 6,722 |
+| `RE-002-node115-alloc-p03-unit-splits` | - | 225 | 8,680 | 144 | 7,208 |
+| `RE-001-node115-bytes-visit-seq-perpmeta/harness` | - | 51 | 51,887 | 72 | 9,379 |
+| `RE-001-node115-alt-vote-clones` | - | 220 | 3,889 | 40 | 4,541 |
+| `RE-008-alt-state-type-decoders/harness/artifacts` | - | 53 | 2,981 | 153 | 4,203 |
+| `RE-002-node115-deps-wave-join-owners` | - | 41 | 2,531 | 77 | 4,128 |
+| `RE-008-alt-state-type-decoders/harness/state` | - | 70 | 38,048 | 125 | 5,018 |
+| `RE-002-node115-btree-owned-values` | - | 266 | 4,269 | 77 | 3,626 |
+| `RE-001-node115-p06-l1map-readers/harness` | - | 246 | 39,420 | 68 | 2,780 |
+| `RE-001-node115-state-rmp-readers/harness` | - | 252 | 53,299 | 61 | 16,718 |
+| `RE-008-node115-vendored-p02-decoders/harness` | - | 241 | 53,804 | 217 | 17,225 |
+| `RE-010-alt-action-deserializers/harness` | - | 437 | 45,252 | 42 | 4,348 |
+| `RE-001-node115-state-json-readers/harness` | - | 256 | 17,823 | 132 | 6,211 |
+| `RE-008-alt-user-state-rows/harness` | - | 51 | 52,817 | 0 | 0 |
+| `RE-008-alt-userdata-reader-p02/harness` | - | 236 | 49,162 | 6 | 6,279 |
 
 A range that several harnesses give is counted once, for the first. [summary.json](summary.json) has the bytes per owner.
 
 **Placed cells are not a link of our objects.** A jump-table cell is `function + case offset - table`. The case offsets
 are compiled. The function address is that of its registered window, and the table address is read from the `lea` of
-the node function. The 15,416 bytes of jump tables therefore show equal case offsets, cell count and cell order, not
+the node function. The 107,080 bytes of jump tables therefore show equal case offsets, cell count and cell order, not
 equal placement. The registry counts them as raw-equal, like the switch tables already on main
 (owner decision of 2026-12-17 in #3929). `source_kind` names the placement, and `records.tsv` keeps the case offsets.
 
 An earlier draft of this packet held 12,300 exception tables (561,684 B).
 [elf-layout-data w1](../RE-002-i11364-elf-layout-data-w1-lsda/README.md) registered all but 128 of them first, so the
 draft was dropped and only ranges that no other shard covers are taken here.
+
+Harnesses are added in waves with `register.py --add`; `--all` takes the results of every harness again.
 
 ## Method
 
@@ -57,7 +75,8 @@ relocation fields (at least eight), only relaxations that the psABI allows, and 
 (`E8`/`E9`) of the node reaching an FDE start, the PLT or the function itself. Its data is compared afterwards:
 
 - **exception table**: at the address in the node's FDE. Tables with a type entry that names a symbol are left out.
-- **jump table**: a complete input section whose cells are all `R_X86_64_PC32` against the function.
+- **jump tables**: a complete input section whose cells are all `R_X86_64_PC32` against the function. It can hold
+  several tables; each starts where the function takes its address.
 - **mergeable entry**: the referenced entry only, because the linker merges and moves entries.
 - **data section**: the complete input section. Each pointer word must be an `R_X86_64_RELATIVE` slot of the node. Its
   target must be a function with equal code outside relocation fields, or a data section that is equal in the same way.
@@ -71,6 +90,7 @@ relocation fields (at least eight), only relaxations that the psABI allows, and 
 - `native-libraries` rows come from C objects that the build scripts of vendored crates compile with the system GCC
   (13.3.0-6ubuntu2~24.04.1). They depend on that compiler, not only on rustc.
 - Alignment gaps are not registered.
+- Data of first-party storage functions is left to the packets of that component.
 
 ## Reproduce
 
@@ -83,5 +103,13 @@ python3 -m unittest tests.test_elf_data_core_dec24_w1_115 -v
 
 [offline.log](offline.log) has the output of `rebuild.py` for every harness (two clean builds each), and then of
 `verify.py --self-test --built`, which compares every record with those build results without compiling again.
+For 15 harnesses the matching was repeated later on the kept objects of those two equal builds (`rebuild.py --match`).
 
-`RE-001-node115-state-json-readers/harness` is left out: its two clean builds gave different objects.
+An earlier version of this packet said that the two builds of `RE-001-node115-state-json-readers/harness` differ. That was
+wrong. The two builds ran in different target directories, and jemalloc's C objects name the directory in
+`.debug_line_str`, whose strings the assembler orders by content. All Rust objects and all other sections are equal. The
+object digests now cover every section except `.debug_*` and its relocations.
+
+The same version recorded the case offsets of 25 sections with several jump tables relative to the section start. Each
+cell is relative to its own table. The registered bytes were right; the records now list every table with its start,
+and `verify.py` compares the starts with the `lea` targets of the node function.

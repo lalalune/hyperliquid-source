@@ -5,8 +5,8 @@ relaxations the psABI allows, and every direct call/jump field (E8/E9) of the no
 the function itself. Four kinds of data follow a bound function:
 
   lsda     its exception table, when no type entry holds a link-time field
-  jump     a complete .rodata input section of R_X86_64_PC32 cells into the function; the case offsets are compiled
-           and are placed at the table address of the node's reference
+  jump     a complete .rodata input section of one or more tables of R_X86_64_PC32 cells into the function; the case
+           offsets are compiled and are placed at the table address of the node's reference
   literal  one entry of a mergeable .rodata section
   section  a complete .rodata/.data.rel.ro input section; pointer words are R_X86_64_RELATIVE slots whose targets are
            compared recursively (functions by code, data by content)
@@ -68,9 +68,10 @@ def blank(body, fields):
     return bytes(out)
 
 
-def place(table, function, cases):
-    """The bytes of a jump table at `table` whose cells reach the case offsets of `function`."""
-    return struct.pack(f'<{len(cases)}i', *[function + c - table for c in cases])
+def place(address, function, tables):
+    """Bytes of a section of jump tables: ((start, (case offset, ...)), ...); a cell is relative to its own table."""
+    return b''.join(struct.pack(f'<{len(cases)}i', *[function + c - address - start for c in cases])
+                    for start, cases in tables)
 
 
 class Node:
@@ -105,6 +106,16 @@ class Node:
 
     def code(self, function):
         return self.image.body(function, self.fdes[function]['end'] - function)
+
+    def table_starts(self, function, address, size):
+        """Offsets in the range that a pc-relative lea of the function reaches."""
+        code, out = self.code(function), set()
+        for at in range(3, len(code) - 3):
+            if code[at - 2] == 0x8d and code[at - 3] in (0x48, 0x4c) and code[at - 1] & 0xc7 == 5:
+                to = function + at + 4 + struct.unpack_from('<i', code, at)[0] - address
+                if 0 <= to < size:
+                    out.add(to)
+        return sorted(out)
 
     def bad_calls(self, function, code, fields):
         """(calls, calls that miss every FDE start, the PLT and the function) over direct E8/E9 fields."""
@@ -234,16 +245,27 @@ class Matcher:
         cells, length = obj.relocations(data), obj.sh[data][5]
         if not cells or length % 4 or sorted(cells) != list(range(0, length, 4)):
             return False
-        cases = []
-        for cell in range(0, length, 4):
-            kind, sym, addend = cells[cell]
-            _, _, shndx, value, _ = obj.syms[sym]
-            if kind != 2 or shndx != section or not 0 <= value + addend - cell - at < size:
-                return False
-            cases.append(value + addend - cell - at)
-        placed = place(base, start, cases)
-        if self.node.read(base, length) == ('.rodata', placed):
-            self.add(base, 'jump', placed, start, field, tuple(cases))
+        starts = set()
+        for ref, (kind, sym, addend) in obj.relocations(section).items():
+            if at <= ref < at + size and kind == 2 and obj.syms[sym][2] == data:
+                starts.add(obj.syms[sym][3] + addend + 4)
+        starts = sorted(starts)
+        if starts[0] != 0 or starts[-1] >= length or any(s % 4 for s in starts):
+            return False
+        tables = []
+        for first, end in zip(starts, starts[1:] + [length]):
+            cases = []
+            for cell in range(first, end, 4):
+                kind, sym, addend = cells[cell]
+                _, _, shndx, value, _ = obj.syms[sym]
+                case = value + addend - (cell - first) - at
+                if kind != 2 or shndx != section or not 0 <= case < size:
+                    return False
+                cases.append(case)
+            tables.append((first, tuple(cases)))
+        placed = place(base, start, tables)
+        if self.node.read(base, length) == ('.rodata', placed) and self.node.table_starts(start, base, length) == starts:
+            self.add(base, 'jump', placed, start, field, tuple(tables))
         return True
 
     def literal(self, obj, data, at, to, start, field):
