@@ -67,10 +67,48 @@ def _key_name(value):
     return value
 
 
+def _pinned(name, expected):
+    # MAP_ENTRIES pins the four OptionTypeInfo entries the initializer
+    # inserts (key, pack, flags, sites), and
+    # EMPTY_MAP/INITIALIZER/INSERT_HELPER/PACK_GOT_SLOT_* the recorded
+    # map and pack-source addresses: rebound or deleted, another entry
+    # table passed as the recorded initializer state.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MAP_ENTRIES', MappingProxyType({105944192: ('user_operator',
+                     4506680,
+                     4294967318,
+                     1024,
+                     102789314,
+                     102789364),
+         105944128: ('ttl', 4399806, 2, 0, 102789739, 102789844),
+         105944064: ('user_filter_factory',
+                     4521958,
+                     12884901910,
+                     1024,
+                     102790155,
+                     102790203),
+         105944000: ('user_filter',
+                     4425147,
+                     4294967318,
+                     4608,
+                     102790517,
+                     102790590)}))
+    _pinned('EMPTY_MAP', 0x65094c0)
+    _pinned('INITIALIZER', 0x6206ef0)
+    _pinned('INSERT_HELPER', 0x5d405b0)
+    _pinned('PACK_GOT_SLOT_TYPE22_VER1', 0x458f68)
+    _pinned('PACK_GOT_SLOT_TYPE22_VER3', 0x4594e8)
+
 def entry_for(map_addr: int) -> dict | None:
     """The single entry of the map, or None if the map is empty."""
     # The map address is a qword: wide spellings wrap, bool/float
     # spellings (which hash-equal the real address) refuse.
+    _pinned_constants()
     map_addr = _exact(map_addr, 64, "map_addr")
     if map_addr not in MAP_ENTRIES:
         return None
@@ -89,6 +127,7 @@ def entry_for(map_addr: int) -> dict | None:
 
 def pack_source(map_addr: int) -> str:
     """Where the entry's pack comes from: the 'ttl' pack is immediate."""
+    _pinned_constants()
     map_addr = _exact(map_addr, 64, "map_addr")
     if map_addr == 0x6509440:
         return "immediate"
@@ -101,6 +140,7 @@ def pack_source(map_addr: int) -> str:
 
 def lookup(map_addr: int, key: str) -> bool:
     """Whether `key` is the entry the initializer inserted into the map."""
+    _pinned_constants()
     entry = entry_for(map_addr)
     # An empty map reads no key; a present entry compares exact text.
     return entry is not None and entry["key"] == _key_name(key)
@@ -108,6 +148,7 @@ def lookup(map_addr: int, key: str) -> bool:
 
 def ttl_has_own_pack_and_flags() -> bool:
     """The ttl entry carries its own pack/flags, not the others'."""
+    _pinned_constants()
     entry = entry_for(0x6509440)
     assert entry is not None
     return (entry["pack"] == 0x2 and entry["flags"] == 0x0
