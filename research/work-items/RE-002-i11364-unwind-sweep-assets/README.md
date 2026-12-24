@@ -22,9 +22,9 @@ the window they copy (label `copy of node115-... (0x...)`).
 
 | Group and verdict | Windows | FDE bytes | LSDA bytes |
 | --- | ---: | ---: | ---: |
-| open.equal (record equal) | 241 | 17,104 | 8,572 |
+| open.equal (record equal) | 245 | 17,432 | 8,730 |
 | open.padding (equal apart from end-of-object DW_CFA_nop) | 41 | 3,076 | 1,063 |
-| total rows | 282 | 20,180 | 9,635 |
+| total rows | 286 | 20,508 | 9,793 |
 
 Rerun of 2026-12-24 (last section of offline.log): Cargo harnesses of packets that landed or changed since the
 previous run were built (478 harnesses attempted, 178 with functions). Rows went from 184 to 194, and equal from 164 to 175.
@@ -46,7 +46,8 @@ so 226 rows with 203 equal. Files that are not x86-64 relocatable objects are sk
 ingest_replays.py (2026-12-24) runs the replay.sh of every packet in open-2026-12-24.txt (the --open list) and
 ingests the objects each one leaves under work/ or TMPDIR. 47 packets have a replay.sh; their objects added 56 rows,
 38 equal and 18 padding, spread over 44 packets with one to three windows each. That gives 282 rows with
-241 equal and 41 padding, still with no row that differs apart from padding.
+241 equal and 41 padding, still with no row that differs apart from padding. The same run with check.sh over open-2026-12-24b.txt
+(5 packets) added 4 equal rows (spot-twap-placement 2, spot-slot-collection 1, spot-iterator-compiled 1): 286 rows, 245 equal.
 
 The first --report run in offline.log listed 3 of the 136 equal rows as improved over a worse verdict in another
 ledger. Once this packet results.tsv exists, tools/unwind_registry.py merges the best verdict per window, so the
@@ -85,4 +86,4 @@ perp-quantity-fmt 3, core-debug-partials 2). Its harness rows carry the suffix `
     UNWIND_SWEEP_WORK=/path/to/scratch python3 -B $P/verify.py --report
     python3 tools/run_tests.py --only tests/test_unwind_sweep_assets_3908_115.py
 
-`verify.py` without options rechecks the 282 rows and 6 negative controls (all rejected) against #115.
+`verify.py` without options rechecks the 286 rows and 6 negative controls (all rejected) against #115.
