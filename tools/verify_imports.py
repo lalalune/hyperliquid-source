@@ -142,6 +142,23 @@ def verify(root):
             raise ValueError('Duplicate path in imports manifest')
         seen_files.add(target)
         resolved_files.append((target, item))
+    # Resolved-path identity misses a hardlink alias: two entries naming
+    # different paths to one inode both hash the same bytes, so the
+    # manifest verifies as two imported files while only one exists and
+    # the second import is missing entirely. Identity is the inode, as
+    # in evidence_exports. A missing target is left for check() to name.
+    seen_inodes = set()
+    for target, item in resolved_files:
+        try:
+            stat = target.stat()
+        except OSError:
+            continue
+        identity = (stat.st_dev, stat.st_ino)
+        if identity in seen_inodes:
+            raise ValueError(
+                f"Duplicate path in imports manifest: {item['path']} "
+                'aliases an earlier imported file')
+        seen_inodes.add(identity)
     resolved_sources = []
     seen_sources = set()
     for repo in sources['repositories']:
