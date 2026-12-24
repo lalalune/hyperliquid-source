@@ -44,6 +44,20 @@ def _require_fields(*names):
         if name not in globals():
             raise ValueError("state is missing field %r" % name)
 
+def _pinned(name, expected):
+    # MASK is the u64 mask, NICHE the buffered-
+    # state sentinel, OK_WORD the success result
+    # word, MAP_ELEM/SEQ_ELEM the container
+    # element strides, STAGES the stage order
+    # error words are indexed by, and HEAP_BASE/
+    # STACK_TOP/CLOBBER the machine layout:
+    # rebound, another count/end/result/state
+    # was read (deletion was already refused).
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 TARGET = eng.TARGET
 SHA115 = eng.SHA115
 MASK = (1 << 64) - 1
@@ -328,6 +342,8 @@ class Machine:
 
     def __init__(self, image, real, stubs, slots, cover):
         _require_fields('HEAP_BASE', 'STACK_TOP')
+        _pinned('HEAP_BASE', 805306368)
+        _pinned('STACK_TOP', 2130706432)
         self.image, self.real, self.stubs, self.slots, self.cover = image, real, stubs, slots, cover
         self.regs = [0] * 16
         self.xmm = [0] * 16
@@ -465,6 +481,7 @@ class Machine:
 
     def call_stub(self, fn):
         _require_fields('CLOBBER')
+        _pinned('CLOBBER', 6655295901103053916)
         args = tuple(self.regs[r] for r in (7, 6, 2, 1, 8, 9))
         for r in (0, 1, 2, 6, 7, 8, 9, 10, 11):
             self.regs[r] = CLOBBER
@@ -658,10 +675,12 @@ class PatchedImage(Image):
 class Rng:
     def __init__(self, seed):
         _require_fields('MASK')
+        _pinned('MASK', 18446744073709551615)
         self.s = (seed * 0x9E3779B97F4A7C15 + 1) & MASK
 
     def next(self):
         _require_fields('MASK')
+        _pinned('MASK', 18446744073709551615)
         x = self.s
         x ^= (x << 13) & MASK
         x ^= x >> 7
@@ -727,6 +746,7 @@ def m_header(vec, n, log, bad=None):
 
 def state_tuple(cfg, target):
     _require_fields('NICHE')
+    _pinned('NICHE', 9223372036854775808)
     return (0 if cfg[2] == 2 else NICHE, 1, 0, target, 2, cfg)
 
 
@@ -1235,6 +1255,8 @@ def real_set():
 
 def err_words2(stage, k):
     _require_fields('STAGES')
+    _pinned('STAGES', ('key', 'val', 'end', 'elem', 'uint',
+                       'hdr', 'binhdr', 'variant', 'set'))
     sid = STAGES.index(stage)
     return (0x0e10_0000_0000_0000 | (sid << 40) | k, 0x0e20_0000_0000_0000 | sid, 0x0e30_0000_0000_0000 | k)
 
@@ -1324,6 +1346,7 @@ class Sink:
 
     def role(self, stage, row):
         _require_fields('OK_WORD', 'err_words2')
+        _pinned('OK_WORD', 9223372036854775812)
         k, fail = self.tick(stage)
         self.log.append((stage,) + row)
         return err_words2(stage, k) if fail else (OK_WORD, 0, 0)
@@ -1333,6 +1356,7 @@ def m_flush(sink, st, log, bad=None):
     """A buffered state turns into a streaming one: array header with the hint, the pending bytes as integers,
     then the buffer is freed."""
     _require_fields('NICHE')
+    _pinned('NICHE', 9223372036854775808)
     if bad == 'flush_hint_zero':
         e = sink.hdr(0)
     else:
@@ -1353,6 +1377,8 @@ def m_flush(sink, st, log, bad=None):
 def m_key(sink, st, item, log, bad=None):
     """Key and value stage (identical bodies)."""
     _require_fields('NICHE', 'OK_WORD', 'm_flush')
+    _pinned('NICHE', 9223372036854775808)
+    _pinned('OK_WORD', 9223372036854775812)
     if st['cap'] != NICHE:
         e = m_flush(sink, st, log, bad)
         if e:
@@ -1365,6 +1391,7 @@ def m_key(sink, st, item, log, bad=None):
 
 def m_tup(sink, st, item3, log, bad=None):
     _require_fields('NICHE', 'm_flush')
+    _pinned('NICHE', 9223372036854775808)
     if st['cap'] != NICHE and bad != 'tup_no_flush':
         e = m_flush(sink, st, log, bad)
         if e:
@@ -1374,6 +1401,8 @@ def m_tup(sink, st, item3, log, bad=None):
 
 def m_end(sink, st, log, bad=None):
     _require_fields('NICHE', 'OK_WORD', 'bsl_reserve')
+    _pinned('NICHE', 9223372036854775808)
+    _pinned('OK_WORD', 9223372036854775812)
     if st['cap'] == NICHE:
         return (OK_WORD, None, None)
     buf, hint = st['buf'], st['hint']
@@ -1402,6 +1431,8 @@ def m_end(sink, st, log, bad=None):
 
 def m_elem2(sink, flag, tag, item3, log, bad=None):
     _require_fields('NICHE', 'OK_WORD', 'm_end', 'm_push', 'm_tup')
+    _pinned('NICHE', 9223372036854775808)
+    _pinned('OK_WORD', 9223372036854775812)
     vec = sink.vec
     if flag != 2 or bad == 'elem_flag2_push':
         m_push(vec, b'\x92', log, bad)
@@ -1421,6 +1452,8 @@ def m_elem2(sink, flag, tag, item3, log, bad=None):
 
 def m_entry2(sink, flag, kv, log, bad=None):
     _require_fields('NICHE', 'OK_WORD', 'm_end', 'm_key', 'm_push')
+    _pinned('NICHE', 9223372036854775808)
+    _pinned('OK_WORD', 9223372036854775812)
     vec = sink.vec
     if flag != 2:
         m_push(vec, b'\x92', log, bad)
@@ -1436,6 +1469,10 @@ def m_entry2(sink, flag, kv, log, bad=None):
 def m_loop2(kind, words, vec, flag, items, plan, bad=None):
     """Whole unbuffered loop with real stage writers.  Returns (out words, log, panic)."""
     _require_fields('MAP_ELEM', 'MASK', 'OK_WORD', 'SEQ_ELEM', 'Sink', 'm_elem2', 'm_entry2', 'm_header')
+    _pinned('MASK', 18446744073709551615)
+    _pinned('OK_WORD', 9223372036854775812)
+    _pinned('MAP_ELEM', 16)
+    _pinned('SEQ_ELEM', 32)
     log = []
     elem = MAP_ELEM if kind == 'map' else SEQ_ELEM
     if words[0] == 2:
