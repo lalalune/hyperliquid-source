@@ -8,33 +8,33 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,719,334 | 6,417 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,728,054 | 6,425 |
 | [Serialization fork](COMPONENTS.md#serialization) | 4/4 | 100% | 101,429 | 192 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 103,072 | 131 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 140,357 | 244 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 332,947 | 732 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 524,829 | 779 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 141,904 | 245 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 333,549 | 733 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 527,140 | 782 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 1,050,210 | 2,372 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 4,690,337 | 4,600 |
-| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 703,437 | 704 |
+| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 704,412 | 707 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 1,942,302 | 1,144 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 2,033,324 | 1,620 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 2,043,978 | 1,626 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 736,424 | 952 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 1,017,676 | 983 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 435,432 | 416 |
-| [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 335,837 | 221 |
-| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 379,333 | 355 |
-| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 1,015,760 | 596 |
-| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 966,520 | 696 |
-| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 671,328 | 575 |
-| [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 837,965 | 578 |
-| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 324,557 | 614 |
-| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 192,319 | 169 |
+| [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 341,618 | 225 |
+| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 384,536 | 359 |
+| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 1,016,132 | 597 |
+| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 969,102 | 699 |
+| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 673,524 | 576 |
+| [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 840,831 | 580 |
+| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 326,606 | 619 |
+| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 204,395 | 173 |
 | [Global configuration](COMPONENTS.md#constants) | 4/4 | 100% | 38,732 | 48 |
 
 Accepted full-scope gates: **71/92**.
 
-**402 active Rust implementation areas · 401 top-level Cargo manifests · 15554 #115 research work items.**
+**402 active Rust implementation areas · 401 top-level Cargo manifests · 15600 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 2/23 | 8.70% |
-| Target .text bytes compared | 75,968,684/83,719,936 | 90.74145% |
-| Target .text bytes raw-equal | 72,664,120/83,719,936 | 86.79429% |
-| Target .text bytes relocation-qualified | 75,884,181/83,719,936 | 90.64051% |
-| Non-.text file-backed bytes compared | 15,433,056/22,176,096 | 69.59321% |
-| Non-.text file-backed bytes raw-equal | 15,433,056/22,176,096 | 69.59321% |
-| Whole-ELF bytes compared | 91,401,740/105,896,032 | 86.31271% |
-| Whole-ELF bytes raw-equal | 88,097,176/105,896,032 | 83.19214% |
-| First-party .text bytes compared | 23,293,461/83,719,936 | 27.82308% |
-| Indexed unwind starts with a comparison window at the same address | 132,796/135,313 | 98.13987% |
+| Target .text bytes compared | 76,036,938/83,719,936 | 90.82298% |
+| Target .text bytes raw-equal | 72,727,578/83,719,936 | 86.87008% |
+| Target .text bytes relocation-qualified | 75,952,435/83,719,936 | 90.72204% |
+| Non-.text file-backed bytes compared | 15,437,122/22,176,096 | 69.61154% |
+| Non-.text file-backed bytes raw-equal | 15,437,122/22,176,096 | 69.61154% |
+| Whole-ELF bytes compared | 91,474,060/105,896,032 | 86.38101% |
+| Whole-ELF bytes raw-equal | 88,164,700/105,896,032 | 83.25591% |
+| First-party .text bytes compared | 23,351,395/83,719,936 | 27.89228% |
+| Indexed unwind starts with a comparison window at the same address | 132,854/135,313 | 98.18273% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 402/402 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 15,426/15,554 | 99.18% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 15,472/15,600 | 99.18% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -81,11 +81,11 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,134,788/7,134,788 (100.00%) | 12,349/12,349 (100.00%) | 12,349/12,349 (100.00%) |
-| node115 | rust-alloc | 7,177,731/7,358,208 (97.55%) | 5,699/10,993 (51.84%) | 10,992/10,993 (99.99%) |
-| node115 | rust-core | 7,642,521/7,889,343 (96.87%) | 10,046/21,190 (47.41%) | 21,189/21,190 (100.00%) |
+| node115 | rust-alloc | 7,179,173/7,359,761 (97.55%) | 5,699/10,996 (51.83%) | 10,995/10,996 (99.99%) |
+| node115 | rust-core | 7,643,503/7,890,384 (96.87%) | 10,046/21,192 (47.40%) | 21,191/21,192 (100.00%) |
 | node115 | rust-std | 511,321/531,617 (96.18%) | 567/1,256 (45.14%) | 1,256/1,256 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 28,247,483/29,757,810 (94.92%) | 36,911/61,868 (59.66%) | 61,844/61,868 (99.96%) |
+| node115 | vendored-crates | 28,254,720/29,765,536 (94.92%) | 36,911/61,875 (59.65%) | 61,851/61,875 (99.96%) |
 
 ### Unmatched candidates with different extents
 
@@ -117,13 +117,12 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: FeeTracker register or modify a referral code | fees | 3,707 | 3,697 | Unmatched; no aligned-byte comparison |
 | node115: FeeTracker perpetual quote including trial, builder and referral | fees | 2,773 | 2,757 | Unmatched; no aligned-byte comparison |
 | node115: FeeTracker spot quote and prior-rate branch | fees | 3,344 | 3,346 | Unmatched; no aligned-byte comparison |
-| node115: L1Map CValidator to ValidatorState MessagePack map visitor (0x2789b10) | foundation | 1,234 | 1,218 | Unmatched; no aligned-byte comparison |
 | node115: Startup file line count using the command output wrapper | foundation | 1,083 | 1,093 | Unmatched; no aligned-byte comparison |
 | node115: base build_mode argument summary (LazyLock initializer, base/src/build_mode.rs), unmatched extent-mismatch candidate (0x1568de0) | foundation | 2,364 | 2,399 | Unmatched; no aligned-byte comparison |
 | node115: base latency observer record (Sample and Stats JSON line writers, daily rotation), unmatched extent-mismatch candidate (0x1547530) | foundation | 5,747 | 4,887 | Unmatched; no aligned-byte comparison |
 | node115: Listener bind poll (0x2a64130) | node-runtime | 2,727 | 2,429 | Unmatched; no aligned-byte comparison |
 | node115: Listener bind poll (0x2b905a0) | node-runtime | 2,722 | 2,429 | Unmatched; no aligned-byte comparison |
-| node115: Exchange: timed perp order placement (ExL; one_in(50) sampled timing, dex index asset/10000 with NoDex unwrap, place_perp 0x5591630, observer placed/rejected slots); unequal-extent candidate, partial: build 1736 B vs 1834 B, 195 of 342 instructions equal with registers masked (0x55f7e00) | exchange | 1,834 | 1,736 | Unmatched; no aligned-byte comparison |
+| node115: Exchange: timed perp order placement (ExL; one_in(50) sampled timing, dex index asset/10000 with NoDex unwrap, place_perp 0x5591630 returning a 16-byte header + Result, observer placed/rejected slots); unequal-extent candidate, partial: build 1825 B vs 1834 B, 342/342 instructions, 260 equal in place; only stack-slot layout differs (frame 0x248 vs 0x268) (0x55f7e00) | exchange | 1,834 | 1,825 | Unmatched; no aligned-byte comparison |
 | node115: Book: cancel every waiting user order and slab order with status 10 (users L1Map rows via extend 0x5b6d440, inline slab scan, cancel 0x58e36c0 reason 2, marker event); unequal-extent candidate, partial: build 1203 B vs 1311 B, 156 of 289 instructions equal with registers masked (0x591a800) | orderbook | 1,311 | 1,203 | Unmatched; no aligned-byte comparison |
 | node115: Book: cancel every waiting user order and slab order with status 10 (users L1Map rows via extend 0x5b6d440, inline slab scan, cancel 0x58e2a80 reason 2, marker event); unequal-extent candidate, partial: build 1203 B vs 1311 B, 156 of 289 instructions equal with registers masked (0x591ad20) | orderbook | 1,311 | 1,203 | Unmatched; no aligned-byte comparison |
 | node115: Book: cancel every resting or waiting order whose limit price is more than 1% from a reference price (users L1Map, all-mode selector, cancel 0x58e0280 reason 8); unequal-extent candidate, partial: build 1633 B vs 1617 B, 300 of 347 instructions equal with registers masked (0x58f6d70) | orderbook | 1,617 | 1,633 | Unmatched; no aligned-byte comparison |
@@ -166,8 +165,6 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: EXTENT MISMATCH (not a match): third core::ptr::drop_in_place::<Bridge2> copy, eth_id_to_deposit_votes VoteTrackerInner drop inlined; rebuild 967 B against 970 B (0x3d09390) | rust-core | 970 | 967 | Unmatched; no aligned-byte comparison |
 | node115: Spot waiting and resting unlink, large context (unmatched caller projection) | orderbook | 2,868 | 3,175 | Unmatched; no aligned-byte comparison |
 | node115: Spot waiting and resting unlink, small context (unmatched caller projection) | orderbook | 2,868 | 3,175 | Unmatched; no aligned-byte comparison |
-| node115: HIP-3 sub-deployer change loop (0x469e2e0, unequal extents) | dex-registry | 2,196 | 2,241 | Unmatched; no aligned-byte comparison |
-| node115: L1Map::retain over sub-deployer sets (0x3ce9710, unequal extents) | foundation | 1,381 | 1,076 | Unmatched; no aligned-byte comparison |
 | node115: Linked checkpoint run_maybe_blocking (0x452aab0) | abci | 1,033 | 1,093 | Unmatched; no aligned-byte comparison |
 | node115: evm_raw_tx pending transaction expiry, duplicate and replacement guard (0x4210fa0, extent mismatch) | action-dispatch | 1,329 | 1,330 | Unmatched; no aligned-byte comparison |
 | node115: FileModTimeTracker<FirewallIps>::reload_if_changed (base file_mod_time_tracker.rs; value a layout stand-in); unmatched same-extent candidate, partial: 1176 B vs 1207 B, same instruction sequence except register choice and two extra spills (0x2c7e9d0) | foundation | 1,207 | 1,176 | Unmatched; no aligned-byte comparison |
@@ -181,11 +178,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 75,968,684/83,719,936 bytes (90.74145%). Raw-equal positions: 72,664,120/83,719,936 (86.79429%). Whole ELF reproduced: no.
+Compared .text: 76,036,938/83,719,936 bytes (90.82298%). Raw-equal positions: 72,727,578/83,719,936 (86.87008%). Whole ELF reproduced: no.
 
-Compared non-.text file-backed data: 15,433,056/22,176,096 bytes (69.59321%). Raw-equal positions: 15,433,056/22,176,096 (69.59321%).
+Compared non-.text file-backed data: 15,437,122/22,176,096 bytes (69.61154%). Raw-equal positions: 15,437,122/22,176,096 (69.61154%).
 
-Of 135,313 node #115 unwind-index entries, 132,796 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 132,854 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -127778,12 +127775,70 @@ Of 135,313 node #115 unwind-index entries, 132,796 start at the address of a com
 | [core drop_in_place of a record that owns a tokio mpsc sender, an Arc and two values, with the sender release inlined (layout stand-in) (0x4df68c0)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave5/records.json) | `0x4df68c0..0x4df69d6` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 227/278 (81.65%) |
 | [derived Serialize of the replica message's resps enum (Full, Hash) for a rmp-serde serializer (0x4d6d450)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave6/records.json) | `0x4d6d450..0x4d6d5b2` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 324/354 (91.53%) |
 | [derived Serialize of the replica stream message (abci_block, resps, height) for a rmp-serde serializer, with the six-field block inlined (0x4d6d890)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave6/records.json) | `0x4d6d890..0x4d6dbcc` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 739/828 (89.25%) |
+| [Vec::from_iter of the subAccounts rows, 0x40 to 0x158 bytes (layout model)](../research/work-items/RE-012-i3921-row-collectors-234e4a0/records.json) | `0x234e4a0..0x234e5ed` | first-party layout model rebuilt with rustc 1.95.0 | 302/333 (90.69%) |
+| [Vec::from_iter of 0x40-byte rows to 0x110-byte rows through 0x2cfa800 (layout model)](../research/work-items/RE-012-i3921-row-collectors-234e4a0/records.json) | `0x236be20..0x236bf53` | first-party layout model rebuilt with rustc 1.95.0 | 276/307 (89.90%) |
+| [Vec::from_iter of a filter_map over 0xa0-byte pairs to 0xa0-byte rows (layout model)](../research/work-items/RE-012-i3921-pair-collector-2371da0/records.json) | `0x2371da0..0x237204c` | first-party layout model rebuilt with rustc 1.95.0 | 622/684 (90.94%) |
+| [Vec::from_iter of 0x510-byte rows to 0x38-byte values through 0x2b80e80 (layout model)](../research/work-items/RE-012-i3921-row-collectors-234e4a0/records.json) | `0x2380f50..0x23810c4` | first-party layout model rebuilt with rustc 1.95.0 | 349/372 (93.82%) |
+| [drop of the {Vec, Vec, Vec, f64} reply of builder 0x2b91db0 (layout model)](../research/work-items/RE-012-i3921-user-reply-drop-29f09e0/records.json) | `0x29f09e0..0x29f0b41` | first-party layout model rebuilt with rustc 1.95.0 | 303/353 (85.84%) |
 | [subAccounts row builder (name clone, clearinghouse and spot state calls, row fields; layout model)](../research/work-items/RE-012-i3921-user-rows-query-297acc0/records.json) | `0x2cfa630..0x2cfa7f2` | first-party layout model rebuilt with rustc 1.95.0 | 415/450 (92.22%) |
 | [derived Deserialize visit_seq of VisorTimeLock (time, 32-byte hash, two bools) over a byte sequence of rmp-serde (0x4847fc0)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave7/records.json) | `0x4847fc0..0x4848351` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 859/913 (94.09%) |
 | [Debug::fmt for &L1Map with 24-byte rows (layout representatives) (0x4d9a8d0)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave7/records.json) | `0x4d9a8d0..0x4d9aa18` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 305/328 (92.99%) |
 | [Consensus pending ancestor walk and transaction set (0x2e20b00)](../research/work-items/RE-008-node115-c3926-ancestor-walk-match/records.json) | `0x2e20b00..0x2e210ef` | first-party clean-room rebuild | 1,455/1,519 (95.79%) |
 | [Consensus admission: count and start a consensus connection (0x29f7280)](../research/work-items/RE-008-node115-c3926-connection-admission/records.json) | `0x29f7280..0x29f7780` | first-party clean-room rebuild | 1,178/1,280 (92.03%) |
 | [Consensus admission: count and start an external transaction connection (0x29f7780)](../research/work-items/RE-008-node115-c3926-connection-admission/records.json) | `0x29f7780..0x29f7c0e` | first-party clean-room rebuild | 1,080/1,166 (92.62%) |
+| [central client-ID cancel conversion: Vec<Row 32 B> from Map<vec::IntoIter<Request 20 B>, |Request(id, asset)| Row(asset, Id::Client(id))>; size computed before the capacity check; used by client batch 0x2c2f7d0 (0x231aec0)](../research/work-items/RE-027-i3924-central-cancel-collector/records.json) | `0x231aec0..0x231b028` | first-party clean-room rebuild (rustc 1.95.0, jemalloc ABI shim) | 341/360 (94.72%) |
+| [direct batch handler result collector: Vec<Result<(), Error>> (112 B, align 16) from Map<vec::IntoIter<Row 80 B>, per-row closure>; size computed before the capacity check, fold 0x2702b60; called by direct batch handler 0x2cf02c0 (0x231cae0)](../research/work-items/RE-028-i3924-direct-batch-collector/records.json) | `0x231cae0..0x231cc28` | first-party clean-room rebuild (rustc 1.95.0, jemalloc ABI shim) | 296/328 (90.24%) |
+| [central cancel-batch result collector: Vec<Option<Error>> (112 B, align 16) from Map<vec::IntoIter<Row 32 B>, per-item closure>; size check before allocation, fold 0x2704e50; shared by numeric 0x2c2c470 and client 0x2c2f7d0 batches (0x231d1c0)](../research/work-items/RE-027-i3924-central-cancel-collector/records.json) | `0x231d1c0..0x231d2df` | first-party clean-room rebuild (rustc 1.95.0, jemalloc ABI shim) | 255/287 (88.85%) |
+| [alloc Vec::from_iter over the rows of a small-or-large map filtered by a one-byte field (layout stand-in) (0x5b74af0)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave8/records.json) | `0x5b74af0..0x5b74c8a` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 386/410 (94.15%) |
+| [alloc Vec::from_iter over the 20-byte keys of a small-or-large map that are not in a B-tree set (layout stand-in) (0x5acc1a0)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave8/records.json) | `0x5acc1a0..0x5acc36f` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 439/463 (94.82%) |
+| [core Map::try_fold that finds the next 20-byte map key not in a B-tree set (layout stand-in) (0x54403d0)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave8/records.json) | `0x54403d0..0x5440586` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 430/438 (98.17%) |
+| [Named lock id constructor (0x154c700)](../research/work-items/RE-006-i3911-transport-dec24-lock-id-constructor/records.json) | `0x154c700..0x154cd0b` | first-party clean-room rebuild | 1,411/1,547 (91.21%) |
+| [vaults createVault handler: name/amount gates, address derivation, caller-vault, dex and spot state checks, hand-off to the account wrapper (state layout +0x7c0) (RE-001-i3925 reconstruction) (0x2bdd3b0)](../research/work-items/RE-001-i3925-vaults-create-vault/census.json) | `0x2bdd3b0..0x2bddab2` | first-party clean-room rebuild | 1,669/1,794 (93.03%) |
+| [vaults createVault address entry: clone request, clear maxUsdcFee, hash (creator, request), first 20 digest bytes (RE-001-i3925 reconstruction) (0x46dba10)](../research/work-items/RE-001-i3925-vaults-create-address-entry/census.json) | `0x46dba10..0x46dbb9f` | first-party clean-room rebuild | 348/399 (87.22%) |
+| [vaults createVault handler, second state layout (+0x1330) (RE-001-i3925 reconstruction) (0x54a45a0)](../research/work-items/RE-001-i3925-vaults-create-vault/census.json) | `0x54a45a0..0x54a4ca2` | first-party clean-room rebuild | 1,676/1,794 (93.42%) |
+| [vaults createVault handler, third instance (state layout +0x7c0, other callees) (RE-001-i3925 reconstruction) (0x54a4cb0)](../research/work-items/RE-001-i3925-vaults-create-vault/census.json) | `0x54a4cb0..0x54a53b2` | first-party clean-room rebuild | 1,676/1,794 (93.42%) |
+| [Alloy token list of an (address,uint64)[] precompile reply (0x3d72360)](../research/work-items/RE-011-node115-evm-address-amount-tokens/records.json) | `0x3d72360..0x3d724d4` | published-crate rebuild | 360/372 (96.77%) |
+| [base L1Map::remove for u64 keys and a 168-byte value that owns a channel sender, with demotion below 32 rows (0x4ddc860)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave9/records.json) | `0x4ddc860..0x4ddcae0` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 602/640 (94.06%) |
+| [alloc Vec::from_iter over BTreeMap<u64, 168-byte value>::into_iter, used by that demotion (layout stand-in) (0x5b92c40)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave9/records.json) | `0x5b92c40..0x5b92ee8` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 617/680 (90.74%) |
+| [store a copy of the current 20-byte address set under a u64 key, then drop the first sets above a limit (0x2754e50)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave9/records.json) | `0x2754e50..0x2755004` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 410/436 (94.04%) |
+| [HIP-3 sub-deployer change loop: deployer, repeat and limit checks (0x469e2e0)](../research/work-items/RE-007-node115-dex-registry-sub-deployers-changed/census.json) | `0x469e2e0..0x469eb74` | first-party clean-room rebuild | 2,065/2,196 (94.03%) |
+| [L1Map::retain over sub-deployer sets (0x3ce9710)](../research/work-items/RE-007-node115-dex-registry-sub-deployers-changed/census.json) | `0x3ce9710..0x3ce9c75` | first-party clean-room rebuild | 1,348/1,381 (97.61%) |
+| [node/src/firewall_ips.rs: compare the firewall allow list with the validator addresses and send a limited alert (0x4d56d10)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave10/records.json) | `0x4d56d10..0x4d571fe` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 1,150/1,262 (91.13%) |
+| [Duplicate-rejecting IndexMap sequence visitor, SeqMap<User, SpotUserState> Pairs::visit_seq over a serde_json StrRead pair sequence (0x2b58580)](../research/work-items/RE-001-node115-alt-dec24-seqmap-visitors/census.json) | `0x2b58580..0x2b589ba` | Independent Rust 1.95.0 rebuild, ThinLTO, build lookups | 968/1,082 (89.46%) |
+| [Duplicate-rejecting IndexMap sequence visitor, SeqMap<User, UserCloidTracker> Pairs::visit_seq over a serde_json StrRead pair sequence (0x4704dc0)](../research/work-items/RE-001-node115-alt-dec24-seqmap-visitors/census.json) | `0x4704dc0..0x4705271` | Independent Rust 1.95.0 rebuild, ThinLTO, build value-drops | 1,091/1,201 (90.84%) |
+| [Duplicate-rejecting IndexMap sequence visitor, SeqMap<User, PerpUserState> Pairs::visit_seq over a serde_json StrRead pair sequence (0x470a210)](../research/work-items/RE-001-node115-alt-dec24-seqmap-visitors/census.json) | `0x470a210..0x470a6a0` | Independent Rust 1.95.0 rebuild, ThinLTO, build value-drops | 1,058/1,168 (90.58%) |
+| [Duplicate-rejecting IndexMap sequence visitor, SeqMap<User, SpotUserState> Pairs::visit_seq over a serde_json StrRead pair sequence (0x470b2d0)](../research/work-items/RE-001-node115-alt-dec24-seqmap-visitors/census.json) | `0x470b2d0..0x470b6fa` | Independent Rust 1.95.0 rebuild, ThinLTO, build value-drops | 956/1,066 (89.68%) |
+| [Duplicate-rejecting IndexMap sequence visitor, SeqMap<Address, NonceSet> Pairs::visit_seq over a serde_json StrRead pair sequence (0x470e300)](../research/work-items/RE-001-node115-alt-dec24-seqmap-visitors/census.json) | `0x470e300..0x470e6b4` | Independent Rust 1.95.0 rebuild, ThinLTO, build lookups | 854/948 (90.08%) |
+| [rayon 1.10.0 from_par_iter::collect_extended: Vec of 24-byte funding marks from a filtered Vec<u64>](../research/work-items/RE-009-i3923-abci-dec24-funding-mark-collect/records.json) | `0x5b32600..0x5b32a03` | vendored-crate rebuild | 949/1,027 (92.41%) |
+| [rayon 1.10.0 from_par_iter::collect_extended: Vec of 24-byte funding marks from a filtered Vec<u64>](../research/work-items/RE-009-i3923-abci-dec24-funding-mark-collect/records.json) | `0x5b32a10..0x5b32e13` | vendored-crate rebuild | 949/1,027 (92.41%) |
+| [rayon 1.10.0 bridge_producer_consumer::helper<vec::DrainProducer<u64>, FilterMapConsumer<ListVecConsumer, F>>, funding mark closure inlined](../research/work-items/RE-009-i3923-abci-dec24-funding-mark-collect/records.json) | `0x5b34d90..0x5b35336` | vendored-crate rebuild | 1,378/1,446 (95.30%) |
+| [rayon 1.10.0 bridge_producer_consumer::helper<vec::DrainProducer<u64>, FilterMapConsumer<ListVecConsumer, F>>, funding mark closure inlined](../research/work-items/RE-009-i3923-abci-dec24-funding-mark-collect/records.json) | `0x5b39440..0x5b399e6` | vendored-crate rebuild | 1,377/1,446 (95.23%) |
+| [rayon 1.10.0 bridge_producer_consumer::helper over IndexMap keys (0x60-byte rows): filter of 20-byte account keys, predicate inlined](../research/work-items/RE-009-i3923-abci-dec24-live-key-filter/records.json) | `0x5b36980..0x5b36e48` | vendored-crate rebuild | 1,146/1,224 (93.63%) |
+| [rayon 1.10.0 bridge_producer_consumer::helper over IndexMap keys (0x60-byte rows): filter of 20-byte account keys, predicate inlined](../research/work-items/RE-009-i3923-abci-dec24-live-key-filter/records.json) | `0x5b36e50..0x5b37318` | vendored-crate rebuild | 1,146/1,224 (93.63%) |
+| [L1Map<CValidator, ValidatorState> MessagePack map visitor (0x2789b10)](../research/work-items/RE-001-i3906-foundation-dec24-wave2/records.json) | `0x2789b10..0x2789fe2` | first-party clean-room rebuild | 1,151/1,234 (93.27%) |
+| [TWAP market sweep, user looked up in place (0x2d31e50)](../research/work-items/RE-001-i3906-foundation-dec24-wave3/records.json) | `0x2d31e50..0x2d32498` | first-party clean-room rebuild | 1,560/1,608 (97.01%) |
+| [TWAP market sweep, user looked up in place (0x2d324a0)](../research/work-items/RE-001-i3906-foundation-dec24-wave3/records.json) | `0x2d324a0..0x2d32ae8` | first-party clean-room rebuild | 1,560/1,608 (97.01%) |
+| [Consensus bounded insertion-order set of 32-byte keys, insert over L1Map (0x2cad330)](../research/work-items/RE-001-i3906-foundation-dec24-wave4/records.json) | `0x2cad330..0x2cad58a` | first-party clean-room rebuild | 569/602 (94.52%) |
+| [load hyperliquid_data/node_config.json into a file watcher without a fallback (0x2c7ee90)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave11/records.json) | `0x2c7ee90..0x2c7f0f5` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 533/613 (86.95%) |
+| [TWAP tracker, start of a perpetual TWAP: event, due queue, running orders (0x2d2d960)](../research/work-items/RE-001-i3906-foundation-dec24-wave5/records.json) | `0x2d2d960..0x2d2e169` | first-party clean-room rebuild | 1,972/2,057 (95.87%) |
+| [TWAP tracker, start of a spot TWAP: event, due queue, running orders (0x2d2e170)](../research/work-items/RE-001-i3906-foundation-dec24-wave5/records.json) | `0x2d2e170..0x2d2e979` | first-party clean-room rebuild | 1,971/2,057 (95.82%) |
+| [TWAP tracker, perpetual order after a slice: next due time, catch-up, finish or requeue (0x2d30830)](../research/work-items/RE-001-i3906-foundation-dec24-wave6/records.json) | `0x2d30830..0x2d30eae` | first-party clean-room rebuild | 1,570/1,662 (94.46%) |
+| [TWAP tracker, spot order after a slice: next due time, catch-up, finish or requeue (0x2d30eb0)](../research/work-items/RE-001-i3906-foundation-dec24-wave6/records.json) | `0x2d30eb0..0x2d3152e` | first-party clean-room rebuild | 1,570/1,662 (94.46%) |
+| [evm-rpc eth_getLogs request poll (0x2d06f90)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-12/records.json) | `0x2d06f90..0x2d07e0a` | first-party clean-room rebuild | 3,385/3,706 (91.34%) |
+| [evm-rpc eth_estimateGas request poll (0x2d062f0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-13/records.json) | `0x2d062f0..0x2d06f86` | first-party clean-room rebuild | 2,955/3,222 (91.71%) |
+| [evm-rpc eth_estimateGas blocking job poll (0x2b29f80)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-14/records.json) | `0x2b29f80..0x2b2a966` | first-party clean-room rebuild | 2,208/2,534 (87.13%) |
+| [evm-rpc eth_call blocking job poll (0x2b215d0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-14/records.json) | `0x2b215d0..0x2b22006` | first-party clean-room rebuild | 2,279/2,614 (87.18%) |
+| [Bridge2 deposit vote step: gates, finished map lookup and tracker vote (0x44d6400)](../research/work-items/RE-011-i3917-bridge-deposit-step/records.json) | `0x44d6400..0x44d667c` | first-party clean-room rebuild (Rust 1.95.0, offline locked) | 617/636 (97.01%) |
+| [Bridge2 deposit finish step: finished row, queue and credit (0x44d6680)](../research/work-items/RE-011-i3917-bridge-deposit-finish/records.json) | `0x44d6680..0x44d69e7` | first-party clean-room rebuild (Rust 1.95.0, offline locked) | 805/871 (92.42%) |
+| [Bridge2 validator set signature step: checks, next-set comparison and tracker add (0x44d69f0)](../research/work-items/RE-011-i3917-bridge-validator-set-sign/records.json) | `0x44d69f0..0x44d7210` | first-party clean-room rebuild (Rust 1.95.0, offline locked) | 1,957/2,080 (94.09%) |
+| [Bridge2 withdrawal signature step: checks, pending lookup and tracker add (0x44d7210)](../research/work-items/RE-011-i3917-bridge-withdrawal-sign/records.json) | `0x44d7210..0x44d7860` | first-party clean-room rebuild (Rust 1.95.0, offline locked) | 1,536/1,616 (95.05%) |
+| [core drop_in_place of a nested message enum with strings, vectors and a small-or-large map (layout stand-in) (0x2308ae0)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave12/records.json) | `0x2308ae0..0x2308d3b` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 552/603 (91.54%) |
+| [axum MethodRouter with one boxed handler that captures a counted pointer and a 32-byte context (0x2cf9e80)](../research/work-items/RE-012-i3927-node-runtime-dec24-wave12/records.json) | `0x2cf9e80..0x2cf9fcc` | Rust 1.95.0 ThinLTO build of the vendored crate | 292/332 (87.95%) |
+| [Newest stake history row at or before the lagged round (0x3be6f50)](../research/work-items/RE-008-node115-staking-history-row-identity/records.json) | `0x3be6f50..0x3be71fc` | first-party clean-room rebuild | 656/684 (95.91%) |
+| [validator eligibility collector: exact extent](../research/work-items/RE-008-node115-staking-eligibility-identity/records.json) | `0x3d5d540..0x3d5daa8` | first-party clean-room rebuild | 1,352/1,384 (97.69%) |
+| [jailing tracker vote drain: exact extent](../research/work-items/RE-008-node115-staking-take-votes-identity/records.json) | `0x3676a30..0x3676c32` | first-party clean-room rebuild | 466/514 (90.66%) |
+| [Single-event vote: remove the vote and return the voters of its agreed claim, second copy (0x28abef0)](../research/work-items/RE-001-i3914-single-event-vote-finish/README.md) | `0x28abef0..0x28ac489` | first-party clean-room rebuild | 1,369/1,433 (95.53%) |
+| [Single-event vote: remove the vote and return the voters of its agreed claim (0x5375fa0)](../research/work-items/RE-001-i3914-single-event-vote-finish/README.md) | `0x5375fa0..0x5376539` | first-party clean-room rebuild | 1,370/1,433 (95.60%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
@@ -203606,6 +203661,70 @@ Of 135,313 node #115 unwind-index entries, 132,796 start at the address of a com
 | [net_utils literal for 0x59f73d0 0x5ab2e60](../research/work-items/RE-012-node115-transport-literal-rodata/records.json) | `.rodata` | `0x93c582..0x93c599` | rustc 1.95.0 unmerged data | 23/23 (100.00%) | 0 |
 | [net_utils literal for 0x5a5e290 0x5ab3b90](../research/work-items/RE-012-node115-transport-literal-rodata/records.json) | `.rodata` | `0x93c599..0x93c5a2` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
 | [net_utils literal for 0x5ab5be0](../research/work-items/RE-012-node115-transport-literal-rodata/records.json) | `.rodata` | `0x93c5ec..0x93c5f5` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [bytes named by 0x4774c50+0x163: '\x08[error] \xc0\x0b @@ [self: \xc0\x0c] @ [stack: \xc0\x10] n_occurrences=\xc0\x01\n'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x432670..0x4326aa` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 58/58 (100.00%) | 0 |
+| [bytes named by 0x5a6a640+0x143c: '\x0clu::timeout \xc0\x02: \xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x4326d0..0x4326e3` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 19/19 (100.00%) | 0 |
+| [bytes named by 0x15041b0+0x33: '\x16serde_json::from_str: \xc0\x02: \xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x434554..0x434571` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 29/29 (100.00%) | 0 |
+| [bytes named by 0x5a6a640+0x765: '\xc0\x10 @@ [n_retries: \xc0\x01]'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x434a4e..0x434a64` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 22/22 (100.00%) | 0 |
+| [bytes named by 0x47721f0+0x63: '\x11profiled_rw_lock/\xc0\t/acquire_\xc0\x04_all'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x434d59..0x434d7d` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 36/36 (100.00%) | 0 |
+| [bytes named by 0x1504280+0x2f: '\x10rmp_from_slice: \xc0\x02: \xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x438861..0x438878` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 23/23 (100.00%) | 0 |
+| [bytes named by 0x47710e0+0x1c0: '\x0fprofiled_mutex/\xc0\x0c/acquire_all'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x438af2..0x438b11` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 31/31 (100.00%) | 0 |
+| [bytes named by 0x26a4140+0x34: '\x10read_to_string: \xc0\x02: \xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x43aa89..0x43aaa0` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 23/23 (100.00%) | 0 |
+| [bytes named by 0x5ab25f0+0x1e: '-TcpClient::read_bincode_response decode err: \xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x43b14b..0x43b17b` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 48/48 (100.00%) | 0 |
+| [bytes named by 0x47710e0+0xc3: '\xc0\r_ip_semaphore'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x43be6f..0x43be7f` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 16/16 (100.00%) | 0 |
+| [bytes named by 0x26a40c0+0x34: '\x06read: \xc0\x02: \xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x43dbe3..0x43dbf0` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 13/13 (100.00%) | 0 |
+| [bytes named by 0x5a6a640+0xf8d: '\rrequest err: \xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x44045c..0x44046c` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 16/16 (100.00%) | 0 |
+| [bytes named by 0x5a6a640+0x418: '\x0crpc connect \xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x4422f7..0x442306` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 15/15 (100.00%) | 0 |
+| [bytes named by 0x5a6a640+0xc4a: '\x1dAsyncSleepRetry::retry desc=[\xc0\n] n_tries=\xc0\t failed: \xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x4423df..0x442416` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 55/55 (100.00%) | 0 |
+| [bytes named by 0x5a6a640+0x6f9: '%async_sleep_retry retries exhausted: \xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x444d45..0x444d6d` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 40/40 (100.00%) | 0 |
+| [bytes named by 0x2b7a0b0+0x1e: '\x16TcpRead::bincode err: \xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x444d6d..0x444d86` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 25/25 (100.00%) | 0 |
+| [bytes named by 0x47735e0+0x5d: '\x0emissing file: \xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x446b15..0x446b26` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 17/17 (100.00%) | 0 |
+| [bytes named by 0x4771dc0+0x5b: ' blocked_writer/profiled_rw_lock/\xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x4491ed..0x449210` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 35/35 (100.00%) | 0 |
+| [bytes named by 0x16eee50+0x2f: '\x0fprofiled_mutex/\xc0\t/compute/\xc0'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x44c834..0x44c851` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 29/29 (100.00%) | 0 |
+| [bytes named by 0x4761d30+0x4f1: 'bucket_limit_mul'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x451970..0x451980` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 16/16 (100.00%) | 0 |
+| [bytes named by 0x4770c90+0x1f6: '{\x14\xaeG\xe1z\x84?\x9a\x99\x99\x99\x99\x99\xa9?'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x453530..0x453540` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 16/16 (100.00%) | 0 |
+| [bytes named by 0x4761d30+0x4fe: 't_mult_threshold'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x4558d0..0x4558e0` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 16/16 (100.00%) | 0 |
+| [bytes named by 0x5ab3b90+0x134: 'could not resolve to any address'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x457be0..0x457c00` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 32/32 (100.00%) | 0 |
+| [bytes named by 0x47849c0+0xbc: '\x00\x00\x00\x00e\xcd\xcdA'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x458d50..0x458d58` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 8/8 (100.00%) | 0 |
+| [bytes named by 0x47721f0+0xa1: '\x9a\x99\x99\x99\x99\x99\x99?'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x459818..0x459820` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 8/8 (100.00%) | 0 |
+| [bytes named by 0x4770c30+0x11: 'read'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x459f8c..0x459f90` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 4/4 (100.00%) | 0 |
+| [jump table named by 0x1504280+0x49: 28 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x4656c0..0x4656dc` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 28/28 (100.00%) | 0 |
+| [bytes named by 0x2600090+0x67: '[...]'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x5f2605..0x5f260a` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 5/5 (100.00%) | 0 |
+| [jump table named by 0x26a4020+0x49: 28 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x5f2efc..0x5f2f18` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 28/28 (100.00%) | 0 |
+| [jump table named by 0x2b69d20+0x7b: 92 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x604b48..0x604ba4` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 92/92 (100.00%) | 0 |
+| [jump table named by 0x2b780d0+0x1b: 32 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x604bf0..0x604c10` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 32/32 (100.00%) | 0 |
+| [jump table named by 0x2b782e0+0x26: 52 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x604c10..0x604c44` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 52/52 (100.00%) | 0 |
+| [jump table named by 0x2b79e30+0x1e: 16 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x604c9c..0x604cac` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 16/16 (100.00%) | 0 |
+| [jump table named by 0x2b7a140+0x12: 16 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x604cac..0x604cbc` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 16/16 (100.00%) | 0 |
+| [bytes named by 0x2b69d20+0xeed: 'called `Result::unwrap()` on an `Err` value'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x605542..0x60556d` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 43/43 (100.00%) | 0 |
+| [bytes named by 0x2b69d20+0x8f9: 'send gossip rpc request'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x605abe..0x605ad5` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 23/23 (100.00%) | 0 |
+| [bytes named by 0x2b782e0+0x197: '`Ready` polled after completion'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x606cdc..0x606cfb` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 31/31 (100.00%) | 0 |
+| [jump table named by 0x422eac0+0x49: 28 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x7c780c..0x7c7828` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 28/28 (100.00%) | 0 |
+| [jump table named by 0x4761d30+0x89: 1872 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x7e0af0..0x7e1240` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 1,872/1,872 (100.00%) | 0 |
+| [bytes named by 0x4770c30+0xa: 'write'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x7e1442..0x7e1447` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 5/5 (100.00%) | 0 |
+| [jump table named by 0x4773910+0x49: 28 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x7e146c..0x7e1488` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 28/28 (100.00%) | 0 |
+| [bytes named by 0x47735e0+0x143: 'rmp'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x7e15be..0x7e15c1` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 3/3 (100.00%) | 0 |
+| [bytes named by 0x4774c50+0xdb: 'unexpected rayon thread index'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x7e15c1..0x7e15de` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 29/29 (100.00%) | 0 |
+| [jump table named by 0x50dd570+0x49: 28 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x91a3c8..0x91a3e4` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 28/28 (100.00%) | 0 |
+| [bytes named by 0x50dd140+0x143: 'rmp'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x91c30a..0x91c30d` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 3/3 (100.00%) | 0 |
+| [bytes named by 0x5829720+0x67: '[...]'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x9365e2..0x9365e7` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 5/5 (100.00%) | 0 |
+| [jump table named by 0x5a6a640+0x32: 140 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x939680..0x93970c` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 140/140 (100.00%) | 0 |
+| [jump table named by 0x5ab3a50+0x15: 16 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x939fd8..0x939fe8` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 16/16 (100.00%) | 0 |
+| [jump table named by 0x5ab3b90+0x28: 68 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x939fe8..0x93a02c` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 68/68 (100.00%) | 0 |
+| [jump table named by 0x5ab6ce0+0x15: 16 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x93a0f8..0x93a108` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 16/16 (100.00%) | 0 |
+| [bytes named by 0x5a6a640+0x1698: 'called `Result::unwrap()` on an `Err` value'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x93a9f7..0x93aa22` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 43/43 (100.00%) | 0 |
+| [bytes named by 0x5a6a640+0x67: 'gossip_rpc_request'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x93af2a..0x93af3c` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 18/18 (100.00%) | 0 |
+| [bytes named by 0x5a6a640+0xe28: 'send gossip rpc request'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x93af3c..0x93af53` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 23/23 (100.00%) | 0 |
+| [bytes named by 0x5ab6df0+0x3dd: 'Cannot block the current thread from within a runtime. This '](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x93bcc0..0x93bd78` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 184/184 (100.00%) | 0 |
+| [bytes named by 0x5ab3b90+0x1b7: '`Ready` polled after completion'](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x93c522..0x93c541` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 31/31 (100.00%) | 0 |
+| [pointers named by 0x2600090+0x26: 48 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.data.rel.ro` | `0x6433888..0x64338b8` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 48/48 (100.00%) | 24 |
+| [pointers named by 0x2b69d20+0xef4: 32 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.data.rel.ro` | `0x6447368..0x6447388` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 32/32 (100.00%) | 16 |
+| [pointers named by 0x47710e0+0x3c6: 48 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.data.rel.ro` | `0x6496578..0x64965a8` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 48/48 (100.00%) | 32 |
+| [pointers named by 0x47710e0+0x2a4: 32 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.data.rel.ro` | `0x64965a8..0x64965c8` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 32/32 (100.00%) | 8 |
+| [pointers named by 0x4781450+0x269: 40 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.data.rel.ro` | `0x6497340..0x6497368` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 40/40 (100.00%) | 16 |
+| [pointers named by 0x4781450+0x2c8: 40 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.data.rel.ro` | `0x6497368..0x6497390` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 40/40 (100.00%) | 16 |
+| [pointers named by 0x5829720+0x26: 48 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.data.rel.ro` | `0x64b0ec0..0x64b0ef0` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 48/48 (100.00%) | 24 |
+| [pointers named by 0x5ab6df0+0x423: 32 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.data.rel.ro` | `0x64b8378..0x64b8398` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 32/32 (100.00%) | 8 |
+| [pointers named by 0x5a6a640+0x169f: 32 bytes](../research/work-items/RE-006-node115-transport-4of4-dec24-data-wave1/records.json) | `.data.rel.ro` | `0x64b83b8..0x64b83d8` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 32/32 (100.00%) | 16 |
 | [1 FDEs from function 0x14528e0](../research/work-items/RE-011-i3922-evm-rpc-unwind-data-windows/records.tsv) | `.eh_frame` | `0xcaa66c..0xcaa6b8` | Rebuilt unwind records, link fields computed | 76/76 (100.00%) | 0 |
 | [1 FDEs from function 0x16b9760](../research/work-items/RE-011-i3922-evm-rpc-unwind-data-windows/records.tsv) | `.eh_frame` | `0xcc600c..0xcc6020` | Rebuilt unwind records, link fields computed | 20/20 (100.00%) | 0 |
 | [1 FDEs from function 0x16c1740](../research/work-items/RE-011-i3922-evm-rpc-unwind-data-windows/records.tsv) | `.eh_frame` | `0xcc699c..0xcc69d0` | Rebuilt unwind records, link fields computed | 52/52 (100.00%) | 0 |
@@ -203972,6 +204091,15 @@ Of 135,313 node #115 unwind-index entries, 132,796 start at the address of a com
 | [jump table of 0x16940b0 (node115-fp-w6-storage-16940b0, 5 cases)](../research/work-items/RE-009-i3910-storage-jump-tables/records.json) | `.rodata` | `0x47b390..0x47b3a4` | rustc 1.95.0 object jump table (PC32 cells against the consumer), placed at #115 VAs | 20/20 (100.00%) | 0 |
 | [jump table of 0x2f96fe0 (node115-storage-account-visitor-2f96fe0, 9 cases)](../research/work-items/RE-009-i3910-storage-jump-tables/records.json) | `.rodata` | `0x654650..0x654674` | rustc 1.95.0 object jump table (PC32 cells against the consumer), placed at #115 VAs | 36/36 (100.00%) | 0 |
 | [jump table of 0x1fba100 (alt-state-type-1fba100, 47 cases)](../research/work-items/RE-009-i3910-storage-jump-tables/records.json) | `.rodata` | `0x5d9214..0x5d92d0` | rustc 1.95.0 object jump table (PC32 cells against the consumer), placed at #115 VAs | 188/188 (100.00%) | 0 |
+| [bytes named by 0x16961b0+0x106: 'tttttttttttttttt'](../research/work-items/RE-009-node115-storage-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x452340..0x452350` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 16/16 (100.00%) | 0 |
+| [bytes named by 0x16961b0+0xfe: 'cccccccccccccccc'](../research/work-items/RE-009-node115-storage-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x4566b0..0x4566c0` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 16/16 (100.00%) | 0 |
+| [bytes named by 0x1696db0+0x27: 'Exchange'](../research/work-items/RE-009-node115-storage-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x4595c0..0x4595c8` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 8/8 (100.00%) | 0 |
+| [bytes named by 0x1696db0+0x3c: 'EvmState'](../research/work-items/RE-009-node115-storage-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x459a58..0x459a60` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 8/8 (100.00%) | 0 |
+| [bytes named by 0x16961b0+0xcb: 'checkpoint'](../research/work-items/RE-009-node115-storage-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x47b3d8..0x47b3e2` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 10/10 (100.00%) | 0 |
+| [bytes named by 0x16961b0+0x1a9: 'OwnedDbDir'](../research/work-items/RE-009-node115-storage-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x47b3e2..0x47b3ec` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 10/10 (100.00%) | 0 |
+| [bytes named by 0x1696db0+0x12: 'Rpc'](../research/work-items/RE-009-node115-storage-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x47b428..0x47b42b` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 3/3 (100.00%) | 0 |
+| [bytes named by 0x57c42d0+0xd4: 'a Display implementation returned an error unexpectedly'](../research/work-items/RE-009-node115-storage-4of4-dec24-data-wave1/records.json) | `.rodata` | `0x936246..0x93627d` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 55/55 (100.00%) | 0 |
+| [pointers named by 0x57c42d0+0xdb: 32 bytes](../research/work-items/RE-009-node115-storage-4of4-dec24-data-wave1/records.json) | `.data.rel.ro` | `0x64b0c30..0x64b0c50` | rustc 1.95.0 object data; jump table entries computed at #115 addresses | 32/32 (100.00%) | 8 |
 | [&str "struct DelayedAction with 6 elements", serde invalid-length message (0x641d3c0)](../research/work-items/RE-011-i3912-action-wire-expected-strs/records.json) | `.data.rel.ro` | `0x641d3c0..0x641d3d0` | Rust 1.95.0 probe: the promoted constant of a &"text" expression; text addend from #115 .rela.dyn | 16/16 (100.00%) | 8 |
 | [&str "struct GasAuctionChangeParams with 4 elements", serde invalid-length message (0x641efa0)](../research/work-items/RE-011-i3912-action-wire-expected-strs/records.json) | `.data.rel.ro` | `0x641efa0..0x641efb0` | Rust 1.95.0 probe: the promoted constant of a &"text" expression; text addend from #115 .rela.dyn | 16/16 (100.00%) | 8 |
 | [&str "struct SettleOutcomeArgs with 5 elements", serde invalid-length message (0x641efb0)](../research/work-items/RE-011-i3912-action-wire-expected-strs/records.json) | `.data.rel.ro` | `0x641efb0..0x641efc0` | Rust 1.95.0 probe: the promoted constant of a &"text" expression; text addend from #115 .rela.dyn | 16/16 (100.00%) | 8 |

@@ -1,0 +1,49 @@
+[workspace]
+
+[package]
+name = "stream-connect-and-drops-115"
+edition = "2024"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+net-utils = { path = "../../../../../src/net-utils", features = ["tcp-client"] }
+tokio = { version = "=1.52.3", features = ["net"] }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[profile.release.package.net-utils]
+codegen-units = 32
+
+[[bin]]
+name = "stream-connect-and-drops-115"
+path = "../../../../../research/work-items/RE-012-i3911-stream-connect-and-drops/src/main.rs"
+
+[patch.crates-io]
+anyhow = { path = "../../../../../src/node115-base/vendor/anyhow-1.0.86" }
+autocfg = { path = "../../../../../src/node-runtime/vendor/autocfg-1.5.1" }
+bitflags = { path = "../../../../../src/node115-l1-block-number-precompile/vendor/bitflags-2.13.2" }
+bytes = { path = "../../../../../src/net-utils/vendor/bytes-1.12.2" }
+cc = { path = "../../../../../src/node115-db/vendor/cc-1.13.0" }
+cfg-if = { path = "../../../../../src/net-utils/vendor/cfg-if-1.0.5" }
+find-msvc-tools = { path = "../../../../../src/node115-db/vendor/find-msvc-tools-0.1.17" }
+libc = { path = "../../../../../src/net-utils/vendor/libc-0.2.191" }
+lock_api = { path = "../../../../../src/net-utils/vendor/lock_api-0.4.14" }
+mio = { path = "../../../../../src/net-utils/vendor/mio-1.2.5" }
+num-traits = { path = "../../../../../src/node-runtime/vendor/num-traits-0.2.19" }
+parking_lot = { path = "../../../../../src/net-utils/vendor/parking_lot-0.12.3" }
+parking_lot_core = { path = "../../../../../src/net-utils/vendor/parking_lot_core-0.9.12" }
+pin-project-lite = { path = "../../../../../src/net-utils/vendor/pin-project-lite-0.2.19" }
+scopeguard = { path = "../../../../../src/net-utils/vendor/scopeguard-1.2.0" }
+shlex = { path = "../../../../../src/node115-consensus/vendor/shlex-2.0.1" }
+smallvec = { path = "../../../../../src/net-utils/vendor/smallvec-1.16.6" }
+socket2 = { path = "../../../../../src/net-utils/vendor/socket2-0.6.5" }
+tikv-jemalloc-sys = { path = "../../../../../research/work-items/RE-012-node115-tcp-write-polls/sys" }
+tikv-jemallocator = { path = "../../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+tokio = { path = "../../../../../src/node115-db/vendor/tokio-1.52.3" }
+windows-link = { path = "../../../../../research/work-items/RE-006-node115-transport-unwind-closure-dec24/stubs/windows-link" }
+windows-sys = { path = "../../../../../research/work-items/RE-006-node115-transport-unwind-closure-dec24/stubs/windows-sys" }

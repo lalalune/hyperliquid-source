@@ -154,8 +154,9 @@ FIELDS = [
     (62, "Options.table_properties_collectors: %s", "0x138", "loop",
      "vector at +0x138/+0x140; each element's vtable slot 0xa0 vs GOT "
      "0x64edca8 (RELATIVE -> 0x60b1ea0), mismatch -> cold 0x60b64c0; "
-     "Name() slot 0x70 joined with a separator via ostringstream; "
-     "trailing separator trimmed via _M_replace; empty vector -> "
+     "each Name() slot 0x70 is followed by one ';' (0x3b at 0x60b5e06 / "
+     "0x60b6450) in an ostringstream; the whole buffer is copied via "
+     "_M_replace, so the trailing ';' stays; empty vector -> "
      "cold 0x60b72b0"),
     (63, "Options.inplace_update_support: %d", "0x18", "scalar",
      "bool byte printed as %d"),
