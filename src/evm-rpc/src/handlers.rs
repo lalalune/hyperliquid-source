@@ -1329,13 +1329,22 @@ impl EvmRpcServer {
             .blob_gas_used
             .map(|used| format!(r#","blobGasUsed":"{used:#x}""#))
             .unwrap_or_default();
+        // Block logsBloom is the OR of the receipts' blooms (the same bloom
+        // hl-node folds into the block hash); empty blocks get the zero bloom.
+        let block_logs: Vec<RpcLog> = b
+            .tx_hashes
+            .iter()
+            .filter_map(|h| self.backend.receipts.get(h))
+            .flat_map(|r| r.logs.iter().cloned())
+            .collect();
+        let bloom = logs_bloom(&block_logs);
         // #115 0x22dbc6d checks a separate option at header +0x20.
         let excess = b
             .excess_blob_gas
             .map(|gas| format!(r#","excessBlobGas":"{gas:#x}""#))
             .unwrap_or_default();
         format!(
-            r#"{{"number":"{:#x}","hash":"{}","parentHash":"{}","timestamp":"{:#x}","gasLimit":"{:#x}","gasUsed":"{:#x}","baseFeePerGas":"{:#x}"{blob_gas}{excess},"sha3Uncles":"0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347","uncles":[],"transactions":{}}}"#,
+            r#"{{"number":"{:#x}","hash":"{}","parentHash":"{}","timestamp":"{:#x}","gasLimit":"{:#x}","gasUsed":"{:#x}","baseFeePerGas":"{:#x}"{blob_gas}{excess},"sha3Uncles":"0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347","logsBloom":"{}","uncles":[],"transactions":{}}}"#,
             b.number,
             encode_0x_bytes(&b.hash),
             encode_0x_bytes(&b.parent_hash),
@@ -1343,6 +1352,7 @@ impl EvmRpcServer {
             b.gas_limit,
             b.gas_used,
             b.base_fee_per_gas,
+            encode_0x_bytes(&bloom),
             txs_json
         )
     }
