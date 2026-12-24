@@ -1883,7 +1883,8 @@ pub fn admit_log_filter(
         }
     }
     let mut topic_filters: [BTreeSet<[u8; 32]>; 4] = Default::default();
-    if let Some(topics_v) = filter.get_field("topics") {
+    // A null `topics` is absent, like a null `address`/bound/`blockHash` above and below.
+    if let Some(topics_v) = filter.get_field("topics").filter(|v| !matches!(v, JsonVal::Null)) {
         let Some(arr) = topics_v.as_array() else {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
