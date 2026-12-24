@@ -50,7 +50,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | --- | ---: | ---: |
 | Milestones with complete evidence | 64 of 102 | **63%** |
 | Node code matched | 23.2 of 26.8 MB | **86%** |
-| All code matched, including libraries | 75.7 of 83.7 MB | 90% |
+| All code matched, including libraries | 75.8 of 83.7 MB | 91% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 2 of 23 | 9% |
 | Delivery requirements met | 3 of 9 | 33% |
@@ -65,27 +65,27 @@ masking linked addresses. Another 4.3 MB is not yet assigned to a module or a ma
 | --- | ---: | ---: | ---: |
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **100%** | 192 of 192 | 101 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 48 of 48 | 39 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **94%** | 4,594 of 4,666 | 4,977 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **92%** | 6,397 of 6,604 | 5,068 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **94%** | 4,596 of 4,667 | 4,978 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **92%** | 6,398 of 6,604 | 5,068 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **92%** | 416 of 431 | 475 KB |
-| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **90%** | 973 of 1,013 | 1,121 KB |
-| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **87%** | 354 of 375 | 432 KB |
+| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **90%** | 974 of 1,014 | 1,122 KB |
+| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **88%** | 355 of 376 | 433 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **87%** | 221 of 237 | 384 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **87%** | 131 of 146 | 119 KB |
-| [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **86%** | 578 of 604 | 976 KB |
+| [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **86%** | 578 of 603 | 974 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **85%** | 703 of 740 | 830 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **84%** | 693 of 717 | 1,144 KB |
-| [HyperEVM execution](docs/COMPONENTS.md#evm) | **84%** | 594 of 629 | 1,213 KB |
-| [Block execution and state](docs/COMPONENTS.md#abci) | **82%** | 2,366 of 2,428 | 1,272 KB |
+| [HyperEVM execution](docs/COMPONENTS.md#evm) | **84%** | 595 of 630 | 1,213 KB |
+| [Block execution and state](docs/COMPONENTS.md#abci) | **83%** | 2,366 of 2,426 | 1,264 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **81%** | 241 of 254 | 173 KB |
-| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **79%** | 940 of 1,018 | 917 KB |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | **78%** | 1,601 of 1,716 | 2,573 KB |
+| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **79%** | 941 of 1,019 | 917 KB |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | **78%** | 1,606 of 1,721 | 2,576 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **73%** | 587 of 683 | 968 KB |
-| [Info API](docs/COMPONENTS.md#info-api) | **73%** | 610 of 675 | 440 KB |
+| [Info API](docs/COMPONENTS.md#info-api) | **73%** | 611 of 675 | 440 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **66%** | 169 of 186 | 290 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **60%** | 1,125 of 1,381 | 3,194 KB |
-| [Consensus](docs/COMPONENTS.md#consensus) | **51%** | 725 of 791 | 640 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **40%** | 766 of 944 | 1,269 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **60%** | 1,131 of 1,384 | 3,197 KB |
+| [Consensus](docs/COMPONENTS.md#consensus) | **51%** | 727 of 793 | 643 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **40%** | 769 of 945 | 1,271 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.
