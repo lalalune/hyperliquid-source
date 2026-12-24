@@ -261,8 +261,36 @@ def _xxh3_avalanche(h):
     return h
 
 
+def _pinned(name, expected):
+    # EMPTY_HASH is the len-0 result, BITFLIP_1TO3/BITFLIP_4TO8 and
+    # C1_9TO16/C2_9TO16 the keyed constants of the short arms,
+    # P2_64/P3_64/AVALANCHE_MUL/RRMXMX_MUL the avalanche multipliers,
+    # MULMIX_IMUL the last-byte multiplier, MAX_MODEL_LEN the modelled
+    # length bound and MASK32/MASK64 the widths each step wraps at:
+    # rebound or deleted, another constant passed as the recorded hash.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value"
+                         " (missing field or rebound)" % name)
+
+def _pinned_constants():
+    _pinned('MAX_MODEL_LEN', 0x10)
+    _pinned('MASK64', 0xffffffffffffffff)
+    _pinned('MASK32', 0xffffffff)
+    _pinned('P2_64', 0xc2b2ae3d27d4eb4f)
+    _pinned('P3_64', 0x165667b19e3779f9)
+    _pinned('AVALANCHE_MUL', 0x165667919e3779f9)
+    _pinned('RRMXMX_MUL', 0x9fb21c651e98df25)
+    _pinned('MULMIX_IMUL', 0x6b9083d9)
+    _pinned('EMPTY_HASH', 0x2d06800538d394c2)
+    _pinned('C1_9TO16', 0x6782737bea4239b9)
+    _pinned('C2_9TO16', 0xaf56bc3b0996523a)
+    _pinned('BITFLIP_4TO8', 0xc73ab174c5ecd5a2)
+    _pinned('BITFLIP_1TO3', 0x87275a9b)
+
 def xxh3_64_short(data):
     """Direct transliteration of the helper's len 0..16 branches."""
+    _pinned_constants()
     n = len(data)
     if n > MAX_MODEL_LEN:
         raise ValueError(f'not modelled: length {n} > {MAX_MODEL_LEN}')
@@ -358,6 +386,7 @@ def xxh3_64_short_reference(data):
 
 def checksum_mulmix_arm(data, last_byte):
     """The type-4 arm for short inputs, via the transliterated helper."""
+    _pinned_constants()
     helper = xxh3_64_short(data)
     return ((helper & MASK32) ^ ((last_byte * MULMIX_IMUL) & MASK32)) & MASK32
 
