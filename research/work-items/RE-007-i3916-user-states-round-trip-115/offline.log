@@ -1,0 +1,29 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+reader 0x1929ae0..0x192cc37, 105 more functions entered while it runs (127359 bytes)
+writer 0x4481380, window 0x448144e..0x44816d9
+94 inputs with names: 64 come back byte for byte, 26 in the kept order, 0 as another state, 4 rejected
+82 inputs without names: 60 come back byte for byte, 6 in the kept order, 4 as another state, 12 rejected
+4 rejected: duplicate key
+1 rejected: invalid length 4, expected struct PerpData with 5 elements
+6 rejected: invalid type: integer `11`, expected a map or a sequence of tuples
+2 rejected: invalid type: integer `3`, expected a map or a sequence of tuples
+3 rejected: invalid type: integer `5`, expected struct PositionMap
+160 rewrites read again: each gives the same bytes and the same shape
+control: other hasher keys, same bytes; other fill of record words +0 and +8, same bytes
+mutation 0x1929b54 0x1929ae0: cmp al,0x90 -> 0x97: where a short list marker starts: stopped: call of a function outside the listed ones
+mutation 0x27459bd 0x27458f0: first byte of the name `user_to_` the key is compared with: stopped: unmodelled indirect call at 0x1680666
+mutation 0x28140ba 0x2813f90: je -> jne: the branch to `duplicate key` for open interest: changed: empty named, full named, tracker named, oi,repeat named, oi=64 named, oi=65 named, holders=12,unsorted named, row:n plain
+mutation 0x2dad5ce 0x2dad540: cmp r15,64 -> 65: the largest open-interest map kept as a ring: changed: oi=65 named
+mutation 0x1a39657 0x1a391d0: sets -> setns after memcmp of two 20-byte members in the reader of a set: changed: full named, holders=12,unsorted named
+rust derived Deserialize and Serialize, rmp-serde 1.3.0: 163 inputs agree with the node (123 same bytes, 32 kept order, 8 rejected with the same text); 4 with resting orders not compared here
+rust 9 inputs without names differ, each where the node takes a list for `u`:
+rust   rows: node rejected: invalid type: integer `11`, expected a map or a sequence of tuples; here rejected: wrong msgpack marker FixArray(1)
+rust   full: node rejected: invalid type: integer `11`, expected a map or a sequence of tuples; here rejected: wrong msgpack marker FixArray(1)
+rust   full,tree: node rejected: invalid type: integer `11`, expected a map or a sequence of tuples; here rejected: wrong msgpack marker FixArray(1)
+rust   row:n: node misread; here rejected: wrong msgpack marker FixArray(1)
+rust   row:S: node misread; here rejected: wrong msgpack marker FixArray(2)
+rust   row:S.s: node misread; here rejected: wrong msgpack marker FixArray(1)
+rust   row:n,r: node rejected: invalid type: integer `5`, expected struct PositionMap; here rejected: wrong msgpack marker FixArray(1)
+rust   row:n,S: node rejected: invalid type: integer `11`, expected a map or a sequence of tuples; here rejected: wrong msgpack marker FixArray(1)
+rust   row:S,r: node rejected: invalid type: integer `5`, expected struct PositionMap; here rejected: wrong msgpack marker FixArray(2)
+ok

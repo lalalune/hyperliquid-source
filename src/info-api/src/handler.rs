@@ -154,6 +154,17 @@ impl PerpClearinghouseSummary {
             time,
         }
     }
+
+    fn with_positions(self, asset_positions: Vec<AssetPositionSnapshot>) -> ClearinghouseStateReply {
+        ClearinghouseStateReply {
+            margin_summary: self.margin_summary,
+            cross_margin_summary: self.cross_margin_summary,
+            cross_maintenance_margin_used: self.cross_maintenance_margin_used,
+            withdrawable: self.withdrawable,
+            asset_positions,
+            time: self.time,
+        }
+    }
 }
 
 /// Stored tag at account value +0x3c. Tags 3 and 4 reverse order on the wire.
@@ -329,6 +340,11 @@ pub struct InfoStateSnapshot {
     pub spot_meta: Option<SpotMetaSnapshot>,
     pub spot_meta_json: String,
     pub clearinghouse_states: BTreeMap<[u8; 20], PerpClearinghouseSummary>,
+    /// The `clearinghouseState` reply per registered DEX name and user. #115 computes the whole
+    /// reply from the user's account in the clearinghouse of the selected DEX (`0x2b91fcb`,
+    /// `0x2b91ff5`), so a user without one there gets an empty account. The first DEX, which has
+    /// no name, is `clearinghouse_states` and `asset_positions`.
+    pub dex_clearinghouse_states: BTreeMap<String, BTreeMap<[u8; 20], ClearinghouseStateReply>>,
     /// Ordered rows for the matching owner in clearinghouse_states.
     pub asset_positions: BTreeMap<[u8; 20], Vec<AssetPositionSnapshot>>,
     /// The arm-9 `spotClearinghouseState` value per user; a user without one gets
@@ -415,6 +431,7 @@ impl InfoStateSnapshot {
             spot_meta: None,
             spot_meta_json: r#"{"universe":[],"tokens":[]}"#.to_string(),
             clearinghouse_states: BTreeMap::new(),
+            dex_clearinghouse_states: BTreeMap::new(),
             asset_positions: BTreeMap::new(),
             spot_states: BTreeMap::new(),
             spot_balances_without_margin: BTreeMap::new(),
@@ -578,6 +595,32 @@ impl InfoApiServer {
 
     pub const fn active_snapshot_readers(&self) -> usize {
         self.active_snapshot_readers
+    }
+
+    fn empty_clearinghouse_state(&self) -> PerpClearinghouseSummary {
+        PerpClearinghouseSummary::empty(self.snapshot.exchange_time_ms)
+    }
+
+    fn first_dex_clearinghouse_state(&self, user: &[u8; 20]) -> ClearinghouseStateReply {
+        let stored = self.snapshot.clearinghouse_states.get(user);
+        // Rows are read only for a stored account.
+        let rows = stored.and_then(|_| self.snapshot.asset_positions.get(user));
+        let summary = stored.cloned().unwrap_or_else(|| self.empty_clearinghouse_state());
+        summary.with_positions(
+            rows.into_iter()
+                .flatten()
+                .filter(|row| coin_in_dex(&row.coin, ""))
+                .cloned()
+                .collect(),
+        )
+    }
+
+    fn named_dex_clearinghouse_state(&self, dex: &str, user: &[u8; 20]) -> ClearinghouseStateReply {
+        let users = self.snapshot.dex_clearinghouse_states.get(dex);
+        users
+            .and_then(|users| users.get(user))
+            .cloned()
+            .unwrap_or_else(|| self.empty_clearinghouse_state().with_positions(Vec::new()))
     }
 
     /// Handle one HTTP `POST /info` request from `peer_ip` with raw JSON `body` and
@@ -808,40 +851,12 @@ impl InfoApiServer {
                 if dex_name_refused(&self.snapshot.perp_dexs, &dex) {
                     return InfoHttpResponse::service_error();
                 }
-                let summary = self
-                    .snapshot
-                    .clearinghouse_states
-                    .get(&user)
-                    .cloned()
-                    .unwrap_or_else(|| {
-                        PerpClearinghouseSummary::empty(self.snapshot.exchange_time_ms)
-                    });
-                // Rows are read only for a stored account, as before.
-                // `dex` selects that DEX's positions, as in
-                // `openOrders`: the empty name is the main DEX and a
-                // registered name keeps only its `dex:COIN` rows.
-                // The arm used to validate `dex` and then list every
-                // position, so a main-DEX request also listed HIP-3
-                // positions and a named-DEX request listed the main
-                // DEX's.
-                let positions = if self.snapshot.clearinghouse_states.contains_key(&user) {
-                    self.snapshot.asset_positions.get(&user).map(|rows| {
-                        rows.iter()
-                            .filter(|row| coin_in_dex(&row.coin, &dex))
-                            .cloned()
-                            .collect()
-                    })
+                let reply = if dex.is_empty() {
+                    self.first_dex_clearinghouse_state(&user)
                 } else {
-                    None
+                    self.named_dex_clearinghouse_state(&dex, &user)
                 };
-                let body = clearinghouse_state_json(&ClearinghouseStateReply {
-                    margin_summary: summary.margin_summary,
-                    cross_margin_summary: summary.cross_margin_summary,
-                    cross_maintenance_margin_used: summary.cross_maintenance_margin_used,
-                    withdrawable: summary.withdrawable,
-                    asset_positions: positions.unwrap_or_default(),
-                    time: summary.time,
-                });
+                let body = clearinghouse_state_json(&reply);
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
                     body,
@@ -1118,15 +1133,20 @@ impl InfoApiServer {
                 if dex_name_refused(&self.snapshot.perp_dexs, &dex) {
                     return InfoHttpResponse::service_error();
                 }
-                // Same `dex` selection as `clearinghouseState` for
-                // each row's nested clearinghouse positions.
+                // The row constructor makes the `clearinghouseState` call
+                // for the sub-account and the same DEX (`0x2cfa6c8`).
                 let rows = self.snapshot.sub_accounts.get(&user).map(|rows| {
                     rows.iter()
                         .map(|row| {
                             let mut row = row.clone();
-                            row.clearinghouse_state
-                                .asset_positions
-                                .retain(|pos| coin_in_dex(&pos.coin, &dex));
+                            if dex.is_empty() {
+                                row.clearinghouse_state
+                                    .asset_positions
+                                    .retain(|pos| coin_in_dex(&pos.coin, ""));
+                            } else {
+                                row.clearinghouse_state =
+                                    self.named_dex_clearinghouse_state(&dex, &row.sub_account_user);
+                            }
                             row
                         })
                         .collect::<Vec<_>>()
