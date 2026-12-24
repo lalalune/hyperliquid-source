@@ -316,6 +316,48 @@ def test_respelled_field_keys_refuse_and_unread_arms_stay_unread():
     assert obj["cache"] == 30
 
 
+def test_pinned_constants_refused_0815():
+    # TWO63 rebound halved the conversion bias and the cvttsd2si
+    # indefinite value; MASK32 rebound sign-extended counts/levels from
+    # the wrong width; MASK64 rebound wrapped group sums and the cache
+    # early; any name deleted crashed raw. The names could be rebound or
+    # deleted unchecked.
+    import double_accumulation_115 as mod
+    names = ('MASK64', 'MASK32', 'TWO63')
+    saved = {name: getattr(mod, name) for name in names}
+    def refused():
+        try:
+            mod.double_to_unsigned_bits(1.0)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc), exc
+        else:
+            raise AssertionError('tampered constant accepted')
+    try:
+        for field in names:
+            setattr(mod, field, object())
+            try:
+                refused()
+            finally:
+                setattr(mod, field, saved[field])
+        mod.TWO63 = 1 << 62
+        try:
+            refused()
+        finally:
+            mod.TWO63 = saved['TWO63']
+        del mod.MASK64
+        try:
+            refused()
+        finally:
+            mod.MASK64 = saved['MASK64']
+    finally:
+        for name, value in saved.items():
+            setattr(mod, name, value)
+    assert mod.MASK64 == 0xffffffffffffffff
+    assert mod.MASK32 == 0xffffffff
+    assert mod.TWO63 == 0x8000000000000000
+    assert mod.double_to_unsigned_bits(1.0) == 1
+
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
